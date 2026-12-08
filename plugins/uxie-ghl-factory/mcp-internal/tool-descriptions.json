@@ -3981,5 +3981,57 @@
       "conversations--messages-drafts",
       "conversations--messages-drafts-delete"
     ]
+  },
+  "manage_thread_ai": {
+    "description": "The AI bot on one conversation thread: read (creates a configuration if the contact has none), pause or resume; a resumed AI may message the contact; writes preview unless confirm and are read back — proof: external-receipt-required; risk: destructive",
+    "risk": "destructive",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "conversations--conversations-get",
+      "ai-agents--conversations-ai-employee-configs",
+      "ai-agents--conversations-ai-employee-configs-put-put"
+    ],
+    "proofFloorRows": [
+      "conversations--conversations-get",
+      "ai-agents--conversations-ai-employee-configs",
+      "ai-agents--conversations-ai-employee-configs-put-put"
+    ],
+    "riskRows": [
+      "conversations--conversations-get",
+      "ai-agents--conversations-ai-employee-configs",
+      "ai-agents--conversations-ai-employee-configs-put-put"
+    ],
+    "rows": [
+      "conversations--conversations-get",
+      "ai-agents--conversations-ai-employee-configs",
+      "ai-agents--conversations-ai-employee-configs-put-put"
+    ]
+  },
+  "manage_internal_chat": {
+    "description": "Staff internal chat: find the chat for staff user ids (may create an empty chat), or send them a message; send previews unless confirm, is read back and cannot be deleted — proof: external-receipt-required; risk: send",
+    "risk": "send",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "conversations--internal-check",
+      "conversations--conversations-internal",
+      "conversations--conversations-messages"
+    ],
+    "proofFloorRows": [
+      "conversations--internal-check",
+      "conversations--conversations-internal",
+      "conversations--conversations-messages"
+    ],
+    "riskRows": [
+      "conversations--internal-check",
+      "conversations--conversations-internal",
+      "conversations--conversations-messages"
+    ],
+    "rows": [
+      "conversations--internal-check",
+      "conversations--conversations-internal",
+      "conversations--conversations-messages"
+    ]
   }
 }

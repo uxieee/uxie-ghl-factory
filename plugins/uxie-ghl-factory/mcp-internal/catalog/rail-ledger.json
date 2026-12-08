@@ -205,7 +205,10 @@
         "saved views",
         "manual actions",
         "snippets and snippet folders",
-        "drafts"
+        "drafts",
+        "bulk star",
+        "per-thread AI status",
+        "internal staff chat"
       ],
       "publicOnly": []
     }
@@ -2282,12 +2285,14 @@
       "product": "conversations",
       "job": "use",
       "internal": {
-        "can": "search message text, read inbox settings, manage snippets, saved views and drafts",
+        "can": "search message text, read inbox settings, manage snippets, saved views and drafts, bulk star, thread AI status, staff chat",
         "tools": [
           "search_messages",
           "read_conversation_settings",
           "manage_snippets",
-          "manage_inbox_items"
+          "manage_inbox_items",
+          "manage_thread_ai",
+          "manage_internal_chat"
         ],
         "proof": []
       },
@@ -2312,11 +2317,16 @@
         "DELETE /snippets/{locationId}/{id}",
         "GET /conversations/messages/drafts/{locationId}/contacts/{contactId}",
         "POST /conversations/messages/drafts",
-        "DELETE /conversations/messages/drafts/{draftId}"
+        "DELETE /conversations/messages/drafts/{draftId}",
+        "POST /conversations/bulk",
+        "GET /conversations-ai/employeeConfigs",
+        "PUT /conversations-ai/employeeConfigs/{configId}",
+        "POST /conversations/internal/check",
+        "POST /conversations/internal"
       ],
       "routing": {
         "current": "internal",
-        "why": "POST /conversations/message-search (search by message text: the public search is over conversations, and its export takes no text query); GET /conversations/sla-settings/{locationId} (SLA settings: no public operation); GET /conversations/messages/{locationId}/sms/usage (daily SMS limit: no public operation); GET /conversations/filters/custom-views (saved views list: no public operation); POST /conversations/filters/custom-views (create a saved view: no public operation); PUT /conversations/filters/custom-views/{viewId} (edit a saved view: no public operation); DELETE /conversations/filters/custom-views/{viewId} (delete a saved view: no public operation); GET /conversations/manual-actions/{locationId}/search (manual call and SMS queue: no public operation); GET /snippets/{locationId} (snippet list with folders: no public operation on /snippets); POST /snippets/{locationId} (create a snippet or folder: no public operation); PUT /snippets/{locationId}/{id} (edit a snippet: no public operation); POST /snippets/{locationId}/bulk/move (move a snippet to a folder: no public operation); DELETE /snippets/{locationId}/{id} (delete a snippet: no public operation); GET /conversations/messages/drafts/{locationId}/contacts/{contactId} (drafts of a contact: no public operation); POST /conversations/messages/drafts (save a draft: no public operation); DELETE /conversations/messages/drafts/{draftId} (delete a draft: no public operation)"
+        "why": "POST /conversations/message-search (search by message text: the public search is over conversations, and its export takes no text query); GET /conversations/sla-settings/{locationId} (SLA settings: no public operation); GET /conversations/messages/{locationId}/sms/usage (daily SMS limit: no public operation); GET /conversations/filters/custom-views (saved views list: no public operation); POST /conversations/filters/custom-views (create a saved view: no public operation); PUT /conversations/filters/custom-views/{viewId} (edit a saved view: no public operation); DELETE /conversations/filters/custom-views/{viewId} (delete a saved view: no public operation); GET /conversations/manual-actions/{locationId}/search (manual call and SMS queue: no public operation); GET /snippets/{locationId} (snippet list with folders: no public operation on /snippets); POST /snippets/{locationId} (create a snippet or folder: no public operation); PUT /snippets/{locationId}/{id} (edit a snippet: no public operation); POST /snippets/{locationId}/bulk/move (move a snippet to a folder: no public operation); DELETE /snippets/{locationId}/{id} (delete a snippet: no public operation); GET /conversations/messages/drafts/{locationId}/contacts/{contactId} (drafts of a contact: no public operation); POST /conversations/messages/drafts (save a draft: no public operation); DELETE /conversations/messages/drafts/{draftId} (delete a draft: no public operation); POST /conversations/bulk (star or unstar several threads at once: no public operation); GET /conversations-ai/employeeConfigs (AI status of one thread: no public operation); PUT /conversations-ai/employeeConfigs/{configId} (pause or resume the AI on one thread: no public operation); POST /conversations/internal/check (find a staff chat: no public operation); POST /conversations/internal (send to a staff chat: no public operation)"
       },
       "decision": "undecided"
     },
@@ -2345,6 +2355,87 @@
         "why": "The settings read returns the subscription types beside the internal-only sections in one call; for the types alone use the public operation."
       },
       "decision": "undecided"
+    },
+    {
+      "product": "conversations",
+      "job": "edit",
+      "internal": {
+        "can": "add or remove a follower on the contact behind a thread (no tool)",
+        "tools": [],
+        "proof": []
+      },
+      "public": {
+        "can": "add followers, remove followers",
+        "actions": [
+          "contacts-v3__add-followers-contact",
+          "contacts__add-followers-contact",
+          "contacts-v3__remove-followers-contact",
+          "contacts__remove-followers-contact"
+        ],
+        "proof": []
+      },
+      "sharedPaths": [
+        "POST /contacts/{contactId}/followers",
+        "DELETE /contacts/{contactId}/followers"
+      ],
+      "routing": {
+        "current": "public",
+        "why": "Use contacts__add-followers-contact and contacts__remove-followers-contact. A follower add may notify that staff user."
+      },
+      "decision": "undecided"
+    },
+    {
+      "product": "conversations",
+      "job": "create",
+      "internal": {
+        "can": "send a voice note, attachments or an e-mail reply from the composer (no tool)",
+        "tools": [],
+        "proof": []
+      },
+      "public": {
+        "can": "upload file attachments, send a new message",
+        "actions": [
+          "conversations-v3__upload-file-attachments",
+          "conversations__upload-file-attachments",
+          "conversations-v3__send-a-new-message",
+          "conversations__send-a-new-message"
+        ],
+        "proof": []
+      },
+      "sharedPaths": [
+        "POST /conversations/messages/upload",
+        "POST /conversations/messages"
+      ],
+      "routing": {
+        "current": "public",
+        "why": "Upload with conversations__upload-file-attachments, then send with conversations__send-a-new-message (it reaches the contact); an e-mail reply adds replyMessageId, threadId and emailReplyMode."
+      },
+      "decision": "undecided"
+    },
+    {
+      "product": "conversations",
+      "job": "logs",
+      "internal": {
+        "can": "read the activity lines of a thread (no tool)",
+        "tools": [],
+        "proof": []
+      },
+      "public": {
+        "can": "get messages; its type filter names the TYPE_ACTIVITY_* types",
+        "actions": [
+          "conversations-v3__get-messages",
+          "conversations__get-messages"
+        ],
+        "proof": []
+      },
+      "sharedPaths": [
+        "GET /conversations/{conversationId}/messages"
+      ],
+      "routing": {
+        "current": "public",
+        "why": "Use conversations__get-messages with the TYPE_ACTIVITY_* types (from the operation schema; not run on the public rail here)."
+      },
+      "decision": "undecided"
     }
   ],
   "unledgered": [
@@ -2362,10 +2453,6 @@
     },
     {
       "opKey": "DELETE /contacts/{}",
-      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (contacts records)"
-    },
-    {
-      "opKey": "DELETE /contacts/{}/followers",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (contacts records)"
     },
     {
@@ -2466,10 +2553,6 @@
     },
     {
       "opKey": "GET /conversations/{}",
-      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
-    },
-    {
-      "opKey": "GET /conversations/{}/messages",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
     },
     {
@@ -2605,23 +2688,11 @@
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (contacts records)"
     },
     {
-      "opKey": "POST /contacts/{}/followers",
-      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (contacts records)"
-    },
-    {
       "opKey": "POST /contacts/{}/notes",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (contacts records)"
     },
     {
       "opKey": "POST /conversations",
-      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
-    },
-    {
-      "opKey": "POST /conversations/messages",
-      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
-    },
-    {
-      "opKey": "POST /conversations/messages/upload",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
     },
     {

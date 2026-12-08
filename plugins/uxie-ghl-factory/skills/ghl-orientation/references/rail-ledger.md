@@ -32,7 +32,7 @@ not proven yet; `undecided-public-not-released` means GHL has not released the p
 | email-templates | read, create | none yet | public |
 | countdown-timers | read, use | none yet | internal |
 | brand-kit | read, create, delete | none yet | none |
-| conversations | use, read | none yet | internal, split |
+| conversations | use, read, edit, create, logs | none yet | internal, split, public |
 
 ## workflows
 
@@ -467,23 +467,29 @@ Public only: nothing recorded.
 
 | Job | Decision | Routed today | Internal | Public |
 |---|---|---|---|---|
-| use | undecided | internal | `search_messages`, `read_conversation_settings`, `manage_snippets`, `manage_inbox_items` | — |
+| use | undecided | internal | `search_messages`, `read_conversation_settings`, `manage_snippets`, `manage_inbox_items`, `manage_thread_ai`, `manage_internal_chat` | — |
 | read | undecided | split | `read_conversation_settings` | `conversations__get-all-custom-subtypes` |
+| edit | undecided | public | — | `contacts-v3__add-followers-contact`, `contacts__add-followers-contact`, `contacts-v3__remove-followers-contact`, `contacts__remove-followers-contact` |
+| create | undecided | public | — | `conversations-v3__upload-file-attachments`, `conversations__upload-file-attachments`, `conversations-v3__send-a-new-message`, `conversations__send-a-new-message` |
+| logs | undecided | public | — | `conversations-v3__get-messages`, `conversations__get-messages` |
 
-- **use:** POST /conversations/message-search (search by message text: the public search is over conversations, and its export takes no text query); GET /conversations/sla-settings/{locationId} (SLA settings: no public operation); GET /conversations/messages/{locationId}/sms/usage (daily SMS limit: no public operation); GET /conversations/filters/custom-views (saved views list: no public operation); POST /conversations/filters/custom-views (create a saved view: no public operation); PUT /conversations/filters/custom-views/{viewId} (edit a saved view: no public operation); DELETE /conversations/filters/custom-views/{viewId} (delete a saved view: no public operation); GET /conversations/manual-actions/{locationId}/search (manual call and SMS queue: no public operation); GET /snippets/{locationId} (snippet list with folders: no public operation on /snippets); POST /snippets/{locationId} (create a snippet or folder: no public operation); PUT /snippets/{locationId}/{id} (edit a snippet: no public operation); POST /snippets/{locationId}/bulk/move (move a snippet to a folder: no public operation); DELETE /snippets/{locationId}/{id} (delete a snippet: no public operation); GET /conversations/messages/drafts/{locationId}/contacts/{contactId} (drafts of a contact: no public operation); POST /conversations/messages/drafts (save a draft: no public operation); DELETE /conversations/messages/drafts/{draftId} (delete a draft: no public operation)
+- **use:** POST /conversations/message-search (search by message text: the public search is over conversations, and its export takes no text query); GET /conversations/sla-settings/{locationId} (SLA settings: no public operation); GET /conversations/messages/{locationId}/sms/usage (daily SMS limit: no public operation); GET /conversations/filters/custom-views (saved views list: no public operation); POST /conversations/filters/custom-views (create a saved view: no public operation); PUT /conversations/filters/custom-views/{viewId} (edit a saved view: no public operation); DELETE /conversations/filters/custom-views/{viewId} (delete a saved view: no public operation); GET /conversations/manual-actions/{locationId}/search (manual call and SMS queue: no public operation); GET /snippets/{locationId} (snippet list with folders: no public operation on /snippets); POST /snippets/{locationId} (create a snippet or folder: no public operation); PUT /snippets/{locationId}/{id} (edit a snippet: no public operation); POST /snippets/{locationId}/bulk/move (move a snippet to a folder: no public operation); DELETE /snippets/{locationId}/{id} (delete a snippet: no public operation); GET /conversations/messages/drafts/{locationId}/contacts/{contactId} (drafts of a contact: no public operation); POST /conversations/messages/drafts (save a draft: no public operation); DELETE /conversations/messages/drafts/{draftId} (delete a draft: no public operation); POST /conversations/bulk (star or unstar several threads at once: no public operation); GET /conversations-ai/employeeConfigs (AI status of one thread: no public operation); PUT /conversations-ai/employeeConfigs/{configId} (pause or resume the AI on one thread: no public operation); POST /conversations/internal/check (find a staff chat: no public operation); POST /conversations/internal (send to a staff chat: no public operation)
 - **read:** The settings read returns the subscription types beside the internal-only sections in one call; for the types alone use the public operation.
+- **edit:** Use contacts__add-followers-contact and contacts__remove-followers-contact. A follower add may notify that staff user.
+- **create:** Upload with conversations__upload-file-attachments, then send with conversations__send-a-new-message (it reaches the contact); an e-mail reply adds replyMessageId, threadId and emailReplyMode.
+- **logs:** Use conversations__get-messages with the TYPE_ACTIVITY_* types (from the operation schema; not run on the public rail here).
 
-Internal only: message search; SLA settings; SMS limit; saved views; manual actions; snippets and snippet folders; drafts.
+Internal only: message search; SLA settings; SMS limit; saved views; manual actions; snippets and snippet folders; drafts; bulk star; per-thread AI status; internal staff chat.
 Public only: nothing recorded.
 
 ## Shared paths outside these products
 
-97 paths both rails serve belong to products outside the ledger; their rail choice is owned by:
+92 paths both rails serve belong to products outside the ledger; their rail choice is owned by:
 
 - W7 (funnel builder reads): 2
 - W9 (ad manager): 5
-- W9 (contacts records): 10
-- W9 (conversations): 13
+- W9 (contacts records): 8
+- W9 (conversations): 10
 - W9 (custom objects): 10
 - W9 (invoices): 7
 - W9 (location settings): 10

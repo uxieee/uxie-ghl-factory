@@ -6266,7 +6266,12 @@
       "publicEquivalent": [
         "conversations-v3__send-a-new-message",
         "conversations__send-a-new-message"
-      ]
+      ],
+      "railDecision": {
+        "product": "conversations",
+        "job": "create",
+        "decision": "undecided"
+      }
     },
     {
       "id": "conversations--sms-usage",
@@ -56415,7 +56420,12 @@
       "publicEquivalent": [
         "contacts-v3__remove-followers-contact",
         "contacts__remove-followers-contact"
-      ]
+      ],
+      "railDecision": {
+        "product": "conversations",
+        "job": "edit",
+        "decision": "undecided"
+      }
     },
     {
       "id": "conversations--contacts-followers-post",
@@ -56451,7 +56461,12 @@
       "publicEquivalent": [
         "contacts-v3__add-followers-contact",
         "contacts__add-followers-contact"
-      ]
+      ],
+      "railDecision": {
+        "product": "conversations",
+        "job": "edit",
+        "decision": "undecided"
+      }
     },
     {
       "id": "platform--contacts-smartlist-delete-delete",
@@ -56496,6 +56511,7 @@
       "reach": "proven",
       "coveredBy": [
         "get_contact_ai_status",
+        "manage_thread_ai",
         "set_contact_ai_status"
       ],
       "rawCallable": true,
@@ -56539,6 +56555,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
       }
     },
     {
@@ -56582,6 +56603,7 @@
       "kind": "write",
       "reach": "source-only",
       "coveredBy": [
+        "manage_thread_ai",
         "set_contact_ai_status"
       ],
       "rawCallable": true,
@@ -56604,6 +56626,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
       }
     },
     {
@@ -56965,7 +56992,10 @@
       "rail": "ai",
       "kind": "read",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "manage_inbox_items",
+        "manage_thread_ai"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -57037,7 +57067,9 @@
       "rail": "ai",
       "kind": "read",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "manage_internal_chat"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -57062,7 +57094,12 @@
       "publicEquivalent": [
         "conversations-v3__get-messages",
         "conversations__get-messages"
-      ]
+      ],
+      "railDecision": {
+        "product": "conversations",
+        "job": "logs",
+        "decision": "undecided"
+      }
     },
     {
       "id": "conversations--conversations-bulk",
@@ -57073,7 +57110,9 @@
       "rail": "ai",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "manage_inbox_items"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -57090,6 +57129,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
       }
     },
     {
@@ -57278,7 +57322,9 @@
       "rail": "ai",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "manage_internal_chat"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -57295,6 +57341,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
       }
     },
     {
@@ -57306,7 +57357,9 @@
       "rail": "ai",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "manage_internal_chat"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -57323,6 +57376,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
       }
     },
     {
@@ -57470,7 +57528,12 @@
       "publicEquivalent": [
         "conversations-v3__send-a-new-message",
         "conversations__send-a-new-message"
-      ]
+      ],
+      "railDecision": {
+        "product": "conversations",
+        "job": "create",
+        "decision": "undecided"
+      }
     },
     {
       "id": "typed--read_conversation_settings--sms-usage",
@@ -57899,7 +57962,12 @@
       "publicEquivalent": [
         "conversations-v3__upload-file-attachments",
         "conversations__upload-file-attachments"
-      ]
+      ],
+      "railDecision": {
+        "product": "conversations",
+        "job": "create",
+        "decision": "undecided"
+      }
     },
     {
       "id": "conversations--mailgun-fetch",

@@ -313,13 +313,22 @@ test('pause comparator: server-stamped date_updated is excluded (a publish re-st
   assert.ok(Array.isArray(pr.triggersBeforeMasked) && !JSON.stringify(pr).includes(ID));
   for (const v of ['zz-fake-tag', 'WFfake-0000-0000-0000-WFfake000000']) assert.ok(!JSON.stringify(pr).includes(v), 'the record carries no trigger body');
 });
+// A masked value is `<type:8 hex of a randomly salted sha256>`, so the hex can spell "555" by chance (bl-1470). Only that exact token is
+// blanked before the fragment check; text anywhere else, a longer run of digits included, is still searched.
+const leaksFragment = (out) => /Dana|555/.test(out.replace(/<(string|number|key):[0-9a-f]{8}>/g, '<$1>'));
+test('the fragment check ignores a salted hash that spells 555 and still sees a leak (bl-1470)', () => {
+  const crafted = JSON.stringify({ a: '<string:a555bc01>', b: '<number:00005550>', '<key:5551234f>': 1 });
+  assert.ok(crafted.includes('555'), 'the old assert fails on this output');
+  assert.equal(leaksFragment(crafted), false);
+  for (const leak of ['+1 (555) 010', '<string:5550102030>', '<string:a555bc01>555', '<other:a555bc01>', 'Dana']) assert.equal(leaksFragment(leak), true, leak);
+});
 test('pause record masks e-mail, both phone formats, a person name, a hyphenated token and a URL with a key, inside before AND after (deny by default)', async () => {
   const bad = [['dana', 'example.test'].join('@'), '+1 (555) 010-2030', '5550102030', 'Dana Example', 'zz-fake-tag-0042', ['https://example.test/x', '?key=abc123'].join('')];
   const mk = (extra) => [{ type: 'contact_tag', active: true, name: bad[3], conditions: [{ field: 'tagsAdded', value: bad.slice(0, 3) }, { field: 'x', value: bad.slice(3) }], ...extra }];
   const before = mk({}), after = mk({ conditions: [{ field: 'tagsAdded', value: bad.map((x) => `${x}-changed`) }] });
   const out = JSON.stringify([maskTriggers(before), maskTriggers(after), diffTriggers(before, after)]);
   for (const v of bad) assert.ok(!out.includes(v), `value not in the output: ${v.slice(0, 4)}…`);
-  assert.ok(!out.includes('Dana') && !out.includes('555'));
+  assert.ok(!leaksFragment(out));
   state0 = { name: PF.name, status: 'published', triggers: before, log: [] };
   const w = wfFake(state0);
   const rec = await pauseFlow({ ...w, LOCATION: 'L', id: PF.id, name: PF.name, unpublish: unpub });

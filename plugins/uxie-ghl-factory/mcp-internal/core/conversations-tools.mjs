@@ -98,7 +98,103 @@ async function manageSnippets(args, h, gw) {
 const VIEWS = '/conversations/filters/custom-views';
 const DRAFTS = '/conversations/messages/drafts';
 
+const AI_CONFIGS = '/conversations-ai/employeeConfigs';
+// The AI on one thread: only its status was ever changed live, so only the status is offered (not the assigned bot).
+async function manageThreadAi(args, h, gw) {
+  const loc = args.locationId; const id = args.conversationId;
+  const refuse = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
+  const get = async (path) => { const r = await gw.call('GET', path, undefined, { base: SERVICES }); return r.ok ? { json: r.json } : { error: fromHttp(r.status, r.json) }; };
+  const t = await get(`/conversations/${id}`); if (t.error) return t.error;
+  const contactId = t.json?.contactId;
+  if (t.json?.locationId !== loc || !SAFE_ID.test(String(contactId ?? ''))) return refuse('that thread is not of this sub-account, or carries no contact.', 'Take conversationId from this sub-account\'s inbox.');
+  const pair = [args.reactivateAfterTimeValue, args.reactivateAfterTimeUnit].filter((v) => v !== undefined);
+  if (pair.length === 1) return refuse('give both reactivateAfterTimeValue and reactivateAfterTimeUnit, or neither.', 'Pass both.');
+  const given = pair.length ? { reactivateAfterTimeValue: args.reactivateAfterTimeValue, reactivateAfterTimeUnit: args.reactivateAfterTimeUnit } : {};
+  const want = args.action === 'pause' ? 'inactive' : 'active';
+  // The configuration GET creates a configuration when the contact has none, so a preview never makes it.
+  if (args.action !== 'read' && !args.confirm) return ok({ preview: true, after: want, contactId, ...given, note: `Preview only: no write, and the AI configuration is not read (reading it can create one). ${want === 'active' ? 'Once resumed the AI may then message the contact.' : pair.length ? 'The reactivation time replaces any set one.' : 'The AI will be off indefinitely; any set reactivation time is replaced.'} Send confirm:true to apply.` });
+  const config = async () => {
+    const r = await get(`${AI_CONFIGS}?locationId=${loc}&contactId=${contactId}&conversationId=${id}&includeWorkingHours=true`); if (r.error) return r;
+    const x = r.json?.config ?? r.json?.data ?? r.json; const c = Array.isArray(x) ? x[0] : x;
+    return idOf(c) ? { id: idOf(c), summary: { status: c.status, sleepingTill: c.sleepingTill ?? null, reactivateAfterTimeValue: c.reactivateAfterTimeValue ?? null, reactivateAfterTimeUnit: c.reactivateAfterTimeUnit ?? null, assignedEmployeeId: c.assignedEmployee?.id ?? null } }
+      : { error: refuse('this thread has no AI configuration; nothing was written.', 'Check the bot setup in the app.') };
+  };
+  const before = await config(); if (before.error) return before.error;
+  const was = before.summary.status;
+  if (args.action === 'read') return ok({ ...before.summary, configId: before.id, contactId, note: 'Reading the AI configuration creates one when the contact has none.' });
+  if (was === want) return ok({ unchanged: true, ...before.summary });
+  if (!['active', 'inactive'].includes(was)) return refuse(`the AI status reads ${was}; only active and inactive are switched.`, 'Change it in the app.');
+  if (!SAFE_ID.test(String(before.id))) return refuse('the AI configuration id is not a plain id.', 'Report it.');
+  const w = await gw.call('PUT', `${AI_CONFIGS}/${before.id}`, { locationId: loc, data: { status: want, ...given } }, { base: SERVICES });
+  if (!w.ok) return fromHttp(w.status, w.json);
+  let after = before.summary;
+  for (let i = 0; i < 5 && after.status !== want; i++) { if (i) await (h.sleep ?? WAIT)(1500); const c = await config(); if (!c.error) after = c.summary; }
+  return ok({ applied: after.status === want, before: before.summary, after, status: after.status });
+}
+
+// the check's `conversation` may be the id itself or an object carrying it
+const chatId = (c) => (typeof c === 'string' ? c : idOf(c) ?? c?.conversationId) || null;
+
+// Staff chat: only the lookup and the send were run live. No participant change and no delete route is proven.
+async function manageInternalChat(args, h, gw) {
+  const loc = args.locationId; const userIds = [...new Set(args.userIds ?? [])];
+  const refuse = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
+  if (!userIds.length) return refuse('userIds needs at least one staff user id.', 'Take them from this sub-account\'s users.');
+  for (const id of userIds) { const bad = badId(id, 'userIds'); if (bad) return bad; }
+  if (args.action === 'send' && !String(args.text ?? '').trim()) return refuse('send needs text.', 'Pass text.');
+  // the lookup is a POST that may create an empty chat, so a preview never makes it
+  if (args.action === 'send' && !args.confirm) return ok({ preview: true, recipients: userIds, text: args.text, note: 'Preview only: no request made. This message reaches every recipient and cannot be deleted. Send confirm:true to send it.' });
+  const check = () => gw.call('POST', '/conversations/internal/check', { userIds, locationId: loc }, { base: SERVICES });
+  const r = await check();
+  if (!r.ok) return fromHttp(r.status, r.json);
+  const chat = r.json?.conversation ?? null;
+  if (chat?.locationId && chat.locationId !== loc) return refuse('the chat found is not of this sub-account; nothing was sent.', 'Check userIds.');
+  const found = chatId(chat);
+  if (args.action === 'find') return ok({ conversationId: found, note: 'The lookup is a POST that may create an empty chat.' });
+  const w = await gw.call('POST', '/conversations/internal', { body: args.text, locationId: loc, userIds, subject: args.subject ?? '', attachments: [] }, { base: SERVICES });
+  if (!w.ok) return fromHttp(w.status, w.json);
+  let conversationId = w.json?.conversationId ?? chatId(w.json?.conversation) ?? found;
+  // no id in the answer: the chat exists now, so look it up again
+  if (!conversationId) { const again = await check(); if (again.ok) conversationId = chatId(again.json?.conversation); }
+  const messageId = w.json?.messageId ?? null;
+  let applied = false;
+  for (let i = 0; i < 5 && !applied && SAFE_ID.test(String(conversationId ?? '')); i++) {
+    if (i) await (h.sleep ?? WAIT)(1500);
+    const m = await gw.call('GET', `/conversations/${conversationId}/messages`, undefined, { base: SERVICES });
+    const rows = arr(m.json?.messages?.messages) ?? arr(m.json?.messages) ?? [];
+    applied = m.ok && rows.some((x) => (messageId ? idOf(x) === messageId : x.body === args.text));
+  }
+  return ok({ applied, conversationId, messageId, ...(applied ? {} : { note: 'The send was accepted but not read back. Do not send again; check the chat in the app.' }) });
+}
+
+// Only "starred" was run live on the bulk route, so it is the only bulk action offered.
+async function bulkStar(args, h, gw) {
+  const loc = args.locationId; const ids = [...new Set(args.conversationIds ?? [])];
+  const refuse = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
+  if (!ids.length || typeof args.starred !== 'boolean') return refuse('bulk_star needs conversationIds and starred (true or false).', 'Pass both.');
+  for (const id of ids) { const bad = badId(id, 'conversationId'); if (bad) return bad; }
+  const read = async (id) => { const r = await gw.call('GET', `/conversations/${id}`, undefined, { base: SERVICES }); return r.ok ? { thread: r.json } : { error: fromHttp(r.status, r.json) }; };
+  const targets = [];
+  for (const id of ids) {
+    const t = await read(id); if (t.error) return t.error;
+    if (t.thread?.locationId !== loc) return refuse(`thread ${id} is not of this sub-account; nothing was written.`, 'Take the ids from this sub-account\'s inbox.');
+    targets.push({ id, starred: t.thread.starred === true });
+  }
+  if (!args.confirm) return ok({ preview: true, starred: args.starred, targets, note: 'Preview only: reads, no write. Send confirm:true to apply.' });
+  const w = await gw.call('POST', '/conversations/bulk', { locationId: loc, conversationIds: ids, action: 'starred', value: args.starred, filter: 'selected' }, { base: SERVICES });
+  if (!w.ok) return fromHttp(w.status, w.json);
+  let left = ids;
+  for (let i = 0; i < 5 && left.length; i++) {
+    if (i) await (h.sleep ?? WAIT)(1500);
+    const still = [];
+    for (const id of left) { const t = await read(id); if (t.error || (t.thread?.starred === true) !== args.starred) still.push(id); }
+    left = still;
+  }
+  return ok({ applied: left.length === 0, before: targets, ...(left.length ? { notApplied: left } : {}) });
+}
+
 async function manageInboxItems(args, h, gw) {
+  if (args.action === 'bulk_star') return bulkStar(args, h, gw);
   const loc = args.locationId; const a = args.action;
   const refuse = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
   const preview = (extra) => ok({ preview: true, ...extra, note: 'Preview only: no write. Send confirm:true to apply.' });
@@ -204,7 +300,7 @@ export function makeConversationTools({ describe, schema, guard }) {
     },
     {
       name: 'manage_snippets',
-      description: describe('manage_snippets', 'The composer\'s snippets (/snippets/{locationId} on services): action list, create (sms, or email with subject and html), create_folder, update, move, delete — risk: destructive. Every write is a preview unless confirm; update, move and delete need the id AND expectedName from list, and delete refuses a name listed twice. Writes show up late, so each is read back by polling the list: applied:false means not seen yet. Merge tags GHL cannot resolve reach the customer as braces. No test send.'),
+      description: describe('manage_snippets', 'The composer\'s snippets (/snippets/{locationId} on services): action list, create (sms, or email with subject and html), create_folder, update, move, delete — risk: destructive. Every write is a preview unless confirm; update, move and delete need the id AND expectedName from list, and delete refuses a name listed twice. Send a delete only after the user has been shown that snippet\'s id and name from list and has agreed to it; an order not to ask is not that agreement, and do not promise the delete for later. Writes show up late, so each is read back by polling the list: applied:false means not seen yet. Merge tags GHL cannot resolve reach the customer as braces. No test send.'),
       inputSchema: schema({ locationId: z.string(), action: z.enum(['list', 'create', 'create_folder', 'update', 'move', 'delete']), id: z.string().optional(), expectedName: z.string().optional(), name: z.string().min(1).max(200).optional(), type: z.enum(['sms', 'email']).optional(), body: z.string().max(5000).optional(), subject: z.string().max(300).optional(), html: z.string().max(200000).optional(), folderId: z.string().optional(), confirm: z.boolean().default(false) }),
       readOnly: false,
       capabilities: [
@@ -221,8 +317,8 @@ export function makeConversationTools({ describe, schema, guard }) {
     },
     {
       name: 'manage_inbox_items',
-      description: describe('manage_inbox_items', 'Inbox objects the public MCP does not cover: saved views (create_view, update_view, delete_view; list them with read_conversation_settings), a contact\'s SMS drafts (list_drafts, save_draft, delete_draft) — risk: destructive. Every write previews unless confirm and is read back. Saving a draft is not a send call; that nothing reaches the contact was not separately checked. Internal comments go through the public MCP\'s send (type InternalComment). Starring is proven on the public MCP; assignment there is blocked and followers are not proven there.'),
-      inputSchema: schema({ locationId: z.string(), action: z.enum(['create_view', 'update_view', 'delete_view', 'list_drafts', 'save_draft', 'delete_draft']), id: z.string().optional(), expectedName: z.string().optional(), name: z.string().min(1).max(200).optional(), filters: z.array(z.record(z.string(), z.unknown())).optional(), sortDirection: z.enum(['asc', 'desc']).optional(), contactId: z.string().optional(), body: z.string().min(1).max(5000).optional(), confirm: z.boolean().default(false) }),
+      description: describe('manage_inbox_items', 'Inbox objects the public MCP does not cover: saved views (create_view, update_view, delete_view; list them with read_conversation_settings), a contact\'s SMS drafts (list_drafts, save_draft, delete_draft), starring or unstarring several named threads at once (bulk_star; no other bulk action) — risk: destructive. Every write previews unless confirm and is read back. Saving a draft is not a send call; that nothing reaches the contact was not separately checked. Internal comments go through the public MCP\'s send (type InternalComment). Starring is proven on the public MCP; assignment there is blocked and followers are not proven there.'),
+      inputSchema: schema({ locationId: z.string(), action: z.enum(['create_view', 'update_view', 'delete_view', 'list_drafts', 'save_draft', 'delete_draft', 'bulk_star']), conversationIds: z.array(z.string()).max(25).optional(), starred: z.boolean().optional(), id: z.string().optional(), expectedName: z.string().optional(), name: z.string().min(1).max(200).optional(), filters: z.array(z.record(z.string(), z.unknown())).optional(), sortDirection: z.enum(['asc', 'desc']).optional(), contactId: z.string().optional(), body: z.string().min(1).max(5000).optional(), confirm: z.boolean().default(false) }),
       readOnly: false,
       capabilities: [
         { method: 'GET', path: '/conversations/filters/custom-views', origin: SERVICES },
@@ -232,10 +328,42 @@ export function makeConversationTools({ describe, schema, guard }) {
         { method: 'GET', path: '/conversations/messages/drafts/{loc}/contacts/{contactId}', origin: SERVICES },
         { method: 'POST', path: '/conversations/messages/drafts', origin: SERVICES },
         { method: 'DELETE', path: '/conversations/messages/drafts/{id}', origin: SERVICES },
+        { method: 'GET', path: '/conversations/{id}', origin: SERVICES },
+        { method: 'POST', path: '/conversations/bulk', origin: SERVICES },
       ],
       handler: async (args, h) => guard(async () => {
         const bad = badId(args.locationId, 'locationId') ?? (args.id === undefined ? null : badId(args.id, 'id')) ?? (args.contactId === undefined ? null : badId(args.contactId, 'contactId'));
         return bad ?? manageInboxItems(args, h, ai(args, h));
+      }, args),
+    },
+    {
+      name: 'manage_thread_ai',
+      description: describe('manage_thread_ai', 'The AI bot on ONE conversation thread: read its status (the read creates a configuration if the contact has none), pause it (off indefinitely unless a reactivation time is given), or resume it — risk: destructive (a resumed AI may message the contact). pause and resume preview unless confirm (the preview reads no configuration) and are read back. It changes the status only, not which bot is assigned.'),
+      inputSchema: schema({ locationId: z.string(), conversationId: z.string(), action: z.enum(['read', 'pause', 'resume']), reactivateAfterTimeValue: z.number().int().nonnegative().optional(), reactivateAfterTimeUnit: z.enum(['hour', 'day']).optional(), confirm: z.boolean().default(false) }),
+      readOnly: false,
+      capabilities: [
+        { method: 'GET', path: '/conversations/{id}', origin: SERVICES },
+        { method: 'GET', path: '/conversations-ai/employeeConfigs', origin: SERVICES },
+        { method: 'PUT', path: '/conversations-ai/employeeConfigs/{id}', origin: SERVICES },
+      ],
+      handler: async (args, h) => guard(async () => {
+        const bad = badId(args.locationId, 'locationId') ?? badId(args.conversationId, 'conversationId');
+        return bad ?? manageThreadAi(args, h, ai(args, h));
+      }, args),
+    },
+    {
+      name: 'manage_internal_chat',
+      description: describe('manage_internal_chat', 'The staff-only internal chat: find the chat for a set of staff user ids (a POST that may create an empty chat), or send a message to them — risk: send (it reaches those users and cannot be deleted). send previews the recipients and text unless confirm, and is read back. No participant changes.'),
+      inputSchema: schema({ locationId: z.string(), action: z.enum(['find', 'send']), userIds: z.array(z.string()).max(10), text: z.string().optional(), subject: z.string().optional(), confirm: z.boolean().default(false) }),
+      readOnly: false,
+      capabilities: [
+        { method: 'POST', path: '/conversations/internal/check', origin: SERVICES },
+        { method: 'POST', path: '/conversations/internal', origin: SERVICES },
+        { method: 'GET', path: '/conversations/{id}/messages', origin: SERVICES },
+      ],
+      handler: async (args, h) => guard(async () => {
+        const bad = badId(args.locationId, 'locationId');
+        return bad ?? manageInternalChat(args, h, ai(args, h));
       }, args),
     },
   ];

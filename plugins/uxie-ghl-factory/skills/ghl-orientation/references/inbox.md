@@ -71,6 +71,9 @@ send-class.** There is no second acknowledgement: `confirm:true` is the only gat
 
 - **Writes show up late.** After `create_folder`, `list` until the folder appears before creating inside it.
 - `delete` refuses a name that is listed twice.
+- **Using a snippet in a message:** there is no insert tool. Read it with `manage_snippets` `list` and put its text in the
+  message body.
+- **Custom values and trigger links** are likewise just text placed in the message body; there is no insert tool.
 - Check every merge tag: one GHL cannot resolve reaches the customer as literal braces.
 
 ## Queue and settings

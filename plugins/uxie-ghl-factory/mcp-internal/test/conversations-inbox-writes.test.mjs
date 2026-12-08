@@ -88,3 +88,43 @@ test('a 2xx that changed nothing is applied:false, and an unreadable list stops 
   assert.equal((await b.run({ action: 'delete_view', id: 'v1', expectedName: 'Mine', confirm: true })).ok, false);
   assert.equal(b.writes().length, 0);
 });
+
+function threads({ stuck = false, loc = 'LOC1' } = {}) {
+  const calls = []; const db = { T1: { id: 'T1', locationId: loc }, T2: { id: 'T2', locationId: loc, starred: true } };
+  const makeGw = () => ({ async call(method, path, body, opts) {
+    assert.equal(opts.base, SERVICES); calls.push({ method, path, body });
+    if (method === 'GET') { const t = db[path.split('/').pop()]; return t ? { ok: true, status: 200, json: structuredClone(t) } : { ok: false, status: 400, json: {} }; }
+    assert.equal(path, '/conversations/bulk');
+    if (!stuck) for (const id of body.conversationIds) db[id].starred = body.value;
+    return { ok: true, status: 201, json: {} };
+  } });
+  const tool = makeConversationTools({ describe: (_n, d) => d, schema: (s) => z.object(s), guard: (f) => f() }).find((t) => t.name === 'manage_inbox_items');
+  return { run: (a) => tool.handler({ locationId: 'LOC1', action: 'bulk_star', confirm: false, ...a }, { state: {}, sleep: async () => {}, makeGw }), writes: () => calls.filter((c) => c.method !== 'GET') };
+}
+
+test('bulk_star previews the threads and their current state without writing', async () => {
+  const { run, writes } = threads();
+  const r = await run({ conversationIds: ['T1', 'T2'], starred: true });
+  assert.equal(r.data.preview, true); assert.deepEqual(r.data.targets, [{ id: 'T1', starred: false }, { id: 'T2', starred: true }]);
+  assert.equal(writes().length, 0);
+});
+
+test('bulk_star sends the app shape for the named threads only and reads each back', async () => {
+  const { run, writes } = threads();
+  const r = await run({ conversationIds: ['T1', 'T2'], starred: false, confirm: true });
+  assert.deepEqual(writes(), [{ method: 'POST', path: '/conversations/bulk', body: { locationId: 'LOC1', conversationIds: ['T1', 'T2'], action: 'starred', value: false, filter: 'selected' } }]);
+  assert.equal(r.data.applied, true);
+});
+
+test('bulk_star reports applied false when the threads do not change', async () => {
+  const { run } = threads({ stuck: true });
+  assert.equal((await run({ conversationIds: ['T1'], starred: true, confirm: true })).data.applied, false);
+});
+
+test('bulk_star writes nothing for no ids, a missing flag, an unreadable thread, a bad id or another location', async () => {
+  for (const [opts, a] of [[{}, { starred: true }], [{}, { conversationIds: [], starred: true }], [{}, { conversationIds: ['T1'] }], [{}, { conversationIds: ['T1', 'NOPE'], starred: true }], [{}, { conversationIds: ['a/b'], starred: true }], [{ loc: 'OTHER' }, { conversationIds: ['T1'], starred: true }]]) {
+    const { run, writes } = threads(opts);
+    const r = await run({ ...a, confirm: true });
+    assert.equal(r.ok, false, JSON.stringify(a)); assert.equal(writes().length, 0);
+  }
+});

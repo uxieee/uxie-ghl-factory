@@ -3792,5 +3792,53 @@
     "method": "DELETE",
     "path": "/conversations/messages/drafts/{id}",
     "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_inbox_items",
+    "method": "GET",
+    "path": "/conversations/{id}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_inbox_items",
+    "method": "POST",
+    "path": "/conversations/bulk",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_thread_ai",
+    "method": "GET",
+    "path": "/conversations/{id}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_thread_ai",
+    "method": "GET",
+    "path": "/conversations-ai/employeeConfigs",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_thread_ai",
+    "method": "PUT",
+    "path": "/conversations-ai/employeeConfigs/{id}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_internal_chat",
+    "method": "POST",
+    "path": "/conversations/internal/check",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_internal_chat",
+    "method": "POST",
+    "path": "/conversations/internal",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_internal_chat",
+    "method": "GET",
+    "path": "/conversations/{id}/messages",
+    "origin": "https://services.leadconnectorhq.com"
   }
 ]

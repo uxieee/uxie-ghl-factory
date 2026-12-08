@@ -13,6 +13,31 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.46.2] — 2026-12-09
+
+**Three inbox actions: bulk star, the AI on one thread, and staff chat.** Run live on a test sub-account.
+
+### Added
+- `manage_inbox_items` `bulk_star`: star or unstar named threads, read back.
+- `manage_thread_ai`: read, pause or resume the AI on one thread. A read creates a configuration if the contact has none,
+  and a resumed AI may message the contact.
+- `manage_internal_chat`: find the chat for staff users, or send them a message. A sent message cannot be deleted.
+
+### Changed
+- `manage_snippets` says a delete needs the user's agreement to the named snippet (bl-1466).
+- The inbox guide says how snippets, custom values and trigger links go into a message, and the rail ledger points to
+  the right tool or public operation for the new inbox jobs.
+
+### Fixed
+- A test that could fail by chance on a random hash (bl-1470).
+
+### Known limits
+- The staff chat send was confirmed by a separate read; the tool itself reported `applied:false`, and the re-lookup it
+  now does after such a send has not run live.
+- A chat with only the sender showed a second, unidentified row after one send (bl-1472).
+- In one test run the assistant promised to delete an inbox view without the user agreeing to it (bl-1473).
+- Thread activity has no proven route.
+
 ## [1.46.1] — 2026-12-08
 
 **The app-store reads respect a bound registration (bl-1471).** Offline-tested, not run live.

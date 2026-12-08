@@ -84,7 +84,7 @@ _generated from the rail ledger (mcp-internal/catalog/rail-ledger.json) — do n
 | email-templates | read, create | none yet | public |
 | countdown-timers | read, use | none yet | internal |
 | brand-kit | read, create, delete | none yet | none |
-| conversations | use, read | none yet | internal, split |
+| conversations | use, read, edit, create, logs | none yet | internal, split, public |
 <!-- /rail-ledger:summary -->
 
 Conversation AI lists its bots on the internal rail (the public search leaves out flow-builder bots) and configures them

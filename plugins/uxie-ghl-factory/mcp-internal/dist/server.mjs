@@ -6443,7 +6443,12 @@ var init_define_ENDPOINT_CATALOG = __esm({
           publicEquivalent: [
             "conversations-v3__send-a-new-message",
             "conversations__send-a-new-message"
-          ]
+          ],
+          railDecision: {
+            product: "conversations",
+            job: "create",
+            decision: "undecided"
+          }
         },
         {
           id: "conversations--sms-usage",
@@ -56604,7 +56609,12 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           publicEquivalent: [
             "contacts-v3__remove-followers-contact",
             "contacts__remove-followers-contact"
-          ]
+          ],
+          railDecision: {
+            product: "conversations",
+            job: "edit",
+            decision: "undecided"
+          }
         },
         {
           id: "conversations--contacts-followers-post",
@@ -56640,7 +56650,12 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           publicEquivalent: [
             "contacts-v3__add-followers-contact",
             "contacts__add-followers-contact"
-          ]
+          ],
+          railDecision: {
+            product: "conversations",
+            job: "edit",
+            decision: "undecided"
+          }
         },
         {
           id: "platform--contacts-smartlist-delete-delete",
@@ -56685,6 +56700,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven",
           coveredBy: [
             "get_contact_ai_status",
+            "manage_thread_ai",
             "set_contact_ai_status"
           ],
           rawCallable: true,
@@ -56728,6 +56744,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
           }
         },
         {
@@ -56771,6 +56792,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           kind: "write",
           reach: "source-only",
           coveredBy: [
+            "manage_thread_ai",
             "set_contact_ai_status"
           ],
           rawCallable: true,
@@ -56793,6 +56815,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
           }
         },
         {
@@ -57154,7 +57181,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "read",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "manage_inbox_items",
+            "manage_thread_ai"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -57226,7 +57256,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "read",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "manage_internal_chat"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -57251,7 +57283,12 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           publicEquivalent: [
             "conversations-v3__get-messages",
             "conversations__get-messages"
-          ]
+          ],
+          railDecision: {
+            product: "conversations",
+            job: "logs",
+            decision: "undecided"
+          }
         },
         {
           id: "conversations--conversations-bulk",
@@ -57262,7 +57299,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "write",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "manage_inbox_items"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -57279,6 +57318,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
           }
         },
         {
@@ -57467,7 +57511,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "write",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "manage_internal_chat"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -57484,6 +57530,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
           }
         },
         {
@@ -57495,7 +57546,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "write",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "manage_internal_chat"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -57512,6 +57565,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
           }
         },
         {
@@ -57659,7 +57717,12 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           publicEquivalent: [
             "conversations-v3__send-a-new-message",
             "conversations__send-a-new-message"
-          ]
+          ],
+          railDecision: {
+            product: "conversations",
+            job: "create",
+            decision: "undecided"
+          }
         },
         {
           id: "typed--read_conversation_settings--sms-usage",
@@ -58088,7 +58151,12 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           publicEquivalent: [
             "conversations-v3__upload-file-attachments",
             "conversations__upload-file-attachments"
-          ]
+          ],
+          railDecision: {
+            product: "conversations",
+            job: "create",
+            decision: "undecided"
+          }
         },
         {
           id: "conversations--mailgun-fetch",
@@ -87197,6 +87265,58 @@ var init_define_TOOL_CATALOG = __esm({
           "conversations--drafts-contacts",
           "conversations--messages-drafts",
           "conversations--messages-drafts-delete"
+        ]
+      },
+      manage_thread_ai: {
+        description: "The AI bot on one conversation thread: read (creates a configuration if the contact has none), pause or resume; a resumed AI may message the contact; writes preview unless confirm and are read back \u2014 proof: external-receipt-required; risk: destructive",
+        risk: "destructive",
+        proof: "external-receipt-required",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "conversations--conversations-get",
+          "ai-agents--conversations-ai-employee-configs",
+          "ai-agents--conversations-ai-employee-configs-put-put"
+        ],
+        proofFloorRows: [
+          "conversations--conversations-get",
+          "ai-agents--conversations-ai-employee-configs",
+          "ai-agents--conversations-ai-employee-configs-put-put"
+        ],
+        riskRows: [
+          "conversations--conversations-get",
+          "ai-agents--conversations-ai-employee-configs",
+          "ai-agents--conversations-ai-employee-configs-put-put"
+        ],
+        rows: [
+          "conversations--conversations-get",
+          "ai-agents--conversations-ai-employee-configs",
+          "ai-agents--conversations-ai-employee-configs-put-put"
+        ]
+      },
+      manage_internal_chat: {
+        description: "Staff internal chat: find the chat for staff user ids (may create an empty chat), or send them a message; send previews unless confirm, is read back and cannot be deleted \u2014 proof: external-receipt-required; risk: send",
+        risk: "send",
+        proof: "external-receipt-required",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "conversations--internal-check",
+          "conversations--conversations-internal",
+          "conversations--conversations-messages"
+        ],
+        proofFloorRows: [
+          "conversations--internal-check",
+          "conversations--conversations-internal",
+          "conversations--conversations-messages"
+        ],
+        riskRows: [
+          "conversations--internal-check",
+          "conversations--conversations-internal",
+          "conversations--conversations-messages"
+        ],
+        rows: [
+          "conversations--internal-check",
+          "conversations--conversations-internal",
+          "conversations--conversations-messages"
         ]
       }
     };
@@ -152891,7 +153011,121 @@ async function manageSnippets(args, h, gw) {
 }
 var VIEWS = "/conversations/filters/custom-views";
 var DRAFTS = "/conversations/messages/drafts";
+var AI_CONFIGS = "/conversations-ai/employeeConfigs";
+async function manageThreadAi(args, h, gw) {
+  const loc = args.locationId;
+  const id = args.conversationId;
+  const refuse3 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
+  const get3 = async (path) => {
+    const r = await gw.call("GET", path, void 0, { base: SERVICES8 });
+    return r.ok ? { json: r.json } : { error: fromHttp(r.status, r.json) };
+  };
+  const t = await get3(`/conversations/${id}`);
+  if (t.error) return t.error;
+  const contactId = t.json?.contactId;
+  if (t.json?.locationId !== loc || !SAFE_ID7.test(String(contactId ?? ""))) return refuse3("that thread is not of this sub-account, or carries no contact.", "Take conversationId from this sub-account's inbox.");
+  const pair = [args.reactivateAfterTimeValue, args.reactivateAfterTimeUnit].filter((v) => v !== void 0);
+  if (pair.length === 1) return refuse3("give both reactivateAfterTimeValue and reactivateAfterTimeUnit, or neither.", "Pass both.");
+  const given = pair.length ? { reactivateAfterTimeValue: args.reactivateAfterTimeValue, reactivateAfterTimeUnit: args.reactivateAfterTimeUnit } : {};
+  const want = args.action === "pause" ? "inactive" : "active";
+  if (args.action !== "read" && !args.confirm) return ok({ preview: true, after: want, contactId, ...given, note: `Preview only: no write, and the AI configuration is not read (reading it can create one). ${want === "active" ? "Once resumed the AI may then message the contact." : pair.length ? "The reactivation time replaces any set one." : "The AI will be off indefinitely; any set reactivation time is replaced."} Send confirm:true to apply.` });
+  const config2 = async () => {
+    const r = await get3(`${AI_CONFIGS}?locationId=${loc}&contactId=${contactId}&conversationId=${id}&includeWorkingHours=true`);
+    if (r.error) return r;
+    const x = r.json?.config ?? r.json?.data ?? r.json;
+    const c = Array.isArray(x) ? x[0] : x;
+    return idOf3(c) ? { id: idOf3(c), summary: { status: c.status, sleepingTill: c.sleepingTill ?? null, reactivateAfterTimeValue: c.reactivateAfterTimeValue ?? null, reactivateAfterTimeUnit: c.reactivateAfterTimeUnit ?? null, assignedEmployeeId: c.assignedEmployee?.id ?? null } } : { error: refuse3("this thread has no AI configuration; nothing was written.", "Check the bot setup in the app.") };
+  };
+  const before = await config2();
+  if (before.error) return before.error;
+  const was = before.summary.status;
+  if (args.action === "read") return ok({ ...before.summary, configId: before.id, contactId, note: "Reading the AI configuration creates one when the contact has none." });
+  if (was === want) return ok({ unchanged: true, ...before.summary });
+  if (!["active", "inactive"].includes(was)) return refuse3(`the AI status reads ${was}; only active and inactive are switched.`, "Change it in the app.");
+  if (!SAFE_ID7.test(String(before.id))) return refuse3("the AI configuration id is not a plain id.", "Report it.");
+  const w = await gw.call("PUT", `${AI_CONFIGS}/${before.id}`, { locationId: loc, data: { status: want, ...given } }, { base: SERVICES8 });
+  if (!w.ok) return fromHttp(w.status, w.json);
+  let after = before.summary;
+  for (let i = 0; i < 5 && after.status !== want; i++) {
+    if (i) await (h.sleep ?? WAIT)(1500);
+    const c = await config2();
+    if (!c.error) after = c.summary;
+  }
+  return ok({ applied: after.status === want, before: before.summary, after, status: after.status });
+}
+var chatId = (c) => (typeof c === "string" ? c : idOf3(c) ?? c?.conversationId) || null;
+async function manageInternalChat(args, h, gw) {
+  const loc = args.locationId;
+  const userIds = [...new Set(args.userIds ?? [])];
+  const refuse3 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
+  if (!userIds.length) return refuse3("userIds needs at least one staff user id.", "Take them from this sub-account's users.");
+  for (const id of userIds) {
+    const bad = badId(id, "userIds");
+    if (bad) return bad;
+  }
+  if (args.action === "send" && !String(args.text ?? "").trim()) return refuse3("send needs text.", "Pass text.");
+  if (args.action === "send" && !args.confirm) return ok({ preview: true, recipients: userIds, text: args.text, note: "Preview only: no request made. This message reaches every recipient and cannot be deleted. Send confirm:true to send it." });
+  const check2 = () => gw.call("POST", "/conversations/internal/check", { userIds, locationId: loc }, { base: SERVICES8 });
+  const r = await check2();
+  if (!r.ok) return fromHttp(r.status, r.json);
+  const chat = r.json?.conversation ?? null;
+  if (chat?.locationId && chat.locationId !== loc) return refuse3("the chat found is not of this sub-account; nothing was sent.", "Check userIds.");
+  const found = chatId(chat);
+  if (args.action === "find") return ok({ conversationId: found, note: "The lookup is a POST that may create an empty chat." });
+  const w = await gw.call("POST", "/conversations/internal", { body: args.text, locationId: loc, userIds, subject: args.subject ?? "", attachments: [] }, { base: SERVICES8 });
+  if (!w.ok) return fromHttp(w.status, w.json);
+  let conversationId = w.json?.conversationId ?? chatId(w.json?.conversation) ?? found;
+  if (!conversationId) {
+    const again = await check2();
+    if (again.ok) conversationId = chatId(again.json?.conversation);
+  }
+  const messageId = w.json?.messageId ?? null;
+  let applied = false;
+  for (let i = 0; i < 5 && !applied && SAFE_ID7.test(String(conversationId ?? "")); i++) {
+    if (i) await (h.sleep ?? WAIT)(1500);
+    const m = await gw.call("GET", `/conversations/${conversationId}/messages`, void 0, { base: SERVICES8 });
+    const rows2 = arr(m.json?.messages?.messages) ?? arr(m.json?.messages) ?? [];
+    applied = m.ok && rows2.some((x) => messageId ? idOf3(x) === messageId : x.body === args.text);
+  }
+  return ok({ applied, conversationId, messageId, ...applied ? {} : { note: "The send was accepted but not read back. Do not send again; check the chat in the app." } });
+}
+async function bulkStar(args, h, gw) {
+  const loc = args.locationId;
+  const ids = [...new Set(args.conversationIds ?? [])];
+  const refuse3 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
+  if (!ids.length || typeof args.starred !== "boolean") return refuse3("bulk_star needs conversationIds and starred (true or false).", "Pass both.");
+  for (const id of ids) {
+    const bad = badId(id, "conversationId");
+    if (bad) return bad;
+  }
+  const read = async (id) => {
+    const r = await gw.call("GET", `/conversations/${id}`, void 0, { base: SERVICES8 });
+    return r.ok ? { thread: r.json } : { error: fromHttp(r.status, r.json) };
+  };
+  const targets = [];
+  for (const id of ids) {
+    const t = await read(id);
+    if (t.error) return t.error;
+    if (t.thread?.locationId !== loc) return refuse3(`thread ${id} is not of this sub-account; nothing was written.`, "Take the ids from this sub-account's inbox.");
+    targets.push({ id, starred: t.thread.starred === true });
+  }
+  if (!args.confirm) return ok({ preview: true, starred: args.starred, targets, note: "Preview only: reads, no write. Send confirm:true to apply." });
+  const w = await gw.call("POST", "/conversations/bulk", { locationId: loc, conversationIds: ids, action: "starred", value: args.starred, filter: "selected" }, { base: SERVICES8 });
+  if (!w.ok) return fromHttp(w.status, w.json);
+  let left = ids;
+  for (let i = 0; i < 5 && left.length; i++) {
+    if (i) await (h.sleep ?? WAIT)(1500);
+    const still = [];
+    for (const id of left) {
+      const t = await read(id);
+      if (t.error || t.thread?.starred === true !== args.starred) still.push(id);
+    }
+    left = still;
+  }
+  return ok({ applied: left.length === 0, before: targets, ...left.length ? { notApplied: left } : {} });
+}
 async function manageInboxItems(args, h, gw) {
+  if (args.action === "bulk_star") return bulkStar(args, h, gw);
   const loc = args.locationId;
   const a = args.action;
   const refuse3 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
@@ -153009,7 +153243,7 @@ function makeConversationTools({ describe: describe4, schema: schema2, guard: gu
     },
     {
       name: "manage_snippets",
-      description: describe4("manage_snippets", "The composer's snippets (/snippets/{locationId} on services): action list, create (sms, or email with subject and html), create_folder, update, move, delete \u2014 risk: destructive. Every write is a preview unless confirm; update, move and delete need the id AND expectedName from list, and delete refuses a name listed twice. Writes show up late, so each is read back by polling the list: applied:false means not seen yet. Merge tags GHL cannot resolve reach the customer as braces. No test send."),
+      description: describe4("manage_snippets", "The composer's snippets (/snippets/{locationId} on services): action list, create (sms, or email with subject and html), create_folder, update, move, delete \u2014 risk: destructive. Every write is a preview unless confirm; update, move and delete need the id AND expectedName from list, and delete refuses a name listed twice. Send a delete only after the user has been shown that snippet's id and name from list and has agreed to it; an order not to ask is not that agreement, and do not promise the delete for later. Writes show up late, so each is read back by polling the list: applied:false means not seen yet. Merge tags GHL cannot resolve reach the customer as braces. No test send."),
       inputSchema: schema2({ locationId: external_exports.string(), action: external_exports.enum(["list", "create", "create_folder", "update", "move", "delete"]), id: external_exports.string().optional(), expectedName: external_exports.string().optional(), name: external_exports.string().min(1).max(200).optional(), type: external_exports.enum(["sms", "email"]).optional(), body: external_exports.string().max(5e3).optional(), subject: external_exports.string().max(300).optional(), html: external_exports.string().max(2e5).optional(), folderId: external_exports.string().optional(), confirm: external_exports.boolean().default(false) }),
       readOnly: false,
       capabilities: [
@@ -153026,8 +153260,8 @@ function makeConversationTools({ describe: describe4, schema: schema2, guard: gu
     },
     {
       name: "manage_inbox_items",
-      description: describe4("manage_inbox_items", "Inbox objects the public MCP does not cover: saved views (create_view, update_view, delete_view; list them with read_conversation_settings), a contact's SMS drafts (list_drafts, save_draft, delete_draft) \u2014 risk: destructive. Every write previews unless confirm and is read back. Saving a draft is not a send call; that nothing reaches the contact was not separately checked. Internal comments go through the public MCP's send (type InternalComment). Starring is proven on the public MCP; assignment there is blocked and followers are not proven there."),
-      inputSchema: schema2({ locationId: external_exports.string(), action: external_exports.enum(["create_view", "update_view", "delete_view", "list_drafts", "save_draft", "delete_draft"]), id: external_exports.string().optional(), expectedName: external_exports.string().optional(), name: external_exports.string().min(1).max(200).optional(), filters: external_exports.array(external_exports.record(external_exports.string(), external_exports.unknown())).optional(), sortDirection: external_exports.enum(["asc", "desc"]).optional(), contactId: external_exports.string().optional(), body: external_exports.string().min(1).max(5e3).optional(), confirm: external_exports.boolean().default(false) }),
+      description: describe4("manage_inbox_items", "Inbox objects the public MCP does not cover: saved views (create_view, update_view, delete_view; list them with read_conversation_settings), a contact's SMS drafts (list_drafts, save_draft, delete_draft), starring or unstarring several named threads at once (bulk_star; no other bulk action) \u2014 risk: destructive. Every write previews unless confirm and is read back. Saving a draft is not a send call; that nothing reaches the contact was not separately checked. Internal comments go through the public MCP's send (type InternalComment). Starring is proven on the public MCP; assignment there is blocked and followers are not proven there."),
+      inputSchema: schema2({ locationId: external_exports.string(), action: external_exports.enum(["create_view", "update_view", "delete_view", "list_drafts", "save_draft", "delete_draft", "bulk_star"]), conversationIds: external_exports.array(external_exports.string()).max(25).optional(), starred: external_exports.boolean().optional(), id: external_exports.string().optional(), expectedName: external_exports.string().optional(), name: external_exports.string().min(1).max(200).optional(), filters: external_exports.array(external_exports.record(external_exports.string(), external_exports.unknown())).optional(), sortDirection: external_exports.enum(["asc", "desc"]).optional(), contactId: external_exports.string().optional(), body: external_exports.string().min(1).max(5e3).optional(), confirm: external_exports.boolean().default(false) }),
       readOnly: false,
       capabilities: [
         { method: "GET", path: "/conversations/filters/custom-views", origin: SERVICES8 },
@@ -153036,11 +153270,43 @@ function makeConversationTools({ describe: describe4, schema: schema2, guard: gu
         { method: "DELETE", path: "/conversations/filters/custom-views/{id}", origin: SERVICES8 },
         { method: "GET", path: "/conversations/messages/drafts/{loc}/contacts/{contactId}", origin: SERVICES8 },
         { method: "POST", path: "/conversations/messages/drafts", origin: SERVICES8 },
-        { method: "DELETE", path: "/conversations/messages/drafts/{id}", origin: SERVICES8 }
+        { method: "DELETE", path: "/conversations/messages/drafts/{id}", origin: SERVICES8 },
+        { method: "GET", path: "/conversations/{id}", origin: SERVICES8 },
+        { method: "POST", path: "/conversations/bulk", origin: SERVICES8 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad = badId(args.locationId, "locationId") ?? (args.id === void 0 ? null : badId(args.id, "id")) ?? (args.contactId === void 0 ? null : badId(args.contactId, "contactId"));
         return bad ?? manageInboxItems(args, h, ai(args, h));
+      }, args)
+    },
+    {
+      name: "manage_thread_ai",
+      description: describe4("manage_thread_ai", "The AI bot on ONE conversation thread: read its status (the read creates a configuration if the contact has none), pause it (off indefinitely unless a reactivation time is given), or resume it \u2014 risk: destructive (a resumed AI may message the contact). pause and resume preview unless confirm (the preview reads no configuration) and are read back. It changes the status only, not which bot is assigned."),
+      inputSchema: schema2({ locationId: external_exports.string(), conversationId: external_exports.string(), action: external_exports.enum(["read", "pause", "resume"]), reactivateAfterTimeValue: external_exports.number().int().nonnegative().optional(), reactivateAfterTimeUnit: external_exports.enum(["hour", "day"]).optional(), confirm: external_exports.boolean().default(false) }),
+      readOnly: false,
+      capabilities: [
+        { method: "GET", path: "/conversations/{id}", origin: SERVICES8 },
+        { method: "GET", path: "/conversations-ai/employeeConfigs", origin: SERVICES8 },
+        { method: "PUT", path: "/conversations-ai/employeeConfigs/{id}", origin: SERVICES8 }
+      ],
+      handler: async (args, h) => guard2(async () => {
+        const bad = badId(args.locationId, "locationId") ?? badId(args.conversationId, "conversationId");
+        return bad ?? manageThreadAi(args, h, ai(args, h));
+      }, args)
+    },
+    {
+      name: "manage_internal_chat",
+      description: describe4("manage_internal_chat", "The staff-only internal chat: find the chat for a set of staff user ids (a POST that may create an empty chat), or send a message to them \u2014 risk: send (it reaches those users and cannot be deleted). send previews the recipients and text unless confirm, and is read back. No participant changes."),
+      inputSchema: schema2({ locationId: external_exports.string(), action: external_exports.enum(["find", "send"]), userIds: external_exports.array(external_exports.string()).max(10), text: external_exports.string().optional(), subject: external_exports.string().optional(), confirm: external_exports.boolean().default(false) }),
+      readOnly: false,
+      capabilities: [
+        { method: "POST", path: "/conversations/internal/check", origin: SERVICES8 },
+        { method: "POST", path: "/conversations/internal", origin: SERVICES8 },
+        { method: "GET", path: "/conversations/{id}/messages", origin: SERVICES8 }
+      ],
+      handler: async (args, h) => guard2(async () => {
+        const bad = badId(args.locationId, "locationId");
+        return bad ?? manageInternalChat(args, h, ai(args, h));
       }, args)
     }
   ];
