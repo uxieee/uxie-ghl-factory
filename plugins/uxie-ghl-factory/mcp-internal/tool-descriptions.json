@@ -3622,7 +3622,7 @@
     ]
   },
   "search_marketplace_apps": {
-    "description": "Search the app store as the sub-account's Marketplace screen does: GET /oauth/integration (limit, skip, query), optional category and business-type lists (agency id read once unless companyId is passed) — proof: live-runtime (2026-12-02); risk: read",
+    "description": "Search the app store as the sub-account's Marketplace screen does: GET /oauth/integration (limit, skip, query), optional category and business-type lists (agency id read once unless companyId is passed). On a bound registration a companyId that is not this sub-account's agency is refused. — proof: live-runtime (2026-12-02); risk: read",
     "risk": "read",
     "proof": "live-runtime (2026-12-02)",
     "proofFloor": "external-receipt-required",
@@ -3694,7 +3694,7 @@
     ]
   },
   "list_installed_apps": {
-    "description": "List the app-store apps installed in a sub-account (GET /oauth/v2/integration with onlyInstalled=true); not list_marketplace_apps, which reads workflow triggers and actions — proof: live-runtime (2026-12-02); risk: read",
+    "description": "List the app-store apps installed in a sub-account (GET /oauth/v2/integration with onlyInstalled=true); not list_marketplace_apps, which reads workflow triggers and actions. On a bound registration a companyId that is not this sub-account's agency is refused — proof: live-runtime (2026-12-02); risk: read",
     "risk": "read",
     "proof": "live-runtime (2026-12-02)",
     "proofFloor": "external-receipt-required",
@@ -3734,7 +3734,7 @@
     ]
   },
   "get_agency_marketplace": {
-    "description": "Read the agency marketplace view for a sub-account's agency: settings (GET /marketplace/whitelabel/{companyId}), optional app list and earnings summary and filters; read-only — proof: live-runtime (2026-12-02); risk: read",
+    "description": "Read the agency marketplace view for a sub-account's agency: settings (GET /marketplace/whitelabel/{companyId}), optional app list and earnings summary and filters; read-only. On a bound registration a companyId that is not this sub-account's agency is refused; clientBlackList, apps.clientWhiteList and earnings.filters.locations show only bound sub-accounts, and hiddenOutsideBinding counts what was left out — proof: live-runtime (2026-12-02); risk: read",
     "risk": "read",
     "proof": "live-runtime (2026-12-02)",
     "proofFloor": "external-receipt-required",

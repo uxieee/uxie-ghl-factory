@@ -13,6 +13,16 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.46.1] — 2026-12-08
+
+**The app-store reads respect a bound registration (bl-1471).** Offline-tested, not run live.
+
+### Fixed
+- `get_agency_marketplace` on a bound registration no longer lists sub-accounts outside the binding in the earnings
+  location filter, the agency's blocked list or its allowed list. `hiddenOutsideBinding` counts what was left out.
+- On a bound registration, `get_agency_marketplace`, `search_marketplace_apps` and `list_installed_apps` refuse a
+  `companyId` that is not the sub-account's own agency, before any marketplace call.
+
 ## [1.46.0] — 2026-12-08
 
 **Eleven new tools for the inbox, the app marketplace and snapshots.**

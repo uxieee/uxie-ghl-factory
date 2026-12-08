@@ -86839,7 +86839,7 @@ var init_define_TOOL_CATALOG = __esm({
         ]
       },
       search_marketplace_apps: {
-        description: "Search the app store as the sub-account's Marketplace screen does: GET /oauth/integration (limit, skip, query), optional category and business-type lists (agency id read once unless companyId is passed) \u2014 proof: live-runtime (2026-12-02); risk: read",
+        description: "Search the app store as the sub-account's Marketplace screen does: GET /oauth/integration (limit, skip, query), optional category and business-type lists (agency id read once unless companyId is passed). On a bound registration a companyId that is not this sub-account's agency is refused. \u2014 proof: live-runtime (2026-12-02); risk: read",
         risk: "read",
         proof: "live-runtime (2026-12-02)",
         proofFloor: "external-receipt-required",
@@ -86911,7 +86911,7 @@ var init_define_TOOL_CATALOG = __esm({
         ]
       },
       list_installed_apps: {
-        description: "List the app-store apps installed in a sub-account (GET /oauth/v2/integration with onlyInstalled=true); not list_marketplace_apps, which reads workflow triggers and actions \u2014 proof: live-runtime (2026-12-02); risk: read",
+        description: "List the app-store apps installed in a sub-account (GET /oauth/v2/integration with onlyInstalled=true); not list_marketplace_apps, which reads workflow triggers and actions. On a bound registration a companyId that is not this sub-account's agency is refused \u2014 proof: live-runtime (2026-12-02); risk: read",
         risk: "read",
         proof: "live-runtime (2026-12-02)",
         proofFloor: "external-receipt-required",
@@ -86951,7 +86951,7 @@ var init_define_TOOL_CATALOG = __esm({
         ]
       },
       get_agency_marketplace: {
-        description: "Read the agency marketplace view for a sub-account's agency: settings (GET /marketplace/whitelabel/{companyId}), optional app list and earnings summary and filters; read-only \u2014 proof: live-runtime (2026-12-02); risk: read",
+        description: "Read the agency marketplace view for a sub-account's agency: settings (GET /marketplace/whitelabel/{companyId}), optional app list and earnings summary and filters; read-only. On a bound registration a companyId that is not this sub-account's agency is refused; clientBlackList, apps.clientWhiteList and earnings.filters.locations show only bound sub-accounts, and hiddenOutsideBinding counts what was left out \u2014 proof: live-runtime (2026-12-02); risk: read",
         risk: "read",
         proof: "live-runtime (2026-12-02)",
         proofFloor: "external-receipt-required",
@@ -152573,6 +152573,17 @@ function checkIds4(args, ...names) {
 var APP_ROW = ["appId", "name", "tagline", "companyName", "logoUrl", "isInstalled", "averageRating", "totalReviews", "isPaidApp", "isFreemium", "hasFreeTrial", "hasUsageBasedPrice", "totalInstallations", "private", "isLCCertified", "isWhiteLabelFriendly", "userTypes", "subcategory"];
 var APP_DETAIL = [...APP_ROW, "description", "version", "allowedScopes", "hasExternalAuth", "hasSubAccountProfile", "totalLocationInstallations", "totalCompanyInstallations", "previewImageUrls", "supportConfig", "reviewSummary", "securityReview", "paymentPlans", "businessNiche"];
 var rows = (json2) => Array.isArray(json2?.integrations) ? json2.integrations : null;
+var entryId = (e) => typeof e === "string" ? e : e?.locationId ?? e?.id ?? e?._id;
+function boundList(list3, allowed, hidden, label2) {
+  if (!allowed || list3 === null || list3 === void 0) return list3;
+  if (!Array.isArray(list3)) {
+    hidden[label2] = 1;
+    return null;
+  }
+  const kept = list3.filter((e) => allowed.has(entryId(e)));
+  hidden[label2] = list3.length - kept.length;
+  return kept;
+}
 function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: guard2 }) {
   const be = (args, h) => h.makeGw({ loc: args.locationId, state: h.state });
   const get3 = (gw, path) => gw.call("GET", path, void 0, { base: BACKEND6 });
@@ -152582,15 +152593,18 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
   };
   const finish2 = (data2, sources) => ok(scrub2({ ...data2, sources, complete: Object.values(sources).every((s) => s === "ok") }));
   const companyOf = async (args, h) => {
-    if (args.companyId) return { id: args.companyId };
+    const bound = Boolean(h.state?.allowedLocations);
+    if (args.companyId && !bound) return { id: args.companyId };
     const id = await resolveCompanyId(h.makeGw({ loc: args.locationId, rail: "ai", state: h.state }), args.locationId);
-    return id ? { id } : { error: fail(CODES.ENGINE_ABORT, "the agency id of this sub-account could not be read (GET /locations/{id}).", "Pass companyId, or retry; no marketplace call was sent.") };
+    if (!id) return { error: fail(CODES.ENGINE_ABORT, "the agency id of this sub-account could not be read (GET /locations/{id}).", bound ? "Retry; no marketplace call was sent." : "Pass companyId, or retry; no marketplace call was sent.") };
+    if (args.companyId && args.companyId !== id) return { error: fail(CODES.LOCATION_FORBIDDEN, "companyId is not the agency of this sub-account, and this registration is bound.", "Leave companyId out. No marketplace call was sent.") };
+    return { id };
   };
   const companyIdSchema = external_exports.string().optional();
   return [
     {
       name: "search_marketplace_apps",
-      description: describe4("search_marketplace_apps", "Search the app store as the sub-account's Marketplace screen does (GET /oauth/integration on backend: limit, skip, optional query; the agency id is read once from GET /locations/{id} unless companyId is passed). filters:true adds the category list and the business-type list (two more GETs). Rows carry name, tagline, vendor, rating, installs and price flags, not the full app: use get_marketplace_app for one. A read; nothing is installed \u2014 risk: read."),
+      description: describe4("search_marketplace_apps", "Search the app store as the sub-account's Marketplace screen does (GET /oauth/integration on backend: limit, skip, optional query; the agency id is read once from GET /locations/{id} unless companyId is passed). On a bound registration a companyId that is not this sub-account's agency is refused. filters:true adds the category list and the business-type list (two more GETs). Rows carry name, tagline, vendor, rating, installs and price flags, not the full app: use get_marketplace_app for one. A read; nothing is installed \u2014 risk: read."),
       inputSchema: schema2({ locationId: external_exports.string(), companyId: companyIdSchema, query: external_exports.string().max(200).optional(), limit: external_exports.number().int().min(1).max(50).default(10), skip: external_exports.number().int().min(0).default(0), filters: external_exports.boolean().default(false) }),
       readOnly: true,
       capabilities: [
@@ -152680,7 +152694,7 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
     },
     {
       name: "list_installed_apps",
-      description: describe4("list_installed_apps", "List the app-store apps INSTALLED in a sub-account, as its Installed Apps tab asks (GET /oauth/v2/integration with onlyInstalled=true on backend; the agency id is read once from GET /locations/{id} unless companyId is passed). Not list_marketplace_apps, which reads workflow triggers and actions. A read \u2014 risk: read."),
+      description: describe4("list_installed_apps", "List the app-store apps INSTALLED in a sub-account, as its Installed Apps tab asks (GET /oauth/v2/integration with onlyInstalled=true on backend; the agency id is read once from GET /locations/{id} unless companyId is passed). On a bound registration a companyId that is not this sub-account's agency is refused. Not list_marketplace_apps, which reads workflow triggers and actions. A read \u2014 risk: read."),
       inputSchema: schema2({ locationId: external_exports.string(), companyId: companyIdSchema, query: external_exports.string().max(200).default(""), limit: external_exports.number().int().min(1).max(100).default(50), skip: external_exports.number().int().min(0).default(0) }),
       readOnly: true,
       capabilities: [
@@ -152724,7 +152738,7 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
     },
     {
       name: "get_agency_marketplace",
-      description: describe4("get_agency_marketplace", "Read the agency-level marketplace view for a sub-account's agency: what the agency lets sub-accounts see and install (GET /marketplace/whitelabel/{companyId}); apps:true adds the agency app list (appsLimit, appsSkip); earnings:true adds the earnings summary and its filter values (two GETs). The agency id is read once from GET /locations/{id} unless companyId is passed. Read-only: nothing about the agency is changed \u2014 risk: read."),
+      description: describe4("get_agency_marketplace", "Read the agency-level marketplace view for a sub-account's agency: what the agency lets sub-accounts see and install (GET /marketplace/whitelabel/{companyId}); apps:true adds the agency app list (appsLimit, appsSkip); earnings:true adds the earnings summary and its filter values (two GETs). The agency id is read once from GET /locations/{id} unless companyId is passed. On a bound registration a companyId that is not this sub-account's agency is refused; clientBlackList, apps.clientWhiteList and earnings.filters.locations show only bound sub-accounts, and hiddenOutsideBinding counts what was left out. Read-only: nothing about the agency is changed \u2014 risk: read."),
       inputSchema: schema2({ locationId: external_exports.string(), companyId: companyIdSchema, apps: external_exports.boolean().default(false), appsLimit: external_exports.number().int().min(1).max(100).default(25), appsSkip: external_exports.number().int().min(0).default(0), earnings: external_exports.boolean().default(false) }),
       readOnly: true,
       capabilities: [
@@ -152746,11 +152760,14 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
         if (!settings || typeof settings !== "object") return fail(CODES.ENGINE_ABORT, "the agency marketplace read carried no config.", "Nothing was concluded; retry.");
         const out = { settings: pick3(settings, ["allowMarketplace", "enableThirdParty", "enableLeadConnector", "showAllApps", "allowNewPublicApps", "hideLabel", "autoApproveLeadConnectorApps", "approvedAppsOnly", "clientBlackList", "featureFlags"]) };
         const sources = {};
+        const allowed = h.state?.allowedLocations ?? null;
+        const hidden = {};
+        if (allowed) out.settings.clientBlackList = boundList(out.settings.clientBlackList, allowed, hidden, "clientBlackList");
         if (args.apps) {
           const a = await leg(gw, `/marketplace/whitelabel/${c.id}/apps?skip=${args.appsSkip ?? 0}&limit=${args.appsLimit ?? 25}`);
           const list3 = a.status === "ok" ? rows(a.json) : null;
           sources.apps = list3 ? "ok" : "failed";
-          out.apps = list3 ? { count: a.json.count ?? list3.length, approvedAppsOnly: a.json.approvedAppsOnly ?? null, clientWhiteList: a.json.clientWhiteList ?? null, rows: list3.map((x) => pick3(x, APP_ROW)) } : null;
+          out.apps = list3 ? { count: a.json.count ?? list3.length, approvedAppsOnly: a.json.approvedAppsOnly ?? null, clientWhiteList: boundList(a.json.clientWhiteList ?? null, allowed, hidden, "clientWhiteList"), rows: list3.map((x) => pick3(x, APP_ROW)) } : null;
         }
         if (args.earnings) {
           const s = await leg(gw, `/marketplace/billing/earnings/dashboard/summary?companyId=${c.id}`);
@@ -152758,9 +152775,10 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
           sources.earnings = s.status === "ok" && f.status === "ok" ? "ok" : "failed";
           out.earnings = {
             summary: s.status === "ok" ? pick3(s.json, ["uniqueAppInstalled", "activeInstallations", "subAccountsActive"]) : null,
-            filters: f.status === "ok" ? { modes: f.json?.modes ?? null, apps: f.json?.apps ?? null, locations: f.json?.locations ?? null } : null
+            filters: f.status === "ok" ? { modes: f.json?.modes ?? null, apps: f.json?.apps ?? null, locations: boundList(f.json?.locations ?? null, allowed, hidden, "earningsLocations") } : null
           };
         }
+        if (allowed) out.hiddenOutsideBinding = hidden;
         return finish2(out, sources);
       }, args)
     }
@@ -230642,8 +230660,8 @@ function splitterBranchLeadsWithContainer(list3) {
   const out = [];
   for (const t of list3) {
     if (!t || t.type !== "conversationai_ai_splitter" || !Array.isArray(t.next)) continue;
-    for (const entryId of t.next) {
-      const entry = byId.get(entryId);
+    for (const entryId2 of t.next) {
+      const entry = byId.get(entryId2);
       const head = entry && typeof entry.next === "string" ? byId.get(entry.next) : null;
       if (!head || !BRANCH_HEAD_MEASURED_UNOFFERED.has(head.type)) continue;
       out.push(`splitter '${t.name ?? t.id}' branch '${entry.name ?? entry.id}' leads directly with '${head.name ?? head.id}' (${head.type}). In the one measured case (sandbox, 2026-08-30) a branch whose first step was a booking node was never chosen across four matching conversations, and fired on the next message once a simple step (add_notes, update_contact_field, conversationai_continue, \u2026) was placed at the head of the branch. Heuristic, not a platform rule \u2014 a branch leading with a nested splitter IS chosen live \u2014 so verify against a real run before restructuring.`);
@@ -234064,8 +234082,8 @@ function digestWorkflow({ doc, triggers = [], stickyNotes = [], include = [], no
     }
   }
   const chainBranch = /* @__PURE__ */ new Map();
-  for (const [entryId, label2] of branchNameById) {
-    let cursor = byId.get(entryId), hops = 0;
+  for (const [entryId2, label2] of branchNameById) {
+    let cursor = byId.get(entryId2), hops = 0;
     while (cursor && hops++ < 500) {
       if (!chainBranch.has(cursor.id)) chainBranch.set(cursor.id, label2);
       cursor = typeof cursor.next === "string" ? byId.get(cursor.next) : null;
