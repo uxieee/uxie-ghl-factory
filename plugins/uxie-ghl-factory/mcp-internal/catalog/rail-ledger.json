@@ -195,6 +195,19 @@
         "board import from a website URL"
       ],
       "publicOnly": []
+    },
+    "conversations": {
+      "surface": "conversations",
+      "internalOnly": [
+        "message search",
+        "SLA settings",
+        "SMS limit",
+        "saved views",
+        "manual actions",
+        "snippets and snippet folders",
+        "drafts"
+      ],
+      "publicOnly": []
     }
   },
   "rows": [
@@ -1068,6 +1081,36 @@
       "decision": "undecided",
       "notes": [
         "Sandbox 2026-10-29: the internal list returns 9 snapshots; the public read answers 401 \"not authorized for this scope\" for a location PIT (it needs an agency token)."
+      ]
+    },
+    {
+      "product": "snapshots",
+      "job": "logs",
+      "internal": {
+        "can": "per-location load history, push batches and in-progress flag; the whole-push status path answers 401 to the location-user session",
+        "tools": [
+          "get_snapshot_loads"
+        ],
+        "proof": []
+      },
+      "public": {
+        "can": "push status (agency-scoped; not read live)",
+        "actions": [
+          "snapshots-v3__get-snapshot-push",
+          "snapshots__get-snapshot-push"
+        ],
+        "proof": []
+      },
+      "sharedPaths": [
+        "GET /snapshots/snapshot-status/{snapshotId}"
+      ],
+      "routing": {
+        "current": "internal",
+        "why": "get_snapshot_loads reads batches and per-location history; the whole-push status path answered 401 in two live runs (bl-1444), and the public op has not been run."
+      },
+      "decision": "undecided",
+      "notes": [
+        "Internal 401 recorded before and after a load: [private capture] and [private capture]."
       ]
     },
     {
@@ -2234,6 +2277,74 @@
         "why": "ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token)."
       },
       "decision": "undecided"
+    },
+    {
+      "product": "conversations",
+      "job": "use",
+      "internal": {
+        "can": "search message text, read inbox settings, manage snippets, saved views and drafts",
+        "tools": [
+          "search_messages",
+          "read_conversation_settings",
+          "manage_snippets",
+          "manage_inbox_items"
+        ],
+        "proof": []
+      },
+      "public": {
+        "can": "no such operation",
+        "actions": [],
+        "proof": []
+      },
+      "sharedPaths": [
+        "POST /conversations/message-search",
+        "GET /conversations/sla-settings/{locationId}",
+        "GET /conversations/messages/{locationId}/sms/usage",
+        "GET /conversations/filters/custom-views",
+        "POST /conversations/filters/custom-views",
+        "PUT /conversations/filters/custom-views/{viewId}",
+        "DELETE /conversations/filters/custom-views/{viewId}",
+        "GET /conversations/manual-actions/{locationId}/search",
+        "GET /snippets/{locationId}",
+        "POST /snippets/{locationId}",
+        "PUT /snippets/{locationId}/{id}",
+        "POST /snippets/{locationId}/bulk/move",
+        "DELETE /snippets/{locationId}/{id}",
+        "GET /conversations/messages/drafts/{locationId}/contacts/{contactId}",
+        "POST /conversations/messages/drafts",
+        "DELETE /conversations/messages/drafts/{draftId}"
+      ],
+      "routing": {
+        "current": "internal",
+        "why": "POST /conversations/message-search (search by message text: the public search is over conversations, and its export takes no text query); GET /conversations/sla-settings/{locationId} (SLA settings: no public operation); GET /conversations/messages/{locationId}/sms/usage (daily SMS limit: no public operation); GET /conversations/filters/custom-views (saved views list: no public operation); POST /conversations/filters/custom-views (create a saved view: no public operation); PUT /conversations/filters/custom-views/{viewId} (edit a saved view: no public operation); DELETE /conversations/filters/custom-views/{viewId} (delete a saved view: no public operation); GET /conversations/manual-actions/{locationId}/search (manual call and SMS queue: no public operation); GET /snippets/{locationId} (snippet list with folders: no public operation on /snippets); POST /snippets/{locationId} (create a snippet or folder: no public operation); PUT /snippets/{locationId}/{id} (edit a snippet: no public operation); POST /snippets/{locationId}/bulk/move (move a snippet to a folder: no public operation); DELETE /snippets/{locationId}/{id} (delete a snippet: no public operation); GET /conversations/messages/drafts/{locationId}/contacts/{contactId} (drafts of a contact: no public operation); POST /conversations/messages/drafts (save a draft: no public operation); DELETE /conversations/messages/drafts/{draftId} (delete a draft: no public operation)"
+      },
+      "decision": "undecided"
+    },
+    {
+      "product": "conversations",
+      "job": "read",
+      "internal": {
+        "can": "list the subscription types, with the other inbox settings",
+        "tools": [
+          "read_conversation_settings"
+        ],
+        "proof": []
+      },
+      "public": {
+        "can": "list custom subtypes",
+        "actions": [
+          "conversations__get-all-custom-subtypes"
+        ],
+        "proof": []
+      },
+      "sharedPaths": [
+        "GET /conversations/preferences/custom-subtypes"
+      ],
+      "routing": {
+        "current": "split",
+        "why": "The settings read returns the subscription types beside the internal-only sections in one call; for the types alone use the public operation."
+      },
+      "decision": "undecided"
     }
   ],
   "unledgered": [
@@ -2252,6 +2363,18 @@
     {
       "opKey": "DELETE /contacts/{}",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (contacts records)"
+    },
+    {
+      "opKey": "DELETE /contacts/{}/followers",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (contacts records)"
+    },
+    {
+      "opKey": "DELETE /conversations/messages/email/{}/schedule",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
+    },
+    {
+      "opKey": "DELETE /conversations/{}",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
     },
     {
       "opKey": "DELETE /locations/{}/customFields/{}",
@@ -2338,7 +2461,15 @@
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
     },
     {
-      "opKey": "GET /conversations/preferences/custom-subtypes",
+      "opKey": "GET /conversations/search",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
+    },
+    {
+      "opKey": "GET /conversations/{}",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
+    },
+    {
+      "opKey": "GET /conversations/{}/messages",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
     },
     {
@@ -2474,11 +2605,27 @@
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (contacts records)"
     },
     {
+      "opKey": "POST /contacts/{}/followers",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (contacts records)"
+    },
+    {
       "opKey": "POST /contacts/{}/notes",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (contacts records)"
     },
     {
+      "opKey": "POST /conversations",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
+    },
+    {
       "opKey": "POST /conversations/messages",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
+    },
+    {
+      "opKey": "POST /conversations/messages/upload",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
+    },
+    {
+      "opKey": "POST /conversations/preferences/custom-subtypes",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
     },
     {
@@ -2552,6 +2699,14 @@
     {
       "opKey": "PUT /contacts/{}/tasks/{}/completed",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (contacts records)"
+    },
+    {
+      "opKey": "PUT /conversations/preferences/custom-subtypes/{}",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
+    },
+    {
+      "opKey": "PUT /conversations/{}",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
     },
     {
       "opKey": "PUT /invoices/{}",

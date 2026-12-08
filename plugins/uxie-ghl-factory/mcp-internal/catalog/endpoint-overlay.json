@@ -755,10 +755,10 @@
         "companyId"
       ],
       "summary": "A snapshot's actual CONTENTS, one array per category (folders, custom_values, tags, links, text_templates, surveys, teams, calendars, campaigns, membership_offers, membership_products, triggers, sectionTemplates, workflow, social_planner, custom_fields, pipelines, knowledge_bases, chat_widget).",
-      "note": "Dual credential (AI rail). Returns EVERY category as a key, empty array included, so never test for a missing key -- test for an empty one. Row shape is uniform: {id, name}, plus type:'directory' and parentId where the category supports folders (custom_fields, custom_values, workflow, email_templates). conversation_ai DOES travel, contrary to an earlier note here: a 2026-09-08 read returned two populated rows whose ids carry an 'ai_employee.' prefix rather than a bare uuid; knowledge_bases travel too. What an EMPTY category means is 'not selected when this snapshot was built', NOT 'cannot travel' -- the same account's manifest listed rows for several categories the snapshot returned empty. Diff against the manifest before pushing. The bare /snapshots/{id} read and every backend-host spelling 403/404.",
+      "note": "Dual credential (AI rail). Returns EVERY category as a key, empty array included, so never test for a missing key -- test for an empty one. Row shape is uniform: {id, name}, plus type:'directory' and parentId where the category supports folders (custom_fields, custom_values, workflow, email_templates). conversation_ai DOES travel, contrary to an earlier note here: a 2026-09-08 read returned two populated rows whose ids carry an 'ai_employee.' prefix rather than a bare uuid; knowledge_bases travel too. What an EMPTY category means is 'not selected when this snapshot was built', NOT 'cannot travel' -- the same account's manifest listed rows for several categories the snapshot returned empty. Diff against the manifest before pushing. The bare /snapshots/{id} read (no /assets) 403/404s. The backend host serves this read too, with the Bearer alone (corrected 2026-09-07).",
       "source": {
         "page": "platform/20-api/snapshots.md",
-        "sha256": "fb91a8acb0b5e74b8bac9348668c416d4b169e8ec2c76371542f3b1f4497385f"
+        "sha256": "05ee74ff10205acb92aa6dbbb97da5a822342bdd029192a27a45d6fb4abc96db"
       }
     },
     "GET /snapshots/{snapshotId}/assets-status": {

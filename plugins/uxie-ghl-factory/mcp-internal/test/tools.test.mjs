@@ -174,6 +174,12 @@ test('no audit composite description promises an empty result on failure', () =>
 // rail, trigger logs, the account overview reads) were absent from the shipped artefact, with
 // nothing failing. Nothing had been REMOVED, so this was pure staleness -- which is exactly the
 // kind of gap that stays invisible without a diff.
+test('the capability manifest carries a capability\'s declared origin, and no origin key when none is declared', async () => {
+  const { buildCapabilityManifest } = await import('../scripts/gen-manifest.mjs');
+  const rows = buildCapabilityManifest([{ name: 't', capabilities: [{ method: 'GET', path: '/a', origin: 'https://services.leadconnectorhq.com' }, { method: 'GET', path: '/b' }] }]);
+  assert.deepEqual(rows, [{ tool: 't', method: 'GET', path: '/a', origin: 'https://services.leadconnectorhq.com' }, { tool: 't', method: 'GET', path: '/b' }]);
+});
+
 test('the COMMITTED capability manifest equals a fresh generation', async () => {
   const { readFileSync } = await import('node:fs');
   const { fileURLToPath } = await import('node:url');

@@ -54,6 +54,10 @@ const gwFor = ({ prefetchOk = true, createStatus = 200, stored = null } = {}) =>
       if (method === 'POST' && path.includes('/conflicts')) {
         seen.conflicts = body; return { ok: true, status: 200, json: { conflicts: [] } };
       }
+      // What refresh_snapshot reads before its write (the source) and after it (versions, contents).
+      if (method === 'GET' && path.startsWith('/snapshots/snapshotDetails/')) return { ok: true, status: 200, json: { _id: 's1', locationId: 'LOC' } };
+      if (method === 'GET' && path.startsWith('/snapshots/snapshot-versions/')) return { ok: true, status: 200, json: { items: [], total: 0 } };
+      if (method === 'GET' && path.startsWith('/snapshots/s1/assets?')) return { ok: true, status: 200, json: { tags: [{ id: 't1' }] } };
       throw new Error(`unexpected ${method} ${path}`);
     },
     readBackUntil: async (fn) => ({ hit: await fn(), attempts: 1 }),
@@ -242,10 +246,13 @@ const pushGw = ({ wfStatus = { wf1: 'draft', wf2: 'draft' }, sourceLoc = 'SRC', 
     readBackUntil: async (fn) => ({ hit: await fn(), attempts: 1 }),
   };
 };
+// A push writes into its targets, so each must be bound. The unknown and closed ids are bound too: the agency check is
+// what has to refuse those.
+const BOUND = () => ({ allowedLocations: new Set(['LOC', 'TGT', 'A', 'B', 'GONE', 'NotAnAgencyLocation', 'TYPO']) });
 // bl-946: a confirmed push is two calls. The first returns the preview and token; the second presents the token and pushes.
 const runPush = async (args, opts = {}) => {
   const gw = pushGw(opts);
-  const deps = { state: {}, makeGw: () => gw };
+  const deps = { state: BOUND(), makeGw: () => gw };
   const base = { locationId: 'LOC', snapshotId: 's1', targetLocationIds: ['TGT'], ...args };
   if (base.confirm !== true) return { r: await tool('push_snapshot').handler(base, deps), gw };
   const preview = await tool('push_snapshot').handler({ ...base, confirm: true }, deps);
@@ -458,7 +465,7 @@ test('push_snapshot preview NAMES each target (id + location name); the queued r
 // a call without confirm:true is a preview that writes nothing.
 test('2026-11-18: push_snapshot with confirm:true pushes in one call, with no token', async () => {
   const gw = pushGw();
-  const deps = { state: {}, makeGw: () => gw };
+  const deps = { state: BOUND(), makeGw: () => gw };
   const base = { locationId: 'LOC', snapshotId: 's1', targetLocationIds: ['TGT'], assets: { tags: ['t1'] } };
   const out = await tool('push_snapshot').handler({ ...base, confirm: true }, deps);
   assert.ok(gw.seen.push, 'one call pushes');

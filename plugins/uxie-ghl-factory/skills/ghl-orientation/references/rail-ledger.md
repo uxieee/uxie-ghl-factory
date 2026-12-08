@@ -26,12 +26,13 @@ not proven yet; `undecided-public-not-released` means GHL has not released the p
 | custom-fields | read, create, edit | read: both | public, split |
 | custom-values | read, create, edit | read: both | public |
 | tags | read, create | read: both | public, split |
-| snapshots | read | none yet | internal |
+| snapshots | read, logs | none yet | internal |
 | contact-enrolment | enrol | none yet | none |
 | blogs | create, edit | none yet | none |
 | email-templates | read, create | none yet | public |
 | countdown-timers | read, use | none yet | internal |
 | brand-kit | read, create, delete | none yet | none |
+| conversations | use, read | none yet | internal, split |
 
 ## workflows
 
@@ -376,8 +377,10 @@ Criteria for read (both):
 | Job | Decision | Routed today | Internal | Public |
 |---|---|---|---|---|
 | read | undecided | internal | `list_snapshots`, `get_snapshot_contents` | `snapshots-v3__get-custom-snapshots` |
+| logs | undecided | internal | `get_snapshot_loads` | `snapshots-v3__get-snapshot-push`, `snapshots__get-snapshot-push` |
 
 - **read:** Snapshot work is agency-scoped; the public list needs an agency token, the plugin works per location.
+- **logs:** get_snapshot_loads reads batches and per-location history; the whole-push status path answered 401 in two live runs (bl-1444), and the public op has not been run.
 
 Internal only: create; refresh; push; contents; manifest; conflicts.
 Public only: share link; push status.
@@ -385,6 +388,7 @@ Public only: share link; push status.
 Evidence:
 
 - **read:** Sandbox 2026-10-29: the internal list returns 9 snapshots; the public read answers 401 "not authorized for this scope" for a location PIT (it needs an agency token).
+- **logs:** Internal 401 recorded before and after a load: [private capture] and [private capture].
 
 ## contact-enrolment
 
@@ -459,14 +463,27 @@ Evidence:
 Internal only: global custom colors (list, add, edit, delete, import from custom values); custom fonts (upload, fallback, delete); brand voice generate (paid AI); board import from a website URL.
 Public only: nothing recorded.
 
+## conversations
+
+| Job | Decision | Routed today | Internal | Public |
+|---|---|---|---|---|
+| use | undecided | internal | `search_messages`, `read_conversation_settings`, `manage_snippets`, `manage_inbox_items` | — |
+| read | undecided | split | `read_conversation_settings` | `conversations__get-all-custom-subtypes` |
+
+- **use:** POST /conversations/message-search (search by message text: the public search is over conversations, and its export takes no text query); GET /conversations/sla-settings/{locationId} (SLA settings: no public operation); GET /conversations/messages/{locationId}/sms/usage (daily SMS limit: no public operation); GET /conversations/filters/custom-views (saved views list: no public operation); POST /conversations/filters/custom-views (create a saved view: no public operation); PUT /conversations/filters/custom-views/{viewId} (edit a saved view: no public operation); DELETE /conversations/filters/custom-views/{viewId} (delete a saved view: no public operation); GET /conversations/manual-actions/{locationId}/search (manual call and SMS queue: no public operation); GET /snippets/{locationId} (snippet list with folders: no public operation on /snippets); POST /snippets/{locationId} (create a snippet or folder: no public operation); PUT /snippets/{locationId}/{id} (edit a snippet: no public operation); POST /snippets/{locationId}/bulk/move (move a snippet to a folder: no public operation); DELETE /snippets/{locationId}/{id} (delete a snippet: no public operation); GET /conversations/messages/drafts/{locationId}/contacts/{contactId} (drafts of a contact: no public operation); POST /conversations/messages/drafts (save a draft: no public operation); DELETE /conversations/messages/drafts/{draftId} (delete a draft: no public operation)
+- **read:** The settings read returns the subscription types beside the internal-only sections in one call; for the types alone use the public operation.
+
+Internal only: message search; SLA settings; SMS limit; saved views; manual actions; snippets and snippet folders; drafts.
+Public only: nothing recorded.
+
 ## Shared paths outside these products
 
-86 paths both rails serve belong to products outside the ledger; their rail choice is owned by:
+97 paths both rails serve belong to products outside the ledger; their rail choice is owned by:
 
 - W7 (funnel builder reads): 2
 - W9 (ad manager): 5
-- W9 (contacts records): 8
-- W9 (conversations): 4
+- W9 (contacts records): 10
+- W9 (conversations): 13
 - W9 (custom objects): 10
 - W9 (invoices): 7
 - W9 (location settings): 10

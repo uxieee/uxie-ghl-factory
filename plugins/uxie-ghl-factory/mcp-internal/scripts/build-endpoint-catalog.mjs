@@ -65,11 +65,20 @@ const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8'));
 // agent reading the source-only twin was told nothing covers a path a shipped tool calls every run.
 const normalize = (p) => String(p).split('?')[0].replace(/\{[A-Za-z0-9_]+\}/g, '{p}').replace(/\/$/, '');
 
+const BACKEND = 'https://backend.leadconnectorhq.com';
+const SERVICES = 'https://services.leadconnectorhq.com';
 const coverage = new Map();
+// The hosts the tools DECLARE for a route, each with the tools that declare it. A capability with no origin declares none.
+const declaredHosts = new Map();
 for (const row of manifest) {
   const key = `${row.method} ${normalize(row.path)}`;
   if (!coverage.has(key)) coverage.set(key, new Set());
   coverage.get(key).add(row.tool);
+  if (!row.origin) continue;
+  if (!declaredHosts.has(key)) declaredHosts.set(key, new Map());
+  const byOrigin = declaredHosts.get(key);
+  if (!byOrigin.has(row.origin)) byOrigin.set(row.origin, new Set());
+  byOrigin.get(row.origin).add(row.tool);
 }
 
 // Whether raw_request can actually make this call. It handles JSON REST on two fused host/auth
@@ -249,14 +258,27 @@ const endpoints = source.endpoints.map((row) => {
 // Marked tree:'typed-tool' and reach:'proven', with coveredBy naming the tool — so the stub sends
 // the caller to the typed tool rather than to raw_request, which is the correct answer for every
 // one of them.
+//
+// bl-1433: a row names ONE host, so this runs per (route, host). A host a tool declares and no row carries gets its own
+// row, beside a mined or documented row on the other host where there is one (that row keeps its evidence). A route with
+// no row and no declared host is adopted on backend, the host a tool with no origin dials by default.
 const adopted = [];
+const wanted = [];
 for (const [key, tools] of coverage) {
-  if (endpoints.some((e) => `${e.method} ${normalize(e.path)}` === key)) continue;
+  const have = endpoints.filter((e) => `${e.method} ${normalize(e.path)}` === key);
+  const byOrigin = declaredHosts.get(key) ?? (have.length ? new Map() : new Map([[BACKEND, tools]]));
+  for (const [origin, declarers] of byOrigin) {
+    // a route's ONLY row is owned from all its tools, as before; a row for one host of several, from that host's declarers
+    if (!have.some((e) => e.origin === origin)) wanted.push({ key, tools, origin, owners: have.length || byOrigin.size > 1 ? declarers : tools, sibling: have[0] });
+  }
+}
+for (const { key, tools, origin, owners, sibling } of wanted) {
   const [method, ...rest] = key.split(' ');
   const path = rest.join(' ');
   const row = manifest.find((r) => `${r.method} ${normalize(r.path)}` === key);
   const raw = String(row?.path ?? path);
-  const wire = raw.replace(/\{loc\}/g, '{locationId}').replace(/\{wid\}/g, '{workflowId}').split('?')[0];
+  // beside a sibling, take its spelling: the location guard reads parameter names, and one route reads one way.
+  const wire = sibling?.path ?? raw.replace(/\{loc\}/g, '{locationId}').replace(/\{wid\}/g, '{workflowId}').split('?')[0];
   // The overlay applies here too, and until 0.64.0 it did not. These rows are the ones a shipped
   // tool calls on every run, so they are exactly where a curated trap note is worth most — and
   // they were the only rows that could not carry one. An overlay key aimed at an adopted row
@@ -265,17 +287,19 @@ for (const [key, tools] of coverage) {
   // The row's id and service name ONE owning tool, and describe_endpoint addresses by the id, so the
   // owner must not move when a new tool starts reading the same path: for a read, a list_/get_ tool
   // (the one whose job IS this call) outranks a checker that reads it on the side; then manifest order.
-  const owner = [...tools].find((t) => method === 'GET' && /^(list|get)_/.test(t)) ?? [...tools][0];
+  const owner = [...owners].find((t) => method === 'GET' && /^(list|get)_/.test(t)) ?? [...owners][0];
   const adoptedKey = overlayKeyFor(method, wire);
   const extra = overlay[adoptedKey] ?? {};
   seen.delete(adoptedKey);
   adopted.push({
     id: `typed--${owner}--${wire.split('/').filter((x) => x && !x.startsWith('{')).slice(-2).join('-') || 'call'}`,
+    ...(sibling?.aka?.length ? { aka: sibling.aka } : {}),
     method,
-    url: `https://backend.leadconnectorhq.com${wire}`,
+    url: `${origin}${wire}`,
     path: wire,
-    origin: 'https://backend.leadconnectorhq.com',
-    rail: 'workflow',
+    origin,
+    // kept in step with the origin: "ai" is the gateway rail that dials services
+    rail: origin === SERVICES ? 'ai' : 'workflow',
     kind: extra.kind ?? (method === 'GET' ? 'read' : method === 'DELETE' ? 'destructive' : 'write'),
     ...(extra.summary ? { summary: extra.summary } : {}),
     ...(extra.note ? { note: extra.note } : {}),

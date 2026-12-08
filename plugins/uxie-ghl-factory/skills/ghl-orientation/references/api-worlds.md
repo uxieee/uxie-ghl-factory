@@ -157,12 +157,13 @@ _generated from the rail ledger (mcp-internal/catalog/rail-ledger.json) — do n
 | custom-fields | read, create, edit | read: both | public, split |
 | custom-values | read, create, edit | read: both | public |
 | tags | read, create | read: both | public, split |
-| snapshots | read | none yet | internal |
+| snapshots | read, logs | none yet | internal |
 | contact-enrolment | enrol | none yet | none |
 | blogs | create, edit | none yet | none |
 | email-templates | read, create | none yet | public |
 | countdown-timers | read, use | none yet | internal |
 | brand-kit | read, create, delete | none yet | none |
+| conversations | use, read | none yet | internal, split |
 <!-- /rail-ledger:summary -->
 
 
@@ -176,6 +177,7 @@ public-API path:
 | Read/write opportunities | Public (MCP) | Fully covered |
 | Book/list/update appointments, calendar config | Public (MCP) | Mature surface |
 | Send/read messages in a conversation | Public (MCP) | Covered; bot config is not |
+| Inbox search by message text, saved views, drafts, snippets, manual-actions queue | Internal: `search_messages`, `manage_inbox_items`, `manage_snippets`, `read_conversation_settings` | `references/inbox.md`; none of them sends. A send through `raw_request` has `confirm:true` as its only gate |
 | Inspect a workflow's full trigger/action JSON | Internal, read-only | `get-ghl-workflow-json` — no public equivalent |
 | Create/edit a workflow's structure | Internal, write | `create-ghl-workflow` — no public equivalent; write rails apply |
 | Create a funnel, add a page, inject custom HTML | Internal, write | `ghl-funnels-pages` — no public equivalent; write rails apply |

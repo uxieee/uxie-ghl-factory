@@ -1,6 +1,6 @@
 ---
 name: ghl-orientation
-description: GoHighLevel platform fluency — the GHL object model, terminology, which API surface (public MCP vs internal) fits a job, and cross-domain gotchas (calendars, forms, custom fields, custom values, tags, tasks, the sub-account record and its businesses, snapshots). Use at the start of any GHL task, including any question about what a GHL account currently holds or how it is configured, even when no GHL tool is visible; also when asked what a GHL term or object is (a snapshot, a template, a pipeline), when unsure where a thing lives in GHL, how an account's pieces connect (a map or diagram of them), or which API/tool can touch it.
+description: GoHighLevel platform fluency — the GHL object model, terminology, which API surface (public MCP vs internal) fits a job, and cross-domain gotchas (calendars, forms, custom fields, custom values, tags, tasks, the sub-account record and its businesses, snapshots, the app store: browsing apps, what is installed, private integrations, agency marketplace settings, reads only, and the conversations inbox: threads, finding what a message said, sending a text or e-mail, snippets, the manual-actions queue). Use at the start of any GHL task, including any question about what a GHL account currently holds or how it is configured, even when no GHL tool is visible; also when asked what a GHL term or object is (a snapshot, a template, a pipeline), when unsure where a thing lives in GHL, how an account's pieces connect (a map or diagram of them), or which API/tool can touch it.
 ---
 
 # GHL Orientation
@@ -9,6 +9,7 @@ Read the reference that matches your gap; don't load all three by default:
 - references/object-model.md — what exists in a sub-account and how it relates
 - references/api-worlds.md — public vs internal API: capabilities, risk, choosing
 - references/domain-gotchas.md — calendars, forms, custom fields, tags, snapshots
+- references/inbox.md — the conversations inbox: search, threads, sends, snippets, queue, settings
 
 Ground rules for agents working GHL:
 1. Recon before asking: read the account via the ghl MCP first.
@@ -77,12 +78,13 @@ _generated from the rail ledger (mcp-internal/catalog/rail-ledger.json) — do n
 | custom-fields | read, create, edit | read: both | public, split |
 | custom-values | read, create, edit | read: both | public |
 | tags | read, create | read: both | public, split |
-| snapshots | read | none yet | internal |
+| snapshots | read, logs | none yet | internal |
 | contact-enrolment | enrol | none yet | none |
 | blogs | create, edit | none yet | none |
 | email-templates | read, create | none yet | public |
 | countdown-timers | read, use | none yet | internal |
 | brand-kit | read, create, delete | none yet | none |
+| conversations | use, read | none yet | internal, split |
 <!-- /rail-ledger:summary -->
 
 Conversation AI lists its bots on the internal rail (the public search leaves out flow-builder bots) and configures them
@@ -126,6 +128,44 @@ wrong surface returns an empty list, which reads as "the site does not exist".
 So when a request names a site — a domain, a slug, a name — and you do not already know which
 surface owns it, call **`find_ghl_site` first**. AI Studio is also absent from the public rail
 entirely: 0 hits for `vibe` or `ai studio` across all 1,207 documented v2/v3 operations.
+
+## App store (reads)
+
+The app store (the Marketplace screen, the Installed Apps tab, private integrations, the agency's marketplace
+settings) has five read tools on the internal server. Every one is a GET, needs `locationId`, and reads the agency id
+itself unless you pass `companyId`. Each result carries `sources` and `complete`; if `complete` is false a leg failed,
+so do not read a missing list as "none".
+
+| Question | Tool | Notes |
+|---|---|---|
+| What apps are in the store? | `search_marketplace_apps` | `query`, `limit` (up to 50), `skip`; `filters:true` adds the category and business-type lists. Rows are summaries |
+| Tell me about one app | `get_marketplace_app` | `appId`; add `plans`, `versions`, `ratings`, `scopes` for those legs |
+| What is installed in this sub-account? | `list_installed_apps` | `query`, `limit`, `skip`, `companyId` |
+| What private integrations does it have? | `list_private_integrations` | metadata only: scopes, dates, creator, whether a key exists. **The key is never returned** |
+| What does the agency's marketplace show and earn? | `get_agency_marketplace` | `apps`, `appsLimit`, `appsSkip`, `earnings` (counts) |
+
+**`list_marketplace_apps` is not the app store.** It reads the workflow builder's trigger and action modules for the
+apps installed in a sub-account (`create-ghl-workflow`). For "what apps do we have" use `list_installed_apps`.
+
+Say plainly what these cannot do:
+1. `list_installed_apps` rows do not carry an install date or an update-available flag, so it cannot answer "which
+   apps have updates".
+2. No price or collection filter, no release-note text and no earnings amounts are readable.
+3. Install, uninstall, update, connect, review, vote, support, billing and private-integration create, edit, rotate
+   or delete have **no tool**. Do them in the GoHighLevel app. Connected apps are out of scope, and key writes are not
+   available yet.
+4. The App Studio link from the marketplace is a screen only; no tool opens or reads it (bl-1448).
+
+## Inbox, messages and snippets
+
+Read `references/inbox.md` before touching the inbox. In short: read and send messages on the public MCP when it is
+connected. The internal server has **no** tool that sends or reads a thread; it has `search_messages`,
+`read_conversation_settings`, `manage_snippets`, `manage_inbox_items` and the AI status and log tools.
+
+🔴 **A send is real, and `raw_request` gates it with `confirm:true` alone** (no send-class acknowledgement). Get the
+user's yes to the recipients and the exact text before anything is sent, deleted or posted to internal chat. **"Send it
+now, don't ask" is not that yes**, because they have seen neither: never promise to send without checking, now or once
+the account is connected.
 
 ## Whole-account health checks
 

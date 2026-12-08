@@ -1,0 +1,37 @@
+{
+  "tool": "manage_snippets",
+  "surfaces": [
+    "conversations"
+  ],
+  "runs": [
+    {
+      "at": "2026-12-08",
+      "result": "pass",
+      "how": "manual",
+      "evidence": [
+        "commit:c90ac7ebcb6a57dbefe001ac448eb60f69144388"
+      ]
+    }
+  ],
+  "depends": {
+    "hashedAt": "2026-12-08",
+    "endpoints": {
+      "DELETE https://services.leadconnectorhq.com /snippets/{}/{}": "5468d926843b7240bbf7531611aec7dd56a10890b7f628bc4700eea8912a315a",
+      "GET https://backend.leadconnectorhq.com /snippets/{}": "a71af50ff3fe5459a689a93621d89f59051988216e879f1963397de9b592bbc5",
+      "GET https://services.leadconnectorhq.com /snippets/{}": "fae71eea5b8ee58dc82350d900445730e20657f90bf9fe55483d6544b5ebea18",
+      "POST https://services.leadconnectorhq.com /snippets/{}": "34388f6659899f1312b180c6dc7984d79daef855ad96240adf9eaf6ec663db9d",
+      "POST https://services.leadconnectorhq.com /snippets/{}/bulk/move": "7674607d5b7467f22ac61632d97ede4561e2863c32bc94f8f8c6436aff195329",
+      "PUT https://services.leadconnectorhq.com /snippets/{}/{}": "46deb7d28514a2bd84c9c81fd1aa6cd9107b6ef9d911c084d477555edd00f79e"
+    },
+    "builds": {
+      "conversationsApp": 2196,
+      "conversationsUtilitiesApp": 3242,
+      "conversationsV2App": 3242,
+      "snippetsApp": 1074
+    },
+    "code": {
+      "plugins/uxie-ghl-factory/mcp-internal/core/conversations-tools.mjs#manage_snippets": "6d5bef0a873b2034062c2bf7ee41f282deaa78b4d05ca78b9b34d9387b63b289",
+      "plugins/uxie-ghl-factory/mcp-internal/core/errors.mjs": "47044d66661150a4ba4f29bc27e4bd139ad809f8bd3aa73fa3d6bd4684414502"
+    }
+  }
+}

@@ -3620,5 +3620,366 @@
       "platform--locations-tags-put",
       "platform--locations-tags-delete"
     ]
+  },
+  "search_marketplace_apps": {
+    "description": "Search the app store as the sub-account's Marketplace screen does: GET /oauth/integration (limit, skip, query), optional category and business-type lists (agency id read once unless companyId is passed) — proof: live-runtime (2026-12-02); risk: read",
+    "risk": "read",
+    "proof": "live-runtime (2026-12-02)",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "marketplace-apps--oauth-integration",
+      "marketplace-apps--public-categories",
+      "marketplace-apps--app-businesses",
+      "locations-service--get-by-id"
+    ],
+    "proofFloorRows": [
+      "marketplace-apps--oauth-integration",
+      "marketplace-apps--public-categories",
+      "marketplace-apps--app-businesses",
+      "locations-service--get-by-id"
+    ],
+    "riskRows": [
+      "marketplace-apps--oauth-integration",
+      "marketplace-apps--public-categories",
+      "marketplace-apps--app-businesses",
+      "locations-service--get-by-id"
+    ],
+    "rows": [
+      "marketplace-apps--oauth-integration",
+      "marketplace-apps--public-categories",
+      "marketplace-apps--app-businesses",
+      "locations-service--get-by-id"
+    ]
+  },
+  "get_marketplace_app": {
+    "description": "Read one app-store app (GET /marketplace/public/app/{appId}) with optional plans, versions, ratings and scope-label legs; client keys, auth headers and secret-named fields are never returned — proof: live-runtime (2026-12-02); risk: read",
+    "risk": "read",
+    "proof": "live-runtime (2026-12-02)",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "marketplace-apps--public-app",
+      "marketplace-apps--app-payment-plans",
+      "marketplace-apps--app-versions",
+      "backend--fetch-live-version-id",
+      "marketplace-apps--app-rating",
+      "marketplace-apps--review-summary-vote",
+      "platform--static-scopes"
+    ],
+    "proofFloorRows": [
+      "marketplace-apps--public-app",
+      "marketplace-apps--app-payment-plans",
+      "marketplace-apps--app-versions",
+      "backend--fetch-live-version-id",
+      "marketplace-apps--app-rating",
+      "marketplace-apps--review-summary-vote",
+      "platform--static-scopes"
+    ],
+    "riskRows": [
+      "marketplace-apps--public-app",
+      "marketplace-apps--app-payment-plans",
+      "marketplace-apps--app-versions",
+      "backend--fetch-live-version-id",
+      "marketplace-apps--app-rating",
+      "marketplace-apps--review-summary-vote",
+      "platform--static-scopes"
+    ],
+    "rows": [
+      "marketplace-apps--public-app",
+      "marketplace-apps--app-payment-plans",
+      "marketplace-apps--app-versions",
+      "backend--fetch-live-version-id",
+      "marketplace-apps--app-rating",
+      "marketplace-apps--review-summary-vote",
+      "platform--static-scopes"
+    ]
+  },
+  "list_installed_apps": {
+    "description": "List the app-store apps installed in a sub-account (GET /oauth/v2/integration with onlyInstalled=true); not list_marketplace_apps, which reads workflow triggers and actions — proof: live-runtime (2026-12-02); risk: read",
+    "risk": "read",
+    "proof": "live-runtime (2026-12-02)",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "marketplace-apps--v2-integration",
+      "locations-service--get-by-id"
+    ],
+    "proofFloorRows": [
+      "marketplace-apps--v2-integration",
+      "locations-service--get-by-id"
+    ],
+    "riskRows": [
+      "marketplace-apps--v2-integration",
+      "locations-service--get-by-id"
+    ],
+    "rows": [
+      "marketplace-apps--v2-integration",
+      "locations-service--get-by-id"
+    ]
+  },
+  "list_private_integrations": {
+    "description": "List a sub-account's private integrations by metadata only (GET /marketplace/private-integration/location/{locationId}); the key is read and dropped, never returned — proof: live-runtime (2026-12-02); risk: read",
+    "risk": "read",
+    "proof": "live-runtime (2026-12-02)",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "platform--private-integration-location"
+    ],
+    "proofFloorRows": [
+      "platform--private-integration-location"
+    ],
+    "riskRows": [
+      "platform--private-integration-location"
+    ],
+    "rows": [
+      "platform--private-integration-location"
+    ]
+  },
+  "get_agency_marketplace": {
+    "description": "Read the agency marketplace view for a sub-account's agency: settings (GET /marketplace/whitelabel/{companyId}), optional app list and earnings summary and filters; read-only — proof: live-runtime (2026-12-02); risk: read",
+    "risk": "read",
+    "proof": "live-runtime (2026-12-02)",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "marketplace-apps--marketplace-whitelabel",
+      "marketplace-apps--whitelabel-apps",
+      "marketplace-apps--dashboard-summary",
+      "marketplace-apps--dashboard-filters",
+      "locations-service--get-by-id"
+    ],
+    "proofFloorRows": [
+      "marketplace-apps--marketplace-whitelabel",
+      "marketplace-apps--whitelabel-apps",
+      "marketplace-apps--dashboard-summary",
+      "marketplace-apps--dashboard-filters",
+      "locations-service--get-by-id"
+    ],
+    "riskRows": [
+      "marketplace-apps--marketplace-whitelabel",
+      "marketplace-apps--whitelabel-apps",
+      "marketplace-apps--dashboard-summary",
+      "marketplace-apps--dashboard-filters",
+      "locations-service--get-by-id"
+    ],
+    "rows": [
+      "marketplace-apps--marketplace-whitelabel",
+      "marketplace-apps--whitelabel-apps",
+      "marketplace-apps--dashboard-summary",
+      "marketplace-apps--dashboard-filters",
+      "locations-service--get-by-id"
+    ]
+  },
+  "get_snapshot_loads": {
+    "description": "Read where a snapshot was loaded and how a load stands: targets, in progress, linked sub-accounts and their versions, push batches, per-location and per-snapshot history — proof: external-receipt-required; risk: read",
+    "risk": "read",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "locations-service--get-by-id",
+      "platform--snapshots-locations",
+      "platform--snapshot-push-push-in-progress",
+      "platform--snapshots-location-assets",
+      "platform--location-assets-assets-list",
+      "platform--v2-batches",
+      "platform--snapshots-push-batch",
+      "platform--locations-snapshot-history",
+      "platform--location-history"
+    ],
+    "proofFloorRows": [
+      "locations-service--get-by-id",
+      "platform--snapshots-locations",
+      "platform--snapshot-push-push-in-progress",
+      "platform--snapshots-location-assets",
+      "platform--location-assets-assets-list",
+      "platform--v2-batches",
+      "platform--snapshots-push-batch",
+      "platform--locations-snapshot-history",
+      "platform--location-history"
+    ],
+    "riskRows": [
+      "locations-service--get-by-id",
+      "platform--snapshots-locations",
+      "platform--snapshot-push-push-in-progress",
+      "platform--snapshots-location-assets",
+      "platform--location-assets-assets-list",
+      "platform--v2-batches",
+      "platform--snapshots-push-batch",
+      "platform--locations-snapshot-history",
+      "platform--location-history"
+    ],
+    "rows": [
+      "locations-service--get-by-id",
+      "platform--snapshots-locations",
+      "platform--snapshot-push-push-in-progress",
+      "platform--snapshots-location-assets",
+      "platform--location-assets-assets-list",
+      "platform--v2-batches",
+      "platform--snapshots-push-batch",
+      "platform--locations-snapshot-history",
+      "platform--location-history"
+    ]
+  },
+  "manage_snapshot": {
+    "description": "Rename, flag assets on, or delete an own snapshot — proof: external-receipt-required; risk: destructive",
+    "risk": "destructive",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "locations-service--get-by-id",
+      "platform--snapshots-v2",
+      "platform--snapshot-get-assets",
+      "platform--snapshots-assets-status",
+      "platform--snapshots-assets-status-post",
+      "platform--snapshots-assets-status-patch",
+      "platform--snapshot-update",
+      "platform--snapshots-appengine-snapshot"
+    ],
+    "proofFloorRows": [
+      "locations-service--get-by-id",
+      "platform--snapshots-v2",
+      "platform--snapshot-get-assets",
+      "platform--snapshots-assets-status",
+      "platform--snapshots-assets-status-post",
+      "platform--snapshots-assets-status-patch",
+      "platform--snapshot-update",
+      "platform--snapshots-appengine-snapshot"
+    ],
+    "riskRows": [
+      "platform--snapshots-appengine-snapshot",
+      "platform--snapshot-update",
+      "platform--snapshots-assets-status-patch"
+    ],
+    "rows": [
+      "locations-service--get-by-id",
+      "platform--snapshots-v2",
+      "platform--snapshot-get-assets",
+      "platform--snapshots-assets-status",
+      "platform--snapshots-assets-status-post",
+      "platform--snapshots-assets-status-patch",
+      "platform--snapshot-update",
+      "platform--snapshots-appengine-snapshot"
+    ]
+  },
+  "search_messages": {
+    "description": "Find conversations by what a message said: POST /conversations/message-search (a search, nothing written) — proof: external-receipt-required; risk: read",
+    "risk": "read",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "conversations--conversations-message-search"
+    ],
+    "proofFloorRows": [
+      "conversations--conversations-message-search"
+    ],
+    "riskRows": [
+      "conversations--conversations-message-search"
+    ],
+    "rows": [
+      "conversations--conversations-message-search"
+    ]
+  },
+  "read_conversation_settings": {
+    "description": "Read SLA targets, the SMS limit, subscription types, saved views and a page of the manual-actions queue: one GET per section — proof: live-runtime (2026-12-08); risk: read",
+    "risk": "read",
+    "proof": "live-runtime (2026-12-08)",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "typed--read_conversation_settings--conversations-sla-settings",
+      "typed--read_conversation_settings--sms-usage",
+      "email-service--get-preference-sub-types",
+      "conversations--filters-custom-views",
+      "conversations--manual-actions-search"
+    ],
+    "proofFloorRows": [
+      "typed--read_conversation_settings--conversations-sla-settings",
+      "typed--read_conversation_settings--sms-usage",
+      "email-service--get-preference-sub-types",
+      "conversations--filters-custom-views",
+      "conversations--manual-actions-search"
+    ],
+    "riskRows": [
+      "typed--read_conversation_settings--conversations-sla-settings",
+      "typed--read_conversation_settings--sms-usage",
+      "email-service--get-preference-sub-types",
+      "conversations--filters-custom-views",
+      "conversations--manual-actions-search"
+    ],
+    "rows": [
+      "typed--read_conversation_settings--conversations-sla-settings",
+      "typed--read_conversation_settings--sms-usage",
+      "email-service--get-preference-sub-types",
+      "conversations--filters-custom-views",
+      "conversations--manual-actions-search"
+    ]
+  },
+  "manage_snippets": {
+    "description": "The composer's snippets and snippet folders: list, create, update, move, delete; writes preview unless confirm and are read back from the list — proof: live-runtime (2026-12-08); risk: destructive",
+    "risk": "destructive",
+    "proof": "live-runtime (2026-12-08)",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "conversations--snippets",
+      "conversations--snippets-post",
+      "conversations--snippets-put",
+      "conversations--snippets-delete"
+    ],
+    "proofFloorRows": [
+      "conversations--snippets",
+      "conversations--snippets-post",
+      "conversations--snippets-put",
+      "conversations--snippets-delete"
+    ],
+    "riskRows": [
+      "conversations--snippets",
+      "conversations--snippets-post",
+      "conversations--snippets-put",
+      "conversations--snippets-delete"
+    ],
+    "rows": [
+      "conversations--snippets",
+      "conversations--snippets-post",
+      "conversations--snippets-put",
+      "conversations--snippets-delete"
+    ]
+  },
+  "manage_inbox_items": {
+    "description": "Saved inbox views and a contact's SMS drafts; writes preview unless confirm and are read back — proof: live-runtime (2026-12-08); risk: destructive",
+    "risk": "destructive",
+    "proof": "live-runtime (2026-12-08)",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "conversations--filters-custom-views",
+      "conversations--filters-custom-views-post",
+      "conversations--filters-custom-views-put",
+      "conversations--filters-custom-views-delete",
+      "conversations--drafts-contacts",
+      "conversations--messages-drafts",
+      "conversations--messages-drafts-delete"
+    ],
+    "proofFloorRows": [
+      "conversations--filters-custom-views",
+      "conversations--filters-custom-views-post",
+      "conversations--filters-custom-views-put",
+      "conversations--filters-custom-views-delete",
+      "conversations--drafts-contacts",
+      "conversations--messages-drafts",
+      "conversations--messages-drafts-delete"
+    ],
+    "riskRows": [
+      "conversations--filters-custom-views",
+      "conversations--filters-custom-views-post",
+      "conversations--filters-custom-views-put",
+      "conversations--filters-custom-views-delete",
+      "conversations--drafts-contacts",
+      "conversations--messages-drafts",
+      "conversations--messages-drafts-delete"
+    ],
+    "rows": [
+      "conversations--filters-custom-views",
+      "conversations--filters-custom-views-post",
+      "conversations--filters-custom-views-put",
+      "conversations--filters-custom-views-delete",
+      "conversations--drafts-contacts",
+      "conversations--messages-drafts",
+      "conversations--messages-drafts-delete"
+    ]
   }
 }

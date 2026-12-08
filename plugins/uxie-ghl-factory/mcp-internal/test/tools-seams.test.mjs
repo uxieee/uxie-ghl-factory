@@ -15,10 +15,12 @@ import { makeCalendarTools } from '../core/calendar-tools.mjs';
 import { makeBrandKitTools } from '../core/brand-kit-tools.mjs';
 import { makeBlogTools } from '../core/blog-tools.mjs';
 import { makePlatformTools } from '../core/platform-tools.mjs';
+import { makeMarketplaceTools } from '../core/marketplace-tools.mjs';
+import { makeConversationTools } from '../core/conversations-tools.mjs';
 
 const CORE = join(dirname(fileURLToPath(import.meta.url)), '..', 'core');
 // Tools defined in tools.mjs itself, outside the three seams. Adding or removing one of these changes this number.
-const BASE_TOOL_COUNT = 110;
+const BASE_TOOL_COUNT = 112;
 const deps = { describe: () => ({}), schema: () => ({}), guard: () => {} };
 const SEAMS = [
   ['makeW6cTools', 'workflow-w6c-tools.mjs', makeW6cTools],
@@ -28,9 +30,11 @@ const SEAMS = [
   ['makeBrandKitTools', 'brand-kit-tools.mjs', makeBrandKitTools],
   ['makeBlogTools', 'blog-tools.mjs', makeBlogTools],
   ['makePlatformTools', 'platform-tools.mjs', makePlatformTools],
+  ['makeMarketplaceTools', 'marketplace-tools.mjs', makeMarketplaceTools],
+  ['makeConversationTools', 'conversations-tools.mjs', makeConversationTools],
 ];
 
-test('TOOLS is the 110 base tools plus whatever the seams return', () => {
+test('TOOLS is the 111 base tools plus whatever the seams return', () => {
   const seamTotal = SEAMS.reduce((n, [, , make]) => n + make(deps).length, 0);
   assert.equal(TOOLS.length, BASE_TOOL_COUNT + seamTotal);
 });

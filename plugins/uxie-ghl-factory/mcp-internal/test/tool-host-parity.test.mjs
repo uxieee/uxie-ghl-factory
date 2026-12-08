@@ -119,109 +119,52 @@ test('every known host disagreement still carries a reason (the ledger cannot ro
 // this one sat just over the cap. SETTLED 2026-09-23 by one live GET per host: BOTH answer 200 with
 // the same array (knowledge sniffs/reads-2026-09-23/), so the tool (services, AI rail) and the
 // catalogue (backend) are both right, and this exception is permanent, not pending.
-// create_funnel: the Sites screens call these two on services (the catalogue's origin, from the UI
-// capture); the tool calls backend. Measured 2026-09-28 (knowledge sniffs/funnels-wave10-e-plan-2026-09-28):
-// the blog list answered 200 with the same row on BOTH hosts, and backend template loads answered 201 and
-// installed the blank store and webinar (read back by fetch). The write was not repeated on services
-// just to compare. Both right; permanent.
-// set_convai_outbound (W5a Task 6): the numbers read is dialled on backend because that is where it was EXECUTED —
-// raw_request's default host, 2026-09-30, on the test sub-account (knowledge sniffs/ai-agents-reopen2-2026-09-30/runs.jsonl
-// number-readback-v2, {numbers:[{phoneNumber,…}], total}). The catalogue row says services only because its corpus page
-// (ai-agents/20-api/logs-deployment-email.md) carries a services Base line; services was never called for this route.
-// Not settled as "both": a one-GET differential on services would settle it.
+// Until bl-1433 this list also held entries for tools that DECLARE their host (funnel, calendar, brand-kit, platform,
+// blog and the ConvAI numbers read). The catalogue now has a row for every declared host, so none is needed.
 const NAMED_TOOL_PATH_EXCEPTIONS = new Set([
-  'set_convai_outbound GET /phone-system/numbers/v2/location/{}',
   'list_marketplace_apps GET /marketplace/core/search/module',
-  'create_funnel GET /funnels/funnel/blog/list',
-  'create_funnel POST /templates/template/load',
-  // get_calendar, update_calendar, update_event (W9 calendar E axis): the calendar GET and the event GET and PUT are dialled
-  // on services with the AI rail because that is where the live set-and-restore runs executed them (calendar keys
-  // 2026-11-09, event type and location type 2026-11-27, each read back on a separate GET). The catalogue rows are
-  // source-mined and say backend; backend was not called for these routes. Not settled as "both": one GET per host
-  // would settle it. The calendar PUT already has a services row, so it needs no exception.
-  'get_calendar GET /calendars/{}',
-  'update_calendar GET /calendars/{}',
-  'update_event GET /events-management/event/{}',
-  'update_event PUT /events-management/event/{}',
-  // W9 r4 calendar tools. Each dials the host its live set-and-restore run used; the catalogue rows are source-mined.
-  // update_schedule: the key-stripped schedule set+restore and its by-id read ran on the backend host (through the white-label
-  // alias of backend); the timezone set ran on services, so the PUT answers on both. Backend keeps the GET and PUT on one rail.
-  // update_service_price: the variants[i].payment.amount set+restore and its reads ran on the backend host (white-label alias).
-  // set_location_calendar_language: the four-key location write and its reads ran on services; the GET row is source-mined backend.
-  'update_schedule PUT /calendars/schedules/{}',
-  'update_service_price PUT /calendars/services/{}',
-  'set_location_calendar_language GET /locations/{}',
-  // W9 P2 brand-kit tools: every custom-color and custom-font write ran on services in the 2026-11-30 brand-kit B/D runs
-  // (proven live on TEST objects 2026-11-30, read back on separate GETs). The catalogue rows are source-mined and say backend.
-  'create_custom_color POST /brand-boards/custom-colors',
-  'update_custom_color PUT /brand-boards/custom-colors/{}/{}',
-  'delete_custom_color DELETE /brand-boards/custom-colors/{}/{}',
-  'import_custom_colors POST /brand-boards/custom-colors/import',
-  'set_custom_font_fallback PATCH /brand-boards/custom-fonts/{}/{}',
-  'delete_custom_font DELETE /brand-boards/custom-fonts/{}/{}',
-  // W9 P2 platform tools: each route ran on this host in the 2026-11-30 platform runs (TEST objects, read back on
-  // separate requests; the 2026-11-30 platform proof runs TSR/CRF, W4/W4X, P5/P2X/P4X, P6/PRV). The catalogue
-  // rows are source-mined and name the other host.
-  'list_tasks POST /locations/{}/tasks/search',
-  'get_location GET /locations/{}',
-  'get_location GET /locations/{}/timezones',
-  'update_location GET /locations/{}',
-  'manage_custom_value GET /locations/{}/customValues',
-  'manage_custom_value GET /locations/{}/customValues/search',
-  'manage_custom_value POST /locations/{}/customValues',
-  'manage_custom_value DELETE /locations/{}/customValues/{}',
-  // W9 P2 blog tools: every route ran on services in the 2026-11-30 blog W1/W2 runs (TEST objects, read back on
-  // separate requests; knowledge corpus/blogs). The catalogue rows are source-mined and say backend.
-  'delete_blog_post DELETE /blogs/posts/{}/{}',
-  'delete_blog_post GET /blogs/posts/{}',
-  'delete_blog_post GET /blogs/posts/all',
-  'delete_blog_taxonomy DELETE /blogs/authors/{}',
-  'delete_blog_taxonomy DELETE /blogs/categories/{}',
-  'delete_blog_taxonomy GET /blogs/authors',
-  'delete_blog_taxonomy GET /blogs/categories',
-  'get_blog_post GET /blogs/posts/{}',
-  'get_blog_post GET /blogs/posts/versions',
-  'list_blog_posts GET /blogs/posts/all',
-  'list_blog_taxonomy GET /blogs/authors',
-  'list_blog_taxonomy GET /blogs/categories',
-  'upsert_blog_taxonomy GET /blogs/authors',
-  'upsert_blog_taxonomy GET /blogs/categories',
-  'upsert_blog_taxonomy POST /blogs/authors',
-  'upsert_blog_taxonomy POST /blogs/authors/update-canonical',
-  'upsert_blog_taxonomy POST /blogs/categories',
-  'upsert_blog_taxonomy POST /blogs/categories/update-canonical',
-  'upsert_blog_taxonomy PUT /blogs/authors/{}',
-  'upsert_blog_taxonomy PUT /blogs/categories/{}',
-  'archive_blog_post GET /blogs/posts/{}',
-  'archive_blog_post POST /blogs/posts/archive',
-  'create_blog_post GET /blogs/posts/all',
-  'create_blog_post POST /blogs/posts',
-  'duplicate_blog_post GET /blogs/posts/{}',
-  'duplicate_blog_post GET /blogs/posts/all',
-  'duplicate_blog_post POST /blogs/posts/duplicate',
-  'publish_blog_post GET /blogs/posts/{}',
-  'publish_blog_post PUT /blogs/posts/{}',
-  'update_blog_post GET /blogs/posts/{}',
-  'update_blog_post PUT /blogs/posts/{}',
 ]);
 
 test('every tool capability the catalogue knows agrees with the catalogue on ORIGIN', () => {
+  // a route can have a row per host (bl-1433), so the question is whether ANY of its rows is on the tool's host
   const rows = new Map();
-  for (const e of catalogue.endpoints) rows.set(`${e.method} ${shape(e.path)}`, e);
+  for (const e of catalogue.endpoints) rows.set(`${e.method} ${shape(e.path)}`, [...(rows.get(`${e.method} ${shape(e.path)}`) ?? []), e.origin]);
 
   const bad = [];
+  const used = new Set();
   for (const tool of TOOLS) {
     for (const c of tool.capabilities ?? []) {
-      const row = rows.get(`${c.method} ${shape(c.path)}`);
-      if (!row) continue;                       // the catalogue does not know it — no verdict
-      if (row.origin === 'https://rest.gohighlevel.com') continue;   // a different rail entirely
+      const origins = rows.get(`${c.method} ${shape(c.path)}`);
+      if (!origins) continue;                       // the catalogue does not know it — no verdict
+      if (origins.includes('https://rest.gohighlevel.com')) continue;   // a different rail entirely
       const declared = c.origin ?? (AI_RAIL_TOOLS.has(tool.name) ? AI_HOST : BACKEND);
-      if (row.origin === declared) continue;
-      if (NAMED_TOOL_PATH_EXCEPTIONS.has(`${tool.name} ${c.method} ${shape(c.path)}`)) continue;
+      if (origins.includes(declared)) continue;
+      const named = `${tool.name} ${c.method} ${shape(c.path)}`;
+      if (NAMED_TOOL_PATH_EXCEPTIONS.has(named)) { used.add(named); continue; }
       // A reviewed family is recorded, not silenced: anything outside the ledger fails.
       if (knownReason(c.path)) continue;
-      bad.push(`${tool.name}: ${c.method} ${c.path} — tool implies ${declared}, catalogue says ${row.origin}`);
+      bad.push(`${tool.name}: ${c.method} ${c.path} — tool implies ${declared}, catalogue says ${origins.join(', ')}`);
     }
   }
   assert.deepEqual(bad, []);
+  assert.deepEqual([...NAMED_TOOL_PATH_EXCEPTIONS].filter((x) => !used.has(x)), [], 'a named exception nothing needs would silence a later disagreement: delete it');
+});
+
+// bl-1433: the catalogue showed only the other host for 17 routes a tool declares a host for, 10 of them because the
+// builder wrote backend on every row it adopted from a tool. No exception list here: a declared host is a statement by
+// the tool, so a row on that host must exist.
+test('for every tool capability with a declared origin, some catalogue row for that route carries it', () => {
+  const hosts = new Map();
+  for (const e of catalogue.endpoints) {
+    const k = `${e.method} ${shape(e.path)}`;
+    hosts.set(k, (hosts.get(k) ?? new Set()).add(e.origin));
+  }
+  const bad = [];
+  for (const tool of TOOLS) {
+    for (const c of tool.capabilities ?? []) {
+      const have = c.origin && hosts.get(`${c.method} ${shape(c.path)}`);
+      if (have && !have.has(c.origin)) bad.push(`${tool.name}: ${c.method} ${shape(c.path)} declares ${c.origin}, rows: ${[...have].join(', ')}`);
+    }
+  }
+  assert.deepEqual([...new Set(bad)], []);
 });

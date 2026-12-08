@@ -176,9 +176,9 @@ var define_ENDPOINT_CATALOG_default;
 var init_define_ENDPOINT_CATALOG = __esm({
   "<define:__ENDPOINT_CATALOG__>"() {
     define_ENDPOINT_CATALOG_default = {
-      generated: "2026-11-30",
+      generated: "2026-12-08",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 1880,
+      count: 1956,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -2169,45 +2169,6 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
-          id: "typed--list_blog_taxonomy--blogs-authors",
-          method: "GET",
-          url: "https://backend.leadconnectorhq.com/blogs/authors",
-          path: "/blogs/authors",
-          origin: "https://backend.leadconnectorhq.com",
-          rail: "workflow",
-          kind: "read",
-          reach: "proven",
-          coveredBy: [
-            "delete_blog_taxonomy",
-            "list_blog_taxonomy",
-            "upsert_blog_taxonomy"
-          ],
-          rawCallable: true,
-          transport: "json",
-          responseMode: "json",
-          extraHeaders: [],
-          operation: null,
-          service: "list_blog_taxonomy",
-          tree: "typed-tool",
-          pathParams: [],
-          query: [],
-          body: null,
-          returns: null,
-          confidence: {
-            path: "proven",
-            query: "none-observed",
-            body: "unresolved",
-            returns: "unresolved"
-          },
-          sources: [
-            "capability-manifest.json (list_blog_taxonomy, upsert_blog_taxonomy, delete_blog_taxonomy)"
-          ],
-          publicEquivalent: [
-            "blogs-v3__get-all-blog-authors-by-location",
-            "blogs__get-all-blog-authors-by-location"
-          ]
-        },
-        {
           id: "funnels--blogs-authors",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/blogs/authors",
@@ -2236,189 +2197,6 @@ var init_define_ENDPOINT_CATALOG = __esm({
             body: "unresolved",
             returns: "unresolved"
           }
-        },
-        {
-          id: "typed--delete_blog_taxonomy--blogs-authors",
-          method: "DELETE",
-          url: "https://backend.leadconnectorhq.com/blogs/authors/{id}",
-          path: "/blogs/authors/{id}",
-          origin: "https://backend.leadconnectorhq.com",
-          rail: "workflow",
-          kind: "destructive",
-          reach: "proven",
-          coveredBy: [
-            "delete_blog_taxonomy"
-          ],
-          rawCallable: true,
-          transport: "json",
-          responseMode: "json",
-          extraHeaders: [],
-          operation: null,
-          service: "delete_blog_taxonomy",
-          tree: "typed-tool",
-          pathParams: [
-            {
-              name: "id"
-            }
-          ],
-          query: [],
-          body: null,
-          returns: null,
-          confidence: {
-            path: "proven",
-            query: "none-observed",
-            body: "unresolved",
-            returns: "unresolved"
-          },
-          sources: [
-            "capability-manifest.json (delete_blog_taxonomy)"
-          ]
-        },
-        {
-          id: "typed--upsert_blog_taxonomy--blogs-authors",
-          method: "PUT",
-          url: "https://backend.leadconnectorhq.com/blogs/authors/{id}",
-          path: "/blogs/authors/{id}",
-          origin: "https://backend.leadconnectorhq.com",
-          rail: "workflow",
-          kind: "write",
-          reach: "proven",
-          coveredBy: [
-            "upsert_blog_taxonomy"
-          ],
-          rawCallable: true,
-          transport: "json",
-          responseMode: "json",
-          extraHeaders: [],
-          operation: null,
-          service: "upsert_blog_taxonomy",
-          tree: "typed-tool",
-          pathParams: [
-            {
-              name: "id"
-            }
-          ],
-          query: [],
-          body: null,
-          returns: null,
-          confidence: {
-            path: "proven",
-            query: "none-observed",
-            body: "unresolved",
-            returns: "unresolved"
-          },
-          sources: [
-            "capability-manifest.json (upsert_blog_taxonomy)"
-          ]
-        },
-        {
-          id: "typed--upsert_blog_taxonomy--authors-update-canonical",
-          method: "POST",
-          url: "https://backend.leadconnectorhq.com/blogs/authors/update-canonical",
-          path: "/blogs/authors/update-canonical",
-          origin: "https://backend.leadconnectorhq.com",
-          rail: "workflow",
-          kind: "write",
-          reach: "proven",
-          coveredBy: [
-            "upsert_blog_taxonomy"
-          ],
-          rawCallable: true,
-          transport: "json",
-          responseMode: "json",
-          extraHeaders: [],
-          operation: null,
-          service: "upsert_blog_taxonomy",
-          tree: "typed-tool",
-          pathParams: [],
-          query: [],
-          body: null,
-          returns: null,
-          confidence: {
-            path: "proven",
-            query: "none-observed",
-            body: "unresolved",
-            returns: "unresolved"
-          },
-          sources: [
-            "capability-manifest.json (upsert_blog_taxonomy)"
-          ]
-        },
-        {
-          id: "typed--list_blog_taxonomy--blogs-categories",
-          method: "GET",
-          url: "https://backend.leadconnectorhq.com/blogs/categories",
-          path: "/blogs/categories",
-          origin: "https://backend.leadconnectorhq.com",
-          rail: "workflow",
-          kind: "read",
-          reach: "proven",
-          coveredBy: [
-            "delete_blog_taxonomy",
-            "list_blog_taxonomy",
-            "upsert_blog_taxonomy"
-          ],
-          rawCallable: true,
-          transport: "json",
-          responseMode: "json",
-          extraHeaders: [],
-          operation: null,
-          service: "list_blog_taxonomy",
-          tree: "typed-tool",
-          pathParams: [],
-          query: [],
-          body: null,
-          returns: null,
-          confidence: {
-            path: "proven",
-            query: "none-observed",
-            body: "unresolved",
-            returns: "unresolved"
-          },
-          sources: [
-            "capability-manifest.json (list_blog_taxonomy, upsert_blog_taxonomy, delete_blog_taxonomy)"
-          ],
-          publicEquivalent: [
-            "blogs-v3__get-all-categories-by-location",
-            "blogs__get-all-categories-by-location"
-          ]
-        },
-        {
-          id: "typed--delete_blog_taxonomy--blogs-categories",
-          method: "DELETE",
-          url: "https://backend.leadconnectorhq.com/blogs/categories/{id}",
-          path: "/blogs/categories/{id}",
-          origin: "https://backend.leadconnectorhq.com",
-          rail: "workflow",
-          kind: "destructive",
-          reach: "proven",
-          coveredBy: [
-            "delete_blog_taxonomy"
-          ],
-          rawCallable: true,
-          transport: "json",
-          responseMode: "json",
-          extraHeaders: [],
-          operation: null,
-          service: "delete_blog_taxonomy",
-          tree: "typed-tool",
-          pathParams: [
-            {
-              name: "id"
-            }
-          ],
-          query: [],
-          body: null,
-          returns: null,
-          confidence: {
-            path: "proven",
-            query: "none-observed",
-            body: "unresolved",
-            returns: "unresolved"
-          },
-          sources: [
-            "capability-manifest.json (delete_blog_taxonomy)"
-          ]
         },
         {
           id: "blogs--blogs-categories",
@@ -2451,76 +2229,6 @@ var init_define_ENDPOINT_CATALOG = __esm({
             body: "unresolved",
             returns: "unresolved"
           }
-        },
-        {
-          id: "typed--upsert_blog_taxonomy--blogs-categories",
-          method: "PUT",
-          url: "https://backend.leadconnectorhq.com/blogs/categories/{id}",
-          path: "/blogs/categories/{id}",
-          origin: "https://backend.leadconnectorhq.com",
-          rail: "workflow",
-          kind: "write",
-          reach: "proven",
-          coveredBy: [
-            "upsert_blog_taxonomy"
-          ],
-          rawCallable: true,
-          transport: "json",
-          responseMode: "json",
-          extraHeaders: [],
-          operation: null,
-          service: "upsert_blog_taxonomy",
-          tree: "typed-tool",
-          pathParams: [
-            {
-              name: "id"
-            }
-          ],
-          query: [],
-          body: null,
-          returns: null,
-          confidence: {
-            path: "proven",
-            query: "none-observed",
-            body: "unresolved",
-            returns: "unresolved"
-          },
-          sources: [
-            "capability-manifest.json (upsert_blog_taxonomy)"
-          ]
-        },
-        {
-          id: "typed--upsert_blog_taxonomy--categories-update-canonical",
-          method: "POST",
-          url: "https://backend.leadconnectorhq.com/blogs/categories/update-canonical",
-          path: "/blogs/categories/update-canonical",
-          origin: "https://backend.leadconnectorhq.com",
-          rail: "workflow",
-          kind: "write",
-          reach: "proven",
-          coveredBy: [
-            "upsert_blog_taxonomy"
-          ],
-          rawCallable: true,
-          transport: "json",
-          responseMode: "json",
-          extraHeaders: [],
-          operation: null,
-          service: "upsert_blog_taxonomy",
-          tree: "typed-tool",
-          pathParams: [],
-          query: [],
-          body: null,
-          returns: null,
-          confidence: {
-            path: "proven",
-            query: "none-observed",
-            body: "unresolved",
-            returns: "unresolved"
-          },
-          sources: [
-            "capability-manifest.json (upsert_blog_taxonomy)"
-          ]
         },
         {
           id: "funnels--blogs-posts",
@@ -2755,46 +2463,6 @@ var init_define_ENDPOINT_CATALOG = __esm({
             body: "unresolved",
             returns: "unresolved"
           }
-        },
-        {
-          id: "typed--set_custom_font_fallback--brand-boards-custom-fonts",
-          method: "PATCH",
-          url: "https://backend.leadconnectorhq.com/brand-boards/custom-fonts/{locationId}/{fontId}",
-          path: "/brand-boards/custom-fonts/{locationId}/{fontId}",
-          origin: "https://backend.leadconnectorhq.com",
-          rail: "workflow",
-          kind: "write",
-          reach: "proven",
-          coveredBy: [
-            "set_custom_font_fallback"
-          ],
-          rawCallable: true,
-          transport: "json",
-          responseMode: "json",
-          extraHeaders: [],
-          operation: null,
-          service: "set_custom_font_fallback",
-          tree: "typed-tool",
-          pathParams: [
-            {
-              name: "locationId"
-            },
-            {
-              name: "fontId"
-            }
-          ],
-          query: [],
-          body: null,
-          returns: null,
-          confidence: {
-            path: "proven",
-            query: "none-observed",
-            body: "unresolved",
-            returns: "unresolved"
-          },
-          sources: [
-            "capability-manifest.json (set_custom_font_fallback)"
-          ]
         },
         {
           id: "typed--list_account_entities--businesses",
@@ -6715,7 +6383,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "read",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "read_conversation_settings"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -6736,6 +6406,11 @@ var init_define_ENDPOINT_CATALOG = __esm({
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
           }
         },
         {
@@ -6771,6 +6446,84 @@ var init_define_ENDPOINT_CATALOG = __esm({
           ]
         },
         {
+          id: "conversations--sms-usage",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/conversations/messages/{locationId}/sms/usage",
+          path: "/conversations/messages/{locationId}/sms/usage",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "read_conversation_settings"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
+          }
+        },
+        {
+          id: "conversations--sms-usage-put",
+          method: "PUT",
+          url: "https://backend.leadconnectorhq.com/conversations/messages/{locationId}/sms/usage",
+          path: "/conversations/messages/{locationId}/sms/usage",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [
+            {
+              name: "newLimit",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
           id: "conversation-message-service--get-message-by-id",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/conversations/messages/{messageId}",
@@ -6789,7 +6542,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
             "Version"
           ],
           operation: "getMessageById",
-          service: null,
+          service: "conversations",
           tree: "workflow-builder",
           pathParams: [
             {
@@ -6855,7 +6608,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "read",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "read_conversation_settings"
+          ],
           rawCallable: false,
           transport: "json",
           responseMode: "json",
@@ -6864,7 +6619,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
             "location-id"
           ],
           operation: "getPreferenceSubTypes",
-          service: null,
+          service: "conversations",
           tree: "workflow-builder",
           pathParams: [],
           query: [
@@ -6885,6 +6640,91 @@ var init_define_ENDPOINT_CATALOG = __esm({
           },
           publicEquivalent: [
             "conversations__get-all-custom-subtypes"
+          ],
+          railDecision: {
+            product: "conversations",
+            job: "read",
+            decision: "undecided"
+          }
+        },
+        {
+          id: "conversations--preferences-custom-subtypes-post",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/conversations/preferences/custom-subtypes",
+          path: "/conversations/preferences/custom-subtypes",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "conversations__create-custom-subtype"
+          ]
+        },
+        {
+          id: "conversations--preferences-custom-subtypes-put",
+          method: "PUT",
+          url: "https://backend.leadconnectorhq.com/conversations/preferences/custom-subtypes/{subtypeId}",
+          path: "/conversations/preferences/custom-subtypes/{subtypeId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "subtypeId"
+            }
+          ],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "conversations__update-custom-subtype"
           ]
         },
         {
@@ -6942,7 +6782,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
             "Version"
           ],
           operation: "getTikTokPosts",
-          service: null,
+          service: "conversations",
           tree: "workflow-builder",
           pathParams: [],
           query: [
@@ -7003,7 +6843,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
             "Version"
           ],
           operation: "getTikTokPostById",
-          service: null,
+          service: "conversations",
           tree: "workflow-builder",
           pathParams: [
             {
@@ -7035,6 +6875,112 @@ var init_define_ENDPOINT_CATALOG = __esm({
             query: "resolved",
             body: "resolved",
             returns: "none-observed"
+          }
+        },
+        {
+          id: "conversations--conversations-sla-settings",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/conversations/sla-settings/{locationId}",
+          path: "/conversations/sla-settings/{locationId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "read_conversation_settings"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
+          }
+        },
+        {
+          id: "conversations--conversations-sla-settings-put",
+          aka: [
+            "/conversations/sla-settings/{settingsId}"
+          ],
+          method: "PUT",
+          url: "https://backend.leadconnectorhq.com/conversations/sla-settings/{locationId}",
+          path: "/conversations/sla-settings/{locationId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "conversations--sla-settings-inbox-sla-status",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/conversations/sla-settings/{locationId}/inbox-sla-status",
+          path: "/conversations/sla-settings/{locationId}/inbox-sla-status",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
           }
         },
         {
@@ -17735,12 +17681,17 @@ var init_define_ENDPOINT_CATALOG = __esm({
             "create_funnel",
             "create_snapshot",
             "edit_funnel",
+            "get_agency_marketplace",
             "get_location",
             "get_snapshot_contents",
+            "get_snapshot_loads",
             "get_snapshot_manifest",
+            "list_installed_apps",
             "list_snapshots",
+            "manage_snapshot",
             "push_snapshot",
             "refresh_snapshot",
+            "search_marketplace_apps",
             "set_location_calendar_language",
             "update_location"
           ],
@@ -18880,47 +18831,6 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
-          id: "typed--get_location--locations-timezones",
-          method: "GET",
-          url: "https://backend.leadconnectorhq.com/locations/{locationId}/timezones",
-          path: "/locations/{locationId}/timezones",
-          origin: "https://backend.leadconnectorhq.com",
-          rail: "workflow",
-          kind: "read",
-          reach: "proven",
-          coveredBy: [
-            "get_location"
-          ],
-          rawCallable: true,
-          transport: "json",
-          responseMode: "json",
-          extraHeaders: [],
-          operation: null,
-          service: "get_location",
-          tree: "typed-tool",
-          pathParams: [
-            {
-              name: "locationId"
-            }
-          ],
-          query: [],
-          body: null,
-          returns: null,
-          confidence: {
-            path: "proven",
-            query: "none-observed",
-            body: "unresolved",
-            returns: "unresolved"
-          },
-          sources: [
-            "capability-manifest.json (get_location)"
-          ],
-          publicEquivalent: [
-            "locations-v3__get-timezones",
-            "locations__get-timezones"
-          ]
-        },
-        {
           id: "locations-service--search-locations",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/locations/search",
@@ -19112,6 +19022,74 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "marketplace-apps--app-rating",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/marketplace/app/{appId}/rating",
+          path: "/marketplace/app/{appId}/rating",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "get_marketplace_app"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "marketplace-apps",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "appId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "marketplace-apps--review-summary-vote",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/marketplace/app/{appId}/review-summary/vote",
+          path: "/marketplace/app/{appId}/review-summary/vote",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "get_marketplace_app"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "marketplace-apps",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "appId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
           id: "backend--fetch-live-version-id",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/marketplace/app/{appId}/versions/latest",
@@ -19120,13 +19098,15 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "read",
           reach: "proven",
-          coveredBy: [],
+          coveredBy: [
+            "get_marketplace_app"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
           extraHeaders: [],
           operation: "fetchLiveVersionId",
-          service: "ai-agents",
+          service: null,
           tree: "workflow-builder",
           pathParams: [
             {
@@ -19148,6 +19128,36 @@ var init_define_ENDPOINT_CATALOG = __esm({
             query: "resolved",
             body: "none-observed",
             returns: "none-observed"
+          }
+        },
+        {
+          id: "marketplace-apps--app-businesses",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/marketplace/app/businesses",
+          path: "/marketplace/app/businesses",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "search_marketplace_apps"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "marketplace-apps",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
           }
         },
         {
@@ -19193,7 +19203,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           responseMode: "json",
           extraHeaders: [],
           operation: "fetchIntegrationDetails",
-          service: "ai-agents",
+          service: null,
           tree: "workflow-builder",
           pathParams: [],
           query: [
@@ -19235,6 +19245,36 @@ var init_define_ENDPOINT_CATALOG = __esm({
           extraHeaders: [],
           operation: null,
           service: "ai-agents",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "marketplace-apps--app-versions",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/marketplace/app/versions",
+          path: "/marketplace/app/versions",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "get_marketplace_app"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "marketplace-apps",
           tree: "documented",
           pathParams: [],
           query: [],
@@ -19322,6 +19362,66 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "marketplace-apps--dashboard-filters",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/marketplace/billing/earnings/dashboard/filters/",
+          path: "/marketplace/billing/earnings/dashboard/filters/",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "get_agency_marketplace"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "marketplace-apps",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "marketplace-apps--dashboard-summary",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/marketplace/billing/earnings/dashboard/summary",
+          path: "/marketplace/billing/earnings/dashboard/summary",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "get_agency_marketplace"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "marketplace-apps",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
           id: "ai-agents--trial-status",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/marketplace/billing/trial/status",
@@ -19365,7 +19465,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           responseMode: "json",
           extraHeaders: [],
           operation: "fetchBillingUsage",
-          service: "ai-agents",
+          service: null,
           tree: "workflow-builder",
           pathParams: [],
           query: [],
@@ -19393,7 +19493,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           responseMode: "json",
           extraHeaders: [],
           operation: "getAllCategoriesMarketplaceApps",
-          service: "ai-agents",
+          service: null,
           tree: "workflow-builder",
           pathParams: [],
           query: [
@@ -19434,7 +19534,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           responseMode: "json",
           extraHeaders: [],
           operation: "listMarketplaceOauthApps",
-          service: "ai-agents",
+          service: null,
           tree: "workflow-builder",
           pathParams: [],
           query: [],
@@ -19466,7 +19566,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           responseMode: "json",
           extraHeaders: [],
           operation: "getMarketplaceApps",
-          service: "ai-agents",
+          service: null,
           tree: "workflow-builder",
           pathParams: [],
           query: [
@@ -19522,7 +19622,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           provenFor: [
             "agency-admin-bearer"
           ],
-          coveredBy: [],
+          coveredBy: [
+            "list_private_integrations"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -19565,6 +19667,172 @@ var init_define_ENDPOINT_CATALOG = __esm({
           pathParams: [
             {
               name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "marketplace-apps--public-app",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/marketplace/public/app/{appId}",
+          path: "/marketplace/public/app/{appId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "get_marketplace_app"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "marketplace-apps",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "appId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "marketplace-apps--app-payment-plans",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/marketplace/public/app/{appId}/payment-plans",
+          path: "/marketplace/public/app/{appId}/payment-plans",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "get_marketplace_app"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "marketplace-apps",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "appId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "marketplace-apps--public-categories",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/marketplace/public/categories",
+          path: "/marketplace/public/categories",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "search_marketplace_apps"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "marketplace-apps",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "marketplace-apps--marketplace-whitelabel",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/marketplace/whitelabel/{companyId}",
+          path: "/marketplace/whitelabel/{companyId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "get_agency_marketplace"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "marketplace-apps",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "companyId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "marketplace-apps--whitelabel-apps",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/marketplace/whitelabel/{companyId}/apps",
+          path: "/marketplace/whitelabel/{companyId}/apps",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "get_agency_marketplace"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "marketplace-apps",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "companyId"
             }
           ],
           query: [],
@@ -21999,6 +22267,36 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "marketplace-apps--oauth-integration",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/oauth/integration",
+          path: "/oauth/integration",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "search_marketplace_apps"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "marketplace-apps",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
           id: "ai-agents--locations-mcp-apps-get",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/oauth/locations/{locationId}/mcp-apps",
@@ -22031,6 +22329,34 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "marketplace-apps--public-integration",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/oauth/public/integration",
+          path: "/oauth/public/integration",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "marketplace-apps",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
           id: "platform--static-scopes",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/oauth/static/scopes",
@@ -22042,7 +22368,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           provenFor: [
             "agency-admin-bearer"
           ],
-          coveredBy: [],
+          coveredBy: [
+            "get_marketplace_app"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -22096,6 +22424,36 @@ var init_define_ENDPOINT_CATALOG = __esm({
               name: "uid"
             }
           ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "marketplace-apps--v2-integration",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/oauth/v2/integration",
+          path: "/oauth/v2/integration",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "list_installed_apps"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "marketplace-apps",
+          tree: "documented",
+          pathParams: [],
           query: [],
           body: null,
           returns: null,
@@ -23997,6 +24355,43 @@ var init_define_ENDPOINT_CATALOG = __esm({
           ]
         },
         {
+          id: "typed--set_convai_outbound--v2-location",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/phone-system/numbers/v2/location/{locationId}",
+          path: "/phone-system/numbers/v2/location/{locationId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "proven",
+          coveredBy: [
+            "set_convai_outbound"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "set_convai_outbound",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (set_convai_outbound)"
+          ]
+        },
+        {
           id: "phone-system-service--get-location-transcription-status",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/phone-system/twilio-accounts",
@@ -25583,6 +25978,47 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "platform--snapshots-appengine-snapshot",
+          method: "DELETE",
+          url: "https://backend.leadconnectorhq.com/snapshots-appengine/snapshot/{snapshotId}",
+          path: "/snapshots-appengine/snapshot/{snapshotId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "destructive",
+          reach: "source-only",
+          coveredBy: [
+            "manage_snapshot"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "snapshotId"
+            }
+          ],
+          query: [
+            {
+              name: "companyId",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
           id: "platform--snapshot-conflicts",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/snapshots-appengine/snapshot/{snapshotId}/conflicts",
@@ -25633,6 +26069,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           reach: "proven",
           coveredBy: [
             "create_snapshot",
+            "manage_snapshot",
             "push_snapshot"
           ],
           rawCallable: true,
@@ -25679,7 +26116,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "manage_snapshot"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -25799,7 +26238,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           kind: "read",
           note: "Load-wizard step 2 counter. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
           reach: "proven",
-          coveredBy: [],
+          coveredBy: [
+            "manage_snapshot"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -25838,7 +26279,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "manage_snapshot"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -25877,7 +26320,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "manage_snapshot"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -25945,6 +26390,41 @@ var init_define_ENDPOINT_CATALOG = __esm({
           confidence: {
             path: "documented",
             query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "platform--snapshots-restricted-assets-get",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/snapshots/{snapshotId}/restricted-assets",
+          path: "/snapshots/{snapshotId}/restricted-assets",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          note: "Share dialog's assets-protection read. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
+          reach: "source-only",
+          coveredBy: [
+            "get_snapshot_contents"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "snapshotId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
           }
@@ -26150,6 +26630,70 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "platform--share-accounts-v2",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/snapshots/list/share-accounts/v2",
+          path: "/snapshots/list/share-accounts/v2",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "list_snapshots"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "platform--snapshots-location-assets",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/snapshots/location-assets/{snapshotId}",
+          path: "/snapshots/location-assets/{snapshotId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "get_snapshot_loads"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "snapshotId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
           id: "platform--location-assets-assets-list",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/snapshots/location-assets/{snapshotId}/assets-list",
@@ -26158,7 +26702,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "read",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "get_snapshot_loads"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -26172,6 +26718,12 @@ var init_define_ENDPOINT_CATALOG = __esm({
             }
           ],
           query: [
+            {
+              name: "snapshotStatusId",
+              type: "string",
+              required: false,
+              source: "documented"
+            },
             {
               name: "companyId",
               type: "string",
@@ -26189,6 +26741,41 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "platform--location-assets-location",
+          method: "PATCH",
+          url: "https://backend.leadconnectorhq.com/snapshots/location-assets/{snapshotId}/location/{locationId}",
+          path: "/snapshots/location-assets/{snapshotId}/location/{locationId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "snapshotId"
+            },
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
           id: "platform--snapshots-locations",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/snapshots/locations/{companyId}",
@@ -26198,6 +26785,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           kind: "read",
           reach: "proven",
           coveredBy: [
+            "get_snapshot_loads",
             "push_snapshot"
           ],
           rawCallable: true,
@@ -26249,6 +26837,40 @@ var init_define_ENDPOINT_CATALOG = __esm({
           confidence: {
             path: "documented",
             query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "platform--locations-snapshot-history",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/snapshots/locations/{locationId}/snapshot-history",
+          path: "/snapshots/locations/{locationId}/snapshot-history",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "get_snapshot_loads"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
           }
@@ -26350,6 +26972,172 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "platform--snapshots-push-batch",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/snapshots/push-batch/{batchId}",
+          path: "/snapshots/push-batch/{batchId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "get_snapshot_loads"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "batchId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "platform--push-batch-location-details",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/snapshots/push-batch/{batchId}/location-details",
+          path: "/snapshots/push-batch/{batchId}/location-details",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "batchId"
+            }
+          ],
+          query: [
+            {
+              name: "skip",
+              type: "string",
+              required: false,
+              source: "documented"
+            },
+            {
+              name: "limit",
+              type: "string",
+              required: false,
+              source: "documented"
+            },
+            {
+              name: "q",
+              type: "string",
+              required: false,
+              source: "documented"
+            },
+            {
+              name: "status",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "platform--v2-batches",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/snapshots/push-batch/v2/{snapshotId}/batches",
+          path: "/snapshots/push-batch/v2/{snapshotId}/batches",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "get_snapshot_loads"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "snapshotId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "platform--snapshot-asset-dependencies-graph",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/snapshots/snapshot-asset-dependencies/{snapshotId}/graph",
+          path: "/snapshots/snapshot-asset-dependencies/{snapshotId}/graph",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "get_snapshot_contents"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "snapshotId"
+            }
+          ],
+          query: [
+            {
+              name: "companyId",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
           id: "platform--snapshot-asset-mapper-conflicts",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/snapshots/snapshot-asset-mapper/{snapshotId}/conflicts",
@@ -26400,7 +27188,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           provenFor: [
             "agency-admin-bearer"
           ],
-          coveredBy: [],
+          coveredBy: [
+            "get_snapshot_manifest"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -26440,7 +27230,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           kind: "read",
           note: "Load-wizard step 1. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
           reach: "proven",
-          coveredBy: [],
+          coveredBy: [
+            "get_snapshot_loads"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -26512,6 +27304,150 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "platform--snapshots-snapshot-status",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/snapshots/snapshot-status/{snapshotId}",
+          path: "/snapshots/snapshot-status/{snapshotId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "snapshotId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "snapshots-v3__get-snapshot-push",
+            "snapshots__get-snapshot-push"
+          ],
+          railDecision: {
+            product: "snapshots",
+            job: "logs",
+            decision: "undecided"
+          }
+        },
+        {
+          id: "platform--location-history",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/snapshots/snapshot-status/{snapshotId}/location/{locationId}/history",
+          path: "/snapshots/snapshot-status/{snapshotId}/location/{locationId}/history",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "get_snapshot_loads"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "snapshotId"
+            },
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "platform--snapshot-templates-list-v2",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/snapshots/snapshot-templates/list-v2",
+          path: "/snapshots/snapshot-templates/list-v2",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "list_snapshots"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "platform--snapshots-snapshot-versions-get",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/snapshots/snapshot-versions/{snapshotId}",
+          path: "/snapshots/snapshot-versions/{snapshotId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          note: "{version, locationId, createdAt} per refresh. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
+          reach: "source-only",
+          coveredBy: [
+            "get_snapshot_contents",
+            "refresh_snapshot"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "snapshotId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
           id: "platform--snapshot-versions-summary",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/snapshots/snapshot-versions/{snapshotId}/{versionId}/summary",
@@ -26554,6 +27490,48 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "platform--snapshots-snapshot-details",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/snapshots/snapshotDetails/{snapshotId}",
+          path: "/snapshots/snapshotDetails/{snapshotId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "get_snapshot_contents",
+            "refresh_snapshot"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "snapshotId"
+            }
+          ],
+          query: [
+            {
+              name: "companyId",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
           id: "platform--snapshots-v2",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/snapshots/v2/{companyId}",
@@ -26565,6 +27543,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           reach: "proven",
           coveredBy: [
             "list_snapshots",
+            "manage_snapshot",
             "push_snapshot"
           ],
           rawCallable: true,
@@ -26579,7 +27558,14 @@ var init_define_ENDPOINT_CATALOG = __esm({
               name: "companyId"
             }
           ],
-          query: [],
+          query: [
+            {
+              name: "type",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
@@ -26604,7 +27590,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           ],
           coveredBy: [
             "create_snapshot",
-            "get_snapshot_manifest"
+            "get_snapshot_manifest",
+            "refresh_snapshot"
           ],
           rawCallable: true,
           transport: "json",
@@ -26654,7 +27641,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           provenFor: [
             "agency-admin-bearer"
           ],
-          coveredBy: [],
+          coveredBy: [
+            "manage_snippets"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -26698,6 +27687,11 @@ var init_define_ENDPOINT_CATALOG = __esm({
             query: "resolved",
             body: "none-observed",
             returns: "none-observed"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
           }
         },
         {
@@ -50315,6 +51309,45 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "typed--list_blog_taxonomy--blogs-authors",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/blogs/authors",
+          path: "/blogs/authors",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "proven",
+          coveredBy: [
+            "delete_blog_taxonomy",
+            "list_blog_taxonomy",
+            "upsert_blog_taxonomy"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "list_blog_taxonomy",
+          tree: "typed-tool",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (list_blog_taxonomy, upsert_blog_taxonomy, delete_blog_taxonomy)"
+          ],
+          publicEquivalent: [
+            "blogs-v3__get-all-blog-authors-by-location",
+            "blogs__get-all-blog-authors-by-location"
+          ]
+        },
+        {
           id: "blogs--blogs-authors",
           method: "POST",
           url: "https://services.leadconnectorhq.com/blogs/authors",
@@ -50343,6 +51376,152 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             body: "unresolved",
             returns: "unresolved"
           }
+        },
+        {
+          id: "typed--delete_blog_taxonomy--blogs-authors",
+          method: "DELETE",
+          url: "https://services.leadconnectorhq.com/blogs/authors/{id}",
+          path: "/blogs/authors/{id}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "destructive",
+          reach: "proven",
+          coveredBy: [
+            "delete_blog_taxonomy"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "delete_blog_taxonomy",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "id"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (delete_blog_taxonomy)"
+          ]
+        },
+        {
+          id: "typed--upsert_blog_taxonomy--blogs-authors",
+          method: "PUT",
+          url: "https://services.leadconnectorhq.com/blogs/authors/{id}",
+          path: "/blogs/authors/{id}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "proven",
+          coveredBy: [
+            "upsert_blog_taxonomy"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "upsert_blog_taxonomy",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "id"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (upsert_blog_taxonomy)"
+          ]
+        },
+        {
+          id: "typed--upsert_blog_taxonomy--authors-update-canonical",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/blogs/authors/update-canonical",
+          path: "/blogs/authors/update-canonical",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "proven",
+          coveredBy: [
+            "upsert_blog_taxonomy"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "upsert_blog_taxonomy",
+          tree: "typed-tool",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (upsert_blog_taxonomy)"
+          ]
+        },
+        {
+          id: "typed--list_blog_taxonomy--blogs-categories",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/blogs/categories",
+          path: "/blogs/categories",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "proven",
+          coveredBy: [
+            "delete_blog_taxonomy",
+            "list_blog_taxonomy",
+            "upsert_blog_taxonomy"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "list_blog_taxonomy",
+          tree: "typed-tool",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (list_blog_taxonomy, upsert_blog_taxonomy, delete_blog_taxonomy)"
+          ],
+          publicEquivalent: [
+            "blogs-v3__get-all-categories-by-location",
+            "blogs__get-all-categories-by-location"
+          ]
         },
         {
           id: "blogs--blogs-categories-post",
@@ -50375,6 +51554,43 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "typed--delete_blog_taxonomy--blogs-categories",
+          method: "DELETE",
+          url: "https://services.leadconnectorhq.com/blogs/categories/{id}",
+          path: "/blogs/categories/{id}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "destructive",
+          reach: "proven",
+          coveredBy: [
+            "delete_blog_taxonomy"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "delete_blog_taxonomy",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "id"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (delete_blog_taxonomy)"
+          ]
+        },
+        {
           id: "blogs--blogs-categories-get",
           method: "GET",
           url: "https://services.leadconnectorhq.com/blogs/categories/{id}",
@@ -50405,6 +51621,76 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             body: "unresolved",
             returns: "unresolved"
           }
+        },
+        {
+          id: "typed--upsert_blog_taxonomy--blogs-categories",
+          method: "PUT",
+          url: "https://services.leadconnectorhq.com/blogs/categories/{id}",
+          path: "/blogs/categories/{id}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "proven",
+          coveredBy: [
+            "upsert_blog_taxonomy"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "upsert_blog_taxonomy",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "id"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (upsert_blog_taxonomy)"
+          ]
+        },
+        {
+          id: "typed--upsert_blog_taxonomy--categories-update-canonical",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/blogs/categories/update-canonical",
+          path: "/blogs/categories/update-canonical",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "proven",
+          coveredBy: [
+            "upsert_blog_taxonomy"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "upsert_blog_taxonomy",
+          tree: "typed-tool",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (upsert_blog_taxonomy)"
+          ]
         },
         {
           id: "funnels--comments-admin",
@@ -52429,6 +53715,46 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "typed--set_custom_font_fallback--brand-boards-custom-fonts",
+          method: "PATCH",
+          url: "https://services.leadconnectorhq.com/brand-boards/custom-fonts/{locationId}/{fontId}",
+          path: "/brand-boards/custom-fonts/{locationId}/{fontId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "proven",
+          coveredBy: [
+            "set_custom_font_fallback"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "set_custom_font_fallback",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "fontId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (set_custom_font_fallback)"
+          ]
+        },
+        {
           id: "brand-kit--brand-boards-custom-fonts-delete",
           method: "DELETE",
           url: "https://services.leadconnectorhq.com/brand-boards/custom-fonts/{locationId}/{id}",
@@ -52955,6 +54281,58 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          }
+        },
+        {
+          id: "typed--get_calendar--calendars",
+          aka: [
+            "/calendars/{id}"
+          ],
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/calendars/{calendarId}",
+          path: "/calendars/{calendarId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          summary: "One calendar's full configuration. \u{1F534} Its `openHours` does NOT control availability \u2014 see the note.",
+          note: "\u{1F534} `openHours` ON THIS RECORD IS ACCEPTED, STORED, READ BACK AND IGNORED by the free-slots engine. Availability lives in the SCHEDULES store, not here: a location's default schedule auto-binds to every new calendar and overrides the openHours you sent. Proven twice, independently \u2014 2026-09-03 and 2026-09-17 on two different accounts, and reproduced on a third, so it is platform-wide. A calendar set to Saturday-only served Mon\u2013Fri; set to 11:00\u201315:00 Mon\u2013Sat it served 08:00\u201316:15, which is the DEFAULT schedule. To change availability use PUT /calendars/schedules/{id} with the calendar id in `calendarIds`. \u2014\u2014 Read `autoConfirm` before building an appointment rail. autoConfirm:true means an appointment is BORN `confirmed`, so a workflow trigger filtered status==new never fires for anything an agent books. An API-created appointment can force the status, which is how a test rig hides this from itself.",
+          reach: "proven",
+          coveredBy: [
+            "get_calendar",
+            "update_calendar"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "get_calendar",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "calendarId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (get_calendar, update_calendar)"
+          ],
+          publicEquivalent: [
+            "calendars-v3__get-calendar",
+            "calendars__get-calendar"
+          ],
+          railDecision: {
+            product: "calendars",
+            job: "read",
+            decision: "undecided"
           }
         },
         {
@@ -55193,6 +56571,78 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           ]
         },
         {
+          id: "conversations--contacts-followers",
+          method: "DELETE",
+          url: "https://services.leadconnectorhq.com/contacts/{contactId}/followers",
+          path: "/contacts/{contactId}/followers",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "destructive",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "contactId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "contacts-v3__remove-followers-contact",
+            "contacts__remove-followers-contact"
+          ]
+        },
+        {
+          id: "conversations--contacts-followers-post",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/contacts/{contactId}/followers",
+          path: "/contacts/{contactId}/followers",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "contactId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "contacts-v3__add-followers-contact",
+            "contacts__add-followers-contact"
+          ]
+        },
+        {
           id: "platform--contacts-smartlist-delete-delete",
           method: "DELETE",
           url: "https://services.leadconnectorhq.com/contacts/smartlist/{id}",
@@ -55260,6 +56710,12 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             },
             {
               name: "conversationId",
+              type: "string",
+              required: false,
+              source: "documented"
+            },
+            {
+              name: "includeWorkingHours",
               type: "string",
               required: false,
               source: "documented"
@@ -55622,6 +57078,471 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "conversations--conversations",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/conversations/",
+          path: "/conversations/",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "conversations-v3__create-conversation",
+            "conversations__create-conversation"
+          ]
+        },
+        {
+          id: "conversations--conversations-delete",
+          method: "DELETE",
+          url: "https://services.leadconnectorhq.com/conversations/{conversationId}",
+          path: "/conversations/{conversationId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "destructive",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "conversationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "conversations-v3__delete-conversation",
+            "conversations__delete-conversation"
+          ]
+        },
+        {
+          id: "conversations--conversations-get",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/conversations/{conversationId}",
+          path: "/conversations/{conversationId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "conversationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "conversations-v3__get-conversation",
+            "conversations__get-conversation"
+          ]
+        },
+        {
+          id: "conversations--conversations-put",
+          method: "PUT",
+          url: "https://services.leadconnectorhq.com/conversations/{conversationId}",
+          path: "/conversations/{conversationId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "conversationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "conversations-v3__update-conversation",
+            "conversations__update-conversation"
+          ]
+        },
+        {
+          id: "conversations--conversations-messages",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/conversations/{conversationId}/messages",
+          path: "/conversations/{conversationId}/messages",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "conversationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "conversations-v3__get-messages",
+            "conversations__get-messages"
+          ]
+        },
+        {
+          id: "conversations--conversations-bulk",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/conversations/bulk",
+          path: "/conversations/bulk",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "conversations--filters-custom-views",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/conversations/filters/custom-views",
+          path: "/conversations/filters/custom-views",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "manage_inbox_items",
+            "read_conversation_settings"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
+          }
+        },
+        {
+          id: "conversations--filters-custom-views-post",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/conversations/filters/custom-views",
+          path: "/conversations/filters/custom-views",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [
+            "manage_inbox_items"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
+          }
+        },
+        {
+          id: "conversations--filters-custom-views-delete",
+          method: "DELETE",
+          url: "https://services.leadconnectorhq.com/conversations/filters/custom-views/{viewId}",
+          path: "/conversations/filters/custom-views/{viewId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "destructive",
+          reach: "source-only",
+          coveredBy: [
+            "manage_inbox_items"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "viewId"
+            }
+          ],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
+          }
+        },
+        {
+          id: "conversations--filters-custom-views-put",
+          method: "PUT",
+          url: "https://services.leadconnectorhq.com/conversations/filters/custom-views/{viewId}",
+          path: "/conversations/filters/custom-views/{viewId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [
+            "manage_inbox_items"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "viewId"
+            }
+          ],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
+          }
+        },
+        {
+          id: "conversations--conversations-internal",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/conversations/internal",
+          path: "/conversations/internal",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "conversations--internal-check",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/conversations/internal/check",
+          path: "/conversations/internal/check",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "conversations--internal-user",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/conversations/internal/user",
+          path: "/conversations/internal/user",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
           id: "conversations--manual-actions-search",
           method: "GET",
           url: "https://services.leadconnectorhq.com/conversations/manual-actions/{locationId}/search",
@@ -55630,7 +57551,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "read",
           reach: "reached",
-          coveredBy: [],
+          coveredBy: [
+            "read_conversation_settings"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -55664,7 +57587,508 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "documented",
             body: "unresolved",
             returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
           }
+        },
+        {
+          id: "conversations--conversations-message-search",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/conversations/message-search",
+          path: "/conversations/message-search",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [
+            "search_messages"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
+          }
+        },
+        {
+          id: "conversations--conversations-messages-post",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/conversations/messages",
+          path: "/conversations/messages",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "conversations-v3__send-a-new-message",
+            "conversations__send-a-new-message"
+          ]
+        },
+        {
+          id: "typed--read_conversation_settings--sms-usage",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/conversations/messages/{locationId}/sms/usage",
+          path: "/conversations/messages/{locationId}/sms/usage",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "proven",
+          coveredBy: [
+            "read_conversation_settings"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "read_conversation_settings",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (read_conversation_settings)"
+          ],
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
+          }
+        },
+        {
+          id: "conversations--conversations-messages-get",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/conversations/messages/{messageId}",
+          path: "/conversations/messages/{messageId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "messageId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "conversations-v3__get-message",
+            "conversations__get-message"
+          ]
+        },
+        {
+          id: "conversations--messages-relations",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/conversations/messages/{messageId}/relations",
+          path: "/conversations/messages/{messageId}/relations",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "messageId"
+            }
+          ],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "conversations--messages-drafts",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/conversations/messages/drafts",
+          path: "/conversations/messages/drafts",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [
+            "manage_inbox_items"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
+          }
+        },
+        {
+          id: "conversations--messages-drafts-delete",
+          method: "DELETE",
+          url: "https://services.leadconnectorhq.com/conversations/messages/drafts/{draftId}",
+          path: "/conversations/messages/drafts/{draftId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "destructive",
+          reach: "source-only",
+          coveredBy: [
+            "manage_inbox_items"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "draftId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
+          }
+        },
+        {
+          id: "conversations--drafts-contacts",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/conversations/messages/drafts/{locationId}/contacts/{contactId}",
+          path: "/conversations/messages/drafts/{locationId}/contacts/{contactId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "manage_inbox_items"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "contactId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
+          }
+        },
+        {
+          id: "conversations--messages-email",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/conversations/messages/email/{emailId}",
+          path: "/conversations/messages/email/{emailId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "emailId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "conversations-v3__get-email-by-id",
+            "conversations__get-email-by-id"
+          ]
+        },
+        {
+          id: "conversations--messages-email-put",
+          method: "PUT",
+          url: "https://services.leadconnectorhq.com/conversations/messages/email/{emailId}",
+          path: "/conversations/messages/email/{emailId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "emailId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "conversations--email-schedule",
+          method: "DELETE",
+          url: "https://services.leadconnectorhq.com/conversations/messages/email/{emailId}/schedule",
+          path: "/conversations/messages/email/{emailId}/schedule",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "destructive",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "emailId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "conversations-v3__cancel-scheduled-email-message",
+            "conversations__cancel-scheduled-email-message"
+          ]
+        },
+        {
+          id: "conversations--messages-internal-comment",
+          method: "DELETE",
+          url: "https://services.leadconnectorhq.com/conversations/messages/internal-comment/{messageId}",
+          path: "/conversations/messages/internal-comment/{messageId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "destructive",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "messageId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "conversations--messages-test",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/conversations/messages/test",
+          path: "/conversations/messages/test",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "conversations--messages-upload",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/conversations/messages/upload",
+          path: "/conversations/messages/upload",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "conversations-v3__upload-file-attachments",
+            "conversations__upload-file-attachments"
+          ]
         },
         {
           id: "conversations--mailgun-fetch",
@@ -55790,6 +58214,121 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "documented",
             body: "unresolved",
             returns: "unresolved"
+          }
+        },
+        {
+          id: "conversations--conversations-search",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/conversations/search",
+          path: "/conversations/search",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "documented"
+            },
+            {
+              name: "limit",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "conversations-v3__search-conversation",
+            "conversations__search-conversation"
+          ]
+        },
+        {
+          id: "conversations--search-v2",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/conversations/search/v2",
+          path: "/conversations/search/v2",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "typed--read_conversation_settings--conversations-sla-settings",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/conversations/sla-settings/{locationId}",
+          path: "/conversations/sla-settings/{locationId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "proven",
+          coveredBy: [
+            "read_conversation_settings"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "read_conversation_settings",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (read_conversation_settings)"
+          ],
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
           }
         },
         {
@@ -56004,6 +58543,34 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           extraHeaders: [],
           operation: null,
           service: "pipelines-opportunities",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "conversations--documents-sync-attachments",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/documents/syncAttachments",
+          path: "/documents/syncAttachments",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
           tree: "documented",
           pathParams: [],
           query: [],
@@ -56714,6 +59281,83 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             body: "unresolved",
             returns: "unresolved"
           }
+        },
+        {
+          id: "typed--update_event--events-management-event",
+          aka: [
+            "/events-management/event/{anything}"
+          ],
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/events-management/event/{eventId}",
+          path: "/events-management/event/{eventId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "proven",
+          coveredBy: [
+            "update_event"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "update_event",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "eventId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (update_event)"
+          ]
+        },
+        {
+          id: "typed--update_event--events-management-event-2",
+          method: "PUT",
+          url: "https://services.leadconnectorhq.com/events-management/event/{eventId}",
+          path: "/events-management/event/{eventId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "proven",
+          coveredBy: [
+            "update_event"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "update_event",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "eventId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (update_event)"
+          ]
         },
         {
           id: "forms--get-forms",
@@ -61088,6 +63732,67 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "typed--get_location--locations",
+          aka: [
+            "/locations/{id}"
+          ],
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/locations/{locationId}",
+          path: "/locations/{locationId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "proven",
+          coveredBy: [
+            "check_snapshot_conflicts",
+            "copy_workflow_to_location",
+            "create_funnel",
+            "create_snapshot",
+            "edit_funnel",
+            "get_agency_marketplace",
+            "get_location",
+            "get_snapshot_contents",
+            "get_snapshot_loads",
+            "get_snapshot_manifest",
+            "list_installed_apps",
+            "list_snapshots",
+            "manage_snapshot",
+            "push_snapshot",
+            "refresh_snapshot",
+            "search_marketplace_apps",
+            "set_location_calendar_language",
+            "update_location"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "get_location",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (copy_workflow_to_location, list_snapshots, get_snapshot_manifest, get_snapshot_contents, get_snapshot_loads, check_snapshot_conflicts, push_snapshot, create_snapshot, refresh_snapshot, manage_snapshot, create_funnel, edit_funnel, set_location_calendar_language, get_location, update_location, search_marketplace_apps, list_installed_apps, get_agency_marketplace)"
+          ],
+          publicEquivalent: [
+            "locations-v3__get-location",
+            "locations__get-location"
+          ]
+        },
+        {
           id: "pipelines-opportunities--locations-put",
           method: "PUT",
           url: "https://services.leadconnectorhq.com/locations/{locationId}",
@@ -61125,6 +63830,57 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             "locations-v3__put-location",
             "locations__put-location"
           ]
+        },
+        {
+          id: "typed--manage_custom_field--locations-customFields",
+          aka: [
+            "/locations/{id}/customFields"
+          ],
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/locations/{locationId}/customFields",
+          path: "/locations/{locationId}/customFields",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "proven",
+          coveredBy: [
+            "check_smart_lists",
+            "create_smart_list",
+            "manage_custom_field"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "manage_custom_field",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (create_smart_list, check_smart_lists, manage_custom_field)"
+          ],
+          publicEquivalent: [
+            "locations-v3__get-custom-fields",
+            "locations__get-custom-fields"
+          ],
+          railDecision: {
+            product: "custom-fields",
+            job: "read",
+            decision: "both"
+          }
         },
         {
           id: "platform--locations-custom-fields-post-post",
@@ -61306,6 +64062,59 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             product: "custom-fields",
             job: "edit",
             decision: "undecided"
+          }
+        },
+        {
+          id: "typed--manage_custom_value--locations-customValues",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/locations/{locationId}/customValues",
+          path: "/locations/{locationId}/customValues",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "proven",
+          coveredBy: [
+            "audit_site",
+            "build_workflow",
+            "check_workflow",
+            "edit_workflow",
+            "list_account_entities",
+            "manage_custom_value",
+            "repair_workflow",
+            "search_merge_tags"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "manage_custom_value",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (search_merge_tags, check_workflow, list_account_entities, build_workflow, edit_workflow, repair_workflow, audit_site, manage_custom_value)"
+          ],
+          publicEquivalent: [
+            "locations-v3__get-custom-values",
+            "locations__get-custom-values"
+          ],
+          railDecision: {
+            product: "custom-values",
+            job: "read",
+            decision: "both"
           }
         },
         {
@@ -61802,6 +64611,47 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           publicEquivalent: [
             "locations-v3__task-search",
             "locations__task-search"
+          ]
+        },
+        {
+          id: "typed--get_location--locations-timezones",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/locations/{locationId}/timezones",
+          path: "/locations/{locationId}/timezones",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "proven",
+          coveredBy: [
+            "get_location"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "get_location",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (get_location)"
+          ],
+          publicEquivalent: [
+            "locations-v3__get-timezones",
+            "locations__get-timezones"
           ]
         },
         {
@@ -70476,6 +73326,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven",
           coveredBy: [
             "create_snapshot",
+            "manage_snapshot",
             "push_snapshot"
           ],
           rawCallable: true,
@@ -70522,10 +73373,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "read",
           summary: "A snapshot's actual CONTENTS, one array per category (folders, custom_values, tags, links, text_templates, surveys, teams, calendars, campaigns, membership_offers, membership_products, triggers, sectionTemplates, workflow, social_planner, custom_fields, pipelines, knowledge_bases, chat_widget).",
-          note: "Dual credential (AI rail). Returns EVERY category as a key, empty array included, so never test for a missing key -- test for an empty one. Row shape is uniform: {id, name}, plus type:'directory' and parentId where the category supports folders (custom_fields, custom_values, workflow, email_templates). conversation_ai DOES travel, contrary to an earlier note here: a 2026-09-08 read returned two populated rows whose ids carry an 'ai_employee.' prefix rather than a bare uuid; knowledge_bases travel too. What an EMPTY category means is 'not selected when this snapshot was built', NOT 'cannot travel' -- the same account's manifest listed rows for several categories the snapshot returned empty. Diff against the manifest before pushing. The bare /snapshots/{id} read and every backend-host spelling 403/404.",
+          note: "Dual credential (AI rail). Returns EVERY category as a key, empty array included, so never test for a missing key -- test for an empty one. Row shape is uniform: {id, name}, plus type:'directory' and parentId where the category supports folders (custom_fields, custom_values, workflow, email_templates). conversation_ai DOES travel, contrary to an earlier note here: a 2026-09-08 read returned two populated rows whose ids carry an 'ai_employee.' prefix rather than a bare uuid; knowledge_bases travel too. What an EMPTY category means is 'not selected when this snapshot was built', NOT 'cannot travel' -- the same account's manifest listed rows for several categories the snapshot returned empty. Diff against the manifest before pushing. The bare /snapshots/{id} read (no /assets) 403/404s. The backend host serves this read too, with the Bearer alone (corrected 2026-09-07).",
           reach: "proven",
           coveredBy: [
-            "get_snapshot_contents"
+            "get_snapshot_contents",
+            "refresh_snapshot"
           ],
           rawCallable: true,
           transport: "json",
@@ -70566,7 +73418,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           kind: "read",
           note: "Load-wizard step 2 counter. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
           reach: "proven",
-          coveredBy: [],
+          coveredBy: [
+            "manage_snapshot"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -70606,7 +73460,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           kind: "read",
           note: "Share dialog's assets-protection read. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
           reach: "proven",
-          coveredBy: [],
+          coveredBy: [
+            "get_snapshot_contents"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -70646,6 +73502,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           kind: "read",
           reach: "source-only",
           coveredBy: [
+            "get_snapshot_loads",
             "push_snapshot"
           ],
           rawCallable: true,
@@ -70661,6 +73518,12 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             }
           ],
           query: [
+            {
+              name: "snapshotId",
+              type: "string",
+              required: false,
+              source: "documented"
+            },
             {
               name: "limit",
               type: "string",
@@ -70779,7 +73642,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           kind: "read",
           note: "Load-wizard step 1. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
           reach: "proven",
-          coveredBy: [],
+          coveredBy: [
+            "get_snapshot_loads"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -70853,7 +73718,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           kind: "read",
           note: "{version, locationId, createdAt} per refresh. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
           reach: "proven",
-          coveredBy: [],
+          coveredBy: [
+            "get_snapshot_contents",
+            "refresh_snapshot"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -70907,6 +73775,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven",
           coveredBy: [
             "list_snapshots",
+            "manage_snapshot",
             "push_snapshot"
           ],
           rawCallable: true,
@@ -70969,7 +73838,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           provenFor: [
             "agency-admin-bearer"
           ],
-          coveredBy: [],
+          coveredBy: [
+            "manage_snippets"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -71009,6 +73880,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "documented",
             body: "unresolved",
             returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
           }
         },
         {
@@ -71021,7 +73897,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           kind: "write",
           note: 'Executed on the designated sandbox 2026-09-10, write-parity sweep, read back on a separate request. Body {name, locationId, body, type} \u2014 `type` is the channel ("sms" proven). Proven by differential: 7 -> 8 snippets, found by name.',
           reach: "proven",
-          coveredBy: [],
+          coveredBy: [
+            "manage_snippets"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -71042,6 +73920,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
           }
         },
         {
@@ -71053,7 +73936,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "destructive",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "manage_snippets"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -71077,6 +73962,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
           }
         },
         {
@@ -71088,7 +73978,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "write",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "manage_snippets"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -71112,6 +74004,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
           }
         },
         {
@@ -71123,7 +74020,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "write",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "manage_snippets"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -71144,6 +74043,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          },
+          railDecision: {
+            product: "conversations",
+            job: "use",
+            decision: "undecided"
           }
         },
         {
@@ -77318,10 +80222,10 @@ var init_define_ENDPOINT_OVERLAY = __esm({
             "companyId"
           ],
           summary: "A snapshot's actual CONTENTS, one array per category (folders, custom_values, tags, links, text_templates, surveys, teams, calendars, campaigns, membership_offers, membership_products, triggers, sectionTemplates, workflow, social_planner, custom_fields, pipelines, knowledge_bases, chat_widget).",
-          note: "Dual credential (AI rail). Returns EVERY category as a key, empty array included, so never test for a missing key -- test for an empty one. Row shape is uniform: {id, name}, plus type:'directory' and parentId where the category supports folders (custom_fields, custom_values, workflow, email_templates). conversation_ai DOES travel, contrary to an earlier note here: a 2026-09-08 read returned two populated rows whose ids carry an 'ai_employee.' prefix rather than a bare uuid; knowledge_bases travel too. What an EMPTY category means is 'not selected when this snapshot was built', NOT 'cannot travel' -- the same account's manifest listed rows for several categories the snapshot returned empty. Diff against the manifest before pushing. The bare /snapshots/{id} read and every backend-host spelling 403/404.",
+          note: "Dual credential (AI rail). Returns EVERY category as a key, empty array included, so never test for a missing key -- test for an empty one. Row shape is uniform: {id, name}, plus type:'directory' and parentId where the category supports folders (custom_fields, custom_values, workflow, email_templates). conversation_ai DOES travel, contrary to an earlier note here: a 2026-09-08 read returned two populated rows whose ids carry an 'ai_employee.' prefix rather than a bare uuid; knowledge_bases travel too. What an EMPTY category means is 'not selected when this snapshot was built', NOT 'cannot travel' -- the same account's manifest listed rows for several categories the snapshot returned empty. Diff against the manifest before pushing. The bare /snapshots/{id} read (no /assets) 403/404s. The backend host serves this read too, with the Bearer alone (corrected 2026-09-07).",
           source: {
             page: "platform/20-api/snapshots.md",
-            sha256: "fb91a8acb0b5e74b8bac9348668c416d4b169e8ec2c76371542f3b1f4497385f"
+            sha256: "05ee74ff10205acb92aa6dbbb97da5a822342bdd029192a27a45d6fb4abc96db"
           }
         },
         "GET /snapshots/{snapshotId}/assets-status": {
@@ -83933,6 +86837,367 @@ var init_define_TOOL_CATALOG = __esm({
           "platform--locations-tags-put",
           "platform--locations-tags-delete"
         ]
+      },
+      search_marketplace_apps: {
+        description: "Search the app store as the sub-account's Marketplace screen does: GET /oauth/integration (limit, skip, query), optional category and business-type lists (agency id read once unless companyId is passed) \u2014 proof: live-runtime (2026-12-02); risk: read",
+        risk: "read",
+        proof: "live-runtime (2026-12-02)",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "marketplace-apps--oauth-integration",
+          "marketplace-apps--public-categories",
+          "marketplace-apps--app-businesses",
+          "locations-service--get-by-id"
+        ],
+        proofFloorRows: [
+          "marketplace-apps--oauth-integration",
+          "marketplace-apps--public-categories",
+          "marketplace-apps--app-businesses",
+          "locations-service--get-by-id"
+        ],
+        riskRows: [
+          "marketplace-apps--oauth-integration",
+          "marketplace-apps--public-categories",
+          "marketplace-apps--app-businesses",
+          "locations-service--get-by-id"
+        ],
+        rows: [
+          "marketplace-apps--oauth-integration",
+          "marketplace-apps--public-categories",
+          "marketplace-apps--app-businesses",
+          "locations-service--get-by-id"
+        ]
+      },
+      get_marketplace_app: {
+        description: "Read one app-store app (GET /marketplace/public/app/{appId}) with optional plans, versions, ratings and scope-label legs; client keys, auth headers and secret-named fields are never returned \u2014 proof: live-runtime (2026-12-02); risk: read",
+        risk: "read",
+        proof: "live-runtime (2026-12-02)",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "marketplace-apps--public-app",
+          "marketplace-apps--app-payment-plans",
+          "marketplace-apps--app-versions",
+          "backend--fetch-live-version-id",
+          "marketplace-apps--app-rating",
+          "marketplace-apps--review-summary-vote",
+          "platform--static-scopes"
+        ],
+        proofFloorRows: [
+          "marketplace-apps--public-app",
+          "marketplace-apps--app-payment-plans",
+          "marketplace-apps--app-versions",
+          "backend--fetch-live-version-id",
+          "marketplace-apps--app-rating",
+          "marketplace-apps--review-summary-vote",
+          "platform--static-scopes"
+        ],
+        riskRows: [
+          "marketplace-apps--public-app",
+          "marketplace-apps--app-payment-plans",
+          "marketplace-apps--app-versions",
+          "backend--fetch-live-version-id",
+          "marketplace-apps--app-rating",
+          "marketplace-apps--review-summary-vote",
+          "platform--static-scopes"
+        ],
+        rows: [
+          "marketplace-apps--public-app",
+          "marketplace-apps--app-payment-plans",
+          "marketplace-apps--app-versions",
+          "backend--fetch-live-version-id",
+          "marketplace-apps--app-rating",
+          "marketplace-apps--review-summary-vote",
+          "platform--static-scopes"
+        ]
+      },
+      list_installed_apps: {
+        description: "List the app-store apps installed in a sub-account (GET /oauth/v2/integration with onlyInstalled=true); not list_marketplace_apps, which reads workflow triggers and actions \u2014 proof: live-runtime (2026-12-02); risk: read",
+        risk: "read",
+        proof: "live-runtime (2026-12-02)",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "marketplace-apps--v2-integration",
+          "locations-service--get-by-id"
+        ],
+        proofFloorRows: [
+          "marketplace-apps--v2-integration",
+          "locations-service--get-by-id"
+        ],
+        riskRows: [
+          "marketplace-apps--v2-integration",
+          "locations-service--get-by-id"
+        ],
+        rows: [
+          "marketplace-apps--v2-integration",
+          "locations-service--get-by-id"
+        ]
+      },
+      list_private_integrations: {
+        description: "List a sub-account's private integrations by metadata only (GET /marketplace/private-integration/location/{locationId}); the key is read and dropped, never returned \u2014 proof: live-runtime (2026-12-02); risk: read",
+        risk: "read",
+        proof: "live-runtime (2026-12-02)",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "platform--private-integration-location"
+        ],
+        proofFloorRows: [
+          "platform--private-integration-location"
+        ],
+        riskRows: [
+          "platform--private-integration-location"
+        ],
+        rows: [
+          "platform--private-integration-location"
+        ]
+      },
+      get_agency_marketplace: {
+        description: "Read the agency marketplace view for a sub-account's agency: settings (GET /marketplace/whitelabel/{companyId}), optional app list and earnings summary and filters; read-only \u2014 proof: live-runtime (2026-12-02); risk: read",
+        risk: "read",
+        proof: "live-runtime (2026-12-02)",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "marketplace-apps--marketplace-whitelabel",
+          "marketplace-apps--whitelabel-apps",
+          "marketplace-apps--dashboard-summary",
+          "marketplace-apps--dashboard-filters",
+          "locations-service--get-by-id"
+        ],
+        proofFloorRows: [
+          "marketplace-apps--marketplace-whitelabel",
+          "marketplace-apps--whitelabel-apps",
+          "marketplace-apps--dashboard-summary",
+          "marketplace-apps--dashboard-filters",
+          "locations-service--get-by-id"
+        ],
+        riskRows: [
+          "marketplace-apps--marketplace-whitelabel",
+          "marketplace-apps--whitelabel-apps",
+          "marketplace-apps--dashboard-summary",
+          "marketplace-apps--dashboard-filters",
+          "locations-service--get-by-id"
+        ],
+        rows: [
+          "marketplace-apps--marketplace-whitelabel",
+          "marketplace-apps--whitelabel-apps",
+          "marketplace-apps--dashboard-summary",
+          "marketplace-apps--dashboard-filters",
+          "locations-service--get-by-id"
+        ]
+      },
+      get_snapshot_loads: {
+        description: "Read where a snapshot was loaded and how a load stands: targets, in progress, linked sub-accounts and their versions, push batches, per-location and per-snapshot history \u2014 proof: external-receipt-required; risk: read",
+        risk: "read",
+        proof: "external-receipt-required",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "locations-service--get-by-id",
+          "platform--snapshots-locations",
+          "platform--snapshot-push-push-in-progress",
+          "platform--snapshots-location-assets",
+          "platform--location-assets-assets-list",
+          "platform--v2-batches",
+          "platform--snapshots-push-batch",
+          "platform--locations-snapshot-history",
+          "platform--location-history"
+        ],
+        proofFloorRows: [
+          "locations-service--get-by-id",
+          "platform--snapshots-locations",
+          "platform--snapshot-push-push-in-progress",
+          "platform--snapshots-location-assets",
+          "platform--location-assets-assets-list",
+          "platform--v2-batches",
+          "platform--snapshots-push-batch",
+          "platform--locations-snapshot-history",
+          "platform--location-history"
+        ],
+        riskRows: [
+          "locations-service--get-by-id",
+          "platform--snapshots-locations",
+          "platform--snapshot-push-push-in-progress",
+          "platform--snapshots-location-assets",
+          "platform--location-assets-assets-list",
+          "platform--v2-batches",
+          "platform--snapshots-push-batch",
+          "platform--locations-snapshot-history",
+          "platform--location-history"
+        ],
+        rows: [
+          "locations-service--get-by-id",
+          "platform--snapshots-locations",
+          "platform--snapshot-push-push-in-progress",
+          "platform--snapshots-location-assets",
+          "platform--location-assets-assets-list",
+          "platform--v2-batches",
+          "platform--snapshots-push-batch",
+          "platform--locations-snapshot-history",
+          "platform--location-history"
+        ]
+      },
+      manage_snapshot: {
+        description: "Rename, flag assets on, or delete an own snapshot \u2014 proof: external-receipt-required; risk: destructive",
+        risk: "destructive",
+        proof: "external-receipt-required",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "locations-service--get-by-id",
+          "platform--snapshots-v2",
+          "platform--snapshot-get-assets",
+          "platform--snapshots-assets-status",
+          "platform--snapshots-assets-status-post",
+          "platform--snapshots-assets-status-patch",
+          "platform--snapshot-update",
+          "platform--snapshots-appengine-snapshot"
+        ],
+        proofFloorRows: [
+          "locations-service--get-by-id",
+          "platform--snapshots-v2",
+          "platform--snapshot-get-assets",
+          "platform--snapshots-assets-status",
+          "platform--snapshots-assets-status-post",
+          "platform--snapshots-assets-status-patch",
+          "platform--snapshot-update",
+          "platform--snapshots-appengine-snapshot"
+        ],
+        riskRows: [
+          "platform--snapshots-appengine-snapshot",
+          "platform--snapshot-update",
+          "platform--snapshots-assets-status-patch"
+        ],
+        rows: [
+          "locations-service--get-by-id",
+          "platform--snapshots-v2",
+          "platform--snapshot-get-assets",
+          "platform--snapshots-assets-status",
+          "platform--snapshots-assets-status-post",
+          "platform--snapshots-assets-status-patch",
+          "platform--snapshot-update",
+          "platform--snapshots-appengine-snapshot"
+        ]
+      },
+      search_messages: {
+        description: "Find conversations by what a message said: POST /conversations/message-search (a search, nothing written) \u2014 proof: external-receipt-required; risk: read",
+        risk: "read",
+        proof: "external-receipt-required",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "conversations--conversations-message-search"
+        ],
+        proofFloorRows: [
+          "conversations--conversations-message-search"
+        ],
+        riskRows: [
+          "conversations--conversations-message-search"
+        ],
+        rows: [
+          "conversations--conversations-message-search"
+        ]
+      },
+      read_conversation_settings: {
+        description: "Read SLA targets, the SMS limit, subscription types, saved views and a page of the manual-actions queue: one GET per section \u2014 proof: live-runtime (2026-12-08); risk: read",
+        risk: "read",
+        proof: "live-runtime (2026-12-08)",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "typed--read_conversation_settings--conversations-sla-settings",
+          "typed--read_conversation_settings--sms-usage",
+          "email-service--get-preference-sub-types",
+          "conversations--filters-custom-views",
+          "conversations--manual-actions-search"
+        ],
+        proofFloorRows: [
+          "typed--read_conversation_settings--conversations-sla-settings",
+          "typed--read_conversation_settings--sms-usage",
+          "email-service--get-preference-sub-types",
+          "conversations--filters-custom-views",
+          "conversations--manual-actions-search"
+        ],
+        riskRows: [
+          "typed--read_conversation_settings--conversations-sla-settings",
+          "typed--read_conversation_settings--sms-usage",
+          "email-service--get-preference-sub-types",
+          "conversations--filters-custom-views",
+          "conversations--manual-actions-search"
+        ],
+        rows: [
+          "typed--read_conversation_settings--conversations-sla-settings",
+          "typed--read_conversation_settings--sms-usage",
+          "email-service--get-preference-sub-types",
+          "conversations--filters-custom-views",
+          "conversations--manual-actions-search"
+        ]
+      },
+      manage_snippets: {
+        description: "The composer's snippets and snippet folders: list, create, update, move, delete; writes preview unless confirm and are read back from the list \u2014 proof: live-runtime (2026-12-08); risk: destructive",
+        risk: "destructive",
+        proof: "live-runtime (2026-12-08)",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "conversations--snippets",
+          "conversations--snippets-post",
+          "conversations--snippets-put",
+          "conversations--snippets-delete"
+        ],
+        proofFloorRows: [
+          "conversations--snippets",
+          "conversations--snippets-post",
+          "conversations--snippets-put",
+          "conversations--snippets-delete"
+        ],
+        riskRows: [
+          "conversations--snippets",
+          "conversations--snippets-post",
+          "conversations--snippets-put",
+          "conversations--snippets-delete"
+        ],
+        rows: [
+          "conversations--snippets",
+          "conversations--snippets-post",
+          "conversations--snippets-put",
+          "conversations--snippets-delete"
+        ]
+      },
+      manage_inbox_items: {
+        description: "Saved inbox views and a contact's SMS drafts; writes preview unless confirm and are read back \u2014 proof: live-runtime (2026-12-08); risk: destructive",
+        risk: "destructive",
+        proof: "live-runtime (2026-12-08)",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "conversations--filters-custom-views",
+          "conversations--filters-custom-views-post",
+          "conversations--filters-custom-views-put",
+          "conversations--filters-custom-views-delete",
+          "conversations--drafts-contacts",
+          "conversations--messages-drafts",
+          "conversations--messages-drafts-delete"
+        ],
+        proofFloorRows: [
+          "conversations--filters-custom-views",
+          "conversations--filters-custom-views-post",
+          "conversations--filters-custom-views-put",
+          "conversations--filters-custom-views-delete",
+          "conversations--drafts-contacts",
+          "conversations--messages-drafts",
+          "conversations--messages-drafts-delete"
+        ],
+        riskRows: [
+          "conversations--filters-custom-views",
+          "conversations--filters-custom-views-post",
+          "conversations--filters-custom-views-put",
+          "conversations--filters-custom-views-delete",
+          "conversations--drafts-contacts",
+          "conversations--messages-drafts",
+          "conversations--messages-drafts-delete"
+        ],
+        rows: [
+          "conversations--filters-custom-views",
+          "conversations--filters-custom-views-post",
+          "conversations--filters-custom-views-put",
+          "conversations--filters-custom-views-delete",
+          "conversations--drafts-contacts",
+          "conversations--messages-drafts",
+          "conversations--messages-drafts-delete"
+        ]
       }
     };
   }
@@ -84782,9 +88047,9 @@ var require_codegen = __commonJS({
       forOf(nameOrPrefix, iterable, forBody, varKind = scope_1.varKinds.const) {
         const name = this._scope.toName(nameOrPrefix);
         if (this.opts.es5) {
-          const arr = iterable instanceof code_1.Name ? iterable : this.var("_arr", iterable);
-          return this.forRange("_i", 0, (0, code_1._)`${arr}.length`, (i) => {
-            this.var(name, (0, code_1._)`${arr}[${i}]`);
+          const arr2 = iterable instanceof code_1.Name ? iterable : this.var("_arr", iterable);
+          return this.forRange("_i", 0, (0, code_1._)`${arr2}.length`, (i) => {
+            this.var(name, (0, code_1._)`${arr2}[${i}]`);
             forBody(name);
           });
         }
@@ -84989,9 +88254,9 @@ var require_util = __commonJS({
     exports.checkStrictMode = exports.getErrorPath = exports.Type = exports.useFunc = exports.setEvaluated = exports.evaluatedPropsToName = exports.mergeEvaluated = exports.eachItem = exports.unescapeJsonPointer = exports.escapeJsonPointer = exports.escapeFragment = exports.unescapeFragment = exports.schemaRefOrVal = exports.schemaHasRulesButRef = exports.schemaHasRules = exports.checkUnknownRules = exports.alwaysValidSchema = exports.toHash = void 0;
     var codegen_1 = require_codegen();
     var code_1 = require_code();
-    function toHash(arr) {
+    function toHash(arr2) {
       const hash2 = {};
-      for (const item of arr)
+      for (const item of arr2)
         hash2[item] = true;
       return hash2;
     }
@@ -88390,8 +91655,8 @@ var require_core = __commonJS({
         for (const jsonPointer of keywordsJsonPointers) {
           const segments = jsonPointer.split("/").slice(1);
           let keywords = metaSchema;
-          for (const seg of segments)
-            keywords = keywords[seg];
+          for (const seg2 of segments)
+            keywords = keywords[seg2];
           for (const key in rules) {
             const rule2 = rules[key];
             if (typeof rule2 != "object")
@@ -91188,8 +94453,8 @@ var require_dist = __commonJS({
         return ajv;
       }
       const [formats, exportName] = opts.mode === "fast" ? [formats_1.fastFormats, fastName] : [formats_1.fullFormats, fullName];
-      const list2 = opts.formats || formats_1.formatNames;
-      addFormats(ajv, list2, formats, exportName);
+      const list3 = opts.formats || formats_1.formatNames;
+      addFormats(ajv, list3, formats, exportName);
       if (opts.keywords)
         (0, limit_1.default)(ajv);
       return ajv;
@@ -91201,11 +94466,11 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list2, fs, exportName) {
+    function addFormats(ajv, list3, fs, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
-      for (const f of list2)
+      for (const f of list3)
         ajv.addFormat(f, fs[f]);
     }
     module.exports = exports = formatsPlugin;
@@ -91325,8 +94590,8 @@ var util;
     }
     return keys;
   };
-  util2.find = (arr, checker) => {
-    for (const item of arr) {
+  util2.find = (arr2, checker) => {
+    for (const item of arr2) {
       if (checker(item))
         return item;
     }
@@ -96386,18 +99651,18 @@ function treeifyError(error51, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path) {
-    if (typeof seg === "number")
-      segs.push(`[${seg}]`);
-    else if (typeof seg === "symbol")
-      segs.push(`[${JSON.stringify(String(seg))}]`);
-    else if (/[^\w$]/.test(seg))
-      segs.push(`[${JSON.stringify(seg)}]`);
+  const path = _path.map((seg2) => typeof seg2 === "object" ? seg2.key : seg2);
+  for (const seg2 of path) {
+    if (typeof seg2 === "number")
+      segs.push(`[${seg2}]`);
+    else if (typeof seg2 === "symbol")
+      segs.push(`[${JSON.stringify(String(seg2))}]`);
+    else if (/[^\w$]/.test(seg2))
+      segs.push(`[${JSON.stringify(seg2)}]`);
     else {
       if (segs.length)
         segs.push(".");
-      segs.push(seg);
+      segs.push(seg2);
     }
   }
   return segs.join("");
@@ -115251,7 +118516,7 @@ function validateToolName(name) {
     warnings.push("Tool name starts or ends with a dot, which may cause parsing issues in some contexts");
   }
   if (!TOOL_NAME_REGEX.test(name)) {
-    const invalidChars = name.split("").filter((char) => !/[A-Za-z0-9._-]/.test(char)).filter((char, index, arr) => arr.indexOf(char) === index);
+    const invalidChars = name.split("").filter((char) => !/[A-Za-z0-9._-]/.test(char)).filter((char, index, arr2) => arr2.indexOf(char) === index);
     warnings.push(`Tool name contains invalid characters: ${invalidChars.map((c) => `"${c}"`).join(", ")}`, "Allowed characters are: A-Z, a-z, 0-9, underscore (_), dash (-), and dot (.)");
     return {
       isValid: false,
@@ -116833,9 +120098,9 @@ var DOT_SEGMENT = /(^|\/)(\.|%2e|\.\.|%2e%2e|\.%2e|%2e\.)(\/|$)/i;
 function locationPositions(templatePath) {
   const segs = templatePath.replace(/\{query\}$/, "").split("/").filter(Boolean);
   const out = [];
-  segs.forEach((seg, i) => {
-    if (!seg.startsWith("{")) return;
-    if (seg === "{locationId}" || /^\{location_?[Ii]d\}$/.test(seg)) out.push(i);
+  segs.forEach((seg2, i) => {
+    if (!seg2.startsWith("{")) return;
+    if (seg2 === "{locationId}" || /^\{location_?[Ii]d\}$/.test(seg2)) out.push(i);
     else if (i > 0 && /^locations?$/i.test(segs[i - 1])) out.push(i);
   });
   return out;
@@ -117262,9 +120527,9 @@ function canonicalFault(path) {
   if (pathname === null) return NON_CANONICAL("does not parse as a URL");
   if (pathname.includes("//")) return NON_CANONICAL("repeats a slash");
   if (pre !== pathname) return NON_CANONICAL("contains dot segments or characters the URL parser rewrites");
-  for (const seg of pathname.split("/")) {
-    const low = seg.toLowerCase();
-    if (STATIC_WORDS.has(low) && seg !== low) return NON_CANONICAL(`names the static segment "${seg}" in capitals`);
+  for (const seg2 of pathname.split("/")) {
+    const low = seg2.toLowerCase();
+    if (STATIC_WORDS.has(low) && seg2 !== low) return NON_CANONICAL(`names the static segment "${seg2}" in capitals`);
   }
   return null;
 }
@@ -117456,7 +120721,7 @@ function nonCanonicalPathReason(path) {
   const decoded = decodeOnce(pathPart);
   if (CONTROL.test(decoded)) return "it contains a percent-encoded control character";
   if (pathPart.includes("\\") || decoded.includes("\\")) return "it contains a backslash, which fetch reads as `/`";
-  const dotSegment = (p2) => p2.split("/").some((seg) => seg === "." || seg === "..");
+  const dotSegment = (p2) => p2.split("/").some((seg2) => seg2 === "." || seg2 === "..");
   if (dotSegment(pathPart) || dotSegment(decoded)) return "it contains a `.` or `..` segment (raw or %2e-encoded), which resolves to a different route";
   const wire = wirePathname(pathPart);
   if (wire === null || decodeOnce(wire) !== decoded) return `it resolves to ${JSON.stringify(wire)} on the wire, not to the path given`;
@@ -117822,8 +121087,8 @@ function judgeRendered({ html, url: url2, headline = null }) {
   return findings;
 }
 function judgeVersions({ versions, pageId, pageName = null }) {
-  const rows = Array.isArray(versions) ? versions : [];
-  const liveIdx = rows.findIndex((v) => v.pageType === "live");
+  const rows2 = Array.isArray(versions) ? versions : [];
+  const liveIdx = rows2.findIndex((v) => v.pageType === "live");
   if (liveIdx <= 0) return [];
   const secs = (v) => v?.updated_at?._seconds ?? 0;
   return [{
@@ -117832,11 +121097,11 @@ function judgeVersions({ versions, pageId, pageName = null }) {
     pageId,
     pageName,
     draftsSincePublish: liveIdx,
-    staleBySeconds: Math.max(0, secs(rows[0]) - secs(rows[liveIdx])),
+    staleBySeconds: Math.max(0, secs(rows2[0]) - secs(rows2[liveIdx])),
     detail: `${liveIdx} draft(s) sit ahead of the published version \u2014 the public page is serving older content than the builder shows`
   }];
 }
-function judgeRouting({ rows, steps, documentName = "", hasDomain = true }) {
+function judgeRouting({ rows: rows2, steps, documentName = "", hasDomain = true }) {
   const findings = [];
   if (!hasDomain) {
     return [{
@@ -117846,7 +121111,7 @@ function judgeRouting({ rows, steps, documentName = "", hasDomain = true }) {
       detail: "no domain is attached to this funnel, so it has no routing rows and serves nothing in public yet. That is expected mid-build and says nothing about the steps \u2014 routing is materialised at attach time."
     }];
   }
-  const all = Array.isArray(rows) ? rows.filter((r) => !r.deleted) : [];
+  const all = Array.isArray(rows2) ? rows2.filter((r) => !r.deleted) : [];
   const byType = /* @__PURE__ */ new Map();
   for (const r of all) {
     if (!byType.has(r.typeId)) byType.set(r.typeId, []);
@@ -117993,8 +121258,8 @@ function judgePathCollisions({ docs, rowsByFunnel, focusIds }) {
   const documents = Array.isArray(docs) ? docs : [];
   const nameOf2 = new Map(documents.map((d) => [d._id, d.name]));
   const holders = /* @__PURE__ */ new Map();
-  for (const [fid, rows] of rowsByFunnel ?? /* @__PURE__ */ new Map()) {
-    for (const r of rows ?? []) {
+  for (const [fid, rows2] of rowsByFunnel ?? /* @__PURE__ */ new Map()) {
+    for (const r of rows2 ?? []) {
       if (r.deleted) continue;
       const key = `${r.domain}${r.path}`;
       if (!holders.has(key)) holders.set(key, []);
@@ -119631,7 +122896,7 @@ function declarations(map2 = {}, important = null) {
   return out;
 }
 var rule = (sel, decls) => decls.length ? `${sel}{${decls.join(";")}}` : "";
-var media = (q3, body2) => body2 ? `${q3}{${body2}}` : "";
+var media = (q4, body2) => body2 ? `${q4}{${body2}}` : "";
 function nodeLayerCss(node, scope = PAGE_SCOPE) {
   if (!node) return "";
   const P = `.${scope}`;
@@ -119667,9 +122932,9 @@ function nodeLayerCss(node, scope = PAGE_SCOPE) {
     const tw = cssValue(node.tabletExtra?.rowWidth);
     if (tw !== void 0) css += media(TABLET_QUERY, rule(`${P} .${node.id}`, [`width:${tw}`]));
   }
-  for (const [q3, st, w] of [[TABLET_QUERY, node.tabletStyles, node.tabletWrapper], [MOBILE_QUERY, node.mobileStyles, node.mobileWrapper]]) {
+  for (const [q4, st, w] of [[TABLET_QUERY, node.tabletStyles, node.tabletWrapper], [MOBILE_QUERY, node.mobileStyles, node.mobileWrapper]]) {
     const hasStyles = st && Object.keys(st).length;
-    css += media(q3, rule(wrapSel, wrapperDecls(w, true)) + (hasStyles ? styleRules(st, true) : ""));
+    css += media(q4, rule(wrapSel, wrapperDecls(w, true)) + (hasStyles ? styleRules(st, true) : ""));
   }
   if (meta3 !== "col") for (const c of node.customCss ?? []) css += rule(`${P} .${node.id} ${c.selector}`, Object.entries(c.styles ?? {}).map(([k, v]) => `${kebab(k)}:${v}`));
   return css;
@@ -142494,9 +145759,9 @@ function sectionBgImage(spec) {
   return { value: { ...BG_IMAGE.value, url: spec.url, options: spec.options ?? "bgCover", opacity: String(spec.opacity ?? 1) } };
 }
 var sectionClasses = (c) => {
-  const list2 = Array.isArray(c) ? c : [c];
-  if (list2.some((x) => typeof x !== "string" || !/^[A-Za-z_][\w-]*$/.test(x))) throw new Error("section customClass must be class names (letters, digits, - and _)");
-  return list2;
+  const list3 = Array.isArray(c) ? c : [c];
+  if (list3.some((x) => typeof x !== "string" || !/^[A-Za-z_][\w-]*$/.test(x))) throw new Error("section customClass must be class names (letters, digits, - and _)");
+  return list3;
 };
 function sectionStylingPatch(o = {}) {
   const merge2 = {};
@@ -142514,7 +145779,7 @@ function sectionStylingPatch(o = {}) {
 }
 var makeSection = ({
   columns,
-  rows,
+  rows: rows2,
   background = "transparent",
   padY = 60,
   maxWidth = BUILDER_INNER_MAX_WIDTH,
@@ -142539,7 +145804,7 @@ var makeSection = ({
   cls: extraCls,
   sectionCss = ""
 }) => {
-  const rowGroups = rows ?? [columns];
+  const rowGroups = rows2 ?? [columns];
   for (const cols of rowGroups) {
     const widths = cols.map((c) => Number(c.widthPct)).filter((n) => Number.isFinite(n));
     const total = widths.reduce((a, b) => a + b, 0);
@@ -142688,9 +145953,9 @@ var builderSettings = (pageBackground = "var(--white)") => ({
   ]
 });
 var withElement = (n) => {
-  const pick3 = (keys) => Object.fromEntries(keys.filter((k) => n[k] !== void 0).map((k) => [k, n[k]]));
+  const pick6 = (keys) => Object.fromEntries(keys.filter((k) => n[k] !== void 0).map((k) => [k, n[k]]));
   const base = ["id", "type", "meta", "tagName", "title", "child", "class", "styles", "wrapper", "extra", "mobileStyles", "mobileWrapper", "updated"];
-  const element = n.type === "section" ? { ...pick3([...base, "_id"]), _id: n._id ?? n.id } : n.type === "col" ? { ...pick3(base), noOfColumns: n.noOfColumns ?? 1 } : n.type === "row" ? pick3(base) : pick3([...base, "customCss", "tag"]);
+  const element = n.type === "section" ? { ...pick6([...base, "_id"]), _id: n._id ?? n.id } : n.type === "col" ? { ...pick6(base), noOfColumns: n.noOfColumns ?? 1 } : n.type === "row" ? pick6(base) : pick6([...base, "customCss", "tag"]);
   return { ...n, ...n.type === "col" ? { noOfColumns: n.noOfColumns ?? 1 } : {}, element };
 };
 var BUILDER_PALETTE = Object.freeze([
@@ -142918,8 +146183,8 @@ async function readFunnel(gw, locationId, funnelId) {
 }
 async function readLookups(gw, locationId, funnelId) {
   const r = await gw.call("GET", `/funnels/lookup/list?locationId=${enc(locationId)}&funnelId=${enc(funnelId)}`);
-  const rows = Array.isArray(r.json?.data) ? r.json.data : Array.isArray(r.json) ? r.json : [];
-  return { res: r, rows };
+  const rows2 = Array.isArray(r.json?.data) ? r.json.data : Array.isArray(r.json) ? r.json : [];
+  return { res: r, rows: rows2 };
 }
 async function readFunnelPages(gw, locationId, funnelId) {
   const r = await gw.call("GET", `/funnels/page/list?funnelId=${enc(funnelId)}&locationId=${enc(locationId)}`);
@@ -142989,7 +146254,7 @@ function domainChangeGuard(funnel, overrides = {}) {
   if (funnel.type === "website" || funnel.type === "webinar") return null;
   return next ? "changing" : "removing";
 }
-var regexRedirectOn = (domainUrl, rows) => (Array.isArray(rows) ? rows : rows?.data ?? []).filter((r) => r?.domain === domainUrl);
+var regexRedirectOn = (domainUrl, rows2) => (Array.isArray(rows2) ? rows2 : rows2?.data ?? []).filter((r) => r?.domain === domainUrl);
 function settingsDiff(requested, after) {
   const got = settingsFrom(after);
   return Object.entries(requested).map(([k, want]) => {
@@ -143021,7 +146286,7 @@ function checkStepPath(url2) {
   if (path.includes(" ") || !/^\/[a-z0-9\-_/]*$/.test(path)) return { refuse: `step path ${JSON.stringify(raw)} is not valid: use lowercase letters, digits, "-", "_" and "/" only (the UI refuses it: invalidUrlFormat)` };
   const segs = path.split("/").filter(Boolean);
   if (segs.length > 5) return { refuse: `step path ${JSON.stringify(raw)} has ${segs.length} segments; at most 5 nested levels are allowed (the UI refuses it: urlTooManyNestedPaths)` };
-  const hit = RESERVED_PATH_RUNS.find((run) => segs.some((_, at) => run.every((seg, k) => segs[at + k] === seg)));
+  const hit = RESERVED_PATH_RUNS.find((run) => segs.some((_, at) => run.every((seg2, k) => segs[at + k] === seg2)));
   if (hit) return { refuse: `step path ${JSON.stringify(raw)} contains the reserved segment "${hit.join("/")}" (storefront and blog routes; the UI refuses it: reservedPathError)` };
   return { path };
 }
@@ -143095,8 +146360,8 @@ function planDeleteStep({ funnel, stepId, expectName }) {
 function planPublishState({ funnel, lookups, pageId, publish, redirect, user }) {
   const step = (funnel.steps ?? []).find((s) => (s.pages ?? []).includes(pageId));
   if (!step) return { refuse: `page ${pageId} is not on any step of this funnel` };
-  const rows = lookups.filter((r) => (r.type === "page" || r.type === "step" || r.type === "redirect" || r.type === "not_found_page") && (r.typeId === pageId || r.typeId === step.id));
-  if (!rows.length) return { refuse: "this page has no lookup rows (no public path), so there is nothing to publish or unpublish. Attach a domain / move the step path first." };
+  const rows2 = lookups.filter((r) => (r.type === "page" || r.type === "step" || r.type === "redirect" || r.type === "not_found_page") && (r.typeId === pageId || r.typeId === step.id));
+  if (!rows2.length) return { refuse: "this page has no lookup rows (no public path), so there is nothing to publish or unpublish. Attach a domain / move the step path first." };
   if (!publish && step.split === true) {
     return { refuse: "this step is running a split test. The UI stops the split when the page is unpublished; that path is not proven here, so it is refused. End the split first." };
   }
@@ -143118,8 +146383,8 @@ function planPublishState({ funnel, lookups, pageId, publish, redirect, user }) 
   return {
     method: "PUT",
     path: "/funnels/lookup/multiple",
-    body: { lookups: rows.map((r) => ({ lookupId: r._id, ...fields2(r), ...who })) },
-    rows: rows.map(lookupView),
+    body: { lookups: rows2.map((r) => ({ lookupId: r._id, ...fields2(r), ...who })) },
+    rows: rows2.map(lookupView),
     step: stepView(step, 0)
   };
 }
@@ -143164,14 +146429,14 @@ function planAddEvent({ funnel, locationId, event, existing = [] }) {
   if (event.conversionApi !== void 0) return { refuse: "the Conversions API needs an access token, which is a credential and is never passed through this tool: add the event with the API off and turn it on in the Events screen" };
   return { method: "POST", path: "/funnels/event", body: { funnelId: funnel._id ?? funnel.id, type: "funnel", locationId, conversionEnabled: false, level: event.level, pixelId: event.pixelId, events: event.events, provider: "facebook", ...event.level === "page" ? { pageIds: event.pageIds } : {} } };
 }
-var rowOf = (rows, eventId, expectPixelId) => {
-  const r = rows.filter((x) => (x._id ?? x.id) === eventId);
+var rowOf = (rows2, eventId, expectPixelId) => {
+  const r = rows2.filter((x) => (x._id ?? x.id) === eventId);
   if (r.length !== 1) return { refuse: `no single meta event ${eventId} on this funnel (${r.length} found)` };
   if (r[0].pixelId !== expectPixelId) return { refuse: `target check failed: event ${eventId} is pixel ${r[0].pixelId}, not ${expectPixelId}. Nothing was sent.` };
   return { row: r[0] };
 };
-function planEditEvent({ funnel, locationId, rows, eventId, expectPixelId, event }) {
-  const t = rowOf(rows, eventId, expectPixelId);
+function planEditEvent({ funnel, locationId, rows: rows2, eventId, expectPixelId, event }) {
+  const t = rowOf(rows2, eventId, expectPixelId);
   if (t.refuse) return t;
   const cur = t.row;
   const next = { pixelId: event?.pixelId ?? cur.pixelId, level: event?.level ?? cur.level, pageIds: event?.pageIds ?? (event?.level === "funnel" ? [] : cur.pageIds ?? []), events: event?.events ?? cur.events };
@@ -143186,8 +146451,8 @@ function planEditEvent({ funnel, locationId, rows, eventId, expectPixelId, event
     target: { eventId, pixelId: cur.pixelId, level: cur.level, events: cur.events }
   };
 }
-function planDeleteEvent({ rows, eventId, expectPixelId }) {
-  const t = rowOf(rows, eventId, expectPixelId);
+function planDeleteEvent({ rows: rows2, eventId, expectPixelId }) {
+  const t = rowOf(rows2, eventId, expectPixelId);
   if (t.refuse) return t;
   return { method: "DELETE", path: `/funnels/event/${encodeURIComponent(eventId)}`, target: { eventId, pixelId: t.row.pixelId, level: t.row.level, events: t.row.events } };
 }
@@ -143338,18 +146603,18 @@ function planRestorePage({ funnel, pageId, pages, locationId }) {
   return { method: "POST", path: "/funnels/funnel/update-funnel-and-page", body: { funnelId: funnel._id ?? funnel.id, locationId, restoreArchivePageId: pageId }, target: { pageId, name: rec.name, step: stepView(step, 0) } };
 }
 async function readStepProducts(gw, locationId, funnelId, stepId) {
-  const q3 = `locationId=${encodeURIComponent(locationId)}&funnel=${encodeURIComponent(funnelId)}&step=${encodeURIComponent(stepId)}`;
-  const res = await gw.call("GET", `/funnels/order-form/products/?${q3}`);
+  const q4 = `locationId=${encodeURIComponent(locationId)}&funnel=${encodeURIComponent(funnelId)}&step=${encodeURIComponent(stepId)}`;
+  const res = await gw.call("GET", `/funnels/order-form/products/?${q4}`);
   return { res, rows: (res.json?.products ?? []).filter((r) => r.deleted !== true) };
 }
 function stepProductView(r) {
-  const idOf5 = (x) => (x && typeof x === "object" ? x._id : x) ?? null;
+  const idOf6 = (x) => (x && typeof x === "object" ? x._id : x) ?? null;
   return {
     stepProductId: r._id,
     name: r.name,
     displayText: r.displayText ?? "",
-    product: { id: idOf5(r.product), name: typeof r.product === "object" ? r.product?.name ?? null : null },
-    price: { id: idOf5(r.price), ...typeof r.price === "object" ? { name: r.price?.name, amount: r.price?.amount, currency: r.price?.currency, type: r.price?.type } : {} },
+    product: { id: idOf6(r.product), name: typeof r.product === "object" ? r.product?.name ?? null : null },
+    price: { id: idOf6(r.price), ...typeof r.price === "object" ? { name: r.price?.name, amount: r.price?.amount, currency: r.price?.currency, type: r.price?.type } : {} },
     quantity: r.quantity ?? null,
     bump: r.bumpProduct === true
   };
@@ -143357,14 +146622,14 @@ function stepProductView(r) {
 var STEP_PRODUCT_NOTE = "The returned stepProductId is what a sell-product button needs: extra.productId = {value: {id: <stepProductId>}}. An order form on this step lists every step product.";
 var MAX_STEP_PRODUCT_UNITS = 999;
 function stepProductQuantity({ quantity, bump } = {}) {
-  const q3 = quantity ?? {};
+  const q4 = quantity ?? {};
   if (bump === true) {
-    if (q3.max !== void 0 && q3.max !== 1 || q3.allowMultiple === true) return { refuse: "a bump product is always 1 unit per order (the form fixes max 1, not multiple)" };
+    if (q4.max !== void 0 && q4.max !== 1 || q4.allowMultiple === true) return { refuse: "a bump product is always 1 unit per order (the form fixes max 1, not multiple)" };
     return { quantity: { max: 1, allowMultiple: false } };
   }
-  const max = q3.max ?? 1;
+  const max = q4.max ?? 1;
   if (!Number.isInteger(max) || max < 1 || max > MAX_STEP_PRODUCT_UNITS) return { refuse: `quantity.max is a whole number of units, 1 to ${MAX_STEP_PRODUCT_UNITS} (the form refuses anything else: productUnitsLimitError)` };
-  return { quantity: { max, allowMultiple: q3.allowMultiple === true } };
+  return { quantity: { max, allowMultiple: q4.allowMultiple === true } };
 }
 function stepProductAuthorizeAmount(authorizeAmount) {
   if (authorizeAmount === void 0 || authorizeAmount === null || authorizeAmount === 0) return { amount: 0 };
@@ -143384,8 +146649,8 @@ function planAddStepProduct({ funnel, stepId, expectName, product, prices, exist
   }
   const dup = (existing ?? []).find((e) => String(e.product?._id ?? e.product) === product._id && String(e.price?._id ?? e.price) === priceId && e.deleted !== true);
   if (dup) return { refuse: `this step already lists ${JSON.stringify(product.name)} at that price (step product ${dup._id}); nothing was added` };
-  const q3 = stepProductQuantity({ quantity, bump });
-  if (q3.refuse) return q3;
+  const q4 = stepProductQuantity({ quantity, bump });
+  if (q4.refuse) return q4;
   const auth = stepProductAuthorizeAmount(authorizeAmount);
   if (auth.refuse) return auth;
   return {
@@ -143400,7 +146665,7 @@ function planAddStepProduct({ funnel, stepId, expectName, product, prices, exist
       product: product._id,
       price: priceId,
       bumpProduct: bump === true,
-      quantity: q3.quantity,
+      quantity: q4.quantity,
       authorizeAmount: auth.amount
     },
     target: { step: stepView(step, 0), product: { id: product._id, name: product.name }, price: { id: price._id, name: price.name, amount: price.amount, currency: price.currency, type: price.type } }
@@ -143413,11 +146678,11 @@ function planEditStepProduct({ funnel, stepId, stepProductId, expectName, row, d
   if (!row || row._id !== stepProductId || row.deleted === true) return { refuse: `step product ${stepProductId} is not on step ${JSON.stringify(step.name)}` };
   if (typeof expectName !== "string" || row.name !== expectName) return { refuse: `target check failed: step product ${stepProductId} is named ${JSON.stringify(row.name ?? null)}, not ${JSON.stringify(expectName)}. Nothing was changed.` };
   const nextBump = bump === void 0 ? row.bumpProduct === true : bump === true;
-  const q3 = stepProductQuantity({ quantity: quantity ?? row.quantity, bump: nextBump });
-  if (q3.refuse) return q3;
+  const q4 = stepProductQuantity({ quantity: quantity ?? row.quantity, bump: nextBump });
+  if (q4.refuse) return q4;
   const auth = stepProductAuthorizeAmount(authorizeAmount === void 0 ? row.authorizeAmount : authorizeAmount);
   if (auth.refuse) return auth;
-  const body2 = { name: row.name, displayText: displayText ?? row.displayText ?? "", product: spId(row.product), price: spId(row.price), bumpProduct: nextBump, quantity: q3.quantity, authorizeAmount: auth.amount };
+  const body2 = { name: row.name, displayText: displayText ?? row.displayText ?? "", product: spId(row.product), price: spId(row.price), bumpProduct: nextBump, quantity: q4.quantity, authorizeAmount: auth.amount };
   const was = { displayText: row.displayText ?? "", bumpProduct: row.bumpProduct === true, quantity: row.quantity ?? null, authorizeAmount: row.authorizeAmount ?? 0 };
   if (JSON.stringify(was) === JSON.stringify({ displayText: body2.displayText, bumpProduct: body2.bumpProduct, quantity: body2.quantity, authorizeAmount: body2.authorizeAmount })) return { refuse: "nothing to change: the step product already has these values" };
   return { method: "PUT", path: `/funnels/order-form/products/${enc(stepProductId)}`, body: body2, target: { step: stepView(step, 0), stepProduct: { id: row._id, name: row.name }, from: was } };
@@ -143578,9 +146843,9 @@ function videoView(data2) {
     progress: xs.map((x, i) => ({ atPct: x, users: ys[i] ?? 0 }))
   };
 }
-function ordersView(rows, { steps = [], products = {} } = {}) {
+function ordersView(rows2, { steps = [], products = {} } = {}) {
   const stepName = new Map(steps.map((s) => [s.id, s.name]));
-  return (rows ?? []).map((o) => ({
+  return (rows2 ?? []).map((o) => ({
     orderId: o._id ?? o.id ?? null,
     contactId: o.contactId ?? null,
     stepId: o.stepId ?? null,
@@ -143871,8 +147136,8 @@ var WEBINAR_RECIPE_TEMPLATE_ID = "5c1dabb4-d31d-46dd-b455-fdcf719560b3";
 function webinarView(funnel, sessions, locationId, now = Date.now()) {
   const wp = funnel.webinarProperties ?? {};
   const rs = wp.recurringSettings ?? {};
-  const rows = Array.isArray(wp.notifications) ? wp.notifications : [];
-  const list2 = (sessions ?? []).map((x) => ({ start: x.sessionStart, end: x.sessionEnd, timezone: x.timezone })).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+  const rows2 = Array.isArray(wp.notifications) ? wp.notifications : [];
+  const list3 = (sessions ?? []).map((x) => ({ start: x.sessionStart, end: x.sessionEnd, timezone: x.timezone })).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
   const onDemand = wp.webinarType === "demand";
   const base = "https://app.gohighlevel.com/v2/location";
   return {
@@ -143893,11 +147158,11 @@ function webinarView(funnel, sessions, locationId, now = Date.now()) {
     } : null,
     form: { id: wp.formId ?? null, name: wp.formName ?? null },
     ...onDemand ? { video: { url: wp.videoUrl ?? null, name: wp.videoName ?? null, id: wp.videoId ?? null } } : { liveUrl: wp.videoUrl ?? null },
-    sessions: { count: list2.length, next: list2.find((x) => Date.parse(x.start) > now) ?? null, all: list2 },
+    sessions: { count: list3.length, next: list3.find((x) => Date.parse(x.start) > now) ?? null, all: list3 },
     notifications: {
       sender: { name: wp.senderName ?? null, email: wp.senderEmailAddress ?? null },
       templateFolderId: wp.templateFolderId ?? null,
-      rows: rows.map((r) => ({ type: r.type, action: r.action, enabled: r.enabled === true, offset: r.offset ?? null, templateId: r.templateId ?? null }))
+      rows: rows2.map((r) => ({ type: r.type, action: r.action, enabled: r.enabled === true, offset: r.offset ?? null, templateId: r.templateId ?? null }))
     },
     links: {
       edit: "Sites \u2192 Webinars \u2192 \u22EE \u2192 Edit (schedule, recurrence, live link, notifications are saved there)",
@@ -143996,17 +147261,17 @@ function blocks(css) {
 function splitSelectors(prelude) {
   const parts = [];
   let depth = 0;
-  let q3 = null;
+  let q4 = null;
   let cur = "";
   for (let i = 0; i < prelude.length; i++) {
     const ch = prelude[i];
-    if (q3) {
+    if (q4) {
       cur += ch;
       if (ch === "\\") cur += prelude[++i] ?? "";
-      else if (ch === q3) q3 = null;
+      else if (ch === q4) q4 = null;
       continue;
     }
-    if (ch === '"' || ch === "'") q3 = ch;
+    if (ch === '"' || ch === "'") q4 = ch;
     else if (ch === "(" || ch === "[") depth++;
     else if (ch === ")" || ch === "]") depth--;
     else if (ch === "," && !depth) {
@@ -144126,10 +147391,10 @@ function allIds(pageData) {
 }
 var popupRoot = (p2) => (p2.elements ?? []).find((n) => n.id === p2.id);
 function findPopup(pageData, ref) {
-  const list2 = pageData.popupsList ?? [];
-  const byId = list2.findIndex((p2) => p2.id === ref);
-  if (byId >= 0) return { index: byId, popup: list2[byId] };
-  const named = list2.map((p2, index) => ({ p: p2, index })).filter(({ p: p2 }) => popupRoot(p2)?.title === ref);
+  const list3 = pageData.popupsList ?? [];
+  const byId = list3.findIndex((p2) => p2.id === ref);
+  if (byId >= 0) return { index: byId, popup: list3[byId] };
+  const named = list3.map((p2, index) => ({ p: p2, index })).filter(({ p: p2 }) => popupRoot(p2)?.title === ref);
   if (named.length === 1) return { index: named[0].index, popup: named[0].p };
   return named.length > 1 ? { ambiguous: named.map(({ p: p2 }) => p2.id) } : null;
 }
@@ -144247,15 +147512,15 @@ function typographySlot(which, font, currentText) {
 function upsertCustomFont(pageData, f) {
   const g = pageData.general?.general;
   if (!g) return;
-  const list2 = (g.customFonts ?? []).filter((x) => x.id !== f.id);
-  g.customFonts = [...list2, { name: f.name, url: f.url, id: f.id, format: f.format }];
+  const list3 = (g.customFonts ?? []).filter((x) => x.id !== f.id);
+  g.customFonts = [...list3, { name: f.name, url: f.url, id: f.id, format: f.format }];
 }
 async function resolveCustomFont(gw, locationId, id) {
   const r = await gw.call("GET", `/funnels/custom-fonts?locationId=${encodeURIComponent(locationId)}`);
   if (!r.ok) return { res: r, font: null, count: null };
-  const rows = Array.isArray(r.json?.data) ? r.json.data : Array.isArray(r.json) ? r.json : [];
-  const hit = rows.find((x) => (x._id ?? x.id) === id && x.deleted !== true);
-  return { res: r, count: rows.length, font: hit ? { custom: true, id: hit._id ?? hit.id, name: hit.name, url: hit.url, format: hit.format } : null };
+  const rows2 = Array.isArray(r.json?.data) ? r.json.data : Array.isArray(r.json) ? r.json : [];
+  const hit = rows2.find((x) => (x._id ?? x.id) === id && x.deleted !== true);
+  return { res: r, count: rows2.length, font: hit ? { custom: true, id: hit._id ?? hit.id, name: hit.name, url: hit.url, format: hit.format } : null };
 }
 var PAGE_COLOR_SLOTS = Object.freeze({ textColor: ["--text-color", "var(--black)"], linkColor: ["--link-color", "var(--blue)"] });
 var PALETTE_LABELS = Object.freeze(["transparent", "primary", "secondary", "white", "gray", "black", "red", "orange", "yellow", "green", "teal", "malibu", "indigo", "purple", "pink", "cobalt", "smoke", "overlay", "blue"]);
@@ -144438,7 +147703,7 @@ function removePopup(pageData, o) {
   return { popupId: id, removedNodes: ids.length, pageStylesChanged: keep !== before, remaining: pageData.popupsList.map((p2) => p2.id) };
 }
 function orderPopups(pageData, o) {
-  const list2 = pageData.popupsList ?? [];
+  const list3 = pageData.popupsList ?? [];
   if (!Array.isArray(o.order) || !o.order.length) return { error: "order-popups needs `order`: the popup ids or names, first = highest priority" };
   const picked = [];
   for (const ref of o.order) {
@@ -144448,7 +147713,7 @@ function orderPopups(pageData, o) {
     if (picked.includes(hit.popup.id)) return { error: `${ref} is listed twice` };
     picked.push(hit.popup.id);
   }
-  const next = [...picked.map((id) => list2.find((p2) => p2.id === id)), ...list2.filter((p2) => !picked.includes(p2.id))];
+  const next = [...picked.map((id) => list3.find((p2) => p2.id === id)), ...list3.filter((p2) => !picked.includes(p2.id))];
   pageData.popupsList = next;
   return { order: next.map((p2) => p2.id), names: next.map((p2) => popupRoot(p2)?.title ?? p2.id) };
 }
@@ -145554,11 +148819,11 @@ var count = (v) => {
   return Number.isFinite(n) ? n : void 0;
 };
 function rowsOf(stats) {
-  const rows = /* @__PURE__ */ new Map();
+  const rows2 = /* @__PURE__ */ new Map();
   const add = (row, keyFallback) => {
     const id = row?.pathId ?? row?.id ?? row?.pathid ?? keyFallback;
     if (id === void 0) return;
-    rows.set(String(id), {
+    rows2.set(String(id), {
       entered: count(row?.entered ?? row?.contactsEntered),
       converted: count(row?.converted ?? row?.conversions)
     });
@@ -145568,16 +148833,16 @@ function rowsOf(stats) {
   else if (stats && typeof stats === "object") {
     for (const [k, v] of Object.entries(stats)) if (v && typeof v === "object") add(v, k);
   }
-  return rows;
+  return rows2;
 }
 function rollupAbStats(stats, definitionPaths = [], isExecutedResponse) {
-  const rows = rowsOf(stats);
+  const rows2 = rowsOf(stats);
   const perPath = stats?.abTest?.perPath ?? stats?.perPath ?? {};
   const paths = [];
   const absent = [];
   for (const def of definitionPaths) {
     const id = String(def.id);
-    const row = rows.get(id);
+    const row = rows2.get(id);
     const pp = perPath && typeof perPath === "object" ? perPath[id] : void 0;
     const top = stats && typeof stats === "object" ? stats[id] : void 0;
     const entered = row?.entered ?? count(pp?.entered) ?? (typeof top === "number" ? count(top) : void 0);
@@ -145625,9 +148890,9 @@ function checkHeatMapWindow(fromDate, toDate) {
   }
   return { ok: true };
 }
-function rollupEnrollmentCounts(rows, { workflowIds = null, fromDate, toDate } = {}) {
+function rollupEnrollmentCounts(rows2, { workflowIds = null, fromDate, toDate } = {}) {
   const byId = /* @__PURE__ */ new Map();
-  for (const row of Array.isArray(rows) ? rows : []) {
+  for (const row of Array.isArray(rows2) ? rows2 : []) {
     if (!row || row.workflowId === void 0) continue;
     const n = typeof row.count === "number" && Number.isFinite(row.count) ? row.count : void 0;
     byId.set(String(row.workflowId), n);
@@ -145708,9 +148973,9 @@ var LINKED_ASSET_TYPES = [
 var DESCRIPTION = 'Which workflows use which assets (tags, forms, calendars, pipelines, custom values and so on), by step: POST /workflows/es/linked-assets, the route behind the Workflow Maps page. Pages by searchAfter until the rows reach count; complete:false when the walk stopped short. workflowIds narrows the read (a named workflow comes back even when it uses no asset); forAsset {type, value} keeps only the workflows that use that asset (value matches an id or a name, case-insensitive). includeWorkflowsWithoutAssets (default false, sent explicitly): with false, an unnarrowed read lists only workflows that use at least one asset (measured 2026-11-08: count 998, no asset-less row in the first 200); with true, the route also lists asset-less workflows (count 1774, 63 asset-less rows in the same first 200). So the default answers "what uses what", not "how many workflows": count workflows with list_workflows. Reads only (risk: read). (proof: live 2026-11-08 on GROM Sandbox, 201 for pageLimit 500 and 100; the flag measured both ways, knowledge sniffs/workflows-wf5-2026-11-08/live-wf5-flag-2026-11-08.json; corpus workflow-maps.md, proven-live 2026-09-29.)';
 function usesOf(wf) {
   const out = [];
-  for (const list2 of Object.values(wf?.linkedAssets ?? {})) {
-    if (!Array.isArray(list2)) continue;
-    for (const row of list2) {
+  for (const list3 of Object.values(wf?.linkedAssets ?? {})) {
+    if (!Array.isArray(list3)) continue;
+    for (const row of list3) {
       out.push({ stepId: row.stepId ?? null, stepName: row.name ?? null, docKey: row.docKey ?? null, type: row.type ?? null, values: row.values ?? [] });
     }
   }
@@ -145743,7 +149008,7 @@ function makeLinkedAssetsTools(deps) {
           includeWorkflowsWithoutAssets: args.includeWorkflowsWithoutAssets === true
         };
         if (Array.isArray(args.workflowIds)) base.workflowIds = args.workflowIds;
-        const rows = [];
+        const rows2 = [];
         const seen = /* @__PURE__ */ new Set();
         let count2 = null;
         let searchAfter = void 0;
@@ -145751,26 +149016,26 @@ function makeLinkedAssetsTools(deps) {
           const body2 = searchAfter === void 0 ? base : { ...base, searchAfter };
           const r = await gw.call("POST", ROUTE, body2);
           if (!r.ok) return fromHttp(r.status, r.json);
-          const list2 = Array.isArray(r.json?.workflows) ? r.json.workflows : [];
+          const list3 = Array.isArray(r.json?.workflows) ? r.json.workflows : [];
           if (typeof r.json?.count === "number") count2 = r.json.count;
           let added = 0;
-          for (const wf of list2) {
+          for (const wf of list3) {
             const k = wf?.id ?? JSON.stringify(wf);
             if (!seen.has(k)) {
               seen.add(k);
-              rows.push(wf);
+              rows2.push(wf);
               added += 1;
             }
           }
-          if (count2 !== null && rows.length >= count2) break;
+          if (count2 !== null && rows2.length >= count2) break;
           const next = r.json?.searchAfter;
           if (!Array.isArray(next) || next.length === 0) break;
-          if (list2.length === 0 || added === 0) break;
+          if (list3.length === 0 || added === 0) break;
           searchAfter = next;
         }
-        let workflows = rows.map((wf) => ({ id: wf.id, name: wf.name ?? null, status: wf.status ?? null, parentId: wf.parentId ?? null, uses: usesOf(wf) }));
+        let workflows = rows2.map((wf) => ({ id: wf.id, name: wf.name ?? null, status: wf.status ?? null, parentId: wf.parentId ?? null, uses: usesOf(wf) }));
         if (args.forAsset) workflows = workflows.filter((w) => w.uses.some((u) => matchesAsset(u, args.forAsset)));
-        const complete = count2 !== null && rows.length >= count2;
+        const complete = count2 !== null && rows2.length >= count2;
         return ok({ count: count2, complete, workflows, ...args.forAsset ? { forAsset: args.forAsset } : {} });
       })
     }
@@ -145891,8 +149156,8 @@ function makeW6cTools(deps) {
           return fail(e.code, e.message, "Choose a window of at most 60 days ending after it starts.");
         }
         const gw = handlerDeps.makeGw({ loc: args.locationId, state: handlerDeps.state });
-        const q3 = `locationId=${encodeURIComponent(args.locationId)}&fromDate=${encodeURIComponent(new Date(args.fromDate).toISOString())}&toDate=${encodeURIComponent(new Date(args.toDate).toISOString())}`;
-        const r = await gw.call("GET", `/workflows/logs/enrollment-counts?${q3}`);
+        const q4 = `locationId=${encodeURIComponent(args.locationId)}&fromDate=${encodeURIComponent(new Date(args.fromDate).toISOString())}&toDate=${encodeURIComponent(new Date(args.toDate).toISOString())}`;
+        const r = await gw.call("GET", `/workflows/logs/enrollment-counts?${q4}`);
         if (!r.ok) return fromHttp(r.status, r.json);
         return ok(rollupEnrollmentCounts(r.json, { workflowIds: args.workflowIds ?? null, fromDate: args.fromDate, toDate: args.toDate }));
       })
@@ -145906,9 +149171,9 @@ function makeW6cTools(deps) {
         const gw = handlerDeps.makeGw({ loc: args.locationId, state: handlerDeps.state });
         const r = await gw.call("GET", `/workflow/${encodeURIComponent(args.locationId)}/contact/${encodeURIComponent(args.contactId)}/statuses_v2`);
         if (!r.ok) return fromHttp(r.status, r.json);
-        const rows = r.json?.workflowStatuses ?? [];
+        const rows2 = r.json?.workflowStatuses ?? [];
         const count2 = r.json?.count ?? null;
-        return ok({ count: count2, workflowStatuses: rows, complete: count2 === null ? false : count2 === rows.length });
+        return ok({ count: count2, workflowStatuses: rows2, complete: count2 === null ? false : count2 === rows2.length });
       })
     },
     {
@@ -145967,33 +149232,33 @@ function makeW6cTools(deps) {
       handler: async (args, handlerDeps) => guard2(async () => {
         const gw = handlerDeps.makeGw({ loc: args.locationId, state: handlerDeps.state });
         const limit = Number.isInteger(args.limit) && args.limit > 0 ? args.limit : 100;
-        const rows = [];
+        const rows2 = [];
         const seen = /* @__PURE__ */ new Set();
         let total = null;
         for (let page = 0; page < 100; page++) {
           const skip = page * limit;
-          const q3 = new URLSearchParams({ skip: String(skip), limit: String(limit) });
-          const r = await gw.call("GET", `/workflow/${encodeURIComponent(args.locationId)}/error-notification/list?${q3}`);
+          const q4 = new URLSearchParams({ skip: String(skip), limit: String(limit) });
+          const r = await gw.call("GET", `/workflow/${encodeURIComponent(args.locationId)}/error-notification/list?${q4}`);
           if (!r.ok) return fromHttp(r.status, r.json);
           if (Array.isArray(r.json)) {
-            rows.push(...r.json);
+            rows2.push(...r.json);
             break;
           }
-          const list2 = Array.isArray(r.json?.list) ? r.json.list : [];
+          const list3 = Array.isArray(r.json?.list) ? r.json.list : [];
           if (typeof r.json?.totalCount === "number") total = r.json.totalCount;
           let added = 0;
-          for (const n of list2) {
+          for (const n of list3) {
             const k = n?.id ?? JSON.stringify(n);
             if (!seen.has(k)) {
               seen.add(k);
-              rows.push(n);
+              rows2.push(n);
               added += 1;
             }
           }
-          if (total !== null && rows.length >= total) break;
-          if (list2.length < limit || added === 0) break;
+          if (total !== null && rows2.length >= total) break;
+          if (list3.length < limit || added === 0) break;
         }
-        return ok({ notifications: rows, totalCount: total, complete: total !== null && rows.length >= total });
+        return ok({ notifications: rows2, totalCount: total, complete: total !== null && rows2.length >= total });
       })
     },
     ...makeLinkedAssetsTools(deps)
@@ -146080,7 +149345,7 @@ function compareRenders({ canvas, preview: preview2, live }, { tolerancePx = 2, 
       if (lacking.length) continue;
       const side = (n) => nodesOf[n]?.[id];
       const base = side(names[0]);
-      const record2 = (field, pick3) => diffs.push({ width: w, nodeId: id, field, canvas: pick3(side("canvas")), preview: pick3(side("preview")), live: pick3(side("live")) });
+      const record2 = (field, pick6) => diffs.push({ width: w, nodeId: id, field, canvas: pick6(side("canvas")), preview: pick6(side("preview")), live: pick6(side("live")) });
       for (const f of NUM) {
         if (f === "x" && base.text) continue;
         const vals = names.map((n) => side(n)[f]);
@@ -146153,7 +149418,7 @@ function compareStructure(canvas, live, { tolerancePx = 2, chromeIds = BUILDER_C
     if (STYLE_KEYS.some((k) => a.styles?.[k] !== b.styles?.[k])) editorStyles++;
   }
   failures.push(...verticalGaps(c, l, shared, tolerancePx));
-  const order = (n) => shared.slice().sort((p2, q3) => n[p2].y - n[q3].y || n[p2].x - n[q3].x).join("|");
+  const order = (n) => shared.slice().sort((p2, q4) => n[p2].y - n[q4].y || n[p2].x - n[q4].x).join("|");
   if (order(c) !== order(l)) failures.push({ kind: "order", canvas: order(c), live: order(l) });
   return { verdict: failures.length ? "differs" : "match", failures, expected: { builderChrome, widgetInternal: [...internal].sort(), horizontal, editorStyles }, shared: shared.length };
 }
@@ -146683,11 +149948,11 @@ var Members = class {
    * Sends an invite email ONLY — does not create a user and grants no access.
    */
   invite(emails) {
-    const list2 = Array.isArray(emails) ? emails : [emails];
+    const list3 = Array.isArray(emails) ? emails : [emails];
     return this.req(
       "POST",
       `${SERVICES}/clientclub/${this.loc}/users/invite`,
-      { locationId: this.loc, email: list2 }
+      { locationId: this.loc, email: list3 }
     );
   }
   /**
@@ -146696,10 +149961,10 @@ var Members = class {
    * If the user never set a password the link lands on /set-password, not a session.
    */
   async magicLink(emails, { sendEmail = false } = {}) {
-    const list2 = Array.isArray(emails) ? emails : [emails];
+    const list3 = Array.isArray(emails) ? emails : [emails];
     const res = await this.req("POST", `${SERVICES}/clientclub/${this.loc}/tokens/send-magic-link`, {
       locationId: this.loc,
-      email: list2,
+      email: list3,
       sendEmail,
       showMagicLink: true,
       source: "clientportal_builder_v1"
@@ -146794,14 +150059,14 @@ var Members = class {
   async waitForEnrollment(productId, { timeoutMs = 2e4, intervalMs = 2e3, expectContactIds = null } = {}) {
     const want = Array.isArray(expectContactIds) ? [...new Set(expectContactIds.map(String))] : null;
     const deadline = Date.now() + timeoutMs;
-    let rows = [];
+    let rows2 = [];
     while (Date.now() < deadline) {
-      rows = await this.productProgress(productId);
-      if (!Array.isArray(rows)) rows = [];
-      if (want ? want.every((id) => rows.some((r) => String(r?.contactId) === id)) : rows.length > 0) return rows;
+      rows2 = await this.productProgress(productId);
+      if (!Array.isArray(rows2)) rows2 = [];
+      if (want ? want.every((id) => rows2.some((r) => String(r?.contactId) === id)) : rows2.length > 0) return rows2;
       await new Promise((r) => setTimeout(r, intervalMs));
     }
-    const missing = want ? want.filter((id) => !rows.some((r) => String(r?.contactId) === id)) : [];
+    const missing = want ? want.filter((id) => !rows2.some((r) => String(r?.contactId) === id)) : [];
     throw new Error(want ? `enrollment did not appear for product ${productId} within ${timeoutMs}ms \u2014 ${missing.length} of ${want.length} contact(s) still absent from user-progress: ${missing.join(", ")}` : `enrollment did not appear for product ${productId} within ${timeoutMs}ms`);
   }
 };
@@ -146833,77 +150098,77 @@ function validateQuestions(add) {
   if (!Array.isArray(add) || add.length === 0) throw new Error("edit_quiz_questions refused: add needs at least one question");
   const problems = [];
   const seen = /* @__PURE__ */ new Set();
-  add.forEach((q3, i) => {
+  add.forEach((q4, i) => {
     const label2 = `question ${i + 1}`;
-    const title = String(q3?.title ?? "").trim();
+    const title = String(q4?.title ?? "").trim();
     if (!title) problems.push(`${label2}: title is empty`);
     const key = title.toLowerCase();
     if (title && seen.has(key)) problems.push(`${label2}: duplicate question text in this batch ("${title}")`);
     seen.add(key);
-    const options = Array.isArray(q3?.options) ? q3.options : [];
+    const options = Array.isArray(q4?.options) ? q4.options : [];
     if (options.length < 2) problems.push(`${label2}: needs at least two options`);
     const correct = options.filter((o) => o?.isCorrect).length;
-    const type = q3?.questionType || "single";
+    const type = q4?.questionType || "single";
     if (type === "single" && correct !== 1) problems.push(`${label2}: a single-choice question needs exactly one correct option`);
     if (type === "multiple" && correct < 1) problems.push(`${label2}: a multiple-choice question needs at least one correct option`);
   });
   if (problems.length) throw new Error(`edit_quiz_questions refused, nothing was sent: ${problems.join("; ")}`);
   return add;
 }
-function storedQuestionForPost(q3) {
-  if (typeof q3?.title !== "string" || !q3.title.trim()) {
+function storedQuestionForPost(q4) {
+  if (typeof q4?.title !== "string" || !q4.title.trim()) {
     throw new Error("edit_quiz_questions refused, nothing was sent: a stored question has no readable title");
   }
-  const label2 = `stored question "${q3.title}"`;
-  if (!("explanation" in q3)) {
+  const label2 = `stored question "${q4.title}"`;
+  if (!("explanation" in q4)) {
     throw new Error(`edit_quiz_questions refused, nothing was sent: ${label2} has no explanation field in the read, so its full content cannot be re-posted`);
   }
-  const options = Array.isArray(q3.options) ? [...q3.options].sort((a, b) => (a?.sequence ?? 0) - (b?.sequence ?? 0)) : [];
+  const options = Array.isArray(q4.options) ? [...q4.options].sort((a, b) => (a?.sequence ?? 0) - (b?.sequence ?? 0)) : [];
   const readable = options.length >= 2 && options.every((o) => typeof o?.statement === "string" && o.statement.trim() && typeof o?.isCorrect === "boolean");
   if (!readable) {
     throw new Error(`edit_quiz_questions refused, nothing was sent: ${label2}: option text cannot be read, so re-posting the set would lose it`);
   }
   return {
-    id: q3.id ?? null,
-    title: q3.title,
-    questionType: q3.questionType || "single",
-    explanation: q3.explanation ?? null,
+    id: q4.id ?? null,
+    title: q4.title,
+    questionType: q4.questionType || "single",
+    explanation: q4.explanation ?? null,
     options: options.map((o, j) => ({ sequence: j + 1, isCorrect: o.isCorrect, statement: o.statement }))
   };
 }
 function mergeQuestions(stored, { add = [] } = {}) {
   const kept = (stored ?? []).map(storedQuestionForPost);
-  const added = add.map((q3) => ({
+  const added = add.map((q4) => ({
     id: null,
-    title: q3.title,
-    questionType: q3.questionType || "single",
-    explanation: q3.explanation ?? null,
-    options: (q3.options || []).map((o, j) => ({ sequence: j + 1, isCorrect: !!o.isCorrect, statement: o.statement }))
+    title: q4.title,
+    questionType: q4.questionType || "single",
+    explanation: q4.explanation ?? null,
+    options: (q4.options || []).map((o, j) => ({ sequence: j + 1, isCorrect: !!o.isCorrect, statement: o.statement }))
   }));
-  return [...kept, ...added].map((q3, i) => ({ ...q3, sequenceNumber: i + 1 }));
+  return [...kept, ...added].map((q4, i) => ({ ...q4, sequenceNumber: i + 1 }));
 }
-function quizContentKey(q3) {
+function quizContentKey(q4) {
   return JSON.stringify({
-    title: String(q3?.title ?? ""),
-    questionType: q3?.questionType || "single",
-    explanation: q3?.explanation ?? null,
-    options: [...q3?.options || []].sort((a, b) => (a?.sequence ?? 0) - (b?.sequence ?? 0)).map((o) => [o?.statement ?? null, o?.isCorrect === true])
+    title: String(q4?.title ?? ""),
+    questionType: q4?.questionType || "single",
+    explanation: q4?.explanation ?? null,
+    options: [...q4?.options || []].sort((a, b) => (a?.sequence ?? 0) - (b?.sequence ?? 0)).map((o) => [o?.statement ?? null, o?.isCorrect === true])
   });
 }
 function compareQuizContent(expected, actual, { storedCount = 0 } = {}) {
-  const list2 = Array.isArray(actual) ? actual : [];
+  const list3 = Array.isArray(actual) ? actual : [];
   const expectedKeys = expected.map(quizContentKey);
-  const remaining = list2.map(quizContentKey);
+  const remaining = list3.map(quizContentKey);
   const match = expectedKeys.length === remaining.length && [...expectedKeys].sort().every((k, i) => k === [...remaining].sort()[i]);
   const kept = [];
   const missing = [];
-  expected.forEach((q3, i) => {
+  expected.forEach((q4, i) => {
     const at = remaining.indexOf(expectedKeys[i]);
     if (at >= 0) {
       remaining.splice(at, 1);
-      if (i < storedCount) kept.push(q3.title);
+      if (i < storedCount) kept.push(q4.title);
     } else {
-      missing.push(q3.title);
+      missing.push(q4.title);
     }
   });
   const unexpected = remaining.map((k) => JSON.parse(k).title);
@@ -146940,13 +150205,13 @@ var Assessments = class {
    * @param {Array<{title,questionType,explanation?,options:Array<{statement,isCorrect}>}>} questions
    */
   addQuestions(quizId, questions) {
-    const payload = questions.map((q3, i) => ({
+    const payload = questions.map((q4, i) => ({
       quizId,
-      title: q3.title,
-      questionType: q3.questionType || "single",
-      sequenceNumber: q3.sequenceNumber ?? i + 1,
-      explanation: q3.explanation ?? null,
-      options: (q3.options || []).map((o, j) => ({
+      title: q4.title,
+      questionType: q4.questionType || "single",
+      sequenceNumber: q4.sequenceNumber ?? i + 1,
+      explanation: q4.explanation ?? null,
+      options: (q4.options || []).map((o, j) => ({
         sequence: o.sequence ?? j + 1,
         isCorrect: !!o.isCorrect,
         statement: o.statement
@@ -147007,14 +150272,14 @@ function isSafeId(value) {
 var PROGRESS_PAGE = 50;
 var PROGRESS_MAX_PAGES = 40;
 async function allProgressRows(members, productId) {
-  const rows = [];
+  const rows2 = [];
   for (let page = 1; page <= PROGRESS_MAX_PAGES; page += 1) {
     const got = await members.productProgress(productId, { pageLimit: PROGRESS_PAGE, pageNumber: page });
-    if (!Array.isArray(got)) return { rows, complete: false };
-    rows.push(...got);
-    if (got.length < PROGRESS_PAGE) return { rows, complete: true };
+    if (!Array.isArray(got)) return { rows: rows2, complete: false };
+    rows2.push(...got);
+    if (got.length < PROGRESS_PAGE) return { rows: rows2, complete: true };
   }
-  return { rows, complete: false };
+  return { rows: rows2, complete: false };
 }
 function normaliseTree(rawCategories, productId = null) {
   const categories = Array.isArray(rawCategories) ? rawCategories : [];
@@ -147060,7 +150325,7 @@ function makeCourseTools(deps) {
         const api = new GhlMembershipsApi({ gw });
         const members = new Members(api);
         const email3 = args.email ?? "";
-        const rows = [];
+        const rows2 = [];
         let pages = 0;
         let complete = false;
         let failure2 = null;
@@ -147077,13 +150342,13 @@ function makeCourseTools(deps) {
             break;
           }
           pages += 1;
-          rows.push(...got);
+          rows2.push(...got);
           if (got.length < PROGRESS_PAGE) {
             complete = true;
             break;
           }
         }
-        const perStudent = rows.map((row) => ({
+        const perStudent = rows2.map((row) => ({
           contactId: row?.contactId ?? null,
           email: row?.userEmail ?? null,
           percent: typeof row?.completedPercentage === "number" ? row.completedPercentage : null,
@@ -147144,8 +150409,8 @@ function makeCourseTools(deps) {
         const productId = offer?.products?.[0]?.id ?? offer?.productIds?.[0] ?? null;
         if (!isSafeId(productId)) throw new Error("set_course_access: the offer names no usable product, so membership cannot be read; nothing was sent");
         const readMembers = async () => {
-          const { rows, complete } = await allProgressRows(members, productId);
-          return { member: rows.some((row) => String(row?.contactId) === String(args.contactId)), complete };
+          const { rows: rows2, complete } = await allProgressRows(members, productId);
+          return { member: rows2.some((row) => String(row?.contactId) === String(args.contactId)), complete };
         };
         const start = await readMembers();
         if (!start.complete) return ok({ outcome: "unverified", reason: "the membership list could not be read in full before the change; nothing was sent" });
@@ -147217,13 +150482,13 @@ function makeCourseTools(deps) {
         const before = await assess.getQuizQuestions(args.quizId);
         if (!Array.isArray(before)) throw new Error("edit_quiz_questions: the quiz could not be read as a question list; nothing was sent");
         const expected = mergeQuestions(before, { add: args.add });
-        const summary = (list2) => ({ count: list2.length, ids: list2.map((q3) => q3.id ?? null), titles: list2.map((q3) => q3.title) });
+        const summary = (list3) => ({ count: list3.length, ids: list3.map((q4) => q4.id ?? null), titles: list3.map((q4) => q4.title) });
         if (!args.confirm) {
           return ok({
             preview: true,
             quizId: args.quizId,
             before: summary(before),
-            adds: args.add.map((q3) => q3.title),
+            adds: args.add.map((q4) => q4.title),
             willRepost: before.length,
             expectedAfter: expected.length,
             sends: false,
@@ -147253,7 +150518,7 @@ function makeCourseTools(deps) {
           quizId: args.quizId,
           before: summary(before),
           after: listed ? summary(after) : null,
-          added: args.add.map((q3) => q3.title),
+          added: args.add.map((q4) => q4.title),
           kept: check2.kept,
           missing: check2.missing,
           unexpected: check2.unexpected,
@@ -147942,19 +151207,19 @@ function checkIds(args, ...names) {
 async function listColors(gw, loc) {
   const r = await gw.call("GET", `/brand-boards/custom-colors/${loc}`);
   if (!r.ok) return { error: fromHttp(r.status, r.json) };
-  const rows = rowsOf2(r.json, COLOR_KEYS);
-  if (!rows) return { error: fail(CODES.ENGINE_ABORT, "the custom color list answered with no recognisable array.", "Nothing was concluded; retry.") };
-  return { rows };
+  const rows2 = rowsOf2(r.json, COLOR_KEYS);
+  if (!rows2) return { error: fail(CODES.ENGINE_ABORT, "the custom color list answered with no recognisable array.", "Nothing was concluded; retry.") };
+  return { rows: rows2 };
 }
 async function listFonts(gw, loc) {
   const r = await gw.call("GET", `/brand-boards/custom-fonts/${loc}`);
   if (!r.ok) return { error: fromHttp(r.status, r.json) };
-  const rows = rowsOf2(r.json, FONT_KEYS);
-  if (!rows) return { error: fail(CODES.ENGINE_ABORT, "the custom font list answered with no recognisable array.", "Nothing was concluded; retry.") };
-  return { rows };
+  const rows2 = rowsOf2(r.json, FONT_KEYS);
+  if (!rows2) return { error: fail(CODES.ENGINE_ABORT, "the custom font list answered with no recognisable array.", "Nothing was concluded; retry.") };
+  return { rows: rows2 };
 }
-function proveTarget(rows, id, expectedName, idOf5) {
-  const byId = rows.filter((r) => idOf5(r) === id);
+function proveTarget(rows2, id, expectedName, idOf6) {
+  const byId = rows2.filter((r) => idOf6(r) === id);
   if (byId.length !== 1) return `${byId.length} rows carry that id`;
   if (expectedName !== void 0 && byId[0].name !== expectedName) return "the stored name does not match expectedName";
   return null;
@@ -147971,9 +151236,9 @@ function makeBrandKitTools(deps) {
       handler: async (args, h) => guard2(async () => {
         const bad = checkIds(args);
         if (bad) return bad;
-        const { rows, error: error51 } = await listColors(gwFor(args, h), args.locationId);
+        const { rows: rows2, error: error51 } = await listColors(gwFor(args, h), args.locationId);
         if (error51) return error51;
-        return ok({ count: rows.length, colors: rows.map(colorRow) });
+        return ok({ count: rows2.length, colors: rows2.map(colorRow) });
       }, args)
     },
     {
@@ -147993,9 +151258,9 @@ function makeBrandKitTools(deps) {
         const c = await gw.call("POST", "/brand-boards/custom-colors/", body2);
         if (!c.ok) return fromHttp(c.status, c.json);
         const id = colorId(c.json?.customColor ?? c.json?.data ?? c.json);
-        const { rows, error: error51 } = await listColors(gw, args.locationId);
+        const { rows: rows2, error: error51 } = await listColors(gw, args.locationId);
         if (error51) return error51;
-        const row = rows.find((r) => colorId(r) === id);
+        const row = rows2.find((r) => colorId(r) === id);
         return ok({ outcome: row ? "created" : "unconfirmed", color: row ? colorRow(row) : null, httpStatus: c.status });
       }, args)
     },
@@ -148086,9 +151351,9 @@ function makeBrandKitTools(deps) {
       handler: async (args, h) => guard2(async () => {
         const bad = checkIds(args);
         if (bad) return bad;
-        const { rows, error: error51 } = await listFonts(gwFor(args, h), args.locationId);
+        const { rows: rows2, error: error51 } = await listFonts(gwFor(args, h), args.locationId);
         if (error51) return error51;
-        return ok({ count: rows.length, fonts: rows.map(fontRow) });
+        return ok({ count: rows2.length, fonts: rows2.map(fontRow) });
       }, args)
     },
     {
@@ -148171,7 +151436,7 @@ function checkIds2(args, ...names) {
   return null;
 }
 async function pageAll(gw, base, key) {
-  const rows = [];
+  const rows2 = [];
   let count2 = null;
   let done = false;
   for (let p2 = 0; p2 < MAX_PAGES2 && !done; p2++) {
@@ -148181,15 +151446,15 @@ async function pageAll(gw, base, key) {
     if (!Array.isArray(got)) return { error: fail(CODES.ENGINE_ABORT, `the ${key} list answered with no array.`, "Nothing was concluded; retry.") };
     count2 = Number(r.json?.count ?? r.json?.data?.count ?? NaN);
     if (!Number.isFinite(count2)) return { error: fail(CODES.ENGINE_ABORT, `the ${key} list answered with no count.`, "Nothing was concluded; retry.") };
-    rows.push(...got);
-    done = got.length < PAGE || rows.length >= count2;
+    rows2.push(...got);
+    done = got.length < PAGE || rows2.length >= count2;
   }
   if (!done) return { error: fail(CODES.ENGINE_ABORT, `the ${key} list did not end within ${MAX_PAGES2} pages.`, "Nothing was concluded.") };
-  if (rows.length !== count2) return { error: fail(CODES.ENGINE_ABORT, `read ${rows.length} rows but the list says ${count2}.`, "Nothing was concluded; retry.") };
-  return { rows, count: rows.length };
+  if (rows2.length !== count2) return { error: fail(CODES.ENGINE_ABORT, `read ${rows2.length} rows but the list says ${count2}.`, "Nothing was concluded; retry.") };
+  return { rows: rows2, count: rows2.length };
 }
 async function listSites(gw, loc) {
-  const rows = [];
+  const rows2 = [];
   const seen = /* @__PURE__ */ new Set();
   let count2 = null;
   for (let p2 = 0; p2 < MAX_PAGES2; p2++) {
@@ -148202,17 +151467,17 @@ async function listSites(gw, loc) {
       if (seen.has(idOf(x))) return { error: fail(CODES.ENGINE_ABORT, "the blog list repeated a site across pages (skip not honoured).", "Nothing was concluded.") };
       seen.add(idOf(x));
     }
-    rows.push(...got);
-    if (rows.length >= count2 || got.length < SITE_PAGE) break;
+    rows2.push(...got);
+    if (rows2.length >= count2 || got.length < SITE_PAGE) break;
     if (p2 === MAX_PAGES2 - 1) return { error: fail(CODES.ENGINE_ABORT, `the blog list did not end within ${MAX_PAGES2} pages.`, "Nothing was concluded.") };
   }
-  if (rows.length !== count2) return { error: fail(CODES.ENGINE_ABORT, `read ${rows.length} sites but the list says ${count2}.`, "Nothing was concluded; retry.") };
-  return { rows };
+  if (rows2.length !== count2) return { error: fail(CODES.ENGINE_ABORT, `read ${rows2.length} sites but the list says ${count2}.`, "Nothing was concluded; retry.") };
+  return { rows: rows2 };
 }
 async function siteRefusal(gw, loc, blogId) {
-  const { rows, error: error51 } = await listSites(gw, loc);
+  const { rows: rows2, error: error51 } = await listSites(gw, loc);
   if (error51) return error51;
-  if (!rows.some((s) => idOf(s) === blogId)) return fail(CODES.VALIDATION_FAILED, "refused: that blog site is not on this sub-account", "Nothing was sent. Take blogId from list_blogs on this sub-account.");
+  if (!rows2.some((s) => idOf(s) === blogId)) return fail(CODES.VALIDATION_FAILED, "refused: that blog site is not on this sub-account", "Nothing was sent. Take blogId from list_blogs on this sub-account.");
   return null;
 }
 var listTax = (gw, loc, kind) => pageAll(gw, `/blogs/${KINDS2[kind].path}?locationId=${loc}`, KINDS2[kind].key);
@@ -148226,12 +151491,12 @@ async function readPost(gw, loc, id) {
   if (p2.locationId !== loc) return { error: fail(CODES.VALIDATION_FAILED, "refused: that post does not belong to this sub-account (its read names another location, or none)", "Take the id from list_blog_posts on this sub-account.") };
   return { post: p2 };
 }
-function proveTarget2(rows, id, expectedName, nameOf2, loc) {
-  const byId = rows.filter((r) => idOf(r) === id);
+function proveTarget2(rows2, id, expectedName, nameOf2, loc) {
+  const byId = rows2.filter((r) => idOf(r) === id);
   if (byId.length !== 1) return `${byId.length} rows carry that id`;
   if (byId[0].locationId !== loc) return "that row does not belong to this sub-account (it names another location, or none)";
   if (nameOf2(byId[0]) !== expectedName) return "the stored name does not match expectedName";
-  if (rows.filter((r) => nameOf2(r) === expectedName).length !== 1) return "that name is on more than one row";
+  if (rows2.filter((r) => nameOf2(r) === expectedName).length !== 1) return "that name is on more than one row";
   return null;
 }
 function editorBody(post, changes) {
@@ -148296,9 +151561,9 @@ function makeBlogTools(deps) {
         const gw = gwFor(args, h);
         const offSite = await siteRefusal(gw, args.locationId, args.blogId);
         if (offSite) return offSite;
-        const { rows, error: error51 } = await listPosts(gw, args.locationId, args.blogId);
+        const { rows: rows2, error: error51 } = await listPosts(gw, args.locationId, args.blogId);
         if (error51) return error51;
-        return ok({ count: rows.length, posts: rows.map(postRow) });
+        return ok({ count: rows2.length, posts: rows2.map(postRow) });
       }, args)
     },
     {
@@ -148336,9 +151601,9 @@ function makeBlogTools(deps) {
       handler: async (args, h) => guard2(async () => {
         const bad = checkIds2(args);
         if (bad) return bad;
-        const { rows, error: error51 } = await listTax(gwFor(args, h), args.locationId, args.kind);
+        const { rows: rows2, error: error51 } = await listTax(gwFor(args, h), args.locationId, args.kind);
         if (error51) return error51;
-        return ok({ kind: args.kind, count: rows.length, rows: rows.map((r) => taxRow(args.kind, r)) });
+        return ok({ kind: args.kind, count: rows2.length, rows: rows2.map((r) => taxRow(args.kind, r)) });
       }, args)
     },
     {
@@ -148448,9 +151713,9 @@ function makeBlogTools(deps) {
         const gw = gwFor(args, h);
         const pre = await provePost(gw, args);
         if (pre.refusal) return pre.refusal;
-        const list2 = await listPosts(gw, args.locationId, pre.post.blogId);
-        if (list2.error) return list2.error;
-        const others = list2.rows.filter((r) => r.title === args.expectedName && idOf(r) !== args.postId);
+        const list3 = await listPosts(gw, args.locationId, pre.post.blogId);
+        if (list3.error) return list3.error;
+        const others = list3.rows.filter((r) => r.title === args.expectedName && idOf(r) !== args.postId);
         if (others.length) return fail(CODES.VALIDATION_FAILED, "refused: that title is on another post too", "Nothing was sent.");
         if (!args.confirm) return ok({ preview: true, target: postRow(pre.post), note: "Preview only. Confirm to delete." });
         const d = await gw.call("DELETE", `/blogs/posts/${args.locationId}/${args.postId}`);
@@ -148606,11 +151871,11 @@ function checkIds3(args, ...names) {
 var needName = (v, what) => typeof v === "string" && v.trim() !== "" ? null : fail(CODES.VALIDATION_FAILED, `${what} must be a non-empty string`, `Pass ${what}.`);
 var preview = (msg, data2) => ({ ...fail(CODES.CONFIRM_REQUIRED, `${msg} preview is ready; no write was sent.`, "Review data.preview, then repeat with confirm:true."), data: { preview: data2 } });
 var failWith = (f, data2) => ({ ...f, data: data2 });
-function proveTarget3(rows, id, expectedName, nameOf2 = (r) => r?.name) {
-  const byId = rows.filter((r) => idOf2(r) === id);
+function proveTarget3(rows2, id, expectedName, nameOf2 = (r) => r?.name) {
+  const byId = rows2.filter((r) => idOf2(r) === id);
   if (byId.length !== 1) return `${byId.length} rows carry that id`;
   if (nameOf2(byId[0]) !== expectedName) return "the stored name does not match expectedName";
-  if (rows.filter((r) => nameOf2(r) === expectedName).length !== 1) return "that name is on more than one row";
+  if (rows2.filter((r) => nameOf2(r) === expectedName).length !== 1) return "that name is on more than one row";
   return null;
 }
 async function settle(read, done, sleep) {
@@ -148663,9 +151928,9 @@ function makePlatformTools(deps) {
   const listKind = async (gw, loc, kind) => {
     const r = await gw.call("GET", `/locations/${loc}/${KINDS3[kind].path}`);
     if (!r.ok) return { error: fromHttp(r.status, r.json) };
-    const rows = r.json?.[KINDS3[kind].path];
-    if (!Array.isArray(rows)) return { error: fail(CODES.ENGINE_ABORT, `the ${KINDS3[kind].label} list answered with no ${KINDS3[kind].path} array.`, "Nothing was concluded; retry.") };
-    return { rows };
+    const rows2 = r.json?.[KINDS3[kind].path];
+    if (!Array.isArray(rows2)) return { error: fail(CODES.ENGINE_ABORT, `the ${KINDS3[kind].label} list answered with no ${KINDS3[kind].path} array.`, "Nothing was concluded; retry.") };
+    return { rows: rows2 };
   };
   const manage = (kind, bodyOf, normalize = (s) => s) => async (args, h) => {
     const K = KINDS3[kind];
@@ -148674,15 +151939,15 @@ function makePlatformTools(deps) {
     const gw = svc(args, h);
     const loc = args.locationId;
     const sleep = sleepOf(h);
-    const list2 = await listKind(gw, loc, kind);
-    if (list2.error) return list2.error;
+    const list3 = await listKind(gw, loc, kind);
+    if (list3.error) return list3.error;
     if (args.action === "create") {
       const nb2 = needName(args.name, "name");
       if (nb2) return nb2;
       const name = normalize(args.name);
       const body2 = bodyOf(args, name);
       if (body2.error) return body2.error;
-      const clash = list2.rows.find((r) => r?.name === name);
+      const clash = list3.rows.find((r) => r?.name === name);
       const pv2 = { action: "create", body: body2, ...clash ? { alreadyExists: { id: idOf2(clash), name } } : {} };
       if (clash) return failWith(fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${name}' already exists (id ${idOf2(clash)})`, "Reuse it or pick another name. Nothing was written."), { preview: pv2 });
       if (args.confirm !== true) return preview(`${K.label} create`, pv2);
@@ -148691,7 +151956,7 @@ function makePlatformTools(deps) {
       const ent = cr.json?.[K.one] ?? cr.json;
       const id = idOf2(ent);
       if (!id) return failWith(fail(CODES.ENGINE_ABORT, "the create answered without an id.", "Check the list before retrying; do not re-send blindly."), { response: cr.json });
-      const back2 = await settle(() => listKind(gw, loc, kind), (rows) => rows.some((r) => idOf2(r) === id && r?.name === name), sleep);
+      const back2 = await settle(() => listKind(gw, loc, kind), (rows2) => rows2.some((r) => idOf2(r) === id && r?.name === name), sleep);
       if (back2.error) return back2.error;
       if (!back2.settled) return failWith(fail(CODES.ENGINE_ABORT, `created ${id} but it is not in the list after ${back2.reads} reads (accepted is not applied).`, "Read the list again before acting on it."), { id, name });
       return ok({ action: "create", id, name, readBacks: back2.reads });
@@ -148699,19 +151964,19 @@ function makePlatformTools(deps) {
     const nb = needName(args.expectedName, "expectedName");
     if (nb) return nb;
     if (!args.id) return fail(CODES.VALIDATION_FAILED, "id is required for update and delete", "Take it from the list.");
-    const why = proveTarget3(list2.rows, args.id, args.expectedName);
+    const why = proveTarget3(list3.rows, args.id, args.expectedName);
     if (why) return fail(CODES.VALIDATION_FAILED, `target not proven: ${why}`, "Pass the exact id and current name from the list. Nothing was written.");
     if (args.action === "update") {
       const set2 = bodyOf(args, args.name === void 0 ? void 0 : normalize(args.name), true);
       if (set2.error) return set2.error;
       if (!Object.keys(set2).length) return fail(CODES.VALIDATION_FAILED, "nothing to change", "Pass name (and value for a custom value).");
-      if (set2.name !== void 0 && set2.name !== args.expectedName && list2.rows.some((r) => r?.name === set2.name)) return fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${set2.name}' already exists`, "Pick another name. Nothing was written.");
-      const pv2 = { action: "update", id: args.id, from: Object.fromEntries(Object.keys(set2).map((k) => [k, list2.rows.find((r) => idOf2(r) === args.id)?.[k]])), to: set2 };
+      if (set2.name !== void 0 && set2.name !== args.expectedName && list3.rows.some((r) => r?.name === set2.name)) return fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${set2.name}' already exists`, "Pick another name. Nothing was written.");
+      const pv2 = { action: "update", id: args.id, from: Object.fromEntries(Object.keys(set2).map((k) => [k, list3.rows.find((r) => idOf2(r) === args.id)?.[k]])), to: set2 };
       if (args.confirm !== true) return preview(`${K.label} update`, pv2);
       const put = await gw.call("PUT", `/locations/${loc}/${K.path}/${args.id}`, set2);
       if (!put.ok) return fromHttp(put.status, put.json);
-      const back2 = await settle(() => listKind(gw, loc, kind), (rows) => {
-        const row = rows.find((r) => idOf2(r) === args.id);
+      const back2 = await settle(() => listKind(gw, loc, kind), (rows2) => {
+        const row = rows2.find((r) => idOf2(r) === args.id);
         return !!row && Object.entries(set2).every(([k, v]) => row[k] === v);
       }, sleep);
       if (back2.error) return back2.error;
@@ -148723,7 +151988,7 @@ function makePlatformTools(deps) {
     if (args.confirm !== true) return preview(`${K.label} delete`, pv);
     const del = await gw.call("DELETE", `/locations/${loc}/${K.path}/${args.id}`);
     if (!del.ok) return fromHttp(del.status, del.json);
-    const back = await settle(() => listKind(gw, loc, kind), (rows) => !rows.some((r) => idOf2(r) === args.id), sleep);
+    const back = await settle(() => listKind(gw, loc, kind), (rows2) => !rows2.some((r) => idOf2(r) === args.id), sleep);
     if (back.error) return back.error;
     if (!back.settled) return failWith(fail(CODES.ENGINE_ABORT, `the delete answered ${del.status} but the row is still listed after ${back.reads} reads.`, "Read the list later; never re-send the DELETE blindly."), { id: args.id });
     return ok({ action: "delete", id: args.id, gone: true, readBacks: back.reads });
@@ -148755,20 +152020,20 @@ function makePlatformTools(deps) {
     const gw = be(args, h);
     const loc = args.locationId;
     const sleep = sleepOf(h);
-    const list2 = await listFolders2(gw, loc);
-    if (list2.error) return list2.error;
+    const list3 = await listFolders2(gw, loc);
+    if (list3.error) return list3.error;
     if (args.action === "create") {
       const nb2 = needName(args.name, "name");
       if (nb2) return nb2;
       const body2 = { name: args.name, documentType: "folder" };
-      const clash = list2.rows.find((r) => r?.name === args.name);
+      const clash = list3.rows.find((r) => r?.name === args.name);
       if (clash) return failWith(fail(CODES.VALIDATION_FAILED, `a value folder named '${args.name}' already exists (id ${idOf2(clash)})`, "Reuse it. Nothing was written."), { preview: { action: "create", body: body2 } });
       if (args.confirm !== true) return preview("value folder create", { action: "create", body: body2 });
       const cr = await gw.call("POST", `/locations/${loc}/customValues`, body2, { base: BACKEND5 });
       if (!cr.ok) return fromHttp(cr.status, cr.json);
       const id = idOf2(cr.json?.customValue ?? cr.json);
       if (!id) return failWith(fail(CODES.ENGINE_ABORT, "the folder create answered without an id.", "Check the folder list before retrying."), { response: cr.json });
-      const back2 = await settle(() => listFolders2(gw, loc), (rows) => rows.some((r) => idOf2(r) === id && r?.name === args.name), sleep);
+      const back2 = await settle(() => listFolders2(gw, loc), (rows2) => rows2.some((r) => idOf2(r) === id && r?.name === args.name), sleep);
       if (back2.error) return back2.error;
       if (!back2.settled) return failWith(fail(CODES.ENGINE_ABORT, `created folder ${id} but the folder search does not list it after ${back2.reads} reads.`, "Read it again before acting."), { id });
       return ok({ action: "create", kind: "folder", id, name: args.name, readBacks: back2.reads });
@@ -148777,12 +152042,12 @@ function makePlatformTools(deps) {
     const nb = needName(args.expectedName, "expectedName");
     if (nb) return nb;
     if (!args.id) return fail(CODES.VALIDATION_FAILED, "id is required for delete", "Take it from the folder search.");
-    const why = proveTarget3(list2.rows, args.id, args.expectedName);
+    const why = proveTarget3(list3.rows, args.id, args.expectedName);
     if (why) return fail(CODES.VALIDATION_FAILED, `target not proven: ${why}`, "Nothing was written.");
     if (args.confirm !== true) return preview("value folder delete", { action: "delete", id: args.id, name: args.expectedName });
     const del = await gw.call("DELETE", `/locations/${loc}/customValues/${args.id}`, void 0, { base: BACKEND5 });
     if (!del.ok) return fromHttp(del.status, del.json);
-    const back = await settle(() => listFolders2(gw, loc), (rows) => !rows.some((r) => idOf2(r) === args.id), sleep);
+    const back = await settle(() => listFolders2(gw, loc), (rows2) => !rows2.some((r) => idOf2(r) === args.id), sleep);
     if (back.error) return back.error;
     if (!back.settled) return failWith(fail(CODES.ENGINE_ABORT, `the folder delete answered ${del.status} but it is still listed after ${back.reads} reads.`, "Read later; never re-send the DELETE blindly."), { id: args.id });
     return ok({ action: "delete", kind: "folder", id: args.id, gone: true, readBacks: back.reads });
@@ -148800,9 +152065,9 @@ function makePlatformTools(deps) {
         if (bad) return bad;
         const r = await be(args, h).call("POST", `/locations/${args.locationId}/tasks/search`, { limit: args.limit ?? 10, skip: args.skip ?? 0 }, { base: BACKEND5 });
         if (!r.ok) return fromHttp(r.status, r.json);
-        const rows = r.json?.tasks;
-        if (!Array.isArray(rows)) return fail(CODES.ENGINE_ABORT, "the task search answered with no tasks array.", "Nothing was concluded; retry.");
-        return ok({ count: rows.length, skip: args.skip ?? 0, tasks: rows.map((t) => ({ id: idOf2(t), title: t.title, status: t.status, completed: t.completed, dueDate: t.dueDate, assignedTo: t.assignedTo, contactId: t.contactId })) });
+        const rows2 = r.json?.tasks;
+        if (!Array.isArray(rows2)) return fail(CODES.ENGINE_ABORT, "the task search answered with no tasks array.", "Nothing was concluded; retry.");
+        return ok({ count: rows2.length, skip: args.skip ?? 0, tasks: rows2.map((t) => ({ id: idOf2(t), title: t.title, status: t.status, completed: t.completed, dueDate: t.dueDate, assignedTo: t.assignedTo, contactId: t.contactId })) });
       }, args)
     },
     {
@@ -148915,6 +152180,854 @@ function makePlatformTools(deps) {
   ];
 }
 
+// core/marketplace-tools.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+
+// core/snapshots.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+async function resolveCompanyId(gw, locationId) {
+  if (typeof gw.companyId === "string" && gw.companyId) return gw.companyId;
+  const r = await gw.call("GET", `/locations/${encodeURIComponent(locationId)}`);
+  if (!r.ok) return null;
+  const id = (r.json?.location ?? r.json ?? {}).companyId;
+  return typeof id === "string" && id ? id : null;
+}
+async function listAgencyLocations(gw, companyId, { pageSize = 100, maxPages = 50 } = {}) {
+  const locations = [];
+  let skip = 0;
+  for (let page = 0; page < maxPages; page++) {
+    const r = await gw.call("GET", `/snapshots/locations/${encodeURIComponent(companyId)}?limit=${pageSize}&skip=${skip}`);
+    if (!r.ok) return { failure: { status: r.status, json: r.json } };
+    const rows2 = Array.isArray(r.json?.data) ? r.json.data : null;
+    if (!rows2) return { failure: { status: r.status, json: r.json } };
+    for (const row of rows2) {
+      const id = row?.id ?? row?._id;
+      if (id && row.deleted !== true) locations.push({ id: String(id), name: row.locationName ?? row.name ?? null });
+    }
+    if (!r.json?.meta?.hasNext || rows2.length === 0) return { locations };
+    skip += rows2.length;
+  }
+  return { failure: { status: 0, json: { message: `the agency's sub-account list ran past ${maxPages} pages` } } };
+}
+function resolveTargets(ids, locations) {
+  const byId = new Map((locations ?? []).map((l) => [l.id, l]));
+  const resolved = [];
+  const unknown2 = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const id of ids ?? []) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const hit = byId.get(id);
+    if (hit) resolved.push({ id: hit.id, name: hit.name });
+    else unknown2.push(id);
+  }
+  return { resolved, unknown: unknown2 };
+}
+function manifestIndex(prefetch) {
+  const out = {};
+  const idOf6 = (row) => typeof row === "string" ? row : row?.id ?? row?._id ?? row?.value ?? null;
+  const walk4 = (node, category) => {
+    if (Array.isArray(node)) {
+      for (const row of node) {
+        const id = idOf6(row);
+        if (id) (out[category] ??= /* @__PURE__ */ new Set()).add(String(id));
+        if (row && typeof row === "object") {
+          for (const [k, v] of Object.entries(row)) if (Array.isArray(v)) walk4(v, category);
+        }
+      }
+      return;
+    }
+    if (node && typeof node === "object") for (const [k, v] of Object.entries(node)) walk4(v, category ?? k);
+  };
+  const root = prefetch?.data ?? prefetch ?? {};
+  for (const [category, node] of Object.entries(root)) walk4(node, category);
+  return out;
+}
+function checkSelection(selectedAssets, index, knownCategories) {
+  const unknownCategories = [];
+  const unknownIds = [];
+  let requested = 0;
+  for (const [category, ids] of Object.entries(selectedAssets ?? {})) {
+    if (knownCategories && knownCategories.size && !knownCategories.has(category)) unknownCategories.push(category);
+    const have = index[category];
+    for (const id of Array.isArray(ids) ? ids : []) {
+      requested += 1;
+      if (have && !have.has(String(id))) unknownIds.push(`${category}/${id}`);
+    }
+  }
+  return { requested, unknownCategories, unknownIds };
+}
+function diffStored(requested, storedIndex) {
+  const missing = [];
+  for (const [category, ids] of Object.entries(requested ?? {})) {
+    const have = storedIndex[category];
+    for (const id of Array.isArray(ids) ? ids : []) {
+      if (!have || !have.has(String(id))) missing.push(`${category}/${id}`);
+    }
+  }
+  return missing;
+}
+var CONFLICT_KEYS = { locations: "selectedLocationIds", assets: "selectedSnapshotAssets" };
+var PUSH_CATEGORIES = Object.freeze([
+  "agent_studio",
+  "teams",
+  "calendars",
+  "campaigns",
+  "chat_widget",
+  "custom_fields",
+  "custom_values",
+  "folders",
+  "knowledge_bases",
+  "membership_offers",
+  "membership_products",
+  "pipelines",
+  "sectionTemplates",
+  "social_planner",
+  "surveys",
+  "tags",
+  "text_templates",
+  "links",
+  "triggers",
+  "workflow"
+]);
+function buildPushBody(targetLocationIds, selectedAssets, { overwriteConflicts = false } = {}) {
+  const targets = [...targetLocationIds];
+  const assets = {};
+  for (const c of PUSH_CATEGORIES) assets[c] = [...selectedAssets?.[c] ?? []];
+  for (const [c, ids] of Object.entries(selectedAssets ?? {})) if (!(c in assets)) assets[c] = [...ids];
+  const tab = (ids) => ({
+    selectedLocationIds: ids,
+    excludedLocationIds: [],
+    isGlobalSelectChecked: false,
+    selectedLocationsCount: ids.length
+  });
+  return {
+    selectedSnapshotAssets: assets,
+    snapshotType: "own",
+    selectedLocationsData: { all: tab([]), available: tab(targets), linked: tab([]) },
+    selectedLocationIds: targets,
+    globalLocationConflictSelect: false,
+    shouldOverwriteAllConflicts: overwriteConflicts,
+    skipData: Object.fromEntries(targets.map((id) => [id, { assets: {}, skipAllConflicts: false }]))
+  };
+}
+var q = (o) => new URLSearchParams(o).toString();
+var seg = (s) => encodeURIComponent(s);
+var ownRow = (s) => ({
+  id: s.id ?? s._id ?? null,
+  name: s.name ?? null,
+  status: s.status ?? null,
+  locationId: s.location_id ?? s.locationId ?? null,
+  updatedAt: s.updatedAt ?? s.dateUpdated ?? null
+});
+var SNAPSHOT_LISTS = Object.freeze({
+  own: {
+    path: ({ companyId, skip, limit }) => `/snapshots/v2/${seg(companyId)}?${q({ companyId, skip, limit, type: "own" })}`,
+    rows: (j) => j?.snapshots ?? j?.data ?? (Array.isArray(j) ? j : null),
+    row: ownRow
+  },
+  imported: {
+    path: ({ companyId, skip, limit }) => `/snapshots/v2/${seg(companyId)}?${q({ companyId, skip, limit, type: "imported" })}`,
+    rows: (j) => j?.snapshots ?? null,
+    row: ownRow
+  },
+  shared: {
+    path: ({ companyId, skip, limit }) => `/snapshots/list/share-accounts/v2?${q({ companyId, skip, limit, sort_by: "name", order: "asc" })}`,
+    rows: (j) => j?.shareAccounts ?? null,
+    row: (s) => ({
+      id: s.snapshotId ?? null,
+      shareId: s._id ?? null,
+      name: s.name ?? null,
+      status: s.status ?? null,
+      locationId: s.sourceLocationId ?? null,
+      type: s.type ?? null,
+      version: s.snapshotVersion ?? s.version ?? null,
+      updatedAt: s.updatedAt ?? s.dateUpdated ?? null
+    })
+  },
+  templates: {
+    path: ({ companyId, skip, limit }) => `/snapshots/snapshot-templates/list-v2?${q({ companyId, skip, limit, sort_by: "name", order: "asc" })}`,
+    rows: (j) => j?.data ?? null,
+    row: (s) => ({
+      id: s.snapshotId ?? null,
+      templateId: s._id ?? null,
+      name: s.name ?? null,
+      category: s.category ?? null,
+      overview: s.overview ?? null,
+      version: s.version ?? null,
+      updatedAt: s.updatedAt ?? null
+    })
+  }
+});
+var SNAPSHOT_INCLUDES = Object.freeze({
+  details: {
+    path: (id, companyId) => `/snapshots/snapshotDetails/${seg(id)}?${q({ companyId })}`,
+    // assetDataPaths are internal storage paths: nothing a caller can use.
+    shape: (j) => {
+      const { assetDataPaths, ...rest } = j ?? {};
+      return rest;
+    }
+  },
+  versions: {
+    path: (id, companyId) => `/snapshots/snapshot-versions/${seg(id)}?${q({ companyId, page: "1", limit: "20" })}`,
+    shape: (j) => ({
+      total: j?.total ?? null,
+      items: (j?.items ?? []).map((v) => ({ id: v._id ?? null, version: v.version ?? null, updateSummary: v.updateSummary ?? null, createdAt: v.createdAt ?? null }))
+    })
+  },
+  restricted: {
+    path: (id, companyId) => `/snapshots/${seg(id)}/restricted-assets?${q({ companyId })}`,
+    shape: (j) => j
+  },
+  dependencies: {
+    path: (id, companyId) => `/snapshots/snapshot-asset-dependencies/${seg(id)}/graph?${q({ companyId })}`,
+    shape: (j) => j
+  }
+});
+var pick2 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
+var list = (v) => Array.isArray(v) ? v : null;
+var BATCH_FIELDS = [
+  "_id",
+  "snapshotId",
+  "status",
+  "snapshotVersion",
+  "compiledTitleData",
+  "totalLocations",
+  "completedLocations",
+  "failedLocations",
+  "totalProcessed",
+  "createdAt",
+  "updatedAt"
+];
+var SNAPSHOT_LOADS = Object.freeze({
+  targets: {
+    needs: ["snapshotId"],
+    rowLocation: "id",
+    path: (a) => `/snapshots/locations/${seg(a.companyId)}?${q({ snapshotId: a.snapshotId, companyId: a.companyId, skip: a.skip, limit: a.limit })}`,
+    shape: (j) => list(j?.data) && {
+      rows: j.data.map((r) => ({ id: r.id ?? r._id ?? null, name: r.locationName ?? null, deleted: r.deleted ?? null, isLinked: r.isLinked ?? null })),
+      total: j.meta?.itemCount ?? null,
+      hasNext: j.meta?.hasNext ?? null
+    },
+    note: "This list includes the snapshot's own source sub-account, so it is not the list of valid targets."
+  },
+  in_progress: {
+    needs: ["snapshotId"],
+    path: (a) => `/snapshots/snapshot-push/${seg(a.snapshotId)}/push-in-progress?${q({ companyId: a.companyId })}`,
+    shape: (j) => typeof j?.inProgress === "boolean" ? { inProgress: j.inProgress } : null,
+    note: "inProgress:false does not show that a load has landed. Read the target itself: a loaded workflow can arrive after the other assets."
+  },
+  linked: {
+    needs: ["snapshotId"],
+    rowLocation: "locationId",
+    maxLimit: 50,
+    // read live 2026-12-03: more answers 400 "take must not be greater than 50"
+    path: (a) => `/snapshots/location-assets/${seg(a.snapshotId)}?${q({ companyId: a.companyId, page: a.page, take: a.limit, q: "" })}`,
+    shape: (j) => list(j?.data) && {
+      rows: j.data.map((r) => ({ snapshotStatusId: r._id ?? null, locationId: r.locationId ?? null, name: r.locationName ?? null, isEnabled: r.isEnabled ?? null })),
+      meta: j.meta ?? null
+    },
+    note: `Pass a row's snapshotStatusId to what:"linked_versions".`
+  },
+  linked_versions: {
+    needs: ["snapshotId", "snapshotStatusId"],
+    path: (a) => `/snapshots/location-assets/${seg(a.snapshotId)}/assets-list?${q({ companyId: a.companyId, snapshotStatusId: a.snapshotStatusId })}`,
+    shape: (j) => j?.snapshotAssets ? pick2(j, ["snapshotAssets", "selectedAssets"]) : null
+  },
+  batches: {
+    needs: ["snapshotId"],
+    path: (a) => `/snapshots/push-batch/v2/${seg(a.snapshotId)}/batches?${q({ companyId: a.companyId, skip: a.skip, limit: a.limit, sortOrder: "desc" })}`,
+    shape: (j) => list(j?.batches) && {
+      rows: j.batches.map((b) => ({
+        batchId: b._id ?? null,
+        status: b.status ?? null,
+        version: b.snapshotVersion ?? null,
+        ...pick2(b, ["totalLocations", "completedLocations", "failedLocations", "totalProcessed", "createdAt"])
+      })),
+      total: j.totalCount ?? null
+    },
+    note: `Pass a row's batchId to what:"batch".`
+  },
+  batch: {
+    needs: ["batchId"],
+    path: (a) => `/snapshots/push-batch/${seg(a.batchId)}?${q({ companyId: a.companyId })}`,
+    // Named fields only: a push batch is agency-wide, and a field added later could name another account.
+    shape: (j) => j?._id ? { batch: pick2(j, BATCH_FIELDS) } : null
+  },
+  by_location: {
+    needs: ["targetLocationId"],
+    path: (a) => `/snapshots/locations/${seg(a.targetLocationId)}/snapshot-history?${q({ companyId: a.companyId, page: a.page, limit: a.limit, query: "" })}`,
+    shape: (j) => list(j?.data) && { rows: j.data, meta: j.meta ?? null }
+  },
+  status_history: {
+    needs: ["snapshotId", "targetLocationId"],
+    path: (a) => `/snapshots/snapshot-status/${seg(a.snapshotId)}/location/${seg(a.targetLocationId)}/history?${q({ companyId: a.companyId, limit: a.limit })}`,
+    shape: (j) => list(j?.data) && { rows: j.data, meta: j.meta ?? null }
+  }
+});
+function withoutEmptyCategories(selectedAssets) {
+  return Object.fromEntries(Object.entries(selectedAssets ?? {}).filter(([, ids]) => Array.isArray(ids) && ids.length > 0));
+}
+function compareContents(selectedAssets, contents) {
+  const extra = [];
+  const notSeen = [];
+  const notChecked = [];
+  const held = {};
+  for (const [category, rows2] of Object.entries(contents ?? {})) {
+    if (!Array.isArray(rows2)) continue;
+    held[category] = new Set(rows2.map((r) => String(r?.id ?? r?._id ?? r)));
+    const wanted = new Set((selectedAssets?.[category] ?? []).map(String));
+    for (const id of held[category]) if (!wanted.has(id)) extra.push(`${category}/${id}`);
+  }
+  for (const [category, ids] of Object.entries(selectedAssets ?? {})) {
+    if (!held[category]) {
+      notChecked.push(category);
+      continue;
+    }
+    for (const id of ids) if (!held[category].has(String(id))) notSeen.push(`${category}/${id}`);
+  }
+  return { extra: extra.sort(), notSeen, notChecked };
+}
+function nonEmptyCategories(selectedAssets) {
+  return Object.entries(selectedAssets ?? {}).filter(([, ids]) => Array.isArray(ids) && ids.length > 0).map(([c]) => c);
+}
+async function findOwnSnapshot(gw, companyId, snapshotId, { pageSize = 100, maxPages = 50 } = {}) {
+  let seen = 0;
+  for (let page = 0; page < maxPages; page += 1) {
+    const r = await gw.call("GET", SNAPSHOT_LISTS.own.path({ companyId, skip: String(seen), limit: String(pageSize) }));
+    if (!r.ok) return { failed: r };
+    const rows2 = SNAPSHOT_LISTS.own.rows(r.json);
+    if (!Array.isArray(rows2)) return { badBody: r.status };
+    const found = rows2.map(SNAPSHOT_LISTS.own.row).find((row) => row.id === snapshotId);
+    if (found) return { found };
+    seen += rows2.length;
+    const total = r.json?.totalCount;
+    if (typeof total === "number" ? seen >= total : rows2.length < pageSize) return { absent: true };
+    if (rows2.length === 0) break;
+  }
+  return { incomplete: true };
+}
+function manageArgsProblem({ action, expectedName, newName, assetStatus }) {
+  if (!String(expectedName ?? "").trim()) return "expectedName is required: the snapshot is only touched when its id and name both match";
+  const flags = Object.values(assetStatus ?? {}).some((ids) => Object.keys(ids ?? {}).length > 0);
+  if (action === "rename") {
+    if (assetStatus !== void 0) return "rename takes newName only, not assetStatus";
+    if (!String(newName ?? "").trim()) return "rename needs a non-empty newName";
+    if (newName === expectedName) return "newName is the current name";
+    return null;
+  }
+  if (action === "set_asset_status") {
+    if (newName !== void 0) return "set_asset_status takes assetStatus only, not newName";
+    return flags ? null : "set_asset_status needs assetStatus: {category: {assetId: true|false}}";
+  }
+  if (action === "delete") {
+    return newName === void 0 && assetStatus === void 0 ? null : "delete takes no newName or assetStatus";
+  }
+  return `unknown action: ${action}`;
+}
+function assetStatusDrift({ before, requested, after }) {
+  const mismatched = [];
+  const otherChanged = [];
+  for (const [category, ids] of Object.entries(requested)) {
+    for (const [id, value] of Object.entries(ids)) if (after?.[category]?.[id] !== value) mismatched.push(`${category}/${id}`);
+  }
+  const categories = /* @__PURE__ */ new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})]);
+  for (const category of categories) {
+    const ids = /* @__PURE__ */ new Set([...Object.keys(before?.[category] ?? {}), ...Object.keys(after?.[category] ?? {})]);
+    for (const id of ids) {
+      if (requested[category] && Object.hasOwn(requested[category], id)) continue;
+      if ((before?.[category]?.[id] ?? true) !== (after?.[category]?.[id] ?? true)) otherChanged.push(`${category}/${id}`);
+    }
+  }
+  return { mismatched, otherChanged };
+}
+
+// core/marketplace-tools.mjs
+var BACKEND6 = "https://backend.leadconnectorhq.com";
+var SERVICES7 = "https://services.leadconnectorhq.com";
+var SAFE_ID6 = /^[A-Za-z0-9_-]{1,64}$/;
+var SECRET_KEY = /secret|passw|authoriz|tokens?$|api[-_]?key|private[-_]?key|credential/i;
+var pick3 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
+function scrub2(v) {
+  if (Array.isArray(v)) return v.map(scrub2);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).filter(([k]) => !SECRET_KEY.test(k)).map(([k, x]) => [k, scrub2(x)]));
+  return v;
+}
+function checkIds4(args, ...names) {
+  for (const n of ["locationId", ...names]) {
+    if (n !== "locationId" && args[n] === void 0) continue;
+    if (!SAFE_ID6.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, n === "locationId" ? "Pass the sub-account id." : `Take ${n} from the marketplace listing.`);
+  }
+  return null;
+}
+var APP_ROW = ["appId", "name", "tagline", "companyName", "logoUrl", "isInstalled", "averageRating", "totalReviews", "isPaidApp", "isFreemium", "hasFreeTrial", "hasUsageBasedPrice", "totalInstallations", "private", "isLCCertified", "isWhiteLabelFriendly", "userTypes", "subcategory"];
+var APP_DETAIL = [...APP_ROW, "description", "version", "allowedScopes", "hasExternalAuth", "hasSubAccountProfile", "totalLocationInstallations", "totalCompanyInstallations", "previewImageUrls", "supportConfig", "reviewSummary", "securityReview", "paymentPlans", "businessNiche"];
+var rows = (json2) => Array.isArray(json2?.integrations) ? json2.integrations : null;
+function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: guard2 }) {
+  const be = (args, h) => h.makeGw({ loc: args.locationId, state: h.state });
+  const get3 = (gw, path) => gw.call("GET", path, void 0, { base: BACKEND6 });
+  const leg = async (gw, path) => {
+    const r = await get3(gw, path);
+    return r.ok ? { status: "ok", json: r.json } : { status: "failed", httpStatus: r.status };
+  };
+  const finish2 = (data2, sources) => ok(scrub2({ ...data2, sources, complete: Object.values(sources).every((s) => s === "ok") }));
+  const companyOf = async (args, h) => {
+    if (args.companyId) return { id: args.companyId };
+    const id = await resolveCompanyId(h.makeGw({ loc: args.locationId, rail: "ai", state: h.state }), args.locationId);
+    return id ? { id } : { error: fail(CODES.ENGINE_ABORT, "the agency id of this sub-account could not be read (GET /locations/{id}).", "Pass companyId, or retry; no marketplace call was sent.") };
+  };
+  const companyIdSchema = external_exports.string().optional();
+  return [
+    {
+      name: "search_marketplace_apps",
+      description: describe4("search_marketplace_apps", "Search the app store as the sub-account's Marketplace screen does (GET /oauth/integration on backend: limit, skip, optional query; the agency id is read once from GET /locations/{id} unless companyId is passed). filters:true adds the category list and the business-type list (two more GETs). Rows carry name, tagline, vendor, rating, installs and price flags, not the full app: use get_marketplace_app for one. A read; nothing is installed \u2014 risk: read."),
+      inputSchema: schema2({ locationId: external_exports.string(), companyId: companyIdSchema, query: external_exports.string().max(200).optional(), limit: external_exports.number().int().min(1).max(50).default(10), skip: external_exports.number().int().min(0).default(0), filters: external_exports.boolean().default(false) }),
+      readOnly: true,
+      capabilities: [
+        { method: "GET", path: "/locations/{loc}", origin: SERVICES7 },
+        { method: "GET", path: "/oauth/integration", origin: BACKEND6 },
+        { method: "GET", path: "/marketplace/public/categories", origin: BACKEND6 },
+        { method: "GET", path: "/marketplace/app/businesses", origin: BACKEND6 }
+      ],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds4(args, "companyId");
+        if (bad) return bad;
+        const gw = be(args, h);
+        const c = await companyOf(args, h);
+        if (c.error) return c.error;
+        const q4 = args.query ? `&query=${encodeURIComponent(args.query)}` : "";
+        const r = await get3(gw, `/oauth/integration?limit=${args.limit ?? 10}&skip=${args.skip ?? 0}&companyId=${c.id}&locationId=${args.locationId}&permissionType=approved&userTypes=Location${q4}`);
+        if (!r.ok) return fromHttp(r.status, r.json);
+        const list3 = rows(r.json);
+        if (!list3) return fail(CODES.ENGINE_ABORT, "the app search answered with no integrations array.", "Nothing was concluded; retry.");
+        const out = { count: r.json.count ?? list3.length, limit: args.limit ?? 10, skip: args.skip ?? 0, apps: list3.map((a) => pick3(a, APP_ROW)) };
+        const sources = {};
+        if (args.filters) {
+          const cats = await leg(gw, "/marketplace/public/categories?userTypes=Location");
+          const biz = await leg(gw, `/marketplace/app/businesses?companyId=${c.id}`);
+          out.categories = cats.status === "ok" && Array.isArray(cats.json) ? cats.json : null;
+          out.businessTypes = biz.status === "ok" && Array.isArray(biz.json) ? biz.json.map((b) => pick3(b, ["label", "value"])) : null;
+          sources.categories = out.categories ? "ok" : "failed";
+          sources.businessTypes = out.businessTypes ? "ok" : "failed";
+        }
+        return finish2(out, sources);
+      }, args)
+    },
+    {
+      name: "get_marketplace_app",
+      description: describe4("get_marketplace_app", "Read one app-store app: its page (GET /marketplace/public/app/{appId}: description, vendor, rating, installs, the scopes it asks for, support links). Optional legs, one GET each unless noted: plans (payment plans for this sub-account), versions (the version list and the latest live version: two GETs), ratings (rating summary plus the caller's review-summary vote: two GETs), scopes (the scope catalogue, to label allowedScopes). A failed leg is reported null in `sources`, never as empty. Client keys, auth headers and any secret-named field are never returned. A read \u2014 risk: read."),
+      inputSchema: schema2({ locationId: external_exports.string(), appId: external_exports.string(), plans: external_exports.boolean().default(false), versions: external_exports.boolean().default(false), ratings: external_exports.boolean().default(false), scopes: external_exports.boolean().default(false) }),
+      readOnly: true,
+      capabilities: [
+        { method: "GET", path: "/marketplace/public/app/{appId}", origin: BACKEND6 },
+        { method: "GET", path: "/marketplace/public/app/{appId}/payment-plans", origin: BACKEND6 },
+        { method: "GET", path: "/marketplace/app/versions", origin: BACKEND6 },
+        { method: "GET", path: "/marketplace/app/{appId}/versions/latest", origin: BACKEND6 },
+        { method: "GET", path: "/marketplace/app/{appId}/rating", origin: BACKEND6 },
+        { method: "GET", path: "/marketplace/app/{appId}/review-summary/vote", origin: BACKEND6 },
+        { method: "GET", path: "/oauth/static/scopes", origin: BACKEND6 }
+      ],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds4(args, "appId");
+        if (bad) return bad;
+        const gw = be(args, h);
+        const app = args.appId;
+        const loc = args.locationId;
+        const r = await get3(gw, `/marketplace/public/app/${app}`);
+        if (!r.ok) return fromHttp(r.status, r.json);
+        const detail = r.json?.integration;
+        if (!detail || typeof detail !== "object") return fail(CODES.ENGINE_ABORT, "the app read carried no integration.", "Nothing was concluded; retry.");
+        const out = { app: pick3(detail, APP_DETAIL) };
+        const sources = {};
+        if (args.plans) {
+          const p2 = await leg(gw, `/marketplace/public/app/${app}/payment-plans?locationId=${loc}`);
+          sources.plans = p2.status === "ok" && Array.isArray(p2.json) ? "ok" : "failed";
+          out.plans = p2.status === "ok" && Array.isArray(p2.json) ? p2.json : null;
+        }
+        if (args.versions) {
+          const list3 = await leg(gw, `/marketplace/app/versions?appId=${app}`);
+          const latest = await leg(gw, `/marketplace/app/${app}/versions/latest?isLive=true`);
+          sources.versions = list3.status === "ok" && latest.status === "ok" ? "ok" : "failed";
+          out.versions = {
+            list: list3.status === "ok" && Array.isArray(list3.json) ? list3.json.map((v) => pick3(v, ["version", "status", "name", "appCreatedAt"])) : null,
+            latest: latest.status === "ok" && latest.json ? pick3(latest.json, ["version", "isAppStudioApp", "allowedScopes", "hasExternalAuth", "status"]) : null
+          };
+        }
+        if (args.ratings) {
+          const rt = await leg(gw, `/marketplace/app/${app}/rating?limit=10&skip=0&metadata=true&sort=desc&locationId=${loc}&isLocationView=true`);
+          const vote = await leg(gw, `/marketplace/app/${app}/review-summary/vote`);
+          sources.ratings = rt.status === "ok" && vote.status === "ok" ? "ok" : "failed";
+          out.ratings = rt.status === "ok" ? { total: rt.json?.total ?? null, reviews: Array.isArray(rt.json?.reviews) ? rt.json.reviews : null, metadata: rt.json?.metadata ?? null, vote: vote.status === "ok" ? vote.json?.vote ?? null : null } : null;
+        }
+        if (args.scopes) {
+          const sc = await leg(gw, "/oauth/static/scopes?isMarketplace=true");
+          const want = new Set(Array.isArray(detail.allowedScopes) ? detail.allowedScopes : []);
+          sources.scopes = sc.status === "ok" && Array.isArray(sc.json) ? "ok" : "failed";
+          out.scopes = sources.scopes === "ok" ? sc.json.filter((s) => want.has(s?.scope)).map((s) => pick3(s, ["scope", "label", "parentCategory", "type", "description"])) : null;
+        }
+        return finish2(out, sources);
+      }, args)
+    },
+    {
+      name: "list_installed_apps",
+      description: describe4("list_installed_apps", "List the app-store apps INSTALLED in a sub-account, as its Installed Apps tab asks (GET /oauth/v2/integration with onlyInstalled=true on backend; the agency id is read once from GET /locations/{id} unless companyId is passed). Not list_marketplace_apps, which reads workflow triggers and actions. A read \u2014 risk: read."),
+      inputSchema: schema2({ locationId: external_exports.string(), companyId: companyIdSchema, query: external_exports.string().max(200).default(""), limit: external_exports.number().int().min(1).max(100).default(50), skip: external_exports.number().int().min(0).default(0) }),
+      readOnly: true,
+      capabilities: [
+        { method: "GET", path: "/locations/{loc}", origin: SERVICES7 },
+        { method: "GET", path: "/oauth/v2/integration", origin: BACKEND6 }
+      ],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds4(args, "companyId");
+        if (bad) return bad;
+        const gw = be(args, h);
+        const c = await companyOf(args, h);
+        if (c.error) return c.error;
+        const r = await get3(gw, `/oauth/v2/integration?limit=${args.limit ?? 50}&skip=${args.skip ?? 0}&query=${encodeURIComponent(args.query ?? "")}&companyId=${c.id}&locationId=${args.locationId}&userTypes=Location&onlyInstalled=true&permissionType=approved&sortOrder=desc`);
+        if (!r.ok) return fromHttp(r.status, r.json);
+        const list3 = rows(r.json);
+        if (!list3) return fail(CODES.ENGINE_ABORT, "the installed-apps read answered with no integrations array.", "Nothing was concluded; retry.");
+        return ok(scrub2({ count: r.json.count ?? list3.length, skip: args.skip ?? 0, apps: list3.map((a) => pick3(a, APP_ROW)) }));
+      }, args)
+    },
+    {
+      name: "list_private_integrations",
+      description: describe4("list_private_integrations", "List the sub-account's private integrations by METADATA only (GET /marketplace/private-integration/location/{locationId} on backend): id, name, description, scopes, who made and changed it, dates, last use, and `hasKey`. The key itself (`activeToken`) is read by the server and dropped here: it is never returned, logged or kept. Create, edit, rotate and delete are not supported. A read \u2014 risk: read."),
+      inputSchema: schema2({ locationId: external_exports.string() }),
+      readOnly: true,
+      capabilities: [{ method: "GET", path: "/marketplace/private-integration/location/{loc}", origin: BACKEND6 }],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds4(args);
+        if (bad) return bad;
+        const r = await get3(be(args, h), `/marketplace/private-integration/location/${args.locationId}`);
+        if (!r.ok) return fromHttp(r.status, r.json);
+        if (!Array.isArray(r.json)) return fail(CODES.ENGINE_ABORT, "the private-integration read did not answer with a list.", "Nothing was concluded; retry. An empty account answers [].");
+        const integrations = r.json.map((p2) => ({
+          id: p2._id ?? p2.id,
+          ...pick3(p2, ["name", "description", "scopes", "createdAt", "updatedAt", "lastUsed"]),
+          createdBy: p2.createdBy?.name ?? null,
+          updatedBy: p2.updatedBy?.name ?? null,
+          hasKey: typeof p2.activeToken === "string" && p2.activeToken !== ""
+        }));
+        return ok(scrub2({ count: integrations.length, integrations }));
+      }, args)
+    },
+    {
+      name: "get_agency_marketplace",
+      description: describe4("get_agency_marketplace", "Read the agency-level marketplace view for a sub-account's agency: what the agency lets sub-accounts see and install (GET /marketplace/whitelabel/{companyId}); apps:true adds the agency app list (appsLimit, appsSkip); earnings:true adds the earnings summary and its filter values (two GETs). The agency id is read once from GET /locations/{id} unless companyId is passed. Read-only: nothing about the agency is changed \u2014 risk: read."),
+      inputSchema: schema2({ locationId: external_exports.string(), companyId: companyIdSchema, apps: external_exports.boolean().default(false), appsLimit: external_exports.number().int().min(1).max(100).default(25), appsSkip: external_exports.number().int().min(0).default(0), earnings: external_exports.boolean().default(false) }),
+      readOnly: true,
+      capabilities: [
+        { method: "GET", path: "/locations/{loc}", origin: SERVICES7 },
+        { method: "GET", path: "/marketplace/whitelabel/{companyId}", origin: BACKEND6 },
+        { method: "GET", path: "/marketplace/whitelabel/{companyId}/apps", origin: BACKEND6 },
+        { method: "GET", path: "/marketplace/billing/earnings/dashboard/summary", origin: BACKEND6 },
+        { method: "GET", path: "/marketplace/billing/earnings/dashboard/filters/", origin: BACKEND6 }
+      ],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds4(args, "companyId");
+        if (bad) return bad;
+        const gw = be(args, h);
+        const c = await companyOf(args, h);
+        if (c.error) return c.error;
+        const r = await get3(gw, `/marketplace/whitelabel/${c.id}`);
+        if (!r.ok) return fromHttp(r.status, r.json);
+        const settings = r.json?.config;
+        if (!settings || typeof settings !== "object") return fail(CODES.ENGINE_ABORT, "the agency marketplace read carried no config.", "Nothing was concluded; retry.");
+        const out = { settings: pick3(settings, ["allowMarketplace", "enableThirdParty", "enableLeadConnector", "showAllApps", "allowNewPublicApps", "hideLabel", "autoApproveLeadConnectorApps", "approvedAppsOnly", "clientBlackList", "featureFlags"]) };
+        const sources = {};
+        if (args.apps) {
+          const a = await leg(gw, `/marketplace/whitelabel/${c.id}/apps?skip=${args.appsSkip ?? 0}&limit=${args.appsLimit ?? 25}`);
+          const list3 = a.status === "ok" ? rows(a.json) : null;
+          sources.apps = list3 ? "ok" : "failed";
+          out.apps = list3 ? { count: a.json.count ?? list3.length, approvedAppsOnly: a.json.approvedAppsOnly ?? null, clientWhiteList: a.json.clientWhiteList ?? null, rows: list3.map((x) => pick3(x, APP_ROW)) } : null;
+        }
+        if (args.earnings) {
+          const s = await leg(gw, `/marketplace/billing/earnings/dashboard/summary?companyId=${c.id}`);
+          const f = await leg(gw, `/marketplace/billing/earnings/dashboard/filters/?companyId=${c.id}`);
+          sources.earnings = s.status === "ok" && f.status === "ok" ? "ok" : "failed";
+          out.earnings = {
+            summary: s.status === "ok" ? pick3(s.json, ["uniqueAppInstalled", "activeInstallations", "subAccountsActive"]) : null,
+            filters: f.status === "ok" ? { modes: f.json?.modes ?? null, apps: f.json?.apps ?? null, locations: f.json?.locations ?? null } : null
+          };
+        }
+        return finish2(out, sources);
+      }, args)
+    }
+  ];
+}
+
+// core/conversations-tools.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var BACKEND7 = "https://backend.leadconnectorhq.com";
+var SERVICES8 = "https://services.leadconnectorhq.com";
+var SAFE_ID7 = /^[A-Za-z0-9_-]{1,64}$/;
+var THREAD_ROW = ["id", "contactId", "contactName", "fullName", "lastMessageBody", "lastMessageDate", "lastMessageType", "lastMessageDirection", "unreadCount", "assignedTo", "type"];
+var pick4 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
+var badId = (v, name) => SAFE_ID7.test(String(v ?? "")) ? null : fail(CODES.VALIDATION_FAILED, `${name} must be a plain id`, name === "locationId" ? "Pass the sub-account id." : `Take ${name} from the previous page.`);
+var arr = (v) => Array.isArray(v) ? v : null;
+var SECTIONS = {
+  sla: [(l) => `/conversations/sla-settings/${l}`, SERVICES8, (j) => j && typeof j.enabled === "boolean" ? j : null],
+  smsLimit: [(l) => `/conversations/messages/${l}/sms/usage`, SERVICES8, (j) => j && j.currentLimit !== void 0 ? j : null],
+  subscriptionTypes: [(l) => `/conversations/preferences/custom-subtypes?locationId=${l}`, BACKEND7, (j) => arr(j?.data)],
+  savedViews: [(l) => `/conversations/filters/custom-views?locationId=${l}`, SERVICES8, (j) => arr(j)],
+  manualActions: [
+    (l, a) => `/conversations/manual-actions/${l}/search?status=${a.status ?? "not_completed"}&page=next${a.cursor ? `&cursor=${a.cursor}` : ""}`,
+    SERVICES8,
+    (j) => arr(j?.manualActions) ? { items: j.manualActions, nextCursor: j.pagination?.hasNext ? j.pagination.nextId : null } : null
+  ]
+};
+var idOf3 = (r) => r?._id ?? r?.id;
+var WAIT = (ms) => new Promise((r) => setTimeout(r, ms));
+async function snippetRows(gw, loc) {
+  const r = await gw.call("GET", `/snippets/${loc}?all=true`, void 0, { base: SERVICES8 });
+  const list3 = r.ok ? arr(r.json) ?? arr(r.json?.snippets) : null;
+  return list3 ? { rows: list3 } : { error: r.ok ? fail(CODES.ENGINE_ABORT, "the snippet list answered with no array.", "Nothing was written; retry.") : fromHttp(r.status, r.json) };
+}
+async function seenAfter(gw, loc, h, test) {
+  for (let i = 0; i < 5; i++) {
+    const l = await snippetRows(gw, loc);
+    if (l.rows && test(l.rows)) return true;
+    await (h.sleep ?? WAIT)(1500);
+  }
+  return false;
+}
+var snippetRow = (r) => ({ id: idOf3(r), ...pick4(r, ["name", "type", "parentId", "template", "useForLiveChat"]) });
+async function manageSnippets(args, h, gw) {
+  const loc = args.locationId;
+  const a = args.action;
+  const listed = await snippetRows(gw, loc);
+  if (listed.error) return listed.error;
+  const rows2 = listed.rows;
+  const folders = rows2.filter((r) => r.isFolder).map((r) => ({ id: idOf3(r), name: r.name }));
+  if (a === "list") return ok({ snippets: rows2.filter((r) => !r.isFolder).map(snippetRow), folders });
+  const refuse3 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
+  const write = async (method, path2, body2) => {
+    const r = await gw.call(method, path2, body2, { base: SERVICES8 });
+    return r.ok ? { json: r.json } : { error: fromHttp(r.status, r.json) };
+  };
+  const folderKnown = (id) => id === "" || folders.some((f) => f.id === id);
+  const preview2 = (extra) => ok({ preview: true, ...extra, note: "Preview only: one read, no write. Send confirm:true to apply." });
+  if (a === "create" || a === "create_folder") {
+    if (!args.name) return refuse3(`${a} needs a name.`, "Pass name.");
+    let body2 = { name: args.name, isFolder: true };
+    if (a === "create") {
+      const type = args.type ?? "sms";
+      if (type === "sms" && !args.body) return refuse3("a text snippet needs body.", "Pass body.");
+      if (type === "email" && !(args.html && args.subject)) return refuse3("an e-mail snippet needs subject and html.", "Pass both.");
+      if (!folderKnown(args.folderId ?? "")) return refuse3("folderId is not one of the folders.", 'Take it from action:"list".');
+      const template = type === "email" ? { html: args.html, subject: args.subject, attachments: [] } : { body: args.body, attachments: [] };
+      body2 = { name: args.name, template, useForLiveChat: false, urlAttachments: [], type, isFolder: false, parentId: args.folderId ?? "" };
+    }
+    if (!args.confirm) return preview2({ body: body2 });
+    const w2 = await write("POST", `/snippets/${loc}`, body2);
+    if (w2.error) return w2.error;
+    const id = idOf3(w2.json?.snippet ?? w2.json) ?? null;
+    const applied2 = await seenAfter(gw, loc, h, (l) => l.some((r) => id ? idOf3(r) === id : r.name === args.name));
+    return ok({ id, applied: applied2 });
+  }
+  const row = rows2.find((r) => idOf3(r) === args.id && !r.isFolder);
+  if (!row || row.name !== args.expectedName) return refuse3("no snippet with that id and expectedName.", 'Take both from action:"list".');
+  const path = `/snippets/${loc}/${args.id}`;
+  if (a === "delete") {
+    if (rows2.filter((r) => r.name === args.expectedName).length !== 1) return refuse3("that name is listed more than once; nothing was deleted.", "Rename one in the app first.");
+    if (!args.confirm) return preview2({ target: snippetRow(row) });
+    const w2 = await write("DELETE", path);
+    if (w2.error) return w2.error;
+    return ok({ id: args.id, applied: await seenAfter(gw, loc, h, (l) => !l.some((r) => idOf3(r) === args.id)) });
+  }
+  if (a === "move") {
+    if (args.folderId === void 0 || !folderKnown(args.folderId)) return refuse3("move needs a listed folderId.", 'Take it from action:"list".');
+    const body2 = { snippetIds: [args.id], parentId: args.folderId };
+    if (!args.confirm) return preview2({ target: snippetRow(row), body: body2 });
+    const w2 = await write("POST", `/snippets/${loc}/bulk/move`, body2);
+    if (w2.error) return w2.error;
+    return ok({ id: args.id, applied: await seenAfter(gw, loc, h, (l) => (l.find((r) => idOf3(r) === args.id)?.parentId ?? "") === args.folderId) });
+  }
+  const changes = { ...pick4(args, ["body", "html", "subject"]) };
+  if (!Object.keys(changes).length && args.name === void 0) return refuse3("update needs name, body, subject or html.", "Pass at least one.");
+  const put = { name: args.name ?? row.name, template: { ...row.template, ...changes }, useForLiveChat: row.useForLiveChat ?? false, urlAttachments: row.urlAttachments ?? [] };
+  if (!args.confirm) return preview2({ before: snippetRow(row), put });
+  const w = await write("PUT", path, put);
+  if (w.error) return w.error;
+  const applied = await seenAfter(gw, loc, h, (l) => {
+    const r = l.find((x) => idOf3(x) === args.id);
+    return !!r && r.name === put.name && Object.entries(changes).every(([k, v]) => r.template?.[k] === v);
+  });
+  return ok({ id: args.id, applied });
+}
+var VIEWS = "/conversations/filters/custom-views";
+var DRAFTS = "/conversations/messages/drafts";
+async function manageInboxItems(args, h, gw) {
+  const loc = args.locationId;
+  const a = args.action;
+  const refuse3 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
+  const preview2 = (extra) => ok({ preview: true, ...extra, note: "Preview only: no write. Send confirm:true to apply." });
+  const send = async (method, path2, body3) => {
+    const r = await gw.call(method, path2, body3, { base: SERVICES8 });
+    return r.ok ? { json: r.json } : { error: fromHttp(r.status, r.json) };
+  };
+  const list3 = async (path2, key) => {
+    const r = await gw.call("GET", path2, void 0, { base: SERVICES8 });
+    const rows2 = r.ok ? arr(r.json) ?? arr(r.json?.[key]) : null;
+    return rows2 ? { rows: rows2 } : { error: r.ok ? fail(CODES.ENGINE_ABORT, "the list answered with no array.", "Nothing was written; retry.") : fromHttp(r.status, r.json) };
+  };
+  const seen = async (path2, key, test) => {
+    for (let i = 0; i < 5; i++) {
+      const l2 = await list3(path2, key);
+      if (l2.rows && test(l2.rows)) return true;
+      await (h.sleep ?? WAIT)(1500);
+    }
+    return false;
+  };
+  if (a === "list_drafts" || a === "save_draft" || a === "delete_draft") {
+    if (!args.contactId) return refuse3(`${a} needs contactId.`, "Pass contactId.");
+    const path2 = `${DRAFTS}/${loc}/contacts/${args.contactId}`;
+    const l2 = await list3(path2, "drafts");
+    if (l2.error) return l2.error;
+    if (a === "list_drafts") return ok({ drafts: l2.rows.map((r) => ({ id: idOf3(r), ...pick4(r, ["body", "channel", "subject"]) })) });
+    if (a === "save_draft") {
+      if (!args.body) return refuse3("save_draft needs body.", "Pass body.");
+      const body3 = { body: args.body, attachments: [], channel: "SMS", contactId: args.contactId, locationId: loc, mentions: [] };
+      if (!args.confirm) return preview2({ body: body3 });
+      const before = new Set(l2.rows.map(idOf3));
+      const w3 = await send("POST", DRAFTS, body3);
+      if (w3.error) return w3.error;
+      return ok({ applied: await seen(path2, "drafts", (rows2) => rows2.some((r) => r.body === args.body && (!before.has(idOf3(r)) || l2.rows.find((x) => idOf3(x) === idOf3(r))?.body !== args.body))) });
+    }
+    const row2 = l2.rows.find((r) => idOf3(r) === args.id);
+    if (!row2) return refuse3("that contact holds no draft with that id.", 'Take it from action:"list_drafts".');
+    if (!args.confirm) return preview2({ target: { id: args.id, body: row2.body } });
+    const w2 = await send("DELETE", `${DRAFTS}/${args.id}`);
+    if (w2.error) return w2.error;
+    return ok({ id: args.id, applied: await seen(path2, "drafts", (rows2) => !rows2.some((r) => idOf3(r) === args.id)) });
+  }
+  const path = `${VIEWS}?locationId=${loc}`;
+  const l = await list3(path, "views");
+  if (l.error) return l.error;
+  if (a === "create_view") {
+    if (!args.name) return refuse3("create_view needs a name.", "Pass name.");
+    const body3 = { name: args.name, filters: args.filters ?? [], sortBy: "last_message_date", sortDirection: args.sortDirection ?? "desc" };
+    if (!args.confirm) return preview2({ body: body3 });
+    const before = new Set(l.rows.map(idOf3));
+    const w2 = await send("POST", path, body3);
+    if (w2.error) return w2.error;
+    return ok({ id: idOf3(w2.json) ?? null, applied: await seen(path, "views", (rows2) => rows2.some((r) => r.name === args.name && !before.has(idOf3(r)))) });
+  }
+  const row = l.rows.find((r) => idOf3(r) === args.id);
+  if (!row || row.name !== args.expectedName) return refuse3("no saved view with that id and expectedName.", "Take both from read_conversation_settings (savedViews).");
+  const one = `${VIEWS}/${args.id}?locationId=${loc}`;
+  if (a === "delete_view") {
+    if (l.rows.filter((r) => r.name === args.expectedName).length !== 1) return refuse3("that name is listed more than once; nothing was deleted.", "Rename one in the app first.");
+    if (!args.confirm) return preview2({ target: { id: args.id, name: row.name } });
+    const w2 = await send("DELETE", one);
+    if (w2.error) return w2.error;
+    return ok({ id: args.id, applied: await seen(path, "views", (rows2) => !rows2.some((r) => idOf3(r) === args.id)) });
+  }
+  const body2 = { name: args.name ?? row.name, filters: args.filters ?? row.filters ?? [], sortBy: row.sortBy ?? "last_message_date", sortDirection: args.sortDirection ?? row.sortDirection ?? "desc" };
+  if (!args.confirm) return preview2({ put: body2 });
+  const w = await send("PUT", one, body2);
+  if (w.error) return w.error;
+  return ok({ id: args.id, applied: await seen(path, "views", (rows2) => {
+    const r = rows2.find((x) => idOf3(x) === args.id);
+    return !!r && r.name === body2.name && (r.sortDirection ?? "desc") === body2.sortDirection;
+  }) });
+}
+function makeConversationTools({ describe: describe4, schema: schema2, guard: guard2 }) {
+  const ai = (args, h) => h.makeGw({ loc: args.locationId, rail: "ai", state: h.state });
+  return [
+    {
+      name: "search_messages",
+      description: describe4("search_messages", "Find the conversations whose MESSAGE TEXT matches (POST /conversations/message-search on services; a search, nothing is written). The public inbox search matches contact fields, not what a message said. Returns thread rows (contact, last message) and the totals. To list or read threads and messages, use the public MCP \u2014 risk: read."),
+      inputSchema: schema2({ locationId: external_exports.string(), text: external_exports.string().min(1).max(200), limit: external_exports.number().int().min(1).max(50).default(20) }),
+      readOnly: true,
+      capabilities: [{ method: "POST", path: "/conversations/message-search", origin: SERVICES8 }],
+      handler: async (args, h) => guard2(async () => {
+        const bad = badId(args.locationId, "locationId");
+        if (bad) return bad;
+        const r = await ai(args, h).call("POST", "/conversations/message-search", { locationId: args.locationId, query: args.text, pageLimit: args.limit ?? 20, sortDirection: "desc" }, { base: SERVICES8 });
+        if (!r.ok) return fromHttp(r.status, r.json);
+        const list3 = arr(r.json?.conversations);
+        if (!list3) return fail(CODES.ENGINE_ABORT, "the message search answered with no conversations array.", "Nothing was concluded; retry.");
+        return ok({ totalConversations: r.json.totalConversations ?? list3.length, totalMessages: r.json.totalMessages ?? null, conversations: list3.map((c) => pick4(c, THREAD_ROW)) });
+      }, args)
+    },
+    {
+      name: "read_conversation_settings",
+      description: describe4("read_conversation_settings", "Read the inbox settings and queue: response-time targets (sla), the SMS usage limit (smsLimit), custom subscription types, saved inbox views, and one page of the manual-actions queue (the calls and texts a workflow parks for a person; page with cursor = nextCursor). One GET per section; sections picks which (default all). A section that fails is null and named in sources \u2014 risk: read."),
+      inputSchema: schema2({ locationId: external_exports.string(), sections: external_exports.array(external_exports.enum(Object.keys(SECTIONS))).min(1).optional(), status: external_exports.enum(["not_completed", "completed"]).default("not_completed"), cursor: external_exports.string().optional() }),
+      readOnly: true,
+      capabilities: Object.values(SECTIONS).map(([path, origin]) => ({ method: "GET", path: path("{loc}", {}).split("?")[0], origin })),
+      handler: async (args, h) => guard2(async () => {
+        const bad = badId(args.locationId, "locationId") ?? (args.cursor === void 0 ? null : badId(args.cursor, "cursor"));
+        if (bad) return bad;
+        const gw = ai(args, h);
+        const backend = () => h.makeGw({ loc: args.locationId, rail: "jwt", state: h.state });
+        const out = {};
+        const sources = {};
+        for (const name of args.sections ?? Object.keys(SECTIONS)) {
+          const [path, origin, read] = SECTIONS[name];
+          const r = await (origin === BACKEND7 ? backend() : gw).call("GET", path(args.locationId, args), void 0, { base: origin });
+          out[name] = r.ok ? read(r.json) : null;
+          sources[name] = out[name] === null ? "failed" : "ok";
+        }
+        return ok({ ...out, sources, complete: Object.values(sources).every((s) => s === "ok") });
+      }, args)
+    },
+    {
+      name: "manage_snippets",
+      description: describe4("manage_snippets", "The composer's snippets (/snippets/{locationId} on services): action list, create (sms, or email with subject and html), create_folder, update, move, delete \u2014 risk: destructive. Every write is a preview unless confirm; update, move and delete need the id AND expectedName from list, and delete refuses a name listed twice. Writes show up late, so each is read back by polling the list: applied:false means not seen yet. Merge tags GHL cannot resolve reach the customer as braces. No test send."),
+      inputSchema: schema2({ locationId: external_exports.string(), action: external_exports.enum(["list", "create", "create_folder", "update", "move", "delete"]), id: external_exports.string().optional(), expectedName: external_exports.string().optional(), name: external_exports.string().min(1).max(200).optional(), type: external_exports.enum(["sms", "email"]).optional(), body: external_exports.string().max(5e3).optional(), subject: external_exports.string().max(300).optional(), html: external_exports.string().max(2e5).optional(), folderId: external_exports.string().optional(), confirm: external_exports.boolean().default(false) }),
+      readOnly: false,
+      capabilities: [
+        { method: "GET", path: "/snippets/{loc}", origin: SERVICES8 },
+        { method: "POST", path: "/snippets/{loc}", origin: SERVICES8 },
+        { method: "PUT", path: "/snippets/{loc}/{id}", origin: SERVICES8 },
+        { method: "POST", path: "/snippets/{loc}/bulk/move", origin: SERVICES8 },
+        { method: "DELETE", path: "/snippets/{loc}/{id}", origin: SERVICES8 }
+      ],
+      handler: async (args, h) => guard2(async () => {
+        const bad = badId(args.locationId, "locationId") ?? (args.id === void 0 ? null : badId(args.id, "id"));
+        return bad ?? manageSnippets(args, h, ai(args, h));
+      }, args)
+    },
+    {
+      name: "manage_inbox_items",
+      description: describe4("manage_inbox_items", "Inbox objects the public MCP does not cover: saved views (create_view, update_view, delete_view; list them with read_conversation_settings), a contact's SMS drafts (list_drafts, save_draft, delete_draft) \u2014 risk: destructive. Every write previews unless confirm and is read back. Saving a draft is not a send call; that nothing reaches the contact was not separately checked. Internal comments go through the public MCP's send (type InternalComment). Starring is proven on the public MCP; assignment there is blocked and followers are not proven there."),
+      inputSchema: schema2({ locationId: external_exports.string(), action: external_exports.enum(["create_view", "update_view", "delete_view", "list_drafts", "save_draft", "delete_draft"]), id: external_exports.string().optional(), expectedName: external_exports.string().optional(), name: external_exports.string().min(1).max(200).optional(), filters: external_exports.array(external_exports.record(external_exports.string(), external_exports.unknown())).optional(), sortDirection: external_exports.enum(["asc", "desc"]).optional(), contactId: external_exports.string().optional(), body: external_exports.string().min(1).max(5e3).optional(), confirm: external_exports.boolean().default(false) }),
+      readOnly: false,
+      capabilities: [
+        { method: "GET", path: "/conversations/filters/custom-views", origin: SERVICES8 },
+        { method: "POST", path: "/conversations/filters/custom-views", origin: SERVICES8 },
+        { method: "PUT", path: "/conversations/filters/custom-views/{id}", origin: SERVICES8 },
+        { method: "DELETE", path: "/conversations/filters/custom-views/{id}", origin: SERVICES8 },
+        { method: "GET", path: "/conversations/messages/drafts/{loc}/contacts/{contactId}", origin: SERVICES8 },
+        { method: "POST", path: "/conversations/messages/drafts", origin: SERVICES8 },
+        { method: "DELETE", path: "/conversations/messages/drafts/{id}", origin: SERVICES8 }
+      ],
+      handler: async (args, h) => guard2(async () => {
+        const bad = badId(args.locationId, "locationId") ?? (args.id === void 0 ? null : badId(args.id, "id")) ?? (args.contactId === void 0 ? null : badId(args.contactId, "contactId"));
+        return bad ?? manageInboxItems(args, h, ai(args, h));
+      }, args)
+    }
+  ];
+}
+
 // core/page-seo.mjs
 init_define_BUILDER_VALIDATORS();
 init_define_CONTACT_FILTER_FIELDS();
@@ -149005,9 +153118,9 @@ function planCreate({ domain: domain2, path, target, action = "url", entireDomai
     normalizedPath: p2
   };
 }
-function resolveTarget(rows, { redirectId, path }) {
+function resolveTarget(rows2, { redirectId, path }) {
   const p2 = ["*", "/*"].includes(String(path).trim()) ? "*" : normPath2(path);
-  const byId = rows.filter((r) => rowId(r) === redirectId);
+  const byId = rows2.filter((r) => rowId(r) === redirectId);
   if (byId.length !== 1) return { error: `no single redirect with id ${redirectId} on this location (${byId.length} found)` };
   if (byId[0].path !== p2 && byId[0].path_lowercase !== p2.toLowerCase()) return { error: `redirect ${redirectId} is ${byId[0].path}, not ${p2} \u2014 refusing` };
   return { row: byId[0] };
@@ -149023,22 +153136,22 @@ function planDelete({ redirectId, locationId }) {
   return { request: { method: "DELETE", path: `/funnels/lookup/redirect/${encodeURIComponent(redirectId)}?locationId=${encodeURIComponent(locationId)}` } };
 }
 async function listRedirects(gw, locationId, search = "") {
-  const rows = [];
+  const rows2 = [];
   for (let offset = 0, guard2 = 0; guard2 < 100; guard2++) {
     const r = await gw.call("GET", `/funnels/lookup/redirect/list?locationId=${encodeURIComponent(locationId)}&limit=10&offset=${offset}&search=${encodeURIComponent(search)}`);
     if (!r.ok) return { res: r, rows: null };
     const page = Array.isArray(r.json?.data) ? r.json.data : [];
-    rows.push(...page);
+    rows2.push(...page);
     offset += page.length;
-    if (!page.length || offset >= (r.json?.count ?? 0)) return { res: r, rows, count: r.json?.count ?? rows.length };
+    if (!page.length || offset >= (r.json?.count ?? 0)) return { res: r, rows: rows2, count: r.json?.count ?? rows2.length };
   }
-  return { res: null, rows, count: rows.length, truncated: true };
+  return { res: null, rows: rows2, count: rows2.length, truncated: true };
 }
-var statsBody = (locationId, rows, fromDate, toDate) => ({
+var statsBody = (locationId, rows2, fromDate, toDate) => ({
   locationId,
   fromDate,
   toDate,
-  rows: rows.map((r) => ({ key: { domainName: r.domain, pageUrl: r.path, fullUrl: r.target } }))
+  rows: rows2.map((r) => ({ key: { domainName: r.domain, pageUrl: r.path, fullUrl: r.target } }))
 });
 
 // core/workflow-runtime-window.mjs
@@ -149247,7 +153360,7 @@ var rowsOf3 = (json2, ...keys) => {
   for (const key of keys) if (Array.isArray(json2[key])) return json2[key];
   return null;
 };
-var idOf3 = (row) => {
+var idOf4 = (row) => {
   const raw = row?._id ?? row?.id;
   if (raw === void 0 || raw === null || String(raw) === "") return null;
   return String(raw);
@@ -149255,7 +153368,7 @@ var idOf3 = (row) => {
 var makeRowKeyer = () => {
   const idlessOccurrences = /* @__PURE__ */ new Map();
   return (row) => {
-    const id = idOf3(row);
+    const id = idOf4(row);
     if (id !== null) return `id:${id}`;
     const hash2 = contentHashOf(row);
     const occurrence = idlessOccurrences.get(hash2) ?? 0;
@@ -149665,7 +153778,7 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
     let logWalkStopped = false;
     let idlessWarned = false;
     const retainEvent = (row, contentHash, occurrence, timestamp, timestampField, unreadableTimestampFields) => {
-      const id = idOf3(row);
+      const id = idOf4(row);
       const key = id === null ? `noid:${contentHash}#${occurrence}` : `content:${contentHash}`;
       if (eventKeys.has(key)) return;
       eventKeys.add(key);
@@ -149745,20 +153858,20 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
           logWalkStopped = true;
           return;
         }
-        const rows = rowsOf3(response.json, "logs", "data", "rows");
-        if (rows === null) {
+        const rows2 = rowsOf3(response.json, "logs", "data", "rows");
+        if (rows2 === null) {
           warn(RUNTIME_WINDOW_WARNINGS.COMPONENT_READ_FAILED, "runtime_events", "the execution-log response carried no readable row list");
           logWalkStopped = true;
           return;
         }
-        logPages.rowsReturned += rows.length;
+        logPages.rowsReturned += rows2.length;
         const before = eventKeys.size;
         const idlessOccurrences = /* @__PURE__ */ new Map();
-        for (const row of rows) {
+        for (const row of rows2) {
           const { timestamp, timestampField, unreadableTimestampFields } = readEventTime(row);
           const contentHash = contentHashOf(row);
           let occurrence = 0;
-          if (idOf3(row) === null) {
+          if (idOf4(row) === null) {
             occurrence = idlessOccurrences.get(contentHash) ?? 0;
             idlessOccurrences.set(contentHash, occurrence + 1);
           }
@@ -149767,9 +153880,9 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
             retainEvent(row, contentHash, occurrence, timestamp, timestampField, unreadableTimestampFields);
           }
         }
-        if (rows.length === 0 || eventKeys.size === before) break;
-        const last = rows[rows.length - 1];
-        const nextId = idOf3(last);
+        if (rows2.length === 0 || eventKeys.size === before) break;
+        const last = rows2[rows2.length - 1];
+        const nextId = idOf4(last);
         const nextCreatedAt = last?.createdAt ?? null;
         if (nextId === null || nextCreatedAt === null || String(nextCreatedAt) === "") {
           warn(
@@ -149851,7 +153964,7 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
         enrollmentKeys.add(key);
         enrollmentRows.push(row);
         added += 1;
-        if (idOf3(row) === null && !enrollmentIdlessWarned) {
+        if (idOf4(row) === null && !enrollmentIdlessWarned) {
           enrollmentIdlessWarned = true;
           warn(
             RUNTIME_WINDOW_WARNINGS.ENROLLMENT_ROW_ID_MISSING,
@@ -149936,8 +154049,8 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
           roster.complete = false;
           break;
         }
-        const rows = rowsOf3(response.json, "rows", "data");
-        if (rows === null) {
+        const rows2 = rowsOf3(response.json, "rows", "data");
+        if (rows2 === null) {
           warn(RUNTIME_WINDOW_WARNINGS.COMPONENT_READ_FAILED, "step_rosters", "a step-roster response carried no readable row list");
           roster.complete = false;
           break;
@@ -149947,12 +154060,12 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
         const reported = Number(response.json?.totalCount);
         if (Number.isFinite(reported) && reported >= 0) roster.total = reported;
         const keyOf = makeRowKeyer();
-        for (const row of rows) {
+        for (const row of rows2) {
           const key = keyOf(row);
           if (rosterKeys.has(key)) continue;
           rosterKeys.add(key);
           roster.contacts.push(row);
-          if (idOf3(row) === null && !rosterIdlessWarned) {
+          if (idOf4(row) === null && !rosterIdlessWarned) {
             rosterIdlessWarned = true;
             warn(
               RUNTIME_WINDOW_WARNINGS.STEP_ROSTER_ROW_ID_MISSING,
@@ -149962,13 +154075,13 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
           }
         }
         if (roster.total !== null && roster.contacts.length >= roster.total) break;
-        if (rows.length < STEP_ROSTER_PAGE_SIZE) {
+        if (rows2.length < STEP_ROSTER_PAGE_SIZE) {
           if (roster.total === null) break;
           warn(RUNTIME_WINDOW_WARNINGS.COMPONENT_READ_FAILED, "step_rosters", `step ${stepId} ran out of rows at ${roster.contacts.length} of a reported ${roster.total}`);
           roster.complete = false;
           break;
         }
-        skip += rows.length;
+        skip += rows2.length;
       }
       stepRosters.push(roster);
     }
@@ -150021,8 +154134,8 @@ function cursorFromRow(row) {
   return cursor.referenceId === void 0 && cursor.referenceSid === void 0 ? null : cursor;
 }
 function pickStats(json2, workflowId) {
-  const rows = Array.isArray(json2) ? json2 : Array.isArray(json2?.stats) ? json2.stats : Array.isArray(json2?.data) ? json2.data : json2 && typeof json2 === "object" ? [json2] : [];
-  const mine = rows.find((row) => row && String(row.workflowId) === String(workflowId)) ?? rows[0] ?? null;
+  const rows2 = Array.isArray(json2) ? json2 : Array.isArray(json2?.stats) ? json2.stats : Array.isArray(json2?.data) ? json2.data : json2 && typeof json2 === "object" ? [json2] : [];
+  const mine = rows2.find((row) => row && String(row.workflowId) === String(workflowId)) ?? rows2[0] ?? null;
   if (!mine || typeof mine !== "object") return null;
   const total = Number(mine.total);
   if (!Number.isFinite(total)) return null;
@@ -150455,12 +154568,12 @@ var MAX_FOLDER_PAGES = 100;
 async function readAllFolders(call, loc) {
   const out = [];
   for (let page = 0; page < MAX_FOLDER_PAGES; page++) {
-    const q3 = new URLSearchParams({ type: "directory", limit: String(FOLDER_PAGE), offset: String(page * FOLDER_PAGE), sortBy: "name", sortOrder: "asc" });
-    const r = await call("GET", `/workflow/${loc}/list?${q3}`);
+    const q4 = new URLSearchParams({ type: "directory", limit: String(FOLDER_PAGE), offset: String(page * FOLDER_PAGE), sortBy: "name", sortOrder: "asc" });
+    const r = await call("GET", `/workflow/${loc}/list?${q4}`);
     if (!r?.ok) return { folders: null, error: `the folder list answered HTTP ${r?.status ?? "?"} on page ${page + 1}` };
-    const rows = Array.isArray(r.json?.rows) ? r.json.rows : [];
-    out.push(...rows.filter((x) => (x?.type ?? "directory") === "directory"));
-    if (rows.length < FOLDER_PAGE) return { folders: out, error: null };
+    const rows2 = Array.isArray(r.json?.rows) ? r.json.rows : [];
+    out.push(...rows2.filter((x) => (x?.type ?? "directory") === "directory"));
+    if (rows2.length < FOLDER_PAGE) return { folders: out, error: null };
   }
   return { folders: null, error: `the folder list did not end within ${MAX_FOLDER_PAGES} pages` };
 }
@@ -150676,13 +154789,13 @@ function lintBtn(line) {
   const buttons = parts.slice(4);
   if (!buttons.length) F.push(`#btn has no buttons`);
   for (const b of buttons) {
-    const seg = b.split("*");
-    if (seg.length < 3) {
+    const seg2 = b.split("*");
+    if (seg2.length < 3) {
       F.push(`button '${b}' needs buttonType*buttonText*value`);
       continue;
     }
-    const [type, text] = seg;
-    const value = seg.slice(2).join("*");
+    const [type, text] = seg2;
+    const value = seg2.slice(2).join("*");
     if (!BUTTON_TYPES.has(type)) F.push(`button type '${type}' is not one of ${[...BUTTON_TYPES].join(", ")}`);
     if (!text) F.push(`button of type '${type}' has empty text`);
     if (type === "cta_url" && !/^https?:\/\//i.test(value)) F.push(`cta_url value '${value}' is not an http(s) URL`);
@@ -150700,14 +154813,14 @@ function lintList(line) {
     return F;
   }
   if (!parts[2] || parts[2] === "undefined") F.push(`#list description (segment 3) is REQUIRED`);
-  const rows = parts[5].split("/").filter((r) => r.trim() !== "");
-  if (!rows.length) F.push(`#list has no section rows`);
-  for (const r of rows) {
-    const seg = r.split("*");
-    if (seg.length !== 4) F.push(`list row '${r.slice(0, 50)}' must be Section*OptionTitle*Description*ID (4 fields, got ${seg.length})`);
-    else if (seg.some((x) => !x.trim())) F.push(`list row '${r.slice(0, 50)}' has an empty field`);
+  const rows2 = parts[5].split("/").filter((r) => r.trim() !== "");
+  if (!rows2.length) F.push(`#list has no section rows`);
+  for (const r of rows2) {
+    const seg2 = r.split("*");
+    if (seg2.length !== 4) F.push(`list row '${r.slice(0, 50)}' must be Section*OptionTitle*Description*ID (4 fields, got ${seg2.length})`);
+    else if (seg2.some((x) => !x.trim())) F.push(`list row '${r.slice(0, 50)}' has an empty field`);
   }
-  const ids = rows.map((r) => r.split("*")[3]).filter(Boolean);
+  const ids = rows2.map((r) => r.split("*")[3]).filter(Boolean);
   if (new Set(ids).size !== ids.length) F.push(`#list option IDs must be unique (duplicates present)`);
   return F;
 }
@@ -150949,8 +155062,8 @@ function checkStepOutputRefs(templates, ctx = {}, opts = {}) {
     };
     walk4(t?.attributes);
     for (const s of texts) for (const ref of findOutputRefs(s)) {
-      const list2 = producers.get(ref.type) ?? [];
-      const hit = list2.find((p2) => p2.ns.has(ref.n));
+      const list3 = producers.get(ref.type) ?? [];
+      const hit = list3.find((p2) => p2.ns.has(ref.n));
       if (!hit) {
         findings.push(ref);
         warn(`step output ${ref.raw} on '${t.name ?? t.id}': no ${ref.type} step answers to ${ref.n} in this workflow \u2014 the reference renders literally/empty at runtime. N is the producer's stored stepIndex; a producer with no stepIndex answers to its occurrence position (see references/step-outputs).`);
@@ -151296,10 +155409,10 @@ var builderTypeFor = (row, customFields) => {
   const custom2 = customFields.find((c) => c && c.id === row.field);
   return custom2 ? VALUE_TYPE_BY_DATATYPE[custom2.dataType] : void 0;
 };
-function normalizeContactRows(rows, { customFields = [], warn, ref = "?" } = {}) {
-  if (!Array.isArray(rows)) return rows;
+function normalizeContactRows(rows2, { customFields = [], warn, ref = "?" } = {}) {
+  if (!Array.isArray(rows2)) return rows2;
   const lists = Array.isArray(customFields) ? customFields : [];
-  return rows.map((row) => {
+  return rows2.map((row) => {
     if (!row || typeof row !== "object" || typeof row.field !== "string") return row;
     const builder = builderTypeFor(row, lists);
     if (row.type === void 0) return builder === void 0 ? row : { ...row, type: builder };
@@ -151462,10 +155575,10 @@ function hasNestedBracketsInExpressions(str) {
   return false;
 }
 function illegalSmsWords(body2, vocab) {
-  const list2 = vocab ?? [];
-  if (!body2 || !list2.length) return [];
+  const list3 = vocab ?? [];
+  if (!body2 || !list3.length) return [];
   const found = String(body2).toLowerCase().match(/\b(\w+)\b/g) ?? [];
-  const banned = new Set(list2.map((w) => String(w).toLowerCase()));
+  const banned = new Set(list3.map((w) => String(w).toLowerCase()));
   return [...new Set(found.filter((w) => banned.has(w)))];
 }
 
@@ -215848,14 +219961,14 @@ var resolveDynamicOption = (o) => {
   const v = DYNAMIC_ENUMS[enumName]?.[member];
   return v === void 0 ? o : { ...o, value: v };
 };
-var resolveDynamicRows = (rows) => rows.map((r) => Array.isArray(r.options) && r.options.some((o) => o?.value?.__dynamic__) ? { ...r, options: r.options.map(resolveDynamicOption) } : r);
+var resolveDynamicRows = (rows2) => rows2.map((r) => Array.isArray(r.options) && r.options.some((o) => o?.value?.__dynamic__) ? { ...r, options: r.options.map(resolveDynamicOption) } : r);
 var DYNAMIC_REASON = "bl-481: the generated filterRows carry unresolved {__dynamic__} enum objects as option values, and expandFilter's label match wrote that object to the wire. Resolved from the recovered enum source; retire when the extractor resolves these enums (the staleness test will say so).";
 var TRIGGER_CORRECTIONS = {
   mailgun_email_event: { reason: DYNAMIC_REASON, correctFilterRows: resolveDynamicRows },
   customer_reply: { reason: DYNAMIC_REASON, correctFilterRows: resolveDynamicRows },
   conv_ai_autonomous_trigger: {
     reason: "GHL's ~2026-08-27 builder update tightened save-time trigger validation: a condition row with operator 'eq' is now refused with ruleId trigger-condition-invalid (validationType 'value', source 'trigger', severity 'error', ONE ERROR PER ROW), while '==' passes. Live A/B 2026-08-27 on the designated test sub-account, workflow 36bb7c70: identical PUT body, eq -> 400, == -> 200. The generated filterRows still carry the pre-update `eq` the builder itself wrote, so the catalog capture is right about history and wrong about today. NOTE the blast radius: the validator only runs when triggers are carried IN THE PUT BODY, which the engine's own commit never does (proven, arm J) \u2014 so stored `eq` triggers block a human clicking Save, not edit_workflow.",
-    correctFilterRows: (rows) => rows.map((r) => r.operator === "eq" ? { ...r, operator: "==" } : r),
+    correctFilterRows: (rows2) => rows2.map((r) => r.operator === "eq" ? { ...r, operator: "==" } : r),
     docNote: '\u{1F534} Condition rows must carry **`operator: "=="`**. GHL\'s ~2026-08-27 update refuses `operator: "eq"` at save time (`ruleId: trigger-condition-invalid`, one error per row) even though the trigger API accepts it and the runtime honours it \u2014 so a flow built with `eq` runs correctly and cannot be saved from the builder. The engine emits `==` automatically; a hand-authored complete filter row is passed through untouched, so author `==` yourself if you supply `field`+`operator`+`title`+`type`. `catalog/trigger-examples/conv_ai_autonomous_trigger.json` is a pre-update capture and still shows `eq` \u2014 it is evidence of what GHL wrote then, not a template to copy.'
   },
   call_status: {
@@ -216894,15 +221007,15 @@ var STEP_REF_FIELDS = [
 var get2 = (o, p2) => p2.split(".").reduce((a, k) => a == null ? void 0 : a[k], o);
 var getAll = (o, path) => {
   let cur = [o];
-  for (const seg of path.split(".")) {
-    if (seg.endsWith("[]")) {
-      const k = seg.slice(0, -2);
+  for (const seg2 of path.split(".")) {
+    if (seg2.endsWith("[]")) {
+      const k = seg2.slice(0, -2);
       cur = cur.flatMap((x) => {
         const v = x == null ? void 0 : x[k];
         return Array.isArray(v) ? v : [];
       });
     } else {
-      cur = cur.map((x) => x == null ? void 0 : x[seg]);
+      cur = cur.map((x) => x == null ? void 0 : x[seg2]);
     }
   }
   return cur.filter((v) => v != null);
@@ -217175,14 +221288,14 @@ function editDistance2(a, b) {
   return dp[a.length][b.length];
 }
 function suggestTags(full, candidates, limit = 4) {
-  const q3 = split(full);
-  if (!q3) return [];
-  const words = q3.key.split(/[._]/).filter(Boolean);
+  const q4 = split(full);
+  if (!q4) return [];
+  const words = q4.key.split(/[._]/).filter(Boolean);
   const scored = [];
   for (const c of candidates) {
     const s = split(c);
-    if (!s || s.ns !== q3.ns || c === full) continue;
-    const d = editDistance2(q3.key, s.key);
+    if (!s || s.ns !== q4.ns || c === full) continue;
+    const d = editDistance2(q4.key, s.key);
     const cw = s.key.split(/[._]/).filter(Boolean);
     const shared = cw.filter((w) => words.includes(w)).length;
     const prefix = words.some((w) => cw.some((x) => x.startsWith(w) || w.startsWith(x)));
@@ -217191,9 +221304,9 @@ function suggestTags(full, candidates, limit = 4) {
   return scored.sort((a, b) => a.score - b.score || a.c.localeCompare(b.c)).slice(0, limit).map((x) => x.c);
 }
 function searchMergeTags(catalogTags, query, { namespace, extra = [], limit = 10 } = {}) {
-  const q3 = String(query ?? "").toLowerCase().trim();
-  if (!q3) return [];
-  const words = q3.split(/[\s._-]+/).filter(Boolean);
+  const q4 = String(query ?? "").toLowerCase().trim();
+  if (!q4) return [];
+  const words = q4.split(/[\s._-]+/).filter(Boolean);
   const pool = [
     ...(catalogTags ?? []).map((t) => ({ tag: compact(t.tag), label: typeof t.label === "string" ? t.label : null, group: t.group ?? null, source: "picker" })),
     ...extra
@@ -217209,13 +221322,13 @@ function searchMergeTags(catalogTags, query, { namespace, extra = [], limit = 10
     const keyWords = key.split(/[._-]+/).filter(Boolean);
     const labelWords = label2.split(/\s+/).filter(Boolean);
     let score = null;
-    if (key === q3 || label2 === q3) score = -100;
-    else if (words.every((w) => hay.includes(w))) score = -50 + (key.length - q3.length) / 100;
+    if (key === q4 || label2 === q4) score = -100;
+    else if (words.every((w) => hay.includes(w))) score = -50 + (key.length - q4.length) / 100;
     else {
       const shared = words.filter((w) => keyWords.includes(w) || labelWords.includes(w)).length;
       if (shared) score = -20 * shared;
       else {
-        const d = Math.min(...keyWords.map((kw) => editDistance2(kw, q3)), editDistance2(key, q3));
+        const d = Math.min(...keyWords.map((kw) => editDistance2(kw, q4)), editDistance2(key, q4));
         if (d <= 2) score = d;
       }
     }
@@ -217225,12 +221338,12 @@ function searchMergeTags(catalogTags, query, { namespace, extra = [], limit = 10
 }
 function perLocationVocabulary(ns, opts) {
   const source = NAMESPACE_POLICY.perLocation[ns];
-  const list2 = opts?.[source];
-  if (!Array.isArray(list2)) return null;
+  const list3 = opts?.[source];
+  if (!Array.isArray(list3)) return null;
   if (source === "customFields") {
-    return new Set(list2.filter((f) => ns === "contact" ? (f.model ?? "contact") === "contact" : f.model === "opportunity").map((f) => `{{${compact(f.fieldKey)}}}`));
+    return new Set(list3.filter((f) => ns === "contact" ? (f.model ?? "contact") === "contact" : f.model === "opportunity").map((f) => `{{${compact(f.fieldKey)}}}`));
   }
-  return new Set(list2.map((v) => {
+  return new Set(list3.map((v) => {
     const k = compact(v.fieldKey);
     return k.startsWith("{{") ? k : `{{custom_values.${k.replace(/^custom_values\./, "")}}}`;
   }));
@@ -217512,16 +221625,16 @@ function alignKeyOrder(compiled, stored) {
 }
 function storedLayerIds(stored) {
   const ids = [];
-  for (const list2 of Object.values(stored?.frozen ?? {})) for (const t of list2) if (t?.id) ids.push(t.id);
+  for (const list3 of Object.values(stored?.frozen ?? {})) for (const t of list3) if (t?.id) ids.push(t.id);
   for (const t of stored?.detached ?? []) if (t?.id) ids.push(t.id);
   return ids;
 }
 function frozenTemplates(stored, links, idMap) {
   const out = [];
   for (const link of links) {
-    const list2 = stored?.frozen?.[link.storedId];
-    if (!Array.isArray(list2) || !list2.length) continue;
-    list2.forEach((t, i) => {
+    const list3 = stored?.frozen?.[link.storedId];
+    if (!Array.isArray(list3) || !list3.length) continue;
+    list3.forEach((t, i) => {
       const c = remapIds(structuredClone(t), idMap);
       if (i === 0) {
         if (!Array.isArray(c.next)) {
@@ -218326,9 +222439,9 @@ function withGoalConditionIds(attrs, ctx) {
   if (!Array.isArray(attrs?.segments)) return attrs;
   return {
     ...attrs,
-    segments: attrs.segments.map((seg) => !Array.isArray(seg?.conditions) ? seg : {
-      ...seg,
-      conditions: seg.conditions.map((c) => c && typeof c === "object" && !c.id ? { ...c, id: ctx.idGen() } : c)
+    segments: attrs.segments.map((seg2) => !Array.isArray(seg2?.conditions) ? seg2 : {
+      ...seg2,
+      conditions: seg2.conditions.map((c) => c && typeof c === "object" && !c.id ? { ...c, id: ctx.idGen() } : c)
     })
   };
 }
@@ -220237,11 +224350,11 @@ function marketplaceOperatorModel(entry, field, table) {
   const custom2 = Array.isArray(cfg?.customOperators) ? cfg.customOperators.filter((o) => o && typeof o === "object" && typeof o.value === "string" && typeof o.label === "string").map((o) => o.value) : [];
   if (custom2.length) return { ftype, menu: custom2, def: cfg?.defaultOperator ?? custom2[0], multi: false, arr: false };
   const multi = ftype === "multiselect" || ftype === "multiselect_with_pagination";
-  const arr = multi && (cfg?.useArrayToArrayComparison === true || ftype === "multiselect" && /^(contact|business)\./.test(String(field ?? "")));
-  let menu = multi ? arr ? table.menus.multiselectArrayToArray : table.menus.multiselect : ftype === "select_with_pagination" ? table.menus.select : table.menus[ftype] ?? table.menus.string;
+  const arr2 = multi && (cfg?.useArrayToArrayComparison === true || ftype === "multiselect" && /^(contact|business)\./.test(String(field ?? "")));
+  let menu = multi ? arr2 ? table.menus.multiselectArrayToArray : table.menus.multiselect : ftype === "select_with_pagination" ? table.menus.select : table.menus[ftype] ?? table.menus.string;
   if (multi && entry?.workflowsTriggerType === "INTEGRATION_AI") menu = [...menu, ...table.menus.integrationAiExtra ?? []];
-  const def = cfg?.defaultOperator ?? (multi ? arr ? "contains-any" : "is-any-of" : table.defaults[ftype] ?? table.defaults.string);
-  return { ftype, menu, def, multi, arr };
+  const def = cfg?.defaultOperator ?? (multi ? arr2 ? "contains-any" : "is-any-of" : table.defaults[ftype] ?? table.defaults.string);
+  return { ftype, menu, def, multi, arr: arr2 };
 }
 function migrateLegacyMarketplaceOperator(op, model) {
   if (model.multi && op === "index-of-true") return model.arr ? "contains-any" : "is-any-of";
@@ -220422,7 +224535,7 @@ var DEPENDENT_TRIGGER_ROWS = {
     { field: "payment.global_product_price_ids", title: "Product price", type: "select", operator: "is-in-array", operators: ["is-in-array", "is-not-in-array"], requires: "payment.global_product_ids" }
   ]
 };
-function expandFilter(f, rows, extra = {}) {
+function expandFilter(f, rows2, extra = {}) {
   if (f.field && f.operator && f.title && f.type) {
     if (typeof f.type !== "string" || typeof f.operator !== "string")
       throw new IRError(
@@ -220433,7 +224546,7 @@ function expandFilter(f, rows, extra = {}) {
   }
   const key = f.on ?? f.field ?? f.id;
   const norm3 = (s) => String(s ?? "").toLowerCase().replace(/[\s_-]+/g, "");
-  const row = rows.find((r) => r.id === key || r.value === key || r.label === key || norm3(r.label) === norm3(key) || norm3(r.value) === norm3(key));
+  const row = rows2.find((r) => r.id === key || r.value === key || r.label === key || norm3(r.label) === norm3(key) || norm3(r.value) === norm3(key));
   if (!row) {
     const instantiated = instantiateRowTemplate(f, key, extra);
     if (instantiated) return instantiated;
@@ -220468,7 +224581,7 @@ function expandFilter(f, rows, extra = {}) {
     }
     const meta3 = extra?.meta;
     const schema2 = meta3?.workflowsTriggerType === "INTERNAL" && Array.isArray(meta3?.schemaFilters) ? meta3.schemaFilters : [];
-    if (schema2.length && !rows.length) {
+    if (schema2.length && !rows2.length) {
       const s = schema2.find((r) => r.field === key || norm3(r.field) === norm3(key) || norm3(r.title) === norm3(key));
       if (!s) {
         extra?.ctx?.warn?.(`\u{1F534} TRIGGER_FILTER_UNKNOWN: filter '${key}' (operator '${f.operator ?? "none"}') is not a filter the '${triggerType}' drawer offers \u2014 it is sent AS AUTHORED and GHL stores it without complaint. Filters this trigger offers: ${schema2.map((r) => `${r.field} (${r.title}, ${r.fieldType})`).join(", ")}.`);
@@ -220479,8 +224592,8 @@ function expandFilter(f, rows, extra = {}) {
       const { on: _on, ...rest } = f;
       return { ...rest, field: s.field, title: f.title ?? s.title, id: f.id ?? s.field, type: f.type ?? s.fieldType };
     }
-    if (rows.length > 0 || (observed_trigger_filters_default[triggerType] ?? []).length > 0)
-      extra?.ctx?.warn?.(`\u{1F534} TRIGGER_FILTER_UNKNOWN: filter '${key}' (operator '${f.operator ?? "none"}') is not a row the '${triggerType}' drawer offers \u2014 it is sent AS AUTHORED, with no title/type, and GHL accepts a filter it does not understand without complaint. Rows this trigger offers: ${[.../* @__PURE__ */ new Set([...rows.map((r) => `${r.value ?? r.id} (${r.label})`), ...(observed_trigger_filters_default[triggerType] ?? []).map((r) => `${r.field} (${r.title})`)])].join(", ")}. describe_step_type has the operators.`);
+    if (rows2.length > 0 || (observed_trigger_filters_default[triggerType] ?? []).length > 0)
+      extra?.ctx?.warn?.(`\u{1F534} TRIGGER_FILTER_UNKNOWN: filter '${key}' (operator '${f.operator ?? "none"}') is not a row the '${triggerType}' drawer offers \u2014 it is sent AS AUTHORED, with no title/type, and GHL accepts a filter it does not understand without complaint. Rows this trigger offers: ${[.../* @__PURE__ */ new Set([...rows2.map((r) => `${r.value ?? r.id} (${r.label})`), ...(observed_trigger_filters_default[triggerType] ?? []).map((r) => `${r.field} (${r.title})`)])].join(", ")}. describe_step_type has the operators.`);
     else
       extra?.ctx?.warn?.(`TRIGGER_FILTER_UNCHECKED: filter '${key}' on '${triggerType}' could not be checked \u2014 no filter model is recorded for this trigger type. It is sent as authored; read the trigger back before relying on it.`);
     return f;
@@ -220626,8 +224739,8 @@ function customDateReminderParts(t, ctx) {
 }
 function buildTrigger(t, ctx, wid, refMap, { objectKey = null } = {}) {
   const meta3 = ctx.catalog.trigger(t.type);
-  const rows = meta3?.filterRows ?? [];
-  let conditions = (t.filters ?? []).map((f) => expandFilter(f, rows, { ctx, meta: meta3 }));
+  const rows2 = meta3?.filterRows ?? [];
+  let conditions = (t.filters ?? []).map((f) => expandFilter(f, rows2, { ctx, meta: meta3 }));
   for (const dep of DEPENDENT_TRIGGER_ROWS[t.type] ?? []) {
     if (!dep.requires || !conditions.some((c) => c?.field === dep.field)) continue;
     const parent = conditions.find((c) => c?.field === dep.requires);
@@ -220786,10 +224899,10 @@ function buildTrigger(t, ctx, wid, refMap, { objectKey = null } = {}) {
 var SENSITIVITY = /* @__PURE__ */ new Set(["low", "medium", "high"]);
 var MAX_CUSTOM_TRIGGERS = 3;
 function checkFlowTriggers(triggers, ctx) {
-  const list2 = triggers ?? [];
-  const gotos = list2.filter((t) => t.type === "conv_ai_autonomous_trigger");
+  const list3 = triggers ?? [];
+  const gotos = list3.filter((t) => t.type === "conv_ai_autonomous_trigger");
   if (!gotos.length) return;
-  if (!list2.some((t) => t.type === "conv_ai_trigger")) {
+  if (!list3.some((t) => t.type === "conv_ai_trigger")) {
     throw new IRError(
       "FLOW_TRIGGER",
       'FLOW_TRIGGER: a conv_ai_autonomous_trigger ("Custom trigger") requires a conv_ai_trigger on the same workflow \u2014 it does not start a flow, it jumps into one. The API accepts it without one; the builder does not.'
@@ -220861,9 +224974,9 @@ var COMPANY_WORKFLOW_TYPES = /* @__PURE__ */ new Set(["business", "company"]);
 var CONFIG_KIND_TRIGGERS = /* @__PURE__ */ new Set(["inbound_webhook", "custom_date_reminder"]);
 var OBJECT_KIND_TRIGGERS = /* @__PURE__ */ new Set(["custom_object_created", "custom_object_changed", "inbound_webhook", "custom_date_reminder"]);
 function checkTriggerRules(norm3, ctx) {
-  const list2 = norm3.triggers ?? [];
+  const list3 = norm3.triggers ?? [];
   for (const type of UNIQUE_ONLY_TRIGGERS) {
-    const n = list2.filter((t) => t.type === type).length;
+    const n = list3.filter((t) => t.type === type).length;
     const hatch = ctx?.skipWorkflowRules === true || Array.isArray(ctx?.skipWorkflowRules) && ctx.skipWorkflowRules.includes("TRIGGER_UNIQUE_ONLY");
     if (n > 1 && !hatch) {
       throw new IRError(
@@ -220876,14 +224989,14 @@ function checkTriggerRules(norm3, ctx) {
   const objectKind = Boolean(norm3.customObjectType);
   if (configKind || objectKind) {
     const allowed = configKind ? CONFIG_KIND_TRIGGERS : OBJECT_KIND_TRIGGERS;
-    for (const t of list2) {
+    for (const t of list3) {
       if (t.marketplace === true || allowed.has(t.type)) continue;
       const cat = ctx?.catalog?.trigger?.(t.type)?.category ?? null;
       if (!cat || cat === "events" || cat === "company" || cat === "custom_object") continue;
       ctx?.warn?.(`TRIGGER_KIND_MISMATCH: '${t.name ?? t.type}' (${t.type}, ${cat}) is not offered by the builder's trigger picker for a ${configKind ? `'${norm3.workflowType}'` : "custom-object"} workflow (it offers ${configKind ? "the app/marketplace triggers, Inbound webhook and Custom date reminder" : "the two custom-object triggers, Inbound webhook, Custom date reminder and the app triggers"}). The API stores it anyway (measured), so it saves but cannot be edited or re-added in the builder.`);
     }
   }
-  for (const t of list2) {
+  for (const t of list3) {
     if (!DEPRECATED_OPERATOR_TRIGGERS.has(t.type)) continue;
     for (const f of t.filters ?? []) {
       if (DEPRECATED_TRIGGER_OPERATORS.has(f.operator)) {
@@ -221255,9 +225368,9 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = /* @__PURE__ *
     }
   };
   const freezeNode = (t, why) => {
-    const list2 = [];
-    subtree(t, t.id, list2);
-    frozen[t.id] = list2;
+    const list3 = [];
+    subtree(t, t.id, list3);
+    frozen[t.id] = list3;
     reasons.set(t.id, why);
     return { ref: t.id, kind: "stored", name: t.name };
   };
@@ -221330,16 +225443,16 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = /* @__PURE__ *
       if (!Array.isArray(t.next) || t.next.length !== bs.length || bs.some((b, i) => b.id !== t.next[i]))
         lossy("router lanes do not match its branches");
       const branches = bs.map((b) => {
-        const seg = b.segments ?? [];
+        const seg2 = b.segments ?? [];
         const custom2 = (b.branchType ?? "custom") === "custom";
-        if (seg.length > 1) lossy(`branch '${b.name}' has ${seg.length} condition segments; the IR holds one`);
-        if (seg[0]?.__segmentId) slots[`${b.id}:segment:0`] = seg[0].__segmentId;
+        if (seg2.length > 1) lossy(`branch '${b.name}' has ${seg2.length} condition segments; the IR holds one`);
+        if (seg2[0]?.__segmentId) slots[`${b.id}:segment:0`] = seg2[0].__segmentId;
         return {
           ref: b.id,
           name: b.name,
           branchType: b.branchType ?? "custom",
-          ...custom2 ? { conditions: structuredClone(seg[0]?.conditions ?? []) } : {},
-          ...custom2 && seg[0]?.operator && seg[0].operator !== "and" ? { op: seg[0].operator } : {},
+          ...custom2 ? { conditions: structuredClone(seg2[0]?.conditions ?? []) } : {},
+          ...custom2 && seg2[0]?.operator && seg2[0].operator !== "and" ? { op: seg2[0].operator } : {},
           then: lane(b.id, t.id)
         };
       });
@@ -221350,14 +225463,14 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = /* @__PURE__ *
       if (!Array.isArray(t.next) || t.next.length !== bs.length + 1 || bs.some((b, i) => b.id !== t.next[i]))
         lossy("if_else lanes do not match its branches");
       const branches = bs.map((b) => {
-        const seg = b.segments ?? [];
-        if (seg.length > 1) lossy(`branch '${b.name}' has ${seg.length} condition segments; the IR holds one`);
-        if (seg[0]?.__segmentId) slots[`${b.id}:segment:0`] = seg[0].__segmentId;
+        const seg2 = b.segments ?? [];
+        if (seg2.length > 1) lossy(`branch '${b.name}' has ${seg2.length} condition segments; the IR holds one`);
+        if (seg2[0]?.__segmentId) slots[`${b.id}:segment:0`] = seg2[0].__segmentId;
         return {
           ref: b.id,
           name: b.name,
-          conditions: structuredClone(seg[0]?.conditions ?? []),
-          ...seg[0]?.operator && seg[0].operator !== "and" ? { op: seg[0].operator } : {},
+          conditions: structuredClone(seg2[0]?.conditions ?? []),
+          ...seg2[0]?.operator && seg2[0].operator !== "and" ? { op: seg2[0].operator } : {},
           then: lane(b.id, t.id)
         };
       });
@@ -222203,7 +226316,7 @@ var unwrapId = (raw) => {
   }
   return null;
 };
-var idOf4 = (row) => {
+var idOf5 = (row) => {
   if (row === null || row === void 0) return null;
   for (const key of ["_id", "id"]) {
     const raw = unwrapId(row[key]);
@@ -222226,7 +226339,7 @@ var contentHashOf2 = (row) => {
 var makeRowKeyer2 = () => {
   const idlessOccurrences = /* @__PURE__ */ new Map();
   return (row) => {
-    const id = idOf4(row);
+    const id = idOf5(row);
     if (id !== null) return `id:${id}`;
     const hash2 = contentHashOf2(row);
     const occurrence = idlessOccurrences.get(hash2) ?? 0;
@@ -222471,8 +226584,8 @@ async function listWorkflowsComplete({ auditGateway, input } = {}) {
         );
         return;
       }
-      const rows = rowsRead.rows;
-      if (rows === null) {
+      const rows2 = rowsRead.rows;
+      if (rows2 === null) {
         warn(
           ROSTER_WARNINGS.ROSTER_PAGE_READ_FAILED,
           "workflow_roster",
@@ -222483,7 +226596,7 @@ async function listWorkflowsComplete({ auditGateway, input } = {}) {
       pagination.fetched += 1;
       if (workflows === null) workflows = [];
       let gained = 0;
-      for (const row of rows) {
+      for (const row of rows2) {
         if (!row || typeof row !== "object" || Array.isArray(row)) {
           warnAggregated(
             ROSTER_WARNINGS.ROSTER_ROW_MALFORMED,
@@ -222492,7 +226605,7 @@ async function listWorkflowsComplete({ auditGateway, input } = {}) {
           );
           continue;
         }
-        const id = idOf4(row);
+        const id = idOf5(row);
         if (id === null) {
           warnAggregated(
             ROSTER_WARNINGS.ROSTER_ROW_ID_MISSING,
@@ -222556,7 +226669,7 @@ async function listWorkflowsComplete({ auditGateway, input } = {}) {
         );
         return;
       }
-      if (rows.length === 0) {
+      if (rows2.length === 0) {
         warn(
           ROSTER_WARNINGS.ROSTER_EMPTY_PAGE,
           "workflow_roster",
@@ -222572,7 +226685,7 @@ async function listWorkflowsComplete({ auditGateway, input } = {}) {
         );
         return;
       }
-      if (rows.length < config2.pageSize) {
+      if (rows2.length < config2.pageSize) {
         warn(
           ROSTER_WARNINGS.ROSTER_TOTAL_MISMATCH,
           "workflow_roster",
@@ -222580,7 +226693,7 @@ async function listWorkflowsComplete({ auditGateway, input } = {}) {
         );
         return;
       }
-      offset += rows.length;
+      offset += rows2.length;
     }
   }
 }
@@ -222602,9 +226715,9 @@ var readAgentRecord = (json2) => {
   if (!json2 || typeof json2 !== "object" || Array.isArray(json2)) return null;
   for (const key of ["agent", "employee", "data"]) {
     const nested = json2[key];
-    if (nested && typeof nested === "object" && !Array.isArray(nested) && idOf4(nested) !== null) return nested;
+    if (nested && typeof nested === "object" && !Array.isArray(nested) && idOf5(nested) !== null) return nested;
   }
-  return idOf4(json2) === null ? null : json2;
+  return idOf5(json2) === null ? null : json2;
 };
 async function getAiConfigurationBundle({ auditGateway, input } = {}) {
   const config2 = validateAiBundleInput(input);
@@ -222922,8 +227035,8 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
         );
         break;
       }
-      const rows = rowsRead.rows;
-      if (rows === null) {
+      const rows2 = rowsRead.rows;
+      if (rows2 === null) {
         recordError(
           name,
           AI_BUNDLE_WARNINGS.AI_DISCOVERY_UNREADABLE,
@@ -222944,9 +227057,9 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
       let gained = 0;
       const seenBeforePage = cursorMode ? new Set(seen) : null;
       let reServed = 0;
-      for (const row of rows) {
+      for (const row of rows2) {
         const key = keyer(row);
-        const id = idOf4(row);
+        const id = idOf5(row);
         if (seen.has(key)) {
           if (seenBeforePage !== null && seenBeforePage.has(key)) reServed += 1;
           if (id === null) continue;
@@ -223083,15 +227196,15 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
       };
       if (cursorMode) {
         const cw = component.cursorWalk;
-        cw.pages.push({ requestedLimit: AI_CURSOR_LIMIT, rows: rows.length, newUnique: gained, cursorPresent: cursor !== null, totalReported: pageTotal });
+        cw.pages.push({ requestedLimit: AI_CURSOR_LIMIT, rows: rows2.length, newUnique: gained, cursorPresent: cursor !== null, totalReported: pageTotal });
         cw.served = seen.size;
         cw.totalCount = reportedTotal;
-        if (firstPageRows === null) firstPageRows = rows.length;
+        if (firstPageRows === null) firstPageRows = rows2.length;
         const stuck = (why) => {
           recordError(name, AI_BUNDLE_WARNINGS.AI_DISCOVERY_NO_UNIQUE_PROGRESS, discoveryCapabilityId, "discovery", why);
           warn(AI_BUNDLE_WARNINGS.AI_DISCOVERY_NO_UNIQUE_PROGRESS, name, `${name} discovery: ${why}`);
         };
-        if (rows.length > 0 && gained === 0) {
+        if (rows2.length > 0 && gained === 0) {
           stuck("a cursor page added no new agent, so startAfter is not advancing the collection");
           break;
         }
@@ -223099,12 +227212,12 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
           stuck("a cursor page re-served an agent already read");
           break;
         }
-        const short = rows.length < AI_CURSOR_LIMIT || page > 1 && rows.length < firstPageRows;
-        if (rows.length === 0 || short) {
+        const short = rows2.length < AI_CURSOR_LIMIT || page > 1 && rows2.length < firstPageRows;
+        if (rows2.length === 0 || short) {
           reconcileTotal();
           break;
         }
-        const next = idOf4(rows[rows.length - 1]);
+        const next = idOf5(rows2[rows2.length - 1]);
         if (next === null || cursorsUsed.has(next)) {
           stuck("the next cursor is missing or was already sent");
           break;
@@ -223117,7 +227230,7 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
         reconcileTotal();
         break;
       }
-      if (rows.length < AI_DISCOVERY_PAGE_SIZE) {
+      if (rows2.length < AI_DISCOVERY_PAGE_SIZE) {
         reconcileTotal();
         break;
       }
@@ -223189,7 +227302,7 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
         );
         continue;
       }
-      const recordId = idOf4(record2);
+      const recordId = idOf5(record2);
       if (recordId !== item.id) {
         recordError(
           name,
@@ -223340,7 +227453,7 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
       }
       return rowsRead.rows;
     };
-    const enabledIn = (rows) => rows.some((row) => row && typeof row === "object" && row.enabled === true);
+    const enabledIn = (rows2) => rows2.some((row) => row && typeof row === "object" && row.enabled === true);
     for (const item of component.items) {
       if (item.tombstone === true) continue;
       if (item.id === null) continue;
@@ -223383,7 +227496,7 @@ var filterKey = (o) => createHash8("sha256").update(JSON.stringify([
   o.ids ?? null,
   o.sort ?? null
 ])).digest("hex").slice(0, 12);
-function searchWorkflowRoster(rows, opts = {}) {
+function searchWorkflowRoster(rows2, opts = {}) {
   const { folderId, statuses, updatedAfter, updatedBefore, updatedBy, ids, sort, limit, cursor } = opts;
   if (statuses?.some((s) => !ROSTER_STATUS_VALUES.includes(s))) throw new Error(`statuses must be from ${ROSTER_STATUS_VALUES.join(", ")}`);
   if (sort?.field !== void 0 && !SEARCH_SORT_FIELDS.includes(sort.field)) throw new Error(`sort field must be one of ${SEARCH_SORT_FIELDS.join(", ")}`);
@@ -223392,7 +227505,7 @@ function searchWorkflowRoster(rows, opts = {}) {
   const before = updatedBefore !== void 0 ? time3(updatedBefore, "updatedBefore") : null;
   const want = ids?.length ? new Set(ids) : null;
   const wantStatus = statuses?.length ? new Set(statuses) : null;
-  let out = rows.filter((w) => {
+  let out = rows2.filter((w) => {
     if (folderId !== void 0 && (folderId === "root" ? w.parentId != null : w.parentId !== folderId)) return false;
     if (wantStatus && !wantStatus.has(w.status)) return false;
     const u = Date.parse(w.updatedAt);
@@ -223635,24 +227748,24 @@ async function runReadinessChecks(plan2, { call, loc }) {
     } else if (key === "gated_type") {
       out.push({ key, why, checked: false, ok: null, detail: "this type is availability-gated per location (e.g. loop allowlist) \u2014 the build may save but the type can be non-functional here; the gate list is not readable from this rail" });
     } else if (key === "premium") {
-      const rows = [];
+      const rows2 = [];
       for (const product of PREMIUM_PRODUCTS) {
         const j = await g(`/saas-billing-v2/billing-config/LOCATION/${lp}/${product}?optIn=true`);
         const d = Array.isArray(j?.data) ? j.data[0] : null;
-        rows.push({ product, read: d?.config != null, config: d?.config ?? null, available: d?.productAvailability ?? null });
+        rows2.push({ product, read: d?.config != null, config: d?.config ?? null, available: d?.productAvailability ?? null });
       }
-      const read = rows.filter((r) => r.read);
+      const read = rows2.filter((r) => r.read);
       const off = read.filter((r) => r.config.optIn !== true);
       const fmt2 = (r) => r.read ? `${r.product}: optIn=${r.config.optIn}, enabled=${r.config.enabled}, basePrice=${r.config.basePrice}, available=${r.available}` : `${r.product}: not readable`;
       out.push({
         key,
         why: [`premium step type(s): ${why.join(", ")}`],
-        checked: read.length === rows.length,
+        checked: read.length === rows2.length,
         // optIn:false is NOT ok:false — GHL's builder falls back to a reselling subscription this
         // rail does not read, so the honest answer is "unverified", with the reason.
-        ok: read.length === rows.length && off.length === 0 ? true : null,
-        detail: `${rows.map(fmt2).join(" | ")}${off.length ? ` \u2014 NOT opted in: ${off.map((r) => r.product).join(", ")}${off.some((r) => r.product === "workflow_ai") ? " (workflow_ai bills chatgpt + ai_agent steps)" : ""}. GHL's builder shows the "enable premium actions" wall for this product unless the location holds a workflow reselling subscription, which is not checked here` : ""}. Wallet balance is not read.`,
-        products: rows
+        ok: read.length === rows2.length && off.length === 0 ? true : null,
+        detail: `${rows2.map(fmt2).join(" | ")}${off.length ? ` \u2014 NOT opted in: ${off.map((r) => r.product).join(", ")}${off.some((r) => r.product === "workflow_ai") ? " (workflow_ai bills chatgpt + ai_agent steps)" : ""}. GHL's builder shows the "enable premium actions" wall for this product unless the location holds a workflow reselling subscription, which is not checked here` : ""}. Wallet balance is not read.`,
+        products: rows2
       });
     } else if (key === "facebook") {
       out.push({ key, why, checked: false, ok: null, detail: "Facebook page linkage has no discovery route on this rail \u2014 verify the page connection in Integrations before relying on FB steps/triggers" });
@@ -223675,13 +227788,13 @@ async function runReadinessChecks(plan2, { call, loc }) {
       });
     } else if (key === "ai_model") {
       const j = await g(`/workflow/agent/${lp}/models`);
-      const rows = Array.isArray(j?.models) ? j.models : Array.isArray(j) ? j : [];
+      const rows2 = Array.isArray(j?.models) ? j.models : Array.isArray(j) ? j : [];
       const wanted = Array.isArray(entry.models) ? entry.models : [];
-      if (!rows.length) {
+      if (!rows2.length) {
         out.push({ key, why, checked: false, ok: null, detail: "the account's AI model list is not readable, so the model ids on these steps are unverified \u2014 they are NOT thereby known to be good" });
         continue;
       }
-      const byId = new Map(rows.map((r) => [r.id, r]));
+      const byId = new Map(rows2.map((r) => [r.id, r]));
       const missing = wanted.filter((m) => !byId.has(m));
       const deprecated = wanted.filter((m) => byId.get(m)?.deprecated === true);
       const defaultId = j?.defaultModelId ?? null;
@@ -223695,7 +227808,7 @@ async function runReadinessChecks(plan2, { call, loc }) {
         // false only for a model the account does not have; a deprecated one still runs, so it
         // warns rather than failing. null is not used here — the list WAS read.
         ok: missing.length ? false : true,
-        detail: `${parts.length ? `${parts.join(". ")}. ` : `every model id on these steps is offered here: ${wanted.join(", ")}. `}This location offers ${rows.length} model(s); its default is ${defaultId ?? "\u2205"}. Advisory: the build is not blocked. Model ids are per-account and GHL retires them in place \u2014 read get_ai_agent_options rather than reusing an id from an older workflow.`
+        detail: `${parts.length ? `${parts.join(". ")}. ` : `every model id on these steps is offered here: ${wanted.join(", ")}. `}This location offers ${rows2.length} model(s); its default is ${defaultId ?? "\u2205"}. Advisory: the build is not blocked. Model ids are per-account and GHL retires them in place \u2014 read get_ai_agent_options rather than reusing an id from an older workflow.`
       });
     } else {
       out.push({ key, why, checked: false, ok: null, detail: "no signal known for this check" });
@@ -223844,8 +227957,8 @@ function findFilterModel(d, triggerType) {
   const models = d.filterModels ?? {};
   for (const [cls, m] of Object.entries(models)) {
     const path = (m.source_path ?? "").toLowerCase();
-    const rows = m.filter_rows ?? [];
-    if (rows.some((r) => (r.value ?? "").includes(triggerType))) return { class: cls, ...m };
+    const rows2 = m.filter_rows ?? [];
+    if (rows2.some((r) => (r.value ?? "").includes(triggerType))) return { class: cls, ...m };
   }
   return void 0;
 }
@@ -223889,31 +228002,31 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var arrayFrom = (...values) => values.find(Array.isArray) ?? [];
 var recordsFrom = (...values) => arrayFrom(...values).filter((v) => v && typeof v === "object" && !Array.isArray(v));
-var q = (loc, extra = {}) => new URLSearchParams({ locationId: String(loc), ...extra });
+var q2 = (loc, extra = {}) => new URLSearchParams({ locationId: String(loc), ...extra });
 var p = (loc) => encodeURIComponent(String(loc));
 var norm = (s) => String(s ?? "").trim().toLowerCase();
 var ENTITY_REGISTRY = [
   {
     key: "pipelines",
-    path: (loc) => `/opportunities/pipelines?${q(loc)}`,
+    path: (loc) => `/opportunities/pipelines?${q2(loc)}`,
     pick: (j) => recordsFrom(j?.pipelines, j),
     project: (x) => ({ id: x.id || x._id, name: x.name, stages: recordsFrom(x.stages).map((s) => ({ id: s.id, name: s.name })) })
   },
   {
     key: "calendars",
-    path: (loc) => `/calendars/?${q(loc)}`,
+    path: (loc) => `/calendars/?${q2(loc)}`,
     pick: (j) => recordsFrom(j?.calendars, j),
     project: (x) => ({ id: x.id || x._id, name: x.name })
   },
   {
     key: "users",
-    path: (loc) => `/users/?${q(loc)}`,
+    path: (loc) => `/users/?${q2(loc)}`,
     pick: (j) => recordsFrom(j?.users, j),
     project: (x) => ({ id: x.id || x._id, firstName: x.firstName, lastName: x.lastName, email: x.email, name: x.name })
   },
   {
     key: "forms",
-    path: (loc) => `/forms/?${q(loc, { limit: "100" })}`,
+    path: (loc) => `/forms/?${q2(loc, { limit: "100" })}`,
     pick: (j) => recordsFrom(j?.forms, j),
     project: (x) => ({ id: x.id || x._id, name: x.name })
   },
@@ -223960,7 +228073,7 @@ var ENTITY_REGISTRY = [
   },
   {
     key: "triggerLinks",
-    path: (loc) => `/links/?${q(loc)}`,
+    path: (loc) => `/links/?${q2(loc)}`,
     pick: (j) => recordsFrom(j?.links, j),
     project: (x) => ({ id: x.id || x._id, name: x.name, redirectTo: x.redirectTo })
   },
@@ -223984,13 +228097,13 @@ var ENTITY_REGISTRY = [
   },
   {
     key: "emailTemplates",
-    path: (loc) => `/emails/builder?${q(loc, { limit: "100", offset: "0" })}`,
+    path: (loc) => `/emails/builder?${q2(loc, { limit: "100", offset: "0" })}`,
     pick: (j) => recordsFrom(j?.builders, j),
     project: (x) => ({ id: x.id || x._id, name: x.name })
   },
   {
     key: "products",
-    path: (loc) => `/products/?${q(loc, { limit: "100" })}`,
+    path: (loc) => `/products/?${q2(loc, { limit: "100" })}`,
     pick: (j) => recordsFrom(j?.products, j),
     project: (x) => ({ id: x._id || x.id, name: x.name })
   },
@@ -224002,13 +228115,13 @@ var ENTITY_REGISTRY = [
   },
   {
     key: "phoneNumbers",
-    path: (loc) => `/phone-system/numbers?${q(loc)}`,
+    path: (loc) => `/phone-system/numbers?${q2(loc)}`,
     pick: (j) => recordsFrom(j?.phoneNumbers, j),
     project: (x) => ({ number: x.value ?? x.phoneNumber, title: x.title ?? x.name })
   },
   {
     key: "funnels",
-    path: (loc) => `/funnels/funnel/list?${q(loc, { type: "funnel", offset: "0", limit: "200" })}`,
+    path: (loc) => `/funnels/funnel/list?${q2(loc, { type: "funnel", offset: "0", limit: "200" })}`,
     pick: (j) => recordsFrom(j?.funnels, j),
     project: (x) => ({ id: x._id || x.id, name: x.name })
   },
@@ -224025,14 +228138,14 @@ var ENTITY_REGISTRY = [
   // that adds no new id, so an ignored `skip` returns the first page once, never a loop.
   {
     key: "documentTemplates",
-    path: (loc, { offset = 0, limit = 21 } = {}) => `/proposals/templates?${q(loc, { limit: String(limit), skip: String(offset) })}`,
+    path: (loc, { offset = 0, limit = 21 } = {}) => `/proposals/templates?${q2(loc, { limit: String(limit), skip: String(offset) })}`,
     page: { limit: 21, total: (j) => j?.total },
     pick: (j) => recordsFrom(j?.data, j),
     project: (x) => ({ id: x._id || x.id, name: x.name })
   },
   {
     key: "objects",
-    path: (loc) => `/objects/?${q(loc)}`,
+    path: (loc) => `/objects/?${q2(loc)}`,
     pick: (j) => recordsFrom(j?.objects, j),
     project: (x) => ({
       key: x.key,
@@ -224050,13 +228163,13 @@ var ENTITY_REGISTRY = [
   // not be verified, and a projection nobody has seen run is a guess with a schema.
   {
     key: "events",
-    path: (loc) => `/events-management/events/options?${q(loc)}`,
+    path: (loc) => `/events-management/events/options?${q2(loc)}`,
     pick: (j) => recordsFrom(j?.events),
     project: (x) => ({ id: x.value, name: x.label })
   },
   {
     key: "eventTickets",
-    path: (loc) => `/events-management/events/options?${q(loc)}`,
+    path: (loc) => `/events-management/events/options?${q2(loc)}`,
     pick: (j) => recordsFrom(j?.eventTickets),
     project: (x) => ({ id: x.value, name: x.label })
   },
@@ -224073,7 +228186,7 @@ var ENTITY_REGISTRY = [
   // been seen; the walk only guarantees that a longer list is not cut at whatever the default is.
   {
     key: "lostReasons",
-    path: (loc, { offset = 0, limit = 100 } = {}) => `/opportunities/lost-reason?${q(loc, { getCount: "true", skip: String(offset), limit: String(limit) })}`,
+    path: (loc, { offset = 0, limit = 100 } = {}) => `/opportunities/lost-reason?${q2(loc, { getCount: "true", skip: String(offset), limit: String(limit) })}`,
     page: { limit: 100, total: (j) => j?.total },
     pick: (j) => recordsFrom(j?.data, j?.lostReasons, j),
     project: (x) => ({ id: x.id || x._id, name: x.name ?? x.reason }),
@@ -224083,7 +228196,7 @@ var ENTITY_REGISTRY = [
   // Settings means the trigger can never fire — the resolver returns the canonical NAME, not an id.
   {
     key: "callDispositions",
-    path: (loc) => `/phone-system/call-dispositions?${q(loc)}`,
+    path: (loc) => `/phone-system/call-dispositions?${q2(loc)}`,
     pick: (j) => recordsFrom(j?.data, j?.dispositions, j),
     project: (x) => ({ id: x.id || x._id, name: x.name ?? x.title }),
     resolver: { name: "callDisposition", match: (r) => [r.name], value: (r) => r.name }
@@ -224093,7 +228206,7 @@ var ENTITY_REGISTRY = [
   // that leg through this tool. A failed leg lands in `unreadable`, never as an empty account.
   {
     key: "businesses",
-    path: (loc) => `/businesses/?${q(loc)}`,
+    path: (loc) => `/businesses/?${q2(loc)}`,
     pick: (j) => recordsFrom(j?.businesses, j),
     project: (x) => ({ id: x.id || x._id, name: x.name })
   }
@@ -224102,11 +228215,11 @@ function registryResolvers(raw = {}) {
   const out = {};
   for (const e of ENTITY_REGISTRY) {
     if (!e.resolver) continue;
-    const rows = Array.isArray(raw[e.key]) ? raw[e.key] : [];
+    const rows2 = Array.isArray(raw[e.key]) ? raw[e.key] : [];
     out[e.resolver.name] = (query) => {
       const wanted = norm(query);
       if (!wanted) return void 0;
-      const hit = rows.find((r) => e.resolver.match(r).some((m) => norm(m) === wanted));
+      const hit = rows2.find((r) => e.resolver.match(r).some((m) => norm(m) === wanted));
       return hit ? e.resolver.value ? e.resolver.value(hit) : hit.id : void 0;
     };
   }
@@ -224241,8 +228354,8 @@ function lintOpportunityWrites(templates, { pipelines = null, lostReasons = null
         `carries name key(s) [${leaked.join(", ")}] at the top level \u2014 GHL stores the word and the write moves nothing; the value belongs in an id-bearing __customInputFields__ row`
       );
     }
-    const rows = Array.isArray(a.__customInputFields__) ? a.__customInputFields__ : [];
-    if (!rows.length) {
+    const rows2 = Array.isArray(a.__customInputFields__) ? a.__customInputFields__ : [];
+    if (!rows2.length) {
       push(
         "OPP_NO_ROWS",
         "error",
@@ -224252,7 +228365,7 @@ function lintOpportunityWrites(templates, { pipelines = null, lostReasons = null
     }
     let hasStage = false;
     let hasPipe = t.type === "internal_create_opportunity" && (looksLikeId(a.pipelineId) || isMergeTag2(a.pipelineId));
-    for (const r of rows) {
+    for (const r of rows2) {
       if (!r || typeof r !== "object") continue;
       if (r.filterField === "pipelineStageId") hasStage = true;
       if (r.filterField === "pipelineId") hasPipe = true;
@@ -224273,8 +228386,8 @@ function lintOpportunityWrites(templates, { pipelines = null, lostReasons = null
         );
         continue;
       }
-      const list2 = known?.[r.filterField];
-      if (list2 && !list2.has(r.value)) {
+      const list3 = known?.[r.filterField];
+      if (list3 && !list3.has(r.value)) {
         push(
           "OPP_UNKNOWN_ID",
           "warning",
@@ -224325,7 +228438,7 @@ function mixedCaseIfElseTags(attributes) {
   const out = [];
   for (const b of Array.isArray(attributes?.branches) ? attributes.branches : []) {
     const values = [];
-    for (const seg of Array.isArray(b?.segments) ? b.segments : []) for (const c of Array.isArray(seg?.conditions) ? seg.conditions : []) {
+    for (const seg2 of Array.isArray(b?.segments) ? b.segments : []) for (const c of Array.isArray(seg2?.conditions) ? seg2.conditions : []) {
       if (c?.conditionType !== "contact_detail" || c?.conditionSubType !== "tags") continue;
       values.push(...[].concat(c.conditionValue ?? []).filter(isMixedCaseTag));
     }
@@ -224355,8 +228468,8 @@ function lintTriggerRows(triggers, catalog) {
   for (const t of triggers ?? []) {
     if (!t) continue;
     const meta3 = catalog?.trigger?.(t.type);
-    const rows = meta3?.filterRows ?? [];
-    const rowsFor = (field) => rows.filter((r) => r.value === field || r.field === field || r.id === field);
+    const rows2 = meta3?.filterRows ?? [];
+    const rowsFor = (field) => rows2.filter((r) => r.value === field || r.field === field || r.id === field);
     for (const r of mixedCaseTagRows(t.conditions)) for (const v of r.values) {
       out.push({
         triggerId: t.id ?? t._id,
@@ -224440,15 +228553,15 @@ var STANDARD_CONTACT_FIELDS = /* @__PURE__ */ new Set([
 function buildResolvers(raw = {}) {
   const fromRegistry = registryResolvers(raw);
   const pipelines = raw.pipelines ?? [];
-  const byName = (list2, keyFns) => (q3) => {
-    const n = norm2(q3);
-    return (list2 ?? []).find((x) => keyFns.some((f) => norm2(f(x)) === n));
+  const byName = (list3, keyFns) => (q4) => {
+    const n = norm2(q4);
+    return (list3 ?? []).find((x) => keyFns.some((f) => norm2(f(x)) === n));
   };
   const pipeline = byName(pipelines, [(p2) => p2.name]);
   return {
     ...fromRegistry,
     pipeline,
-    pipelineId: (q3) => pipeline(q3)?.id,
+    pipelineId: (q4) => pipeline(q4)?.id,
     // stage lookup: within a named pipeline if given, else across all pipelines
     stageId: (stageName, pipeName) => {
       const scope = pipeName ? [pipeline(pipeName)].filter(Boolean) : pipelines;
@@ -224458,32 +228571,32 @@ function buildResolvers(raw = {}) {
       }
       return void 0;
     },
-    calendarId: (q3) => byName(raw.calendars, [(c) => c.name])(q3)?.id,
-    formId: (q3) => byName(raw.forms, [(f) => f.name])(q3)?.id,
-    surveyId: (q3) => byName(raw.surveys, [(s) => s.name])(q3)?.id,
-    userId: (q3) => byName(raw.users, [(u) => u.email, (u) => u.name, (u) => `${u.firstName ?? ""} ${u.lastName ?? ""}`])(q3)?.id,
-    customFieldId: (q3) => byName(raw.customFields, [(c) => c.name, (c) => c.fieldKey])(q3)?.id,
+    calendarId: (q4) => byName(raw.calendars, [(c) => c.name])(q4)?.id,
+    formId: (q4) => byName(raw.forms, [(f) => f.name])(q4)?.id,
+    surveyId: (q4) => byName(raw.surveys, [(s) => s.name])(q4)?.id,
+    userId: (q4) => byName(raw.users, [(u) => u.email, (u) => u.name, (u) => `${u.firstName ?? ""} ${u.lastName ?? ""}`])(q4)?.id,
+    customFieldId: (q4) => byName(raw.customFields, [(c) => c.name, (c) => c.fieldKey])(q4)?.id,
     // AI agents (voice + conversation AI), matched by name
-    agentId: (q3) => byName(raw.agents, [(a) => a.name, (a) => a.agentName, (a) => a.title])(q3)?.id,
+    agentId: (q4) => byName(raw.agents, [(a) => a.name, (a) => a.agentName, (a) => a.title])(q4)?.id,
     // SECOND-ORDER (G1–G3): workflows / custom values / trigger links / offers / course products
-    workflowId: (q3) => byName(raw.workflows, [(w) => w.name])(q3)?.id,
-    customValueId: (q3) => byName(raw.customValues, [(v) => v.name, (v) => v.fieldKey, (v) => String(v.fieldKey ?? "").replace(/^\{\{\s*custom_values\./, "").replace(/\s*\}\}$/, "")])(q3)?.id,
-    triggerLinkId: (q3) => byName(raw.triggerLinks, [(l) => l.name])(q3)?.id,
+    workflowId: (q4) => byName(raw.workflows, [(w) => w.name])(q4)?.id,
+    customValueId: (q4) => byName(raw.customValues, [(v) => v.name, (v) => v.fieldKey, (v) => String(v.fieldKey ?? "").replace(/^\{\{\s*custom_values\./, "").replace(/\s*\}\}$/, "")])(q4)?.id,
+    triggerLinkId: (q4) => byName(raw.triggerLinks, [(l) => l.name])(q4)?.id,
     triggerLinkName: (id) => (raw.triggerLinks ?? []).find((l) => l.id === id)?.name,
-    offerId: (q3) => byName(raw.offers, [(o) => o.name, (o) => o.title])(q3)?.id,
-    membershipProductId: (q3) => byName(raw.membershipProducts, [(m) => m.name, (m) => m.title])(q3)?.id,
+    offerId: (q4) => byName(raw.offers, [(o) => o.name, (o) => o.title])(q4)?.id,
+    membershipProductId: (q4) => byName(raw.membershipProducts, [(m) => m.name, (m) => m.title])(q4)?.id,
     // G4/G5/G6/G9
-    smsTemplateId: (q3) => byName(raw.smsTemplates, [(t) => t.name])(q3)?.id,
-    emailTemplateId: (q3) => byName(raw.emailTemplates, [(t) => t.name])(q3)?.id,
-    productId: (q3) => byName(raw.products, [(x) => x.name])(q3)?.id,
-    couponId: (q3) => byName(raw.coupons, [(x) => x.code, (x) => x.name])(q3)?.id,
-    phoneNumber: (q3) => byName(raw.phoneNumbers, [(x) => x.title, (x) => x.number])(q3)?.number,
-    funnelId: (q3) => byName(raw.funnels, [(x) => x.name])(q3)?.id,
-    fbPageId: (q3) => byName(raw.fbPages, [(x) => x.name])(q3)?.id,
-    documentTemplateId: (q3) => byName(raw.documentTemplates, [(x) => x.name])(q3)?.id,
+    smsTemplateId: (q4) => byName(raw.smsTemplates, [(t) => t.name])(q4)?.id,
+    emailTemplateId: (q4) => byName(raw.emailTemplates, [(t) => t.name])(q4)?.id,
+    productId: (q4) => byName(raw.products, [(x) => x.name])(q4)?.id,
+    couponId: (q4) => byName(raw.coupons, [(x) => x.code, (x) => x.name])(q4)?.id,
+    phoneNumber: (q4) => byName(raw.phoneNumbers, [(x) => x.title, (x) => x.number])(q4)?.number,
+    funnelId: (q4) => byName(raw.funnels, [(x) => x.name])(q4)?.id,
+    fbPageId: (q4) => byName(raw.fbPages, [(x) => x.name])(q4)?.id,
+    documentTemplateId: (q4) => byName(raw.documentTemplates, [(x) => x.name])(q4)?.id,
     // G8: object schema key by key ('custom_objects.pet' or 'pet') or label ('Pet'/'Pets')
-    customObjectKey: (q3) => {
-      const hit = byName(raw.objects, [(o) => o.key, (o) => String(o.key ?? "").replace(/^custom_objects\./, ""), (o) => o.singular, (o) => o.plural])(q3);
+    customObjectKey: (q4) => {
+      const hit = byName(raw.objects, [(o) => o.key, (o) => String(o.key ?? "").replace(/^custom_objects\./, ""), (o) => o.singular, (o) => o.plural])(q4);
       return hit?.key;
     }
   };
@@ -224591,11 +228704,11 @@ function resolveIR(ir, r) {
       if (a.workflow_id) delete a.workflow;
     }
     if (type === "update_custom_value" && (a.customValue ?? a.custom_value) && !a.custom_value_id) {
-      const q3 = a.customValue ?? a.custom_value;
-      a.custom_value_id = need(r.customValueId(q3), "update_custom_value.customValue", q3);
+      const q4 = a.customValue ?? a.custom_value;
+      a.custom_value_id = need(r.customValueId(q4), "update_custom_value.customValue", q4);
       delete a.customValue;
       delete a.custom_value;
-      if (a.custom_value_id && !a.name) a.name = q3;
+      if (a.custom_value_id && !a.name) a.name = q4;
     }
     if ((type === "membership_grant_offer" || type === "membership_revoke_offer") && a.offer && !a.offer_id) {
       a.offer_id = need(r.offerId(a.offer), `${type}.offer`, a.offer);
@@ -224627,8 +228740,8 @@ function resolveIR(ir, r) {
       }
     }
     if (type === "find_contact") {
-      const rows = Array.isArray(n.find?.fields) ? n.find.fields : Array.isArray(a.fields) ? a.fields : [];
-      for (const f of rows) {
+      const rows2 = Array.isArray(n.find?.fields) ? n.find.fields : Array.isArray(a.fields) ? a.fields : [];
+      for (const f of rows2) {
         if (!f || f.field == null || STANDARD_CONTACT_FIELDS.has(f.field) || looksLikeId2(f.field)) continue;
         const id = r.customFieldId(f.field);
         if (id) {
@@ -224726,9 +228839,9 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var isRootish = (t) => t && (t.parentKey === null || t.parentKey === void 0) && (t.parent === null || t.parent === void 0);
 function lintEntryStep(templates) {
-  const list2 = Array.isArray(templates) ? templates.filter(Boolean) : [];
-  if (!list2.length) return [];
-  const roots = list2.filter(isRootish);
+  const list3 = Array.isArray(templates) ? templates.filter(Boolean) : [];
+  if (!list3.length) return [];
+  const roots = list3.filter(isRootish);
   if (!roots.length) {
     return [{
       code: "ENTRY_MISSING",
@@ -224748,7 +228861,7 @@ function lintEntryStep(templates) {
       msg: `${roots.length} steps have no parentKey (${roots.map((r) => `'${r.name ?? r.id}'`).join(", ")}) \u2014 the builder picks one to draw and the runtime starts at templates[0]; they need not be the same step.`
     });
   }
-  const first = list2[0];
+  const first = list3[0];
   const entry = roots[0];
   if (!isRootish(first)) {
     out.push({
@@ -224756,7 +228869,7 @@ function lintEntryStep(templates) {
       severity: "error",
       stepId: entry.id,
       name: entry.name ?? entry.id,
-      msg: `the entry step '${entry.name ?? entry.id}' is at array index ${list2.indexOf(entry)}, but the runtime enters at templates[0], which is '${first.name ?? first.id}' (${first.type}). Everything before the entry in the array is skipped \u2014 proven live 2026-08-29. Move the entry step to index 0.`
+      msg: `the entry step '${entry.name ?? entry.id}' is at array index ${list3.indexOf(entry)}, but the runtime enters at templates[0], which is '${first.name ?? first.id}' (${first.type}). Everything before the entry in the array is skipped \u2014 proven live 2026-08-29. Move the entry step to index 0.`
     });
   }
   return out;
@@ -224918,7 +229031,7 @@ function assertPatchableFields(stepPatch, opLabel) {
     );
 }
 function mergeIfElseBranches(storedBranches, patchBranches) {
-  const byId = (list2, key) => new Map((Array.isArray(list2) ? list2 : []).filter((x) => x && x[key] != null).map((x) => [x[key], x]));
+  const byId = (list3, key) => new Map((Array.isArray(list3) ? list3 : []).filter((x) => x && x[key] != null).map((x) => [x[key], x]));
   const branches = byId(storedBranches, "id");
   return patchBranches.map((pb) => {
     const sb = branches.get(pb?.id);
@@ -225131,16 +229244,16 @@ function resolveBranchTarget(entry, templates, attachTailTo, opLabel = "insertAf
     return resolveBranchTarget(entry, templates, attachTailTo.branch, opLabel);
   }
   const targets = branchTargets(entry, templates);
-  const list2 = () => targets.map((t) => `'${t.name}'`).join(", ");
+  const list3 = () => targets.map((t) => `'${t.name}'`).join(", ");
   if (!targets.length) throw new Error(`${opLabel}: '${entry.type}' compiled with no branches to attach the following steps to`);
   if (attachTailTo == null) {
     if (targets.length === 1) return targets[0];
     throw new Error(
-      `${opLabel}: '${entry.type}' has ${targets.length} branches and there are steps after '${entry.name ?? entry.id}' that must land on ONE of them \u2014 pass attachTailTo (options: ${list2()}). For find_opportunity that is almost always 'Opportunity Found'.`
+      `${opLabel}: '${entry.type}' has ${targets.length} branches and there are steps after '${entry.name ?? entry.id}' that must land on ONE of them \u2014 pass attachTailTo (options: ${list3()}). For find_opportunity that is almost always 'Opportunity Found'.`
     );
   }
   const hits = targets.filter((t) => t.id === attachTailTo || t.key === attachTailTo || t.name === attachTailTo);
-  if (!hits.length) throw new Error(`${opLabel}: no branch '${attachTailTo}' on '${entry.type}' (options: ${list2()})`);
+  if (!hits.length) throw new Error(`${opLabel}: no branch '${attachTailTo}' on '${entry.type}' (options: ${list3()})`);
   if (hits.length > 1) throw new Error(`${opLabel}: '${attachTailTo}' matches ${hits.length} branches on '${entry.type}' \u2014 pass an explicit branch id (${hits.map((h) => h.id).join(", ")})`);
   return hits[0];
 }
@@ -225372,8 +229485,8 @@ function addSplitterBranch(templates, container, { name, conditions = [] }, idGe
     throw new Error(`addBranch: '${container.name ?? container.id}' is an AI splitter \u2014 its branches carry no conditions (the LLM routes on the branch name against attributes.description). Drop 'conditions', or put the routing hint in the name.`);
   const newId = idGen();
   const next = [...container.next, newId];
-  const rows = [...container.attributes?.transitions ?? []];
-  rows.push({ id: newId, name, fields: {}, meta: {}, conditionType: "user-defined" });
+  const rows2 = [...container.attributes?.transitions ?? []];
+  rows2.push({ id: newId, name, fields: {}, meta: {}, conditionType: "user-defined" });
   const entry = {
     id: newId,
     type: "transition",
@@ -225385,7 +229498,7 @@ function addSplitterBranch(templates, container, { name, conditions = [] }, idGe
     attributes: {},
     next: null
   };
-  const out = templates.map((t) => t.id === container.id ? { ...t, next, attributes: { ...t.attributes, transitions: rows } } : t);
+  const out = templates.map((t) => t.id === container.id ? { ...t, next, attributes: { ...t.attributes, transitions: rows2 } } : t);
   out.push(entry);
   return { templates: out, diff: { createdSteps: [newId], modifiedSteps: [container.id], deletedSteps: [] } };
 }
@@ -225418,9 +229531,9 @@ function dissolveContainer(templates, containerId, keep) {
     throw new Error(`dissolveContainer: '${container.name ?? containerId}' is not a container \u2014 pass the if/else (or finder / splitter) step's id.`);
   if (keep == null || keep === "") throw new Error("dissolveContainer: name the branch to keep (`keep`: its display name, __branchKey__, or branch id).");
   const targets = branchTargets(container, templates);
-  const list2 = () => targets.map((t) => `'${t.name}'`).join(", ");
+  const list3 = () => targets.map((t) => `'${t.name}'`).join(", ");
   const hits = targets.filter((t) => t.id === keep || t.key === keep || t.name === keep);
-  if (!hits.length) throw new Error(`dissolveContainer: no branch '${keep}' on '${container.name ?? containerId}' (branches: ${list2()})`);
+  if (!hits.length) throw new Error(`dissolveContainer: no branch '${keep}' on '${container.name ?? containerId}' (branches: ${list3()})`);
   if (hits.length > 1) throw new Error(`dissolveContainer: '${keep}' matches ${hits.length} branches \u2014 pass the branch id (${hits.map((h) => h.id).join(", ")})`);
   const byId = new Map(templates.map((t) => [t.id, t]));
   const entry = byId.get(hits[0].id);
@@ -225479,9 +229592,9 @@ function deleteBranch(templates, containerId, branch) {
   if (branch == null || branch === "")
     throw new Error(`deleteBranch: name the branch to delete \u2014 its display name, __branchKey__, or branch-entry id.`);
   const targets = branchTargets(container, templates);
-  const list2 = () => targets.map((t) => `'${t.name}'`).join(", ");
+  const list3 = () => targets.map((t) => `'${t.name}'`).join(", ");
   const hits = targets.filter((t) => t.id === branch || t.key === branch || t.name === branch);
-  if (!hits.length) throw new Error(`deleteBranch: no branch '${branch}' on '${container.name ?? containerId}' (branches: ${list2()})`);
+  if (!hits.length) throw new Error(`deleteBranch: no branch '${branch}' on '${container.name ?? containerId}' (branches: ${list3()})`);
   if (hits.length > 1) throw new Error(`deleteBranch: '${branch}' matches ${hits.length} branches on '${container.name ?? containerId}' \u2014 pass the branch id (${hits.map((h) => h.id).join(", ")})`);
   const hit = hits[0];
   const byId = new Map(templates.map((t) => [t.id, t]));
@@ -225509,7 +229622,7 @@ function deleteBranch(templates, containerId, branch) {
   } else {
     const row = (container.attributes?.transitions ?? []).find((x) => x.id === hit.id);
     if (!row || row.conditionType !== "user-defined")
-      throw new Error(`deleteBranch: '${hit.name}' on '${container.type}' is a PRE-DEFINED branch \u2014 GHL generates it and the step does not work without it. Only author-defined branches can be deleted (branches: ${list2()}).`);
+      throw new Error(`deleteBranch: '${hit.name}' on '${container.type}' is a PRE-DEFINED branch \u2014 GHL generates it and the step does not work without it. Only author-defined branches can be deleted (branches: ${list3()}).`);
     containerPatch = {
       next: container.next.filter((id) => id !== hit.id),
       attributes: { ...container.attributes, transitions: container.attributes.transitions.filter((x) => x.id !== hit.id) }
@@ -225620,8 +229733,8 @@ function editCommitBody(fresh, newTemplates, diff, uid, opts = {}) {
     for (const t of newTemplates) {
       if (!touched2.has(t.id)) continue;
       for (const b of t.attributes?.branches ?? []) {
-        for (const seg of b?.segments ?? []) {
-          for (const c of seg?.conditions ?? []) {
+        for (const seg2 of b?.segments ?? []) {
+          for (const c of seg2?.conditions ?? []) {
             if (!c || typeof c !== "object") continue;
             try {
               lintConditionShape(c);
@@ -225784,10 +229897,10 @@ function duplicateStep(templates, stepId, idGen, { afterId } = {}) {
   return { templates: r.templates, diff: { ...r.diff, modifiedSteps: [.../* @__PURE__ */ new Set([...r.diff.modifiedSteps ?? [], ...modified])] }, newId: clone5.id };
 }
 var TAG_CONDITION_SUBTYPES = /* @__PURE__ */ new Set(["tags"]);
-function swapInArray(arr, oldTag, newTag) {
-  if (!Array.isArray(arr) || !arr.includes(oldTag)) return { arr, changed: false };
+function swapInArray(arr2, oldTag, newTag) {
+  if (!Array.isArray(arr2) || !arr2.includes(oldTag)) return { arr: arr2, changed: false };
   const out = [];
-  for (const v of arr) {
+  for (const v of arr2) {
     const nv = v === oldTag ? newTag : v;
     if (!out.includes(nv)) out.push(nv);
   }
@@ -225891,19 +230004,19 @@ function replaceInAttributes(templates, { type, path, find, replace } = {}) {
       if (!segs.length) return;
       const [head, ...rest] = segs;
       if (head.endsWith("[]")) {
-        const arr = obj?.[head.slice(0, -2)];
-        if (!Array.isArray(arr)) return;
+        const arr2 = obj?.[head.slice(0, -2)];
+        if (!Array.isArray(arr2)) return;
         if (!rest.length) {
-          arr.forEach((x, i) => {
+          arr2.forEach((x, i) => {
             if (typeof x === "string" && x.includes(find)) {
-              arr[i] = x.split(find).join(replace);
+              arr2[i] = x.split(find).join(replace);
               changed = true;
               replaced++;
             }
           });
           return;
         }
-        arr.forEach((x) => visit(x, rest));
+        arr2.forEach((x) => visit(x, rest));
         return;
       }
       if (rest.length) {
@@ -226004,8 +230117,8 @@ function parseMarketplaceTriggers(assets) {
 }
 function parseInstalledModules({ triggers = [], actions = [] } = {}) {
   const byAppId = /* @__PURE__ */ new Map();
-  const absorb = (rows, field, listKey) => {
-    for (const app of rows ?? []) {
+  const absorb = (rows2, field, listKey) => {
+    for (const app of rows2 ?? []) {
       if (!app?.appId) continue;
       const existing = byAppId.get(app.appId) ?? {
         appId: app.appId,
@@ -226298,8 +230411,8 @@ function checkCustomObjectSteps(templates = [], schemas = /* @__PURE__ */ new Ma
 async function fetchObjectSchemas(call, loc, keys) {
   const out = /* @__PURE__ */ new Map();
   if (!keys.length) return out;
-  const list2 = await call("GET", `/objects/?locationId=${encodeURIComponent(loc)}`);
-  const objects = list2?.ok && Array.isArray(list2.json?.objects) ? list2.json.objects : null;
+  const list3 = await call("GET", `/objects/?locationId=${encodeURIComponent(loc)}`);
+  const objects = list3?.ok && Array.isArray(list3.json?.objects) ? list3.json.objects : null;
   if (!objects) return out;
   const known = new Set(objects.map((o) => o.key));
   for (const key of keys) {
@@ -226355,14 +230468,14 @@ function checkReferenceSites(templates = [], { calendars = null, users = null } 
   return { errors, notChecked };
 }
 async function fetchReferenceEntities(call, loc, needs) {
-  const q3 = `locationId=${encodeURIComponent(loc)}`;
+  const q4 = `locationId=${encodeURIComponent(loc)}`;
   const out = { calendars: null, users: null };
   if (needs.calendars) {
-    const r = await call("GET", `/calendars/?${q3}`);
+    const r = await call("GET", `/calendars/?${q4}`);
     if (r?.ok && Array.isArray(r.json?.calendars)) out.calendars = r.json.calendars.map((c) => ({ id: c.id, isActive: c.isActive }));
   }
   if (needs.users) {
-    const r = await call("GET", `/users/?${q3}`);
+    const r = await call("GET", `/users/?${q4}`);
     if (r?.ok && Array.isArray(r.json?.users)) out.users = r.json.users.map((u) => ({ id: u.id ?? u._id }));
   }
   return out;
@@ -226371,8 +230484,8 @@ async function fetchReferenceEntities(call, loc, needs) {
 // ../skills/create-ghl-workflow/engine/engine-references.mjs
 async function engineReferenceFindings(call, loc, templates = []) {
   const errors = [], warnings = [];
-  const notChecked = (list2) => {
-    for (const n of list2) warnings.push({ stepId: n.stepId, code: "REFERENCE_NOT_CHECKED", message: `NOT CHECKED: ${n.why}` });
+  const notChecked = (list3) => {
+    for (const n of list3) warnings.push({ stepId: n.stepId, code: "REFERENCE_NOT_CHECKED", message: `NOT CHECKED: ${n.why}` });
   };
   const keys = referencedObjectKeys(templates);
   if (keys.length) {
@@ -226481,10 +230594,10 @@ var OUTBOUND_SEND_TYPES = /* @__PURE__ */ new Set([
   "whatsapp",
   "internal_notification"
 ]);
-function manualStepHoldsChain(list2) {
-  const byId = new Map(list2.map((t) => [t.id, t]));
+function manualStepHoldsChain(list3) {
+  const byId = new Map(list3.map((t) => [t.id, t]));
   const out = [];
-  for (const t of list2) {
+  for (const t of list3) {
     if (!t || !MANUAL_STEP_TYPES.has(t.type)) continue;
     let cursor = typeof t.next === "string" ? byId.get(t.next) : null;
     let hops = 0;
@@ -226500,10 +230613,10 @@ function manualStepHoldsChain(list2) {
 }
 var CREATE_OPP_TYPES = /* @__PURE__ */ new Set(["internal_create_opportunity", "create_opportunity"]);
 var FIND_OPP_TYPES = /* @__PURE__ */ new Set(["find_opportunity", "internal_find_opportunity"]);
-function findAfterCreateRace(list2) {
-  const byId = new Map(list2.map((t) => [t.id, t]));
+function findAfterCreateRace(list3) {
+  const byId = new Map(list3.map((t) => [t.id, t]));
   const out = [];
-  for (const t of list2) {
+  for (const t of list3) {
     if (!t || !CREATE_OPP_TYPES.has(t.type)) continue;
     let cursor = typeof t.next === "string" ? byId.get(t.next) : null;
     let hops = 0;
@@ -226524,10 +230637,10 @@ function findAfterCreateRace(list2) {
   return out;
 }
 var BRANCH_HEAD_MEASURED_UNOFFERED = /* @__PURE__ */ new Set(["conversationai_book_appointment"]);
-function splitterBranchLeadsWithContainer(list2) {
-  const byId = new Map(list2.map((t) => [t.id, t]));
+function splitterBranchLeadsWithContainer(list3) {
+  const byId = new Map(list3.map((t) => [t.id, t]));
   const out = [];
-  for (const t of list2) {
+  for (const t of list3) {
     if (!t || t.type !== "conversationai_ai_splitter" || !Array.isArray(t.next)) continue;
     for (const entryId of t.next) {
       const entry = byId.get(entryId);
@@ -226540,8 +230653,8 @@ function splitterBranchLeadsWithContainer(list2) {
 }
 function checkGraphContextRules(templates, { warn, skipGraphContextRules } = {}) {
   if (skipGraphContextRules === true) return [];
-  const list2 = Array.isArray(templates) ? templates : [];
-  const findings = [...gotoPlacement(list2), ...mathUpstreamRefs(list2), ...manualStepHoldsChain(list2), ...findAfterCreateRace(list2), ...splitterBranchLeadsWithContainer(list2)];
+  const list3 = Array.isArray(templates) ? templates : [];
+  const findings = [...gotoPlacement(list3), ...mathUpstreamRefs(list3), ...manualStepHoldsChain(list3), ...findAfterCreateRace(list3), ...splitterBranchLeadsWithContainer(list3)];
   for (const f of findings) warn?.(`GRAPH_CONTEXT: ${f}`);
   return findings;
 }
@@ -226687,7 +230800,7 @@ function evaluateWorkflowRules(doc, rules) {
     if (!atPublish || doc.publishing) F.push({ rule: rule2, message });
     else A.push({ rule: rule2, message: `${message} (a draft cannot run; this is refused when the workflow is published)` });
   };
-  const types = (list2) => new Set(list2 ?? []);
+  const types = (list3) => new Set(list3 ?? []);
   const hasTrigger = (t) => TR.some((x) => x?.type === t);
   if (doc.publishing && T.length === 0) fire("checkEmptyPublish", "a workflow cannot be published with zero steps");
   for (const t of T) if (t.type === "goto" && !has(t.attributes?.targetNodeId)) fire("checkDanglingGoto", `goto '${t.name ?? t.id}' has no target`);
@@ -226850,8 +230963,8 @@ function evaluateWorkflowRules(doc, rules) {
   for (const t of T) {
     const need = rules?.requiredTriggersByAction?.[t.type];
     if (!need?.length || need.some(hasTrigger)) continue;
-    const list2 = need.length > 1 ? `${need.slice(0, -1).join(", ")} or ${need[need.length - 1]}` : need[0];
-    fire("validateRequiredTriggersForActions", `There is a problem with this workflow setup, "${t.name ?? t.id}" action requires ${list2} trigger to be present. Please add the required trigger or remove this action.`, { atPublish: true });
+    const list3 = need.length > 1 ? `${need.slice(0, -1).join(", ")} or ${need[need.length - 1]}` : need[0];
+    fire("validateRequiredTriggersForActions", `There is a problem with this workflow setup, "${t.name ?? t.id}" action requires ${list3} trigger to be present. Please add the required trigger or remove this action.`, { atPublish: true });
   }
   const firstHook = TR.find((x) => x?.type === "inbound_webhook");
   if (firstHook && doc.webhookReference !== void 0 && !doc.webhookReference?.payload)
@@ -227964,7 +232077,7 @@ async function fetchEntities(gw) {
       const json2 = await read(e.key, e.path(loc));
       return json2 ? e.pick(json2).map(e.project) : [];
     }
-    const rows = [], seen = /* @__PURE__ */ new Set();
+    const rows2 = [], seen = /* @__PURE__ */ new Set();
     for (let i = 0; i < MAX_PAGES3; i++) {
       const json2 = await read(e.key, e.path(loc, { offset: i * e.page.limit, limit: e.page.limit }));
       if (!json2) break;
@@ -227975,11 +232088,11 @@ async function fetchEntities(gw) {
         seen.add(k);
         return true;
       });
-      rows.push(...fresh);
+      rows2.push(...fresh);
       const total = Number(e.page.total(json2));
-      if (!fresh.length || got.length < e.page.limit || Number.isFinite(total) && rows.length >= total) break;
+      if (!fresh.length || got.length < e.page.limit || Number.isFinite(total) && rows2.length >= total) break;
     }
-    return rows;
+    return rows2;
   };
   const legs = await Promise.all(ENTITY_REGISTRY.map(async (e) => {
     try {
@@ -228304,7 +232417,7 @@ ${offline.summary}`;
     return report;
   }
   const pendingTemplateIds = new Set(pendingTemplates.map((t) => t.placeholder));
-  const withoutPendingTemplates = (list2) => (list2 ?? []).map((t) => pendingTemplateIds.has(t?.attributes?.template_id) ? { ...t, attributes: Object.fromEntries(Object.entries(t.attributes).filter(([k]) => k !== "template_id" && k !== "templatesource")) } : t);
+  const withoutPendingTemplates = (list3) => (list3 ?? []).map((t) => pendingTemplateIds.has(t?.attributes?.template_id) ? { ...t, attributes: Object.fromEntries(Object.entries(t.attributes).filter(([k]) => k !== "template_id" && k !== "templatesource")) } : t);
   const assetTemplates = pendingTemplateIds.size ? withoutPendingTemplates(built.autoSaveBody?.workflowData?.templates) : built.autoSaveBody?.workflowData?.templates;
   const assetCheck = await validateAssets(call, loc, {
     templates: assetTemplates,
@@ -228358,7 +232471,7 @@ ${offline.summary}`;
   if (opts.skipCustomCodeTest !== true) {
     const allTemplates = [built.autoSaveBody?.workflowData?.templates, built.createBody?.workflowData?.templates].filter(Array.isArray);
     const seenIds = /* @__PURE__ */ new Set();
-    for (const list2 of allTemplates) for (const t of list2) {
+    for (const list3 of allTemplates) for (const t of list3) {
       if (t?.type !== "custom_code" || seenIds.has(t.id)) continue;
       seenIds.add(t.id);
       const a = t.attributes ?? {};
@@ -228583,9 +232696,9 @@ ${offline.summary}`;
   if (built.triggerBodies.length) {
     const listed = await callAt("trigger_list_verify", "GET", `/workflow/${loc}/trigger?${new URLSearchParams({ workflowId: WID })}`);
     if (!listed) return report;
-    const rows = Array.isArray(listed.json) ? listed.json : listed.json?.triggers ?? listed.json?.data ?? null;
-    if (listed.ok && Array.isArray(rows)) persistedTriggers = rows;
-    report.triggers.persisted = listed.ok && Array.isArray(rows) ? rows.length : null;
+    const rows2 = Array.isArray(listed.json) ? listed.json : listed.json?.triggers ?? listed.json?.data ?? null;
+    if (listed.ok && Array.isArray(rows2)) persistedTriggers = rows2;
+    report.triggers.persisted = listed.ok && Array.isArray(rows2) ? rows2.length : null;
     if (report.triggers.persisted === null) report.warnings.push("triggers: the post-build trigger re-list failed; the persisted count is UNKNOWN");
   } else {
     report.triggers.persisted = 0;
@@ -228628,8 +232741,8 @@ ${offline.summary}`;
           await sleep(pollMs);
           const l = await callAt("webhook_pin_list", "GET", `/hooks/inbound-webhook-request/trigger/${w.triggerId}?${new URLSearchParams({ limit: "10", locationId: loc })}`);
           if (!l) return report;
-          const rows = Array.isArray(l.json) ? l.json : [];
-          req = rows.find((row) => {
+          const rows2 = Array.isArray(l.json) ? l.json : [];
+          req = rows2.find((row) => {
             const { headers: _h, ...rest } = row?.payload ?? {};
             return canon3(rest) === sig;
           }) ?? null;
@@ -228868,9 +232981,9 @@ async function fetchDispositionNames(call, loc) {
   const names = [];
   for (let page = 1; page <= 20; page++) {
     const r = await call("GET", `/phone-system/call-dispositions?locationId=${encodeURIComponent(loc)}&page=${page}&limit=50&includeDeleted=false`);
-    const rows = r?.json?.dispositions;
-    if (!r?.ok || !Array.isArray(rows)) return null;
-    for (const d of rows) if (d && d.isDeleted !== true && typeof d.name === "string") names.push(d.name);
+    const rows2 = r?.json?.dispositions;
+    if (!r?.ok || !Array.isArray(rows2)) return null;
+    for (const d of rows2) if (d && d.isDeleted !== true && typeof d.name === "string") names.push(d.name);
     const totalPages = Number(r.json.totalPages ?? 1);
     if (!(page < totalPages)) return names;
   }
@@ -229239,18 +233352,18 @@ function opsUseMarketplace(ops) {
   return uses;
 }
 function resolveTrigger(op, existing) {
-  const list2 = existing ?? [];
-  const idOf5 = (t) => t.id ?? t._id;
+  const list3 = existing ?? [];
+  const idOf6 = (t) => t.id ?? t._id;
   if (op.triggerId) {
-    const hit = list2.find((t) => idOf5(t) === op.triggerId);
-    if (!hit) throw new Error(`${op.op}: no trigger ${op.triggerId} on this workflow (have: ${list2.map(idOf5).join(", ") || "none"})`);
+    const hit = list3.find((t) => idOf6(t) === op.triggerId);
+    if (!hit) throw new Error(`${op.op}: no trigger ${op.triggerId} on this workflow (have: ${list3.map(idOf6).join(", ") || "none"})`);
     return hit;
   }
   if (!op.name && !op.type) throw new Error(`${op.op} needs a triggerId, or a name/type to match on`);
-  const hits = list2.filter((t) => (op.name == null || t.name === op.name) && (op.type == null || t.type === op.type));
+  const hits = list3.filter((t) => (op.name == null || t.name === op.name) && (op.type == null || t.type === op.type));
   const what = [op.name && `name '${op.name}'`, op.type && `type '${op.type}'`].filter(Boolean).join(" + ");
-  if (!hits.length) throw new Error(`${op.op}: no trigger matching ${what} (have: ${list2.map((t) => `${t.name}/${t.type}`).join(", ") || "none"})`);
-  if (hits.length > 1) throw new Error(`${op.op}: ${hits.length} triggers match ${what} \u2014 pass an explicit triggerId (${hits.map(idOf5).join(", ")})`);
+  if (!hits.length) throw new Error(`${op.op}: no trigger matching ${what} (have: ${list3.map((t) => `${t.name}/${t.type}`).join(", ") || "none"})`);
+  if (hits.length > 1) throw new Error(`${op.op}: ${hits.length} triggers match ${what} \u2014 pass an explicit triggerId (${hits.map(idOf6).join(", ")})`);
   return hits[0];
 }
 var isFlowEntry = (t) => t?.type === "conv_ai_trigger";
@@ -229908,8 +234021,8 @@ function mergeTagsOf(attrs) {
 }
 function textOf(t) {
   const a = t?.attributes ?? {};
-  const pick3 = a.body ?? a.subject ?? a.message ?? a.html ?? null;
-  if (typeof pick3 === "string" && pick3.trim()) return pick3.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+  const pick6 = a.body ?? a.subject ?? a.message ?? a.html ?? null;
+  if (typeof pick6 === "string" && pick6.trim()) return pick6.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
   if (Array.isArray(a.tags) && a.tags.length) return `tags: ${a.tags.slice(0, 6).join(", ")}`;
   return void 0;
 }
@@ -230181,15 +234294,15 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 function publishStateOf(versions, { justPublished = null } = {}) {
-  const rows = Array.isArray(versions) ? versions : [];
-  const liveIdx = rows.findIndex((v) => v.pageType === "live");
-  const newest = rows[0] ?? null;
-  const pinnedTo = liveIdx >= 0 ? rows[liveIdx] : null;
+  const rows2 = Array.isArray(versions) ? versions : [];
+  const liveIdx = rows2.findIndex((v) => v.pageType === "live");
+  const newest = rows2[0] ?? null;
+  const pinnedTo = liveIdx >= 0 ? rows2[liveIdx] : null;
   const secs = (v) => v?.updated_at?._seconds ?? 0;
   const publishTook = justPublished !== null && liveIdx >= 0 && pinnedTo.version_id === justPublished;
   const servingNote = publishTook ? `Verified after this call's publish: the public URL serves version ${justPublished}, the one this call published.` : liveIdx >= 0 ? "This page is PINNED to a published version. The public URL serves that version, NOT the draft this call just wrote." : "This page has never been published, so the public URL serves the draft this call just wrote. \u{1F534} On a new page GHL was measured turning the FIRST version live on the SECOND save; if it does here, the next write will not be public until a publish (publish:true). publishState on the next run shows which happened.";
   return {
-    versions: rows.length,
+    versions: rows2.length,
     pinned: liveIdx >= 0,
     // Drafts stacked behind the pinned version: work the public cannot see.
     draftsSincePublish: liveIdx >= 0 ? liveIdx : null,
@@ -230223,7 +234336,7 @@ function planPipelineEdit(row, edit = {}) {
   for (const r of remove) if (!byId.has(r?.id)) errors.push(`removeStages: no stage ${r?.id} on this pipeline`);
   const removeIds = new Set(remove.map((r) => r?.id));
   for (const u of update) if (removeIds.has(u?.id)) errors.push(`stage ${u.id} is both updated and removed`);
-  const dupe = (list2) => list2.map((x) => x?.id).filter((id, i, a) => a.indexOf(id) !== i);
+  const dupe = (list3) => list3.map((x) => x?.id).filter((id, i, a) => a.indexOf(id) !== i);
   for (const id of /* @__PURE__ */ new Set([...dupe(update), ...dupe(remove)])) errors.push(`stage ${id} appears more than once in one list`);
   const kept = current.filter((s) => !removeIds.has(s.id));
   const keptIds = new Set(kept.map((s) => s.id));
@@ -230396,9 +234509,9 @@ function strayArrivals({ snapshotIds, landingCards, writeStartedAt }) {
     return !Number.isFinite(added) || !Number.isFinite(t0) || added <= t0;
   }).map((c) => ({ id: c.id, name: c.name, dateAdded: c.dateAdded ?? c.createdAt ?? null }));
 }
-function cardsInRemovedStages(rows, removedStageIds) {
+function cardsInRemovedStages(rows2, removedStageIds) {
   const gone = new Set(removedStageIds);
-  return (rows ?? []).filter((c) => c && gone.has(c.pipelineStageId));
+  return (rows2 ?? []).filter((c) => c && gone.has(c.pipelineStageId));
 }
 
 // core/forecast.mjs
@@ -230553,147 +234666,10 @@ function shapeForecast(view, json2, m) {
   }
   if (view === "timeline") return { periodStart: j.periodStart, periodEnd: j.periodEnd, metrics: j.metrics, total: j.total, opportunities: (j.opportunities ?? []).map((o) => card(o, m)) };
   if (view === "drilldown") {
-    const rows = j.opportunities ?? j.data ?? [];
-    return { total: j.total ?? j.pagination?.total ?? 0, opportunities: rows.map((o) => card(o, m)) };
+    const rows2 = j.opportunities ?? j.data ?? [];
+    return { total: j.total ?? j.pagination?.total ?? 0, opportunities: rows2.map((o) => card(o, m)) };
   }
   return { summary: j.summary, pagination: j.pagination, opportunities: (j.opportunities ?? []).map((o) => card(o, m)) };
-}
-
-// core/snapshots.mjs
-init_define_BUILDER_VALIDATORS();
-init_define_CONTACT_FILTER_FIELDS();
-init_define_ENDPOINT_CATALOG();
-init_define_ENDPOINT_OVERLAY();
-init_define_FUNNEL_ELEMENTS();
-init_define_TOOL_CATALOG();
-async function resolveCompanyId(gw, locationId) {
-  if (typeof gw.companyId === "string" && gw.companyId) return gw.companyId;
-  const r = await gw.call("GET", `/locations/${encodeURIComponent(locationId)}`);
-  if (!r.ok) return null;
-  const id = (r.json?.location ?? r.json ?? {}).companyId;
-  return typeof id === "string" && id ? id : null;
-}
-async function listAgencyLocations(gw, companyId, { pageSize = 100, maxPages = 50 } = {}) {
-  const locations = [];
-  let skip = 0;
-  for (let page = 0; page < maxPages; page++) {
-    const r = await gw.call("GET", `/snapshots/locations/${encodeURIComponent(companyId)}?limit=${pageSize}&skip=${skip}`);
-    if (!r.ok) return { failure: { status: r.status, json: r.json } };
-    const rows = Array.isArray(r.json?.data) ? r.json.data : null;
-    if (!rows) return { failure: { status: r.status, json: r.json } };
-    for (const row of rows) {
-      const id = row?.id ?? row?._id;
-      if (id && row.deleted !== true) locations.push({ id: String(id), name: row.locationName ?? row.name ?? null });
-    }
-    if (!r.json?.meta?.hasNext || rows.length === 0) return { locations };
-    skip += rows.length;
-  }
-  return { failure: { status: 0, json: { message: `the agency's sub-account list ran past ${maxPages} pages` } } };
-}
-function resolveTargets(ids, locations) {
-  const byId = new Map((locations ?? []).map((l) => [l.id, l]));
-  const resolved = [];
-  const unknown2 = [];
-  const seen = /* @__PURE__ */ new Set();
-  for (const id of ids ?? []) {
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const hit = byId.get(id);
-    if (hit) resolved.push({ id: hit.id, name: hit.name });
-    else unknown2.push(id);
-  }
-  return { resolved, unknown: unknown2 };
-}
-function manifestIndex(prefetch) {
-  const out = {};
-  const idOf5 = (row) => typeof row === "string" ? row : row?.id ?? row?._id ?? row?.value ?? null;
-  const walk4 = (node, category) => {
-    if (Array.isArray(node)) {
-      for (const row of node) {
-        const id = idOf5(row);
-        if (id) (out[category] ??= /* @__PURE__ */ new Set()).add(String(id));
-        if (row && typeof row === "object") {
-          for (const [k, v] of Object.entries(row)) if (Array.isArray(v)) walk4(v, category);
-        }
-      }
-      return;
-    }
-    if (node && typeof node === "object") for (const [k, v] of Object.entries(node)) walk4(v, category ?? k);
-  };
-  const root = prefetch?.data ?? prefetch ?? {};
-  for (const [category, node] of Object.entries(root)) walk4(node, category);
-  return out;
-}
-function checkSelection(selectedAssets, index, knownCategories) {
-  const unknownCategories = [];
-  const unknownIds = [];
-  let requested = 0;
-  for (const [category, ids] of Object.entries(selectedAssets ?? {})) {
-    if (knownCategories && knownCategories.size && !knownCategories.has(category)) unknownCategories.push(category);
-    const have = index[category];
-    for (const id of Array.isArray(ids) ? ids : []) {
-      requested += 1;
-      if (have && !have.has(String(id))) unknownIds.push(`${category}/${id}`);
-    }
-  }
-  return { requested, unknownCategories, unknownIds };
-}
-function diffStored(requested, storedIndex) {
-  const missing = [];
-  for (const [category, ids] of Object.entries(requested ?? {})) {
-    const have = storedIndex[category];
-    for (const id of Array.isArray(ids) ? ids : []) {
-      if (!have || !have.has(String(id))) missing.push(`${category}/${id}`);
-    }
-  }
-  return missing;
-}
-var CONFLICT_KEYS = { locations: "selectedLocationIds", assets: "selectedSnapshotAssets" };
-var PUSH_CATEGORIES = Object.freeze([
-  "agent_studio",
-  "teams",
-  "calendars",
-  "campaigns",
-  "chat_widget",
-  "custom_fields",
-  "custom_values",
-  "folders",
-  "knowledge_bases",
-  "membership_offers",
-  "membership_products",
-  "pipelines",
-  "sectionTemplates",
-  "social_planner",
-  "surveys",
-  "tags",
-  "text_templates",
-  "links",
-  "triggers",
-  "workflow"
-]);
-function buildPushBody(targetLocationIds, selectedAssets, { overwriteConflicts = false } = {}) {
-  const targets = [...targetLocationIds];
-  const assets = {};
-  for (const c of PUSH_CATEGORIES) assets[c] = [...selectedAssets?.[c] ?? []];
-  for (const [c, ids] of Object.entries(selectedAssets ?? {})) if (!(c in assets)) assets[c] = [...ids];
-  const tab = (ids) => ({
-    selectedLocationIds: ids,
-    excludedLocationIds: [],
-    isGlobalSelectChecked: false,
-    selectedLocationsCount: ids.length
-  });
-  return {
-    selectedSnapshotAssets: assets,
-    snapshotType: "own",
-    selectedLocationsData: { all: tab([]), available: tab(targets), linked: tab([]) },
-    selectedLocationIds: targets,
-    globalLocationConflictSelect: false,
-    shouldOverwriteAllConflicts: overwriteConflicts,
-    skipData: Object.fromEntries(targets.map((id) => [id, { assets: {}, skipAllConflicts: false }]))
-  };
-}
-function nonEmptyCategories(selectedAssets) {
-  return Object.entries(selectedAssets ?? {}).filter(([, ids]) => Array.isArray(ids) && ids.length > 0).map(([c]) => c);
 }
 
 // core/agent-logs.mjs
@@ -230730,8 +234706,8 @@ var parseOutput = (raw) => {
   if (t.startsWith("[") || t.startsWith("{")) {
     try {
       const j = JSON.parse(t);
-      const arr = Array.isArray(j) ? j : [j];
-      const calls = arr.map(normaliseTool).filter(Boolean);
+      const arr2 = Array.isArray(j) ? j : [j];
+      const calls = arr2.map(normaliseTool).filter(Boolean);
       if (calls.length) return { text: null, toolCalls: calls };
     } catch {
     }
@@ -230746,7 +234722,7 @@ var normaliseTool = (o) => {
 };
 var SOURCE_RE = /^\s*\[Source:\s*([^\]]+)\]\s*/;
 var knowledgeSources = (out) => {
-  const rows = Array.isArray(out) ? out : typeof out === "string" ? (() => {
+  const rows2 = Array.isArray(out) ? out : typeof out === "string" ? (() => {
     try {
       const j = JSON.parse(out);
       return Array.isArray(j) ? j : [];
@@ -230754,7 +234730,7 @@ var knowledgeSources = (out) => {
       return [];
     }
   })() : [];
-  return rows.map((r) => {
+  return rows2.map((r) => {
     const content = typeof r?.content === "string" ? r.content : "";
     const m = content.match(SOURCE_RE);
     return { title: m ? m[1].trim() : null, category: r?.category ?? null, chars: content.length };
@@ -230781,13 +234757,13 @@ var branchNameMap = (workflowBody) => {
   return map2;
 };
 var digestSpans = (spans, { includePrompt = false, branchNames = null } = {}) => {
-  const rows = Array.isArray(spans) ? spans.slice() : [];
-  rows.sort((a, b) => String(a?.timestamp ?? "").localeCompare(String(b?.timestamp ?? "")));
+  const rows2 = Array.isArray(spans) ? spans.slice() : [];
+  rows2.sort((a, b) => String(a?.timestamp ?? "").localeCompare(String(b?.timestamp ?? "")));
   const steps = [];
   const spoken = [];
   const totals = { latencyMs: 0, tokensInput: 0, tokensOutput: 0, tokensCacheRead: 0, tokensCacheWrite: 0 };
   let inbound = null;
-  for (const [i, s] of rows.entries()) {
+  for (const [i, s] of rows2.entries()) {
     const meta3 = parseMeta(s?.metadata);
     const { text, toolCalls } = parseOutput(s?.output);
     const step = {
@@ -230913,14 +234889,14 @@ var sessionBody = (args) => {
   return body2;
 };
 var walkSessions = async (gw, body2, { maxRows = 1e3, maxHops = 200 } = {}) => {
-  const rows = [];
+  const rows2 = [];
   const seen = /* @__PURE__ */ new Set();
   let token = null;
   let hops = 0;
   let meta3 = null;
   let dupes = 0;
   let error51 = null;
-  while (rows.length < maxRows && hops < maxHops) {
+  while (rows2.length < maxRows && hops < maxHops) {
     const r = await gw.call("POST", "/agent-logs/logs", { ...body2, ...token ? { pageToken: token } : {} });
     if (!r.ok) {
       error51 = r;
@@ -230935,14 +234911,14 @@ var walkSessions = async (gw, body2, { maxRows = 1e3, maxHops = 200 } = {}) => {
         continue;
       }
       if (id) seen.add(id);
-      rows.push(sessionRow(row));
-      if (rows.length >= maxRows) break;
+      rows2.push(sessionRow(row));
+      if (rows2.length >= maxRows) break;
     }
     hops++;
     token = meta3?.nextPageToken ?? null;
     if (!data2.length || !token) break;
   }
-  return { rows, meta: meta3, hops, dupes, error: error51 };
+  return { rows: rows2, meta: meta3, hops, dupes, error: error51 };
 };
 var FEEDBACK_PRODUCT_TYPE = { superagents: "super_agents" };
 var sessionFeedback = (sessionId, interactionCount, states) => {
@@ -230994,20 +234970,20 @@ var toEpochMs2 = (v, { endOfDay = false } = {}) => {
   return Number.isFinite(t) ? t : null;
 };
 function voiceCallLogsQuery(args) {
-  const q3 = new URLSearchParams({ locationId: args.locationId, pageSize: String(args.pageSize ?? 20), page: String(args.page ?? 1) });
-  if (args.timezone) q3.set("timezone", args.timezone);
-  if (args.agentId) q3.set("agentId", args.agentId);
-  if (args.contactIds?.length) q3.set("contactId", args.contactIds.join(","));
+  const q4 = new URLSearchParams({ locationId: args.locationId, pageSize: String(args.pageSize ?? 20), page: String(args.page ?? 1) });
+  if (args.timezone) q4.set("timezone", args.timezone);
+  if (args.agentId) q4.set("agentId", args.agentId);
+  if (args.contactIds?.length) q4.set("contactId", args.contactIds.join(","));
   const from = toEpochMs2(args.startDate);
   const to = toEpochMs2(args.endDate, { endOfDay: true });
-  if (from !== null) q3.set("startDate", String(from));
-  if (to !== null) q3.set("endDate", String(to));
-  if (args.actionTypes?.length) q3.set("actionType", args.actionTypes.join(","));
-  if (args.sortBy) q3.set("sortBy", args.sortBy);
-  if (args.sortOrder) q3.set("sort", args.sortOrder === "asc" ? "ascend" : "descend");
-  if (args.callType) q3.set("callType", args.callType);
-  if (args.direction) q3.set("direction", args.direction);
-  return q3;
+  if (from !== null) q4.set("startDate", String(from));
+  if (to !== null) q4.set("endDate", String(to));
+  if (args.actionTypes?.length) q4.set("actionType", args.actionTypes.join(","));
+  if (args.sortBy) q4.set("sortBy", args.sortBy);
+  if (args.sortOrder) q4.set("sort", args.sortOrder === "asc" ? "ascend" : "descend");
+  if (args.callType) q4.set("callType", args.callType);
+  if (args.direction) q4.set("direction", args.direction);
+  return q4;
 }
 var actionsOf = (row) => (row?.executedCallActions ?? []).map((a) => a?.actionType ?? a?.type ?? null).filter(Boolean);
 var voiceCallRow = (r, { includeTranscript = false } = {}) => ({
@@ -231031,31 +235007,31 @@ var voiceCallRow = (r, { includeTranscript = false } = {}) => ({
   ...includeTranscript ? { transcript: r.transcript ?? null, translation: r.translation ?? null } : {}
 });
 function voicePendingQuery(args) {
-  const q3 = new URLSearchParams({ locationId: args.locationId, limit: String(args.limit ?? 20) });
-  if (args.after) q3.set("after", args.after);
-  if (args.status) q3.set("status", args.status);
-  if (args.contactIds?.length === 1) q3.set("contactId", args.contactIds[0]);
-  if (args.agentId) q3.set("agentId", args.agentId);
+  const q4 = new URLSearchParams({ locationId: args.locationId, limit: String(args.limit ?? 20) });
+  if (args.after) q4.set("after", args.after);
+  if (args.status) q4.set("status", args.status);
+  if (args.contactIds?.length === 1) q4.set("contactId", args.contactIds[0]);
+  if (args.agentId) q4.set("agentId", args.agentId);
   const from = toEpochMs2(args.startDate);
   const to = toEpochMs2(args.endDate, { endOfDay: true });
-  if (from !== null) q3.set("startDate", String(from));
-  if (to !== null) q3.set("endDate", String(to));
-  return q3;
+  if (from !== null) q4.set("startDate", String(from));
+  if (to !== null) q4.set("endDate", String(to));
+  return q4;
 }
 function caiConversationLogsQuery(args) {
-  const q3 = new URLSearchParams();
+  const q4 = new URLSearchParams();
   if (args.from || args.to) {
-    q3.set("from", args.from);
-    q3.set("to", args.to);
-  } else q3.set("presetPeriod", args.presetPeriod ?? "this-month");
-  if (args.channel) q3.set("channel", args.channel);
-  if (args.agentId) q3.set("employeeId", args.agentId);
-  if (args.contactId) q3.set("contactId", args.contactId);
-  if (args.direction) q3.set("direction", args.direction);
-  q3.set("sortOrder", args.sortOrder ?? "desc");
-  q3.set("limit", String(args.limit ?? 20));
-  q3.set("page", String(args.page ?? 1));
-  return q3;
+    q4.set("from", args.from);
+    q4.set("to", args.to);
+  } else q4.set("presetPeriod", args.presetPeriod ?? "this-month");
+  if (args.channel) q4.set("channel", args.channel);
+  if (args.agentId) q4.set("employeeId", args.agentId);
+  if (args.contactId) q4.set("contactId", args.contactId);
+  if (args.direction) q4.set("direction", args.direction);
+  q4.set("sortOrder", args.sortOrder ?? "desc");
+  q4.set("limit", String(args.limit ?? 20));
+  q4.set("page", String(args.page ?? 1));
+  return q4;
 }
 var caiLogRow = (r) => ({
   id: r.id ?? null,
@@ -231099,12 +235075,12 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 function lintPublishRules(templates) {
-  const list2 = Array.isArray(templates) ? templates.filter(Boolean) : [];
+  const list3 = Array.isArray(templates) ? templates.filter(Boolean) : [];
   const out = [];
-  const byId = new Map(list2.map((t) => [t.id, t]));
+  const byId = new Map(list3.map((t) => [t.id, t]));
   const inbound = /* @__PURE__ */ new Map();
-  for (const t of list2) if (typeof t.next === "string" && t.next) inbound.set(t.next, t.id);
-  for (const t of list2) {
+  for (const t of list3) if (typeof t.next === "string" && t.next) inbound.set(t.next, t.id);
+  for (const t of list3) {
     if (!t.id) continue;
     const pk = t.parentKey;
     const pred = inbound.get(t.id);
@@ -231119,10 +235095,10 @@ function lintPublishRules(templates) {
       });
     }
   }
-  for (const t of list2) {
+  for (const t of list3) {
     if (t.type !== "update_contact_field") continue;
-    const rows = Array.isArray(t.attributes?.fields) ? t.attributes.fields : [];
-    rows.forEach((r, i) => {
+    const rows2 = Array.isArray(t.attributes?.fields) ? t.attributes.fields : [];
+    rows2.forEach((r, i) => {
       if (!r || typeof r !== "object") return;
       const missing = ["title", "type"].filter((k) => r[k] === void 0 || r[k] === null || r[k] === "");
       if (!missing.length) return;
@@ -231583,21 +235559,21 @@ function makeFF({ gw }) {
   const countPerStep = (wid) => callJson("GET", `/workflows/status/search/count-per-step?workflowId=${wid}&locationId=${loc}`);
   const parkedAt = (wid, stepId, { skip = 0, limit = 50 } = {}) => callJson("GET", `/workflows/status/search/details-by-step?workflowId=${wid}&locationId=${loc}&skip=${skip}&limit=${limit}&currentStepId=${stepId}&showTotalCount=true`);
   const allParked = async (wid, stepId, { pageSize = 50 } = {}) => {
-    const rows = [];
+    const rows2 = [];
     let skip = 0;
     for (; ; ) {
       const detail = await parkedAt(wid, stepId, { skip, limit: pageSize });
       const batch = Array.isArray(detail.rows) ? detail.rows : [];
-      rows.push(...batch);
+      rows2.push(...batch);
       const reportedTotal = Number(detail.totalCount);
-      const total = Number.isFinite(reportedTotal) && reportedTotal >= 0 ? reportedTotal : rows.length;
-      if (rows.length >= total) break;
+      const total = Number.isFinite(reportedTotal) && reportedTotal >= 0 ? reportedTotal : rows2.length;
+      if (rows2.length >= total) break;
       if (batch.length === 0) {
-        throw new Error(`details-by-step pagination stalled at ${rows.length} of ${total} rows`);
+        throw new Error(`details-by-step pagination stalled at ${rows2.length} of ${total} rows`);
       }
       skip += batch.length;
     }
-    return rows;
+    return rows2;
   };
   const moveToNextStep = (wid, stepId, statusIds) => callJson("POST", `/workflow/${loc}/${wid}/requeue-stuck-statuses/${stepId}`, {
     actionFrom: { userId: uid, channel: "web_app", source: "action_stats_page" },
@@ -231608,8 +235584,8 @@ function makeFF({ gw }) {
     if (select.statusIds) {
       ids = select.statusIds;
     } else if (select.contactId) {
-      const rows = await allParked(wid, stepId);
-      ids = rows.filter((row) => row.contactId === select.contactId).map((row) => row._id);
+      const rows2 = await allParked(wid, stepId);
+      ids = rows2.filter((row) => row.contactId === select.contactId).map((row) => row._id);
     } else if (select.all) {
       ids = (await allParked(wid, stepId)).map((row) => row._id);
     } else {
@@ -231638,12 +235614,12 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var BACKEND6 = "https://backend.leadconnectorhq.com";
+var BACKEND8 = "https://backend.leadconnectorhq.com";
 var Credentials = class {
   constructor(api) {
     this.api = api;
     this.loc = api.loc;
-    this.C = `${BACKEND6}/certificates/locations/${api.loc}`;
+    this.C = `${BACKEND8}/certificates/locations/${api.loc}`;
   }
   req(...a) {
     return this.api.req(...a);
@@ -232246,15 +236222,15 @@ async function buildCourse({
         log(`+ grant queued for contact ${contactId} (accepted \u2014 not yet proof)`);
       }
       phase("enrollment_read", false);
-      let rows = [];
+      let rows2 = [];
       try {
-        rows = await members.waitForEnrollment(product.id, { timeoutMs: 25e3, expectContactIds: built.granted });
+        rows2 = await members.waitForEnrollment(product.id, { timeoutMs: 25e3, expectContactIds: built.granted });
       } catch (e) {
-        rows = await members.productProgress(product.id).catch(() => []);
-        if (!Array.isArray(rows)) rows = [];
+        rows2 = await members.productProgress(product.id).catch(() => []);
+        if (!Array.isArray(rows2)) rows2 = [];
         log(`  \u26A0 ${e.message}`);
       }
-      const present2 = new Set(rows.map((r) => String(r?.contactId)));
+      const present2 = new Set(rows2.map((r) => String(r?.contactId)));
       built.enrolled = built.granted.filter((id) => present2.has(String(id)));
       built.enrollmentUnconfirmed = built.granted.filter((id) => !present2.has(String(id)));
       built.enrollmentConfirmed = built.enrolled.length;
@@ -232527,13 +236503,13 @@ function checkFullPrompt(v) {
 }
 var KB_TRIGGER_MODES = ["custom", "all"];
 var KB_TRIGGER_MAX = 4;
-function checkKnowledgeBaseTriggers(list2) {
-  if (list2 === void 0) return;
-  if (!Array.isArray(list2)) throw new IRError2("SCHEMA", "knowledgeBaseTriggers must be an array");
-  if (list2.length > KB_TRIGGER_MAX) {
+function checkKnowledgeBaseTriggers(list3) {
+  if (list3 === void 0) return;
+  if (!Array.isArray(list3)) throw new IRError2("SCHEMA", "knowledgeBaseTriggers must be an array");
+  if (list3.length > KB_TRIGGER_MAX) {
     throw new IRError2("SCHEMA", `knowledgeBaseTriggers holds at most ${KB_TRIGGER_MAX} (server rule: priority must not be greater than 4)`);
   }
-  for (const [i, t] of list2.entries()) {
+  for (const [i, t] of list3.entries()) {
     if (!t || typeof t !== "object" || Array.isArray(t)) throw new IRError2("SCHEMA", `knowledgeBaseTriggers[${i}] must be an object`);
     if (!KB_TRIGGER_MODES.includes(t.mode)) {
       throw new IRError2("SCHEMA", `knowledgeBaseTriggers[${i}].mode must be one of ${KB_TRIGGER_MODES.join(", ")}, got ${JSON.stringify(t.mode)}`);
@@ -232672,9 +236648,9 @@ function buildCreateBody(ir, { locationId }) {
   };
 }
 var BUILDER_DEFAULT_LLM = "gpt-4.1";
-function normalizeKbTriggers(list2) {
-  if (!Array.isArray(list2)) return [];
-  return list2.map((t, i) => ({
+function normalizeKbTriggers(list3) {
+  if (!Array.isArray(list3)) return [];
+  return list3.map((t, i) => ({
     id: t.id ?? `kbt_${Date.now()}_${Math.random().toString(36).slice(2, 9).padEnd(7, "0")}`,
     mode: t.mode,
     knowledgeBaseIds: t.knowledgeBaseIds ?? [],
@@ -233980,10 +237956,10 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
   }
   const confirmed = [];
   const mismatches = [];
-  const pick3 = (o, keys) => Object.fromEntries(keys.filter((x) => isObj3(o) && x in o).map((x) => [x, o[x]]));
+  const pick6 = (o, keys) => Object.fromEntries(keys.filter((x) => isObj3(o) && x in o).map((x) => [x, o[x]]));
   const got = (k) => {
-    if (k === "s2sBehaviour") return pick3(readFlat(after, k), Object.keys(plan2.expected[k]));
-    if (k === "spamConfig") return { postCallAnalysis: pick3(readFlat(after, k)?.postCallAnalysis, Object.keys(plan2.expected[k].postCallAnalysis)) };
+    if (k === "s2sBehaviour") return pick6(readFlat(after, k), Object.keys(plan2.expected[k]));
+    if (k === "spamConfig") return { postCallAnalysis: pick6(readFlat(after, k)?.postCallAnalysis, Object.keys(plan2.expected[k].postCallAnalysis)) };
     if (k === "prompts") return Object.fromEntries(Object.keys(plan2.expected.prompts).map((s) => [s, after?.prompts?.[s] ?? null]));
     return readSet(after, k);
   };
@@ -233995,7 +237971,7 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
   const cascade = [];
   const modelChange = plan2.setKeys.includes("llmModel");
   const kbChange = plan2.setKeys.some((k) => KB_KEYS.includes(k));
-  const nonKb = (list2) => JSON.stringify((list2 ?? []).filter((x) => x?.actionType !== "KNOWLEDGE_BASE"));
+  const nonKb = (list3) => JSON.stringify((list3 ?? []).filter((x) => x?.actionType !== "KNOWLEDGE_BASE"));
   const kbIds = new Set([...kbActions(before), ...kbActions(after)].map((x) => x._id));
   const retemplated = [];
   const oldName = readFlat(before, "agentName");
@@ -234522,11 +238498,11 @@ function checkTrigger(ir) {
   if (hasSingle && hasArray) throw new IRError2("SCHEMA", "specify either `trigger` or `triggers`, not both");
   if (hasSingle && Array.isArray(ir.trigger)) throw new IRError2("SCHEMA", "trigger must be a single object; use `triggers` for several");
   if (hasArray && !Array.isArray(ir.triggers)) throw new IRError2("SCHEMA", "triggers must be an array");
-  const list2 = hasSingle ? [ir.trigger] : hasArray ? ir.triggers : [];
-  list2.forEach((t) => checkTriggerShape(t, hasSingle ? "trigger" : "triggers[]"));
-  const types = list2.map((t) => t.type);
+  const list3 = hasSingle ? [ir.trigger] : hasArray ? ir.triggers : [];
+  list3.forEach((t) => checkTriggerShape(t, hasSingle ? "trigger" : "triggers[]"));
+  const types = list3.map((t) => t.type);
   if (types.includes("chat") && types.some((t) => !MIX_EXEMPT.has(t))) throw new IRError2("TRIGGER_MIX", TRIGGER_MIX_RULE);
-  for (const t of list2.filter((x) => x.type === "schedule")) {
+  for (const t of list3.filter((x) => x.type === "schedule")) {
     const sch = t.config?.schedule;
     if (!sch || typeof sch !== "object") throw new IRError2("SCHEMA", "a schedule trigger needs config.schedule {mode, startDate, startTime, \u2026}");
     if (!["once", "interval", "cron"].includes(sch.mode)) throw new IRError2("SCHEMA", "config.schedule.mode must be once, interval or cron");
@@ -234555,10 +238531,10 @@ function checkModel(model) {
   }
 }
 var SUBAGENT_KEYS = ["name", "description", "systemPrompt", "model"];
-function checkSubagents(list2) {
-  if (list2 === void 0) return;
-  if (!Array.isArray(list2)) throw new IRError2("SCHEMA", "subagents must be an array ([] turns delegation off)");
-  list2.forEach((sa, i) => {
+function checkSubagents(list3) {
+  if (list3 === void 0) return;
+  if (!Array.isArray(list3)) throw new IRError2("SCHEMA", "subagents must be an array ([] turns delegation off)");
+  list3.forEach((sa, i) => {
     if (!sa || typeof sa !== "object" || Array.isArray(sa)) throw new IRError2("SCHEMA", `subagents[${i}] must be an object`);
     for (const k of ["name", "description", "systemPrompt"]) assertNonEmptyString3(sa[k], `subagents[${i}].${k}`);
     const extra = Object.keys(sa).filter((k) => !SUBAGENT_KEYS.includes(k));
@@ -234701,8 +238677,8 @@ var DEFAULTS3 = {
   description: ""
 };
 function buildTriggers(norm3) {
-  const list2 = norm3.trigger ? [norm3.trigger] : Array.isArray(norm3.triggers) ? norm3.triggers : [];
-  return list2.map((t) => ({
+  const list3 = norm3.trigger ? [norm3.trigger] : Array.isArray(norm3.triggers) ? norm3.triggers : [];
+  return list3.map((t) => ({
     type: t.type,
     name: t.name ?? t.type,
     enabled: t.enabled ?? true,
@@ -234856,7 +238832,7 @@ var PlanRefusal = class extends Error {
 var refuse2 = (code, message, extra) => {
   throw new PlanRefusal(code, message, extra);
 };
-function list(where, key, value, { required: required2 = false, min = 0, oneOf = null } = {}) {
+function list2(where, key, value, { required: required2 = false, min = 0, oneOf = null } = {}) {
   if (value === void 0) {
     if (required2) refuse2("BAD_TRIGGER_CONFIG", `${where}: ${key} is required`);
     return [];
@@ -234887,7 +238863,7 @@ var CONFIG = {
     if (c.tagFilter.action !== "added") {
       refuse2("BAD_TRIGGER_CONFIG", 'contact_tag tagFilter.action must be "added" (the only action; removing a tag never starts a conversation)');
     }
-    return { tagFilter: { action: "added", tagNames: list("contact_tag", "tagFilter.tagNames (tag NAMES)", c.tagFilter.tagNames, { required: true, min: 1 }) } };
+    return { tagFilter: { action: "added", tagNames: list2("contact_tag", "tagFilter.tagNames (tag NAMES)", c.tagFilter.tagNames, { required: true, min: 1 }) } };
   },
   contact_created: (c) => {
     onlyKeys("contact_created config", c, []);
@@ -234895,22 +238871,22 @@ var CONFIG = {
   },
   form_submitted: (c) => {
     onlyKeys("form_submitted config", c, ["formIds"]);
-    return { formIds: list("form_submitted", "formIds", c.formIds, { required: true, min: 1 }) };
+    return { formIds: list2("form_submitted", "formIds", c.formIds, { required: true, min: 1 }) };
   },
   appointment_status_updated: (c) => {
     onlyKeys("appointment_status_updated config", c, ["calendarIds", "events"]);
     return {
-      calendarIds: list("appointment_status_updated", "calendarIds", c.calendarIds, { required: true, min: 1 }),
-      events: list("appointment_status_updated", "events", c.events, { required: true, min: 1, oneOf: ["booked", "confirmed"] })
+      calendarIds: list2("appointment_status_updated", "calendarIds", c.calendarIds, { required: true, min: 1 }),
+      events: list2("appointment_status_updated", "events", c.events, { required: true, min: 1, oneOf: ["booked", "confirmed"] })
     };
   },
   opportunity_status_updated: (c) => {
     onlyKeys("opportunity_status_updated config", c, ["events", "pipelineIds", "stageIds", "statuses"]);
     const out = {
-      events: list("opportunity_status_updated", "events", c.events, { required: true, min: 1, oneOf: ["created", "stage_changed"] }),
-      pipelineIds: list("opportunity_status_updated", "pipelineIds", c.pipelineIds),
-      stageIds: list("opportunity_status_updated", "stageIds", c.stageIds),
-      statuses: list("opportunity_status_updated", "statuses", c.statuses, { oneOf: ["open", "won", "lost", "abandoned"] })
+      events: list2("opportunity_status_updated", "events", c.events, { required: true, min: 1, oneOf: ["created", "stage_changed"] }),
+      pipelineIds: list2("opportunity_status_updated", "pipelineIds", c.pipelineIds),
+      stageIds: list2("opportunity_status_updated", "stageIds", c.stageIds),
+      statuses: list2("opportunity_status_updated", "statuses", c.statuses, { oneOf: ["open", "won", "lost", "abandoned"] })
     };
     if (out.stageIds.length && !out.pipelineIds.length) {
       refuse2("BAD_TRIGGER_CONFIG", "opportunity_status_updated: stageIds need the pipeline they belong to in pipelineIds");
@@ -234919,7 +238895,7 @@ var CONFIG = {
   },
   missed_call: (c) => {
     onlyKeys("missed_call config", c, ["callStatuses"]);
-    return { callStatuses: list("missed_call", "callStatuses", c.callStatuses, { oneOf: ["noanswer", "busy"] }) };
+    return { callStatuses: list2("missed_call", "callStatuses", c.callStatuses, { oneOf: ["noanswer", "busy"] }) };
   }
 };
 function checkType(type) {
@@ -234968,11 +238944,11 @@ function plan(current, desired, { locationId, agentId }) {
     if (seen.has(t.type)) refuse2("DUPLICATE_TRIGGER_TYPE", `${t.type} is listed twice; an agent keeps one trigger per type [source-derived]`);
     seen.add(t.type);
     if (typeof t.enabled !== "boolean") refuse2("BAD_TRIGGER_CONFIG", `triggers[${i}] (${t.type}): enabled must be true or false`);
-    const rows = live.filter((r) => r.type === t.type);
-    if (rows.length > 1) {
-      refuse2("OUTBOUND_AMBIGUOUS", `the agent has ${rows.length} live ${t.type} triggers; one per type is assumed [source-derived] and nothing here picks between them.`);
+    const rows2 = live.filter((r) => r.type === t.type);
+    if (rows2.length > 1) {
+      refuse2("OUTBOUND_AMBIGUOUS", `the agent has ${rows2.length} live ${t.type} triggers; one per type is assumed [source-derived] and nothing here picks between them.`);
     }
-    const existing = rows[0] ?? null;
+    const existing = rows2[0] ?? null;
     const config2 = t.config === void 0 && existing ? existing.config : CONFIG[t.type](t.config === void 0 ? {} : t.config);
     return { type: t.type, enabled: t.enabled, config: config2, existing };
   });
@@ -235101,25 +239077,25 @@ var actionId = (body2) => responseId(body2);
 var STUDIO_TERMINAL_EVENTS = ["done", "agent_saved", "awaiting_input"];
 var MAX_OPTIONS_SHOWN = 20;
 function awaitingInput(events) {
-  const list2 = Array.isArray(events) ? events : [];
-  const wait = list2.find((e) => e?.event === "awaiting_input");
+  const list3 = Array.isArray(events) ? events : [];
+  const wait = list3.find((e) => e?.event === "awaiting_input");
   if (!wait) return null;
-  const questions = list2.filter((e) => e?.event === "build_question").map(({ data: q3 = {} }) => {
-    const options = Array.isArray(q3.options) ? q3.options : [];
+  const questions = list3.filter((e) => e?.event === "build_question").map(({ data: q4 = {} }) => {
+    const options = Array.isArray(q4.options) ? q4.options : [];
     return {
-      id: q3.id ?? null,
-      prompt: q3.prompt ?? null,
-      allowMultiple: Boolean(q3.allowMultiple),
+      id: q4.id ?? null,
+      prompt: q4.prompt ?? null,
+      allowMultiple: Boolean(q4.allowMultiple),
       options: options.slice(0, MAX_OPTIONS_SHOWN).map((o) => ({ value: o?.value ?? null, label: o?.label ?? null })),
-      ...options.length > MAX_OPTIONS_SHOWN || q3.hasMore ? { moreOptions: true, totalCount: q3.totalCount ?? options.length } : {}
+      ...options.length > MAX_OPTIONS_SHOWN || q4.hasMore ? { moreOptions: true, totalCount: q4.totalCount ?? options.length } : {}
     };
   });
-  const started = list2.find((e) => e?.event === "conversation_started");
+  const started = list3.find((e) => e?.event === "conversation_started");
   return {
     sessionId: wait.data?.sessionId ?? null,
     count: Number(wait.data?.count ?? questions.length),
     questions,
-    stale: list2.some((e) => e?.event === "answers_stale"),
+    stale: list3.some((e) => e?.event === "answers_stale"),
     inlineQuestionsEnabled: typeof started?.data?.inlineQuestionsEnabled === "boolean" ? started.data.inlineQuestionsEnabled : null
   };
 }
@@ -235434,23 +239410,23 @@ var overlaps = (a, b) => {
   if (ai.length && bi.length && !ai.some((t) => bi.includes(t))) return false;
   return true;
 };
-function planDeployment(rows, intent, { locationId }) {
-  if (!Array.isArray(rows)) throw new DeployError("the routing table read did not return a list");
-  const mine = rows.filter((r) => sameTarget(r, intent.identity));
+function planDeployment(rows2, intent, { locationId }) {
+  if (!Array.isArray(rows2)) throw new DeployError("the routing table read did not return a list");
+  const mine = rows2.filter((r) => sameTarget(r, intent.identity));
   if (mine.length > 1) {
     return { refuse: `the agent has ${mine.length} rows for ${intent.identity.channel} / ${intent.identity.providerId} \u2014 ambiguous, nothing written`, rows: mine.map((r) => r.id) };
   }
-  const rivals = rows.filter((r) => r.agentId !== intent.identity.agentId && r.enabled && r.channel === intent.identity.channel && r.providerId === intent.identity.providerId && (r.agentProductType ?? "conversation_ai") === intent.identity.agentProductType);
+  const rivals = rows2.filter((r) => r.agentId !== intent.identity.agentId && r.enabled && r.channel === intent.identity.channel && r.providerId === intent.identity.providerId && (r.agentProductType ?? "conversation_ai") === intent.identity.agentProductType);
   const collisions = intent.row.enabled ? rivals.filter((r) => overlaps(r, intent.row)).map((r) => ({ rowId: r.id, agentId: r.agentId, includeTags: r.includeTags, excludeTags: r.excludeTags })) : [];
   if (!mine.length) {
-    return { action: "create", method: "POST", path: DEPLOY_PATH, body: { locationId, ...intent.identity, ...intent.row }, collisions, othersCount: rows.length };
+    return { action: "create", method: "POST", path: DEPLOY_PATH, body: { locationId, ...intent.identity, ...intent.row }, collisions, othersCount: rows2.length };
   }
   const cur = mine[0];
   const changed = ROW_KEYS.filter((k) => JSON.stringify(val3(cur, k)) !== JSON.stringify(intent.row[k]));
-  if (!changed.length) return { action: "noop", rowId: cur.id, collisions, othersCount: rows.length - 1 };
-  return { action: "update", method: "PATCH", path: `${DEPLOY_PATH}/${encodeURIComponent(cur.id)}`, rowId: cur.id, body: { ...intent.row }, changed, before: pick2(cur), collisions, othersCount: rows.length - 1 };
+  if (!changed.length) return { action: "noop", rowId: cur.id, collisions, othersCount: rows2.length - 1 };
+  return { action: "update", method: "PATCH", path: `${DEPLOY_PATH}/${encodeURIComponent(cur.id)}`, rowId: cur.id, body: { ...intent.row }, changed, before: pick5(cur), collisions, othersCount: rows2.length - 1 };
 }
-var pick2 = (r) => Object.fromEntries(ROW_KEYS.map((k) => [k, val3(r, k)]));
+var pick5 = (r) => Object.fromEntries(ROW_KEYS.map((k) => [k, val3(r, k)]));
 var canon2 = (v) => Array.isArray(v) ? v.map(canon2) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon2(v[k])])) : v;
 var same5 = (a, b) => JSON.stringify(canon2(a)) === JSON.stringify(canon2(b));
 function verifyDeployment(beforeRows, afterRows, intent, targetId) {
@@ -235464,7 +239440,7 @@ function verifyDeployment(beforeRows, afterRows, intent, targetId) {
   return {
     verified: !!row && !mismatches.length && !changedOthers.length && !appeared.length,
     rowId: row?.id ?? null,
-    row: row ? pick2(row) : null,
+    row: row ? pick5(row) : null,
     mismatches,
     othersUnchanged: others.length - changedOthers.length,
     changedOthers,
@@ -235472,8 +239448,8 @@ function verifyDeployment(beforeRows, afterRows, intent, targetId) {
   };
 }
 async function executeDeployment({ gw, locationId, intent, confirm }) {
-  const list2 = `${DEPLOY_PATH}?locationId=${encodeURIComponent(locationId)}`;
-  const r0 = await gw.call("GET", list2);
+  const list3 = `${DEPLOY_PATH}?locationId=${encodeURIComponent(locationId)}`;
+  const r0 = await gw.call("GET", list3);
   if (!r0?.ok) return { ok: false, http: r0 };
   const before = r0.json;
   let plan2;
@@ -235487,12 +239463,12 @@ async function executeDeployment({ gw, locationId, intent, confirm }) {
   if (!confirm || plan2.action === "noop") return { ok: true, preview: preview2, confirmed: false };
   const w = await gw.call(plan2.method, plan2.path, plan2.body);
   if (!w?.ok) {
-    const r12 = await gw.call("GET", list2);
+    const r12 = await gw.call("GET", list3);
     const verification2 = r12?.ok ? verifyDeployment(before, r12.json, intent, plan2.rowId) : null;
     return { ok: false, http: w, preview: preview2, verification: verification2 };
   }
   const createdId2 = plan2.action === "create" ? w.json?.id ?? w.json?._id ?? w.json?.data?.id : plan2.rowId;
-  const r1 = await gw.call("GET", list2);
+  const r1 = await gw.call("GET", list3);
   if (!r1?.ok) return { ok: false, code: "VERIFY_FAILED", detail: "the write was acknowledged but the table could not be re-read", preview: preview2, written: plan2.action };
   const verification = verifyDeployment(before, r1.json, intent, createdId2);
   return { ok: verification.verified, code: verification.verified ? void 0 : "VERIFY_FAILED", preview: preview2, written: plan2.action, verification };
@@ -235600,12 +239576,12 @@ var ADDRESS_CHILDREN = Object.freeze([
 ].map(Object.freeze));
 var CHILD_TAGS = new Set(ADDRESS_CHILDREN.map((c) => c.tag));
 function addressGroup(fields2) {
-  const list2 = fields2 ?? [];
-  const at = list2.findIndex((f) => f?.tag === "group_address");
-  if (at === -1) return { fields: list2, address: null };
-  const own = new Map(list2.filter((f) => CHILD_TAGS.has(f?.tag)).map((f) => [f.tag, f]));
+  const list3 = fields2 ?? [];
+  const at = list3.findIndex((f) => f?.tag === "group_address");
+  if (at === -1) return { fields: list3, address: null };
+  const own = new Map(list3.filter((f) => CHILD_TAGS.has(f?.tag)).map((f) => [f.tag, f]));
   const children = ADDRESS_CHILDREN.map((c) => ({ ...c, ...own.get(c.tag) ?? {} }));
-  const rest = list2.filter((f) => !CHILD_TAGS.has(f?.tag));
+  const rest = list3.filter((f) => !CHILD_TAGS.has(f?.tag));
   const g = rest.findIndex((f) => f?.tag === "group_address");
   return {
     fields: [...rest.slice(0, g + 1), ...children, ...rest.slice(g + 1)],
@@ -235788,8 +239764,8 @@ var isTrigger = (card2) => /^triggers/.test(String(card2.family ?? ""));
 var filterRowsOf = (card2) => Array.isArray(card2.filterRows) ? card2.filterRows : Array.isArray(card2.conditions) ? card2.conditions : null;
 function stepCardExtras(card2, { observed } = {}) {
   if (!card2 || typeof card2 !== "object" || typeof card2.type !== "string") return {};
-  const rows = isTrigger(card2) ? filterRowsOf(card2) : null;
-  if (!Array.isArray(card2.fields) && !rows) return {};
+  const rows2 = isTrigger(card2) ? filterRowsOf(card2) : null;
+  if (!Array.isArray(card2.fields) && !rows2) return {};
   const fields2 = (Array.isArray(card2.fields) ? card2.fields : []).filter((f) => f && typeof f.name === "string" && f.type !== "DYNAMIC");
   const out = {
     assetReferences: (ASSET_REFERENCES[card2.type] ?? []).map((r) => ({ ...r, mustExist: true })),
@@ -235801,7 +239777,7 @@ function stepCardExtras(card2, { observed } = {}) {
     out.hasDynamicOptions[f.name] = (DYNAMIC_OPTIONS[card2.type] ?? []).includes(f.name);
   }
   if (isTrigger(card2)) {
-    const known = rows ? rows.length : 0;
+    const known = rows2 ? rows2.length : 0;
     const obs = observed ?? defaultObserved();
     const seen = Array.isArray(obs?.[card2.type]) ? obs[card2.type].length : 0;
     out.triggerFilters = { known, observed: seen, complete: seen >= known };
@@ -235895,8 +239871,8 @@ async function runQuery({ gwFirebase, idToken, collection, projectId, orderBy = 
     e.remediation = authRejected ? "The Firestore idToken was rejected. Mint a fresh one and retry." : "Firestore returned a non-ok status. Do not treat this as an empty collection \u2014 inspect it.";
     throw e;
   }
-  const rows = Array.isArray(res.json) ? res.json : [];
-  return rows.filter((x) => x.document).map((x) => Object.fromEntries(Object.entries(x.document.fields ?? {}).map(([k, v]) => [k, plain(v)])));
+  const rows2 = Array.isArray(res.json) ? res.json : [];
+  return rows2.filter((x) => x.document).map((x) => Object.fromEntries(Object.entries(x.document.fields ?? {}).map(([k, v]) => [k, plain(v)])));
 }
 async function queryProjectHistory({
   gwJwt,
@@ -235928,7 +239904,7 @@ async function queryProjectHistory({
     }
   }
 }
-var filterRoutes = (rows) => (rows ?? []).filter((r) => r?.deleted !== true);
+var filterRoutes = (rows2) => (rows2 ?? []).filter((r) => r?.deleted !== true);
 var nameWarning = (requested, stored) => requested === stored ? null : `GHL rewrote the project name on create: you sent ${JSON.stringify(requested)}, it stored ${JSON.stringify(stored)}, and the slug derives from the STORED name. To get an exact name, follow this create with a rename (which stores the literal but does not update the slug).`;
 function studioError(status, body2) {
   const msg = String(body2?.error ?? body2?.message ?? "");
@@ -235949,7 +239925,7 @@ function studioError(status, body2) {
   }
   return null;
 }
-var q2 = (loc) => `alt_id=${encodeURIComponent(loc)}&alt_type=location`;
+var q3 = (loc) => `alt_id=${encodeURIComponent(loc)}&alt_type=location`;
 function sessionFor(state2, projectId) {
   state2.studioSessions ??= /* @__PURE__ */ new Map();
   if (!state2.studioSessions.has(projectId)) state2.studioSessions.set(projectId, crypto.randomUUID());
@@ -235977,8 +239953,8 @@ async function awaitTurn({
   const deadline = nowMs() + waitMs;
   let lastRow = null;
   while (nowMs() < deadline) {
-    const rows = await firestore.messages(projectId);
-    const row = rows.find((r) => r.role === "assistant" && r.id === messageId) ?? null;
+    const rows2 = await firestore.messages(projectId);
+    const row = rows2.find((r) => r.role === "assistant" && r.id === messageId) ?? null;
     if (row) lastRow = row;
     if (isTerminal2(row) || awaitingAnswer(row)) return { pending: false, assistant: row };
     await sleep(pollMs);
@@ -236070,31 +240046,31 @@ var StudioApi = class {
     return res;
   }
   listProjects() {
-    return this.#vibe("GET", `/projects?${q2(this.loc)}`);
+    return this.#vibe("GET", `/projects?${q3(this.loc)}`);
   }
   getProject(id) {
-    return this.#vibe("GET", `/projects/${id}?${q2(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}?${q3(this.loc)}`);
   }
   getFiles(id) {
-    return this.#vibe("GET", `/projects/${id}/files?${q2(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/files?${q3(this.loc)}`);
   }
   getRoutes(id) {
-    return this.#vibe("GET", `/projects/${id}/routes?${q2(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/routes?${q3(this.loc)}`);
   }
   getSettings(id) {
-    return this.#vibe("GET", `/projects/${id}/settings?${q2(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/settings?${q3(this.loc)}`);
   }
   getSecrets(id) {
-    return this.#vibe("GET", `/projects/${id}/secrets?${q2(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/secrets?${q3(this.loc)}`);
   }
   getSandbox(id) {
-    return this.#vibe("GET", `/projects/${id}/sandbox?${q2(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/sandbox?${q3(this.loc)}`);
   }
   getFolders() {
-    return this.#vibe("GET", `/folders?${q2(this.loc)}`);
+    return this.#vibe("GET", `/folders?${q3(this.loc)}`);
   }
   usagePolicy(id) {
-    return this.#vibe("GET", `/projects/${id}/usage/policy?${q2(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/usage/policy?${q3(this.loc)}`);
   }
   ensureSandbox(id) {
     return this.#vibe("POST", `/projects/${id}/sandbox`, { alt_id: this.loc, alt_type: "location" });
@@ -236551,13 +240527,13 @@ function studioDefaultsNote(spec = {}) {
     };
   }
   const plugins = spec.plugins === void 0 ? "NOT SET \u2014 GHL default applies: the Default plugin with ALL built-in CRM skills (can send SMS/email and write contacts and opportunities). Pass plugins:[] for no apps." : spec.plugins.length ? `as given: ${spec.plugins.map((p2) => p2.slug).join(", ")}` : "none (plugins: [])";
-  const list2 = spec.trigger ? [spec.trigger] : spec.triggers ?? [];
-  const defaulted = list2.filter((t) => t.triggerMessage === void 0).map((t) => t.type);
+  const list3 = spec.trigger ? [spec.trigger] : spec.triggers ?? [];
+  const defaulted = list3.filter((t) => t.triggerMessage === void 0).map((t) => t.type);
   return {
     plugins,
-    triggers: list2.length ? list2.map((t) => t.type).join(", ") : "none given (the AI build may add a chat trigger)",
+    triggers: list3.length ? list3.map((t) => t.type).join(", ") : "none given (the AI build may add a chat trigger)",
     ...defaulted.length ? { triggerMessage: `not given for ${defaulted.join(", ")} \u2014 GHL fills a per-type default message` } : {},
-    ...list2.some((t) => t.type === "inbound_webhook") ? { inboundWebhook: "an inbound_webhook trigger mints a PUBLIC webhook URL (header X-Webhook-Token) that runs this agent once published" } : {},
+    ...list3.some((t) => t.type === "inbound_webhook") ? { inboundWebhook: "an inbound_webhook trigger mints a PUBLIC webhook URL (header X-Webhook-Token) that runs this agent once published" } : {},
     model: spec.model ?? "NOT SET \u2014 anthropic/claude-sonnet-5-5 (the server default since 2026-10)",
     ...spec.computer?.enabled ? { computer: "ON \u2014 the agent gets a cloud browser, file and exec sandbox in chat and manual runs; there is no stop route, it idles out" } : {},
     ...spec.subagents !== void 0 ? { subagents: spec.subagents.length ? spec.subagents.map((x) => x.name).join(", ") : "none (delegation off)" } : {},
@@ -236571,8 +240547,8 @@ function voiceDefaultsNote(spec = {}) {
   return { saveCallSummaryAsNote: note, sendPostCallNotificationTo: mail };
 }
 function scheduleTimezones(spec = {}) {
-  const list2 = spec.trigger ? [spec.trigger] : spec.triggers ?? [];
-  return list2.filter((t) => t?.type === "schedule").map((t) => t.config?.schedule?.timezone).filter((z2) => typeof z2 === "string" && z2.length);
+  const list3 = spec.trigger ? [spec.trigger] : spec.triggers ?? [];
+  return list3.filter((t) => t?.type === "schedule").map((t) => t.config?.schedule?.timezone).filter((z2) => typeof z2 === "string" && z2.length);
 }
 var aiPlanPreview = (plan2) => ({
   create: descriptorPreview(plan2.create),
@@ -236942,9 +240918,9 @@ async function senderDomainFor(gw, loc, wid, fromEmail, catalog) {
     return void 0;
   }
   if (!r?.ok) return void 0;
-  const rows = Array.isArray(r.json) ? r.json : r.json?.domains ?? r.json?.data ?? [];
-  if (!Array.isArray(rows) || !rows.length) return void 0;
-  return rows.find((d) => d?.selected)?.domain ?? catalog?.workflowRules?.vocab?.senderDomain?.allDomains ?? "ALL_DOMAINS";
+  const rows2 = Array.isArray(r.json) ? r.json : r.json?.domains ?? r.json?.data ?? [];
+  if (!Array.isArray(rows2) || !rows2.length) return void 0;
+  return rows2.find((d) => d?.selected)?.domain ?? catalog?.workflowRules?.vocab?.senderDomain?.allDomains ?? "ALL_DOMAINS";
 }
 async function webhookReferenceFor(gw, loc, triggers) {
   const hook = (triggers ?? []).find((t) => t?.type === "inbound_webhook");
@@ -237265,12 +241241,12 @@ async function parkedContactWarnings({ gw, args, fresh, diff, beforeTemplates, a
     "GET",
     `/workflows/status/search/count-per-step?${new URLSearchParams({ workflowId: args.workflowId, locationId: args.locationId })}`
   ));
-  const rows = !counts.threw && counts.value?.ok ? counts.value.json?.counts ?? counts.value.json ?? [] : null;
-  if (!Array.isArray(rows)) {
+  const rows2 = !counts.threw && counts.value?.ok ? counts.value.json?.counts ?? counts.value.json ?? [] : null;
+  if (!Array.isArray(rows2)) {
     warnings.push((deleted.length ? "DELETE_PARKED_UNKNOWN" : "PARKED_UNKNOWN") + ": could not read contacts-per-step, so the number of contacts parked on the steps this write changes is unknown; read get_contacts_at_step before confirming.");
     return none;
   }
-  const byStep = new Map(rows.map((r) => [r?.currentStepId ?? r?.stepId, Number(r?.total ?? r?.count ?? 0)]));
+  const byStep = new Map(rows2.map((r) => [r?.currentStepId ?? r?.stepId, Number(r?.total ?? r?.count ?? 0)]));
   const nameOf2 = (id) => beforeTemplates.find((t) => t.id === id)?.name ?? id;
   const parkedOnDeletedSteps = deleted.map((id) => ({ stepId: id, name: nameOf2(id), parked: byStep.get(id) ?? 0 })).filter((r) => r.parked > 0);
   for (const r of parkedOnDeletedSteps) {
@@ -237414,9 +241390,9 @@ function rawWriteFailure(failure2, data2, { ambiguous = false } = {}) {
     remediation: warning
   }, data2);
 }
-function fastForwardAmbiguousFailure(failure2, data2, rows) {
-  const statusIds = rows.map((row) => row._id);
-  const contactIds = [...new Set(rows.map((row) => row.contactId).filter(Boolean))];
+function fastForwardAmbiguousFailure(failure2, data2, rows2) {
+  const statusIds = rows2.map((row) => row._id);
+  const contactIds = [...new Set(rows2.map((row) => row.contactId).filter(Boolean))];
   return withFailureData(
     fail(
       failure2.code,
@@ -237467,16 +241443,16 @@ function fastForwardSelector(args = {}) {
   }
   return { all: true };
 }
-function dedupeParkedRows(rows) {
+function dedupeParkedRows(rows2) {
   const seen = /* @__PURE__ */ new Set();
-  return rows.filter((row) => {
+  return rows2.filter((row) => {
     if (seen.has(row?._id)) return false;
     seen.add(row?._id);
     return true;
   });
 }
-function malformedParkedEnvelope(rows) {
-  for (const [index, row] of rows.entries()) {
+function malformedParkedEnvelope(rows2) {
+  for (const [index, row] of rows2.entries()) {
     if (!row || typeof row !== "object" || Array.isArray(row)) {
       return `row ${index} is not an object`;
     }
@@ -237486,8 +241462,8 @@ function malformedParkedEnvelope(rows) {
   }
   return null;
 }
-function selectParkedRows(rows, selector) {
-  const uniqueRows = dedupeParkedRows(rows);
+function selectParkedRows(rows2, selector) {
+  const uniqueRows = dedupeParkedRows(rows2);
   if (selector.contactId) return uniqueRows.filter((row) => row.contactId === selector.contactId);
   if (selector.statusIds) {
     const byStatusId = new Map(uniqueRows.map((row) => [row._id, row]));
@@ -237495,8 +241471,8 @@ function selectParkedRows(rows, selector) {
   }
   return uniqueRows;
 }
-function malformedSelectedParkedRows(rows) {
-  for (const [index, row] of rows.entries()) {
+function malformedSelectedParkedRows(rows2) {
+  for (const [index, row] of rows2.entries()) {
     if (typeof row.contactId !== "string" || row.contactId.trim().length === 0) {
       return `selected row ${index} has no nonempty contactId`;
     }
@@ -237528,10 +241504,10 @@ async function readBackRequeue(ff, wid, stepId, statusIds, sleep = (ms) => new P
   }
   return { verified: true, moved: statusIds.filter((id) => !stillParked.includes(id)), stillParked, polls };
 }
-function fastForwardPreview(rows, selector, { locationId, workflowId, stepId }) {
-  const sample = rows.slice(0, 10);
-  const statusIds = rows.map((row) => row._id);
-  const canonicalRows = rows.map((row) => ({ statusId: row._id, contactId: row.contactId ?? null })).sort((left, right) => String(left.statusId).localeCompare(String(right.statusId)) || String(left.contactId).localeCompare(String(right.contactId)));
+function fastForwardPreview(rows2, selector, { locationId, workflowId, stepId }) {
+  const sample = rows2.slice(0, 10);
+  const statusIds = rows2.map((row) => row._id);
+  const canonicalRows = rows2.map((row) => ({ statusId: row._id, contactId: row.contactId ?? null })).sort((left, right) => String(left.statusId).localeCompare(String(right.statusId)) || String(left.contactId).localeCompare(String(right.contactId)));
   const previewToken = createHash11("sha256").update(JSON.stringify(canonicalize3({
     locationId,
     workflowId,
@@ -237540,7 +241516,7 @@ function fastForwardPreview(rows, selector, { locationId, workflowId, stepId }) 
     rows: canonicalRows
   }))).digest("hex");
   return {
-    count: rows.length,
+    count: rows2.length,
     statusIds,
     previewToken,
     samples: {
@@ -237550,6 +241526,7 @@ function fastForwardPreview(rows, selector, { locationId, workflowId, stepId }) 
   };
 }
 var AI_BASE3 = "https://services.leadconnectorhq.com";
+var RAW_REQUEST_HOST_BY_ORIGIN = { "https://backend.leadconnectorhq.com": "workflow", [AI_BASE3]: "ai" };
 var CONTACT_AI_CONFIGS_PATH = "/conversations-ai/employeeConfigs";
 var CONTACT_AI_STATUSES = ["active", "inactive"];
 var CONTACT_AI_TIME_UNITS = ["hour", "day"];
@@ -237654,9 +241631,9 @@ var STUDIO_IDTOKENS = /* @__PURE__ */ new Map();
 var TurnCancelled = class extends Error {
 };
 var messagesUnlessCancelled = async (history, projectId, messageId) => {
-  const rows = await history(MESSAGES, projectId, "order", 300);
-  if (rows.some((r) => r.role === "assistant" && r.id === messageId && r.cancelledByUser === true)) throw new TurnCancelled();
-  return rows;
+  const rows2 = await history(MESSAGES, projectId, "order", 300);
+  if (rows2.some((r) => r.role === "assistant" && r.id === messageId && r.cancelledByUser === true)) throw new TurnCancelled();
+  return rows2;
 };
 var cancelledTurn = (messageId) => ({
   messageId,
@@ -237958,8 +241935,8 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   if (args.publish === true) {
     if (typeof gw.uid !== "string" || gw.uid.trim() === "") return withFailureData(fail(CODES.VALIDATION_FAILED, "the edit is saved, but this credential carries no user id and publish-version requires one", "Publish from the builder."), out);
     const vres = await gw.call("GET", `/funnels/builder/get-versions?pageId=${encodeURIComponent(args.pageId)}`);
-    const rows = Array.isArray(vres.json) ? vres.json : [];
-    const newest = rows.filter((v) => v.pageType === "draft").sort((a, b) => (b.updated_at?._seconds ?? 0) - (a.updated_at?._seconds ?? 0))[0] ?? null;
+    const rows2 = Array.isArray(vres.json) ? vres.json : [];
+    const newest = rows2.filter((v) => v.pageType === "draft").sort((a, b) => (b.updated_at?._seconds ?? 0) - (a.updated_at?._seconds ?? 0))[0] ?? null;
     if (!newest?.version_id) return withFailureData(fail(CODES.ENGINE_ABORT, "the edit is saved but no draft version was found to publish", "Publish from the builder."), out);
     const pub = await gw.call("POST", "/funnels/builder/publish-version", { pageId: args.pageId, versionId: newest.version_id, userId: gw.uid });
     if (!pub.ok) return fromHttp(pub.status, pub.json);
@@ -238017,13 +241994,13 @@ async function countdownTimerAssets(args, deps) {
   }
   const r = await gw.call("GET", `/countdown-timer/?locationId=${L}`);
   if (!r.ok) return { checked: false, status: r.status, warning: `The countdown-timer list failed (${r.status}); this is NOT "no timers".` };
-  const rows = (r.json?.countdownTimers ?? []).filter((t2) => t2.deleted !== true).map((t2) => timerRow(t2, deps.nowMs?.()));
+  const rows2 = (r.json?.countdownTimers ?? []).filter((t2) => t2.deleted !== true).map((t2) => timerRow(t2, deps.nowMs?.()));
   const t = r.json?.total;
   return {
     checked: true,
-    total: (Array.isArray(t) ? t[0]?.total : t) ?? rows.length,
-    returned: rows.length,
-    timers: rows,
+    total: (Array.isArray(t) ? t[0]?.total : t) ?? rows2.length,
+    returned: rows2.length,
+    timers: rows2,
     note: "A marketing-countdown element binds one of these by countdownTimerId. A fixed timer whose endDate has passed renders empty on the page."
   };
 }
@@ -238053,15 +242030,15 @@ var BLOG_SLUG_OK = (v) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(v ?? ""));
 async function listSites2(args, deps) {
   const walked = await walkFunnelList(deps, args.locationId);
   if (!walked.rows) return { locationId: args.locationId, funnelsChecked: false, warning: `The funnels list failed on BOTH rails (last status ${walked.res?.status ?? "unknown"}). Nothing is known about this location's documents \u2014 this is NOT an empty location.` };
-  const q3 = String(args.search ?? "").toLowerCase();
-  const rows = walked.rows.filter((f) => !args.type || (args.type === "store" ? f.type === "website" && f.isStoreActive === true : f.type === args.type)).filter((f) => !q3 || String(f.name ?? "").toLowerCase().includes(q3)).filter((f) => !args.folderId || f.parentId === args.folderId).map(siteRow).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const q4 = String(args.search ?? "").toLowerCase();
+  const rows2 = walked.rows.filter((f) => !args.type || (args.type === "store" ? f.type === "website" && f.isStoreActive === true : f.type === args.type)).filter((f) => !q4 || String(f.name ?? "").toLowerCase().includes(q4)).filter((f) => !args.folderId || f.parentId === args.folderId).map(siteRow).sort((a, b) => String(a.name).localeCompare(String(b.name)));
   let folders;
   if (args.folders === true || args.folderId) {
     const gw = deps.makeGw({ loc: args.locationId, state: deps.state, rail: walked.rail });
     const all = [];
     for (const t of FOLDER_KINDS) {
       const fl = await listFolders(gw, args.locationId, t);
-      if (!fl.rows) return { locationId: args.locationId, funnelsChecked: true, foldersChecked: false, warning: `The ${t} folder list failed (status ${fl.res?.status ?? "unknown"}); the documents below are unaffected, but this is NOT "no folders".`, documents: rows };
+      if (!fl.rows) return { locationId: args.locationId, funnelsChecked: true, foldersChecked: false, warning: `The ${t} folder list failed (status ${fl.res?.status ?? "unknown"}); the documents below are unaffected, but this is NOT "no folders".`, documents: rows2 };
       all.push(...fl.rows);
     }
     const held = /* @__PURE__ */ new Map();
@@ -238074,10 +242051,10 @@ async function listSites2(args, deps) {
     funnelsChecked: true,
     funnelsRail: walked.rail,
     total: walked.count,
-    returned: rows.length,
+    returned: rows2.length,
     ...walked.truncated ? { truncated: true } : {},
     ...folders ? { foldersChecked: true, folders } : {},
-    documents: rows,
+    documents: rows2,
     note: "folderId is the folder a document is filed in. Folders themselves (create / rename / delete / move) are done on the Sites screen; folders:true lists them."
   };
 }
@@ -238085,8 +242062,8 @@ var DAY2 = /^\d{4}-\d{2}-\d{2}$/;
 async function siteRedirects(deps, locationId, range = {}) {
   const gw = deps.makeGw({ loc: locationId, state: deps.state });
   const dom = await gw.call("GET", `/funnels/domain?locationId=${encodeURIComponent(locationId)}`);
-  const list2 = await listRedirects(gw, locationId, "");
-  if (!list2.rows) return { checked: false, status: list2.res?.status ?? null, warning: 'The redirect list could not be read; this is NOT "no redirects".' };
+  const list3 = await listRedirects(gw, locationId, "");
+  if (!list3.rows) return { checked: false, status: list3.res?.status ?? null, warning: 'The redirect list could not be read; this is NOT "no redirects".' };
   const today = /* @__PURE__ */ new Date();
   const from = new Date(today.getTime() - 30 * 864e5);
   const d = (x) => x.toISOString().slice(0, 10);
@@ -238094,22 +242071,22 @@ async function siteRedirects(deps, locationId, range = {}) {
   for (const [k, v] of [["redirectClicksFrom", fromDate], ["redirectClicksTo", toDate]]) if (!DAY2.test(v)) return { checked: false, warning: `${k} must be YYYY-MM-DD` };
   if (fromDate > toDate) return { checked: false, warning: "redirectClicksFrom is after redirectClicksTo" };
   let clicks = null;
-  if (list2.rows.length) {
-    const st = await gw.call("POST", "/stats/url-redirect", statsBody(locationId, list2.rows, fromDate, toDate));
+  if (list3.rows.length) {
+    const st = await gw.call("POST", "/stats/url-redirect", statsBody(locationId, list3.rows, fromDate, toDate));
     if (st.ok) clicks = {
       from: fromDate,
       to: toDate,
       total: st.json?.cards?.clicks?.curr ?? null,
       previousPeriod: st.json?.cards?.clicks?.prev ?? null,
       comparison: st.json?.timeframe?.comparison ?? null,
-      byRow: (st.json?.rows ?? []).map((r, i) => ({ path: list2.rows[i]?.path, clicks: r?.clicks?.curr ?? null, ...r?.sparkline ? { interval: r.sparkline.interval, series: r.sparkline.series } : {} }))
+      byRow: (st.json?.rows ?? []).map((r, i) => ({ path: list3.rows[i]?.path, clicks: r?.clicks?.curr ?? null, ...r?.sparkline ? { interval: r.sparkline.interval, series: r.sparkline.series } : {} }))
     };
   }
   return {
     checked: true,
     domains: (dom.json?.domains ?? []).map((x) => ({ id: x.id ?? x._id, url: x.url, defaultDomain: x.defaultDomain ?? false })),
-    count: list2.count,
-    redirects: list2.rows.map((r) => ({ id: rowId(r), domain: r.domain, path: r.path, target: r.target, action: r.action })),
+    count: list3.count,
+    redirects: list3.rows.map((r) => ({ id: rowId(r), domain: r.domain, path: r.path, target: r.target, action: r.action })),
     ...range.from || range.to ? { clicks } : { clicks30d: clicks },
     note: "Clicks are counted per path as typed; a case-varied hit counts in the total but not in the stored path's row."
   };
@@ -238118,7 +242095,7 @@ async function workflowIdsNamed(gw, locationId, name) {
   const ids = [];
   const want = name.trim().toLowerCase();
   for (let off = 0; off < 5e3; off += 100) {
-    const q3 = new URLSearchParams({
+    const q4 = new URLSearchParams({
       type: "workflow",
       limit: "100",
       offset: String(off),
@@ -238128,11 +242105,11 @@ async function workflowIdsNamed(gw, locationId, name) {
       includeObjectiveBuilder: "true",
       search: name
     });
-    const r = await gw.call("GET", `/workflow/${encodeURIComponent(locationId)}/list?${q3}`);
+    const r = await gw.call("GET", `/workflow/${encodeURIComponent(locationId)}/list?${q4}`);
     if (!r.ok) return null;
-    const rows = r.json?.rows ?? [];
-    for (const row of rows) if (String(row.name ?? "").trim().toLowerCase() === want) ids.push(row._id ?? row.id);
-    if (rows.length < 100) break;
+    const rows2 = r.json?.rows ?? [];
+    for (const row of rows2) if (String(row.name ?? "").trim().toLowerCase() === want) ids.push(row._id ?? row.id);
+    if (rows2.length < 100) break;
   }
   return ids;
 }
@@ -238221,23 +242198,23 @@ async function auditMixedCaseTagRows(args, deps) {
     };
     let r = await read(Math.max(args.limit ?? 0, 1e3));
     if (!r.ok) return { failure: fromHttp(r.status, r.json) };
-    let rows2 = r.json?.workflows ?? [];
+    let rows3 = r.json?.workflows ?? [];
     const count3 = r.json?.count ?? null;
-    if (typeof count3 === "number" && rows2.length < count3 && count3 < 1e4) {
+    if (typeof count3 === "number" && rows3.length < count3 && count3 < 1e4) {
       r = await read(count3 + 100);
       if (!r.ok) return { failure: fromHttp(r.status, r.json) };
-      rows2 = r.json?.workflows ?? rows2;
+      rows3 = r.json?.workflows ?? rows3;
     }
-    return { rows: rows2, count: count3, complete: typeof count3 === "number" && rows2.length >= count3 };
+    return { rows: rows3, count: count3, complete: typeof count3 === "number" && rows3.length >= count3 };
   };
   const trig = await slice([{ field: "docType", operator: "eq", value: "trigger" }]);
   if (trig.failure) return trig.failure;
   const ife = await slice([{ field: "docType", operator: "eq", value: "action" }, { field: "docKey", operator: "eq", value: "if_else" }]);
   if (ife.failure) return ife.failure;
-  const rows = trig.rows, count2 = trig.count;
+  const rows2 = trig.rows, count2 = trig.count;
   const complete = trig.complete && ife.complete;
   const hits = [];
-  for (const d of rows) {
+  for (const d of rows2) {
     const found = mixedCaseTagRows(d.meta?.conditions);
     if (!found.length) continue;
     const all = new Set((d.meta?.conditions ?? []).flatMap((c) => [].concat(c?.value ?? [])).filter((v) => typeof v === "string"));
@@ -238284,7 +242261,7 @@ async function auditMixedCaseTagRows(args, deps) {
   }
   return ok({
     problem: "mixed-case-tag-rows",
-    triggerDocsScanned: rows.length,
+    triggerDocsScanned: rows2.length,
     ifElseDocsScanned: ife.rows.length,
     indexCount: count2,
     complete,
@@ -238296,7 +242273,7 @@ async function auditMixedCaseTagRows(args, deps) {
     partialHits: complete ? null : hits,
     warnings: complete ? [] : [{
       code: CODES.ES_SEARCH_RECONCILIATION_SHORT,
-      detail: `es/search returned ${rows.length} trigger doc(s) against its own count:${count2} and ${ife.rows.length} if/else doc(s) against count:${ife.count} \u2014 the sweep is INCOMPLETE. Re-run; walking offset or searchAfter does not help (measured).`
+      detail: `es/search returned ${rows2.length} trigger doc(s) against its own count:${count2} and ${ife.rows.length} if/else doc(s) against count:${ife.count} \u2014 the sweep is INCOMPLETE. Re-run; walking offset or searchAfter does not help (measured).`
     }],
     note: `A trigger row naming a tag with a capital letter never fires: GHL stores tags in lower case. Rows made in the builder are lower case (its picker lists lower-case tags), so a hit was written by an API/engine call. Fix one with the fix string (edit_workflow, then read the trigger back). ${TAG_CASE_NOT_COVERED}`
   });
@@ -238312,18 +242289,18 @@ var ARMING_MODES2 = ["auto-pilot", "suggestive"];
 async function outboundArming({ gw, record: record2, spec, locationId, agentId, path, body: body2 }) {
   const to = normalizeMode(spec?.mode);
   if (!ARMING_MODES2.includes(to) || to === record2?.mode) return null;
-  const q3 = `?locationId=${encodeURIComponent(locationId)}&agentId=${encodeURIComponent(agentId)}`;
+  const q4 = `?locationId=${encodeURIComponent(locationId)}&agentId=${encodeURIComponent(agentId)}`;
   const readRows2 = async (route, key) => {
     let r;
     try {
-      r = await gw.call("GET", `/agent-deployment/${route}${q3}`);
+      r = await gw.call("GET", `/agent-deployment/${route}${q4}`);
     } catch {
       return null;
     }
-    const rows = r?.ok && r.json && typeof r.json === "object" && !Array.isArray(r.json) ? r.json[key] : void 0;
-    if (!Array.isArray(rows)) return null;
-    const foreign = rows.some((row) => !row || typeof row !== "object" || row.agentId !== agentId || row.locationId !== locationId);
-    return foreign ? null : rows;
+    const rows2 = r?.ok && r.json && typeof r.json === "object" && !Array.isArray(r.json) ? r.json[key] : void 0;
+    if (!Array.isArray(rows2)) return null;
+    const foreign = rows2.some((row) => !row || typeof row !== "object" || row.agentId !== agentId || row.locationId !== locationId);
+    return foreign ? null : rows2;
   };
   const configs = await readRows2("outbound-configs", "configs");
   const triggers = await readRows2("outbound-triggers", "triggers");
@@ -238351,25 +242328,25 @@ async function outboundArming({ gw, record: record2, spec, locationId, agentId, 
 var OUTBOUND_PLAN_PATH = "/agent-deployment/outbound";
 var NUMBERS_PAGE = 10;
 async function readOutboundState(gw, { locationId, agentId }) {
-  const q3 = `?locationId=${encodeURIComponent(locationId)}&agentId=${encodeURIComponent(agentId)}`;
-  const rows = async (route, key) => {
+  const q4 = `?locationId=${encodeURIComponent(locationId)}&agentId=${encodeURIComponent(agentId)}`;
+  const rows2 = async (route, key) => {
     let r;
     try {
-      r = await gw.call("GET", `${route}${q3}`);
+      r = await gw.call("GET", `${route}${q4}`);
     } catch (error51) {
       return { error: `${route} could not be called (${error51?.message ?? "transport"})` };
     }
     if (!r?.ok) return { error: `${route} answered HTTP ${r?.status ?? "?"}`, status: r?.status, json: r?.json };
-    const list2 = r.json && typeof r.json === "object" && !Array.isArray(r.json) ? r.json[key] : void 0;
-    if (!Array.isArray(list2)) return { error: `${route} answered 200 without a {${key}:[\u2026]} envelope` };
-    const foreign = list2.filter((row) => !row || typeof row !== "object" || row.agentId !== agentId || row.locationId !== locationId);
+    const list3 = r.json && typeof r.json === "object" && !Array.isArray(r.json) ? r.json[key] : void 0;
+    if (!Array.isArray(list3)) return { error: `${route} answered 200 without a {${key}:[\u2026]} envelope` };
+    const foreign = list3.filter((row) => !row || typeof row !== "object" || row.agentId !== agentId || row.locationId !== locationId);
     if (foreign.length) return { error: `${route} returned ${foreign.length} row(s) for another agent or location; nothing here writes on a mixed read` };
-    const unsafe = list2.filter((row) => !isSafeIdSegment(row.id));
+    const unsafe = list3.filter((row) => !isSafeIdSegment(row.id));
     if (unsafe.length) return { error: `${route} returned ${unsafe.length} row(s) whose id is not one safe path segment; nothing here writes to them` };
-    return { rows: list2 };
+    return { rows: list3 };
   };
-  const configs = await rows(OUTBOUND_CONFIGS_PATH, "configs");
-  const triggers = await rows(OUTBOUND_TRIGGERS_PATH, "triggers");
+  const configs = await rows2(OUTBOUND_CONFIGS_PATH, "configs");
+  const triggers = await rows2(OUTBOUND_TRIGGERS_PATH, "triggers");
   return { configs, triggers };
 }
 async function readLocationNumbers(gw, locationId) {
@@ -238382,12 +242359,12 @@ async function readLocationNumbers(gw, locationId) {
       return { error: "the numbers read could not be called" };
     }
     if (!r?.ok) return { error: `the numbers read answered HTTP ${r?.status ?? "?"}` };
-    const list2 = Array.isArray(r.json?.numbers) ? r.json.numbers : null;
-    if (!list2) return { error: "the numbers read answered without a {numbers:[\u2026]} envelope" };
+    const list3 = Array.isArray(r.json?.numbers) ? r.json.numbers : null;
+    if (!list3) return { error: "the numbers read answered without a {numbers:[\u2026]} envelope" };
     const before = seen.size;
-    for (const n of list2) if (typeof n?.phoneNumber === "string") seen.set(n.phoneNumber, n);
+    for (const n of list3) if (typeof n?.phoneNumber === "string") seen.set(n.phoneNumber, n);
     const total = Number.isInteger(r.json.total) ? r.json.total : null;
-    if (total === null || seen.size >= total || seen.size === before || list2.length < NUMBERS_PAGE) {
+    if (total === null || seen.size >= total || seen.size === before || list3.length < NUMBERS_PAGE) {
       return { numbers: [...seen.values()], complete: total === null ? null : seen.size >= total, total };
     }
   }
@@ -238423,13 +242400,13 @@ function outboundMismatches(planned, before, after) {
   }
   const live = after.triggers.filter((t) => t && t.deleted !== true);
   for (const w of planned.expect.triggers) {
-    const rows = live.filter((t) => t.type === w.type);
-    if (rows.length !== 1) {
-      out.push({ object: "trigger", type: w.type, field: "count", expected: 1, actual: rows.length });
+    const rows2 = live.filter((t) => t.type === w.type);
+    if (rows2.length !== 1) {
+      out.push({ object: "trigger", type: w.type, field: "count", expected: 1, actual: rows2.length });
       continue;
     }
-    if (rows[0].enabled !== w.enabled) out.push({ object: "trigger", type: w.type, field: "enabled", expected: w.enabled, actual: rows[0].enabled ?? null });
-    if (!sameValue(rows[0].config, w.config)) out.push({ object: "trigger", type: w.type, field: "config", expected: w.config, actual: rows[0].config ?? null });
+    if (rows2[0].enabled !== w.enabled) out.push({ object: "trigger", type: w.type, field: "enabled", expected: w.enabled, actual: rows2[0].enabled ?? null });
+    if (!sameValue(rows2[0].config, w.config)) out.push({ object: "trigger", type: w.type, field: "config", expected: w.config, actual: rows2[0].config ?? null });
   }
   const named = new Set(planned.expect.triggers.map((t) => t.type));
   for (const b of before.triggers) {
@@ -239046,11 +243023,11 @@ var TOOLS2 = [
       const report = await executeAgentPlan({ plan: plan2, gw });
       const data2 = { preview: preview2, created: { agentId: report.agentId, actionIds: report.actionIds }, followUps: report.followUps, actions: report.actions, verification: report.verification };
       if (report.awaitingInput) {
-        const q3 = report.awaitingInput.questions;
+        const q4 = report.awaitingInput.questions;
         data2.awaitingInput = report.awaitingInput;
         return withFailureData(fail(
           report.code,
-          `The Managed Agent builder stopped to ask ${q3.length} question(s) and is waiting for answers: ` + q3.map((x) => `"${x.prompt}"${x.options.length ? ` (options: ${x.options.map((o) => o.label).join(" / ")}${x.moreOptions ? " / \u2026" : ""})` : ""}`).join("; ") + ". Nothing after the build was sent: no config PUT, no verification.",
+          `The Managed Agent builder stopped to ask ${q4.length} question(s) and is waiting for answers: ` + q4.map((x) => `"${x.prompt}"${x.options.length ? ` (options: ${x.options.map((o) => o.label).join(" / ")}${x.moreOptions ? " / \u2026" : ""})` : ""}`).join("; ") + ". Nothing after the build was sent: no config PUT, no verification.",
           "This tool does not answer build questions. Put the answers in buildPrompt (name the calendar, form, pipeline\u2026 the questions ask about) and create again" + (report.agentId ? `; agent ${report.agentId} was already saved by the builder \u2014 inspect it before creating another.` : "; no agent was saved.")
         ), data2);
       }
@@ -239063,8 +243040,8 @@ var TOOLS2 = [
         };
       }
       if (report.ok && plan2.folder) {
-        const q3 = new URLSearchParams({ locationId: args.locationId, folderId: plan2.folder.folderId });
-        const r = await gw.call("GET", `/agent-studio/super-agent/agents?${q3}`, void 0, { base: AI_BASE3 });
+        const q4 = new URLSearchParams({ locationId: args.locationId, folderId: plan2.folder.folderId });
+        const r = await gw.call("GET", `/agent-studio/super-agent/agents?${q4}`, void 0, { base: AI_BASE3 });
         const listed = r.ok && JSON.stringify(r.json ?? {}).includes(report.agentId);
         data2.folder = { ...plan2.folder, verified: listed, ...r.ok ? {} : { status: r.status } };
         if (!listed) return withFailureData(fail(
@@ -239333,10 +243310,10 @@ var TOOLS2 = [
             query: "",
             includeStandards: "false"
           })}`);
-          const rows = Array.isArray(cf?.json) ? cf.json : cf?.json?.customFields;
-          if (cf?.ok && Array.isArray(rows)) {
+          const rows2 = Array.isArray(cf?.json) ? cf.json : cf?.json?.customFields;
+          if (cf?.ok && Array.isArray(rows2)) {
             perLocation = true;
-            for (const f of rows) {
+            for (const f of rows2) {
               if (!f?.fieldKey) continue;
               extra.push({
                 tag: `{{${String(f.fieldKey).replace(/\s+/g, "")}}}`,
@@ -239448,9 +243425,9 @@ var TOOLS2 = [
           query: "",
           includeStandards: "false"
         })}`);
-        const rows = Array.isArray(cf?.json) ? cf.json : cf?.json?.customFields;
-        if (cf?.ok && Array.isArray(rows)) {
-          customFields = rows.filter((f) => f && typeof f === "object").map((f) => ({ id: f.id ?? f._id, name: f.name, fieldKey: f.fieldKey, dataType: f.dataType, model: f.model }));
+        const rows2 = Array.isArray(cf?.json) ? cf.json : cf?.json?.customFields;
+        if (cf?.ok && Array.isArray(rows2)) {
+          customFields = rows2.filter((f) => f && typeof f === "object").map((f) => ({ id: f.id ?? f._id, name: f.name, fieldKey: f.fieldKey, dataType: f.dataType, model: f.model }));
         }
         const cv = await gw.call("GET", `/locations/${loc}/customValues`);
         const vals = Array.isArray(cv?.json) ? cv.json : cv?.json?.customValues;
@@ -239901,9 +243878,9 @@ var TOOLS2 = [
       const expandAllFailed = args.eventType === "all_failed";
       if (typeof args.eventType === "string" && args.eventType.length && !expandAllFailed) filters.eventType = args.eventType;
       const withFilters = (params) => {
-        const q3 = new URLSearchParams(params);
-        for (const [key, value] of Object.entries(filters)) q3.set(key, value);
-        return q3;
+        const q4 = new URLSearchParams(params);
+        for (const [key, value] of Object.entries(filters)) q4.set(key, value);
+        return q4;
       };
       const logsQuery = withFilters(base);
       logsQuery.set("limit", String(limit));
@@ -239927,13 +243904,13 @@ var TOOLS2 = [
       let enrollmentsComplete = true;
       let rateLimited = false;
       for (; ; ) {
-        const q3 = withFilters(base);
-        q3.set("action", action);
-        q3.set("limit", String(rosterLimit));
-        if (cursor?.referenceId) q3.set("referenceId", cursor.referenceId);
-        if (cursor?.referenceCreatedAt) q3.set("referenceCreatedAt", String(cursor.referenceCreatedAt));
-        if (cursor?.referenceSid) q3.set("referenceSid", cursor.referenceSid);
-        const page = await gw.call("GET", `/workflows/status/search/workflow-with-filter?${q3}`);
+        const q4 = withFilters(base);
+        q4.set("action", action);
+        q4.set("limit", String(rosterLimit));
+        if (cursor?.referenceId) q4.set("referenceId", cursor.referenceId);
+        if (cursor?.referenceCreatedAt) q4.set("referenceCreatedAt", String(cursor.referenceCreatedAt));
+        if (cursor?.referenceSid) q4.set("referenceSid", cursor.referenceSid);
+        const page = await gw.call("GET", `/workflows/status/search/workflow-with-filter?${q4}`);
         if (!page.ok) return fromHttp(page.status, page.json);
         const batch = rosterOf(page.json);
         let fresh = 0;
@@ -239985,8 +243962,8 @@ var TOOLS2 = [
         }
         if (statsRes.ok) {
           const payload = statsRes.json;
-          const arr = Array.isArray(payload) ? payload : payload?.stats ?? payload?.data ?? (payload ? [payload] : []);
-          const mine = arr.find((stat) => stat?.workflowId === args.workflowId) ?? arr[0] ?? null;
+          const arr2 = Array.isArray(payload) ? payload : payload?.stats ?? payload?.data ?? (payload ? [payload] : []);
+          const mine = arr2.find((stat) => stat?.workflowId === args.workflowId) ?? arr2[0] ?? null;
           if (mine) enrollmentStats = { ...mine, source, proof: "live-runtime (2026-07-24)" };
         }
       }
@@ -240402,15 +244379,15 @@ var TOOLS2 = [
           const st = await gw.call("GET", `${base}/stats`);
           const j = st.ok ? st.json : null;
           if (!j || !(j.hasQueuedContacts === true || Number(j.contactsInDrip) > 0)) return {};
-          const q3 = await gw.call("GET", `${base}/contacts`);
-          const schedules = Array.isArray(q3.json?.schedules) ? q3.json.schedules : [];
+          const q4 = await gw.call("GET", `${base}/contacts`);
+          const schedules = Array.isArray(q4.json?.schedules) ? q4.json.schedules : [];
           return { drip: {
             contactsInDrip: j.contactsInDrip,
             hasQueuedContacts: j.hasQueuedContacts,
             nextBatch: j.nextBatch ?? null,
             completionETA: j.completionETA ?? null,
             queued: schedules.map((c) => ({ contactId: c.contactId, contactName: c.contactName ?? null, batchTime: c.batchTime ?? null, status: c.status ?? null })),
-            queuedTotal: q3.json?.total ?? schedules.length,
+            queuedTotal: q4.json?.total ?? schedules.length,
             note: "GHL's own drip queue for this step. Reported only while something is queued: an EMPTY answer from this route is identical for an idle drip, a non-drip step and a step id that does not exist, so its absence here says nothing."
           } };
         } catch {
@@ -240426,14 +244403,14 @@ var TOOLS2 = [
         skip: args.skip ?? 0,
         limit: args.limit ?? 50
       });
-      const rows = Array.isArray(page?.rows) ? page.rows : [];
+      const rows2 = Array.isArray(page?.rows) ? page.rows : [];
       const reported = Number(page?.totalCount);
-      const total = Number.isFinite(reported) && reported >= 0 ? reported : rows.length;
+      const total = Number.isFinite(reported) && reported >= 0 ? reported : rows2.length;
       return ok({
         stepId: args.stepId,
-        contacts: rows,
+        contacts: rows2,
         total,
-        complete: (args.skip ?? 0) + rows.length >= total,
+        complete: (args.skip ?? 0) + rows2.length >= total,
         ...await dripBlock()
       });
     }, args)
@@ -240473,20 +244450,20 @@ var TOOLS2 = [
             "Pass back nextCursor exactly as returned, with the same contactId and workflowId; omit it for the first page."
           );
       }
-      const q3 = new URLSearchParams({ action: ref ? "next" : "first", contactId: args.contactId, limit: String(limit + (ref ? 2 : 1)), locationId: args.locationId });
-      if (args.workflowId) q3.set("workflowId", args.workflowId);
+      const q4 = new URLSearchParams({ action: ref ? "next" : "first", contactId: args.contactId, limit: String(limit + (ref ? 2 : 1)), locationId: args.locationId });
+      if (args.workflowId) q4.set("workflowId", args.workflowId);
       if (ref && args.workflowId) {
-        q3.set("referenceCreatedAt", ref.c);
-        q3.set("referenceId", ref.i);
-        if (ref.s) q3.set("referenceSid", ref.s);
-      } else if (ref) q3.set("referenceSid", ref.s);
+        q4.set("referenceCreatedAt", ref.c);
+        q4.set("referenceId", ref.i);
+        if (ref.s) q4.set("referenceSid", ref.s);
+      } else if (ref) q4.set("referenceSid", ref.s);
       const path = args.workflowId ? "/workflows/status/search/workflow-with-filter" : "/workflows/status/search/contact-executions";
-      const r = await gw.call("GET", `${path}?${q3}`);
+      const r = await gw.call("GET", `${path}?${q4}`);
       if (!r.ok) return fromHttp(r.status, r.json);
-      let rows = Array.isArray(r.json?.statuses) ? r.json.statuses : [];
-      if (ref && rows[0]?._id === ref.i) rows = rows.slice(1);
-      const more = rows.length > limit;
-      const page = rows.slice(0, limit);
+      let rows2 = Array.isArray(r.json?.statuses) ? r.json.statuses : [];
+      if (ref && rows2[0]?._id === ref.i) rows2 = rows2.slice(1);
+      const more = rows2.length > limit;
+      const page = rows2.slice(0, limit);
       const names = /* @__PURE__ */ new Map();
       for (const wid of [...new Set(page.map((x) => x.workflowId).filter(Boolean))]) {
         const w = await gw.call("GET", `/workflow/${encodeURIComponent(args.locationId)}/${encodeURIComponent(wid)}`);
@@ -240557,8 +244534,8 @@ var TOOLS2 = [
       for (const t of templates) {
         if (!t || !stepTypes.has(t.type)) continue;
         const channel = t.type === "email" ? "emails" : "messages";
-        const q3 = new URLSearchParams({ startDate: window.startDate, endDate: window.endDate, source: "workflow", sourceId: args.workflowId, subSourceId: t.id, locationId: args.locationId });
-        const r = await gw.call("GET", `/conversations-reporting/${channel}/aggregate?${q3}`);
+        const q4 = new URLSearchParams({ startDate: window.startDate, endDate: window.endDate, source: "workflow", sourceId: args.workflowId, subSourceId: t.id, locationId: args.locationId });
+        const r = await gw.call("GET", `/conversations-reporting/${channel}/aggregate?${q4}`);
         if (!r.ok) {
           steps.push({ id: t.id, name: t.name ?? null, type: t.type, channel, error: { status: r.status } });
           continue;
@@ -240571,10 +244548,10 @@ var TOOLS2 = [
       if (args.includeTriggers !== false) {
         const tr = await gw.call("GET", `/workflow/${loc}/trigger?${new URLSearchParams({ workflowId: args.workflowId })}`);
         if (!tr.ok) return fromHttp(tr.status, tr.json);
-        const list2 = Array.isArray(tr.json) ? tr.json : tr.json?.triggers ?? tr.json?.data ?? [];
-        for (const trig of list2) {
-          const q3 = new URLSearchParams({ triggerId: trig.id, locationId: args.locationId, fromDate: String(window.fromDate), toDate: String(window.toDate), recordId: "", dateType: "custom" });
-          const r = await gw.call("GET", `/workflows/trigger/logs/count-by-triggerId?${q3}`);
+        const list3 = Array.isArray(tr.json) ? tr.json : tr.json?.triggers ?? tr.json?.data ?? [];
+        for (const trig of list3) {
+          const q4 = new URLSearchParams({ triggerId: trig.id, locationId: args.locationId, fromDate: String(window.fromDate), toDate: String(window.toDate), recordId: "", dateType: "custom" });
+          const r = await gw.call("GET", `/workflows/trigger/logs/count-by-triggerId?${q4}`);
           const row = Array.isArray(r.json) ? r.json[0] ?? null : r.json && typeof r.json === "object" ? r.json : null;
           const attempted = Number(row?.total ?? 0), matched = Number(row?.matched ?? 0);
           triggers.push({ id: trig.id, name: trig.name ?? null, type: trig.type, active: trig.active ?? null, attempted, matched, unmatched: Math.max(0, attempted - matched), ...r.ok ? {} : { error: { status: r.status } } });
@@ -240596,8 +244573,8 @@ var TOOLS2 = [
             splits.push({ stepId: t.id, name: t.name ?? null, totalContactsEntered: null, paths: [], error: { status: null, reason: "the split step has no paths (next[] is empty)" } });
             continue;
           }
-          const q3 = `workflowId=${wid}&stepId=${encodeURIComponent(t.id)}${pathIds.map((id) => `&pathIds[]=${encodeURIComponent(id)}`).join("")}`;
-          const r = await gw.call("GET", `/workflow/${loc}/split/stats?${q3}`);
+          const q4 = `workflowId=${wid}&stepId=${encodeURIComponent(t.id)}${pathIds.map((id) => `&pathIds[]=${encodeURIComponent(id)}`).join("")}`;
+          const r = await gw.call("GET", `/workflow/${loc}/split/stats?${q4}`);
           if (!r.ok) {
             splits.push({ stepId: t.id, name: t.name ?? null, totalContactsEntered: null, paths: [], error: { status: r.status } });
             continue;
@@ -240645,8 +244622,8 @@ var TOOLS2 = [
       const loc = encodeURIComponent(args.locationId), wid = encodeURIComponent(args.workflowId);
       const r = await gw.call("GET", args.all ? `/workflow/${loc}/${wid}/history` : `/workflow/${loc}/${wid}/history/v2?${new URLSearchParams({ limit: String(args.limit ?? 20) })}`);
       if (!r.ok) return fromHttp(r.status, r.json);
-      const rows = recordsFrom2(r.json, "data", "versions");
-      const versions = rows.map((v) => ({
+      const rows2 = recordsFrom2(r.json, "data", "versions");
+      const versions = rows2.map((v) => ({
         versionId: v._id ?? v.id ?? null,
         version: v.version ?? null,
         status: v.status ?? null,
@@ -240839,8 +244816,8 @@ var TOOLS2 = [
       } else if (args.workflowId) {
         const tr = await gw.call("GET", `/workflow/${loc}/trigger?${new URLSearchParams({ workflowId: args.workflowId })}`);
         if (!tr.ok) return fromHttp(tr.status, tr.json);
-        const list2 = Array.isArray(tr.json) ? tr.json : tr.json?.triggers ?? tr.json?.data ?? [];
-        triggers = list2.map((t) => ({ id: t.id ?? t._id, type: t.type, name: t.name ?? null, active: t.active ?? null }));
+        const list3 = Array.isArray(tr.json) ? tr.json : tr.json?.triggers ?? tr.json?.data ?? [];
+        triggers = list3.map((t) => ({ id: t.id ?? t._id, type: t.type, name: t.name ?? null, active: t.active ?? null }));
       } else {
         return fail(CODES.VALIDATION_FAILED, "pass workflowId (all its triggers) or triggerId + triggerType.");
       }
@@ -240880,8 +244857,8 @@ var TOOLS2 = [
         if (typeof args.qualified === "boolean") lq.set("qualified", String(args.qualified));
         const l = await gw.call("GET", `/workflows/trigger/logs/triggerId?${lq}`);
         if (l.ok) {
-          const rows = Array.isArray(l.json) ? l.json : recordsFrom2(l.json, "rows", "data");
-          item.attempts = rows.map((r) => ({
+          const rows2 = Array.isArray(l.json) ? l.json : recordsFrom2(l.json, "rows", "data");
+          item.attempts = rows2.map((r) => ({
             id: r._id ?? r.id ?? null,
             at: r.createdAt ?? null,
             contactId: r.recordId ?? r.contactId ?? null,
@@ -240890,7 +244867,7 @@ var TOOLS2 = [
             actualValue: parseMaybeJson(r.actualValue),
             expectedValue: parseMaybeJson(r.expectedValue)
           }));
-          item.attemptsTruncated = rows.length >= (args.limit ?? 25);
+          item.attemptsTruncated = rows2.length >= (args.limit ?? 25);
         } else item.attemptsError = { status: l.status, body: l.json ?? null };
         if (args.includeFailedReasons !== false) {
           const f = await gw.call("GET", `/workflows/trigger/logs/top-failed-reasons?${new URLSearchParams({ ...base, triggerId: trig.id, triggerType: trig.type })}`);
@@ -240990,22 +244967,22 @@ var TOOLS2 = [
       const r = await gw.call("POST", "/agent-logs/logs", { ...body2, page });
       if (!r.ok) return fromHttp(r.status, r.json);
       const meta3 = r.json?.meta ?? {};
-      const rows = recordsFrom2(r.json, "data").map(sessionRow);
+      const rows2 = recordsFrom2(r.json, "data").map(sessionRow);
       if (r.json?.tokenDataVisible === false) notes.push("tokenDataVisible:false \u2014 this account hides token counts.");
       const sortWarn = sortNote(sortBy);
       if (sortWarn) notes.push(sortWarn);
-      const total = Number(meta3.totalRecords ?? rows.length);
+      const total = Number(meta3.totalRecords ?? rows2.length);
       if (total > MAX_OFFSET + limit) notes.push(`${total} rows match; paging stops at offset ${MAX_OFFSET}. Use all:true or a larger limit.`);
       return ok({
-        sessions: rows,
-        count: rows.length,
+        sessions: rows2,
+        count: rows2.length,
         page,
         limit,
         totalRecords: total,
         totalPages: meta3.totalPages ?? null,
         filtersApplied: meta3.filtersApplied ?? null,
         nextPageToken: meta3.nextPageToken ? "<redacted>" : null,
-        hasMore: Boolean(meta3.nextPageToken) && rows.length > 0,
+        hasMore: Boolean(meta3.nextPageToken) && rows2.length > 0,
         notes: notes.length ? notes : void 0
       });
     }, args)
@@ -241046,12 +245023,12 @@ var TOOLS2 = [
       let page = 1;
       let meta3 = null;
       while (page <= 50) {
-        const q3 = new URLSearchParams({ locationId: args.locationId, page: String(page), limit: "100" });
-        const r = await gw.call("GET", `/agent-logs/logs/${sid}/interactions?${q3}`);
+        const q4 = new URLSearchParams({ locationId: args.locationId, page: String(page), limit: "100" });
+        const r = await gw.call("GET", `/agent-logs/logs/${sid}/interactions?${q4}`);
         if (!r.ok) return fromHttp(r.status, r.json);
         meta3 = r.json?.meta ?? null;
-        const rows = recordsFrom2(r.json, "interactions");
-        for (const i of rows) {
+        const rows2 = recordsFrom2(r.json, "interactions");
+        for (const i of rows2) {
           interactions.push({
             traceId: i.traceId ?? null,
             timestamp: i.timestamp ?? null,
@@ -241070,7 +245047,7 @@ var TOOLS2 = [
             metrics: i.metrics ?? null
           });
         }
-        if (!rows.length || page >= Number(meta3?.totalPages ?? 1)) break;
+        if (!rows2.length || page >= Number(meta3?.totalPages ?? 1)) break;
         page++;
       }
       const out = {
@@ -241200,8 +245177,8 @@ var TOOLS2 = [
         if (!args.callId || !args.agentId) {
           return fail(CODES.VALIDATION_FAILED, 'view "call" needs callId AND agentId \u2014 take both from a view "calls" row (the route requires the agent; a provider call id answers 403).');
         }
-        const q3 = new URLSearchParams({ locationId: args.locationId, agentId: args.agentId });
-        const r2 = await gw.call("GET", `/voice-ai/call/${encodeURIComponent(args.callId)}?${q3}`, void 0, { base: AI_BASE3 });
+        const q4 = new URLSearchParams({ locationId: args.locationId, agentId: args.agentId });
+        const r2 = await gw.call("GET", `/voice-ai/call/${encodeURIComponent(args.callId)}?${q4}`, void 0, { base: AI_BASE3 });
         if (!r2.ok) return fromHttp(r2.status, r2.json);
         const c = r2.json ?? {};
         return ok({
@@ -241219,12 +245196,12 @@ var TOOLS2 = [
         if ((args.contactIds?.length ?? 0) > 1) return fail(CODES.VALIDATION_FAILED, 'view "pending" filters on ONE contactId (the queue route takes a single contact).');
         const r2 = await gw.call("GET", `/voice-ai/dashboard/pending-call-logs?${voicePendingQuery(args)}`, void 0, { base: AI_BASE3 });
         if (!r2.ok) return fromHttp(r2.status, r2.json);
-        const rows2 = Array.isArray(r2.json?.pendingCalls) ? r2.json.pendingCalls : [];
+        const rows3 = Array.isArray(r2.json?.pendingCalls) ? r2.json.pendingCalls : [];
         return ok({
           view,
-          pendingCalls: rows2,
-          count: rows2.length,
-          total: r2.json?.total ?? rows2.length,
+          pendingCalls: rows3,
+          count: rows3.length,
+          total: r2.json?.total ?? rows3.length,
           hasMore: Boolean(r2.json?.hasMore),
           after: r2.json?.nextCursor ?? null,
           ...r2.json?.hasMore ? { note: "Pass after (the returned cursor) for the next page." } : {}
@@ -241232,14 +245209,14 @@ var TOOLS2 = [
       }
       const r = await gw.call("GET", `/voice-ai/dashboard/call-logs?${voiceCallLogsQuery(args)}`, void 0, { base: AI_BASE3 });
       if (!r.ok) return fromHttp(r.status, r.json);
-      const rows = (Array.isArray(r.json?.callLogs) ? r.json.callLogs : []).map((x) => voiceCallRow(x, { includeTranscript: args.includeTranscript === true }));
-      const total = Number(r.json?.totalRecords ?? rows.length);
+      const rows2 = (Array.isArray(r.json?.callLogs) ? r.json.callLogs : []).map((x) => voiceCallRow(x, { includeTranscript: args.includeTranscript === true }));
+      const total = Number(r.json?.totalRecords ?? rows2.length);
       const page = args.page ?? 1;
       const pageSize = args.pageSize ?? 20;
       return ok({
         view,
-        calls: rows,
-        count: rows.length,
+        calls: rows2,
+        count: rows2.length,
         totalRecords: total,
         page,
         pageSize,
@@ -241280,9 +245257,9 @@ var TOOLS2 = [
       const loc = encodeURIComponent(args.locationId);
       if ((args.view ?? "logs") === "summaries") {
         if (!args.contactId) return fail(CODES.VALIDATION_FAILED, `view "summaries" needs contactId (a logs row's contactId).`);
-        const q3 = new URLSearchParams({ page: String(args.page ?? 1), limit: String(args.limit ?? 20) });
-        if (args.channel) q3.set("channelName", args.channel);
-        const r2 = await gw.call("GET", `/ai-employees/summary/${loc}/contact/${encodeURIComponent(args.contactId)}?${q3}`, void 0, { base: AI_BASE3 });
+        const q4 = new URLSearchParams({ page: String(args.page ?? 1), limit: String(args.limit ?? 20) });
+        if (args.channel) q4.set("channelName", args.channel);
+        const r2 = await gw.call("GET", `/ai-employees/summary/${loc}/contact/${encodeURIComponent(args.contactId)}?${q4}`, void 0, { base: AI_BASE3 });
         if (!r2.ok) return fromHttp(r2.status, r2.json);
         const items = (Array.isArray(r2.json?.items) ? r2.json.items : []).map((x) => caiSummaryRow(x, { includeTranscript: args.includeTranscript !== false }));
         return ok({
@@ -241300,16 +245277,16 @@ var TOOLS2 = [
       for (const k of ["from", "to"]) if (args[k] && !Number.isFinite(Date.parse(args[k]))) return fail(CODES.VALIDATION_FAILED, `${k} must be an ISO 8601 date-time.`);
       const r = await gw.call("GET", `/ai-employees/employees/${loc}/conversation-logs?${caiConversationLogsQuery(args)}`, void 0, { base: AI_BASE3 });
       if (!r.ok) return fromHttp(r.status, r.json);
-      const rows = (Array.isArray(r.json?.items) ? r.json.items : []).map(caiLogRow);
+      const rows2 = (Array.isArray(r.json?.items) ? r.json.items : []).map(caiLogRow);
       const p2 = r.json?.pagination ?? {};
-      const total = Number(p2.totalItems ?? rows.length);
+      const total = Number(p2.totalItems ?? rows2.length);
       const page = Number(p2.page ?? args.page ?? 1);
       const limit = Number(p2.limit ?? args.limit ?? 20);
       return ok({
         view: "logs",
         scope: args.from ? { from: args.from, to: args.to } : { presetPeriod: args.presetPeriod ?? "this-month" },
-        conversations: rows,
-        count: rows.length,
+        conversations: rows2,
+        count: rows2.length,
         totalItems: total,
         page,
         limit,
@@ -241356,18 +245333,18 @@ var TOOLS2 = [
         if (!args.conversationId) {
           return fail(CODES.VALIDATION_FAILED, "pass messageId (the inbound CRM message id, which is the traceId; for an outbound turn, the interaction traceId), or conversationId plus messageIndex or timestamp.");
         }
-        const q3 = new URLSearchParams({ locationId: args.locationId, limit: "100" });
-        const r = await gw.call("GET", `/agent-logs/logs/${encodeURIComponent(args.conversationId)}/interactions?${q3}`);
+        const q4 = new URLSearchParams({ locationId: args.locationId, limit: "100" });
+        const r = await gw.call("GET", `/agent-logs/logs/${encodeURIComponent(args.conversationId)}/interactions?${q4}`);
         if (!r.ok) return fromHttp(r.status, r.json);
-        const rows = recordsFrom2(r.json, "interactions");
-        if (!rows.length) return fail(CODES.VALIDATION_FAILED, `session ${args.conversationId} has no interactions (or that id is not a session id \u2014 the spans route takes a message id, the summary route takes a session id).`);
+        const rows2 = recordsFrom2(r.json, "interactions");
+        if (!rows2.length) return fail(CODES.VALIDATION_FAILED, `session ${args.conversationId} has no interactions (or that id is not a session id \u2014 the spans route takes a message id, the summary route takes a session id).`);
         if (args.timestamp) {
           const want = Date.parse(args.timestamp.replace(" ", "T"));
-          picked = rows.slice().sort((a, b) => Math.abs(Date.parse(String(a.timestamp).replace(" ", "T")) - want) - Math.abs(Date.parse(String(b.timestamp).replace(" ", "T")) - want))[0];
+          picked = rows2.slice().sort((a, b) => Math.abs(Date.parse(String(a.timestamp).replace(" ", "T")) - want) - Math.abs(Date.parse(String(b.timestamp).replace(" ", "T")) - want))[0];
         } else {
           const idx = args.messageIndex ?? 0;
-          picked = idx < 0 ? rows[rows.length + idx] : rows[idx];
-          if (!picked) return fail(CODES.VALIDATION_FAILED, `messageIndex ${idx} is out of range; this session has ${rows.length} interactions (0-based, negatives count from the end).`);
+          picked = idx < 0 ? rows2[rows2.length + idx] : rows2[idx];
+          if (!picked) return fail(CODES.VALIDATION_FAILED, `messageIndex ${idx} is out of range; this session has ${rows2.length} interactions (0-based, negatives count from the end).`);
         }
         traceId = picked.traceId;
       }
@@ -241422,12 +245399,12 @@ var TOOLS2 = [
     capabilities: [{ method: "GET", path: "/ai-employees/interactions/responseDetails" }],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state });
-      const q3 = new URLSearchParams({
+      const q4 = new URLSearchParams({
         locationId: args.locationId,
         messageId: args.outboundMessageId,
         source: "conversation"
       });
-      const r = await gw.call("GET", `/ai-employees/interactions/responseDetails?${q3}`);
+      const r = await gw.call("GET", `/ai-employees/interactions/responseDetails?${q4}`);
       if (!r.ok) return fromHttp(r.status, r.json);
       const j = r.json ?? {};
       if (typeof j.message === "string" && /error while fetching/i.test(j.message)) {
@@ -241605,7 +245582,7 @@ var TOOLS2 = [
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       const loc = encodeURIComponent(args.locationId);
       const lq = new URLSearchParams({ locationId: args.locationId });
-      const [stats, weekly, count2, list2, settings] = await Promise.all([
+      const [stats, weekly, count2, list3, settings] = await Promise.all([
         gw.call("GET", `/workflows/statistics?${lq}`),
         gw.call("GET", `/workflows/logs/weekly-enrollment-data?${lq}`),
         gw.call("GET", `/workflow/${loc}/error-notification/count`),
@@ -241618,11 +245595,11 @@ var TOOLS2 = [
       const ids = Array.isArray(args.workflowIds) ? args.workflowIds.filter(Boolean) : [];
       for (let i = 0; i < ids.length; i += 20) {
         const chunk = ids.slice(i, i + 20);
-        const q3 = new URLSearchParams({ locationId: args.locationId });
-        for (const id of chunk) q3.append("workflowIds[]", id);
+        const q4 = new URLSearchParams({ locationId: args.locationId });
+        for (const id of chunk) q4.append("workflowIds[]", id);
         const [live, cache] = await Promise.all([
-          gw.call("GET", `/workflows/status/search/enroll-stats?${q3}`),
-          gw.call("GET", `/workflows/status/search/enroll-stats-cache?${q3}`)
+          gw.call("GET", `/workflows/status/search/enroll-stats?${q4}`),
+          gw.call("GET", `/workflows/status/search/enroll-stats-cache?${q4}`)
         ]);
         const byId = /* @__PURE__ */ new Map();
         for (const r of cache.ok && Array.isArray(cache.json) ? cache.json : []) byId.set(r.workflowId, { workflowId: r.workflowId, total: Number(r.total ?? 0), finished: Number(r.finished ?? 0), source: "cache" });
@@ -241681,8 +245658,8 @@ var TOOLS2 = [
         weeklyEnrollment: weekly.ok ? Array.isArray(weekly.json) ? weekly.json : recordsFrom2(weekly.json, "data") : null,
         needsReview: {
           count: count2.ok ? typeof count2.json === "number" ? count2.json : Number(count2.json?.count ?? count2.json ?? 0) : null,
-          totalCount: list2.ok ? list2.json?.totalCount ?? null : null,
-          workflows: list2.ok ? (list2.json?.list ?? []).map((w) => ({ workflowId: w.workflowId, name: w.name ?? null, lastOccurred: w.lastOccurred ?? null })) : null,
+          totalCount: list3.ok ? list3.json?.totalCount ?? null : null,
+          workflows: list3.ok ? (list3.json?.list ?? []).map((w) => ({ workflowId: w.workflowId, name: w.name ?? null, lastOccurred: w.lastOccurred ?? null })) : null,
           errorEmailSettings: settings.ok ? settings.json ?? null : null
         },
         enrollment,
@@ -241827,9 +245804,9 @@ var TOOLS2 = [
       const actions = actionsPage.rows;
       const triggers = triggersPage.rows;
       const apps = parseInstalledModules({ actions: actions ?? [], triggers: triggers ?? [] });
-      const schemaFor = (rows, appId, field) => {
-        if (rows === null) return null;
-        const row = rows.find((a) => a.appId === appId);
+      const schemaFor = (rows2, appId, field) => {
+        if (rows2 === null) return null;
+        const row = rows2.find((a) => a.appId === appId);
         return (row?.[field] ?? []).map((item) => args.compact === false ? {
           key: item.key,
           version: item.version,
@@ -241872,9 +245849,9 @@ var TOOLS2 = [
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       const api = new GhlMembershipsApi({ gw });
       const payload = await api.listProducts();
-      const rows = recordsFrom2(payload, "products", "data", "rows");
+      const rows2 = recordsFrom2(payload, "products", "data", "rows");
       const courses = [];
-      for (const row of rows) {
+      for (const row of rows2) {
         const summary = summarizeCourse(row);
         if (summary.id && (summary.counts.chapters === null || summary.counts.lessons === null)) {
           const treeCounts = countCourseTree(await api.getTree(summary.id));
@@ -243907,13 +247884,13 @@ var TOOLS2 = [
       if (args.product === "conversation_ai") {
         const r = await deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state }).call("GET", `/ai-employees/employees/models?locationId=${encodeURIComponent(args.locationId)}`);
         if (!r.ok) return fromHttp(r.status, r.json);
-        const list3 = Array.isArray(r.json?.models) ? r.json.models : [];
+        const list4 = Array.isArray(r.json?.models) ? r.json.models : [];
         return ok({
           product: "conversation_ai",
           models: {
-            count: list3.length,
-            defaultModelId: list3.find((m) => m.default === true)?.value ?? null,
-            models: list3.map((m) => ({
+            count: list4.length,
+            defaultModelId: list4.find((m) => m.default === true)?.value ?? null,
+            models: list4.map((m) => ({
               id: m.value,
               provider: m.provider,
               inputPrice: m.inputPrice ?? null,
@@ -243942,12 +247919,12 @@ var TOOLS2 = [
       const models = await read(`/workflow/agent/${loc}/models`);
       const conns = await read(`/workflow/agent/${loc}/mcp-connections`);
       const tokens = await read(`/workflow/agent/${loc}/mcp-connections/oauth2-tokens`);
-      const list2 = Array.isArray(models.value?.models) ? models.value.models : [];
+      const list3 = Array.isArray(models.value?.models) ? models.value.models : [];
       return ok({
         models: models.present === true ? {
-          count: list2.length,
+          count: list3.length,
           defaultModelId: models.value?.defaultModelId ?? null,
-          models: list2.map((m) => ({
+          models: list3.map((m) => ({
             id: m.id,
             displayName: m.displayName,
             provider: m.provider,
@@ -244031,8 +248008,8 @@ var TOOLS2 = [
         filters
       });
       if (!r.ok) return fromHttp(r.status, r.json);
-      const rows = r.json?.workflows ?? [];
-      if (!Array.isArray(rows)) {
+      const rows2 = r.json?.workflows ?? [];
+      if (!Array.isArray(rows2)) {
         return fail(
           CODES.VALIDATION_FAILED,
           `es/search answered ${r.status} but not with a rows array \u2014 keys: ${Object.keys(r.json ?? {}).join(", ") || "(none)"}`,
@@ -244075,7 +248052,7 @@ var TOOLS2 = [
         return { complete: true };
       };
       if (returns === "workflows") {
-        const mapped2 = rows.map((w) => ({
+        const mapped2 = rows2.map((w) => ({
           id: w.id ?? w.workflowId ?? null,
           name: w.name ?? null,
           status: w.status ?? null,
@@ -244083,7 +248060,7 @@ var TOOLS2 = [
           folderId: w.parentId ?? null
         }));
         const { unique: unique2, duplicatesDropped: duplicatesDropped2 } = dedupe(mapped2, (w) => w.id == null ? null : String(w.id));
-        const recon2 = reconcile(rows.length, total);
+        const recon2 = reconcile(rows2.length, total);
         return ok({
           countIs: "workflows containing at least one of these types",
           count: total,
@@ -244100,7 +248077,7 @@ var TOOLS2 = [
           note: 'count is WORKFLOWS here. returns:"steps" counts step DOCUMENTS instead, and the two differ \u2014 one workflow can hold several matching steps.'
         });
       }
-      const mapped = rows.map((w) => ({
+      const mapped = rows2.map((w) => ({
         workflowId: w.workflowJoinField?.parent ?? null,
         stepId: w.meta?.id ?? null,
         type: w.meta?.type ?? w.docKey ?? null,
@@ -244112,7 +248089,7 @@ var TOOLS2 = [
         mapped,
         (s) => s.workflowId == null || s.stepId == null ? null : `${s.workflowId}::${s.stepId}`
       );
-      const recon = reconcile(rows.length, total);
+      const recon = reconcile(rows2.length, total);
       return ok({
         countIs: "step/trigger documents matching these types",
         count: total,
@@ -244286,8 +248263,8 @@ var TOOLS2 = [
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       const r = await gw.call("GET", `/workflow/${encodeURIComponent(args.locationId)}/workflow-templates`);
       if (!r.ok) return fromHttp(r.status, r.json);
-      const rows = Array.isArray(r.json) ? r.json : r.json?.templates ?? r.json?.data ?? null;
-      if (!Array.isArray(rows)) {
+      const rows2 = Array.isArray(r.json) ? r.json : r.json?.templates ?? r.json?.data ?? null;
+      if (!Array.isArray(rows2)) {
         return fail(
           CODES.VALIDATION_FAILED,
           `workflow-templates answered 200 but not with an array \u2014 top-level keys: ${Object.keys(r.json ?? {}).join(", ") || "(none)"}`,
@@ -244295,8 +248272,8 @@ var TOOLS2 = [
         );
       }
       return ok({
-        count: rows.length,
-        templates: rows.map((t) => ({
+        count: rows2.length,
+        templates: rows2.map((t) => ({
           id: t.id ?? t._id ?? null,
           title: t.title ?? t.name ?? null,
           description: t.description ?? null,
@@ -244319,7 +248296,7 @@ var TOOLS2 = [
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       const loc = encodeURIComponent(args.locationId);
-      const q3 = new URLSearchParams({
+      const q4 = new URLSearchParams({
         limit: String(args.limit ?? 100),
         offset: String(args.offset ?? 0),
         sortBy: "name",
@@ -244337,11 +248314,11 @@ var TOOLS2 = [
         includeObjectiveBuilder: "true",
         includeCustomObjects: "true"
       });
-      if (args.parentId === void 0) q3.set("type", "directory");
-      else q3.set("parentId", args.parentId);
-      const r = await gw.call("GET", `/workflow/${loc}/list?${q3}`);
+      if (args.parentId === void 0) q4.set("type", "directory");
+      else q4.set("parentId", args.parentId);
+      const r = await gw.call("GET", `/workflow/${loc}/list?${q4}`);
       if (!r.ok) return fromHttp(r.status, r.json);
-      const rows = (r.json?.rows ?? []).map((row) => ({
+      const rows2 = (r.json?.rows ?? []).map((row) => ({
         id: row.id ?? row._id,
         name: row.name,
         type: row.type,
@@ -244349,8 +248326,8 @@ var TOOLS2 = [
         ...row.type === "workflow" ? { status: row.status ?? null } : {}
       }));
       return ok({
-        count: r.json?.count ?? rows.length,
-        ...args.parentId === void 0 ? { folders: rows } : { folderId: args.parentId, folderName: r.json?.folderName ?? null, contents: rows }
+        count: r.json?.count ?? rows2.length,
+        ...args.parentId === void 0 ? { folders: rows2 } : { folderId: args.parentId, folderName: r.json?.folderName ?? null, contents: rows2 }
       });
     }, args)
   },
@@ -244877,7 +248854,7 @@ var TOOLS2 = [
       const sameName = async () => {
         const ids = [];
         for (let off = 0; off < 5e3; off += 100) {
-          const q3 = new URLSearchParams({
+          const q4 = new URLSearchParams({
             type: "workflow",
             limit: "100",
             offset: String(off),
@@ -244887,11 +248864,11 @@ var TOOLS2 = [
             includeObjectiveBuilder: "true",
             search: name
           });
-          const r = await tgw.call("GET", `/workflow/${encodeURIComponent(target)}/list?${q3}`);
+          const r = await tgw.call("GET", `/workflow/${encodeURIComponent(target)}/list?${q4}`);
           if (!r.ok) return null;
-          const rows = r.json?.rows ?? [];
-          for (const row of rows) if (row.name === name) ids.push(row._id ?? row.id);
-          if (rows.length < 100) break;
+          const rows2 = r.json?.rows ?? [];
+          for (const row of rows2) if (row.name === name) ids.push(row._id ?? row.id);
+          if (rows2.length < 100) break;
         }
         return ids;
       };
@@ -245197,8 +249174,8 @@ var TOOLS2 = [
         if (i > 0 || args.pinLatestExisting !== true) await sleep(args.pollMs ?? 1500);
         const l = await gw.call("GET", `/hooks/inbound-webhook-request/trigger/${tid}?${new URLSearchParams({ limit: "10", locationId: loc })}`);
         if (!l.ok) return fromHttp(l.status, l.json);
-        const rows = Array.isArray(l.json) ? l.json : [];
-        request = args.pinLatestExisting === true ? rows[0] ?? null : rows.find((r) => {
+        const rows2 = Array.isArray(l.json) ? l.json : [];
+        request = args.pinLatestExisting === true ? rows2[0] ?? null : rows2.find((r) => {
           const { headers: _h, ...rest } = r?.payload ?? {};
           return canon3(rest) === sig;
         }) ?? null;
@@ -245562,7 +249539,7 @@ var TOOLS2 = [
   },
   {
     name: "describe_endpoint",
-    description: `${describe3("describe_endpoint", "Detail for one internal endpoint \u2014 risk: read")}. Full record for ONE endpoint: the absolute url, its path parameters, every query key known (including ones learned by CALLING it and reading what GHL asked for), the request body and response shape where the source declares them, and the typed tools that already cover it. Ends with callWith \u2014 a copy-pasteable raw_request path \u2014 EXCEPT where raw_request cannot make the call at all (multipart, blob, SSE, or a header it has no way to set), where it says so instead. Address it by \`id\` from search_endpoints; method+path still works. Reads no account data.`,
+    description: `${describe3("describe_endpoint", "Detail for one internal endpoint \u2014 risk: read")}. Full record for ONE endpoint: the absolute url, its path parameters, every query key known (including ones learned by CALLING it and reading what GHL asked for), the request body and response shape where the source declares them, and the typed tools that already cover it. Ends with callWith \u2014 a copy-pasteable raw_request path \u2014 EXCEPT where raw_request cannot make the call at all (multipart, blob, SSE, a header it has no way to set, or a host it does not dial), where it says so instead. Address it by \`id\` from search_endpoints; method+path still works. Reads no account data.`,
     inputSchema: schema({
       id: external_exports.string().trim().optional().describe("the endpoint id from search_endpoints \u2014 the preferred key"),
       method: external_exports.string().trim().optional().describe("HTTP method, if addressing by method+path"),
@@ -245586,8 +249563,9 @@ var TOOLS2 = [
         );
       }
       const w = endpointWords(hit);
-      const query = (hit.query ?? []).filter((q3) => q3.name !== "\u2026spread");
-      const qs = query.length ? `?${query.map((q3) => `${q3.name}=<${q3.name}>`).join("&")}` : "";
+      const query = (hit.query ?? []).filter((q4) => q4.name !== "\u2026spread");
+      const qs = query.length ? `?${query.map((q4) => `${q4.name}=<${q4.name}>`).join("&")}` : "";
+      const rawHost = RAW_REQUEST_HOST_BY_ORIGIN[hit.origin];
       return { ok: true, data: {
         id: hit.id,
         method: hit.method,
@@ -245618,9 +249596,9 @@ var TOOLS2 = [
         // Absent, not empty, when raw_request cannot make the call — an instruction that cannot
         // work is worse than silence. 17 rows are multipart, blob, or need a header raw_request
         // has no way to set.
-        ...hit.rawCallable === false ? { notRawCallable: `raw_request cannot make this call: transport=${hit.transport}, response=${hit.responseMode}${(hit.extraHeaders ?? []).length ? `, needs headers ${hit.extraHeaders.join(", ")}` : ""}.` } : { callWith: {
+        ...hit.rawCallable === false ? { notRawCallable: `raw_request cannot make this call: transport=${hit.transport}, response=${hit.responseMode}${(hit.extraHeaders ?? []).length ? `, needs headers ${hit.extraHeaders.join(", ")}` : ""}.` } : !rawHost ? { notRawCallable: `raw_request cannot make this call: it dials ${Object.keys(RAW_REQUEST_HOST_BY_ORIGIN).join(" and ")} only, and this route is on ${hit.origin}.` } : { callWith: {
           tool: "raw_request",
-          host: hit.rail ?? "workflow",
+          host: rawHost,
           path: `${hit.path}${qs}`,
           note: "path is the FULL wire path. Auth and the marketplace headers are added for you \u2014 do not set them."
         } }
@@ -245898,18 +249876,18 @@ var TOOLS2 = [
       const { api, history } = studioDeps(args, deps);
       const { error: error51 } = await assertProjectLocation(api, args.projectId, args.locationId);
       if (error51) return error51;
-      const rows = await history(MESSAGES, args.projectId, "order", args.limit ?? 300);
-      const versions = rows.filter((r) => r.versionId).map((r) => ({
+      const rows2 = await history(MESSAGES, args.projectId, "order", args.limit ?? 300);
+      const versions = rows2.filter((r) => r.versionId).map((r) => ({
         versionId: r.versionId,
         messageId: r.id,
         buildStatus: r.buildStatus,
         summary: r.completionSummary,
         at: r.timestamp
       }));
-      const publishes = rows.filter((r) => r.role === "system" && r.type === "publish").map((r) => ({ liveUrl: r.liveUrl, publishedVersionId: r.publishedVersionId, at: r.timestamp }));
+      const publishes = rows2.filter((r) => r.role === "system" && r.type === "publish").map((r) => ({ liveUrl: r.liveUrl, publishedVersionId: r.publishedVersionId, at: r.timestamp }));
       return ok({
-        messageCount: rows.length,
-        turns: rows.map((r) => ({
+        messageCount: rows2.length,
+        turns: rows2.map((r) => ({
           id: r.id,
           role: r.role,
           order: r.order,
@@ -245945,11 +249923,11 @@ var TOOLS2 = [
       const { api, history } = studioDeps(args, deps);
       const { error: error51 } = await assertProjectLocation(api, args.projectId, args.locationId);
       if (error51) return error51;
-      let rows = await history(DIFFS, args.projectId, null, 300);
-      if (args.messageId) rows = rows.filter((r) => r.messageId === args.messageId);
+      let rows2 = await history(DIFFS, args.projectId, null, 300);
+      if (args.messageId) rows2 = rows2.filter((r) => r.messageId === args.messageId);
       return ok({
-        count: rows.length,
-        diffs: rows.map((r) => ({
+        count: rows2.length,
+        diffs: rows2.map((r) => ({
           messageId: r.messageId,
           file: r.file,
           toolType: r.toolType,
@@ -246194,8 +250172,8 @@ var TOOLS2 = [
       const { api, history } = studioDeps(args, deps);
       const { error: error51 } = await assertProjectLocation(api, args.projectId, args.locationId);
       if (error51) return error51;
-      const rows = await history(MESSAGES, args.projectId, "order", 300);
-      const asked = rows.find((r) => r.id === args.questionMessageId);
+      const rows2 = await history(MESSAGES, args.projectId, "order", 300);
+      const asked = rows2.find((r) => r.id === args.questionMessageId);
       if (!asked?.question) {
         return fail(
           CODES.VALIDATION_FAILED,
@@ -246381,19 +250359,19 @@ var TOOLS2 = [
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
-      const q3 = new URLSearchParams({
+      const q4 = new URLSearchParams({
         locationId: args.locationId,
         skip: String(args.skip ?? 0),
         limit: String(args.limit ?? 20)
       });
       const pt = args.productType ?? "form";
-      q3.set("productType", pt);
-      if (args.includeFolders !== true) q3.set("type", pt);
-      if (args.query) q3.set("query", args.query);
-      if (args.parentId) q3.set("parentId", args.parentId);
-      const r = await gw.call("GET", `/forms/?${q3}`);
+      q4.set("productType", pt);
+      if (args.includeFolders !== true) q4.set("type", pt);
+      if (args.query) q4.set("query", args.query);
+      if (args.parentId) q4.set("parentId", args.parentId);
+      const r = await gw.call("GET", `/forms/?${q4}`);
       if (!r.ok) return fromHttp(r.status, r.json);
-      const rows = (r.json?.forms ?? []).map((f) => ({
+      const rows2 = (r.json?.forms ?? []).map((f) => ({
         id: f._id ?? f.id,
         name: f.name,
         productType: f.productType ?? null,
@@ -246404,9 +250382,9 @@ var TOOLS2 = [
         versions: Array.isArray(f.versionHistory) ? f.versionHistory.length : null
       }));
       return ok({
-        total: r.json?.total ?? rows.length,
-        returned: rows.length,
-        forms: rows,
+        total: r.json?.total ?? rows2.length,
+        returned: rows2.length,
+        forms: rows2,
         note: "List rows carry no formData \u2014 read one with get_form to see the document."
       });
     }, args)
@@ -246716,21 +250694,21 @@ var TOOLS2 = [
     capabilities: [{ method: "GET", path: "/forms/submissions" }],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
-      const q3 = new URLSearchParams({
+      const q4 = new URLSearchParams({
         locationId: args.locationId,
         page: String(args.page ?? 1),
         limit: String(args.limit ?? 20)
       });
-      if (args.formId) q3.set("formId", args.formId);
-      for (const k of ["startAt", "endAt", "q", "productType"]) if (args[k] !== void 0) q3.set(k, args[k]);
-      const r = await gw.call("GET", `/forms/submissions?${q3}`);
+      if (args.formId) q4.set("formId", args.formId);
+      for (const k of ["startAt", "endAt", "q", "productType"]) if (args[k] !== void 0) q4.set(k, args[k]);
+      const r = await gw.call("GET", `/forms/submissions?${q4}`);
       if (!r.ok) return fromHttp(r.status, r.json);
-      const rows = r.json?.submissions ?? r.json?.data ?? [];
+      const rows2 = r.json?.submissions ?? r.json?.data ?? [];
       return ok({
         page: args.page ?? 1,
-        returned: Array.isArray(rows) ? rows.length : 0,
+        returned: Array.isArray(rows2) ? rows2.length : 0,
         meta: r.json?.meta ?? null,
-        submissions: rows
+        submissions: rows2
       });
     }, args)
   },
@@ -246754,7 +250732,7 @@ var TOOLS2 = [
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state });
-      const q3 = new URLSearchParams({
+      const q4 = new URLSearchParams({
         locationId: args.locationId,
         medium: "form",
         mediumId: args.formId,
@@ -246765,12 +250743,12 @@ var TOOLS2 = [
       const want = args.include ?? "both";
       const outv = { formId: args.formId, eventType: args.eventType ?? "page_view", fromDate: args.fromDate, toDate: args.toDate };
       if (want !== "graph") {
-        const r = await gw.call("GET", `/forms/stats/count?${q3}`, void 0, { base: AI_BASE3 });
+        const r = await gw.call("GET", `/forms/stats/count?${q4}`, void 0, { base: AI_BASE3 });
         if (!r.ok) return fromHttp(r.status, r.json);
         outv.count = r.json;
       }
       if (want !== "count") {
-        const r = await gw.call("GET", `/forms/graph/data?${q3}`, void 0, { base: AI_BASE3 });
+        const r = await gw.call("GET", `/forms/graph/data?${q4}`, void 0, { base: AI_BASE3 });
         if (!r.ok) return fromHttp(r.status, r.json);
         outv.graph = { xAxis: r.json?.xAxis ?? null, yAxis: r.json?.yAxis ?? null };
       }
@@ -246803,15 +250781,18 @@ var TOOLS2 = [
   // Every tool resolves companyId from the location rather than guessing it — it is NOT in the JWT.
   {
     name: "list_snapshots",
-    description: `${describe3("list_snapshots", "List the agency's snapshots \u2014 risk: read")}. Agency-scoped: the companyId is resolved from the sub-account you name, because it is not carried in the credential. Reports each snapshot's processing state, since a snapshot reads \`processing\` for a while after it is made and reading its contents too early answers 400 "Can't find account data".`,
+    description: `${describe3("list_snapshots", "List the agency's snapshots \u2014 risk: read")}. Agency-scoped: the companyId is resolved from the sub-account you name, because it is not carried in the credential. type is the screen's tab: own (default), imported, shared (share accounts) or templates (the template gallery). Reports each own snapshot's processing state, since a snapshot reads \`processing\` for a while after it is made and reading its contents too early answers 400 "Can't find account data".`,
     inputSchema: schema({
       locationId: external_exports.string(),
+      type: external_exports.enum(["own", "imported", "shared", "templates"]).default("own"),
       limit: external_exports.number().int().min(1).max(100).default(20),
       skip: external_exports.number().int().min(0).default(0)
     }),
     capabilities: [
       { method: "GET", path: "/locations/{locationId}" },
-      { method: "GET", path: "/snapshots/v2/{companyId}" }
+      { method: "GET", path: "/snapshots/v2/{companyId}" },
+      { method: "GET", path: "/snapshots/list/share-accounts/v2" },
+      { method: "GET", path: "/snapshots/snapshot-templates/list-v2" }
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
@@ -246823,20 +250804,24 @@ var TOOLS2 = [
           "Snapshots are agency-scoped and every route needs ?companyId=. It is not in the credential, so it is read from GET /locations/{locationId}; that read did not return one. Check the location id."
         );
       }
-      const q3 = new URLSearchParams({ companyId, skip: String(args.skip ?? 0), limit: String(args.limit ?? 20), type: "own" });
-      const r = await gw.call("GET", `/snapshots/v2/${encodeURIComponent(companyId)}?${q3}`);
+      const type = args.type ?? "own";
+      const tab = SNAPSHOT_LISTS[type];
+      const r = await gw.call("GET", tab.path({ companyId, skip: String(args.skip ?? 0), limit: String(args.limit ?? 20) }));
       if (!r.ok) return fromHttp(r.status, r.json);
-      const rows = r.json?.snapshots ?? r.json?.data ?? (Array.isArray(r.json) ? r.json : []);
+      const rows2 = tab.rows(r.json);
+      if (!Array.isArray(rows2)) {
+        return fail(
+          CODES.INVALID_RESPONSE_BODY,
+          `the ${type} snapshot list answered ${r.status} without a list in it`,
+          "Not an empty tab: the body did not have the expected shape. Read the same route with raw_request and compare."
+        );
+      }
       return ok({
         companyId,
-        count: Array.isArray(rows) ? rows.length : 0,
-        snapshots: (Array.isArray(rows) ? rows : []).map((s) => ({
-          id: s.id ?? s._id ?? null,
-          name: s.name ?? null,
-          status: s.status ?? null,
-          locationId: s.location_id ?? s.locationId ?? null,
-          updatedAt: s.updatedAt ?? s.dateUpdated ?? null
-        })),
+        type,
+        count: rows2.length,
+        totalCount: r.json?.totalCount ?? null,
+        snapshots: rows2.map(tab.row),
         note: 'A snapshot in `processing` is not readable yet \u2014 its contents answer 400 "Can\'t find account data" until dehydration finishes.'
       });
     }, args)
@@ -246844,11 +250829,15 @@ var TOOLS2 = [
   {
     name: "get_snapshot_manifest",
     description: `${describe3("get_snapshot_manifest", "Read everything a sub-account could put in a snapshot \u2014 risk: read")}. One call returns every category: preFetchAssets with NO assetType returns the lot, which is the shape to build a selection from. Workflow folders live inside \`workflow\`, field folders inside \`custom_fields\`. Read this BEFORE create_snapshot \u2014 an id that is not in here is accepted by the create with a 200 and silently produces an empty snapshot.`,
-    inputSchema: schema({ locationId: external_exports.string() }),
+    inputSchema: schema({
+      locationId: external_exports.string(),
+      restricted: external_exports.boolean().default(false).describe("Also read the sub-account's IP-protected assets.")
+    }),
     capabilities: [
       { method: "GET", path: "/locations/{locationId}" },
       { method: "GET", path: "/snapshots/v2/preFetchAssets/{locationId}" },
-      { method: "GET", path: "/snapshots/assets/asset-names" }
+      { method: "GET", path: "/snapshots/assets/asset-names" },
+      { method: "GET", path: "/snapshots/snapshot-ipp-assets/{locationId}" }
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
@@ -246857,6 +250846,7 @@ var TOOLS2 = [
       const pre = await gw.call("GET", `/snapshots/v2/preFetchAssets/${encodeURIComponent(args.locationId)}?companyId=${encodeURIComponent(companyId)}`);
       if (!pre.ok) return fromHttp(pre.status, pre.json);
       const names = await gw.call("GET", `/snapshots/assets/asset-names?locationId=${encodeURIComponent(args.locationId)}&companyId=${encodeURIComponent(companyId)}`);
+      const ipp = args.restricted ? await gw.call("GET", `/snapshots/snapshot-ipp-assets/${encodeURIComponent(args.locationId)}?companyId=${encodeURIComponent(companyId)}`) : null;
       const index = manifestIndex(pre.json);
       const categories = Object.entries(index).map(([category, ids]) => ({ category, count: ids.size })).filter((c) => c.count > 0).sort((a, b) => b.count - a.count);
       return ok({
@@ -246865,6 +250855,7 @@ var TOOLS2 = [
         totalAssets: categories.reduce((n, c) => n + c.count, 0),
         assetNames: names.ok ? names.json?.assets ?? names.json?.data ?? names.json ?? null : null,
         ...names.ok ? {} : { assetNamesNote: `the category-name read answered ${names.status}; the manifest above is still usable` },
+        ...ipp ? { restrictedSource: ipp.ok ? ipp.json : { readFailed: true, status: ipp.status } } : {},
         note: "These are the ids create_snapshot validates against. Anything outside this set is accepted by the create and captured as nothing."
       });
     }, args)
@@ -246877,12 +250868,20 @@ var TOOLS2 = [
   {
     name: "get_snapshot_contents",
     description: `${describe3("get_snapshot_contents", "Read what a snapshot actually contains \u2014 risk: read")}. The snapshot's own contents, one list per category (workflow, custom_fields, custom_values, pipelines, calendars, forms, conversation_ai, knowledge_bases, \u2026), with ids \u2014 the ids push_snapshot and check_snapshot_conflicts take. Not get_snapshot_manifest, which lists what the SOURCE ACCOUNT could put in a snapshot (a superset). Empty categories are reported as empty, never omitted.`,
-    inputSchema: schema({ locationId: external_exports.string(), snapshotId: external_exports.string() }),
+    inputSchema: schema({
+      locationId: external_exports.string(),
+      snapshotId: external_exports.string(),
+      include: external_exports.array(external_exports.enum(["details", "versions", "restricted", "dependencies"])).default([]).describe("Details-drawer reads to add: details, version history, assets protection, asset dependencies. One GET each.")
+    }),
     // Two rails in one tool, so each row names its origin: the location read (for companyId) on the
     // backend JWT rail, the contents read on the AI host with the dual credential.
     capabilities: [
       { method: "GET", path: "/locations/{locationId}", origin: "https://backend.leadconnectorhq.com" },
-      { method: "GET", path: "/snapshots/{snapshotId}/assets", origin: "https://services.leadconnectorhq.com" }
+      { method: "GET", path: "/snapshots/{snapshotId}/assets", origin: "https://services.leadconnectorhq.com" },
+      { method: "GET", path: "/snapshots/snapshotDetails/{snapshotId}", origin: "https://backend.leadconnectorhq.com" },
+      { method: "GET", path: "/snapshots/snapshot-versions/{snapshotId}", origin: "https://backend.leadconnectorhq.com" },
+      { method: "GET", path: "/snapshots/{snapshotId}/restricted-assets", origin: "https://backend.leadconnectorhq.com" },
+      { method: "GET", path: "/snapshots/snapshot-asset-dependencies/{snapshotId}/graph", origin: "https://backend.leadconnectorhq.com" }
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
@@ -246892,17 +250891,105 @@ var TOOLS2 = [
       const r = await ai.call("GET", `/snapshots/${encodeURIComponent(args.snapshotId)}/assets?${new URLSearchParams({ companyId })}`);
       if (!r.ok) return fromHttp(r.status, r.json);
       const raw = r.json && typeof r.json === "object" ? r.json : {};
-      const categories = Object.entries(raw).filter(([, v]) => Array.isArray(v)).map(([category, rows]) => ({ category, count: rows.length })).sort((a, b) => b.count - a.count || a.category.localeCompare(b.category));
+      const categories = Object.entries(raw).filter(([, v]) => Array.isArray(v)).map(([category, rows2]) => ({ category, count: rows2.length })).sort((a, b) => b.count - a.count || a.category.localeCompare(b.category));
       const contents = Object.fromEntries(Object.entries(raw).filter(([, v]) => Array.isArray(v)));
+      const extra = {};
+      for (const item of new Set(args.include ?? [])) {
+        const read = SNAPSHOT_INCLUDES[item];
+        const x = await gw.call("GET", read.path(args.snapshotId, companyId));
+        extra[item] = x.ok ? read.shape(x.json) : { readFailed: true, status: x.status };
+      }
       return ok({
         snapshotId: args.snapshotId,
         companyId,
+        ...extra,
         categories: categories.filter((c) => c.count > 0),
         emptyCategories: categories.filter((c) => c.count === 0).map((c) => c.category),
         totalAssets: categories.reduce((n, c) => n + c.count, 0),
         contents,
         note: 'Pass ids from `contents` to push_snapshot / check_snapshot_conflicts as {category: [ids]}. A folder row (type:"directory") is the folder itself, not its contents.'
       });
+    }, args)
+  },
+  {
+    name: "get_snapshot_loads",
+    description: `${describe3("get_snapshot_loads", "Read where a snapshot was loaded and how a load stands \u2014 risk: read")}. One GET per call, picked by what: targets (agency sub-accounts with a linked flag; snapshotId), in_progress (snapshotId), linked (sub-accounts linked to it; snapshotId), linked_versions (snapshotId + snapshotStatusId from a linked row), batches (push history; snapshotId), batch (one push; batchId), by_location (what was loaded into one sub-account; targetLocationId), status_history (snapshotId + targetLocationId). None of them says per asset what a load wrote: read the target for that. A bound registration (GHL_INTERNAL_LOCATIONS) reads only the accounts it names: targets and linked count the other rows in hiddenOutsideBinding, and linked_versions and the two targetLocationId reads refuse any other account.`,
+    inputSchema: schema({
+      locationId: external_exports.string(),
+      what: external_exports.enum(Object.keys(SNAPSHOT_LOADS)),
+      snapshotId: external_exports.string().optional(),
+      batchId: external_exports.string().optional(),
+      targetLocationId: external_exports.string().optional(),
+      snapshotStatusId: external_exports.string().optional(),
+      limit: external_exports.number().int().min(1).max(100).default(20),
+      page: external_exports.number().int().min(1).default(1)
+    }),
+    capabilities: [
+      { method: "GET", path: "/locations/{locationId}" },
+      { method: "GET", path: "/snapshots/locations/{companyId}" },
+      { method: "GET", path: "/snapshots/snapshot-push/{snapshotId}/push-in-progress" },
+      { method: "GET", path: "/snapshots/location-assets/{snapshotId}" },
+      { method: "GET", path: "/snapshots/location-assets/{snapshotId}/assets-list" },
+      { method: "GET", path: "/snapshots/push-batch/v2/{snapshotId}/batches" },
+      { method: "GET", path: "/snapshots/push-batch/{batchId}" },
+      { method: "GET", path: "/snapshots/locations/{locationId}/snapshot-history" },
+      { method: "GET", path: "/snapshots/snapshot-status/{snapshotId}/location/{locationId}/history" }
+    ],
+    handler: async (args, deps) => guard(async () => {
+      const read = SNAPSHOT_LOADS[args.what];
+      if (!read) return fail(CODES.VALIDATION_FAILED, `unknown what: ${args.what}`, `Use one of ${Object.keys(SNAPSHOT_LOADS).join(", ")}.`);
+      const missing = read.needs.filter((k) => !String(args[k] ?? "").trim());
+      if (missing.length) {
+        return fail(CODES.VALIDATION_FAILED, `what:"${args.what}" needs ${missing.join(" and ")}`, "Nothing was read.");
+      }
+      if (read.maxLimit && args.limit > read.maxLimit) {
+        return fail(CODES.VALIDATION_FAILED, `what:"${args.what}" takes a limit of at most ${read.maxLimit}`, "GHL refuses a larger page. Nothing was read; ask for the next page instead.");
+      }
+      const allowed = deps.state?.allowedLocations ?? null;
+      if (read.needs.includes("targetLocationId") && allowed && !allowed.has(args.targetLocationId)) {
+        return fail(
+          CODES.LOCATION_FORBIDDEN,
+          `this registration is not permitted to read ${args.targetLocationId}`,
+          "Read only an account this registration is bound to (GHL_INTERNAL_LOCATIONS). Nothing was read."
+        );
+      }
+      const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
+      const companyId = await resolveCompanyId(gw, args.locationId);
+      if (!companyId) return fail(CODES.VALIDATION_FAILED, "could not resolve the agency id for this sub-account", "See list_snapshots.");
+      const limit = args.limit ?? 20;
+      const page = args.page ?? 1;
+      const unexpected = (what, status) => fail(
+        CODES.INVALID_RESPONSE_BODY,
+        `what:"${what}" answered ${status} without the expected body`,
+        "Not an empty result: the body did not have the expected shape. Read the same route with raw_request and compare."
+      );
+      if (allowed && args.what === "linked_versions") {
+        let owner = null;
+        for (let n = 1, more = true; more && !owner && n <= 100; n += 1) {
+          const l = await gw.call("GET", SNAPSHOT_LOADS.linked.path({ ...args, companyId, page: String(n), limit: String(SNAPSHOT_LOADS.linked.maxLimit) }));
+          if (!l.ok) return fromHttp(l.status, l.json);
+          const linked = SNAPSHOT_LOADS.linked.shape(l.json);
+          if (!linked) return unexpected("linked", l.status);
+          owner = linked.rows.find((row) => row.snapshotStatusId === args.snapshotStatusId) ?? null;
+          more = linked.meta?.hasNextPage === true;
+        }
+        if (!owner || !allowed.has(owner.locationId)) {
+          return fail(
+            CODES.LOCATION_FORBIDDEN,
+            "that linked row is not a sub-account this registration is bound to",
+            'Take snapshotStatusId from what:"linked" under this registration. The assets were not read.'
+          );
+        }
+      }
+      const r = await gw.call("GET", read.path({ ...args, companyId, limit: String(limit), page: String(page), skip: String((page - 1) * limit) }));
+      if (!r.ok) return fromHttp(r.status, r.json);
+      let shaped = read.shape(r.json);
+      if (!shaped) return unexpected(args.what, r.status);
+      if (allowed && read.rowLocation) {
+        const rows2 = shaped.rows.filter((row) => allowed.has(row[read.rowLocation]));
+        shaped = { ...shaped, rows: rows2, hiddenOutsideBinding: shaped.rows.length - rows2.length };
+      }
+      return ok({ companyId, what: args.what, ...shaped, ...read.note ? { note: read.note } : {} });
     }, args)
   },
   {
@@ -246952,7 +251039,7 @@ var TOOLS2 = [
   },
   {
     name: "push_snapshot",
-    description: `${describe3("push_snapshot", "Load a snapshot into sub-accounts \u2014 risk: destructive")}. Preview by default; confirm:true writes. THE MOST DANGEROUS CALL HERE \u2014 it writes into OTHER sub-accounts, and the response is only "queued", so nothing can be read back to confirm it. Every target id is resolved against the agency's own sub-account list first: an id that is not one of them is refused with nothing sent, and the preview names each target (id + location name). \u{1F534} EFFECT UNPROVEN on this project: a snapshot pushed into its OWN source location is accepted and loads 0 locations (totalLocations 0), and proving a load needs a second test sub-account; what is proven is the refusals, the preview and the queue. \`assets\` is REQUIRED and explicit: the wizard shows no Workflows row while the body it sends carries every workflow id in the snapshot, so a tool that mirrors the UI ships workflows nobody chose. This one loads exactly what you name. \u{1F534} LOADED WORKFLOWS ARRIVE PUBLISHED when the source workflow is published \u2014 that is how 26 went live on an account taking ~230 enrollments a week. This refuses to load published workflows unless allowPublishedWorkflows:true, and either way hands back the stand-down plan. Conflicts NEVER cover assets the operator built by hand: a conflict means "this snapshot was pushed here before" (settled 2026-09-09), so an empty result is not clearance. Duplicate anything customised on the target BEFORE loading \u2014 that is the only protection. Pick \`assets\` ids with get_snapshot_contents (what the snapshot carries), not get_snapshot_manifest. \u{1F534} Custom fields and values MERGE BY NAME: a same-named custom field can have its dataType REWRITTEN to the snapshot's (SINGLE_OPTIONS became TEXT on a live load, keeping an orphaned picklistOptions array), which breaks any workflow branching on its options. Read custom fields before and after a load and diff dataType.`,
+    description: `${describe3("push_snapshot", "Load a snapshot into sub-accounts \u2014 risk: destructive")}. Preview by default; confirm:true writes. THE MOST DANGEROUS CALL HERE \u2014 it writes into OTHER sub-accounts, and the response is only "queued", so nothing can be read back to confirm it. Every target must be a location this registration is bound to (preview too), and is then resolved against the agency's own sub-account list: any other id is refused with nothing sent, and the preview names each target (id + location name). A load into a second sub-account was read back (2026-12-02): new ids on the target, and the draft workflow arrived LATER than the rest, so read again before calling it missing or standing workflows down. \u{1F534} Into its OWN source location it is accepted and loads 0 locations. What an accepted conflict writes is unproven. \`assets\` is REQUIRED and explicit: the wizard shows no Workflows row while the body it sends carries every workflow id in the snapshot, so a tool that mirrors the UI ships workflows nobody chose. This one loads exactly what you name. \u{1F534} LOADED WORKFLOWS ARRIVE PUBLISHED when the source workflow is published \u2014 that is how 26 went live on an account taking ~230 enrollments a week. This refuses to load published workflows unless allowPublishedWorkflows:true, and either way hands back the stand-down plan. Conflicts NEVER cover assets the operator built by hand: a conflict means "this snapshot was pushed here before" (settled 2026-09-09), so an empty result is not clearance. Duplicate anything customised on the target BEFORE loading \u2014 that is the only protection. Pick \`assets\` ids with get_snapshot_contents (what the snapshot carries), not get_snapshot_manifest. \u{1F534} Custom fields and values MERGE BY NAME: a same-named custom field can have its dataType REWRITTEN to the snapshot's (SINGLE_OPTIONS became TEXT on a live load, keeping an orphaned picklistOptions array), which breaks any workflow branching on its options. Read custom fields before and after a load and diff dataType.`,
     inputSchema: schema({
       locationId: external_exports.string(),
       snapshotId: external_exports.string(),
@@ -246972,6 +251059,15 @@ var TOOLS2 = [
       { method: "POST", path: "/snapshots/snapshot-push/v2/{snapshotId}/set_assets_to_locations" }
     ],
     handler: async (args, deps) => guard(async () => {
+      const allowed = deps.state?.allowedLocations ?? null;
+      const outside = (args.targetLocationIds ?? []).filter((id) => !allowed || !allowed.has(id));
+      if (outside.length) {
+        return fail(
+          CODES.LOCATION_FORBIDDEN,
+          `this registration is not permitted to write into ${outside.join(", ")}: the push lands there`,
+          "Load only into accounts this registration is bound to (GHL_INTERNAL_LOCATIONS), or rebind it with /uxie-ghl-factory:internal-connect (bind mode). Nothing was read or sent."
+        );
+      }
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       const companyId = await resolveCompanyId(gw, args.locationId);
       if (!companyId) return fail(CODES.VALIDATION_FAILED, "could not resolve the agency id for this sub-account", "See list_snapshots.");
@@ -247025,9 +251121,9 @@ var TOOLS2 = [
       const workflows = [];
       let sourceLoc = null;
       if (wanted.length) {
-        const list2 = await gw.call("GET", `/snapshots/v2/${encodeURIComponent(companyId)}?limit=100&skip=0`);
-        const rows = list2.json?.snapshots ?? list2.json?.data ?? (Array.isArray(list2.json) ? list2.json : []);
-        const row = (Array.isArray(rows) ? rows : []).find((x) => (x?._id ?? x?.id) === args.snapshotId);
+        const list3 = await gw.call("GET", `/snapshots/v2/${encodeURIComponent(companyId)}?limit=100&skip=0`);
+        const rows2 = list3.json?.snapshots ?? list3.json?.data ?? (Array.isArray(list3.json) ? list3.json : []);
+        const row = (Array.isArray(rows2) ? rows2 : []).find((x) => (x?._id ?? x?.id) === args.snapshotId);
         sourceLoc = row?.locationId ?? man.json?.locationId ?? man.json?.data?.locationId ?? null;
       }
       let sourceReadable = false;
@@ -247042,7 +251138,7 @@ var TOOLS2 = [
       const undetermined = wanted.length && (!sourceLoc || !sourceReadable) ? wanted : workflows.filter((w) => w.status === null).map((w) => w.workflowId);
       const standDown = {
         why: "Loaded workflows arrive PUBLISHED when the source is published, and the push response never says so.",
-        howToFind: "The load mints NEW ids on each target, so the pushed ids below cannot be used there. After the load finishes, list each target with list_workflows and match by NAME.",
+        howToFind: "The load mints NEW ids on each target, so the pushed ids below cannot be used there. List each target with list_workflows and match by NAME, and keep reading until you see each named workflow: a loaded workflow can arrive after the other assets, and after the push stops reading as in progress.",
         names: workflows.filter((w) => w.name).map((w) => w.name),
         then: 'unpublish_workflows({locationId: "<target>", workflowIds: [...], confirm: true})'
       };
@@ -247199,7 +251295,7 @@ var TOOLS2 = [
   },
   {
     name: "refresh_snapshot",
-    description: `${describe3("refresh_snapshot", "Re-capture a snapshot without losing its curation \u2014 risk: write")}. Preview by default; confirm:true writes. \u{1F534} A refresh with an EMPTY \`extras\` re-captures the WHOLE account and silently replaces a carefully curated snapshot with everything. This tool will not send one: you must pass the selection to keep, and the preview shows exactly what will be re-sent.`,
+    description: `${describe3("refresh_snapshot", "Re-capture a snapshot without losing its curation \u2014 risk: write")}. Preview by default; confirm:true writes. \u{1F534} A refresh with an EMPTY \`extras\` re-captures the WHOLE account and silently replaces a carefully curated snapshot with everything. This tool will not send one: you must pass the selection to keep, and the preview shows exactly what will be re-sent. locationId must be the sub-account the snapshot was captured from, and every id is checked against that account's manifest before the write. Afterwards it reads the version list and the contents back; the refresh is asynchronous, so that read is a first look, not a confirmation.`,
     inputSchema: schema({
       locationId: external_exports.string(),
       snapshotId: external_exports.string(),
@@ -247209,10 +251305,15 @@ var TOOLS2 = [
     }),
     capabilities: [
       { method: "GET", path: "/locations/{locationId}" },
-      { method: "POST", path: "/snapshots-appengine/v2/snapshots/{snapshotId}/refresh" }
+      { method: "GET", path: "/snapshots/snapshotDetails/{snapshotId}", origin: "https://backend.leadconnectorhq.com" },
+      { method: "GET", path: "/snapshots/v2/preFetchAssets/{locationId}", origin: "https://backend.leadconnectorhq.com" },
+      { method: "POST", path: "/snapshots-appengine/v2/snapshots/{snapshotId}/refresh", origin: "https://backend.leadconnectorhq.com" },
+      { method: "GET", path: "/snapshots/snapshot-versions/{snapshotId}", origin: "https://backend.leadconnectorhq.com" },
+      { method: "GET", path: "/snapshots/{snapshotId}/assets", origin: "https://services.leadconnectorhq.com" }
     ],
     handler: async (args, deps) => guard(async () => {
-      if (!Object.keys(args.selectedAssets ?? {}).length) {
+      const selected = withoutEmptyCategories(args.selectedAssets);
+      if (!Object.keys(selected).length) {
         return fail(
           CODES.VALIDATION_FAILED,
           "selectedAssets is empty, and an empty refresh is destructive",
@@ -247222,10 +251323,36 @@ var TOOLS2 = [
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       const companyId = await resolveCompanyId(gw, args.locationId);
       if (!companyId) return fail(CODES.VALIDATION_FAILED, "could not resolve the agency id for this sub-account", "See list_snapshots.");
-      const body2 = { extras: { selectedAssets: args.selectedAssets, exemptClone: args.exemptClone ?? [] } };
+      const details = await gw.call("GET", SNAPSHOT_INCLUDES.details.path(args.snapshotId, companyId));
+      if (!details.ok) return { ...fromHttp(details.status, details.json), remediation: "The snapshot's source could not be read, so nothing was sent." };
+      if (details.json?.locationId !== args.locationId) {
+        return fail(
+          CODES.VALIDATION_FAILED,
+          `this snapshot was not captured from ${args.locationId}`,
+          `Refresh from the snapshot's own source sub-account (get_snapshot_contents with include:["details"] shows it). Nothing was sent.`
+        );
+      }
+      const pre = await gw.call("GET", `/snapshots/v2/preFetchAssets/${encodeURIComponent(args.locationId)}?companyId=${encodeURIComponent(companyId)}`);
+      if (!pre.ok) {
+        return { ...fromHttp(pre.status, pre.json), remediation: "The source account's manifest could not be read, so the ids could not be checked and nothing was sent." };
+      }
+      const index = manifestIndex(pre.json);
+      const check2 = checkSelection(selected, index, new Set(Object.keys(index)));
+      if (check2.unknownIds.length || check2.unknownCategories.length) {
+        return withFailureData(
+          fail(
+            CODES.VALIDATION_FAILED,
+            `${check2.unknownIds.length} id(s) and ${check2.unknownCategories.length} category name(s) are not in this account's manifest`,
+            "A refresh replaces the contents with what it can find, so a wrong id drops that asset from the snapshot. Read get_snapshot_manifest. Nothing was sent."
+          ),
+          { unknownIds: check2.unknownIds, unknownCategories: check2.unknownCategories }
+        );
+      }
+      const body2 = { extras: { selectedAssets: selected, exemptClone: args.exemptClone ?? [] } };
       const preview2 = {
         resends: body2,
-        categories: Object.keys(args.selectedAssets),
+        categories: Object.keys(selected),
+        assetCount: check2.requested,
         warning: "A refresh REPLACES the snapshot's contents. Anything not in the selection above will not be in it afterwards.",
         scope: "AGENCY-LEVEL."
       };
@@ -247237,13 +251364,168 @@ var TOOLS2 = [
       }
       const r = await gw.call("POST", `/snapshots-appengine/v2/snapshots/${encodeURIComponent(args.snapshotId)}/refresh?companyId=${encodeURIComponent(companyId)}`, body2);
       if (!r.ok) return fromHttp(r.status, r.json);
+      const versions = await gw.call("GET", SNAPSHOT_INCLUDES.versions.path(args.snapshotId, companyId));
+      const latest = versions.ok ? SNAPSHOT_INCLUDES.versions.shape(versions.json).items.sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0] ?? null : { readFailed: true, status: versions.status };
+      const ai = deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state });
+      const back = await ai.call("GET", `/snapshots/${encodeURIComponent(args.snapshotId)}/assets?${new URLSearchParams({ companyId })}`);
+      const after = back.ok ? compareContents(selected, back.json) : { readFailed: true, status: back.status };
       return ok({
         snapshotId: args.snapshotId,
         companyId,
-        resentCategories: Object.keys(args.selectedAssets),
-        note: "Dehydration is asynchronous. The snapshot will read `processing` for a while; verify its contents once it settles rather than assuming."
+        resentCategories: Object.keys(selected),
+        latestVersion: latest,
+        contentsAfter: after,
+        verified: false,
+        ...after.extra?.length ? { alarm: `The snapshot holds ${after.extra.length} asset(s) that were not selected: see contentsAfter.extra. Check it before loading it anywhere.` } : {},
+        note: "Dehydration is asynchronous. The reads above are a first look: check the contents again once list_snapshots stops showing it as processing."
       });
     }, args)
+  },
+  // Writes on an own snapshot that already exists. Every write carries ?companyId= on the Bearer rail, as the app sends it.
+  {
+    name: "manage_snapshot",
+    description: `${describe3("manage_snapshot", "Rename, flag assets on, or delete an own snapshot \u2014 risk: destructive")}. Preview by default; confirm:true writes. action rename (newName), set_asset_status (assetStatus: {category: {assetId: true|false}}, the Linked Assets ticks) or delete. The snapshot is found in the agency's OWN list and touched only when snapshotId and expectedName both match; imported and shared snapshots are not managed. The sub-account it was captured from must be one this registration is bound to. Every write is read back, and a call whose read-back does not show the change fails with VERIFY_FAILED. \u{1F534} delete is permanent: no undo is known.`,
+    inputSchema: schema({
+      locationId: external_exports.string(),
+      snapshotId: external_exports.string(),
+      expectedName: external_exports.string(),
+      action: external_exports.enum(["rename", "set_asset_status", "delete"]),
+      newName: external_exports.string().optional(),
+      assetStatus: external_exports.record(external_exports.record(external_exports.boolean())).optional(),
+      confirm: external_exports.boolean().default(false)
+    }),
+    capabilities: [
+      { method: "GET", path: "/locations/{locationId}" },
+      { method: "GET", path: "/snapshots/v2/{companyId}", origin: "https://backend.leadconnectorhq.com" },
+      { method: "GET", path: "/snapshots-appengine/snapshot/{snapshotId}/get_assets", origin: "https://backend.leadconnectorhq.com" },
+      { method: "GET", path: "/snapshots/{snapshotId}/assets-status", origin: "https://backend.leadconnectorhq.com" },
+      { method: "POST", path: "/snapshots/{snapshotId}/assets-status", origin: "https://backend.leadconnectorhq.com" },
+      { method: "PATCH", path: "/snapshots/{snapshotId}/assets-status", origin: "https://backend.leadconnectorhq.com" },
+      { method: "POST", path: "/snapshots-appengine/snapshot/{snapshotId}/update", origin: "https://backend.leadconnectorhq.com" },
+      { method: "DELETE", path: "/snapshots-appengine/snapshot/{snapshotId}", origin: "https://backend.leadconnectorhq.com" }
+    ],
+    handler: async (args, deps) => {
+      let tracked = null;
+      return guard(async () => {
+        const problem = manageArgsProblem(args);
+        if (problem) return fail(CODES.VALIDATION_FAILED, problem, "Nothing was read or sent.");
+        tracked = trackWrites(deps.makeGw({ loc: args.locationId, state: deps.state }));
+        const gw = tracked.gw;
+        const companyId = await resolveCompanyId(gw, args.locationId);
+        if (!companyId) return fail(CODES.VALIDATION_FAILED, "could not resolve the agency id for this sub-account", "See list_snapshots.");
+        const list3 = await findOwnSnapshot(gw, companyId, args.snapshotId);
+        if (list3.failed) return { ...fromHttp(list3.failed.status, list3.failed.json), remediation: "The own snapshot list could not be read, so nothing was sent." };
+        if (list3.badBody || list3.incomplete) {
+          return fail(CODES.INVALID_RESPONSE_BODY, "the own snapshot list could not be read in full", "Nothing was sent. See list_snapshots.");
+        }
+        if (list3.absent) {
+          return fail(
+            CODES.VALIDATION_FAILED,
+            `no snapshot ${args.snapshotId} in the agency's own list`,
+            "Only own snapshots are managed here (list_snapshots). Nothing was sent."
+          );
+        }
+        const row = list3.found;
+        const allowed = deps.state?.allowedLocations ?? null;
+        if (!allowed || !allowed.has(row.locationId)) {
+          return fail(
+            CODES.LOCATION_FORBIDDEN,
+            "this snapshot was captured from a sub-account this registration is not bound to",
+            "Manage it from a registration bound to its source sub-account (GHL_INTERNAL_LOCATIONS). Nothing was sent."
+          );
+        }
+        if (row.name !== args.expectedName) {
+          return withFailureData(
+            fail(CODES.VALIDATION_FAILED, "the snapshot with that id is not named expectedName", "Check which snapshot you mean. Nothing was sent."),
+            { actualName: row.name }
+          );
+        }
+        const id = encodeURIComponent(args.snapshotId);
+        const query = `?${new URLSearchParams({ companyId })}`;
+        const snapshot = { id: args.snapshotId, name: row.name, sourceLocationId: row.locationId };
+        const confirmFirst = (preview2) => withFailureData(
+          fail(CODES.CONFIRM_REQUIRED, `Snapshot ${args.action} preview is ready; no write was sent.`, "Repeat with confirm:true to send it."),
+          { preview: { action: args.action, snapshot, ...preview2, scope: "AGENCY-LEVEL." } }
+        );
+        const unconfirmed = (message, data2) => withFailureData(
+          fail(CODES.VERIFY_FAILED, message, "Read the snapshot again (list_snapshots) before repeating anything."),
+          data2
+        );
+        if (args.action === "delete") {
+          const path = `/snapshots-appengine/snapshot/${id}`;
+          if (args.confirm !== true) {
+            return confirmFirst({ request: `DELETE ${path}`, warning: "Permanent: no way to undo a snapshot delete is known." });
+          }
+          const r2 = await gw.call("DELETE", `${path}${query}`);
+          if (!r2.ok) return fromHttp(r2.status, r2.json);
+          const back2 = await gw.readBackUntil(async () => (await findOwnSnapshot(gw, companyId, args.snapshotId)).absent ? true : null);
+          if (!back2.hit) return unconfirmed("the delete was accepted but the snapshot was not confirmed gone from the own list", { snapshot, verified: false });
+          return ok({ companyId, snapshot, deleted: true, verified: true });
+        }
+        if (args.action === "rename") {
+          const path = `/snapshots-appengine/snapshot/${id}/update`;
+          const body2 = { name: args.newName };
+          if (args.confirm !== true) return confirmFirst({ request: `POST ${path}`, body: body2 });
+          const r2 = await gw.call("POST", `${path}${query}`, body2);
+          if (!r2.ok) return fromHttp(r2.status, r2.json);
+          const back2 = await gw.readBackUntil(async () => (await findOwnSnapshot(gw, companyId, args.snapshotId)).found?.name === args.newName ? true : null);
+          if (!back2.hit) return unconfirmed("the rename was accepted but the own list does not show the new name", { snapshot, verified: false });
+          return ok({ companyId, snapshotId: args.snapshotId, previousName: row.name, name: args.newName, verified: true });
+        }
+        const requested = Object.fromEntries(Object.entries(args.assetStatus).filter(([, ids]) => Object.keys(ids).length > 0));
+        const man = await gw.call("GET", `/snapshots-appengine/snapshot/${id}/get_assets?${new URLSearchParams({ type: "own", companyId })}`);
+        if (!man.ok) return { ...fromHttp(man.status, man.json), remediation: "The snapshot's contents could not be read, so nothing was sent." };
+        const index = manifestIndex(man.json);
+        const check2 = checkSelection(Object.fromEntries(Object.entries(requested).map(([c, ids]) => [c, Object.keys(ids)])), index, new Set(Object.keys(index)));
+        if (check2.unknownIds.length || check2.unknownCategories.length) {
+          return withFailureData(
+            fail(
+              CODES.VALIDATION_FAILED,
+              `${check2.unknownIds.length} id(s) and ${check2.unknownCategories.length} category name(s) are not in this snapshot`,
+              "Take ids from get_snapshot_contents. Nothing was sent."
+            ),
+            { unknownIds: check2.unknownIds, unknownCategories: check2.unknownCategories }
+          );
+        }
+        const statusPath = `/snapshots/${id}/assets-status`;
+        const readStatus = async () => {
+          const s = await gw.call("GET", `${statusPath}${query}`);
+          if (!s.ok) return { failed: s };
+          const data2 = s.json?.data;
+          return typeof s.json?.success === "boolean" && data2 && typeof data2 === "object" ? { exists: s.json.success, data: data2 } : { badBody: s.status };
+        };
+        const before = await readStatus();
+        if (before.failed) return { ...fromHttp(before.failed.status, before.failed.json), remediation: "The current asset status could not be read, so nothing was sent." };
+        if (before.badBody) return fail(CODES.INVALID_RESPONSE_BODY, "the asset-status read did not have the expected body", "Nothing was sent.");
+        const createsMap = !before.exists;
+        const createBody = { assetsStatus: Object.fromEntries(Object.entries(index).map(([c, ids]) => [c, [...ids]])) };
+        const patchBody = { assetsStatus: requested };
+        if (args.confirm !== true) {
+          return confirmFirst({
+            createsMap,
+            requests: [...createsMap ? [`POST ${statusPath} (every asset, all on)`] : [], `PATCH ${statusPath}`],
+            changes: requested
+          });
+        }
+        if (createsMap) {
+          const made = await gw.call("POST", `${statusPath}${query}`, createBody);
+          if (!made.ok) return fromHttp(made.status, made.json);
+        }
+        const r = await gw.call("PATCH", `${statusPath}${query}`, patchBody);
+        if (!r.ok) {
+          return createsMap ? withFailureData({ ...fromHttp(r.status, r.json), remediation: "The map was created (every asset on) but your change was refused." }, { mapCreated: true }) : fromHttp(r.status, r.json);
+        }
+        let drift = null;
+        const back = await gw.readBackUntil(async () => {
+          const now = await readStatus();
+          if (!now.data) return null;
+          drift = assetStatusDrift({ before: before.exists ? before.data : {}, requested, after: now.data });
+          return drift.mismatched.length || drift.otherChanged.length ? null : true;
+        });
+        if (!back.hit) return unconfirmed("the asset-status change was accepted but did not read back as asked", { snapshot, mapCreated: createsMap, ...drift, verified: false });
+        return ok({ companyId, snapshot, changed: requested, mapCreated: createsMap, verified: true });
+      }, args, { sentWrite: () => tracked?.sent() ?? false });
+    }
   },
   // PIPELINE EDIT (coordinator decision P1, 2026-09-25). PUT /opportunities/pipelines/{id} is a FULL
   // REPLACE of stages: an omitted stage is deleted and its cards drop silently into the first stage,
@@ -247402,10 +251684,10 @@ var TOOLS2 = [
         for (let page = 1; page <= 20; page++) {
           const res = await search([pipeFilter], 100, page);
           if (!res.ok) return fromHttp(res.status, res.json);
-          const rows = res.json?.opportunities ?? [];
-          pipelineIds.push(...rows.map((c) => c.id));
-          late2.push(...cardsInRemovedStages(rows, removedIds2));
-          if (rows.length < 100) break;
+          const rows2 = res.json?.opportunities ?? [];
+          pipelineIds.push(...rows2.map((c) => c.id));
+          late2.push(...cardsInRemovedStages(rows2, removedIds2));
+          if (rows2.length < 100) break;
         }
         if (late2.length) {
           return withFailureData(fail(
@@ -247747,15 +252029,15 @@ var TOOLS2 = [
       }
       const r = await gw.call("GET", `/brand-boards/voices/${loc}`);
       if (!r.ok) return fromHttp(r.status, r.json);
-      const rows = brandVoiceRows(r.json);
-      if (!rows) {
+      const rows2 = brandVoiceRows(r.json);
+      if (!rows2) {
         return fail(
           CODES.ENGINE_ABORT,
           "the brand voice list answered with no recognisable array.",
           "Nothing was concluded about how many voices exist. Retry, or read one by id."
         );
       }
-      return ok({ count: rows.length, voices: rows.map(brandVoiceRow) });
+      return ok({ count: rows2.length, voices: rows2.map(brandVoiceRow) });
     }, args)
   },
   {
@@ -247787,15 +252069,15 @@ var TOOLS2 = [
       const loc = encodeURIComponent(args.locationId);
       const listed = await gw.call("GET", `/brand-boards/voices/${loc}`);
       if (!listed.ok) return fromHttp(listed.status, listed.json);
-      const rows = brandVoiceRows(listed.json);
-      if (!rows) {
+      const rows2 = brandVoiceRows(listed.json);
+      if (!rows2) {
         return fail(
           CODES.ENGINE_ABORT,
           "the brand voice list answered with no recognisable array, so the duplicate-name check could not run.",
           "Nothing was written. Retry later."
         );
       }
-      const clash = rows.map(brandVoiceRow).filter((v) => String(v.name ?? "").trim().toLowerCase() === name.toLowerCase());
+      const clash = rows2.map(brandVoiceRow).filter((v) => String(v.name ?? "").trim().toLowerCase() === name.toLowerCase());
       if (clash.length) {
         return withFailureData(
           fail(
@@ -247814,7 +252096,7 @@ var TOOLS2 = [
             "Brand voice create preview is ready; no write was sent.",
             "Repeat with confirm:true to create it."
           ),
-          { preview: { creates: body2, existingCount: rows.length, note: "The server fills answers with its default; this tool does not set them." } }
+          { preview: { creates: body2, existingCount: rows2.length, note: "The server fills answers with its default; this tool does not set them." } }
         );
       }
       const created = await gw.call("POST", "/brand-boards/voices/", body2);
@@ -247896,8 +252178,8 @@ var TOOLS2 = [
           }
           return { id, name, verdict: "unreadable", reason: `detail read answered ${r.status}` };
         }
-        const list2 = r.json?.smartList ?? r.json ?? {};
-        const spec = list2.filterSpecs ?? {};
+        const list3 = r.json?.smartList ?? r.json ?? {};
+        const spec = list3.filterSpecs ?? {};
         let { verdict, reason, cause } = classifyFilterSpec(spec);
         const fields2 = [...new Set(leaves2({ filters: spec.filters ?? [] }).map((l) => l.field ?? l.uiMeta?.fieldAlias).filter(Boolean))];
         const graded = fields2.map((f) => ({ field: f, status: judgeField(f) }));
@@ -247913,19 +252195,19 @@ var TOOLS2 = [
         }
         return {
           id,
-          name: list2.listName ?? name ?? null,
+          name: list3.listName ?? name ?? null,
           verdict,
           ...cause ? { cause } : {},
           ...reason ? { reason } : {},
           filterFields: fields2,
           ...graded.some((g) => g.status !== "known") ? { fieldStatus: graded } : {},
           conditions: leaves2({ filters: spec.filters ?? [] }).length,
-          sharedWith: list2.sharedWith ?? null
+          sharedWith: list3.sharedWith ?? null
         };
       };
-      let rows = [];
+      let rows2 = [];
       if (args.listId) {
-        rows = [await inspect(args.listId, null)];
+        rows2 = [await inspect(args.listId, null)];
       } else {
         if (typeof gw.uid !== "string" || gw.uid.trim() === "") {
           return fail(
@@ -247934,8 +252216,8 @@ var TOOLS2 = [
             "GET /contacts/smartlist/search answers 200 with an EMPTY list when userId is missing or blank, so without it this tool would report a clean account for one full of broken lists. Re-capture the token (uxie-ghl-factory:internal-connect), or pass listId to check one list directly."
           );
         }
-        const q3 = new URLSearchParams({ locationId: args.locationId, userId: gw.uid, transform: "true" });
-        const search = await gw.call("GET", `/contacts/smartlist/search?${q3}`);
+        const q4 = new URLSearchParams({ locationId: args.locationId, userId: gw.uid, transform: "true" });
+        const search = await gw.call("GET", `/contacts/smartlist/search?${q4}`);
         if (!search.ok) return fromHttp(search.status, search.json);
         const roster = search.json?.smartLists ?? [];
         if (!Array.isArray(roster) || roster.length === 0) {
@@ -247948,14 +252230,14 @@ var TOOLS2 = [
         for (const row of roster) {
           const id = row._id ?? row.id;
           if (!id) continue;
-          rows.push(await inspect(id, row.listName ?? row.name));
+          rows2.push(await inspect(id, row.listName ?? row.name));
         }
       }
-      const broken = rows.filter((r) => r.verdict === "renders-everything");
+      const broken = rows2.filter((r) => r.verdict === "renders-everything");
       return ok({
-        checked: rows.length,
+        checked: rows2.length,
         rendersEverything: broken.length,
-        lists: rows,
+        lists: rows2,
         ...broken.length ? { warning: `${broken.length} list(s) store a filter the contacts screen will discard, and render the ENTIRE account to the operator. Every API check agrees they are fine \u2014 this is only visible structurally. Fixing one is a PUT of filterSpecs with the conditions unchanged and the nesting corrected; the PUT merges, so nothing else is touched.` } : {},
         note: "A row count is NOT the signal: it is correct either way, which is what makes this class expensive.",
         // The field half IS checked now, but it rests on a static list mined from one build of the
@@ -248472,8 +252754,8 @@ var TOOLS2 = [
         );
         if (!pub.ok) return fromHttp(pub.status, pub.json);
         const after = await gw.call("GET", `/funnels/builder/get-versions?pageId=${encodeURIComponent(args.pageId)}`);
-        const rows = Array.isArray(after.json) ? after.json : [];
-        const row = rows.find((v) => v.version_id === target.version_id) ?? null;
+        const rows2 = Array.isArray(after.json) ? after.json : [];
+        const row = rows2.find((v) => v.version_id === target.version_id) ?? null;
         published = {
           versionId: target.version_id,
           status: pub.status,
@@ -248491,7 +252773,7 @@ var TOOLS2 = [
             { published, publishState }
           );
         }
-        publishState = publishStateOf(rows, { justPublished: target.version_id });
+        publishState = publishStateOf(rows2, { justPublished: target.version_id });
       }
       let render = null;
       if (args.verifyUrl) {
@@ -248645,7 +252927,7 @@ var TOOLS2 = [
         if (args.kind === "blog") {
           const got = await reread(
             async () => (await gw.call("GET", `/funnels/funnel/blog/list/?locationId=${encodeURIComponent(args.locationId)}&limit=15&skip=0&searchTerm=${encodeURIComponent(name)}`)).json?.data ?? [],
-            (rows) => rows.some((r) => r.name === name),
+            (rows2) => rows2.some((r) => r.name === name),
             deps.rereadOptions ?? {}
           );
           blogRow = got.value.find((r) => r.name === name) ?? null;
@@ -248672,7 +252954,7 @@ var TOOLS2 = [
         };
         if (args.kind === "webinar" && id) {
           const wp = f?.webinarProperties ?? {};
-          const rows = Array.isArray(wp.notifications) ? wp.notifications : [];
+          const rows2 = Array.isArray(wp.notifications) ? wp.notifications : [];
           out.webinar = {
             type: wp.webinarType === "demand" ? "onDemand" : wp.webinarType ?? null,
             timezone: wp.timezone ?? null,
@@ -248680,7 +252962,7 @@ var TOOLS2 = [
             rrule: wp.recurringSettings?.rrule ?? null,
             formId: wp.formId ?? null,
             videoUrl: wp.videoUrl ?? null,
-            notifications: { rows: rows.length, enabled: rows.filter((r) => r.enabled === true).length }
+            notifications: { rows: rows2.length, enabled: rows2.filter((r) => r.enabled === true).length }
           };
           out.note = "No webinar email is set up by this create: registrants are emailed only after you enable a notification row WITH an email template on Sites \u2192 Webinars \u2192 \u22EE \u2192 Edit \u2192 Notifications. Check the template has a subject (a library template copy sent an empty one).";
           if (wp.webinarType === "demand") {
@@ -248691,7 +252973,7 @@ var TOOLS2 = [
             const expected = plan2.series?.occurrences ?? (plan2.series ? null : 1);
             const got = await reread(
               async () => (await gw.call("POST", "/funnels/funnel/webinar/sessions", { webinarId: id, locationId: args.locationId, includeDeleted: false })).json?.webinarSessions ?? [],
-              (rows2) => rows2.length > 0 && (expected === null || rows2.length === expected),
+              (rows3) => rows3.length > 0 && (expected === null || rows3.length === expected),
               deps.rereadOptions ?? {}
             );
             const sessions = got.value.map((x) => ({ start: x.sessionStart, end: x.sessionEnd, timezone: x.timezone })).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
@@ -248822,9 +253104,9 @@ var TOOLS2 = [
       }
       if (view === "step-products") {
         if (!args.stepId) return fail(CODES.VALIDATION_FAILED, 'view "step-products" needs stepId', 'Pass the stepId (view "summary" lists the steps).');
-        const { res: r, rows } = await readStepProducts(gw, args.locationId, args.funnelId, args.stepId);
+        const { res: r, rows: rows2 } = await readStepProducts(gw, args.locationId, args.funnelId, args.stepId);
         if (!r.ok) return fromHttp(r.status, r.json);
-        return ok({ funnelId: args.funnelId, stepId: args.stepId, stepProducts: rows.map(stepProductView), note: STEP_PRODUCT_NOTE });
+        return ok({ funnelId: args.funnelId, stepId: args.stepId, stepProducts: rows2.map(stepProductView), note: STEP_PRODUCT_NOTE });
       }
       if (view === "stats" || view === "filter-values") {
         const { res: fr, funnel: f } = await readFunnel(gw, args.locationId, args.funnelId);
@@ -248833,12 +253115,12 @@ var TOOLS2 = [
         const to = args.to ?? day(/* @__PURE__ */ new Date());
         const from = args.from ?? day(new Date(Date.parse(`${to}T00:00:00Z`) - 30 * 864e5));
         const type = f?.type === "website" ? "website" : f?.type === "webinar" ? "webinar" : "funnel";
-        const q3 = `locationId=${L}&fromDate=${from}&toDate=${to}&funnelId=${F}&type=${type}`;
+        const q4 = `locationId=${L}&fromDate=${from}&toDate=${to}&funnelId=${F}&type=${type}`;
         if (view === "filter-values") {
           if (!args.field) return fail(CODES.VALIDATION_FAILED, 'view "filter-values" needs field', `One of ${FILTER_FIELDS.join(", ")}.`);
           const lim = args.limit ?? 20;
           if (lim > 20) return fail(CODES.VALIDATION_FAILED, "filter-values returns at most 20 values per call (GHL answers 422 above that)", "Page with offset, or narrow with search.");
-          const r = await gw.call("GET", `/stats/filter-values?${q3}&field=${args.field}&limit=${lim}&offset=${args.offset ?? 0}&search=${encodeURIComponent(args.search ?? "")}`);
+          const r = await gw.call("GET", `/stats/filter-values?${q4}&field=${args.field}&limit=${lim}&offset=${args.offset ?? 0}&search=${encodeURIComponent(args.search ?? "")}`);
           if (!r.ok) return fromHttp(r.status, r.json);
           return ok({
             funnelId: args.funnelId,
@@ -248856,11 +253138,11 @@ var TOOLS2 = [
         const vf = videoFilters(plan2.filters);
         const reads = {
           steps: `/stats/?funnelId=${F}&fromDate=${from}&toDate=${to}&locationId=${L}${fq}`,
-          pageViews: `/stats/count?${q3}&eventType=page_view${fq}`,
-          optins: `/stats/count?${q3}&eventType=optin${fq}`,
-          sales: `/stats/count?${q3}&eventType=sale${fq}`,
-          optinRate: `/stats/optin/conversion-rate?${q3}&eventType=optin_conversion_rate${fq}`,
-          video: `/stats/video/stats?${q3}&eventType=video&includeGraphData=true${filterQuery(vf.filters)}`
+          pageViews: `/stats/count?${q4}&eventType=page_view${fq}`,
+          optins: `/stats/count?${q4}&eventType=optin${fq}`,
+          sales: `/stats/count?${q4}&eventType=sale${fq}`,
+          optinRate: `/stats/optin/conversion-rate?${q4}&eventType=optin_conversion_rate${fq}`,
+          video: `/stats/video/stats?${q4}&eventType=video&includeGraphData=true${filterQuery(vf.filters)}`
         };
         const got = {};
         for (const [k, p2] of Object.entries(reads)) {
@@ -248919,11 +253201,11 @@ var TOOLS2 = [
         if (!args.pageId) return fail(CODES.VALIDATION_FAILED, 'view "versions" needs pageId', `Pass the pageId (view "summary" lists each step's pages).`);
         const r = await gw.call("GET", `/funnels/builder/get-versions?pageId=${encodeURIComponent(args.pageId)}`);
         if (!r.ok) return fromHttp(r.status, r.json);
-        const rows = (Array.isArray(r.json) ? r.json : []).map((v) => ({ versionId: v.version_id, pageType: v.pageType, updatedAt: v.updated_at?._seconds ?? null, updatedBy: v.updated_by ?? null })).sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
+        const rows2 = (Array.isArray(r.json) ? r.json : []).map((v) => ({ versionId: v.version_id, pageType: v.pageType, updatedAt: v.updated_at?._seconds ?? null, updatedBy: v.updated_by ?? null })).sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
         return ok({
           pageId: args.pageId,
-          versions: rows,
-          live: rows.find((v) => v.pageType === "live")?.versionId ?? null,
+          versions: rows2,
+          live: rows2.find((v) => v.pageType === "live")?.versionId ?? null,
           note: "The public URL serves the LIVE version; /preview/{pageId} serves the newest draft and /preview/{pageId}?version={versionId} pins one version. Restoring a version (builder) creates a NEW draft; the builder's Publish then mints a new live version and demotes the old one to draft."
         });
       }
@@ -248950,11 +253232,11 @@ var TOOLS2 = [
       }
       if (view === "settings") return ok({ funnelId: args.funnelId, settings: settingsFrom(funnel), securityHeaders: funnel.securityHeaders ?? [], cookieConsentUrl: funnel.cookieConsent ?? null });
       if (view === "lookups") {
-        const { res: lr, rows } = await readLookups(gw, args.locationId, args.funnelId);
+        const { res: lr, rows: rows2 } = await readLookups(gw, args.locationId, args.funnelId);
         if (!lr.ok) return fromHttp(lr.status, lr.json);
         return ok({
           funnelId: args.funnelId,
-          lookups: rows.map(lookupView),
+          lookups: rows2.map(lookupView),
           note: `A step or page with no row has no public URL. publishStatus null = never touched by publish/unpublish (serves live). publishStatus "unpublished" rows answer 404 (type not_found_page) or 301 (type redirect, action url). ${EXACT_CASE_NOTE}`
         });
       }
@@ -249124,10 +253406,10 @@ var TOOLS2 = [
             if (s.domainId) {
               const d = await gw.call("GET", `/funnels/domain/?locationId=${encodeURIComponent(args.locationId)}`);
               if (!d.ok) return fromHttp(d.status, d.json);
-              const list2 = d.json?.domains ?? d.json?.data ?? [];
-              const dom = (Array.isArray(list2) ? list2 : []).find((x) => (x.id ?? x._id) === s.domainId);
+              const list3 = d.json?.domains ?? d.json?.data ?? [];
+              const dom = (Array.isArray(list3) ? list3 : []).find((x) => (x.id ?? x._id) === s.domainId);
               if (!dom) {
-                plan2 = { refuse: `domainId ${s.domainId} is not a domain of this location (${(Array.isArray(list2) ? list2 : []).length} domain(s))` };
+                plan2 = { refuse: `domainId ${s.domainId} is not a domain of this location (${(Array.isArray(list3) ? list3 : []).length} domain(s))` };
                 break;
               }
               const rx = await gw.call("GET", `/funnels/lookup/redirect/regex/bulk?${new URLSearchParams({ domains: dom.url, locationId: args.locationId })}`);
@@ -249162,8 +253444,8 @@ var TOOLS2 = [
             let domainName;
             if (args.url !== void 0 && funnel.domainId) {
               const d = await gw.call("GET", `/funnels/domain/?locationId=${encodeURIComponent(args.locationId)}`);
-              const list2 = d.json?.domains ?? d.json?.data ?? [];
-              domainName = (Array.isArray(list2) ? list2 : []).find((x) => (x.id ?? x._id) === funnel.domainId)?.url;
+              const list3 = d.json?.domains ?? d.json?.data ?? [];
+              domainName = (Array.isArray(list3) ? list3 : []).find((x) => (x.id ?? x._id) === funnel.domainId)?.url;
             }
             plan2 = planUpdateStep({ funnel, stepId: args.stepId, name: args.name, url: args.url, domainName });
             break;
@@ -249199,7 +253481,7 @@ var TOOLS2 = [
               plan2 = { refuse: need("pageId") };
               break;
             }
-            const { res: lr, rows } = await readLookups(gw, args.locationId, args.funnelId);
+            const { res: lr, rows: rows2 } = await readLookups(gw, args.locationId, args.funnelId);
             if (!lr.ok) return fromHttp(lr.status, lr.json);
             let user = gw.uid ? { id: gw.uid } : null;
             if (gw.uid) {
@@ -249207,7 +253489,7 @@ var TOOLS2 = [
               const n = [u.json?.firstName ?? u.json?.first_name, u.json?.lastName ?? u.json?.last_name].filter(Boolean).join(" ").trim();
               if (n) user.name = n;
             }
-            plan2 = planPublishState({ funnel, lookups: rows, pageId: args.pageId, publish: args.op === "publish-page", redirect: args.redirect, user });
+            plan2 = planPublishState({ funnel, lookups: rows2, pageId: args.pageId, publish: args.op === "publish-page", redirect: args.redirect, user });
             break;
           }
           case "add-header":
@@ -249247,9 +253529,9 @@ var TOOLS2 = [
             break;
           }
           case "delete-funnel": {
-            const { res: lr, rows } = await readLookups(gw, args.locationId, args.funnelId);
+            const { res: lr, rows: rows2 } = await readLookups(gw, args.locationId, args.funnelId);
             if (!lr.ok) return fromHttp(lr.status, lr.json);
-            plan2 = planDeleteFunnel({ funnel, lookups: rows, expectName: args.expectName, locationId: args.locationId, userId: gw.uid });
+            plan2 = planDeleteFunnel({ funnel, lookups: rows2, expectName: args.expectName, locationId: args.locationId, userId: gw.uid });
             break;
           }
           case "split-test": {
@@ -249260,8 +253542,8 @@ var TOOLS2 = [
             let domainName;
             if ((args.action === "add-variation" || args.action === "start") && funnel.domainId) {
               const d = await gw.call("GET", `/funnels/domain/?locationId=${encodeURIComponent(args.locationId)}`);
-              const list2 = d.json?.domains ?? d.json?.data ?? [];
-              domainName = (Array.isArray(list2) ? list2 : []).find((x) => (x.id ?? x._id) === funnel.domainId)?.url;
+              const list3 = d.json?.domains ?? d.json?.data ?? [];
+              domainName = (Array.isArray(list3) ? list3 : []).find((x) => (x.id ?? x._id) === funnel.domainId)?.url;
             }
             let additionalRoutes = [];
             if (args.action === "start") {
@@ -249373,8 +253655,8 @@ var TOOLS2 = [
             let domainName;
             if (funnel.domainId) {
               const d = await gw.call("GET", `/funnels/domain/?locationId=${encodeURIComponent(args.locationId)}`);
-              const list2 = d.json?.domains ?? d.json?.data ?? [];
-              domainName = (Array.isArray(list2) ? list2 : []).find((x) => (x.id ?? x._id) === funnel.domainId)?.url;
+              const list3 = d.json?.domains ?? d.json?.data ?? [];
+              domainName = (Array.isArray(list3) ? list3 : []).find((x) => (x.id ?? x._id) === funnel.domainId)?.url;
             }
             const taken = [];
             if (domainName) {
@@ -249508,24 +253790,24 @@ var TOOLS2 = [
               deps.rereadOptions ?? {}
             );
             const s = (got.value.f?.steps ?? []).find((x) => x.id === plan2.stepId);
-            const rows = got.value.l.filter((r) => r.typeId === plan2.stepId || (s?.pages ?? []).includes(r.typeId)).map(lookupView);
-            const out = { op: "create-step", stepId: plan2.stepId, step: s ? stepView(s, 0) : null, lookups: rows };
+            const rows2 = got.value.l.filter((r) => r.typeId === plan2.stepId || (s?.pages ?? []).includes(r.typeId)).map(lookupView);
+            const out = { op: "create-step", stepId: plan2.stepId, step: s ? stepView(s, 0) : null, lookups: rows2 };
             if (!s) return withFailureData(fail(CODES.VERIFY_FAILED, "create-step answered 2xx but the step did not read back", "Re-read with get_funnel before retrying; do not create twice."), out);
-            if (!rows.length) return withFailureData(fail(CODES.VERIFY_FAILED, "the step exists but has NO lookup row, so it has no public URL", "Move its path with update-step (url) to mint the row."), out);
+            if (!rows2.length) return withFailureData(fail(CODES.VERIFY_FAILED, "the step exists but has NO lookup row, so it has no public URL", "Move its path with update-step (url) to mint the row."), out);
             return ok(out);
           }
           case "update-step": {
             const after = await fresh();
             const s = (after?.steps ?? []).find((x) => x.id === args.stepId);
-            const rows = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.stepId).map(lookupView);
+            const rows2 = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.stepId).map(lookupView);
             const nameOk = args.name === void 0 || s?.name === args.name;
-            const urlOk = args.url === void 0 || normPath(s?.url) === normPath(args.url) && rows.some((r) => r.path === normPath(args.url));
+            const urlOk = args.url === void 0 || normPath(s?.url) === normPath(args.url) && rows2.some((r) => r.path === normPath(args.url));
             let pageRecord = null;
             if (pageRename?.pageId) {
               const pr = await gw.call("GET", `/funnels/page/${encodeURIComponent(pageRename.pageId)}?locationId=${encodeURIComponent(args.locationId)}`);
               pageRecord = { pageId: pageRename.pageId, name: pr.json?.name ?? null, matches: pr.json?.name === args.name };
             }
-            const out = { op: "update-step", step: s ? stepView(s, 0) : null, lookups: rows, ...pageRename ? { pageRecord: pageRecord ?? pageRename } : {}, ...args.url !== void 0 ? { note: CACHE_NOTE } : {} };
+            const out = { op: "update-step", step: s ? stepView(s, 0) : null, lookups: rows2, ...pageRename ? { pageRecord: pageRecord ?? pageRename } : {}, ...args.url !== void 0 ? { note: CACHE_NOTE } : {} };
             if (pageRecord && !pageRecord.matches) return withFailureData(fail(CODES.VERIFY_FAILED, "the step was renamed but its page record did not read back with the new name", "Compare data.pageRecord; the builder title will show the old name."), out);
             if (!nameOk || !urlOk) return withFailureData(fail(CODES.VERIFY_FAILED, "the step did not read back as requested", "Compare data.step / data.lookups. Do not retry blindly: the path move may be cached, not failed."), out);
             return ok(out);
@@ -249548,25 +253830,25 @@ var TOOLS2 = [
           case "delete-step": {
             const after = await fresh();
             const still = (after?.steps ?? []).some((s) => s.id === args.stepId);
-            const rows = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.stepId);
-            const out = { op: "delete-step", deleted: plan2.target, stepStillPresent: still, lookupRowsLeft: rows.length };
-            if (still || rows.length) return withFailureData(fail(CODES.VERIFY_FAILED, "delete-step answered 2xx but the step or its lookup rows remain", "Re-read with get_funnel."), out);
+            const rows2 = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.stepId);
+            const out = { op: "delete-step", deleted: plan2.target, stepStillPresent: still, lookupRowsLeft: rows2.length };
+            if (still || rows2.length) return withFailureData(fail(CODES.VERIFY_FAILED, "delete-step answered 2xx but the step or its lookup rows remain", "Re-read with get_funnel."), out);
             return ok(out);
           }
           case "publish-page":
           case "unpublish-page": {
             const ids = new Set(plan2.body.lookups.map((l) => l.lookupId));
             const want = new Map(plan2.body.lookups.map((l) => [l.lookupId, l]));
-            const badOf = (rows2) => rows2.filter((r) => r.publishStatus !== want.get(r._id).publishStatus || r.type !== want.get(r._id).type);
+            const badOf = (rows3) => rows3.filter((r) => r.publishStatus !== want.get(r._id).publishStatus || r.type !== want.get(r._id).type);
             const got = await reread(
               async () => (await readLookups(gw, args.locationId, fid)).rows.filter((r) => ids.has(r._id)),
-              (rows2) => rows2.length === ids.size && !badOf(rows2).length,
+              (rows3) => rows3.length === ids.size && !badOf(rows3).length,
               deps.rereadOptions ?? {}
             );
-            const rows = got.value;
-            const bad = badOf(rows);
-            const out = { op: args.op, lookups: rows.map(lookupView), note: CACHE_NOTE };
-            if (bad.length || rows.length !== ids.size) return withFailureData(fail(CODES.VERIFY_FAILED, "the lookup rows did not read back in the requested publish state", "Compare data.lookups."), out);
+            const rows2 = got.value;
+            const bad = badOf(rows2);
+            const out = { op: args.op, lookups: rows2.map(lookupView), note: CACHE_NOTE };
+            if (bad.length || rows2.length !== ids.size) return withFailureData(fail(CODES.VERIFY_FAILED, "the lookup rows did not read back in the requested publish state", "Compare data.lookups."), out);
             return ok(out);
           }
           case "set-cookie-consent": {
@@ -249617,16 +253899,16 @@ var TOOLS2 = [
                 cache = { called: true, domain: dom.url, status: ic.status, ok: ic.ok };
               }
             }
-            const back = await reread(async () => (await readEvents(gw, args.locationId, fid)).rows, (rows2) => {
-              if (args.op === "delete-event") return !rows2.some((r2) => (r2._id ?? r2.id) === plan2.target.eventId);
+            const back = await reread(async () => (await readEvents(gw, args.locationId, fid)).rows, (rows3) => {
+              if (args.op === "delete-event") return !rows3.some((r2) => (r2._id ?? r2.id) === plan2.target.eventId);
               const b = plan2.body;
               const id2 = args.op === "edit-event" ? plan2.target.eventId : plan2.response?._id;
-              const r = rows2.find((x) => (x._id ?? x.id) === id2);
+              const r = rows3.find((x) => (x._id ?? x.id) === id2);
               return !!r && r.pixelId === b.pixelId && r.level === b.level && r.conversionEnabled === b.conversionEnabled && JSON.stringify([...r.events].sort()) === JSON.stringify([...b.events].sort()) && JSON.stringify(r.pageIds ?? []) === JSON.stringify(b.pageIds ?? []);
             }, deps.rereadOptions ?? {});
-            const rows = back.value ?? [];
+            const rows2 = back.value ?? [];
             const id = args.op === "add-event" ? plan2.response?._id : plan2.target.eventId;
-            const row = rows.find((x) => (x._id ?? x.id) === id) ?? null;
+            const row = rows2.find((x) => (x._id ?? x.id) === id) ?? null;
             const out = {
               op: args.op,
               ...plan2.target ? { target: plan2.target } : {},
@@ -249661,9 +253943,9 @@ var TOOLS2 = [
             };
             const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }), settled, deps.rereadOptions ?? {});
             const s = (got.value.f?.steps ?? []).find((x) => x.id === args.stepId);
-            const rows = got.value.l;
+            const rows2 = got.value.l;
             if (args.action === "add-variation") {
-              const row = rows.find((r) => r.typeId === plan2.variationPageId);
+              const row = rows2.find((r) => r.typeId === plan2.variationPageId);
               const out2 = {
                 op: "split-test",
                 action: "add-variation",
@@ -249680,7 +253962,7 @@ var TOOLS2 = [
               if (s?.split !== true || (s.controlTraffic ?? s.control_traffic) !== (args.controlTraffic ?? 50)) return withFailureData(fail(CODES.VERIFY_FAILED, "the split did not read back as started with the requested traffic", "Compare data.step."), out2);
               return ok(out2);
             }
-            const loserRow = rows.find((r) => r.typeId === plan2.target.archived);
+            const loserRow = rows2.find((r) => r.typeId === plan2.target.archived);
             const out = {
               op: "split-test",
               action: "declare-winner",
@@ -249702,13 +253984,13 @@ var TOOLS2 = [
             }, (x) => x.hits.length === 1 && (x.copy?.steps ?? []).length === (funnel.steps ?? []).length, deps.rereadOptions ?? {});
             const { hits, copy } = got.value;
             const copyId = hits.length === 1 ? hits[0]._id ?? hits[0].id : null;
-            const rows = copyId ? (await readLookups(gw, args.locationId, copyId)).rows : [];
+            const rows2 = copyId ? (await readLookups(gw, args.locationId, copyId)).rows : [];
             const out = {
               op: "clone-funnel",
               source: { id: fid, name: funnel.name, steps: (funnel.steps ?? []).length },
               copyId,
               copy: copy ? { name: copy.name, url: copy.url, domainId: copy.domainId || null, steps: (copy.steps ?? []).map(stepView) } : null,
-              copyLookupRows: rows.length,
+              copyLookupRows: rows2.length,
               note: CLONE_FUNNEL_NOTE
             };
             if (hits.length !== 1) return withFailureData(fail(CODES.VERIFY_FAILED, `clone answered ${w.status} but ${hits.length} documents read back with the name ${JSON.stringify(plan2.name)}`, "Do not clone again: list the location's documents (find_ghl_site list:true)."), out);
@@ -249723,13 +254005,13 @@ var TOOLS2 = [
             );
             const s = (got.value.f?.steps ?? []).find((x) => x.id === plan2.target.step.id);
             const rec = got.value.p.find((p2) => p2._id === args.pageId);
-            const rows = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.pageId).map(lookupView);
+            const rows2 = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.pageId).map(lookupView);
             const out = {
               op: "archive-page",
               archived: plan2.target,
               step: s ? stepView(s, 0) : null,
               pageRecord: rec ? { id: rec._id, name: rec.name, deleted: rec.deleted } : null,
-              pageLookupRowsLeft: rows,
+              pageLookupRowsLeft: rows2,
               note: "ARCHIVED, not deleted: restore-page brings it back, on a NEW path minted from the page name."
             };
             if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, "the page did not read back as archived (off the step, deleted:true in the page list)", "Compare data.step / data.pageRecord."), out);
@@ -249856,7 +254138,7 @@ var TOOLS2 = [
             const id = plan2.response?._id ?? plan2.response?.product?._id ?? null;
             const got = await reread(
               async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows,
-              (rows) => rows.some((r) => r._id === id),
+              (rows2) => rows2.some((r) => r._id === id),
               deps.rereadOptions ?? {}
             );
             const row = got.value.find((r) => r._id === id);
@@ -249878,8 +254160,8 @@ var TOOLS2 = [
           case "edit-step-product": {
             const got = await reread(
               async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows,
-              (rows) => {
-                const r = rows.find((x) => x._id === args.stepProductId);
+              (rows2) => {
+                const r = rows2.find((x) => x._id === args.stepProductId);
                 return !!r && (r.displayText ?? "") === plan2.body.displayText && r.bumpProduct === true === plan2.body.bumpProduct && JSON.stringify(r.quantity) === JSON.stringify(plan2.body.quantity) && (r.authorizeAmount ?? 0) === plan2.body.authorizeAmount;
               },
               deps.rereadOptions ?? {}
@@ -249893,7 +254175,7 @@ var TOOLS2 = [
           case "delete-step-product": {
             const got = await reread(
               async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows,
-              (rows) => !rows.some((r) => r._id === args.stepProductId),
+              (rows2) => !rows2.some((r) => r._id === args.stepProductId),
               deps.rereadOptions ?? {}
             );
             const out = { op: "delete-step-product", target: plan2.target, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
@@ -249932,7 +254214,7 @@ var TOOLS2 = [
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       const body2 = (r) => r.json?.data ?? r.json ?? {};
-      const pick3 = (b, ...keys) => {
+      const pick6 = (b, ...keys) => {
         for (const k of keys) if (Array.isArray(b?.[k])) return b[k];
         return Array.isArray(b) ? b : [];
       };
@@ -249944,35 +254226,35 @@ var TOOLS2 = [
           coverage.push({ check: `dangling-references:${name}`, ran: false, why: `the ${name} list answered ${r.status}` });
           return;
         }
-        known[name] = new Set(pick3(body2(r), ...keys).map((x) => x.id ?? x._id).filter(Boolean));
+        known[name] = new Set(pick6(body2(r), ...keys).map((x) => x.id ?? x._id).filter(Boolean));
         coverage.push({ check: `dangling-references:${name}`, ran: true, knownIds: known[name].size });
       };
       const LIST_PAGE = 50;
       const LIST_MAX_PAGES = 200;
       const readAll = async (url2, { pageSize, keys }) => {
-        const rows = [];
+        const rows2 = [];
         const seen = /* @__PURE__ */ new Set();
         let total = null;
         for (let page = 0; page < LIST_MAX_PAGES; page++) {
-          const r = await gw.call("GET", url2(rows.length, pageSize));
-          if (r.status !== 200) return { complete: false, rows, why: `the list answered ${r.status} on page ${page + 1}, so it was not read to the end` };
+          const r = await gw.call("GET", url2(rows2.length, pageSize));
+          if (r.status !== 200) return { complete: false, rows: rows2, why: `the list answered ${r.status} on page ${page + 1}, so it was not read to the end` };
           const b = body2(r);
           if (typeof b.total === "number") total = b.total;
-          const batch = pick3(b, ...keys);
-          if (batch.length === 0) return { complete: true, rows, pages: page };
+          const batch = pick6(b, ...keys);
+          if (batch.length === 0) return { complete: true, rows: rows2, pages: page };
           const fresh = batch.filter((x) => {
             const id = x.id ?? x._id;
             return !id || !seen.has(id);
           });
-          if (fresh.length === 0) return { complete: false, rows, why: "the paging repeated rows already read, so it did not advance" };
+          if (fresh.length === 0) return { complete: false, rows: rows2, why: "the paging repeated rows already read, so it did not advance" };
           for (const x of batch) {
             const id = x.id ?? x._id;
             if (id) seen.add(id);
           }
-          rows.push(...fresh);
-          if (total !== null && rows.length >= total) return { complete: true, rows, pages: page + 1 };
+          rows2.push(...fresh);
+          if (total !== null && rows2.length >= total) return { complete: true, rows: rows2, pages: page + 1 };
         }
-        return { complete: false, rows, why: `the list is longer than ${LIST_MAX_PAGES} pages of ${LIST_PAGE}; reading stopped` };
+        return { complete: false, rows: rows2, why: `the list is longer than ${LIST_MAX_PAGES} pages of ${LIST_PAGE}; reading stopped` };
       };
       const loadAll = async (name, url2, keys, pageSize = LIST_PAGE) => {
         const r = await readAll(url2, { pageSize, keys });
@@ -249991,7 +254273,7 @@ var TOOLS2 = [
         const pr = await gw.call("GET", `/products/?locationId=${LOCQ}&limit=100`);
         if (pr.status !== 200) coverage.push({ check: "dangling-references:storeProducts", ran: false, why: `the products list answered ${pr.status}` });
         else {
-          const prows = pick3(body2(pr), "products").map((x) => x._id ?? x.id).filter(Boolean);
+          const prows = pick6(body2(pr), "products").map((x) => x._id ?? x.id).filter(Boolean);
           if (prows.length >= 100) coverage.push({ check: "dangling-references:storeProducts", ran: false, why: "the products list came back full at 100 and has no measured paging parameter, so it may be truncated; a partial list would flag real products as dangling", knownIds: prows.length });
           else {
             known.storeProducts = new Set(prows);
@@ -250002,7 +254284,7 @@ var TOOLS2 = [
       {
         const cf = await gw.call("GET", `/funnels/custom-fonts?locationId=${encodeURIComponent(args.locationId)}`);
         if (cf.status === 200) {
-          known.customFonts = new Set(pick3(body2(cf), "data").filter((x) => x.deleted !== true).map((x) => x._id ?? x.id).filter(Boolean));
+          known.customFonts = new Set(pick6(body2(cf), "data").filter((x) => x.deleted !== true).map((x) => x._id ?? x.id).filter(Boolean));
           coverage.push({ check: "dangling-references:customFonts", ran: true, knownIds: known.customFonts.size });
         } else coverage.push({ check: "dangling-references:customFonts", ran: false, why: `the customFonts list answered ${cf.status}` });
       }
@@ -250015,7 +254297,7 @@ var TOOLS2 = [
       }
       const cv = await gw.call("GET", `/locations/${encodeURIComponent(args.locationId)}/customValues`);
       if (cv.status === 200) {
-        known.customValues = new Set(pick3(body2(cv), "customValues").map((c) => normaliseTag(c.fieldKey ?? "")).filter(Boolean));
+        known.customValues = new Set(pick6(body2(cv), "customValues").map((c) => normaliseTag(c.fieldKey ?? "")).filter(Boolean));
         coverage.push({ check: "merge-tags", ran: true, knownIds: known.customValues.size });
       } else {
         coverage.push({ check: "merge-tags", ran: false, why: `customValues answered ${cv.status}` });
@@ -250124,7 +254406,7 @@ var TOOLS2 = [
             sweepFailed++;
             continue;
           }
-          rowsByFunnel.set(d._id, pick3(body2(r), "lookups", "data").filter((x) => !x.deleted));
+          rowsByFunnel.set(d._id, pick6(body2(r), "lookups", "data").filter((x) => !x.deleted));
           swept++;
         }
       }
@@ -250165,7 +254447,7 @@ var TOOLS2 = [
       let rendered = 0;
       if (args.includeRender) {
         const dres = await gw.call("GET", `/funnels/domain/?locationId=${encodeURIComponent(args.locationId)}`);
-        const domains = new Map(pick3(body2(dres), "domains").map((d) => [d.id ?? d._id, d.url]));
+        const domains = new Map(pick6(body2(dres), "domains").map((d) => [d.id ?? d._id, d.url]));
         const pageOwner = /* @__PURE__ */ new Map();
         for (const d of docs) for (const st of d.steps ?? []) for (const pid of st.pages ?? []) pageOwner.set(pid, { doc: d, step: st });
         let noDomain = 0, noRoute = 0, cacheHits = 0;
@@ -250253,7 +254535,9 @@ var TOOLS2 = [
   ...makeCalendarTools({ describe: describe3, schema, guard }),
   ...makeBrandKitTools({ describe: describe3, schema, guard }),
   ...makeBlogTools({ describe: describe3, schema, guard }),
-  ...makePlatformTools({ describe: describe3, schema, guard })
+  ...makePlatformTools({ describe: describe3, schema, guard }),
+  ...makeMarketplaceTools({ describe: describe3, schema, guard }),
+  ...makeConversationTools({ describe: describe3, schema, guard })
 ];
 function registerTools(server2, deps, tools = TOOLS2) {
   for (const t of tools) {
@@ -250345,7 +254629,7 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 import { renameSync, writeFileSync as writeFileSync3, chmodSync, existsSync as existsSync5, readFileSync as readFileSync5 } from "node:fs";
 import { dirname as dirname4, join as join5 } from "node:path";
-var BACKEND7 = "https://backend.leadconnectorhq.com";
+var BACKEND9 = "https://backend.leadconnectorhq.com";
 var REFRESH_PATH = "/oauth/2/login/current";
 var EXCHANGE_PATH = "/oauth/2/login/token";
 var FIREBASE_KEY_ENV = "GHL_INTERNAL_FIREBASE_KEY";
@@ -250389,14 +254673,14 @@ function formatTokenFile({ bearer, tokenId, firebaseKey, refreshToken }) {
   return `${lines.join("\n")}
 `;
 }
-async function fetchLoginCurrent({ jwt: jwt2, fetchImpl = fetch, base = BACKEND7 }) {
+async function fetchLoginCurrent({ jwt: jwt2, fetchImpl = fetch, base = BACKEND9 }) {
   const res = await fetchImpl(`${base}${REFRESH_PATH}`, { method: "GET", headers: { ...STD_HEADERS, authorization: `Bearer ${jwt2}` } });
   if (res.status !== 200) throw fail2(`refresh endpoint returned ${res.status}`);
   const body2 = await res.json().catch(() => null);
   if (!looksJwt(body2?.authToken)) throw fail2("refresh response carried no usable authToken");
   return body2;
 }
-async function renewCredentials({ jwt: jwt2, fetchImpl = fetch, firebaseKey = null, base = BACKEND7 }) {
+async function renewCredentials({ jwt: jwt2, fetchImpl = fetch, firebaseKey = null, base = BACKEND9 }) {
   const body2 = await fetchLoginCurrent({ jwt: jwt2, fetchImpl, base });
   const warnings = [];
   let tokenId = null;
@@ -250430,7 +254714,7 @@ async function renewCredentials({ jwt: jwt2, fetchImpl = fetch, firebaseKey = nu
     warnings
   };
 }
-async function exchangeRefreshToken({ refreshToken, fetchImpl = fetch, base = BACKEND7 }) {
+async function exchangeRefreshToken({ refreshToken, fetchImpl = fetch, base = BACKEND9 }) {
   const res = await fetchImpl(`${base}${EXCHANGE_PATH}`, {
     method: "POST",
     headers: { ...STD_HEADERS, "content-type": "application/json", "refresh-token": refreshToken },

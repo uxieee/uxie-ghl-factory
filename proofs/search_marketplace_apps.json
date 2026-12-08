@@ -1,0 +1,34 @@
+{
+  "tool": "search_marketplace_apps",
+  "surfaces": [
+    "marketplace-apps"
+  ],
+  "runs": [
+    {
+      "at": "2026-12-02",
+      "result": "pass",
+      "how": "manual",
+      "evidence": [
+        "commit:77017001e9e6be97512852403c4883e5653e1918"
+      ],
+      "location": "…zn6B"
+    }
+  ],
+  "depends": {
+    "hashedAt": "2026-12-02",
+    "endpoints": {
+      "GET https://backend.leadconnectorhq.com /locations/{}": "4875e8df14204f712f16f6ad95332c1e2ba7cea66195934526d61ead4a8eac53",
+      "GET https://backend.leadconnectorhq.com /marketplace/app/businesses": "d1e957ac4ea81e9c98243db33d07f62debb43961ae7f40beb12326c5880a6462",
+      "GET https://backend.leadconnectorhq.com /marketplace/public/categories": "f9471514808a43d6915e6afd70ea60c2a0bf854e8f154556180b4a216885d160",
+      "GET https://backend.leadconnectorhq.com /oauth/integration": "761acaa543015c06f150c97d34608d1a0a99441f046c89881d3506766e496191"
+    },
+    "builds": {
+      "integrationsApp": 195,
+      "marketplaceApp": 194
+    },
+    "code": {
+      "plugins/uxie-ghl-factory/mcp-internal/core/marketplace-tools.mjs#search_marketplace_apps": "f05ccc4655e6e7424e38fca566285f1e5afe0a88e7b8d9a6c9ac2cf087e3d648",
+      "plugins/uxie-ghl-factory/mcp-internal/core/errors.mjs": "47044d66661150a4ba4f29bc27e4bd139ad809f8bd3aa73fa3d6bd4684414502"
+    }
+  }
+}

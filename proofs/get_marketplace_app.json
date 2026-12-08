@@ -1,0 +1,37 @@
+{
+  "tool": "get_marketplace_app",
+  "surfaces": [
+    "marketplace-apps"
+  ],
+  "runs": [
+    {
+      "at": "2026-12-02",
+      "result": "pass",
+      "how": "manual",
+      "evidence": [
+        "commit:77017001e9e6be97512852403c4883e5653e1918"
+      ],
+      "location": "…zn6B"
+    }
+  ],
+  "depends": {
+    "hashedAt": "2026-12-02",
+    "endpoints": {
+      "GET https://backend.leadconnectorhq.com /marketplace/app/versions": "0280807eadf1507f14d887e3cd7b0aeb60203bd64aa4db832a7ab93b79b3cbf6",
+      "GET https://backend.leadconnectorhq.com /marketplace/app/{}/rating": "504d4409ff7b88cb4a6ebc5772717bab339e3f8bf9950b16202819c999a81460",
+      "GET https://backend.leadconnectorhq.com /marketplace/app/{}/review-summary/vote": "c74fe4dd46d836ec879ce727169a9516294c051088a8347f64dd1c14354ed957",
+      "GET https://backend.leadconnectorhq.com /marketplace/app/{}/versions/latest": "230d37e2c3d36c747b6a07dafbaae52267f76262dd2184b2c33a6f7366971fd5",
+      "GET https://backend.leadconnectorhq.com /marketplace/public/app/{}": "43291afed88712ff8b72f1ae23c5d411131c25bc5535b84d81a6ad9325471ab7",
+      "GET https://backend.leadconnectorhq.com /marketplace/public/app/{}/payment-plans": "942d1e8d62aa20e113c326cb9aa6d987827769de1688c9d6e67c015723a9f205",
+      "GET https://backend.leadconnectorhq.com /oauth/static/scopes": "7dfa6505c7f24b4f5e2075b5f340e3d4cade0b866e45cace99f6b7297704c19a"
+    },
+    "builds": {
+      "integrationsApp": 195,
+      "marketplaceApp": 194
+    },
+    "code": {
+      "plugins/uxie-ghl-factory/mcp-internal/core/marketplace-tools.mjs#get_marketplace_app": "436d5a53c2ac7eb59e1b3a4234b68e5f045188cca6e54ec5248791a0b191ca1b",
+      "plugins/uxie-ghl-factory/mcp-internal/core/errors.mjs": "47044d66661150a4ba4f29bc27e4bd139ad809f8bd3aa73fa3d6bd4684414502"
+    }
+  }
+}

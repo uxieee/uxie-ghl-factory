@@ -1,0 +1,37 @@
+{
+  "tool": "read_conversation_settings",
+  "surfaces": [
+    "conversations"
+  ],
+  "runs": [
+    {
+      "at": "2026-12-08",
+      "result": "pass",
+      "how": "manual",
+      "evidence": [
+        "commit:c90ac7ebcb6a57dbefe001ac448eb60f69144388"
+      ]
+    }
+  ],
+  "depends": {
+    "hashedAt": "2026-12-08",
+    "endpoints": {
+      "GET https://backend.leadconnectorhq.com /conversations/manual-actions/{}/search": "e16bb45fa983776a03bbd2f606f8ff18e47601d01b08d43fab2275518a0f94fc",
+      "GET https://backend.leadconnectorhq.com /conversations/messages/{}/sms/usage": "d7f0d4a9a74d0960445cce63a3c19c77773b035423ff619fb61286ed1c0a4232",
+      "GET https://backend.leadconnectorhq.com /conversations/preferences/custom-subtypes": "116744f5b8fc10a48b320693c7907c4ef53cb5c435d8f2c9648469f315c5624a",
+      "GET https://backend.leadconnectorhq.com /conversations/sla-settings/{}": "0550a3d668ad12e3893ac40bf5aad21153d36c029e4243f6d16929b0af399032",
+      "GET https://services.leadconnectorhq.com /conversations/filters/custom-views": "9f68acf250d775f569789e1322624170639ae7b35a2b941fa48781101193e169",
+      "GET https://services.leadconnectorhq.com /conversations/manual-actions/{}/search": "19814a6a4c1166031097e9c8be838c17c0c21cc43a21a3297037f8696c1f5559"
+    },
+    "builds": {
+      "conversationsApp": 2196,
+      "conversationsUtilitiesApp": 3242,
+      "conversationsV2App": 3242,
+      "snippetsApp": 1074
+    },
+    "code": {
+      "plugins/uxie-ghl-factory/mcp-internal/core/conversations-tools.mjs#read_conversation_settings": "881056cd7066a3f8ee6577c329379e70a1f7fa47d4e3f56218e1d2097c38f188",
+      "plugins/uxie-ghl-factory/mcp-internal/core/errors.mjs": "47044d66661150a4ba4f29bc27e4bd139ad809f8bd3aa73fa3d6bd4684414502"
+    }
+  }
+}

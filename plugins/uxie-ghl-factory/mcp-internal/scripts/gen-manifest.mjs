@@ -1,5 +1,6 @@
 // SERVER:scripts/gen-manifest.mjs — emits capability-manifest.json: the exact {tool,method,path}
-// triples the docs repo's coverage checker verifies against the capability matrix.
+// triples the docs repo's coverage checker verifies against the capability matrix, plus `origin` on a
+// capability that declares one (the catalogue builder needs it: bl-1433).
 //
 // It is COMPILED FROM source (`TOOLS`) and never read back the other way. A manifest that could
 // redefine policy would let a checked-in file widen the served surface with no test and no
@@ -21,7 +22,7 @@ const ROOT = resolve(HERE, '..');
 export const MANIFEST_PATH = resolve(ROOT, 'capability-manifest.json');
 
 export function buildCapabilityManifest(tools = TOOLS) {
-  return tools.flatMap((t) => t.capabilities.map((c) => ({ tool: t.name, method: c.method, path: c.path })));
+  return tools.flatMap((t) => t.capabilities.map((c) => ({ tool: t.name, method: c.method, path: c.path, ...(c.origin ? { origin: c.origin } : {}) })));
 }
 
 // Only write when run directly. `npm run manifest` regenerates the artefact; importing this

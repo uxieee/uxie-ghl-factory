@@ -1,7 +1,7 @@
 {
-  "generated": "2026-11-30",
+  "generated": "2026-12-08",
   "note": "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path — not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-  "count": 1880,
+  "count": 1956,
   "endpoints": [
     {
       "id": "forms--get-widget-form",
@@ -1992,45 +1992,6 @@
       }
     },
     {
-      "id": "typed--list_blog_taxonomy--blogs-authors",
-      "method": "GET",
-      "url": "https://backend.leadconnectorhq.com/blogs/authors",
-      "path": "/blogs/authors",
-      "origin": "https://backend.leadconnectorhq.com",
-      "rail": "workflow",
-      "kind": "read",
-      "reach": "proven",
-      "coveredBy": [
-        "delete_blog_taxonomy",
-        "list_blog_taxonomy",
-        "upsert_blog_taxonomy"
-      ],
-      "rawCallable": true,
-      "transport": "json",
-      "responseMode": "json",
-      "extraHeaders": [],
-      "operation": null,
-      "service": "list_blog_taxonomy",
-      "tree": "typed-tool",
-      "pathParams": [],
-      "query": [],
-      "body": null,
-      "returns": null,
-      "confidence": {
-        "path": "proven",
-        "query": "none-observed",
-        "body": "unresolved",
-        "returns": "unresolved"
-      },
-      "sources": [
-        "capability-manifest.json (list_blog_taxonomy, upsert_blog_taxonomy, delete_blog_taxonomy)"
-      ],
-      "publicEquivalent": [
-        "blogs-v3__get-all-blog-authors-by-location",
-        "blogs__get-all-blog-authors-by-location"
-      ]
-    },
-    {
       "id": "funnels--blogs-authors",
       "method": "POST",
       "url": "https://backend.leadconnectorhq.com/blogs/authors",
@@ -2059,189 +2020,6 @@
         "body": "unresolved",
         "returns": "unresolved"
       }
-    },
-    {
-      "id": "typed--delete_blog_taxonomy--blogs-authors",
-      "method": "DELETE",
-      "url": "https://backend.leadconnectorhq.com/blogs/authors/{id}",
-      "path": "/blogs/authors/{id}",
-      "origin": "https://backend.leadconnectorhq.com",
-      "rail": "workflow",
-      "kind": "destructive",
-      "reach": "proven",
-      "coveredBy": [
-        "delete_blog_taxonomy"
-      ],
-      "rawCallable": true,
-      "transport": "json",
-      "responseMode": "json",
-      "extraHeaders": [],
-      "operation": null,
-      "service": "delete_blog_taxonomy",
-      "tree": "typed-tool",
-      "pathParams": [
-        {
-          "name": "id"
-        }
-      ],
-      "query": [],
-      "body": null,
-      "returns": null,
-      "confidence": {
-        "path": "proven",
-        "query": "none-observed",
-        "body": "unresolved",
-        "returns": "unresolved"
-      },
-      "sources": [
-        "capability-manifest.json (delete_blog_taxonomy)"
-      ]
-    },
-    {
-      "id": "typed--upsert_blog_taxonomy--blogs-authors",
-      "method": "PUT",
-      "url": "https://backend.leadconnectorhq.com/blogs/authors/{id}",
-      "path": "/blogs/authors/{id}",
-      "origin": "https://backend.leadconnectorhq.com",
-      "rail": "workflow",
-      "kind": "write",
-      "reach": "proven",
-      "coveredBy": [
-        "upsert_blog_taxonomy"
-      ],
-      "rawCallable": true,
-      "transport": "json",
-      "responseMode": "json",
-      "extraHeaders": [],
-      "operation": null,
-      "service": "upsert_blog_taxonomy",
-      "tree": "typed-tool",
-      "pathParams": [
-        {
-          "name": "id"
-        }
-      ],
-      "query": [],
-      "body": null,
-      "returns": null,
-      "confidence": {
-        "path": "proven",
-        "query": "none-observed",
-        "body": "unresolved",
-        "returns": "unresolved"
-      },
-      "sources": [
-        "capability-manifest.json (upsert_blog_taxonomy)"
-      ]
-    },
-    {
-      "id": "typed--upsert_blog_taxonomy--authors-update-canonical",
-      "method": "POST",
-      "url": "https://backend.leadconnectorhq.com/blogs/authors/update-canonical",
-      "path": "/blogs/authors/update-canonical",
-      "origin": "https://backend.leadconnectorhq.com",
-      "rail": "workflow",
-      "kind": "write",
-      "reach": "proven",
-      "coveredBy": [
-        "upsert_blog_taxonomy"
-      ],
-      "rawCallable": true,
-      "transport": "json",
-      "responseMode": "json",
-      "extraHeaders": [],
-      "operation": null,
-      "service": "upsert_blog_taxonomy",
-      "tree": "typed-tool",
-      "pathParams": [],
-      "query": [],
-      "body": null,
-      "returns": null,
-      "confidence": {
-        "path": "proven",
-        "query": "none-observed",
-        "body": "unresolved",
-        "returns": "unresolved"
-      },
-      "sources": [
-        "capability-manifest.json (upsert_blog_taxonomy)"
-      ]
-    },
-    {
-      "id": "typed--list_blog_taxonomy--blogs-categories",
-      "method": "GET",
-      "url": "https://backend.leadconnectorhq.com/blogs/categories",
-      "path": "/blogs/categories",
-      "origin": "https://backend.leadconnectorhq.com",
-      "rail": "workflow",
-      "kind": "read",
-      "reach": "proven",
-      "coveredBy": [
-        "delete_blog_taxonomy",
-        "list_blog_taxonomy",
-        "upsert_blog_taxonomy"
-      ],
-      "rawCallable": true,
-      "transport": "json",
-      "responseMode": "json",
-      "extraHeaders": [],
-      "operation": null,
-      "service": "list_blog_taxonomy",
-      "tree": "typed-tool",
-      "pathParams": [],
-      "query": [],
-      "body": null,
-      "returns": null,
-      "confidence": {
-        "path": "proven",
-        "query": "none-observed",
-        "body": "unresolved",
-        "returns": "unresolved"
-      },
-      "sources": [
-        "capability-manifest.json (list_blog_taxonomy, upsert_blog_taxonomy, delete_blog_taxonomy)"
-      ],
-      "publicEquivalent": [
-        "blogs-v3__get-all-categories-by-location",
-        "blogs__get-all-categories-by-location"
-      ]
-    },
-    {
-      "id": "typed--delete_blog_taxonomy--blogs-categories",
-      "method": "DELETE",
-      "url": "https://backend.leadconnectorhq.com/blogs/categories/{id}",
-      "path": "/blogs/categories/{id}",
-      "origin": "https://backend.leadconnectorhq.com",
-      "rail": "workflow",
-      "kind": "destructive",
-      "reach": "proven",
-      "coveredBy": [
-        "delete_blog_taxonomy"
-      ],
-      "rawCallable": true,
-      "transport": "json",
-      "responseMode": "json",
-      "extraHeaders": [],
-      "operation": null,
-      "service": "delete_blog_taxonomy",
-      "tree": "typed-tool",
-      "pathParams": [
-        {
-          "name": "id"
-        }
-      ],
-      "query": [],
-      "body": null,
-      "returns": null,
-      "confidence": {
-        "path": "proven",
-        "query": "none-observed",
-        "body": "unresolved",
-        "returns": "unresolved"
-      },
-      "sources": [
-        "capability-manifest.json (delete_blog_taxonomy)"
-      ]
     },
     {
       "id": "blogs--blogs-categories",
@@ -2274,76 +2052,6 @@
         "body": "unresolved",
         "returns": "unresolved"
       }
-    },
-    {
-      "id": "typed--upsert_blog_taxonomy--blogs-categories",
-      "method": "PUT",
-      "url": "https://backend.leadconnectorhq.com/blogs/categories/{id}",
-      "path": "/blogs/categories/{id}",
-      "origin": "https://backend.leadconnectorhq.com",
-      "rail": "workflow",
-      "kind": "write",
-      "reach": "proven",
-      "coveredBy": [
-        "upsert_blog_taxonomy"
-      ],
-      "rawCallable": true,
-      "transport": "json",
-      "responseMode": "json",
-      "extraHeaders": [],
-      "operation": null,
-      "service": "upsert_blog_taxonomy",
-      "tree": "typed-tool",
-      "pathParams": [
-        {
-          "name": "id"
-        }
-      ],
-      "query": [],
-      "body": null,
-      "returns": null,
-      "confidence": {
-        "path": "proven",
-        "query": "none-observed",
-        "body": "unresolved",
-        "returns": "unresolved"
-      },
-      "sources": [
-        "capability-manifest.json (upsert_blog_taxonomy)"
-      ]
-    },
-    {
-      "id": "typed--upsert_blog_taxonomy--categories-update-canonical",
-      "method": "POST",
-      "url": "https://backend.leadconnectorhq.com/blogs/categories/update-canonical",
-      "path": "/blogs/categories/update-canonical",
-      "origin": "https://backend.leadconnectorhq.com",
-      "rail": "workflow",
-      "kind": "write",
-      "reach": "proven",
-      "coveredBy": [
-        "upsert_blog_taxonomy"
-      ],
-      "rawCallable": true,
-      "transport": "json",
-      "responseMode": "json",
-      "extraHeaders": [],
-      "operation": null,
-      "service": "upsert_blog_taxonomy",
-      "tree": "typed-tool",
-      "pathParams": [],
-      "query": [],
-      "body": null,
-      "returns": null,
-      "confidence": {
-        "path": "proven",
-        "query": "none-observed",
-        "body": "unresolved",
-        "returns": "unresolved"
-      },
-      "sources": [
-        "capability-manifest.json (upsert_blog_taxonomy)"
-      ]
     },
     {
       "id": "funnels--blogs-posts",
@@ -2578,46 +2286,6 @@
         "body": "unresolved",
         "returns": "unresolved"
       }
-    },
-    {
-      "id": "typed--set_custom_font_fallback--brand-boards-custom-fonts",
-      "method": "PATCH",
-      "url": "https://backend.leadconnectorhq.com/brand-boards/custom-fonts/{locationId}/{fontId}",
-      "path": "/brand-boards/custom-fonts/{locationId}/{fontId}",
-      "origin": "https://backend.leadconnectorhq.com",
-      "rail": "workflow",
-      "kind": "write",
-      "reach": "proven",
-      "coveredBy": [
-        "set_custom_font_fallback"
-      ],
-      "rawCallable": true,
-      "transport": "json",
-      "responseMode": "json",
-      "extraHeaders": [],
-      "operation": null,
-      "service": "set_custom_font_fallback",
-      "tree": "typed-tool",
-      "pathParams": [
-        {
-          "name": "locationId"
-        },
-        {
-          "name": "fontId"
-        }
-      ],
-      "query": [],
-      "body": null,
-      "returns": null,
-      "confidence": {
-        "path": "proven",
-        "query": "none-observed",
-        "body": "unresolved",
-        "returns": "unresolved"
-      },
-      "sources": [
-        "capability-manifest.json (set_custom_font_fallback)"
-      ]
     },
     {
       "id": "typed--list_account_entities--businesses",
@@ -6538,7 +6206,9 @@
       "rail": "workflow",
       "kind": "read",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "read_conversation_settings"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -6559,6 +6229,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
       }
     },
     {
@@ -6594,6 +6269,84 @@
       ]
     },
     {
+      "id": "conversations--sms-usage",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/conversations/messages/{locationId}/sms/usage",
+      "path": "/conversations/messages/{locationId}/sms/usage",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "read_conversation_settings"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
+      }
+    },
+    {
+      "id": "conversations--sms-usage-put",
+      "method": "PUT",
+      "url": "https://backend.leadconnectorhq.com/conversations/messages/{locationId}/sms/usage",
+      "path": "/conversations/messages/{locationId}/sms/usage",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [
+        {
+          "name": "newLimit",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
       "id": "conversation-message-service--get-message-by-id",
       "method": "GET",
       "url": "https://backend.leadconnectorhq.com/conversations/messages/{messageId}",
@@ -6612,7 +6365,7 @@
         "Version"
       ],
       "operation": "getMessageById",
-      "service": null,
+      "service": "conversations",
       "tree": "workflow-builder",
       "pathParams": [
         {
@@ -6678,7 +6431,9 @@
       "rail": "workflow",
       "kind": "read",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "read_conversation_settings"
+      ],
       "rawCallable": false,
       "transport": "json",
       "responseMode": "json",
@@ -6687,7 +6442,7 @@
         "location-id"
       ],
       "operation": "getPreferenceSubTypes",
-      "service": null,
+      "service": "conversations",
       "tree": "workflow-builder",
       "pathParams": [],
       "query": [
@@ -6708,6 +6463,91 @@
       },
       "publicEquivalent": [
         "conversations__get-all-custom-subtypes"
+      ],
+      "railDecision": {
+        "product": "conversations",
+        "job": "read",
+        "decision": "undecided"
+      }
+    },
+    {
+      "id": "conversations--preferences-custom-subtypes-post",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/conversations/preferences/custom-subtypes",
+      "path": "/conversations/preferences/custom-subtypes",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "conversations__create-custom-subtype"
+      ]
+    },
+    {
+      "id": "conversations--preferences-custom-subtypes-put",
+      "method": "PUT",
+      "url": "https://backend.leadconnectorhq.com/conversations/preferences/custom-subtypes/{subtypeId}",
+      "path": "/conversations/preferences/custom-subtypes/{subtypeId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "subtypeId"
+        }
+      ],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "conversations__update-custom-subtype"
       ]
     },
     {
@@ -6765,7 +6605,7 @@
         "Version"
       ],
       "operation": "getTikTokPosts",
-      "service": null,
+      "service": "conversations",
       "tree": "workflow-builder",
       "pathParams": [],
       "query": [
@@ -6826,7 +6666,7 @@
         "Version"
       ],
       "operation": "getTikTokPostById",
-      "service": null,
+      "service": "conversations",
       "tree": "workflow-builder",
       "pathParams": [
         {
@@ -6858,6 +6698,112 @@
         "query": "resolved",
         "body": "resolved",
         "returns": "none-observed"
+      }
+    },
+    {
+      "id": "conversations--conversations-sla-settings",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/conversations/sla-settings/{locationId}",
+      "path": "/conversations/sla-settings/{locationId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "read_conversation_settings"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
+      }
+    },
+    {
+      "id": "conversations--conversations-sla-settings-put",
+      "aka": [
+        "/conversations/sla-settings/{settingsId}"
+      ],
+      "method": "PUT",
+      "url": "https://backend.leadconnectorhq.com/conversations/sla-settings/{locationId}",
+      "path": "/conversations/sla-settings/{locationId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "conversations--sla-settings-inbox-sla-status",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/conversations/sla-settings/{locationId}/inbox-sla-status",
+      "path": "/conversations/sla-settings/{locationId}/inbox-sla-status",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
       }
     },
     {
@@ -17558,12 +17504,17 @@
         "create_funnel",
         "create_snapshot",
         "edit_funnel",
+        "get_agency_marketplace",
         "get_location",
         "get_snapshot_contents",
+        "get_snapshot_loads",
         "get_snapshot_manifest",
+        "list_installed_apps",
         "list_snapshots",
+        "manage_snapshot",
         "push_snapshot",
         "refresh_snapshot",
+        "search_marketplace_apps",
         "set_location_calendar_language",
         "update_location"
       ],
@@ -18703,47 +18654,6 @@
       }
     },
     {
-      "id": "typed--get_location--locations-timezones",
-      "method": "GET",
-      "url": "https://backend.leadconnectorhq.com/locations/{locationId}/timezones",
-      "path": "/locations/{locationId}/timezones",
-      "origin": "https://backend.leadconnectorhq.com",
-      "rail": "workflow",
-      "kind": "read",
-      "reach": "proven",
-      "coveredBy": [
-        "get_location"
-      ],
-      "rawCallable": true,
-      "transport": "json",
-      "responseMode": "json",
-      "extraHeaders": [],
-      "operation": null,
-      "service": "get_location",
-      "tree": "typed-tool",
-      "pathParams": [
-        {
-          "name": "locationId"
-        }
-      ],
-      "query": [],
-      "body": null,
-      "returns": null,
-      "confidence": {
-        "path": "proven",
-        "query": "none-observed",
-        "body": "unresolved",
-        "returns": "unresolved"
-      },
-      "sources": [
-        "capability-manifest.json (get_location)"
-      ],
-      "publicEquivalent": [
-        "locations-v3__get-timezones",
-        "locations__get-timezones"
-      ]
-    },
-    {
       "id": "locations-service--search-locations",
       "method": "GET",
       "url": "https://backend.leadconnectorhq.com/locations/search",
@@ -18935,6 +18845,74 @@
       }
     },
     {
+      "id": "marketplace-apps--app-rating",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/marketplace/app/{appId}/rating",
+      "path": "/marketplace/app/{appId}/rating",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_marketplace_app"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "marketplace-apps",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "appId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "marketplace-apps--review-summary-vote",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/marketplace/app/{appId}/review-summary/vote",
+      "path": "/marketplace/app/{appId}/review-summary/vote",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_marketplace_app"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "marketplace-apps",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "appId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
       "id": "backend--fetch-live-version-id",
       "method": "GET",
       "url": "https://backend.leadconnectorhq.com/marketplace/app/{appId}/versions/latest",
@@ -18943,13 +18921,15 @@
       "rail": "workflow",
       "kind": "read",
       "reach": "proven",
-      "coveredBy": [],
+      "coveredBy": [
+        "get_marketplace_app"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
       "extraHeaders": [],
       "operation": "fetchLiveVersionId",
-      "service": "ai-agents",
+      "service": null,
       "tree": "workflow-builder",
       "pathParams": [
         {
@@ -18971,6 +18951,36 @@
         "query": "resolved",
         "body": "none-observed",
         "returns": "none-observed"
+      }
+    },
+    {
+      "id": "marketplace-apps--app-businesses",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/marketplace/app/businesses",
+      "path": "/marketplace/app/businesses",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "search_marketplace_apps"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "marketplace-apps",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
       }
     },
     {
@@ -19016,7 +19026,7 @@
       "responseMode": "json",
       "extraHeaders": [],
       "operation": "fetchIntegrationDetails",
-      "service": "ai-agents",
+      "service": null,
       "tree": "workflow-builder",
       "pathParams": [],
       "query": [
@@ -19058,6 +19068,36 @@
       "extraHeaders": [],
       "operation": null,
       "service": "ai-agents",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "marketplace-apps--app-versions",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/marketplace/app/versions",
+      "path": "/marketplace/app/versions",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_marketplace_app"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "marketplace-apps",
       "tree": "documented",
       "pathParams": [],
       "query": [],
@@ -19145,6 +19185,66 @@
       }
     },
     {
+      "id": "marketplace-apps--dashboard-filters",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/marketplace/billing/earnings/dashboard/filters/",
+      "path": "/marketplace/billing/earnings/dashboard/filters/",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_agency_marketplace"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "marketplace-apps",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "marketplace-apps--dashboard-summary",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/marketplace/billing/earnings/dashboard/summary",
+      "path": "/marketplace/billing/earnings/dashboard/summary",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_agency_marketplace"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "marketplace-apps",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
       "id": "ai-agents--trial-status",
       "method": "POST",
       "url": "https://backend.leadconnectorhq.com/marketplace/billing/trial/status",
@@ -19188,7 +19288,7 @@
       "responseMode": "json",
       "extraHeaders": [],
       "operation": "fetchBillingUsage",
-      "service": "ai-agents",
+      "service": null,
       "tree": "workflow-builder",
       "pathParams": [],
       "query": [],
@@ -19216,7 +19316,7 @@
       "responseMode": "json",
       "extraHeaders": [],
       "operation": "getAllCategoriesMarketplaceApps",
-      "service": "ai-agents",
+      "service": null,
       "tree": "workflow-builder",
       "pathParams": [],
       "query": [
@@ -19257,7 +19357,7 @@
       "responseMode": "json",
       "extraHeaders": [],
       "operation": "listMarketplaceOauthApps",
-      "service": "ai-agents",
+      "service": null,
       "tree": "workflow-builder",
       "pathParams": [],
       "query": [],
@@ -19289,7 +19389,7 @@
       "responseMode": "json",
       "extraHeaders": [],
       "operation": "getMarketplaceApps",
-      "service": "ai-agents",
+      "service": null,
       "tree": "workflow-builder",
       "pathParams": [],
       "query": [
@@ -19345,7 +19445,9 @@
       "provenFor": [
         "agency-admin-bearer"
       ],
-      "coveredBy": [],
+      "coveredBy": [
+        "list_private_integrations"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -19388,6 +19490,172 @@
       "pathParams": [
         {
           "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "marketplace-apps--public-app",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/marketplace/public/app/{appId}",
+      "path": "/marketplace/public/app/{appId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_marketplace_app"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "marketplace-apps",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "appId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "marketplace-apps--app-payment-plans",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/marketplace/public/app/{appId}/payment-plans",
+      "path": "/marketplace/public/app/{appId}/payment-plans",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_marketplace_app"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "marketplace-apps",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "appId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "marketplace-apps--public-categories",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/marketplace/public/categories",
+      "path": "/marketplace/public/categories",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "search_marketplace_apps"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "marketplace-apps",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "marketplace-apps--marketplace-whitelabel",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/marketplace/whitelabel/{companyId}",
+      "path": "/marketplace/whitelabel/{companyId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_agency_marketplace"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "marketplace-apps",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "companyId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "marketplace-apps--whitelabel-apps",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/marketplace/whitelabel/{companyId}/apps",
+      "path": "/marketplace/whitelabel/{companyId}/apps",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_agency_marketplace"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "marketplace-apps",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "companyId"
         }
       ],
       "query": [],
@@ -21822,6 +22090,36 @@
       }
     },
     {
+      "id": "marketplace-apps--oauth-integration",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/oauth/integration",
+      "path": "/oauth/integration",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "search_marketplace_apps"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "marketplace-apps",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
       "id": "ai-agents--locations-mcp-apps-get",
       "method": "GET",
       "url": "https://backend.leadconnectorhq.com/oauth/locations/{locationId}/mcp-apps",
@@ -21854,6 +22152,34 @@
       }
     },
     {
+      "id": "marketplace-apps--public-integration",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/oauth/public/integration",
+      "path": "/oauth/public/integration",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "marketplace-apps",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
       "id": "platform--static-scopes",
       "method": "GET",
       "url": "https://backend.leadconnectorhq.com/oauth/static/scopes",
@@ -21865,7 +22191,9 @@
       "provenFor": [
         "agency-admin-bearer"
       ],
-      "coveredBy": [],
+      "coveredBy": [
+        "get_marketplace_app"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -21919,6 +22247,36 @@
           "name": "uid"
         }
       ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "marketplace-apps--v2-integration",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/oauth/v2/integration",
+      "path": "/oauth/v2/integration",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "list_installed_apps"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "marketplace-apps",
+      "tree": "documented",
+      "pathParams": [],
       "query": [],
       "body": null,
       "returns": null,
@@ -23820,6 +24178,43 @@
       ]
     },
     {
+      "id": "typed--set_convai_outbound--v2-location",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/phone-system/numbers/v2/location/{locationId}",
+      "path": "/phone-system/numbers/v2/location/{locationId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "set_convai_outbound"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "set_convai_outbound",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (set_convai_outbound)"
+      ]
+    },
+    {
       "id": "phone-system-service--get-location-transcription-status",
       "method": "GET",
       "url": "https://backend.leadconnectorhq.com/phone-system/twilio-accounts",
@@ -25406,6 +25801,47 @@
       }
     },
     {
+      "id": "platform--snapshots-appengine-snapshot",
+      "method": "DELETE",
+      "url": "https://backend.leadconnectorhq.com/snapshots-appengine/snapshot/{snapshotId}",
+      "path": "/snapshots-appengine/snapshot/{snapshotId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "destructive",
+      "reach": "source-only",
+      "coveredBy": [
+        "manage_snapshot"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "platform",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "snapshotId"
+        }
+      ],
+      "query": [
+        {
+          "name": "companyId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
       "id": "platform--snapshot-conflicts",
       "method": "POST",
       "url": "https://backend.leadconnectorhq.com/snapshots-appengine/snapshot/{snapshotId}/conflicts",
@@ -25456,6 +25892,7 @@
       "reach": "proven",
       "coveredBy": [
         "create_snapshot",
+        "manage_snapshot",
         "push_snapshot"
       ],
       "rawCallable": true,
@@ -25502,7 +25939,9 @@
       "rail": "workflow",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "manage_snapshot"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -25622,7 +26061,9 @@
       "kind": "read",
       "note": "Load-wizard step 2 counter. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
       "reach": "proven",
-      "coveredBy": [],
+      "coveredBy": [
+        "manage_snapshot"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -25661,7 +26102,9 @@
       "rail": "workflow",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "manage_snapshot"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -25700,7 +26143,9 @@
       "rail": "workflow",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "manage_snapshot"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -25768,6 +26213,41 @@
       "confidence": {
         "path": "documented",
         "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "platform--snapshots-restricted-assets-get",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/snapshots/{snapshotId}/restricted-assets",
+      "path": "/snapshots/{snapshotId}/restricted-assets",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "note": "Share dialog's assets-protection read. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_snapshot_contents"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "platform",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "snapshotId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
       }
@@ -25973,6 +26453,70 @@
       }
     },
     {
+      "id": "platform--share-accounts-v2",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/snapshots/list/share-accounts/v2",
+      "path": "/snapshots/list/share-accounts/v2",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "list_snapshots"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "platform",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "platform--snapshots-location-assets",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/snapshots/location-assets/{snapshotId}",
+      "path": "/snapshots/location-assets/{snapshotId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_snapshot_loads"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "platform",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "snapshotId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
       "id": "platform--location-assets-assets-list",
       "method": "GET",
       "url": "https://backend.leadconnectorhq.com/snapshots/location-assets/{snapshotId}/assets-list",
@@ -25981,7 +26525,9 @@
       "rail": "workflow",
       "kind": "read",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "get_snapshot_loads"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -25995,6 +26541,12 @@
         }
       ],
       "query": [
+        {
+          "name": "snapshotStatusId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        },
         {
           "name": "companyId",
           "type": "string",
@@ -26012,6 +26564,41 @@
       }
     },
     {
+      "id": "platform--location-assets-location",
+      "method": "PATCH",
+      "url": "https://backend.leadconnectorhq.com/snapshots/location-assets/{snapshotId}/location/{locationId}",
+      "path": "/snapshots/location-assets/{snapshotId}/location/{locationId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "platform",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "snapshotId"
+        },
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
       "id": "platform--snapshots-locations",
       "method": "GET",
       "url": "https://backend.leadconnectorhq.com/snapshots/locations/{companyId}",
@@ -26021,6 +26608,7 @@
       "kind": "read",
       "reach": "proven",
       "coveredBy": [
+        "get_snapshot_loads",
         "push_snapshot"
       ],
       "rawCallable": true,
@@ -26072,6 +26660,40 @@
       "confidence": {
         "path": "documented",
         "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "platform--locations-snapshot-history",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/snapshots/locations/{locationId}/snapshot-history",
+      "path": "/snapshots/locations/{locationId}/snapshot-history",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_snapshot_loads"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "platform",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
       }
@@ -26173,6 +26795,172 @@
       }
     },
     {
+      "id": "platform--snapshots-push-batch",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/snapshots/push-batch/{batchId}",
+      "path": "/snapshots/push-batch/{batchId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_snapshot_loads"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "platform",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "batchId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "platform--push-batch-location-details",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/snapshots/push-batch/{batchId}/location-details",
+      "path": "/snapshots/push-batch/{batchId}/location-details",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "platform",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "batchId"
+        }
+      ],
+      "query": [
+        {
+          "name": "skip",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        },
+        {
+          "name": "limit",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "platform--v2-batches",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/snapshots/push-batch/v2/{snapshotId}/batches",
+      "path": "/snapshots/push-batch/v2/{snapshotId}/batches",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_snapshot_loads"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "platform",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "snapshotId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "platform--snapshot-asset-dependencies-graph",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/snapshots/snapshot-asset-dependencies/{snapshotId}/graph",
+      "path": "/snapshots/snapshot-asset-dependencies/{snapshotId}/graph",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_snapshot_contents"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "platform",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "snapshotId"
+        }
+      ],
+      "query": [
+        {
+          "name": "companyId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
       "id": "platform--snapshot-asset-mapper-conflicts",
       "method": "POST",
       "url": "https://backend.leadconnectorhq.com/snapshots/snapshot-asset-mapper/{snapshotId}/conflicts",
@@ -26223,7 +27011,9 @@
       "provenFor": [
         "agency-admin-bearer"
       ],
-      "coveredBy": [],
+      "coveredBy": [
+        "get_snapshot_manifest"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -26263,7 +27053,9 @@
       "kind": "read",
       "note": "Load-wizard step 1. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
       "reach": "proven",
-      "coveredBy": [],
+      "coveredBy": [
+        "get_snapshot_loads"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -26335,6 +27127,150 @@
       }
     },
     {
+      "id": "platform--snapshots-snapshot-status",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/snapshots/snapshot-status/{snapshotId}",
+      "path": "/snapshots/snapshot-status/{snapshotId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "platform",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "snapshotId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "snapshots-v3__get-snapshot-push",
+        "snapshots__get-snapshot-push"
+      ],
+      "railDecision": {
+        "product": "snapshots",
+        "job": "logs",
+        "decision": "undecided"
+      }
+    },
+    {
+      "id": "platform--location-history",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/snapshots/snapshot-status/{snapshotId}/location/{locationId}/history",
+      "path": "/snapshots/snapshot-status/{snapshotId}/location/{locationId}/history",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_snapshot_loads"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "platform",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "snapshotId"
+        },
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "platform--snapshot-templates-list-v2",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/snapshots/snapshot-templates/list-v2",
+      "path": "/snapshots/snapshot-templates/list-v2",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "list_snapshots"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "platform",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "platform--snapshots-snapshot-versions-get",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/snapshots/snapshot-versions/{snapshotId}",
+      "path": "/snapshots/snapshot-versions/{snapshotId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "note": "{version, locationId, createdAt} per refresh. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_snapshot_contents",
+        "refresh_snapshot"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "platform",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "snapshotId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
       "id": "platform--snapshot-versions-summary",
       "method": "GET",
       "url": "https://backend.leadconnectorhq.com/snapshots/snapshot-versions/{snapshotId}/{versionId}/summary",
@@ -26377,6 +27313,48 @@
       }
     },
     {
+      "id": "platform--snapshots-snapshot-details",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/snapshots/snapshotDetails/{snapshotId}",
+      "path": "/snapshots/snapshotDetails/{snapshotId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "get_snapshot_contents",
+        "refresh_snapshot"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "platform",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "snapshotId"
+        }
+      ],
+      "query": [
+        {
+          "name": "companyId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
       "id": "platform--snapshots-v2",
       "method": "GET",
       "url": "https://backend.leadconnectorhq.com/snapshots/v2/{companyId}",
@@ -26388,6 +27366,7 @@
       "reach": "proven",
       "coveredBy": [
         "list_snapshots",
+        "manage_snapshot",
         "push_snapshot"
       ],
       "rawCallable": true,
@@ -26402,7 +27381,14 @@
           "name": "companyId"
         }
       ],
-      "query": [],
+      "query": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
@@ -26427,7 +27413,8 @@
       ],
       "coveredBy": [
         "create_snapshot",
-        "get_snapshot_manifest"
+        "get_snapshot_manifest",
+        "refresh_snapshot"
       ],
       "rawCallable": true,
       "transport": "json",
@@ -26477,7 +27464,9 @@
       "provenFor": [
         "agency-admin-bearer"
       ],
-      "coveredBy": [],
+      "coveredBy": [
+        "manage_snippets"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -26521,6 +27510,11 @@
         "query": "resolved",
         "body": "none-observed",
         "returns": "none-observed"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
       }
     },
     {
@@ -50126,6 +51120,45 @@
       }
     },
     {
+      "id": "typed--list_blog_taxonomy--blogs-authors",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/blogs/authors",
+      "path": "/blogs/authors",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "delete_blog_taxonomy",
+        "list_blog_taxonomy",
+        "upsert_blog_taxonomy"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "list_blog_taxonomy",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (list_blog_taxonomy, upsert_blog_taxonomy, delete_blog_taxonomy)"
+      ],
+      "publicEquivalent": [
+        "blogs-v3__get-all-blog-authors-by-location",
+        "blogs__get-all-blog-authors-by-location"
+      ]
+    },
+    {
       "id": "blogs--blogs-authors",
       "method": "POST",
       "url": "https://services.leadconnectorhq.com/blogs/authors",
@@ -50154,6 +51187,152 @@
         "body": "unresolved",
         "returns": "unresolved"
       }
+    },
+    {
+      "id": "typed--delete_blog_taxonomy--blogs-authors",
+      "method": "DELETE",
+      "url": "https://services.leadconnectorhq.com/blogs/authors/{id}",
+      "path": "/blogs/authors/{id}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "destructive",
+      "reach": "proven",
+      "coveredBy": [
+        "delete_blog_taxonomy"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "delete_blog_taxonomy",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (delete_blog_taxonomy)"
+      ]
+    },
+    {
+      "id": "typed--upsert_blog_taxonomy--blogs-authors",
+      "method": "PUT",
+      "url": "https://services.leadconnectorhq.com/blogs/authors/{id}",
+      "path": "/blogs/authors/{id}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "upsert_blog_taxonomy"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upsert_blog_taxonomy",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upsert_blog_taxonomy)"
+      ]
+    },
+    {
+      "id": "typed--upsert_blog_taxonomy--authors-update-canonical",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/blogs/authors/update-canonical",
+      "path": "/blogs/authors/update-canonical",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "upsert_blog_taxonomy"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upsert_blog_taxonomy",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upsert_blog_taxonomy)"
+      ]
+    },
+    {
+      "id": "typed--list_blog_taxonomy--blogs-categories",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/blogs/categories",
+      "path": "/blogs/categories",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "delete_blog_taxonomy",
+        "list_blog_taxonomy",
+        "upsert_blog_taxonomy"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "list_blog_taxonomy",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (list_blog_taxonomy, upsert_blog_taxonomy, delete_blog_taxonomy)"
+      ],
+      "publicEquivalent": [
+        "blogs-v3__get-all-categories-by-location",
+        "blogs__get-all-categories-by-location"
+      ]
     },
     {
       "id": "blogs--blogs-categories-post",
@@ -50186,6 +51365,43 @@
       }
     },
     {
+      "id": "typed--delete_blog_taxonomy--blogs-categories",
+      "method": "DELETE",
+      "url": "https://services.leadconnectorhq.com/blogs/categories/{id}",
+      "path": "/blogs/categories/{id}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "destructive",
+      "reach": "proven",
+      "coveredBy": [
+        "delete_blog_taxonomy"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "delete_blog_taxonomy",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (delete_blog_taxonomy)"
+      ]
+    },
+    {
       "id": "blogs--blogs-categories-get",
       "method": "GET",
       "url": "https://services.leadconnectorhq.com/blogs/categories/{id}",
@@ -50216,6 +51432,76 @@
         "body": "unresolved",
         "returns": "unresolved"
       }
+    },
+    {
+      "id": "typed--upsert_blog_taxonomy--blogs-categories",
+      "method": "PUT",
+      "url": "https://services.leadconnectorhq.com/blogs/categories/{id}",
+      "path": "/blogs/categories/{id}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "upsert_blog_taxonomy"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upsert_blog_taxonomy",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upsert_blog_taxonomy)"
+      ]
+    },
+    {
+      "id": "typed--upsert_blog_taxonomy--categories-update-canonical",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/blogs/categories/update-canonical",
+      "path": "/blogs/categories/update-canonical",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "upsert_blog_taxonomy"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upsert_blog_taxonomy",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upsert_blog_taxonomy)"
+      ]
     },
     {
       "id": "funnels--comments-admin",
@@ -52240,6 +53526,46 @@
       }
     },
     {
+      "id": "typed--set_custom_font_fallback--brand-boards-custom-fonts",
+      "method": "PATCH",
+      "url": "https://services.leadconnectorhq.com/brand-boards/custom-fonts/{locationId}/{fontId}",
+      "path": "/brand-boards/custom-fonts/{locationId}/{fontId}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "set_custom_font_fallback"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "set_custom_font_fallback",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        },
+        {
+          "name": "fontId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (set_custom_font_fallback)"
+      ]
+    },
+    {
       "id": "brand-kit--brand-boards-custom-fonts-delete",
       "method": "DELETE",
       "url": "https://services.leadconnectorhq.com/brand-boards/custom-fonts/{locationId}/{id}",
@@ -52766,6 +54092,58 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
+      }
+    },
+    {
+      "id": "typed--get_calendar--calendars",
+      "aka": [
+        "/calendars/{id}"
+      ],
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/calendars/{calendarId}",
+      "path": "/calendars/{calendarId}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "summary": "One calendar's full configuration. 🔴 Its `openHours` does NOT control availability — see the note.",
+      "note": "🔴 `openHours` ON THIS RECORD IS ACCEPTED, STORED, READ BACK AND IGNORED by the free-slots engine. Availability lives in the SCHEDULES store, not here: a location's default schedule auto-binds to every new calendar and overrides the openHours you sent. Proven twice, independently — 2026-09-03 and 2026-09-17 on two different accounts, and reproduced on a third, so it is platform-wide. A calendar set to Saturday-only served Mon–Fri; set to 11:00–15:00 Mon–Sat it served 08:00–16:15, which is the DEFAULT schedule. To change availability use PUT /calendars/schedules/{id} with the calendar id in `calendarIds`. —— Read `autoConfirm` before building an appointment rail. autoConfirm:true means an appointment is BORN `confirmed`, so a workflow trigger filtered status==new never fires for anything an agent books. An API-created appointment can force the status, which is how a test rig hides this from itself.",
+      "reach": "proven",
+      "coveredBy": [
+        "get_calendar",
+        "update_calendar"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "get_calendar",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "calendarId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (get_calendar, update_calendar)"
+      ],
+      "publicEquivalent": [
+        "calendars-v3__get-calendar",
+        "calendars__get-calendar"
+      ],
+      "railDecision": {
+        "product": "calendars",
+        "job": "read",
+        "decision": "undecided"
       }
     },
     {
@@ -55004,6 +56382,78 @@
       ]
     },
     {
+      "id": "conversations--contacts-followers",
+      "method": "DELETE",
+      "url": "https://services.leadconnectorhq.com/contacts/{contactId}/followers",
+      "path": "/contacts/{contactId}/followers",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "destructive",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "contactId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "contacts-v3__remove-followers-contact",
+        "contacts__remove-followers-contact"
+      ]
+    },
+    {
+      "id": "conversations--contacts-followers-post",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/contacts/{contactId}/followers",
+      "path": "/contacts/{contactId}/followers",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "contactId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "contacts-v3__add-followers-contact",
+        "contacts__add-followers-contact"
+      ]
+    },
+    {
       "id": "platform--contacts-smartlist-delete-delete",
       "method": "DELETE",
       "url": "https://services.leadconnectorhq.com/contacts/smartlist/{id}",
@@ -55071,6 +56521,12 @@
         },
         {
           "name": "conversationId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        },
+        {
+          "name": "includeWorkingHours",
           "type": "string",
           "required": false,
           "source": "documented"
@@ -55433,6 +56889,471 @@
       }
     },
     {
+      "id": "conversations--conversations",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/conversations/",
+      "path": "/conversations/",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "conversations-v3__create-conversation",
+        "conversations__create-conversation"
+      ]
+    },
+    {
+      "id": "conversations--conversations-delete",
+      "method": "DELETE",
+      "url": "https://services.leadconnectorhq.com/conversations/{conversationId}",
+      "path": "/conversations/{conversationId}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "destructive",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "conversationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "conversations-v3__delete-conversation",
+        "conversations__delete-conversation"
+      ]
+    },
+    {
+      "id": "conversations--conversations-get",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/conversations/{conversationId}",
+      "path": "/conversations/{conversationId}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "conversationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "conversations-v3__get-conversation",
+        "conversations__get-conversation"
+      ]
+    },
+    {
+      "id": "conversations--conversations-put",
+      "method": "PUT",
+      "url": "https://services.leadconnectorhq.com/conversations/{conversationId}",
+      "path": "/conversations/{conversationId}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "conversationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "conversations-v3__update-conversation",
+        "conversations__update-conversation"
+      ]
+    },
+    {
+      "id": "conversations--conversations-messages",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/conversations/{conversationId}/messages",
+      "path": "/conversations/{conversationId}/messages",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "conversationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "conversations-v3__get-messages",
+        "conversations__get-messages"
+      ]
+    },
+    {
+      "id": "conversations--conversations-bulk",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/conversations/bulk",
+      "path": "/conversations/bulk",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "conversations--filters-custom-views",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/conversations/filters/custom-views",
+      "path": "/conversations/filters/custom-views",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "manage_inbox_items",
+        "read_conversation_settings"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
+      }
+    },
+    {
+      "id": "conversations--filters-custom-views-post",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/conversations/filters/custom-views",
+      "path": "/conversations/filters/custom-views",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [
+        "manage_inbox_items"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
+      }
+    },
+    {
+      "id": "conversations--filters-custom-views-delete",
+      "method": "DELETE",
+      "url": "https://services.leadconnectorhq.com/conversations/filters/custom-views/{viewId}",
+      "path": "/conversations/filters/custom-views/{viewId}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "destructive",
+      "reach": "source-only",
+      "coveredBy": [
+        "manage_inbox_items"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "viewId"
+        }
+      ],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
+      }
+    },
+    {
+      "id": "conversations--filters-custom-views-put",
+      "method": "PUT",
+      "url": "https://services.leadconnectorhq.com/conversations/filters/custom-views/{viewId}",
+      "path": "/conversations/filters/custom-views/{viewId}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [
+        "manage_inbox_items"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "viewId"
+        }
+      ],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
+      }
+    },
+    {
+      "id": "conversations--conversations-internal",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/conversations/internal",
+      "path": "/conversations/internal",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "conversations--internal-check",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/conversations/internal/check",
+      "path": "/conversations/internal/check",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "conversations--internal-user",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/conversations/internal/user",
+      "path": "/conversations/internal/user",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
       "id": "conversations--manual-actions-search",
       "method": "GET",
       "url": "https://services.leadconnectorhq.com/conversations/manual-actions/{locationId}/search",
@@ -55441,7 +57362,9 @@
       "rail": "ai",
       "kind": "read",
       "reach": "reached",
-      "coveredBy": [],
+      "coveredBy": [
+        "read_conversation_settings"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -55475,7 +57398,508 @@
         "query": "documented",
         "body": "unresolved",
         "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
       }
+    },
+    {
+      "id": "conversations--conversations-message-search",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/conversations/message-search",
+      "path": "/conversations/message-search",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [
+        "search_messages"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
+      }
+    },
+    {
+      "id": "conversations--conversations-messages-post",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/conversations/messages",
+      "path": "/conversations/messages",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "conversations-v3__send-a-new-message",
+        "conversations__send-a-new-message"
+      ]
+    },
+    {
+      "id": "typed--read_conversation_settings--sms-usage",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/conversations/messages/{locationId}/sms/usage",
+      "path": "/conversations/messages/{locationId}/sms/usage",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "read_conversation_settings"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "read_conversation_settings",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (read_conversation_settings)"
+      ],
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
+      }
+    },
+    {
+      "id": "conversations--conversations-messages-get",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/conversations/messages/{messageId}",
+      "path": "/conversations/messages/{messageId}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "messageId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "conversations-v3__get-message",
+        "conversations__get-message"
+      ]
+    },
+    {
+      "id": "conversations--messages-relations",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/conversations/messages/{messageId}/relations",
+      "path": "/conversations/messages/{messageId}/relations",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "messageId"
+        }
+      ],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "conversations--messages-drafts",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/conversations/messages/drafts",
+      "path": "/conversations/messages/drafts",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [
+        "manage_inbox_items"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
+      }
+    },
+    {
+      "id": "conversations--messages-drafts-delete",
+      "method": "DELETE",
+      "url": "https://services.leadconnectorhq.com/conversations/messages/drafts/{draftId}",
+      "path": "/conversations/messages/drafts/{draftId}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "destructive",
+      "reach": "source-only",
+      "coveredBy": [
+        "manage_inbox_items"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "draftId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
+      }
+    },
+    {
+      "id": "conversations--drafts-contacts",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/conversations/messages/drafts/{locationId}/contacts/{contactId}",
+      "path": "/conversations/messages/drafts/{locationId}/contacts/{contactId}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "manage_inbox_items"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "locationId"
+        },
+        {
+          "name": "contactId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
+      }
+    },
+    {
+      "id": "conversations--messages-email",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/conversations/messages/email/{emailId}",
+      "path": "/conversations/messages/email/{emailId}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "emailId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "conversations-v3__get-email-by-id",
+        "conversations__get-email-by-id"
+      ]
+    },
+    {
+      "id": "conversations--messages-email-put",
+      "method": "PUT",
+      "url": "https://services.leadconnectorhq.com/conversations/messages/email/{emailId}",
+      "path": "/conversations/messages/email/{emailId}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "emailId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "conversations--email-schedule",
+      "method": "DELETE",
+      "url": "https://services.leadconnectorhq.com/conversations/messages/email/{emailId}/schedule",
+      "path": "/conversations/messages/email/{emailId}/schedule",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "destructive",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "emailId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "conversations-v3__cancel-scheduled-email-message",
+        "conversations__cancel-scheduled-email-message"
+      ]
+    },
+    {
+      "id": "conversations--messages-internal-comment",
+      "method": "DELETE",
+      "url": "https://services.leadconnectorhq.com/conversations/messages/internal-comment/{messageId}",
+      "path": "/conversations/messages/internal-comment/{messageId}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "destructive",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "messageId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "conversations--messages-test",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/conversations/messages/test",
+      "path": "/conversations/messages/test",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "conversations--messages-upload",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/conversations/messages/upload",
+      "path": "/conversations/messages/upload",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "conversations-v3__upload-file-attachments",
+        "conversations__upload-file-attachments"
+      ]
     },
     {
       "id": "conversations--mailgun-fetch",
@@ -55601,6 +58025,121 @@
         "query": "documented",
         "body": "unresolved",
         "returns": "unresolved"
+      }
+    },
+    {
+      "id": "conversations--conversations-search",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/conversations/search",
+      "path": "/conversations/search",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        },
+        {
+          "name": "limit",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "conversations-v3__search-conversation",
+        "conversations__search-conversation"
+      ]
+    },
+    {
+      "id": "conversations--search-v2",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/conversations/search/v2",
+      "path": "/conversations/search/v2",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "typed--read_conversation_settings--conversations-sla-settings",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/conversations/sla-settings/{locationId}",
+      "path": "/conversations/sla-settings/{locationId}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "read_conversation_settings"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "read_conversation_settings",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (read_conversation_settings)"
+      ],
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
       }
     },
     {
@@ -55815,6 +58354,34 @@
       "extraHeaders": [],
       "operation": null,
       "service": "pipelines-opportunities",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "conversations--documents-sync-attachments",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/documents/syncAttachments",
+      "path": "/documents/syncAttachments",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
       "tree": "documented",
       "pathParams": [],
       "query": [],
@@ -56525,6 +59092,83 @@
         "body": "unresolved",
         "returns": "unresolved"
       }
+    },
+    {
+      "id": "typed--update_event--events-management-event",
+      "aka": [
+        "/events-management/event/{anything}"
+      ],
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/events-management/event/{eventId}",
+      "path": "/events-management/event/{eventId}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "update_event"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "update_event",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "eventId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (update_event)"
+      ]
+    },
+    {
+      "id": "typed--update_event--events-management-event-2",
+      "method": "PUT",
+      "url": "https://services.leadconnectorhq.com/events-management/event/{eventId}",
+      "path": "/events-management/event/{eventId}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "update_event"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "update_event",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "eventId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (update_event)"
+      ]
     },
     {
       "id": "forms--get-forms",
@@ -60899,6 +63543,67 @@
       }
     },
     {
+      "id": "typed--get_location--locations",
+      "aka": [
+        "/locations/{id}"
+      ],
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/locations/{locationId}",
+      "path": "/locations/{locationId}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "check_snapshot_conflicts",
+        "copy_workflow_to_location",
+        "create_funnel",
+        "create_snapshot",
+        "edit_funnel",
+        "get_agency_marketplace",
+        "get_location",
+        "get_snapshot_contents",
+        "get_snapshot_loads",
+        "get_snapshot_manifest",
+        "list_installed_apps",
+        "list_snapshots",
+        "manage_snapshot",
+        "push_snapshot",
+        "refresh_snapshot",
+        "search_marketplace_apps",
+        "set_location_calendar_language",
+        "update_location"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "get_location",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (copy_workflow_to_location, list_snapshots, get_snapshot_manifest, get_snapshot_contents, get_snapshot_loads, check_snapshot_conflicts, push_snapshot, create_snapshot, refresh_snapshot, manage_snapshot, create_funnel, edit_funnel, set_location_calendar_language, get_location, update_location, search_marketplace_apps, list_installed_apps, get_agency_marketplace)"
+      ],
+      "publicEquivalent": [
+        "locations-v3__get-location",
+        "locations__get-location"
+      ]
+    },
+    {
       "id": "pipelines-opportunities--locations-put",
       "method": "PUT",
       "url": "https://services.leadconnectorhq.com/locations/{locationId}",
@@ -60936,6 +63641,57 @@
         "locations-v3__put-location",
         "locations__put-location"
       ]
+    },
+    {
+      "id": "typed--manage_custom_field--locations-customFields",
+      "aka": [
+        "/locations/{id}/customFields"
+      ],
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/locations/{locationId}/customFields",
+      "path": "/locations/{locationId}/customFields",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "check_smart_lists",
+        "create_smart_list",
+        "manage_custom_field"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "manage_custom_field",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (create_smart_list, check_smart_lists, manage_custom_field)"
+      ],
+      "publicEquivalent": [
+        "locations-v3__get-custom-fields",
+        "locations__get-custom-fields"
+      ],
+      "railDecision": {
+        "product": "custom-fields",
+        "job": "read",
+        "decision": "both"
+      }
     },
     {
       "id": "platform--locations-custom-fields-post-post",
@@ -61117,6 +63873,59 @@
         "product": "custom-fields",
         "job": "edit",
         "decision": "undecided"
+      }
+    },
+    {
+      "id": "typed--manage_custom_value--locations-customValues",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/locations/{locationId}/customValues",
+      "path": "/locations/{locationId}/customValues",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "audit_site",
+        "build_workflow",
+        "check_workflow",
+        "edit_workflow",
+        "list_account_entities",
+        "manage_custom_value",
+        "repair_workflow",
+        "search_merge_tags"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "manage_custom_value",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (search_merge_tags, check_workflow, list_account_entities, build_workflow, edit_workflow, repair_workflow, audit_site, manage_custom_value)"
+      ],
+      "publicEquivalent": [
+        "locations-v3__get-custom-values",
+        "locations__get-custom-values"
+      ],
+      "railDecision": {
+        "product": "custom-values",
+        "job": "read",
+        "decision": "both"
       }
     },
     {
@@ -61613,6 +64422,47 @@
       "publicEquivalent": [
         "locations-v3__task-search",
         "locations__task-search"
+      ]
+    },
+    {
+      "id": "typed--get_location--locations-timezones",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/locations/{locationId}/timezones",
+      "path": "/locations/{locationId}/timezones",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "get_location"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "get_location",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (get_location)"
+      ],
+      "publicEquivalent": [
+        "locations-v3__get-timezones",
+        "locations__get-timezones"
       ]
     },
     {
@@ -70287,6 +73137,7 @@
       "reach": "proven",
       "coveredBy": [
         "create_snapshot",
+        "manage_snapshot",
         "push_snapshot"
       ],
       "rawCallable": true,
@@ -70333,10 +73184,11 @@
       "rail": "ai",
       "kind": "read",
       "summary": "A snapshot's actual CONTENTS, one array per category (folders, custom_values, tags, links, text_templates, surveys, teams, calendars, campaigns, membership_offers, membership_products, triggers, sectionTemplates, workflow, social_planner, custom_fields, pipelines, knowledge_bases, chat_widget).",
-      "note": "Dual credential (AI rail). Returns EVERY category as a key, empty array included, so never test for a missing key -- test for an empty one. Row shape is uniform: {id, name}, plus type:'directory' and parentId where the category supports folders (custom_fields, custom_values, workflow, email_templates). conversation_ai DOES travel, contrary to an earlier note here: a 2026-09-08 read returned two populated rows whose ids carry an 'ai_employee.' prefix rather than a bare uuid; knowledge_bases travel too. What an EMPTY category means is 'not selected when this snapshot was built', NOT 'cannot travel' -- the same account's manifest listed rows for several categories the snapshot returned empty. Diff against the manifest before pushing. The bare /snapshots/{id} read and every backend-host spelling 403/404.",
+      "note": "Dual credential (AI rail). Returns EVERY category as a key, empty array included, so never test for a missing key -- test for an empty one. Row shape is uniform: {id, name}, plus type:'directory' and parentId where the category supports folders (custom_fields, custom_values, workflow, email_templates). conversation_ai DOES travel, contrary to an earlier note here: a 2026-09-08 read returned two populated rows whose ids carry an 'ai_employee.' prefix rather than a bare uuid; knowledge_bases travel too. What an EMPTY category means is 'not selected when this snapshot was built', NOT 'cannot travel' -- the same account's manifest listed rows for several categories the snapshot returned empty. Diff against the manifest before pushing. The bare /snapshots/{id} read (no /assets) 403/404s. The backend host serves this read too, with the Bearer alone (corrected 2026-09-07).",
       "reach": "proven",
       "coveredBy": [
-        "get_snapshot_contents"
+        "get_snapshot_contents",
+        "refresh_snapshot"
       ],
       "rawCallable": true,
       "transport": "json",
@@ -70377,7 +73229,9 @@
       "kind": "read",
       "note": "Load-wizard step 2 counter. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
       "reach": "proven",
-      "coveredBy": [],
+      "coveredBy": [
+        "manage_snapshot"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -70417,7 +73271,9 @@
       "kind": "read",
       "note": "Share dialog's assets-protection read. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
       "reach": "proven",
-      "coveredBy": [],
+      "coveredBy": [
+        "get_snapshot_contents"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -70457,6 +73313,7 @@
       "kind": "read",
       "reach": "source-only",
       "coveredBy": [
+        "get_snapshot_loads",
         "push_snapshot"
       ],
       "rawCallable": true,
@@ -70472,6 +73329,12 @@
         }
       ],
       "query": [
+        {
+          "name": "snapshotId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        },
         {
           "name": "limit",
           "type": "string",
@@ -70590,7 +73453,9 @@
       "kind": "read",
       "note": "Load-wizard step 1. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
       "reach": "proven",
-      "coveredBy": [],
+      "coveredBy": [
+        "get_snapshot_loads"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -70664,7 +73529,10 @@
       "kind": "read",
       "note": "{version, locationId, createdAt} per refresh. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
       "reach": "proven",
-      "coveredBy": [],
+      "coveredBy": [
+        "get_snapshot_contents",
+        "refresh_snapshot"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -70718,6 +73586,7 @@
       "reach": "proven",
       "coveredBy": [
         "list_snapshots",
+        "manage_snapshot",
         "push_snapshot"
       ],
       "rawCallable": true,
@@ -70780,7 +73649,9 @@
       "provenFor": [
         "agency-admin-bearer"
       ],
-      "coveredBy": [],
+      "coveredBy": [
+        "manage_snippets"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -70820,6 +73691,11 @@
         "query": "documented",
         "body": "unresolved",
         "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
       }
     },
     {
@@ -70832,7 +73708,9 @@
       "kind": "write",
       "note": "Executed on the designated sandbox 2026-09-10, write-parity sweep, read back on a separate request. Body {name, locationId, body, type} — `type` is the channel (\"sms\" proven). Proven by differential: 7 -> 8 snippets, found by name.",
       "reach": "proven",
-      "coveredBy": [],
+      "coveredBy": [
+        "manage_snippets"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -70853,6 +73731,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
       }
     },
     {
@@ -70864,7 +73747,9 @@
       "rail": "ai",
       "kind": "destructive",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "manage_snippets"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -70888,6 +73773,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
       }
     },
     {
@@ -70899,7 +73789,9 @@
       "rail": "ai",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "manage_snippets"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -70923,6 +73815,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
       }
     },
     {
@@ -70934,7 +73831,9 @@
       "rail": "ai",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "manage_snippets"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -70955,6 +73854,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
+      },
+      "railDecision": {
+        "product": "conversations",
+        "job": "use",
+        "decision": "undecided"
       }
     },
     {

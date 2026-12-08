@@ -207,3 +207,56 @@ test('the endpoints the plugin actually calls every day are present', () => {
   const known = new Set(catalog.endpoints.map((e) => `${e.method} ${e.path}`));
   for (const m of must) assert.ok(known.has(m), `${m} is missing from the catalogue`);
 });
+
+// bl-1433: "ai" is the gateway rail that dials services and "workflow" the one that dials backend. A row the builder
+// writes from a tool capability carries the rail of the host it shows.
+test('a typed-tool row carries the rail that dials its own origin', () => {
+  const dialled = { workflow: 'https://backend.leadconnectorhq.com', ai: 'https://services.leadconnectorhq.com' };
+  const bad = catalog.endpoints.filter((e) => e.tree === 'typed-tool' && dialled[e.rail] !== e.origin)
+    .map((e) => `${e.method} ${e.origin}${e.path} rail:${e.rail}`);
+  assert.deepEqual(bad, []);
+  const cats = catalog.endpoints.filter((e) => e.method === 'GET' && e.path === '/blogs/categories');
+  assert.deepEqual(cats.map((e) => [e.origin, e.rail, e.url]), [['https://services.leadconnectorhq.com', 'ai', 'https://services.leadconnectorhq.com/blogs/categories']]);
+});
+
+// bl-1435: callWith.host was read from `rail`, which on documented rows records the credential the page states, so the
+// suggested call could dial a host other than the url shown. raw_request dials two hosts and no other.
+test('describe_endpoint suggests the raw_request host that dials the url it shows, for every row', async () => {
+  const { TOOLS } = await import('../core/tools.mjs');
+  const describeEndpoint = TOOLS.find((t) => t.name === 'describe_endpoint');
+  const deps = { state: { tokenFile: '/nonexistent' }, makeGw: () => { throw new Error('no network in this test'); } };
+  const dialled = { workflow: 'https://backend.leadconnectorhq.com', ai: 'https://services.leadconnectorhq.com' };
+  const bad = [];
+  for (const row of catalog.endpoints) {
+    const { ok, data } = await describeEndpoint.handler({ id: row.id }, deps);
+    assert.equal(ok, true, row.id);
+    const shown = new URL(data.url).origin;
+    const callable = row.rawCallable !== false && Object.values(dialled).includes(shown);
+    const right = callable ? dialled[data.callWith?.host] === shown : !data.callWith && Boolean(data.notRawCallable);
+    if (!right) bad.push(`${row.id} url ${shown} callWith ${data.callWith?.host ?? '-'}`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+// A second-host row must read its path parameters exactly as the row it sits beside: the location guard reads names.
+test('rows that share a method and path shape across hosts name their parameters the same way when one is a typed-tool row', () => {
+  const shapeKey = (e) => `${e.method} ${e.path.replace(/\{[^}]+\}/g, '{}')}`;
+  const by = new Map();
+  for (const e of catalog.endpoints) by.set(shapeKey(e), [...(by.get(shapeKey(e)) ?? []), e]);
+  const bad = [...by.values()]
+    .filter((rows) => rows.some((e) => e.tree === 'typed-tool') && new Set(rows.map((e) => e.path)).size > 1)
+    .map((rows) => rows.map((e) => `${e.method} ${e.origin}${e.path} [${e.tree}]`).join(' | '));
+  assert.deepEqual(bad, []);
+});
+
+// describe_endpoint addresses by id and the id names the owning tool. Where a route has one row, the owner of an
+// adopted read is a list_/get_ tool among ALL its tools, declaring a host or not.
+test('an adopted read that is the only row of its route is owned by a list_ or get_ tool when one calls it', () => {
+  const shapeKey = (e) => `${e.method} ${e.path.replace(/\{[^}]+\}/g, '{}').replace(/\/$/, '')}`;
+  const count = new Map();
+  for (const e of catalog.endpoints) count.set(shapeKey(e), (count.get(shapeKey(e)) ?? 0) + 1);
+  const bad = catalog.endpoints.filter((e) => e.tree === 'typed-tool' && e.method === 'GET' && count.get(shapeKey(e)) === 1
+    && e.coveredBy.some((t) => /^(list|get)_/.test(t)) && !/^(list|get)_/.test(e.service)).map((e) => `${e.id} (${e.service})`);
+  assert.deepEqual(bad, []);
+  assert.ok(catalog.endpoints.some((e) => e.id === 'typed--list_account_entities--users'), 'the id shipped in 1.45.1 stays');
+});

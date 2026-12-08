@@ -67,7 +67,9 @@ test('the build fails when a ledger copy is missing', () => {
 
 test('about 160 catalogue rows carry a publicEquivalent', () => {
   const n = shipped.filter((e) => e.publicEquivalent?.length).length;
-  assert.ok(n >= 130 && n <= 200, `${n} rows`);
+  // upper bound raised from 200 for bl-1433: 4 second-host rows are public paths too (198 -> 202)
+  // raised from 215 for the conversations sync: 15 of its rows are public paths too (203 -> 218)
+  assert.ok(n >= 130 && n <= 230, `${n} rows`);
 });
 
 test('search_endpoints and describe_endpoint show the public twin and the ledger decision', async () => {

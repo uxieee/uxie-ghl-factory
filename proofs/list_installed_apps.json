@@ -1,0 +1,32 @@
+{
+  "tool": "list_installed_apps",
+  "surfaces": [
+    "marketplace-apps"
+  ],
+  "runs": [
+    {
+      "at": "2026-12-02",
+      "result": "pass",
+      "how": "manual",
+      "evidence": [
+        "commit:77017001e9e6be97512852403c4883e5653e1918"
+      ],
+      "location": "…zn6B"
+    }
+  ],
+  "depends": {
+    "hashedAt": "2026-12-02",
+    "endpoints": {
+      "GET https://backend.leadconnectorhq.com /locations/{}": "4875e8df14204f712f16f6ad95332c1e2ba7cea66195934526d61ead4a8eac53",
+      "GET https://backend.leadconnectorhq.com /oauth/v2/integration": "a076da18d0fc38aa3492c033edb062194da2983301807229b56605060da9c28c"
+    },
+    "builds": {
+      "integrationsApp": 195,
+      "marketplaceApp": 194
+    },
+    "code": {
+      "plugins/uxie-ghl-factory/mcp-internal/core/marketplace-tools.mjs#list_installed_apps": "8d9937bf1efa19bdc1c88c0d8594b29d61927045563d56ca32a14f26e0b31fab",
+      "plugins/uxie-ghl-factory/mcp-internal/core/errors.mjs": "47044d66661150a4ba4f29bc27e4bd139ad809f8bd3aa73fa3d6bd4684414502"
+    }
+  }
+}

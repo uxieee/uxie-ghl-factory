@@ -1,0 +1,38 @@
+{
+  "tool": "manage_inbox_items",
+  "surfaces": [
+    "conversations"
+  ],
+  "runs": [
+    {
+      "at": "2026-12-08",
+      "result": "pass",
+      "how": "manual",
+      "evidence": [
+        "commit:c90ac7ebcb6a57dbefe001ac448eb60f69144388"
+      ]
+    }
+  ],
+  "depends": {
+    "hashedAt": "2026-12-08",
+    "endpoints": {
+      "DELETE https://services.leadconnectorhq.com /conversations/filters/custom-views/{}": "5533285bdc9c38cfc6d3d08341c988ba90e99e6d063064fefde0562aaa262195",
+      "DELETE https://services.leadconnectorhq.com /conversations/messages/drafts/{}": "b28e4616898430c3a6f043333ffc3fd2b45715ccff87234d0df3257af6b1c071",
+      "GET https://services.leadconnectorhq.com /conversations/filters/custom-views": "9f68acf250d775f569789e1322624170639ae7b35a2b941fa48781101193e169",
+      "GET https://services.leadconnectorhq.com /conversations/messages/drafts/{}/contacts/{}": "ce9743fac67abcf9d01a2a965f0d87f03dd93251114960f6ade46ff4b87fff90",
+      "POST https://services.leadconnectorhq.com /conversations/filters/custom-views": "c62b56687c1f84eec3eb233de90a835a6dc811f37f27803964a18bb1ed071012",
+      "POST https://services.leadconnectorhq.com /conversations/messages/drafts": "74cc4226d1b45db8ab7c78d02993491abad2d8770b7113f08f5293b953caa85e",
+      "PUT https://services.leadconnectorhq.com /conversations/filters/custom-views/{}": "623e79d04d83399222a3e8c25c007c98755be0b87b55ba7c6df907d090cfc6df"
+    },
+    "builds": {
+      "conversationsApp": 2196,
+      "conversationsUtilitiesApp": 3242,
+      "conversationsV2App": 3242,
+      "snippetsApp": 1074
+    },
+    "code": {
+      "plugins/uxie-ghl-factory/mcp-internal/core/conversations-tools.mjs#manage_inbox_items": "65f54dcc3003f6d7940ad03e9c8bfd82ddd18f380115067fabc867cb78e2c5c8",
+      "plugins/uxie-ghl-factory/mcp-internal/core/errors.mjs": "47044d66661150a4ba4f29bc27e4bd139ad809f8bd3aa73fa3d6bd4684414502"
+    }
+  }
+}

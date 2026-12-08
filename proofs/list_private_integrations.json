@@ -1,0 +1,32 @@
+{
+  "tool": "list_private_integrations",
+  "surfaces": [
+    "platform"
+  ],
+  "runs": [
+    {
+      "at": "2026-12-02",
+      "result": "pass",
+      "how": "manual",
+      "evidence": [
+        "commit:77017001e9e6be97512852403c4883e5653e1918"
+      ],
+      "location": "…zn6B"
+    }
+  ],
+  "depends": {
+    "hashedAt": "2026-12-02",
+    "endpoints": {
+      "GET https://backend.leadconnectorhq.com /marketplace/private-integration/location/{}": "35b2336d5a0a1e4a603a8eb7a7753b2a86296eac6456df4e9029b384c2dababf"
+    },
+    "builds": {
+      "contactsApp": 3008,
+      "customFieldsApp": 2973,
+      "snapshotsApp": 2250
+    },
+    "code": {
+      "plugins/uxie-ghl-factory/mcp-internal/core/marketplace-tools.mjs#list_private_integrations": "ddafcf9ba2a0d8fafdd1e8f8cd62d58cdec3f5ffc6598c9b6224fb87d3d2a380",
+      "plugins/uxie-ghl-factory/mcp-internal/core/errors.mjs": "47044d66661150a4ba4f29bc27e4bd139ad809f8bd3aa73fa3d6bd4684414502"
+    }
+  }
+}

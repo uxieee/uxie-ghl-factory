@@ -190,9 +190,253 @@ export function buildPushBody(targetLocationIds, selectedAssets, { overwriteConf
   };
 }
 
+// ---------------------------------------------------------------------------------------------
+// Reads. Paths and body shapes as read live on 2026-12-01 and 2026-12-02, all on the backend host.
+// Each row mapper names the fields it returns: a share row can carry fields nobody asked to see.
+
+const q = (o) => new URLSearchParams(o).toString();
+const seg = (s) => encodeURIComponent(s);
+
+const ownRow = (s) => ({
+  id: s.id ?? s._id ?? null,
+  name: s.name ?? null,
+  status: s.status ?? null,
+  locationId: s.location_id ?? s.locationId ?? null,
+  updatedAt: s.updatedAt ?? s.dateUpdated ?? null,
+});
+
+/** One list per tab of the Account Snapshots screen. `rows` returns null when the body carries no list. */
+export const SNAPSHOT_LISTS = Object.freeze({
+  own: {
+    path: ({ companyId, skip, limit }) => `/snapshots/v2/${seg(companyId)}?${q({ companyId, skip, limit, type: 'own' })}`,
+    rows: (j) => j?.snapshots ?? j?.data ?? (Array.isArray(j) ? j : null),
+    row: ownRow,
+  },
+  imported: {
+    path: ({ companyId, skip, limit }) => `/snapshots/v2/${seg(companyId)}?${q({ companyId, skip, limit, type: 'imported' })}`,
+    rows: (j) => j?.snapshots ?? null,
+    row: ownRow,
+  },
+  shared: {
+    path: ({ companyId, skip, limit }) => `/snapshots/list/share-accounts/v2?${q({ companyId, skip, limit, sort_by: 'name', order: 'asc' })}`,
+    rows: (j) => j?.shareAccounts ?? null,
+    row: (s) => ({
+      id: s.snapshotId ?? null,
+      shareId: s._id ?? null,
+      name: s.name ?? null,
+      status: s.status ?? null,
+      locationId: s.sourceLocationId ?? null,
+      type: s.type ?? null,
+      version: s.snapshotVersion ?? s.version ?? null,
+      updatedAt: s.updatedAt ?? s.dateUpdated ?? null,
+    }),
+  },
+  templates: {
+    path: ({ companyId, skip, limit }) => `/snapshots/snapshot-templates/list-v2?${q({ companyId, skip, limit, sort_by: 'name', order: 'asc' })}`,
+    rows: (j) => j?.data ?? null,
+    row: (s) => ({
+      id: s.snapshotId ?? null,
+      templateId: s._id ?? null,
+      name: s.name ?? null,
+      category: s.category ?? null,
+      overview: s.overview ?? null,
+      version: s.version ?? null,
+      updatedAt: s.updatedAt ?? null,
+    }),
+  },
+});
+
+/** The details drawer, one GET per item asked for. */
+export const SNAPSHOT_INCLUDES = Object.freeze({
+  details: {
+    path: (id, companyId) => `/snapshots/snapshotDetails/${seg(id)}?${q({ companyId })}`,
+    // assetDataPaths are internal storage paths: nothing a caller can use.
+    shape: (j) => { const { assetDataPaths, ...rest } = j ?? {}; return rest; },
+  },
+  versions: {
+    path: (id, companyId) => `/snapshots/snapshot-versions/${seg(id)}?${q({ companyId, page: '1', limit: '20' })}`,
+    shape: (j) => ({
+      total: j?.total ?? null,
+      items: (j?.items ?? []).map((v) => ({ id: v._id ?? null, version: v.version ?? null, updateSummary: v.updateSummary ?? null, createdAt: v.createdAt ?? null })),
+    }),
+  },
+  restricted: {
+    path: (id, companyId) => `/snapshots/${seg(id)}/restricted-assets?${q({ companyId })}`,
+    shape: (j) => j,
+  },
+  dependencies: {
+    path: (id, companyId) => `/snapshots/snapshot-asset-dependencies/${seg(id)}/graph?${q({ companyId })}`,
+    shape: (j) => j,
+  },
+});
+
+const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== undefined).map((k) => [k, o[k]]));
+const list = (v) => (Array.isArray(v) ? v : null);
+
+/**
+ * Where a snapshot went and how a load stands. `needs` are the ids the route cannot do without.
+ * `shape` returns null when the body does not carry what the route answered live, so it is never read as "empty".
+ */
+const BATCH_FIELDS = ['_id', 'snapshotId', 'status', 'snapshotVersion', 'compiledTitleData', 'totalLocations',
+  'completedLocations', 'failedLocations', 'totalProcessed', 'createdAt', 'updatedAt'];
+
+export const SNAPSHOT_LOADS = Object.freeze({
+  targets: {
+    needs: ['snapshotId'],
+    rowLocation: 'id',
+    path: (a) => `/snapshots/locations/${seg(a.companyId)}?${q({ snapshotId: a.snapshotId, companyId: a.companyId, skip: a.skip, limit: a.limit })}`,
+    shape: (j) => list(j?.data) && ({
+      rows: j.data.map((r) => ({ id: r.id ?? r._id ?? null, name: r.locationName ?? null, deleted: r.deleted ?? null, isLinked: r.isLinked ?? null })),
+      total: j.meta?.itemCount ?? null,
+      hasNext: j.meta?.hasNext ?? null,
+    }),
+    note: 'This list includes the snapshot\'s own source sub-account, so it is not the list of valid targets.',
+  },
+  in_progress: {
+    needs: ['snapshotId'],
+    path: (a) => `/snapshots/snapshot-push/${seg(a.snapshotId)}/push-in-progress?${q({ companyId: a.companyId })}`,
+    shape: (j) => (typeof j?.inProgress === 'boolean' ? { inProgress: j.inProgress } : null),
+    note: 'inProgress:false does not show that a load has landed. Read the target itself: a loaded workflow can arrive after the other assets.',
+  },
+  linked: {
+    needs: ['snapshotId'],
+    rowLocation: 'locationId',
+    maxLimit: 50,   // read live 2026-12-03: more answers 400 "take must not be greater than 50"
+    path: (a) => `/snapshots/location-assets/${seg(a.snapshotId)}?${q({ companyId: a.companyId, page: a.page, take: a.limit, q: '' })}`,
+    shape: (j) => list(j?.data) && ({
+      rows: j.data.map((r) => ({ snapshotStatusId: r._id ?? null, locationId: r.locationId ?? null, name: r.locationName ?? null, isEnabled: r.isEnabled ?? null })),
+      meta: j.meta ?? null,
+    }),
+    note: 'Pass a row\'s snapshotStatusId to what:"linked_versions".',
+  },
+  linked_versions: {
+    needs: ['snapshotId', 'snapshotStatusId'],
+    path: (a) => `/snapshots/location-assets/${seg(a.snapshotId)}/assets-list?${q({ companyId: a.companyId, snapshotStatusId: a.snapshotStatusId })}`,
+    shape: (j) => (j?.snapshotAssets ? pick(j, ['snapshotAssets', 'selectedAssets']) : null),
+  },
+  batches: {
+    needs: ['snapshotId'],
+    path: (a) => `/snapshots/push-batch/v2/${seg(a.snapshotId)}/batches?${q({ companyId: a.companyId, skip: a.skip, limit: a.limit, sortOrder: 'desc' })}`,
+    shape: (j) => list(j?.batches) && ({
+      rows: j.batches.map((b) => ({
+        batchId: b._id ?? null, status: b.status ?? null, version: b.snapshotVersion ?? null,
+        ...pick(b, ['totalLocations', 'completedLocations', 'failedLocations', 'totalProcessed', 'createdAt']),
+      })),
+      total: j.totalCount ?? null,
+    }),
+    note: 'Pass a row\'s batchId to what:"batch".',
+  },
+  batch: {
+    needs: ['batchId'],
+    path: (a) => `/snapshots/push-batch/${seg(a.batchId)}?${q({ companyId: a.companyId })}`,
+    // Named fields only: a push batch is agency-wide, and a field added later could name another account.
+    shape: (j) => (j?._id ? { batch: pick(j, BATCH_FIELDS) } : null),
+  },
+  by_location: {
+    needs: ['targetLocationId'],
+    path: (a) => `/snapshots/locations/${seg(a.targetLocationId)}/snapshot-history?${q({ companyId: a.companyId, page: a.page, limit: a.limit, query: '' })}`,
+    shape: (j) => list(j?.data) && ({ rows: j.data, meta: j.meta ?? null }),
+  },
+  status_history: {
+    needs: ['snapshotId', 'targetLocationId'],
+    path: (a) => `/snapshots/snapshot-status/${seg(a.snapshotId)}/location/${seg(a.targetLocationId)}/history?${q({ companyId: a.companyId, limit: a.limit })}`,
+    shape: (j) => list(j?.data) && ({ rows: j.data, meta: j.meta ?? null }),
+  },
+});
+
+/** Drop categories that name no id: they select nothing, and a refresh body should show only what it captures. */
+export function withoutEmptyCategories(selectedAssets) {
+  return Object.fromEntries(Object.entries(selectedAssets ?? {}).filter(([, ids]) => Array.isArray(ids) && ids.length > 0));
+}
+
+/**
+ * What a snapshot holds after a refresh, against what was selected.
+ * `extra` is an asset nobody selected (in any category); `notSeen` is a selected id the contents do not show yet;
+ * `notChecked` are selected categories the contents read does not return at all.
+ */
+export function compareContents(selectedAssets, contents) {
+  const extra = [];
+  const notSeen = [];
+  const notChecked = [];
+  const held = {};
+  for (const [category, rows] of Object.entries(contents ?? {})) {
+    if (!Array.isArray(rows)) continue;
+    held[category] = new Set(rows.map((r) => String(r?.id ?? r?._id ?? r)));
+    const wanted = new Set((selectedAssets?.[category] ?? []).map(String));
+    for (const id of held[category]) if (!wanted.has(id)) extra.push(`${category}/${id}`);
+  }
+  for (const [category, ids] of Object.entries(selectedAssets ?? {})) {
+    if (!held[category]) { notChecked.push(category); continue; }
+    for (const id of ids) if (!held[category].has(String(id))) notSeen.push(`${category}/${id}`);
+  }
+  return { extra: extra.sort(), notSeen, notChecked };
+}
+
 /** Categories the caller actually asked to load — the ones with at least one id. */
 export function nonEmptyCategories(selectedAssets) {
   return Object.entries(selectedAssets ?? {})
     .filter(([, ids]) => Array.isArray(ids) && ids.length > 0)
     .map(([c]) => c);
+}
+
+/**
+ * One own snapshot by id, reading every page of the list. `absent` is only returned once the whole list was read, so it can
+ * stand as proof that a delete happened. Imported and shared snapshots are other lists and are never found here.
+ */
+export async function findOwnSnapshot(gw, companyId, snapshotId, { pageSize = 100, maxPages = 50 } = {}) {
+  let seen = 0;
+  for (let page = 0; page < maxPages; page += 1) {
+    const r = await gw.call('GET', SNAPSHOT_LISTS.own.path({ companyId, skip: String(seen), limit: String(pageSize) }));
+    if (!r.ok) return { failed: r };
+    const rows = SNAPSHOT_LISTS.own.rows(r.json);
+    if (!Array.isArray(rows)) return { badBody: r.status };
+    const found = rows.map(SNAPSHOT_LISTS.own.row).find((row) => row.id === snapshotId);
+    if (found) return { found };
+    seen += rows.length;
+    const total = r.json?.totalCount;
+    if (typeof total === 'number' ? seen >= total : rows.length < pageSize) return { absent: true };
+    if (rows.length === 0) break;
+  }
+  return { incomplete: true };
+}
+
+/** Why a manage_snapshot call's arguments do not fit its action, or null. Checked before anything is read. */
+export function manageArgsProblem({ action, expectedName, newName, assetStatus }) {
+  if (!String(expectedName ?? '').trim()) return 'expectedName is required: the snapshot is only touched when its id and name both match';
+  const flags = Object.values(assetStatus ?? {}).some((ids) => Object.keys(ids ?? {}).length > 0);
+  if (action === 'rename') {
+    if (assetStatus !== undefined) return 'rename takes newName only, not assetStatus';
+    if (!String(newName ?? '').trim()) return 'rename needs a non-empty newName';
+    if (newName === expectedName) return 'newName is the current name';
+    return null;
+  }
+  if (action === 'set_asset_status') {
+    if (newName !== undefined) return 'set_asset_status takes assetStatus only, not newName';
+    return flags ? null : 'set_asset_status needs assetStatus: {category: {assetId: true|false}}';
+  }
+  if (action === 'delete') {
+    return newName === undefined && assetStatus === undefined ? null : 'delete takes no newName or assetStatus';
+  }
+  return `unknown action: ${action}`;
+}
+
+/**
+ * Where an asset-status map differs from what was asked. A requested id must be stored as asked; any other id must read as
+ * before, where an id with no entry counts as true (the app's own default).
+ */
+export function assetStatusDrift({ before, requested, after }) {
+  const mismatched = [];
+  const otherChanged = [];
+  for (const [category, ids] of Object.entries(requested)) {
+    for (const [id, value] of Object.entries(ids)) if (after?.[category]?.[id] !== value) mismatched.push(`${category}/${id}`);
+  }
+  const categories = new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})]);
+  for (const category of categories) {
+    const ids = new Set([...Object.keys(before?.[category] ?? {}), ...Object.keys(after?.[category] ?? {})]);
+    for (const id of ids) {
+      if (requested[category] && Object.hasOwn(requested[category], id)) continue;
+      if ((before?.[category]?.[id] ?? true) !== (after?.[category]?.[id] ?? true)) otherChanged.push(`${category}/${id}`);
+    }
+  }
+  return { mismatched, otherChanged };
 }

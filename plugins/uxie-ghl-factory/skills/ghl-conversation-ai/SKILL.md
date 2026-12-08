@@ -77,6 +77,10 @@ The internal rail is also the only rail for:
   user. The routing rows behind it are read with `get_ai_configuration_bundle` (it reads
   `GET /agent-deployment/routing-config/configs`). Evidence: console report `routing-assignments-E-exclusion` (2026-11-09).
 
+**Where the bot meets the inbox.** Threads, message search, sends and snippets are not this skill:
+`ghl-orientation` → `references/inbox.md`. One thing to carry back here: an **inbound** message can wake a deployed agent,
+so read `get_contact_ai_status` for the contact before you invite a reply on a thread you do not want answered.
+
 `references/conversation-ai.md` documents the internal endpoints — read it when you need the
 per-contact switch, prompt history or the routing table, not as the default path. Those, and every other
 `/ai-employees/*` and `/conversations-ai/*` route the corpus records, are indexed by

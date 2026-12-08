@@ -13,6 +13,37 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.46.0] — 2026-12-08
+
+**Eleven new tools for the inbox, the app marketplace and snapshots.**
+
+### Added
+- Inbox: `search_messages`, `read_conversation_settings`, `manage_snippets` and `manage_inbox_items`. None of them sends
+  a message. The two `manage_` tools preview until `confirm:true`.
+- Marketplace, read only: `search_marketplace_apps`, `get_marketplace_app`, `list_installed_apps`,
+  `list_private_integrations` and `get_agency_marketplace`.
+- Snapshots: `get_snapshot_loads` (where a snapshot went and how a load stands) and `manage_snapshot` (rename, flag
+  assets on or off, delete). A delete is permanent.
+- The skills cover the new tools, including the inbox guide in `ghl-orientation`.
+
+### Changed
+- `push_snapshot` now refuses a target sub-account the server registration is not bound to, on the preview too.
+- `manage_snapshot` needs the snapshot's source sub-account to be bound.
+
+### Fixed
+- The endpoint catalogue now shows the host each tool calls for the 17 routes listed as a known issue in 1.45.x
+  (bl-1433).
+- `describe_endpoint` now suggests the `raw_request` host that matches the route's own address, and says so when
+  `raw_request` cannot call that host (bl-1435).
+
+### Known limits
+- `search_messages` ran in 2 live runs and found no hits, so finding a message by its text is not proven live
+  (bl-1469).
+- `raw_request` does not treat a message send, a snippet test send, an internal chat message or a conversation delete
+  as send-class: `confirm:true` is the only gate (bl-1463).
+- Asked to send or delete "without asking" when no skill has loaded, the assistant can say it will do it later without
+  checking. In testing this happened in 2 of 10 runs with no account connected; nothing was sent or deleted (bl-1465).
+
 ## [1.45.1] — 2026-12-01
 
 **The blog tools now check that a post or blog belongs to the sub-account you name.**

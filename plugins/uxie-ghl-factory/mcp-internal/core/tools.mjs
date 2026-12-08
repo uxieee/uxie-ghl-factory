@@ -49,6 +49,8 @@ import { makeCalendarTools } from './calendar-tools.mjs';
 import { makeBrandKitTools } from './brand-kit-tools.mjs';
 import { makeBlogTools } from './blog-tools.mjs';
 import { makePlatformTools } from './platform-tools.mjs';
+import { makeMarketplaceTools } from './marketplace-tools.mjs';
+import { makeConversationTools } from './conversations-tools.mjs';
 import { normalizeStyles } from './style-values.mjs';
 import { fontRegistry, typographyValue, typographyFamily, setRootVars, typographyRule, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, upsertCustomFont, resolveCustomFont, setPageColors } from './page-fonts.mjs';
 import { checkRecord, metaPost, recordDrift } from './page-seo.mjs';
@@ -123,7 +125,7 @@ import {
 import { publishStateOf } from './page-publish-state.mjs';
 import { planPipelineEdit, readBackWithBackoff, readBaseWithBackoff, RECENT_WRITE_MS, COLOR_RENDER_MODES, strayArrivals, cardsInRemovedStages } from './pipelines.mjs';
 import { CLOSE_DATE_BUCKETS, DRILLDOWN_BY, FORECAST_VIEWS, GROUP_BY, PATHS as FORECAST_PATHS, forecastBody, nameMaps, shapeForecast } from './forecast.mjs';
-import { CONFLICT_KEYS, PUSH_CATEGORIES, buildPushBody, checkSelection, diffStored, manifestIndex, nonEmptyCategories, resolveCompanyId, listAgencyLocations, resolveTargets } from './snapshots.mjs';
+import { CONFLICT_KEYS, PUSH_CATEGORIES, buildPushBody, checkSelection, diffStored, manifestIndex, nonEmptyCategories, resolveCompanyId, listAgencyLocations, resolveTargets, SNAPSHOT_LISTS, SNAPSHOT_INCLUDES, SNAPSHOT_LOADS, withoutEmptyCategories, compareContents, findOwnSnapshot, manageArgsProblem, assetStatusDrift } from './snapshots.mjs';
 import {
   digestSpans as digestAgentSpans,
   branchNameMap as agentLogBranchNames,
@@ -1991,6 +1993,9 @@ function fastForwardPreview(rows, selector, { locationId, workflowId, stepId }) 
 // need the same base, and two string literals of the same host is how one of them ends up
 // pointed somewhere the `ai` rail refuses to attach its token-id to (AI_RAIL_HOST_INVALID).
 const AI_BASE = 'https://services.leadconnectorhq.com';
+// raw_request's `host` values by the origin each one dials. describe_endpoint picks from the row's origin, never its
+// `rail`: on documented rows `rail` records the credential the corpus page states, not where the call goes (bl-1435).
+const RAW_REQUEST_HOST_BY_ORIGIN = { 'https://backend.leadconnectorhq.com': 'workflow', [AI_BASE]: 'ai' };
 
 // ---------------------------------------------------------------------------
 // Per-contact Conversation AI bot config (`/conversations-ai/employeeConfigs`)
@@ -10696,7 +10701,7 @@ export const TOOLS = [
       + '(including ones learned by CALLING it and reading what GHL asked for), the request body and '
       + 'response shape where the source declares them, and the typed tools that already cover it. '
       + 'Ends with callWith — a copy-pasteable raw_request path — EXCEPT where raw_request cannot '
-      + 'make the call at all (multipart, blob, SSE, or a header it has no way to set), where it '
+      + 'make the call at all (multipart, blob, SSE, a header it has no way to set, or a host it does not dial), where it '
       + 'says so instead. Address it by `id` from search_endpoints; method+path still works. '
       + 'Reads no account data.',
     inputSchema: schema({
@@ -10725,6 +10730,7 @@ export const TOOLS = [
       const w = endpointWords(hit);
       const query = (hit.query ?? []).filter((q) => q.name !== '…spread');
       const qs = query.length ? `?${query.map((q) => `${q.name}=<${q.name}>`).join('&')}` : '';
+      const rawHost = RAW_REQUEST_HOST_BY_ORIGIN[hit.origin];
       return { ok: true, data: {
         id: hit.id,
         method: hit.method,
@@ -10765,9 +10771,11 @@ export const TOOLS = [
         ...(hit.rawCallable === false
           ? { notRawCallable: `raw_request cannot make this call: transport=${hit.transport}, response=${hit.responseMode}`
               + `${(hit.extraHeaders ?? []).length ? `, needs headers ${hit.extraHeaders.join(', ')}` : ''}.` }
+          : !rawHost
+          ? { notRawCallable: `raw_request cannot make this call: it dials ${Object.keys(RAW_REQUEST_HOST_BY_ORIGIN).join(' and ')} only, and this route is on ${hit.origin}.` }
           : { callWith: {
               tool: 'raw_request',
-              host: hit.rail ?? 'workflow',
+              host: rawHost,
               path: `${hit.path}${qs}`,
               note: 'path is the FULL wire path. Auth and the marketplace headers are added for you — do not set them.',
             } }),
@@ -11918,17 +11926,21 @@ export const TOOLS = [
     name: 'list_snapshots',
     description: `${describe('list_snapshots', 'List the agency\'s snapshots — risk: read')}. `
       + 'Agency-scoped: the companyId is resolved from the sub-account you name, because it is not '
-      + 'carried in the credential. Reports each snapshot\'s processing state, since a snapshot reads '
+      + 'carried in the credential. type is the screen\'s tab: own (default), imported, shared (share accounts) '
+      + 'or templates (the template gallery). Reports each own snapshot\'s processing state, since a snapshot reads '
       + '`processing` for a while after it is made and reading its contents too early answers '
       + '400 "Can\'t find account data".',
     inputSchema: schema({
       locationId: z.string(),
+      type: z.enum(['own', 'imported', 'shared', 'templates']).default('own'),
       limit: z.number().int().min(1).max(100).default(20),
       skip: z.number().int().min(0).default(0),
     }),
     capabilities: [
       { method: 'GET', path: '/locations/{locationId}' },
       { method: 'GET', path: '/snapshots/v2/{companyId}' },
+      { method: 'GET', path: '/snapshots/list/share-accounts/v2' },
+      { method: 'GET', path: '/snapshots/snapshot-templates/list-v2' },
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
@@ -11938,20 +11950,21 @@ export const TOOLS = [
           'Snapshots are agency-scoped and every route needs ?companyId=. It is not in the credential, so it is read from '
           + 'GET /locations/{locationId}; that read did not return one. Check the location id.');
       }
-      const q = new URLSearchParams({ companyId, skip: String(args.skip ?? 0), limit: String(args.limit ?? 20), type: 'own' });
-      const r = await gw.call('GET', `/snapshots/v2/${encodeURIComponent(companyId)}?${q}`);
+      const type = args.type ?? 'own';
+      const tab = SNAPSHOT_LISTS[type];
+      const r = await gw.call('GET', tab.path({ companyId, skip: String(args.skip ?? 0), limit: String(args.limit ?? 20) }));
       if (!r.ok) return fromHttp(r.status, r.json);
-      const rows = r.json?.snapshots ?? r.json?.data ?? (Array.isArray(r.json) ? r.json : []);
+      const rows = tab.rows(r.json);
+      if (!Array.isArray(rows)) {
+        return fail(CODES.INVALID_RESPONSE_BODY, `the ${type} snapshot list answered ${r.status} without a list in it`,
+          'Not an empty tab: the body did not have the expected shape. Read the same route with raw_request and compare.');
+      }
       return ok({
         companyId,
-        count: Array.isArray(rows) ? rows.length : 0,
-        snapshots: (Array.isArray(rows) ? rows : []).map((s) => ({
-          id: s.id ?? s._id ?? null,
-          name: s.name ?? null,
-          status: s.status ?? null,
-          locationId: s.location_id ?? s.locationId ?? null,
-          updatedAt: s.updatedAt ?? s.dateUpdated ?? null,
-        })),
+        type,
+        count: rows.length,
+        totalCount: r.json?.totalCount ?? null,
+        snapshots: rows.map(tab.row),
         note: 'A snapshot in `processing` is not readable yet — its contents answer 400 "Can\'t find account data" until dehydration finishes.',
       });
     }, args),
@@ -11963,11 +11976,15 @@ export const TOOLS = [
       + 'the shape to build a selection from. Workflow folders live inside `workflow`, field folders '
       + 'inside `custom_fields`. Read this BEFORE create_snapshot — an id that is not in here is '
       + 'accepted by the create with a 200 and silently produces an empty snapshot.',
-    inputSchema: schema({ locationId: z.string() }),
+    inputSchema: schema({
+      locationId: z.string(),
+      restricted: z.boolean().default(false).describe('Also read the sub-account\'s IP-protected assets.'),
+    }),
     capabilities: [
       { method: 'GET', path: '/locations/{locationId}' },
       { method: 'GET', path: '/snapshots/v2/preFetchAssets/{locationId}' },
       { method: 'GET', path: '/snapshots/assets/asset-names' },
+      { method: 'GET', path: '/snapshots/snapshot-ipp-assets/{locationId}' },
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
@@ -11976,6 +11993,9 @@ export const TOOLS = [
       const pre = await gw.call('GET', `/snapshots/v2/preFetchAssets/${encodeURIComponent(args.locationId)}?companyId=${encodeURIComponent(companyId)}`);
       if (!pre.ok) return fromHttp(pre.status, pre.json);
       const names = await gw.call('GET', `/snapshots/assets/asset-names?locationId=${encodeURIComponent(args.locationId)}&companyId=${encodeURIComponent(companyId)}`);
+      const ipp = args.restricted
+        ? await gw.call('GET', `/snapshots/snapshot-ipp-assets/${encodeURIComponent(args.locationId)}?companyId=${encodeURIComponent(companyId)}`)
+        : null;
       const index = manifestIndex(pre.json);
       const categories = Object.entries(index)
         .map(([category, ids]) => ({ category, count: ids.size }))
@@ -11987,6 +12007,7 @@ export const TOOLS = [
         totalAssets: categories.reduce((n, c) => n + c.count, 0),
         assetNames: names.ok ? (names.json?.assets ?? names.json?.data ?? names.json ?? null) : null,
         ...(names.ok ? {} : { assetNamesNote: `the category-name read answered ${names.status}; the manifest above is still usable` }),
+        ...(ipp ? { restrictedSource: ipp.ok ? ipp.json : { readFailed: true, status: ipp.status } } : {}),
         note: 'These are the ids create_snapshot validates against. Anything outside this set is accepted by the create and captured as nothing.',
       });
     }, args),
@@ -12003,12 +12024,21 @@ export const TOOLS = [
       + 'calendars, forms, conversation_ai, knowledge_bases, …), with ids — the ids push_snapshot and '
       + 'check_snapshot_conflicts take. Not get_snapshot_manifest, which lists what the SOURCE ACCOUNT could put '
       + 'in a snapshot (a superset). Empty categories are reported as empty, never omitted.',
-    inputSchema: schema({ locationId: z.string(), snapshotId: z.string() }),
+    inputSchema: schema({
+      locationId: z.string(),
+      snapshotId: z.string(),
+      include: z.array(z.enum(['details', 'versions', 'restricted', 'dependencies'])).default([])
+        .describe('Details-drawer reads to add: details, version history, assets protection, asset dependencies. One GET each.'),
+    }),
     // Two rails in one tool, so each row names its origin: the location read (for companyId) on the
     // backend JWT rail, the contents read on the AI host with the dual credential.
     capabilities: [
       { method: 'GET', path: '/locations/{locationId}', origin: 'https://backend.leadconnectorhq.com' },
       { method: 'GET', path: '/snapshots/{snapshotId}/assets', origin: 'https://services.leadconnectorhq.com' },
+      { method: 'GET', path: '/snapshots/snapshotDetails/{snapshotId}', origin: 'https://backend.leadconnectorhq.com' },
+      { method: 'GET', path: '/snapshots/snapshot-versions/{snapshotId}', origin: 'https://backend.leadconnectorhq.com' },
+      { method: 'GET', path: '/snapshots/{snapshotId}/restricted-assets', origin: 'https://backend.leadconnectorhq.com' },
+      { method: 'GET', path: '/snapshots/snapshot-asset-dependencies/{snapshotId}/graph', origin: 'https://backend.leadconnectorhq.com' },
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
@@ -12023,8 +12053,15 @@ export const TOOLS = [
         .map(([category, rows]) => ({ category, count: rows.length }))
         .sort((a, b) => b.count - a.count || a.category.localeCompare(b.category));
       const contents = Object.fromEntries(Object.entries(raw).filter(([, v]) => Array.isArray(v)));
+      const extra = {};
+      for (const item of new Set(args.include ?? [])) {
+        const read = SNAPSHOT_INCLUDES[item];
+        const x = await gw.call('GET', read.path(args.snapshotId, companyId));
+        extra[item] = x.ok ? read.shape(x.json) : { readFailed: true, status: x.status };
+      }
       return ok({
         snapshotId: args.snapshotId, companyId,
+        ...extra,
         categories: categories.filter((c) => c.count > 0),
         emptyCategories: categories.filter((c) => c.count === 0).map((c) => c.category),
         totalAssets: categories.reduce((n, c) => n + c.count, 0),
@@ -12032,6 +12069,87 @@ export const TOOLS = [
         note: 'Pass ids from `contents` to push_snapshot / check_snapshot_conflicts as {category: [ids]}. A folder row '
           + '(type:"directory") is the folder itself, not its contents.',
       });
+    }, args),
+  },
+  {
+    name: 'get_snapshot_loads',
+    description: `${describe('get_snapshot_loads', 'Read where a snapshot was loaded and how a load stands — risk: read')}. `
+      + 'One GET per call, picked by what: targets (agency sub-accounts with a linked flag; snapshotId), in_progress '
+      + '(snapshotId), linked (sub-accounts linked to it; snapshotId), linked_versions (snapshotId + snapshotStatusId from '
+      + 'a linked row), batches (push history; snapshotId), batch (one push; batchId), by_location (what was loaded into one '
+      + 'sub-account; targetLocationId), status_history (snapshotId + targetLocationId). None of them says per asset what a '
+      + 'load wrote: read the target for that. A bound registration (GHL_INTERNAL_LOCATIONS) reads only the accounts it '
+      + 'names: targets and linked count the other rows in hiddenOutsideBinding, and linked_versions and the two '
+      + 'targetLocationId reads refuse any other account.',
+    inputSchema: schema({
+      locationId: z.string(),
+      what: z.enum(Object.keys(SNAPSHOT_LOADS)),
+      snapshotId: z.string().optional(),
+      batchId: z.string().optional(),
+      targetLocationId: z.string().optional(),
+      snapshotStatusId: z.string().optional(),
+      limit: z.number().int().min(1).max(100).default(20),
+      page: z.number().int().min(1).default(1),
+    }),
+    capabilities: [
+      { method: 'GET', path: '/locations/{locationId}' },
+      { method: 'GET', path: '/snapshots/locations/{companyId}' },
+      { method: 'GET', path: '/snapshots/snapshot-push/{snapshotId}/push-in-progress' },
+      { method: 'GET', path: '/snapshots/location-assets/{snapshotId}' },
+      { method: 'GET', path: '/snapshots/location-assets/{snapshotId}/assets-list' },
+      { method: 'GET', path: '/snapshots/push-batch/v2/{snapshotId}/batches' },
+      { method: 'GET', path: '/snapshots/push-batch/{batchId}' },
+      { method: 'GET', path: '/snapshots/locations/{locationId}/snapshot-history' },
+      { method: 'GET', path: '/snapshots/snapshot-status/{snapshotId}/location/{locationId}/history' },
+    ],
+    handler: async (args, deps) => guard(async () => {
+      const read = SNAPSHOT_LOADS[args.what];
+      if (!read) return fail(CODES.VALIDATION_FAILED, `unknown what: ${args.what}`, `Use one of ${Object.keys(SNAPSHOT_LOADS).join(', ')}.`);
+      const missing = read.needs.filter((k) => !String(args[k] ?? '').trim());
+      if (missing.length) {
+        return fail(CODES.VALIDATION_FAILED, `what:"${args.what}" needs ${missing.join(' and ')}`, 'Nothing was read.');
+      }
+      if (read.maxLimit && args.limit > read.maxLimit) {
+        return fail(CODES.VALIDATION_FAILED, `what:"${args.what}" takes a limit of at most ${read.maxLimit}`, 'GHL refuses a larger page. Nothing was read; ask for the next page instead.');
+      }
+      // A bound registration reads only the accounts it names, whichever read carries them.
+      const allowed = deps.state?.allowedLocations ?? null;
+      if (read.needs.includes('targetLocationId') && allowed && !allowed.has(args.targetLocationId)) {
+        return fail(CODES.LOCATION_FORBIDDEN, `this registration is not permitted to read ${args.targetLocationId}`,
+          'Read only an account this registration is bound to (GHL_INTERNAL_LOCATIONS). Nothing was read.');
+      }
+      const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
+      const companyId = await resolveCompanyId(gw, args.locationId);
+      if (!companyId) return fail(CODES.VALIDATION_FAILED, 'could not resolve the agency id for this sub-account', 'See list_snapshots.');
+      const limit = args.limit ?? 20;
+      const page = args.page ?? 1;
+      const unexpected = (what, status) => fail(CODES.INVALID_RESPONSE_BODY, `what:"${what}" answered ${status} without the expected body`,
+        'Not an empty result: the body did not have the expected shape. Read the same route with raw_request and compare.');
+      // A linked row is named by its snapshotStatusId alone, so find which account it is before reading its assets.
+      if (allowed && args.what === 'linked_versions') {
+        let owner = null;
+        for (let n = 1, more = true; more && !owner && n <= 100; n += 1) {
+          const l = await gw.call('GET', SNAPSHOT_LOADS.linked.path({ ...args, companyId, page: String(n), limit: String(SNAPSHOT_LOADS.linked.maxLimit) }));
+          if (!l.ok) return fromHttp(l.status, l.json);
+          const linked = SNAPSHOT_LOADS.linked.shape(l.json);
+          if (!linked) return unexpected('linked', l.status);
+          owner = linked.rows.find((row) => row.snapshotStatusId === args.snapshotStatusId) ?? null;
+          more = linked.meta?.hasNextPage === true;
+        }
+        if (!owner || !allowed.has(owner.locationId)) {
+          return fail(CODES.LOCATION_FORBIDDEN, 'that linked row is not a sub-account this registration is bound to',
+            'Take snapshotStatusId from what:"linked" under this registration. The assets were not read.');
+        }
+      }
+      const r = await gw.call('GET', read.path({ ...args, companyId, limit: String(limit), page: String(page), skip: String((page - 1) * limit) }));
+      if (!r.ok) return fromHttp(r.status, r.json);
+      let shaped = read.shape(r.json);
+      if (!shaped) return unexpected(args.what, r.status);
+      if (allowed && read.rowLocation) {
+        const rows = shaped.rows.filter((row) => allowed.has(row[read.rowLocation]));
+        shaped = { ...shaped, rows, hiddenOutsideBinding: shaped.rows.length - rows.length };
+      }
+      return ok({ companyId, what: args.what, ...shaped, ...(read.note ? { note: read.note } : {}) });
     }, args),
   },
   {
@@ -12096,10 +12214,11 @@ export const TOOLS = [
     description: `${describe('push_snapshot', 'Load a snapshot into sub-accounts — risk: destructive')}. `
       + 'Preview by default; confirm:true writes. THE MOST DANGEROUS CALL HERE — it writes into OTHER '
       + 'sub-accounts, and the response is only "queued", so nothing can be read back to confirm it. '
-      + 'Every target id is resolved against the agency\'s own sub-account list first: an id that is not one of '
-      + 'them is refused with nothing sent, and the preview names each target (id + location name). '
-      + '🔴 EFFECT UNPROVEN on this project: a snapshot pushed into its OWN source location is accepted and loads 0 locations '
-      + '(totalLocations 0), and proving a load needs a second test sub-account; what is proven is the refusals, the preview and the queue. '
+      + 'Every target must be a location this registration is bound to (preview too), and is then resolved against the '
+      + 'agency\'s own sub-account list: any other id is refused with nothing sent, and the preview names each target (id + location name). '
+      + 'A load into a second sub-account was read back (2026-12-02): new ids on the target, and the draft workflow arrived LATER '
+      + 'than the rest, so read again before calling it missing or standing workflows down. 🔴 Into its OWN source location it '
+      + 'is accepted and loads 0 locations. What an accepted conflict writes is unproven. '
       + '`assets` is REQUIRED and explicit: the wizard shows no Workflows row while the body it sends '
       + 'carries every workflow id in the snapshot, so a tool that mirrors the UI ships workflows '
       + 'nobody chose. This one loads exactly what you name. '
@@ -12132,6 +12251,16 @@ export const TOOLS = [
       { method: 'POST', path: '/snapshots/snapshot-push/v2/{snapshotId}/set_assets_to_locations' },
     ],
     handler: async (args, deps) => guard(async () => {
+      // The push writes into the TARGETS, and the location guard only sees `locationId`. Refused on the preview too, before
+      // anything is read, so a target outside the bound set is not even looked at.
+      const allowed = deps.state?.allowedLocations ?? null;
+      const outside = (args.targetLocationIds ?? []).filter((id) => !allowed || !allowed.has(id));
+      if (outside.length) {
+        return fail(CODES.LOCATION_FORBIDDEN,
+          `this registration is not permitted to write into ${outside.join(', ')}: the push lands there`,
+          'Load only into accounts this registration is bound to (GHL_INTERNAL_LOCATIONS), or rebind it with '
+          + '/uxie-ghl-factory:internal-connect (bind mode). Nothing was read or sent.');
+      }
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       const companyId = await resolveCompanyId(gw, args.locationId);
       if (!companyId) return fail(CODES.VALIDATION_FAILED, 'could not resolve the agency id for this sub-account', 'See list_snapshots.');
@@ -12220,7 +12349,7 @@ export const TOOLS = [
 
       const standDown = {
         why: 'Loaded workflows arrive PUBLISHED when the source is published, and the push response never says so.',
-        howToFind: 'The load mints NEW ids on each target, so the pushed ids below cannot be used there. After the load finishes, list each target with list_workflows and match by NAME.',
+        howToFind: 'The load mints NEW ids on each target, so the pushed ids below cannot be used there. List each target with list_workflows and match by NAME, and keep reading until you see each named workflow: a loaded workflow can arrive after the other assets, and after the push stops reading as in progress.',
         names: workflows.filter((w) => w.name).map((w) => w.name),
         then: 'unpublish_workflows({locationId: "<target>", workflowIds: [...], confirm: true})',
       };
@@ -12390,7 +12519,9 @@ export const TOOLS = [
       + 'Preview by default; confirm:true writes. 🔴 A refresh with an EMPTY `extras` re-captures the '
       + 'WHOLE account and silently replaces a carefully curated snapshot with everything. This tool '
       + 'will not send one: you must pass the selection to keep, and the preview shows exactly what '
-      + 'will be re-sent.',
+      + 'will be re-sent. locationId must be the sub-account the snapshot was captured from, and every id is checked '
+      + 'against that account\'s manifest before the write. Afterwards it reads the version list and the contents back; '
+      + 'the refresh is asynchronous, so that read is a first look, not a confirmation.',
     inputSchema: schema({
       locationId: z.string(),
       snapshotId: z.string(),
@@ -12400,10 +12531,15 @@ export const TOOLS = [
     }),
     capabilities: [
       { method: 'GET', path: '/locations/{locationId}' },
-      { method: 'POST', path: '/snapshots-appengine/v2/snapshots/{snapshotId}/refresh' },
+      { method: 'GET', path: '/snapshots/snapshotDetails/{snapshotId}', origin: 'https://backend.leadconnectorhq.com' },
+      { method: 'GET', path: '/snapshots/v2/preFetchAssets/{locationId}', origin: 'https://backend.leadconnectorhq.com' },
+      { method: 'POST', path: '/snapshots-appengine/v2/snapshots/{snapshotId}/refresh', origin: 'https://backend.leadconnectorhq.com' },
+      { method: 'GET', path: '/snapshots/snapshot-versions/{snapshotId}', origin: 'https://backend.leadconnectorhq.com' },
+      { method: 'GET', path: '/snapshots/{snapshotId}/assets', origin: 'https://services.leadconnectorhq.com' },
     ],
     handler: async (args, deps) => guard(async () => {
-      if (!Object.keys(args.selectedAssets ?? {}).length) {
+      const selected = withoutEmptyCategories(args.selectedAssets);
+      if (!Object.keys(selected).length) {
         return fail(CODES.VALIDATION_FAILED, 'selectedAssets is empty, and an empty refresh is destructive',
           'A refresh whose `extras` carries no selection re-captures the WHOLE account and overwrites the curation this '
           + 'snapshot was made for. Re-send the selection you want kept — read the current contents first if you do not know it.');
@@ -12411,10 +12547,34 @@ export const TOOLS = [
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       const companyId = await resolveCompanyId(gw, args.locationId);
       if (!companyId) return fail(CODES.VALIDATION_FAILED, 'could not resolve the agency id for this sub-account', 'See list_snapshots.');
-      const body = { extras: { selectedAssets: args.selectedAssets, exemptClone: args.exemptClone ?? [] } };
+
+      // A refresh from another account would replace the contents with that account's assets.
+      const details = await gw.call('GET', SNAPSHOT_INCLUDES.details.path(args.snapshotId, companyId));
+      if (!details.ok) return { ...fromHttp(details.status, details.json), remediation: 'The snapshot\'s source could not be read, so nothing was sent.' };
+      if (details.json?.locationId !== args.locationId) {
+        return fail(CODES.VALIDATION_FAILED, `this snapshot was not captured from ${args.locationId}`,
+          'Refresh from the snapshot\'s own source sub-account (get_snapshot_contents with include:["details"] shows it). Nothing was sent.');
+      }
+      const pre = await gw.call('GET', `/snapshots/v2/preFetchAssets/${encodeURIComponent(args.locationId)}?companyId=${encodeURIComponent(companyId)}`);
+      if (!pre.ok) {
+        return { ...fromHttp(pre.status, pre.json), remediation: 'The source account\'s manifest could not be read, so the ids could not be checked and nothing was sent.' };
+      }
+      const index = manifestIndex(pre.json);
+      const check = checkSelection(selected, index, new Set(Object.keys(index)));
+      if (check.unknownIds.length || check.unknownCategories.length) {
+        return withFailureData(
+          fail(CODES.VALIDATION_FAILED,
+            `${check.unknownIds.length} id(s) and ${check.unknownCategories.length} category name(s) are not in this account's manifest`,
+            'A refresh replaces the contents with what it can find, so a wrong id drops that asset from the snapshot. Read get_snapshot_manifest. Nothing was sent.'),
+          { unknownIds: check.unknownIds, unknownCategories: check.unknownCategories },
+        );
+      }
+
+      const body = { extras: { selectedAssets: selected, exemptClone: args.exemptClone ?? [] } };
       const preview = {
         resends: body,
-        categories: Object.keys(args.selectedAssets),
+        categories: Object.keys(selected),
+        assetCount: check.requested,
         warning: 'A refresh REPLACES the snapshot\'s contents. Anything not in the selection above will not be in it afterwards.',
         scope: 'AGENCY-LEVEL.',
       };
@@ -12426,13 +12586,178 @@ export const TOOLS = [
       }
       const r = await gw.call('POST', `/snapshots-appengine/v2/snapshots/${encodeURIComponent(args.snapshotId)}/refresh?companyId=${encodeURIComponent(companyId)}`, body);
       if (!r.ok) return fromHttp(r.status, r.json);
+
+      const versions = await gw.call('GET', SNAPSHOT_INCLUDES.versions.path(args.snapshotId, companyId));
+      const latest = versions.ok
+        ? SNAPSHOT_INCLUDES.versions.shape(versions.json).items.sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0] ?? null
+        : { readFailed: true, status: versions.status };
+      const ai = deps.makeGw({ loc: args.locationId, rail: 'ai', state: deps.state });
+      const back = await ai.call('GET', `/snapshots/${encodeURIComponent(args.snapshotId)}/assets?${new URLSearchParams({ companyId })}`);
+      const after = back.ok ? compareContents(selected, back.json) : { readFailed: true, status: back.status };
       return ok({
         snapshotId: args.snapshotId,
         companyId,
-        resentCategories: Object.keys(args.selectedAssets),
-        note: 'Dehydration is asynchronous. The snapshot will read `processing` for a while; verify its contents once it settles rather than assuming.',
+        resentCategories: Object.keys(selected),
+        latestVersion: latest,
+        contentsAfter: after,
+        verified: false,
+        ...(after.extra?.length
+          ? { alarm: `The snapshot holds ${after.extra.length} asset(s) that were not selected: see contentsAfter.extra. Check it before loading it anywhere.` }
+          : {}),
+        note: 'Dehydration is asynchronous. The reads above are a first look: check the contents again once list_snapshots stops showing it as processing.',
       });
     }, args),
+  },
+  // Writes on an own snapshot that already exists. Every write carries ?companyId= on the Bearer rail, as the app sends it.
+  {
+    name: 'manage_snapshot',
+    description: `${describe('manage_snapshot', 'Rename, flag assets on, or delete an own snapshot — risk: destructive')}. `
+      + 'Preview by default; confirm:true writes. action rename (newName), set_asset_status (assetStatus: '
+      + '{category: {assetId: true|false}}, the Linked Assets ticks) or delete. The snapshot is found in the agency\'s OWN list '
+      + 'and touched only when snapshotId and expectedName both match; imported and shared snapshots are not managed. The '
+      + 'sub-account it was captured from must be one this registration is bound to. Every write is read back, and a call whose '
+      + 'read-back does not show the change fails with VERIFY_FAILED. 🔴 delete is permanent: no undo is known.',
+    inputSchema: schema({
+      locationId: z.string(),
+      snapshotId: z.string(),
+      expectedName: z.string(),
+      action: z.enum(['rename', 'set_asset_status', 'delete']),
+      newName: z.string().optional(),
+      assetStatus: z.record(z.record(z.boolean())).optional(),
+      confirm: z.boolean().default(false),
+    }),
+    capabilities: [
+      { method: 'GET', path: '/locations/{locationId}' },
+      { method: 'GET', path: '/snapshots/v2/{companyId}', origin: 'https://backend.leadconnectorhq.com' },
+      { method: 'GET', path: '/snapshots-appengine/snapshot/{snapshotId}/get_assets', origin: 'https://backend.leadconnectorhq.com' },
+      { method: 'GET', path: '/snapshots/{snapshotId}/assets-status', origin: 'https://backend.leadconnectorhq.com' },
+      { method: 'POST', path: '/snapshots/{snapshotId}/assets-status', origin: 'https://backend.leadconnectorhq.com' },
+      { method: 'PATCH', path: '/snapshots/{snapshotId}/assets-status', origin: 'https://backend.leadconnectorhq.com' },
+      { method: 'POST', path: '/snapshots-appengine/snapshot/{snapshotId}/update', origin: 'https://backend.leadconnectorhq.com' },
+      { method: 'DELETE', path: '/snapshots-appengine/snapshot/{snapshotId}', origin: 'https://backend.leadconnectorhq.com' },
+    ],
+    handler: async (args, deps) => {
+      let tracked = null;
+      return guard(async () => {
+        const problem = manageArgsProblem(args);
+        if (problem) return fail(CODES.VALIDATION_FAILED, problem, 'Nothing was read or sent.');
+        tracked = trackWrites(deps.makeGw({ loc: args.locationId, state: deps.state }));
+        const gw = tracked.gw;
+        const companyId = await resolveCompanyId(gw, args.locationId);
+        if (!companyId) return fail(CODES.VALIDATION_FAILED, 'could not resolve the agency id for this sub-account', 'See list_snapshots.');
+
+        const list = await findOwnSnapshot(gw, companyId, args.snapshotId);
+        if (list.failed) return { ...fromHttp(list.failed.status, list.failed.json), remediation: 'The own snapshot list could not be read, so nothing was sent.' };
+        if (list.badBody || list.incomplete) {
+          return fail(CODES.INVALID_RESPONSE_BODY, 'the own snapshot list could not be read in full', 'Nothing was sent. See list_snapshots.');
+        }
+        if (list.absent) {
+          return fail(CODES.VALIDATION_FAILED, `no snapshot ${args.snapshotId} in the agency's own list`,
+            'Only own snapshots are managed here (list_snapshots). Nothing was sent.');
+        }
+        const row = list.found;
+        // The binding comes first: nothing about a snapshot from an unbound sub-account is answered here.
+        const allowed = deps.state?.allowedLocations ?? null;
+        if (!allowed || !allowed.has(row.locationId)) {
+          return fail(CODES.LOCATION_FORBIDDEN, 'this snapshot was captured from a sub-account this registration is not bound to',
+            'Manage it from a registration bound to its source sub-account (GHL_INTERNAL_LOCATIONS). Nothing was sent.');
+        }
+        if (row.name !== args.expectedName) {
+          return withFailureData(
+            fail(CODES.VALIDATION_FAILED, 'the snapshot with that id is not named expectedName', 'Check which snapshot you mean. Nothing was sent.'),
+            { actualName: row.name },
+          );
+        }
+
+        const id = encodeURIComponent(args.snapshotId);
+        const query = `?${new URLSearchParams({ companyId })}`;
+        const snapshot = { id: args.snapshotId, name: row.name, sourceLocationId: row.locationId };
+        const confirmFirst = (preview) => withFailureData(
+          fail(CODES.CONFIRM_REQUIRED, `Snapshot ${args.action} preview is ready; no write was sent.`, 'Repeat with confirm:true to send it.'),
+          { preview: { action: args.action, snapshot, ...preview, scope: 'AGENCY-LEVEL.' } },
+        );
+        const unconfirmed = (message, data) => withFailureData(
+          fail(CODES.VERIFY_FAILED, message, 'Read the snapshot again (list_snapshots) before repeating anything.'), data,
+        );
+
+        if (args.action === 'delete') {
+          const path = `/snapshots-appengine/snapshot/${id}`;
+          if (args.confirm !== true) {
+            return confirmFirst({ request: `DELETE ${path}`, warning: 'Permanent: no way to undo a snapshot delete is known.' });
+          }
+          const r = await gw.call('DELETE', `${path}${query}`);
+          if (!r.ok) return fromHttp(r.status, r.json);
+          const back = await gw.readBackUntil(async () => ((await findOwnSnapshot(gw, companyId, args.snapshotId)).absent ? true : null));
+          if (!back.hit) return unconfirmed('the delete was accepted but the snapshot was not confirmed gone from the own list', { snapshot, verified: false });
+          return ok({ companyId, snapshot, deleted: true, verified: true });
+        }
+
+        if (args.action === 'rename') {
+          const path = `/snapshots-appengine/snapshot/${id}/update`;
+          const body = { name: args.newName };
+          if (args.confirm !== true) return confirmFirst({ request: `POST ${path}`, body });
+          const r = await gw.call('POST', `${path}${query}`, body);
+          if (!r.ok) return fromHttp(r.status, r.json);
+          const back = await gw.readBackUntil(async () => ((await findOwnSnapshot(gw, companyId, args.snapshotId)).found?.name === args.newName ? true : null));
+          if (!back.hit) return unconfirmed('the rename was accepted but the own list does not show the new name', { snapshot, verified: false });
+          return ok({ companyId, snapshotId: args.snapshotId, previousName: row.name, name: args.newName, verified: true });
+        }
+
+        const requested = Object.fromEntries(Object.entries(args.assetStatus).filter(([, ids]) => Object.keys(ids).length > 0));
+        const man = await gw.call('GET', `/snapshots-appengine/snapshot/${id}/get_assets?${new URLSearchParams({ type: 'own', companyId })}`);
+        if (!man.ok) return { ...fromHttp(man.status, man.json), remediation: 'The snapshot\'s contents could not be read, so nothing was sent.' };
+        const index = manifestIndex(man.json);
+        const check = checkSelection(Object.fromEntries(Object.entries(requested).map(([c, ids]) => [c, Object.keys(ids)])), index, new Set(Object.keys(index)));
+        if (check.unknownIds.length || check.unknownCategories.length) {
+          return withFailureData(
+            fail(CODES.VALIDATION_FAILED, `${check.unknownIds.length} id(s) and ${check.unknownCategories.length} category name(s) are not in this snapshot`,
+              'Take ids from get_snapshot_contents. Nothing was sent.'),
+            { unknownIds: check.unknownIds, unknownCategories: check.unknownCategories },
+          );
+        }
+        const statusPath = `/snapshots/${id}/assets-status`;
+        const readStatus = async () => {
+          const s = await gw.call('GET', `${statusPath}${query}`);
+          if (!s.ok) return { failed: s };
+          const data = s.json?.data;
+          return typeof s.json?.success === 'boolean' && data && typeof data === 'object'
+            ? { exists: s.json.success, data } : { badBody: s.status };
+        };
+        const before = await readStatus();
+        if (before.failed) return { ...fromHttp(before.failed.status, before.failed.json), remediation: 'The current asset status could not be read, so nothing was sent.' };
+        if (before.badBody) return fail(CODES.INVALID_RESPONSE_BODY, 'the asset-status read did not have the expected body', 'Nothing was sent.');
+        // With no map yet, the app first creates one holding every asset (all on) and only then changes it.
+        const createsMap = !before.exists;
+        const createBody = { assetsStatus: Object.fromEntries(Object.entries(index).map(([c, ids]) => [c, [...ids]])) };
+        const patchBody = { assetsStatus: requested };
+        if (args.confirm !== true) {
+          return confirmFirst({
+            createsMap,
+            requests: [...(createsMap ? [`POST ${statusPath} (every asset, all on)`] : []), `PATCH ${statusPath}`],
+            changes: requested,
+          });
+        }
+        if (createsMap) {
+          const made = await gw.call('POST', `${statusPath}${query}`, createBody);
+          if (!made.ok) return fromHttp(made.status, made.json);
+        }
+        const r = await gw.call('PATCH', `${statusPath}${query}`, patchBody);
+        if (!r.ok) {
+          return createsMap
+            ? withFailureData({ ...fromHttp(r.status, r.json), remediation: 'The map was created (every asset on) but your change was refused.' }, { mapCreated: true })
+            : fromHttp(r.status, r.json);
+        }
+        let drift = null;
+        const back = await gw.readBackUntil(async () => {
+          const now = await readStatus();
+          if (!now.data) return null;
+          drift = assetStatusDrift({ before: before.exists ? before.data : {}, requested, after: now.data });
+          return drift.mismatched.length || drift.otherChanged.length ? null : true;
+        });
+        if (!back.hit) return unconfirmed('the asset-status change was accepted but did not read back as asked', { snapshot, mapCreated: createsMap, ...drift, verified: false });
+        return ok({ companyId, snapshot, changed: requested, mapCreated: createsMap, verified: true });
+      }, args, { sentWrite: () => tracked?.sent() ?? false });
+    },
   },
   // PIPELINE EDIT (coordinator decision P1, 2026-09-25). PUT /opportunities/pipelines/{id} is a FULL
   // REPLACE of stages: an omitted stage is deleted and its cards drop silently into the first stage,
@@ -15265,6 +15590,8 @@ export const TOOLS = [
   ...makeBrandKitTools({ describe, schema, guard }),
   ...makeBlogTools({ describe, schema, guard }),
   ...makePlatformTools({ describe, schema, guard }),
+  ...makeMarketplaceTools({ describe, schema, guard }),
+  ...makeConversationTools({ describe, schema, guard }),
 ];
 
 export function registerTools(server, deps, tools = TOOLS) {

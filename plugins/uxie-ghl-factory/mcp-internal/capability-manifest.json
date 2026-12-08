@@ -82,42 +82,50 @@
   {
     "tool": "set_convai_outbound",
     "method": "GET",
-    "path": "/agent-deployment/outbound-configs"
+    "path": "/agent-deployment/outbound-configs",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "set_convai_outbound",
     "method": "POST",
-    "path": "/agent-deployment/outbound-configs"
+    "path": "/agent-deployment/outbound-configs",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "set_convai_outbound",
     "method": "PATCH",
-    "path": "/agent-deployment/outbound-configs/{configId}"
+    "path": "/agent-deployment/outbound-configs/{configId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "set_convai_outbound",
     "method": "GET",
-    "path": "/agent-deployment/outbound-triggers"
+    "path": "/agent-deployment/outbound-triggers",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "set_convai_outbound",
     "method": "POST",
-    "path": "/agent-deployment/outbound-triggers"
+    "path": "/agent-deployment/outbound-triggers",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "set_convai_outbound",
     "method": "PUT",
-    "path": "/agent-deployment/outbound-triggers/{triggerId}"
+    "path": "/agent-deployment/outbound-triggers/{triggerId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "set_convai_outbound",
     "method": "GET",
-    "path": "/ai-employees/employees/{agentId}"
+    "path": "/ai-employees/employees/{agentId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "set_convai_outbound",
     "method": "GET",
-    "path": "/phone-system/numbers/v2/location/{locationId}"
+    "path": "/phone-system/numbers/v2/location/{locationId}",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "create_studio_agent",
@@ -652,7 +660,8 @@
   {
     "tool": "get_agent_message_trace",
     "method": "GET",
-    "path": "/workflow/{loc}/{wid}"
+    "path": "/workflow/{loc}/{wid}",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "get_ai_response_details",
@@ -1537,22 +1546,26 @@
   {
     "tool": "get_ai_agent_options",
     "method": "GET",
-    "path": "/ai-employees/employees/models"
+    "path": "/ai-employees/employees/models",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "get_ai_agent_options",
     "method": "GET",
-    "path": "/workflow/agent/{loc}/models"
+    "path": "/workflow/agent/{loc}/models",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "get_ai_agent_options",
     "method": "GET",
-    "path": "/workflow/agent/{loc}/mcp-connections"
+    "path": "/workflow/agent/{loc}/mcp-connections",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "get_ai_agent_options",
     "method": "GET",
-    "path": "/workflow/agent/{loc}/mcp-connections/oauth2-tokens"
+    "path": "/workflow/agent/{loc}/mcp-connections/oauth2-tokens",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "find_workflows_using",
@@ -1737,7 +1750,8 @@
   {
     "tool": "pin_webhook_sample",
     "method": "POST",
-    "path": "/hooks/{loc}/webhook-trigger/{triggerId}"
+    "path": "/hooks/{loc}/webhook-trigger/{triggerId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "pin_webhook_sample",
@@ -2052,12 +2066,14 @@
   {
     "tool": "get_form_analytics",
     "method": "GET",
-    "path": "/forms/stats/count"
+    "path": "/forms/stats/count",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "get_form_analytics",
     "method": "GET",
-    "path": "/forms/graph/data"
+    "path": "/forms/graph/data",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "list_snapshots",
@@ -2068,6 +2084,16 @@
     "tool": "list_snapshots",
     "method": "GET",
     "path": "/snapshots/v2/{companyId}"
+  },
+  {
+    "tool": "list_snapshots",
+    "method": "GET",
+    "path": "/snapshots/list/share-accounts/v2"
+  },
+  {
+    "tool": "list_snapshots",
+    "method": "GET",
+    "path": "/snapshots/snapshot-templates/list-v2"
   },
   {
     "tool": "get_snapshot_manifest",
@@ -2085,14 +2111,90 @@
     "path": "/snapshots/assets/asset-names"
   },
   {
-    "tool": "get_snapshot_contents",
+    "tool": "get_snapshot_manifest",
     "method": "GET",
-    "path": "/locations/{locationId}"
+    "path": "/snapshots/snapshot-ipp-assets/{locationId}"
   },
   {
     "tool": "get_snapshot_contents",
     "method": "GET",
-    "path": "/snapshots/{snapshotId}/assets"
+    "path": "/locations/{locationId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_snapshot_contents",
+    "method": "GET",
+    "path": "/snapshots/{snapshotId}/assets",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_snapshot_contents",
+    "method": "GET",
+    "path": "/snapshots/snapshotDetails/{snapshotId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_snapshot_contents",
+    "method": "GET",
+    "path": "/snapshots/snapshot-versions/{snapshotId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_snapshot_contents",
+    "method": "GET",
+    "path": "/snapshots/{snapshotId}/restricted-assets",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_snapshot_contents",
+    "method": "GET",
+    "path": "/snapshots/snapshot-asset-dependencies/{snapshotId}/graph",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_snapshot_loads",
+    "method": "GET",
+    "path": "/locations/{locationId}"
+  },
+  {
+    "tool": "get_snapshot_loads",
+    "method": "GET",
+    "path": "/snapshots/locations/{companyId}"
+  },
+  {
+    "tool": "get_snapshot_loads",
+    "method": "GET",
+    "path": "/snapshots/snapshot-push/{snapshotId}/push-in-progress"
+  },
+  {
+    "tool": "get_snapshot_loads",
+    "method": "GET",
+    "path": "/snapshots/location-assets/{snapshotId}"
+  },
+  {
+    "tool": "get_snapshot_loads",
+    "method": "GET",
+    "path": "/snapshots/location-assets/{snapshotId}/assets-list"
+  },
+  {
+    "tool": "get_snapshot_loads",
+    "method": "GET",
+    "path": "/snapshots/push-batch/v2/{snapshotId}/batches"
+  },
+  {
+    "tool": "get_snapshot_loads",
+    "method": "GET",
+    "path": "/snapshots/push-batch/{batchId}"
+  },
+  {
+    "tool": "get_snapshot_loads",
+    "method": "GET",
+    "path": "/snapshots/locations/{locationId}/snapshot-history"
+  },
+  {
+    "tool": "get_snapshot_loads",
+    "method": "GET",
+    "path": "/snapshots/snapshot-status/{snapshotId}/location/{locationId}/history"
   },
   {
     "tool": "check_snapshot_conflicts",
@@ -2161,8 +2263,80 @@
   },
   {
     "tool": "refresh_snapshot",
+    "method": "GET",
+    "path": "/snapshots/snapshotDetails/{snapshotId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "refresh_snapshot",
+    "method": "GET",
+    "path": "/snapshots/v2/preFetchAssets/{locationId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "refresh_snapshot",
     "method": "POST",
-    "path": "/snapshots-appengine/v2/snapshots/{snapshotId}/refresh"
+    "path": "/snapshots-appengine/v2/snapshots/{snapshotId}/refresh",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "refresh_snapshot",
+    "method": "GET",
+    "path": "/snapshots/snapshot-versions/{snapshotId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "refresh_snapshot",
+    "method": "GET",
+    "path": "/snapshots/{snapshotId}/assets",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_snapshot",
+    "method": "GET",
+    "path": "/locations/{locationId}"
+  },
+  {
+    "tool": "manage_snapshot",
+    "method": "GET",
+    "path": "/snapshots/v2/{companyId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_snapshot",
+    "method": "GET",
+    "path": "/snapshots-appengine/snapshot/{snapshotId}/get_assets",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_snapshot",
+    "method": "GET",
+    "path": "/snapshots/{snapshotId}/assets-status",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_snapshot",
+    "method": "POST",
+    "path": "/snapshots/{snapshotId}/assets-status",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_snapshot",
+    "method": "PATCH",
+    "path": "/snapshots/{snapshotId}/assets-status",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_snapshot",
+    "method": "POST",
+    "path": "/snapshots-appengine/snapshot/{snapshotId}/update",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_snapshot",
+    "method": "DELETE",
+    "path": "/snapshots-appengine/snapshot/{snapshotId}",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "edit_pipeline",
@@ -2217,7 +2391,8 @@
   {
     "tool": "get_pipeline_forecast",
     "method": "GET",
-    "path": "/users/"
+    "path": "/users/",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "create_smart_list",
@@ -2242,27 +2417,32 @@
   {
     "tool": "list_brand_voices",
     "method": "GET",
-    "path": "/brand-boards/voices/{locationId}"
+    "path": "/brand-boards/voices/{locationId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "list_brand_voices",
     "method": "GET",
-    "path": "/brand-boards/voices/{locationId}/{brandVoiceId}"
+    "path": "/brand-boards/voices/{locationId}/{brandVoiceId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "create_brand_voice",
     "method": "GET",
-    "path": "/brand-boards/voices/{locationId}"
+    "path": "/brand-boards/voices/{locationId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "create_brand_voice",
     "method": "POST",
-    "path": "/brand-boards/voices/"
+    "path": "/brand-boards/voices/",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "create_brand_voice",
     "method": "GET",
-    "path": "/brand-boards/voices/{locationId}/{brandVoiceId}"
+    "path": "/brand-boards/voices/{locationId}/{brandVoiceId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "check_smart_lists",
@@ -2842,461 +3022,775 @@
   {
     "tool": "get_calendar",
     "method": "GET",
-    "path": "/calendars/{calendarId}"
+    "path": "/calendars/{calendarId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "update_calendar",
     "method": "GET",
-    "path": "/calendars/{calendarId}"
+    "path": "/calendars/{calendarId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "update_calendar",
     "method": "PUT",
-    "path": "/calendars/{calendarId}"
+    "path": "/calendars/{calendarId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "update_event",
     "method": "GET",
-    "path": "/events-management/event/{eventId}?locationId={loc}"
+    "path": "/events-management/event/{eventId}?locationId={loc}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "update_event",
     "method": "PUT",
-    "path": "/events-management/event/{eventId}"
+    "path": "/events-management/event/{eventId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "set_calendar_feature_flags",
     "method": "GET",
-    "path": "/calendars/location-settings/{locationId}"
+    "path": "/calendars/location-settings/{locationId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "set_calendar_feature_flags",
     "method": "POST",
-    "path": "/calendars/location-settings/{locationId}/feature-flags"
+    "path": "/calendars/location-settings/{locationId}/feature-flags",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "update_schedule",
     "method": "GET",
-    "path": "/calendars/schedules/{scheduleId}"
+    "path": "/calendars/schedules/{scheduleId}",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "update_schedule",
     "method": "PUT",
-    "path": "/calendars/schedules/{scheduleId}"
+    "path": "/calendars/schedules/{scheduleId}",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "set_calendar_view_preferences",
     "method": "GET",
-    "path": "/calendars/user-settings/{locationId}/{userId}/features"
+    "path": "/calendars/user-settings/{locationId}/{userId}/features",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "set_calendar_view_preferences",
     "method": "POST",
-    "path": "/calendars/user-settings/features"
+    "path": "/calendars/user-settings/features",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "set_location_calendar_language",
     "method": "GET",
-    "path": "/locations/{locationId}"
+    "path": "/locations/{locationId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "set_location_calendar_language",
     "method": "PUT",
-    "path": "/locations/{locationId}"
+    "path": "/locations/{locationId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "update_service_price",
     "method": "GET",
-    "path": "/calendars/services/{serviceId}"
+    "path": "/calendars/services/{serviceId}",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "update_service_price",
     "method": "PUT",
-    "path": "/calendars/services/{serviceId}"
+    "path": "/calendars/services/{serviceId}",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "set_coupon_price_scope",
     "method": "GET",
-    "path": "/payments/coupon/list?altId={loc}&altType=location&limit=100&offset=0"
+    "path": "/payments/coupon/list?altId={loc}&altType=location&limit=100&offset=0",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "set_coupon_price_scope",
     "method": "PUT",
-    "path": "/payments/coupon"
+    "path": "/payments/coupon",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "list_custom_colors",
     "method": "GET",
-    "path": "/brand-boards/custom-colors/{locationId}"
+    "path": "/brand-boards/custom-colors/{locationId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "create_custom_color",
     "method": "POST",
-    "path": "/brand-boards/custom-colors/"
+    "path": "/brand-boards/custom-colors/",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "create_custom_color",
     "method": "GET",
-    "path": "/brand-boards/custom-colors/{locationId}"
+    "path": "/brand-boards/custom-colors/{locationId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "update_custom_color",
     "method": "GET",
-    "path": "/brand-boards/custom-colors/{locationId}"
+    "path": "/brand-boards/custom-colors/{locationId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "update_custom_color",
     "method": "PUT",
-    "path": "/brand-boards/custom-colors/{locationId}/{colorId}"
+    "path": "/brand-boards/custom-colors/{locationId}/{colorId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "delete_custom_color",
     "method": "GET",
-    "path": "/brand-boards/custom-colors/{locationId}"
+    "path": "/brand-boards/custom-colors/{locationId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "delete_custom_color",
     "method": "DELETE",
-    "path": "/brand-boards/custom-colors/{locationId}/{colorId}"
+    "path": "/brand-boards/custom-colors/{locationId}/{colorId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "import_custom_colors",
     "method": "GET",
-    "path": "/brand-boards/custom-colors/{locationId}"
+    "path": "/brand-boards/custom-colors/{locationId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "import_custom_colors",
     "method": "POST",
-    "path": "/brand-boards/custom-colors/import"
+    "path": "/brand-boards/custom-colors/import",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "list_custom_fonts",
     "method": "GET",
-    "path": "/brand-boards/custom-fonts/{locationId}"
+    "path": "/brand-boards/custom-fonts/{locationId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "set_custom_font_fallback",
     "method": "GET",
-    "path": "/brand-boards/custom-fonts/{locationId}"
+    "path": "/brand-boards/custom-fonts/{locationId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "set_custom_font_fallback",
     "method": "PATCH",
-    "path": "/brand-boards/custom-fonts/{locationId}/{fontId}"
+    "path": "/brand-boards/custom-fonts/{locationId}/{fontId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "delete_custom_font",
     "method": "GET",
-    "path": "/brand-boards/custom-fonts/{locationId}"
+    "path": "/brand-boards/custom-fonts/{locationId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "delete_custom_font",
     "method": "DELETE",
-    "path": "/brand-boards/custom-fonts/{locationId}/{fontId}"
+    "path": "/brand-boards/custom-fonts/{locationId}/{fontId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "list_blogs",
     "method": "GET",
-    "path": "/funnels/funnel/blog/list/"
+    "path": "/funnels/funnel/blog/list/",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "list_blogs",
     "method": "GET",
-    "path": "/blogs/posts/metrics"
+    "path": "/blogs/posts/metrics",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "list_blog_posts",
     "method": "GET",
-    "path": "/funnels/funnel/blog/list/"
+    "path": "/funnels/funnel/blog/list/",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "list_blog_posts",
     "method": "GET",
-    "path": "/blogs/posts/all"
+    "path": "/blogs/posts/all",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "get_blog_post",
     "method": "GET",
-    "path": "/blogs/posts/{postId}"
+    "path": "/blogs/posts/{postId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "get_blog_post",
     "method": "GET",
-    "path": "/blogs/posts/versions"
+    "path": "/blogs/posts/versions",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "list_blog_taxonomy",
     "method": "GET",
-    "path": "/blogs/categories"
+    "path": "/blogs/categories",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "list_blog_taxonomy",
     "method": "GET",
-    "path": "/blogs/authors"
+    "path": "/blogs/authors",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "upsert_blog_taxonomy",
     "method": "GET",
-    "path": "/blogs/categories"
+    "path": "/blogs/categories",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "upsert_blog_taxonomy",
     "method": "GET",
-    "path": "/blogs/authors"
+    "path": "/blogs/authors",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "upsert_blog_taxonomy",
     "method": "POST",
-    "path": "/blogs/categories"
+    "path": "/blogs/categories",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "upsert_blog_taxonomy",
     "method": "POST",
-    "path": "/blogs/authors"
+    "path": "/blogs/authors",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "upsert_blog_taxonomy",
     "method": "PUT",
-    "path": "/blogs/categories/{id}"
+    "path": "/blogs/categories/{id}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "upsert_blog_taxonomy",
     "method": "PUT",
-    "path": "/blogs/authors/{id}"
+    "path": "/blogs/authors/{id}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "upsert_blog_taxonomy",
     "method": "POST",
-    "path": "/blogs/categories/update-canonical"
+    "path": "/blogs/categories/update-canonical",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "upsert_blog_taxonomy",
     "method": "POST",
-    "path": "/blogs/authors/update-canonical"
+    "path": "/blogs/authors/update-canonical",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "delete_blog_taxonomy",
     "method": "GET",
-    "path": "/blogs/categories"
+    "path": "/blogs/categories",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "delete_blog_taxonomy",
     "method": "GET",
-    "path": "/blogs/authors"
+    "path": "/blogs/authors",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "delete_blog_taxonomy",
     "method": "DELETE",
-    "path": "/blogs/categories/{id}"
+    "path": "/blogs/categories/{id}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "delete_blog_taxonomy",
     "method": "DELETE",
-    "path": "/blogs/authors/{id}"
+    "path": "/blogs/authors/{id}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "delete_blog_post",
     "method": "GET",
-    "path": "/blogs/posts/{postId}"
+    "path": "/blogs/posts/{postId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "delete_blog_post",
     "method": "GET",
-    "path": "/blogs/posts/all"
+    "path": "/blogs/posts/all",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "delete_blog_post",
     "method": "GET",
-    "path": "/funnels/funnel/blog/list/"
+    "path": "/funnels/funnel/blog/list/",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "delete_blog_post",
     "method": "DELETE",
-    "path": "/blogs/posts/{locationId}/{postId}"
+    "path": "/blogs/posts/{locationId}/{postId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "create_blog_post",
     "method": "GET",
-    "path": "/funnels/funnel/blog/list/"
+    "path": "/funnels/funnel/blog/list/",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "create_blog_post",
     "method": "GET",
-    "path": "/blogs/posts/all"
+    "path": "/blogs/posts/all",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "create_blog_post",
     "method": "POST",
-    "path": "/blogs/posts"
+    "path": "/blogs/posts",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "update_blog_post",
     "method": "GET",
-    "path": "/blogs/posts/{postId}"
+    "path": "/blogs/posts/{postId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "update_blog_post",
     "method": "GET",
-    "path": "/funnels/funnel/blog/list/"
+    "path": "/funnels/funnel/blog/list/",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "update_blog_post",
     "method": "PUT",
-    "path": "/blogs/posts/{postId}"
+    "path": "/blogs/posts/{postId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "publish_blog_post",
     "method": "GET",
-    "path": "/blogs/posts/{postId}"
+    "path": "/blogs/posts/{postId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "publish_blog_post",
     "method": "GET",
-    "path": "/funnels/funnel/blog/list/"
+    "path": "/funnels/funnel/blog/list/",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "publish_blog_post",
     "method": "PUT",
-    "path": "/blogs/posts/{postId}"
+    "path": "/blogs/posts/{postId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "duplicate_blog_post",
     "method": "GET",
-    "path": "/blogs/posts/{postId}"
+    "path": "/blogs/posts/{postId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "duplicate_blog_post",
     "method": "GET",
-    "path": "/blogs/posts/all"
+    "path": "/blogs/posts/all",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "duplicate_blog_post",
     "method": "GET",
-    "path": "/funnels/funnel/blog/list/"
+    "path": "/funnels/funnel/blog/list/",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "duplicate_blog_post",
     "method": "POST",
-    "path": "/blogs/posts/duplicate"
+    "path": "/blogs/posts/duplicate",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "archive_blog_post",
     "method": "GET",
-    "path": "/blogs/posts/{postId}"
+    "path": "/blogs/posts/{postId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "archive_blog_post",
     "method": "GET",
-    "path": "/funnels/funnel/blog/list/"
+    "path": "/funnels/funnel/blog/list/",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "archive_blog_post",
     "method": "POST",
-    "path": "/blogs/posts/archive"
+    "path": "/blogs/posts/archive",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "list_tasks",
     "method": "POST",
-    "path": "/locations/{loc}/tasks/search"
+    "path": "/locations/{loc}/tasks/search",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "get_location",
     "method": "GET",
-    "path": "/locations/{loc}"
+    "path": "/locations/{loc}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "get_location",
     "method": "GET",
-    "path": "/locations/{loc}/timezones"
+    "path": "/locations/{loc}/timezones",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "get_location",
     "method": "GET",
-    "path": "/labs/feature-flags/location/{loc}"
+    "path": "/labs/feature-flags/location/{loc}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "update_location",
     "method": "GET",
-    "path": "/locations/{loc}"
+    "path": "/locations/{loc}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "update_location",
     "method": "PUT",
-    "path": "/locations/{loc}"
+    "path": "/locations/{loc}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "manage_custom_field",
     "method": "GET",
-    "path": "/locations/{loc}/customFields"
+    "path": "/locations/{loc}/customFields",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "manage_custom_field",
     "method": "POST",
-    "path": "/locations/{loc}/customFields"
+    "path": "/locations/{loc}/customFields",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "manage_custom_field",
     "method": "PUT",
-    "path": "/locations/{loc}/customFields/{id}"
+    "path": "/locations/{loc}/customFields/{id}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "manage_custom_field",
     "method": "DELETE",
-    "path": "/locations/{loc}/customFields/{id}"
+    "path": "/locations/{loc}/customFields/{id}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "manage_custom_value",
     "method": "GET",
-    "path": "/locations/{loc}/customValues"
+    "path": "/locations/{loc}/customValues",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "manage_custom_value",
     "method": "POST",
-    "path": "/locations/{loc}/customValues"
+    "path": "/locations/{loc}/customValues",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "manage_custom_value",
     "method": "PUT",
-    "path": "/locations/{loc}/customValues/{id}"
+    "path": "/locations/{loc}/customValues/{id}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "manage_custom_value",
     "method": "DELETE",
-    "path": "/locations/{loc}/customValues/{id}"
+    "path": "/locations/{loc}/customValues/{id}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "manage_custom_value",
     "method": "GET",
-    "path": "/locations/{loc}/customValues/search"
+    "path": "/locations/{loc}/customValues/search",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "manage_custom_value",
     "method": "POST",
-    "path": "/locations/{loc}/customValues"
+    "path": "/locations/{loc}/customValues",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "manage_custom_value",
     "method": "DELETE",
-    "path": "/locations/{loc}/customValues/{id}"
+    "path": "/locations/{loc}/customValues/{id}",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "manage_tag",
     "method": "GET",
-    "path": "/locations/{loc}/tags"
+    "path": "/locations/{loc}/tags",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "manage_tag",
     "method": "POST",
-    "path": "/locations/{loc}/tags"
+    "path": "/locations/{loc}/tags",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "manage_tag",
     "method": "PUT",
-    "path": "/locations/{loc}/tags/{id}"
+    "path": "/locations/{loc}/tags/{id}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "manage_tag",
     "method": "DELETE",
-    "path": "/locations/{loc}/tags/{id}"
+    "path": "/locations/{loc}/tags/{id}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "search_marketplace_apps",
+    "method": "GET",
+    "path": "/locations/{loc}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "search_marketplace_apps",
+    "method": "GET",
+    "path": "/oauth/integration",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "search_marketplace_apps",
+    "method": "GET",
+    "path": "/marketplace/public/categories",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "search_marketplace_apps",
+    "method": "GET",
+    "path": "/marketplace/app/businesses",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_marketplace_app",
+    "method": "GET",
+    "path": "/marketplace/public/app/{appId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_marketplace_app",
+    "method": "GET",
+    "path": "/marketplace/public/app/{appId}/payment-plans",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_marketplace_app",
+    "method": "GET",
+    "path": "/marketplace/app/versions",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_marketplace_app",
+    "method": "GET",
+    "path": "/marketplace/app/{appId}/versions/latest",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_marketplace_app",
+    "method": "GET",
+    "path": "/marketplace/app/{appId}/rating",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_marketplace_app",
+    "method": "GET",
+    "path": "/marketplace/app/{appId}/review-summary/vote",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_marketplace_app",
+    "method": "GET",
+    "path": "/oauth/static/scopes",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "list_installed_apps",
+    "method": "GET",
+    "path": "/locations/{loc}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "list_installed_apps",
+    "method": "GET",
+    "path": "/oauth/v2/integration",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "list_private_integrations",
+    "method": "GET",
+    "path": "/marketplace/private-integration/location/{loc}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_agency_marketplace",
+    "method": "GET",
+    "path": "/locations/{loc}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_agency_marketplace",
+    "method": "GET",
+    "path": "/marketplace/whitelabel/{companyId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_agency_marketplace",
+    "method": "GET",
+    "path": "/marketplace/whitelabel/{companyId}/apps",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_agency_marketplace",
+    "method": "GET",
+    "path": "/marketplace/billing/earnings/dashboard/summary",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_agency_marketplace",
+    "method": "GET",
+    "path": "/marketplace/billing/earnings/dashboard/filters/",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "search_messages",
+    "method": "POST",
+    "path": "/conversations/message-search",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "read_conversation_settings",
+    "method": "GET",
+    "path": "/conversations/sla-settings/{loc}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "read_conversation_settings",
+    "method": "GET",
+    "path": "/conversations/messages/{loc}/sms/usage",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "read_conversation_settings",
+    "method": "GET",
+    "path": "/conversations/preferences/custom-subtypes",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "read_conversation_settings",
+    "method": "GET",
+    "path": "/conversations/filters/custom-views",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "read_conversation_settings",
+    "method": "GET",
+    "path": "/conversations/manual-actions/{loc}/search",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_snippets",
+    "method": "GET",
+    "path": "/snippets/{loc}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_snippets",
+    "method": "POST",
+    "path": "/snippets/{loc}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_snippets",
+    "method": "PUT",
+    "path": "/snippets/{loc}/{id}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_snippets",
+    "method": "POST",
+    "path": "/snippets/{loc}/bulk/move",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_snippets",
+    "method": "DELETE",
+    "path": "/snippets/{loc}/{id}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_inbox_items",
+    "method": "GET",
+    "path": "/conversations/filters/custom-views",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_inbox_items",
+    "method": "POST",
+    "path": "/conversations/filters/custom-views",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_inbox_items",
+    "method": "PUT",
+    "path": "/conversations/filters/custom-views/{id}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_inbox_items",
+    "method": "DELETE",
+    "path": "/conversations/filters/custom-views/{id}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_inbox_items",
+    "method": "GET",
+    "path": "/conversations/messages/drafts/{loc}/contacts/{contactId}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_inbox_items",
+    "method": "POST",
+    "path": "/conversations/messages/drafts",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_inbox_items",
+    "method": "DELETE",
+    "path": "/conversations/messages/drafts/{id}",
+    "origin": "https://services.leadconnectorhq.com"
   }
 ]
