@@ -1,0 +1,7 @@
+{
+  "browser": {
+    "launchOptions": {
+      "args": ["--disk-cache-size=1"]
+    }
+  }
+}

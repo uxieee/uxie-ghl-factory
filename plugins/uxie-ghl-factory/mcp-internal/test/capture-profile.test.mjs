@@ -12,11 +12,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, symlinkSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, symlinkSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resolveProfileDir } from '../scripts/capture-token.mjs';
+import { BROWSER_ARGS, resolveProfileDir } from '../scripts/capture-token.mjs';
 import { tempDir } from './_tmp.mjs';
 
 const SCRIPT = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'capture-token.mjs');
@@ -104,4 +104,14 @@ test('--print-profile-dir answers without launching a browser', () => {
     timeout: 20_000,
   }).trim();
   assert.equal(out, resolveProfileDir({ tokenFile: tokenFileIn('/clients/Northwind Labs'), env: {} }));
+});
+
+test('no browser the plugin opens keeps a disk cache, and both paths use the same flags', () => {
+  const root = resolve(dirname(SCRIPT), '..');
+  const shipped = JSON.parse(readFileSync(join(root, 'playwright-mcp.json'), 'utf8'));
+  assert.deepEqual(BROWSER_ARGS, ['--disk-cache-size=1']);
+  assert.deepEqual(shipped.browser.launchOptions.args, BROWSER_ARGS);
+  assert.match(readFileSync(SCRIPT, 'utf8'), /launchPersistentContext\(PROFILE_DIR, \{[^}]*args: BROWSER_ARGS/);
+  const connect = readFileSync(resolve(root, '..', 'commands', 'internal-connect.md'), 'utf8');
+  assert.match(connect, /cp "\$\{CLAUDE_PLUGIN_ROOT\}\/mcp-internal\/playwright-mcp\.json"/);
 });

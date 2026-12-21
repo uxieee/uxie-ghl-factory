@@ -94,6 +94,11 @@ export function resolveProfileDir({ tokenFile, env = process.env, homeDir = HOME
   return join(homeDir, 'profiles', `${slug}-${hash}`);
 }
 
+// No disk cache: a profile is kept for its login, and Chrome's HTTP and code caches grew one to
+// 1 GB (measured 2026-12-22). 1 byte, because 0 means "use the default size". Same flag as
+// ../playwright-mcp.json, which connect gives to the Playwright MCP server.
+export const BROWSER_ARGS = ['--disk-cache-size=1'];
+
 const PROFILE_DIR = resolveProfileDir({ tokenFile: TOKEN_FILE });
 // Test seam, and the answer to "which profile will this capture use?" without launching Chrome.
 if (process.argv.includes('--print-profile-dir')) { console.log(PROFILE_DIR); process.exit(0); }
@@ -220,6 +225,7 @@ async function main() {
   const profileIsNew = !existsSync(PROFILE_DIR);
   const ctx = await chromium.launchPersistentContext(PROFILE_DIR, {
     headless: false,
+    args: BROWSER_ARGS,
     viewport: { width: 1440, height: 900 },
   });
 

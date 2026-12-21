@@ -13,6 +13,11 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Changed
+- The browsers the plugin opens no longer keep a disk cache. `capture-token.mjs` passes `--disk-cache-size=1`, and
+  `internal-connect` supplies the same setting for a per-project `@playwright/mcp` as `playwright-mcp.json`. Logins are
+  kept.
+
 ## [1.47.0] — 2026-12-21
 
 **Payments reads and store shipping.**

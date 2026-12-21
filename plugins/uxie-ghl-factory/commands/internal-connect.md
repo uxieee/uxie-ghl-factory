@@ -180,6 +180,14 @@ per project with their own directory (`--user-data-dir` for `@playwright/mcp`, `
 for `chrome-devtools-mcp`; both also take `--isolated` for a throwaway) whenever a folder is
 bound to a client, and check `auth_status` rather than the browser for which account you are on.
 
+**Turn the disk cache off when you register `@playwright/mcp`:** add
+`--config "$HOME/.uxie-ghl-internal-mcp/playwright-mcp.json"` (step 1 of `connect` puts the file
+there). Without it Chrome's caches grow a profile to about 1 GB; the login is a few MB and is kept.
+Skip it when `PLAYWRIGHT_MCP_CONFIG` is already set, because `--config` would replace that file.
+
+**One profile runs one browser at a time.** A second session on the same profile gets "Browser is
+already in use" until the first one calls `browser_close`. Close the browser when you finish.
+
 ---
 
 ## Mode: `connect`
@@ -188,6 +196,7 @@ bound to a client, and check `auth_status` rather than the browser for which acc
    ```bash
    mkdir -p "$HOME/.uxie-ghl-internal-mcp"
    cp "${CLAUDE_PLUGIN_ROOT}/mcp-internal/launch.mjs" "$HOME/.uxie-ghl-internal-mcp/launch.mjs"
+   cp "${CLAUDE_PLUGIN_ROOT}/mcp-internal/playwright-mcp.json" "$HOME/.uxie-ghl-internal-mcp/playwright-mcp.json"
    ```
 
 2. **Capture the token to the project-local file** (leak-safe). The server reads the file from `GHL_INTERNAL_TOK_FILE`, or
