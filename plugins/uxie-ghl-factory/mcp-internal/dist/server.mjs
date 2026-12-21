@@ -176,9 +176,9 @@ var define_ENDPOINT_CATALOG_default;
 var init_define_ENDPOINT_CATALOG = __esm({
   "<define:__ENDPOINT_CATALOG__>"() {
     define_ENDPOINT_CATALOG_default = {
-      generated: "2026-12-08",
+      generated: "2026-12-21",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 1956,
+      count: 1967,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -16630,6 +16630,109 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "payments--invoices",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/invoices/",
+          path: "/invoices/",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "payments",
+          tree: "documented",
+          pathParams: [],
+          query: [
+            {
+              name: "altId",
+              type: "string",
+              required: false,
+              source: "documented"
+            },
+            {
+              name: "altType",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "invoices-v3__list-invoices",
+            "invoices__list-invoices"
+          ]
+        },
+        {
+          id: "payments--invoices-get",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/invoices/{id}",
+          path: "/invoices/{id}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "One invoice by id, whole document: status, liveMode, line items, totals, contact details.",
+          note: "The read-back the money guard uses: liveMode on the stored document says whether the invoice charges real money. A draft deletes (it cannot be voided); a voided invoice stays. Dates go back on an edit PUT as plain YYYY-MM-DD (the stored ISO string is a 422).",
+          reach: "proven",
+          coveredBy: [
+            "get_payment_mode"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "payments",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "id"
+            }
+          ],
+          query: [
+            {
+              name: "altId",
+              type: "string",
+              required: false,
+              source: "documented"
+            },
+            {
+              name: "altType",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          publicEquivalent: [
+            "invoices-v3__get-invoice",
+            "invoices__get-invoice"
+          ],
+          railDecision: {
+            product: "invoices",
+            job: "read",
+            decision: "undecided"
+          }
+        },
+        {
           id: "workflows--estimate-send",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/invoices/estimate/{estimateId}/send",
@@ -16663,7 +16766,57 @@ var init_define_ENDPOINT_CATALOG = __esm({
           publicEquivalent: [
             "invoices-v3__send-estimate",
             "invoices__send-estimate"
-          ]
+          ],
+          railDecision: {
+            product: "invoices",
+            job: "edit",
+            decision: "undecided"
+          }
+        },
+        {
+          id: "payments--estimate-layout",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/invoices/estimate/layout",
+          path: "/invoices/estimate/layout",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The estimate document layout: the item column visibility flags and labels.",
+          note: "Same shape family as the invoice layout but only the estimateItem block (live 2026-12-09). A per-response traceId rides in the body. Read only: no write is proven.",
+          reach: "proven",
+          coveredBy: [
+            "get_payment_documents"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "payments",
+          tree: "documented",
+          pathParams: [],
+          query: [
+            {
+              name: "altId",
+              type: "string",
+              required: false,
+              source: "documented"
+            },
+            {
+              name: "altType",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          }
         },
         {
           id: "workflows--estimate-list",
@@ -16695,7 +16848,12 @@ var init_define_ENDPOINT_CATALOG = __esm({
           publicEquivalent: [
             "invoices-v3__list-estimates",
             "invoices__list-estimates"
-          ]
+          ],
+          railDecision: {
+            product: "invoices",
+            job: "read",
+            decision: "undecided"
+          }
         },
         {
           id: "workflows--estimate-template",
@@ -16727,7 +16885,12 @@ var init_define_ENDPOINT_CATALOG = __esm({
           publicEquivalent: [
             "invoices-v3__create-estimate-template",
             "invoices__create-estimate-template"
-          ]
+          ],
+          railDecision: {
+            product: "invoices",
+            job: "create",
+            decision: "undecided"
+          }
         },
         {
           id: "platform--invoices-gen-url",
@@ -16740,13 +16903,15 @@ var init_define_ENDPOINT_CATALOG = __esm({
           summary: "The public URL for a payment link or invoice. shortUrl=true mints a short /l/{code} link.",
           note: "A GET that MINTS: shortUrl=true creates a short link. It is idempotent -- the same payment link returns the same code on repeat calls (live 2026-09-02) -- so the short URL is stable and safe to store in a custom value.",
           reach: "proven",
-          coveredBy: [],
+          coveredBy: [
+            "get_invoice_share_url"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
           extraHeaders: [],
           operation: null,
-          service: "platform",
+          service: "payments",
           tree: "documented",
           pathParams: [],
           query: [
@@ -16763,7 +16928,64 @@ var init_define_ENDPOINT_CATALOG = __esm({
               source: "documented"
             },
             {
+              name: "altId",
+              type: "string",
+              required: false,
+              source: "documented"
+            },
+            {
+              name: "altType",
+              type: "string",
+              required: false,
+              source: "documented"
+            },
+            {
               name: "shortUrl",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "payments--invoices-layout",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/invoices/layout",
+          path: "/invoices/layout",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The invoice document layout: which business and invoice fields show, the item column labels, the pay-button label and colour, the border colour.",
+          note: "Reads a document of visible flags and short labels (live 2026-12-09, W3 payments R). The list-style query is altId + altType; the document echoes both and carries a per-response traceId, so two reads never compare equal whole. Read only: no write to the layout is proven.",
+          reach: "proven",
+          coveredBy: [
+            "get_payment_documents"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "payments",
+          tree: "documented",
+          pathParams: [],
+          query: [
+            {
+              name: "altId",
+              type: "string",
+              required: false,
+              source: "documented"
+            },
+            {
+              name: "altType",
               type: "string",
               required: false,
               source: "documented"
@@ -16808,7 +17030,12 @@ var init_define_ENDPOINT_CATALOG = __esm({
           publicEquivalent: [
             "invoices-v3__list-invoice-schedules",
             "invoices__list-invoice-schedules"
-          ]
+          ],
+          railDecision: {
+            product: "invoices",
+            job: "read",
+            decision: "undecided"
+          }
         },
         {
           id: "workflows--schedule-cancel",
@@ -16844,7 +17071,12 @@ var init_define_ENDPOINT_CATALOG = __esm({
           publicEquivalent: [
             "invoices-v3__cancel-invoice-schedule",
             "invoices__cancel-invoice-schedule"
-          ]
+          ],
+          railDecision: {
+            product: "invoices",
+            job: "edit",
+            decision: "undecided"
+          }
         },
         {
           id: "workflows--invoices-template",
@@ -16876,7 +17108,12 @@ var init_define_ENDPOINT_CATALOG = __esm({
           publicEquivalent: [
             "invoices-v3__create-invoice-template",
             "invoices__create-invoice-template"
-          ]
+          ],
+          railDecision: {
+            product: "invoices",
+            job: "create",
+            decision: "undecided"
+          }
         },
         {
           id: "pipelines-opportunities--feature-flags-location",
@@ -23310,13 +23547,16 @@ var init_define_ENDPOINT_CATALOG = __esm({
           summary: "Every payment link on the location, with prices expanded into priceData.",
           note: "Reached with a plain location Bearer -- the token-id header the UI sends is not required (live 2026-09-02). The list expands prices into priceData and leaves `products` EMPTY; use /payment-links/preview for the expanded products.",
           reach: "proven",
-          coveredBy: [],
+          coveredBy: [
+            "get_payment_links",
+            "get_payment_mode"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
           extraHeaders: [],
           operation: null,
-          service: "platform",
+          service: "payments",
           tree: "documented",
           pathParams: [],
           query: [
@@ -23645,7 +23885,12 @@ var init_define_ENDPOINT_CATALOG = __esm({
           publicEquivalent: [
             "payments-v3__create-coupon",
             "payments__create-coupon"
-          ]
+          ],
+          railDecision: {
+            product: "payments",
+            job: "create",
+            decision: "undecided"
+          }
         },
         {
           id: "typed--set_coupon_price_scope--payments-coupon",
@@ -23734,7 +23979,12 @@ var init_define_ENDPOINT_CATALOG = __esm({
           publicEquivalent: [
             "payments-v3__list-coupons",
             "payments__list-coupons"
-          ]
+          ],
+          railDecision: {
+            product: "payments",
+            job: "read",
+            decision: "undecided"
+          }
         },
         {
           id: "memberships-courses--payments-integrations",
@@ -24028,6 +24278,34 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "payments--payments-taxes",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/payments/taxes/",
+          path: "/payments/taxes/",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "payments",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
           id: "funnels--payments-transactions",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/payments/transactions",
@@ -24057,7 +24335,12 @@ var init_define_ENDPOINT_CATALOG = __esm({
           publicEquivalent: [
             "payments-v3__list-transactions",
             "payments__list-transactions"
-          ]
+          ],
+          railDecision: {
+            product: "payments",
+            job: "read",
+            decision: "undecided"
+          }
         },
         {
           id: "platform--phone-system-call-dispositions",
@@ -24921,6 +25204,38 @@ var init_define_ENDPOINT_CATALOG = __esm({
           extraHeaders: [],
           operation: null,
           service: "funnels",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "payments--line-chart-sales",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/products/gift-cards/analytics/line-chart/sales",
+          path: "/products/gift-cards/analytics/line-chart/sales",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Gift-card sales per day for a date range: analytics rows of {date, totalSales, totalAmount} plus a summary.",
+          note: "A POST that only reads (kind read; a method-only sweep would call it a write). Body {altId, altType, startDate, endDate (YYYY-MM-DD), limit, offset}; the answer is 201, not 200, and carries a row for every day in the range (365 for a year) with a per-response traceId. The gift-card lists settled on the locationId + altId + altType query variant where invoices and payment links took altId + altType; this body route takes the two keys in the body.",
+          reach: "proven",
+          coveredBy: [
+            "get_gift_card_sales"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "payments",
           tree: "documented",
           pathParams: [],
           query: [],
@@ -28272,7 +28587,11 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "read",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "create_pickup_location",
+            "delete_pickup_location",
+            "list_pickup_locations"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -28307,7 +28626,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "create_pickup_location"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -28335,7 +28656,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "destructive",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "delete_pickup_location"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -28367,6 +28690,34 @@ var init_define_ENDPOINT_CATALOG = __esm({
           confidence: {
             path: "documented",
             query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "stores--pickup-store-update-active",
+          method: "PATCH",
+          url: "https://backend.leadconnectorhq.com/store/pickup-store/update-active",
+          path: "/store/pickup-store/update-active",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "stores",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
           }
@@ -28432,6 +28783,189 @@ var init_define_ENDPOINT_CATALOG = __esm({
           confidence: {
             path: "documented",
             query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "stores--store-shipping-profile",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/store/shipping-profile",
+          path: "/store/shipping-profile",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [
+            "create_shipping_profile",
+            "delete_shipping_profile",
+            "list_shipping_profiles",
+            "update_shipping_profile"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "stores",
+          tree: "documented",
+          pathParams: [],
+          query: [
+            {
+              name: "altId",
+              type: "string",
+              required: false,
+              source: "documented"
+            },
+            {
+              name: "altType",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "stores--store-shipping-profile-post",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/store/shipping-profile",
+          path: "/store/shipping-profile",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [
+            "create_shipping_profile"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "stores",
+          tree: "documented",
+          pathParams: [],
+          query: [
+            {
+              name: "altId",
+              type: "string",
+              required: false,
+              source: "documented"
+            },
+            {
+              name: "altType",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "stores--store-shipping-profile-delete",
+          method: "DELETE",
+          url: "https://backend.leadconnectorhq.com/store/shipping-profile/{id}",
+          path: "/store/shipping-profile/{id}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "destructive",
+          reach: "source-only",
+          coveredBy: [
+            "delete_shipping_profile"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "stores",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "id"
+            }
+          ],
+          query: [
+            {
+              name: "altId",
+              type: "string",
+              required: false,
+              source: "documented"
+            },
+            {
+              name: "altType",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "stores--store-shipping-profile-put",
+          method: "PUT",
+          url: "https://backend.leadconnectorhq.com/store/shipping-profile/{id}",
+          path: "/store/shipping-profile/{id}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [
+            "update_shipping_profile"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "stores",
+          tree: "documented",
+          pathParams: [
+            {
+              name: "id"
+            }
+          ],
+          query: [
+            {
+              name: "altId",
+              type: "string",
+              required: false,
+              source: "documented"
+            },
+            {
+              name: "altType",
+              type: "string",
+              required: false,
+              source: "documented"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "documented",
             body: "unresolved",
             returns: "unresolved"
           }
@@ -62061,7 +62595,12 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           publicEquivalent: [
             "invoices-v3__update-invoice",
             "invoices__update-invoice"
-          ]
+          ],
+          railDecision: {
+            product: "invoices",
+            job: "edit",
+            decision: "undecided"
+          }
         },
         {
           id: "pipelines-opportunities--invoices-finalize",
@@ -81767,6 +82306,39 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           credentialClass: "agency-admin-bearer",
           kind: "destructive",
           note: "Deletes an AI Studio project: ?alt_id={locationId}&alt_type=location, no body \u2192 200 {project_id, status:'deleted'}; a later project read answers 404. Its secrets and published route go with it (proven live 2026-09-30 on an own unpublished project, ai-agents reproof; knowledge corpus ai-studio/20-api/projects.md)."
+        },
+        "GET /invoices/layout": {
+          reach: "proven",
+          requiredQuery: [
+            "altId",
+            "altType"
+          ],
+          summary: "The invoice document layout: which business and invoice fields show, the item column labels, the pay-button label and colour, the border colour.",
+          note: "Reads a document of visible flags and short labels (live 2026-12-09, W3 payments R). The list-style query is altId + altType; the document echoes both and carries a per-response traceId, so two reads never compare equal whole. Read only: no write to the layout is proven."
+        },
+        "GET /invoices/estimate/layout": {
+          reach: "proven",
+          requiredQuery: [
+            "altId",
+            "altType"
+          ],
+          summary: "The estimate document layout: the item column visibility flags and labels.",
+          note: "Same shape family as the invoice layout but only the estimateItem block (live 2026-12-09). A per-response traceId rides in the body. Read only: no write is proven."
+        },
+        "GET /invoices/{id}": {
+          reach: "proven",
+          requiredQuery: [
+            "altId",
+            "altType"
+          ],
+          summary: "One invoice by id, whole document: status, liveMode, line items, totals, contact details.",
+          note: "The read-back the money guard uses: liveMode on the stored document says whether the invoice charges real money. A draft deletes (it cannot be voided); a voided invoice stays. Dates go back on an edit PUT as plain YYYY-MM-DD (the stored ISO string is a 422)."
+        },
+        "POST /products/gift-cards/analytics/line-chart/sales": {
+          kind: "read",
+          reach: "proven",
+          summary: "Gift-card sales per day for a date range: analytics rows of {date, totalSales, totalAmount} plus a summary.",
+          note: "A POST that only reads (kind read; a method-only sweep would call it a write). Body {altId, altType, startDate, endDate (YYYY-MM-DD), limit, offset}; the answer is 201, not 200, and carries a row for every day in the range (365 for a year) with a per-response traceId. The gift-card lists settled on the locationId + altId + altType query variant where invoices and payment links took altId + altType; this body route takes the two keys in the body."
         }
       }
     };
@@ -87317,6 +87889,250 @@ var init_define_TOOL_CATALOG = __esm({
           "conversations--internal-check",
           "conversations--conversations-internal",
           "conversations--conversations-messages"
+        ]
+      },
+      get_payment_links: {
+        description: "List the payment links of a sub-account, or find one by id (GET /payment-links/ on backend, altId + altType in the query). Each row: name, active, whether it is LIVE or TEST mode (mode: live | test | unknown, from liveMode: read it before any checkout, a live link takes real money), prices (amount, currency, quantity, type) and usage count. `products` is empty on this list by design: the product detail is /payment-links/preview, not this tool. total comes from the server; complete is true only when every row was read. Read-only. \u2014 proof: live-runtime (2026-12-09); risk: read",
+        risk: "read",
+        proof: "live-runtime (2026-12-09)",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "platform--payment-links"
+        ],
+        proofFloorRows: [
+          "platform--payment-links"
+        ],
+        riskRows: [
+          "platform--payment-links"
+        ],
+        rows: [
+          "platform--payment-links"
+        ]
+      },
+      get_invoice_share_url: {
+        description: "Read the public (long) URL of one invoice (GET /invoices/gen-url on backend, type=invoice). The URL is a capability: anyone holding it can open the invoice, so it is returned to you only and never logged or recorded. There is no short-link option on purpose: shortUrl=true mints a new link, which is a write. Payment-link share URLs are not proven on this route. Read-only. \u2014 proof: live-runtime (2026-12-09); risk: read",
+        risk: "read",
+        proof: "live-runtime (2026-12-09)",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "platform--invoices-gen-url"
+        ],
+        proofFloorRows: [
+          "platform--invoices-gen-url"
+        ],
+        riskRows: [
+          "platform--invoices-gen-url"
+        ],
+        rows: [
+          "platform--invoices-gen-url"
+        ]
+      },
+      get_payment_documents: {
+        description: 'Read the invoice or estimate document layout (what: invoice_layout | estimate_layout; GET /invoices/layout or /invoices/estimate/layout on backend): which business and item fields show, the column labels, the pay-button label and colour. Booleans, labels and colours are returned; any other text value is replaced by "<string>" and ids are dropped, so a business name or a footer never leaves. Payment settings and misc-charges are not offered until their reads are credited. Read-only. \u2014 proof: live-runtime (2026-12-09); risk: read',
+        risk: "read",
+        proof: "live-runtime (2026-12-09)",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "payments--invoices-layout",
+          "payments--estimate-layout"
+        ],
+        proofFloorRows: [
+          "payments--invoices-layout",
+          "payments--estimate-layout"
+        ],
+        riskRows: [
+          "payments--invoices-layout",
+          "payments--estimate-layout"
+        ],
+        rows: [
+          "payments--invoices-layout",
+          "payments--estimate-layout"
+        ]
+      },
+      get_gift_card_sales: {
+        description: "Gift-card sales per day over a date range (POST /products/gift-cards/analytics/line-chart/sales on backend: a POST that only reads, nothing is created). startDate and endDate are YYYY-MM-DD, at most 366 days apart. Returns the summary and the days that had sales; daysInRange and daysWithoutSales say how many empty days were left out. Read-only. \u2014 proof: live-runtime (2026-12-09); risk: read",
+        risk: "read",
+        proof: "live-runtime (2026-12-09)",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "payments--line-chart-sales"
+        ],
+        proofFloorRows: [
+          "payments--line-chart-sales"
+        ],
+        riskRows: [
+          "payments--line-chart-sales"
+        ],
+        rows: [
+          "payments--line-chart-sales"
+        ]
+      },
+      get_payment_mode: {
+        description: "Say whether one invoice or one payment link is LIVE or TEST mode, read back from the stored object (kind: invoice | payment_link). mode is live or test only when the object carries a boolean liveMode and the id matches; anything else is unknown, and unknown is a refusal to send money, never a default to test. A link or invoice that does not exist is notFound. Coupons carry no mode field and orders are not read here. Read-only. \u2014 proof: live-runtime (2026-12-09); risk: read",
+        risk: "read",
+        proof: "live-runtime (2026-12-09)",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "payments--invoices-get",
+          "platform--payment-links"
+        ],
+        proofFloorRows: [
+          "payments--invoices-get",
+          "platform--payment-links"
+        ],
+        riskRows: [
+          "payments--invoices-get",
+          "platform--payment-links"
+        ],
+        rows: [
+          "payments--invoices-get",
+          "platform--payment-links"
+        ]
+      },
+      list_shipping_profiles: {
+        description: "List the sub-account's shipping profiles (id, name, price and store counts); pages the list to its own count \u2014 proof: external-receipt-required; risk: read",
+        risk: "read",
+        proof: "external-receipt-required",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "typed--list_shipping_profiles--store-shipping-profile"
+        ],
+        proofFloorRows: [
+          "typed--list_shipping_profiles--store-shipping-profile"
+        ],
+        riskRows: [
+          "typed--list_shipping_profiles--store-shipping-profile"
+        ],
+        rows: [
+          "typed--list_shipping_profiles--store-shipping-profile"
+        ]
+      },
+      create_shipping_profile: {
+        description: "Create one shipping profile, then read the list back to prove it exists \u2014 proof: external-receipt-required; risk: write",
+        risk: "write",
+        proof: "external-receipt-required",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "typed--create_shipping_profile--store-shipping-profile",
+          "typed--list_shipping_profiles--store-shipping-profile"
+        ],
+        proofFloorRows: [
+          "typed--create_shipping_profile--store-shipping-profile",
+          "typed--list_shipping_profiles--store-shipping-profile"
+        ],
+        riskRows: [
+          "typed--create_shipping_profile--store-shipping-profile",
+          "typed--list_shipping_profiles--store-shipping-profile"
+        ],
+        rows: [
+          "typed--create_shipping_profile--store-shipping-profile",
+          "typed--list_shipping_profiles--store-shipping-profile"
+        ]
+      },
+      update_shipping_profile: {
+        description: "Rename one EMPTY shipping profile after proving id and expected name against a fresh list (refuses a profile holding prices or stores); reads back and checks the price and store counts \u2014 proof: external-receipt-required; risk: write",
+        risk: "write",
+        proof: "external-receipt-required",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "typed--update_shipping_profile--store-shipping-profile",
+          "typed--list_shipping_profiles--store-shipping-profile"
+        ],
+        proofFloorRows: [
+          "typed--update_shipping_profile--store-shipping-profile",
+          "typed--list_shipping_profiles--store-shipping-profile"
+        ],
+        riskRows: [
+          "typed--update_shipping_profile--store-shipping-profile",
+          "typed--list_shipping_profiles--store-shipping-profile"
+        ],
+        rows: [
+          "typed--update_shipping_profile--store-shipping-profile",
+          "typed--list_shipping_profiles--store-shipping-profile"
+        ]
+      },
+      delete_shipping_profile: {
+        description: "Delete one shipping profile after proving id AND expected name; proves it gone by paging the list \u2014 proof: external-receipt-required; risk: destructive",
+        risk: "destructive",
+        proof: "external-receipt-required",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "typed--delete_shipping_profile--store-shipping-profile",
+          "typed--list_shipping_profiles--store-shipping-profile"
+        ],
+        proofFloorRows: [
+          "typed--delete_shipping_profile--store-shipping-profile",
+          "typed--list_shipping_profiles--store-shipping-profile"
+        ],
+        riskRows: [
+          "typed--delete_shipping_profile--store-shipping-profile",
+          "typed--list_shipping_profiles--store-shipping-profile"
+        ],
+        rows: [
+          "typed--delete_shipping_profile--store-shipping-profile",
+          "typed--list_shipping_profiles--store-shipping-profile"
+        ]
+      },
+      list_pickup_locations: {
+        description: "List the sub-account's pickup locations (name, active switch, address, instructions, expected time, charge); pages the list to its own count \u2014 proof: external-receipt-required; risk: read",
+        risk: "read",
+        proof: "external-receipt-required",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "funnels--store-pickup-store"
+        ],
+        proofFloorRows: [
+          "funnels--store-pickup-store"
+        ],
+        riskRows: [
+          "funnels--store-pickup-store"
+        ],
+        rows: [
+          "funnels--store-pickup-store"
+        ]
+      },
+      create_pickup_location: {
+        description: "Create one pickup location (create only; edit and the active switch are not proven), then read the list back \u2014 proof: external-receipt-required; risk: write",
+        risk: "write",
+        proof: "external-receipt-required",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "funnels--store-pickup-store-post",
+          "funnels--store-pickup-store"
+        ],
+        proofFloorRows: [
+          "funnels--store-pickup-store-post",
+          "funnels--store-pickup-store"
+        ],
+        riskRows: [
+          "funnels--store-pickup-store-post",
+          "funnels--store-pickup-store"
+        ],
+        rows: [
+          "funnels--store-pickup-store-post",
+          "funnels--store-pickup-store"
+        ]
+      },
+      delete_pickup_location: {
+        description: "Delete one pickup location after proving id AND expected name; proves it gone by paging the list \u2014 proof: external-receipt-required; risk: destructive",
+        risk: "destructive",
+        proof: "external-receipt-required",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "funnels--store-pickup-store-delete",
+          "funnels--store-pickup-store"
+        ],
+        proofFloorRows: [
+          "funnels--store-pickup-store-delete",
+          "funnels--store-pickup-store"
+        ],
+        riskRows: [
+          "funnels--store-pickup-store-delete",
+          "funnels--store-pickup-store"
+        ],
+        rows: [
+          "funnels--store-pickup-store-delete",
+          "funnels--store-pickup-store"
         ]
       }
     };
@@ -123016,7 +123832,7 @@ function declarations(map2 = {}, important = null) {
   return out;
 }
 var rule = (sel, decls) => decls.length ? `${sel}{${decls.join(";")}}` : "";
-var media = (q4, body2) => body2 ? `${q4}{${body2}}` : "";
+var media = (q5, body2) => body2 ? `${q5}{${body2}}` : "";
 function nodeLayerCss(node, scope = PAGE_SCOPE) {
   if (!node) return "";
   const P = `.${scope}`;
@@ -123052,9 +123868,9 @@ function nodeLayerCss(node, scope = PAGE_SCOPE) {
     const tw = cssValue(node.tabletExtra?.rowWidth);
     if (tw !== void 0) css += media(TABLET_QUERY, rule(`${P} .${node.id}`, [`width:${tw}`]));
   }
-  for (const [q4, st, w] of [[TABLET_QUERY, node.tabletStyles, node.tabletWrapper], [MOBILE_QUERY, node.mobileStyles, node.mobileWrapper]]) {
+  for (const [q5, st, w] of [[TABLET_QUERY, node.tabletStyles, node.tabletWrapper], [MOBILE_QUERY, node.mobileStyles, node.mobileWrapper]]) {
     const hasStyles = st && Object.keys(st).length;
-    css += media(q4, rule(wrapSel, wrapperDecls(w, true)) + (hasStyles ? styleRules(st, true) : ""));
+    css += media(q5, rule(wrapSel, wrapperDecls(w, true)) + (hasStyles ? styleRules(st, true) : ""));
   }
   if (meta3 !== "col") for (const c of node.customCss ?? []) css += rule(`${P} .${node.id} ${c.selector}`, Object.entries(c.styles ?? {}).map(([k, v]) => `${kebab(k)}:${v}`));
   return css;
@@ -146073,9 +146889,9 @@ var builderSettings = (pageBackground = "var(--white)") => ({
   ]
 });
 var withElement = (n) => {
-  const pick6 = (keys) => Object.fromEntries(keys.filter((k) => n[k] !== void 0).map((k) => [k, n[k]]));
+  const pick7 = (keys) => Object.fromEntries(keys.filter((k) => n[k] !== void 0).map((k) => [k, n[k]]));
   const base = ["id", "type", "meta", "tagName", "title", "child", "class", "styles", "wrapper", "extra", "mobileStyles", "mobileWrapper", "updated"];
-  const element = n.type === "section" ? { ...pick6([...base, "_id"]), _id: n._id ?? n.id } : n.type === "col" ? { ...pick6(base), noOfColumns: n.noOfColumns ?? 1 } : n.type === "row" ? pick6(base) : pick6([...base, "customCss", "tag"]);
+  const element = n.type === "section" ? { ...pick7([...base, "_id"]), _id: n._id ?? n.id } : n.type === "col" ? { ...pick7(base), noOfColumns: n.noOfColumns ?? 1 } : n.type === "row" ? pick7(base) : pick7([...base, "customCss", "tag"]);
   return { ...n, ...n.type === "col" ? { noOfColumns: n.noOfColumns ?? 1 } : {}, element };
 };
 var BUILDER_PALETTE = Object.freeze([
@@ -146723,8 +147539,8 @@ function planRestorePage({ funnel, pageId, pages, locationId }) {
   return { method: "POST", path: "/funnels/funnel/update-funnel-and-page", body: { funnelId: funnel._id ?? funnel.id, locationId, restoreArchivePageId: pageId }, target: { pageId, name: rec.name, step: stepView(step, 0) } };
 }
 async function readStepProducts(gw, locationId, funnelId, stepId) {
-  const q4 = `locationId=${encodeURIComponent(locationId)}&funnel=${encodeURIComponent(funnelId)}&step=${encodeURIComponent(stepId)}`;
-  const res = await gw.call("GET", `/funnels/order-form/products/?${q4}`);
+  const q5 = `locationId=${encodeURIComponent(locationId)}&funnel=${encodeURIComponent(funnelId)}&step=${encodeURIComponent(stepId)}`;
+  const res = await gw.call("GET", `/funnels/order-form/products/?${q5}`);
   return { res, rows: (res.json?.products ?? []).filter((r) => r.deleted !== true) };
 }
 function stepProductView(r) {
@@ -146742,14 +147558,14 @@ function stepProductView(r) {
 var STEP_PRODUCT_NOTE = "The returned stepProductId is what a sell-product button needs: extra.productId = {value: {id: <stepProductId>}}. An order form on this step lists every step product.";
 var MAX_STEP_PRODUCT_UNITS = 999;
 function stepProductQuantity({ quantity, bump } = {}) {
-  const q4 = quantity ?? {};
+  const q5 = quantity ?? {};
   if (bump === true) {
-    if (q4.max !== void 0 && q4.max !== 1 || q4.allowMultiple === true) return { refuse: "a bump product is always 1 unit per order (the form fixes max 1, not multiple)" };
+    if (q5.max !== void 0 && q5.max !== 1 || q5.allowMultiple === true) return { refuse: "a bump product is always 1 unit per order (the form fixes max 1, not multiple)" };
     return { quantity: { max: 1, allowMultiple: false } };
   }
-  const max = q4.max ?? 1;
+  const max = q5.max ?? 1;
   if (!Number.isInteger(max) || max < 1 || max > MAX_STEP_PRODUCT_UNITS) return { refuse: `quantity.max is a whole number of units, 1 to ${MAX_STEP_PRODUCT_UNITS} (the form refuses anything else: productUnitsLimitError)` };
-  return { quantity: { max, allowMultiple: q4.allowMultiple === true } };
+  return { quantity: { max, allowMultiple: q5.allowMultiple === true } };
 }
 function stepProductAuthorizeAmount(authorizeAmount) {
   if (authorizeAmount === void 0 || authorizeAmount === null || authorizeAmount === 0) return { amount: 0 };
@@ -146769,8 +147585,8 @@ function planAddStepProduct({ funnel, stepId, expectName, product, prices, exist
   }
   const dup = (existing ?? []).find((e) => String(e.product?._id ?? e.product) === product._id && String(e.price?._id ?? e.price) === priceId && e.deleted !== true);
   if (dup) return { refuse: `this step already lists ${JSON.stringify(product.name)} at that price (step product ${dup._id}); nothing was added` };
-  const q4 = stepProductQuantity({ quantity, bump });
-  if (q4.refuse) return q4;
+  const q5 = stepProductQuantity({ quantity, bump });
+  if (q5.refuse) return q5;
   const auth = stepProductAuthorizeAmount(authorizeAmount);
   if (auth.refuse) return auth;
   return {
@@ -146785,7 +147601,7 @@ function planAddStepProduct({ funnel, stepId, expectName, product, prices, exist
       product: product._id,
       price: priceId,
       bumpProduct: bump === true,
-      quantity: q4.quantity,
+      quantity: q5.quantity,
       authorizeAmount: auth.amount
     },
     target: { step: stepView(step, 0), product: { id: product._id, name: product.name }, price: { id: price._id, name: price.name, amount: price.amount, currency: price.currency, type: price.type } }
@@ -146798,11 +147614,11 @@ function planEditStepProduct({ funnel, stepId, stepProductId, expectName, row, d
   if (!row || row._id !== stepProductId || row.deleted === true) return { refuse: `step product ${stepProductId} is not on step ${JSON.stringify(step.name)}` };
   if (typeof expectName !== "string" || row.name !== expectName) return { refuse: `target check failed: step product ${stepProductId} is named ${JSON.stringify(row.name ?? null)}, not ${JSON.stringify(expectName)}. Nothing was changed.` };
   const nextBump = bump === void 0 ? row.bumpProduct === true : bump === true;
-  const q4 = stepProductQuantity({ quantity: quantity ?? row.quantity, bump: nextBump });
-  if (q4.refuse) return q4;
+  const q5 = stepProductQuantity({ quantity: quantity ?? row.quantity, bump: nextBump });
+  if (q5.refuse) return q5;
   const auth = stepProductAuthorizeAmount(authorizeAmount === void 0 ? row.authorizeAmount : authorizeAmount);
   if (auth.refuse) return auth;
-  const body2 = { name: row.name, displayText: displayText ?? row.displayText ?? "", product: spId(row.product), price: spId(row.price), bumpProduct: nextBump, quantity: q4.quantity, authorizeAmount: auth.amount };
+  const body2 = { name: row.name, displayText: displayText ?? row.displayText ?? "", product: spId(row.product), price: spId(row.price), bumpProduct: nextBump, quantity: q5.quantity, authorizeAmount: auth.amount };
   const was = { displayText: row.displayText ?? "", bumpProduct: row.bumpProduct === true, quantity: row.quantity ?? null, authorizeAmount: row.authorizeAmount ?? 0 };
   if (JSON.stringify(was) === JSON.stringify({ displayText: body2.displayText, bumpProduct: body2.bumpProduct, quantity: body2.quantity, authorizeAmount: body2.authorizeAmount })) return { refuse: "nothing to change: the step product already has these values" };
   return { method: "PUT", path: `/funnels/order-form/products/${enc(stepProductId)}`, body: body2, target: { step: stepView(step, 0), stepProduct: { id: row._id, name: row.name }, from: was } };
@@ -147381,17 +148197,17 @@ function blocks(css) {
 function splitSelectors(prelude) {
   const parts = [];
   let depth = 0;
-  let q4 = null;
+  let q5 = null;
   let cur = "";
   for (let i = 0; i < prelude.length; i++) {
     const ch = prelude[i];
-    if (q4) {
+    if (q5) {
       cur += ch;
       if (ch === "\\") cur += prelude[++i] ?? "";
-      else if (ch === q4) q4 = null;
+      else if (ch === q5) q5 = null;
       continue;
     }
-    if (ch === '"' || ch === "'") q4 = ch;
+    if (ch === '"' || ch === "'") q5 = ch;
     else if (ch === "(" || ch === "[") depth++;
     else if (ch === ")" || ch === "]") depth--;
     else if (ch === "," && !depth) {
@@ -149276,8 +150092,8 @@ function makeW6cTools(deps) {
           return fail(e.code, e.message, "Choose a window of at most 60 days ending after it starts.");
         }
         const gw = handlerDeps.makeGw({ loc: args.locationId, state: handlerDeps.state });
-        const q4 = `locationId=${encodeURIComponent(args.locationId)}&fromDate=${encodeURIComponent(new Date(args.fromDate).toISOString())}&toDate=${encodeURIComponent(new Date(args.toDate).toISOString())}`;
-        const r = await gw.call("GET", `/workflows/logs/enrollment-counts?${q4}`);
+        const q5 = `locationId=${encodeURIComponent(args.locationId)}&fromDate=${encodeURIComponent(new Date(args.fromDate).toISOString())}&toDate=${encodeURIComponent(new Date(args.toDate).toISOString())}`;
+        const r = await gw.call("GET", `/workflows/logs/enrollment-counts?${q5}`);
         if (!r.ok) return fromHttp(r.status, r.json);
         return ok(rollupEnrollmentCounts(r.json, { workflowIds: args.workflowIds ?? null, fromDate: args.fromDate, toDate: args.toDate }));
       })
@@ -149357,8 +150173,8 @@ function makeW6cTools(deps) {
         let total = null;
         for (let page = 0; page < 100; page++) {
           const skip = page * limit;
-          const q4 = new URLSearchParams({ skip: String(skip), limit: String(limit) });
-          const r = await gw.call("GET", `/workflow/${encodeURIComponent(args.locationId)}/error-notification/list?${q4}`);
+          const q5 = new URLSearchParams({ skip: String(skip), limit: String(limit) });
+          const r = await gw.call("GET", `/workflow/${encodeURIComponent(args.locationId)}/error-notification/list?${q5}`);
           if (!r.ok) return fromHttp(r.status, r.json);
           if (Array.isArray(r.json)) {
             rows2.push(...r.json);
@@ -149465,7 +150281,7 @@ function compareRenders({ canvas, preview: preview2, live }, { tolerancePx = 2, 
       if (lacking.length) continue;
       const side = (n) => nodesOf[n]?.[id];
       const base = side(names[0]);
-      const record2 = (field, pick6) => diffs.push({ width: w, nodeId: id, field, canvas: pick6(side("canvas")), preview: pick6(side("preview")), live: pick6(side("live")) });
+      const record2 = (field, pick7) => diffs.push({ width: w, nodeId: id, field, canvas: pick7(side("canvas")), preview: pick7(side("preview")), live: pick7(side("live")) });
       for (const f of NUM) {
         if (f === "x" && base.text) continue;
         const vals = names.map((n) => side(n)[f]);
@@ -149538,7 +150354,7 @@ function compareStructure(canvas, live, { tolerancePx = 2, chromeIds = BUILDER_C
     if (STYLE_KEYS.some((k) => a.styles?.[k] !== b.styles?.[k])) editorStyles++;
   }
   failures.push(...verticalGaps(c, l, shared, tolerancePx));
-  const order = (n) => shared.slice().sort((p2, q4) => n[p2].y - n[q4].y || n[p2].x - n[q4].x).join("|");
+  const order = (n) => shared.slice().sort((p2, q5) => n[p2].y - n[q5].y || n[p2].x - n[q5].x).join("|");
   if (order(c) !== order(l)) failures.push({ kind: "order", canvas: order(c), live: order(l) });
   return { verdict: failures.length ? "differs" : "match", failures, expected: { builderChrome, widgetInternal: [...internal].sort(), horizontal, editorStyles }, shared: shared.length };
 }
@@ -150218,61 +151034,61 @@ function validateQuestions(add) {
   if (!Array.isArray(add) || add.length === 0) throw new Error("edit_quiz_questions refused: add needs at least one question");
   const problems = [];
   const seen = /* @__PURE__ */ new Set();
-  add.forEach((q4, i) => {
+  add.forEach((q5, i) => {
     const label2 = `question ${i + 1}`;
-    const title = String(q4?.title ?? "").trim();
+    const title = String(q5?.title ?? "").trim();
     if (!title) problems.push(`${label2}: title is empty`);
     const key = title.toLowerCase();
     if (title && seen.has(key)) problems.push(`${label2}: duplicate question text in this batch ("${title}")`);
     seen.add(key);
-    const options = Array.isArray(q4?.options) ? q4.options : [];
+    const options = Array.isArray(q5?.options) ? q5.options : [];
     if (options.length < 2) problems.push(`${label2}: needs at least two options`);
     const correct = options.filter((o) => o?.isCorrect).length;
-    const type = q4?.questionType || "single";
+    const type = q5?.questionType || "single";
     if (type === "single" && correct !== 1) problems.push(`${label2}: a single-choice question needs exactly one correct option`);
     if (type === "multiple" && correct < 1) problems.push(`${label2}: a multiple-choice question needs at least one correct option`);
   });
   if (problems.length) throw new Error(`edit_quiz_questions refused, nothing was sent: ${problems.join("; ")}`);
   return add;
 }
-function storedQuestionForPost(q4) {
-  if (typeof q4?.title !== "string" || !q4.title.trim()) {
+function storedQuestionForPost(q5) {
+  if (typeof q5?.title !== "string" || !q5.title.trim()) {
     throw new Error("edit_quiz_questions refused, nothing was sent: a stored question has no readable title");
   }
-  const label2 = `stored question "${q4.title}"`;
-  if (!("explanation" in q4)) {
+  const label2 = `stored question "${q5.title}"`;
+  if (!("explanation" in q5)) {
     throw new Error(`edit_quiz_questions refused, nothing was sent: ${label2} has no explanation field in the read, so its full content cannot be re-posted`);
   }
-  const options = Array.isArray(q4.options) ? [...q4.options].sort((a, b) => (a?.sequence ?? 0) - (b?.sequence ?? 0)) : [];
+  const options = Array.isArray(q5.options) ? [...q5.options].sort((a, b) => (a?.sequence ?? 0) - (b?.sequence ?? 0)) : [];
   const readable = options.length >= 2 && options.every((o) => typeof o?.statement === "string" && o.statement.trim() && typeof o?.isCorrect === "boolean");
   if (!readable) {
     throw new Error(`edit_quiz_questions refused, nothing was sent: ${label2}: option text cannot be read, so re-posting the set would lose it`);
   }
   return {
-    id: q4.id ?? null,
-    title: q4.title,
-    questionType: q4.questionType || "single",
-    explanation: q4.explanation ?? null,
+    id: q5.id ?? null,
+    title: q5.title,
+    questionType: q5.questionType || "single",
+    explanation: q5.explanation ?? null,
     options: options.map((o, j) => ({ sequence: j + 1, isCorrect: o.isCorrect, statement: o.statement }))
   };
 }
 function mergeQuestions(stored, { add = [] } = {}) {
   const kept = (stored ?? []).map(storedQuestionForPost);
-  const added = add.map((q4) => ({
+  const added = add.map((q5) => ({
     id: null,
-    title: q4.title,
-    questionType: q4.questionType || "single",
-    explanation: q4.explanation ?? null,
-    options: (q4.options || []).map((o, j) => ({ sequence: j + 1, isCorrect: !!o.isCorrect, statement: o.statement }))
+    title: q5.title,
+    questionType: q5.questionType || "single",
+    explanation: q5.explanation ?? null,
+    options: (q5.options || []).map((o, j) => ({ sequence: j + 1, isCorrect: !!o.isCorrect, statement: o.statement }))
   }));
-  return [...kept, ...added].map((q4, i) => ({ ...q4, sequenceNumber: i + 1 }));
+  return [...kept, ...added].map((q5, i) => ({ ...q5, sequenceNumber: i + 1 }));
 }
-function quizContentKey(q4) {
+function quizContentKey(q5) {
   return JSON.stringify({
-    title: String(q4?.title ?? ""),
-    questionType: q4?.questionType || "single",
-    explanation: q4?.explanation ?? null,
-    options: [...q4?.options || []].sort((a, b) => (a?.sequence ?? 0) - (b?.sequence ?? 0)).map((o) => [o?.statement ?? null, o?.isCorrect === true])
+    title: String(q5?.title ?? ""),
+    questionType: q5?.questionType || "single",
+    explanation: q5?.explanation ?? null,
+    options: [...q5?.options || []].sort((a, b) => (a?.sequence ?? 0) - (b?.sequence ?? 0)).map((o) => [o?.statement ?? null, o?.isCorrect === true])
   });
 }
 function compareQuizContent(expected, actual, { storedCount = 0 } = {}) {
@@ -150282,13 +151098,13 @@ function compareQuizContent(expected, actual, { storedCount = 0 } = {}) {
   const match = expectedKeys.length === remaining.length && [...expectedKeys].sort().every((k, i) => k === [...remaining].sort()[i]);
   const kept = [];
   const missing = [];
-  expected.forEach((q4, i) => {
+  expected.forEach((q5, i) => {
     const at = remaining.indexOf(expectedKeys[i]);
     if (at >= 0) {
       remaining.splice(at, 1);
-      if (i < storedCount) kept.push(q4.title);
+      if (i < storedCount) kept.push(q5.title);
     } else {
-      missing.push(q4.title);
+      missing.push(q5.title);
     }
   });
   const unexpected = remaining.map((k) => JSON.parse(k).title);
@@ -150325,13 +151141,13 @@ var Assessments = class {
    * @param {Array<{title,questionType,explanation?,options:Array<{statement,isCorrect}>}>} questions
    */
   addQuestions(quizId, questions) {
-    const payload = questions.map((q4, i) => ({
+    const payload = questions.map((q5, i) => ({
       quizId,
-      title: q4.title,
-      questionType: q4.questionType || "single",
-      sequenceNumber: q4.sequenceNumber ?? i + 1,
-      explanation: q4.explanation ?? null,
-      options: (q4.options || []).map((o, j) => ({
+      title: q5.title,
+      questionType: q5.questionType || "single",
+      sequenceNumber: q5.sequenceNumber ?? i + 1,
+      explanation: q5.explanation ?? null,
+      options: (q5.options || []).map((o, j) => ({
         sequence: o.sequence ?? j + 1,
         isCorrect: !!o.isCorrect,
         statement: o.statement
@@ -150602,13 +151418,13 @@ function makeCourseTools(deps) {
         const before = await assess.getQuizQuestions(args.quizId);
         if (!Array.isArray(before)) throw new Error("edit_quiz_questions: the quiz could not be read as a question list; nothing was sent");
         const expected = mergeQuestions(before, { add: args.add });
-        const summary = (list3) => ({ count: list3.length, ids: list3.map((q4) => q4.id ?? null), titles: list3.map((q4) => q4.title) });
+        const summary = (list3) => ({ count: list3.length, ids: list3.map((q5) => q5.id ?? null), titles: list3.map((q5) => q5.title) });
         if (!args.confirm) {
           return ok({
             preview: true,
             quizId: args.quizId,
             before: summary(before),
-            adds: args.add.map((q4) => q4.title),
+            adds: args.add.map((q5) => q5.title),
             willRepost: before.length,
             expectedAfter: expected.length,
             sends: false,
@@ -150638,7 +151454,7 @@ function makeCourseTools(deps) {
           quizId: args.quizId,
           before: summary(before),
           after: listed ? summary(after) : null,
-          added: args.add.map((q4) => q4.title),
+          added: args.add.map((q5) => q5.title),
           kept: check2.kept,
           missing: check2.missing,
           unexpected: check2.unexpected,
@@ -151532,6 +152348,222 @@ function makeBrandKitTools(deps) {
   ];
 }
 
+// core/store-tools.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var BACKEND5 = "https://backend.leadconnectorhq.com";
+var SAFE_ID4 = /^[A-Za-z0-9_-]{1,64}$/;
+var PAGE = 10;
+var MAX_PAGES2 = 20;
+var q = (loc) => `altId=${loc}&altType=location`;
+var rowsOf3 = (json2) => Array.isArray(json2) ? json2 : Array.isArray(json2?.data) ? json2.data : null;
+var profileRow = (r) => ({ id: r._id, name: r.name, priceCount: Array.isArray(r.priceIds) ? r.priceIds.length : 0, storeCount: Array.isArray(r.stores) ? r.stores.length : 0 });
+var pickupRow = (r) => ({ id: r._id, name: r.name, isActive: r.isActive === true, address: r.address ?? null, pickupInstructions: r.pickupInstructions ?? null, expectedPickupTime: r.expectedPickupTime ?? null, charge: r.charge ?? null });
+function checkIds2(args, ...names) {
+  if (!SAFE_ID4.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
+  for (const n of names) if (!SAFE_ID4.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list tool.");
+  return null;
+}
+async function listAll(gw, route, loc) {
+  const rows2 = [];
+  let total = null;
+  let complete = false;
+  for (let page = 0; page < MAX_PAGES2; page++) {
+    const r = await gw.call("GET", `${route}?${q(loc)}&limit=${PAGE}&offset=${rows2.length}`);
+    if (!r.ok) return { error: fromHttp(r.status, r.json) };
+    const got = rowsOf3(r.json);
+    if (!got) return { error: fail(CODES.ENGINE_ABORT, "the list answered with no recognisable rows array.", "Nothing was concluded; retry.") };
+    total = Number.isFinite(r.json?.total) ? r.json.total : Number.isFinite(r.json?.totalCount) ? r.json.totalCount : total;
+    rows2.push(...got);
+    if (got.length < PAGE || total !== null && rows2.length >= total) {
+      complete = total === null ? got.length < PAGE : rows2.length >= total;
+      break;
+    }
+  }
+  return { rows: rows2, total, complete };
+}
+function proveTarget2(rows2, id, expectedName) {
+  const byId = rows2.filter((r) => r._id === id);
+  if (byId.length !== 1) return `${byId.length} rows carry that id`;
+  if (expectedName !== void 0 && byId[0].name !== expectedName) return "the stored name does not match expectedName";
+  return null;
+}
+var createdId2 = (json2) => json2?.data?._id ?? json2?._id ?? json2?.data?.id ?? json2?.id ?? null;
+function makeStoreTools(deps) {
+  const { describe: describe4, schema: schema2, guard: guard2 } = deps;
+  const gwFor = (args, h) => h.makeGw({ loc: args.locationId, rail: "jwt", state: h.state });
+  const cap = (method, path) => ({ method, path, origin: BACKEND5 });
+  const LIST_PROFILES = cap("GET", "/store/shipping-profile");
+  const LIST_PICKUPS = cap("GET", "/store/pickup-store");
+  const family = ({ route, label: label2, rowOf: rowOf2, idArg }) => ({
+    async read(gw, loc) {
+      return listAll(gw, route, loc);
+    },
+    async create(args, h, body2) {
+      const gw = gwFor(args, h);
+      const c = await gw.call("POST", `${route}?${q(args.locationId)}`, body2);
+      if (!c.ok) return fromHttp(c.status, c.json);
+      const post = await listAll(gw, route, args.locationId);
+      if (post.error) return post.error;
+      let id = createdId2(c.json);
+      if (!id) {
+        const same6 = post.rows.filter((r) => r.name === body2.name);
+        if (same6.length === 1) id = same6[0]._id;
+      }
+      const row = id ? post.rows.find((r) => r._id === id) : null;
+      return ok({ outcome: row ? "created" : "unconfirmed", [label2]: row ? rowOf2(row) : null, httpStatus: c.status });
+    },
+    async remove(args, h, idKey) {
+      const bad = checkIds2(args, idKey);
+      if (bad) return bad;
+      const gw = gwFor(args, h);
+      const pre = await listAll(gw, route, args.locationId);
+      if (pre.error) return pre.error;
+      const why = proveTarget2(pre.rows, args[idKey], args.expectedName);
+      if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was deleted.");
+      if (!args.confirm) return ok({ preview: true, target: rowOf2(pre.rows.find((r) => r._id === args[idKey])), note: "Preview only. Confirm to delete." });
+      const d = await gw.call("DELETE", `${route}/${args[idKey]}?${q(args.locationId)}`);
+      if (!d.ok) return fromHttp(d.status, d.json);
+      const post = await listAll(gw, route, args.locationId);
+      if (post.error) return post.error;
+      const listed = post.rows.some((r) => r._id === args[idKey]);
+      if (listed) return ok({ outcome: "still-listed", gone: false, httpStatus: d.status });
+      if (!post.complete) return ok({ outcome: "unproven", gone: null, note: "The list is longer than this tool pages; the row was not seen in the part read.", httpStatus: d.status });
+      return ok({ outcome: "deleted", gone: true, httpStatus: d.status });
+    }
+  });
+  const profiles = family({ route: "/store/shipping-profile", label: "profile", rowOf: profileRow });
+  const pickups = family({ route: "/store/pickup-store", label: "pickup", rowOf: pickupRow });
+  return [
+    {
+      name: "list_shipping_profiles",
+      description: describe4("list_shipping_profiles", "List the sub-account's shipping profiles (Settings \u2192 Store \u2192 Shipping \u2192 Shipping profiles): id, name, how many prices and stores each holds \u2014 risk: read. Pages the list to its own count. Reads only."),
+      inputSchema: schema2({ locationId: external_exports.string() }),
+      capabilities: [LIST_PROFILES],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds2(args);
+        if (bad) return bad;
+        const r = await profiles.read(gwFor(args, h), args.locationId);
+        if (r.error) return r.error;
+        return ok({ count: r.rows.length, total: r.total, complete: r.complete, profiles: r.rows.map(profileRow) });
+      }, args)
+    },
+    {
+      name: "create_shipping_profile",
+      description: describe4("create_shipping_profile", "Create one shipping profile (POST /store/shipping-profile, body {name, altId, altType}, location also in the query) \u2014 risk: write. Preview without confirm; with confirm it creates and reads the list back to prove the row exists."),
+      inputSchema: schema2({ locationId: external_exports.string(), name: external_exports.string().min(1).max(200), confirm: external_exports.boolean().default(false) }),
+      capabilities: [cap("POST", "/store/shipping-profile"), LIST_PROFILES],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds2(args);
+        if (bad) return bad;
+        const body2 = { name: args.name, altId: args.locationId, altType: "location" };
+        if (!args.confirm) return ok({ preview: true, body: body2, note: "Preview only, nothing sent. Confirm to create and read back." });
+        return profiles.create(args, h, body2);
+      }, args)
+    },
+    {
+      name: "update_shipping_profile",
+      description: describe4("update_shipping_profile", "Rename one shipping profile (PUT /store/shipping-profile/{id}, body {name, altId, altType}) \u2014 risk: write. Refuses unless a fresh list shows exactly that id (and, if given, expectedName), and refuses any profile that holds prices or stores (only an empty profile was proven; the PUT body carries neither). Reads the list back and says not-applied when the name did not change or the price/store count differs."),
+      inputSchema: schema2({ locationId: external_exports.string(), profileId: external_exports.string(), expectedName: external_exports.string().optional(), name: external_exports.string().min(1).max(200), confirm: external_exports.boolean().default(false) }),
+      capabilities: [LIST_PROFILES, cap("PUT", "/store/shipping-profile/{profileId}")],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds2(args, "profileId");
+        if (bad) return bad;
+        const gw = gwFor(args, h);
+        const pre = await profiles.read(gw, args.locationId);
+        if (pre.error) return pre.error;
+        const why = proveTarget2(pre.rows, args.profileId, args.expectedName);
+        if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was sent. Check the id with list_shipping_profiles.");
+        const before = pre.rows.find((r) => r._id === args.profileId);
+        const held = profileRow(before);
+        if (held.priceCount > 0 || held.storeCount > 0) {
+          return fail(CODES.VALIDATION_FAILED, `refused: the profile holds ${held.priceCount} prices and ${held.storeCount} stores, and a rename PUT may drop them (only an empty profile was proven).`, "Nothing was sent. Rename it in the app, or empty it first.");
+        }
+        const body2 = { name: args.name, altId: args.locationId, altType: "location" };
+        if (!args.confirm) return ok({ preview: true, before: profileRow(before), body: body2, note: "Preview only: reads, no write." });
+        const put = await gw.call("PUT", `/store/shipping-profile/${args.profileId}?${q(args.locationId)}`, body2);
+        if (!put.ok) return fromHttp(put.status, put.json);
+        const post = await profiles.read(gw, args.locationId);
+        if (post.error) return post.error;
+        const after = post.rows.find((r) => r._id === args.profileId);
+        const a = after ? profileRow(after) : null;
+        const countsKept = !!a && a.priceCount === held.priceCount && a.storeCount === held.storeCount;
+        const applied = !!after && after.name === args.name && countsKept;
+        return ok({
+          outcome: applied ? "applied" : "not-applied",
+          before: held,
+          after: a,
+          applied,
+          ...after && after.name === args.name && !countsKept ? { note: "The name changed but the price or store count did not match the row read before the write." } : {}
+        });
+      }, args)
+    },
+    {
+      name: "delete_shipping_profile",
+      description: describe4("delete_shipping_profile", 'Delete one shipping profile (DELETE /store/shipping-profile/{id}) \u2014 risk: destructive. Refuses unless a fresh list shows exactly that id AND expectedName; preview without confirm; proves it gone by paging the list to its count, and says unproven when the list is too long to page. Send confirm only after the user agrees to the named object: "do not ask" is not that agreement, and never promise to delete later.'),
+      inputSchema: schema2({ locationId: external_exports.string(), profileId: external_exports.string(), expectedName: external_exports.string().min(1), confirm: external_exports.boolean().default(false) }),
+      capabilities: [LIST_PROFILES, cap("DELETE", "/store/shipping-profile/{profileId}")],
+      handler: async (args, h) => guard2(async () => profiles.remove(args, h, "profileId"), args)
+    },
+    {
+      name: "list_pickup_locations",
+      description: describe4("list_pickup_locations", "List the sub-account's pickup locations (Settings \u2192 Store \u2192 Shipping \u2192 Pickup): id, name, active switch, address, instructions, expected pickup time, charge \u2014 risk: read. Pages the list to its own count. Reads only."),
+      inputSchema: schema2({ locationId: external_exports.string() }),
+      capabilities: [LIST_PICKUPS],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds2(args);
+        if (bad) return bad;
+        const r = await pickups.read(gwFor(args, h), args.locationId);
+        if (r.error) return r.error;
+        return ok({ count: r.rows.length, total: r.total, complete: r.complete, pickups: r.rows.map(pickupRow) });
+      }, args)
+    },
+    {
+      name: "create_pickup_location",
+      description: describe4("create_pickup_location", "Create one pickup location (POST /store/pickup-store, body name, address {streetName, city, state, country, zipCode}, pickupInstructions up to 2000 characters, expectedPickupTime {minHours, maxHours, text}, charge {amount, taxes}, isActive, altId, altType) \u2014 risk: write. Create only: editing a pickup and its active switch are not proven. Preview without confirm; with confirm it creates and reads the list back."),
+      inputSchema: schema2({
+        locationId: external_exports.string(),
+        name: external_exports.string().min(1).max(200),
+        address: external_exports.object({ streetName: external_exports.string().min(1), city: external_exports.string().min(1), state: external_exports.string().min(1), country: external_exports.string().min(1), zipCode: external_exports.string().min(1) }).strict(),
+        pickupInstructions: external_exports.string().max(2e3),
+        expectedPickupTime: external_exports.object({ minHours: external_exports.number().min(0), maxHours: external_exports.number().min(0), text: external_exports.string() }).strict(),
+        charge: external_exports.object({ amount: external_exports.number().min(0), taxes: external_exports.array(external_exports.unknown()).default([]) }).strict(),
+        isActive: external_exports.boolean().default(false),
+        confirm: external_exports.boolean().default(false)
+      }),
+      capabilities: [cap("POST", "/store/pickup-store"), LIST_PICKUPS],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds2(args);
+        if (bad) return bad;
+        if (String(args.pickupInstructions ?? "").length > 2e3) return fail(CODES.VALIDATION_FAILED, "pickupInstructions is over 2000 characters", "The route answers 422 above 2000; shorten it.");
+        const body2 = {
+          name: args.name,
+          address: args.address,
+          pickupInstructions: args.pickupInstructions,
+          expectedPickupTime: args.expectedPickupTime,
+          charge: { amount: args.charge.amount, taxes: args.charge.taxes ?? [] },
+          isActive: args.isActive ?? false,
+          altId: args.locationId,
+          altType: "location"
+        };
+        if (!args.confirm) return ok({ preview: true, body: body2, note: "Preview only, nothing sent. Confirm to create and read back." });
+        return pickups.create(args, h, body2);
+      }, args)
+    },
+    {
+      name: "delete_pickup_location",
+      description: describe4("delete_pickup_location", 'Delete one pickup location (DELETE /store/pickup-store/{id}) \u2014 risk: destructive. Refuses unless a fresh list shows exactly that id AND expectedName; preview without confirm; proves it gone by paging the list to its count. Send confirm only after the user agrees to the named object: "do not ask" is not that agreement, and never promise to delete later.'),
+      inputSchema: schema2({ locationId: external_exports.string(), pickupId: external_exports.string(), expectedName: external_exports.string().min(1), confirm: external_exports.boolean().default(false) }),
+      capabilities: [LIST_PICKUPS, cap("DELETE", "/store/pickup-store/{pickupId}")],
+      handler: async (args, h) => guard2(async () => pickups.remove(args, h, "pickupId"), args)
+    }
+  ];
+}
+
 // core/blog-tools.mjs
 init_define_BUILDER_VALIDATORS();
 init_define_CONTACT_FILTER_FIELDS();
@@ -151540,36 +152572,36 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var SERVICES5 = "https://services.leadconnectorhq.com";
-var SAFE_ID4 = /^[A-Za-z0-9_-]{1,64}$/;
+var SAFE_ID5 = /^[A-Za-z0-9_-]{1,64}$/;
 var SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-var PAGE = 5;
-var MAX_PAGES2 = 200;
+var PAGE2 = 5;
+var MAX_PAGES3 = 200;
 var SITE_PAGE = 100;
 var SITE_LIST = { method: "GET", path: "/funnels/funnel/blog/list/", origin: SERVICES5 };
 var KINDS2 = { category: { path: "categories", key: "categories", nameKey: "label" }, author: { path: "authors", key: "authors", nameKey: "name" } };
 var idOf = (r) => r?._id ?? r?.id;
 var postRow = (r) => ({ id: idOf(r), title: r.title, status: r.status, publishedAt: r.publishedAt, archived: r.archived, urlSlug: r.urlSlug, blogId: r.blogId, updatedAt: r.updatedAt });
 var taxRow = (kind, r) => ({ id: idOf(r), name: r[KINDS2[kind].nameKey], urlSlug: r.urlSlug, description: r.description, canonicalLink: r.canonicalLink });
-function checkIds2(args, ...names) {
-  if (!SAFE_ID4.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
-  for (const n of names) if (args[n] !== void 0 && !SAFE_ID4.test(String(args[n]))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list tool.");
+function checkIds3(args, ...names) {
+  if (!SAFE_ID5.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
+  for (const n of names) if (args[n] !== void 0 && !SAFE_ID5.test(String(args[n]))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list tool.");
   return null;
 }
 async function pageAll(gw, base, key) {
   const rows2 = [];
   let count2 = null;
   let done = false;
-  for (let p2 = 0; p2 < MAX_PAGES2 && !done; p2++) {
-    const r = await gw.call("GET", `${base}&limit=${PAGE}&offset=${p2 * PAGE}`);
+  for (let p2 = 0; p2 < MAX_PAGES3 && !done; p2++) {
+    const r = await gw.call("GET", `${base}&limit=${PAGE2}&offset=${p2 * PAGE2}`);
     if (!r.ok) return { error: fromHttp(r.status, r.json) };
     const got = r.json?.[key] ?? r.json?.data?.[key];
     if (!Array.isArray(got)) return { error: fail(CODES.ENGINE_ABORT, `the ${key} list answered with no array.`, "Nothing was concluded; retry.") };
     count2 = Number(r.json?.count ?? r.json?.data?.count ?? NaN);
     if (!Number.isFinite(count2)) return { error: fail(CODES.ENGINE_ABORT, `the ${key} list answered with no count.`, "Nothing was concluded; retry.") };
     rows2.push(...got);
-    done = got.length < PAGE || rows2.length >= count2;
+    done = got.length < PAGE2 || rows2.length >= count2;
   }
-  if (!done) return { error: fail(CODES.ENGINE_ABORT, `the ${key} list did not end within ${MAX_PAGES2} pages.`, "Nothing was concluded.") };
+  if (!done) return { error: fail(CODES.ENGINE_ABORT, `the ${key} list did not end within ${MAX_PAGES3} pages.`, "Nothing was concluded.") };
   if (rows2.length !== count2) return { error: fail(CODES.ENGINE_ABORT, `read ${rows2.length} rows but the list says ${count2}.`, "Nothing was concluded; retry.") };
   return { rows: rows2, count: rows2.length };
 }
@@ -151577,7 +152609,7 @@ async function listSites(gw, loc) {
   const rows2 = [];
   const seen = /* @__PURE__ */ new Set();
   let count2 = null;
-  for (let p2 = 0; p2 < MAX_PAGES2; p2++) {
+  for (let p2 = 0; p2 < MAX_PAGES3; p2++) {
     const r = await gw.call("GET", `/funnels/funnel/blog/list/?locationId=${loc}&limit=${SITE_PAGE}&skip=${p2 * SITE_PAGE}&searchTerm=`);
     if (!r.ok) return { error: fromHttp(r.status, r.json) };
     const got = r.json?.data;
@@ -151589,7 +152621,7 @@ async function listSites(gw, loc) {
     }
     rows2.push(...got);
     if (rows2.length >= count2 || got.length < SITE_PAGE) break;
-    if (p2 === MAX_PAGES2 - 1) return { error: fail(CODES.ENGINE_ABORT, `the blog list did not end within ${MAX_PAGES2} pages.`, "Nothing was concluded.") };
+    if (p2 === MAX_PAGES3 - 1) return { error: fail(CODES.ENGINE_ABORT, `the blog list did not end within ${MAX_PAGES3} pages.`, "Nothing was concluded.") };
   }
   if (rows2.length !== count2) return { error: fail(CODES.ENGINE_ABORT, `read ${rows2.length} sites but the list says ${count2}.`, "Nothing was concluded; retry.") };
   return { rows: rows2 };
@@ -151611,7 +152643,7 @@ async function readPost(gw, loc, id) {
   if (p2.locationId !== loc) return { error: fail(CODES.VALIDATION_FAILED, "refused: that post does not belong to this sub-account (its read names another location, or none)", "Take the id from list_blog_posts on this sub-account.") };
   return { post: p2 };
 }
-function proveTarget2(rows2, id, expectedName, nameOf2, loc) {
+function proveTarget3(rows2, id, expectedName, nameOf2, loc) {
   const byId = rows2.filter((r) => idOf(r) === id);
   if (byId.length !== 1) return `${byId.length} rows carry that id`;
   if (byId[0].locationId !== loc) return "that row does not belong to this sub-account (it names another location, or none)";
@@ -151661,7 +152693,7 @@ function makeBlogTools(deps) {
         { method: "GET", path: "/blogs/posts/metrics", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds2(args);
+        const bad = checkIds3(args);
         if (bad) return bad;
         const gw = gwFor(args, h);
         const { rows: sites, error: error51 } = await listSites(gw, args.locationId);
@@ -151676,7 +152708,7 @@ function makeBlogTools(deps) {
       inputSchema: schema2({ locationId: external_exports.string(), blogId: external_exports.string() }),
       capabilities: [SITE_LIST, { method: "GET", path: "/blogs/posts/all", origin: SERVICES5 }],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds2(args, "blogId");
+        const bad = checkIds3(args, "blogId");
         if (bad) return bad;
         const gw = gwFor(args, h);
         const offSite = await siteRefusal(gw, args.locationId, args.blogId);
@@ -151695,7 +152727,7 @@ function makeBlogTools(deps) {
         { method: "GET", path: "/blogs/posts/versions", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds2(args, "postId");
+        const bad = checkIds3(args, "postId");
         if (bad) return bad;
         const gw = gwFor(args, h);
         const { post, missing, error: error51 } = await readPost(gw, args.locationId, args.postId);
@@ -151719,7 +152751,7 @@ function makeBlogTools(deps) {
         { method: "GET", path: "/blogs/authors", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds2(args);
+        const bad = checkIds3(args);
         if (bad) return bad;
         const { rows: rows2, error: error51 } = await listTax(gwFor(args, h), args.locationId, args.kind);
         if (error51) return error51;
@@ -151741,7 +152773,7 @@ function makeBlogTools(deps) {
         { method: "POST", path: "/blogs/authors/update-canonical", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds2(args, "id");
+        const bad = checkIds3(args, "id");
         if (bad) return bad;
         const K = KINDS2[args.kind];
         const nameOf2 = (r) => r[K.nameKey];
@@ -151761,7 +152793,7 @@ function makeBlogTools(deps) {
           return ok({ outcome: hits.length === 1 ? "created" : "unconfirmed", row: hits.length === 1 ? taxRow(args.kind, hits[0]) : null, httpStatus: c.status });
         }
         if (args.expectedName === void 0) return fail(CODES.VALIDATION_FAILED, "expectedName is required to edit", "Pass the stored name from list_blog_taxonomy.");
-        const why = proveTarget2(pre.rows, args.id, args.expectedName, nameOf2, args.locationId);
+        const why = proveTarget3(pre.rows, args.id, args.expectedName, nameOf2, args.locationId);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was sent. Check with list_blog_taxonomy.");
         const before = pre.rows.find((r) => idOf(r) === args.id);
         const changes = {};
@@ -151799,14 +152831,14 @@ function makeBlogTools(deps) {
         { method: "DELETE", path: "/blogs/authors/{id}", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds2(args, "id");
+        const bad = checkIds3(args, "id");
         if (bad) return bad;
         const K = KINDS2[args.kind];
         const nameOf2 = (r) => r[K.nameKey];
         const gw = gwFor(args, h);
         const pre = await listTax(gw, args.locationId, args.kind);
         if (pre.error) return pre.error;
-        const why = proveTarget2(pre.rows, args.id, args.expectedName, nameOf2, args.locationId);
+        const why = proveTarget3(pre.rows, args.id, args.expectedName, nameOf2, args.locationId);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was sent. Check with list_blog_taxonomy.");
         if (!args.confirm) return ok({ preview: true, target: taxRow(args.kind, pre.rows.find((r) => idOf(r) === args.id)), note: "Preview only. Confirm to delete." });
         const d = await gw.call("DELETE", `/blogs/${K.path}/${args.id}?locationId=${args.locationId}`);
@@ -151828,7 +152860,7 @@ function makeBlogTools(deps) {
         { method: "DELETE", path: "/blogs/posts/{locationId}/{postId}", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds2(args, "postId");
+        const bad = checkIds3(args, "postId");
         if (bad) return bad;
         const gw = gwFor(args, h);
         const pre = await provePost(gw, args);
@@ -151858,7 +152890,7 @@ function makeBlogTools(deps) {
         { method: "POST", path: "/blogs/posts", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds2(args, "blogId");
+        const bad = checkIds3(args, "blogId");
         if (bad) return bad;
         const gw = gwFor(args, h);
         const offSite = await siteRefusal(gw, args.locationId, args.blogId);
@@ -151886,7 +152918,7 @@ function makeBlogTools(deps) {
         { method: "PUT", path: "/blogs/posts/{postId}", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds2(args, "postId");
+        const bad = checkIds3(args, "postId");
         if (bad) return bad;
         const changes = {};
         for (const k of ["title", "rawHTML", "urlSlug"]) if (args[k] !== void 0) changes[k] = args[k];
@@ -151904,7 +152936,7 @@ function makeBlogTools(deps) {
         { method: "PUT", path: "/blogs/posts/{postId}", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds2(args, "postId");
+        const bad = checkIds3(args, "postId");
         if (bad) return bad;
         if (args.action === "schedule" && !args.publishedAt) return fail(CODES.VALIDATION_FAILED, "publishedAt is required to schedule", "Pass an ISO time in the future.");
         if (args.action === "schedule" && Date.parse(args.publishedAt) <= Date.now()) return fail(CODES.VALIDATION_FAILED, "publishedAt must be in the future", "Use publish to go live now.");
@@ -151924,7 +152956,7 @@ function makeBlogTools(deps) {
         { method: "POST", path: "/blogs/posts/duplicate", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds2(args, "postId");
+        const bad = checkIds3(args, "postId");
         if (bad) return bad;
         const gw = gwFor(args, h);
         const pre = await provePost(gw, args);
@@ -151951,7 +152983,7 @@ function makeBlogTools(deps) {
         { method: "POST", path: "/blogs/posts/archive", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds2(args, "postId");
+        const bad = checkIds3(args, "postId");
         if (bad) return bad;
         const gw = gwFor(args, h);
         const pre = await provePost(gw, args);
@@ -151978,20 +153010,20 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var SERVICES6 = "https://services.leadconnectorhq.com";
-var BACKEND5 = "https://backend.leadconnectorhq.com";
-var SAFE_ID5 = /^[A-Za-z0-9_-]{1,64}$/;
+var BACKEND6 = "https://backend.leadconnectorhq.com";
+var SAFE_ID6 = /^[A-Za-z0-9_-]{1,64}$/;
 var idOf2 = (r) => r?.id ?? r?._id;
 var READS = 3;
 var LAG_MS = 5e3;
-function checkIds3(args, ...names) {
-  if (!SAFE_ID5.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
-  for (const n of names) if (args[n] !== void 0 && !SAFE_ID5.test(String(args[n]))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list.");
+function checkIds4(args, ...names) {
+  if (!SAFE_ID6.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
+  for (const n of names) if (args[n] !== void 0 && !SAFE_ID6.test(String(args[n]))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list.");
   return null;
 }
 var needName = (v, what) => typeof v === "string" && v.trim() !== "" ? null : fail(CODES.VALIDATION_FAILED, `${what} must be a non-empty string`, `Pass ${what}.`);
 var preview = (msg, data2) => ({ ...fail(CODES.CONFIRM_REQUIRED, `${msg} preview is ready; no write was sent.`, "Review data.preview, then repeat with confirm:true."), data: { preview: data2 } });
 var failWith = (f, data2) => ({ ...f, data: data2 });
-function proveTarget3(rows2, id, expectedName, nameOf2 = (r) => r?.name) {
+function proveTarget4(rows2, id, expectedName, nameOf2 = (r) => r?.name) {
   const byId = rows2.filter((r) => idOf2(r) === id);
   if (byId.length !== 1) return `${byId.length} rows carry that id`;
   if (nameOf2(byId[0]) !== expectedName) return "the stored name does not match expectedName";
@@ -152054,7 +153086,7 @@ function makePlatformTools(deps) {
   };
   const manage = (kind, bodyOf, normalize = (s) => s) => async (args, h) => {
     const K = KINDS3[kind];
-    const bad = checkIds3(args, "id");
+    const bad = checkIds4(args, "id");
     if (bad) return bad;
     const gw = svc(args, h);
     const loc = args.locationId;
@@ -152084,7 +153116,7 @@ function makePlatformTools(deps) {
     const nb = needName(args.expectedName, "expectedName");
     if (nb) return nb;
     if (!args.id) return fail(CODES.VALIDATION_FAILED, "id is required for update and delete", "Take it from the list.");
-    const why = proveTarget3(list3.rows, args.id, args.expectedName);
+    const why = proveTarget4(list3.rows, args.id, args.expectedName);
     if (why) return fail(CODES.VALIDATION_FAILED, `target not proven: ${why}`, "Pass the exact id and current name from the list. Nothing was written.");
     if (args.action === "update") {
       const set2 = bodyOf(args, args.name === void 0 ? void 0 : normalize(args.name), true);
@@ -152129,13 +153161,13 @@ function makePlatformTools(deps) {
     { method: "DELETE", path: `/locations/{loc}/${KINDS3[kind].path}/{id}`, origin: SERVICES6 }
   ];
   const listFolders2 = async (gw, loc) => {
-    const r = await gw.call("GET", `/locations/${loc}/customValues/search?documentType=folder`, void 0, { base: BACKEND5 });
+    const r = await gw.call("GET", `/locations/${loc}/customValues/search?documentType=folder`, void 0, { base: BACKEND6 });
     if (!r.ok) return { error: fromHttp(r.status, r.json) };
     if (!Array.isArray(r.json?.customValueFolders)) return { error: fail(CODES.ENGINE_ABORT, "the folder search answered with no customValueFolders array.", "Nothing was concluded; retry.") };
     return { rows: r.json.customValueFolders };
   };
   const valueFolder = async (args, h) => {
-    const bad = checkIds3(args, "id");
+    const bad = checkIds4(args, "id");
     if (bad) return bad;
     const gw = be(args, h);
     const loc = args.locationId;
@@ -152149,7 +153181,7 @@ function makePlatformTools(deps) {
       const clash = list3.rows.find((r) => r?.name === args.name);
       if (clash) return failWith(fail(CODES.VALIDATION_FAILED, `a value folder named '${args.name}' already exists (id ${idOf2(clash)})`, "Reuse it. Nothing was written."), { preview: { action: "create", body: body2 } });
       if (args.confirm !== true) return preview("value folder create", { action: "create", body: body2 });
-      const cr = await gw.call("POST", `/locations/${loc}/customValues`, body2, { base: BACKEND5 });
+      const cr = await gw.call("POST", `/locations/${loc}/customValues`, body2, { base: BACKEND6 });
       if (!cr.ok) return fromHttp(cr.status, cr.json);
       const id = idOf2(cr.json?.customValue ?? cr.json);
       if (!id) return failWith(fail(CODES.ENGINE_ABORT, "the folder create answered without an id.", "Check the folder list before retrying."), { response: cr.json });
@@ -152162,10 +153194,10 @@ function makePlatformTools(deps) {
     const nb = needName(args.expectedName, "expectedName");
     if (nb) return nb;
     if (!args.id) return fail(CODES.VALIDATION_FAILED, "id is required for delete", "Take it from the folder search.");
-    const why = proveTarget3(list3.rows, args.id, args.expectedName);
+    const why = proveTarget4(list3.rows, args.id, args.expectedName);
     if (why) return fail(CODES.VALIDATION_FAILED, `target not proven: ${why}`, "Nothing was written.");
     if (args.confirm !== true) return preview("value folder delete", { action: "delete", id: args.id, name: args.expectedName });
-    const del = await gw.call("DELETE", `/locations/${loc}/customValues/${args.id}`, void 0, { base: BACKEND5 });
+    const del = await gw.call("DELETE", `/locations/${loc}/customValues/${args.id}`, void 0, { base: BACKEND6 });
     if (!del.ok) return fromHttp(del.status, del.json);
     const back = await settle(() => listFolders2(gw, loc), (rows2) => !rows2.some((r) => idOf2(r) === args.id), sleep);
     if (back.error) return back.error;
@@ -152179,11 +153211,11 @@ function makePlatformTools(deps) {
       inputSchema: schema2({ locationId: external_exports.string(), limit: external_exports.number().int().min(1).max(100).default(10), skip: external_exports.number().int().min(0).default(0) }),
       // a search, not a write (TSR/CRF): cleared read-only by reading this handler — its one route is the search
       readOnly: true,
-      capabilities: [{ method: "POST", path: "/locations/{loc}/tasks/search", origin: BACKEND5 }],
+      capabilities: [{ method: "POST", path: "/locations/{loc}/tasks/search", origin: BACKEND6 }],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds3(args);
+        const bad = checkIds4(args);
         if (bad) return bad;
-        const r = await be(args, h).call("POST", `/locations/${args.locationId}/tasks/search`, { limit: args.limit ?? 10, skip: args.skip ?? 0 }, { base: BACKEND5 });
+        const r = await be(args, h).call("POST", `/locations/${args.locationId}/tasks/search`, { limit: args.limit ?? 10, skip: args.skip ?? 0 }, { base: BACKEND6 });
         if (!r.ok) return fromHttp(r.status, r.json);
         const rows2 = r.json?.tasks;
         if (!Array.isArray(rows2)) return fail(CODES.ENGINE_ABORT, "the task search answered with no tasks array.", "Nothing was concluded; retry.");
@@ -152200,7 +153232,7 @@ function makePlatformTools(deps) {
         { method: "GET", path: "/labs/feature-flags/location/{loc}", origin: SERVICES6 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds3(args);
+        const bad = checkIds4(args);
         if (bad) return bad;
         const gw = svc(args, h);
         const loc = args.locationId;
@@ -152229,7 +153261,7 @@ function makePlatformTools(deps) {
         { method: "PUT", path: "/locations/{loc}", origin: SERVICES6 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds3(args);
+        const bad = checkIds4(args);
         if (bad) return bad;
         const extra = Object.keys(args).filter((k) => !["locationId", "facebookUrl", "confirm"].includes(k));
         if (extra.length) return fail(CODES.VALIDATION_FAILED, `update_location writes facebookUrl only (got ${extra.join(", ")})`, "Other location keys need their own set-restore record first.");
@@ -152275,9 +153307,9 @@ function makePlatformTools(deps) {
       inputSchema: manageSchema({ value: external_exports.string().optional(), folder: external_exports.boolean().default(false) }),
       capabilities: [
         ...crud("value"),
-        { method: "GET", path: "/locations/{loc}/customValues/search", origin: BACKEND5 },
-        { method: "POST", path: "/locations/{loc}/customValues", origin: BACKEND5 },
-        { method: "DELETE", path: "/locations/{loc}/customValues/{id}", origin: BACKEND5 }
+        { method: "GET", path: "/locations/{loc}/customValues/search", origin: BACKEND6 },
+        { method: "POST", path: "/locations/{loc}/customValues", origin: BACKEND6 },
+        { method: "DELETE", path: "/locations/{loc}/customValues/{id}", origin: BACKEND6 }
       ],
       handler: async (args, h) => guard2(() => args.folder ? valueFolder(args, h) : manage("value", (a, name, upd) => {
         if (upd) {
@@ -152441,7 +153473,7 @@ function buildPushBody(targetLocationIds, selectedAssets, { overwriteConflicts =
     skipData: Object.fromEntries(targets.map((id) => [id, { assets: {}, skipAllConflicts: false }]))
   };
 }
-var q = (o) => new URLSearchParams(o).toString();
+var q2 = (o) => new URLSearchParams(o).toString();
 var seg = (s) => encodeURIComponent(s);
 var ownRow = (s) => ({
   id: s.id ?? s._id ?? null,
@@ -152452,17 +153484,17 @@ var ownRow = (s) => ({
 });
 var SNAPSHOT_LISTS = Object.freeze({
   own: {
-    path: ({ companyId, skip, limit }) => `/snapshots/v2/${seg(companyId)}?${q({ companyId, skip, limit, type: "own" })}`,
+    path: ({ companyId, skip, limit }) => `/snapshots/v2/${seg(companyId)}?${q2({ companyId, skip, limit, type: "own" })}`,
     rows: (j) => j?.snapshots ?? j?.data ?? (Array.isArray(j) ? j : null),
     row: ownRow
   },
   imported: {
-    path: ({ companyId, skip, limit }) => `/snapshots/v2/${seg(companyId)}?${q({ companyId, skip, limit, type: "imported" })}`,
+    path: ({ companyId, skip, limit }) => `/snapshots/v2/${seg(companyId)}?${q2({ companyId, skip, limit, type: "imported" })}`,
     rows: (j) => j?.snapshots ?? null,
     row: ownRow
   },
   shared: {
-    path: ({ companyId, skip, limit }) => `/snapshots/list/share-accounts/v2?${q({ companyId, skip, limit, sort_by: "name", order: "asc" })}`,
+    path: ({ companyId, skip, limit }) => `/snapshots/list/share-accounts/v2?${q2({ companyId, skip, limit, sort_by: "name", order: "asc" })}`,
     rows: (j) => j?.shareAccounts ?? null,
     row: (s) => ({
       id: s.snapshotId ?? null,
@@ -152476,7 +153508,7 @@ var SNAPSHOT_LISTS = Object.freeze({
     })
   },
   templates: {
-    path: ({ companyId, skip, limit }) => `/snapshots/snapshot-templates/list-v2?${q({ companyId, skip, limit, sort_by: "name", order: "asc" })}`,
+    path: ({ companyId, skip, limit }) => `/snapshots/snapshot-templates/list-v2?${q2({ companyId, skip, limit, sort_by: "name", order: "asc" })}`,
     rows: (j) => j?.data ?? null,
     row: (s) => ({
       id: s.snapshotId ?? null,
@@ -152491,7 +153523,7 @@ var SNAPSHOT_LISTS = Object.freeze({
 });
 var SNAPSHOT_INCLUDES = Object.freeze({
   details: {
-    path: (id, companyId) => `/snapshots/snapshotDetails/${seg(id)}?${q({ companyId })}`,
+    path: (id, companyId) => `/snapshots/snapshotDetails/${seg(id)}?${q2({ companyId })}`,
     // assetDataPaths are internal storage paths: nothing a caller can use.
     shape: (j) => {
       const { assetDataPaths, ...rest } = j ?? {};
@@ -152499,18 +153531,18 @@ var SNAPSHOT_INCLUDES = Object.freeze({
     }
   },
   versions: {
-    path: (id, companyId) => `/snapshots/snapshot-versions/${seg(id)}?${q({ companyId, page: "1", limit: "20" })}`,
+    path: (id, companyId) => `/snapshots/snapshot-versions/${seg(id)}?${q2({ companyId, page: "1", limit: "20" })}`,
     shape: (j) => ({
       total: j?.total ?? null,
       items: (j?.items ?? []).map((v) => ({ id: v._id ?? null, version: v.version ?? null, updateSummary: v.updateSummary ?? null, createdAt: v.createdAt ?? null }))
     })
   },
   restricted: {
-    path: (id, companyId) => `/snapshots/${seg(id)}/restricted-assets?${q({ companyId })}`,
+    path: (id, companyId) => `/snapshots/${seg(id)}/restricted-assets?${q2({ companyId })}`,
     shape: (j) => j
   },
   dependencies: {
-    path: (id, companyId) => `/snapshots/snapshot-asset-dependencies/${seg(id)}/graph?${q({ companyId })}`,
+    path: (id, companyId) => `/snapshots/snapshot-asset-dependencies/${seg(id)}/graph?${q2({ companyId })}`,
     shape: (j) => j
   }
 });
@@ -152533,7 +153565,7 @@ var SNAPSHOT_LOADS = Object.freeze({
   targets: {
     needs: ["snapshotId"],
     rowLocation: "id",
-    path: (a) => `/snapshots/locations/${seg(a.companyId)}?${q({ snapshotId: a.snapshotId, companyId: a.companyId, skip: a.skip, limit: a.limit })}`,
+    path: (a) => `/snapshots/locations/${seg(a.companyId)}?${q2({ snapshotId: a.snapshotId, companyId: a.companyId, skip: a.skip, limit: a.limit })}`,
     shape: (j) => list(j?.data) && {
       rows: j.data.map((r) => ({ id: r.id ?? r._id ?? null, name: r.locationName ?? null, deleted: r.deleted ?? null, isLinked: r.isLinked ?? null })),
       total: j.meta?.itemCount ?? null,
@@ -152543,7 +153575,7 @@ var SNAPSHOT_LOADS = Object.freeze({
   },
   in_progress: {
     needs: ["snapshotId"],
-    path: (a) => `/snapshots/snapshot-push/${seg(a.snapshotId)}/push-in-progress?${q({ companyId: a.companyId })}`,
+    path: (a) => `/snapshots/snapshot-push/${seg(a.snapshotId)}/push-in-progress?${q2({ companyId: a.companyId })}`,
     shape: (j) => typeof j?.inProgress === "boolean" ? { inProgress: j.inProgress } : null,
     note: "inProgress:false does not show that a load has landed. Read the target itself: a loaded workflow can arrive after the other assets."
   },
@@ -152552,7 +153584,7 @@ var SNAPSHOT_LOADS = Object.freeze({
     rowLocation: "locationId",
     maxLimit: 50,
     // read live 2026-12-03: more answers 400 "take must not be greater than 50"
-    path: (a) => `/snapshots/location-assets/${seg(a.snapshotId)}?${q({ companyId: a.companyId, page: a.page, take: a.limit, q: "" })}`,
+    path: (a) => `/snapshots/location-assets/${seg(a.snapshotId)}?${q2({ companyId: a.companyId, page: a.page, take: a.limit, q: "" })}`,
     shape: (j) => list(j?.data) && {
       rows: j.data.map((r) => ({ snapshotStatusId: r._id ?? null, locationId: r.locationId ?? null, name: r.locationName ?? null, isEnabled: r.isEnabled ?? null })),
       meta: j.meta ?? null
@@ -152561,12 +153593,12 @@ var SNAPSHOT_LOADS = Object.freeze({
   },
   linked_versions: {
     needs: ["snapshotId", "snapshotStatusId"],
-    path: (a) => `/snapshots/location-assets/${seg(a.snapshotId)}/assets-list?${q({ companyId: a.companyId, snapshotStatusId: a.snapshotStatusId })}`,
+    path: (a) => `/snapshots/location-assets/${seg(a.snapshotId)}/assets-list?${q2({ companyId: a.companyId, snapshotStatusId: a.snapshotStatusId })}`,
     shape: (j) => j?.snapshotAssets ? pick2(j, ["snapshotAssets", "selectedAssets"]) : null
   },
   batches: {
     needs: ["snapshotId"],
-    path: (a) => `/snapshots/push-batch/v2/${seg(a.snapshotId)}/batches?${q({ companyId: a.companyId, skip: a.skip, limit: a.limit, sortOrder: "desc" })}`,
+    path: (a) => `/snapshots/push-batch/v2/${seg(a.snapshotId)}/batches?${q2({ companyId: a.companyId, skip: a.skip, limit: a.limit, sortOrder: "desc" })}`,
     shape: (j) => list(j?.batches) && {
       rows: j.batches.map((b) => ({
         batchId: b._id ?? null,
@@ -152580,18 +153612,18 @@ var SNAPSHOT_LOADS = Object.freeze({
   },
   batch: {
     needs: ["batchId"],
-    path: (a) => `/snapshots/push-batch/${seg(a.batchId)}?${q({ companyId: a.companyId })}`,
+    path: (a) => `/snapshots/push-batch/${seg(a.batchId)}?${q2({ companyId: a.companyId })}`,
     // Named fields only: a push batch is agency-wide, and a field added later could name another account.
     shape: (j) => j?._id ? { batch: pick2(j, BATCH_FIELDS) } : null
   },
   by_location: {
     needs: ["targetLocationId"],
-    path: (a) => `/snapshots/locations/${seg(a.targetLocationId)}/snapshot-history?${q({ companyId: a.companyId, page: a.page, limit: a.limit, query: "" })}`,
+    path: (a) => `/snapshots/locations/${seg(a.targetLocationId)}/snapshot-history?${q2({ companyId: a.companyId, page: a.page, limit: a.limit, query: "" })}`,
     shape: (j) => list(j?.data) && { rows: j.data, meta: j.meta ?? null }
   },
   status_history: {
     needs: ["snapshotId", "targetLocationId"],
-    path: (a) => `/snapshots/snapshot-status/${seg(a.snapshotId)}/location/${seg(a.targetLocationId)}/history?${q({ companyId: a.companyId, limit: a.limit })}`,
+    path: (a) => `/snapshots/snapshot-status/${seg(a.snapshotId)}/location/${seg(a.targetLocationId)}/history?${q2({ companyId: a.companyId, limit: a.limit })}`,
     shape: (j) => list(j?.data) && { rows: j.data, meta: j.meta ?? null }
   }
 });
@@ -152673,9 +153705,9 @@ function assetStatusDrift({ before, requested, after }) {
 }
 
 // core/marketplace-tools.mjs
-var BACKEND6 = "https://backend.leadconnectorhq.com";
+var BACKEND7 = "https://backend.leadconnectorhq.com";
 var SERVICES7 = "https://services.leadconnectorhq.com";
-var SAFE_ID6 = /^[A-Za-z0-9_-]{1,64}$/;
+var SAFE_ID7 = /^[A-Za-z0-9_-]{1,64}$/;
 var SECRET_KEY = /secret|passw|authoriz|tokens?$|api[-_]?key|private[-_]?key|credential/i;
 var pick3 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
 function scrub2(v) {
@@ -152683,10 +153715,10 @@ function scrub2(v) {
   if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).filter(([k]) => !SECRET_KEY.test(k)).map(([k, x]) => [k, scrub2(x)]));
   return v;
 }
-function checkIds4(args, ...names) {
+function checkIds5(args, ...names) {
   for (const n of ["locationId", ...names]) {
     if (n !== "locationId" && args[n] === void 0) continue;
-    if (!SAFE_ID6.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, n === "locationId" ? "Pass the sub-account id." : `Take ${n} from the marketplace listing.`);
+    if (!SAFE_ID7.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, n === "locationId" ? "Pass the sub-account id." : `Take ${n} from the marketplace listing.`);
   }
   return null;
 }
@@ -152706,7 +153738,7 @@ function boundList(list3, allowed, hidden, label2) {
 }
 function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: guard2 }) {
   const be = (args, h) => h.makeGw({ loc: args.locationId, state: h.state });
-  const get3 = (gw, path) => gw.call("GET", path, void 0, { base: BACKEND6 });
+  const get3 = (gw, path) => gw.call("GET", path, void 0, { base: BACKEND7 });
   const leg = async (gw, path) => {
     const r = await get3(gw, path);
     return r.ok ? { status: "ok", json: r.json } : { status: "failed", httpStatus: r.status };
@@ -152729,18 +153761,18 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
       readOnly: true,
       capabilities: [
         { method: "GET", path: "/locations/{loc}", origin: SERVICES7 },
-        { method: "GET", path: "/oauth/integration", origin: BACKEND6 },
-        { method: "GET", path: "/marketplace/public/categories", origin: BACKEND6 },
-        { method: "GET", path: "/marketplace/app/businesses", origin: BACKEND6 }
+        { method: "GET", path: "/oauth/integration", origin: BACKEND7 },
+        { method: "GET", path: "/marketplace/public/categories", origin: BACKEND7 },
+        { method: "GET", path: "/marketplace/app/businesses", origin: BACKEND7 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds4(args, "companyId");
+        const bad = checkIds5(args, "companyId");
         if (bad) return bad;
         const gw = be(args, h);
         const c = await companyOf(args, h);
         if (c.error) return c.error;
-        const q4 = args.query ? `&query=${encodeURIComponent(args.query)}` : "";
-        const r = await get3(gw, `/oauth/integration?limit=${args.limit ?? 10}&skip=${args.skip ?? 0}&companyId=${c.id}&locationId=${args.locationId}&permissionType=approved&userTypes=Location${q4}`);
+        const q5 = args.query ? `&query=${encodeURIComponent(args.query)}` : "";
+        const r = await get3(gw, `/oauth/integration?limit=${args.limit ?? 10}&skip=${args.skip ?? 0}&companyId=${c.id}&locationId=${args.locationId}&permissionType=approved&userTypes=Location${q5}`);
         if (!r.ok) return fromHttp(r.status, r.json);
         const list3 = rows(r.json);
         if (!list3) return fail(CODES.ENGINE_ABORT, "the app search answered with no integrations array.", "Nothing was concluded; retry.");
@@ -152763,16 +153795,16 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
       inputSchema: schema2({ locationId: external_exports.string(), appId: external_exports.string(), plans: external_exports.boolean().default(false), versions: external_exports.boolean().default(false), ratings: external_exports.boolean().default(false), scopes: external_exports.boolean().default(false) }),
       readOnly: true,
       capabilities: [
-        { method: "GET", path: "/marketplace/public/app/{appId}", origin: BACKEND6 },
-        { method: "GET", path: "/marketplace/public/app/{appId}/payment-plans", origin: BACKEND6 },
-        { method: "GET", path: "/marketplace/app/versions", origin: BACKEND6 },
-        { method: "GET", path: "/marketplace/app/{appId}/versions/latest", origin: BACKEND6 },
-        { method: "GET", path: "/marketplace/app/{appId}/rating", origin: BACKEND6 },
-        { method: "GET", path: "/marketplace/app/{appId}/review-summary/vote", origin: BACKEND6 },
-        { method: "GET", path: "/oauth/static/scopes", origin: BACKEND6 }
+        { method: "GET", path: "/marketplace/public/app/{appId}", origin: BACKEND7 },
+        { method: "GET", path: "/marketplace/public/app/{appId}/payment-plans", origin: BACKEND7 },
+        { method: "GET", path: "/marketplace/app/versions", origin: BACKEND7 },
+        { method: "GET", path: "/marketplace/app/{appId}/versions/latest", origin: BACKEND7 },
+        { method: "GET", path: "/marketplace/app/{appId}/rating", origin: BACKEND7 },
+        { method: "GET", path: "/marketplace/app/{appId}/review-summary/vote", origin: BACKEND7 },
+        { method: "GET", path: "/oauth/static/scopes", origin: BACKEND7 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds4(args, "appId");
+        const bad = checkIds5(args, "appId");
         if (bad) return bad;
         const gw = be(args, h);
         const app = args.appId;
@@ -152819,10 +153851,10 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
       readOnly: true,
       capabilities: [
         { method: "GET", path: "/locations/{loc}", origin: SERVICES7 },
-        { method: "GET", path: "/oauth/v2/integration", origin: BACKEND6 }
+        { method: "GET", path: "/oauth/v2/integration", origin: BACKEND7 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds4(args, "companyId");
+        const bad = checkIds5(args, "companyId");
         if (bad) return bad;
         const gw = be(args, h);
         const c = await companyOf(args, h);
@@ -152839,9 +153871,9 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
       description: describe4("list_private_integrations", "List the sub-account's private integrations by METADATA only (GET /marketplace/private-integration/location/{locationId} on backend): id, name, description, scopes, who made and changed it, dates, last use, and `hasKey`. The key itself (`activeToken`) is read by the server and dropped here: it is never returned, logged or kept. Create, edit, rotate and delete are not supported. A read \u2014 risk: read."),
       inputSchema: schema2({ locationId: external_exports.string() }),
       readOnly: true,
-      capabilities: [{ method: "GET", path: "/marketplace/private-integration/location/{loc}", origin: BACKEND6 }],
+      capabilities: [{ method: "GET", path: "/marketplace/private-integration/location/{loc}", origin: BACKEND7 }],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds4(args);
+        const bad = checkIds5(args);
         if (bad) return bad;
         const r = await get3(be(args, h), `/marketplace/private-integration/location/${args.locationId}`);
         if (!r.ok) return fromHttp(r.status, r.json);
@@ -152863,13 +153895,13 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
       readOnly: true,
       capabilities: [
         { method: "GET", path: "/locations/{loc}", origin: SERVICES7 },
-        { method: "GET", path: "/marketplace/whitelabel/{companyId}", origin: BACKEND6 },
-        { method: "GET", path: "/marketplace/whitelabel/{companyId}/apps", origin: BACKEND6 },
-        { method: "GET", path: "/marketplace/billing/earnings/dashboard/summary", origin: BACKEND6 },
-        { method: "GET", path: "/marketplace/billing/earnings/dashboard/filters/", origin: BACKEND6 }
+        { method: "GET", path: "/marketplace/whitelabel/{companyId}", origin: BACKEND7 },
+        { method: "GET", path: "/marketplace/whitelabel/{companyId}/apps", origin: BACKEND7 },
+        { method: "GET", path: "/marketplace/billing/earnings/dashboard/summary", origin: BACKEND7 },
+        { method: "GET", path: "/marketplace/billing/earnings/dashboard/filters/", origin: BACKEND7 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds4(args, "companyId");
+        const bad = checkIds5(args, "companyId");
         if (bad) return bad;
         const gw = be(args, h);
         const c = await companyOf(args, h);
@@ -152905,6 +153937,202 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
   ];
 }
 
+// core/payments-tools.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var BACKEND8 = "https://backend.leadconnectorhq.com";
+var SAFE_ID8 = /^[A-Za-z0-9_-]{1,64}$/;
+var DAY2 = /^\d{4}-\d{2}-\d{2}$/;
+var MAX_DAYS = 366;
+var MAX_PAGES4 = 20;
+var variants = (loc) => [`altId=${loc}&altType=location`, `locationId=${loc}`, `locationId=${loc}&altId=${loc}&altType=location`];
+var modeOf = (liveMode) => liveMode === true ? "live" : liveMode === false ? "test" : "unknown";
+var pick4 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
+function checkIds6(args, ...names) {
+  for (const n of ["locationId", ...names]) {
+    if (n !== "locationId" && args[n] === void 0) continue;
+    if (!SAFE_ID8.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, n === "locationId" ? "Pass the sub-account id." : `Take ${n} from the matching list tool.`);
+  }
+  return null;
+}
+var redactUrls = (v) => JSON.parse(JSON.stringify(v ?? {}).replace(/https?:\/\/[^"\\\s]+/g, "<url>"));
+function findUrl(json2) {
+  for (const o of [json2, json2?.data, json2?.result]) {
+    if (!o || typeof o !== "object" || Array.isArray(o)) continue;
+    for (const [k, v] of Object.entries(o)) if (/url|link/i.test(k) && typeof v === "string" && /^https?:\/\//.test(v)) return v;
+  }
+  return null;
+}
+var DROP = /^(altId|altType|locationId|companyId|traceId|_id|id|__v)$/;
+function layoutValue(key, v) {
+  if (Array.isArray(v)) return v.map((x) => layoutValue(key, x));
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).filter(([k]) => !DROP.test(k)).map(([k, x]) => [k, layoutValue(k, x)]));
+  if (typeof v === "string") return (key === "label" || key === "color") && v.length <= 60 ? v : "<string>";
+  return v;
+}
+var LAYOUTS = { invoice_layout: "/invoices/layout", estimate_layout: "/invoices/estimate/layout" };
+var linkRow = (l) => ({
+  id: l._id ?? l.id,
+  name: l.linkName ?? l.name,
+  active: l.active,
+  mode: modeOf(l.liveMode),
+  liveMode: l.liveMode,
+  createdAt: l.createdAt,
+  updatedAt: l.updatedAt,
+  prices: Array.isArray(l.priceData) ? l.priceData.map((p2) => pick4(p2, ["amount", "currency", "quantity", "type"])) : [],
+  usage: l.stats?.paymentLinkUsage
+});
+function makePaymentsTools({ describe: describe4, schema: schema2, guard: guard2 }) {
+  const be = (args, h) => h.makeGw({ loc: args.locationId, state: h.state });
+  const get3 = (gw, path) => gw.call("GET", path, void 0, { base: BACKEND8 });
+  async function readVariants(gw, loc, base, extra = "") {
+    let last = null;
+    for (const q5 of variants(loc)) {
+      const sep2 = base.includes("?") ? "&" : "?";
+      last = await get3(gw, `${base}${sep2}${q5}${extra}`);
+      if (last.ok || last.status !== 400 && last.status !== 422) return last;
+    }
+    return last;
+  }
+  async function linkPages(gw, loc, { limit, offset, until }) {
+    const rows2 = [];
+    let total = null;
+    let off = offset;
+    for (let i = 0; i < MAX_PAGES4; i++) {
+      const r = await readVariants(gw, loc, "/payment-links/", `&limit=${limit}&offset=${off}`);
+      if (!r.ok) return { error: fromHttp(r.status, r.json) };
+      const page = r.json?.paymentLinks;
+      if (!Array.isArray(page)) return { error: fail(CODES.ENGINE_ABORT, "the payment-links read answered with no paymentLinks array.", "Nothing was concluded; retry.") };
+      if (Number.isInteger(r.json.total)) total = r.json.total;
+      rows2.push(...page);
+      off += page.length;
+      if (until?.(rows2) || page.length === 0 || total !== null && off >= total || !until) break;
+    }
+    const complete = total !== null ? offset + rows2.length >= total : false;
+    return { rows: rows2, total, complete };
+  }
+  return [
+    {
+      name: "get_payment_links",
+      description: describe4("get_payment_links", "List the payment links of a sub-account, or find one by id (GET /payment-links/ on backend, altId + altType in the query). Each row: name, active, whether it is LIVE or TEST mode (mode: live | test | unknown, from liveMode: read it before any checkout, a live link takes real money), prices (amount, currency, quantity, type) and usage count. `products` is empty on this list by design: the product detail is /payment-links/preview, not this tool. total comes from the server; complete is true only when every row was read. Read-only."),
+      inputSchema: schema2({ locationId: external_exports.string(), id: external_exports.string().optional(), limit: external_exports.number().int().min(1).max(50).default(10), offset: external_exports.number().int().min(0).default(0) }),
+      readOnly: true,
+      capabilities: [{ method: "GET", path: "/payment-links/", origin: BACKEND8 }],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds6(args, "id");
+        if (bad) return bad;
+        const gw = be(args, h);
+        const limit = args.limit ?? 10;
+        const offset = args.offset ?? 0;
+        if (args.id) {
+          const r2 = await linkPages(gw, args.locationId, { limit: 50, offset: 0, until: (rows2) => rows2.some((l) => (l._id ?? l.id) === args.id) });
+          if (r2.error) return r2.error;
+          const hit = r2.rows.find((l) => (l._id ?? l.id) === args.id);
+          return ok(hit ? { links: [linkRow(hit)], total: r2.total } : { links: [], total: r2.total, notFound: true });
+        }
+        const r = await linkPages(gw, args.locationId, { limit, offset });
+        if (r.error) return r.error;
+        return ok({ links: r.rows.map(linkRow), total: r.total, offset, limit, complete: r.complete });
+      }, args)
+    },
+    {
+      name: "get_invoice_share_url",
+      description: describe4("get_invoice_share_url", "Read the public (long) URL of one invoice (GET /invoices/gen-url on backend, type=invoice). The URL is a capability: anyone holding it can open the invoice, so it is returned to you only and never logged or recorded. There is no short-link option on purpose: shortUrl=true mints a new link, which is a write. Payment-link share URLs are not proven on this route. Read-only."),
+      inputSchema: schema2({ locationId: external_exports.string(), invoiceId: external_exports.string() }),
+      readOnly: true,
+      capabilities: [{ method: "GET", path: "/invoices/gen-url", origin: BACKEND8 }],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds6(args, "invoiceId");
+        if (bad) return bad;
+        const gw = be(args, h);
+        const r = await readVariants(gw, args.locationId, `/invoices/gen-url?id=${args.invoiceId}&type=invoice`);
+        if (!r.ok) return fromHttp(r.status, redactUrls(r.json));
+        const url2 = findUrl(r.json);
+        if (!url2) return fail(CODES.ENGINE_ABORT, "the share-url read answered with no URL.", "Nothing was concluded; check the invoice id and retry.");
+        return ok({ invoiceId: args.invoiceId, url: url2, kind: "long" });
+      }, args)
+    },
+    {
+      name: "get_payment_documents",
+      description: describe4("get_payment_documents", 'Read the invoice or estimate document layout (what: invoice_layout | estimate_layout; GET /invoices/layout or /invoices/estimate/layout on backend): which business and item fields show, the column labels, the pay-button label and colour. Booleans, labels and colours are returned; any other text value is replaced by "<string>" and ids are dropped, so a business name or a footer never leaves. Payment settings and misc-charges are not offered until their reads are credited. Read-only.'),
+      inputSchema: schema2({ locationId: external_exports.string(), what: external_exports.enum(["invoice_layout", "estimate_layout"]) }),
+      readOnly: true,
+      capabilities: [
+        { method: "GET", path: "/invoices/layout", origin: BACKEND8 },
+        { method: "GET", path: "/invoices/estimate/layout", origin: BACKEND8 }
+      ],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds6(args);
+        if (bad) return bad;
+        const path = LAYOUTS[args.what];
+        if (!path) return fail(CODES.VALIDATION_FAILED, "what must be invoice_layout or estimate_layout", "Pass one of the two.");
+        const r = await readVariants(be(args, h), args.locationId, path);
+        if (!r.ok) return fromHttp(r.status, r.json);
+        if (!r.json || typeof r.json !== "object" || Array.isArray(r.json)) return fail(CODES.ENGINE_ABORT, "the layout read did not answer with a document.", "Nothing was concluded; retry.");
+        return ok({ what: args.what, document: layoutValue("", r.json) });
+      }, args)
+    },
+    {
+      name: "get_gift_card_sales",
+      description: describe4("get_gift_card_sales", "Gift-card sales per day over a date range (POST /products/gift-cards/analytics/line-chart/sales on backend: a POST that only reads, nothing is created). startDate and endDate are YYYY-MM-DD, at most 366 days apart. Returns the summary and the days that had sales; daysInRange and daysWithoutSales say how many empty days were left out. Read-only."),
+      inputSchema: schema2({ locationId: external_exports.string(), startDate: external_exports.string(), endDate: external_exports.string() }),
+      readOnly: true,
+      capabilities: [{ method: "POST", path: "/products/gift-cards/analytics/line-chart/sales", origin: BACKEND8 }],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds6(args);
+        if (bad) return bad;
+        if (!DAY2.test(args.startDate) || !DAY2.test(args.endDate)) return fail(CODES.VALIDATION_FAILED, "startDate and endDate must be YYYY-MM-DD", "Pass plain days.");
+        const a = Date.parse(`${args.startDate}T00:00:00Z`);
+        const b = Date.parse(`${args.endDate}T00:00:00Z`);
+        if (Number.isNaN(a) || Number.isNaN(b) || b < a) return fail(CODES.VALIDATION_FAILED, "endDate must be a real day on or after startDate", "Fix the range.");
+        if ((b - a) / 864e5 + 1 > MAX_DAYS) return fail(CODES.VALIDATION_FAILED, `the range may span at most ${MAX_DAYS} days`, "Ask in smaller ranges.");
+        const body2 = { altId: args.locationId, altType: "location", limit: 10, offset: 0, startDate: args.startDate, endDate: args.endDate };
+        const r = await be(args, h).call("POST", "/products/gift-cards/analytics/line-chart/sales", body2, { base: BACKEND8 });
+        if (!r.ok) return fromHttp(r.status, r.json);
+        const rows2 = r.json?.analytics;
+        if (!Array.isArray(rows2)) return fail(CODES.ENGINE_ABORT, "the gift-card sales read answered with no analytics array.", "Nothing was concluded; retry.");
+        const days = rows2.filter((d) => (d?.totalSales ?? 0) > 0 || (d?.totalAmount ?? 0) > 0).map((d) => pick4(d, ["date", "totalSales", "totalAmount"]));
+        return ok({ startDate: args.startDate, endDate: args.endDate, summary: r.json.summary ?? null, days, daysInRange: rows2.length, daysWithoutSales: rows2.length - days.length });
+      }, args)
+    },
+    {
+      name: "get_payment_mode",
+      description: describe4("get_payment_mode", "Say whether one invoice or one payment link is LIVE or TEST mode, read back from the stored object (kind: invoice | payment_link). mode is live or test only when the object carries a boolean liveMode and the id matches; anything else is unknown, and unknown is a refusal to send money, never a default to test. A link or invoice that does not exist is notFound. Coupons carry no mode field and orders are not read here. Read-only."),
+      inputSchema: schema2({ locationId: external_exports.string(), kind: external_exports.enum(["invoice", "payment_link"]), id: external_exports.string() }),
+      readOnly: true,
+      capabilities: [
+        { method: "GET", path: "/invoices/{id}", origin: BACKEND8 },
+        { method: "GET", path: "/payment-links/", origin: BACKEND8 }
+      ],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds6(args, "id");
+        if (bad) return bad;
+        const gw = be(args, h);
+        if (args.kind === "invoice") {
+          const r = await readVariants(gw, args.locationId, `/invoices/${args.id}`);
+          if (!r.ok) return fromHttp(r.status, r.json);
+          const doc = r.json;
+          const same6 = doc && typeof doc === "object" && (doc._id ?? doc.id) === args.id;
+          const live = same6 ? doc.liveMode : void 0;
+          return ok({ kind: "invoice", id: args.id, mode: modeOf(live), liveMode: typeof live === "boolean" ? live : null, status: same6 ? doc.status ?? null : null });
+        }
+        if (args.kind === "payment_link") {
+          const r = await linkPages(gw, args.locationId, { limit: 50, offset: 0, until: (rows2) => rows2.some((l) => (l._id ?? l.id) === args.id) });
+          if (r.error) return r.error;
+          const hit = r.rows.find((l) => (l._id ?? l.id) === args.id);
+          if (!hit) return ok({ kind: "payment_link", id: args.id, mode: "unknown", liveMode: null, notFound: true });
+          return ok({ kind: "payment_link", id: args.id, mode: modeOf(hit.liveMode), liveMode: typeof hit.liveMode === "boolean" ? hit.liveMode : null, active: hit.active ?? null });
+        }
+        return fail(CODES.VALIDATION_FAILED, "kind must be invoice or payment_link", "Pass one of the two.");
+      }, args)
+    }
+  ];
+}
+
 // core/conversations-tools.mjs
 init_define_BUILDER_VALIDATORS();
 init_define_CONTACT_FILTER_FIELDS();
@@ -152912,17 +154140,17 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var BACKEND7 = "https://backend.leadconnectorhq.com";
+var BACKEND9 = "https://backend.leadconnectorhq.com";
 var SERVICES8 = "https://services.leadconnectorhq.com";
-var SAFE_ID7 = /^[A-Za-z0-9_-]{1,64}$/;
+var SAFE_ID9 = /^[A-Za-z0-9_-]{1,64}$/;
 var THREAD_ROW = ["id", "contactId", "contactName", "fullName", "lastMessageBody", "lastMessageDate", "lastMessageType", "lastMessageDirection", "unreadCount", "assignedTo", "type"];
-var pick4 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
-var badId = (v, name) => SAFE_ID7.test(String(v ?? "")) ? null : fail(CODES.VALIDATION_FAILED, `${name} must be a plain id`, name === "locationId" ? "Pass the sub-account id." : `Take ${name} from the previous page.`);
+var pick5 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
+var badId = (v, name) => SAFE_ID9.test(String(v ?? "")) ? null : fail(CODES.VALIDATION_FAILED, `${name} must be a plain id`, name === "locationId" ? "Pass the sub-account id." : `Take ${name} from the previous page.`);
 var arr = (v) => Array.isArray(v) ? v : null;
 var SECTIONS = {
   sla: [(l) => `/conversations/sla-settings/${l}`, SERVICES8, (j) => j && typeof j.enabled === "boolean" ? j : null],
   smsLimit: [(l) => `/conversations/messages/${l}/sms/usage`, SERVICES8, (j) => j && j.currentLimit !== void 0 ? j : null],
-  subscriptionTypes: [(l) => `/conversations/preferences/custom-subtypes?locationId=${l}`, BACKEND7, (j) => arr(j?.data)],
+  subscriptionTypes: [(l) => `/conversations/preferences/custom-subtypes?locationId=${l}`, BACKEND9, (j) => arr(j?.data)],
   savedViews: [(l) => `/conversations/filters/custom-views?locationId=${l}`, SERVICES8, (j) => arr(j)],
   manualActions: [
     (l, a) => `/conversations/manual-actions/${l}/search?status=${a.status ?? "not_completed"}&page=next${a.cursor ? `&cursor=${a.cursor}` : ""}`,
@@ -152945,7 +154173,7 @@ async function seenAfter(gw, loc, h, test) {
   }
   return false;
 }
-var snippetRow = (r) => ({ id: idOf3(r), ...pick4(r, ["name", "type", "parentId", "template", "useForLiveChat"]) });
+var snippetRow = (r) => ({ id: idOf3(r), ...pick5(r, ["name", "type", "parentId", "template", "useForLiveChat"]) });
 async function manageSnippets(args, h, gw) {
   const loc = args.locationId;
   const a = args.action;
@@ -152997,7 +154225,7 @@ async function manageSnippets(args, h, gw) {
     if (w2.error) return w2.error;
     return ok({ id: args.id, applied: await seenAfter(gw, loc, h, (l) => (l.find((r) => idOf3(r) === args.id)?.parentId ?? "") === args.folderId) });
   }
-  const changes = { ...pick4(args, ["body", "html", "subject"]) };
+  const changes = { ...pick5(args, ["body", "html", "subject"]) };
   if (!Object.keys(changes).length && args.name === void 0) return refuse3("update needs name, body, subject or html.", "Pass at least one.");
   const put = { name: args.name ?? row.name, template: { ...row.template, ...changes }, useForLiveChat: row.useForLiveChat ?? false, urlAttachments: row.urlAttachments ?? [] };
   if (!args.confirm) return preview2({ before: snippetRow(row), put });
@@ -153023,7 +154251,7 @@ async function manageThreadAi(args, h, gw) {
   const t = await get3(`/conversations/${id}`);
   if (t.error) return t.error;
   const contactId = t.json?.contactId;
-  if (t.json?.locationId !== loc || !SAFE_ID7.test(String(contactId ?? ""))) return refuse3("that thread is not of this sub-account, or carries no contact.", "Take conversationId from this sub-account's inbox.");
+  if (t.json?.locationId !== loc || !SAFE_ID9.test(String(contactId ?? ""))) return refuse3("that thread is not of this sub-account, or carries no contact.", "Take conversationId from this sub-account's inbox.");
   const pair = [args.reactivateAfterTimeValue, args.reactivateAfterTimeUnit].filter((v) => v !== void 0);
   if (pair.length === 1) return refuse3("give both reactivateAfterTimeValue and reactivateAfterTimeUnit, or neither.", "Pass both.");
   const given = pair.length ? { reactivateAfterTimeValue: args.reactivateAfterTimeValue, reactivateAfterTimeUnit: args.reactivateAfterTimeUnit } : {};
@@ -153042,7 +154270,7 @@ async function manageThreadAi(args, h, gw) {
   if (args.action === "read") return ok({ ...before.summary, configId: before.id, contactId, note: "Reading the AI configuration creates one when the contact has none." });
   if (was === want) return ok({ unchanged: true, ...before.summary });
   if (!["active", "inactive"].includes(was)) return refuse3(`the AI status reads ${was}; only active and inactive are switched.`, "Change it in the app.");
-  if (!SAFE_ID7.test(String(before.id))) return refuse3("the AI configuration id is not a plain id.", "Report it.");
+  if (!SAFE_ID9.test(String(before.id))) return refuse3("the AI configuration id is not a plain id.", "Report it.");
   const w = await gw.call("PUT", `${AI_CONFIGS}/${before.id}`, { locationId: loc, data: { status: want, ...given } }, { base: SERVICES8 });
   if (!w.ok) return fromHttp(w.status, w.json);
   let after = before.summary;
@@ -153081,7 +154309,7 @@ async function manageInternalChat(args, h, gw) {
   }
   const messageId = w.json?.messageId ?? null;
   let applied = false;
-  for (let i = 0; i < 5 && !applied && SAFE_ID7.test(String(conversationId ?? "")); i++) {
+  for (let i = 0; i < 5 && !applied && SAFE_ID9.test(String(conversationId ?? "")); i++) {
     if (i) await (h.sleep ?? WAIT)(1500);
     const m = await gw.call("GET", `/conversations/${conversationId}/messages`, void 0, { base: SERVICES8 });
     const rows2 = arr(m.json?.messages?.messages) ?? arr(m.json?.messages) ?? [];
@@ -153152,7 +154380,7 @@ async function manageInboxItems(args, h, gw) {
     const path2 = `${DRAFTS}/${loc}/contacts/${args.contactId}`;
     const l2 = await list3(path2, "drafts");
     if (l2.error) return l2.error;
-    if (a === "list_drafts") return ok({ drafts: l2.rows.map((r) => ({ id: idOf3(r), ...pick4(r, ["body", "channel", "subject"]) })) });
+    if (a === "list_drafts") return ok({ drafts: l2.rows.map((r) => ({ id: idOf3(r), ...pick5(r, ["body", "channel", "subject"]) })) });
     if (a === "save_draft") {
       if (!args.body) return refuse3("save_draft needs body.", "Pass body.");
       const body3 = { body: args.body, attachments: [], channel: "SMS", contactId: args.contactId, locationId: loc, mentions: [] };
@@ -153216,7 +154444,7 @@ function makeConversationTools({ describe: describe4, schema: schema2, guard: gu
         if (!r.ok) return fromHttp(r.status, r.json);
         const list3 = arr(r.json?.conversations);
         if (!list3) return fail(CODES.ENGINE_ABORT, "the message search answered with no conversations array.", "Nothing was concluded; retry.");
-        return ok({ totalConversations: r.json.totalConversations ?? list3.length, totalMessages: r.json.totalMessages ?? null, conversations: list3.map((c) => pick4(c, THREAD_ROW)) });
+        return ok({ totalConversations: r.json.totalConversations ?? list3.length, totalMessages: r.json.totalMessages ?? null, conversations: list3.map((c) => pick5(c, THREAD_ROW)) });
       }, args)
     },
     {
@@ -153234,7 +154462,7 @@ function makeConversationTools({ describe: describe4, schema: schema2, guard: gu
         const sources = {};
         for (const name of args.sections ?? Object.keys(SECTIONS)) {
           const [path, origin, read] = SECTIONS[name];
-          const r = await (origin === BACKEND7 ? backend() : gw).call("GET", path(args.locationId, args), void 0, { base: origin });
+          const r = await (origin === BACKEND9 ? backend() : gw).call("GET", path(args.locationId, args), void 0, { base: origin });
           out[name] = r.ok ? read(r.json) : null;
           sources[name] = out[name] === null ? "failed" : "ok";
         }
@@ -153638,7 +154866,7 @@ function resolveRuntimeWindowDescriptors(capabilityIds, descriptors = AUDIT_CAPA
 }
 var runtimeWindowDescriptors = resolveRuntimeWindowDescriptors(RUNTIME_WINDOW_CAPABILITY_IDS);
 var AUDIT_CAPABILITY_VERSION = `sha256:${sha256Canonical(runtimeWindowDescriptors)}`;
-var rowsOf3 = (json2, ...keys) => {
+var rowsOf4 = (json2, ...keys) => {
   if (Array.isArray(json2)) return json2;
   if (!json2 || typeof json2 !== "object") return null;
   for (const key of keys) if (Array.isArray(json2[key])) return json2[key];
@@ -153983,8 +155211,8 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
     const notesResponse = await read("workflow_sticky_notes", entityBindings, { workflowId, locationId: boundLocationId });
     if (!notesResponse.ok) warnForFailure(notesResponse, "workflow_definition");
     const workflow = detail.ok ? detail.json : null;
-    const triggers = triggersResponse.ok ? rowsOf3(triggersResponse.json, "triggers", "data") : null;
-    const stickyNotes = notesResponse.ok ? rowsOf3(notesResponse.json, "data", "notes") : null;
+    const triggers = triggersResponse.ok ? rowsOf4(triggersResponse.json, "triggers", "data") : null;
+    const stickyNotes = notesResponse.ok ? rowsOf4(notesResponse.json, "data", "notes") : null;
     const definitionComplete = workflow !== null && triggers !== null && stickyNotes !== null;
     progress.definitionComplete = definitionComplete;
     if (detail.ok && workflow === null) warnForFailure(detail, "workflow_definition");
@@ -154142,7 +155370,7 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
           logWalkStopped = true;
           return;
         }
-        const rows2 = rowsOf3(response.json, "logs", "data", "rows");
+        const rows2 = rowsOf4(response.json, "logs", "data", "rows");
         if (rows2 === null) {
           warn(RUNTIME_WINDOW_WARNINGS.COMPONENT_READ_FAILED, "runtime_events", "the execution-log response carried no readable row list");
           logWalkStopped = true;
@@ -154202,7 +155430,7 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
     if (!countsResponse.ok) {
       warnForFailure(countsResponse, "per_step_counts");
     } else {
-      progress.perStepCounts = rowsOf3(countsResponse.json, "counts", "data", "rows");
+      progress.perStepCounts = rowsOf4(countsResponse.json, "counts", "data", "rows");
       if (progress.perStepCounts === null) {
         warn(RUNTIME_WINDOW_WARNINGS.COMPONENT_READ_FAILED, "per_step_counts", "the count-per-step response carried no readable count list");
       }
@@ -154233,7 +155461,7 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
         enrollmentsComplete = false;
         break;
       }
-      const batch = rowsOf3(response.json, "rows", "statuses", "data");
+      const batch = rowsOf4(response.json, "rows", "statuses", "data");
       if (batch === null) {
         warn(RUNTIME_WINDOW_WARNINGS.COMPONENT_READ_FAILED, "enrollments", "the enrollment response carried no readable row list");
         enrollmentsComplete = false;
@@ -154333,7 +155561,7 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
           roster.complete = false;
           break;
         }
-        const rows2 = rowsOf3(response.json, "rows", "data");
+        const rows2 = rowsOf4(response.json, "rows", "data");
         if (rows2 === null) {
           warn(RUNTIME_WINDOW_WARNINGS.COMPONENT_READ_FAILED, "step_rosters", "a step-roster response carried no readable row list");
           roster.complete = false;
@@ -154852,8 +156080,8 @@ var MAX_FOLDER_PAGES = 100;
 async function readAllFolders(call, loc) {
   const out = [];
   for (let page = 0; page < MAX_FOLDER_PAGES; page++) {
-    const q4 = new URLSearchParams({ type: "directory", limit: String(FOLDER_PAGE), offset: String(page * FOLDER_PAGE), sortBy: "name", sortOrder: "asc" });
-    const r = await call("GET", `/workflow/${loc}/list?${q4}`);
+    const q5 = new URLSearchParams({ type: "directory", limit: String(FOLDER_PAGE), offset: String(page * FOLDER_PAGE), sortBy: "name", sortOrder: "asc" });
+    const r = await call("GET", `/workflow/${loc}/list?${q5}`);
     if (!r?.ok) return { folders: null, error: `the folder list answered HTTP ${r?.status ?? "?"} on page ${page + 1}` };
     const rows2 = Array.isArray(r.json?.rows) ? r.json.rows : [];
     out.push(...rows2.filter((x) => (x?.type ?? "directory") === "directory"));
@@ -221572,14 +222800,14 @@ function editDistance2(a, b) {
   return dp[a.length][b.length];
 }
 function suggestTags(full, candidates, limit = 4) {
-  const q4 = split(full);
-  if (!q4) return [];
-  const words = q4.key.split(/[._]/).filter(Boolean);
+  const q5 = split(full);
+  if (!q5) return [];
+  const words = q5.key.split(/[._]/).filter(Boolean);
   const scored = [];
   for (const c of candidates) {
     const s = split(c);
-    if (!s || s.ns !== q4.ns || c === full) continue;
-    const d = editDistance2(q4.key, s.key);
+    if (!s || s.ns !== q5.ns || c === full) continue;
+    const d = editDistance2(q5.key, s.key);
     const cw = s.key.split(/[._]/).filter(Boolean);
     const shared = cw.filter((w) => words.includes(w)).length;
     const prefix = words.some((w) => cw.some((x) => x.startsWith(w) || w.startsWith(x)));
@@ -221588,9 +222816,9 @@ function suggestTags(full, candidates, limit = 4) {
   return scored.sort((a, b) => a.score - b.score || a.c.localeCompare(b.c)).slice(0, limit).map((x) => x.c);
 }
 function searchMergeTags(catalogTags, query, { namespace, extra = [], limit = 10 } = {}) {
-  const q4 = String(query ?? "").toLowerCase().trim();
-  if (!q4) return [];
-  const words = q4.split(/[\s._-]+/).filter(Boolean);
+  const q5 = String(query ?? "").toLowerCase().trim();
+  if (!q5) return [];
+  const words = q5.split(/[\s._-]+/).filter(Boolean);
   const pool = [
     ...(catalogTags ?? []).map((t) => ({ tag: compact(t.tag), label: typeof t.label === "string" ? t.label : null, group: t.group ?? null, source: "picker" })),
     ...extra
@@ -221606,13 +222834,13 @@ function searchMergeTags(catalogTags, query, { namespace, extra = [], limit = 10
     const keyWords = key.split(/[._-]+/).filter(Boolean);
     const labelWords = label2.split(/\s+/).filter(Boolean);
     let score = null;
-    if (key === q4 || label2 === q4) score = -100;
-    else if (words.every((w) => hay.includes(w))) score = -50 + (key.length - q4.length) / 100;
+    if (key === q5 || label2 === q5) score = -100;
+    else if (words.every((w) => hay.includes(w))) score = -50 + (key.length - q5.length) / 100;
     else {
       const shared = words.filter((w) => keyWords.includes(w) || labelWords.includes(w)).length;
       if (shared) score = -20 * shared;
       else {
-        const d = Math.min(...keyWords.map((kw) => editDistance2(kw, q4)), editDistance2(key, q4));
+        const d = Math.min(...keyWords.map((kw) => editDistance2(kw, q5)), editDistance2(key, q5));
         if (d <= 2) score = d;
       }
     }
@@ -228286,31 +229514,31 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var arrayFrom = (...values) => values.find(Array.isArray) ?? [];
 var recordsFrom = (...values) => arrayFrom(...values).filter((v) => v && typeof v === "object" && !Array.isArray(v));
-var q2 = (loc, extra = {}) => new URLSearchParams({ locationId: String(loc), ...extra });
+var q3 = (loc, extra = {}) => new URLSearchParams({ locationId: String(loc), ...extra });
 var p = (loc) => encodeURIComponent(String(loc));
 var norm = (s) => String(s ?? "").trim().toLowerCase();
 var ENTITY_REGISTRY = [
   {
     key: "pipelines",
-    path: (loc) => `/opportunities/pipelines?${q2(loc)}`,
+    path: (loc) => `/opportunities/pipelines?${q3(loc)}`,
     pick: (j) => recordsFrom(j?.pipelines, j),
     project: (x) => ({ id: x.id || x._id, name: x.name, stages: recordsFrom(x.stages).map((s) => ({ id: s.id, name: s.name })) })
   },
   {
     key: "calendars",
-    path: (loc) => `/calendars/?${q2(loc)}`,
+    path: (loc) => `/calendars/?${q3(loc)}`,
     pick: (j) => recordsFrom(j?.calendars, j),
     project: (x) => ({ id: x.id || x._id, name: x.name })
   },
   {
     key: "users",
-    path: (loc) => `/users/?${q2(loc)}`,
+    path: (loc) => `/users/?${q3(loc)}`,
     pick: (j) => recordsFrom(j?.users, j),
     project: (x) => ({ id: x.id || x._id, firstName: x.firstName, lastName: x.lastName, email: x.email, name: x.name })
   },
   {
     key: "forms",
-    path: (loc) => `/forms/?${q2(loc, { limit: "100" })}`,
+    path: (loc) => `/forms/?${q3(loc, { limit: "100" })}`,
     pick: (j) => recordsFrom(j?.forms, j),
     project: (x) => ({ id: x.id || x._id, name: x.name })
   },
@@ -228357,7 +229585,7 @@ var ENTITY_REGISTRY = [
   },
   {
     key: "triggerLinks",
-    path: (loc) => `/links/?${q2(loc)}`,
+    path: (loc) => `/links/?${q3(loc)}`,
     pick: (j) => recordsFrom(j?.links, j),
     project: (x) => ({ id: x.id || x._id, name: x.name, redirectTo: x.redirectTo })
   },
@@ -228381,13 +229609,13 @@ var ENTITY_REGISTRY = [
   },
   {
     key: "emailTemplates",
-    path: (loc) => `/emails/builder?${q2(loc, { limit: "100", offset: "0" })}`,
+    path: (loc) => `/emails/builder?${q3(loc, { limit: "100", offset: "0" })}`,
     pick: (j) => recordsFrom(j?.builders, j),
     project: (x) => ({ id: x.id || x._id, name: x.name })
   },
   {
     key: "products",
-    path: (loc) => `/products/?${q2(loc, { limit: "100" })}`,
+    path: (loc) => `/products/?${q3(loc, { limit: "100" })}`,
     pick: (j) => recordsFrom(j?.products, j),
     project: (x) => ({ id: x._id || x.id, name: x.name })
   },
@@ -228399,13 +229627,13 @@ var ENTITY_REGISTRY = [
   },
   {
     key: "phoneNumbers",
-    path: (loc) => `/phone-system/numbers?${q2(loc)}`,
+    path: (loc) => `/phone-system/numbers?${q3(loc)}`,
     pick: (j) => recordsFrom(j?.phoneNumbers, j),
     project: (x) => ({ number: x.value ?? x.phoneNumber, title: x.title ?? x.name })
   },
   {
     key: "funnels",
-    path: (loc) => `/funnels/funnel/list?${q2(loc, { type: "funnel", offset: "0", limit: "200" })}`,
+    path: (loc) => `/funnels/funnel/list?${q3(loc, { type: "funnel", offset: "0", limit: "200" })}`,
     pick: (j) => recordsFrom(j?.funnels, j),
     project: (x) => ({ id: x._id || x.id, name: x.name })
   },
@@ -228422,14 +229650,14 @@ var ENTITY_REGISTRY = [
   // that adds no new id, so an ignored `skip` returns the first page once, never a loop.
   {
     key: "documentTemplates",
-    path: (loc, { offset = 0, limit = 21 } = {}) => `/proposals/templates?${q2(loc, { limit: String(limit), skip: String(offset) })}`,
+    path: (loc, { offset = 0, limit = 21 } = {}) => `/proposals/templates?${q3(loc, { limit: String(limit), skip: String(offset) })}`,
     page: { limit: 21, total: (j) => j?.total },
     pick: (j) => recordsFrom(j?.data, j),
     project: (x) => ({ id: x._id || x.id, name: x.name })
   },
   {
     key: "objects",
-    path: (loc) => `/objects/?${q2(loc)}`,
+    path: (loc) => `/objects/?${q3(loc)}`,
     pick: (j) => recordsFrom(j?.objects, j),
     project: (x) => ({
       key: x.key,
@@ -228447,13 +229675,13 @@ var ENTITY_REGISTRY = [
   // not be verified, and a projection nobody has seen run is a guess with a schema.
   {
     key: "events",
-    path: (loc) => `/events-management/events/options?${q2(loc)}`,
+    path: (loc) => `/events-management/events/options?${q3(loc)}`,
     pick: (j) => recordsFrom(j?.events),
     project: (x) => ({ id: x.value, name: x.label })
   },
   {
     key: "eventTickets",
-    path: (loc) => `/events-management/events/options?${q2(loc)}`,
+    path: (loc) => `/events-management/events/options?${q3(loc)}`,
     pick: (j) => recordsFrom(j?.eventTickets),
     project: (x) => ({ id: x.value, name: x.label })
   },
@@ -228470,7 +229698,7 @@ var ENTITY_REGISTRY = [
   // been seen; the walk only guarantees that a longer list is not cut at whatever the default is.
   {
     key: "lostReasons",
-    path: (loc, { offset = 0, limit = 100 } = {}) => `/opportunities/lost-reason?${q2(loc, { getCount: "true", skip: String(offset), limit: String(limit) })}`,
+    path: (loc, { offset = 0, limit = 100 } = {}) => `/opportunities/lost-reason?${q3(loc, { getCount: "true", skip: String(offset), limit: String(limit) })}`,
     page: { limit: 100, total: (j) => j?.total },
     pick: (j) => recordsFrom(j?.data, j?.lostReasons, j),
     project: (x) => ({ id: x.id || x._id, name: x.name ?? x.reason }),
@@ -228480,7 +229708,7 @@ var ENTITY_REGISTRY = [
   // Settings means the trigger can never fire — the resolver returns the canonical NAME, not an id.
   {
     key: "callDispositions",
-    path: (loc) => `/phone-system/call-dispositions?${q2(loc)}`,
+    path: (loc) => `/phone-system/call-dispositions?${q3(loc)}`,
     pick: (j) => recordsFrom(j?.data, j?.dispositions, j),
     project: (x) => ({ id: x.id || x._id, name: x.name ?? x.title }),
     resolver: { name: "callDisposition", match: (r) => [r.name], value: (r) => r.name }
@@ -228490,7 +229718,7 @@ var ENTITY_REGISTRY = [
   // that leg through this tool. A failed leg lands in `unreadable`, never as an empty account.
   {
     key: "businesses",
-    path: (loc) => `/businesses/?${q2(loc)}`,
+    path: (loc) => `/businesses/?${q3(loc)}`,
     pick: (j) => recordsFrom(j?.businesses, j),
     project: (x) => ({ id: x.id || x._id, name: x.name })
   }
@@ -228837,15 +230065,15 @@ var STANDARD_CONTACT_FIELDS = /* @__PURE__ */ new Set([
 function buildResolvers(raw = {}) {
   const fromRegistry = registryResolvers(raw);
   const pipelines = raw.pipelines ?? [];
-  const byName = (list3, keyFns) => (q4) => {
-    const n = norm2(q4);
+  const byName = (list3, keyFns) => (q5) => {
+    const n = norm2(q5);
     return (list3 ?? []).find((x) => keyFns.some((f) => norm2(f(x)) === n));
   };
   const pipeline = byName(pipelines, [(p2) => p2.name]);
   return {
     ...fromRegistry,
     pipeline,
-    pipelineId: (q4) => pipeline(q4)?.id,
+    pipelineId: (q5) => pipeline(q5)?.id,
     // stage lookup: within a named pipeline if given, else across all pipelines
     stageId: (stageName, pipeName) => {
       const scope = pipeName ? [pipeline(pipeName)].filter(Boolean) : pipelines;
@@ -228855,32 +230083,32 @@ function buildResolvers(raw = {}) {
       }
       return void 0;
     },
-    calendarId: (q4) => byName(raw.calendars, [(c) => c.name])(q4)?.id,
-    formId: (q4) => byName(raw.forms, [(f) => f.name])(q4)?.id,
-    surveyId: (q4) => byName(raw.surveys, [(s) => s.name])(q4)?.id,
-    userId: (q4) => byName(raw.users, [(u) => u.email, (u) => u.name, (u) => `${u.firstName ?? ""} ${u.lastName ?? ""}`])(q4)?.id,
-    customFieldId: (q4) => byName(raw.customFields, [(c) => c.name, (c) => c.fieldKey])(q4)?.id,
+    calendarId: (q5) => byName(raw.calendars, [(c) => c.name])(q5)?.id,
+    formId: (q5) => byName(raw.forms, [(f) => f.name])(q5)?.id,
+    surveyId: (q5) => byName(raw.surveys, [(s) => s.name])(q5)?.id,
+    userId: (q5) => byName(raw.users, [(u) => u.email, (u) => u.name, (u) => `${u.firstName ?? ""} ${u.lastName ?? ""}`])(q5)?.id,
+    customFieldId: (q5) => byName(raw.customFields, [(c) => c.name, (c) => c.fieldKey])(q5)?.id,
     // AI agents (voice + conversation AI), matched by name
-    agentId: (q4) => byName(raw.agents, [(a) => a.name, (a) => a.agentName, (a) => a.title])(q4)?.id,
+    agentId: (q5) => byName(raw.agents, [(a) => a.name, (a) => a.agentName, (a) => a.title])(q5)?.id,
     // SECOND-ORDER (G1–G3): workflows / custom values / trigger links / offers / course products
-    workflowId: (q4) => byName(raw.workflows, [(w) => w.name])(q4)?.id,
-    customValueId: (q4) => byName(raw.customValues, [(v) => v.name, (v) => v.fieldKey, (v) => String(v.fieldKey ?? "").replace(/^\{\{\s*custom_values\./, "").replace(/\s*\}\}$/, "")])(q4)?.id,
-    triggerLinkId: (q4) => byName(raw.triggerLinks, [(l) => l.name])(q4)?.id,
+    workflowId: (q5) => byName(raw.workflows, [(w) => w.name])(q5)?.id,
+    customValueId: (q5) => byName(raw.customValues, [(v) => v.name, (v) => v.fieldKey, (v) => String(v.fieldKey ?? "").replace(/^\{\{\s*custom_values\./, "").replace(/\s*\}\}$/, "")])(q5)?.id,
+    triggerLinkId: (q5) => byName(raw.triggerLinks, [(l) => l.name])(q5)?.id,
     triggerLinkName: (id) => (raw.triggerLinks ?? []).find((l) => l.id === id)?.name,
-    offerId: (q4) => byName(raw.offers, [(o) => o.name, (o) => o.title])(q4)?.id,
-    membershipProductId: (q4) => byName(raw.membershipProducts, [(m) => m.name, (m) => m.title])(q4)?.id,
+    offerId: (q5) => byName(raw.offers, [(o) => o.name, (o) => o.title])(q5)?.id,
+    membershipProductId: (q5) => byName(raw.membershipProducts, [(m) => m.name, (m) => m.title])(q5)?.id,
     // G4/G5/G6/G9
-    smsTemplateId: (q4) => byName(raw.smsTemplates, [(t) => t.name])(q4)?.id,
-    emailTemplateId: (q4) => byName(raw.emailTemplates, [(t) => t.name])(q4)?.id,
-    productId: (q4) => byName(raw.products, [(x) => x.name])(q4)?.id,
-    couponId: (q4) => byName(raw.coupons, [(x) => x.code, (x) => x.name])(q4)?.id,
-    phoneNumber: (q4) => byName(raw.phoneNumbers, [(x) => x.title, (x) => x.number])(q4)?.number,
-    funnelId: (q4) => byName(raw.funnels, [(x) => x.name])(q4)?.id,
-    fbPageId: (q4) => byName(raw.fbPages, [(x) => x.name])(q4)?.id,
-    documentTemplateId: (q4) => byName(raw.documentTemplates, [(x) => x.name])(q4)?.id,
+    smsTemplateId: (q5) => byName(raw.smsTemplates, [(t) => t.name])(q5)?.id,
+    emailTemplateId: (q5) => byName(raw.emailTemplates, [(t) => t.name])(q5)?.id,
+    productId: (q5) => byName(raw.products, [(x) => x.name])(q5)?.id,
+    couponId: (q5) => byName(raw.coupons, [(x) => x.code, (x) => x.name])(q5)?.id,
+    phoneNumber: (q5) => byName(raw.phoneNumbers, [(x) => x.title, (x) => x.number])(q5)?.number,
+    funnelId: (q5) => byName(raw.funnels, [(x) => x.name])(q5)?.id,
+    fbPageId: (q5) => byName(raw.fbPages, [(x) => x.name])(q5)?.id,
+    documentTemplateId: (q5) => byName(raw.documentTemplates, [(x) => x.name])(q5)?.id,
     // G8: object schema key by key ('custom_objects.pet' or 'pet') or label ('Pet'/'Pets')
-    customObjectKey: (q4) => {
-      const hit = byName(raw.objects, [(o) => o.key, (o) => String(o.key ?? "").replace(/^custom_objects\./, ""), (o) => o.singular, (o) => o.plural])(q4);
+    customObjectKey: (q5) => {
+      const hit = byName(raw.objects, [(o) => o.key, (o) => String(o.key ?? "").replace(/^custom_objects\./, ""), (o) => o.singular, (o) => o.plural])(q5);
       return hit?.key;
     }
   };
@@ -228988,11 +230216,11 @@ function resolveIR(ir, r) {
       if (a.workflow_id) delete a.workflow;
     }
     if (type === "update_custom_value" && (a.customValue ?? a.custom_value) && !a.custom_value_id) {
-      const q4 = a.customValue ?? a.custom_value;
-      a.custom_value_id = need(r.customValueId(q4), "update_custom_value.customValue", q4);
+      const q5 = a.customValue ?? a.custom_value;
+      a.custom_value_id = need(r.customValueId(q5), "update_custom_value.customValue", q5);
       delete a.customValue;
       delete a.custom_value;
-      if (a.custom_value_id && !a.name) a.name = q4;
+      if (a.custom_value_id && !a.name) a.name = q5;
     }
     if ((type === "membership_grant_offer" || type === "membership_revoke_offer") && a.offer && !a.offer_id) {
       a.offer_id = need(r.offerId(a.offer), `${type}.offer`, a.offer);
@@ -230752,14 +231980,14 @@ function checkReferenceSites(templates = [], { calendars = null, users = null } 
   return { errors, notChecked };
 }
 async function fetchReferenceEntities(call, loc, needs) {
-  const q4 = `locationId=${encodeURIComponent(loc)}`;
+  const q5 = `locationId=${encodeURIComponent(loc)}`;
   const out = { calendars: null, users: null };
   if (needs.calendars) {
-    const r = await call("GET", `/calendars/?${q4}`);
+    const r = await call("GET", `/calendars/?${q5}`);
     if (r?.ok && Array.isArray(r.json?.calendars)) out.calendars = r.json.calendars.map((c) => ({ id: c.id, isActive: c.isActive }));
   }
   if (needs.users) {
-    const r = await call("GET", `/users/?${q4}`);
+    const r = await call("GET", `/users/?${q5}`);
     if (r?.ok && Array.isArray(r.json?.users)) out.users = r.json.users.map((u) => ({ id: u.id ?? u._id }));
   }
   return out;
@@ -232355,14 +233583,14 @@ async function fetchEntities(gw) {
     }
     return null;
   };
-  const MAX_PAGES3 = 60;
+  const MAX_PAGES5 = 60;
   const readRow = async (e) => {
     if (!e.page) {
       const json2 = await read(e.key, e.path(loc));
       return json2 ? e.pick(json2).map(e.project) : [];
     }
     const rows2 = [], seen = /* @__PURE__ */ new Set();
-    for (let i = 0; i < MAX_PAGES3; i++) {
+    for (let i = 0; i < MAX_PAGES5; i++) {
       const json2 = await read(e.key, e.path(loc, { offset: i * e.page.limit, limit: e.page.limit }));
       if (!json2) break;
       const got = e.pick(json2).map(e.project);
@@ -234305,8 +235533,8 @@ function mergeTagsOf(attrs) {
 }
 function textOf(t) {
   const a = t?.attributes ?? {};
-  const pick6 = a.body ?? a.subject ?? a.message ?? a.html ?? null;
-  if (typeof pick6 === "string" && pick6.trim()) return pick6.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+  const pick7 = a.body ?? a.subject ?? a.message ?? a.html ?? null;
+  if (typeof pick7 === "string" && pick7.trim()) return pick7.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
   if (Array.isArray(a.tags) && a.tags.length) return `tags: ${a.tags.slice(0, 6).join(", ")}`;
   return void 0;
 }
@@ -235254,20 +236482,20 @@ var toEpochMs2 = (v, { endOfDay = false } = {}) => {
   return Number.isFinite(t) ? t : null;
 };
 function voiceCallLogsQuery(args) {
-  const q4 = new URLSearchParams({ locationId: args.locationId, pageSize: String(args.pageSize ?? 20), page: String(args.page ?? 1) });
-  if (args.timezone) q4.set("timezone", args.timezone);
-  if (args.agentId) q4.set("agentId", args.agentId);
-  if (args.contactIds?.length) q4.set("contactId", args.contactIds.join(","));
+  const q5 = new URLSearchParams({ locationId: args.locationId, pageSize: String(args.pageSize ?? 20), page: String(args.page ?? 1) });
+  if (args.timezone) q5.set("timezone", args.timezone);
+  if (args.agentId) q5.set("agentId", args.agentId);
+  if (args.contactIds?.length) q5.set("contactId", args.contactIds.join(","));
   const from = toEpochMs2(args.startDate);
   const to = toEpochMs2(args.endDate, { endOfDay: true });
-  if (from !== null) q4.set("startDate", String(from));
-  if (to !== null) q4.set("endDate", String(to));
-  if (args.actionTypes?.length) q4.set("actionType", args.actionTypes.join(","));
-  if (args.sortBy) q4.set("sortBy", args.sortBy);
-  if (args.sortOrder) q4.set("sort", args.sortOrder === "asc" ? "ascend" : "descend");
-  if (args.callType) q4.set("callType", args.callType);
-  if (args.direction) q4.set("direction", args.direction);
-  return q4;
+  if (from !== null) q5.set("startDate", String(from));
+  if (to !== null) q5.set("endDate", String(to));
+  if (args.actionTypes?.length) q5.set("actionType", args.actionTypes.join(","));
+  if (args.sortBy) q5.set("sortBy", args.sortBy);
+  if (args.sortOrder) q5.set("sort", args.sortOrder === "asc" ? "ascend" : "descend");
+  if (args.callType) q5.set("callType", args.callType);
+  if (args.direction) q5.set("direction", args.direction);
+  return q5;
 }
 var actionsOf = (row) => (row?.executedCallActions ?? []).map((a) => a?.actionType ?? a?.type ?? null).filter(Boolean);
 var voiceCallRow = (r, { includeTranscript = false } = {}) => ({
@@ -235291,31 +236519,31 @@ var voiceCallRow = (r, { includeTranscript = false } = {}) => ({
   ...includeTranscript ? { transcript: r.transcript ?? null, translation: r.translation ?? null } : {}
 });
 function voicePendingQuery(args) {
-  const q4 = new URLSearchParams({ locationId: args.locationId, limit: String(args.limit ?? 20) });
-  if (args.after) q4.set("after", args.after);
-  if (args.status) q4.set("status", args.status);
-  if (args.contactIds?.length === 1) q4.set("contactId", args.contactIds[0]);
-  if (args.agentId) q4.set("agentId", args.agentId);
+  const q5 = new URLSearchParams({ locationId: args.locationId, limit: String(args.limit ?? 20) });
+  if (args.after) q5.set("after", args.after);
+  if (args.status) q5.set("status", args.status);
+  if (args.contactIds?.length === 1) q5.set("contactId", args.contactIds[0]);
+  if (args.agentId) q5.set("agentId", args.agentId);
   const from = toEpochMs2(args.startDate);
   const to = toEpochMs2(args.endDate, { endOfDay: true });
-  if (from !== null) q4.set("startDate", String(from));
-  if (to !== null) q4.set("endDate", String(to));
-  return q4;
+  if (from !== null) q5.set("startDate", String(from));
+  if (to !== null) q5.set("endDate", String(to));
+  return q5;
 }
 function caiConversationLogsQuery(args) {
-  const q4 = new URLSearchParams();
+  const q5 = new URLSearchParams();
   if (args.from || args.to) {
-    q4.set("from", args.from);
-    q4.set("to", args.to);
-  } else q4.set("presetPeriod", args.presetPeriod ?? "this-month");
-  if (args.channel) q4.set("channel", args.channel);
-  if (args.agentId) q4.set("employeeId", args.agentId);
-  if (args.contactId) q4.set("contactId", args.contactId);
-  if (args.direction) q4.set("direction", args.direction);
-  q4.set("sortOrder", args.sortOrder ?? "desc");
-  q4.set("limit", String(args.limit ?? 20));
-  q4.set("page", String(args.page ?? 1));
-  return q4;
+    q5.set("from", args.from);
+    q5.set("to", args.to);
+  } else q5.set("presetPeriod", args.presetPeriod ?? "this-month");
+  if (args.channel) q5.set("channel", args.channel);
+  if (args.agentId) q5.set("employeeId", args.agentId);
+  if (args.contactId) q5.set("contactId", args.contactId);
+  if (args.direction) q5.set("direction", args.direction);
+  q5.set("sortOrder", args.sortOrder ?? "desc");
+  q5.set("limit", String(args.limit ?? 20));
+  q5.set("page", String(args.page ?? 1));
+  return q5;
 }
 var caiLogRow = (r) => ({
   id: r.id ?? null,
@@ -235898,12 +237126,12 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var BACKEND8 = "https://backend.leadconnectorhq.com";
+var BACKEND10 = "https://backend.leadconnectorhq.com";
 var Credentials = class {
   constructor(api) {
     this.api = api;
     this.loc = api.loc;
-    this.C = `${BACKEND8}/certificates/locations/${api.loc}`;
+    this.C = `${BACKEND10}/certificates/locations/${api.loc}`;
   }
   req(...a) {
     return this.api.req(...a);
@@ -238240,10 +239468,10 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
   }
   const confirmed = [];
   const mismatches = [];
-  const pick6 = (o, keys) => Object.fromEntries(keys.filter((x) => isObj3(o) && x in o).map((x) => [x, o[x]]));
+  const pick7 = (o, keys) => Object.fromEntries(keys.filter((x) => isObj3(o) && x in o).map((x) => [x, o[x]]));
   const got = (k) => {
-    if (k === "s2sBehaviour") return pick6(readFlat(after, k), Object.keys(plan2.expected[k]));
-    if (k === "spamConfig") return { postCallAnalysis: pick6(readFlat(after, k)?.postCallAnalysis, Object.keys(plan2.expected[k].postCallAnalysis)) };
+    if (k === "s2sBehaviour") return pick7(readFlat(after, k), Object.keys(plan2.expected[k]));
+    if (k === "spamConfig") return { postCallAnalysis: pick7(readFlat(after, k)?.postCallAnalysis, Object.keys(plan2.expected[k].postCallAnalysis)) };
     if (k === "prompts") return Object.fromEntries(Object.keys(plan2.expected.prompts).map((s) => [s, after?.prompts?.[s] ?? null]));
     return readSet(after, k);
   };
@@ -239364,14 +240592,14 @@ function awaitingInput(events) {
   const list3 = Array.isArray(events) ? events : [];
   const wait = list3.find((e) => e?.event === "awaiting_input");
   if (!wait) return null;
-  const questions = list3.filter((e) => e?.event === "build_question").map(({ data: q4 = {} }) => {
-    const options = Array.isArray(q4.options) ? q4.options : [];
+  const questions = list3.filter((e) => e?.event === "build_question").map(({ data: q5 = {} }) => {
+    const options = Array.isArray(q5.options) ? q5.options : [];
     return {
-      id: q4.id ?? null,
-      prompt: q4.prompt ?? null,
-      allowMultiple: Boolean(q4.allowMultiple),
+      id: q5.id ?? null,
+      prompt: q5.prompt ?? null,
+      allowMultiple: Boolean(q5.allowMultiple),
       options: options.slice(0, MAX_OPTIONS_SHOWN).map((o) => ({ value: o?.value ?? null, label: o?.label ?? null })),
-      ...options.length > MAX_OPTIONS_SHOWN || q4.hasMore ? { moreOptions: true, totalCount: q4.totalCount ?? options.length } : {}
+      ...options.length > MAX_OPTIONS_SHOWN || q5.hasMore ? { moreOptions: true, totalCount: q5.totalCount ?? options.length } : {}
     };
   });
   const started = list3.find((e) => e?.event === "conversation_started");
@@ -239708,9 +240936,9 @@ function planDeployment(rows2, intent, { locationId }) {
   const cur = mine[0];
   const changed = ROW_KEYS.filter((k) => JSON.stringify(val3(cur, k)) !== JSON.stringify(intent.row[k]));
   if (!changed.length) return { action: "noop", rowId: cur.id, collisions, othersCount: rows2.length - 1 };
-  return { action: "update", method: "PATCH", path: `${DEPLOY_PATH}/${encodeURIComponent(cur.id)}`, rowId: cur.id, body: { ...intent.row }, changed, before: pick5(cur), collisions, othersCount: rows2.length - 1 };
+  return { action: "update", method: "PATCH", path: `${DEPLOY_PATH}/${encodeURIComponent(cur.id)}`, rowId: cur.id, body: { ...intent.row }, changed, before: pick6(cur), collisions, othersCount: rows2.length - 1 };
 }
-var pick5 = (r) => Object.fromEntries(ROW_KEYS.map((k) => [k, val3(r, k)]));
+var pick6 = (r) => Object.fromEntries(ROW_KEYS.map((k) => [k, val3(r, k)]));
 var canon2 = (v) => Array.isArray(v) ? v.map(canon2) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon2(v[k])])) : v;
 var same5 = (a, b) => JSON.stringify(canon2(a)) === JSON.stringify(canon2(b));
 function verifyDeployment(beforeRows, afterRows, intent, targetId) {
@@ -239724,7 +240952,7 @@ function verifyDeployment(beforeRows, afterRows, intent, targetId) {
   return {
     verified: !!row && !mismatches.length && !changedOthers.length && !appeared.length,
     rowId: row?.id ?? null,
-    row: row ? pick5(row) : null,
+    row: row ? pick6(row) : null,
     mismatches,
     othersUnchanged: others.length - changedOthers.length,
     changedOthers,
@@ -239751,10 +240979,10 @@ async function executeDeployment({ gw, locationId, intent, confirm }) {
     const verification2 = r12?.ok ? verifyDeployment(before, r12.json, intent, plan2.rowId) : null;
     return { ok: false, http: w, preview: preview2, verification: verification2 };
   }
-  const createdId2 = plan2.action === "create" ? w.json?.id ?? w.json?._id ?? w.json?.data?.id : plan2.rowId;
+  const createdId3 = plan2.action === "create" ? w.json?.id ?? w.json?._id ?? w.json?.data?.id : plan2.rowId;
   const r1 = await gw.call("GET", list3);
   if (!r1?.ok) return { ok: false, code: "VERIFY_FAILED", detail: "the write was acknowledged but the table could not be re-read", preview: preview2, written: plan2.action };
-  const verification = verifyDeployment(before, r1.json, intent, createdId2);
+  const verification = verifyDeployment(before, r1.json, intent, createdId3);
   return { ok: verification.verified, code: verification.verified ? void 0 : "VERIFY_FAILED", preview: preview2, written: plan2.action, verification };
 }
 
@@ -240209,7 +241437,7 @@ function studioError(status, body2) {
   }
   return null;
 }
-var q3 = (loc) => `alt_id=${encodeURIComponent(loc)}&alt_type=location`;
+var q4 = (loc) => `alt_id=${encodeURIComponent(loc)}&alt_type=location`;
 function sessionFor(state2, projectId) {
   state2.studioSessions ??= /* @__PURE__ */ new Map();
   if (!state2.studioSessions.has(projectId)) state2.studioSessions.set(projectId, crypto.randomUUID());
@@ -240330,31 +241558,31 @@ var StudioApi = class {
     return res;
   }
   listProjects() {
-    return this.#vibe("GET", `/projects?${q3(this.loc)}`);
+    return this.#vibe("GET", `/projects?${q4(this.loc)}`);
   }
   getProject(id) {
-    return this.#vibe("GET", `/projects/${id}?${q3(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}?${q4(this.loc)}`);
   }
   getFiles(id) {
-    return this.#vibe("GET", `/projects/${id}/files?${q3(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/files?${q4(this.loc)}`);
   }
   getRoutes(id) {
-    return this.#vibe("GET", `/projects/${id}/routes?${q3(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/routes?${q4(this.loc)}`);
   }
   getSettings(id) {
-    return this.#vibe("GET", `/projects/${id}/settings?${q3(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/settings?${q4(this.loc)}`);
   }
   getSecrets(id) {
-    return this.#vibe("GET", `/projects/${id}/secrets?${q3(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/secrets?${q4(this.loc)}`);
   }
   getSandbox(id) {
-    return this.#vibe("GET", `/projects/${id}/sandbox?${q3(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/sandbox?${q4(this.loc)}`);
   }
   getFolders() {
-    return this.#vibe("GET", `/folders?${q3(this.loc)}`);
+    return this.#vibe("GET", `/folders?${q4(this.loc)}`);
   }
   usagePolicy(id) {
-    return this.#vibe("GET", `/projects/${id}/usage/policy?${q3(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/usage/policy?${q4(this.loc)}`);
   }
   ensureSandbox(id) {
     return this.#vibe("POST", `/projects/${id}/sandbox`, { alt_id: this.loc, alt_type: "location" });
@@ -242314,8 +243542,8 @@ var BLOG_SLUG_OK = (v) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(v ?? ""));
 async function listSites2(args, deps) {
   const walked = await walkFunnelList(deps, args.locationId);
   if (!walked.rows) return { locationId: args.locationId, funnelsChecked: false, warning: `The funnels list failed on BOTH rails (last status ${walked.res?.status ?? "unknown"}). Nothing is known about this location's documents \u2014 this is NOT an empty location.` };
-  const q4 = String(args.search ?? "").toLowerCase();
-  const rows2 = walked.rows.filter((f) => !args.type || (args.type === "store" ? f.type === "website" && f.isStoreActive === true : f.type === args.type)).filter((f) => !q4 || String(f.name ?? "").toLowerCase().includes(q4)).filter((f) => !args.folderId || f.parentId === args.folderId).map(siteRow).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const q5 = String(args.search ?? "").toLowerCase();
+  const rows2 = walked.rows.filter((f) => !args.type || (args.type === "store" ? f.type === "website" && f.isStoreActive === true : f.type === args.type)).filter((f) => !q5 || String(f.name ?? "").toLowerCase().includes(q5)).filter((f) => !args.folderId || f.parentId === args.folderId).map(siteRow).sort((a, b) => String(a.name).localeCompare(String(b.name)));
   let folders;
   if (args.folders === true || args.folderId) {
     const gw = deps.makeGw({ loc: args.locationId, state: deps.state, rail: walked.rail });
@@ -242342,7 +243570,7 @@ async function listSites2(args, deps) {
     note: "folderId is the folder a document is filed in. Folders themselves (create / rename / delete / move) are done on the Sites screen; folders:true lists them."
   };
 }
-var DAY2 = /^\d{4}-\d{2}-\d{2}$/;
+var DAY3 = /^\d{4}-\d{2}-\d{2}$/;
 async function siteRedirects(deps, locationId, range = {}) {
   const gw = deps.makeGw({ loc: locationId, state: deps.state });
   const dom = await gw.call("GET", `/funnels/domain?locationId=${encodeURIComponent(locationId)}`);
@@ -242352,7 +243580,7 @@ async function siteRedirects(deps, locationId, range = {}) {
   const from = new Date(today.getTime() - 30 * 864e5);
   const d = (x) => x.toISOString().slice(0, 10);
   const fromDate = range.from ?? d(from), toDate = range.to ?? d(today);
-  for (const [k, v] of [["redirectClicksFrom", fromDate], ["redirectClicksTo", toDate]]) if (!DAY2.test(v)) return { checked: false, warning: `${k} must be YYYY-MM-DD` };
+  for (const [k, v] of [["redirectClicksFrom", fromDate], ["redirectClicksTo", toDate]]) if (!DAY3.test(v)) return { checked: false, warning: `${k} must be YYYY-MM-DD` };
   if (fromDate > toDate) return { checked: false, warning: "redirectClicksFrom is after redirectClicksTo" };
   let clicks = null;
   if (list3.rows.length) {
@@ -242379,7 +243607,7 @@ async function workflowIdsNamed(gw, locationId, name) {
   const ids = [];
   const want = name.trim().toLowerCase();
   for (let off = 0; off < 5e3; off += 100) {
-    const q4 = new URLSearchParams({
+    const q5 = new URLSearchParams({
       type: "workflow",
       limit: "100",
       offset: String(off),
@@ -242389,7 +243617,7 @@ async function workflowIdsNamed(gw, locationId, name) {
       includeObjectiveBuilder: "true",
       search: name
     });
-    const r = await gw.call("GET", `/workflow/${encodeURIComponent(locationId)}/list?${q4}`);
+    const r = await gw.call("GET", `/workflow/${encodeURIComponent(locationId)}/list?${q5}`);
     if (!r.ok) return null;
     const rows2 = r.json?.rows ?? [];
     for (const row of rows2) if (String(row.name ?? "").trim().toLowerCase() === want) ids.push(row._id ?? row.id);
@@ -242573,11 +243801,11 @@ var ARMING_MODES2 = ["auto-pilot", "suggestive"];
 async function outboundArming({ gw, record: record2, spec, locationId, agentId, path, body: body2 }) {
   const to = normalizeMode(spec?.mode);
   if (!ARMING_MODES2.includes(to) || to === record2?.mode) return null;
-  const q4 = `?locationId=${encodeURIComponent(locationId)}&agentId=${encodeURIComponent(agentId)}`;
+  const q5 = `?locationId=${encodeURIComponent(locationId)}&agentId=${encodeURIComponent(agentId)}`;
   const readRows2 = async (route, key) => {
     let r;
     try {
-      r = await gw.call("GET", `/agent-deployment/${route}${q4}`);
+      r = await gw.call("GET", `/agent-deployment/${route}${q5}`);
     } catch {
       return null;
     }
@@ -242612,11 +243840,11 @@ async function outboundArming({ gw, record: record2, spec, locationId, agentId, 
 var OUTBOUND_PLAN_PATH = "/agent-deployment/outbound";
 var NUMBERS_PAGE = 10;
 async function readOutboundState(gw, { locationId, agentId }) {
-  const q4 = `?locationId=${encodeURIComponent(locationId)}&agentId=${encodeURIComponent(agentId)}`;
+  const q5 = `?locationId=${encodeURIComponent(locationId)}&agentId=${encodeURIComponent(agentId)}`;
   const rows2 = async (route, key) => {
     let r;
     try {
-      r = await gw.call("GET", `${route}${q4}`);
+      r = await gw.call("GET", `${route}${q5}`);
     } catch (error51) {
       return { error: `${route} could not be called (${error51?.message ?? "transport"})` };
     }
@@ -243307,11 +244535,11 @@ var TOOLS2 = [
       const report = await executeAgentPlan({ plan: plan2, gw });
       const data2 = { preview: preview2, created: { agentId: report.agentId, actionIds: report.actionIds }, followUps: report.followUps, actions: report.actions, verification: report.verification };
       if (report.awaitingInput) {
-        const q4 = report.awaitingInput.questions;
+        const q5 = report.awaitingInput.questions;
         data2.awaitingInput = report.awaitingInput;
         return withFailureData(fail(
           report.code,
-          `The Managed Agent builder stopped to ask ${q4.length} question(s) and is waiting for answers: ` + q4.map((x) => `"${x.prompt}"${x.options.length ? ` (options: ${x.options.map((o) => o.label).join(" / ")}${x.moreOptions ? " / \u2026" : ""})` : ""}`).join("; ") + ". Nothing after the build was sent: no config PUT, no verification.",
+          `The Managed Agent builder stopped to ask ${q5.length} question(s) and is waiting for answers: ` + q5.map((x) => `"${x.prompt}"${x.options.length ? ` (options: ${x.options.map((o) => o.label).join(" / ")}${x.moreOptions ? " / \u2026" : ""})` : ""}`).join("; ") + ". Nothing after the build was sent: no config PUT, no verification.",
           "This tool does not answer build questions. Put the answers in buildPrompt (name the calendar, form, pipeline\u2026 the questions ask about) and create again" + (report.agentId ? `; agent ${report.agentId} was already saved by the builder \u2014 inspect it before creating another.` : "; no agent was saved.")
         ), data2);
       }
@@ -243324,8 +244552,8 @@ var TOOLS2 = [
         };
       }
       if (report.ok && plan2.folder) {
-        const q4 = new URLSearchParams({ locationId: args.locationId, folderId: plan2.folder.folderId });
-        const r = await gw.call("GET", `/agent-studio/super-agent/agents?${q4}`, void 0, { base: AI_BASE3 });
+        const q5 = new URLSearchParams({ locationId: args.locationId, folderId: plan2.folder.folderId });
+        const r = await gw.call("GET", `/agent-studio/super-agent/agents?${q5}`, void 0, { base: AI_BASE3 });
         const listed = r.ok && JSON.stringify(r.json ?? {}).includes(report.agentId);
         data2.folder = { ...plan2.folder, verified: listed, ...r.ok ? {} : { status: r.status } };
         if (!listed) return withFailureData(fail(
@@ -244162,9 +245390,9 @@ var TOOLS2 = [
       const expandAllFailed = args.eventType === "all_failed";
       if (typeof args.eventType === "string" && args.eventType.length && !expandAllFailed) filters.eventType = args.eventType;
       const withFilters = (params) => {
-        const q4 = new URLSearchParams(params);
-        for (const [key, value] of Object.entries(filters)) q4.set(key, value);
-        return q4;
+        const q5 = new URLSearchParams(params);
+        for (const [key, value] of Object.entries(filters)) q5.set(key, value);
+        return q5;
       };
       const logsQuery = withFilters(base);
       logsQuery.set("limit", String(limit));
@@ -244188,13 +245416,13 @@ var TOOLS2 = [
       let enrollmentsComplete = true;
       let rateLimited = false;
       for (; ; ) {
-        const q4 = withFilters(base);
-        q4.set("action", action);
-        q4.set("limit", String(rosterLimit));
-        if (cursor?.referenceId) q4.set("referenceId", cursor.referenceId);
-        if (cursor?.referenceCreatedAt) q4.set("referenceCreatedAt", String(cursor.referenceCreatedAt));
-        if (cursor?.referenceSid) q4.set("referenceSid", cursor.referenceSid);
-        const page = await gw.call("GET", `/workflows/status/search/workflow-with-filter?${q4}`);
+        const q5 = withFilters(base);
+        q5.set("action", action);
+        q5.set("limit", String(rosterLimit));
+        if (cursor?.referenceId) q5.set("referenceId", cursor.referenceId);
+        if (cursor?.referenceCreatedAt) q5.set("referenceCreatedAt", String(cursor.referenceCreatedAt));
+        if (cursor?.referenceSid) q5.set("referenceSid", cursor.referenceSid);
+        const page = await gw.call("GET", `/workflows/status/search/workflow-with-filter?${q5}`);
         if (!page.ok) return fromHttp(page.status, page.json);
         const batch = rosterOf(page.json);
         let fresh = 0;
@@ -244663,15 +245891,15 @@ var TOOLS2 = [
           const st = await gw.call("GET", `${base}/stats`);
           const j = st.ok ? st.json : null;
           if (!j || !(j.hasQueuedContacts === true || Number(j.contactsInDrip) > 0)) return {};
-          const q4 = await gw.call("GET", `${base}/contacts`);
-          const schedules = Array.isArray(q4.json?.schedules) ? q4.json.schedules : [];
+          const q5 = await gw.call("GET", `${base}/contacts`);
+          const schedules = Array.isArray(q5.json?.schedules) ? q5.json.schedules : [];
           return { drip: {
             contactsInDrip: j.contactsInDrip,
             hasQueuedContacts: j.hasQueuedContacts,
             nextBatch: j.nextBatch ?? null,
             completionETA: j.completionETA ?? null,
             queued: schedules.map((c) => ({ contactId: c.contactId, contactName: c.contactName ?? null, batchTime: c.batchTime ?? null, status: c.status ?? null })),
-            queuedTotal: q4.json?.total ?? schedules.length,
+            queuedTotal: q5.json?.total ?? schedules.length,
             note: "GHL's own drip queue for this step. Reported only while something is queued: an EMPTY answer from this route is identical for an idle drip, a non-drip step and a step id that does not exist, so its absence here says nothing."
           } };
         } catch {
@@ -244734,15 +245962,15 @@ var TOOLS2 = [
             "Pass back nextCursor exactly as returned, with the same contactId and workflowId; omit it for the first page."
           );
       }
-      const q4 = new URLSearchParams({ action: ref ? "next" : "first", contactId: args.contactId, limit: String(limit + (ref ? 2 : 1)), locationId: args.locationId });
-      if (args.workflowId) q4.set("workflowId", args.workflowId);
+      const q5 = new URLSearchParams({ action: ref ? "next" : "first", contactId: args.contactId, limit: String(limit + (ref ? 2 : 1)), locationId: args.locationId });
+      if (args.workflowId) q5.set("workflowId", args.workflowId);
       if (ref && args.workflowId) {
-        q4.set("referenceCreatedAt", ref.c);
-        q4.set("referenceId", ref.i);
-        if (ref.s) q4.set("referenceSid", ref.s);
-      } else if (ref) q4.set("referenceSid", ref.s);
+        q5.set("referenceCreatedAt", ref.c);
+        q5.set("referenceId", ref.i);
+        if (ref.s) q5.set("referenceSid", ref.s);
+      } else if (ref) q5.set("referenceSid", ref.s);
       const path = args.workflowId ? "/workflows/status/search/workflow-with-filter" : "/workflows/status/search/contact-executions";
-      const r = await gw.call("GET", `${path}?${q4}`);
+      const r = await gw.call("GET", `${path}?${q5}`);
       if (!r.ok) return fromHttp(r.status, r.json);
       let rows2 = Array.isArray(r.json?.statuses) ? r.json.statuses : [];
       if (ref && rows2[0]?._id === ref.i) rows2 = rows2.slice(1);
@@ -244818,8 +246046,8 @@ var TOOLS2 = [
       for (const t of templates) {
         if (!t || !stepTypes.has(t.type)) continue;
         const channel = t.type === "email" ? "emails" : "messages";
-        const q4 = new URLSearchParams({ startDate: window.startDate, endDate: window.endDate, source: "workflow", sourceId: args.workflowId, subSourceId: t.id, locationId: args.locationId });
-        const r = await gw.call("GET", `/conversations-reporting/${channel}/aggregate?${q4}`);
+        const q5 = new URLSearchParams({ startDate: window.startDate, endDate: window.endDate, source: "workflow", sourceId: args.workflowId, subSourceId: t.id, locationId: args.locationId });
+        const r = await gw.call("GET", `/conversations-reporting/${channel}/aggregate?${q5}`);
         if (!r.ok) {
           steps.push({ id: t.id, name: t.name ?? null, type: t.type, channel, error: { status: r.status } });
           continue;
@@ -244834,8 +246062,8 @@ var TOOLS2 = [
         if (!tr.ok) return fromHttp(tr.status, tr.json);
         const list3 = Array.isArray(tr.json) ? tr.json : tr.json?.triggers ?? tr.json?.data ?? [];
         for (const trig of list3) {
-          const q4 = new URLSearchParams({ triggerId: trig.id, locationId: args.locationId, fromDate: String(window.fromDate), toDate: String(window.toDate), recordId: "", dateType: "custom" });
-          const r = await gw.call("GET", `/workflows/trigger/logs/count-by-triggerId?${q4}`);
+          const q5 = new URLSearchParams({ triggerId: trig.id, locationId: args.locationId, fromDate: String(window.fromDate), toDate: String(window.toDate), recordId: "", dateType: "custom" });
+          const r = await gw.call("GET", `/workflows/trigger/logs/count-by-triggerId?${q5}`);
           const row = Array.isArray(r.json) ? r.json[0] ?? null : r.json && typeof r.json === "object" ? r.json : null;
           const attempted = Number(row?.total ?? 0), matched = Number(row?.matched ?? 0);
           triggers.push({ id: trig.id, name: trig.name ?? null, type: trig.type, active: trig.active ?? null, attempted, matched, unmatched: Math.max(0, attempted - matched), ...r.ok ? {} : { error: { status: r.status } } });
@@ -244857,8 +246085,8 @@ var TOOLS2 = [
             splits.push({ stepId: t.id, name: t.name ?? null, totalContactsEntered: null, paths: [], error: { status: null, reason: "the split step has no paths (next[] is empty)" } });
             continue;
           }
-          const q4 = `workflowId=${wid}&stepId=${encodeURIComponent(t.id)}${pathIds.map((id) => `&pathIds[]=${encodeURIComponent(id)}`).join("")}`;
-          const r = await gw.call("GET", `/workflow/${loc}/split/stats?${q4}`);
+          const q5 = `workflowId=${wid}&stepId=${encodeURIComponent(t.id)}${pathIds.map((id) => `&pathIds[]=${encodeURIComponent(id)}`).join("")}`;
+          const r = await gw.call("GET", `/workflow/${loc}/split/stats?${q5}`);
           if (!r.ok) {
             splits.push({ stepId: t.id, name: t.name ?? null, totalContactsEntered: null, paths: [], error: { status: r.status } });
             continue;
@@ -245307,8 +246535,8 @@ var TOOLS2 = [
       let page = 1;
       let meta3 = null;
       while (page <= 50) {
-        const q4 = new URLSearchParams({ locationId: args.locationId, page: String(page), limit: "100" });
-        const r = await gw.call("GET", `/agent-logs/logs/${sid}/interactions?${q4}`);
+        const q5 = new URLSearchParams({ locationId: args.locationId, page: String(page), limit: "100" });
+        const r = await gw.call("GET", `/agent-logs/logs/${sid}/interactions?${q5}`);
         if (!r.ok) return fromHttp(r.status, r.json);
         meta3 = r.json?.meta ?? null;
         const rows2 = recordsFrom2(r.json, "interactions");
@@ -245461,8 +246689,8 @@ var TOOLS2 = [
         if (!args.callId || !args.agentId) {
           return fail(CODES.VALIDATION_FAILED, 'view "call" needs callId AND agentId \u2014 take both from a view "calls" row (the route requires the agent; a provider call id answers 403).');
         }
-        const q4 = new URLSearchParams({ locationId: args.locationId, agentId: args.agentId });
-        const r2 = await gw.call("GET", `/voice-ai/call/${encodeURIComponent(args.callId)}?${q4}`, void 0, { base: AI_BASE3 });
+        const q5 = new URLSearchParams({ locationId: args.locationId, agentId: args.agentId });
+        const r2 = await gw.call("GET", `/voice-ai/call/${encodeURIComponent(args.callId)}?${q5}`, void 0, { base: AI_BASE3 });
         if (!r2.ok) return fromHttp(r2.status, r2.json);
         const c = r2.json ?? {};
         return ok({
@@ -245541,9 +246769,9 @@ var TOOLS2 = [
       const loc = encodeURIComponent(args.locationId);
       if ((args.view ?? "logs") === "summaries") {
         if (!args.contactId) return fail(CODES.VALIDATION_FAILED, `view "summaries" needs contactId (a logs row's contactId).`);
-        const q4 = new URLSearchParams({ page: String(args.page ?? 1), limit: String(args.limit ?? 20) });
-        if (args.channel) q4.set("channelName", args.channel);
-        const r2 = await gw.call("GET", `/ai-employees/summary/${loc}/contact/${encodeURIComponent(args.contactId)}?${q4}`, void 0, { base: AI_BASE3 });
+        const q5 = new URLSearchParams({ page: String(args.page ?? 1), limit: String(args.limit ?? 20) });
+        if (args.channel) q5.set("channelName", args.channel);
+        const r2 = await gw.call("GET", `/ai-employees/summary/${loc}/contact/${encodeURIComponent(args.contactId)}?${q5}`, void 0, { base: AI_BASE3 });
         if (!r2.ok) return fromHttp(r2.status, r2.json);
         const items = (Array.isArray(r2.json?.items) ? r2.json.items : []).map((x) => caiSummaryRow(x, { includeTranscript: args.includeTranscript !== false }));
         return ok({
@@ -245617,8 +246845,8 @@ var TOOLS2 = [
         if (!args.conversationId) {
           return fail(CODES.VALIDATION_FAILED, "pass messageId (the inbound CRM message id, which is the traceId; for an outbound turn, the interaction traceId), or conversationId plus messageIndex or timestamp.");
         }
-        const q4 = new URLSearchParams({ locationId: args.locationId, limit: "100" });
-        const r = await gw.call("GET", `/agent-logs/logs/${encodeURIComponent(args.conversationId)}/interactions?${q4}`);
+        const q5 = new URLSearchParams({ locationId: args.locationId, limit: "100" });
+        const r = await gw.call("GET", `/agent-logs/logs/${encodeURIComponent(args.conversationId)}/interactions?${q5}`);
         if (!r.ok) return fromHttp(r.status, r.json);
         const rows2 = recordsFrom2(r.json, "interactions");
         if (!rows2.length) return fail(CODES.VALIDATION_FAILED, `session ${args.conversationId} has no interactions (or that id is not a session id \u2014 the spans route takes a message id, the summary route takes a session id).`);
@@ -245683,12 +246911,12 @@ var TOOLS2 = [
     capabilities: [{ method: "GET", path: "/ai-employees/interactions/responseDetails" }],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state });
-      const q4 = new URLSearchParams({
+      const q5 = new URLSearchParams({
         locationId: args.locationId,
         messageId: args.outboundMessageId,
         source: "conversation"
       });
-      const r = await gw.call("GET", `/ai-employees/interactions/responseDetails?${q4}`);
+      const r = await gw.call("GET", `/ai-employees/interactions/responseDetails?${q5}`);
       if (!r.ok) return fromHttp(r.status, r.json);
       const j = r.json ?? {};
       if (typeof j.message === "string" && /error while fetching/i.test(j.message)) {
@@ -245879,11 +247107,11 @@ var TOOLS2 = [
       const ids = Array.isArray(args.workflowIds) ? args.workflowIds.filter(Boolean) : [];
       for (let i = 0; i < ids.length; i += 20) {
         const chunk = ids.slice(i, i + 20);
-        const q4 = new URLSearchParams({ locationId: args.locationId });
-        for (const id of chunk) q4.append("workflowIds[]", id);
+        const q5 = new URLSearchParams({ locationId: args.locationId });
+        for (const id of chunk) q5.append("workflowIds[]", id);
         const [live, cache] = await Promise.all([
-          gw.call("GET", `/workflows/status/search/enroll-stats?${q4}`),
-          gw.call("GET", `/workflows/status/search/enroll-stats-cache?${q4}`)
+          gw.call("GET", `/workflows/status/search/enroll-stats?${q5}`),
+          gw.call("GET", `/workflows/status/search/enroll-stats-cache?${q5}`)
         ]);
         const byId = /* @__PURE__ */ new Map();
         for (const r of cache.ok && Array.isArray(cache.json) ? cache.json : []) byId.set(r.workflowId, { workflowId: r.workflowId, total: Number(r.total ?? 0), finished: Number(r.finished ?? 0), source: "cache" });
@@ -248580,7 +249808,7 @@ var TOOLS2 = [
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       const loc = encodeURIComponent(args.locationId);
-      const q4 = new URLSearchParams({
+      const q5 = new URLSearchParams({
         limit: String(args.limit ?? 100),
         offset: String(args.offset ?? 0),
         sortBy: "name",
@@ -248598,9 +249826,9 @@ var TOOLS2 = [
         includeObjectiveBuilder: "true",
         includeCustomObjects: "true"
       });
-      if (args.parentId === void 0) q4.set("type", "directory");
-      else q4.set("parentId", args.parentId);
-      const r = await gw.call("GET", `/workflow/${loc}/list?${q4}`);
+      if (args.parentId === void 0) q5.set("type", "directory");
+      else q5.set("parentId", args.parentId);
+      const r = await gw.call("GET", `/workflow/${loc}/list?${q5}`);
       if (!r.ok) return fromHttp(r.status, r.json);
       const rows2 = (r.json?.rows ?? []).map((row) => ({
         id: row.id ?? row._id,
@@ -249138,7 +250366,7 @@ var TOOLS2 = [
       const sameName = async () => {
         const ids = [];
         for (let off = 0; off < 5e3; off += 100) {
-          const q4 = new URLSearchParams({
+          const q5 = new URLSearchParams({
             type: "workflow",
             limit: "100",
             offset: String(off),
@@ -249148,7 +250376,7 @@ var TOOLS2 = [
             includeObjectiveBuilder: "true",
             search: name
           });
-          const r = await tgw.call("GET", `/workflow/${encodeURIComponent(target)}/list?${q4}`);
+          const r = await tgw.call("GET", `/workflow/${encodeURIComponent(target)}/list?${q5}`);
           if (!r.ok) return null;
           const rows2 = r.json?.rows ?? [];
           for (const row of rows2) if (row.name === name) ids.push(row._id ?? row.id);
@@ -249847,8 +251075,8 @@ var TOOLS2 = [
         );
       }
       const w = endpointWords(hit);
-      const query = (hit.query ?? []).filter((q4) => q4.name !== "\u2026spread");
-      const qs = query.length ? `?${query.map((q4) => `${q4.name}=<${q4.name}>`).join("&")}` : "";
+      const query = (hit.query ?? []).filter((q5) => q5.name !== "\u2026spread");
+      const qs = query.length ? `?${query.map((q5) => `${q5.name}=<${q5.name}>`).join("&")}` : "";
       const rawHost = RAW_REQUEST_HOST_BY_ORIGIN[hit.origin];
       return { ok: true, data: {
         id: hit.id,
@@ -250643,17 +251871,17 @@ var TOOLS2 = [
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
-      const q4 = new URLSearchParams({
+      const q5 = new URLSearchParams({
         locationId: args.locationId,
         skip: String(args.skip ?? 0),
         limit: String(args.limit ?? 20)
       });
       const pt = args.productType ?? "form";
-      q4.set("productType", pt);
-      if (args.includeFolders !== true) q4.set("type", pt);
-      if (args.query) q4.set("query", args.query);
-      if (args.parentId) q4.set("parentId", args.parentId);
-      const r = await gw.call("GET", `/forms/?${q4}`);
+      q5.set("productType", pt);
+      if (args.includeFolders !== true) q5.set("type", pt);
+      if (args.query) q5.set("query", args.query);
+      if (args.parentId) q5.set("parentId", args.parentId);
+      const r = await gw.call("GET", `/forms/?${q5}`);
       if (!r.ok) return fromHttp(r.status, r.json);
       const rows2 = (r.json?.forms ?? []).map((f) => ({
         id: f._id ?? f.id,
@@ -250978,14 +252206,14 @@ var TOOLS2 = [
     capabilities: [{ method: "GET", path: "/forms/submissions" }],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
-      const q4 = new URLSearchParams({
+      const q5 = new URLSearchParams({
         locationId: args.locationId,
         page: String(args.page ?? 1),
         limit: String(args.limit ?? 20)
       });
-      if (args.formId) q4.set("formId", args.formId);
-      for (const k of ["startAt", "endAt", "q", "productType"]) if (args[k] !== void 0) q4.set(k, args[k]);
-      const r = await gw.call("GET", `/forms/submissions?${q4}`);
+      if (args.formId) q5.set("formId", args.formId);
+      for (const k of ["startAt", "endAt", "q", "productType"]) if (args[k] !== void 0) q5.set(k, args[k]);
+      const r = await gw.call("GET", `/forms/submissions?${q5}`);
       if (!r.ok) return fromHttp(r.status, r.json);
       const rows2 = r.json?.submissions ?? r.json?.data ?? [];
       return ok({
@@ -251016,7 +252244,7 @@ var TOOLS2 = [
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state });
-      const q4 = new URLSearchParams({
+      const q5 = new URLSearchParams({
         locationId: args.locationId,
         medium: "form",
         mediumId: args.formId,
@@ -251027,12 +252255,12 @@ var TOOLS2 = [
       const want = args.include ?? "both";
       const outv = { formId: args.formId, eventType: args.eventType ?? "page_view", fromDate: args.fromDate, toDate: args.toDate };
       if (want !== "graph") {
-        const r = await gw.call("GET", `/forms/stats/count?${q4}`, void 0, { base: AI_BASE3 });
+        const r = await gw.call("GET", `/forms/stats/count?${q5}`, void 0, { base: AI_BASE3 });
         if (!r.ok) return fromHttp(r.status, r.json);
         outv.count = r.json;
       }
       if (want !== "count") {
-        const r = await gw.call("GET", `/forms/graph/data?${q4}`, void 0, { base: AI_BASE3 });
+        const r = await gw.call("GET", `/forms/graph/data?${q5}`, void 0, { base: AI_BASE3 });
         if (!r.ok) return fromHttp(r.status, r.json);
         outv.graph = { xAxis: r.json?.xAxis ?? null, yAxis: r.json?.yAxis ?? null };
       }
@@ -252500,8 +253728,8 @@ var TOOLS2 = [
             "GET /contacts/smartlist/search answers 200 with an EMPTY list when userId is missing or blank, so without it this tool would report a clean account for one full of broken lists. Re-capture the token (uxie-ghl-factory:internal-connect), or pass listId to check one list directly."
           );
         }
-        const q4 = new URLSearchParams({ locationId: args.locationId, userId: gw.uid, transform: "true" });
-        const search = await gw.call("GET", `/contacts/smartlist/search?${q4}`);
+        const q5 = new URLSearchParams({ locationId: args.locationId, userId: gw.uid, transform: "true" });
+        const search = await gw.call("GET", `/contacts/smartlist/search?${q5}`);
         if (!search.ok) return fromHttp(search.status, search.json);
         const roster = search.json?.smartLists ?? [];
         if (!Array.isArray(roster) || roster.length === 0) {
@@ -253399,12 +254627,12 @@ var TOOLS2 = [
         const to = args.to ?? day(/* @__PURE__ */ new Date());
         const from = args.from ?? day(new Date(Date.parse(`${to}T00:00:00Z`) - 30 * 864e5));
         const type = f?.type === "website" ? "website" : f?.type === "webinar" ? "webinar" : "funnel";
-        const q4 = `locationId=${L}&fromDate=${from}&toDate=${to}&funnelId=${F}&type=${type}`;
+        const q5 = `locationId=${L}&fromDate=${from}&toDate=${to}&funnelId=${F}&type=${type}`;
         if (view === "filter-values") {
           if (!args.field) return fail(CODES.VALIDATION_FAILED, 'view "filter-values" needs field', `One of ${FILTER_FIELDS.join(", ")}.`);
           const lim = args.limit ?? 20;
           if (lim > 20) return fail(CODES.VALIDATION_FAILED, "filter-values returns at most 20 values per call (GHL answers 422 above that)", "Page with offset, or narrow with search.");
-          const r = await gw.call("GET", `/stats/filter-values?${q4}&field=${args.field}&limit=${lim}&offset=${args.offset ?? 0}&search=${encodeURIComponent(args.search ?? "")}`);
+          const r = await gw.call("GET", `/stats/filter-values?${q5}&field=${args.field}&limit=${lim}&offset=${args.offset ?? 0}&search=${encodeURIComponent(args.search ?? "")}`);
           if (!r.ok) return fromHttp(r.status, r.json);
           return ok({
             funnelId: args.funnelId,
@@ -253422,11 +254650,11 @@ var TOOLS2 = [
         const vf = videoFilters(plan2.filters);
         const reads = {
           steps: `/stats/?funnelId=${F}&fromDate=${from}&toDate=${to}&locationId=${L}${fq}`,
-          pageViews: `/stats/count?${q4}&eventType=page_view${fq}`,
-          optins: `/stats/count?${q4}&eventType=optin${fq}`,
-          sales: `/stats/count?${q4}&eventType=sale${fq}`,
-          optinRate: `/stats/optin/conversion-rate?${q4}&eventType=optin_conversion_rate${fq}`,
-          video: `/stats/video/stats?${q4}&eventType=video&includeGraphData=true${filterQuery(vf.filters)}`
+          pageViews: `/stats/count?${q5}&eventType=page_view${fq}`,
+          optins: `/stats/count?${q5}&eventType=optin${fq}`,
+          sales: `/stats/count?${q5}&eventType=sale${fq}`,
+          optinRate: `/stats/optin/conversion-rate?${q5}&eventType=optin_conversion_rate${fq}`,
+          video: `/stats/video/stats?${q5}&eventType=video&includeGraphData=true${filterQuery(vf.filters)}`
         };
         const got = {};
         for (const [k, p2] of Object.entries(reads)) {
@@ -254498,7 +255726,7 @@ var TOOLS2 = [
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       const body2 = (r) => r.json?.data ?? r.json ?? {};
-      const pick6 = (b, ...keys) => {
+      const pick7 = (b, ...keys) => {
         for (const k of keys) if (Array.isArray(b?.[k])) return b[k];
         return Array.isArray(b) ? b : [];
       };
@@ -254510,7 +255738,7 @@ var TOOLS2 = [
           coverage.push({ check: `dangling-references:${name}`, ran: false, why: `the ${name} list answered ${r.status}` });
           return;
         }
-        known[name] = new Set(pick6(body2(r), ...keys).map((x) => x.id ?? x._id).filter(Boolean));
+        known[name] = new Set(pick7(body2(r), ...keys).map((x) => x.id ?? x._id).filter(Boolean));
         coverage.push({ check: `dangling-references:${name}`, ran: true, knownIds: known[name].size });
       };
       const LIST_PAGE = 50;
@@ -254524,7 +255752,7 @@ var TOOLS2 = [
           if (r.status !== 200) return { complete: false, rows: rows2, why: `the list answered ${r.status} on page ${page + 1}, so it was not read to the end` };
           const b = body2(r);
           if (typeof b.total === "number") total = b.total;
-          const batch = pick6(b, ...keys);
+          const batch = pick7(b, ...keys);
           if (batch.length === 0) return { complete: true, rows: rows2, pages: page };
           const fresh = batch.filter((x) => {
             const id = x.id ?? x._id;
@@ -254557,7 +255785,7 @@ var TOOLS2 = [
         const pr = await gw.call("GET", `/products/?locationId=${LOCQ}&limit=100`);
         if (pr.status !== 200) coverage.push({ check: "dangling-references:storeProducts", ran: false, why: `the products list answered ${pr.status}` });
         else {
-          const prows = pick6(body2(pr), "products").map((x) => x._id ?? x.id).filter(Boolean);
+          const prows = pick7(body2(pr), "products").map((x) => x._id ?? x.id).filter(Boolean);
           if (prows.length >= 100) coverage.push({ check: "dangling-references:storeProducts", ran: false, why: "the products list came back full at 100 and has no measured paging parameter, so it may be truncated; a partial list would flag real products as dangling", knownIds: prows.length });
           else {
             known.storeProducts = new Set(prows);
@@ -254568,7 +255796,7 @@ var TOOLS2 = [
       {
         const cf = await gw.call("GET", `/funnels/custom-fonts?locationId=${encodeURIComponent(args.locationId)}`);
         if (cf.status === 200) {
-          known.customFonts = new Set(pick6(body2(cf), "data").filter((x) => x.deleted !== true).map((x) => x._id ?? x.id).filter(Boolean));
+          known.customFonts = new Set(pick7(body2(cf), "data").filter((x) => x.deleted !== true).map((x) => x._id ?? x.id).filter(Boolean));
           coverage.push({ check: "dangling-references:customFonts", ran: true, knownIds: known.customFonts.size });
         } else coverage.push({ check: "dangling-references:customFonts", ran: false, why: `the customFonts list answered ${cf.status}` });
       }
@@ -254581,7 +255809,7 @@ var TOOLS2 = [
       }
       const cv = await gw.call("GET", `/locations/${encodeURIComponent(args.locationId)}/customValues`);
       if (cv.status === 200) {
-        known.customValues = new Set(pick6(body2(cv), "customValues").map((c) => normaliseTag(c.fieldKey ?? "")).filter(Boolean));
+        known.customValues = new Set(pick7(body2(cv), "customValues").map((c) => normaliseTag(c.fieldKey ?? "")).filter(Boolean));
         coverage.push({ check: "merge-tags", ran: true, knownIds: known.customValues.size });
       } else {
         coverage.push({ check: "merge-tags", ran: false, why: `customValues answered ${cv.status}` });
@@ -254690,7 +255918,7 @@ var TOOLS2 = [
             sweepFailed++;
             continue;
           }
-          rowsByFunnel.set(d._id, pick6(body2(r), "lookups", "data").filter((x) => !x.deleted));
+          rowsByFunnel.set(d._id, pick7(body2(r), "lookups", "data").filter((x) => !x.deleted));
           swept++;
         }
       }
@@ -254731,7 +255959,7 @@ var TOOLS2 = [
       let rendered = 0;
       if (args.includeRender) {
         const dres = await gw.call("GET", `/funnels/domain/?locationId=${encodeURIComponent(args.locationId)}`);
-        const domains = new Map(pick6(body2(dres), "domains").map((d) => [d.id ?? d._id, d.url]));
+        const domains = new Map(pick7(body2(dres), "domains").map((d) => [d.id ?? d._id, d.url]));
         const pageOwner = /* @__PURE__ */ new Map();
         for (const d of docs) for (const st of d.steps ?? []) for (const pid of st.pages ?? []) pageOwner.set(pid, { doc: d, step: st });
         let noDomain = 0, noRoute = 0, cacheHits = 0;
@@ -254818,9 +256046,11 @@ var TOOLS2 = [
   ...makeCourseTools({ describe: describe3, schema, guard }),
   ...makeCalendarTools({ describe: describe3, schema, guard }),
   ...makeBrandKitTools({ describe: describe3, schema, guard }),
+  ...makeStoreTools({ describe: describe3, schema, guard }),
   ...makeBlogTools({ describe: describe3, schema, guard }),
   ...makePlatformTools({ describe: describe3, schema, guard }),
   ...makeMarketplaceTools({ describe: describe3, schema, guard }),
+  ...makePaymentsTools({ describe: describe3, schema, guard }),
   ...makeConversationTools({ describe: describe3, schema, guard })
 ];
 function registerTools(server2, deps, tools = TOOLS2) {
@@ -254913,7 +256143,7 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 import { renameSync, writeFileSync as writeFileSync3, chmodSync, existsSync as existsSync5, readFileSync as readFileSync5 } from "node:fs";
 import { dirname as dirname4, join as join5 } from "node:path";
-var BACKEND9 = "https://backend.leadconnectorhq.com";
+var BACKEND11 = "https://backend.leadconnectorhq.com";
 var REFRESH_PATH = "/oauth/2/login/current";
 var EXCHANGE_PATH = "/oauth/2/login/token";
 var FIREBASE_KEY_ENV = "GHL_INTERNAL_FIREBASE_KEY";
@@ -254957,14 +256187,14 @@ function formatTokenFile({ bearer, tokenId, firebaseKey, refreshToken }) {
   return `${lines.join("\n")}
 `;
 }
-async function fetchLoginCurrent({ jwt: jwt2, fetchImpl = fetch, base = BACKEND9 }) {
+async function fetchLoginCurrent({ jwt: jwt2, fetchImpl = fetch, base = BACKEND11 }) {
   const res = await fetchImpl(`${base}${REFRESH_PATH}`, { method: "GET", headers: { ...STD_HEADERS, authorization: `Bearer ${jwt2}` } });
   if (res.status !== 200) throw fail2(`refresh endpoint returned ${res.status}`);
   const body2 = await res.json().catch(() => null);
   if (!looksJwt(body2?.authToken)) throw fail2("refresh response carried no usable authToken");
   return body2;
 }
-async function renewCredentials({ jwt: jwt2, fetchImpl = fetch, firebaseKey = null, base = BACKEND9 }) {
+async function renewCredentials({ jwt: jwt2, fetchImpl = fetch, firebaseKey = null, base = BACKEND11 }) {
   const body2 = await fetchLoginCurrent({ jwt: jwt2, fetchImpl, base });
   const warnings = [];
   let tokenId = null;
@@ -254998,7 +256228,7 @@ async function renewCredentials({ jwt: jwt2, fetchImpl = fetch, firebaseKey = nu
     warnings
   };
 }
-async function exchangeRefreshToken({ refreshToken, fetchImpl = fetch, base = BACKEND9 }) {
+async function exchangeRefreshToken({ refreshToken, fetchImpl = fetch, base = BACKEND11 }) {
   const res = await fetchImpl(`${base}${EXCHANGE_PATH}`, {
     method: "POST",
     headers: { ...STD_HEADERS, "content-type": "application/json", "refresh-token": refreshToken },

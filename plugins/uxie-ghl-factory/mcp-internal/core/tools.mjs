@@ -47,9 +47,11 @@ import { makeFunnelRenderTools } from './funnel-render-tools.mjs';
 import { makeCourseTools } from './course-tools.mjs';
 import { makeCalendarTools } from './calendar-tools.mjs';
 import { makeBrandKitTools } from './brand-kit-tools.mjs';
+import { makeStoreTools } from './store-tools.mjs';
 import { makeBlogTools } from './blog-tools.mjs';
 import { makePlatformTools } from './platform-tools.mjs';
 import { makeMarketplaceTools } from './marketplace-tools.mjs';
+import { makePaymentsTools } from './payments-tools.mjs';
 import { makeConversationTools } from './conversations-tools.mjs';
 import { normalizeStyles } from './style-values.mjs';
 import { fontRegistry, typographyValue, typographyFamily, setRootVars, typographyRule, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, upsertCustomFont, resolveCustomFont, setPageColors } from './page-fonts.mjs';
@@ -15588,9 +15590,11 @@ export const TOOLS = [
   ...makeCourseTools({ describe, schema, guard }),
   ...makeCalendarTools({ describe, schema, guard }),
   ...makeBrandKitTools({ describe, schema, guard }),
+  ...makeStoreTools({ describe, schema, guard }),
   ...makeBlogTools({ describe, schema, guard }),
   ...makePlatformTools({ describe, schema, guard }),
   ...makeMarketplaceTools({ describe, schema, guard }),
+  ...makePaymentsTools({ describe, schema, guard }),
   ...makeConversationTools({ describe, schema, guard }),
 ];
 

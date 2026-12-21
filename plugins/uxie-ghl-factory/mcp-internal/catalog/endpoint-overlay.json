@@ -2224,6 +2224,39 @@
       "credentialClass": "agency-admin-bearer",
       "kind": "destructive",
       "note": "Deletes an AI Studio project: ?alt_id={locationId}&alt_type=location, no body → 200 {project_id, status:'deleted'}; a later project read answers 404. Its secrets and published route go with it (proven live 2026-09-30 on an own unpublished project, ai-agents reproof; knowledge corpus ai-studio/20-api/projects.md)."
+    },
+    "GET /invoices/layout": {
+      "reach": "proven",
+      "requiredQuery": [
+        "altId",
+        "altType"
+      ],
+      "summary": "The invoice document layout: which business and invoice fields show, the item column labels, the pay-button label and colour, the border colour.",
+      "note": "Reads a document of visible flags and short labels (live 2026-12-09, W3 payments R). The list-style query is altId + altType; the document echoes both and carries a per-response traceId, so two reads never compare equal whole. Read only: no write to the layout is proven."
+    },
+    "GET /invoices/estimate/layout": {
+      "reach": "proven",
+      "requiredQuery": [
+        "altId",
+        "altType"
+      ],
+      "summary": "The estimate document layout: the item column visibility flags and labels.",
+      "note": "Same shape family as the invoice layout but only the estimateItem block (live 2026-12-09). A per-response traceId rides in the body. Read only: no write is proven."
+    },
+    "GET /invoices/{id}": {
+      "reach": "proven",
+      "requiredQuery": [
+        "altId",
+        "altType"
+      ],
+      "summary": "One invoice by id, whole document: status, liveMode, line items, totals, contact details.",
+      "note": "The read-back the money guard uses: liveMode on the stored document says whether the invoice charges real money. A draft deletes (it cannot be voided); a voided invoice stays. Dates go back on an edit PUT as plain YYYY-MM-DD (the stored ISO string is a 422)."
+    },
+    "POST /products/gift-cards/analytics/line-chart/sales": {
+      "kind": "read",
+      "reach": "proven",
+      "summary": "Gift-card sales per day for a date range: analytics rows of {date, totalSales, totalAmount} plus a summary.",
+      "note": "A POST that only reads (kind read; a method-only sweep would call it a write). Body {altId, altType, startDate, endDate (YYYY-MM-DD), limit, offset}; the answer is 201, not 200, and carries a row for every day in the range (365 for a year) with a per-response traceId. The gift-card lists settled on the locationId + altId + altType query variant where invoices and payment links took altId + altType; this body route takes the two keys in the body."
     }
   }
 }

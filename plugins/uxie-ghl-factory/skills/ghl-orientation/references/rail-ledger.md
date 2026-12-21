@@ -33,6 +33,8 @@ not proven yet; `undecided-public-not-released` means GHL has not released the p
 | countdown-timers | read, use | none yet | internal |
 | brand-kit | read, create, delete | none yet | none |
 | conversations | use, read, edit, create, logs | none yet | internal, split, public |
+| payments | read, create | none yet | internal |
+| invoices | read, create, edit | none yet | internal |
 
 ## workflows
 
@@ -482,18 +484,53 @@ Public only: nothing recorded.
 Internal only: message search; SLA settings; SMS limit; saved views; manual actions; snippets and snippet folders; drafts; bulk star; per-thread AI status; internal staff chat.
 Public only: nothing recorded.
 
+## payments
+
+| Job | Decision | Routed today | Internal | Public |
+|---|---|---|---|---|
+| read | undecided | internal | `raw_request:GET /payments/coupon/list`, `raw_request:GET /payments/transactions` | — |
+| create | undecided | internal | `raw_request:POST /payments/coupon` | — |
+
+- **read:** No typed payments tool exists on either rail. The internal reads are proven on the Sandbox (R v2); the public list-coupons and list-transactions are not read yet (Y4: no scopes token).
+- **create:** Proven on the internal rail (W1 v5). The public create-coupon is not run (Y4). set_coupon_price_scope is the only typed tool on this chain.
+
+Internal only: payment links (list, create, settings); invoice share link (GET /invoices/gen-url); invoice and estimate layouts, receipts and payment settings reads; manual taxes (create and list; removal unproven); gift cards (list, templates, categories, sales analytics); tax zones and automatic tax.
+Public only: orders: fulfilment, notes, record payment, list and get by id (the internal order list is a different path); transactions get by id, subscriptions get by id; integration providers and config, custom-provider capabilities.
+
+Evidence:
+
+- **read:** The internal list answers {data, totalCount}; the shape of the public list is not known.
+
+## invoices
+
+| Job | Decision | Routed today | Internal | Public |
+|---|---|---|---|---|
+| read | undecided | internal | `raw_request:GET /invoices/schedule`, `raw_request:GET /invoices/estimate/list`, `raw_request:GET /invoices/{id}` | — |
+| create | undecided | internal | `raw_request:POST /invoices/template`, `raw_request:POST /invoices/estimate/template` | — |
+| edit | undecided | internal | `raw_request:PUT /invoices/{invoiceId}`, `raw_request:POST /invoices/schedule/{scheduleId}/cancel`, `raw_request:POST /invoices/estimate/{estimateId}/send` | — |
+
+- **read:** Proven on the internal rail (R v2); the public list-invoice-schedules, list-estimates and get-invoice are not read (Y4).
+- **create:** Neither rail has run these. The internal template list reads empty on the Sandbox (R v2), so no read-back comparison exists yet.
+- **edit:** The only proven fact is the internal PUT 422 (W1 v5). No edit is proven on either rail.
+
+Internal only: invoice create through POST /invoices/finalize (the editor's create); invoice share link (GET /invoices/gen-url); invoice settings write, layouts, branding.
+Public only: invoice delete, get, list by the public paths; send, void, record, text2pay; schedule create, update, schedule, auto-payment; estimate create, update, delete, to-invoice.
+
+Evidence:
+
+- **read:** The estimates list was empty: its row keys are not proven, only the envelope.
+
 ## Shared paths outside these products
 
-92 paths both rails serve belong to products outside the ledger; their rail choice is owned by:
+83 paths both rails serve belong to products outside the ledger; their rail choice is owned by:
 
 - W7 (funnel builder reads): 2
 - W9 (ad manager): 5
 - W9 (contacts records): 8
 - W9 (conversations): 10
 - W9 (custom objects): 10
-- W9 (invoices): 7
+- W9 (invoices): 1
 - W9 (location settings): 10
-- W9 (payments): 3
 - W9 (phone): 4
 - W9 (products, bl-479): 4
 - W9 (social planner): 1

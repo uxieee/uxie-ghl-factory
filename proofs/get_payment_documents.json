@@ -1,0 +1,29 @@
+{
+  "tool": "get_payment_documents",
+  "surfaces": [
+    "payments"
+  ],
+  "runs": [
+    {
+      "at": "2026-12-09",
+      "result": "pass",
+      "how": "manual",
+      "evidence": [
+        "sniff:sniffs/w9p2-payments-2026-12-09/live-e-2026-12-09T19-21-54-344Z.json"
+      ],
+      "location": "…zn6B"
+    }
+  ],
+  "depends": {
+    "hashedAt": "2026-12-09",
+    "endpoints": {
+      "GET https://backend.leadconnectorhq.com /invoices/estimate/layout": "6905f8d4e20f22c665aa657b5505b5b406314439281b50b76b0060d455898fb6",
+      "GET https://backend.leadconnectorhq.com /invoices/layout": "834e02f27eb60373db5abcc904e543a61b201f277bacd22986a8f5da3e0e1a94"
+    },
+    "builds": {},
+    "code": {
+      "plugins/uxie-ghl-factory/mcp-internal/core/payments-tools.mjs#get_payment_documents": "078074942080bdc526a60927d70d0c87f26d6e41c6843250768a6bdff96589ea",
+      "plugins/uxie-ghl-factory/mcp-internal/core/errors.mjs": "47044d66661150a4ba4f29bc27e4bd139ad809f8bd3aa73fa3d6bd4684414502"
+    }
+  }
+}

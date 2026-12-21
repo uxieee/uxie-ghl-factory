@@ -3206,6 +3206,78 @@
     "origin": "https://services.leadconnectorhq.com"
   },
   {
+    "tool": "list_shipping_profiles",
+    "method": "GET",
+    "path": "/store/shipping-profile",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "create_shipping_profile",
+    "method": "POST",
+    "path": "/store/shipping-profile",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "create_shipping_profile",
+    "method": "GET",
+    "path": "/store/shipping-profile",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "update_shipping_profile",
+    "method": "GET",
+    "path": "/store/shipping-profile",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "update_shipping_profile",
+    "method": "PUT",
+    "path": "/store/shipping-profile/{profileId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "delete_shipping_profile",
+    "method": "GET",
+    "path": "/store/shipping-profile",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "delete_shipping_profile",
+    "method": "DELETE",
+    "path": "/store/shipping-profile/{profileId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "list_pickup_locations",
+    "method": "GET",
+    "path": "/store/pickup-store",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "create_pickup_location",
+    "method": "POST",
+    "path": "/store/pickup-store",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "create_pickup_location",
+    "method": "GET",
+    "path": "/store/pickup-store",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "delete_pickup_location",
+    "method": "GET",
+    "path": "/store/pickup-store",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "delete_pickup_location",
+    "method": "DELETE",
+    "path": "/store/pickup-store/{pickupId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
     "tool": "list_blogs",
     "method": "GET",
     "path": "/funnels/funnel/blog/list/",
@@ -3683,6 +3755,48 @@
     "tool": "get_agency_marketplace",
     "method": "GET",
     "path": "/marketplace/billing/earnings/dashboard/filters/",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_payment_links",
+    "method": "GET",
+    "path": "/payment-links/",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_invoice_share_url",
+    "method": "GET",
+    "path": "/invoices/gen-url",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_payment_documents",
+    "method": "GET",
+    "path": "/invoices/layout",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_payment_documents",
+    "method": "GET",
+    "path": "/invoices/estimate/layout",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_gift_card_sales",
+    "method": "POST",
+    "path": "/products/gift-cards/analytics/line-chart/sales",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_payment_mode",
+    "method": "GET",
+    "path": "/invoices/{id}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_payment_mode",
+    "method": "GET",
+    "path": "/payment-links/",
     "origin": "https://backend.leadconnectorhq.com"
   },
   {

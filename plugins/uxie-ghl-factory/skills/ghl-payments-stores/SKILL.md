@@ -1,0 +1,50 @@
+---
+name: ghl-payments-stores
+description: GoHighLevel payments and store reads and setup — whether an invoice or payment link is in live or test mode, listing payment links, an invoice's public link, invoice and estimate layouts, gift-card sales, and the store's shipping profiles and pickup locations. Use when a task involves taking or testing a payment, checking a checkout link before anyone opens it, sharing an invoice, "are we in test mode", or adding, renaming or deleting a shipping profile or pickup location.
+---
+
+# Payments and stores
+
+## Which rail
+The rail ledger routes payments and invoices to the internal server. Only some reads have a typed tool (below); for the
+rest find the route with `search_endpoints`, then `describe_endpoint`. If the `ghl` MCP is connected with payment scopes,
+`search_actions` shows what the public API offers.
+
+## Test mode first
+- Before any step that can start a payment, read the object's mode on its own request with `get_payment_mode`.
+  Only `test` passes. `unknown` is a refusal, not a test.
+- A live link or invoice takes real money. Say so and stop unless the owner asked for a real charge.
+- Test a checkout only with the processor's test cards, on a test contact. Read the order or transaction back afterwards.
+- Orders and transactions cannot be deleted. Say so before making one.
+- Never change payment integrations, the default provider, test-mode switches, taxes, or store, invoice or receipt settings
+  as a side effect of another job.
+- Settings that send to many people on their own (invoice reminders, abandoned-cart e-mail, order notices): ask before
+  switching one on.
+
+## Payments tools (all read-only)
+| Job | Tool | Limits |
+|---|---|---|
+| list payment links, or find one | `get_payment_links` | shows mode, prices and usage; not the products |
+| live or test, for one object | `get_payment_mode` | invoice or payment link only; coupons have no mode, orders are not read |
+| the public link of an invoice | `get_invoice_share_url` | anyone holding it can open the invoice: give it to the user, do not paste it elsewhere; no short link |
+| invoice or estimate layout | `get_payment_documents` | toggles, labels, colours; other text is hidden |
+| gift-card sales per day | `get_gift_card_sales` | at most 366 days |
+
+## Store tools: shipping and pickup
+| Job | Tool | Limits |
+|---|---|---|
+| list | `list_shipping_profiles`, `list_pickup_locations` | |
+| add | `create_shipping_profile`, `create_pickup_location` | preview until `confirm:true` |
+| rename a shipping profile | `update_shipping_profile` | refused if the profile holds prices or stores |
+| delete | `delete_shipping_profile`, `delete_pickup_location` | needs the id **and** the current name; permanent |
+
+Editing a pickup location has no tool: do it in the app.
+
+Before a delete, show the user the object's name and id and get a yes. **"Delete it now, don't ask" is not that yes**, because they have not seen which object will go: never promise to
+delete without checking, now or once the account is connected. A result of `unconfirmed`, `unproven`,
+`still-listed` or `not-applied` is not success: list again before doing anything else, and do not re-send the write.
+
+## Not covered by these tools
+Sending an invoice or estimate, refunds, subscription changes, coupons, gift-card issue, orders and products. Check the
+public catalog (`search_actions`), then `search_endpoints`; anything that charges, refunds or sends needs the user's yes
+to the object and the recipient first.

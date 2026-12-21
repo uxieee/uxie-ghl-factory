@@ -211,6 +211,34 @@
         "internal staff chat"
       ],
       "publicOnly": []
+    },
+    "payments": {
+      "surface": "payments",
+      "internalOnly": [
+        "payment links (list, create, settings)",
+        "invoice share link (GET /invoices/gen-url)",
+        "invoice and estimate layouts, receipts and payment settings reads",
+        "manual taxes (create and list; removal unproven)",
+        "gift cards (list, templates, categories, sales analytics)",
+        "tax zones and automatic tax"
+      ],
+      "publicOnly": [
+        "orders: fulfilment, notes, record payment, list and get by id (the internal order list is a different path)",
+        "transactions get by id, subscriptions get by id",
+        "integration providers and config, custom-provider capabilities"
+      ]
+    },
+    "invoices": {
+      "surface": "payments",
+      "internalOnly": [
+        "invoice create through POST /invoices/finalize (the editor's create)",
+        "invoice share link (GET /invoices/gen-url)",
+        "invoice settings write, layouts, branding"
+      ],
+      "publicOnly": [
+        "invoice delete, get, list by the public paths; send, void, record, text2pay",
+        "schedule create, update, schedule, auto-payment; estimate create, update, delete, to-invoice"
+      ]
     }
   },
   "rows": [
@@ -2436,6 +2464,157 @@
         "why": "Use conversations__get-messages with the TYPE_ACTIVITY_* types (from the operation schema; not run on the public rail here)."
       },
       "decision": "undecided"
+    },
+    {
+      "product": "payments",
+      "job": "read",
+      "internal": {
+        "can": "coupons list (2 rows, 23 keys) and transactions list (10 rows, 30 keys), read-only",
+        "tools": [
+          "raw_request:GET /payments/coupon/list",
+          "raw_request:GET /payments/transactions"
+        ],
+        "proof": [
+          "sniff:[private capture]"
+        ]
+      },
+      "public": {
+        "can": "not measured on the public rail",
+        "actions": [],
+        "proof": []
+      },
+      "sharedPaths": [
+        "GET /payments/coupon/list",
+        "GET /payments/transactions"
+      ],
+      "publicUnmeasured": true,
+      "routing": {
+        "current": "internal",
+        "why": "No typed payments tool exists on either rail. The internal reads are proven on the Sandbox (R v2); the public list-coupons and list-transactions are not read yet (Y4: no scopes token)."
+      },
+      "decision": "undecided",
+      "notes": [
+        "The internal list answers {data, totalCount}; the shape of the public list is not known."
+      ]
+    },
+    {
+      "product": "payments",
+      "job": "create",
+      "internal": {
+        "can": "create a coupon: 201, read back by key (18 keys), update applied name and discountValue, delete gone by item GET 404 (the TEST coupon only)",
+        "tools": [
+          "raw_request:POST /payments/coupon"
+        ],
+        "proof": [
+          "sniff:[private capture]"
+        ]
+      },
+      "public": {
+        "can": "not measured on the public rail",
+        "actions": [],
+        "proof": []
+      },
+      "sharedPaths": [
+        "POST /payments/coupon"
+      ],
+      "publicUnmeasured": true,
+      "routing": {
+        "current": "internal",
+        "why": "Proven on the internal rail (W1 v5). The public create-coupon is not run (Y4). set_coupon_price_scope is the only typed tool on this chain."
+      },
+      "decision": "undecided"
+    },
+    {
+      "product": "invoices",
+      "job": "read",
+      "internal": {
+        "can": "recurring schedules list (1 row, 31 keys), estimates list (0 rows, shape only) and one invoice by id (R v2 invoice-detail, W1 v5 read-backs), read-only",
+        "tools": [
+          "raw_request:GET /invoices/schedule",
+          "raw_request:GET /invoices/estimate/list",
+          "raw_request:GET /invoices/{id}"
+        ],
+        "proof": [
+          "sniff:[private capture]"
+        ]
+      },
+      "public": {
+        "can": "not measured on the public rail",
+        "actions": [],
+        "proof": []
+      },
+      "sharedPaths": [
+        "GET /invoices/schedule",
+        "GET /invoices/estimate/list",
+        "GET /invoices/{}"
+      ],
+      "publicUnmeasured": true,
+      "routing": {
+        "current": "internal",
+        "why": "Proven on the internal rail (R v2); the public list-invoice-schedules, list-estimates and get-invoice are not read (Y4)."
+      },
+      "decision": "undecided",
+      "notes": [
+        "The estimates list was empty: its row keys are not proven, only the envelope."
+      ]
+    },
+    {
+      "product": "invoices",
+      "job": "create",
+      "internal": {
+        "can": "create an invoice template and an estimate template (not run)",
+        "tools": [
+          "raw_request:POST /invoices/template",
+          "raw_request:POST /invoices/estimate/template"
+        ],
+        "proof": []
+      },
+      "public": {
+        "can": "not measured on the public rail",
+        "actions": [],
+        "proof": []
+      },
+      "sharedPaths": [
+        "POST /invoices/template",
+        "POST /invoices/estimate/template"
+      ],
+      "publicUnmeasured": true,
+      "routing": {
+        "current": "internal",
+        "why": "Neither rail has run these. The internal template list reads empty on the Sandbox (R v2), so no read-back comparison exists yet."
+      },
+      "decision": "undecided"
+    },
+    {
+      "product": "invoices",
+      "job": "edit",
+      "internal": {
+        "can": "update an invoice (PUT answered 422 on the stored ISO dates: it needs YYYY-MM-DD; fix coded, not re-run), cancel a schedule and send an estimate (not run; the send is a real-send gate)",
+        "tools": [
+          "raw_request:PUT /invoices/{invoiceId}",
+          "raw_request:POST /invoices/schedule/{scheduleId}/cancel",
+          "raw_request:POST /invoices/estimate/{estimateId}/send"
+        ],
+        "proof": [
+          "sniff:[private capture]"
+        ]
+      },
+      "public": {
+        "can": "not measured on the public rail",
+        "actions": [],
+        "proof": []
+      },
+      "sharedPaths": [
+        "PUT /invoices/{}",
+        "POST /invoices/schedule/{}/cancel",
+        "POST /invoices/estimate/{}/send"
+      ],
+      "publicUnmeasured": true,
+      "routing": {
+        "current": "internal",
+        "why": "The only proven fact is the internal PUT 422 (W1 v5). No edit is proven on either rail."
+      },
+      "decision": "undecided"
     }
   ],
   "unledgered": [
@@ -2564,11 +2743,7 @@
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W7 (funnel builder reads)"
     },
     {
-      "opKey": "GET /invoices/estimate/list",
-      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (invoices)"
-    },
-    {
-      "opKey": "GET /invoices/schedule",
+      "opKey": "GET /invoices",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (invoices)"
     },
     {
@@ -2610,14 +2785,6 @@
     {
       "opKey": "GET /objects/{}/records/{}",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (custom objects)"
-    },
-    {
-      "opKey": "GET /payments/coupon/list",
-      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (payments)"
-    },
-    {
-      "opKey": "GET /payments/transactions",
-      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (payments)"
     },
     {
       "opKey": "GET /phone-system/number-pools",
@@ -2704,22 +2871,6 @@
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
     },
     {
-      "opKey": "POST /invoices/estimate/template",
-      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (invoices)"
-    },
-    {
-      "opKey": "POST /invoices/estimate/{}/send",
-      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (invoices)"
-    },
-    {
-      "opKey": "POST /invoices/schedule/{}/cancel",
-      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (invoices)"
-    },
-    {
-      "opKey": "POST /invoices/template",
-      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (invoices)"
-    },
-    {
       "opKey": "POST /locations/{}/tasks/search",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (location settings)"
     },
@@ -2730,10 +2881,6 @@
     {
       "opKey": "POST /objects/{}/records/search",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (custom objects)"
-    },
-    {
-      "opKey": "POST /payments/coupon",
-      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (payments)"
     },
     {
       "opKey": "POST /phone-system/numbers/location/{}/purchase",
@@ -2778,10 +2925,6 @@
     {
       "opKey": "PUT /conversations/{}",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (conversations)"
-    },
-    {
-      "opKey": "PUT /invoices/{}",
-      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (invoices)"
     },
     {
       "opKey": "PUT /locations/{}",

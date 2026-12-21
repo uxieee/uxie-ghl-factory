@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-08",
+  "generated": "2026-12-21",
   "note": "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path — not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-  "count": 1956,
+  "count": 1967,
   "endpoints": [
     {
       "id": "forms--get-widget-form",
@@ -16453,6 +16453,109 @@
       }
     },
     {
+      "id": "payments--invoices",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/invoices/",
+      "path": "/invoices/",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "payments",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [
+        {
+          "name": "altId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        },
+        {
+          "name": "altType",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "invoices-v3__list-invoices",
+        "invoices__list-invoices"
+      ]
+    },
+    {
+      "id": "payments--invoices-get",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/invoices/{id}",
+      "path": "/invoices/{id}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "summary": "One invoice by id, whole document: status, liveMode, line items, totals, contact details.",
+      "note": "The read-back the money guard uses: liveMode on the stored document says whether the invoice charges real money. A draft deletes (it cannot be voided); a voided invoice stays. Dates go back on an edit PUT as plain YYYY-MM-DD (the stored ISO string is a 422).",
+      "reach": "proven",
+      "coveredBy": [
+        "get_payment_mode"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "payments",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "id"
+        }
+      ],
+      "query": [
+        {
+          "name": "altId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        },
+        {
+          "name": "altType",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "publicEquivalent": [
+        "invoices-v3__get-invoice",
+        "invoices__get-invoice"
+      ],
+      "railDecision": {
+        "product": "invoices",
+        "job": "read",
+        "decision": "undecided"
+      }
+    },
+    {
       "id": "workflows--estimate-send",
       "method": "POST",
       "url": "https://backend.leadconnectorhq.com/invoices/estimate/{estimateId}/send",
@@ -16486,7 +16589,57 @@
       "publicEquivalent": [
         "invoices-v3__send-estimate",
         "invoices__send-estimate"
-      ]
+      ],
+      "railDecision": {
+        "product": "invoices",
+        "job": "edit",
+        "decision": "undecided"
+      }
+    },
+    {
+      "id": "payments--estimate-layout",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/invoices/estimate/layout",
+      "path": "/invoices/estimate/layout",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "summary": "The estimate document layout: the item column visibility flags and labels.",
+      "note": "Same shape family as the invoice layout but only the estimateItem block (live 2026-12-09). A per-response traceId rides in the body. Read only: no write is proven.",
+      "reach": "proven",
+      "coveredBy": [
+        "get_payment_documents"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "payments",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [
+        {
+          "name": "altId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        },
+        {
+          "name": "altType",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
     },
     {
       "id": "workflows--estimate-list",
@@ -16518,7 +16671,12 @@
       "publicEquivalent": [
         "invoices-v3__list-estimates",
         "invoices__list-estimates"
-      ]
+      ],
+      "railDecision": {
+        "product": "invoices",
+        "job": "read",
+        "decision": "undecided"
+      }
     },
     {
       "id": "workflows--estimate-template",
@@ -16550,7 +16708,12 @@
       "publicEquivalent": [
         "invoices-v3__create-estimate-template",
         "invoices__create-estimate-template"
-      ]
+      ],
+      "railDecision": {
+        "product": "invoices",
+        "job": "create",
+        "decision": "undecided"
+      }
     },
     {
       "id": "platform--invoices-gen-url",
@@ -16563,13 +16726,15 @@
       "summary": "The public URL for a payment link or invoice. shortUrl=true mints a short /l/{code} link.",
       "note": "A GET that MINTS: shortUrl=true creates a short link. It is idempotent -- the same payment link returns the same code on repeat calls (live 2026-09-02) -- so the short URL is stable and safe to store in a custom value.",
       "reach": "proven",
-      "coveredBy": [],
+      "coveredBy": [
+        "get_invoice_share_url"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
       "extraHeaders": [],
       "operation": null,
-      "service": "platform",
+      "service": "payments",
       "tree": "documented",
       "pathParams": [],
       "query": [
@@ -16586,7 +16751,64 @@
           "source": "documented"
         },
         {
+          "name": "altId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        },
+        {
+          "name": "altType",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        },
+        {
           "name": "shortUrl",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "payments--invoices-layout",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/invoices/layout",
+      "path": "/invoices/layout",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "summary": "The invoice document layout: which business and invoice fields show, the item column labels, the pay-button label and colour, the border colour.",
+      "note": "Reads a document of visible flags and short labels (live 2026-12-09, W3 payments R). The list-style query is altId + altType; the document echoes both and carries a per-response traceId, so two reads never compare equal whole. Read only: no write to the layout is proven.",
+      "reach": "proven",
+      "coveredBy": [
+        "get_payment_documents"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "payments",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [
+        {
+          "name": "altId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        },
+        {
+          "name": "altType",
           "type": "string",
           "required": false,
           "source": "documented"
@@ -16631,7 +16853,12 @@
       "publicEquivalent": [
         "invoices-v3__list-invoice-schedules",
         "invoices__list-invoice-schedules"
-      ]
+      ],
+      "railDecision": {
+        "product": "invoices",
+        "job": "read",
+        "decision": "undecided"
+      }
     },
     {
       "id": "workflows--schedule-cancel",
@@ -16667,7 +16894,12 @@
       "publicEquivalent": [
         "invoices-v3__cancel-invoice-schedule",
         "invoices__cancel-invoice-schedule"
-      ]
+      ],
+      "railDecision": {
+        "product": "invoices",
+        "job": "edit",
+        "decision": "undecided"
+      }
     },
     {
       "id": "workflows--invoices-template",
@@ -16699,7 +16931,12 @@
       "publicEquivalent": [
         "invoices-v3__create-invoice-template",
         "invoices__create-invoice-template"
-      ]
+      ],
+      "railDecision": {
+        "product": "invoices",
+        "job": "create",
+        "decision": "undecided"
+      }
     },
     {
       "id": "pipelines-opportunities--feature-flags-location",
@@ -23133,13 +23370,16 @@
       "summary": "Every payment link on the location, with prices expanded into priceData.",
       "note": "Reached with a plain location Bearer -- the token-id header the UI sends is not required (live 2026-09-02). The list expands prices into priceData and leaves `products` EMPTY; use /payment-links/preview for the expanded products.",
       "reach": "proven",
-      "coveredBy": [],
+      "coveredBy": [
+        "get_payment_links",
+        "get_payment_mode"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
       "extraHeaders": [],
       "operation": null,
-      "service": "platform",
+      "service": "payments",
       "tree": "documented",
       "pathParams": [],
       "query": [
@@ -23468,7 +23708,12 @@
       "publicEquivalent": [
         "payments-v3__create-coupon",
         "payments__create-coupon"
-      ]
+      ],
+      "railDecision": {
+        "product": "payments",
+        "job": "create",
+        "decision": "undecided"
+      }
     },
     {
       "id": "typed--set_coupon_price_scope--payments-coupon",
@@ -23557,7 +23802,12 @@
       "publicEquivalent": [
         "payments-v3__list-coupons",
         "payments__list-coupons"
-      ]
+      ],
+      "railDecision": {
+        "product": "payments",
+        "job": "read",
+        "decision": "undecided"
+      }
     },
     {
       "id": "memberships-courses--payments-integrations",
@@ -23851,6 +24101,34 @@
       }
     },
     {
+      "id": "payments--payments-taxes",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/payments/taxes/",
+      "path": "/payments/taxes/",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "payments",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
       "id": "funnels--payments-transactions",
       "method": "GET",
       "url": "https://backend.leadconnectorhq.com/payments/transactions",
@@ -23880,7 +24158,12 @@
       "publicEquivalent": [
         "payments-v3__list-transactions",
         "payments__list-transactions"
-      ]
+      ],
+      "railDecision": {
+        "product": "payments",
+        "job": "read",
+        "decision": "undecided"
+      }
     },
     {
       "id": "platform--phone-system-call-dispositions",
@@ -24744,6 +25027,38 @@
       "extraHeaders": [],
       "operation": null,
       "service": "funnels",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "payments--line-chart-sales",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/products/gift-cards/analytics/line-chart/sales",
+      "path": "/products/gift-cards/analytics/line-chart/sales",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "summary": "Gift-card sales per day for a date range: analytics rows of {date, totalSales, totalAmount} plus a summary.",
+      "note": "A POST that only reads (kind read; a method-only sweep would call it a write). Body {altId, altType, startDate, endDate (YYYY-MM-DD), limit, offset}; the answer is 201, not 200, and carries a row for every day in the range (365 for a year) with a per-response traceId. The gift-card lists settled on the locationId + altId + altType query variant where invoices and payment links took altId + altType; this body route takes the two keys in the body.",
+      "reach": "proven",
+      "coveredBy": [
+        "get_gift_card_sales"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "payments",
       "tree": "documented",
       "pathParams": [],
       "query": [],
@@ -28095,7 +28410,11 @@
       "rail": "workflow",
       "kind": "read",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "create_pickup_location",
+        "delete_pickup_location",
+        "list_pickup_locations"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -28130,7 +28449,9 @@
       "rail": "workflow",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "create_pickup_location"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -28158,7 +28479,9 @@
       "rail": "workflow",
       "kind": "destructive",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "delete_pickup_location"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -28190,6 +28513,34 @@
       "confidence": {
         "path": "documented",
         "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "stores--pickup-store-update-active",
+      "method": "PATCH",
+      "url": "https://backend.leadconnectorhq.com/store/pickup-store/update-active",
+      "path": "/store/pickup-store/update-active",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "stores",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
       }
@@ -28255,6 +28606,189 @@
       "confidence": {
         "path": "documented",
         "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "stores--store-shipping-profile",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/store/shipping-profile",
+      "path": "/store/shipping-profile",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "source-only",
+      "coveredBy": [
+        "create_shipping_profile",
+        "delete_shipping_profile",
+        "list_shipping_profiles",
+        "update_shipping_profile"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "stores",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [
+        {
+          "name": "altId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        },
+        {
+          "name": "altType",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "stores--store-shipping-profile-post",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/store/shipping-profile",
+      "path": "/store/shipping-profile",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [
+        "create_shipping_profile"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "stores",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [
+        {
+          "name": "altId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        },
+        {
+          "name": "altType",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "stores--store-shipping-profile-delete",
+      "method": "DELETE",
+      "url": "https://backend.leadconnectorhq.com/store/shipping-profile/{id}",
+      "path": "/store/shipping-profile/{id}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "destructive",
+      "reach": "source-only",
+      "coveredBy": [
+        "delete_shipping_profile"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "stores",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "id"
+        }
+      ],
+      "query": [
+        {
+          "name": "altId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        },
+        {
+          "name": "altType",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "stores--store-shipping-profile-put",
+      "method": "PUT",
+      "url": "https://backend.leadconnectorhq.com/store/shipping-profile/{id}",
+      "path": "/store/shipping-profile/{id}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "source-only",
+      "coveredBy": [
+        "update_shipping_profile"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "stores",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "id"
+        }
+      ],
+      "query": [
+        {
+          "name": "altId",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        },
+        {
+          "name": "altType",
+          "type": "string",
+          "required": false,
+          "source": "documented"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
         "body": "unresolved",
         "returns": "unresolved"
       }
@@ -61872,7 +62406,12 @@
       "publicEquivalent": [
         "invoices-v3__update-invoice",
         "invoices__update-invoice"
-      ]
+      ],
+      "railDecision": {
+        "product": "invoices",
+        "job": "edit",
+        "decision": "undecided"
+      }
     },
     {
       "id": "pipelines-opportunities--invoices-finalize",

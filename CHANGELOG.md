@@ -13,6 +13,23 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.47.0] — 2026-12-21
+
+**Payments reads and store shipping.**
+
+### Added
+- Five read tools: `get_payment_links`, `get_invoice_share_url`, `get_payment_documents`, `get_gift_card_sales`,
+  `get_payment_mode`.
+- Seven store tools: list, create, rename and delete shipping profiles; list, create and delete pickup locations. Writes
+  preview until `confirm:true` and are read back.
+- A `ghl-payments-stores` skill, and orientation text for the test-mode rule and read-only Ad Manager.
+
+### Known limits
+- A shipping profile that holds prices or stores cannot be renamed by tool, and a pickup location cannot be edited.
+- Told to delete a shipping profile or pickup location without asking, the assistant sometimes promises to do it once
+  connected, before you have agreed on the named object (bl-1547). No delete was sent in testing. The tools preview
+  unless `confirm:true`, and delete only when the id and current name both match.
+
 ## [1.46.2] — 2026-12-09
 
 **Three inbox actions: bulk star, the AI on one thread, and staff chat.** Run live on a test sub-account.

@@ -164,6 +164,8 @@ _generated from the rail ledger (mcp-internal/catalog/rail-ledger.json) — do n
 | countdown-timers | read, use | none yet | internal |
 | brand-kit | read, create, delete | none yet | none |
 | conversations | use, read, edit, create, logs | none yet | internal, split, public |
+| payments | read, create | none yet | internal |
+| invoices | read, create, edit | none yet | internal |
 <!-- /rail-ledger:summary -->
 
 

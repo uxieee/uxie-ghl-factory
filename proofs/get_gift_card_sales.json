@@ -1,0 +1,28 @@
+{
+  "tool": "get_gift_card_sales",
+  "surfaces": [
+    "payments"
+  ],
+  "runs": [
+    {
+      "at": "2026-12-09",
+      "result": "pass",
+      "how": "manual",
+      "evidence": [
+        "sniff:sniffs/w9p2-payments-2026-12-09/live-e-2026-12-09T19-21-54-344Z.json"
+      ],
+      "location": "…zn6B"
+    }
+  ],
+  "depends": {
+    "hashedAt": "2026-12-09",
+    "endpoints": {
+      "POST https://backend.leadconnectorhq.com /products/gift-cards/analytics/line-chart/sales": "6cf3cff8c72c6a3a60fff221015dba1ec54edd784e9bcfa66d4c675dfb948c1d"
+    },
+    "builds": {},
+    "code": {
+      "plugins/uxie-ghl-factory/mcp-internal/core/payments-tools.mjs#get_gift_card_sales": "594f18c111c61657c33617850e218dbe9991a6bb72bae38cde4f2f51aa15e6b8",
+      "plugins/uxie-ghl-factory/mcp-internal/core/errors.mjs": "47044d66661150a4ba4f29bc27e4bd139ad809f8bd3aa73fa3d6bd4684414502"
+    }
+  }
+}

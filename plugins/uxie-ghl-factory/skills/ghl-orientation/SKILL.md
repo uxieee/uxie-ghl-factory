@@ -85,6 +85,8 @@ _generated from the rail ledger (mcp-internal/catalog/rail-ledger.json) — do n
 | countdown-timers | read, use | none yet | internal |
 | brand-kit | read, create, delete | none yet | none |
 | conversations | use, read, edit, create, logs | none yet | internal, split, public |
+| payments | read, create | none yet | internal |
+| invoices | read, create, edit | none yet | internal |
 <!-- /rail-ledger:summary -->
 
 Conversation AI lists its bots on the internal rail (the public search leaves out flow-builder bots) and configures them
@@ -111,6 +113,7 @@ cannot reach, and for the workflow builder.
 |---|---|
 | workflow builder | `create-ghl-workflow` (build/edit), `get-ghl-workflow-json` (export), `get-ghl-workflow-logs` (runtime), `ghl-workflow-fast-forward` |
 | memberships & courses | `ghl-memberships` |
+| **store shipping profiles and pickup locations, invoice layouts, payment mode** | `ghl-payments-stores` |
 | **events** | `ghl-events` — ticketed/RSVP events, tickets, sessions, speakers, attendees, public registration |
 | funnels & pages | `ghl-funnels-pages` |
 | **blog comments** (per-blog-site comment settings, the admin comment reads, the `c-blog-comments` page element — 2026-10) | `ghl-funnels-pages` |
@@ -128,6 +131,21 @@ wrong surface returns an empty list, which reads as "the site does not exist".
 So when a request names a site — a domain, a slug, a name — and you do not already know which
 surface owns it, call **`find_ghl_site` first**. AI Studio is also absent from the public rail
 entirely: 0 hits for `vibe` or `ai studio` across all 1,207 documented v2/v3 operations.
+
+## Payments, stores and ads
+
+Payments and store work goes to `ghl-payments-stores`. The one rule to carry everywhere: before anything that can start a
+payment, read the object's mode on its own request; only test mode passes, and an unreadable mode counts as live.
+
+**Ad Manager is read-only from here.** Use the documented public API (`public-api-mcp`, ad-publishing read scope) for
+campaigns, audiences, reports, attribution and previews. Nothing here creates, edits, pauses or publishes an ad, and
+connecting the Meta account is the owner's own sign-in.
+
+**Reviews and reputation have no typed tool.** Find routes with `search_endpoints`, or `search_actions` on the `ghl` MCP.
+Do not open the reputation screens expecting no change: Settings creates a default Reviews AI agent, the widget editor
+creates a preview configuration, and Overview and Reviews start a create and a paid AI call. A review request or a reply
+reaches a real person: get a yes to the recipient and the text first, and ask before switching on automatic requests or
+AI auto-replies.
 
 ## App store (reads)
 

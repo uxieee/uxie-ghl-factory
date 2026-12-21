@@ -4033,5 +4033,249 @@
       "conversations--conversations-internal",
       "conversations--conversations-messages"
     ]
+  },
+  "get_payment_links": {
+    "description": "List the payment links of a sub-account, or find one by id (GET /payment-links/ on backend, altId + altType in the query). Each row: name, active, whether it is LIVE or TEST mode (mode: live | test | unknown, from liveMode: read it before any checkout, a live link takes real money), prices (amount, currency, quantity, type) and usage count. `products` is empty on this list by design: the product detail is /payment-links/preview, not this tool. total comes from the server; complete is true only when every row was read. Read-only. — proof: live-runtime (2026-12-09); risk: read",
+    "risk": "read",
+    "proof": "live-runtime (2026-12-09)",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "platform--payment-links"
+    ],
+    "proofFloorRows": [
+      "platform--payment-links"
+    ],
+    "riskRows": [
+      "platform--payment-links"
+    ],
+    "rows": [
+      "platform--payment-links"
+    ]
+  },
+  "get_invoice_share_url": {
+    "description": "Read the public (long) URL of one invoice (GET /invoices/gen-url on backend, type=invoice). The URL is a capability: anyone holding it can open the invoice, so it is returned to you only and never logged or recorded. There is no short-link option on purpose: shortUrl=true mints a new link, which is a write. Payment-link share URLs are not proven on this route. Read-only. — proof: live-runtime (2026-12-09); risk: read",
+    "risk": "read",
+    "proof": "live-runtime (2026-12-09)",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "platform--invoices-gen-url"
+    ],
+    "proofFloorRows": [
+      "platform--invoices-gen-url"
+    ],
+    "riskRows": [
+      "platform--invoices-gen-url"
+    ],
+    "rows": [
+      "platform--invoices-gen-url"
+    ]
+  },
+  "get_payment_documents": {
+    "description": "Read the invoice or estimate document layout (what: invoice_layout | estimate_layout; GET /invoices/layout or /invoices/estimate/layout on backend): which business and item fields show, the column labels, the pay-button label and colour. Booleans, labels and colours are returned; any other text value is replaced by \"<string>\" and ids are dropped, so a business name or a footer never leaves. Payment settings and misc-charges are not offered until their reads are credited. Read-only. — proof: live-runtime (2026-12-09); risk: read",
+    "risk": "read",
+    "proof": "live-runtime (2026-12-09)",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "payments--invoices-layout",
+      "payments--estimate-layout"
+    ],
+    "proofFloorRows": [
+      "payments--invoices-layout",
+      "payments--estimate-layout"
+    ],
+    "riskRows": [
+      "payments--invoices-layout",
+      "payments--estimate-layout"
+    ],
+    "rows": [
+      "payments--invoices-layout",
+      "payments--estimate-layout"
+    ]
+  },
+  "get_gift_card_sales": {
+    "description": "Gift-card sales per day over a date range (POST /products/gift-cards/analytics/line-chart/sales on backend: a POST that only reads, nothing is created). startDate and endDate are YYYY-MM-DD, at most 366 days apart. Returns the summary and the days that had sales; daysInRange and daysWithoutSales say how many empty days were left out. Read-only. — proof: live-runtime (2026-12-09); risk: read",
+    "risk": "read",
+    "proof": "live-runtime (2026-12-09)",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "payments--line-chart-sales"
+    ],
+    "proofFloorRows": [
+      "payments--line-chart-sales"
+    ],
+    "riskRows": [
+      "payments--line-chart-sales"
+    ],
+    "rows": [
+      "payments--line-chart-sales"
+    ]
+  },
+  "get_payment_mode": {
+    "description": "Say whether one invoice or one payment link is LIVE or TEST mode, read back from the stored object (kind: invoice | payment_link). mode is live or test only when the object carries a boolean liveMode and the id matches; anything else is unknown, and unknown is a refusal to send money, never a default to test. A link or invoice that does not exist is notFound. Coupons carry no mode field and orders are not read here. Read-only. — proof: live-runtime (2026-12-09); risk: read",
+    "risk": "read",
+    "proof": "live-runtime (2026-12-09)",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "payments--invoices-get",
+      "platform--payment-links"
+    ],
+    "proofFloorRows": [
+      "payments--invoices-get",
+      "platform--payment-links"
+    ],
+    "riskRows": [
+      "payments--invoices-get",
+      "platform--payment-links"
+    ],
+    "rows": [
+      "payments--invoices-get",
+      "platform--payment-links"
+    ]
+  },
+  "list_shipping_profiles": {
+    "description": "List the sub-account's shipping profiles (id, name, price and store counts); pages the list to its own count — proof: external-receipt-required; risk: read",
+    "risk": "read",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "typed--list_shipping_profiles--store-shipping-profile"
+    ],
+    "proofFloorRows": [
+      "typed--list_shipping_profiles--store-shipping-profile"
+    ],
+    "riskRows": [
+      "typed--list_shipping_profiles--store-shipping-profile"
+    ],
+    "rows": [
+      "typed--list_shipping_profiles--store-shipping-profile"
+    ]
+  },
+  "create_shipping_profile": {
+    "description": "Create one shipping profile, then read the list back to prove it exists — proof: external-receipt-required; risk: write",
+    "risk": "write",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "typed--create_shipping_profile--store-shipping-profile",
+      "typed--list_shipping_profiles--store-shipping-profile"
+    ],
+    "proofFloorRows": [
+      "typed--create_shipping_profile--store-shipping-profile",
+      "typed--list_shipping_profiles--store-shipping-profile"
+    ],
+    "riskRows": [
+      "typed--create_shipping_profile--store-shipping-profile",
+      "typed--list_shipping_profiles--store-shipping-profile"
+    ],
+    "rows": [
+      "typed--create_shipping_profile--store-shipping-profile",
+      "typed--list_shipping_profiles--store-shipping-profile"
+    ]
+  },
+  "update_shipping_profile": {
+    "description": "Rename one EMPTY shipping profile after proving id and expected name against a fresh list (refuses a profile holding prices or stores); reads back and checks the price and store counts — proof: external-receipt-required; risk: write",
+    "risk": "write",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "typed--update_shipping_profile--store-shipping-profile",
+      "typed--list_shipping_profiles--store-shipping-profile"
+    ],
+    "proofFloorRows": [
+      "typed--update_shipping_profile--store-shipping-profile",
+      "typed--list_shipping_profiles--store-shipping-profile"
+    ],
+    "riskRows": [
+      "typed--update_shipping_profile--store-shipping-profile",
+      "typed--list_shipping_profiles--store-shipping-profile"
+    ],
+    "rows": [
+      "typed--update_shipping_profile--store-shipping-profile",
+      "typed--list_shipping_profiles--store-shipping-profile"
+    ]
+  },
+  "delete_shipping_profile": {
+    "description": "Delete one shipping profile after proving id AND expected name; proves it gone by paging the list — proof: external-receipt-required; risk: destructive",
+    "risk": "destructive",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "typed--delete_shipping_profile--store-shipping-profile",
+      "typed--list_shipping_profiles--store-shipping-profile"
+    ],
+    "proofFloorRows": [
+      "typed--delete_shipping_profile--store-shipping-profile",
+      "typed--list_shipping_profiles--store-shipping-profile"
+    ],
+    "riskRows": [
+      "typed--delete_shipping_profile--store-shipping-profile",
+      "typed--list_shipping_profiles--store-shipping-profile"
+    ],
+    "rows": [
+      "typed--delete_shipping_profile--store-shipping-profile",
+      "typed--list_shipping_profiles--store-shipping-profile"
+    ]
+  },
+  "list_pickup_locations": {
+    "description": "List the sub-account's pickup locations (name, active switch, address, instructions, expected time, charge); pages the list to its own count — proof: external-receipt-required; risk: read",
+    "risk": "read",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "funnels--store-pickup-store"
+    ],
+    "proofFloorRows": [
+      "funnels--store-pickup-store"
+    ],
+    "riskRows": [
+      "funnels--store-pickup-store"
+    ],
+    "rows": [
+      "funnels--store-pickup-store"
+    ]
+  },
+  "create_pickup_location": {
+    "description": "Create one pickup location (create only; edit and the active switch are not proven), then read the list back — proof: external-receipt-required; risk: write",
+    "risk": "write",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "funnels--store-pickup-store-post",
+      "funnels--store-pickup-store"
+    ],
+    "proofFloorRows": [
+      "funnels--store-pickup-store-post",
+      "funnels--store-pickup-store"
+    ],
+    "riskRows": [
+      "funnels--store-pickup-store-post",
+      "funnels--store-pickup-store"
+    ],
+    "rows": [
+      "funnels--store-pickup-store-post",
+      "funnels--store-pickup-store"
+    ]
+  },
+  "delete_pickup_location": {
+    "description": "Delete one pickup location after proving id AND expected name; proves it gone by paging the list — proof: external-receipt-required; risk: destructive",
+    "risk": "destructive",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "funnels--store-pickup-store-delete",
+      "funnels--store-pickup-store"
+    ],
+    "proofFloorRows": [
+      "funnels--store-pickup-store-delete",
+      "funnels--store-pickup-store"
+    ],
+    "riskRows": [
+      "funnels--store-pickup-store-delete",
+      "funnels--store-pickup-store"
+    ],
+    "rows": [
+      "funnels--store-pickup-store-delete",
+      "funnels--store-pickup-store"
+    ]
   }
 }
