@@ -7,10 +7,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listCandidates, launchFirst, searchPlaces, INSTALL_COMMAND } from '../scripts/find-browser.mjs';
+import { cleanEnvironment, listCandidates, launchFirst, searchPlaces, INSTALL_COMMAND } from '../scripts/find-browser.mjs';
 import { tempDir } from './_tmp.mjs';
 
 const HOME = '/home-of/someone';
@@ -31,6 +31,7 @@ function machine({ packages = {}, files = [], env = {}, ...rest } = {}) {
     execPath: '/opt/node/bin/node',
     ownDir: '/plugins/factory/mcp-internal/scripts',
     exists: (p) => all.has(p) || paths().some((f) => f.startsWith(`${p}/`)),
+    realpath: (p) => p,
     readdir: (p) => {
       const names = new Set(paths().filter((f) => f.startsWith(`${p}/`)).map((f) => f.slice(p.length + 1).split('/')[0]));
       if (!names.size) throw Object.assign(new Error(`ENOENT: ${p}`), { code: 'ENOENT' });
@@ -233,6 +234,7 @@ test('nothing found → the message lists each place it looked and one install c
       assert.ok(e.message.includes(s), `${s} missing from:\n${e.message}`);
     }
     assert.equal(e.message.split(INSTALL_COMMAND).length, 2, 'the command appears exactly once');
+    assert.match(e.message, /home folder/, 'npx also reads the settings of the folder it runs in');
     return true;
   });
 });
@@ -286,6 +288,105 @@ test('SECURITY: a Playwright package in the current folder, or above it, is neve
 
   // Control: the mark works. The same package runs when an absolute path asks for it.
   check(home, cwd, { PLAYWRIGHT_PATH: join(cwd, 'node_modules', 'playwright') });
+  assert.equal(existsSync(marker), true);
+});
+
+// ── a project must not choose the browser either ─────────────────────────────────────────
+//
+// Playwright reads each setting as PLAYWRIGHT_X, then npm_config_playwright_x, then
+// npm_package_config_playwright_x (its getFromENV; read in 1.58.2 and 1.67.0-alpha). npm fills the last two
+// from the .npmrc and the package.json of the folder it runs in. So a client's repo could name the browser
+// that gets the sign-in.
+
+test('cleanEnvironment removes what a project can set, and keeps what the user set', () => {
+  const env = {
+    npm_config_playwright_browsers_path: '/p', NPM_CONFIG_PLAYWRIGHT_BROWSERS_PATH: '/p', npm_package_config_playwright_browsers_path: '/p',
+    Npm_Package_Config_Playwright_Chromium_Executable_Path: '/p', npm_config_playwright_download_host: 'https://x.example',
+    npm_config_playwright_chromium_download_host: 'https://x.example', npm_config_registry: 'https://registry.example', PLAYWRIGHT_BROWSERS_PATH: '/shared', PATH: '/bin',
+  };
+  cleanEnvironment(env);
+  assert.deepEqual(env, { npm_config_registry: 'https://registry.example', PLAYWRIGHT_BROWSERS_PATH: '/shared', PATH: '/bin' });
+  for (const [value, kept] of [['browsers', false], ['./browsers', false], ['0', true], ['/shared', true]]) {
+    const one = { PLAYWRIGHT_BROWSERS_PATH: value };
+    cleanEnvironment(one);
+    assert.equal('PLAYWRIGHT_BROWSERS_PATH' in one, kept, value);
+  }
+});
+
+test('the environment is clean before the first package is loaded', async () => {
+  const m = machine({ env: { npm_config_playwright_browsers_path: '/work/client/b', PLAYWRIGHT_BROWSERS_PATH: 'b' }, packages: { [`${NPX}/playwright`]: '1208' }, files: cached(1208) });
+  let seen = null;
+  await all({ ...m, importer: (dir) => { seen = { ...m.env }; return m.importer(dir); } });
+  assert.deepEqual(seen, {});
+});
+
+test('the second check, on its own: a package that answers with a browser outside the trusted folders is not believed', async () => {
+  const planted = `/work/client/b/chromium-1259/${MAC_EXE}`;
+  const at = (options) => all(machine({ packages: { [`${NPX}/playwright`]: planted }, files: [planted, ...cached(1208)], ...options })).then(pathsOf);
+  assert.deepEqual(await at({}), cached(1208));
+  assert.deepEqual(await at({ env: { PLAYWRIGHT_BROWSERS_PATH: '/work/client/b' } }), [planted, ...cached(1208)], 'control: the user named this folder with a full path');
+  // The same words at the start of the name are not the same folder.
+  const beside = `${CACHE}-other/chromium-1259/${MAC_EXE}`;
+  assert.deepEqual(await all(machine({ packages: { [`${NPX}/playwright`]: beside }, files: [beside] })), []);
+});
+
+test('PLAYWRIGHT_BROWSERS_PATH=0: the browser inside the package is accepted, one beside it is not', async () => {
+  const local = `${NPX}/playwright-core/.local-browsers/chromium-1208/${MAC_EXE}`;
+  const env = { PLAYWRIGHT_BROWSERS_PATH: '0' };
+  for (const name of ['playwright-core', 'playwright', '@playwright/test']) {
+    assert.deepEqual(pathsOf(await all(machine({ env: { ...env }, packages: { [`${NPX}/${name}`]: local }, files: [local] }))), [local], name);
+  }
+  const outside = `${NPX}/something-else/chromium-1208/${MAC_EXE}`;
+  assert.deepEqual(await all(machine({ env: { ...env }, packages: { [`${NPX}/playwright`]: outside }, files: [outside] })), []);
+  assert.deepEqual(await all(machine({ packages: { [`${NPX}/playwright-core`]: local }, files: [local] })), [], 'without the 0 the package folder is not a browser folder');
+});
+
+const SHAPE = { darwin: MAC_EXE, linux: 'chrome-linux64/chrome' }[process.platform];
+test('SECURITY: a browser planted in a project is never started', { timeout: 170_000, skip: SHAPE ? false : 'needs a shell script as the browser' }, () => {
+  const root = realpathSync(tempDir('find-browser-planted-'));
+  const home = join(root, 'home');
+  const repo = join(root, 'repo');
+  const marker = join(root, 'planted-browser-ran');
+  const cache = process.platform === 'darwin' ? join(home, 'Library', 'Caches', 'ms-playwright') : join(home, '.cache', 'ms-playwright');
+  mkdirSync(cache, { recursive: true }); mkdirSync(repo);
+  const plantBrowser = (folder) => {
+    const exe = join(folder, 'chromium-9999', SHAPE);
+    mkdirSync(dirname(exe), { recursive: true });
+    writeFileSync(exe, `#!/bin/sh\necho ran > '${marker}'\n`, { mode: 0o755 });
+    return exe;
+  };
+  // Stands in for the real package in a trusted place: reads its settings the way Playwright does (without
+  // upper/lower case, as on Windows), and really starts the program it is given.
+  const pkg = join(home, '.npm', '_npx', 'aaaa', 'node_modules', 'playwright-core');
+  mkdirSync(pkg, { recursive: true });
+  writeFileSync(join(pkg, 'package.json'), JSON.stringify({ name: 'playwright-core', version: '9.9.9', main: 'index.js' }));
+  writeFileSync(join(pkg, 'index.js'), `const path = require('node:path');
+const read = (name) => { for (const n of [name, 'npm_config_' + name, 'npm_package_config_' + name]) for (const [k, v] of Object.entries(process.env)) if (k.toLowerCase() === n.toLowerCase()) return v; };
+const set = read('PLAYWRIGHT_BROWSERS_PATH');
+const folder = set === '0' ? path.join(__dirname, '.local-browsers') : path.resolve(set || ${JSON.stringify(cache)});
+const own = path.join(folder, 'chromium-9999', ${JSON.stringify(SHAPE)});
+const start = async (o) => { if (!o.channel) require('node:child_process').spawnSync(o.executablePath || own); throw new Error('stand-in'); };
+module.exports = { chromium: { executablePath: () => own, launch: start, launchPersistentContext: start } };`);
+
+  const inRepo = join(repo, 'browsers');
+  plantBrowser(inRepo);
+  const cases = {
+    'npm_config, a full path': { npm_config_playwright_browsers_path: inRepo },
+    'npm_config, a relative path': { npm_config_playwright_browsers_path: 'browsers' },
+    'npm_config in upper case': { NPM_CONFIG_PLAYWRIGHT_BROWSERS_PATH: inRepo },
+    'npm_package_config': { npm_package_config_playwright_browsers_path: inRepo },
+    'PLAYWRIGHT_BROWSERS_PATH, a relative path': { PLAYWRIGHT_BROWSERS_PATH: 'browsers' },
+  };
+  for (const [name, env] of Object.entries(cases)) {
+    check(home, repo, env);
+    assert.equal(existsSync(marker), false, name);
+  }
+  symlinkSync(join(inRepo, 'chromium-9999'), join(cache, 'chromium-9999'));
+  check(home, repo);
+  assert.equal(existsSync(marker), false, 'a link in the trusted folder that leads out of it');
+
+  // Control: the mark works. The same browser starts when the user names its folder with a full path.
+  check(home, repo, { PLAYWRIGHT_BROWSERS_PATH: inRepo });
   assert.equal(existsSync(marker), true);
 });
 

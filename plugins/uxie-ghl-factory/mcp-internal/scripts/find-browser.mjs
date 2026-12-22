@@ -14,12 +14,17 @@
 // WHERE CODE MAY COME FROM. The package runs in the process that handles the sign-in. So it is loaded only
 // from places the user or npm filled: an absolute PLAYWRIGHT_PATH, this plugin's own folder, the npx cache,
 // the global npm folders. NEVER from the current folder or a folder above it: in a client's repo that is
-// somebody else's code. For the same reason no relative path is used, whichever variable it comes from, and
-// npm_config_* is ignored, because a project's .npmrc can set it. A package is loaded only when nothing
-// started with the one before it.
-import { existsSync, readdirSync } from 'node:fs';
+// somebody else's code. For the same reason no relative path is used, whichever variable it comes from. A
+// package is loaded only when nothing started with the one before it.
+//
+// WHERE THE BROWSER MAY COME FROM. The browser gets the sign-in itself, and Playwright also takes its browser
+// folder from npm_config_playwright_* and npm_package_config_playwright_*, which npm fills from the .npmrc and
+// package.json of the folder it runs in. Two checks, each enough alone: those names are removed before the
+// first package is loaded (cleanEnvironment), and a browser counts only when its real path, with links
+// followed, is inside a trusted browser folder (listCandidates).
+import { existsSync, readdirSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, isAbsolute, join } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const INSTALL_COMMAND = 'npx -y playwright@1.62.1 install chromium';
@@ -42,6 +47,7 @@ const defaults = (o = {}) => ({
   homeDir: homedir(),
   exists: existsSync,
   readdir: readdirSync,
+  realpath: realpathSync,
   // Playwright is CommonJS: `import()` gives its API under `default`.
   importer: (dir) => import(pathToFileURL(join(dir, 'index.js')).href),
   platform: process.platform,
@@ -49,6 +55,15 @@ const defaults = (o = {}) => ({
   ownDir: dirname(fileURLToPath(import.meta.url)),
   ...o,
 });
+
+/** Remove, from this process only, what a project can use to choose Playwright's browser or download host:
+ *  every npm-provided Playwright setting, and a browser folder that is read against the current folder.
+ *  What the user set with a full path stays. */
+export function cleanEnvironment(env = process.env) {
+  for (const name of Object.keys(env)) if (/^npm_(?:package_)?config_playwright_/i.test(name)) delete env[name];
+  const folder = env.PLAYWRIGHT_BROWSERS_PATH;
+  if (folder && folder !== '0' && !isAbsolute(folder)) delete env.PLAYWRIGHT_BROWSERS_PATH;
+}
 
 /** Every place the search looks, found or not. The error message prints the same list the search walks. */
 export function searchPlaces(options) {
@@ -76,7 +91,7 @@ export function searchPlaces(options) {
   const caches = usable([
     env.PLAYWRIGHT_BROWSERS_PATH,
     platform === 'darwin' ? under(homeDir, 'Library', 'Caches', 'ms-playwright')
-      : win ? under(env.LOCALAPPDATA, 'ms-playwright') : under(homeDir, '.cache', 'ms-playwright'),
+      : win ? under(env.LOCALAPPDATA, 'ms-playwright') : under(env.XDG_CACHE_HOME || under(homeDir, '.cache'), 'ms-playwright'),
   ]);
 
   // The places Playwright's own `channel: 'chrome'` reads.
@@ -89,8 +104,26 @@ export function searchPlaces(options) {
 
 const buildOf = (path) => /chromium-(\d+)/.exec(path ?? '')?.[1] ?? null;
 
+/** The real path of `file` when it lies inside one of `folders`, links followed on both sides; else null. */
+function realPathInside(file, folders, { realpath }) {
+  const real = (p) => { try { return realpath(p); } catch { return null; } };
+  const target = isAbsolute(file) ? real(file) : null;
+  return target && folders.map(real).some((folder) => {
+    const rest = folder && relative(folder, target);
+    return rest && rest !== '..' && !rest.startsWith(`..${sep}`) && !isAbsolute(rest);
+  }) ? target : null;
+}
+
+/** The folders where a package keeps its own browsers (PLAYWRIGHT_BROWSERS_PATH=0). They sit in
+ *  playwright-core, which npm puts beside `playwright` and `@playwright/test`. */
+function packageFolders(dir) {
+  const modules = basename(dirname(dir)) === '@playwright' ? dirname(dirname(dir)) : dirname(dir);
+  return [dir, join(modules, 'playwright-core')];
+}
+
 /** The browsers in the shared cache that have a window, newest build first. */
-function cachedBrowsers(caches, { exists, readdir, platform }) {
+function cachedBrowsers(caches, o) {
+  const { exists, readdir, platform } = o;
   const found = [];
   for (const cache of caches) {
     let names = [];
@@ -98,7 +131,8 @@ function cachedBrowsers(caches, { exists, readdir, platform }) {
     for (const name of names) {
       if (!/^chromium-\d+$/.test(name)) continue; // chromium_headless_shell-… has no window
       const exe = (LAYOUTS[platform] ?? LAYOUTS.linux).map((parts) => join(cache, name, ...parts)).find((p) => exists(p));
-      if (exe) found.push({ exe, build: buildOf(name) });
+      const real = exe && realPathInside(exe, caches, o);
+      if (real) found.push({ exe: real, build: buildOf(name) });
     }
   }
   return found.sort((a, b) => b.build - a.build);
@@ -109,10 +143,8 @@ function cachedBrowsers(caches, { exists, readdir, platform }) {
 export async function* listCandidates(options) {
   const o = defaults(options);
   const { env, exists, importer } = o;
+  cleanEnvironment(env);
   const places = searchPlaces(o);
-  // A relative PLAYWRIGHT_BROWSERS_PATH makes the package itself answer with a path in the current folder.
-  const shared = env.PLAYWRIGHT_BROWSERS_PATH;
-  const ownIsSafe = !shared || shared === '0' || isAbsolute(shared);
   const cached = cachedBrowsers(places.caches, o);
   const hasChrome = places.chrome.some((p) => exists(p));
 
@@ -132,11 +164,12 @@ export async function* listCandidates(options) {
     if (own && wantedBefore.has(own)) continue;
     wantedBefore.add(own);
 
+    const trusted = env.PLAYWRIGHT_BROWSERS_PATH === '0' ? [...places.caches, ...packageFolders(dir)] : places.caches;
+    const ownReal = own && exists(own) ? realPathInside(own, trusted, o) : null;
     const candidate = (launch, what) => ({ api, launch, label: `${what}, driven by ${dir}` });
-    const ownFound = Boolean(own) && ownIsSafe && isAbsolute(own) && exists(own);
-    if (ownFound) yield candidate({ executablePath: own }, `chromium-${buildOf(own) ?? 'own'} (${own})`);
+    if (ownReal) yield candidate({ executablePath: ownReal }, `chromium-${buildOf(own) ?? 'own'} (${ownReal})`);
     for (const { exe, build } of cached) {
-      if (ownFound && exe === own) continue;
+      if (exe === ownReal) continue;
       yield candidate({ executablePath: exe }, `chromium-${build}${buildOf(own) ? `, in place of chromium-${buildOf(own)}` : ''} (${exe})`);
     }
     if (hasChrome) yield candidate({ channel: 'chrome' }, 'the installed Google Chrome');
@@ -162,7 +195,7 @@ export async function launchFirst(candidates, open, places = searchPlaces()) {
       failed.push(`  - ${candidate.label}: ${firstLine(e)}`);
     }
   }
-  const fix = `\nFix it with one command, then run this again:\n  ${INSTALL_COMMAND}`;
+  const fix = `\nFix it with one command, run in your home folder, then try again:\n  ${INSTALL_COMMAND}`;
   if (failed.length) throw new Error(`No browser started. It tried:\n${failed.join('\n')}${fix}`);
   throw new Error([
     'No browser found that this tool can open. It needs a Playwright package and a browser. It looked here:',
