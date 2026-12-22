@@ -1418,3 +1418,51 @@ test('2026-11-18: a token from an older caller is ignored: confirm:true publishe
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(studioPublishes(log).length, 1);
 });
+
+// A write is judged by what a read shows of THIS write: the version that was sent, the names that were sent.
+const quickStudio = { state: {}, sleep: async () => {} };
+const studioCall = async (name, args, { live, write = 200, apply = true, secrets = [], lateReads = 0 }) => {
+  let project = { id: 'P1', alt_id: 'LOC', published_at: live ? '2026-01-01T00:00:00Z' : null, published_version_id: live ?? null };
+  const names = [...secrets]; let writes = 0; let late = lateReads; const old = { project, names: [...names] };
+  const call = async (method, path, body) => {
+    if (method !== 'GET') {
+      writes += 1;
+      if (apply && path.endsWith('/publish')) project = { ...project, published_at: '2026-02-02T00:00:00Z', published_version_id: body.version_id };
+      if (apply && path.endsWith('/secrets')) names.push(...Object.keys(body.secrets));
+      if (write === 'lost') throw new Error('fetch failed');
+      return { ok: write < 300, status: write, json: write < 300 ? { status: 'published', live_url: 'test.vibepreview.com' } : { message: 'no' } };
+    }
+    const stale = writes && late-- > 0;
+    if (path.includes('/secrets')) return { ok: true, status: 200, json: { secrets: (stale ? old.names : names).map((n) => ({ name: n })) } };
+    return { ok: true, status: 200, json: structuredClone(stale ? old.project : project) };
+  };
+  const r = await TOOLS.find((t) => t.name === name).handler({ locationId: 'LOC', projectId: 'P1', confirm: true, ...args }, { ...quickStudio, makeGw: () => ({ call }) });
+  return { r, writes };
+};
+
+test('publish_studio_site: version V2 over V1, accepted but not stored → not ok, and it names the version that is live', async () => {
+  for (const write of [200, 503, 'lost']) {
+    const { r, writes } = await studioCall('publish_studio_site', { versionId: 'V2' }, { live: 'V1', write, apply: false });
+    assert.equal(r.code, 'VERIFY_FAILED', `${write}: ${JSON.stringify(r)}`); assert.equal(r.data.answer, 'not-saved'); assert.equal(writes, 1);
+    if (write === 200) { assert.equal(r.data.appliedVerified, false); assert.match(r.detail, /The site serves version V1/); }
+    const yes = await studioCall('publish_studio_site', { versionId: 'V2' }, { live: 'V1', write, lateReads: write === 200 ? 2 : 0 });
+    assert.equal(yes.r.ok, true, `${write}: ${JSON.stringify(yes.r)}`); assert.equal(yes.r.data.publishedVersionId, 'V2'); assert.equal(yes.r.data.appliedVerified, true); assert.equal(yes.writes, 1);
+  }
+  const refused = await studioCall('publish_studio_site', { versionId: 'V1' }, { live: 'V1', write: 422, apply: false });
+  assert.equal(refused.r.ok, false, 'a refusal is not hidden by the version that was live before');
+});
+
+test('set_studio_secrets: a secret that the list does not show → not ok, and it is named', async () => {
+  const no = await studioCall('set_studio_secrets', { secrets: { ONE: 'a', TWO: 'b' } }, { apply: false, secrets: ['ONE'] });
+  assert.equal(no.r.code, 'VERIFY_UNCLEAR', JSON.stringify(no.r)); assert.deepEqual(no.r.data.missing, ['TWO']); assert.match(no.r.detail, /Not in the list: TWO/); assert.equal(no.r.data.nextRead.tool, 'raw_request'); assert.equal(no.writes, 1);
+  const late = await studioCall('set_studio_secrets', { secrets: { ONE: 'a' } }, { lateReads: 2 });
+  assert.equal(late.r.ok, true, JSON.stringify(late.r)); assert.deepEqual(late.r.data.missing, []);
+  assert.equal((await studioCall('set_studio_secrets', { secrets: { ONE: 'a' } }, { apply: false, secrets: ['ONE'], write: 422 })).r.ok, false);
+});
+
+test('a refused studio write is a refusal in every studio tool', async () => {
+  for (const [name, args] of [['cancel_studio_generation', { messageId: 'M1' }], ['answer_studio_question', { messageId: 'M1', answer: 'x' }], ['unpublish_studio_site', {}], ['create_studio_site', { name: 'TEST' }]]) {
+    const { r } = await studioCall(name, args, { write: 422, apply: false });
+    assert.equal(r.ok, false, `${name}: ${JSON.stringify(r)}`);
+  }
+});

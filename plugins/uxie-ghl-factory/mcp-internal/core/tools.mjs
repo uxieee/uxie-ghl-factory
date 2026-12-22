@@ -170,7 +170,7 @@ import { compileDeploymentIntent, executeDeployment, DEPLOY_PATH, CHANNELS } fro
 import { compileConvaiUpdateFromRecord } from '../../engines/ai/convai-compiler.mjs';
 import { honestWriteTool } from './honest-writes.mjs';
 import { WRITE_RULES } from './write-rules.mjs';
-import { pageReadBack, publishPageVersion } from './page-writes.mjs';
+import { builtVersion, missingSections, pageReadBack, publishPageVersion, versionsBefore } from './page-writes.mjs';
 import { funnelReadBack, nextFunnelRead, recordReads } from './funnel-writes.mjs';
 import { submitActionWarning } from './submit-action.mjs';
 import { renderableFields, blankSubmitWarning, addressGroup, carries } from './form-fields.mjs';
@@ -2095,6 +2095,8 @@ const messagesUnlessCancelled = async (history, projectId, messageId) => {
 const cancelledTurn = (messageId) => ({ messageId, versionId: null, buildStatus: 'cancelled', summary: null,
   note: 'This turn was cancelled (cancelledByUser). It minted no version; start a new turn with generate_studio_site.' });
 
+// StudioApi hands a refusal back as an answer: a 422 must not go on to the read-back, which can show an older success.
+const studioRefusal = (res) => (res?.ok === false ? fromHttp(res.status, res.json) : null);
 const studioDeps = (args, deps) => {
   const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
   const api = new StudioApi({ gw, loc: args.locationId });
@@ -2362,6 +2364,8 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const recordPath = `/funnels/page/${encodeURIComponent(args.pageId)}`;
   let landed = null;
   // null: the write is saved, go on. Else the failure to return. A write without an answer that no read can show has readBack: null.
+  // These ops add something: a second send while the reads are old puts it on the page twice.
+  const adds = report.some((r) => ['append-section', 'insert', 'clone', 'append-popup'].includes(r.op));
   const settleWrite = async (write, { readBack: options, next, note, ...text }) => {
     if (!write.threw && write.value.ok) return null;
     const judged = options || !isUncertainWrite(write) ? await afterUncertainWrite({ write, readBack: { ...options, ...waits() } })
@@ -2399,10 +2403,11 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
       note: 'nothing was written: the page-record SEO write was refused, so the autosave was not sent' });
     if (failure) return failure;
   }
+  const earlier = args.publish === true ? await versionsBefore({ gw, args }) : null;
   const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
     { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.write : keepMeta }));
   const draftFailure = await settleWrite(saveCall, {
-    what: 'the page draft', readBack: report.length ? draftReadBack : null,
+    what: 'the page draft', adds, readBack: report.length ? draftReadBack : null,
     next: report.length ? rawRead(pageUrl) : { tool: 'get_funnel', args: { locationId: args.locationId, funnelId: args.funnelId, view: 'versions', pageId: args.pageId } },
     seen: report.length ? '' : 'The time of the newest draft version shows whether it was saved.',
     note: seo ? 'the SEO values are on the page record, but the page draft was refused' : 'nothing was written: the page draft was refused' });
@@ -2433,22 +2438,20 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   if (worst) {
     const done = parts.find((p) => p.result.answer === 'saved');
     const wrong = open.flatMap((p) => p.wrong);
-    return withFailureData(readBackFailure(worst.result, { what: open.map((p) => p.what).join(' and '), next: worst.next,
+    return withFailureData(readBackFailure(worst.result, { what: open.map((p) => p.what).join(' and '), next: worst.next, adds: adds && draftResult.answer !== 'saved',
       seen: [wrong.length ? `Not as sent: ${wrong.join(', ')}.` : '', done ? `But ${done.what} is saved.` : ''].filter(Boolean).join(' '),
       again: done ? `Send only ${worst.what} again.` : 'You can send the same call again.' }), out);
   }
   if (args.publish === true) {
     // The public page serves the published VERSION — content and SEO alike (corpus funnels/40-rules
     // silent-failures rule 31) — so an edit reaches visitors only when the version this autosave minted
-    // is published. Pick it by TIMESTAMP, never by array position (a live row is appended at the end).
+    // is published (page-writes.mjs builtVersion: never by its place in the list, a live row is appended at the end).
     if (typeof gw.uid !== 'string' || gw.uid.trim() === '') return withFailureData(fail(CODES.VALIDATION_FAILED, 'the edit is saved, but this credential carries no user id and publish-version requires one', 'Publish from the builder.'), out);
-    const vres = await gw.call('GET', `/funnels/builder/get-versions?pageId=${encodeURIComponent(args.pageId)}`);
-    const rows = Array.isArray(vres.json) ? vres.json : [];
-    const newest = rows.filter((v) => v.pageType === 'draft').sort((a, b) => (b.updated_at?._seconds ?? 0) - (a.updated_at?._seconds ?? 0))[0] ?? null;
-    if (!newest?.version_id) return withFailureData(fail(CODES.ENGINE_ABORT, 'the edit is saved but no draft version was found to publish', 'Publish from the builder.'), out);
-    const pub = await publishPageVersion({ gw, args, versionId: newest.version_id, rows, waits, send: safeGatewayCall });
+    const built = await builtVersion({ gw, args, saved: saveCall.value?.json, earlier, waits });
+    if (built.failure) return withFailureData(built.failure, { ...out, ...built.failure.data });
+    const pub = await publishPageVersion({ gw, args, versionId: built.versionId, rows: built.rows, waits, send: safeGatewayCall });
     if (pub.failure) return withFailureData(pub.failure, { ...out, ...pub.failure.data });
-    Object.assign(out, pub.landed ?? {}, { published: { versionId: newest.version_id, pageType: pub.published.pageType, verified: true } });
+    Object.assign(out, pub.landed ?? {}, { published: { versionId: built.versionId, pageType: pub.published.pageType, verified: true } });
   }
   return ok(decoratePageResult(out, pageData));
 }
@@ -11216,6 +11219,7 @@ export const TOOLS = [
     handler: async (args, deps) => guard(async () => {
       const { api } = studioDeps(args, deps);
       const res = await api.createProject({ name: args.name, description: args.description ?? '' });
+      const refused = studioRefusal(res); if (refused) return refused;
       const project = res.json?.project ?? {};
       // Accepted is not applied: read the project back on a SEPARATE request and report what is actually stored. A failed read-back is reported, never hidden, and never throws away the create.
       let readBack = null;
@@ -11381,6 +11385,7 @@ export const TOOLS = [
         sessionId: sessionFor(deps.state, args.projectId),
         questionMessageId: args.questionMessageId, loc: args.locationId });
       const res = await api.chat(args.projectId, body);
+      const refused = studioRefusal(res); if (refused) return refused;
       return ok({ status: res.status, messageId: res.json?.message_id ?? null,
         answerType: body.answer_type ?? 'plain',
         note: 'A plain answer resumes on the SAME message id. A 409 means this question was already answered.' });
@@ -11400,6 +11405,7 @@ export const TOOLS = [
       const { error } = await assertProjectLocation(api, args.projectId, args.locationId);
       if (error) return error;
       const res = await api.cancelChat(args.projectId, args.messageId);
+      const refused = studioRefusal(res); if (refused) return refused;
       return ok({ status: res.json?.status ?? res.status,
         note: 'A cancelled turn is stored with cancelledByUser:true and mints NO version.' });
     }, args),
@@ -11419,12 +11425,21 @@ export const TOOLS = [
       const { api } = studioDeps(args, deps);
       const { error } = await assertProjectLocation(api, args.projectId, args.locationId);
       if (error) return error;
-      await api.putSecrets(args.projectId, args.secrets);
-      const back = (await api.getSecrets(args.projectId)).json ?? {};
-      const names = (back.secrets ?? []).map((s) => s.name);
-      const missing = Object.keys(args.secrets).filter((k) => !names.includes(k));
-      return ok({ names, missing,
-        note: missing.length ? 'Some keys did not appear on read-back.' : 'All keys present. Values are never returned.' });
+      const refused = studioRefusal(await api.putSecrets(args.projectId, args.secrets)); if (refused) return refused;
+      let names = [];
+      const missing = () => Object.keys(args.secrets).filter((k) => !names.includes(k));
+      const back = await readBack({ ...readBackWaits(deps)(), saved: () => missing().length === 0, read: async () => {
+        const r = await api.getSecrets(args.projectId);
+        if (!r.ok || !Array.isArray(r.json?.secrets)) throw readFailed(r);
+        names = r.json.secrets.map((s) => s.name);
+        return names;
+      } });
+      if (back.answer !== 'saved') {
+        const next = { tool: 'raw_request', args: { locationId: args.locationId, method: 'GET', path: `/vibe-ai/projects/${encodeURIComponent(args.projectId)}/secrets?alt_id=${encodeURIComponent(args.locationId)}&alt_type=location` } };
+        return withFailureData(readBackFailure({ ...back, answer: 'unclear' }, { what: 'every secret', next, seen: names.length || !back.error ? `Not in the list: ${missing().join(', ')}.` : '' }),
+          { names, missing: missing(), ...readBackData({ ...back, answer: 'unclear' }, next) });
+      }
+      return ok({ names, missing: [], note: 'All keys present. Values are never returned.' });
     }, args),
   },
   {
@@ -11453,12 +11468,24 @@ export const TOOLS = [
       // first, so the result can say what it replaced.
       const before = (await api.getProject(args.projectId)).json ?? {};
       const res = await api.publish(args.projectId, args.versionId);
-      const back = (await api.getProject(args.projectId)).json ?? {};
-      return ok({ status: res.json?.status, liveUrl: res.json?.live_url,
-        publishedAt: back.published_at, publishedVersionId: back.published_version_id,
+      const refused = studioRefusal(res); if (refused) return refused;
+      // A site that was live before is live after a publish that did not land too: only THIS version proves it.
+      const live = (p) => ({ at: p?.published_at ?? null, version: p?.published_version_id ?? null });
+      const back = await readBack({ ...readBackWaits(deps)(), before: live(before), saved: (v) => Boolean(v.at) && String(v.version) === String(args.versionId), read: async () => {
+        const r = await api.getProject(args.projectId);
+        if (!r.ok || !r.json) throw readFailed(r);
+        return live(r.json);
+      } });
+      const data = { status: res.json?.status, liveUrl: res.json?.live_url,
+        publishedAt: back.value?.at, publishedVersionId: back.value?.version,
         previouslyPublished: before.published_at ?? null, previouslyPublishedVersionId: before.published_version_id ?? null,
-        appliedVerified: Boolean(back.published_at),
-        note: 'liveUrl is keyed on the SLUG. Read-back is from the project, not the journal.' });
+        appliedVerified: back.answer === 'saved',
+        note: 'liveUrl is keyed on the SLUG. Read-back is from the project, not the journal.' };
+      if (back.answer !== 'saved') {
+        const next = { tool: 'get_studio_site', args: { locationId: args.locationId, projectId: args.projectId } };
+        return withFailureData(readBackFailure(back, { what: `the publish of version ${args.versionId}`, next, seen: !back.value ? '' : back.value.at ? `The site serves version ${back.value.version}.` : 'The site is not published.' }), { ...data, ...readBackData(back, next) });
+      }
+      return ok(data);
     }, args),
   },
   {
@@ -11480,6 +11507,7 @@ export const TOOLS = [
       const { error } = await assertProjectLocation(api, args.projectId, args.locationId);
       if (error) return error;
       const res = await api.unpublish(args.projectId);
+      const refused = studioRefusal(res); if (refused) return refused;
       const back = (await api.getProject(args.projectId)).json ?? {};
       return ok({ status: res.json?.status,
         publishedAt: back.published_at, publishedVersionId: back.published_version_id,
@@ -14058,12 +14086,14 @@ export const TOOLS = [
       const waits = readBackWaits(deps);
       const pageDataPath = `/funnels/builder/page/data?pageId=${encodeURIComponent(args.pageId)}`;
       const nextPageRead = { tool: 'raw_request', args: { locationId: args.locationId, method: 'GET', path: pageDataPath } };
+      const earlier = args.publish === true ? await versionsBefore({ gw, args }) : null;
       const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
         { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...(recMeta?.ok ? { meta: seoMeta(recMeta.json?.meta ?? {}, {}) } : {}) }));
+      const storedPage = { read: () => gw.call('GET', pageDataPath), pageData, before: (storedRes.ok && storedRes.json) || {} };
       // What HighLevel answered to a write that a read then showed as saved.
       let landed = null;
       if (saveCall.threw || !saveCall.value.ok) {
-        const options = pageReadBack({ read: () => gw.call('GET', pageDataPath), pageData, before: (storedRes.ok && storedRes.json) || {} });
+        const options = pageReadBack({ ...storedPage });
         const judged = await afterUncertainWrite({ write: saveCall, readBack: { ...options, ...waits() } });
         if (judged.answer === null) return saveCall.threw ? saveCall.failure : fromHttp(saveCall.value.status, saveCall.value.json);
         if (judged.answer !== 'saved') {
@@ -14077,16 +14107,14 @@ export const TOOLS = [
       // The page-data read LAGS the write: a reader seconds after a landed autosave was measured
       // seeing `sections: 0`, and a re-read moments later showed the section. So re-read with backoff
       // before calling anything missing — a landed write must never be reported as failed.
+      // A full build gives its sections the same ids each time, so the content is compared, not only the ids.
       const wantIds = pageData.sections.map((s) => s.id);
-      const settledRead = await readBack({ ...waits(), before: ((storedRes.ok && storedRes.json?.sections) || []).map((s) => s.id),
-        saved: (ids) => wantIds.every((id) => ids.includes(id)),
-        read: async () => {
-          const r = await gw.call('GET', pageDataPath);
-          if (!r.ok) throw readFailed(r);
-          return (r.json?.sections ?? []).map((s) => s.id);
-        } });
-      const storedIds = settledRead.value ?? [];
-      const missing = wantIds.filter((id) => !storedIds.includes(id));
+      const readPage = pageReadBack({ ...storedPage, accepted: true });
+      const settledRead = await readBack({ ...waits(), ...readPage });
+      const stored = settledRead.answer === 'saved';
+      const storedIds = (settledRead.value?.sections ?? []).map((s) => s.id);
+      const missing = missingSections(pageData, settledRead.value);
+      const notStored = () => (missing.length ? `${missing.length} of ${wantIds.length} section(s) do not read back.` : 'The page still reads as it was before.');
 
       // THE PUBLISH STATE IS REPORTED ON EVERY RUN, published or not — because the trap here is
       // invisible until it has already cost you. The public renderer serves the newest `live`
@@ -14108,21 +14136,21 @@ export const TOOLS = [
       // on. Separately and always: a freshly published `live` row is APPENDED AT THE END, so
       // `rows[rows.length - 1]` is very often the version that is ALREADY live — publish that and
       // three publishes in a row change nothing, which reads exactly like "the write did not land".
-      // This handler is safe because it publishes `versions[0]` immediately after its own autosave,
-      // which is that autosave's draft. Anything picking a target in another flow must sort on
-      // `updated_at._seconds` — a Firestore object, so sorting it as a string silently does nothing.
-      let versions = [];
-      const vres = await gw.call('GET', `/funnels/builder/get-versions?pageId=${encodeURIComponent(args.pageId)}`);
-      if (Array.isArray(vres.json)) versions = vres.json;
-      const newest = versions[0] ?? null;
+      // So the version to publish is not taken by its place: it is the one that THIS save made (builtVersion).
+      const built = args.publish === true && stored ? await builtVersion({ gw, args, saved: saveCall.value?.json, earlier, waits }) : null;
+      let versions = built?.rows ?? [];
+      if (!built) {
+        const vres = await gw.call('GET', `/funnels/builder/get-versions?pageId=${encodeURIComponent(args.pageId)}`);
+        if (Array.isArray(vres.json)) versions = vres.json;
+      }
       // fn-4 (2026-11-08): one function (core/page-publish-state.mjs). Recomputed after a verified publish, below.
       let publishState = publishStateOf(versions);
 
       let published = null;
       if (args.publish === true) {
-        if (missing.length) {
+        if (!stored) {
           return withFailureData(
-            readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `${missing.length} of ${wantIds.length} section(s) do not read back, so it was NOT published (a publish pins the public page to this version).` }),
+            readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `${notStored()} So it was NOT published (a publish pins the public page to this version).` }),
             { readBack: { sections: storedIds.length, missingSections: missing }, publishState, ...readBackData(settledRead, nextPageRead) },
           );
         }
@@ -14136,21 +14164,13 @@ export const TOOLS = [
             { publishState },
           );
         }
-        const target = newest;
-        if (!target?.version_id) {
-          return withFailureData(
-            fail(CODES.ENGINE_ABORT,
-              'the version list came back without a usable version_id, so nothing was published',
-              'The draft IS saved. Read GET /funnels/builder/get-versions?pageId= and publish by hand.'),
-            { publishState, versionsSeen: versions.length },
-          );
-        }
-        const pub = await publishPageVersion({ gw, args, versionId: target.version_id, rows: versions, waits, send: safeGatewayCall });
+        if (built.failure) return withFailureData(built.failure, { publishState, versionsSeen: versions.length, ...built.failure.data });
+        const pub = await publishPageVersion({ gw, args, versionId: built.versionId, rows: versions, waits, send: safeGatewayCall });
         if (pub.failure) return withFailureData(pub.failure, { publishState, ...pub.failure.data });
         published = pub.published;
         landed = pub.landed ?? landed;
         // fn-4 (QA, fn-3r): the state the result reports is the one AFTER this publish, read back on its own request.
-        publishState = publishStateOf(pub.rows, { justPublished: target.version_id });
+        publishState = publishStateOf(pub.rows, { justPublished: built.versionId });
       }
 
       let render = null;
@@ -14184,7 +14204,7 @@ export const TOOLS = [
         ...(landed ? { answer: 'saved', ...landed } : {}),
         ...preview,
         readBack: { sections: storedIds.length, missingSections: missing, attempts: settledRead.reads },
-        stored: missing.length === 0,
+        stored,
         // fn-7: what this full build kept from the stored page (only fields with content), and the popups it replaced.
         kept: keep.kept,
         ...(keep.kept.length ? { keptNote: keptNoteOf(keep.kept) } : {}),
@@ -14196,8 +14216,8 @@ export const TOOLS = [
           ? { warning: `This page is pinned to a published version with ${publishState.draftsSincePublish} draft(s) stacked behind it. This write is NOT visible at the public URL until the page is published again.` }
           : {}),
       }, pageData, { customCss: args.pageStyles });
-      if (missing.length) {
-        return withFailureData(readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `HighLevel accepted the save, but ${missing.length} of ${wantIds.length} section(s) do not read back.` }),
+      if (!stored) {
+        return withFailureData(readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `HighLevel accepted the save, but: ${notStored()}` }),
           { ...result, ...readBackData(settledRead, nextPageRead) });
       }
       return ok(result);

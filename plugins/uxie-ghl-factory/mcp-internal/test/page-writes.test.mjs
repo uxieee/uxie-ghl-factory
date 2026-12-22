@@ -15,21 +15,26 @@ const v = (id, pageType, secs) => ({ version_id: id, pageType, updated_at: { _se
 /**
  * A page with its versions. save / publish: how HighLevel answers that write: 'ok', '503' or 'lost' (saved all the same),
  * '503 unsaved', '422'. failReads: a part of the path of the reads that fail after the first write.
- * lateLive: so many version reads after the publish still show the draft.
+ * lateLive: so many version reads after the publish still show the draft. lateList: so many version reads after the save are old.
+ * file: the save and the version list name the file of the page. other: another person saves the page at the same time.
  */
-function page({ stored, save = 'ok', publish = 'ok', failReads = null, lateLive = 0 } = {}) {
+function page({ stored, save = 'ok', publish = 'ok', failReads = null, lateLive = 0, lateList = 0, file = true, other = false } = {}) {
   let data = stored ?? { sections: [], popupsList: [] };
   const versions = [v('v1', 'draft', 100)];
+  let oldList = null;
+  const fileOf = (id) => `funnel/F1/page/P1/page-data-${id}`;
   const calls = [];
   const answer = (how) => {
     if (how === 'lost') throw new Error('socket hang up');
-    return how.startsWith('503') ? { ok: false, status: 503, json: { message: 'upstream' } } : how === '422' ? { ok: false, status: 422, json: { message: 'no' } } : { ok: true, status: 201, json: { status: true } };
+    return how.startsWith('503') ? { ok: false, status: 503, json: { message: 'upstream' } } : how === '422' ? { ok: false, status: 422, json: { message: 'no' } } : { ok: true, status: 201, json: { status: true, ...(file ? { pageDataUrl: fileOf(versions[0].version_id) } : {}) } };
   };
   const gw = { uid: 'USER1', call: async (method, path, body) => {
     calls.push({ method, path, body });
     if (method === 'GET' && failReads && calls.some((c) => c.method === 'POST') && path.includes(failReads)) return { ok: false, status: 502, json: {} };
     if (path.startsWith('/funnels/builder/autosave/')) {
-      if (save !== '503 unsaved' && save !== '422') { data = structuredClone(body.pageData); versions.unshift(v(`v${versions.length + 1}`, 'draft', 100 * (versions.length + 1))); }
+      if (lateList) oldList = structuredClone(versions);
+      if (other) versions.unshift(v('vOther', 'draft', 999));
+      if (!['503 unsaved', '422', 'ok unsaved'].includes(save)) { data = structuredClone(body.pageData); versions.unshift(v(`v${versions.length + 1}`, 'draft', 100 * (versions.length + 1))); }
       return answer(save);
     }
     if (path === '/funnels/builder/publish-version') {
@@ -41,7 +46,8 @@ function page({ stored, save = 'ok', publish = 'ok', failReads = null, lateLive 
     if (path.startsWith('/funnels/builder/page/data')) return { ok: true, status: 200, json: structuredClone(data) };
     if (path.startsWith('/funnels/builder/get-versions')) {
       for (const x of versions) if (x.goesLive && --x.goesLive === 0) x.pageType = 'live';
-      return { ok: true, status: 200, json: versions.map(({ goesLive, ...x }) => structuredClone(x)) };
+      const list = oldList && lateList-- > 0 ? oldList : versions;
+      return { ok: true, status: 200, json: list.map(({ goesLive, ...x }) => structuredClone({ ...x, ...(file ? { page_download_path: fileOf(x.version_id) } : {}) })) };
     }
     return { ok: true, status: 200, json: {} };
   } };
@@ -99,6 +105,25 @@ test('an accepted draft save that no read shows is not ok', async () => {
   assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r).slice(0, 600)); assert.equal(r.data.stored, false);
 });
 
+test('a full build: accepted, but the page still holds the old text → not ok, not stored, nothing published', async () => {
+  for (const publish of [false, true]) {
+    const p = page({ stored: await built(section('Old')), save: 'ok unsaved' });
+    const r = await run(p, { sections: [section('New')], publish });
+    assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r).slice(0, 600)); assert.equal(r.data.answer, 'not-saved'); assert.match(r.detail, /The page still reads as it was before/);
+    if (!publish) assert.equal(r.data.stored, false);
+    assert.equal(posts(p, 'publish-version'), 0); assert.equal(posts(p, 'autosave'), 1);
+  }
+});
+
+test('a full build: accepted, and the page is as sent already, or changed into another form of it → ok', async () => {
+  const same = page({ stored: await built(section('New')), save: 'ok unsaved' });
+  const r = await run(same, { sections: [section('New')] });
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.equal(r.data.stored, true);
+  const p = page({ stored: await built(section('Old')) }); const inner = p.gw.call;
+  p.gw.call = async (m, path, b) => { const x = await inner(m, path, b); if (path.startsWith('/funnels/builder/page/data') && posts(p, 'autosave')) x.json.sections[0].elements[0].extra.addedByHighLevel = 1, x.json.sections[0].general = { changed: true }; return x; };
+  assert.equal((await run(p, { sections: [section('New')] })).ok, true);
+});
+
 // The publish is the same step in both modes.
 const MODES = { 'a full build': { sections: [section('New')] }, 'an edit': { stepName: 'Step', edits: [{ op: 'page', customCss: '.a{color:red}' }] } };
 for (const [name, args] of Object.entries(MODES)) {
@@ -109,6 +134,25 @@ for (const [name, args] of Object.entries(MODES)) {
       assert.equal(r.ok, true, JSON.stringify(r).slice(0, 700)); assert.equal(r.data.published.verified, true); assert.equal(r.data.writeAnswer, publish === 'lost' ? 'no answer' : 503);
       assert.equal(posts(p, 'publish-version'), 1);
     }
+  });
+  test(`${name} with publish: the version list is old, or another person saved too → only the version of this save is published`, async () => {
+    for (const opts of [{ lateList: 1 }, { lateList: 3 }, { lateList: 2, file: false }, { other: true }, { save: '503', lateList: 1 }]) {
+      const { p, r } = await go(opts);
+      assert.equal(r.ok, true, `${JSON.stringify(opts)}: ${JSON.stringify(r).slice(0, 700)}`);
+      const sent = p.calls.filter((c) => c.path === '/funnels/builder/publish-version').map((c) => c.body.versionId);
+      assert.deepEqual(sent, [opts.other ? 'v3' : 'v2'], JSON.stringify(opts)); assert.equal(r.data.published.versionId, sent[0]);
+    }
+  });
+  test(`${name} with publish: the version of this save is not known → nothing is published, and the draft is named as saved`, async () => {
+    for (const [opts, why] of [[{ lateList: 99 }, /does not show the version of this save yet/], [{ lateList: 99, file: false }, /does not show the version/], [{ other: true, file: false }, /more than one new version/], [{ failReads: 'get-versions' }, /could not be read/]]) {
+      const { p, r } = await go(opts);
+      assert.equal(r.code, 'VERIFY_UNCLEAR', `${JSON.stringify(opts)}: ${JSON.stringify(r).slice(0, 700)}`); assert.match(r.detail, /^The draft IS saved, but nothing was published: /); assert.match(r.detail, why);
+      assert.match(r.remediation, /^Read first: get_funnel \{.*"view":"versions".*\}\. Do not send the page again\. Publish the version of this save/); assert.equal(posts(p, 'publish-version'), 0); assert.equal(r.data.nextRead.tool, 'get_funnel');
+    }
+    const p = page({ stored: await built(section('Old')), save: '503' }); const inner = p.gw.call;   // no list from before, and no answer that names the file
+    p.gw.call = async (m, path, b) => (path.includes('get-versions') && !posts(p, 'autosave') ? { ok: false, status: 502, json: {} } : inner(m, path, b));
+    const r = await run(p, { ...args, publish: true });
+    assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r).slice(0, 500)); assert.equal(posts(p, 'publish-version'), 0);
   });
   test(`${name} with publish: 503 and the version stays a draft → VERIFY_FAILED that says the draft is saved`, async () => {
     const { p, r } = await go({ publish: '503 unsaved' });
@@ -129,3 +173,16 @@ for (const [name, args] of Object.entries(MODES)) {
     assert.equal(late.r.ok, true, JSON.stringify(late.r).slice(0, 700)); assert.equal(late.r.data.published.verified, true);
   });
 }
+
+test('an edit that adds something: 503 or accepted, and not in the page → one more read before it is sent again', async () => {
+  const adds = { 'append-section': { op: 'append-section', section: section('More') }, clone: { op: 'clone', nodeId: 'ID' }, insert: { op: 'insert', parentId: 'COL', element: { meta: 'heading', html: 'More' } }, 'append-popup': { op: 'append-popup', popup: { name: 'P', columns: [{ elements: [{ meta: 'heading', html: 'Hi' }] }] } } };
+  const sets = { set: { op: 'set', nodeId: 'ID', extra: { text: { value: 'x' } } }, page: { op: 'page', customCss: '.a{color:red}' } };
+  for (const save of ['503 unsaved', 'ok unsaved']) for (const [name, edit] of Object.entries({ ...adds, ...sets })) {
+    const stored = await built(section('Old')); const nodes = stored.sections[0].elements;
+    const real = { ID: nodes.find((n) => n.meta === 'heading').id, COL: nodes.find((n) => n.meta === 'col').id };
+    const p = page({ stored, save });
+    const r = await run(p, { stepName: 'Step', edits: [JSON.parse(JSON.stringify(edit).replace(/"(ID|COL)"/g, (_, k) => `"${real[k]}"`))] });
+    assert.equal(r.code, 'VERIFY_FAILED', `${save} ${name}: ${JSON.stringify(r).slice(0, 600)}`); assert.equal(posts(p, 'autosave'), 1);
+    if (name in adds) assert.match(r.remediation, /Directly before you send it again, read once more: raw_request \{/, name); else assert.match(r.remediation, /^You can send the same call again/, name);
+  }
+});

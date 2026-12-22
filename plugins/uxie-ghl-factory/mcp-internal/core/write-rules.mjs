@@ -177,7 +177,7 @@ export const WRITE_RULES = {
   cancel_studio_generation: { next: at('get_studio_generation_status', 'projectId', 'messageId'), noRead: pendingStudio },
   set_studio_secrets: { next: raw((a) => `/vibe-ai/projects/${e(a.projectId)}/secrets?alt_id=${e(a.locationId)}&alt_type=location`), noRead: 'HighLevel shows the names of the secrets, never their values' },
   publish_studio_site: { next: at('get_studio_site', 'projectId'),
-    writes: [changed({ on: 'POST /vibe-ai/projects/{projectId}/publish', again: '/vibe-ai/projects/{projectId}', saved: (v, _, before) => Boolean(v?.published_at) && v.published_at !== before?.published_at })] },
+    writes: [changed({ on: 'POST /vibe-ai/projects/{projectId}/publish', again: '/vibe-ai/projects/{projectId}', saved: (v, { body }) => Boolean(v?.published_at) && String(v.published_version_id) === String(body.version_id) })] },
   unpublish_studio_site: { next: at('get_studio_site', 'projectId'),
     writes: [changed({ on: 'POST /vibe-ai/projects/{projectId}/unpublish', again: '/vibe-ai/projects/{projectId}', saved: (v) => v?.published_at === null })] },
 
