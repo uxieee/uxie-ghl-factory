@@ -21,7 +21,7 @@ import { coerceDefault } from './action-schema.mjs';
 import { enforceTemplates } from './enforce.mjs';
 import { checkStepRefs, resolveAuthoredStepRefs } from './graph-refs.mjs';
 import { applyUiDefaults } from './ui-defaults.mjs';
-import { checkIfElseVocab } from './ifelse-vocab.mjs';
+import { enforceConditions } from './condition-check.mjs';
 import { checkMergeTags } from './merge-tags.mjs';
 import { gotoLoops } from './goto-loops.mjs';
 import { storedLayerIds, frozenTemplates, overlayStored } from './stored.mjs';
@@ -3746,9 +3746,9 @@ export function compile(ir, ctx) {
         ctx.warn(`custom_code '${t.name ?? t.id}': attributes.output is ${out === undefined ? 'missing' : 'empty'} — the builder requires a successful "Run test" (POST /custom-code/run-test) and will show an error on this step until one is run in the UI`);
     }
   }
-  // if/else conditions against the picker's vocabulary (ifelse-vocab.mjs) — GHL has NO validator
-  // for if/else; a wrong subtype/operator saves clean and matches wrongly at runtime
-  checkIfElseVocab(templates, ctx?.catalog, ctx);
+  // If/Else and Router conditions (condition-check.mjs) — GHL has NO validator for them; a wrong field, operator, step
+  // number, custom-value key or list saves clean and matches wrongly at runtime
+  enforceConditions(templates, ctx, frozenT);
   // merge tags: unknown key in a CLOSED namespace / unbalanced braces → advisory (merge-tags.mjs)
   checkMergeTags(templates, ctx?.catalog, ctx);
   // step-output references ({{custom_webhook.N.*}}, {{chatgpt.N.*}}, …): does the producer exist,

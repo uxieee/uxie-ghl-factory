@@ -17,6 +17,7 @@ import {
 } from './edit.mjs';
 import { compile, buildTrigger } from './compiler.mjs';
 import { checkStepOutputRefs } from './step-outputs.mjs';
+import { enforceEditConditions } from './condition-check.mjs';
 import { resolveIR, isIdBearingFilter, plausibleGhlId } from './resolve.mjs';
 import { walkNodes, IRError } from './ir.mjs';
 import { STICKY_OPS } from './sticky-notes.mjs';
@@ -1072,5 +1073,7 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
   }
   // w6d-8 (bl-893): the step-output lint runs once, on the final whole-workflow templates (after renumbering), for the steps this edit touched.
   if (ctx) checkStepOutputRefs(tpls, ctx, { onlyIds: new Set([...norm.createdSteps, ...norm.modifiedSteps]) });
+  // Conditions, on the same final document: deleting or adding a step can move the number that an untouched If/Else reads.
+  if (ctx) enforceEditConditions(tpls, templates, ctx);
   return { templates: tpls, diff: norm, opRefs, opResults };
 }

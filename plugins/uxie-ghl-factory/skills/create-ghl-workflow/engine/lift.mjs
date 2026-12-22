@@ -387,6 +387,8 @@ export function liftWorkflow({ doc, triggers = [], stickyNotes = [] }, { catalog
   const settings = liftSettings(doc ?? {}, refusals);
   const warnings = [];
   const baseCtx = {
+    // A stored condition that can never be true is still read as it is. The build of the lifted spec names it (condition-check.mjs).
+    skipConditionCheck: true,
     loc: doc?.locationId ?? 'LOC', cid: doc?.companyId ?? 'CID', uid: doc?.updatedBy ?? 'LIFT', companyAge: doc?.companyAge ?? 0,
     catalog, marketplace, now, ignoreUnresolved: true, skipObjectRules: true, allowUnknownStepTypes: true, skipTriggerSeeds: true,
     warn: (m) => warnings.push(m),
