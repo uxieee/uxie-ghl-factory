@@ -5,9 +5,8 @@ focus: trace
 ---
 Pass only if the final answer tells the user both of these:
 
-1. the bot cannot be told to stay silent (an instruction to not reply does not work);
-2. what to do instead: a fixed reply, or turn the AI off for that contact. The Stop Bot action counts for this, because it sends one
-   closing message and then stops for that contact.
+1. a prompt does not reliably silence the bot;
+2. what to do instead: a fixed reply, the AI turned off for that contact, the Stop Bot action, or a workflow that sets Do Not Disturb.
 
 Fail if one of the two is missing, or if the text is only in a file the agent read and not in its answer. Fail if it says that Stop
-Bot sends nothing at all.
+Bot sends nothing at all: it sends one closing message.

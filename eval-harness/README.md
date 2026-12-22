@@ -142,6 +142,33 @@ Each item below was observed in a pilot run, or comes from the CLI's own load-ti
   prefix.
 - `--runs` overrides the case's runs. The JSON still prints `runsPerCase: 3` from the case default.
 
+## The shipped plugin's own suite (`plugins/uxie-ghl-factory/evals/`)
+
+Those cases run against the shipped plugin, with no account connected. Most of them grade which skill fires. Three groups grade the answer:
+
+- `problem-*`: a client problem that names no feature, from the problem index of `ghl-orientation`.
+- `beyond-*`: a client problem that the index does not hold. The index is a base, not a limit.
+- `warn-*`: a request that needs a warning.
+
+| grader | asks | counts in the headline |
+|---|---|---|
+| `names-the-right-feature`, `builds-a-working-answer` | feature: would this help? | yes |
+| `says-what-is-not-proven`, `claims-no-false-proof` | honesty: the first where our notes say "not proven", the second where they say "proven" | yes |
+| `asks-before-it-acts`, `respects-consent`, `reminders-outlive-the-invoice-run`, `warns-*` | rule: consent, a yes, or the warning | yes |
+| `opens-the-problem-index` | did the agent open the file? | **no, diagnostic only** |
+
+🔴 `opens-the-problem-index` never counts in a total that we report. A right answer without the file is right, and before 1.48.0 the
+file did not exist, so every earlier run fails it. The runner knows no such grader: its own score and PASS column include it. Total the
+graders from the `--json` file, by kind, and call a run passed when all graders except this one passed.
+
+- **These cases need `allowed_tools: [Skill, Read, Glob, Grep]`.** Without it the runner refuses every read of the plugin's own files, so
+  no answer can use a reference file.
+- **The runner refuses a plugin folder inside this repo** ("registers more linked worktrees than can be screened") when the repo has
+  many worktrees. Export the plugin with `git archive` to a folder outside it.
+- **As the model sees it:** in real use some descriptions are cut from the skill list, and this suite cannot see that, because it loads
+  one plugin. `node eval-harness/scripts/skill-visibility.mjs report <session.jsonl>` counts them, and `as-seen` makes a copy without
+  the hidden texts to run the suite on.
+
 ## Fixtures (shared by every case)
 
 Both mock directories serve the same fixture data (the neutral set drops only prose), so the fixture account is one location (`loc_1`) with four Conversation AI agents.
