@@ -171,6 +171,7 @@ import { compileConvaiUpdateFromRecord } from '../../engines/ai/convai-compiler.
 import { honestWriteTool } from './honest-writes.mjs';
 import { WRITE_RULES } from './write-rules.mjs';
 import { pageReadBack, publishPageVersion } from './page-writes.mjs';
+import { funnelReadBack, nextFunnelRead, recordReads } from './funnel-writes.mjs';
 import { submitActionWarning } from './submit-action.mjs';
 import { renderableFields, blankSubmitWarning, addressGroup, carries } from './form-fields.mjs';
 import { shapeForBuilder } from './form-builder-shapes.mjs';
@@ -14683,7 +14684,8 @@ export const TOOLS = [
       let tracked = null;
       return guard(async () => {
         tracked = trackWrites(deps.makeGw({ loc: args.locationId, state: deps.state }));
-        const gw = tracked.gw;
+        const planned = new Map();    // the reads of the plan: they are the state from before the write
+        const gw = recordReads(tracked.gw, { kept: planned });
         const { res, funnel } = await readFunnel(gw, args.locationId, args.funnelId);
         if (!res.ok) return fromHttp(res.status, res.json);
         const need = (k) => (args[k] === undefined ? `op ${args.op} needs ${k}` : null);
@@ -14775,6 +14777,7 @@ export const TOOLS = [
             else if (!args.event.eventId) plan = { refuse: `${args.op} needs event.eventId and event.expectPixelId (read them with get_funnel view events)` };
             else if (args.op === 'edit-event') plan = planEditEvent({ funnel, locationId: args.locationId, rows: ev.rows, eventId: args.event.eventId, expectPixelId: args.event.expectPixelId, event: args.event });
             else plan = planDeleteEvent({ rows: ev.rows, eventId: args.event.eventId, expectPixelId: args.event.expectPixelId });
+            plan.knownIds = new Set(ev.rows.map((r) => r._id ?? r.id));
             break;
           }
           case 'set-cookie-consent': {
@@ -14904,6 +14907,7 @@ export const TOOLS = [
             if (!sp.res.ok) return fromHttp(sp.res.status, sp.res.json);
             plan = planAddStepProduct({ funnel, stepId: args.stepId, expectName: args.expectName, product: pr.json, prices: pp.json?.prices ?? [], existing: sp.rows,
               priceId: args.priceId, displayText: args.displayText, quantity: args.quantity, bump: args.bump, authorizeAmount: args.authorizeAmount, locationId: args.locationId });
+            plan.knownIds = new Set(sp.rows.map((r) => r._id));
             if (!plan.refuse) plan.notes = [STEP_PRODUCT_NOTE];
             break;
           }
@@ -14958,356 +14962,399 @@ export const TOOLS = [
               { op: 'split-test', action: 'start', step: splitStart.step ? stepView(splitStart.step, 0) : null, ...readBackData(result, next) }) };
         }
 
-        // update-step renames the step's PAGE record too, as the UI does (POST funnel-page/{pageId} {name}),
-        // so the builder title and page list never drift from the step. Only for a single-page step: which
-        // page the UI renames on a split step is unmeasured.
+        const w = { status: null };
+        let landed = null;            // what HighLevel answered to a write that a read then showed as saved
         let pageRename = null;
-        if (args.op === 'split-test' && args.action === 'add-variation') {
-          const [clone, putPages, mkLookup] = plan.steps;
-          const c = await gw.call(clone.method, clone.path, clone.body);
-          if (!c.ok) return fromHttp(c.status, c.json);
-          const vid = c.json?.pageId;
-          if (!vid) return fail(CODES.VERIFY_FAILED, 'clone-control-page answered 2xx without a pageId', 'Nothing else was sent. Read the step with get_funnel: an unattached clone may exist.');
-          const p2 = await gw.call(putPages.method, putPages.path, { ...putPages.body, pages: [putPages.body.pages[0], vid] });
-          if (!p2.ok) return withFailureData(fromHttp(p2.status, p2.json), { variationPageId: vid, note: 'the clone exists but is NOT on the step' });
-          const l3 = await gw.call(mkLookup.method, mkLookup.path, { ...mkLookup.body, typeId: vid });
-          if (!l3.ok) return withFailureData(fromHttp(l3.status, l3.json), { variationPageId: vid, note: 'the variation is on the step but has no public path' });
-          plan.variationPageId = vid;
-        } else {
-          const write = await safeGatewayCall(() => gw.call(plan.method, plan.path, plan.body));
-          if (write.threw || !write.value.ok) {
-            // Only split-test start can be judged by a read here; every other op reports the error as it came.
-            const judged = splitStart ? await afterUncertainWrite({ write, readBack: { ...splitStart.readBack, ...waits() } }) : { answer: null };
-            if (judged.answer === null) return write.threw ? write.failure : fromHttp(write.value.status, write.value.json);
-            if (judged.answer !== 'saved') return splitStart.failure(judged);
-            plan.landed = { writeAnswer: judged.writeAnswer, writeNote: judged.writeNote };
-          }
-          const w = write.value ?? {};
-          plan.status = w.status;
-          plan.response = w.json;
-          if (args.op === 'update-step' && args.name !== undefined) {
-            const s0 = (funnel.steps ?? []).find((x) => x.id === args.stepId);
-            if ((s0?.pages ?? []).length === 1) {
-              const r = await gw.call('POST', `/funnels/funnel/funnel-page/${encodeURIComponent(s0.pages[0])}`, { name: args.name });
-              pageRename = { pageId: s0.pages[0], status: r.status, ok: r.ok };
-            } else pageRename = { skipped: `the step has ${(s0?.pages ?? []).length} pages; the page record name was left as is` };
-          }
-        }
-        const w = { status: plan.status };
+        let cache = { called: false };
+        let storeFilled = [];
+        // Without the ids in an answer, the store's pages are the steps that were not there before; their paths are fixed and name the kind.
+        const storePagesOf = (response, f) => (response?.createdPages ?? (f?.steps ?? []).filter((s) => !(funnel.steps ?? []).some((old) => old.id === s.id)).map((s) => ({ key: s.key ?? (STORE_PATHS.includes(normPath(s.url)) ? normPath(s.url).slice(1) : null), name: s.name, stepId: s.id, pageId: s.pages?.[0] })))
+          .map((p) => ({ key: p.key, name: p.name, stepId: p.stepId, pageId: p.pageId }));
+        const once = { tries: 1 };
 
-        // ── read back on SEPARATE requests, per op ──
-        const fresh = async () => (await readFunnel(gw, args.locationId, args.funnelId)).funnel;
-        const fid = args.funnelId;
-        switch (args.op) {
-          case 'settings': {
-            const after = await fresh();
-            const diff = settingsDiff(requested, after);
-            const notApplied = diff.filter((d) => !d.applied);
-            const side = settingsSideEffects(requested, funnel, after, plan.body);
-            const notes = [];
-            if (side.materialised.length) notes.push(`The save stored default(s) the document never had: ${side.materialised.map((m) => `${m.key}=${JSON.stringify(m.readBack)}`).join(', ')} — the values the Settings page itself sends.`);
-            if (plan.body.stopAllSplitTestsAndReset) notes.push('The domain change stopped every split test on this funnel and deleted their variation steps and stats, as confirmed with resetSplitTests.');
-            if ('funnelPath' in requested) notes.push(`funnelPath is the funnel ROOT lookup row: it moved in place and the old path now 404s. ${CACHE_NOTE}`);
-            if ('headTrackingCode' in requested || 'bodyTrackingCode' in requested) notes.push('Tracking code renders on every page of the funnel: head code in <head>, body code at the end of <body>.');
-            const out = { op: 'settings', status: w.status, readBack: diff, ...(side.changed.length ? { unrequestedChanges: side.changed } : {}), ...(notes.length ? { notes } : {}) };
-            if (notApplied.length) return withFailureData(fail(CODES.VERIFY_FAILED, `update-settings answered ${w.status} but ${notApplied.length} field(s) did not read back as requested`, 'Compare data.readBack; the server may normalise a value.'), out);
-            if (side.changed.length) return withFailureData(fail(CODES.VERIFY_FAILED, `update-settings also changed ${side.changed.length} field(s) the call did not name: ${side.changed.map((c) => c.key).join(', ')}`, 'Compare data.unrequestedChanges; set them back with another settings op if unwanted.'), out);
-            return ok(out);
-          }
-          case 'create-step': {
-            const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }),
-              (x) => (x.f?.steps ?? []).some((s) => s.id === plan.stepId), deps.rereadOptions ?? {});
-            const s = (got.value.f?.steps ?? []).find((x) => x.id === plan.stepId);
-            const rows = got.value.l.filter((r) => r.typeId === plan.stepId || (s?.pages ?? []).includes(r.typeId)).map(lookupView);
-            const out = { op: 'create-step', stepId: plan.stepId, step: s ? stepView(s, 0) : null, lookups: rows };
-            if (!s) return withFailureData(fail(CODES.VERIFY_FAILED, 'create-step answered 2xx but the step did not read back', 'Re-read with get_funnel before retrying; do not create twice.'), out);
-            if (!rows.length) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step exists but has NO lookup row, so it has no public URL', 'Move its path with update-step (url) to mint the row.'), out);
-            return ok(out);
-          }
-          case 'update-step': {
-            const after = await fresh();
-            const s = (after?.steps ?? []).find((x) => x.id === args.stepId);
-            const rows = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.stepId).map(lookupView);
-            const nameOk = args.name === undefined || s?.name === args.name;
-            const urlOk = args.url === undefined || (normPath(s?.url) === normPath(args.url) && rows.some((r) => r.path === normPath(args.url)));
-            let pageRecord = null;
-            if (pageRename?.pageId) {
-              const pr = await gw.call('GET', `/funnels/page/${encodeURIComponent(pageRename.pageId)}?locationId=${encodeURIComponent(args.locationId)}`);
-              pageRecord = { pageId: pageRename.pageId, name: pr.json?.name ?? null, matches: pr.json?.name === args.name };
-            }
-            const out = { op: 'update-step', step: s ? stepView(s, 0) : null, lookups: rows, ...(pageRename ? { pageRecord: pageRecord ?? pageRename } : {}), ...(args.url !== undefined ? { note: CACHE_NOTE } : {}) };
-            if (pageRecord && !pageRecord.matches) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step was renamed but its page record did not read back with the new name', 'Compare data.pageRecord; the builder title will show the old name.'), out);
-            if (!nameOk || !urlOk) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step did not read back as requested', 'Compare data.step / data.lookups. Do not retry blindly: the path move may be cached, not failed.'), out);
-            return ok(out);
-          }
-          case 'reorder-steps': {
-            const after = await fresh();
-            const order = [...(after?.steps ?? [])].sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0)).map((s) => s.id);
-            const out = { op: 'reorder-steps', order };
-            if (JSON.stringify(order) !== JSON.stringify(args.order)) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step order did not read back as requested', 'Compare data.order.'), out);
-            return ok(out);
-          }
-          case 'clone-step': {
-            const after = await fresh();
-            const before = new Set((funnel.steps ?? []).map((s) => s.id));
-            const added = (after?.steps ?? []).filter((s) => !before.has(s.id)).map(stepView);
-            const out = { op: 'clone-step', newSteps: added, note: 'The clone gets a new page and a SUFFIXED path (e.g. /path-468236); rename/move it with update-step.' };
-            if (added.length !== 1) return withFailureData(fail(CODES.VERIFY_FAILED, `expected exactly one new step, read back ${added.length}`, 'Re-read with get_funnel before retrying.'), out);
-            return ok(out);
-          }
-          case 'delete-step': {
-            const after = await fresh();
-            const still = (after?.steps ?? []).some((s) => s.id === args.stepId);
-            const rows = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.stepId);
-            const out = { op: 'delete-step', deleted: plan.target, stepStillPresent: still, lookupRowsLeft: rows.length };
-            if (still || rows.length) return withFailureData(fail(CODES.VERIFY_FAILED, 'delete-step answered 2xx but the step or its lookup rows remain', 'Re-read with get_funnel.'), out);
-            return ok(out);
-          }
-          case 'publish-page':
-          case 'unpublish-page': {
-            const ids = new Set(plan.body.lookups.map((l) => l.lookupId));
-            const want = new Map(plan.body.lookups.map((l) => [l.lookupId, l]));
-            const badOf = (rows) => rows.filter((r) => r.publishStatus !== want.get(r._id).publishStatus || r.type !== want.get(r._id).type);
-            // The rows lag the PUT: measured one page row still `publishStatus:null` on the first read after an
-            // unpublish that a read moments later showed applied. Re-read, bounded, before calling it failed.
-            const got = await reread(async () => (await readLookups(gw, args.locationId, fid)).rows.filter((r) => ids.has(r._id)),
-              (rows) => rows.length === ids.size && !badOf(rows).length, deps.rereadOptions ?? {});
-            const rows = got.value;
-            const bad = badOf(rows);
-            const out = { op: args.op, lookups: rows.map(lookupView), note: CACHE_NOTE };
-            if (bad.length || rows.length !== ids.size) return withFailureData(fail(CODES.VERIFY_FAILED, 'the lookup rows did not read back in the requested publish state', 'Compare data.lookups.'), out);
-            return ok(out);
-          }
-          case 'set-cookie-consent': {
-            const r = await reread(async () => (await gw.call('GET', `/funnels/funnel/cookie-consent?funnelId=${encodeURIComponent(fid)}&locationId=${encodeURIComponent(args.locationId)}`)).json ?? {},
-              (j) => cookieConsentNotApplied(j?.data ?? j, plan).length === 0, deps.rereadOptions ?? {});
-            const read = r.value?.data ?? r.value;
-            const bad = cookieConsentNotApplied(read, plan);
-            const after = await fresh();
-            const out = { op: 'set-cookie-consent', changes: plan.changes.map((c) => ({ key: c.key, from: c.from, to: c.to })), enabled: read?.isCookieEnabled ?? null, position: read?.layoutSettings?.position ?? null, funnelBannerUrl: after?.cookieConsent ?? null,
-              note: 'Cookie consent is FUNNEL-level: it applies to every page of the funnel once the pages are published (a page serves the banner with its next published version).' };
-            if (bad.length) return withFailureData(fail(CODES.VERIFY_FAILED, `the cookie-consent save answered ${plan.status} but ${bad.length} field(s) did not read back as sent`, 'Compare data.notApplied; the GET can lag.'), { ...out, notApplied: bad });
-            return ok(out);
-          }
-          case 'add-header': {
-            const r = await gw.call('GET', `/funnels/funnel/headers?locationId=${encodeURIComponent(args.locationId)}&funnelId=${encodeURIComponent(fid)}`);
-            const headers = r.json?.securityHeaders ?? [];
-            const out = { op: 'add-header', headers, note: `${EXACT_CASE_NOTE} The builder does not invalidate the cache on this save; the header can take minutes to appear on the exact path.` };
-            if (!headers.some((h) => h.key === args.header.key && h.value === args.header.value)) return withFailureData(fail(CODES.VERIFY_FAILED, 'the header did not read back', 'Re-read with get_funnel view security.'), out);
-            return ok(out);
-          }
-          case 'edit-header':
-          case 'delete-header': {
-            const r = await gw.call('GET', `/funnels/funnel/headers?locationId=${encodeURIComponent(args.locationId)}&funnelId=${encodeURIComponent(fid)}`);
-            const headers = r.json?.securityHeaders ?? [];
-            const out = { op: args.op, target: plan.target, headers, note: `${EXACT_CASE_NOTE} The builder does not invalidate the cache on this save; a change can take minutes to show on the exact path.` };
-            const okRead = args.op === 'edit-header' ? headers.some((h) => h.key === plan.target.key && h.value === plan.target.to) : !headers.some((h) => h.key === plan.target.key);
-            if (!okRead) return withFailureData(fail(CODES.VERIFY_FAILED, `the header ${args.op === 'edit-header' ? 'edit' : 'delete'} did not read back`, 'Re-read with get_funnel view security.'), out);
-            return ok(out);
-          }
-          case 'add-event':
-          case 'edit-event':
-          case 'delete-event': {
-            // The Events screen calls POST /funnels/domain/invalidate-cache {event:"funnel_settings", domains, locationId} right after a save (wave1 capture);
-            // without it the public page kept serving the old pixel for 5+ minutes (measured 2026-09-30, wave38).
-            let cache = { called: false };
-            if (funnel.domainId) {
-              const dl = await gw.call('GET', `/funnels/domain/?locationId=${encodeURIComponent(args.locationId)}`);
-              const dom = (dl.json?.domains ?? dl.json?.data ?? []).find((x) => (x.id ?? x._id) === funnel.domainId);
-              if (dom?.url) { const ic = await gw.call('POST', '/funnels/domain/invalidate-cache', { event: 'funnel_settings', domains: [dom.url], locationId: args.locationId }); cache = { called: true, domain: dom.url, status: ic.status, ok: ic.ok }; }
-            }
-            const back = await reread(async () => (await readEvents(gw, args.locationId, fid)).rows, (rows) => {
-              if (args.op === 'delete-event') return !rows.some((r) => (r._id ?? r.id) === plan.target.eventId);
-              const b = plan.body;
-              const id = args.op === 'edit-event' ? plan.target.eventId : plan.response?._id;
-              const r = rows.find((x) => (x._id ?? x.id) === id);
-              return !!r && r.pixelId === b.pixelId && r.level === b.level && r.conversionEnabled === b.conversionEnabled && JSON.stringify([...r.events].sort()) === JSON.stringify([...b.events].sort()) && JSON.stringify(r.pageIds ?? []) === JSON.stringify(b.pageIds ?? []);
-            }, deps.rereadOptions ?? {});
-            const rows = back.value ?? [];
-            const id = args.op === 'add-event' ? plan.response?._id : plan.target.eventId;
-            const row = rows.find((x) => (x._id ?? x.id) === id) ?? null;
-            const out = { op: args.op, ...(plan.target ? { target: plan.target } : {}), event: row ? { eventId: row._id ?? row.id, pixelId: row.pixelId, level: row.level, pageIds: row.pageIds, events: row.events, conversionApi: row.conversionEnabled } : null,
-              cache, note: 'The cache is invalidated the way the Events screen does it; the public page can still take a moment to show the change.' };
-            const good = args.op === 'delete-event' ? !row : !!row && back.attempts > 0;
-            const changed = args.op === 'delete-event' ? !row : (row && row.pixelId === plan.body.pixelId && JSON.stringify([...row.events].sort()) === JSON.stringify([...plan.body.events].sort()) && row.level === plan.body.level && row.conversionEnabled === plan.body.conversionEnabled);
-            if (!good || !changed) return withFailureData(fail(CODES.VERIFY_FAILED, `the event ${args.op.split('-')[0]} did not read back`, 'Re-read with get_funnel view events before retrying — do not add twice.'), out);
-            return ok(out);
-          }
-          case 'delete-funnel': {
-            const f = await gw.call('GET', `/funnels/funnel/fetch/${encodeURIComponent(fid)}?locationId=${encodeURIComponent(args.locationId)}`);
-            const gone = !f.ok && /does not exist or is deleted/i.test(String(f.json?.message ?? ''));
-            const out = { op: 'delete-funnel', deleted: plan.target, freed: { domains: plan.response?.domains ?? [], paths: plan.response?.paths ?? [] }, readBack: { fetchStatus: f.status, message: f.json?.message ?? null },
-              note: 'The edge can serve a deleted page for about a minute after this (measured ~70 s).' };
-            if (!gone) return withFailureData(fail(CODES.VERIFY_FAILED, 'delete answered 2xx but the funnel still reads back', 'Re-read with get_funnel.'), out);
-            return ok(out);
-          }
-          case 'split-test': {
-            if (splitStart) {
-              const result = await readBack({ ...splitStart.readBack, ...waits() });
-              if (result.answer !== 'saved') return splitStart.failure(result);
-              return ok({ op: 'split-test', action: 'start', answer: 'saved', ...(plan.landed ?? {}), step: stepView(splitStart.step, 0), note: `${EXACT_CASE_NOTE} ${CACHE_NOTE}` });
-            }
-            // The lookup rows lag the step write by a moment (measured: the archived page's row was still
-            // listed on the first read after declare-winner, gone on the next), so re-read, bounded.
-            const settled = (x) => {
-              const st = (x.f?.steps ?? []).find((y) => y.id === args.stepId);
-              if (args.action === 'add-variation') return (st?.pages ?? []).includes(plan.variationPageId) && x.l.some((r) => r.typeId === plan.variationPageId);
-              return st?.split === false && !x.l.some((r) => r.typeId === plan.target.archived);
-            };
-            const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }), settled, deps.rereadOptions ?? {});
-            const s = (got.value.f?.steps ?? []).find((x) => x.id === args.stepId);
-            const rows = got.value.l;
-            if (args.action === 'add-variation') {
-              const row = rows.find((r) => r.typeId === plan.variationPageId);
-              const out = { op: 'split-test', action: 'add-variation', variationPageId: plan.variationPageId, step: s ? stepView(s, 0) : null, variationLookup: row ? lookupView(row) : null,
-                note: 'The variation is a DRAFT copy of the control. Edit it with build_funnel_page and publish it, then start the split.' };
-              if (!(s?.pages ?? []).includes(plan.variationPageId) || !row) return withFailureData(fail(CODES.VERIFY_FAILED, 'the variation did not read back on the step with its path', 'Compare data.step / data.variationLookup.'), out);
+        // ── what the op left, read back on SEPARATE requests. funnel-writes.mjs runs this again until it says ok ──
+        const check = async (gw) => {
+          const fresh = async () => (await readFunnel(gw, args.locationId, args.funnelId)).funnel;
+          const fid = args.funnelId;
+          switch (args.op) {
+            case 'settings': {
+              const after = await fresh();
+              const diff = settingsDiff(requested, after);
+              const notApplied = diff.filter((d) => !d.applied);
+              const side = settingsSideEffects(requested, funnel, after, plan.body);
+              const notes = [];
+              if (side.materialised.length) notes.push(`The save stored default(s) the document never had: ${side.materialised.map((m) => `${m.key}=${JSON.stringify(m.readBack)}`).join(', ')} — the values the Settings page itself sends.`);
+              if (plan.body.stopAllSplitTestsAndReset) notes.push('The domain change stopped every split test on this funnel and deleted their variation steps and stats, as confirmed with resetSplitTests.');
+              if ('funnelPath' in requested) notes.push(`funnelPath is the funnel ROOT lookup row: it moved in place and the old path now 404s. ${CACHE_NOTE}`);
+              if ('headTrackingCode' in requested || 'bodyTrackingCode' in requested) notes.push('Tracking code renders on every page of the funnel: head code in <head>, body code at the end of <body>.');
+              const out = { op: 'settings', status: w.status, readBack: diff, ...(side.changed.length ? { unrequestedChanges: side.changed } : {}), ...(notes.length ? { notes } : {}) };
+              if (notApplied.length) return withFailureData(fail(CODES.VERIFY_FAILED, `update-settings answered ${w.status} but ${notApplied.length} field(s) did not read back as requested`, 'Compare data.readBack; the server may normalise a value.'), out);
+              if (side.changed.length) return withFailureData(fail(CODES.VERIFY_FAILED, `update-settings also changed ${side.changed.length} field(s) the call did not name: ${side.changed.map((c) => c.key).join(', ')}`, 'Compare data.unrequestedChanges; set them back with another settings op if unwanted.'), out);
               return ok(out);
             }
-            const loserRow = rows.find((r) => r.typeId === plan.target.archived);
-            const out = { op: 'split-test', action: 'declare-winner', ...plan.target, step: s ? stepView(s, 0) : null, archivedPageLookupLeft: Boolean(loserRow),
-              note: 'The losing page is archived (the step overview lists it under "Archived pages").' };
-            if (s?.split !== false || JSON.stringify(s?.pages) !== JSON.stringify([plan.target.winner]) || loserRow) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step did not read back with the winner as its only page', 'Compare data.step.'), out);
-            return ok(out);
-          }
-          case 'clone-funnel': {
-            // No id comes back: find the copy by the name proven unused before the write.
-            const got = await reread(async () => {
-              const all = await listAllDocuments(gw, args.locationId);
-              const hits = (all.rows ?? []).filter((f) => String(f.name ?? '').trim() === plan.name);
-              if (hits.length !== 1) return { hits };
-              const c = await readFunnel(gw, args.locationId, hits[0]._id ?? hits[0].id);
-              return { hits, copy: c.funnel };
-            }, (x) => x.hits.length === 1 && (x.copy?.steps ?? []).length === (funnel.steps ?? []).length, deps.rereadOptions ?? {});
-            const { hits, copy } = got.value;
-            const copyId = hits.length === 1 ? (hits[0]._id ?? hits[0].id) : null;
-            const rows = copyId ? (await readLookups(gw, args.locationId, copyId)).rows : [];
-            const out = { op: 'clone-funnel', source: { id: fid, name: funnel.name, steps: (funnel.steps ?? []).length }, copyId,
-              copy: copy ? { name: copy.name, url: copy.url, domainId: copy.domainId || null, steps: (copy.steps ?? []).map(stepView) } : null, copyLookupRows: rows.length, note: CLONE_FUNNEL_NOTE };
-            if (hits.length !== 1) return withFailureData(fail(CODES.VERIFY_FAILED, `clone answered ${w.status} but ${hits.length} documents read back with the name ${JSON.stringify(plan.name)}`, 'Do not clone again: list the location\'s documents (find_ghl_site list:true).'), out);
-            if ((copy?.steps ?? []).length !== (funnel.steps ?? []).length) return withFailureData(fail(CODES.VERIFY_FAILED, `the copy read back with ${(copy?.steps ?? []).length} step(s); the source has ${(funnel.steps ?? []).length}`, 'Re-read the copy with get_funnel before cloning again.'), out);
-            return ok(out);
-          }
-          case 'archive-page': {
-            const got = await reread(async () => ({ f: await fresh(), p: (await readFunnelPages(gw, args.locationId, fid)).pages }),
-              (x) => !(x.f?.steps ?? []).some((s) => (s.pages ?? []).includes(args.pageId)) && x.p.some((p) => p._id === args.pageId && p.deleted === true), deps.rereadOptions ?? {});
-            const s = (got.value.f?.steps ?? []).find((x) => x.id === plan.target.step.id);
-            const rec = got.value.p.find((p) => p._id === args.pageId);
-            const rows = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.pageId).map(lookupView);
-            const out = { op: 'archive-page', archived: plan.target, step: s ? stepView(s, 0) : null, pageRecord: rec ? { id: rec._id, name: rec.name, deleted: rec.deleted } : null, pageLookupRowsLeft: rows,
-              note: 'ARCHIVED, not deleted: restore-page brings it back, on a NEW path minted from the page name.' };
-            if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, 'the page did not read back as archived (off the step, deleted:true in the page list)', 'Compare data.step / data.pageRecord.'), out);
-            return ok(out);
-          }
-          case 'restore-page': {
-            const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }),
-              (x) => (x.f?.steps ?? []).some((s) => (s.pages ?? []).includes(args.pageId)) && x.l.some((r) => r.typeId === args.pageId), deps.rereadOptions ?? {});
-            const s = (got.value.f?.steps ?? []).find((x) => x.id === plan.target.step.id);
-            const row = got.value.l.find((r) => r.typeId === args.pageId);
-            const out = { op: 'restore-page', restored: plan.target, step: s ? stepView(s, 0) : null, newPath: row ? lookupView(row) : null,
-              note: 'The restored page serves on newPath (minted from the page NAME); its path from before the archive stays 404.' };
-            if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, 'the page did not read back on its step with a public path', 'Compare data.step / data.newPath.'), out);
-            return ok(out);
-          }
-          case 'import-page': {
-            const before = new Set(plan.target.step.pages);
-            const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }), (x) => {
-              const st = (x.f?.steps ?? []).find((y) => y.id === args.stepId);
-              const nu = (st?.pages ?? []).filter((p) => !before.has(p));
-              // A funnel with no domain mints no lookup rows, so there is no path to wait for.
-              return nu.length === 1 && (!funnel.domainId || x.l.some((r) => r.typeId === nu[0]));
-            }, deps.rereadOptions ?? {});
-            const s = (got.value.f?.steps ?? []).find((x) => x.id === args.stepId);
-            const added = (s?.pages ?? []).filter((p) => !before.has(p));
-            const row = added.length === 1 ? got.value.l.find((r) => r.typeId === added[0]) : null;
-            const out = { op: 'import-page', step: s ? stepView(s, 0) : null, importedPageId: added.length === 1 ? added[0] : null, fromPageId: plan.target.sourcePageId, path: row ? lookupView(row) : null,
-              note: funnel.domainId ? IMPORT_PAGE_NOTE : `${IMPORT_PAGE_NOTE} This funnel has no domain, so the page has no public path yet.` };
-            if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, `expected one new page with a public path on the target step, read back ${added.length}`, 'Re-read with get_funnel before importing again.'), out);
-            return ok(out);
-          }
-          case 'delete-store': {
-            const got = await reread(async () => await fresh(), (f2) => f2?.isStoreActive === false, deps.rereadOptions ?? {});
-            const f2 = got.value;
-            const left = (f2?.steps ?? []).map((x) => ({ id: x.id, name: x.name, type: x.type, url: x.url }));
-            const wantKept = plan.target.keeps.map((x) => x.id);
-            const out = { op: 'delete-store', removed: plan.target.removes, isStoreActive: f2?.isStoreActive ?? null, remaining: left,
-              note: 'The document was NOT deleted: its non-store steps (and any custom product page) stay, and a website store now lists under Websites, not Stores. Delete the document itself with delete-funnel.' };
-            const storeLeft = left.filter((x) => x.type === 'store');
-            const keptOk = wantKept.every((id) => left.some((x) => x.id === id));
-            if (!f2 || f2.isStoreActive !== false || storeLeft.length || !keptOk) {
-              return withFailureData(fail(CODES.VERIFY_FAILED, 'the store did not read back as removed (isStoreActive false, no store steps, every other step kept)', 'Compare data.remaining; do not send again blindly.'), out);
+            case 'create-step': {
+              const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }),
+                (x) => (x.f?.steps ?? []).some((s) => s.id === plan.stepId), once);
+              const s = (got.value.f?.steps ?? []).find((x) => x.id === plan.stepId);
+              const rows = got.value.l.filter((r) => r.typeId === plan.stepId || (s?.pages ?? []).includes(r.typeId)).map(lookupView);
+              const out = { op: 'create-step', stepId: plan.stepId, step: s ? stepView(s, 0) : null, lookups: rows };
+              if (!s) return withFailureData(fail(CODES.VERIFY_FAILED, 'create-step answered 2xx but the step did not read back', 'Re-read with get_funnel before retrying; do not create twice.'), out);
+              if (!rows.length) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step exists but has NO lookup row, so it has no public URL', 'Move its path with update-step (url) to mint the row.'), out);
+              return ok(out);
             }
-            return ok(out);
-          }
-          case 'add-product-page': {
-            const sid = plan.stepId;
-            const got = await reread(async () => await fresh(), (f2) => (f2?.steps ?? []).some((x) => x.id === sid && (x.pages ?? []).length > 0), deps.rereadOptions ?? {});
-            const st = (got.value?.steps ?? []).find((x) => x.id === sid) ?? null;
-            const pageId = st?.pages?.[0] ?? plan.response?.pageDetails?._id ?? plan.response?.pageDetails?.id ?? null;
-            const pd = pageId ? (await gw.call('GET', `/funnels/builder/page/data?pageId=${encodeURIComponent(pageId)}`)).json : null;
-            const metas = [...new Set((pd?.sections ?? []).flatMap((sec) => (sec.elements ?? []).map((n) => n.meta)).filter((m) => /^store-pdp-v2-/.test(m ?? '')))];
-            const out = { op: 'add-product-page', stepId: sid, pageId, step: st ? stepView(st, 0) : null, key: st?.key ?? null, products: st?.products ?? null, pdpBlocks: metas,
-              note: 'A custom product page renders on a product route of a ROUTED store domain (measured: a store with no domain previews its product LIST instead). Edit it with build_funnel_page edit mode.' };
-            const prodOk = Array.isArray(st?.products) && plan.body.step.products.every((x) => st.products.map(String).includes(x));
-            if (!st || st.key !== 'store-custom-product-detail' || !prodOk || !pageId || !metas.length) {
-              return withFailureData(fail(CODES.VERIFY_FAILED, 'the custom product page did not read back (step with key store-custom-product-detail, the products, and a page holding store-pdp-v2 blocks)', 'Compare data.step / data.pdpBlocks; do not create it again — get_funnel view summary first.'), out);
+            case 'update-step': {
+              const after = await fresh();
+              const s = (after?.steps ?? []).find((x) => x.id === args.stepId);
+              const rows = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.stepId).map(lookupView);
+              const nameOk = args.name === undefined || s?.name === args.name;
+              const urlOk = args.url === undefined || (normPath(s?.url) === normPath(args.url) && rows.some((r) => r.path === normPath(args.url)));
+              let pageRecord = null;
+              if (pageRename?.pageId) {
+                const pr = await gw.call('GET', `/funnels/page/${encodeURIComponent(pageRename.pageId)}?locationId=${encodeURIComponent(args.locationId)}`);
+                pageRecord = { pageId: pageRename.pageId, name: pr.json?.name ?? null, matches: pr.json?.name === args.name };
+              }
+              const out = { op: 'update-step', step: s ? stepView(s, 0) : null, lookups: rows, ...(pageRename ? { pageRecord: pageRecord ?? pageRename } : {}), ...(args.url !== undefined ? { note: CACHE_NOTE } : {}) };
+              if (pageRecord && !pageRecord.matches) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step was renamed but its page record did not read back with the new name', 'Compare data.pageRecord; the builder title will show the old name.'), out);
+              if (!nameOk || !urlOk) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step did not read back as requested', 'Compare data.step / data.lookups. Do not retry blindly: the path move may be cached, not failed.'), out);
+              return ok(out);
             }
-            return ok(out);
+            case 'reorder-steps': {
+              const after = await fresh();
+              const order = [...(after?.steps ?? [])].sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0)).map((s) => s.id);
+              const out = { op: 'reorder-steps', order };
+              if (JSON.stringify(order) !== JSON.stringify(args.order)) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step order did not read back as requested', 'Compare data.order.'), out);
+              return ok(out);
+            }
+            case 'clone-step': {
+              const after = await fresh();
+              const before = new Set((funnel.steps ?? []).map((s) => s.id));
+              const added = (after?.steps ?? []).filter((s) => !before.has(s.id)).map(stepView);
+              const out = { op: 'clone-step', newSteps: added, note: 'The clone gets a new page and a SUFFIXED path (e.g. /path-468236); rename/move it with update-step.' };
+              if (added.length !== 1) return withFailureData(fail(CODES.VERIFY_FAILED, `expected exactly one new step, read back ${added.length}`, 'Re-read with get_funnel before retrying.'), out);
+              return ok(out);
+            }
+            case 'delete-step': {
+              const after = await fresh();
+              const still = (after?.steps ?? []).some((s) => s.id === args.stepId);
+              const rows = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.stepId);
+              const out = { op: 'delete-step', deleted: plan.target, stepStillPresent: still, lookupRowsLeft: rows.length };
+              if (still || rows.length) return withFailureData(fail(CODES.VERIFY_FAILED, 'delete-step answered 2xx but the step or its lookup rows remain', 'Re-read with get_funnel.'), out);
+              return ok(out);
+            }
+            case 'publish-page':
+            case 'unpublish-page': {
+              const ids = new Set(plan.body.lookups.map((l) => l.lookupId));
+              const want = new Map(plan.body.lookups.map((l) => [l.lookupId, l]));
+              const badOf = (rows) => rows.filter((r) => r.publishStatus !== want.get(r._id).publishStatus || r.type !== want.get(r._id).type);
+              // The rows lag the PUT: measured one page row still `publishStatus:null` on the first read after an
+              // unpublish that a read moments later showed applied. Re-read, bounded, before calling it failed.
+              const got = await reread(async () => (await readLookups(gw, args.locationId, fid)).rows.filter((r) => ids.has(r._id)),
+                (rows) => rows.length === ids.size && !badOf(rows).length, once);
+              const rows = got.value;
+              const bad = badOf(rows);
+              const out = { op: args.op, lookups: rows.map(lookupView), note: CACHE_NOTE };
+              if (bad.length || rows.length !== ids.size) return withFailureData(fail(CODES.VERIFY_FAILED, 'the lookup rows did not read back in the requested publish state', 'Compare data.lookups.'), out);
+              return ok(out);
+            }
+            case 'set-cookie-consent': {
+              const r = await reread(async () => (await gw.call('GET', `/funnels/funnel/cookie-consent?funnelId=${encodeURIComponent(fid)}&locationId=${encodeURIComponent(args.locationId)}`)).json ?? {},
+                (j) => cookieConsentNotApplied(j?.data ?? j, plan).length === 0, once);
+              const read = r.value?.data ?? r.value;
+              const bad = cookieConsentNotApplied(read, plan);
+              const after = await fresh();
+              const out = { op: 'set-cookie-consent', changes: plan.changes.map((c) => ({ key: c.key, from: c.from, to: c.to })), enabled: read?.isCookieEnabled ?? null, position: read?.layoutSettings?.position ?? null, funnelBannerUrl: after?.cookieConsent ?? null,
+                note: 'Cookie consent is FUNNEL-level: it applies to every page of the funnel once the pages are published (a page serves the banner with its next published version).' };
+              if (bad.length) return withFailureData(fail(CODES.VERIFY_FAILED, `the cookie-consent save answered ${plan.status} but ${bad.length} field(s) did not read back as sent`, 'Compare data.notApplied; the GET can lag.'), { ...out, notApplied: bad });
+              return ok(out);
+            }
+            case 'add-header': {
+              const r = await gw.call('GET', `/funnels/funnel/headers?locationId=${encodeURIComponent(args.locationId)}&funnelId=${encodeURIComponent(fid)}`);
+              const headers = r.json?.securityHeaders ?? [];
+              const out = { op: 'add-header', headers, note: `${EXACT_CASE_NOTE} The builder does not invalidate the cache on this save; the header can take minutes to appear on the exact path.` };
+              if (!headers.some((h) => h.key === args.header.key && h.value === args.header.value)) return withFailureData(fail(CODES.VERIFY_FAILED, 'the header did not read back', 'Re-read with get_funnel view security.'), out);
+              return ok(out);
+            }
+            case 'edit-header':
+            case 'delete-header': {
+              const r = await gw.call('GET', `/funnels/funnel/headers?locationId=${encodeURIComponent(args.locationId)}&funnelId=${encodeURIComponent(fid)}`);
+              const headers = r.json?.securityHeaders ?? [];
+              const out = { op: args.op, target: plan.target, headers, note: `${EXACT_CASE_NOTE} The builder does not invalidate the cache on this save; a change can take minutes to show on the exact path.` };
+              const okRead = args.op === 'edit-header' ? headers.some((h) => h.key === plan.target.key && h.value === plan.target.to) : !headers.some((h) => h.key === plan.target.key);
+              if (!okRead) return withFailureData(fail(CODES.VERIFY_FAILED, `the header ${args.op === 'edit-header' ? 'edit' : 'delete'} did not read back`, 'Re-read with get_funnel view security.'), out);
+              return ok(out);
+            }
+            case 'add-event':
+            case 'edit-event':
+            case 'delete-event': {
+              // A new event whose answer was lost has no id here: it is the one row that was not there before.
+              const idIn = (rows) => { if (plan.target) return plan.target.eventId; if (plan.response?._id) return plan.response._id; const added = rows.map((r) => r._id ?? r.id).filter((x) => !plan.knownIds.has(x)); return added.length === 1 ? added[0] : null; };
+              const back = await reread(async () => (await readEvents(gw, args.locationId, fid)).rows, (rows) => {
+                if (args.op === 'delete-event') return !rows.some((r) => (r._id ?? r.id) === plan.target.eventId);
+                const b = plan.body;
+                const r = rows.find((x) => (x._id ?? x.id) === idIn(rows));
+                return !!r && r.pixelId === b.pixelId && r.level === b.level && r.conversionEnabled === b.conversionEnabled && JSON.stringify([...r.events].sort()) === JSON.stringify([...b.events].sort()) && JSON.stringify(r.pageIds ?? []) === JSON.stringify(b.pageIds ?? []);
+              }, once);
+              const rows = back.value ?? [];
+              const row = rows.find((x) => (x._id ?? x.id) === idIn(rows)) ?? null;
+              const out = { op: args.op, ...(plan.target ? { target: plan.target } : {}), event: row ? { eventId: row._id ?? row.id, pixelId: row.pixelId, level: row.level, pageIds: row.pageIds, events: row.events, conversionApi: row.conversionEnabled } : null,
+                cache, note: 'The cache is invalidated the way the Events screen does it; the public page can still take a moment to show the change.' };
+              const good = args.op === 'delete-event' ? !row : !!row && back.attempts > 0;
+              const changed = args.op === 'delete-event' ? !row : (row && row.pixelId === plan.body.pixelId && JSON.stringify([...row.events].sort()) === JSON.stringify([...plan.body.events].sort()) && row.level === plan.body.level && row.conversionEnabled === plan.body.conversionEnabled);
+              if (!good || !changed) return withFailureData(fail(CODES.VERIFY_FAILED, `the event ${args.op.split('-')[0]} did not read back`, 'Re-read with get_funnel view events before retrying — do not add twice.'), out);
+              return ok(out);
+            }
+            case 'delete-funnel': {
+              const f = await gw.call('GET', `/funnels/funnel/fetch/${encodeURIComponent(fid)}?locationId=${encodeURIComponent(args.locationId)}`);
+              const gone = !f.ok && /does not exist or is deleted/i.test(String(f.json?.message ?? ''));
+              const out = { op: 'delete-funnel', deleted: plan.target, freed: { domains: plan.response?.domains ?? [], paths: plan.response?.paths ?? [] }, readBack: { fetchStatus: f.status, message: f.json?.message ?? null },
+                note: 'The edge can serve a deleted page for about a minute after this (measured ~70 s).' };
+              if (!gone) return withFailureData(fail(CODES.VERIFY_FAILED, 'delete answered 2xx but the funnel still reads back', 'Re-read with get_funnel.'), out);
+              return ok(out);
+            }
+            case 'split-test': {
+              // The lookup rows lag the step write by a moment (measured: the archived page's row was still
+              // listed on the first read after declare-winner, gone on the next), so re-read, bounded.
+              const settled = (x) => {
+                const st = (x.f?.steps ?? []).find((y) => y.id === args.stepId);
+                if (args.action === 'add-variation') return (st?.pages ?? []).includes(plan.variationPageId) && x.l.some((r) => r.typeId === plan.variationPageId);
+                return st?.split === false && !x.l.some((r) => r.typeId === plan.target.archived);
+              };
+              const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }), settled, once);
+              const s = (got.value.f?.steps ?? []).find((x) => x.id === args.stepId);
+              const rows = got.value.l;
+              if (args.action === 'add-variation') {
+                const row = rows.find((r) => r.typeId === plan.variationPageId);
+                const out = { op: 'split-test', action: 'add-variation', variationPageId: plan.variationPageId, step: s ? stepView(s, 0) : null, variationLookup: row ? lookupView(row) : null,
+                  note: 'The variation is a DRAFT copy of the control. Edit it with build_funnel_page and publish it, then start the split.' };
+                if (!(s?.pages ?? []).includes(plan.variationPageId) || !row) return withFailureData(fail(CODES.VERIFY_FAILED, 'the variation did not read back on the step with its path', 'Compare data.step / data.variationLookup.'), out);
+                return ok(out);
+              }
+              const loserRow = rows.find((r) => r.typeId === plan.target.archived);
+              const out = { op: 'split-test', action: 'declare-winner', ...plan.target, step: s ? stepView(s, 0) : null, archivedPageLookupLeft: Boolean(loserRow),
+                note: 'The losing page is archived (the step overview lists it under "Archived pages").' };
+              if (s?.split !== false || JSON.stringify(s?.pages) !== JSON.stringify([plan.target.winner]) || loserRow) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step did not read back with the winner as its only page', 'Compare data.step.'), out);
+              return ok(out);
+            }
+            case 'clone-funnel': {
+              // No id comes back: find the copy by the name proven unused before the write.
+              const got = await reread(async () => {
+                const all = await listAllDocuments(gw, args.locationId);
+                const hits = (all.rows ?? []).filter((f) => String(f.name ?? '').trim() === plan.name);
+                if (hits.length !== 1) return { hits };
+                const c = await readFunnel(gw, args.locationId, hits[0]._id ?? hits[0].id);
+                return { hits, copy: c.funnel };
+              }, (x) => x.hits.length === 1 && (x.copy?.steps ?? []).length === (funnel.steps ?? []).length, once);
+              const { hits, copy } = got.value;
+              const copyId = hits.length === 1 ? (hits[0]._id ?? hits[0].id) : null;
+              const rows = copyId ? (await readLookups(gw, args.locationId, copyId)).rows : [];
+              const out = { op: 'clone-funnel', source: { id: fid, name: funnel.name, steps: (funnel.steps ?? []).length }, copyId,
+                copy: copy ? { name: copy.name, url: copy.url, domainId: copy.domainId || null, steps: (copy.steps ?? []).map(stepView) } : null, copyLookupRows: rows.length, note: CLONE_FUNNEL_NOTE };
+              if (hits.length !== 1) return withFailureData(fail(CODES.VERIFY_FAILED, `clone answered ${w.status} but ${hits.length} documents read back with the name ${JSON.stringify(plan.name)}`, 'Do not clone again: list the location\'s documents (find_ghl_site list:true).'), out);
+              if ((copy?.steps ?? []).length !== (funnel.steps ?? []).length) return withFailureData(fail(CODES.VERIFY_FAILED, `the copy read back with ${(copy?.steps ?? []).length} step(s); the source has ${(funnel.steps ?? []).length}`, 'Re-read the copy with get_funnel before cloning again.'), out);
+              return ok(out);
+            }
+            case 'archive-page': {
+              const got = await reread(async () => ({ f: await fresh(), p: (await readFunnelPages(gw, args.locationId, fid)).pages }),
+                (x) => !(x.f?.steps ?? []).some((s) => (s.pages ?? []).includes(args.pageId)) && x.p.some((p) => p._id === args.pageId && p.deleted === true), once);
+              const s = (got.value.f?.steps ?? []).find((x) => x.id === plan.target.step.id);
+              const rec = got.value.p.find((p) => p._id === args.pageId);
+              const rows = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.pageId).map(lookupView);
+              const out = { op: 'archive-page', archived: plan.target, step: s ? stepView(s, 0) : null, pageRecord: rec ? { id: rec._id, name: rec.name, deleted: rec.deleted } : null, pageLookupRowsLeft: rows,
+                note: 'ARCHIVED, not deleted: restore-page brings it back, on a NEW path minted from the page name.' };
+              if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, 'the page did not read back as archived (off the step, deleted:true in the page list)', 'Compare data.step / data.pageRecord.'), out);
+              return ok(out);
+            }
+            case 'restore-page': {
+              const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }),
+                (x) => (x.f?.steps ?? []).some((s) => (s.pages ?? []).includes(args.pageId)) && x.l.some((r) => r.typeId === args.pageId), once);
+              const s = (got.value.f?.steps ?? []).find((x) => x.id === plan.target.step.id);
+              const row = got.value.l.find((r) => r.typeId === args.pageId);
+              const out = { op: 'restore-page', restored: plan.target, step: s ? stepView(s, 0) : null, newPath: row ? lookupView(row) : null,
+                note: 'The restored page serves on newPath (minted from the page NAME); its path from before the archive stays 404.' };
+              if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, 'the page did not read back on its step with a public path', 'Compare data.step / data.newPath.'), out);
+              return ok(out);
+            }
+            case 'import-page': {
+              const before = new Set(plan.target.step.pages);
+              const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }), (x) => {
+                const st = (x.f?.steps ?? []).find((y) => y.id === args.stepId);
+                const nu = (st?.pages ?? []).filter((p) => !before.has(p));
+                // A funnel with no domain mints no lookup rows, so there is no path to wait for.
+                return nu.length === 1 && (!funnel.domainId || x.l.some((r) => r.typeId === nu[0]));
+              }, once);
+              const s = (got.value.f?.steps ?? []).find((x) => x.id === args.stepId);
+              const added = (s?.pages ?? []).filter((p) => !before.has(p));
+              const row = added.length === 1 ? got.value.l.find((r) => r.typeId === added[0]) : null;
+              const out = { op: 'import-page', step: s ? stepView(s, 0) : null, importedPageId: added.length === 1 ? added[0] : null, fromPageId: plan.target.sourcePageId, path: row ? lookupView(row) : null,
+                note: funnel.domainId ? IMPORT_PAGE_NOTE : `${IMPORT_PAGE_NOTE} This funnel has no domain, so the page has no public path yet.` };
+              if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, `expected one new page with a public path on the target step, read back ${added.length}`, 'Re-read with get_funnel before importing again.'), out);
+              return ok(out);
+            }
+            case 'delete-store': {
+              const got = await reread(async () => await fresh(), (f2) => f2?.isStoreActive === false, once);
+              const f2 = got.value;
+              const left = (f2?.steps ?? []).map((x) => ({ id: x.id, name: x.name, type: x.type, url: x.url }));
+              const wantKept = plan.target.keeps.map((x) => x.id);
+              const out = { op: 'delete-store', removed: plan.target.removes, isStoreActive: f2?.isStoreActive ?? null, remaining: left,
+                note: 'The document was NOT deleted: its non-store steps (and any custom product page) stay, and a website store now lists under Websites, not Stores. Delete the document itself with delete-funnel.' };
+              const storeLeft = left.filter((x) => x.type === 'store');
+              const keptOk = wantKept.every((id) => left.some((x) => x.id === id));
+              if (!f2 || f2.isStoreActive !== false || storeLeft.length || !keptOk) {
+                return withFailureData(fail(CODES.VERIFY_FAILED, 'the store did not read back as removed (isStoreActive false, no store steps, every other step kept)', 'Compare data.remaining; do not send again blindly.'), out);
+              }
+              return ok(out);
+            }
+            case 'add-product-page': {
+              const sid = plan.stepId;
+              const got = await reread(async () => await fresh(), (f2) => (f2?.steps ?? []).some((x) => x.id === sid && (x.pages ?? []).length > 0), once);
+              const st = (got.value?.steps ?? []).find((x) => x.id === sid) ?? null;
+              const pageId = st?.pages?.[0] ?? plan.response?.pageDetails?._id ?? plan.response?.pageDetails?.id ?? null;
+              const pd = pageId ? (await gw.call('GET', `/funnels/builder/page/data?pageId=${encodeURIComponent(pageId)}`)).json : null;
+              const metas = [...new Set((pd?.sections ?? []).flatMap((sec) => (sec.elements ?? []).map((n) => n.meta)).filter((m) => /^store-pdp-v2-/.test(m ?? '')))];
+              const out = { op: 'add-product-page', stepId: sid, pageId, step: st ? stepView(st, 0) : null, key: st?.key ?? null, products: st?.products ?? null, pdpBlocks: metas,
+                note: 'A custom product page renders on a product route of a ROUTED store domain (measured: a store with no domain previews its product LIST instead). Edit it with build_funnel_page edit mode.' };
+              const prodOk = Array.isArray(st?.products) && plan.body.step.products.every((x) => st.products.map(String).includes(x));
+              if (!st || st.key !== 'store-custom-product-detail' || !prodOk || !pageId || !metas.length) {
+                return withFailureData(fail(CODES.VERIFY_FAILED, 'the custom product page did not read back (step with key store-custom-product-detail, the products, and a page holding store-pdp-v2 blocks)', 'Compare data.step / data.pdpBlocks; do not create it again — get_funnel view summary first.'), out);
+              }
+              return ok(out);
+            }
+            case 'add-store': {
+              const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }), () => true, once);
+              const created = storePagesOf(plan.response, got.value.f);
+              const ids = new Set(created.map((p) => p.stepId));
+              const filled = storeFilled;
+              const settled = got.value.f?.isStoreActive === true && created.length === 5 && created.every((p) => (got.value.f.steps ?? []).some((s) => s.id === p.stepId)) && created.every((p) => got.value.l.some((r) => r.typeId === p.stepId));
+              const steps = (got.value.f?.steps ?? []).filter((s) => ids.has(s.id)).map(stepView);
+              const out = { op: 'add-store', isStoreActive: got.value.f?.isStoreActive ?? null, created, filled, steps,
+                lookups: got.value.l.filter((r) => ids.has(r.typeId) || created.some((p) => p.pageId === r.typeId)).map(lookupView), notes: [BILLING_FIELDS_NOTE] };
+              if (!settled) return withFailureData(fail(CODES.VERIFY_FAILED, 'the store did not read back (isStoreActive, 5 store steps, each with a public path)', 'Compare data.steps / data.lookups; do not add the store again.'), out);
+              const empty = filled.filter((f) => !f.ok);
+              if (empty.length) return withFailureData(fail(CODES.VERIFY_FAILED, `the store was created but ${empty.length} of its pages could not be filled: ${empty.map((f) => f.key).join(', ')} — they serve a BLANK page`, 'Fill each named page with build_funnel_page (one element of that store kind); do not add the store again.'), out);
+              return ok(out);
+            }
+            case 'add-step-product': {
+              const got = await reread(async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows, () => true, once);
+              const added = got.value.filter((r) => !plan.knownIds.has(r._id));
+              const id = plan.response?._id ?? plan.response?.product?._id ?? (plan.response === null && added.length === 1 ? added[0]._id : null);
+              const row = got.value.find((r) => r._id === id);
+              const out = { op: 'add-step-product', stepProductId: id, step: plan.target.step, product: plan.target.product, price: plan.target.price,
+                readBack: row ? stepProductView(row) : null, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
+              if (!id) return withFailureData(fail(CODES.VERIFY_FAILED, `the write answered ${w.status} without a step-product id`, 'Read the step with get_funnel view step-products before adding again.'), out);
+              const same = row && String(row.product?._id ?? row.product) === plan.body.product && String(row.price?._id ?? row.price) === plan.body.price;
+              if (!same) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step product did not read back on the step with the requested product and price', 'Compare data.stepProducts; do not add again blindly.'), out);
+              return ok(out);
+            }
+            case 'edit-step-product': {
+              const got = await reread(async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows,
+                (rows) => { const r = rows.find((x) => x._id === args.stepProductId); return !!r && (r.displayText ?? '') === plan.body.displayText && (r.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(r.quantity) === JSON.stringify(plan.body.quantity) && (r.authorizeAmount ?? 0) === plan.body.authorizeAmount; }, once);
+              const row = got.value.find((x) => x._id === args.stepProductId) ?? null;
+              const out = { op: 'edit-step-product', stepProductId: args.stepProductId, target: plan.target, readBack: row ? stepProductView(row) : null, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
+              const same = row && (row.displayText ?? '') === plan.body.displayText && (row.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(row.quantity) === JSON.stringify(plan.body.quantity) && (row.authorizeAmount ?? 0) === plan.body.authorizeAmount
+                && String(row.product?._id ?? row.product) === plan.body.product && String(row.price?._id ?? row.price) === plan.body.price;
+              if (!same) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step product did not read back with the requested values (or its product / price moved)', 'Compare data.readBack with data.target.from; do not repeat blindly.'), out);
+              return ok(out);
+            }
+            case 'delete-step-product': {
+              const got = await reread(async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows,
+                (rows) => !rows.some((r) => r._id === args.stepProductId), once);
+              const out = { op: 'delete-step-product', target: plan.target, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
+              if (got.value.some((r) => r._id === args.stepProductId)) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step product still lists on the step after the delete answered', 'Read get_funnel view step-products; do not delete twice.'), out);
+              return ok(out);
+            }
+            default: return ok({ op: args.op, status: w.status });
           }
-          case 'add-store': {
-            const created = (plan.response?.createdPages ?? []).map((p) => ({ key: p.key, name: p.name, stepId: p.stepId, pageId: p.pageId }));
-            const ids = new Set(created.map((p) => p.stepId));
+        };
+        const back = funnelReadBack({ gw: tracked.gw, args, check, planned, waits });
+        const refused = (write) => (write.threw ? write.failure : fromHttp(write.value.status, write.value.json));
+
+        if (splitStart) {
+          const write = await safeGatewayCall(() => gw.call(plan.method, plan.path, plan.body));
+          if (write.threw || !write.value.ok) {
+            const judged = await afterUncertainWrite({ write, readBack: { ...splitStart.readBack, ...waits() } });
+            if (judged.answer === null) return refused(write);
+            if (judged.answer !== 'saved') return splitStart.failure(judged);
+            landed = { writeAnswer: judged.writeAnswer, writeNote: judged.writeNote };
+          }
+          const result = await readBack({ ...splitStart.readBack, ...waits() });
+          if (result.answer !== 'saved') return splitStart.failure(result);
+          return ok({ op: 'split-test', action: 'start', answer: 'saved', ...(landed ?? {}), step: stepView(splitStart.step, 0), note: `${EXACT_CASE_NOTE} ${CACHE_NOTE}` });
+        }
+        if (args.op === 'split-test' && args.action === 'add-variation') {
+          // Three writes: clone the control page, put the clone on the step, give it a path. Each is judged before the next is sent.
+          const [clone, putPages, mkLookup] = plan.steps;
+          const next = nextFunnelRead(args);
+          const pageIds = async () => { const r = await readFunnelPages(gw, args.locationId, args.funnelId); if (!r.res.ok) throw readFailed(r.res); return r.pages.map((p) => p._id ?? p.id); };
+          const known = await pageIds().catch(() => null);
+          const send = async (request, { what, note, readBack: options, ...text }) => {
+            const write = await safeGatewayCall(() => gw.call(request.method, request.path, request.body));
+            if (!write.threw && write.value.ok) return { json: write.value.json };
+            const judged = await afterUncertainWrite({ write, readBack: { ...options, ...waits() } });
+            const data = plan.variationPageId ? { variationPageId: plan.variationPageId, note } : {};
+            if (judged.answer === null) return { failure: plan.variationPageId ? withFailureData(refused(write), data) : refused(write) };
+            if (judged.answer !== 'saved') return { failure: withFailureData(readBackFailure(judged, { what, next, seen: note ? `${note[0].toUpperCase()}${note.slice(1)}.` : '', ...text }), { ...data, ...readBackData(judged, next) }) };
+            landed = { answer: 'saved', writeAnswer: judged.writeAnswer, writeNote: judged.writeNote };
+            return { value: judged.value };
+          };
+          const c = await send(clone, { what: 'the copy of the control page', adds: true, readBack: { before: known ? [] : undefined, read: async () => (await pageIds()).filter((id) => !known?.includes(id)), saved: (added) => Boolean(known) && added.length === 1 } });
+          if (c.failure) return c.failure;
+          const vid = c.value?.[0] ?? c.json?.pageId;
+          if (!vid) return fail(CODES.VERIFY_FAILED, 'clone-control-page answered 2xx without a pageId', 'Nothing else was sent. Read the step with get_funnel: an unattached clone may exist.');
+          plan.variationPageId = vid;
+          const rest = `Do not send add-variation again: page ${vid} exists. Finish it in the builder, or archive it.`;
+          const p2 = await send({ ...putPages, body: { ...putPages.body, pages: [putPages.body.pages[0], vid] } }, { what: 'the variation on the step', note: 'the clone exists but is NOT on the step', again: rest,
+            readBack: { before: [putPages.body.pages[0]], saved: (pages) => pages.includes(vid), read: async () => { const r = await readFunnel(gw, args.locationId, args.funnelId); if (!r.res.ok) throw readFailed(r.res); return (r.funnel?.steps ?? []).find((x) => x.id === args.stepId)?.pages ?? []; } } });
+          if (p2.failure) return p2.failure;
+          const l3 = await send({ ...mkLookup, body: { ...mkLookup.body, typeId: vid } }, { what: 'the path of the variation', note: 'the variation is on the step but has no public path', again: rest,
+            readBack: { before: 0, saved: (n) => n > 0, read: async () => { const r = await readLookups(gw, args.locationId, args.funnelId); if (!r.res.ok) throw readFailed(r.res); return r.rows.filter((x) => x.typeId === vid).length; } } });
+          if (l3.failure) return l3.failure;
+        } else {
+          await back.before();
+          const write = await safeGatewayCall(() => gw.call(plan.method, plan.path, plan.body));
+          const accepted = !write.threw && write.value.ok;
+          w.status = write.value?.status ?? 'no answer';
+          plan.response = accepted ? write.value.json : null;
+          if (!accepted) {
+            const judged = await back.settle(write);
+            if (judged.refused) return refused(write);
+            if (judged.failure) return judged.failure;
+            landed = judged.landed;
+            if (args.op === 'add-store') plan.response = { createdPages: judged.ok.data.created };
+          }
+          if (args.op === 'update-step' && args.name !== undefined) {
+            // update-step renames the step's PAGE record too, as the UI does (POST funnel-page/{pageId} {name}), so the
+            // builder title and page list never drift from the step. Only for a single-page step: which page the UI
+            // renames on a split step is unmeasured, so those are left alone and named in the result.
+            const s0 = (funnel.steps ?? []).find((x) => x.id === args.stepId);
+            if ((s0?.pages ?? []).length === 1) {
+              const r = await safeGatewayCall(() => gw.call('POST', `/funnels/funnel/funnel-page/${encodeURIComponent(s0.pages[0])}`, { name: args.name }));
+              markJudged(r);          // by the name of the page record, in the check
+              pageRename = { pageId: s0.pages[0], status: r.value?.status ?? 'no answer', ok: r.value?.ok === true };
+            } else pageRename = { skipped: `the step has ${(s0?.pages ?? []).length} pages; the page record name was left as is` };
+          }
+          if (['add-event', 'edit-event', 'delete-event'].includes(args.op)) {
+            if (funnel.domainId) {
+              const dl = (await safeGatewayCall(() => gw.call('GET', `/funnels/domain/?locationId=${encodeURIComponent(args.locationId)}`))).value ?? {};
+              const dom = (dl.json?.domains ?? dl.json?.data ?? []).find((x) => (x.id ?? x._id) === funnel.domainId);
+              if (dom?.url) { const ic = (await safeGatewayCall(() => gw.call('POST', '/funnels/domain/invalidate-cache', { event: 'funnel_settings', domains: [dom.url], locationId: args.locationId }))).value; cache = { called: true, domain: dom.url, status: ic?.status ?? 'no answer', ok: ic?.ok === true }; }
+            }
+          }
+          if (args.op === 'add-store') {
             // create-in-funnel makes the 5 pages EMPTY (0 sections, no page data — measured: each public path then
             // answered 200 with a blank page). In the UI the builder fills them on its next saves. Fill each with its
             // store element through build_funnel_page's own compose path, so the store is never left blank.
             const bfp = TOOLS.find((t) => t.name === 'build_funnel_page');
-            const filled = [];
-            for (const p of created) {
-              const r = await bfp.handler({ locationId: args.locationId, funnelId: fid, stepId: p.stepId, pageId: p.pageId,
+            for (const p of storePagesOf(plan.response)) {
+              const r = await bfp.handler({ locationId: args.locationId, funnelId: args.funnelId, stepId: p.stepId, pageId: p.pageId,
                 sections: [{ columns: [{ elements: [{ meta: p.key }] }] }], confirm: true }, deps);
-              filled.push({ key: p.key, pageId: p.pageId, ok: r.ok === true, ...(r.ok ? { sections: r.data?.readBack?.sections ?? null } : { code: r.code, detail: r.detail ?? null }) });
+              storeFilled.push({ key: p.key, pageId: p.pageId, ok: r.ok === true, ...(r.ok ? { sections: r.data?.readBack?.sections ?? null } : { code: r.code, detail: r.detail ?? null }) });
             }
-            const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }),
-              (x) => x.f?.isStoreActive === true && created.length === 5 && created.every((p) => (x.f.steps ?? []).some((s) => s.id === p.stepId)) && created.every((p) => x.l.some((r) => r.typeId === p.stepId)), deps.rereadOptions ?? {});
-            const steps = (got.value.f?.steps ?? []).filter((s) => ids.has(s.id)).map(stepView);
-            const out = { op: 'add-store', isStoreActive: got.value.f?.isStoreActive ?? null, created, filled, steps,
-              lookups: got.value.l.filter((r) => ids.has(r.typeId) || created.some((p) => p.pageId === r.typeId)).map(lookupView), notes: [BILLING_FIELDS_NOTE] };
-            if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, 'the store did not read back (isStoreActive, 5 store steps, each with a public path)', 'Compare data.steps / data.lookups; do not add the store again.'), out);
-            const empty = filled.filter((f) => !f.ok);
-            if (empty.length) return withFailureData(fail(CODES.VERIFY_FAILED, `the store was created but ${empty.length} of its pages could not be filled: ${empty.map((f) => f.key).join(', ')} — they serve a BLANK page`, 'Fill each named page with build_funnel_page (one element of that store kind); do not add the store again.'), out);
-            return ok(out);
           }
-          case 'add-step-product': {
-            const id = plan.response?._id ?? plan.response?.product?._id ?? null;
-            const got = await reread(async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows,
-              (rows) => rows.some((r) => r._id === id), deps.rereadOptions ?? {});
-            const row = got.value.find((r) => r._id === id);
-            const out = { op: 'add-step-product', stepProductId: id, step: plan.target.step, product: plan.target.product, price: plan.target.price,
-              readBack: row ? stepProductView(row) : null, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
-            if (!id) return withFailureData(fail(CODES.VERIFY_FAILED, `the write answered ${w.status} without a step-product id`, 'Read the step with get_funnel view step-products before adding again.'), out);
-            const same = row && String(row.product?._id ?? row.product) === plan.body.product && String(row.price?._id ?? row.price) === plan.body.price;
-            if (!same) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step product did not read back on the step with the requested product and price', 'Compare data.stepProducts; do not add again blindly.'), out);
-            return ok(out);
-          }
-          case 'edit-step-product': {
-            const got = await reread(async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows,
-              (rows) => { const r = rows.find((x) => x._id === args.stepProductId); return !!r && (r.displayText ?? '') === plan.body.displayText && (r.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(r.quantity) === JSON.stringify(plan.body.quantity) && (r.authorizeAmount ?? 0) === plan.body.authorizeAmount; }, deps.rereadOptions ?? {});
-            const row = got.value.find((x) => x._id === args.stepProductId) ?? null;
-            const out = { op: 'edit-step-product', stepProductId: args.stepProductId, target: plan.target, readBack: row ? stepProductView(row) : null, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
-            const same = row && (row.displayText ?? '') === plan.body.displayText && (row.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(row.quantity) === JSON.stringify(plan.body.quantity) && (row.authorizeAmount ?? 0) === plan.body.authorizeAmount
-              && String(row.product?._id ?? row.product) === plan.body.product && String(row.price?._id ?? row.price) === plan.body.price;
-            if (!same) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step product did not read back with the requested values (or its product / price moved)', 'Compare data.readBack with data.target.from; do not repeat blindly.'), out);
-            return ok(out);
-          }
-          case 'delete-step-product': {
-            const got = await reread(async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows,
-              (rows) => !rows.some((r) => r._id === args.stepProductId), deps.rereadOptions ?? {});
-            const out = { op: 'delete-step-product', target: plan.target, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
-            if (got.value.some((r) => r._id === args.stepProductId)) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step product still lists on the step after the delete answered', 'Read get_funnel view step-products; do not delete twice.'), out);
-            return ok(out);
-          }
-          default: return ok({ op: args.op, status: w.status });
         }
+
+        const done = await back.settle();
+        if (done.failure) return done.failure;
+        return landed ? { ...done.ok, data: { ...done.ok.data, ...landed } } : done.ok;
       }, args, { sentWrite: () => tracked?.sent() ?? false });
     },
   },

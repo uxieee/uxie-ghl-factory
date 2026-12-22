@@ -5,7 +5,7 @@
 //   writes    the rules (core/honest-writes.mjs): created, changed, watched.
 //   inTool    the tool itself calls core/read-back.mjs; the net only catches what it leaves out.
 //   noRead    {'METHOD /path': why}, or one reason for the whole tool: no read is made; the answer is "unclear".
-//   reads     POST routes that only read.
+//   reads     POST routes that store nothing: they read, or clear a cache.
 //   okIsProof the tool says ok only after its own read-back.
 //   also      (data) => one more sentence for an answer that is not "saved": what the user must know at once.
 //   leaveAlone  why this tool needs no net: it stores nothing, or it has its own answer for this case.
@@ -222,7 +222,7 @@ export const WRITE_RULES = {
 
   // ---- funnels, pages, redirects ----
   build_funnel_page: { next: at('get_funnel', 'funnelId'), inTool: true },
-  edit_funnel: { next: at('get_funnel', 'funnelId'), inTool: true },
+  edit_funnel: { next: at('get_funnel', 'funnelId'), inTool: true, reads: ['POST /funnels/lookup/exists', 'POST /funnels/domain/invalidate-cache'] },
   create_funnel: { next: (a) => ({ tool: 'find_ghl_site', args: { ...loc(a), list: true, search: a.name } }), okIsProof: true,
     reads: ['POST /funnels/lookup/exists', 'POST /funnels/funnel/webinar/sessions'],
     writes: ['POST /funnels/funnel/create', 'POST /templates/template/load', 'POST /blogs/site'].map((on) => created({ on, kind: 'document', name: (_, ctx) => ctx.args.name,
