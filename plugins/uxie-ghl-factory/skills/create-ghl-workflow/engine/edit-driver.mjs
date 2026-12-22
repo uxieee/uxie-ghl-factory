@@ -20,6 +20,7 @@ import { checkStepOutputRefs } from './step-outputs.mjs';
 import { enforceEditConditions } from './condition-check.mjs';
 import { followStepNumbers, readersThatLost } from './step-numbers.mjs';
 import { settleLoops } from './loop-membership.mjs';
+import { keepsTheRest, withLoopEnds } from './graph-scope.mjs';
 import { resolveIR, isIdBearingFilter, plausibleGhlId } from './resolve.mjs';
 import { walkNodes, IRError } from './ir.mjs';
 import { STICKY_OPS } from './sticky-notes.mjs';
@@ -1042,11 +1043,19 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
     // one-step document and answer no. A first-party step's output tag then drew "the picker does
     // not list it — it will render literally" for a tag proven to resolve (2026-09-19).
     const opCtx = { ...ctx, externalRefs: externalRefsOf(tpls, opRefs), graphTemplates: tpls };
-    const r = applyOp(tpls, op, { ctx: opCtx, idGen });
-    const settled = settleLoops(r.templates, tpls, { created: r.diff?.createdSteps, moved: canonicalOpName(op?.op) === 'moveStep' ? [op.stepId] : [] });
-    r.templates = settled.templates;
-    if (settled.changed.length) r.diff = mergeDiff(r.diff, { createdSteps: [], modifiedSteps: settled.changed, deletedSteps: [] });
-    opResults.push({ op: canonicalOpName(op?.op), matched: r.replaced ?? null,
+    const known = withLoopEnds(tpls);
+    const r = applyOp(known.templates, op, { ctx: opCtx, idGen });
+    const settled = settleLoops(r.templates, known.templates, { created: r.diff?.createdSteps, moved: canonicalOpName(op?.op) === 'moveStep' ? [op.stepId] : [] });
+    const ends = known.settle(settled.templates);
+    r.templates = ends.templates;
+    // The net under every op, whatever it is meant to do: no step is gone that it does not name, and none is cut off (bl-1570).
+    keepsTheRest({ ...op, op: canonicalOpName(op?.op) }, known.templates, r.templates);
+    const linked = [...settled.changed, ...ends.changed];
+    if (linked.length) r.diff = mergeDiff(r.diff, { createdSteps: [], modifiedSteps: linked, deletedSteps: [] });
+    // What a delete takes along, by name: the preview shows this before anything is written.
+    const gone = new Set(r.diff?.deletedSteps ?? []);
+    const removes = gone.size ? { removes: { count: gone.size, steps: tpls.filter((t) => gone.has(t.id)).map((t) => ({ id: t.id, name: t.name ?? null, type: t.type })) } } : {};
+    opResults.push({ op: canonicalOpName(op?.op), ...removes, matched: r.replaced ?? null,
       created: [...(r.diff?.createdSteps ?? [])], modified: [...(r.diff?.modifiedSteps ?? [])], deleted: [...(r.diff?.deletedSteps ?? [])] });
     tpls = r.templates;
     diff = mergeDiff(diff, r.diff);

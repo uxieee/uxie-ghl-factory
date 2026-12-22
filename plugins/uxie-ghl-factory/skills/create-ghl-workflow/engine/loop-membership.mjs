@@ -40,6 +40,16 @@ export function bodyTailOf(templates, loop) {
   return tail;
 }
 
+/** The step that hands over to what follows a loop: the one whose next names it, wherever it hangs in the body; else the last
+ *  body step, when that is not a container. Null: only exitNext names what follows, and it hangs off the loop itself. */
+export function handsOver(templates, loop) {
+  const exit = exitOf(templates, loop);
+  const naming = exit && templates.find((t) => t.id !== loop.id && t.next === exit);
+  if (naming) return naming;
+  const last = bodyTailOf(templates, loop);
+  return last && !Array.isArray(last.next) ? last : null;
+}
+
 /**
  * After an op: the loops as the builder writes them (utils/loop.ts, normalizeLoopMembership). A step that the op created or
  * moved carries parentContainerId = the loop its place is in, containers and their legs too, and nothing where it is outside.
