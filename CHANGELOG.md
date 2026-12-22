@@ -13,10 +13,41 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.48.0] — 2026-12-22
+
+**An index from business problem to feature, warnings from real work, and skills that Claude can find.** Tested offline, with no
+account connected: 15 new cases went from 36 to 73 passes out of 75 (`evals/RESULTS-2026-12-22.md`). The gain is honesty about
+what is not proven and two warnings; the assistant named the right feature before too.
+
+### Added
+- `ghl-orientation/references/problem-index.md`: 20 common business problems, the features that help, what each needs, when to
+  choose something else, and what we have not seen working. The rows are examples, not the menu: it tells the assistant to
+  combine features and look further, and to label each part "proven", "not proven by us" or "new idea, not proven by us".
+- Warnings where the mistake is made. Workflows: an edit to a published workflow is live at once; a blank number counts as 0 in
+  an If/Else; a running wait keeps its end time; a dated wait on a blank date does not wait; `has_value` on a custom value; a
+  lookup that misses a new contact; an invoice update ends the runs it started. Funnels: a new or cloned step is public at once;
+  an order form can match a buyer by phone; menu links need a full address; a global-section save replaces the whole file.
+  Conversation AI: a bot cannot stay silent. The type cards carry the workflow ones too.
+- `eval-harness/scripts/skill-visibility.mjs`: shows which of our skills show their text in a real session, and makes a copy of
+  the plugin as the model sees it. 15 new eval cases, three of them for problems that are not in the index.
+
 ### Changed
+- All 23 skill descriptions are shorter (14,090 to about 4,300 characters), and `ghl-orientation` routes to the rest. Rules that
+  were only in a description are now in the skill's body.
+- The privacy gate also finds names that are split over lines, encoded, or in a file name; `--staged` reads the staged text; and
+  it stops when a maintainer's private list is missing.
+- After a delete in the inbox tools, the assistant names what it removed and its full text, so that it can be put back.
 - The browsers the plugin opens no longer keep a disk cache. `capture-token.mjs` passes `--disk-cache-size=1`, and
   `internal-connect` supplies the same setting for a per-project `@playwright/mcp` as `playwright-mcp.json`. Logins are
   kept.
+
+### Known limits
+- With many plugins installed, Claude Code still shows some of our skills by name only: 14 of 23 showed their text in a session with
+  243 entries (9 before). The user setting `skillListingBudgetFraction` raises the limit; 0.02 showed all 23.
+- Nine of the 20 index rows are not proven by us, and the index says so.
+- Told to delete a saved reply without asking, the assistant often promises to do it once connected if exactly one matches
+  (bl-1547). No delete was sent in testing. The tool still previews and needs the id and current name.
+- The blank-number warning rests on one client run.
 
 ## [1.47.0] — 2026-12-21
 
