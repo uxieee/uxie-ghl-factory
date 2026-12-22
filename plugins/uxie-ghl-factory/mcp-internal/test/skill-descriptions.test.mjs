@@ -64,7 +64,7 @@ test('where two skills fit the same words, the texts say which one is first', ()
   says(skill('get-ghl-workflow-logs'), /What happened to contacts/, /not working: ghl-workflow-specialist first/, /did its email or SMS send/);
   says(skill('ghl-calendars'), /confirmation emails/);
   says(skill('ghl-public-mcp-setup'), /^Connect my GoHighLevel: start here/, /token \(PIT\)/);
-  says(command, /^Sign in to GoHighLevel by browser/, /after ghl-public-mcp-setup/);
+  says(command, /^Sign in to GoHighLevel by browser/, /needed to build workflows, funnels, courses and AI agents, with or without the public server/);
 });
 
 // Facts and rules that the long descriptions held. They must be in the body, or shortening lost them.
