@@ -1,6 +1,6 @@
 ---
 name: ghl-ai-studio
-description: GoHighLevel AI Studio — the AI website builder, internally called `vibe`. Use when a task involves reading, auditing, building, iterating on or publishing a site that was made in AI Studio, or when someone names a site and you do not know which GHL surface owns it. Also use when a GHL site cannot be found in funnels/websites — AI Studio is a separate collection and querying the wrong one returns an empty list.
+description: "GoHighLevel AI Studio sites (the AI website builder, internally vibe): read, build, change or publish one. Also when a site is missing from funnels and websites."
 ---
 
 # AI Studio (`vibe`)

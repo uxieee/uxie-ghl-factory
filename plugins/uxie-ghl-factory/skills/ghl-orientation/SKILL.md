@@ -1,15 +1,18 @@
 ---
 name: ghl-orientation
-description: GoHighLevel platform fluency — the GHL object model, terminology, which API surface (public MCP vs internal) fits a job, and cross-domain gotchas (calendars, forms, custom fields, custom values, tags, tasks, the sub-account record and its businesses, snapshots, the app store: browsing apps, what is installed, private integrations, agency marketplace settings, reads only, and the conversations inbox: threads, finding what a message said, sending a text or e-mail, snippets, the manual-actions queue). Use at the start of any GHL task, including any question about what a GHL account currently holds or how it is configured, even when no GHL tool is visible; also when asked what a GHL term or object is (a snapshot, a template, a pipeline), when unsure where a thing lives in GHL, how an account's pieces connect (a map or diagram of them), or which API/tool can touch it.
+description: "Start here for any GoHighLevel (GHL) task or question, even with no GHL tool: a business problem (such as missed calls, no-shows, few reviews, unpaid invoices), what an account holds, a map of it, what a term means, or which skill or API fits. Covers contacts, custom fields and values, tags, tasks, smart lists, the sub-account record, the inbox (find, send, snippets), reviews, ads and the app store. Routes to workflows, chat and voice AI, calendars, forms, funnels, blogs, courses, events, payments, stores, pipelines, snapshots, AI Studio and setup."
 ---
 
 # GHL Orientation
 
-Read the reference that matches your gap; don't load all three by default:
-- references/object-model.md — what exists in a sub-account and how it relates
+Read the reference that matches your gap; don't load them all by default:
+- references/problem-index.md — read it first when the user describes a business problem ("nobody answers at night") and
+  names no feature: which features help, what they need, their limits, and what builds them. Examples, not the menu: look
+  further and combine features when that helps more
+- references/object-model.md — what exists in a sub-account and how it relates; start here for a map or diagram of an account
 - references/api-worlds.md — public vs internal API: capabilities, risk, choosing
 - references/domain-gotchas.md — calendars, forms, custom fields, tags, snapshots
-- references/inbox.md — the conversations inbox: search, threads, sends, snippets, queue, settings
+- references/inbox.md — the conversations inbox: search, threads, sends, snippets, the manual-actions queue, settings
 
 Ground rules for agents working GHL:
 1. Recon before asking: read the account via the ghl MCP first.

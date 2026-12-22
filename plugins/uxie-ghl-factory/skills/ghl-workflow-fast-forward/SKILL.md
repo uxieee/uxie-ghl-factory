@@ -1,6 +1,6 @@
 ---
 name: ghl-workflow-fast-forward
-description: Fast-forward contacts parked at a GoHighLevel / HighLevel workflow WAIT step to the next step — the builder's "Action statistics → move to next step" control, driven via the internal API. Use to accelerate end-to-end workflow testing (drive a multi-day wait ladder to completion in minutes instead of waiting real time), to unstick contacts stranded at a wait, or when the user says "fast-forward this wait", "skip the wait", "move parked/stuck contacts to the next step", "requeue stuck contacts", "test this long delay without waiting days", or gives an app.gohighlevel.com workflow URL and asks to push contacts past a wait. This MUTATES live enrollments (it fires whatever steps come next, i.e. real SMS/email to real people) — it is a WRITE skill and follows the plugin's write-rails. It is the mutating counterpart to the read-only get-ghl-workflow-logs.
+description: "Move contacts past a GoHighLevel workflow wait: skip a wait, unstick parked contacts, test a long delay now. The next steps run for real and can text or email people."
 ---
 
 # Fast-forward a GHL workflow wait
@@ -12,7 +12,8 @@ is: click the wait step → its contact-count badge → **Action statistics** �
 the running-person icon → **Move all**. That control posts to an internal endpoint, so it can be
 driven programmatically. This turns a **120-hour chase ladder into a ~3-minute test**: loop
 `count-per-step` → move past each wait → read the logs → repeat. It is the single biggest
-constraint removed from GHL end-to-end testing.
+constraint removed from GHL end-to-end testing. The other use is to release contacts stranded at a wait: those are real
+people, so Gate 3 below applies in full.
 
 **This is a WRITE skill.** Moving a contact fires whatever comes after the wait — real SMS,
 real email, real pipeline moves — to real people. Treat it like publishing, not like reading

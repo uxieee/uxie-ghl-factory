@@ -1,6 +1,6 @@
 ---
 name: ghl-conversation-ai
-description: "GoHighLevel Conversation AI (the chat 'AI Employee') — bot config, the prompt, models (GPT, Claude, Gemini), actions (human handover, transfer, follow-up, contact-field updates, workflow triggers, appointment booking), knowledge-base triggers, channels, rich replies, outbound agents that text first (activation, CRM-event triggers, opening message), AI Campaigns, and the per-contact AI on/off switch. Use when the user says 'set up a chat bot', 'AI Employee', 'my bot isn't replying', 'it should hand over to a human', 'make the bot text new leads', 'start an AI campaign', 'switch the bot to Claude', 'turn the AI off for this one contact', or names a Conversation AI agent. Also Managed Agents (Agent Studio): subagents, Computer, memory, n8n import. Bots, Managed Agents and every 2026-09/10 feature are configured on the INTERNAL rail. OUTBOUND, TRIGGERS AND CAMPAIGNS TEXT REAL PEOPLE: ASK THE HUMAN BEFORE EACH ONE."
+description: "Set up or fix a GoHighLevel chat bot (Conversation AI, AI Employee): replies, handover, booking, texting new leads. Also Managed Agents: subagents, Computer. Ask before it texts people."
 ---
 # GHL Conversation AI
 
@@ -160,7 +160,7 @@ the operator first, as the confirm section below says.
 - `references/outbound-and-campaigns.md` — **load before anything that could make an agent text first**: activation
   (it signs compliance), the nine trigger types, armed vs campaign-eligible, `set_convai_outbound`, the opener and its
   cost, AI Campaigns (DND skip, no de-dup), where each send is logged.
-- `references/agent-studio.md` — **Managed Agents** (the UI's "Agent Studio" tab; the internal
+- `references/agent-studio.md` — **Managed Agents**: subagents, Computer, memory, n8n import, triggers (the UI's "Agent Studio" tab; the internal
   `/agent-studio/super-agent/*` surface that `create_studio_agent` drives; edits are a raw_request PUT of the config).
 - `list_ai_agent_skills` — GHL's AI Agent skill library: a read that walks every page, or resolves up to ten skill ids.
   **Load it for ANY Managed Agent task.** Two run-time traps to know even before you do: 🔴 a subagent on

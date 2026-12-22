@@ -1,6 +1,6 @@
 ---
 name: ghl-snapshots
-description: GoHighLevel snapshots — capturing a sub-account's assets into a reusable snapshot, refreshing, renaming or deleting one, curating what it carries, checking load conflicts, and seeing where a snapshot was loaded and how a load stands. Use when a task involves creating or updating a snapshot, deciding what an account template should include, asking why a snapshot came out empty or is stuck processing, or planning a rollout onto other sub-accounts. Read it BEFORE calling any /snapshots path by raw_request — two of the write endpoints silently do the wrong thing.
+description: "Create, refresh, rename, delete or push a GoHighLevel snapshot (account template); check what it holds, where it was loaded, load conflicts, or why it came out empty."
 ---
 
 # Snapshots

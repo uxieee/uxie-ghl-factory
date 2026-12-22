@@ -1,6 +1,6 @@
 ---
 name: ghl-forms
-description: GoHighLevel forms, surveys and quizzes — the builders under Sites. Use when a task involves listing, reading, creating, editing, duplicating, foldering or embedding a form, when a form_submission trigger needs the form's real field tags, or when someone asks why a form edit lost fields, why a survey is not on the forms list, or what a form's public URL is. Also use before writing to any form by raw_request — the save merges at formData.form, so send only the keys you change.
+description: "Create, edit or embed a GoHighLevel form, survey or quiz: add a question, find its public URL or the field tags a workflow needs, or why an edit lost fields or a survey is not listed."
 ---
 
 # Forms, surveys and quizzes
@@ -12,7 +12,11 @@ live-proven 2026-09-06 across 133 saved probes.
 `productType`; surveys have their own `/surveys/*` collection but call the **forms** routes for
 delete, duplicate, share, folders and move-to-folder — and the survey list app ALSO calls the survey spellings of
 duplicate, share, delete, folders and move-to-folder directly (mined 2026-09-08 and again 2026-09-29; see the forms
-corpus page on surveys and quizzes). Both families exist; neither is run by a typed tool.
+corpus page on surveys and quizzes). Both families exist; neither is run by a typed tool. **A survey is never on the forms list**
+(`list_forms`): read `/surveys/` before you say that it does not exist.
+
+**A `form_submission` workflow that filters on or uses an answer needs the form's real field tags.** Read them with `get_form`;
+do not guess them from the labels.
 
 **Five typed tools cover the rail** — `list_forms`, `get_form`, `create_form`,
 `update_form_data`, `list_form_submissions` — all live-fired on the sandbox 2026-09-07, thirteen

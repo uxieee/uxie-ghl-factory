@@ -1,6 +1,6 @@
 ---
 name: create-ghl-workflow
-description: Use when programmatically creating, building, or publishing a GoHighLevel / HighLevel workflow, or adding triggers/actions/steps to one, via the internal builder API — e.g. "create a GHL workflow", "add a webhook/email step via API", "build a HighLevel automation programmatically", or when a workflow step created via API saves but won't open in the builder. Write counterpart to get-ghl-workflow-json (read-only). Draft-first; publish when the approved plan says the workflow goes live (no separate yes).
+description: "Build, edit or publish a GoHighLevel workflow (automation): add or change triggers, steps, waits and branches. Also when a step saves but will not open in the builder. Draft first."
 ---
 
 # Create GHL Workflow (internal builder API + compiler engine)

@@ -1,6 +1,6 @@
 ---
 name: ghl-backlog
-description: Record a finding about GoHighLevel's internal API into the operator's Surface Console backlog, so it is not lost when the session ends. Use whenever you notice something worth keeping while working on the internal API — an endpoint that behaves differently than documented, a gap in the corpus, a stale or wrong claim, a rule nobody has proven, a capture that was never fed into the generator, a tool standing on evidence weaker than it looks. Also use when the operator says "note that", "add that to the backlog", "we should look at that later", or "don't lose that". ALWAYS propose the finding and wait for the operator's yes before writing anything.
+description: "Save a finding about GoHighLevel's internal API to the backlog: when you notice a gap or a wrong claim, or hear 'note that' or 'don't lose that'. Propose it first and wait for a yes."
 ---
 
 # Recording a finding

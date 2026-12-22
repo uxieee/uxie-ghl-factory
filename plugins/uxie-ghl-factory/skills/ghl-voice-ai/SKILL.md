@@ -1,6 +1,6 @@
 ---
 name: ghl-voice-ai
-description: "Build and configure GoHighLevel Voice AI phone agents — the prompt, the voice, the actions (appointment booking, call/agent transfer, contact-field extraction, SMS, workflows, custom API), knowledge bases, MCP servers, working hours, and outbound consent. Use when the user says 'set up a voice agent', 'build a phone agent', 'my AI should answer calls', 'book appointments over the phone', 'outbound calling', 'the agent isn't transferring calls', 'change the voice', or names a Voice AI agent. Internal API — the public rail exposes only how the agent sounds, not what it does."
+description: "Set up or fix a GoHighLevel phone agent (Voice AI) that answers or makes calls: voice, prompt, booking, call transfer, working hours, outbound consent."
 ---
 
 # GHL Voice AI
@@ -169,7 +169,7 @@ a test sub-account can ring it: a real call needs a person.
 Agent name ≤40 chars · greeting ≤190 · execution message ≤500 · folder name ≤100 ·
 custom API actions need `apiUrl` and, when auth is on, an API key · hold phrases ≤20 · post-call workflows
 (`callEndWorkflowIds`) ≤10 · session variable names
-`session.[A-Za-z0-9_-]+`, ≤64, unique.
+`session.[A-Za-z0-9_-]+`, ≤64, unique · working hours are `agentWorkingHours` (`[]` = always on; `references/voice-ai.md`).
 Full set: `ai-agents/40-rules/constraints.md`.
 
 ## Proven status (state this honestly to the user)

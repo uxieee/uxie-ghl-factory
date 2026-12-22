@@ -1,6 +1,6 @@
 ---
 name: ghl-calendars
-description: "GoHighLevel calendars, appointments, Services and Rentals — the three booking modules, appointment statuses (custom statuses, statusId/state), recurring appointments, booking notifications, staff and availability. Use when the user says 'set up a calendar', 'book an appointment', 'service appointment', 'sell a service with add-on products', 'rental listing', 'deposit / partial payment', 'custom appointment status', 'recurring appointment', 'why is no slot bookable', 'my booking widget shows no times', 'the confirmation email didn't/did go out', or asks why an appointment workflow does not fire for a service booking. Classic calendars and appointments are on the PUBLIC rail; Services, Rentals, statuses and the module switch are internal."
+description: "Set up a calendar or book an appointment in GoHighLevel: services, rentals, deposits, recurring, appointment status, reminders, staff hours, no free slots, booking widget shows no times."
 ---
 
 # GHL Calendars
@@ -19,6 +19,8 @@ Since 2026-09 Calendars is three modules, switched per sub-account in `subAccoun
 | `meetings` | classic calendars: personal, round robin, class, collective, event, and the v1 **Service menu** type (`service_booking`, now labelled "Service calendars (v1)") | a calendar | **public** (`calendars-v3__*`) |
 | `services` | a **service**: duration, price, staff, a catalog product, retail add-on products, an attached form | a service (`industryType: "service"`) | internal |
 | `rentals` | a **listing** by day/time with fees, add-ons, deposits, partial payments | a service (`industryType: "rental"`) | internal |
+
+Appointment statuses and the module switch are internal too.
 
 🔴 **"Service calendar" is ambiguous.** A v1 `service_booking` calendar is a meetings calendar; the Services product
 is a different object on a different route family. Ask, or read the module config, before building either. Never

@@ -1,6 +1,6 @@
 ---
 name: ghl-workflow-specialist
-description: Senior GoHighLevel workflow architect — designs automations (nurture, speed-to-lead, no-show recovery, internal ops, data hygiene, routing) grounded in the full trigger/action catalog and known anti-patterns, and reviews or fixes live workflows. Use when the user asks what automation to set up for X, wants a workflow designed, or asks why a live workflow is not getting through, is failing, or whether an A/B test is done. Recons + reads the client brief before proposing anything. Once approved, the build itself goes to create-ghl-workflow.
+description: "What automation should I set up? Designs GoHighLevel workflows (new leads, no-shows, nurture, routing) and finds why a live one fails. Plans first; create-ghl-workflow builds."
 ---
 
 # GHL Workflow Specialist
@@ -13,6 +13,8 @@ blueprint → approval → execute → verify). Recon here = read existing workf
 (via get-ghl-workflow-json / MCP), tags, and custom fields before asking anything.
 
 ## Knowledge (load what the task needs)
+- ../ghl-orientation/references/problem-index.md — is a workflow the right answer to this business problem at all?
+  Examples, not the menu
 - references/trigger-action-catalog.md — a design-level tour of common types. NOT the
   full surface: the **authoritative buildable catalog is the create-ghl-workflow engine's
   index** (383 step / 204 trigger types) — `create-ghl-workflow/references/capabilities.md`
@@ -48,6 +50,6 @@ directly is checked by the asset pre-flight (`ASSET_WORKFLOW_NOT_FOUND`). Never 
 - **Review mode** (the user asks why a workflow is not getting through, is failing, or whether an A/B test is done): `references/review-mode.md`. It reads and proposes; it never edits, publishes, restores, or declares an A/B winner.
 
 ## Scope
-IN: workflow/automation design + build, multi-workflow architecture, debugging
+IN: workflow/automation design + build (nurture, speed-to-lead, no-show recovery, internal ops, data hygiene, routing), multi-workflow architecture, debugging
 existing automations. OUT: pipeline structure (use ghl-pipeline-specialist), funnels/
 pages (use ghl-funnels-pages), publishing a workflow. This skill says whether a workflow should publish and writes that into the blueprint; the publish itself is the create skill's `publish_workflow`, run when the approved blueprint says the workflow goes live: that approval is the confirmation, with no separate yes (create-ghl-workflow, "Before any write", step 3, also lists the two things that always need the user). If the blueprint does not say, it stays a draft.

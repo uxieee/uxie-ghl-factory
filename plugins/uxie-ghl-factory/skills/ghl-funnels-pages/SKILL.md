@@ -1,6 +1,6 @@
 ---
 name: ghl-funnels-pages
-description: Build GoHighLevel funnels, pages and websites via the internal API — create the funnel and its steps, author page content from native elements (not just custom HTML), art-direct it with the compiled stylesheet, bind calendars and products, set tracking and SEO, attach a domain, fix the public path, and audit a site for the references a template install leaves broken. Use when the user asks to build/create a GHL funnel, landing page, website, sales or booking funnel, to restyle one, to add custom HTML, to set tracking, SEO or routing, or when a GHL page renders wrong, 404s, says "Unable to find form", or shows different content in the builder than in public. Also use for the brand kit: brand boards, global (custom) colours, custom fonts and brand voices. Also use for blogs: blog sites, posts (write, publish, schedule), categories and authors.
+description: "Build or fix a GoHighLevel funnel, landing page, website or webinar: design, SEO, tracking, domain, 404s. Also blogs and posts, and the brand kit: boards, colours, fonts, brand voice."
 ---
 
 # GHL funnels, pages and websites
@@ -79,7 +79,7 @@ funnel ──has many──▶ step ──has many──▶ page (control + spli
 | 4 | author + publish the page | **`build_funnel_page`** — composes, validates, writes, reads back, and publishes when you pass `publish:true` |
 | 5 | fix the public path | **`edit_funnel` op `update-step`** with `url` — one PUT moves the step's live row in place; recipe 10 for anything else |
 | 6 | verify | fetch the URL a visitor would, and read the publish state |
-| 7 | audit before handing over | **`audit_site`** — read-only |
+| 7 | audit before handing over, and after a template or snapshot install | **`audit_site`** — read-only; an install can leave broken references |
 
 Step 2 is still a recipe; the rest have typed tools. 🔴 A store from `create_funnel` embeds a form from GHL's template account on its Contact Us page — it does not exist on the location; rebind it (measured: that id 401s while the location's own forms read).
 

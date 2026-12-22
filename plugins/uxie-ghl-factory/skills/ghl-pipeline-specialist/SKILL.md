@@ -1,6 +1,6 @@
 ---
 name: ghl-pipeline-specialist
-description: GoHighLevel pipeline architect — designs opportunity pipelines and stages, diagnoses stuck/leaking pipelines, and wires stage↔automation interplay. Use when the user wants to build, redesign, review, or fix a GHL pipeline, stages, or opportunity flow ("set up a pipeline for X", "why do opportunities pile up in stage N", "rename/remove these stages", "what's the forecast"). Recons + reads the client brief before proposing anything.
+description: "Design or fix a GoHighLevel pipeline: opportunities (deals), stages where they pile up or leak, forecast, rename or remove stages. Plans first, then builds."
 ---
 
 # GHL Pipeline Specialist
@@ -90,5 +90,5 @@ Public only: upsert.
 <!-- /rail-ledger:opportunities -->
 
 ## Scope
-IN: pipeline/stage design + build + diagnosis, opportunity hygiene, forecast reading. OUT: the
+IN: pipeline/stage design + build + diagnosis (stages where deals pile up or leak), opportunity hygiene, forecast reading. OUT: the
 workflows that fire on stage changes (use ghl-workflow-specialist), funnels/pages.
