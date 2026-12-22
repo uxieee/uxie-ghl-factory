@@ -15,6 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const PREFIX = 'uxie-ghl-factory:';
 const ENTRY = /^- ([^\s:]+(?::[^\s:]+)*)(?: \([^)]*\))?(?:: (.*))?$/;
+const HIDDEN = '.'; // the description a hidden entry gets in an as-seen copy
 const PLUGIN = resolve(dirname(fileURLToPath(import.meta.url)), '../../plugins/uxie-ghl-factory');
 
 const noListing = (why) => new Error(`NO_LISTING: ${why}. Claude Code may have changed how it records the skill list.`);
@@ -34,8 +35,9 @@ export function parseListing(jsonl) {
   if (last.skillCount !== undefined && last.skillCount !== entries.length) throw noListing(`the list says ${last.skillCount} entries, ${entries.length} were read`);
   const ours = entries.filter((e) => e.name.startsWith(PREFIX));
   if (!ours.length) throw noListing(`no ${PREFIX}* entry`);
+  const visible = (e) => Boolean(e.text) && e.text !== HIDDEN;
   const names = (list) => list.map((e) => e.name.slice(PREFIX.length));
-  return { total: entries.length, chars: last.content.length, shown: names(ours.filter((e) => e.text)), hidden: names(ours.filter((e) => !e.text)) };
+  return { total: entries.length, chars: last.content.length, shown: names(ours.filter(visible)), hidden: names(ours.filter((e) => !visible(e))) };
 }
 
 const skillsOf = (dir) => readdirSync(join(dir, 'skills')).filter((n) => existsSync(join(dir, 'skills', n, 'SKILL.md')));
@@ -46,7 +48,7 @@ function withoutDescription(text, file) {
   const head = text.slice(0, end);
   if (!text.startsWith('---\n') || end < 0 || !/^description:/m.test(head)) throw new Error(`no description in the frontmatter of ${file}`);
   // The value, and the indented lines of a value that spans several.
-  return head.replace(/^description:.*(?:\n[ \t]+.*)*/m, 'description: "."') + text.slice(end);
+  return head.replace(/^description:.*(?:\n[ \t]+.*)*/m, `description: "${HIDDEN}"`) + text.slice(end);
 }
 
 /** Copy the plugin without node_modules; each entry in `hidden` (a skill or a command) gets the description ".". */

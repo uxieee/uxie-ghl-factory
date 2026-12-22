@@ -60,6 +60,10 @@ test('a text of several lines, and a name with an alias, count once', () => {
   assert.deepEqual([p.total, p.shown, p.hidden], [2, ['a'], []]);
 });
 
+test('the "." of an as-seen copy counts as hidden', () => {
+  assert.deepEqual(parseListing(row('- uxie-ghl-factory:a: Text\n- uxie-ghl-factory:b: .')).hidden, ['b']);
+});
+
 test('as-seen changes only the hidden skills and leaves the source alone', () => {
   const src = plugin();
   const out = join(tempDir('skill-visibility-'), 'seen');
