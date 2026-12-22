@@ -121132,6 +121132,8 @@ var CODES = Object.freeze({
   // sending the write again could apply it twice. The answer names the read to do first (core/read-back.mjs).
   VERIFY_UNCLEAR: "VERIFY_UNCLEAR",
   RATE_LIMITED: "RATE_LIMITED",
+  // The write is saved, and it also changed what is public: a workflow is on or off, or a new page can be opened, and nobody asked for it.
+  PUBLIC_STATE_CHANGED: "PUBLIC_STATE_CHANGED",
   ENGINE_ABORT: "ENGINE_ABORT",
   // Audit-rail policy codes. They are separate from the codes above because an
   // audit caller must be able to tell "the account refused me" (RATE_LIMITED,
@@ -156569,6 +156571,22 @@ function walkNodes(nodes, visit) {
     for (const k of SCOPE_KEYS) walkNodes(n[k], visit);
   }
 }
+function mapNodes(nodes, to) {
+  if (!Array.isArray(nodes)) return nodes;
+  const list5 = (rows2) => Array.isArray(rows2) ? rows2.map((r) => {
+    const then = r && typeof r === "object" ? mapNodes(r.then, to) : void 0;
+    return then === void 0 || then === r.then ? r : { ...r, then };
+  }) : rows2;
+  const same6 = (x, y) => x === y || Array.isArray(x) && Array.isArray(y) && x.length === y.length && x.every((v, i) => v === y[i]);
+  const out = nodes.map((node) => {
+    if (!node || typeof node !== "object") return node;
+    const n = to(node);
+    const patch = {};
+    for (const [k, v] of [["branches", list5(n.branches)], ["paths", list5(n.paths)], ...SCOPE_KEYS.map((s) => [s, mapNodes(n[s], to)])]) if (v !== void 0 && !same6(v, n[k])) patch[k] = v;
+    return Object.keys(patch).length ? { ...n, ...patch } : n;
+  });
+  return same6(out, nodes) ? nodes : out;
+}
 var KNOWN_TRIGGER_KEYS = /* @__PURE__ */ new Set([
   "ref",
   "type",
@@ -157143,6 +157161,246 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
+
+// ../skills/create-ghl-workflow/engine/graph-scope.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+
+// ../skills/create-ghl-workflow/engine/loop-membership.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var isLeg = (t) => t?.type === "transition" || /^branch-/.test(t?.nodeType ?? "");
+function makeLoopOf(templates) {
+  const byId = new Map((templates ?? []).filter((t) => t && typeof t === "object").map((t) => [t.id, t]));
+  const exits = new Set([...byId.values()].filter((t) => t.type === "loop").map((t) => t.attributes?.exitNext));
+  return (step) => {
+    const seen = /* @__PURE__ */ new Set();
+    for (let t = step; t && !seen.has(t.id); ) {
+      seen.add(t.id);
+      if (exits.has(t.id)) return null;
+      if (t.parentContainerId) return t.parentContainerId;
+      const above = byId.get(t.parentKey ?? t.parent);
+      if (above?.type === "loop") return above.id;
+      if (above?.parentContainerId && !exits.has(above.id)) return above.parentContainerId;
+      if (!isLeg(above)) return null;
+      t = above;
+    }
+    return null;
+  };
+}
+function exitOf(templates, loop) {
+  const id = loop?.attributes?.exitNext;
+  return typeof id === "string" && templates.some((t) => t.id === id && !isLeg(t)) ? id : null;
+}
+function bodyTailOf(templates, loop) {
+  const byId = new Map(templates.map((t) => [t.id, t]));
+  const exit = exitOf(templates, loop);
+  const seen = /* @__PURE__ */ new Set();
+  let tail = null;
+  for (let t = byId.get(loop.next); t && t.id !== exit && !seen.has(t.id); t = typeof t.next === "string" ? byId.get(t.next) : null) {
+    seen.add(t.id);
+    tail = t;
+  }
+  return tail;
+}
+function handsOver(templates, loop) {
+  const exit = exitOf(templates, loop);
+  const naming = exit && templates.find((t) => t.id !== loop.id && t.next === exit);
+  if (naming) return naming;
+  const last = bodyTailOf(templates, loop);
+  return last && !Array.isArray(last.next) ? last : null;
+}
+
+// ../skills/create-ghl-workflow/engine/graph-scope.mjs
+var nextIds = (t) => [].concat(t?.next ?? []).filter((id) => typeof id === "string" && id);
+function readTree(templates) {
+  const T = (templates ?? []).filter((t) => t && typeof t === "object");
+  const byId = new Map(T.map((t) => [t.id, t]));
+  const namedBy = /* @__PURE__ */ new Map();
+  for (const t of T) for (const n of nextIds(t)) if (!namedBy.has(n)) namedBy.set(n, t.id);
+  const scopes = /* @__PURE__ */ new Map();
+  const hooks = /* @__PURE__ */ new Map();
+  const add = (map2, above, id) => {
+    if (above != null) (map2.get(above) ?? map2.set(above, []).get(above)).push(id);
+  };
+  for (const t of T.slice(1)) {
+    if (!namedBy.has(t.id)) add(hooks, t.parentKey, t.id);
+    add(scopes, t.parent, t.id);
+  }
+  const scoped = (id) => scopes.get(id) ?? [];
+  return { T, byId, namedBy, scoped, chained: (id) => nextIds(byId.get(id)).filter((n) => byId.has(n)), hooked: (id) => hooks.get(id) ?? [], under: (id) => [...scoped(id), ...hooks.get(id) ?? []] };
+}
+function endOf(tree, loop) {
+  const stored = exitOf(tree.T, loop);
+  if (stored) return stored;
+  const { byId } = tree;
+  const kids = (id) => [...tree.chained(id), ...tree.hooked(id)];
+  const tagged = (id, seen2 = /* @__PURE__ */ new Set()) => !seen2.has(id) && (seen2.add(id), byId.get(id).parentContainerId === loop.id || kids(id).some((k) => tagged(k, seen2)));
+  const seen = /* @__PURE__ */ new Set();
+  const find = (id) => {
+    if (seen.has(id) || !byId.has(id)) return null;
+    seen.add(id);
+    if (!tagged(id)) {
+      const owner = containerOf(tree, id);
+      if (owner === id || byId.get(id).type !== "transition" || owner && byId.get(owner).parentContainerId !== loop.id) return owner;
+    }
+    for (const k of kids(id)) {
+      const end = find(k);
+      if (end) return end;
+    }
+    return null;
+  };
+  return typeof loop.next === "string" ? find(loop.next) : null;
+}
+function containerOf(tree, id) {
+  const seen = /* @__PURE__ */ new Set();
+  let at = id;
+  while (at && !seen.has(at) && isLeg(tree.byId.get(at))) {
+    seen.add(at);
+    const t = tree.byId.get(at);
+    at = tree.namedBy.get(at) ?? t.parentKey ?? t.parent ?? null;
+  }
+  return tree.byId.has(at) ? at : null;
+}
+var loopEnd = (templates, loop) => endOf(readTree(templates), loop);
+var linksIn = (T, id) => JSON.stringify([...insideOf(T, id)].filter((x) => T.some((t) => t.id === x)).sort().map((x) => [x, T.find((t) => t.id === x).next ?? null]));
+function withLoopEnds(templates) {
+  const missing = new Map(templates.filter((t) => t?.type === "loop" && !exitOf(templates, t)).map((t) => [t.id, loopEnd(templates, t)]).filter(([, end]) => end));
+  if (!missing.size) return { templates, settle: (after) => ({ templates: after, changed: [], unclear: [] }) };
+  const stored = new Map(templates.map((t) => [t.id, t]));
+  const seen = templates.map((t) => missing.has(t.id) ? { ...t, attributes: { ...t.attributes, exitNext: missing.get(t.id) } } : t);
+  const settle2 = (after) => {
+    const changed = [];
+    const unclear = [];
+    const out = after.map((t) => {
+      const end = missing.get(t.id);
+      if (!end) return t;
+      const notClear = stillInTheBody(templates, stored.get(t.id), end);
+      if (t.attributes.exitNext !== end) {
+        changed.push(t.id);
+        if (notClear && after.some((x) => x.id === end)) unclear.push({ loop: t, end: stored.get(end) });
+        return t;
+      }
+      const touched = [t.id, end].some((id) => linksIn(after, id) !== linksIn(seen, id));
+      if (touched && !notClear) {
+        changed.push(t.id);
+        return t;
+      }
+      if (touched) unclear.push({ loop: t, end: stored.get(end) });
+      const { exitNext, ...attributes } = t.attributes;
+      const was = stored.get(t.id).attributes;
+      return { ...t, attributes: was && "exitNext" in was ? { ...attributes, exitNext: was.exitNext } : attributes };
+    });
+    return { templates: out, changed, unclear };
+  };
+  return { templates: seen, settle: settle2 };
+}
+function stillInTheBody(templates, loop, end) {
+  const step = templates.find((t) => t.id === end);
+  return [...insideOf(templates, end)].some((id) => templates.find((t) => t.id === id).parentContainerId === loop.id) || (step.parent != null ? step.parent !== loop.parent : !templates.some((t) => isLeg(t) && t.parent != null) && templates.some((t) => isLeg(t) && t.next === end));
+}
+function loopsAround(templates, id, tree = readTree(templates)) {
+  const out = [];
+  for (const loop of tree.T.filter((t) => t.type === "loop" && t.id !== id)) {
+    const end = endOf(tree, loop);
+    const seen = new Set(end ? [end] : []);
+    const todo = nextIds(loop);
+    while (todo.length) {
+      const at = todo.pop();
+      if (seen.has(at)) continue;
+      seen.add(at);
+      todo.push(...tree.chained(at), ...tree.hooked(at));
+    }
+    if (id !== end && seen.has(id)) out.push({ loop, end });
+  }
+  return out;
+}
+function insideOf(templates, id) {
+  const tree = readTree(templates);
+  const walk4 = (starts, down, stop = /* @__PURE__ */ new Set()) => {
+    const seen = /* @__PURE__ */ new Set();
+    const todo = [...starts];
+    while (todo.length) {
+      const at = todo.pop();
+      if (seen.has(at) || stop.has(at) || !tree.byId.has(at)) continue;
+      seen.add(at);
+      const t = tree.byId.get(at);
+      todo.push(...tree.chained(at), ...down(at), ...t.type === "loop" ? [endOf(tree, t)] : []);
+    }
+    return seen;
+  };
+  const self = tree.byId.get(id);
+  const ends = [...loopsAround(templates, id, tree).map((l) => l.end), ...self?.type === "loop" ? [endOf(tree, self)] : []].filter(Boolean);
+  const behind = walk4(ends, tree.under, /* @__PURE__ */ new Set([id]));
+  return walk4([id], tree.scoped, behind);
+}
+function settleLoops(after, before, { created = [], moved = [] } = {}) {
+  if (!after.some((t) => t?.type === "loop")) return { templates: after, changed: [] };
+  const byId = new Map(after.map((t) => [t.id, t]));
+  const was = new Map(before.map((t) => [t.id, t]));
+  const changed = /* @__PURE__ */ new Set();
+  const put = (id, step) => {
+    byId.set(id, step);
+    changed.add(id);
+  };
+  for (const t of after) {
+    const gone = t.type === "loop" ? t.attributes?.exitNext : null;
+    if (typeof gone !== "string" || byId.has(gone) || !was.has(gone)) continue;
+    const { parentKey } = was.get(gone);
+    const heir = parentKey == null ? null : after.find((x) => x.parentKey === parentKey && !x.parentContainerId && was.get(x.id)?.parentKey !== parentKey)?.id;
+    put(t.id, { ...t, attributes: { ...t.attributes, exitNext: heir ?? null } });
+  }
+  for (const loop of before.filter((t) => t.type === "loop" && byId.has(t.id))) {
+    const now = [...byId.values()];
+    if (exitOf(now, byId.get(loop.id)) || !exitOf(before, loop) && linksIn(now, loop.id) === linksIn(before, loop.id)) continue;
+    for (const id of insideOf(before, loop.id)) if (id !== loop.id && byId.has(id) && !moved.includes(id) && byId.get(id).parentContainerId !== loop.id) put(id, { ...byId.get(id), parentContainerId: loop.id });
+  }
+  const open = [...created, ...moved].filter((id) => byId.has(id));
+  const had = new Map(open.map((id) => [id, byId.get(id).parentContainerId]));
+  for (const id of open) {
+    const { parentContainerId, ...rest } = byId.get(id);
+    byId.set(id, rest);
+  }
+  const exits = new Set([...byId.values()].filter((t) => t.type === "loop").map((t) => t.attributes?.exitNext));
+  const runsTo = (id, seen = /* @__PURE__ */ new Set()) => {
+    if (seen.has(id) || exits.has(id) || !byId.has(id)) return null;
+    seen.add(id);
+    const t = byId.get(id);
+    return t.parentContainerId ?? (open.includes(id) ? nextIds(t).map((n) => runsTo(n, seen)).find(Boolean) ?? null : null);
+  };
+  for (const id of open) {
+    const loop = runsTo(id);
+    if (loop) byId.set(id, { ...byId.get(id), parentContainerId: loop });
+  }
+  for (let more = true; more; ) {
+    more = false;
+    const loopOf = makeLoopOf([...byId.values()]);
+    for (const id of open) {
+      if (byId.get(id).parentContainerId) continue;
+      const loop = loopOf(byId.get(id));
+      if (loop) {
+        byId.set(id, { ...byId.get(id), parentContainerId: loop });
+        more = true;
+      }
+    }
+  }
+  for (const id of open.filter((x) => !byId.get(x).parentContainerId)) {
+    const around = loopsAround([...byId.values()], id).find(({ loop, end }) => end && loop.attributes.exitNext === end);
+    if (around) byId.set(id, { ...byId.get(id), parentContainerId: around.loop.id });
+  }
+  for (const id of open) if (byId.get(id).parentContainerId !== had.get(id)) changed.add(id);
+  return changed.size ? { templates: after.map((t) => byId.get(t.id)), changed: [...changed] } : { templates: after, changed: [] };
+}
+
+// ../skills/create-ghl-workflow/engine/step-outputs.mjs
 var STEP_OUTPUTS = Object.freeze({
   chatgpt: { ns: "chatgpt", fields: ["response"], kind: "fixed" },
   custom_webhook: { ns: "custom_webhook", fields: ["response", "headers", "status"], kind: "per-instance", from: "attributes.webhookResponse (requires saveResponse:true + a successful test request)" },
@@ -157183,6 +157441,8 @@ function sheetsRefMismatch(ref, step) {
     return `column ${ref.field} is past the step's ${headers.length} sheetHeaders`;
   return null;
 }
+var LOOP_ITEM = /\{\{\s*loopItem(?![\w-])[^{}]*\}\}/;
+var LOOP_COUNTER = /\{\{\s*loopCounter(?![\w-])[^{}]*\}\}/;
 var REF_RE2 = /\{\{\s*\[?([a-z_][a-z0-9_-]*)\]?\.(\d+)\.([^}\s]+)\s*\}\}/gi;
 function findOutputRefs(text) {
   if (typeof text !== "string") return [];
@@ -157208,6 +157468,17 @@ function checkStepOutputRefs(templates, ctx = {}, opts = {}) {
   };
   const producers = stepProducers(templates);
   const findings = [];
+  const jumps = (templates ?? []).some((t) => t?.type === "goto");
+  const byId = new Map((templates ?? []).map((t) => [t?.id, t]));
+  const loopIds = (id) => new Set(loopsAround(templates, id).map(({ loop }) => loop.id));
+  const runsBefore = (first, then) => {
+    const seen = /* @__PURE__ */ new Set();
+    for (let at = byId.get(then.parentKey); at && !seen.has(at.id); at = byId.get(at.parentKey)) {
+      if (at.id === first.id) return true;
+      seen.add(at.id);
+    }
+    return false;
+  };
   for (const t of templates ?? []) {
     if (opts.onlyIds && !opts.onlyIds.has(t.id)) continue;
     const texts = [];
@@ -157217,6 +157488,20 @@ function checkStepOutputRefs(templates, ctx = {}, opts = {}) {
       else if (v && typeof v === "object") Object.values(v).forEach(walk4);
     };
     walk4(t?.attributes);
+    const [item, counter2] = [LOOP_ITEM, LOOP_COUNTER].map((re) => texts.map((s) => re.exec(s)?.[0]).find(Boolean));
+    if (item || counter2) {
+      const loop = loopsAround(templates, t.id)[0]?.loop;
+      const [tag, why] = !loop ? [item ?? counter2, 'it stands in no loop, so the value is empty. Put the step into the "body" of the loop'] : loop.attributes?.loopOver === "range" ? [item, `the loop '${loop.name ?? loop.id}' counts numbers and has no item, so the value is empty. Write {{loopCounter}}, or let the loop go over a list`] : [counter2, `the loop '${loop.name ?? loop.id}' goes over a list and has no counter, so the value is empty. Write {{loopItem.<field>}}, or make it a range loop`];
+      if (tag) warn(`LOOP_FIELD_OUTSIDE: '${t.name ?? t.id}' uses ${tag}, and ${why}.`);
+    }
+    const asked = jumps ? [] : texts.flatMap(findOutputRefs);
+    for (const { type, n, raw } of new Map(asked.map((r) => [`${r.type}:${r.n}`, r])).values()) {
+      const found = (producers.get(type) ?? []).filter((p2) => p2.ns.has(n)).map((p2) => p2.step);
+      if (!found.length || !found.every((s) => runsBefore(t, s))) continue;
+      const mine = loopIds(t.id);
+      if (mine.size && found.some((s) => [...loopIds(s.id)].some((l) => mine.has(l)))) continue;
+      warn(`step output ${raw} on '${t.name ?? t.id}': number ${n} is '${found[0].name ?? found[0].id}', which runs after '${t.name ?? t.id}', so there is no result yet. Put '${t.name ?? t.id}' behind it.`);
+    }
     for (const s of texts) for (const ref of findOutputRefs(s)) {
       const list5 = producers.get(ref.type) ?? [];
       const hit = list5.find((p2) => p2.ns.has(ref.n));
@@ -157224,6 +157509,10 @@ function checkStepOutputRefs(templates, ctx = {}, opts = {}) {
         findings.push(ref);
         warn(`step output ${ref.raw} on '${t.name ?? t.id}': no ${ref.type} step answers to ${ref.n} in this workflow \u2014 the reference renders literally/empty at runtime. N is the producer's stored stepIndex; a producer with no stepIndex answers to its occurrence position (see references/step-outputs).`);
         continue;
+      }
+      if (hit.step === t && Number.isInteger(t.stepIndex) && list5.filter((p2) => p2.ns.has(ref.n)).length === 1) {
+        findings.push(ref);
+        warn(`step output ${ref.raw} on '${t.name ?? t.id}': ${ref.n} is its own number, so it reads a result that it does not have yet. Write the number of the step that it must read.`);
       }
       if (ref.type === "google_sheets") {
         const why = sheetsRefMismatch(ref, hit.step);
@@ -223358,55 +223647,6 @@ Fix the condition (see catalog.ifElseConditions), or pass skipIfElseVocab: true 
   );
 }
 
-// ../skills/create-ghl-workflow/engine/loop-membership.mjs
-init_define_BUILDER_VALIDATORS();
-init_define_CONTACT_FILTER_FIELDS();
-init_define_ENDPOINT_CATALOG();
-init_define_ENDPOINT_OVERLAY();
-init_define_FUNNEL_ELEMENTS();
-init_define_TOOL_CATALOG();
-var isLeg = (t) => t?.type === "transition" || /^branch-/.test(t?.nodeType ?? "");
-function makeLoopOf(templates) {
-  const byId = new Map((templates ?? []).filter((t) => t && typeof t === "object").map((t) => [t.id, t]));
-  const exits = new Set([...byId.values()].filter((t) => t.type === "loop").map((t) => t.attributes?.exitNext));
-  return (step) => {
-    const seen = /* @__PURE__ */ new Set();
-    for (let t = step; t && !seen.has(t.id); ) {
-      seen.add(t.id);
-      if (exits.has(t.id)) return null;
-      if (t.parentContainerId) return t.parentContainerId;
-      const above = byId.get(t.parentKey ?? t.parent);
-      if (above?.type === "loop") return above.id;
-      if (above?.parentContainerId && !exits.has(above.id)) return above.parentContainerId;
-      if (!isLeg(above)) return null;
-      t = above;
-    }
-    return null;
-  };
-}
-function exitOf(templates, loop) {
-  const id = loop?.attributes?.exitNext;
-  return typeof id === "string" && templates.some((t) => t.id === id && !isLeg(t)) ? id : null;
-}
-function bodyTailOf(templates, loop) {
-  const byId = new Map(templates.map((t) => [t.id, t]));
-  const exit = exitOf(templates, loop);
-  const seen = /* @__PURE__ */ new Set();
-  let tail = null;
-  for (let t = byId.get(loop.next); t && t.id !== exit && !seen.has(t.id); t = typeof t.next === "string" ? byId.get(t.next) : null) {
-    seen.add(t.id);
-    tail = t;
-  }
-  return tail;
-}
-function handsOver(templates, loop) {
-  const exit = exitOf(templates, loop);
-  const naming = exit && templates.find((t) => t.id !== loop.id && t.next === exit);
-  if (naming) return naming;
-  const last = bodyTailOf(templates, loop);
-  return last && !Array.isArray(last.next) ? last : null;
-}
-
 // ../skills/create-ghl-workflow/engine/holes.mjs
 init_define_BUILDER_VALIDATORS();
 init_define_CONTACT_FILTER_FIELDS();
@@ -223427,16 +223667,16 @@ init_define_TOOL_CATALOG();
 var numberOf = (t) => Number.isInteger(t?.stepIndex) ? t.stepIndex : t?.type === "math_operation" ? 0 : null;
 var TAG = /(\{\{\s*\[?)([a-z_][a-z0-9_-]*)(\]?\.)(\d+)(?=\.)/gi;
 var SUB = /^(\d+)(?=\.)/;
-function mapRefs(value, to) {
+function mapRefs(value, to, typeOf2 = producerTypeOf) {
   if (typeof value === "string") return value.replace(TAG, (all, open, ns, close, n) => {
-    const m = to(producerTypeOf(ns), Number(n));
+    const m = to(typeOf2(ns), Number(n));
     return m === void 0 ? all : `${open}${ns}${close}${m}`;
   });
-  if (Array.isArray(value)) return value.map((v) => mapRefs(v, to));
+  if (Array.isArray(value)) return value.map((v) => mapRefs(v, to, typeOf2));
   if (!value || typeof value !== "object") return value;
-  const out = Object.fromEntries(Object.entries(value).map(([k, v]) => [k, mapRefs(v, to)]));
-  if (typeof out.conditionType === "string" && typeof out.conditionSubType === "string" && producerTypeOf(out.conditionType)) {
-    out.conditionSubType = out.conditionSubType.replace(SUB, (n) => to(producerTypeOf(out.conditionType), Number(n)) ?? n);
+  const out = Object.fromEntries(Object.entries(value).map(([k, v]) => [k, mapRefs(v, to, typeOf2)]));
+  if (typeof out.conditionType === "string" && typeof out.conditionSubType === "string" && typeOf2(out.conditionType)) {
+    out.conditionSubType = out.conditionSubType.replace(SUB, (n) => to(typeOf2(out.conditionType), Number(n)) ?? n);
   }
   return out;
 }
@@ -223472,6 +223712,64 @@ function followStepNumbers(after, before) {
     return { ...t, attributes };
   });
   return { templates, changed };
+}
+function settleNewReferences(templates, created, { warn = () => {
+}, namespaces = /* @__PURE__ */ new Map() } = {}) {
+  const kinds = new Map([...templates.filter((t) => t?.type && Number.isInteger(t.stepIndex)).map((t) => [String(t.type).toLowerCase(), t.type]), ...namespaces]);
+  const typeOf2 = (ns) => producerTypeOf(ns) ?? kinds.get(String(ns).toLowerCase()) ?? null;
+  const byId = new Map(templates.map((t) => [t.id, t]));
+  const producers = stepProducers(templates);
+  const answers = (type, n) => producers.get(type)?.filter((p2) => p2.ns.has(n)).map((p2) => p2.step) ?? templates.filter((t) => t.type === type && t.stepIndex === n);
+  const steps = templates.filter((t) => created.has(t.id) && !created.get(t.id).twin).map((t) => ({ t, ...created.get(t.id) }));
+  const places = /* @__PURE__ */ new Map();
+  for (const s of steps) {
+    s.written = s.number !== null;
+    s.copy = s.written || !Number.isInteger(s.t.stepIndex);
+    if (s.number !== null || !Number.isInteger(s.t.stepIndex)) continue;
+    const key = `${s.piece}:${s.t.type}`;
+    s.number = (places.get(key) ?? 0) + 1;
+    places.set(key, s.number);
+  }
+  const newSteps = new Map(steps.map((s) => [s.t.id, s]));
+  const label3 = (t) => `'${t.name ?? t.id}'`;
+  const changed = [];
+  const out = templates.map((t) => {
+    const me = newSteps.get(t.id);
+    if (!me || !t.attributes) return t;
+    const front = [];
+    for (let at = byId.get(t.parentKey), seen = /* @__PURE__ */ new Set(); at && !seen.has(at.id); at = byId.get(at.parentKey)) {
+      seen.add(at.id);
+      const s = newSteps.get(at.id);
+      if (s && s.piece === me.piece) front.push(s);
+    }
+    const only = (list5) => list5.length && list5.filter((s) => s.list === list5[0].list).length === 1 ? list5[0].t.stepIndex : void 0;
+    const told = /* @__PURE__ */ new Set();
+    const attributes = mapRefs(t.attributes, (type, n) => {
+      if (!type) return void 0;
+      const called = (s) => s.t.type === type && s.number === n && s.t.id !== t.id;
+      const near = front.filter(called);
+      const copies = me.copy ? near.filter((s) => s.copy && (me.written || s.list === me.list)) : [];
+      const copied = only(copies);
+      if (copied !== void 0) return copied;
+      const standing = answers(type, n).filter((s) => s.id !== t.id);
+      if (standing.length) {
+        const other = (near.length ? near : me.copy ? steps.filter((s) => s.piece === me.piece && s.copy && called(s)) : []).find((s) => s.t.stepIndex !== n);
+        if (other && !created.has(standing[0].id) && !told.has(`${type}:${n}`)) {
+          told.add(`${type}:${n}`);
+          warn(`STEP_NUMBER_UNCLEAR: ${label3(t)} reads number ${n} of ${type}. That is ${label3(standing[0])}, which was in the workflow already. If you mean the new step ${label3(other.t)}: it has number ${other.t.stepIndex} now, so write ${other.t.stepIndex} in place of ${n}.`);
+        }
+        return void 0;
+      }
+      if (near.length) return only(near);
+      if (!me.copy) return void 0;
+      const elsewhere = steps.filter((s) => s.copy && called(s));
+      return elsewhere.length === 1 ? elsewhere[0].t.stepIndex : !elsewhere.length && t.type === type && me.number === n ? t.stepIndex : void 0;
+    }, typeOf2);
+    if (JSON.stringify(attributes) === JSON.stringify(t.attributes)) return t;
+    changed.push(t.id);
+    return { ...t, attributes };
+  });
+  return { templates: out, changed };
 }
 function readersThatLost(after, before) {
   const dead = (T) => {
@@ -223884,6 +224182,8 @@ var NAMESPACE_POLICY = Object.freeze({
     "math_operation",
     "array_functions",
     "loop",
+    "loopItem",
+    "loopCounter",
     "ai_field",
     "conversationai_objective",
     "affiliate_new_lead",
@@ -224497,31 +224797,104 @@ function duplicatePairViolation(branches) {
 var MAX_ROUTER_BRANCHES = 10;
 var MAX_ROUTER_NESTING = 10;
 var NOT_IN_BRANCH = /* @__PURE__ */ new Set(["workflow_goal", "goto"]);
-function branchShape(b, i) {
-  const segments = Array.isArray(b.segments) ? b.segments : Array.isArray(b.conditions) && b.conditions.length ? [{ operator: b.op ?? "and", conditions: b.conditions }] : [];
+var BRANCH_TYPES = ["custom", "fallback", "always_run"];
+var BRANCH_KEYS = ["ref", "name", "branchType", "conditions", "op", "then", "assocGuaranteed"];
+var STORED_BRANCH_KEYS = ["id", "segments", "operator", "showErrors", "branchNameError"];
+var isRouter = (n) => n?.kind === "router" || (n?.kind === void 0 || n?.kind === "action") && n?.type === "router";
+var bareRows = (rows2) => rows2.map(({ __conditionId, ...c }) => c);
+function oneGroupAdvice(b, groups, siblings) {
+  const join6 = b.operator ?? "and";
+  const opOf = (g) => g.operator ?? "and";
+  if (groups.every((g) => g.conditions.length === 1 || opOf(g) === join6)) {
+    return `They mean the same as one group: put all ${groups.reduce((n, g) => n + g.conditions.length, 0)} conditions into "conditions", with op: '${join6}'.`;
+  }
+  const group = (g) => ({ op: opOf(g), conditions: bareRows(g.conditions) });
+  const gate = (name, rows2, no) => ({ kind: "if_else", name, branches: [...rows2, { name: "no", else: true, then: no }] });
+  const asks = (list5, yes, no) => join6 === "and" ? list5.reduceRight((then, g, i) => [gate(`${b.name}: group ${i + 1 + groups.length - list5.length}`, [{ name: "yes", ...group(g), then }], no)], yes) : [gate(`${b.name}: which group`, list5.map((g, i) => ({ name: `group ${i + 1}`, ...group(g), then: yes })), no)];
+  const steps = "\u2026the steps of this branch\u2026";
+  const once = "The If/Else takes the first branch that fits, so the steps run once." + (join6 === "or" ? " Do not make a Router branch of each group: every branch that fits runs, so a contact that fits two would get the steps twice." : "");
+  if (siblings.some((s) => s?.branchType === "fallback")) {
+    const others = siblings.some((s) => s !== b && s?.branchType !== "fallback");
+    const [form2] = asks(groups, others ? [steps, "\u2026this Router without this branch and without the fallback branch\u2026"] : [steps], [others ? "\u2026this Router without this branch\u2026" : "\u2026the steps of the fallback branch\u2026"]);
+    return `The Router has a fallback branch, so ask the groups in front of it. Write in place of the Router: ${JSON.stringify(form2)}. ${once}`;
+  }
+  const form = join6 === "and" ? { name: b.name, ...group(groups[0]), then: asks(groups.slice(1), [steps], []) } : { name: b.name, op: "or", conditions: groups.flatMap((g) => bareRows(opOf(g) === "or" ? g.conditions : g.conditions.slice(0, 1))), then: asks(groups, [steps], []) };
+  return `Write the branch as: ${JSON.stringify(form)}. ${once}`;
+}
+function branchForm(b, where, siblings) {
+  if (!b || typeof b !== "object") return b;
+  const at = `${where}, branch '${b.name ?? b.ref ?? "?"}'`;
+  const type = b.branchType ?? "custom";
+  if (!BRANCH_TYPES.includes(type)) refuse2("ROUTER_BRANCH_TYPE", `${at}: branchType '${type}' is not one of ${BRANCH_TYPES.join(", ")}. For the branch that takes everybody else use branchType: 'fallback'.`);
+  const unknown2 = Object.keys(b).filter((k) => !BRANCH_KEYS.includes(k) && !STORED_BRANCH_KEYS.includes(k));
+  if (unknown2.length) {
+    refuse2("BRANCH_KEY", `${at} has unknown key(s) ${unknown2.map((k) => `'${k}'`).join(", ")}, which nothing reads. Known: ${BRANCH_KEYS.join(", ")}.` + (unknown2.includes("else") ? " The branch of a Router that takes everybody else is branchType: 'fallback', without conditions." : ""));
+  }
+  const groups = Array.isArray(b.segments) ? b.segments.filter((s) => s?.conditions?.length) : [];
+  for (const word of [b.op, ...groups.map((g) => g.operator), groups.length > 1 ? b.operator : void 0]) {
+    if (word !== void 0 && word !== "and" && word !== "or") refuse2("BRANCH_OP", `${at}: op must be 'and' or 'or', got ${JSON.stringify(word)}.`);
+  }
+  if (groups.length > 1) refuse2("ROUTER_ONE_GROUP", `${at} has ${groups.length} condition groups, and this engine writes one group for each branch. ${oneGroupAdvice(b, groups, siblings)}`);
+  if (groups.length && b.conditions?.length) refuse2("ROUTER_SETTING", `${at}: the conditions are given twice, in conditions and in segments. Keep one.`);
+  const joins = groups.length ? groups[0].operator === void 0 && b.op === void 0 && groups[0].conditions.length > 1 : true;
+  if (joins && b.operator !== void 0 && b.operator !== "and") refuse2("BRANCH_KEY", `${at}: 'operator' joins condition groups, and this branch has one. To join its conditions write op: '${b.operator}'.`);
+  if (b.segments === void 0 && b.operator === void 0) return b;
+  const { segments, operator, ...out } = b;
+  if (groups.length) {
+    out.conditions = groups[0].conditions.map(({ __conditionId, ...c }) => c);
+    if (out.op === void 0 && groups[0].operator !== void 0) out.op = groups[0].operator;
+  }
+  return out;
+}
+function routerForm(n) {
+  if (!isRouter(n)) return n;
+  const where = `router '${n.name ?? n.ref ?? "router"}'`;
+  let out = n;
+  if (n.attributes && typeof n.attributes === "object") {
+    const { attributes, ...rest } = n;
+    const { routerName, version: version2, branches, type, ...other } = attributes;
+    const extra = Object.keys(other).filter((k) => other[k] !== void 0);
+    if (extra.length) refuse2("ROUTER_SETTING", `${where}: ${extra.map((k) => `'${k}'`).join(", ")} in attributes is not a setting of a Router (routerName, version, branches).`);
+    if (branches !== void 0 && n.branches !== void 0) refuse2("ROUTER_SETTING", `${where}: branches is given twice, beside attributes and in it. Keep one.`);
+    if (routerName !== void 0 && n.name !== void 0 && routerName !== n.name) refuse2("ROUTER_SETTING", `${where}: the name is given twice, as '${n.name}' and as attributes.routerName '${routerName}'. Keep one.`);
+    out = { ...rest, ...rest.name === void 0 && routerName !== void 0 ? { name: routerName } : {}, ...branches !== void 0 ? { branches } : {} };
+  }
+  if (!Array.isArray(out.branches)) return out;
+  const rows2 = out.branches.map((b) => branchForm(b, where, out.branches));
+  return rows2.every((b, i) => b === out.branches[i]) ? out : { ...out, branches: rows2 };
+}
+function branchShape(b, i, full) {
+  const segments = Array.isArray(b.segments) ? b.segments : Array.isArray(b.conditions) && b.conditions.length ? [{ operator: b.op ?? "and", conditions: b.conditions.map(full) }] : [];
   return { id: b.id ?? b.ref ?? `#${i}`, name: b.name, branchType: b.branchType ?? "custom", segments };
 }
 var childrenOf = (b) => b.then ?? [];
-var CHILD_SCOPES = ["onFound", "onNotFound", "onEvent", "onTimeout", "onBooked", "onNotBooked", "default"];
+var CHILD_SCOPES = ["onFound", "onNotFound", "onEvent", "onTimeout", "onBooked", "onNotBooked", "default", "body"];
 function refuse2(code, message) {
   throw new IRError(code, message);
 }
-function checkBranches(n) {
+function checkBranches(n, ctx, full) {
   const bs = n.branches ?? [];
   const where = `router '${n.ref ?? n.name ?? "router"}'`;
+  if (!bs.length && ctx.pinIds !== true) {
+    refuse2("ROUTER_NO_BRANCHES", `${where} needs at least one branch: GHL refuses a Router without one ("Array must contain at least 1 element"). Write "branches": [{"name": "\u2026", "conditions": [{\u2026}], "then": [{\u2026}]}], and {"name": "\u2026", "branchType": "fallback", "then": [{\u2026}]} for everybody else.`);
+  }
   if (bs.length > MAX_ROUTER_BRANCHES)
     refuse2("ROUTER_BRANCH_LIMIT", `${where} has ${bs.length} branches: tooManyBranches (GHL allows at most ${MAX_ROUTER_BRANCHES}).`);
   const fallbacks = bs.filter((b) => b.branchType === "fallback").length;
   if (fallbacks > 1) refuse2("ROUTER_FALLBACK_LIMIT", `${where} has ${fallbacks} fallback branches: fallbackExists (GHL allows one).`);
   if (fallbacks === 1 && bs.some((b) => b.branchType === "always_run"))
     refuse2("ROUTER_ALWAYS_RUN_FALLBACK", `${where} has an always-run branch and a fallback: alwaysRunFallbackConflict (GHL does not allow both).`);
-  const shapes = bs.map((b, i) => branchShape(b, i));
+  const extra = bs.find((b) => ["fallback", "always_run"].includes(b.branchType) && b.conditions?.length);
+  if (extra && ctx.pinIds !== true) {
+    refuse2("ROUTER_CONDITIONS_UNUSED", `${where}, branch '${extra.name ?? extra.ref ?? "?"}': branchType '${extra.branchType}' takes no conditions. ${extra.branchType === "fallback" ? "It runs for everybody that fits no other branch" : "It runs for everybody"}, so the conditions here would do nothing. To ask the conditions, leave branchType out. For everybody, leave the conditions out.`);
+  }
+  const shapes = bs.map((b, i) => branchShape(b, i, full));
   const incomplete = incompleteBranchViolation(shapes);
   if (incomplete) refuse2("ROUTER_BRANCH_INCOMPLETE", `${where}: branchError (GHL): ${incomplete}`);
   const dup = duplicatePairViolation(shapes);
   if (dup) refuse2("ROUTER_DUPLICATE_BRANCH", `${where}: duplicateBranchError (GHL): ${dup}`);
 }
-function walk2(nodes, routerDepth, inBranch) {
+function walk2(nodes, routerDepth, inBranch, ctx, full) {
   for (const n of nodes ?? []) {
     if (inBranch && (n.kind === "goto" || NOT_IN_BRANCH.has(n.type)))
       refuse2("ROUTER_STEP_NOT_ALLOWED", `'${n.ref ?? n.name ?? n.type}' cannot sit inside a router branch: stepNotAllowedInBranch (GHL disallows ${[...NOT_IN_BRANCH].join(", ")} there).`);
@@ -224529,17 +224902,17 @@ function walk2(nodes, routerDepth, inBranch) {
       const depth = routerDepth + 1;
       if (depth > MAX_ROUTER_NESTING)
         refuse2("ROUTER_NESTING_LIMIT", `router '${n.ref ?? n.name ?? "router"}' is nested ${depth} deep: nestingLimit \u2014 Cannot nest more than ${MAX_ROUTER_NESTING} routers.`);
-      checkBranches(n);
-      for (const b of n.branches ?? []) walk2(childrenOf(b), depth, true);
+      checkBranches(n, ctx, full);
+      for (const b of n.branches ?? []) walk2(childrenOf(b), depth, true, ctx, full);
       continue;
     }
-    for (const b of n.branches ?? []) walk2(childrenOf(b), routerDepth, inBranch);
-    for (const p2 of n.paths ?? []) walk2(p2.then, routerDepth, inBranch);
-    for (const k of CHILD_SCOPES) walk2(n[k], routerDepth, inBranch);
+    for (const b of n.branches ?? []) walk2(childrenOf(b), routerDepth, inBranch, ctx, full);
+    for (const p2 of n.paths ?? []) walk2(p2.then, routerDepth, inBranch, ctx, full);
+    for (const k of CHILD_SCOPES) walk2(n[k], routerDepth, inBranch, ctx, full);
   }
 }
-function checkRouters(graph) {
-  walk2(graph, 0, false);
+function checkRouters(graph, ctx = {}, full = (c) => c) {
+  walk2(graph, 0, false, ctx, full);
 }
 
 // ../skills/create-ghl-workflow/engine/loop-authoring.mjs
@@ -224554,9 +224927,24 @@ var SINGLE_EXPRESSION = /^\{\{\s*[^{}]+\s*\}\}$/;
 var WHOLE_NUMBER = /^-?\d+$/;
 var BANNED_ACTIONS = ["loop", "workflow_goal", "goto", "remove_from_workflow", "remove_from_all_workflows"];
 var BANNED_WAITS = ["appointment", "service_booking", "rental_booking", "overdue", "reply", "user_replied", "link_clicked", "email_event", "condition"];
-var isLoop = (n) => n?.kind === "loop" || n?.kind === void 0 && n?.type === "loop";
+var isLoop = (n) => n?.kind === "loop" || (n?.kind === void 0 || n?.kind === "action") && n?.type === "loop";
 var nameOf2 = (n) => n?.name ?? n?.ref ?? n?.type ?? n?.kind ?? "step";
 var typeOf = (n) => n.type ?? (n.kind === "goto" ? "goto" : n.kind === "loop" ? "loop" : void 0);
+var SETTINGS = ["loopOver", "items", "startNumber", "endNumber", "mode"];
+function loopForm(n) {
+  if (!isLoop(n) || !n.attributes || typeof n.attributes !== "object") return n;
+  const { attributes, ...out } = n;
+  const say = (text) => {
+    throw new IRError("LOOP_SETTING", `LOOP_SETTING: loop '${nameOf2(n)}': ${text}`);
+  };
+  for (const [k, v] of Object.entries(attributes)) {
+    if (v === void 0 || k === "type" || k === "exitNext" || k === "limit" && v === null) continue;
+    if (!SETTINGS.includes(k)) say(`'${k}' in attributes is not a setting of a loop (${SETTINGS.join(", ")}). The steps of the loop go into "body", beside attributes.`);
+    if (n[k] !== void 0 && n[k] !== v) say(`${k} is given twice, as ${JSON.stringify(n[k])} and in attributes as ${JSON.stringify(v)}. Keep one.`);
+    out[k] = v;
+  }
+  return out;
+}
 var CONTACT_FIELD = /^\{\{\s*contact\./;
 function checkItems(loop, ctx = {}) {
   const items = String(loop.items ?? "").trim();
@@ -224649,6 +225037,16 @@ function checkEmptyLoopBodies(graph) {
   };
   walk4(graph, []);
 }
+
+// ../skills/create-ghl-workflow/engine/container-forms.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var readContainerForms = (nodes) => mapNodes(nodes, (n) => routerForm(loopForm(n)));
+var readStepForm = (step) => step && typeof step === "object" ? readContainerForms([step])[0] : step;
 
 // ../skills/create-ghl-workflow/catalog/observed-trigger-filters.json
 var observed_trigger_filters_default = {
@@ -227666,9 +228064,10 @@ function compile(ir, ctx) {
   const stored = ir?.stored && typeof ir.stored === "object" ? ir.stored : null;
   const layerIds = stored ? storedLayerIds(stored) : [];
   const externalRefs = layerIds.length ? { ...ctx.externalRefs ?? {}, ids: /* @__PURE__ */ new Set([...ctx.externalRefs?.ids ?? [], ...layerIds]) } : ctx.externalRefs;
+  if (Array.isArray(ir?.graph)) ir = { ...ir, graph: readContainerForms(ir.graph) };
   checkLoops(ir?.graph, ctx);
   const norm3 = parseIR(ir, { externalRefs });
-  checkRouters(norm3.graph);
+  checkRouters(norm3.graph, ctx, (c) => normalizeCondition(c, ctx));
   checkMarketplaceFilters(norm3.triggers, ctx);
   checkFlowTriggers(norm3.triggers, ctx);
   checkTriggerRules(norm3, ctx);
@@ -227747,6 +228146,7 @@ function compile(ir, ctx) {
       used.add(next);
     }
   }
+  if (ctx.writtenNumbers) for (const t of templates) ctx.writtenNumbers.set(t.id, storedIndex.get(t.id)?.index ?? null);
   const wid = ctx.idGen();
   const sessionId = ctx.idGen();
   const createdSteps = templates.map((t) => t.id);
@@ -230926,10 +231326,7 @@ function collectRequiredTags(ir) {
         walk4(b.then);
       }
       for (const p2 of n.paths ?? []) walk4(p2.then);
-      walk4(n.onEvent);
-      walk4(n.onTimeout);
-      walk4(n.onFound);
-      walk4(n.onNotFound);
+      for (const k of SCOPE_KEYS) walk4(n[k]);
     }
   };
   walk4(ir.graph);
@@ -231442,193 +231839,6 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 
-// ../skills/create-ghl-workflow/engine/graph-scope.mjs
-init_define_BUILDER_VALIDATORS();
-init_define_CONTACT_FILTER_FIELDS();
-init_define_ENDPOINT_CATALOG();
-init_define_ENDPOINT_OVERLAY();
-init_define_FUNNEL_ELEMENTS();
-init_define_TOOL_CATALOG();
-var nextIds = (t) => [].concat(t?.next ?? []).filter((id) => typeof id === "string" && id);
-function readTree(templates) {
-  const T = (templates ?? []).filter((t) => t && typeof t === "object");
-  const byId = new Map(T.map((t) => [t.id, t]));
-  const namedBy = /* @__PURE__ */ new Map();
-  for (const t of T) for (const n of nextIds(t)) if (!namedBy.has(n)) namedBy.set(n, t.id);
-  const scopes = /* @__PURE__ */ new Map();
-  const hooks = /* @__PURE__ */ new Map();
-  const add = (map2, above, id) => {
-    if (above != null) (map2.get(above) ?? map2.set(above, []).get(above)).push(id);
-  };
-  for (const t of T.slice(1)) {
-    if (!namedBy.has(t.id)) add(hooks, t.parentKey, t.id);
-    add(scopes, t.parent, t.id);
-  }
-  const scoped = (id) => scopes.get(id) ?? [];
-  return { T, byId, namedBy, scoped, chained: (id) => nextIds(byId.get(id)).filter((n) => byId.has(n)), hooked: (id) => hooks.get(id) ?? [], under: (id) => [...scoped(id), ...hooks.get(id) ?? []] };
-}
-function endOf(tree, loop) {
-  const stored = exitOf(tree.T, loop);
-  if (stored) return stored;
-  const { byId } = tree;
-  const kids = (id) => [...tree.chained(id), ...tree.hooked(id)];
-  const tagged = (id, seen2 = /* @__PURE__ */ new Set()) => !seen2.has(id) && (seen2.add(id), byId.get(id).parentContainerId === loop.id || kids(id).some((k) => tagged(k, seen2)));
-  const seen = /* @__PURE__ */ new Set();
-  const find = (id) => {
-    if (seen.has(id) || !byId.has(id)) return null;
-    seen.add(id);
-    if (!tagged(id)) {
-      const owner = containerOf(tree, id);
-      if (owner === id || byId.get(id).type !== "transition" || owner && byId.get(owner).parentContainerId !== loop.id) return owner;
-    }
-    for (const k of kids(id)) {
-      const end = find(k);
-      if (end) return end;
-    }
-    return null;
-  };
-  return typeof loop.next === "string" ? find(loop.next) : null;
-}
-function containerOf(tree, id) {
-  const seen = /* @__PURE__ */ new Set();
-  let at = id;
-  while (at && !seen.has(at) && isLeg(tree.byId.get(at))) {
-    seen.add(at);
-    const t = tree.byId.get(at);
-    at = tree.namedBy.get(at) ?? t.parentKey ?? t.parent ?? null;
-  }
-  return tree.byId.has(at) ? at : null;
-}
-var loopEnd = (templates, loop) => endOf(readTree(templates), loop);
-function withLoopEnds(templates) {
-  const missing = new Map(templates.filter((t) => t?.type === "loop" && !exitOf(templates, t)).map((t) => [t.id, loopEnd(templates, t)]).filter(([, end]) => end));
-  if (!missing.size) return { templates, settle: (after) => ({ templates: after, changed: [], unclear: [] }) };
-  const stored = new Map(templates.map((t) => [t.id, t]));
-  const seen = templates.map((t) => missing.has(t.id) ? { ...t, attributes: { ...t.attributes, exitNext: missing.get(t.id) } } : t);
-  const body2 = (T, id) => JSON.stringify([...insideOf(T, id)].filter((x) => T.some((t) => t.id === x)).sort().map((x) => [x, T.find((t) => t.id === x).next ?? null]));
-  const settle2 = (after) => {
-    const changed = [];
-    const unclear = [];
-    const out = after.map((t) => {
-      const end = missing.get(t.id);
-      if (!end) return t;
-      const notClear = stillInTheBody(templates, stored.get(t.id), end);
-      if (t.attributes.exitNext !== end) {
-        changed.push(t.id);
-        if (notClear && after.some((x) => x.id === end)) unclear.push({ loop: t, end: stored.get(end) });
-        return t;
-      }
-      const touched = [t.id, end].some((id) => body2(after, id) !== body2(seen, id));
-      if (touched && !notClear) {
-        changed.push(t.id);
-        return t;
-      }
-      if (touched) unclear.push({ loop: t, end: stored.get(end) });
-      const { exitNext, ...attributes } = t.attributes;
-      const was = stored.get(t.id).attributes;
-      return { ...t, attributes: was && "exitNext" in was ? { ...attributes, exitNext: was.exitNext } : attributes };
-    });
-    return { templates: out, changed, unclear };
-  };
-  return { templates: seen, settle: settle2 };
-}
-function stillInTheBody(templates, loop, end) {
-  const step = templates.find((t) => t.id === end);
-  return [...insideOf(templates, end)].some((id) => templates.find((t) => t.id === id).parentContainerId === loop.id) || (step.parent != null ? step.parent !== loop.parent : !templates.some((t) => isLeg(t) && t.parent != null) && templates.some((t) => isLeg(t) && t.next === end));
-}
-function loopsAround(templates, id, tree = readTree(templates)) {
-  const out = [];
-  for (const loop of tree.T.filter((t) => t.type === "loop" && t.id !== id)) {
-    const end = endOf(tree, loop);
-    const seen = new Set(end ? [end] : []);
-    const todo = nextIds(loop);
-    while (todo.length) {
-      const at = todo.pop();
-      if (seen.has(at)) continue;
-      seen.add(at);
-      todo.push(...tree.chained(at), ...tree.hooked(at));
-    }
-    if (id !== end && seen.has(id)) out.push({ loop, end });
-  }
-  return out;
-}
-function insideOf(templates, id) {
-  const tree = readTree(templates);
-  const walk4 = (starts, down, stop = /* @__PURE__ */ new Set()) => {
-    const seen = /* @__PURE__ */ new Set();
-    const todo = [...starts];
-    while (todo.length) {
-      const at = todo.pop();
-      if (seen.has(at) || stop.has(at) || !tree.byId.has(at)) continue;
-      seen.add(at);
-      const t = tree.byId.get(at);
-      todo.push(...tree.chained(at), ...down(at), ...t.type === "loop" ? [endOf(tree, t)] : []);
-    }
-    return seen;
-  };
-  const self = tree.byId.get(id);
-  const ends = [...loopsAround(templates, id, tree).map((l) => l.end), ...self?.type === "loop" ? [endOf(tree, self)] : []].filter(Boolean);
-  const behind = walk4(ends, tree.under, /* @__PURE__ */ new Set([id]));
-  return walk4([id], tree.scoped, behind);
-}
-function settleLoops(after, before, { created = [], moved = [] } = {}) {
-  if (!after.some((t) => t?.type === "loop")) return { templates: after, changed: [] };
-  const byId = new Map(after.map((t) => [t.id, t]));
-  const was = new Map(before.map((t) => [t.id, t]));
-  const changed = /* @__PURE__ */ new Set();
-  const put = (id, step) => {
-    byId.set(id, step);
-    changed.add(id);
-  };
-  for (const t of after) {
-    const gone = t.type === "loop" ? t.attributes?.exitNext : null;
-    if (typeof gone !== "string" || byId.has(gone) || !was.has(gone)) continue;
-    const { parentKey } = was.get(gone);
-    const heir = parentKey == null ? null : after.find((x) => x.parentKey === parentKey && !x.parentContainerId && was.get(x.id)?.parentKey !== parentKey)?.id;
-    put(t.id, { ...t, attributes: { ...t.attributes, exitNext: heir ?? null } });
-  }
-  for (const loop of before.filter((t) => t.type === "loop" && exitOf(before, t) && byId.has(t.id))) {
-    if (exitOf([...byId.values()], byId.get(loop.id))) continue;
-    for (const id of insideOf(before, loop.id)) if (id !== loop.id && byId.has(id) && !moved.includes(id) && byId.get(id).parentContainerId !== loop.id) put(id, { ...byId.get(id), parentContainerId: loop.id });
-  }
-  const open = [...created, ...moved].filter((id) => byId.has(id));
-  const had = new Map(open.map((id) => [id, byId.get(id).parentContainerId]));
-  for (const id of open) {
-    const { parentContainerId, ...rest } = byId.get(id);
-    byId.set(id, rest);
-  }
-  const exits = new Set([...byId.values()].filter((t) => t.type === "loop").map((t) => t.attributes?.exitNext));
-  const runsTo = (id, seen = /* @__PURE__ */ new Set()) => {
-    if (seen.has(id) || exits.has(id) || !byId.has(id)) return null;
-    seen.add(id);
-    const t = byId.get(id);
-    if (t.type === "loop") return null;
-    return t.parentContainerId ?? (open.includes(id) ? nextIds(t).map((n) => runsTo(n, seen)).find(Boolean) ?? null : null);
-  };
-  for (const id of open) {
-    const loop = runsTo(id);
-    if (loop) byId.set(id, { ...byId.get(id), parentContainerId: loop });
-  }
-  for (let more = true; more; ) {
-    more = false;
-    const loopOf = makeLoopOf([...byId.values()]);
-    for (const id of open) {
-      if (byId.get(id).parentContainerId) continue;
-      const loop = loopOf(byId.get(id));
-      if (loop) {
-        byId.set(id, { ...byId.get(id), parentContainerId: loop });
-        more = true;
-      }
-    }
-  }
-  for (const id of open.filter((x) => !byId.get(x).parentContainerId)) {
-    const around = loopsAround([...byId.values()], id).find(({ loop, end }) => end && loop.attributes.exitNext === end);
-    if (around) byId.set(id, { ...byId.get(id), parentContainerId: around.loop.id });
-  }
-  for (const id of open) if (byId.get(id).parentContainerId !== had.get(id)) changed.add(id);
-  return changed.size ? { templates: after.map((t) => byId.get(t.id)), changed: [...changed] } : { templates: after, changed: [] };
-}
-
 // ../skills/create-ghl-workflow/engine/template-normalize.mjs
 init_define_BUILDER_VALIDATORS();
 init_define_CONTACT_FILTER_FIELDS();
@@ -231872,7 +232082,7 @@ var emptyDiff = () => ({ createdSteps: [], modifiedSteps: [], deletedSteps: [] }
 function insertAfter(templates, newStep, afterId) {
   const anchor = requireStep(templates, afterId, "insertAfter");
   if (anchor.parentContainerId != null && (newStep.type === "loop" || newStep.kind === "loop"))
-    throw new Error(`insertAfter: a loop cannot sit inside a loop body \u2014 '${anchor.name ?? afterId}' is in a loop, and GHL refuses a nested loop (loop_unsupported_action_error).`);
+    throw new Error(nestedLoopText("insertAfter", newStep.name ?? "Loop", templates.find((t) => t.id === anchor.parentContainerId) ?? { id: anchor.parentContainerId }));
   if (Array.isArray(anchor.next))
     throw new Error(`insertAfter: '${anchor.name ?? afterId}' is a container \u2014 it is terminal in its scope, and inserting after it would orphan its branches. Use appendToBranch with one of its branch ids instead.`);
   if (anchor.type === "loop") {
@@ -232016,32 +232226,6 @@ function numberNewSteps(templates, numberIds, storedCounter = {}) {
   });
   return { templates: out, changed, counter: running };
 }
-function renumberCopiedReferences(templates, createdIds, oldIndexById) {
-  const byType = /* @__PURE__ */ new Map();
-  for (const t of templates ?? []) {
-    if (!createdIds.has(t.id) || !requiresStepIndex(t)) continue;
-    const old = oldIndexById.get(t.id);
-    if (!Number.isFinite(Number(old)) || old === null || !Number.isFinite(Number(t.stepIndex))) continue;
-    if (!byType.has(t.type)) byType.set(t.type, /* @__PURE__ */ new Map());
-    const m = byType.get(t.type);
-    m.set(Number(old), m.has(Number(old)) ? null : Number(t.stepIndex));
-  }
-  const map2 = /* @__PURE__ */ new Map();
-  for (const [type, m] of byType) for (const [old, neu] of m) if (neu !== null && neu !== old) map2.set(`${type}:${old}`, neu);
-  if (!map2.size) return templates;
-  const rewrite = (v) => {
-    if (typeof v === "string") {
-      return v.replace(/\{\{(\s*)([A-Za-z0-9_-]+)\.(\d+)\./g, (m, sp, type, n) => {
-        const neu = map2.get(`${type}:${n}`);
-        return neu === void 0 ? m : `{{${sp}${type}.${neu}.`;
-      });
-    }
-    if (Array.isArray(v)) return v.map(rewrite);
-    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, rewrite(x)]));
-    return v;
-  };
-  return templates.map((t) => createdIds.has(t.id) && t.attributes ? { ...t, attributes: rewrite(t.attributes) } : t);
-}
 function stepIndexHighWater(templates) {
   const counter2 = /* @__PURE__ */ new Map();
   for (const t of templates ?? []) {
@@ -232092,7 +232276,7 @@ function appendToBranch(templates, branchEntryId, newStep) {
 }
 function appendToLoopBody(templates, loop, newStep) {
   if (newStep.type === "loop" || newStep.kind === "loop")
-    throw new Error(`appendToBranch: a loop cannot sit inside the body of '${loop.name ?? loop.id}' \u2014 GHL refuses a nested loop (loop_unsupported_action_error).`);
+    throw new Error(nestedLoopText("appendToBranch", newStep.name ?? "Loop", loop));
   const cont = exitOf(templates, loop);
   const tail = openBodyTail(templates, loop);
   const step = { ...newStep, next: cont, parentKey: tail ? tail.id : loop.id, parentContainerId: loop.id, parent: loop.id, order: 0 };
@@ -232104,6 +232288,18 @@ function appendToLoopBody(templates, loop, newStep) {
   });
   out.push(step);
   return { templates: out, diff: { createdSteps: [step.id], modifiedSteps: [tail ? tail.id : loop.id, ...cont ? [cont] : []], deletedSteps: [] } };
+}
+var nestedLoopText = (label3, name, outer) => `${label3}: the loop '${name}' cannot sit inside the body of the loop '${outer.name ?? outer.id}' \u2014 GHL refuses a nested loop (loop_unsupported_action_error). Put it after that loop: {"op":"insertAfter","afterId":"${outer.id}","step":{\u2026}}.`;
+function openLoop(r, sub) {
+  if (!sub.isLoop) return r;
+  const { id } = sub.entry;
+  const body2 = sub.templates.filter((t) => t.id !== id);
+  const cont = r.templates.find((t) => t.id === id).next ?? null;
+  const opened = [...r.templates.map((t) => t.id !== id ? t : { ...t, next: sub.bodyEntry ?? cont, attributes: { ...t.attributes, ...cont ? { exitNext: cont } : {} } }), ...body2];
+  const last = body2.length ? bodyTailOf(opened, opened.find((t) => t.id === id)) : null;
+  const hands = last && !Array.isArray(last.next) ? last.id : null;
+  const templates = !cont ? opened : opened.map((t) => t.id === hands ? { ...t, next: cont } : t.id === cont ? { ...t, parentKey: hands ?? id } : t);
+  return { ...r, templates, diff: { ...r.diff, createdSteps: [...r.diff.createdSteps, ...body2.map((t) => t.id)] } };
 }
 function openBodyTail(templates, loop) {
   const tail = bodyTailOf(templates, loop);
@@ -232325,7 +232521,7 @@ function insertBefore(templates, newStep, beforeId) {
   if (ends) return insertAfter(templates, newStep, ends.id);
   if (pred?.type === "loop") {
     if (newStep.type === "loop" || newStep.kind === "loop")
-      throw new Error(`insertBefore: a loop cannot sit inside a loop body \u2014 '${target.name ?? beforeId}' is in a loop, and GHL refuses a nested loop (loop_unsupported_action_error).`);
+      throw new Error(nestedLoopText("insertBefore", newStep.name ?? "Loop", pred));
     const step = { ...newStep, next: beforeId, parentKey: pred.id, parent: pred.id, parentContainerId: pred.id, order: 0 };
     const out = templates.map((t) => t.id === pred.id ? { ...t, next: step.id } : t.id === beforeId ? { ...t, parentKey: step.id } : t);
     return { templates: [...out, step], diff: { createdSteps: [step.id], modifiedSteps: [pred.id, beforeId], deletedSteps: [] } };
@@ -232686,7 +232882,7 @@ function editCommitBody(fresh, newTemplates, diff, uid, opts = {}) {
       continue;
     }
     const path = stepPathOf(newTemplates, L.id);
-    const e = new IRError("loop-body-empty", `loop-body-empty: the Loop '${path}' has no actions inside it (GHL's validator refuses this on save). Add a step to its body: {"op":"appendToBranch","branchEntryId":"${L.id}","step":{\u2026}}. If the loop has no use any more, ask the user if it may go (deleteStep on the loop; the steps after it stay).`);
+    const e = new IRError("loop-body-empty", `loop-body-empty: the Loop '${path}' has no actions inside it (GHL's validator refuses this on save). ${was ? `Add a step to its body: {"op":"appendToBranch","branchEntryId":"${L.id}","step":{\u2026}}. If the loop has no use any more, ask the user if it may go (deleteStep on the loop; the steps after it stay).` : 'Write its steps into the loop step of this edit: "body": [{\u2026}].'}`);
     e.path = path;
     throw e;
   }
@@ -234607,7 +234803,7 @@ var CONDITIONAL_ATTR_KEYS = {
   router: ["routerName", "version", "branches", "routerBranch"],
   conversationai_objective: ["closingMessage", "tags"],
   workflow_ai_generate_image: ["__dynamicAttachments__"],
-  loop: ["exitNext"],
+  loop: ["exitNext", "loopOver", "startNumber", "endNumber"],
   ...MODEL_KEYS_UNMAPPED_BY_EXTRACTOR
 };
 var SERVER_WRITTEN_ATTR_KEYS = { drip: ["configuredAt"] };
@@ -235203,6 +235399,18 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     }
     return response;
   };
+  const compileRejected = (e) => {
+    if (e?.name !== "IRError") throw e;
+    checkErrors.push({ code: e.code ?? "IR_ERROR", path: e.path ?? null, stage: "compile", context: e.message });
+    report.failurePhase = "compile";
+    report.aborted = `compile rejected (${e.code}): ${e.message}`;
+    return report;
+  };
+  try {
+    ir.graph = readContainerForms(ir.graph);
+  } catch (e) {
+    return compileRejected(e);
+  }
   const entities = await fetchEntities(gw);
   let usesMarketplace = (ir.triggers ?? []).some((t) => t.marketplace === true);
   walkNodes(ir.graph ?? [], (n) => {
@@ -235341,13 +235549,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
       skipWorkflowRules: opts.skipWorkflowRules
     });
   } catch (e) {
-    if (e?.name === "IRError") {
-      checkErrors.push({ code: e.code ?? "IR_ERROR", path: e.path ?? null, stage: "compile", context: e.message });
-      report.failurePhase = "compile";
-      report.aborted = `compile rejected (${e.code}): ${e.message}`;
-      return report;
-    }
-    throw e;
+    return compileRejected(e);
   }
   report.authored = built.authored;
   report.compiled = built.compiled;
@@ -236345,6 +236547,9 @@ function resolveOps(ops, resolvers, storedTemplates = []) {
     return LEAN[t?.type] ?? t?.type;
   };
   const cloned = resolvePrefixAnchors(JSON.parse(JSON.stringify(ops ?? [])), storedTemplates);
+  cloned.forEach((op, i) => {
+    if (ops[i][INSERT_LIST]) op[INSERT_LIST] = ops[i][INSERT_LIST];
+  });
   const graph = [], triggers = [];
   const stepAt = /* @__PURE__ */ new Map(), patchAt = /* @__PURE__ */ new Map(), trigAt = /* @__PURE__ */ new Map();
   cloned.forEach((op, i) => {
@@ -236655,22 +236860,38 @@ function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workflowStat
   });
 }
 function compileSubgraph(node, ctx) {
-  const out = compile(
-    { name: "_edit", triggers: [], graph: [{ ...node, ref: node.ref ?? "_edit_step", kind: node.kind ?? "action", assocGuaranteed: true }] },
-    // w6d-8 (bl-893): the subgraph is compiled alone, so its step-output lint cannot see the target's steps. applyOps lints the whole workflow.
-    { ...ctx, skipStepOutputCheck: true }
-  );
+  let bare2 = 0;
+  const given = /* @__PURE__ */ new Map([["_edit_step", node.name ?? node.type ?? node.kind ?? "the new step"]]);
+  const [whole] = mapNodes([node], (n) => {
+    if (n === node || n.ref != null || !Number.isInteger(n.stepIndex)) return n;
+    const ref = `_edit_step_${bare2 += 1}`;
+    given.set(ref, n.name ?? n.type ?? ref);
+    return { ...n, ref };
+  });
+  const own = (text) => String(text).replace(/\b_edit_step(_\d+)?\b/g, (ref) => given.get(ref) ?? ref);
+  let out;
+  try {
+    out = compile(
+      { name: "_edit", triggers: [], graph: [{ ...whole, ref: node.ref ?? "_edit_step", kind: node.kind ?? "action", assocGuaranteed: true }] },
+      // w6d-8 (bl-893): the subgraph is compiled alone, so its step-output lint cannot see the target's steps. applyOps lints the whole workflow.
+      { ...ctx, skipStepOutputCheck: true, ...typeof ctx?.warn === "function" ? { warn: (m, ...rest) => ctx.warn(own(m), ...rest) } : {} }
+    );
+  } catch (e) {
+    if (typeof e?.message === "string") e.message = own(e.message);
+    throw e;
+  }
   const tpls = out._templates;
   const head = tpls.find((t) => (t.parentKey === null || t.parentKey === void 0) && t.parent == null) ?? tpls[0];
   const isContainer = Array.isArray(head.next);
+  const isLoop2 = head.type === "loop";
   const entry = { ...head };
   delete entry.order;
   delete entry.parentKey;
   delete entry.parent;
   if (!isContainer) delete entry.next;
-  if (!isContainer && tpls.length !== 1)
+  if (!isContainer && !isLoop2 && tpls.length !== 1)
     throw new Error(`edit-add: '${node.type}' compiled to ${tpls.length} templates but its entry has no branch array \u2014 unsupported shape`);
-  return { entry, templates: [entry, ...tpls.filter((t) => t.id !== head.id)], isContainer, refMap: out._refMap };
+  return { entry, templates: [entry, ...tpls.filter((t) => t.id !== head.id)], isContainer, isLoop: isLoop2, bodyEntry: isLoop2 ? head.next ?? null : null, refMap: out._refMap };
 }
 var empty = () => ({ createdSteps: [], modifiedSteps: [], deletedSteps: [] });
 function mergeDiff(a, b) {
@@ -236906,6 +237127,10 @@ function guardReplaceNoop(op, result) {
   const hint = op.op === "replaceInAttributes" ? ` This op rewrites a STRING at one path: add '[]' per array level to reach inside one (e.g. 'branches[].segments[].conditions[].conditionSubType'), and check the value is stored as a string.` : "";
   throw new Error(`${op.op}: nothing matched ${REPLACE_SEARCHED[op.op](op)} \u2014 no step was changed.${hint} Nothing was written. Fix the op, or pass allowNoop:true if a zero-match re-run is what you meant.`);
 }
+function refuseTailOnLoop(op, sub) {
+  if (sub.isLoop && op.attachTailTo !== void 0) throw new Error(`${op.op}: attachTailTo '${op.attachTailTo}' does not fit a loop: it has no branches, and what follows always stands after the loop. Leave attachTailTo out. A step that belongs into the loop goes into its "body".`);
+}
+var retypeIntoContainer = (op) => `retypeStep: '${op.step.type ?? op.step.kind}' is a container \u2014 it compiles to a whole subgraph (entry + branch entries, or a body), which cannot replace a single step in place. Put it in with {"op":"insertAfter","afterId":"${op.stepId}","step":{\u2026}}, then take the old step out with {"op":"deleteStep","stepId":"${op.stepId}"}.`;
 function applyOp(templates, op, { ctx, idGen }) {
   op = { ...op, op: canonicalOpName(op?.op) };
   checkOpShape(op);
@@ -236914,15 +237139,17 @@ function applyOp(templates, op, { ctx, idGen }) {
     // compile decides which, so callers write the same op either way.
     case "appendStep": {
       const sub = compileSubgraph(op.step, ctx);
-      return { ...sub.isContainer ? appendSubgraph(templates, sub) : appendStep(templates, sub.entry), refMap: sub.refMap };
+      return { ...sub.isContainer ? appendSubgraph(templates, sub) : openLoop(appendStep(templates, sub.entry), sub), refMap: sub.refMap };
     }
     case "insertAfter": {
       const sub = compileSubgraph(op.step, ctx);
-      return { ...sub.isContainer ? insertSubgraphAfter(templates, sub, op.afterId, op.attachTailTo) : insertAfter(templates, sub.entry, op.afterId), refMap: sub.refMap };
+      refuseTailOnLoop(op, sub);
+      return { ...sub.isContainer ? insertSubgraphAfter(templates, sub, op.afterId, op.attachTailTo) : openLoop(insertAfter(templates, sub.entry, op.afterId), sub), refMap: sub.refMap };
     }
     case "insertBefore": {
       const sub = compileSubgraph(op.step, ctx);
-      return { ...sub.isContainer ? insertSubgraphBefore(templates, sub, op.beforeId, op.attachTailTo) : insertBefore(templates, sub.entry, op.beforeId), refMap: sub.refMap };
+      refuseTailOnLoop(op, sub);
+      return { ...sub.isContainer ? insertSubgraphBefore(templates, sub, op.beforeId, op.attachTailTo) : openLoop(insertBefore(templates, sub.entry, op.beforeId), sub), refMap: sub.refMap };
     }
     case "appendToBranch": {
       const sub = compileSubgraph(op.step, ctx);
@@ -236936,7 +237163,7 @@ function applyOp(templates, op, { ctx, idGen }) {
         const container = requireStepFor(templates, op.containerId, "appendToBranch");
         anchorId = resolveBranchTarget(container, templates, op.branch, "appendToBranch").id;
       }
-      return { ...sub.isContainer ? appendSubgraphToBranch(templates, anchorId, sub) : appendToBranch(templates, anchorId, sub.entry), refMap: sub.refMap };
+      return { ...sub.isContainer ? appendSubgraphToBranch(templates, anchorId, sub) : openLoop(appendToBranch(templates, anchorId, sub.entry), sub), refMap: sub.refMap };
     }
     case "deleteStep":
       return deleteStep(templates, op.stepId);
@@ -236962,11 +237189,11 @@ function applyOp(templates, op, { ctx, idGen }) {
     // hole in modifyStep's PROTECTED_STEP_FIELDS. Absent is refused; an explicit `{}` is
     // allowed, because "this type takes no attributes" is a real, deliberate answer.
     case "retypeStep": {
+      if (["loop", "router"].includes(op.step?.kind) || ["loop", "router"].includes(op.step?.type)) throw new Error(retypeIntoContainer(op));
       if (op.step?.attributes === void 0)
         throw new Error(`retypeStep: '${op.stepId}' needs a full 'attributes' object on 'step'. A retype REPLACES attributes, never merges them \u2014 without one the new type would inherit the old type's keys (an sms 'body' stranded beside a whatsapp 'message'). Pass the complete attribute set for '${op.step?.type ?? "?"}', or {} if it takes none.`);
       const sub = compileSubgraph(op.step, ctx);
-      if (sub.isContainer)
-        throw new Error(`retypeStep: '${op.step.type}' is a container \u2014 it compiles to a whole subgraph (entry + branch entries), which cannot replace a single step in place. Use deleteStep plus one of the subgraph splices.`);
+      if (sub.isContainer || sub.isLoop) throw new Error(retypeIntoContainer(op));
       return { ...retypeStep(templates, op.stepId, sub.entry), refMap: sub.refMap };
     }
     case "replaceFieldId":
@@ -237026,17 +237253,23 @@ function resolveAnchors(op, tpls, opRefs) {
   }
   return out;
 }
-var BRANCH_KEYS = ["branches", "paths", "onEvent", "onTimeout", "onFound", "onNotFound", "default"];
+var INSERT_LIST = /* @__PURE__ */ Symbol("insert list");
+var BRANCH_KEYS2 = ["branches", "paths", "onEvent", "onTimeout", "onFound", "onNotFound", "default"];
 function expandInsertSteps(ops) {
   if (!Array.isArray(ops)) return ops;
   let n = 0;
+  ops = ops.map((op) => {
+    if (!op || typeof op !== "object") return op;
+    const step = readStepForm(op.step), steps = Array.isArray(op.steps) ? readContainerForms(op.steps) : op.steps;
+    return step === op.step && steps === op.steps ? op : { ...op, ...op.step !== void 0 ? { step } : {}, ...op.steps !== void 0 ? { steps } : {} };
+  });
   return ops.flatMap((op) => {
     if (canonicalOpName(op?.op) !== "insertAfter" || op.steps === void 0) return [op];
     if (op.step !== void 0 || !Array.isArray(op.steps) || !op.steps.length) {
       throw new Error("insertAfter: pass either step (one) or steps (a non-empty list), not both");
     }
     const { steps, attachTailTo, ...rest } = op;
-    const early = steps.slice(0, -1).findIndex((s) => s && BRANCH_KEYS.some((k) => s[k] !== void 0));
+    const early = steps.slice(0, -1).findIndex((s) => s && BRANCH_KEYS2.some((k) => s[k] !== void 0));
     if (early !== -1) {
       throw new Error(`insertAfter steps[${early}] '${steps[early]?.name ?? steps[early]?.ref ?? early}' is a branching step and must be last in steps \u2014 put the steps after it inside its branches, or insert them with a second insertAfter and attachTailTo`);
     }
@@ -237044,7 +237277,7 @@ function expandInsertSteps(ops) {
     let afterId = op.afterId;
     return steps.map((s, i) => {
       const step = s?.ref ? s : { ...s, ref: `__steps${batch}_${i}` };
-      const one = { ...rest, afterId, step, ...i === steps.length - 1 && attachTailTo !== void 0 ? { attachTailTo } : {} };
+      const one = { ...rest, [INSERT_LIST]: `list ${batch}`, afterId, step, ...i === steps.length - 1 && attachTailTo !== void 0 ? { attachTailTo } : {} };
       afterId = step.ref;
       return one;
     });
@@ -237068,16 +237301,25 @@ function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) {
   let diff = empty();
   const opRefs = /* @__PURE__ */ new Map();
   const opResults = [];
+  const brought = /* @__PURE__ */ new Map();
   const queue = [...ops ?? []];
   while (queue.length) {
     let op = queue.shift();
     op = resolveAnchors(op, tpls, opRefs);
-    const opCtx = { ...ctx, externalRefs: externalRefsOf(tpls, opRefs), graphTemplates: tpls };
+    const opCtx = { ...ctx, externalRefs: externalRefsOf(tpls, opRefs), graphTemplates: tpls, writtenNumbers: /* @__PURE__ */ new Map() };
     const known = withLoopEnds(tpls);
     const r = applyOp(known.templates, op, { ctx: opCtx, idGen });
     const settled = settleLoops(r.templates, known.templates, { created: r.diff?.createdSteps, moved: canonicalOpName(op?.op) === "moveStep" && r.diff?.modifiedSteps?.length ? [op.stepId] : [] });
     const ends = known.settle(settled.templates);
     r.templates = ends.templates;
+    const byId = new Map(r.templates.map((t) => [t.id, t]));
+    const born = r.diff?.createdSteps ?? [];
+    const beside = brought.get(["appendStep", "appendToBranch"].includes(canonicalOpName(op?.op)) ? byId.get(born[0])?.parentKey : op.afterId ?? op.beforeId);
+    const list5 = op[INSERT_LIST] ?? `op ${opResults.length}`;
+    for (const id of born) brought.set(id, { number: opCtx.writtenNumbers.get(id) ?? null, piece: beside?.piece ?? list5, list: list5, twin: canonicalOpName(op?.op) === "duplicateStep" });
+    for (const loop of (r.diff?.createdSteps ?? []).map((x) => byId.get(x))) {
+      if (loop?.type === "loop" && byId.has(loop.parentContainerId)) throw new Error(nestedLoopText(canonicalOpName(op.op), loop.name ?? loop.id, byId.get(loop.parentContainerId)));
+    }
     keepsTheRest({ ...op, op: canonicalOpName(op?.op) }, tpls, r.templates);
     for (const { loop, end } of ends.unclear) {
       opCtx.warn?.(`LOOP_END_UNCLEAR: the workflow does not store where the loop '${loop.name ?? loop.id}' ends. '${end.name ?? end.id}' (${end.type}) stands in it, but ${noTag(end, loop)} (an older edit left it out). So HighLevel can read '${end.name ?? end.id}' as the step after the loop, which runs once for each contact. The edit is as you asked. Tell the user to open the workflow in HighLevel and look which steps stand in the loop.`);
@@ -237111,13 +237353,15 @@ function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) {
   const created = new Set(norm3.createdSteps);
   const numberIds = new Set(tpls.filter((t) => created.has(t.id) || norm3.modifiedSteps.includes(t.id) && (t.stepIndex === void 0 || t.stepIndex === null) && storedType.get(t.id) !== t.type).map((t) => t.id));
   if (numberIds.size) {
-    const sourceIndex = new Map(tpls.filter((t) => created.has(t.id)).map((t) => [t.id, t.stepIndex]));
     const numbered = numberNewSteps(tpls, numberIds, stepIndexCounter ?? {});
-    const copyIds = new Set([...created].filter((id) => sourceIndex.get(id) != null && Number.isFinite(Number(sourceIndex.get(id)))));
-    tpls = renumberCopiedReferences(numbered.templates, copyIds, sourceIndex);
+    tpls = numbered.templates;
     const touched = /* @__PURE__ */ new Set([...norm3.createdSteps, ...norm3.modifiedSteps]);
     const extra = numbered.changed.filter((id) => !touched.has(id));
     if (extra.length) norm3.modifiedSteps = [...norm3.modifiedSteps, ...extra];
+  }
+  if (created.size) {
+    const namespaces = new Map(tpls.map((t) => [ctx?.marketplace?.get?.(t.type, "action")?.customVarPrefix, t.type]).filter(([ns]) => ns).map(([ns, type]) => [String(ns).toLowerCase(), type]));
+    tpls = settleNewReferences(tpls, new Map([...created].map((id) => [id, brought.get(id)])), { warn: ctx?.warn, namespaces }).templates;
   }
   const followed = followStepNumbers(tpls, templates);
   tpls = followed.templates;
