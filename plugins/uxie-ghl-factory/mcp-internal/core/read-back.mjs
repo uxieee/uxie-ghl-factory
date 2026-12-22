@@ -165,8 +165,9 @@ export function leftBehind(want, before, got, path = '') {
 
 // A setting that is off is stored as null, '', {} or [], or not at all: all the same thing.
 const isEmpty = (v) => v === undefined || v === null || v === '' || (typeof v === 'object' && Object.keys(v).length === 0);
-/** Is everything in `want` stored in `got`? HighLevel may store more keys than were sent. */
+/** Is everything in `want` stored in `got`? HighLevel may store more keys than were sent, also in the rows of a list. */
 export const holds = (want, got) => (isEmpty(want) ? isEmpty(got)
+  : Array.isArray(want) ? Array.isArray(got) && got.length === want.length && want.every((v, i) => holds(v, got[i]))
   : want && typeof want === 'object' && !Array.isArray(want) ? Object.keys(want).every((k) => holds(want[k], got?.[k]))
     : sameValue(want, got));
 const settingOf = (doc, key) => (key === 'statsView' ? doc?.meta?.statsView ?? false

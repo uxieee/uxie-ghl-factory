@@ -170,6 +170,7 @@ import { compileDeploymentIntent, executeDeployment, DEPLOY_PATH, CHANNELS } fro
 import { compileConvaiUpdateFromRecord } from '../../engines/ai/convai-compiler.mjs';
 import { honestWriteTool } from './honest-writes.mjs';
 import { WRITE_RULES } from './write-rules.mjs';
+import { pageReadBack, publishPageVersion } from './page-writes.mjs';
 import { submitActionWarning } from './submit-action.mjs';
 import { renderableFields, blankSubmitWarning, addressGroup, carries } from './form-fields.mjs';
 import { shapeForBuilder } from './form-builder-shapes.mjs';
@@ -2430,12 +2431,9 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     const rows = Array.isArray(vres.json) ? vres.json : [];
     const newest = rows.filter((v) => v.pageType === 'draft').sort((a, b) => (b.updated_at?._seconds ?? 0) - (a.updated_at?._seconds ?? 0))[0] ?? null;
     if (!newest?.version_id) return withFailureData(fail(CODES.ENGINE_ABORT, 'the edit is saved but no draft version was found to publish', 'Publish from the builder.'), out);
-    const pub = await gw.call('POST', '/funnels/builder/publish-version', { pageId: args.pageId, versionId: newest.version_id, userId: gw.uid });
-    if (!pub.ok) return fromHttp(pub.status, pub.json);
-    const after = await gw.call('GET', `/funnels/builder/get-versions?pageId=${encodeURIComponent(args.pageId)}`);
-    const row = (Array.isArray(after.json) ? after.json : []).find((v) => v.version_id === newest.version_id) ?? null;
-    out.published = { versionId: newest.version_id, pageType: row?.pageType ?? null, verified: row?.pageType === 'live' };
-    if (!out.published.verified) return withFailureData(fail(CODES.VERIFY_FAILED, 'publish-version was accepted but that version did not read back as live', 'The edit is saved; re-read get-versions.'), out);
+    const pub = await publishPageVersion({ gw, args, versionId: newest.version_id, rows, waits, send: safeGatewayCall });
+    if (pub.failure) return withFailureData(pub.failure, { ...out, ...pub.failure.data });
+    Object.assign(out, pub.landed ?? {}, { published: { versionId: newest.version_id, pageType: pub.published.pageType, verified: true } });
   }
   return ok(decoratePageResult(out, pageData));
 }
@@ -14043,23 +14041,36 @@ export const TOOLS = [
           { droppedContent: keep.refused },
         );
       }
-      const saved = await gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
-        { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...(recMeta?.ok ? { meta: seoMeta(recMeta.json?.meta ?? {}, {}) } : {}) });
-      if (!saved.ok) return fromHttp(saved.status, saved.json);
+      const waits = readBackWaits(deps);
+      const pageDataPath = `/funnels/builder/page/data?pageId=${encodeURIComponent(args.pageId)}`;
+      const nextPageRead = { tool: 'raw_request', args: { locationId: args.locationId, method: 'GET', path: pageDataPath } };
+      const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
+        { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...(recMeta?.ok ? { meta: seoMeta(recMeta.json?.meta ?? {}, {}) } : {}) }));
+      // What HighLevel answered to a write that a read then showed as saved.
+      let landed = null;
+      if (saveCall.threw || !saveCall.value.ok) {
+        const options = pageReadBack({ read: () => gw.call('GET', pageDataPath), pageData, before: (storedRes.ok && storedRes.json) || {} });
+        const judged = await afterUncertainWrite({ write: saveCall, readBack: { ...options, ...waits() } });
+        if (judged.answer === null) return saveCall.threw ? saveCall.failure : fromHttp(saveCall.value.status, saveCall.value.json);
+        if (judged.answer !== 'saved') {
+          return withFailureData(readBackFailure(judged, { what: 'the page draft', next: nextPageRead, seen: () => `${options.seen()}${args.publish === true ? ' Nothing was published.' : ''}`.trim() }),
+            { pageId: args.pageId, ...readBackData(judged, nextPageRead) });
+        }
+        landed = { writeAnswer: judged.writeAnswer, writeNote: judged.writeNote };
+      }
 
       // Read back on a SEPARATE request. A 201 from autosave proves the request parsed, nothing more.
       // The page-data read LAGS the write: a reader seconds after a landed autosave was measured
       // seeing `sections: 0`, and a re-read moments later showed the section. So re-read with backoff
       // before calling anything missing — a landed write must never be reported as failed.
       const wantIds = pageData.sections.map((s) => s.id);
-      const settledRead = await reread(
-        async () => {
-          const r = await gw.call('GET', `/funnels/builder/page/data?pageId=${encodeURIComponent(args.pageId)}`);
+      const settledRead = await readBack({ ...waits(), before: ((storedRes.ok && storedRes.json?.sections) || []).map((s) => s.id),
+        saved: (ids) => wantIds.every((id) => ids.includes(id)),
+        read: async () => {
+          const r = await gw.call('GET', pageDataPath);
+          if (!r.ok) throw readFailed(r);
           return (r.json?.sections ?? []).map((s) => s.id);
-        },
-        (ids) => wantIds.every((id) => ids.includes(id)),
-        deps.rereadOptions ?? {},
-      );
+        } });
       const storedIds = settledRead.value ?? [];
       const missing = wantIds.filter((id) => !storedIds.includes(id));
 
@@ -14097,10 +14108,8 @@ export const TOOLS = [
       if (args.publish === true) {
         if (missing.length) {
           return withFailureData(
-            fail(CODES.VERIFY_FAILED,
-              'the draft read back with sections missing, so it was NOT published',
-              'Publishing pins the public page to this version. Fix the write first — data.readBack names the missing sections — then re-run.'),
-            { readBack: { sections: storedIds.length, missingSections: missing }, publishState },
+            readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `${missing.length} of ${wantIds.length} section(s) do not read back, so it was NOT published (a publish pins the public page to this version).` }),
+            { readBack: { sections: storedIds.length, missingSections: missing }, publishState, ...readBackData(settledRead, nextPageRead) },
           );
         }
         // userId is REQUIRED by publish-version and its absence 422s. A blank one is the shape a
@@ -14122,32 +14131,12 @@ export const TOOLS = [
             { publishState, versionsSeen: versions.length },
           );
         }
-        const pub = await gw.call('POST', '/funnels/builder/publish-version',
-          { pageId: args.pageId, versionId: target.version_id, userId: gw.uid });
-        if (!pub.ok) return fromHttp(pub.status, pub.json);
-
-        // Read back on a SEPARATE request: a 201 proves the request parsed. Assert THAT version is
-        // now `live` — not merely that some version is.
-        const after = await gw.call('GET', `/funnels/builder/get-versions?pageId=${encodeURIComponent(args.pageId)}`);
-        const rows = Array.isArray(after.json) ? after.json : [];
-        const row = rows.find((v) => v.version_id === target.version_id) ?? null;
-        published = {
-          versionId: target.version_id,
-          status: pub.status,
-          // A published version is stamped `live`, NOT `published`.
-          pageType: row?.pageType ?? null,
-          verified: row?.pageType === 'live',
-        };
-        if (!published.verified) {
-          return withFailureData(
-            fail(CODES.VERIFY_FAILED,
-              'publish-version was accepted but that version did not read back as live',
-              'The draft is saved. Re-read get-versions before assuming the public page changed.'),
-            { published, publishState },
-          );
-        }
+        const pub = await publishPageVersion({ gw, args, versionId: target.version_id, rows: versions, waits, send: safeGatewayCall });
+        if (pub.failure) return withFailureData(pub.failure, { publishState, ...pub.failure.data });
+        published = pub.published;
+        landed = pub.landed ?? landed;
         // fn-4 (QA, fn-3r): the state the result reports is the one AFTER this publish, read back on its own request.
-        publishState = publishStateOf(rows, { justPublished: target.version_id });
+        publishState = publishStateOf(pub.rows, { justPublished: target.version_id });
       }
 
       let render = null;
@@ -14175,11 +14164,12 @@ export const TOOLS = [
               : 'the render did not show every node — a 200 alone is not proof; the first request after a save can serve the previous compile' };
       }
 
-      return ok(decoratePageResult({
+      const result = decoratePageResult({
         pageId: args.pageId,
-        autosave: saved.status,
+        autosave: saveCall.value?.status ?? 'no answer',
+        ...(landed ? { answer: 'saved', ...landed } : {}),
         ...preview,
-        readBack: { sections: storedIds.length, missingSections: missing, attempts: settledRead.attempts },
+        readBack: { sections: storedIds.length, missingSections: missing, attempts: settledRead.reads },
         stored: missing.length === 0,
         // fn-7: what this full build kept from the stored page (only fields with content), and the popups it replaced.
         kept: keep.kept,
@@ -14188,11 +14178,15 @@ export const TOOLS = [
         publishState,
         ...(published ? { published } : {}),
         ...(render ? { render } : {}),
-        ...(missing.length ? { warning: 'The autosave was accepted but the read-back is missing sections.' } : {}),
         ...(publishState.pinned && args.publish !== true
           ? { warning: `This page is pinned to a published version with ${publishState.draftsSincePublish} draft(s) stacked behind it. This write is NOT visible at the public URL until the page is published again.` }
           : {}),
-      }, pageData, { customCss: args.pageStyles }));
+      }, pageData, { customCss: args.pageStyles });
+      if (missing.length) {
+        return withFailureData(readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `HighLevel accepted the save, but ${missing.length} of ${wantIds.length} section(s) do not read back.` }),
+          { ...result, ...readBackData(settledRead, nextPageRead) });
+      }
+      return ok(result);
     }, args),
   },
   {
