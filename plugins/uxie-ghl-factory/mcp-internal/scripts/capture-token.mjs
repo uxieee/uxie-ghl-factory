@@ -23,13 +23,15 @@
 //   node scripts/capture-token.mjs --account "My Agency"
 //   node scripts/capture-token.mjs                 # no auto-drive; you navigate, it watches
 //   node scripts/capture-token.mjs --timeout 300   # seconds to wait (default 240)
-import { writeFileSync, chmodSync, existsSync, readdirSync, realpathSync } from 'node:fs';
+//   node scripts/capture-token.mjs --check-browser # is there a browser to sign in with? opens and
+//                                                  # closes an empty window; no profile, no sign-in
+import { writeFileSync, chmodSync, existsSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve as resolvePath, dirname, basename } from 'node:path';
 import { createHash } from 'node:crypto';
-import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { DEFAULT_TOKEN_FILE } from '../core/auth.mjs';
+import { launchFirst, listCandidates } from './find-browser.mjs';
 
 const HOME_DIR = join(homedir(), '.uxie-ghl-internal-mcp');
 // 0.43.0 hard-renamed GHL_TOK_FILE -> GHL_INTERNAL_TOK_FILE. Only the NEW name is read as a
@@ -147,55 +149,6 @@ const flag = (name, fallback = null) => {
 const account = flag('--account');
 const timeoutMs = Number(flag('--timeout', '240')) * 1000;
 
-// ── resolving playwright ────────────────────────────────────────────────────────────────
-// Not a declared dependency: pulling it in would add browser downloads to every install of a
-// plugin whose main job has nothing to do with browsers. It is almost always already present
-// (the Playwright MCP, a global install, or an npx cache), so look in the usual places and
-// give one exact remedy if it genuinely is not.
-// Playwright's CJS entry reaches ESM importers with the API under `default`, not at the top
-// level — `mod.chromium` is undefined while `mod.default.chromium` is the real object. Normalise
-// once here so callers cannot trip over which shape they got.
-const asApi = (mod) => (mod?.chromium ? mod : mod?.default);
-
-// Resolution is NOT just "can I import it". Each playwright build pins one chromium revision,
-// and a machine can easily hold several playwright copies (npx caches, a global install, an MCP
-// server's own) while having browsers for only some of them. Importing the wrong one gets you all
-// the way to launch before failing. So a candidate only counts if its browser is on disk.
-async function loadPlaywright() {
-  const req = createRequire(import.meta.url);
-  const tryPaths = [];
-  if (process.env.PLAYWRIGHT_PATH) tryPaths.push(process.env.PLAYWRIGHT_PATH);
-  const npxRoot = join(homedir(), '.npm', '_npx');
-  if (existsSync(npxRoot)) {
-    for (const d of readdirSync(npxRoot)) {
-      const p = join(npxRoot, d, 'node_modules', 'playwright');
-      if (existsSync(join(p, 'package.json'))) tryPaths.push(p);
-    }
-  }
-  try { tryPaths.push(join(req.resolve('npm/package.json'), '..', '..', 'playwright')); } catch { /* ignore */ }
-
-  const candidates = [];
-  try { candidates.push(asApi(await import('playwright'))); } catch { /* not installed here */ }
-  for (const p of tryPaths) {
-    try { candidates.push(asApi(await import(pathToFileURL(join(p, 'index.js')).href))); } catch { /* next */ }
-  }
-
-  const missing = [];
-  for (const api of candidates) {
-    if (!api?.chromium) continue;
-    let exe;
-    try { exe = api.chromium.executablePath(); } catch { continue; }
-    if (exe && existsSync(exe)) return api;
-    if (exe) missing.push(exe.split('/ms-playwright/')[1]?.split('/')[0] ?? exe);
-  }
-
-  throw new Error(
-    'no usable playwright found'
-    + (missing.length ? ` — found ${missing.length} install(s), but their browsers are absent (${missing.join(', ')})` : '')
-    + '.\nFix with:  npx -y playwright@1.62.1 install chromium'
-    + '\nor point PLAYWRIGHT_PATH at a playwright package whose browser is installed.');
-}
-
 // THE FILE FORMAT IS A CONTRACT WITH core/auth.mjs:69,72, and it went unhonoured because the write
 // had no test. This script used to emit bare lines (`${bearer}\n${tokenId}\n`); readCredentials
 // matches /Bearer\s+(ey…)/i and /token-id:\s*(…)/i, so every file this script ever wrote failed to
@@ -219,15 +172,16 @@ const claimNames = (jwt) => {
 const looksJwt = (v) => typeof v === 'string' && v.split('.').length === 3 && v.length > 80;
 
 async function main() {
-  const { chromium } = await loadPlaywright();
   // Read BEFORE the launch: launchPersistentContext creates the directory, so afterwards every
   // profile looks pre-existing and the operator loses the one hint that a login is coming.
   const profileIsNew = !existsSync(PROFILE_DIR);
-  const ctx = await chromium.launchPersistentContext(PROFILE_DIR, {
+  const { ctx, label } = await launchFirst(listCandidates(), ({ api, launch }) => api.chromium.launchPersistentContext(PROFILE_DIR, {
     headless: false,
     args: BROWSER_ARGS,
     viewport: { width: 1440, height: 900 },
-  });
+    ...launch,
+  }));
+  console.log(`browser: ${label}`);
 
   // These are the ONLY variables the token values ever live in, and neither is ever printed.
   let bearer = null;
@@ -331,10 +285,27 @@ async function main() {
   await ctx.close();
 }
 
+// Answers "can the sign-in open a browser here?" and nothing else. The window is a real one, because that
+// is what the sign-in opens, but it has no profile: no login, no GHL page, no token file.
+async function checkBrowser() {
+  const { ctx, label } = await launchFirst(listCandidates(), async ({ api, launch }) => {
+    const browser = await api.chromium.launch({ headless: false, args: BROWSER_ARGS, ...launch });
+    try {
+      await (await browser.newPage()).goto('about:blank');
+      return browser;
+    } catch (e) {
+      await browser.close().catch(() => {});
+      throw e;
+    }
+  });
+  await ctx.close();
+  console.log(`browser ok: ${label}`);
+}
+
 // RUN ONLY WHEN EXECUTED, never on import. Without this guard, importing the module to test
 // acceptsBearerFrom launches a browser and performs a real capture — which is exactly what
 // happened the first time the rule was given a test, and is why the rule had none before.
 const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (invokedDirectly) {
-  main().catch((e) => { console.error(String(e.message)); process.exit(1); });
+  (argv.includes('--check-browser') ? checkBrowser() : main()).catch((e) => { console.error(String(e.message)); process.exit(1); });
 }
