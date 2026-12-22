@@ -1,5 +1,5 @@
 ---
-description: "Connect, bind or audit the GoHighLevel internal MCP server for this folder: sign in, capture the token, choose its sub-accounts. Also on TOKEN_EXPIRED."
+description: "Sign in to GoHighLevel by browser to build workflows, funnels, courses and AI agents. Second connection, after ghl-public-mcp-setup. Choose or audit its sub-accounts. Also on TOKEN_EXPIRED."
 ---
 
 # /uxie-ghl-factory:internal-connect

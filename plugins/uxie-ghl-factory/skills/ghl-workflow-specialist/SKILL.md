@@ -1,6 +1,6 @@
 ---
 name: ghl-workflow-specialist
-description: "What automation should I set up? Designs GoHighLevel workflows (new leads, no-shows, nurture, routing) and finds why a live one fails. Plans first; create-ghl-workflow builds."
+description: "What automation should I set up (new leads, no-shows)? Workflow not working? Start here: plans GoHighLevel workflows, finds why a live one fails or an A/B result. create-ghl-workflow builds."
 ---
 
 # GHL Workflow Specialist

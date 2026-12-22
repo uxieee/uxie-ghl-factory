@@ -1,6 +1,6 @@
 ---
 name: ghl-snapshots
-description: "Create, refresh, rename, delete or push a GoHighLevel snapshot (account template); check what it holds, where it was loaded, load conflicts, or why it came out empty."
+description: "Create, refresh, rename, delete or push a GoHighLevel snapshot (account template); check its contents, loads and conflicts, or why it came out empty. Load before any raw /snapshots call."
 ---
 
 # Snapshots

@@ -1,6 +1,6 @@
 ---
 name: ghl-calendars
-description: "Set up a calendar or book an appointment in GoHighLevel: services, rentals, deposits, recurring, appointment status, reminders, staff hours, no free slots, booking widget shows no times."
+description: "Set up a calendar or book an appointment in GoHighLevel: services, rentals, deposits, appointment status, reminders, confirmation emails, staff hours, no slots in the booking widget."
 ---
 
 # GHL Calendars

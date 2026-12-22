@@ -1,6 +1,6 @@
 ---
 name: ghl-public-mcp-setup
-description: "Connect GoHighLevel here (Claude Code or Codex): install the public MCP server, add a sub-account or token (PIT), point a folder at one client, fix 401, 403 or a client you cannot see."
+description: "Connect my GoHighLevel: start here. Add a sub-account by token (PIT) for contacts, calendars, messages; point a folder at one client; fix 401, 403 or a client you cannot see."
 ---
 
 # Setting up the public GHL rail

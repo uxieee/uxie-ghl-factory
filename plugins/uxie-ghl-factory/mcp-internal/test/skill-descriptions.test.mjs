@@ -56,6 +56,15 @@ test('a description that stands for an unprompted action still says when', () =>
   assert.match(skill('ghl-conversation-ai').desc, /Ask before it texts people/);
   assert.match(skill('ghl-workflow-fast-forward').desc, /can text or email people/);
   assert.match(skill('ghl-system-conventions').desc, /before you propose or create/i);
+  assert.match(skill('ghl-snapshots').desc, /Load before any raw \/snapshots call/);
+});
+test('where two skills fit the same words, the texts say which one is first', () => {
+  const says = (s, ...facts) => { for (const f of facts) assert.match(s.desc, f, s.name); };
+  says(skill('ghl-workflow-specialist'), /not working\? Start here/, /finds why a live one fails or an A\/B result/);
+  says(skill('get-ghl-workflow-logs'), /What happened to contacts/, /not working: ghl-workflow-specialist first/, /did its email or SMS send/);
+  says(skill('ghl-calendars'), /confirmation emails/);
+  says(skill('ghl-public-mcp-setup'), /^Connect my GoHighLevel: start here/, /token \(PIT\)/);
+  says(command, /^Sign in to GoHighLevel by browser/, /after ghl-public-mcp-setup/);
 });
 
 // Facts and rules that the long descriptions held. They must be in the body, or shortening lost them.
