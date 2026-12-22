@@ -14,7 +14,9 @@ import { basename, dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const PREFIX = 'uxie-ghl-factory:';
-const ENTRY = /^- ([^\s:]+(?::[^\s:]+)*)(?: \([^)]*\))?(?:: (.*))?$/;
+const ENTRY = /^- ([^\s:]+(?::[^\s:]+)*)( \([^)]*\))?(?:: (.*))?$/;
+// What a list may put in place of a text: all in brackets, no letter or number at all, or only words such as "description omitted".
+const MARKER = /^(?:[([<{][^\])>}]*[\])>}]\.?|[^\p{L}\p{N}]*|(?:(?:the )?(?:description|text)s? )?(?:is |was )?(?:omitted|truncated|hidden|removed|unavailable|not (?:shown|available|included))\.?)$/iu;
 const HIDDEN = '.'; // the description a hidden entry gets in an as-seen copy
 const PLUGIN = resolve(dirname(fileURLToPath(import.meta.url)), '../../plugins/uxie-ghl-factory');
 
@@ -31,11 +33,14 @@ export function parseListing(jsonl) {
   }
   if (!last) throw noListing('no full skill list in this file');
   if (typeof last.content !== 'string') throw noListing('the list is not text');
-  const entries = last.content.split('\n').map((l) => ENTRY.exec(l)).filter(Boolean).map(([, name, text]) => ({ name, text }));
-  if (last.skillCount !== undefined && last.skillCount !== entries.length) throw noListing(`the list says ${last.skillCount} entries, ${entries.length} were read`);
+  const entries = last.content.split('\n').map((l) => ENTRY.exec(l)).filter(Boolean).map(([, name, alias, text]) => ({ name, alias, text }));
+  if (!Number.isInteger(last.skillCount)) throw noListing('the list has no skillCount, so nothing shows that all entries were read');
+  if (last.skillCount !== entries.length) throw noListing(`the list says ${last.skillCount} entries, ${entries.length} were read`);
   const ours = entries.filter((e) => e.name.startsWith(PREFIX));
   if (!ours.length) throw noListing(`no ${PREFIX}* entry`);
-  const visible = (e) => Boolean(e.text) && e.text !== HIDDEN;
+  const odd = ours.find((e) => e.alias || (e.text !== undefined && e.text !== HIDDEN && MARKER.test(e.text)));
+  if (odd) throw noListing(`"${odd.name}${odd.alias ?? ''}${odd.text === undefined ? '' : `: ${odd.text}`}" is not a description, and not a known way to hide one`);
+  const visible = (e) => e.text !== undefined && e.text !== HIDDEN;
   const names = (list) => list.map((e) => e.name.slice(PREFIX.length));
   return { total: entries.length, chars: last.content.length, shown: names(ours.filter(visible)), hidden: names(ours.filter((e) => !visible(e))) };
 }

@@ -15,7 +15,11 @@ const SCRIPT = fileURLToPath(new URL('../../../../eval-harness/scripts/skill-vis
 const { parseListing, makeAsSeen } = await import(SCRIPT);
 
 const LIST = '- uxie-ghl-factory:a: Text\n- uxie-ghl-factory:b\n- other:c: T\n- other:d';
-const row = (content, extra = {}) => `${JSON.stringify({ type: 'attachment', attachment: { type: 'skill_listing', content, isInitial: true, ...extra } })}\n`;
+// `skillCount` is the number of entries here, unless a test gives another one.
+const row = (content, extra = {}) => {
+  const skillCount = String(content).split('\n').filter((l) => l.startsWith('- ')).length;
+  return `${JSON.stringify({ type: 'attachment', attachment: { type: 'skill_listing', content, isInitial: true, skillCount, ...extra } })}\n`;
+};
 const run = (...args) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8' });
 
 const put = (file, text) => { mkdirSync(join(file, '..'), { recursive: true }); writeFileSync(file, text); };
@@ -48,6 +52,20 @@ test('a listing in a changed format is an error too', () => {
   assert.throws(() => parseListing(row([{ name: 'uxie-ghl-factory:a' }])), /NO_LISTING/, 'content is not text');
   assert.throws(() => parseListing(row(LIST, { skillCount: 5 })), /NO_LISTING/, 'the count disagrees');
   assert.throws(() => parseListing(row(LIST, { isInitial: false })), /NO_LISTING/, 'an update is not the whole list');
+});
+
+test('a listing without its count is an error: nothing shows that all entries were read', () => {
+  assert.throws(() => parseListing(row(LIST, { skillCount: undefined })), /NO_LISTING.*skillCount/);
+});
+
+test('a marker that we do not know is an error, never a text that the model can read', () => {
+  for (const b of ['b: (description omitted)', 'b (description omitted)', 'b: [truncated]', 'b: <hidden>', 'b: …', 'b: ...', 'b: description omitted', 'b: Description not shown.']) {
+    assert.throws(() => parseListing(row(`- uxie-ghl-factory:a: Text\n- uxie-ghl-factory:${b}`)), /NO_LISTING.*uxie-ghl-factory:b/, b);
+  }
+  // CONTROL: a real text may hold such a word, or start with a bracket.
+  for (const t of ['Find why a form edit lost fields that the builder had hidden or omitted from the page.', '(Beta) Build a course.']) {
+    assert.deepEqual(parseListing(row(`- uxie-ghl-factory:a: ${t}`)).shown, ['a'], t);
+  }
 });
 
 test('the last full list wins, a later update and a broken line do not', () => {
