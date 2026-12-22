@@ -346,6 +346,7 @@ wrong stage. Every guard below exists because that happened on a live account (2
 | `COND_CUSTOM_VALUE_KEY` | A `custom_values` condition names the key without `{{custom_values.…}}` (another merge tag there is a warning) | GHL compares the key itself as text |
 | `COND_LOOP_FIELD` | `{{loopItem.…}}` or `{{loopCounter}}` outside the body of a loop, or in the other kind of loop | The value is empty |
 | `COND_PLACEHOLDER` | A condition still holds a hole of a refusal's own advice: `<number>`, `<key>`, `<workflow id>`, `<field>` | It would save clean and never match. Write the real value |
+| `STEP_NUMBER_REFS` | An edit changes the `stepIndex` of a step, and it is not clear which step the merge tags and conditions on that number mean | They would read another step, or nothing. A clear change moves every reference with it; a rename or an insert never changes a number |
 | `COND_LIST_FOR_ONE` | A `workflow_contact` condition holds a list | The run stops with an error |
 | `IFELSE_VOCAB` | A field or an operator that the picker does not have (in a Router: a warning) | A condition that never matches |
 | `FIND_FILTERS_MISPLACED` / `FIND_FILTERS_MISSING` | A finder with its filters in the wrong place, or `find_opportunity` with none and no `find: {matchAny: true}`; also a `modifyStep` that would empty them | A finder that takes ANY opportunity of the contact |

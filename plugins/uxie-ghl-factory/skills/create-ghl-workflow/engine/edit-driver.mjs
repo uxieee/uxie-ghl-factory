@@ -18,6 +18,7 @@ import {
 import { compile, buildTrigger } from './compiler.mjs';
 import { checkStepOutputRefs } from './step-outputs.mjs';
 import { enforceEditConditions } from './condition-check.mjs';
+import { followStepNumbers, readersThatLost } from './step-numbers.mjs';
 import { resolveIR, isIdBearingFilter, plausibleGhlId } from './resolve.mjs';
 import { walkNodes, IRError } from './ir.mjs';
 import { STICKY_OPS } from './sticky-notes.mjs';
@@ -1054,12 +1055,13 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
     }
   }
   const norm = normalizeDiff(diff);
-  // Number what this edit CREATED, plus a touched step left without a stepIndex (a retype that changed its type).
-  // Steps already stored keep their number: the builder never renumbers, and `{{<key>.N.*}}` merge tags name step N
-  // of its type. See numberNewSteps.
+  // Number what this edit CREATED, plus a stored step that became ANOTHER type and has no number yet. A stored step keeps
+  // what it has, also when that is no number: the builder never renumbers, `{{<key>.N.*}}` merge tags name step N of its
+  // type, and a math step without a number is read as 0 (bl-1567). See numberNewSteps.
+  const storedType = new Map(templates.map((t) => [t.id, t.type]));
   const created = new Set(norm.createdSteps);
   const numberIds = new Set(tpls.filter((t) => created.has(t.id)
-    || (norm.modifiedSteps.includes(t.id) && (t.stepIndex === undefined || t.stepIndex === null))).map((t) => t.id));
+    || (norm.modifiedSteps.includes(t.id) && (t.stepIndex === undefined || t.stepIndex === null) && storedType.get(t.id) !== t.type)).map((t) => t.id));
   if (numberIds.size) {
     // w6d-5 (bl-435): the index each created step carried in from its source, before numbering gives it a new one.
     const sourceIndex = new Map(tpls.filter((t) => created.has(t.id)).map((t) => [t.id, t.stepIndex]));
@@ -1071,8 +1073,13 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
     const extra = numbered.changed.filter((id) => !touched.has(id));
     if (extra.length) norm.modifiedSteps = [...norm.modifiedSteps, ...extra];
   }
-  // w6d-8 (bl-893): the step-output lint runs once, on the final whole-workflow templates (after renumbering), for the steps this edit touched.
-  if (ctx) checkStepOutputRefs(tpls, ctx, { onlyIds: new Set([...norm.createdSteps, ...norm.modifiedSteps]) });
+  // A number that did change (the author set it) takes every reference with it, or the edit is refused and the readers are named.
+  const followed = followStepNumbers(tpls, templates);
+  tpls = followed.templates;
+  norm.modifiedSteps = [...new Set([...norm.modifiedSteps, ...followed.changed])];
+  // w6d-8 (bl-893): the step-output lint runs once, on the final whole-workflow templates (after renumbering), for the steps this edit touched
+  // and for those that lost the step they read.
+  if (ctx) checkStepOutputRefs(tpls, ctx, { onlyIds: new Set([...norm.createdSteps, ...norm.modifiedSteps, ...readersThatLost(tpls, templates)]) });
   // Conditions, on the same final document: deleting or adding a step can move the number that an untouched If/Else reads.
   if (ctx) enforceEditConditions(tpls, templates, ctx);
   return { templates: tpls, diff: norm, opRefs, opResults };

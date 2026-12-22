@@ -379,7 +379,9 @@ export function retypeStep(templates, stepId, compiledEntry) {
   const sameType = old.type === next.type;
   for (const k of RETYPE_SAME_TYPE_FIELDS) {
     if (sameType && old[k] !== undefined) next[k] = old[k];
-    else if (!sameType && k === 'stepIndex') delete next.stepIndex;
+    // The compiled entry brings a number of its own. Another type is numbered by the edit driver; the same type with no number
+    // keeps none, because other steps read it as it is (bl-1567).
+    else if (k === 'stepIndex') delete next.stepIndex;
   }
   // Fail CLOSED on the invariant rather than merely intending it. This is the check the
   // hand-rolled migration script ran before it would commit, kept here so the engine can

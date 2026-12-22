@@ -25,6 +25,7 @@ import { evaluateIfElseVocab, checkIfElseVocab } from './ifelse-vocab.mjs';
 import { producerTypeOf, stepProducers } from './step-outputs.mjs';
 import { makeLoopOf } from './loop-membership.mjs';
 import { holeIn } from './holes.mjs';
+import { numberOf } from './step-numbers.mjs';
 
 const isConditionStep = (t) => (t?.type === 'if_else' || t?.type === 'router') && t.nodeType === 'condition-node';
 const list = (v) => (Array.isArray(v) ? v : []);
@@ -77,11 +78,8 @@ function loopFieldFault(name, loop) {
   return null;
 }
 
-/** The number a step is read by. A math step without one is 0 for GHL; for another kind nobody knows it. */
-const numberOf = (p) => (Number.isInteger(p.step.stepIndex) ? p.step.stepIndex : p.step.type === 'math_operation' ? 0 : null);
-
 const nameOf = (p) => `'${p.step.name ?? p.step.id}'`;
-const label = (p) => (numberOf(p) === null ? `${nameOf(p)} (it has no number yet)` : `${numberOf(p)} (${nameOf(p)})`);
+const label = (p) => (numberOf(p.step) === null ? `${nameOf(p)} (it has no number yet)` : `${numberOf(p.step)} (${nameOf(p)})`);
 
 /** Judge every condition of the If/Else and Router steps. Pure: returns findings, never throws. */
 export function checkConditions(templates, { catalog, customFields, customValues, onlyIds, skipOutputs = false, skipVocab = false } = {}) {
@@ -166,7 +164,7 @@ export function checkConditions(templates, { catalog, customFields, customValues
       return;
     }
     const before = stepsBefore();
-    const numbers = new Set(before.map(numberOf));
+    const numbers = new Set(before.map((p) => numberOf(p.step)));
     const [sure] = numbers.size === 1 ? numbers : [null];
     const fix = !before.length ? `put a ${type} step before this condition, and write its number`
       : sure !== null ? `write conditionSubType: "${sure}.${m[2]}" (${before.length === 1 ? `${label(before[0])} is the only ${type} step before this condition` : `every ${type} step before this condition is number ${sure}`})`
