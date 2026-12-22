@@ -100,7 +100,7 @@ test('get_funnel view webinar: schedule, recurrence, sessions, notification rows
 });
 
 // ── the tool: create_funnel + get_funnel over a stateful fake gateway ───────────────────────────────────────────────────
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 const tool = (n) => TOOLS.find((t) => t.name === n);
 const fast = { tries: 3, delays: [0, 0, 0] };
 

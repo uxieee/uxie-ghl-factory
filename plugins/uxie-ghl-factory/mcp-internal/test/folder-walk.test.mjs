@@ -2,7 +2,7 @@
 // share the engine's complete folder walk (folders.mjs readAllFolders).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const folders = Array.from({ length: 150 }, (_, i) => ({ _id: `F${i}`, name: `Folder ${i}`, type: 'directory', parentId: null }));
 const gw = () => ({ loc: 'L', uid: 'U', readBackUntil: async (fn) => ({ hit: await fn() }), call: async (m, p) => {

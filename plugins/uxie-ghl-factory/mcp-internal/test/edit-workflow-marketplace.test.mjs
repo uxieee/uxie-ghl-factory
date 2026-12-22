@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { stripNullNext } from '../../skills/create-ghl-workflow/engine/terminals.mjs';
 
 const editTool = () => TOOLS.find((candidate) => candidate.name === 'edit_workflow');

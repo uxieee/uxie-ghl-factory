@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseAllowedLocations, classifyCall, checkLocationBinding, locationPositions } from '../core/location-binding.mjs';
-import { TOOLS, registerTools } from '../core/tools.mjs';
+import { registerTools } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { CODES } from '../core/errors.mjs';
 
 const PERMITTED = 'LOCPERMITTED0000001';

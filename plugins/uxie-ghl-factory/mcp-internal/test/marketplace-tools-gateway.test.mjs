@@ -7,7 +7,8 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { makeGateway } from '../core/gateway.mjs';
-import { TOOLS, makeGatewayFactory } from '../core/tools.mjs';
+import { makeGatewayFactory } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { tempDir } from './_tmp.mjs';
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');

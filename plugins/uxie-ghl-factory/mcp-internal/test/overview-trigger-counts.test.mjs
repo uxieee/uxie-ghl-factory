@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS, registerTools } from '../core/tools.mjs';
+import { registerTools } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = () => TOOLS.find((t) => t.name === 'get_account_workflow_overview');
 function fixture(countFor) {

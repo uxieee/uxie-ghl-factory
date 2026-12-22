@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { z } from 'zod';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { WRITE_RULES } from '../core/write-rules.mjs';
 import { honestWriteTool, created, changed, watched, route } from '../core/honest-writes.mjs';
 import { afterUncertainWrite } from '../core/read-back.mjs';
@@ -326,6 +326,17 @@ test('a list of two pages is still read in full before an ordinary create: 503 a
   for (const c of CREATES) for (const many of c.tool === 'create_convai_agent' ? [12, 30] : [12]) {
     const { r } = await create(c, '503', { many });
     assert.equal(r.ok, true, `${c.tool}: ${JSON.stringify(r).slice(0, 500)}`); assert.equal(r.data.answer, 'saved', c.tool);
+  }
+});
+
+test('a list that is too long to compare is not read to its end: the answer comes at once and says which name to look for', async () => {
+  for (const c of CREATES.filter((x) => ['create_blog_post', 'duplicate_blog_post'].includes(x.tool))) for (const mode of ['503', 'not-saved']) {
+    const plain = await create(c, 'refused', { many: 320, inner: true });
+    const { r, writes, calls } = await create(c, mode, { many: 320 });
+    assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r).slice(0, 500)); assert.equal(writes.length, 1); assert.equal(r.data.reads, 1);
+    assert.ok(calls - plain.calls <= 3, `${c.tool} ${mode}: ${calls - plain.calls} requests more than without the net`);
+    assert.match(r.detail, /too long to compare/); assert.match(r.remediation, /^Read first: \w+ \{.*Do not send the write again before it/);
+    if (c.tool === 'create_blog_post') { assert.match(r.detail, /Look for "TEST-X" in it\./); assert.equal(r.data.nextRead.tool, 'list_blog_posts'); }
   }
 });
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 // The frozen A0 baseline: what search_endpoints returned for ten read-shaped intents BEFORE the
 // scorer knew what an endpoint does. It is checked in so this is a comparison against a recorded

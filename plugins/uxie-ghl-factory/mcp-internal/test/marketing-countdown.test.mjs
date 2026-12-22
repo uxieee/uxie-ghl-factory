@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { makeLeaf } from '../core/funnel-pages.mjs';
 import { assetBindingExtra } from '../core/kind-oracle-defaults.mjs';
 

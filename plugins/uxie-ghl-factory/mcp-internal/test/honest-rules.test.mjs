@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { honestWriteTool, created, changed, watched, showsBody } from '../core/honest-writes.mjs';
+import { noisy } from './helpers/tools.mjs';
 
 const quick = { rereadOptions: { tries: 3, delays: [0, 0, 0], sleep: async () => {} }, sleep: async () => {} };
 const json = (body, status = 200) => ({ ok: status < 300, status, json: structuredClone(body) });
@@ -13,7 +14,7 @@ async function go(rule, handler, answer, { gateway = (gw) => gw } = {}) {
   const calls = [];
   const call = async (method, path, body) => { calls.push(`${method} ${path}`); return answer(method, path, body, calls.filter((c) => !c.startsWith('GET')).length); };
   const tool = honestWriteTool({ name: 't', handler: async (args, deps) => handler(deps.makeGw(), args) }, { t: { next, ...rule } });
-  const r = await tool.handler({}, { ...quick, makeGw: () => gateway({ call }) });
+  const r = await tool.handler({}, { ...quick, makeGw: () => gateway(noisy({ call })) });
   return { r, sent: calls.filter((c) => !c.startsWith('GET')), gets: calls.filter((c) => c.startsWith('GET')) };
 }
 
@@ -158,4 +159,17 @@ test('the own honest answer of a tool is not written over; without a gateway the
   assert.notEqual((await go({ inTool: true }, async (gw) => { await gw.call('PUT', '/x', {}); return said; }, () => json({}, 503))).r, said, 'only a failure is one');
   const plain = { ok: true }; const tool = honestWriteTool({ name: 't', handler: async () => plain }, { t: { next } });
   assert.equal(await tool.handler({}, {}), plain); assert.equal(await tool.handler({}, undefined), plain);
+});
+
+test('an accepted write, then the last read of the tool fails: "ok" stays only when the tool has its own proof of the change', async () => {
+  const run = (data) => go({}, async (gw) => { await gw.call('PUT', '/things/A1', { name: 'New' }); await gw.call('GET', '/extra'); return { ok: true, data }; },
+    (method) => (method === 'GET' ? json({}, 502) : json({ id: 'A1' })));
+  for (const data of [{ applied: true }, { verified: { name: true } }, { outcome: 'created' }, { verification: { verified: true } }]) {
+    const { r } = await run(data);
+    assert.equal(r.ok, true, JSON.stringify(data)); assert.deepEqual(r.data, data, 'the answer of the tool is left as it is');
+  }
+  for (const data of [{}, { note: 'sent' }, { verified: {} }, { verification: {} }, { verification: { verified: false } }]) {
+    const { r } = await run(data);
+    assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(data)); assert.match(r.detail, /HighLevel accepted the write/);
+  }
 });

@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { readCache } from '../core/read-cache.mjs';
 import { tempDir } from './_tmp.mjs';
 

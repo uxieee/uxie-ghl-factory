@@ -2,7 +2,7 @@
 // The card is read from the catalogue, so no account is touched: describe_step_type is a read with no capability.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'describe_step_type');
 const parse = (r) => (typeof r === 'string' ? JSON.parse(r) : r);

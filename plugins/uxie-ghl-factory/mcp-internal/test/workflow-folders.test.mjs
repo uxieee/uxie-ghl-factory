@@ -7,7 +7,7 @@
 //   - a move endpoint that answers "Updated successfully" is not evidence of a move
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = (name) => TOOLS.find((candidate) => candidate.name === name);
 

@@ -11,7 +11,7 @@ setPublishMinAgeForTests(0);
 // leaving every later write invisible with a 201 on each one. These tests pin both regimes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'build_funnel_page');
 

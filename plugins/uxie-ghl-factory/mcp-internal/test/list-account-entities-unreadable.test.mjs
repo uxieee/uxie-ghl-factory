@@ -3,7 +3,7 @@
 // looked exactly like an account with no pipelines. This test fails until the tool surfaces the failed legs as data. RED first.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'list_account_entities');
 const LOC = 'LOC1';

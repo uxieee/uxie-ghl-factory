@@ -2,7 +2,7 @@
 // rail with companyId; empty categories are named, never dropped.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 test('get_snapshot_contents reads the snapshot on the AI rail with companyId, and names empty categories', async () => {
   const calls = [];

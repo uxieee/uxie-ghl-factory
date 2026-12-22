@@ -11,7 +11,7 @@
 // written to the 600 budget introduced a second, different violation.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const editTool = () => TOOLS.find((candidate) => candidate.name === 'edit_workflow');
 const ASSETS_PATH = '/workflows-marketplace/location/LOC/assets?workflowTypes=default,contacts';

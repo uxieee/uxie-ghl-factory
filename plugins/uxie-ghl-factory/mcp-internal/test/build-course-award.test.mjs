@@ -1,7 +1,7 @@
 // build_course: the course's credential TEMPLATE goes under spec.award (the key `credential` is refused by the secret guard, live 2026-09-30).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'build_course');
 const base = { course: { title: 'C' }, offer: { type: 'free', publish: true }, chapters: [{ title: 'Ch', dripDays: 0, lessons: [{ title: 'L', text: '<p>x</p>' }] }] };

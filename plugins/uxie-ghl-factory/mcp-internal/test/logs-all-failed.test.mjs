@@ -2,7 +2,8 @@
 // The tool expands it into the five failure statuses as REPEATED eventType parameters on logs/v2 (ORed upstream) and leaves the roster unfiltered.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS, ALL_FAILED_EVENT_TYPES } from '../core/tools.mjs';
+import { ALL_FAILED_EVENT_TYPES } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = () => TOOLS.find((t) => t.name === 'get_workflow_logs');
 function fixture() {

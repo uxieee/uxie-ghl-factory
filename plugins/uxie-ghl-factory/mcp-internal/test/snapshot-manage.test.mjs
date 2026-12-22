@@ -2,7 +2,7 @@
 // run live on 2026-12-03 (all writes carry ?companyId= on the default rail, as the app sends them).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = () => TOOLS.find((t) => t.name === 'manage_snapshot');
 const C = 'COMPANY1';

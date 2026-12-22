@@ -2,7 +2,7 @@
 // truncation. A full page now says logsComplete:false and names the tools that walk the whole log.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'get_workflow_logs');
 const gwWith = (n) => ({ loc: 'L', uid: 'U', call: async (m, p) => {

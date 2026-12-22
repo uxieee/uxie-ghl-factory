@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { colorKey } from '../core/brand-kit-tools.mjs';
 
 // The brand-kit internal tools (custom colors, custom fonts) against a fake gateway. Fake ids only.

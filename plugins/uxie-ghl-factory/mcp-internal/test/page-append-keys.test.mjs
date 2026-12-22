@@ -2,7 +2,7 @@
 // refused by build_funnel_page before anything is written. The font path's own internal appendCss on a set op still works.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { appendKeyRefusal, PAGE_APPEND_KEYS } from '../core/page-edit.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'build_funnel_page');

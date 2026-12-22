@@ -2,7 +2,7 @@
 // (the New store screen's own rule — funnels bundle: processing / partial-completed show data.err and do not open the store).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { templateLoadOutcome, STORE_BLANK_STEP_COUNT } from '../core/funnel-create.mjs';
 
 const cf = (args, d) => TOOLS.find((t) => t.name === 'create_funnel').handler({ locationId: 'LOC', ...args }, d);

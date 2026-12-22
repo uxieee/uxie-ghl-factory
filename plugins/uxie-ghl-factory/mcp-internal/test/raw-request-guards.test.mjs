@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { refuseRawRequest, matchCatalogRow } from '../core/raw-request-guards.mjs';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const L = 'LOC', W = 'wf-1', S = 'step-1';
 

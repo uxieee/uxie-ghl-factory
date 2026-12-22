@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { planEditHeader, planDeleteHeader, planAddEvent, planEditEvent, planDeleteEvent, planPublishState, META_EVENTS } from '../core/funnel-ops.mjs';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const FUNNEL = () => ({ _id: 'F1', name: 'TEST-CONF-FUN-X', type: 'funnel', domainId: 'D1',
   securityHeaders: [{ key: 'X-Test-Conf-Fun-Tool', value: 'tcf-tool' }, { key: 'X-Content-Type-Options', value: 'nosniff' }],

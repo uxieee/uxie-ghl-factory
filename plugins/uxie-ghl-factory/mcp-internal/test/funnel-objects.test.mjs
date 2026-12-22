@@ -3,7 +3,7 @@
 // (knowledge sniffs/funnels-wave13-objects-2026-09-28); the fake below mirrors those response shapes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import {
   planCloneFunnel, planArchivePage, planRestorePage, planImportPage, planAddStore, STORE_PATHS, billingCheckouts,
 } from '../core/funnel-ops.mjs';

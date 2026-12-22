@@ -2,7 +2,7 @@
 // shape AND compiled through the generic layer (core/style-layer.mjs) as a builder save writes it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { applyPageEdits, verifyEdits } from '../core/page-edit.mjs';
 import { makeLeaf, makeColumn, makeSection, resetIds, SECTION_SPEC_KEYS } from '../core/funnel-pages.mjs';
 

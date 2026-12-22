@@ -9,7 +9,7 @@
 // (templatesPath and inline), edit_workflow's modifyStep attrPatch bypass, and raw_request.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { REDACTED } from '../core/errors.mjs';
 import { refuseRedactedWrite } from '../core/raw-request-guards.mjs';
 

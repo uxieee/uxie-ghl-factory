@@ -2,7 +2,7 @@
 // responses captured on the sandbox 2026-09-11 (knowledge/sniffs/live-2026-09-11-builder-additions).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'validate_workflow');
 const DOC = { _id: 'W', name: 'WF', status: 'draft', workflowData: { templates: [{ id: 's1', type: 'sms', attributes: { body: 'hi' } }], other: 1 } };

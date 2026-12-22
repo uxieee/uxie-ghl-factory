@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { planCreate, planUpdate, resolveTo, ENTIRE_DOMAIN } from '../core/redirects.mjs';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const D = 'sandbox.example.test';
 const FUNNEL = { _id: 'F1', name: 'TEST-CONF-FUN-X', type: 'funnel', steps: [{ id: 'S1', name: 'Optin' }, { id: 'S2', name: 'Thanks' }] };

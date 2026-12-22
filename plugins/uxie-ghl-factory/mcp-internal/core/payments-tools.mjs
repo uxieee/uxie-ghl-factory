@@ -30,8 +30,15 @@ function checkIds(args, ...names) {
   return null;
 }
 
-// a URL inside an error body is a share link: never echo it
-const redactUrls = (v) => JSON.parse(JSON.stringify(v ?? {}).replace(/https?:\/\/[^"\\\s]+/g, '<url>'));
+// An invoice id can belong to another sub-account, and an error answer can describe that invoice. So only the fields that say what
+// went wrong are passed on, as text, without a link, an e-mail address or an id.
+const errorOnly = (v) => {
+  const text = (x) => x.replace(/https?:\/\/\S+/g, '<url>').replace(/\S+@\S+/g, '<e-mail>').replace(/\b(?=[\w-]*\d)[\w-]{16,}\b|\b[A-Za-z0-9]{20,}\b/g, '<id>').slice(0, 300);
+  const kept = Object.entries(v && typeof v === 'object' ? v : {}).filter(([k]) => ['statusCode', 'error', 'message', 'msg', 'code'].includes(k))
+    .map(([k, x]) => [k, typeof x === 'string' ? text(x) : Array.isArray(x) ? x.filter((y) => typeof y === 'string').map(text) : x])
+    .filter(([, x]) => ['string', 'number', 'boolean'].includes(typeof x) || Array.isArray(x));
+  return Object.fromEntries(kept);
+};
 
 // the share URL sits under a url-or-link key, top level or one level down; never read out of `message` or any other key
 function findUrl(json) {
@@ -86,7 +93,7 @@ export function makePaymentsTools({ describe, schema, guard }) {
   // value is refused, before a share URL is asked for. The words are fixed: no id, mode or address of the other invoice is in them.
   async function readOwnInvoice(gw, loc, id) {
     const r = await readVariants(gw, loc, `/invoices/${id}`);
-    if (!r.ok) return { error: fromHttp(r.status, redactUrls(r.json)) };
+    if (!r.ok) return { error: fromHttp(r.status, errorOnly(r.json)) };
     if (r.json?._id === id && r.json.altId === loc) return { invoice: r.json };
     return { error: fail(CODES.LOCATION_FORBIDDEN, 'the answer does not show this invoice as one of this sub-account, so nothing of it is returned.',
       'Take the invoice id from the invoice list of this sub-account, or pass the locationId of the sub-account that owns the invoice.') };
@@ -149,7 +156,7 @@ export function makePaymentsTools({ describe, schema, guard }) {
         const own = await readOwnInvoice(gw, args.locationId, args.invoiceId);
         if (own.error) return own.error;
         const r = await readVariants(gw, args.locationId, `/invoices/gen-url?id=${args.invoiceId}&type=invoice`);
-        if (!r.ok) return fromHttp(r.status, redactUrls(r.json));
+        if (!r.ok) return fromHttp(r.status, errorOnly(r.json));
         const url = findUrl(r.json);
         if (!url) return fail(CODES.ENGINE_ABORT, 'the share-url read answered with no URL.', 'Nothing was concluded; check the invoice id and retry.');
         return ok({ invoiceId: args.invoiceId, url, kind: 'long' });

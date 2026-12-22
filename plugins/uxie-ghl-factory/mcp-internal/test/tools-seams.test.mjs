@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { makeW6cTools } from '../core/workflow-w6c-tools.mjs';
 import { makeFunnelRenderTools } from '../core/funnel-render-tools.mjs';
 import { makeCourseTools } from '../core/course-tools.mjs';

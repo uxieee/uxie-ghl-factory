@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 // `filterSpecs.filters` must be nested TWO levels — an outer group whose children are groups, with
 // the leaf conditions inside those. A ONE-level shape (a single group holding leaves directly,

@@ -2,7 +2,7 @@
 // (knowledge sniffs w9p2-payments-2026-12-09). Nothing here writes; the one POST (gift-card sales) only reads.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { classifyCall } from '../core/location-binding.mjs';
 
 const tool = (n) => TOOLS.find((t) => t.name === n);
@@ -297,4 +297,19 @@ test('the check holds for every form of the query: a second form that answers wi
   NOTMINE(await tool('get_invoice_share_url').handler({ locationId: LOC, invoiceId: 'INV1' }, deps(routes, calls)));
   NOTMINE(await tool('get_payment_mode').handler({ locationId: LOC, kind: 'invoice', id: 'INV1' }, deps(routes, calls)));
   assert.equal(calls.some((c) => c.p.startsWith('/invoices/gen-url')), false);
+});
+
+test('an error body of an invoice read keeps only what the error says: no name, address, amount, id or link of the invoice', async () => {
+  const [invoice, account] = ['f'.repeat(24), 'L'.repeat(20)];
+  const other = { statusCode: 403, error: 'Forbidden', message: [`Invoice ${invoice} of ${account} is not yours`, 'write to test-person@example.com, see https://pay.example.test/x'],
+    altId: account, invoice: { _id: invoice, contactDetails: { name: 'Test Person' }, total: 1234 }, traceId: 'trace-1' };
+  for (const [name, args] of [['get_invoice_share_url', { invoiceId: 'INV1' }], ['get_payment_mode', { kind: 'invoice', id: 'INV1' }]]) for (const own of [true, false]) {
+    if (own && name === 'get_payment_mode') continue;   // it makes one read only
+    const r = await tool(name).handler({ locationId: LOC, ...args }, deps([...(own ? [MINE('INV1')] : []), [/GET/, { ok: false, status: 403, json: other }]]));
+    assert.equal(r.ok, false); const text = JSON.stringify(r);
+    for (const secret of ['Test Person', '1234', 'ffffffff', 'LLLLLLLL', 'example.com', 'example.test', 'trace-1']) assert.equal(text.includes(secret), false, `${name} ${own}: ${secret} in ${text}`);
+    assert.match(text, /Forbidden/); assert.match(text, /is not yours/); assert.equal(r.status, 403);
+  }
+  const plain = await tool('get_payment_mode').handler({ locationId: LOC, kind: 'invoice', id: 'INV1' }, deps([[/GET/, { ok: false, status: 502, json: '<html>Test Person</html>' }]]));
+  assert.equal(JSON.stringify(plain).includes('Test Person'), false);
 });

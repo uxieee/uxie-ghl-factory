@@ -1,7 +1,7 @@
 // w7-2 QA follow-up: the compose path of build_funnel_page warns before the write, like the edit path does (bl-517).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'build_funnel_page');
 const deps = () => ({ state: {}, makeGw: () => ({ call: async () => { throw new Error('no network in a preview'); } }) });

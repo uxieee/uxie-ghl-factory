@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = () => TOOLS.find((t) => t.name === 'set_workflow_error_alerts');
 // A tiny stateful fake of the three routes + the user list, so read-back is REAL, not echoed.

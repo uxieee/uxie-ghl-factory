@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { countPlugin, checkSpans, READMES, PLUGIN } from '../../../../scripts/doc-counts.mjs';
 
 test('the tool count equals TOOLS.length', async () => {

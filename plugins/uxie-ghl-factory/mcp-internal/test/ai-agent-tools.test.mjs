@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = (name) => TOOLS.find((candidate) => candidate.name === name);
 const convai = { name: 'Preview ConvAI', mode: 'suggestive', channels: ['SMS'], goal: 'Use only test data.' };

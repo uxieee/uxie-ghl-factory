@@ -17,16 +17,28 @@ export const READ_BACK_DELAYS_MS = Object.freeze([0, 500, 1000, 2000, 3000]);
 
 const realSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/**
+ * What HighLevel puts into an ANSWER and does not store: it is new on each read, also when nothing was written.
+ * Only a name that evidence shows is in this list. Proven live on 2026-12-23 (t11b, t09p: each read twice, no write between):
+ * `traceId` is the only field that differs, in page data, funnel, form, pipeline, custom value, agent and calendar reads;
+ * nothing differs in the page record, the version list and the workflow list. The captures in knowledge/sniffs say the same:
+ * of 4,154 pairs of reads of one address, `traceId` is the whole difference in 1,549. The one `traceId` that is stored stands in
+ * createdBy and lastUpdatedBy, next to the time of that write, so nothing is hidden. dateUpdated, updatedAt and version are
+ * not noise: they move only with a write.
+ */
+export const READ_NOISE = Object.freeze(['traceId']);
+const isNoise = (key) => READ_NOISE.includes(key);
+
 const sorted = (value) => {
   if (Array.isArray(value)) return value.map(sorted);
-  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map((key) => [key, sorted(value[key])]));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).filter((key) => !isNoise(key)).sort().map((key) => [key, sorted(value[key])]));
   return value;
 };
-/** Equal as stored data. The order of object keys is not a difference: HighLevel's store does not keep it. */
+/** Equal as stored data. The order of object keys is not a difference: HighLevel's store does not keep it. Nor is READ_NOISE. */
 export const sameValue = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 
 /** A 2xx answer that holds nothing. It says nothing about the object: not that it is there, and not that it is gone. */
-export const isBlank = (json) => json === null || json === undefined || json === '' || (typeof json === 'object' && !Array.isArray(json) && Object.keys(json).every((k) => k === 'traceId'));
+export const isBlank = (json) => json === null || json === undefined || json === '' || (typeof json === 'object' && !Array.isArray(json) && Object.keys(json).every(isNoise));
 
 /** For a reader: the error to throw when HighLevel refused the READ, so that it never counts as a value. */
 export const readFailed = (response) => new Error(`HTTP ${response?.status ?? 'without a status'}`);
@@ -162,7 +174,7 @@ export function leftBehind(want, before, got, path = '') {
   if (!isMap(want) || !isMap(before) || !isMap(got)) return [];
   return Object.keys(before).flatMap((key) => {
     const at = path ? `${path}.${key}` : key;
-    return key in want ? leftBehind(want[key], before[key], got[key], at) : isEmpty(before[key]) || isEmpty(got[key]) ? [] : [at];
+    return key in want ? leftBehind(want[key], before[key], got[key], at) : isNoise(key) || isEmpty(before[key]) || isEmpty(got[key]) ? [] : [at];
   });
 }
 
@@ -171,7 +183,7 @@ const isEmpty = (v) => v === undefined || v === null || v === '' || (typeof v ==
 /** Is everything in `want` stored in `got`? HighLevel may store more keys than were sent, also in the rows of a list. */
 export const holds = (want, got) => (isEmpty(want) ? isEmpty(got)
   : Array.isArray(want) ? Array.isArray(got) && got.length === want.length && want.every((v, i) => holds(v, got[i]))
-  : want && typeof want === 'object' && !Array.isArray(want) ? Object.keys(want).every((k) => holds(want[k], got?.[k]))
+  : want && typeof want === 'object' && !Array.isArray(want) ? Object.keys(want).every((k) => isNoise(k) || holds(want[k], got?.[k]))
     : sameValue(want, got));
 const settingOf = (doc, key) => (key === 'statsView' ? doc?.meta?.statsView ?? false
   : key === 'workflowNote' ? doc?.workflowNote?.content : doc?.[key]);

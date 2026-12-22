@@ -3,7 +3,7 @@
 // to the same placement rules as compose.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'build_funnel_page');
 const STEPS = [

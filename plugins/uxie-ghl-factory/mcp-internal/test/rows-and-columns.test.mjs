@@ -2,7 +2,7 @@
 // (it was dropped silently: sweep #10, funnels.structure.column / structure.row).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'build_funnel_page');
 const base = { locationId: 'LOC', funnelId: 'F1', pageId: 'P1', stepId: 'S1' };

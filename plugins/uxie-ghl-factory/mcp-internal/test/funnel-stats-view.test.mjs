@@ -3,7 +3,7 @@
 // sniffs/funnels-wave17-analytics-2026-09-29/live-analytics.stats-reads.json.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'get_funnel');
 const deps = (calls, { failPath = null } = {}) => ({ state: {}, makeGw: () => ({ uid: 'U', call: async (m, p) => {

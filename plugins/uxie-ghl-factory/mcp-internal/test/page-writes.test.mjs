@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setPublishMinAgeForTests } from '../core/publish-confirmation.mjs';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 setPublishMinAgeForTests(0);
 
 const tool = TOOLS.find((t) => t.name === 'build_funnel_page');
@@ -18,8 +18,9 @@ const v = (id, pageType, secs) => ({ version_id: id, pageType, updated_at: { _se
  * lateLive: so many version reads after the publish still show the draft. lateList: so many version reads after the save are old.
  * liveLast: the published version comes back as a second row, at the end of the list.
  * file: the save and the version list name the file of the page; noFile: this version does not. other: another person saves the page at the same time.
+ * otherBy: the user id of that person in the version list; without it no version names its author.
  */
-function page({ stored, save = 'ok', publish = 'ok', failReads = null, lateLive = 0, lateList = 0, liveLast = false, file = true, other = false, noFile = null } = {}) {
+function page({ stored, save = 'ok', publish = 'ok', failReads = null, lateLive = 0, lateList = 0, liveLast = false, file = true, other = false, otherBy = null, noFile = null } = {}) {
   let data = stored ?? { sections: [], popupsList: [] };
   const versions = [v('v1', 'draft', 100)];
   let oldList = null;
@@ -34,8 +35,8 @@ function page({ stored, save = 'ok', publish = 'ok', failReads = null, lateLive 
     if (method === 'GET' && failReads && calls.some((c) => c.method === 'POST') && path.includes(failReads)) return { ok: false, status: 502, json: {} };
     if (path.startsWith('/funnels/builder/autosave/')) {
       if (lateList) oldList = structuredClone(versions);
-      if (other) versions.unshift(v('vOther', 'draft', 999));
-      if (!['503 unsaved', '422', 'ok unsaved'].includes(save)) { data = structuredClone(body.pageData); versions.unshift(v(`v${versions.length + 1}`, 'draft', 100 * (versions.length + 1))); }
+      if (other) versions.unshift({ ...v('vOther', 'draft', 999), ...(otherBy ? { updated_by: otherBy } : {}) });
+      if (!['503 unsaved', '422', 'ok unsaved'].includes(save)) { data = structuredClone(body.pageData); versions.unshift({ ...v(`v${versions.length + 1}`, 'draft', 100 * (versions.length + 1)), ...(otherBy ? { updated_by: 'USER1' } : {}) }); }
       return answer(save);
     }
     if (path === '/funnels/builder/publish-version') {
@@ -156,7 +157,7 @@ for (const [name, args] of Object.entries(MODES)) {
     }
   });
   test(`${name} with publish: the version list is old, or another person saved too → only the version of this save is published`, async () => {
-    for (const opts of [{ lateList: 1 }, { liveLast: true }, { lateList: 3 }, { lateList: 2, file: false }, { other: true }, { other: true, noFile: 'v1' }, { save: '503', lateList: 1 }]) {
+    for (const opts of [{ lateList: 1 }, { liveLast: true }, { lateList: 3 }, { lateList: 2, file: false }, { other: true }, { other: true, noFile: 'v1' }, { save: '503', lateList: 1 }, { save: '503', other: true, otherBy: 'USER2' }, { file: false, other: true, otherBy: 'USER2' }]) {
       const { p, r } = await go(opts);
       assert.equal(r.ok, true, `${JSON.stringify(opts)}: ${JSON.stringify(r).slice(0, 700)}`);
       const sent = p.calls.filter((c) => c.path === '/funnels/builder/publish-version').map((c) => c.body.versionId);
@@ -164,7 +165,7 @@ for (const [name, args] of Object.entries(MODES)) {
     }
   });
   test(`${name} with publish: the version of this save is not known → nothing is published, and the draft is named as saved`, async () => {
-    for (const [opts, why] of [[{ lateList: 99 }, /does not show the version of this save yet/], [{ lateList: 99, file: false }, /does not show the version/], [{ other: true, file: false }, /more than one new version/], [{ failReads: 'get-versions' }, /could not be read/]]) {
+    for (const [opts, why] of [[{ lateList: 99 }, /does not show the version of this save yet/], [{ lateList: 99, file: false }, /does not show the version/], [{ other: true, file: false }, /more than one new version/], [{ other: true, file: false, otherBy: 'USER1' }, /more than one new version/], [{ failReads: 'get-versions' }, /could not be read/]]) {
       const { p, r } = await go(opts);
       assert.equal(r.code, 'VERIFY_UNCLEAR', `${JSON.stringify(opts)}: ${JSON.stringify(r).slice(0, 700)}`); assert.match(r.detail, /^The draft IS saved, but nothing was published: /); assert.match(r.detail, why);
       assert.match(r.remediation, /^Read first: get_funnel \{.*"view":"versions".*\}\. Do not send the page again\. Publish the version of this save/); assert.equal(posts(p, 'publish-version'), 0); assert.equal(r.data.nextRead.tool, 'get_funnel');
@@ -173,6 +174,14 @@ for (const [name, args] of Object.entries(MODES)) {
     p.gw.call = async (m, path, b) => (path.includes('get-versions') && !posts(p, 'autosave') ? { ok: false, status: 502, json: {} } : inner(m, path, b));
     const r = await run(p, { ...args, publish: true });
     assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r).slice(0, 500)); assert.equal(posts(p, 'publish-version'), 0);
+  });
+  test(`${name} with publish: the one new version names another file or another person → it is not the version of this save, and nothing is published`, async () => {
+    for (const change of [(x) => ({ ...x, page_download_path: 'funnel/F1/page/P1/page-data-other' }), ({ page_download_path, ...x }) => ({ ...x, updated_by: 'USER2' })]) {
+      const p = page({ stored: await built(section('Old')) }); const inner = p.gw.call;
+      p.gw.call = async (m, path, b) => { const x = await inner(m, path, b); return path.includes('get-versions') ? { ...x, json: x.json.map((row) => (row.version_id === 'v1' ? row : change(row))).map((row) => ('updated_by' in row ? (({ page_download_path, ...rest }) => rest)(row) : row)) } : x; };
+      const r = await run(p, { ...args, publish: true });
+      assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r).slice(0, 600)); assert.match(r.detail, /does not show the version of this save yet/); assert.equal(posts(p, 'publish-version'), 0);
+    }
   });
   test(`${name} with publish: 503 and the version stays a draft → VERIFY_FAILED that says the draft is saved`, async () => {
     const { p, r } = await go({ publish: '503 unsaved' });

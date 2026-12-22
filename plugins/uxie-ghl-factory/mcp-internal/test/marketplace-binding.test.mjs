@@ -2,7 +2,7 @@
 // agency id. Offline: the gateway is faked.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const T = (name) => TOOLS.find((t) => t.name === name);
 const IN = 'LOCIN';

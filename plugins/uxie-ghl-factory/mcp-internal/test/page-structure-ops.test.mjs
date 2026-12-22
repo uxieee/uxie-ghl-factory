@@ -260,7 +260,7 @@ test('a set on a node inside a popup says where popup content is edited', () => 
 });
 
 // ---- through the tool: compose a page, then edit it with the structure ops; the write is verified by value on a separate read ----
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 const tool = TOOLS.find((t) => t.name === 'build_funnel_page');
 
 test('the tool composes insert / move / clone / popup ops, writes them once, and verifies each on the read-back', async () => {

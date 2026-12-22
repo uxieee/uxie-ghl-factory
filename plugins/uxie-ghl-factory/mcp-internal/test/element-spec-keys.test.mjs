@@ -3,7 +3,7 @@
 // (knowledge sniffs/funnels-wave19-tool-drift-2026-09-29/live-tool.build_funnel_page.unknown-key-dropped.json).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { elementSpecProblem, elementSpecKeys } from '../core/element-spec.mjs';
 import { ELEMENTS } from '../core/funnel-pages.mjs';
 

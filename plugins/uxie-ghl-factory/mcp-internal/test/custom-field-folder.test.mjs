@@ -5,7 +5,7 @@
 // the sibling `customFields` key makes a folder that WAS created look like it never was.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = () => TOOLS.find((candidate) => candidate.name === 'create_custom_field_folder');
 const AI_BASE = 'https://services.leadconnectorhq.com';

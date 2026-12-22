@@ -3,7 +3,7 @@
 // condition). The sweep reads each index slice in ONE call (searchAfter is ignored, offset is unstable — measured) and one GET per HIT workflow.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = () => TOOLS.find((t) => t.name === 'find_workflows_using');
 const trig = (wf, id, name, type, conditions) => ({ docType: 'trigger', docKey: type, meta: { id, name, type, workflowId: wf, conditions }, workflowJoinField: { parent: wf } });

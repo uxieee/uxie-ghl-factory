@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { compile } from '../../skills/create-ghl-workflow/engine/compiler.mjs';
 import { makeSeededIdGen } from '../../skills/create-ghl-workflow/engine/idgen.mjs';
 // A synthetic Stripe-shaped key, built at runtime so no source line carries a full key shape (GitHub push protection).
