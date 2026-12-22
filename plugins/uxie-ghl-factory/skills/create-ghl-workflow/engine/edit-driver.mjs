@@ -5,7 +5,7 @@ import {
   appendStep, deleteStep, insertAfter, modifyStep, renameStep, appendToBranch, moveStep,
   addBranch, deleteContainer, dissolveContainer, deleteBranch, setStepDisabled, disableStepsByType,
   appendSubgraph, insertSubgraphAfter, appendSubgraphToBranch, repairParentKeys,
-  insertBefore, insertSubgraphBefore, prependStep,
+  insertBefore, insertSubgraphBefore, prependStep, openLoop, nestedLoopText,
   retypeStep, numberNewSteps, renumberCopiedReferences,
   addStepNote,
   duplicateStep,
@@ -23,6 +23,7 @@ import { withLoopEnds, stillInTheBody, settleLoops } from './graph-scope.mjs';
 import { keepsTheRest, removedSteps } from './edit-net.mjs';
 import { resolveIR, isIdBearingFilter, plausibleGhlId } from './resolve.mjs';
 import { walkNodes, IRError } from './ir.mjs';
+import { readContainerForms, readStepForm } from './container-forms.mjs';
 import { STICKY_OPS } from './sticky-notes.mjs';
 export { STICKY_OPS };
 
@@ -548,21 +549,24 @@ export function compileSubgraph(node, ctx) {
   // The compiled scope's head: the only node the flattener left unparented.
   const head = tpls.find((t) => (t.parentKey === null || t.parentKey === undefined) && t.parent == null) ?? tpls[0];
   const isContainer = Array.isArray(head.next);
+  // A Loop is placed like one plain step, and its next is its own first body step: openLoop gives it the body back once it stands
+  // in its place, because only there is it known what comes after it (bl-1056).
+  const isLoop = head.type === 'loop';
   const entry = { ...head };
   // the edit op re-wires graph POSITION; drop the standalone values. A container's
   // next[] is not position — it's the branch wiring, and it stays.
   delete entry.order; delete entry.parentKey; delete entry.parent;
   if (!isContainer) delete entry.next;
-  if (!isContainer && tpls.length !== 1)
+  if (!isContainer && !isLoop && tpls.length !== 1)
     throw new Error(`edit-add: '${node.type}' compiled to ${tpls.length} templates but its entry has no branch array — unsupported shape`);
-  return { entry, templates: [entry, ...tpls.filter((t) => t.id !== head.id)], isContainer, refMap: out._refMap };
+  return { entry, templates: [entry, ...tpls.filter((t) => t.id !== head.id)], isContainer, isLoop, bodyEntry: isLoop ? head.next ?? null : null, refMap: out._refMap };
 }
 
 // Back-compat: compile a step known to be LINEAR. Container types now have a real path
 // (compileSubgraph + the subgraph splices), so reaching this with one is a caller bug.
 export function compileStep(node, ctx) {
   const sub = compileSubgraph(node, ctx);
-  if (sub.isContainer)
+  if (sub.isContainer || sub.isLoop)
     throw new Error(`compileStep: '${node.type}' is a container — use compileSubgraph() and a subgraph splice`);
   return sub.entry;
 }
@@ -855,6 +859,14 @@ function guardReplaceNoop(op, result) {
     + ` Nothing was written. Fix the op, or pass allowNoop:true if a zero-match re-run is what you meant.`);
 }
 
+// attachTailTo names the branch of a new container that takes what follows. A loop has none.
+function refuseTailOnLoop(op, sub) {
+  if (sub.isLoop && op.attachTailTo !== undefined) throw new Error(`${op.op}: attachTailTo '${op.attachTailTo}' does not fit a loop: it has no branches, and what follows always stands after the loop. Leave attachTailTo out. A step that belongs into the loop goes into its "body".`);
+}
+
+const retypeIntoContainer = (op) => `retypeStep: '${op.step.type ?? op.step.kind}' is a container — it compiles to a whole subgraph (entry + branch entries, or a body), which cannot replace a `
+  + `single step in place. Put it in with {"op":"insertAfter","afterId":"${op.stepId}","step":{…}}, then take the old step out with {"op":"deleteStep","stepId":"${op.stepId}"}.`;
+
 export function applyOp(templates, op, { ctx, idGen }) {
   op = { ...op, op: canonicalOpName(op?.op) };
   checkOpShape(op);
@@ -863,19 +875,21 @@ export function applyOp(templates, op, { ctx, idGen }) {
     // compile decides which, so callers write the same op either way.
     case 'appendStep': {
       const sub = compileSubgraph(op.step, ctx);
-      return { ...(sub.isContainer ? appendSubgraph(templates, sub) : appendStep(templates, sub.entry)), refMap: sub.refMap };
+      return { ...(sub.isContainer ? appendSubgraph(templates, sub) : openLoop(appendStep(templates, sub.entry), sub)), refMap: sub.refMap };
     }
     case 'insertAfter': {
       const sub = compileSubgraph(op.step, ctx);
+      refuseTailOnLoop(op, sub);
       return { ...(sub.isContainer
         ? insertSubgraphAfter(templates, sub, op.afterId, op.attachTailTo)
-        : insertAfter(templates, sub.entry, op.afterId)), refMap: sub.refMap };
+        : openLoop(insertAfter(templates, sub.entry, op.afterId), sub)), refMap: sub.refMap };
     }
     case 'insertBefore': {
       const sub = compileSubgraph(op.step, ctx);
+      refuseTailOnLoop(op, sub);
       return { ...(sub.isContainer
         ? insertSubgraphBefore(templates, sub, op.beforeId, op.attachTailTo)
-        : insertBefore(templates, sub.entry, op.beforeId)), refMap: sub.refMap };
+        : openLoop(insertBefore(templates, sub.entry, op.beforeId), sub)), refMap: sub.refMap };
     }
     case 'appendToBranch': {
       const sub = compileSubgraph(op.step, ctx);
@@ -895,7 +909,7 @@ export function applyOp(templates, op, { ctx, idGen }) {
       }
       return { ...(sub.isContainer
         ? appendSubgraphToBranch(templates, anchorId, sub)
-        : appendToBranch(templates, anchorId, sub.entry)), refMap: sub.refMap };
+        : openLoop(appendToBranch(templates, anchorId, sub.entry), sub)), refMap: sub.refMap };
     }
     case 'deleteStep': return deleteStep(templates, op.stepId);
     // Find & Replace, TAG mode (exact on tag arrays / tags-subtype conditions; string replace on customTags)
@@ -913,16 +927,15 @@ export function applyOp(templates, op, { ctx, idGen }) {
     // hole in modifyStep's PROTECTED_STEP_FIELDS. Absent is refused; an explicit `{}` is
     // allowed, because "this type takes no attributes" is a real, deliberate answer.
     case 'retypeStep': {
+      // A Loop or a Router carries its settings beside `attributes`, so this comes before the question for them.
+      if (['loop', 'router'].includes(op.step?.kind) || ['loop', 'router'].includes(op.step?.type)) throw new Error(retypeIntoContainer(op));
       if (op.step?.attributes === undefined)
         throw new Error(`retypeStep: '${op.stepId}' needs a full 'attributes' object on 'step'. `
           + `A retype REPLACES attributes, never merges them — without one the new type would `
           + `inherit the old type's keys (an sms 'body' stranded beside a whatsapp 'message'). `
           + `Pass the complete attribute set for '${op.step?.type ?? '?'}', or {} if it takes none.`);
       const sub = compileSubgraph(op.step, ctx);
-      if (sub.isContainer)
-        throw new Error(`retypeStep: '${op.step.type}' is a container — it compiles to a whole `
-          + `subgraph (entry + branch entries), which cannot replace a single step in place. `
-          + `Use deleteStep plus one of the subgraph splices.`);
+      if (sub.isContainer || sub.isLoop) throw new Error(retypeIntoContainer(op));
       return { ...retypeStep(templates, op.stepId, sub.entry), refMap: sub.refMap };
     }
     case 'replaceFieldId': return guardReplaceNoop(op, replaceFieldIdInTemplates(templates, op.oldId, op.newId));
@@ -995,6 +1008,12 @@ const BRANCH_KEYS = ['branches', 'paths', 'onEvent', 'onTimeout', 'onFound', 'on
 export function expandInsertSteps(ops) {
   if (!Array.isArray(ops)) return ops;
   let n = 0;
+  // A Loop or Router written as GHL stores it is read here too: the scans before the compile look at `branches` and `body` (bl-1056).
+  ops = ops.map((op) => {
+    if (!op || typeof op !== 'object') return op;
+    const step = readStepForm(op.step), steps = Array.isArray(op.steps) ? readContainerForms(op.steps) : op.steps;
+    return step === op.step && steps === op.steps ? op : { ...op, ...(op.step !== undefined ? { step } : {}), ...(op.steps !== undefined ? { steps } : {}) };
+  });
   return ops.flatMap((op) => {
     if (canonicalOpName(op?.op) !== 'insertAfter' || op.steps === undefined) return [op];
     if (op.step !== undefined || !Array.isArray(op.steps) || !op.steps.length) {
@@ -1061,6 +1080,10 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
     const settled = settleLoops(r.templates, known.templates, { created: r.diff?.createdSteps, moved: canonicalOpName(op?.op) === 'moveStep' && r.diff?.modifiedSteps?.length ? [op.stepId] : [] });
     const ends = known.settle(settled.templates);
     r.templates = ends.templates;
+    const byId = new Map(r.templates.map((t) => [t.id, t]));
+    for (const loop of (r.diff?.createdSteps ?? []).map((x) => byId.get(x))) {
+      if (loop?.type === 'loop' && byId.has(loop.parentContainerId)) throw new Error(nestedLoopText(canonicalOpName(op.op), loop.name ?? loop.id, byId.get(loop.parentContainerId)));
+    }
     // The net under every op, whatever it is meant to do: no step is gone that it does not name, and none is cut off (bl-1570).
     keepsTheRest({ ...op, op: canonicalOpName(op?.op) }, tpls, r.templates);
     for (const { loop, end } of ends.unclear) {

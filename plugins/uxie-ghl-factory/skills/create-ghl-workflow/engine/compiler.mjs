@@ -29,6 +29,7 @@ import { storedLayerIds, frozenTemplates, overlayStored } from './stored.mjs';
 import { applyHtmlDefaults } from './email-defaults.mjs';
 import { checkRouters } from './router-authoring.mjs';
 import { checkLoops } from './loop-authoring.mjs';
+import { readContainerForms } from './container-forms.mjs';
 import { MAX_SPLIT_PATHS, STORED_SPLIT_CONDITION, splitModeOf, TYPES_OUTSIDE_CATALOG } from './ir.mjs';
 import OBSERVED_TRIGGER_FILTERS from '../catalog/observed-trigger-filters.json' with { type: 'json' };
 
@@ -3464,9 +3465,10 @@ export function compile(ir, ctx) {
   const externalRefs = layerIds.length
     ? { ...(ctx.externalRefs ?? {}), ids: new Set([...(ctx.externalRefs?.ids ?? []), ...layerIds]) }
     : ctx.externalRefs;
+  if (Array.isArray(ir?.graph)) ir = { ...ir, graph: readContainerForms(ir.graph) };   // bl-1056: a Loop or Router written as GHL stores it
   checkLoops(ir?.graph, ctx);         // w6c-2: GHL's loop refusals on the raw IR (loop-authoring.mjs), before parse
   const norm = parseIR(ir, { externalRefs });
-  checkRouters(norm.graph);           // w6c-1: GHL's offline router refusals (router-authoring.mjs), before any emit
+  checkRouters(norm.graph, ctx);      // w6c-1: GHL's offline router refusals (router-authoring.mjs), before any emit
   checkMarketplaceFilters(norm.triggers, ctx);
   checkFlowTriggers(norm.triggers, ctx);
   checkTriggerRules(norm, ctx);

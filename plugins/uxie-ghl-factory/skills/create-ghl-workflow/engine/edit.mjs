@@ -242,7 +242,7 @@ export function insertAfter(templates, newStep, afterId) {
   const anchor = requireStep(templates, afterId, 'insertAfter');
   // w6c-3: GHL refuses a loop inside a loop body (loop_unsupported_action_error); the edit op refuses it the same way.
   if (anchor.parentContainerId != null && (newStep.type === 'loop' || newStep.kind === 'loop'))
-    throw new Error(`insertAfter: a loop cannot sit inside a loop body — '${anchor.name ?? afterId}' is in a loop, and GHL refuses a nested loop (loop_unsupported_action_error).`);
+    throw new Error(nestedLoopText('insertAfter', newStep.name ?? 'Loop', templates.find((t) => t.id === anchor.parentContainerId) ?? { id: anchor.parentContainerId }));
   // A container's `next` is its BRANCH ARRAY, not a chain pointer. Overwriting it with
   // the new step's id silently orphans every branch and everything under them — the
   // workflow round-trips clean and loses half its graph. A container is terminal in its
@@ -606,7 +606,7 @@ export function appendToBranch(templates, branchEntryId, newStep) {
 // last step now runs to it, and it runs to the continuation.
 function appendToLoopBody(templates, loop, newStep) {
   if (newStep.type === 'loop' || newStep.kind === 'loop')
-    throw new Error(`appendToBranch: a loop cannot sit inside the body of '${loop.name ?? loop.id}' — GHL refuses a nested loop (loop_unsupported_action_error).`);
+    throw new Error(nestedLoopText('appendToBranch', newStep.name ?? 'Loop', loop));
   const cont = exitOf(templates, loop);
   const tail = openBodyTail(templates, loop);
   const step = { ...newStep, next: cont, parentKey: tail ? tail.id : loop.id, parentContainerId: loop.id, parent: loop.id, order: 0 };
@@ -618,6 +618,27 @@ function appendToLoopBody(templates, loop, newStep) {
   });
   out.push(step);
   return { templates: out, diff: { createdSteps: [step.id], modifiedSteps: [tail ? tail.id : loop.id, ...(cont ? [cont] : [])], deletedSteps: [] } };
+}
+
+// GHL refuses a loop in a loop. The text names the place that works: after the outer one.
+export const nestedLoopText = (label, name, outer) => `${label}: the loop '${name}' cannot sit inside the body of the loop '${outer.name ?? outer.id}' — GHL refuses a nested loop (loop_unsupported_action_error). `
+  + `Put it after that loop: {"op":"insertAfter","afterId":"${outer.id}","step":{…}}.`;
+
+/**
+ * A loop that an op just placed as one plain step gets its body (bl-1056). What the op put into `next` is what comes AFTER the
+ * loop: that goes into exitNext, the loop's own next is its first body step, and the last body step runs on to what follows, as
+ * flattenGraph writes it. A body that ends in a container hands over to nothing: there only exitNext names what follows.
+ */
+export function openLoop(r, sub) {
+  if (!sub.isLoop) return r;
+  const { id } = sub.entry;
+  const body = sub.templates.filter((t) => t.id !== id);
+  const cont = r.templates.find((t) => t.id === id).next ?? null;
+  const opened = [...r.templates.map((t) => (t.id !== id ? t : { ...t, next: sub.bodyEntry ?? cont, attributes: { ...t.attributes, ...(cont ? { exitNext: cont } : {}) } })), ...body];
+  const last = body.length ? bodyTailOf(opened, opened.find((t) => t.id === id)) : null;
+  const hands = last && !Array.isArray(last.next) ? last.id : null;
+  const templates = !cont ? opened : opened.map((t) => (t.id === hands ? { ...t, next: cont } : t.id === cont ? { ...t, parentKey: hands ?? id } : t));
+  return { ...r, templates, diff: { ...r.diff, createdSteps: [...r.diff.createdSteps, ...body.map((t) => t.id)] } };
 }
 
 // The step a body goes on from. A body that ends in a container has none: what follows belongs into one of its branches.
@@ -936,7 +957,7 @@ export function insertBefore(templates, newStep, beforeId) {
   if (pred?.type === 'loop') {
     // X is the loop's first body step, so the new step is the new first one. insertAfter(loop) is the place AFTER the loop.
     if (newStep.type === 'loop' || newStep.kind === 'loop')
-      throw new Error(`insertBefore: a loop cannot sit inside a loop body — '${target.name ?? beforeId}' is in a loop, and GHL refuses a nested loop (loop_unsupported_action_error).`);
+      throw new Error(nestedLoopText('insertBefore', newStep.name ?? 'Loop', pred));
     const step = { ...newStep, next: beforeId, parentKey: pred.id, parent: pred.id, parentContainerId: pred.id, order: 0 };
     const out = templates.map((t) => (t.id === pred.id ? { ...t, next: step.id } : t.id === beforeId ? { ...t, parentKey: step.id } : t));
     return { templates: [...out, step], diff: { createdSteps: [step.id], modifiedSteps: [pred.id, beforeId], deletedSteps: [] } };

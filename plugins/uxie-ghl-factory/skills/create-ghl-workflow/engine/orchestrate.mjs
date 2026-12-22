@@ -36,6 +36,7 @@ import { fires } from './enforce.mjs';
 import { fetchActionSchema, checkWorkflow, assetsPath } from './action-schema.mjs';
 import { buildMarketplaceIndex, hasAssetLabelledStep } from './marketplace.mjs';
 import { walkNodes } from './ir.mjs';
+import { readContainerForms } from './container-forms.mjs';
 import { checkEmptyLoopBodies } from './loop-authoring.mjs';
 import { resolveAgentSkills } from './agent-skills.mjs';
 import { aiAgentOpenQuestions } from './ai-agent-questions.mjs';
@@ -271,6 +272,16 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     return response;
   };
 
+  const compileRejected = (e) => {
+    if (e?.name !== 'IRError') throw e;
+    checkErrors.push({ code: e.code ?? 'IR_ERROR', path: e.path ?? null, stage: 'compile', context: e.message });
+    report.failurePhase = 'compile';
+    report.aborted = `compile rejected (${e.code}): ${e.message}`;
+    return report;
+  };
+  // A Loop or Router written as GHL stores it is read before anything looks for names, tags or bodies in it (bl-1056).
+  try { ir.graph = readContainerForms(ir.graph); } catch (e) { return compileRejected(e); }
+
   // 1. resolve names → ids
   const entities = await fetchEntities(gw);
   // Only fetch when the IR asks for it: a native build must remain network-identical to
@@ -410,13 +421,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
       // compiler.mjs checkTriggerRules (TRIGGER_UNIQUE_ONLY) honours the same hatch as the document rules
       skipWorkflowRules: opts.skipWorkflowRules });
   } catch (e) {
-    if (e?.name === 'IRError') {
-      checkErrors.push({ code: e.code ?? 'IR_ERROR', path: e.path ?? null, stage: 'compile', context: e.message });
-      report.failurePhase = 'compile';
-      report.aborted = `compile rejected (${e.code}): ${e.message}`;
-      return report;
-    }
-    throw e;
+    return compileRejected(e);
   }
   report.authored = built.authored;
   report.compiled = built.compiled;

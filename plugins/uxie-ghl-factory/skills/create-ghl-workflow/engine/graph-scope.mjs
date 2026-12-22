@@ -60,6 +60,9 @@ function containerOf(tree, id) {
 
 export const loopEnd = (templates, loop) => endOf(readTree(templates), loop);
 
+/** What stands inside a step and how it is linked, to see if an op touched it. */
+const linksIn = (T, id) => JSON.stringify([...insideOf(T, id)].filter((x) => T.some((t) => t.id === x)).sort().map((x) => [x, T.find((t) => t.id === x).next ?? null]));
+
 /** A workflow saved without the end of a loop: it is worked out before an op, so that every op sees where the body stops.
  *  settle(after) keeps that end when the op changed the body, as the builder writes it too. It gives the loop back as it was
  *  stored when the op did not touch it, and also when the end is not clear: a step that stands in the scope of the body, or that
@@ -70,7 +73,6 @@ export function withLoopEnds(templates) {
   if (!missing.size) return { templates, settle: (after) => ({ templates: after, changed: [], unclear: [] }) };
   const stored = new Map(templates.map((t) => [t.id, t]));
   const seen = templates.map((t) => (missing.has(t.id) ? { ...t, attributes: { ...t.attributes, exitNext: missing.get(t.id) } } : t));
-  const body = (T, id) => JSON.stringify([...insideOf(T, id)].filter((x) => T.some((t) => t.id === x)).sort().map((x) => [x, T.find((t) => t.id === x).next ?? null]));
   const settle = (after) => {
     const changed = [];
     const unclear = [];
@@ -83,7 +85,7 @@ export function withLoopEnds(templates) {
         if (notClear && after.some((x) => x.id === end)) unclear.push({ loop: t, end: stored.get(end) });
         return t;
       }
-      const touched = [t.id, end].some((id) => body(after, id) !== body(seen, id));
+      const touched = [t.id, end].some((id) => linksIn(after, id) !== linksIn(seen, id));
       if (touched && !notClear) { changed.push(t.id); return t; }
       if (touched) unclear.push({ loop: t, end: stored.get(end) });
       const { exitNext, ...attributes } = t.attributes; const was = stored.get(t.id).attributes;
@@ -141,9 +143,9 @@ export function insideOf(templates, id) {
 /**
  * After an op: the loops as the builder writes them (utils/loop.ts, normalizeLoopMembership). A step that the op created or
  * moved carries parentContainerId = the loop its place is in, containers and their legs too, and nothing where it is outside.
- * A loop whose exitNext is gone goes on to the step that took its place. When nothing did, the loop has no end any more, and the
- * builder goes by the tags: so every step of its body gets the tag that the old end stood for, also one that an older edit left
- * without. Steps the op did not place keep what is stored in every other case.
+ * A loop whose exitNext is gone goes on to the step that took its place. A loop without an end is read by its tags alone. So when
+ * an op takes the end away, or changes the body of such a loop, every step of the body gets its tag, also one that an older edit
+ * left without. Steps the op did not place keep what is stored in every other case.
  * Returns {templates, changed: [ids]}.
  */
 export function settleLoops(after, before, { created = [], moved = [] } = {}) {
@@ -161,8 +163,9 @@ export function settleLoops(after, before, { created = [], moved = [] } = {}) {
     put(t.id, { ...t, attributes: { ...t.attributes, exitNext: heir ?? null } });
   }
 
-  for (const loop of before.filter((t) => t.type === 'loop' && exitOf(before, t) && byId.has(t.id))) {
-    if (exitOf([...byId.values()], byId.get(loop.id))) continue;
+  for (const loop of before.filter((t) => t.type === 'loop' && byId.has(t.id))) {
+    const now = [...byId.values()];
+    if (exitOf(now, byId.get(loop.id)) || (!exitOf(before, loop) && linksIn(now, loop.id) === linksIn(before, loop.id))) continue;
     for (const id of insideOf(before, loop.id)) if (id !== loop.id && byId.has(id) && !moved.includes(id) && byId.get(id).parentContainerId !== loop.id) put(id, { ...byId.get(id), parentContainerId: loop.id });
   }
 
@@ -175,7 +178,6 @@ export function settleLoops(after, before, { created = [], moved = [] } = {}) {
     if (seen.has(id) || exits.has(id) || !byId.has(id)) return null;
     seen.add(id);
     const t = byId.get(id);
-    if (t.type === 'loop') return null;   // it runs into its own body, and it stands in no other loop
     return t.parentContainerId ?? (open.includes(id) ? nextIds(t).map((n) => runsTo(n, seen)).find(Boolean) ?? null : null);
   };
   for (const id of open) { const loop = runsTo(id); if (loop) byId.set(id, { ...byId.get(id), parentContainerId: loop }); }

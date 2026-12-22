@@ -5,6 +5,8 @@
 // This module is the pure/offline half: collect the names an IR needs. The
 // actual list/create API calls live in the orchestrator (they need network).
 
+import { SCOPE_KEYS } from './ir.mjs';
+
 // Collect every tag name an IR references: add/remove_contact_tag steps,
 // contact_tag triggers, and if_else tag conditions. Returned de-duplicated,
 // case-insensitively (first-seen casing preserved).
@@ -46,10 +48,7 @@ export function collectRequiredTags(ir) {
         walk(b.then);
       }
       for (const p of n.paths ?? []) walk(p.then);
-      walk(n.onEvent);      // multipath wait — primary path
-      walk(n.onTimeout);    // multipath wait — timeout path
-      walk(n.onFound);      // find_opportunity — found path
-      walk(n.onNotFound);   // find_opportunity — not-found path
+      for (const k of SCOPE_KEYS) walk(n[k]);   // every other child scope: a finder's, a wait's, a booking step's, a splitter's default, a loop's body
     }
   };
   walk(ir.graph);

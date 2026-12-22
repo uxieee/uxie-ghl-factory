@@ -365,6 +365,26 @@ This section is hand-written, because `capabilities.md` is generated from the en
 - **Once contacts enter, the paths and goal metric are locked**, so the counts keep comparing the same paths.
   `[source-derived: the step-card note ruled in w6c-5; not tested live]`
 
+## Loop and Router: how to write them
+
+The same step works in a build and in an edit (`appendStep`, `insertAfter`, `insertBefore`, `appendToBranch`).
+
+```json
+{ "kind": "loop", "name": "Each order", "items": "{{inboundWebhookRequest.orders}}", "body": [ { "…": "…" } ] }
+{ "kind": "loop", "name": "Three times", "loopOver": "range", "startNumber": "1", "endNumber": "3", "body": [ { "…": "…" } ] }
+{ "kind": "router", "name": "By source", "branches": [
+  { "name": "Has email", "op": "and", "conditions": [ { "conditionType": "contact_detail", "conditionSubType": "email", "conditionOperator": "has_value" } ], "then": [ { "…": "…" } ] },
+  { "name": "Everybody else", "branchType": "fallback", "then": [] } ] }
+```
+
+- **Loop.** The steps of the loop go into `body`. A list loop needs a list: a webhook list, a step output, a marketplace output. A contact
+  field is not a list, so GHL would run the loop 0 times (`LOOP_ITEMS_CONTACT_FIELD`). What follows in the workflow stands after the
+  loop. A loop stands in no other loop; a Router or an If/Else may stand in one.
+- **Router.** At least one branch (`ROUTER_NO_BRANCHES`), each with one group of conditions (`ROUTER_ONE_GROUP`). `op` joins the
+  conditions of the group. The branch for everybody else is `branchType: "fallback"`, not `else: true`.
+- **As GHL stores them** is read too: the settings in `attributes` (`loopOver`, `items`, … or `routerName`, `branches` with
+  `segments`). Copied ids are replaced. A key that nothing reads is refused by name (`LOOP_SETTING`, `ROUTER_SETTING`, `BRANCH_KEY`).
+
 ## Linking multiple steps
 
 `parentKey` = previous step id (null at root) · `next` = next step id (null at end) · `order` increments per step. For `if_else` branches, harvest a real branched workflow and mirror its `parent`/`sibling`/`nodeType` graph — those fields ARE used inside branches (the toxic-field rule is about linear action steps that shouldn't carry them).

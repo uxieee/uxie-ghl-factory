@@ -120,3 +120,48 @@ test('round trip: compile(lift(stored bare Router)) reproduces the stored templa
   for (const s of stored) assert.deepEqual(byId.get(s.id), s, `${s.name} (${s.id})`);
   assert.equal(again.length, stored.length, 'no step added, none dropped');
 });
+
+// ── bl-1056: a Router written as GHL stores it (settings in `attributes`) ─────────────────
+const stored = (rows, extra = {}) => ({ name: 'R', triggers: [], graph: [{ type: 'router', name: 'R1', attributes: { routerName: 'R1', version: 1, branches: rows, ...extra } }] });
+const refused = (ir) => { try { compile(ir, ctx()); } catch (e) { return e; } return null; };
+const step = (ref) => ({ ref, kind: 'action', type: 'add_contact_tag', name: ref, attributes: { tags: [ref] } });
+
+test('branches in attributes, as stored, build the same Router as branches beside them; nothing is dropped', () => {
+  const row = { id: 'copied-id', name: 'A', branchType: 'custom', showErrors: false, branchNameError: 'x', operator: 'and', segments: [{ __segmentId: 's-old', operator: 'or', conditions: [{ ...cond('email').conditions[0], __conditionId: 'c-old' }, { ...cond('phone').conditions[0], __conditionId: 'c-old2' }] }], then: [step('in')] };
+  const got = compile(stored([row, { name: 'Else', branchType: 'fallback', segments: [], then: [step('f1')] }]), ctx())._templates;
+  const want = compile({ name: 'R', triggers: [], graph: [{ kind: 'router', name: 'R1', branches: [{ name: 'A', op: 'or', conditions: [cond('email').conditions[0], cond('phone').conditions[0]], then: [step('in')] }, { name: 'Else', branchType: 'fallback', then: [step('f1')] }] }] }, ctx())._templates;
+  assert.deepEqual(got, want);
+  assert.equal(got.length, 5); assert.ok(!JSON.stringify(got).includes('old') && !JSON.stringify(got).includes('copied-id'), 'a copy gets new ids');
+});
+
+test('a Router with no branch, two condition groups, or a key that nothing reads: refused, and the text says how to write it', () => {
+  const row = (extra = {}) => ({ name: 'A', conditions: cond('email').conditions, then: [], ...extra });
+  for (const [ir, code, says] of [
+    [stored([]), 'ROUTER_NO_BRANCHES', /at least one branch[^]*"branches"/], [routerIR([]), 'ROUTER_NO_BRANCHES', /at least one branch/],
+    [stored([{ name: 'A', segments: [cond('email'), cond('phone')], then: [] }]), 'ROUTER_ONE_GROUP', /2 condition groups[^]*If\/Else/],
+    [stored([row({ operator: 'or' })]), 'BRANCH_KEY', /op: 'or'/], [routerIR([row({ operator: 'or' })]), 'BRANCH_KEY', /op: 'or'/],
+    [routerIR([row(), { name: 'B', else: true, then: [] }]), 'BRANCH_KEY', /branchType: 'fallback'/], [routerIR([row({ condition: 'x' })]), 'BRANCH_KEY', /'condition'/],
+    [routerIR([row({ branchType: 'default' })]), 'ROUTER_BRANCH_TYPE', /custom, fallback, always_run/],
+    [stored([row()], { branch: 1 }), 'ROUTER_SETTING', /'branch'/], [stored([row()], { routerName: 'R2' }), 'ROUTER_SETTING', /name is given twice[^]*'R1'[^]*'R2'/], [stored([row({ segments: [cond('phone')] })]), 'ROUTER_SETTING', /conditions are given twice/], [{ ...stored([row()]), graph: [{ ...stored([row()]).graph[0], branches: [row({ name: 'other' })] }] }, 'ROUTER_SETTING', /branches[^]*twice/],
+  ]) { const e = refused(ir); assert.equal(e?.code, code, `${code}: ${e?.message ?? 'not refused'}`); assert.match(e.message, says); }
+  // A stored Router with no branch stays exportable: the round trip replays it.
+  assert.equal((() => { try { compile(routerIR([]), ctx('a', { pinIds: true })); } catch (e) { return e.code; } return null; })(), null);
+});
+
+test('a Router as stored is read in every place a step can stand in, and a Router in a loop counts for the nesting limit', () => {
+  const inner = () => ({ type: 'router', name: 'In', attributes: { branches: [{ name: 'A', segments: [cond('email')], then: [step('deep')] }] } });
+  const around = {
+    'a branch': { kind: 'if_else', name: 'X', branches: [{ name: 'y', conditions: cond('phone').conditions, then: [inner()] }, { name: 'n', else: true, then: [] }] },
+    'a path': { kind: 'split', name: 'X', paths: [{ name: 'p1', then: [inner()] }, { name: 'p2', then: [] }] },
+    'a finder': { type: 'find_opportunity', name: 'X', find: { matchAny: true }, onFound: [inner()], onNotFound: [] },
+    'a loop': { kind: 'loop', name: 'X', items: '{{inboundWebhookRequest.items}}', body: [inner()] },
+    'a router': { kind: 'router', name: 'X', branches: [{ name: 'B', conditions: cond('phone').conditions, then: [inner()] }] },
+  };
+  for (const [where, node] of Object.entries(around)) {
+    const T = compile({ name: 'R', triggers: [], graph: [node] }, ctx())._templates;
+    assert.equal(T.find((t) => t.name === 'In').attributes.branches[0].segments[0].conditions.length, 1, where); assert.ok(T.some((t) => t.name === 'deep'), where);
+  }
+  let node = { kind: 'loop', name: 'L', items: '{{inboundWebhookRequest.items}}', body: [{ kind: 'router', name: 'last', branches: [{ name: 'A', conditions: cond('email').conditions, then: [step('s')] }] }] };
+  for (let i = 0; i < 10; i += 1) node = { kind: 'router', name: `R${i}`, branches: [{ name: 'A', conditions: cond('email').conditions, then: [node] }] };
+  assert.equal(refused({ name: 'R', triggers: [], graph: [node] })?.code, 'ROUTER_NESTING_LIMIT');
+});

@@ -355,7 +355,9 @@ not a near-miss, and firing there would train you to pass the override reflexive
 
 `appendStep` / `insertAfter` / `appendToBranch` / `insertBefore` each accept a **container** —
 `find_opportunity`, `find_contact`, `lc_merge_contact`, `workflow_ai_decision_maker`, the
-Conversation-AI splitter and booking nodes, an `if_else`, a `workflow_split`, a multipath wait.
+Conversation-AI splitter and booking nodes, an `if_else`, a `router`, a `workflow_split`, a multipath wait. A `loop` goes in with the
+same ops, with its steps in `body` (step-shapes.md, "Loop and Router"). It has no branches, so it takes no `attachTailTo`: what follows
+stands after it.
 The branch keys (`onFound`/`onNotFound`, `branches[].then`, `default`…) are **optional**: a finder
 with none of them still lands as a container with empty branches. Until 2026-09-23 it did not — a
 bare finder compiled LINEAR and saved, validated and published clean while unable to branch.
