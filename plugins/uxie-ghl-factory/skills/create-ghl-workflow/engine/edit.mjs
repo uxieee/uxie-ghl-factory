@@ -8,6 +8,7 @@
 // full templates[] with correct createdSteps/modifiedSteps/deletedSteps is what makes
 // an edit apply cleanly without disturbing untouched steps.
 import { IRError, REQUIRES_OPPORTUNITY, CREATES_OPPORTUNITY, lintConditionShape, requiresStepIndex } from './ir.mjs';
+import { checkedFinderPatch } from './finder-filters.mjs';
 import { normalizeStoredAttributes } from './template-normalize.mjs';
 import { lintEntryStep } from './lints/entry-step.mjs';
 import { normalizeSettings, KNOWN_SETTINGS_KEYS } from './settings.mjs';
@@ -296,6 +297,7 @@ function mergeIfElseBranches(storedBranches, patchBranches) {
 export function modifyStep(templates, stepId, attrPatch, stepPatch, ctx) {
   const target = requireStep(templates, stepId, 'modifyStep');
   assertPatchableFields(stepPatch, 'modifyStep');
+  attrPatch = checkedFinderPatch(target, attrPatch);
   if (target.type === 'if_else' && Array.isArray(attrPatch?.branches)) {
     attrPatch = { ...attrPatch, branches: mergeIfElseBranches(target.attributes?.branches, attrPatch.branches) };
   }

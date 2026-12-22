@@ -35,7 +35,9 @@ attributes carry branch wiring) cannot be re-derived from what is stored: those 
 given, and warn `MODIFY_NOT_NORMALISED` only when the patch INTRODUCES a key the stored step did
 not carry — overwriting keys the wire shape already has (a goto's `targetNodeId`, an opportunity
 step's `__customInputFields__`) is a same-shape edit and is silent. The warning names the new
-keys and `retypeStep` — a full attribute replacement through the compiler — as the door),
+keys and `retypeStep` — a full attribute replacement through the compiler — as the door. A finder
+step keeps its filters: a patch that would empty them is refused, unless a `find_opportunity` patch
+says `find: {matchAny: true}`),
 `renameStep` (`{stepId,name}`), `retypeStep` (`{stepId,step}` — change what a step
 IS, see "Retyping a step" below), `moveStep` (`{stepId, afterId}` — moves the `parentKey`
 back-pointers with the `next` edges, which GHL's save validator requires; the entry step cannot be
