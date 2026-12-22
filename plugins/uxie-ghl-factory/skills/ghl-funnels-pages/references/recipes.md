@@ -810,7 +810,7 @@ Caveats:
 - With AI ON the custom block is still served, but GHL adds its AI `WebPage` block next to it: two JSON-LD blocks on the page. Keep AI
   OFF when the page should carry one schema.
 - This route writes only the page's header code. It writes no schema-store document and sets no pointer.
-- A full build cannot carry header code: a top-level `trackingCode` is refused ("tool arguments contain unsupported fields"), so header
+- A full build cannot carry header code: a top-level `trackingCode` is refused ("trackingCode is not used here"), so header
   code is written only through the edit path.
 - A full build keeps the page's stored fields (fn-7) and names them in its result: `kept` lists only the fields the composed page would
   otherwise lose (for example `headerCode`, `footerCode`, `customCss`; a default page keeps nothing), `keptNote` says how to change them,

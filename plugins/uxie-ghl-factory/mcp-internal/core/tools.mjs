@@ -7,6 +7,8 @@ import { dirname, resolve, join, isAbsolute } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { ok, fail, fromHttp, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, REDACTED } from './errors.mjs';
+import { openNested, unknownKeys, unknownKeysText } from './strict-args.mjs';
+import { opArgsRefusal, editArgsRefusal } from './funnel-op-args.mjs';
 import { authStatus, DEFAULT_TOKEN_FILE, readCredentials } from './auth.mjs';
 import { checkLocationBinding } from './location-binding.mjs';
 import { outwardStepsOf, digestOf } from './publish-confirmation.mjs';
@@ -263,16 +265,10 @@ const describe = (tool, fallback) => {
   return [chosen, clause[0].trim(), tail].filter(Boolean).join(' ').replace(/\s{2,}/g, ' ');
 };
 
-const SCHEMA_KEYS = new WeakMap();
-const schema = (shape) => {
-  // Passthrough is deliberate: strict Zod validation includes an unknown property
-  // name in the SDK's protocol error, which leaks a credential used as that key.
-  // Known fields remain SDK-validated; unknowns are rejected below with a fixed,
-  // non-echoing tool contract before any handler or state mutation runs.
-  const inputSchema = z.object(shape).passthrough();
-  SCHEMA_KEYS.set(inputSchema, new Set(Object.keys(shape)));
-  return inputSchema;
-};
+// Passthrough is deliberate, at the top and in every nested object: strict Zod validation includes an unknown property name in the
+// SDK's protocol error, which leaks a credential used as that key, and a plain nested object drops the key without a word. Known
+// fields remain SDK-validated; validateRegisteredArgs refuses an unknown key before any handler runs (core/strict-args.mjs).
+const schema = (shape) => z.object(openNested(shape)).passthrough();
 
 const credentialFailure = (code = CODES.VALIDATION_FAILED, args = null) => {
   const found = explainSecret(args); // page code only: where it is and what to change, never the value
@@ -601,15 +597,10 @@ function validateRegisteredArgs(tool, args) {
   if (containsSecrets(args)) {
     return credentialFailure(tool.name === 'set_token_file' ? CODES.TOKEN_MISSING : CODES.VALIDATION_FAILED, args);
   }
-  const allowed = SCHEMA_KEYS.get(tool.inputSchema) ?? new Set();
-  if (Object.keys(args).some((key) => !allowed.has(key))) {
-    return fail(
-      CODES.VALIDATION_FAILED,
-      'tool arguments contain unsupported fields (names withheld)',
-      'Remove fields not declared by this tool schema and retry.',
-    );
-  }
-  return null;
+  const unknown = unknownKeys(tool.inputSchema?.shape ?? {}, args);
+  if (!unknown.length) return null;
+  const { detail, remediation } = unknownKeysText(unknown);
+  return fail(CODES.VALIDATION_FAILED, detail, remediation);
 }
 
 const payloadSummary = (body) => {
@@ -2264,9 +2255,6 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
       builtPopups.set(i, built);
     });
     ops = (args.edits ?? []).map((e, i) => {
-      // A caller's append key on a non-page op is refused before the internal keys below (the font path's appendCss) exist.
-      const refusal = appendKeyRefusal(e, i);
-      if (refusal) throw new Error(refusal);
       if (e.op === 'append-popup') return { op: 'append-popup', popup: builtPopups.get(i) };
       // an authored style value takes the builder's stored shape ({value} / {value, unit}) — a bare string is not stored bare (bl-332)
       if (e.op === 'set' && e.styles) e = { ...e, styles: normalizeStyles(e.styles, `edits[${i}].styles`) };
@@ -13785,6 +13773,8 @@ export const TOOLS = [
       { method: 'GET', path: '/countdown-timer/fetch/{locationId}/{id}' },
     ],
     handler: async (args, deps) => guard(async () => {
+      const unused = args.edits || args.seo ? editArgsRefusal(args) : null;
+      if (unused) return fail(CODES.VALIDATION_FAILED, unused.detail, unused.remediation);
       resetIds();
       // Popup names → ids, filled as popups are built (compose: args.popups; edit: the page's own and any
       // append-popup), so a button's `openPopup: "<name>"` resolves to the popup it names.
@@ -14747,6 +14737,8 @@ export const TOOLS = [
     handler: async (args, deps) => {
       let tracked = null;
       return guard(async () => {
+        const unused = opArgsRefusal(args);
+        if (unused) return fail(CODES.VALIDATION_FAILED, unused.detail, unused.remediation);
         tracked = trackWrites(deps.makeGw({ loc: args.locationId, state: deps.state }));
         const planned = new Map();    // the reads of the plan: they are the state from before the write
         const gw = recordReads(tracked.gw, { kept: planned });

@@ -372,7 +372,7 @@ if (fwid) {
     check(/allowFlowTriggerEdit/.test(String(guarded.detail)), 'and the refusal names the hatch as its remedy');
     const hatched = await call('edit_workflow', { workflowId: fwid, confirm: true, acknowledgeDrift: true,
       allowFlowTriggerEdit: true, ops: op });
-    check(!/unsupported fields/.test(String(hatched.detail)),
+    check(!/is not used here/.test(String(hatched.detail)),
       'the tool schema ACCEPTS allowFlowTriggerEdit — the remedy is reachable, not a dead end', String(hatched.detail).slice(0, 140));
     check(!/refusing to touch a conv_ai_trigger/.test(JSON.stringify(hatched)),
       'WITH the hatch, the same op gets past the guard', `${hatched.code ?? ''} ${String(hatched.detail ?? '').slice(0, 140)}`);
@@ -1451,7 +1451,7 @@ log.subject('list_account_entities');
   // The sweep must agree with a RAW read of the same endpoint — ids and names, not just a count —
   // so a projection that silently maps the wrong keys cannot pass. The expectation comes off the
   // account: a suite that hard-codes "one event" passes until somebody adds a second.
-  const swept = await call('list_account_entities', { kinds: ['events', 'eventTickets'] });
+  const swept = await call('list_account_entities', {});
   log.subject(false);
   const rawEv = await deps.makeGw({ loc: LOCATION, state }).call('GET', `/events-management/events/options?${new URLSearchParams({ locationId: LOCATION })}`);
   log.subject('list_account_entities');

@@ -85,7 +85,8 @@ test('real MCP tools/call sanitizes secret unknown keys and rejects all unknown 
     const cases = [
       { label: 'JWT property key', args: { path, [jwt]: true }, secret: jwt, code: 'TOKEN_MISSING' },
       { label: 'token-id-like property key', args: { path, [tokenIdKey]: true }, secret: tokenIdKey, code: 'TOKEN_MISSING' },
-      { label: 'ordinary unknown field', args: { path, surprise: 'harmless' }, secret: 'surprise', code: 'VALIDATION_FAILED' },
+      { label: 'unknown field', args: { path, surprise: 'its-value' }, secret: 'its-value', code: 'VALIDATION_FAILED' },
+      { label: 'unknown field that looks like an id', args: { path, a1b2c3d4e5f6: true }, secret: 'a1b2c3d4e5f6', code: 'VALIDATION_FAILED' },
     ];
 
     for (const scenario of cases) {

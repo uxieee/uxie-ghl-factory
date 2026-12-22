@@ -204,3 +204,30 @@ test('verifyEdits reads an appended block back from the stored copy: present onc
   assert.equal(verifyEdits(doubled, report)[0].applied, false, 'a block present twice is not applied');
   assert.equal(verifyEdits(pageFixture(), report)[0].applied, false, 'the stored copy without the block is not applied');
 });
+
+// ---- Task 11: a set that names nothing it can change is refused, never "applied" (bl-1246) ----
+test('bl-1246: set {nodeId, html} on a paragraph is refused and says extra.text.value', () => {
+  const { p, data } = fixture();
+  const { report, errors, pageData } = applyPageEdits(data, [{ op: 'set', nodeId: p.id, html: '<p>New</p>' }]);
+  assert.equal(errors.length, 1);
+  assert.match(report[0].error, /html/);
+  assert.match(report[0].error, /extra: \{text: \{value:/);
+  assert.equal(findNode(pageData, p.id).node.extra.text.value, '<p>Body</p>');
+});
+
+test('a set that changes nothing is never "applied"', () => {
+  const { p, section, data } = fixture();
+  for (const edit of [{ op: 'set', nodeId: p.id }, { op: 'set', nodeId: p.id, extra: {} }, { op: 'set', nodeId: p.id, styles: {} }, { op: 'set', nodeId: section.id, styles: {} }]) {
+    const { report, errors } = applyPageEdits(data, [edit]);
+    assert.equal(errors.length, 1, JSON.stringify(edit));
+    assert.match(report[0].error, /changes nothing/);
+  }
+  assert.equal(verifyEdits(data, [{ op: 'set', nodeId: p.id, changed: [], expect: {} }])[0].applied, false);
+});
+
+test('a section key on an element is refused by name, not dropped', () => {
+  const { h, data } = fixture();
+  const { report, errors } = applyPageEdits(data, [{ op: 'set', nodeId: h.id, title: 'Head', visibility: { hideMobile: true } }]);
+  assert.equal(errors.length, 1);
+  assert.match(report[0].error, /visibility.*section/);
+});

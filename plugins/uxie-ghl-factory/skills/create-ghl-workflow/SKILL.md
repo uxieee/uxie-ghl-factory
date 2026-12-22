@@ -317,7 +317,7 @@ Everything below builds clean, verifies clean, and behaves wrongly at runtime.
   mixed-case row NEVER MATCHES (live 2026-09-30, a `contact_tag` trigger and an if/else). The engine lower-cases what it writes; a
   workflow built earlier, by hand or by API can still carry one. `check_workflow` reports `TRIGGER_TAG_CASE` / `IFELSE_TAG_CASE`,
   `find_workflows_using {problems:"mixed-case-tag-rows"}` lists them account-wide, and
-  `edit_workflow {op:"replaceTag", oldTag, newTag, allowNoop:true}` fixes one. Add-tag and remove-tag STEPS are not affected (corpus
+  `edit_workflow {ops:[{op:"replaceTag", oldTag, newTag, allowNoop:true}]}` fixes one. Add-tag and remove-tag STEPS are not affected (corpus
   `workflows/30-types/steps/if_else.md`, `remove_contact_tag.md`); the tag rows of other trigger types were not fired.
 - **A `trigger_link` click only fires for a browser-like client.** The tracked short URL answers a `302` to `/r/2/<token>` and the
   second request registers the click, but with `curl`'s own User-Agent neither request enrolled the contact (live 2026-09-30). Link

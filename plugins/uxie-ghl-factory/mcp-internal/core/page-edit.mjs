@@ -20,6 +20,7 @@ export function findNode(pageData, nodeId) {
 
 import { createHash } from 'node:crypto';
 import { sameValue } from './read-back.mjs';
+import { isPrintable } from './strict-args.mjs';
 import { sectionKnobs, sectionInnerRule, BUILDER_INNER_MAX_WIDTH, videoTypeOf, routeClickAction, sectionStylingPatch, withElement, REFUSED_KINDS, REFUSED_KIND_REMEDIATION, refusedKindProblems, refusedInSubtree, orderFormOldShape, OLD_ORDER_FORM_MESSAGE } from './funnel-pages.mjs';
 import { randomId, allIds, subtreeIds, parentOf, positionIn, movedIndex, cloneSubtree, copyRulesUnderNewIds, stripRulesNaming, findPopup, popupRoot } from './page-structure.mjs';
 import { nodeLayerCss, storedMap, LAYER_SPEC_KEYS } from './style-layer.mjs';
@@ -206,6 +207,20 @@ function orderPopups(pageData, o) {
   return { order: next.map((p) => p.id), names: next.map((p) => popupRoot(p)?.title ?? p.id) };
 }
 
+// What a `set` reads on a section, and on a row, column or element. (font and openPopup are turned into extra before this;
+// appendCss is the rule of such a font.) A key outside the list was dropped, and the set still said "applied" (bl-1246).
+const SECTION_SET = ['sticky', 'width', 'fullWidthRows', 'styles', 'visibility', 'customClass', 'bgImage', 'entranceAnimation', ...LAYER_SPEC_KEYS];
+const ELEMENT_SET = ['title', 'dynamicText', 'extra', 'styles', 'entranceAnimation', 'hoverAnimation', ...LAYER_SPEC_KEYS, 'appendCss'];
+const isEmpty = (v) => v !== null && typeof v === 'object' && Object.keys(v).length === 0;
+function straySetKeys(o, takes) {
+  const stray = Object.keys(o).filter((k) => k !== 'op' && k !== 'nodeId' && o[k] !== undefined && !takes.includes(k));
+  if (!stray.length) return null;
+  const names = stray.map((k) => (isPrintable(k) ? k : '(name withheld)')).join(', ');
+  if (takes === ELEMENT_SET && stray.every((k) => SECTION_SET.includes(k))) return `${names}: only a section takes ${stray.length > 1 ? 'these' : 'this'}; use the section's id, or styles and extra for this node`;
+  if (stray.some((k) => ['html', 'text', 'content'].includes(k))) return `set does not take ${names}: the text goes in extra: {text: {value: "<p>…</p>"}}`;
+  return `set does not take ${names} here; it takes ${takes.filter((k) => k !== 'appendCss').join(', ')}`;
+}
+
 /**
  * ops:
  *  { op: 'set', nodeId, extra?: {...}, styles?: {...},     merge into an existing leaf, row or column;
@@ -228,9 +243,11 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
       if (hit.isSection) {
         // A section takes its General-tab knobs and its styling (styles, wrapper, tablet / mobile maps, visibility, custom
         // classes, background image, entrance animation); its content is edited node by node.
-        const SECTION_SET = ['sticky', 'width', 'fullWidthRows', 'styles', 'visibility', 'customClass', 'bgImage', 'entranceAnimation', ...LAYER_SPEC_KEYS];
         if (o.extra || o.hoverAnimation) { report.push({ i, op: 'set', nodeId: o.nodeId, error: `a section takes ${SECTION_SET.join(', ')} here; set its rows, columns and leaves by their own ids` }); continue; }
         if (!SECTION_SET.some((k) => o[k] !== undefined)) { report.push({ i, op: 'set', nodeId: o.nodeId, error: `set on a section needs one of ${SECTION_SET.join(', ')}` }); continue; }
+        const stray = straySetKeys(o, SECTION_SET);
+        if (stray) { report.push({ i, op: 'set', nodeId: o.nodeId, error: stray }); continue; }
+        if (SECTION_SET.every((k) => o[k] === undefined || isEmpty(o[k]))) { report.push({ i, op: 'set', nodeId: o.nodeId, error: `this set changes nothing: give at least one value in ${SECTION_SET.join(', ')}` }); continue; }
         let knobs; let styling;
         try { knobs = sectionKnobs(o); styling = sectionStylingPatch(o); } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
         const meta = hit.node; const changed = [];
@@ -260,6 +277,8 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
         report.push({ i, op: 'set', nodeId: o.nodeId, meta: 'section', changed, expect: { extra: { ...knobs.extra, ...(styling.merge.extra ?? {}) }, class: { ...knobs.cls, ...(styling.merge.class ?? {}) }, styles: styling.merge.styles ?? {}, wrapper: styling.merge.wrapper ?? {}, ...styling.replace } });
         continue;
       }
+      const stray = straySetKeys(o, ELEMENT_SET);
+      if (stray) { report.push({ i, op: 'set', nodeId: o.nodeId, error: stray }); continue; }
       const changed = [];
       let clsPatch = {};
       try {
@@ -367,6 +386,7 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
         }
         if (stale) changed.push('note: the old rules of this node were not found verbatim (a builder-saved sheet is minified); they stay until the page is next saved in the builder');
       }
+      if (!changed.length) { report.push({ i, op: 'set', nodeId: o.nodeId, error: `this set changes nothing: give at least one value in ${ELEMENT_SET.filter((k) => k !== 'appendCss').join(', ')}` }); continue; }
       hit.node.updated = true;
       report.push({ i, op: 'set', nodeId: o.nodeId, meta: hit.node.meta, changed, expect: { extra: o.extra ?? {}, styles: o.styles ?? {}, class: clsPatch, ...(typeof o.title === 'string' ? { title: o.title } : {}), ...layerPatch } });
       // w7-6 (orchestrator DECISION 2026-11-07): an unrelated edit to a STORED order-form is allowed; it gets a warning, not a refusal.
@@ -558,7 +578,9 @@ export function verifyEdits(stored, report) {
         }
       }
       if (typeof r.expect?.title === 'string' && hit?.node?.title !== r.expect.title) wrong.push('title');
-      out.push({ nodeId: r.nodeId, present: !!hit, applied: !!hit && wrong.length === 0, ...(wrong.length ? { notApplied: wrong } : {}) });
+      // A set that expects nothing proves nothing.
+      const expects = Object.values(r.expect ?? {}).some((v) => (v && typeof v === 'object' ? Object.keys(v).length > 0 : v !== undefined)) || (r.changed ?? []).length > 0;
+      out.push({ nodeId: r.nodeId, present: !!hit, applied: !!hit && expects && wrong.length === 0, ...(wrong.length ? { notApplied: wrong } : {}) });
     } else if (r.op === 'append-section') {
       const at = (stored.sections ?? []).findIndex((s) => s.id === r.sectionId);
       out.push({ sectionId: r.sectionId, present: at >= 0, ...(r.at !== undefined ? { at, applied: k === lastSection ? at === r.at : at >= 0 } : {}) });
