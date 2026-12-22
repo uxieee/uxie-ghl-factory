@@ -332,13 +332,13 @@ Criteria for read (both):
 
 | Job | Decision | Routed today | Internal | Public |
 |---|---|---|---|---|
-| read | both | public | `search_merge_tags` | `locations-v3__get-custom-values`, `locations__get-custom-values` |
-| create | undecided | public | `raw_request:POST /locations/{locationId}/customValues` | `locations-v3__create-custom-value`, `locations__create-custom-value` |
-| edit | undecided | public | `raw_request:PUT /locations/{locationId}/customValues/{id}` | `locations-v3__update-custom-value`, `locations__update-custom-value` |
+| read | both | public | `search_merge_tags` | `locations__get-custom-values`, `locations-v3__get-custom-values-v-3` |
+| create | undecided | public | `raw_request:POST /locations/{locationId}/customValues` | `locations__create-custom-value`, `locations-v3__create-custom-value-v-3` |
+| edit | undecided | public | `raw_request:PUT /locations/{locationId}/customValues/{id}` | `locations__update-custom-value`, `locations-v3__update-custom-value-v-3` |
 
-- **read:** Custom values run on the public rail; search_merge_tags is the internal way to find a merge tag.
-- **create:** Custom values run on the public rail.
-- **edit:** Custom values run on the public rail.
+- **read:** Custom values run on the public rail; search_merge_tags is the internal way to find a merge tag. HighLevel marks every public custom value command, the new /custom-values paths too, as deprecated and "scheduled for removal" without a date or a replacement (docs read 2026-12-22); they are still the only public ones.
+- **create:** Custom values run on the public rail. HighLevel marks every public custom value command, the new /custom-values paths too, as deprecated and "scheduled for removal" without a date or a replacement (docs read 2026-12-22); they are still the only public ones.
+- **edit:** Custom values run on the public rail. HighLevel marks every public custom value command, the new /custom-values paths too, as deprecated and "scheduled for removal" without a date or a replacement (docs read 2026-12-22); they are still the only public ones.
 
 Internal only: merge-tag search.
 Public only: nothing recorded.
@@ -454,13 +454,13 @@ Evidence:
 
 | Job | Decision | Routed today | Internal | Public |
 |---|---|---|---|---|
-| read | undecided | none | `raw_request:GET /brand-boards/{locationId}` | `brand-boards-v3__getBrandBoardsByLocation`, `brand-boards__getBrandBoardsByLocation`, `brand-boards-v3__getBrandBoardById`, `brand-boards__getBrandBoardById` |
-| create | undecided | none | `raw_request:POST /brand-boards` | `brand-boards-v3__createBrandBoard`, `brand-boards__createBrandBoard` |
-| delete | undecided | none | `raw_request:DELETE /brand-boards/{locationId}/{brandBoardId}` | `brand-boards-v3__deleteBrandBoard`, `brand-boards__deleteBrandBoard` |
+| read | undecided | none | `raw_request:GET /brand-boards/{locationId}` | `brand-boards-v3__list-design-kits`, `brand-boards-v3__get-design-kit` |
+| create | undecided | none | `raw_request:POST /brand-boards` | `brand-boards-v3__create-design-kit` |
+| delete | undecided | none | `raw_request:DELETE /brand-boards/{locationId}/{brandBoardId}` | `brand-boards-v3__delete-design-kit` |
 
-- **read:** ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token).
-- **create:** ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token).
-- **delete:** ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token).
+- **read:** ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token). The old brand-board commands are deprecated; the design-kit commands replace them (docs read 2026-12-22, not measured).
+- **create:** ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token). The old brand-board commands are deprecated; the design-kit commands replace them (docs read 2026-12-22, not measured).
+- **delete:** ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token). The old brand-board commands are deprecated; the design-kit commands replace them (docs read 2026-12-22, not measured).
 
 Internal only: global custom colors (list, add, edit, delete, import from custom values); custom fonts (upload, fallback, delete); brand voice generate (paid AI); board import from a website URL.
 Public only: nothing recorded.
@@ -522,7 +522,7 @@ Evidence:
 
 ## Shared paths outside these products
 
-83 paths both rails serve belong to products outside the ledger; their rail choice is owned by:
+102 paths both rails serve belong to products outside the ledger; their rail choice is owned by:
 
 - W7 (funnel builder reads): 2
 - W9 (ad manager): 5
@@ -534,4 +534,4 @@ Evidence:
 - W9 (phone): 4
 - W9 (products, bl-479): 4
 - W9 (social planner): 1
-- W9: 28
+- W9: 47

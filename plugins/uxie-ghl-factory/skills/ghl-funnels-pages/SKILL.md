@@ -434,13 +434,13 @@ _generated from the rail ledger (mcp-internal/catalog/rail-ledger.json) — do n
 
 | Job | Decision | Routed today | Internal | Public |
 |---|---|---|---|---|
-| read | undecided | none | `raw_request:GET /brand-boards/{locationId}` | `brand-boards-v3__getBrandBoardsByLocation`, `brand-boards__getBrandBoardsByLocation`, `brand-boards-v3__getBrandBoardById`, `brand-boards__getBrandBoardById` |
-| create | undecided | none | `raw_request:POST /brand-boards` | `brand-boards-v3__createBrandBoard`, `brand-boards__createBrandBoard` |
-| delete | undecided | none | `raw_request:DELETE /brand-boards/{locationId}/{brandBoardId}` | `brand-boards-v3__deleteBrandBoard`, `brand-boards__deleteBrandBoard` |
+| read | undecided | none | `raw_request:GET /brand-boards/{locationId}` | `brand-boards-v3__list-design-kits`, `brand-boards-v3__get-design-kit` |
+| create | undecided | none | `raw_request:POST /brand-boards` | `brand-boards-v3__create-design-kit` |
+| delete | undecided | none | `raw_request:DELETE /brand-boards/{locationId}/{brandBoardId}` | `brand-boards-v3__delete-design-kit` |
 
-- **read:** ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token).
-- **create:** ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token).
-- **delete:** ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token).
+- **read:** ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token). The old brand-board commands are deprecated; the design-kit commands replace them (docs read 2026-12-22, not measured).
+- **create:** ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token). The old brand-board commands are deprecated; the design-kit commands replace them (docs read 2026-12-22, not measured).
+- **delete:** ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token). The old brand-board commands are deprecated; the design-kit commands replace them (docs read 2026-12-22, not measured).
 
 Internal only: global custom colors (list, add, edit, delete, import from custom values); custom fonts (upload, fallback, delete); brand voice generate (paid AI); board import from a website URL.
 Public only: nothing recorded.

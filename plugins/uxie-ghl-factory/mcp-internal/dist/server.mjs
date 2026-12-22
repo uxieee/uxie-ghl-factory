@@ -23282,7 +23282,11 @@ var init_define_ENDPOINT_CATALOG = __esm({
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__create-lost-reason",
+            "opportunities__create-lost-reason"
+          ]
         },
         {
           id: "backend--get-location-pipelines",
@@ -23534,7 +23538,11 @@ var init_define_ENDPOINT_CATALOG = __esm({
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__create-smart-filter",
+            "opportunities__create-smart-filter"
+          ]
         },
         {
           id: "platform--payment-links",
@@ -71932,7 +71940,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__restore-opportunity"
+          ]
         },
         {
           id: "pipelines-opportunities--opportunities-sync",
@@ -72084,7 +72095,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__get-forecast-slippage"
+          ]
         },
         {
           id: "pipelines-opportunities--forecast-summary",
@@ -72114,7 +72128,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__get-forecast-summary"
+          ]
         },
         {
           id: "pipelines-opportunities--opportunities-lost-reason",
@@ -72214,7 +72231,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__create-lost-reason",
+            "opportunities__create-lost-reason"
+          ]
         },
         {
           id: "pipelines-opportunities--opportunities-lost-reason-delete",
@@ -72257,7 +72278,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "documented",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__delete-lost-reason",
+            "opportunities__delete-lost-reason"
+          ]
         },
         {
           id: "pipelines-opportunities--opportunities-lost-reason-get",
@@ -72300,7 +72325,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "documented",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__get-lost-reason-by-id",
+            "opportunities__get-lost-reason-by-id"
+          ]
         },
         {
           id: "pipelines-opportunities--opportunities-lost-reason-put",
@@ -72336,7 +72365,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__update-lost-reason",
+            "opportunities__update-lost-reason"
+          ]
         },
         {
           id: "forms--opportunities-pipelines",
@@ -72617,7 +72650,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__clone-pipeline"
+          ]
         },
         {
           id: "pipelines-opportunities--pipelines-duplicate",
@@ -72653,7 +72689,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__duplicate-pipeline"
+          ]
         },
         {
           id: "pipelines-opportunities--pipelines-position",
@@ -72689,7 +72728,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__update-pipeline-position"
+          ]
         },
         {
           id: "pipelines-opportunities--pipelines-restore",
@@ -72721,7 +72763,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__restore-pipeline"
+          ]
         },
         {
           id: "pipelines-opportunities--pipelines-permissions",
@@ -72749,7 +72794,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__create-pipeline-permissions"
+          ]
         },
         {
           id: "pipelines-opportunities--pipelines-permissions-put",
@@ -72918,7 +72966,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "documented",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__get-smart-filters",
+            "opportunities__get-smart-filters"
+          ]
         },
         {
           id: "pipelines-opportunities--opportunities-smart-filters-post",
@@ -72950,7 +73002,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__create-smart-filter",
+            "opportunities__create-smart-filter"
+          ]
         },
         {
           id: "pipelines-opportunities--opportunities-smart-filters-delete-delete",
@@ -72989,7 +73045,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__delete-smart-filter",
+            "opportunities__delete-smart-filter"
+          ]
         },
         {
           id: "pipelines-opportunities--opportunities-smart-filters-get-get",
@@ -73034,7 +73094,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "documented",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__get-smart-filter",
+            "opportunities__get-smart-filter"
+          ]
         },
         {
           id: "pipelines-opportunities--opportunities-smart-filters-put",
@@ -73070,7 +73134,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__update-smart-filter",
+            "opportunities__update-smart-filter"
+          ]
         },
         {
           id: "pipelines-opportunities--smart-filters-restore",
@@ -73106,7 +73174,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "opportunities-v3__restore-smart-filter",
+            "opportunities__restore-smart-filter"
+          ]
         },
         {
           id: "pipelines-opportunities--smart-filters-bulk",
@@ -78068,7 +78140,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
-          }
+          },
+          publicEquivalent: [
+            "voice-ai-v3__duplicate-agent"
+          ]
         },
         {
           id: "ai-agents--agents-s2s-tokenizer",
@@ -102243,10 +102318,10 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     const shape = def.shape;
     const propValues = {};
     for (const key in shape) {
-      const field = shape[key]._zod;
-      if (field.values) {
+      const field2 = shape[key]._zod;
+      if (field2.values) {
         propValues[key] ?? (propValues[key] = /* @__PURE__ */ new Set());
-        for (const v of field.values)
+        for (const v of field2.values)
           propValues[key].add(v);
       }
     }
@@ -119452,7 +119527,7 @@ function validateToolName(name) {
     warnings.push("Tool name starts or ends with a dot, which may cause parsing issues in some contexts");
   }
   if (!TOOL_NAME_REGEX.test(name)) {
-    const invalidChars = name.split("").filter((char) => !/[A-Za-z0-9._-]/.test(char)).filter((char, index, arr2) => arr2.indexOf(char) === index);
+    const invalidChars = name.split("").filter((char2) => !/[A-Za-z0-9._-]/.test(char2)).filter((char2, index, arr2) => arr2.indexOf(char2) === index);
     warnings.push(`Tool name contains invalid characters: ${invalidChars.map((c) => `"${c}"`).join(", ")}`, "Allowed characters are: A-Z, a-z, 0-9, underscore (_), dash (-), and dot (.)");
     return {
       isValid: false,
@@ -119777,11 +119852,11 @@ var McpServer = class {
       return EMPTY_COMPLETION_RESULT;
     }
     const promptShape = getObjectShape(prompt.argsSchema);
-    const field = promptShape?.[request.params.argument.name];
-    if (!isCompletable(field)) {
+    const field2 = promptShape?.[request.params.argument.name];
+    if (!isCompletable(field2)) {
       return EMPTY_COMPLETION_RESULT;
     }
-    const completer = getCompleter(field);
+    const completer = getCompleter(field2);
     if (!completer) {
       return EMPTY_COMPLETION_RESULT;
     }
@@ -120054,8 +120129,8 @@ var McpServer = class {
     };
     this._registeredPrompts[name] = registeredPrompt;
     if (argsSchema) {
-      const hasCompletable = Object.values(argsSchema).some((field) => {
-        const inner = field instanceof ZodOptional2 ? field._def?.innerType : field;
+      const hasCompletable = Object.values(argsSchema).some((field2) => {
+        const inner = field2 instanceof ZodOptional2 ? field2._def?.innerType : field2;
         return isCompletable(inner);
       });
       if (hasCompletable) {
@@ -120264,9 +120339,9 @@ function promptArgumentsFromSchema(schema2) {
   const shape = getObjectShape(schema2);
   if (!shape)
     return [];
-  return Object.entries(shape).map(([name, field]) => {
-    const description = getSchemaDescription(field);
-    const isOptional = isSchemaOptional(field);
+  return Object.entries(shape).map(([name, field2]) => {
+    const description = getSchemaDescription(field2);
+    const isOptional = isSchemaOptional(field2);
     return {
       name,
       description,
@@ -120448,6 +120523,555 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
+
+// core/code-secrets.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var CODE_KEYS = /* @__PURE__ */ new Set([
+  "headerCode",
+  "footerCode",
+  "appendHeaderCode",
+  "appendFooterCode",
+  // a page's tracking code
+  "headTrackingCode",
+  "bodyTrackingCode",
+  "trackingCodeHead",
+  "trackingCodeBody",
+  // a funnel's tracking code
+  "customCss",
+  "appendCss",
+  "pageStyles",
+  "css",
+  "customCode",
+  "rawCustomCode",
+  "html",
+  "rawHTML",
+  "js"
+]);
+var SIGNED_STORAGE_URL = /https:\/\/(?:firebasestorage\.googleapis\.com|storage\.googleapis\.com)\/[^\s"'<>\\,;)]+/g;
+var decode64 = (s) => Buffer.from(s, "base64").toString("latin1");
+var printable = (s) => /^[\t\n\r -~]+$/.test(s);
+var APP_PASSWORD = /^[A-Za-z0-9]{4}(?:\s[A-Za-z0-9]{4}){3,5}$/;
+var hasBoth = (v) => /[A-Za-z]/.test(v) && /\d/.test(v);
+var SHAPES = [
+  ["a signed login (JWT)", /(?<![\w-])([\w-]{8,})\.(?=[\w-]{5})/g, (m) => {
+    const at = m[1].indexOf("eyJ");
+    return at !== -1 && m[1].length - at >= 8;
+  }],
+  ["a signed login (JWT)", /(?<![\w-])([\w-]{10,2000})\.[\w-]{4,2000}\.[\w-]*/g, (m) => {
+    try {
+      return Boolean(JSON.parse(decode64(m[1])).alg);
+    } catch {
+      return false;
+    }
+  }],
+  ["a Bearer value", /\bBearer\s{1,40}([A-Za-z0-9._~+/=-]{8,})/gi, (m, glued) => glued ? looksRandom(m[1]) : m[1].length >= 20 || /\d/.test(m[1])],
+  ["a Basic login", /\bBasic\s{1,40}([A-Za-z0-9+/]{8,}={0,2})/gi, (m) => {
+    const t = decode64(m[1]);
+    return t.includes(":") && printable(t);
+  }],
+  [
+    "a login built with btoa",
+    /(\bBasic\b[^\n;]{0,40}?)?\b(?:btoa|Buffer\.from)\(\s{0,9}(["'`])([\w.@+-]{0,200}):([A-Za-z0-9]{4}(?: [A-Za-z0-9]{4}){3,5}|[^"'`\s]{0,300})\2/g,
+    (m) => APP_PASSWORD.test(m[4]) || (m[1] ? m[4].length >= 3 || looksRandom(m[3]) : m[4].length >= 12 && looksRandom(m[4]))
+  ],
+  ["a login inside a web address", /\b[a-z][a-z0-9+.-]{1,12}:\/\/[^\s/:@"'`<>]{1,100}:([^\s/@"'`<>]{3,200})@[a-z0-9]/gi, (m) => !/[{}]/.test(m[1])],
+  ["a login in a command", /\bcurl\b[^\n]{0,300}?\s(?:-u|--user)[ =]["']?[^\s:"']{1,80}:([^\s"'<]{3,200})/g, (m) => !/^[{$]/.test(m[1])],
+  ["a Google AI key", /\b(?:generativelanguage|aiplatform)\.googleapis\.com\/[^\s"'`<>]{0,300}[?&]key=AIza[\w-]{30,}/g],
+  ["a private key", /-----BEGIN [A-Z0-9 ]{0,30}PRIVATE KEY/g],
+  ["a HighLevel private integration key", /(?<![A-Za-z0-9])pit-[0-9a-f-]{20,}/gi],
+  ["a Stripe secret key", /(?<![A-Za-z0-9])[sr]k_(?:live|test|prod)_[A-Za-z0-9]{6,}/g],
+  ["an AI provider key", /(?<![A-Za-z0-9-])sk-(?:ant|proj|or|svcacct|admin|lf)-[\w-]{16,}/g],
+  ["an AI provider key", /(?<![A-Za-z0-9-])sk-([A-Za-z0-9]{32,})/g, (m) => /\d/.test(m[1])],
+  ["an AI provider key", /(?<![A-Za-z0-9-])sk-([\w-]{20,})/g, (m) => /\d/.test(m[1]) && /[a-z]/.test(m[1]) && /[A-Z]/.test(m[1])],
+  ["a provider key", /(?<![A-Za-z0-9])sk_([A-Za-z0-9]{32,})/g, (m) => /\d/.test(m[1])],
+  ["an AWS key", /(?<![A-Za-z0-9])A(?:KIA|SIA|BIA|CCA)[0-9A-Z]{16}(?![A-Za-z0-9])/g],
+  ["a GitHub key", /(?<![A-Za-z0-9])(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,})/g],
+  ["a GitLab key", /(?<![A-Za-z0-9])gl(?:pat|dt|rt|ft|soat|cbt|ptt|agent|imt|oas|ffct)-[\w-]{16,}/g],
+  ["a Slack key", /(?<![A-Za-z0-9])xox[a-z]-[\w-]{10,}/g],
+  ["a Slack key", /(?<![A-Za-z0-9])(?:xox[a-z]|xapp)[-.][\w.-]{10,}/g, (m) => /\d/.test(m[0])],
+  ["a private Slack webhook", /hooks\.slack(?:-gov)?\.com\/(?:services|workflows|triggers)\/[\w/-]{20,}/g],
+  ["a private Discord webhook", /discord(?:app)?\.com\/api\/webhooks\/\d{10,}\/[\w-]{20,}/g],
+  ["a SendGrid key", /(?<![A-Za-z0-9])SG\.[\w-]{16,}\.[\w-]{16,}/g],
+  ["a Shopify key", /(?<![A-Za-z0-9])shp(?:at|ca|pa|ss)_[A-Za-z0-9]{16,}/g],
+  ["an npm key", /(?<![A-Za-z0-9])npm_[A-Za-z0-9]{30,}/g],
+  ["a Google access key", /(?<![A-Za-z0-9])ya29\.[\w-]{20,}/g],
+  ["a webhook signing key", /(?<![A-Za-z0-9])whsec_[A-Za-z0-9+/=]{16,}/g],
+  ["a Mailgun key", /(?<![A-Za-z0-9-])key-[0-9a-f]{32}(?![0-9a-f])/g],
+  ["a Mailchimp key", /(?<![A-Za-z0-9])[0-9a-f]{32}-us\d{1,2}(?!\d)/g],
+  ["a private Klaviyo key", /(?<![A-Za-z0-9])pk_[0-9a-f]{34}(?![0-9a-z])/g],
+  ["a Telegram bot key", /(?<!\d)\d{8,10}:AA[\w-]{33}(?![\w-])/g],
+  // No further condition: a key can be letters only, and no word starts like this.
+  ["a provider key", /(?<![A-Za-z0-9])(?:hf_|ntn_|lin_api_|sb_secret_|sbp_|dop_v1_|sq0atp-|sq0csp-|GOCSPX-|figd_|PMAK-|gsk_|r8_|xai-|pplx-|pscale_tkn_)[\w-]{20,}/g],
+  ["a provider key", /(?<![A-Za-z0-9])api_org_[A-Za-z0-9]{30,}/g],
+  // More prefixes that the public lists of secret scanners name (GitHub, gitleaks), without the makers above.
+  ["a provider key", new RegExp(`(?<![A-Za-z0-9])(?:${[
+    "lin_oauth_",
+    "do[or]_v1_",
+    "pscale_(?:pw|oauth)_",
+    "xkeysib-",
+    "xsmtpsib-",
+    "glsa_",
+    "glc_",
+    "hv[sbr]\\.",
+    "NR(?:AK|II|AA|RA)-",
+    "pypi-",
+    "rubygems_",
+    "sntry[su]_",
+    "tfp_",
+    "pcsk_",
+    "lsv2_(?:pt|sk)_",
+    "tvly-",
+    "apify_api_",
+    "FLWSECK(?:_TEST)?-",
+    "duffel_(?:live|test)_",
+    "shippo_(?:live|test)_",
+    "dp\\.(?:pt|st|ct|sa|scim|audit)\\.",
+    "mlsn\\.",
+    "cal_(?:live|test)_",
+    "dt0c01\\.",
+    "HRKU-",
+    "CLOJARS_",
+    "rdme_",
+    "ops_eyJ",
+    "AGE-SECRET-KEY-1"
+  ].join("|")})([\\w.=-]{20,})`, "g"), (m) => looksRandom(m[1])],
+  ["a provider key", /(?<![A-Za-z0-9])(?:pat[A-Za-z0-9]{14}\.[0-9a-f]{64}|SK[0-9a-f]{32}|secret_[A-Za-z0-9]{43}|pk_\d{5,}_[A-Z0-9]{32}|fc-[0-9a-f]{32}|pul-[0-9a-f]{40}|p8e-[0-9a-z]{32}|1000\.[0-9a-f]{32}\.[0-9a-f]{32}|v1\.0-[0-9a-f]{24}-[0-9a-f]{100,})(?![A-Za-z0-9])/g],
+  ["a provider key", /(?<![0-9a-f])[0-9a-f]{32}-[0-9a-f]{8}-[0-9a-f]{8}(?![0-9a-f-])/g],
+  // Mailgun, the new form
+  ["a provider key", /(?<![A-Za-z0-9])re_[A-Za-z0-9]{6,20}_([A-Za-z0-9]{18,})/g, (m) => looksRandom(m[1])],
+  // Resend
+  ["a provider key", /\.atlasv1\.[\w=-]{40,}|\dQ~[\w~.-]{31,34}(?![\w~.-])|(?<!\d)[12]\/\d{13,20}(?:\/\d{13,20})?:[0-9a-f]{32}/g],
+  // Terraform, Azure, Asana
+  ["a bot key", /(?<![\w-])[MNO][\w-]{23,27}\.[\w-]{6}\.([\w-]{27,40})(?![\w-])/g, (m) => looksRandom(m[1])],
+  // Discord
+  // A prefix of letters only can also stand inside a font. There it follows a + or a /, so that is left out.
+  ["a provider key", /(?<![A-Za-z0-9+/])(?:dapi[0-9a-f]{32}|ATBB[A-Za-z0-9]{32}|LTAI[A-Za-z0-9]{20}|EZ[AT]K[A-Za-z0-9]{54}|AKCp[A-Za-z0-9]{60,}|ATATT3[\w=-]{100,}|ABSK[A-Za-z0-9+/]{100,}|sl\.B[\w-]{100,}|AAAA[\w-]{7}:[\w-]{100,})(?![A-Za-z0-9+/])/g],
+  ["a Square access key", /(?<![A-Za-z0-9+/])EAAA([\w-]{56,})(?![A-Za-z0-9+/=])/g, (m) => looksRandom(m[1]) && !m[1].includes("AAAA")],
+  ["a Meta access key", /(?<![A-Za-z0-9+/])EAA([A-Za-z0-9]{60,})(?![A-Za-z0-9+/=])/g, (m) => looksRandom(m[1]) && !m[1].includes("AAAA")],
+  ["a Meta app key", /(?:(?<![\w|-])\d{12,20}|\baccess_token["'\\]{0,3}\s?[=:]\s?["'\\]{0,2}\d{5,20})(?:\||%7C)[\w-]{20,}/gi],
+  ["a Grafana key", /(?<![\w+/-])eyJrIjoi[\w+/-]{20,}/g],
+  ["a signed Azure address", /[?&]sig=[^&\s"'`<>]{40,}/g],
+  ["a HubSpot key", /(?<![A-Za-z0-9])pat-(?:na|eu|ap)\d-[0-9a-f-]{30,}/g]
+];
+var ENCODED_JSON = /(?<![\w+/-])ey[JA][\w+/\n-]{17,}/g;
+var parses = (t) => {
+  try {
+    JSON.parse(t);
+    return true;
+  } catch {
+    return false;
+  }
+};
+var isJson = (t) => /^\s*[{[]\s*["{[\d]/.test(t) && !/[\0-\x08\x0e-\x1f]/.test(t.slice(0, 2e3));
+function openEncoded(run) {
+  const whole = decode64(run.replace(/\n/g, ""));
+  if (parses(whole)) return [whole];
+  const texts = [];
+  for (const part of run.split(/\n(?=ey[JA])/)) {
+    if (part.length < 20) continue;
+    let text = decode64(part.replace(/\n/g, ""));
+    const starts = /^\{\s*"/.test(text) && printable(text.slice(0, 12));
+    if (!starts && !isJson(text)) continue;
+    if (!parses(text)) {
+      const first = decode64(part.split("\n", 1)[0]);
+      if (parses(first)) text = first;
+      else if (starts) return null;
+    }
+    texts.push(text);
+  }
+  return texts;
+}
+var LOGIN_CLAIM = /"(?:alg|exp|iat|sub|aud|iss|jti)"\s{0,9}:/;
+function findShape(text, { glued = false } = {}) {
+  for (const [what, pattern, check2] of SHAPES) {
+    for (const m of text.matchAll(pattern)) if (!check2 || check2(m, glued)) return { what, at: m.index };
+  }
+  return null;
+}
+function looksRandom(v) {
+  if (!hasBoth(v)) return false;
+  const letters = v.match(/[A-Z]?[a-z]+|[A-Z]+/g) ?? [];
+  const average = letters.reduce((n, w) => n + w.length, 0) / letters.length;
+  const separators = (v.match(/[^A-Za-z0-9]+/g) ?? []).length;
+  const numbers = (v.match(/\d+/g) ?? []).length;
+  return average < 3 || numbers > separators + 1 || letters.some((w) => w.length >= 5 && !/[aeiouy]/i.test(w));
+}
+var NAME = new RegExp(`(${[
+  "token(?:[-_ ]?id)?",
+  "jwt",
+  "bearer",
+  "secret(?:[-_ ]?access)?(?:[-_ ]?key)?",
+  "(?:api|access|private|signing|encryption|auth|service|consumer|master|admin|license|app|account|subscription|session)[-_ ]?key",
+  "passw(?:or)?[dt]",
+  "pwd",
+  "passphrase",
+  "pass[-_ ]?code",
+  "(?:(?<![A-Za-z])|admin|user|login|master|db|site)p(?:ass|w)(?![A-Za-z])",
+  "credentials?",
+  "authorization",
+  "hmac",
+  "signature",
+  "(?:(?<![A-Za-z])|basic[-_ ]?)auth",
+  "(?<=[A-Za-z0-9]-)key",
+  // x-functions-key
+  "cookies?",
+  "sess(?:ion)?[-_ ]?id",
+  "session",
+  "(?<![A-Za-z])sid"
+].join("|")})(?:(?:s|[-_ ]?(?:id|v?\\d{1,3}|value|val|string|str|live|prod|production|test|dev|staging|default|raw|plain|env|header|hash))(?![A-Za-z0-9]))?`, "gi");
+var WORD_KEY = /^(?:sort|order|translation|i18n|lang|locale|cache|primary|foreign|partition|shard|row|column|item|list|group|data|index|object|query|field|menu|surrogate)-key$/i;
+var kindOf = (name) => /^p(?:ass|w)|p(?:ass|w)$/i.test(name) ? "password" : /^(?:cookie|sess(?:ion)?(?![-_ ]?key)|sid)/i.test(name) ? "session" : "key";
+var withoutPlaceholders = (v) => v.replace(/\{\{\s*[A-Za-z_]\w*\.[\w.]+\s*\}\}/g, " ").replace(/\$\{([^}`]{0,300})\}/g, (_, code) => ` ${(code.match(/"[^"]*"|'[^']*'/g) ?? []).map((t) => t.slice(1, -1)).join(" ")} `);
+var COOKIE_SETTING = /^(?:path|domain|max-age|expires|samesite|secure|httponly|priority|partitioned)\b/i;
+var isMixed = (v) => {
+  const runs = v.match(/[A-Z]?[a-z]+|[A-Z]+/g) ?? [];
+  return /^[A-Za-z]{24,}$/.test(v) && v.length / runs.length < 3;
+};
+function couldBeKey(value, kind) {
+  const text = withoutPlaceholders(value).trim();
+  if (kind === "session") {
+    return text.split(/;\s*/).filter((part) => !COOKIE_SETTING.test(part)).some((part) => {
+      const v = part.replace(/^[\w.$-]{1,80}=/, "");
+      return v.length >= 16 && looksRandom(v);
+    });
+  }
+  if (kind === "password" && APP_PASSWORD.test(text)) return true;
+  if (kind === "password" && text.length >= 6 && !/\s/.test(text) && (hasBoth(text) || /^\d+$/.test(text) || text.length >= 8 && /[A-Za-z].*[!@$%^&*]/.test(text))) return true;
+  const words = text.split(/\s+/).map((w) => w.replace(/^[("'[<]+|[)"'\],.;:>]+$/g, ""));
+  if (kind === "word key") return words.some((w) => w.length >= 12 && looksRandom(w) || isMixed(w));
+  return words.some((w) => w.length >= 20 && hasBoth(w) || w.length >= 12 && looksRandom(w) || /^[A-Za-z]{24,}$/.test(w) || /^\d{16,}$/.test(w));
+}
+function couldBeBareKey(value, kind, nextChar) {
+  if (/[([]/.test(nextChar)) return false;
+  const v = value.replace(/[.,;:!?)]+$/, (end) => end.startsWith("!") ? "!" : "");
+  const path = v.split(".");
+  if (path.length > 1 && path.every((p2) => /^[A-Za-z_$][\w$]*$/.test(p2))) return path.some((p2) => p2.length >= 20 && looksRandom(p2));
+  if (kind === "password" && v.length >= 6 && hasBoth(v) && (v.match(/\d/g).length >= 3 || /[!@#]/.test(v))) return true;
+  if (kind !== "session" && kind !== "word key" && v.length >= 20 && hasBoth(v) && /^[\w]+(?:-[\w]+){2,}$/.test(v)) return true;
+  return v.length >= 16 && looksRandom(v);
+}
+var NAME_WORD = /^(?:access|refresh|auth|authorization|api|id|csrf|xsrf|jwt|oauth|bearer|token|key|password|passwd|pwd|pass|secret|credentials?|client|user|username|login|session|cookie|new|old|current|confirm|confirmation|repeat|reset|forgot|show|hide|toggle|name|field|input|form|label|error|text|hidden|x|value|type|hash|email|storage|private|public|v|\d{1,2})$/;
+var PLAIN_VALUE = new RegExp(`^(?:${[
+  "string|number|boolean|object|function|undefined|null|symbol|bigint|integer",
+  // types
+  "on|off|text|hidden|required|optional|disabled|enabled|include|same-origin|omit|header|query|body|basic|digest|one-time-code",
+  // settings
+  "invalid|missing|incorrect|wrong|expired|empty|weak|medium|strong|short|mismatch|match(?:es)?|valid|visible|loading|passed|failed|success"
+  // states
+].join("|")})[.!:*]?$`, "i");
+var FOR_THE_VISITOR = /(?:errors?|messages?|labels?|placeholders?|titles?|hints?|texts?|i18n|types?|rules|fields?|classes|classnames?|selectors?|icons?)\s?(?:\.|\[\s?["'`])$/i;
+var PARSER_TOKEN = /^(?:(?:prev|previous|next|current|first|last|start|end|new|old) )?token(?: value| type)?$/;
+function isChosenWord(value, kind, before, name, isCompared) {
+  const v = withoutPlaceholders(value).trim();
+  if (v.length < 6 || /\s/.test(v)) return false;
+  if (/[^\x20-\x7e]/.test(v) || PLAIN_VALUE.test(v)) return false;
+  if (/^(?:[#./<[%]|https?:|input\b|\^|\\)/.test(v)) return false;
+  if (/^(?:your|insert|enter|paste|replace|example|placeholder)(?![a-z])/i.test(v) || /^([^\d])\1+$/.test(v)) return false;
+  if (kind !== "password" && !/^[\w+/=.~:%@!#$&*^-]+$/.test(v)) return false;
+  if (/^[A-Za-z]+$/.test(v) && FOR_THE_VISITOR.test(before)) return false;
+  if (isCompared && PARSER_TOKEN.test(name) && /^(?:[A-Za-z]+|--[a-z-]+)$/.test(v)) return false;
+  if (/ id$/.test(name) || /\.{3}|…|x{3}$/i.test(v)) return false;
+  const words = wordsOf(v).split(" ");
+  if (/^[A-Za-z][A-Za-z_-]*$/.test(v) && (` ${name}`.endsWith(` ${words.join(" ")}`) || words.length > 3 && ` ${name}`.endsWith(` ${words.slice(-3).join(" ")}`))) return false;
+  return !(/^[A-Za-z][\w.:*-]*$/.test(v) && words.every((w) => NAME_WORD.test(w)));
+}
+var Q = "[\"'`]";
+var SEP = "\\s{0,40}\\]?\\s{0,40}(?:[!+|?&]{0,2}={1,3}>?|:=?)\\s{0,40}";
+var ATTRIBUTES = `(?:[\\w:-]{1,40}=["'][^"']{0,200}["']\\s{1,9}){0,4}`;
+var sticky = (source) => new RegExp(source, "iy");
+var QUOTED = [
+  sticky(`${Q}?${SEP}(?:[\\[(]\\s{0,9}){0,3}(${Q})`),
+  // apiKey: "…", ["token"] = "…", === "…"
+  sticky(`${Q}?${SEP}[^,;\\n{}"'\`]{0,80}?(?:\\|\\||\\?\\??|=>|:)\\s{0,9}\\(?\\s{0,9}(${Q})`),
+  // token = window.t || "…", = x ? "…", = () => "…"
+  sticky(`\\s{0,9}\\([^()]{0,80}\\)\\s{0,9}(?:=>\\s{0,9})?\\{?\\s{0,9}(?:return\\b\\s{0,9})?\\(?(${Q})`),
+  // getToken() { return "…"
+  sticky(`["']\\s{1,9}${ATTRIBUTES}(?:content|value)\\s{0,3}=\\s{0,3}(["'])`),
+  // name="token" value="…"
+  sticky(`${Q}?\\s{0,9}[:,]\\s{0,9}\\{[^{}"'\`]{0,40}["']?(?:value|val|default|content|data|key|prod|live|test)["']?\\s{0,9}:\\s{0,9}(${Q})`),
+  // token: {value: "…"}
+  sticky(`${Q}\\s{0,9},\\s{0,9}["']?(?:value|val|content)["']?\\s{0,9}:\\s{0,9}(${Q})`),
+  // {name: "token", value: "…"}
+  sticky(`\\s?:?\\s?(?:</[a-z]+>\\s{0,9}){1,3}<input\\b[^<>]{0,300}?\\svalue=(["'])`),
+  // <label>API key</label><input value="…"
+  sticky(`[?!:. ]{0,3}${Q}\\s{0,9}\\)\\s{0,9}[!=]={1,2}\\s{0,9}(${Q})`),
+  // prompt("Password?") === "…"
+  sticky(`\\s{0,9}\\)\\s{0,9}\\{\\s{0,9}case\\s{0,9}(${Q})`)
+  // switch (password) { case "…"
+];
+var DIRECT = sticky(`(?:(?:[-_ ]?(?:input|field|box|el|element))?["'\`\\])\\s]{0,6}(?:\\[\\d\\])?(?:\\.(?:value|current|val\\(\\)|trim\\(\\)|to(?:Lower|Upper)Case\\(\\)|toString\\(\\))){1,4})?${Q}?${SEP}(?:[\\[(]\\s{0,9}){0,3}(${Q})`);
+var TURNED_ROUND = /(["'`])([^"'`\s]{6,200})\1\s{0,3}[!=]={1,2}\s{0,3}[\w$.]{0,60}$/;
+var AFTER_COMMA = sticky(`${Q}\\s{0,9},\\s{0,9}(${Q})`);
+var NEARBY = sticky(`(?![A-Za-z0-9])([^,;\\n{}]{0,80}?)(${Q})([^"'\`\\s]{16,400})\\2`);
+var BARE = sticky(`["']?\\s{0,3}(?:={1,3}|:=?|->|\u2192|\\bis\\b)\\s{0,3}([A-Za-z0-9_+/=~.@#!$-]{6,400})`);
+var BARE_ATTRIBUTE = sticky(`["']?\\s{1,9}(?:content|value)=([^\\s"'\`<>]{6,400})`);
+var NEXT_CELL = sticky("\\s{0,3}:?\\s{0,3}(?:</?[a-z][^<>]{0,200}>\\s{0,9}){1,6}([\\w+/=.-]{16,400})");
+var IN_TAG = sticky("\\s?>\\s{0,9}([^<>\\s\"'`]{6,400})\\s{0,9}<");
+var IN_PATH = sticky("/([A-Za-z0-9_-]{20,400})(?![\\w-]*\\.[a-z])");
+var IN_QUERY = sticky("=([^&#\\s\"'`<>\\\\)]{6,1000})");
+var IN_COMMENT = sticky("(?![A-Za-z0-9])[^\\n]{0,60}?(?:\\bis\\b|[:=(]|\\s-|->)\\s{0,3}[\"'`]?(?!//|\\d{4}-\\d\\d-\\d\\d)([^\\s\"'`<>]{6,400})");
+var VALUE_FIRST = new RegExp(`(?:content|value)\\s{0,3}=\\s{0,3}(["'])([^"']{6,400})\\1\\s{1,9}${ATTRIBUTES}(?:name|id|property|itemprop)=["']([^"']{1,60})["']`, "gi");
+var PAIR_VALUE_FIRST = new RegExp(`\\bvalue["']?\\s{0,3}:\\s{0,3}(${Q})([^"'\`]{6,400})\\1\\s{0,3},\\s{0,3}["']?(?:name|key|id)["']?\\s{0,3}:\\s{0,3}${Q}([^"'\`]{1,60})${Q}`, "gi");
+var KEY_NAME = new RegExp(`(?<![\\w$-])((?:const|let|var)\\s{1,9})?([\\w$-]{0,40}key)${Q}?${SEP}(${Q})`, "gi");
+var IN_HEADERS = /\bheaders?["']?\s{0,9}[:=]\s{0,9}\{[^{}]{0,400}$/i;
+var MAKER = /stripe|openai|anthropic|claude|gemini|google|twilio|sendgrid|mailgun|mailchimp|ghl|highlevel|leadconnector|aws|azure|hubspot|airtable|notion|slack|zapier|paypal|square|shopify|supabase|elevenlabs|retell|vapi|server|prod|live/i;
+var wordsOf = (name) => (name.match(/[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+/g) ?? []).join(" ").toLowerCase();
+var PUBLIC_BY_DESIGN = [
+  [/(?:^| )site ?key$/, /^(?:6L[\w-]{38}|0x4[\w-]{18,24}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/],
+  // reCAPTCHA, Turnstile, hCaptcha
+  [/(?:^| )publishable key$/, /^(?:pk_(?:live|test)_|sb_publishable_)\w+$/],
+  [/^(?!.*(?:secret|private|passw))/, /^pk_(?:live|test)_[A-Za-z0-9]{16,}$/],
+  // Stripe, under a plain name
+  [/(?:^|(?<!next|nuxt|expo|vite|react app) )pub(?:lic)? ?key$/, /^/],
+  // NEXT_PUBLIC_… is a prefix, not a promise
+  [/(?:^| )search only(?: api| access)? key$/, /^/],
+  [/(?:^| )(?:google ?|g)?maps? /, /^AIza[\w-]{35}$/]
+];
+var isPublic = (name, value) => PUBLIC_BY_DESIGN.some(([words, shape]) => words.test(wordsOf(name)) && shape.test(value.trim()));
+var matchAt = (pattern, text, at) => {
+  pattern.lastIndex = at;
+  return pattern.exec(text);
+};
+var valueFrom = (text, start, quote) => {
+  const part = text.slice(start, start + 2e3);
+  const end = part.indexOf(quote);
+  const value = end === -1 ? part : part.slice(0, end);
+  if (/^\s*(?:\+\s|[,;)\]}])|^\s+\+|^\+[^]*\+$/.test(value)) return "";
+  return quote === "`" && end !== -1 ? value : value.split("\n")[0];
+};
+function commentRanges(text) {
+  const ranges = [];
+  for (let to = text.indexOf("*/"), last = 0; to !== -1; last = to + 2, to = text.indexOf("*/", last)) {
+    const opening = text.slice(last, to).lastIndexOf("/*");
+    const from = last + opening;
+    if (opening !== -1 && !/[*\\"'`]/.test(text[from - 1] ?? "")) ranges.push([from, to]);
+  }
+  for (let from = text.indexOf("<!--"); from !== -1; ) {
+    if (/["'`]/.test(text[from + 4] ?? "")) {
+      from = text.indexOf("<!--", from + 4);
+      continue;
+    }
+    const end = text.indexOf("-->", from + 4);
+    ranges.push([from, end === -1 ? text.length : end]);
+    from = end === -1 ? -1 : text.indexOf("<!--", end);
+  }
+  for (const m of text.matchAll(/(?<![^\s;{}),>])\/\/(?:(?!<\/script)[^\n]){0,3000}/gi)) ranges.push([m.index, m.index + m[0].length]);
+  return ranges.sort((a, b) => a[0] - b[0]);
+}
+var NOT_STRICT = /^(?:cookie|sess|sid|signature|hmac|basic|auth$|key$)/i;
+var isOtherName = (name, before) => /gtm_$/i.test(before) || /^key$/i.test(name) && /^(?:data-|aria-|--)/i.test(before);
+var kindAt = (name, before) => /^keys?\b/i.test(name) && WORD_KEY.test(`${before}key`) ? "word key" : kindOf(name);
+function wordBefore(text, at) {
+  let from = at;
+  while (from > 0 && at - from < 40 && /[\w$-]/.test(text[from - 1])) from -= 1;
+  return text.slice(from, at);
+}
+function namedValueAt(text, name, start, end, inComment) {
+  const before = wordBefore(text, start);
+  const kind = kindAt(name, before);
+  const whole = before + text.slice(start, end);
+  if (isOtherName(name, before)) return false;
+  const isKey = (value) => couldBeKey(value, kind) && !isPublic(whole, value) && !(name.toLowerCase() === "signature" && /^https?:\/\//.test(value));
+  for (const pattern of QUOTED) {
+    const m = matchAt(pattern, text, end);
+    if (m && isKey(valueFrom(text, pattern.lastIndex, m[1]))) return true;
+  }
+  if (!inComment && !NOT_STRICT.test(name)) {
+    const ahead = text.slice(Math.max(0, start - before.length - 20), start - before.length);
+    const isWord = (value, isCompared) => isChosenWord(value, kind, ahead, wordsOf(whole), isCompared) && !isPublic(whole, value);
+    const direct = matchAt(DIRECT, text, end);
+    if (direct && isWord(valueFrom(text, DIRECT.lastIndex, direct[1]), /[!=]=/.test(direct[0]))) return true;
+    const turned = TURNED_ROUND.exec(text.slice(Math.max(0, start - 280), start));
+    if (turned && isWord(turned[2], true)) return true;
+  }
+  const comma = matchAt(AFTER_COMMA, text, end);
+  if (comma) {
+    const value = valueFrom(text, AFTER_COMMA.lastIndex, comma[1]);
+    const isCall = /\(\s*["'`]$/.test(text.slice(Math.max(0, start - before.length - 12), start - before.length));
+    if (isCall ? isKey(value) : value.length >= 16 && looksRandom(value) && !isPublic(whole, value)) return true;
+  }
+  const near = matchAt(NEARBY, text, end);
+  if (near && !/^["'`]\s+[\w:-]+=|<\/?[a-z!]/i.test(near[1]) && /^[\w+/=.~:%@!#$-]+$/.test(near[3]) && looksRandom(near[3]) && !isPublic(whole, near[3])) return true;
+  const query = /[?&]$/.test(text.slice(Math.max(0, start - before.length - 1), start - before.length)) && matchAt(IN_QUERY, text, end);
+  if (query && isKey(query[1])) return true;
+  const isSignature = name.toLowerCase() === "signature";
+  const bare2 = matchAt(BARE, text, end);
+  if (bare2 && !isSignature && couldBeBareKey(bare2[1], kind, text[BARE.lastIndex] ?? "") && !isPublic(whole, bare2[1])) return true;
+  const tag = matchAt(IN_TAG, text, end);
+  if (tag && isKey(tag[1])) return true;
+  const path = matchAt(IN_PATH, text, end);
+  if (path && looksRandom(path[1])) return true;
+  const attribute = matchAt(BARE_ATTRIBUTE, text, end);
+  if (attribute && isKey(attribute[1])) return true;
+  const cell = matchAt(NEXT_CELL, text, end);
+  if (cell && kind !== "session" && looksRandom(cell[1]) && !/^\.|\.$/.test(cell[1])) return true;
+  if (!inComment || isSignature) return false;
+  const said = matchAt(IN_COMMENT, text, end);
+  if (said && isKey(said[1].split(/[([{]/)[0])) return true;
+  const [from, to] = inComment;
+  inComment.hasLongRun ??= /[\w+/=-]{16}/.test(text.slice(from, to));
+  if (!inComment.hasLongRun) return false;
+  const around = text.slice(Math.max(from, start - 120), Math.min(to, end + 120)).replace(/\bhttps?:\/\/[^\s"'`<>]+/g, "");
+  return kind !== "session" && (around.match(/(?<![\w+/=.-])[A-Za-z0-9_+/=-]{16,400}(?![\w.]*\.[a-z])/g) ?? []).some((v) => looksRandom(v) && !/^\d{4}-\d\d-\d\d/.test(v));
+}
+function findNamed(text, { quotedOnly = false } = {}) {
+  const what = "a value beside a name that says it is a key";
+  const comments = quotedOnly ? [] : commentRanges(text);
+  let c = 0;
+  for (const m of text.matchAll(NAME)) {
+    const end = m.index + m[0].length;
+    if (quotedOnly) {
+      const q5 = matchAt(QUOTED[0], text, end);
+      const value = q5 && valueFrom(text, QUOTED[0].lastIndex, q5[1]);
+      const before = wordBefore(text, m.index);
+      const whole = before + m[0];
+      if (q5 && !isOtherName(m[1], before) && couldBeKey(value, kindAt(m[1], before)) && !isPublic(whole, value)) return { what, at: m.index };
+      continue;
+    }
+    while (c < comments.length && comments[c][1] < m.index) c += 1;
+    if (namedValueAt(text, m[1], m.index, end, c < comments.length && comments[c][0] <= m.index ? comments[c] : null)) return { what, at: m.index };
+  }
+  for (const m of text.matchAll(KEY_NAME)) {
+    const value = valueFrom(text, m.index + m[0].length, m[3]);
+    if (IN_HEADERS.test(text.slice(Math.max(0, m.index - 450), m.index)) && couldBeKey(value, WORD_KEY.test(m[2]) ? "word key" : "key") && !isPublic(m[2], value)) return { what, at: m.index };
+    if ((m[1] || MAKER.test(m[2])) && value.length >= 20 && !/\s/.test(value) && looksRandom(value) && !isPublic(m[2], value) && !/^pk_(?:live|test)_/.test(value)) return { what, at: m.index };
+  }
+  for (const m of quotedOnly ? [] : [...text.matchAll(VALUE_FIRST), ...text.matchAll(PAIR_VALUE_FIRST)]) {
+    const [name] = m[3].match(NAME) ?? [];
+    if (name && couldBeKey(m[2], kindOf(name)) && !isPublic(m[3], m[2])) return { what, at: m.index };
+  }
+  return null;
+}
+var ENTITIES = { quot: '"', apos: "'", amp: "&", lt: "<", gt: ">", nbsp: " ", colon: ":", equals: "=", period: ".", lowbar: "_", hyphen: "-", dash: "-", sol: "/", plus: "+", comma: "," };
+var char = (code, whole) => code > 0 && code <= 1114111 ? String.fromCodePoint(code) : whole;
+var unescapeOnce = (t) => t.replace(/&#(?:x([0-9a-f]{1,6})|(\d{1,7}));?/gi, (whole, hex3, dec) => char(hex3 ? parseInt(hex3, 16) : Number(dec), whole)).replace(/&([a-z]{2,6});/gi, (whole, name) => ENTITIES[name.toLowerCase()] ?? whole).replace(/\\u\{([0-9a-f]{1,6})\}|\\u([0-9a-f]{4})|\\x([0-9a-f]{2})/gi, (whole, a, b, c) => char(parseInt(a ?? b ?? c, 16), whole)).replace(/\\\r?\n/g, "").replace(/\\([nrt])/g, "\n").replace(/\\([01][0-7]{2})/g, (_, oct) => String.fromCharCode(parseInt(oct, 8))).replace(/\\(["'`/])/g, "$1").replace(/%([2-7][0-9a-f])/gi, (_, hex3) => String.fromCharCode(parseInt(hex3, 16))).replace(/[\u200b-\u200d\ufeff\u00ad]/g, "");
+var NOTE = "(?:/\\*[^*]{0,300}\\*/|//[^\\n]{0,300}\\n)";
+var PLUS = new RegExp(`${Q}[\\s)]{0,9}(?:${NOTE}\\s{0,9}){0,3}\\+[\\s(]{0,9}(?:${NOTE}\\s{0,9}){0,3}${Q}`, "g");
+function untangle(text) {
+  let t = text;
+  for (let i = 0; i < 3; i += 1) {
+    const u = unescapeOnce(t);
+    if (u === t) break;
+    t = u;
+  }
+  return t.replace(/[^\S\n]+/g, " ").replace(/ ?\n[ \n]*/g, "\n").replace(PLUS, "").replace(/["'`]\.concat\(\s?["'`]/g, "").replace(/["'`]\s?;?\s?[\w$.]{1,40}\s?\+=\s?["'`]/g, "").replace(/\$\{\s?(["'])([^"'`]{0,2000})\1\s?\}/g, "$2").replace(
+    /\[([^[\]]{0,20000})\]\s?\.\s?join(?:\(\s?(["'`])([^"'`]{0,3})\2\s?\)|``)/g,
+    (_, list3, _q, between = "") => `"${[...list3.matchAll(/(["'`])([^"'`]*)\1/g)].map((m) => m[2]).join(between)}"`
+  );
+}
+var DATA_ADDRESS = /data:([a-z0-9.+/-]{0,120})(?:;[^;,"'\s]{1,80}){0,5};base64,/gi;
+var DATA = /(?:[A-Za-z0-9+/]{40,}\s{0,9}\n\s{0,40})*[A-Za-z0-9+/]*={0,2}/y;
+function takeData(text) {
+  let rest = "";
+  let last = 0;
+  const data2 = [];
+  for (const m of text.matchAll(DATA_ADDRESS)) {
+    const from = m.index + m[0].length;
+    if (m.index < last) continue;
+    const [encoded] = matchAt(DATA, text, from);
+    const next = text[from + encoded.length] ?? "";
+    if (!/^[\s"'`)<>&\\;,]?$/.test(next) || /(?:key|token|secret|passw(?:or)?d|pwd|auth|jwt|bearer|session|cookie)=*$/i.test(encoded)) continue;
+    rest += `${text.slice(last, m.index)}data:`;
+    last = from + encoded.length;
+    data2.push({ isText: /^$|text|json|script|xml|svg|html/i.test(m[1]), content: decode64(encoded) });
+  }
+  return { rest: rest + text.slice(last), data: data2 };
+}
+var CLOUDFLARE_BEACON = /data-cf-beacon\s{0,3}=\s{0,3}(["'])\s{0,3}\{[^<>]{0,800}?\}\s{0,3}\1/gi;
+var withoutKnownIds = (t) => t.replace(SIGNED_STORAGE_URL, "https:").replace(CLOUDFLARE_BEACON, (beacon) => beacon.replace(/"token"\s{0,3}:\s{0,3}"[0-9a-f]{32}"/, '""'));
+var UUID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
+var WEB3_FORM = /<form\b[^>]{0,1000}\baction=["']https:\/\/api\.web3forms\.com\/submit\/?["'][^>]{0,1000}>[^]{0,20000}?<\/form>/gi;
+var WEB3_KEY = new RegExp(`(<input\\b(?=[^>]{0,500}\\bname=["']access_key["'])[^>]{0,500}?\\bvalue=["'])(${UUID})(?=["'])`, "gi");
+var WEB3_CALL = /\bfetch\(\s{0,9}["'`]https:\/\/api\.web3forms\.com\/submit\/?["'`]/;
+var WEB3_FIELD = new RegExp(`((?<![\\w$-])access_key\\\\?${Q}?\\s{0,9}[:=,]\\s{0,9}\\\\?${Q})(${UUID})(?=\\\\?${Q})`, "gi");
+var GOOGLE_AI = /\b(?:generativelanguage|aiplatform)\.googleapis\.com|@google\/(?:generative-ai|genai)|GoogleGenerativeAI|GoogleGenAI|\bgemini-/i;
+var FIREBASE_KEY = /((?<![\w$.-])apiKey[\\"']{0,3}\s{0,9}:\s{0,9}\\?["'`])AIza[\w-]{35}(?=\\?["'`])/g;
+var field = (name, value) => new RegExp(`(?<![\\w$.-])${name}[\\\\"']{0,3}\\s{0,9}:\\s{0,9}${value}`);
+var AUTH_DOMAIN = field("authDomain", `\\\\?${Q}[\\w.-]{1,100}\\.firebaseapp\\.com\\\\?${Q}`);
+var PROJECT_ID = field("projectId", `\\\\?${Q}[\\w-]{1,100}\\\\?${Q}`);
+var APP_OR_SENDER = field("(?:appId|messagingSenderId)", "");
+var isFirebase = (object3) => AUTH_DOMAIN.test(object3) || PROJECT_ID.test(object3) && APP_OR_SENDER.test(object3);
+function withoutPublic(text) {
+  const web3Keys = new Set([...text.matchAll(WEB3_KEY), ...text.matchAll(WEB3_FIELD)].map((m) => m[2].toLowerCase()));
+  let t = text.replace(/(?<![\w-])pk\.(eyJ[\w-]{10,300})\.[\w-]{10,60}(?![\w-])/g, (whole, payload) => {
+    try {
+      const p2 = JSON.parse(decode64(payload));
+      return typeof p2.u === "string" && /^c[a-z0-9]{8,40}$/.test(p2.a) ? "" : whole;
+    } catch {
+      return whole;
+    }
+  });
+  if (!GOOGLE_AI.test(text)) t = t.replace(FIREBASE_KEY, (whole, field2, at, all) => {
+    const before = all.slice(Math.max(0, at - 1500), at);
+    const start = before.slice(before.lastIndexOf("{"));
+    const rest = all.slice(at, at + 1500);
+    const end = rest.indexOf("}");
+    return start.startsWith("{") && !start.includes("}") && end !== -1 && isFirebase(start + rest.slice(0, end)) ? field2 : whole;
+  });
+  t = t.replace(WEB3_FORM, (form) => form.replace(WEB3_KEY, "$1"));
+  if (web3Keys.size === 1 && WEB3_CALL.test(text)) t = t.replace(WEB3_KEY, "$1").replace(WEB3_FIELD, "$1");
+  return t;
+}
+function scan(given, depth) {
+  const text = withoutPublic(given);
+  const lineOf3 = (source, hit) => hit && { ...hit, line: source.slice(0, hit.at).split("\n").length };
+  const plain2 = takeData(text);
+  const direct = lineOf3(text, findShape(text)) ?? lineOf3(plain2.rest, findShape(plain2.rest) ?? findNamed(withoutKnownIds(plain2.rest)));
+  if (direct) return direct;
+  const read = takeData(withoutPublic(untangle(given)));
+  const untangled = read.rest;
+  const oneLine = untangled.replace(/\n/g, "");
+  const noTags = untangled.replace(/<[a-z!/][^<>]{0,2000}>/gi, "");
+  const found = findShape(untangled) ?? findNamed(withoutKnownIds(untangled)) ?? findShape(oneLine, { glued: true }) ?? findNamed(withoutKnownIds(oneLine), { quotedOnly: true }) ?? findShape(noTags) ?? findNamed(withoutKnownIds(noTags));
+  if (found) return found;
+  if (depth >= 3) return null;
+  for (const { isText, content } of [...plain2.data, ...read.data]) {
+    const hit = isText ? scan(content, depth + 1) : findShape(content);
+    if (hit) return { what: hit.what };
+  }
+  for (const m of untangled.matchAll(/\batob\(\s?["'`]([A-Za-z0-9+/=\s]{12,})["'`]/g)) {
+    const hit = scan(decode64(m[1]), depth + 1);
+    if (hit) return { what: hit.what };
+  }
+  const opened = [];
+  for (const [run] of untangled.matchAll(ENCODED_JSON)) {
+    const texts = openEncoded(run);
+    if (!texts) return { what: "encoded login data" };
+    for (const t of texts) opened.push(t);
+  }
+  for (const m of untangled.matchAll(/["'`](?!ey[JA])([A-Za-z0-9+/_\n-]{20,}={0,2})\n?["'`]/g)) {
+    const content = decode64(m[1].replace(/\n/g, ""));
+    const hit = !isJson(content) && printable(content) && findShape(content);
+    if (hit) return { what: hit.what };
+    if (isJson(content)) opened.push(content);
+  }
+  if (opened.some((t) => LOGIN_CLAIM.test(t.slice(0, 3e3)))) return { what: "encoded login data" };
+  const inside = opened.length ? scan(opened.join("\n"), depth + 1) : null;
+  if (inside) return { what: inside.what };
+  return null;
+}
+var KEEP_IT_ON_A_SERVER = "Page code is public: every visitor can read it. Keep the key on a server (your own endpoint, or a workflow webhook) and let the page call that.";
+var OR_RENAME = "If the value is not a key, rename the variable, field or comment beside it: the scan reads names such as apiKey, secret, access_token and password. A search-only key passes under the name searchOnlyApiKey.";
+var HIDDEN = "<redacted>";
+var PUT_BACK = "This code was copied from a tool answer, and our tools hide values in their answers. Put the original text back, for example from the page builder, then save.";
+function findCodeSecret(text) {
+  const code = String(text ?? "");
+  const hit = scan(code, 0);
+  if (!hit) {
+    const at = code.indexOf(HIDDEN);
+    return at === -1 ? null : { what: "the mark that stands for a hidden value", change: PUT_BACK, line: code.slice(0, at).split("\n").length };
+  }
+  const named = hit.what.startsWith("a value beside");
+  return { what: hit.what, change: named ? `${KEEP_IT_ON_A_SERVER} ${OR_RENAME}` : KEEP_IT_ON_A_SERVER, ...hit.line ? { line: hit.line } : {} };
+}
+var codeHasSecret = (text) => findCodeSecret(text) !== null;
+
+// core/errors.mjs
 var CODES = Object.freeze({
   TOKEN_MISSING: "TOKEN_MISSING",
   TOKEN_EXPIRED: "TOKEN_EXPIRED",
@@ -120504,6 +121128,9 @@ var CODES = Object.freeze({
   // reporting this has already re-read the object, so the caller is being told a fact rather
   // than a suspicion.
   VERIFY_FAILED: "VERIFY_FAILED",
+  // The write may or may not be saved: the read-back failed, or shows a third value. Not VERIFY_FAILED, because
+  // sending the write again could apply it twice. The answer names the read to do first (core/read-back.mjs).
+  VERIFY_UNCLEAR: "VERIFY_UNCLEAR",
   RATE_LIMITED: "RATE_LIMITED",
   ENGINE_ABORT: "ENGINE_ABORT",
   // Audit-rail policy codes. They are separate from the codes above because an
@@ -120646,7 +121273,6 @@ var SECRET_KEYS = /* @__PURE__ */ new Set([
 ]);
 var isSecretKey = (key) => SECRET_KEYS.has(String(key).replace(/[-_\s]/g, "").toLowerCase());
 var isNoAuthObject = (key, value) => String(key).toLowerCase() === "authorization" && value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every((k) => k === "type" || k === "data") && value.type === "NONE" && (value.data === null || value.data === void 0);
-var SIGNED_STORAGE_URL = /https:\/\/(?:firebasestorage\.googleapis\.com|storage\.googleapis\.com)\/[^\s"'<>\\,;)]+/g;
 var partitionStorageUrls = (text, outside, inUrl) => {
   let out = "";
   let last = 0;
@@ -120693,17 +121319,30 @@ function containsSecrets(value, key = "", depth = 0) {
   if (value === "" && isSecretKey(key)) return false;
   if (isSecretKey(key)) return true;
   if (value == null) return false;
-  if (typeof value === "string") return hasSecretText(value);
+  if (typeof value === "string") return CODE_KEYS.has(key) ? codeHasSecret(value) : hasSecretText(value);
   if (Array.isArray(value)) return value.some((item) => containsSecrets(item, key, depth + 1));
   if (typeof value === "object") {
     return Object.entries(value).some(([childKey, item]) => {
       if (depth === 0 && childKey === "secrets" && item && typeof item === "object" && !Array.isArray(item)) {
         return Object.values(item).some((v) => containsSecrets(v, "", depth + 1));
       }
-      return containsSecrets(childKey) || containsSecrets(item, childKey, depth + 1);
+      return containsSecrets(childKey) || containsSecrets(item, codeKeyOf(key, childKey), depth + 1);
     });
   }
   return false;
+}
+var codeKeyOf = (key, childKey) => childKey === "value" && CODE_KEYS.has(key) ? key : childKey;
+function explainSecret(value, key = "") {
+  if (typeof value === "string") {
+    const hit = CODE_KEYS.has(key) ? findCodeSecret(value) : null;
+    return hit && { where: hit.line ? `${key}, line ${hit.line}` : key, what: hit.what, change: hit.change };
+  }
+  if (!value || typeof value !== "object") return null;
+  for (const [childKey, item] of Array.isArray(value) ? value.map((v) => [key, v]) : Object.entries(value)) {
+    const hit = explainSecret(item, Array.isArray(value) ? key : codeKeyOf(key, childKey));
+    if (hit) return hit;
+  }
+  return null;
 }
 var SECRET_PAIR_NAME = /secret|hmac|token|passw(?:or)?d|passphrase|bearer|signature|credential|cookie|api[-_ ]?key|access[-_ ]?key|private[-_ ]?key|signing[-_ ]?key|authorization|authentication|\bx-?auth\b|auth[-_ ](?:key|token|secret|code|header)/i;
 var SECRET_PAIR_EXACT = /* @__PURE__ */ new Set(["key", "auth", "pwd", "pass", "jwt", "hmac", "sig", "session", "sessionid", "sid", "apikey"]);
@@ -122124,20 +122763,20 @@ function judgeStyles({ pageData, pageId, pageName = null }) {
     }
     const styled = (n) => [n.styles, n.mobileStyles, n.wrapper, n.mobileWrapper].some((o) => o && typeof o === "object" && Object.keys(o).length > 0);
     const naked = nodes.filter((n) => !css.includes(n.id) && styled(n));
-    const kindOf = (n) => n.type === "element" ? n.meta ?? "element" : n.type;
+    const kindOf2 = (n) => n.type === "element" ? n.meta ?? "element" : n.type;
     const byKind = /* @__PURE__ */ new Map();
     for (const n of nodes) {
       if (!styled(n)) continue;
-      const k = kindOf(n);
+      const k = kindOf2(n);
       const e = byKind.get(k) ?? { total: 0, naked: 0 };
       e.total += 1;
       if (!css.includes(n.id)) e.naked += 1;
       byKind.set(k, e);
     }
-    const leafKinds = new Set(nodes.filter((n) => n.type === "element" && styled(n)).map(kindOf));
+    const leafKinds = new Set(nodes.filter((n) => n.type === "element" && styled(n)).map(kindOf2));
     const anyCompiled = [...byKind].some(([k, e]) => leafKinds.has(k) && e.naked < e.total);
     const noEmitter = anyCompiled ? new Set([...byKind].filter(([, e]) => e.total > 0 && e.naked === e.total).map(([t]) => t)) : /* @__PURE__ */ new Set();
-    const damaged = naked.filter((n) => !noEmitter.has(kindOf(n)));
+    const damaged = naked.filter((n) => !noEmitter.has(kindOf2(n)));
     if (noEmitter.size) {
       findings.push({
         severity: "info",
@@ -122159,7 +122798,7 @@ function judgeStyles({ pageData, pageId, pageName = null }) {
         pageName,
         value: sec.id,
         occurrences: naked2.length,
-        sample: naked2.slice(0, 4).map((n) => `${kindOf(n)}:${n.id}`),
+        sample: naked2.slice(0, 4).map((n) => `${kindOf2(n)}:${n.id}`),
         detail: `${naked2.length} element(s) in section '${sec.id}' carry their own styles but have NO selector in that section's compiled sectionStyles, so they render unstyled in public however correct they look in the builder. Usually a CLONE: a copied element gets a fresh id and inherits none of the template's rules. Fixing node styles/mobileStyles will NOT fix it \u2014 the compiled declaration has to be duplicated with the id substituted.`
       });
     }
@@ -122911,7 +123550,7 @@ var checkableFieldsFor = (capability) => {
     ...Object.values(capability.queryBindings)
   ]);
   if (capability.locationBinding) targets.add("locationId");
-  const fields2 = Object.freeze(Object.entries(IDENTITY_FIELDS).filter(([, target]) => targets.has(target)).map(([field, target]) => [field, target]));
+  const fields2 = Object.freeze(Object.entries(IDENTITY_FIELDS).filter(([, target]) => targets.has(target)).map(([field2, target]) => [field2, target]));
   checkableFieldsCache.set(capability, fields2);
   return fields2;
 };
@@ -122940,14 +123579,14 @@ var inspectIdentity = (json2, expected, fields2) => {
   let inspected = 0;
   let inspectionCapped = false;
   let depthCapped = false;
-  const carriesIdentity = (record2) => fields2.some(([field]) => Object.hasOwn(record2, field));
-  const scan = (record2, insideRecord = false) => {
+  const carriesIdentity = (record2) => fields2.some(([field2]) => Object.hasOwn(record2, field2));
+  const scan2 = (record2, insideRecord = false) => {
     let sawIdentity = false;
     let consumed = null;
-    for (const [field, target] of fields2) {
-      if (!Object.hasOwn(record2, field)) continue;
+    for (const [field2, target] of fields2) {
+      if (!Object.hasOwn(record2, field2)) continue;
       if (insideRecord && target !== "locationId") continue;
-      const raw = record2[field];
+      const raw = record2[field2];
       const want = expected[target];
       if (want === null || want === void 0) continue;
       const read = readIdentityValue(raw);
@@ -122957,12 +123596,12 @@ var inspectIdentity = (json2, expected, fields2) => {
         consumed.add(raw);
       }
       if (read === WRAPPED) {
-        unreadable.push({ field, expected: String(want) });
+        unreadable.push({ field: field2, expected: String(want) });
         continue;
       }
       sawIdentity = true;
-      if (String(read.value) === String(want)) checked.add(field);
-      else conflicts.push({ field, expected: String(want), actual: String(read.value) });
+      if (String(read.value) === String(want)) checked.add(field2);
+      else conflicts.push({ field: field2, expected: String(want), actual: String(read.value) });
     }
     return { sawIdentity, consumed };
   };
@@ -122981,7 +123620,7 @@ var inspectIdentity = (json2, expected, fields2) => {
       }
       inspected += 1;
     }
-    const { sawIdentity, consumed } = scan(value, insideRecord);
+    const { sawIdentity, consumed } = scan2(value, insideRecord);
     let fromChildren = 0;
     const children = Object.values(value).filter((child) => child && typeof child === "object" && !consumed?.has(child));
     const childrenAreInsideRecord = insideRecord || sawIdentity;
@@ -146649,13 +147288,13 @@ var SECTION_STICKY = Object.freeze({ none: "noneSticky", top: "stickyTop", botto
 var SECTION_WIDTH = Object.freeze({ full: "fullSection", wide: "wideSection", midWide: "midWideSection", small: "midSection" });
 var BUILDER_INNER_MAX_WIDTH = 1170;
 var sectionInnerRule = (sid, { fullWidthRows, maxWidth }) => `#${sid}>.inner{max-width:${fullWidthRows ? "100%" : `${maxWidth}px`}}`;
-function sectionKnobs({ sticky, width, fullWidthRows, pdp } = {}) {
+function sectionKnobs({ sticky: sticky2, width, fullWidthRows, pdp } = {}) {
   const extra = {};
   const cls = {};
   if (pdp !== void 0 && pdp !== false) Object.assign(extra, pdpSectionExtra(pdp));
-  if (sticky !== void 0) {
-    if (!SECTION_STICKY[sticky]) throw Object.assign(new Error(`section sticky must be one of ${Object.keys(SECTION_STICKY).join(", ")}`), { remediation: "none = scrolls away; top/bottom = stays fixed to that edge while the page scrolls." });
-    extra.sticky = val2(SECTION_STICKY[sticky]);
+  if (sticky2 !== void 0) {
+    if (!SECTION_STICKY[sticky2]) throw Object.assign(new Error(`section sticky must be one of ${Object.keys(SECTION_STICKY).join(", ")}`), { remediation: "none = scrolls away; top/bottom = stays fixed to that edge while the page scrolls." });
+    extra.sticky = val2(SECTION_STICKY[sticky2]);
   }
   if (width !== void 0) {
     if (!SECTION_WIDTH[width]) throw Object.assign(new Error(`section width must be one of ${Object.keys(SECTION_WIDTH).join(", ")}`), { remediation: "The builder's Width dropdown: Full, Wide, Mid Wide, Small." });
@@ -146724,7 +147363,7 @@ var makeSection = ({
   funnelId,
   locationId,
   salt,
-  sticky,
+  sticky: sticky2,
   width,
   fullWidthRows,
   pdp,
@@ -146766,7 +147405,7 @@ var makeSection = ({
     r.child = cols.map((c) => c.col.id);
     return { row: r, cols };
   });
-  const knobs = sectionKnobs({ sticky, width, fullWidthRows, pdp });
+  const knobs = sectionKnobs({ sticky: sticky2, width, fullWidthRows, pdp });
   const meta3 = envelope(
     sid,
     "section",
@@ -148607,10 +149246,10 @@ function setPopup(pageData, o) {
   const root = popupRoot(hit.popup);
   if (!root) return { error: "this popup has no root node" };
   const changed = [];
-  for (const [k, field] of Object.entries(POPUP_KNOBS)) if (o[k] !== void 0) {
+  for (const [k, field2] of Object.entries(POPUP_KNOBS)) if (o[k] !== void 0) {
     if (typeof o[k] !== "boolean") return { error: `${k} must be true or false` };
-    root.extra = { ...root.extra ?? {}, [field]: { value: o[k] } };
-    changed.push(`extra.${field}`);
+    root.extra = { ...root.extra ?? {}, [field2]: { value: o[k] } };
+    changed.push(`extra.${field2}`);
   }
   if (o.showOn !== void 0) {
     const s = o.showOn;
@@ -150281,7 +150920,7 @@ function compareRenders({ canvas, preview: preview2, live }, { tolerancePx = 2, 
       if (lacking.length) continue;
       const side = (n) => nodesOf[n]?.[id];
       const base = side(names[0]);
-      const record2 = (field, pick7) => diffs.push({ width: w, nodeId: id, field, canvas: pick7(side("canvas")), preview: pick7(side("preview")), live: pick7(side("live")) });
+      const record2 = (field2, pick7) => diffs.push({ width: w, nodeId: id, field: field2, canvas: pick7(side("canvas")), preview: pick7(side("preview")), live: pick7(side("live")) });
       for (const f of NUM) {
         if (f === "x" && base.text) continue;
         const vals = names.map((n) => side(n)[f]);
@@ -154938,11 +155577,11 @@ var readEventTime = (row) => {
     return { timestamp: null, timestampField: null, unreadableTimestampFields: [] };
   }
   const unreadableTimestampFields = [];
-  for (const field of TIMESTAMP_FIELDS) {
-    if (!Object.hasOwn(row, field)) continue;
-    const timestamp = toEpochMs(row[field]);
-    if (timestamp !== null) return { timestamp, timestampField: field, unreadableTimestampFields };
-    unreadableTimestampFields.push(field);
+  for (const field2 of TIMESTAMP_FIELDS) {
+    if (!Object.hasOwn(row, field2)) continue;
+    const timestamp = toEpochMs(row[field2]);
+    if (timestamp !== null) return { timestamp, timestampField: field2, unreadableTimestampFields };
+    unreadableTimestampFields.push(field2);
   }
   return { timestamp: null, timestampField: null, unreadableTimestampFields };
 };
@@ -155871,7 +156510,7 @@ function isOppStageCondition(c) {
 }
 function canonicalizeOppStageCondition(c) {
   if (!isOppStageCondition(c)) return c;
-  const { field, ...rest } = c;
+  const { field: field2, ...rest } = c;
   return { ...rest, conditionType: OPP_STAGE_TYPE, conditionSubType: OPP_STAGE_SUBTYPE };
 }
 function lintConditionShape(c) {
@@ -156241,32 +156880,32 @@ function defaultOppFieldShape(filterField) {
     dataType: corpus?.dataType?.allowed?.[0] ?? rule2?.dataType
   };
 }
-function checkOppFieldShape(field, { ref, warn } = {}) {
-  const spec = opp_field_shapes_default.fields[field.filterField];
-  if (!spec) return checkAgainstRulebook(field, ref);
+function checkOppFieldShape(field2, { ref, warn } = {}) {
+  const spec = opp_field_shapes_default.fields[field2.filterField];
+  if (!spec) return checkAgainstRulebook(field2, ref);
   const { throw: throwAt, warn: warnAt } = opp_field_shapes_default._threshold;
   for (const key of ["valueFieldType", "dataType"]) {
     const rule2 = spec[key];
     if (!rule2) continue;
-    const val4 = field[key];
+    const val4 = field2[key];
     if (val4 === void 0) continue;
     if (rule2.allowed.includes(val4)) continue;
     const support = `set: [${rule2.allowed.join(", ")}], n=${rule2.n}, ${rule2.accounts} accounts`;
-    const msg = `OPP_SHAPE: ${field.filterField} ${key} '${val4}' not attested (${support})${ref ? ` on '${ref}'` : ""} \u2014 verify against a live step`;
+    const msg = `OPP_SHAPE: ${field2.filterField} ${key} '${val4}' not attested (${support})${ref ? ` on '${ref}'` : ""} \u2014 verify against a live step`;
     if (rule2.accounts >= throwAt) throw new IRError("OPP_SHAPE", msg);
     if (rule2.accounts >= warnAt) warn?.(msg);
   }
 }
-function checkAgainstRulebook(field, ref) {
-  const rule2 = opp_field_rulebook_default.fields[field.filterField];
+function checkAgainstRulebook(field2, ref) {
+  const rule2 = opp_field_rulebook_default.fields[field2.filterField];
   if (!rule2) return;
   for (const key of ["valueFieldType", "dataType"]) {
-    const val4 = field[key];
+    const val4 = field2[key];
     if (val4 === void 0) continue;
     if (val4 === rule2[key]) continue;
     throw new IRError(
       "OPP_SHAPE",
-      `OPP_SHAPE: ${field.filterField} ${key} '${val4}' contradicts the builder's own field picker, which defines this field as ${key} '${rule2[key]}' (source: ${opp_field_rulebook_default._source.split(" \u2014 ")[0]}, ${opp_field_rulebook_default._captured})${ref ? ` on '${ref}'` : ""}.`
+      `OPP_SHAPE: ${field2.filterField} ${key} '${val4}' contradicts the builder's own field picker, which defines this field as ${key} '${rule2[key]}' (source: ${opp_field_rulebook_default._source.split(" \u2014 ")[0]}, ${opp_field_rulebook_default._captured})${ref ? ` on '${ref}'` : ""}.`
     );
   }
 }
@@ -156837,12 +157476,12 @@ function isEmptyFieldValue(value) {
   if (value === void 0 || value === null || value === "") return true;
   return Array.isArray(value) && value.length === 0;
 }
-function fieldSuppliesNoValue(field) {
-  return isEmptyFieldValue(field?.value) && field?.date !== "currentDate";
+function fieldSuppliesNoValue(field2) {
+  return isEmptyFieldValue(field2?.value) && field2?.date !== "currentDate";
 }
-var label = (field, index) => {
-  const id = field?.field;
-  const title = field?.title;
+var label = (field2, index) => {
+  const id = field2?.field;
+  const title = field2?.title;
   if (id && title) return `${id} ("${title}")`;
   return id || title || `fields[${index}]`;
 };
@@ -223269,7 +223908,7 @@ var NO_VALUE_OPERATORS = ["has_value", "has_no_value", "timeout"];
 var DATE_WORDS = ["today", "yesterday", "tomorrow"];
 var ABSOLUTE_DATE_OPERATORS = ["on", "between", "afterDate", "beforeDate"];
 var isConditionless = (branch) => CONDITIONLESS.includes(branch?.branchType ?? "custom");
-var isWithinLimits = (field, low = 0, high = 100) => Boolean(field) && field.length > low && field.length <= high;
+var isWithinLimits = (field2, low = 0, high = 100) => Boolean(field2) && field2.length > low && field2.length <= high;
 function isValidValue(c) {
   if (DATE_WORDS.includes(c.conditionValueOperator)) return true;
   if (c.conditionValueOperator && !ABSOLUTE_DATE_OPERATORS.includes(c.conditionValueOperator) && !c.conditionValueUnit) return false;
@@ -223326,7 +223965,7 @@ function routingConditionFields(c) {
 }
 function canonicalCondition(c) {
   const fields2 = routingConditionFields(c);
-  return JSON.stringify(ROUTING_CONDITION_FIELDS.map((field) => canonicalFieldValue(fields2[field])));
+  return JSON.stringify(ROUTING_CONDITION_FIELDS.map((field2) => canonicalFieldValue(fields2[field2])));
 }
 function groupNode(operator, children) {
   const flattened = children.flatMap((child) => child.kind === "group" && child.operator === operator ? child.children : [child]);
@@ -223943,7 +224582,7 @@ var CONTACT_ROW_TITLES = {
 function withContactRowTitles(attrs) {
   let fields2 = attrs?.fields;
   if (fields2 && !Array.isArray(fields2) && typeof fields2 === "object")
-    fields2 = Object.entries(fields2).map(([field, value]) => ({ field, title: "", type: "string", date: "", value }));
+    fields2 = Object.entries(fields2).map(([field2, value]) => ({ field: field2, title: "", type: "string", date: "", value }));
   if (!Array.isArray(fields2)) return attrs;
   return { ...attrs, fields: fields2.map((f) => f && typeof f === "object" && !f.title && CONTACT_ROW_TITLES[f.field] ? { ...f, title: CONTACT_ROW_TITLES[f.field] } : f) };
 }
@@ -224425,7 +225064,7 @@ function createOpportunityStrictAttributes(a, ref, ctx) {
   if (a.forecastProbability != null) f.push(stdOppField("forecastProbability", a.forecastProbability));
   if (Array.isArray(a.customFields)) for (const u of a.customFields) f.push(resolveOppUpdateField(u, ref, ctx));
   enforceLostReasonPrerequisite(f, ref, "create_opportunity_strict");
-  for (const field of f) checkOppFieldShape(field, { ref, warn: ctx?.warn });
+  for (const field2 of f) checkOppFieldShape(field2, { ref, warn: ctx?.warn });
   return { pipelineId: a.pipelineId, type: "internal_create_opportunity", __customInputFields__: f, __customInputs__: {} };
 }
 var UPDATE_OPP_AUTHOR_KEYS = /* @__PURE__ */ new Set([
@@ -224515,7 +225154,7 @@ function updateOpportunityAttributes(a, ref, ctx) {
     if (a.value != null) f.push(oppField("monetaryValue", a.value, "NUMERICAL", "numerical"));
     if (a.forecastExpectedCloseDate != null) f.push(stdOppField("forecastExpectedCloseDate", a.forecastExpectedCloseDate));
     if (a.forecastProbability != null) f.push(stdOppField("forecastProbability", a.forecastProbability));
-    for (const field of f) checkOppFieldShape(field, { ref, warn: ctx?.warn });
+    for (const field2 of f) checkOppFieldShape(field2, { ref, warn: ctx?.warn });
   }
   if (!f.length)
     throw new IRError(
@@ -225058,6 +225697,15 @@ function expandCondition(c, ctx, slotOwner = null) {
   return out;
 }
 var VALUELESS_CONDITION_OPERATORS = /* @__PURE__ */ new Set(["has_value", "has_no_value"]);
+function refuseMisplacedFilters(n) {
+  const a = n.attributes ?? {};
+  const own = a.find ?? (a.filters !== void 0 ? { filters: a.filters } : void 0);
+  if (own === void 0 || n.find && JSON.stringify(own.filters) === JSON.stringify(n.find.filters)) return;
+  throw new IRError(
+    "FIND_FILTERS_MISPLACED",
+    `${n.type} '${n.name ?? n.ref}' has its filters under attributes.${a.find !== void 0 ? "find" : "filters"}, which this step never reads. Move them out of attributes, beside 'type': find: ${JSON.stringify(own)}`
+  );
+}
 function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
   const templates = [];
   const ids = nodes.map((n) => idForRef(refMap, ctx, n.ref));
@@ -225405,6 +226053,12 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
           "FIND_FILTERS_MISPLACED",
           `find_opportunity '${n.ref ?? n.name}' authors attributes.__customInputFields__, which this step IGNORES \u2014 that is the emitted shape, not the author shape. Move it to the node-level find.filters: [{ field: 'pipeline_id', operator: 'eq', value: '<pipelineId>' }]. Left as authored, the finder compiles with NO filters and matches an arbitrary opportunity.`
         );
+      refuseMisplacedFilters(n);
+      if (!(Array.isArray(n.find?.filters) && n.find.filters.length) && n.find?.matchAny !== true)
+        throw new IRError(
+          "FIND_FILTERS_MISSING",
+          `find_opportunity '${n.name ?? n.ref}' has no filter, so it would take any opportunity of the contact. Name the card: find: { filters: [{ field: 'pipeline_id', operator: 'eq', value: '<pipelineId>' }] }. If any opportunity is what you want, say so: find: { matchAny: true }.`
+        );
       const t1 = mint(ctx, id, "transition:0"), t2 = mint(ctx, id, "transition:1");
       const fields2 = (n.find?.filters ?? []).map((f) => ({ __customInputs__: {}, filterField: f.field, value: f.operator ?? "eq", secondValue: f.value }));
       const container = {
@@ -225446,6 +226100,7 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
           "FIND_FILTERS_MISPLACED",
           `co_find_company_record '${n.ref ?? n.name}' authors attributes.__customInputFields__ \u2014 that is the emitted shape. Author find.filters: [{ field: 'business.name__TEXT', value: '{{inboundWebhookRequest.<path>}}' }].`
         );
+      refuseMisplacedFilters(n);
       const filters = n.find?.filters ?? [];
       const badField = filters.find((f) => !/^[a-z][a-z0-9_]*\.[A-Za-z0-9_]+__[A-Z_]+$/.test(String(f?.field ?? "")));
       if (!filters.length || badField)
@@ -225850,19 +226505,19 @@ function casingLint({ triggerBodies, autoSaveBody }) {
     throw new IRError("CASING", "workflow body must use camelCase locationId/companyId");
 }
 var MARKETPLACE_OPERATORS = /* @__PURE__ */ new Set(["string-contains-any-of", "is-not-empty"]);
-function marketplaceFilterCfg(entry, field) {
-  return entry?.filters?.find((x) => x.field === field || x.reference === field) ?? entry?.customVars?.find((v) => v.reference === field || v.name === field) ?? null;
+function marketplaceFilterCfg(entry, field2) {
+  return entry?.filters?.find((x) => x.field === field2 || x.reference === field2) ?? entry?.customVars?.find((v) => v.reference === field2 || v.name === field2) ?? null;
 }
-function marketplaceFilterType(entry, field) {
-  return marketplaceFilterCfg(entry, field)?.fieldType ?? "string";
+function marketplaceFilterType(entry, field2) {
+  return marketplaceFilterCfg(entry, field2)?.fieldType ?? "string";
 }
-function marketplaceOperatorModel(entry, field, table) {
-  const cfg = marketplaceFilterCfg(entry, field);
+function marketplaceOperatorModel(entry, field2, table) {
+  const cfg = marketplaceFilterCfg(entry, field2);
   const ftype = cfg?.fieldType ?? "string";
   const custom2 = Array.isArray(cfg?.customOperators) ? cfg.customOperators.filter((o) => o && typeof o === "object" && typeof o.value === "string" && typeof o.label === "string").map((o) => o.value) : [];
   if (custom2.length) return { ftype, menu: custom2, def: cfg?.defaultOperator ?? custom2[0], multi: false, arr: false };
   const multi = ftype === "multiselect" || ftype === "multiselect_with_pagination";
-  const arr2 = multi && (cfg?.useArrayToArrayComparison === true || ftype === "multiselect" && /^(contact|business)\./.test(String(field ?? "")));
+  const arr2 = multi && (cfg?.useArrayToArrayComparison === true || ftype === "multiselect" && /^(contact|business)\./.test(String(field2 ?? "")));
   let menu = multi ? arr2 ? table.menus.multiselectArrayToArray : table.menus.multiselect : ftype === "select_with_pagination" ? table.menus.select : table.menus[ftype] ?? table.menus.string;
   if (multi && entry?.workflowsTriggerType === "INTEGRATION_AI") menu = [...menu, ...table.menus.integrationAiExtra ?? []];
   const def = cfg?.defaultOperator ?? (multi ? arr2 ? "contains-any" : "is-any-of" : table.defaults[ftype] ?? table.defaults.string);
@@ -225964,45 +226619,45 @@ function instantiateRowTemplate(f, key, extra) {
   const norm3 = (x) => String(x ?? "").toLowerCase().replace(/[\s_-]+/g, "");
   for (const tpl of templates) {
     const model = tpl.source === "opportunityCustomFields" ? "opportunity" : "contact";
-    const field = fields2.find((c) => {
+    const field2 = fields2.find((c) => {
       if ((c.model ?? "contact") !== model) return false;
       const keySuffix = String(c.fieldKey ?? "").split(".").pop();
       return c.id === wanted || norm3(c.name) === norm3(wanted) || c.fieldKey === key || norm3(keySuffix) === norm3(wanted);
     });
-    if (!field) continue;
-    const type = VALUE_TYPE_BY_DATATYPE2[field.dataType] ?? "string";
-    const forced = FORCED_HAS_CHANGED.has(field.dataType) ? "has-changed" : null;
+    if (!field2) continue;
+    const type = VALUE_TYPE_BY_DATATYPE2[field2.dataType] ?? "string";
+    const forced = FORCED_HAS_CHANGED.has(field2.dataType) ? "has-changed" : null;
     let menu = Array.isArray(tpl.operatorMenu) && tpl.operatorMenu.length ? tpl.operatorMenu : null;
     if (extra?.meta?.type === "contact_changed") {
-      if (field.dataType === "TEXTBOX_LIST")
-        throw new IRError("TRIGGER_FILTER_UNKNOWN", `contact_changed does not offer the text-box-list field '${field.name}' \u2014 the drawer's custom-field list leaves it out.`);
-      if (field.dataType === "MULTIPLE_OPTIONS" || field.dataType === "CHECKBOX") menu = ["add-index-of-true", "remove-index-of-true"];
+      if (field2.dataType === "TEXTBOX_LIST")
+        throw new IRError("TRIGGER_FILTER_UNKNOWN", `contact_changed does not offer the text-box-list field '${field2.name}' \u2014 the drawer's custom-field list leaves it out.`);
+      if (field2.dataType === "MULTIPLE_OPTIONS" || field2.dataType === "CHECKBOX") menu = ["add-index-of-true", "remove-index-of-true"];
     }
     let operator = f.operator ?? forced ?? tpl.defaultOperator ?? (menu ? null : defaultOp(type));
     if (operator == null) {
       throw new IRError(
         "FILTER_OPERATOR_REQUIRED",
-        `custom-field filter '${field.name}' has no default operator \u2014 the drawer forces a pick from [${menu.join(", ")}]. Author one.`
+        `custom-field filter '${field2.name}' has no default operator \u2014 the drawer forces a pick from [${menu.join(", ")}]. Author one.`
       );
     }
     if (forced && f.operator && f.operator !== forced) {
       throw new IRError(
         "FILTER_OPERATOR",
-        `custom-field filter '${field.name}' is a ${field.dataType} field \u2014 the drawer offers only '${forced}' for it (there is no value to compare), not '${f.operator}'.`
+        `custom-field filter '${field2.name}' is a ${field2.dataType} field \u2014 the drawer offers only '${forced}' for it (there is no value to compare), not '${f.operator}'.`
       );
     }
     if (menu && !menu.includes(operator) && operator !== forced) {
       throw new IRError(
         "FILTER_OPERATOR",
-        `custom-field filter '${field.name}' operator '${operator}' is not in the drawer's menu [${menu.join(", ")}].`
+        `custom-field filter '${field2.name}' operator '${operator}' is not in the drawer's menu [${menu.join(", ")}].`
       );
     }
     const cond = {
       operator,
-      field: tpl.valuePattern.replace("{id}", field.id),
-      title: f.title ?? field.name,
+      field: tpl.valuePattern.replace("{id}", field2.id),
+      title: f.title ?? field2.name,
       type,
-      id: field.id
+      id: field2.id
     };
     if (f.value !== void 0) cond.value = f.value;
     return cond;
@@ -226011,7 +226666,7 @@ function instantiateRowTemplate(f, key, extra) {
 }
 var PIPELINE_STAGE_ROW = { field: "opportunity.pipelineStageId", title: "Pipeline stage", type: "select", operator: "==", requires: "opportunity.pipelineId" };
 var PAY_SELECT = ["==", "!="];
-var paymentRow = (field, title, requiresValue, extra = {}) => ({ field, title, type: "select", operator: "==", operators: PAY_SELECT, requires: "payment.source", requiresValue, ...extra });
+var paymentRow = (field2, title, requiresValue, extra = {}) => ({ field: field2, title, type: "select", operator: "==", operators: PAY_SELECT, requires: "payment.source", requiresValue, ...extra });
 var DEPENDENT_TRIGGER_ROWS = {
   pipeline_stage_updated: [PIPELINE_STAGE_ROW],
   opportunity_status_changed: [PIPELINE_STAGE_ROW],
@@ -226271,8 +226926,8 @@ function buildTrigger(t, ctx, wid, refMap, { objectKey = null } = {}) {
     const seedRows = (ctx?.catalog?.trigger?.(t.type)?.seededFilters?.rows ?? []).filter((r) => r.verdict === "seed-confirmed" && r.seedRow?.field);
     for (const r of seedRows.reverse()) {
       if (conditions.some((c) => c?.field === r.seedRow.field)) continue;
-      const { field, operator, type, title, value } = r.seedRow;
-      conditions.unshift({ operator, field, ...value !== null && value !== void 0 ? { value } : {}, ...title ? { title } : {}, ...type ? { type } : {} });
+      const { field: field2, operator, type, title, value } = r.seedRow;
+      conditions.unshift({ operator, field: field2, ...value !== null && value !== void 0 ? { value } : {}, ...title ? { title } : {}, ...type ? { type } : {} });
     }
   }
   let marketplaceFields = {};
@@ -227011,11 +227666,13 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = /* @__PURE__ *
     if (t.type === "wait") return { ...base, kind: "wait", waitType: a.type, attributes: structuredClone(a) };
     if (t.type === "find_opportunity") {
       slot2(t);
+      const filters = (a.__customInputFields__ ?? []).map((f) => ({ field: f.filterField, operator: f.value, value: f.secondValue }));
       return {
         ...base,
         kind: "action",
         type: t.type,
-        find: { sorting: a.sorting, filters: (a.__customInputFields__ ?? []).map((f) => ({ field: f.filterField, operator: f.value, value: f.secondValue })) },
+        find: { sorting: a.sorting, filters, ...filters.length ? {} : { matchAny: true } },
+        // stored with no row: the author form says so
         onFound: lane(t.next[0], t.id),
         onNotFound: lane(t.next[1], t.id)
       };
@@ -228209,10 +228866,10 @@ async function listWorkflowsComplete({ auditGateway, input } = {}) {
     }
   }
 }
-var signalOf = (row, field, positive, negative) => {
-  if (!Object.hasOwn(row, field)) return "absent";
-  if (row[field] === positive) return "positive";
-  if (row[field] === negative) return "negative";
+var signalOf = (row, field2, positive, negative) => {
+  if (!Object.hasOwn(row, field2)) return "absent";
+  if (row[field2] === positive) return "positive";
+  if (row[field2] === negative) return "negative";
   return "unknown";
 };
 var gradeDeletionSignals = (row) => {
@@ -229027,9 +229684,9 @@ function searchWorkflowRoster(rows2, opts = {}) {
     if (want && !want.has(w._id ?? w.id)) return false;
     return true;
   });
-  const field = sort?.field ?? "name";
+  const field2 = sort?.field ?? "name";
   const dir = sort?.direction === "desc" ? -1 : 1;
-  const keyOf = (w) => field === "name" ? String(w.name ?? "").toLowerCase() : Date.parse(w[field]) || 0;
+  const keyOf = (w) => field2 === "name" ? String(w.name ?? "").toLowerCase() : Date.parse(w[field2]) || 0;
   out = out.map((w, i) => ({ w, i })).sort((a, b) => {
     const x = keyOf(a.w), y = keyOf(b.w);
     return (x < y ? -1 : x > y ? 1 : a.i - b.i) * (x === y ? 1 : dir);
@@ -229981,7 +230638,7 @@ function lintTriggerRows(triggers, catalog) {
     if (!t) continue;
     const meta3 = catalog?.trigger?.(t.type);
     const rows2 = meta3?.filterRows ?? [];
-    const rowsFor = (field) => rows2.filter((r) => r.value === field || r.field === field || r.id === field);
+    const rowsFor = (field2) => rows2.filter((r) => r.value === field2 || r.field === field2 || r.id === field2);
     for (const r of mixedCaseTagRows(t.conditions)) for (const v of r.values) {
       out.push({
         triggerId: t.id ?? t._id,
@@ -230122,25 +230779,25 @@ var NAMED_ID_FILTER_FIELDS = /* @__PURE__ */ new Set([
   "documentCreatedByTemplateId"
 ]);
 var plausibleGhlId = (v) => typeof v === "string" && (/^[A-Za-z0-9]{20,24}$/.test(v) || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v));
-var isIdBearingFilter = (field) => /\.(id|pipelineId|pipelineStageId|assignedTo)$/.test(field ?? "") || NAMED_ID_FILTER_FIELDS.has(field);
-function resolveFilterValue(field, value, r) {
+var isIdBearingFilter = (field2) => /\.(id|pipelineId|pipelineStageId|assignedTo)$/.test(field2 ?? "") || NAMED_ID_FILTER_FIELDS.has(field2);
+function resolveFilterValue(field2, value, r) {
   const one = (v) => {
     if (typeof v !== "string" || !v) return v;
-    if (field === "opportunity.pipelineId") return r.pipelineId(v) ?? v;
-    if (field === "opportunity.pipelineStageId") return r.stageId(v) ?? v;
-    if (field === "calendar.id") return r.calendarId(v) ?? v;
-    if (field === "form.id") return r.formId(v) ?? v;
-    if (field === "survey.id") return r.surveyId(v) ?? v;
-    if (field === "opportunity.assignedTo" || field === "task.assignedTo") return r.userId(v) ?? v;
-    if (field === "link.id") return r.triggerLinkId(v) ?? v;
-    if (field === "membership.product.id") return r.membershipProductId(v) ?? v;
-    if (field === "offer.id") return r.offerId(v) ?? v;
-    if (field === "workflow.id") return r.workflowId(v) ?? v;
-    if (field === "payment.global_product_ids") return r.productId(v) ?? v;
-    if (field === "twoStepOrderForm.funnelId") return r.funnelId(v) ?? v;
-    if (field === "video.funnelId") return r.funnelId(v) ?? v;
-    if (field === "facebook.pageId") return r.fbPageId(v) ?? v;
-    if (field === "documentCreatedByTemplateId") return r.documentTemplateId(v) ?? v;
+    if (field2 === "opportunity.pipelineId") return r.pipelineId(v) ?? v;
+    if (field2 === "opportunity.pipelineStageId") return r.stageId(v) ?? v;
+    if (field2 === "calendar.id") return r.calendarId(v) ?? v;
+    if (field2 === "form.id") return r.formId(v) ?? v;
+    if (field2 === "survey.id") return r.surveyId(v) ?? v;
+    if (field2 === "opportunity.assignedTo" || field2 === "task.assignedTo") return r.userId(v) ?? v;
+    if (field2 === "link.id") return r.triggerLinkId(v) ?? v;
+    if (field2 === "membership.product.id") return r.membershipProductId(v) ?? v;
+    if (field2 === "offer.id") return r.offerId(v) ?? v;
+    if (field2 === "workflow.id") return r.workflowId(v) ?? v;
+    if (field2 === "payment.global_product_ids") return r.productId(v) ?? v;
+    if (field2 === "twoStepOrderForm.funnelId") return r.funnelId(v) ?? v;
+    if (field2 === "video.funnelId") return r.funnelId(v) ?? v;
+    if (field2 === "facebook.pageId") return r.fbPageId(v) ?? v;
+    if (field2 === "documentCreatedByTemplateId") return r.documentTemplateId(v) ?? v;
     return v;
   };
   return Array.isArray(value) ? value.map(one) : one(value);
@@ -230176,11 +230833,11 @@ function resolveIR(ir, r) {
   for (const t of ir.triggers ?? []) {
     for (const f of t.filters ?? []) {
       if (f.value == null) continue;
-      const field = f.field ?? f.on;
+      const field2 = f.field ?? f.on;
       const before = JSON.stringify(f.value);
-      f.value = resolveFilterValue(field ?? "", f.value, r);
-      if (JSON.stringify(f.value) === before && isIdBearingFilter(field) && !Array.isArray(f.value) && !looksLikeId2(f.value)) {
-        unresolved.push({ where: `trigger ${t.type} filter ${field}`, name: f.value });
+      f.value = resolveFilterValue(field2 ?? "", f.value, r);
+      if (JSON.stringify(f.value) === before && isIdBearingFilter(field2) && !Array.isArray(f.value) && !looksLikeId2(f.value)) {
+        unresolved.push({ where: `trigger ${t.type} filter ${field2}`, name: f.value });
       }
     }
   }
@@ -231629,7 +232286,7 @@ function parseMarketplaceTriggers(assets) {
 }
 function parseInstalledModules({ triggers = [], actions = [] } = {}) {
   const byAppId = /* @__PURE__ */ new Map();
-  const absorb = (rows2, field, listKey) => {
+  const absorb = (rows2, field2, listKey) => {
     for (const app of rows2 ?? []) {
       if (!app?.appId) continue;
       const existing = byAppId.get(app.appId) ?? {
@@ -231643,7 +232300,7 @@ function parseInstalledModules({ triggers = [], actions = [] } = {}) {
         triggerKeys: []
       };
       existing.isInstalled = existing.isInstalled || app.isInstalled === true;
-      for (const item of app[field] ?? []) {
+      for (const item of app[field2] ?? []) {
         if (item?.key && !existing[listKey].includes(item.key)) existing[listKey].push(item.key);
       }
       byAppId.set(app.appId, existing);
@@ -232191,10 +232848,10 @@ function checkFieldCaps(templates, { scope = null } = {}) {
     if (scope && !scope.has(t.id)) continue;
     const caps = FIELD_CAPS[t.type];
     if (!caps) continue;
-    for (const [field, cap] of Object.entries(caps)) {
-      const v = t.attributes?.[field];
+    for (const [field2, cap] of Object.entries(caps)) {
+      const v = t.attributes?.[field2];
       if (typeof v !== "string" || v.length <= cap) continue;
-      out.push({ stepId: t.id, name: t.name ?? t.id, type: t.type, field, length: v.length, cap });
+      out.push({ stepId: t.id, name: t.name ?? t.id, type: t.type, field: field2, length: v.length, cap });
     }
   }
   return out;
@@ -236703,9 +237360,9 @@ var truncate80 = (s) => s.length > 80 ? `${s.slice(0, 80)}\u2026` : s;
 var flowBotRulesDrift = (templates) => {
   const speaking = [];
   for (const t of templates) {
-    const field = SPEAKING_FIELDS[t?.type];
-    if (!field) continue;
-    const text = t.attributes?.[field];
+    const field2 = SPEAKING_FIELDS[t?.type];
+    if (!field2) continue;
+    const text = t.attributes?.[field2];
     const sentences = /* @__PURE__ */ new Map();
     if (typeof text === "string") {
       for (const raw of text.split(/(?<=[.!?])\s+/)) {
@@ -237831,8 +238488,8 @@ function normalizeMode(mode) {
 }
 var BOT_TYPES = ["PROMPT_BASED_BOT", "FLOW_BUILDER_BOT", "FORM_BASED_BOT", "FLOW_BUILDER_BOT_V2"];
 var CHANNELS = ["SMS", "IG", "FB", "WebChat", "Live_Chat", "WhatsApp", "TIKTOK", "Email", "GMB"];
-function assertNonEmptyString(v, field) {
-  if (typeof v !== "string" || v.length === 0) throw new IRError2("SCHEMA", `${field} must be a non-empty string`);
+function assertNonEmptyString(v, field2) {
+  if (typeof v !== "string" || v.length === 0) throw new IRError2("SCHEMA", `${field2} must be a non-empty string`);
 }
 var TONES = ["professional", "friendly", "trustworthy", "confident", "engaging", "empathetic", "innovative"];
 function checkTones(tones) {
@@ -238486,7 +239143,7 @@ function compileConvaiAction(action, { agentId = null, locationId } = {}) {
 var WAIT_BOUNDS = { seconds: [1, 21600], minutes: [1, 360], hours: [1, 6] };
 function uiSaveViolations(body2, botType) {
   const v = [];
-  const push = (field, rule2, msg) => v.push({ field, rule: rule2, msg });
+  const push = (field2, rule2, msg) => v.push({ field: field2, rule: rule2, msg });
   if (!Array.isArray(body2.channels) || !body2.channels.length) push("channels", "selectChannel", "Please select at least one channel");
   for (const f of nonEmpty(body2.fullPrompt) ? [] : ["personality", "goal", "instructions"]) {
     if (typeof body2[f] !== "string" || !body2[f].trim()) {
@@ -238817,23 +239474,23 @@ var USER_FIRST_SILENCE_DEFAULT_MS = 200;
 var S2S_MODELS = ["gpt-realtime-2", "gpt-realtime-2.1", "gemini-3.1-flash-live-preview", "gpt-live-1"];
 var isS2sModel = (m) => typeof m === "string" && S2S_MODELS.includes(m);
 var SPAM_NOTIFY_MODES = ["admin", "custom"];
-function assertNonEmptyString2(v, field) {
-  if (typeof v !== "string" || v.length === 0) throw new IRError2("SCHEMA", `${field} must be a non-empty string`);
+function assertNonEmptyString2(v, field2) {
+  if (typeof v !== "string" || v.length === 0) throw new IRError2("SCHEMA", `${field2} must be a non-empty string`);
 }
-function assertObject(v, field) {
-  if (!v || typeof v !== "object" || Array.isArray(v)) throw new IRError2("SCHEMA", `${field} must be an object`);
+function assertObject(v, field2) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) throw new IRError2("SCHEMA", `${field2} must be an object`);
 }
-function assertStringIfPresent(v, field) {
-  if (v !== void 0 && v !== null && typeof v !== "string") throw new IRError2("SCHEMA", `${field} must be a string`);
+function assertStringIfPresent(v, field2) {
+  if (v !== void 0 && v !== null && typeof v !== "string") throw new IRError2("SCHEMA", `${field2} must be a string`);
 }
-function assertNumberIfPresent(v, field) {
-  if (v !== void 0 && v !== null && typeof v !== "number") throw new IRError2("SCHEMA", `${field} must be a number`);
+function assertNumberIfPresent(v, field2) {
+  if (v !== void 0 && v !== null && typeof v !== "number") throw new IRError2("SCHEMA", `${field2} must be a number`);
 }
-function assertBooleanIfPresent(v, field) {
-  if (v !== void 0 && typeof v !== "boolean") throw new IRError2("SCHEMA", `${field} must be a boolean`);
+function assertBooleanIfPresent(v, field2) {
+  if (v !== void 0 && typeof v !== "boolean") throw new IRError2("SCHEMA", `${field2} must be a boolean`);
 }
-function assertArrayIfPresent(v, field) {
-  if (v !== void 0 && v !== null && !Array.isArray(v)) throw new IRError2("SCHEMA", `${field} must be an array`);
+function assertArrayIfPresent(v, field2) {
+  if (v !== void 0 && v !== null && !Array.isArray(v)) throw new IRError2("SCHEMA", `${field2} must be an array`);
 }
 function checkVoice(voice) {
   if (voice === void 0) return;
@@ -239739,11 +240396,11 @@ function buildUpdateBody(ir, { locationId } = {}) {
     ...ir.spamConfig !== void 0 ? { spamConfig: compileSpamConfig(ir.spamConfig) } : {}
   };
 }
-function assertRequiredParam(v, field, type) {
+function assertRequiredParam(v, field2, type) {
   if (typeof v !== "string" || v.length === 0) {
     throw new IRError2(
       "SCHEMA",
-      `${type} action.actionParameters.${field} is required (API-required per voiceai-actions-all.json), got: ${JSON.stringify(v)}`
+      `${type} action.actionParameters.${field2} is required (API-required per voiceai-actions-all.json), got: ${JSON.stringify(v)}`
     );
   }
 }
@@ -239974,17 +240631,17 @@ var SERVER_TRIGGER_TYPES = [...VERIFIED_TRIGGER_TYPES, "customer_reply", "inboun
 var TRIGGER_MIX_RULE = 'A Managed Agent can be triggered by chat alone, or by a combination of non-chat triggers, but not both; "workflows" and "api" can be combined with either.';
 var MIX_EXEMPT = /* @__PURE__ */ new Set(["chat", "workflows", "api"]);
 var IMAGE_QUALITIES = ["low", "medium", "high"];
-function assertNonEmptyString3(v, field) {
-  if (typeof v !== "string" || v.length === 0) throw new IRError2("SCHEMA", `${field} must be a non-empty string`);
+function assertNonEmptyString3(v, field2) {
+  if (typeof v !== "string" || v.length === 0) throw new IRError2("SCHEMA", `${field2} must be a non-empty string`);
 }
-function assertStringIfPresent2(v, field) {
-  if (v !== void 0 && v !== null && typeof v !== "string") throw new IRError2("SCHEMA", `${field} must be a string`);
+function assertStringIfPresent2(v, field2) {
+  if (v !== void 0 && v !== null && typeof v !== "string") throw new IRError2("SCHEMA", `${field2} must be a string`);
 }
-function assertBooleanIfPresent2(v, field) {
-  if (v !== void 0 && typeof v !== "boolean") throw new IRError2("SCHEMA", `${field} must be a boolean`);
+function assertBooleanIfPresent2(v, field2) {
+  if (v !== void 0 && typeof v !== "boolean") throw new IRError2("SCHEMA", `${field2} must be a boolean`);
 }
-function assertObject2(v, field) {
-  if (!v || typeof v !== "object" || Array.isArray(v)) throw new IRError2("SCHEMA", `${field} must be an object`);
+function assertObject2(v, field2) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) throw new IRError2("SCHEMA", `${field2} must be an object`);
 }
 function checkTools(tools) {
   if (tools === void 0) return;
@@ -239993,16 +240650,16 @@ function checkTools(tools) {
     if (!TOOLS.includes(t)) throw new IRError2("BAD_TOOL", `tools[] entries must be one of ${TOOLS.join(", ")}, got: ${JSON.stringify(t)}`);
   }
 }
-function checkTriggerShape(t, field) {
-  if (!t || typeof t !== "object" || Array.isArray(t)) throw new IRError2("SCHEMA", `${field} must be an object`);
-  assertNonEmptyString3(t.type, `${field}.type`);
+function checkTriggerShape(t, field2) {
+  if (!t || typeof t !== "object" || Array.isArray(t)) throw new IRError2("SCHEMA", `${field2} must be an object`);
+  assertNonEmptyString3(t.type, `${field2}.type`);
   if (!SERVER_TRIGGER_TYPES.includes(t.type)) {
-    throw new IRError2("BAD_TRIGGER", `${field}.type ${JSON.stringify(t.type)} is not in the server's trigger vocabulary (${SERVER_TRIGGER_TYPES.join(", ")})`);
+    throw new IRError2("BAD_TRIGGER", `${field2}.type ${JSON.stringify(t.type)} is not in the server's trigger vocabulary (${SERVER_TRIGGER_TYPES.join(", ")})`);
   }
-  assertStringIfPresent2(t.name, `${field}.name`);
-  assertBooleanIfPresent2(t.enabled, `${field}.enabled`);
-  if (t.config !== void 0) assertObject2(t.config, `${field}.config`);
-  assertStringIfPresent2(t.triggerMessage, `${field}.triggerMessage`);
+  assertStringIfPresent2(t.name, `${field2}.name`);
+  assertBooleanIfPresent2(t.enabled, `${field2}.enabled`);
+  if (t.config !== void 0) assertObject2(t.config, `${field2}.config`);
+  assertStringIfPresent2(t.triggerMessage, `${field2}.triggerMessage`);
 }
 function checkTrigger(ir) {
   const hasSingle = ir.trigger !== void 0;
@@ -240059,10 +240716,10 @@ function checkSubagents(list3) {
     }
   });
 }
-function checkSwitch(v, field) {
+function checkSwitch(v, field2) {
   if (v === void 0) return;
   if (!v || typeof v !== "object" || Array.isArray(v) || typeof v.enabled !== "boolean") {
-    throw new IRError2("SCHEMA", `${field} must be {enabled: true|false}`);
+    throw new IRError2("SCHEMA", `${field2} must be {enabled: true|false}`);
   }
 }
 function checkKnowledgeBaseIds2(ids) {
@@ -241308,7 +241965,7 @@ var FIRESTORE_PROJECT = "highlevel-backend";
 var FIRESTORE_DB = "vibe-platform";
 var MESSAGES = "vibe-messages";
 var DIFFS = "vibe-message-diffs";
-var FIREBASE_KEY = "AIzaSyB_w3vXmsI7WeQtrIOkjR6xTRVN5uOieiE";
+var FIREBASE_KEY2 = "AIzaSyB_w3vXmsI7WeQtrIOkjR6xTRVN5uOieiE";
 function plain(v) {
   if (v === null || v === void 0) return v;
   const k = Object.keys(v)[0];
@@ -241344,7 +242001,7 @@ async function getIdToken({ gwJwt, locationId, cache, fetchImpl = fetch, nowMs =
     throw e;
   }
   const res = await fetchImpl(
-    `https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=${FIREBASE_KEY}`,
+    `https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=${FIREBASE_KEY2}`,
     {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -241674,11 +242331,14 @@ var schema = (shape) => {
   SCHEMA_KEYS.set(inputSchema, new Set(Object.keys(shape)));
   return inputSchema;
 };
-var credentialFailure = (code = CODES.VALIDATION_FAILED) => fail(
-  code,
-  "a tool argument contains a credential-looking value (value withheld)",
-  "Remove credentials from tool arguments. Authentication comes only from the configured token file."
-);
+var credentialFailure = (code = CODES.VALIDATION_FAILED, args = null) => {
+  const found = explainSecret(args);
+  return fail(
+    code,
+    `a tool argument contains a credential-looking value (value withheld)${found ? ` in ${found.where}, ${found.what}` : ""}`,
+    found?.change ?? "Remove credentials from tool arguments. Authentication comes only from the configured token file."
+  );
+};
 var sharedAuditLimiter = null;
 var sharedAuditCircuit = null;
 var TYPE_CARDS = null;
@@ -241914,7 +242574,7 @@ function makeGatewayFactory({ state: state2, gatewayImpl = makeGateway }) {
 var ALL_FAILED_EVENT_TYPES = ["error", "failed", "wait_window_failed", "loop_identified", "failed_retry_limit_reached"];
 function validateRegisteredArgs(tool, args) {
   if (containsSecrets(args)) {
-    return credentialFailure(tool.name === "set_token_file" ? CODES.TOKEN_MISSING : CODES.VALIDATION_FAILED);
+    return credentialFailure(tool.name === "set_token_file" ? CODES.TOKEN_MISSING : CODES.VALIDATION_FAILED, args);
   }
   const allowed = SCHEMA_KEYS.get(tool.inputSchema) ?? /* @__PURE__ */ new Set();
   if (Object.keys(args).some((key) => !allowed.has(key))) {
@@ -243115,7 +243775,7 @@ function normalizeHttpMethod(method) {
 async function guard(fn, args, { credentialCode = CODES.VALIDATION_FAILED, sentWrite = null } = {}) {
   try {
     if (containsSecrets(args)) {
-      return credentialFailure(credentialCode);
+      return credentialFailure(credentialCode, args);
     }
     return await fn();
   } catch (e) {
@@ -247316,10 +247976,10 @@ var TOOLS2 = [
       const actions = actionsPage.rows;
       const triggers = triggersPage.rows;
       const apps = parseInstalledModules({ actions: actions ?? [], triggers: triggers ?? [] });
-      const schemaFor = (rows2, appId, field) => {
+      const schemaFor = (rows2, appId, field2) => {
         if (rows2 === null) return null;
         const row = rows2.find((a) => a.appId === appId);
-        return (row?.[field] ?? []).map((item) => args.compact === false ? {
+        return (row?.[field2] ?? []).map((item) => args.compact === false ? {
           key: item.key,
           version: item.version,
           templateId: item.templateId,
@@ -247775,14 +248435,14 @@ var TOOLS2 = [
           `/locations/${locationPath}/customFields/search?${customFieldQuery}`
         );
         const customFieldRecords = Array.isArray(customFieldResponse.json) ? customFieldResponse.json : customFieldResponse.json?.customFields;
-        const hasValidCustomFieldList = customFieldResponse.ok && Array.isArray(customFieldRecords) && customFieldRecords.every((field) => field !== null && typeof field === "object" && !Array.isArray(field) && typeof (field.id ?? field._id) === "string" && (field.id ?? field._id).trim().length > 0);
+        const hasValidCustomFieldList = customFieldResponse.ok && Array.isArray(customFieldRecords) && customFieldRecords.every((field2) => field2 !== null && typeof field2 === "object" && !Array.isArray(field2) && typeof (field2.id ?? field2._id) === "string" && (field2.id ?? field2._id).trim().length > 0);
         if (hasValidCustomFieldList) {
-          customFields = customFieldRecords.map((field) => ({
-            id: field.id ?? field._id,
-            name: field.name,
-            fieldKey: field.fieldKey,
-            dataType: field.dataType,
-            model: field.model
+          customFields = customFieldRecords.map((field2) => ({
+            id: field2.id ?? field2._id,
+            name: field2.name,
+            fieldKey: field2.fieldKey,
+            dataType: field2.dataType,
+            model: field2.model
           }));
         }
         let customValues;
@@ -253395,9 +254055,9 @@ var TOOLS2 = [
           }
         }
       }
-      const graded = [...new Set(allLeaves.map((c) => c.field))].map((field) => ({
-        field,
-        status: known.has(field) ? "known" : !fieldsUsable ? "unverified" : hasTextboxList && field.startsWith("custom_fields.") ? "unverified" : "unknown"
+      const graded = [...new Set(allLeaves.map((c) => c.field))].map((field2) => ({
+        field: field2,
+        status: known.has(field2) ? "known" : !fieldsUsable ? "unverified" : hasTextboxList && field2.startsWith("custom_fields.") ? "unverified" : "unknown"
       }));
       const unknownFields = graded.filter((g) => g.status === "unknown").map((g) => g.field);
       if (unknownFields.length) {
@@ -253870,20 +254530,20 @@ var TOOLS2 = [
       const timerAssets = /* @__PURE__ */ new Map();
       {
         const want = /* @__PURE__ */ new Set();
-        const scan = (x) => {
-          if (Array.isArray(x)) x.forEach(scan);
+        const scan2 = (x) => {
+          if (Array.isArray(x)) x.forEach(scan2);
           else if (x && typeof x === "object") {
             if (x.meta === "marketing-countdown") {
               const v = x.extra?.countdownTimerId;
               const id = typeof v === "object" ? v?.value : v;
               if (typeof id === "string" && id) want.add(id);
             }
-            Object.values(x).forEach(scan);
+            Object.values(x).forEach(scan2);
           }
         };
-        scan(args.sections);
-        scan(args.popups);
-        scan(args.edits);
+        scan2(args.sections);
+        scan2(args.popups);
+        scan2(args.edits);
         if (want.size) {
           const gwT = deps.makeGw({ loc: args.locationId, state: deps.state });
           for (const id of want) {

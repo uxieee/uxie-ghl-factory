@@ -1858,8 +1858,8 @@
       "public": {
         "can": "list",
         "actions": [
-          "locations-v3__get-custom-values",
-          "locations__get-custom-values"
+          "locations__get-custom-values",
+          "locations-v3__get-custom-values-v-3"
         ],
         "proof": [
           "sniff:[private capture]"
@@ -1870,7 +1870,7 @@
       ],
       "routing": {
         "current": "public",
-        "why": "Custom values run on the public rail; search_merge_tags is the internal way to find a merge tag."
+        "why": "Custom values run on the public rail; search_merge_tags is the internal way to find a merge tag. HighLevel marks every public custom value command, the new /custom-values paths too, as deprecated and \"scheduled for removal\" without a date or a replacement (docs read 2026-12-22); they are still the only public ones."
       },
       "decision": "both",
       "criteria": {
@@ -1906,8 +1906,8 @@
       "public": {
         "can": "create",
         "actions": [
-          "locations-v3__create-custom-value",
-          "locations__create-custom-value"
+          "locations__create-custom-value",
+          "locations-v3__create-custom-value-v-3"
         ],
         "proof": []
       },
@@ -1916,7 +1916,7 @@
       ],
       "routing": {
         "current": "public",
-        "why": "Custom values run on the public rail."
+        "why": "Custom values run on the public rail. HighLevel marks every public custom value command, the new /custom-values paths too, as deprecated and \"scheduled for removal\" without a date or a replacement (docs read 2026-12-22); they are still the only public ones."
       },
       "decision": "undecided"
     },
@@ -1933,8 +1933,8 @@
       "public": {
         "can": "update",
         "actions": [
-          "locations-v3__update-custom-value",
-          "locations__update-custom-value"
+          "locations__update-custom-value",
+          "locations-v3__update-custom-value-v-3"
         ],
         "proof": []
       },
@@ -1943,7 +1943,7 @@
       ],
       "routing": {
         "current": "public",
-        "why": "Custom values run on the public rail."
+        "why": "Custom values run on the public rail. HighLevel marks every public custom value command, the new /custom-values paths too, as deprecated and \"scheduled for removal\" without a date or a replacement (docs read 2026-12-22); they are still the only public ones."
       },
       "decision": "undecided"
     },
@@ -2234,10 +2234,8 @@
       "public": {
         "can": "list design kits, read one",
         "actions": [
-          "brand-boards-v3__getBrandBoardsByLocation",
-          "brand-boards__getBrandBoardsByLocation",
-          "brand-boards-v3__getBrandBoardById",
-          "brand-boards__getBrandBoardById"
+          "brand-boards-v3__list-design-kits",
+          "brand-boards-v3__get-design-kit"
         ],
         "proof": []
       },
@@ -2247,7 +2245,7 @@
       ],
       "routing": {
         "current": "none",
-        "why": "ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token)."
+        "why": "ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token). The old brand-board commands are deprecated; the design-kit commands replace them (docs read 2026-12-22, not measured)."
       },
       "decision": "undecided"
     },
@@ -2266,8 +2264,7 @@
       "public": {
         "can": "create a design kit",
         "actions": [
-          "brand-boards-v3__createBrandBoard",
-          "brand-boards__createBrandBoard"
+          "brand-boards-v3__create-design-kit"
         ],
         "proof": []
       },
@@ -2276,7 +2273,7 @@
       ],
       "routing": {
         "current": "none",
-        "why": "ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token)."
+        "why": "ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token). The old brand-board commands are deprecated; the design-kit commands replace them (docs read 2026-12-22, not measured)."
       },
       "decision": "undecided"
     },
@@ -2295,8 +2292,7 @@
       "public": {
         "can": "delete a design kit",
         "actions": [
-          "brand-boards-v3__deleteBrandBoard",
-          "brand-boards__deleteBrandBoard"
+          "brand-boards-v3__delete-design-kit"
         ],
         "proof": []
       },
@@ -2305,7 +2301,7 @@
       ],
       "routing": {
         "current": "none",
-        "why": "ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token)."
+        "why": "ghl-funnels-pages routes brand boards; W9 phase 2 intends the public rail for the units with a public twin (X1 met by the existing sandbox token). The old brand-board commands are deprecated; the design-kit commands replace them (docs read 2026-12-22, not measured)."
       },
       "decision": "undecided"
     },
@@ -2655,6 +2651,14 @@
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (location settings)"
     },
     {
+      "opKey": "DELETE /opportunities/lost-reason/{}",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
+      "opKey": "DELETE /opportunities/smart-filters/{}",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
       "opKey": "GET /ad-publishing/facebook/ad-accounts/{}",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (ad manager)"
     },
@@ -2787,6 +2791,18 @@
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (custom objects)"
     },
     {
+      "opKey": "GET /opportunities/lost-reason/{}",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
+      "opKey": "GET /opportunities/smart-filters",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
+      "opKey": "GET /opportunities/smart-filters/{}",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
       "opKey": "GET /phone-system/number-pools",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (phone)"
     },
@@ -2816,6 +2832,10 @@
     },
     {
       "opKey": "GET /users/search",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
+      "opKey": "PATCH /opportunities/pipelines/{}/position",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
     },
     {
@@ -2883,6 +2903,42 @@
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (custom objects)"
     },
     {
+      "opKey": "POST /opportunities/forecast/slippage",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
+      "opKey": "POST /opportunities/forecast/summary",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
+      "opKey": "POST /opportunities/lost-reason",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
+      "opKey": "POST /opportunities/pipelines/permissions",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
+      "opKey": "POST /opportunities/pipelines/{}/clone",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
+      "opKey": "POST /opportunities/pipelines/{}/duplicate",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
+      "opKey": "POST /opportunities/pipelines/{}/restore",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
+      "opKey": "POST /opportunities/smart-filters",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
+      "opKey": "POST /opportunities/smart-filters/{}/restore",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
       "opKey": "POST /phone-system/numbers/location/{}/purchase",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (phone)"
     },
@@ -2893,6 +2949,10 @@
     {
       "opKey": "POST /products/{}/price",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (products, bl-479)"
+    },
+    {
+      "opKey": "POST /voice-ai/agents/{}/duplicate",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
     },
     {
       "opKey": "PUT /calendars/groups/{}",
@@ -2941,6 +3001,18 @@
     {
       "opKey": "PUT /objects/{}",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (custom objects)"
+    },
+    {
+      "opKey": "PUT /opportunities/lost-reason/{}",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
+      "opKey": "PUT /opportunities/smart-filters/{}",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
+      "opKey": "PUT /opportunities/{}/restore",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
     },
     {
       "opKey": "PUT /products/{}/price/{}",

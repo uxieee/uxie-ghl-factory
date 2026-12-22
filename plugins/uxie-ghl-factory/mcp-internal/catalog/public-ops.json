@@ -1843,6 +1843,13 @@
       "deprecated": false
     },
     {
+      "id": "agent-studio-v3__get-managed-agent-build",
+      "method": "GET",
+      "opKey": "GET /agent-studio/managed-agents/builds/{}",
+      "category": "agent-studio-v3",
+      "deprecated": false
+    },
+    {
       "id": "agent-studio-v3__getAgentById",
       "method": "GET",
       "opKey": "GET /agent-studio/agent/{}",
@@ -1881,6 +1888,27 @@
       "id": "agent-studio-v3__promoteAndPublish",
       "method": "POST",
       "opKey": "POST /agent-studio/agent/versions/{}/publish",
+      "category": "agent-studio-v3",
+      "deprecated": false
+    },
+    {
+      "id": "agent-studio-v3__publish-managed-agent",
+      "method": "POST",
+      "opKey": "POST /agent-studio/managed-agents/{}/publish",
+      "category": "agent-studio-v3",
+      "deprecated": false
+    },
+    {
+      "id": "agent-studio-v3__start-managed-agent-build",
+      "method": "POST",
+      "opKey": "POST /agent-studio/managed-agents/builds",
+      "category": "agent-studio-v3",
+      "deprecated": false
+    },
+    {
+      "id": "agent-studio-v3__unpublish-managed-agent",
+      "method": "POST",
+      "opKey": "POST /agent-studio/managed-agents/{}/unpublish",
       "category": "agent-studio-v3",
       "deprecated": false
     },
@@ -2246,7 +2274,7 @@
       "method": "POST",
       "opKey": "POST /brand-boards",
       "category": "brand-boards-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "brand-boards-v3__delete-brand-voice",
@@ -2267,7 +2295,7 @@
       "method": "DELETE",
       "opKey": "DELETE /brand-boards/{}/{}",
       "category": "brand-boards-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "brand-boards-v3__get-brand-voice",
@@ -2288,14 +2316,14 @@
       "method": "GET",
       "opKey": "GET /brand-boards/{}/{}",
       "category": "brand-boards-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "brand-boards-v3__getBrandBoardsByLocation",
       "method": "GET",
       "opKey": "GET /brand-boards/{}",
       "category": "brand-boards-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "brand-boards-v3__list-brand-voices",
@@ -2344,7 +2372,7 @@
       "method": "PATCH",
       "opKey": "PATCH /brand-boards/{}/{}",
       "category": "brand-boards-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "brand-boards__create-brand-voice-v-1",
@@ -2358,7 +2386,7 @@
       "method": "POST",
       "opKey": "POST /brand-boards",
       "category": "brand-boards",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "brand-boards__delete-brand-voice-v-1",
@@ -2372,7 +2400,7 @@
       "method": "DELETE",
       "opKey": "DELETE /brand-boards/{}/{}",
       "category": "brand-boards",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "brand-boards__get-brand-voice-v-1",
@@ -2386,14 +2414,14 @@
       "method": "GET",
       "opKey": "GET /brand-boards/{}/{}",
       "category": "brand-boards",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "brand-boards__getBrandBoardsByLocation",
       "method": "GET",
       "opKey": "GET /brand-boards/{}",
       "category": "brand-boards",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "brand-boards__list-brand-voices-v-1",
@@ -2421,7 +2449,7 @@
       "method": "PATCH",
       "opKey": "PATCH /brand-boards/{}/{}",
       "category": "brand-boards",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "businesses-v3__create-business",
@@ -3716,7 +3744,7 @@
       "method": "POST",
       "opKey": "POST /contacts/{}/notes",
       "category": "contacts-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "contacts-v3__create-task",
@@ -3744,7 +3772,7 @@
       "method": "DELETE",
       "opKey": "DELETE /contacts/{}/notes/{}",
       "category": "contacts-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "contacts-v3__delete-task",
@@ -3758,7 +3786,7 @@
       "method": "GET",
       "opKey": "GET /contacts/{}/notes",
       "category": "contacts-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "contacts-v3__get-all-tasks",
@@ -3800,7 +3828,7 @@
       "method": "GET",
       "opKey": "GET /contacts/{}/notes/{}",
       "category": "contacts-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "contacts-v3__get-task",
@@ -3863,7 +3891,7 @@
       "method": "PUT",
       "opKey": "PUT /contacts/{}/notes/{}",
       "category": "contacts-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "contacts-v3__update-task",
@@ -3947,7 +3975,7 @@
       "method": "POST",
       "opKey": "POST /contacts/{}/notes",
       "category": "contacts",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "contacts__create-task",
@@ -3975,7 +4003,7 @@
       "method": "DELETE",
       "opKey": "DELETE /contacts/{}/notes/{}",
       "category": "contacts",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "contacts__delete-task",
@@ -3989,7 +4017,7 @@
       "method": "GET",
       "opKey": "GET /contacts/{}/notes",
       "category": "contacts",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "contacts__get-all-tasks",
@@ -4038,7 +4066,7 @@
       "method": "GET",
       "opKey": "GET /contacts/{}/notes/{}",
       "category": "contacts",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "contacts__get-task",
@@ -4094,7 +4122,7 @@
       "method": "PUT",
       "opKey": "PUT /contacts/{}/notes/{}",
       "category": "contacts",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "contacts__update-task",
@@ -5280,6 +5308,20 @@
       "deprecated": false
     },
     {
+      "id": "emails-v3__archive-email-campaign",
+      "method": "POST",
+      "opKey": "POST /emails/locations/{}/campaigns/emails/{}/archive",
+      "category": "emails-v3",
+      "deprecated": false
+    },
+    {
+      "id": "emails-v3__cancel-campaign",
+      "method": "POST",
+      "opKey": "POST /emails/locations/{}/campaigns/emails/{}/cancel",
+      "category": "emails-v3",
+      "deprecated": false
+    },
+    {
       "id": "emails-v3__create-email-campaign",
       "method": "POST",
       "opKey": "POST /emails/locations/{}/campaigns/emails",
@@ -5311,6 +5353,27 @@
       "id": "emails-v3__delete-email-template",
       "method": "DELETE",
       "opKey": "DELETE /emails/locations/{}/templates/{}",
+      "category": "emails-v3",
+      "deprecated": false
+    },
+    {
+      "id": "emails-v3__duplicate-email-campaign",
+      "method": "POST",
+      "opKey": "POST /emails/locations/{}/campaigns/emails/{}/duplicate",
+      "category": "emails-v3",
+      "deprecated": false
+    },
+    {
+      "id": "emails-v3__duplicate-email-template",
+      "method": "POST",
+      "opKey": "POST /emails/locations/{}/templates/{}/duplicate",
+      "category": "emails-v3",
+      "deprecated": false
+    },
+    {
+      "id": "emails-v3__estimate-recipients",
+      "method": "POST",
+      "opKey": "POST /emails/locations/{}/campaigns/recipients/estimate",
       "category": "emails-v3",
       "deprecated": false
     },
@@ -5357,6 +5420,13 @@
       "deprecated": false
     },
     {
+      "id": "emails-v3__list-audience-options",
+      "method": "GET",
+      "opKey": "GET /emails/locations/{}/campaigns/audience-options",
+      "category": "emails-v3",
+      "deprecated": false
+    },
+    {
       "id": "emails-v3__list-bulk-action-campaigns",
       "method": "GET",
       "opKey": "GET /emails/locations/{}/campaigns/bulk-actions",
@@ -5378,6 +5448,13 @@
       "deprecated": false
     },
     {
+      "id": "emails-v3__list-sending-domains",
+      "method": "GET",
+      "opKey": "GET /emails/locations/{}/campaigns/sending-domains",
+      "category": "emails-v3",
+      "deprecated": false
+    },
+    {
       "id": "emails-v3__list-workflow-campaigns",
       "method": "GET",
       "opKey": "GET /emails/locations/{}/campaigns/workflows",
@@ -5385,9 +5462,58 @@
       "deprecated": false
     },
     {
+      "id": "emails-v3__pause-campaign",
+      "method": "POST",
+      "opKey": "POST /emails/locations/{}/campaigns/emails/{}/pause",
+      "category": "emails-v3",
+      "deprecated": false
+    },
+    {
+      "id": "emails-v3__preview-email-campaign",
+      "method": "POST",
+      "opKey": "POST /emails/locations/{}/campaigns/emails/{}/preview",
+      "category": "emails-v3",
+      "deprecated": false
+    },
+    {
+      "id": "emails-v3__preview-email-template",
+      "method": "POST",
+      "opKey": "POST /emails/locations/{}/templates/{}/preview",
+      "category": "emails-v3",
+      "deprecated": false
+    },
+    {
+      "id": "emails-v3__resume-campaign",
+      "method": "POST",
+      "opKey": "POST /emails/locations/{}/campaigns/emails/{}/resume",
+      "category": "emails-v3",
+      "deprecated": false
+    },
+    {
       "id": "emails-v3__schedule-campaign",
       "method": "POST",
       "opKey": "POST /emails/locations/{}/campaigns/emails/{}/schedule",
+      "category": "emails-v3",
+      "deprecated": false
+    },
+    {
+      "id": "emails-v3__test-email-campaign",
+      "method": "POST",
+      "opKey": "POST /emails/locations/{}/campaigns/emails/{}/test",
+      "category": "emails-v3",
+      "deprecated": false
+    },
+    {
+      "id": "emails-v3__test-email-template",
+      "method": "POST",
+      "opKey": "POST /emails/locations/{}/templates/{}/test",
+      "category": "emails-v3",
+      "deprecated": false
+    },
+    {
+      "id": "emails-v3__unarchive-email-campaign",
+      "method": "POST",
+      "opKey": "POST /emails/locations/{}/campaigns/emails/{}/unarchive",
       "category": "emails-v3",
       "deprecated": false
     },
@@ -5402,6 +5528,20 @@
       "id": "emails-v3__update-email-template",
       "method": "PATCH",
       "opKey": "PATCH /emails/locations/{}/templates/{}",
+      "category": "emails-v3",
+      "deprecated": false
+    },
+    {
+      "id": "emails-v3__upsert-campaign-variation",
+      "method": "POST",
+      "opKey": "POST /emails/locations/{}/campaigns/emails/{}/variations/{}",
+      "category": "emails-v3",
+      "deprecated": false
+    },
+    {
+      "id": "emails-v3__validate-email-campaign",
+      "method": "POST",
+      "opKey": "POST /emails/locations/{}/campaigns/emails/{}/validate",
       "category": "emails-v3",
       "deprecated": false
     },
@@ -5593,6 +5733,321 @@
       "opKey": "POST /emails/builder/data",
       "category": "emails",
       "deprecated": true
+    },
+    {
+      "id": "events-management-v3__cancel-attendee",
+      "method": "POST",
+      "opKey": "POST /events-management/events/{}/attendees/{}/cancel",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__create-check-in",
+      "method": "POST",
+      "opKey": "POST /events-management/events/{}/check-ins",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__create-event",
+      "method": "POST",
+      "opKey": "POST /events-management/events",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__create-exhibitor",
+      "method": "POST",
+      "opKey": "POST /events-management/events/{}/exhibitors",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__create-exhibitor-member",
+      "method": "POST",
+      "opKey": "POST /events-management/events/{}/exhibitors/{}/members",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__create-schedule-session",
+      "method": "POST",
+      "opKey": "POST /events-management/events/{}/schedule-sessions",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__create-speaker",
+      "method": "POST",
+      "opKey": "POST /events-management/events/{}/speakers",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__create-sponsor-tier",
+      "method": "POST",
+      "opKey": "POST /events-management/events/{}/sponsor-tiers",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__create-ticket",
+      "method": "POST",
+      "opKey": "POST /events-management/events/{}/tickets",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__delete-event",
+      "method": "DELETE",
+      "opKey": "DELETE /events-management/events/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__delete-exhibitor",
+      "method": "DELETE",
+      "opKey": "DELETE /events-management/events/{}/exhibitors/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__delete-exhibitor-member",
+      "method": "DELETE",
+      "opKey": "DELETE /events-management/events/{}/exhibitors/{}/members/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__delete-schedule-session",
+      "method": "DELETE",
+      "opKey": "DELETE /events-management/events/{}/schedule-sessions/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__delete-speaker",
+      "method": "DELETE",
+      "opKey": "DELETE /events-management/events/{}/speakers/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__delete-sponsor-tier",
+      "method": "DELETE",
+      "opKey": "DELETE /events-management/events/{}/sponsor-tiers/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__delete-ticket",
+      "method": "DELETE",
+      "opKey": "DELETE /events-management/events/{}/tickets/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__get-attendee",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}/attendees/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__get-event",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__get-event-registration-stats",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}/registration-stats",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__get-event-revenue",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}/revenue",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__get-event-unpublish-eligibility",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}/unpublish-eligibility",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__get-exhibitor",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}/exhibitors/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__get-schedule-session",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}/schedule-sessions/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__get-speaker",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}/speakers/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__get-sponsor-tier",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}/sponsor-tiers/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__get-ticket",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}/tickets/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__list-contact-attendees",
+      "method": "GET",
+      "opKey": "GET /events-management/contacts/{}/attendees",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__list-event-attendees",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}/attendees",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__list-events",
+      "method": "GET",
+      "opKey": "GET /events-management/events",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__list-exhibitor-members",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}/exhibitors/{}/members",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__list-exhibitor-tiers",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}/exhibitor-tiers",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__list-exhibitors",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}/exhibitors",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__list-schedule-sessions",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}/schedule-sessions",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__list-speakers",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}/speakers",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__list-sponsor-tiers",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}/sponsor-tiers",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__list-tickets",
+      "method": "GET",
+      "opKey": "GET /events-management/events/{}/tickets",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__publish-event",
+      "method": "POST",
+      "opKey": "POST /events-management/events/{}/publish",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__unpublish-event",
+      "method": "POST",
+      "opKey": "POST /events-management/events/{}/unpublish",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__update-event",
+      "method": "PATCH",
+      "opKey": "PATCH /events-management/events/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__update-exhibitor",
+      "method": "PATCH",
+      "opKey": "PATCH /events-management/events/{}/exhibitors/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__update-exhibitor-member",
+      "method": "PATCH",
+      "opKey": "PATCH /events-management/events/{}/exhibitors/{}/members/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__update-schedule-session",
+      "method": "PATCH",
+      "opKey": "PATCH /events-management/events/{}/schedule-sessions/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__update-speaker",
+      "method": "PATCH",
+      "opKey": "PATCH /events-management/events/{}/speakers/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__update-sponsor-tier",
+      "method": "PATCH",
+      "opKey": "PATCH /events-management/events/{}/sponsor-tiers/{}",
+      "category": "events-management-v3",
+      "deprecated": false
+    },
+    {
+      "id": "events-management-v3__update-ticket",
+      "method": "PATCH",
+      "opKey": "PATCH /events-management/events/{}/tickets/{}",
+      "category": "events-management-v3",
+      "deprecated": false
     },
     {
       "id": "files-v3__get-file-by-slug",
@@ -6603,6 +7058,20 @@
       "deprecated": false
     },
     {
+      "id": "links-v3__bulk-delete-trigger-link-folders",
+      "method": "POST",
+      "opKey": "POST /links/folders/bulk/delete",
+      "category": "links-v3",
+      "deprecated": false
+    },
+    {
+      "id": "links-v3__bulk-delete-trigger-links",
+      "method": "POST",
+      "opKey": "POST /links/bulk/delete",
+      "category": "links-v3",
+      "deprecated": false
+    },
+    {
       "id": "links-v3__create-link",
       "method": "POST",
       "opKey": "POST /links",
@@ -6610,9 +7079,23 @@
       "deprecated": false
     },
     {
+      "id": "links-v3__create-trigger-link-folder",
+      "method": "POST",
+      "opKey": "POST /links/folders",
+      "category": "links-v3",
+      "deprecated": false
+    },
+    {
       "id": "links-v3__delete-link",
       "method": "DELETE",
       "opKey": "DELETE /links/{}",
+      "category": "links-v3",
+      "deprecated": false
+    },
+    {
+      "id": "links-v3__delete-trigger-link-folder",
+      "method": "DELETE",
+      "opKey": "DELETE /links/folders/{}",
       "category": "links-v3",
       "deprecated": false
     },
@@ -6631,6 +7114,27 @@
       "deprecated": false
     },
     {
+      "id": "links-v3__list-trigger-link-folders",
+      "method": "GET",
+      "opKey": "GET /links/folders/list",
+      "category": "links-v3",
+      "deprecated": false
+    },
+    {
+      "id": "links-v3__move-trigger-links-to-folder",
+      "method": "POST",
+      "opKey": "POST /links/folders/move",
+      "category": "links-v3",
+      "deprecated": false
+    },
+    {
+      "id": "links-v3__rename-trigger-link-folder",
+      "method": "PUT",
+      "opKey": "PUT /links/folders/{}",
+      "category": "links-v3",
+      "deprecated": false
+    },
+    {
       "id": "links-v3__search-trigger-links",
       "method": "GET",
       "opKey": "GET /links/search",
@@ -6645,6 +7149,20 @@
       "deprecated": false
     },
     {
+      "id": "links__bulk-delete-trigger-link-folders",
+      "method": "POST",
+      "opKey": "POST /links/folders/bulk/delete",
+      "category": "links",
+      "deprecated": false
+    },
+    {
+      "id": "links__bulk-delete-trigger-links",
+      "method": "POST",
+      "opKey": "POST /links/bulk/delete",
+      "category": "links",
+      "deprecated": false
+    },
+    {
       "id": "links__create-link",
       "method": "POST",
       "opKey": "POST /links",
@@ -6652,9 +7170,23 @@
       "deprecated": false
     },
     {
+      "id": "links__create-trigger-link-folder",
+      "method": "POST",
+      "opKey": "POST /links/folders",
+      "category": "links",
+      "deprecated": false
+    },
+    {
       "id": "links__delete-link",
       "method": "DELETE",
       "opKey": "DELETE /links/{}",
+      "category": "links",
+      "deprecated": false
+    },
+    {
+      "id": "links__delete-trigger-link-folder",
+      "method": "DELETE",
+      "opKey": "DELETE /links/folders/{}",
       "category": "links",
       "deprecated": false
     },
@@ -6669,6 +7201,27 @@
       "id": "links__get-links",
       "method": "GET",
       "opKey": "GET /links",
+      "category": "links",
+      "deprecated": false
+    },
+    {
+      "id": "links__list-trigger-link-folders",
+      "method": "GET",
+      "opKey": "GET /links/folders/list",
+      "category": "links",
+      "deprecated": false
+    },
+    {
+      "id": "links__move-trigger-links-to-folder",
+      "method": "POST",
+      "opKey": "POST /links/folders/move",
+      "category": "links",
+      "deprecated": false
+    },
+    {
+      "id": "links__rename-trigger-link-folder",
+      "method": "PUT",
+      "opKey": "PUT /links/folders/{}",
       "category": "links",
       "deprecated": false
     },
@@ -6712,7 +7265,14 @@
       "method": "POST",
       "opKey": "POST /locations/{}/customValues",
       "category": "locations-v3",
-      "deprecated": false
+      "deprecated": true
+    },
+    {
+      "id": "locations-v3__create-custom-value-v-3",
+      "method": "POST",
+      "opKey": "POST /locations/{}/custom-values",
+      "category": "locations-v3",
+      "deprecated": true
     },
     {
       "id": "locations-v3__create-location",
@@ -6747,7 +7307,14 @@
       "method": "DELETE",
       "opKey": "DELETE /locations/{}/customValues/{}",
       "category": "locations-v3",
-      "deprecated": false
+      "deprecated": true
+    },
+    {
+      "id": "locations-v3__delete-custom-value-v-3",
+      "method": "DELETE",
+      "opKey": "DELETE /locations/{}/custom-values/{}",
+      "category": "locations-v3",
+      "deprecated": true
     },
     {
       "id": "locations-v3__delete-location",
@@ -6796,14 +7363,28 @@
       "method": "GET",
       "opKey": "GET /locations/{}/customValues/{}",
       "category": "locations-v3",
-      "deprecated": false
+      "deprecated": true
+    },
+    {
+      "id": "locations-v3__get-custom-value-v-3",
+      "method": "GET",
+      "opKey": "GET /locations/{}/custom-values/{}",
+      "category": "locations-v3",
+      "deprecated": true
     },
     {
       "id": "locations-v3__get-custom-values",
       "method": "GET",
       "opKey": "GET /locations/{}/customValues",
       "category": "locations-v3",
-      "deprecated": false
+      "deprecated": true
+    },
+    {
+      "id": "locations-v3__get-custom-values-v-3",
+      "method": "GET",
+      "opKey": "GET /locations/{}/custom-values",
+      "category": "locations-v3",
+      "deprecated": true
     },
     {
       "id": "locations-v3__get-location",
@@ -6813,11 +7394,18 @@
       "deprecated": false
     },
     {
+      "id": "locations-v3__get-location-features",
+      "method": "GET",
+      "opKey": "GET /locations/{}/features",
+      "category": "locations-v3",
+      "deprecated": false
+    },
+    {
       "id": "locations-v3__get-location-permissions",
       "method": "GET",
       "opKey": "GET /locations/{}/permissions",
       "category": "locations-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "locations-v3__get-location-tags",
@@ -6844,6 +7432,13 @@
       "id": "locations-v3__get-timezones",
       "method": "GET",
       "opKey": "GET /locations/{}/timezones",
+      "category": "locations-v3",
+      "deprecated": false
+    },
+    {
+      "id": "locations-v3__patch-location-features",
+      "method": "PATCH",
+      "opKey": "PATCH /locations/{}/features",
       "category": "locations-v3",
       "deprecated": false
     },
@@ -6880,6 +7475,20 @@
       "method": "PUT",
       "opKey": "PUT /locations/{}/customValues/{}",
       "category": "locations-v3",
+      "deprecated": true
+    },
+    {
+      "id": "locations-v3__update-custom-value-v-3",
+      "method": "PUT",
+      "opKey": "PUT /locations/{}/custom-values/{}",
+      "category": "locations-v3",
+      "deprecated": true
+    },
+    {
+      "id": "locations-v3__update-location-features",
+      "method": "PUT",
+      "opKey": "PUT /locations/{}/features",
+      "category": "locations-v3",
       "deprecated": false
     },
     {
@@ -6887,7 +7496,7 @@
       "method": "PUT",
       "opKey": "PUT /locations/{}/permissions",
       "category": "locations-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "locations-v3__update-recurring-task",
@@ -6936,7 +7545,7 @@
       "method": "POST",
       "opKey": "POST /locations/{}/customValues",
       "category": "locations",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "locations__create-location",
@@ -6971,7 +7580,7 @@
       "method": "DELETE",
       "opKey": "DELETE /locations/{}/customValues/{}",
       "category": "locations",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "locations__delete-location",
@@ -7020,14 +7629,14 @@
       "method": "GET",
       "opKey": "GET /locations/{}/customValues/{}",
       "category": "locations",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "locations__get-custom-values",
       "method": "GET",
       "opKey": "GET /locations/{}/customValues",
       "category": "locations",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "locations__get-location",
@@ -7041,7 +7650,7 @@
       "method": "GET",
       "opKey": "GET /locations/{}/permissions",
       "category": "locations",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "locations__get-location-tags",
@@ -7104,14 +7713,14 @@
       "method": "PUT",
       "opKey": "PUT /locations/{}/customValues/{}",
       "category": "locations",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "locations__update-location-permissions",
       "method": "PUT",
       "opKey": "PUT /locations/{}/permissions",
       "category": "locations",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "locations__update-recurring-task",
@@ -7161,6 +7770,13 @@
       "opKey": "GET /marketplace/app/{}/rebilling-config/location/{}",
       "category": "marketplace-v3",
       "deprecated": true
+    },
+    {
+      "id": "marketplace-v3__get-verification-key",
+      "method": "GET",
+      "opKey": "GET /marketplace/webhook/verification-key/{}",
+      "category": "marketplace-v3",
+      "deprecated": false
     },
     {
       "id": "marketplace-v3__getCharges",
@@ -7224,6 +7840,13 @@
       "opKey": "GET /marketplace/app/{}/rebilling-config/location/{}",
       "category": "marketplace",
       "deprecated": true
+    },
+    {
+      "id": "marketplace__get-verification-key",
+      "method": "GET",
+      "opKey": "GET /marketplace/webhook/verification-key/{}",
+      "category": "marketplace",
+      "deprecated": false
     },
     {
       "id": "marketplace__getCharges",
@@ -7653,6 +8276,20 @@
       "deprecated": false
     },
     {
+      "id": "opportunities-v3__clone-pipeline",
+      "method": "POST",
+      "opKey": "POST /opportunities/pipelines/{}/clone",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__create-lost-reason",
+      "method": "POST",
+      "opKey": "POST /opportunities/lost-reason",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
       "id": "opportunities-v3__create-opportunity",
       "method": "POST",
       "opKey": "POST /opportunities",
@@ -7663,6 +8300,27 @@
       "id": "opportunities-v3__create-pipeline",
       "method": "POST",
       "opKey": "POST /opportunities/pipelines",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__create-pipeline-permissions",
+      "method": "POST",
+      "opKey": "POST /opportunities/pipelines/permissions",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__create-smart-filter",
+      "method": "POST",
+      "opKey": "POST /opportunities/smart-filters",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__delete-lost-reason",
+      "method": "DELETE",
+      "opKey": "DELETE /opportunities/lost-reason/{}",
       "category": "opportunities-v3",
       "deprecated": false
     },
@@ -7681,9 +8339,51 @@
       "deprecated": false
     },
     {
+      "id": "opportunities-v3__delete-pipeline-permissions",
+      "method": "DELETE",
+      "opKey": "DELETE /opportunities/pipelines/{}/permissions",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__delete-smart-filter",
+      "method": "DELETE",
+      "opKey": "DELETE /opportunities/smart-filters/{}",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__duplicate-pipeline",
+      "method": "POST",
+      "opKey": "POST /opportunities/pipelines/{}/duplicate",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__get-forecast-slippage",
+      "method": "POST",
+      "opKey": "POST /opportunities/forecast/slippage",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__get-forecast-summary",
+      "method": "POST",
+      "opKey": "POST /opportunities/forecast/summary",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
       "id": "opportunities-v3__get-lost-reason",
       "method": "GET",
       "opKey": "GET /opportunities/lost-reason",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__get-lost-reason-by-id",
+      "method": "GET",
+      "opKey": "GET /opportunities/lost-reason/{}",
       "category": "opportunities-v3",
       "deprecated": false
     },
@@ -7702,6 +8402,20 @@
       "deprecated": false
     },
     {
+      "id": "opportunities-v3__get-pipeline-by-stage-or-id",
+      "method": "GET",
+      "opKey": "GET /opportunities/pipelines/search",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__get-pipeline-permissions",
+      "method": "GET",
+      "opKey": "GET /opportunities/pipelines/{}/permissions",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
       "id": "opportunities-v3__get-pipelines",
       "method": "GET",
       "opKey": "GET /opportunities/pipelines",
@@ -7709,9 +8423,51 @@
       "deprecated": false
     },
     {
+      "id": "opportunities-v3__get-smart-filter",
+      "method": "GET",
+      "opKey": "GET /opportunities/smart-filters/{}",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__get-smart-filters",
+      "method": "GET",
+      "opKey": "GET /opportunities/smart-filters",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__list-pipeline-permissions",
+      "method": "GET",
+      "opKey": "GET /opportunities/pipelines/permissions",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
       "id": "opportunities-v3__remove-followers-opportunity",
       "method": "DELETE",
       "opKey": "DELETE /opportunities/{}/followers",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__restore-opportunity",
+      "method": "PUT",
+      "opKey": "PUT /opportunities/{}/restore",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__restore-pipeline",
+      "method": "POST",
+      "opKey": "POST /opportunities/pipelines/{}/restore",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__restore-smart-filter",
+      "method": "POST",
+      "opKey": "POST /opportunities/smart-filters/{}/restore",
       "category": "opportunities-v3",
       "deprecated": false
     },
@@ -7726,6 +8482,13 @@
       "id": "opportunities-v3__search-opportunity",
       "method": "GET",
       "opKey": "GET /opportunities/search",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__update-lost-reason",
+      "method": "PUT",
+      "opKey": "PUT /opportunities/lost-reason/{}",
       "category": "opportunities-v3",
       "deprecated": false
     },
@@ -7751,6 +8514,27 @@
       "deprecated": false
     },
     {
+      "id": "opportunities-v3__update-pipeline-permissions",
+      "method": "PUT",
+      "opKey": "PUT /opportunities/pipelines/{}/permissions",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__update-pipeline-position",
+      "method": "PATCH",
+      "opKey": "PATCH /opportunities/pipelines/{}/position",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities-v3__update-smart-filter",
+      "method": "PUT",
+      "opKey": "PUT /opportunities/smart-filters/{}",
+      "category": "opportunities-v3",
+      "deprecated": false
+    },
+    {
       "id": "opportunities__Upsert-opportunity",
       "method": "POST",
       "opKey": "POST /opportunities/upsert",
@@ -7761,6 +8545,13 @@
       "id": "opportunities__add-followers-opportunity",
       "method": "POST",
       "opKey": "POST /opportunities/{}/followers",
+      "category": "opportunities",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities__create-lost-reason",
+      "method": "POST",
+      "opKey": "POST /opportunities/lost-reason",
       "category": "opportunities",
       "deprecated": false
     },
@@ -7779,6 +8570,20 @@
       "deprecated": false
     },
     {
+      "id": "opportunities__create-smart-filter",
+      "method": "POST",
+      "opKey": "POST /opportunities/smart-filters",
+      "category": "opportunities",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities__delete-lost-reason",
+      "method": "DELETE",
+      "opKey": "DELETE /opportunities/lost-reason/{}",
+      "category": "opportunities",
+      "deprecated": false
+    },
+    {
       "id": "opportunities__delete-opportunity",
       "method": "DELETE",
       "opKey": "DELETE /opportunities/{}",
@@ -7793,9 +8598,23 @@
       "deprecated": false
     },
     {
+      "id": "opportunities__delete-smart-filter",
+      "method": "DELETE",
+      "opKey": "DELETE /opportunities/smart-filters/{}",
+      "category": "opportunities",
+      "deprecated": false
+    },
+    {
       "id": "opportunities__get-lost-reason",
       "method": "GET",
       "opKey": "GET /opportunities/lost-reason",
+      "category": "opportunities",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities__get-lost-reason-by-id",
+      "method": "GET",
+      "opKey": "GET /opportunities/lost-reason/{}",
       "category": "opportunities",
       "deprecated": false
     },
@@ -7821,9 +8640,30 @@
       "deprecated": false
     },
     {
+      "id": "opportunities__get-smart-filter",
+      "method": "GET",
+      "opKey": "GET /opportunities/smart-filters/{}",
+      "category": "opportunities",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities__get-smart-filters",
+      "method": "GET",
+      "opKey": "GET /opportunities/smart-filters",
+      "category": "opportunities",
+      "deprecated": false
+    },
+    {
       "id": "opportunities__remove-followers-opportunity",
       "method": "DELETE",
       "opKey": "DELETE /opportunities/{}/followers",
+      "category": "opportunities",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities__restore-smart-filter",
+      "method": "POST",
+      "opKey": "POST /opportunities/smart-filters/{}/restore",
       "category": "opportunities",
       "deprecated": false
     },
@@ -7840,6 +8680,13 @@
       "opKey": "GET /opportunities/search",
       "category": "opportunities",
       "deprecated": true
+    },
+    {
+      "id": "opportunities__update-lost-reason",
+      "method": "PUT",
+      "opKey": "PUT /opportunities/lost-reason/{}",
+      "category": "opportunities",
+      "deprecated": false
     },
     {
       "id": "opportunities__update-opportunity",
@@ -7859,6 +8706,13 @@
       "id": "opportunities__update-pipeline",
       "method": "PUT",
       "opKey": "PUT /opportunities/pipelines/{}",
+      "category": "opportunities",
+      "deprecated": false
+    },
+    {
+      "id": "opportunities__update-smart-filter",
+      "method": "PUT",
+      "opKey": "PUT /opportunities/smart-filters/{}",
       "category": "opportunities",
       "deprecated": false
     },
@@ -8182,6 +9036,104 @@
       "method": "PUT",
       "opKey": "PUT /payments/coupon",
       "category": "payments",
+      "deprecated": false
+    },
+    {
+      "id": "performance-ai-v3__prompt-optimizer-cancel-optimization",
+      "method": "POST",
+      "opKey": "POST /performance-ai/prompt-optimizer/optimizations/{}/cancel",
+      "category": "performance-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "performance-ai-v3__prompt-optimizer-cancel-run",
+      "method": "POST",
+      "opKey": "POST /performance-ai/prompt-optimizer/runs/{}/cancel",
+      "category": "performance-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "performance-ai-v3__prompt-optimizer-generate-scenarios",
+      "method": "POST",
+      "opKey": "POST /performance-ai/prompt-optimizer/evaluation-agents/{}/scenarios/generate",
+      "category": "performance-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "performance-ai-v3__prompt-optimizer-get-agent",
+      "method": "GET",
+      "opKey": "GET /performance-ai/prompt-optimizer/evaluation-agents/{}",
+      "category": "performance-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "performance-ai-v3__prompt-optimizer-get-optimization",
+      "method": "GET",
+      "opKey": "GET /performance-ai/prompt-optimizer/optimizations/{}",
+      "category": "performance-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "performance-ai-v3__prompt-optimizer-get-run",
+      "method": "GET",
+      "opKey": "GET /performance-ai/prompt-optimizer/runs/{}",
+      "category": "performance-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "performance-ai-v3__prompt-optimizer-get-run-results",
+      "method": "GET",
+      "opKey": "GET /performance-ai/prompt-optimizer/runs/{}/results",
+      "category": "performance-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "performance-ai-v3__prompt-optimizer-get-scenarios",
+      "method": "GET",
+      "opKey": "GET /performance-ai/prompt-optimizer/evaluation-agents/{}/scenarios",
+      "category": "performance-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "performance-ai-v3__prompt-optimizer-list-languages",
+      "method": "GET",
+      "opKey": "GET /performance-ai/prompt-optimizer/languages",
+      "category": "performance-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "performance-ai-v3__prompt-optimizer-list-runs",
+      "method": "GET",
+      "opKey": "GET /performance-ai/prompt-optimizer/evaluation-agents/{}/runs",
+      "category": "performance-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "performance-ai-v3__prompt-optimizer-register-agent",
+      "method": "POST",
+      "opKey": "POST /performance-ai/prompt-optimizer/evaluation-agents",
+      "category": "performance-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "performance-ai-v3__prompt-optimizer-replace-scenarios",
+      "method": "PUT",
+      "opKey": "PUT /performance-ai/prompt-optimizer/evaluation-agents/{}/scenarios",
+      "category": "performance-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "performance-ai-v3__prompt-optimizer-start-optimization",
+      "method": "POST",
+      "opKey": "POST /performance-ai/prompt-optimizer/evaluation-agents/{}/optimizations",
+      "category": "performance-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "performance-ai-v3__prompt-optimizer-start-run",
+      "method": "POST",
+      "opKey": "POST /performance-ai/prompt-optimizer/evaluation-agents/{}/runs",
+      "category": "performance-ai-v3",
       "deprecated": false
     },
     {
@@ -9305,6 +10257,27 @@
       "deprecated": false
     },
     {
+      "id": "reputation-v3__get-review",
+      "method": "GET",
+      "opKey": "GET /reputation/reviews/{}",
+      "category": "reputation-v3",
+      "deprecated": false
+    },
+    {
+      "id": "reputation-v3__list-integrations",
+      "method": "GET",
+      "opKey": "GET /reputation/integrations",
+      "category": "reputation-v3",
+      "deprecated": false
+    },
+    {
+      "id": "reputation-v3__list-reviews",
+      "method": "GET",
+      "opKey": "GET /reputation/reviews",
+      "category": "reputation-v3",
+      "deprecated": false
+    },
+    {
       "id": "saas-api__allow-attach-rebilling",
       "method": "POST",
       "opKey": "POST /saas/allow-attach-rebilling/{}",
@@ -9498,7 +10471,7 @@
       "method": "POST",
       "opKey": "POST /saas-api/public-api/bulk-disable-saas/{}",
       "category": "saas-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "saas-v3__bulk-enable-saas",
@@ -9512,7 +10485,7 @@
       "method": "POST",
       "opKey": "POST /saas-api/public-api/bulk-enable-saas/{}",
       "category": "saas-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "saas-v3__enable-saas-location",
@@ -9526,7 +10499,7 @@
       "method": "POST",
       "opKey": "POST /saas-api/public-api/enable-saas/{}",
       "category": "saas-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "saas-v3__generate-payment-link",
@@ -9540,7 +10513,7 @@
       "method": "PUT",
       "opKey": "PUT /saas-api/public-api/update-saas-subscription/{}",
       "category": "saas-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "saas-v3__get-agency-plans",
@@ -9554,7 +10527,7 @@
       "method": "GET",
       "opKey": "GET /saas-api/public-api/agency-plans/{}",
       "category": "saas-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "saas-v3__get-location-subscription",
@@ -9568,7 +10541,7 @@
       "method": "GET",
       "opKey": "GET /saas-api/public-api/get-saas-subscription/{}",
       "category": "saas-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "saas-v3__get-location-wallet-balance",
@@ -9589,7 +10562,7 @@
       "method": "GET",
       "opKey": "GET /saas-api/public-api/saas-locations/{}",
       "category": "saas-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "saas-v3__get-saas-plan",
@@ -9603,7 +10576,7 @@
       "method": "GET",
       "opKey": "GET /saas-api/public-api/saas-plan/{}",
       "category": "saas-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "saas-v3__getLocationWalletBalance",
@@ -9638,7 +10611,7 @@
       "method": "GET",
       "opKey": "GET /saas-api/public-api/locations",
       "category": "saas-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "saas-v3__pause-location",
@@ -9652,7 +10625,7 @@
       "method": "POST",
       "opKey": "POST /saas-api/public-api/pause/{}",
       "category": "saas-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "saas-v3__remove-attached-config",
@@ -9680,13 +10653,118 @@
       "method": "POST",
       "opKey": "POST /saas-api/public-api/update-rebilling/{}",
       "category": "saas-v3",
-      "deprecated": false
+      "deprecated": true
     },
     {
       "id": "saas-v3__updateLocationWalletBalance",
       "method": "POST",
       "opKey": "POST /saas-api/public-api/companies/{}/locations/{}/wallet-balance/complimentary-credits",
       "category": "saas-v3",
+      "deprecated": false
+    },
+    {
+      "id": "self-healing-v3__self-healing-apply-agent-recommendation",
+      "method": "POST",
+      "opKey": "POST /self-healing/{}/agents/{}/recommendations/{}/apply",
+      "category": "self-healing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "self-healing-v3__self-healing-generate-agent-expectations",
+      "method": "POST",
+      "opKey": "POST /self-healing/{}/agents/{}/expectation-generations",
+      "category": "self-healing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "self-healing-v3__self-healing-get-agent-expectation-generation",
+      "method": "GET",
+      "opKey": "GET /self-healing/{}/agents/{}/expectation-generations/{}",
+      "category": "self-healing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "self-healing-v3__self-healing-get-agent-expectations",
+      "method": "GET",
+      "opKey": "GET /self-healing/{}/agents/{}/expectations",
+      "category": "self-healing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "self-healing-v3__self-healing-get-agent-health",
+      "method": "GET",
+      "opKey": "GET /self-healing/{}/agents/{}",
+      "category": "self-healing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "self-healing-v3__self-healing-get-agent-health-settings",
+      "method": "GET",
+      "opKey": "GET /self-healing/settings",
+      "category": "self-healing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "self-healing-v3__self-healing-get-agent-recommendation",
+      "method": "GET",
+      "opKey": "GET /self-healing/{}/agents/{}/recommendations/{}",
+      "category": "self-healing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "self-healing-v3__self-healing-get-agent-run",
+      "method": "GET",
+      "opKey": "GET /self-healing/{}/agents/{}/runs/{}",
+      "category": "self-healing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "self-healing-v3__self-healing-get-agent-run-results",
+      "method": "GET",
+      "opKey": "GET /self-healing/{}/agents/{}/runs/{}/results",
+      "category": "self-healing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "self-healing-v3__self-healing-list-agent-health",
+      "method": "GET",
+      "opKey": "GET /self-healing/agents",
+      "category": "self-healing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "self-healing-v3__self-healing-list-agent-runs",
+      "method": "GET",
+      "opKey": "GET /self-healing/{}/agents/{}/runs",
+      "category": "self-healing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "self-healing-v3__self-healing-save-agent-expectations",
+      "method": "PUT",
+      "opKey": "PUT /self-healing/{}/agents/{}/expectations",
+      "category": "self-healing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "self-healing-v3__self-healing-set-agent-automation",
+      "method": "PATCH",
+      "opKey": "PATCH /self-healing/{}/agents/{}/automation",
+      "category": "self-healing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "self-healing-v3__self-healing-start-agent-run",
+      "method": "POST",
+      "opKey": "POST /self-healing/{}/agents/{}/runs",
+      "category": "self-healing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "self-healing-v3__self-healing-update-agent-health-settings",
+      "method": "PATCH",
+      "opKey": "PATCH /self-healing/settings",
+      "category": "self-healing-v3",
       "deprecated": false
     },
     {
@@ -9743,6 +10821,139 @@
       "method": "GET",
       "opKey": "GET /snapshots/snapshot-status/{}",
       "category": "snapshots",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__activate-topic",
+      "method": "PUT",
+      "opKey": "PUT /social-listening/topics/{}/activate",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__create-topic",
+      "method": "POST",
+      "opKey": "POST /social-listening/topics",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__create-topic-alert",
+      "method": "POST",
+      "opKey": "POST /social-listening/topics/{}/alerts",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__delete-topic",
+      "method": "DELETE",
+      "opKey": "DELETE /social-listening/topics/{}",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__delete-topic-alert",
+      "method": "DELETE",
+      "opKey": "DELETE /social-listening/topics/{}/alerts/{}",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__get-notification-settings",
+      "method": "GET",
+      "opKey": "GET /social-listening/notifications/settings",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__get-topic",
+      "method": "GET",
+      "opKey": "GET /social-listening/topics/{}",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__get-topic-demographics",
+      "method": "GET",
+      "opKey": "GET /social-listening/topics/{}/demographics",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__get-topic-engagement-timeline",
+      "method": "GET",
+      "opKey": "GET /social-listening/topics/{}/engagement-timeline",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__get-topic-overview",
+      "method": "GET",
+      "opKey": "GET /social-listening/topics/{}/overview",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__get-topic-status",
+      "method": "GET",
+      "opKey": "GET /social-listening/topics/{}/status",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__get-topic-timeline",
+      "method": "GET",
+      "opKey": "GET /social-listening/topics/{}/timeline",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__get-topic-trending",
+      "method": "GET",
+      "opKey": "GET /social-listening/topics/{}/trending",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__list-topic-alerts",
+      "method": "GET",
+      "opKey": "GET /social-listening/topics/{}/alerts",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__list-topic-posts",
+      "method": "GET",
+      "opKey": "GET /social-listening/topics/{}/posts",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__list-topics",
+      "method": "GET",
+      "opKey": "GET /social-listening/topics",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__pause-topic",
+      "method": "PUT",
+      "opKey": "PUT /social-listening/topics/{}/pause",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__update-topic",
+      "method": "PUT",
+      "opKey": "PUT /social-listening/topics/{}",
+      "category": "social-listening-v3",
+      "deprecated": false
+    },
+    {
+      "id": "social-listening-v3__update-topic-alert",
+      "method": "PATCH",
+      "opKey": "PATCH /social-listening/topics/{}/alerts/{}",
+      "category": "social-listening-v3",
       "deprecated": false
     },
     {
@@ -10036,6 +11247,13 @@
       "id": "social-media-posting__get-instagram-page-group",
       "method": "GET",
       "opKey": "GET /social-media-posting/oauth/{}/instagram/accounts/{}",
+      "category": "social-media-posting",
+      "deprecated": false
+    },
+    {
+      "id": "social-media-posting__get-latest-trends",
+      "method": "GET",
+      "opKey": "GET /social-media-posting/trends/latest",
       "category": "social-media-posting",
       "deprecated": false
     },
@@ -10495,6 +11713,13 @@
       "deprecated": false
     },
     {
+      "id": "social-planner-v3__get-latest-trends",
+      "method": "GET",
+      "opKey": "GET /social-media-posting/trends/latest",
+      "category": "social-planner-v3",
+      "deprecated": false
+    },
+    {
       "id": "social-planner-v3__get-oauth-accounts",
       "method": "GET",
       "opKey": "GET /social-media-posting/oauth/{}/{}/accounts/{}",
@@ -10908,6 +12133,139 @@
       "deprecated": false
     },
     {
+      "id": "ticketing-v3__create-ticket",
+      "method": "POST",
+      "opKey": "POST /ticketing/tickets",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__create-ticket-category",
+      "method": "POST",
+      "opKey": "POST /ticketing/categories",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__create-ticket-priority",
+      "method": "POST",
+      "opKey": "POST /ticketing/priorities",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__create-ticket-status",
+      "method": "POST",
+      "opKey": "POST /ticketing/statuses",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__delete-ticket",
+      "method": "DELETE",
+      "opKey": "DELETE /ticketing/tickets/{}",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__delete-ticket-category",
+      "method": "DELETE",
+      "opKey": "DELETE /ticketing/categories/{}",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__delete-ticket-priority",
+      "method": "DELETE",
+      "opKey": "DELETE /ticketing/priorities/{}",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__delete-ticket-status",
+      "method": "DELETE",
+      "opKey": "DELETE /ticketing/statuses/{}",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__get-ticket",
+      "method": "GET",
+      "opKey": "GET /ticketing/tickets/{}",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__list-ticket-categories",
+      "method": "GET",
+      "opKey": "GET /ticketing/categories",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__list-ticket-priorities",
+      "method": "GET",
+      "opKey": "GET /ticketing/priorities",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__list-ticket-statuses",
+      "method": "GET",
+      "opKey": "GET /ticketing/statuses",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__reorder-ticket-categories",
+      "method": "POST",
+      "opKey": "POST /ticketing/categories/reorder",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__reorder-ticket-priorities",
+      "method": "POST",
+      "opKey": "POST /ticketing/priorities/reorder",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__reorder-ticket-statuses",
+      "method": "POST",
+      "opKey": "POST /ticketing/statuses/reorder",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__update-ticket",
+      "method": "PATCH",
+      "opKey": "PATCH /ticketing/tickets/{}",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__update-ticket-category",
+      "method": "PATCH",
+      "opKey": "PATCH /ticketing/categories/{}",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__update-ticket-priority",
+      "method": "PATCH",
+      "opKey": "PATCH /ticketing/priorities/{}",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
+      "id": "ticketing-v3__update-ticket-status",
+      "method": "PATCH",
+      "opKey": "PATCH /ticketing/statuses/{}",
+      "category": "ticketing-v3",
+      "deprecated": false
+    },
+    {
       "id": "users-v3__create-user",
       "method": "POST",
       "opKey": "POST /users",
@@ -11013,6 +12371,13 @@
       "deprecated": false
     },
     {
+      "id": "voice-ai-v3__create-agent-version-draft",
+      "method": "POST",
+      "opKey": "POST /voice-ai/agents/{}/versions/draft",
+      "category": "voice-ai-v3",
+      "deprecated": false
+    },
+    {
       "id": "voice-ai-v3__delete-action",
       "method": "DELETE",
       "opKey": "DELETE /voice-ai/actions/{}",
@@ -11023,6 +12388,27 @@
       "id": "voice-ai-v3__delete-agent",
       "method": "DELETE",
       "opKey": "DELETE /voice-ai/agents/{}",
+      "category": "voice-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "voice-ai-v3__delete-agent-version",
+      "method": "DELETE",
+      "opKey": "DELETE /voice-ai/agents/{}/versions/{}",
+      "category": "voice-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "voice-ai-v3__discard-agent-version-draft",
+      "method": "DELETE",
+      "opKey": "DELETE /voice-ai/agents/{}/versions/draft",
+      "category": "voice-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "voice-ai-v3__duplicate-agent",
+      "method": "POST",
+      "opKey": "POST /voice-ai/agents/{}/duplicate",
       "category": "voice-ai-v3",
       "deprecated": false
     },
@@ -11041,6 +12427,20 @@
       "deprecated": false
     },
     {
+      "id": "voice-ai-v3__get-agent-version",
+      "method": "GET",
+      "opKey": "GET /voice-ai/agents/{}/versions/{}/preview",
+      "category": "voice-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "voice-ai-v3__get-agent-version-draft",
+      "method": "GET",
+      "opKey": "GET /voice-ai/agents/{}/versions/draft",
+      "category": "voice-ai-v3",
+      "deprecated": false
+    },
+    {
       "id": "voice-ai-v3__get-agents",
       "method": "GET",
       "opKey": "GET /voice-ai/agents",
@@ -11055,9 +12455,44 @@
       "deprecated": false
     },
     {
+      "id": "voice-ai-v3__get-voices",
+      "method": "GET",
+      "opKey": "GET /voice-ai/voices",
+      "category": "voice-ai-v3",
+      "deprecated": false
+    },
+    {
       "id": "voice-ai-v3__getCallLog",
       "method": "GET",
       "opKey": "GET /voice-ai/dashboard/call-logs/{}",
+      "category": "voice-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "voice-ai-v3__list-actions",
+      "method": "GET",
+      "opKey": "GET /voice-ai/actions",
+      "category": "voice-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "voice-ai-v3__list-agent-versions",
+      "method": "GET",
+      "opKey": "GET /voice-ai/agents/{}/versions",
+      "category": "voice-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "voice-ai-v3__make-agent-version-live",
+      "method": "POST",
+      "opKey": "POST /voice-ai/agents/{}/versions/{}/make-live",
+      "category": "voice-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "voice-ai-v3__patch-action",
+      "method": "PATCH",
+      "opKey": "PATCH /voice-ai/actions/{}",
       "category": "voice-ai-v3",
       "deprecated": false
     },
@@ -11069,9 +12504,30 @@
       "deprecated": false
     },
     {
+      "id": "voice-ai-v3__publish-agent-version-draft",
+      "method": "POST",
+      "opKey": "POST /voice-ai/agents/{}/versions/draft/publish",
+      "category": "voice-ai-v3",
+      "deprecated": false
+    },
+    {
       "id": "voice-ai-v3__update-action",
       "method": "PUT",
       "opKey": "PUT /voice-ai/actions/{}",
+      "category": "voice-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "voice-ai-v3__update-agent-version",
+      "method": "PATCH",
+      "opKey": "PATCH /voice-ai/agents/{}/versions/{}",
+      "category": "voice-ai-v3",
+      "deprecated": false
+    },
+    {
+      "id": "voice-ai-v3__update-agent-version-draft",
+      "method": "PATCH",
+      "opKey": "PATCH /voice-ai/agents/{}/versions/draft",
       "category": "voice-ai-v3",
       "deprecated": false
     },

@@ -25,6 +25,12 @@ commit bodies carry the detail.
   under `attributes.find` were ignored, so a workflow could find and change the wrong record. The refusal names `find.filters`.
   An opportunity finder with no filter at all needs `find.matchAny: true`.
 
+- **The list of HighLevel's official commands is current** (their live docs, 2026-12-22): 1,678 operations that are not deprecated,
+  up from 1,520. `search_endpoints` and the rail ledger now show an official twin for opportunity smart filters, lost reasons, the
+  forecast, pipeline order, clone and restore, and for duplicating a voice agent. Design kits replace the old brand-board commands.
+  HighLevel marks every public custom value command as deprecated without naming a replacement; they still work, and the ledger says so.
+- `create-ghl-workflow` finds a contact id with `contacts__search-contacts-advanced`; `contacts__get-contacts` is deprecated.
+
 ### Fixed
 - **The sign-in finds a browser that is already installed** (bl-1562). When Playwright's own browser is missing it now tries the
   other Chromium builds on the machine, then Google Chrome, before it stops with one install command. It never loads a package

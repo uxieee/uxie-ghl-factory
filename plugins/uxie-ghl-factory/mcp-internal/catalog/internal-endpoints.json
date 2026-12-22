@@ -23105,7 +23105,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__create-lost-reason",
+        "opportunities__create-lost-reason"
+      ]
     },
     {
       "id": "backend--get-location-pipelines",
@@ -23357,7 +23361,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__create-smart-filter",
+        "opportunities__create-smart-filter"
+      ]
     },
     {
       "id": "platform--payment-links",
@@ -71743,7 +71751,10 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__restore-opportunity"
+      ]
     },
     {
       "id": "pipelines-opportunities--opportunities-sync",
@@ -71895,7 +71906,10 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__get-forecast-slippage"
+      ]
     },
     {
       "id": "pipelines-opportunities--forecast-summary",
@@ -71925,7 +71939,10 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__get-forecast-summary"
+      ]
     },
     {
       "id": "pipelines-opportunities--opportunities-lost-reason",
@@ -72025,7 +72042,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__create-lost-reason",
+        "opportunities__create-lost-reason"
+      ]
     },
     {
       "id": "pipelines-opportunities--opportunities-lost-reason-delete",
@@ -72068,7 +72089,11 @@
         "query": "documented",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__delete-lost-reason",
+        "opportunities__delete-lost-reason"
+      ]
     },
     {
       "id": "pipelines-opportunities--opportunities-lost-reason-get",
@@ -72111,7 +72136,11 @@
         "query": "documented",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__get-lost-reason-by-id",
+        "opportunities__get-lost-reason-by-id"
+      ]
     },
     {
       "id": "pipelines-opportunities--opportunities-lost-reason-put",
@@ -72147,7 +72176,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__update-lost-reason",
+        "opportunities__update-lost-reason"
+      ]
     },
     {
       "id": "forms--opportunities-pipelines",
@@ -72428,7 +72461,10 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__clone-pipeline"
+      ]
     },
     {
       "id": "pipelines-opportunities--pipelines-duplicate",
@@ -72464,7 +72500,10 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__duplicate-pipeline"
+      ]
     },
     {
       "id": "pipelines-opportunities--pipelines-position",
@@ -72500,7 +72539,10 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__update-pipeline-position"
+      ]
     },
     {
       "id": "pipelines-opportunities--pipelines-restore",
@@ -72532,7 +72574,10 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__restore-pipeline"
+      ]
     },
     {
       "id": "pipelines-opportunities--pipelines-permissions",
@@ -72560,7 +72605,10 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__create-pipeline-permissions"
+      ]
     },
     {
       "id": "pipelines-opportunities--pipelines-permissions-put",
@@ -72729,7 +72777,11 @@
         "query": "documented",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__get-smart-filters",
+        "opportunities__get-smart-filters"
+      ]
     },
     {
       "id": "pipelines-opportunities--opportunities-smart-filters-post",
@@ -72761,7 +72813,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__create-smart-filter",
+        "opportunities__create-smart-filter"
+      ]
     },
     {
       "id": "pipelines-opportunities--opportunities-smart-filters-delete-delete",
@@ -72800,7 +72856,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__delete-smart-filter",
+        "opportunities__delete-smart-filter"
+      ]
     },
     {
       "id": "pipelines-opportunities--opportunities-smart-filters-get-get",
@@ -72845,7 +72905,11 @@
         "query": "documented",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__get-smart-filter",
+        "opportunities__get-smart-filter"
+      ]
     },
     {
       "id": "pipelines-opportunities--opportunities-smart-filters-put",
@@ -72881,7 +72945,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__update-smart-filter",
+        "opportunities__update-smart-filter"
+      ]
     },
     {
       "id": "pipelines-opportunities--smart-filters-restore",
@@ -72917,7 +72985,11 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "opportunities-v3__restore-smart-filter",
+        "opportunities__restore-smart-filter"
+      ]
     },
     {
       "id": "pipelines-opportunities--smart-filters-bulk",
@@ -77879,7 +77951,10 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
-      }
+      },
+      "publicEquivalent": [
+        "voice-ai-v3__duplicate-agent"
+      ]
     },
     {
       "id": "ai-agents--agents-s2s-tokenizer",
