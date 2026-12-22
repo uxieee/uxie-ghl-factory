@@ -54,14 +54,14 @@ test('it says what proven does not mean', () => {
 
 // The owner's rule: the rows are a starting point. An agent must be free to find a better answer, inside the safety rules.
 test('the rows are examples, not the menu', () => {
-  assert.match(intro, /examples, not the menu/);
+  assert.match(intro, /These rows are examples, not the menu\./);
   assert.match(intro, /cause/);
   assert.match(intro, /do not force the nearest row/i);
   assert.match(intro, /combine features/i);
   for (const tool of ['`search_endpoints`', '`search_actions`']) assert.ok(intro.includes(tool), tool);
   assert.match(intro, /simplest answer first/i);
-  assert.match(intro, /"new idea, not proven by us"/);
-  assert.match(intro, /one TEST contact/);
+  assert.match(intro, /"proven", "not proven by us" or "new idea, not proven by us"/);
+  assert.match(intro, /Try anything not proven on one TEST contact first/);
 });
 
 test('a new idea does not skip permission, consent or honesty', () => {
@@ -72,10 +72,10 @@ test('a new idea does not skip permission, consent or honesty', () => {
 
 // What real work paid for. Each line must keep these facts.
 const FACTS = {
-  6: [/trigger on "sent" works/, /ends when the client opens the invoice/, /second workflow, with no trigger/],
+  6: [/trigger on "sent" works/, /the app's Send button was not tested/, /ends when the client opens the invoice/, /second workflow, with no trigger/],
   8: [/Not seen: whether the follow-up survives the client opening the estimate/],
   16: [/publish and pause adverts/, /read only/],
-  19: [/arrive published and start at once/, /webhook steps still point to the first account/, /custom values can arrive blank/i, /conflict check does not see items built by hand/],
+  19: [/arrive published and start at once/, /load draft copies \(`duplicate_workflow`\)/, /webhook steps still point to the first account/, /custom values can arrive blank/i, /conflict check does not see items built by hand/],
 };
 for (const [n, facts] of Object.entries(FACTS)) {
   test(`line ${n} keeps its warnings`, () => { for (const f of facts) assert.match(limits.get(Number(n)), f); });

@@ -1,12 +1,12 @@
 # From a business problem to the features that help
 
-These rows are known good examples, not the menu. Find the best answer for this business, also when it is not here.
+These rows are examples, not the menu. Find the best answer for this business, also when it is not here.
 
 - **Start with the problem and its cause.** Read the account and ask what happens today. The same complaint can have different causes.
 - **Use a row when it fits,** and read the line with its number under the table: limits, and when to choose something else.
 - **When no row fits, or you see a better answer, build your own.** Combine features across areas. Do not force the nearest row. Search for what you do not know: `search_endpoints`, `search_actions` on the official server, and the area's skill.
 - **Offer the simplest answer first.** Add a more inventive one when it would really help more, and say why.
-- **Label each part** "proven" or "new idea, not proven by us". A part is proven only if a row or its skill says so. Try a new idea on one TEST contact first.
+- **Label each part** "proven", "not proven by us" or "new idea, not proven by us". A part is proven only if a row or its skill says so. Try anything not proven on one TEST contact first.
 
 **No idea skips these rules:**
 - Get a yes before anything sends, calls, publishes or takes money. "Proven" is not permission.
@@ -47,7 +47,7 @@ These rows are known good examples, not the menu. Find the best answer for this 
 3. Only for leads who fill in a form. For calls see row 1, for chat row 9.
 4. Not for bought lists. Tag the leads in the app: tagging many by command is not proven.
 5. Ask every customer, not only the happy ones: Google forbids that filter. Not seen: a request that arrived.
-6. A disputed invoice needs a call. For invoices that no workflow sends, a trigger on "sent" works (seen in a real build), but its run ends when the client opens the invoice. Use it only to add the contact to a second workflow, with no trigger, that holds the reminders. HighLevel's own invoice reminders are simpler, but not proven.
+6. A disputed invoice needs a call. For invoices that no workflow sends, a trigger on "sent" works (seen in a real build with the send command; the app's Send button was not tested), but its run ends when the client opens the invoice. Use it only to add the contact to a second workflow, with no trigger, that holds the reminders. HighLevel's own invoice reminders are simpler, but not proven.
 7. If clients change the text, send it by hand. A template with no content logs success and sends nothing. Not seen: "signed" starting a workflow.
 8. If each price needs a visit, book the visit (row 10). Not seen: the workflow sending the estimate itself, or "accepted" starting a workflow. Not seen: whether the follow-up survives the client opening the estimate; line 6 shows the safe way.
 9. For a few fixed questions, a FAQ on the page is enough. The agent, its knowledge and the test chat are proven; an answer to a real visitor is not.
@@ -60,5 +60,5 @@ These rows are known good examples, not the menu. Find the best answer for this 
 16. Official commands that publish and pause adverts exist. Use it to read only.
 17. The date trigger was proven on the stored day itself, so store the day to write, not the last visit.
 18. For a few people, use a workflow. Not for bought lists.
-19. Published workflows arrive published and start at once: load them as drafts, or turn each one off as it arrives. Do not switch off the first branch to get drafts. Steps that assign a person still name the first branch's staff, and webhook steps still point to the first account: fix both. Custom values can arrive blank. The conflict check does not see items built by hand. Contacts, staff, phone numbers, domains and connections do not travel. A workflow can arrive 15 minutes after the rest.
+19. Published workflows arrive published and start at once: load draft copies (`duplicate_workflow`), or turn each one off as it arrives. Do not switch off the first branch to get drafts. Steps that assign a person still name the first branch's staff, and webhook steps still point to the first account: fix both. Custom values can arrive blank. The conflict check does not see items built by hand. Contacts, staff, phone numbers, domains and connections do not travel. A workflow can arrive 15 minutes after the rest.
 20. The store email goes to every shopper who leaves: ask before you switch it on. Not seen: either one sent.
