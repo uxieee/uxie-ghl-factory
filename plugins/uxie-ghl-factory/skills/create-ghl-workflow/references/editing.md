@@ -356,6 +356,11 @@ on `find_opportunity` the tail belongs on Found ~always, and "~always" is exactl
 default that silently reroutes live contacts in the exception case. It's unnecessary when
 nothing follows the anchor, or when the container has a single branch.
 
+**Around a loop**, every op writes what the builder writes: a step, or a container with its legs and
+what stands under them, belongs to the loop its place is in (`parentContainerId`).
+`insertAfter <loopId>` is the place AFTER the loop, `insertBefore` its first body step is the new
+start of the body, and `appendToBranch` with the loop is the end of the body.
+
 A container is terminal in its scope, so `insertAfter <containerId>` and `appendStep` onto
 a container tail are both refused — append to one of its **branches** instead. The same applies
 to `insertBefore` the head: the whole workflow becomes the tail, so `attachTailTo` is required.

@@ -19,6 +19,7 @@ import { compile, buildTrigger } from './compiler.mjs';
 import { checkStepOutputRefs } from './step-outputs.mjs';
 import { enforceEditConditions } from './condition-check.mjs';
 import { followStepNumbers, readersThatLost } from './step-numbers.mjs';
+import { settleLoops } from './loop-membership.mjs';
 import { resolveIR, isIdBearingFilter, plausibleGhlId } from './resolve.mjs';
 import { walkNodes, IRError } from './ir.mjs';
 import { STICKY_OPS } from './sticky-notes.mjs';
@@ -1042,6 +1043,9 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
     // not list it — it will render literally" for a tag proven to resolve (2026-09-19).
     const opCtx = { ...ctx, externalRefs: externalRefsOf(tpls, opRefs), graphTemplates: tpls };
     const r = applyOp(tpls, op, { ctx: opCtx, idGen });
+    const settled = settleLoops(r.templates, tpls, { created: r.diff?.createdSteps, moved: canonicalOpName(op?.op) === 'moveStep' ? [op.stepId] : [] });
+    r.templates = settled.templates;
+    if (settled.changed.length) r.diff = mergeDiff(r.diff, { createdSteps: [], modifiedSteps: settled.changed, deletedSteps: [] });
     opResults.push({ op: canonicalOpName(op?.op), matched: r.replaced ?? null,
       created: [...(r.diff?.createdSteps ?? [])], modified: [...(r.diff?.modifiedSteps ?? [])], deleted: [...(r.diff?.deletedSteps ?? [])] });
     tpls = r.templates;
