@@ -4,9 +4,10 @@
 // the same step as before, that edit is correct (bl-1541). So the steps that are missing under their own id are matched
 // by type, name and place first; then the whole comparison goes through that map of old and new ids. Two steps that
 // cannot be told apart are never guessed: the answer is "unclear".
-import { sameValue } from './read-back.mjs';
+import { leftBehind, sameValue } from './read-back.mjs';
 
-/** Every value in `expected` that `actual` does not hold: [{path, expected, actual}]. More keys in `actual` are fine. */
+/** Every value in `expected` that `actual` does not hold: [{path, expected, actual}]. More keys in `actual` are fine here;
+ *  whether one of them is a value that the edit takes away is the question of leftBehind (read-back.mjs). */
 export function expectedSubsetMismatches(expected, actual, path = '') {
   if (Array.isArray(expected)) {
     if (!Array.isArray(actual)) return [{ path, expected, actual }];
@@ -29,8 +30,8 @@ export function expectedSubsetMismatches(expected, actual, path = '') {
   return Object.is(expected, actual) ? [] : [{ path, expected, actual }];
 }
 
-/** The comparison by id, as the tools report it in data.verify. */
-function verifyEditRoundTrip(expectedTemplates, beforeTemplates, gotTemplates) {
+/** The comparison by id, as the tools report it in data.verify. `earlier` is each step before the edit, by its present id. */
+function verifyEditRoundTrip(expectedTemplates, beforeTemplates, gotTemplates, earlier) {
   const expectedById = new Map(expectedTemplates.map((step) => [step.id, step]));
   const gotById = new Map(gotTemplates.map((step) => [step.id, step]));
   const expectedIds = new Set(expectedById.keys());
@@ -43,6 +44,7 @@ function verifyEditRoundTrip(expectedTemplates, beforeTemplates, gotTemplates) {
   const mismatchedGraphIds = [];
   const droppedAttributes = [];
   const valueMismatches = [];
+  const removedStillHeld = [];
 
   for (const [id, expected] of expectedById) {
     const got = gotById.get(id);
@@ -57,6 +59,7 @@ function verifyEditRoundTrip(expectedTemplates, beforeTemplates, gotTemplates) {
     for (const mismatch of expectedSubsetMismatches(expected, got)) {
       valueMismatches.push({ id, ...mismatch });
     }
+    for (const path of leftBehind(expected, earlier.get(id), got)) removedStillHeld.push({ id, path });
   }
 
   const stepCountMatch = gotTemplates.length === expectedTemplates.length;
@@ -66,7 +69,8 @@ function verifyEditRoundTrip(expectedTemplates, beforeTemplates, gotTemplates) {
     && duplicateIds.length === 0
     && mismatchedGraphIds.length === 0
     && droppedAttributes.length === 0
-    && valueMismatches.length === 0;
+    && valueMismatches.length === 0
+    && removedStillHeld.length === 0;
   return {
     roundTrip,
     stepCountMatch,
@@ -76,6 +80,7 @@ function verifyEditRoundTrip(expectedTemplates, beforeTemplates, gotTemplates) {
     mismatchedGraphIds,
     droppedAttributes,
     valueMismatches,
+    ...(removedStillHeld.length ? { removedStillHeld } : {}),
   };
 }
 
@@ -152,7 +157,8 @@ export function verifyEdit(expected, before, got) {
   if (!Array.isArray(expected) || !Array.isArray(got)) return { answer: 'unclear', sameById: false, idMap: {}, differences: [{ kind: 'unread' }], report: null };
   const { idMap, twins } = matchByPlace(expected, before ?? [], got);
   const sent = idMap.size ? expected.map((step) => throughMap(step, idMap)) : expected;
-  const report = { ...verifyEditRoundTrip(sent, before ?? [], got), reminted: [...idMap].map(([from, to]) => ({ from, to })) };
+  const earlier = new Map((before ?? []).map((step) => [idMap.get(step.id) ?? step.id, idMap.size ? throughMap(step, idMap) : step]));
+  const report = { ...verifyEditRoundTrip(sent, before ?? [], got, earlier), reminted: [...idMap].map(([from, to]) => ({ from, to })) };
   const sameById = !idMap.size && !report.missingExpectedIds.length;
   const result = (answer, differences) => ({ answer, sameById, idMap: Object.fromEntries(idMap), differences, report });
   if (report.roundTrip) return result('saved', []);
@@ -175,6 +181,11 @@ export function verifyEdit(expected, before, got) {
     differences.push({ kind: 'changed', step: nameOf(id) ?? id, path, ...(names.want || names.have ? { pointsTo: names.have, expected: names.want } : {}) });
   };
   for (const m of report.valueMismatches) add(m.id, m.path, m.expected, m.actual);
+  for (const { id, path } of report.removedStillHeld ?? []) {
+    // A next step that is still there is told by the graph comparison below, with its name.
+    if (['next', 'parentKey', 'parent', 'order'].includes(path)) continue;
+    differences.push({ kind: 'still-held', step: nameOf(id) ?? id, path });
+  }
   // A place that the store has and nobody sent, such as a next step after the last one: only the graph comparison sees it.
   for (const id of report.mismatchedGraphIds) {
     for (const key of ['next', 'parentKey', 'parent', 'order']) {
@@ -191,6 +202,7 @@ export function describeDifferences(differences, limit = 5) {
     ambiguous: () => `${d.count} steps "${d.step}" (${d.type}) stand in one place and cannot be told apart`,
     unread: () => 'the steps could not be read',
     missing: () => `the step "${d.step}" is missing`,
+    'still-held': () => `"${d.step}": ${d.path} still holds what the edit takes away`,
     'still-there': () => `the step "${d.step}" is still there`,
     extra: () => `the step "${d.step}" was not sent`,
     double: () => `the step "${d.step}" is stored twice`,

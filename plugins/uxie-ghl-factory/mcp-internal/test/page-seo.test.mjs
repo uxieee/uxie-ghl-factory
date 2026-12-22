@@ -111,7 +111,8 @@ test('bl-1089: the first record reads show the old canonical → saved after a r
   assert.equal(r.ok, true, r.detail); assert.equal(r.data.answer, 'saved'); assert.equal(r.data.readBack.seo.applied, true); assert.equal(r.data.readBack.seo.attempts, 3);
 });
 
-test('bl-1089: a canonical that reads back with its keys in another order is the same canonical → saved', async () => {
+// A likely cause of bl-1089, not a proven one: a key that HighLevel adds would give the same picture.
+test('a canonical that reads back with its keys in another order is the same canonical → saved', async () => {
   const r = await run({ seo: { canonicalMeta } }, deps({ sortKeys: true }));
   assert.equal(r.ok, true, r.detail); assert.equal(r.data.readBack.seo.applied, true);
 });

@@ -694,6 +694,29 @@ test('an already published workflow reads "published" whether or not this publis
   assert.equal(refused.ok, false, 'a refused publish of a published workflow is not a success'); assert.equal(refused.code, 'VALIDATION_FAILED');
 });
 
+/** Another person saves the workflow between the publish PUT and the reads; `landed`: our publish came first. */
+const savedByOther = ({ status, landed }) => {
+  const g = publishGateway({ initial: { ...workflow(), status }, ...(landed ? { publish503AfterApply: true } : { publishFailsBeforeApply: '503' }) });
+  const inner = g.gw.call; let sent = false;
+  g.gw.call = async (method, path, body) => {
+    const r = await inner(method, path, body);
+    if (method === 'PUT' && path === '/workflow/LOC/WID') sent = true;
+    if (sent && method === 'GET' && path.startsWith('/workflow/LOC/WID?')) { r.json.version += 1; r.json.workflowData.templates.push({ id: 's9', type: 'sms', name: 'Added by someone', attributes: {} }); }
+    return r;
+  };
+  return g;
+};
+test('already published, a 503, and another person saves in between → VERIFY_UNCLEAR, not a plain "saved"', async () => {
+  for (const landed of [false, true]) {
+    const g = savedByOther({ status: 'published', landed }); const r = await publish(g.gw);
+    assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r).slice(0, 500)); assert.match(r.detail, /another person changed the steps/); assert.equal(puts(g.calls), 1);
+  }
+});
+test('a draft that reads published after a 503, but with other steps → saved, and the note says that another person changed it', async () => {
+  const r = await publish(savedByOther({ status: 'draft', landed: true }).gw);
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 500)); assert.equal(r.data.answer, 'saved'); assert.match(r.data.writeNote, /another person changed the steps/);
+});
+
 test('an acknowledged publish whose first read shows draft → ok:true after a re-read; one that never shows → VERIFY_FAILED', async () => {
   const late = await publish(publishGateway({ staleReads: 2 }).gw);
   assert.equal(late.ok, true, JSON.stringify(late).slice(0, 500)); assert.equal('writeAnswer' in late.data, false);

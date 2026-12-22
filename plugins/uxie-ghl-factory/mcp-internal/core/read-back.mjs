@@ -1,8 +1,9 @@
 // One read-back helper with three honest answers.
 //
 // HighLevel can answer a write with a 503, or not at all, and still have saved it (bl-1559), or not (bl-1556). Its
-// reads can show the old state for some seconds after a write that landed (bl-1089, bl-1535). A tool that calls either
-// of these "failed" makes the agent send the write again, and that makes duplicates. So a separate read decides:
+// reads can show the old state for some seconds after a write that landed (bl-1535; bl-1089 likely, not proven: a key that
+// HighLevel adds, or another key order, gives the same picture). A tool that calls either of these "failed" makes the
+// agent send the write again, and that makes duplicates. So a separate read decides:
 //
 //   saved      a read shows the new value.
 //   not-saved  all reads worked, the last two are equal, and they equal the state before the write.
@@ -178,14 +179,15 @@ const settingOf = (doc, key) => (key === 'statsView' ? doc?.meta?.statsView ?? f
  * check(templates)  → {saved}: are the stored steps the ones that were sent?
  * settings          the settings that the write changes, {key: value sent}.
  * acknowledged      HighLevel answered 2xx. If it did not, a write that changes nothing visible (the same steps, the same
- *                   settings) counts as saved only when the version moved.
+ *                   settings) can never be proven: a version that moved can be the save of another person.
  * last()            the last document that was read: {response, check, wrongSettings, seen}, or null.
+ * seen()            what the reads show, in words; when every read failed, the version from before.
  */
 export function workflowReadBack({ get, before, sentTemplates, check, settings = {}, acknowledged = true }) {
   const keys = Object.keys(settings);
   const wanted = (key) => (key === 'workflowNote' ? settings[key]?.content : settings[key]);
   const part = (doc) => ({ version: doc?.version ?? null, templates: doc?.workflowData?.templates, settings: keys.map((k) => settingOf(doc, k) ?? null) });
-  const changesSomething = !sameValue(sentTemplates, before?.workflowData?.templates) || keys.some((k) => !holds(wanted(k), settingOf(before, k)));
+  const changesSomething = !sameValue(sentTemplates, before?.workflowData?.templates) || keys.some((k) => !holds(wanted(k), settingOf(before, k)) || leftBehind(wanted(k), settingOf(before, k), settingOf(before, k)).length);
   let last = null;
   return {
     before: part(before),
@@ -194,13 +196,14 @@ export function workflowReadBack({ get, before, sentTemplates, check, settings =
       if (!response.ok) throw readFailed(response);
       const templates = response.json?.workflowData?.templates;
       if (!Array.isArray(templates)) throw new Error('the workflow read holds no steps');
-      const wrongSettings = keys.filter((k) => !holds(wanted(k), settingOf(response.json, k)));
+      const wrongSettings = keys.filter((k) => !holds(wanted(k), settingOf(response.json, k)) || leftBehind(wanted(k), settingOf(before, k), settingOf(response.json, k)).length);
       last = { response, check: check(templates), wrongSettings,
         seen: `The workflow reads version ${response.json.version ?? 'unknown'} (before: ${before?.version ?? 'unknown'}).${wrongSettings.length ? ` Not as sent: ${wrongSettings.join(', ')}.` : ''}` };
       return part(response.json);
     },
-    saved: (v) => last.check.saved && !last.wrongSettings.length && (acknowledged || changesSomething || v.version !== (before?.version ?? null)),
+    saved: () => last.check.saved && !last.wrongSettings.length && (acknowledged || changesSomething),
     last: () => last,
+    seen: () => last?.seen ?? `The workflow was version ${before?.version ?? 'unknown'} before the write.`,
   };
 }
 

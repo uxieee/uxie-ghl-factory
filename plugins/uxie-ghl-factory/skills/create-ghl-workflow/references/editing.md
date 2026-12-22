@@ -456,7 +456,7 @@ read, also when GHL answers 503 or the connection drops:
 | Answer | Meaning | Next |
 |---|---|---|
 | `ok:true`, `data.answer: saved` | A read shows the change. `data.writeAnswer: 503` means that GHL gave an error but saved it. | Do not send it again. |
-| `VERIFY_FAILED` | Every read shows the state from before. | Send again what the remediation names. |
+| `VERIFY_FAILED` | Every read shows the state from before, also a value that the edit takes away. | Send again what the remediation names. A new step or trigger: read once more directly before that, the lists can be late. |
 | `VERIFY_UNCLEAR` | A read failed, or the workflow changed in another way. | Do the read in `data.nextRead` first. |
 
 GHL can store steps under new ids. That is not a failure when each step stands at its place and each goto

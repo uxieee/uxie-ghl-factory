@@ -1450,11 +1450,11 @@ const appendTag = { op: 'appendStep', step: { type: 'add_contact_tag', name: 'Ad
 const addVip = { op: 'addTrigger', trigger: { type: 'contact_tag', name: 'Added', filters: [] } };
 const edit = (gw, ops, extra = {}) => editTool().handler({ locationId: 'LOC', workflowId: 'WID', confirm: true, ops, ...extra }, deps(gw));
 const sent = (calls, method, path) => calls.filter((c) => c.method === method && c.path === path).length;
-const assertUnclear = (r) => {
+const assertUnclear = (r, tool = 'get_workflow_digest') => {
   assert.equal(r.ok, false); assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r).slice(0, 400)); assert.equal(r.data.answer, 'unclear');
-  assert.match(r.remediation, /get_workflow_digest \{"locationId":"LOC","workflowId":"WID"\}/);
+  assert.ok(r.remediation.includes(`${tool} {"locationId":"LOC","workflowId":"WID"}`), r.remediation);
   assert.match(r.remediation, /Do not send the write again before it/);
-  assert.deepEqual(r.data.nextRead, { tool: 'get_workflow_digest', args: { locationId: 'LOC', workflowId: 'WID' } });
+  assert.deepEqual(r.data.nextRead, { tool, args: { locationId: 'LOC', workflowId: 'WID' } });
 };
 
 test('bl-1556: the step PUT answers 503 and the version did not move → VERIFY_FAILED, the same call may be sent again', async () => {
@@ -1519,7 +1519,7 @@ test('a new trigger answers 503 and is not stored → VERIFY_FAILED that says th
   const { gw } = editGateway({ answers503: { trigger: 'unsaved' } });
   const r = await edit(gw, [renameHead, addVip]);
   assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r).slice(0, 400)); assert.equal(r.data.partialProgress.failurePhase, 'trigger_write');
-  assert.match(r.remediation, /step .*saved/i); assert.match(r.remediation, /only the trigger/i);
+  assert.match(r.detail, /Saved: the step and settings changes\. Not saved: trigger "Added"/); assert.match(r.remediation, /Send only trigger "Added"/);
   assert.equal(r.data.partialProgress.stepCommitted, true);
 });
 
@@ -1597,12 +1597,13 @@ test('an intent error on a step that is stored under a new id is still found', a
 });
 
 test('after VERIFY_UNCLEAR the same edit is refused until the workflow is read again', async () => {
-  const { gw } = editGateway({ persistTransform: (b) => { const c = structuredClone(b); c.workflowData.templates[0].attributes.tags = ['other']; return c; } });
+  const { gw } = editGateway({ persistTransform: (b) => { const c = structuredClone(b); c.workflowData.templates[0].attributes.tags = ['other']; return c; },
+    extraRoutes: [[(m, p) => m === 'GET' && p.startsWith('/workflows/sticky-notes-all'), { status: 200, ok: true, json: { data: [], count: 0 } }]] });
   const d = { ...deps(gw), state: { tokenFile: join(tempDir('edit-unclear-'), 'token.txt') } }; const call = (name, args) => TOOLS.find((t) => t.name === name).handler({ locationId: 'LOC', workflowId: 'WID', ...args }, d);
   const send = () => call('edit_workflow', { confirm: true, ops: [{ op: 'modifyStep', stepId: 's1', attrPatch: { tags: ['new'] } }] });
   await call('get_workflow_digest', {});
   const first = await send();
-  assertUnclear(first); assert.match(first.detail, /"Head": attributes\.tags\[0\] is not as sent/);
+  assertUnclear(first, 'export_workflow'); assert.match(first.detail, /"Head": attributes\.tags\[0\] is not as sent/);
   assert.equal((await send()).code, 'PREVIEW_STALE');
   const read = await call(first.data.nextRead.tool, {});
   assert.equal(read.ok, true); assert.notEqual((await send()).code, 'PREVIEW_STALE');
@@ -1627,6 +1628,55 @@ test('setWorkflowNote without an answer: stored → ok:true; not stored → VERI
   assert.equal(yes.ok, true, JSON.stringify(yes).slice(0, 500)); assert.equal(yes.data.writeAnswer, 'no answer'); assert.equal(yes.data.workflowNote.applied, true);
   const no = await edit(withNotes({ reply: { status: 503, ok: false, json: {} }, keep: false }).gw, [renameHead, noteOp]);
   assert.equal(no.code, 'VERIFY_FAILED', JSON.stringify(no).slice(0, 500)); assert.match(no.remediation, /Send setWorkflowNote alone again/);
+});
+
+test('the workflow note answers 200 but is not stored → not ok: VERIFY_FAILED, and only the note is sent again', async () => {
+  const r = await edit(withNotes({ reply: { status: 200, ok: true, json: {} }, keep: false }).gw, [renameHead, noteOp]);
+  assert.equal(r.ok, false); assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r).slice(0, 500)); assert.equal(r.data.answer, 'not-saved');
+  assert.match(r.detail, /did not save the workflow note/); assert.match(r.remediation, /Every other change of this call is saved\. Send setWorkflowNote alone again/);
+});
+
+// The change only takes something away, and nothing was saved: everything that was sent is there, and the old value too.
+const twoTags = () => workflow({ templates: [{ id: 's1', type: 'add_contact_tag', name: 'Head', next: null, parentKey: null, order: 0, attributes: { tags: ['one', 'two'] } }] });
+const dropTag = { op: 'modifyStep', stepId: 's1', attrPatch: { tags: ['one'] } };
+test('tags [one,two] → [one], the PUT answers 503 and nothing was saved → VERIFY_FAILED, never "saved"', async () => {
+  const not = await edit(editGateway({ initial: twoTags(), existingTags: ['one', 'two'], answers503: { step: 'unsaved' } }).gw, [dropTag]);
+  assert.equal(not.code, 'VERIFY_FAILED', JSON.stringify(not).slice(0, 500)); assert.equal(not.data.answer, 'not-saved');
+  assert.match(not.detail, /"Head": attributes\.tags still holds what the edit takes away/);
+  const yes = await edit(editGateway({ initial: twoTags(), existingTags: ['one', 'two'], answers503: { step: 'saved' } }).gw, [dropTag]);
+  assert.equal(yes.ok, true, JSON.stringify(yes).slice(0, 500)); assert.equal(yes.data.answer, 'saved');
+});
+
+test('the same, and another person saved in between: a higher version alone is no proof → VERIFY_UNCLEAR', async () => {
+  const { gw } = editGateway({ initial: twoTags(), existingTags: ['one', 'two'], otherSave: (doc) => { doc.version += 1; return doc; } });
+  assertUnclear(await edit(gw, [dropTag]), 'export_workflow');
+});
+
+test('all reads fail: the answer names the version from before, and a read that shows the value that was changed', async () => {
+  const run = async (ops) => edit(editGateway({ throwAfterStepCommit: true, failReadsAfterPut: true, existingTags: ['old', 'new'] }).gw, ops);
+  const values = await run([{ op: 'modifyStep', stepId: 's1', attrPatch: { tags: ['new'] } }]);
+  assertUnclear(values, 'export_workflow'); assert.match(values.detail, /The workflow was version 7 before the write/);
+  const names = await run([renameHead]);
+  assertUnclear(names, 'get_workflow_digest'); assert.match(names.detail, /version 7 before the write/);
+});
+
+test('a new step that is not saved: the answer asks for one more read directly before the second send', async () => {
+  const r = await edit(editGateway({ answers503: { step: 'unsaved' }, existingTags: ['vip'] }).gw, [appendTag]);
+  assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r).slice(0, 500)); assert.match(r.remediation, /Directly before you send it again, read once more: export_workflow/);
+  const set = await edit(editGateway({ answers503: { step: 'unsaved' } }).gw, [renameHead]);
+  assert.doesNotMatch(set.remediation, /read once more/, 'a change that only sets a value makes no duplicate');
+});
+
+test('trigger A is saved, trigger B is not: the answer says it for each part', async () => {
+  const { gw } = editGateway(); const inner = gw.call;
+  gw.call = async (method, path, body) => (method === 'POST' && path.endsWith('/trigger') && body.name === 'B' ? { status: 503, ok: false, json: {} } : inner(method, path, body));
+  const trigger = (name) => ({ op: 'addTrigger', trigger: { type: 'contact_tag', name, filters: [] } });
+  const r = await edit(gw, [trigger('A'), trigger('B'), trigger('C')]);
+  assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r).slice(0, 500));
+  assert.match(r.detail, /Saved: trigger "A"\. Not saved: trigger "B"\. Not sent: trigger "C"\./);
+  assert.match(r.remediation, /Send only trigger "B" and trigger "C"\./);
+  const withStep = await edit((() => { const g = editGateway(); const i = g.gw.call; g.gw.call = async (m, p, b) => (m === 'POST' && p.endsWith('/trigger') ? { status: 503, ok: false, json: {} } : i(m, p, b)); return g.gw; })(), [renameHead, trigger('B')]);
+  assert.match(withStep.detail, /Saved: the step and settings changes\. Not saved: trigger "B"\./); assert.match(withStep.remediation, /Send only trigger "B"\./);
 });
 
 test('a sticky note without an answer → VERIFY_UNCLEAR that names export_workflow, which shows the notes', async () => {

@@ -15,7 +15,7 @@ import { sendClassFor, sendClassWithToken, requireSendAck, nonCanonicalPathReaso
 import { scanPage, judge, judgeVersions, judgeRouting, judgePathCollisions, judgePageRecord, judgeRendered, judgeStyles, normaliseTag } from './site-audit.mjs';
 import { makeAuditCircuit, makeAuditGateway, makeAuditLimiter } from './audit-gateway.mjs';
 import { makeGateway } from './gateway.mjs';
-import { readBack, readBackWaits, readBackFailure, readBackData, readFailed, afterUncertainWrite, isUncertainWrite, markJudged, workflowReadBack, triggerReadBack, rowsById } from './read-back.mjs';
+import { readBack, readBackWaits, readBackFailure, readBackData, readFailed, afterUncertainWrite, isUncertainWrite, markJudged, workflowReadBack, triggerReadBack, rowsById, sameValue as sameStored } from './read-back.mjs';
 import { verifyEdit, describeDifferences, expectedSubsetMismatches } from './edit-verify.mjs';
 import { nodeLayerCss } from './style-layer.mjs';
 import { KIND_CSS_KINDS } from './kind-css.mjs';
@@ -1761,6 +1761,16 @@ function rawWriteFailure(failure, data, { ambiguous = false } = {}) {
     ...failure,
     remediation: warning,
   }, data);
+}
+
+/**
+ * The read that shows what an edit changes. get_workflow_digest has the names, the places and the triggers, but not the
+ * values inside a step (a wait time, an attachment, a long text) and not the settings: export_workflow has them all.
+ */
+function readThatShows({ locationId, workflowId }, before, after, settings = false) {
+  const old = new Map(before.map((step) => [step.id, step.attributes]));
+  const values = settings || after.some((step) => !sameStored(step.attributes ?? null, old.get(step.id) ?? null));
+  return { tool: values ? 'export_workflow' : 'get_workflow_digest', args: { locationId, workflowId } };
 }
 
 function fastForwardAmbiguousFailure(failure, data, rows) {
@@ -7473,17 +7483,17 @@ export const TOOLS = [
       const partialFailure = (failure, failurePhase, note, extraData = {}) => editWriteFailure(failure, failureData(failurePhase, note, extraData));
       // Read first, then judge (read-back.mjs). `landed` keeps what HighLevel answered to a write that a read then showed as saved.
       const waits = readBackWaits(deps);
-      const nextRead = { tool: 'get_workflow_digest', args: { locationId: args.locationId, workflowId: args.workflowId } };
+      const nextRead = readThatShows(args, beforeTemplates, templates, Boolean(settingsPatch));
       let landed = null;
       const judgedFailure = (result, failurePhase, note, { extraData = {}, next = nextRead, ...text }) => withFailureData(
         readBackFailure(result, { next, ...text }), { ...failureData(failurePhase, note, extraData), ...readBackData(result, next) });
       // null: the write is saved, go on. Else the failure to return.
-      const settleWrite = async (call, failurePhase, note, { readBack: options, ...text }) => {
+      const settleWrite = async (call, failurePhase, note, { readBack: options, perPart, ...text }) => {
         if (!call.threw && call.value.ok) return null;
         const judged = await afterUncertainWrite({ write: call, readBack: { ...options, ...waits() } });
         if (judged.answer === null) return partialFailure(call.threw ? call.failure : fromHttp(call.value.status, call.value.json), failurePhase, note);
         call.outcome.readBack = judged.answer;
-        if (judged.answer !== 'saved') return judgedFailure(judged, failurePhase, note, text);
+        if (judged.answer !== 'saved') return judgedFailure(judged, failurePhase, note, { ...text, ...perPart?.(judged.answer) });
         landed ??= { writeAnswer: judged.writeAnswer, writeNote: judged.writeNote };
         return null;
       };
@@ -7523,7 +7533,7 @@ export const TOOLS = [
         get: () => getWorkflow(gw, args.locationId, args.workflowId), before: fresh, sentTemplates: templates, settings: preview.settings, acknowledged,
         check: (stored) => { compared = verifyEdit(stripNullNext(templates), beforeTemplates, stripNullNext(stored)); return { saved: compared.answer === 'saved' }; },
       });
-      const shown = (options) => [options.last()?.seen, compared && describeDifferences(compared.differences)].filter(Boolean).join(' ');
+      const shown = (options) => [options.seen(), compared && describeDifferences(compared.differences)].filter(Boolean).join(' ');
       if (stepOps.length || settingsPatch) {
         const committedCall = await attemptWrite(
           'step_commit',
@@ -7535,7 +7545,7 @@ export const TOOLS = [
         );
         const options = documentReadBack(false);
         const stepFailure = await settleWrite(committedCall, 'step_commit', 'The workflow PUT was attempted but not acknowledged; tag dependencies may already have been created.', {
-          what: 'the edit', seen: () => shown(options), readBack: options, again: 'No trigger was written. You can send the same call again.' });
+          what: 'the edit', seen: () => shown(options), readBack: options, adds: preview.idsAdded.length > 0, again: 'No trigger was written. You can send the same call again.' });
         if (stepFailure) return stepFailure;
         partialProgress.stepCommitted = true;
       }
@@ -7548,7 +7558,15 @@ export const TOOLS = [
         roundTripTriggers = listed.triggers ?? [];
         return roundTripTriggers;
       };
-      const onlyTriggers = () => `${partialProgress.stepCommitted ? 'The step and settings changes of this call are saved' : 'No step was changed'}${partialProgress.triggerWrites.applied ? `, and so are its first ${partialProgress.triggerWrites.applied} trigger change(s)` : ''}. Send only the trigger changes that are not saved again.`;
+// Which part of this call is saved, which is not, and what is left to send.
+      const nameOfTrigger = (r) => `${r.method === 'DELETE' ? 'the delete of ' : ''}trigger "${r.body?.name ?? existingTriggers.find((t) => triggerIdOf(t) === r.triggerId)?.name ?? r.triggerId}"`;
+      const inWords = (parts) => [parts.slice(0, -1).join(', '), parts.at(-1)].filter(Boolean).join(' and ');
+      const eachPart = (request) => (answer) => {
+        const saved = [...partialProgress.tags.created.map((t) => `tag "${t}"`), ...(partialProgress.stepCommitted ? ['the step and settings changes'] : []), ...triggerExpectations.map((x) => nameOfTrigger(x.request))];
+        const unsent = [...triggerPlan.slice(triggerPlan.indexOf(request) + 1).filter((r) => !r.noop).map(nameOfTrigger), ...(stickyPlan.length ? [`${stickyPlan.length} sticky note(s)`] : []), ...(notePlan ? ['the workflow note'] : [])];
+        return { seen: [saved.length && `Saved: ${inWords(saved)}.`, `${answer === 'unclear' ? 'Unclear' : 'Not saved'}: ${nameOfTrigger(request)}.`, unsent.length && `Not sent: ${inWords(unsent)}.`].filter(Boolean).join(' '),
+          again: `Send only ${inWords([nameOfTrigger(request), ...unsent])}.` };
+      };
       for (const request of triggerPlan) {
         // Planned as a NOOP by edit-driver.mjs: every requested value already matches the store.
         // Nothing is sent and nothing is verified — the preview and the warning already say so.
@@ -7559,7 +7577,7 @@ export const TOOLS = [
         );
         const expectation = { request, returnedId: responseCall.value?.ok ? returnedResourceId(responseCall.value) : null };
         const triggerFailure = await settleWrite(responseCall, 'trigger_write', 'Earlier tag, step, or trigger writes may already be committed; inspect before retrying.', {
-          what: `the trigger change ${request.op}${request.body?.name ? ` "${request.body.name}"` : ''}`, again: onlyTriggers(),
+          what: nameOfTrigger(request), adds: request.method === 'POST', perPart: eachPart(request),
           // Judged on the rows this write is about: its own trigger, or for a new one every row that is not known yet.
           readBack: { ...triggerReadBack({ request, earlier: triggerExpectations, before: existingTriggers, idOf: triggerIdOf, read: readTriggers }),
             saved: () => verifyTriggerRoundTrip([...triggerExpectations, expectation], roundTripTriggers, existingTriggers).checks.at(-1).persisted } });
@@ -7677,7 +7695,10 @@ export const TOOLS = [
         const note = back?.workflowNote ?? null;
         workflowNote = { applied: noteResult.answer === 'saved', content: note?.content ?? null,
           updatedByName: note?.updatedByName ?? null, updatedAt: note?.updatedAt ?? null, versionAfter: back?.version ?? null };
-        if (!workflowNote.applied) warnings.push('WORKFLOW_NOTE_NOT_APPLIED: the note write answered OK but the read-back does not carry the text sent.');
+        if (!workflowNote.applied) {
+          return judgedFailure(noteResult, 'workflow_note_verify', 'The note write was acknowledged, but no read shows the text that was sent.', {
+            what: 'the workflow note', again: 'Every other change of this call is saved. Send setWorkflowNote alone again.', extraData: { workflowNote } });
+        }
       }
       const requiresPublish = triggerPlan.some((request) => triggerRequiresPublish(request, fresh.status));
       const data = {
@@ -8082,7 +8103,7 @@ export const TOOLS = [
       }
 
       const waits = readBackWaits(deps);
-      const nextRead = { tool: 'get_workflow_digest', args: { locationId: args.locationId, workflowId: args.workflowId } };
+      const nextRead = readThatShows(args, beforeTemplates, args.templates);
       let compared = null;
       const documentReadBack = (acknowledged) => workflowReadBack({
         get: () => getWorkflow(gw, args.locationId, args.workflowId), before: fresh, sentTemplates: args.templates, acknowledged,
@@ -8090,7 +8111,7 @@ export const TOOLS = [
         // must not depend on whether this write happened to cross the terminal-stripping boundary.
         check: (stored) => { compared = verifyEdit(stripNullNext(args.templates), beforeTemplates, stripNullNext(stored)); return { saved: compared.answer === 'saved' }; },
       });
-      const shown = (options) => [options.last()?.seen, compared && describeDifferences(compared.differences)].filter(Boolean).join(' ');
+      const shown = (options) => [options.seen(), compared && describeDifferences(compared.differences)].filter(Boolean).join(' ');
       const unsaved = (result, options) => withFailureData(readBackFailure(result, { what: 'the repair', next: nextRead, seen: () => shown(options) }), { preview, ...readBackData(result, nextRead) });
       let landed = null;
       const putCall = await safeGatewayCall(() => gw.call('PUT', workflowPath(args.locationId, args.workflowId), commitBody));
@@ -8538,20 +8559,26 @@ export const TOOLS = [
       // through the normal verification below (triggers, repair, round trip) and say so on the
       // result; anything else → the failure, now carrying the status that was actually read.
       let checkResponse = null;
-      const stateOf = (doc) => ({ status: doc?.status ?? null, version: doc?.version ?? null });
+      // Are the steps still the ones that this call validated and sent? If not, another person saved the workflow in between.
+      const stepsOf = (doc) => stripNullNext(doc?.workflowData?.templates ?? []);
+      const otherSteps = (doc) => ![freshResponse.json, body].some((ours) => sameStored(stepsOf(doc), stepsOf(ours)));
+      const OTHER_STEPS = 'Its steps are not the ones that this call validated: another person changed the steps in between.';
+      const stateOf = (doc) => ({ status: doc?.status ?? null, version: doc?.version ?? null, otherSteps: otherSteps(doc) });
       const beforeState = stateOf(freshResponse.json);
-      const seen = () => (checkResponse ? `It reads ${checkResponse.json?.status ?? 'no status'}, version ${checkResponse.json?.version ?? 'unknown'} (before: ${beforeState.status ?? 'no status'}, version ${beforeState.version ?? 'unknown'}).` : '');
+      const seen = () => (checkResponse ? `It reads ${checkResponse.json?.status ?? 'no status'}, version ${checkResponse.json?.version ?? 'unknown'} (before: ${beforeState.status ?? 'no status'}, version ${beforeState.version ?? 'unknown'}).${otherSteps(checkResponse.json) ? ` ${OTHER_STEPS}` : ''}` : '');
       const stateRead = { before: beforeState, read: async () => {
         const r = await getWorkflow(gw, args.locationId, args.workflowId);
         if (!r.ok) throw readFailed(r);
         checkResponse = r;
         return stateOf(r.json);
       },
-      // A workflow that was published before reads "published" whether or not THIS publish landed: then the version decides.
-      saved: (v) => v.status === 'published' && (beforeState.status !== 'published' || v.version !== beforeState.version) };
+      // A workflow that was published before reads "published" whether or not THIS publish landed: then the version decides,
+      // and only while the steps are ours: the save of another person moves the version as well.
+      saved: (v) => v.status === 'published' && (beforeState.status !== 'published' || (v.version !== beforeState.version && (acknowledged || !v.otherSteps))) };
       let transportError = null;
       let landed = null;
-      if (publishedCall.threw || !publishedCall.value.ok) {
+      const acknowledged = !publishedCall.threw && publishedCall.value.ok;
+      if (!acknowledged) {
         const failure = publishedCall.threw
           ? publishedCall.failure
           : fromHttp(publishedCall.value.status, publishedCall.value.json);
@@ -8571,7 +8598,7 @@ export const TOOLS = [
         }
         partialProgress.putOutcome.recoveredByReadBack = true;
         transportError = { code: failure.code, detail: failure.detail ?? null };
-        if (uncertain) landed = { writeAnswer: judged.writeAnswer, writeNote: judged.writeNote };
+        if (uncertain) landed = { writeAnswer: judged.writeAnswer, writeNote: `${judged.writeNote}${judged.value.otherSteps ? ` ${OTHER_STEPS}` : ''}` };
       }
       partialProgress.putApplied = true;
 

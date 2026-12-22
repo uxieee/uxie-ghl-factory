@@ -110,17 +110,21 @@ test('one tool call waits 6.5 seconds at most in all, however many read-backs it
   assert.equal(late.answer, 'saved', 'with no time left it still reads once');
 });
 
-test('a workflow save that changes nothing one can see (the same steps again) is saved after a 503 only when the version moved', async () => {
+test('a workflow save that changes nothing one can see (the same steps again) cannot be proven after a 503: a version that moved can be the save of another person', async () => {
   const doc = (version, more = {}) => ({ version, workflowData: { templates: [{ id: 's1', name: 'A' }] }, ...more });
   const judge = (stored, opts = {}) => readBack({ sleep: noSleep, ...workflowReadBack({ get: async () => ({ ok: true, json: stored }), before: doc(7), sentTemplates: doc(7).workflowData.templates,
     check: (t) => ({ saved: sameValue(t, doc(7).workflowData.templates) }), ...opts }) });
-  assert.equal((await judge(doc(8), { acknowledged: false })).answer, 'saved');
+  assert.equal((await judge(doc(8), { acknowledged: false })).answer, 'unclear');
   assert.equal((await judge(doc(7), { acknowledged: false })).answer, 'not-saved');
   assert.equal((await judge(doc(7))).answer, 'saved', 'HighLevel said yes, and the steps are as sent');
   // a setting that is off reads back as null, '' or not at all; HighLevel may add keys to a stored one
   assert.equal((await judge(doc(8, { eventStartDate: null }), { settings: { eventStartDate: '', senderAddress: {} } })).answer, 'saved');
   assert.equal((await judge(doc(8, { window: { start: '08:00', end: '17:00', days: [1], note: 1 } }), { settings: { window: { start: '08:00', end: '17:00', days: [1] } } })).answer, 'saved');
   assert.equal((await judge(doc(8, { timezone: 'account' }), { settings: { timezone: 'contact' } })).answer, 'unclear');
+  // a setting that loses one of its parts is saved only when that part is gone
+  const window = (more) => ({ start: '08:00', end: '17:00', ...more }); const before = doc(7, { window: window({ breakAt: '12:00' }) });
+  const parts = async (stored) => (await judge(doc(8, { window: stored }), { before, settings: { window: window() }, acknowledged: false })).answer;
+  assert.equal(await parts(window({ breakAt: '12:00' })), 'unclear'); assert.equal(await parts(window()), 'saved');
 });
 
 test('a new trigger after an earlier one without an id: a stray row could be either of them → unclear, never not-saved', async () => {

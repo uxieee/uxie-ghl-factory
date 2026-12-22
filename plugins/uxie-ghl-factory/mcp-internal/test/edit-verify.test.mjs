@@ -109,3 +109,48 @@ test('a split that keeps its weights under the ids of its branches: the keys fol
   const swapped = reminted(sent); swapped[0].attributes.extras.weightDistribution = { [newId(1)]: 40, [newId(2)]: 60 };
   assert.equal(verifyEdit(sent, [], swapped).answer, 'not-saved');
 });
+
+// ── what an edit takes away ──────────────────────────────────────────────────────────────────────────────────────
+// More keys in the store than were sent are HighLevel's own additions, but only when they were not there before.
+const oneStep = (attributes) => [{ id: 's1', type: 'sms', name: 'Send', order: 0, parentKey: null, attributes }];
+const REMOVALS = [
+  ['a tag from a list', { tags: ['one', 'two'] }, { tags: ['one'] }],
+  ['the first tag of a list', { tags: ['one', 'two'] }, { tags: ['two'] }],
+  ['the last tag', { tags: ['one'] }, { tags: [] }],
+  ['one of two equal values', { tags: ['one', 'one'] }, { tags: ['one'] }],
+  ['an attachment', { body: 'Hi', attachments: [{ url: 'https://example.com/a.png' }] }, { body: 'Hi', attachments: [] }],
+  ['a condition row', { branches: [{ id: 'b1', conditions: [{ field: 'a' }, { field: 'b' }] }] }, { branches: [{ id: 'b1', conditions: [{ field: 'a' }] }] }],
+  ['a branch', { branches: [{ id: 'b1' }, { id: 'b2' }] }, { branches: [{ id: 'b1' }] }],
+  ['an attribute key', { body: 'Hi', from: 'Team' }, { body: 'Hi' }],
+  ['a key inside a row', { rows: [{ id: 'r1', a: 1, b: 2 }] }, { rows: [{ id: 'r1', a: 1 }] }],
+];
+for (const [name, before, after] of REMOVALS) {
+  test(`an edit that takes away ${name}: still there → not-saved and named; gone → saved; also with new ids`, () => {
+    const same = verifyEdit(oneStep(after), oneStep(before), oneStep(before));
+    assert.equal(same.answer, 'not-saved'); assert.equal(same.report.roundTrip, false);
+    assert.match(describeDifferences(same.differences), /"Send": attributes\.\w+.* still holds what the edit takes away/);
+    assert.equal(verifyEdit(oneStep(after), oneStep(before), oneStep({ ...after, addedByHighLevel: true })).answer, 'saved', 'a new key of HighLevel is no difference');
+    const renamed = (attributes) => [{ ...oneStep(attributes)[0], id: newId(1) }];
+    assert.equal(verifyEdit(oneStep(after), oneStep(before), renamed(before)).answer, 'not-saved', 'new id, old value');
+    assert.equal(verifyEdit(oneStep(after), oneStep(before), renamed(after)).answer, 'saved', 'new id, new value');
+  });
+}
+
+test('the end of a chain that still points at the next step is a difference: nothing was sent for it, only the graph comparison sees it', () => {
+  const sent = [{ id: 's1', type: 'sms', name: 'First', order: 0, parentKey: null, attributes: {} }];
+  const r = verifyEdit(sent, [], [{ ...sent[0], next: 's9' }]);
+  assert.equal(r.answer, 'not-saved'); assert.deepEqual(r.report.mismatchedGraphIds, ['s1']); assert.equal(r.differences[0].path, 'next');
+});
+
+test('a removed step that is still there is named so, also when every other step is as sent', () => {
+  const [a, b] = [{ id: 's1', type: 'sms', name: 'Keep', order: 0, parentKey: null, attributes: {} }, { id: 's2', type: 'sms', name: 'Remove', order: 0, parentKey: null, attributes: {} }];
+  const r = verifyEdit([a], [a, b], [a, b]);
+  assert.equal(r.answer, 'not-saved'); assert.deepEqual(r.report.removedStillPresent, ['s2']); assert.deepEqual(r.differences, [{ kind: 'still-there', step: 'Remove' }]);
+});
+
+test('a step whose NAME is the id of another step keeps its name in the map', () => {
+  const sent = [{ id: 'wait', type: 'sms', name: 'First', order: 0, parentKey: null, next: 's2', attributes: {} }, { id: 's2', type: 'wait', name: 'wait', order: 0, parentKey: 'wait', attributes: {} }];
+  const stored = [{ ...sent[0], id: newId(1), next: newId(2) }, { ...sent[1], id: newId(2), parentKey: newId(1) }];
+  assert.equal(verifyEdit(sent, [], stored).answer, 'saved');
+  assert.equal(verifyEdit(sent, [], [stored[0], { ...stored[1], name: newId(1) }]).answer, 'not-saved', 'the name is text, not a reference');
+});
