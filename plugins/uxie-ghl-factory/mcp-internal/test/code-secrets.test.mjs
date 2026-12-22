@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CODE_KEYS, codeHasSecret, findCodeSecret } from '../core/code-secrets.mjs';
 import { CODES, containsSecrets, explainSecret } from '../core/errors.mjs';
+import { guard } from '../core/tools.mjs';
 
 // ── invented values ──────────────────────────────────────────────────────────────────────
 let seed = 20261223;
@@ -264,6 +265,98 @@ test('MUST REFUSE: 400 random keys of each length under a plain name', () => {
   assert.deepEqual(missed.slice(0, 10), [], `${missed.length} missed`);
 });
 
+// A name is public only when it is public by design, and the value has the shape that goes with it.
+test('MUST REFUSE: a name that only looks public', () => {
+  const missed = [];
+  for (const name of ['siteApiKey', 'websiteToken', 'site_access_token', 'searchApiKey', 'websiteApiKey', 'publicApiKey', 'publicToken', 'NEXT_PUBLIC_API_KEY',
+    'offsiteKeyToken', 'republicToken', 'research_api_key', 'mappingApiKey', 'googleMapsToken', 'siteSecretKey']) {
+    for (const [shape, v] of Object.entries(OPAQUE)) {
+      for (const code of [`const ${name} = "${v}";`, `cfg = {"${name}":"${v}"}`, `<div data-x="1"></div><script>w.${name}='${v}'</script>`]) if (!codeHasSecret(code)) missed.push(`${name}: ${shape}`);
+    }
+  }
+  assert.deepEqual(missed, []);
+});
+
+test('MUST REFUSE: a public name with a value that has another shape', () => {
+  const opaque = OPAQUE['32 mixed characters'];
+  for (const name of ['recaptchaSiteKey', 'siteKey', 'stripePublishableKey', 'NEXT_PUBLIC_KEY']) assert.equal(codeHasSecret(`const ${name} = "${opaque}";`), true, name);
+  assert.equal(codeHasSecret(`const googleMapsApiKey = "${opaque}";`), true, 'a map key that is not a Google browser key');
+  assert.equal(codeHasSecret(`const apiKey = "${'AI'}za${pick(B62, 35)}";`), true, 'a Google key with no word about maps');
+  assert.equal(codeHasSecret(`const recaptchaSecret = "6L${pick(B62, 38)}";`), true, 'the secret half of reCAPTCHA has the same shape');
+  assert.equal(codeHasSecret(`const turnstileSecretKey = "0x4${pick(B62, 32)}";`), true, 'the secret half of Turnstile too');
+  assert.equal(codeHasSecret(`const stripeSecretKey = "${['pk', 'live', pick(B62, 24)].join('_')}";`), true, 'a secret name wins over a public shape');
+});
+
+test('names that are public by design are allowed, with the right shape', () => {
+  const alarms = Object.entries({
+    reCAPTCHA: `const recaptchaSiteKey = "6L${pick(B62, 38)}";`,
+    Turnstile: `const TURNSTILE_SITE_KEY = "0x4${pick(B62, 21)}";`,
+    hCaptcha: `const hcaptchaSitekey = "${UUID}";`,
+    'Stripe publishable': `const stripePublishableKey = "${['pk', 'test', pick(B62, 40)].join('_')}";`,
+    'Stripe under a plain name': `const cfg = {apiKey:"${['pk', 'live', pick(B62, 40)].join('_')}"};`,
+    'a public key': `const vapidPublicKey = "B${pick(B62, 86)}";`,
+    'a search-only key': `const algolia = {searchOnlyApiKey:"${pick(HEX, 32)}"}; const search_only_key = "${pick(HEX, 32)}";`,
+    'a map key': `const cfg = {mapsApiKey:"${'AI'}za${pick(B62, 35)}", google_map_key:"${'AI'}za${pick(B62, 35)}"};`,
+  }).filter(([, code]) => codeHasSecret(code)).map(([name]) => name);
+  assert.deepEqual(alarms, []);
+});
+
+// One word, straight after the name. The first version judged only its length and its look, so a short key, a
+// key of digits and a plain word went through. All of these were refused before page code had its own rule.
+test('MUST REFUSE: one quoted word assigned to, or compared with, a secret name', () => {
+  const missed = [];
+  for (const v of ['Zebra7', 'tr0ub4', 'swordfish', 'Swordfish', 'letmein', 'hunter', 'mypassword', 'changeme', 'correct-horse-battery', 'my-super-secret-key', '482913', '20261223', '9081726354',
+    'abcdefghijkl', 'QWERTYUIOP', 'kzxvbnmqwrtp', 'acme-live-shared', 'a1b2c3', 'Summer!', '000000']) {
+    for (const put of [(x) => `const apiKey = "${x}";`, (x) => `cfg = {token:'${x}'}`, (x) => `{"client_secret":"${x}"}`, (x) => `login({user:"a",password:"${x}"})`, (x) => `if (password === "${x}") show();`,
+      (x) => `if (form.access_token.value != '${x}') stop();`, (x) => `if (passwordInput.value.trim() === "${x}") show();`, (x) => `if ("${x}" === e.password) show();`, (x) => `w["access_token"] = "${x}";`, (x) => `const ADMIN_PASSWORD = \`${x}\`;`, (x) => `const accessKey = "${x.slice(0, 3)}" + "${x.slice(3)}";`]) {
+      if (!codeHasSecret(put(v))) missed.push(put(v));
+    }
+  }
+  assert.deepEqual(missed, []);
+});
+
+test('a plain `token` compared with a word of letters is a parser, and is allowed; anything else is refused', () => {
+  for (const code of ['if (token === "function") next();', "while (prevToken !== 'endNumber') pop();", 'if (token.value === "static") a();', "else if (token === '--full-output') full = true;"]) assert.equal(codeHasSecret(code), false, code);
+  for (const code of ['if (token === "482913") open();', 'if (token === "Zebra7") open();', 'if (token === "correct-horse-battery") open();', 'const token = "swordfish";', 'cfg = {token:"swordfish"}',
+    'if (accessToken === "swordfish") open();', 'if (secret === "swordfish") open();', 'if (apiKey == "swordfish") open();']) assert.equal(codeHasSecret(code), true, code);
+});
+
+test('login forms, labels and names of things are allowed', () => {
+  const cases = [
+    '<input type="password" name="password" autocomplete="current-password" required>',
+    '<input type="password" name="new_password" autocomplete="new-password" minlength="12">',
+    '<input type="text" inputmode="numeric" autocomplete="one-time-code" name="token">',
+    '<label for="password">Password</label><input id="password" type="password" placeholder="Password">',
+    'errors.password = "Required";',
+    'errors.password = "Obligatorio"; messages["token"] = "Abgelaufen";',
+    'const labels = {email:"Email", password:"Password", password_confirmation:"Confirm"};',
+    'const t = {password:"Contraseña", token:"Código"};',
+    'input.type = input.type === "password" ? "text" : "password";',
+    'const mode = shown ? "password" : "hidden";',
+    'localStorage.getItem("auth_token");',
+    'const t = localStorage.getItem("access_token") || sessionStorage.getItem("refresh_token");',
+    'const fields = {token:"access_token", secret:"client_secret", apiKey:"api_key", password:"new_password"};',
+    'const TOKEN_KEY = "acme_token"; const SESSION_KEY = "quiz_progress";',
+    'fetch(u,{credentials:"include"}); fetch(u,{credentials:"same-origin"});',
+    'if (typeof token === "undefined" || token === "null") location.href = "/login";',
+    'const schema = {password:"string", token:"string", secret:"boolean"};',
+    'const cfg = {apiKey:"YOUR_API_KEY", token:"<your token>", secret:"xxxxxxxxxxxx", password:"********"};',
+    'const cfg = {token:"{{contact.portal_token}}", apiKey:"{{custom_values.widget_key}}", password:`${typed}`};',
+    'const sel = {password:"#password", token:".token-field", secret:"input[name=secret]"};',
+    'const urls = {token:"/oauth/token", password:"/password/reset"};',
+    'button.textContent = open ? "Hide password" : "Show password";',
+    'const strength = {password:"Weak"}; el.dataset.token = "true"; form.password.value = "";',
+    '<button type="button" class="show-password" aria-label="Show password" data-token="{{contact.id}}">Show</button>',
+    'el.innerHTML = "Password: " + hint; el.title = "Token: " + label;',
+    'const USE_CREDENTIALS = "use-credentials"; const proxyAuthorization = "proxy-authorization"; const OPTION_RAW_PASSWORD = "rawPassword";',
+    '<input type="file" accept="image/*"><script>fetch(u,{headers:{Accept:"*/*"}}); this.finishToken(types$1.dollarBraceL2); const cfg = {tokens:!1, ranges24:!0};</script>',
+    'const help = {token:"pit-...", keyId:"local-mode-key", signingKeyId:"local-mode-key"};',
+    '[type="password"]{letter-spacing:.1em} .password::after{content:"Required"}',
+  ];
+  assert.ok(cases.length >= 15);
+  assert.deepEqual(cases.filter((code) => codeHasSecret(code)), []);
+});
+
 // ── the three false alarms, and other normal code ────────────────────────────────────────
 
 test('bl-1526: an assignment to document.cookie is allowed', () => {
@@ -393,6 +486,28 @@ test('the finding says where and what to change, and never repeats the value', (
   assert.equal(explainSecret({ html: 'fine' }), null);
 });
 
+test('no answer repeats a value, also when it stands in a key name, a selector or an attribute name', async () => {
+  const values = [JWT, SHAPES['a HighLevel private token'], SHAPES['a Stripe live key'], OPAQUE['32 mixed characters'], 'swordfish'];
+  for (const v of values) {
+    const pieces = [v, v.slice(0, 8), v.slice(-8)];
+    for (const args of [
+      { [v]: { html: `const apiKey = "${v}";` } },
+      { customCode: { [v]: 'x', value: `const apiKey = "${v}";` } },
+      { html: `<div ${v}="1"></div><script>const apiKey = "${v}"</script>` },
+      { customCss: `#${v}, [data-token="${v}"]{color:red}` },
+      { customCss: `.a[data-api-key='${v}']::after{content:"${v}"}` },
+      { js: `const cfg = {"${v}": 1, apiKey: "${v}"};` },
+      { js: `const ${v.replace(/\W/g, '_')}_apiKey = "${v}";` },
+      { edits: [{ op: 'page', trackingCode: { headerCode: `<!-- token: "${v}" --><script>const token="${v}"</script>` } }] },
+      { rawHTML: `https://x.example/?token=${v}&${v}=1 <script>w.password="${v}"</script>` },
+    ]) {
+      assert.equal(containsSecrets(args), true, JSON.stringify(args).slice(0, 60));
+      const said = JSON.stringify([explainSecret(args), await guard(async () => ({ ok: true }), args)]);
+      assert.ok(!pieces.some((p) => said.includes(p)), said);
+    }
+  }
+});
+
 test('a large page is scanned fast, also one that is made to be slow', () => {
   const big = bytes(900_000).toString('base64');
   const cases = {
@@ -401,6 +516,8 @@ test('a large page is scanned fast, also one that is made to be slow', () => {
     'one long word': 'a'.repeat(1_000_000),
     'spaces': `token${' '.repeat(500_000)}`,
     'open comments': '/* '.repeat(200_000),
+    'closing marks only': '*/ '.repeat(400_000),
+    'compared words': '"swordfis" === x; '.repeat(60_000),
     'open tags': '<a '.repeat(200_000),
     'many labels': 'token = x; '.repeat(60_000),
     'dots': 'eyJ.'.repeat(200_000),
