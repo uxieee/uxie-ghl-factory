@@ -60,6 +60,7 @@ const SHAPES = [
   ['an AWS key', /(?<![A-Za-z0-9])A(?:KIA|SIA|BIA|CCA)[0-9A-Z]{16}(?![A-Za-z0-9])/g],
   ['a GitHub key', /(?<![A-Za-z0-9])(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,})/g],
   ['a GitLab key', /(?<![A-Za-z0-9])gl(?:pat|dt|rt|ft|soat|cbt|ptt|agent|imt|oas|ffct)-[\w-]{16,}/g],
+  ['a Slack key', /(?<![A-Za-z0-9])xox[a-z]-[\w-]{10,}/g],
   ['a Slack key', /(?<![A-Za-z0-9])(?:xox[a-z]|xapp)[-.][\w.-]{10,}/g, (m) => /\d/.test(m[0])],
   ['a private Slack webhook', /hooks\.slack(?:-gov)?\.com\/(?:services|workflows|triggers)\/[\w/-]{20,}/g],
   ['a private Discord webhook', /discord(?:app)?\.com\/api\/webhooks\/\d{10,}\/[\w-]{20,}/g],
@@ -72,10 +73,12 @@ const SHAPES = [
   ['a Mailchimp key', /(?<![A-Za-z0-9])[0-9a-f]{32}-us\d{1,2}(?!\d)/g],
   ['a private Klaviyo key', /(?<![A-Za-z0-9])pk_[0-9a-f]{34}(?![0-9a-z])/g],
   ['a Telegram bot key', /(?<!\d)\d{8,10}:AA[\w-]{33}(?![\w-])/g],
-  // The prefixes that the public lists of secret scanners name (GitHub, gitleaks), without the makers above.
+  // No further condition: a key can be letters only, and no word starts like this.
+  ['a provider key', /(?<![A-Za-z0-9])(?:hf_|ntn_|lin_api_|sb_secret_|sbp_|dop_v1_|sq0atp-|sq0csp-|GOCSPX-|figd_|PMAK-|gsk_|r8_|xai-|pplx-|pscale_tkn_)[\w-]{20,}/g],
+  ['a provider key', /(?<![A-Za-z0-9])api_org_[A-Za-z0-9]{30,}/g],
+  // More prefixes that the public lists of secret scanners name (GitHub, gitleaks), without the makers above.
   ['a provider key', new RegExp(`(?<![A-Za-z0-9])(?:${[
-    'hf_', 'api_org_', 'ntn_', 'lin_(?:api|oauth)_', 'sb_secret_', 'sbp_', 'do[opr]_v1_', 'sq0(?:atp|csp)-', 'GOCSPX-', 'figd_', 'PMAK-', 'gsk_', 'r8_', 'xai-', 'pplx-',
-    'pscale_(?:tkn|pw|oauth)_', 'xkeysib-', 'xsmtpsib-', 'glsa_', 'glc_', 'hv[sbr]\\.', 'NR(?:AK|II|AA|RA)-', 'pypi-', 'rubygems_', 'sntry[su]_', 'tfp_', 'pcsk_', 'lsv2_(?:pt|sk)_', 'tvly-',
+    'lin_oauth_', 'do[or]_v1_', 'pscale_(?:pw|oauth)_', 'xkeysib-', 'xsmtpsib-', 'glsa_', 'glc_', 'hv[sbr]\\.', 'NR(?:AK|II|AA|RA)-', 'pypi-', 'rubygems_', 'sntry[su]_', 'tfp_', 'pcsk_', 'lsv2_(?:pt|sk)_', 'tvly-',
     'apify_api_', 'FLWSECK(?:_TEST)?-', 'duffel_(?:live|test)_', 'shippo_(?:live|test)_', 'dp\\.(?:pt|st|ct|sa|scim|audit)\\.', 'mlsn\\.', 'cal_(?:live|test)_', 'dt0c01\\.', 'HRKU-', 'CLOJARS_', 'rdme_', 'ops_eyJ', 'AGE-SECRET-KEY-1',
   ].join('|')})([\\w.=-]{20,})`, 'g'), (m) => looksRandom(m[1])],
   ['a provider key', /(?<![A-Za-z0-9])(?:pat[A-Za-z0-9]{14}\.[0-9a-f]{64}|SK[0-9a-f]{32}|secret_[A-Za-z0-9]{43}|pk_\d{5,}_[A-Z0-9]{32}|fc-[0-9a-f]{32}|pul-[0-9a-f]{40}|p8e-[0-9a-z]{32}|1000\.[0-9a-f]{32}\.[0-9a-f]{32}|v1\.0-[0-9a-f]{24}-[0-9a-f]{100,})(?![A-Za-z0-9])/g],
@@ -90,8 +93,10 @@ const SHAPES = [
   ['a signed Azure address', /[?&]sig=[^&\s"'`<>]{40,}/g],
   ['a HubSpot key', /(?<![A-Za-z0-9])pat-(?:na|eu|ap)\d-[0-9a-f-]{30,}/g],
 ];
-// Encoded JSON with no dot after it: a piece cut from a JWT, or settings. It is opened and read (scan).
-const ENCODED_JSON = /(?<![\w+/-])ey[JA][\w-]{17,}/g;
+// Encoded JSON with no dot after it: a piece cut from a JWT, or settings. It is opened and read (scan). Both alphabets, and
+// over line breaks: a run that stops at the first + or at the end of the line hides what stands after it.
+const ENCODED_JSON = /(?<![\w+/-])ey[JA][\w+/\n-]{17,}/g;
+const parses = (t) => { try { JSON.parse(t); return true; } catch { return false; } };
 const LOGIN_CLAIM = /"(?:alg|exp|iat|sub|aud|iss|jti)"\s{0,9}:/;
 
 function findShape(text, { glued = false } = {}) {
@@ -413,18 +418,26 @@ const withoutKnownIds = (t) => t.replace(SIGNED_STORAGE_URL, 'https:')
 const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const WEB3_FORM = /<form\b[^>]{0,1000}\baction=["']https:\/\/api\.web3forms\.com\/submit\/?["'][^>]{0,1000}>[^]{0,20000}?<\/form>/gi;
 const WEB3_KEY = new RegExp(`(<input\\b(?=[^>]{0,500}\\bname=["']access_key["'])[^>]{0,500}?\\bvalue=["'])${UUID}(?=["'])`, 'gi');
+const AI_HOST = /\b(?:generativelanguage|aiplatform)\.googleapis\.com/;
+const FIREBASE_KEY = /((?<![\w$.-])apiKey[\\"']{0,3}\s{0,9}:\s{0,9}\\?["'`])AIza[\w-]{35}(?=\\?["'`])/g;
+const field = (name, value) => new RegExp(`(?<![\\w$.-])${name}[\\\\"']{0,3}\\s{0,9}:\\s{0,9}${value}`);
+const AUTH_DOMAIN = field('authDomain', `\\\\?${Q}[\\w.-]{1,100}\\.firebaseapp\\.com\\\\?${Q}`);
+const PROJECT_ID = field('projectId', `\\\\?${Q}[\\w-]{1,100}\\\\?${Q}`);
+const APP_OR_SENDER = field('(?:appId|messagingSenderId)', '');
+const isFirebase = (object) => AUTH_DOMAIN.test(object) || (PROJECT_ID.test(object) && APP_OR_SENDER.test(object));
+
 function withoutPublic(text) {
   // Mapbox: pk. and a payload that names a user (u) and a public key id (a). Its secret tokens start with sk.
   let t = text.replace(/(?<![\w-])pk\.(eyJ[\w-]{10,300})\.[\w-]{10,60}(?![\w-])/g, (whole, payload) => {
     try { const p = JSON.parse(decode64(payload)); return typeof p.u === 'string' && /^c[a-z0-9]{8,40}$/.test(p.a) ? '' : whole; } catch { return whole; }
   });
-  // Firebase: the browser key of a config object, which names its authDomain or projectId in the same braces.
-  t = t.replace(/AIza[\w-]{35}(?![\w-])/g, (key, at, all) => {
+  // Firebase: the field `apiKey` of a config object. Not on a page that calls Google's AI: there the same key can cost money.
+  if (!AI_HOST.test(text)) t = t.replace(FIREBASE_KEY, (whole, field, at, all) => {
     const before = all.slice(Math.max(0, at - 1500), at);
     const start = before.slice(before.lastIndexOf('{'));
     const rest = all.slice(at, at + 1500);
     const end = rest.indexOf('}');
-    return start.startsWith('{') && !start.includes('}') && end !== -1 && /\b(?:authDomain|projectId)[\\"']{0,3}\s{0,9}:/.test(start + rest.slice(0, end)) ? '' : key;
+    return start.startsWith('{') && !start.includes('}') && end !== -1 && isFirebase(start + rest.slice(0, end)) ? field : whole;
   });
   return t.replace(WEB3_FORM, (form) => form.replace(WEB3_KEY, '$1'));
 }
@@ -455,8 +468,12 @@ function scan(given, depth) {
     if (hit) return { what: hit.what };
   }
   // Any other encoded text, however the page decodes it.
-  for (const m of [...untangled.matchAll(ENCODED_JSON), ...untangled.matchAll(/["'`]([A-Za-z0-9+/_-]{20,}={0,2})["'`]/g)]) {
-    const content = decode64(m[1] ?? m[0]);
+  for (const m of [...untangled.matchAll(ENCODED_JSON), ...untangled.matchAll(/["'`](?!ey[JA])([A-Za-z0-9+/_\n-]{20,}={0,2})\n?["'`]/g)]) {
+    let content = decode64((m[1] ?? m[0]).replace(/\n/g, ''));
+    if (!m[1] && /^\{\s*"/.test(content) && printable(content.slice(0, 12)) && !parses(content)) {
+      content = decode64(m[0].split('\n', 1)[0]); // words can follow on the next line
+      if (!parses(content)) return { what: 'encoded login data' };
+    }
     const isJson = /^\s*[{[]\s*["{[\d]/.test(content) && !/[\0-\x08\x0e-\x1f]/.test(content.slice(0, 2000));
     if (isJson && LOGIN_CLAIM.test(content.slice(0, 3000))) return { what: 'encoded login data' };
     const hit = isJson ? scan(content, depth + 1) : printable(content) && findShape(content);

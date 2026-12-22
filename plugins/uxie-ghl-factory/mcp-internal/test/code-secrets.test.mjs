@@ -422,6 +422,25 @@ test('MUST REFUSE: a key with a known prefix, with no telling name', () => {
   assert.ok(Object.keys(KNOWN).length >= 50);
 });
 
+// These prefixes were refused with no further condition before the list above came. A key can be letters only.
+test('MUST REFUSE: a known prefix with a value of letters only', () => {
+  const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const rows = [['hf', '_', 34], ['api', '_org_', 34], ['ntn', '_', 20], ['lin', '_api_', 20], ['sb', '_secret_', 20], ['sbp', '_', 20], ['dop', '_v1_', 20], ['sq0', 'atp-', 20], ['sq0', 'csp-', 20],
+    ['GOC', 'SPX-', 20], ['fig', 'd_', 20], ['PM', 'AK-', 20], ['gs', 'k_', 20], ['r', '8_', 20], ['xa', 'i-', 20], ['pp', 'lx-', 20], ['psc', 'ale_tkn_', 20],
+    ['sk', '_live_', 6], ['sk', '_test_', 6], ['rk', '_live_', 6], ['rk', '_test_', 6], ['sk', '-ant-', 16], ['sk', '-proj-', 16], ['sk', '-or-', 16], ['sk', '-svcacct-', 16], ['sk', '-admin-', 16],
+    ['gh', 'p_', 20], ['gh', 'o_', 20], ['gh', 'u_', 20], ['gh', 's_', 20], ['gh', 'r_', 20], ['github', '_pat_', 20], ['gl', 'pat-', 16], ['xo', 'xb-', 10], ['xo', 'xp-', 10], ['xo', 'xa-', 10], ['xo', 'xr-', 10], ['xo', 'xs-', 10],
+    ['shp', 'at_', 16], ['shp', 'ca_', 16], ['shp', 'pa_', 16], ['shp', 'ss_', 16], ['np', 'm_', 30], ['ya', '29.', 20], ['wh', 'sec_', 16]];
+  const missed = [];
+  for (const [a, b, n] of rows) {
+    for (const v of [pick(LETTERS, n), 'swordfishes'.repeat(4).slice(0, n), pick('0123456789', n)]) {
+      for (const place of ['a string', 'a line comment', 'visible text']) if (!codeHasSecret(inside(PLACES[place](`${a}${b}${v}`)))) missed.push(`${a}${b} in ${place}`);
+    }
+  }
+  const upper = pick('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 16);
+  for (const v of [`${'AK'}IA${upper}`, `${'AS'}IA${upper}`, `${'pi'}t-${'abcdef'.repeat(4)}`, ['SG', pick(LETTERS, 22), pick(LETTERS, 43)].join('.'), `12345678:${'AA'}${pick(LETTERS, 33)}`]) if (!codeHasSecret(`const a = "${v}";`)) missed.push(v.slice(0, 5));
+  assert.deepEqual(missed, []);
+});
+
 test('what a browser must hold by design is allowed, and the same key elsewhere is not', () => {
   const AIza = () => `${'AI'}za${pick(B62, 35)}`;
   const mapbox = (first, claims) => [first, b64url(claims), pick(B62, 22)].join('.');
@@ -433,7 +452,9 @@ test('what a browser must hold by design is allowed, and the same key elsewhere 
     'a Mapbox public token': `mapboxgl.accessToken = '${publicMapbox}';`,
     'a Mapbox style address': `<img src="https://api.mapbox.com/styles/v1/x/static/0,0,1/300x200?access_token=${publicMapbox}">`,
     'a Firebase config with authDomain': firebase('authDomain: "acme.firebaseapp.com",'),
-    'a Firebase config with projectId, as JSON': `<script type="application/json">{"projectId":"acme","apiKey":"${AIza()}"}</script>`,
+    'a Firebase config with its own login domain': firebase('authDomain: "login.example.com", projectId: "acme",'),
+    'a Firebase config as JSON': `<script type="application/json">{"projectId":"acme","messagingSenderId":"123456789012","apiKey":"${AIza()}"}</script>`,
+    'a Firebase config inside a string of JSON': `const c = JSON.parse("{\\"apiKey\\":\\"${AIza()}\\",\\"authDomain\\":\\"acme.firebaseapp.com\\"}");`,
     'a web3forms form': form(web3),
     'a web3forms form, value first': `<form method="POST" action='${web3}'><input value="${UUID}" name="access_key" type="hidden"></form>`,
   };
@@ -444,6 +465,13 @@ test('what a browser must hold by design is allowed, and the same key elsewhere 
     'a pk. token with other claims': `const t = '${mapbox('pk', { sub: 'someone', exp: 12 })}';`,
     'a Google key with nothing of Firebase beside it': `const cfg = {apiKey:"${AIza()}"};`,
     'a Google key in the object before the Firebase one': `const a = {apiKey:"${AIza()}"}, b = {projectId:"acme"};`,
+    'a key under another name beside a projectId': `const cfg = {geminiKey:"${AIza()}",projectId:"acme",appId:"1:2:web:3"};`,
+    'a key under another name inside a Firebase config': firebase(`authDomain: "acme.firebaseapp.com", geminiApiKey: "${AIza()}",`),
+    'a key beside a projectId and no more': `const cfg = {apiKey:"${AIza()}",projectId:"acme"};`,
+    'a key beside a projectId that is a variable': `const cfg = {apiKey:"${AIza()}",projectId:id,appId:"1:2:web:3"};`,
+    'a key beside a login domain of another maker': `const cfg = {apiKey:"${AIza()}",authDomain:"acme.example.com"};`,
+    'an AI address beside a real Firebase config': `${firebase('authDomain: "acme.firebaseapp.com",')}\nfetch("https://generativelanguage.googleapis.com/v1beta/models/x:generateContent?key=${AIza()}");`,
+    'a Firebase key that is used for the AI address': `${firebase('authDomain: "acme.firebaseapp.com",')}\nfetch("https://generativelanguage.googleapis.com/v1beta/models/x:generateContent?key=" + firebaseConfig.apiKey);`,
     'another key inside a Firebase config': firebase(`projectId: "acme", clientSecret: "${OPAQUE['32 mixed characters']}",`),
     'an access_key in a form that posts elsewhere': form('https://api.example.com/submit'),
     'an access_key of another shape in a web3forms form': form(web3, OPAQUE['32 mixed characters']),
@@ -461,6 +489,25 @@ test('encoded JSON is opened: a drawing in it is allowed, a login in it is not',
     assert.equal(codeHasSecret(put(b64(JSON.stringify({ apiKey: OPAQUE['40 hex characters'], layers: [] })))), true);
     assert.equal(codeHasSecret(put(b64(JSON.stringify({ sub: 'someone', exp: 1767200460 })))), put('').includes('data:') ? false : true, 'the claims of a login, cut from its token');
   }
+});
+
+test('MUST REFUSE: encoded login data over several lines, with no quotes, or in either alphabet', () => {
+  const wrap = (v, n) => v.match(new RegExp(`.{1,${n}}`, 'g')).join('\n');
+  // The claim stands after the first characters + and /, so a reading that stops there does not see it.
+  const both = { description: '\u00fb\u00ff\u00fe\u00fb\u00ef\u00be~~~???>>>', more: '>>>???~~~'.repeat(4), exp: 1767200460, sub: 'someone' };
+  const encoded = Buffer.from(JSON.stringify(both), 'latin1').toString('base64');
+  assert.match(encoded.slice(0, 80), /[+/]/);
+  const url = encoded.replace(/\+/g, '-').replace(/\//g, '_');
+  const missed = [];
+  for (const [name, v] of Object.entries({ 'plus and slash': encoded, 'minus and low line': url, 'in lines of 76': wrap(encoded, 76), 'in lines of 20': wrap(encoded, 20), 'cut off': encoded.slice(0, 90), 'cut off, in lines': wrap(encoded.slice(0, 90), 40) })) {
+    for (const [where, put] of Object.entries({ 'in quotes': (t) => `const s = \`${t}\`;`, 'in a comment': (t) => `/* ${t} */`, 'in text': (t) => `<pre>${t}</pre>`, 'in an attribute': (t) => `<div data-x=${t}></div>`, 'with an indent': (t) => `<pre>\n    ${t.replace(/\n/g, '\r\n    ')}\n</pre>` })) {
+      if (!codeHasSecret(inside(put(v)))) missed.push(`${name}, ${where}`);
+    }
+  }
+  assert.deepEqual(missed, []);
+  // The same places with a drawing, which parses and holds no login.
+  const drawing = b64(JSON.stringify({ v: '5.7.4', nm: 'Anim ~~~???>>>', layers: [{ nm: 'Layer', ks: { o: { a: 0, k: 100 } } }] }));
+  for (const code of [`const s = \`${wrap(drawing, 40)}\`;`, `<pre>${wrap(drawing, 40)}</pre>`, `/* ${drawing} */`, `<pre>${drawing}\nA drawing</pre>`]) assert.equal(codeHasSecret(code), false, code);
 });
 
 // ── the three false alarms, and other normal code ────────────────────────────────────────
@@ -642,6 +689,7 @@ test('a large page is scanned fast, also one that is made to be slow', () => {
   const lottie = JSON.stringify({ v: '5.7.4', fr: 30, w: 500, h: 500, nm: 'Anim', assets: [], layers: Array.from({ length: 2000 }, (_, i) => layer(i)) });
   assert.ok(lottie.length > 500_000);
   Object.assign(cases, { '1 MB of eyJ': 'eyJ'.repeat(333_334), '1 MB of eyJ with dots': 'eyJeyJeyJ.'.repeat(100_000), 'a Lottie file': `const a = ${lottie};`,
+    '1 MB of eyJ over lines': `${'eyJ'.repeat(25)}\n`.repeat(13_000), '1 MB of short eyJ lines': 'eyJhIjox\n'.repeat(110_000), 'encoded data over lines, no quotes': `<pre>${b64(lottie).replace(/.{76}/g, '$&\n')}</pre>`,
     'a Lottie file in a data address': `<div data-src="data:application/json;base64,${b64(lottie)}"></div>`, 'a Lottie file in atob': `JSON.parse(atob("${b64(lottie)}"))` });
   const slow = [];
   for (const [name, code] of Object.entries(cases)) {
