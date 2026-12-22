@@ -357,6 +357,159 @@ test('login forms, labels and names of things are allowed', () => {
   assert.deepEqual(cases.filter((code) => codeHasSecret(code)), []);
 });
 
+// Found by the checker (2026-12-23), each with invented values.
+test('MUST REFUSE: a bot token inside an address, a login built with btoa, a password read from a field', () => {
+  const key32 = `a${pick(B62, 30)}7`;
+  const cases = {
+    'a Telegram address': `fetch("https://api.telegram.org/bot${SHAPES['a Telegram bot token']}/sendMessage")`,
+    'Basic and btoa': `x.setRequestHeader("Authorization","Basic "+btoa("api:${key32}"));`,
+    'headers.set and btoa': `h.set('Authorization', 'Basic ' + btoa('api:${key32}'));`,
+    'a template and btoa': `h.Authorization = \`Basic \${btoa("api:${key32}")}\`;`,
+    'btoa, joined': `h.Authorization = "Basic " + btoa("api" + ":" + "${key32}");`,
+    'btoa with the key as the name': `h.Authorization = "Basic " + btoa("${key32}:");`,
+    'btoa, short password': 'h.Authorization = "Basic " + btoa("admin:Vip1253");',
+    'btoa on its own': `const login = btoa("api:${key32}");`,
+    'Buffer in place of btoa': `h.Authorization = "Basic " + Buffer.from("api:${key32}").toString("base64");`,
+    'getElementById': "if (document.getElementById('password').value==='Vip1253') show();",
+    'jQuery': "if ($('#password').val()=='Vip1253') show();",
+    'jQuery, three signs': 'if ($("#password").val() === "Vip1253") show();',
+    'querySelector': `if (document.querySelector('input[name="password"]').value === "Vip1253") show();`,
+    'form.elements': "if (form.elements['password'].value.trim() === 'Vip1253') show();",
+    'the first of a list': "if ($('#password')[0].value === 'Vip1253') show();",
+    'an id with an ending': "if (document.getElementById('password-field').value == 'Vip1253') show();",
+  };
+  assert.deepEqual(Object.entries(cases).filter(([, code]) => !codeHasSecret(code)).map(([name]) => name), []);
+  for (const code of ['h.Authorization = "Basic " + btoa(user + ":" + pass);', 'const css = btoa("width:100%");', "if (document.getElementById('password').value === '') warn();",
+    "if ($('#password').val() === $('#password2').val()) go();", "document.getElementById('password').value = '';"]) assert.equal(codeHasSecret(code), false, code);
+});
+
+test('MUST REFUSE: a header whose name ends in key, token or secret', () => {
+  const v = `${pick(B62, 52)}==`;
+  const missed = [];
+  for (const name of ['x-functions-key', 'X-Functions-Key', 'x-master-key', 'Ocp-Apim-Subscription-Key', 'x-acme-token', 'x-acme-secret', 'acme-key', 'key', 'functionsKey']) {
+    for (const code of [`fetch(u,{headers:{"${name}":"${v}"}})`, `const headers = { 'Accept': 'application/json', '${name}': '${v}' };`]) if (!codeHasSecret(code)) missed.push(code);
+    if (name.includes('-')) for (const code of [`r.setRequestHeader("${name}", "${v}");`, `h.append('${name}', '${v}');`, `// curl -H "${name}: ${v}" https://api.example.com`]) if (!codeHasSecret(code)) missed.push(code);
+  }
+  assert.deepEqual(missed, []);
+  for (const code of [`<div data-key="field_${pick(HEX, 13)}"></div>`, ':root{--accent-key: "blue"}', '<li v-for="p in list" :key="p.id">', 'headers: {"Idempotency-Key": crypto.randomUUID(), "x-cache-key": "home-page"}',
+    'const row = {key:"ArrowLeft", "sort-key":"created_at"};']) assert.equal(codeHasSecret(code), false, code);
+});
+
+// The prefixes that the public lists of secret scanners name. Each value is put together here.
+const KNOWN = {
+  Airtable: `${'pat'}${pick(B62, 14)}.${pick(HEX, 64)}`, Brevo: `${'xkeysib'}-${pick(HEX, 64)}-${pick(B62, 16)}`, 'Brevo SMTP': `${'xsmtpsib'}-${pick(HEX, 64)}-${pick(B62, 16)}`,
+  'GitHub app': `${'gh'}s_${pick(B62, 36)}`, 'GitLab deploy': `${'gl'}dt-${pick(B62, 20)}`, 'Slack app': `${'xa'}pp-1-A${pick('0123456789ABCDEF', 10)}-${pick('0123456789', 13)}-${pick(HEX, 64)}`,
+  Twilio: `${'S'}K${pick(HEX, 32)}`, 'Mailgun, new form': `${pick(HEX, 32)}-${pick(HEX, 8)}-${pick(HEX, 8)}`, Mailchimp: `${pick(HEX, 32)}-us12`, MailerSend: `${'ml'}sn.${pick(HEX, 64)}`, Resend: `${'re'}_${pick(B62, 8)}_${pick(B62, 24)}`,
+  'AWS temporary': `${'AS'}IA${pick('ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', 16)}`, 'Azure client secret': `${pick(B62, 3)}8${'Q'}~${pick(B62, 34)}`, 'DigitalOcean refresh': `${'do'}r_v1_${pick(HEX, 64)}`,
+  'Shopify app': `${'shp'}ss_${pick(HEX, 32)}`, 'Square access': `${'EA'}AA${pick('EFGHKLMN', 1)}${pick(B62, 59)}`, 'Square OAuth': `${'sq0'}csp-${pick(B62, 43)}`, Shippo: `${'shippo'}_live_${pick(HEX, 40)}`,
+  Databricks: `${'da'}pi${pick(HEX, 32)}`, Doppler: `${'dp'}.pt.${pick(B62, 43)}`, Grafana: `${'gl'}sa_${pick(B62, 32)}_${pick(HEX, 8)}`, Vault: `${'hv'}s.${pick(B62, 30)}`, Terraform: `${pick(B62, 14)}.${'atlas'}v1.${pick(B62, 64)}`,
+  'New Relic': `${'NR'}AK-${pick('ABCDEFGHJKLMNPQRSTUVWXYZ0123456789', 27)}`, PyPI: `${'pypi'}-AgEIcHlwaS5vcmc${pick(B62, 60)}`, RubyGems: `${'rubygems'}_${pick(HEX, 48)}`, Sentry: `${'sntrys'}_${pick(B62, 40)}`, Pulumi: `${'pul'}-${pick(HEX, 40)}`,
+  Planetscale: `${'pscale'}_pw_${pick(B62, 43)}`, Postman: `${'PM'}AK-${pick(HEX, 24)}-${pick(HEX, 34)}`, Typeform: `${'tf'}p_${pick(B62, 44)}`, Atlassian: `${'ATA'}TT3${pick(B62, 180)}`, Bitbucket: `${'AT'}BB${pick(B62, 32)}`,
+  ClickUp: `${'pk'}_${pick('123456789', 8)}_${pick('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 32)}`, Asana: `2/${pick('123456789', 16)}/${pick('123456789', 16)}:${pick(HEX, 32)}`, Notion: `${'secret'}_${pick(B62, 43)}`, Linear: `${'lin'}_oauth_${pick(HEX, 64)}`,
+  Pinecone: `${'pc'}sk_${pick(B62, 60)}`, LangSmith: `${'lsv2'}_pt_${pick(HEX, 32)}_${pick(HEX, 10)}`, Langfuse: `${'sk'}-lf-${UUID}`, Tavily: `${'tv'}ly-${pick(B62, 32)}`, Firecrawl: `${'fc'}-${pick(HEX, 32)}`, Apify: `${'apify'}_api_${pick(B62, 36)}`,
+  Zoho: `1000.${pick(HEX, 32)}.${pick(HEX, 32)}`, Flutterwave: `${'FLWS'}ECK-${pick(HEX, 32)}-X`, EasyPost: `${'EZ'}AK${pick(B62, 54)}`, Duffel: `${'duffel'}_live_${pick(B62, 43)}`, Dropbox: `${'sl'}.B${pick(B62, 135)}`,
+  'Discord bot': `${'M'}T${pick(B62, 22)}.${pick(B62, 6)}.${pick(B62, 27)}`, 'Alibaba Cloud': `${'LT'}AI${pick(B62, 20)}`, 'a Firebase server': `${'AA'}AA${pick(B62, 7)}:${pick(B62, 140)}`, 'the 1Password service account': `${'ops'}_${b64url({ signInAddress: 'x', userAuth: 1 })}${pick(B62, 40)}`,
+};
+test('MUST REFUSE: a key with a known prefix, with no telling name', () => {
+  const missed = [];
+  for (const [maker, v] of Object.entries(KNOWN)) {
+    for (const place of ['a string', 'a single-quoted string in minified code', 'a line comment', 'visible text', 'two joined strings', 'a request header', 'after a font, with a comma between']) {
+      if (!codeHasSecret(inside(PLACES[place](v)))) missed.push(`${maker} in ${place}`);
+    }
+    assert.ok(!JSON.stringify(findCodeSecret(v) ?? {}).includes(v.slice(-10)), maker);
+  }
+  assert.deepEqual(missed, []);
+  assert.ok(Object.keys(KNOWN).length >= 50);
+});
+
+// These prefixes were refused with no further condition before the list above came. A key can be letters only.
+test('MUST REFUSE: a known prefix with a value of letters only', () => {
+  const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const rows = [['hf', '_', 34], ['api', '_org_', 34], ['ntn', '_', 20], ['lin', '_api_', 20], ['sb', '_secret_', 20], ['sbp', '_', 20], ['dop', '_v1_', 20], ['sq0', 'atp-', 20], ['sq0', 'csp-', 20],
+    ['GOC', 'SPX-', 20], ['fig', 'd_', 20], ['PM', 'AK-', 20], ['gs', 'k_', 20], ['r', '8_', 20], ['xa', 'i-', 20], ['pp', 'lx-', 20], ['psc', 'ale_tkn_', 20],
+    ['sk', '_live_', 6], ['sk', '_test_', 6], ['rk', '_live_', 6], ['rk', '_test_', 6], ['sk', '-ant-', 16], ['sk', '-proj-', 16], ['sk', '-or-', 16], ['sk', '-svcacct-', 16], ['sk', '-admin-', 16],
+    ['gh', 'p_', 20], ['gh', 'o_', 20], ['gh', 'u_', 20], ['gh', 's_', 20], ['gh', 'r_', 20], ['github', '_pat_', 20], ['gl', 'pat-', 16], ['xo', 'xb-', 10], ['xo', 'xp-', 10], ['xo', 'xa-', 10], ['xo', 'xr-', 10], ['xo', 'xs-', 10],
+    ['shp', 'at_', 16], ['shp', 'ca_', 16], ['shp', 'pa_', 16], ['shp', 'ss_', 16], ['np', 'm_', 30], ['ya', '29.', 20], ['wh', 'sec_', 16]];
+  const missed = [];
+  for (const [a, b, n] of rows) {
+    for (const v of [pick(LETTERS, n), 'swordfishes'.repeat(4).slice(0, n), pick('0123456789', n)]) {
+      for (const place of ['a string', 'a line comment', 'visible text']) if (!codeHasSecret(inside(PLACES[place](`${a}${b}${v}`)))) missed.push(`${a}${b} in ${place}`);
+    }
+  }
+  const upper = pick('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 16);
+  for (const v of [`${'AK'}IA${upper}`, `${'AS'}IA${upper}`, `${'pi'}t-${'abcdef'.repeat(4)}`, ['SG', pick(LETTERS, 22), pick(LETTERS, 43)].join('.'), `12345678:${'AA'}${pick(LETTERS, 33)}`]) if (!codeHasSecret(`const a = "${v}";`)) missed.push(v.slice(0, 5));
+  assert.deepEqual(missed, []);
+});
+
+test('what a browser must hold by design is allowed, and the same key elsewhere is not', () => {
+  const AIza = () => `${'AI'}za${pick(B62, 35)}`;
+  const mapbox = (first, claims) => [first, b64url(claims), pick(B62, 22)].join('.');
+  const publicMapbox = mapbox('pk', { u: 'someone', a: `ck${pick(B36, 23)}` });
+  const firebase = (extra) => `const firebaseConfig = {\n  apiKey: "${AIza()}",\n  ${extra}\n  appId: "1:123456789012:web:${pick(HEX, 22)}"\n};`;
+  const form = (action, value = UUID) => `<form action="${action}" method="POST"><input type="hidden" name="access_key" value="${value}"><input name="email"></form>`;
+  const web3 = 'https://api.web3forms.com/submit';
+  const allowed = {
+    'a Mapbox public token': `mapboxgl.accessToken = '${publicMapbox}';`,
+    'a Mapbox style address': `<img src="https://api.mapbox.com/styles/v1/x/static/0,0,1/300x200?access_token=${publicMapbox}">`,
+    'a Firebase config with authDomain': firebase('authDomain: "acme.firebaseapp.com",'),
+    'a Firebase config with its own login domain': firebase('authDomain: "login.example.com", projectId: "acme",'),
+    'a Firebase config as JSON': `<script type="application/json">{"projectId":"acme","messagingSenderId":"123456789012","apiKey":"${AIza()}"}</script>`,
+    'a Firebase config inside a string of JSON': `const c = JSON.parse("{\\"apiKey\\":\\"${AIza()}\\",\\"authDomain\\":\\"acme.firebaseapp.com\\"}");`,
+    'a web3forms form': form(web3),
+    'a web3forms form, value first': `<form method="POST" action='${web3}'><input value="${UUID}" name="access_key" type="hidden"></form>`,
+  };
+  assert.deepEqual(Object.entries(allowed).filter(([, code]) => codeHasSecret(code)).map(([name]) => name), []);
+  const refused = {
+    'a Mapbox secret token': `mapboxgl.accessToken = '${mapbox('sk', { u: 'someone', a: `ck${pick(B36, 23)}` })}';`,
+    'a JWT that starts with pk.': `const t = 'pk.${JWT}';`,
+    'a pk. token with other claims': `const t = '${mapbox('pk', { sub: 'someone', exp: 12 })}';`,
+    'a Google key with nothing of Firebase beside it': `const cfg = {apiKey:"${AIza()}"};`,
+    'a Google key in the object before the Firebase one': `const a = {apiKey:"${AIza()}"}, b = {projectId:"acme"};`,
+    'a key under another name beside a projectId': `const cfg = {geminiKey:"${AIza()}",projectId:"acme",appId:"1:2:web:3"};`,
+    'a key under another name inside a Firebase config': firebase(`authDomain: "acme.firebaseapp.com", geminiApiKey: "${AIza()}",`),
+    'a key beside a projectId and no more': `const cfg = {apiKey:"${AIza()}",projectId:"acme"};`,
+    'a key beside a projectId that is a variable': `const cfg = {apiKey:"${AIza()}",projectId:id,appId:"1:2:web:3"};`,
+    'a key beside a login domain of another maker': `const cfg = {apiKey:"${AIza()}",authDomain:"acme.example.com"};`,
+    'an AI address beside a real Firebase config': `${firebase('authDomain: "acme.firebaseapp.com",')}\nfetch("https://generativelanguage.googleapis.com/v1beta/models/x:generateContent?key=${AIza()}");`,
+    'a Firebase key that is used for the AI address': `${firebase('authDomain: "acme.firebaseapp.com",')}\nfetch("https://generativelanguage.googleapis.com/v1beta/models/x:generateContent?key=" + firebaseConfig.apiKey);`,
+    'another key inside a Firebase config': firebase(`projectId: "acme", clientSecret: "${OPAQUE['32 mixed characters']}",`),
+    'an access_key in a form that posts elsewhere': form('https://api.example.com/submit'),
+    'an access_key of another shape in a web3forms form': form(web3, OPAQUE['32 mixed characters']),
+    'an access_key beside a web3forms form': `${form(web3)}<script>const access_key = "${UUID}";</script>`,
+    'an Algolia key under apiKey': `algoliasearch({appId:"X",apiKey:"${pick(HEX, 32)}"});`,
+  };
+  assert.deepEqual(Object.entries(refused).filter(([, code]) => !codeHasSecret(code)).map(([name]) => name), []);
+  assert.match(findCodeSecret(refused['an Algolia key under apiKey']).change, /searchOnlyApiKey/);
+});
+
+test('encoded JSON is opened: a drawing in it is allowed, a login in it is not', () => {
+  const drawing = JSON.stringify({ v: '5.7.4', nm: 'Anim', layers: [{ nm: 'Layer', ks: { o: { a: 0, k: 100 } } }] });
+  for (const put of [(v) => `JSON.parse(atob("${v}"))`, (v) => `<div data-src="data:application/json;base64,${v}"></div>`, (v) => `<div data-config="${v}"></div>`]) {
+    assert.equal(codeHasSecret(put(b64(drawing))), false);
+    assert.equal(codeHasSecret(put(b64(JSON.stringify({ apiKey: OPAQUE['40 hex characters'], layers: [] })))), true);
+    assert.equal(codeHasSecret(put(b64(JSON.stringify({ sub: 'someone', exp: 1767200460 })))), put('').includes('data:') ? false : true, 'the claims of a login, cut from its token');
+  }
+});
+
+test('MUST REFUSE: encoded login data over several lines, with no quotes, or in either alphabet', () => {
+  const wrap = (v, n) => v.match(new RegExp(`.{1,${n}}`, 'g')).join('\n');
+  // The claim stands after the first characters + and /, so a reading that stops there does not see it.
+  const both = { description: '\u00fb\u00ff\u00fe\u00fb\u00ef\u00be~~~???>>>', more: '>>>???~~~'.repeat(4), exp: 1767200460, sub: 'someone' };
+  const encoded = Buffer.from(JSON.stringify(both), 'latin1').toString('base64');
+  assert.match(encoded.slice(0, 80), /[+/]/);
+  const url = encoded.replace(/\+/g, '-').replace(/\//g, '_');
+  const missed = [];
+  for (const [name, v] of Object.entries({ 'plus and slash': encoded, 'minus and low line': url, 'in lines of 76': wrap(encoded, 76), 'in lines of 20': wrap(encoded, 20), 'cut off': encoded.slice(0, 90), 'cut off, in lines': wrap(encoded.slice(0, 90), 40) })) {
+    for (const [where, put] of Object.entries({ 'in quotes': (t) => `const s = \`${t}\`;`, 'in a comment': (t) => `/* ${t} */`, 'in text': (t) => `<pre>${t}</pre>`, 'in an attribute': (t) => `<div data-x=${t}></div>`, 'with an indent': (t) => `<pre>\n    ${t.replace(/\n/g, '\r\n    ')}\n</pre>` })) {
+      if (!codeHasSecret(inside(put(v)))) missed.push(`${name}, ${where}`);
+    }
+  }
+  assert.deepEqual(missed, []);
+  // The same places with a drawing, which parses and holds no login.
+  const drawing = b64(JSON.stringify({ v: '5.7.4', nm: 'Anim ~~~???>>>', layers: [{ nm: 'Layer', ks: { o: { a: 0, k: 100 } } }] }));
+  for (const code of [`const s = \`${wrap(drawing, 40)}\`;`, `<pre>${wrap(drawing, 40)}</pre>`, `/* ${drawing} */`, `<pre>${drawing}\nA drawing</pre>`]) assert.equal(codeHasSecret(code), false, code);
+});
+
 // ── the three false alarms, and other normal code ────────────────────────────────────────
 
 test('bl-1526: an assignment to document.cookie is allowed', () => {
@@ -530,12 +683,21 @@ test('a large page is scanned fast, also one that is made to be slow', () => {
     'open attributes': 'name="token" '.repeat(70_000),
     'open quotes': `token="${'x '.repeat(300_000)}`,
   };
+  // An animation as Lottie stores it, plain and encoded: base64 of JSON holds `eyJ` at every third `{"`.
+  const layer = (i) => ({ ddd: 0, ind: i, ty: 4, nm: `Layer ${i}`, ks: { o: { a: 0, k: 100 }, p: { a: 1, k: [{ i: { x: 0.667, y: 1 }, o: { x: 0.333, y: 0 }, t: i, s: [100.5, i * 1.37, 0] }] } },
+    shapes: [{ ty: 'gr', it: [{ ty: 'sh', ks: { a: 0, k: { i: [[0, 0], [1.5, 2.5]], o: [[0, 0], [3, 4]], v: [[1, 2], [3, 4]], c: true } } }] }] });
+  const lottie = JSON.stringify({ v: '5.7.4', fr: 30, w: 500, h: 500, nm: 'Anim', assets: [], layers: Array.from({ length: 2000 }, (_, i) => layer(i)) });
+  assert.ok(lottie.length > 500_000);
+  Object.assign(cases, { '1 MB of eyJ': 'eyJ'.repeat(333_334), '1 MB of eyJ with dots': 'eyJeyJeyJ.'.repeat(100_000), 'a Lottie file': `const a = ${lottie};`,
+    '1 MB of eyJ over lines': `${'eyJ'.repeat(25)}\n`.repeat(13_000), '1 MB of short eyJ lines': 'eyJhIjox\n'.repeat(110_000), 'encoded data over lines, no quotes': `<pre>${b64(lottie).replace(/.{76}/g, '$&\n')}</pre>`,
+    'a Lottie file in a data address': `<div data-src="data:application/json;base64,${b64(lottie)}"></div>`, 'a Lottie file in atob': `JSON.parse(atob("${b64(lottie)}"))` });
   const slow = [];
   for (const [name, code] of Object.entries(cases)) {
-    const from = performance.now();
+    const from = process.cpuUsage(); // not the clock: the machine may be busy with other work
     codeHasSecret(code);
-    const ms = performance.now() - from;
-    if (ms > 4000) slow.push(`${name}: ${Math.round(ms)} ms`);
+    const used = process.cpuUsage(from);
+    const ms = (used.user + used.system) / 1000;
+    if (ms > 1000) slow.push(`${name}: ${Math.round(ms)} ms of CPU`);
   }
   assert.deepEqual(slow, []);
 });
