@@ -88439,13 +88439,13 @@ var require_scope = __commonJS({
       }
     };
     exports.ValueScopeName = ValueScopeName;
-    var line = (0, code_1._)`\n`;
+    var line2 = (0, code_1._)`\n`;
     var ValueScope = class extends Scope {
       constructor(opts) {
         super(opts);
         this._values = {};
         this._scope = opts.scope;
-        this.opts = { ...opts, _n: opts.lines ? line : code_1.nil };
+        this.opts = { ...opts, _n: opts.lines ? line2 : code_1.nil };
       }
       get() {
         return this._scope;
@@ -88651,9 +88651,9 @@ var require_codegen = __commonJS({
       }
     };
     var Label = class extends Node {
-      constructor(label2) {
+      constructor(label3) {
         super();
-        this.label = label2;
+        this.label = label3;
         this.names = {};
       }
       render({ _n }) {
@@ -88661,14 +88661,14 @@ var require_codegen = __commonJS({
       }
     };
     var Break = class extends Node {
-      constructor(label2) {
+      constructor(label3) {
         super();
-        this.label = label2;
+        this.label = label3;
         this.names = {};
       }
       render({ _n }) {
-        const label2 = this.label ? ` ${this.label}` : "";
-        return `break${label2};` + _n;
+        const label3 = this.label ? ` ${this.label}` : "";
+        return `break${label3};` + _n;
       }
     };
     var Throw = class extends Node {
@@ -89080,12 +89080,12 @@ var require_codegen = __commonJS({
         return this._endBlockNode(For);
       }
       // `label` statement
-      label(label2) {
-        return this._leafNode(new Label(label2));
+      label(label3) {
+        return this._leafNode(new Label(label3));
       }
       // `break` statement
-      break(label2) {
-        return this._leafNode(new Break(label2));
+      break(label3) {
+        return this._leafNode(new Break(label3));
       }
       // `return` statement
       return(value) {
@@ -95464,8 +95464,8 @@ var require_dist = __commonJS({
         return ajv;
       }
       const [formats, exportName] = opts.mode === "fast" ? [formats_1.fastFormats, fastName] : [formats_1.fullFormats, fullName];
-      const list3 = opts.formats || formats_1.formatNames;
-      addFormats(ajv, list3, formats, exportName);
+      const list5 = opts.formats || formats_1.formatNames;
+      addFormats(ajv, list5, formats, exportName);
       if (opts.keywords)
         (0, limit_1.default)(ajv);
       return ajv;
@@ -95477,11 +95477,11 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list3, fs, exportName) {
+    function addFormats(ajv, list5, fs, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
-      for (const f of list3)
+      for (const f of list5)
         ajv.addFormat(f, fs[f]);
     }
     module.exports = exports = formatsPlugin;
@@ -101535,8 +101535,8 @@ var Doc = class {
     const lines = content.split("\n").filter((x) => x);
     const minIndent = Math.min(...lines.map((x) => x.length - x.trimStart().length));
     const dedented = lines.map((x) => x.slice(minIndent)).map((x) => " ".repeat(this.indent * 2) + x);
-    for (const line of dedented) {
-      this.content.push(line);
+    for (const line2 of dedented) {
+      this.content.push(line2);
     }
   }
   compile() {
@@ -102165,15 +102165,15 @@ var $ZodDate = /* @__PURE__ */ $constructor("$ZodDate", (inst, def) => {
       }
     }
     const input = payload.value;
-    const isDate = input instanceof Date;
-    const isValidDate = isDate && !Number.isNaN(input.getTime());
+    const isDate2 = input instanceof Date;
+    const isValidDate = isDate2 && !Number.isNaN(input.getTime());
     if (isValidDate)
       return payload;
     payload.issues.push({
       expected: "date",
       code: "invalid_type",
       input,
-      ...isDate ? { received: "Invalid Date" } : {},
+      ...isDate2 ? { received: "Invalid Date" } : {},
       inst
     });
     return payload;
@@ -102374,14 +102374,14 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
       return `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
     };
     doc.write(`const input = payload.value;`);
-    const ids = /* @__PURE__ */ Object.create(null);
+    const ids2 = /* @__PURE__ */ Object.create(null);
     let counter2 = 0;
     for (const key of normalized.keys) {
-      ids[key] = `key_${counter2++}`;
+      ids2[key] = `key_${counter2++}`;
     }
     doc.write(`const newResult = {};`);
     for (const key of normalized.keys) {
-      const id = ids[key];
+      const id = ids2[key];
       const k = esc(key);
       const schema2 = shape[key];
       const isOptionalIn = schema2?._zod?.optin === "optional";
@@ -120405,16 +120405,16 @@ var ReadBuffer = class {
     if (index === -1) {
       return null;
     }
-    const line = this._buffer.toString("utf8", 0, index).replace(/\r$/, "");
+    const line2 = this._buffer.toString("utf8", 0, index).replace(/\r$/, "");
     this._buffer = this._buffer.subarray(index + 1);
-    return deserializeMessage(line);
+    return deserializeMessage(line2);
   }
   clear() {
     this._buffer = void 0;
   }
 };
-function deserializeMessage(line) {
-  return JSONRPCMessageSchema.parse(JSON.parse(line));
+function deserializeMessage(line2) {
+  return JSONRPCMessageSchema.parse(JSON.parse(line2));
 }
 function serializeMessage(message) {
   return JSON.stringify(message) + "\n";
@@ -120961,7 +120961,7 @@ function untangle(text) {
   }
   return t.replace(/[^\S\n]+/g, " ").replace(/ ?\n[ \n]*/g, "\n").replace(PLUS, "").replace(/["'`]\.concat\(\s?["'`]/g, "").replace(/["'`]\s?;?\s?[\w$.]{1,40}\s?\+=\s?["'`]/g, "").replace(/\$\{\s?(["'])([^"'`]{0,2000})\1\s?\}/g, "$2").replace(
     /\[([^[\]]{0,20000})\]\s?\.\s?join(?:\(\s?(["'`])([^"'`]{0,3})\2\s?\)|``)/g,
-    (_, list3, _q, between = "") => `"${[...list3.matchAll(/(["'`])([^"'`]*)\1/g)].map((m) => m[2]).join(between)}"`
+    (_, list5, _q, between = "") => `"${[...list5.matchAll(/(["'`])([^"'`]*)\1/g)].map((m) => m[2]).join(between)}"`
   );
 }
 var DATA_ADDRESS = /data:([a-z0-9.+/-]{0,120})(?:;[^;,"'\s]{1,80}){0,5};base64,/gi;
@@ -121309,7 +121309,7 @@ var scrub = (s) => {
   const tokenish = (t) => t.replace(TOKENISH, "<redacted>").replace(BEARER_SECRET, "Bearer <redacted>");
   return partitionStorageUrls(
     text,
-    (t) => tokenish(t).replace(LABELED_SECRET, (_match, label2, separator) => `${label2}${separator} <redacted>`),
+    (t) => tokenish(t).replace(LABELED_SECRET, (_match, label3, separator) => `${label3}${separator} <redacted>`),
     tokenish
   );
 };
@@ -121651,8 +121651,8 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 function parseAllowedLocations(raw) {
   if (typeof raw !== "string") return null;
-  const ids = raw.split(",").map((s) => s.trim()).filter(Boolean);
-  return ids.length ? new Set(ids) : null;
+  const ids2 = raw.split(",").map((s) => s.trim()).filter(Boolean);
+  return ids2.length ? new Set(ids2) : null;
 }
 var declaresLocation = (tool) => Object.keys(tool?.inputSchema?.shape ?? {}).includes("locationId");
 function classifyCall(tool, args) {
@@ -121718,15 +121718,15 @@ function descriptorLocations(x) {
   const keys = Object.keys(x);
   if (!keys.length || !keys.every((k) => DESCRIPTOR_KEYS.has(k))) return null;
   if (x.type !== void 0 && !(typeof x.type === "string" && SCHEMA_TYPES.has(x.type))) return null;
-  const ids = [];
+  const ids2 = [];
   for (const k of keys) {
     if (k === "type") continue;
     const v = x[k];
-    if (typeof v === "string") ids.push(v);
-    else if (Array.isArray(v) && v.every((s) => typeof s === "string")) ids.push(...v);
+    if (typeof v === "string") ids2.push(v);
+    else if (Array.isArray(v) && v.every((s) => typeof s === "string")) ids2.push(...v);
     else return null;
   }
-  return ids.length ? ids : null;
+  return ids2.length ? ids2 : null;
 }
 function scanBodyLocations(value, allowed) {
   let nodes = 0;
@@ -122222,8 +122222,8 @@ function refuseRedactedWrite(payload) {
   const hits = findRedactedValues(payload);
   if (!hits.length) return null;
   const steps = groupByStep(hits);
-  const label2 = (s) => s.id ? `${s.id} "${s.name ?? s.id}"` : `field ${s.paths[0]}`;
-  const shown = steps.slice(0, REDACTED_STEP_CAP).map((s) => `${label2(s)}${s.type ? ` (${s.type})` : ""} at ${s.paths.join(", ")}`).join("; ");
+  const label3 = (s) => s.id ? `${s.id} "${s.name ?? s.id}"` : `field ${s.paths[0]}`;
+  const shown = steps.slice(0, REDACTED_STEP_CAP).map((s) => `${label3(s)}${s.type ? ` (${s.type})` : ""} at ${s.paths.join(", ")}`).join("; ");
   const more = steps.length > REDACTED_STEP_CAP ? `, and ${steps.length - REDACTED_STEP_CAP} more` : "";
   const urlToken = /https?:\/\/[^"\s]*[?&](?:token|access_token|signature|sig|x-amz-signature|x-goog-signature)=<redacted>/i.test(JSON.stringify(payload) ?? "");
   const hint = urlToken ? "The signed-URL token in this write was redacted in an export file (for example previewUrl or fileUrl). It is NOT lost: get_workflow returns the whole URL. Re-read the workflow, put the live URL in place of the placeholder, then write. Only a credential-named key (scrubSecrets, by key name) is unrecoverable from an export or GET, and those steps must be re-entered by hand in the builder." : "These steps must be re-entered by hand in the builder \u2014 the real values cannot be read back through this rail. scrubSecrets redacts by KEY NAME without reading the value, so the original is not recoverable from any export or GET. There is no confirm hatch for this: there is no legitimate reason to write the literal placeholder into a workflow.";
@@ -122831,14 +122831,14 @@ function judgeStyles({ pageData, pageId, pageName = null }) {
 function judgePathCollisions({ docs, rowsByFunnel, focusIds }) {
   const findings = [];
   const documents = Array.isArray(docs) ? docs : [];
-  const nameOf2 = new Map(documents.map((d) => [d._id, d.name]));
+  const nameOf4 = new Map(documents.map((d) => [d._id, d.name]));
   const holders = /* @__PURE__ */ new Map();
   for (const [fid, rows2] of rowsByFunnel ?? /* @__PURE__ */ new Map()) {
     for (const r of rows2 ?? []) {
       if (r.deleted) continue;
       const key = `${r.domain}${r.path}`;
       if (!holders.has(key)) holders.set(key, []);
-      holders.get(key).push({ fid, name: nameOf2.get(fid) ?? fid, type: r.type, typeId: r.typeId });
+      holders.get(key).push({ fid, name: nameOf4.get(fid) ?? fid, type: r.type, typeId: r.typeId });
     }
   }
   for (const [key, who] of holders) {
@@ -123653,7 +123653,7 @@ var inspectIdentity = (json2, expected, fields2) => {
     quarantined: conflicts.length > 0
   };
 };
-var identityIncomplete = (identity) => identity.unreadable.length > 0 || identity.inspectionCapped || identity.depthCapped;
+var identityIncomplete = (identity2) => identity2.unreadable.length > 0 || identity2.inspectionCapped || identity2.depthCapped;
 var enforceAgentSeal = (capability, typedBindings, value) => {
   const sealed = typedBindings.discoveredAgentIds;
   const sealKey = capability.sealedBy;
@@ -123975,10 +123975,10 @@ function makeAuditGateway({ gateways, locationId, limiter, circuit, descriptors 
     const authRejected = meta3.status === 401 || meta3.status === 403;
     const locationThrottled = isLocationRateLimited(meta3.json);
     const bodyUsable = meta3.json !== null && typeof meta3.json === "object";
-    let identity;
+    let identity2;
     let quarantined;
     try {
-      ({ identity, quarantined } = inspectIdentity(
+      ({ identity: identity2, quarantined } = inspectIdentity(
         meta3.json,
         {
           locationId: boundLocationId,
@@ -123998,7 +123998,7 @@ function makeAuditGateway({ gateways, locationId, limiter, circuit, descriptors 
       Object.defineProperty(failure2, "cause", { value: error51, enumerable: false, configurable: true, writable: true });
       throw failure2;
     }
-    const incomplete = identityIncomplete(identity);
+    const incomplete = identityIncomplete(identity2);
     const latchMeta = {
       capabilityId: capability.capabilityId,
       status: meta3.status,
@@ -124017,7 +124017,7 @@ function makeAuditGateway({ gateways, locationId, limiter, circuit, descriptors 
       }
     }
     if (meta3.ok === true && bodyUsable) circuit.noteUsableRead(scope);
-    const failureClass = authRejected ? CODES.AUTH_REJECTED : meta3.status === 429 ? CODES.RATE_LIMITED : locationThrottled ? CODES.LOCATION_RATE_LIMITED : meta3.ok !== true ? `HTTP_${meta3.status}` : !bodyUsable ? CODES.INVALID_RESPONSE_BODY : quarantined ? CODES.IDENTITY_CONFLICT : identity.unreadable.length > 0 ? CODES.IDENTITY_UNREADABLE : identity.inspectionCapped ? CODES.IDENTITY_INSPECTION_CAPPED : identity.depthCapped ? CODES.IDENTITY_DEPTH_CAPPED : null;
+    const failureClass = authRejected ? CODES.AUTH_REJECTED : meta3.status === 429 ? CODES.RATE_LIMITED : locationThrottled ? CODES.LOCATION_RATE_LIMITED : meta3.ok !== true ? `HTTP_${meta3.status}` : !bodyUsable ? CODES.INVALID_RESPONSE_BODY : quarantined ? CODES.IDENTITY_CONFLICT : identity2.unreadable.length > 0 ? CODES.IDENTITY_UNREADABLE : identity2.inspectionCapped ? CODES.IDENTITY_INSPECTION_CAPPED : identity2.depthCapped ? CODES.IDENTITY_DEPTH_CAPPED : null;
     return {
       capabilityId: capability.capabilityId,
       host: capability.host,
@@ -124030,7 +124030,7 @@ function makeAuditGateway({ gateways, locationId, limiter, circuit, descriptors 
       // of them may count as a read.
       ok: meta3.ok === true && !locationThrottled && bodyUsable && !quarantined && !incomplete,
       json: meta3.json,
-      identity,
+      identity: identity2,
       quarantined,
       failureClass,
       retryAfterMs: meta3.retryAfterMs,
@@ -124255,9 +124255,9 @@ function makeGateway({ tokenFile, loc, rail = "jwt", fetchImpl = fetch, sleepImp
     const fields2 = frame.replace(/\r/g, "").split("\n");
     let event = "message";
     const data2 = [];
-    for (const line of fields2) {
-      if (line.startsWith("event:")) event = line.slice(6).trim();
-      if (line.startsWith("data:")) data2.push(line.slice(5).trimStart());
+    for (const line2 of fields2) {
+      if (line2.startsWith("event:")) event = line2.slice(6).trim();
+      if (line2.startsWith("data:")) data2.push(line2.slice(5).trimStart());
     }
     const raw = data2.join("\n");
     let payload = raw;
@@ -147193,19 +147193,19 @@ function refusedKindProblems(pageData) {
 function refusedInSubtree(section, nodeId) {
   const els = section?.elements ?? [];
   const byId = new Map(els.map((e) => [e.id, e]));
-  const ids = [];
-  if (section && section.id === nodeId) ids.push(...els.map((e) => e.id));
+  const ids2 = [];
+  if (section && section.id === nodeId) ids2.push(...els.map((e) => e.id));
   else {
     const seen = /* @__PURE__ */ new Set();
     const walk4 = (id) => {
       if (seen.has(id) || !byId.has(id)) return;
       seen.add(id);
-      ids.push(id);
+      ids2.push(id);
       for (const c of byId.get(id).child ?? []) walk4(c);
     };
     walk4(nodeId);
   }
-  return refusedKindProblems({ sections: [{ elements: ids.map((id) => byId.get(id)).filter(Boolean) }] });
+  return refusedKindProblems({ sections: [{ elements: ids2.map((id) => byId.get(id)).filter(Boolean) }] });
 }
 function videoSourceProblems(pageData, onlyIds = null) {
   const out = [];
@@ -147244,12 +147244,12 @@ var makeLeaf = ({ meta: meta3, extra = {}, styles = {}, cls = {}, tag = "", salt
   const routed = routeEmbedExtra(meta3, routeClickAction(meta3, meta3 === "video" ? normalizeVideoExtra(extra) : extra));
   const givenProps = meta3 === "order-form" ? { ...ORDER_FORM_NODE_DEFAULTS, ...Object.fromEntries(Object.entries(routed).filter(([, x]) => !isEmptyOrderProp(x))) } : routed;
   const oracleExtra = KIND_ORACLE_EXTRA[meta3]?.((/* @__PURE__ */ new Date()).toISOString()) ?? {};
-  const filled = fillTextFieldInitials(meta3, unshare(completeExtra(meta3, givenProps)));
-  for (const [k, v] of Object.entries(oracleExtra)) if (!Object.prototype.hasOwnProperty.call(routed, k) && (k in filled || KIND_ORACLE_NEW_KEYS[meta3]?.includes(k))) filled[k] = structuredClone(v);
+  const filled2 = fillTextFieldInitials(meta3, unshare(completeExtra(meta3, givenProps)));
+  for (const [k, v] of Object.entries(oracleExtra)) if (!Object.prototype.hasOwnProperty.call(routed, k) && (k in filled2 || KIND_ORACLE_NEW_KEYS[meta3]?.includes(k))) filled2[k] = structuredClone(v);
   if (KIND_OMIT_EXTRA[meta3]) {
-    for (const k of Object.keys(filled)) if (KIND_OMIT_EXTRA[meta3].test(k) && !Object.prototype.hasOwnProperty.call(routed, k)) delete filled[k];
+    for (const k of Object.keys(filled2)) if (KIND_OMIT_EXTRA[meta3].test(k) && !Object.prototype.hasOwnProperty.call(routed, k)) delete filled2[k];
   }
-  const node = envelope(id, "element", meta3, KIND_TAGNAME[meta3] ?? ELEMENTS[meta3].tagName, filled, withDefaults, cls, TOOL_COMPILED_KINDS.has(meta3) ? void 0 : KIND_FACTORY_WRAPPER[meta3]);
+  const node = envelope(id, "element", meta3, KIND_TAGNAME[meta3] ?? ELEMENTS[meta3].tagName, filled2, withDefaults, cls, TOOL_COMPILED_KINDS.has(meta3) ? void 0 : KIND_FACTORY_WRAPPER[meta3]);
   if (KIND_TITLE[meta3]) node.title = KIND_TITLE[meta3];
   for (const k of KIND_OMIT_CLASS[meta3] ?? []) if (!Object.prototype.hasOwnProperty.call(cls, k)) delete node.class[k];
   if (wrapper) node.wrapper = { ...node.wrapper, ...storedMap(wrapper) };
@@ -147334,9 +147334,9 @@ function sectionBgImage(spec) {
   return { value: { ...BG_IMAGE.value, url: spec.url, options: spec.options ?? "bgCover", opacity: String(spec.opacity ?? 1) } };
 }
 var sectionClasses = (c) => {
-  const list3 = Array.isArray(c) ? c : [c];
-  if (list3.some((x) => typeof x !== "string" || !/^[A-Za-z_][\w-]*$/.test(x))) throw new Error("section customClass must be class names (letters, digits, - and _)");
-  return list3;
+  const list5 = Array.isArray(c) ? c : [c];
+  if (list5.some((x) => typeof x !== "string" || !/^[A-Za-z_][\w-]*$/.test(x))) throw new Error("section customClass must be class names (letters, digits, - and _)");
+  return list5;
 };
 function sectionStylingPatch(o = {}) {
   const merge2 = {};
@@ -147558,7 +147558,7 @@ var BUILDER_PALETTE = Object.freeze([
   // (every general.colors label) keep declaring it after a save.
   { label: "Blue", value: "#188bf6" }
 ].map(Object.freeze));
-var varName = (label2) => `--${String(label2).toLowerCase()}`;
+var varName = (label3) => `--${String(label3).toLowerCase()}`;
 var mergePalette = (colors = []) => {
   const out = BUILDER_PALETTE.map((c) => ({ ...c }));
   for (const c of colors ?? []) {
@@ -147900,10 +147900,10 @@ function planUpdateStep({ funnel, stepId, name, url: url2, domainName }) {
 var isStoreStep = (s) => s?.type === "store" || /^store-/.test(s?.key ?? "");
 function planReorder({ funnel, order }) {
   const steps = funnel.steps ?? [];
-  const ids = steps.map((s) => s.id);
-  const same6 = order.length === ids.length && new Set(order).size === order.length && order.every((id) => ids.includes(id));
+  const ids2 = steps.map((s) => s.id);
+  const same6 = order.length === ids2.length && new Set(order).size === order.length && order.every((id) => ids2.includes(id));
   if (!same6) {
-    return { refuse: `order must name EVERY step exactly once (${ids.length} on this funnel). The route replaces the whole steps array; a subset would drop steps.` };
+    return { refuse: `order must name EVERY step exactly once (${ids2.length} on this funnel). The route replaces the whole steps array; a subset would drop steps.` };
   }
   if (funnel.type === "store" || steps.some(isStoreStep)) {
     return { refuse: 'store pages follow a fixed order and cannot be reordered (the page builder refuses the drag: "Store pages cannot be reordered"). Nothing was sent.' };
@@ -148712,7 +148712,7 @@ function webinarView(funnel, sessions, locationId, now = Date.now()) {
   const wp = funnel.webinarProperties ?? {};
   const rs = wp.recurringSettings ?? {};
   const rows2 = Array.isArray(wp.notifications) ? wp.notifications : [];
-  const list3 = (sessions ?? []).map((x) => ({ start: x.sessionStart, end: x.sessionEnd, timezone: x.timezone })).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+  const list5 = (sessions ?? []).map((x) => ({ start: x.sessionStart, end: x.sessionEnd, timezone: x.timezone })).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
   const onDemand = wp.webinarType === "demand";
   const base = "https://app.gohighlevel.com/v2/location";
   return {
@@ -148733,7 +148733,7 @@ function webinarView(funnel, sessions, locationId, now = Date.now()) {
     } : null,
     form: { id: wp.formId ?? null, name: wp.formName ?? null },
     ...onDemand ? { video: { url: wp.videoUrl ?? null, name: wp.videoName ?? null, id: wp.videoId ?? null } } : { liveUrl: wp.videoUrl ?? null },
-    sessions: { count: list3.length, next: list3.find((x) => Date.parse(x.start) > now) ?? null, all: list3 },
+    sessions: { count: list5.length, next: list5.find((x) => Date.parse(x.start) > now) ?? null, all: list5 },
     notifications: {
       sender: { name: wp.senderName ?? null, email: wp.senderEmailAddress ?? null },
       templateFolderId: wp.templateFolderId ?? null,
@@ -148875,9 +148875,9 @@ function copyRulesUnderNewIds(css, map2) {
   }).join("");
   return walk4(css);
 }
-function stripRulesNaming(css, ids) {
-  if (!css || !ids.length) return css;
-  const names = new RegExp(`(?<!${B})c?(${[...ids].sort((a, b) => b.length - a.length).map(esc2).join("|")})(?!${B})`);
+function stripRulesNaming(css, ids2) {
+  if (!css || !ids2.length) return css;
+  const names = new RegExp(`(?<!${B})c?(${[...ids2].sort((a, b) => b.length - a.length).map(esc2).join("|")})(?!${B})`);
   const walk4 = (text) => blocks(text).map((b) => {
     if (b.body === null) return b.raw ?? `${b.prelude};`;
     if (/^@(media|supports|container|layer)\b/i.test(b.prelude)) {
@@ -148913,16 +148913,16 @@ function parentOf(section, id) {
   }
   return null;
 }
-function positionIn(child, where, label2 = "position") {
+function positionIn(child, where, label3 = "position") {
   const given = ["index", "after", "before"].filter((k) => where[k] !== void 0);
-  if (given.length > 1) throw new Error(`${label2}: name ONE of index, after, before (got ${given.join(", ")})`);
+  if (given.length > 1) throw new Error(`${label3}: name ONE of index, after, before (got ${given.join(", ")})`);
   if (where.index !== void 0) {
-    if (!Number.isInteger(where.index) || where.index < 0 || where.index > child.length) throw new Error(`${label2}: index ${where.index} is outside 0..${child.length}`);
+    if (!Number.isInteger(where.index) || where.index < 0 || where.index > child.length) throw new Error(`${label3}: index ${where.index} is outside 0..${child.length}`);
     return where.index;
   }
   for (const k of ["after", "before"]) if (where[k] !== void 0) {
     const at = child.indexOf(where[k]);
-    if (at < 0) throw new Error(`${label2}: ${k} "${where[k]}" is not one of its siblings (${child.join(", ") || "none"})`);
+    if (at < 0) throw new Error(`${label3}: ${k} "${where[k]}" is not one of its siblings (${child.join(", ") || "none"})`);
     return k === "after" ? at + 1 : at;
   }
   return child.length;
@@ -148938,11 +148938,11 @@ function movedIndex(child, from, o) {
   return positionIn(rest, o, "move");
 }
 function cloneSubtree(section, rootId, taken, rnd) {
-  const ids = subtreeIds(section, rootId);
+  const ids2 = subtreeIds(section, rootId);
   const byId = new Map([[section.id, section.metaData ?? section], ...(section.elements ?? []).map((e) => [e.id, e])]);
-  const map2 = new Map(ids.map((id) => [id, randomId(id.replace(/-[^-]*$/, ""), taken, rnd)]));
+  const map2 = new Map(ids2.map((id) => [id, randomId(id.replace(/-[^-]*$/, ""), taken, rnd)]));
   const rename = idRenamer(map2);
-  const nodes = ids.map((id) => {
+  const nodes = ids2.map((id) => {
     const copy = renameDeep(structuredClone(byId.get(id)), rename);
     delete copy.element;
     delete copy.updated;
@@ -148966,10 +148966,10 @@ function allIds(pageData) {
 }
 var popupRoot = (p2) => (p2.elements ?? []).find((n) => n.id === p2.id);
 function findPopup(pageData, ref) {
-  const list3 = pageData.popupsList ?? [];
-  const byId = list3.findIndex((p2) => p2.id === ref);
-  if (byId >= 0) return { index: byId, popup: list3[byId] };
-  const named = list3.map((p2, index) => ({ p: p2, index })).filter(({ p: p2 }) => popupRoot(p2)?.title === ref);
+  const list5 = pageData.popupsList ?? [];
+  const byId = list5.findIndex((p2) => p2.id === ref);
+  if (byId >= 0) return { index: byId, popup: list5[byId] };
+  const named = list5.map((p2, index) => ({ p: p2, index })).filter(({ p: p2 }) => popupRoot(p2)?.title === ref);
   if (named.length === 1) return { index: named[0].index, popup: named[0].p };
   return named.length > 1 ? { ambiguous: named.map(({ p: p2 }) => p2.id) } : null;
 }
@@ -149069,17 +149069,17 @@ var isCustomFont = (f) => typeof f === "object" && f !== null && f.custom === tr
 var customFamily = (f) => `customhl-${f.id}-${f.name}`;
 var customTypographyValue = (f) => ({ text: f.name, value: `'${customFamily(f)}'` });
 function typographySlot(which, font, currentText) {
-  const [, varName2, label2] = TYPOGRAPHY_SLOTS[which];
+  const [, varName2, label3] = TYPOGRAPHY_SLOTS[which];
   if (isCustomFont(font)) {
     const fam = customFamily(font);
     return {
-      slot: { id: varName2, text: currentText ?? label2, value: customTypographyValue(font), isCustom: true },
+      slot: { id: varName2, text: currentText ?? label3, value: customTypographyValue(font), isCustom: true },
       vars: { [`--${varName2}`]: `'${fam}'`, [fontSlug(fam)]: `'${fam}'` },
       family: null
     };
   }
   return {
-    slot: { id: varName2, text: currentText ?? label2, value: typographyValue(font), isCustom: false },
+    slot: { id: varName2, text: currentText ?? label3, value: typographyValue(font), isCustom: false },
     vars: { [`--${varName2}`]: `'${font}'`, [fontSlug(font)]: `'${font}'` },
     family: font
   };
@@ -149087,8 +149087,8 @@ function typographySlot(which, font, currentText) {
 function upsertCustomFont(pageData, f) {
   const g = pageData.general?.general;
   if (!g) return;
-  const list3 = (g.customFonts ?? []).filter((x) => x.id !== f.id);
-  g.customFonts = [...list3, { name: f.name, url: f.url, id: f.id, format: f.format }];
+  const list5 = (g.customFonts ?? []).filter((x) => x.id !== f.id);
+  g.customFonts = [...list5, { name: f.name, url: f.url, id: f.id, format: f.format }];
 }
 async function resolveCustomFont(gw, locationId, id) {
   const r = await gw.call("GET", `/funnels/custom-fonts?locationId=${encodeURIComponent(locationId)}`);
@@ -149176,9 +149176,9 @@ function moveNode(pageData, o) {
   if (!hit) return { error: "no node with this id on the page" };
   try {
     if (hit.isSection) {
-      const ids = pageData.sections.map((x) => x.id);
-      const from = ids.indexOf(o.nodeId);
-      const at2 = movedIndex(ids, from, o);
+      const ids2 = pageData.sections.map((x) => x.id);
+      const from = ids2.indexOf(o.nodeId);
+      const at2 = movedIndex(ids2, from, o);
       const [moving] = pageData.sections.splice(from, 1);
       pageData.sections.splice(at2, 0, moving);
       pageData.sections = pageData.sections.map((x, k) => ({ ...x, sequence: k }));
@@ -149218,25 +149218,25 @@ function cloneNode(pageData, o) {
   const taken = allIds(pageData);
   const rnd = o.rnd ?? Math.random;
   if (hit.isSection) {
-    const { ids: ids2, nodes: nodes2 } = cloneSubtree(hit.section, o.nodeId, taken, rnd);
+    const { ids: ids3, nodes: nodes2 } = cloneSubtree(hit.section, o.nodeId, taken, rnd);
     const [meta3, ...elements] = nodes2;
     meta3.styles = { ...meta3.styles ?? {}, background: { value: "none" } };
-    const newId = ids2.get(o.nodeId);
+    const newId = ids3.get(o.nodeId);
     const { metaData: _m, elements: _e, general, ...rest } = hit.section;
-    const copy = { ...rest, id: newId, metaData: meta3, elements, general: { ...general ?? {}, sectionStyles: copyRulesUnderNewIds(general?.sectionStyles ?? "", ids2) } };
+    const copy = { ...rest, id: newId, metaData: meta3, elements, general: { ...general ?? {}, sectionStyles: copyRulesUnderNewIds(general?.sectionStyles ?? "", ids3) } };
     const secs = pageData.sections;
     pageData.sections = [...secs.slice(0, hit.sectionIndex + 1), copy, ...secs.slice(hit.sectionIndex + 1)].map((x, k) => ({ ...x, sequence: k }));
-    return { cloneId: newId, cloned: "section", at: hit.sectionIndex + 1, ids: Object.fromEntries(ids2) };
+    return { cloneId: newId, cloned: "section", at: hit.sectionIndex + 1, ids: Object.fromEntries(ids3) };
   }
   const cur = parentOf(hit.section, o.nodeId);
   if (!cur) return { error: "this node has no parent" };
-  const { ids, nodes } = cloneSubtree(hit.section, o.nodeId, taken, rnd);
+  const { ids: ids2, nodes } = cloneSubtree(hit.section, o.nodeId, taken, rnd);
   hit.section.elements = [...hit.section.elements, ...nodes];
-  cur.parent.child = [...cur.parent.child.slice(0, cur.index + 1), ids.get(o.nodeId), ...cur.parent.child.slice(cur.index + 1)];
+  cur.parent.child = [...cur.parent.child.slice(0, cur.index + 1), ids2.get(o.nodeId), ...cur.parent.child.slice(cur.index + 1)];
   if (cur.parent.element && typeof cur.parent.element === "object") cur.parent.element.child = [...cur.parent.child];
-  const rules = copyRulesUnderNewIds(hit.section.general?.sectionStyles ?? "", ids);
+  const rules = copyRulesUnderNewIds(hit.section.general?.sectionStyles ?? "", ids2);
   if (rules) hit.section.general = { ...hit.section.general ?? {}, sectionStyles: `${hit.section.general?.sectionStyles ?? ""}${rules}` };
-  return { cloneId: ids.get(o.nodeId), cloned: hit.node.meta, parentId: cur.parent.id, at: cur.index + 1, siblings: [...cur.parent.child], nodes: nodes.length, ids: Object.fromEntries(ids) };
+  return { cloneId: ids2.get(o.nodeId), cloned: hit.node.meta, parentId: cur.parent.id, at: cur.index + 1, siblings: [...cur.parent.child], nodes: nodes.length, ids: Object.fromEntries(ids2) };
 }
 var POPUP_KNOBS = { disabled: "popupDisabled", closeOnOutsideClick: "popupHide" };
 function setPopup(pageData, o) {
@@ -149270,15 +149270,15 @@ function removePopup(pageData, o) {
   const openers = [];
   for (const sec of pageData.sections ?? []) for (const e of sec.elements ?? []) if (e.extra?.popupId?.value === id || Object.values(e.extra ?? {}).some((v) => v?.value?.popupId === id)) openers.push(e.id);
   if (openers.length) return { error: `${openers.join(", ")} open this popup; point them elsewhere (set) or remove them first` };
-  const ids = (hit.popup.elements ?? []).map((e) => e.id);
+  const ids2 = (hit.popup.elements ?? []).map((e) => e.id);
   const before = pageData.pageStyles ?? "";
-  const keep = stripRulesNaming(before, ids);
+  const keep = stripRulesNaming(before, ids2);
   pageData.popupsList = pageData.popupsList.filter((p2) => p2.id !== id);
   pageData.pageStyles = keep;
-  return { popupId: id, removedNodes: ids.length, pageStylesChanged: keep !== before, remaining: pageData.popupsList.map((p2) => p2.id) };
+  return { popupId: id, removedNodes: ids2.length, pageStylesChanged: keep !== before, remaining: pageData.popupsList.map((p2) => p2.id) };
 }
 function orderPopups(pageData, o) {
-  const list3 = pageData.popupsList ?? [];
+  const list5 = pageData.popupsList ?? [];
   if (!Array.isArray(o.order) || !o.order.length) return { error: "order-popups needs `order`: the popup ids or names, first = highest priority" };
   const picked = [];
   for (const ref of o.order) {
@@ -149288,7 +149288,7 @@ function orderPopups(pageData, o) {
     if (picked.includes(hit.popup.id)) return { error: `${ref} is listed twice` };
     picked.push(hit.popup.id);
   }
-  const next = [...picked.map((id) => list3.find((p2) => p2.id === id)), ...list3.filter((p2) => !picked.includes(p2.id))];
+  const next = [...picked.map((id) => list5.find((p2) => p2.id === id)), ...list5.filter((p2) => !picked.includes(p2.id))];
   pageData.popupsList = next;
   return { order: next.map((p2) => p2.id), names: next.map((p2) => popupRoot(p2)?.title ?? p2.id) };
 }
@@ -150202,9 +150202,9 @@ function planCookieConsent({ funnel, locationId, pageId, stored, cc }) {
   if (!pid) return { refuse: "the funnel has no page to save the banner from (the builder saves it with the page id); create a step first, or name pageId" };
   const body2 = { ...CC_DEFAULTS, isCookieEnabled: false, ...stored ?? {}, locationId, funnelId: funnel._id ?? funnel.id, pageId: pid };
   const changes = [];
-  const set2 = (key, value, label2) => {
+  const set2 = (key, value, label3) => {
     if (JSON.stringify(body2[key]) !== JSON.stringify(value)) {
-      changes.push({ key: label2 ?? key, from: body2[key], to: value });
+      changes.push({ key: label3 ?? key, from: body2[key], to: value });
       body2[key] = value;
     }
   };
@@ -150266,18 +150266,18 @@ var POSITION = {
   left: "position:absolute!important;left:20px!important;bottom:auto!important;right:auto!important;transform:translate(0,0)!important"
 };
 var PREFIX2 = ".hl_page-preview--content";
-function makePopup(spec, i, composeLeaf, saltBase = "P", label2 = `popups[${i}]`) {
-  if (!spec?.name) throw new Error(`${label2}.name is required (it is how a button's openPopup names it)`);
+function makePopup(spec, i, composeLeaf, saltBase = "P", label3 = `popups[${i}]`) {
+  if (!spec?.name) throw new Error(`${label3}.name is required (it is how a button's openPopup names it)`);
   const cols = spec.columns ?? [];
   const leafCount = cols.reduce((n, c) => n + (c.elements?.length ?? 0), 0);
-  if (!leafCount) throw new Error(`${label2} "${spec.name}" is empty: GHL never renders a popup with no content (not on its trigger, not from a button)`);
+  if (!leafCount) throw new Error(`${label3} "${spec.name}" is empty: GHL never renders a popup with no content (not on its trigger, not from a button)`);
   const width = spec.width ?? "medium";
-  if (!POPUP_WIDTHS[width]) throw new Error(`${label2}.width must be one of ${Object.keys(POPUP_WIDTHS).join(", ")}`);
+  if (!POPUP_WIDTHS[width]) throw new Error(`${label3}.width must be one of ${Object.keys(POPUP_WIDTHS).join(", ")}`);
   const position = spec.position ?? "center";
-  if (!POSITION[position]) throw new Error(`${label2}.position must be one of ${Object.keys(POSITION).join(", ")}`);
+  if (!POSITION[position]) throw new Error(`${label3}.position must be one of ${Object.keys(POSITION).join(", ")}`);
   const showOn = spec.showOn ?? "none";
   const trigger = showOn === "exit" ? { value: "exit", delay: 1 } : showOn === "none" ? { value: "none", delay: 1 } : showOn && Number.isFinite(Number(showOn.delay)) && Number(showOn.delay) >= 0 ? { value: "delay", delay: Number(showOn.delay) } : null;
-  if (!trigger) throw new Error(`${label2}.showOn must be 'exit', 'none' or {delay: seconds}`);
+  if (!trigger) throw new Error(`${label3}.showOn must be 'exit', 'none' or {delay: seconds}`);
   const salt = `${saltBase}${i}`;
   const css = [];
   const columns = cols.map((c, ci) => {
@@ -150355,13 +150355,13 @@ function makePopup(spec, i, composeLeaf, saltBase = "P", label2 = `popups[${i}]`
 }
 var c0 = (col) => `${col.styles?.paddingLeft?.value ?? 0}px`;
 function popupRefProblems(pageData, onlyIds = null) {
-  const ids = new Set((pageData.popupsList ?? []).map((p2) => p2.id));
+  const ids2 = new Set((pageData.popupsList ?? []).map((p2) => p2.id));
   const problems = [];
   const nodes = [...(pageData.sections ?? []).flatMap((s) => s.elements ?? []), ...(pageData.popupsList ?? []).flatMap((p2) => p2.elements ?? [])];
   for (const n of nodes) {
     if (clickActionOf(n) !== "openPopup" || onlyIds && !onlyIds.has(n.id)) continue;
     const pid = n.extra?.popupId?.value;
-    if (!pid || !ids.has(pid)) problems.push(`${n.id}: action openPopup names popup "${pid ?? ""}", which is not on this page (${[...ids].join(", ") || "it has no popups"})`);
+    if (!pid || !ids2.has(pid)) problems.push(`${n.id}: action openPopup names popup "${pid ?? ""}", which is not on this page (${[...ids2].join(", ") || "it has no popups"})`);
   }
   return problems;
 }
@@ -150548,9 +150548,9 @@ var LINKED_ASSET_TYPES = [
 var DESCRIPTION = 'Which workflows use which assets (tags, forms, calendars, pipelines, custom values and so on), by step: POST /workflows/es/linked-assets, the route behind the Workflow Maps page. Pages by searchAfter until the rows reach count; complete:false when the walk stopped short. workflowIds narrows the read (a named workflow comes back even when it uses no asset); forAsset {type, value} keeps only the workflows that use that asset (value matches an id or a name, case-insensitive). includeWorkflowsWithoutAssets (default false, sent explicitly): with false, an unnarrowed read lists only workflows that use at least one asset (measured 2026-11-08: count 998, no asset-less row in the first 200); with true, the route also lists asset-less workflows (count 1774, 63 asset-less rows in the same first 200). So the default answers "what uses what", not "how many workflows": count workflows with list_workflows. Reads only (risk: read). (proof: live 2026-11-08 on GROM Sandbox, 201 for pageLimit 500 and 100; the flag measured both ways, knowledge sniffs/workflows-wf5-2026-11-08/live-wf5-flag-2026-11-08.json; corpus workflow-maps.md, proven-live 2026-09-29.)';
 function usesOf(wf) {
   const out = [];
-  for (const list3 of Object.values(wf?.linkedAssets ?? {})) {
-    if (!Array.isArray(list3)) continue;
-    for (const row of list3) {
+  for (const list5 of Object.values(wf?.linkedAssets ?? {})) {
+    if (!Array.isArray(list5)) continue;
+    for (const row of list5) {
       out.push({ stepId: row.stepId ?? null, stepName: row.name ?? null, docKey: row.docKey ?? null, type: row.type ?? null, values: row.values ?? [] });
     }
   }
@@ -150591,10 +150591,10 @@ function makeLinkedAssetsTools(deps) {
           const body2 = searchAfter === void 0 ? base : { ...base, searchAfter };
           const r = await gw.call("POST", ROUTE, body2);
           if (!r.ok) return fromHttp(r.status, r.json);
-          const list3 = Array.isArray(r.json?.workflows) ? r.json.workflows : [];
+          const list5 = Array.isArray(r.json?.workflows) ? r.json.workflows : [];
           if (typeof r.json?.count === "number") count2 = r.json.count;
           let added = 0;
-          for (const wf of list3) {
+          for (const wf of list5) {
             const k = wf?.id ?? JSON.stringify(wf);
             if (!seen.has(k)) {
               seen.add(k);
@@ -150605,7 +150605,7 @@ function makeLinkedAssetsTools(deps) {
           if (count2 !== null && rows2.length >= count2) break;
           const next = r.json?.searchAfter;
           if (!Array.isArray(next) || next.length === 0) break;
-          if (list3.length === 0 || added === 0) break;
+          if (list5.length === 0 || added === 0) break;
           searchAfter = next;
         }
         let workflows = rows2.map((wf) => ({ id: wf.id, name: wf.name ?? null, status: wf.status ?? null, parentId: wf.parentId ?? null, uses: usesOf(wf) }));
@@ -150819,10 +150819,10 @@ function makeW6cTools(deps) {
             rows2.push(...r.json);
             break;
           }
-          const list3 = Array.isArray(r.json?.list) ? r.json.list : [];
+          const list5 = Array.isArray(r.json?.list) ? r.json.list : [];
           if (typeof r.json?.totalCount === "number") total = r.json.totalCount;
           let added = 0;
-          for (const n of list3) {
+          for (const n of list5) {
             const k = n?.id ?? JSON.stringify(n);
             if (!seen.has(k)) {
               seen.add(k);
@@ -150831,7 +150831,7 @@ function makeW6cTools(deps) {
             }
           }
           if (total !== null && rows2.length >= total) break;
-          if (list3.length < limit || added === 0) break;
+          if (list5.length < limit || added === 0) break;
         }
         return ok({ notifications: rows2, totalCount: total, complete: total !== null && rows2.length >= total });
       })
@@ -150910,8 +150910,8 @@ function compareRenders({ canvas, preview: preview2, live }, { tolerancePx = 2, 
     }
     const names = Object.keys(nodesOf);
     if (names.length < wanted) continue;
-    const ids = new Set(names.flatMap((n) => Object.keys(nodesOf[n])));
-    for (const id of ids) {
+    const ids2 = new Set(names.flatMap((n) => Object.keys(nodesOf[n])));
+    for (const id of ids2) {
       const lacking = names.filter((n) => !nodesOf[n][id]);
       for (const n of lacking) {
         missing.push({ width: w, nodeId: id, in: n });
@@ -150940,14 +150940,14 @@ var BUILDER_CHROME_IDS = Object.freeze(["image-dropdown-file-input"]);
 var WIDGET_INTERNAL_IDS = Object.freeze(["form-builder", "one-step-order-form-main"]);
 var FORM_FIELD = /^form-[a-z][a-z0-9]*(?:_[a-z0-9]+)+$/;
 function widgetInternalIds(nodes) {
-  const ids = Object.keys(nodes ?? {});
+  const ids2 = Object.keys(nodes ?? {});
   const out = /* @__PURE__ */ new Set();
-  for (const id of ids) {
+  for (const id of ids2) {
     if (WIDGET_INTERNAL_IDS.includes(id) || FORM_FIELD.test(id)) {
       out.add(id);
       continue;
     }
-    if (ids.some((o) => o !== id && id.startsWith(o) && (id[o.length] === "_" || id[o.length] === "-"))) out.add(id);
+    if (ids2.some((o) => o !== id && id.startsWith(o) && (id[o.length] === "_" || id[o.length] === "-"))) out.add(id);
   }
   return out;
 }
@@ -151012,7 +151012,7 @@ function probeShape(p2, w) {
 }
 var MOBILE_TOGGLE_REASON = "builder mobile toggle: the window stays at 1440, so the canvas probe at 390 reports width 1440 and cannot be measured at 390 (the verdict at 390 is preview against live)";
 var NOT_SUPPLIED_REASON = "not supplied: the canvas is not probed at 390 (the builder mobile toggle keeps the window at 1440); the verdict at 390 is preview against live";
-function judgeRenders(probes, { label: label2 = (s, w) => `${s}-${w}`, tolerancePx = 2 } = {}) {
+function judgeRenders(probes, { label: label3 = (s, w) => `${s}-${w}`, tolerancePx = 2 } = {}) {
   const problems = [];
   const notMeasurable = [];
   const unjudged = [];
@@ -151023,18 +151023,18 @@ function judgeRenders(probes, { label: label2 = (s, w) => `${s}-${w}`, tolerance
       const p2 = at(s, w);
       if (p2 === void 0 || p2 === null) {
         if (s === "canvas" && w === 390) notMeasurable.push({ surface: s, width: w, reason: NOT_SUPPLIED_REASON });
-        else problems.push(`${label2(s, w)} is missing`);
+        else problems.push(`${label3(s, w)} is missing`);
         continue;
       }
       if (s === "canvas" && w === 390 && typeof p2 === "object" && p2.width === 1440) {
         const why2 = probeShape(p2, 1440);
-        if (why2) problems.push(`${label2(s, w)} is not PROBE_SOURCE output: ${why2}`);
+        if (why2) problems.push(`${label3(s, w)} is not PROBE_SOURCE output: ${why2}`);
         else notMeasurable.push({ surface: s, width: w, reason: MOBILE_TOGGLE_REASON });
         continue;
       }
       const why = probeShape(p2, w);
       if (why) {
-        problems.push(`${label2(s, w)} is not PROBE_SOURCE output: ${why}`);
+        problems.push(`${label3(s, w)} is not PROBE_SOURCE output: ${why}`);
         continue;
       }
       if (s === "canvas" && w === 390) {
@@ -151523,11 +151523,11 @@ var Members = class {
    * Sends an invite email ONLY — does not create a user and grants no access.
    */
   invite(emails) {
-    const list3 = Array.isArray(emails) ? emails : [emails];
+    const list5 = Array.isArray(emails) ? emails : [emails];
     return this.req(
       "POST",
       `${SERVICES}/clientclub/${this.loc}/users/invite`,
-      { locationId: this.loc, email: list3 }
+      { locationId: this.loc, email: list5 }
     );
   }
   /**
@@ -151536,10 +151536,10 @@ var Members = class {
    * If the user never set a password the link lands on /set-password, not a session.
    */
   async magicLink(emails, { sendEmail = false } = {}) {
-    const list3 = Array.isArray(emails) ? emails : [emails];
+    const list5 = Array.isArray(emails) ? emails : [emails];
     const res = await this.req("POST", `${SERVICES}/clientclub/${this.loc}/tokens/send-magic-link`, {
       locationId: this.loc,
-      email: list3,
+      email: list5,
       sendEmail,
       showMagicLink: true,
       source: "clientportal_builder_v1"
@@ -151674,18 +151674,18 @@ function validateQuestions(add) {
   const problems = [];
   const seen = /* @__PURE__ */ new Set();
   add.forEach((q5, i) => {
-    const label2 = `question ${i + 1}`;
+    const label3 = `question ${i + 1}`;
     const title = String(q5?.title ?? "").trim();
-    if (!title) problems.push(`${label2}: title is empty`);
+    if (!title) problems.push(`${label3}: title is empty`);
     const key = title.toLowerCase();
-    if (title && seen.has(key)) problems.push(`${label2}: duplicate question text in this batch ("${title}")`);
+    if (title && seen.has(key)) problems.push(`${label3}: duplicate question text in this batch ("${title}")`);
     seen.add(key);
     const options = Array.isArray(q5?.options) ? q5.options : [];
-    if (options.length < 2) problems.push(`${label2}: needs at least two options`);
+    if (options.length < 2) problems.push(`${label3}: needs at least two options`);
     const correct = options.filter((o) => o?.isCorrect).length;
     const type = q5?.questionType || "single";
-    if (type === "single" && correct !== 1) problems.push(`${label2}: a single-choice question needs exactly one correct option`);
-    if (type === "multiple" && correct < 1) problems.push(`${label2}: a multiple-choice question needs at least one correct option`);
+    if (type === "single" && correct !== 1) problems.push(`${label3}: a single-choice question needs exactly one correct option`);
+    if (type === "multiple" && correct < 1) problems.push(`${label3}: a multiple-choice question needs at least one correct option`);
   });
   if (problems.length) throw new Error(`edit_quiz_questions refused, nothing was sent: ${problems.join("; ")}`);
   return add;
@@ -151694,14 +151694,14 @@ function storedQuestionForPost(q5) {
   if (typeof q5?.title !== "string" || !q5.title.trim()) {
     throw new Error("edit_quiz_questions refused, nothing was sent: a stored question has no readable title");
   }
-  const label2 = `stored question "${q5.title}"`;
+  const label3 = `stored question "${q5.title}"`;
   if (!("explanation" in q5)) {
-    throw new Error(`edit_quiz_questions refused, nothing was sent: ${label2} has no explanation field in the read, so its full content cannot be re-posted`);
+    throw new Error(`edit_quiz_questions refused, nothing was sent: ${label3} has no explanation field in the read, so its full content cannot be re-posted`);
   }
   const options = Array.isArray(q5.options) ? [...q5.options].sort((a, b) => (a?.sequence ?? 0) - (b?.sequence ?? 0)) : [];
   const readable = options.length >= 2 && options.every((o) => typeof o?.statement === "string" && o.statement.trim() && typeof o?.isCorrect === "boolean");
   if (!readable) {
-    throw new Error(`edit_quiz_questions refused, nothing was sent: ${label2}: option text cannot be read, so re-posting the set would lose it`);
+    throw new Error(`edit_quiz_questions refused, nothing was sent: ${label3}: option text cannot be read, so re-posting the set would lose it`);
   }
   return {
     id: q5.id ?? null,
@@ -151731,9 +151731,9 @@ function quizContentKey(q5) {
   });
 }
 function compareQuizContent(expected, actual, { storedCount = 0 } = {}) {
-  const list3 = Array.isArray(actual) ? actual : [];
+  const list5 = Array.isArray(actual) ? actual : [];
   const expectedKeys = expected.map(quizContentKey);
-  const remaining = list3.map(quizContentKey);
+  const remaining = list5.map(quizContentKey);
   const match = expectedKeys.length === remaining.length && [...expectedKeys].sort().every((k, i) => k === [...remaining].sort()[i]);
   const kept = [];
   const missing = [];
@@ -152057,7 +152057,7 @@ function makeCourseTools(deps) {
         const before = await assess.getQuizQuestions(args.quizId);
         if (!Array.isArray(before)) throw new Error("edit_quiz_questions: the quiz could not be read as a question list; nothing was sent");
         const expected = mergeQuestions(before, { add: args.add });
-        const summary = (list3) => ({ count: list3.length, ids: list3.map((q5) => q5.id ?? null), titles: list3.map((q5) => q5.title) });
+        const summary = (list5) => ({ count: list5.length, ids: list5.map((q5) => q5.id ?? null), titles: list5.map((q5) => q5.title) });
         if (!args.confirm) {
           return ok({
             preview: true,
@@ -153038,7 +153038,7 @@ function makeStoreTools(deps) {
   const cap = (method, path) => ({ method, path, origin: BACKEND5 });
   const LIST_PROFILES = cap("GET", "/store/shipping-profile");
   const LIST_PICKUPS = cap("GET", "/store/pickup-store");
-  const family = ({ route, label: label2, rowOf: rowOf2, idArg }) => ({
+  const family = ({ route, label: label3, rowOf: rowOf2, idArg }) => ({
     async read(gw, loc) {
       return listAll(gw, route, loc);
     },
@@ -153054,7 +153054,7 @@ function makeStoreTools(deps) {
         if (same6.length === 1) id = same6[0]._id;
       }
       const row = id ? post.rows.find((r) => r._id === id) : null;
-      return ok({ outcome: row ? "created" : "unconfirmed", [label2]: row ? rowOf2(row) : null, httpStatus: c.status });
+      return ok({ outcome: row ? "created" : "unconfirmed", [label3]: row ? rowOf2(row) : null, httpStatus: c.status });
     },
     async remove(args, h, idKey) {
       const bad = checkIds2(args, idKey);
@@ -153282,12 +153282,12 @@ async function readPost(gw, loc, id) {
   if (p2.locationId !== loc) return { error: fail(CODES.VALIDATION_FAILED, "refused: that post does not belong to this sub-account (its read names another location, or none)", "Take the id from list_blog_posts on this sub-account.") };
   return { post: p2 };
 }
-function proveTarget3(rows2, id, expectedName, nameOf2, loc) {
+function proveTarget3(rows2, id, expectedName, nameOf4, loc) {
   const byId = rows2.filter((r) => idOf(r) === id);
   if (byId.length !== 1) return `${byId.length} rows carry that id`;
   if (byId[0].locationId !== loc) return "that row does not belong to this sub-account (it names another location, or none)";
-  if (nameOf2(byId[0]) !== expectedName) return "the stored name does not match expectedName";
-  if (rows2.filter((r) => nameOf2(r) === expectedName).length !== 1) return "that name is on more than one row";
+  if (nameOf4(byId[0]) !== expectedName) return "the stored name does not match expectedName";
+  if (rows2.filter((r) => nameOf4(r) === expectedName).length !== 1) return "that name is on more than one row";
   return null;
 }
 function editorBody(post, changes) {
@@ -153415,24 +153415,24 @@ function makeBlogTools(deps) {
         const bad = checkIds3(args, "id");
         if (bad) return bad;
         const K = KINDS2[args.kind];
-        const nameOf2 = (r) => r[K.nameKey];
+        const nameOf4 = (r) => r[K.nameKey];
         const gw = gwFor(args, h);
         const pre = await listTax(gw, args.locationId, args.kind);
         if (pre.error) return pre.error;
         if (!args.id) {
           if (!args.name) return fail(CODES.VALIDATION_FAILED, "name is required to create", "Pass name (the label for a category).");
-          if (pre.rows.some((r) => nameOf2(r) === args.name)) return fail(CODES.VALIDATION_FAILED, "a row with that name already exists", "Pass its id and expectedName to edit it.");
+          if (pre.rows.some((r) => nameOf4(r) === args.name)) return fail(CODES.VALIDATION_FAILED, "a row with that name already exists", "Pass its id and expectedName to edit it.");
           const body2 = args.kind === "category" ? { label: args.name, urlSlug: args.urlSlug ?? slugOf(args.name), locationId: args.locationId } : { name: args.name, locationId: args.locationId };
           if (!args.confirm) return ok({ preview: true, body: body2, note: "Preview only, nothing sent. Confirm to create and read back." });
           const c = await gw.call("POST", `/blogs/${K.path}`, body2);
           if (!c.ok) return fromHttp(c.status, c.json);
           const post2 = await listTax(gw, args.locationId, args.kind);
           if (post2.error) return post2.error;
-          const hits = post2.rows.filter((r) => nameOf2(r) === args.name);
+          const hits = post2.rows.filter((r) => nameOf4(r) === args.name);
           return ok({ outcome: hits.length === 1 ? "created" : "unconfirmed", row: hits.length === 1 ? taxRow(args.kind, hits[0]) : null, httpStatus: c.status });
         }
         if (args.expectedName === void 0) return fail(CODES.VALIDATION_FAILED, "expectedName is required to edit", "Pass the stored name from list_blog_taxonomy.");
-        const why = proveTarget3(pre.rows, args.id, args.expectedName, nameOf2, args.locationId);
+        const why = proveTarget3(pre.rows, args.id, args.expectedName, nameOf4, args.locationId);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was sent. Check with list_blog_taxonomy.");
         const before = pre.rows.find((r) => idOf(r) === args.id);
         const changes = {};
@@ -153473,11 +153473,11 @@ function makeBlogTools(deps) {
         const bad = checkIds3(args, "id");
         if (bad) return bad;
         const K = KINDS2[args.kind];
-        const nameOf2 = (r) => r[K.nameKey];
+        const nameOf4 = (r) => r[K.nameKey];
         const gw = gwFor(args, h);
         const pre = await listTax(gw, args.locationId, args.kind);
         if (pre.error) return pre.error;
-        const why = proveTarget3(pre.rows, args.id, args.expectedName, nameOf2, args.locationId);
+        const why = proveTarget3(pre.rows, args.id, args.expectedName, nameOf4, args.locationId);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was sent. Check with list_blog_taxonomy.");
         if (!args.confirm) return ok({ preview: true, target: taxRow(args.kind, pre.rows.find((r) => idOf(r) === args.id)), note: "Preview only. Confirm to delete." });
         const d = await gw.call("DELETE", `/blogs/${K.path}/${args.id}?locationId=${args.locationId}`);
@@ -153504,9 +153504,9 @@ function makeBlogTools(deps) {
         const gw = gwFor(args, h);
         const pre = await provePost(gw, args);
         if (pre.refusal) return pre.refusal;
-        const list3 = await listPosts(gw, args.locationId, pre.post.blogId);
-        if (list3.error) return list3.error;
-        const others = list3.rows.filter((r) => r.title === args.expectedName && idOf(r) !== args.postId);
+        const list5 = await listPosts(gw, args.locationId, pre.post.blogId);
+        if (list5.error) return list5.error;
+        const others = list5.rows.filter((r) => r.title === args.expectedName && idOf(r) !== args.postId);
         if (others.length) return fail(CODES.VALIDATION_FAILED, "refused: that title is on another post too", "Nothing was sent.");
         if (!args.confirm) return ok({ preview: true, target: postRow(pre.post), note: "Preview only. Confirm to delete." });
         const d = await gw.call("DELETE", `/blogs/posts/${args.locationId}/${args.postId}`);
@@ -153662,11 +153662,11 @@ function checkIds4(args, ...names) {
 var needName = (v, what) => typeof v === "string" && v.trim() !== "" ? null : fail(CODES.VALIDATION_FAILED, `${what} must be a non-empty string`, `Pass ${what}.`);
 var preview = (msg, data2) => ({ ...fail(CODES.CONFIRM_REQUIRED, `${msg} preview is ready; no write was sent.`, "Review data.preview, then repeat with confirm:true."), data: { preview: data2 } });
 var failWith = (f, data2) => ({ ...f, data: data2 });
-function proveTarget4(rows2, id, expectedName, nameOf2 = (r) => r?.name) {
+function proveTarget4(rows2, id, expectedName, nameOf4 = (r) => r?.name) {
   const byId = rows2.filter((r) => idOf2(r) === id);
   if (byId.length !== 1) return `${byId.length} rows carry that id`;
-  if (nameOf2(byId[0]) !== expectedName) return "the stored name does not match expectedName";
-  if (rows2.filter((r) => nameOf2(r) === expectedName).length !== 1) return "that name is on more than one row";
+  if (nameOf4(byId[0]) !== expectedName) return "the stored name does not match expectedName";
+  if (rows2.filter((r) => nameOf4(r) === expectedName).length !== 1) return "that name is on more than one row";
   return null;
 }
 async function settle(read, done, sleep) {
@@ -153730,15 +153730,15 @@ function makePlatformTools(deps) {
     const gw = svc(args, h);
     const loc = args.locationId;
     const sleep = sleepOf(h);
-    const list3 = await listKind(gw, loc, kind);
-    if (list3.error) return list3.error;
+    const list5 = await listKind(gw, loc, kind);
+    if (list5.error) return list5.error;
     if (args.action === "create") {
       const nb2 = needName(args.name, "name");
       if (nb2) return nb2;
       const name = normalize(args.name);
       const body2 = bodyOf(args, name);
       if (body2.error) return body2.error;
-      const clash = list3.rows.find((r) => r?.name === name);
+      const clash = list5.rows.find((r) => r?.name === name);
       const pv2 = { action: "create", body: body2, ...clash ? { alreadyExists: { id: idOf2(clash), name } } : {} };
       if (clash) return failWith(fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${name}' already exists (id ${idOf2(clash)})`, "Reuse it or pick another name. Nothing was written."), { preview: pv2 });
       if (args.confirm !== true) return preview(`${K.label} create`, pv2);
@@ -153755,14 +153755,14 @@ function makePlatformTools(deps) {
     const nb = needName(args.expectedName, "expectedName");
     if (nb) return nb;
     if (!args.id) return fail(CODES.VALIDATION_FAILED, "id is required for update and delete", "Take it from the list.");
-    const why = proveTarget4(list3.rows, args.id, args.expectedName);
+    const why = proveTarget4(list5.rows, args.id, args.expectedName);
     if (why) return fail(CODES.VALIDATION_FAILED, `target not proven: ${why}`, "Pass the exact id and current name from the list. Nothing was written.");
     if (args.action === "update") {
       const set2 = bodyOf(args, args.name === void 0 ? void 0 : normalize(args.name), true);
       if (set2.error) return set2.error;
       if (!Object.keys(set2).length) return fail(CODES.VALIDATION_FAILED, "nothing to change", "Pass name (and value for a custom value).");
-      if (set2.name !== void 0 && set2.name !== args.expectedName && list3.rows.some((r) => r?.name === set2.name)) return fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${set2.name}' already exists`, "Pick another name. Nothing was written.");
-      const pv2 = { action: "update", id: args.id, from: Object.fromEntries(Object.keys(set2).map((k) => [k, list3.rows.find((r) => idOf2(r) === args.id)?.[k]])), to: set2 };
+      if (set2.name !== void 0 && set2.name !== args.expectedName && list5.rows.some((r) => r?.name === set2.name)) return fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${set2.name}' already exists`, "Pick another name. Nothing was written.");
+      const pv2 = { action: "update", id: args.id, from: Object.fromEntries(Object.keys(set2).map((k) => [k, list5.rows.find((r) => idOf2(r) === args.id)?.[k]])), to: set2 };
       if (args.confirm !== true) return preview(`${K.label} update`, pv2);
       const put = await gw.call("PUT", `/locations/${loc}/${K.path}/${args.id}`, set2);
       if (!put.ok) return fromHttp(put.status, put.json);
@@ -153811,13 +153811,13 @@ function makePlatformTools(deps) {
     const gw = be(args, h);
     const loc = args.locationId;
     const sleep = sleepOf(h);
-    const list3 = await listFolders2(gw, loc);
-    if (list3.error) return list3.error;
+    const list5 = await listFolders2(gw, loc);
+    if (list5.error) return list5.error;
     if (args.action === "create") {
       const nb2 = needName(args.name, "name");
       if (nb2) return nb2;
       const body2 = { name: args.name, documentType: "folder" };
-      const clash = list3.rows.find((r) => r?.name === args.name);
+      const clash = list5.rows.find((r) => r?.name === args.name);
       if (clash) return failWith(fail(CODES.VALIDATION_FAILED, `a value folder named '${args.name}' already exists (id ${idOf2(clash)})`, "Reuse it. Nothing was written."), { preview: { action: "create", body: body2 } });
       if (args.confirm !== true) return preview("value folder create", { action: "create", body: body2 });
       const cr = await gw.call("POST", `/locations/${loc}/customValues`, body2, { base: BACKEND6 });
@@ -153833,7 +153833,7 @@ function makePlatformTools(deps) {
     const nb = needName(args.expectedName, "expectedName");
     if (nb) return nb;
     if (!args.id) return fail(CODES.VALIDATION_FAILED, "id is required for delete", "Take it from the folder search.");
-    const why = proveTarget4(list3.rows, args.id, args.expectedName);
+    const why = proveTarget4(list5.rows, args.id, args.expectedName);
     if (why) return fail(CODES.VALIDATION_FAILED, `target not proven: ${why}`, "Nothing was written.");
     if (args.confirm !== true) return preview("value folder delete", { action: "delete", id: args.id, name: args.expectedName });
     const del = await gw.call("DELETE", `/locations/${loc}/customValues/${args.id}`, void 0, { base: BACKEND6 });
@@ -154010,12 +154010,12 @@ async function listAgencyLocations(gw, companyId, { pageSize = 100, maxPages = 5
   }
   return { failure: { status: 0, json: { message: `the agency's sub-account list ran past ${maxPages} pages` } } };
 }
-function resolveTargets(ids, locations) {
+function resolveTargets(ids2, locations) {
   const byId = new Map((locations ?? []).map((l) => [l.id, l]));
   const resolved = [];
   const unknown2 = [];
   const seen = /* @__PURE__ */ new Set();
-  for (const id of ids ?? []) {
+  for (const id of ids2 ?? []) {
     if (seen.has(id)) continue;
     seen.add(id);
     const hit = byId.get(id);
@@ -154048,10 +154048,10 @@ function checkSelection(selectedAssets, index, knownCategories) {
   const unknownCategories = [];
   const unknownIds = [];
   let requested = 0;
-  for (const [category, ids] of Object.entries(selectedAssets ?? {})) {
+  for (const [category, ids2] of Object.entries(selectedAssets ?? {})) {
     if (knownCategories && knownCategories.size && !knownCategories.has(category)) unknownCategories.push(category);
     const have = index[category];
-    for (const id of Array.isArray(ids) ? ids : []) {
+    for (const id of Array.isArray(ids2) ? ids2 : []) {
       requested += 1;
       if (have && !have.has(String(id))) unknownIds.push(`${category}/${id}`);
     }
@@ -154060,9 +154060,9 @@ function checkSelection(selectedAssets, index, knownCategories) {
 }
 function diffStored(requested, storedIndex) {
   const missing = [];
-  for (const [category, ids] of Object.entries(requested ?? {})) {
+  for (const [category, ids2] of Object.entries(requested ?? {})) {
     const have = storedIndex[category];
-    for (const id of Array.isArray(ids) ? ids : []) {
+    for (const id of Array.isArray(ids2) ? ids2 : []) {
       if (!have || !have.has(String(id))) missing.push(`${category}/${id}`);
     }
   }
@@ -154095,12 +154095,12 @@ function buildPushBody(targetLocationIds, selectedAssets, { overwriteConflicts =
   const targets = [...targetLocationIds];
   const assets = {};
   for (const c of PUSH_CATEGORIES) assets[c] = [...selectedAssets?.[c] ?? []];
-  for (const [c, ids] of Object.entries(selectedAssets ?? {})) if (!(c in assets)) assets[c] = [...ids];
-  const tab = (ids) => ({
-    selectedLocationIds: ids,
+  for (const [c, ids2] of Object.entries(selectedAssets ?? {})) if (!(c in assets)) assets[c] = [...ids2];
+  const tab = (ids2) => ({
+    selectedLocationIds: ids2,
     excludedLocationIds: [],
     isGlobalSelectChecked: false,
-    selectedLocationsCount: ids.length
+    selectedLocationsCount: ids2.length
   });
   return {
     selectedSnapshotAssets: assets,
@@ -154267,7 +154267,7 @@ var SNAPSHOT_LOADS = Object.freeze({
   }
 });
 function withoutEmptyCategories(selectedAssets) {
-  return Object.fromEntries(Object.entries(selectedAssets ?? {}).filter(([, ids]) => Array.isArray(ids) && ids.length > 0));
+  return Object.fromEntries(Object.entries(selectedAssets ?? {}).filter(([, ids2]) => Array.isArray(ids2) && ids2.length > 0));
 }
 function compareContents(selectedAssets, contents) {
   const extra = [];
@@ -154280,17 +154280,17 @@ function compareContents(selectedAssets, contents) {
     const wanted = new Set((selectedAssets?.[category] ?? []).map(String));
     for (const id of held[category]) if (!wanted.has(id)) extra.push(`${category}/${id}`);
   }
-  for (const [category, ids] of Object.entries(selectedAssets ?? {})) {
+  for (const [category, ids2] of Object.entries(selectedAssets ?? {})) {
     if (!held[category]) {
       notChecked.push(category);
       continue;
     }
-    for (const id of ids) if (!held[category].has(String(id))) notSeen.push(`${category}/${id}`);
+    for (const id of ids2) if (!held[category].has(String(id))) notSeen.push(`${category}/${id}`);
   }
   return { extra: extra.sort(), notSeen, notChecked };
 }
 function nonEmptyCategories(selectedAssets) {
-  return Object.entries(selectedAssets ?? {}).filter(([, ids]) => Array.isArray(ids) && ids.length > 0).map(([c]) => c);
+  return Object.entries(selectedAssets ?? {}).filter(([, ids2]) => Array.isArray(ids2) && ids2.length > 0).map(([c]) => c);
 }
 async function findOwnSnapshot(gw, companyId, snapshotId, { pageSize = 100, maxPages = 50 } = {}) {
   let seen = 0;
@@ -154310,7 +154310,7 @@ async function findOwnSnapshot(gw, companyId, snapshotId, { pageSize = 100, maxP
 }
 function manageArgsProblem({ action, expectedName, newName, assetStatus }) {
   if (!String(expectedName ?? "").trim()) return "expectedName is required: the snapshot is only touched when its id and name both match";
-  const flags = Object.values(assetStatus ?? {}).some((ids) => Object.keys(ids ?? {}).length > 0);
+  const flags = Object.values(assetStatus ?? {}).some((ids2) => Object.keys(ids2 ?? {}).length > 0);
   if (action === "rename") {
     if (assetStatus !== void 0) return "rename takes newName only, not assetStatus";
     if (!String(newName ?? "").trim()) return "rename needs a non-empty newName";
@@ -154329,13 +154329,13 @@ function manageArgsProblem({ action, expectedName, newName, assetStatus }) {
 function assetStatusDrift({ before, requested, after }) {
   const mismatched = [];
   const otherChanged = [];
-  for (const [category, ids] of Object.entries(requested)) {
-    for (const [id, value] of Object.entries(ids)) if (after?.[category]?.[id] !== value) mismatched.push(`${category}/${id}`);
+  for (const [category, ids2] of Object.entries(requested)) {
+    for (const [id, value] of Object.entries(ids2)) if (after?.[category]?.[id] !== value) mismatched.push(`${category}/${id}`);
   }
   const categories = /* @__PURE__ */ new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})]);
   for (const category of categories) {
-    const ids = /* @__PURE__ */ new Set([...Object.keys(before?.[category] ?? {}), ...Object.keys(after?.[category] ?? {})]);
-    for (const id of ids) {
+    const ids2 = /* @__PURE__ */ new Set([...Object.keys(before?.[category] ?? {}), ...Object.keys(after?.[category] ?? {})]);
+    for (const id of ids2) {
       if (requested[category] && Object.hasOwn(requested[category], id)) continue;
       if ((before?.[category]?.[id] ?? true) !== (after?.[category]?.[id] ?? true)) otherChanged.push(`${category}/${id}`);
     }
@@ -154365,14 +154365,14 @@ var APP_ROW = ["appId", "name", "tagline", "companyName", "logoUrl", "isInstalle
 var APP_DETAIL = [...APP_ROW, "description", "version", "allowedScopes", "hasExternalAuth", "hasSubAccountProfile", "totalLocationInstallations", "totalCompanyInstallations", "previewImageUrls", "supportConfig", "reviewSummary", "securityReview", "paymentPlans", "businessNiche"];
 var rows = (json2) => Array.isArray(json2?.integrations) ? json2.integrations : null;
 var entryId = (e) => typeof e === "string" ? e : e?.locationId ?? e?.id ?? e?._id;
-function boundList(list3, allowed, hidden, label2) {
-  if (!allowed || list3 === null || list3 === void 0) return list3;
-  if (!Array.isArray(list3)) {
-    hidden[label2] = 1;
+function boundList(list5, allowed, hidden, label3) {
+  if (!allowed || list5 === null || list5 === void 0) return list5;
+  if (!Array.isArray(list5)) {
+    hidden[label3] = 1;
     return null;
   }
-  const kept = list3.filter((e) => allowed.has(entryId(e)));
-  hidden[label2] = list3.length - kept.length;
+  const kept = list5.filter((e) => allowed.has(entryId(e)));
+  hidden[label3] = list5.length - kept.length;
   return kept;
 }
 function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: guard2 }) {
@@ -154413,9 +154413,9 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
         const q5 = args.query ? `&query=${encodeURIComponent(args.query)}` : "";
         const r = await get3(gw, `/oauth/integration?limit=${args.limit ?? 10}&skip=${args.skip ?? 0}&companyId=${c.id}&locationId=${args.locationId}&permissionType=approved&userTypes=Location${q5}`);
         if (!r.ok) return fromHttp(r.status, r.json);
-        const list3 = rows(r.json);
-        if (!list3) return fail(CODES.ENGINE_ABORT, "the app search answered with no integrations array.", "Nothing was concluded; retry.");
-        const out = { count: r.json.count ?? list3.length, limit: args.limit ?? 10, skip: args.skip ?? 0, apps: list3.map((a) => pick3(a, APP_ROW)) };
+        const list5 = rows(r.json);
+        if (!list5) return fail(CODES.ENGINE_ABORT, "the app search answered with no integrations array.", "Nothing was concluded; retry.");
+        const out = { count: r.json.count ?? list5.length, limit: args.limit ?? 10, skip: args.skip ?? 0, apps: list5.map((a) => pick3(a, APP_ROW)) };
         const sources = {};
         if (args.filters) {
           const cats = await leg(gw, "/marketplace/public/categories?userTypes=Location");
@@ -154460,11 +154460,11 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
           out.plans = p2.status === "ok" && Array.isArray(p2.json) ? p2.json : null;
         }
         if (args.versions) {
-          const list3 = await leg(gw, `/marketplace/app/versions?appId=${app}`);
+          const list5 = await leg(gw, `/marketplace/app/versions?appId=${app}`);
           const latest = await leg(gw, `/marketplace/app/${app}/versions/latest?isLive=true`);
-          sources.versions = list3.status === "ok" && latest.status === "ok" ? "ok" : "failed";
+          sources.versions = list5.status === "ok" && latest.status === "ok" ? "ok" : "failed";
           out.versions = {
-            list: list3.status === "ok" && Array.isArray(list3.json) ? list3.json.map((v) => pick3(v, ["version", "status", "name", "appCreatedAt"])) : null,
+            list: list5.status === "ok" && Array.isArray(list5.json) ? list5.json.map((v) => pick3(v, ["version", "status", "name", "appCreatedAt"])) : null,
             latest: latest.status === "ok" && latest.json ? pick3(latest.json, ["version", "isAppStudioApp", "allowedScopes", "hasExternalAuth", "status"]) : null
           };
         }
@@ -154500,9 +154500,9 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
         if (c.error) return c.error;
         const r = await get3(gw, `/oauth/v2/integration?limit=${args.limit ?? 50}&skip=${args.skip ?? 0}&query=${encodeURIComponent(args.query ?? "")}&companyId=${c.id}&locationId=${args.locationId}&userTypes=Location&onlyInstalled=true&permissionType=approved&sortOrder=desc`);
         if (!r.ok) return fromHttp(r.status, r.json);
-        const list3 = rows(r.json);
-        if (!list3) return fail(CODES.ENGINE_ABORT, "the installed-apps read answered with no integrations array.", "Nothing was concluded; retry.");
-        return ok(scrub2({ count: r.json.count ?? list3.length, skip: args.skip ?? 0, apps: list3.map((a) => pick3(a, APP_ROW)) }));
+        const list5 = rows(r.json);
+        if (!list5) return fail(CODES.ENGINE_ABORT, "the installed-apps read answered with no integrations array.", "Nothing was concluded; retry.");
+        return ok(scrub2({ count: r.json.count ?? list5.length, skip: args.skip ?? 0, apps: list5.map((a) => pick3(a, APP_ROW)) }));
       }, args)
     },
     {
@@ -154556,9 +154556,9 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
         if (allowed) out.settings.clientBlackList = boundList(out.settings.clientBlackList, allowed, hidden, "clientBlackList");
         if (args.apps) {
           const a = await leg(gw, `/marketplace/whitelabel/${c.id}/apps?skip=${args.appsSkip ?? 0}&limit=${args.appsLimit ?? 25}`);
-          const list3 = a.status === "ok" ? rows(a.json) : null;
-          sources.apps = list3 ? "ok" : "failed";
-          out.apps = list3 ? { count: a.json.count ?? list3.length, approvedAppsOnly: a.json.approvedAppsOnly ?? null, clientWhiteList: boundList(a.json.clientWhiteList ?? null, allowed, hidden, "clientWhiteList"), rows: list3.map((x) => pick3(x, APP_ROW)) } : null;
+          const list5 = a.status === "ok" ? rows(a.json) : null;
+          sources.apps = list5 ? "ok" : "failed";
+          out.apps = list5 ? { count: a.json.count ?? list5.length, approvedAppsOnly: a.json.approvedAppsOnly ?? null, clientWhiteList: boundList(a.json.clientWhiteList ?? null, allowed, hidden, "clientWhiteList"), rows: list5.map((x) => pick3(x, APP_ROW)) } : null;
         }
         if (args.earnings) {
           const s = await leg(gw, `/marketplace/billing/earnings/dashboard/summary?companyId=${c.id}`);
@@ -154801,8 +154801,8 @@ var idOf3 = (r) => r?._id ?? r?.id;
 var WAIT = (ms) => new Promise((r) => setTimeout(r, ms));
 async function snippetRows(gw, loc) {
   const r = await gw.call("GET", `/snippets/${loc}?all=true`, void 0, { base: SERVICES8 });
-  const list3 = r.ok ? arr(r.json) ?? arr(r.json?.snippets) : null;
-  return list3 ? { rows: list3 } : { error: r.ok ? fail(CODES.ENGINE_ABORT, "the snippet list answered with no array.", "Nothing was written; retry.") : fromHttp(r.status, r.json) };
+  const list5 = r.ok ? arr(r.json) ?? arr(r.json?.snippets) : null;
+  return list5 ? { rows: list5 } : { error: r.ok ? fail(CODES.ENGINE_ABORT, "the snippet list answered with no array.", "Nothing was written; retry.") : fromHttp(r.status, r.json) };
 }
 async function seenAfter(gw, loc, h, test) {
   for (let i = 0; i < 5; i++) {
@@ -154821,7 +154821,7 @@ async function manageSnippets(args, h, gw) {
   const rows2 = listed.rows;
   const folders = rows2.filter((r) => r.isFolder).map((r) => ({ id: idOf3(r), name: r.name }));
   if (a === "list") return ok({ snippets: rows2.filter((r) => !r.isFolder).map(snippetRow), folders });
-  const refuse3 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
+  const refuse4 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
   const write = async (method, path2, body2) => {
     const r = await gw.call(method, path2, body2, { base: SERVICES8 });
     return r.ok ? { json: r.json } : { error: fromHttp(r.status, r.json) };
@@ -154829,13 +154829,13 @@ async function manageSnippets(args, h, gw) {
   const folderKnown = (id) => id === "" || folders.some((f) => f.id === id);
   const preview2 = (extra) => ok({ preview: true, ...extra, note: "Preview only: one read, no write. Send confirm:true to apply." });
   if (a === "create" || a === "create_folder") {
-    if (!args.name) return refuse3(`${a} needs a name.`, "Pass name.");
+    if (!args.name) return refuse4(`${a} needs a name.`, "Pass name.");
     let body2 = { name: args.name, isFolder: true };
     if (a === "create") {
       const type = args.type ?? "sms";
-      if (type === "sms" && !args.body) return refuse3("a text snippet needs body.", "Pass body.");
-      if (type === "email" && !(args.html && args.subject)) return refuse3("an e-mail snippet needs subject and html.", "Pass both.");
-      if (!folderKnown(args.folderId ?? "")) return refuse3("folderId is not one of the folders.", 'Take it from action:"list".');
+      if (type === "sms" && !args.body) return refuse4("a text snippet needs body.", "Pass body.");
+      if (type === "email" && !(args.html && args.subject)) return refuse4("an e-mail snippet needs subject and html.", "Pass both.");
+      if (!folderKnown(args.folderId ?? "")) return refuse4("folderId is not one of the folders.", 'Take it from action:"list".');
       const template = type === "email" ? { html: args.html, subject: args.subject, attachments: [] } : { body: args.body, attachments: [] };
       body2 = { name: args.name, template, useForLiveChat: false, urlAttachments: [], type, isFolder: false, parentId: args.folderId ?? "" };
     }
@@ -154847,17 +154847,17 @@ async function manageSnippets(args, h, gw) {
     return ok({ id, applied: applied2 });
   }
   const row = rows2.find((r) => idOf3(r) === args.id && !r.isFolder);
-  if (!row || row.name !== args.expectedName) return refuse3("no snippet with that id and expectedName.", 'Take both from action:"list".');
+  if (!row || row.name !== args.expectedName) return refuse4("no snippet with that id and expectedName.", 'Take both from action:"list".');
   const path = `/snippets/${loc}/${args.id}`;
   if (a === "delete") {
-    if (rows2.filter((r) => r.name === args.expectedName).length !== 1) return refuse3("that name is listed more than once; nothing was deleted.", "Rename one in the app first.");
+    if (rows2.filter((r) => r.name === args.expectedName).length !== 1) return refuse4("that name is listed more than once; nothing was deleted.", "Rename one in the app first.");
     if (!args.confirm) return preview2({ target: snippetRow(row) });
     const w2 = await write("DELETE", path);
     if (w2.error) return w2.error;
     return ok({ id: args.id, applied: await seenAfter(gw, loc, h, (l) => !l.some((r) => idOf3(r) === args.id)) });
   }
   if (a === "move") {
-    if (args.folderId === void 0 || !folderKnown(args.folderId)) return refuse3("move needs a listed folderId.", 'Take it from action:"list".');
+    if (args.folderId === void 0 || !folderKnown(args.folderId)) return refuse4("move needs a listed folderId.", 'Take it from action:"list".');
     const body2 = { snippetIds: [args.id], parentId: args.folderId };
     if (!args.confirm) return preview2({ target: snippetRow(row), body: body2 });
     const w2 = await write("POST", `/snippets/${loc}/bulk/move`, body2);
@@ -154865,7 +154865,7 @@ async function manageSnippets(args, h, gw) {
     return ok({ id: args.id, applied: await seenAfter(gw, loc, h, (l) => (l.find((r) => idOf3(r) === args.id)?.parentId ?? "") === args.folderId) });
   }
   const changes = { ...pick5(args, ["body", "html", "subject"]) };
-  if (!Object.keys(changes).length && args.name === void 0) return refuse3("update needs name, body, subject or html.", "Pass at least one.");
+  if (!Object.keys(changes).length && args.name === void 0) return refuse4("update needs name, body, subject or html.", "Pass at least one.");
   const put = { name: args.name ?? row.name, template: { ...row.template, ...changes }, useForLiveChat: row.useForLiveChat ?? false, urlAttachments: row.urlAttachments ?? [] };
   if (!args.confirm) return preview2({ before: snippetRow(row), put });
   const w = await write("PUT", path, put);
@@ -154882,7 +154882,7 @@ var AI_CONFIGS = "/conversations-ai/employeeConfigs";
 async function manageThreadAi(args, h, gw) {
   const loc = args.locationId;
   const id = args.conversationId;
-  const refuse3 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
+  const refuse4 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
   const get3 = async (path) => {
     const r = await gw.call("GET", path, void 0, { base: SERVICES8 });
     return r.ok ? { json: r.json } : { error: fromHttp(r.status, r.json) };
@@ -154890,9 +154890,9 @@ async function manageThreadAi(args, h, gw) {
   const t = await get3(`/conversations/${id}`);
   if (t.error) return t.error;
   const contactId = t.json?.contactId;
-  if (t.json?.locationId !== loc || !SAFE_ID9.test(String(contactId ?? ""))) return refuse3("that thread is not of this sub-account, or carries no contact.", "Take conversationId from this sub-account's inbox.");
+  if (t.json?.locationId !== loc || !SAFE_ID9.test(String(contactId ?? ""))) return refuse4("that thread is not of this sub-account, or carries no contact.", "Take conversationId from this sub-account's inbox.");
   const pair = [args.reactivateAfterTimeValue, args.reactivateAfterTimeUnit].filter((v) => v !== void 0);
-  if (pair.length === 1) return refuse3("give both reactivateAfterTimeValue and reactivateAfterTimeUnit, or neither.", "Pass both.");
+  if (pair.length === 1) return refuse4("give both reactivateAfterTimeValue and reactivateAfterTimeUnit, or neither.", "Pass both.");
   const given = pair.length ? { reactivateAfterTimeValue: args.reactivateAfterTimeValue, reactivateAfterTimeUnit: args.reactivateAfterTimeUnit } : {};
   const want = args.action === "pause" ? "inactive" : "active";
   if (args.action !== "read" && !args.confirm) return ok({ preview: true, after: want, contactId, ...given, note: `Preview only: no write, and the AI configuration is not read (reading it can create one). ${want === "active" ? "Once resumed the AI may then message the contact." : pair.length ? "The reactivation time replaces any set one." : "The AI will be off indefinitely; any set reactivation time is replaced."} Send confirm:true to apply.` });
@@ -154901,15 +154901,15 @@ async function manageThreadAi(args, h, gw) {
     if (r.error) return r;
     const x = r.json?.config ?? r.json?.data ?? r.json;
     const c = Array.isArray(x) ? x[0] : x;
-    return idOf3(c) ? { id: idOf3(c), summary: { status: c.status, sleepingTill: c.sleepingTill ?? null, reactivateAfterTimeValue: c.reactivateAfterTimeValue ?? null, reactivateAfterTimeUnit: c.reactivateAfterTimeUnit ?? null, assignedEmployeeId: c.assignedEmployee?.id ?? null } } : { error: refuse3("this thread has no AI configuration; nothing was written.", "Check the bot setup in the app.") };
+    return idOf3(c) ? { id: idOf3(c), summary: { status: c.status, sleepingTill: c.sleepingTill ?? null, reactivateAfterTimeValue: c.reactivateAfterTimeValue ?? null, reactivateAfterTimeUnit: c.reactivateAfterTimeUnit ?? null, assignedEmployeeId: c.assignedEmployee?.id ?? null } } : { error: refuse4("this thread has no AI configuration; nothing was written.", "Check the bot setup in the app.") };
   };
   const before = await config2();
   if (before.error) return before.error;
   const was = before.summary.status;
   if (args.action === "read") return ok({ ...before.summary, configId: before.id, contactId, note: "Reading the AI configuration creates one when the contact has none." });
   if (was === want) return ok({ unchanged: true, ...before.summary });
-  if (!["active", "inactive"].includes(was)) return refuse3(`the AI status reads ${was}; only active and inactive are switched.`, "Change it in the app.");
-  if (!SAFE_ID9.test(String(before.id))) return refuse3("the AI configuration id is not a plain id.", "Report it.");
+  if (!["active", "inactive"].includes(was)) return refuse4(`the AI status reads ${was}; only active and inactive are switched.`, "Change it in the app.");
+  if (!SAFE_ID9.test(String(before.id))) return refuse4("the AI configuration id is not a plain id.", "Report it.");
   const w = await gw.call("PUT", `${AI_CONFIGS}/${before.id}`, { locationId: loc, data: { status: want, ...given } }, { base: SERVICES8 });
   if (!w.ok) return fromHttp(w.status, w.json);
   let after = before.summary;
@@ -154924,19 +154924,19 @@ var chatId = (c) => (typeof c === "string" ? c : idOf3(c) ?? c?.conversationId) 
 async function manageInternalChat(args, h, gw) {
   const loc = args.locationId;
   const userIds = [...new Set(args.userIds ?? [])];
-  const refuse3 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
-  if (!userIds.length) return refuse3("userIds needs at least one staff user id.", "Take them from this sub-account's users.");
+  const refuse4 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
+  if (!userIds.length) return refuse4("userIds needs at least one staff user id.", "Take them from this sub-account's users.");
   for (const id of userIds) {
     const bad = badId(id, "userIds");
     if (bad) return bad;
   }
-  if (args.action === "send" && !String(args.text ?? "").trim()) return refuse3("send needs text.", "Pass text.");
+  if (args.action === "send" && !String(args.text ?? "").trim()) return refuse4("send needs text.", "Pass text.");
   if (args.action === "send" && !args.confirm) return ok({ preview: true, recipients: userIds, text: args.text, note: "Preview only: no request made. This message reaches every recipient and cannot be deleted. Send confirm:true to send it." });
   const check2 = () => gw.call("POST", "/conversations/internal/check", { userIds, locationId: loc }, { base: SERVICES8 });
   const r = await check2();
   if (!r.ok) return fromHttp(r.status, r.json);
   const chat = r.json?.conversation ?? null;
-  if (chat?.locationId && chat.locationId !== loc) return refuse3("the chat found is not of this sub-account; nothing was sent.", "Check userIds.");
+  if (chat?.locationId && chat.locationId !== loc) return refuse4("the chat found is not of this sub-account; nothing was sent.", "Check userIds.");
   const found = chatId(chat);
   if (args.action === "find") return ok({ conversationId: found, note: "The lookup is a POST that may create an empty chat." });
   const w = await gw.call("POST", "/conversations/internal", { body: args.text, locationId: loc, userIds, subject: args.subject ?? "", attachments: [] }, { base: SERVICES8 });
@@ -154958,10 +154958,10 @@ async function manageInternalChat(args, h, gw) {
 }
 async function bulkStar(args, h, gw) {
   const loc = args.locationId;
-  const ids = [...new Set(args.conversationIds ?? [])];
-  const refuse3 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
-  if (!ids.length || typeof args.starred !== "boolean") return refuse3("bulk_star needs conversationIds and starred (true or false).", "Pass both.");
-  for (const id of ids) {
+  const ids2 = [...new Set(args.conversationIds ?? [])];
+  const refuse4 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
+  if (!ids2.length || typeof args.starred !== "boolean") return refuse4("bulk_star needs conversationIds and starred (true or false).", "Pass both.");
+  for (const id of ids2) {
     const bad = badId(id, "conversationId");
     if (bad) return bad;
   }
@@ -154970,16 +154970,16 @@ async function bulkStar(args, h, gw) {
     return r.ok ? { thread: r.json } : { error: fromHttp(r.status, r.json) };
   };
   const targets = [];
-  for (const id of ids) {
+  for (const id of ids2) {
     const t = await read(id);
     if (t.error) return t.error;
-    if (t.thread?.locationId !== loc) return refuse3(`thread ${id} is not of this sub-account; nothing was written.`, "Take the ids from this sub-account's inbox.");
+    if (t.thread?.locationId !== loc) return refuse4(`thread ${id} is not of this sub-account; nothing was written.`, "Take the ids from this sub-account's inbox.");
     targets.push({ id, starred: t.thread.starred === true });
   }
   if (!args.confirm) return ok({ preview: true, starred: args.starred, targets, note: "Preview only: reads, no write. Send confirm:true to apply." });
-  const w = await gw.call("POST", "/conversations/bulk", { locationId: loc, conversationIds: ids, action: "starred", value: args.starred, filter: "selected" }, { base: SERVICES8 });
+  const w = await gw.call("POST", "/conversations/bulk", { locationId: loc, conversationIds: ids2, action: "starred", value: args.starred, filter: "selected" }, { base: SERVICES8 });
   if (!w.ok) return fromHttp(w.status, w.json);
-  let left = ids;
+  let left = ids2;
   for (let i = 0; i < 5 && left.length; i++) {
     if (i) await (h.sleep ?? WAIT)(1500);
     const still = [];
@@ -154995,33 +154995,33 @@ async function manageInboxItems(args, h, gw) {
   if (args.action === "bulk_star") return bulkStar(args, h, gw);
   const loc = args.locationId;
   const a = args.action;
-  const refuse3 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
+  const refuse4 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
   const preview2 = (extra) => ok({ preview: true, ...extra, note: "Preview only: no write. Send confirm:true to apply." });
   const send = async (method, path2, body3) => {
     const r = await gw.call(method, path2, body3, { base: SERVICES8 });
     return r.ok ? { json: r.json } : { error: fromHttp(r.status, r.json) };
   };
-  const list3 = async (path2, key) => {
+  const list5 = async (path2, key) => {
     const r = await gw.call("GET", path2, void 0, { base: SERVICES8 });
     const rows2 = r.ok ? arr(r.json) ?? arr(r.json?.[key]) : null;
     return rows2 ? { rows: rows2 } : { error: r.ok ? fail(CODES.ENGINE_ABORT, "the list answered with no array.", "Nothing was written; retry.") : fromHttp(r.status, r.json) };
   };
   const seen = async (path2, key, test) => {
     for (let i = 0; i < 5; i++) {
-      const l2 = await list3(path2, key);
+      const l2 = await list5(path2, key);
       if (l2.rows && test(l2.rows)) return true;
       await (h.sleep ?? WAIT)(1500);
     }
     return false;
   };
   if (a === "list_drafts" || a === "save_draft" || a === "delete_draft") {
-    if (!args.contactId) return refuse3(`${a} needs contactId.`, "Pass contactId.");
+    if (!args.contactId) return refuse4(`${a} needs contactId.`, "Pass contactId.");
     const path2 = `${DRAFTS}/${loc}/contacts/${args.contactId}`;
-    const l2 = await list3(path2, "drafts");
+    const l2 = await list5(path2, "drafts");
     if (l2.error) return l2.error;
     if (a === "list_drafts") return ok({ drafts: l2.rows.map((r) => ({ id: idOf3(r), ...pick5(r, ["body", "channel", "subject"]) })) });
     if (a === "save_draft") {
-      if (!args.body) return refuse3("save_draft needs body.", "Pass body.");
+      if (!args.body) return refuse4("save_draft needs body.", "Pass body.");
       const body3 = { body: args.body, attachments: [], channel: "SMS", contactId: args.contactId, locationId: loc, mentions: [] };
       if (!args.confirm) return preview2({ body: body3 });
       const before = new Set(l2.rows.map(idOf3));
@@ -155030,17 +155030,17 @@ async function manageInboxItems(args, h, gw) {
       return ok({ applied: await seen(path2, "drafts", (rows2) => rows2.some((r) => r.body === args.body && (!before.has(idOf3(r)) || l2.rows.find((x) => idOf3(x) === idOf3(r))?.body !== args.body))) });
     }
     const row2 = l2.rows.find((r) => idOf3(r) === args.id);
-    if (!row2) return refuse3("that contact holds no draft with that id.", 'Take it from action:"list_drafts".');
+    if (!row2) return refuse4("that contact holds no draft with that id.", 'Take it from action:"list_drafts".');
     if (!args.confirm) return preview2({ target: { id: args.id, body: row2.body } });
     const w2 = await send("DELETE", `${DRAFTS}/${args.id}`);
     if (w2.error) return w2.error;
     return ok({ id: args.id, applied: await seen(path2, "drafts", (rows2) => !rows2.some((r) => idOf3(r) === args.id)) });
   }
   const path = `${VIEWS}?locationId=${loc}`;
-  const l = await list3(path, "views");
+  const l = await list5(path, "views");
   if (l.error) return l.error;
   if (a === "create_view") {
-    if (!args.name) return refuse3("create_view needs a name.", "Pass name.");
+    if (!args.name) return refuse4("create_view needs a name.", "Pass name.");
     const body3 = { name: args.name, filters: args.filters ?? [], sortBy: "last_message_date", sortDirection: args.sortDirection ?? "desc" };
     if (!args.confirm) return preview2({ body: body3 });
     const before = new Set(l.rows.map(idOf3));
@@ -155049,10 +155049,10 @@ async function manageInboxItems(args, h, gw) {
     return ok({ id: idOf3(w2.json) ?? null, applied: await seen(path, "views", (rows2) => rows2.some((r) => r.name === args.name && !before.has(idOf3(r)))) });
   }
   const row = l.rows.find((r) => idOf3(r) === args.id);
-  if (!row || row.name !== args.expectedName) return refuse3("no saved view with that id and expectedName.", "Take both from read_conversation_settings (savedViews).");
+  if (!row || row.name !== args.expectedName) return refuse4("no saved view with that id and expectedName.", "Take both from read_conversation_settings (savedViews).");
   const one = `${VIEWS}/${args.id}?locationId=${loc}`;
   if (a === "delete_view") {
-    if (l.rows.filter((r) => r.name === args.expectedName).length !== 1) return refuse3("that name is listed more than once; nothing was deleted.", "Rename one in the app first.");
+    if (l.rows.filter((r) => r.name === args.expectedName).length !== 1) return refuse4("that name is listed more than once; nothing was deleted.", "Rename one in the app first.");
     if (!args.confirm) return preview2({ target: { id: args.id, name: row.name } });
     const w2 = await send("DELETE", one);
     if (w2.error) return w2.error;
@@ -155081,9 +155081,9 @@ function makeConversationTools({ describe: describe4, schema: schema2, guard: gu
         if (bad) return bad;
         const r = await ai(args, h).call("POST", "/conversations/message-search", { locationId: args.locationId, query: args.text, pageLimit: args.limit ?? 20, sortDirection: "desc" }, { base: SERVICES8 });
         if (!r.ok) return fromHttp(r.status, r.json);
-        const list3 = arr(r.json?.conversations);
-        if (!list3) return fail(CODES.ENGINE_ABORT, "the message search answered with no conversations array.", "Nothing was concluded; retry.");
-        return ok({ totalConversations: r.json.totalConversations ?? list3.length, totalMessages: r.json.totalMessages ?? null, conversations: list3.map((c) => pick5(c, THREAD_ROW)) });
+        const list5 = arr(r.json?.conversations);
+        if (!list5) return fail(CODES.ENGINE_ABORT, "the message search answered with no conversations array.", "Nothing was concluded; retry.");
+        return ok({ totalConversations: r.json.totalConversations ?? list5.length, totalMessages: r.json.totalMessages ?? null, conversations: list5.map((c) => pick5(c, THREAD_ROW)) });
       }, args)
     },
     {
@@ -155667,11 +155667,11 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
       capturedAt: response.capturedAt
     });
     if (capturedAt === null && typeof response.capturedAt === "string") capturedAt = response.capturedAt;
-    const identity = response.identity;
-    if (identity && typeof identity === "object") {
-      if (typeof identity.bindingMethod === "string") bindingMethods.add(identity.bindingMethod);
-      for (const conflict of identity.conflicts ?? []) conflicts.push({ capabilityId, ...conflict });
-      if (identity.inspectionCapped || identity.depthCapped || (identity.unreadable ?? []).length > 0) {
+    const identity2 = response.identity;
+    if (identity2 && typeof identity2 === "object") {
+      if (typeof identity2.bindingMethod === "string") bindingMethods.add(identity2.bindingMethod);
+      for (const conflict of identity2.conflicts ?? []) conflicts.push({ capabilityId, ...conflict });
+      if (identity2.inspectionCapped || identity2.depthCapped || (identity2.unreadable ?? []).length > 0) {
         identityIncomplete2 = true;
       }
     }
@@ -156735,18 +156735,18 @@ function checkFolderPath(path, createIfMissing) {
   if (createIfMissing !== void 0 && typeof createIfMissing !== "boolean") throw new IRError("FOLDER_PATH", "createFolderIfMissing must be true or false.");
 }
 function resolveFolderPath(folders, path) {
-  const ids = [];
+  const ids2 = [];
   let parent = null;
   for (let i = 0; i < path.length; i++) {
     const hits = folders.filter((f) => f.name === path[i] && (f.parentId ?? null) === parent);
     if (hits.length > 1) {
       throw new IRError("FOLDER_AMBIGUOUS", `FOLDER_AMBIGUOUS: ${hits.length} folders are named '${path[i]}' under ${parent ? `folder ${parent}` : "the root"} (${hits.map((h) => h._id ?? h.id).join(", ")}) \u2014 rename one, or file the workflow with move_workflows by id.`);
     }
-    if (!hits.length) return { ids, missing: path.slice(i) };
+    if (!hits.length) return { ids: ids2, missing: path.slice(i) };
     parent = hits[0]._id ?? hits[0].id;
-    ids.push(parent);
+    ids2.push(parent);
   }
-  return { ids, missing: [] };
+  return { ids: ids2, missing: [] };
 }
 
 // ../skills/create-ghl-workflow/engine/lift.mjs
@@ -156926,9 +156926,9 @@ var GOGHL_WARMUP = Object.freeze([
   { phase: 4, days: "11-14", perDay: "200-300" },
   { phase: 5, days: "15+", perDay: "500-1000+" }
 ]);
-function lintBtn(line) {
+function lintBtn(line2) {
   const F = [];
-  const parts = String(line).trim().split("|");
+  const parts = String(line2).trim().split("|");
   if (parts[0] !== "#btn") return [`not a #btn line`];
   if (parts.length < 5) {
     F.push(`#btn needs at least 5 segments (#btn|title|subTitle|media|button\u2026) \u2014 got ${parts.length}. Unused slots must be the literal 'undefined'.`);
@@ -156955,9 +156955,9 @@ function lintBtn(line) {
   }
   return F;
 }
-function lintList(line) {
+function lintList(line2) {
   const F = [];
-  const parts = String(line).trim().split("|");
+  const parts = String(line2).trim().split("|");
   if (parts[0] !== "#list") return [`not a #list line`];
   if (parts.length !== 6) {
     F.push(`#list needs exactly 6 segments (#list|title|description|footer|buttonText|sections) \u2014 got ${parts.length}; unused slots must be 'undefined'`);
@@ -156971,8 +156971,8 @@ function lintList(line) {
     if (seg2.length !== 4) F.push(`list row '${r.slice(0, 50)}' must be Section*OptionTitle*Description*ID (4 fields, got ${seg2.length})`);
     else if (seg2.some((x) => !x.trim())) F.push(`list row '${r.slice(0, 50)}' has an empty field`);
   }
-  const ids = rows2.map((r) => r.split("*")[3]).filter(Boolean);
-  if (new Set(ids).size !== ids.length) F.push(`#list option IDs must be unique (duplicates present)`);
+  const ids2 = rows2.map((r) => r.split("*")[3]).filter(Boolean);
+  if (new Set(ids2).size !== ids2.length) F.push(`#list option IDs must be unique (duplicates present)`);
   return F;
 }
 function lintSpintax(text) {
@@ -157019,8 +157019,8 @@ function checkGoghlSyntax(templates, ctx = {}) {
     };
     walk4(t?.attributes);
     for (const s of texts) {
-      for (const line of s.split(/\r?\n/)) {
-        const l = line.trim();
+      for (const line2 of s.split(/\r?\n/)) {
+        const l = line2.trim();
         let F = null;
         if (l.startsWith("#btn|") || l === "#btn") F = lintBtn(l);
         else if (l.startsWith("#list|") || l === "#list") F = lintList(l);
@@ -157168,6 +157168,7 @@ var STEP_OUTPUTS = Object.freeze({
   }
 });
 var NS_TO_TYPE = Object.freeze(Object.fromEntries(Object.entries(STEP_OUTPUTS).flatMap(([ty, v]) => [v.ns, ...v.alsoNs ?? []].map((ns) => [ns.replace(/^\[|\]$/g, "").toLowerCase(), ty]))));
+var producerTypeOf = (ns) => NS_TO_TYPE[String(ns ?? "").toLowerCase()] ?? null;
 var columnIndex = (letters) => [...letters.toUpperCase()].reduce((n, ch) => n * 26 + (ch.charCodeAt(0) - 64), 0) - 1;
 function sheetsRefMismatch(ref, step) {
   const action = step.attributes?.action?.id;
@@ -157187,11 +157188,7 @@ function findOutputRefs(text) {
   if (typeof text !== "string") return [];
   return [...text.matchAll(REF_RE2)].filter((m) => NS_TO_TYPE[m[1].toLowerCase()]).map((m) => ({ ns: m[1], type: NS_TO_TYPE[m[1].toLowerCase()], n: Number(m[2]), field: m[3], raw: m[0] }));
 }
-function checkStepOutputRefs(templates, ctx = {}, opts = {}) {
-  if (ctx.skipStepOutputCheck === true) return [];
-  const warn = (m) => {
-    if (typeof ctx.warn === "function") ctx.warn(m);
-  };
+function stepProducers(templates) {
   const producers = /* @__PURE__ */ new Map();
   const occ = /* @__PURE__ */ new Map();
   for (const t of templates ?? []) {
@@ -157199,9 +157196,17 @@ function checkStepOutputRefs(templates, ctx = {}, opts = {}) {
     const k = t.type;
     const cnt = (occ.get(k) ?? 0) + 1;
     occ.set(k, cnt);
-    const ns = Number.isInteger(t.stepIndex) ? /* @__PURE__ */ new Set([t.stepIndex]) : /* @__PURE__ */ new Set([cnt - 1, cnt]);
+    const ns = Number.isInteger(t.stepIndex) ? /* @__PURE__ */ new Set([t.stepIndex]) : /* @__PURE__ */ new Set([cnt - 1, cnt, ...k === "math_operation" ? [0] : []]);
     (producers.get(k) ?? producers.set(k, []).get(k)).push({ ns, step: t });
   }
+  return producers;
+}
+function checkStepOutputRefs(templates, ctx = {}, opts = {}) {
+  if (ctx.skipStepOutputCheck === true) return [];
+  const warn = (m) => {
+    if (typeof ctx.warn === "function") ctx.warn(m);
+  };
+  const producers = stepProducers(templates);
   const findings = [];
   for (const t of templates ?? []) {
     if (opts.onlyIds && !opts.onlyIds.has(t.id)) continue;
@@ -157213,8 +157218,8 @@ function checkStepOutputRefs(templates, ctx = {}, opts = {}) {
     };
     walk4(t?.attributes);
     for (const s of texts) for (const ref of findOutputRefs(s)) {
-      const list3 = producers.get(ref.type) ?? [];
-      const hit = list3.find((p2) => p2.ns.has(ref.n));
+      const list5 = producers.get(ref.type) ?? [];
+      const hit = list5.find((p2) => p2.ns.has(ref.n));
       if (!hit) {
         findings.push(ref);
         warn(`step output ${ref.raw} on '${t.name ?? t.id}': no ${ref.type} step answers to ${ref.n} in this workflow \u2014 the reference renders literally/empty at runtime. N is the producer's stored stepIndex; a producer with no stepIndex answers to its occurrence position (see references/step-outputs).`);
@@ -157280,48 +157285,48 @@ function normalizeSettings(settings, ctx = {}) {
     warnings.push(m);
     if (typeof ctx.warn === "function") ctx.warn(m);
   };
-  const refuse3 = (code, msg) => {
+  const refuse4 = (code, msg) => {
     if (strict) throw new IRError(code, msg);
     warnings.push(`(skipSettingsCheck) ${msg}`);
   };
-  if (s && (typeof s !== "object" || Array.isArray(s))) refuse3("SETTINGS_VALUE", `settings must be an object (got ${Array.isArray(s) ? "array" : typeof s})`);
+  if (s && (typeof s !== "object" || Array.isArray(s))) refuse4("SETTINGS_VALUE", `settings must be an object (got ${Array.isArray(s) ? "array" : typeof s})`);
   const unknown2 = Object.keys(s).filter((k) => !KNOWN_SETTINGS_KEYS.has(k));
-  if (unknown2.length) refuse3(
+  if (unknown2.length) refuse4(
     "SETTINGS_KEY",
     `unknown settings key(s) [${unknown2.join(", ")}] \u2014 the compiler never reads these, so they would be silently discarded. Known settings: ${[...KNOWN_SETTINGS_KEYS].join(", ")}.`
   );
   const bool = (k) => {
     const v = s[k];
     if (v === void 0) return SETTINGS_SPEC[k].def;
-    if (typeof v !== "boolean") refuse3("SETTINGS_VALUE", `settings.${k} must be true/false (got ${JSON.stringify(v)}); UI control: "${SETTINGS_SPEC[k].ui}"`);
+    if (typeof v !== "boolean") refuse4("SETTINGS_VALUE", `settings.${k} must be true/false (got ${JSON.stringify(v)}); UI control: "${SETTINGS_SPEC[k].ui}"`);
     return Boolean(v);
   };
   let timezone = s.timezone === void 0 ? "account" : s.timezone;
   if (!TIMEZONES.includes(timezone)) {
-    refuse3("SETTINGS_VALUE", `settings.timezone must be 'account' (sub-account timezone) or 'contact' (each contact's own) \u2014 got ${JSON.stringify(timezone)}. The builder's picker has no other value; an IANA zone is never stored here.`);
+    refuse4("SETTINGS_VALUE", `settings.timezone must be 'account' (sub-account timezone) or 'contact' (each contact's own) \u2014 got ${JSON.stringify(timezone)}. The builder's picker has no other value; an IANA zone is never stored here.`);
     timezone = "account";
   }
   let window = null;
   if (s.window != null && s.window !== false) {
     const w = s.window === true ? {} : s.window;
     if (typeof w !== "object" || Array.isArray(w)) {
-      refuse3("SETTINGS_VALUE", `settings.window must be an object {start,end,days} or null`);
+      refuse4("SETTINGS_VALUE", `settings.window must be an object {start,end,days} or null`);
     } else {
       const extra = Object.keys(w).filter((k) => !["condition", "start", "end", "days"].includes(k));
-      if (extra.length) refuse3("SETTINGS_KEY", `settings.window has unknown key(s) [${extra.join(", ")}] \u2014 the UI writes only condition/start/end/days`);
+      if (extra.length) refuse4("SETTINGS_KEY", `settings.window has unknown key(s) [${extra.join(", ")}] \u2014 the UI writes only condition/start/end/days`);
       const condition = w.condition ?? "when";
-      if (!WINDOW_CONDITIONS.includes(condition)) refuse3("SETTINGS_VALUE", `settings.window.condition must be 'when' (the only value the Settings tab stores; corpus 15/15) \u2014 got ${JSON.stringify(condition)}`);
+      if (!WINDOW_CONDITIONS.includes(condition)) refuse4("SETTINGS_VALUE", `settings.window.condition must be 'when' (the only value the Settings tab stores; corpus 15/15) \u2014 got ${JSON.stringify(condition)}`);
       const start = w.start ?? "08:00", end = w.end ?? "17:00";
       for (const [k, v] of [["start", start], ["end", end]]) {
         if (typeof v !== "string" || !HHMM3.test(v)) {
-          refuse3("SETTINGS_VALUE", `settings.window.${k} must be 24h 'HH:mm' (UI stores e.g. '08:00', '17:00') \u2014 got ${JSON.stringify(v)}`);
+          refuse4("SETTINGS_VALUE", `settings.window.${k} must be 24h 'HH:mm' (UI stores e.g. '08:00', '17:00') \u2014 got ${JSON.stringify(v)}`);
           continue;
         }
-        if (Number(v.slice(3)) % 15 !== 0) refuse3("SETTINGS_VALUE", `settings.window.${k} '${v}' is not on the UI's 15-minute grid (the picker offers only :00/:15/:30/:45)`);
+        if (Number(v.slice(3)) % 15 !== 0) refuse4("SETTINGS_VALUE", `settings.window.${k} '${v}' is not on the UI's 15-minute grid (the picker offers only :00/:15/:30/:45)`);
       }
       if (HHMM3.test(start) && HHMM3.test(end) && end <= start) warn(`settings.window: end '${end}' is not after start '${start}' \u2014 the UI does not validate this, but no window would ever be open`);
       let days = w.days ?? [1, 2, 3, 4, 5];
-      if (!Array.isArray(days) || !days.length || days.some((d) => !Number.isInteger(d) || d < 0 || d > 6)) refuse3("SETTINGS_VALUE", `settings.window.days must be a non-empty array of weekday numbers 0 (Sunday) \u2026 6 (Saturday) \u2014 got ${JSON.stringify(w.days)}`);
+      if (!Array.isArray(days) || !days.length || days.some((d) => !Number.isInteger(d) || d < 0 || d > 6)) refuse4("SETTINGS_VALUE", `settings.window.days must be a non-empty array of weekday numbers 0 (Sunday) \u2026 6 (Saturday) \u2014 got ${JSON.stringify(w.days)}`);
       else days = [...new Set(days)].sort((a, b) => a - b);
       window = { condition, start, end, days };
     }
@@ -157329,15 +157334,15 @@ function normalizeSettings(settings, ctx = {}) {
   let senderAddress = {};
   if (s.senderAddress != null) {
     const sa = s.senderAddress;
-    if (typeof sa !== "object" || Array.isArray(sa)) refuse3("SETTINGS_VALUE", `settings.senderAddress must be an object {from_name, from_email, from_number}`);
+    if (typeof sa !== "object" || Array.isArray(sa)) refuse4("SETTINGS_VALUE", `settings.senderAddress must be an object {from_name, from_email, from_number}`);
     else {
       const extra = Object.keys(sa).filter((k) => !SENDER_KEYS.includes(k));
-      if (extra.length) refuse3("SETTINGS_KEY", `settings.senderAddress has unknown key(s) [${extra.join(", ")}] \u2014 the UI stores only ${SENDER_KEYS.join(", ")} (snake_case)`);
+      if (extra.length) refuse4("SETTINGS_KEY", `settings.senderAddress has unknown key(s) [${extra.join(", ")}] \u2014 the UI stores only ${SENDER_KEYS.join(", ")} (snake_case)`);
       for (const k of SENDER_KEYS) {
         const v = sa[k];
         if (v == null || v === "") continue;
         if (typeof v !== "string") {
-          refuse3("SETTINGS_VALUE", `settings.senderAddress.${k} must be a string`);
+          refuse4("SETTINGS_VALUE", `settings.senderAddress.${k} must be a string`);
           continue;
         }
         senderAddress[k] = v;
@@ -157345,7 +157350,7 @@ function normalizeSettings(settings, ctx = {}) {
       if (senderAddress.from_name && !senderAddress.from_email) {
         const msg = `settings.senderAddress: From Name requires From Email (GHL's checkSenderAddress rule: "${ctx.i18n?.["workflow.settings.from_email_required"] ?? "From email is required when From name is set"}")`;
         if (ctx.senderRuleAdvisory === true) warn(`${msg} \u2014 pre-existing on this workflow, left as stored`);
-        else refuse3("SETTINGS_VALUE", msg);
+        else refuse4("SETTINGS_VALUE", msg);
       }
       if (senderAddress.from_email && !isMergeTag(senderAddress.from_email) && !EMAIL.test(senderAddress.from_email)) warn(`settings.senderAddress.from_email '${senderAddress.from_email}' does not look like an email address (a {{merge tag}} is fine)`);
       if (senderAddress.from_number && !isMergeTag(senderAddress.from_number) && !E164ISH.test(senderAddress.from_number.replace(/[\s()-]/g, ""))) warn(`settings.senderAddress.from_number '${senderAddress.from_number}' does not look like a phone number (the UI's From number is a dropdown of the account's numbers, stored E.164 e.g. '+15551234567')`);
@@ -157358,24 +157363,24 @@ function normalizeSettings(settings, ctx = {}) {
       workflowNote = { content: s.workflowNote, ...NOTE_AUTHOR(ctx, now) };
     } else if (typeof s.workflowNote === "object" && !Array.isArray(s.workflowNote)) {
       const extra = Object.keys(s.workflowNote).filter((k) => !NOTE_KEYS.includes(k));
-      if (extra.length) refuse3("SETTINGS_KEY", `settings.workflowNote has unknown key(s) [${extra.join(", ")}] \u2014 IWorkflowNote is ${NOTE_KEYS.join(", ")}`);
-      if (typeof s.workflowNote.content !== "string") refuse3("SETTINGS_VALUE", `settings.workflowNote.content must be a string`);
+      if (extra.length) refuse4("SETTINGS_KEY", `settings.workflowNote has unknown key(s) [${extra.join(", ")}] \u2014 IWorkflowNote is ${NOTE_KEYS.join(", ")}`);
+      if (typeof s.workflowNote.content !== "string") refuse4("SETTINGS_VALUE", `settings.workflowNote.content must be a string`);
       workflowNote = { content: String(s.workflowNote.content ?? ""), ...NOTE_AUTHOR(ctx, now), ...s.workflowNote };
-    } else refuse3("SETTINGS_VALUE", `settings.workflowNote must be a string or {content, \u2026}`);
+    } else refuse4("SETTINGS_VALUE", `settings.workflowNote must be a string or {content, \u2026}`);
     if (workflowNote) {
       for (const k of Object.keys(workflowNote)) if (workflowNote[k] === void 0) delete workflowNote[k];
     }
-    if (workflowNote && workflowNote.content.length > 5e3) refuse3("SETTINGS_VALUE", `settings.workflowNote.content is ${workflowNote.content.length} chars; the UI's textarea caps it at 5000`);
+    if (workflowNote && workflowNote.content.length > 5e3) refuse4("SETTINGS_VALUE", `settings.workflowNote.content is ${workflowNote.content.length} chars; the UI's textarea caps it at 5000`);
   }
   let eventStartDate = s.eventStartDate ?? "";
   if (typeof eventStartDate !== "string") {
-    refuse3("SETTINGS_VALUE", `settings.eventStartDate must be a string ('' = unset; deprecated in favour of the event_start_date step)`);
+    refuse4("SETTINGS_VALUE", `settings.eventStartDate must be a string ('' = unset; deprecated in favour of the event_start_date step)`);
     eventStartDate = "";
   }
   if (eventStartDate) warn(`settings.eventStartDate is deprecated in the builder (once a value is stored the Settings tab shows a card labelled "[Deprecated]: please use event start date action", but its date input reads blank \u2014 read the stored document, not the tab) \u2014 prefer an event_start_date step`);
   let scheduledPauseDates = s.scheduledPauseDates ?? [];
   if (!Array.isArray(scheduledPauseDates)) {
-    refuse3("SETTINGS_VALUE", `settings.scheduledPauseDates must be an array`);
+    refuse4("SETTINGS_VALUE", `settings.scheduledPauseDates must be an array`);
     scheduledPauseDates = [];
   } else if (scheduledPauseDates.length) warn(`settings.scheduledPauseDates is a DERIVED read-only view (live-proven 2026-08-22): the server computes it from the location's pause configs when the GET carries ?includeScheduledPauseInfo=true, and ignores it on writes. To actually pause, POST /workflow/{loc}/scheduled-pause/config {pauseStartTime, pauseEndTime (epoch ms, window \u2265 24h), isAnnual, workflowIds:[\u2026]} \u2014 these ${scheduledPauseDates.length} entr${scheduledPauseDates.length === 1 ? "y" : "ies"} will not create a pause`);
   const body2 = {
@@ -157726,10 +157731,10 @@ function hasNestedBracketsInExpressions(str) {
   return false;
 }
 function illegalSmsWords(body2, vocab) {
-  const list3 = vocab ?? [];
-  if (!body2 || !list3.length) return [];
+  const list5 = vocab ?? [];
+  if (!body2 || !list5.length) return [];
   const found = String(body2).toLowerCase().match(/\b(\w+)\b/g) ?? [];
-  const banned = new Set(list3.map((w) => String(w).toLowerCase()));
+  const banned = new Set(list5.map((w) => String(w).toLowerCase()));
   return [...new Set(found.filter((w) => banned.has(w)))];
 }
 
@@ -223172,8 +223177,8 @@ var getAll = (o, path) => {
   return cur.filter((v) => v != null);
 };
 function resolveAuthoredStepRefs(templates, refMap) {
-  const ids = new Set((templates ?? []).map((t) => t.id));
-  const map2 = (v) => typeof v === "string" && !ids.has(v) && refMap?.has?.(v) ? refMap.get(v) : v;
+  const ids2 = new Set((templates ?? []).map((t) => t.id));
+  const map2 = (v) => typeof v === "string" && !ids2.has(v) && refMap?.has?.(v) ? refMap.get(v) : v;
   const out = [];
   for (const t of templates ?? []) {
     for (const [type, path, kind] of STEP_REF_FIELDS) {
@@ -223204,11 +223209,11 @@ function stepRefsOf(t) {
   return out;
 }
 function danglingStepRefs(templates, knownIds = []) {
-  const ids = /* @__PURE__ */ new Set([...(templates ?? []).map((t) => t.id), ...knownIds]);
+  const ids2 = /* @__PURE__ */ new Set([...(templates ?? []).map((t) => t.id), ...knownIds]);
   const out = [];
   for (const t of templates ?? []) {
     for (const { path, id } of stepRefsOf(t)) {
-      if (!ids.has(id)) out.push({ id: t.id, name: t.name, type: t.type, path, missing: id });
+      if (!ids2.has(id)) out.push({ id: t.id, name: t.name, type: t.type, path, missing: id });
     }
   }
   return out;
@@ -223256,6 +223261,14 @@ function applyUiDefaults(templates, catalog, ctx) {
   return added;
 }
 
+// ../skills/create-ghl-workflow/engine/condition-check.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+
 // ../skills/create-ghl-workflow/engine/ifelse-vocab.mjs
 init_define_BUILDER_VALIDATORS();
 init_define_CONTACT_FILTER_FIELDS();
@@ -223293,7 +223306,7 @@ function evaluateIfElseVocab(templates, vocab, ctx) {
       if (!c || typeof c !== "object") continue;
       const g = groups.get(c.conditionType);
       if (!g) {
-        F.push({ where, branch: b.name, msg: `conditionType '${c.conditionType}' is not one GHL's picker offers (${[...groups.keys()].slice(0, 6).join(", ")}, \u2026)` });
+        F.push({ where, branch: b.name, key: "conditionType", msg: `conditionType '${c.conditionType}' is not one GHL's picker offers (${[...groups.keys()].slice(0, 6).join(", ")}, \u2026)` });
         continue;
       }
       if (!g.conditions?.length) continue;
@@ -223307,11 +223320,11 @@ function evaluateIfElseVocab(templates, vocab, ctx) {
             if (dt && vocab.fieldTypeMap?.[dt]) operatorType = vocab.fieldTypeMap[dt];
             else continue;
           } else if (customFieldById.size) {
-            F.push({ where, branch: b.name, msg: `conditionSubType '${c.conditionSubType}' (${g.value}) is not a picker field and matches no custom field on this account` });
+            F.push({ where, branch: b.name, key: "conditionSubType", msg: `conditionSubType '${c.conditionSubType}' (${g.value}) is not a picker field and matches no custom field on this account` });
             continue;
           } else continue;
         } else {
-          F.push({ where, branch: b.name, msg: `conditionSubType '${c.conditionSubType}' is not a field of '${g.value}' (${(g.conditions ?? []).slice(0, 6).map((x) => x.value).join(", ")}, \u2026)` });
+          F.push({ where, branch: b.name, key: "conditionSubType", msg: `conditionSubType '${c.conditionSubType}' is not a field of '${g.value}' (${(g.conditions ?? []).slice(0, 6).map((x) => x.value).join(", ")}, \u2026)` });
           continue;
         }
       }
@@ -223319,13 +223332,13 @@ function evaluateIfElseVocab(templates, vocab, ctx) {
         const legal = opsFor(operatorType);
         const hint = c.conditionOperator === "matches_intent" ? " \u2014 intent is its own field: write conditionSubType 'matches_intent', conditionOperator '==' or '!=', conditionValue 'schedule-yes' or 'schedule-no'" : "";
         if (legal.size && !legal.has(c.conditionOperator)) {
-          F.push({ where, branch: b.name, msg: `operator '${c.conditionOperator}' is not legal for '${c.conditionSubType}' (${operatorType}: ${[...legal].join(", ")})${hint}` });
+          F.push({ where, branch: b.name, key: "conditionOperator", msg: `operator '${c.conditionOperator}' is not legal for '${c.conditionSubType}' (${operatorType}: ${[...legal].join(", ")})${hint}` });
           continue;
         }
         if (operatorType === "date" && c.conditionValueOperator != null) {
           const vo = c.conditionValueOperator;
-          if (!(vocab.dateFieldOperators ?? []).includes(vo)) F.push({ where, branch: b.name, msg: `date sub-operator '${vo}' is not one of ${(vocab.dateFieldOperators ?? []).join(", ")}` });
-          else if (!NO_VALUE_DATE_OPS.has(vo) && !ABSOLUTE_DATE_OPS.has(vo) && !c.conditionValueUnit) F.push({ where, branch: b.name, msg: `date sub-operator '${vo}' requires conditionValueUnit (days|weeks|months|years)` });
+          if (!(vocab.dateFieldOperators ?? []).includes(vo)) F.push({ where, branch: b.name, key: "conditionValueOperator", msg: `date sub-operator '${vo}' is not one of ${(vocab.dateFieldOperators ?? []).join(", ")}` });
+          else if (!NO_VALUE_DATE_OPS.has(vo) && !ABSOLUTE_DATE_OPS.has(vo) && !c.conditionValueUnit) F.push({ where, branch: b.name, key: "conditionValueUnit", msg: `date sub-operator '${vo}' requires conditionValueUnit (days|weeks|months|years)` });
         }
       }
     }
@@ -223343,6 +223356,481 @@ function checkIfElseVocab(templates, catalog, ctx) {
 ${lines.join("\n")}
 Fix the condition (see catalog.ifElseConditions), or pass skipIfElseVocab: true if you are certain.`
   );
+}
+
+// ../skills/create-ghl-workflow/engine/loop-membership.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var isLeg = (t) => t?.type === "transition" || /^branch-/.test(t?.nodeType ?? "");
+function makeLoopOf(templates) {
+  const byId = new Map((templates ?? []).filter((t) => t && typeof t === "object").map((t) => [t.id, t]));
+  const exits = new Set([...byId.values()].filter((t) => t.type === "loop").map((t) => t.attributes?.exitNext));
+  return (step) => {
+    const seen = /* @__PURE__ */ new Set();
+    for (let t = step; t && !seen.has(t.id); ) {
+      seen.add(t.id);
+      if (exits.has(t.id)) return null;
+      if (t.parentContainerId) return t.parentContainerId;
+      const above = byId.get(t.parentKey ?? t.parent);
+      if (above?.type === "loop") return above.id;
+      if (above?.parentContainerId && !exits.has(above.id)) return above.parentContainerId;
+      if (!isLeg(above)) return null;
+      t = above;
+    }
+    return null;
+  };
+}
+function exitOf(templates, loop) {
+  const id = loop?.attributes?.exitNext;
+  return typeof id === "string" && templates.some((t) => t.id === id && !isLeg(t)) ? id : null;
+}
+function bodyTailOf(templates, loop) {
+  const byId = new Map(templates.map((t) => [t.id, t]));
+  const exit = exitOf(templates, loop);
+  const seen = /* @__PURE__ */ new Set();
+  let tail = null;
+  for (let t = byId.get(loop.next); t && t.id !== exit && !seen.has(t.id); t = typeof t.next === "string" ? byId.get(t.next) : null) {
+    seen.add(t.id);
+    tail = t;
+  }
+  return tail;
+}
+function handsOver(templates, loop) {
+  const exit = exitOf(templates, loop);
+  const naming = exit && templates.find((t) => t.id !== loop.id && t.next === exit);
+  if (naming) return naming;
+  const last = bodyTailOf(templates, loop);
+  return last && !Array.isArray(last.next) ? last : null;
+}
+
+// ../skills/create-ghl-workflow/engine/holes.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var HOLE2 = /<(?:number|key|workflow id|condition type|field|operator|value|pipelineId|path)>/;
+var holeIn = (v) => Array.isArray(v) ? v.map(holeIn).find(Boolean) ?? null : typeof v === "string" ? HOLE2.exec(v)?.[0] ?? null : null;
+
+// ../skills/create-ghl-workflow/engine/step-numbers.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var numberOf = (t) => Number.isInteger(t?.stepIndex) ? t.stepIndex : t?.type === "math_operation" ? 0 : null;
+var TAG = /(\{\{\s*\[?)([a-z_][a-z0-9_-]*)(\]?\.)(\d+)(?=\.)/gi;
+var SUB = /^(\d+)(?=\.)/;
+function mapRefs(value, to) {
+  if (typeof value === "string") return value.replace(TAG, (all, open, ns, close, n) => {
+    const m = to(producerTypeOf(ns), Number(n));
+    return m === void 0 ? all : `${open}${ns}${close}${m}`;
+  });
+  if (Array.isArray(value)) return value.map((v) => mapRefs(v, to));
+  if (!value || typeof value !== "object") return value;
+  const out = Object.fromEntries(Object.entries(value).map(([k, v]) => [k, mapRefs(v, to)]));
+  if (typeof out.conditionType === "string" && typeof out.conditionSubType === "string" && producerTypeOf(out.conditionType)) {
+    out.conditionSubType = out.conditionSubType.replace(SUB, (n) => to(producerTypeOf(out.conditionType), Number(n)) ?? n);
+  }
+  return out;
+}
+function followStepNumbers(after, before) {
+  const was = new Map((before ?? []).map((t) => [t?.id, t]));
+  const same6 = (after ?? []).filter((t) => STEP_OUTPUTS[t?.type] && was.get(t.id)?.type === t.type);
+  const moved = same6.map((t) => ({ type: t.type, name: t.name ?? t.id, from: numberOf(was.get(t.id)), to: numberOf(t) })).filter((m) => m.from !== null && m.to !== null && m.from !== m.to);
+  if (!moved.length) return { templates: after, changed: [] };
+  const untouched = (t) => was.has(t.id) && JSON.stringify(was.get(t.id).attributes) === JSON.stringify(t.attributes);
+  for (const m of moved) {
+    const alsoFrom = same6.filter((t) => t.type === m.type && numberOf(was.get(t.id)) === m.from).length > 1;
+    const taken = after.filter((t) => t?.type === m.type && numberOf(t) === m.to).length > 1;
+    if (!alsoFrom && !taken) continue;
+    const readers = [];
+    for (const t of after.filter(untouched)) mapRefs(t.attributes, (type, n) => {
+      if (type === m.type && (n === m.from || n === m.to)) readers.push(`'${t.name ?? t.id}'`);
+    });
+    if (!readers.length) continue;
+    throw new IRError("STEP_NUMBER_REFS", `STEP_NUMBER_REFS: '${m.name}' would change from ${m.type}.${m.from} to ${m.type}.${m.to}, and ${alsoFrom ? `more than one step is number ${m.from}` : `another step is number ${m.to} already`}, so nobody can say which step these mean: ${[...new Set(readers)].join(", ")}. Leave the number as it is, or write the right number into those steps in the same edit.`);
+  }
+  const map2 = new Map(moved.map((m) => [`${m.type}:${m.from}`, m.to]));
+  const changed = [];
+  const templates = after.map((t) => {
+    if (!untouched(t)) return t;
+    let hit = false;
+    const attributes = mapRefs(t.attributes, (type, n) => {
+      const to = map2.get(`${type}:${n}`);
+      if (to !== void 0) hit = true;
+      return to;
+    });
+    if (!hit) return t;
+    changed.push(t.id);
+    return { ...t, attributes };
+  });
+  return { templates, changed };
+}
+function readersThatLost(after, before) {
+  const dead = (T) => {
+    const producers = stepProducers(T);
+    const out = /* @__PURE__ */ new Map();
+    const walk4 = (v, id) => {
+      if (typeof v === "string") for (const r of findOutputRefs(v)) {
+        if (!(producers.get(r.type) ?? []).some((p2) => p2.ns.has(r.n))) (out.get(id) ?? out.set(id, /* @__PURE__ */ new Set()).get(id)).add(`${r.type}.${r.n}`);
+      }
+      else if (v && typeof v === "object") for (const x of Object.values(v)) walk4(x, id);
+    };
+    for (const t of T ?? []) walk4(t?.attributes, t?.id);
+    return out;
+  };
+  const then = dead(before);
+  return [...dead(after)].filter(([id, refs]) => [...refs].some((r) => !then.get(id)?.has(r))).map(([id]) => id);
+}
+
+// ../skills/create-ghl-workflow/engine/condition-check.mjs
+var isConditionStep = (t) => (t?.type === "if_else" || t?.type === "router") && t.nodeType === "condition-node";
+var list2 = (v) => Array.isArray(v) ? v : [];
+function makeReach(templates) {
+  const links2 = /* @__PURE__ */ new Map();
+  const link = (a, b) => {
+    if (a && b) (links2.get(a) ?? links2.set(a, /* @__PURE__ */ new Set()).get(a)).add(b);
+  };
+  for (const t of templates) {
+    for (const n of Array.isArray(t.next) ? t.next : [t.next]) link(t.id, n);
+    link(t.parentKey, t.id);
+    link(t.parent, t.id);
+    if (t.type === "goto") link(t.id, t.attributes?.targetNodeId);
+    if (t.parentContainerId) {
+      link(t.parentContainerId, t.id);
+      link(t.id, t.parentContainerId);
+    }
+  }
+  const from = (start) => {
+    const seen = /* @__PURE__ */ new Set();
+    const todo = [...links2.get(start) ?? []];
+    while (todo.length) {
+      const id = todo.pop();
+      if (!seen.has(id)) {
+        seen.add(id);
+        todo.push(...links2.get(id) ?? []);
+      }
+    }
+    return seen;
+  };
+  for (const r of templates.filter((t) => t.type === "router" && t.nodeType === "condition-node" && Array.isArray(t.next))) {
+    const lanes = r.next.map((id) => [id, ...from(id)]);
+    lanes.slice(0, -1).forEach((ids2, i) => {
+      for (const id of ids2) link(id, r.next[i + 1]);
+    });
+  }
+  const memo = /* @__PURE__ */ new Map();
+  return (a, b) => {
+    if (!memo.has(a)) memo.set(a, from(a));
+    return memo.get(a).has(b);
+  };
+}
+var keyOfCustomValue = (v) => /custom_values\.([^\s{}]+)/.exec(v?.fieldKey ?? "")?.[1] ?? null;
+function customValueFix(said, customValues) {
+  const text = String(said ?? "").trim();
+  const inside = text.replace(/^\{\{\s*|\s*\}\}$/g, "");
+  if (/^(?:loopItem\b|loopCounter$)/.test(inside)) return { fix: `write conditionSubType: "{{${inside}}}"`, set: { conditionSubType: `{{${inside}}}` } };
+  const bare2 = inside.replace(/^custom_values\./, "");
+  const known = list2(customValues).find((v) => [v?.id, v?._id, v?.name, keyOfCustomValue(v)].includes(bare2));
+  const looksLikeKey = /^[a-z0-9_]+$/.test(bare2);
+  const key = keyOfCustomValue(known) ?? (looksLikeKey ? bare2 : "<key>");
+  const conditionSubType = `{{custom_values.${key}}}`;
+  return { set: { conditionSubType }, fix: `write conditionSubType: "${conditionSubType}"${key === "<key>" ? ", with the key of the custom value (list_account_entities shows it), not its id or its name" : ""}` };
+}
+function loopFieldFault(name, loop) {
+  const range = loop?.attributes?.loopOver === "range";
+  if (!loop) return { why: "this step is outside the body of a loop, so the value is empty", fix: "move this step into the body of the loop, or compare a value that exists outside it", set: { conditionType: "<condition type>", conditionSubType: "<field>" } };
+  if (name === "loopCounter" && !range) return { why: "this loop goes over a list and has no counter, so the value is empty", fix: 'write conditionSubType: "{{loopItem.<field>}}", or "{{loopItem}}" for a list of plain values', set: { conditionSubType: "{{loopItem.<field>}}" } };
+  if (name === "loopItem" && range) return { why: "this loop counts numbers and has no item, so the value is empty", fix: 'write conditionSubType: "{{loopCounter}}"', set: { conditionSubType: "{{loopCounter}}" } };
+  return null;
+}
+var nameOf = (p2) => `'${p2.step.name ?? p2.step.id}'`;
+var label2 = (p2) => numberOf(p2.step) === null ? `${nameOf(p2)} (it has no number yet)` : `${numberOf(p2.step)} (${nameOf(p2)})`;
+function checkConditions(templates, { catalog, customFields, customValues, onlyIds, skipOutputs = false, skipVocab = false } = {}) {
+  const T = list2(templates).filter((t) => t && typeof t === "object");
+  const steps = T.filter((t) => isConditionStep(t) && (!onlyIds || onlyIds.has(t.id)));
+  const F = [];
+  const vocab = skipVocab ? null : catalog?.ifElseConditions;
+  const judge3 = (t, branches) => evaluateIfElseVocab([{ ...t, type: "if_else", attributes: { branches } }], vocab, { customFields });
+  if (vocab) for (const t of steps) {
+    if (!judge3(t, t.attributes?.branches).length) continue;
+    list2(t.attributes?.branches).forEach((b, bi) => list2(b?.segments).forEach((s, si) => list2(s?.conditions).forEach((c, ci) => {
+      for (const f of judge3(t, [{ ...b, segments: [{ conditions: [c] }] }])) {
+        const hole = { conditionType: { conditionType: "<condition type>", conditionSubType: "<field>" }, conditionSubType: { conditionSubType: "<field>" }, conditionOperator: { conditionOperator: "<operator>" } }[f.key];
+        F.push({
+          code: "IFELSE_VOCAB",
+          severity: t.type === "router" ? "warn" : "refuse",
+          stepId: t.id,
+          stepName: t.name ?? null,
+          branch: f.branch ?? null,
+          found: f.msg,
+          why: "the picker cannot produce it",
+          fix: "use a field and an operator of the picker (catalog.ifElseConditions)",
+          set: hole ?? { [f.key]: "<value>" },
+          at: [bi, si, ci]
+        });
+      }
+    })));
+  }
+  let producers = null;
+  let reach = null;
+  let loopOf = null;
+  const byId = new Map(T.map((t) => [t.id, t]));
+  for (const t of steps) list2(t.attributes?.branches).forEach((b, bi) => list2(b?.segments).forEach((s, si) => list2(s?.conditions).forEach((c, ci) => {
+    if (!c || typeof c !== "object") return;
+    const add = (code, found2, why, fix2, set3 = null, severity = "refuse") => F.push({ code, severity, stepId: t.id, stepName: t.name ?? null, branch: b.name ?? null, found: found2, why, fix: fix2, set: set3, at: [bi, si, ci] });
+    const sub = String(c.conditionSubType ?? "");
+    const type = skipOutputs ? null : producerTypeOf(c.conditionType);
+    const stepsBefore = () => {
+      producers ??= stepProducers(T);
+      reach ??= makeReach(T);
+      return (producers.get(type) ?? []).filter((p2) => reach(p2.step.id, t.id));
+    };
+    const [key, hole] = ["conditionType", "conditionSubType", "conditionOperator", "conditionValue", "conditionValueOperator", "conditionValueUnit"].map((k) => [k, holeIn(c[k])]).find(([, h]) => h) ?? [];
+    if (hole) {
+      const before2 = hole === "<number>" && type ? stepsBefore() : [];
+      add(
+        "COND_PLACEHOLDER",
+        `${key} "${[].concat(c[key]).join(", ")}"`,
+        `${hole} is a hole to fill in, not a value`,
+        before2.length ? `write a number in place of ${hole}: before this condition run ${before2.map(label2).join(", ")}` : hole === "<number>" ? `put a ${type ?? "producing"} step before this condition, and write its number in place of ${hole}` : hole === "<key>" ? "write the key of the custom value in place of <key> (list_account_entities shows it)" : hole === "<workflow id>" ? "write the id of one workflow in place of <workflow id>" : `write a real value in place of ${hole}`
+      );
+      return;
+    }
+    if (c.conditionType === "custom_values" && !/^\{\{\s*custom_values\.[^\s{}]+\s*\}\}$/.test(sub)) {
+      const found2 = `custom_values "${sub}"`;
+      const [, loopField] = /^\{\{\s*(loopItem|loopCounter)(?:[.[][^{}]*)?\s*\}\}$/.exec(sub) ?? [];
+      if (loopField) {
+        const inLoop = skipOutputs ? null : (loopOf ??= makeLoopOf(T))(t);
+        const fault = !skipOutputs && loopFieldFault(loopField, inLoop && (byId.get(inLoop) ?? {}));
+        if (fault) add("COND_LOOP_FIELD", found2, fault.why, fault.fix, fault.set);
+      } else if (/^\{\{\s*[A-Za-z0-9_-]+\s*\}\}$/.test(sub)) {
+        const { fix: fix2, set: set3 } = customValueFix(sub, customValues);
+        add("COND_CUSTOM_VALUE_KEY", found2, "no merge tag has this name, so the value is empty", fix2, set3);
+      } else if (/^\{\{[^{}]+\}\}$/.test(sub)) {
+        add("COND_CUSTOM_VALUE_KEY", found2, "the picker offers only custom values here, so nobody has measured what GHL does with this merge tag", "use the condition type of that field, or test this branch with a contact", null, "warn");
+      } else {
+        const { fix: fix2, set: set3 } = customValueFix(sub, customValues);
+        add("COND_CUSTOM_VALUE_KEY", found2, "without the braces GHL compares this text itself, never the value", fix2, set3);
+      }
+    }
+    if (c.conditionType === "workflow_contact" && Array.isArray(c.conditionValue)) {
+      const ids2 = c.conditionValue;
+      add(
+        "COND_LIST_FOR_ONE",
+        `workflow_contact with a list of ${ids2.length}`,
+        "it takes ONE workflow id as text; a list crashes the run",
+        ids2.length === 1 ? `write conditionValue: ${JSON.stringify(ids2[0])}` : `write one condition for each workflow, each with conditionValue: "<workflow id>", and join them with op: "or"`,
+        { conditionValue: ids2.length === 1 ? ids2[0] : "<workflow id>" }
+      );
+    }
+    const m = type && /^(\d+)\.(.+)$/.exec(sub);
+    if (!m) return;
+    producers ??= stepProducers(T);
+    reach ??= makeReach(T);
+    const n = Number(m[1]);
+    const all = producers.get(type) ?? [];
+    const named = all.filter((p2) => p2.ns.has(n));
+    const found = `${c.conditionType} "${sub}"`;
+    const read = named.filter((p2) => reach(p2.step.id, t.id));
+    if (read.length) {
+      if (type === "custom_webhook" && read.every((p2) => p2.step.attributes?.saveResponse !== true)) {
+        add(
+          "COND_OUTPUT_NOT_SAVED",
+          found,
+          `webhook '${read[0].step.name ?? read[0].step.id}' does not save its response, so the value is empty and the contact goes to Else`,
+          `set saveResponse: true on '${read[0].step.name ?? read[0].step.id}'`,
+          null,
+          "warn"
+        );
+      }
+      return;
+    }
+    const before = stepsBefore();
+    const numbers = new Set(before.map((p2) => numberOf(p2.step)));
+    const [sure] = numbers.size === 1 ? numbers : [null];
+    const fix = !before.length ? `put a ${type} step before this condition, and write its number` : sure !== null ? `write conditionSubType: "${sure}.${m[2]}" (${before.length === 1 ? `${label2(before[0])} is the only ${type} step before this condition` : `every ${type} step before this condition is number ${sure}`})` : before.length === 1 ? `${nameOf(before[0])} is the only ${type} step before this condition and has no number yet: replace it with a new ${type} step, which gets one, and write that number` : `write the number of the step you mean: before this condition run ${before.map(label2).join(", ")}`;
+    const set2 = { conditionSubType: `${sure ?? "<number>"}.${m[2]}` };
+    if (named.length) add("COND_OUTPUT_NOT_BEFORE", found, `${type} ${label2(named[0])} never runs before this condition, so the value is empty`, fix, set2);
+    else add("COND_OUTPUT_INDEX", found, `no ${type} step has number ${n}, so the value is empty`, fix, set2);
+  })));
+  return F;
+}
+var line = (f) => `[${f.code}] '${f.stepName ?? f.stepId}'${f.branch ? ` / branch '${f.branch}'` : ""}: ${f.found} \u2014 ${f.why}. Fix: ${f.fix}.`;
+var describeConditions = (F) => `${F[0].code}: ${F.length} condition(s) that would save clean and then take the wrong branch, or stop the run. GHL has no validator for conditions:
+${F.map((f) => `  - ${line(f)}`).join("\n")}
+Conditions inside a Wait step are not checked: read those yourself.`;
+var branchesOf = (step) => list2(step?.attributes?.branches);
+var COMPILER_KEYS = /* @__PURE__ */ new Set(["ifElseNodeId", "isWait", "nestedDropdownTypes", "allowIsOperatorTypes"]);
+var asAuthored = (c) => Object.fromEntries(Object.entries(c ?? {}).filter(([k]) => !k.startsWith("__") && !COMPILER_KEYS.has(k)));
+function conditionRepairOps(templates, findings, { before } = {}) {
+  const byStep = /* @__PURE__ */ new Map();
+  for (const f of findings) if (f.set) (byStep.get(f.stepId) ?? byStep.set(f.stepId, []).get(f.stepId)).push(f);
+  const ops = [];
+  for (const [stepId, F] of byStep) {
+    const step = list2(templates).find((t) => t?.id === stepId);
+    const old = before && list2(before).find((t) => t?.id === stepId);
+    const isNew = (b) => Boolean(old) && !branchesOf(old).some((x) => x?.id === b?.id);
+    const at = /* @__PURE__ */ new Map();
+    for (const f of F) if (!isNew(branchesOf(step)[f.at[0]])) at.set(f.at.join(), f.set);
+    if (!at.size) continue;
+    const rowsOf5 = (rows2, key, path, patch) => {
+      const brief = rows2.every((r) => r?.[key]) && new Set(rows2.map((r) => r[key])).size === rows2.length;
+      return rows2.map((row, i) => {
+        const here = [...path, i].join();
+        const touched = [...at.keys()].some((k) => k === here || k.startsWith(`${here},`));
+        if (key === "id" && isNew(row)) return { name: row.name };
+        return { ...brief ? { [key]: row[key] } : structuredClone(row), ...touched ? patch(row, i, here) : {} };
+      });
+    };
+    const branches = rowsOf5(branchesOf(step), "id", [], (b, bi) => ({
+      segments: rowsOf5(list2(b.segments), "__segmentId", [bi], (s, si) => ({
+        conditions: rowsOf5(list2(s.conditions), "__conditionId", [bi, si], (c, ci, here) => at.get(here))
+      }))
+    }));
+    ops.push({ op: "modifyStep", stepId, attrPatch: { branches } });
+  }
+  return ops;
+}
+function refuse(F, tail = "") {
+  throw Object.assign(new IRError(F[0].code, describeConditions(F) + tail), { findings: F });
+}
+var optionsOf = (ctx) => ({ catalog: ctx?.catalog, customFields: ctx?.customFields, customValues: ctx?.customValues, skipOutputs: ctx?.skipStepOutputCheck === true, skipVocab: ctx?.skipIfElseVocab === true });
+function enforceConditions(templates, ctx, keptAsStored = []) {
+  checkIfElseVocab(templates, ctx?.catalog, ctx);
+  const F = checkConditions([...list2(templates), ...keptAsStored], optionsOf(ctx)).filter((f) => f.code !== "IFELSE_VOCAB" || f.severity === "warn");
+  const refused = ctx?.skipConditionCheck === true ? [] : F.filter((f) => f.severity === "refuse");
+  if (refused.length) refuse(refused);
+  for (const f of F) ctx?.warn?.(line(f));
+  return F;
+}
+var identity = (f) => [f.stepId, f.branch, f.code.replace(/^COND_OUTPUT_.*/, "COND_OUTPUT"), f.found].join("|");
+function howToRepair(after, before, F) {
+  const storedStep = new Map(list2(before).map((t) => [t?.id, t]));
+  const step = new Map(list2(after).map((t) => [t?.id, t]));
+  const rowAt = (f) => branchesOf(step.get(f.stepId))[f.at[0]];
+  const inNewBranch = (f) => storedStep.has(f.stepId) && !branchesOf(storedStep.get(f.stepId)).some((b) => b?.id === rowAt(f)?.id);
+  const corrected = (f) => ({ ...asAuthored(list2(list2(rowAt(f)?.segments)[f.at[1]]?.conditions)[f.at[2]]), ...f.set });
+  const said = [];
+  const ops = conditionRepairOps(after, F.filter((f) => storedStep.has(f.stepId)), { before });
+  if (ops.length) said.push(`Send the same edit again with ${ops.length === 1 ? "this op" : "these ops"} as the last (each changes only the conditions of its own step):`, ...ops.map((op) => `  ${JSON.stringify(op)}`));
+  const added = new Map(F.filter(inNewBranch).map((f) => [rowAt(f).id, f]));
+  for (const [id, f] of added) {
+    const row = rowAt(f);
+    const conditions = list2(row.segments).flatMap((s, si) => list2(s?.conditions).map((c, ci) => Object.assign(asAuthored(c), ...F.filter((x) => rowAt(x)?.id === id && x.at[1] === si && x.at[2] === ci).map((x) => x.set))));
+    said.push(`Branch '${row.name}' of '${f.stepName ?? f.stepId}' is new in this edit. Write the op that adds it like this:`, `  ${JSON.stringify({ op: "addBranch", containerId: f.stepId, name: row.name, conditions })}`);
+  }
+  for (const f of F.filter((x) => !storedStep.has(x.stepId))) {
+    said.push(`'${f.stepName ?? f.stepId}' is new in this edit. In the op that adds it, write condition ${f.at[2] + 1} of branch '${f.branch}' like this:`, `  ${JSON.stringify(corrected(f))}`);
+  }
+  const hole = holeIn(said);
+  if (hole) said.push(`Fill in every <\u2026> first (${hole}): more than one answer is possible, and the list above says which.`);
+  return said.join("\n");
+}
+function enforceEditConditions(after, before, ctx) {
+  if (ctx?.skipConditionCheck === true) return [];
+  const F = checkConditions(after, optionsOf(ctx)).filter((f) => !(f.code === "IFELSE_VOCAB" && f.found.startsWith("conditionType 'undefined'")));
+  if (!F.length) return F;
+  const conditionsOf2 = (T) => new Map(list2(T).filter(isConditionStep).map((t) => [t.id, JSON.stringify(t.attributes?.branches)]));
+  const was = conditionsOf2(before);
+  const is = conditionsOf2(after);
+  const wrote2 = (id) => was.get(id) !== is.get(id);
+  const old = new Set(checkConditions(before, optionsOf(ctx)).map(identity));
+  const mine = F.filter((f) => f.severity === "refuse" && (wrote2(f.stepId) || !old.has(identity(f))));
+  if (mine.length) refuse(mine, `
+${howToRepair(after, before, mine)}`);
+  const wroteIt = (f) => wrote2(f.stepId) || !old.has(identity(f));
+  const say = (some, what) => {
+    if (some.length) ctx?.warn?.(`${some.length} condition(s) ${what}:
+${some.map((f) => `  - ${line(f)}`).join("\n")}`);
+  };
+  say(F.filter(wroteIt), "this edit wrote, or changed the meaning of, may never match");
+  say(F.filter((f) => !wroteIt(f)), "this edit did not write are already wrong");
+  return F;
+}
+
+// ../skills/create-ghl-workflow/engine/finder-filters.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var OPERATORS = /* @__PURE__ */ new Set(["eq", "not_eq", "contains", "not_contains", "lt", "gt", "exists", "not_exists"]);
+var NO_VALUE = /* @__PURE__ */ new Set(["exists", "not_exists"]);
+var isDate = (v) => /^\d{4}[-/]\d\d[-/]\d\d/.test(String(v ?? ""));
+var needsValue = (operator) => !NO_VALUE.has(operator) && !isDate(operator);
+var FINDERS = {
+  find_opportunity: {
+    rows: "__customInputFields__",
+    anyAllowed: true,
+    store: (r) => ({ __customInputs__: {}, filterField: r.field, value: r.operator, secondValue: r.value }),
+    isStored: (r) => filled(r?.filterField) && filled(r?.value) && (filled(r?.secondValue) || !needsValue(r.value))
+  },
+  co_find_company_record: {
+    rows: "__customInputFields__",
+    store: (r) => ({ __customInputs__: {}, filterField: r.field, valueField: r.value }),
+    isStored: (r) => filled(r?.filterField) && filled(r?.valueField)
+  },
+  find_contact: { rows: "fields", store: (r) => r, isStored: () => true, asIs: true }
+};
+var filled = (v) => v !== void 0 && v !== null && String(v).trim() !== "";
+var MIXED = ["filterField", "secondValue", "valueField"];
+function authorRow(type, row) {
+  const r = row && typeof row === "object" ? row : {};
+  const field2 = r.field ?? r.filterField ?? "<field>";
+  if (type !== "find_opportunity") {
+    const value = r.valueField ?? r.value;
+    return { field: field2, value: filled(value) ? value : "<value>" };
+  }
+  const swapped = r.operator === void 0 && ("secondValue" in r || OPERATORS.has(r.value) && ("filterField" in r || NO_VALUE.has(r.value)));
+  const operator = r.operator ?? (swapped ? r.value : void 0) ?? "eq";
+  const operand = "secondValue" in r ? r.secondValue : swapped ? void 0 : r.value;
+  return { field: field2, operator, ...filled(operand) ? { value: operand } : needsValue(operator) ? { value: "<value>" } : {} };
+}
+var isAuthorRow = (type, r) => Boolean(r) && typeof r === "object" && filled(r.field) && !MIXED.some((k) => k in r) && (type === "find_opportunity" ? filled(r.value) ? r.operator !== void 0 || !NO_VALUE.has(r.value) : !needsValue(r.operator) : filled(r.value));
+var holeOf = (r) => r && typeof r === "object" ? Object.values(r).map(holeIn).find(Boolean) ?? null : null;
+function refuseBadFilterRows(n) {
+  const rows2 = Array.isArray(n.find?.filters) ? n.find.filters : [];
+  const open = rows2.findIndex(holeOf);
+  if (open !== -1) throw new IRError("FIND_FILTER_ROW", `${n.type} '${n.name ?? n.ref}': in row ${open + 1} of find.filters ${holeOf(rows2[open])} is a hole to fill in, not a value. Write the real one.`);
+  const at = rows2.findIndex((r) => !isAuthorRow(n.type, r));
+  if (at === -1) return;
+  throw new IRError("FIND_FILTER_ROW", `${n.type} '${n.name ?? n.ref}': row ${at + 1} of find.filters has no field or no value under those names, so the filter would be lost and the step would take any record. Write ${n.type === "find_opportunity" ? "field, operator and value (exists and not_exists take no value)" : "field and value"}: find: ${JSON.stringify({ ...n.find, filters: rows2.map((r) => authorRow(n.type, r)) })}`);
+}
+function checkedFinderPatch(step, patch) {
+  const F = FINDERS[step?.type];
+  if (!F || !patch || typeof patch !== "object") return patch;
+  const who = `modifyStep on ${step.type} '${step.name ?? step.id}'`;
+  const { find, filters, ...rest } = patch;
+  const own = find ?? (filters !== void 0 ? { filters } : void 0);
+  const rowsSaid = own?.filters ?? own?.fields;
+  const matchAny = F.anyAllowed === true && find?.matchAny === true;
+  const write = (rows3, more) => JSON.stringify({ ...rest, ...more, [F.rows]: rows3.map((r) => F.asIs || F.isStored(r) && !filled(r?.field) ? r : F.store(authorRow(step.type, r))) });
+  if (own !== void 0 && !(matchAny && rowsSaid === void 0)) {
+    const { filters: _f, fields: _r, matchAny: _m, ...more } = own;
+    if (rowsSaid === void 0 && !Object.keys(more).length) return checkedFinderPatch(step, rest);
+    throw new IRError("FIND_FILTERS_MISPLACED", `${who}: a patch goes over the stored attributes, which have no '${find !== void 0 ? "find" : "filters"}', so this would be stored and never read. Write attrPatch: ${rowsSaid === void 0 ? JSON.stringify({ ...rest, ...more }) : write([].concat(rowsSaid), more)}`);
+  }
+  const next = matchAny && !(F.rows in rest) ? { ...rest, [F.rows]: [] } : rest;
+  if (!(F.rows in next)) return next;
+  const rows2 = Array.isArray(next[F.rows]) ? next[F.rows] : [];
+  const had = step.attributes?.[F.rows]?.length > 0;
+  if (!rows2.length && had && !matchAny) {
+    throw new IRError("FIND_FILTERS_MISSING", `${who} would remove every filter, and the step would then take any record. Leave ${F.rows} out of the patch to keep the filters${F.anyAllowed ? ". If any opportunity is what you want, say so: attrPatch: { __customInputFields__: [], find: { matchAny: true } }." : ", or give at least one row."}`);
+  }
+  const open = rows2.findIndex(holeOf);
+  if (open !== -1) throw new IRError("FIND_FILTER_ROW", `${who}: in row ${open + 1} of ${F.rows} ${holeOf(rows2[open])} is a hole to fill in, not a value. Write the real one.`);
+  const bad = rows2.findIndex((r) => !F.isStored(r));
+  if (bad !== -1) throw new IRError("FIND_FILTER_ROW", `${who}: row ${bad + 1} of ${F.rows} is not in the stored form, so its filter would be lost. Write attrPatch: ${write(rows2, {})}`);
+  return next;
 }
 
 // ../skills/create-ghl-workflow/engine/merge-tags.mjs
@@ -223468,12 +223956,12 @@ function searchMergeTags(catalogTags, query, { namespace, extra = [], limit = 10
     if (!parts) continue;
     if (namespace && parts.ns !== namespace) continue;
     const key = parts.key.toLowerCase();
-    const label2 = String(item.label ?? "").toLowerCase();
-    const hay = `${key} ${label2}`;
+    const label3 = String(item.label ?? "").toLowerCase();
+    const hay = `${key} ${label3}`;
     const keyWords = key.split(/[._-]+/).filter(Boolean);
-    const labelWords = label2.split(/\s+/).filter(Boolean);
+    const labelWords = label3.split(/\s+/).filter(Boolean);
     let score = null;
-    if (key === q5 || label2 === q5) score = -100;
+    if (key === q5 || label3 === q5) score = -100;
     else if (words.every((w) => hay.includes(w))) score = -50 + (key.length - q5.length) / 100;
     else {
       const shared = words.filter((w) => keyWords.includes(w) || labelWords.includes(w)).length;
@@ -223489,12 +223977,12 @@ function searchMergeTags(catalogTags, query, { namespace, extra = [], limit = 10
 }
 function perLocationVocabulary(ns, opts) {
   const source = NAMESPACE_POLICY.perLocation[ns];
-  const list3 = opts?.[source];
-  if (!Array.isArray(list3)) return null;
+  const list5 = opts?.[source];
+  if (!Array.isArray(list5)) return null;
   if (source === "customFields") {
-    return new Set(list3.filter((f) => ns === "contact" ? (f.model ?? "contact") === "contact" : f.model === "opportunity").map((f) => `{{${compact(f.fieldKey)}}}`));
+    return new Set(list5.filter((f) => ns === "contact" ? (f.model ?? "contact") === "contact" : f.model === "opportunity").map((f) => `{{${compact(f.fieldKey)}}}`));
   }
-  return new Set(list3.map((v) => {
+  return new Set(list5.map((v) => {
     const k = compact(v.fieldKey);
     return k.startsWith("{{") ? k : `{{custom_values.${k.replace(/^custom_values\./, "")}}}`;
   }));
@@ -223775,17 +224263,17 @@ function alignKeyOrder(compiled, stored) {
   return out;
 }
 function storedLayerIds(stored) {
-  const ids = [];
-  for (const list3 of Object.values(stored?.frozen ?? {})) for (const t of list3) if (t?.id) ids.push(t.id);
-  for (const t of stored?.detached ?? []) if (t?.id) ids.push(t.id);
-  return ids;
+  const ids2 = [];
+  for (const list5 of Object.values(stored?.frozen ?? {})) for (const t of list5) if (t?.id) ids2.push(t.id);
+  for (const t of stored?.detached ?? []) if (t?.id) ids2.push(t.id);
+  return ids2;
 }
-function frozenTemplates(stored, links, idMap) {
+function frozenTemplates(stored, links2, idMap) {
   const out = [];
-  for (const link of links) {
-    const list3 = stored?.frozen?.[link.storedId];
-    if (!Array.isArray(list3) || !list3.length) continue;
-    list3.forEach((t, i) => {
+  for (const link of links2) {
+    const list5 = stored?.frozen?.[link.storedId];
+    if (!Array.isArray(list5) || !list5.length) continue;
+    list5.forEach((t, i) => {
       const c = remapIds(structuredClone(t), idMap);
       if (i === 0) {
         if (!Array.isArray(c.next)) {
@@ -224015,32 +224503,32 @@ function branchShape(b, i) {
 }
 var childrenOf = (b) => b.then ?? [];
 var CHILD_SCOPES = ["onFound", "onNotFound", "onEvent", "onTimeout", "onBooked", "onNotBooked", "default"];
-function refuse(code, message) {
+function refuse2(code, message) {
   throw new IRError(code, message);
 }
 function checkBranches(n) {
   const bs = n.branches ?? [];
   const where = `router '${n.ref ?? n.name ?? "router"}'`;
   if (bs.length > MAX_ROUTER_BRANCHES)
-    refuse("ROUTER_BRANCH_LIMIT", `${where} has ${bs.length} branches: tooManyBranches (GHL allows at most ${MAX_ROUTER_BRANCHES}).`);
+    refuse2("ROUTER_BRANCH_LIMIT", `${where} has ${bs.length} branches: tooManyBranches (GHL allows at most ${MAX_ROUTER_BRANCHES}).`);
   const fallbacks = bs.filter((b) => b.branchType === "fallback").length;
-  if (fallbacks > 1) refuse("ROUTER_FALLBACK_LIMIT", `${where} has ${fallbacks} fallback branches: fallbackExists (GHL allows one).`);
+  if (fallbacks > 1) refuse2("ROUTER_FALLBACK_LIMIT", `${where} has ${fallbacks} fallback branches: fallbackExists (GHL allows one).`);
   if (fallbacks === 1 && bs.some((b) => b.branchType === "always_run"))
-    refuse("ROUTER_ALWAYS_RUN_FALLBACK", `${where} has an always-run branch and a fallback: alwaysRunFallbackConflict (GHL does not allow both).`);
+    refuse2("ROUTER_ALWAYS_RUN_FALLBACK", `${where} has an always-run branch and a fallback: alwaysRunFallbackConflict (GHL does not allow both).`);
   const shapes = bs.map((b, i) => branchShape(b, i));
   const incomplete = incompleteBranchViolation(shapes);
-  if (incomplete) refuse("ROUTER_BRANCH_INCOMPLETE", `${where}: branchError (GHL): ${incomplete}`);
+  if (incomplete) refuse2("ROUTER_BRANCH_INCOMPLETE", `${where}: branchError (GHL): ${incomplete}`);
   const dup = duplicatePairViolation(shapes);
-  if (dup) refuse("ROUTER_DUPLICATE_BRANCH", `${where}: duplicateBranchError (GHL): ${dup}`);
+  if (dup) refuse2("ROUTER_DUPLICATE_BRANCH", `${where}: duplicateBranchError (GHL): ${dup}`);
 }
 function walk2(nodes, routerDepth, inBranch) {
   for (const n of nodes ?? []) {
     if (inBranch && (n.kind === "goto" || NOT_IN_BRANCH.has(n.type)))
-      refuse("ROUTER_STEP_NOT_ALLOWED", `'${n.ref ?? n.name ?? n.type}' cannot sit inside a router branch: stepNotAllowedInBranch (GHL disallows ${[...NOT_IN_BRANCH].join(", ")} there).`);
+      refuse2("ROUTER_STEP_NOT_ALLOWED", `'${n.ref ?? n.name ?? n.type}' cannot sit inside a router branch: stepNotAllowedInBranch (GHL disallows ${[...NOT_IN_BRANCH].join(", ")} there).`);
     if (n.kind === "router") {
       const depth = routerDepth + 1;
       if (depth > MAX_ROUTER_NESTING)
-        refuse("ROUTER_NESTING_LIMIT", `router '${n.ref ?? n.name ?? "router"}' is nested ${depth} deep: nestingLimit \u2014 Cannot nest more than ${MAX_ROUTER_NESTING} routers.`);
+        refuse2("ROUTER_NESTING_LIMIT", `router '${n.ref ?? n.name ?? "router"}' is nested ${depth} deep: nestingLimit \u2014 Cannot nest more than ${MAX_ROUTER_NESTING} routers.`);
       checkBranches(n);
       for (const b of n.branches ?? []) walk2(childrenOf(b), depth, true);
       continue;
@@ -224067,35 +224555,35 @@ var WHOLE_NUMBER = /^-?\d+$/;
 var BANNED_ACTIONS = ["loop", "workflow_goal", "goto", "remove_from_workflow", "remove_from_all_workflows"];
 var BANNED_WAITS = ["appointment", "service_booking", "rental_booking", "overdue", "reply", "user_replied", "link_clicked", "email_event", "condition"];
 var isLoop = (n) => n?.kind === "loop" || n?.kind === void 0 && n?.type === "loop";
-var nameOf = (n) => n?.name ?? n?.ref ?? n?.type ?? n?.kind ?? "step";
+var nameOf2 = (n) => n?.name ?? n?.ref ?? n?.type ?? n?.kind ?? "step";
 var typeOf = (n) => n.type ?? (n.kind === "goto" ? "goto" : n.kind === "loop" ? "loop" : void 0);
 var CONTACT_FIELD = /^\{\{\s*contact\./;
 function checkItems(loop, ctx = {}) {
   const items = String(loop.items ?? "").trim();
-  if (!items) throw new IRError("LOOP_ITEMS", `loop_items_required: loop '${nameOf(loop)}' has no items expression \u2014 choose the list to loop over.`);
+  if (!items) throw new IRError("LOOP_ITEMS", `loop_items_required: loop '${nameOf2(loop)}' has no items expression \u2014 choose the list to loop over.`);
   if (!SINGLE_EXPRESSION.test(items)) {
-    throw new IRError("LOOP_ITEMS", `loop_items_single_expression: loop '${nameOf(loop)}' items must be ONE {{expression}} that resolves to a list \u2014 '${items.slice(0, 60)}' concatenates, which compiles to a string and iterates ZERO times (silently).`);
+    throw new IRError("LOOP_ITEMS", `loop_items_single_expression: loop '${nameOf2(loop)}' items must be ONE {{expression}} that resolves to a list \u2014 '${items.slice(0, 60)}' concatenates, which compiles to a string and iterates ZERO times (silently).`);
   }
   if (CONTACT_FIELD.test(items) && ctx.pinIds !== true) {
-    throw new IRError("LOOP_ITEMS_CONTACT_FIELD", `LOOP_ITEMS_CONTACT_FIELD (loop_items_contact_field): loop '${nameOf(loop)}' loops over '${items}'. contact fields are not lists; GHL runs this loop 0 times. Loop over a list source instead: an inbound webhook payload list, a step output list, or a marketplace output list.`);
+    throw new IRError("LOOP_ITEMS_CONTACT_FIELD", `LOOP_ITEMS_CONTACT_FIELD (loop_items_contact_field): loop '${nameOf2(loop)}' loops over '${items}'. contact fields are not lists; GHL runs this loop 0 times. Loop over a list source instead: an inbound webhook payload list, a step output list, or a marketplace output list.`);
   }
 }
 function checkRange(loop) {
   const bounds = { start: loop.startNumber ?? "1", end: loop.endNumber ?? "10" };
-  for (const [label2, raw] of [["startNumber", bounds.start], ["endNumber", bounds.end]]) {
+  for (const [label3, raw] of [["startNumber", bounds.start], ["endNumber", bounds.end]]) {
     const v = String(raw).trim();
-    if (!v) throw new IRError("LOOP_RANGE", `loop_range_bound_required: loop '${nameOf(loop)}' has an empty ${label2}.`);
+    if (!v) throw new IRError("LOOP_RANGE", `loop_range_bound_required: loop '${nameOf2(loop)}' has an empty ${label3}.`);
     if (SINGLE_EXPRESSION.test(v)) continue;
-    if (!WHOLE_NUMBER.test(v)) throw new IRError("LOOP_RANGE", `loop_range_bound_invalid: loop '${nameOf(loop)}' ${label2} '${v}' is not a whole number or a single expression.`);
-    if (v.startsWith("-")) throw new IRError("LOOP_RANGE", `loop_range_bound_negative: loop '${nameOf(loop)}' ${label2} '${v}' is negative.`);
+    if (!WHOLE_NUMBER.test(v)) throw new IRError("LOOP_RANGE", `loop_range_bound_invalid: loop '${nameOf2(loop)}' ${label3} '${v}' is not a whole number or a single expression.`);
+    if (v.startsWith("-")) throw new IRError("LOOP_RANGE", `loop_range_bound_negative: loop '${nameOf2(loop)}' ${label3} '${v}' is negative.`);
   }
   const s = String(bounds.start).trim(), e = String(bounds.end).trim();
   if (WHOLE_NUMBER.test(s) && WHOLE_NUMBER.test(e)) {
     const start = Number(s), end = Number(e);
-    if (end < start) throw new IRError("LOOP_RANGE", `loop_range_end_before_start: loop '${nameOf(loop)}' endNumber (${end}) is below its startNumber (${start}).`);
+    if (end < start) throw new IRError("LOOP_RANGE", `loop_range_end_before_start: loop '${nameOf2(loop)}' endNumber (${end}) is below its startNumber (${start}).`);
     const count2 = end - start + 1;
     if (count2 > LOOP_RANGE_MAX_COUNT) {
-      throw new IRError("LOOP_RANGE_TOO_LARGE", `LOOP_RANGE_TOO_LARGE (loop_range_too_large): loop '${nameOf(loop)}' runs ${count2} numbers (${start} to ${end}). Use ${LOOP_RANGE_MAX_COUNT} numbers or fewer.`);
+      throw new IRError("LOOP_RANGE_TOO_LARGE", `LOOP_RANGE_TOO_LARGE (loop_range_too_large): loop '${nameOf2(loop)}' runs ${count2} numbers (${start} to ${end}). Use ${LOOP_RANGE_MAX_COUNT} numbers or fewer.`);
     }
   }
 }
@@ -224103,27 +224591,27 @@ function checkBody(loop) {
   const body2 = loop.body ?? [];
   for (const b of body2) {
     if (b.next !== void 0 && b.next !== null) {
-      throw new IRError("LOOP_BODY", `loop_disconnected_step_error: '${nameOf(b)}' inside loop '${nameOf(loop)}' carries an authored next. A loop body is a chain linked in list order, entered at the loop and leaving at its continuation; a body step cannot point elsewhere.`);
+      throw new IRError("LOOP_BODY", `loop_disconnected_step_error: '${nameOf2(b)}' inside loop '${nameOf2(loop)}' carries an authored next. A loop body is a chain linked in list order, entered at the loop and leaving at its continuation; a body step cannot point elsewhere.`);
     }
   }
   walkNodes(body2, (b) => {
     const t = typeOf(b);
     if (b.kind === "loop" || t === "loop" || t && BANNED_ACTIONS.includes(t)) {
-      throw new IRError("LOOP_BODY", `loop_unsupported_action_error: '${nameOf(b)}' (${t ?? b.kind}) cannot sit inside a loop body (GHL refuses ${[.../* @__PURE__ */ new Set([...BANNED_ACTIONS])].join(", ")} inside a loop).`);
+      throw new IRError("LOOP_BODY", `loop_unsupported_action_error: '${nameOf2(b)}' (${t ?? b.kind}) cannot sit inside a loop body (GHL refuses ${[.../* @__PURE__ */ new Set([...BANNED_ACTIONS])].join(", ")} inside a loop).`);
     }
     if (b.kind === "wait" && BANNED_WAITS.includes(b.waitType)) {
-      throw new IRError("LOOP_BODY", `loop_unsupported_wait_error: wait '${nameOf(b)}' of type '${b.waitType}' cannot sit inside a loop body (time-based waits only).`);
+      throw new IRError("LOOP_BODY", `loop_unsupported_wait_error: wait '${nameOf2(b)}' of type '${b.waitType}' cannot sit inside a loop body (time-based waits only).`);
     }
   });
   if ((loop.loopOver ?? "list") !== "range" && JSON.stringify(body2).includes("{{loopCounter}}")) {
-    throw new IRError("LOOP_BODY", `{{loopCounter}} is only set in a range loop; loop '${nameOf(loop)}' is a list loop and has no loopCounter.`);
+    throw new IRError("LOOP_BODY", `{{loopCounter}} is only set in a range loop; loop '${nameOf2(loop)}' is a list loop and has no loopCounter.`);
   }
 }
 function checkLoops(graph, ctx = {}) {
   walkNodes(graph ?? [], (n) => {
     if (!isLoop(n)) return;
     const over = n.loopOver ?? "list";
-    if (over !== "list" && over !== "range") throw new IRError("LOOP_BODY", `loop '${nameOf(n)}' loopOver '${over}' is not 'list' or 'range'.`);
+    if (over !== "list" && over !== "range") throw new IRError("LOOP_BODY", `loop '${nameOf2(n)}' loopOver '${over}' is not 'list' or 'range'.`);
     if (over === "list") checkItems(n, ctx);
     else checkRange(n);
     checkBody(n);
@@ -224149,9 +224637,9 @@ function checkEmptyLoopBodies(graph) {
       if (!n || typeof n !== "object") continue;
       const here = [...path, n.name ?? n.ref ?? n.type ?? n.kind];
       if (isLoop(n) && (n.body ?? []).length === 0) {
-        const label2 = here.join(" > ");
-        const e = new IRError("loop-body-empty", `loop-body-empty: the Loop '${label2}' has no actions inside it (GHL's validator refuses this on save). Add a step to its body or drop the loop.`);
-        e.path = label2;
+        const label3 = here.join(" > ");
+        const e = new IRError("loop-body-empty", `loop-body-empty: the Loop '${label3}' has no actions inside it (GHL's validator refuses this on save). Add a step to its body or drop the loop.`);
+        e.path = label3;
         throw e;
       }
       for (const b of n.branches ?? []) walk4(b.then, [...here, b.name ?? b.ref ?? "branch"]);
@@ -225708,13 +226196,13 @@ function refuseMisplacedFilters(n) {
 }
 function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
   const templates = [];
-  const ids = nodes.map((n) => idForRef(refMap, ctx, n.ref));
+  const ids2 = nodes.map((n) => idForRef(refMap, ctx, n.ref));
   const chainTail = /* @__PURE__ */ new Map();
   nodes.forEach((n, i) => {
     ctx.__visited?.add(n);
-    const id = ids[i];
-    const next = i < nodes.length - 1 ? ids[i + 1] : null;
-    const parentKey = i > 0 ? chainTail.get(ids[i - 1]) ?? ids[i - 1] : parentScopeId ?? null;
+    const id = ids2[i];
+    const next = i < nodes.length - 1 ? ids2[i + 1] : null;
+    const parentKey = i > 0 ? chainTail.get(ids2[i - 1]) ?? ids2[i - 1] : parentScopeId ?? null;
     if (n.kind === "stored") {
       ctx.__frozenLinks?.push({ storedId: n.ref, id, next, parentKey, parent: parentScopeId });
       return;
@@ -226054,6 +226542,7 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
           `find_opportunity '${n.ref ?? n.name}' authors attributes.__customInputFields__, which this step IGNORES \u2014 that is the emitted shape, not the author shape. Move it to the node-level find.filters: [{ field: 'pipeline_id', operator: 'eq', value: '<pipelineId>' }]. Left as authored, the finder compiles with NO filters and matches an arbitrary opportunity.`
         );
       refuseMisplacedFilters(n);
+      refuseBadFilterRows(n);
       if (!(Array.isArray(n.find?.filters) && n.find.filters.length) && n.find?.matchAny !== true)
         throw new IRError(
           "FIND_FILTERS_MISSING",
@@ -226101,6 +226590,7 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
           `co_find_company_record '${n.ref ?? n.name}' authors attributes.__customInputFields__ \u2014 that is the emitted shape. Author find.filters: [{ field: 'business.name__TEXT', value: '{{inboundWebhookRequest.<path>}}' }].`
         );
       refuseMisplacedFilters(n);
+      refuseBadFilterRows(n);
       const filters = n.find?.filters ?? [];
       const badField = filters.find((f) => !/^[a-z][a-z0-9_]*\.[A-Za-z0-9_]+__[A-Z_]+$/.test(String(f?.field ?? "")));
       if (!filters.length || badField)
@@ -226392,7 +226882,7 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
       const type = "workflow_ai_intent_detection";
       const name = n.name ?? "AI intent detection";
       const byKey = Object.fromEntries((n.branches ?? []).map((b) => [String(b.name).trim().toLowerCase(), b]));
-      const lanes = [["positive", "Positive", "POSITIVE"], ["negative", "Negative", "NEGATIVE"], ["none", "None", "NONE"]].map(([key, label2, branchKey]) => ({ key, label: label2, branchKey, b: byKey[key], id: byKey[key]?.ref !== void 0 ? idForRef(refMap, ctx, byKey[key].ref) : mint(ctx, id, `lane:${key}`) }));
+      const lanes = [["positive", "Positive", "POSITIVE"], ["negative", "Negative", "NEGATIVE"], ["none", "None", "NONE"]].map(([key, label3, branchKey]) => ({ key, label: label3, branchKey, b: byKey[key], id: byKey[key]?.ref !== void 0 ? idForRef(refMap, ctx, byKey[key].ref) : mint(ctx, id, `lane:${key}`) }));
       const container = {
         id,
         type,
@@ -226483,7 +226973,7 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
   });
   nodes.forEach((n, i) => {
     if (i === nodes.length - 1) return;
-    const own = templates.find((t) => t.id === ids[i]);
+    const own = templates.find((t) => t.id === ids2[i]);
     if (!Array.isArray(own?.next)) return;
     if (nodes[i + 1].ref !== void 0 && ctx.__gotoTargets?.has(nodes[i + 1].ref)) return;
     const tail = nodes.slice(i + 1).map((x) => `'${x.ref ?? x.name ?? x.type}'`).join(", ");
@@ -226493,7 +226983,7 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
     );
   });
   for (const t of templates) if (t.parentKey === null) delete t.parentKey;
-  return { templates, entryId: ids[0] ?? null, lastId: ids[ids.length - 1] ?? null };
+  return { templates, entryId: ids2[0] ?? null, lastId: ids2[ids2.length - 1] ?? null };
 }
 function casingLint({ triggerBodies, autoSaveBody }) {
   for (const tb of triggerBodies ?? []) {
@@ -227066,10 +227556,10 @@ function buildTrigger(t, ctx, wid, refMap, { objectKey = null } = {}) {
 var SENSITIVITY = /* @__PURE__ */ new Set(["low", "medium", "high"]);
 var MAX_CUSTOM_TRIGGERS = 3;
 function checkFlowTriggers(triggers, ctx) {
-  const list3 = triggers ?? [];
-  const gotos = list3.filter((t) => t.type === "conv_ai_autonomous_trigger");
+  const list5 = triggers ?? [];
+  const gotos = list5.filter((t) => t.type === "conv_ai_autonomous_trigger");
   if (!gotos.length) return;
-  if (!list3.some((t) => t.type === "conv_ai_trigger")) {
+  if (!list5.some((t) => t.type === "conv_ai_trigger")) {
     throw new IRError(
       "FLOW_TRIGGER",
       'FLOW_TRIGGER: a conv_ai_autonomous_trigger ("Custom trigger") requires a conv_ai_trigger on the same workflow \u2014 it does not start a flow, it jumps into one. The API accepts it without one; the builder does not.'
@@ -227141,9 +227631,9 @@ var COMPANY_WORKFLOW_TYPES = /* @__PURE__ */ new Set(["business", "company"]);
 var CONFIG_KIND_TRIGGERS = /* @__PURE__ */ new Set(["inbound_webhook", "custom_date_reminder"]);
 var OBJECT_KIND_TRIGGERS = /* @__PURE__ */ new Set(["custom_object_created", "custom_object_changed", "inbound_webhook", "custom_date_reminder"]);
 function checkTriggerRules(norm3, ctx) {
-  const list3 = norm3.triggers ?? [];
+  const list5 = norm3.triggers ?? [];
   for (const type of UNIQUE_ONLY_TRIGGERS) {
-    const n = list3.filter((t) => t.type === type).length;
+    const n = list5.filter((t) => t.type === type).length;
     const hatch = ctx?.skipWorkflowRules === true || Array.isArray(ctx?.skipWorkflowRules) && ctx.skipWorkflowRules.includes("TRIGGER_UNIQUE_ONLY");
     if (n > 1 && !hatch) {
       throw new IRError(
@@ -227156,14 +227646,14 @@ function checkTriggerRules(norm3, ctx) {
   const objectKind = Boolean(norm3.customObjectType);
   if (configKind || objectKind) {
     const allowed = configKind ? CONFIG_KIND_TRIGGERS : OBJECT_KIND_TRIGGERS;
-    for (const t of list3) {
+    for (const t of list5) {
       if (t.marketplace === true || allowed.has(t.type)) continue;
       const cat = ctx?.catalog?.trigger?.(t.type)?.category ?? null;
       if (!cat || cat === "events" || cat === "company" || cat === "custom_object") continue;
       ctx?.warn?.(`TRIGGER_KIND_MISMATCH: '${t.name ?? t.type}' (${t.type}, ${cat}) is not offered by the builder's trigger picker for a ${configKind ? `'${norm3.workflowType}'` : "custom-object"} workflow (it offers ${configKind ? "the app/marketplace triggers, Inbound webhook and Custom date reminder" : "the two custom-object triggers, Inbound webhook, Custom date reminder and the app triggers"}). The API stores it anyway (measured), so it saves but cannot be edited or re-added in the builder.`);
     }
   }
-  for (const t of list3) {
+  for (const t of list5) {
     if (!DEPRECATED_OPERATOR_TRIGGERS.has(t.type)) continue;
     for (const f of t.filters ?? []) {
       if (DEPRECATED_TRIGGER_OPERATORS.has(f.operator)) {
@@ -227376,7 +227866,7 @@ function compile(ir, ctx) {
         ctx.warn(`custom_code '${t.name ?? t.id}': attributes.output is ${out === void 0 ? "missing" : "empty"} \u2014 the builder requires a successful "Run test" (POST /custom-code/run-test) and will show an error on this step until one is run in the UI`);
     }
   }
-  checkIfElseVocab(templates, ctx?.catalog, ctx);
+  enforceConditions(templates, ctx, frozenT);
   checkMergeTags(templates, ctx?.catalog, ctx);
   checkStepOutputRefs(templates, ctx);
   checkGoghlSyntax(templates, ctx);
@@ -227486,11 +227976,11 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = /* @__PURE__ *
   const frozen = {};
   const reasons = /* @__PURE__ */ new Map();
   const owner = /* @__PURE__ */ new Map();
-  const reached = /* @__PURE__ */ new Set();
+  const reached2 = /* @__PURE__ */ new Set();
   const reachedLog = [];
   const markOwned = (id, by) => {
-    if (!reached.has(id)) reachedLog.push(id);
-    reached.add(id);
+    if (!reached2.has(id)) reachedLog.push(id);
+    reached2.add(id);
     owner.set(id, by);
   };
   const slot2 = (t) => {
@@ -227513,7 +228003,7 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = /* @__PURE__ *
     if (t.type === "loop") {
       const stop = loopExit(t);
       let c = typeof t.next === "string" && t.next !== stop ? byId.get(t.next) : null;
-      while (c && c.id !== stop && !reached.has(c.id)) {
+      while (c && c.id !== stop && !reached2.has(c.id)) {
         subtree(c, by, out);
         if (Array.isArray(c.next)) break;
         c = typeof c.next === "string" ? byId.get(c.next) : null;
@@ -227523,11 +228013,11 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = /* @__PURE__ *
     if (!Array.isArray(t.next)) return;
     for (const lid of t.next) {
       const lane2 = byId.get(lid);
-      if (!lane2 || reached.has(lid)) continue;
+      if (!lane2 || reached2.has(lid)) continue;
       out.push(lane2);
       markOwned(lid, by);
       let c = typeof lane2.next === "string" ? byId.get(lane2.next) : null;
-      while (c && !reached.has(c.id)) {
+      while (c && !reached2.has(c.id)) {
         subtree(c, by, out);
         if (Array.isArray(c.next)) break;
         c = typeof c.next === "string" ? byId.get(c.next) : null;
@@ -227535,16 +228025,16 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = /* @__PURE__ *
     }
   };
   const freezeNode = (t, why) => {
-    const list3 = [];
-    subtree(t, t.id, list3);
-    frozen[t.id] = list3;
+    const list5 = [];
+    subtree(t, t.id, list5);
+    frozen[t.id] = list5;
     reasons.set(t.id, why);
     return { ref: t.id, kind: "stored", name: t.name };
   };
   const chain = (startId) => {
     const out = [];
     let c = startId ? byId.get(startId) : null;
-    while (c && !reached.has(c.id)) {
+    while (c && !reached2.has(c.id)) {
       out.push(liftNode(c));
       if (Array.isArray(c.next)) break;
       c = after(c);
@@ -227571,7 +228061,7 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = /* @__PURE__ *
     } catch (e) {
       if (!(e instanceof Lossy)) throw e;
       for (const id of reachedLog.splice(mark)) {
-        reached.delete(id);
+        reached2.delete(id);
         owner.delete(id);
         delete frozen[id];
         reasons.delete(id);
@@ -227597,7 +228087,7 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = /* @__PURE__ *
       const exit = loopExit(t);
       const body2 = [];
       let c = typeof t.next === "string" && t.next !== exit ? byId.get(t.next) : null;
-      while (c && c.id !== exit && !reached.has(c.id)) {
+      while (c && c.id !== exit && !reached2.has(c.id)) {
         if (c.parentContainerId !== t.id) lossy(`body step '${c.name}' is not tagged with its loop`);
         body2.push(liftNode(c));
         if (Array.isArray(c.next)) break;
@@ -227841,7 +228331,7 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = /* @__PURE__ *
   const candidates = T.filter((t) => t.type !== "transition" && !BRANCH_NODE_TYPES.has(t.nodeType) && !inbound.has(t.id) && t.parent == null);
   const root = candidates.find((t) => t.parentKey == null) ?? candidates[0] ?? null;
   const graph = root ? chain(root.id) : [];
-  const detached = T.filter((t) => !reached.has(t.id));
+  const detached = T.filter((t) => !reached2.has(t.id));
   return { graph, slots, frozen, reasons, owner, detached };
 }
 function liftTriggers(triggers) {
@@ -227880,6 +228370,8 @@ function liftWorkflow({ doc, triggers = [], stickyNotes = [] }, { catalog, marke
   const settings = liftSettings(doc ?? {}, refusals);
   const warnings = [];
   const baseCtx = {
+    // A stored condition that can never be true is still read as it is. The build of the lifted spec names it (condition-check.mjs).
+    skipConditionCheck: true,
     loc: doc?.locationId ?? "LOC",
     cid: doc?.companyId ?? "CID",
     uid: doc?.updatedBy ?? "LIFT",
@@ -228614,11 +229106,11 @@ async function listWorkflowsComplete({ auditGateway, input } = {}) {
       capturedAt: response.capturedAt
     });
     if (capturedAt === null && typeof response.capturedAt === "string") capturedAt = response.capturedAt;
-    const identity = response.identity;
-    if (identity && typeof identity === "object") {
-      if (typeof identity.bindingMethod === "string") bindingMethods.add(identity.bindingMethod);
-      for (const conflict of identity.conflicts ?? []) conflicts.push({ capabilityId: "workflow_roster_list", ...conflict });
-      if (identity.inspectionCapped || identity.depthCapped || (identity.unreadable ?? []).length > 0) {
+    const identity2 = response.identity;
+    if (identity2 && typeof identity2 === "object") {
+      if (typeof identity2.bindingMethod === "string") bindingMethods.add(identity2.bindingMethod);
+      for (const conflict of identity2.conflicts ?? []) conflicts.push({ capabilityId: "workflow_roster_list", ...conflict });
+      if (identity2.inspectionCapped || identity2.depthCapped || (identity2.unreadable ?? []).length > 0) {
         identityIncomplete2 = true;
       }
     }
@@ -228997,11 +229489,11 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
       capturedAt: response.capturedAt
     });
     if (capturedAt === null && typeof response.capturedAt === "string") capturedAt = response.capturedAt;
-    const identity = response.identity;
-    if (identity && typeof identity === "object") {
-      if (typeof identity.bindingMethod === "string") bindingMethods.add(identity.bindingMethod);
-      for (const conflict of identity.conflicts ?? []) conflicts.push({ capabilityId, ...conflict });
-      if (identity.inspectionCapped || identity.depthCapped || (identity.unreadable ?? []).length > 0) {
+    const identity2 = response.identity;
+    if (identity2 && typeof identity2 === "object") {
+      if (typeof identity2.bindingMethod === "string") bindingMethods.add(identity2.bindingMethod);
+      for (const conflict of identity2.conflicts ?? []) conflicts.push({ capabilityId, ...conflict });
+      if (identity2.inspectionCapped || identity2.depthCapped || (identity2.unreadable ?? []).length > 0) {
         identityIncomplete2 = true;
       }
     }
@@ -229556,12 +230048,12 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
     }
   }
   async function outbound(name, surface, component) {
-    const ids = surface.outboundCapabilityIds;
+    const ids2 = surface.outboundCapabilityIds;
     const discoveredAgentIds = {
       [surface.discoveryCapabilityId]: component.items.filter((item) => item.id !== null).map((item) => item.id)
     };
     const readHalf = async (item, half) => {
-      const capabilityId = ids[half];
+      const capabilityId = ids2[half];
       let response;
       try {
         response = await read(name, capabilityId, {
@@ -229666,13 +230158,13 @@ var filterKey = (o) => createHash8("sha256").update(JSON.stringify([
   o.sort ?? null
 ])).digest("hex").slice(0, 12);
 function searchWorkflowRoster(rows2, opts = {}) {
-  const { folderId, statuses, updatedAfter, updatedBefore, updatedBy, ids, sort, limit, cursor } = opts;
+  const { folderId, statuses, updatedAfter, updatedBefore, updatedBy, ids: ids2, sort, limit, cursor } = opts;
   if (statuses?.some((s) => !ROSTER_STATUS_VALUES.includes(s))) throw new Error(`statuses must be from ${ROSTER_STATUS_VALUES.join(", ")}`);
   if (sort?.field !== void 0 && !SEARCH_SORT_FIELDS.includes(sort.field)) throw new Error(`sort field must be one of ${SEARCH_SORT_FIELDS.join(", ")}`);
   if (sort?.direction !== void 0 && !["asc", "desc"].includes(sort.direction)) throw new Error("sort direction must be asc or desc");
   const after = updatedAfter !== void 0 ? time3(updatedAfter, "updatedAfter") : null;
   const before = updatedBefore !== void 0 ? time3(updatedBefore, "updatedBefore") : null;
-  const want = ids?.length ? new Set(ids) : null;
+  const want = ids2?.length ? new Set(ids2) : null;
   const wantStatus = statuses?.length ? new Set(statuses) : null;
   let out = rows2.filter((w) => {
     if (folderId !== void 0 && (folderId === "root" ? w.parentId != null : w.parentId !== folderId)) return false;
@@ -229759,11 +230251,11 @@ var trigKey = (t) => JSON.stringify({ type: t?.type, name: t?.name ?? null, cond
 function diffVersion(current, version2, currentTriggers = []) {
   const cur = new Map((current?.workflowData?.templates ?? current?.templates ?? []).map((t) => [t.id, t]));
   const ver = new Map((version2?.workflowData?.templates ?? []).map((t) => [t.id, t]));
-  const line = (t) => ({ id: t.id, type: t.type, name: t.name ?? null });
+  const line2 = (t) => ({ id: t.id, type: t.type, name: t.name ?? null });
   const steps = {
-    added: [...ver.values()].filter((t) => !cur.has(t.id)).map(line),
-    removed: [...cur.values()].filter((t) => !ver.has(t.id)).map(line),
-    changed: [...ver.values()].filter((t) => cur.has(t.id) && stepKey(cur.get(t.id)) !== stepKey(t)).map(line)
+    added: [...ver.values()].filter((t) => !cur.has(t.id)).map(line2),
+    removed: [...cur.values()].filter((t) => !ver.has(t.id)).map(line2),
+    changed: [...ver.values()].filter((t) => cur.has(t.id) && stepKey(cur.get(t.id)) !== stepKey(t)).map(line2)
   };
   const vt = version2?.triggersData ?? [];
   const triggers = {
@@ -230001,35 +230493,35 @@ var NOTE_KEYS2 = /* @__PURE__ */ new Set(["content", "color", "x", "y", "width",
 var escapeHtml = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 var looksLikeHtml = (t) => /^\s*<[a-z!]/i.test(t);
 function normalizeStickyNote(note, { partial: partial2 = false, skipStickyCheck = false } = {}) {
-  const refuse3 = (msg) => {
+  const refuse4 = (msg) => {
     if (!skipStickyCheck) throw new IRError("STICKY_NOTE", msg);
   };
   if (!note || typeof note !== "object" || Array.isArray(note)) {
-    refuse3(`a sticky note must be an object {content, color?, x?, y?, width?, height?}`);
+    refuse4(`a sticky note must be an object {content, color?, x?, y?, width?, height?}`);
     return {};
   }
   const unknown2 = Object.keys(note).filter((k) => !NOTE_KEYS2.has(k));
-  if (unknown2.length) refuse3(`sticky note has unknown key(s) [${unknown2.join(", ")}] \u2014 known: content, color, x, y, width, height`);
+  if (unknown2.length) refuse4(`sticky note has unknown key(s) [${unknown2.join(", ")}] \u2014 known: content, color, x, y, width, height`);
   const out = {};
   if (note.content !== void 0 || !partial2) {
-    if (typeof note.content !== "string") refuse3(`sticky note 'content' must be a string (plain text is wrapped in <p>\u2026</p>; HTML is kept as-is)`);
+    if (typeof note.content !== "string") refuse4(`sticky note 'content' must be a string (plain text is wrapped in <p>\u2026</p>; HTML is kept as-is)`);
     const raw = typeof note.content === "string" ? note.content : "";
     out.content = raw === "" ? "" : looksLikeHtml(raw) ? raw : `<p>${escapeHtml(raw)}</p>`;
-    if (out.content.length > STICKY_MAX_CONTENT) refuse3(`sticky note content is ${out.content.length} chars; the editor caps it at ${STICKY_MAX_CONTENT}`);
+    if (out.content.length > STICKY_MAX_CONTENT) refuse4(`sticky note content is ${out.content.length} chars; the editor caps it at ${STICKY_MAX_CONTENT}`);
   }
   if (note.color !== void 0 || !partial2) {
     const c = note.color ?? STICKY_DEFAULTS.color;
-    if (!STICKY_COLORS.includes(c)) refuse3(`sticky note color '${c}' is not one of the 10 swatches: ${STICKY_COLORS.join(", ")}`);
+    if (!STICKY_COLORS.includes(c)) refuse4(`sticky note color '${c}' is not one of the 10 swatches: ${STICKY_COLORS.join(", ")}`);
     out.color = STICKY_COLORS.includes(c) ? c : STICKY_DEFAULTS.color;
   }
   const num2 = (k, def, min) => {
     const v = note[k] ?? (k === "x" ? note.positionX : k === "y" ? note.positionY : void 0);
     if (v === void 0) return partial2 ? void 0 : def;
     if (!Number.isFinite(v)) {
-      refuse3(`sticky note '${k}' must be a number (got ${JSON.stringify(v)})`);
+      refuse4(`sticky note '${k}' must be a number (got ${JSON.stringify(v)})`);
       return def;
     }
-    if (min !== void 0 && v < min) refuse3(`sticky note '${k}' ${v} is below the UI minimum ${min}`);
+    if (min !== void 0 && v < min) refuse4(`sticky note '${k}' ${v} is below the UI minimum ${min}`);
     return Math.round(v);
   };
   const x = num2("x", STICKY_DEFAULTS.x), y = num2("y", STICKY_DEFAULTS.y);
@@ -230555,8 +231047,8 @@ function lintOpportunityWrites(templates, { pipelines = null, lostReasons = null
         );
         continue;
       }
-      const list3 = known?.[r.filterField];
-      if (list3 && !list3.has(r.value)) {
+      const list5 = known?.[r.filterField];
+      if (list5 && !list5.has(r.value)) {
         push(
           "OPP_UNKNOWN_ID",
           "warning",
@@ -230722,9 +231214,9 @@ var STANDARD_CONTACT_FIELDS = /* @__PURE__ */ new Set([
 function buildResolvers(raw = {}) {
   const fromRegistry = registryResolvers(raw);
   const pipelines = raw.pipelines ?? [];
-  const byName = (list3, keyFns) => (q5) => {
+  const byName = (list5, keyFns) => (q5) => {
     const n = norm2(q5);
-    return (list3 ?? []).find((x) => keyFns.some((f) => norm2(f(x)) === n));
+    return (list5 ?? []).find((x) => keyFns.some((f) => norm2(f(x)) === n));
   };
   const pipeline = byName(pipelines, [(p2) => p2.name]);
   return {
@@ -230950,6 +231442,193 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 
+// ../skills/create-ghl-workflow/engine/graph-scope.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var nextIds = (t) => [].concat(t?.next ?? []).filter((id) => typeof id === "string" && id);
+function readTree(templates) {
+  const T = (templates ?? []).filter((t) => t && typeof t === "object");
+  const byId = new Map(T.map((t) => [t.id, t]));
+  const namedBy = /* @__PURE__ */ new Map();
+  for (const t of T) for (const n of nextIds(t)) if (!namedBy.has(n)) namedBy.set(n, t.id);
+  const scopes = /* @__PURE__ */ new Map();
+  const hooks = /* @__PURE__ */ new Map();
+  const add = (map2, above, id) => {
+    if (above != null) (map2.get(above) ?? map2.set(above, []).get(above)).push(id);
+  };
+  for (const t of T.slice(1)) {
+    if (!namedBy.has(t.id)) add(hooks, t.parentKey, t.id);
+    add(scopes, t.parent, t.id);
+  }
+  const scoped = (id) => scopes.get(id) ?? [];
+  return { T, byId, namedBy, scoped, chained: (id) => nextIds(byId.get(id)).filter((n) => byId.has(n)), hooked: (id) => hooks.get(id) ?? [], under: (id) => [...scoped(id), ...hooks.get(id) ?? []] };
+}
+function endOf(tree, loop) {
+  const stored = exitOf(tree.T, loop);
+  if (stored) return stored;
+  const { byId } = tree;
+  const kids = (id) => [...tree.chained(id), ...tree.hooked(id)];
+  const tagged = (id, seen2 = /* @__PURE__ */ new Set()) => !seen2.has(id) && (seen2.add(id), byId.get(id).parentContainerId === loop.id || kids(id).some((k) => tagged(k, seen2)));
+  const seen = /* @__PURE__ */ new Set();
+  const find = (id) => {
+    if (seen.has(id) || !byId.has(id)) return null;
+    seen.add(id);
+    if (!tagged(id)) {
+      const owner = containerOf(tree, id);
+      if (owner === id || byId.get(id).type !== "transition" || owner && byId.get(owner).parentContainerId !== loop.id) return owner;
+    }
+    for (const k of kids(id)) {
+      const end = find(k);
+      if (end) return end;
+    }
+    return null;
+  };
+  return typeof loop.next === "string" ? find(loop.next) : null;
+}
+function containerOf(tree, id) {
+  const seen = /* @__PURE__ */ new Set();
+  let at = id;
+  while (at && !seen.has(at) && isLeg(tree.byId.get(at))) {
+    seen.add(at);
+    const t = tree.byId.get(at);
+    at = tree.namedBy.get(at) ?? t.parentKey ?? t.parent ?? null;
+  }
+  return tree.byId.has(at) ? at : null;
+}
+var loopEnd = (templates, loop) => endOf(readTree(templates), loop);
+function withLoopEnds(templates) {
+  const missing = new Map(templates.filter((t) => t?.type === "loop" && !exitOf(templates, t)).map((t) => [t.id, loopEnd(templates, t)]).filter(([, end]) => end));
+  if (!missing.size) return { templates, settle: (after) => ({ templates: after, changed: [], unclear: [] }) };
+  const stored = new Map(templates.map((t) => [t.id, t]));
+  const seen = templates.map((t) => missing.has(t.id) ? { ...t, attributes: { ...t.attributes, exitNext: missing.get(t.id) } } : t);
+  const body2 = (T, id) => JSON.stringify([...insideOf(T, id)].filter((x) => T.some((t) => t.id === x)).sort().map((x) => [x, T.find((t) => t.id === x).next ?? null]));
+  const settle2 = (after) => {
+    const changed = [];
+    const unclear = [];
+    const out = after.map((t) => {
+      const end = missing.get(t.id);
+      if (!end) return t;
+      const notClear = stillInTheBody(templates, stored.get(t.id), end);
+      if (t.attributes.exitNext !== end) {
+        changed.push(t.id);
+        if (notClear && after.some((x) => x.id === end)) unclear.push({ loop: t, end: stored.get(end) });
+        return t;
+      }
+      const touched = [t.id, end].some((id) => body2(after, id) !== body2(seen, id));
+      if (touched && !notClear) {
+        changed.push(t.id);
+        return t;
+      }
+      if (touched) unclear.push({ loop: t, end: stored.get(end) });
+      const { exitNext, ...attributes } = t.attributes;
+      const was = stored.get(t.id).attributes;
+      return { ...t, attributes: was && "exitNext" in was ? { ...attributes, exitNext: was.exitNext } : attributes };
+    });
+    return { templates: out, changed, unclear };
+  };
+  return { templates: seen, settle: settle2 };
+}
+function stillInTheBody(templates, loop, end) {
+  const step = templates.find((t) => t.id === end);
+  return [...insideOf(templates, end)].some((id) => templates.find((t) => t.id === id).parentContainerId === loop.id) || (step.parent != null ? step.parent !== loop.parent : !templates.some((t) => isLeg(t) && t.parent != null) && templates.some((t) => isLeg(t) && t.next === end));
+}
+function loopsAround(templates, id, tree = readTree(templates)) {
+  const out = [];
+  for (const loop of tree.T.filter((t) => t.type === "loop" && t.id !== id)) {
+    const end = endOf(tree, loop);
+    const seen = new Set(end ? [end] : []);
+    const todo = nextIds(loop);
+    while (todo.length) {
+      const at = todo.pop();
+      if (seen.has(at)) continue;
+      seen.add(at);
+      todo.push(...tree.chained(at), ...tree.hooked(at));
+    }
+    if (id !== end && seen.has(id)) out.push({ loop, end });
+  }
+  return out;
+}
+function insideOf(templates, id) {
+  const tree = readTree(templates);
+  const walk4 = (starts, down, stop = /* @__PURE__ */ new Set()) => {
+    const seen = /* @__PURE__ */ new Set();
+    const todo = [...starts];
+    while (todo.length) {
+      const at = todo.pop();
+      if (seen.has(at) || stop.has(at) || !tree.byId.has(at)) continue;
+      seen.add(at);
+      const t = tree.byId.get(at);
+      todo.push(...tree.chained(at), ...down(at), ...t.type === "loop" ? [endOf(tree, t)] : []);
+    }
+    return seen;
+  };
+  const self = tree.byId.get(id);
+  const ends = [...loopsAround(templates, id, tree).map((l) => l.end), ...self?.type === "loop" ? [endOf(tree, self)] : []].filter(Boolean);
+  const behind = walk4(ends, tree.under, /* @__PURE__ */ new Set([id]));
+  return walk4([id], tree.scoped, behind);
+}
+function settleLoops(after, before, { created = [], moved = [] } = {}) {
+  if (!after.some((t) => t?.type === "loop")) return { templates: after, changed: [] };
+  const byId = new Map(after.map((t) => [t.id, t]));
+  const was = new Map(before.map((t) => [t.id, t]));
+  const changed = /* @__PURE__ */ new Set();
+  const put = (id, step) => {
+    byId.set(id, step);
+    changed.add(id);
+  };
+  for (const t of after) {
+    const gone = t.type === "loop" ? t.attributes?.exitNext : null;
+    if (typeof gone !== "string" || byId.has(gone) || !was.has(gone)) continue;
+    const { parentKey } = was.get(gone);
+    const heir = parentKey == null ? null : after.find((x) => x.parentKey === parentKey && !x.parentContainerId && was.get(x.id)?.parentKey !== parentKey)?.id;
+    put(t.id, { ...t, attributes: { ...t.attributes, exitNext: heir ?? null } });
+  }
+  for (const loop of before.filter((t) => t.type === "loop" && exitOf(before, t) && byId.has(t.id))) {
+    if (exitOf([...byId.values()], byId.get(loop.id))) continue;
+    for (const id of insideOf(before, loop.id)) if (id !== loop.id && byId.has(id) && !moved.includes(id) && byId.get(id).parentContainerId !== loop.id) put(id, { ...byId.get(id), parentContainerId: loop.id });
+  }
+  const open = [...created, ...moved].filter((id) => byId.has(id));
+  const had = new Map(open.map((id) => [id, byId.get(id).parentContainerId]));
+  for (const id of open) {
+    const { parentContainerId, ...rest } = byId.get(id);
+    byId.set(id, rest);
+  }
+  const exits = new Set([...byId.values()].filter((t) => t.type === "loop").map((t) => t.attributes?.exitNext));
+  const runsTo = (id, seen = /* @__PURE__ */ new Set()) => {
+    if (seen.has(id) || exits.has(id) || !byId.has(id)) return null;
+    seen.add(id);
+    const t = byId.get(id);
+    if (t.type === "loop") return null;
+    return t.parentContainerId ?? (open.includes(id) ? nextIds(t).map((n) => runsTo(n, seen)).find(Boolean) ?? null : null);
+  };
+  for (const id of open) {
+    const loop = runsTo(id);
+    if (loop) byId.set(id, { ...byId.get(id), parentContainerId: loop });
+  }
+  for (let more = true; more; ) {
+    more = false;
+    const loopOf = makeLoopOf([...byId.values()]);
+    for (const id of open) {
+      if (byId.get(id).parentContainerId) continue;
+      const loop = loopOf(byId.get(id));
+      if (loop) {
+        byId.set(id, { ...byId.get(id), parentContainerId: loop });
+        more = true;
+      }
+    }
+  }
+  for (const id of open.filter((x) => !byId.get(x).parentContainerId)) {
+    const around = loopsAround([...byId.values()], id).find(({ loop, end }) => end && loop.attributes.exitNext === end);
+    if (around) byId.set(id, { ...byId.get(id), parentContainerId: around.loop.id });
+  }
+  for (const id of open) if (byId.get(id).parentContainerId !== had.get(id)) changed.add(id);
+  return changed.size ? { templates: after.map((t) => byId.get(t.id)), changed: [...changed] } : { templates: after, changed: [] };
+}
+
 // ../skills/create-ghl-workflow/engine/template-normalize.mjs
 init_define_BUILDER_VALIDATORS();
 init_define_CONTACT_FILTER_FIELDS();
@@ -231008,9 +231687,9 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var isRootish = (t) => t && (t.parentKey === null || t.parentKey === void 0) && (t.parent === null || t.parent === void 0);
 function lintEntryStep(templates) {
-  const list3 = Array.isArray(templates) ? templates.filter(Boolean) : [];
-  if (!list3.length) return [];
-  const roots = list3.filter(isRootish);
+  const list5 = Array.isArray(templates) ? templates.filter(Boolean) : [];
+  if (!list5.length) return [];
+  const roots = list5.filter(isRootish);
   if (!roots.length) {
     return [{
       code: "ENTRY_MISSING",
@@ -231030,7 +231709,7 @@ function lintEntryStep(templates) {
       msg: `${roots.length} steps have no parentKey (${roots.map((r) => `'${r.name ?? r.id}'`).join(", ")}) \u2014 the builder picks one to draw and the runtime starts at templates[0]; they need not be the same step.`
     });
   }
-  const first = list3[0];
+  const first = list5[0];
   const entry = roots[0];
   if (!isRootish(first)) {
     out.push({
@@ -231038,7 +231717,7 @@ function lintEntryStep(templates) {
       severity: "error",
       stepId: entry.id,
       name: entry.name ?? entry.id,
-      msg: `the entry step '${entry.name ?? entry.id}' is at array index ${list3.indexOf(entry)}, but the runtime enters at templates[0], which is '${first.name ?? first.id}' (${first.type}). Everything before the entry in the array is skipped \u2014 proven live 2026-08-29. Move the entry step to index 0.`
+      msg: `the entry step '${entry.name ?? entry.id}' is at array index ${list5.indexOf(entry)}, but the runtime enters at templates[0], which is '${first.name ?? first.id}' (${first.type}). Everything before the entry in the array is skipped \u2014 proven live 2026-08-29. Move the entry step to index 0.`
     });
   }
   return out;
@@ -231047,17 +231726,20 @@ function lintEntryStep(templates) {
 // ../skills/create-ghl-workflow/engine/edit.mjs
 function rootTail(templates) {
   const byId = new Map(templates.map((t) => [t.id, t]));
-  let cur = templates.find((t) => t.parentKey === null || t.parentKey === void 0);
-  if (!cur) return templates[templates.length - 1] ?? null;
+  let cur = templates[0] ?? null;
   const seen = /* @__PURE__ */ new Set();
-  while (cur && typeof cur.next === "string" && byId.has(cur.next) && !seen.has(cur.id)) {
+  const nextOf = (t) => t.type === "loop" ? exitOf(templates, t) : t.next;
+  while (cur && typeof nextOf(cur) === "string" && byId.has(nextOf(cur)) && !seen.has(cur.id)) {
     seen.add(cur.id);
-    cur = byId.get(cur.next);
+    cur = byId.get(nextOf(cur));
   }
   return cur;
 }
+var terminalAtTheEnd = (templates, tail) => `appendStep: the workflow's last step '${tail.name ?? tail.id}' is a container and is terminal in its scope: nothing follows it. Put the step at the end of one of its branches: {"op":"appendToBranch","containerId":"${tail.id}","branch":"<name>","step":{\u2026}}${nextIds(tail).length ? ` (branches: ${nextIds(tail).map((id) => `'${templates.find((t) => t.id === id)?.name ?? id}'`).join(", ")})` : ""}.`;
 function appendStep(templates, newStep) {
   const tail = rootTail(templates);
+  if (tail?.type === "loop") return insertAfter(templates, newStep, tail.id);
+  if (tail && Array.isArray(tail.next)) throw new Error(terminalAtTheEnd(templates, tail));
   const step = { ...newStep, next: null, parentKey: tail ? tail.id : null, order: templates.length };
   const out = templates.map((t) => tail && t.id === tail.id ? { ...t, next: step.id } : t);
   out.push(step);
@@ -231070,16 +231752,17 @@ function requireStep(templates, stepId, op) {
 }
 function deleteStep(templates, stepId) {
   const victim = requireStep(templates, stepId, "deleteStep");
-  const holders = templates.filter((t) => t.id !== stepId && stepRefsOf(t).some((r) => r.id === stepId));
-  if (holders.length)
-    throw new Error(`deleteStep: '${victim.name ?? stepId}' is still referenced by ` + holders.map((h) => `'${h.name ?? h.id}' (${h.type})`).join(", ") + ` \u2014 repoint or delete the referencing step(s) first (GHL would render a broken link and report 0 errors).`);
+  if (isLeg(victim)) throw new Error(`deleteStep: '${victim.name ?? stepId}' is a branch, not a step. ${branchHint(templates, victim, "deleteBranch")}`);
+  if (nextIds(victim).length && Array.isArray(victim.next))
+    throw new Error(`deleteStep: '${victim.name ?? stepId}' is a container with ${insideOf(templates, stepId).size - 1} step(s) and branches inside it. Use deleteContainer {containerId: '${stepId}'} to delete all of it, or dissolveContainer {containerId: '${stepId}', keep: '<branch>'} to keep the steps of one branch.`);
+  refuseHolders(templates, /* @__PURE__ */ new Set([stepId]), `deleteStep: '${victim.name ?? stepId}' is`);
   if (victim.type === "loop") return deleteLoopWithBody(templates, victim);
   const pred = templates.find((t) => t.next === stepId);
-  const newParent = pred ? pred.id : null;
+  const newParent = pred ? pred.id : behindLoop(templates, victim);
   const modified = new Set(pred ? [pred.id] : []);
   const out = templates.filter((t) => t.id !== stepId).map((t) => {
     let n = t;
-    if (pred && n.id === pred.id) n = { ...n, next: victim.next ?? null };
+    if (pred && n.id === pred.id) n = { ...n, next: Array.isArray(victim.next) ? null : victim.next ?? null };
     if (n.parentKey === stepId) {
       n = { ...n, parentKey: newParent };
       modified.add(n.id);
@@ -231092,20 +231775,60 @@ function deleteStep(templates, stepId) {
   }
   return { templates: out, diff: { createdSteps: [], modifiedSteps: [...modified], deletedSteps: [stepId] } };
 }
-function deleteLoopWithBody(templates, loop) {
-  const cont = typeof loop.attributes?.exitNext === "string" ? loop.attributes.exitNext : null;
-  const body2 = new Set(templates.filter((t) => t.parentContainerId === loop.id).map((t) => t.id));
-  const removed = /* @__PURE__ */ new Set([loop.id, ...body2]);
+var behindLoop = (templates, step) => templates.some((t) => t.type === "loop" && t.attributes?.exitNext === step.id) ? step.parentKey ?? null : null;
+function branchHint(templates, leg, op) {
+  const container = templates.find((t) => nextIds(t).includes(leg.id));
+  return `Use ${op} {containerId: '${container?.id ?? leg.parent}', branch: '${leg.name ?? leg.id}'}.`;
+}
+function refuseHolders(templates, removed, label3) {
   const holders = templates.filter((t) => !removed.has(t.id) && stepRefsOf(t).some((r) => removed.has(r.id)));
   if (holders.length)
-    throw new Error(`deleteStep: the loop '${loop.name ?? loop.id}' and its body are still referenced by ` + holders.map((h) => `'${h.name ?? h.id}' (${h.type})`).join(", ") + " \u2014 repoint or delete the referencing step(s) first.");
+    throw new Error(`${label3} still referenced by ${holders.map((h) => `'${h.name ?? h.id}' (${h.type})`).join(", ")} \u2014 first point ${holders.length === 1 ? "it" : "them"} at a step that stays (GHL would render a broken link and report 0 errors)${holders.some((h) => h.type === "goto") ? `: a goto with {"op":"modifyStep","stepId":"${holders.find((h) => h.type === "goto").id}","attrPatch":{"targetNodeId":"<step id>"}}, which can be in the same edit` : ""}. If no step fits, ask the user what that step must do then.`);
+}
+function mendLoopEnds(templates, around, removed) {
+  const changed = /* @__PURE__ */ new Set();
+  let T = templates;
+  const put = (id, patch) => {
+    changed.add(id);
+    T = T.map((t) => t.id === id ? { ...t, ...patch } : t);
+  };
+  for (const { loop: { id: loopId }, end } of around) {
+    const loop = T.find((t) => t.id === loopId);
+    if (!loop || !end || !T.some((t) => t.id === end)) continue;
+    for (const t of T) if (t.parent != null && removed.has(t.parent)) {
+      const { parent, ...rest } = t;
+      changed.add(t.id);
+      T = T.map((x) => x.id !== t.id ? x : loop.parent != null ? { ...rest, parent: loop.parent } : rest);
+    }
+    if (T.some((t) => nextIds(t).includes(end))) continue;
+    const tail = bodyTailOf(T, T.find((t) => t.id === loopId));
+    const last = !tail ? loopId : Array.isArray(tail.next) ? null : tail.id;
+    if (last) put(last, { next: end });
+    put(end, { parentKey: last ?? loopId });
+  }
+  return { templates: T, changed: [...changed] };
+}
+function deleteLoopWithBody(templates, loop) {
+  const cont = exitOf(templates, loop);
+  const removed = insideOf(templates, loop.id);
+  refuseHolders(templates, removed, `deleteStep: the loop '${loop.name ?? loop.id}' and its body are`);
   const pred = templates.find((t) => !removed.has(t.id) && t.next === loop.id) ?? null;
   const modified = new Set(pred ? [pred.id] : []);
   const out = templates.filter((t) => !removed.has(t.id)).map((t) => {
     let n = t;
     if (pred && n.id === pred.id) n = { ...n, next: cont };
     if (cont && n.id === cont) {
-      n = { ...n, parentKey: pred ? pred.id : null };
+      n = { ...n, parentKey: pred ? pred.id : behindLoop(templates, loop) };
+      modified.add(n.id);
+    }
+    if (n.parentContainerId === loop.id) {
+      const { parentContainerId, ...rest } = n;
+      n = rest;
+      modified.add(n.id);
+    }
+    if (n.parent != null && removed.has(n.parent)) {
+      const { parent, ...rest } = n;
+      n = loop.parent != null ? { ...rest, parent: loop.parent } : rest;
       modified.add(n.id);
     }
     return n;
@@ -231117,11 +231840,11 @@ function deleteLoopWithBody(templates, loop) {
   return { templates: out, diff: { createdSteps: [], modifiedSteps: [...modified], deletedSteps: [...removed] } };
 }
 function danglingParentKeys(templates) {
-  const ids = new Set(templates.map((t) => t.id));
-  return templates.filter((t) => t.parentKey != null && !ids.has(t.parentKey)).map((t) => ({ id: t.id, name: t.name ?? null, parentKey: t.parentKey }));
+  const ids2 = new Set(templates.map((t) => t.id));
+  return templates.filter((t) => t.parentKey != null && !ids2.has(t.parentKey)).map((t) => ({ id: t.id, name: t.name ?? null, parentKey: t.parentKey }));
 }
 function repairParentKeys(templates) {
-  const ids = new Set(templates.map((t) => t.id));
+  const ids2 = new Set(templates.map((t) => t.id));
   const inbound = /* @__PURE__ */ new Map();
   for (const t of templates) {
     const nexts = Array.isArray(t.next) ? t.next : typeof t.next === "string" ? [t.next] : [];
@@ -231133,7 +231856,7 @@ function repairParentKeys(templates) {
   const modified = [];
   const ambiguous = [];
   const out = templates.map((t) => {
-    if (t.parentKey == null || ids.has(t.parentKey)) return t;
+    if (t.parentKey == null || ids2.has(t.parentKey)) return t;
     const ins = inbound.get(t.id) ?? [];
     if (ins.length > 1) {
       ambiguous.push({ id: t.id, name: t.name ?? null, inbound: ins });
@@ -231144,6 +231867,7 @@ function repairParentKeys(templates) {
   });
   return { templates: out, diff: { createdSteps: [], modifiedSteps: modified, deletedSteps: [] }, ambiguous };
 }
+var scopeOf = (anchor) => isLeg(anchor) ? anchor.id : anchor.parent ?? null;
 var emptyDiff = () => ({ createdSteps: [], modifiedSteps: [], deletedSteps: [] });
 function insertAfter(templates, newStep, afterId) {
   const anchor = requireStep(templates, afterId, "insertAfter");
@@ -231152,16 +231876,16 @@ function insertAfter(templates, newStep, afterId) {
   if (Array.isArray(anchor.next))
     throw new Error(`insertAfter: '${anchor.name ?? afterId}' is a container \u2014 it is terminal in its scope, and inserting after it would orphan its branches. Use appendToBranch with one of its branch ids instead.`);
   if (anchor.type === "loop") {
-    const cont = typeof anchor.attributes?.exitNext === "string" ? anchor.attributes.exitNext : null;
-    const byId = new Map(templates.map((t) => [t.id, t]));
-    let tail = null;
-    for (let cur = typeof anchor.next === "string" ? byId.get(anchor.next) : null; cur && cur.parentContainerId === anchor.id; cur = typeof cur.next === "string" ? byId.get(cur.next) : null) tail = cur;
+    const cont = exitOf(templates, anchor);
+    const last = bodyTailOf(templates, anchor);
+    const tail = last ? handsOver(templates, anchor) : null;
     const step2 = { ...newStep, next: cont, parentKey: tail ? tail.id : anchor.id, order: 0 };
     delete step2.parentContainerId;
     if (anchor.parent != null) step2.parent = anchor.parent;
+    else delete step2.parent;
     const modifiedLoop = /* @__PURE__ */ new Set([anchor.id]);
     const outLoop = templates.map((t) => {
-      if (t.id === afterId) return { ...t, attributes: { ...t.attributes, exitNext: step2.id } };
+      if (t.id === afterId) return { ...t, ...last ? {} : { next: step2.id }, attributes: { ...t.attributes, exitNext: step2.id } };
       if (cont && t.id === cont) {
         modifiedLoop.add(t.id);
         return { ...t, parentKey: step2.id };
@@ -231177,7 +231901,8 @@ function insertAfter(templates, newStep, afterId) {
   }
   const oldNext = typeof anchor.next === "string" ? anchor.next : null;
   const step = { ...newStep, next: oldNext, parentKey: anchor.id, order: 0 };
-  if (anchor.parent != null) step.parent = anchor.parent;
+  const scope = scopeOf(anchor);
+  if (scope != null) step.parent = scope;
   if (anchor.parentContainerId != null) step.parentContainerId = anchor.parentContainerId;
   const modified = /* @__PURE__ */ new Set([anchor.id]);
   const out = templates.map((t) => {
@@ -231200,9 +231925,15 @@ function assertPatchableFields(stepPatch, opLabel) {
     );
 }
 function mergeIfElseBranches(storedBranches, patchBranches) {
-  const byId = (list3, key) => new Map((Array.isArray(list3) ? list3 : []).filter((x) => x && x[key] != null).map((x) => [x[key], x]));
+  const byId = (list5, key) => new Map((Array.isArray(list5) ? list5 : []).filter((x) => x && x[key] != null).map((x) => [x[key], x]));
   const branches = byId(storedBranches, "id");
-  return patchBranches.map((pb) => {
+  const named = (row) => {
+    const hits = [...branches.values()].filter((b) => b.name === row.name);
+    if (hits.length === 1) return hits[0].id;
+    throw new IRError("BRANCH_ROW_ID", `modifyStep: the row '${row.name}' in branches has no id, and ${hits.length || "no"} branches of this step have that name. Give the row the id of its branch: ${[...branches.values()].map((b) => `'${b.name}' has "id": "${b.id}"`).join(", ")}. To add a branch use the op addBranch: a row here cannot.`);
+  };
+  return patchBranches.map((row) => {
+    const pb = row && row.id == null && row.name != null ? { ...row, id: named(row) } : row;
     const sb = branches.get(pb?.id);
     if (!pb || !Array.isArray(pb.segments)) return sb ? { ...sb, ...pb } : pb;
     const segments = byId(sb?.segments, "__segmentId");
@@ -231212,9 +231943,9 @@ function mergeIfElseBranches(storedBranches, patchBranches) {
       const conds = byId(ss?.conditions, "__conditionId");
       return { ...ss ?? {}, ...ps, conditions: ps.conditions.map((pc) => {
         const sc = conds.get(pc?.__conditionId);
-        const row = sc ? { ...sc, ...pc } : { nestedDropdownTypes: IFELSE_NESTED_DROPDOWN_TYPES, allowIsOperatorTypes: IFELSE_ALLOW_IS_OPERATOR_TYPES, ...pc };
-        if (VALUELESS_CONDITION_OPERATORS.has(row.conditionOperator)) delete row.conditionValue;
-        return row;
+        const row2 = sc ? { ...sc, ...pc } : { nestedDropdownTypes: IFELSE_NESTED_DROPDOWN_TYPES, allowIsOperatorTypes: IFELSE_ALLOW_IS_OPERATOR_TYPES, ...pc };
+        if (VALUELESS_CONDITION_OPERATORS.has(row2.conditionOperator)) delete row2.conditionValue;
+        return row2;
       }) };
     }) };
   });
@@ -231222,7 +231953,8 @@ function mergeIfElseBranches(storedBranches, patchBranches) {
 function modifyStep(templates, stepId, attrPatch, stepPatch, ctx) {
   const target = requireStep(templates, stepId, "modifyStep");
   assertPatchableFields(stepPatch, "modifyStep");
-  if (target.type === "if_else" && Array.isArray(attrPatch?.branches)) {
+  attrPatch = checkedFinderPatch(target, attrPatch);
+  if ((target.type === "if_else" || target.type === "router") && Array.isArray(attrPatch?.branches)) {
     attrPatch = { ...attrPatch, branches: mergeIfElseBranches(target.attributes?.branches, attrPatch.branches) };
   }
   const out = templates.map((t) => {
@@ -231241,6 +231973,7 @@ var RETYPE_CARRIED_FIELDS = ["parentContainerId", "comments"];
 var RETYPE_SAME_TYPE_FIELDS = ["stepIndex", "integrationAccountId"];
 function retypeStep(templates, stepId, compiledEntry) {
   const old = requireStep(templates, stepId, "retypeStep");
+  if (isLeg(old)) throw new Error(`retypeStep: '${old.name ?? stepId}' is a branch, not a step: it cannot become one. Name a step inside it, or the container.`);
   if (Array.isArray(old.next))
     throw new Error(`retypeStep: '${old.name ?? stepId}' is a container \u2014 its next[] is branch wiring, not content, and no retype can carry a branch set across types. Delete and rebuild it instead.`);
   const next = { ...compiledEntry };
@@ -231254,7 +231987,7 @@ function retypeStep(templates, stepId, compiledEntry) {
   const sameType = old.type === next.type;
   for (const k of RETYPE_SAME_TYPE_FIELDS) {
     if (sameType && old[k] !== void 0) next[k] = old[k];
-    else if (!sameType && k === "stepIndex") delete next.stepIndex;
+    else if (k === "stepIndex") delete next.stepIndex;
   }
   const drifted = RETYPE_PRESERVED_FIELDS.filter((k) => JSON.stringify(old[k] ?? null) !== JSON.stringify(next[k] ?? null));
   if (drifted.length)
@@ -231360,22 +232093,23 @@ function appendToBranch(templates, branchEntryId, newStep) {
 function appendToLoopBody(templates, loop, newStep) {
   if (newStep.type === "loop" || newStep.kind === "loop")
     throw new Error(`appendToBranch: a loop cannot sit inside the body of '${loop.name ?? loop.id}' \u2014 GHL refuses a nested loop (loop_unsupported_action_error).`);
-  const byId = new Map(templates.map((t) => [t.id, t]));
-  const cont = typeof loop.attributes?.exitNext === "string" ? loop.attributes.exitNext : null;
-  let tail = null;
-  for (let c = typeof loop.next === "string" && loop.next !== cont ? byId.get(loop.next) : null; c && c.id !== cont; ) {
-    tail = c;
-    if (Array.isArray(c.next)) break;
-    c = typeof c.next === "string" ? byId.get(c.next) : null;
-  }
+  const cont = exitOf(templates, loop);
+  const tail = openBodyTail(templates, loop);
   const step = { ...newStep, next: cont, parentKey: tail ? tail.id : loop.id, parentContainerId: loop.id, parent: loop.id, order: 0 };
   const out = templates.map((t) => {
     if (tail && t.id === tail.id) return { ...t, next: step.id };
     if (!tail && t.id === loop.id) return { ...t, next: step.id };
+    if (t.id === cont) return { ...t, parentKey: step.id };
     return t;
   });
   out.push(step);
-  return { templates: out, diff: { createdSteps: [step.id], modifiedSteps: [tail ? tail.id : loop.id], deletedSteps: [] } };
+  return { templates: out, diff: { createdSteps: [step.id], modifiedSteps: [tail ? tail.id : loop.id, ...cont ? [cont] : []], deletedSteps: [] } };
+}
+function openBodyTail(templates, loop) {
+  const tail = bodyTailOf(templates, loop);
+  if (tail && Array.isArray(tail.next))
+    throw new Error(`appendToBranch: the body of '${loop.name ?? loop.id}' ends in the container '${tail.name ?? tail.id}', which is terminal in its scope. Append to one of ITS branches instead.`);
+  return tail;
 }
 function scopeChain(byId, startId) {
   const out = [];
@@ -231385,15 +232119,23 @@ function scopeChain(byId, startId) {
     seen.add(cur.id);
     out.push(cur);
     if (Array.isArray(cur.next)) break;
-    cur = typeof cur.next === "string" ? byId.get(cur.next) : null;
+    const next = cur.type === "loop" ? cur.attributes?.exitNext : cur.next;
+    cur = typeof next === "string" ? byId.get(next) : null;
   }
   return out;
 }
+function laneOf(templates, startId) {
+  const chain = scopeChain(new Map(templates.map((t) => [t.id, t])), startId);
+  const own = new Set(chain.map((n) => n.id));
+  const loopOf = new Map(templates.filter((t) => t.type === "loop" && !own.has(t.id)).map((t) => [t.attributes?.exitNext, t]));
+  const at = chain.findIndex((n) => loopOf.has(n.id));
+  return at === -1 ? { steps: chain, behind: null, loop: null } : { steps: chain.slice(0, at), behind: chain[at], loop: loopOf.get(chain[at].id) };
+}
 function branchTargets(entry, templates) {
-  const ids = Array.isArray(entry.next) ? entry.next : [];
+  const ids2 = Array.isArray(entry.next) ? entry.next : [];
   const trs = entry.attributes?.transitions ?? [];
   const byId = new Map(templates.map((t) => [t.id, t]));
-  return ids.map((id, i) => {
+  return ids2.map((id, i) => {
     const node = byId.get(id);
     const tr = trs.find((t) => t.id === id) ?? trs[i];
     return { id, name: node?.name ?? tr?.name ?? null, key: tr?.meta?.__branchKey__ ?? null, nodeType: node?.nodeType ?? null };
@@ -231413,16 +232155,16 @@ function resolveBranchTarget(entry, templates, attachTailTo, opLabel = "insertAf
     return resolveBranchTarget(entry, templates, attachTailTo.branch, opLabel);
   }
   const targets = branchTargets(entry, templates);
-  const list3 = () => targets.map((t) => `'${t.name}'`).join(", ");
+  const list5 = () => targets.map((t) => `'${t.name}'`).join(", ");
   if (!targets.length) throw new Error(`${opLabel}: '${entry.type}' compiled with no branches to attach the following steps to`);
   if (attachTailTo == null) {
     if (targets.length === 1) return targets[0];
     throw new Error(
-      `${opLabel}: '${entry.type}' has ${targets.length} branches and there are steps after '${entry.name ?? entry.id}' that must land on ONE of them \u2014 pass attachTailTo (options: ${list3()}). For find_opportunity that is almost always 'Opportunity Found'.`
+      `${opLabel}: '${entry.type}' has ${targets.length} branches and there are steps after '${entry.name ?? entry.id}' that must land on ONE of them \u2014 pass attachTailTo (options: ${list5()}). For find_opportunity that is almost always 'Opportunity Found'.`
     );
   }
   const hits = targets.filter((t) => t.id === attachTailTo || t.key === attachTailTo || t.name === attachTailTo);
-  if (!hits.length) throw new Error(`${opLabel}: no branch '${attachTailTo}' on '${entry.type}' (options: ${list3()})`);
+  if (!hits.length) throw new Error(`${opLabel}: no branch '${attachTailTo}' on '${entry.type}' (options: ${list5()})`);
   if (hits.length > 1) throw new Error(`${opLabel}: '${attachTailTo}' matches ${hits.length} branches on '${entry.type}' \u2014 pass an explicit branch id (${hits.map((h) => h.id).join(", ")})`);
   return hits[0];
 }
@@ -231436,13 +232178,24 @@ function reScopeTailOntoBranch(templates, branchEntryId, tailId, modified) {
       `insertAfter: branch '${branchEntry.name ?? branchEntryId}' already ends in the container '${last.name ?? last.id}', which is terminal in its scope \u2014 the following steps cannot chain after it. Attach them to a branch of that inner container instead.`
     );
   const patch = /* @__PURE__ */ new Map();
-  const anchorId = last ? last.id : branchEntryId;
-  patch.set(anchorId, { next: tailId });
+  let anchorId = last ? last.id : branchEntryId;
+  if (last?.type === "loop") {
+    const end = bodyTailOf(templates, last);
+    patch.set(last.id, { ...end ? {} : { next: tailId }, attributes: { ...last.attributes, exitNext: tailId } });
+    if (end && !Array.isArray(end.next)) {
+      anchorId = end.id;
+      patch.set(end.id, { next: tailId });
+    }
+    modified.add(last.id);
+  } else patch.set(anchorId, { next: tailId });
   modified.add(anchorId);
   let order = existing.length;
-  scopeChain(byId, tailId).forEach((n, i) => {
-    const p2 = { ...patch.get(n.id) ?? {}, parent: branchEntryId, order: order++ };
+  const chain = scopeChain(byId, tailId);
+  const from = laneOf(templates, tailId).steps.length;
+  chain.forEach((n, i) => {
+    const p2 = { ...patch.get(n.id) ?? {}, ...i < from ? { parent: branchEntryId, order: order++ } : {} };
     if (i === 0) p2.parentKey = anchorId;
+    if (!Object.keys(p2).length) return;
     patch.set(n.id, p2);
     modified.add(n.id);
   });
@@ -231458,22 +232211,47 @@ function spliceSubgraph(templates, sub, anchorId, position, prepend = false) {
 }
 function insertSubgraphAfter(templates, sub, afterId, attachTailTo) {
   const anchor = requireStep(templates, afterId, "insertAfter");
+  if (anchor.type === "loop") return insertSubgraphAfterLoop(templates, sub, anchor, attachTailTo);
   if (Array.isArray(anchor.next))
     throw new Error(`insertAfter: '${anchor.name ?? afterId}' is a container \u2014 it is terminal in its scope. Use appendToBranch with one of its branch ids instead.`);
+  return spliceAt(templates, sub, anchor, attachTailTo, scopeOf(anchor));
+}
+function spliceAt(templates, sub, anchor, attachTailTo, parent) {
   const tailId = typeof anchor.next === "string" ? anchor.next : null;
-  const { out, entry, created } = spliceSubgraph(templates, sub, afterId, {
-    parentKey: afterId,
+  const { out, entry, created } = spliceSubgraph(templates, sub, anchor.id, {
+    parentKey: anchor.id,
     order: (anchor.order ?? 0) + 1,
-    parent: anchor.parent ?? null
+    parent
   });
-  const modified = /* @__PURE__ */ new Set([afterId]);
+  const modified = /* @__PURE__ */ new Set([anchor.id]);
   const templatesOut = tailId ? reScopeTailOntoBranch(out, resolveBranchTarget(entry, out, attachTailTo, "insertAfter").id, tailId, modified) : out;
   return { templates: templatesOut, diff: { createdSteps: created, modifiedSteps: [...modified], deletedSteps: [] } };
+}
+function insertSubgraphAfterLoop(templates, sub, loop, attachTailTo) {
+  const cont = exitOf(templates, loop);
+  const last = bodyTailOf(templates, loop);
+  const tail = last ? handsOver(templates, loop) : null;
+  const { out, entry, created } = spliceSubgraph(templates, sub, last ? tail?.id ?? null : loop.id, {
+    parentKey: tail?.id ?? loop.id,
+    order: (loop.order ?? 0) + 1,
+    parent: loop.parent ?? null
+  });
+  const linked = out.map((t) => t.id === loop.id ? { ...t, attributes: { ...t.attributes, exitNext: entry.id } } : t);
+  const modified = /* @__PURE__ */ new Set([loop.id, ...tail ? [tail.id] : []]);
+  const templatesOut = cont ? reScopeTailOntoBranch(linked, resolveBranchTarget(entry, linked, attachTailTo, "insertAfter").id, cont, modified) : linked;
+  return { templates: templatesOut, diff: { createdSteps: created, modifiedSteps: [...modified], deletedSteps: [] } };
+}
+function appendSubgraphToLoopBody(templates, loop, sub) {
+  const cont = exitOf(templates, loop);
+  const tail = openBodyTail(templates, loop);
+  const { out, created } = spliceSubgraph(templates, sub, tail?.id ?? loop.id, { parentKey: tail?.id ?? loop.id, order: 0, parent: loop.id });
+  return { templates: out.map((t) => t.id === cont ? { ...t, parentKey: loop.id } : t), diff: { createdSteps: created, modifiedSteps: [tail?.id ?? loop.id, ...cont ? [cont] : []], deletedSteps: [] } };
 }
 function appendSubgraph(templates, sub) {
   const tail = rootTail(templates);
   if (tail && Array.isArray(tail.next))
-    throw new Error(`appendStep: the workflow's last step '${tail.name ?? tail.id}' is a container and is terminal in its scope. Use appendToBranch with one of its branch ids instead.`);
+    throw new Error(terminalAtTheEnd(templates, tail));
+  if (tail?.type === "loop") return insertSubgraphAfterLoop(templates, sub, tail);
   const { out, created } = spliceSubgraph(templates, sub, tail?.id ?? null, {
     parentKey: tail ? tail.id : null,
     order: tail ? (tail.order ?? 0) + 1 : 0,
@@ -231483,18 +232261,25 @@ function appendSubgraph(templates, sub) {
 }
 function appendSubgraphToBranch(templates, branchEntryId, sub) {
   const branchEntry = requireStep(templates, branchEntryId, "appendToBranch");
-  const byId = new Map(templates.map((t) => [t.id, t]));
-  const existing = scopeChain(byId, typeof branchEntry.next === "string" ? branchEntry.next : null);
+  if (branchEntry.type === "loop") return appendSubgraphToLoopBody(templates, branchEntry, sub);
+  if (!isLeg(branchEntry)) {
+    const name = `'${branchEntry.name ?? branchEntryId}'`;
+    throw new Error(Array.isArray(branchEntry.next) ? `appendToBranch: ${name} is the container, not a branch of it. Use {containerId: '${branchEntryId}', branch: '<name>'} (branches: ${branchTargets(branchEntry, templates).map((t) => `'${t.name}'`).join(", ")}).` : `appendToBranch: ${name} is a step, not a branch. To put a step after it use insertAfter {afterId: '${branchEntryId}'}.`);
+  }
+  const { steps: existing, behind, loop } = laneOf(templates, typeof branchEntry.next === "string" ? branchEntry.next : null);
   const last = existing[existing.length - 1] ?? null;
   if (last && Array.isArray(last.next))
     throw new Error(`appendToBranch: branch '${branchEntry.name ?? branchEntryId}' already ends in the container '${last.name ?? last.id}', which is terminal in its scope. Append to one of ITS branches instead.`);
+  if (last?.type === "loop") return insertSubgraphAfterLoop(templates, sub, last);
   const anchorId = last ? last.id : branchEntryId;
-  const { out, created } = spliceSubgraph(templates, sub, anchorId, {
+  const { out, entry, created } = spliceSubgraph(templates, sub, anchorId, {
     parent: branchEntryId,
     parentKey: anchorId,
     order: existing.length
   });
-  return { templates: out, diff: { createdSteps: created, modifiedSteps: [anchorId], deletedSteps: [] } };
+  const runsOn = !Array.isArray(entry.next);
+  const linked = !behind ? out : out.map((t) => t.id === behind.id ? { ...t, parentKey: runsOn ? entry.id : loop.id } : t.id === entry.id && runsOn ? { ...t, next: behind.id } : t);
+  return { templates: linked, diff: { createdSteps: created, modifiedSteps: [anchorId, ...behind ? [behind.id] : []], deletedSteps: [] } };
 }
 function inboundOf(templates, id) {
   const viaBranch = templates.find((t) => Array.isArray(t.next) && t.next.includes(id));
@@ -231504,6 +232289,7 @@ function inboundOf(templates, id) {
 function rootHead(templates) {
   return templates.find((t) => (t.parentKey === null || t.parentKey === void 0) && t.parent == null) ?? null;
 }
+var loopThatEndsAt = (templates, id) => templates.find((t) => t.type === "loop" && exitOf(templates, t) === id) ?? null;
 function refuseBranchEntry(entry, beforeId, opLabel) {
   throw new Error(
     `${opLabel}: '${entry.name ?? beforeId}' is a BRANCH ENTRY of '${entry.name ?? ""}' \u2014 its position is structural (the container's next[] is the branch wiring, not a chain), so nothing can be spliced in front of it. Use appendToBranch to add steps INSIDE the branch instead.`
@@ -231535,6 +232321,15 @@ function insertBefore(templates, newStep, beforeId) {
   const target = requireStep(templates, beforeId, "insertBefore");
   const { pred, viaBranchArray } = inboundOf(templates, beforeId);
   if (viaBranchArray) refuseBranchEntry(target, beforeId, "insertBefore");
+  const ends = loopThatEndsAt(templates, beforeId);
+  if (ends) return insertAfter(templates, newStep, ends.id);
+  if (pred?.type === "loop") {
+    if (newStep.type === "loop" || newStep.kind === "loop")
+      throw new Error(`insertBefore: a loop cannot sit inside a loop body \u2014 '${target.name ?? beforeId}' is in a loop, and GHL refuses a nested loop (loop_unsupported_action_error).`);
+    const step = { ...newStep, next: beforeId, parentKey: pred.id, parent: pred.id, parentContainerId: pred.id, order: 0 };
+    const out = templates.map((t) => t.id === pred.id ? { ...t, next: step.id } : t.id === beforeId ? { ...t, parentKey: step.id } : t);
+    return { templates: [...out, step], diff: { createdSteps: [step.id], modifiedSteps: [pred.id, beforeId], deletedSteps: [] } };
+  }
   if (pred) {
     const r = insertAfter(templates, newStep, pred.id);
     const created = r.diff.createdSteps[0];
@@ -231550,6 +232345,9 @@ function insertSubgraphBefore(templates, sub, beforeId, attachTailTo) {
   const target = requireStep(templates, beforeId, "insertSubgraphBefore");
   const { pred, viaBranchArray } = inboundOf(templates, beforeId);
   if (viaBranchArray) refuseBranchEntry(target, beforeId, "insertBefore");
+  const ends = loopThatEndsAt(templates, beforeId);
+  if (ends) return insertSubgraphAfter(templates, sub, ends.id, attachTailTo);
+  if (pred?.type === "loop") return spliceAt(templates, sub, pred, attachTailTo, pred.id);
   if (pred) return insertSubgraphAfter(templates, sub, pred.id, attachTailTo);
   if (target.parent != null)
     throw new Error(`insertBefore: '${target.name ?? beforeId}' has no inbound edge but sits in a branch scope \u2014 the graph is malformed; repair it before editing.`);
@@ -231562,21 +232360,54 @@ function insertSubgraphBefore(templates, sub, beforeId, attachTailTo) {
 function moveStep(templates, stepId, afterId) {
   const step = requireStep(templates, stepId, "moveStep");
   const anchor = requireStep(templates, afterId, "moveStep");
-  if (stepId === afterId || anchor.next === stepId) return { templates, diff: emptyDiff() };
+  const isThere = anchor.type === "loop" ? anchor.attributes?.exitNext === stepId : anchor.next === stepId;
+  const intoLoop = isThere && anchor.type !== "loop" ? loopThatEndsAt(templates, stepId) : null;
+  if (stepId === afterId || isThere && !intoLoop) return { templates, diff: emptyDiff() };
   if (Array.isArray(anchor.next))
     throw new Error(`moveStep: '${anchor.name ?? afterId}' is a container \u2014 it is terminal in its scope, and moving a step after it would orphan its branches. Move the step into one of its branches instead.`);
   if (Array.isArray(step.next))
     throw new Error(`moveStep: '${step.name ?? stepId}' is a container \u2014 moving a whole container subgraph is not supported (its branch children would keep pointing into the old scope). Rebuild it at the new position instead.`);
-  const oldPred = templates.find((t) => t.next === stepId);
+  if (step.type === "loop")
+    throw new Error(`moveStep: '${step.name ?? stepId}' is a loop \u2014 its next is its first body step, so a move would leave its body behind. Move the steps before or after it instead.`);
+  if (intoLoop) {
+    const cont = typeof step.next === "string" ? step.next : null;
+    const scope = scopeOf(anchor);
+    const out2 = templates.map((t) => {
+      if (t.id === intoLoop.id) return { ...t, attributes: { ...t.attributes, exitNext: cont } };
+      if (t.id !== stepId) return t;
+      const { parent, ...rest } = t;
+      return scope != null ? { ...rest, parent: scope } : rest;
+    });
+    return { templates: out2, diff: { createdSteps: [], modifiedSteps: [intoLoop.id, stepId], deletedSteps: [] } };
+  }
+  const before = templates.find((t) => t.next === stepId);
+  const loopBefore = before ? null : templates.find((t) => t.type === "loop" && t.attributes?.exitNext === stepId);
+  const oldPred = before ?? loopBefore;
   if (!oldPred)
     throw new Error(`moveStep: '${step.name ?? stepId}' has no predecessor (it is the workflow's entry step) \u2014 the entry cannot be moved; put a new head in front of it with insertBefore instead.`);
   const stepOldNext = typeof step.next === "string" ? step.next : null;
+  if (anchor.type === "loop") {
+    const without = templates.filter((t) => t.id !== stepId).map((t) => {
+      let n = t;
+      if (n.next === stepId) n = { ...n, next: stepOldNext };
+      if (n.id === stepOldNext) n = { ...n, parentKey: oldPred.id };
+      if (n.type === "loop" && n.attributes?.exitNext === stepId) n = { ...n, attributes: { ...n.attributes, exitNext: stepOldNext } };
+      return n;
+    });
+    const put = insertAfter(without, step, afterId);
+    const at = new Map(put.templates.map((t) => [t.id, t]));
+    return { templates: templates.map((t) => at.get(t.id)), diff: { createdSteps: [], modifiedSteps: [.../* @__PURE__ */ new Set([oldPred.id, ...stepOldNext ? [stepOldNext] : [], stepId, ...put.diff.modifiedSteps])], deletedSteps: [] } };
+  }
   const anchorOldNext = typeof anchor.next === "string" ? anchor.next : null;
   const modified = /* @__PURE__ */ new Set();
   const out = templates.map((t) => {
-    if (t.id === oldPred.id) {
+    if (t.id === oldPred.id && !loopBefore) {
       modified.add(t.id);
       t = { ...t, next: stepOldNext };
+    }
+    if (t.type === "loop" && t.attributes?.exitNext === stepId) {
+      modified.add(t.id);
+      t = { ...t, attributes: { ...t.attributes, exitNext: stepOldNext } };
     }
     if (t.id === afterId) {
       modified.add(t.id);
@@ -231586,7 +232417,7 @@ function moveStep(templates, stepId, afterId) {
     if (t.id === stepId) {
       modified.add(t.id);
       t = { ...t, next: anchorOldNext, parentKey: afterId };
-      if (anchor.parent != null) t.parent = anchor.parent;
+      if (scopeOf(anchor) != null) t.parent = scopeOf(anchor);
       else delete t.parent;
     }
     if (stepOldNext && t.id === stepOldNext && t.id !== afterId) {
@@ -231674,25 +232505,15 @@ function addSplitterBranch(templates, container, { name, conditions = [] }, idGe
 function deleteContainer(templates, containerId) {
   const head = requireStep(templates, containerId, "deleteContainer");
   if (head.type === "loop") return deleteLoopWithBody(templates, head);
-  const byId = new Map(templates.map((t) => [t.id, t]));
-  const remove = /* @__PURE__ */ new Set([containerId]);
-  const queue = [containerId];
-  while (queue.length) {
-    const cur = byId.get(queue.shift());
-    if (!cur) continue;
-    const nexts = Array.isArray(cur.next) ? cur.next : typeof cur.next === "string" ? [cur.next] : [];
-    for (const n of nexts) if (byId.has(n) && !remove.has(n)) {
-      remove.add(n);
-      queue.push(n);
-    }
-    for (const t of templates) if (t.parent === cur.id && !remove.has(t.id)) {
-      remove.add(t.id);
-      queue.push(t.id);
-    }
+  if (!Array.isArray(head.next)) {
+    throw new Error(isLeg(head) ? `deleteContainer: '${head.name ?? containerId}' is a branch, not a container. ${branchHint(templates, head, "deleteBranch")}` : `deleteContainer: '${head.name ?? containerId}' (${head.type}) is not a container. To delete this one step use deleteStep {stepId: '${containerId}'}.`);
   }
+  const remove = insideOf(templates, containerId);
+  refuseHolders(templates, remove, `deleteContainer: '${head.name ?? containerId}' or a step inside it is`);
   const pred = templates.find((t) => t.next === containerId);
   const out = templates.filter((t) => !remove.has(t.id)).map((t) => pred && t.id === pred.id ? { ...t, next: null } : t);
-  return { templates: out, diff: { createdSteps: [], modifiedSteps: pred ? [pred.id] : [], deletedSteps: [...remove] } };
+  const mended = mendLoopEnds(out, loopsAround(templates, containerId), remove);
+  return { templates: mended.templates, diff: { createdSteps: [], modifiedSteps: [.../* @__PURE__ */ new Set([...pred ? [pred.id] : [], ...mended.changed])], deletedSteps: [...remove] } };
 }
 function dissolveContainer(templates, containerId, keep) {
   const container = requireStep(templates, containerId, "dissolveContainer");
@@ -231700,25 +232521,24 @@ function dissolveContainer(templates, containerId, keep) {
     throw new Error(`dissolveContainer: '${container.name ?? containerId}' is not a container \u2014 pass the if/else (or finder / splitter) step's id.`);
   if (keep == null || keep === "") throw new Error("dissolveContainer: name the branch to keep (`keep`: its display name, __branchKey__, or branch id).");
   const targets = branchTargets(container, templates);
-  const list3 = () => targets.map((t) => `'${t.name}'`).join(", ");
+  const list5 = () => targets.map((t) => `'${t.name}'`).join(", ");
   const hits = targets.filter((t) => t.id === keep || t.key === keep || t.name === keep);
-  if (!hits.length) throw new Error(`dissolveContainer: no branch '${keep}' on '${container.name ?? containerId}' (branches: ${list3()})`);
+  if (!hits.length) throw new Error(`dissolveContainer: no branch '${keep}' on '${container.name ?? containerId}' (branches: ${list5()})`);
   if (hits.length > 1) throw new Error(`dissolveContainer: '${keep}' matches ${hits.length} branches \u2014 pass the branch id (${hits.map((h) => h.id).join(", ")})`);
   const byId = new Map(templates.map((t) => [t.id, t]));
   const entry = byId.get(hits[0].id);
-  const laneFirst = typeof entry?.next === "string" && byId.has(entry.next) ? entry.next : null;
-  const kept = laneFirst ? subtreeIds2(templates, laneFirst) : /* @__PURE__ */ new Set();
-  const all = new Set(deleteContainer(templates, containerId).diff.deletedSteps);
+  const all = insideOf(templates, containerId);
+  const kept = insideOf(templates, hits[0].id);
+  kept.delete(hits[0].id);
+  const laneFirst = typeof entry?.next === "string" && kept.has(entry.next) ? entry.next : null;
   const remove = new Set([...all].filter((id) => !kept.has(id)));
-  const holders = templates.filter((t) => !remove.has(t.id) && stepRefsOf(t).some((r) => remove.has(r.id)));
-  if (holders.length)
-    throw new Error(`dissolveContainer: steps being removed are still referenced by ${holders.map((h) => `'${h.name ?? h.id}' (${h.type})`).join(", ")} \u2014 repoint or delete the referencing step(s) first (GHL would render a broken link and report 0 errors).`);
+  refuseHolders(templates, remove, "dissolveContainer: steps being removed are");
   const pred = templates.find((t) => t.next === containerId);
   const modified = new Set(pred ? [pred.id] : []);
   const out = templates.filter((t) => !remove.has(t.id)).map((t) => {
     let n = t;
     if (pred && n.id === pred.id) n = { ...n, next: laneFirst };
-    if (n.parent === entry.id) {
+    if (n.parent === entry.id && kept.has(n.id)) {
       const { parent, ...rest } = n;
       n = container.parent != null ? { ...rest, parent: container.parent } : rest;
       modified.add(n.id);
@@ -231733,26 +232553,8 @@ function dissolveContainer(templates, containerId, keep) {
     const i = out.findIndex((t) => t.id === laneFirst);
     if (i > 0) out.unshift(...out.splice(i, 1));
   }
-  return { templates: out, diff: { createdSteps: [], modifiedSteps: [...modified], deletedSteps: [...remove] } };
-}
-function subtreeIds2(templates, rootId) {
-  const byId = new Map(templates.map((t) => [t.id, t]));
-  const out = /* @__PURE__ */ new Set([rootId]);
-  const queue = [rootId];
-  while (queue.length) {
-    const cur = byId.get(queue.shift());
-    if (!cur) continue;
-    const nexts = Array.isArray(cur.next) ? cur.next : typeof cur.next === "string" ? [cur.next] : [];
-    for (const n of nexts) if (byId.has(n) && !out.has(n)) {
-      out.add(n);
-      queue.push(n);
-    }
-    for (const t of templates) if (t.parent === cur.id && !out.has(t.id)) {
-      out.add(t.id);
-      queue.push(t.id);
-    }
-  }
-  return out;
+  const mended = mendLoopEnds(out, loopsAround(templates, containerId), remove);
+  return { templates: mended.templates, diff: { createdSteps: [], modifiedSteps: [.../* @__PURE__ */ new Set([...modified, ...mended.changed])], deletedSteps: [...remove] } };
 }
 function deleteBranch(templates, containerId, branch) {
   const container = requireStep(templates, containerId, "deleteBranch");
@@ -231761,9 +232563,9 @@ function deleteBranch(templates, containerId, branch) {
   if (branch == null || branch === "")
     throw new Error(`deleteBranch: name the branch to delete \u2014 its display name, __branchKey__, or branch-entry id.`);
   const targets = branchTargets(container, templates);
-  const list3 = () => targets.map((t) => `'${t.name}'`).join(", ");
+  const list5 = () => targets.map((t) => `'${t.name}'`).join(", ");
   const hits = targets.filter((t) => t.id === branch || t.key === branch || t.name === branch);
-  if (!hits.length) throw new Error(`deleteBranch: no branch '${branch}' on '${container.name ?? containerId}' (branches: ${list3()})`);
+  if (!hits.length) throw new Error(`deleteBranch: no branch '${branch}' on '${container.name ?? containerId}' (branches: ${list5()})`);
   if (hits.length > 1) throw new Error(`deleteBranch: '${branch}' matches ${hits.length} branches on '${container.name ?? containerId}' \u2014 pass the branch id (${hits.map((h) => h.id).join(", ")})`);
   const hit = hits[0];
   const byId = new Map(templates.map((t) => [t.id, t]));
@@ -231773,31 +232575,32 @@ function deleteBranch(templates, containerId, branch) {
     const customs = rbs.filter((b) => (b.branchType ?? "custom") === "custom");
     const target = rbs.find((b) => b.id === hit.id);
     if ((target?.branchType ?? "custom") === "custom" && customs.length <= 1)
-      throw new Error(`deleteBranch: '${hit.name}' is the only custom branch of '${container.name ?? containerId}' \u2014 a router keeps at least one custom branch; delete the router (deleteContainer) instead.`);
+      throw new Error(`deleteBranch: '${hit.name}' is the only custom branch of '${container.name ?? containerId}' \u2014 a router keeps at least one custom branch. deleteStep takes single steps out of the branch. deleteContainer takes the router with every branch and step in it: ask the user before you use it.`);
   }
   let containerPatch;
   if (container.nodeType === "condition-node") {
     if (entry?.nodeType === "branch-no" || entry?.attributes?.else === true)
-      throw new Error(`deleteBranch: '${hit.name}' is the None (else) branch of '${container.name ?? containerId}' \u2014 every if/else keeps one. Delete its STEPS instead (deleteStep), or the whole container (deleteContainer).`);
+      throw new Error(`deleteBranch: '${hit.name}' is the None (else) branch of '${container.name ?? containerId}' \u2014 every if/else keeps one. deleteStep takes its steps out one by one. deleteContainer takes the whole if/else with every branch and step in it: ask the user before you use it.`);
     const conditioned = container.attributes?.branches ?? [];
     if (conditioned.length <= 1)
-      throw new Error(`deleteBranch: '${hit.name}' is the LAST conditioned branch of '${container.name ?? containerId}' \u2014 without it the if/else routes nothing. Use deleteContainer to remove the whole if/else.`);
+      throw new Error(`deleteBranch: '${hit.name}' is the LAST conditioned branch of '${container.name ?? containerId}' \u2014 without it the if/else routes nothing. dissolveContainer {containerId: '${containerId}', keep: '<branch>'} removes the if/else and keeps the steps of the branch you name (branches: ${list5()}). deleteContainer takes every branch and step in it: ask the user before you use it.`);
     containerPatch = {
       next: container.next.filter((id) => id !== hit.id),
       attributes: { ...container.attributes, branches: conditioned.filter((b) => b.id !== hit.id) }
     };
   } else if (container.type === "workflow_split") {
-    throw new Error(`deleteBranch: '${container.name ?? containerId}' is a split \u2014 removing a path means re-balancing the remaining weights to 100 in the same write, which this op does not decide for you. Rebuild the split, or delete the container.`);
+    throw new Error(`deleteBranch: '${container.name ?? containerId}' is a split \u2014 removing a path means re-balancing the remaining weights to 100 in the same write, which this op does not decide for you. Set the weights in the HighLevel builder, or ask the user whether the whole split may go (deleteContainer takes every path and step in it).`);
   } else {
     const row = (container.attributes?.transitions ?? []).find((x) => x.id === hit.id);
     if (!row || row.conditionType !== "user-defined")
-      throw new Error(`deleteBranch: '${hit.name}' on '${container.type}' is a PRE-DEFINED branch \u2014 GHL generates it and the step does not work without it. Only author-defined branches can be deleted (branches: ${list3()}).`);
+      throw new Error(`deleteBranch: '${hit.name}' on '${container.type}' is a PRE-DEFINED branch \u2014 GHL generates it and the step does not work without it. Only author-defined branches can be deleted (branches: ${list5()}).`);
     containerPatch = {
       next: container.next.filter((id) => id !== hit.id),
       attributes: { ...container.attributes, transitions: container.attributes.transitions.filter((x) => x.id !== hit.id) }
     };
   }
-  const remove = subtreeIds2(templates, hit.id);
+  const remove = insideOf(templates, hit.id);
+  refuseHolders(templates, remove, `deleteBranch: a step in '${hit.name}' is`);
   const remaining = containerPatch.next;
   const modified = [containerId];
   const out = templates.filter((t) => !remove.has(t.id)).map((t) => {
@@ -231810,7 +232613,8 @@ function deleteBranch(templates, containerId, branch) {
     }
     return t;
   });
-  return { templates: out, diff: { createdSteps: [], modifiedSteps: modified, deletedSteps: [...remove] } };
+  const mended = mendLoopEnds(out, loopsAround(templates, containerId), remove);
+  return { templates: mended.templates, diff: { createdSteps: [], modifiedSteps: [.../* @__PURE__ */ new Set([...modified, ...mended.changed])], deletedSteps: [...remove] } };
 }
 function checkOpportunityAssociationTemplates(templates, rootAssoc = false) {
   const byId = new Map(templates.map((t) => [t.id, t]));
@@ -231882,7 +232686,7 @@ function editCommitBody(fresh, newTemplates, diff, uid, opts = {}) {
       continue;
     }
     const path = stepPathOf(newTemplates, L.id);
-    const e = new IRError("loop-body-empty", `loop-body-empty: the Loop '${path}' has no actions inside it (GHL's validator refuses this on save). Add a step to its body or delete the loop.`);
+    const e = new IRError("loop-body-empty", `loop-body-empty: the Loop '${path}' has no actions inside it (GHL's validator refuses this on save). Add a step to its body: {"op":"appendToBranch","branchEntryId":"${L.id}","step":{\u2026}}. If the loop has no use any more, ask the user if it may go (deleteStep on the loop; the steps after it stay).`);
     e.path = path;
     throw e;
   }
@@ -232373,7 +233177,7 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var RESOLVE_BATCH = 10;
 function collectSkillIds(ir) {
-  const ids = /* @__PURE__ */ new Set();
+  const ids2 = /* @__PURE__ */ new Set();
   const walk4 = (node) => {
     if (Array.isArray(node)) {
       for (const x of node) walk4(x);
@@ -232381,18 +233185,18 @@ function collectSkillIds(ir) {
     }
     if (!node || typeof node !== "object") return;
     if (node.type === "ai_agent" && Array.isArray(node.attributes?.skills)) {
-      for (const s of node.attributes.skills) if (s && typeof s.id === "string") ids.add(s.id);
+      for (const s of node.attributes.skills) if (s && typeof s.id === "string") ids2.add(s.id);
     }
     for (const v of Object.values(node)) if (v && typeof v === "object") walk4(v);
   };
   walk4(ir?.graph ?? []);
-  return [...ids];
+  return [...ids2];
 }
 async function resolveAgentSkills(ir, call, loc) {
-  const ids = collectSkillIds(ir);
-  const out = { checked: ids.length, unresolved: [], unavailable: null };
-  for (let i = 0; i < ids.length; i += RESOLVE_BATCH) {
-    const batch = ids.slice(i, i + RESOLVE_BATCH);
+  const ids2 = collectSkillIds(ir);
+  const out = { checked: ids2.length, unresolved: [], unavailable: null };
+  for (let i = 0; i < ids2.length; i += RESOLVE_BATCH) {
+    const batch = ids2.slice(i, i + RESOLVE_BATCH);
     const r = await call("GET", `/workflow/agent/${encodeURIComponent(loc)}/skills/resolve?ids=${batch.map((x) => encodeURIComponent(x)).join(",")}`);
     if (!r || !r.ok) {
       out.unavailable = `the skills library answered ${r?.status ?? "no response"} for ${batch.join(", ")}`;
@@ -232580,8 +233384,8 @@ function checkCustomObjectSteps(templates = [], schemas = /* @__PURE__ */ new Ma
 async function fetchObjectSchemas(call, loc, keys) {
   const out = /* @__PURE__ */ new Map();
   if (!keys.length) return out;
-  const list3 = await call("GET", `/objects/?locationId=${encodeURIComponent(loc)}`);
-  const objects = list3?.ok && Array.isArray(list3.json?.objects) ? list3.json.objects : null;
+  const list5 = await call("GET", `/objects/?locationId=${encodeURIComponent(loc)}`);
+  const objects = list5?.ok && Array.isArray(list5.json?.objects) ? list5.json.objects : null;
   if (!objects) return out;
   const known = new Set(objects.map((o) => o.key));
   for (const key of keys) {
@@ -232626,10 +233430,10 @@ function checkReferenceSites(templates = [], { calendars = null, users = null } 
       }
     }
     if (t?.type === "assign_user") {
-      const ids = [...Object.keys(a.traffic_weightage ?? {}), ...(a.traffic_index ?? []).map((x) => x?.id).filter(Boolean)];
-      if (ids.length && !userIds) notChecked.push({ stepId: t.id ?? null, why: "the user list could not be read" });
+      const ids2 = [...Object.keys(a.traffic_weightage ?? {}), ...(a.traffic_index ?? []).map((x) => x?.id).filter(Boolean)];
+      if (ids2.length && !userIds) notChecked.push({ stepId: t.id ?? null, why: "the user list could not be read" });
       else {
-        const ghosts = [...new Set(ids.filter((id) => !isMerge2(id) && !userIds?.has(id)))];
+        const ghosts = [...new Set(ids2.filter((id) => !isMerge2(id) && !userIds?.has(id)))];
         if (ghosts.length) err(t, "ROUND_ROBIN_USER_NOT_FOUND", `'${t.name ?? t.id}' keeps round-robin state for user(s) ${ghosts.join(", ")} that do not exist on this location (traffic_weightage / traffic_index). GHL checks user_list only; after a snapshot load these keep the SOURCE account's ids.`);
       }
     }
@@ -232653,8 +233457,8 @@ async function fetchReferenceEntities(call, loc, needs) {
 // ../skills/create-ghl-workflow/engine/engine-references.mjs
 async function engineReferenceFindings(call, loc, templates = []) {
   const errors = [], warnings = [];
-  const notChecked = (list3) => {
-    for (const n of list3) warnings.push({ stepId: n.stepId, code: "REFERENCE_NOT_CHECKED", message: `NOT CHECKED: ${n.why}` });
+  const notChecked = (list5) => {
+    for (const n of list5) warnings.push({ stepId: n.stepId, code: "REFERENCE_NOT_CHECKED", message: `NOT CHECKED: ${n.why}` });
   };
   const keys = referencedObjectKeys(templates);
   if (keys.length) {
@@ -232763,10 +233567,10 @@ var OUTBOUND_SEND_TYPES = /* @__PURE__ */ new Set([
   "whatsapp",
   "internal_notification"
 ]);
-function manualStepHoldsChain(list3) {
-  const byId = new Map(list3.map((t) => [t.id, t]));
+function manualStepHoldsChain(list5) {
+  const byId = new Map(list5.map((t) => [t.id, t]));
   const out = [];
-  for (const t of list3) {
+  for (const t of list5) {
     if (!t || !MANUAL_STEP_TYPES.has(t.type)) continue;
     let cursor = typeof t.next === "string" ? byId.get(t.next) : null;
     let hops = 0;
@@ -232782,10 +233586,10 @@ function manualStepHoldsChain(list3) {
 }
 var CREATE_OPP_TYPES = /* @__PURE__ */ new Set(["internal_create_opportunity", "create_opportunity"]);
 var FIND_OPP_TYPES = /* @__PURE__ */ new Set(["find_opportunity", "internal_find_opportunity"]);
-function findAfterCreateRace(list3) {
-  const byId = new Map(list3.map((t) => [t.id, t]));
+function findAfterCreateRace(list5) {
+  const byId = new Map(list5.map((t) => [t.id, t]));
   const out = [];
-  for (const t of list3) {
+  for (const t of list5) {
     if (!t || !CREATE_OPP_TYPES.has(t.type)) continue;
     let cursor = typeof t.next === "string" ? byId.get(t.next) : null;
     let hops = 0;
@@ -232806,10 +233610,10 @@ function findAfterCreateRace(list3) {
   return out;
 }
 var BRANCH_HEAD_MEASURED_UNOFFERED = /* @__PURE__ */ new Set(["conversationai_book_appointment"]);
-function splitterBranchLeadsWithContainer(list3) {
-  const byId = new Map(list3.map((t) => [t.id, t]));
+function splitterBranchLeadsWithContainer(list5) {
+  const byId = new Map(list5.map((t) => [t.id, t]));
   const out = [];
-  for (const t of list3) {
+  for (const t of list5) {
     if (!t || t.type !== "conversationai_ai_splitter" || !Array.isArray(t.next)) continue;
     for (const entryId2 of t.next) {
       const entry = byId.get(entryId2);
@@ -232822,8 +233626,8 @@ function splitterBranchLeadsWithContainer(list3) {
 }
 function checkGraphContextRules(templates, { warn, skipGraphContextRules } = {}) {
   if (skipGraphContextRules === true) return [];
-  const list3 = Array.isArray(templates) ? templates : [];
-  const findings = [...gotoPlacement(list3), ...mathUpstreamRefs(list3), ...manualStepHoldsChain(list3), ...findAfterCreateRace(list3), ...splitterBranchLeadsWithContainer(list3)];
+  const list5 = Array.isArray(templates) ? templates : [];
+  const findings = [...gotoPlacement(list5), ...mathUpstreamRefs(list5), ...manualStepHoldsChain(list5), ...findAfterCreateRace(list5), ...splitterBranchLeadsWithContainer(list5)];
   for (const f of findings) warn?.(`GRAPH_CONTEXT: ${f}`);
   return findings;
 }
@@ -232969,7 +233773,7 @@ function evaluateWorkflowRules(doc, rules) {
     if (!atPublish || doc.publishing) F.push({ rule: rule2, message });
     else A.push({ rule: rule2, message: `${message} (a draft cannot run; this is refused when the workflow is published)` });
   };
-  const types = (list3) => new Set(list3 ?? []);
+  const types = (list5) => new Set(list5 ?? []);
   const hasTrigger = (t) => TR.some((x) => x?.type === t);
   if (doc.publishing && T.length === 0) fire("checkEmptyPublish", "a workflow cannot be published with zero steps");
   for (const t of T) if (t.type === "goto" && !has(t.attributes?.targetNodeId)) fire("checkDanglingGoto", `goto '${t.name ?? t.id}' has no target`);
@@ -233084,7 +233888,7 @@ function evaluateWorkflowRules(doc, rules) {
   }
   {
     const okBranching = types(V.multipathSupportedWaitTypes);
-    const ids = new Set(T.map((t) => t.id));
+    const ids2 = new Set(T.map((t) => t.id));
     for (const w of T) {
       if (w.type !== "wait" || w.attributes?.type === void 0) continue;
       const a = w.attributes;
@@ -233093,7 +233897,7 @@ function evaluateWorkflowRules(doc, rules) {
       if (branching && !okBranching.has(a.type)) fire("validateWaitStep", `wait '${w.name ?? w.id}' of type '${a.type}' cannot branch \u2014 only ${[...okBranching].join(", ")} may`);
       if (w.cat === "multi-path" || a.convertToMultipath) {
         if (!Array.isArray(w.next) || w.next.length < 2) fire("validateWaitStep", `branching wait '${w.name ?? w.id}' needs at least two transitions`);
-        for (const tr of a.transitions ?? []) if (tr?.id && !ids.has(tr.id)) fire("validateWaitStep", `branching wait '${w.name ?? w.id}' transition '${tr.name ?? tr.id}' has no step in the workflow`);
+        for (const tr of a.transitions ?? []) if (tr?.id && !ids2.has(tr.id)) fire("validateWaitStep", `branching wait '${w.name ?? w.id}' transition '${tr.name ?? tr.id}' has no step in the workflow`);
       }
     }
   }
@@ -233132,8 +233936,8 @@ function evaluateWorkflowRules(doc, rules) {
   for (const t of T) {
     const need = rules?.requiredTriggersByAction?.[t.type];
     if (!need?.length || need.some(hasTrigger)) continue;
-    const list3 = need.length > 1 ? `${need.slice(0, -1).join(", ")} or ${need[need.length - 1]}` : need[0];
-    fire("validateRequiredTriggersForActions", `There is a problem with this workflow setup, "${t.name ?? t.id}" action requires ${list3} trigger to be present. Please add the required trigger or remove this action.`, { atPublish: true });
+    const list5 = need.length > 1 ? `${need.slice(0, -1).join(", ")} or ${need[need.length - 1]}` : need[0];
+    fire("validateRequiredTriggersForActions", `There is a problem with this workflow setup, "${t.name ?? t.id}" action requires ${list5} trigger to be present. Please add the required trigger or remove this action.`, { atPublish: true });
   }
   const firstHook = TR.find((x) => x?.type === "inbound_webhook");
   if (firstHook && doc.webhookReference !== void 0 && !doc.webhookReference?.payload)
@@ -233224,16 +234028,16 @@ function evaluateWorkflowRules(doc, rules) {
     if (loop.type !== "loop") continue;
     const members = new Set(T.filter((t) => t.parentContainerId === loop.id).map((t) => t.id));
     if (!members.size) continue;
-    const reached = /* @__PURE__ */ new Set();
+    const reached2 = /* @__PURE__ */ new Set();
     const walk4 = (id) => {
       for (const c of childIdsT(id)) {
-        if (!members.has(c) || reached.has(c)) continue;
-        reached.add(c);
+        if (!members.has(c) || reached2.has(c)) continue;
+        reached2.add(c);
         walk4(c);
       }
     };
     walk4(loop.id);
-    const unreached = [...members].filter((id) => !reached.has(id));
+    const unreached = [...members].filter((id) => !reached2.has(id));
     for (const id of unreached) {
       const head = !unreached.some((o) => childIdsT(o).includes(id));
       if (!head) continue;
@@ -233251,15 +234055,15 @@ function evaluateWorkflowRules(doc, rules) {
   for (const t of T) {
     if (t.type !== "workflow_ab_test") continue;
     const a = t.attributes ?? {};
-    const label2 = t.name ?? t.id;
+    const label3 = t.name ?? t.id;
     const pathCount = (a.paths ?? []).length;
-    if (pathCount < 2 || pathCount > 10) A.push({ rule: "workflowAbTestValidator", message: `'${label2}': ab_test_paths_required (2 to 10 paths, has ${pathCount})` });
+    if (pathCount < 2 || pathCount > 10) A.push({ rule: "workflowAbTestValidator", message: `'${label3}': ab_test_paths_required (2 to 10 paths, has ${pathCount})` });
     const m = a.extras?.metric;
     const hasMetric = !!m && (m.kind === "contact-condition" ? Boolean(m.condition?.segments?.length || m.condition?.branches?.length) : (m.matchCriteria?.segments ?? []).some((s) => (s.conditions ?? []).length > 0));
-    if (!hasMetric) A.push({ rule: "workflowAbTestValidator", message: `'${label2}': ab_test_metric_required (no win condition)` });
+    if (!hasMetric) A.push({ rule: "workflowAbTestValidator", message: `'${label3}': ab_test_metric_required (no win condition)` });
     const ec = a.extras?.endCondition;
     const complete = !!ec && (ec.type === "contacts" ? Boolean(ec.numberOfContacts) : ec.type === "conversions" ? Boolean(ec.numberOfConversions) : Boolean(ec.endDate));
-    if (!complete) A.push({ rule: "workflowAbTestValidator", message: `'${label2}': ab_test_end_condition_required (the end count or endDate is missing)` });
+    if (!complete) A.push({ rule: "workflowAbTestValidator", message: `'${label3}': ab_test_end_condition_required (the end count or endDate is missing)` });
   }
   return { findings: F, advisories: A, notEvaluable };
 }
@@ -233866,18 +234670,18 @@ function ifElseDefects(templates, byId) {
         bad.push(`next[] names ${id}, which is not a step`);
         continue;
       }
-      const label2 = `branch '${b.name ?? id}'`;
-      if (b.type !== "if_else") bad.push(`${label2} is type ${b.type}, not if_else`);
-      if (b.parent !== c.id) bad.push(`${label2} parent is ${JSON.stringify(b.parent)}, not the container`);
-      if (b.parentKey !== c.id) bad.push(`${label2} parentKey is ${JSON.stringify(b.parentKey)}, not the container`);
-      if (b.cat !== "conditions") bad.push(`${label2} cat is ${JSON.stringify(b.cat)}, not "conditions"`);
-      if (b.nodeType !== "branch-yes" && b.nodeType !== "branch-no") bad.push(`${label2} nodeType is ${JSON.stringify(b.nodeType)}, not branch-yes/branch-no`);
+      const label3 = `branch '${b.name ?? id}'`;
+      if (b.type !== "if_else") bad.push(`${label3} is type ${b.type}, not if_else`);
+      if (b.parent !== c.id) bad.push(`${label3} parent is ${JSON.stringify(b.parent)}, not the container`);
+      if (b.parentKey !== c.id) bad.push(`${label3} parentKey is ${JSON.stringify(b.parentKey)}, not the container`);
+      if (b.cat !== "conditions") bad.push(`${label3} cat is ${JSON.stringify(b.cat)}, not "conditions"`);
+      if (b.nodeType !== "branch-yes" && b.nodeType !== "branch-no") bad.push(`${label3} nodeType is ${JSON.stringify(b.nodeType)}, not branch-yes/branch-no`);
       const want = next.filter((x) => x !== id).sort();
       const sib = Array.isArray(b.sibling) ? [...b.sibling].sort() : null;
-      if (!sib || JSON.stringify(sib) !== JSON.stringify(want)) bad.push(`${label2} sibling is ${JSON.stringify(b.sibling)}, not the other branches ${JSON.stringify(want)}`);
+      if (!sib || JSON.stringify(sib) !== JSON.stringify(want)) bad.push(`${label3} sibling is ${JSON.stringify(b.sibling)}, not the other branches ${JSON.stringify(want)}`);
       if (b.nodeType === "branch-no") {
         elseCount += 1;
-        if (b.attributes?.else !== true) bad.push(`${label2} is branch-no without attributes.else:true`);
+        if (b.attributes?.else !== true) bad.push(`${label3} is branch-no without attributes.else:true`);
       }
     }
     if (elseCount !== 1 && next.length) bad.push(`${elseCount} branch-no (else) node(s); exactly one is required`);
@@ -234211,7 +235015,7 @@ var UPSTREAM_LABELED_SECRET = /\b((?:authorization|token|jwt|api[-_ ]?(?:key|sec
 function scrubUpstream(value, key = "") {
   if (UPSTREAM_SECRET_KEY.test(String(key))) return "<redacted>";
   if (typeof value === "string") {
-    return value.replace(UPSTREAM_TOKENISH, "<redacted>").replace(UPSTREAM_LABELED_SECRET, (_match, label2, separator) => `${label2}${separator} <redacted>`).replace(UPSTREAM_BEARER, "Bearer <redacted>");
+    return value.replace(UPSTREAM_TOKENISH, "<redacted>").replace(UPSTREAM_LABELED_SECRET, (_match, label3, separator) => `${label3}${separator} <redacted>`).replace(UPSTREAM_BEARER, "Bearer <redacted>");
   }
   if (Array.isArray(value)) return value.map((item) => scrubUpstream(item));
   if (value && typeof value === "object") {
@@ -234586,7 +235390,7 @@ ${offline.summary}`;
     return report;
   }
   const pendingTemplateIds = new Set(pendingTemplates.map((t) => t.placeholder));
-  const withoutPendingTemplates = (list3) => (list3 ?? []).map((t) => pendingTemplateIds.has(t?.attributes?.template_id) ? { ...t, attributes: Object.fromEntries(Object.entries(t.attributes).filter(([k]) => k !== "template_id" && k !== "templatesource")) } : t);
+  const withoutPendingTemplates = (list5) => (list5 ?? []).map((t) => pendingTemplateIds.has(t?.attributes?.template_id) ? { ...t, attributes: Object.fromEntries(Object.entries(t.attributes).filter(([k]) => k !== "template_id" && k !== "templatesource")) } : t);
   const assetTemplates = pendingTemplateIds.size ? withoutPendingTemplates(built.autoSaveBody?.workflowData?.templates) : built.autoSaveBody?.workflowData?.templates;
   const assetCheck = await validateAssets(call, loc, {
     templates: assetTemplates,
@@ -234640,7 +235444,7 @@ ${offline.summary}`;
   if (opts.skipCustomCodeTest !== true) {
     const allTemplates = [built.autoSaveBody?.workflowData?.templates, built.createBody?.workflowData?.templates].filter(Array.isArray);
     const seenIds = /* @__PURE__ */ new Set();
-    for (const list3 of allTemplates) for (const t of list3) {
+    for (const list5 of allTemplates) for (const t of list5) {
       if (t?.type !== "custom_code" || seenIds.has(t.id)) continue;
       seenIds.add(t.id);
       const a = t.attributes ?? {};
@@ -235304,9 +236108,9 @@ function validatorNamesFor(cards, bag) {
   const NONE = /^none\b|null/i;
   const out = {};
   for (const c of cards ?? []) {
-    const line = c?.meta?.Validator;
-    if (!line || NONE.test(String(line).trim())) continue;
-    const m = String(line).match(/`([A-Za-z0-9_]+)`/);
+    const line2 = c?.meta?.Validator;
+    if (!line2 || NONE.test(String(line2).trim())) continue;
+    const m = String(line2).match(/`([A-Za-z0-9_]+)`/);
     if (m && bag?.[m[1]]) out[c.type] = m[1];
   }
   return out;
@@ -235354,21 +236158,145 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
+
+// ../skills/create-ghl-workflow/engine/edit-net.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var isBranch = (t) => t?.type === "transition" || /^branch-/.test(t?.nodeType ?? "");
+var ids = (t) => [].concat(t?.next ?? []).filter((id) => typeof id === "string" && id);
+var nameOf3 = (t) => `'${t?.name ?? t?.id}'`;
+var list3 = (steps) => steps.map(nameOf3).join(", ");
+function links(templates) {
+  const T = (templates ?? []).filter((t) => t && typeof t === "object");
+  const byId = new Map(T.map((t) => [t.id, t]));
+  const namedBy = /* @__PURE__ */ new Map();
+  for (const t of T) for (const n of ids(t)) if (!namedBy.has(n)) namedBy.set(n, t.id);
+  const loops = T.filter((t) => t.type === "loop");
+  const hasEnd = (loop) => byId.has(loop.attributes?.exitNext) && !isBranch(byId.get(loop.attributes.exitNext));
+  const exits = new Map(loops.filter(hasEnd).map((l) => [l.attributes.exitNext, l.id]));
+  const above = (id, up) => {
+    const path = [];
+    const seen = /* @__PURE__ */ new Set();
+    for (let at = id; at && !seen.has(at); ) {
+      seen.add(at);
+      const behind = exits.get(at);
+      const next = behind ?? (at === T[0]?.id ? null : up(at));
+      if (next) path.push({ id: next, through: at, beside: behind !== void 0 });
+      at = next;
+    }
+    return path;
+  };
+  const byRun = (id) => namedBy.get(id) ?? byId.get(id)?.parent ?? null;
+  const byScope = (id) => byId.get(id)?.parent ?? null;
+  const inside = (id, target, up = byRun) => above(id, up).find((p2) => p2.id === target && !p2.beside)?.through ?? null;
+  const scoped = T.some((t) => isBranch(t) && t.parent != null);
+  const placeOf = (t) => scoped ? t.parent ?? null : namedBy.get(t.id) ?? null;
+  return { T, byId, namedBy, loops, hasEnd, above, byRun, byScope, inside, placeOf };
+}
+function reached(templates) {
+  const byId = new Map((templates ?? []).map((t) => [t?.id, t]));
+  const seen = /* @__PURE__ */ new Set();
+  const todo = [templates?.[0]?.id];
+  while (todo.length) {
+    const at = todo.pop();
+    const t = byId.get(at);
+    if (!t || seen.has(at)) continue;
+    seen.add(at);
+    todo.push(...ids(t), ...t.type === "loop" ? [t.attributes?.exitNext] : []);
+  }
+  return seen;
+}
+function cutOffSteps(before, after, { alsoNew = false } = {}) {
+  const was = reached(before);
+  const old = new Set((before ?? []).map((t) => t?.id));
+  const now = reached(after);
+  return (after ?? []).filter((t) => !now.has(t.id) && (was.has(t.id) || alsoNew && !old.has(t.id)));
+}
+function removedSteps(before, after) {
+  const left = new Set((after ?? []).map((t) => t?.id));
+  const steps = (before ?? []).filter((t) => t && !left.has(t.id)).map((t) => ({ id: t.id, name: t.name ?? null, type: t.type }));
+  return steps.length ? { count: steps.length, steps } : null;
+}
+var DELETES = { deleteStep: "stepId", deleteContainer: "containerId", dissolveContainer: "containerId", deleteBranch: "containerId" };
+var LOOK = (loop) => `HighLevel stored no end for the loop ${nameOf3(loop)}, so the workflow does not say which steps stand in the loop and which come after it. HighLevel can show a step of the loop after the loop. Open the workflow in HighLevel. Move such a step back into its place in the loop first (ask the user where it belongs), and then save: that stores which steps stand in the loop. Then read the workflow again and repeat the edit.`;
+var FAULT = "The links of these steps do not agree with the place they stand in, or this is a fault of the tool. Show the names to the user and report it with the workflow id. Do not delete these steps to get past this message.";
+function keepsTheRest(op, before, after) {
+  const L = links(before);
+  const left = new Map(after.map((t) => [t.id, t]));
+  const gone = L.T.filter((t) => !left.has(t.id));
+  const target = op[DELETES[op.op]] ?? null;
+  const label3 = `${op.op}${target ? ` on ${nameOf3(L.byId.get(target) ?? { id: target })}` : ""}`;
+  const open = L.loops.filter((l) => !L.hasEnd(l));
+  const mayEnd = (id) => {
+    const by = L.byId.get(L.namedBy.get(id));
+    return !isBranch(L.byId.get(id)) && !L.byId.get(id)?.parentContainerId && by && !isBranch(by) && open.find((l) => l.id === by.parentContainerId);
+  };
+  if (gone.length) {
+    const through = /* @__PURE__ */ new Set();
+    let unclear = null;
+    const extra = gone.filter((t) => {
+      if (t.id === target) return op.op === "deleteBranch";
+      const leg = target ? L.inside(t.id, target) : null;
+      if (!leg) return true;
+      through.add(leg);
+      const path = [t.id, ...L.above(t.id, L.byRun).map((p2) => p2.id)];
+      const end = path.slice(0, path.indexOf(target)).find((id) => mayEnd(id));
+      if (!end || L.inside(end, target, L.byScope)) return false;
+      unclear = mayEnd(end);
+      return true;
+    });
+    if (op.op === "deleteBranch" && through.size > 1) extra.push(...gone.filter((t) => [...through].slice(1).includes(t.id)));
+    if (extra.length) {
+      throw new IRError("EDIT_REMOVES_MORE", `EDIT_REMOVES_MORE: ${label3} would also remove ${extra.length} step(s) that it does not name and that do not stand inside it: ${list3(extra)}. Nothing was written. ${unclear ? LOOK(unclear) : FAULT}`);
+    }
+    const torn = L.T.filter((t) => left.has(t.id) && target && L.inside(t.id, target) && !left.has(L.placeOf(t)) && isBranch(L.byId.get(L.placeOf(t))));
+    const lanes = new Set(torn.map((t) => L.inside(t.id, target)));
+    if (torn.length && !(op.op === "dissolveContainer" && lanes.size === 1)) {
+      const loop = open.find((l) => l.id === target || L.inside(target, l.id));
+      throw new IRError("EDIT_LEAVES_BEHIND", `EDIT_LEAVES_BEHIND: ${label3} would remove a branch and leave ${torn.length} step(s) of it, which would then run for every contact: ${list3(torn)}. Nothing was written. ${loop ? LOOK(loop) : FAULT}`);
+    }
+  }
+  for (const loop of open) {
+    const todo = [left.get(loop.id)?.attributes?.exitNext], seen = /* @__PURE__ */ new Set();
+    while (todo.length && (!L.byId.has(todo[0]) || todo[0] === op.stepId)) {
+      const at = left.get(todo.shift());
+      if (at && !seen.has(at.id)) {
+        seen.add(at.id);
+        todo.push(...ids(at));
+      }
+    }
+    const end = L.byId.get(todo[0]);
+    if (!end || op.op === "dissolveContainer" && L.inside(end.id, target)) continue;
+    const branch = L.placeOf(end);
+    if (branch !== (loop.parent ?? null) && isBranch(L.byId.get(branch))) throw new IRError("EDIT_LEAVES_BEHIND", `EDIT_LEAVES_BEHIND: ${label3} would take ${nameOf3(end)} out of the branch ${nameOf3(L.byId.get(branch))}, so that it runs for every contact. Nothing was written. ${LOOK(loop)}`);
+  }
+  const cut = cutOffSteps(before, after);
+  if (cut.length) {
+    const loop = open.find((l) => cut.some((t) => L.inside(t.id, l.id)));
+    throw new IRError("EDIT_CUTS_OFF", `EDIT_CUTS_OFF: after ${label3} no run would come to ${cut.length} step(s): ${list3(cut)}. Nothing was written. ` + (loop ? LOOK(loop) : "Name another place for the step that you add or move: an id from the workflow as it is now, and the op for that place (insertAfter, insertBefore, appendToBranch). Do not delete these steps to get past this message."));
+  }
+}
+
+// ../skills/create-ghl-workflow/engine/edit-driver.mjs
 var TRIGGER_OPS = /* @__PURE__ */ new Set(["addTrigger", "deleteTrigger", "modifyTrigger", "duplicateTrigger", "replaceTagInTriggers", "replaceFieldIdInTriggers"]);
 var SETTINGS_OPS = /* @__PURE__ */ new Set(["updateSettings"]);
 var NOTE_OPS = /* @__PURE__ */ new Set(["setWorkflowNote"]);
 function externalRefsOf(templates, opRefs = /* @__PURE__ */ new Map()) {
-  const ids = new Set((templates ?? []).map((t) => t.id));
+  const ids2 = new Set((templates ?? []).map((t) => t.id));
   const byName = /* @__PURE__ */ new Map();
   for (const t of templates ?? []) {
     if (typeof t.name !== "string" || !t.name) continue;
     byName.set(t.name, byName.has(t.name) ? null : t.id);
   }
   for (const [ref, id] of opRefs) {
-    ids.add(id);
+    ids2.add(id);
     byName.set(ref, id);
   }
-  return { ids, byName };
+  return { ids: ids2, byName };
 }
 var refMapFrom = (externalRefs) => {
   const m = /* @__PURE__ */ new Map();
@@ -235521,17 +236449,17 @@ function opsUseMarketplace(ops) {
   return uses;
 }
 function resolveTrigger(op, existing) {
-  const list3 = existing ?? [];
+  const list5 = existing ?? [];
   const idOf6 = (t) => t.id ?? t._id;
   if (op.triggerId) {
-    const hit = list3.find((t) => idOf6(t) === op.triggerId);
-    if (!hit) throw new Error(`${op.op}: no trigger ${op.triggerId} on this workflow (have: ${list3.map(idOf6).join(", ") || "none"})`);
+    const hit = list5.find((t) => idOf6(t) === op.triggerId);
+    if (!hit) throw new Error(`${op.op}: no trigger ${op.triggerId} on this workflow (have: ${list5.map(idOf6).join(", ") || "none"})`);
     return hit;
   }
   if (!op.name && !op.type) throw new Error(`${op.op} needs a triggerId, or a name/type to match on`);
-  const hits = list3.filter((t) => (op.name == null || t.name === op.name) && (op.type == null || t.type === op.type));
+  const hits = list5.filter((t) => (op.name == null || t.name === op.name) && (op.type == null || t.type === op.type));
   const what = [op.name && `name '${op.name}'`, op.type && `type '${op.type}'`].filter(Boolean).join(" + ");
-  if (!hits.length) throw new Error(`${op.op}: no trigger matching ${what} (have: ${list3.map((t) => `${t.name}/${t.type}`).join(", ") || "none"})`);
+  if (!hits.length) throw new Error(`${op.op}: no trigger matching ${what} (have: ${list5.map((t) => `${t.name}/${t.type}`).join(", ") || "none"})`);
   if (hits.length > 1) throw new Error(`${op.op}: ${hits.length} triggers match ${what} \u2014 pass an explicit triggerId (${hits.map(idOf6).join(", ")})`);
   return hits[0];
 }
@@ -236125,6 +237053,15 @@ function expandInsertSteps(ops) {
 function resolvePrefixAnchors(ops, templates) {
   return Array.isArray(ops) ? ops.map((op) => resolveAnchors(op, templates ?? [], /* @__PURE__ */ new Map())) : ops;
 }
+var noTag = (step, loop) => step.parentContainerId === loop.id ? "a branch of it has no loop tag" : "it has no loop tag";
+function staysWithoutItsLoop(stored, known, after) {
+  const left = new Map(after.map((t) => [t.id, t]));
+  return known.filter((t) => t?.type === "loop" && !left.has(t.id)).flatMap((loop) => {
+    const step = left.get(loop.attributes?.exitNext);
+    const was = stored.find((t) => t.id === loop.id);
+    return step && was.attributes?.exitNext !== step.id && stillInTheBody(stored, was, step.id) ? [{ loop, step: stored.find((t) => t.id === step.id) }] : [];
+  });
+}
 function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) {
   ops = expandInsertSteps(ops);
   let tpls = templates;
@@ -236136,9 +237073,26 @@ function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) {
     let op = queue.shift();
     op = resolveAnchors(op, tpls, opRefs);
     const opCtx = { ...ctx, externalRefs: externalRefsOf(tpls, opRefs), graphTemplates: tpls };
-    const r = applyOp(tpls, op, { ctx: opCtx, idGen });
+    const known = withLoopEnds(tpls);
+    const r = applyOp(known.templates, op, { ctx: opCtx, idGen });
+    const settled = settleLoops(r.templates, known.templates, { created: r.diff?.createdSteps, moved: canonicalOpName(op?.op) === "moveStep" && r.diff?.modifiedSteps?.length ? [op.stepId] : [] });
+    const ends = known.settle(settled.templates);
+    r.templates = ends.templates;
+    keepsTheRest({ ...op, op: canonicalOpName(op?.op) }, tpls, r.templates);
+    for (const { loop, end } of ends.unclear) {
+      opCtx.warn?.(`LOOP_END_UNCLEAR: the workflow does not store where the loop '${loop.name ?? loop.id}' ends. '${end.name ?? end.id}' (${end.type}) stands in it, but ${noTag(end, loop)} (an older edit left it out). So HighLevel can read '${end.name ?? end.id}' as the step after the loop, which runs once for each contact. The edit is as you asked. Tell the user to open the workflow in HighLevel and look which steps stand in the loop.`);
+    }
+    const linked = [...settled.changed, ...ends.changed];
+    if (linked.length) r.diff = mergeDiff(r.diff, { createdSteps: [], modifiedSteps: linked, deletedSteps: [] });
+    const removes = removedSteps(tpls, r.templates);
+    const stays = staysWithoutItsLoop(tpls, known.templates, r.templates);
+    for (const { loop, step } of stays) {
+      opCtx.warn?.(`LOOP_GONE_STEP_STAYS: the loop '${loop.name ?? loop.id}' is deleted, and '${step.name ?? step.id}' (${step.type}) with everything in it stays. It looks like a part of the loop, but ${noTag(step, loop)}, so HighLevel reads it as the step after the loop. It now runs once for each contact, not once for each item. Ask the user if it should stay. If it should not: deleteContainer {containerId: '${step.id}'}, and nothing goes that the user did not agree to.`);
+    }
     opResults.push({
       op: canonicalOpName(op?.op),
+      ...removes ? { removes } : {},
+      ...stays.length ? { stays: { count: stays.length, steps: stays.map(({ step }) => ({ id: step.id, name: step.name ?? null, type: step.type })) } } : {},
       matched: r.replaced ?? null,
       created: [...r.diff?.createdSteps ?? []],
       modified: [...r.diff?.modifiedSteps ?? []],
@@ -236153,8 +237107,9 @@ function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) {
     }
   }
   const norm3 = normalizeDiff(diff);
+  const storedType = new Map(templates.map((t) => [t.id, t.type]));
   const created = new Set(norm3.createdSteps);
-  const numberIds = new Set(tpls.filter((t) => created.has(t.id) || norm3.modifiedSteps.includes(t.id) && (t.stepIndex === void 0 || t.stepIndex === null)).map((t) => t.id));
+  const numberIds = new Set(tpls.filter((t) => created.has(t.id) || norm3.modifiedSteps.includes(t.id) && (t.stepIndex === void 0 || t.stepIndex === null) && storedType.get(t.id) !== t.type).map((t) => t.id));
   if (numberIds.size) {
     const sourceIndex = new Map(tpls.filter((t) => created.has(t.id)).map((t) => [t.id, t.stepIndex]));
     const numbered = numberNewSteps(tpls, numberIds, stepIndexCounter ?? {});
@@ -236164,7 +237119,11 @@ function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) {
     const extra = numbered.changed.filter((id) => !touched.has(id));
     if (extra.length) norm3.modifiedSteps = [...norm3.modifiedSteps, ...extra];
   }
-  if (ctx) checkStepOutputRefs(tpls, ctx, { onlyIds: /* @__PURE__ */ new Set([...norm3.createdSteps, ...norm3.modifiedSteps]) });
+  const followed = followStepNumbers(tpls, templates);
+  tpls = followed.templates;
+  norm3.modifiedSteps = [.../* @__PURE__ */ new Set([...norm3.modifiedSteps, ...followed.changed])];
+  if (ctx) checkStepOutputRefs(tpls, ctx, { onlyIds: /* @__PURE__ */ new Set([...norm3.createdSteps, ...norm3.modifiedSteps, ...readersThatLost(tpls, templates)]) });
+  if (ctx) enforceEditConditions(tpls, templates, ctx);
   return { templates: tpls, diff: norm3, opRefs, opResults };
 }
 
@@ -236233,10 +237192,10 @@ function digestWorkflow({ doc, triggers = [], stickyNotes = [], include = [], no
     }
   }
   const chainBranch = /* @__PURE__ */ new Map();
-  for (const [entryId2, label2] of branchNameById) {
+  for (const [entryId2, label3] of branchNameById) {
     let cursor = byId.get(entryId2), hops = 0;
     while (cursor && hops++ < 500) {
-      if (!chainBranch.has(cursor.id)) chainBranch.set(cursor.id, label2);
+      if (!chainBranch.has(cursor.id)) chainBranch.set(cursor.id, label3);
       cursor = typeof cursor.next === "string" ? byId.get(cursor.next) : null;
     }
   }
@@ -236271,18 +237230,18 @@ function digestWorkflow({ doc, triggers = [], stickyNotes = [], include = [], no
     };
   });
   const chains = [];
-  const chainFrom = (label2, startId) => {
+  const chainFrom = (label3, startId) => {
     const path = [];
     let cursor = byId.get(startId), hops = 0;
     while (cursor && hops++ < 500) {
       path.push(cursor.id);
       cursor = typeof cursor.next === "string" ? byId.get(cursor.next) : null;
     }
-    if (path.length) chains.push({ from: label2, path });
+    if (path.length) chains.push({ from: label3, path });
   };
   const root = templates.find((t) => (t.parentKey === null || t.parentKey === void 0) && t.parent == null);
   if (root) chainFrom("ROOT", root.id);
-  for (const [id, label2] of branchNameById) chainFrom(label2, id);
+  for (const [id, label3] of branchNameById) chainFrom(label3, id);
   return {
     workflowId: doc?.id ?? doc?._id ?? null,
     name: doc?.name ?? null,
@@ -236505,7 +237464,7 @@ function planPipelineEdit(row, edit = {}) {
   for (const r of remove) if (!byId.has(r?.id)) errors.push(`removeStages: no stage ${r?.id} on this pipeline`);
   const removeIds = new Set(remove.map((r) => r?.id));
   for (const u of update) if (removeIds.has(u?.id)) errors.push(`stage ${u.id} is both updated and removed`);
-  const dupe = (list3) => list3.map((x) => x?.id).filter((id, i, a) => a.indexOf(id) !== i);
+  const dupe = (list5) => list5.map((x) => x?.id).filter((id, i, a) => a.indexOf(id) !== i);
   for (const id of /* @__PURE__ */ new Set([...dupe(update), ...dupe(remove)])) errors.push(`stage ${id} appears more than once in one list`);
   const kept = current.filter((s) => !removeIds.has(s.id));
   const keptIds = new Set(kept.map((s) => s.id));
@@ -237244,12 +238203,12 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 function lintPublishRules(templates) {
-  const list3 = Array.isArray(templates) ? templates.filter(Boolean) : [];
+  const list5 = Array.isArray(templates) ? templates.filter(Boolean) : [];
   const out = [];
-  const byId = new Map(list3.map((t) => [t.id, t]));
+  const byId = new Map(list5.map((t) => [t.id, t]));
   const inbound = /* @__PURE__ */ new Map();
-  for (const t of list3) if (typeof t.next === "string" && t.next) inbound.set(t.next, t.id);
-  for (const t of list3) {
+  for (const t of list5) if (typeof t.next === "string" && t.next) inbound.set(t.next, t.id);
+  for (const t of list5) {
     if (!t.id) continue;
     const pk = t.parentKey;
     const pred = inbound.get(t.id);
@@ -237264,7 +238223,7 @@ function lintPublishRules(templates) {
       });
     }
   }
-  for (const t of list3) {
+  for (const t of list5) {
     if (t.type !== "update_contact_field") continue;
     const rows2 = Array.isArray(t.attributes?.fields) ? t.attributes.fields : [];
     rows2.forEach((r, i) => {
@@ -237555,7 +238514,7 @@ function runDoctrine(doc, rules) {
   if (!rules) return [];
   const out = [];
   const templates = doc?.templates ?? [];
-  const add = (rule2, severity, msg, ids = {}) => out.push({ pack: "doctrine", rule: rule2, severity, msg, ...ids });
+  const add = (rule2, severity, msg, ids2 = {}) => out.push({ pack: "doctrine", rule: rule2, severity, msg, ...ids2 });
   if (rules.sendWindow) {
     const { start, end } = rules.sendWindow;
     for (const t of templates) {
@@ -237612,7 +238571,7 @@ function runLints(doc, {
   const out = { platform: [], hygiene: [], doctrine: [], notEvaluable: [] };
   const T = Array.isArray(doc?.templates) ? doc.templates.filter(Boolean) : [];
   const triggers = Array.isArray(doc?.triggers) ? doc.triggers.filter(Boolean) : [];
-  const F = (pack, rule2, severity, msg, ids = {}) => out[pack].push({ pack, rule: rule2, severity, msg, ...ids });
+  const F = (pack, rule2, severity, msg, ids2 = {}) => out[pack].push({ pack, rule: rule2, severity, msg, ...ids2 });
   if (packs.includes("platform")) {
     try {
       if (catalog?.workflowRules) {
@@ -237749,20 +238708,20 @@ function makeFF({ gw }) {
     statusIds
   });
   async function move(wid, stepId, select) {
-    let ids;
+    let ids2;
     if (select.statusIds) {
-      ids = select.statusIds;
+      ids2 = select.statusIds;
     } else if (select.contactId) {
       const rows2 = await allParked(wid, stepId);
-      ids = rows2.filter((row) => row.contactId === select.contactId).map((row) => row._id);
+      ids2 = rows2.filter((row) => row.contactId === select.contactId).map((row) => row._id);
     } else if (select.all) {
-      ids = (await allParked(wid, stepId)).map((row) => row._id);
+      ids2 = (await allParked(wid, stepId)).map((row) => row._id);
     } else {
       throw new Error("move needs one of: { contactId }, { statusIds }, { all:true }");
     }
-    if (!ids.length) return { moved: 0, note: "nobody parked matched at that step", statusIds: [] };
-    const res = await moveToNextStep(wid, stepId, ids);
-    return { moved: ids.length, statusIds: ids, res };
+    if (!ids2.length) return { moved: 0, note: "nobody parked matched at that step", statusIds: [] };
+    const res = await moveToNextStep(wid, stepId, ids2);
+    return { moved: ids2.length, statusIds: ids2, res };
   }
   return { loc, uid, countPerStep, parkedAt, allParked, moveToNextStep, move };
 }
@@ -237852,16 +238811,16 @@ var Credentials = class {
    */
   issue({ templateId, certificateTitle, fromName, subject, recipients, contactIds, emailTemplateLabel = "" }) {
     const emails = Array.isArray(recipients) ? recipients : [recipients];
-    const ids = Array.isArray(contactIds) ? contactIds : [contactIds];
+    const ids2 = Array.isArray(contactIds) ? contactIds : [contactIds];
     if (!fromName) throw new Error("fromName is required by sendCertificatesToMail");
-    if (emails.length !== ids.length) {
-      throw new Error(`recipients (${emails.length}) and contactIds (${ids.length}) are parallel arrays and must match`);
+    if (emails.length !== ids2.length) {
+      throw new Error(`recipients (${emails.length}) and contactIds (${ids2.length}) are parallel arrays and must match`);
     }
     return this.req("POST", `${this.C}/registry/sendCertificatesToMail`, {
       fromName,
       subject,
       recipient: emails,
-      contactIds: ids,
+      contactIds: ids2,
       emailTemplateLabel,
       templateId,
       certificateTitle
@@ -238647,9 +239606,9 @@ function checkSleep(sleep) {
   if (sleep.time !== void 0 && typeof sleep.time !== "number") throw new IRError2("SCHEMA", "sleep.time must be a number");
   if (sleep.timeUnit !== void 0 && typeof sleep.timeUnit !== "string") throw new IRError2("SCHEMA", "sleep.timeUnit must be a string");
 }
-function checkKnowledgeBaseIds(ids) {
-  if (ids === void 0) return;
-  if (!Array.isArray(ids)) throw new IRError2("SCHEMA", "knowledgeBaseIds must be an array");
+function checkKnowledgeBaseIds(ids2) {
+  if (ids2 === void 0) return;
+  if (!Array.isArray(ids2)) throw new IRError2("SCHEMA", "knowledgeBaseIds must be an array");
 }
 function checkBotType(botType) {
   if (botType === void 0) return;
@@ -238672,13 +239631,13 @@ function checkFullPrompt(v) {
 }
 var KB_TRIGGER_MODES = ["custom", "all"];
 var KB_TRIGGER_MAX = 4;
-function checkKnowledgeBaseTriggers(list3) {
-  if (list3 === void 0) return;
-  if (!Array.isArray(list3)) throw new IRError2("SCHEMA", "knowledgeBaseTriggers must be an array");
-  if (list3.length > KB_TRIGGER_MAX) {
+function checkKnowledgeBaseTriggers(list5) {
+  if (list5 === void 0) return;
+  if (!Array.isArray(list5)) throw new IRError2("SCHEMA", "knowledgeBaseTriggers must be an array");
+  if (list5.length > KB_TRIGGER_MAX) {
     throw new IRError2("SCHEMA", `knowledgeBaseTriggers holds at most ${KB_TRIGGER_MAX} (server rule: priority must not be greater than 4)`);
   }
-  for (const [i, t] of list3.entries()) {
+  for (const [i, t] of list5.entries()) {
     if (!t || typeof t !== "object" || Array.isArray(t)) throw new IRError2("SCHEMA", `knowledgeBaseTriggers[${i}] must be an object`);
     if (!KB_TRIGGER_MODES.includes(t.mode)) {
       throw new IRError2("SCHEMA", `knowledgeBaseTriggers[${i}].mode must be one of ${KB_TRIGGER_MODES.join(", ")}, got ${JSON.stringify(t.mode)}`);
@@ -238817,9 +239776,9 @@ function buildCreateBody(ir, { locationId }) {
   };
 }
 var BUILDER_DEFAULT_LLM = "gpt-4.1";
-function normalizeKbTriggers(list3) {
-  if (!Array.isArray(list3)) return [];
-  return list3.map((t, i) => ({
+function normalizeKbTriggers(list5) {
+  if (!Array.isArray(list5)) return [];
+  return list5.map((t, i) => ({
     id: t.id ?? `kbt_${Date.now()}_${Math.random().toString(36).slice(2, 9).padEnd(7, "0")}`,
     mode: t.mode,
     knowledgeBaseIds: t.knowledgeBaseIds ?? [],
@@ -239002,11 +239961,11 @@ function buildAppointmentBookingDetails(details) {
   if (details.calendarId !== void 0) {
     throw new IRError2("SCHEMA", `appointmentBooking details.calendarId is the single-calendar field; a ${type} action lists calendarIds`);
   }
-  const ids = details.calendarIds;
-  if (!Array.isArray(ids) || !ids.length || ids.length > MULTI_CALENDAR_MAX) {
+  const ids2 = details.calendarIds;
+  if (!Array.isArray(ids2) || !ids2.length || ids2.length > MULTI_CALENDAR_MAX) {
     throw new IRError2("SCHEMA", `appointmentBooking (${type}) details.calendarIds must list 1\u2013${MULTI_CALENDAR_MAX} calendar ids`);
   }
-  const calendarIds = ids.map((x, i) => {
+  const calendarIds = ids2.map((x, i) => {
     const entry = typeof x === "string" ? { id: x } : x;
     if (!entry || typeof entry.id !== "string" || !entry.id) throw new IRError2("SCHEMA", `appointmentBooking details.calendarIds[${i}] needs an id`);
     if (entry.triggerCondition !== void 0 && typeof entry.triggerCondition !== "string") {
@@ -239993,11 +240952,11 @@ function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}
   }
   const body2 = { locationId: locationId ?? current.locationId };
   if ("knowledgeBasePrompt" in spec && !("knowledgeBaseIds" in spec)) {
-    const ids = Array.isArray(current.knowledgeBaseIds) ? current.knowledgeBaseIds : [];
-    if (!ids.length) {
+    const ids2 = Array.isArray(current.knowledgeBaseIds) ? current.knowledgeBaseIds : [];
+    if (!ids2.length) {
       throw new IRError2("SCHEMA", "knowledgeBasePrompt needs a knowledge base on the agent: none is attached, and the prompt lives on the knowledge-base action the attach creates. Send knowledgeBaseIds with it. Nothing was sent.");
     }
-    body2.knowledgeBaseIds = ids;
+    body2.knowledgeBaseIds = ids2;
   }
   const expected = {};
   for (const [k, v] of Object.entries(spec)) {
@@ -240140,7 +241099,7 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
   const cascade = [];
   const modelChange = plan2.setKeys.includes("llmModel");
   const kbChange = plan2.setKeys.some((k) => KB_KEYS.includes(k));
-  const nonKb = (list3) => JSON.stringify((list3 ?? []).filter((x) => x?.actionType !== "KNOWLEDGE_BASE"));
+  const nonKb = (list5) => JSON.stringify((list5 ?? []).filter((x) => x?.actionType !== "KNOWLEDGE_BASE"));
   const kbIds = new Set([...kbActions(before), ...kbActions(after)].map((x) => x._id));
   const retemplated = [];
   const oldName = readFlat(before, "agentName");
@@ -240474,11 +241433,11 @@ function buildMultiCalendarBooking(p2) {
   let fallbackCalendarId = p2.fallbackCalendarId ?? null;
   if (fallbackCalendar === true) {
     assertRequiredParam(p2.fallbackCalendarId, "fallbackCalendarId", "APPOINTMENT_BOOKING");
-    const ids = calendarIds.map((c) => c.id);
-    if (!ids.includes(p2.fallbackCalendarId))
+    const ids2 = calendarIds.map((c) => c.id);
+    if (!ids2.includes(p2.fallbackCalendarId))
       throw new IRError2(
         "SCHEMA",
-        `APPOINTMENT_BOOKING fallbackCalendarId '${p2.fallbackCalendarId}' must be one of the calendarIds ids [${ids.join(", ")}]`
+        `APPOINTMENT_BOOKING fallbackCalendarId '${p2.fallbackCalendarId}' must be one of the calendarIds ids [${ids2.join(", ")}]`
       );
     fallbackCalendarId = p2.fallbackCalendarId;
   }
@@ -240667,11 +241626,11 @@ function checkTrigger(ir) {
   if (hasSingle && hasArray) throw new IRError2("SCHEMA", "specify either `trigger` or `triggers`, not both");
   if (hasSingle && Array.isArray(ir.trigger)) throw new IRError2("SCHEMA", "trigger must be a single object; use `triggers` for several");
   if (hasArray && !Array.isArray(ir.triggers)) throw new IRError2("SCHEMA", "triggers must be an array");
-  const list3 = hasSingle ? [ir.trigger] : hasArray ? ir.triggers : [];
-  list3.forEach((t) => checkTriggerShape(t, hasSingle ? "trigger" : "triggers[]"));
-  const types = list3.map((t) => t.type);
+  const list5 = hasSingle ? [ir.trigger] : hasArray ? ir.triggers : [];
+  list5.forEach((t) => checkTriggerShape(t, hasSingle ? "trigger" : "triggers[]"));
+  const types = list5.map((t) => t.type);
   if (types.includes("chat") && types.some((t) => !MIX_EXEMPT.has(t))) throw new IRError2("TRIGGER_MIX", TRIGGER_MIX_RULE);
-  for (const t of list3.filter((x) => x.type === "schedule")) {
+  for (const t of list5.filter((x) => x.type === "schedule")) {
     const sch = t.config?.schedule;
     if (!sch || typeof sch !== "object") throw new IRError2("SCHEMA", "a schedule trigger needs config.schedule {mode, startDate, startTime, \u2026}");
     if (!["once", "interval", "cron"].includes(sch.mode)) throw new IRError2("SCHEMA", "config.schedule.mode must be once, interval or cron");
@@ -240700,10 +241659,10 @@ function checkModel(model) {
   }
 }
 var SUBAGENT_KEYS = ["name", "description", "systemPrompt", "model"];
-function checkSubagents(list3) {
-  if (list3 === void 0) return;
-  if (!Array.isArray(list3)) throw new IRError2("SCHEMA", "subagents must be an array ([] turns delegation off)");
-  list3.forEach((sa, i) => {
+function checkSubagents(list5) {
+  if (list5 === void 0) return;
+  if (!Array.isArray(list5)) throw new IRError2("SCHEMA", "subagents must be an array ([] turns delegation off)");
+  list5.forEach((sa, i) => {
     if (!sa || typeof sa !== "object" || Array.isArray(sa)) throw new IRError2("SCHEMA", `subagents[${i}] must be an object`);
     for (const k of ["name", "description", "systemPrompt"]) assertNonEmptyString3(sa[k], `subagents[${i}].${k}`);
     const extra = Object.keys(sa).filter((k) => !SUBAGENT_KEYS.includes(k));
@@ -240722,9 +241681,9 @@ function checkSwitch(v, field2) {
     throw new IRError2("SCHEMA", `${field2} must be {enabled: true|false}`);
   }
 }
-function checkKnowledgeBaseIds2(ids) {
-  if (ids === void 0) return;
-  if (!Array.isArray(ids)) throw new IRError2("SCHEMA", "knowledgeBaseIds must be an array");
+function checkKnowledgeBaseIds2(ids2) {
+  if (ids2 === void 0) return;
+  if (!Array.isArray(ids2)) throw new IRError2("SCHEMA", "knowledgeBaseIds must be an array");
 }
 function checkStarterPrompts(prompts) {
   if (prompts === void 0) return;
@@ -240846,8 +241805,8 @@ var DEFAULTS3 = {
   description: ""
 };
 function buildTriggers(norm3) {
-  const list3 = norm3.trigger ? [norm3.trigger] : Array.isArray(norm3.triggers) ? norm3.triggers : [];
-  return list3.map((t) => ({
+  const list5 = norm3.trigger ? [norm3.trigger] : Array.isArray(norm3.triggers) ? norm3.triggers : [];
+  return list5.map((t) => ({
     type: t.type,
     name: t.name ?? t.type,
     enabled: t.enabled ?? true,
@@ -240998,41 +241957,41 @@ var PlanRefusal = class extends Error {
     this.extra = extra;
   }
 };
-var refuse2 = (code, message, extra) => {
+var refuse3 = (code, message, extra) => {
   throw new PlanRefusal(code, message, extra);
 };
-function list2(where, key, value, { required: required2 = false, min = 0, oneOf = null } = {}) {
+function list4(where, key, value, { required: required2 = false, min = 0, oneOf = null } = {}) {
   if (value === void 0) {
-    if (required2) refuse2("BAD_TRIGGER_CONFIG", `${where}: ${key} is required`);
+    if (required2) refuse3("BAD_TRIGGER_CONFIG", `${where}: ${key} is required`);
     return [];
   }
   if (!Array.isArray(value) || value.some((x) => typeof x !== "string" || !x.trim())) {
-    refuse2("BAD_TRIGGER_CONFIG", `${where}: ${key} must be a list of non-empty strings`);
+    refuse3("BAD_TRIGGER_CONFIG", `${where}: ${key} must be a list of non-empty strings`);
   }
-  if (new Set(value).size !== value.length) refuse2("BAD_TRIGGER_CONFIG", `${where}: ${key} lists a value twice`);
-  if (value.length < min) refuse2("BAD_TRIGGER_CONFIG", `${where}: ${key} needs at least ${min} value(s)`);
+  if (new Set(value).size !== value.length) refuse3("BAD_TRIGGER_CONFIG", `${where}: ${key} lists a value twice`);
+  if (value.length < min) refuse3("BAD_TRIGGER_CONFIG", `${where}: ${key} needs at least ${min} value(s)`);
   if (oneOf) {
     const off = value.filter((x) => !oneOf.includes(x));
-    if (off.length) refuse2("BAD_TRIGGER_CONFIG", `${where}: ${key} takes ${oneOf.join(" | ")} (got ${off.join(", ")})`);
+    if (off.length) refuse3("BAD_TRIGGER_CONFIG", `${where}: ${key} takes ${oneOf.join(" | ")} (got ${off.join(", ")})`);
   }
   return [...value];
 }
 function onlyKeys(where, obj, allowed) {
-  if (!isObj4(obj)) refuse2("BAD_TRIGGER_CONFIG", `${where} must be an object`);
+  if (!isObj4(obj)) refuse3("BAD_TRIGGER_CONFIG", `${where} must be an object`);
   const extra = Object.keys(obj).filter((k) => !allowed.includes(k));
   if (extra.length) {
-    refuse2("BAD_TRIGGER_CONFIG", `${where} has key(s) no captured body carries: ${extra.join(", ")} (allowed: ${allowed.join(", ") || "none"})`);
+    refuse3("BAD_TRIGGER_CONFIG", `${where} has key(s) no captured body carries: ${extra.join(", ")} (allowed: ${allowed.join(", ") || "none"})`);
   }
 }
 var CONFIG = {
   contact_tag: (c) => {
     onlyKeys("contact_tag config", c, ["tagFilter"]);
-    if (!isObj4(c.tagFilter)) refuse2("BAD_TRIGGER_CONFIG", 'contact_tag config needs tagFilter {action:"added", tagNames:[\u2026]}');
+    if (!isObj4(c.tagFilter)) refuse3("BAD_TRIGGER_CONFIG", 'contact_tag config needs tagFilter {action:"added", tagNames:[\u2026]}');
     onlyKeys("contact_tag config.tagFilter", c.tagFilter, ["action", "tagNames"]);
     if (c.tagFilter.action !== "added") {
-      refuse2("BAD_TRIGGER_CONFIG", 'contact_tag tagFilter.action must be "added" (the only action; removing a tag never starts a conversation)');
+      refuse3("BAD_TRIGGER_CONFIG", 'contact_tag tagFilter.action must be "added" (the only action; removing a tag never starts a conversation)');
     }
-    return { tagFilter: { action: "added", tagNames: list2("contact_tag", "tagFilter.tagNames (tag NAMES)", c.tagFilter.tagNames, { required: true, min: 1 }) } };
+    return { tagFilter: { action: "added", tagNames: list4("contact_tag", "tagFilter.tagNames (tag NAMES)", c.tagFilter.tagNames, { required: true, min: 1 }) } };
   },
   contact_created: (c) => {
     onlyKeys("contact_created config", c, []);
@@ -241040,41 +241999,41 @@ var CONFIG = {
   },
   form_submitted: (c) => {
     onlyKeys("form_submitted config", c, ["formIds"]);
-    return { formIds: list2("form_submitted", "formIds", c.formIds, { required: true, min: 1 }) };
+    return { formIds: list4("form_submitted", "formIds", c.formIds, { required: true, min: 1 }) };
   },
   appointment_status_updated: (c) => {
     onlyKeys("appointment_status_updated config", c, ["calendarIds", "events"]);
     return {
-      calendarIds: list2("appointment_status_updated", "calendarIds", c.calendarIds, { required: true, min: 1 }),
-      events: list2("appointment_status_updated", "events", c.events, { required: true, min: 1, oneOf: ["booked", "confirmed"] })
+      calendarIds: list4("appointment_status_updated", "calendarIds", c.calendarIds, { required: true, min: 1 }),
+      events: list4("appointment_status_updated", "events", c.events, { required: true, min: 1, oneOf: ["booked", "confirmed"] })
     };
   },
   opportunity_status_updated: (c) => {
     onlyKeys("opportunity_status_updated config", c, ["events", "pipelineIds", "stageIds", "statuses"]);
     const out = {
-      events: list2("opportunity_status_updated", "events", c.events, { required: true, min: 1, oneOf: ["created", "stage_changed"] }),
-      pipelineIds: list2("opportunity_status_updated", "pipelineIds", c.pipelineIds),
-      stageIds: list2("opportunity_status_updated", "stageIds", c.stageIds),
-      statuses: list2("opportunity_status_updated", "statuses", c.statuses, { oneOf: ["open", "won", "lost", "abandoned"] })
+      events: list4("opportunity_status_updated", "events", c.events, { required: true, min: 1, oneOf: ["created", "stage_changed"] }),
+      pipelineIds: list4("opportunity_status_updated", "pipelineIds", c.pipelineIds),
+      stageIds: list4("opportunity_status_updated", "stageIds", c.stageIds),
+      statuses: list4("opportunity_status_updated", "statuses", c.statuses, { oneOf: ["open", "won", "lost", "abandoned"] })
     };
     if (out.stageIds.length && !out.pipelineIds.length) {
-      refuse2("BAD_TRIGGER_CONFIG", "opportunity_status_updated: stageIds need the pipeline they belong to in pipelineIds");
+      refuse3("BAD_TRIGGER_CONFIG", "opportunity_status_updated: stageIds need the pipeline they belong to in pipelineIds");
     }
     return out;
   },
   missed_call: (c) => {
     onlyKeys("missed_call config", c, ["callStatuses"]);
-    return { callStatuses: list2("missed_call", "callStatuses", c.callStatuses, { oneOf: ["noanswer", "busy"] }) };
+    return { callStatuses: list4("missed_call", "callStatuses", c.callStatuses, { oneOf: ["noanswer", "busy"] }) };
   }
 };
 function checkType(type) {
   if (EXECUTABLE_TRIGGER_TYPES.includes(type)) return;
   const executable = [...EXECUTABLE_TRIGGER_TYPES];
   if (LEAD_FORM_TRIGGER_TYPES.includes(type)) {
-    refuse2("UNSUPPORTED_TRIGGER_TYPE", `${type} is refused: no create body for a lead-form trigger was ever captured or executed, so its config keys are unknown. Build it in the Conversation AI UI (Deploy \u2192 Outbound \u2192 Triggers).`, { executable });
+    refuse3("UNSUPPORTED_TRIGGER_TYPE", `${type} is refused: no create body for a lead-form trigger was ever captured or executed, so its config keys are unknown. Build it in the Conversation AI UI (Deploy \u2192 Outbound \u2192 Triggers).`, { executable });
   }
   const hint = NEAR_MISS[type] ? ` Did you mean ${NEAR_MISS[type]}?` : "";
-  refuse2("UNSUPPORTED_TRIGGER_TYPE", `unknown outbound trigger type ${JSON.stringify(type)}.${hint} Executable: ${executable.join(", ")}.`, { executable });
+  refuse3("UNSUPPORTED_TRIGGER_TYPE", `unknown outbound trigger type ${JSON.stringify(type)}.${hint} Executable: ${executable.join(", ")}.`, { executable });
 }
 var canon = (v) => Array.isArray(v) ? v.map(canon) : isObj4(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v;
 var sameValue = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
@@ -241089,33 +242048,33 @@ function planOutbound(current, desired, { locationId, agentId }) {
 function plan(current, desired, { locationId, agentId }) {
   const configs = (current.configs ?? []).filter((c) => c?.channel === OUTBOUND_CHANNEL);
   if (configs.length > 1) {
-    refuse2("OUTBOUND_AMBIGUOUS", `the agent has ${configs.length} ${OUTBOUND_CHANNEL} outbound configs; one per channel is assumed [source-derived] and nothing here picks between them. Inspect them with get_ai_configuration_bundle.`);
+    refuse3("OUTBOUND_AMBIGUOUS", `the agent has ${configs.length} ${OUTBOUND_CHANNEL} outbound configs; one per channel is assumed [source-derived] and nothing here picks between them. Inspect them with get_ai_configuration_bundle.`);
   }
   const cfg = configs[0] ?? null;
   const live = (current.triggers ?? []).filter((t) => isObj4(t) && t.deleted !== true);
   const { activate } = desired;
   if (activate !== void 0 && activate !== false) {
     if (!isObj4(activate) || typeof activate.sendingNumber !== "string" || !E164.test(activate.sendingNumber)) {
-      refuse2("BAD_SENDING_NUMBER", "activate.sendingNumber must be an E.164 number (+ then country code and digits, no spaces), one of the location's own numbers.");
+      refuse3("BAD_SENDING_NUMBER", "activate.sendingNumber must be an E.164 number (+ then country code and digits, no spaces), one of the location's own numbers.");
     }
     const extra = Object.keys(activate).filter((k) => k !== "sendingNumber");
     if (extra.length) {
-      refuse2("BAD_SENDING_NUMBER", `activate takes {sendingNumber} only (got also ${extra.join(", ")}): the channel is SMS, the only outbound channel, and activate:false switches it off.`);
+      refuse3("BAD_SENDING_NUMBER", `activate takes {sendingNumber} only (got also ${extra.join(", ")}): the channel is SMS, the only outbound channel, and activate:false switches it off.`);
     }
   }
   const asked = desired.triggers ?? [];
-  if (!Array.isArray(asked)) refuse2("BAD_TRIGGER_CONFIG", "triggers must be a list of {type, config, enabled}");
+  if (!Array.isArray(asked)) refuse3("BAD_TRIGGER_CONFIG", "triggers must be a list of {type, config, enabled}");
   const seen = /* @__PURE__ */ new Set();
   const wanted = asked.map((t, i) => {
-    if (!isObj4(t)) refuse2("BAD_TRIGGER_CONFIG", `triggers[${i}] must be {type, config, enabled}`);
+    if (!isObj4(t)) refuse3("BAD_TRIGGER_CONFIG", `triggers[${i}] must be {type, config, enabled}`);
     onlyKeys(`triggers[${i}]`, t, ["type", "config", "enabled"]);
     checkType(t.type);
-    if (seen.has(t.type)) refuse2("DUPLICATE_TRIGGER_TYPE", `${t.type} is listed twice; an agent keeps one trigger per type [source-derived]`);
+    if (seen.has(t.type)) refuse3("DUPLICATE_TRIGGER_TYPE", `${t.type} is listed twice; an agent keeps one trigger per type [source-derived]`);
     seen.add(t.type);
-    if (typeof t.enabled !== "boolean") refuse2("BAD_TRIGGER_CONFIG", `triggers[${i}] (${t.type}): enabled must be true or false`);
+    if (typeof t.enabled !== "boolean") refuse3("BAD_TRIGGER_CONFIG", `triggers[${i}] (${t.type}): enabled must be true or false`);
     const rows2 = live.filter((r) => r.type === t.type);
     if (rows2.length > 1) {
-      refuse2("OUTBOUND_AMBIGUOUS", `the agent has ${rows2.length} live ${t.type} triggers; one per type is assumed [source-derived] and nothing here picks between them.`);
+      refuse3("OUTBOUND_AMBIGUOUS", `the agent has ${rows2.length} live ${t.type} triggers; one per type is assumed [source-derived] and nothing here picks between them.`);
     }
     const existing = rows2[0] ?? null;
     const config2 = t.config === void 0 && existing ? existing.config : CONFIG[t.type](t.config === void 0 ? {} : t.config);
@@ -241246,10 +242205,10 @@ var actionId = (body2) => responseId(body2);
 var STUDIO_TERMINAL_EVENTS = ["done", "agent_saved", "awaiting_input"];
 var MAX_OPTIONS_SHOWN = 20;
 function awaitingInput(events) {
-  const list3 = Array.isArray(events) ? events : [];
-  const wait = list3.find((e) => e?.event === "awaiting_input");
+  const list5 = Array.isArray(events) ? events : [];
+  const wait = list5.find((e) => e?.event === "awaiting_input");
   if (!wait) return null;
-  const questions = list3.filter((e) => e?.event === "build_question").map(({ data: q5 = {} }) => {
+  const questions = list5.filter((e) => e?.event === "build_question").map(({ data: q5 = {} }) => {
     const options = Array.isArray(q5.options) ? q5.options : [];
     return {
       id: q5.id ?? null,
@@ -241259,12 +242218,12 @@ function awaitingInput(events) {
       ...options.length > MAX_OPTIONS_SHOWN || q5.hasMore ? { moreOptions: true, totalCount: q5.totalCount ?? options.length } : {}
     };
   });
-  const started = list3.find((e) => e?.event === "conversation_started");
+  const started = list5.find((e) => e?.event === "conversation_started");
   return {
     sessionId: wait.data?.sessionId ?? null,
     count: Number(wait.data?.count ?? questions.length),
     questions,
-    stale: list3.some((e) => e?.event === "answers_stale"),
+    stale: list5.some((e) => e?.event === "answers_stale"),
     inlineQuestionsEnabled: typeof started?.data?.inlineQuestionsEnabled === "boolean" ? started.data.inlineQuestionsEnabled : null
   };
 }
@@ -241397,10 +242356,10 @@ async function executeAgentPlan({ plan: plan2, gw, verifyExpected } = {}) {
   const refused = [];
   for (let index = 0; index < (plan2.actions ?? []).length; index++) {
     const action = threadAgentId(plan2.actions[index], report.agentId);
-    const label2 = { index, type: action.body?.type ?? action.body?.actionType ?? null, name: action.body?.name ?? null };
+    const label3 = { index, type: action.body?.type ?? action.body?.actionType ?? null, name: action.body?.name ?? null };
     try {
       const result = await gw.call(action.method, action.path, action.body, { base: AI_BASE2 });
-      const observed = { ...label2, path: action.path, status: result.status, id: actionId(result.json) };
+      const observed = { ...label3, path: action.path, status: result.status, id: actionId(result.json) };
       if (!result.ok) observed.serverMessage = serverMessage(result.json);
       report.actions.push(observed);
       if (!result.ok) {
@@ -241409,7 +242368,7 @@ async function executeAgentPlan({ plan: plan2, gw, verifyExpected } = {}) {
       }
       if (observed.id) report.actionIds.push(observed.id);
     } catch (error51) {
-      const observed = { ...label2, path: action.path, status: null, id: null, code: error51?.code ?? "ACTION_FAILED" };
+      const observed = { ...label3, path: action.path, status: null, id: null, code: error51?.code ?? "ACTION_FAILED" };
       report.actions.push(observed);
       refused.push(observed);
     }
@@ -241527,7 +242486,7 @@ init_define_TOOL_CATALOG();
 var DEPLOY_PATH = "/agent-deployment/routing-config/configs";
 var CHANNELS2 = ["SMS", "Email", "WhatsApp", "IG", "FB", "WebChat", "Live_Chat", "TIKTOK"];
 var FORCED_ALL = /* @__PURE__ */ new Set(["Email", "WebChat"]);
-var OPERATORS = ["AND", "OR"];
+var OPERATORS2 = ["AND", "OR"];
 var ROW_KEYS = ["enabled", "allIdentifiers", "specificIdentifiers", "includeTags", "includeTagsOperator", "excludeTags", "excludeTagsOperator"];
 var LIST_KEYS = /* @__PURE__ */ new Set(["specificIdentifiers", "includeTags", "excludeTags"]);
 var val3 = (r, k) => r?.[k] === void 0 && LIST_KEYS.has(k) ? [] : r?.[k] ?? null;
@@ -241565,7 +242524,7 @@ function compileDeploymentIntent(args) {
   const includeTagsOperator = args.includeTagsOperator ?? "AND";
   const excludeTagsOperator = args.excludeTagsOperator ?? "AND";
   for (const [k, v] of [["includeTagsOperator", includeTagsOperator], ["excludeTagsOperator", excludeTagsOperator]]) {
-    if (!OPERATORS.includes(v)) throw new DeployError(`${k} must be AND or OR`);
+    if (!OPERATORS2.includes(v)) throw new DeployError(`${k} must be AND or OR`);
   }
   return {
     identity: { agentId, channel, providerId, agentProductType },
@@ -241617,8 +242576,8 @@ function verifyDeployment(beforeRows, afterRows, intent, targetId) {
   };
 }
 async function executeDeployment({ gw, locationId, intent, confirm }) {
-  const list3 = `${DEPLOY_PATH}?locationId=${encodeURIComponent(locationId)}`;
-  const r0 = await gw.call("GET", list3);
+  const list5 = `${DEPLOY_PATH}?locationId=${encodeURIComponent(locationId)}`;
+  const r0 = await gw.call("GET", list5);
   if (!r0?.ok) return { ok: false, http: r0 };
   const before = r0.json;
   let plan2;
@@ -241632,12 +242591,12 @@ async function executeDeployment({ gw, locationId, intent, confirm }) {
   if (!confirm || plan2.action === "noop") return { ok: true, preview: preview2, confirmed: false };
   const w = await gw.call(plan2.method, plan2.path, plan2.body);
   if (!w?.ok) {
-    const r12 = await gw.call("GET", list3);
+    const r12 = await gw.call("GET", list5);
     const verification2 = r12?.ok ? verifyDeployment(before, r12.json, intent, plan2.rowId) : null;
     return { ok: false, http: w, preview: preview2, verification: verification2 };
   }
   const createdId3 = plan2.action === "create" ? w.json?.id ?? w.json?._id ?? w.json?.data?.id : plan2.rowId;
-  const r1 = await gw.call("GET", list3);
+  const r1 = await gw.call("GET", list5);
   if (!r1?.ok) return { ok: false, code: "VERIFY_FAILED", detail: "the write was acknowledged but the table could not be re-read", preview: preview2, written: plan2.action };
   const verification = verifyDeployment(before, r1.json, intent, createdId3);
   return { ok: verification.verified, code: verification.verified ? void 0 : "VERIFY_FAILED", preview: preview2, written: plan2.action, verification };
@@ -241745,12 +242704,12 @@ var ADDRESS_CHILDREN = Object.freeze([
 ].map(Object.freeze));
 var CHILD_TAGS = new Set(ADDRESS_CHILDREN.map((c) => c.tag));
 function addressGroup(fields2) {
-  const list3 = fields2 ?? [];
-  const at = list3.findIndex((f) => f?.tag === "group_address");
-  if (at === -1) return { fields: list3, address: null };
-  const own = new Map(list3.filter((f) => CHILD_TAGS.has(f?.tag)).map((f) => [f.tag, f]));
+  const list5 = fields2 ?? [];
+  const at = list5.findIndex((f) => f?.tag === "group_address");
+  if (at === -1) return { fields: list5, address: null };
+  const own = new Map(list5.filter((f) => CHILD_TAGS.has(f?.tag)).map((f) => [f.tag, f]));
   const children = ADDRESS_CHILDREN.map((c) => ({ ...c, ...own.get(c.tag) ?? {} }));
-  const rest = list3.filter((f) => !CHILD_TAGS.has(f?.tag));
+  const rest = list5.filter((f) => !CHILD_TAGS.has(f?.tag));
   const g = rest.findIndex((f) => f?.tag === "group_address");
   return {
     fields: [...rest.slice(0, g + 1), ...children, ...rest.slice(g + 1)],
@@ -241771,7 +242730,7 @@ var typeProblem = (tag, type, f = {}) => {
 };
 function renderableFields(input) {
   const counts = {};
-  const filled = [];
+  const filled2 = [];
   const problems = [];
   const fields2 = (input ?? []).map((f, index) => {
     if (!f || typeof f !== "object") return f;
@@ -241801,10 +242760,10 @@ function renderableFields(input) {
       const why = typeProblem(tag, out.type, out);
       if (why) problems.push(`fields[${index}] (tag ${tag}): ${why}.`);
     }
-    if (added.length) filled.push({ index, tag, added });
+    if (added.length) filled2.push({ index, tag, added });
     return out;
   });
-  return { fields: fields2, filled, problems };
+  return { fields: fields2, filled: filled2, problems };
 }
 function blankSubmitWarning(fields2) {
   const inputs = (fields2 ?? []).filter((f) => f && !["submit", "h1", "html", "img", "group", "captcha", "source"].includes(f.type));
@@ -242699,13 +243658,13 @@ function studioDefaultsNote(spec = {}) {
     };
   }
   const plugins = spec.plugins === void 0 ? "NOT SET \u2014 GHL default applies: the Default plugin with ALL built-in CRM skills (can send SMS/email and write contacts and opportunities). Pass plugins:[] for no apps." : spec.plugins.length ? `as given: ${spec.plugins.map((p2) => p2.slug).join(", ")}` : "none (plugins: [])";
-  const list3 = spec.trigger ? [spec.trigger] : spec.triggers ?? [];
-  const defaulted = list3.filter((t) => t.triggerMessage === void 0).map((t) => t.type);
+  const list5 = spec.trigger ? [spec.trigger] : spec.triggers ?? [];
+  const defaulted = list5.filter((t) => t.triggerMessage === void 0).map((t) => t.type);
   return {
     plugins,
-    triggers: list3.length ? list3.map((t) => t.type).join(", ") : "none given (the AI build may add a chat trigger)",
+    triggers: list5.length ? list5.map((t) => t.type).join(", ") : "none given (the AI build may add a chat trigger)",
     ...defaulted.length ? { triggerMessage: `not given for ${defaulted.join(", ")} \u2014 GHL fills a per-type default message` } : {},
-    ...list3.some((t) => t.type === "inbound_webhook") ? { inboundWebhook: "an inbound_webhook trigger mints a PUBLIC webhook URL (header X-Webhook-Token) that runs this agent once published" } : {},
+    ...list5.some((t) => t.type === "inbound_webhook") ? { inboundWebhook: "an inbound_webhook trigger mints a PUBLIC webhook URL (header X-Webhook-Token) that runs this agent once published" } : {},
     model: spec.model ?? "NOT SET \u2014 anthropic/claude-sonnet-5-5 (the server default since 2026-10)",
     ...spec.computer?.enabled ? { computer: "ON \u2014 the agent gets a cloud browser, file and exec sandbox in chat and manual runs; there is no stop route, it idles out" } : {},
     ...spec.subagents !== void 0 ? { subagents: spec.subagents.length ? spec.subagents.map((x) => x.name).join(", ") : "none (delegation off)" } : {},
@@ -242719,8 +243678,8 @@ function voiceDefaultsNote(spec = {}) {
   return { saveCallSummaryAsNote: note, sendPostCallNotificationTo: mail };
 }
 function scheduleTimezones(spec = {}) {
-  const list3 = spec.trigger ? [spec.trigger] : spec.triggers ?? [];
-  return list3.filter((t) => t?.type === "schedule").map((t) => t.config?.schedule?.timezone).filter((z2) => typeof z2 === "string" && z2.length);
+  const list5 = spec.trigger ? [spec.trigger] : spec.triggers ?? [];
+  return list5.filter((t) => t?.type === "schedule").map((t) => t.config?.schedule?.timezone).filter((z2) => typeof z2 === "string" && z2.length);
 }
 var aiPlanPreview = (plan2) => ({
   create: descriptorPreview(plan2.create),
@@ -243419,12 +244378,12 @@ async function parkedContactWarnings({ gw, args, fresh, diff, beforeTemplates, a
     return none;
   }
   const byStep = new Map(rows2.map((r) => [r?.currentStepId ?? r?.stepId, Number(r?.total ?? r?.count ?? 0)]));
-  const nameOf2 = (id) => beforeTemplates.find((t) => t.id === id)?.name ?? id;
-  const parkedOnDeletedSteps = deleted.map((id) => ({ stepId: id, name: nameOf2(id), parked: byStep.get(id) ?? 0 })).filter((r) => r.parked > 0);
+  const nameOf4 = (id) => beforeTemplates.find((t) => t.id === id)?.name ?? id;
+  const parkedOnDeletedSteps = deleted.map((id) => ({ stepId: id, name: nameOf4(id), parked: byStep.get(id) ?? 0 })).filter((r) => r.parked > 0);
   for (const r of parkedOnDeletedSteps) {
     warnings.push(`DELETE_EJECTS_PARKED_CONTACTS: ${r.parked} contact(s) are parked on '${r.name}' (${r.stepId}); deleting it ends their run (step_was_deleted_by_user) and an autonomous trigger will not re-fire for them in that session. Move them first (fast_forward_contacts / get_contacts_at_step), or accept the ejection.`);
   }
-  const parkedOnTouchedSteps = [...touched].map(([id, why]) => ({ stepId: id, name: nameOf2(id), parked: byStep.get(id) ?? 0, why })).filter((r) => r.parked > 0);
+  const parkedOnTouchedSteps = [...touched].map(([id, why]) => ({ stepId: id, name: nameOf4(id), parked: byStep.get(id) ?? 0, why })).filter((r) => r.parked > 0);
   for (const r of parkedOnTouchedSteps) {
     warnings.push(`EDIT_TOUCHES_PARKED_CONTACTS: ${r.parked} contact(s) are parked on '${r.name}' (${r.stepId}), and this write ${r.why === "modified" ? "changes that step" : "inserts a step right after it"}. They continue on the edited workflow from where they are. Read get_contacts_at_step to see who, before confirming.`);
   }
@@ -243453,7 +244412,7 @@ function verifyEditRoundTrip(expectedTemplates, beforeTemplates, gotTemplates) {
   const beforeIds = new Set(beforeTemplates.map((step) => step.id));
   const missingExpectedIds = [...expectedIds].filter((id) => !gotById.has(id));
   const removedStillPresent = [...beforeIds].filter((id) => !expectedIds.has(id) && gotById.has(id));
-  const duplicateIds = gotTemplates.map((step) => step.id).filter((id, index, ids) => ids.indexOf(id) !== index);
+  const duplicateIds = gotTemplates.map((step) => step.id).filter((id, index, ids2) => ids2.indexOf(id) !== index);
   const mismatchedGraphIds = [];
   const droppedAttributes = [];
   const valueMismatches = [];
@@ -244234,8 +245193,8 @@ var DAY3 = /^\d{4}-\d{2}-\d{2}$/;
 async function siteRedirects(deps, locationId, range = {}) {
   const gw = deps.makeGw({ loc: locationId, state: deps.state });
   const dom = await gw.call("GET", `/funnels/domain?locationId=${encodeURIComponent(locationId)}`);
-  const list3 = await listRedirects(gw, locationId, "");
-  if (!list3.rows) return { checked: false, status: list3.res?.status ?? null, warning: 'The redirect list could not be read; this is NOT "no redirects".' };
+  const list5 = await listRedirects(gw, locationId, "");
+  if (!list5.rows) return { checked: false, status: list5.res?.status ?? null, warning: 'The redirect list could not be read; this is NOT "no redirects".' };
   const today = /* @__PURE__ */ new Date();
   const from = new Date(today.getTime() - 30 * 864e5);
   const d = (x) => x.toISOString().slice(0, 10);
@@ -244243,28 +245202,28 @@ async function siteRedirects(deps, locationId, range = {}) {
   for (const [k, v] of [["redirectClicksFrom", fromDate], ["redirectClicksTo", toDate]]) if (!DAY3.test(v)) return { checked: false, warning: `${k} must be YYYY-MM-DD` };
   if (fromDate > toDate) return { checked: false, warning: "redirectClicksFrom is after redirectClicksTo" };
   let clicks = null;
-  if (list3.rows.length) {
-    const st = await gw.call("POST", "/stats/url-redirect", statsBody(locationId, list3.rows, fromDate, toDate));
+  if (list5.rows.length) {
+    const st = await gw.call("POST", "/stats/url-redirect", statsBody(locationId, list5.rows, fromDate, toDate));
     if (st.ok) clicks = {
       from: fromDate,
       to: toDate,
       total: st.json?.cards?.clicks?.curr ?? null,
       previousPeriod: st.json?.cards?.clicks?.prev ?? null,
       comparison: st.json?.timeframe?.comparison ?? null,
-      byRow: (st.json?.rows ?? []).map((r, i) => ({ path: list3.rows[i]?.path, clicks: r?.clicks?.curr ?? null, ...r?.sparkline ? { interval: r.sparkline.interval, series: r.sparkline.series } : {} }))
+      byRow: (st.json?.rows ?? []).map((r, i) => ({ path: list5.rows[i]?.path, clicks: r?.clicks?.curr ?? null, ...r?.sparkline ? { interval: r.sparkline.interval, series: r.sparkline.series } : {} }))
     };
   }
   return {
     checked: true,
     domains: (dom.json?.domains ?? []).map((x) => ({ id: x.id ?? x._id, url: x.url, defaultDomain: x.defaultDomain ?? false })),
-    count: list3.count,
-    redirects: list3.rows.map((r) => ({ id: rowId(r), domain: r.domain, path: r.path, target: r.target, action: r.action })),
+    count: list5.count,
+    redirects: list5.rows.map((r) => ({ id: rowId(r), domain: r.domain, path: r.path, target: r.target, action: r.action })),
     ...range.from || range.to ? { clicks } : { clicks30d: clicks },
     note: "Clicks are counted per path as typed; a case-varied hit counts in the total but not in the stored path's row."
   };
 }
 async function workflowIdsNamed(gw, locationId, name) {
-  const ids = [];
+  const ids2 = [];
   const want = name.trim().toLowerCase();
   for (let off = 0; off < 5e3; off += 100) {
     const q5 = new URLSearchParams({
@@ -244280,10 +245239,10 @@ async function workflowIdsNamed(gw, locationId, name) {
     const r = await gw.call("GET", `/workflow/${encodeURIComponent(locationId)}/list?${q5}`);
     if (!r.ok) return null;
     const rows2 = r.json?.rows ?? [];
-    for (const row of rows2) if (String(row.name ?? "").trim().toLowerCase() === want) ids.push(row._id ?? row.id);
+    for (const row of rows2) if (String(row.name ?? "").trim().toLowerCase() === want) ids2.push(row._id ?? row.id);
     if (rows2.length < 100) break;
   }
-  return ids;
+  return ids2;
 }
 async function createWorkflowFromVersion(args, deps, gw, wf) {
   const newName = String(args.asNewWorkflowName ?? "").trim();
@@ -244509,13 +245468,13 @@ async function readOutboundState(gw, { locationId, agentId }) {
       return { error: `${route} could not be called (${error51?.message ?? "transport"})` };
     }
     if (!r?.ok) return { error: `${route} answered HTTP ${r?.status ?? "?"}`, status: r?.status, json: r?.json };
-    const list3 = r.json && typeof r.json === "object" && !Array.isArray(r.json) ? r.json[key] : void 0;
-    if (!Array.isArray(list3)) return { error: `${route} answered 200 without a {${key}:[\u2026]} envelope` };
-    const foreign = list3.filter((row) => !row || typeof row !== "object" || row.agentId !== agentId || row.locationId !== locationId);
+    const list5 = r.json && typeof r.json === "object" && !Array.isArray(r.json) ? r.json[key] : void 0;
+    if (!Array.isArray(list5)) return { error: `${route} answered 200 without a {${key}:[\u2026]} envelope` };
+    const foreign = list5.filter((row) => !row || typeof row !== "object" || row.agentId !== agentId || row.locationId !== locationId);
     if (foreign.length) return { error: `${route} returned ${foreign.length} row(s) for another agent or location; nothing here writes on a mixed read` };
-    const unsafe = list3.filter((row) => !isSafeIdSegment(row.id));
+    const unsafe = list5.filter((row) => !isSafeIdSegment(row.id));
     if (unsafe.length) return { error: `${route} returned ${unsafe.length} row(s) whose id is not one safe path segment; nothing here writes to them` };
-    return { rows: list3 };
+    return { rows: list5 };
   };
   const configs = await rows2(OUTBOUND_CONFIGS_PATH, "configs");
   const triggers = await rows2(OUTBOUND_TRIGGERS_PATH, "triggers");
@@ -244531,12 +245490,12 @@ async function readLocationNumbers(gw, locationId) {
       return { error: "the numbers read could not be called" };
     }
     if (!r?.ok) return { error: `the numbers read answered HTTP ${r?.status ?? "?"}` };
-    const list3 = Array.isArray(r.json?.numbers) ? r.json.numbers : null;
-    if (!list3) return { error: "the numbers read answered without a {numbers:[\u2026]} envelope" };
+    const list5 = Array.isArray(r.json?.numbers) ? r.json.numbers : null;
+    if (!list5) return { error: "the numbers read answered without a {numbers:[\u2026]} envelope" };
     const before = seen.size;
-    for (const n of list3) if (typeof n?.phoneNumber === "string") seen.set(n.phoneNumber, n);
+    for (const n of list5) if (typeof n?.phoneNumber === "string") seen.set(n.phoneNumber, n);
     const total = Number.isInteger(r.json.total) ? r.json.total : null;
-    if (total === null || seen.size >= total || seen.size === before || list3.length < NUMBERS_PAGE) {
+    if (total === null || seen.size >= total || seen.size === before || list5.length < NUMBERS_PAGE) {
       return { numbers: [...seen.values()], complete: total === null ? null : seen.size >= total, total };
     }
   }
@@ -244601,9 +245560,9 @@ async function setConvaiOutbound(args, deps) {
     );
   }
   if (!isSafeIdSegment(agentId)) return unsafeIdRefusal("agentId", agentId);
-  const ids = { locationId, agentId };
+  const ids2 = { locationId, agentId };
   const gw = deps.makeGw({ loc: locationId, rail: "ai", state: deps.state });
-  const read = await readOutboundState(gw, ids);
+  const read = await readOutboundState(gw, ids2);
   if (read.configs.error || read.triggers.error) {
     return withFailureData(
       fail(
@@ -244624,7 +245583,7 @@ async function setConvaiOutbound(args, deps) {
     mode = null;
   }
   const current = { configs: read.configs.rows, triggers: read.triggers.rows, mode };
-  const planned = planOutbound(current, { activate: args.activate, triggers: args.triggers }, ids);
+  const planned = planOutbound(current, { activate: args.activate, triggers: args.triggers }, ids2);
   if (planned.refused) {
     const { code, message, ...extra } = planned.refused;
     return withFailureData(
@@ -244712,7 +245671,7 @@ async function setConvaiOutbound(args, deps) {
   const failedMidway = async (failure2, partial2) => {
     let armState;
     try {
-      const back2 = await readOutboundState(gw, ids);
+      const back2 = await readOutboundState(gw, ids2);
       if (back2.configs.error || back2.triggers.error) {
         armState = { armedAfter: null, arms: null, readBackError: [back2.configs.error, back2.triggers.error].filter(Boolean).join("; ") };
       } else {
@@ -244762,7 +245721,7 @@ async function setConvaiOutbound(args, deps) {
     }
     landed.push({ ...brief(c), status: r.status, ...r.json?.id ? { id: r.json.id } : {} });
   }
-  const back = await readOutboundState(gw, ids);
+  const back = await readOutboundState(gw, ids2);
   if (back.configs.error || back.triggers.error) {
     return withFailureData(
       fail(
@@ -246720,8 +247679,8 @@ var TOOLS2 = [
       if (args.includeTriggers !== false) {
         const tr = await gw.call("GET", `/workflow/${loc}/trigger?${new URLSearchParams({ workflowId: args.workflowId })}`);
         if (!tr.ok) return fromHttp(tr.status, tr.json);
-        const list3 = Array.isArray(tr.json) ? tr.json : tr.json?.triggers ?? tr.json?.data ?? [];
-        for (const trig of list3) {
+        const list5 = Array.isArray(tr.json) ? tr.json : tr.json?.triggers ?? tr.json?.data ?? [];
+        for (const trig of list5) {
           const q5 = new URLSearchParams({ triggerId: trig.id, locationId: args.locationId, fromDate: String(window.fromDate), toDate: String(window.toDate), recordId: "", dateType: "custom" });
           const r = await gw.call("GET", `/workflows/trigger/logs/count-by-triggerId?${q5}`);
           const row = Array.isArray(r.json) ? r.json[0] ?? null : r.json && typeof r.json === "object" ? r.json : null;
@@ -246737,7 +247696,7 @@ var TOOLS2 = [
       let splits = null;
       if (args.includeSplits !== false) {
         splits = [];
-        const nameOf2 = new Map(templates.filter(Boolean).map((t) => [t.id, t.name ?? null]));
+        const nameOf4 = new Map(templates.filter(Boolean).map((t) => [t.id, t.name ?? null]));
         for (const t of templates) {
           if (t?.type !== "workflow_split") continue;
           const pathIds = Array.isArray(t.next) ? t.next.filter((id) => typeof id === "string" && id) : [];
@@ -246755,7 +247714,7 @@ var TOOLS2 = [
             stepId: t.id,
             name: t.name ?? null,
             totalContactsEntered: Number(r.json?.totalContactsEntered ?? 0),
-            paths: pathIds.map((id) => ({ pathId: id, name: nameOf2.get(id) ?? null, entered: Number(r.json?.[id] ?? 0) }))
+            paths: pathIds.map((id) => ({ pathId: id, name: nameOf4.get(id) ?? null, entered: Number(r.json?.[id] ?? 0) }))
           });
         }
       }
@@ -246988,8 +247947,8 @@ var TOOLS2 = [
       } else if (args.workflowId) {
         const tr = await gw.call("GET", `/workflow/${loc}/trigger?${new URLSearchParams({ workflowId: args.workflowId })}`);
         if (!tr.ok) return fromHttp(tr.status, tr.json);
-        const list3 = Array.isArray(tr.json) ? tr.json : tr.json?.triggers ?? tr.json?.data ?? [];
-        triggers = list3.map((t) => ({ id: t.id ?? t._id, type: t.type, name: t.name ?? null, active: t.active ?? null }));
+        const list5 = Array.isArray(tr.json) ? tr.json : tr.json?.triggers ?? tr.json?.data ?? [];
+        triggers = list5.map((t) => ({ id: t.id ?? t._id, type: t.type, name: t.name ?? null, active: t.active ?? null }));
       } else {
         return fail(CODES.VALIDATION_FAILED, "pass workflowId (all its triggers) or triggerId + triggerType.");
       }
@@ -247754,7 +248713,7 @@ var TOOLS2 = [
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       const loc = encodeURIComponent(args.locationId);
       const lq = new URLSearchParams({ locationId: args.locationId });
-      const [stats, weekly, count2, list3, settings] = await Promise.all([
+      const [stats, weekly, count2, list5, settings] = await Promise.all([
         gw.call("GET", `/workflows/statistics?${lq}`),
         gw.call("GET", `/workflows/logs/weekly-enrollment-data?${lq}`),
         gw.call("GET", `/workflow/${loc}/error-notification/count`),
@@ -247764,9 +248723,9 @@ var TOOLS2 = [
       if (!stats.ok) return fromHttp(stats.status, stats.json);
       const { traceId: _t, ...statistics } = stats.json ?? {};
       const enrollment = [];
-      const ids = Array.isArray(args.workflowIds) ? args.workflowIds.filter(Boolean) : [];
-      for (let i = 0; i < ids.length; i += 20) {
-        const chunk = ids.slice(i, i + 20);
+      const ids2 = Array.isArray(args.workflowIds) ? args.workflowIds.filter(Boolean) : [];
+      for (let i = 0; i < ids2.length; i += 20) {
+        const chunk = ids2.slice(i, i + 20);
         const q5 = new URLSearchParams({ locationId: args.locationId });
         for (const id of chunk) q5.append("workflowIds[]", id);
         const [live, cache] = await Promise.all([
@@ -247781,7 +248740,7 @@ var TOOLS2 = [
       let triggerCounts = null;
       if (args.includeTriggerCounts === true) {
         triggerCounts = [];
-        for (const id of ids) {
+        for (const id of ids2) {
           const r = await gw.call("POST", "/workflows/trigger/logs/count", { locationId: args.locationId, workflowId: [id] });
           const row = Array.isArray(r.json) ? r.json[0] : null;
           if (!r.ok || !row) {
@@ -247830,8 +248789,8 @@ var TOOLS2 = [
         weeklyEnrollment: weekly.ok ? Array.isArray(weekly.json) ? weekly.json : recordsFrom2(weekly.json, "data") : null,
         needsReview: {
           count: count2.ok ? typeof count2.json === "number" ? count2.json : Number(count2.json?.count ?? count2.json ?? 0) : null,
-          totalCount: list3.ok ? list3.json?.totalCount ?? null : null,
-          workflows: list3.ok ? (list3.json?.list ?? []).map((w) => ({ workflowId: w.workflowId, name: w.name ?? null, lastOccurred: w.lastOccurred ?? null })) : null,
+          totalCount: list5.ok ? list5.json?.totalCount ?? null : null,
+          workflows: list5.ok ? (list5.json?.list ?? []).map((w) => ({ workflowId: w.workflowId, name: w.name ?? null, lastOccurred: w.lastOccurred ?? null })) : null,
           errorEmailSettings: settings.ok ? settings.json ?? null : null
         },
         enrollment,
@@ -249484,9 +250443,9 @@ var TOOLS2 = [
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
-      const ids = [...new Set(args.workflowIds)];
+      const ids2 = [...new Set(args.workflowIds)];
       const before = [];
-      for (const id of ids) {
+      for (const id of ids2) {
         const r2 = await getWorkflow(gw, args.locationId, id);
         before.push({
           workflowId: id,
@@ -249501,7 +250460,7 @@ var TOOLS2 = [
         return withFailureData(
           fail(
             CODES.CONFIRM_REQUIRED,
-            `Stand-down preview: ${published.length} of ${ids.length} are published; no write was sent.`,
+            `Stand-down preview: ${published.length} of ${ids2.length} are published; no write was sent.`,
             "Review data.preview, then repeat with confirm:true to set them to draft."
           ),
           {
@@ -250056,13 +251015,13 @@ var TOOLS2 = [
       if (args.product === "conversation_ai") {
         const r = await deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state }).call("GET", `/ai-employees/employees/models?locationId=${encodeURIComponent(args.locationId)}`);
         if (!r.ok) return fromHttp(r.status, r.json);
-        const list4 = Array.isArray(r.json?.models) ? r.json.models : [];
+        const list6 = Array.isArray(r.json?.models) ? r.json.models : [];
         return ok({
           product: "conversation_ai",
           models: {
-            count: list4.length,
-            defaultModelId: list4.find((m) => m.default === true)?.value ?? null,
-            models: list4.map((m) => ({
+            count: list6.length,
+            defaultModelId: list6.find((m) => m.default === true)?.value ?? null,
+            models: list6.map((m) => ({
               id: m.value,
               provider: m.provider,
               inputPrice: m.inputPrice ?? null,
@@ -250091,12 +251050,12 @@ var TOOLS2 = [
       const models = await read(`/workflow/agent/${loc}/models`);
       const conns = await read(`/workflow/agent/${loc}/mcp-connections`);
       const tokens = await read(`/workflow/agent/${loc}/mcp-connections/oauth2-tokens`);
-      const list3 = Array.isArray(models.value?.models) ? models.value.models : [];
+      const list5 = Array.isArray(models.value?.models) ? models.value.models : [];
       return ok({
         models: models.present === true ? {
-          count: list3.length,
+          count: list5.length,
           defaultModelId: models.value?.defaultModelId ?? null,
-          models: list3.map((m) => ({
+          models: list5.map((m) => ({
             id: m.id,
             displayName: m.displayName,
             provider: m.provider,
@@ -250189,12 +251148,12 @@ var TOOLS2 = [
         );
       }
       const total = r.json?.count ?? null;
-      const dedupe = (mappedRows, identity) => {
+      const dedupe = (mappedRows, identity2) => {
         const seen = /* @__PURE__ */ new Set();
         const unique2 = [];
         let duplicatesDropped2 = 0;
         for (const row of mappedRows) {
-          const key = identity(row);
+          const key = identity2(row);
           if (key === null) {
             unique2.push(row);
             continue;
@@ -250715,8 +251674,8 @@ var TOOLS2 = [
       { method: "PUT", path: "/workflow/{loc}/move-directory/{wid}" }
     ],
     handler: async (args, deps) => guard(async () => {
-      const ids = Array.isArray(args.workflowIds) ? args.workflowIds : [];
-      if (!ids.length) {
+      const ids2 = Array.isArray(args.workflowIds) ? args.workflowIds : [];
+      if (!ids2.length) {
         return fail(
           CODES.VALIDATION_FAILED,
           "workflowIds must contain at least one workflow id",
@@ -250752,7 +251711,7 @@ var TOOLS2 = [
         destination = { toRoot: false, parentId: args.parentId, name: hit.name };
       }
       const subjects = [];
-      for (const id of ids) {
+      for (const id of ids2) {
         const response = await getWorkflow(gw, args.locationId, id);
         if (!response.ok) return fromHttp(response.status, response.json);
         subjects.push({
@@ -250795,9 +251754,9 @@ var TOOLS2 = [
           parentId: destination.parentId,
           type: "workflow",
           updatedBy: gw.uid,
-          workflowIds: ids
+          workflowIds: ids2
         });
-        writes.push({ ids, status: response.status, ok: response.ok, batch: true });
+        writes.push({ ids: ids2, status: response.status, ok: response.ok, batch: true });
       }
       const verified = [];
       for (const subject of subjects) {
@@ -251024,7 +251983,7 @@ var TOOLS2 = [
         );
       }
       const sameName = async () => {
-        const ids = [];
+        const ids2 = [];
         for (let off = 0; off < 5e3; off += 100) {
           const q5 = new URLSearchParams({
             type: "workflow",
@@ -251039,10 +251998,10 @@ var TOOLS2 = [
           const r = await tgw.call("GET", `/workflow/${encodeURIComponent(target)}/list?${q5}`);
           if (!r.ok) return null;
           const rows2 = r.json?.rows ?? [];
-          for (const row of rows2) if (row.name === name) ids.push(row._id ?? row.id);
+          for (const row of rows2) if (row.name === name) ids2.push(row._id ?? row.id);
           if (rows2.length < 100) break;
         }
-        return ids;
+        return ids2;
       };
       const before = await sameName();
       if (!before) return fail(CODES.ENGINE_ABORT, `the target's workflow list could not be read`, "Nothing was sent.");
@@ -252639,7 +253598,7 @@ var TOOLS2 = [
           "Every element needs a tag: it is the field key the widget renders and the read-back compares on. Standard fields use their name (first_name, email, phone); a custom-field question uses the custom field id."
         );
       }
-      const { fields: fields2, filled, problems } = renderableFields(args.fields);
+      const { fields: fields2, filled: filled2, problems } = renderableFields(args.fields);
       if (problems.length) {
         return fail(
           CODES.VALIDATION_FAILED,
@@ -252663,7 +253622,7 @@ var TOOLS2 = [
         creates: { name: args.name, productType: "form", source: args.source ?? "landing_page", parentId: args.parentId ?? null },
         document,
         fieldTags: grouped.fields.map((f) => f.tag),
-        ...filled.length ? { completed: filled } : {},
+        ...filled2.length ? { completed: filled2 } : {},
         ...builderShaped.added.length ? { builderShape: builderShaped.added.map((a) => ({ tag: a.tag, keysAdded: a.keys.length })) } : {},
         warning: "The form is PUBLIC the moment it is created \u2014 there is no draft state, and formData is readable with no credentials.",
         ...blank ? { blankSubmit: blank } : {}
@@ -252723,7 +253682,7 @@ var TOOLS2 = [
         readBackAttempts: back.attempts,
         fieldTags: back.hit ?? want,
         widgetUrl: `https://api.leadconnectorhq.com/widget/form/${formId}`,
-        ...filled.length ? { completed: filled } : {},
+        ...filled2.length ? { completed: filled2 } : {},
         ...builderShaped.added.length ? { builderShape: builderShaped.added.map((a) => ({ tag: a.tag, keysAdded: a.keys.length })) } : {},
         ...blank ? { blankSubmit: blank } : {},
         ...back.hit ? {} : { note: `Saved, but the document had not appeared after ${back.attempts} read-backs. Reads lag writes by seconds \u2014 read it again with get_form before assuming it is wrong.` }
@@ -253020,7 +253979,7 @@ var TOOLS2 = [
       const names = await gw.call("GET", `/snapshots/assets/asset-names?locationId=${encodeURIComponent(args.locationId)}&companyId=${encodeURIComponent(companyId)}`);
       const ipp = args.restricted ? await gw.call("GET", `/snapshots/snapshot-ipp-assets/${encodeURIComponent(args.locationId)}?companyId=${encodeURIComponent(companyId)}`) : null;
       const index = manifestIndex(pre.json);
-      const categories = Object.entries(index).map(([category, ids]) => ({ category, count: ids.size })).filter((c) => c.count > 0).sort((a, b) => b.count - a.count);
+      const categories = Object.entries(index).map(([category, ids2]) => ({ category, count: ids2.size })).filter((c) => c.count > 0).sort((a, b) => b.count - a.count);
       return ok({
         companyId,
         categories,
@@ -253293,8 +254252,8 @@ var TOOLS2 = [
       const workflows = [];
       let sourceLoc = null;
       if (wanted.length) {
-        const list3 = await gw.call("GET", `/snapshots/v2/${encodeURIComponent(companyId)}?limit=100&skip=0`);
-        const rows2 = list3.json?.snapshots ?? list3.json?.data ?? (Array.isArray(list3.json) ? list3.json : []);
+        const list5 = await gw.call("GET", `/snapshots/v2/${encodeURIComponent(companyId)}?limit=100&skip=0`);
+        const rows2 = list5.json?.snapshots ?? list5.json?.data ?? (Array.isArray(list5.json) ? list5.json : []);
         const row = (Array.isArray(rows2) ? rows2 : []).find((x) => (x?._id ?? x?.id) === args.snapshotId);
         sourceLoc = row?.locationId ?? man.json?.locationId ?? man.json?.data?.locationId ?? null;
       }
@@ -253585,19 +254544,19 @@ var TOOLS2 = [
         const gw = tracked.gw;
         const companyId = await resolveCompanyId(gw, args.locationId);
         if (!companyId) return fail(CODES.VALIDATION_FAILED, "could not resolve the agency id for this sub-account", "See list_snapshots.");
-        const list3 = await findOwnSnapshot(gw, companyId, args.snapshotId);
-        if (list3.failed) return { ...fromHttp(list3.failed.status, list3.failed.json), remediation: "The own snapshot list could not be read, so nothing was sent." };
-        if (list3.badBody || list3.incomplete) {
+        const list5 = await findOwnSnapshot(gw, companyId, args.snapshotId);
+        if (list5.failed) return { ...fromHttp(list5.failed.status, list5.failed.json), remediation: "The own snapshot list could not be read, so nothing was sent." };
+        if (list5.badBody || list5.incomplete) {
           return fail(CODES.INVALID_RESPONSE_BODY, "the own snapshot list could not be read in full", "Nothing was sent. See list_snapshots.");
         }
-        if (list3.absent) {
+        if (list5.absent) {
           return fail(
             CODES.VALIDATION_FAILED,
             `no snapshot ${args.snapshotId} in the agency's own list`,
             "Only own snapshots are managed here (list_snapshots). Nothing was sent."
           );
         }
-        const row = list3.found;
+        const row = list5.found;
         const allowed = deps.state?.allowedLocations ?? null;
         if (!allowed || !allowed.has(row.locationId)) {
           return fail(
@@ -253644,11 +254603,11 @@ var TOOLS2 = [
           if (!back2.hit) return unconfirmed("the rename was accepted but the own list does not show the new name", { snapshot, verified: false });
           return ok({ companyId, snapshotId: args.snapshotId, previousName: row.name, name: args.newName, verified: true });
         }
-        const requested = Object.fromEntries(Object.entries(args.assetStatus).filter(([, ids]) => Object.keys(ids).length > 0));
+        const requested = Object.fromEntries(Object.entries(args.assetStatus).filter(([, ids2]) => Object.keys(ids2).length > 0));
         const man = await gw.call("GET", `/snapshots-appengine/snapshot/${id}/get_assets?${new URLSearchParams({ type: "own", companyId })}`);
         if (!man.ok) return { ...fromHttp(man.status, man.json), remediation: "The snapshot's contents could not be read, so nothing was sent." };
         const index = manifestIndex(man.json);
-        const check2 = checkSelection(Object.fromEntries(Object.entries(requested).map(([c, ids]) => [c, Object.keys(ids)])), index, new Set(Object.keys(index)));
+        const check2 = checkSelection(Object.fromEntries(Object.entries(requested).map(([c, ids2]) => [c, Object.keys(ids2)])), index, new Set(Object.keys(index)));
         if (check2.unknownIds.length || check2.unknownCategories.length) {
           return withFailureData(
             fail(
@@ -253670,7 +254629,7 @@ var TOOLS2 = [
         if (before.failed) return { ...fromHttp(before.failed.status, before.failed.json), remediation: "The current asset status could not be read, so nothing was sent." };
         if (before.badBody) return fail(CODES.INVALID_RESPONSE_BODY, "the asset-status read did not have the expected body", "Nothing was sent.");
         const createsMap = !before.exists;
-        const createBody = { assetsStatus: Object.fromEntries(Object.entries(index).map(([c, ids]) => [c, [...ids]])) };
+        const createBody = { assetsStatus: Object.fromEntries(Object.entries(index).map(([c, ids2]) => [c, [...ids2]])) };
         const patchBody = { assetsStatus: requested };
         if (args.confirm !== true) {
           return confirmFirst({
@@ -254350,8 +255309,8 @@ var TOOLS2 = [
           }
           return { id, name, verdict: "unreadable", reason: `detail read answered ${r.status}` };
         }
-        const list3 = r.json?.smartList ?? r.json ?? {};
-        const spec = list3.filterSpecs ?? {};
+        const list5 = r.json?.smartList ?? r.json ?? {};
+        const spec = list5.filterSpecs ?? {};
         let { verdict, reason, cause } = classifyFilterSpec(spec);
         const fields2 = [...new Set(leaves2({ filters: spec.filters ?? [] }).map((l) => l.field ?? l.uiMeta?.fieldAlias).filter(Boolean))];
         const graded = fields2.map((f) => ({ field: f, status: judgeField(f) }));
@@ -254367,14 +255326,14 @@ var TOOLS2 = [
         }
         return {
           id,
-          name: list3.listName ?? name ?? null,
+          name: list5.listName ?? name ?? null,
           verdict,
           ...cause ? { cause } : {},
           ...reason ? { reason } : {},
           filterFields: fields2,
           ...graded.some((g) => g.status !== "known") ? { fieldStatus: graded } : {},
           conditions: leaves2({ filters: spec.filters ?? [] }).length,
-          sharedWith: list3.sharedWith ?? null
+          sharedWith: list5.sharedWith ?? null
         };
       };
       let rows2 = [];
@@ -254511,11 +255470,11 @@ var TOOLS2 = [
       const popupIds = /* @__PURE__ */ new Map();
       const DEFAULT_FONTS = ["Arial", "Georgia", "Roboto"];
       const slots = [args.typography, ...(args.edits ?? []).filter((e) => e.op === "page").map((e) => e.typography)].filter(Boolean);
-      const ids = [...new Set(slots.flatMap((t) => [t.headlineFont, t.contentFont]).filter((f) => f && typeof f === "object").map((f) => f.customFontId))];
-      if (ids.length) {
+      const ids2 = [...new Set(slots.flatMap((t) => [t.headlineFont, t.contentFont]).filter((f) => f && typeof f === "object").map((f) => f.customFontId))];
+      if (ids2.length) {
         const gw0 = deps.makeGw({ loc: args.locationId, state: deps.state });
         const byId = /* @__PURE__ */ new Map();
-        for (const id of ids) {
+        for (const id of ids2) {
           const { res, font, count: count2 } = await resolveCustomFont(gw0, args.locationId, id);
           if (!res.ok) return fromHttp(res.status, res.json);
           if (!font) return fail(CODES.VALIDATION_FAILED, `custom font ${id} is not on this location (it has ${count2} uploaded font(s))`, "List them with GET /funnels/custom-fonts?locationId= (raw_request) and pass one's _id; uploading a font is done in the builder (Typography \u2192 Upload Fonts).");
@@ -254876,7 +255835,7 @@ var TOOLS2 = [
           const r = await gw.call("GET", `/funnels/builder/page/data?pageId=${encodeURIComponent(args.pageId)}`);
           return (r.json?.sections ?? []).map((s) => s.id);
         },
-        (ids2) => wantIds.every((id) => ids2.includes(id)),
+        (ids3) => wantIds.every((id) => ids3.includes(id)),
         deps.rereadOptions ?? {}
       );
       const storedIds = settledRead.value ?? [];
@@ -255578,10 +256537,10 @@ var TOOLS2 = [
             if (s.domainId) {
               const d = await gw.call("GET", `/funnels/domain/?locationId=${encodeURIComponent(args.locationId)}`);
               if (!d.ok) return fromHttp(d.status, d.json);
-              const list3 = d.json?.domains ?? d.json?.data ?? [];
-              const dom = (Array.isArray(list3) ? list3 : []).find((x) => (x.id ?? x._id) === s.domainId);
+              const list5 = d.json?.domains ?? d.json?.data ?? [];
+              const dom = (Array.isArray(list5) ? list5 : []).find((x) => (x.id ?? x._id) === s.domainId);
               if (!dom) {
-                plan2 = { refuse: `domainId ${s.domainId} is not a domain of this location (${(Array.isArray(list3) ? list3 : []).length} domain(s))` };
+                plan2 = { refuse: `domainId ${s.domainId} is not a domain of this location (${(Array.isArray(list5) ? list5 : []).length} domain(s))` };
                 break;
               }
               const rx = await gw.call("GET", `/funnels/lookup/redirect/regex/bulk?${new URLSearchParams({ domains: dom.url, locationId: args.locationId })}`);
@@ -255616,8 +256575,8 @@ var TOOLS2 = [
             let domainName;
             if (args.url !== void 0 && funnel.domainId) {
               const d = await gw.call("GET", `/funnels/domain/?locationId=${encodeURIComponent(args.locationId)}`);
-              const list3 = d.json?.domains ?? d.json?.data ?? [];
-              domainName = (Array.isArray(list3) ? list3 : []).find((x) => (x.id ?? x._id) === funnel.domainId)?.url;
+              const list5 = d.json?.domains ?? d.json?.data ?? [];
+              domainName = (Array.isArray(list5) ? list5 : []).find((x) => (x.id ?? x._id) === funnel.domainId)?.url;
             }
             plan2 = planUpdateStep({ funnel, stepId: args.stepId, name: args.name, url: args.url, domainName });
             break;
@@ -255714,8 +256673,8 @@ var TOOLS2 = [
             let domainName;
             if ((args.action === "add-variation" || args.action === "start") && funnel.domainId) {
               const d = await gw.call("GET", `/funnels/domain/?locationId=${encodeURIComponent(args.locationId)}`);
-              const list3 = d.json?.domains ?? d.json?.data ?? [];
-              domainName = (Array.isArray(list3) ? list3 : []).find((x) => (x.id ?? x._id) === funnel.domainId)?.url;
+              const list5 = d.json?.domains ?? d.json?.data ?? [];
+              domainName = (Array.isArray(list5) ? list5 : []).find((x) => (x.id ?? x._id) === funnel.domainId)?.url;
             }
             let additionalRoutes = [];
             if (args.action === "start") {
@@ -255827,8 +256786,8 @@ var TOOLS2 = [
             let domainName;
             if (funnel.domainId) {
               const d = await gw.call("GET", `/funnels/domain/?locationId=${encodeURIComponent(args.locationId)}`);
-              const list3 = d.json?.domains ?? d.json?.data ?? [];
-              domainName = (Array.isArray(list3) ? list3 : []).find((x) => (x.id ?? x._id) === funnel.domainId)?.url;
+              const list5 = d.json?.domains ?? d.json?.data ?? [];
+              domainName = (Array.isArray(list5) ? list5 : []).find((x) => (x.id ?? x._id) === funnel.domainId)?.url;
             }
             const taken = [];
             if (domainName) {
@@ -256009,18 +256968,18 @@ var TOOLS2 = [
           }
           case "publish-page":
           case "unpublish-page": {
-            const ids = new Set(plan2.body.lookups.map((l) => l.lookupId));
+            const ids2 = new Set(plan2.body.lookups.map((l) => l.lookupId));
             const want = new Map(plan2.body.lookups.map((l) => [l.lookupId, l]));
             const badOf = (rows3) => rows3.filter((r) => r.publishStatus !== want.get(r._id).publishStatus || r.type !== want.get(r._id).type);
             const got = await reread(
-              async () => (await readLookups(gw, args.locationId, fid)).rows.filter((r) => ids.has(r._id)),
-              (rows3) => rows3.length === ids.size && !badOf(rows3).length,
+              async () => (await readLookups(gw, args.locationId, fid)).rows.filter((r) => ids2.has(r._id)),
+              (rows3) => rows3.length === ids2.size && !badOf(rows3).length,
               deps.rereadOptions ?? {}
             );
             const rows2 = got.value;
             const bad = badOf(rows2);
             const out = { op: args.op, lookups: rows2.map(lookupView), note: CACHE_NOTE };
-            if (bad.length || rows2.length !== ids.size) return withFailureData(fail(CODES.VERIFY_FAILED, "the lookup rows did not read back in the requested publish state", "Compare data.lookups."), out);
+            if (bad.length || rows2.length !== ids2.size) return withFailureData(fail(CODES.VERIFY_FAILED, "the lookup rows did not read back in the requested publish state", "Compare data.lookups."), out);
             return ok(out);
           }
           case "set-cookie-consent": {
@@ -256272,9 +257231,9 @@ var TOOLS2 = [
           }
           case "add-store": {
             const created = (plan2.response?.createdPages ?? []).map((p2) => ({ key: p2.key, name: p2.name, stepId: p2.stepId, pageId: p2.pageId }));
-            const ids = new Set(created.map((p2) => p2.stepId));
+            const ids2 = new Set(created.map((p2) => p2.stepId));
             const bfp = TOOLS2.find((t) => t.name === "build_funnel_page");
-            const filled = [];
+            const filled2 = [];
             for (const p2 of created) {
               const r = await bfp.handler({
                 locationId: args.locationId,
@@ -256284,25 +257243,25 @@ var TOOLS2 = [
                 sections: [{ columns: [{ elements: [{ meta: p2.key }] }] }],
                 confirm: true
               }, deps);
-              filled.push({ key: p2.key, pageId: p2.pageId, ok: r.ok === true, ...r.ok ? { sections: r.data?.readBack?.sections ?? null } : { code: r.code, detail: r.detail ?? null } });
+              filled2.push({ key: p2.key, pageId: p2.pageId, ok: r.ok === true, ...r.ok ? { sections: r.data?.readBack?.sections ?? null } : { code: r.code, detail: r.detail ?? null } });
             }
             const got = await reread(
               async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }),
               (x) => x.f?.isStoreActive === true && created.length === 5 && created.every((p2) => (x.f.steps ?? []).some((s) => s.id === p2.stepId)) && created.every((p2) => x.l.some((r) => r.typeId === p2.stepId)),
               deps.rereadOptions ?? {}
             );
-            const steps = (got.value.f?.steps ?? []).filter((s) => ids.has(s.id)).map(stepView);
+            const steps = (got.value.f?.steps ?? []).filter((s) => ids2.has(s.id)).map(stepView);
             const out = {
               op: "add-store",
               isStoreActive: got.value.f?.isStoreActive ?? null,
               created,
-              filled,
+              filled: filled2,
               steps,
-              lookups: got.value.l.filter((r) => ids.has(r.typeId) || created.some((p2) => p2.pageId === r.typeId)).map(lookupView),
+              lookups: got.value.l.filter((r) => ids2.has(r.typeId) || created.some((p2) => p2.pageId === r.typeId)).map(lookupView),
               notes: [BILLING_FIELDS_NOTE]
             };
             if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, "the store did not read back (isStoreActive, 5 store steps, each with a public path)", "Compare data.steps / data.lookups; do not add the store again."), out);
-            const empty2 = filled.filter((f) => !f.ok);
+            const empty2 = filled2.filter((f) => !f.ok);
             if (empty2.length) return withFailureData(fail(CODES.VERIFY_FAILED, `the store was created but ${empty2.length} of its pages could not be filled: ${empty2.map((f) => f.key).join(", ")} \u2014 they serve a BLANK page`, "Fill each named page with build_funnel_page (one element of that store kind); do not add the store again."), out);
             return ok(out);
           }
@@ -256485,7 +257444,7 @@ var TOOLS2 = [
         docs = fl.rows;
       }
       {
-        const ids = /* @__PURE__ */ new Set();
+        const ids2 = /* @__PURE__ */ new Set();
         let failed = 0, stepsRead = 0;
         for (const d of docs) for (const st of d.steps ?? []) {
           if (!st.id || !(st.pages ?? []).length) continue;
@@ -256495,11 +257454,11 @@ var TOOLS2 = [
             continue;
           }
           stepsRead++;
-          for (const r of sp.rows) if (r._id) ids.add(r._id);
+          for (const r of sp.rows) if (r._id) ids2.add(r._id);
         }
         if (!failed) {
-          known.stepProducts = ids;
-          coverage.push({ check: "dangling-references:stepProducts", ran: true, knownIds: ids.size, steps: stepsRead });
+          known.stepProducts = ids2;
+          coverage.push({ check: "dangling-references:stepProducts", ran: true, knownIds: ids2.size, steps: stepsRead });
         } else coverage.push({ check: "dangling-references:stepProducts", ran: false, why: `the step-product list failed for ${failed} step(s); a partial list would flag real products as dangling` });
       }
       const scans = [];
@@ -256817,7 +257776,7 @@ var fail2 = (message) => {
   e.code = "RENEW_FAILED";
   return e;
 };
-var lineOf2 = (raw, label2) => (raw.match(new RegExp(`${label2}:\\s*([A-Za-z0-9._-]+)`, "i")) || [])[1] ?? null;
+var lineOf2 = (raw, label3) => (raw.match(new RegExp(`${label3}:\\s*([A-Za-z0-9._-]+)`, "i")) || [])[1] ?? null;
 function autoRenewEnabled(env = process.env) {
   const v = String(env.GHL_INTERNAL_AUTO_RENEW ?? "").trim().toLowerCase();
   return !["0", "false", "off", "no"].includes(v);
