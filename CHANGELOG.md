@@ -13,6 +13,13 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.49.0] — 2026-12-23
+
+**Workflow edits that change only what you name, and answers you can trust.** If you edit workflows with an earlier version, update:
+one delete operation could remove every step after the one you named. This version was tested in a live HighLevel test account:
+workflows with loops, routers, conditions and calculations, page code, page publishing and draft invoices, each change read back
+separately (18 known faults closed with a live proof).
+
 ### Changed
 - **Page code is read as code.** `build_funnel_page`, `edit_funnel` and the other tools that take custom code, CSS or HTML no
   longer refuse a cookie banner (`document.cookie = …`), a comment with the word "token", or a font embedded as base64
@@ -24,13 +31,11 @@ commit bodies carry the detail.
 - **A misplaced opportunity filter is refused** (bl-1509). Filters for `find_opportunity` and `co_find_company_record` that stand
   under `attributes.find` were ignored, so a workflow could find and change the wrong record. The refusal names `find.filters`.
   An opportunity finder with no filter at all needs `find.matchAny: true`.
-
 - **The list of HighLevel's official commands is current** (their live docs, 2026-12-22): 1,678 operations that are not deprecated,
   up from 1,520. `search_endpoints` and the rail ledger now show an official twin for opportunity smart filters, lost reasons, the
   forecast, pipeline order, clone and restore, and for duplicating a voice agent. Design kits replace the old brand-board commands.
   HighLevel marks every public custom value command as deprecated without naming a replacement; they still work, and the ledger says so.
 - `create-ghl-workflow` finds a contact id with `contacts__search-contacts-advanced`; `contacts__get-contacts` is deprecated.
-
 - **Every tool that writes now gives one of three answers: saved, not saved, or unclear** (bl-1089, bl-1541, bl-1556, bl-1559). After a
   503 or a lost connection the tool reads first and never sends again by itself. `VERIFY_FAILED` means the old state is still there;
   `VERIFY_UNCLEAR` names the exact read to do before the call is sent again. "ok" now needs a proof: a save that a separate read does
@@ -46,7 +51,7 @@ commit bodies carry the detail.
   everything after it; on an if/else inside a loop it also deleted the steps after the loop. All edits now share one rule for where
   a loop or a branch ends, and a separate check refuses an edit that would remove, cut off or move a step it does not name
   (`EDIT_REMOVES_MORE`, `EDIT_CUTS_OFF`, `EDIT_LEAVES_BEHIND`). The preview lists every step that goes, with its name and the count.
-  Checked against HighLevel's own loop code with 68,000 random edits. When a workflow does not store where its last loop ends, some
+  Checked with 68,000 random edits. When a workflow does not store where its last loop ends, some
   edits are refused, and the text says what to do in HighLevel first.
 - **Conditions that would fail in a run are found before saving**. An if/else on the number of a math step that does not
   exist, on an operator HighLevel does not know, or on a custom value without its key is refused, and the text gives the exact
