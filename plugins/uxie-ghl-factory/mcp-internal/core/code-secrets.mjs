@@ -36,28 +36,31 @@ const decode64 = (s) => Buffer.from(s, 'base64').toString('latin1');
 const printable = (s) => /^[\t\n\r -~]+$/.test(s);
 const hasBoth = (v) => /[A-Za-z]/.test(v) && /\d/.test(v);
 
-/** [what it is, pattern, a further check on the match]. Each pattern has a fixed start, so it stays fast. */
+/** [what it is, pattern, a further check on the match]. Each pattern has a fixed start, or reads each run of characters
+ *  once, so it stays fast: encoded JSON holds `eyJ` thousands of times. */
 const SHAPES = [
-  ['a signed login (JWT)', /eyJ[\w-]{5,}\.[\w-]{5,}/g],
+  ['a signed login (JWT)', /(?<![\w-])([\w-]{8,})\.(?=[\w-]{5})/g, (m) => { const at = m[1].indexOf('eyJ'); return at !== -1 && m[1].length - at >= 8; }],
   ['a signed login (JWT)', /(?<![\w-])([\w-]{10,2000})\.[\w-]{4,2000}\.[\w-]*/g, (m) => {
     try { return Boolean(JSON.parse(decode64(m[1])).alg); } catch { return false; }
   }],
   ['a Bearer value', /\bBearer\s{1,40}([A-Za-z0-9._~+/=-]{8,})/gi, (m, glued) => (glued ? looksRandom(m[1]) : m[1].length >= 20 || /\d/.test(m[1]))],
   ['a Basic login', /\bBasic\s{1,40}([A-Za-z0-9+/]{8,}={0,2})/gi, (m) => { const t = decode64(m[1]); return t.includes(':') && printable(t); }],
+  ['a login built with btoa', /(\bBasic\b[^\n;]{0,40}?)?\b(?:btoa|Buffer\.from)\(\s{0,9}(["'`])([\w.@+-]{0,200}):([^"'`\s]{0,300})\2/g,
+    (m) => (m[1] ? m[4].length >= 3 || looksRandom(m[3]) : m[4].length >= 12 && looksRandom(m[4]))],
   ['a login inside a web address', /\b[a-z][a-z0-9+.-]{1,12}:\/\/[^\s/:@"'`<>]{1,100}:([^\s/@"'`<>]{3,200})@[a-z0-9]/gi, (m) => !/[{}]/.test(m[1])],
   ['a login in a command', /\bcurl\b[^\n]{0,300}?\s(?:-u|--user)[ =]["']?[^\s:"']{1,80}:([^\s"'<]{3,200})/g, (m) => !/^[{$]/.test(m[1])],
   ['a Google AI key', /\b(?:generativelanguage|aiplatform)\.googleapis\.com\/[^\s"'`<>]{0,300}[?&]key=AIza[\w-]{30,}/g],
   ['a private key', /-----BEGIN [A-Z0-9 ]{0,30}PRIVATE KEY/g],
   ['a HighLevel private integration key', /(?<![A-Za-z0-9])pit-[0-9a-f-]{20,}/gi],
-  ['a Stripe secret key', /(?<![A-Za-z0-9])[sr]k_(?:live|test)_[A-Za-z0-9]{6,}/g],
-  ['an AI provider key', /(?<![A-Za-z0-9-])sk-(?:ant|proj|or|svcacct|admin)-[\w-]{16,}/g],
+  ['a Stripe secret key', /(?<![A-Za-z0-9])[sr]k_(?:live|test|prod)_[A-Za-z0-9]{6,}/g],
+  ['an AI provider key', /(?<![A-Za-z0-9-])sk-(?:ant|proj|or|svcacct|admin|lf)-[\w-]{16,}/g],
   ['an AI provider key', /(?<![A-Za-z0-9-])sk-([A-Za-z0-9]{32,})/g, (m) => /\d/.test(m[1])],
   ['an AI provider key', /(?<![A-Za-z0-9-])sk-([\w-]{20,})/g, (m) => /\d/.test(m[1]) && /[a-z]/.test(m[1]) && /[A-Z]/.test(m[1])],
   ['a provider key', /(?<![A-Za-z0-9])sk_([A-Za-z0-9]{32,})/g, (m) => /\d/.test(m[1])],
-  ['an AWS key', /(?<![A-Za-z0-9])A(?:KIA|SIA)[0-9A-Z]{16}(?![A-Za-z0-9])/g],
+  ['an AWS key', /(?<![A-Za-z0-9])A(?:KIA|SIA|BIA|CCA)[0-9A-Z]{16}(?![A-Za-z0-9])/g],
   ['a GitHub key', /(?<![A-Za-z0-9])(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,})/g],
-  ['a GitLab key', /(?<![A-Za-z0-9])glpat-[\w-]{16,}/g],
-  ['a Slack key', /(?<![A-Za-z0-9])xox[a-z]-[\w-]{10,}/g],
+  ['a GitLab key', /(?<![A-Za-z0-9])gl(?:pat|dt|rt|ft|soat|cbt|ptt|agent|imt|oas|ffct)-[\w-]{16,}/g],
+  ['a Slack key', /(?<![A-Za-z0-9])(?:xox[a-z]|xapp)[-.][\w.-]{10,}/g, (m) => /\d/.test(m[0])],
   ['a private Slack webhook', /hooks\.slack(?:-gov)?\.com\/(?:services|workflows|triggers)\/[\w/-]{20,}/g],
   ['a private Discord webhook', /discord(?:app)?\.com\/api\/webhooks\/\d{10,}\/[\w-]{20,}/g],
   ['a SendGrid key', /(?<![A-Za-z0-9])SG\.[\w-]{16,}\.[\w-]{16,}/g],
@@ -68,24 +71,32 @@ const SHAPES = [
   ['a Mailgun key', /(?<![A-Za-z0-9-])key-[0-9a-f]{32}(?![0-9a-f])/g],
   ['a Mailchimp key', /(?<![A-Za-z0-9])[0-9a-f]{32}-us\d{1,2}(?!\d)/g],
   ['a private Klaviyo key', /(?<![A-Za-z0-9])pk_[0-9a-f]{34}(?![0-9a-z])/g],
-  ['a Telegram bot key', /(?<!\w)\d{8,10}:AA[\w-]{33}(?![\w-])/g],
-  ['a provider key', /(?<![A-Za-z0-9])(?:hf_|ntn_|lin_api_|sb_secret_|sbp_|dop_v1_|sq0atp-|sq0csp-|GOCSPX-|figd_|PMAK-|gsk_|r8_|xai-|pplx-|pscale_tkn_)[\w-]{20,}/g],
+  ['a Telegram bot key', /(?<!\d)\d{8,10}:AA[\w-]{33}(?![\w-])/g],
+  // The prefixes that the public lists of secret scanners name (GitHub, gitleaks), without the makers above.
+  ['a provider key', new RegExp(`(?<![A-Za-z0-9])(?:${[
+    'hf_', 'api_org_', 'ntn_', 'lin_(?:api|oauth)_', 'sb_secret_', 'sbp_', 'do[opr]_v1_', 'sq0(?:atp|csp)-', 'GOCSPX-', 'figd_', 'PMAK-', 'gsk_', 'r8_', 'xai-', 'pplx-',
+    'pscale_(?:tkn|pw|oauth)_', 'xkeysib-', 'xsmtpsib-', 'glsa_', 'glc_', 'hv[sbr]\\.', 'NR(?:AK|II|AA|RA)-', 'pypi-', 'rubygems_', 'sntry[su]_', 'tfp_', 'pcsk_', 'lsv2_(?:pt|sk)_', 'tvly-',
+    'apify_api_', 'FLWSECK(?:_TEST)?-', 'duffel_(?:live|test)_', 'shippo_(?:live|test)_', 'dp\\.(?:pt|st|ct|sa|scim|audit)\\.', 'mlsn\\.', 'cal_(?:live|test)_', 'dt0c01\\.', 'HRKU-', 'CLOJARS_', 'rdme_', 'ops_eyJ', 'AGE-SECRET-KEY-1',
+  ].join('|')})([\\w.=-]{20,})`, 'g'), (m) => looksRandom(m[1])],
+  ['a provider key', /(?<![A-Za-z0-9])(?:pat[A-Za-z0-9]{14}\.[0-9a-f]{64}|SK[0-9a-f]{32}|secret_[A-Za-z0-9]{43}|pk_\d{5,}_[A-Z0-9]{32}|fc-[0-9a-f]{32}|pul-[0-9a-f]{40}|p8e-[0-9a-z]{32}|1000\.[0-9a-f]{32}\.[0-9a-f]{32}|v1\.0-[0-9a-f]{24}-[0-9a-f]{100,})(?![A-Za-z0-9])/g],
+  ['a provider key', /(?<![0-9a-f])[0-9a-f]{32}-[0-9a-f]{8}-[0-9a-f]{8}(?![0-9a-f-])/g],                     // Mailgun, the new form
+  ['a provider key', /(?<![A-Za-z0-9])re_[A-Za-z0-9]{6,20}_([A-Za-z0-9]{18,})/g, (m) => looksRandom(m[1])],       // Resend
+  ['a provider key', /\.atlasv1\.[\w=-]{40,}|\dQ~[\w~.-]{31,34}(?![\w~.-])|(?<!\d)[12]\/\d{13,20}(?:\/\d{13,20})?:[0-9a-f]{32}/g], // Terraform, Azure, Asana
+  ['a bot key', /(?<![\w-])[MNO][\w-]{23,27}\.[\w-]{6}\.([\w-]{27,40})(?![\w-])/g, (m) => looksRandom(m[1])],     // Discord
+  // A prefix of letters only can also stand inside a font. There it follows a + or a /, so that is left out.
+  ['a provider key', /(?<![A-Za-z0-9+/])(?:dapi[0-9a-f]{32}|ATBB[A-Za-z0-9]{32}|LTAI[A-Za-z0-9]{20}|EZ[AT]K[A-Za-z0-9]{54}|AKCp[A-Za-z0-9]{60,}|ATATT3[\w=-]{100,}|ABSK[A-Za-z0-9+/]{100,}|sl\.B[\w-]{100,}|AAAA[\w-]{7}:[\w-]{100,})(?![A-Za-z0-9+/])/g],
+  ['a Square access key', /(?<![A-Za-z0-9+/])EAAA([\w-]{56,})(?![A-Za-z0-9+/=])/g, (m) => looksRandom(m[1]) && !m[1].includes('AAAA')],
   ['a Meta access key', /(?<![A-Za-z0-9+/])EAA([A-Za-z0-9]{60,})(?![A-Za-z0-9+/=])/g, (m) => looksRandom(m[1]) && !m[1].includes('AAAA')],
   ['a signed Azure address', /[?&]sig=[^&\s"'`<>]{40,}/g],
   ['a HubSpot key', /(?<![A-Za-z0-9])pat-(?:na|eu|ap)\d-[0-9a-f-]{30,}/g],
 ];
-// A JWT header or other encoded JSON with no dot after it. Not looked for inside a font or a picture.
+// Encoded JSON with no dot after it: a piece cut from a JWT, or settings. It is opened and read (scan).
 const ENCODED_JSON = /(?<![\w+/-])ey[JA][\w-]{17,}/g;
+const LOGIN_CLAIM = /"(?:alg|exp|iat|sub|aud|iss|jti)"\s{0,9}:/;
 
-function findShape(text, { glued = false, encodedJson = true } = {}) {
+function findShape(text, { glued = false } = {}) {
   for (const [what, pattern, check] of SHAPES) {
     for (const m of text.matchAll(pattern)) if (!check || check(m, glued)) return { what, at: m.index };
-  }
-  if (encodedJson) {
-    for (const m of text.matchAll(ENCODED_JSON)) {
-      const start = decode64(m[0].slice(0, 16));
-      if (printable(start) && /^\{\s*"/.test(start)) return { what: 'encoded login data', at: m.index };
-    }
   }
   return null;
 }
@@ -107,6 +118,7 @@ const NAME = new RegExp(`(${[
   '(?:api|access|private|signing|encryption|auth|service|consumer|master|admin|license|app|account|subscription|session)[-_ ]?key',
   'passw(?:or)?[dt]', 'pwd', 'passphrase', 'pass[-_ ]?code', '(?:(?<![A-Za-z])|admin|user|login|master|db|site)p(?:ass|w)(?![A-Za-z])',
   'credentials?', 'authorization', 'hmac', 'signature', '(?:(?<![A-Za-z])|basic[-_ ]?)auth',
+  '(?<=[A-Za-z0-9]-)key', // x-functions-key
   'cookies?', 'sess(?:ion)?[-_ ]?id', 'session', '(?<![A-Za-z])sid',
 ].join('|')})(?:(?:s|[-_ ]?(?:id|v?\\d{1,3}|value|val|string|str|live|prod|production|test|dev|staging|default|raw|plain|env|header|hash))(?![A-Za-z0-9]))?`, 'gi');
 const kindOf = (name) => (/^p(?:ass|w)|p(?:ass|w)$/i.test(name) ? 'password'
@@ -187,7 +199,8 @@ const QUOTED = [
   sticky(`\\s{0,9}\\)\\s{0,9}\\{\\s{0,9}case\\s{0,9}(${Q})`),                                           // switch (password) { case "…"
 ];
 // The same as the first of these, also through a field: passwordInput.value.trim() === "…"
-const DIRECT = sticky(`(?:(?:[-_ ]?(?:input|field|box|el|element))?\\.(?:value|current|val\\(\\)|trim\\(\\)|to(?:Lower|Upper)Case\\(\\)|toString\\(\\))){0,4}${Q}?${SEP}(?:[\\[(]\\s{0,9}){0,3}(${Q})`);
+// or getElementById('password').value === "…", $('#password').val() == "…"
+const DIRECT = sticky(`(?:(?:[-_ ]?(?:input|field|box|el|element))?["'\`\\])\\s]{0,6}(?:\\[\\d\\])?(?:\\.(?:value|current|val\\(\\)|trim\\(\\)|to(?:Lower|Upper)Case\\(\\)|toString\\(\\))){1,4})?${Q}?${SEP}(?:[\\[(]\\s{0,9}){0,3}(${Q})`);
 const TURNED_ROUND = /(["'`])([^"'`\s]{6,200})\1\s{0,3}[!=]={1,2}\s{0,3}[\w$.]{0,60}$/;                      // "…" === password
 const AFTER_COMMA = sticky(`${Q}\\s{0,9},\\s{0,9}(${Q})`);                                          // setItem("token", "…")
 const NEARBY = sticky(`(?![A-Za-z0-9])([^,;\\n{}]{0,80}?)(${Q})([^"'\`\\s]{16,400})\\2`);              // the rest of the same statement
@@ -202,6 +215,7 @@ const VALUE_FIRST = new RegExp(`(?:content|value)\\s{0,3}=\\s{0,3}(["'])([^"']{6
 const PAIR_VALUE_FIRST = new RegExp(`\\bvalue["']?\\s{0,3}:\\s{0,3}(${Q})([^"'\`]{6,400})\\1\\s{0,3},\\s{0,3}["']?(?:name|key|id)["']?\\s{0,3}:\\s{0,3}${Q}([^"'\`]{1,60})${Q}`, 'gi');
 // `key` alone is an ordinary word (key: "ArrowLeft"). It counts as a constant of its own, or with a maker's name.
 const KEY_NAME = new RegExp(`(?<![\\w$-])((?:const|let|var)\\s{1,9})?([\\w$-]{0,40}key)${Q}?${SEP}(${Q})`, 'gi');
+const IN_HEADERS = /\bheaders?["']?\s{0,9}[:=]\s{0,9}\{[^{}]{0,400}$/i;
 const MAKER = /stripe|openai|anthropic|claude|gemini|google|twilio|sendgrid|mailgun|mailchimp|ghl|highlevel|leadconnector|aws|azure|hubspot|airtable|notion|slack|zapier|paypal|square|shopify|supabase|elevenlabs|retell|vapi|server|prod|live/i;
 
 /** `siteApiKey`, `site_api_key`, `SITE-API-KEY` → "site api key". */
@@ -249,13 +263,23 @@ function commentRanges(text) {
 }
 
 // Names whose one-word value is usually a setting, an algorithm or the name of a storage entry.
-const NOT_STRICT = /^(?:cookie|sess|sid|signature|hmac|basic|auth$)/i;
+const NOT_STRICT = /^(?:cookie|sess|sid|signature|hmac|basic|auth$|key$)/i;
+
+// gtm_auth is Google Tag Manager's public environment code; data-key names a row, not a header.
+const isOtherName = (name, before) => /gtm_$/i.test(before) || (/^key$/i.test(name) && /^(?:data-|aria-|--)/i.test(before));
+
+/** The rest of a longer name, up to 40 characters: `my_app_` before `token`. */
+function wordBefore(text, at) {
+  let from = at;
+  while (from > 0 && at - from < 40 && /[\w$-]/.test(text[from - 1])) from -= 1;
+  return text.slice(from, at);
+}
 
 function namedValueAt(text, name, start, end, inComment) {
   const kind = kindOf(name);
-  const before = /[\w$-]*$/.exec(text.slice(Math.max(0, start - 40), start))[0];
+  const before = wordBefore(text, start);
   const whole = before + text.slice(start, end);
-  if (/gtm_$/i.test(before)) return false; // Google Tag Manager's public environment code
+  if (isOtherName(name, before)) return false;
   const isKey = (value) => couldBeKey(value, kind) && !isPublic(whole, value)
     && !(name.toLowerCase() === 'signature' && /^https?:\/\//.test(value)); // the address of a picture of one
 
@@ -298,6 +322,8 @@ function namedValueAt(text, name, start, end, inComment) {
   if (said && isKey(said[1].split(/[([{]/)[0])) return true;
   // In a comment, random characters anywhere near the name. Addresses are left out: they have their own checks.
   const [from, to] = inComment;
+  inComment.hasLongRun ??= /[\w+/=-]{16}/.test(text.slice(from, to)); // once per comment: it can hold many names
+  if (!inComment.hasLongRun) return false;
   const around = text.slice(Math.max(from, start - 120), Math.min(to, end + 120)).replace(/\bhttps?:\/\/[^\s"'`<>]+/g, '');
   return kind !== 'session' && (around.match(/(?<![\w+/=.-])[A-Za-z0-9_+/=-]{16,400}(?![\w.]*\.[a-z])/g) ?? []).some((v) => looksRandom(v) && !/^\d{4}-\d\d-\d\d/.test(v));
 }
@@ -312,8 +338,9 @@ function findNamed(text, { quotedOnly = false } = {}) {
     if (quotedOnly) {
       const q = matchAt(QUOTED[0], text, end);
       const value = q && valueFrom(text, QUOTED[0].lastIndex, q[1]);
-      const whole = /[\w$-]*$/.exec(text.slice(Math.max(0, m.index - 40), m.index))[0] + m[0];
-      if (q && couldBeKey(value, kindOf(m[1])) && !isPublic(whole, value)) return { what, at: m.index };
+      const before = wordBefore(text, m.index);
+      const whole = before + m[0];
+      if (q && !isOtherName(m[1], before) && couldBeKey(value, kindOf(m[1])) && !isPublic(whole, value)) return { what, at: m.index };
       continue;
     }
     while (c < comments.length && comments[c][1] < m.index) c += 1;
@@ -321,6 +348,7 @@ function findNamed(text, { quotedOnly = false } = {}) {
   }
   for (const m of text.matchAll(KEY_NAME)) {
     const value = valueFrom(text, m.index + m[0].length, m[3]);
+    if (IN_HEADERS.test(text.slice(Math.max(0, m.index - 450), m.index)) && couldBeKey(value, 'key') && !isPublic(m[2], value)) return { what, at: m.index };
     if ((m[1] || MAKER.test(m[2])) && value.length >= 20 && !/\s/.test(value) && looksRandom(value)
       && !isPublic(m[2], value) && !/^pk_(?:live|test)_/.test(value)) return { what, at: m.index };
   }
@@ -381,13 +409,34 @@ const CLOUDFLARE_BEACON = /data-cf-beacon\s{0,3}=\s{0,3}(["'])\s{0,3}\{[^<>]{0,8
 const withoutKnownIds = (t) => t.replace(SIGNED_STORAGE_URL, 'https:')
   .replace(CLOUDFLARE_BEACON, (beacon) => beacon.replace(/"token"\s{0,3}:\s{0,3}"[0-9a-f]{32}"/, '""'));
 
-function scan(text, depth) {
+// What a browser must hold by design. Only the exact value is taken out, so everything beside it is still read.
+const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
+const WEB3_FORM = /<form\b[^>]{0,1000}\baction=["']https:\/\/api\.web3forms\.com\/submit\/?["'][^>]{0,1000}>[^]{0,20000}?<\/form>/gi;
+const WEB3_KEY = new RegExp(`(<input\\b(?=[^>]{0,500}\\bname=["']access_key["'])[^>]{0,500}?\\bvalue=["'])${UUID}(?=["'])`, 'gi');
+function withoutPublic(text) {
+  // Mapbox: pk. and a payload that names a user (u) and a public key id (a). Its secret tokens start with sk.
+  let t = text.replace(/(?<![\w-])pk\.(eyJ[\w-]{10,300})\.[\w-]{10,60}(?![\w-])/g, (whole, payload) => {
+    try { const p = JSON.parse(decode64(payload)); return typeof p.u === 'string' && /^c[a-z0-9]{8,40}$/.test(p.a) ? '' : whole; } catch { return whole; }
+  });
+  // Firebase: the browser key of a config object, which names its authDomain or projectId in the same braces.
+  t = t.replace(/AIza[\w-]{35}(?![\w-])/g, (key, at, all) => {
+    const before = all.slice(Math.max(0, at - 1500), at);
+    const start = before.slice(before.lastIndexOf('{'));
+    const rest = all.slice(at, at + 1500);
+    const end = rest.indexOf('}');
+    return start.startsWith('{') && !start.includes('}') && end !== -1 && /\b(?:authDomain|projectId)[\\"']{0,3}\s{0,9}:/.test(start + rest.slice(0, end)) ? '' : key;
+  });
+  return t.replace(WEB3_FORM, (form) => form.replace(WEB3_KEY, '$1'));
+}
+
+function scan(given, depth) {
+  const text = withoutPublic(given);
   const lineOf = (source, hit) => hit && { ...hit, line: source.slice(0, hit.at).split('\n').length };
   const plain = takeData(text);
-  const direct = lineOf(text, findShape(text, { encodedJson: false })) ?? lineOf(plain.rest, findShape(plain.rest) ?? findNamed(withoutKnownIds(plain.rest)));
+  const direct = lineOf(text, findShape(text)) ?? lineOf(plain.rest, findShape(plain.rest) ?? findNamed(withoutKnownIds(plain.rest)));
   if (direct) return direct;
 
-  const read = takeData(untangle(text));
+  const read = takeData(withoutPublic(untangle(text)));
   const untangled = read.rest;
   const oneLine = untangled.replace(/\n/g, '');
   const noTags = untangled.replace(/<[a-z!/][^<>]{0,2000}>/gi, '');
@@ -398,24 +447,26 @@ function scan(text, depth) {
 
   if (depth >= 3) return null;
   for (const { isText, content } of [...plain.data, ...read.data]) {
-    const hit = isText ? scan(content, depth + 1) : findShape(content, { encodedJson: false });
+    const hit = isText ? scan(content, depth + 1) : findShape(content);
     if (hit) return { what: hit.what };
   }
   for (const m of untangled.matchAll(/\batob\(\s?["'`]([A-Za-z0-9+/=\s]{12,})["'`]/g)) {
     const hit = scan(decode64(m[1]), depth + 1);
     if (hit) return { what: hit.what };
   }
-  // Any other encoded text in quotes, however the page decodes it.
-  for (const m of untangled.matchAll(/["'`]([A-Za-z0-9+/_-]{20,20000}={0,2})["'`]/g)) {
-    const content = decode64(m[1]);
-    const hit = printable(content) && findShape(content);
+  // Any other encoded text, however the page decodes it.
+  for (const m of [...untangled.matchAll(ENCODED_JSON), ...untangled.matchAll(/["'`]([A-Za-z0-9+/_-]{20,}={0,2})["'`]/g)]) {
+    const content = decode64(m[1] ?? m[0]);
+    const isJson = /^\s*[{[]\s*["{[\d]/.test(content) && !/[\0-\x08\x0e-\x1f]/.test(content.slice(0, 2000));
+    if (isJson && LOGIN_CLAIM.test(content.slice(0, 3000))) return { what: 'encoded login data' };
+    const hit = isJson ? scan(content, depth + 1) : printable(content) && findShape(content);
     if (hit) return { what: hit.what };
   }
   return null;
 }
 
 const KEEP_IT_ON_A_SERVER = 'Page code is public: every visitor can read it. Keep the key on a server (your own endpoint, or a workflow webhook) and let the page call that.';
-const OR_RENAME = 'If the value is not a key, rename the variable, field or comment beside it: the scan reads names such as apiKey, secret, access_token and password.';
+const OR_RENAME = 'If the value is not a key, rename the variable, field or comment beside it: the scan reads names such as apiKey, secret, access_token and password. A search-only key passes under the name searchOnlyApiKey.';
 
 // errors.mjs writes this in place of a value it hides. In page code it is a hole, and saving it breaks the page.
 const HIDDEN = '<redacted>';
