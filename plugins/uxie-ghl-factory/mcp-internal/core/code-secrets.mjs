@@ -91,7 +91,7 @@ const SHAPES = [
   ['a provider key', /(?<![A-Za-z0-9+/])(?:dapi[0-9a-f]{32}|ATBB[A-Za-z0-9]{32}|LTAI[A-Za-z0-9]{20}|EZ[AT]K[A-Za-z0-9]{54}|AKCp[A-Za-z0-9]{60,}|ATATT3[\w=-]{100,}|ABSK[A-Za-z0-9+/]{100,}|sl\.B[\w-]{100,}|AAAA[\w-]{7}:[\w-]{100,})(?![A-Za-z0-9+/])/g],
   ['a Square access key', /(?<![A-Za-z0-9+/])EAAA([\w-]{56,})(?![A-Za-z0-9+/=])/g, (m) => looksRandom(m[1]) && !m[1].includes('AAAA')],
   ['a Meta access key', /(?<![A-Za-z0-9+/])EAA([A-Za-z0-9]{60,})(?![A-Za-z0-9+/=])/g, (m) => looksRandom(m[1]) && !m[1].includes('AAAA')],
-  ['a Meta app key', /(?:(?<![\w|])\d{12,20}|\baccess_token["'\\]{0,3}\s?[=:]\s?["'\\]{0,2}\d{5,20})(?:\||%7C)[\w-]{20,}/gi],
+  ['a Meta app key', /(?:(?<![\w|-])\d{12,20}|\baccess_token["'\\]{0,3}\s?[=:]\s?["'\\]{0,2}\d{5,20})(?:\||%7C)[\w-]{20,}/gi],
   ['a Grafana key', /(?<![\w+/-])eyJrIjoi[\w+/-]{20,}/g],
   ['a signed Azure address', /[?&]sig=[^&\s"'`<>]{40,}/g],
   ['a HubSpot key', /(?<![A-Za-z0-9])pat-(?:na|eu|ap)\d-[0-9a-f-]{30,}/g],
@@ -149,8 +149,9 @@ const NAME = new RegExp(`(${[
   '(?<=[A-Za-z0-9]-)key', // x-functions-key
   'cookies?', 'sess(?:ion)?[-_ ]?id', 'session', '(?<![A-Za-z])sid',
 ].join('|')})(?:(?:s|[-_ ]?(?:id|v?\\d{1,3}|value|val|string|str|live|prod|production|test|dev|staging|default|raw|plain|env|header|hash))(?![A-Za-z0-9]))?`, 'gi');
-// sort-key="…", "cache-key": "…": ordinary names. There the value itself must look random. A request header keeps the full rule.
-const WORD_KEY = /(?:^|-)(?:sort|order|translation|i18n|lang|locale|cache|primary|foreign|partition|shard|row|column|item|list|group|data|index|object|query|field|menu|surrogate)-key$/i;
+// sort-key="…", "cache-key": "…": ordinary names. There the value itself must look random. Only these full names: any other
+// name that ends in -key keeps the full rule.
+const WORD_KEY = /^(?:sort|order|translation|i18n|lang|locale|cache|primary|foreign|partition|shard|row|column|item|list|group|data|index|object|query|field|menu|surrogate)-key$/i;
 const kindOf = (name) => (/^p(?:ass|w)|p(?:ass|w)$/i.test(name) ? 'password'
   : /^(?:cookie|sess(?:ion)?(?![-_ ]?key)|sid)/i.test(name) ? 'session' : 'key');
 
@@ -184,7 +185,7 @@ function couldBeBareKey(value, kind, nextChar) {
   const path = v.split('.');
   if (path.length > 1 && path.every((p) => /^[A-Za-z_$][\w$]*$/.test(p))) return path.some((p) => p.length >= 20 && looksRandom(p));
   if (kind === 'password' && v.length >= 6 && hasBoth(v) && ((v.match(/\d/g).length >= 3) || /[!@#]/.test(v))) return true;
-  if (kind === 'key' && v.length >= 20 && hasBoth(v) && /^[\w]+(?:-[\w]+){2,}$/.test(v)) return true; // a pass phrase or a UUID
+  if (kind !== 'session' && kind !== 'word key' && v.length >= 20 && hasBoth(v) && /^[\w]+(?:-[\w]+){2,}$/.test(v)) return true; // a pass phrase or a UUID
   return v.length >= 16 && looksRandom(v);
 }
 
@@ -303,12 +304,7 @@ const NOT_STRICT = /^(?:cookie|sess|sid|signature|hmac|basic|auth$|key$)/i;
 // gtm_auth is Google Tag Manager's public environment code; data-key names a row, not a header.
 const isOtherName = (name, before) => /gtm_$/i.test(before) || (/^key$/i.test(name) && /^(?:data-|aria-|--)/i.test(before));
 
-/** `kindOf`, and for a name that is only `…-key`: is it a request header, or an ordinary name? */
-function kindAt(text, name, before, start) {
-  if (!/^keys?\b/i.test(name)) return kindOf(name);
-  const isHeader = /^(?:x|ocp)-/i.test(before) || /\bsetRequestHeader\(\s?["'`]$/i.test(text.slice(Math.max(0, start - before.length - 24), start - before.length));
-  return isHeader && !WORD_KEY.test(`${before}key`) ? 'key' : 'word key';
-}
+const kindAt = (name, before) => (/^keys?\b/i.test(name) && WORD_KEY.test(`${before}key`) ? 'word key' : kindOf(name));
 
 /** The rest of a longer name, up to 40 characters: `my_app_` before `token`. */
 function wordBefore(text, at) {
@@ -319,7 +315,7 @@ function wordBefore(text, at) {
 
 function namedValueAt(text, name, start, end, inComment) {
   const before = wordBefore(text, start);
-  const kind = kindAt(text, name, before, start);
+  const kind = kindAt(name, before);
   const whole = before + text.slice(start, end);
   if (isOtherName(name, before)) return false;
   const isKey = (value) => couldBeKey(value, kind) && !isPublic(whole, value)
@@ -382,7 +378,7 @@ function findNamed(text, { quotedOnly = false } = {}) {
       const value = q && valueFrom(text, QUOTED[0].lastIndex, q[1]);
       const before = wordBefore(text, m.index);
       const whole = before + m[0];
-      if (q && !isOtherName(m[1], before) && couldBeKey(value, kindAt(text, m[1], before, m.index)) && !isPublic(whole, value)) return { what, at: m.index };
+      if (q && !isOtherName(m[1], before) && couldBeKey(value, kindAt(m[1], before)) && !isPublic(whole, value)) return { what, at: m.index };
       continue;
     }
     while (c < comments.length && comments[c][1] < m.index) c += 1;
@@ -466,6 +462,7 @@ const APP_OR_SENDER = field('(?:appId|messagingSenderId)', '');
 const isFirebase = (object) => AUTH_DOMAIN.test(object) || (PROJECT_ID.test(object) && APP_OR_SENDER.test(object));
 
 function withoutPublic(text) {
+  const web3Keys = new Set([...text.matchAll(WEB3_KEY), ...text.matchAll(WEB3_FIELD)].map((m) => m[2].toLowerCase()));
   // Mapbox: pk. and a payload that names a user (u) and a public key id (a). Its secret tokens start with sk.
   let t = text.replace(/(?<![\w-])pk\.(eyJ[\w-]{10,300})\.[\w-]{10,60}(?![\w-])/g, (whole, payload) => {
     try { const p = JSON.parse(decode64(payload)); return typeof p.u === 'string' && /^c[a-z0-9]{8,40}$/.test(p.a) ? '' : whole; } catch { return whole; }
@@ -480,9 +477,7 @@ function withoutPublic(text) {
   });
   t = t.replace(WEB3_FORM, (form) => form.replace(WEB3_KEY, '$1'));
   // The same key sent by a script. When the page holds two, it is not clear which one goes there.
-  if (WEB3_CALL.test(t) && new Set([...t.matchAll(WEB3_KEY), ...t.matchAll(WEB3_FIELD)].map((m) => m[2].toLowerCase())).size === 1) {
-    t = t.replace(WEB3_KEY, '$1').replace(WEB3_FIELD, '$1');
-  }
+  if (web3Keys.size === 1 && WEB3_CALL.test(text)) t = t.replace(WEB3_KEY, '$1').replace(WEB3_FIELD, '$1');
   return t;
 }
 
@@ -493,7 +488,7 @@ function scan(given, depth) {
   const direct = lineOf(text, findShape(text)) ?? lineOf(plain.rest, findShape(plain.rest) ?? findNamed(withoutKnownIds(plain.rest)));
   if (direct) return direct;
 
-  const read = takeData(withoutPublic(untangle(text)));
+  const read = takeData(withoutPublic(untangle(given)));
   const untangled = read.rest;
   const oneLine = untangled.replace(/\n/g, '');
   const noTags = untangled.replace(/<[a-z!/][^<>]{0,2000}>/gi, '');

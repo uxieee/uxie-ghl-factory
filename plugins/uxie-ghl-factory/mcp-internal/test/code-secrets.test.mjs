@@ -538,7 +538,7 @@ test('MUST REFUSE: a Meta app key and an old Grafana key, with and without a nam
     for (const code of [`$.ajax({url:u,data:"access_token=${v}"});`, `const a = "${v}";`, `// ${v}`, `<p>${v}</p>`, `fetch(u + "?access_token=${encodeURIComponent(v)}&x=1")`, `{"access_token":"${v}"}`]) if (!codeHasSecret(inside(code))) missed.push(`${name}: ${code.slice(0, 30)}`);
   }
   assert.deepEqual(missed, []);
-  for (const code of ['const re = /1234567890|abcdefghijklmnopqrstuvwxyz/;', 'const ids = "1767200460123|1767200460456";']) assert.equal(codeHasSecret(code), false, code);
+  for (const code of ['const re = /1234567890|abcdefghijklmnopqrstuvwxyz/;', 'const ids = "1767200460123|1767200460456";', 'const uuid = /^(00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;']) assert.equal(codeHasSecret(code), false, code);
 });
 
 test('MUST REFUSE: encoded login data on a line after harmless encoded data', () => {
@@ -566,7 +566,7 @@ test('a name such as "sort-key" with ordinary words is allowed, and with a real 
   const words = ['created_at', 'checkout.step_2.shipping_address', 'products-list-v2-homepage', 'home_page_section_2_title', 'customer_id_2024_index', 'internationalizationsettings', 'orderLineItems2026Summary', 'Last updated in 2026, newest first'];
   const alarms = [];
   for (const name of names) for (const w of words) {
-    for (const code of [`{"${name}":"${w}","b":1}`, `<li ${name}="${w}">x</li>`, `const o = { '${name}': '${w}' };`, `el.setAttribute("${name}", "${w}");`, `fetch(u,{headers:{"x-${name}":"${w}"}})`]) if (codeHasSecret(code)) alarms.push(code);
+    for (const code of [`{"${name}":"${w}","b":1}`, `<li ${name}="${w}">x</li>`, `const o = { '${name}': '${w}' };`, `el.setAttribute("${name}", "${w}");`, `fetch(u,{headers:{"${name}":"${w}"}})`]) if (codeHasSecret(code)) alarms.push(code);
   }
   assert.deepEqual(alarms, []);
   const missed = [];
@@ -588,16 +588,82 @@ test('the access_key of web3forms is allowed when the same code sends it there w
   };
   assert.deepEqual(Object.entries(allowed).filter(([, code]) => codeHasSecret(code)).map(([name]) => name), []);
   const other = [8, 4, 4, 4, 12].map((n) => pick(HEX, n)).join('-');
+  const form = `<form action="https://api.web3forms.com/submit" method="POST"><input type="hidden" name="access_key" value="${UUID}"></form>`;
+  assert.equal(codeHasSecret(`${form}<script>${send}</script>`), false, 'a form and a call with one key');
   const refused = {
     'no call': `const o = {access_key:"${UUID}"};`,
     'the address in words only': `// see https://api.web3forms.com/submit\nconst o = {access_key:"${UUID}"};`,
     'a call to another address': `fetch("https://api.example.com/submit",{body:JSON.stringify({access_key:"${UUID}"})});`,
     'an address that only starts the same': `fetch("https://api.web3forms.com.example.com/submit",{body:JSON.stringify({access_key:"${UUID}"})});`,
     'another access_key beside it': `${allowed.append}\nfetch("https://api.example.com/x",{body:JSON.stringify({access_key:"${other}"})});`,
+    'a form, a call and a foreign key': `${form}\n<script>${send};\nconst o = {access_key:"${other}"};</script>`,
+    'a form, a call and a foreign key in two parts': `${form}\n<script>${send};\nconst o = {access_key:"${other.slice(0, 12)}" + "${other.slice(12)}"};</script>`,
     'another shape': `const o = {access_key:"${OPAQUE['32 mixed characters']}"}; ${send};`,
     'another name': `const o = {secret_key:"${UUID}"}; ${send};`,
   };
   assert.deepEqual(Object.entries(refused).filter(([, code]) => !codeHasSecret(code)).map(([name]) => name), []);
+});
+
+// ── nothing becomes weaker by accident ───────────────────────────────────────────────────
+//
+// What commit f17319e1 refused, as a fixed table: names × values in each form. One hexadecimal number for each value, one bit
+// for each name, the first name on the left. A bit may become 1. A bit that becomes 0 is a decision, and is written down here.
+const GRID_NAMES = ['apiKey', 'api_key', 'secret', 'client_secret', 'token', 'access_token', 'auth', 'Authorization', 'Password', 'pwd', 'smtp_pass', 'Passphrase', 'passcode', 'credentials', 'signature', 'jwt', 'cookie', 'session_id',
+  'acme-key', 'functions-key', 'license-key', 'x-functions-key', 'x-master-key', 'my-sort-key'];
+const GRID_VALUES = [
+  'q7Zr2LmX9vBt4KsW8nHd3YpG6cJf5TaR1eUo0iVb', '9f1d2c4851ac77e03b6d5f2a8c914e07', '3b7e91c4-5d20-4f8a-9c16-e07a52d8b3f1', 'qZrLmXvBtKsWnHdYpGcJfTaReUoViQwNbM', '4929173846510273', // random
+  'blue-horse-battery-42-staple', 'correct-horse-battery-staple', 'BlueHorseBattery42Staple', 'the 42nd-blue-horse-battery-staple', // pass phrases
+  'Vip1253', 'swordfish', 'Summer!night', '20261223', 'Please choose one', 'created_at']; // short ones, and words
+const GRID_FORMS = {
+  'an object': (n, v) => `const o = {"${n}": "${v}"};`, 'an object, second field': (n, v) => `f({a: 1, '${n}': '${v}'});`, 'a value without quotes': (n, v) => `<p>${n}: ${v}</p>`, 'visible text with "is"': (n, v) => `<p>The ${n} is ${v}</p>`,
+  'a line comment': (n, v) => `// ${n}: ${v}`, 'a block comment': (n, v) => `/* ${n} = ${v} */`, 'headers.append': (n, v) => `headers.append("${n}", "${v}");`, 'headers.set': (n, v) => `h.set('${n}', '${v}');`,
+  'headers[…]=': (n, v) => `headers["${n}"] = "${v}";`, 'setRequestHeader': (n, v) => `x.setRequestHeader("${n}", "${v}");`, 'a headers object': (n, v) => `fetch(u, {headers: {Accept: "a", "${n}": "${v}"}});`, 'curl -H': (n, v) => `<pre>curl -H "${n}: ${v}" https://api.example.com</pre>`,
+  'an attribute': (n, v) => `<div ${n}="${v}"></div>`, 'a hidden field': (n, v) => `<input type="hidden" name="${n}" value="${v}">`, 'a hidden field, value first': (n, v) => `<input value="${v}" name="${n}">`, 'an address': (n, v) => `<a href="https://x.example.com/?${n}=${v}&a=1">x</a>`,
+  'a comparison': (n, v) => `if (o["${n}"] === "${v}") go();`, 'a table': (n, v) => `<tr><td>${n}</td><td>${v}</td></tr>`, 'a tag': (n, v) => `<${n}>${v}</${n}>`, 'a pair': (n, v) => `[{name: "${n}", value: "${v}"}]`, 'two joined strings': (n, v) => `o["${n}"] = "${v.slice(0, 9)}" + "${v.slice(9)}";`,
+  'a default': (n, v) => `o["${n}"] = window.k || "${v}";`,
+};
+const GRID_REFUSED = {
+  'an object': 'ffffff ffffff ffffff ffff3f ffff3f ffff3f fdfd0a ffff3f ffff3f fdfd0a fdfd0a fdfd0a fdfd0a 000000 fdfd0a',
+  'an object, second field': 'ffffff ffffff ffffff ffff3f ffff3f ffff3f fdfd0a ffff3f ffff3f fdfd0a fdfd0a fdfd0a fdfd0a 000000 fdfd0a',
+  'a value without quotes': 'fffdff fffdff fffdff 000000 000000 fffd3f 000000 000000 000000 00f800 000000 000000 000000 000000 000000',
+  'visible text with "is"': 'fffdff fffdff fffdff 000000 000000 fffd3f 000000 000000 000000 00f800 000000 000000 000000 000000 000000',
+  'a line comment': 'fffdff fffdff fffdff fffd3f fffd3f fffd3f 000000 fffd3f 000000 00f800 000000 00f800 00f800 000000 000000',
+  'a block comment': 'fffdff fffdff fffdff fffd3f fffd3f fffd3f 000000 fffd3f 000000 00f800 000000 00f800 00f800 000000 000000',
+  'headers.append': 'ffffff ffffff ffffff ffff3f ffff3f ffff3f 000000 ffff3f ffff3f 00f800 000000 00f800 00f800 000000 000000',
+  'headers.set': 'ffffff ffffff ffffff ffff3f ffff3f ffff3f 000000 ffff3f ffff3f 00f800 000000 00f800 00f800 000000 000000',
+  'headers[…]=': 'ffffff ffffff ffffff ffff3f ffff3f ffff3f fdfd0a ffff3f ffff3f fdfd0a fdfd0a fdfd0a fdfd0a 000000 fdfd0a',
+  'setRequestHeader': 'ffffff ffffff ffffff ffff3f ffff3f ffff3f 000000 ffff3f ffff3f 00f800 000000 00f800 00f800 000000 000000',
+  'a headers object': 'ffffff ffffff ffffff ffff3f ffff3f ffff3f fdfd0a ffff3f ffff3f fdfd0a fdfd0a fdfd0a fdfd0a 000000 fdfd0a',
+  'curl -H': 'fffdff fffdff fffdff 000000 000000 fffd3f 000000 000000 000000 00f800 000000 000000 000000 000000 000000',
+  'an attribute': 'ffffff ffffff ffffff ffff3f ffff3f ffff3f fdfd0a ffff3f ffff3f fdfd0a fdfd0a fdfd0a fdfd0a 000000 fdfd0a',
+  'a hidden field': 'ffffff ffffff ffffff ffff3f ffff3f ffff3f 000000 ffff3f ffff3f 00f800 000000 00f800 00f800 000000 000000',
+  'a hidden field, value first': 'ffffff ffffff ffffff ffff3f ffff3f ffff3f 000000 ffff3f ffff3f 00f800 000000 00f800 00f800 000000 000000',
+  'an address': 'ffffff ffffff ffffff ffff3f ffff3f ffff3f 000000 ffff3f 000000 00f800 000000 00f800 00f800 000000 000000',
+  'a comparison': 'ffffff ffffff ffffff ffff3f ffff3f ffff3f fdfd0a ffff3f ffff3f fdfd0a f5fd0a fdfd0a fdfd0a 000000 fdfd0a',
+  'a table': 'ffff3f ffff3f ffff3f 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000',
+  'a tag': 'ffffff ffffff ffffff ffff3f ffff3f ffff3f 000000 ffff3f 000000 00f800 000000 00f800 00f800 000000 000000',
+  'a pair': 'ffffff ffffff ffffff ffff3f ffff3f ffff3f 000000 ffff3f ffff3f 00f800 000000 00f800 00f800 000000 000000',
+  'two joined strings': 'ffffff ffffff ffffff ffff3f ffff3f ffff3f fdfd0a ffff3f ffff3f fdfd0a fdfd0a fdfd0a fdfd0a 000000 fdfd0a',
+  'a default': 'ffffff ffffff ffffff ffff3f ffff3f ffff3f 000000 ffff3f ffff3f 00f800 000000 00f800 00f800 000000 000000',
+};
+test('MUST REFUSE: everything in the fixed table, name by name, value by value, form by form', () => {
+  const weaker = [];
+  assert.deepEqual(Object.keys(GRID_REFUSED), Object.keys(GRID_FORMS));
+  for (const [form, put] of Object.entries(GRID_FORMS)) {
+    GRID_REFUSED[form].split(' ').forEach((bits, v) => {
+      parseInt(bits, 16).toString(2).padStart(GRID_NAMES.length, '0').split('').forEach((bit, n) => {
+        if (bit === '1' && !codeHasSecret(put(GRID_NAMES[n], GRID_VALUES[v]))) weaker.push(`${form}, ${GRID_NAMES[n]}, value ${v + 1}`);
+      });
+    });
+  }
+  assert.deepEqual(weaker, []);
+});
+
+test('MUST REFUSE: a pass phrase in visible text, and beside any name that ends in -key', () => {
+  const phrase = 'blue-horse-battery-42-staple';
+  const cases = [`<p>Password: ${phrase}</p>`, `<p>The passphrase is ${phrase}</p>`, `<li>Passphrase = ${phrase}</li>`, `headers.append("acme-key", "${phrase}");`, `headers.set("acme-key", "${phrase}");`,
+    `headers["acme-key"] = "${phrase}";`, `const o = {"acme-key": "${phrase}"};`, `r.setRequestHeader("acme-key", "${phrase}");`, `// curl -H "acme-key: ${phrase}" https://api.example.com`, `const o = {"my-sort-key": "${phrase}"};`, `fetch(u,{headers:{"x-cache-key":"${phrase}"}})`];
+  assert.deepEqual(cases.filter((code) => !codeHasSecret(code)), []);
 });
 
 // ── the three false alarms, and other normal code ────────────────────────────────────────
