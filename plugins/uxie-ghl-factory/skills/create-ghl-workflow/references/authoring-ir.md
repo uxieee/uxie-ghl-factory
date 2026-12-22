@@ -345,10 +345,11 @@ wrong stage. Every guard below exists because that happened on a live account (2
 | `COND_OUTPUT_NOT_SAVED` (warning) | A condition reads a `custom_webhook` that has no `saveResponse: true` | As above: live, every contact went to Else |
 | `COND_CUSTOM_VALUE_KEY` | A `custom_values` condition names the key without `{{custom_values.…}}` (another merge tag there is a warning) | GHL compares the key itself as text |
 | `COND_LOOP_FIELD` | `{{loopItem.…}}` or `{{loopCounter}}` outside the body of a loop, or in the other kind of loop | The value is empty |
+| `COND_PLACEHOLDER` | A condition still holds a hole of a refusal's own advice: `<number>`, `<key>`, `<workflow id>`, `<field>` | It would save clean and never match. Write the real value |
 | `COND_LIST_FOR_ONE` | A `workflow_contact` condition holds a list | The run stops with an error |
 | `IFELSE_VOCAB` | A field or an operator that the picker does not have (in a Router: a warning) | A condition that never matches |
 | `FIND_FILTERS_MISPLACED` / `FIND_FILTERS_MISSING` | A finder with its filters in the wrong place, or `find_opportunity` with none and no `find: {matchAny: true}`; also a `modifyStep` that would empty them | A finder that takes ANY opportunity of the contact |
-| `FIND_FILTER_ROW` | A filter row without `field` or `value` under those names, such as `{filterField, secondValue}` | As above: the pipeline id was lost |
+| `FIND_FILTER_ROW` | A filter row without `field` or `value` under those names, such as `{filterField, secondValue}`. The operators `exists` and `not_exists` take no value | As above: the pipeline id was lost |
 | `ATTR_KEY` | An invented attribute key on a verified-live type | A step that saves and renders blank |
 | `OPP_UNASSOCIATED` | `update_opportunity` with no proven opportunity on its path | A stage move that no-ops at runtime |
 | `OPP_LOST_REASON_NO_LOST_STATUS` | `lostReasonId` on a step whose `status` isn't literally `lost` | The builder **deletes** the lost-reason entry on open — the step saves, round-trips clean, and records no reason |

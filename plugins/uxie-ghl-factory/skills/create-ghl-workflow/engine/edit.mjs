@@ -269,14 +269,22 @@ function assertPatchableFields(stepPatch, opLabel) {
 // vocabulary could rename a step, and an edit that repointed an "Update opportunity,
 // Signed Won" step at a different stage could not fix the now-lying label it left behind.
 // Graph fields are refused (see PROTECTED_STEP_FIELDS); everything else merges shallowly.
-// bl-370: an If/Else `branches` patch is merged ROW BY ROW onto what is stored — branch by id, segment by __segmentId,
+// bl-370: an If/Else or Router `branches` patch is merged ROW BY ROW onto what is stored — branch by id, segment by __segmentId,
 // condition by __conditionId — so a key the caller did not resend (the drawer's nestedDropdownTypes /
 // allowIsOperatorTypes hints, __customFieldType__, …) survives. The patch still decides which rows exist; a row with no
 // stored match gets the two hint arrays the compiler gives every row (expandCondition).
 function mergeIfElseBranches(storedBranches, patchBranches) {
   const byId = (list, key) => new Map((Array.isArray(list) ? list : []).filter((x) => x && x[key] != null).map((x) => [x[key], x]));
   const branches = byId(storedBranches, 'id');
-  return patchBranches.map((pb) => {
+  // A branch that an earlier op of the same edit added has an id nobody knows yet, so a row can name it by its name.
+  const named = (row) => {
+    const hits = [...branches.values()].filter((b) => b.name === row.name);
+    if (hits.length === 1) return hits[0].id;
+    throw new IRError('BRANCH_ROW_ID', `modifyStep: the row '${row.name}' in branches has no id, and ${hits.length || 'no'} branches of this step have that name. Give the id of the branch, `
+      + 'or rename one of them first (addBranch adds a branch; a row here cannot).');
+  };
+  return patchBranches.map((row) => {
+    const pb = row && row.id == null && row.name != null ? { ...row, id: named(row) } : row;
     const sb = branches.get(pb?.id);
     if (!pb || !Array.isArray(pb.segments)) return sb ? { ...sb, ...pb } : pb;
     const segments = byId(sb?.segments, '__segmentId');
@@ -298,7 +306,7 @@ export function modifyStep(templates, stepId, attrPatch, stepPatch, ctx) {
   const target = requireStep(templates, stepId, 'modifyStep');
   assertPatchableFields(stepPatch, 'modifyStep');
   attrPatch = checkedFinderPatch(target, attrPatch);
-  if (target.type === 'if_else' && Array.isArray(attrPatch?.branches)) {
+  if ((target.type === 'if_else' || target.type === 'router') && Array.isArray(attrPatch?.branches)) {
     attrPatch = { ...attrPatch, branches: mergeIfElseBranches(target.attributes?.branches, attrPatch.branches) };
   }
   const out = templates.map((t) => {

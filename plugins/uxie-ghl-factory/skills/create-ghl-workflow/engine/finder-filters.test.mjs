@@ -46,6 +46,55 @@ test('build: a row with no field or no value is refused, and the hole is named',
   for (const row of [PIPE, { field: 'pipeline_id', value: 'PID' }, { field: 'name', operator: 'contains', value: '{{contact.name}}' }]) assert.equal(refusal(() => build('find_opportunity', { filters: [row] })), null, JSON.stringify(row));
 });
 
+// The operators of the find_opportunity asset (customInputConfigGenerator): eq, not_eq, contains, not_contains, lt, gt, exists,
+// not_exists. For the last two ("Is Not Empty", "Is Empty") the drawer hides the value. A date field has its start in the place
+// of the operator, and its end is not required.
+test('build and edit: "is empty" and "is not empty" take no value; every other operator needs one', () => {
+  for (const operator of ['exists', 'not_exists']) {
+    const [t] = build('find_opportunity', { filters: [PIPE, { field: 'monetary_value', operator }] });
+    assert.deepEqual(JSON.parse(JSON.stringify(t.attributes.__customInputFields__[1])), { __customInputs__: {}, filterField: 'monetary_value', value: operator });
+    const row = { __customInputs__: {}, filterField: 'name', value: operator };
+    assert.deepEqual(edit([t], { __customInputFields__: [row] }).__customInputFields__, [row]);
+    // Written the wrong way round, the advice keeps the operator.
+    for (const bad of [{ filterField: 'name', value: operator }, { field: 'name', value: operator }]) {
+      const e = refusal(() => build('find_opportunity', { filters: [bad] }));
+      assert.equal(e?.code, 'FIND_FILTER_ROW', JSON.stringify(bad));
+      assert.deepEqual(shown(e, 'find:'), { filters: [{ field: 'name', operator }] });
+    }
+    assert.deepEqual(shown(refusal(() => edit([t], { find: { filters: [{ field: 'name', operator }] } })), 'attrPatch:'), { __customInputFields__: [row] });
+  }
+  for (const operator of ['eq', 'not_eq', 'contains', 'not_contains', 'lt', 'gt', undefined]) assert.equal(refusal(() => build('find_opportunity', { filters: [{ field: 'name', operator }] }))?.code, 'FIND_FILTER_ROW', String(operator));
+  for (const row of [{ field: 'custom_fields.x', operator: '2026-12-01T00:00:00+00:00' }, { field: 'custom_fields.x', operator: '2026-12-01', value: '2026-12-31' }, { field: 'name', operator: 'eq', value: 'exists' }]) assert.equal(refusal(() => build('find_opportunity', { filters: [row] })), null, JSON.stringify(row));
+});
+
+test('every advice, copied as it stands, repairs the step or is refused with a reason', () => {
+  // The object after `key`, up to the brace that closes it.
+  const after = (e, key) => { const from = e.message.indexOf('{', e.message.indexOf(key)); let n = 0; for (let i = from; i < e.message.length; i += 1) { n += { '{': 1, '}': -1 }[e.message[i]] ?? 0; if (!n) return e.message.slice(from, i + 1); } return null; };
+  const read = (text) => new Function(`return (${text})`)();   // our own text: JSON, or the short form with bare keys
+  const seen = [];
+  const again = (e, run) => { const e2 = refusal(run); seen.push(e2 ? 'refused' : 'repaired'); if (e2) assert.match(e2.message, /<[A-Za-z ]+> is a hole/, `${e.message}\n→ ${e2.message}`); };
+  for (const find of [{ filters: [{ filterField: 'pipeline_id', secondValue: 'PID' }] }, { filters: [{ operator: 'eq' }] }, { filters: [{ field: 'name' }] }, {}]) {
+    const e = refusal(() => build('find_opportunity', find)); assert.ok(e, JSON.stringify(find));
+    again(e, () => build('find_opportunity', read(after(e, 'find: '))));
+  }
+  for (const find of [{ filters: [{ filterField: 'business.name__TEXT', valueField: 'Acme' }] }, { filters: [{ field: 'business.name__TEXT' }] }]) { const e = refusal(() => build('co_find_company_record', find)); again(e, () => build('co_find_company_record', read(after(e, 'find: ')))); }
+  const opp = build('find_opportunity', { filters: [PIPE] }), company = build('co_find_company_record', { filters: [{ field: 'business.name__TEXT', value: 'Acme' }] });
+  const contact = build('find_contact', { fields: [{ field: 'email', value: '{{contact.email}}' }] });
+  for (const [T, patch] of [[opp, { __customInputFields__: [] }], [opp, { find: { filters: [{ field: 'name' }] } }], [opp, { filters: [PIPE] }], [opp, { __customInputFields__: [{ filterField: 'name', value: 'eq' }] }], [opp, { find: { sorting: 'earliest' } }],
+    [company, { find: { filters: [{ field: 'business.name__TEXT', value: 'B' }] } }], [company, { __customInputFields__: [{ filterField: 'business.name__TEXT' }] }], [contact, { find: { fields: [{ field: 'phone', value: '{{contact.phone}}' }] } }]]) {
+    const e = refusal(() => edit(T, patch)); assert.ok(e, JSON.stringify(patch));
+    again(e, () => edit(T, read(after(e, 'attrPatch: '))));
+  }
+  assert.ok(seen.filter((x) => x === 'repaired').length >= 7 && seen.includes('refused'), seen.join());
+});
+
+test('a hole of our own advice is refused by name', () => {
+  const e = refusal(() => build('find_opportunity', { filters: [{ field: 'pipeline_id', operator: 'eq', value: '<pipelineId>' }] }));
+  assert.equal(e?.code, 'FIND_FILTER_ROW'); assert.match(e.message, /<pipelineId> is a hole/);
+  assert.match(refusal(() => build('co_find_company_record', { filters: [{ field: 'business.name__TEXT', value: '{{inboundWebhookRequest.<path>}}' }] })).message, /<path> is a hole/);
+  assert.match(refusal(() => edit(build('find_opportunity', { filters: [PIPE] }), { __customInputFields__: [{ ...STORED, secondValue: '<value>' }] })).message, /<value> is a hole/);
+});
+
 const edit = (T, attrPatch) => applyOps(structuredClone(T), [{ op: 'modifyStep', stepId: T[0].id, attrPatch }], { ctx: ctx('e'), idGen: makeSeededIdGen('f'), stepIndexCounter: {} }).templates[0].attributes;
 
 test('edit: modifyStep cannot empty the filters of a finder without saying so', () => {
@@ -86,6 +135,9 @@ test('edit: the company finder and find_contact keep at least one row; there is 
   }
   const contact = build('find_contact', { fields: [{ field: 'email', value: '{{contact.email}}' }] });
   assert.equal(refusal(() => edit(contact, { fields: [] }))?.code, 'FIND_FILTERS_MISSING');
+  // The advice keeps every key of a row: type, title and includeAdditional decide what the drawer shows and where GHL looks.
+  const row = { field: 'phone', value: '{{contact.phone}}', type: 'string', title: 'Phone', includeAdditional: true };
+  assert.deepEqual(shown(refusal(() => edit(contact, { find: { fields: [row] } })), 'attrPatch:'), { fields: [row] });
   assert.deepEqual(edit(contact, { fields: [{ field: 'phone', value: '{{contact.phone}}' }] }).fields.map((r) => r.field), ['phone']);
 });
 

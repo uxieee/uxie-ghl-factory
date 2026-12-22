@@ -12,6 +12,7 @@
 //   COND_LOOP_FIELD         {{loopItem.…}} outside the body of a loop, where it is empty. Inside, it is correct: the builder
 //                           stores the fields of the current item under custom_values (loop-condition-options.ts).
 //   COND_LIST_FOR_ONE       "is active in" with a list. It takes one workflow id; a list crashes the run (bl-1517).
+//   COND_PLACEHOLDER        a hole of our own advice (`<number>`, `<key>`, …) that was copied as it stands.
 //   IFELSE_VOCAB            a field or an operator the picker does not have (ifelse-vocab.mjs, the same door).
 //
 // Not checked: conditions inside a Wait step.
@@ -22,6 +23,8 @@
 import { IRError } from './ir.mjs';
 import { evaluateIfElseVocab, checkIfElseVocab } from './ifelse-vocab.mjs';
 import { producerTypeOf, stepProducers } from './step-outputs.mjs';
+import { makeLoopOf } from './loop-membership.mjs';
+import { holeIn } from './holes.mjs';
 
 const isConditionStep = (t) => (t?.type === 'if_else' || t?.type === 'router') && t.nodeType === 'condition-node';
 const list = (v) => (Array.isArray(v) ? v : []);
@@ -52,23 +55,6 @@ function makeReach(templates) {
   return (a, b) => { if (!memo.has(a)) memo.set(a, from(a)); return memo.get(a).has(b); };
 }
 
-/** The loop whose body holds this step, or null. A leg of a branch can lack the tag, so the containers above it are asked (loop.ts). */
-function loopOf(step, byId) {
-  const seen = new Set();
-  for (let t = step; t && !seen.has(t.id);) {
-    seen.add(t.id);
-    if (t.parentContainerId) return byId.get(t.parentContainerId) ?? null;
-    if (byId.get(t.parent)?.type === 'loop') return byId.get(t.parent);   // a branch step that an edit put into the body carries only this
-    const above = byId.get(t.parentKey ?? t.parent);
-    if (above?.type === 'loop') return above.attributes?.exitNext === t.id ? null : above;
-    const isLeg = above && (above.type === 'transition' || /^branch-/.test(above.nodeType ?? ''));
-    if (!isLeg) return null;   // an ordinary step above: this one follows the loop, it is not in it
-    if (above.parentContainerId) return byId.get(above.parentContainerId) ?? null;
-    t = byId.get(above.parentKey ?? above.parent);
-  }
-  return null;
-}
-
 const keyOfCustomValue = (v) => /custom_values\.([^\s{}]+)/.exec(v?.fieldKey ?? '')?.[1] ?? null;
 function customValueFix(said, customValues) {
   const text = String(said ?? '').trim();
@@ -85,8 +71,8 @@ function customValueFix(said, customValues) {
 /** Why a condition on a field of the current loop item reads nothing here, or null when it is right. */
 function loopFieldFault(name, loop) {
   const range = loop?.attributes?.loopOver === 'range';
-  if (!loop) return { why: 'this step is outside the body of a loop, so the value is empty', fix: 'move this step into the body of the loop, or compare a value that exists outside it' };
-  if (name === 'loopCounter' && !range) return { why: 'this loop goes over a list and has no counter, so the value is empty', fix: 'write {{loopItem}} or {{loopItem.<field>}}' };
+  if (!loop) return { why: 'this step is outside the body of a loop, so the value is empty', fix: 'move this step into the body of the loop, or compare a value that exists outside it', set: { conditionType: '<condition type>', conditionSubType: '<field>' } };
+  if (name === 'loopCounter' && !range) return { why: 'this loop goes over a list and has no counter, so the value is empty', fix: 'write conditionSubType: "{{loopItem.<field>}}", or "{{loopItem}}" for a list of plain values', set: { conditionSubType: '{{loopItem.<field>}}' } };
   if (name === 'loopItem' && range) return { why: 'this loop counts numbers and has no item, so the value is empty', fix: 'write conditionSubType: "{{loopCounter}}"', set: { conditionSubType: '{{loopCounter}}' } };
   return null;
 }
@@ -94,22 +80,30 @@ function loopFieldFault(name, loop) {
 /** The number a step is read by. A math step without one is 0 for GHL; for another kind nobody knows it. */
 const numberOf = (p) => (Number.isInteger(p.step.stepIndex) ? p.step.stepIndex : p.step.type === 'math_operation' ? 0 : null);
 
+const nameOf = (p) => `'${p.step.name ?? p.step.id}'`;
+const label = (p) => (numberOf(p) === null ? `${nameOf(p)} (it has no number yet)` : `${numberOf(p)} (${nameOf(p)})`);
+
 /** Judge every condition of the If/Else and Router steps. Pure: returns findings, never throws. */
 export function checkConditions(templates, { catalog, customFields, customValues, onlyIds, skipOutputs = false, skipVocab = false } = {}) {
   const T = list(templates).filter((t) => t && typeof t === 'object');
   const steps = T.filter((t) => isConditionStep(t) && (!onlyIds || onlyIds.has(t.id)));
   const F = [];
-  if (!skipVocab && catalog?.ifElseConditions) {
-    for (const t of steps) {
-      // The picker behind a Router is the If/Else picker, but no Router condition has been measured: there it only warns.
-      for (const f of evaluateIfElseVocab([{ ...t, type: 'if_else' }], catalog.ifElseConditions, { customFields })) {
+  const vocab = skipVocab ? null : catalog?.ifElseConditions;
+  // The picker behind a Router is the If/Else picker, but no Router condition has been measured: there it only warns.
+  const judge = (t, branches) => evaluateIfElseVocab([{ ...t, type: 'if_else', attributes: { branches } }], vocab, { customFields });
+  if (vocab) for (const t of steps) {
+    if (!judge(t, t.attributes?.branches).length) continue;
+    list(t.attributes?.branches).forEach((b, bi) => list(b?.segments).forEach((s, si) => list(s?.conditions).forEach((c, ci) => {
+      for (const f of judge(t, [{ ...b, segments: [{ conditions: [c] }] }])) {
+        const hole = { conditionType: { conditionType: '<condition type>', conditionSubType: '<field>' }, conditionSubType: { conditionSubType: '<field>' }, conditionOperator: { conditionOperator: '<operator>' } }[f.key];
         F.push({ code: 'IFELSE_VOCAB', severity: t.type === 'router' ? 'warn' : 'refuse', stepId: t.id, stepName: t.name ?? null, branch: f.branch ?? null,
-          found: f.msg, why: 'the picker cannot produce it', fix: 'use a field and an operator of the picker (catalog.ifElseConditions)' });
+          found: f.msg, why: 'the picker cannot produce it', fix: 'use a field and an operator of the picker (catalog.ifElseConditions)', set: hole ?? { [f.key]: '<value>' }, at: [bi, si, ci] });
       }
-    }
+    })));
   }
   let producers = null;
   let reach = null;
+  let loopOf = null;
   const byId = new Map(T.map((t) => [t.id, t]));
   for (const t of steps) list(t.attributes?.branches).forEach((b, bi) => list(b?.segments).forEach((s, si) => list(s?.conditions).forEach((c, ci) => {
     if (!c || typeof c !== 'object') return;
@@ -117,12 +111,28 @@ export function checkConditions(templates, { catalog, customFields, customValues
     const add = (code, found, why, fix, set = null, severity = 'refuse') => F.push({ code, severity, stepId: t.id, stepName: t.name ?? null, branch: b.name ?? null, found, why, fix, set, at: [bi, si, ci] });
 
     const sub = String(c.conditionSubType ?? '');
+    const type = skipOutputs ? null : producerTypeOf(c.conditionType);
+    const stepsBefore = () => { producers ??= stepProducers(T); reach ??= makeReach(T); return (producers.get(type) ?? []).filter((p) => reach(p.step.id, t.id)); };
+    const [key, hole] = ['conditionType', 'conditionSubType', 'conditionOperator', 'conditionValue', 'conditionValueOperator', 'conditionValueUnit'].map((k) => [k, holeIn(c[k])]).find(([, h]) => h) ?? [];
+    if (hole) {
+      const before = hole === '<number>' && type ? stepsBefore() : [];
+      add('COND_PLACEHOLDER', `${key} "${[].concat(c[key]).join(', ')}"`, `${hole} is a hole to fill in, not a value`,
+        before.length ? `write a number in place of ${hole}: before this condition run ${before.map(label).join(', ')}`
+          : hole === '<number>' ? `put a ${type ?? 'producing'} step before this condition, and write its number in place of ${hole}`
+            : hole === '<key>' ? 'write the key of the custom value in place of <key> (list_account_entities shows it)'
+              : hole === '<workflow id>' ? 'write the id of one workflow in place of <workflow id>' : `write a real value in place of ${hole}`);
+      return;
+    }
     if (c.conditionType === 'custom_values' && !/^\{\{\s*custom_values\.[^\s{}]+\s*\}\}$/.test(sub)) {
       const found = `custom_values "${sub}"`;
       const [, loopField] = /^\{\{\s*(loopItem|loopCounter)(?:[.[][^{}]*)?\s*\}\}$/.exec(sub) ?? [];
       if (loopField) {
-        const fault = !skipOutputs && loopFieldFault(loopField, loopOf(t, byId));
+        const inLoop = skipOutputs ? null : (loopOf ??= makeLoopOf(T))(t);
+        const fault = !skipOutputs && loopFieldFault(loopField, inLoop && (byId.get(inLoop) ?? {}));
         if (fault) add('COND_LOOP_FIELD', found, fault.why, fault.fix, fault.set);
+      } else if (/^\{\{\s*[A-Za-z0-9_-]+\s*\}\}$/.test(sub)) {
+        const { fix, set } = customValueFix(sub, customValues);
+        add('COND_CUSTOM_VALUE_KEY', found, 'no merge tag has this name, so the value is empty', fix, set);
       } else if (/^\{\{[^{}]+\}\}$/.test(sub)) {
         add('COND_CUSTOM_VALUE_KEY', found, 'the picker offers only custom values here, so nobody has measured what GHL does with this merge tag', 'use the condition type of that field, or test this branch with a contact', null, 'warn');
       } else {
@@ -138,7 +148,6 @@ export function checkConditions(templates, { catalog, customFields, customValues
         { conditionValue: ids.length === 1 ? ids[0] : '<workflow id>' });
     }
 
-    const type = skipOutputs ? null : producerTypeOf(c.conditionType);
     const m = type && /^(\d+)\.(.+)$/.exec(sub);
     if (!m) return;
     producers ??= stepProducers(T);
@@ -156,9 +165,7 @@ export function checkConditions(templates, { catalog, customFields, customValues
       }
       return;
     }
-    const nameOf = (p) => `'${p.step.name ?? p.step.id}'`;
-    const label = (p) => (numberOf(p) === null ? `${nameOf(p)} (it has no number yet)` : `${numberOf(p)} (${nameOf(p)})`);
-    const before = all.filter((p) => reach(p.step.id, t.id));
+    const before = stepsBefore();
     const numbers = new Set(before.map(numberOf));
     const [sure] = numbers.size === 1 ? numbers : [null];
     const fix = !before.length ? `put a ${type} step before this condition, and write its number`
@@ -178,31 +185,45 @@ const line = (f) => `[${f.code}] '${f.stepName ?? f.stepId}'${f.branch ? ` / bra
 export const describeConditions = (F) => `${F[0].code}: ${F.length} condition(s) that would save clean and then take the wrong branch, or stop the run. `
   + `GHL has no validator for conditions:\n${F.map((f) => `  - ${line(f)}`).join('\n')}\nConditions inside a Wait step are not checked: read those yourself.`;
 
+const branchesOf = (step) => list(step?.attributes?.branches);
+/** A stored condition as an author writes it: without the keys the compiler adds. */
+const COMPILER_KEYS = new Set(['ifElseNodeId', 'isWait', 'nestedDropdownTypes', 'allowIsOperatorTypes']);
+const asAuthored = (c) => Object.fromEntries(Object.entries(c ?? {}).filter(([k]) => !k.startsWith('__') && !COMPILER_KEYS.has(k)));
+
 /** The edit_workflow ops that correct these findings: one modifyStep for each step, on its own conditions and nothing else.
- *  modifyStep merges the branches of an If/Else row by row on the ids, so a row that stays is only its id; a Router (and a
- *  row with no id) takes whole rows. Where the author must choose, the value holds a <…> to fill in. */
-export function conditionRepairOps(templates, findings) {
+ *  modifyStep merges the branches row by row on the ids, so a row that stays is only its id (a row with no id is given whole).
+ *  Where the author must choose, the value holds a hole (holes.mjs).
+ *
+ *  `before` is the document before an edit. A branch that the edit itself adds gets a new id on the next try, so it is named by
+ *  its name; its own faults are not here (howToRepair puts them into the op that adds it). */
+export function conditionRepairOps(templates, findings, { before } = {}) {
   const byStep = new Map();
   for (const f of findings) if (f.set) (byStep.get(f.stepId) ?? byStep.set(f.stepId, []).get(f.stepId)).push(f);
-  return [...byStep].map(([stepId, F]) => {
+  const ops = [];
+  for (const [stepId, F] of byStep) {
     const step = list(templates).find((t) => t?.id === stepId);
-    const at = new Map(F.map((f) => [f.at.join(), f]));
-    const merged = (rows, key) => step.type === 'if_else' && rows.every((r) => r?.[key]) && new Set(rows.map((r) => r[key])).size === rows.length;
+    const old = before && list(before).find((t) => t?.id === stepId);
+    const isNew = (b) => Boolean(old) && !branchesOf(old).some((x) => x?.id === b?.id);
+    const at = new Map();
+    for (const f of F) if (!isNew(branchesOf(step)[f.at[0]])) at.set(f.at.join(), f.set);   // a condition has one fault at most
+    if (!at.size) continue;
     const rowsOf = (rows, key, path, patch) => {
-      const brief = merged(rows, key);
+      const brief = rows.every((r) => r?.[key]) && new Set(rows.map((r) => r[key])).size === rows.length;
       return rows.map((row, i) => {
         const here = [...path, i].join();
         const touched = [...at.keys()].some((k) => k === here || k.startsWith(`${here},`));
+        if (key === 'id' && isNew(row)) return { name: row.name };
         return { ...(brief ? { [key]: row[key] } : structuredClone(row)), ...(touched ? patch(row, i, here) : {}) };
       });
     };
-    const branches = rowsOf(list(step?.attributes?.branches), 'id', [], (b, bi) => ({
+    const branches = rowsOf(branchesOf(step), 'id', [], (b, bi) => ({
       segments: rowsOf(list(b.segments), '__segmentId', [bi], (s, si) => ({
-        conditions: rowsOf(list(s.conditions), '__conditionId', [bi, si], (c, ci, here) => at.get(here).set),
+        conditions: rowsOf(list(s.conditions), '__conditionId', [bi, si], (c, ci, here) => at.get(here)),
       })),
     }));
-    return { op: 'modifyStep', stepId, attrPatch: { branches } };
-  });
+    ops.push({ op: 'modifyStep', stepId, attrPatch: { branches } });
+  }
+  return ops;
 }
 
 function refuse(F, tail = '') {
@@ -225,19 +246,27 @@ export function enforceConditions(templates, ctx, keptAsStored = []) {
 // The two number codes are one fault seen from two sides, so a fault that was there before stays "there before".
 const identity = (f) => [f.stepId, f.branch, f.code.replace(/^COND_OUTPUT_.*/, 'COND_OUTPUT'), f.found].join('|');
 
-/** What to add to the same edit. The op is complete, so it can be copied as it stands. */
+/** What to change in the edit. Every JSON object stands on its own line and can be copied as it is. */
 function howToRepair(after, before, F) {
-  const stored = new Set(list(before).map((t) => t?.id));
-  const isNew = (f) => !stored.has(f.stepId);
-  const ops = conditionRepairOps(after, F.filter((f) => !isNew(f)));
+  const storedStep = new Map(list(before).map((t) => [t?.id, t]));
+  const step = new Map(list(after).map((t) => [t?.id, t]));
+  const rowAt = (f) => branchesOf(step.get(f.stepId))[f.at[0]];
+  const inNewBranch = (f) => storedStep.has(f.stepId) && !branchesOf(storedStep.get(f.stepId)).some((b) => b?.id === rowAt(f)?.id);
+  const corrected = (f) => ({ ...asAuthored(list(list(rowAt(f)?.segments)[f.at[1]]?.conditions)[f.at[2]]), ...f.set });
   const said = [];
-  if (ops.length) {
-    said.push(`Send the same edit again with ${ops.length === 1 ? 'this op' : 'these ops'} as the last (each changes only the conditions of its own step):`, ...ops.map((op) => `  ${JSON.stringify(op)}`));
-    if (/<(?:number|key|workflow id)>/.test(JSON.stringify(ops))) said.push('Replace <number>, <key> or <workflow id> first: more than one answer is possible, and the list above names them.');
+  const ops = conditionRepairOps(after, F.filter((f) => storedStep.has(f.stepId)), { before });
+  if (ops.length) said.push(`Send the same edit again with ${ops.length === 1 ? 'this op' : 'these ops'} as the last (each changes only the conditions of its own step):`, ...ops.map((op) => `  ${JSON.stringify(op)}`));
+  const added = new Map(F.filter(inNewBranch).map((f) => [rowAt(f).id, f]));
+  for (const [id, f] of added) {
+    const row = rowAt(f);
+    const conditions = list(row.segments).flatMap((s, si) => list(s?.conditions).map((c, ci) => Object.assign(asAuthored(c), ...F.filter((x) => rowAt(x)?.id === id && x.at[1] === si && x.at[2] === ci).map((x) => x.set))));
+    said.push(`Branch '${row.name}' of '${f.stepName ?? f.stepId}' is new in this edit. Write the op that adds it like this:`, `  ${JSON.stringify({ op: 'addBranch', containerId: f.stepId, name: row.name, conditions })}`);
   }
-  const open = new Map(F.filter((f) => !isNew(f) && !f.set).map((f) => [f.stepId, f]));
-  for (const [id, f] of open) said.push(`'${f.stepName ?? id}': correct the condition named above with {"op":"modifyStep","stepId":${JSON.stringify(id)},"attrPatch":{"branches":[…]}}. List every branch; a row that stays as it is needs only its id.`);
-  for (const name of new Set(F.filter(isNew).map((f) => f.stepName ?? f.stepId))) said.push(`'${name}' is new in this edit: correct its conditions in the op that adds it.`);
+  for (const f of F.filter((x) => !storedStep.has(x.stepId))) {
+    said.push(`'${f.stepName ?? f.stepId}' is new in this edit. In the op that adds it, write condition ${f.at[2] + 1} of branch '${f.branch}' like this:`, `  ${JSON.stringify(corrected(f))}`);
+  }
+  const hole = holeIn(said);
+  if (hole) said.push(`Fill in every <…> first (${hole}): more than one answer is possible, and the list above says which.`);
   return said.join('\n');
 }
 

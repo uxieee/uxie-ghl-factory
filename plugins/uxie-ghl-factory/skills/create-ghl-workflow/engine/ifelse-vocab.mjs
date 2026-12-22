@@ -59,7 +59,7 @@ export function evaluateIfElseVocab(templates, vocab, ctx) {
     for (const b of (t.attributes?.branches ?? [])) for (const s of (b?.segments ?? [])) for (const c of (s?.conditions ?? [])) {
       if (!c || typeof c !== 'object') continue;
       const g = groups.get(c.conditionType);
-      if (!g) { F.push({ where, branch: b.name, msg: `conditionType '${c.conditionType}' is not one GHL's picker offers (${[...groups.keys()].slice(0, 6).join(', ')}, …)` }); continue; }
+      if (!g) { F.push({ where, branch: b.name, key: 'conditionType', msg: `conditionType '${c.conditionType}' is not one GHL's picker offers (${[...groups.keys()].slice(0, 6).join(', ')}, …)` }); continue; }
       if (!(g.conditions?.length)) continue;                       // runtime-populated group: unknowable here
       let leaf = leafOf(g, c.conditionSubType);
       let operatorType = leaf?.operatorType ?? null;
@@ -72,9 +72,9 @@ export function evaluateIfElseVocab(templates, vocab, ctx) {
           // key-vs-id variants, and real typos all look alike offline).
           const cf = customFieldById.get(c.conditionSubType);
           if (cf) { const dt = cf.dataType ?? cf.data_type ?? cf.type; if (dt && vocab.fieldTypeMap?.[dt]) operatorType = vocab.fieldTypeMap[dt]; else continue; }
-          else if (customFieldById.size) { F.push({ where, branch: b.name, msg: `conditionSubType '${c.conditionSubType}' (${g.value}) is not a picker field and matches no custom field on this account` }); continue; }
+          else if (customFieldById.size) { F.push({ where, branch: b.name, key: 'conditionSubType', msg: `conditionSubType '${c.conditionSubType}' (${g.value}) is not a picker field and matches no custom field on this account` }); continue; }
           else continue;
-        } else { F.push({ where, branch: b.name, msg: `conditionSubType '${c.conditionSubType}' is not a field of '${g.value}' (${(g.conditions ?? []).slice(0, 6).map((x) => x.value).join(', ')}, …)` }); continue; }
+        } else { F.push({ where, branch: b.name, key: 'conditionSubType', msg: `conditionSubType '${c.conditionSubType}' is not a field of '${g.value}' (${(g.conditions ?? []).slice(0, 6).map((x) => x.value).join(', ')}, …)` }); continue; }
       }
       if (operatorType) {
         const legal = opsFor(operatorType);
@@ -82,11 +82,11 @@ export function evaluateIfElseVocab(templates, vocab, ctx) {
         const hint = c.conditionOperator === 'matches_intent'
           ? " — intent is its own field: write conditionSubType 'matches_intent', conditionOperator '==' or '!=', conditionValue 'schedule-yes' or 'schedule-no'"
           : '';
-        if (legal.size && !legal.has(c.conditionOperator)) { F.push({ where, branch: b.name, msg: `operator '${c.conditionOperator}' is not legal for '${c.conditionSubType}' (${operatorType}: ${[...legal].join(', ')})${hint}` }); continue; }
+        if (legal.size && !legal.has(c.conditionOperator)) { F.push({ where, branch: b.name, key: 'conditionOperator', msg: `operator '${c.conditionOperator}' is not legal for '${c.conditionSubType}' (${operatorType}: ${[...legal].join(', ')})${hint}` }); continue; }
         if (operatorType === 'date' && c.conditionValueOperator != null) {
           const vo = c.conditionValueOperator;
-          if (!(vocab.dateFieldOperators ?? []).includes(vo)) F.push({ where, branch: b.name, msg: `date sub-operator '${vo}' is not one of ${(vocab.dateFieldOperators ?? []).join(', ')}` });
-          else if (!NO_VALUE_DATE_OPS.has(vo) && !ABSOLUTE_DATE_OPS.has(vo) && !c.conditionValueUnit) F.push({ where, branch: b.name, msg: `date sub-operator '${vo}' requires conditionValueUnit (days|weeks|months|years)` });
+          if (!(vocab.dateFieldOperators ?? []).includes(vo)) F.push({ where, branch: b.name, key: 'conditionValueOperator', msg: `date sub-operator '${vo}' is not one of ${(vocab.dateFieldOperators ?? []).join(', ')}` });
+          else if (!NO_VALUE_DATE_OPS.has(vo) && !ABSOLUTE_DATE_OPS.has(vo) && !c.conditionValueUnit) F.push({ where, branch: b.name, key: 'conditionValueUnit', msg: `date sub-operator '${vo}' requires conditionValueUnit (days|weeks|months|years)` });
         }
       }
     }
