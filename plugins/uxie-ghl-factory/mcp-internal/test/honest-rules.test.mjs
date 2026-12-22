@@ -87,7 +87,7 @@ test('a change: a third value ends the reads at once; a failed read is named as 
 test('a delete: the list that held the object must still be there, wherever it stands in the answer', async () => {
   const A = { id: 'A1' }; const B = { id: 'B1' };
   const del = (before, after) => change({ method: 'DELETE', read: '/things', before, after });
-  const good = [[[A, B], [B]], [[A], []], [{ rows: [A] }, { rows: [] }], [{ meta: { x: 1 }, folders: [B], rows: [A] }, { meta: { x: 1 }, folders: [B], rows: [] }], [{ data: { rows: [A] } }, { data: { rows: [] } }], [[{ id: 'G', items: [A] }], [{ id: 'G', items: [] }]],
+  const good = [[[A, B], [B]], [[A], []], [{ rows: [A] }, { rows: [] }], [{ meta: { x: 1 }, folders: [B], rows: [A] }, { meta: { x: 1 }, folders: [B], rows: [] }], [{ data: { rows: [A] } }, { data: { rows: [] } }], [[{ id: 'G', items: [A] }], [{ id: 'G', items: [] }]], [[B, { id: 'G', items: [A] }], [B, { id: 'G', items: [] }]],
     [{ rows: [A] }, { rows: [{ id: 'A1', deleted: true }] }]];
   for (const [before, after] of good) assert.equal((await del(before, after)).r.data.answer, 'saved', JSON.stringify([before, after]));
   const blind = [[[A], {}], [[A], null], [{ rows: [A] }, {}], [{ rows: [A] }, { rows: null }], [{ meta: { x: 1 }, folders: [B], rows: [A] }, { meta: { x: 1 }, folders: [B] }], [{ data: { rows: [A] } }, { data: {} }], [[{ id: 'G', items: [A] }], [{ id: 'G' }]], [[B, { id: 'G', items: [A] }], [B, { id: 'G' }]]];
