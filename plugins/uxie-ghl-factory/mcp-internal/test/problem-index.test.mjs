@@ -18,7 +18,8 @@ const rows = text.split('\n').filter((l) => /^\| \d+ \|/.test(l)).map((l) => {
   const cells = l.split('|').slice(1, -1).map((c) => c.trim());
   return { n: Number(cells[0]), cells, build: cells[4] ?? '', status: cells[5] };
 });
-const limits = new Map([...text.matchAll(/^(\d+)\. (.+)$/gm)].map((m) => [Number(m[1]), m[2]]));
+const intro = text.slice(0, text.indexOf(HEADER));
+const limits = new Map([...text.slice(text.indexOf('## When to choose')).matchAll(/^(\d+)\. (.+)$/gm)].map((m) => [Number(m[1]), m[2]]));
 const named = (row) => [...row.build.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
 
 test('20 rows, each complete, with one of two statuses', () => {
@@ -50,6 +51,35 @@ test('it says what proven does not mean', () => {
   assert.match(text, /"Proven" is not permission/);
   assert.match(text, /each part was proven; the whole chain may not have been run together/i);
 });
+
+// The owner's rule: the rows are a starting point. An agent must be free to find a better answer, inside the safety rules.
+test('the rows are examples, not the menu', () => {
+  assert.match(intro, /examples, not the menu/);
+  assert.match(intro, /cause/);
+  assert.match(intro, /do not force the nearest row/i);
+  assert.match(intro, /combine features/i);
+  for (const tool of ['`search_endpoints`', '`search_actions`']) assert.ok(intro.includes(tool), tool);
+  assert.match(intro, /simplest answer first/i);
+  assert.match(intro, /"new idea, not proven by us"/);
+  assert.match(intro, /one TEST contact/);
+});
+
+test('a new idea does not skip permission, consent or honesty', () => {
+  assert.match(intro, /Get a yes before anything sends, calls, publishes or takes money/);
+  assert.match(intro, /only people who agreed to that channel, and never those who opted out/);
+  assert.match(intro, /say what is not proven/i);
+});
+
+// What real work paid for. Each line must keep these facts.
+const FACTS = {
+  6: [/trigger on "sent" works/, /ends when the client opens the invoice/, /second workflow, with no trigger/],
+  8: [/Not seen: whether the follow-up survives the client opening the estimate/],
+  16: [/publish and pause adverts/, /read only/],
+  19: [/arrive published and start at once/, /webhook steps still point to the first account/, /custom values can arrive blank/i, /conflict check does not see items built by hand/],
+};
+for (const [n, facts] of Object.entries(FACTS)) {
+  test(`line ${n} keeps its warnings`, () => { for (const f of facts) assert.match(limits.get(Number(n)), f); });
+}
 
 test('it does not promise that a text message arrives', () => {
   assert.match(text, /never saw one arrive/);

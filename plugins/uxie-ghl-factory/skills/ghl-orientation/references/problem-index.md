@@ -1,13 +1,21 @@
-# From a business problem to the feature that helps
+# From a business problem to the features that help
 
-Start from the problem, not from the feature. Find the row, read the account, then propose. Offer the simplest thing that solves it.
-Read the line with the same number under the table before you propose: it says when to choose something else.
+These rows are known good examples, not the menu. Find the best answer for this business, also when it is not here.
 
-**Status:** "proven" means that on our test accounts each part was proven; the whole chain may not have been run together. "Not proven by us" means that HighLevel offers it and we have not shown it working: say so to the user, and test it with one TEST contact first.
+- **Start with the problem and its cause.** Read the account and ask what happens today. The same complaint can have different causes.
+- **Use a row when it fits,** and read the line with its number under the table: limits, and when to choose something else.
+- **When no row fits, or you see a better answer, build your own.** Combine features across areas. Do not force the nearest row. Search for what you do not know: `search_endpoints`, `search_actions` on the official server, and the area's skill.
+- **Offer the simplest answer first.** Add a more inventive one when it would really help more, and say why.
+- **Label each part** "proven" or "new idea, not proven by us". A part is proven only if a row or its skill says so. Try a new idea on one TEST contact first.
 
-**"Proven" is not permission.** Get a yes before anything sends, calls, publishes or takes money.
+**No idea skips these rules:**
+- Get a yes before anything sends, calls, publishes or takes money. "Proven" is not permission.
+- Message only people who agreed to that channel, and never those who opted out.
+- Say what is not proven, before the user decides.
 
-**Text messages** need a HighLevel phone number, and in the US a registered one. HighLevel accepted our test texts, but we never saw one arrive. In every row, treat the arrival of a text as not proven.
+**Status:** "proven" means that on our test accounts each part was proven; the whole chain may not have been run together. "Not proven by us" means that HighLevel offers it and we have not shown it working.
+
+**Text messages** need a HighLevel phone number, and in the US a registered one. HighLevel accepted our test texts, but we never saw one arrive: treat arrival as not proven in every row.
 
 | # | When the user says | What helps | It needs | Build it with | Status |
 |---|---|---|---|---|---|
@@ -37,11 +45,11 @@ Read the line with the same number under the table before you propose: it says w
 1. Not for calls that a person must take, such as emergencies: forward those. Not seen: a real call that reached the agent or started the workflow.
 2. If bookings live in another system, send reminders from there. Not seen: a reminder sent, or a no-show that started a workflow.
 3. Only for leads who fill in a form. For calls see row 1, for chat row 9.
-4. Never for bought lists or people who opted out. Tag the leads in the app: tagging many by command is not proven.
+4. Not for bought lists. Tag the leads in the app: tagging many by command is not proven.
 5. Ask every customer, not only the happy ones: Google forbids that filter. Not seen: a request that arrived.
-6. A disputed invoice needs a call. Invoices sent by hand: test the trigger on "sent" first, because we saw it start only on "paid". HighLevel's own invoice reminders are simpler, but not proven.
+6. A disputed invoice needs a call. For invoices that no workflow sends, a trigger on "sent" works (seen in a real build), but its run ends when the client opens the invoice. Use it only to add the contact to a second workflow, with no trigger, that holds the reminders. HighLevel's own invoice reminders are simpler, but not proven.
 7. If clients change the text, send it by hand. A template with no content logs success and sends nothing. Not seen: "signed" starting a workflow.
-8. If each price needs a visit, book the visit (row 10). Not seen: the workflow sending the estimate itself, or "accepted" starting a workflow.
+8. If each price needs a visit, book the visit (row 10). Not seen: the workflow sending the estimate itself, or "accepted" starting a workflow. Not seen: whether the follow-up survives the client opening the estimate; line 6 shows the safe way.
 9. For a few fixed questions, a FAQ on the page is enough. The agent, its knowledge and the test chat are proven; an answer to a real visitor is not.
 10. If you must judge the job before you book it, use a form (row 13). Open the public page and check that the calendar shows.
 11. If nobody owns the deals, tasks only pile up: assign owners first.
@@ -49,8 +57,8 @@ Read the line with the same number under the table before you propose: it says w
 13. A page does not bring visitors. If the offer is not clear, settle it first.
 14. The workflow step that gives access to a course is proven; paid checkout is not.
 15. Not if nobody will write or approve the posts.
-16. It reads only: it does not create, change or pause adverts.
+16. Official commands that publish and pause adverts exist. Use it to read only.
 17. The date trigger was proven on the stored day itself, so store the day to write, not the last visit.
-18. For a few people, use a workflow. Never for bought lists.
-19. Contacts, staff, phone numbers, domains and connections do not travel. Steps that assign a person still name the first branch's staff: fix them. A workflow can arrive 15 minutes after the rest.
+18. For a few people, use a workflow. Not for bought lists.
+19. Published workflows arrive published and start at once: load them as drafts, or turn each one off as it arrives. Do not switch off the first branch to get drafts. Steps that assign a person still name the first branch's staff, and webhook steps still point to the first account: fix both. Custom values can arrive blank. The conflict check does not see items built by hand. Contacts, staff, phone numbers, domains and connections do not travel. A workflow can arrive 15 minutes after the rest.
 20. The store email goes to every shopper who leaves: ask before you switch it on. Not seen: either one sent.
