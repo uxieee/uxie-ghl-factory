@@ -1,6 +1,7 @@
 // The stable contract every tool returns. Codes are machine-branchable —
 // agents key on `code`, humans read `detail`, and `remediation` names the
 // next action. Never put a token in any field.
+import { CODE_KEYS, SIGNED_STORAGE_URL, codeHasSecret, findCodeSecret } from './code-secrets.mjs';
 
 export const CODES = Object.freeze({
   TOKEN_MISSING: 'TOKEN_MISSING',
@@ -58,6 +59,9 @@ export const CODES = Object.freeze({
   // reporting this has already re-read the object, so the caller is being told a fact rather
   // than a suspicion.
   VERIFY_FAILED: 'VERIFY_FAILED',
+  // The write may or may not be saved: the read-back failed, or shows a third value. Not VERIFY_FAILED, because
+  // sending the write again could apply it twice. The answer names the read to do first (core/read-back.mjs).
+  VERIFY_UNCLEAR: 'VERIFY_UNCLEAR',
   RATE_LIMITED: 'RATE_LIMITED',
   ENGINE_ABORT: 'ENGINE_ABORT',
 
@@ -199,7 +203,7 @@ const isNoAuthObject = (key, value) => String(key).toLowerCase() === 'authorizat
 // covers only the two Google storage hosts, only the labelled-value rule, and NEVER the
 // JWT or `Bearer …` rules — a real credential smuggled inside a storage-shaped URL is
 // still caught, because a firebase download token is a UUID and never `ey…`-shaped.
-const SIGNED_STORAGE_URL = /https:\/\/(?:firebasestorage\.googleapis\.com|storage\.googleapis\.com)\/[^\s"'<>\\,;)]+/g;
+// The pattern itself is in code-secrets.mjs, which exempts the same addresses in page code.
 
 // Split `text` into signed-storage-URL runs and everything else, mapping each with its own
 // function and re-joining. One walker so the scan and the scrub cannot drift apart.
@@ -273,7 +277,8 @@ export function containsSecrets(value, key = '', depth = 0) {
   if (value === '' && isSecretKey(key)) return false;
   if (isSecretKey(key)) return true;
   if (value == null) return false;
-  if (typeof value === 'string') return hasSecretText(value);
+  // Page code is read as code: `document.cookie = …`, a comment, a font (code-secrets.mjs).
+  if (typeof value === 'string') return CODE_KEYS.has(key) ? codeHasSecret(value) : hasSecretText(value);
   if (Array.isArray(value)) return value.some((item) => containsSecrets(item, key, depth + 1));
   if (typeof value === 'object') {
     // AI Studio project secrets are a user-supplied NAME→VALUE map, and the names are conventional
@@ -296,10 +301,29 @@ export function containsSecrets(value, key = '', depth = 0) {
       if (depth === 0 && childKey === 'secrets' && item && typeof item === 'object' && !Array.isArray(item)) {
         return Object.values(item).some((v) => containsSecrets(v, '', depth + 1));
       }
-      return containsSecrets(childKey) || containsSecrets(item, childKey, depth + 1);
+      return containsSecrets(childKey) || containsSecrets(item, codeKeyOf(key, childKey), depth + 1);
     });
   }
   return false;
+}
+
+// GHL stores an element's code as {customCode: {value: "…"}}: that `value` is page code too.
+const codeKeyOf = (key, childKey) => (childKey === 'value' && CODE_KEYS.has(key) ? key : childKey);
+
+/** What the scan found in the page code of these arguments: {where, what, change}, or null when the refusal
+ *  has another cause. For the refusal text. It names only argument names from CODE_KEYS, never a value and
+ *  never a name the caller made up: a credential can be passed as a name too. */
+export function explainSecret(value, key = '') {
+  if (typeof value === 'string') {
+    const hit = CODE_KEYS.has(key) ? findCodeSecret(value) : null;
+    return hit && { where: hit.line ? `${key}, line ${hit.line}` : key, what: hit.what, change: hit.change };
+  }
+  if (!value || typeof value !== 'object') return null;
+  for (const [childKey, item] of Array.isArray(value) ? value.map((v) => [key, v]) : Object.entries(value)) {
+    const hit = explainSecret(item, Array.isArray(value) ? key : codeKeyOf(key, childKey));
+    if (hit) return hit;
+  }
+  return null;
 }
 
 // A NAME/VALUE PAIR carries its secret in the VALUE, under generic property names. A custom_webhook's headers are

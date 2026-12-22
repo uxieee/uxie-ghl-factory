@@ -1,0 +1,428 @@
+// The credential scan reads page code as code (bl-1506, bl-1526, bl-1538).
+//
+// Every tool call passes through this scan, and it is what keeps a client's real key out of a public page.
+// So this file has two halves, and the first is the important one: what must STILL be refused.
+//
+// Every key here is invented, and is put together at run time, so that no scanner reads this file as a leak.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CODE_KEYS, codeHasSecret, findCodeSecret } from '../core/code-secrets.mjs';
+import { CODES, containsSecrets, explainSecret } from '../core/errors.mjs';
+
+// ── invented values ──────────────────────────────────────────────────────────────────────
+let seed = 20261223;
+const next = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const pick = (alphabet, n) => Array.from({ length: n }, () => alphabet[Math.floor(next() * alphabet.length)]).join('');
+const HEX = '0123456789abcdef';
+const B36 = 'abcdefghijklmnopqrstuvwxyz0123456789';
+const B62 = `${B36}ABCDEFGHIJKLMNOPQRSTUVWXYZ`;
+const b64url = (v) => Buffer.from(typeof v === 'string' ? v : JSON.stringify(v)).toString('base64url');
+const b64 = (v) => Buffer.from(v).toString('base64');
+const JWT = [b64url({ alg: 'HS256', typ: 'JWT' }), b64url({ sub: 'someone', exp: 1 }), pick(B62, 43)].join('.');
+const UUID = [8, 4, 4, 4, 12].map((n) => pick(HEX, n)).join('-');
+
+/** Keys that show what they are, wherever they stand. */
+const SHAPES = {
+  'a JWT': JWT,
+  'a JWT with a spaced header': [b64url('{\n  "typ": "JWT",\n  "alg": "RS256"\n}'), b64url({ sub: 'x', n: 12 }), pick(B62, 43)].join('.'),
+  'a Bearer value': `Bearer ${pick(B62, 40)}`,
+  'a short Bearer value': `Bearer ${pick(B36, 6)}7a9b`,
+  'a HighLevel private token': `${'pit'}-${UUID}`,
+  'a Stripe live key': ['sk', 'live', pick(B62, 24)].join('_'),
+  'a Stripe restricted key': ['rk', 'live', pick(B62, 24)].join('_'),
+  'a Stripe test key': ['sk', 'test', pick(B62, 24)].join('_'),
+  'an Anthropic key': ['sk', 'ant', 'api03', pick(B62, 60)].join('-'),
+  'an OpenAI project key': ['sk', 'proj', pick(B62, 60)].join('-'),
+  'an OpenAI key': `${'sk'}-${pick(B62, 48)}`,
+  'an AWS key id': `${'AK'}IA${pick('ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', 16)}`,
+  'a GitHub token': `${'gh'}p_${pick(B62, 36)}`,
+  'a GitHub fine-grained token': ['github', 'pat', pick(B62, 22), pick(B62, 59)].join('_'),
+  'a GitLab token': `${'gl'}pat-${pick(B62, 20)}`,
+  'a Slack token': ['xo' + 'xb', pick('0123456789', 12), pick('0123456789', 12), pick(B62, 24)].join('-'),
+  'a Slack webhook': `https://hooks.slack.com/${'services'}/T${pick('ABCDEFGH0123', 8)}/B${pick('ABCDEFGH0123', 8)}/${pick(B62, 24)}`,
+  'a SendGrid key': ['SG', pick(B62, 22), pick(B62, 43)].join('.'),
+  'a Shopify token': `${'sh'}pat_${pick(HEX, 32)}`,
+  'an npm token': `${'np'}m_${pick(B62, 36)}`,
+  'a Google access token': `${'ya'}29.${pick(B62, 60)}`,
+  'a webhook signing secret': `${'wh'}sec_${pick(B62, 32)}`,
+  'a Mailgun key': `${'key'}-${pick(HEX, 32)}`,
+  'a Telegram bot token': `${pick('123456789', 10)}:${'AA'}${pick(B62, 33)}`,
+  'a private key': `-----BEGIN RSA ${'PRIVATE'} KEY-----\nMIIE${pick(B62, 60)}`,
+  'a Basic login': `Basic ${b64(`admin:${pick(B62, 14)}`)}`,
+  'a login inside a URL': `https://admin:${pick(B62, 12)}@api.example.com/v1`,
+};
+/** Keys that look like nothing: only the name beside them tells. */
+const OPAQUE = {
+  '32 mixed characters': `a${pick(B62, 30)}7`,
+  '40 hex characters': `${pick(HEX, 38)}a7`,
+  'a UUID': UUID.replace(/^../, 'a7'),
+  'base64 with + and /': `aB7+${pick(B62, 18)}/${pick(B62, 18)}==`,
+  '20 characters': `k${pick(B36, 17)}4z`,
+  '16 characters': `k9${pick(B36, 5)}3x${pick(B36, 5)}7q`,
+  'a pass phrase of 20 or more': 'correct-horse-battery-staple-2026',
+};
+
+// ── normal page code around it ───────────────────────────────────────────────────────────
+const bytes = (n) => Buffer.from(Array.from({ length: n }, () => Math.floor(next() * 256)));
+const FONT = bytes(6000).toString('base64');
+const NORMAL = `<!-- Global site tag -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap">
+<style>@font-face{font-family:"Brand";src:url(data:font/woff2;base64,${FONT}) format("woff2");}
+.eyebrow-section-heading-large{letter-spacing:.08em}</style>
+<script>
+  document.cookie = "consent=1; path=/";
+  // t = the signed chat token: from the email link (?t=)
+  const params = new URLSearchParams(location.search);
+  let token = params.get('t');
+</script>
+`;
+const inside = (code) => `${NORMAL}${code}\n<footer class="site-footer">Thanks</footer>`;
+const half = (v) => [v.slice(0, Math.floor(v.length / 2)), v.slice(Math.floor(v.length / 2))];
+const thirds = (v) => { const n = Math.ceil(v.length / 3); return [v.slice(0, n), v.slice(n, 2 * n), v.slice(2 * n)]; };
+const js = (v) => v.replace(/\n/g, '\\n');
+
+/** Places where a key that shows what it is can stand. */
+const PLACES = {
+  'a string': (v) => `<script>const x = "${js(v)}";</script>`,
+  'a single-quoted string in minified code': (v) => `<script>!function(e,t){e.q=t,e.k='${js(v)}',e.r=1}(window,document)</script>`,
+  'a template string': (v) => `<script>const x = \`${v}\`;</script>`,
+  'a line comment': (v) => `<script>// old one, remove later ${js(v)}\nrun();</script>`,
+  'a block comment': (v) => `<script>/* ${v} */ run();</script>`,
+  'an HTML comment': (v) => `<!-- ${v} -->`,
+  'visible text': (v) => `<p>Use ${v} for now</p>`,
+  'an attribute': (v) => `<div data-config="${v}"></div>`,
+  'a JSON object': (v) => `<script type="application/json">{"a":1,"b":${JSON.stringify(v)}}</script>`,
+  'JSON inside a string': (v) => `<script>const c = JSON.parse("{\\"b\\":\\"${js(v)}\\"}");</script>`,
+  'a request header': (v) => `<script>fetch("/x",{headers:{"X-One":"${js(v)}"}})</script>`,
+  'a CSS comment': (v) => `<style>/* ${v} */ .a{color:red}</style>`,
+  'two joined strings': (v) => { const [a, b] = half(js(v)); return `<script>const x = "${a}" + "${b}";</script>`; },
+  'three joined strings over lines': (v) => { const [a, b, c] = thirds(js(v)); return `<script>const x = '${a}' +\n    '${b}' + // more\n    '${c}';</script>`; },
+  'an array joined': (v) => { const [a, b] = half(js(v)); return `<script>const x = ["${a}", "${b}"].join("");</script>`; },
+  'a string continued with a backslash': (v) => { const [a, b] = half(js(v)); return `<script>const x = "${a}\\\n${b}";</script>`; },
+  'a template string broken over lines': (v) => { const [a, b] = half(v); return `<script>const x = \`${a}\n      ${b}\`;</script>`; },
+  'HTML entities': (v) => `<div data-config="{&quot;b&quot;:&quot;${v.replace(/-/g, '&#45;').replace(/_/g, '&#95;')}&quot;}"></div>`,
+  'JavaScript escapes': (v) => `<script>const x = "${[...v].map((c, i) => (i < 6 ? `\\x${c.charCodeAt(0).toString(16).padStart(2, '0')}` : js(c))).join('')}";</script>`,
+  'after a font, with a comma between': (v) => `<style>@font-face{src:url(data:font/woff2;base64,${FONT},${v})}</style>`,
+  'a script in a data address': (v) => `<script src="data:text/javascript;base64,${b64(`const x = ${JSON.stringify(v)};`)}"></script>`,
+  'atob': (v) => `<script>const x = atob("${b64(v)}");</script>`,
+};
+/** Places where a name stands beside a value that looks like nothing. */
+const NAMED = {
+  'const apiKey': (v) => `<script>const apiKey = "${v}";</script>`,
+  'let, then assigned on the next line': (v) => `<script>let apiKey;\napiKey =\n    '${v}';</script>`,
+  'a prefixed name': (v) => `<script>window.ACME_API_KEY = '${v}';</script>`,
+  'a name with an ending': (v) => `<script>const secretKeyProd = '${v}';</script>`,
+  'clientSecret in an object': (v) => `<script>init({region:"eu",clientSecret:'${v}',debug:!1})</script>`,
+  'JSON': (v) => `<script type="application/json">{"region":"eu","access_token":"${v}"}</script>`,
+  'JSON inside a string': (v) => `<script>const c = '{\\"access_token\\":\\"${v}\\"}';</script>`,
+  'JSON with entities': (v) => `<div data-config="{&quot;apiKey&quot;:&quot;${v}&quot;}"></div>`,
+  'an Authorization header': (v) => `<script>fetch(u,{headers:{Authorization:"${v}"}})</script>`,
+  'an Authorization header with a scheme': (v) => `<script>fetch(u,{headers:{"Authorization":"Token ${v}"}})</script>`,
+  'X-Api-Key': (v) => `<script>fetch(u,{headers:{'X-Api-Key': '${v}'}})</script>`,
+  'setRequestHeader': (v) => `<script>r.setRequestHeader("X-Api-Key", "${v}");</script>`,
+  'localStorage.setItem': (v) => `<script>localStorage.setItem('access_token','${v}');</script>`,
+  'a bracket name': (v) => `<script>cfg["api-key"] = "${v}";</script>`,
+  'a fallback value': (v) => `<script>const token = window.T || "${v}";</script>`,
+  'a choice of two values': (v) => `<script>const token = live ? "${v}" : "";</script>`,
+  'a comparison': (v) => `<script>if (secret === "${v}") open();</script>`,
+  'a function that returns it': (v) => `<script>function getApiKey(){ return "${v}"; }</script>`,
+  'an arrow function': (v) => `<script>const getToken = () => "${v}";</script>`,
+  'a list': (v) => `<script>const apiKeys = ["${v}"];</script>`,
+  'a meta tag': (v) => `<meta name="api-key" content="${v}">`,
+  'a hidden field': (v) => `<input type="hidden" name="access_token" value="${v}">`,
+  'a hidden field, value first': (v) => `<input value="${v}" type="hidden" name="access_token">`,
+  'a data attribute': (v) => `<div data-api-key="${v}"></div>`,
+  'an XML tag': (v) => `<apiKey>${v}</apiKey>`,
+  'a URL parameter': (v) => `<script src="https://api.example.com/w.js?v=2&api_key=${encodeURIComponent(v)}"></script>`,
+  'a URL parameter after &amp;': (v) => `<a href="https://api.example.com/x?a=1&amp;access_token=${encodeURIComponent(v)}">x</a>`,
+  'a line comment': (v) => `<script>// api key: ${v}\nrun();</script>`,
+  'a comment in words': (v) => `<script>// the api key for the widget is ${v}\nrun();</script>`,
+  'a block comment': (v) => `<script>/* secret = ${v} */ run();</script>`,
+  'an HTML comment': (v) => `<!-- access token: ${v} -->`,
+  'an .env line in a comment': (v) => `<!--\nREGION=eu\nAPP_SECRET=${v}\n-->`,
+  'visible text with tags': (v) => `<p><b>API key:</b> <code>${v}</code></p>`,
+  'a value joined from two strings': (v) => { const [a, b] = half(v); return `<script>const apiKey = "${a}" + "${b}";</script>`; },
+  'a value over two lines': (v) => { const [a, b] = half(v); return `<script>const apiKey = \`${a}\n   ${b}\`;</script>`; },
+  'a CSS variable': (v) => `<style>:root{--api-key: "${v}"}</style>`,
+};
+
+test('MUST REFUSE: every key that shows what it is, in every place, inside normal page code', () => {
+  const missed = [];
+  let n = 0;
+  for (const [shape, value] of Object.entries(SHAPES)) {
+    for (const [place, put] of Object.entries(PLACES)) {
+      n += 1;
+      if (!codeHasSecret(inside(put(value)))) missed.push(`${shape} in ${place}`);
+      if (!codeHasSecret(put(value))) missed.push(`${shape} in ${place}, alone`);
+    }
+  }
+  assert.deepEqual(missed, []);
+  assert.equal(n, 27 * 22);
+});
+
+test('MUST REFUSE: a value that looks like nothing, beside a name that says it is a key', () => {
+  const missed = [];
+  let n = 0;
+  for (const [shape, value] of Object.entries(OPAQUE)) {
+    for (const [place, put] of Object.entries(NAMED)) {
+      n += 1;
+      if (!codeHasSecret(inside(put(value)))) missed.push(`${shape} as ${place}`);
+    }
+  }
+  assert.deepEqual(missed, []);
+  assert.equal(n, 7 * 36);
+});
+
+test('MUST REFUSE: every secret name with a quoted value', () => {
+  const v = OPAQUE['32 mixed characters'];
+  for (const name of ['token', 'authToken', 'auth_token', 'refreshToken', 'idToken', 'csrf_token', 'tokenId', 'jwt', 'bearer', 'secret', 'client_secret',
+    'webhookSecret', 'apiKey', 'api_key', 'API-KEY', 'apiSecret', 'secretAccessKey', 'accessKey', 'privateKey', 'private_key', 'signingKey', 'encryptionKey',
+    'password', 'passwd', 'pwd', 'passphrase', 'credential', 'credentials', 'authorization', 'Proxy-Authorization', 'hmac', 'signature', 'auth',
+    'sessionId', 'session_token', 'session', 'cookie', 'stripeKey', 'GHL_KEY', 'openaiKey', 'geminiKey']) {
+    assert.equal(codeHasSecret(`cfg = {"${name}": "${v}"}`), true, `JSON ${name}`);
+    assert.equal(codeHasSecret(`cfg['${name}'] = '${v}';`), true, `bracket ${name}`);
+  }
+  assert.equal(codeHasSecret(`const KEY = "${v}";`), true, 'a constant named KEY');
+});
+
+test('MUST REFUSE: a real session or token inside a document.cookie assignment', () => {
+  for (const v of [OPAQUE['32 mixed characters'], OPAQUE['40 hex characters'], OPAQUE['a UUID'], JWT]) {
+    for (const name of ['session', 'auth_token', 'sid', 'x']) {
+      assert.equal(codeHasSecret(`document.cookie = "${name}=${v}; path=/; secure";`), true, `${name}=${v.length} characters`);
+    }
+  }
+});
+
+test('MUST REFUSE: a password, also a short one', () => {
+  for (const code of [
+    'const password = "Summer2026!";', "login({user:'admin',password:'hunter2'})", 'if (password === "Open2026") show();',
+    '// admin password: Summer2026!', '<!-- password: hunter22 -->', '<p>Password: <b>Summer2026!</b></p>', '<a href="/in?user=a&password=hunter22">x</a>',
+    '<input type="password" value="Summer2026!">',
+  ]) assert.equal(codeHasSecret(code), true, code);
+});
+
+test('MUST REFUSE: a key in a storage address, and a label beside one', () => {
+  const file = `https://firebasestorage.googleapis.com/v0/b/files/o/a.png?alt=media&token=${UUID}`;
+  assert.equal(codeHasSecret(`<img src="${file}">`), false, 'control: the address itself is allowed, as it is outside code');
+  assert.equal(codeHasSecret(`<img src="${file}&x=${JWT}">`), true);
+  assert.equal(codeHasSecret(`<img src="${file}"><script>const apiKey="${OPAQUE['40 hex characters']}"</script>`), true);
+});
+
+// Written after the scan, to break it. Each of these got through a first version.
+test('MUST REFUSE: hiding places found by attacking the scan', () => {
+  const pit = SHAPES['a HighLevel private token'];
+  const v = OPAQUE['40 hex characters'];
+  const cases = {
+    'a text inside a template': `const x = \`pit-\${"${pit.slice(4)}"}\`;`,
+    'a Bearer text inside a template': `const x = \`Bearer \${"${v}"}\`;`,
+    'a Bearer fallback': `h.a = "Bearer " + (window.k || "${v}");`,
+    'added with +=': `var k = "pit-"; k += "${pit.slice(4)}";`,
+    'joined in brackets': `var k = ("pit-") + ("${pit.slice(4)}");`,
+    'joined with a tagged join': `var k = ["pit-","${pit.slice(4)}",].join\`\`;`,
+    'joined over lines with spaces': `var k = [ 'pit-' ,\n '${pit.slice(4)}' ] .join( '' );`,
+    'an octal escape': `var k = "\\160it-${pit.slice(4)}";`,
+    'percent signs': `decodeURIComponent("%70%69%74%2D${pit.slice(4)}")`,
+    'entities, twice': `{&amp;quot;token&amp;quot;:&amp;quot;${v}&amp;quot;}`,
+    'Buffer.from': `Buffer.from("${b64(pit)}","base64")`,
+    'a picture that carries it': `<img src="data:image/png;base64,${Buffer.concat([bytes(300), Buffer.from(` ${pit} `), bytes(300)]).toString('base64')}">`,
+    'a zero-width character': `apiKey="${v.slice(0, 9)}\u200b${v.slice(9)}"`,
+    'a line-break tag': `<p>${pit.slice(0, 20)}<br>${pit.slice(20)}</p>`,
+    'a value object': `{"apiKey":{"value":"${v}"}}`,
+    'defineProperty': `Object.defineProperty(w,'apiKey',{value:"${v}"})`,
+    'a name and value pair': `[{"name":"apiKey","value":"${v}"}]`,
+    'a value and name pair': `[{value:"${v}",name:"apiKey"}]`,
+    'attributes without quotes': `<meta name=api-key content=${v}>`,
+    'a table': `<tr><td>API key</td><td>${v}</td></tr>`,
+    'a definition list': `<dt>Secret</dt><dd>${v}</dd>`,
+    'a label and a field': `<label>API key</label><input value="${v}">`,
+    'a comment with a dash': `// token - ${v}`,
+    'a comment with brackets': `// api key (${v})`,
+    'a comment over lines': `/*\n * secret\n * ${v}\n */`,
+    'a comment, value first': `// ${v} is the api key`,
+    'a command with a login': `<!-- curl -u admin:${v} https://api.example.com -->`,
+    'a storage account key': `AccountKey=${b64(bytes(48))};EndpointSuffix=x`,
+    'a Gemini key in its address': `https://generativelanguage.googleapis.com/v1/models?key=${'AI'}za${pick(B62, 35)}`,
+    'a password question': 'if (prompt("Password?") === "Tiger99x") show();',
+    'a password in a switch': 'switch(password){case "Tiger99x": show();}',
+    'a short name': '{user:"admin",pass:"Summer2026!"}',
+    'another short name': 'const adminPw = "Summer2026!";',
+  };
+  assert.deepEqual(Object.entries(cases).filter(([, code]) => !codeHasSecret(code)).map(([name]) => name), []);
+});
+
+test('MUST REFUSE: 400 random keys of each length under a plain name', () => {
+  const missed = [];
+  for (const [set, alphabet] of Object.entries({ hex: HEX, base36: B36, base62: B62 })) {
+    for (const length of [20, 24, 32, 40, 64]) {
+      for (let i = 0; i < 400; i += 1) {
+        const v = pick(alphabet, length);
+        if (!/\d/.test(v) || !/[a-z]/i.test(v)) continue;
+        for (const code of [`apiKey:"${v}"`, `?access_token=${v}`, `/* secret: ${v} */`]) if (!codeHasSecret(code)) missed.push(`${set} ${length}: ${code}`);
+      }
+    }
+  }
+  assert.deepEqual(missed.slice(0, 10), [], `${missed.length} missed`);
+});
+
+// ── the three false alarms, and other normal code ────────────────────────────────────────
+
+test('bl-1526: an assignment to document.cookie is allowed', () => {
+  for (const code of ['document.cookie = "consent=1; path=/"', 'x.cookie=p', 'cookie=p', "document.cookie='consent_v2=accepted_all;path=/;max-age=31536000;SameSite=Lax'",
+    'document.cookie = name + "=" + encodeURIComponent(value) + "; expires=" + d.toUTCString() + "; path=/";',
+    'document.cookie = `visitor_seen=${Date.now()}; path=/`;', 'var m = document.cookie.match(/(^| )consent=([^;]+)/);']) {
+    assert.equal(codeHasSecret(code), false, code);
+    assert.equal(containsSecrets({ edits: [{ op: 'page', trackingCode: { headerCode: `<script>${code}</script>` } }] }), false, code);
+  }
+});
+
+test('bl-1538: a comment that reads like "token: from the email link" is allowed', () => {
+  for (const code of ['// t = the signed chat token: from the email link (?t=), checked on the server', '/* api key: see the settings page */', '<!-- password: ask the owner -->',
+    '// session: one visit, cookies: none', '// token = whatever the link carries']) {
+    assert.equal(codeHasSecret(code), false, code);
+    assert.equal(containsSecrets({ sections: [{ extra: { customCode: { value: { rawCustomCode: `<script>\n${code}\nrun();</script>` } } } }] }), false, code);
+  }
+});
+
+test('bl-1506: a font or a picture as base64 is allowed', () => {
+  const nasty = `d09GMgABAAAA${pick(B62, 40)}/eyAb${pick(B62, 60)}/jwt/${pick(B62, 44)}+token/${pick(B62, 38)}==`;
+  for (const code of [`@font-face{font-family:"A";src:url(data:font/woff2;base64,${nasty}) format("woff2")}`,
+    `@font-face{src:url("data:application/font-woff;charset=utf-8;base64,${nasty}") format("woff")}`,
+    `<img alt="" src="data:image/png;base64,${nasty}">`, `.a{background:url('data:image/svg+xml;base64,${b64('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h24v24H0z"/></svg>')}')}`]) {
+    assert.equal(codeHasSecret(code), false, code.slice(0, 80));
+    assert.equal(containsSecrets({ edits: [{ op: 'page', customCss: code }] }), false, code.slice(0, 80));
+  }
+  // 40 fonts of random bytes: a scan that only mostly works would fail here.
+  for (let i = 0; i < 40; i += 1) assert.equal(codeHasSecret(`@font-face{src:url(data:font/woff2;base64,${bytes(9000).toString('base64')})}`), false, `font ${i}`);
+});
+
+test('normal page code is allowed', () => {
+  const key35 = pick(B62, 35);
+  const cases = {
+    'the page around the keys above': NORMAL,
+    'an eyebrow class': '.eyebrow-section-heading-large, .eyebrow__text-container-2{color:#111}',
+    'reading a token from the address': "const token = new URLSearchParams(location.search).get('token'); const t2 = token || getStoredToken();",
+    'sending a token that the code holds': "fetch(u,{credentials:'include',headers:{Authorization:'Bearer '+token,'X-CSRF-Token':csrfToken}});",
+    'a template with a token': 'const h = { Authorization: `Bearer ${accessToken}`, "X-Api-Key": config.apiKeyV2Production1 };',
+    'minified code': '!function(e){var t=e.token,n=e.apiKey=t.k1;e.sessionToken=n?a1.b2(t):null,e.password=e1&&t2}(window);',
+    'storage names': "const SESSION_KEY = 'quiz_progress_v2', TOKEN_KEY = 'auth_token_v1'; localStorage.getItem('session_id');",
+    'a login form': '<form action="/password/reset"><label for="pw1">Password:</label><input type="password" id="pw1" name="password" placeholder="Your password" autocomplete="new-password"></form>',
+    'form texts': 'const text = {password:"Your password must have 8 characters", token:"This link is no longer valid", signature:"Signed in 2026 by the owner"};',
+    'a cookie library': '<script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js"></script><script src="/lib/js-cookie/3.0.5/index.js"></script>',
+    'merge fields': '<div data-token="{{contact.token_2026_link_id}}">{{custom_values.api_key_label_2026}}</div><script>const token = "{{contact.portal_token_2026_a1}}";</script>',
+    'Google Tag Manager with an environment': `<script>(function(w,d,s,l,i){j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl+'&gtm_auth=${pick(B62, 22)}&gtm_preview=env-3&gtm_cookies_win=x';})(window,document,'script','dataLayer','GTM-AB12CD3');</script>`,
+    'Google Analytics': "gtag('config','G-AB12CD34EF',{cookie_flags:'SameSite=None;Secure'});",
+    'Meta pixel': "fbq('init','1234567890123456');fbq('track','PageView');",
+    'Google Maps': `<script src="https://maps.googleapis.com/maps/api/js?key=${'AI'}za${key35}&callback=initMap"></script>`,
+    'a Maps key in a constant': `const googleMapsApiKey = "${'AI'}za${key35}";`,
+    'a Stripe publishable key': `const stripe = Stripe("${['pk', 'live', pick(B62, 40)].join('_')}");`,
+    'a Stripe pricing table': `<stripe-pricing-table pricing-table-id="prctbl_${pick(B62, 24)}" publishable-key="${['pk', 'live', pick(B62, 40)].join('_')}"></stripe-pricing-table>`,
+    'reCAPTCHA': `<div class="g-recaptcha" data-sitekey="6Lc${pick(B62, 37)}"></div><script>const recaptchaSiteKey = '6Lc${pick(B62, 37)}';</script>`,
+    'Cloudflare analytics': `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${pick(HEX, 32)}"}'></script>`,
+    'Cloudflare analytics, the long form': `<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v1" data-cf-beacon='{"version":"2024.11.0","token":"${pick(HEX, 32)}","server_timing":{"name":{"cfEdge":true}}}'></script>`,
+    'a text that ends with a name': `el.textContent = 'Your token: ' + data.items2.longPropertyName24 + ' (new)'; alert("Password:" + user2.shownPasswordHint1);`,
+    'a login built at run time': "h['Authorization'] = `Basic ${btoa(user + ':' + pass)}`; h.a = `Basic ${Buffer.from(auth).toString('base64')}`;",
+    'a parser': 'return e.getToken()===471156?"of":"in")}else(o&16||t.report(59,u??(o&16?"const":"destructuring")));this._beginToken(5,e),this._endToken(["<"])',
+    'a comment before code': "// not required thanks to quick list\nconst oneByteTokens = new Array(24).fill(0).map((v, i) => new Token(Type.uint, i, 1));",
+    'a file checksum in a comment': `// flow-typed signature: ${pick(HEX, 32)}`,
+    'HubSpot form': `hbspt.forms.create({region:"na1",portalId:"1234567",formId:"${UUID}"});`,
+    'a checksum': `<script src="https://x.example/a.js" integrity="sha384-${pick(B62, 30)}/${pick(B62, 32)}" crossorigin="anonymous"></script>`,
+    'an SVG path': '<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg>',
+    'words about security': '<p>We never share your password or session. Bearer authentication is explained in our docs. Secret: be kind.</p>',
+    'a file name with a hash': '<script src="/assets/token-input.3fa85f6457174562b3fc.js"></script><link href="/css/session.8f14e45fceea167a5a36.css">',
+    'generated element ids': `<input type="password" name="password" id="field-${pick(B62, 24)}"><div class="token" data-id="${pick(B62, 24)}"></div>`,
+    'a builder marker': '<span data-cv-token="true">{{message.body}}</span>',
+    'nothing': '',
+  };
+  const alarms = Object.entries(cases).filter(([, code]) => codeHasSecret(code)).map(([name, code]) => `${name}: ${findCodeSecret(code).what}`);
+  assert.deepEqual(alarms, []);
+});
+
+// ── where the code rule applies ──────────────────────────────────────────────────────────
+
+test('every page-code argument uses the code rule, at any depth; every other key keeps the old rule', () => {
+  const cookie = 'document.cookie = "consent=1; path=/"';
+  for (const key of ['headerCode', 'footerCode', 'customCss', 'html', 'customCode', 'css', 'js', 'rawCustomCode', 'pageStyles', 'appendCss', 'appendHeaderCode',
+    'appendFooterCode', 'headTrackingCode', 'bodyTrackingCode', 'trackingCodeHead', 'trackingCodeBody', 'rawHTML']) {
+    assert.ok(CODE_KEYS.has(key), key);
+    assert.equal(containsSecrets({ [key]: cookie }), false, key);
+    assert.equal(containsSecrets({ body: { pageData: { sections: [{ extra: { [key]: cookie } }] } } }), false, `${key}, deep`);
+    assert.equal(containsSecrets({ [key]: [cookie] }), false, `${key}, in a list`);
+    assert.equal(containsSecrets({ [key]: `const t = "${JWT}"` }), true, `${key} with a JWT`);
+    assert.equal(containsSecrets({ body: { a: [{ [key]: `const apiKey = "${OPAQUE['40 hex characters']}"` }] } }), true, `${key} with a named key, deep`);
+  }
+  assert.equal(containsSecrets({ customCode: { value: cookie } }), false, 'the stored shape {customCode: {value: "…"}}');
+  assert.equal(containsSecrets({ customCode: { value: `const t = "${JWT}"` } }), true);
+  assert.equal(containsSecrets({ customCode: { token: 'x' } }), true, 'a secret key name inside is still refused');
+  for (const key of ['code', 'body', 'text', 'value', 'description', 'note', 'headerCodes', 'HTML ']) {
+    assert.equal(CODE_KEYS.has(key), false, key);
+    assert.equal(containsSecrets({ [key]: 'x.cookie=p' }), true, `${key} keeps the old rule`);
+    assert.equal(containsSecrets({ [key]: '// token: from the email link' }), true, `${key} keeps the old rule`);
+  }
+});
+
+// Our own read tools hide values as <redacted>, also `document.cookie = …` in page code. The old rule refused
+// that text when it came back, by luck. Saved, it would break the client's script.
+test('code copied from a tool answer, with a hidden value in it, is refused and says why', () => {
+  const copied = '<script>document.cookie = <redacted> path=/";</script>';
+  assert.equal(codeHasSecret(copied), true);
+  const f = explainSecret({ edits: [{ trackingCode: { headerCode: copied } }] });
+  assert.match(f.what, /hidden value/);
+  assert.match(f.change, /original/);
+  assert.equal(containsSecrets({ html: '<redacted>' }), false, 'the mark alone is judged elsewhere, as before');
+});
+
+// ── what the caller is told ──────────────────────────────────────────────────────────────
+
+test('the finding says where and what to change, and never repeats the value', () => {
+  const value = OPAQUE['32 mixed characters'];
+  const named = explainSecret({ locationId: 'x', edits: [{ trackingCode: { footerCode: `<script>\nrun();\nconst apiKey = "${value}";\n</script>` } }] });
+  assert.equal(named.where, 'footerCode, line 3');
+  assert.match(named.change, /rename/);
+  assert.match(named.change, /server/);
+  const shape = explainSecret({ customCss: `/* ${SHAPES['a Stripe live key']} */` });
+  assert.equal(shape.where, 'customCss, line 1');
+  assert.match(shape.what, /Stripe/);
+  for (const [name, v] of [...Object.entries(SHAPES), ['a named value', value]]) {
+    const f = explainSecret({ html: `<p>\n<script>var apiKey = "${js(v)}"</script></p>` });
+    assert.ok(f && f.where.startsWith('html') && f.what && f.change, name);
+    assert.ok(!JSON.stringify(f).includes(v.slice(-12)), name);
+    assert.equal(containsSecrets(f), false, `${name}: the text itself passes the scan, so nothing removes its words`);
+  }
+  assert.equal(explainSecret({ note: `Bearer ${value}` }), null, 'outside page code there is nothing more to say than today');
+  assert.equal(explainSecret({ [JWT]: { html: 'fine' } }), null, 'a key name is never repeated');
+  assert.equal(explainSecret({ html: 'fine' }), null);
+});
+
+test('a large page is scanned fast, also one that is made to be slow', () => {
+  const big = bytes(900_000).toString('base64');
+  const cases = {
+    'a 1.2 MB font': `@font-face{src:url(data:font/woff2;base64,${big})}`,
+    'a 1.2 MB string': `const f="${big}"`,
+    'one long word': 'a'.repeat(1_000_000),
+    'spaces': `token${' '.repeat(500_000)}`,
+    'open comments': '/* '.repeat(200_000),
+    'open tags': '<a '.repeat(200_000),
+    'many labels': 'token = x; '.repeat(60_000),
+    'dots': 'eyJ.'.repeat(200_000),
+    'data addresses': 'data:font/woff2;base64,AAAA '.repeat(30_000),
+    'brackets': '["a","b",'.repeat(80_000),
+    'names in tags': '<b>token</b><i>'.repeat(60_000),
+    'names in one comment': `/*${' api key abc'.repeat(80_000)}*/`,
+    'a name in every query': '?token=abc&'.repeat(80_000),
+    'open functions': 'getToken('.repeat(100_000),
+    'open attributes': 'name="token" '.repeat(70_000),
+    'open quotes': `token="${'x '.repeat(300_000)}`,
+  };
+  const slow = [];
+  for (const [name, code] of Object.entries(cases)) {
+    const from = performance.now();
+    codeHasSecret(code);
+    const ms = performance.now() - from;
+    if (ms > 4000) slow.push(`${name}: ${Math.round(ms)} ms`);
+  }
+  assert.deepEqual(slow, []);
+});
+
+test('the code that Task 9 needs is in the list', () => {
+  assert.equal(CODES.VERIFY_UNCLEAR, 'VERIFY_UNCLEAR');
+});

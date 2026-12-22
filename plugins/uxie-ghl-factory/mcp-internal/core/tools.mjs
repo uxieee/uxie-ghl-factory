@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve, join, isAbsolute } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { ok, fail, fromHttp, CODES, containsSecrets, scrubSecrets, isSecretKey, REDACTED } from './errors.mjs';
+import { ok, fail, fromHttp, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, REDACTED } from './errors.mjs';
 import { authStatus, DEFAULT_TOKEN_FILE, readCredentials } from './auth.mjs';
 import { checkLocationBinding } from './location-binding.mjs';
 import { outwardStepsOf, digestOf } from './publish-confirmation.mjs';
@@ -266,11 +266,14 @@ const schema = (shape) => {
   return inputSchema;
 };
 
-const credentialFailure = (code = CODES.VALIDATION_FAILED) => fail(
-  code,
-  'a tool argument contains a credential-looking value (value withheld)',
-  'Remove credentials from tool arguments. Authentication comes only from the configured token file.',
-);
+const credentialFailure = (code = CODES.VALIDATION_FAILED, args = null) => {
+  const found = explainSecret(args); // page code only: where it is and what to change, never the value
+  return fail(
+    code,
+    `a tool argument contains a credential-looking value (value withheld)${found ? ` in ${found.where}, ${found.what}` : ''}`,
+    found?.change ?? 'Remove credentials from tool arguments. Authentication comes only from the configured token file.',
+  );
+};
 
 // ONE limiter and ONE circuit for the whole process, created lazily on first audit use.
 //
@@ -588,7 +591,7 @@ function validateRegisteredArgs(tool, args) {
   // Secret detection MUST precede unknown-key validation so neither keys nor
   // values can be reflected by an SDK/Zod error or our own response.
   if (containsSecrets(args)) {
-    return credentialFailure(tool.name === 'set_token_file' ? CODES.TOKEN_MISSING : CODES.VALIDATION_FAILED);
+    return credentialFailure(tool.name === 'set_token_file' ? CODES.TOKEN_MISSING : CODES.VALIDATION_FAILED, args);
   }
   const allowed = SCHEMA_KEYS.get(tool.inputSchema) ?? new Set();
   if (Object.keys(args).some((key) => !allowed.has(key))) {
@@ -2098,7 +2101,7 @@ function normalizeHttpMethod(method) {
 export async function guard(fn, args, { credentialCode = CODES.VALIDATION_FAILED, sentWrite = null } = {}) {
   try {
     if (containsSecrets(args)) {
-      return credentialFailure(credentialCode);
+      return credentialFailure(credentialCode, args);
     }
     return await fn();
   }

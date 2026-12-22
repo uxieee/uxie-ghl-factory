@@ -1,0 +1,376 @@
+// Is there a real key in this PAGE CODE? (bl-1506, bl-1526, bl-1538)
+//
+// The general scan in errors.mjs reads every tool argument as plain text: a word such as `cookie` or `token`,
+// then `:` or `=`, then anything, is a credential. That is right for a header or a note. It is wrong for HTML,
+// CSS and JavaScript, where those words are ordinary names. It refused `document.cookie = "consent=1"`, a
+// comment that read "token: from the email link", and the bytes of a font.
+//
+// So the arguments that hold page code (CODE_KEYS) are read as code. Two questions:
+//   1. Does a value show by itself that it is a key? (a JWT, `Bearer …`, sk_live_…, a private key, …)
+//      Refused wherever it stands: string, comment, URL, JSON, text, or inside encoded data.
+//   2. Does a name say that the value beside it is a key? (apiKey, client_secret, Authorization, …)
+//      Then the value decides: it is refused when it could be a key, and allowed when it is words, a variable,
+//      or a merge field.
+//
+// The code is read more than once: as it is, with escapes undone and joined strings put together, without its
+// line breaks, and without its tags. A key split over two lines is still a key. Each reading can only ADD a
+// refusal, never take one away.
+//
+// WHEN IT IS NOT SURE, IT REFUSES. A false alarm costs a rename; a missed key is public.
+
+/** The argument names whose text is page code. `code` (a workflow's custom code step) is not one: it runs on a
+ *  server and may hold a real credential, so it keeps the general rule. */
+export const CODE_KEYS = new Set([
+  'headerCode', 'footerCode', 'appendHeaderCode', 'appendFooterCode',            // a page's tracking code
+  'headTrackingCode', 'bodyTrackingCode', 'trackingCodeHead', 'trackingCodeBody', // a funnel's tracking code
+  'customCss', 'appendCss', 'pageStyles', 'css',
+  'customCode', 'rawCustomCode', 'html', 'rawHTML', 'js',
+]);
+
+// See "SIGNED STORAGE URLS" in errors.mjs. Its `token=<uuid>` is an address, not a key.
+export const SIGNED_STORAGE_URL = /https:\/\/(?:firebasestorage\.googleapis\.com|storage\.googleapis\.com)\/[^\s"'<>\\,;)]+/g;
+
+// ── 1. values that show what they are ────────────────────────────────────────────────────
+
+const decode64 = (s) => Buffer.from(s, 'base64').toString('latin1');
+const printable = (s) => /^[\t\n\r -~]+$/.test(s);
+const hasBoth = (v) => /[A-Za-z]/.test(v) && /\d/.test(v);
+
+/** [what it is, pattern, a further check on the match]. Each pattern has a fixed start, so it stays fast. */
+const SHAPES = [
+  ['a signed login (JWT)', /eyJ[\w-]{5,}\.[\w-]{5,}/g],
+  ['a signed login (JWT)', /(?<![\w-])([\w-]{10,2000})\.[\w-]{4,2000}\.[\w-]*/g, (m) => {
+    try { return Boolean(JSON.parse(decode64(m[1])).alg); } catch { return false; }
+  }],
+  ['a Bearer value', /\bBearer\s{1,40}([A-Za-z0-9._~+/=-]{8,})/gi, (m, glued) => (glued ? looksRandom(m[1]) : m[1].length >= 20 || /\d/.test(m[1]))],
+  ['a Basic login', /\bBasic\s{1,40}([A-Za-z0-9+/]{8,}={0,2})/gi, (m) => { const t = decode64(m[1]); return t.includes(':') && printable(t); }],
+  ['a login inside a web address', /\b[a-z][a-z0-9+.-]{1,12}:\/\/[^\s/:@"'`<>]{1,100}:([^\s/@"'`<>]{3,200})@[a-z0-9]/gi, (m) => !/[{}]/.test(m[1])],
+  ['a login in a command', /\bcurl\b[^\n]{0,300}?\s(?:-u|--user)[ =]["']?[^\s:"']{1,80}:([^\s"'<]{3,200})/g, (m) => !/^[{$]/.test(m[1])],
+  ['a Google AI key', /\b(?:generativelanguage|aiplatform)\.googleapis\.com\/[^\s"'`<>]{0,300}[?&]key=AIza[\w-]{30,}/g],
+  ['a private key', /-----BEGIN [A-Z0-9 ]{0,30}PRIVATE KEY/g],
+  ['a HighLevel private integration key', /(?<![A-Za-z0-9])pit-[0-9a-f-]{20,}/gi],
+  ['a Stripe secret key', /(?<![A-Za-z0-9])[sr]k_(?:live|test)_[A-Za-z0-9]{6,}/g],
+  ['an AI provider key', /(?<![A-Za-z0-9-])sk-(?:ant|proj|or|svcacct|admin)-[\w-]{16,}/g],
+  ['an AI provider key', /(?<![A-Za-z0-9-])sk-([A-Za-z0-9]{32,})/g, (m) => /\d/.test(m[1])],
+  ['an AI provider key', /(?<![A-Za-z0-9-])sk-([\w-]{20,})/g, (m) => /\d/.test(m[1]) && /[a-z]/.test(m[1]) && /[A-Z]/.test(m[1])],
+  ['a provider key', /(?<![A-Za-z0-9])sk_([A-Za-z0-9]{32,})/g, (m) => /\d/.test(m[1])],
+  ['an AWS key', /(?<![A-Za-z0-9])A(?:KIA|SIA)[0-9A-Z]{16}(?![A-Za-z0-9])/g],
+  ['a GitHub key', /(?<![A-Za-z0-9])(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,})/g],
+  ['a GitLab key', /(?<![A-Za-z0-9])glpat-[\w-]{16,}/g],
+  ['a Slack key', /(?<![A-Za-z0-9])xox[a-z]-[\w-]{10,}/g],
+  ['a private Slack webhook', /hooks\.slack(?:-gov)?\.com\/(?:services|workflows|triggers)\/[\w/-]{20,}/g],
+  ['a private Discord webhook', /discord(?:app)?\.com\/api\/webhooks\/\d{10,}\/[\w-]{20,}/g],
+  ['a SendGrid key', /(?<![A-Za-z0-9])SG\.[\w-]{16,}\.[\w-]{16,}/g],
+  ['a Shopify key', /(?<![A-Za-z0-9])shp(?:at|ca|pa|ss)_[A-Za-z0-9]{16,}/g],
+  ['an npm key', /(?<![A-Za-z0-9])npm_[A-Za-z0-9]{30,}/g],
+  ['a Google access key', /(?<![A-Za-z0-9])ya29\.[\w-]{20,}/g],
+  ['a webhook signing key', /(?<![A-Za-z0-9])whsec_[A-Za-z0-9+/=]{16,}/g],
+  ['a Mailgun key', /(?<![A-Za-z0-9-])key-[0-9a-f]{32}(?![0-9a-f])/g],
+  ['a Mailchimp key', /(?<![A-Za-z0-9])[0-9a-f]{32}-us\d{1,2}(?!\d)/g],
+  ['a private Klaviyo key', /(?<![A-Za-z0-9])pk_[0-9a-f]{34}(?![0-9a-z])/g],
+  ['a Telegram bot key', /(?<!\w)\d{8,10}:AA[\w-]{33}(?![\w-])/g],
+  ['a provider key', /(?<![A-Za-z0-9])(?:hf_|ntn_|lin_api_|sb_secret_|sbp_|dop_v1_|sq0atp-|sq0csp-|GOCSPX-|figd_|PMAK-|gsk_|r8_|xai-|pplx-|pscale_tkn_)[\w-]{20,}/g],
+  ['a Meta access key', /(?<![A-Za-z0-9+/])EAA([A-Za-z0-9]{60,})(?![A-Za-z0-9+/=])/g, (m) => looksRandom(m[1]) && !m[1].includes('AAAA')],
+  ['a signed Azure address', /[?&]sig=[^&\s"'`<>]{40,}/g],
+  ['a HubSpot key', /(?<![A-Za-z0-9])pat-(?:na|eu|ap)\d-[0-9a-f-]{30,}/g],
+];
+// A JWT header or other encoded JSON with no dot after it. Not looked for inside a font or a picture.
+const ENCODED_JSON = /(?<![\w+/-])ey[JA][\w-]{17,}/g;
+
+function findShape(text, { glued = false, encodedJson = true } = {}) {
+  for (const [what, pattern, check] of SHAPES) {
+    for (const m of text.matchAll(pattern)) if (!check || check(m, glued)) return { what, at: m.index };
+  }
+  if (encodedJson) {
+    for (const m of text.matchAll(ENCODED_JSON)) {
+      const start = decode64(m[0].slice(0, 16));
+      if (printable(start) && /^\{\s*"/.test(start)) return { what: 'encoded login data', at: m.index };
+    }
+  }
+  return null;
+}
+
+// ── 2. names, and the value beside them ──────────────────────────────────────────────────
+
+/** Random characters, as opposed to words with a number: `9f1d2c4851ac` is, `quiz_progress_v2` is not. */
+function looksRandom(v) {
+  if (!hasBoth(v)) return false;
+  const letters = v.match(/[A-Z]?[a-z]+|[A-Z]+/g) ?? [];
+  const average = letters.reduce((n, w) => n + w.length, 0) / letters.length;
+  const separators = (v.match(/[^A-Za-z0-9]+/g) ?? []).length;
+  const numbers = (v.match(/\d+/g) ?? []).length;
+  return average < 3 || numbers > separators + 1 || letters.some((w) => w.length >= 5 && !/[aeiouy]/i.test(w));
+}
+
+const NAME = new RegExp(`(${[
+  'token(?:[-_ ]?id)?', 'jwt', 'bearer', 'secret(?:[-_ ]?access)?(?:[-_ ]?key)?',
+  '(?:api|access|private|signing|encryption|auth|service|consumer|master|admin|license|app|account|subscription|session)[-_ ]?key',
+  'passw(?:or)?[dt]', 'pwd', 'passphrase', 'pass[-_ ]?code', '(?:(?<![A-Za-z])|admin|user|login|master|db|site)p(?:ass|w)(?![A-Za-z])',
+  'credentials?', 'authorization', 'hmac', 'signature', '(?:(?<![A-Za-z])|basic[-_ ]?)auth',
+  'cookies?', 'sess(?:ion)?[-_ ]?id', 'session', '(?<![A-Za-z])sid',
+].join('|')})(?:(?:s|[-_ ]?(?:id|v?\\d{1,3}|value|val|string|str|live|prod|production|test|dev|staging|default|raw|plain|env|header|hash))(?![A-Za-z0-9]))?`, 'gi');
+const kindOf = (name) => (/^p(?:ass|w)|p(?:ass|w)$/i.test(name) ? 'password'
+  : /^(?:cookie|sess(?:ion)?(?![-_ ]?key)|sid)/i.test(name) ? 'session' : 'key');
+
+// A merge field or a template expression stands for a value; it is not one. A text inside the expression is.
+const withoutPlaceholders = (v) => v.replace(/\{\{\s*[A-Za-z_]\w*\.[\w.]+\s*\}\}/g, ' ')
+  .replace(/\$\{([^}`]{0,300})\}/g, (_, code) => ` ${(code.match(/"[^"]*"|'[^']*'/g) ?? []).map((t) => t.slice(1, -1)).join(' ')} `);
+const COOKIE_SETTING = /^(?:path|domain|max-age|expires|samesite|secure|httponly|priority|partitioned)\b/i;
+
+/** Could this value be a key, given the kind of name beside it? */
+function couldBeKey(value, kind) {
+  const text = withoutPlaceholders(value).trim();
+  if (kind === 'session') { // "name=value; path=/": judge each value, not the whole line
+    return text.split(/;\s*/).filter((part) => !COOKIE_SETTING.test(part))
+      .some((part) => { const v = part.replace(/^[\w.$-]{1,80}=/, ''); return v.length >= 16 && looksRandom(v); });
+  }
+  if (kind === 'password' && text.length >= 6 && !/\s/.test(text)
+    && (hasBoth(text) || /^\d+$/.test(text) || (text.length >= 8 && /[A-Za-z].*[!@$%^&*]/.test(text)))) return true;
+  return text.split(/\s+/).map((w) => w.replace(/^[("'[<]+|[)"'\],.;:>]+$/g, '')).some((w) => (w.length >= 20 && hasBoth(w))
+    || (w.length >= 12 && looksRandom(w)) || /^[A-Za-z]{24,}$/.test(w) || /^\d{16,}$/.test(w));
+}
+
+/** The same for a value with NO quotes in running code, where it can also be a variable. */
+function couldBeBareKey(value, kind, nextChar) {
+  if (/[([]/.test(nextChar)) return false; // a call or an index
+  const v = value.replace(/[.,;:!?)]+$/, (end) => (end.startsWith('!') ? '!' : ''));
+  const path = v.split('.');
+  if (path.length > 1 && path.every((p) => /^[A-Za-z_$][\w$]*$/.test(p))) return path.some((p) => p.length >= 20 && looksRandom(p));
+  if (kind === 'password' && v.length >= 6 && hasBoth(v) && ((v.match(/\d/g).length >= 3) || /[!@#]/.test(v))) return true;
+  if (kind !== 'session' && v.length >= 20 && hasBoth(v) && /^[\w]+(?:-[\w]+){2,}$/.test(v)) return true; // a pass phrase or a UUID
+  return v.length >= 16 && looksRandom(v);
+}
+
+const Q = '["\'`]';
+const SEP = '\\s{0,40}\\]?\\s{0,40}(?:[!+|?&]{0,2}={1,3}>?|:=?)\\s{0,40}';
+const ATTRIBUTES = '(?:[\\w:-]{1,40}=["\'][^"\']{0,200}["\']\\s{1,9}){0,4}';
+const sticky = (source) => new RegExp(source, 'iy');
+// Each is tried right after a name; the quote that opens the value is the last group.
+const QUOTED = [
+  sticky(`${Q}?${SEP}(?:[\\[(]\\s{0,9}){0,3}(${Q})`),                                             // apiKey: "…", ["token"] = "…", === "…"
+  sticky(`${Q}?${SEP}[^,;\\n{}"'\`]{0,80}?(?:\\|\\||\\?\\??|=>|:)\\s{0,9}\\(?\\s{0,9}(${Q})`),        // token = window.t || "…", = x ? "…", = () => "…"
+  sticky(`\\s{0,9}\\([^()]{0,80}\\)\\s{0,9}(?:=>\\s{0,9})?\\{?\\s{0,9}(?:return\\b\\s{0,9})?\\(?(${Q})`), // getToken() { return "…"
+  sticky(`["']\\s{1,9}${ATTRIBUTES}(?:content|value)\\s{0,3}=\\s{0,3}(["'])`),                       // name="token" value="…"
+  sticky(`${Q}?\\s{0,9}[:,]\\s{0,9}\\{[^{}"'\`]{0,40}["']?(?:value|val|default|content|data|key|prod|live|test)["']?\\s{0,9}:\\s{0,9}(${Q})`), // token: {value: "…"}
+  sticky(`${Q}\\s{0,9},\\s{0,9}["']?(?:value|val|content)["']?\\s{0,9}:\\s{0,9}(${Q})`),                  // {name: "token", value: "…"}
+  sticky(`\\s?:?\\s?(?:</[a-z]+>\\s{0,9}){1,3}<input\\b[^<>]{0,300}?\\svalue=(["'])`),                       // <label>API key</label><input value="…"
+  sticky(`[?!:. ]{0,3}${Q}\\s{0,9}\\)\\s{0,9}[!=]={1,2}\\s{0,9}(${Q})`),                                // prompt("Password?") === "…"
+  sticky(`\\s{0,9}\\)\\s{0,9}\\{\\s{0,9}case\\s{0,9}(${Q})`),                                           // switch (password) { case "…"
+];
+const AFTER_COMMA = sticky(`${Q}\\s{0,9},\\s{0,9}(${Q})`);                                          // setItem("token", "…")
+const NEARBY = sticky(`(?![A-Za-z0-9])([^,;\\n{}]{0,80}?)(${Q})([^"'\`\\s]{16,400})\\2`);              // the rest of the same statement
+const BARE = sticky('["\']?\\s{0,3}(?:={1,3}|:=?|->|→|\\bis\\b)\\s{0,3}([A-Za-z0-9_+/=~.@#!$-]{6,400})');
+const BARE_ATTRIBUTE = sticky('["\']?\\s{1,9}(?:content|value)=([^\\s"\'`<>]{6,400})');                    // name=token value=…
+const NEXT_CELL = sticky('\\s{0,3}:?\\s{0,3}(?:</?[a-z][^<>]{0,200}>\\s{0,9}){1,6}([\\w+/=.-]{16,400})');       // <td>API key</td><td>…</td>
+const IN_TAG = sticky('\\s?>\\s{0,9}([^<>\\s"\'`]{6,400})\\s{0,9}<');                                  // <apiKey>…</apiKey>
+const IN_PATH = sticky('/([A-Za-z0-9_-]{20,400})(?![\\w-]*\\.[a-z])');                                // /accessToken/…
+const IN_QUERY = sticky('=([^&#\\s"\'`<>\\\\)]{6,1000})');                                            // ?api_key=…
+const IN_COMMENT = sticky('(?![A-Za-z0-9])[^\\n]{0,60}?(?:\\bis\\b|[:=(]|\\s-|->)\\s{0,3}["\'`]?(?!//|\\d{4}-\\d\\d-\\d\\d)([^\\s"\'`<>]{6,400})');
+const VALUE_FIRST = new RegExp(`(?:content|value)\\s{0,3}=\\s{0,3}(["'])([^"']{6,400})\\1\\s{1,9}${ATTRIBUTES}(?:name|id|property|itemprop)=["']([^"']{1,60})["']`, 'gi');
+const PAIR_VALUE_FIRST = new RegExp(`\\bvalue["']?\\s{0,3}:\\s{0,3}(${Q})([^"'\`]{6,400})\\1\\s{0,3},\\s{0,3}["']?(?:name|key|id)["']?\\s{0,3}:\\s{0,3}${Q}([^"'\`]{1,60})${Q}`, 'gi');
+// `key` alone is an ordinary word (key: "ArrowLeft"). It counts as a constant of its own, or with a maker's name.
+const KEY_NAME = new RegExp(`(?<![\\w$-])((?:const|let|var)\\s{1,9})?([\\w$-]{0,40}key)${Q}?${SEP}(${Q})`, 'gi');
+const MAKER = /stripe|openai|anthropic|claude|gemini|google|twilio|sendgrid|mailgun|mailchimp|ghl|highlevel|leadconnector|aws|azure|hubspot|airtable|notion|slack|zapier|paypal|square|shopify|supabase|elevenlabs|retell|vapi|server|prod|live/i;
+const PUBLIC_NAME = /(?:site|public|publishable|search)[-_ ]?(?:api[-_ ]?|access[-_ ]?)?(?:key|token)$/i;
+const isPublic = (name, value) => PUBLIC_NAME.test(name) || (/map/i.test(name) && /^AIza[\w-]{35}$/.test(value.trim()));
+
+const matchAt = (pattern, text, at) => { pattern.lastIndex = at; return pattern.exec(text); };
+const valueFrom = (text, start, quote) => {
+  const part = text.slice(start, start + 2000);
+  const end = part.indexOf(quote);
+  const value = end === -1 ? part : part.slice(0, end);
+  // 'Your token: ' + name + ' …': that quote CLOSED a text, and what follows is code.
+  if (/^\s*(?:\+\s|[,;)\]}])|^\s+\+|^\+[^]*\+$/.test(value)) return '';
+  return quote === '`' && end !== -1 ? value : value.split('\n')[0]; // only a template string runs over lines
+};
+
+/** Where the comments are, as [from, to] pairs in order. Read by hand: a pattern would be slow on open ones. */
+function commentRanges(text) {
+  const ranges = [];
+  for (const [open, close] of [['/*', '*/'], ['<!--', '-->']]) {
+    for (let from = text.indexOf(open); from !== -1;) {
+      const end = text.indexOf(close, from + open.length);
+      const to = end === -1 ? text.length : end;
+      ranges.push([from, to]);
+      from = end === -1 ? -1 : text.indexOf(open, to);
+    }
+  }
+  for (const m of text.matchAll(/(?<![^\s;{}),>])\/\/(?:(?!<\/script)[^\n]){0,3000}/gi)) ranges.push([m.index, m.index + m[0].length]);
+  return ranges.sort((a, b) => a[0] - b[0]);
+}
+
+function namedValueAt(text, name, start, end, inComment) {
+  const kind = kindOf(name);
+  const before = /[\w$-]*$/.exec(text.slice(Math.max(0, start - 40), start))[0];
+  const whole = before + text.slice(start, end);
+  if (/gtm_$/i.test(before)) return false; // Google Tag Manager's public environment code
+  const isKey = (value) => couldBeKey(value, kind) && !isPublic(whole, value)
+    && !(name.toLowerCase() === 'signature' && /^https?:\/\//.test(value)); // the address of a picture of one
+
+  for (const pattern of QUOTED) {
+    const m = matchAt(pattern, text, end);
+    if (m && isKey(valueFrom(text, pattern.lastIndex, m[1]))) return true;
+  }
+  const comma = matchAt(AFTER_COMMA, text, end);
+  if (comma) {
+    const value = valueFrom(text, AFTER_COMMA.lastIndex, comma[1]);
+    const isCall = /\(\s*["'`]$/.test(text.slice(Math.max(0, start - before.length - 12), start - before.length));
+    if (isCall ? isKey(value) : value.length >= 16 && looksRandom(value) && !isPublic(whole, value)) return true;
+  }
+  const near = matchAt(NEARBY, text, end);
+  // `class="token" data-id="…"` and `…</b><i id="…"` are the next attribute or tag, not this name's value.
+  if (near && !/^["'`]\s+[\w:-]+=|<\/?[a-z!]/i.test(near[1]) && /^[\w+/=.~:%@!#$-]+$/.test(near[3]) && looksRandom(near[3]) && !isPublic(whole, near[3])) return true;
+  const query = /[?&]$/.test(text.slice(Math.max(0, start - before.length - 1), start - before.length)) && matchAt(IN_QUERY, text, end);
+  if (query && isKey(query[1])) return true;
+  const isSignature = name.toLowerCase() === 'signature'; // in words and comments: the checksum of a file
+  const bare = matchAt(BARE, text, end);
+  if (bare && !isSignature && couldBeBareKey(bare[1], kind, text[BARE.lastIndex] ?? '') && !isPublic(whole, bare[1])) return true;
+  const tag = matchAt(IN_TAG, text, end);
+  if (tag && isKey(tag[1])) return true;
+  const path = matchAt(IN_PATH, text, end);
+  if (path && looksRandom(path[1])) return true;
+  const attribute = matchAt(BARE_ATTRIBUTE, text, end);
+  if (attribute && isKey(attribute[1])) return true;
+  const cell = matchAt(NEXT_CELL, text, end);
+  if (cell && kind !== 'session' && looksRandom(cell[1]) && !/^\.|\.$/.test(cell[1])) return true;
+  if (!inComment || isSignature) return false;
+  const said = matchAt(IN_COMMENT, text, end);
+  if (said && isKey(said[1].split(/[([{]/)[0])) return true;
+  // In a comment, random characters anywhere near the name. Addresses are left out: they have their own checks.
+  const [from, to] = inComment;
+  const around = text.slice(Math.max(from, start - 120), Math.min(to, end + 120)).replace(/\bhttps?:\/\/[^\s"'`<>]+/g, '');
+  return kind !== 'session' && (around.match(/(?<![\w+/=.-])[A-Za-z0-9_+/=-]{16,400}(?![\w.]*\.[a-z])/g) ?? []).some((v) => looksRandom(v) && !/^\d{4}-\d\d-\d\d/.test(v));
+}
+
+/** A name with a key beside it. `quotedOnly` is for the reading without line breaks, where statements run together. */
+function findNamed(text, { quotedOnly = false } = {}) {
+  const what = 'a value beside a name that says it is a key';
+  const comments = quotedOnly ? [] : commentRanges(text);
+  let c = 0;
+  for (const m of text.matchAll(NAME)) {
+    const end = m.index + m[0].length;
+    if (quotedOnly) {
+      const q = matchAt(QUOTED[0], text, end);
+      const value = q && valueFrom(text, QUOTED[0].lastIndex, q[1]);
+      const whole = /[\w$-]*$/.exec(text.slice(Math.max(0, m.index - 40), m.index))[0] + m[0];
+      if (q && couldBeKey(value, kindOf(m[1])) && !isPublic(whole, value)) return { what, at: m.index };
+      continue;
+    }
+    while (c < comments.length && comments[c][1] < m.index) c += 1;
+    if (namedValueAt(text, m[1], m.index, end, c < comments.length && comments[c][0] <= m.index ? comments[c] : null)) return { what, at: m.index };
+  }
+  for (const m of text.matchAll(KEY_NAME)) {
+    const value = valueFrom(text, m.index + m[0].length, m[3]);
+    if ((m[1] || MAKER.test(m[2])) && value.length >= 20 && !/\s/.test(value) && looksRandom(value)
+      && !isPublic(m[2], value) && !/^pk_(?:live|test)_/.test(value)) return { what, at: m.index };
+  }
+  for (const m of quotedOnly ? [] : [...text.matchAll(VALUE_FIRST), ...text.matchAll(PAIR_VALUE_FIRST)]) {
+    const [name] = m[3].match(NAME) ?? [];
+    if (name && couldBeKey(m[2], kindOf(name)) && !isPublic(m[3], m[2])) return { what, at: m.index };
+  }
+  return null;
+}
+
+// ── the readings ─────────────────────────────────────────────────────────────────────────
+
+const ENTITIES = { quot: '"', apos: "'", amp: '&', lt: '<', gt: '>', nbsp: ' ', colon: ':', equals: '=', period: '.', lowbar: '_', hyphen: '-', dash: '-', sol: '/', plus: '+', comma: ',' };
+const char = (code, whole) => (code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole);
+const unescapeOnce = (t) => t
+  .replace(/&#(?:x([0-9a-f]{1,6})|(\d{1,7}));?/gi, (whole, hex, dec) => char(hex ? parseInt(hex, 16) : Number(dec), whole))
+  .replace(/&([a-z]{2,6});/gi, (whole, name) => ENTITIES[name.toLowerCase()] ?? whole)
+  .replace(/\\u\{([0-9a-f]{1,6})\}|\\u([0-9a-f]{4})|\\x([0-9a-f]{2})/gi, (whole, a, b, c) => char(parseInt(a ?? b ?? c, 16), whole))
+  .replace(/\\\r?\n/g, '').replace(/\\([nrt])/g, '\n').replace(/\\([01][0-7]{2})/g, (_, oct) => String.fromCharCode(parseInt(oct, 8))).replace(/\\(["'`/])/g, '$1')
+  .replace(/%([2-7][0-9a-f])/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+  .replace(/[\u200b-\u200d\ufeff\u00ad]/g, '');
+
+const NOTE = '(?:/\\*[^*]{0,300}\\*/|//[^\\n]{0,300}\\n)';
+const PLUS = new RegExp(`${Q}[\\s)]{0,9}(?:${NOTE}\\s{0,9}){0,3}\\+[\\s(]{0,9}(?:${NOTE}\\s{0,9}){0,3}${Q}`, 'g');
+/** Undo escapes and put joined strings together, as the browser will. */
+function untangle(text) {
+  let t = text;
+  for (let i = 0; i < 3; i += 1) { const u = unescapeOnce(t); if (u === t) break; t = u; }
+  return t.replace(/[^\S\n]+/g, ' ').replace(/ ?\n[ \n]*/g, '\n')
+    .replace(PLUS, '').replace(/["'`]\.concat\(\s?["'`]/g, '').replace(/["'`]\s?;?\s?[\w$.]{1,40}\s?\+=\s?["'`]/g, '')
+    .replace(/\$\{\s?(["'])([^"'`]{0,2000})\1\s?\}/g, '$2')
+    .replace(/\[([^[\]]{0,20000})\]\s?\.\s?join(?:\(\s?(["'`])([^"'`]{0,3})\2\s?\)|``)/g,
+      (_, list, _q, between = '') => `"${[...list.matchAll(/(["'`])([^"'`]*)\1/g)].map((m) => m[2]).join(between)}"`);
+}
+
+const DATA_ADDRESS = /data:([a-z0-9.+/-]{0,120})(?:;[^;,"'\s]{1,80}){0,5};base64,/gi;
+const DATA = /(?:[A-Za-z0-9+/]{40,}\s{0,9}\n\s{0,40})*[A-Za-z0-9+/]*={0,2}/y;
+/** Take encoded data (a font, a picture, a script) out of the text, and return it decoded beside the rest. */
+function takeData(text) {
+  let rest = '';
+  let last = 0;
+  const data = [];
+  for (const m of text.matchAll(DATA_ADDRESS)) {
+    const from = m.index + m[0].length;
+    if (m.index < last) continue;
+    const [encoded] = matchAt(DATA, text, from);
+    const next = text[from + encoded.length] ?? '';
+    // Only when it ends as data does. Anything else stays in the text and is read as text.
+    if (!/^[\s"'`)<>&\\;,]?$/.test(next) || /(?:key|token|secret|passw(?:or)?d|pwd|auth|jwt|bearer|session|cookie)=*$/i.test(encoded)) continue;
+    rest += `${text.slice(last, m.index)}data:`;
+    last = from + encoded.length;
+    data.push({ isText: /^$|text|json|script|xml|svg|html/i.test(m[1]), content: decode64(encoded) });
+  }
+  return { rest: rest + text.slice(last), data };
+}
+// Cloudflare's analytics snippet holds a public site id under the name "token". Only that pair is left out.
+const CLOUDFLARE_BEACON = /data-cf-beacon\s{0,3}=\s{0,3}(["'])\s{0,3}\{[^<>]{0,800}?\}\s{0,3}\1/gi;
+const withoutKnownIds = (t) => t.replace(SIGNED_STORAGE_URL, 'https:')
+  .replace(CLOUDFLARE_BEACON, (beacon) => beacon.replace(/"token"\s{0,3}:\s{0,3}"[0-9a-f]{32}"/, '""'));
+
+function scan(text, depth) {
+  const lineOf = (source, hit) => hit && { ...hit, line: source.slice(0, hit.at).split('\n').length };
+  const plain = takeData(text);
+  const direct = lineOf(text, findShape(text, { encodedJson: false })) ?? lineOf(plain.rest, findShape(plain.rest) ?? findNamed(withoutKnownIds(plain.rest)));
+  if (direct) return direct;
+
+  const read = takeData(untangle(text));
+  const untangled = read.rest;
+  const oneLine = untangled.replace(/\n/g, '');
+  const noTags = untangled.replace(/<[a-z!/][^<>]{0,2000}>/gi, '');
+  const found = findShape(untangled) ?? findNamed(withoutKnownIds(untangled))
+    ?? findShape(oneLine, { glued: true }) ?? findNamed(withoutKnownIds(oneLine), { quotedOnly: true })
+    ?? findShape(noTags) ?? findNamed(withoutKnownIds(noTags));
+  if (found) return found;
+
+  if (depth >= 3) return null;
+  for (const { isText, content } of [...plain.data, ...read.data]) {
+    const hit = isText ? scan(content, depth + 1) : findShape(content, { encodedJson: false });
+    if (hit) return { what: hit.what };
+  }
+  for (const m of untangled.matchAll(/\batob\(\s?["'`]([A-Za-z0-9+/=\s]{12,})["'`]/g)) {
+    const hit = scan(decode64(m[1]), depth + 1);
+    if (hit) return { what: hit.what };
+  }
+  // Any other encoded text in quotes, however the page decodes it.
+  for (const m of untangled.matchAll(/["'`]([A-Za-z0-9+/_-]{20,20000}={0,2})["'`]/g)) {
+    const content = decode64(m[1]);
+    const hit = printable(content) && findShape(content);
+    if (hit) return { what: hit.what };
+  }
+  return null;
+}
+
+const KEEP_IT_ON_A_SERVER = 'Page code is public: every visitor can read it. Keep the key on a server (your own endpoint, or a workflow webhook) and let the page call that.';
+const OR_RENAME = 'If the value is not a key, rename the variable, field or comment beside it: the scan reads names such as apiKey, secret, access_token and password.';
+
+// errors.mjs writes this in place of a value it hides. In page code it is a hole, and saving it breaks the page.
+const HIDDEN = '<redacted>';
+const PUT_BACK = 'This code was copied from a tool answer, and our tools hide values in their answers. Put the original text back, for example from the page builder, then save.';
+
+/** The first key in this page code: {what, change, line?}, or null. Never holds the value. */
+export function findCodeSecret(text) {
+  const code = String(text ?? '');
+  const hit = scan(code, 0);
+  if (!hit) {
+    const at = code.indexOf(HIDDEN);
+    return at === -1 ? null : { what: 'the mark that stands for a hidden value', change: PUT_BACK, line: code.slice(0, at).split('\n').length };
+  }
+  const named = hit.what.startsWith('a value beside');
+  return { what: hit.what, change: named ? `${KEEP_IT_ON_A_SERVER} ${OR_RENAME}` : KEEP_IT_ON_A_SERVER, ...(hit.line ? { line: hit.line } : {}) };
+}
+
+export const codeHasSecret = (text) => findCodeSecret(text) !== null;
