@@ -25,6 +25,9 @@ const sorted = (value) => {
 /** Equal as stored data. The order of object keys is not a difference: HighLevel's store does not keep it. */
 export const sameValue = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 
+/** A 2xx answer that holds nothing. It says nothing about the object: not that it is there, and not that it is gone. */
+export const isBlank = (json) => json === null || json === undefined || json === '' || (typeof json === 'object' && !Array.isArray(json) && Object.keys(json).every((k) => k === 'traceId'));
+
 /** For a reader: the error to throw when HighLevel refused the READ, so that it never counts as a value. */
 export const readFailed = (response) => new Error(`HTTP ${response?.status ?? 'without a status'}`);
 

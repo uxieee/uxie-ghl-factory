@@ -29,7 +29,9 @@ export function makeFF({ gw }) {
     let skip = 0;
     for (;;) {
       const detail = await parkedAt(wid, stepId, { skip, limit: pageSize });
-      const batch = Array.isArray(detail.rows) ? detail.rows : [];
+      // No list says nothing. Read as an empty one, it would say that everybody has left the step.
+      if (!Array.isArray(detail?.rows)) throw new Error('details-by-step answered without rows');
+      const batch = detail.rows;
       rows.push(...batch);
       const reportedTotal = Number(detail.totalCount);
       const total = Number.isFinite(reportedTotal) && reportedTotal >= 0

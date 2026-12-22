@@ -315,19 +315,47 @@ test('requeue applied then transport throws is an urgent ambiguous failure, neve
   }, fixture.deps);
 
   assert.equal(result.ok, false);
-  assert.equal(result.code, 'ENGINE_ABORT');
-  assert.match(result.detail, /transport lost after requeue applied/);
-  assert.match(result.remediation, /URGENT/i);
+  assert.equal(result.code, 'VERIFY_UNCLEAR');
+  assert.match(result.detail, /0 of 1 have left the step, 1 still stand at it/);
+  assert.match(result.remediation, /^Read first: get_contacts_at_step \{"locationId":"LOC","workflowId":"WID","stepId":"STEP"\}\. Do not send the write again before it\./);
   assert.match(result.remediation, /STATUS_ULID_1/);
   assert.match(result.remediation, /CONTACT_1/);
   assert.match(result.remediation, /runtime logs/i);
   assert.doesNotMatch(result.remediation, /draft|republish/i);
-  assert.equal(result.data.moved, null);
+  assert.equal(result.data.moved, 0);
   assert.deepEqual(result.data.statusIdsAttempted, ['STATUS_ULID_1']);
-  assert.equal(result.data.statusIdsMoved, null);
+  assert.deepEqual(result.data.statusIdsStillParked, ['STATUS_ULID_1']);
   assert.equal(result.data.partialProgress.write.attempted, true);
   assert.equal(result.data.partialProgress.write.acknowledged, false);
   assert.equal(result.data.partialProgress.write.ambiguous, true);
+});
+
+test('a move that ends in 503 or without an answer: a read decides, and nothing is sent twice', async () => {
+  const rows = [{ _id: 'STATUS_1', contactId: 'CONTACT_1' }, { _id: 'STATUS_2', contactId: 'CONTACT_2' }];
+  const { previewToken } = (await previewFor({ all: true }, rows)).result.data.preview;
+  // left: who stands at the step after the move; 'fails' / 'blank': the read after it cannot be used
+  const move = async (left, status) => {
+    let sent = 0;
+    const fixture = depsFixture({ rows }); const inner = fixture.deps.makeGw().call;
+    const call = async (method, path, body) => {
+      if (method === 'POST') { sent += 1; if (!status) throw new Error('fetch failed'); return { ok: false, status, json: { message: 'upstream' } }; }
+      if (!sent || !path.includes('/details-by-step?')) return inner(method, path, body);
+      if (left === 'fails') return { ok: false, status: 502, json: {} };
+      return { ok: true, status: 200, json: left === 'blank' ? {} : { totalCount: left.length, rows: left } };
+    };
+    const r = await ffHandler(request({ all: true }, { confirm: true, previewToken }), { ...fixture.deps, makeGw: () => ({ call, loc: 'LOC', uid: 'USER' }) });
+    assert.equal(sent, 1);
+    return r;
+  };
+  for (const status of [503, 500, null]) {
+    const all = await move([], status);
+    assert.equal(all.ok, true, JSON.stringify(all)); assert.equal(all.data.moved, 2); assert.equal(all.data.answer, 'saved'); assert.equal(all.data.writeAnswer, status ?? 'no answer');
+    const some = await move([rows[1]], status);
+    assert.equal(some.code, 'VERIFY_UNCLEAR'); assert.equal(some.data.moved, 1); assert.deepEqual(some.data.statusIdsStillParked, ['STATUS_2']); assert.match(some.detail, /1 of 2 have left the step, 1 still stand at it/);
+    const none = await move(rows, status);
+    assert.equal(none.code, 'VERIFY_UNCLEAR', 'also when nobody has left yet: the move can come late'); assert.equal(none.data.answer, 'unclear'); assert.equal(none.data.nextRead.tool, 'get_contacts_at_step');
+    for (const bad of ['fails', 'blank']) { const r = await move(bad, status); assert.equal(r.code, 'VERIFY_UNCLEAR', bad); assert.equal(r.data.moved, null); assert.doesNotMatch(r.detail, /have left the step/); }
+  }
 });
 
 test('ambiguous fast-forward recursively scrubs credential-looking parked identities in the direct handler', async () => {
@@ -344,7 +372,7 @@ test('ambiguous fast-forward recursively scrubs credential-looking parked identi
 
   const serialized = JSON.stringify(result);
   assert.equal(result.ok, false);
-  assert.equal(result.code, 'ENGINE_ABORT');
+  assert.equal(result.code, 'VERIFY_UNCLEAR');
   assert.doesNotMatch(serialized, new RegExp(parkedStatusCredential.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.doesNotMatch(serialized, new RegExp(parkedContactCredential.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.match(serialized, /<redacted>/);
@@ -389,7 +417,7 @@ test('ambiguous fast-forward scrubs credential-looking parked identities through
     const serialized = JSON.stringify(confirmedResult);
     const contract = JSON.parse(confirmedResult.content[0].text);
     assert.equal(contract.ok, false);
-    assert.equal(contract.code, 'ENGINE_ABORT');
+    assert.equal(contract.code, 'VERIFY_UNCLEAR');
     assert.equal(serialized.includes(parkedStatusCredential), false);
     assert.equal(serialized.includes(parkedContactCredential), false);
     assert.match(serialized, /<redacted>/);

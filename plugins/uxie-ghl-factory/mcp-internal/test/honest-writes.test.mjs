@@ -25,7 +25,7 @@ test('every write tool has a row in write-rules.mjs, and every row is a write to
 
 test('the net is under every write tool; the exceptions are these, each with its reason', () => {
   const alone = Object.entries(WRITE_RULES).filter(([, r]) => r.leaveAlone);
-  assert.deepEqual(alone.map(([n]) => n).sort(), ['fast_forward_contacts', 'find_ghl_site', 'get_account_workflow_overview', 'get_funnel', 'get_studio_preview', 'test_custom_code']);
+  assert.deepEqual(alone.map(([n]) => n).sort(), ['find_ghl_site', 'get_account_workflow_overview', 'get_funnel', 'get_studio_preview']);
   for (const [name, r] of alone) assert.ok(r.leaveAlone.length > 20, name);
   for (const t of writeTools) assert.equal(typeof t.handler.inner, WRITE_RULES[t.name].leaveAlone ? 'undefined' : 'function', t.name);
 });
@@ -33,7 +33,7 @@ test('the net is under every write tool; the exceptions are these, each with its
 test('these tools make no read of their own after an uncertain write, each with its reason; they answer "unclear"', () => {
   const unread = Object.entries(WRITE_RULES).filter(([, r]) => typeof r.noRead === 'string');
   assert.deepEqual(unread.map(([n]) => n).sort(), ['answer_studio_question', 'cancel_studio_generation', 'create_studio_agent', 'declare_ab_test_winner', 'generate_studio_site',
-    'manage_internal_chat', 'push_snapshot', 'raw_request', 'refresh_snapshot', 'set_studio_secrets']);
+    'manage_internal_chat', 'push_snapshot', 'raw_request', 'refresh_snapshot', 'set_studio_secrets', 'test_custom_code']);
 });
 
 test('every write route of a tool is explained: a rule, a read, or a reason why no read is made', () => {
@@ -58,6 +58,7 @@ const ARGS = { locationId: LOC, workflowId: ID('w'), agentId: ID('a'), contactId
 test('the read that each row names is a real tool, and its arguments pass that tool\'s own check', () => {
   for (const [name, r] of Object.entries(WRITE_RULES)) {
     if (r.leaveAlone) continue;
+    if (r.next === null) { assert.ok(r.noRead.length > 40, `${name}: why no read shows it`); continue; }
     for (const data of [{}, { workflowId: ID('w'), productId: ID('p') }]) {
       const { tool, args } = r.next(ARGS, data);
       const target = byName.get(tool);
@@ -80,8 +81,8 @@ test('no tool under the net can say "failed" after a 503 or a lost connection, w
       } }, WRITE_RULES);
       const r = await tool.handler(ARGS, { ...quick, makeGw: () => ({ call: async () => { if (lost) throw new Error('fetch failed'); return { ok: false, status: 503, json: {} }; } }) });
       assert.equal(r.code, 'VERIFY_UNCLEAR', name);
-      assert.match(r.remediation, /^Read first: \w+ \{.*\}\. Do not send the write again before it\.$/, name);
-      assert.ok(r.data.nextRead?.tool, name);
+      if (rule.next === null) assert.match(r.remediation, /^No tool can read this\. .*Do not send the write again before it\.$/, name);
+      else { assert.match(r.remediation, /^Read first: \w+ \{.*\}\. Do not send the write again before it\.$/, name); assert.ok(r.data.nextRead?.tool, name); }
       assert.equal(r.data.writeError.code, lost ? 'ENGINE_ABORT' : 'HTTP_503', name);
     }
   }

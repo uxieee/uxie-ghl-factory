@@ -137,6 +137,19 @@ for (const c of OPS) {
     assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r).slice(0, 700)); assert.equal(r.data.answer, 'not-saved'); assert.equal(sent, 1);
     if (c.twice) assert.match(r.remediation, /Directly before you send it again, read once more: \w+ \{/); else assert.match(r.remediation, /send the same call again/);
   });
+  test(`${name}: accepted or 503, and a read after it answers 404, 400, or 200 without a list → VERIFY_UNCLEAR, never ok`, async () => {
+    for (const status of [404, 400, 200]) for (const mode of ['503', 'ok', 'unsaved']) {
+      const s = server(c, mode); const inner = s.deps.makeGw().call; let sent = 0;
+      const call = async (method, path, body) => {
+        if (`${method} ${path}` === c.write) { sent += 1; return inner(method, path, body); }
+        return sent && method === 'GET' ? { ok: status === 200, status, json: { traceId: 't' } } : inner(method, path, body);
+      };
+      // For these two, that refusal is an answer: the funnel is gone, or it has no banner yet.
+      if ((c.op === 'delete-funnel' && status !== 200) || (c.op === 'set-cookie-consent' && status === 404)) continue;
+      const r = await tool.handler({ locationId: 'LOC', funnelId: 'F1', op: c.op, confirm: true, ...c.args }, { ...s.deps, makeGw: () => ({ call, uid: 'U1' }) });
+      assert.equal(r.code, 'VERIFY_UNCLEAR', `${status} ${mode}: ${JSON.stringify(r).slice(0, 600)}`); assert.equal(sent, 1);
+    }
+  });
   test(`${name}: 503 or accepted, and the reads after it fail → VERIFY_UNCLEAR with the read to do, never ok`, async () => {
     for (const mode of ['unread', 'blind']) {
       const { r, sent } = await run(c, mode);

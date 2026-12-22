@@ -1775,17 +1775,31 @@ function readThatShows({ locationId, workflowId }, before, after, settings = fal
   return { tool: values ? 'export_workflow' : 'get_workflow_digest', args: { locationId, workflowId } };
 }
 
-function fastForwardAmbiguousFailure(failure, data, rows) {
+/**
+ * After a move without a clear answer: which of the enrolments still stand at the step? "Saved" only when all have left it.
+ * Never "not saved": HighLevel moves them after its answer, and the next steps (messages) run by themselves.
+ */
+async function settleUnclearMove({ ff, args, write, rows, waits, partialProgress }) {
   const statusIds = rows.map((row) => row._id);
+  let parked = null;
+  const result = await afterUncertainWrite({ write, readBack: { ...waits(), saved: (left) => left.length === 0, read: async () => {
+    parked = null;
+    const now = new Set((await ff.allParked(args.workflowId, args.stepId)).map((row) => row._id));
+    parked = statusIds.filter((id) => now.has(id));
+    return parked;
+  } } });
+  const moved = parked && statusIds.filter((id) => !parked.includes(id));
+  const data = { moved: moved?.length ?? null, statusIdsAttempted: statusIds, statusIdsMoved: moved, statusIdsStillParked: parked, partialProgress };
+  if (result.answer === 'saved') {
+    return ok({ ...data, statusIds, verified: true, answer: 'saved', writeAnswer: result.writeAnswer, writeNote: result.writeNote });
+  }
+  const next = { tool: 'get_contacts_at_step', args: { locationId: args.locationId, workflowId: args.workflowId, stepId: args.stepId } };
   const contactIds = [...new Set(rows.map((row) => row.contactId).filter(Boolean))];
-  return withFailureData(
-    fail(
-      failure.code,
-      failure.detail,
-      `URGENT: the fast-forward outcome is ambiguous after attempting status IDs [${statusIds.join(', ')}] for contact enrollments [${contactIds.join(', ')}]. Inspect the parked roster and runtime logs before retrying; the next workflow actions may already have fired.`,
-    ),
-    data,
-  );
+  const failure = readBackFailure({ ...result, answer: 'unclear', why: result.error ? result.why : 'HighLevel gave no clear answer, and it can still move them' },
+    { what: 'the move', next, seen: moved ? `${moved.length} of ${statusIds.length} have left the step, ${parked.length} still stand at it.` : '' });
+  return withFailureData(fail(failure.code, failure.detail,
+    `${failure.remediation} The next steps may have run already and can have sent messages: read the runtime logs of the status IDs [${statusIds.join(', ')}], contacts [${contactIds.join(', ')}].`),
+  { ...data, ...readBackData({ ...result, answer: 'unclear' }, next) });
 }
 
 function canonicalize(value) {
@@ -8230,7 +8244,8 @@ export const TOOLS = [
       const readOne = async (id) => {
         let r;
         try { r = await getWorkflow(gw, args.locationId, id); } catch { r = { ok: false, status: null }; }
-        return { workflowId: id, name: r.ok ? (r.json?.name ?? null) : null, status: r.ok ? (r.json?.status ?? null) : null, known: r.ok, found: r.ok || r.status !== 404 };
+        const status = r.ok && typeof r.json?.status === 'string' ? r.json.status : null;   // a 200 without a status is a failed read
+        return { workflowId: id, name: r.ok ? (r.json?.name ?? null) : null, status, known: status !== null, found: r.ok || r.status !== 404 };
       };
       const before = [];
       for (const id of ids) before.push(await readOne(id));
@@ -8259,11 +8274,11 @@ export const TOOLS = [
       // A workflow is stopped only when its own read worked and says exactly "draft". Everything else is named: the danger
       // here is a workflow that goes on sending messages while the user believes that it is stopped.
       const inFlight = 'What happens to contacts ALREADY in flight is UNPROVEN.';
-      const state = new Map(before.filter((w) => w.found && w.status !== 'draft').map((w) => [w.workflowId, w]));
+      const state = new Map(before.filter((w) => w.status !== 'draft').map((w) => [w.workflowId, w]));
       const notStopped = () => [...state.values()].filter((w) => w.status !== 'draft');
       const report = (response) => {
         const row = (w) => ({ workflowId: w.workflowId, name: w.name ?? before.find((b) => b.workflowId === w.workflowId).name, status: w.status,
-          proven: w.status === 'draft' ? 'stopped' : w.status === 'published' ? 'still live' : 'not known' });
+          proven: w.status === 'draft' ? 'stopped' : w.status === 'published' ? 'still live' : w.found ? 'not known' : 'no workflow with this id' });
         const rows = [...state.values()].map(row);
         const live = rows.filter((w) => w.proven === 'still live');
         return { live, open: rows.filter((w) => w.proven !== 'stopped'), data: { locationId: args.locationId, workflows: rows, stoodDown: rows.filter((w) => w.proven === 'stopped').map((w) => w.workflowId),
@@ -8277,11 +8292,13 @@ export const TOOLS = [
         const counts = `${data.stoodDown.length} of ${data.workflows.length} are proven stopped.`;
         const failure = live.length
           ? fail(CODES.VERIFY_FAILED, `${live.length} of ${data.workflows.length} are STILL PUBLISHED after the write. ${counts} ${said(open)}.`, `These are live and enrolling. Read: ${readCall(next())}. Then stand them down again, or in the UI now.`)
+          : open.every((w) => w.proven === 'no workflow with this id')
+            ? fail(CODES.VERIFY_UNCLEAR, `Not every id is a workflow of this location, so nothing says that the workflow you mean is stopped. ${counts} ${said(open)}.`, `Find the right id: ${readCall({ tool: 'list_workflows', args: { locationId: args.locationId, status: 'published' } })}. Then call again with it.`)
           : fail(CODES.VERIFY_UNCLEAR, `It is not proven that every workflow is stopped. ${counts} ${said(open)}.`, `They can still send messages. Read first: ${readCall(next())}. Do not send the write again before it, and do not tell the user that they are stopped.`);
         return withFailureData(failure, { ...data, answer: live.length ? 'not-saved' : 'unclear', ...(live.length ? {} : { nextRead: next() }), ...extra });
       };
       if (published.length === 0) {
-        if (unread.length) return notProven(undefined, { note: 'No write was sent: no workflow of this call was read as published.' });
+        if (unread.length || missing.length) return notProven(undefined, { note: 'No write was sent: no workflow of this call was read as published.' });
         return { ok: true, data: { locationId: args.locationId, changed: [], note: 'Nothing was published; no write sent.' } };
       }
 
@@ -8297,9 +8314,10 @@ export const TOOLS = [
 
       // The bulk call answers "Processed N workflows: N successful". That is the service counting
       // its own work, not evidence the status moved — so every id is re-read, also after a 503.
+      const pending = () => notStopped().filter((w) => w.found);
       await readBack({ ...readBackWaits(deps)(), saved: (open) => open.length === 0, read: async () => {
-        for (const w of notStopped()) state.set(w.workflowId, await readOne(w.workflowId));
-        return notStopped().map((w) => [w.workflowId, w.status]);
+        for (const w of pending()) state.set(w.workflowId, await readOne(w.workflowId));
+        return pending().map((w) => [w.workflowId, w.status]);
       } });
       const answered = write.value?.ok ? {} : { writeAnswer: write.value?.status ?? 'no answer' };
       if (notStopped().length) return notProven(write.value?.json, answered);
@@ -10432,26 +10450,21 @@ export const TOOLS = [
       const requeueCall = await safeGatewayCall(
         () => ff.moveToNextStep(args.workflowId, args.stepId, statusIds),
       );
-      if (requeueCall.threw) {
-        if (requeueCall.error?.gatewayResponse) {
-          return withFailureData(requeueCall.failure, {
-            moved: 0,
-            statusIds: [],
-            statusIdsAttempted: statusIds,
-            statusIdsMoved: [],
-            partialProgress,
-            note: 'The requeue POST received a known upstream rejection and did not acknowledge a move.',
-          });
-        }
+      const refused = requeueCall.error?.gatewayResponse;
+      const answered = refused ? { value: refused, threw: false, error: null } : requeueCall;
+      if (isUncertainWrite(answered)) {
         partialProgress.write.ambiguous = true;
-        return fastForwardAmbiguousFailure(requeueCall.failure, {
-          moved: null,
-          statusIds: null,
+        return settleUnclearMove({ ff, args, write: answered, rows: selectedRows, waits: readBackWaits(deps), partialProgress });
+      }
+      if (requeueCall.threw) {
+        return withFailureData(requeueCall.failure, {
+          moved: 0,
+          statusIds: [],
           statusIdsAttempted: statusIds,
-          statusIdsMoved: null,
+          statusIdsMoved: [],
           partialProgress,
-          note: 'The requeue POST was attempted but not acknowledged; its outcome is ambiguous.',
-        }, selectedRows);
+          note: 'HighLevel refused the move; nobody was moved.',
+        });
       }
       partialProgress.write.acknowledged = true;
       // bl-314: `moved` used to be statusIds.length — what GHL ACCEPTED. It is now what a separate read shows has LEFT

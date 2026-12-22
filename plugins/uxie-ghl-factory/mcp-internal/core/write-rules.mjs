@@ -152,9 +152,9 @@ export const WRITE_RULES = {
   pin_webhook_sample: { next: raw((a) => `/hooks/inbound-webhook-request/reference/${e(a.triggerId)}?locationId=${e(a.locationId)}`),
     noRead: { 'POST /hooks/{loc}/webhook-trigger/{triggerId}': 'the hook starts the workflow for this sample, and the pin comes after it',
       'PUT /hooks/inbound-webhook-request/set-as-reference/{requestId}': 'the tool reads the pinned sample only after an accepted pin' } },
-  fast_forward_contacts: { leaveAlone: 'it already answers "ambiguous", with the enrolments and the read to do: the next steps may have run' },
+  fast_forward_contacts: { next: at('get_contacts_at_step', 'workflowId', 'stepId'), inTool: true },
   declare_ab_test_winner: { next: at('get_ab_test_stats', 'workflowId', 'stepId'), noRead: 'the tool has no read of the winner' },
-  test_custom_code: { leaveAlone: 'it runs the code once and stores nothing' },
+  test_custom_code: { next: null, noRead: 'the code may have run, and no read shows it. It can call other systems, so a second run can act twice' },
   get_account_workflow_overview: { leaveAlone: 'its POST counts trigger logs: a read' },
 
   // ---- courses ----

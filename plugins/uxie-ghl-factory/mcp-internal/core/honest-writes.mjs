@@ -9,7 +9,7 @@
 //   3. No rule names a read: unclear, with the read to do.
 // Nothing here ever sends a write a second time.
 import { ok } from './errors.mjs';
-import { afterUncertainWrite, holds, isUncertainWrite, leftBehind, readBackData, readBackFailure, readBackWaits, readCall, readFailed, sameValue, wasJudged } from './read-back.mjs';
+import { afterUncertainWrite, holds, isBlank, isUncertainWrite, leftBehind, readBackData, readBackFailure, readBackWaits, readCall, readFailed, sameValue, wasJudged } from './read-back.mjs';
 
 // ---- the kinds of rule ----
 
@@ -81,6 +81,12 @@ const canSee = (value, body) => {
   return wants(body).every(([k]) => keys.has(k));
 };
 
+/** Is the list that held the object `id` in `earlier` still a list in `fresh`? Only such a list proves that the object is gone. */
+const listIsThere = (earlier, fresh, id) => {
+  if (Array.isArray(earlier)) return Array.isArray(fresh) && (earlier.some((row) => idOf(row) === id) || earlier.some((row, i) => listIsThere(row, fresh[i], id)));
+  return isObject(earlier) && isObject(fresh) && Object.keys(earlier).some((key) => listIsThere(earlier[key], fresh[key], id));
+};
+
 /**
  * A CHANGE or a delete. The tool itself reads the object before the write; the same read is done again after it.
  *   on      the write, as 'METHOD /path/{id}'.
@@ -118,6 +124,7 @@ export function changed({ on, again, path, start, saved, part, seesAll = Boolean
         const r = await ctx.call('GET', earlier.path, undefined, earlier.options);
         const gone = isDelete && byId && (r?.status === 404 || r?.status === 410);
         if (!r?.ok && !gone) throw readFailed(r);
+        if (isDelete && !gone && held !== null && !byId && !listIsThere(earlier.json, r.json, ids[0])) throw new Error('the list answered without rows');
         last = gone ? null : partOf(r.json) ?? null;
         return last;
       },
@@ -169,7 +176,7 @@ function watchWrites({ rule, args, deps, isRead }) {
     if (verb === 'GET') {
       readError = 'no answer';
       const r = await run();
-      readError = r?.ok ? null : `HTTP ${r?.status ?? 'without a status'}`;
+      readError = !r?.ok ? `HTTP ${r?.status ?? 'without a status'}` : isBlank(r.json) ? 'an empty answer' : null;
       if (r?.ok) seen.push({ path, options, json: r.json });
       return r;
     }

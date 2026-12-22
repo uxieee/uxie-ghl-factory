@@ -1,7 +1,7 @@
 // The read-back of edit_funnel. Each op has its own check: it reads the funnel and says ok, or what is wrong. This file
 // runs that check again and again (read-back.mjs) and compares what it reads with the same reads from before the write.
 import { ok } from './errors.mjs';
-import { afterUncertainWrite, readBack, readBackData, readBackFailure } from './read-back.mjs';
+import { afterUncertainWrite, isBlank, readBack, readBackData, readBackFailure } from './read-back.mjs';
 
 /**
  * A gateway that keeps the answer to each GET in `kept` (path → answer). `serve`: answers that are known already, given
@@ -21,8 +21,15 @@ export function recordReads(gw, { kept = new Map(), serve = null } = {}) {
   } });
 }
 
-// "Not there" (404, and 400 for a deleted funnel) is an answer; anything else that is not 2xx is a read that failed.
-const failedRead = (kept) => [...kept.values()].find((r) => !r?.ok && r?.status !== 404 && r?.status !== 400);
+// What a read must hold to say anything: "not there any more" is proven by a list without the row, never by an answer without a list.
+const listIn = (...keys) => (j) => Array.isArray(j) || keys.some((k) => Array.isArray(j?.[k]));
+const READS = [['/funnels/funnel/fetch/', (j) => Boolean((j?.data ?? j)?._id ?? (j?.data ?? j)?.id)], ['/funnels/funnel/headers', listIn('securityHeaders')], ['/funnels/lookup/list', listIn('data')],
+  ['/funnels/page/list', listIn('data')], ['/funnels/event', listIn('events')], ['/funnels/order-form/products', listIn('products')], ['/funnels/funnel/list', listIn('funnels', 'data')]];
+const isReadable = (path, json) => { const rule = READS.find(([start]) => path.startsWith(start)); return rule ? rule[1](json) : !isBlank(json); };
+/** Two refusals are answers: a deleted funnel (400 or 404 to its own id), and a funnel that has no cookie banner yet (404). */
+const isAnswer = (op, path, r) => (r?.ok ? isReadable(path, r.json) : (op === 'delete-funnel' && path.startsWith('/funnels/funnel/fetch/') && (r?.status === 400 || r?.status === 404))
+  || (r?.status === 404 && path.startsWith('/funnels/funnel/cookie-consent')));
+const failedRead = (kept, op) => [...kept].find(([path, r]) => !isAnswer(op, path, r))?.[1];
 const withoutTrace = ({ status, json }) => ({ status, json: json && typeof json === 'object' && !Array.isArray(json) ? { ...json, traceId: undefined } : json });
 const valueOf = (kept) => Object.fromEntries([...kept].map(([path, r]) => [path, withoutTrace(r)]));
 
@@ -47,15 +54,15 @@ export function funnelReadBack({ gw, args, check, planned, waits }) {
   const options = () => ({ before: earlier, saved: () => last?.ok === true, read: async () => {
     const kept = new Map();
     last = await check(recordReads(gw, { kept }));
-    const failed = failedRead(kept);
+    const failed = failedRead(kept, args.op);
     // Also when the check says ok: a list that could not be read is empty, and "it is not there any more" would follow.
-    if (failed) { last = null; throw new Error(failed.status ? `HTTP ${failed.status}` : 'no answer'); }
+    if (failed) { last = null; throw new Error(failed.ok ? 'an answer without the list' : failed.status ? `HTTP ${failed.status}` : 'no answer'); }
     return valueOf(kept);
   } });
   return {
     before: async () => {
       const kept = new Map();
-      try { await check(recordReads(gw, { kept, serve: planned })); if (!failedRead(kept)) earlier = valueOf(kept); } catch { earlier = undefined; }
+      try { await check(recordReads(gw, { kept, serve: planned })); if (!failedRead(kept, args.op)) earlier = valueOf(kept); } catch { earlier = undefined; }
     },
     /** write: a write without a clear answer; left out for an accepted one. → { ok, landed } or { failure }. */
     settle: async (write) => {
