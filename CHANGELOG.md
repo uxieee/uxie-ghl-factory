@@ -31,7 +31,17 @@ commit bodies carry the detail.
   HighLevel marks every public custom value command as deprecated without naming a replacement; they still work, and the ledger says so.
 - `create-ghl-workflow` finds a contact id with `contacts__search-contacts-advanced`; `contacts__get-contacts` is deprecated.
 
+- **Every tool that writes now gives one of three answers: saved, not saved, or unclear** (bl-1089, bl-1541, bl-1556, bl-1559). After a
+  503 or a lost connection the tool reads first and never sends again by itself. `VERIFY_FAILED` means the old state is still there;
+  `VERIFY_UNCLEAR` names the exact read to do before the call is sent again. "ok" now needs a proof: a save that a separate read does
+  not show, an unpublish that cannot be read back, or a delete whose list cannot be read is no longer ok. `unpublish_workflows`
+  answers for each workflow. An edit that gives every step a new id but keeps the same targets is saved, not failed.
+  A few tools have no read that settles it and always say unclear after a 5xx: `raw_request`, snapshots, and most course writes.
+
 ### Fixed
+- **Invoice tools refuse the invoice of another sub-account** (bl-1551). `get_invoice_share_url` and `get_payment_mode` read the invoice
+  first and go on only when it names this sub-account. An agency login can reach the invoices of every sub-account.
+- `build_funnel_page` with `publish: true` publishes the version of its own save, never an older one or somebody else's.
 - **A delete in a workflow removes only what it names** (bl-1570). `deleteContainer` on an ordinary step deleted that step and
   everything after it; on an if/else inside a loop it also deleted the steps after the loop. All edits now share one rule for where
   a loop or a branch ends, and a separate check refuses an edit that would remove, cut off or move a step it does not name

@@ -21,7 +21,7 @@ const realSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * What HighLevel puts into an ANSWER and does not store: it is new on each read, also when nothing was written.
  * Only a name that evidence shows is in this list. Proven live on 2026-12-23 (t11b, t09p: each read twice, no write between):
  * `traceId` is the only field that differs, in page data, funnel, form, pipeline, custom value, agent and calendar reads;
- * nothing differs in the page record, the version list and the workflow list. The captures in knowledge/sniffs say the same:
+ * nothing differs in the page record, the version list and the workflow list. Our own captures say the same:
  * of 4,154 pairs of reads of one address, `traceId` is the whole difference in 1,549. The one `traceId` that is stored stands in
  * createdBy and lastUpdatedBy, next to the time of that write, so nothing is hidden. dateUpdated, updatedAt and version are
  * not noise: they move only with a write.

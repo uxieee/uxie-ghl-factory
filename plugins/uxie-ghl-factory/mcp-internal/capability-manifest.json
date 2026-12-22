@@ -3806,6 +3806,12 @@
   {
     "tool": "get_invoice_share_url",
     "method": "GET",
+    "path": "/invoices/{id}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_invoice_share_url",
+    "method": "GET",
     "path": "/invoices/gen-url",
     "origin": "https://backend.leadconnectorhq.com"
   },
