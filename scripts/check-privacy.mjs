@@ -23,8 +23,10 @@ const staged = process.argv.includes('--staged');
 // before committing — a new SKILL.md reported "clean (585 files scanned)" on 2026-09-08 without
 // being among them. The --staged path still caught it on the way in, so this was a hole in
 // `npm test`, not an open door; the knowledge copy has scanned this way since 2026-08-22.
+// Staged mode lists everything the commit adds or changes. --no-renames makes a renamed or copied file an added one, whatever
+// diff.renames says; with rename detection on, the old ACM filter left a renamed file out. Only deletions are not listed.
 const listCmd = staged
-  ? ['diff', '--cached', '--name-only', '--diff-filter=ACM', '-z']
+  ? ['diff', '--cached', '--name-only', '--no-renames', '--diff-filter=d', '-z']
   : ['ls-files', '-z', '--cached', '--others', '--exclude-standard'];
 // Generated build artifacts are NOT scanned: they are bundled third-party code (minified
 // deps carry arbitrary long numeric constants — e.g. int64/uint64 bounds — that trip the
@@ -35,10 +37,14 @@ const listCmd = staged
 // the Int64 min/max constants inside vendored SDK code, reported as account ids.
 // The bundles are excluded because they are generated; their INPUTS are scanned as source.
 const SKIP_PATHS = [/(^|\/)mcp-internal\/dist\//];
-const files = execFileSync('git', listCmd, { encoding: 'utf8' })
-  .split('\0')
-  .filter(Boolean)
-  .filter((f) => !SKIP_PATHS.some((re) => re.test(f)));
+const listed = execFileSync('git', listCmd, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split('\0').filter(Boolean);
+const files = listed.filter((f) => !SKIP_PATHS.some((re) => re.test(f)));
+
+// Staged mode judges the text that the commit will hold (the index), not the working copy: the two differ after an edit that
+// was not added. Throws when the text cannot be read.
+const readText = (file) => (staged
+  ? execFileSync('git', ['cat-file', 'blob', `:0:${file}`], { encoding: 'utf8', maxBuffer: Infinity, stdio: ['ignore', 'pipe', 'ignore'] })
+  : readFileSync(file, 'utf8'));
 
 // Substrings that are FINE — placeholders, reserved domains, our own identifiers.
 const ALLOW = [
@@ -309,9 +315,64 @@ if (process.env.PRIVACY_PRIVATE_DENY_FILE || knowledgeFound) {
   privateDenyNote = `${hashes.length} entries`;
 }
 
+// The same text with URL escapes, HTML entities and string escapes undone, so "Acme%20Widgets" and "Acme&nbsp;Widgets" read as two
+// words. norm() turns every character that is not a letter or a digit into a space, so only ASCII has to come back exactly.
+// Repeated, for text that is escaped twice (%2520, &amp;nbsp;).
+function unescaped(text) {
+  for (let i = 0; i < 3 && /[%&\\]/.test(text); i++) {
+    const next = text
+      .replace(/%([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+      .replace(/&(?:#x0*([0-9a-f]{1,4})|#0*(\d{1,5})|([a-z][a-z0-9]*));/gi, (_, h, d, name) => (name ? (name.toLowerCase() === 'amp' ? '&' : ' ') : String.fromCharCode(h ? parseInt(h, 16) : Number(d))))
+      .replace(/\\(?:u([0-9a-f]{4})|x([0-9a-f]{2})|[nrtfv])/gi, (_, u, x) => (u || x ? String.fromCharCode(parseInt(u ?? x, 16)) : ' '));
+    if (next === text) break;
+    text = next;
+  }
+  return text;
+}
+
+// A name in the text as it is written, or in the text with its escapes undone.
+function nameHits(text) {
+  const plain = unescaped(text);
+  return plain === text ? gramHits(text) : [...gramHits(text), ...gramHits(plain)];
+}
+
+// A name that starts on one line and ends on a later one: the last two words before a line break with the first two after it.
+// A line without words ends the run, so two paragraphs never join. Gives the index of the line where the name starts.
+function splitNameHits(lines) {
+  const found = [];
+  let tail = [];
+  lines.forEach((line, i) => {
+    const words = norm(unescaped(line)).split(' ').filter(Boolean);
+    const at = (w) => ({ w, i });
+    const span = [...tail, ...words.slice(0, 2).map(at)];
+    for (let s = 0; s < tail.length; s++) {
+      for (let e = tail.length + 1; e <= Math.min(span.length, s + 3); e++) {
+        const gram = span.slice(s, e).map((x) => x.w);
+        if (NAME_HASHES.has(sha(gram.join(' '))) || NAME_HASHES.has(sha(gram.join('')))) found.push(span[s].i);
+      }
+    }
+    tail = words.length ? [...tail, ...words.slice(-2).map(at)].slice(-2) : [];
+  });
+  return found;
+}
+
+// A path as a message may print it. Each folder or file name that takes part in a listed name is masked; a short extension stays.
+function shownPath(path) {
+  const parts = path.split('/');
+  const hidden = new Set();
+  for (let n = 1; n <= 3; n++) {
+    for (let i = 0; i + n <= parts.length; i++) {
+      const span = Array.from({ length: n }, (_, k) => i + k);
+      if (!span.some((k) => hidden.has(k)) && nameHits(parts.slice(i, i + n).join('/')).length) span.forEach((k) => hidden.add(k));
+    }
+  }
+  const out = parts.map((p, i) => (hidden.has(i) ? `***${p.match(/\.[A-Za-z0-9]{1,4}$/)?.[0] ?? ''}` : p)).join('/');
+  return nameHits(out).length ? '(path not printed)' : out;
+}
+
 // Build 1..3-word n-grams from a line and hash each, plus the de-spaced join so a
 // run-together form ("acmewidgets") is caught alongside the spaced one.
-function nameHits(line) {
+function gramHits(line) {
   const words = norm(line).split(' ').filter(Boolean);
   const found = [];
   // rel-10 (fix 2): a listed ID is matched as a WHOLE token too. A UUID normalises to five words, which the 1-3 word
@@ -395,9 +456,15 @@ const allowed = (s) => ALLOW.some((a) => s.includes(a));
 const hits = [];
 const idCands = new Map();   // token -> [{file,line}] for random-looking ids (the cross-check below)
 
+// The path of every listed file, binary and generated ones included.
+for (const file of listed) if (nameHits(file).length) hits.push({ file, kind: 'client name in the path' });
+
 for (const file of files) {
   let text;
-  try { text = readFileSync(file, 'utf8'); } catch { continue; }   // binary / deleted
+  try { text = readText(file); } catch {
+    if (staged) hits.push({ file, kind: 'staged text could not be read' });
+    continue;   // plain mode: deleted from the working copy
+  }
   if (text.includes('\0')) continue;
   const lines = text.split('\n');
   lines.forEach((line, i) => {
@@ -417,6 +484,7 @@ for (const file of files) {
       hits.push({ file, line: i + 1, kind: 'client name', value: n });
     }
   });
+  for (const i of new Set(splitNameHits(lines))) hits.push({ file, line: i + 1, kind: 'client name', value: '(split over lines)' });
 }
 
 console.log(`private deny list: ${privateDenyNote}`);
@@ -434,8 +502,8 @@ if (!hits.length) {
   process.exit(0);
 }
 console.error(`\nprivacy check FAILED — ${hits.length} potential leak(s):\n`);
-// Masked (rel-10b): a refusal names the file, the line and the kind of rule, never the matched value.
-for (const h of hits.slice(0, 40)) console.error(`  ${h.file}:${h.line}  [${h.kind}]`);
+// Masked (rel-10b): a refusal names the file, the line and the kind of rule, never the matched value. A name in the path is masked.
+for (const h of hits.slice(0, 40)) console.error(`  ${shownPath(h.file)}${h.line ? `:${h.line}` : ''}  [${h.kind}]`);
 if (hits.length > 40) console.error(`  … and ${hits.length - 40} more`);
 console.error(`\nThis repo is PUBLIC and is built from live account harvests.`);
 console.error(`Replace with a placeholder, or add a documented exception to ALLOW in ${'scripts/check-privacy.mjs'}.\n`);
