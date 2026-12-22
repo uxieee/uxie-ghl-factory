@@ -60,8 +60,18 @@ function editGateway({
   // [(method, path) => boolean, response] pairs answered before the built-in routes, for reads a
   // test needs to shape (the sending domain, a webhook's mapped sample).
   extraRoutes = [],
+  // A write that HighLevel answers with a 503: { step|tag|trigger: 'saved' | 'unsaved' }.
+  answers503 = {},
+  // After the step PUT / after a trigger write: this many reads still show the state from before.
+  staleWorkflowReads = 0, staleTriggerReads = 0,
+  // After the step PUT every workflow read fails.
+  failReadsAfterPut = false,
+  // What another person saves at the moment of our PUT: (current) => the document that is then stored.
+  otherSave = null,
 } = {}) {
   const calls = [];
+  const reply503 = { status: 503, ok: false, json: { message: 'upstream connect error or disconnect/reset before headers' } };
+  let old = null; let oldTriggers = null; let putSeen = false;
   let current = structuredClone(initial);
   let currentTriggers = structuredClone(triggers);
   let workflowGets = 0;
@@ -87,7 +97,9 @@ function editGateway({
         return { status: 200, ok: true, json: { tags: existingTags.map((name) => ({ name })) } };
       }
       if (method === 'POST' && path === '/locations/LOC/tags') {
+        if (answers503.tag === 'unsaved') return reply503;
         existingTags.push(body.name);
+        if (answers503.tag === 'saved') return reply503;
         if (throwAfterTagCreate) throw new Error('transport lost after tag create applied');
         return { status: 201, ok: true, json: { id: `tag-${existingTags.length}`, name: body.name } };
       }
@@ -96,9 +108,12 @@ function editGateway({
         if (throwingTriggerGets.delete(triggerGets)) {
           throw new Error(`trigger GET ${triggerGets} transport failed`);
         }
+        if (oldTriggers && staleTriggerReads-- > 0) return { status: 200, ok: true, json: { triggers: structuredClone(oldTriggers) } };
         return { status: 200, ok: true, json: { triggers: structuredClone(currentTriggers) } };
       }
+      if (path.startsWith('/workflow/LOC/trigger') && method !== 'GET') oldTriggers ??= structuredClone(currentTriggers);
       if (path === '/workflow/LOC/trigger' && method === 'POST') {
+        if (answers503.trigger === 'unsaved') return reply503;
         const index = triggerPosts++;
         const responseId = triggerPostResponseIds === undefined
           ? 'tr-new'
@@ -116,6 +131,7 @@ function editGateway({
             ...toReadShape(body), id: persistedId, _id: persistedId, active: body.status !== 'draft',
           });
         }
+        if (answers503.trigger === 'saved') return reply503;
         if (throwAfterTriggerPost) throw new Error('transport lost after trigger POST applied');
         return { status: 201, ok: true, json: responseId ? { id: responseId } : {} };
       }
@@ -158,11 +174,17 @@ function editGateway({
         if (throwingWorkflowGets.delete(workflowGets)) {
           throw new Error(`workflow GET ${workflowGets} transport failed`);
         }
+        if (putSeen && failReadsAfterPut) return { status: 503, ok: false, json: {} };
+        if (putSeen && staleWorkflowReads-- > 0) return { status: 200, ok: true, json: structuredClone(old) };
         return { status: 200, ok: true, json: structuredClone(current) };
       }
       if (path === '/workflow/LOC/WID' && method === 'PUT') {
+        putSeen = true; old = structuredClone(current);
+        if (otherSave) { current = otherSave(structuredClone(current)); return reply503; }
+        if (answers503.step === 'unsaved') return reply503;
         current = { ...structuredClone(persistTransform(structuredClone(body))), version: current.version + 1 };
         if (body.oldTriggers) currentTriggers = body.oldTriggers.map((trigger) => ({ ...trigger }));
+        if (answers503.step === 'saved') return reply503;
         if (throwAfterStepCommit && !body.oldTriggers) {
           throw new Error('transport lost after step PUT applied');
         }
@@ -179,7 +201,7 @@ function editGateway({
   return { gw, calls, current: () => current, currentTriggers: () => currentTriggers };
 }
 
-const deps = (gw) => ({ state: { tokenFile: '/fixture/token.txt' }, makeGw: () => gw });
+const deps = (gw) => ({ state: { tokenFile: '/fixture/token.txt' }, makeGw: () => gw, sleep: async () => {} });
 
 test('edit_workflow registers through a real McpServer with a permissive ops schema', async () => {
   assert.ok(editTool(), 'edit_workflow must exist');
@@ -418,7 +440,7 @@ test('acknowledged trigger add, modify, and delete each fail closed when the cha
     }, deps(gw));
 
     assert.equal(result.ok, false, scenario.label);
-    assert.equal(result.code, 'ENGINE_ABORT', scenario.label);
+    assert.equal(result.code, 'VERIFY_FAILED', scenario.label);
     assert.equal(result.data.requiresPublish, false, scenario.label);
     assert.equal(result.data.publishInstruction, null, scenario.label);
     assert.equal(result.data.partialProgress.failurePhase, 'trigger_round_trip_verify', scenario.label);
@@ -429,7 +451,7 @@ test('acknowledged trigger add, modify, and delete each fail closed when the cha
     assert.equal(result.data.partialProgress.verification.triggers.checks[0].persisted, false);
     assert.equal(calls.filter(({ method, path }) => (
       method === 'GET' && path === '/workflow/LOC/trigger?workflowId=WID'
-    )).length, 2, `${scenario.label} must re-list after the acknowledged write`);
+    )).length, 1 + 5, `${scenario.label} must re-list, up to 5 times, after the acknowledged write`);
   }
 });
 
@@ -681,7 +703,7 @@ test('empty acknowledged add cannot use an unchanged pre-existing identical trig
   }, deps(gw));
 
   assert.equal(result.ok, false);
-  assert.equal(result.code, 'ENGINE_ABORT');
+  assert.equal(result.code, 'VERIFY_FAILED');
   assert.equal(result.data.requiresPublish, false);
   assert.equal(result.data.publishInstruction, null);
   assert.equal(result.data.partialProgress.failurePhase, 'trigger_round_trip_verify');
@@ -699,7 +721,7 @@ test('two identical acknowledged adds cannot reuse one newly observed fallback c
   }, deps(gw));
 
   assert.equal(result.ok, false);
-  assert.equal(result.code, 'ENGINE_ABORT');
+  assert.equal(result.code, 'VERIFY_UNCLEAR', 'one of the two is there: sending the call again would add it twice');
   assert.equal(result.data.requiresPublish, false);
   assert.equal(result.data.publishInstruction, null);
   assert.deepEqual(
@@ -937,7 +959,7 @@ test('round-trip verification fails when GHL ignores a nested modifyStep value',
   }, deps(gw));
 
   assert.equal(result.ok, false);
-  assert.equal(result.code, 'ENGINE_ABORT');
+  assert.equal(result.code, 'VERIFY_UNCLEAR');
   assert.equal(result.data.verify.roundTrip, false);
   assert.ok(result.data.verify.valueMismatches.some(({ id, path }) => (
     id === 's1' && path === 'attributes.tags[0]'
@@ -960,14 +982,14 @@ test('round-trip verification fails when GHL drops advanceCanvasMeta.isDisabled'
   }, deps(gw));
 
   assert.equal(result.ok, false);
-  assert.equal(result.code, 'ENGINE_ABORT');
+  assert.equal(result.code, 'VERIFY_UNCLEAR');
   assert.equal(result.data.verify.roundTrip, false);
   assert.ok(result.data.verify.valueMismatches.some(({ id, path, expected }) => (
     id === 's1' && path === 'advanceCanvasMeta' && expected.isDisabled === true
   )));
 });
 
-test('tag, step, and trigger transport throws all return urgent per-write ambiguity metadata', async () => {
+test('tag, step, and trigger transport throws whose read fails too are all unclear, with per-write ambiguity metadata', async () => {
   const scenarios = [
     {
       phase: 'tag_create',
@@ -1000,9 +1022,15 @@ test('tag, step, and trigger transport throws all return urgent per-write ambigu
 
   for (const scenario of scenarios) {
     const { gw } = scenario.gateway();
+    const inner = gw.call; let lost = false;
+    gw.call = async (...args) => {
+      if (lost && args[0] === 'GET') return { status: 503, ok: false, json: {} };
+      try { return await inner(...args); } catch (e) { lost = true; throw e; }
+    };
     const result = await editTool().handler(scenario.request, deps(gw));
     assert.equal(result.ok, false, scenario.phase);
-    assert.match(result.remediation, /URGENT/i, scenario.phase);
+    assert.equal(result.code, 'VERIFY_UNCLEAR', scenario.phase);
+    assert.match(result.remediation, /Read first: .* Do not send the write again before it/, scenario.phase);
     assert.equal(result.data.partialProgress.failurePhase, scenario.phase);
     const outcome = result.data.partialProgress.writes.find(({ phase }) => phase === scenario.phase);
     assert.equal(outcome.attempted, true, scenario.phase);
@@ -1130,7 +1158,7 @@ test('D-67: a modifyTrigger whose PUT the server silently dropped fails verifica
     ops: [{ op: 'modifyTrigger', triggerId: 'tr-old', trigger: { name: 'Renamed' } }],
   }, deps(gw));
   assert.equal(result.ok, false);
-  assert.equal(result.code, 'ENGINE_ABORT');
+  assert.equal(result.code, 'VERIFY_FAILED');
   const check = result.data.partialProgress.verification.triggers.checks[0];
   assert.equal(check.persisted, false);
   assert.deepEqual(check.requested, { name: 'Renamed' });
@@ -1390,7 +1418,7 @@ test('CONTROL: a replaceTag PUT the server acknowledges but does not apply is st
   });
   const result = await editTool().handler({ locationId: 'LOC', workflowId: 'WID', confirm: true, ops: [tagFix] }, deps(gw));
   assert.equal(result.ok, false);
-  assert.equal(result.code, 'ENGINE_ABORT');
+  assert.equal(result.code, 'VERIFY_FAILED');
 });
 
 // bl-916 (w9-w5): a modifyTrigger that names a MIXED-CASE tag row does not fire on GHL (the stored row keeps its case and the
@@ -1411,4 +1439,116 @@ test('bl-916: modifyTrigger to a mixed-case tag is refused before any write, wit
   assert.equal(result.ok, false, 'a mixed-case tag row must be refused, not written');
   assert.equal(triggerWrites.length, 0, 'the refusal must come before the trigger PUT: a refused edit must not land a partial change');
   assert.match(JSON.stringify(result), /TRIGGER_TAG_CASE/, 'the refusal must name the rule so the caller can fix the case');
+});
+
+// ── three honest answers (core/read-back.mjs) ────────────────────────────────────────────────────────────────────
+// A 503 or a lost connection is not a failure: a separate read decides, and no write is ever sent twice.
+const renameHead = { op: 'renameStep', stepId: 's1', name: 'Head 2' };
+const appendTag = { op: 'appendStep', step: { type: 'add_contact_tag', name: 'Add VIP', attributes: { tags: ['vip'] } } };
+const addVip = { op: 'addTrigger', trigger: { type: 'contact_tag', name: 'Added', filters: [] } };
+const edit = (gw, ops, extra = {}) => editTool().handler({ locationId: 'LOC', workflowId: 'WID', confirm: true, ops, ...extra }, deps(gw));
+const sent = (calls, method, path) => calls.filter((c) => c.method === method && c.path === path).length;
+const assertUnclear = (r) => {
+  assert.equal(r.ok, false); assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r).slice(0, 400)); assert.equal(r.data.answer, 'unclear');
+  assert.match(r.remediation, /get_workflow_digest \{"locationId":"LOC","workflowId":"WID"\}/);
+  assert.match(r.remediation, /Do not send the write again before it/);
+  assert.deepEqual(r.data.nextRead, { tool: 'get_workflow_digest', args: { locationId: 'LOC', workflowId: 'WID' } });
+};
+
+test('bl-1556: the step PUT answers 503 and the version did not move → VERIFY_FAILED, the same call may be sent again', async () => {
+  const { gw, calls } = editGateway({ answers503: { step: 'unsaved' } });
+  const r = await edit(gw, [renameHead]);
+  assert.equal(r.ok, false); assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r).slice(0, 400)); assert.equal(r.data.answer, 'not-saved');
+  assert.match(r.remediation, /send the same call again/); assert.doesNotMatch(r.remediation, /URGENT/);
+  assert.equal(r.data.partialProgress.failurePhase, 'step_commit');
+  assert.equal(sent(calls, 'PUT', '/workflow/LOC/WID'), 1, 'the tool itself never sends it again');
+});
+
+test('the step PUT answers 503 but the edit is stored → ok:true with writeAnswer 503, and the rest of the call still runs', async () => {
+  for (const opts of [{ answers503: { step: 'saved' } }, { throwAfterStepCommit: true }]) {
+    const { gw, calls, currentTriggers } = editGateway(opts);
+    const r = await edit(gw, [renameHead, addVip]);
+    assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.equal(r.data.answer, 'saved');
+    assert.equal(r.data.writeAnswer, opts.answers503 ? 503 : 'no answer'); assert.match(r.data.writeNote, /Do not send it again/);
+    assert.equal(sent(calls, 'PUT', '/workflow/LOC/WID'), 1); assert.equal(currentTriggers().length, 1);
+  }
+});
+
+test('the step PUT gets no answer and the reads fail too → VERIFY_UNCLEAR names the read, and nothing more is sent', async () => {
+  const { gw, calls } = editGateway({ throwAfterStepCommit: true, failReadsAfterPut: true });
+  const r = await edit(gw, [renameHead, addVip]);
+  assertUnclear(r); assert.match(r.detail, /5 of 5 reads failed \(HTTP 503\)/);
+  assert.equal(sent(calls, 'POST', '/workflow/LOC/trigger'), 0, 'no trigger is written on top of an unclear step save');
+});
+
+test('the step PUT answers 503 and another person saved something else → VERIFY_UNCLEAR and shows the version', async () => {
+  const { gw } = editGateway({ otherSave: (doc) => { doc.version += 1; doc.workflowData.templates[1].name = 'Changed by someone'; return doc; } });
+  const r = await edit(gw, [renameHead]);
+  assertUnclear(r); assert.match(r.detail, /version 8/); assert.match(r.detail, /before: 7/);
+});
+
+test('an acknowledged edit whose first reads show the old version → ok:true after a re-read', async () => {
+  const { gw } = editGateway({ staleWorkflowReads: 2 });
+  const r = await edit(gw, [renameHead]);
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 400)); assert.equal(r.data.answer, 'saved'); assert.equal('writeAnswer' in r.data, false);
+  assert.equal(r.data.verify.roundTrip, true);
+});
+
+test('an acknowledged edit that no read ever shows → VERIFY_FAILED', async () => {
+  const { gw } = editGateway({ staleWorkflowReads: 99 });
+  const r = await edit(gw, [renameHead]);
+  assert.equal(r.code, 'VERIFY_FAILED'); assert.equal(r.data.answer, 'not-saved'); assert.equal(r.data.verify.roundTrip, false);
+});
+
+test('one failed verification read is not the end: the next read decides', async () => {
+  const { gw } = editGateway({ failWorkflowGets: [2] });
+  const r = await edit(gw, [renameHead]);
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 400));
+});
+
+test('a new trigger answers 503 but is stored → ok:true, and it is not added twice', async () => {
+  const { gw, calls, currentTriggers } = editGateway({ answers503: { trigger: 'saved' } });
+  const r = await edit(gw, [addVip]);
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.equal(r.data.writeAnswer, 503);
+  assert.equal(currentTriggers().length, 1); assert.equal(sent(calls, 'POST', '/workflow/LOC/trigger'), 1);
+});
+
+test('a new trigger answers 503 and is not stored → VERIFY_FAILED that says the steps are saved and what to send again', async () => {
+  const { gw } = editGateway({ answers503: { trigger: 'unsaved' } });
+  const r = await edit(gw, [renameHead, addVip]);
+  assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r).slice(0, 400)); assert.equal(r.data.partialProgress.failurePhase, 'trigger_write');
+  assert.match(r.remediation, /step .*saved/i); assert.match(r.remediation, /only the trigger/i);
+  assert.equal(r.data.partialProgress.stepCommitted, true);
+});
+
+test('acknowledged trigger writes that the first list does not show yet → ok:true after a re-read', async () => {
+  const { gw } = editGateway({ staleTriggerReads: 2 });
+  const r = await edit(gw, [addVip]);
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 400));
+});
+
+test('a new tag answers 503 but exists → the edit goes on; a tag that does not exist → VERIFY_FAILED before the step save', async () => {
+  const a = editGateway({ answers503: { tag: 'saved' } });
+  const saved = await edit(a.gw, [appendTag]);
+  assert.equal(saved.ok, true, JSON.stringify(saved).slice(0, 400)); assert.equal(sent(a.calls, 'POST', '/locations/LOC/tags'), 1);
+  const b = editGateway({ answers503: { tag: 'unsaved' } });
+  const not = await edit(b.gw, [appendTag]);
+  assert.equal(not.code, 'VERIFY_FAILED'); assert.equal(sent(b.calls, 'PUT', '/workflow/LOC/WID'), 0);
+});
+
+test('a settings-only edit on a 503 is saved only when a read shows the new setting', async () => {
+  const setStop = { op: 'updateSettings', settings: { stopOnResponse: true } };
+  const yes = await edit(editGateway({ answers503: { step: 'saved' } }).gw, [setStop]);
+  assert.equal(yes.ok, true, JSON.stringify(yes).slice(0, 400)); assert.equal(yes.data.writeAnswer, 503);
+  const no = await edit(editGateway({ answers503: { step: 'unsaved' } }).gw, [setStop]);
+  assert.equal(no.code, 'VERIFY_FAILED', JSON.stringify(no).slice(0, 400));
+  const other = await edit(editGateway({ persistTransform: (b) => ({ ...b, stopOnResponse: false }) }).gw, [setStop]);
+  assert.equal(other.code, 'VERIFY_UNCLEAR'); assert.match(other.detail, /stopOnResponse/);
+});
+
+test('a refused step PUT stays a refusal: its own code, and no waiting', async () => {
+  const { gw } = editGateway({ extraRoutes: [[(m, p) => m === 'PUT' && p === '/workflow/LOC/WID', { status: 422, ok: false, json: { message: 'no' } }]] });
+  let slept = 0;
+  const r = await editTool().handler({ locationId: 'LOC', workflowId: 'WID', confirm: true, ops: [renameHead] }, { ...deps(gw), sleep: async () => { slept += 1; } });
+  assert.equal(r.code, 'VALIDATION_FAILED'); assert.equal(slept, 0);
 });

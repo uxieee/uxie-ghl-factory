@@ -56,8 +56,13 @@ function publishGateway({
   webhookReferences = {},
   // GET /workflows-marketplace/location/{loc}/assets — the catalogue; null answers 404 (a failed read)
   assets = null,
+  // after the publish PUT, this many workflow reads still show the document from before it
+  staleReads = 0,
+  // the publish PUT is refused with this status; the repair PUT of a trigger answers 503 after it is applied
+  refusePublish = null, repair503 = false,
 } = {}) {
   const calls = [];
+  let old = null;
   let current = structuredClone(initial);
   let workflowGets = 0;
   const failingGets = new Set(failWorkflowGets);
@@ -73,6 +78,7 @@ function publishGateway({
         if (failingGets.delete(workflowGets)) {
           return { status: 503, ok: false, json: { message: `workflow GET ${workflowGets} unavailable` } };
         }
+        if (old && staleReads-- > 0) return { status: 200, ok: true, json: structuredClone(old) };
         return { status: 200, ok: true, json: structuredClone(current) };
       }
       if (method === 'GET' && path.startsWith('/workflow/LOC/email/domain-selection')) {
@@ -107,9 +113,12 @@ function publishGateway({
           else merged.active = trigger.active;
           return merged;
         });
+        if (repair503) return { status: 503, ok: false, json: { message: ENVOY_RESET } };
         return { status: 200, ok: true, json: { id: tid } };
       }
       if (method === 'PUT' && path === '/workflow/LOC/WID') {
+        old = structuredClone(current);
+        if (refusePublish) return { status: refusePublish, ok: false, json: { message: 'Action validation failed' } };
         if (publishFailsBeforeApply === 'throw') throw new Error('socket hang up before the publish PUT reached upstream');
         if (publishFailsBeforeApply === '503') return { status: 503, ok: false, json: { message: ENVOY_RESET } };
         current = { ...structuredClone(body), version: body.version + 1 };
@@ -135,7 +144,7 @@ function publishGateway({
 // nothing to do) — the repair tests further below assert the opposite on purpose.
 const noActivationPutSent = (calls) => calls.every(({ method, path }) => !(method === 'PUT' && path.startsWith('/workflow/LOC/trigger/')));
 
-const deps = (gw) => ({ state: { tokenFile: '/fixture/token.txt' }, makeGw: () => gw });
+const deps = (gw) => ({ state: { tokenFile: '/fixture/token.txt' }, makeGw: () => gw, sleep: async () => {} });
 
 test('publish_workflow registers through a real McpServer with the confirmation schema', async () => {
   assert.ok(publishTool(), 'publish_workflow must exist');
@@ -326,15 +335,15 @@ test('post-publish verification fails loudly, naming the trigger, when it is STI
   assert.match(result.remediation, /Inspect the workflow and runtime logs/i);
 });
 
-test('post-PUT verification failure reports acknowledged publish progress and urgent remediation', async () => {
-  const { gw, current } = publishGateway({ failWorkflowGets: [3] });
+test('post-PUT verification failure reports acknowledged publish progress and the read to do', async () => {
+  const { gw, current } = publishGateway({ failWorkflowGets: [3, 4, 5, 6, 7] });
   const result = await publishTool().handler(tokenFor({ locationId: 'LOC', workflowId: 'WID' }),
     deps(gw),
   );
 
   assert.equal(result.ok, false);
-  assert.equal(result.code, 'HTTP_503');
-  assert.match(result.remediation, /URGENT/i);
+  assert.equal(result.code, 'VERIFY_UNCLEAR');
+  assert.match(result.remediation, /Read first: get_workflow_digest .* Do not send the write again before it/);
   assert.equal(result.data.partialProgress.putApplied, true);
   assert.equal(result.data.partialProgress.verification.attempted, true);
   assert.equal(result.data.partialProgress.verification.completed, false);
@@ -373,14 +382,15 @@ for (const kind of ['throw', '503']) {
   });
 }
 
-test('publish PUT fails AND the re-read fails: still an urgent AMBIGUOUS failure (nothing is claimed either way)', async () => {
-  // GETs 1 and 2 are the preflight refresh and the version-bearing refresh; 3 is the re-read after the failed PUT.
-  const { gw } = publishGateway({ throwAfterPublishApply: true, failWorkflowGets: [3] });
+test('publish PUT fails AND every re-read fails: VERIFY_UNCLEAR (nothing is claimed either way)', async () => {
+  // GETs 1 and 2 are the preflight refresh and the version-bearing refresh; 3 to 7 are the re-reads after the failed PUT.
+  const { gw } = publishGateway({ throwAfterPublishApply: true, failWorkflowGets: [3, 4, 5, 6, 7] });
   const result = await publishTool().handler(tokenFor({ locationId: 'LOC', workflowId: 'WID' }), deps(gw));
   assert.equal(result.ok, false);
-  assert.equal(result.code, 'ENGINE_ABORT');
-  assert.match(result.detail, /transport lost after publish PUT applied/);
-  assert.match(result.remediation, /URGENT/i);
+  assert.equal(result.code, 'VERIFY_UNCLEAR');
+  assert.match(result.data.writeError.detail, /transport lost after publish PUT applied/);
+  assert.match(result.remediation, /Read first: get_workflow_digest \{"locationId":"LOC","workflowId":"WID"\}\. Do not send the write again before it/);
+  assert.equal(result.data.answer, 'unclear');
   assert.equal(result.data.partialProgress.putOutcome.ambiguous, true);
   assert.equal(result.data.partialProgress.putOutcome.statusAfterFailure, null);
   assert.match(result.data.note, /ambiguous/);
@@ -654,4 +664,45 @@ test('bl-946: a version that moves between the first read and the pre-PUT re-rea
   assert.equal(result.code, 'CONFIRM_REQUIRED');
   assert.equal(publishPuts(calls).length, 0, 'the document changed after validation: it must not be published');
   assert.equal(current().status, 'draft');
+});
+
+// ── three honest answers (core/read-back.mjs) ────────────────────────────────────────────────────────────────────
+const publish = (gw) => publishTool().handler(tokenFor({ locationId: 'LOC', workflowId: 'WID' }), deps(gw));
+const puts = (calls) => calls.filter(({ method, path }) => method === 'PUT' && path === '/workflow/LOC/WID').length;
+
+test('bl-1559: the publish answers 503 and the first reads still show draft → ok:true, writeAnswer 503, one PUT', async () => {
+  const { gw, calls } = publishGateway({ publish503AfterApply: true, staleReads: 2 });
+  const r = await publish(gw);
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 500)); assert.equal(r.data.answer, 'saved'); assert.equal(r.data.writeAnswer, 503);
+  assert.match(r.data.writeNote, /Do not send it again/); assert.equal(puts(calls), 1);
+});
+
+test('the publish answers 503 and every read shows the draft at the same version → VERIFY_FAILED, it may be sent again', async () => {
+  const { gw, calls } = publishGateway({ publishFailsBeforeApply: '503' });
+  const r = await publish(gw);
+  assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r).slice(0, 500)); assert.equal(r.data.answer, 'not-saved'); assert.equal(r.data.writeError.code, 'HTTP_503');
+  assert.match(r.remediation, /send the same call again/); assert.doesNotMatch(r.remediation, /URGENT/); assert.equal(puts(calls), 1);
+});
+
+test('an already published workflow reads "published" whether or not this publish landed: the version decides', async () => {
+  const initial = { ...workflow(), status: 'published' };
+  const not = await publish(publishGateway({ initial, publishFailsBeforeApply: '503' }).gw);
+  assert.equal(not.code, 'VERIFY_FAILED', JSON.stringify(not).slice(0, 500));
+  const yes = await publish(publishGateway({ initial, publish503AfterApply: true }).gw);
+  assert.equal(yes.ok, true, JSON.stringify(yes).slice(0, 500));
+  const refused = await publish(publishGateway({ initial, refusePublish: 422 }).gw);
+  assert.equal(refused.ok, false, 'a refused publish of a published workflow is not a success'); assert.equal(refused.code, 'VALIDATION_FAILED');
+});
+
+test('an acknowledged publish whose first read shows draft → ok:true after a re-read; one that never shows → VERIFY_FAILED', async () => {
+  const late = await publish(publishGateway({ staleReads: 2 }).gw);
+  assert.equal(late.ok, true, JSON.stringify(late).slice(0, 500)); assert.equal('writeAnswer' in late.data, false);
+  const never = await publish(publishGateway({ staleReads: 99 }).gw);
+  assert.equal(never.code, 'VERIFY_FAILED', JSON.stringify(never).slice(0, 500));
+});
+
+test('a trigger repair that answers 503 is judged by the trigger list, not by the 503', async () => {
+  const { gw } = publishGateway({ triggersActivateOnPublish: false, repair503: true });
+  const r = await publish(gw);
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 500)); assert.equal(r.data.verify.activeTriggers, 1);
 });

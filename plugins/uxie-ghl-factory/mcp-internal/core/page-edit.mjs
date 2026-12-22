@@ -19,6 +19,7 @@ export function findNode(pageData, nodeId) {
 }
 
 import { createHash } from 'node:crypto';
+import { sameValue } from './read-back.mjs';
 import { sectionKnobs, sectionInnerRule, BUILDER_INNER_MAX_WIDTH, videoTypeOf, routeClickAction, sectionStylingPatch, withElement, REFUSED_KINDS, REFUSED_KIND_REMEDIATION, refusedKindProblems, refusedInSubtree, orderFormOldShape, OLD_ORDER_FORM_MESSAGE } from './funnel-pages.mjs';
 import { randomId, allIds, subtreeIds, parentOf, positionIn, movedIndex, cloneSubtree, copyRulesUnderNewIds, stripRulesNaming, findPopup, popupRoot } from './page-structure.mjs';
 import { nodeLayerCss, storedMap, LAYER_SPEC_KEYS } from './style-layer.mjs';
@@ -553,7 +554,7 @@ export function verifyEdits(stored, report) {
       const wrong = [];
       for (const key of ['extra', 'styles', 'class', 'wrapper', 'tabletStyles', 'mobileStyles', 'tabletWrapper', 'mobileWrapper']) {
         for (const [k, v] of Object.entries(r.expect?.[key] ?? {})) {
-          if (JSON.stringify(hit?.node?.[key]?.[k]) !== JSON.stringify(v)) wrong.push(`${key}.${k}`);
+          if (!sameValue(hit?.node?.[key]?.[k], v)) wrong.push(`${key}.${k}`);
         }
       }
       if (typeof r.expect?.title === 'string' && hit?.node?.title !== r.expect.title) wrong.push('title');
@@ -578,7 +579,7 @@ export function verifyEdits(stored, report) {
     } else if (r.op === 'set-popup') {
       const p = (stored.popupsList ?? []).find((x) => x.id === r.popupId);
       const root = p && popupRoot(p);
-      const wrong = Object.entries(r.expect ?? {}).filter(([c, v]) => JSON.stringify(root?.extra?.[c.slice(6)]) !== JSON.stringify(v)).map(([c]) => c);
+      const wrong = Object.entries(r.expect ?? {}).filter(([c, v]) => !sameValue(root?.extra?.[c.slice(6)], v)).map(([c]) => c);
       out.push({ popupId: r.popupId, present: !!p, applied: !!p && wrong.length === 0, ...(wrong.length ? { notApplied: wrong } : {}) });
     } else if (r.op === 'remove-popup') {
       out.push({ popupId: r.popupId, absent: !(stored.popupsList ?? []).some((x) => x.id === r.popupId), applied: JSON.stringify((stored.popupsList ?? []).map((x) => x.id)) === JSON.stringify(r.remaining) });
@@ -669,5 +670,5 @@ export function seoMeta(current, patch) {
   return out;
 }
 export function seoDiff(stored, want) {
-  return SEO_KEYS.filter((k) => want[k] !== undefined && JSON.stringify(stored?.[k]) !== JSON.stringify(want[k]));
+  return SEO_KEYS.filter((k) => want[k] !== undefined && !sameValue(stored?.[k], want[k]));
 }

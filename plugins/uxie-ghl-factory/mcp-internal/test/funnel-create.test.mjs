@@ -219,6 +219,37 @@ test('edit_funnel split-test runs the three add-variation calls with the clone\'
   assert.deepEqual(d.db.funnel.steps[0].pages, ['P1']);
 });
 
+// bl-1535 (second half) and the 503 case: start is judged by the step's own split and controlTraffic.
+function startDeps({ stale = 0, reply = null, failReads = false, traffic = 50 } = {}) {
+  const two = F(); Object.assign(two.steps[0], { pages: ['P1', 'PV'], split: true, controlTraffic: traffic });
+  const d = editDeps({ funnel: two }); const inner = d.makeGw; let old = null;
+  d.rereadOptions = { delays: [0, 0, 0] };
+  d.makeGw = (...a) => { const g = inner(...a); return { ...g, call: async (m, p, b) => {
+    if (p.startsWith('/funnels/funnel/step/')) { old = structuredClone(d.db.funnel); const r = reply === 'unsaved' ? null : await g.call(m, p, b); if (reply === 'unsaved') d.calls.push({ method: m, path: p }); return reply ? { ok: false, status: 503, json: {} } : r; }
+    if (old && p.startsWith('/funnels/funnel/fetch/')) { if (failReads) return { ok: false, status: 503, json: {} }; if (stale-- > 0) return { ok: true, status: 200, json: structuredClone(old) }; }
+    return g.call(m, p, b);
+  } }; };
+  return d;
+}
+const start = (d) => ef({ op: 'split-test', stepId: 'S1', action: 'start', controlTraffic: 30, confirm: true }, d);
+const stepPuts = (d) => d.calls.filter((c) => c.path.startsWith('/funnels/funnel/step/')).length;
+
+test('bl-1535: split-test start whose first read shows the previous controlTraffic → saved after a re-read', async () => {
+  const r = await start(startDeps({ stale: 2 }));
+  assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.data.answer, 'saved'); assert.equal(r.data.step.controlTraffic, 30);
+});
+
+test('split-test start: a 503 is judged by a read, never sent twice; the previous traffic for good → VERIFY_FAILED; no read → VERIFY_UNCLEAR', async () => {
+  const yes = startDeps({ reply: 'saved' }); const saved = await start(yes);
+  assert.equal(saved.ok, true, JSON.stringify(saved)); assert.equal(saved.data.writeAnswer, 503); assert.equal(stepPuts(yes), 1);
+  const no = startDeps({ reply: 'unsaved' }); const not = await start(no);
+  assert.equal(not.code, 'VERIFY_FAILED', JSON.stringify(not)); assert.equal(not.data.answer, 'not-saved'); assert.equal(stepPuts(no), 1);
+  const never = await start(startDeps({ stale: 99 }));
+  assert.equal(never.code, 'VERIFY_FAILED', JSON.stringify(never)); assert.match(never.detail, /50/);
+  const dark = await start(startDeps({ failReads: true }));
+  assert.equal(dark.code, 'VERIFY_UNCLEAR', JSON.stringify(dark)); assert.match(dark.remediation, /get_funnel \{"locationId":"LOC","funnelId":"F1"\}\. Do not send the write again before it/);
+});
+
 test('update-step renames the page record too, as the UI does, and verifies it', async () => {
   const d = editDeps();
   const r = await ef({ op: 'update-step', stepId: 'S1', name: 'B', confirm: true }, d);

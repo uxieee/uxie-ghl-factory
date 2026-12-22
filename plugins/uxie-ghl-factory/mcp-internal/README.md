@@ -260,6 +260,8 @@ machine-branchable:
 | `CONFIRM_REQUIRED` | a gated operation needs `confirm: true` |
 | `PREVIEW_STALE` | fast-forward preview token is missing or no longer matches fresh parked state |
 | `ENGINE_ABORT` | engine threw — usually a spec or dependency problem |
+| `VERIFY_FAILED` | the write is not saved as sent: a separate read shows it |
+| `VERIFY_UNCLEAR` | nobody can tell yet whether the write is saved — do the read in `data.nextRead` before you send it again |
 | `LOCATION_UNBOUND` | this registration declares no permitted locations (`GHL_INTERNAL_LOCATIONS` unset) and the call would write — not a credential problem, see **Location binding** |
 | `LOCATION_FORBIDDEN` | the call named an account outside this registration's permitted set, in the `locationId` argument, a `raw_request` path/query segment, or a `raw_request` body — not a credential problem, see **Location binding** |
 | `LOCATION_PATH_REWRITE` | a `raw_request` path contains a relative (`.`/`..`) segment or resolves to a different origin; refused rather than reasoned about |

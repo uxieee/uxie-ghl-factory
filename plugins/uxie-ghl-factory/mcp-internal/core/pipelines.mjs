@@ -17,6 +17,7 @@
 //     Stage-distribution widgets). It is stored: one UI save turned a stale false/false into true/true (live
 //     2026-09-29), so this module always recomputes it;
 //   - a stage added in the UI starts with both charts on and colour #64748B.
+import { readBack } from './read-back.mjs';
 
 export const COLOR_RENDER_MODES = ['none', 'dot', 'bg-tint'];
 const TOP_LEVEL = ['name', 'showInFunnel', 'showInPieChart', 'useOpportunityProbability', 'colorRenderMode'];
@@ -186,17 +187,21 @@ export const READBACK_DELAYS_MS = [0, 500, 1000, 1500];
  * lag } where `lag` is true only when the last read was still short and nothing else was wrong (see isReadBackLag).
  * `read` returns { row } or { failure }; a failure is passed straight back.
  */
-export async function readBackWithBackoff({ read, body, removedIds = [], sleep = (ms) => new Promise((r) => setTimeout(r, ms)), delays = READBACK_DELAYS_MS }) {
+export async function readBackWithBackoff({ read, body, removedIds = [], sleep, delays = READBACK_DELAYS_MS }) {
   let last = null;
-  for (let i = 0; i < delays.length; i++) {
-    if (delays[i]) await sleep(delays[i]);
-    const r = await read();
-    if (r.failure) return { failure: r.failure };
-    const mismatches = verifyPipeline(body, r.row);
-    last = { row: r.row, mismatches, attempts: i + 1 };
-    if (!mismatches.length || !isReadBackLag(body, r.row, mismatches, removedIds)) return { ...last, lag: false };
-  }
-  return { ...last, lag: true };
+  const r = await readBack({
+    read: async (attempt) => {
+      const { failure, row } = await read();
+      const mismatches = failure ? null : verifyPipeline(body, row);
+      last = failure ? { failure } : { row, mismatches, attempts: attempt, lag: mismatches.length > 0 && isReadBackLag(body, row, mismatches, removedIds) };
+      return last;
+    },
+    saved: (v) => !v.failure && !v.mismatches.length,
+    stop: ({ error }) => error !== null || Boolean(last.failure) || !last.lag,
+    delays, sleep,
+  });
+  if (r.error) throw r.error;
+  return last;
 }
 
 /** How long after an edit this process sent, a shorter list is read as "still catching up" rather than "someone removed stages". */
