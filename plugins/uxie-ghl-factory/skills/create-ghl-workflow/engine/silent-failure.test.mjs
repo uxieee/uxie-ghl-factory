@@ -66,7 +66,7 @@ test('kind:find_contact and kind:lc_merge_contact are accepted as aliases too', 
 // proved that what was SENT came back — never that what was AUTHORED was sent.
 test('compile reports the authored node count alongside the compiled count', () => {
   const built = build([
-    { ref: 'f', kind: 'find_opportunity', name: 'F', onFound: [
+    { ref: 'f', kind: 'find_opportunity', name: 'F', find: { matchAny: true }, onFound: [
       { ref: 'a', kind: 'action', type: 'add_contact_tag', name: 'A', attributes: { tags: ['x'] } }], onNotFound: [] },
   ]);
   // 2 authored nodes (the container + its child); the compiler additionally emits the
@@ -241,6 +241,50 @@ test('find_opportunity rejects filters authored in the emitted shape', () => {
   throws([{ ref: 'f', kind: 'action', type: 'find_opportunity', name: 'F',
     attributes: { __customInputFields__: [{ filterField: 'pipeline_id', value: 'PID' }] },
     onFound: [], onNotFound: [] }], 'FIND_FILTERS_MISPLACED');
+});
+
+// bl-1509: the same loss through other doors. attributes.find and attributes.filters were never read, and a find with a
+// misspelled key held no filter either: all three compiled to a finder that takes ANY opportunity of the contact.
+const PIPE_FILTER = [{ field: 'pipeline_id', operator: 'eq', value: 'PID' }];
+const finder = (extra, type = 'find_opportunity') => [{ ref: 'f', kind: 'action', type, name: 'Find card', onFound: [], onNotFound: [], ...extra }];
+const refusal = (graph, triggers) => { try { build(graph, triggers); } catch (e) { return e; } return null; };
+
+test('bl-1509: filters under attributes are refused, and the refusal shows the author\'s own filters in the right place', () => {
+  for (const attributes of [{ find: { filters: PIPE_FILTER } }, { filters: PIPE_FILTER }, { find: { filters: PIPE_FILTER, sorting: 'earliest' } }]) {
+    const e = refusal(finder({ attributes }));
+    assert.equal(e?.code, 'FIND_FILTERS_MISPLACED', JSON.stringify(attributes));
+    assert.match(e.message, /'Find card'|'f'/);
+    assert.ok(e.message.includes(`find: ${JSON.stringify(attributes.find ?? { filters: attributes.filters })}`), e.message);
+  }
+  // Said twice, with the right place filled in: nothing is lost, so it still builds.
+  assert.equal(refusal(finder({ find: { filters: PIPE_FILTER }, attributes: { find: { filters: PIPE_FILTER } } })), null);
+  // The corrected call is the one the message shows.
+  const t = templatesOf(finder({ find: { filters: PIPE_FILTER } }));
+  assert.deepEqual(t[0].attributes.__customInputFields__, [{ __customInputs__: {}, filterField: 'pipeline_id', value: 'eq', secondValue: 'PID' }]);
+});
+
+test('a find_opportunity with no filter is refused unless find.matchAny is true', () => {
+  for (const extra of [{}, { find: {} }, { find: { filters: [] } }, { find: { sorting: 'latest' } }, { find: { filter: PIPE_FILTER } }, { find: { matchAny: 'yes' } }]) {
+    const e = refusal(finder(extra));
+    assert.equal(e?.code, 'FIND_FILTERS_MISSING', JSON.stringify(extra));
+    assert.match(e.message, /find: \{ filters: \[\{ field: 'pipeline_id'/);
+    assert.match(e.message, /find: \{ matchAny: true \}/);
+  }
+  const t = templatesOf(finder({ find: { matchAny: true, sorting: 'earliest' } }));
+  assert.deepEqual(t[0].attributes.__customInputFields__, []);
+  assert.equal(t[0].attributes.sorting, 'earliest');
+  assert.ok(!JSON.stringify(t).includes('matchAny'), 'our own word is never sent to GHL');
+});
+
+test('co_find_company_record: filters under attributes are refused by name; with no filter it is refused as before', () => {
+  const hook = [{ ref: 'h', type: 'inbound_webhook', name: 'hook', filters: [] }];
+  const rows = [{ field: 'business.name__TEXT', value: 'Acme' }];
+  for (const attributes of [{ find: { filters: rows } }, { filters: rows }]) {
+    const e = refusal(finder({ attributes }, 'co_find_company_record'), hook);
+    assert.equal(e?.code, 'FIND_FILTERS_MISPLACED', JSON.stringify(attributes));
+    assert.ok(e.message.includes(`find: ${JSON.stringify({ filters: rows })}`), e.message);
+  }
+  for (const extra of [{}, { find: { matchAny: true } }]) assert.equal(refusal(finder(extra, 'co_find_company_record'), hook)?.code, 'FIND_COMPANY_FILTER');
 });
 
 // An unknown `event` leaves the builder's EVENT dropdown blank, so METHOD, CONTENT-TYPE

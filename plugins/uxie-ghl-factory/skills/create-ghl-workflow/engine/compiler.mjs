@@ -1746,6 +1746,17 @@ export const VALUELESS_CONDITION_OPERATORS = new Set(['has_value', 'has_no_value
 // Flatten a linear scope into template objects, wiring next/parentKey/order.
 // parentScopeId: the id set as `parent` for nodes in this scope (null at root).
 // Returns { templates, entryId }.
+// bl-1509: a finder reads its rows at NODE level (find.filters). `find` or `filters` written under attributes was dropped
+// without a word, and the finder then took any card. The refusal carries the author's own rows, ready to paste.
+function refuseMisplacedFilters(n) {
+  const a = n.attributes ?? {};
+  const own = a.find ?? (a.filters !== undefined ? { filters: a.filters } : undefined);
+  if (own === undefined || (n.find && JSON.stringify(own.filters) === JSON.stringify(n.find.filters))) return;   // said twice: nothing is lost
+  throw new IRError('FIND_FILTERS_MISPLACED',
+    `${n.type} '${n.name ?? n.ref}' has its filters under attributes.${a.find !== undefined ? 'find' : 'filters'}, which this step never `
+    + `reads. Move them out of attributes, beside 'type': find: ${JSON.stringify(own)}`);
+}
+
 export function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
   const templates = [];
   const ids = nodes.map((n) => idForRef(refMap, ctx, n.ref));
@@ -2101,6 +2112,14 @@ export function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
           + `step IGNORES — that is the emitted shape, not the author shape. Move it to the node-level `
           + `find.filters: [{ field: 'pipeline_id', operator: 'eq', value: '<pipelineId>' }]. Left as `
           + `authored, the finder compiles with NO filters and matches an arbitrary opportunity.`);
+      refuseMisplacedFilters(n);
+      // No row at all compiles to a finder that takes ANY opportunity of the contact, and a misspelled key inside `find`
+      // looks the same. GHL stores that form (lift.mjs reads it back), so it stays possible: the author says so.
+      if (!(Array.isArray(n.find?.filters) && n.find.filters.length) && n.find?.matchAny !== true)
+        throw new IRError('FIND_FILTERS_MISSING',
+          `find_opportunity '${n.name ?? n.ref}' has no filter, so it would take any opportunity of the contact. Name the card: `
+          + `find: { filters: [{ field: 'pipeline_id', operator: 'eq', value: '<pipelineId>' }] }. If any opportunity is what you `
+          + `want, say so: find: { matchAny: true }.`);
       const t1 = mint(ctx, id, 'transition:0'), t2 = mint(ctx, id, 'transition:1');
       const fields = (n.find?.filters ?? []).map((f) => ({ __customInputs__: {}, filterField: f.field, value: f.operator ?? 'eq', secondValue: f.value }));
       const container = {
@@ -2139,6 +2158,7 @@ export function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
         throw new IRError('FIND_FILTERS_MISPLACED',
           `co_find_company_record '${n.ref ?? n.name}' authors attributes.__customInputFields__ — that is the emitted shape. `
           + `Author find.filters: [{ field: 'business.name__TEXT', value: '{{inboundWebhookRequest.<path>}}' }].`);
+      refuseMisplacedFilters(n);
       const filters = n.find?.filters ?? [];
       const badField = filters.find((f) => !/^[a-z][a-z0-9_]*\.[A-Za-z0-9_]+__[A-Z_]+$/.test(String(f?.field ?? '')));
       if (!filters.length || badField)

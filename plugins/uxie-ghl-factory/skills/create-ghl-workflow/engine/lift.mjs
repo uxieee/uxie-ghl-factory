@@ -222,8 +222,9 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = new Map() } = 
     if (t.type === 'wait') return { ...base, kind: 'wait', waitType: a.type, attributes: structuredClone(a) };
     if (t.type === 'find_opportunity') {
       slot2(t);
+      const filters = (a.__customInputFields__ ?? []).map((f) => ({ field: f.filterField, operator: f.value, value: f.secondValue }));
       return { ...base, kind: 'action', type: t.type,
-        find: { sorting: a.sorting, filters: (a.__customInputFields__ ?? []).map((f) => ({ field: f.filterField, operator: f.value, value: f.secondValue })) },
+        find: { sorting: a.sorting, filters, ...(filters.length ? {} : { matchAny: true }) },   // stored with no row: the author form says so
         onFound: lane(t.next[0], t.id), onNotFound: lane(t.next[1], t.id) };
     }
     if (t.type === 'find_contact') {

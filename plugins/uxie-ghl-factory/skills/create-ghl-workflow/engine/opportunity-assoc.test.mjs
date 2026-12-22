@@ -150,7 +150,7 @@ test('compile: opp-triggered bare update compiles', () => {
 
 test('compile: find-or-create recipe compiles and assocGuaranteed never reaches the payload', () => {
   const ir = { name: 'W', triggers: [tagTrigger], graph: [
-    { ref: 'f', kind: 'action', type: 'find_opportunity', name: 'Find', find: { filters: [] },
+    { ref: 'f', kind: 'action', type: 'find_opportunity', name: 'Find', find: { filters: [{ field: 'pipeline_id', operator: 'eq', value: 'P' }] },
       onFound: [upd('u1', { assocGuaranteed: true })],
       onNotFound: [crt('c1'), { ref: 'g', kind: 'goto', target: 'u1' }] },
   ] };

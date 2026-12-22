@@ -64,6 +64,16 @@ test('invariant 2: lifting the compiler\'s own output is a fixpoint — no resid
   assert.equal(again.size, doc.workflowData.templates.length);
 });
 
+test('a find_opportunity stored with no filter lifts to find.matchAny, and comes back as it was', () => {
+  const { doc } = engineDoc();
+  const stored = doc.workflowData.templates.find((t) => t.type === 'find_opportunity');
+  stored.attributes.__customInputFields__ = [];
+  const lifted = liftWorkflow({ doc }, { catalog });
+  assert.deepEqual(lifted.ir.stored.frozen, {});
+  assert.ok(JSON.stringify(lifted.ir.graph).includes('"matchAny":true'));
+  assert.deepEqual(byId(templatesOf(relift(lifted))).get(stored.id), stored);
+});
+
 test('invariant 1: a UI-shaped document round-trips step for step, ids included', () => {
   const { doc } = uiDoc();
   const lifted = liftWorkflow({ doc }, { catalog });
