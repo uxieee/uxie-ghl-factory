@@ -157211,12 +157211,47 @@ function bodyTailOf(templates, loop) {
   }
   return tail;
 }
+function leafBelow(templates, id, exit = null) {
+  const byId = new Map(templates.map((t) => [t.id, t]));
+  const seen = /* @__PURE__ */ new Set();
+  const walk4 = (at) => {
+    const t = byId.get(at);
+    if (!t || at === exit || seen.has(at)) return null;
+    seen.add(at);
+    for (const n of [].concat(t.next ?? [])) {
+      const leaf = walk4(n);
+      if (leaf) return leaf;
+    }
+    return t;
+  };
+  return walk4(id);
+}
 function handsOver(templates, loop) {
   const exit = exitOf(templates, loop);
-  const naming = exit && templates.find((t) => t.id !== loop.id && t.next === exit);
-  if (naming) return naming;
-  const last = bodyTailOf(templates, loop);
-  return last && !Array.isArray(last.next) ? last : null;
+  return exit && templates.find((t) => t.id !== loop.id && t.next === exit) || leafBelow(templates, loop.next, exit);
+}
+function linkLoopEnds(templates, { ends = /* @__PURE__ */ new Set(), from = () => null } = {}) {
+  const byId = new Map(templates.map((t) => [t.id, t]));
+  for (const loop of templates.filter((t) => t.type === "loop")) {
+    const exit = exitOf(templates, loop);
+    const body2 = /* @__PURE__ */ new Set();
+    const walk4 = (id) => {
+      const t = byId.get(id);
+      if (!t || id === exit || body2.has(t)) return;
+      body2.add(t);
+      if (!ends.has(id)) [].concat(t.next ?? []).forEach(walk4);
+    };
+    walk4(loop.next);
+    if (!body2.size) continue;
+    const kept = [...body2].filter((t) => ends.has(t.id));
+    const last = kept[0] ?? leafBelow(templates, body2.has(byId.get(from(loop))) ? from(loop) : loop.next, exit);
+    if (!exit) {
+      for (const t of kept) delete t.next;
+      continue;
+    }
+    last.next = exit;
+    byId.get(exit).parentKey = last.id;
+  }
 }
 
 // ../skills/create-ghl-workflow/engine/graph-scope.mjs
@@ -224568,18 +224603,23 @@ function storedLayerIds(stored) {
   for (const t of stored?.detached ?? []) if (t?.id) ids2.push(t.id);
   return ids2;
 }
-function frozenTemplates(stored, links2, idMap) {
+function frozenTemplates(stored, links2, idMap, ends) {
   const out = [];
   for (const link of links2) {
     const list5 = stored?.frozen?.[link.storedId];
     if (!Array.isArray(list5) || !list5.length) continue;
+    const own = new Set(list5.map((t) => t.id));
     list5.forEach((t, i) => {
       const c = remapIds(structuredClone(t), idMap);
+      if (i > 0 && typeof t.next === "string" && !own.has(t.next)) ends?.add(c.id);
       if (i === 0) {
-        if (!Array.isArray(c.next)) {
-          if (link.next == null) delete c.next;
-          else c.next = link.next;
-        }
+        const put = (at, key) => {
+          if (link.next == null) delete at[key];
+          else at[key] = link.next;
+        };
+        const inside = c.type === "loop" && c.next && c.next !== c.attributes?.exitNext;
+        if (!Array.isArray(c.next) && !inside) put(c, "next");
+        if (c.type === "loop" && c.attributes) put(c.attributes, "exitNext");
         if (link.parentKey == null) delete c.parentKey;
         else c.parentKey = link.parentKey;
         if (link.parent == null) delete c.parent;
@@ -226595,12 +226635,11 @@ function refuseMisplacedFilters(n) {
 function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
   const templates = [];
   const ids2 = nodes.map((n) => idForRef(refMap, ctx, n.ref));
-  const chainTail = /* @__PURE__ */ new Map();
   nodes.forEach((n, i) => {
     ctx.__visited?.add(n);
     const id = ids2[i];
     const next = i < nodes.length - 1 ? ids2[i + 1] : null;
-    const parentKey = i > 0 ? chainTail.get(ids2[i - 1]) ?? ids2[i - 1] : parentScopeId ?? null;
+    const parentKey = i > 0 ? ids2[i - 1] : parentScopeId ?? null;
     if (n.kind === "stored") {
       ctx.__frozenLinks?.push({ storedId: n.ref, id, next, parentKey, parent: parentScopeId });
       return;
@@ -226666,13 +226705,6 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
       const exitNext = next;
       const body2 = flattenGraph(n.body ?? [], ctx, refMap, id);
       for (const t of body2.templates) t.parentContainerId = id;
-      if (exitNext && body2.lastId) {
-        const last = body2.templates.find((t) => t.id === body2.lastId);
-        if (last && !Array.isArray(last.next) && last.type !== "transition") {
-          last.next = exitNext;
-          chainTail.set(id, last.id);
-        }
-      }
       const attributes = {
         type: "loop",
         items: range ? "" : String(n.items ?? "").trim(),
@@ -227381,7 +227413,7 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
     );
   });
   for (const t of templates) if (t.parentKey === null) delete t.parentKey;
-  return { templates, entryId: ids2[0] ?? null, lastId: ids2[ids2.length - 1] ?? null };
+  return { templates, entryId: ids2[0] ?? null };
 }
 function casingLint({ triggerBodies, autoSaveBody }) {
   for (const tb of triggerBodies ?? []) {
@@ -228094,7 +228126,9 @@ function compile(ir, ctx) {
   if (idMap) {
     for (const tid of stored.triggerIds ?? []) if (triggerRefs.has(tid)) idMap.set(tid, triggerRefs.get(tid));
   }
-  const frozenT = stored ? frozenTemplates(stored, frozenLinks, idMap) : [];
+  const ends = /* @__PURE__ */ new Set();
+  const frozenT = stored ? frozenTemplates(stored, frozenLinks, idMap, ends) : [];
+  linkLoopEnds([...templates, ...frozenT], { ends, from: (loop) => ctx.pinIds ? ctx.pins?.slots?.[`${loop.id}:goesOnFrom`] : null });
   const detachedIds = (stored?.detached ?? []).map((t) => idMap?.get(t.id) ?? t.id);
   const missing = [];
   let authored = 0;
@@ -228396,7 +228430,8 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = /* @__PURE__ *
     }
   };
   const loopExit = (t) => typeof t.attributes?.exitNext === "string" ? t.attributes.exitNext : null;
-  const after = (c) => c.type === "loop" ? loopExit(c) ? byId.get(loopExit(c)) ?? null : null : typeof c.next === "string" ? byId.get(c.next) : null;
+  const exits = new Set(T.filter((t) => t.type === "loop").map((t) => exitOf(T, t)));
+  const after = (c) => c.type === "loop" ? byId.get(loopExit(c)) ?? null : typeof c.next === "string" && !exits.has(c.next) ? byId.get(c.next) ?? null : null;
   const subtree = (t, by, out) => {
     out.push(t);
     markOwned(t.id, by);
@@ -228416,11 +228451,11 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = /* @__PURE__ *
       if (!lane2 || reached2.has(lid)) continue;
       out.push(lane2);
       markOwned(lid, by);
-      let c = typeof lane2.next === "string" ? byId.get(lane2.next) : null;
+      let c = after(lane2);
       while (c && !reached2.has(c.id)) {
         subtree(c, by, out);
         if (Array.isArray(c.next)) break;
-        c = typeof c.next === "string" ? byId.get(c.next) : null;
+        c = after(c);
       }
     }
   };
@@ -228445,7 +228480,7 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = /* @__PURE__ *
     const l = byId.get(lid);
     if (!l) lossy(`lane ${lid} is not in the document`);
     markOwned(lid, containerId);
-    return chain(typeof l.next === "string" ? l.next : null);
+    return chain(after(l)?.id ?? null);
   };
   const common = (t, n) => {
     if (t.advanceCanvasMeta?.isDisabled === true) n.disabled = true;
@@ -228493,6 +228528,8 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = /* @__PURE__ *
         if (Array.isArray(c.next)) break;
         c = typeof c.next === "string" ? byId.get(c.next) : null;
       }
+      const goesOn = exit && handsOver(T, t)?.id;
+      if (goesOn && goesOn !== leafBelow(T, t.next, exit)?.id) slots[`${t.id}:goesOnFrom`] = goesOn;
       return { ...base, kind: "loop", loopOver: over, mode: a.mode, ...range ? { startNumber: a.startNumber, endNumber: a.endNumber } : { items: a.items ?? "" }, body: body2 };
     }
     if (t.type === "router" && t.nodeType === "condition-node") {
@@ -228868,9 +228905,9 @@ function liftWorkflow({ doc, triggers = [], stickyNotes = [] }, { catalog, marke
         continue;
       }
       const head = g.frozen[s.id] !== void 0;
-      if (frozenIds.has(s.id) && !head) continue;
+      const copied = frozenIds.has(s.id) && !head;
       const diffs = diffPaths(c, s);
-      const bad = diffs.filter((d) => isSemantic(d, s) && !(head && d.p.length === 1 && d.p[0] === "next"));
+      const bad = copied ? [] : diffs.filter((d) => isSemantic(d, s) && !(head && d.p.length === 1 && d.p[0] === "next"));
       if (bad.length && !head) {
         toFreeze.set(by, `the compile changed ${bad.map((d) => d.p.join(".")).slice(0, 3).join(", ")}`);
         continue;
@@ -232011,10 +232048,9 @@ function mendLoopEnds(templates, around, removed) {
       T = T.map((x) => x.id !== t.id ? x : loop.parent != null ? { ...rest, parent: loop.parent } : rest);
     }
     if (T.some((t) => nextIds(t).includes(end))) continue;
-    const tail = bodyTailOf(T, T.find((t) => t.id === loopId));
-    const last = !tail ? loopId : Array.isArray(tail.next) ? null : tail.id;
-    if (last) put(last, { next: end });
-    put(end, { parentKey: last ?? loopId });
+    const last = handsOver(T, T.find((t) => t.id === loopId))?.id ?? loopId;
+    put(last, { next: end });
+    put(end, { parentKey: last });
   }
   return { templates: T, changed: [...changed] };
 }
@@ -232087,15 +232123,14 @@ function insertAfter(templates, newStep, afterId) {
     throw new Error(`insertAfter: '${anchor.name ?? afterId}' is a container \u2014 it is terminal in its scope, and inserting after it would orphan its branches. Use appendToBranch with one of its branch ids instead.`);
   if (anchor.type === "loop") {
     const cont = exitOf(templates, anchor);
-    const last = bodyTailOf(templates, anchor);
-    const tail = last ? handsOver(templates, anchor) : null;
+    const tail = handsOver(templates, anchor);
     const step2 = { ...newStep, next: cont, parentKey: tail ? tail.id : anchor.id, order: 0 };
     delete step2.parentContainerId;
     if (anchor.parent != null) step2.parent = anchor.parent;
     else delete step2.parent;
     const modifiedLoop = /* @__PURE__ */ new Set([anchor.id]);
     const outLoop = templates.map((t) => {
-      if (t.id === afterId) return { ...t, ...last ? {} : { next: step2.id }, attributes: { ...t.attributes, exitNext: step2.id } };
+      if (t.id === afterId) return { ...t, ...tail ? {} : { next: step2.id }, attributes: { ...t.attributes, exitNext: step2.id } };
       if (cont && t.id === cont) {
         modifiedLoop.add(t.id);
         return { ...t, parentKey: step2.id };
@@ -232296,8 +232331,7 @@ function openLoop(r, sub) {
   const body2 = sub.templates.filter((t) => t.id !== id);
   const cont = r.templates.find((t) => t.id === id).next ?? null;
   const opened = [...r.templates.map((t) => t.id !== id ? t : { ...t, next: sub.bodyEntry ?? cont, attributes: { ...t.attributes, ...cont ? { exitNext: cont } : {} } }), ...body2];
-  const last = body2.length ? bodyTailOf(opened, opened.find((t) => t.id === id)) : null;
-  const hands = last && !Array.isArray(last.next) ? last.id : null;
+  const hands = body2.length ? handsOver(opened, opened.find((t) => t.id === id))?.id : null;
   const templates = !cont ? opened : opened.map((t) => t.id === hands ? { ...t, next: cont } : t.id === cont ? { ...t, parentKey: hands ?? id } : t);
   return { ...r, templates, diff: { ...r.diff, createdSteps: [...r.diff.createdSteps, ...body2.map((t) => t.id)] } };
 }
@@ -232323,9 +232357,9 @@ function scopeChain(byId, startId) {
 function laneOf(templates, startId) {
   const chain = scopeChain(new Map(templates.map((t) => [t.id, t])), startId);
   const own = new Set(chain.map((n) => n.id));
-  const loopOf = new Map(templates.filter((t) => t.type === "loop" && !own.has(t.id)).map((t) => [t.attributes?.exitNext, t]));
-  const at = chain.findIndex((n) => loopOf.has(n.id));
-  return at === -1 ? { steps: chain, behind: null, loop: null } : { steps: chain.slice(0, at), behind: chain[at], loop: loopOf.get(chain[at].id) };
+  const ends = new Set(templates.filter((t) => t.type === "loop" && !own.has(t.id)).map((t) => t.attributes?.exitNext));
+  const at = chain.findIndex((n) => ends.has(n.id));
+  return at === -1 ? { steps: chain, behind: null } : { steps: chain.slice(0, at), behind: chain[at] };
 }
 function branchTargets(entry, templates) {
   const ids2 = Array.isArray(entry.next) ? entry.next : [];
@@ -232364,6 +232398,11 @@ function resolveBranchTarget(entry, templates, attachTailTo, opLabel = "insertAf
   if (hits.length > 1) throw new Error(`${opLabel}: '${attachTailTo}' matches ${hits.length} branches on '${entry.type}' \u2014 pass an explicit branch id (${hits.map((h) => h.id).join(", ")})`);
   return hits[0];
 }
+function hangBehindLoop(templates, below, exitId, modified) {
+  const last = leafBelow(templates, below, exitId).id;
+  for (const id of [last, exitId]) modified.add(id);
+  return templates.map((t) => t.id === last ? { ...t, next: exitId } : t.id === exitId ? { ...t, parentKey: last } : t);
+}
 function reScopeTailOntoBranch(templates, branchEntryId, tailId, modified) {
   const byId = new Map(templates.map((t) => [t.id, t]));
   const branchEntry = byId.get(branchEntryId);
@@ -232376,9 +232415,9 @@ function reScopeTailOntoBranch(templates, branchEntryId, tailId, modified) {
   const patch = /* @__PURE__ */ new Map();
   let anchorId = last ? last.id : branchEntryId;
   if (last?.type === "loop") {
-    const end = bodyTailOf(templates, last);
+    const end = handsOver(templates, last);
     patch.set(last.id, { ...end ? {} : { next: tailId }, attributes: { ...last.attributes, exitNext: tailId } });
-    if (end && !Array.isArray(end.next)) {
+    if (end) {
       anchorId = end.id;
       patch.set(end.id, { next: tailId });
     }
@@ -232420,14 +232459,17 @@ function spliceAt(templates, sub, anchor, attachTailTo, parent) {
     parent
   });
   const modified = /* @__PURE__ */ new Set([anchor.id]);
+  if (tailId && loopThatEndsAt(templates, tailId)) {
+    const below = attachTailTo == null ? entry.id : resolveBranchTarget(entry, out, attachTailTo, "insertAfter").id;
+    return { templates: hangBehindLoop(out, below, tailId, modified), diff: { createdSteps: created, modifiedSteps: [...modified], deletedSteps: [] } };
+  }
   const templatesOut = tailId ? reScopeTailOntoBranch(out, resolveBranchTarget(entry, out, attachTailTo, "insertAfter").id, tailId, modified) : out;
   return { templates: templatesOut, diff: { createdSteps: created, modifiedSteps: [...modified], deletedSteps: [] } };
 }
 function insertSubgraphAfterLoop(templates, sub, loop, attachTailTo) {
   const cont = exitOf(templates, loop);
-  const last = bodyTailOf(templates, loop);
-  const tail = last ? handsOver(templates, loop) : null;
-  const { out, entry, created } = spliceSubgraph(templates, sub, last ? tail?.id ?? null : loop.id, {
+  const tail = handsOver(templates, loop);
+  const { out, entry, created } = spliceSubgraph(templates, sub, tail?.id ?? loop.id, {
     parentKey: tail?.id ?? loop.id,
     order: (loop.order ?? 0) + 1,
     parent: loop.parent ?? null
@@ -232441,7 +232483,9 @@ function appendSubgraphToLoopBody(templates, loop, sub) {
   const cont = exitOf(templates, loop);
   const tail = openBodyTail(templates, loop);
   const { out, created } = spliceSubgraph(templates, sub, tail?.id ?? loop.id, { parentKey: tail?.id ?? loop.id, order: 0, parent: loop.id });
-  return { templates: out.map((t) => t.id === cont ? { ...t, parentKey: loop.id } : t), diff: { createdSteps: created, modifiedSteps: [tail?.id ?? loop.id, ...cont ? [cont] : []], deletedSteps: [] } };
+  const modified = /* @__PURE__ */ new Set([tail?.id ?? loop.id]);
+  const templatesOut = cont ? hangBehindLoop(out, sub.entry.id, cont, modified) : out;
+  return { templates: templatesOut, diff: { createdSteps: created, modifiedSteps: [...modified], deletedSteps: [] } };
 }
 function appendSubgraph(templates, sub) {
   const tail = rootTail(templates);
@@ -232462,7 +232506,7 @@ function appendSubgraphToBranch(templates, branchEntryId, sub) {
     const name = `'${branchEntry.name ?? branchEntryId}'`;
     throw new Error(Array.isArray(branchEntry.next) ? `appendToBranch: ${name} is the container, not a branch of it. Use {containerId: '${branchEntryId}', branch: '<name>'} (branches: ${branchTargets(branchEntry, templates).map((t) => `'${t.name}'`).join(", ")}).` : `appendToBranch: ${name} is a step, not a branch. To put a step after it use insertAfter {afterId: '${branchEntryId}'}.`);
   }
-  const { steps: existing, behind, loop } = laneOf(templates, typeof branchEntry.next === "string" ? branchEntry.next : null);
+  const { steps: existing, behind } = laneOf(templates, typeof branchEntry.next === "string" ? branchEntry.next : null);
   const last = existing[existing.length - 1] ?? null;
   if (last && Array.isArray(last.next))
     throw new Error(`appendToBranch: branch '${branchEntry.name ?? branchEntryId}' already ends in the container '${last.name ?? last.id}', which is terminal in its scope. Append to one of ITS branches instead.`);
@@ -232473,9 +232517,9 @@ function appendSubgraphToBranch(templates, branchEntryId, sub) {
     parentKey: anchorId,
     order: existing.length
   });
-  const runsOn = !Array.isArray(entry.next);
-  const linked = !behind ? out : out.map((t) => t.id === behind.id ? { ...t, parentKey: runsOn ? entry.id : loop.id } : t.id === entry.id && runsOn ? { ...t, next: behind.id } : t);
-  return { templates: linked, diff: { createdSteps: created, modifiedSteps: [anchorId, ...behind ? [behind.id] : []], deletedSteps: [] } };
+  const modified = /* @__PURE__ */ new Set([anchorId]);
+  const linked = behind ? hangBehindLoop(out, entry.id, behind.id, modified) : out;
+  return { templates: linked, diff: { createdSteps: created, modifiedSteps: [...modified], deletedSteps: [] } };
 }
 function inboundOf(templates, id) {
   const viaBranch = templates.find((t) => Array.isArray(t.next) && t.next.includes(id));
@@ -232859,7 +232903,7 @@ function deadBranchRisk(templates, diff) {
     const predefined = new Set(targets.filter((x) => x.key != null).map((x) => x.id));
     const branches = t.next.map((id) => byId.get(id)).filter(Boolean);
     const ended = branches.filter((b) => b.next == null);
-    const carrying = branches.filter((b) => typeof b.next === "string" && !predefined.has(b.id) && scopeChain(byId, b.next).some((n) => !created.has(n.id)));
+    const carrying = branches.filter((b) => typeof b.next === "string" && !predefined.has(b.id) && laneOf(templates, b.next).steps.some((n) => !created.has(n.id)));
     if (ended.length && carrying.length)
       risks.push({
         containerId: t.id,
