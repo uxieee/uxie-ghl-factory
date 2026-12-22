@@ -29,6 +29,7 @@ import { storedLayerIds, frozenTemplates, overlayStored } from './stored.mjs';
 import { applyHtmlDefaults } from './email-defaults.mjs';
 import { checkRouters } from './router-authoring.mjs';
 import { checkLoops } from './loop-authoring.mjs';
+import { linkLoopEnds } from './loop-membership.mjs';
 import { readContainerForms } from './container-forms.mjs';
 import { MAX_SPLIT_PATHS, STORED_SPLIT_CONDITION, splitModeOf, TYPES_OUTSIDE_CATALOG } from './ir.mjs';
 import OBSERVED_TRIGGER_FILTERS from '../catalog/observed-trigger-filters.json' with { type: 'json' };
@@ -1762,16 +1763,13 @@ function refuseMisplacedFilters(n) {
 export function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
   const templates = [];
   const ids = nodes.map((n) => idForRef(refMap, ctx, n.ref));
-  // w6c-11b: the step that a node's chain comes FROM. For a Loop with a body that is its last body step (the one whose next is the
-  // continuation); otherwise the previous sibling. GHL checks that a node's parentKey is the step whose next points at it.
-  const chainTail = new Map();
   nodes.forEach((n, i) => {
     // Record that this node was actually reached by the flattener. compile() diffs this
     // against the authored graph to prove nothing was silently dropped (see NODE_DROPPED).
     ctx.__visited?.add(n);
     const id = ids[i];
     const next = i < nodes.length - 1 ? ids[i + 1] : null;
-    const parentKey = i > 0 ? (chainTail.get(ids[i - 1]) ?? ids[i - 1]) : (parentScopeId ?? null);
+    const parentKey = i > 0 ? ids[i - 1] : (parentScopeId ?? null);
 
     // A frozen node (stored.mjs): its stored templates are emitted by compile() after every pass, linked here.
     if (n.kind === 'stored') {
@@ -1815,20 +1813,14 @@ export function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
     }
 
     // w6c-2 (bl-785): an authored Loop. One loop step whose next is its first body step (or its continuation when the body is
-    // empty); the body steps are tagged parentContainerId = the loop; the last body step's next = attributes.exitNext, the
-    // continuation, which is the next step in this list. loop-authoring.mjs refused GHL's offline cases before this pass.
+    // empty); the body steps are tagged parentContainerId = the loop; attributes.exitNext = the continuation, which is the next
+    // step in this list. The step of the body that runs on to it is linked by linkLoopEnds, once every step is there.
+    // loop-authoring.mjs refused GHL's offline cases before this pass.
     if (n.kind === 'loop') {
       const range = (n.loopOver ?? 'list') === 'range';
       const exitNext = next;   // the continuation: the next step in this list, null when the loop ends the list
       const body = flattenGraph(n.body ?? [], ctx, refMap, id);
       for (const t of body.templates) t.parentContainerId = id;
-      if (exitNext && body.lastId) {
-        const last = body.templates.find((t) => t.id === body.lastId);
-        if (last && !Array.isArray(last.next) && last.type !== 'transition') {
-          last.next = exitNext;
-          chainTail.set(id, last.id);   // w6c-11b: the continuation is parented to this step
-        }
-      }
       const attributes = { type: 'loop', items: range ? '' : String(n.items ?? '').trim(), limit: null,
         mode: n.mode ?? 'sequential', loopOver: range ? 'range' : 'list' };
       if (range) { attributes.startNumber = String(n.startNumber ?? '1'); attributes.endNumber = String(n.endNumber ?? '10'); }
@@ -2531,7 +2523,7 @@ export function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
   // Only the root scope is affected — a nested scope passes a non-null parentScopeId, so its
   // entry node keeps a real parentKey. See notes/2026-08-21-workflow-shape-findings.md F1.
   for (const t of templates) if (t.parentKey === null) delete t.parentKey;
-  return { templates, entryId: ids[0] ?? null, lastId: ids[ids.length - 1] ?? null };
+  return { templates, entryId: ids[0] ?? null };
 }
 
 export function casingLint({ triggerBodies, autoSaveBody }) {
@@ -3515,7 +3507,9 @@ export function compile(ir, ctx) {
   // source's trigger ids, which a frozen step can route on, become the new triggers' ids (final review W6b).
   const idMap = stored && ctx.pinIds !== true ? new Map([...refMap].filter(([k]) => storedIdSet.has(k))) : null;
   if (idMap) for (const tid of stored.triggerIds ?? []) if (triggerRefs.has(tid)) idMap.set(tid, triggerRefs.get(tid));
-  const frozenT = stored ? frozenTemplates(stored, frozenLinks, idMap) : [];
+  const ends = new Set();
+  const frozenT = stored ? frozenTemplates(stored, frozenLinks, idMap, ends) : [];
+  linkLoopEnds([...templates, ...frozenT], { ends, from: (loop) => (ctx.pinIds ? ctx.pins?.slots?.[`${loop.id}:goesOnFrom`] : null) });
   const detachedIds = (stored?.detached ?? []).map((t) => idMap?.get(t.id) ?? t.id);
 
   const missing = [];

@@ -390,7 +390,8 @@ branch by display name (`"Opportunity Found"`), stable branch key
 (`"predefined_Opportunity Found"` — survives a rename), or branch id. It is never guessed:
 on `find_opportunity` the tail belongs on Found ~always, and "~always" is exactly the
 default that silently reroutes live contacts in the exception case. It's unnecessary when
-nothing follows the anchor, or when the container has a single branch.
+nothing follows the anchor, when the container has a single branch, or when the anchor is the last
+step of a loop's body: the steps behind the loop stay behind it, whatever the branch.
 
 **Around a loop**, every op writes what the builder writes: a step, or a container with its legs and
 what stands under them, belongs to the loop its place is in (`parentContainerId`).

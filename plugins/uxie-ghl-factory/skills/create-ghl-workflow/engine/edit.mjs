@@ -9,7 +9,7 @@
 // an edit apply cleanly without disturbing untouched steps.
 import { IRError, REQUIRES_OPPORTUNITY, CREATES_OPPORTUNITY, lintConditionShape, requiresStepIndex } from './ir.mjs';
 import { checkedFinderPatch } from './finder-filters.mjs';
-import { exitOf, bodyTailOf, handsOver } from './loop-membership.mjs';
+import { exitOf, bodyTailOf, handsOver, leafBelow } from './loop-membership.mjs';
 import { insideOf, loopsAround, isLeg, nextIds } from './graph-scope.mjs';
 import { normalizeStoredAttributes } from './template-normalize.mjs';
 import { lintEntryStep } from './lints/entry-step.mjs';
@@ -150,7 +150,7 @@ function refuseHolders(templates, removed, label) {
 }
 
 // Steps were taken out of a loop's body: the step the loop goes on to hangs where the body ends now, in the scope of the loop
-// (after the last body step, or off the loop when the body ends in a container or is empty), as flattenGraph writes it.
+// (handsOver: the last body step, the first leaf of a container there, or the loop when nothing is left), as the build writes it.
 function mendLoopEnds(templates, around, removed) {
   const changed = new Set();
   let T = templates;
@@ -160,10 +160,9 @@ function mendLoopEnds(templates, around, removed) {
     if (!loop || !end || !T.some((t) => t.id === end)) continue;
     for (const t of T) if (t.parent != null && removed.has(t.parent)) { const { parent, ...rest } = t; changed.add(t.id); T = T.map((x) => (x.id !== t.id ? x : loop.parent != null ? { ...rest, parent: loop.parent } : rest)); }
     if (T.some((t) => nextIds(t).includes(end))) continue;
-    const tail = bodyTailOf(T, T.find((t) => t.id === loopId));
-    const last = !tail ? loopId : Array.isArray(tail.next) ? null : tail.id;
-    if (last) put(last, { next: end });
-    put(end, { parentKey: last ?? loopId });
+    const last = handsOver(T, T.find((t) => t.id === loopId))?.id ?? loopId;
+    put(last, { next: end });
+    put(end, { parentKey: last });
   }
   return { templates: T, changed: [...changed] };
 }
@@ -253,17 +252,15 @@ export function insertAfter(templates, newStep, afterId) {
   // after the loop splices there, not at the head of the body.
   if (anchor.type === 'loop') {
     const cont = exitOf(templates, anchor);
-    // w6c-11b: the new continuation is parented to the body's TAIL (the step whose next points at it), not to the loop. No tail
-    // means an empty body (the loop is the predecessor, and its next is the continuation). A body that ends in a container has
-    // no single next: the continuation hangs off the loop, as flattenGraph writes it, and only exitNext names it (bl-1568).
-    const last = bodyTailOf(templates, anchor);
-    const tail = last ? handsOver(templates, anchor) : null;
+    // w6c-11b: the new continuation is parented to the step of the body whose next points at it (handsOver), not to the loop. None
+    // means an empty body: the loop is the predecessor, and its next is the continuation.
+    const tail = handsOver(templates, anchor);
     const step = { ...newStep, next: cont, parentKey: tail ? tail.id : anchor.id, order: 0 };
     delete step.parentContainerId;
     if (anchor.parent != null) step.parent = anchor.parent; else delete step.parent;
     const modifiedLoop = new Set([anchor.id]);
     const outLoop = templates.map((t) => {
-      if (t.id === afterId) return { ...t, ...(last ? {} : { next: step.id }), attributes: { ...t.attributes, exitNext: step.id } };
+      if (t.id === afterId) return { ...t, ...(tail ? {} : { next: step.id }), attributes: { ...t.attributes, exitNext: step.id } };
       if (cont && t.id === cont) { modifiedLoop.add(t.id); return { ...t, parentKey: step.id }; }
       // The body's tail runs to the new continuation (its next was the old continuation, or nothing).
       if (tail && t.id === tail.id) { modifiedLoop.add(t.id); return { ...t, next: step.id }; }
@@ -595,8 +592,8 @@ export const nestedLoopText = (label, name, outer) => `${label}: the loop '${nam
 
 /**
  * A loop that an op just placed as one plain step gets its body (bl-1056). What the op put into `next` is what comes AFTER the
- * loop: that goes into exitNext, the loop's own next is its first body step, and the last body step runs on to what follows, as
- * flattenGraph writes it. A body that ends in a container hands over to nothing: there only exitNext names what follows.
+ * loop: that goes into exitNext, the loop's own next is its first body step, and one step of the body runs on to what follows
+ * (handsOver), as the build writes it.
  */
 export function openLoop(r, sub) {
   if (!sub.isLoop) return r;
@@ -604,13 +601,12 @@ export function openLoop(r, sub) {
   const body = sub.templates.filter((t) => t.id !== id);
   const cont = r.templates.find((t) => t.id === id).next ?? null;
   const opened = [...r.templates.map((t) => (t.id !== id ? t : { ...t, next: sub.bodyEntry ?? cont, attributes: { ...t.attributes, ...(cont ? { exitNext: cont } : {}) } })), ...body];
-  const last = body.length ? bodyTailOf(opened, opened.find((t) => t.id === id)) : null;
-  const hands = last && !Array.isArray(last.next) ? last.id : null;
+  const hands = body.length ? handsOver(opened, opened.find((t) => t.id === id))?.id : null;
   const templates = !cont ? opened : opened.map((t) => (t.id === hands ? { ...t, next: cont } : t.id === cont ? { ...t, parentKey: hands ?? id } : t));
   return { ...r, templates, diff: { ...r.diff, createdSteps: [...r.diff.createdSteps, ...body.map((t) => t.id)] } };
 }
 
-// The step a body goes on from. A body that ends in a container has none: what follows belongs into one of its branches.
+// The step that a new step at the end of a body goes behind. Behind a container nothing can go: the new step belongs into one of its branches.
 function openBodyTail(templates, loop) {
   const tail = bodyTailOf(templates, loop);
   if (tail && Array.isArray(tail.next))
@@ -653,13 +649,13 @@ export function scopeChain(byId, startId) {
 }
 
 // A branch's own chain. In a loop the last step of a branch can run on to the step BEHIND the loop: that one is not in the
-// branch, so the chain ends before it. Returns the steps, that step, and its loop.
+// branch, so the chain ends before it. Returns the steps, and that step.
 function laneOf(templates, startId) {
   const chain = scopeChain(new Map(templates.map((t) => [t.id, t])), startId);
   const own = new Set(chain.map((n) => n.id));
-  const loopOf = new Map(templates.filter((t) => t.type === 'loop' && !own.has(t.id)).map((t) => [t.attributes?.exitNext, t]));
-  const at = chain.findIndex((n) => loopOf.has(n.id));
-  return at === -1 ? { steps: chain, behind: null, loop: null } : { steps: chain.slice(0, at), behind: chain[at], loop: loopOf.get(chain[at].id) };
+  const ends = new Set(templates.filter((t) => t.type === 'loop' && !own.has(t.id)).map((t) => t.attributes?.exitNext));
+  const at = chain.findIndex((n) => ends.has(n.id));
+  return at === -1 ? { steps: chain, behind: null } : { steps: chain.slice(0, at), behind: chain[at] };
 }
 
 // The branches a compiled container offers a tail, in `next[]` order. Names come from
@@ -713,6 +709,14 @@ export function resolveBranchTarget(entry, templates, attachTailTo, opLabel = 'i
   return hits[0];
 }
 
+// What follows a loop hangs under one step of its body. A container took the place of that step (or the branch that it is in):
+// now it hangs under the first leaf there, and keeps its place behind the loop.
+function hangBehindLoop(templates, below, exitId, modified) {
+  const last = leafBelow(templates, below, exitId).id;
+  for (const id of [last, exitId]) modified.add(id);
+  return templates.map((t) => (t.id === last ? { ...t, next: exitId } : t.id === exitId ? { ...t, parentKey: last } : t));
+}
+
 // Re-scope an existing chain (`tailId` and everything after it in its old scope) onto
 // the end of `branchEntryId`'s scope. Pointers only — the nodes keep their ids and are
 // never cloned. Their `parent` moves to the branch scope and `order` is renumbered to
@@ -730,9 +734,9 @@ function reScopeTailOntoBranch(templates, branchEntryId, tailId, modified) {
   const patch = new Map();
   let anchorId = last ? last.id : branchEntryId;
   if (last?.type === 'loop') {   // the branch ends in a loop: what follows goes behind it, not into its body
-    const end = bodyTailOf(templates, last);
+    const end = handsOver(templates, last);
     patch.set(last.id, { ...(end ? {} : { next: tailId }), attributes: { ...last.attributes, exitNext: tailId } });
-    if (end && !Array.isArray(end.next)) { anchorId = end.id; patch.set(end.id, { next: tailId }); }
+    if (end) { anchorId = end.id; patch.set(end.id, { next: tailId }); }
     modified.add(last.id);
   } else patch.set(anchorId, { next: tailId });
   modified.add(anchorId);
@@ -780,13 +784,19 @@ export function insertSubgraphAfter(templates, sub, afterId, attachTailTo) {
   return spliceAt(templates, sub, anchor, attachTailTo, scopeOf(anchor));
 }
 
-// The container takes the place right behind `anchor`, in the scope `parent`; what stood there goes onto one of its branches.
+// The container takes the place right behind `anchor`, in the scope `parent`; what stood there goes onto one of its branches. At
+// the end of a loop's body nothing stood there: what follows is behind the loop whatever the branch, so there is nothing to
+// choose. A branch that the author names is kept: HighLevel takes any one of them.
 function spliceAt(templates, sub, anchor, attachTailTo, parent) {
   const tailId = typeof anchor.next === 'string' ? anchor.next : null;
   const { out, entry, created } = spliceSubgraph(templates, sub, anchor.id, {
     parentKey: anchor.id, order: (anchor.order ?? 0) + 1, parent,
   });
   const modified = new Set([anchor.id]);
+  if (tailId && loopThatEndsAt(templates, tailId)) {
+    const below = attachTailTo == null ? entry.id : resolveBranchTarget(entry, out, attachTailTo, 'insertAfter').id;
+    return { templates: hangBehindLoop(out, below, tailId, modified), diff: { createdSteps: created, modifiedSteps: [...modified], deletedSteps: [] } };
+  }
   const templatesOut = tailId
     ? reScopeTailOntoBranch(out, resolveBranchTarget(entry, out, attachTailTo, 'insertAfter').id, tailId, modified)
     : out;
@@ -797,9 +807,8 @@ function spliceAt(templates, sub, anchor, attachTailTo, parent) {
 // `next` is its body, so splicing there would put the container into the loop and the body under one of its branches (bl-1568).
 function insertSubgraphAfterLoop(templates, sub, loop, attachTailTo) {
   const cont = exitOf(templates, loop);
-  const last = bodyTailOf(templates, loop);
-  const tail = last ? handsOver(templates, loop) : null;   // see insertAfter: a body can end in a container
-  const { out, entry, created } = spliceSubgraph(templates, sub, last ? tail?.id ?? null : loop.id, {
+  const tail = handsOver(templates, loop);
+  const { out, entry, created } = spliceSubgraph(templates, sub, tail?.id ?? loop.id, {
     parentKey: tail?.id ?? loop.id, order: (loop.order ?? 0) + 1, parent: loop.parent ?? null,
   });
   const linked = out.map((t) => (t.id === loop.id ? { ...t, attributes: { ...t.attributes, exitNext: entry.id } } : t));
@@ -808,12 +817,14 @@ function insertSubgraphAfterLoop(templates, sub, loop, attachTailTo) {
   return { templates: templatesOut, diff: { createdSteps: created, modifiedSteps: [...modified], deletedSteps: [] } };
 }
 
-// A container at the END of a loop's body. It is terminal there, so the continuation hangs off the loop again (exitNext).
+// A container at the END of a loop's body. It is terminal there: what follows the loop hangs under its first leaf.
 function appendSubgraphToLoopBody(templates, loop, sub) {
   const cont = exitOf(templates, loop);
   const tail = openBodyTail(templates, loop);
   const { out, created } = spliceSubgraph(templates, sub, tail?.id ?? loop.id, { parentKey: tail?.id ?? loop.id, order: 0, parent: loop.id });
-  return { templates: out.map((t) => (t.id === cont ? { ...t, parentKey: loop.id } : t)), diff: { createdSteps: created, modifiedSteps: [tail?.id ?? loop.id, ...(cont ? [cont] : [])], deletedSteps: [] } };
+  const modified = new Set([tail?.id ?? loop.id]);
+  const templatesOut = cont ? hangBehindLoop(out, sub.entry.id, cont, modified) : out;
+  return { templates: templatesOut, diff: { createdSteps: created, modifiedSteps: [...modified], deletedSteps: [] } };
 }
 
 // Append a CONTAINER subgraph to the end of the root chain. Nothing follows the root
@@ -840,7 +851,7 @@ export function appendSubgraphToBranch(templates, branchEntryId, sub) {
       ? `appendToBranch: ${name} is the container, not a branch of it. Use {containerId: '${branchEntryId}', branch: '<name>'} (branches: ${branchTargets(branchEntry, templates).map((t) => `'${t.name}'`).join(', ')}).`
       : `appendToBranch: ${name} is a step, not a branch. To put a step after it use insertAfter {afterId: '${branchEntryId}'}.`);
   }
-  const { steps: existing, behind, loop } = laneOf(templates, typeof branchEntry.next === 'string' ? branchEntry.next : null);
+  const { steps: existing, behind } = laneOf(templates, typeof branchEntry.next === 'string' ? branchEntry.next : null);
   const last = existing[existing.length - 1] ?? null;
   if (last && Array.isArray(last.next))
     throw new Error(`appendToBranch: branch '${branchEntry.name ?? branchEntryId}' already ends in the container '${last.name ?? last.id}', which is terminal in its scope. Append to one of ITS branches instead.`);
@@ -849,10 +860,9 @@ export function appendSubgraphToBranch(templates, branchEntryId, sub) {
   const { out, entry, created } = spliceSubgraph(templates, sub, anchorId, {
     parent: branchEntryId, parentKey: anchorId, order: existing.length,
   });
-  // What stood behind the loop hangs under the new step now; a container hands over to nothing, so there it hangs off the loop.
-  const runsOn = !Array.isArray(entry.next);
-  const linked = !behind ? out : out.map((t) => (t.id === behind.id ? { ...t, parentKey: runsOn ? entry.id : loop.id } : t.id === entry.id && runsOn ? { ...t, next: behind.id } : t));
-  return { templates: linked, diff: { createdSteps: created, modifiedSteps: [anchorId, ...(behind ? [behind.id] : [])], deletedSteps: [] } };
+  const modified = new Set([anchorId]);
+  const linked = behind ? hangBehindLoop(out, entry.id, behind.id, modified) : out;   // what stood behind the loop hangs under the new step now
+  return { templates: linked, diff: { createdSteps: created, modifiedSteps: [...modified], deletedSteps: [] } };
 }
 
 // ---------------------------------------------------------------------------
@@ -1358,7 +1368,7 @@ export function deadBranchRisk(templates, diff) {
     const ended = branches.filter((b) => b.next == null);
     const carrying = branches.filter((b) => typeof b.next === 'string'
       && !predefined.has(b.id)
-      && scopeChain(byId, b.next).some((n) => !created.has(n.id)));
+      && laneOf(templates, b.next).steps.some((n) => !created.has(n.id)));   // what follows a loop runs behind it, whatever the branch
     if (ended.length && carrying.length)
       risks.push({
         containerId: t.id, name: t.name ?? t.id,
