@@ -101,7 +101,7 @@ test('real MCP tools/call sanitizes secret unknown keys and rejects all unknown 
 
     const knownFieldTypeError = await client.callTool({
       name: 'set_token_file',
-      arguments: { path: 123 },
+      arguments: { path: { not: 'text' } },
     });
     assert.equal(knownFieldTypeError.isError, true, 'known-field validation must remain SDK-backed');
     assert.equal(state.tokenFile, '/existing/tok.txt');

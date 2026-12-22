@@ -7,6 +7,7 @@ import { dirname, resolve, join, isAbsolute } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { ok, fail, fromHttp, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, REDACTED } from './errors.mjs';
+import { lenient } from './lenient-args.mjs';
 import { openNested, unknownKeys, unknownKeysText } from './strict-args.mjs';
 import { opArgsRefusal, editArgsRefusal } from './funnel-op-args.mjs';
 import { authStatus, DEFAULT_TOKEN_FILE, readCredentials } from './auth.mjs';
@@ -268,7 +269,8 @@ const describe = (tool, fallback) => {
 // Passthrough is deliberate, at the top and in every nested object: strict Zod validation includes an unknown property name in the
 // SDK's protocol error, which leaks a credential used as that key, and a plain nested object drops the key without a word. Known
 // fields remain SDK-validated; validateRegisteredArgs refuses an unknown key before any handler runs (core/strict-args.mjs).
-const schema = (shape) => z.object(openNested(shape)).passthrough();
+// `options`: more names of an argument, and names to ignore. lenient() reads the clear wrong forms (core/lenient-args.mjs).
+const schema = (shape, options) => lenient(z.object(openNested(shape)).passthrough(), options);
 
 const credentialFailure = (code = CODES.VALIDATION_FAILED, args = null) => {
   const found = explainSecret(args); // page code only: where it is and what to change, never the value
@@ -8801,7 +8803,7 @@ export const TOOLS = [
       intent: z.string().describe('what the step should DO, in plain words — e.g. "send an sms", "wait until a date", "update a contact field"'),
       family: z.enum(['steps', 'triggers', 'steps-marketplace', 'triggers-marketplace']).optional(),
       limit: z.number().default(10),
-    }),
+    }, { ignores: ['locationId'] }),
     capabilities: [],
     handler: async (args) => guard(async () => {
       const terms = cardWords(args.intent);
@@ -8844,7 +8846,7 @@ export const TOOLS = [
       + 'describe_marketplace_action. Reads no account data.',
     inputSchema: schema({
       type: z.string().describe('the exact type slug, e.g. "chatgpt", "send_sms", "contact_changed"'),
-    }),
+    }, { also: { type: ['stepType', 'key', 'slug', 'name'] }, ignores: ['locationId'] }),
     capabilities: [],
     handler: async (args) => guard(async () => {
       const cards = typeCards();
@@ -10745,7 +10747,7 @@ export const TOOLS = [
       intent: z.string().describe('what you want to do, in plain words — e.g. "list workflow folders", "erroring workflows", "scheduled pause"'),
       method: z.string().trim().optional().describe('filter to one HTTP method, e.g. GET'),
       limit: z.number().default(10),
-    }),
+    }, { also: { intent: ['path', 'task'] }, ignores: ['locationId'] }),
     capabilities: [],
     handler: async (args, deps) => guard(async () => {
       const callerClass = callerCredentialClass(deps?.state);
@@ -10756,8 +10758,10 @@ export const TOOLS = [
           'the internal endpoint catalog is missing or unreadable',
           'Regenerate it: node knowledge/scripts/build-endpoint-catalog.mjs');
       }
-      const wanted = args.method ? String(args.method).toUpperCase() : null;
-      if (wanted) pool = pool.filter((e) => e.method === wanted);
+      // One method, some ("GET, POST"), or no filter ("any").
+      const methods = String(args.method ?? '').toUpperCase().split(/[^A-Z]+/).filter((m) => m && m !== 'ANY' && m !== 'ALL');
+      const wanted = methods.length ? methods.join(', ') : null;
+      if (wanted) pool = pool.filter((e) => methods.includes(e.method));
       const verbs = intentVerbs(terms);
       const ranked = pool
         .map((e) => ({ e, score: scoreEndpoint(e, terms, verbs) }))
@@ -10794,7 +10798,7 @@ export const TOOLS = [
       id: z.string().trim().optional().describe('the endpoint id from search_endpoints — the preferred key'),
       method: z.string().trim().optional().describe('HTTP method, if addressing by method+path'),
       path: z.string().optional().describe('the full wire path, if addressing by method+path'),
-    }),
+    }, { also: { id: ['endpointId', 'endpoint'] }, ignores: ['locationId'] }),
     capabilities: [],
     handler: async (args, deps) => guard(async () => {
       const callerClass = callerCredentialClass(deps?.state);
