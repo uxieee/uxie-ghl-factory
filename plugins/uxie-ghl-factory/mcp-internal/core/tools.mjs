@@ -16,6 +16,7 @@ import { scanPage, judge, judgeVersions, judgeRouting, judgePathCollisions, judg
 import { makeAuditCircuit, makeAuditGateway, makeAuditLimiter } from './audit-gateway.mjs';
 import { makeGateway } from './gateway.mjs';
 import { readBack, readBackWaits, readBackFailure, readBackData, readFailed, afterUncertainWrite, isUncertainWrite, workflowReadBack, triggerReadBack, rowsById } from './read-back.mjs';
+import { verifyEdit, describeDifferences, expectedSubsetMismatches } from './edit-verify.mjs';
 import { nodeLayerCss } from './style-layer.mjs';
 import { KIND_CSS_KINDS } from './kind-css.mjs';
 import { keepStoredPageFields, keptNoteOf, storedFingerprint } from './compose-keep.mjs';
@@ -1438,28 +1439,6 @@ function editPreview(ops, beforeTemplates, templates, diff, triggerPlan, neededT
   };
 }
 
-function expectedSubsetMismatches(expected, actual, path = '') {
-  if (Array.isArray(expected)) {
-    if (!Array.isArray(actual)) return [{ path, expected, actual }];
-    return expected.flatMap((value, index) => (
-      index < actual.length
-        ? expectedSubsetMismatches(value, actual[index], `${path}[${index}]`)
-        : [{ path: `${path}[${index}]`, expected: value, actual: undefined }]
-    ));
-  }
-  if (expected && typeof expected === 'object') {
-    if (!actual || typeof actual !== 'object' || Array.isArray(actual)) {
-      return [{ path, expected, actual }];
-    }
-    return Object.entries(expected).flatMap(([key, value]) => {
-      const childPath = path ? `${path}.${key}` : key;
-      if (!Object.hasOwn(actual, key)) return [{ path: childPath, expected: value, actual: undefined }];
-      return expectedSubsetMismatches(value, actual[key], childPath);
-    });
-  }
-  return Object.is(expected, actual) ? [] : [{ path, expected, actual }];
-}
-
 const triggerIdOf = (trigger) => trigger?.id ?? trigger?._id ?? null;
 
 function returnedResourceId(response) {
@@ -1669,70 +1648,8 @@ async function parkedContactWarnings({ gw, args, fresh, diff, beforeTemplates, a
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Steps GHL stored under a NEW id: an expected id that is missing, paired (in order) with a stored id that nobody sent and
-// that was not there before, of the same type and name. bl-398 read as a generic round-trip failure.
-function remintedIds(expectedTemplates, beforeTemplates, gotTemplates) {
-  const sent = new Set(expectedTemplates.map((st) => st.id));
-  const before = new Set(beforeTemplates.map((st) => st.id));
-  const gotIds = new Set(gotTemplates.map((st) => st.id));
-  const strays = gotTemplates.filter((st) => !sent.has(st.id) && !before.has(st.id));
-  const pairs = [];
-  for (const exp of expectedTemplates.filter((st) => !gotIds.has(st.id))) {
-    const i = strays.findIndex((st) => st.type === exp.type && st.name === exp.name);
-    if (i >= 0) { pairs.push({ from: exp.id, to: strays[i].id }); strays.splice(i, 1); }
-  }
-  return pairs;
-}
-
-function verifyEditRoundTrip(expectedTemplates, beforeTemplates, gotTemplates) {
-  const expectedById = new Map(expectedTemplates.map((step) => [step.id, step]));
-  const gotById = new Map(gotTemplates.map((step) => [step.id, step]));
-  const expectedIds = new Set(expectedById.keys());
-  const beforeIds = new Set(beforeTemplates.map((step) => step.id));
-  const missingExpectedIds = [...expectedIds].filter((id) => !gotById.has(id));
-  const removedStillPresent = [...beforeIds].filter((id) => !expectedIds.has(id) && gotById.has(id));
-  const duplicateIds = gotTemplates
-    .map((step) => step.id)
-    .filter((id, index, ids) => ids.indexOf(id) !== index);
-  const mismatchedGraphIds = [];
-  const droppedAttributes = [];
-  const valueMismatches = [];
-
-  for (const [id, expected] of expectedById) {
-    const got = gotById.get(id);
-    if (!got) continue;
-    const graphKeys = ['next', 'parentKey', 'parent', 'order'];
-    if (graphKeys.some((key) => JSON.stringify(got[key]) !== JSON.stringify(expected[key]))) {
-      mismatchedGraphIds.push(id);
-    }
-    const dropped = Object.keys(expected.attributes ?? {})
-      .filter((key) => !(key in (got.attributes ?? {})));
-    if (dropped.length) droppedAttributes.push({ id, dropped });
-    for (const mismatch of expectedSubsetMismatches(expected, got)) {
-      valueMismatches.push({ id, ...mismatch });
-    }
-  }
-
-  const stepCountMatch = gotTemplates.length === expectedTemplates.length;
-  const roundTrip = stepCountMatch
-    && missingExpectedIds.length === 0
-    && removedStillPresent.length === 0
-    && duplicateIds.length === 0
-    && mismatchedGraphIds.length === 0
-    && droppedAttributes.length === 0
-    && valueMismatches.length === 0;
-  return {
-    roundTrip,
-    stepCountMatch,
-    missingExpectedIds,
-    removedStillPresent,
-    duplicateIds: [...new Set(duplicateIds)],
-    mismatchedGraphIds,
-    droppedAttributes,
-    valueMismatches,
-    reminted: remintedIds(expectedTemplates, beforeTemplates, gotTemplates),
-  };
-}
+// GHL stored steps under new ids. The pairs are in data.verify.reminted, so the text only counts them.
+const idsRemintedWarning = (pairs) => `IDS_REMINTED: GHL stored ${pairs.length} step(s) under new ids (data.verify.reminted). Use the new ids from now on; a sticky note or your own note on an old id points nowhere.`;
 
 const withFailureData = (failure, data) => ({ ...failure, data: ok(data).data });
 
@@ -7582,11 +7499,23 @@ export const TOOLS = [
       }
 
       // The document read-back, for the PUT without an answer and for the check at the end.
-      let verify = null;
+      // The steps are compared through the ids that GHL stored them under (edit-verify.mjs).
+      // `templates` is the in-memory edit graph, which correctly keeps `next: null` on
+      // terminals (edit.mjs's rootTail/scopeChain/inboundOf all key off that marker). Whether
+      // the re-GET (`stored`) still carries that key depends on what actually reached
+      // the wire: editCommitBody strips it (terminals.mjs) when a step PUT was sent, but a
+      // trigger-only edit sends no step PUT at all, so the stored document — and this re-GET —
+      // keeps whatever it already had. Comparing the raw graph against a STRIPPED store false-
+      // flagged every terminal (ENGINE_ABORT on a write that fully succeeded); comparing the
+      // unstripped graph against an UNTOUCHED-but-unstripped store works, but only by accident.
+      // Stripping BOTH sides is correct either way: it makes the comparison blind to whether
+      // this particular edit happened to touch the wire boundary at all.
+      let compared = null;
       const documentReadBack = (acknowledged) => workflowReadBack({
         get: () => getWorkflow(gw, args.locationId, args.workflowId), before: fresh, sentTemplates: templates, settings: preview.settings, acknowledged,
-        check: (stored) => { verify = verifyEditRoundTrip(stripNullNext(templates), beforeTemplates, stripNullNext(recordsFrom(stored))); return { saved: verify.roundTrip }; },
+        check: (stored) => { compared = verifyEdit(stripNullNext(templates), beforeTemplates, stripNullNext(stored)); return { saved: compared.answer === 'saved' }; },
       });
+      const shown = (options) => [options.last()?.seen, compared && describeDifferences(compared.differences)].filter(Boolean).join(' ');
       if (stepOps.length || settingsPatch) {
         const committedCall = await attemptWrite(
           'step_commit',
@@ -7598,7 +7527,7 @@ export const TOOLS = [
         );
         const options = documentReadBack(false);
         const stepFailure = await settleWrite(committedCall, 'step_commit', 'The workflow PUT was attempted but not acknowledged; tag dependencies may already have been created.', {
-          what: 'the edit', seen: () => options.last()?.seen, readBack: options, again: 'No trigger was written. You can send the same call again.' });
+          what: 'the edit', seen: () => shown(options), readBack: options, again: 'No trigger was written. You can send the same call again.' });
         if (stepFailure) return stepFailure;
         partialProgress.stepCommitted = true;
       }
@@ -7680,18 +7609,9 @@ export const TOOLS = [
       }
       const roundTripResponse = finalRead.last().response;
       const gotTemplates = recordsFrom(roundTripResponse.json?.workflowData?.templates);
-      // `templates` is the in-memory edit graph, which correctly keeps `next: null` on
-      // terminals (edit.mjs's rootTail/scopeChain/inboundOf all key off that marker). Whether
-      // the re-GET (`gotTemplates`) still carries that key depends on what actually reached
-      // the wire: editCommitBody strips it (terminals.mjs) when a step PUT was sent, but a
-      // trigger-only edit sends no step PUT at all, so the stored document — and this re-GET —
-      // keeps whatever it already had. Comparing the raw graph against a STRIPPED store false-
-      // flagged every terminal (ENGINE_ABORT on a write that fully succeeded); comparing the
-      // unstripped graph against an UNTOUCHED-but-unstripped store works, but only by accident.
-      // Stripping BOTH sides is correct either way: it makes the comparison blind to whether
-      // this particular edit happened to touch the wire boundary at all.
-      // The write succeeded, so what this agent last SAW is now the post-edit graph.
-      readCache(deps.state).write(args.locationId, args.workflowId, {
+      // The edit is saved, so what this agent last SAW is now the post-edit graph. After any other answer the record stays
+      // as it was, so that the next edit is refused (PREVIEW_STALE) until the agent has read the workflow.
+      if (judgedEdit.answer === 'saved') readCache(deps.state).write(args.locationId, args.workflowId, {
         readAt: new Date().toISOString(),
         version: roundTripResponse.json?.version ?? null,
         updatedAt: roundTripResponse.json?.dateUpdated ?? null,
@@ -7705,7 +7625,10 @@ export const TOOLS = [
       // legacy step is someone else's debt and must not fail this caller's edit, but an error on
       // a step this edit wrote is a live-but-wrong document, and reporting ok is how eight dead
       // stage moves shipped.
-      const touchedIds = editTouchedIds;
+      const verify = compared.report;
+      const storedId = (id) => compared.idMap[id] ?? id;
+      const touchedIds = new Set([...editTouchedIds].map(storedId));
+      if (judgedEdit.answer === 'saved' && verify.reminted.length) warnings.push(idsRemintedWarning(verify.reminted));
       // The WHOLE persisted document, scoped to the touched steps for REPORTING: the path rule walks
       // parentKey up to the binder and needs every step to do it (D-85/D-89 false positive).
       const intentFindings = [
@@ -7755,7 +7678,7 @@ export const TOOLS = [
         ...(landed ?? {}),
         status: roundTripResponse.json?.status,
         stepCount: { before: beforeTemplates.length, after: gotTemplates.length },
-        idsAdded: preview.idsAdded,
+        idsAdded: preview.idsAdded.map(storedId),
         idsRemoved: preview.idsRemoved,
         diff,
         createdTags: partialProgress.tags.created,
@@ -7786,7 +7709,7 @@ export const TOOLS = [
         const others = [partialProgress.triggerWrites.applied && 'trigger changes', partialProgress.stickyNotes.applied && 'sticky notes'].filter(Boolean);
         return withFailureData(readBackFailure(judgedEdit, {
           what: 'the edit', next: nextRead,
-          seen: `${verify.reminted?.length ? `IDS_REMINTED: GHL stored ${verify.reminted.length} step(s) under new ids (${verify.reminted.map((p) => `${p.from}→${p.to}`).join(', ')}). ` : ''}${finalRead.last().seen}${notePlan ? ' The workflow note was not sent.' : ''}`,
+          seen: `${verify.reminted.length ? `${idsRemintedWarning(verify.reminted)} ` : ''}${shown(finalRead)}${notePlan ? ' The workflow note was not sent.' : ''}`,
           again: others.length ? `The ${others.join(' and ')} of this call are saved. Send only the step and settings changes again.` : 'You can send the same call again.',
         }), data);
       }
@@ -8152,14 +8075,15 @@ export const TOOLS = [
 
       const waits = readBackWaits(deps);
       const nextRead = { tool: 'get_workflow_digest', args: { locationId: args.locationId, workflowId: args.workflowId } };
-      let verify = null;
+      let compared = null;
       const documentReadBack = (acknowledged) => workflowReadBack({
         get: () => getWorkflow(gw, args.locationId, args.workflowId), before: fresh, sentTemplates: args.templates, acknowledged,
         // Both sides stripped, for the reason edit_workflow's own call documents: the comparison
         // must not depend on whether this write happened to cross the terminal-stripping boundary.
-        check: (stored) => { verify = verifyEditRoundTrip(stripNullNext(args.templates), beforeTemplates, stripNullNext(stored)); return { saved: verify.roundTrip }; },
+        check: (stored) => { compared = verifyEdit(stripNullNext(args.templates), beforeTemplates, stripNullNext(stored)); return { saved: compared.answer === 'saved' }; },
       });
-      const unsaved = (result, options) => withFailureData(readBackFailure(result, { what: 'the repair', next: nextRead, seen: () => options.last()?.seen }), { preview, ...readBackData(result, nextRead) });
+      const shown = (options) => [options.last()?.seen, compared && describeDifferences(compared.differences)].filter(Boolean).join(' ');
+      const unsaved = (result, options) => withFailureData(readBackFailure(result, { what: 'the repair', next: nextRead, seen: () => shown(options) }), { preview, ...readBackData(result, nextRead) });
       let landed = null;
       const putCall = await safeGatewayCall(() => gw.call('PUT', workflowPath(args.locationId, args.workflowId), commitBody));
       if (putCall.threw || !putCall.value.ok) {
@@ -8176,8 +8100,8 @@ export const TOOLS = [
       const roundTripResponse = finalRead.last().response;
       const gotTemplates = recordsFrom(roundTripResponse.json?.workflowData?.templates);
       // bl-424: what this agent last SAW is now the post-repair graph. Without this record the next edit compared against
-      // the pre-repair snapshot and refused the agent's own write as PREVIEW_STALE.
-      readCache(deps.state).write(args.locationId, args.workflowId, {
+      // the pre-repair snapshot and refused the agent's own write as PREVIEW_STALE. Only when it is saved, as in edit_workflow.
+      if (judgedRepair.answer === 'saved') readCache(deps.state).write(args.locationId, args.workflowId, {
         readAt: new Date().toISOString(),
         version: roundTripResponse.json?.version ?? null,
         updatedAt: roundTripResponse.json?.dateUpdated ?? null,
@@ -8190,13 +8114,16 @@ export const TOOLS = [
       // edit_workflow; an intent error on a step this write wrote is a live-but-wrong document.
       // Trigger rows are not linted here: a repair writes no triggers, so any finding there
       // would be legacy debt.
-      verify.intent = lintOpportunityWrites(gotTemplates, { scope: touchedIds });
-      verify.missingRequired = persistedMissingRequired(gotTemplates, touchedIds, warnings);
+      const verify = compared.report;
+      const storedIds = new Set([...touchedIds].map((id) => compared.idMap[id] ?? id));
+      if (judgedRepair.answer === 'saved' && verify.reminted.length) warnings.push(idsRemintedWarning(verify.reminted));
+      verify.intent = lintOpportunityWrites(gotTemplates, { scope: storedIds });
+      verify.missingRequired = persistedMissingRequired(gotTemplates, storedIds, warnings);
       // Post-write reference re-check, same gate as the pre-check (see edit_workflow).
       if (assetPreflight) {
         verify.assetPreflightAfter = await assetPostcheck({
           gw, loc: args.locationId, templates: gotTemplates, triggers: existingTriggers,
-          companyId: fresh.companyId, touchedIds, warnings,
+          companyId: fresh.companyId, touchedIds: storedIds, warnings,
         });
       }
       const intentErrors = verify.intent.filter((f) => f.severity === 'error');
@@ -8219,7 +8146,7 @@ export const TOOLS = [
       };
       if (judgedRepair.answer !== 'saved') {
         return withFailureData(readBackFailure(judgedRepair, { what: 'the repair', next: nextRead,
-          seen: `${verify.reminted?.length ? `IDS_REMINTED: GHL stored ${verify.reminted.length} step(s) under new ids (${verify.reminted.map((p) => `${p.from}→${p.to}`).join(', ')}). Anything that points at the old ids (go-to targets, sticky notes, your own notes) now points nowhere. ` : ''}${finalRead.last().seen}` }), data);
+          seen: `${verify.reminted.length ? `${idsRemintedWarning(verify.reminted)} ` : ''}${shown(finalRead)}` }), data);
       }
       if (intentErrors.length) {
         return withFailureData(fail(CODES.ENGINE_ABORT,

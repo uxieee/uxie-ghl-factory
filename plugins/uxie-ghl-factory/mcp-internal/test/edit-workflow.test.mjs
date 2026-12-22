@@ -4,6 +4,8 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { TOOLS, registerTools } from '../core/tools.mjs';
+import { join } from 'node:path';
+import { tempDir } from './_tmp.mjs';
 
 const editTool = () => TOOLS.find((candidate) => candidate.name === 'edit_workflow');
 
@@ -1551,4 +1553,57 @@ test('a refused step PUT stays a refusal: its own code, and no waiting', async (
   let slept = 0;
   const r = await editTool().handler({ locationId: 'LOC', workflowId: 'WID', confirm: true, ops: [renameHead] }, { ...deps(gw), sleep: async () => { slept += 1; } });
   assert.equal(r.code, 'VALIDATION_FAILED'); assert.equal(slept, 0);
+});
+
+// ── new ids are not a failure (core/edit-verify.mjs) ──────────────────────────────────────────────────────────────
+const f = (n) => `ffffffff-ffff-4fff-8fff-${String(n).padStart(12, '0')}`;
+/** HighLevel stores the whole document under new ids; every reference follows. */
+const remintAll = (body) => {
+  const ids = body.workflowData.templates.map((t) => t.id);
+  return { ...body, workflowData: JSON.parse(ids.reduce((text, id, i) => text.replaceAll(JSON.stringify(id), JSON.stringify(f(i))), JSON.stringify(body.workflowData))) };
+};
+
+test('bl-1541: the edit is stored under new ids and each goto keeps its target → ok:true with the new ids, also when the first read is old', async () => {
+  for (const staleWorkflowReads of [0, 2]) {
+    const { gw } = editGateway({ initial: gotoLoopWorkflow(), persistTransform: remintAll, staleWorkflowReads });
+    const r = await edit(gw, [{ op: 'renameStep', stepId: 'g', name: 'Loop back to first' }], { allowGotoLoops: true });
+    assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.equal(r.data.answer, 'saved'); assert.equal(r.data.verify.roundTrip, true);
+    assert.deepEqual(r.data.verify.reminted, [{ from: 's1', to: f(0) }, { from: 's2', to: f(1) }, { from: 'g', to: f(2) }]);
+    assert.ok(r.data.warnings.some((w) => /IDS_REMINTED: GHL stored 3 step\(s\) under new ids/.test(w)), JSON.stringify(r.data.warnings));
+  }
+});
+
+test('idsAdded names the ids that are stored, not the ids that were sent', async () => {
+  const { gw, current } = editGateway({ existingTags: ['vip'], persistTransform: remintAll });
+  const r = await edit(gw, [appendTag]);
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600));
+  assert.deepEqual(r.data.idsAdded, [f(2)]); assert.ok(current().workflowData.templates.some((t) => t.id === f(2)));
+});
+
+test('new ids and one goto on another step → VERIFY_UNCLEAR that names the goto and both targets', async () => {
+  const { gw } = editGateway({ initial: gotoLoopWorkflow(), persistTransform: (body) => { const b = remintAll(body); b.workflowData.templates.find((t) => t.type === 'goto').attributes.targetNodeId = f(1); return b; } });
+  const r = await edit(gw, [{ op: 'renameStep', stepId: 'g', name: 'Loop back to first' }], { allowGotoLoops: true });
+  assertUnclear(r); assert.match(r.detail, /"Loop back to first": attributes\.targetNodeId points to "Second", not to "First"/);
+});
+
+test('an intent error on a step that is stored under a new id is still found', async () => {
+  const stored = { id: 's1', type: 'internal_update_opportunity', name: 'Move', next: null, parentKey: null, order: 0,
+    attributes: { allowBackward: false, __customInputs__: {}, __customInputFields__: [
+      { filterField: 'pipelineId', value: 'f'.repeat(20), dataType: 'SINGLE_OPTIONS', valueFieldType: 'select' },
+      { filterField: 'pipelineStageId', value: 'Engaged', dataType: 'SINGLE_OPTIONS', valueFieldType: 'select' } ] } };
+  const { gw } = editGateway({ initial: workflow({ templates: [stored] }), persistTransform: remintAll });
+  const r = await edit(gw, [{ op: 'renameStep', stepId: 's1', name: 'Move to Engaged' }], { assumeAssociated: true });
+  assert.equal(r.ok, false); assert.equal(r.code, 'ENGINE_ABORT'); assert.match(JSON.stringify(r), /OPP_ROW_NOT_ID/);
+});
+
+test('after VERIFY_UNCLEAR the same edit is refused until the workflow is read again', async () => {
+  const { gw } = editGateway({ persistTransform: (b) => { const c = structuredClone(b); c.workflowData.templates[0].attributes.tags = ['other']; return c; } });
+  const d = { ...deps(gw), state: { tokenFile: join(tempDir('edit-unclear-'), 'token.txt') } }; const call = (name, args) => TOOLS.find((t) => t.name === name).handler({ locationId: 'LOC', workflowId: 'WID', ...args }, d);
+  const send = () => call('edit_workflow', { confirm: true, ops: [{ op: 'modifyStep', stepId: 's1', attrPatch: { tags: ['new'] } }] });
+  await call('get_workflow_digest', {});
+  const first = await send();
+  assertUnclear(first); assert.match(first.detail, /"Head": attributes\.tags\[0\] is not as sent/);
+  assert.equal((await send()).code, 'PREVIEW_STALE');
+  const read = await call(first.data.nextRead.tool, {});
+  assert.equal(read.ok, true); assert.notEqual((await send()).code, 'PREVIEW_STALE');
 });

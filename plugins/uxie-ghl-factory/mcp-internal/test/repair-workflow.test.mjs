@@ -219,3 +219,16 @@ test('an acknowledged repair whose first read shows the old document → ok:true
   const r = await repair(uncertain({ stale: 2 }));
   assert.equal(r.ok, true, JSON.stringify(r).slice(0, 400)); assert.equal(r.data.verify.roundTrip, true);
 });
+
+test('bl-1541: a repair stored under a new id whose references follow → ok:true, with the pair in data.verify.reminted', async () => {
+  const { gw } = gateway(); const inner = gw.call; let put = false; const to = 'ffffffff-ffff-4fff-8fff-000000000003';
+  gw.call = async (method, path, body) => {
+    const res = await inner(method, path, body);
+    if (method === 'PUT') put = true;
+    return put && method === 'GET' && path.startsWith('/workflow/LOC/WID') ? { ...res, json: JSON.parse(JSON.stringify(res.json).replaceAll('"s3"', `"${to}"`)) } : res;
+  };
+  const t = baseTemplates(); t[1] = { ...t[1], next: 's3' };
+  t.push({ id: 's3', type: 'add_contact_tag', name: 'New', next: null, parentKey: 's2', order: 2, attributes: { tags: ['z'] } });
+  const r = await repairTool().handler({ locationId: 'LOC', workflowId: 'WID', templates: t, confirm: true }, deps(gw));
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 500)); assert.deepEqual(r.data.verify.reminted, [{ from: 's3', to }]);
+});

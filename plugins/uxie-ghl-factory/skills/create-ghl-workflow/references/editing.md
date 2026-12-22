@@ -459,6 +459,10 @@ read, also when GHL answers 503 or the connection drops:
 | `VERIFY_FAILED` | Every read shows the state from before. | Send again what the remediation names. |
 | `VERIFY_UNCLEAR` | A read failed, or the workflow changed in another way. | Do the read in `data.nextRead` first. |
 
+GHL can store steps under new ids. That is not a failure when each step stands at its place and each goto
+keeps its target (bl-1541): the call answers `saved`, warns `IDS_REMINTED`, and `data.verify.reminted` lists
+the pairs. Use the new ids from then on.
+
 Two things the engine handles that a hand-rolled POST gets wrong:
 
 - **The full envelope is load-bearing.** A lean body (just type/name/conditions) saves and
