@@ -12,7 +12,7 @@ import { gotoLoops } from '../goto-loops.mjs';
 import { danglingStepRefs } from '../graph-refs.mjs';
 import { danglingParentKeys } from '../edit.mjs';
 import { evaluateMergeTags } from '../merge-tags.mjs';
-import { evaluateIfElseVocab } from '../ifelse-vocab.mjs';
+import { checkConditions } from '../condition-check.mjs';
 import { lintContactFieldTemplates } from '../contact-field-shapes.mjs';
 import { lintOpportunityWrites } from './opportunity.mjs';
 import { lintTriggerRows } from './trigger-rows.mjs';
@@ -80,10 +80,11 @@ export function runLints(doc, {
       } else {
         out.notEvaluable.push('mergeTags (no catalog supplied)');
       }
-      if (catalog?.ifElseConditions) {
-        for (const f of evaluateIfElseVocab(T, catalog.ifElseConditions, { customFields })) {
-          F('platform', 'ifelse-vocab', 'warning', `${f.where}${f.branch ? ` [${f.branch}]` : ''}: ${f.msg}`);
-        }
+      // Every condition GHL would save and never match: the picker's vocabulary, step numbers, custom-value keys, lists.
+      for (const f of checkConditions(T, { catalog, customFields, customValues })) {
+        const vocab = f.code === 'IFELSE_VOCAB';
+        F('platform', vocab ? 'ifelse-vocab' : f.code, vocab || f.severity === 'warn' ? 'warning' : 'error',
+          `if/else '${f.stepName ?? f.stepId}'${f.branch ? ` [${f.branch}]` : ''}: ${f.found}${vocab ? '' : ` — ${f.why}. Fix: ${f.fix}`}`, { stepId: f.stepId });
       }
       // The third argument is the warn FUNCTION itself (contact-field-shapes.mjs:155). It was passed as { warn }, so the first
       // finding threw "warn is not a function", the catch below swallowed it, and every platform lint after this line was

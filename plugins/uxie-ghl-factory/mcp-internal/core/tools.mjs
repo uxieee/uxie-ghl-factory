@@ -79,6 +79,7 @@ import { fetchEntities, fetchMarketplace, missingRequiredFields, orchestrate } f
 import { buildResolvers } from '../../skills/create-ghl-workflow/engine/resolve.mjs';
 import { mixedCaseTagRows, mixedCaseIfElseTags, tagCaseFix, TAG_CASE_NOT_COVERED } from '../../skills/create-ghl-workflow/engine/lints/tag-case.mjs';
 import { editCommitBody } from '../../skills/create-ghl-workflow/engine/edit.mjs';
+import { reviewReplacement } from '../../skills/create-ghl-workflow/engine/edit-net.mjs';
 import { stripNullNext, fillInputTriggerParams } from '../../skills/create-ghl-workflow/engine/terminals.mjs';
 import { checkWorkflowRules, rulesNeedTriggers, fromEmailNeedsDomain } from '../../skills/create-ghl-workflow/engine/graph-rules.mjs';
 import { checkGraphContextRules } from '../../skills/create-ghl-workflow/engine/graph-context-rules.mjs';
@@ -150,6 +151,7 @@ import {
 import { VOICE_ACTION_TYPES, VOICE_SORT_FIELDS, VOICE_PAGE_SIZE_MAX, PENDING_STATUSES, CAI_PRESET_PERIODS, CAI_LIMIT_MAX, CAI_DIRECTIONS,
   toEpochMs, voiceCallLogsQuery, voiceCallRow, voicePendingQuery, caiConversationLogsQuery, caiLogRow, caiSummaryRow } from './ai-call-logs.mjs';
 import { runLints } from '../../skills/create-ghl-workflow/engine/lints/runner.mjs';
+import { checkConditions, describeConditions, conditionRepairOps } from '../../skills/create-ghl-workflow/engine/condition-check.mjs';
 import { loadDoctrinePack } from '../../skills/create-ghl-workflow/engine/lints/doctrine.mjs';
 import { loadCatalog } from '../../skills/create-ghl-workflow/engine/catalog.mjs';
 import { makeDeterministicIdGen } from '../../skills/create-ghl-workflow/engine/idgen.mjs';
@@ -1656,6 +1658,20 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const idsRemintedWarning = (pairs) => `IDS_REMINTED: GHL stored ${pairs.length} step(s) under new ids (data.verify.reminted). Use the new ids from now on; a sticky note or your own note on an old id points nowhere.`;
 
 const withFailureData = (failure, data) => ({ ...failure, data: ok(data).data });
+
+// If/Else and Router conditions that can never be true (engine/condition-check.mjs). GHL validates none of them, so repair and
+// publish refuse the whole document here; build and edit refuse inside the engine. Null when there is nothing to refuse.
+const conditionRefusal = (templates, catalog, args) => {
+  if (args.skipConditionCheck === true) return null;
+  const found = checkConditions(templates, { catalog }).filter((f) => f.severity === 'refuse');
+  if (!found.length) return null;
+  const repairOps = conditionRepairOps(templates, found);
+  return withFailureData(fail(CODES.VALIDATION_FAILED, describeConditions(found),
+    `Nothing was written. Correct each condition as its "Fix" says, then call again: in the templates you sent, or for a stored workflow with edit_workflow${repairOps.length
+      ? ' and the ops in data.repairOps (each changes only the conditions of its own step; fill in every <…> first)' : ''}. skipConditionCheck:true lets it through as it is.`),
+  { conditions: found, ...(repairOps.length ? { repairOps } : {}) });
+};
+const SKIP_CONDITION_CHECK = z.boolean().optional().describe('Let If/Else and Router conditions through that GHL would save but never match (COND_* and IFELSE_VOCAB).');
 
 // Brand voices (list_brand_voices / create_brand_voice). The list and detail envelopes are not
 // pinned in the corpus beyond their row shape, so both accept a bare array/record or a wrapper.
@@ -4300,9 +4316,12 @@ export const TOOLS = [
               : ''),
         } }
         : {};
+      const conditions = checkConditions(body.workflowData?.templates, { catalog: loadCatalog() });
       return ok({
         workflowId: args.workflowId,
         validated: args.templates ? 'the stored document with the supplied templates' : 'the stored document',
+        ...(conditions.length ? { conditionIssues: conditions, conditionNote: 'Found by the engine, not by GHL: its validator reads no condition, so `valid` says '
+          + 'nothing about them. publish_workflow refuses those with severity "refuse".' } : {}),
         triggersSent: triggers.length,
         ...placeholders,
         ...verdict,
@@ -7810,6 +7829,7 @@ export const TOOLS = [
       specPath: z.string().optional(),
       // a stored step sent under a new id (same type and name) is refused STEP_IDS_NOT_STORED unless this is set (bl-398)
       allowStepIdChange: z.boolean().optional(),
+      skipConditionCheck: SKIP_CONDITION_CHECK,
       // The build path's hatches, same names and defaults as build_workflow / edit_workflow.
       ignoreAssetErrors: z.boolean().default(false),
       allowOverCap: z.boolean().default(false),
@@ -7897,6 +7917,7 @@ export const TOOLS = [
           built = compile(structuredClone(spec), {
             loc: args.locationId, cid: undefined, uid: gw.uid, companyAge: 0, idGen: () => randomUUID(), catalog: loadCatalog(), marketplace,
             pinIds: true, pins: spec.stored.pins ?? {}, ignoreUnresolved: true, skipTriggerSeeds: true, warn,
+            skipConditionCheck: args.skipConditionCheck === true,
           });
         } catch (error) {
           return fail(CODES.ENGINE_ABORT, `the spec did not compile (${error.code ?? 'ENGINE_ABORT'}): ${error.message}`,
@@ -7978,6 +7999,9 @@ export const TOOLS = [
       }
 
       const diff = diffTemplates(beforeTemplates, args.templates);
+      // A whole document names no op: say which stored steps it leaves out, and which steps no run would come to (bl-1570).
+      const replacement = reviewReplacement(beforeTemplates, args.templates);
+      warnings.push(...replacement.warnings);
       // bl-398 / final review W6a: a stored step that comes back under a NEW id (same type and name) is a re-key, not a
       // delete plus a create — anything keyed on the old id (go-to targets, sticky notes, notes, If/Else trigger rows,
       // run history) would point at nothing. Refused before the PUT, naming each pair; allowStepIdChange for a deliberate one.
@@ -8006,6 +8030,8 @@ export const TOOLS = [
       const { parkedOnDeletedSteps: repairParkedDeleted, parkedOnTouchedSteps: repairParkedTouched } = await parkedContactWarnings({
         gw, args, fresh, diff, beforeTemplates, afterTemplates: args.templates, warnings });
       const catalog = loadCatalog();
+      const badConditions = conditionRefusal(args.templates, catalog, args);
+      if (badConditions) return badConditions;
       // The steps this repair changed. A whole document is being replaced, so there is no op
       // class to gate on — the diff IS the gate: an unchanged document sends nothing new, and a
       // renamed custom_code step is re-run (there is no way to tell a rename from a code change
@@ -8094,6 +8120,8 @@ export const TOOLS = [
       const preview = {
         validation: validation.report,
         diff,
+        ...(replacement.removes ? { removes: replacement.removes } : {}),
+        ...(replacement.cutOff.length ? { cutOff: replacement.cutOff } : {}),
         ...(triggerDifferences ? { triggerDifferences } : {}),
         stepCount: { before: beforeTemplates.length, after: args.templates.length },
         version: fresh.version,
@@ -8338,6 +8366,7 @@ export const TOOLS = [
       confirmationToken: z.string().optional().describe('No longer needed (2026-11-18): confirm:true publishes in one call. Accepted from older callers and ignored.'),
       allowValidationFailure: z.boolean().optional().describe('Publish even though the validation gate refused. The gate runs every layer: GHL\'s own WorkflowValidator rules (including the publish-only ones), the advanced canvas\'s stored error flag, the engine oracle (defects GHL answers valid:true on) and GHL\'s live validator. Findings are still reported in full.'),
       skipWorkflowRules: z.union([z.boolean(), z.array(z.string())]).optional().describe('Skip GHL\'s WorkflowValidator rules — true, or a list of rule names. The other layers still run.'),
+      skipConditionCheck: SKIP_CONDITION_CHECK,
     }),
     capabilities: [
       { method: 'GET', path: '/workflow/{loc}/{wid}' },
@@ -8393,6 +8422,8 @@ export const TOOLS = [
         senderDomain, webhookReference,
       });
       if (validation.refusal) return validation.refusal;
+      const badConditions = conditionRefusal(current?.workflowData?.templates, publishCatalog, args);
+      if (badConditions) return badConditions;
 
       const preview = {
         validation: validation.report,
