@@ -109,7 +109,7 @@ export const WRITE_RULES = {
   create_studio_agent: { next: at('get_ai_configuration_bundle'), noRead: 'the agent builder runs for minutes and saves on its own' },
   set_contact_ai_status: { next: at('get_contact_ai_status', 'contactId'),
     writes: [changed({ on: 'PUT /conversations-ai/employeeConfigs/{configId}', again: '/conversations-ai/employeeConfigs', saved: aiStatus })] },
-  manage_thread_ai: { next: raw((a) => `/conversations/${e(a.conversationId)}`),
+  manage_thread_ai: { next: (a) => ({ tool: 'manage_thread_ai', args: { ...loc(a), conversationId: a.conversationId, action: 'read' } }),
     writes: [changed({ on: 'PUT /conversations-ai/employeeConfigs/{id}', again: '/conversations-ai/employeeConfigs', saved: aiStatus })] },
 
   // ---- workflows ----
@@ -133,7 +133,7 @@ export const WRITE_RULES = {
       changed({ on: 'DELETE /workflow/{loc}/trigger/{tid}', again: '/workflow/{loc}/trigger' })],
     reads: ['POST /workflow/{loc}/{wid}/validate-workflows'],
     noRead: { 'POST /workflow/{loc}/trigger': 'the restore puts the old triggers back one by one; the workflow shows what landed' } },
-  unpublish_workflows: { next: (a) => ({ tool: 'list_workflows', args: { ...loc(a), ids: a.workflowIds } }), writes: [watched({ on: 'PUT /workflow/{loc}/change-status' })] },
+  unpublish_workflows: { next: (a) => ({ tool: 'list_workflows', args: { ...loc(a), ids: a.workflowIds } }), inTool: true },
   set_workflow_error_alerts: { next: at('get_account_workflow_overview'),
     writes: ['users', 'is-active'].map((k) => changed({ on: `PUT /workflow/{loc}/error-notification/settings/${k}`, again: '/workflow/{loc}/error-notification/settings', seesAll: true })) },
   create_workflow_folder: { next: at('list_workflow_folders'),
@@ -162,7 +162,7 @@ export const WRITE_RULES = {
     writes: [created({ on: 'POST /membership/locations/{loc}/products', kind: 'course', name: (b) => b.title, nameOf: (r) => r.title, json: withId,
       list: oneList(['products'], (ctx) => `/membership/locations/${e(ctx.args.locationId)}/products?doNotIncludeOffers=true&sendCustomizations=true`) })],
     noRead: { '*': 'one of the many writes of a course build; the course itself shows what landed' } },
-  set_course_access: { next: raw((a) => `/membership/locations/${e(a.locationId)}/offers/${e(a.offerId)}`),
+  set_course_access: { next: (a, d) => (d.productId ? { tool: 'get_course_progress', args: { ...loc(a), courseId: d.productId } } : raw(() => `/membership/locations/${e(a.locationId)}/offers/${e(a.offerId)}`)(a, d)),
     writes: [watched({ on: 'POST /membership/smart-list/attach-offer-user' }), watched({ on: 'DELETE /membership/smart-list/user-offer-management' })] },
   edit_quiz_questions: { next: raw((a) => `/membership/locations/${e(a.locationId)}/assessments/quiz/questions/${e(a.quizId)}`),
     writes: [changed({ on: 'POST /membership/locations/{loc}/assessments/quiz/questions', again: '/membership/locations/{loc}/assessments/quiz/questions/{quizId}', saved: () => false })] },

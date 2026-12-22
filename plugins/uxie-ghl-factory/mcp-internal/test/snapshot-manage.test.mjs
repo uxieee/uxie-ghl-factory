@@ -102,7 +102,7 @@ test('delete is not reported as done when the own list cannot be read in full af
     } };
   };
   const { r } = await run({ ...DEL, confirm: true }, w);
-  assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r));
+  assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r));
 });
 
 test('a wrong name, an id that is not in the own list, or an unreadable list sends nothing', async () => {

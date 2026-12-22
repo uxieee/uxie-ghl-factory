@@ -8,6 +8,7 @@
 //      unclear     the tool gets the error; the call answers VERIFY_UNCLEAR and names the read to do.
 //   3. No rule names a read: unclear, with the read to do.
 // Nothing here ever sends a write a second time.
+import { ok } from './errors.mjs';
 import { afterUncertainWrite, holds, isUncertainWrite, leftBehind, readBackData, readBackFailure, readBackWaits, readCall, readFailed, sameValue, wasJudged } from './read-back.mjs';
 
 // ---- the kinds of rule ----
@@ -131,7 +132,7 @@ export function changed({ on, again, path, start, saved, part, seesAll = Boolean
 }
 
 /** A write that starts work which the tool itself then watches: go on, and the tool's own check decides. */
-export const watched = ({ on, json = {} }) => ({ on: route(on), prepare: async () => ({ what: 'the change', goOnAtOnce: true, json: () => json }) });
+export const watched = ({ on, json = {} }) => ({ on: route(on), watched: true, prepare: async () => ({ what: 'the change', goOnAtOnce: true, json: () => json }) });
 
 // ---- one tool call ----
 
@@ -143,13 +144,16 @@ const noReadWhy = ({ noRead }, { method, path }) => {
 };
 
 // The words with which the tools say that their own read shows the change.
-const PROVEN = new Set(['applied', 'created', 'deleted', 'duplicated', 'imported', 'archived', 'added', 'no-change']);
+const PROVEN = new Set(['applied', 'created', 'deleted', 'duplicated', 'imported', 'archived', 'added', 'no-change', 'granted', 'already-had', 'revoked', 'already-absent']);
 // A stream that broke off, or a 5xx to it, may have made the object all the same.
 const brokenStream = ({ threw, error }) => threw && (['SSE_INCOMPLETE', 'SSE_EXPECTED'].includes(error?.code) || error?.gatewayResponse?.status >= 500);
 const isObject = (v) => v !== null && typeof v === 'object';
+/** Through ok(), which takes every secret out of what a tool returns. */
+const dataOf = (data) => ({ data: ok(data).data });
 const checksOf = (data) => ['applied', 'verified', 'appliedVerified', 'deleted', 'gone'].map((k) => data?.[k]);
-const provenByTool = (result) => result?.ok === true
-  && checksOf(result.data).every((v) => v !== false)
+/** The tool's own read does not show the change, or it could not be read. */
+const deniedByTool = ({ data }) => checksOf(data).includes(false) || (typeof data?.outcome === 'string' && !PROVEN.has(data.outcome));
+const provenByTool = (result) => result?.ok === true && !deniedByTool(result)
   && (checksOf(result.data).some((v) => v === true || (isObject(v) && Object.keys(v).length > 0)) || PROVEN.has(result.data?.outcome));
 
 function watchWrites({ rule, args, deps, isRead }) {
@@ -158,14 +162,18 @@ function watchWrites({ rule, args, deps, isRead }) {
   const uncertain = [];   // the writes without a clear answer
   let landed = 0;         // the writes that HighLevel accepted
   const made = new Set(); // the ids in their answers
+  let readError = null;   // why the LAST call of the tool failed, when that call was a read
 
   async function send(target, run, method, path, body, options) {
     const verb = String(method).toUpperCase();
     if (verb === 'GET') {
+      readError = 'no answer';
       const r = await run();
+      readError = r?.ok ? null : `HTTP ${r?.status ?? 'without a status'}`;
       if (r?.ok) seen.push({ path, options, json: r.json });
       return r;
     }
+    readError = null;
     if (rule.reads?.some((r) => route(r).test(`${verb} ${path}`)) || (rule.anyRoute && isRead(verb, path))) return run();
     const call = (...given) => target.call(...given);
     const ctx = { method: verb, path, body, options, args, gw: target, call, made,
@@ -214,8 +222,19 @@ function watchWrites({ rule, args, deps, isRead }) {
     },
   }));
 
+  // HighLevel accepted the write. "ok" while the read of the tool does not show it is no "ok"; and a tool that stops
+  // because its read failed must not look like a write that failed: the error of a READ would make the agent send again.
+  const isUnproven = (result) => (result?.ok === true ? deniedByTool(result) && typeof rule.noRead !== 'string' : Boolean(readError) && !result?.data?.answer);
+  function unproven(result) {
+    const data = isObject(result.data) ? result.data : {};
+    const next = rule.next ? rule.next(args, data) : null;
+    const why = `HighLevel accepted the write, but the read after it ${readError ? `failed (${readError})` : 'does not show the full change'}`;
+    return { ...readBackFailure({ answer: 'unclear', why }, { what: 'the change', next }), ...dataOf({ ...data, answer: 'unclear', nextRead: next,
+      ...(result.ok ? {} : { toolSaid: { code: result.code, detail: result.detail, remediation: result.remediation } }) }) };
+  }
+
   function finish(result) {
-    if (!uncertain.length) return result;
+    if (!uncertain.length) return landed && isUnproven(result) ? unproven(result) : result;
     const proven = rule.okIsProof ? result?.ok === true && (rule.okIsProof === true || rule.okIsProof(result.data)) : provenByTool(result);
     const mine = uncertain.filter((e) => e.result || e.toolDecides || !wasJudged(e.write));
     if (!mine.length) return result;            // the tool judged them itself
@@ -237,8 +256,8 @@ function watchWrites({ rule, args, deps, isRead }) {
     const failure = readBackFailure(judgedAs, { what: worst.plan?.what ?? `the write (${worst.method} ${pathOf(worst.path)})`, next, seen: worst.plan?.seen?.() ?? '', adds: worst.plan?.adds,
       ...(others > 0 ? { again: `${others} other write(s) of this call are saved. ${worst.plan?.adds || !next ? '' : `Read: ${readCall(next)}. `}Send only what is missing.` } : {}) });
     const also = rule.also?.(result?.data ?? {});
-    return { ...failure, ...(also ? { remediation: `${failure.remediation} ${also}` } : {}), data: { ...(isObject(result?.data) ? result.data : {}), ...readBackData({ ...judgedAs, writeAnswer: statusOf(worst) }, next),
-      ...(result?.ok === false ? { writeError: { code: result.code, detail: result.detail } } : {}) } };
+    return { ...failure, ...(also ? { remediation: `${failure.remediation} ${also}` } : {}), ...dataOf({ ...(isObject(result?.data) ? result.data : {}), ...readBackData({ ...judgedAs, writeAnswer: statusOf(worst) }, next),
+      ...(result?.ok === false ? { writeError: { code: result.code, detail: result.detail } } : {}) }) };
   }
   return { gateway, finish };
 }

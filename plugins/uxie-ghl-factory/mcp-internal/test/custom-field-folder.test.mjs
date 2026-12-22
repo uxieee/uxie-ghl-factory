@@ -156,7 +156,7 @@ test('the created record is returned and verified by read-back', async () => {
 test('a create that does not land on read-back is reported, not claimed', async () => {
   const { gw } = gateway({ applyCreate: false });
   const result = await tool().handler({ locationId: 'LOC', name: 'Leak Calculator', confirm: true }, deps(gw));
-  assert.equal(result.ok, true);
+  assert.equal(result.code, 'VERIFY_UNCLEAR', 'accepted, but no read shows it: that is no "ok"');
   assert.equal(result.data.verified, false);
   assert.match(result.data.note, /did not appear/);
 });

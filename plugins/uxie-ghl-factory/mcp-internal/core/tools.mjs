@@ -15,7 +15,7 @@ import { sendClassFor, sendClassWithToken, requireSendAck, nonCanonicalPathReaso
 import { scanPage, judge, judgeVersions, judgeRouting, judgePathCollisions, judgePageRecord, judgeRendered, judgeStyles, normaliseTag } from './site-audit.mjs';
 import { makeAuditCircuit, makeAuditGateway, makeAuditLimiter } from './audit-gateway.mjs';
 import { makeGateway } from './gateway.mjs';
-import { readBack, readBackWaits, readBackFailure, readBackData, readFailed, afterUncertainWrite, isUncertainWrite, markJudged, workflowReadBack, triggerReadBack, rowsById, sameValue as sameStored } from './read-back.mjs';
+import { readBack, readBackWaits, readBackFailure, readBackData, readFailed, afterUncertainWrite, isUncertainWrite, markJudged, readCall, workflowReadBack, triggerReadBack, rowsById, sameValue as sameStored } from './read-back.mjs';
 import { verifyEdit, describeDifferences, expectedSubsetMismatches } from './edit-verify.mjs';
 import { nodeLayerCss } from './style-layer.mjs';
 import { KIND_CSS_KINDS } from './kind-css.mjs';
@@ -8227,18 +8227,17 @@ export const TOOLS = [
       const ids = [...new Set(args.workflowIds)];
 
       // Read first, so the preview says what is actually published rather than what was asked for.
+      // One workflow, read: `known` only when the read itself worked. A failed read is never "stopped" and never "not found".
+      const readOne = async (id) => {
+        let r;
+        try { r = await getWorkflow(gw, args.locationId, id); } catch { r = { ok: false, status: null }; }
+        return { workflowId: id, name: r.ok ? (r.json?.name ?? null) : null, status: r.ok ? (r.json?.status ?? null) : null, known: r.ok, found: r.ok || r.status !== 404 };
+      };
       const before = [];
-      for (const id of ids) {
-        const r = await getWorkflow(gw, args.locationId, id);
-        before.push({
-          workflowId: id,
-          found: r.ok,
-          status: r.ok ? (r.json?.status ?? null) : null,
-          name: r.ok ? (r.json?.name ?? null) : null,
-        });
-      }
+      for (const id of ids) before.push(await readOne(id));
       const published = before.filter((w) => w.status === 'published');
       const missing = before.filter((w) => !w.found);
+      const unread = before.filter((w) => w.found && !w.known);
 
       if (args.confirm !== true) {
         return withFailureData(
@@ -8250,50 +8249,63 @@ export const TOOLS = [
           {
             preview: {
               wouldChange: published.map((w) => ({ workflowId: w.workflowId, name: w.name, from: 'published', to: 'draft' })),
-              alreadyDraft: before.filter((w) => w.found && w.status !== 'published').map((w) => w.workflowId),
+              alreadyDraft: before.filter((w) => w.status === 'draft').map((w) => w.workflowId),
               notFound: missing.map((w) => w.workflowId),
+              ...(unread.length ? { notRead: unread.map((w) => w.workflowId) } : {}),
               note: 'Draft stops NEW enrollments. What happens to contacts ALREADY in flight is UNPROVEN — do not assume either way.',
             },
           },
         );
       }
+      // A workflow is stopped only when its own read worked and says exactly "draft". Everything else is named: the danger
+      // here is a workflow that goes on sending messages while the user believes that it is stopped.
+      const inFlight = 'What happens to contacts ALREADY in flight is UNPROVEN.';
+      const state = new Map(before.filter((w) => w.found && w.status !== 'draft').map((w) => [w.workflowId, w]));
+      const notStopped = () => [...state.values()].filter((w) => w.status !== 'draft');
+      const report = (response) => {
+        const row = (w) => ({ workflowId: w.workflowId, name: w.name ?? before.find((b) => b.workflowId === w.workflowId).name, status: w.status,
+          proven: w.status === 'draft' ? 'stopped' : w.status === 'published' ? 'still live' : 'not known' });
+        const rows = [...state.values()].map(row);
+        const live = rows.filter((w) => w.proven === 'still live');
+        return { live, open: rows.filter((w) => w.proven !== 'stopped'), data: { locationId: args.locationId, workflows: rows, stoodDown: rows.filter((w) => w.proven === 'stopped').map((w) => w.workflowId),
+          notProvenStopped: rows.filter((w) => w.proven !== 'stopped').map(({ workflowId, name, status }) => ({ workflowId, name, status })),
+          ...(live.length ? { stillPublished: live.map((w) => w.workflowId) } : {}), notFound: missing.map((w) => w.workflowId), ...(response === undefined ? {} : { response: response ?? null }) } };
+      };
+      const said = (rows) => rows.map((w) => `"${w.name ?? 'name not read'}" (${w.workflowId}): ${w.proven}${w.proven === 'not known' && w.status ? `, it reads ${w.status}` : ''}`).join('; ');
+      const next = () => ({ tool: 'list_workflows', args: { locationId: args.locationId, ids: notStopped().map((w) => w.workflowId) } });
+      const notProven = (response, extra = {}) => {
+        const { live, open, data } = report(response);
+        const counts = `${data.stoodDown.length} of ${data.workflows.length} are proven stopped.`;
+        const failure = live.length
+          ? fail(CODES.VERIFY_FAILED, `${live.length} of ${data.workflows.length} are STILL PUBLISHED after the write. ${counts} ${said(open)}.`, `These are live and enrolling. Read: ${readCall(next())}. Then stand them down again, or in the UI now.`)
+          : fail(CODES.VERIFY_UNCLEAR, `It is not proven that every workflow is stopped. ${counts} ${said(open)}.`, `They can still send messages. Read first: ${readCall(next())}. Do not send the write again before it, and do not tell the user that they are stopped.`);
+        return withFailureData(failure, { ...data, answer: live.length ? 'not-saved' : 'unclear', ...(live.length ? {} : { nextRead: next() }), ...extra });
+      };
       if (published.length === 0) {
+        if (unread.length) return notProven(undefined, { note: 'No write was sent: no workflow of this call was read as published.' });
         return { ok: true, data: { locationId: args.locationId, changed: [], note: 'Nothing was published; no write sent.' } };
       }
 
       const targets = published.map((w) => w.workflowId);
-      const r = await gw.call('PUT', `/workflow/${encodeURIComponent(args.locationId)}/change-status`, {
+      const write = await safeGatewayCall(() => gw.call('PUT', `/workflow/${encodeURIComponent(args.locationId)}/change-status`, {
         status: 'draft',
         updatedBy: gw.uid,
         workflowIds: targets,
-      });
-      if (!r.ok) return fromHttp(r.status, r.json);
+      }));
+      if (isUncertainWrite(write)) markJudged(write);
+      else if (write.threw) return write.failure;
+      else if (!write.value.ok) return fromHttp(write.value.status, write.value.json);
 
       // The bulk call answers "Processed N workflows: N successful". That is the service counting
-      // its own work, not evidence the status moved — so every id is re-read.
-      const after = [];
-      for (const id of targets) {
-        const v = await getWorkflow(gw, args.locationId, id);
-        after.push({ workflowId: id, status: v.ok ? (v.json?.status ?? null) : null });
-      }
-      const stillLive = after.filter((w) => w.status === 'published').map((w) => w.workflowId);
-      if (stillLive.length) {
-        return withFailureData(
-          fail(
-            CODES.VERIFY_FAILED,
-            `${stillLive.length} of ${targets.length} are STILL PUBLISHED after the write.`,
-            'These are live and enrolling. Re-run, or stand them down in the UI now.',
-          ),
-          { stillPublished: stillLive, response: r.json ?? null },
-        );
-      }
-      return { ok: true, data: {
-        locationId: args.locationId,
-        stoodDown: after.map((w) => w.workflowId),
-        verified: true,
-        notFound: missing.map((w) => w.workflowId),
-        note: 'All verified draft by individual read-back. What happens to contacts ALREADY in flight is UNPROVEN.',
-      } };
+      // its own work, not evidence the status moved — so every id is re-read, also after a 503.
+      await readBack({ ...readBackWaits(deps)(), saved: (open) => open.length === 0, read: async () => {
+        for (const w of notStopped()) state.set(w.workflowId, await readOne(w.workflowId));
+        return notStopped().map((w) => [w.workflowId, w.status]);
+      } });
+      const answered = write.value?.ok ? {} : { writeAnswer: write.value?.status ?? 'no answer' };
+      if (notStopped().length) return notProven(write.value?.json, answered);
+      const { data } = report();
+      return { ok: true, data: { ...data, ...answered, verified: true, note: `All verified draft by individual read-back. ${inFlight}` } };
     }),
   },
   {

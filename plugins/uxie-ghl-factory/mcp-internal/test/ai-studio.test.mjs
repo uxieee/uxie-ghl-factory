@@ -848,7 +848,7 @@ test('unpublish read-back is the only evidence it happened', async () => {
     { locationId: 'LOC', projectId: 'P1', confirm: true },
     { state: {}, makeGw: () => gw2 }
   );
-  assert.equal(result2.ok, true, 'tool returns ok structure');
+  assert.equal(result2.code, 'VERIFY_UNCLEAR', 'a site that still reads as published is not "ok"');
   assert.equal(result2.data.appliedVerified, false, 'appliedVerified must be false when published_at is still non-null — read-back overrides the write response');
 });
 
@@ -1386,7 +1386,8 @@ const studioPublishGw = (log) => ({
       return { status: 200, ok: true, json: { status: 'published', live_url: 'https://test-site.vibepreview.com' } };
     }
     if (method === 'GET' && path.includes('/projects')) {
-      return { status: 200, ok: true, json: { alt_id: 'LOC', published_at: null, published_version_id: null } };
+      const live = log.some((c) => c.method === 'POST' && c.path.includes('/publish'));
+      return { status: 200, ok: true, json: { alt_id: 'LOC', published_at: live ? '2026-01-01T00:00:00Z' : null, published_version_id: live ? 'V1' : null } };
     }
     throw new Error(`unexpected call: ${method} ${path}`);
   },

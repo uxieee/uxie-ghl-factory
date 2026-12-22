@@ -73,7 +73,7 @@ test('no change requested, or a change that is already true, writes nothing and 
 test('CONTROL for verified: when GHL acks the write but stores nothing, verified is FALSE', async () => {
   const f = fake({ dropWrites: true });
   const r = await tool().handler({ locationId: 'LOC', addUsers: ['u2'], confirm: true }, f.deps);
-  assert.equal(r.ok, true);
+  assert.equal(r.code, 'VERIFY_UNCLEAR', 'accepted, but no read shows it: that is no "ok"');
   assert.equal(r.data.verified, false);
   assert.deepEqual(r.data.after.users, ['u1']);
 });
