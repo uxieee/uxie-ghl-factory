@@ -47,7 +47,7 @@ function depsFixture({
       return { status: 404, ok: false, json: { message: `unstubbed ${method} ${path}` } };
     },
   };
-  return { calls, deps: { state: { tokenFile: '/fixture/token.txt' }, makeGw: () => gw } };
+  return { calls, deps: { state: { tokenFile: '/fixture/token.txt' }, makeGw: () => gw, rereadOptions: { sleep: async () => {} } } };
 }
 
 test('both contact-AI tools are registered', () => {
@@ -255,7 +255,7 @@ test('set_contact_ai_status aborts with no write attempted when the id-resolving
   assert.equal(calls.some((c) => c.method === 'PUT'), false, 'no write may be attempted without a resolved id');
 });
 
-test('set_contact_ai_status marks the write AMBIGUOUS (never a clean failure) when the PUT transport throws', async () => {
+test('set_contact_ai_status: the PUT gets no answer and every read shows the old status → not saved', async () => {
   const { deps } = depsFixture({
     configId: 'cfg-1',
     beforeConfig: { status: 'active' },
@@ -269,8 +269,8 @@ test('set_contact_ai_status marks the write AMBIGUOUS (never a clean failure) wh
   assert.equal(result.data.partialProgress.write.attempted, true);
   assert.equal(result.data.partialProgress.write.acknowledged, false);
   assert.equal(result.data.partialProgress.write.ambiguous, true);
-  assert.match(result.remediation, /URGENT/);
-  assert.match(result.remediation, /get_contact_ai_status/);
+  assert.equal(result.code, 'VERIFY_FAILED');
+  assert.equal(result.data.answer, 'not-saved');
 });
 
 test('set_contact_ai_status reports a coded HTTP failure from the PUT without claiming ambiguity', async () => {

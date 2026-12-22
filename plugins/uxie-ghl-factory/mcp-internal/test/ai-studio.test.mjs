@@ -1301,7 +1301,8 @@ test('create_studio_site reads the project back and reports the stored name from
     throw new Error('unexpected');
   } };
   const r = await tool.handler({ locationId: 'LOC', name: 'sent' }, { state: {}, makeGw: () => gw });
-  assert.deepEqual(calls, ['POST /vibe-ai/projects', 'GET /vibe-ai/projects/P1']);
+  // The list before the create is what an uncertain create is compared with (core/honest-writes.mjs).
+  assert.deepEqual(calls, ['GET /vibe-ai/projects', 'POST /vibe-ai/projects', 'GET /vibe-ai/projects/P1']);
   assert.equal(r.data.storedName, 'Rewritten Name');
   assert.equal(r.data.storedNameSource, 'read-back');
   assert.equal(r.data.nameVerified, false);

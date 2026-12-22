@@ -15,7 +15,7 @@ import { sendClassFor, sendClassWithToken, requireSendAck, nonCanonicalPathReaso
 import { scanPage, judge, judgeVersions, judgeRouting, judgePathCollisions, judgePageRecord, judgeRendered, judgeStyles, normaliseTag } from './site-audit.mjs';
 import { makeAuditCircuit, makeAuditGateway, makeAuditLimiter } from './audit-gateway.mjs';
 import { makeGateway } from './gateway.mjs';
-import { readBack, readBackWaits, readBackFailure, readBackData, readFailed, afterUncertainWrite, isUncertainWrite, workflowReadBack, triggerReadBack, rowsById } from './read-back.mjs';
+import { readBack, readBackWaits, readBackFailure, readBackData, readFailed, afterUncertainWrite, isUncertainWrite, markJudged, workflowReadBack, triggerReadBack, rowsById } from './read-back.mjs';
 import { verifyEdit, describeDifferences, expectedSubsetMismatches } from './edit-verify.mjs';
 import { nodeLayerCss } from './style-layer.mjs';
 import { KIND_CSS_KINDS } from './kind-css.mjs';
@@ -168,6 +168,8 @@ import { executeAgentPlan, executeAgentUpdate, serverMessage } from '../../engin
 import { compileVoiceAiPartialUpdate, executeVoiceAiUpdate } from '../../engines/ai/voiceai-update.mjs';
 import { compileDeploymentIntent, executeDeployment, DEPLOY_PATH, CHANNELS } from '../../engines/ai/deployment.mjs';
 import { compileConvaiUpdateFromRecord } from '../../engines/ai/convai-compiler.mjs';
+import { honestWriteTool } from './honest-writes.mjs';
+import { WRITE_RULES } from './write-rules.mjs';
 import { submitActionWarning } from './submit-action.mjs';
 import { renderableFields, blankSubmitWarning, addressGroup, carries } from './form-fields.mjs';
 import { shapeForBuilder } from './form-builder-shapes.mjs';
@@ -3042,6 +3044,9 @@ async function setConvaiOutbound(args, deps) {
   return ok(data);
 }
 
+// For the net under raw_request: a POST that the catalogue knows as a read stores nothing.
+const isCataloguedRead = (method, path) => { const row = matchCatalogRow(endpoints(), method, path); return Boolean(row) && endpointKind(row) === 'read'; };
+
 export const TOOLS = [
   {
     name: 'set_token_file',
@@ -3103,6 +3108,7 @@ export const TOOLS = [
       acknowledge: z.string().optional(),
     }),
     capabilities: [
+      { method: 'GET', path: '/ai-employees/employees/search' },   // the list before the create
       { method: 'POST', path: '/ai-employees/employees' },
       { method: 'POST', path: '/ai-employees/actions' },
       { method: 'GET', path: '/ai-employees/employees/{agentId}' },
@@ -6548,6 +6554,7 @@ export const TOOLS = [
       confirm: z.boolean().default(false),
     }),
     capabilities: [
+      { method: 'GET', path: '/membership/locations/{loc}/products?doNotIncludeOffers=true&sendCustomizations=true' },   // the list before the create
       { method: 'POST', path: '/membership/locations/{loc}/products' },
       { method: 'POST', path: '/membership/locations/{loc}/categories' },
       { method: 'POST', path: '/membership/locations/{loc}/posts' },
@@ -6687,6 +6694,7 @@ export const TOOLS = [
       dryRun: z.boolean().optional().describe('Run every check a build runs (resolve, compile, the offline validation gate, validate-assets, engine references, the custom-code sandbox) and create NOTHING: no tag, no email template, no workflow. The sandbox test RUNS each custom_code step\'s code, which can make HTTP calls; pass skipCustomCodeTest to leave it out. Answers {valid, errors:[{code, path, stage, context}], warnings, server, wouldCreate}. GHL\'s server validator needs a workflow id, so it is reported as not run.'),
     }),
     capabilities: [
+      { method: 'GET', path: '/workflow/{loc}/list' },   // the list before the create
       { method: 'GET', path: '/opportunities/pipelines' },
       { method: 'GET', path: '/calendars/' },
       { method: 'GET', path: '/users/' },
@@ -8610,6 +8618,7 @@ export const TOOLS = [
             'trigger_repair_put',
           );
           // No clear answer: the list below decides.
+          markJudged(repairCall);       // by the trigger list below
           if ((repairCall.threw || !repairCall.value.ok) && !isUncertainWrite(repairCall)) {
             return publishPartialFailure(
               repairCall.threw
@@ -9543,6 +9552,7 @@ export const TOOLS = [
       confirm: z.boolean().default(false),
     }),
     capabilities: [
+      { method: 'GET', path: '/workflow/{loc}/list' },   // the list before the create
       { method: 'GET', path: '/workflow/{loc}/{wid}' },
       { method: 'GET', path: '/workflow/{loc}/trigger' },
       { method: 'POST', path: '/workflow/{loc}' },
@@ -11151,7 +11161,7 @@ export const TOOLS = [
       'Create an AI Studio project. WARNING: the server REWRITES the name you send and derives the '
       + 'slug from the rewrite — this tool reports both so you can see it happen'),
     inputSchema: schema({ locationId: z.string(), name: z.string(), description: z.string().optional() }),
-    capabilities: [{ method: 'POST', path: '/vibe-ai/projects' }],
+    capabilities: [{ method: 'POST', path: '/vibe-ai/projects' }, { method: 'GET', path: '/vibe-ai/projects' }],
     handler: async (args, deps) => guard(async () => {
       const { api } = studioDeps(args, deps);
       const res = await api.createProject({ name: args.name, description: args.description ?? '' });
@@ -11575,6 +11585,7 @@ export const TOOLS = [
       confirm: z.boolean().default(false),
     }),
     capabilities: [
+      { method: 'GET', path: '/forms/' },   // the list before the create
       { method: 'POST', path: '/forms/' },
       { method: 'POST', path: '/forms/{id}' },
       { method: 'GET', path: '/forms/{id}' },
@@ -12429,6 +12440,7 @@ export const TOOLS = [
       confirm: z.boolean().default(false),
     }),
     capabilities: [
+      { method: 'GET', path: '/snapshots/v2/{companyId}' },   // the list before the create
       { method: 'GET', path: '/locations/{locationId}' },
       { method: 'GET', path: '/snapshots/v2/preFetchAssets/{locationId}' },
       { method: 'POST', path: '/snapshots-appengine/v2/snapshots' },
@@ -13075,6 +13087,7 @@ export const TOOLS = [
       confirm: z.boolean().default(false),
     }),
     capabilities: [
+      { method: 'GET', path: '/contacts/smartlist/search' },   // the list before the create
       { method: 'POST', path: '/contacts/smartlist/' },
       { method: 'GET', path: '/contacts/smartlist/{id}' },
       { method: 'POST', path: '/contacts/search/2' },
@@ -15622,7 +15635,7 @@ export const TOOLS = [
   ...makeMarketplaceTools({ describe, schema, guard }),
   ...makePaymentsTools({ describe, schema, guard }),
   ...makeConversationTools({ describe, schema, guard }),
-];
+].map((tool) => honestWriteTool(tool, WRITE_RULES, { isRead: isCataloguedRead }));
 
 export function registerTools(server, deps, tools = TOOLS) {
   for (const t of tools) {

@@ -75,6 +75,13 @@ export function isUncertainWrite(write) {
   return !write.value?.ok && Number(write.value?.status) >= 500;
 }
 
+// The answers and errors of the uncertain writes that a read-back has judged. core/honest-writes.mjs asks it.
+const judged = new WeakSet();
+const outcomeOf = (write) => write.value ?? write.error;
+export const wasJudged = (write) => judged.has(outcomeOf(write));
+/** For a tool that judges a write by a read of its own, not through afterUncertainWrite. */
+export const markJudged = (write) => { const outcome = outcomeOf(write); if (outcome && typeof outcome === 'object') judged.add(outcome); };
+
 /**
  * After a write with no clear answer: read, then judge. It takes the outcome of the write, not the write itself, so it
  * cannot send it again. `answer` is null when the write was not uncertain; then nothing is read.
@@ -82,6 +89,7 @@ export function isUncertainWrite(write) {
 export async function afterUncertainWrite({ write, readBack: options }) {
   const httpStatus = write.value?.status ?? null;
   if (!isUncertainWrite(write)) return { answer: null, httpStatus };
+  markJudged(write);
   const result = await readBack(options);
   const said = httpStatus ? `answered ${httpStatus} to the write` : 'gave no answer to the write';
   return { ...result, httpStatus, writeAnswer: httpStatus ?? 'no answer',
@@ -116,25 +124,48 @@ export const readCall = ({ tool, args }) => `${tool} ${JSON.stringify(args)}`;
  * The failure for an answer that is not "saved".
  * what: what was written. next: the read to do, {tool, args}. seen: what the reads show, in a few words, or a function for it.
  * again: what to send when nothing was saved, for a call whose earlier writes did land.
+ * adds: the write adds something. Then a second send makes a duplicate, and HighLevel's lists can be older than our reads.
  */
-export function readBackFailure(result, { what, next, seen = '', again = 'You can send the same call again.' }) {
+export function readBackFailure(result, { what, next, seen = '', adds = false, again = 'You can send the same call again.' }) {
   const text = typeof seen === 'function' ? seen() : seen;
   const shown = text ? ` ${text}` : '';
   if (result.answer === 'not-saved') {
-    return fail(CODES.VERIFY_FAILED, `HighLevel did not save ${what}: ${result.why}.${shown}`, again);
+    return fail(CODES.VERIFY_FAILED, `HighLevel did not save ${what}: ${result.why}.${shown}`,
+      adds && next ? `HighLevel's lists can be late. Directly before you send it again, read once more: ${readCall(next)}. ${again}` : again);
   }
   return fail(CODES.VERIFY_UNCLEAR, `It is unclear whether HighLevel saved ${what}: ${result.why}.${shown}`,
-    `Read first: ${readCall(next)}. Do not send the write again before it.`);
+    next ? `Read first: ${readCall(next)}. Do not send the write again before it.`
+      : 'No tool can read this. Look in HighLevel first. Do not send the write again before it.');
 }
 
 /** The short data that goes with an answer. */
 export const readBackData = (result, next) => ({ answer: result.answer, reads: result.reads,
-  ...(result.writeAnswer ? { writeAnswer: result.writeAnswer } : {}), ...(result.answer === 'unclear' ? { nextRead: next } : {}) });
+  ...(result.writeAnswer ? { writeAnswer: result.writeAnswer } : {}), ...(result.answer === 'unclear' ? { nextRead: next ?? null } : {}) });
+
+const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const partner = (rows, row, index) => { const id = row?.id ?? row?._id; return id === undefined ? rows[index] : rows.find((r) => (r?.id ?? r?._id) === id); };
+/**
+ * What a write takes away and a read still shows: the paths of values that stood in `before`, are not in `want`, and are
+ * in `got`. A comparison of `want` with `got` alone cannot see them: it must allow more than was sent, because HighLevel
+ * adds values of its own. Those stood neither in `before` nor in `want`, so they are not named here.
+ */
+export function leftBehind(want, before, got, path = '') {
+  if (Array.isArray(want) && Array.isArray(before) && Array.isArray(got)) {
+    const count = (rows, value) => rows.filter((r) => sameValue(r, value)).length;
+    const kept = before.filter((v, i) => before.findIndex((b) => sameValue(b, v)) === i && count(before, v) > count(want, v) && count(got, v) > count(want, v));
+    return kept.length ? [path] : want.flatMap((v, i) => leftBehind(v, partner(before, v, i), partner(got, v, i), `${path}[${i}]`));
+  }
+  if (!isMap(want) || !isMap(before) || !isMap(got)) return [];
+  return Object.keys(before).flatMap((key) => {
+    const at = path ? `${path}.${key}` : key;
+    return key in want ? leftBehind(want[key], before[key], got[key], at) : isEmpty(before[key]) || isEmpty(got[key]) ? [] : [at];
+  });
+}
 
 // A setting that is off is stored as null, '', {} or [], or not at all: all the same thing.
 const isEmpty = (v) => v === undefined || v === null || v === '' || (typeof v === 'object' && Object.keys(v).length === 0);
 /** Is everything in `want` stored in `got`? HighLevel may store more keys than were sent. */
-const holds = (want, got) => (isEmpty(want) ? isEmpty(got)
+export const holds = (want, got) => (isEmpty(want) ? isEmpty(got)
   : want && typeof want === 'object' && !Array.isArray(want) ? Object.keys(want).every((k) => holds(want[k], got?.[k]))
     : sameValue(want, got));
 const settingOf = (doc, key) => (key === 'statsView' ? doc?.meta?.statsView ?? false

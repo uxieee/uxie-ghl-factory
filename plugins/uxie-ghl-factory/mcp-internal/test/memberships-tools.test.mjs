@@ -40,7 +40,7 @@ function buildGateway({ failCategory = false } = {}) {
   return gw;
 }
 
-const deps = (gw) => ({ state: { tokenFile: '/fixture/token.txt' }, makeGw: () => gw });
+const deps = (gw) => ({ state: { tokenFile: '/fixture/token.txt' }, makeGw: () => gw, rereadOptions: { sleep: async () => {} } });
 
 test('build_course and list_courses register with permissive SDK object schemas', async () => {
   assert.ok(tool('build_course'));
@@ -175,11 +175,11 @@ test('partial build_course failure reports already-created ids and never throws'
   });
 
   assert.equal(result.ok, false);
-  assert.equal(result.code, 'ENGINE_ABORT');
+  assert.equal(result.code, 'VERIFY_UNCLEAR', 'a 500 to a create may have made the category');
+  assert.match(result.remediation, /Read first: get_course .*COURSE1/);
   assert.equal(result.data.created.productId, 'COURSE1');
   assert.equal(result.data.failurePhase, 'category_create');
   assert.equal(result.data.writeOutcomeAmbiguous, true);
-  assert.match(result.remediation, /partially|inspect|cleanup/i);
 });
 
 test('build_course description states paid, embed and local-media constraints', () => {
