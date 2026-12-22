@@ -43,7 +43,9 @@ test('get_gift_card_sales POSTs the read body to the backend host', async () => 
 });
 
 test('get_invoice_share_url reaches gen-url with type=invoice and no short flag', async () => {
-  const { res, calls } = await run('get_invoice_share_url', { locationId: 'LOC', invoiceId: 'INV1' }, { url: 'https://pay.example.test/i/INV1' });
+  const { res, calls } = await run('get_invoice_share_url', { locationId: 'LOC', invoiceId: 'INV1' }, { _id: 'INV1', altId: 'LOC', url: 'https://pay.example.test/i/INV1' });
   assert.equal(res.ok, true, JSON.stringify(res));
-  assert.equal(calls[0].url, 'https://backend.leadconnectorhq.com/invoices/gen-url?id=INV1&type=invoice&altId=LOC&altType=location');
+  // the invoice is read first (bl-1551: it must be this sub-account's), then gen-url
+  assert.equal(calls[0].url, 'https://backend.leadconnectorhq.com/invoices/INV1?altId=LOC&altType=location');
+  assert.equal(calls[1].url, 'https://backend.leadconnectorhq.com/invoices/gen-url?id=INV1&type=invoice&altId=LOC&altType=location');
 });
