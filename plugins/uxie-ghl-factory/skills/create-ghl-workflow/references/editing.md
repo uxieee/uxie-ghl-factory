@@ -285,9 +285,9 @@ branch set across types. Delete it and splice a new one in.
 (install check, required inputs, envelope keys) — `references/marketplace-steps.md` has the
 authoring contract. The per-location marketplace index is fetched only when an op actually
 carries `marketplace: true`, so a native edit issues exactly the requests it always has.
-The engine renumbers `stepIndex` per action key across the whole workflow and writes
-`meta.stepIndexCounter` as a high-water mark; the builder renders that as the canvas `#N`
-prefix, which is the cheap visual proof the metadata took. Live-proven 2026-08-18 on a
+The engine numbers only the steps that the edit adds (`stepIndex`, per action key: the highest
+number + 1) and writes `meta.stepIndexCounter` as a high-water mark; the builder renders that as
+the canvas `#N` prefix, which is the cheap visual proof the metadata took. Live-proven 2026-08-18 on a
 draft workflow in a real AU clinic account with the goghl.ai app installed: 2 `sms` steps →
 2 `send_outbound_whatsapp_message`, version 1→2, 10 steps unchanged, all five graph fields
 byte-identical across every step, `#1`/`#2` rendered on the canvas, and the step editor

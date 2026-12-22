@@ -133,6 +133,10 @@ export function checkStepOutputRefs(templates, ctx = {}, opts = {}) {
         warn(`step output ${ref.raw} on '${t.name ?? t.id}': no ${ref.type} step answers to ${ref.n} in this workflow — the reference renders literally/empty at runtime. N is the producer's stored stepIndex; a producer with no stepIndex answers to its occurrence position (see references/step-outputs).`);
         continue;
       }
+      if (hit.step === t && Number.isInteger(t.stepIndex) && list.filter((p) => p.ns.has(ref.n)).length === 1) {
+        findings.push(ref);
+        warn(`step output ${ref.raw} on '${t.name ?? t.id}': ${ref.n} is its own number, so it reads a result that it does not have yet. Write the number of the step that it must read.`);
+      }
       if (ref.type === 'google_sheets') {
         const why = sheetsRefMismatch(ref, hit.step);
         if (why) { findings.push(ref); warn(`step output ${ref.raw} on '${t.name ?? t.id}': ${why} — it renders empty at runtime.`); }

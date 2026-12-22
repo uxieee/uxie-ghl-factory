@@ -3633,6 +3633,8 @@ export function compile(ir, ctx) {
       used.add(next);
     }
   }
+  // An edit compiles a new step alone, so a number given here says nothing about the workflow; one that the author wrote does (bl-1571).
+  if (ctx.writtenNumbers) for (const t of templates) ctx.writtenNumbers.set(t.id, storedIndex.get(t.id)?.index ?? null);
 
   const wid = ctx.idGen();
   const sessionId = ctx.idGen();

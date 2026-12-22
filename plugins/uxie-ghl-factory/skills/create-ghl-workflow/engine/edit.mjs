@@ -492,37 +492,6 @@ export function numberNewSteps(templates, numberIds, storedCounter = {}) {
   return { templates: out, changed, counter: running };
 }
 
-// w6d-5 (bl-435): a copied step keeps the stepIndex of its SOURCE, and a {{<type>.N.<field>}} merge tag inside the same copied insert names
-// that source index. When numbering gives a copy a new index, those tags follow it: {{custom_code.1.output.x}} → {{custom_code.2.output.x}}.
-// Only the steps the edit CREATED are rewritten, and only references to an index a created step carried. A source index carried by two
-// created steps is ambiguous and is not rewritten. The target's own references are untouched (they are not in the copied insert).
-export function renumberCopiedReferences(templates, createdIds, oldIndexById) {
-  const byType = new Map();   // type -> Map(oldIndex -> newIndex | null when ambiguous)
-  for (const t of templates ?? []) {
-    if (!createdIds.has(t.id) || !requiresStepIndex(t)) continue;
-    const old = oldIndexById.get(t.id);
-    if (!Number.isFinite(Number(old)) || old === null || !Number.isFinite(Number(t.stepIndex))) continue;
-    if (!byType.has(t.type)) byType.set(t.type, new Map());
-    const m = byType.get(t.type);
-    m.set(Number(old), m.has(Number(old)) ? null : Number(t.stepIndex));
-  }
-  const map = new Map();      // `${type}:${old}` -> new, one lookup per reference (a single pass, so a rewritten index is never rewritten again)
-  for (const [type, m] of byType) for (const [old, neu] of m) if (neu !== null && neu !== old) map.set(`${type}:${old}`, neu);
-  if (!map.size) return templates;
-  const rewrite = (v) => {
-    if (typeof v === 'string') {
-      return v.replace(/\{\{(\s*)([A-Za-z0-9_-]+)\.(\d+)\./g, (m, sp, type, n) => {
-        const neu = map.get(`${type}:${n}`);
-        return neu === undefined ? m : `{{${sp}${type}.${neu}.`;
-      });
-    }
-    if (Array.isArray(v)) return v.map(rewrite);
-    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, rewrite(x)]));
-    return v;
-  };
-  return templates.map((t) => (createdIds.has(t.id) && t.attributes ? { ...t, attributes: rewrite(t.attributes) } : t));
-}
-
 // The per-type HIGH-WATER mark over every numbered step (marketplace and native), for meta.stepIndexCounter.
 export function stepIndexHighWater(templates) {
   const counter = new Map();

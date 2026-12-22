@@ -6,7 +6,7 @@ import {
   addBranch, deleteContainer, dissolveContainer, deleteBranch, setStepDisabled, disableStepsByType,
   appendSubgraph, insertSubgraphAfter, appendSubgraphToBranch, repairParentKeys,
   insertBefore, insertSubgraphBefore, prependStep, openLoop, nestedLoopText,
-  retypeStep, numberNewSteps, renumberCopiedReferences,
+  retypeStep, numberNewSteps,
   addStepNote,
   duplicateStep,
   replaceTagInTemplates,
@@ -18,11 +18,11 @@ import {
 import { compile, buildTrigger } from './compiler.mjs';
 import { checkStepOutputRefs } from './step-outputs.mjs';
 import { enforceEditConditions } from './condition-check.mjs';
-import { followStepNumbers, readersThatLost } from './step-numbers.mjs';
+import { followStepNumbers, readersThatLost, settleNewReferences } from './step-numbers.mjs';
 import { withLoopEnds, stillInTheBody, settleLoops } from './graph-scope.mjs';
 import { keepsTheRest, removedSteps } from './edit-net.mjs';
 import { resolveIR, isIdBearingFilter, plausibleGhlId } from './resolve.mjs';
-import { walkNodes, IRError } from './ir.mjs';
+import { mapNodes, walkNodes, IRError } from './ir.mjs';
 import { readContainerForms, readStepForm } from './container-forms.mjs';
 import { STICKY_OPS } from './sticky-notes.mjs';
 export { STICKY_OPS };
@@ -532,8 +532,10 @@ export function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workf
 // opportunity-association check; the REAL check runs in editCommitBody against the
 // whole workflow graph.
 export function compileSubgraph(node, ctx) {
+  let bare = 0;   // the compiler keeps a written number only for a step with a ref
+  const [whole] = mapNodes([node], (n) => (n !== node && n.ref == null && Number.isInteger(n.stepIndex) ? { ...n, ref: `_edit_step_${bare += 1}` } : n));
   const out = compile(
-    { name: '_edit', triggers: [], graph: [{ ...node, ref: node.ref ?? '_edit_step', kind: node.kind ?? 'action', assocGuaranteed: true }] },
+    { name: '_edit', triggers: [], graph: [{ ...whole, ref: node.ref ?? '_edit_step', kind: node.kind ?? 'action', assocGuaranteed: true }] },
     // w6d-8 (bl-893): the subgraph is compiled alone, so its step-output lint cannot see the target's steps. applyOps lints the whole workflow.
     { ...ctx, skipStepOutputCheck: true },
   );
@@ -1066,6 +1068,8 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
   // one email step had to read the stored version back to learn which replaces matched.
   // `matched` is the replace ops' own count and null for every other op, which has no such notion.
   const opResults = [];
+  // What each new step brought: the number from its own compile, or the one that the author wrote on a copied step (settleNewReferences).
+  const brought = new Map();
   const queue = [...(ops ?? [])];
   while (queue.length) {
     let op = queue.shift();
@@ -1074,13 +1078,17 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
     // step ALONE, so a check that asks "does this document produce that namespace?" would see a
     // one-step document and answer no. A first-party step's output tag then drew "the picker does
     // not list it — it will render literally" for a tag proven to resolve (2026-09-19).
-    const opCtx = { ...ctx, externalRefs: externalRefsOf(tpls, opRefs), graphTemplates: tpls };
+    const opCtx = { ...ctx, externalRefs: externalRefsOf(tpls, opRefs), graphTemplates: tpls, writtenNumbers: new Map() };
     const known = withLoopEnds(tpls);
     const r = applyOp(known.templates, op, { ctx: opCtx, idGen });
     const settled = settleLoops(r.templates, known.templates, { created: r.diff?.createdSteps, moved: canonicalOpName(op?.op) === 'moveStep' && r.diff?.modifiedSteps?.length ? [op.stepId] : [] });
     const ends = known.settle(settled.templates);
     r.templates = ends.templates;
     const byId = new Map(r.templates.map((t) => [t.id, t]));
+    for (const id of r.diff?.createdSteps ?? []) {
+      const written = opCtx.writtenNumbers.get(id) ?? null;
+      brought.set(id, { number: written ?? byId.get(id)?.stepIndex ?? null, copy: written !== null });
+    }
     for (const loop of (r.diff?.createdSteps ?? []).map((x) => byId.get(x))) {
       if (loop?.type === 'loop' && byId.has(loop.parentContainerId)) throw new Error(nestedLoopText(canonicalOpName(op.op), loop.name ?? loop.id, byId.get(loop.parentContainerId)));
     }
@@ -1121,15 +1129,16 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
   const numberIds = new Set(tpls.filter((t) => created.has(t.id)
     || (norm.modifiedSteps.includes(t.id) && (t.stepIndex === undefined || t.stepIndex === null) && storedType.get(t.id) !== t.type)).map((t) => t.id));
   if (numberIds.size) {
-    // w6d-5 (bl-435): the index each created step carried in from its source, before numbering gives it a new one.
-    const sourceIndex = new Map(tpls.filter((t) => created.has(t.id)).map((t) => [t.id, t.stepIndex]));
     const numbered = numberNewSteps(tpls, numberIds, stepIndexCounter ?? {});
-    // w6d-8 review #1: only COPIES (created steps that carried a source index) are renumbered. A fresh created step names the target's own numbering.
-    const copyIds = new Set([...created].filter((id) => sourceIndex.get(id) != null && Number.isFinite(Number(sourceIndex.get(id)))));
-    tpls = renumberCopiedReferences(numbered.templates, copyIds, sourceIndex);
+    tpls = numbered.templates;
     const touched = new Set([...norm.createdSteps, ...norm.modifiedSteps]);
     const extra = numbered.changed.filter((id) => !touched.has(id));
     if (extra.length) norm.modifiedSteps = [...norm.modifiedSteps, ...extra];
+  }
+  // What a new step reads: the workflow's own numbers, or a step that was copied in with it.
+  if (created.size) {
+    const namespaces = new Map(tpls.map((t) => [ctx?.marketplace?.get?.(t.type, 'action')?.customVarPrefix, t.type]).filter(([ns]) => ns).map(([ns, type]) => [String(ns).toLowerCase(), type]));
+    tpls = settleNewReferences(tpls, new Map([...created].map((id) => [id, brought.get(id) ?? { number: null, copy: false }])), { warn: ctx?.warn, namespaces }).templates;
   }
   // A number that did change (the author set it) takes every reference with it, or the edit is refused and the readers are named.
   const followed = followStepNumbers(tpls, templates);
