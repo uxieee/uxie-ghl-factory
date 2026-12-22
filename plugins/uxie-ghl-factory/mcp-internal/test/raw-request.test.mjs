@@ -97,17 +97,16 @@ test('confirmed non-GET raw_request sends the exact method, path, and body throu
   assert.equal(result.data.partialProgress.write.ambiguous, false);
 });
 
-test('raw write applied then transport throws is an urgent ambiguous failure', async () => {
+test('raw write applied then transport throws is unclear, with the read to do', async () => {
   const fx = fixture({ throwAfterApply: true });
   const result = await rawRequestTool().handler({
     locationId: 'LOC', method: 'POST', path: '/widgets', body: { name: 'Widget' }, confirm: true,
   }, fx.deps);
 
   assert.equal(result.ok, false);
-  assert.equal(result.code, 'ENGINE_ABORT');
-  assert.match(result.detail, /transport lost after raw write applied/);
-  assert.match(result.remediation, /URGENT/i);
-  assert.match(result.remediation, /raw request/i);
+  assert.equal(result.code, 'VERIFY_UNCLEAR');
+  assert.match(result.data.writeError.detail, /transport lost after raw write applied/);
+  assert.match(result.remediation, /^Read first: raw_request \{"locationId":"LOC","method":"GET","path":"\/widgets"\}\. Do not send the write again before it\.$/);
   assert.doesNotMatch(result.remediation, /workflow|draft|republish|triggers/i);
   assert.equal(result.data.partialProgress.write.attempted, true);
   assert.equal(result.data.partialProgress.write.acknowledged, false);
@@ -183,7 +182,8 @@ test('raw_request fails closed for secret-keyed nested objects and arrays across
   const http = await rawRequestTool().handler({
     locationId: 'LOC', method: 'POST', path: '/widgets', confirm: true, allowEmptyBody: true,
   }, httpFixture.deps);
-  assert.equal(http.code, 'HTTP_500');
+  assert.equal(http.code, 'VERIFY_UNCLEAR');
+  assert.equal(http.data.writeError.code, 'HTTP_500');
   assert.doesNotMatch(JSON.stringify(http), new RegExp(httpMarker));
 
   const transportFixture = fixture({
@@ -192,7 +192,7 @@ test('raw_request fails closed for secret-keyed nested objects and arrays across
   const transport = await rawRequestTool().handler({
     locationId: 'LOC', method: 'POST', path: '/widgets', confirm: true, allowEmptyBody: true,
   }, transportFixture.deps);
-  assert.equal(transport.code, 'ENGINE_ABORT');
+  assert.equal(transport.code, 'VERIFY_UNCLEAR');
   assert.doesNotMatch(JSON.stringify(transport), new RegExp(transportMarker));
 });
 
@@ -204,9 +204,10 @@ test('confirmed raw HTTP and transport failures scrub opaque credentials from up
   const httpResult = await rawRequestTool().handler({
     locationId: 'LOC', method: 'POST', path: '/widgets', confirm: true, allowEmptyBody: true,
   }, httpFixture.deps);
-  assert.equal(httpResult.code, 'HTTP_500');
+  assert.equal(httpResult.code, 'VERIFY_UNCLEAR');
+  assert.equal(httpResult.data.writeError.code, 'HTTP_500');
   assert.doesNotMatch(JSON.stringify(httpResult), new RegExp(httpSecret));
-  assert.match(httpResult.remediation, /raw request/i);
+  assert.match(httpResult.remediation, /raw_request/);
   assert.doesNotMatch(httpResult.remediation, /workflow|draft|republish|triggers/i);
 
   const transportSecret = 'opaque-session-value';
@@ -216,7 +217,7 @@ test('confirmed raw HTTP and transport failures scrub opaque credentials from up
   const transportResult = await rawRequestTool().handler({
     locationId: 'LOC', method: 'POST', path: '/widgets', confirm: true, allowEmptyBody: true,
   }, transportFixture.deps);
-  assert.equal(transportResult.code, 'ENGINE_ABORT');
+  assert.equal(transportResult.code, 'VERIFY_UNCLEAR');
   assert.doesNotMatch(JSON.stringify(transportResult), new RegExp(transportSecret));
 });
 

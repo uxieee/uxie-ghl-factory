@@ -848,7 +848,7 @@ test('unpublish read-back is the only evidence it happened', async () => {
     { locationId: 'LOC', projectId: 'P1', confirm: true },
     { state: {}, makeGw: () => gw2 }
   );
-  assert.equal(result2.ok, true, 'tool returns ok structure');
+  assert.equal(result2.code, 'VERIFY_UNCLEAR', 'a site that still reads as published is not "ok"');
   assert.equal(result2.data.appliedVerified, false, 'appliedVerified must be false when published_at is still non-null — read-back overrides the write response');
 });
 
@@ -1301,7 +1301,8 @@ test('create_studio_site reads the project back and reports the stored name from
     throw new Error('unexpected');
   } };
   const r = await tool.handler({ locationId: 'LOC', name: 'sent' }, { state: {}, makeGw: () => gw });
-  assert.deepEqual(calls, ['POST /vibe-ai/projects', 'GET /vibe-ai/projects/P1']);
+  // The list before the create is what an uncertain create is compared with (core/honest-writes.mjs).
+  assert.deepEqual(calls, ['GET /vibe-ai/projects', 'POST /vibe-ai/projects', 'GET /vibe-ai/projects/P1']);
   assert.equal(r.data.storedName, 'Rewritten Name');
   assert.equal(r.data.storedNameSource, 'read-back');
   assert.equal(r.data.nameVerified, false);
@@ -1385,7 +1386,8 @@ const studioPublishGw = (log) => ({
       return { status: 200, ok: true, json: { status: 'published', live_url: 'https://test-site.vibepreview.com' } };
     }
     if (method === 'GET' && path.includes('/projects')) {
-      return { status: 200, ok: true, json: { alt_id: 'LOC', published_at: null, published_version_id: null } };
+      const live = log.some((c) => c.method === 'POST' && c.path.includes('/publish'));
+      return { status: 200, ok: true, json: { alt_id: 'LOC', published_at: live ? '2026-01-01T00:00:00Z' : null, published_version_id: live ? 'V1' : null } };
     }
     throw new Error(`unexpected call: ${method} ${path}`);
   },
@@ -1415,4 +1417,63 @@ test('2026-11-18: a token from an older caller is ignored: confirm:true publishe
   const result = await tool.handler({ locationId: 'LOC', projectId: 'P1', versionId: 'V1', confirm: true, confirmationToken: 'stale-token' }, { state: {}, makeGw: () => studioPublishGw(log) });
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(studioPublishes(log).length, 1);
+});
+
+// A write is judged by what a read shows of THIS write: the version that was sent, the names that were sent.
+const quickStudio = { state: {}, sleep: async () => {} };
+const studioCall = async (name, args, { live, write = 200, apply = true, secrets = [], lateReads = 0 }) => {
+  let project = { id: 'P1', alt_id: 'LOC', published_at: live ? '2026-01-01T00:00:00Z' : null, published_version_id: live ?? null };
+  const names = [...secrets]; let writes = 0; let late = lateReads; const old = { project, names: [...names] };
+  const call = async (method, path, body) => {
+    if (method !== 'GET') {
+      writes += 1;
+      if (apply && path.endsWith('/publish')) project = { ...project, published_at: '2026-02-02T00:00:00Z', published_version_id: body.version_id };
+      if (apply && path.endsWith('/unpublish')) project = { ...project, published_at: null, published_version_id: null };
+      if (apply && path.endsWith('/secrets')) names.push(...Object.keys(body.secrets));
+      if (write === 'lost') throw new Error('fetch failed');
+      return { ok: write < 300, status: write, json: write < 300 ? { status: 'published', live_url: 'test.vibepreview.com' } : { message: 'no' } };
+    }
+    const stale = writes && late-- > 0;
+    if (path.includes('/secrets')) return { ok: true, status: 200, json: { secrets: (stale ? old.names : names).map((n) => ({ name: n })) } };
+    return { ok: true, status: 200, json: structuredClone(stale ? old.project : project) };
+  };
+  const r = await TOOLS.find((t) => t.name === name).handler({ locationId: 'LOC', projectId: 'P1', confirm: true, ...args }, { ...quickStudio, makeGw: () => ({ call }) });
+  return { r, writes };
+};
+
+test('publish_studio_site: version V2 over V1, accepted but not stored → not ok, and it names the version that is live', async () => {
+  for (const write of [200, 503, 'lost']) {
+    const { r, writes } = await studioCall('publish_studio_site', { versionId: 'V2' }, { live: 'V1', write, apply: false });
+    assert.equal(r.code, 'VERIFY_FAILED', `${write}: ${JSON.stringify(r)}`); assert.equal(r.data.answer, 'not-saved'); assert.equal(writes, 1);
+    assert.equal(r.data.alsoSaved, undefined); assert.equal(r.data.writeAnswer, write === 200 ? undefined : write === 'lost' ? 'no answer' : 503);
+    if (write === 200) { assert.equal(r.data.appliedVerified, false); assert.match(r.detail, /The site serves version V1/); }
+    const yes = await studioCall('publish_studio_site', { versionId: 'V2' }, { live: 'V1', write, lateReads: write === 200 ? 2 : 0 });
+    assert.equal(yes.r.ok, true, `${write}: ${JSON.stringify(yes.r)}`); assert.equal(yes.r.data.publishedVersionId, 'V2'); assert.equal(yes.r.data.appliedVerified, true); assert.equal(yes.writes, 1);
+  }
+  const refused = await studioCall('publish_studio_site', { versionId: 'V1' }, { live: 'V1', write: 422, apply: false });
+  assert.equal(refused.r.ok, false, 'a refusal is not hidden by the version that was live before');
+});
+
+test('unpublish_studio_site: 503 or no answer, and a read decides', async () => {
+  for (const write of [503, 'lost']) {
+    const no = await studioCall('unpublish_studio_site', {}, { live: 'V1', write, apply: false });
+    assert.equal(no.r.code, 'VERIFY_FAILED', JSON.stringify(no.r)); assert.equal(no.r.data.answer, 'not-saved'); assert.equal(no.r.data.alsoSaved, undefined);
+    const yes = await studioCall('unpublish_studio_site', {}, { live: 'V1', write });
+    assert.equal(yes.r.ok, true, JSON.stringify(yes.r)); assert.equal(yes.r.data.answer, 'saved'); assert.equal(yes.writes, 1);
+  }
+});
+
+test('set_studio_secrets: a secret that the list does not show → not ok, and it is named', async () => {
+  const no = await studioCall('set_studio_secrets', { secrets: { ONE: 'a', TWO: 'b' } }, { apply: false, secrets: ['ONE'] });
+  assert.equal(no.r.code, 'VERIFY_UNCLEAR', JSON.stringify(no.r)); assert.deepEqual(no.r.data.missing, ['TWO']); assert.match(no.r.detail, /Not in the list: TWO/); assert.equal(no.r.data.nextRead.tool, 'raw_request'); assert.equal(no.writes, 1);
+  const late = await studioCall('set_studio_secrets', { secrets: { ONE: 'a' } }, { lateReads: 2 });
+  assert.equal(late.r.ok, true, JSON.stringify(late.r)); assert.deepEqual(late.r.data.missing, []);
+  assert.equal((await studioCall('set_studio_secrets', { secrets: { ONE: 'a' } }, { apply: false, secrets: ['ONE'], write: 422 })).r.ok, false);
+});
+
+test('a refused studio write is a refusal in every studio tool', async () => {
+  for (const [name, args] of [['cancel_studio_generation', { messageId: 'M1' }], ['answer_studio_question', { messageId: 'M1', answer: 'x' }], ['unpublish_studio_site', {}], ['create_studio_site', { name: 'TEST' }]]) {
+    const { r } = await studioCall(name, args, { write: 422, apply: false });
+    assert.equal(r.ok, false, `${name}: ${JSON.stringify(r)}`);
+  }
 });

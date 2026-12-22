@@ -1,6 +1,11 @@
 [
   {
     "tool": "create_convai_agent",
+    "method": "GET",
+    "path": "/ai-employees/employees/search"
+  },
+  {
+    "tool": "create_convai_agent",
     "method": "POST",
     "path": "/ai-employees/employees"
   },
@@ -865,6 +870,11 @@
   },
   {
     "tool": "build_course",
+    "method": "GET",
+    "path": "/membership/locations/{loc}/products?doNotIncludeOffers=true&sendCustomizations=true"
+  },
+  {
+    "tool": "build_course",
     "method": "POST",
     "path": "/membership/locations/{loc}/products"
   },
@@ -1007,6 +1017,11 @@
     "tool": "build_course",
     "method": "GET",
     "path": "/membership/locations/{loc}/certificate-attachments/products/{productId}?skip={skip}&limit={limit}"
+  },
+  {
+    "tool": "build_workflow",
+    "method": "GET",
+    "path": "/workflow/{loc}/list"
   },
   {
     "tool": "build_workflow",
@@ -1655,6 +1670,11 @@
   {
     "tool": "duplicate_workflow",
     "method": "GET",
+    "path": "/workflow/{loc}/list"
+  },
+  {
+    "tool": "duplicate_workflow",
+    "method": "GET",
     "path": "/workflow/{loc}/{wid}"
   },
   {
@@ -1929,6 +1949,11 @@
     "path": "/vibe-ai/projects"
   },
   {
+    "tool": "create_studio_site",
+    "method": "GET",
+    "path": "/vibe-ai/projects"
+  },
+  {
     "tool": "generate_studio_site",
     "method": "GET",
     "path": "/vibe-ai/projects/{projectId}"
@@ -2032,6 +2057,11 @@
     "tool": "get_form",
     "method": "GET",
     "path": "/forms/data/{id}"
+  },
+  {
+    "tool": "create_form",
+    "method": "GET",
+    "path": "/forms/"
   },
   {
     "tool": "create_form",
@@ -2239,6 +2269,11 @@
   {
     "tool": "create_snapshot",
     "method": "GET",
+    "path": "/snapshots/v2/{companyId}"
+  },
+  {
+    "tool": "create_snapshot",
+    "method": "GET",
     "path": "/locations/{locationId}"
   },
   {
@@ -2393,6 +2428,11 @@
     "method": "GET",
     "path": "/users/",
     "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "create_smart_list",
+    "method": "GET",
+    "path": "/contacts/smartlist/search"
   },
   {
     "tool": "create_smart_list",

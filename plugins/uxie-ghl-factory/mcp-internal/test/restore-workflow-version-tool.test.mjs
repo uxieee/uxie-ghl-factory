@@ -126,3 +126,10 @@ test('allowEmpty:true is the explicit opt-in: the preview shows 0 vs 1 steps and
   const c = await tool().handler(args({ allowEmpty: true, confirm: true }), f.deps);
   assert.equal(c.ok, true, JSON.stringify(c).slice(0, 300)); assert.equal(c.data.to.steps, 0);
 });
+
+test('a 503 to the save of the restore, and it is not stored → unclear, and it is not called saved on the way', async () => {
+  const f = fake(); const inner = f.deps.makeGw();
+  const call = async (method, path, body) => (method === 'PUT' && path === '/workflow/LOC/W' ? { ok: false, status: 503, json: {} } : inner.call(method, path, body));
+  const r = await tool().handler(args({ confirm: true }), { ...f.deps, makeGw: () => ({ ...inner, call }), rereadOptions: { tries: 2, delays: [0, 0], sleep: async () => {} }, sleep: async () => {} });
+  assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r).slice(0, 600)); assert.equal(r.data.alsoSaved, undefined); assert.match(r.remediation, /^Read first: get_workflow_digest \{/);
+});

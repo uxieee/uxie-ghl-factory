@@ -40,7 +40,7 @@ function gateway({ initial = workflow() } = {}) {
   };
   return { gw, calls, storedNow: () => stored };
 }
-const deps = (gw) => ({ state: { tokenFile: '/fixture/token.txt' }, makeGw: () => gw });
+const deps = (gw) => ({ state: { tokenFile: '/fixture/token.txt' }, makeGw: () => gw, sleep: async () => {} });
 
 test('previews a full-document replacement as a diff and writes nothing', async () => {
   const { gw, calls } = gateway();
@@ -192,3 +192,51 @@ for (const [label, change] of [
     assert.equal(calls.some((c) => c.method === 'PUT'), false);
   });
 }
+
+// ── three honest answers (core/read-back.mjs): the same rules as edit_workflow ────────────────────────────────────
+const changedTail = () => { const t = baseTemplates(); t[1] = { ...t[1], attributes: { tags: ['new'] } }; return t; };
+/** The PUT answers 503 ('saved' or 'unsaved'), and the first `stale` reads after it show the old document. */
+const uncertain = ({ reply = null, stale = 0, initial } = {}) => {
+  const g = gateway({ initial }); const inner = g.gw.call; let old = null;
+  g.gw.call = async (method, path, body) => {
+    if (method === 'PUT') { old = g.storedNow(); if (reply !== 'unsaved') await inner(method, path, body); else g.calls.push({ method, path }); return reply ? { status: 503, ok: false, json: {} } : { status: 200, ok: true, json: {} }; }
+    if (old && stale > 0 && method === 'GET' && path.startsWith('/workflow/LOC/WID')) { stale -= 1; return { status: 200, ok: true, json: structuredClone(old) }; }
+    return inner(method, path, body);
+  };
+  return g;
+};
+const repair = (g) => repairTool().handler({ locationId: 'LOC', workflowId: 'WID', templates: changedTail(), confirm: true }, deps(g.gw));
+
+test('a repair PUT that answers 503: stored → ok:true with writeAnswer 503; not stored → VERIFY_FAILED; one PUT in both', async () => {
+  const yes = uncertain({ reply: 'saved', stale: 1 }); const saved = await repair(yes);
+  assert.equal(saved.ok, true, JSON.stringify(saved).slice(0, 400)); assert.equal(saved.data.writeAnswer, 503); assert.equal(saved.data.answer, 'saved');
+  const no = uncertain({ reply: 'unsaved' }); const not = await repair(no);
+  assert.equal(not.code, 'VERIFY_FAILED', JSON.stringify(not).slice(0, 400)); assert.equal(not.data.answer, 'not-saved');
+  for (const g of [yes, no]) assert.equal(g.calls.filter(({ method }) => method === 'PUT').length, 1);
+});
+
+test('an acknowledged repair whose first read shows the old document → ok:true after a re-read', async () => {
+  const r = await repair(uncertain({ stale: 2 }));
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 400)); assert.equal(r.data.verify.roundTrip, true);
+});
+
+test('bl-1541: a repair stored under a new id whose references follow → ok:true, with the pair in data.verify.reminted', async () => {
+  const { gw } = gateway(); const inner = gw.call; let put = false; const to = 'ffffffff-ffff-4fff-8fff-000000000003';
+  gw.call = async (method, path, body) => {
+    const res = await inner(method, path, body);
+    if (method === 'PUT') put = true;
+    return put && method === 'GET' && path.startsWith('/workflow/LOC/WID') ? { ...res, json: JSON.parse(JSON.stringify(res.json).replaceAll('"s3"', `"${to}"`)) } : res;
+  };
+  const t = baseTemplates(); t[1] = { ...t[1], next: 's3' };
+  t.push({ id: 's3', type: 'add_contact_tag', name: 'New', next: null, parentKey: 's2', order: 2, attributes: { tags: ['z'] } });
+  const r = await repairTool().handler({ locationId: 'LOC', workflowId: 'WID', templates: t, confirm: true }, deps(gw));
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 500)); assert.deepEqual(r.data.verify.reminted, [{ from: 's3', to }]);
+});
+
+test('a repair that only takes a tag away, on a lost connection: nothing saved → VERIFY_FAILED, never "saved"', async () => {
+  const start = baseTemplates(); start[1].attributes = { tags: ['old', 'older'] };
+  const fewer = structuredClone(start); fewer[1].attributes = { tags: ['old'] };
+  const g = uncertain({ reply: 'unsaved', initial: workflow({ templates: start }) });
+  const r = await repairTool().handler({ locationId: 'LOC', workflowId: 'WID', templates: fewer, confirm: true }, deps(g.gw));
+  assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r).slice(0, 500)); assert.match(r.detail, /still holds what the edit takes away/);
+});

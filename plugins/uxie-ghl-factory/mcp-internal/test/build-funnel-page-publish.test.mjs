@@ -33,7 +33,7 @@ const pubHandler = async (args, dependencies) => {
 
 // versionsFn is called fresh each time so a test can change the answer after the publish write.
 const deps = ({ versions = [], uid = 'USER1', calls = [], publishStatus = 201, sections = null }) => ({
-  state: {},
+  state: {}, sleep: async () => {},
   makeGw: () => ({
     uid,
     call: async (method, path, body) => {
@@ -44,7 +44,9 @@ const deps = ({ versions = [], uid = 'USER1', calls = [], publishStatus = 201, s
         return { ok: true, status: 200, json: { sections: sections ?? lastSent(calls) } };
       }
       if (path.startsWith('/funnels/builder/get-versions')) {
-        return { ok: true, status: 200, json: typeof versions === 'function' ? versions(calls) : versions };
+        // The first row is the version that the autosave mints: it is not in the list before the autosave.
+        const rows = typeof versions === 'function' ? versions(calls) : versions;
+        return { ok: true, status: 200, json: calls.some((c) => c.path.startsWith('/funnels/builder/autosave/')) ? rows : rows.slice(1) };
       }
       if (path === '/funnels/builder/publish-version') {
         return { ok: publishStatus < 400, status: publishStatus, json: { status: true } };
@@ -106,7 +108,7 @@ test('on a pinned page a verifyUrl fetch is labelled as measuring the PUBLISHED 
   } finally { globalThis.fetch = prevFetch; }
 });
 
-test('publish:true publishes the NEWEST version by snake_case version_id and asserts it went live', async () => {
+test('publish:true publishes the version of this save by snake_case version_id and asserts it went live', async () => {
   const calls = [];
   // after the publish write, the same version reads back as live
   const versions = (c) => (c.some((x) => x.path === '/funnels/builder/publish-version')
@@ -116,7 +118,7 @@ test('publish:true publishes the NEWEST version by snake_case version_id and ass
   assert.equal(res.ok, true);
   const pub = calls.find((c) => c.path === '/funnels/builder/publish-version');
   assert.ok(pub, 'publish-version must be called');
-  assert.equal(pub.body.versionId, 'new', 'publishes the newest version, read from snake_case version_id');
+  assert.equal(pub.body.versionId, 'new', 'publishes the version of this save, read from snake_case version_id');
   assert.equal(pub.body.userId, 'USER1', 'userId is required — omitting it 422s');
   assert.equal(res.data.published.verified, true);
   assert.equal(res.data.published.pageType, 'live', 'a published version is stamped live, not published');
@@ -129,7 +131,7 @@ test('publish REFUSES when the version list has no usable version_id — camelCa
   assert.equal(res.ok, false);
   assert.ok(!calls.some((c) => c.path === '/funnels/builder/publish-version'),
     'publishing nothing silently is the failure this guard exists to prevent');
-  assert.match(res.detail, /without a usable version_id/);
+  assert.match(res.detail, /The draft IS saved, but nothing was published: the version list does not show the version of this save yet/);
 });
 
 test('publish REFUSES on a blank uid rather than sending a 422', async () => {

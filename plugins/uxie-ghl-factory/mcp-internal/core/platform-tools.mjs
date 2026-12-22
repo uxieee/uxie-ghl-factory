@@ -9,6 +9,7 @@
 // messaging, settings, reseller: each needs its own set-restore record first), user writes (bl-1428), agency objects.
 import { z } from 'zod';
 import { ok, fail, fromHttp, CODES } from './errors.mjs';
+import { readBack } from './read-back.mjs';
 
 const SERVICES = 'https://services.leadconnectorhq.com';
 const BACKEND = 'https://backend.leadconnectorhq.com';
@@ -37,15 +38,14 @@ export function proveTarget(rows, id, expectedName, nameOf = (r) => r?.name) {
 }
 
 // Re-read until `done(rows)` or READS reads. `sleep` is injectable so tests do not wait.
-async function settle(read, done, sleep) {
-  let last = null;
-  for (let n = 0; n < READS; n++) {
-    if (n) await sleep(LAG_MS);
-    last = await read();
-    if (last.error) return { ...last, reads: n + 1 };
-    if (done(last.rows)) return { ...last, reads: n + 1, settled: true };
-  }
-  return { ...last, reads: READS, settled: false };
+// An adapter over core/read-back.mjs; a refused read ends it and comes back as it is.
+export async function settle(read, done, sleep) {
+  const r = await readBack({
+    read, saved: (v) => !v.error && done(v.rows), stop: ({ value, error }) => error !== null || Boolean(value?.error),
+    delays: Array.from({ length: READS }, (_, n) => (n ? LAG_MS : 0)), sleep,
+  });
+  if (r.error) throw r.error;
+  return { ...r.value, reads: r.reads, ...(r.value?.error ? {} : { settled: r.answer === 'saved' }) };
 }
 
 // ---- location diff: the ONLY expected changes of a facebookUrl PUT (live W4/W4X 2026-11-30) are the key itself,

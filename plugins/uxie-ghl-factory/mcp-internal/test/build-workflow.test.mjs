@@ -89,7 +89,7 @@ function buildGateway({
   return { gw, calls };
 }
 
-const deps = (gw) => ({ state: { tokenFile: '/fixture/token.txt' }, makeGw: () => gw });
+const deps = (gw) => ({ state: { tokenFile: '/fixture/token.txt' }, makeGw: () => gw, rereadOptions: { sleep: async () => {} } });
 
 test('build_workflow is registered with a permissive object schema for spec', async () => {
   assert.ok(buildTool(), 'build_workflow must exist');
@@ -249,7 +249,7 @@ test('build_workflow maps a non-dependency engine abort to ENGINE_ABORT and neve
   assert.equal(result.data.published, false);
 });
 
-test('build_workflow keeps a downstream abort as ENGINE_ABORT when ignored dependencies remain in the report', async () => {
+test('build_workflow: a 500 to the create is not "failed" but unclear, and the ignored dependency stays in the report', async () => {
   const { gw } = buildGateway({ createFails: true });
   const spec = {
     name: 'Forced unresolved workflow',
@@ -272,8 +272,9 @@ test('build_workflow keeps a downstream abort as ENGINE_ABORT when ignored depen
   );
 
   assert.equal(result.ok, false);
-  assert.equal(result.code, 'ENGINE_ABORT', 'the create failure, not the ignored dependency, caused this abort');
-  assert.match(result.detail, /create failed: 500/);
+  assert.equal(result.code, 'VERIFY_UNCLEAR', 'the create, not the ignored dependency, caused this answer');
+  assert.match(result.detail, /the new workflow "Forced unresolved workflow"/);
+  assert.match(result.data.writeError.detail, /create failed: 500/);
   assert.equal(result.data.unresolved[0].name, 'Ghost pipeline');
 });
 
@@ -307,7 +308,7 @@ test('build_workflow returns observed dependency resources when transport fails 
   );
 
   assert.equal(result.ok, false);
-  assert.equal(result.code, 'ENGINE_ABORT');
+  assert.equal(result.code, 'VERIFY_UNCLEAR');
   assert.ok(result.data, 'transport abort must carry the partial orchestrator report');
   assert.equal(result.data.aborted !== null, true);
   assert.equal(result.data.failurePhase, 'workflow_create');
@@ -317,7 +318,7 @@ test('build_workflow returns observed dependency resources when transport fails 
   assert.equal(result.data.builderUrl, null);
   assert.deepEqual(result.data.unresolved, []);
   assert.deepEqual(result.data.verify, { pass: 0, issues: [] });
-  assert.match(result.remediation, /createdTags|partial resources|cleanup|inspect/i);
+  assert.match(result.remediation, /Read first: list_workflows .*Do not send the write again/);
 });
 
 test('build_workflow returns the observed workflow id and builder URL when transport fails after creation', async () => {
@@ -328,7 +329,7 @@ test('build_workflow returns the observed workflow id and builder URL when trans
   );
 
   assert.equal(result.ok, false);
-  assert.equal(result.code, 'ENGINE_ABORT');
+  assert.equal(result.code, 'VERIFY_FAILED', 'the draft reads without steps');
   assert.ok(result.data, 'post-create transport abort must retain the observed workflow resource');
   assert.equal(result.data.failurePhase, 'workflow_auto_save');
   assert.equal(result.data.wid, 'WID_1');
@@ -339,7 +340,7 @@ test('build_workflow returns the observed workflow id and builder URL when trans
   assert.equal(result.data.authored, 1);
   assert.equal(result.data.compiled, 1);
   assert.equal(result.data.steps, 0);
-  assert.match(result.remediation, /WID_1|builder|cleanup|inspect/i);
+  assert.match(result.remediation, /Read: get_workflow_digest .*WID_1.*EXISTS as a draft/);
 });
 
 test('build_workflow maps a known dependency HTTP failure through fromHttp with partial cleanup data', async () => {
@@ -364,12 +365,14 @@ test('build_workflow maps a known dependency HTTP failure through fromHttp with 
   );
 
   assert.equal(result.ok, false);
-  assert.equal(result.code, 'HTTP_500');
+  assert.equal(result.code, 'VERIFY_FAILED', 'the tag list shows no new tag');
+  assert.equal(result.data.writeError.code, 'HTTP_500');
   assert.equal(result.data.failurePhase, 'tag_create');
   assert.equal(result.data.failureHttp.status, 500);
   assert.equal(result.data.failureHttp.body.authorization, '<redacted>');
   assert.equal(JSON.stringify(result).includes(upstreamCredential), false);
-  assert.match(result.remediation, /partial|cleanup|inspect/i);
+  assert.match(result.remediation, /Directly before you send it again, read once more/);
+  assert.equal(calls.filter((c) => c.method === 'POST' && c.path === '/locations/LOC/tags').length, 1);
   assert.equal(calls.some(({ method, path }) => (
     method === 'POST' && path === '/workflow/LOC'
   )), false);
@@ -385,7 +388,8 @@ test('build_workflow FAILS (VERIFY_FAILED) when a trigger POST failed, and still
   const result = await buildTool().handler({ locationId: 'LOC', spec: triggerSpec(), ignoreUnresolved: false }, deps(gw));
   assert.equal(result.ok, false, 'a workflow whose trigger was refused never fires — not a success');
   assert.equal(result.code, 'VERIFY_FAILED');
-  assert.match(result.detail ?? result.message ?? '', /EXISTS as a draft/);
+  assert.match(result.remediation, /EXISTS as a draft: do not build it again/);
+  assert.match(result.data.writeError.detail, /EXISTS as a draft/);
   assert.equal(result.data.partial, true);
   assert.deepEqual({
     authored: result.data.triggerIntegrity.authored, posted: result.data.triggerIntegrity.posted,
@@ -394,6 +398,67 @@ test('build_workflow FAILS (VERIFY_FAILED) when a trigger POST failed, and still
   }, { authored: 1, posted: 0, failed: 1, persisted: 0, mismatch: true });
   assert.match(result.data.triggerIntegrity.warning, /LOUD TRIGGER MISMATCH/);
   assert.ok(result.data.warnings.some((w) => /TRIGGERS FAILED/.test(w)));
+});
+
+// HighLevel answers 503 to one write of a build and has saved it all the same. The build goes on with what the read finds.
+for (const [name, write] of [['the create', 'POST /workflow/LOC'], ['the auto-save', 'PUT /workflow/LOC/WID_1/auto-save'], ['a trigger', 'POST /workflow/LOC/trigger']]) {
+  test(`build_workflow: 503 to ${name}, but it is saved → one clean build, and nothing is sent twice`, async () => {
+    const { gw, calls } = buildGateway();
+    const inner = gw.call;
+    let listed = [];
+    gw.call = async (method, path, body) => {
+      if (method === 'GET' && path.startsWith('/workflow/LOC/list?')) return { status: 200, ok: true, json: { rows: listed } };
+      const answer = await inner(method, path, body);
+      if (`${method} ${path}` === 'POST /workflow/LOC') listed = [{ _id: 'WID_1', name: body.name, parentId: body.parentId ?? null }];
+      return `${method} ${path}` === write ? { status: 503, ok: false, json: { message: 'upstream' } } : answer;
+    };
+    const result = await buildTool().handler({ locationId: 'LOC', spec: triggerSpec(), ignoreUnresolved: false }, deps(gw));
+    assert.equal(result.ok, true, JSON.stringify(result).slice(0, 700));
+    assert.equal(result.data.wid, 'WID_1');
+    assert.equal(result.data.partial, false);
+    assert.equal(result.data.answer, 'saved');
+    assert.equal(calls.filter((c) => `${c.method} ${c.path}` === write).length, 1);
+  });
+}
+
+test('build_workflow names each trigger that was not saved, and only those', async () => {
+  const { gw, calls } = buildGateway();
+  const inner = gw.call; const stored = [];
+  gw.call = async (method, path, body) => {
+    if (method === 'POST' && path === '/workflow/LOC/trigger') { calls.push({ method, path, body }); if (body.name !== 'Second') return { status: 503, ok: false, json: { message: 'upstream' } }; stored.push({ ...body, id: 'T2' }); return { status: 200, ok: true, json: { id: 'T2' } }; }
+    return method === 'GET' && path.startsWith('/workflow/LOC/trigger?') ? { status: 200, ok: true, json: stored } : inner(method, path, body);
+  };
+  const [one] = triggerSpec().triggers;
+  const spec = { ...triggerSpec(), triggers: ['First', 'Second', 'Third'].map((name) => ({ ...one, ref: name.toLowerCase(), name })) };
+  const result = await buildTool().handler({ locationId: 'LOC', spec, ignoreUnresolved: false }, deps(gw));
+  // The reads of one call share 6.5 seconds: after the first trigger there is time for one read only, so the third is "unclear".
+  assert.equal(result.code, 'VERIFY_UNCLEAR', JSON.stringify(result).slice(0, 700));
+  assert.match(result.detail, /^It is unclear whether HighLevel saved the new trigger "Third": .* Not saved: the new trigger "First"\.$/);
+  assert.doesNotMatch(result.detail, /Second/);
+  assert.match(result.remediation, /EXISTS as a draft: do not build it again, add what is missing with edit_workflow/);
+});
+
+test('build_workflow: somebody else\'s trigger of the same type is not the one that was sent', async () => {
+  const { gw } = buildGateway(); const inner = gw.call;
+  const [one] = triggerSpec().triggers;
+  gw.call = async (method, path, body) => (method === 'POST' && path === '/workflow/LOC/trigger' ? { status: 503, ok: false, json: {} }
+    : method === 'GET' && path.startsWith('/workflow/LOC/trigger?') ? { status: 200, ok: true, json: [{ ...one, name: 'Stray', id: 'TX' }] } : inner(method, path, body));
+  const result = await buildTool().handler({ locationId: 'LOC', spec: triggerSpec(), ignoreUnresolved: false }, deps(gw));
+  assert.equal(result.code, 'VERIFY_UNCLEAR', JSON.stringify(result).slice(0, 500));
+  assert.match(result.detail, /the new trigger "Tagged": .* New, but not as sent: "Stray" TX/);
+});
+
+// The engine sends a refused trigger again after a short wait. After an unclear end that would make a second trigger.
+test('build_workflow: a trigger without an answer is sent once, although the engine tries again', async () => {
+  const { gw, calls } = buildGateway();
+  const inner = gw.call;
+  gw.call = async (method, path, body) => {
+    if (path === '/workflow/LOC/trigger') { calls.push({ method, path, body }); throw new Error('fetch failed'); }
+    return path.startsWith('/workflow/LOC/trigger?') ? { status: 502, ok: false, json: {} } : inner(method, path, body);
+  };
+  const result = await buildTool().handler({ locationId: 'LOC', spec: triggerSpec(), ignoreUnresolved: false }, deps(gw));
+  assert.equal(result.code, 'VERIFY_UNCLEAR', JSON.stringify(result).slice(0, 500));
+  assert.equal(calls.filter((c) => c.method === 'POST' && c.path === '/workflow/LOC/trigger').length, 1);
 });
 
 test('build_workflow: a clean trigger build is not partial', async () => {

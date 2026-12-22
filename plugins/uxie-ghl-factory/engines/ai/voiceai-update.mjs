@@ -342,7 +342,9 @@ function readNames(key) {
 export async function executeVoiceAiUpdate({ plan, before, gw, serverMessage }) {
   const read = async () => {
     const r = await gw.call('GET', `${plan.path}?locationId=${encodeURIComponent(plan.body.locationId)}`);
-    return r?.ok ? (r.json?.agent ?? r.json) : null;
+    const record = r?.ok ? r.json?.agent ?? r.json : null;
+    // An answer without a record is no read. Taken for one, every value looks changed, and the old ones are written back.
+    return Object.keys(record ?? {}).some((k) => k !== 'traceId') ? record : null;
   };
   const put = await gw.call('PUT', plan.path, plan.body);
   const after = await read();

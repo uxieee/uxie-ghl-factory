@@ -93,7 +93,8 @@ export async function listRedirects(gw, locationId, search = '') {
   for (let offset = 0, guard = 0; guard < 100; guard++) {
     const r = await gw.call('GET', `/funnels/lookup/redirect/list?locationId=${encodeURIComponent(locationId)}&limit=10&offset=${offset}&search=${encodeURIComponent(search)}`);
     if (!r.ok) return { res: r, rows: null };
-    const page = Array.isArray(r.json?.data) ? r.json.data : [];
+    if (!Array.isArray(r.json?.data)) return { res: { ...r, ok: false, json: { message: 'the redirect list answered without rows' } }, rows: null };   // a failed read, never an empty list
+    const page = r.json.data;
     rows.push(...page);
     offset += page.length;
     if (!page.length || offset >= (r.json?.count ?? 0)) return { res: r, rows, count: r.json?.count ?? rows.length };

@@ -19,6 +19,7 @@
 //  - custom security headers and split-test routing apply to the EXACT-CASE path only; a case-varied
 //    URL serves the same page without them.
 import { randomUUID } from 'node:crypto';
+import { readBack, READ_BACK_DELAYS_MS } from './read-back.mjs';
 
 export const SETTINGS_KEYS = Object.freeze({
   // update-settings key : where the value lives on GET /funnels/funnel/fetch
@@ -491,14 +492,11 @@ export function planSplit({ funnel, stepId, action, controlTraffic, winnerPageId
 }
 
 // ── bounded re-read: a write that landed is never reported as failed because one read lagged ──
-export async function reread(readFn, okFn, { tries = 5, delays = [0, 500, 1000, 2000, 3000], sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
-  let last;
-  for (let i = 0; i < tries; i++) {
-    if (delays[i]) await sleep(delays[i]);
-    last = await readFn();
-    if (okFn(last)) return { value: last, attempts: i + 1, settled: true };
-  }
-  return { value: last, attempts: tries, settled: false };
+// An adapter over core/read-back.mjs. A failed read ends it with that error, as before.
+export async function reread(readFn, okFn, { tries = 5, delays = READ_BACK_DELAYS_MS, sleep } = {}) {
+  const r = await readBack({ read: readFn, saved: okFn, sleep, delays: Array.from({ length: tries }, (_, i) => delays[i] ?? 0), stop: ({ error }) => error !== null });
+  if (r.error) throw r.error;
+  return { value: r.value, attempts: r.reads, settled: r.answer === 'saved' };
 }
 
 // ── Object operations (knowledge sniffs/funnels-wave13-objects-2026-09-28; each body is the UI's captured one) ──
