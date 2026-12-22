@@ -77,8 +77,12 @@ export function withLoopEnds(templates) {
     const out = after.map((t) => {
       const end = missing.get(t.id);
       if (!end) return t;
-      if (t.attributes.exitNext !== end) { changed.push(t.id); return t; }   // the op set it
       const notClear = stillInTheBody(templates, stored.get(t.id), end);
+      if (t.attributes.exitNext !== end) {   // the op set it
+        changed.push(t.id);
+        if (notClear && after.some((x) => x.id === end)) unclear.push({ loop: t, end: stored.get(end) });
+        return t;
+      }
       const touched = [t.id, end].some((id) => body(after, id) !== body(seen, id));
       if (touched && !notClear) { changed.push(t.id); return t; }
       if (touched) unclear.push({ loop: t, end: stored.get(end) });

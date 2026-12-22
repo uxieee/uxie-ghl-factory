@@ -1023,13 +1023,16 @@ export function resolvePrefixAnchors(ops, templates) {
   return Array.isArray(ops) ? ops.map((op) => resolveAnchors(op, templates ?? [], new Map())) : ops;
 }
 
+/** addBranch of 1.48.0 left out the tag of the new branch only. */
+const noTag = (step, loop) => (step.parentContainerId === loop.id ? 'a branch of it has no loop tag' : 'it has no loop tag');
+
 /** A loop that is gone, and the step that HighLevel reads as its end although it carries marks of the body: [{loop, step}]. */
 function staysWithoutItsLoop(stored, known, after) {
   const left = new Map(after.map((t) => [t.id, t]));
   return known.filter((t) => t?.type === 'loop' && !left.has(t.id)).flatMap((loop) => {
     const step = left.get(loop.attributes?.exitNext);
     const was = stored.find((t) => t.id === loop.id);
-    return step && was.attributes?.exitNext !== step.id && stillInTheBody(stored, was, step.id) ? [{ loop, step }] : [];
+    return step && was.attributes?.exitNext !== step.id && stillInTheBody(stored, was, step.id) ? [{ loop, step: stored.find((t) => t.id === step.id) }] : [];
   });
 }
 
@@ -1061,7 +1064,7 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
     // The net under every op, whatever it is meant to do: no step is gone that it does not name, and none is cut off (bl-1570).
     keepsTheRest({ ...op, op: canonicalOpName(op?.op) }, tpls, r.templates);
     for (const { loop, end } of ends.unclear) {
-      opCtx.warn?.(`LOOP_END_UNCLEAR: the workflow does not store where the loop '${loop.name ?? loop.id}' ends, and '${end.name ?? end.id}' (${end.type}) in it has no loop tag (an older edit left it out). `
+      opCtx.warn?.(`LOOP_END_UNCLEAR: the workflow does not store where the loop '${loop.name ?? loop.id}' ends. '${end.name ?? end.id}' (${end.type}) stands in it, but ${noTag(end, loop)} (an older edit left it out). `
         + `So HighLevel can read '${end.name ?? end.id}' as the step after the loop, which runs once for each contact. The edit is as you asked. Tell the user to open the workflow in HighLevel and look which steps stand in the loop.`);
     }
     const linked = [...settled.changed, ...ends.changed];
@@ -1070,7 +1073,7 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
     const removes = removedSteps(tpls, r.templates);
     const stays = staysWithoutItsLoop(tpls, known.templates, r.templates);
     for (const { loop, step } of stays) {
-      opCtx.warn?.(`LOOP_GONE_STEP_STAYS: the loop '${loop.name ?? loop.id}' is deleted, and '${step.name ?? step.id}' (${step.type}) with everything in it stays. It looks like a part of the loop, but it has no loop tag, `
+      opCtx.warn?.(`LOOP_GONE_STEP_STAYS: the loop '${loop.name ?? loop.id}' is deleted, and '${step.name ?? step.id}' (${step.type}) with everything in it stays. It looks like a part of the loop, but ${noTag(step, loop)}, `
         + 'so HighLevel reads it as the step after the loop. It now runs once for each contact, not once for each item. Ask the user if it should stay. '
         + `If it should not: deleteContainer {containerId: '${step.id}'}, and nothing goes that the user did not agree to.`);
     }

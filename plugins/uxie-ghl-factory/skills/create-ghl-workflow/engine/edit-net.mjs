@@ -85,7 +85,8 @@ export function reviewReplacement(before, after) {
 
 const DELETES = { deleteStep: 'stepId', deleteContainer: 'containerId', dissolveContainer: 'containerId', deleteBranch: 'containerId' };
 const LOOK = (loop) => `HighLevel stored no end for the loop ${nameOf(loop)}, so the workflow does not say which steps stand in the loop and which come after it. `
-  + 'Open the workflow in HighLevel, look where the step stands, and save it there: that stores the end of the loop. Then read the workflow again and repeat the edit.';
+  + 'HighLevel can show a step of the loop after the loop. Open the workflow in HighLevel. Move such a step back into its place in the loop first (ask the user where it belongs), and then save: '
+  + 'that stores which steps stand in the loop. Then read the workflow again and repeat the edit.';
 const FAULT = 'The links of these steps do not agree with the place they stand in, or this is a fault of the tool. Show the names to the user and report it with the workflow id. Do not delete these steps to get past this message.';
 
 export function keepsTheRest(op, before, after) {
@@ -128,10 +129,13 @@ export function keepsTheRest(op, before, after) {
     }
   }
 
-  // An end that this edit gives to a loop is not a step in a branch: that would take the step out of its branch.
+  // Behind the end that this edit gives to a loop stands no step of a branch: that would take the step out of its branch. The
+  // end itself can be new, or the step that the op moves: then the step it runs to counts.
   for (const loop of open) {
-    const end = L.byId.get(left.get(loop.id)?.attributes?.exitNext);
-    if (!end || end.id === op.stepId || (op.op === 'dissolveContainer' && L.inside(end.id, target))) continue;   // these ops move it on purpose
+    const todo = [left.get(loop.id)?.attributes?.exitNext], seen = new Set();
+    while (todo.length && (!L.byId.has(todo[0]) || todo[0] === op.stepId)) { const at = left.get(todo.shift()); if (at && !seen.has(at.id)) { seen.add(at.id); todo.push(...ids(at)); } }
+    const end = L.byId.get(todo[0]);
+    if (!end || (op.op === 'dissolveContainer' && L.inside(end.id, target))) continue;   // that op moves it on purpose
     const branch = L.placeOf(end);
     if (branch !== (loop.parent ?? null) && isBranch(L.byId.get(branch))) throw new IRError('EDIT_LEAVES_BEHIND', `EDIT_LEAVES_BEHIND: ${label} would take ${nameOf(end)} out of the branch ${nameOf(L.byId.get(branch))}, so that it runs for every contact. Nothing was written. ${LOOK(loop)}`);
   }

@@ -90,8 +90,10 @@ between the Loop and it; `insertAfter` on the last body step, or `appendToBranch
 `moveStep` of that step to the last body step takes it into the Loop. A Loop that ends the workflow stores no end. Version 1.48.0 and
 older also left the loop tag off an If/Else that an edit put into a Loop, and HighLevel reads such an If/Else as the step AFTER
 the Loop. Two warnings name it: `LOOP_END_UNCLEAR` (the edit is inside such a Loop) and `LOOP_GONE_STEP_STAYS` (the Loop is
-deleted and that If/Else stays, so it runs once for each contact: ask the user if it should). Tell the user to open the workflow in
-HighLevel, look which steps stand in the Loop, and save it: that stores the end.
+deleted and that If/Else stays, so it runs once for each contact: ask the user if it should). A step that an older edit appended
+to a branch in such a Loop has the same problem: an edit that would put it behind the Loop is refused (`EDIT_LEAVES_BEHIND`).
+HighLevel shows such a step after the Loop. So the user opens the workflow there, moves the step back into its place, and saves:
+that stores which steps stand in the Loop.
 
 `repair_workflow` replaces the whole document, so it names no op: its preview lists the stored steps that the document leaves out
 (`removes`, with `REPAIR_REMOVES_STEPS`) and the steps that no run would come to (`cutOff`, with `REPAIR_CUTS_OFF`).

@@ -475,7 +475,7 @@ test('every advice of these refusals, followed as it stands, repairs the edit; n
   const saved = old.map((t) => (t.name === 'L' ? { ...t, attributes: { ...t.attributes, exitNext: loopEnd(old, t) } } : t));
   for (const op of [{ op: 'deleteContainer', containerId: id(old, 'T') }, { op: 'deleteStep', stepId: id(old, 'L') }]) {
     const x = e(old, op);
-    assert.equal(x.code, 'EDIT_LEAVES_BEHIND', x.message); assert.match(x.message, /'N'[^]*Open the workflow in HighLevel[^]*save it/);
+    assert.equal(x.code, 'EDIT_LEAVES_BEHIND', x.message); assert.match(x.message, /'N'[^]*Open the workflow in HighLevel[^]*then save/);
     assert.deepEqual(names(run(saved, op).templates).filter((n) => n.startsWith('N')), ['N', 'N/A', 'N/B'], 'after that it stands behind the loop, and stays');
   }
   const hangs = e(old, { op: 'appendToBranch', containerId: id(old, 'T'), branch: 'T/Yes', step: gate('M', { A: [], B: [] }) });
@@ -539,7 +539,7 @@ test('a loop without a stored end: when an op writes the end, and when it only s
   // The op itself puts a step behind the loop.
   const Y = lastLoop('No');
   const put = edit(Y, { op: 'insertAfter', afterId: id(Y, 'L'), step: tag('N') });
-  assert.equal(put.end, id(put.T, 'N')); assert.equal(put.T.find((t) => t.name === 'N').next, id(Y, 'NEW'));
+  assert.equal(put.end, id(put.T, 'N')); assert.equal(put.T.find((t) => t.name === 'N').next, id(Y, 'NEW')); assert.equal(put.unclear, true, 'and says that NEW stands behind it now');
   // An If/Else of 1.48.0 that is last in the body: only its scope says that it is in the loop.
   const plain = build(tag('top'), loop('L', tag('p')));
   const last = run(plain, { op: 'insertAfter', afterId: id(plain, 'p'), step: gate('NEW', { Yes: [tag('in1')], No: [] }), attachTailTo: 'NEW/Yes' }).templates.map((t) => { if (!/^(NEW|in1)/.test(t.name)) return t; const { parentContainerId, ...rest } = t; return rest; });
@@ -557,6 +557,37 @@ test('a loop without a stored end: when an op writes the end, and when it only s
   assert.deepEqual(loopsAround(O, id(O, 'a2')), []);
   const H = doc(['L', 'p', LOOP], ['p', null, { tag: 'L' }], ['q', null, { key: 'p', tag: 'L' }]);
   assert.equal(loopsAround(H, 'q').length, 1);
+});
+
+test('a last loop, and a step that 1.48.0 appended to a branch in it without a loop tag: no op puts it behind the loop', () => {
+  const X = build(tag('top'), loop('L', gate('T', { Yes: [tag('b'), tag('sms')], No: [] }))).map((t) => { if (t.name !== 'sms') return t; const { parentContainerId, ...rest } = t; return rest; });
+  assert.equal(loopEnd(X, X.find((t) => t.name === 'L')), id(X, 'sms'), 'HighLevel reads it as the step after the loop');
+  const ifElse = gate('z', { A: [], B: [] });
+  for (const op of [{ op: 'insertBefore', beforeId: id(X, 'sms'), step: tag('z') }, { op: 'insertAfter', afterId: id(X, 'L'), step: tag('z') }, { op: 'moveStep', stepId: id(X, 'b'), afterId: id(X, 'L') },
+    { op: 'insertBefore', beforeId: id(X, 'sms'), step: ifElse, attachTailTo: 'z/A' }, { op: 'insertAfter', afterId: id(X, 'L'), step: ifElse, attachTailTo: 'z/B' }]) {
+    const e = refusal(() => run(X, op));
+    assert.equal(e?.code, 'EDIT_LEAVES_BEHIND', `${op.op} ${op.step?.kind ?? ''}: ${e?.message ?? 'not refused'}`);
+    assert.match(e.message, /'sms' out of the branch 'T\/Yes'[^]*Open the workflow in HighLevel[^]*[Mm]ove[^]*back[^]*save/, 'first back into the branch, then save');
+  }
+  // What the text says, done: HighLevel gives the step its tag. Then every one of them works, and the step stays in the branch.
+  const back = X.map((t) => (t.name === 'sms' ? { ...t, parentContainerId: id(X, 'L') } : t));
+  for (const op of [{ op: 'insertBefore', beforeId: id(X, 'sms'), step: tag('z') }, { op: 'insertAfter', afterId: id(X, 'L'), step: tag('z') }]) {
+    const got = run(back, op).templates; linked(got, op.op);
+    assert.equal(got.find((t) => t.name === 'sms').parent, id(X, 'T/Yes')); assert.equal(got.find((t) => t.name === 'sms').parentContainerId, id(X, 'L'));
+  }
+  // Behind a loop whose end is stored, or clear, it works as before.
+  const clean = build(tag('top'), loop('L', gate('T', { Yes: [tag('b')], No: [] })), tag('a1'));
+  for (const doc of [clean, noEnd(clean)]) assert.equal(run(doc, { op: 'insertBefore', beforeId: id(clean, 'a1'), step: tag('z') }).templates.find((t) => t.name === 'z').next, id(clean, 'a1'));
+});
+
+test('an If/Else that has its loop tag, and a branch without one (addBranch of 1.48.0): both warnings say what is missing', () => {
+  const X = build(tag('top'), loop('L', tag('p'), gate('T', { Yes: [tag('t1')], Vip: [], No: [] }))).map((t) => { if (t.name !== 'T/Vip') return t; const { parentContainerId, ...rest } = t; return rest; });
+  const warned = (doc, op) => { const said = []; applyOps(structuredClone(doc), [op], { ctx: ctx('w', (m) => said.push(m)), idGen: makeSeededIdGen('w'), stepIndexCounter: {} }); return said.find((m) => /^LOOP_/.test(m)) ?? ''; };
+  for (const op of [{ op: 'deleteStep', stepId: id(X, 'L') }, { op: 'insertAfter', afterId: id(X, 't1'), step: tag('N') }]) {
+    assert.match(warned(X, op), /'T' \(if_else\)[^]*a branch of it has no loop tag/, op.op); assert.doesNotMatch(warned(X, op), /but it has no loop tag/);
+  }
+  const Y = lastLoop('No');
+  for (const op of [{ op: 'deleteStep', stepId: id(Y, 'L') }, { op: 'insertAfter', afterId: id(Y, 'in1'), step: tag('N') }]) assert.match(warned(Y, op), /'NEW' \(if_else\)[^]*but it has no loop tag/, op.op);
 });
 
 test('the net alone, on what the engine would never do: each case is refused, and the text fits it', () => {
