@@ -23,6 +23,7 @@
 // first package is loaded (cleanEnvironment), and a browser counts only when its real path, with links
 // followed, is inside a trusted browser folder (listCandidates).
 import { existsSync, readdirSync, realpathSync } from 'node:fs';
+import Module from 'node:module';
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -56,11 +57,15 @@ const defaults = (o = {}) => ({
   ...o,
 });
 
-/** Remove, from this process only, what a project can use to choose Playwright's browser or download host:
- *  every npm-provided Playwright setting, and a browser folder that is read against the current folder.
- *  What the user set with a full path stays. */
+/** Remove, from this process only, what a project can use to bring its own code or browser into the sign-in:
+ *  - every npm-provided Playwright setting, and a browser folder that is read against the current folder;
+ *  - NODE_PATH: Playwright asks for optional modules by name (bufferutil), and with NODE_PATH=. the current
+ *    folder answers. Node read it at the start, so its list of folders is made again;
+ *  - NODE_OPTIONS: this process has used it already, but what Playwright starts would inherit it.
+ *  What the user set with a full path for Playwright stays. */
 export function cleanEnvironment(env = process.env) {
-  for (const name of Object.keys(env)) if (/^npm_(?:package_)?config_playwright_/i.test(name)) delete env[name];
+  for (const name of Object.keys(env)) if (/^(?:npm_(?:package_)?config_playwright_.*|node_path|node_options)$/i.test(name)) delete env[name];
+  if (env === process.env) Module._initPaths();
   const folder = env.PLAYWRIGHT_BROWSERS_PATH;
   if (folder && folder !== '0' && !isAbsolute(folder)) delete env.PLAYWRIGHT_BROWSERS_PATH;
 }

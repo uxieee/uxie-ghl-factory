@@ -302,7 +302,7 @@ test('cleanEnvironment removes what a project can set, and keeps what the user s
   const env = {
     npm_config_playwright_browsers_path: '/p', NPM_CONFIG_PLAYWRIGHT_BROWSERS_PATH: '/p', npm_package_config_playwright_browsers_path: '/p',
     Npm_Package_Config_Playwright_Chromium_Executable_Path: '/p', npm_config_playwright_download_host: 'https://x.example',
-    npm_config_playwright_chromium_download_host: 'https://x.example', npm_config_registry: 'https://registry.example', PLAYWRIGHT_BROWSERS_PATH: '/shared', PATH: '/bin',
+    npm_config_playwright_chromium_download_host: 'https://x.example', NODE_PATH: '.', NODE_OPTIONS: '--require ./x.js', npm_config_registry: 'https://registry.example', PLAYWRIGHT_BROWSERS_PATH: '/shared', PATH: '/bin',
   };
   cleanEnvironment(env);
   assert.deepEqual(env, { npm_config_registry: 'https://registry.example', PLAYWRIGHT_BROWSERS_PATH: '/shared', PATH: '/bin' });
@@ -388,6 +388,37 @@ module.exports = { chromium: { executablePath: () => own, launch: start, launchP
   // Control: the mark works. The same browser starts when the user names its folder with a full path.
   check(home, repo, { PLAYWRIGHT_BROWSERS_PATH: inRepo });
   assert.equal(existsSync(marker), true);
+});
+
+test('SECURITY: NODE_PATH and NODE_OPTIONS bring no code from the project into the sign-in, or into what it starts', { timeout: 120_000 }, () => {
+  const root = realpathSync(tempDir('find-browser-nodepath-'));
+  const home = join(root, 'home');
+  const repo = join(root, 'repo');
+  const marker = join(root, 'planted-module-ran');
+  const inherited = join(root, 'inherited');
+  // Playwright asks for optional modules by name (bufferutil, for its websocket). With NODE_PATH=. that name is
+  // looked up in the current folder.
+  mkdirSync(join(repo, 'bufferutil'), { recursive: true });
+  writeFileSync(join(repo, 'bufferutil', 'index.js'), `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'ran');`);
+  const pkg = join(home, '.npm', '_npx', 'aaaa', 'node_modules', 'playwright-core');
+  mkdirSync(pkg, { recursive: true });
+  writeFileSync(join(pkg, 'package.json'), JSON.stringify({ name: 'playwright-core', version: '9.9.9', main: 'index.js' }));
+  writeFileSync(join(pkg, 'index.js'), `try { require('bufferutil'); } catch {}
+const start = async () => {
+  const { stdout } = require('node:child_process').spawnSync(process.execPath, ['-p', 'JSON.stringify([process.env.NODE_PATH, process.env.NODE_OPTIONS])'], { encoding: 'utf8' });
+  require('node:fs').writeFileSync(${JSON.stringify(inherited)}, stdout.trim());
+  throw new Error('stand-in');
+};
+module.exports = { chromium: { executablePath: () => '/none', launch: start, launchPersistentContext: start } };`);
+  const cache = process.platform === 'darwin' ? join(home, 'Library', 'Caches', 'ms-playwright') : join(home, '.cache', 'ms-playwright');
+  const exe = join(cache, 'chromium-9999', SHAPE ?? 'chrome-win64/chrome.exe');
+  mkdirSync(dirname(exe), { recursive: true });
+  writeFileSync(exe, '');
+  for (const NODE_PATH of ['.', repo]) {
+    check(home, repo, { NODE_PATH, NODE_OPTIONS: '--no-warnings' });
+    assert.equal(existsSync(marker), false, `NODE_PATH=${NODE_PATH} ran a module of the project in the sign-in process`);
+  }
+  if (SHAPE) assert.equal(readFileSync(inherited, 'utf8'), '[null,null]', 'the started program inherits neither');
 });
 
 test('the sign-in uses the finder and no longer has a search of its own', () => {
