@@ -59,6 +59,8 @@ export const CODES = Object.freeze({
   // than a suspicion.
   VERIFY_FAILED: 'VERIFY_FAILED',
   RATE_LIMITED: 'RATE_LIMITED',
+  // The write is saved, and it also changed what is public: a workflow is on or off, or a new page can be opened, and nobody asked for it.
+  PUBLIC_STATE_CHANGED: 'PUBLIC_STATE_CHANGED',
   ENGINE_ABORT: 'ENGINE_ABORT',
 
   // Audit-rail policy codes. They are separate from the codes above because an
