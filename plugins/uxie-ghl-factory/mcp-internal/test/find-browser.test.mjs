@@ -2,12 +2,12 @@
 // the shared cache, a second package under the name `playwright-core`, and Google Chrome. It had found ONE
 // package, that package wanted a fourth browser build, and the search ended there.
 //
-// Every folder here is invented: the finder takes its file system and its importer as arguments, so no test
-// opens a browser or reads this machine.
+// Most folders here are invented: the finder takes its file system and its importer as arguments. The tests
+// of WHERE CODE MAY COME FROM use real files and the real script, with an empty home folder.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listCandidates, launchFirst, searchPlaces, INSTALL_COMMAND } from '../scripts/find-browser.mjs';
@@ -27,7 +27,6 @@ function machine({ packages = {}, files = [], env = {}, ...rest } = {}) {
   return {
     env,
     homeDir: HOME,
-    cwd: '/work/client/site',
     platform: 'darwin',
     execPath: '/opt/node/bin/node',
     ownDir: '/plugins/factory/mcp-internal/scripts',
@@ -47,56 +46,82 @@ function machine({ packages = {}, files = [], env = {}, ...rest } = {}) {
   };
 }
 const cached = (...revisions) => revisions.map((r) => `${CACHE}/chromium-${r}/${MAC_EXE}`);
+const all = async (options) => { const out = []; for await (const c of listCandidates(options)) out.push(c); return out; };
 const pathsOf = (list) => list.map((c) => c.launch.executablePath ?? c.launch.channel);
 
-test('package wants 1259, cache has 1208, 1234, 1255 → uses 1255, then the others nearest first', async () => {
-  const list = await listCandidates(machine({ packages: { [`${NPX}/playwright`]: '1259' }, files: cached(1208, 1234, 1255) }));
+test('package wants 1259, cache has 1208, 1234, 1255 → uses 1255, then the others newest first', async () => {
+  const list = await all(machine({ packages: { [`${NPX}/playwright`]: '1259' }, files: cached(1208, 1234, 1255) }));
   assert.deepEqual(pathsOf(list), cached(1255, 1234, 1208));
   assert.match(list[0].label, /1255/);
   assert.ok(list[0].api.chromium, 'the api is unwrapped from the default export');
 });
 
 test('the wanted browser is there → it is first, and is listed once', async () => {
-  const list = await listCandidates(machine({ packages: { [`${NPX}/playwright`]: '1234' }, files: cached(1208, 1234, 1255) }));
+  const list = await all(machine({ packages: { [`${NPX}/playwright`]: '1234' }, files: cached(1208, 1234, 1255) }));
   assert.equal(pathsOf(list)[0], cached(1234)[0]);
   assert.equal(pathsOf(list).filter((p) => p === cached(1234)[0]).length, 1);
 });
 
 test('only playwright-core is installed → found', async () => {
-  const list = await listCandidates(machine({ packages: { [`${NPX}/playwright-core`]: '1208' }, files: cached(1208) }));
+  const list = await all(machine({ packages: { [`${NPX}/playwright-core`]: '1208' }, files: cached(1208) }));
   assert.deepEqual(pathsOf(list), cached(1208));
 });
 
-test('only @playwright/test is installed, in a folder above the working folder → found', async () => {
-  const list = await listCandidates(machine({ packages: { '/work/client/node_modules/@playwright/test': '1208' }, files: cached(1208) }));
+test('only @playwright/test is installed → found', async () => {
+  const list = await all(machine({ packages: { [`${NPX}/@playwright/test`]: '1208' }, files: cached(1208) }));
   assert.deepEqual(pathsOf(list), cached(1208));
 });
 
-test('a package with its own browser goes before a package that must borrow one', async () => {
-  const list = await listCandidates(machine({
-    packages: { '/work/client/site/node_modules/playwright': '1259', [`${NPX}/playwright-core`]: '1208' }, files: cached(1208, 1255),
-  }));
-  assert.deepEqual(pathsOf(list), cached(1208, 1255));
+test('the order: the package\'s own browser, the shared folder newest first, Google Chrome', async () => {
+  const list = await all(machine({ packages: { [`${NPX}/playwright`]: '1208' }, files: [CHROME, ...cached(1208, 1234, 1255)] }));
+  assert.deepEqual(pathsOf(list), [...cached(1208, 1255, 1234), 'chrome']);
+});
+
+test('the plugin\'s own folder is searched, and nothing above it', async () => {
+  for (const dir of ['/plugins/factory/mcp-internal/node_modules/playwright', '/plugins/factory/node_modules/playwright']) {
+    assert.deepEqual(pathsOf(await all(machine({ packages: { [dir]: '1208' }, files: cached(1208) }))), cached(1208), dir);
+  }
+  for (const dir of ['/plugins/node_modules/playwright', '/node_modules/playwright']) {
+    assert.deepEqual(await all(machine({ packages: { [dir]: '1208' }, files: cached(1208) })), [], dir);
+  }
+});
+
+test('the next package is loaded only when nothing started with the one before it', async () => {
+  const loaded = [];
+  const m = machine({ packages: { [`${NPX}/playwright`]: '1208', '/opt/node/lib/node_modules/playwright': '1234' }, files: cached(1208, 1234) });
+  const watched = { ...m, importer: (dir) => { loaded.push(dir); return m.importer(dir); } };
+  await launchFirst(listCandidates(watched), async () => ({}));
+  assert.deepEqual(loaded, [`${NPX}/playwright`]);
+  loaded.length = 0;
+  const got = await launchFirst(listCandidates(watched), async (c) => { if (c.label.includes(NPX)) throw new Error('no'); return {}; });
+  assert.deepEqual(loaded, [`${NPX}/playwright`, '/opt/node/lib/node_modules/playwright']);
+  assert.match(got.label, /chromium-1234/);
+});
+
+test('two copies that want the same browser build are tried once', async () => {
+  const list = await all(machine({ packages: { [`${NPX}/playwright`]: '1208', [`${NPX}/playwright-core`]: '1208' }, files: cached(1208) }));
+  assert.equal(list.length, 1);
 });
 
 test('PLAYWRIGHT_PATH goes before every other place', async () => {
-  const list = await listCandidates(machine({
+  const list = await all(machine({
     env: { PLAYWRIGHT_PATH: '/mine/playwright' },
     packages: { '/mine/playwright': '1234', [`${NPX}/playwright`]: '1255' }, files: cached(1234, 1255),
   }));
-  assert.deepEqual(pathsOf(list), cached(1234, 1255));
+  assert.deepEqual(list[0].launch, { executablePath: cached(1234)[0] });
+  assert.match(list[0].label, /driven by \/mine\/playwright$/);
 });
 
 test('the global folder of this node, and the Playwright MCP inside it, are searched', async () => {
   for (const dir of ['/opt/node/lib/node_modules/playwright', '/opt/node/lib/node_modules/@playwright/mcp/node_modules/playwright-core']) {
-    const list = await listCandidates(machine({ packages: { [dir]: '1208' }, files: cached(1208) }));
+    const list = await all(machine({ packages: { [dir]: '1208' }, files: cached(1208) }));
     assert.deepEqual(pathsOf(list), cached(1208), dir);
   }
 });
 
 test('PLAYWRIGHT_BROWSERS_PATH is searched too', async () => {
   const exe = `/shared/browsers/chromium-1200/${MAC_EXE}`;
-  const list = await listCandidates(machine({
+  const list = await all(machine({
     env: { PLAYWRIGHT_BROWSERS_PATH: '/shared/browsers' }, packages: { [`${NPX}/playwright`]: '1259' }, files: [exe],
   }));
   assert.deepEqual(pathsOf(list), [exe]);
@@ -104,7 +129,7 @@ test('PLAYWRIGHT_BROWSERS_PATH is searched too', async () => {
 
 test('an old build with the old folder names is found; a headless-only build is not offered', async () => {
   const old = `${CACHE}/chromium-1100/${MAC_EXE_OLD}`;
-  const list = await listCandidates(machine({
+  const list = await all(machine({
     packages: { [`${NPX}/playwright`]: '1259' },
     files: [old, `${CACHE}/chromium_headless_shell-1255/chrome-mac-arm64/headless_shell`, `${CACHE}/chromium-1255/INSTALLATION_COMPLETE`],
   }));
@@ -113,33 +138,58 @@ test('an old build with the old folder names is found; a headless-only build is 
 
 test('Linux and Windows browser caches are read with their own layout', async () => {
   const linux = `${HOME}/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome`;
-  assert.deepEqual(pathsOf(await listCandidates(machine({ platform: 'linux', packages: { [`${NPX}/playwright`]: '1259' }, files: [linux] }))), [linux]);
+  assert.deepEqual(pathsOf(await all(machine({ platform: 'linux', packages: { [`${NPX}/playwright`]: '1259' }, files: [linux] }))), [linux]);
   const win = join('/users/s/local', 'ms-playwright', 'chromium-1255', 'chrome-win64', 'chrome.exe');
-  assert.deepEqual(pathsOf(await listCandidates(machine({
+  assert.deepEqual(pathsOf(await all(machine({
     platform: 'win32', env: { LOCALAPPDATA: '/users/s/local' }, packages: { [`${NPX}/playwright`]: '1259' }, files: [win],
   }))), [win]);
 });
 
 test('cache empty, Chrome installed → channel chrome', async () => {
-  const list = await listCandidates(machine({ packages: { [`${NPX}/playwright`]: '1259' }, files: [CHROME] }));
+  const list = await all(machine({ packages: { [`${NPX}/playwright`]: '1259' }, files: [CHROME] }));
   assert.deepEqual(list.map((c) => c.launch), [{ channel: 'chrome' }]);
   assert.match(list[0].label, /Google Chrome/);
 });
 
 test('Google Chrome comes last, after every browser in the cache', async () => {
-  const list = await listCandidates(machine({ packages: { [`${NPX}/playwright`]: '1259' }, files: [CHROME, ...cached(1208)] }));
+  const list = await all(machine({ packages: { [`${NPX}/playwright`]: '1259' }, files: [CHROME, ...cached(1208)] }));
   assert.deepEqual(pathsOf(list), [...cached(1208), 'chrome']);
 });
 
 test('a package that cannot be loaded is stepped over', async () => {
-  const list = await listCandidates(machine({
-    packages: { '/work/client/site/node_modules/playwright': new Error('broken install'), [`${NPX}/playwright`]: '1208' }, files: cached(1208),
+  const list = await all(machine({
+    env: { PLAYWRIGHT_PATH: '/mine/playwright' },
+    packages: { '/mine/playwright': new Error('broken install'), [`${NPX}/playwright`]: '1208' }, files: cached(1208),
   }));
   assert.deepEqual(pathsOf(list), cached(1208));
 });
 
 test('an unset or empty home folder does not throw', async () => {
-  assert.deepEqual(await listCandidates(machine({ homeDir: '' })), []);
+  assert.deepEqual(await all(machine({ homeDir: '' })), []);
+});
+
+// A relative path is read against the current folder, which may be a client's repo. So no relative path is
+// used, whichever variable it comes from.
+test('a relative PLAYWRIGHT_PATH or PLAYWRIGHT_BROWSERS_PATH is not used', async () => {
+  assert.deepEqual(await all(machine({
+    env: { PLAYWRIGHT_PATH: 'node_modules/playwright' }, packages: { 'node_modules/playwright': '1208' }, files: cached(1208),
+  })), []);
+  // With a relative browser folder the package itself answers with a path in the current folder.
+  const planted = `browsers/chromium-1259/${MAC_EXE}`;
+  const list = await all(machine({
+    env: { PLAYWRIGHT_BROWSERS_PATH: 'browsers' }, packages: { [`${NPX}/playwright`]: `/work/client/${planted}` },
+    files: [planted, `/work/client/${planted}`, ...cached(1208)],
+  }));
+  assert.deepEqual(pathsOf(list), cached(1208));
+});
+
+test('npm settings that a project can set do not add a place', async () => {
+  const list = await all(machine({
+    env: { npm_config_prefix: '/work/client', npm_config_cache: '/work/client/cache', NODE_PATH: '/work/client/node_modules' },
+    packages: { '/work/client/lib/node_modules/playwright': '1208', '/work/client/cache/_npx/a/node_modules/playwright': '1208', '/work/client/node_modules/playwright': '1208' },
+    files: cached(1208),
+  }));
+  assert.deepEqual(list, []);
 });
 
 // ── launchFirst ──────────────────────────────────────────────────────────────────────────
@@ -177,8 +227,8 @@ test('the profile is open in another window → stop at once, and say so', async
 test('nothing found → the message lists each place it looked and one install command', async () => {
   const m = machine({ env: { PLAYWRIGHT_PATH: '/mine/playwright' } });
   const places = searchPlaces(m);
-  await assert.rejects(launchFirst(await listCandidates(m), async () => ({}), places), (e) => {
-    for (const s of ['/mine/playwright', '/work/client/site', '/plugins/factory/mcp-internal/scripts', `${HOME}/.npm/_npx`,
+  await assert.rejects(launchFirst(listCandidates(m), async () => ({}), places), (e) => {
+    for (const s of ['/mine/playwright', '/plugins/factory', `${HOME}/.npm/_npx`,
       '/opt/node/lib/node_modules', CACHE, CHROME, 'playwright-core']) {
       assert.ok(e.message.includes(s), `${s} missing from:\n${e.message}`);
     }
@@ -191,29 +241,56 @@ test('nothing found → the message lists each place it looked and one install c
 
 const SCRIPT = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'capture-token.mjs');
 
-test('--check-browser with a broken PLAYWRIGHT_PATH still searches, and never touches the token file', { timeout: 60_000 }, () => {
-  // A copy of node_modules-free surroundings: an empty home and an empty working folder. What the search
-  // finds then depends on the machine (a global package plus Chrome is a valid find), so both exits are
-  // accepted; a stack trace, a token file or a profile is not.
-  const home = tempDir('find-browser-home-');
+// A package that leaves a mark when its code runs, and whose browser never starts.
+function plantPackage(dir, marker) {
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'playwright', version: '9.9.9', main: 'index.js' }));
+  writeFileSync(join(dir, 'index.js'), `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'ran');
+const fail = async () => { throw new Error('planted package'); };
+module.exports = { chromium: { executablePath: () => __filename, launch: fail, launchPersistentContext: fail } };`);
+}
+function check(home, cwd, env = {}) {
   const tok = join(home, 'tok.txt');
   const r = spawnSync(process.execPath, [SCRIPT, '--check-browser'], {
-    cwd: home, encoding: 'utf8', timeout: 50_000,
-    env: { PATH: '', HOME: home, USERPROFILE: home, LOCALAPPDATA: home, APPDATA: home, GHL_INTERNAL_TOK_FILE: tok, PLAYWRIGHT_PATH: join(home, 'nowhere') },
+    cwd, encoding: 'utf8', timeout: 50_000,
+    env: { PATH: '', HOME: home, USERPROFILE: home, LOCALAPPDATA: home, APPDATA: home, GHL_INTERNAL_TOK_FILE: tok, ...env },
   });
+  // What an empty home still finds depends on the machine (a global package plus Chrome is a valid find), so
+  // both exits are accepted. A stack trace, a token file or a browser profile is not.
   if (r.status === 0) assert.match(r.stdout, /^browser ok: /m);
   else {
     assert.equal(r.status, 1, r.stderr);
     assert.ok(r.stderr.includes(INSTALL_COMMAND), r.stderr);
     assert.doesNotMatch(r.stderr, /\n\s+at /);
   }
-  assert.equal(existsSync(tok), false);
+  assert.equal(existsSync(tok), false, 'the check writes no token file');
   assert.equal(existsSync(join(home, '.uxie-ghl-internal-mcp')), false, 'the check uses no profile');
+  return r;
+}
+
+test('SECURITY: a Playwright package in the current folder, or above it, is never run', { timeout: 120_000 }, () => {
+  const root = tempDir('find-browser-repo-');
+  const home = join(root, 'home');
+  const cwd = join(root, 'repo', 'packages', 'site');
+  mkdirSync(home); mkdirSync(cwd, { recursive: true });
+  const marker = join(root, 'planted-code-ran');
+  for (const at of [cwd, join(root, 'repo'), root]) {
+    for (const name of ['playwright', 'playwright-core', '@playwright/test']) plantPackage(join(at, 'node_modules', name), marker);
+  }
+  const r = check(home, cwd);
+  assert.equal(existsSync(marker), false, 'code from the current folder ran in the sign-in process');
+  assert.ok(!`${r.stdout}${r.stderr}`.includes('planted package'));
+
+  check(home, cwd, { PLAYWRIGHT_PATH: join('node_modules', 'playwright') });
+  assert.equal(existsSync(marker), false, 'a relative PLAYWRIGHT_PATH ran code from the current folder');
+
+  // Control: the mark works. The same package runs when an absolute path asks for it.
+  check(home, cwd, { PLAYWRIGHT_PATH: join(cwd, 'node_modules', 'playwright') });
+  assert.equal(existsSync(marker), true);
 });
 
 test('the sign-in uses the finder and no longer has a search of its own', () => {
   const src = readFileSync(SCRIPT, 'utf8');
   assert.match(src, /from '\.\/find-browser\.mjs'/);
-  assert.doesNotMatch(src, /loadPlaywright/);
-  assert.equal(execFileSync(process.execPath, ['--check', SCRIPT], { encoding: 'utf8' }), '');
+  assert.doesNotMatch(src, /loadPlaywright|import\('playwright/);
 });

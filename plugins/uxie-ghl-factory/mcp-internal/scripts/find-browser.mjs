@@ -6,17 +6,20 @@
 // the browser CACHE is shared, and holds whatever builds other projects downloaded.
 //
 // Measured 2026-12-22: one package was found, it wanted chromium-1259, and the sign-in stopped there. The
-// same Mac had 1208, 1234 and 1255 in the cache, a second package under the name `playwright-core`, and
-// Google Chrome. So: list EVERY usable pair, best first, and try them in turn.
+// same Mac had 1208, 1234 and 1255 in the cache, and Google Chrome. A package can drive a near build, so
+// with each package this tries, in order: the browser it asks for, each browser in the shared cache
+// (newest first), the installed Google Chrome. A file on disk is not proof that it starts, so
+// launchFirst opens them one after another and stops at the first that does.
 //
-//   1. PLAYWRIGHT_PATH, then each package found, with the browser it asks for
-//   2. each browser in the cache, with the package whose wanted build is nearest (nearest pair first)
-//   3. the installed Google Chrome
-//
-// A file on disk is not proof that it starts, so the list is only an order; launchFirst does the proving.
+// WHERE CODE MAY COME FROM. The package runs in the process that handles the sign-in. So it is loaded only
+// from places the user or npm filled: an absolute PLAYWRIGHT_PATH, this plugin's own folder, the npx cache,
+// the global npm folders. NEVER from the current folder or a folder above it: in a client's repo that is
+// somebody else's code. For the same reason no relative path is used, whichever variable it comes from, and
+// npm_config_* is ignored, because a project's .npmrc can set it. A package is loaded only when nothing
+// started with the one before it.
 import { existsSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, isAbsolute, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const INSTALL_COMMAND = 'npx -y playwright@1.62.1 install chromium';
@@ -33,19 +36,10 @@ const LAYOUTS = {
   win32: [['chrome-win64', 'chrome.exe'], ['chrome-win', 'chrome.exe']],
 };
 
-const unique = (list) => [...new Set(list.filter(Boolean))];
-const upwards = (dir) => {
-  const out = [];
-  for (let d = dir; d; d = dirname(d)) {
-    out.push(d);
-    if (dirname(d) === d) break;
-  }
-  return out;
-};
+const usable = (list) => [...new Set(list.filter((p) => typeof p === 'string' && isAbsolute(p)))];
 const defaults = (o = {}) => ({
   env: process.env,
   homeDir: homedir(),
-  cwd: process.cwd(),
   exists: existsSync,
   readdir: readdirSync,
   // Playwright is CommonJS: `import()` gives its API under `default`.
@@ -58,106 +52,95 @@ const defaults = (o = {}) => ({
 
 /** Every place the search looks, found or not. The error message prints the same list the search walks. */
 export function searchPlaces(options) {
-  const { env, homeDir, cwd, readdir, platform, execPath, ownDir } = defaults(options);
+  const { env, homeDir, readdir, platform, execPath, ownDir } = defaults(options);
   const win = platform === 'win32';
   const list = (dir) => { try { return readdir(dir); } catch { return []; } };
-  const atHome = (...parts) => (homeDir ? join(homeDir, ...parts) : null);
+  const under = (base, ...parts) => (base ? join(base, ...parts) : null);
 
-  const npxRoots = unique([
-    env.npm_config_cache && join(env.npm_config_cache, '_npx'),
-    win ? env.LOCALAPPDATA && join(env.LOCALAPPDATA, 'npm-cache', '_npx') : null,
-    atHome('.npm', '_npx'),
-  ]);
-  const prefix = env.npm_config_prefix || env.NPM_CONFIG_PREFIX;
-  const globals = unique(win
-    ? [prefix && join(prefix, 'node_modules'), env.APPDATA && join(env.APPDATA, 'npm', 'node_modules'), join(dirname(execPath), 'node_modules')]
-    : [prefix && join(prefix, 'lib', 'node_modules'), join(dirname(dirname(execPath)), 'lib', 'node_modules'),
-      '/opt/homebrew/lib/node_modules', '/usr/local/lib/node_modules']);
+  const explicit = env.PLAYWRIGHT_PATH;
+  const pluginDir = dirname(dirname(ownDir)); // <plugin>/mcp-internal/scripts
+  const npxRoots = usable([win ? under(env.LOCALAPPDATA, 'npm-cache', '_npx') : null, under(homeDir, '.npm', '_npx')]);
+  const globals = usable(win
+    ? [under(env.APPDATA, 'npm', 'node_modules'), join(dirname(execPath), 'node_modules')]
+    : [join(dirname(dirname(execPath)), 'lib', 'node_modules'), '/opt/homebrew/lib/node_modules', '/usr/local/lib/node_modules']);
 
   const packages = [
-    ...(env.PLAYWRIGHT_PATH ? [{ where: `PLAYWRIGHT_PATH: ${env.PLAYWRIGHT_PATH}`, exact: [env.PLAYWRIGHT_PATH] }] : []),
-    { where: `${ownDir} and the folders above it`, modules: upwards(ownDir).map((d) => join(d, 'node_modules')) },
-    { where: `${cwd} and the folders above it`, modules: upwards(cwd).map((d) => join(d, 'node_modules')) },
+    ...(!explicit ? [] : isAbsolute(explicit) ? [{ where: `PLAYWRIGHT_PATH: ${explicit}`, exact: [explicit] }]
+      : [{ where: `PLAYWRIGHT_PATH: ${explicit} (not used: it must be a full path)`, exact: [] }]),
+    { where: pluginDir, modules: [join(dirname(ownDir), 'node_modules'), join(pluginDir, 'node_modules')] },
     ...npxRoots.map((root) => ({ where: root, modules: list(root).map((d) => join(root, d, 'node_modules')) })),
     // A global install of the Playwright MCP keeps its Playwright inside its own folder.
     ...globals.map((root) => ({ where: root, modules: [root, join(root, '@playwright', 'mcp', 'node_modules')] })),
   ];
 
-  // '0' means "inside the package itself"; the package answers that one through its own path.
-  const shared = env.PLAYWRIGHT_BROWSERS_PATH;
-  const caches = unique([
-    shared && shared !== '0' ? shared : null,
-    platform === 'darwin' ? atHome('Library', 'Caches', 'ms-playwright') : null,
-    win ? env.LOCALAPPDATA && join(env.LOCALAPPDATA, 'ms-playwright') : null,
-    platform !== 'darwin' && !win ? atHome('.cache', 'ms-playwright') : null,
+  const caches = usable([
+    env.PLAYWRIGHT_BROWSERS_PATH,
+    platform === 'darwin' ? under(homeDir, 'Library', 'Caches', 'ms-playwright')
+      : win ? under(env.LOCALAPPDATA, 'ms-playwright') : under(homeDir, '.cache', 'ms-playwright'),
   ]);
 
   // The places Playwright's own `channel: 'chrome'` reads.
   const chrome = platform === 'darwin' ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
-    : win ? unique([env.LOCALAPPDATA, env.PROGRAMFILES, env['PROGRAMFILES(X86)']]).map((d) => join(d, 'Google', 'Chrome', 'Application', 'chrome.exe'))
+    : win ? usable([env.LOCALAPPDATA, env.PROGRAMFILES, env['PROGRAMFILES(X86)']]).map((d) => join(d, 'Google', 'Chrome', 'Application', 'chrome.exe'))
       : ['/opt/google/chrome/chrome'];
 
   return { packages, caches, chrome };
 }
 
-const buildOf = (path) => Number(/chromium-(\d+)/.exec(path ?? '')?.[1] ?? NaN);
+const buildOf = (path) => /chromium-(\d+)/.exec(path ?? '')?.[1] ?? null;
 
-/** Every browser the sign-in can try, best first: {api, launch: {executablePath}|{channel}, label}. */
-export async function listCandidates(options) {
-  const o = defaults(options);
-  const { exists, readdir, importer, platform } = o;
-  const places = searchPlaces(o);
-
-  const dirs = unique(places.packages.flatMap((p) => p.exact ?? p.modules.flatMap((m) => PACKAGES.map((name) => join(m, name)))))
-    .filter((d) => exists(join(d, 'package.json')));
-  const packages = [];
-  for (const dir of dirs) {
-    let api;
-    let wanted = null;
-    try {
-      const mod = await importer(dir);
-      api = mod?.chromium ? mod : mod?.default;
-    } catch { continue; } // a broken install; the next one may work
-    if (!api?.chromium) continue;
-    try { wanted = api.chromium.executablePath(); } catch { /* no build for this system: it can still borrow one */ }
-    packages.push({ dir, api, wanted, build: buildOf(wanted) });
-  }
-
-  const out = [];
-  const seen = new Set();
-  const add = (pkg, executablePath, label) => {
-    if (seen.has(executablePath)) return;
-    seen.add(executablePath);
-    out.push({ api: pkg.api, launch: { executablePath }, label: `${label} (${executablePath}), driven by ${pkg.dir}` });
-  };
-
-  for (const pkg of packages) if (pkg.wanted && exists(pkg.wanted)) add(pkg, pkg.wanted, `chromium-${pkg.build || 'own'}`);
-
-  const borrowed = [];
-  for (const cache of packages.length ? places.caches : []) {
+/** The browsers in the shared cache that have a window, newest build first. */
+function cachedBrowsers(caches, { exists, readdir, platform }) {
+  const found = [];
+  for (const cache of caches) {
     let names = [];
     try { names = readdir(cache); } catch { continue; }
     for (const name of names) {
       if (!/^chromium-\d+$/.test(name)) continue; // chromium_headless_shell-… has no window
       const exe = (LAYOUTS[platform] ?? LAYOUTS.linux).map((parts) => join(cache, name, ...parts)).find((p) => exists(p));
-      if (!exe) continue;
-      const build = buildOf(name);
-      const gap = (p) => (Number.isNaN(p.build) ? Infinity : Math.abs(p.build - build));
-      const pkg = packages.reduce((best, p) => (gap(p) < gap(best) ? p : best));
-      borrowed.push({ pkg, exe, build, gap: gap(pkg) });
+      if (exe) found.push({ exe, build: buildOf(name) });
     }
   }
-  borrowed.sort((a, b) => (a.gap === b.gap ? b.build - a.build : a.gap - b.gap));
-  for (const { pkg, exe, build } of borrowed) {
-    add(pkg, exe, `chromium-${build}${Number.isNaN(pkg.build) ? '' : `, in place of chromium-${pkg.build}`}`);
-  }
+  return found.sort((a, b) => b.build - a.build);
+}
 
-  // Chrome updates itself, so the newest package fits it best.
-  const newest = packages.reduce((best, p) => (!best || (p.build || 0) > (best.build || 0) ? p : best), null);
-  if (newest && places.chrome.some((p) => exists(p))) {
-    out.push({ api: newest.api, launch: { channel: 'chrome' }, label: `the installed Google Chrome, driven by ${newest.dir}` });
+/** Every browser the sign-in can try, best first, one at a time: {api, launch: {executablePath}|{channel},
+ *  label}. A generator, so a package is loaded only when the caller asks for more. */
+export async function* listCandidates(options) {
+  const o = defaults(options);
+  const { env, exists, importer } = o;
+  const places = searchPlaces(o);
+  // A relative PLAYWRIGHT_BROWSERS_PATH makes the package itself answer with a path in the current folder.
+  const shared = env.PLAYWRIGHT_BROWSERS_PATH;
+  const ownIsSafe = !shared || shared === '0' || isAbsolute(shared);
+  const cached = cachedBrowsers(places.caches, o);
+  const hasChrome = places.chrome.some((p) => exists(p));
+
+  const dirs = usable(places.packages.flatMap((p) => p.exact ?? p.modules.flatMap((m) => PACKAGES.map((name) => join(m, name)))));
+  const wantedBefore = new Set();
+  for (const dir of dirs) {
+    if (!exists(join(dir, 'package.json'))) continue;
+    let api;
+    let own = null;
+    try {
+      const mod = await importer(dir);
+      api = mod?.chromium ? mod : mod?.default;
+    } catch { continue; } // a broken install; the next one may work
+    if (!api?.chromium) continue;
+    try { own = api.chromium.executablePath() || null; } catch { /* no build for this system: it can still borrow one */ }
+    // Same wanted build = same Playwright version, and everything was tried with that one already.
+    if (own && wantedBefore.has(own)) continue;
+    wantedBefore.add(own);
+
+    const candidate = (launch, what) => ({ api, launch, label: `${what}, driven by ${dir}` });
+    const ownFound = Boolean(own) && ownIsSafe && isAbsolute(own) && exists(own);
+    if (ownFound) yield candidate({ executablePath: own }, `chromium-${buildOf(own) ?? 'own'} (${own})`);
+    for (const { exe, build } of cached) {
+      if (ownFound && exe === own) continue;
+      yield candidate({ executablePath: exe }, `chromium-${build}${buildOf(own) ? `, in place of chromium-${buildOf(own)}` : ''} (${exe})`);
+    }
+    if (hasChrome) yield candidate({ channel: 'chrome' }, 'the installed Google Chrome');
   }
-  return out;
 }
 
 // One browser profile can be open in one browser only. Another browser meets the same lock, so trying on
@@ -169,7 +152,7 @@ const firstLine = (e) => String(e?.message ?? e).split('\n')[0].trim();
  *  searchPlaces) is only for the message when there is nothing to open. */
 export async function launchFirst(candidates, open, places = searchPlaces()) {
   const failed = [];
-  for (const candidate of candidates) {
+  for await (const candidate of candidates) {
     try {
       return { ctx: await open(candidate), label: candidate.label };
     } catch (e) {

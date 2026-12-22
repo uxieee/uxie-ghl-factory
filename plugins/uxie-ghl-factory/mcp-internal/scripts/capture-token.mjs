@@ -175,7 +175,7 @@ async function main() {
   // Read BEFORE the launch: launchPersistentContext creates the directory, so afterwards every
   // profile looks pre-existing and the operator loses the one hint that a login is coming.
   const profileIsNew = !existsSync(PROFILE_DIR);
-  const { ctx, label } = await launchFirst(await listCandidates(), ({ api, launch }) => api.chromium.launchPersistentContext(PROFILE_DIR, {
+  const { ctx, label } = await launchFirst(listCandidates(), ({ api, launch }) => api.chromium.launchPersistentContext(PROFILE_DIR, {
     headless: false,
     args: BROWSER_ARGS,
     viewport: { width: 1440, height: 900 },
@@ -288,7 +288,7 @@ async function main() {
 // Answers "can the sign-in open a browser here?" and nothing else. The window is a real one, because that
 // is what the sign-in opens, but it has no profile: no login, no GHL page, no token file.
 async function checkBrowser() {
-  const { ctx, label } = await launchFirst(await listCandidates(), async ({ api, launch }) => {
+  const { ctx, label } = await launchFirst(listCandidates(), async ({ api, launch }) => {
     const browser = await api.chromium.launch({ headless: false, args: BROWSER_ARGS, ...launch });
     try {
       await (await browser.newPage()).goto('about:blank');
