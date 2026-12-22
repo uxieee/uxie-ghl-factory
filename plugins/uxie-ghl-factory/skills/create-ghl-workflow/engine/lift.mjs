@@ -13,6 +13,7 @@
 import { compile } from './compiler.mjs';
 import { IRError } from './ir.mjs';
 import { diffPaths, elementGuards } from './stored.mjs';
+import { exitOf, handsOver, leafBelow } from './loop-membership.mjs';
 import { normalizeSettings, KNOWN_SETTINGS_KEYS } from './settings.mjs';
 
 // A difference on one of these is identity or graph, never cosmetics: a lifter bug, so the node is frozen instead.
@@ -71,8 +72,9 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = new Map() } = 
   };
   // w6c-2 (bl-785): a loop's continuation is attributes.exitNext, not its next (its next is the first body step).
   const loopExit = (t) => (typeof t.attributes?.exitNext === 'string' ? t.attributes.exitNext : null);
-  const after = (c) => (c.type === 'loop' ? (loopExit(c) ? byId.get(loopExit(c)) ?? null : null)
-    : typeof c.next === 'string' ? byId.get(c.next) : null);
+  // A step that is no loop and runs to what follows a loop is the end of its body, in a branch or not: its chain stops there.
+  const exits = new Set(T.filter((t) => t.type === 'loop').map((t) => exitOf(T, t)));
+  const after = (c) => (c.type === 'loop' ? byId.get(loopExit(c)) ?? null : typeof c.next === 'string' && !exits.has(c.next) ? byId.get(c.next) ?? null : null);
   const subtree = (t, by, out) => {
     out.push(t); markOwned(t.id, by);
     if (t.type === 'loop') {   // the body runs from loop.next up to exitNext; the continuation belongs to the caller's chain
@@ -90,11 +92,11 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = new Map() } = 
       const lane = byId.get(lid);
       if (!lane || reached.has(lid)) continue;
       out.push(lane); markOwned(lid, by);
-      let c = typeof lane.next === 'string' ? byId.get(lane.next) : null;
+      let c = after(lane);
       while (c && !reached.has(c.id)) {
         subtree(c, by, out);
         if (Array.isArray(c.next)) break;
-        c = typeof c.next === 'string' ? byId.get(c.next) : null;
+        c = after(c);
       }
     }
   };
@@ -120,7 +122,7 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = new Map() } = 
     const l = byId.get(lid);
     if (!l) lossy(`lane ${lid} is not in the document`);
     markOwned(lid, containerId);
-    return chain(typeof l.next === 'string' ? l.next : null);
+    return chain(after(l)?.id ?? null);
   };
   const common = (t, n) => {
     if (t.advanceCanvasMeta?.isDisabled === true) n.disabled = true;
@@ -168,6 +170,9 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = new Map() } = 
         if (Array.isArray(c.next)) break;
         c = typeof c.next === 'string' ? byId.get(c.next) : null;
       }
+      // Which branch goes on behind the loop is no matter to a reader of the spec; it is kept beside it when it is not the first.
+      const goesOn = exit && handsOver(T, t)?.id;
+      if (goesOn && goesOn !== leafBelow(T, t.next, exit)?.id) slots[`${t.id}:goesOnFrom`] = goesOn;
       return { ...base, kind: 'loop', loopOver: over, mode: a.mode, ...(range
         ? { startNumber: a.startNumber, endNumber: a.endNumber }
         : { items: a.items ?? '' }), body };
@@ -454,9 +459,9 @@ export function liftWorkflow({ doc, triggers = [], stickyNotes = [] }, { catalog
       const by = g.owner.get(s.id);
       if (!c) { toFreeze.set(by, 'the compile did not reproduce this step'); continue; }
       const head = g.frozen[s.id] !== undefined;
-      if (frozenIds.has(s.id) && !head) continue;          // copied verbatim
+      const copied = frozenIds.has(s.id) && !head;         // verbatim, but for the link to what follows a loop
       const diffs = diffPaths(c, s);
-      const bad = diffs.filter((d) => isSemantic(d, s) && !(head && d.p.length === 1 && d.p[0] === 'next'));
+      const bad = copied ? [] : diffs.filter((d) => isSemantic(d, s) && !(head && d.p.length === 1 && d.p[0] === 'next'));
       if (bad.length && !head) { toFreeze.set(by, `the compile changed ${bad.map((d) => d.p.join('.')).slice(0, 3).join(', ')}`); continue; }
       for (const d of diffs) if (!('t' in d) && typeof d.f === 'string' && LIFT_TOKEN.test(d.f)) { delete d.f; d.any = true; }
       const minted = diffs.filter((d) => d.any).map((d) => d.p);
