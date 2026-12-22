@@ -100,8 +100,8 @@ const RULES = [
 // plaintext version of this list failed its own check, correctly.) So the repo carries
 // only hashes; the check still works everywhere and reveals nothing.
 //
-// To add a name:  node scripts/check-privacy.mjs --hash "Some Client"
-// then paste the printed hash below. Keep the plaintext out of the repo.
+// Do NOT add a client name here: a short name can be guessed from its hash. It goes in the private deny list (see below the
+// list). A random id is safe here:  node scripts/check-privacy.mjs --hash "<id>"  then paste the printed hash.
 const NAME_HASHES = new Set([
   '6322994f1a45a4bb6be70aac157d3f90d6eb9ac5cdbc6085ec75585b62ada2e4',
   '034a85ade0d41d12a48323120ac45c02a7003723ec394102959d442cc1dea6c1',
@@ -238,6 +238,8 @@ const NAME_HASHES = new Set([
   // rel-10b (decision 3): two real-account 24-hex ids, scrubbed from the plugin tests. Hash only.
   'a296fc956175b1cf2d5555fd7ff51a1cf0ca523709dc4ff2ee6b38de01149b59',
   'ec767b583e5ad935c3cf90e7a6987209a32364e6df639e63ed645bf10de034c6',
+  // 2026-12-22: the location id of the second test account. A random id, so its hash is safe here. Hash only.
+  '57d9c9fed9ae1b02757a066c50c3f99bc347482a138129f3a4bf1345134743c5',
 ]);
 
 // Extra deny hashes for a run (rel-10 fix): PRIVACY_EXTRA_DENY_HASHES=<sha256>,<sha256> adds to NAME_HASHES for that run.
@@ -245,6 +247,29 @@ const NAME_HASHES = new Set([
 // by its hash, so no real id has to be written into the repo.
 for (const h of (process.env.PRIVACY_EXTRA_DENY_HASHES ?? '').split(',').map((s) => s.trim()).filter(Boolean)) {
   if (/^[0-9a-f]{64}$/.test(h)) NAME_HASHES.add(h);
+}
+
+// The private deny list. A hash above is public and unsalted, so a short name can be guessed from it.
+// New client names therefore go in a file in the private knowledge repo (fill it with knowledge's scripts/private-deny.mjs),
+// and this gate reads it when knowledge/ sits beside the checkout. Without it the gate still runs, and says so. A malformed
+// file stops the gate: scanning without the list would look like a pass. The message never quotes the file.
+const PRIVATE_DENY_FILE = fileURLToPath(new URL('../../knowledge/scripts/privacy-private-deny.json', import.meta.url));
+// The file's "falseHits" holds the SHA-256 of a whole line where a name matched by chance (vendored minified code whose adjacent
+// tokens join into it). Only that exact line passes the name rule; an edit to it, or any other line, is checked as usual.
+const falseHitLines = new Set();
+let privateDenyNote = 'absent (knowledge/scripts/privacy-private-deny.json is not beside this checkout)';
+if (existsSync(PRIVATE_DENY_FILE)) {
+  const isHashMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).every((k) => /^[0-9a-f]{64}$/.test(k));
+  let deny = null;
+  try { deny = JSON.parse(readFileSync(PRIVATE_DENY_FILE, 'utf8')); } catch { /* refused below */ }
+  if (![deny?.hashes, deny?.skipped ?? {}, deny?.falseHits ?? {}].every(isHashMap)) {
+    console.error('privacy check FAILED: the private deny list is malformed; fix knowledge/scripts/privacy-private-deny.json');
+    process.exit(1);
+  }
+  const entries = Object.keys(deny.hashes);
+  for (const h of entries) NAME_HASHES.add(h);
+  for (const h of Object.keys(deny.falseHits ?? {})) falseHitLines.add(h);
+  privateDenyNote = `${entries.length} entries`;
 }
 
 // Normalize a candidate the way the hashes were generated: lowercase, collapse any
@@ -363,12 +388,15 @@ for (const file of files) {
         if (!allowed(m)) hits.push({ file, line: i + 1, kind: name, value: m });
       }
     }
-    for (const n of new Set(nameHits(line))) {
+    const names = new Set(nameHits(line));
+    if (names.size && falseHitLines.has(sha256raw(line))) names.clear();
+    for (const n of names) {
       hits.push({ file, line: i + 1, kind: 'client name', value: n });
     }
   });
 }
 
+console.log(`private deny list: ${privateDenyNote}`);
 const knownIdHashes = knowledgeIdHashes(idCands);
 if (knownIdHashes === null) {
   console.log(`privacy check: knowledge/ is not beside this checkout; the id cross-check was skipped (${idCands.size} candidate ids)`);
