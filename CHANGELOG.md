@@ -13,6 +13,23 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Changed
+- **Page code is read as code.** `build_funnel_page`, `edit_funnel` and the other tools that take custom code, CSS or HTML no
+  longer refuse a cookie banner (`document.cookie = …`), a comment with the word "token", or a font embedded as base64
+  (bl-1506, bl-1526, bl-1538). Real keys are still refused, and more kinds than before: known key shapes such as Stripe secret,
+  GitHub, Slack, SendGrid, Airtable, Brevo and Telegram are found without a telling name. Keys that are public by design pass:
+  a Stripe publishable key, a captcha site key, a Mapbox `pk.` token, a Firebase config. An Algolia search key passes under the
+  name `searchOnlyApiKey`. The refusal now says in which field the value stands and what to change; it never repeats the value.
+  It is a help against accidents, not a wall: a password of plain words or a key with no telling name can still pass.
+- **A misplaced opportunity filter is refused** (bl-1509). Filters for `find_opportunity` and `co_find_company_record` that stand
+  under `attributes.find` were ignored, so a workflow could find and change the wrong record. The refusal names `find.filters`.
+  An opportunity finder with no filter at all needs `find.matchAny: true`.
+
+### Fixed
+- **The sign-in finds a browser that is already installed** (bl-1562). When Playwright's own browser is missing it now tries the
+  other Chromium builds on the machine, then Google Chrome, before it stops with one install command. It never loads a package
+  or starts a browser from the folder you work in. `capture-token.mjs --check-browser` tests this without a sign-in.
+
 ## [1.48.0] — 2026-12-22
 
 **An index from business problem to feature, warnings from real work, and skills that Claude can find.** Tested offline, with no
