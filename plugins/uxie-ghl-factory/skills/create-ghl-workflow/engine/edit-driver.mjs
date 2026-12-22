@@ -17,6 +17,10 @@ import {
 } from './edit.mjs';
 import { compile, buildTrigger } from './compiler.mjs';
 import { checkStepOutputRefs } from './step-outputs.mjs';
+import { enforceEditConditions } from './condition-check.mjs';
+import { followStepNumbers, readersThatLost } from './step-numbers.mjs';
+import { withLoopEnds, stillInTheBody, settleLoops } from './graph-scope.mjs';
+import { keepsTheRest, removedSteps } from './edit-net.mjs';
 import { resolveIR, isIdBearingFilter, plausibleGhlId } from './resolve.mjs';
 import { walkNodes, IRError } from './ir.mjs';
 import { STICKY_OPS } from './sticky-notes.mjs';
@@ -1019,6 +1023,19 @@ export function resolvePrefixAnchors(ops, templates) {
   return Array.isArray(ops) ? ops.map((op) => resolveAnchors(op, templates ?? [], new Map())) : ops;
 }
 
+/** addBranch of 1.48.0 left out the tag of the new branch only. */
+const noTag = (step, loop) => (step.parentContainerId === loop.id ? 'a branch of it has no loop tag' : 'it has no loop tag');
+
+/** A loop that is gone, and the step that HighLevel reads as its end although it carries marks of the body: [{loop, step}]. */
+function staysWithoutItsLoop(stored, known, after) {
+  const left = new Map(after.map((t) => [t.id, t]));
+  return known.filter((t) => t?.type === 'loop' && !left.has(t.id)).flatMap((loop) => {
+    const step = left.get(loop.attributes?.exitNext);
+    const was = stored.find((t) => t.id === loop.id);
+    return step && was.attributes?.exitNext !== step.id && stillInTheBody(stored, was, step.id) ? [{ loop, step: stored.find((t) => t.id === step.id) }] : [];
+  });
+}
+
 export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) {
   ops = expandInsertSteps(ops);
   let tpls = templates;
@@ -1039,8 +1056,28 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
     // one-step document and answer no. A first-party step's output tag then drew "the picker does
     // not list it — it will render literally" for a tag proven to resolve (2026-09-19).
     const opCtx = { ...ctx, externalRefs: externalRefsOf(tpls, opRefs), graphTemplates: tpls };
-    const r = applyOp(tpls, op, { ctx: opCtx, idGen });
-    opResults.push({ op: canonicalOpName(op?.op), matched: r.replaced ?? null,
+    const known = withLoopEnds(tpls);
+    const r = applyOp(known.templates, op, { ctx: opCtx, idGen });
+    const settled = settleLoops(r.templates, known.templates, { created: r.diff?.createdSteps, moved: canonicalOpName(op?.op) === 'moveStep' && r.diff?.modifiedSteps?.length ? [op.stepId] : [] });
+    const ends = known.settle(settled.templates);
+    r.templates = ends.templates;
+    // The net under every op, whatever it is meant to do: no step is gone that it does not name, and none is cut off (bl-1570).
+    keepsTheRest({ ...op, op: canonicalOpName(op?.op) }, tpls, r.templates);
+    for (const { loop, end } of ends.unclear) {
+      opCtx.warn?.(`LOOP_END_UNCLEAR: the workflow does not store where the loop '${loop.name ?? loop.id}' ends. '${end.name ?? end.id}' (${end.type}) stands in it, but ${noTag(end, loop)} (an older edit left it out). `
+        + `So HighLevel can read '${end.name ?? end.id}' as the step after the loop, which runs once for each contact. The edit is as you asked. Tell the user to open the workflow in HighLevel and look which steps stand in the loop.`);
+    }
+    const linked = [...settled.changed, ...ends.changed];
+    if (linked.length) r.diff = mergeDiff(r.diff, { createdSteps: [], modifiedSteps: linked, deletedSteps: [] });
+    // What a delete takes along, by name: the preview shows this before anything is written.
+    const removes = removedSteps(tpls, r.templates);
+    const stays = staysWithoutItsLoop(tpls, known.templates, r.templates);
+    for (const { loop, step } of stays) {
+      opCtx.warn?.(`LOOP_GONE_STEP_STAYS: the loop '${loop.name ?? loop.id}' is deleted, and '${step.name ?? step.id}' (${step.type}) with everything in it stays. It looks like a part of the loop, but ${noTag(step, loop)}, `
+        + 'so HighLevel reads it as the step after the loop. It now runs once for each contact, not once for each item. Ask the user if it should stay. '
+        + `If it should not: deleteContainer {containerId: '${step.id}'}, and nothing goes that the user did not agree to.`);
+    }
+    opResults.push({ op: canonicalOpName(op?.op), ...(removes ? { removes } : {}), ...(stays.length ? { stays: { count: stays.length, steps: stays.map(({ step }) => ({ id: step.id, name: step.name ?? null, type: step.type })) } } : {}), matched: r.replaced ?? null,
       created: [...(r.diff?.createdSteps ?? [])], modified: [...(r.diff?.modifiedSteps ?? [])], deleted: [...(r.diff?.deletedSteps ?? [])] });
     tpls = r.templates;
     diff = mergeDiff(diff, r.diff);
@@ -1053,12 +1090,13 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
     }
   }
   const norm = normalizeDiff(diff);
-  // Number what this edit CREATED, plus a touched step left without a stepIndex (a retype that changed its type).
-  // Steps already stored keep their number: the builder never renumbers, and `{{<key>.N.*}}` merge tags name step N
-  // of its type. See numberNewSteps.
+  // Number what this edit CREATED, plus a stored step that became ANOTHER type and has no number yet. A stored step keeps
+  // what it has, also when that is no number: the builder never renumbers, `{{<key>.N.*}}` merge tags name step N of its
+  // type, and a math step without a number is read as 0 (bl-1567). See numberNewSteps.
+  const storedType = new Map(templates.map((t) => [t.id, t.type]));
   const created = new Set(norm.createdSteps);
   const numberIds = new Set(tpls.filter((t) => created.has(t.id)
-    || (norm.modifiedSteps.includes(t.id) && (t.stepIndex === undefined || t.stepIndex === null))).map((t) => t.id));
+    || (norm.modifiedSteps.includes(t.id) && (t.stepIndex === undefined || t.stepIndex === null) && storedType.get(t.id) !== t.type)).map((t) => t.id));
   if (numberIds.size) {
     // w6d-5 (bl-435): the index each created step carried in from its source, before numbering gives it a new one.
     const sourceIndex = new Map(tpls.filter((t) => created.has(t.id)).map((t) => [t.id, t.stepIndex]));
@@ -1070,7 +1108,14 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
     const extra = numbered.changed.filter((id) => !touched.has(id));
     if (extra.length) norm.modifiedSteps = [...norm.modifiedSteps, ...extra];
   }
-  // w6d-8 (bl-893): the step-output lint runs once, on the final whole-workflow templates (after renumbering), for the steps this edit touched.
-  if (ctx) checkStepOutputRefs(tpls, ctx, { onlyIds: new Set([...norm.createdSteps, ...norm.modifiedSteps]) });
+  // A number that did change (the author set it) takes every reference with it, or the edit is refused and the readers are named.
+  const followed = followStepNumbers(tpls, templates);
+  tpls = followed.templates;
+  norm.modifiedSteps = [...new Set([...norm.modifiedSteps, ...followed.changed])];
+  // w6d-8 (bl-893): the step-output lint runs once, on the final whole-workflow templates (after renumbering), for the steps this edit touched
+  // and for those that lost the step they read.
+  if (ctx) checkStepOutputRefs(tpls, ctx, { onlyIds: new Set([...norm.createdSteps, ...norm.modifiedSteps, ...readersThatLost(tpls, templates)]) });
+  // Conditions, on the same final document: deleting or adding a step can move the number that an untouched If/Else reads.
+  if (ctx) enforceEditConditions(tpls, templates, ctx);
   return { templates: tpls, diff: norm, opRefs, opResults };
 }

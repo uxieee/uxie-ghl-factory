@@ -249,7 +249,7 @@ const listTriggers = async () => {
   return Array.isArray(tr) ? tr : (tr?.triggers || tr?.data || []);
 };
 
-const { templates, diff } = applyOps(fresh.workflowData.templates ?? [], stepOps, { ctx, idGen: makeUuidV4, stepIndexCounter: fresh.meta?.stepIndexCounter });
+const { templates, diff, opResults } = applyOps(fresh.workflowData.templates ?? [], stepOps, { ctx, idGen: makeUuidV4, stepIndexCounter: fresh.meta?.stepIndexCounter });
 // same as the MCP tool: trigger `target` resolves against the POST-EDIT step roster
 ctx.externalRefs = externalRefsOf(templates);
 const body = editCommitBody(fresh, templates, diff, UID, { assumeAssociated, allowDanglingParentKeys, deadBranchAcknowledged, catalog: ctx.catalog, warn: ctx.warn, settingsPatch, skipSettingsCheck: process.argv.includes('--skip-settings-check') });
@@ -282,6 +282,7 @@ if (dryRun) {
   console.log('=== DRY RUN (nothing sent) ===');
   console.log('ops:', ops.map((o) => o.op).join(', '));
   if (stepOps.length) {
+    for (const { op, removes } of opResults) if (removes) console.log(`${op} removes ${removes.count} step(s):`, removes.steps.map((s) => `'${s.name ?? s.id}' (${s.type})`).join(', '));
     console.log('diff:', JSON.stringify(diff));
     console.log('templates:', templates.length, 'steps (was', (fresh.workflowData.templates ?? []).length + ')');
   }

@@ -35,7 +35,9 @@ attributes carry branch wiring) cannot be re-derived from what is stored: those 
 given, and warn `MODIFY_NOT_NORMALISED` only when the patch INTRODUCES a key the stored step did
 not carry — overwriting keys the wire shape already has (a goto's `targetNodeId`, an opportunity
 step's `__customInputFields__`) is a same-shape edit and is silent. The warning names the new
-keys and `retypeStep` — a full attribute replacement through the compiler — as the door),
+keys and `retypeStep` — a full attribute replacement through the compiler — as the door. A finder
+step keeps its filters: a patch that would empty them is refused, unless a `find_opportunity` patch
+says `find: {matchAny: true}`),
 `renameStep` (`{stepId,name}`), `retypeStep` (`{stepId,step}` — change what a step
 IS, see "Retyping a step" below), `moveStep` (`{stepId, afterId}` — moves the `parentKey`
 back-pointers with the `next` edges, which GHL's save validator requires; the entry step cannot be
@@ -53,7 +55,7 @@ published workflow, contacts parked in the deleted branch are counted in the pre
 commit, like `deleteStep`),
 `deleteContainer`, `dissolveContainer` (`{containerId,keep}` — keeps ONE lane, named like `deleteBranch`'s `branch`,
 in the container's place and deletes the container, its other branches and their steps: removing a test gate so its
-go-on lane becomes top level; refused while a step being removed is still referenced), `setStepDisabled`
+go-on lane becomes top level; refused while a step being removed is still referenced; see "What a delete removes" below), `setStepDisabled`
 (`{stepId,disabled}`), and `disableStepsByType`
 (`{type,disabled}`) — plus the trigger ops `addTrigger` / `modifyTrigger` / `deleteTrigger`
 (see "Editing TRIGGERS" below), and **`updateSettings`** (`{settings:{…}}` — the Settings tab's
@@ -61,6 +63,40 @@ keys, merged over the stored values and validated by the same contract as `setti
 build: `window`, `timezone`, `stopOnResponse`, `senderAddress`, `workflowNote`, `statsView`…,
 plus **`name`**, the workflow's own name, capped at the builder's 100 characters;
 a settings-only edit still commits with one PUT).
+
+**What a delete removes.** Exactly what the op names, with what stands inside it, and nothing after it:
+
+| Op | Goes | Stays |
+|---|---|---|
+| `deleteStep` on an action, wait or goto | that step | the steps after it, joined to the step before it |
+| `deleteStep` or `deleteContainer` on a Loop | the Loop and its body | the steps after the Loop |
+| `deleteContainer` on an If/Else, router, split or finder | the container, all its branches and every step in them | everything else; in a Loop also the steps after the Loop |
+| `deleteBranch` | one branch and its steps | the container and its other branches |
+| `dissolveContainer` | the container, and the branches that `keep` does not name | the steps of the kept branch |
+
+An op on the wrong kind of node is refused and names the op to use. A goto from outside that points at a step that would go is
+refused too: point it somewhere else first. The preview lists each removed step under `opResults[].removes`
+(`{count, steps: [{id, name, type}]}`), and `--dry-run` prints the same list. **Read that list before you send `confirm: true`.**
+Under every op lies a net that refuses the whole edit before anything is written, and lists the steps by name:
+
+- `EDIT_REMOVES_MORE`: a step would go that the op does not name and that is not inside what it names.
+- `EDIT_LEAVES_BEHIND`: a branch would go and leave a step of it, which would then run for every contact.
+- `EDIT_CUTS_OFF`: a step would stay, but no run could come to it.
+
+Do not delete the listed steps to get past one of these: the user did not name them. Follow the text of the refusal, or ask.
+
+**Where a Loop ends.** `attributes.exitNext` of the Loop names the step after it. `insertBefore` on that step puts the new step
+between the Loop and it; `insertAfter` on the last body step, or `appendToBranch` on the Loop, puts it at the end of the body;
+`moveStep` of that step to the last body step takes it into the Loop. A Loop that ends the workflow stores no end. Version 1.48.0 and
+older also left the loop tag off an If/Else that an edit put into a Loop, and HighLevel reads such an If/Else as the step AFTER
+the Loop. Two warnings name it: `LOOP_END_UNCLEAR` (the edit is inside such a Loop) and `LOOP_GONE_STEP_STAYS` (the Loop is
+deleted and that If/Else stays, so it runs once for each contact: ask the user if it should). A step that an older edit appended
+to a branch in such a Loop has the same problem: an edit that would put it behind the Loop is refused (`EDIT_LEAVES_BEHIND`).
+HighLevel shows such a step after the Loop. So the user opens the workflow there, moves the step back into its place, and saves:
+that stores which steps stand in the Loop.
+
+`repair_workflow` replaces the whole document, so it names no op: its preview lists the stored steps that the document leaves out
+(`removes`, with `REPAIR_REMOVES_STEPS`) and the steps that no run would come to (`cutOff`, with `REPAIR_CUTS_OFF`).
 
 **Op keys are STRICT.** Every op accepts a fixed key set, and a key outside it refuses the whole
 call by name — with the accepted list and, where the mistake is a known one, where the value
@@ -353,6 +389,11 @@ branch by display name (`"Opportunity Found"`), stable branch key
 on `find_opportunity` the tail belongs on Found ~always, and "~always" is exactly the
 default that silently reroutes live contacts in the exception case. It's unnecessary when
 nothing follows the anchor, or when the container has a single branch.
+
+**Around a loop**, every op writes what the builder writes: a step, or a container with its legs and
+what stands under them, belongs to the loop its place is in (`parentContainerId`).
+`insertAfter <loopId>` is the place AFTER the loop, `insertBefore` its first body step is the new
+start of the body, and `appendToBranch` with the loop is the end of the body.
 
 A container is terminal in its scope, so `insertAfter <containerId>` and `appendStep` onto
 a container tail are both refused — append to one of its **branches** instead. The same applies

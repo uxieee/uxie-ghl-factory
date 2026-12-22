@@ -42,6 +42,9 @@ export const STEP_OUTPUTS = Object.freeze({
 const NS_TO_TYPE = Object.freeze(Object.fromEntries(Object.entries(STEP_OUTPUTS).flatMap(([ty, v]) =>
   [v.ns, ...(v.alsoNs ?? [])].map((ns) => [ns.replace(/^\[|\]$/g, '').toLowerCase(), ty]))));
 
+/** The step type behind a condition group or merge-tag namespace (`sheet` → google_sheets), or null. */
+export const producerTypeOf = (ns) => NS_TO_TYPE[String(ns ?? '').toLowerCase()] ?? null;
+
 // Column letters as the builder mints them from a header's index (getColumnLetters: 0 → A, 25 → Z, 26 → AA).
 const columnIndex = (letters) => [...letters.toUpperCase()].reduce((n, ch) => n * 26 + (ch.charCodeAt(0) - 64), 0) - 1;
 /** Why a Sheets reference does not match what its producer step emits, or null when it does. */
@@ -70,22 +73,9 @@ export function findOutputRefs(text) {
     .map((m) => ({ ns: m[1], type: NS_TO_TYPE[m[1].toLowerCase()], n: Number(m[2]), field: m[3], raw: m[0] }));
 }
 
-/**
- * Advisory pass over compiled templates: does every step-output reference have a matching
- * PRODUCER, and is a referenced custom_webhook actually configured to save its response?
- * ctx.warn only.
- *
- * Matching is on the stored `stepIndex` when the producer has one. When it does not, the reference
- * is accepted at EITHER occurrence number, because the runtime demonstrably resolves a 0-based
- * reference against an unnumbered producer and we cannot yet say whether that is the rule or
- * leniency. Warning on a shape that works in production is worse than staying quiet.
- */
-// w6d-8 (bl-893): opts.onlyIds, when given, limits the CONSUMERS checked to those step ids. Producers always come from the whole workflow,
-// so an edit is judged on the whole renumbered graph while pre-existing steps are not re-warned on every edit.
-export function checkStepOutputRefs(templates, ctx = {}, opts = {}) {
-  if (ctx.skipStepOutputCheck === true) return [];
-  const warn = (m) => { if (typeof ctx.warn === 'function') ctx.warn(m); };
-  const producers = new Map();           // type → [{ns:Set<number>, step}]
+/** type → [{ns: the numbers the step answers to, step}]. The one place that says which N names which step. */
+export function stepProducers(templates) {
+  const producers = new Map();
   const occ = new Map();
   for (const t of templates ?? []) {
     if (!STEP_OUTPUTS[t?.type]) continue;
@@ -104,9 +94,31 @@ export function checkStepOutputRefs(templates, ctx = {}, opts = {}) {
     // and guessing wrong turns this advisory into noise on working workflows. So an absent
     // stepIndex accepts EITHER occurrence number and this check stays quiet — an advisory pass
     // should only speak where it knows.
-    const ns = Number.isInteger(t.stepIndex) ? new Set([t.stepIndex]) : new Set([cnt - 1, cnt]);
+    //
+    // For math_operation the builder's source is clear: every step without a stepIndex is number 0 (`stepIndex ?? 0`, one
+    // grouped "Math operation - Result" entry; math_operation_helpers.ts). So 0 always names it, whatever its place.
+    const ns = Number.isInteger(t.stepIndex) ? new Set([t.stepIndex]) : new Set([cnt - 1, cnt, ...(k === 'math_operation' ? [0] : [])]);
     (producers.get(k) ?? producers.set(k, []).get(k)).push({ ns, step: t });
   }
+  return producers;
+}
+
+/**
+ * Advisory pass over compiled templates: does every step-output reference have a matching
+ * PRODUCER, and is a referenced custom_webhook actually configured to save its response?
+ * ctx.warn only.
+ *
+ * Matching is on the stored `stepIndex` when the producer has one. When it does not, the reference
+ * is accepted at EITHER occurrence number, because the runtime demonstrably resolves a 0-based
+ * reference against an unnumbered producer and we cannot yet say whether that is the rule or
+ * leniency. Warning on a shape that works in production is worse than staying quiet.
+ */
+// w6d-8 (bl-893): opts.onlyIds, when given, limits the CONSUMERS checked to those step ids. Producers always come from the whole workflow,
+// so an edit is judged on the whole renumbered graph while pre-existing steps are not re-warned on every edit.
+export function checkStepOutputRefs(templates, ctx = {}, opts = {}) {
+  if (ctx.skipStepOutputCheck === true) return [];
+  const warn = (m) => { if (typeof ctx.warn === 'function') ctx.warn(m); };
+  const producers = stepProducers(templates);
   const findings = [];
   for (const t of templates ?? []) {
     if (opts.onlyIds && !opts.onlyIds.has(t.id)) continue;

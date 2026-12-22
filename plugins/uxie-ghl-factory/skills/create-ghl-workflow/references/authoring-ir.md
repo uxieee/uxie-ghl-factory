@@ -134,6 +134,16 @@ and any remaining dead spelling hard-fails at compile with `COND_SHAPE` rather t
 saved. Don't lean on the aliases — author the `{ conditionType: opportunities, stage: … }`
 form in the table above.
 
+⚠️ **A condition on a value that is empty at run time takes the wrong branch, and GHL never says so.** Build, edit, repair and
+publish refuse the forms below, and the refusal of an edit holds a ready `modifyStep` op for exactly that step.
+- Step output: `conditionSubType: "N.<field>"`, with N of a step that runs before this one. A stored `math_operation` with no
+  `stepIndex` is number 0: `"0.result"`. `custom_webhook` `1.status` needs `saveResponse: true` on that webhook.
+- Custom value: `conditionSubType: "{{custom_values.<key>}}"`, with the braces.
+- Inside a loop: `{ conditionType: custom_values, conditionSubType: "{{loopItem.<field>}}" }`, or `"{{loopCounter}}"` in a
+  range loop. Outside the body of the loop both are empty.
+- Active in a workflow: `workflow_contact` takes ONE workflow id as text, never a list.
+- **Conditions inside a Wait step are not checked**: read those yourself.
+
 ⚠️ **Opportunity-stage conditions need an ASSOCIATED opportunity** (runtime-proven 2026-07-15).
 An `opportunities`/`pipelineStageId` if_else evaluates against the opportunity associated with
 the *workflow run*, not "any opp the contact has". If the contact didn't enter via an
@@ -331,6 +341,16 @@ wrong stage. Every guard below exists because that happened on a live account (2
 | `NODE_DROPPED` | An authored node never reached the built payload (engine backstop) | As above — the authored-vs-compiled proof that round-trip verification never gave |
 | `EMPTY_STEP` | A `wait` with no/partial duration, or an `update_opportunity` with nothing to update | `startAfter: {}` (the wait **did not pause** — 4 messages in 6 seconds) and `__customInputFields__: []` (a stage move that never moved) |
 | `COND_SHAPE` | A dead opportunity-stage condition spelling | A branch that publishes clean and never evaluates |
+| `COND_OUTPUT_INDEX` / `COND_OUTPUT_NOT_BEFORE` | An If/Else or Router condition reads `N.<field>`, and no step of that kind has number N, or step N never runs before it | The value is empty, so every contact takes the other branch |
+| `COND_OUTPUT_NOT_SAVED` (warning) | A condition reads a `custom_webhook` that has no `saveResponse: true` | As above: live, every contact went to Else |
+| `COND_CUSTOM_VALUE_KEY` | A `custom_values` condition names the key without `{{custom_values.…}}` (another merge tag there is a warning) | GHL compares the key itself as text |
+| `COND_LOOP_FIELD` | `{{loopItem.…}}` or `{{loopCounter}}` outside the body of a loop, or in the other kind of loop | The value is empty |
+| `COND_PLACEHOLDER` | A condition still holds a hole of a refusal's own advice: `<number>`, `<key>`, `<workflow id>`, `<field>` | It would save clean and never match. Write the real value |
+| `STEP_NUMBER_REFS` | An edit changes the `stepIndex` of a step, and it is not clear which step the merge tags and conditions on that number mean | They would read another step, or nothing. A clear change moves every reference with it; a rename or an insert never changes a number |
+| `COND_LIST_FOR_ONE` | A `workflow_contact` condition holds a list | The run stops with an error |
+| `IFELSE_VOCAB` | A field or an operator that the picker does not have (in a Router: a warning) | A condition that never matches |
+| `FIND_FILTERS_MISPLACED` / `FIND_FILTERS_MISSING` | A finder with its filters in the wrong place, or `find_opportunity` with none and no `find: {matchAny: true}`; also a `modifyStep` that would empty them | A finder that takes ANY opportunity of the contact |
+| `FIND_FILTER_ROW` | A filter row without `field` or `value` under those names, such as `{filterField, secondValue}`. The operators `exists` and `not_exists` take no value | As above: the pipeline id was lost |
 | `ATTR_KEY` | An invented attribute key on a verified-live type | A step that saves and renders blank |
 | `OPP_UNASSOCIATED` | `update_opportunity` with no proven opportunity on its path | A stage move that no-ops at runtime |
 | `OPP_LOST_REASON_NO_LOST_STATUS` | `lostReasonId` on a step whose `status` isn't literally `lost` | The builder **deletes** the lost-reason entry on open — the step saves, round-trips clean, and records no reason |

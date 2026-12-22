@@ -8,6 +8,9 @@
 // full templates[] with correct createdSteps/modifiedSteps/deletedSteps is what makes
 // an edit apply cleanly without disturbing untouched steps.
 import { IRError, REQUIRES_OPPORTUNITY, CREATES_OPPORTUNITY, lintConditionShape, requiresStepIndex } from './ir.mjs';
+import { checkedFinderPatch } from './finder-filters.mjs';
+import { exitOf, bodyTailOf, handsOver } from './loop-membership.mjs';
+import { insideOf, loopsAround, isLeg, nextIds } from './graph-scope.mjs';
 import { normalizeStoredAttributes } from './template-normalize.mjs';
 import { lintEntryStep } from './lints/entry-step.mjs';
 import { normalizeSettings, KNOWN_SETTINGS_KEYS } from './settings.mjs';
@@ -42,23 +45,29 @@ import { disableRefusal } from './disable-rules.mjs';
 // success — a bogus or ignored `status` is silently accepted (200, unchanged), so only a
 // trigger still inactive after that repair, confirmed by read-back, is reported as a failure.
 
-// Find the root-scope tail: start at the head (parentKey null) and follow scalar
-// `next` pointers until one is null (or a branch container, whose next is an array).
+// Find the root-scope tail: start at the head (the first step: GHL enters there, whatever parentKey is stored on it) and follow scalar
+// `next` pointers until one is null (or a branch container, whose next is an array). A loop's `next` is its body: the root
+// chain goes on at its exitNext, and a loop with none is the tail itself.
 export function rootTail(templates) {
   const byId = new Map(templates.map((t) => [t.id, t]));
-  let cur = templates.find((t) => t.parentKey === null || t.parentKey === undefined);
-  if (!cur) return templates[templates.length - 1] ?? null;
+  let cur = templates[0] ?? null;
   const seen = new Set();
-  while (cur && typeof cur.next === 'string' && byId.has(cur.next) && !seen.has(cur.id)) {
+  const nextOf = (t) => (t.type === 'loop' ? exitOf(templates, t) : t.next);
+  while (cur && typeof nextOf(cur) === 'string' && byId.has(nextOf(cur)) && !seen.has(cur.id)) {
     seen.add(cur.id);
-    cur = byId.get(cur.next);
+    cur = byId.get(nextOf(cur));
   }
   return cur;
 }
 
+const terminalAtTheEnd = (templates, tail) => `appendStep: the workflow's last step '${tail.name ?? tail.id}' is a container and is terminal in its scope: nothing follows it. Put the step at the end of one of its branches: `
+  + `{"op":"appendToBranch","containerId":"${tail.id}","branch":"<name>","step":{…}}${nextIds(tail).length ? ` (branches: ${nextIds(tail).map((id) => `'${templates.find((t) => t.id === id)?.name ?? id}'`).join(', ')})` : ''}.`;
+
 // Append newStep to the end of the root chain. Returns { templates, diff }.
 export function appendStep(templates, newStep) {
   const tail = rootTail(templates);
+  if (tail?.type === 'loop') return insertAfter(templates, newStep, tail.id);
+  if (tail && Array.isArray(tail.next)) throw new Error(terminalAtTheEnd(templates, tail));
   const step = { ...newStep, next: null, parentKey: tail ? tail.id : null, order: templates.length };
   const out = templates.map((t) => (tail && t.id === tail.id ? { ...t, next: step.id } : t));
   out.push(step);
@@ -90,25 +99,25 @@ function requireStep(templates, stepId, op) {
 
 export function deleteStep(templates, stepId) {
   const victim = requireStep(templates, stepId, 'deleteStep');
+  if (isLeg(victim)) throw new Error(`deleteStep: '${victim.name ?? stepId}' is a branch, not a step. ${branchHint(templates, victim, 'deleteBranch')}`);
+  if (nextIds(victim).length && Array.isArray(victim.next))
+    throw new Error(`deleteStep: '${victim.name ?? stepId}' is a container with ${insideOf(templates, stepId).size - 1} step(s) and branches inside it. Use deleteContainer {containerId: '${stepId}'} to delete all of it, `
+      + `or dissolveContainer {containerId: '${stepId}', keep: '<branch>'} to keep the steps of one branch.`);
   // Refuse to orphan a REFERENCE. Deleting only rewires next/parentKey; a goto/wait/goal that
   // POINTS at the victim would keep its id and become the broken-link node GHL's panel calls
   // "0 Errors" (gotoValidator grades !targetExists warning-level). The holder must be repointed
-  // or deleted first — guessing intent here is how silent no-ops are made.
-  const holders = templates.filter((t) => t.id !== stepId && stepRefsOf(t).some((r) => r.id === stepId));
-  if (holders.length)
-    throw new Error(`deleteStep: '${victim.name ?? stepId}' is still referenced by ` +
-      holders.map((h) => `'${h.name ?? h.id}' (${h.type})`).join(', ') +
-      ` — repoint or delete the referencing step(s) first (GHL would render a broken link and report 0 errors).`);
+  // first — guessing intent here is how silent no-ops are made.
+  refuseHolders(templates, new Set([stepId]), `deleteStep: '${victim.name ?? stepId}' is`);
   // w6c-3: a loop goes with its body (GHL's removeLoopAndBodyFromTemplates); its continuation takes its place.
   if (victim.type === 'loop') return deleteLoopWithBody(templates, victim);
   const pred = templates.find((t) => t.next === stepId);
-  const newParent = pred ? pred.id : null;
+  const newParent = pred ? pred.id : behindLoop(templates, victim);
   const modified = new Set(pred ? [pred.id] : []);
   const out = templates
     .filter((t) => t.id !== stepId)
     .map((t) => {
       let n = t;
-      if (pred && n.id === pred.id) n = { ...n, next: victim.next ?? null };
+      if (pred && n.id === pred.id) n = { ...n, next: Array.isArray(victim.next) ? null : victim.next ?? null };
       if (n.parentKey === stepId) { n = { ...n, parentKey: newParent }; modified.add(n.id); }
       return n;
     });
@@ -121,23 +130,60 @@ export function deleteStep(templates, stepId) {
   return { templates: out, diff: { createdSteps: [], modifiedSteps: [...modified], deletedSteps: [stepId] } };
 }
 
-// w6c-3: delete a loop and every step of its body. The body is the steps tagged parentContainerId = the loop (flattenGraph tags every
-// template it emits under the loop, nested containers included). The loop's predecessor, or the workflow head, takes the continuation
-// (attributes.exitNext). Anything outside the removed set that still points at a removed step is refused, as deleteStep does.
-function deleteLoopWithBody(templates, loop) {
-  const cont = typeof loop.attributes?.exitNext === 'string' ? loop.attributes.exitNext : null;
-  const body = new Set(templates.filter((t) => t.parentContainerId === loop.id).map((t) => t.id));
-  const removed = new Set([loop.id, ...body]);
+// A step behind a loop whose body ends in a container has no step that names it as next: it hangs off the loop (exitNext).
+const behindLoop = (templates, step) => (templates.some((t) => t.type === 'loop' && t.attributes?.exitNext === step.id) ? step.parentKey ?? null : null);
+
+// How to name a branch in the op that takes one.
+function branchHint(templates, leg, op) {
+  const container = templates.find((t) => nextIds(t).includes(leg.id));
+  return `Use ${op} {containerId: '${container?.id ?? leg.parent}', branch: '${leg.name ?? leg.id}'}.`;
+}
+
+// Steps outside the removed set that point INTO it (a goto, a wait for a reply, a goal). GHL would keep the id and draw a broken link.
+function refuseHolders(templates, removed, label) {
   const holders = templates.filter((t) => !removed.has(t.id) && stepRefsOf(t).some((r) => removed.has(r.id)));
   if (holders.length)
-    throw new Error(`deleteStep: the loop '${loop.name ?? loop.id}' and its body are still referenced by ` +
-      holders.map((h) => `'${h.name ?? h.id}' (${h.type})`).join(', ') + ' — repoint or delete the referencing step(s) first.');
+    throw new Error(`${label} still referenced by ${holders.map((h) => `'${h.name ?? h.id}' (${h.type})`).join(', ')} — `
+      + `first point ${holders.length === 1 ? 'it' : 'them'} at a step that stays (GHL would render a broken link and report 0 errors)`
+      + `${holders.some((h) => h.type === 'goto') ? `: a goto with {"op":"modifyStep","stepId":"${holders.find((h) => h.type === 'goto').id}","attrPatch":{"targetNodeId":"<step id>"}}, which can be in the same edit` : ''}. `
+      + 'If no step fits, ask the user what that step must do then.');
+}
+
+// Steps were taken out of a loop's body: the step the loop goes on to hangs where the body ends now, in the scope of the loop
+// (after the last body step, or off the loop when the body ends in a container or is empty), as flattenGraph writes it.
+function mendLoopEnds(templates, around, removed) {
+  const changed = new Set();
+  let T = templates;
+  const put = (id, patch) => { changed.add(id); T = T.map((t) => (t.id === id ? { ...t, ...patch } : t)); };
+  for (const { loop: { id: loopId }, end } of around) {
+    const loop = T.find((t) => t.id === loopId);
+    if (!loop || !end || !T.some((t) => t.id === end)) continue;
+    for (const t of T) if (t.parent != null && removed.has(t.parent)) { const { parent, ...rest } = t; changed.add(t.id); T = T.map((x) => (x.id !== t.id ? x : loop.parent != null ? { ...rest, parent: loop.parent } : rest)); }
+    if (T.some((t) => nextIds(t).includes(end))) continue;
+    const tail = bodyTailOf(T, T.find((t) => t.id === loopId));
+    const last = !tail ? loopId : Array.isArray(tail.next) ? null : tail.id;
+    if (last) put(last, { next: end });
+    put(end, { parentKey: last ?? loopId });
+  }
+  return { templates: T, changed: [...changed] };
+}
+
+// w6c-3: delete a loop and every step of its body. The body is what insideOf finds: every step from the loop's next
+// up to its exitNext, nested containers included, also one that an older edit left without a tag. The loop's predecessor, or the workflow head, takes the continuation
+// (attributes.exitNext). Anything outside the removed set that still points at a removed step is refused, as deleteStep does.
+function deleteLoopWithBody(templates, loop) {
+  const cont = exitOf(templates, loop);
+  const removed = insideOf(templates, loop.id);
+  refuseHolders(templates, removed, `deleteStep: the loop '${loop.name ?? loop.id}' and its body are`);
   const pred = templates.find((t) => !removed.has(t.id) && t.next === loop.id) ?? null;
   const modified = new Set(pred ? [pred.id] : []);
   const out = templates.filter((t) => !removed.has(t.id)).map((t) => {
     let n = t;
     if (pred && n.id === pred.id) n = { ...n, next: cont };
-    if (cont && n.id === cont) { n = { ...n, parentKey: pred ? pred.id : null }; modified.add(n.id); }
+    if (cont && n.id === cont) { n = { ...n, parentKey: pred ? pred.id : behindLoop(templates, loop) }; modified.add(n.id); }
+    // An older edit can have hung what follows the loop into a scope of its body, or left a tag of the loop on it.
+    if (n.parentContainerId === loop.id) { const { parentContainerId, ...rest } = n; n = rest; modified.add(n.id); }
+    if (n.parent != null && removed.has(n.parent)) { const { parent, ...rest } = n; n = loop.parent != null ? { ...rest, parent: loop.parent } : rest; modified.add(n.id); }
     return n;
   });
   if (templates[0]?.id === loop.id && cont) {
@@ -184,6 +230,9 @@ export function repairParentKeys(templates) {
   return { templates: out, diff: { createdSteps: [], modifiedSteps: modified, deletedSteps: [] }, ambiguous };
 }
 
+// The scope of what comes right after a step: that of the step, and after a leg its lane.
+const scopeOf = (anchor) => (isLeg(anchor) ? anchor.id : anchor.parent ?? null);
+
 const emptyDiff = () => ({ createdSteps: [], modifiedSteps: [], deletedSteps: [] });
 
 // Insert newStep immediately AFTER `afterId`, anywhere in the graph. The new step
@@ -203,19 +252,18 @@ export function insertAfter(templates, newStep, afterId) {
   // w6c-3: a Loop's `next` is its FIRST BODY STEP. The step after a loop is its continuation (attributes.exitNext), so inserting
   // after the loop splices there, not at the head of the body.
   if (anchor.type === 'loop') {
-    const cont = typeof anchor.attributes?.exitNext === 'string' ? anchor.attributes.exitNext : null;
-    // w6c-11b: the new continuation is parented to the body's TAIL (the step whose next points at it), not to the loop. The tail is
-    // the last step of the next-chain from the loop's first body step; no tail means an empty body (the loop is the predecessor).
-    const byId = new Map(templates.map((t) => [t.id, t]));
-    let tail = null;
-    for (let cur = typeof anchor.next === 'string' ? byId.get(anchor.next) : null;
-      cur && cur.parentContainerId === anchor.id; cur = typeof cur.next === 'string' ? byId.get(cur.next) : null) tail = cur;
+    const cont = exitOf(templates, anchor);
+    // w6c-11b: the new continuation is parented to the body's TAIL (the step whose next points at it), not to the loop. No tail
+    // means an empty body (the loop is the predecessor, and its next is the continuation). A body that ends in a container has
+    // no single next: the continuation hangs off the loop, as flattenGraph writes it, and only exitNext names it (bl-1568).
+    const last = bodyTailOf(templates, anchor);
+    const tail = last ? handsOver(templates, anchor) : null;
     const step = { ...newStep, next: cont, parentKey: tail ? tail.id : anchor.id, order: 0 };
     delete step.parentContainerId;
-    if (anchor.parent != null) step.parent = anchor.parent;
+    if (anchor.parent != null) step.parent = anchor.parent; else delete step.parent;
     const modifiedLoop = new Set([anchor.id]);
     const outLoop = templates.map((t) => {
-      if (t.id === afterId) return { ...t, attributes: { ...t.attributes, exitNext: step.id } };
+      if (t.id === afterId) return { ...t, ...(last ? {} : { next: step.id }), attributes: { ...t.attributes, exitNext: step.id } };
       if (cont && t.id === cont) { modifiedLoop.add(t.id); return { ...t, parentKey: step.id }; }
       // The body's tail runs to the new continuation (its next was the old continuation, or nothing).
       if (tail && t.id === tail.id) { modifiedLoop.add(t.id); return { ...t, next: step.id }; }
@@ -226,7 +274,8 @@ export function insertAfter(templates, newStep, afterId) {
   }
   const oldNext = (typeof anchor.next === 'string' ? anchor.next : null);
   const step = { ...newStep, next: oldNext, parentKey: anchor.id, order: 0 };
-  if (anchor.parent != null) step.parent = anchor.parent; // same scope as the anchor
+  const scope = scopeOf(anchor);
+  if (scope != null) step.parent = scope; // same scope as the anchor
   // w6c-3: a step inserted into a loop body stays in that body. The body is tagged by parentContainerId, not by the chain.
   if (anchor.parentContainerId != null) step.parentContainerId = anchor.parentContainerId;
   const modified = new Set([anchor.id]);
@@ -268,14 +317,22 @@ function assertPatchableFields(stepPatch, opLabel) {
 // vocabulary could rename a step, and an edit that repointed an "Update opportunity,
 // Signed Won" step at a different stage could not fix the now-lying label it left behind.
 // Graph fields are refused (see PROTECTED_STEP_FIELDS); everything else merges shallowly.
-// bl-370: an If/Else `branches` patch is merged ROW BY ROW onto what is stored — branch by id, segment by __segmentId,
+// bl-370: an If/Else or Router `branches` patch is merged ROW BY ROW onto what is stored — branch by id, segment by __segmentId,
 // condition by __conditionId — so a key the caller did not resend (the drawer's nestedDropdownTypes /
 // allowIsOperatorTypes hints, __customFieldType__, …) survives. The patch still decides which rows exist; a row with no
 // stored match gets the two hint arrays the compiler gives every row (expandCondition).
 function mergeIfElseBranches(storedBranches, patchBranches) {
   const byId = (list, key) => new Map((Array.isArray(list) ? list : []).filter((x) => x && x[key] != null).map((x) => [x[key], x]));
   const branches = byId(storedBranches, 'id');
-  return patchBranches.map((pb) => {
+  // A branch that an earlier op of the same edit added has an id nobody knows yet, so a row can name it by its name.
+  const named = (row) => {
+    const hits = [...branches.values()].filter((b) => b.name === row.name);
+    if (hits.length === 1) return hits[0].id;
+    throw new IRError('BRANCH_ROW_ID', `modifyStep: the row '${row.name}' in branches has no id, and ${hits.length || 'no'} branches of this step have that name. Give the row the id of its branch: `
+      + `${[...branches.values()].map((b) => `'${b.name}' has "id": "${b.id}"`).join(', ')}. To add a branch use the op addBranch: a row here cannot.`);
+  };
+  return patchBranches.map((row) => {
+    const pb = row && row.id == null && row.name != null ? { ...row, id: named(row) } : row;
     const sb = branches.get(pb?.id);
     if (!pb || !Array.isArray(pb.segments)) return sb ? { ...sb, ...pb } : pb;
     const segments = byId(sb?.segments, '__segmentId');
@@ -296,7 +353,8 @@ function mergeIfElseBranches(storedBranches, patchBranches) {
 export function modifyStep(templates, stepId, attrPatch, stepPatch, ctx) {
   const target = requireStep(templates, stepId, 'modifyStep');
   assertPatchableFields(stepPatch, 'modifyStep');
-  if (target.type === 'if_else' && Array.isArray(attrPatch?.branches)) {
+  attrPatch = checkedFinderPatch(target, attrPatch);
+  if ((target.type === 'if_else' || target.type === 'router') && Array.isArray(attrPatch?.branches)) {
     attrPatch = { ...attrPatch, branches: mergeIfElseBranches(target.attributes?.branches, attrPatch.branches) };
   }
   const out = templates.map((t) => {
@@ -349,6 +407,7 @@ export const RETYPE_SAME_TYPE_FIELDS = ['stepIndex', 'integrationAccountId'];
 // is orthogonal to type, and a disabled step must not silently switch itself back on.
 export function retypeStep(templates, stepId, compiledEntry) {
   const old = requireStep(templates, stepId, 'retypeStep');
+  if (isLeg(old)) throw new Error(`retypeStep: '${old.name ?? stepId}' is a branch, not a step: it cannot become one. Name a step inside it, or the container.`);
   // A container's `next` is its BRANCH ARRAY. Retyping one would either strand its branch
   // entries under a type that has no branches, or overwrite the array outright — the same
   // orphan-the-subgraph failure insertAfter refuses.
@@ -369,7 +428,9 @@ export function retypeStep(templates, stepId, compiledEntry) {
   const sameType = old.type === next.type;
   for (const k of RETYPE_SAME_TYPE_FIELDS) {
     if (sameType && old[k] !== undefined) next[k] = old[k];
-    else if (!sameType && k === 'stepIndex') delete next.stepIndex;
+    // The compiled entry brings a number of its own. Another type is numbered by the edit driver; the same type with no number
+    // keeps none, because other steps read it as it is (bl-1567).
+    else if (k === 'stepIndex') delete next.stepIndex;
   }
   // Fail CLOSED on the invariant rather than merely intending it. This is the check the
   // hand-rolled migration script ran before it would commit, kept here so the engine can
@@ -542,26 +603,29 @@ export function appendToBranch(templates, branchEntryId, newStep) {
 // w6c-3 ({loop: idOrName}, orchestrator decision 2026-11-07): append one step at the END of a loop's body. The step is stamped
 // parentContainerId = the loop and parent = the loop (as flattenGraph writes a body step). It hangs off the previous body step,
 // or off the loop when the body is empty (as flattenGraph writes the first body step), and runs on to exitNext. The body's old
-// last step now runs to it. The continuation keeps hanging off the loop.
+// last step now runs to it, and it runs to the continuation.
 function appendToLoopBody(templates, loop, newStep) {
   if (newStep.type === 'loop' || newStep.kind === 'loop')
     throw new Error(`appendToBranch: a loop cannot sit inside the body of '${loop.name ?? loop.id}' — GHL refuses a nested loop (loop_unsupported_action_error).`);
-  const byId = new Map(templates.map((t) => [t.id, t]));
-  const cont = typeof loop.attributes?.exitNext === 'string' ? loop.attributes.exitNext : null;
-  let tail = null;
-  for (let c = typeof loop.next === 'string' && loop.next !== cont ? byId.get(loop.next) : null; c && c.id !== cont;) {
-    tail = c;
-    if (Array.isArray(c.next)) break;
-    c = typeof c.next === 'string' ? byId.get(c.next) : null;
-  }
+  const cont = exitOf(templates, loop);
+  const tail = openBodyTail(templates, loop);
   const step = { ...newStep, next: cont, parentKey: tail ? tail.id : loop.id, parentContainerId: loop.id, parent: loop.id, order: 0 };
   const out = templates.map((t) => {
     if (tail && t.id === tail.id) return { ...t, next: step.id };
     if (!tail && t.id === loop.id) return { ...t, next: step.id };
+    if (t.id === cont) return { ...t, parentKey: step.id };   // GHL checks that a step's parentKey is the step whose next names it
     return t;
   });
   out.push(step);
-  return { templates: out, diff: { createdSteps: [step.id], modifiedSteps: [tail ? tail.id : loop.id], deletedSteps: [] } };
+  return { templates: out, diff: { createdSteps: [step.id], modifiedSteps: [tail ? tail.id : loop.id, ...(cont ? [cont] : [])], deletedSteps: [] } };
+}
+
+// The step a body goes on from. A body that ends in a container has none: what follows belongs into one of its branches.
+function openBodyTail(templates, loop) {
+  const tail = bodyTailOf(templates, loop);
+  if (tail && Array.isArray(tail.next))
+    throw new Error(`appendToBranch: the body of '${loop.name ?? loop.id}' ends in the container '${tail.name ?? tail.id}', which is terminal in its scope. Append to one of ITS branches instead.`);
+  return tail;
 }
 
 // ---------------------------------------------------------------------------
@@ -591,9 +655,21 @@ export function scopeChain(byId, startId) {
     seen.add(cur.id);
     out.push(cur);
     if (Array.isArray(cur.next)) break;
-    cur = typeof cur.next === 'string' ? byId.get(cur.next) : null;
+    // A loop's next is its body, which is a scope of its own: this one goes on at its exitNext.
+    const next = cur.type === 'loop' ? cur.attributes?.exitNext : cur.next;
+    cur = typeof next === 'string' ? byId.get(next) : null;
   }
   return out;
+}
+
+// A branch's own chain. In a loop the last step of a branch can run on to the step BEHIND the loop: that one is not in the
+// branch, so the chain ends before it. Returns the steps, that step, and its loop.
+function laneOf(templates, startId) {
+  const chain = scopeChain(new Map(templates.map((t) => [t.id, t])), startId);
+  const own = new Set(chain.map((n) => n.id));
+  const loopOf = new Map(templates.filter((t) => t.type === 'loop' && !own.has(t.id)).map((t) => [t.attributes?.exitNext, t]));
+  const at = chain.findIndex((n) => loopOf.has(n.id));
+  return at === -1 ? { steps: chain, behind: null, loop: null } : { steps: chain.slice(0, at), behind: chain[at], loop: loopOf.get(chain[at].id) };
 }
 
 // The branches a compiled container offers a tail, in `next[]` order. Names come from
@@ -662,13 +738,22 @@ function reScopeTailOntoBranch(templates, branchEntryId, tailId, modified) {
       `insertAfter: branch '${branchEntry.name ?? branchEntryId}' already ends in the container '${last.name ?? last.id}', which is terminal in its scope — `
       + `the following steps cannot chain after it. Attach them to a branch of that inner container instead.`);
   const patch = new Map();
-  const anchorId = last ? last.id : branchEntryId;
-  patch.set(anchorId, { next: tailId });
+  let anchorId = last ? last.id : branchEntryId;
+  if (last?.type === 'loop') {   // the branch ends in a loop: what follows goes behind it, not into its body
+    const end = bodyTailOf(templates, last);
+    patch.set(last.id, { ...(end ? {} : { next: tailId }), attributes: { ...last.attributes, exitNext: tailId } });
+    if (end && !Array.isArray(end.next)) { anchorId = end.id; patch.set(end.id, { next: tailId }); }
+    modified.add(last.id);
+  } else patch.set(anchorId, { next: tailId });
   modified.add(anchorId);
   let order = existing.length;
-  scopeChain(byId, tailId).forEach((n, i) => {
-    const p = { ...(patch.get(n.id) ?? {}), parent: branchEntryId, order: order++ };
+  // From the end of a loop around this branch on, the steps are behind that loop: they are linked here, and keep their scope.
+  const chain = scopeChain(byId, tailId);
+  const from = laneOf(templates, tailId).steps.length;
+  chain.forEach((n, i) => {
+    const p = { ...(patch.get(n.id) ?? {}), ...(i < from ? { parent: branchEntryId, order: order++ } : {}) };
     if (i === 0) p.parentKey = anchorId;
+    if (!Object.keys(p).length) return;
     patch.set(n.id, p);
     modified.add(n.id);
   });
@@ -699,17 +784,46 @@ function spliceSubgraph(templates, sub, anchorId, position, prepend = false) {
 // the anchor onto the container's `attachTailTo` branch.
 export function insertSubgraphAfter(templates, sub, afterId, attachTailTo) {
   const anchor = requireStep(templates, afterId, 'insertAfter');
+  if (anchor.type === 'loop') return insertSubgraphAfterLoop(templates, sub, anchor, attachTailTo);
   if (Array.isArray(anchor.next))
     throw new Error(`insertAfter: '${anchor.name ?? afterId}' is a container — it is terminal in its scope. Use appendToBranch with one of its branch ids instead.`);
+  return spliceAt(templates, sub, anchor, attachTailTo, scopeOf(anchor));
+}
+
+// The container takes the place right behind `anchor`, in the scope `parent`; what stood there goes onto one of its branches.
+function spliceAt(templates, sub, anchor, attachTailTo, parent) {
   const tailId = typeof anchor.next === 'string' ? anchor.next : null;
-  const { out, entry, created } = spliceSubgraph(templates, sub, afterId, {
-    parentKey: afterId, order: (anchor.order ?? 0) + 1, parent: anchor.parent ?? null,
+  const { out, entry, created } = spliceSubgraph(templates, sub, anchor.id, {
+    parentKey: anchor.id, order: (anchor.order ?? 0) + 1, parent,
   });
-  const modified = new Set([afterId]);
+  const modified = new Set([anchor.id]);
   const templatesOut = tailId
     ? reScopeTailOntoBranch(out, resolveBranchTarget(entry, out, attachTailTo, 'insertAfter').id, tailId, modified)
     : out;
   return { templates: templatesOut, diff: { createdSteps: created, modifiedSteps: [...modified], deletedSteps: [] } };
+}
+
+// A container AFTER a loop: the loop's exitNext names it, and the old continuation goes onto one of its branches. A loop's
+// `next` is its body, so splicing there would put the container into the loop and the body under one of its branches (bl-1568).
+function insertSubgraphAfterLoop(templates, sub, loop, attachTailTo) {
+  const cont = exitOf(templates, loop);
+  const last = bodyTailOf(templates, loop);
+  const tail = last ? handsOver(templates, loop) : null;   // see insertAfter: a body can end in a container
+  const { out, entry, created } = spliceSubgraph(templates, sub, last ? tail?.id ?? null : loop.id, {
+    parentKey: tail?.id ?? loop.id, order: (loop.order ?? 0) + 1, parent: loop.parent ?? null,
+  });
+  const linked = out.map((t) => (t.id === loop.id ? { ...t, attributes: { ...t.attributes, exitNext: entry.id } } : t));
+  const modified = new Set([loop.id, ...(tail ? [tail.id] : [])]);
+  const templatesOut = cont ? reScopeTailOntoBranch(linked, resolveBranchTarget(entry, linked, attachTailTo, 'insertAfter').id, cont, modified) : linked;
+  return { templates: templatesOut, diff: { createdSteps: created, modifiedSteps: [...modified], deletedSteps: [] } };
+}
+
+// A container at the END of a loop's body. It is terminal there, so the continuation hangs off the loop again (exitNext).
+function appendSubgraphToLoopBody(templates, loop, sub) {
+  const cont = exitOf(templates, loop);
+  const tail = openBodyTail(templates, loop);
+  const { out, created } = spliceSubgraph(templates, sub, tail?.id ?? loop.id, { parentKey: tail?.id ?? loop.id, order: 0, parent: loop.id });
+  return { templates: out.map((t) => (t.id === cont ? { ...t, parentKey: loop.id } : t)), diff: { createdSteps: created, modifiedSteps: [tail?.id ?? loop.id, ...(cont ? [cont] : [])], deletedSteps: [] } };
 }
 
 // Append a CONTAINER subgraph to the end of the root chain. Nothing follows the root
@@ -717,7 +831,8 @@ export function insertSubgraphAfter(templates, sub, afterId, attachTailTo) {
 export function appendSubgraph(templates, sub) {
   const tail = rootTail(templates);
   if (tail && Array.isArray(tail.next))
-    throw new Error(`appendStep: the workflow's last step '${tail.name ?? tail.id}' is a container and is terminal in its scope. Use appendToBranch with one of its branch ids instead.`);
+    throw new Error(terminalAtTheEnd(templates, tail));
+  if (tail?.type === 'loop') return insertSubgraphAfterLoop(templates, sub, tail);
   const { out, created } = spliceSubgraph(templates, sub, tail?.id ?? null, {
     parentKey: tail ? tail.id : null, order: tail ? (tail.order ?? 0) + 1 : 0, parent: null,
   });
@@ -728,16 +843,26 @@ export function appendSubgraph(templates, sub) {
 // scope's tail, so there is no tail to re-scope.
 export function appendSubgraphToBranch(templates, branchEntryId, sub) {
   const branchEntry = requireStep(templates, branchEntryId, 'appendToBranch');
-  const byId = new Map(templates.map((t) => [t.id, t]));
-  const existing = scopeChain(byId, typeof branchEntry.next === 'string' ? branchEntry.next : null);
+  if (branchEntry.type === 'loop') return appendSubgraphToLoopBody(templates, branchEntry, sub);
+  if (!isLeg(branchEntry)) {
+    const name = `'${branchEntry.name ?? branchEntryId}'`;
+    throw new Error(Array.isArray(branchEntry.next)
+      ? `appendToBranch: ${name} is the container, not a branch of it. Use {containerId: '${branchEntryId}', branch: '<name>'} (branches: ${branchTargets(branchEntry, templates).map((t) => `'${t.name}'`).join(', ')}).`
+      : `appendToBranch: ${name} is a step, not a branch. To put a step after it use insertAfter {afterId: '${branchEntryId}'}.`);
+  }
+  const { steps: existing, behind, loop } = laneOf(templates, typeof branchEntry.next === 'string' ? branchEntry.next : null);
   const last = existing[existing.length - 1] ?? null;
   if (last && Array.isArray(last.next))
     throw new Error(`appendToBranch: branch '${branchEntry.name ?? branchEntryId}' already ends in the container '${last.name ?? last.id}', which is terminal in its scope. Append to one of ITS branches instead.`);
+  if (last?.type === 'loop') return insertSubgraphAfterLoop(templates, sub, last);
   const anchorId = last ? last.id : branchEntryId;
-  const { out, created } = spliceSubgraph(templates, sub, anchorId, {
+  const { out, entry, created } = spliceSubgraph(templates, sub, anchorId, {
     parent: branchEntryId, parentKey: anchorId, order: existing.length,
   });
-  return { templates: out, diff: { createdSteps: created, modifiedSteps: [anchorId], deletedSteps: [] } };
+  // What stood behind the loop hangs under the new step now; a container hands over to nothing, so there it hangs off the loop.
+  const runsOn = !Array.isArray(entry.next);
+  const linked = !behind ? out : out.map((t) => (t.id === behind.id ? { ...t, parentKey: runsOn ? entry.id : loop.id } : t.id === entry.id && runsOn ? { ...t, next: behind.id } : t));
+  return { templates: linked, diff: { createdSteps: created, modifiedSteps: [anchorId, ...(behind ? [behind.id] : [])], deletedSteps: [] } };
 }
 
 // ---------------------------------------------------------------------------
@@ -767,6 +892,9 @@ export function inboundOf(templates, id) {
 function rootHead(templates) {
   return templates.find((t) => (t.parentKey === null || t.parentKey === undefined) && t.parent == null) ?? null;
 }
+
+// The step after a loop hangs under the last body step, and before it is still a place AFTER the loop: between the two.
+const loopThatEndsAt = (templates, id) => templates.find((t) => t.type === 'loop' && exitOf(templates, t) === id) ?? null;
 
 function refuseBranchEntry(entry, beforeId, opLabel) {
   throw new Error(
@@ -803,6 +931,16 @@ export function insertBefore(templates, newStep, beforeId) {
   const target = requireStep(templates, beforeId, 'insertBefore');
   const { pred, viaBranchArray } = inboundOf(templates, beforeId);
   if (viaBranchArray) refuseBranchEntry(target, beforeId, 'insertBefore');
+  const ends = loopThatEndsAt(templates, beforeId);
+  if (ends) return insertAfter(templates, newStep, ends.id);
+  if (pred?.type === 'loop') {
+    // X is the loop's first body step, so the new step is the new first one. insertAfter(loop) is the place AFTER the loop.
+    if (newStep.type === 'loop' || newStep.kind === 'loop')
+      throw new Error(`insertBefore: a loop cannot sit inside a loop body — '${target.name ?? beforeId}' is in a loop, and GHL refuses a nested loop (loop_unsupported_action_error).`);
+    const step = { ...newStep, next: beforeId, parentKey: pred.id, parent: pred.id, parentContainerId: pred.id, order: 0 };
+    const out = templates.map((t) => (t.id === pred.id ? { ...t, next: step.id } : t.id === beforeId ? { ...t, parentKey: step.id } : t));
+    return { templates: [...out, step], diff: { createdSteps: [step.id], modifiedSteps: [pred.id, beforeId], deletedSteps: [] } };
+  }
   if (pred) {
     // A step inserted before X belongs to X's scope. insertAfter takes the PREDECESSOR's scope, and before a lane's first
     // step the predecessor is the lane's transition, whose parent is the container (bl-400).
@@ -823,6 +961,9 @@ export function insertSubgraphBefore(templates, sub, beforeId, attachTailTo) {
   const target = requireStep(templates, beforeId, 'insertSubgraphBefore');
   const { pred, viaBranchArray } = inboundOf(templates, beforeId);
   if (viaBranchArray) refuseBranchEntry(target, beforeId, 'insertBefore');
+  const ends = loopThatEndsAt(templates, beforeId);
+  if (ends) return insertSubgraphAfter(templates, sub, ends.id, attachTailTo);
+  if (pred?.type === 'loop') return spliceAt(templates, sub, pred, attachTailTo, pred.id);   // the first body step
   if (pred) return insertSubgraphAfter(templates, sub, pred.id, attachTailTo);
   if (target.parent != null)
     throw new Error(`insertBefore: '${target.name ?? beforeId}' has no inbound edge but sits in a branch scope — the graph is malformed; repair it before editing.`);
@@ -843,7 +984,10 @@ export function insertSubgraphBefore(templates, sub, beforeId, attachTailTo) {
 export function moveStep(templates, stepId, afterId) {
   const step = requireStep(templates, stepId, 'moveStep');
   const anchor = requireStep(templates, afterId, 'moveStep');
-  if (stepId === afterId || anchor.next === stepId) return { templates, diff: emptyDiff() };
+  const isThere = anchor.type === 'loop' ? anchor.attributes?.exitNext === stepId : anchor.next === stepId;   // a loop's next is its body
+  // The step after a loop hangs under the last body step already. To move it "after" that step is to move it INTO the loop.
+  const intoLoop = isThere && anchor.type !== 'loop' ? loopThatEndsAt(templates, stepId) : null;
+  if (stepId === afterId || (isThere && !intoLoop)) return { templates, diff: emptyDiff() };
   // Same trap as insertAfter: a container's `next` is its BRANCH ARRAY. Moving a step
   // "after" one would overwrite that array with a scalar id and orphan every branch —
   // silently, since the orphans carry no id in deletedSteps and just ride along in
@@ -852,13 +996,42 @@ export function moveStep(templates, stepId, afterId) {
     throw new Error(`moveStep: '${anchor.name ?? afterId}' is a container — it is terminal in its scope, and moving a step after it would orphan its branches. Move the step into one of its branches instead.`);
   if (Array.isArray(step.next))
     throw new Error(`moveStep: '${step.name ?? stepId}' is a container — moving a whole container subgraph is not supported (its branch children would keep pointing into the old scope). Rebuild it at the new position instead.`);
-  const oldPred = templates.find((t) => t.next === stepId);
+  if (step.type === 'loop')
+    throw new Error(`moveStep: '${step.name ?? stepId}' is a loop — its next is its first body step, so a move would leave its body behind. Move the steps before or after it instead.`);
+  if (intoLoop) {   // the links stay; the loop goes on one step later, and the step takes the scope of the body
+    const cont = typeof step.next === 'string' ? step.next : null;
+    const scope = scopeOf(anchor);
+    const out = templates.map((t) => {
+      if (t.id === intoLoop.id) return { ...t, attributes: { ...t.attributes, exitNext: cont } };
+      if (t.id !== stepId) return t;
+      const { parent, ...rest } = t;
+      return scope != null ? { ...rest, parent: scope } : rest;
+    });
+    return { templates: out, diff: { createdSteps: [], modifiedSteps: [intoLoop.id, stepId], deletedSteps: [] } };
+  }
+  const before = templates.find((t) => t.next === stepId);
+  // A step behind a loop whose body ends in a container: only the loop's exitNext names it.
+  const loopBefore = before ? null : templates.find((t) => t.type === 'loop' && t.attributes?.exitNext === stepId);
+  const oldPred = before ?? loopBefore;
   // The workflow's ENTRY step has no predecessor; moving it would make its old successor the
   // new entry, which must also land at templates[0] (lints/entry-step.mjs). Refused rather than
   // half-done: use insertBefore on the old root to put a new head in front of it instead.
   if (!oldPred)
     throw new Error(`moveStep: '${step.name ?? stepId}' has no predecessor (it is the workflow's entry step) — the entry cannot be moved; put a new head in front of it with insertBefore instead.`);
   const stepOldNext = typeof step.next === 'string' ? step.next : null;
+  if (anchor.type === 'loop') {
+    // After a loop is its continuation, never the head of its body (as insertAfter reads it): take the step out, then insert it.
+    const without = templates.filter((t) => t.id !== stepId).map((t) => {
+      let n = t;
+      if (n.next === stepId) n = { ...n, next: stepOldNext };
+      if (n.id === stepOldNext) n = { ...n, parentKey: oldPred.id };
+      if (n.type === 'loop' && n.attributes?.exitNext === stepId) n = { ...n, attributes: { ...n.attributes, exitNext: stepOldNext } };
+      return n;
+    });
+    const put = insertAfter(without, step, afterId);
+    const at = new Map(put.templates.map((t) => [t.id, t]));
+    return { templates: templates.map((t) => at.get(t.id)), diff: { createdSteps: [], modifiedSteps: [...new Set([oldPred.id, ...(stepOldNext ? [stepOldNext] : []), stepId, ...put.diff.modifiedSteps])], deletedSteps: [] } };
+  }
   const anchorOldNext = typeof anchor.next === 'string' ? anchor.next : null;
   const modified = new Set();
   // Every `next` edge that moves takes its `parentKey` with it — parentKey is the stored
@@ -867,7 +1040,9 @@ export function moveStep(templates, stepId, afterId) {
   // `next` only, so nothing ever committed and the preview looked clean (D-15, D-64: every
   // reorder on the rails was done as deleteStep + insertBefore instead).
   const out = templates.map((t) => {
-    if (t.id === oldPred.id) { modified.add(t.id); t = { ...t, next: stepOldNext }; }
+    if (t.id === oldPred.id && !loopBefore) { modified.add(t.id); t = { ...t, next: stepOldNext }; }
+    // The step after a loop moves away: the loop goes on to the step behind it.
+    if (t.type === 'loop' && t.attributes?.exitNext === stepId) { modified.add(t.id); t = { ...t, attributes: { ...t.attributes, exitNext: stepOldNext } }; }
     if (t.id === afterId) {
       modified.add(t.id);
       t = { ...t, next: stepId };
@@ -878,7 +1053,7 @@ export function moveStep(templates, stepId, afterId) {
     if (t.id === stepId) {
       modified.add(t.id);
       t = { ...t, next: anchorOldNext, parentKey: afterId };
-      if (anchor.parent != null) t.parent = anchor.parent; else delete t.parent;
+      if (scopeOf(anchor) != null) t.parent = scopeOf(anchor); else delete t.parent;
     }
     // the step that used to follow the moved one now follows the moved one's old predecessor
     if (stepOldNext && t.id === stepOldNext && t.id !== afterId) { modified.add(t.id); t = { ...t, parentKey: oldPred.id }; }
@@ -969,19 +1144,16 @@ export function deleteContainer(templates, containerId) {
   const head = requireStep(templates, containerId, 'deleteContainer');
   // w6c-3 (QA probe): a Loop goes with its body only; its continuation is re-attached to the loop's predecessor, not deleted.
   if (head.type === 'loop') return deleteLoopWithBody(templates, head);
-  const byId = new Map(templates.map((t) => [t.id, t]));
-  const remove = new Set([containerId]);
-  const queue = [containerId];
-  while (queue.length) {
-    const cur = byId.get(queue.shift());
-    if (!cur) continue;
-    const nexts = Array.isArray(cur.next) ? cur.next : (typeof cur.next === 'string' ? [cur.next] : []);
-    for (const n of nexts) if (byId.has(n) && !remove.has(n)) { remove.add(n); queue.push(n); }
-    for (const t of templates) if (t.parent === cur.id && !remove.has(t.id)) { remove.add(t.id); queue.push(t.id); }
+  if (!Array.isArray(head.next)) {
+    throw new Error(isLeg(head) ? `deleteContainer: '${head.name ?? containerId}' is a branch, not a container. ${branchHint(templates, head, 'deleteBranch')}`
+      : `deleteContainer: '${head.name ?? containerId}' (${head.type}) is not a container. To delete this one step use deleteStep {stepId: '${containerId}'}.`);
   }
+  const remove = insideOf(templates, containerId);
+  refuseHolders(templates, remove, `deleteContainer: '${head.name ?? containerId}' or a step inside it is`);
   const pred = templates.find((t) => t.next === containerId);
   const out = templates.filter((t) => !remove.has(t.id)).map((t) => (pred && t.id === pred.id ? { ...t, next: null } : t));
-  return { templates: out, diff: { createdSteps: [], modifiedSteps: pred ? [pred.id] : [], deletedSteps: [...remove] } };
+  const mended = mendLoopEnds(out, loopsAround(templates, containerId), remove);
+  return { templates: mended.templates, diff: { createdSteps: [], modifiedSteps: [...new Set([...(pred ? [pred.id] : []), ...mended.changed])], deletedSteps: [...remove] } };
 }
 
 // Dissolve a container, keeping ONE lane (bl-387): the kept branch's steps take the container's place in its scope; the
@@ -999,20 +1171,18 @@ export function dissolveContainer(templates, containerId, keep) {
   if (hits.length > 1) throw new Error(`dissolveContainer: '${keep}' matches ${hits.length} branches — pass the branch id (${hits.map((h) => h.id).join(', ')})`);
   const byId = new Map(templates.map((t) => [t.id, t]));
   const entry = byId.get(hits[0].id);
-  const laneFirst = typeof entry?.next === 'string' && byId.has(entry.next) ? entry.next : null;
-  const kept = laneFirst ? subtreeIds(templates, laneFirst) : new Set();
-  const all = new Set(deleteContainer(templates, containerId).diff.deletedSteps);
+  const all = insideOf(templates, containerId);
+  const kept = insideOf(templates, hits[0].id);
+  kept.delete(hits[0].id);
+  const laneFirst = typeof entry?.next === 'string' && kept.has(entry.next) ? entry.next : null;
   const remove = new Set([...all].filter((id) => !kept.has(id)));
-  const holders = templates.filter((t) => !remove.has(t.id) && stepRefsOf(t).some((r) => remove.has(r.id)));
-  if (holders.length)
-    throw new Error(`dissolveContainer: steps being removed are still referenced by ${holders.map((h) => `'${h.name ?? h.id}' (${h.type})`).join(', ')} — `
-      + 'repoint or delete the referencing step(s) first (GHL would render a broken link and report 0 errors).');
+  refuseHolders(templates, remove, 'dissolveContainer: steps being removed are');
   const pred = templates.find((t) => t.next === containerId);
   const modified = new Set(pred ? [pred.id] : []);
   const out = templates.filter((t) => !remove.has(t.id)).map((t) => {
     let n = t;
     if (pred && n.id === pred.id) n = { ...n, next: laneFirst };
-    if (n.parent === entry.id) {
+    if (n.parent === entry.id && kept.has(n.id)) {
       const { parent, ...rest } = n;
       n = container.parent != null ? { ...rest, parent: container.parent } : rest;
       modified.add(n.id);
@@ -1025,22 +1195,8 @@ export function dissolveContainer(templates, containerId, keep) {
     const i = out.findIndex((t) => t.id === laneFirst);
     if (i > 0) out.unshift(...out.splice(i, 1));
   }
-  return { templates: out, diff: { createdSteps: [], modifiedSteps: [...modified], deletedSteps: [...remove] } };
-}
-
-// Every step under `rootId` (its `next` chain, nested containers, their branches), rootId included.
-function subtreeIds(templates, rootId) {
-  const byId = new Map(templates.map((t) => [t.id, t]));
-  const out = new Set([rootId]);
-  const queue = [rootId];
-  while (queue.length) {
-    const cur = byId.get(queue.shift());
-    if (!cur) continue;
-    const nexts = Array.isArray(cur.next) ? cur.next : (typeof cur.next === 'string' ? [cur.next] : []);
-    for (const n of nexts) if (byId.has(n) && !out.has(n)) { out.add(n); queue.push(n); }
-    for (const t of templates) if (t.parent === cur.id && !out.has(t.id)) { out.add(t.id); queue.push(t.id); }
-  }
-  return out;
+  const mended = mendLoopEnds(out, loopsAround(templates, containerId), remove);
+  return { templates: mended.templates, diff: { createdSteps: [], modifiedSteps: [...new Set([...modified, ...mended.changed])], deletedSteps: [...remove] } };
 }
 
 // Delete ONE branch of a container, and everything under it. The builder's own "delete branch"
@@ -1079,20 +1235,20 @@ export function deleteBranch(templates, containerId, branch) {
     const customs = rbs.filter((b) => (b.branchType ?? 'custom') === 'custom');
     const target = rbs.find((b) => b.id === hit.id);
     if ((target?.branchType ?? 'custom') === 'custom' && customs.length <= 1)
-      throw new Error(`deleteBranch: '${hit.name}' is the only custom branch of '${container.name ?? containerId}' — a router keeps at least one custom branch; delete the router (deleteContainer) instead.`);
+      throw new Error(`deleteBranch: '${hit.name}' is the only custom branch of '${container.name ?? containerId}' — a router keeps at least one custom branch. deleteStep takes single steps out of the branch. deleteContainer takes the router with every branch and step in it: ask the user before you use it.`);
   }
 
   let containerPatch;
   if (container.nodeType === 'condition-node') {
     if (entry?.nodeType === 'branch-no' || entry?.attributes?.else === true)
-      throw new Error(`deleteBranch: '${hit.name}' is the None (else) branch of '${container.name ?? containerId}' — every if/else keeps one. Delete its STEPS instead (deleteStep), or the whole container (deleteContainer).`);
+      throw new Error(`deleteBranch: '${hit.name}' is the None (else) branch of '${container.name ?? containerId}' — every if/else keeps one. deleteStep takes its steps out one by one. deleteContainer takes the whole if/else with every branch and step in it: ask the user before you use it.`);
     const conditioned = (container.attributes?.branches ?? []);
     if (conditioned.length <= 1)
-      throw new Error(`deleteBranch: '${hit.name}' is the LAST conditioned branch of '${container.name ?? containerId}' — without it the if/else routes nothing. Use deleteContainer to remove the whole if/else.`);
+      throw new Error(`deleteBranch: '${hit.name}' is the LAST conditioned branch of '${container.name ?? containerId}' — without it the if/else routes nothing. dissolveContainer {containerId: '${containerId}', keep: '<branch>'} removes the if/else and keeps the steps of the branch you name (branches: ${list()}). deleteContainer takes every branch and step in it: ask the user before you use it.`);
     containerPatch = { next: container.next.filter((id) => id !== hit.id),
       attributes: { ...container.attributes, branches: conditioned.filter((b) => b.id !== hit.id) } };
   } else if (container.type === 'workflow_split') {
-    throw new Error(`deleteBranch: '${container.name ?? containerId}' is a split — removing a path means re-balancing the remaining weights to 100 in the same write, which this op does not decide for you. Rebuild the split, or delete the container.`);
+    throw new Error(`deleteBranch: '${container.name ?? containerId}' is a split — removing a path means re-balancing the remaining weights to 100 in the same write, which this op does not decide for you. Set the weights in the HighLevel builder, or ask the user whether the whole split may go (deleteContainer takes every path and step in it).`);
   } else {
     const row = (container.attributes?.transitions ?? []).find((x) => x.id === hit.id);
     if (!row || row.conditionType !== 'user-defined')
@@ -1101,7 +1257,8 @@ export function deleteBranch(templates, containerId, branch) {
       attributes: { ...container.attributes, transitions: container.attributes.transitions.filter((x) => x.id !== hit.id) } };
   }
 
-  const remove = subtreeIds(templates, hit.id);
+  const remove = insideOf(templates, hit.id);
+  refuseHolders(templates, remove, `deleteBranch: a step in '${hit.name}' is`);
   const remaining = containerPatch.next;
   const modified = [containerId];
   const out = templates.filter((t) => !remove.has(t.id)).map((t) => {
@@ -1115,7 +1272,8 @@ export function deleteBranch(templates, containerId, branch) {
     }
     return t;
   });
-  return { templates: out, diff: { createdSteps: [], modifiedSteps: modified, deletedSteps: [...remove] } };
+  const mended = mendLoopEnds(out, loopsAround(templates, containerId), remove);
+  return { templates: mended.templates, diff: { createdSteps: [], modifiedSteps: [...new Set([...modified, ...mended.changed])], deletedSteps: [...remove] } };
 }
 
 // The opportunity-association invariant on the EDIT path (compile()'s
@@ -1251,7 +1409,7 @@ export function editCommitBody(fresh, newTemplates, diff, uid, opts = {}) {
       continue;
     }
     const path = stepPathOf(newTemplates, L.id);
-    const e = new IRError('loop-body-empty', `loop-body-empty: the Loop '${path}' has no actions inside it (GHL's validator refuses this on save). Add a step to its body or delete the loop.`);
+    const e = new IRError('loop-body-empty', `loop-body-empty: the Loop '${path}' has no actions inside it (GHL's validator refuses this on save). Add a step to its body: {"op":"appendToBranch","branchEntryId":"${L.id}","step":{…}}. If the loop has no use any more, ask the user if it may go (deleteStep on the loop; the steps after it stay).`);
     e.path = path;
     throw e;
   }
