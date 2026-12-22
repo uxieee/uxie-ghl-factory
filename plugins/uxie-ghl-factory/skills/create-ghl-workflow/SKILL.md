@@ -1,11 +1,26 @@
 ---
 name: create-ghl-workflow
-description: Use when programmatically creating, building, or publishing a GoHighLevel / HighLevel workflow, or adding triggers/actions/steps to one, via the internal builder API — e.g. "create a GHL workflow", "add a webhook/email step via API", "build a HighLevel automation programmatically", or when a workflow step created via API saves but won't open in the builder. Write counterpart to get-ghl-workflow-json (read-only). Draft-first; publish when the approved plan says the workflow goes live (no separate yes).
+description: "Build, edit or publish a GoHighLevel workflow (automation): add or change triggers, steps, waits and branches. Also when a step saves but will not open in the builder. Draft first."
 ---
 
 # Create GHL Workflow (internal builder API + compiler engine)
 
 > **MCP routing:** If the `uxie-ghl-internal-mcp` server is registered in this session, prefer its `build_workflow` / `edit_workflow` / `publish_workflow` tools over running this skill's scripts directly — the tools wrap this same engine behind confirmation gates and round-trip verification. Fall back to this skill's own scripts when the server is not registered.
+
+## Two things to know before you plan or edit
+
+Both go wrong without an error. Tell the user when one applies to the request.
+
+- 🔴 **An edit to a published workflow is live at once.** There is no draft behind it, and people in the
+  workflow get the change too. To prepare it in private, run `duplicate_workflow` and edit the copy (a draft, triggers inactive).
+  Once approved, make the same edit in the original. If both are published, both fire on the same trigger.
+  People at a wait stay there and run what you add after it (measured with `edit_workflow`; a builder edit was not); if you
+  delete that wait, they are removed. Read `get_contacts_at_step` first, and keep the step they stand on.
+- 🔴 **A blank number counts as 0 in an If/Else** (inferred: one client run). `== 0` then also takes everyone who has no value.
+  Require `has_value` in the same branch, or branch on it first, and run one TEST contact with the field blank. Do not compare
+  a step result that can be blank (`math_operation`): its answers fit no number.
+
+## What this skill does
 
 Build HighLevel workflows by compiling a natural-language intent into an **IR**
 (a nested tree of named nodes) and letting the engine emit + POST the exact
@@ -181,7 +196,8 @@ Public only: server-side publish gate; logs/aggregate that refuses to truncate.
    the default `plugins/.playwright-mcp/tok.txt`. JWT ~1 hr, so it WILL expire mid-run: on 401,
    re-capture it YOURSELF (invoke `uxie-ghl-factory:internal-connect`) and resume where you left
    off. Do not ask first. One re-capture per failure — never retry-loop.
-3. **Draft-first, then publish as the plan says** (repo owner, 2026-11-18). Everything builds as `draft`. If the approved plan
+3. **Draft-first, then publish as the plan says** (repo owner, 2026-11-18). Every new build is a `draft`; an edit of a published
+   workflow is not (see the top). If the approved plan
    (the blueprint the user signed off, or the user's own request) says the workflow goes live, publish it: that approval IS the
    confirmation, so do not stop to ask again, in a plain session or in an orchestrated build. If the plan does not say whether it
    goes live, leave it a draft and say so in the report. After a publish, report what went live: the workflow's name, its trigger,
@@ -270,49 +286,39 @@ adding `cat`/`parent`/`sibling`/`nodeType` yourself. Don't.
 
 ## What the engine does NOT catch — these are yours
 
-The list above is long, which makes this one easy to skim past. Don't: everything below produces a
-workflow that builds clean, verifies clean, and behaves wrongly at runtime.
+Everything below builds clean, verifies clean, and behaves wrongly at runtime.
 
 - **A `DEAD_BRANCH` abort is a question, not an obstacle.** The engine tells you a branch now ends
   at END; only you know whether that is the routing you meant. Do not reflexively pass
   `--ack-dead-branch` — the inverse shipped once and the normal path silently released nothing.
-- **Edit-mode has three unchecked opportunity cases.** `editCommitBody` throws when an edit CREATES
-  an unassociated `internal_update_opportunity`, but it does not catch moving an existing update
-  out of a Found scope, deleting the `internal_create_opportunity` it depends on, or raw template mutation
-  that skips `editCommitBody`. Verify those yourself.
-- **`workflow_id` takes an ID, not a name.** The engine does not resolve it. GHL's asset
-  pre-flight DOES refuse an id that does not exist on the location (`ASSET_WORKFLOW_NOT_FOUND`,
-  live-proven on build, edit and repair 2026-09-02) — but only when the pre-flight actually ran:
-  a fail-open skip (`assetPreflight.skipped`) or `ignoreAssetErrors` lets a wrong id through, and
-  it then publishes clean and silently no-ops at runtime.
-- **Marketplace steps build fine and only RUN if the app is installed** on that location. 282 of the
-  385 step types are marketplace; a build is not a proof it will fire.
-- **`clear_associated_company_fields`: the builder says it skips; it fails.** Its drawer promises
-  "If no company is associated, this action will be skipped". On a contact with no company it
-  FAILS, and a failed step emails every admin by default. Its sibling `update_associated_company`
-  really does skip. Where a company exists, it logs `success` and clears NOTHING, even with the
-  builder's own row (live 2026-09-28, twice). No workflow step has been shown to blank a company
-  field. `update_associated_company` overwrites a field with a new value (proven); an empty value
-  was never run. The engine cannot see any of this: whether a contact has a company
-  is runtime data. The company steps' fields live in `__customInputFields__` rows
-  (`{filterField: "business.<key>", valueField}`), not in `inputs`. Read the card.
-- **`{{form_data.*}}` in an add-notes step renders EMPTY.** On a `form_submission` workflow, `{{form_data.*}}` in an add-notes step rendered empty while `{{contact.*}}` in the same note rendered (two tries, 07:49Z and 08:42Z). The engine warns about `form_data` only when no trigger provides the key, so a clean build does not mean a filled note. Read the rendered note back before you rely on a form answer. The engine warning is tracked as bl-952.
+- **Edit-mode has three unchecked opportunity cases.** `editCommitBody` throws `OPP_UNASSOCIATED` when an edit CREATES an
+  unassociated `internal_update_opportunity` (pass `assumeAssociated: true` only when ALL triggers are opportunity-based). It does
+  not catch moving an existing update out of a Found scope, deleting the `internal_create_opportunity` it depends on, or raw
+  template mutation that skips it. Verify those yourself.
+- **An `add_to_workflow` / `remove_from_workflow` id is only checked when the asset pre-flight ran.** Give `workflow: "<name>"` and the
+  engine finds the id. Pass the id if two workflows share the name. A wrong `workflow_id` is refused (`ASSET_WORKFLOW_NOT_FOUND`), but a skipped pre-flight
+  (`assetPreflight.skipped`) or `ignoreAssetErrors` lets it through: it publishes clean and does nothing.
+- **`clear_associated_company_fields`: the builder says it skips; it fails.** On a contact with no company it FAILS, and a failed
+  step emails every admin by default (`update_associated_company` really does skip). With a company it logs `success` and
+  clears NOTHING (live 2026-09-28, twice). No workflow step has been shown to blank a company field;
+  `update_associated_company` overwrites one with a new value (proven). The company steps' fields live in
+  `__customInputFields__` rows (`{filterField: "business.<key>", valueField}`), not in `inputs`. Read the card.
+- **`{{form_data.*}}` in an add-notes step renders EMPTY** on a `form_submission` workflow, while `{{contact.*}}` in the same note
+  renders. The engine warns only when no trigger provides the key (bl-952), so read the rendered note back before you rely on it.
 - **The from name does not reach the recipient.** `build_workflow` takes a sender address with a `from_name`, and the stored settings read it back. A test send on 2026-11-09 (12:02:05Z) showed `from_email` applied and the name dropped: the delivered From and Reply-To carried the address only. Set the sender name in the GHL UI and check the delivered header before you promise it (backlog bl-959).
 - **Email click tracking skips a link whose href is a contact merge tag.** With
   `trackingOptions.hasTrackingLinks: true`, a literal URL and a `{{custom_values.x}}` href are
-  wrapped in tracking redirects, but `href="{{contact.website}}"` goes out raw. Clicks on it are
-  never recorded, so a "clicked link" condition or trigger cannot see them (live 2026-09-29). Put a
+  tracked, but `href="{{contact.website}}"` goes out raw, so a "clicked link" condition or trigger never sees a click (live 2026-09-29). Put a
   literal or custom-value URL where a click must count.
 - **A `from_email` on a domain the location cannot send from is rewritten, not dropped.** It goes
   out as `local+domain@<the location's sending subdomain>`, with the From NAME kept. The step's log
   shows the address as authored; read the conversation message to see what was sent (live 2026-09-29).
 - **A trigger row or an if/else condition that names a tag must hold it in lower case.** GHL stores every tag lower case, and a
-  mixed-case row NEVER MATCHES (live 2026-09-30: two published `contact_tag` workflows, same tag, only the lower-case row enrolled the
-  contact; two if/else workflows on the same contact, the lower-case condition took Yes and the mixed-case one took Else). The engine
-  lower-cases what it writes; a workflow built earlier, by hand or by API can still carry one. `check_workflow` reports
-  `TRIGGER_TAG_CASE` / `IFELSE_TAG_CASE`, `find_workflows_using {problems:"mixed-case-tag-rows"}` lists them account-wide, and
-  `edit_workflow {op:"replaceTag", oldTag, newTag, allowNoop:true}` fixes one. Add-tag STEPS are NOT affected (GHL lower-cases the value they write,
-  measured: corpus `workflows/30-types/steps/if_else.md`); a mixed-case remove-tag value removed the lower-case stored tag (measured: corpus `workflows/30-types/steps/remove_contact_tag.md`, sniff `live-W32-steptag-result.json`); whether the step lower-cases its value or the match ignores case is NOT measured; the tag rows of trigger types other than `contact_tag` were not fired.
+  mixed-case row NEVER MATCHES (live 2026-09-30, a `contact_tag` trigger and an if/else). The engine lower-cases what it writes; a
+  workflow built earlier, by hand or by API can still carry one. `check_workflow` reports `TRIGGER_TAG_CASE` / `IFELSE_TAG_CASE`,
+  `find_workflows_using {problems:"mixed-case-tag-rows"}` lists them account-wide, and
+  `edit_workflow {op:"replaceTag", oldTag, newTag, allowNoop:true}` fixes one. Add-tag and remove-tag STEPS are not affected (corpus
+  `workflows/30-types/steps/if_else.md`, `remove_contact_tag.md`); the tag rows of other trigger types were not fired.
 - **A `trigger_link` click only fires for a browser-like client.** The tracked short URL answers a `302` to `/r/2/<token>` and the
   second request registers the click, but with `curl`'s own User-Agent neither request enrolled the contact (live 2026-09-30). Link
   scanners and scripted clickers will not trigger it; test with a browser or a browser User-Agent.
@@ -320,13 +326,19 @@ workflow that builds clean, verifies clean, and behaves wrongly at runtime.
 - **`workflow_ai_extract_data` output is `{{workflow_ai_extract_data.N.<fieldName>}}`.**
   `{{workflow_ai_extract_data.N.output.<fieldName>}}` builds clean and renders EMPTY (live
   2026-09-28).
-- **A step type's card, not its example.** An example is one capture, so it pins one value of every
-  discriminator. `describe_step_type` carries the union.
-- **Publishing follows the plan.** Everything builds as `draft`; `--publish` (or `publish_workflow` with `confirm:true`) runs
-  when the approved plan or the user's request says the workflow goes live, with no separate yes. If the plan is silent, it stays
-  a draft. After a publish, report its name, its trigger and each step that sends.
-- `DELETE /workflow/{loc}/{wid}` works — use it to tear down throwaway builds rather than leaving
-  them on the account.
+- **A contact at a wait keeps the end time it got on entry.** A new date in the field or in the step, or a new time zone, does not
+  move it. To move one person, remove the contact from the workflow and add it again with re-entry on; check first which
+  earlier steps would run again. A send window that you add meanwhile still holds the next message.
+- **A dated wait on a blank date does not wait.** It is skipped and the next steps run at once: one run sent ten reminder emails in
+  16 seconds. Check that the date has a value before the first dated wait.
+- **`has_value` on a custom value was true while it was blank:** GHL read the key, not the content. `==` on
+  `{{custom_values.<key>}}` with the braces kept does read the content; `has_value` with the braces is not tested. For a link,
+  run `text_formatter` (`extract_url`) and test its result.
+- **`find_contact` can miss a contact created seconds before** (7 seconds in one run; found a minute later). Put a short wait before
+  the lookup, or look again before the Not Found branch acts.
+- **An update to an invoice ends the runs that its `invoice` trigger started,** also when the client only opens the invoice
+  (measured for an open and a void; other updates inferred). Save the values you need to the contact, then `add_to_workflow`
+  into a second workflow with no trigger, which holds the reminders. Stop that one yourself when the invoice is paid.
 
 ## Red flags — STOP
 
@@ -340,8 +352,6 @@ workflow that builds clean, verifies clean, and behaves wrongly at runtime.
 - Got a 401 → the JWT expired. Re-capture it yourself via `uxie-ghl-factory:internal-connect`
   and resume; this is not a reason to stop or to ask.
 - About to add `update_opportunity` with no opp trigger, no prior `create_opportunity_strict` (a native `create_opportunity` does not bind), and outside a `find_opportunity` Found branch → the engine aborts with `OPP_UNASSOCIATED`; build find-or-create first.
-- Got `DEAD_BRANCH` on a commit → do NOT reflexively pass `--ack-dead-branch`. Read which branch took the existing chain and which one now ends at END, and confirm that is the routing you meant. This guard exists because the inverse shipped once and the normal path silently released nothing.
-- Adding an opportunity step via EDIT-MODE → `editCommitBody` now throws `OPP_UNASSOCIATED` when the edit CREATES an unassociated `internal_update_opportunity`; pass `assumeAssociated: true` only after verifying ALL the workflow's triggers are opportunity-based. Still unchecked: moving an existing update out of a Found scope, deleting the `internal_create_opportunity` it depends on, or raw template mutation that skips `editCommitBody` — verify those yourself.
 
 ## Resources
 

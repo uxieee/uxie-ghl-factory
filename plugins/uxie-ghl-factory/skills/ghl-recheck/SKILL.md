@@ -1,6 +1,6 @@
 ---
 name: ghl-recheck
-description: Re-prove the plugin's tools live on the designated sandbox, record a proof run per tool the suites exercised, and record failures in the backlog. Use when the operator invokes /ghl-recheck or asks to re-check, re-prove or refresh proofs. Records only — never fixes.
+description: "Re-check the plugin's tools live on the test account and refresh their proof records (/ghl-recheck). Records only, never fixes."
 ---
 
 # Re-checking proofs, live

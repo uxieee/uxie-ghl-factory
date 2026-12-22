@@ -1,6 +1,6 @@
 ---
 name: ghl-memberships
-description: Build and operate GoHighLevel Memberships via the internal API — courses, chapters with drip/gating, lessons (text, video, audio, PDF, embed), quizzes with questions, assignments, offers, themes, credentials, enrollment, progress and submissions, plus community groups. Use when the user asks to build a GHL course or membership site, create an onboarding/client portal, add quizzes or assignments, enroll or revoke a member, issue a certificate, collect learner-submitted documents, or read course progress.
+description: "Build a GoHighLevel course, membership site, client portal or community: lessons, quizzes, assignments, offers, certificates, enroll or revoke members, progress."
 ---
 
 # GHL Memberships Builder
@@ -30,6 +30,8 @@ One command produces: course → chapters (order, drip, nesting, gating) → les
 video/audio upload, PDF attachments, external embeds) → quizzes **with questions** → assignments →
 free offer (draft; published only when the spec says `publish: true`) → branded theme → credential template **attached to auto-issue on completion**
 → optional enrollment. Then it verifies every item by read-back and prints a teardown command.
+
+To collect documents from members, use an assignment: the learner uploads the file (`references/course-spec.md`).
 
 Remove: `node scripts/build-course.mjs --delete <productId>`
 ⚠️ **Offers and credential templates do NOT cascade** — delete those separately.

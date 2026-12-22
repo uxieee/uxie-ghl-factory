@@ -1,6 +1,6 @@
 ---
 name: ghl-public-mcp-setup
-description: Set up, scope, or repair the public GoHighLevel MCP server (`@uxieee/ghl-mcp`) — install it in a folder, add sub-accounts with a Private Integration Token, point a folder at one client, or diagnose why a GHL tool can't see an account. Use when the user says "set up GHL here", "add a sub-account", "add a PIT", "connect this client", "why can't I see <client>", "no GHL tools in this folder", or when a GHL call fails with 401/403 or an unknown-location error. Covers both Claude Code and Codex. Public API only (ToS-clean) — the internal rail is /uxie-ghl-factory:internal-connect instead.
+description: "Connect my GoHighLevel: start here. Add a sub-account by token (PIT) for contacts, calendars, messages; point a folder at one client; fix 401, 403 or a client you cannot see."
 ---
 
 # Setting up the public GHL rail
@@ -21,7 +21,12 @@ the work is split, and staying on your side of it is the whole discipline here:
 Never invent a location id, never hand-edit the accounts file, and never report success on
 anything you have not seen GHL confirm.
 
+This rail uses only the documented public API.
+
 ## Always start here
+
+For a first setup and for every symptom: no GHL tools in this folder, a client you cannot see, a 401 or 403, or an
+unknown location.
 
 ```bash
 npx -y @uxieee/ghl-mcp doctor --json

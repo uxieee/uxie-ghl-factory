@@ -1,6 +1,6 @@
 ---
 name: get-ghl-workflow-json
-description: Capture, export, and validate GoHighLevel / HighLevel workflow JSON from the workflow builder's read-only internal endpoints. Use when the user asks to get, download, export, inspect, archive, harvest, or troubleshoot raw workflow JSON/config; workflow trigger JSON; sticky notes; step counts; workflow settings; trigger/action catalogs; or when they provide an app.gohighlevel.com location/workflow URL and want the underlying JSON. Uses browser JWT interception, human-paced throttling, and read-only GET requests only.
+description: "Export, download or inspect a GoHighLevel workflow's raw JSON: triggers, steps, settings, sticky notes. Read only. For what happened to contacts use get-ghl-workflow-logs."
 ---
 
 # Get GHL Workflow JSON

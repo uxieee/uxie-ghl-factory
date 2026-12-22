@@ -1,6 +1,6 @@
 ---
 name: ghl-knowledge-base
-description: "Build and manage GoHighLevel knowledge bases — the content that feeds both Conversation AI and Voice AI. Covers rich-text documents, FAQs, web crawling, files, tables, Google Drive/Sheets and Internal Data (products) sources, plus the trigger conditions that tell an agent WHEN to use each knowledge base. Use when the user says 'add a knowledge base', 'train the bot on this', 'the AI isn't using my KB', 'add FAQs', 'crawl my website', 'upload docs for the agent', or asks why an agent answers from the wrong source. Internal API — six of the nine source types have no public equivalent."
+description: "Train the GoHighLevel chat or voice AI on your content: knowledge bases, FAQs, website crawl, files, tables, Google Drive. Also when the bot answers wrong or from the wrong source."
 ---
 
 # GHL Knowledge Base

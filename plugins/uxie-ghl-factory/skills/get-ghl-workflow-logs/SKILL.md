@@ -1,6 +1,6 @@
 ---
 name: get-ghl-workflow-logs
-description: Read the RUNTIME of a GoHighLevel / HighLevel workflow — its execution logs, enrollment history, and per-step contact counts — from the builder's read-only internal endpoints. Use whenever the user wants to know what a workflow actually DID at runtime rather than how it's configured — for example "why are contacts stuck", "did this workflow actually send the email/SMS", "show me the execution logs", "run history", "enrollment history", "which step is everyone sitting at", "why did this step fail / get skipped", "is this branch dead", "how many contacts went down this path", "who exited early and why", or when they give an app.gohighlevel.com workflow URL and ask what happened to the contacts in it. This is the runtime sibling of get-ghl-workflow-json (which exports the static config). Uses browser JWT interception, human-paced throttling, and read-only GET requests only — never mutates enrollments.
+description: "What happened to contacts in a GoHighLevel workflow: who is stuck or skipped, did its email or SMS send, run logs. Read only. Workflow not working: ghl-workflow-specialist first."
 ---
 
 # Get GHL Workflow Logs

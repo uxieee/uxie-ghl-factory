@@ -1,6 +1,6 @@
 ---
 name: ghl-payments-stores
-description: GoHighLevel payments and store reads and setup — whether an invoice or payment link is in live or test mode, listing payment links, an invoice's public link, invoice and estimate layouts, gift-card sales, and the store's shipping profiles and pickup locations. Use when a task involves taking or testing a payment, checking a checkout link before anyone opens it, sharing an invoice, "are we in test mode", or adding, renaming or deleting a shipping profile or pickup location.
+description: "Is a GoHighLevel invoice, payment link or checkout in test or live mode? Payment links, invoice links and layouts, gift cards, store shipping profiles, pickup locations."
 ---
 
 # Payments and stores

@@ -1,13 +1,14 @@
 ---
 name: ghl-reverse-engineering
-description: "Map a GoHighLevel internal surface exhaustively — enumerate every screen, panel, control and save path a feature has, capture the real request behind each one, prove what each field does by differential, and write the result into the corpus. Use when the user wants to understand how a GHL feature works under the hood, extend an engine to an object the public API can't reach, re-sweep a surface that already has partial coverage, or asks to reverse-engineer / sniff / capture / trace anything internal. GHL permits inspecting your own account's traffic. This is a MAPPING skill, not a lookup: it finishes when the surface is exhausted, not when the first endpoint is found."
+description: "Map how a GoHighLevel feature works inside: capture every screen, request and save path, prove each field, write it up. For 'sniff', 'reverse-engineer', 'what API call does it make'."
 ---
 
 # GHL Reverse-Engineering
 
 Capture and document GoHighLevel's **internal** APIs — the `backend.leadconnectorhq.com` /
 `services.leadconnectorhq.com` endpoints the app's own UI calls — so agents can automate
-configuration the public API cannot reach.
+configuration the public API cannot reach. GoHighLevel permits inspecting your own account's traffic. Use this also to
+sweep again a surface that has only partial coverage.
 
 ## The stance
 

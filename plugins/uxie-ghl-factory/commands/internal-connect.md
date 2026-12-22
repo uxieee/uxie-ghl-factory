@@ -1,5 +1,5 @@
 ---
-description: Connect, bind and audit the uxie-ghl-internal-mcp server FOR THE CURRENT PROJECT — three modes over one registration. `connect` registers a project-scoped server (its own account token per folder), the agent opens Playwright, you log into GHL, the agent captures the token, then discovers the agency's sub-accounts and proposes which this folder may touch. `bind` re-checks and fixes that binding on a folder already registered. `audit` sweeps every registration read-only. Also the re-authorize path on TOKEN_EXPIRED.
+description: "Sign in to GoHighLevel by browser: needed to build workflows, funnels, courses and AI agents, with or without the public server. Choose or audit its sub-accounts. Also on TOKEN_EXPIRED."
 ---
 
 # /uxie-ghl-factory:internal-connect

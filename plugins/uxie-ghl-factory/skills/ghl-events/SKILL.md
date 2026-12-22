@@ -1,6 +1,6 @@
 ---
 name: ghl-events
-description: "Build and operate GoHighLevel Events — create ticketed or RSVP events, add tickets, add-ons, schedule sessions and speakers, configure the event page's branding and check-in, publish, and read attendees. Use when the user says 'create an event', 'set up ticketing', 'sell tickets', 'add a session or speaker', 'my event page', 'RSVP', 'attendee list', 'check people in', or names a GHL event. Internal API — the public rail has no events surface at all."
+description: "Create or run a GoHighLevel event or workshop: sell tickets, RSVP, add-ons, sessions, speakers, event page, attendee list, check-in."
 ---
 
 # GHL Events
@@ -43,8 +43,11 @@ Every `/events-management/*` route is in the endpoint catalogue — `search_endp
 `describe_endpoint` for the exact call. The corpus page
 `events/20-api/events-management-api.md` carries the field tables and every 422 observed.
 
-Three worth naming here because they are where the surface hides things:
+Worth naming here because they are where the surface hides things:
 
+- **Add-ons and speakers** have their own routes: `GET`/`POST /events-management/add-ons/{eventId}` and
+  `/events-management/speakers/{eventId}`. The speaker body carries the `eventId` too; `POST /events-management/speakers`
+  without it in the path is an unknown route.
 - **The events list table** is `POST /events-management/event/list` (backend host, `raw_request`) with
   `{locationId, limit, skip}`. It answers **201** with the event rows (name, status, eventState, type, dates, location,
   registrations, revenue among the keys) and pagination. It is a read sent as a POST. Proven live 2026-11-28.
