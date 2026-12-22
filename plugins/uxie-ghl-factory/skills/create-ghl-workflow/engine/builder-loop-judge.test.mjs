@@ -55,6 +55,14 @@ function broken(T) {
   return seen.size !== T.length || new Set(all).size !== all.length || T.some((t) => ['if_else', 'router'].includes(t.type) && !isLeg(t) && !Array.isArray(t.next));
 }
 
+/** HighLevel refuses a save where next and parentKey do not say the same: [a step, the step it stands under, which way it fails]. */
+function badLinks(T) {
+  const byId = new Map(T.map((t) => [t.id, t]));
+  const down = T.flatMap((t) => nextOf(t).filter((n) => byId.has(n) && byId.get(n).parentKey !== t.id).map((n) => [n, t.id, 'runs to it, and it names another step before it']));
+  const up = T.filter((t) => byId.has(t.parentKey) && !nextOf(byId.get(t.parentKey)).includes(t.id)).map((t) => [t.id, t.parentKey, 'is named as the step before it, and does not run to it']);
+  return [...down, ...up];
+}
+
 // ── random workflows ──
 function generator(seed) {
   let x = seed | 0; const rnd = () => { x = (x + 0x6d2b79f5) | 0; let t = Math.imul(x ^ (x >>> 15), 1 | x); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };   // mulberry32: it does not repeat
@@ -140,12 +148,12 @@ function judge(reference, T, B, op, k) {
     if (was !== now && !(now && !B.byId.has(now)) && (!was || A.byId.has(was))) wrong.push(`moves ${t.name} from ${nm(was)} to ${nm(now)}`);
   }
   if (r.templates.length && broken(r.templates)) wrong.push('cuts a step off, or leaves a container without its branches');
-  // HighLevel refuses a save where next and parentKey do not say the same.
-  const before = new Map(T.map((t) => [t.id, t]));
-  for (const t of r.templates) for (const n of nextOf(t)) {
-    const child = A.byId.get(n);
-    const asItWas = nextOf(before.get(t.id)).includes(n) && before.get(n)?.parentKey === child?.parentKey;
-    if (child && child.parentKey !== t.id && !asItWas) wrong.push(`${t.name} runs to ${child.name}, which names another step before it`);
+  const before = new Set(badLinks(T).map(String));
+  for (const bad of badLinks(r.templates)) if (!before.has(String(bad))) wrong.push(`${A.byId.get(bad[0]).name}: ${A.byId.get(bad[1]).name} ${bad[2]}`);
+  // A loop goes on from one step of its body.
+  for (const loop of r.templates.filter((t) => t.type === 'loop')) {
+    const ways = r.templates.filter((t) => A.loopOf(t.id) === loop.id && nextOf(t).some((n) => A.loopOf(n) !== loop.id));
+    if (ways.length > 1) wrong.push(`the loop goes on from ${ways.length} steps`);
   }
   if (op.step && !r.templates.some((t) => t.name === 'NEW')) wrong.push('the new step is not there');
   // Where the new or moved step stands, with everything that came with it.
@@ -174,6 +182,7 @@ test('every op on random workflows with loops: HighLevel reads the result as it 
   const count = { documents: 0, unclear: 0, broken: 0, ops: 0, refused: 0, told: 0 }; const faults = new Map(), why = new Map(); let k = 0;
   for (const T of stored ?? documents(SIZE, Number(process.env.BUILDER_JUDGE_SEED ?? 11))) {
     if (broken(T)) { count.broken += 1; continue; }
+    if (!stored) assert.deepEqual(badLinks(T), [], 'a workflow that the build and the edits made');
     const B = reading(reference, T); count.documents += 1; if (B.unclear) count.unclear += 1;
     for (const op of opsFor(T, count.documents)) {
       k += 1; if (k % every) continue;

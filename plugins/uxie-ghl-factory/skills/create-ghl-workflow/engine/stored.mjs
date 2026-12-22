@@ -139,17 +139,23 @@ export function storedLayerIds(stored) {
 
 /**
  * Materialise the frozen subtrees: each head is linked where its placeholder sat (next / parentKey / parent from
- * the flattener), the rest is copied; with `idMap` (a new workflow) every stored id is renamed.
+ * the flattener), the rest is copied; with `idMap` (a new workflow) every stored id is renamed. `ends` collects the copied
+ * steps that run out of their subtree: to what followed their loop. linkLoopEnds links them.
  */
-export function frozenTemplates(stored, links, idMap) {
+export function frozenTemplates(stored, links, idMap, ends) {
   const out = [];
   for (const link of links) {
     const list = stored?.frozen?.[link.storedId];
     if (!Array.isArray(list) || !list.length) continue;
+    const own = new Set(list.map((t) => t.id));
     list.forEach((t, i) => {
       const c = remapIds(structuredClone(t), idMap);
+      if (i > 0 && typeof t.next === 'string' && !own.has(t.next)) ends?.add(c.id);
       if (i === 0) {
-        if (!Array.isArray(c.next)) { if (link.next == null) delete c.next; else c.next = link.next; }
+        const put = (at, key) => { if (link.next == null) delete at[key]; else at[key] = link.next; };
+        const inside = c.type === 'loop' && c.next && c.next !== c.attributes?.exitNext;   // then its next is its first body step
+        if (!Array.isArray(c.next) && !inside) put(c, 'next');
+        if (c.type === 'loop' && c.attributes) put(c.attributes, 'exitNext');
         if (link.parentKey == null) delete c.parentKey; else c.parentKey = link.parentKey;
         if (link.parent == null) delete c.parent; else c.parent = link.parent;
       }

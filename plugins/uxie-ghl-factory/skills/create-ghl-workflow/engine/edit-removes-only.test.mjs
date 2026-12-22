@@ -478,9 +478,12 @@ test('every advice of these refusals, followed as it stands, repairs the edit; n
     assert.equal(x.code, 'EDIT_LEAVES_BEHIND', x.message); assert.match(x.message, /'N'[^]*Open the workflow in HighLevel[^]*then save/);
     assert.deepEqual(names(run(saved, op).templates).filter((n) => n.startsWith('N')), ['N', 'N/A', 'N/B'], 'after that it stands behind the loop, and stays');
   }
-  const hangs = e(old, { op: 'appendToBranch', containerId: id(old, 'T'), branch: 'T/Yes', step: gate('M', { A: [], B: [] }) });
-  assert.equal(hangs.code, 'EDIT_CUTS_OFF'); assert.match(hangs.message, /Open the workflow in HighLevel/);
-  assert.ok(run(saved, { op: 'appendToBranch', containerId: id(old, 'T'), branch: 'T/Yes', step: gate('M', { A: [], B: [] }) }));
+  // A container at the end of that branch: what HighLevel reads behind the loop hangs under it now, and nothing is cut off (bl-1573).
+  for (const doc of [old, saved]) {
+    const put = run(doc, { op: 'appendToBranch', containerId: id(old, 'T'), branch: 'T/Yes', step: gate('M', { A: [], B: [] }) }).templates;
+    const step = (name) => put.find((t) => t.name === name);
+    assert.deepEqual([step('t1').next, step('M/A').next, step('N').parentKey, step('M').parentContainerId], [step('M').id, step('N').id, step('M/A').id, step('L').id]);
+  }
   // The net itself, and a place that cuts steps off: the same op at another place.
   const wrong = X.map((t) => (t.name === 'top' ? t : t.name === 'p' ? { ...t, parent: id(X, 'T/Yes') } : t));
   assert.equal(e(wrong, { op: 'deleteContainer', containerId: id(X, 'T') }).code, 'EDIT_REMOVES_MORE');
