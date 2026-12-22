@@ -149,7 +149,7 @@ export const WRITE_RULES = {
     writes: [watched({ on: 'PUT /workflow/{loc}/move' }), watched({ on: 'PUT /workflow/{loc}/move-directory/{wid}' })] },
   rename_workflow: { next: (a) => ({ tool: 'list_workflows', args: { ...loc(a), ids: a.renames.map((r) => r.workflowId) } }),
     writes: [changed({ on: 'PUT /workflow/{loc}/rename-workflow/{wid}', again: '/workflow/{loc}/{wid}' })] },
-  copy_workflow_to_location: { next: (a) => ({ tool: 'list_workflows', args: { locationId: a.targetLocationId } }),
+  copy_workflow_to_location: { next: (a) => ({ tool: 'list_workflows', args: { locationId: a.targetLocationId, sort: { field: 'createdAt', direction: 'desc' } } }),
     writes: [watched({ on: 'POST /workflow/{loc}/{wid}/copy-workflow' })] },
   create_custom_field_folder: { next: raw((a) => `/locations/${e(a.locationId)}/customFields/search?documentType=folder&model=${e(a.model ?? 'contact')}&skip=0&limit=1000`),
     writes: [created({ on: 'POST /locations/{loc}/customFields', kind: 'custom-field folder', again: '/locations/{loc}/customFields/search', rows: rowsIn('customFieldFolders'),

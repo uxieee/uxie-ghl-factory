@@ -928,7 +928,7 @@ log.subject('list_workflows');
 // THE LIMIT IS DERIVED FROM THE ACCOUNT, NEVER A CONSTANT. Written as a literal this passed four
 // runs and then failed four in a row — not because GHL changed, but because THIS SUITE had grown
 // the account past it. It creates workflows on every run and tears nothing down by design.
-const probe = await call('list_workflows', { pageSize: 1, maxPages: 1 });
+const probe = await call('list_workflows', { pageSize: 1, maxPages: 1, details: true });
 const total = probe.data?.reportedTotal;
 check(typeof total === 'number' && total > 0, 'list_workflows reports an account total', String(total));
 // A one-page walk of a multi-page account MUST refuse to call itself complete. This is the
@@ -942,7 +942,7 @@ if (total > 1) {
     'and it publishes a NULL roster rather than a partial list', JSON.stringify(probe.data?.workflows)?.slice(0, 40));
 }
 
-const full = await call('list_workflows', { pageSize: 100, maxPages: Math.ceil((total ?? 100) / 100) + 2 });
+const full = await call('list_workflows', { pageSize: 100, maxPages: Math.ceil((total ?? 100) / 100) + 2, details: true });
 // The detail names every page's status: a bare FAIL here cost a run to diagnose (2026-09-19).
 check(full.data?.complete === true, 'given enough budget it exhausts the pages',
   `${full.code ?? ''} ${full.data?.terminalReason ?? ''} pages=${JSON.stringify((full.data?.sourceRoutes ?? []).map((r) => r.status ?? r.failureClass))} pagination=${JSON.stringify(full.data?.pagination)} rateLimit=${JSON.stringify(full.data?.rateLimit)}`);
@@ -951,6 +951,13 @@ check(full.data?.reportedTotal === total,
 const fullRows = full.data?.workflows ?? [];
 check(fullRows.length === full.data?.reportedTotal,
   'it returns EVERY row it reported, which is the whole reason it exists', `${fullRows.length} of ${full.data?.reportedTotal}`);
+
+// bl-1565: the default answer is a short page. It must name the same total, and say so when rows are left out.
+const page = (await call('list_workflows', { maxPages: Math.ceil((total ?? 100) / 100) + 2 })).data ?? {};
+check(page.complete === true && page.total === full.data?.reportedTotal && page.workflows?.length === Math.min(100, page.total) && (page.total > 100) === Boolean(page.nextCursor),
+  'the default answer is one page of 100 with the exact total, and a cursor when rows follow', `rows=${page.workflows?.length} total=${page.total} cursor=${Boolean(page.nextCursor)}`);
+check((page.workflows ?? []).every((w) => w.id && w.name && w.status && !('permissionMeta' in w) && !('version' in w)),
+  'and each row has its id, name and status without the full body', `${JSON.stringify(page).length} characters`);
 
 // AGENT WORKFLOWS ARE IN THE ROSTER (bl-151). Both GHL list routes that LOOK like a census — the
 // bare GET /workflow/{loc} and the public API — silently omit every workflowType:'agent' row. The
@@ -975,7 +982,7 @@ check(fullRows.length === full.data?.reportedTotal,
 // The filters moved onto the walk in the merge, so the reconciled total must be the total FOR
 // THE FILTER — not the account total. A filter that was accepted and ignored would show up
 // here as a published count equal to the unfiltered one.
-const published = await call('list_workflows', { status: 'published', pageSize: 100, maxPages: 20 });
+const published = await call('list_workflows', { status: 'published', pageSize: 100, maxPages: 20, details: true });
 check(published.data?.complete === true, 'a filtered walk also reaches a terminal proof', published.data?.terminalReason);
 check((published.data?.reportedTotal ?? 0) <= total,
   'and its reconciled total is the total FOR THE FILTER, never the account total',
@@ -1016,7 +1023,7 @@ if (ovTotal !== total) {
   // 2026-09-23: the sandbox passed 1,000 workflows (every run leaves its TEST-CONF artefacts, since
   // nothing is deleted), and the fixed 10-page budget went red exactly as predicted above. The
   // budget now comes from the account's own reconciled total, as the full walk's does.
-  const sampleWalk = await call('list_workflows', { pageSize: 100, maxPages: Math.ceil((probe.data?.reportedTotal ?? 1000) / 100) + 2 });
+  const sampleWalk = await call('list_workflows', { pageSize: 100, maxPages: Math.ceil((probe.data?.reportedTotal ?? 1000) / 100) + 2, details: true });
   check(sampleWalk.data?.complete === true && (sampleWalk.data?.workflows ?? []).length > 0,
     'the sample walk completed and yielded workflows to sample',
     `complete=${sampleWalk.data?.complete} rows=${(sampleWalk.data?.workflows ?? []).length} terminalReason=${sampleWalk.data?.terminalReason ?? ''}`

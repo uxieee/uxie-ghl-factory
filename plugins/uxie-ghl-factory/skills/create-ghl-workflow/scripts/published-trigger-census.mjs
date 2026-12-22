@@ -106,7 +106,7 @@ export function judgeTrigger(t, eventSet, convAi = null, runS = null) {
 export const convAiClean = (convAi) => convAi?.ok === true && convAi?.blocks === false;
 export const censusClean = (c) => c?.ok === true && Array.isArray(c?.blockers) && c.blockers.length === 0 && convAiClean(c?.convAi);
 export async function publishedTriggerCensus({ call, gw, LOCATION, eventSet = EVENT_SETS.conversation, pausable = [], convAi = null, runS = null }) {
-  const lw = await call('list_workflows', { status: 'published', pageSize: 100, maxPages: 100 });
+  const lw = await call('list_workflows', { status: 'published', pageSize: 100, maxPages: 100, details: true });
   const rows = lw.data?.workflows;
   if (lw.ok !== true || lw.data?.complete !== true || !Array.isArray(rows)) {
     return { ok: false, reason: `the published list is not a complete read (${lw.code ?? ''} complete=${lw.data?.complete ?? null})`, rows: [], blockers: [], candidates: [], nonTest: [], eventSet: eventSet.name };

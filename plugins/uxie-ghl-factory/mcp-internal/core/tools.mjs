@@ -69,7 +69,7 @@ import { compile } from '../../skills/create-ghl-workflow/engine/compiler.mjs';
 import { alignKeyOrder } from '../../skills/create-ghl-workflow/engine/stored.mjs';
 import { scrubSpecResidual } from './spec-scrub.mjs';
 import { rollupStepCounts, retentionRefusal } from './workflow-step-counts.mjs';
-import { searchWorkflowRoster, SEARCH_KEYS } from './workflow-search.mjs';
+import { searchWorkflowRoster, shortRoster, SEARCH_KEYS } from './workflow-search.mjs';
 import { triggerFromVersion, restoreBody, diffVersion } from './version-restore.mjs';
 import {
   getAiConfigurationBundle,
@@ -4932,10 +4932,10 @@ export const TOOLS = [
     name: 'list_workflows',
     description: describe(
       'list_workflows',
-      'Every workflow in a location, walked to a reconciled terminal proof — proof: external-receipt-required; risk: read. '
-      + 'Optional `status` (published|draft) and `search` filter the walk, and the reconciled total is then the total FOR THAT FILTER. '
-      + 'A failed, contradicted or budget-exhausted walk is complete:false with a coded warning and workflows:null — never an empty or partial list — '
-      + 'so a short answer can never read as a complete one; the rows it did read are under partialWorkflows. Live canary required before Full audit.',
+      // The catalogue text that describe() adds says how `status` and `search` work and what a walk that is not complete gives.
+      'Every workflow in a location, walked to a reconciled terminal proof. Rows are {id, name, status, parentId (the folder)}, 100 per page (`limit`, `cursor`): '
+      + '`total` is exact, and a nextCursor means that more rows follow. details:true gives all the full rows and the record of the walk. '
+      + 'When complete is false, workflows is null and the rows that it did read are under partialWorkflows — proof: external-receipt-required; risk: read.',
     ),
     inputSchema: schema({
       locationId: z.string(),
@@ -4961,6 +4961,7 @@ export const TOOLS = [
       sort: z.object({ field: z.string(), direction: z.string().optional() }).optional().describe('field: name | updatedAt | createdAt; direction asc | desc.'),
       limit: z.number().int().min(1).max(1000).optional(),
       cursor: z.string().optional(),
+      details: z.boolean().default(false),
     }),
     capabilities: [
       // NOTE FOR TASK 5. This row's path template is `{loc}` — the placeholder vocabulary the
@@ -4988,7 +4989,8 @@ export const TOOLS = [
       // Validated BEFORE the gateway is constructed, for the same reason the runtime window
       // is: building one first spends a credential read for a request that was never legal.
       // the walk validates only its own keys; the search keys are applied to its complete result below
-      const config = validateRosterInput(Object.fromEntries(Object.entries(args ?? {}).filter(([k]) => !SEARCH_KEYS.includes(k))));
+      const walkInput = Object.fromEntries(Object.entries(args ?? {}).filter(([k]) => k !== 'details' && !SEARCH_KEYS.includes(k)));
+      const config = validateRosterInput(walkInput);
       if (typeof deps?.makeGw !== 'function') {
         return fail(CODES.ENGINE_ABORT, 'the roster composite was invoked without a gateway factory',
           'Register the tool with { state, makeGw } dependencies before calling it.');
@@ -5005,14 +5007,13 @@ export const TOOLS = [
         circuit: deps.auditCircuit ?? pacing.circuit,
       });
       const searchArgs = Object.fromEntries(SEARCH_KEYS.filter((k) => args?.[k] !== undefined).map((k) => [k, args[k]]));
-      const walkInput = Object.fromEntries(Object.entries(args ?? {}).filter(([k]) => !SEARCH_KEYS.includes(k)));
       const result = await (deps.listWorkflowsComplete ?? listWorkflowsComplete)({ auditGateway, input: walkInput });
-      // No search argument: the walk's result, exactly as before. An incomplete walk stays refused (workflows:null).
-      if (!Object.keys(searchArgs).length || result?.complete !== true || !Array.isArray(result?.workflows)) return ok(result);
-      let found;
-      try { found = searchWorkflowRoster(result.workflows, searchArgs); }
-      catch (e) { return fail(CODES.VALIDATION_FAILED, e.message, 'Fix the named search argument.'); }
-      return ok({ ...result, ...found, search: searchArgs });
+      try {
+        if (args.details !== true) return ok(shortRoster(result, searchArgs));
+        // No search argument: the walk's result as it is. An incomplete walk stays refused (workflows:null).
+        if (!Object.keys(searchArgs).length || result?.complete !== true || !Array.isArray(result?.workflows)) return ok(result);
+        return ok({ ...result, ...searchWorkflowRoster(result.workflows, searchArgs), search: searchArgs });
+      } catch (e) { return fail(CODES.VALIDATION_FAILED, e.message, 'Fix the named search argument.'); }
     }, args),
   },
   {

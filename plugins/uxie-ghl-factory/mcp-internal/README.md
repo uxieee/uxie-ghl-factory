@@ -151,7 +151,7 @@ commit `dist/` — a test rebuilds-and-diffs so a stale bundle can't ship.
 | `export_workflow` | workflow body + triggers + sticky notes |
 | `get_workflow_logs` | executions, per-step counts, enrollment roster; `executionId` = one run's full step trace; every `ai_agent` step's row lists its `threadId` in `agentThreads[]`; `includeAgentTrace: true` (needs `executionId`, refused without it) additionally fetches each thread's full agent trace — opt-in, one run at a time, the trace carries the model's input/output INCLUDING CONTACT DATA |
 | `get_workflow_runtime_window` | one workflow's complete, evidence-qualified runtime window (see **Audit profile**) |
-| `list_workflows` | the whole roster walked to a reconciled terminal proof; optional `status`/`search` filter the walk (see **The receipt-gated composites**) |
+| `list_workflows` | the whole roster walked to a reconciled terminal proof, shown as short rows, 100 per page; `details:true` gives the full rows; optional `status`/`search` filter the walk (see **The receipt-gated composites**) |
 | `get_ai_configuration_bundle` | Conversation AI + Voice AI + Agent Studio discovery and detail (see **Audit profile**) |
 | `get_contacts_at_step` | contacts parked at or processed by one step, paginated to the reported total |
 | `get_workflow_stats` | the builder's Stats view as data: per-step SMS/email aggregates, per-trigger attempted/matched, contacts per step (last 30 days), and `splits[]` — per-path entered counts for every A/B split, not windowed by `days` (`includeSplits:false` skips them) |
@@ -395,6 +395,11 @@ surface. The AI bundle always attempts all three surfaces (Conversation AI, Voic
 Studio), a caller cannot omit one, and it reports per-component
 `{applicable, complete, items, pages, sourceRoutes}`. Neither ever substitutes an empty
 result for a failed read: a failed component is `null` with a coded warning.
+
+The roster tool answers with one page of short rows (`id`, `name`, `status`, `parentId`), the
+exact `total` and a `nextCursor`; `details: true` gives every full row and the record of the
+walk (`sourceRoutes`, `pagination`, `envelopeShape` and the rest). Every page is cut from a
+complete walk, so the total is never an estimate.
 
 For each Conversation AI agent the bundle also reads the **Agent-Deployment routing rows**
 (`GET /agent-deployment/routing-config/configs`, one call per agent, sealed by the same

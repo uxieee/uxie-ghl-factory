@@ -40,7 +40,7 @@ export async function runRenameWorkflowProof({ call, NAME, check, left, log = nu
   // MEASURE: does the route rename an AGENT workflow? ONLY the agent-type flow THIS run built (its exact NAME('flowentry'), orchestrator 2026-11-22):
   // never another run's or lane's TEST-CONF residue, even with a restore.
   subject('list_workflows');
-  const lw = await call('list_workflows', {});
+  const lw = await call('list_workflows', { details: true });
   // Keyed on the workflow id THIS run created (captured when it was built): id AND name AND agent type must all match before any write. No id, no rename.
   const agent = agentWid ? (lw.data?.workflows ?? []).find((w) => (w.id ?? w._id) === agentWid && w.workflowType === 'agent' && w.name === NAME('flowentry')) : null;
   if (!agent) console.log(`  NOTE  the AGENT workflow rename was NOT exercised: ${agentWid ? 'this run\'s own agent-type flow did not read back with its id, name and type' : 'the id of this run\'s agent-type flow is not known'}; nothing was renamed`);

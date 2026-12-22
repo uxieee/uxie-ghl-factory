@@ -50,7 +50,7 @@ test('bad arguments are refused by name: an unknown sort field, a non-date updat
   assert.throws(() => searchWorkflowRoster(rows, { statuses: ['archived'] }), /statuses/);
 });
 
-test('list_workflows declares the search arguments; without them its result shape is unchanged', () => {
+test('list_workflows declares the search arguments', () => {
   const t = TOOLS.find((x) => x.name === 'list_workflows');
   const parsed = t.inputSchema.parse({ locationId: 'L', folderId: 'F1', statuses: ['draft'], sort: { field: 'name', direction: 'asc' }, limit: 10 });
   assert.equal(parsed.folderId, 'F1');
@@ -60,7 +60,7 @@ test('the tool applies the search to a COMPLETE walk, and leaves an incomplete w
   const t = TOOLS.find((x) => x.name === 'list_workflows');
   const deps = (result) => ({ state: {}, makeGw: () => ({ rail: 'jwt', call: async () => ({ ok: true, json: {} }) }), listWorkflowsComplete: async () => result });
   const ok = await t.handler({ locationId: 'L', folderId: 'F1' }, deps({ complete: true, workflows: rows, reportedTotal: 4 }));
-  assert.deepEqual(ok.data.workflows.map((w) => w._id), ['w2', 'w3']);
+  assert.deepEqual(ok.data.workflows.map((w) => w.id), ['w2', 'w3']);
   assert.equal(ok.data.total, 2);
   const bad = await t.handler({ locationId: 'L', folderId: 'F1' }, deps({ complete: false, workflows: null, partialWorkflows: rows }));
   assert.equal(bad.data.workflows, null);

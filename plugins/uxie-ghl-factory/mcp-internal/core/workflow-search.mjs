@@ -59,3 +59,22 @@ export function searchWorkflowRoster(rows, opts = {}) {
   const next = limit && offset + limit < total ? `o${offset + limit}.${fk}` : null;
   return { workflows: page, total, nextCursor: next };
 }
+
+// bl-1565: the default answer. The full rows with the record of the walk were too long for the client in 14 of 61 real calls.
+const SHORT_PAGE = 100;
+
+export function shortRoster(result, search = {}) {
+  const times = [search.updatedAfter !== undefined || search.updatedBefore !== undefined || search.sort?.field === 'updatedAt' ? 'updatedAt' : null,
+    search.sort?.field === 'createdAt' ? 'createdAt' : null].filter(Boolean);
+  const short = (w) => ({ id: w.id ?? w._id ?? null, name: w.name ?? null, status: w.status ?? null, parentId: w.parentId ?? null,
+    ...(w.workflowType ? { workflowType: w.workflowType } : {}), ...Object.fromEntries(times.map((k) => [k, w[k] ?? null])) });
+  if (result?.complete !== true || !Array.isArray(result.workflows)) {
+    const read = Array.isArray(result?.partialWorkflows) ? result.partialWorkflows : null;
+    return { complete: false, workflows: null, reportedTotal: result?.reportedTotal ?? null, terminalReason: result?.terminalReason ?? null, warnings: result?.warnings ?? [],
+      partialCount: read?.length ?? 0, partialWorkflows: read && read.slice(0, SHORT_PAGE).map(short) };
+  }
+  const { workflows, total, nextCursor } = searchWorkflowRoster(result.workflows, { ...search, limit: search.limit ?? SHORT_PAGE });
+  const left = nextCursor ? total - Number(/^o(\d+)/.exec(nextCursor)[1]) : 0;
+  return { complete: true, total, reportedTotal: result.reportedTotal ?? null, nextCursor,
+    ...(left ? { more: `${left} more workflow(s) are not in this answer: call again with the same arguments and this nextCursor as cursor.` } : {}), workflows: workflows.map(short) };
+}
