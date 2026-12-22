@@ -34,6 +34,7 @@ export const SIGNED_STORAGE_URL = /https:\/\/(?:firebasestorage\.googleapis\.com
 
 const decode64 = (s) => Buffer.from(s, 'base64').toString('latin1');
 const printable = (s) => /^[\t\n\r -~]+$/.test(s);
+const APP_PASSWORD = /^[A-Za-z0-9]{4}(?:\s[A-Za-z0-9]{4}){3,5}$/; // Google shows four groups of four, WordPress six
 const hasBoth = (v) => /[A-Za-z]/.test(v) && /\d/.test(v);
 
 /** [what it is, pattern, a further check on the match]. Each pattern has a fixed start, or reads each run of characters
@@ -45,8 +46,8 @@ const SHAPES = [
   }],
   ['a Bearer value', /\bBearer\s{1,40}([A-Za-z0-9._~+/=-]{8,})/gi, (m, glued) => (glued ? looksRandom(m[1]) : m[1].length >= 20 || /\d/.test(m[1]))],
   ['a Basic login', /\bBasic\s{1,40}([A-Za-z0-9+/]{8,}={0,2})/gi, (m) => { const t = decode64(m[1]); return t.includes(':') && printable(t); }],
-  ['a login built with btoa', /(\bBasic\b[^\n;]{0,40}?)?\b(?:btoa|Buffer\.from)\(\s{0,9}(["'`])([\w.@+-]{0,200}):([^"'`\s]{0,300})\2/g,
-    (m) => (m[1] ? m[4].length >= 3 || looksRandom(m[3]) : m[4].length >= 12 && looksRandom(m[4]))],
+  ['a login built with btoa', /(\bBasic\b[^\n;]{0,40}?)?\b(?:btoa|Buffer\.from)\(\s{0,9}(["'`])([\w.@+-]{0,200}):([A-Za-z0-9]{4}(?: [A-Za-z0-9]{4}){3,5}|[^"'`\s]{0,300})\2/g,
+    (m) => APP_PASSWORD.test(m[4]) || (m[1] ? m[4].length >= 3 || looksRandom(m[3]) : m[4].length >= 12 && looksRandom(m[4]))],
   ['a login inside a web address', /\b[a-z][a-z0-9+.-]{1,12}:\/\/[^\s/:@"'`<>]{1,100}:([^\s/@"'`<>]{3,200})@[a-z0-9]/gi, (m) => !/[{}]/.test(m[1])],
   ['a login in a command', /\bcurl\b[^\n]{0,300}?\s(?:-u|--user)[ =]["']?[^\s:"']{1,80}:([^\s"'<]{3,200})/g, (m) => !/^[{$]/.test(m[1])],
   ['a Google AI key', /\b(?:generativelanguage|aiplatform)\.googleapis\.com\/[^\s"'`<>]{0,300}[?&]key=AIza[\w-]{30,}/g],
@@ -90,6 +91,8 @@ const SHAPES = [
   ['a provider key', /(?<![A-Za-z0-9+/])(?:dapi[0-9a-f]{32}|ATBB[A-Za-z0-9]{32}|LTAI[A-Za-z0-9]{20}|EZ[AT]K[A-Za-z0-9]{54}|AKCp[A-Za-z0-9]{60,}|ATATT3[\w=-]{100,}|ABSK[A-Za-z0-9+/]{100,}|sl\.B[\w-]{100,}|AAAA[\w-]{7}:[\w-]{100,})(?![A-Za-z0-9+/])/g],
   ['a Square access key', /(?<![A-Za-z0-9+/])EAAA([\w-]{56,})(?![A-Za-z0-9+/=])/g, (m) => looksRandom(m[1]) && !m[1].includes('AAAA')],
   ['a Meta access key', /(?<![A-Za-z0-9+/])EAA([A-Za-z0-9]{60,})(?![A-Za-z0-9+/=])/g, (m) => looksRandom(m[1]) && !m[1].includes('AAAA')],
+  ['a Meta app key', /(?:(?<![\w|])\d{12,20}|\baccess_token["'\\]{0,3}\s?[=:]\s?["'\\]{0,2}\d{5,20})(?:\||%7C)[\w-]{20,}/gi],
+  ['a Grafana key', /(?<![\w+/-])eyJrIjoi[\w+/-]{20,}/g],
   ['a signed Azure address', /[?&]sig=[^&\s"'`<>]{40,}/g],
   ['a HubSpot key', /(?<![A-Za-z0-9])pat-(?:na|eu|ap)\d-[0-9a-f-]{30,}/g],
 ];
@@ -97,6 +100,26 @@ const SHAPES = [
 // over line breaks: a run that stops at the first + or at the end of the line hides what stands after it.
 const ENCODED_JSON = /(?<![\w+/-])ey[JA][\w+/\n-]{17,}/g;
 const parses = (t) => { try { JSON.parse(t); return true; } catch { return false; } };
+const isJson = (t) => /^\s*[{[]\s*["{[\d]/.test(t) && !/[\0-\x08\x0e-\x1f]/.test(t.slice(0, 2000));
+
+/** The texts in one run of encoded JSON, or null when a part starts as JSON and does not parse: then it is not sure. */
+function openEncoded(run) {
+  const whole = decode64(run.replace(/\n/g, ''));
+  if (parses(whole)) return [whole];
+  const texts = [];
+  for (const part of run.split(/\n(?=ey[JA])/)) { // more than one text, each on its own lines
+    if (part.length < 20) continue;
+    let text = decode64(part.replace(/\n/g, ''));
+    const starts = /^\{\s*"/.test(text) && printable(text.slice(0, 12));
+    if (!starts && !isJson(text)) continue;
+    if (!parses(text)) {
+      const first = decode64(part.split('\n', 1)[0]); // words can follow on the next line
+      if (parses(first)) text = first; else if (starts) return null;
+    }
+    texts.push(text);
+  }
+  return texts;
+}
 const LOGIN_CLAIM = /"(?:alg|exp|iat|sub|aud|iss|jti)"\s{0,9}:/;
 
 function findShape(text, { glued = false } = {}) {
@@ -126,6 +149,8 @@ const NAME = new RegExp(`(${[
   '(?<=[A-Za-z0-9]-)key', // x-functions-key
   'cookies?', 'sess(?:ion)?[-_ ]?id', 'session', '(?<![A-Za-z])sid',
 ].join('|')})(?:(?:s|[-_ ]?(?:id|v?\\d{1,3}|value|val|string|str|live|prod|production|test|dev|staging|default|raw|plain|env|header|hash))(?![A-Za-z0-9]))?`, 'gi');
+// sort-key="…", "cache-key": "…": ordinary names. There the value itself must look random. A request header keeps the full rule.
+const WORD_KEY = /(?:^|-)(?:sort|order|translation|i18n|lang|locale|cache|primary|foreign|partition|shard|row|column|item|list|group|data|index|object|query|field|menu|surrogate)-key$/i;
 const kindOf = (name) => (/^p(?:ass|w)|p(?:ass|w)$/i.test(name) ? 'password'
   : /^(?:cookie|sess(?:ion)?(?![-_ ]?key)|sid)/i.test(name) ? 'session' : 'key');
 
@@ -134,6 +159,8 @@ const withoutPlaceholders = (v) => v.replace(/\{\{\s*[A-Za-z_]\w*\.[\w.]+\s*\}\}
   .replace(/\$\{([^}`]{0,300})\}/g, (_, code) => ` ${(code.match(/"[^"]*"|'[^']*'/g) ?? []).map((t) => t.slice(1, -1)).join(' ')} `);
 const COOKIE_SETTING = /^(?:path|domain|max-age|expires|samesite|secure|httponly|priority|partitioned)\b/i;
 
+const isMixed = (v) => { const runs = v.match(/[A-Z]?[a-z]+|[A-Z]+/g) ?? []; return /^[A-Za-z]{24,}$/.test(v) && v.length / runs.length < 3; };
+
 /** Could this value be a key, given the kind of name beside it? */
 function couldBeKey(value, kind) {
   const text = withoutPlaceholders(value).trim();
@@ -141,9 +168,12 @@ function couldBeKey(value, kind) {
     return text.split(/;\s*/).filter((part) => !COOKIE_SETTING.test(part))
       .some((part) => { const v = part.replace(/^[\w.$-]{1,80}=/, ''); return v.length >= 16 && looksRandom(v); });
   }
+  if (kind === 'password' && APP_PASSWORD.test(text)) return true;
   if (kind === 'password' && text.length >= 6 && !/\s/.test(text)
     && (hasBoth(text) || /^\d+$/.test(text) || (text.length >= 8 && /[A-Za-z].*[!@$%^&*]/.test(text)))) return true;
-  return text.split(/\s+/).map((w) => w.replace(/^[("'[<]+|[)"'\],.;:>]+$/g, '')).some((w) => (w.length >= 20 && hasBoth(w))
+  const words = text.split(/\s+/).map((w) => w.replace(/^[("'[<]+|[)"'\],.;:>]+$/g, ''));
+  if (kind === 'word key') return words.some((w) => (w.length >= 12 && looksRandom(w)) || isMixed(w));
+  return words.some((w) => (w.length >= 20 && hasBoth(w))
     || (w.length >= 12 && looksRandom(w)) || /^[A-Za-z]{24,}$/.test(w) || /^\d{16,}$/.test(w));
 }
 
@@ -154,7 +184,7 @@ function couldBeBareKey(value, kind, nextChar) {
   const path = v.split('.');
   if (path.length > 1 && path.every((p) => /^[A-Za-z_$][\w$]*$/.test(p))) return path.some((p) => p.length >= 20 && looksRandom(p));
   if (kind === 'password' && v.length >= 6 && hasBoth(v) && ((v.match(/\d/g).length >= 3) || /[!@#]/.test(v))) return true;
-  if (kind !== 'session' && v.length >= 20 && hasBoth(v) && /^[\w]+(?:-[\w]+){2,}$/.test(v)) return true; // a pass phrase or a UUID
+  if (kind === 'key' && v.length >= 20 && hasBoth(v) && /^[\w]+(?:-[\w]+){2,}$/.test(v)) return true; // a pass phrase or a UUID
   return v.length >= 16 && looksRandom(v);
 }
 
@@ -273,6 +303,13 @@ const NOT_STRICT = /^(?:cookie|sess|sid|signature|hmac|basic|auth$|key$)/i;
 // gtm_auth is Google Tag Manager's public environment code; data-key names a row, not a header.
 const isOtherName = (name, before) => /gtm_$/i.test(before) || (/^key$/i.test(name) && /^(?:data-|aria-|--)/i.test(before));
 
+/** `kindOf`, and for a name that is only `…-key`: is it a request header, or an ordinary name? */
+function kindAt(text, name, before, start) {
+  if (!/^keys?\b/i.test(name)) return kindOf(name);
+  const isHeader = /^(?:x|ocp)-/i.test(before) || /\bsetRequestHeader\(\s?["'`]$/i.test(text.slice(Math.max(0, start - before.length - 24), start - before.length));
+  return isHeader && !WORD_KEY.test(`${before}key`) ? 'key' : 'word key';
+}
+
 /** The rest of a longer name, up to 40 characters: `my_app_` before `token`. */
 function wordBefore(text, at) {
   let from = at;
@@ -281,8 +318,8 @@ function wordBefore(text, at) {
 }
 
 function namedValueAt(text, name, start, end, inComment) {
-  const kind = kindOf(name);
   const before = wordBefore(text, start);
+  const kind = kindAt(text, name, before, start);
   const whole = before + text.slice(start, end);
   if (isOtherName(name, before)) return false;
   const isKey = (value) => couldBeKey(value, kind) && !isPublic(whole, value)
@@ -345,7 +382,7 @@ function findNamed(text, { quotedOnly = false } = {}) {
       const value = q && valueFrom(text, QUOTED[0].lastIndex, q[1]);
       const before = wordBefore(text, m.index);
       const whole = before + m[0];
-      if (q && !isOtherName(m[1], before) && couldBeKey(value, kindOf(m[1])) && !isPublic(whole, value)) return { what, at: m.index };
+      if (q && !isOtherName(m[1], before) && couldBeKey(value, kindAt(text, m[1], before, m.index)) && !isPublic(whole, value)) return { what, at: m.index };
       continue;
     }
     while (c < comments.length && comments[c][1] < m.index) c += 1;
@@ -353,7 +390,7 @@ function findNamed(text, { quotedOnly = false } = {}) {
   }
   for (const m of text.matchAll(KEY_NAME)) {
     const value = valueFrom(text, m.index + m[0].length, m[3]);
-    if (IN_HEADERS.test(text.slice(Math.max(0, m.index - 450), m.index)) && couldBeKey(value, 'key') && !isPublic(m[2], value)) return { what, at: m.index };
+    if (IN_HEADERS.test(text.slice(Math.max(0, m.index - 450), m.index)) && couldBeKey(value, WORD_KEY.test(m[2]) ? 'word key' : 'key') && !isPublic(m[2], value)) return { what, at: m.index };
     if ((m[1] || MAKER.test(m[2])) && value.length >= 20 && !/\s/.test(value) && looksRandom(value)
       && !isPublic(m[2], value) && !/^pk_(?:live|test)_/.test(value)) return { what, at: m.index };
   }
@@ -417,8 +454,10 @@ const withoutKnownIds = (t) => t.replace(SIGNED_STORAGE_URL, 'https:')
 // What a browser must hold by design. Only the exact value is taken out, so everything beside it is still read.
 const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const WEB3_FORM = /<form\b[^>]{0,1000}\baction=["']https:\/\/api\.web3forms\.com\/submit\/?["'][^>]{0,1000}>[^]{0,20000}?<\/form>/gi;
-const WEB3_KEY = new RegExp(`(<input\\b(?=[^>]{0,500}\\bname=["']access_key["'])[^>]{0,500}?\\bvalue=["'])${UUID}(?=["'])`, 'gi');
-const AI_HOST = /\b(?:generativelanguage|aiplatform)\.googleapis\.com/;
+const WEB3_KEY = new RegExp(`(<input\\b(?=[^>]{0,500}\\bname=["']access_key["'])[^>]{0,500}?\\bvalue=["'])(${UUID})(?=["'])`, 'gi');
+const WEB3_CALL = /\bfetch\(\s{0,9}["'`]https:\/\/api\.web3forms\.com\/submit\/?["'`]/;
+const WEB3_FIELD = new RegExp(`((?<![\\w$-])access_key\\\\?${Q}?\\s{0,9}[:=,]\\s{0,9}\\\\?${Q})(${UUID})(?=\\\\?${Q})`, 'gi');
+const GOOGLE_AI = /\b(?:generativelanguage|aiplatform)\.googleapis\.com|@google\/(?:generative-ai|genai)|GoogleGenerativeAI|GoogleGenAI|\bgemini-/i;
 const FIREBASE_KEY = /((?<![\w$.-])apiKey[\\"']{0,3}\s{0,9}:\s{0,9}\\?["'`])AIza[\w-]{35}(?=\\?["'`])/g;
 const field = (name, value) => new RegExp(`(?<![\\w$.-])${name}[\\\\"']{0,3}\\s{0,9}:\\s{0,9}${value}`);
 const AUTH_DOMAIN = field('authDomain', `\\\\?${Q}[\\w.-]{1,100}\\.firebaseapp\\.com\\\\?${Q}`);
@@ -431,15 +470,20 @@ function withoutPublic(text) {
   let t = text.replace(/(?<![\w-])pk\.(eyJ[\w-]{10,300})\.[\w-]{10,60}(?![\w-])/g, (whole, payload) => {
     try { const p = JSON.parse(decode64(payload)); return typeof p.u === 'string' && /^c[a-z0-9]{8,40}$/.test(p.a) ? '' : whole; } catch { return whole; }
   });
-  // Firebase: the field `apiKey` of a config object. Not on a page that calls Google's AI: there the same key can cost money.
-  if (!AI_HOST.test(text)) t = t.replace(FIREBASE_KEY, (whole, field, at, all) => {
+  // Firebase: the field `apiKey` of a config object. Not on a page that uses Google's AI: there the same key can cost money.
+  if (!GOOGLE_AI.test(text)) t = t.replace(FIREBASE_KEY, (whole, field, at, all) => {
     const before = all.slice(Math.max(0, at - 1500), at);
     const start = before.slice(before.lastIndexOf('{'));
     const rest = all.slice(at, at + 1500);
     const end = rest.indexOf('}');
     return start.startsWith('{') && !start.includes('}') && end !== -1 && isFirebase(start + rest.slice(0, end)) ? field : whole;
   });
-  return t.replace(WEB3_FORM, (form) => form.replace(WEB3_KEY, '$1'));
+  t = t.replace(WEB3_FORM, (form) => form.replace(WEB3_KEY, '$1'));
+  // The same key sent by a script. When the page holds two, it is not clear which one goes there.
+  if (WEB3_CALL.test(t) && new Set([...t.matchAll(WEB3_KEY), ...t.matchAll(WEB3_FIELD)].map((m) => m[2].toLowerCase())).size === 1) {
+    t = t.replace(WEB3_KEY, '$1').replace(WEB3_FIELD, '$1');
+  }
+  return t;
 }
 
 function scan(given, depth) {
@@ -468,17 +512,21 @@ function scan(given, depth) {
     if (hit) return { what: hit.what };
   }
   // Any other encoded text, however the page decodes it.
-  for (const m of [...untangled.matchAll(ENCODED_JSON), ...untangled.matchAll(/["'`](?!ey[JA])([A-Za-z0-9+/_\n-]{20,}={0,2})\n?["'`]/g)]) {
-    let content = decode64((m[1] ?? m[0]).replace(/\n/g, ''));
-    if (!m[1] && /^\{\s*"/.test(content) && printable(content.slice(0, 12)) && !parses(content)) {
-      content = decode64(m[0].split('\n', 1)[0]); // words can follow on the next line
-      if (!parses(content)) return { what: 'encoded login data' };
-    }
-    const isJson = /^\s*[{[]\s*["{[\d]/.test(content) && !/[\0-\x08\x0e-\x1f]/.test(content.slice(0, 2000));
-    if (isJson && LOGIN_CLAIM.test(content.slice(0, 3000))) return { what: 'encoded login data' };
-    const hit = isJson ? scan(content, depth + 1) : printable(content) && findShape(content);
-    if (hit) return { what: hit.what };
+  const opened = [];
+  for (const [run] of untangled.matchAll(ENCODED_JSON)) {
+    const texts = openEncoded(run);
+    if (!texts) return { what: 'encoded login data' };
+    for (const t of texts) opened.push(t);
   }
+  for (const m of untangled.matchAll(/["'`](?!ey[JA])([A-Za-z0-9+/_\n-]{20,}={0,2})\n?["'`]/g)) {
+    const content = decode64(m[1].replace(/\n/g, ''));
+    const hit = !isJson(content) && printable(content) && findShape(content);
+    if (hit) return { what: hit.what };
+    if (isJson(content)) opened.push(content);
+  }
+  if (opened.some((t) => LOGIN_CLAIM.test(t.slice(0, 3000)))) return { what: 'encoded login data' };
+  const inside = opened.length ? scan(opened.join('\n'), depth + 1) : null; // together: a page can hold thousands
+  if (inside) return { what: inside.what };
   return null;
 }
 
