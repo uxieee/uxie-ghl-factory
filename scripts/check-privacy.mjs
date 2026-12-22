@@ -11,8 +11,8 @@
 //
 // Adding a legitimate exception: put it in ALLOW below with a reason.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, existsSync, writeFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, existsSync, writeFileSync, mkdirSync, readdirSync, statSync, lstatSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { tmpdir, homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -249,29 +249,6 @@ for (const h of (process.env.PRIVACY_EXTRA_DENY_HASHES ?? '').split(',').map((s)
   if (/^[0-9a-f]{64}$/.test(h)) NAME_HASHES.add(h);
 }
 
-// The private deny list. A hash above is public and unsalted, so a short name can be guessed from it.
-// New client names therefore go in a file in the private knowledge repo (fill it with knowledge's scripts/private-deny.mjs),
-// and this gate reads it when knowledge/ sits beside the checkout. Without it the gate still runs, and says so. A malformed
-// file stops the gate: scanning without the list would look like a pass. The message never quotes the file.
-const PRIVATE_DENY_FILE = fileURLToPath(new URL('../../knowledge/scripts/privacy-private-deny.json', import.meta.url));
-// The file's "falseHits" holds the SHA-256 of a whole line where a name matched by chance (vendored minified code whose adjacent
-// tokens join into it). Only that exact line passes the name rule; an edit to it, or any other line, is checked as usual.
-const falseHitLines = new Set();
-let privateDenyNote = 'absent (knowledge/scripts/privacy-private-deny.json is not beside this checkout)';
-if (existsSync(PRIVATE_DENY_FILE)) {
-  const isHashMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).every((k) => /^[0-9a-f]{64}$/.test(k));
-  let deny = null;
-  try { deny = JSON.parse(readFileSync(PRIVATE_DENY_FILE, 'utf8')); } catch { /* refused below */ }
-  if (![deny?.hashes, deny?.skipped ?? {}, deny?.falseHits ?? {}].every(isHashMap)) {
-    console.error('privacy check FAILED: the private deny list is malformed; fix knowledge/scripts/privacy-private-deny.json');
-    process.exit(1);
-  }
-  const entries = Object.keys(deny.hashes);
-  for (const h of entries) NAME_HASHES.add(h);
-  for (const h of Object.keys(deny.falseHits ?? {})) falseHitLines.add(h);
-  privateDenyNote = `${entries.length} entries`;
-}
-
 // Normalize a candidate the way the hashes were generated: lowercase, collapse any
 // non-alphanumeric run to a single space, trim. So "Acme Widgets", "acme-widgets" and
 // "ACME  WIDGETS" all hash identically.
@@ -283,6 +260,53 @@ if (process.argv.includes('--hash')) {
   if (!value) { console.error('usage: --hash "Client Name"'); process.exit(2); }
   console.log(`${sha(value)}  // ${norm(value).replace(/\S/g, '*')}`);
   process.exit(0);
+}
+
+// Where knowledge/ is: beside the MAIN checkout. A linked worktree can sit anywhere, and there ../../knowledge leads nowhere, so a
+// path relative to this script would lose the private list without a sound. The path beside this checkout is the second choice,
+// for a copy that is not in a git repo. The caller's GIT_* variables (a hook sets them) must not redirect the lookup.
+const present = (p) => { try { lstatSync(p); return true; } catch { return false; } };   // a link that leads nowhere is present
+function findKnowledge() {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const places = [fileURLToPath(new URL('../../knowledge/', import.meta.url))];
+  try {
+    const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+    const gitDir = execFileSync('git', ['-C', here, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    places.unshift(join(dirname(dirname(gitDir)), 'knowledge', '/'));
+  } catch { /* not in a git repo: only the place beside this checkout is left */ }
+  const found = places.find((p) => present(p.replace(/\/$/, '')));
+  return { dir: found ?? places[0], found: found !== undefined };
+}
+const { dir: KNOWLEDGE_DIR, found: knowledgeFound } = findKnowledge();
+
+// The private deny list. A hash above is public and unsalted, so a short name can be guessed from it. New client names therefore
+// go in a file in the private knowledge repo (fill it with knowledge's scripts/private-deny.mjs), and this gate reads it.
+// It must not fail open: where knowledge/ exists, or PRIVACY_PRIVATE_DENY_FILE names the file, a list that is missing, unreadable,
+// malformed or empty stops the gate. Only a machine without knowledge/ (an outside clone) passes without it, and the gate says so.
+// No message quotes the file or its path.
+// The file's "falseHits" holds the SHA-256 of a whole line where a name matched by chance (vendored minified code whose adjacent
+// tokens join into it). Only that exact line passes the name rule; an edit to it, or any other line, is checked as usual.
+function readPrivateDeny(file) {
+  const isHashMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).every((k) => /^[0-9a-f]{64}$/.test(k));
+  let text, deny;
+  try { text = readFileSync(file, 'utf8'); } catch (e) { return { problem: e.code === 'ENOENT' ? 'missing' : 'unreadable' }; }
+  try { deny = JSON.parse(text); } catch { return { problem: 'malformed' }; }
+  if (![deny?.hashes, deny?.skipped ?? {}, deny?.falseHits ?? {}].every(isHashMap)) return { problem: 'malformed' };
+  if (!Object.keys(deny.hashes).length) return { problem: 'empty' };
+  return { hashes: Object.keys(deny.hashes), falseHits: Object.keys(deny.falseHits ?? {}) };
+}
+const falseHitLines = new Set();
+let privateDenyNote = 'absent, so it was not applied: there is no knowledge/ repo beside the main checkout';
+if (process.env.PRIVACY_PRIVATE_DENY_FILE || knowledgeFound) {
+  const { problem, hashes, falseHits } = readPrivateDeny(process.env.PRIVACY_PRIVATE_DENY_FILE || join(KNOWLEDGE_DIR, 'scripts', 'privacy-private-deny.json'));
+  if (problem) {
+    console.error(`privacy check FAILED: the private deny list is ${problem}, so client names cannot be checked. Nothing was scanned.`);
+    console.error('The list is scripts/privacy-private-deny.json in the knowledge repo, or the file that PRIVACY_PRIVATE_DENY_FILE names.');
+    process.exit(1);
+  }
+  for (const h of hashes) NAME_HASHES.add(h);
+  for (const h of falseHits) falseHitLines.add(h);
+  privateDenyNote = `${hashes.length} entries`;
 }
 
 // Build 1..3-word n-grams from a line and hash each, plus the de-spaced join so a
@@ -307,13 +331,12 @@ function nameHits(line) {
 }
 
 // ── Structural rule (rel-10b, 2026-11-07): the id cross-check ───────────────────────────────────
-// A hash list only catches the ids someone has already found. When knowledge/ sits beside this checkout, every
+// A hash list only catches the ids someone has already found. When knowledge/ is found (findKnowledge above), every
 // random-looking id in these files (a 20-character mixed-case token, or a UUID) is also checked against ALL of knowledge's
 // captured data (sniffs/ and samples/, any date). A token knowledge lists in scripts/privacy-vendor-ids.json is a vendor
 // value and is exempt. A cold scan takes minutes, so the result is cached in the OS temp directory, keyed by knowledge's
 // HEAD, its uncommitted captures and the candidate set. The cache holds hashes only. Without knowledge/ beside the checkout
 // the check is skipped, and the gate says so.
-const KNOWLEDGE_DIR = fileURLToPath(new URL('../../knowledge/', import.meta.url));
 const ID_SHAPE = /(?<![A-Za-z0-9-])([A-Za-z0-9-]{20,36})(?![A-Za-z0-9-])/g;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isRandomId = (t) => UUID_RE.test(t)
