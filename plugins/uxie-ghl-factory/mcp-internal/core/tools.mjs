@@ -8526,7 +8526,7 @@ export const TOOLS = [
       // A FAILED PUBLISH REPLY IS NOT AN UNPUBLISHED WORKFLOW (workflows wave21). Measured 2026-09-28
       // on the sandbox: a publish answered "upstream connect error or disconnect/reset before headers.
       // reset reason: connection termination" and the workflow read back PUBLISHED — the caller took
-      // the error at its word and left it live. So one fresh read decides: published → carry on
+      // the error at its word and left it live. So fresh reads decide: published → carry on
       // through the normal verification below (triggers, repair, round trip) and say so on the
       // result; anything else → the failure, now carrying the status that was actually read.
       let checkResponse = null;
@@ -8538,18 +8538,18 @@ export const TOOLS = [
         if (!r.ok) throw readFailed(r);
         checkResponse = r;
         return stateOf(r.json);
-      } };
+      },
+      // A workflow that was published before reads "published" whether or not THIS publish landed: then the version decides.
+      saved: (v) => v.status === 'published' && (beforeState.status !== 'published' || v.version !== beforeState.version) };
       let transportError = null;
       let landed = null;
       if (publishedCall.threw || !publishedCall.value.ok) {
         const failure = publishedCall.threw
           ? publishedCall.failure
           : fromHttp(publishedCall.value.status, publishedCall.value.json);
-        // A workflow that was published before reads "published" whether or not THIS publish landed: then the version decides.
-        const options = { ...stateRead, saved: (v) => v.status === 'published' && (beforeState.status !== 'published' || v.version !== beforeState.version) };
         const uncertain = isUncertainWrite(publishedCall);
         // A refusal needs no waiting: one read says where the workflow stands.
-        const judged = uncertain ? await afterUncertainWrite({ write: publishedCall, readBack: { ...options, ...waits() } }) : await readBack({ ...options, delays: [0] });
+        const judged = uncertain ? await afterUncertainWrite({ write: publishedCall, readBack: { ...stateRead, ...waits() } }) : await readBack({ ...stateRead, delays: [0] });
         const statusAfter = judged.value?.status ?? null;
         partialProgress.putOutcome.statusAfterFailure = statusAfter;
         partialProgress.putOutcome.readBack = judged.answer;
@@ -8569,11 +8569,11 @@ export const TOOLS = [
 
       partialProgress.verification.attempted = true;
       checkResponse = null;
-      const checked = await readBack({ ...stateRead, saved: (v) => v.status === 'published', ...waits() });
+      const checked = await readBack({ ...stateRead, ...waits() });
       partialProgress.verification.status = checkResponse?.json?.status ?? null;
       if (checked.answer !== 'saved') {
         return judgedPublishFailure(checked, checkResponse ? 'publish_verify_state' : 'publish_verify_workflow_get',
-          checkResponse ? 'The publish PUT was acknowledged, but the workflow does not read back as published.' : 'The publish PUT was acknowledged, but its resulting workflow status could not be read.',
+          checkResponse ? 'The publish PUT was acknowledged, but no read shows this publish.' : 'The publish PUT was acknowledged, but its resulting workflow status could not be read.',
           { what: 'the publish', seen });
       }
       // The trigger list: read again when a read fails. After a repair, also while a trigger still reads inactive.

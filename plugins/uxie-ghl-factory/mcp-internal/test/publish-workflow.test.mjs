@@ -713,3 +713,11 @@ test('the workflow is published but its trigger list cannot be read → VERIFY_U
   const r = await publish(gw);
   assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r).slice(0, 500)); assert.match(r.detail, /The workflow itself is published/); assert.equal(puts(calls), 1);
 });
+
+test('an acknowledged publish of a workflow that was already published is saved only when the version moved', async () => {
+  const initial = { ...workflow(), status: 'published' };
+  const late = await publish(publishGateway({ initial, staleReads: 2 }).gw);
+  assert.equal(late.ok, true, JSON.stringify(late).slice(0, 500)); assert.equal(late.data.verify.version, 4, 'the proof is the new version, not the old "published"');
+  const never = await publish(publishGateway({ initial, staleReads: 99 }).gw);
+  assert.equal(never.code, 'VERIFY_FAILED', JSON.stringify(never).slice(0, 500)); assert.match(never.detail, /reads published, version 3 \(before: published, version 3\)/);
+});
