@@ -46,6 +46,9 @@ commit bodies carry the detail.
   repaired, for builds too: a Router branch with `always_run` or `fallback` dropped its conditions without a word, so it ran for
   everybody; an "or" of two groups was stored as "and"; settings inside `attributes` were lost. Such forms are refused with the
   correct one. Every matching Router branch runs, not only the first; the guide says so now.
+- **A loop may end with an if/else or a router and still go on** (bl-1573). HighLevel refused a new workflow with a condition at the
+  end of a loop and steps after the loop, because the step after it hung on the wrong step. Builds and edits now link it as
+  HighLevel's builder does.
 - **A new step reads the step it names, not itself** (bl-1571). A calculation inserted with `{{math_operation.1.result}}` was stored
   with its own number. References inside a copied piece follow the copy; `STEP_NUMBER_UNCLEAR` names both steps when a number can
   mean two.
