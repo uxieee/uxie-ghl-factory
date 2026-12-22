@@ -2,7 +2,7 @@
 // resolve, compile, the offline gate, validate-assets, engine references — and create nothing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = (n) => TOOLS.find((t) => t.name === n);
 const STATELESS_POST = /\/validate-assets$|\/workflow\/custom-code\/run-test$/;

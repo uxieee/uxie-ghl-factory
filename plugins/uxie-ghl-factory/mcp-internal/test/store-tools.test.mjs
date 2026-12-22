@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 // The store internal tools (shipping profiles, pickup locations) against a fake gateway. Fake ids only.
 const LOC = 'FAKELOC0001';

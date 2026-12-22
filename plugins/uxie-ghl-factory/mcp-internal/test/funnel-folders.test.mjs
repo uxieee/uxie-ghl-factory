@@ -3,7 +3,7 @@
 // folder carries `parentId`; the Websites tab and the Funnels tab do not share folders; POST /funnels/funnel/create takes `parentId`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { planCreateFunnel, listFolders } from '../core/funnel-create.mjs';
 
 const tool = (n) => TOOLS.find((t) => t.name === n);

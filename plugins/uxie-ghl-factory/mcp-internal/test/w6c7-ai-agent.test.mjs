@@ -2,7 +2,7 @@
 // openQuestions, and build_workflow accepts a workflow_ab_test spec end to end (the 1bb117e6 gap, QA follow-up). RED first.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const LOC = 'TEST_LOCATION_ID';
 const agentSpec = (attrs) => ({ name: 'W7 agent', triggers: [{ ref: 't', type: 'contact_tag', name: 'Tag', filters: [{ field: 'tagsAdded', value: 'x' }] }],

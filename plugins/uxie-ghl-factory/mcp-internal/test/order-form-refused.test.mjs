@@ -101,7 +101,7 @@ test('an unrelated edit to a stored order-form node is NOT refused: it gets a wa
 
 // w7-6 (orchestrator DECISION 2026-11-07): the server-side copies in edit_funnel (clone-step, import-page) read their source pages
 // first and refuse when a page holds an order-form (the copy would bring the node in). Driven through the tool with a fake gateway.
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 const editFunnel = TOOLS.find((t) => t.name === 'edit_funnel');
 const pageWithOrderForm = () => { resetIds(); const of = oldOrderForm(); const col = makeColumn({ children: [of], widthPct: 100 }); const sec = makeSection({ columns: [{ col, leaves: [of], widthPct: 100 }], pageId: 'PSRC', funnelId: 'F1', locationId: 'LOC' }); return buildPageData({ pageId: 'PSRC', stepId: 'S1', funnelId: 'F1', locationId: 'LOC', sections: [sec] }); };
 const pageWithQuiz = () => { resetIds(); const q = makeLeaf({ meta: 'quiz', extra: { quizId: val('x') } }); const col = makeColumn({ children: [q], widthPct: 100 }); const sec = makeSection({ columns: [{ col, leaves: [q], widthPct: 100 }], pageId: 'PQ', funnelId: 'F1', locationId: 'LOC' }); return buildPageData({ pageId: 'PQ', stepId: 'S1', funnelId: 'F1', locationId: 'LOC', sections: [sec] }); };

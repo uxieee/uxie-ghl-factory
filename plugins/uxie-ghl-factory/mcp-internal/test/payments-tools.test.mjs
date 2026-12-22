@@ -2,7 +2,7 @@
 // (knowledge sniffs w9p2-payments-2026-12-09). Nothing here writes; the one POST (gift-card sales) only reads.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { classifyCall } from '../core/location-binding.mjs';
 
 const tool = (n) => TOOLS.find((t) => t.name === n);
@@ -21,6 +21,8 @@ const deps = (routes, calls = []) => ({
     },
   }),
 });
+// a by-id invoice read that belongs to LOC (top-level _id and altId, as the Sandbox readback records show)
+const MINE = (id) => [new RegExp(`GET /invoices/${id}\\?`), { _id: id, altId: LOC, altType: 'location', liveMode: false, status: 'draft' }];
 const bad = (status, message = 'x') => ({ ok: false, status, json: { message } });
 
 const LINK = (o = {}) => ({
@@ -108,24 +110,25 @@ test('get_invoice_share_url returns the long URL, sends no shortUrl, and has no 
   const URL_ = 'https://pay.example.test/invoice/INV1';
   const t = tool('get_invoice_share_url');
   assert.equal(Object.keys(t.inputSchema.shape ?? t.inputSchema.properties ?? {}).includes('shortUrl'), false);
-  const r = await t.handler({ locationId: LOC, invoiceId: 'INV1' }, deps([[/GET \/invoices\/gen-url/, { url: URL_ }]], calls));
+  const r = await t.handler({ locationId: LOC, invoiceId: 'INV1' }, deps([MINE('INV1'), [/GET \/invoices\/gen-url/, { url: URL_ }]], calls));
   assert.equal(r.ok, true, JSON.stringify(r));
   assert.equal(r.data.url, URL_);
-  assert.match(calls[0].p, /^\/invoices\/gen-url\?id=INV1&type=invoice&altId=LOC1&altType=location$/);
-  assert.doesNotMatch(calls[0].p, /short/i);
+  assert.match(calls[0].p, /^\/invoices\/INV1\?altId=LOC1&altType=location$/);
+  assert.match(calls[1].p, /^\/invoices\/gen-url\?id=INV1&type=invoice&altId=LOC1&altType=location$/);
+  assert.doesNotMatch(calls[1].p, /short/i);
 });
 
 test('get_invoice_share_url finds the URL wherever the body carries it, and a body with none is an abort', async () => {
   const URL_ = 'https://pay.example.test/x';
-  const nested = await tool('get_invoice_share_url').handler({ locationId: LOC, invoiceId: 'INV1' }, deps([[/GET/, { data: { link: URL_ } }]]));
+  const nested = await tool('get_invoice_share_url').handler({ locationId: LOC, invoiceId: 'INV1' }, deps([MINE('INV1'), [/GET/, { data: { link: URL_ } }]]));
   assert.equal(nested.data.url, URL_);
-  const none = await tool('get_invoice_share_url').handler({ locationId: LOC, invoiceId: 'INV1' }, deps([[/GET/, { message: 'ok' }]]));
+  const none = await tool('get_invoice_share_url').handler({ locationId: LOC, invoiceId: 'INV1' }, deps([MINE('INV1'), [/GET/, { message: 'ok' }]]));
   assert.equal(none.ok, false);
 });
 
 test('get_invoice_share_url: the URL never appears in an error result', async () => {
   const URL_ = 'https://pay.example.test/secret-path';
-  const r = await tool('get_invoice_share_url').handler({ locationId: LOC, invoiceId: 'INV1' }, deps([[/GET/, { message: URL_, status: 'bad' }]]));
+  const r = await tool('get_invoice_share_url').handler({ locationId: LOC, invoiceId: 'INV1' }, deps([MINE('INV1'), [/GET \/invoices\/gen-url/, { message: URL_, status: 'bad' }]]));
   assert.equal(r.ok, false);
   assert.equal(JSON.stringify(r).includes(URL_), false);
 });
@@ -203,20 +206,17 @@ test('get_gift_card_sales: a body with no analytics array is an abort', async ()
 test('get_payment_mode reads an invoice by id and reports mode from liveMode', async () => {
   const calls = [];
   const t = tool('get_payment_mode');
-  const test_ = await t.handler({ locationId: LOC, kind: 'invoice', id: 'INV1' }, deps([[/GET \/invoices\/INV1/, { _id: 'INV1', liveMode: false, status: 'draft' }]], calls));
+  const test_ = await t.handler({ locationId: LOC, kind: 'invoice', id: 'INV1' }, deps([[/GET \/invoices\/INV1/, { _id: 'INV1', altId: LOC, liveMode: false, status: 'draft' }]], calls));
   assert.deepEqual({ ...test_.data }, { kind: 'invoice', id: 'INV1', mode: 'test', liveMode: false, status: 'draft' });
   assert.match(calls[0].p, /^\/invoices\/INV1\?altId=LOC1&altType=location$/);
-  const live = await t.handler({ locationId: LOC, kind: 'invoice', id: 'INV1' }, deps([[/GET/, { _id: 'INV1', liveMode: true, status: 'sent' }]]));
+  const live = await t.handler({ locationId: LOC, kind: 'invoice', id: 'INV1' }, deps([[/GET/, { _id: 'INV1', altId: LOC, liveMode: true, status: 'sent' }]]));
   assert.equal(live.data.mode, 'live');
 });
 
-test('get_payment_mode: a document with no liveMode, or an id that does not match, is unknown', async () => {
-  const t = tool('get_payment_mode');
-  const none = await t.handler({ locationId: LOC, kind: 'invoice', id: 'INV1' }, deps([[/GET/, { _id: 'INV1', status: 'draft' }]]));
+test('get_payment_mode: an invoice of this sub-account with no liveMode is unknown', async () => {
+  const none = await tool('get_payment_mode').handler({ locationId: LOC, kind: 'invoice', id: 'INV1' }, deps([[/GET/, { _id: 'INV1', altId: LOC, status: 'draft' }]]));
   assert.equal(none.ok, true);
   assert.equal(none.data.mode, 'unknown');
-  const other = await t.handler({ locationId: LOC, kind: 'invoice', id: 'INV1' }, deps([[/GET/, { _id: 'OTHER', liveMode: false }]]));
-  assert.equal(other.data.mode, 'unknown');
 });
 
 test('get_payment_mode reads a payment link through the list, and a missing link is notFound, not test', async () => {
@@ -237,4 +237,79 @@ test('get_payment_mode takes invoice and payment_link only (coupons carry no mod
 test('get_payment_mode: a 404 on the invoice is an error result, never a mode', async () => {
   const r = await tool('get_payment_mode').handler({ locationId: LOC, kind: 'invoice', id: 'INV1' }, deps([[/GET/, bad(404, 'not found')]]));
   assert.equal(r.ok, false);
+});
+
+// ---- bl-1551: an invoice read must belong to the asked sub-account, checked BEFORE anything else is read or returned
+const OTHER_LOC = 'OTHERLOC9';
+const INV_CASES = [
+  ['altId is another sub-account', { _id: 'INV1', altId: OTHER_LOC, liveMode: true }],
+  ['altId is missing', { _id: 'INV1', liveMode: true }],
+  ['altId is null', { _id: 'INV1', altId: null, liveMode: true }],
+  ['_id is a different invoice', { _id: 'INV2', altId: LOC, liveMode: true }],
+  ['_id is missing (only id)', { id: 'INV1', altId: LOC, liveMode: true }],
+  ['the body is an array', [{ _id: 'INV1', altId: LOC }]],
+  ['the body is a string', 'INV1'],
+  ['the body is null', null],
+  ['only another field names this sub-account', { _id: 'INV1', locationId: LOC, liveMode: true }],
+];
+const NOTMINE = (r) => {
+  assert.equal(r.ok, false, JSON.stringify(r));
+  assert.equal(r.code, 'LOCATION_FORBIDDEN');
+  const text = JSON.stringify(r);
+  assert.equal(text.includes(OTHER_LOC), false, 'the other sub-account id must not be echoed');
+  assert.equal(text.includes('INV2'), false, 'nor the id of the other invoice');
+  assert.match(r.remediation, /invoice list of this sub-account, or pass the locationId/);
+  assert.doesNotMatch(text, /https?:\/\//);
+};
+for (const [why, body] of INV_CASES) {
+  test(`get_invoice_share_url refuses and never calls gen-url when ${why}`, async () => {
+    const calls = [];
+    const r = await tool('get_invoice_share_url').handler({ locationId: LOC, invoiceId: 'INV1' }, deps([[/GET \/invoices\/INV1/, { ok: true, status: 200, json: body }], [/GET \/invoices\/gen-url/, { url: 'https://pay.example.test/secret' }]], calls));
+    NOTMINE(r);
+    assert.equal(JSON.stringify(r).includes('pay.example.test'), false);
+    assert.deepEqual(calls.map((c) => c.p.split('?')[0]), ['/invoices/INV1']);
+  });
+  test(`get_payment_mode (invoice) refuses when ${why}, with one read`, async () => {
+    const calls = [];
+    const r = await tool('get_payment_mode').handler({ locationId: LOC, kind: 'invoice', id: 'INV1' }, deps([[/GET \/invoices\/INV1/, { ok: true, status: 200, json: body }]], calls));
+    NOTMINE(r);
+    assert.deepEqual(calls.map((c) => c.p.split('?')[0]), ['/invoices/INV1']);
+  });
+}
+for (const status of [401, 404]) {
+  test(`both invoice tools stop on a ${status} from the invoice read, and gen-url is never called`, async () => {
+    const calls = [];
+    const routes = [[/GET \/invoices\/INV1/, bad(status, 'https://pay.example.test/leak OTHERLOC9')], [/GET \/invoices\/gen-url/, { url: 'https://pay.example.test/x' }]];
+    const a = await tool('get_invoice_share_url').handler({ locationId: LOC, invoiceId: 'INV1' }, deps(routes, calls));
+    const b = await tool('get_payment_mode').handler({ locationId: LOC, kind: 'invoice', id: 'INV1' }, deps(routes, calls));
+    for (const r of [a, b]) { assert.equal(r.ok, false); assert.equal(JSON.stringify(r).includes('pay.example.test'), false); }
+    assert.equal(calls.some((c) => c.p.startsWith('/invoices/gen-url')), false);
+    assert.equal(calls.length, 2, 'a 401 or 404 is never retried with another query variant');
+  });
+}
+test('get_invoice_share_url declares the invoice read it now makes', () => {
+  const caps = tool('get_invoice_share_url').capabilities.map((c) => `${c.method} ${c.path}`);
+  assert.deepEqual(caps.sort(), ['GET /invoices/gen-url', 'GET /invoices/{id}']);
+});
+test('the check holds for every form of the query: a second form that answers with a foreign invoice is refused too', async () => {
+  const calls = [];
+  const routes = [[/GET \/invoices\/INV1\?altId=/, bad(422)], [/GET \/invoices\/INV1\?locationId=/, { _id: 'INV1', altId: OTHER_LOC, liveMode: true }], [/GET \/invoices\/gen-url/, { url: 'https://pay.example.test/x' }]];
+  NOTMINE(await tool('get_invoice_share_url').handler({ locationId: LOC, invoiceId: 'INV1' }, deps(routes, calls)));
+  NOTMINE(await tool('get_payment_mode').handler({ locationId: LOC, kind: 'invoice', id: 'INV1' }, deps(routes, calls)));
+  assert.equal(calls.some((c) => c.p.startsWith('/invoices/gen-url')), false);
+});
+
+test('an error body of an invoice read keeps only what the error says: no name, address, amount, id or link of the invoice', async () => {
+  const [invoice, account] = ['f'.repeat(24), 'L'.repeat(20)];
+  const other = { statusCode: 403, error: 'Forbidden', message: [`Invoice ${invoice} of ${account} is not yours`, 'write to test-person@example.com, see https://pay.example.test/x'],
+    altId: account, invoice: { _id: invoice, contactDetails: { name: 'Test Person' }, total: 1234 }, traceId: 'trace-1' };
+  for (const [name, args] of [['get_invoice_share_url', { invoiceId: 'INV1' }], ['get_payment_mode', { kind: 'invoice', id: 'INV1' }]]) for (const own of [true, false]) {
+    if (own && name === 'get_payment_mode') continue;   // it makes one read only
+    const r = await tool(name).handler({ locationId: LOC, ...args }, deps([...(own ? [MINE('INV1')] : []), [/GET/, { ok: false, status: 403, json: other }]]));
+    assert.equal(r.ok, false); const text = JSON.stringify(r);
+    for (const secret of ['Test Person', '1234', 'ffffffff', 'LLLLLLLL', 'example.com', 'example.test', 'trace-1']) assert.equal(text.includes(secret), false, `${name} ${own}: ${secret} in ${text}`);
+    assert.match(text, /Forbidden/); assert.match(text, /is not yours/); assert.equal(r.status, 403);
+  }
+  const plain = await tool('get_payment_mode').handler({ locationId: LOC, kind: 'invoice', id: 'INV1' }, deps([[/GET/, { ok: false, status: 502, json: '<html>Test Person</html>' }]]));
+  assert.equal(JSON.stringify(plain).includes('Test Person'), false);
 });

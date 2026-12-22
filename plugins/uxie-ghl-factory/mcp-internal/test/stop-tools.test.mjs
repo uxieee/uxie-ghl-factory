@@ -5,7 +5,7 @@
 // test 1 keeps the list complete: every tool with a `watched` rule (core/write-rules.mjs) must have a case.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { WRITE_RULES } from '../core/write-rules.mjs';
 
 const LOC = 'L'.repeat(20);

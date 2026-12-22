@@ -156,7 +156,7 @@ workflow stayed published).
 
 ```json
 { "ops": [
-  { "op": "modifyStep", "stepId": "abc", "attrPatch": { "stageId": "…", "status": "lost" },
+  { "op": "modifyStep", "stepId": "abc", "attrPatch": { "stageId": "<stage-id>", "status": "lost" },
     "stepPatch": { "name": "Update opportunity, Lost" } },
   { "op": "renameStep", "stepId": "xyz", "name": "Tag: nurture exhausted" },
   { "op": "updateSettings", "settings": { "stopOnResponse": true, "window": { "start": "09:00", "end": "18:00", "days": [1,2,3,4,5] } } }
@@ -257,10 +257,10 @@ place of a trigger failure the same document has.
 
 ```json
 { "ops": [
-  { "op": "retypeStep", "stepId": "0a711d75-…",
+  { "op": "retypeStep", "stepId": "0a711d75-1111-4222-8333-444455556666",
     "step": { "kind": "action", "marketplace": true, "type": "send_outbound_whatsapp_message",
       "name": "Thanks for coming in",
-      "attributes": { "message": "Hi {{contact.first_name}}, …", "attachment": "",
+      "attributes": { "message": "Hi {{contact.first_name}}, thanks for your visit.", "attachment": "",
         "connected_phone": "", "__dynamicAttachments__": {}, "__customInputs__": {} } } }
 ] }
 ```
@@ -285,9 +285,9 @@ branch set across types. Delete it and splice a new one in.
 (install check, required inputs, envelope keys) — `references/marketplace-steps.md` has the
 authoring contract. The per-location marketplace index is fetched only when an op actually
 carries `marketplace: true`, so a native edit issues exactly the requests it always has.
-The engine renumbers `stepIndex` per action key across the whole workflow and writes
-`meta.stepIndexCounter` as a high-water mark; the builder renders that as the canvas `#N`
-prefix, which is the cheap visual proof the metadata took. Live-proven 2026-08-18 on a
+The engine numbers only the steps that the edit adds (`stepIndex`, per action key: the highest
+number + 1) and writes `meta.stepIndexCounter` as a high-water mark; the builder renders that as
+the canvas `#N` prefix, which is the cheap visual proof the metadata took. Live-proven 2026-08-18 on a
 draft workflow in a real AU clinic account with the goghl.ai app installed: 2 `sms` steps →
 2 `send_outbound_whatsapp_message`, version 1→2, 10 steps unchanged, all five graph fields
 byte-identical across every step, `#1`/`#2` rendered on the canvas, and the step editor
@@ -313,7 +313,7 @@ hand in the UI. `insertBefore` closes that:
 { "ops": [
   { "op": "insertBefore", "beforeId": "<head-step-id>",
     "step": { "kind": "if_else", "type": "if_else", "name": "Eligible?",
-              "branches": [ { "ref": "y", "name": "Eligible", "conditions": [ … ], "then": [] },
+              "branches": [ { "ref": "y", "name": "Eligible", "conditions": [ { "conditionType": "contact_detail", "tag": "eligible" } ], "then": [] },
                             { "ref": "n", "name": "None", "else": true, "then": [] } ] },
     "attachTailTo": "Eligible" }
 ] }
@@ -355,7 +355,9 @@ not a near-miss, and firing there would train you to pass the override reflexive
 
 `appendStep` / `insertAfter` / `appendToBranch` / `insertBefore` each accept a **container** —
 `find_opportunity`, `find_contact`, `lc_merge_contact`, `workflow_ai_decision_maker`, the
-Conversation-AI splitter and booking nodes, an `if_else`, a `workflow_split`, a multipath wait.
+Conversation-AI splitter and booking nodes, an `if_else`, a `router`, a `workflow_split`, a multipath wait. A `loop` goes in with the
+same ops, with its steps in `body` (step-shapes.md, "Loop and Router"). It has no branches, so it takes no `attachTailTo`: what follows
+stands after it.
 The branch keys (`onFound`/`onNotFound`, `branches[].then`, `default`…) are **optional**: a finder
 with none of them still lands as a container with empty branches. Until 2026-09-23 it did not — a
 bare finder compiled LINEAR and saved, validated and published clean while unable to branch.
@@ -388,7 +390,8 @@ branch by display name (`"Opportunity Found"`), stable branch key
 (`"predefined_Opportunity Found"` — survives a rename), or branch id. It is never guessed:
 on `find_opportunity` the tail belongs on Found ~always, and "~always" is exactly the
 default that silently reroutes live contacts in the exception case. It's unnecessary when
-nothing follows the anchor, or when the container has a single branch.
+nothing follows the anchor, when the container has a single branch, or when the anchor is the last
+step of a loop's body: the steps behind the loop stay behind it, whatever the branch.
 
 **Around a loop**, every op writes what the builder writes: a step, or a container with its legs and
 what stands under them, belongs to the loop its place is in (`parentContainerId`).

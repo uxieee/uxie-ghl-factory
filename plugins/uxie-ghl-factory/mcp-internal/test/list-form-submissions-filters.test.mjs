@@ -1,7 +1,7 @@
 // list_form_submissions sends the Submissions tab's own filters (captured from the tab: startAt, endAt, limit, page, productType, q, formId).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'list_form_submissions');
 const seen = [];

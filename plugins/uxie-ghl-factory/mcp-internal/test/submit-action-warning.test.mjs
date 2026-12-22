@@ -5,7 +5,7 @@
 // refused and the action is never changed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { emptySubmitActions, submitActionWarning } from '../core/submit-action.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'build_funnel_page');

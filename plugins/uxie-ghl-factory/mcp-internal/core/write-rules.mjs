@@ -26,15 +26,23 @@ const rowsIn = (...keys) => (json) => {
   if (!rows) throw new Error('the list answered without rows');
   return rows;
 };
-/** A list in pages: path(offset, last row) → the path of one page. */
+const MOST_PAGES = 60;
+const tooLong = (rows) => Object.assign(new Error(`the list has ${rows} rows: it is too long to compare here`), { tooLong: true });
+/**
+ * A list in pages: path(offset, last row) → the path of one page. A list that is too long is given up at its first page, by
+ * its own count: to read 60 pages of it proves nothing. created() then ends its reads at once.
+ */
 const paged = (keys, size, path) => async (ctx) => {
   const all = [];
-  for (let page = 0; page < 60; page += 1) {
-    const rows = rowsIn(...keys)(await ctx.get(path(ctx, all.length, all.at(-1)), ctx.options));
+  for (let page = 0; page < MOST_PAGES; page += 1) {
+    const json = await ctx.get(path(ctx, all.length, all.at(-1)), ctx.options);
+    const rows = rowsIn(...keys)(json);
     all.push(...rows);
     if (rows.length < size) return all;
+    const count = Number(json.count ?? json.total ?? json.totalCount);
+    if (count >= MOST_PAGES * size) throw tooLong(count);
   }
-  throw new Error('the list did not end');
+  throw tooLong(`more than ${all.length}`);
 };
 const oneList = (keys, path) => async (ctx) => rowsIn(...keys)(await ctx.get(path(ctx), ctx.options));
 
@@ -93,7 +101,8 @@ export const WRITE_RULES = {
       'PUT /voice-ai/agents/{agentId}?publishAgent=true&mode=update': 'the tool reads the new agent only after its last write',
       'POST /voice-ai/actions': 'the tool does not read the actions of the new agent' } },
   update_voiceai_agent: { next: at('get_ai_configuration_bundle'),
-    writes: [changed({ on: 'PUT /voice-ai/agents/{agentId}', again: '/voice-ai/agents/{agentId}' })] },
+    // The read is the whole agent, but it keeps the fields in other places and under other names (agentSettings): the tool's own check knows them.
+    writes: [changed({ on: 'PUT /voice-ai/agents/{agentId}', again: '/voice-ai/agents/{agentId}', seesAll: true })] },
   set_agent_deployment: { next: at('get_ai_configuration_bundle'),
     writes: [
       created({ on: 'POST /agent-deployment/routing-config/configs', kind: 'deployment row', again: '/agent-deployment/routing-config/configs',

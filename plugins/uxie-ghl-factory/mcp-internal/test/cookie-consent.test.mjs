@@ -2,7 +2,7 @@
 // (knowledge sniffs/funnels-wave4-page-2026-09-26/live-page.cookie-consent.json; sniffs/funnels-wave45-f8-2026-09-30 for Don't ask, Center floating, Top banner).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { planCookieConsent, cookieConsentNotApplied, CC_DEFAULTS, POSITIONS } from '../core/cookie-consent.mjs';
 
 const funnel = { _id: 'F1', steps: [{ id: 'S1', pages: ['P1', 'P2'] }] };

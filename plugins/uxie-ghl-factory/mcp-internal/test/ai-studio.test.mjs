@@ -497,7 +497,7 @@ test('the resolver reports which surface owns a host', () => {
   assert.equal(classifySite('nothing-here.com', studio, funnels).surface, 'not-found');
 });
 
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { loadRecords, labelFor } from '../../../../scripts/lib/proof-record.mjs';
 
 const findGhlSiteTool = () => TOOLS.find((t) => t.name === 'find_ghl_site');

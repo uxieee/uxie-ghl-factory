@@ -13,7 +13,7 @@
 // repair_workflow-specific regression coverage.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { containsSecrets, REDACTED } from '../core/errors.mjs';
 
 const repair = TOOLS.find((t) => t.name === 'repair_workflow');

@@ -6,7 +6,7 @@ setPublishMinAgeForTests(0);
 // that success is the new workflow APPEARING in the target (GHL only queues the copy).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = (n) => TOOLS.find((t) => t.name === n);
 const WF = { _id: 'W1', name: 'Lead nurture', status: 'published', workflowData: { templates: [{ id: 's1' }, { id: 's2' }] } };

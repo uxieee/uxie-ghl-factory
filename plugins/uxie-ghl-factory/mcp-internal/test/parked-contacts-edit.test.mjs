@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { tempDir } from './_tmp.mjs';
 
 const tool = (n) => TOOLS.find((t) => t.name === n);

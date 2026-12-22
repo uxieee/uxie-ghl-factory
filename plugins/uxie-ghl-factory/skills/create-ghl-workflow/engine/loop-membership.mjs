@@ -40,12 +40,50 @@ export function bodyTailOf(templates, loop) {
   return tail;
 }
 
-/** The step that hands over to what follows a loop: the one whose next names it, wherever it hangs in the body; else the last
- *  body step, when that is not a container. Null: only exitNext names what follows, and it hangs off the loop itself. */
+/** The first step below `id` that runs to nothing: down the chain, and in a container down its branches in their order. An
+ *  empty branch is such a step itself. `exit` is where a loop goes on: it is not below. */
+export function leafBelow(templates, id, exit = null) {
+  const byId = new Map(templates.map((t) => [t.id, t]));
+  const seen = new Set();
+  const walk = (at) => {
+    const t = byId.get(at);
+    if (!t || at === exit || seen.has(at)) return null;
+    seen.add(at);
+    for (const n of [].concat(t.next ?? [])) { const leaf = walk(n); if (leaf) return leaf; }
+    return t;
+  };
+  return walk(id);
+}
+
+/** The step that hands over to what follows a loop. HighLevel links that step from ONE step of the body and refuses the
+ *  workflow when its parentKey names a step that does not name it back: so it is the step whose next names it already, wherever
+ *  it hangs in the body; else the first leaf of the body (utils/canvas_helper.ts, getLoopExitAnchorId). Null: the loop has no
+ *  body, and names what follows itself. */
 export function handsOver(templates, loop) {
   const exit = exitOf(templates, loop);
-  const naming = exit && templates.find((t) => t.id !== loop.id && t.next === exit);
-  if (naming) return naming;
-  const last = bodyTailOf(templates, loop);
-  return last && !Array.isArray(last.next) ? last : null;
+  return (exit && templates.find((t) => t.id !== loop.id && t.next === exit)) || leafBelow(templates, loop.next, exit);
+}
+
+/** A compiled document: every loop with a body goes on from one step of it. `ends` holds the ids of steps that come from a
+ *  stored workflow as they are, and went on from there to what followed their loop: that place is kept. `from(loop)` names a
+ *  place that was stored beside the spec. Writes on the steps. */
+export function linkLoopEnds(templates, { ends = new Set(), from = () => null } = {}) {
+  const byId = new Map(templates.map((t) => [t.id, t]));
+  for (const loop of templates.filter((t) => t.type === 'loop')) {
+    const exit = exitOf(templates, loop);
+    const body = new Set();
+    const walk = (id) => {
+      const t = byId.get(id);
+      if (!t || id === exit || body.has(t)) return;
+      body.add(t);
+      if (!ends.has(id)) [].concat(t.next ?? []).forEach(walk);
+    };
+    walk(loop.next);
+    if (!body.size) continue;
+    const kept = [...body].filter((t) => ends.has(t.id));
+    const last = kept[0] ?? leafBelow(templates, body.has(byId.get(from(loop))) ? from(loop) : loop.next, exit);
+    if (!exit) { for (const t of kept) delete t.next; continue; }
+    last.next = exit;
+    byId.get(exit).parentKey = last.id;
+  }
 }

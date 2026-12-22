@@ -11,7 +11,7 @@
 // just resolve to a wrong-but-present value.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'check_workflow');
 

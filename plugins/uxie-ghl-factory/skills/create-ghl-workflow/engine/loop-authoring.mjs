@@ -18,10 +18,26 @@ const WHOLE_NUMBER = /^-?\d+$/;
 const BANNED_ACTIONS = ['loop', 'workflow_goal', 'goto', 'remove_from_workflow', 'remove_from_all_workflows'];
 const BANNED_WAITS = ['appointment', 'service_booking', 'rental_booking', 'overdue', 'reply', 'user_replied', 'link_clicked', 'email_event', 'condition'];
 
-const isLoop = (n) => n?.kind === 'loop' || (n?.kind === undefined && n?.type === 'loop');
+// Every spelling that parseIR reads as a loop: without `action` here the checks below were skipped for the most common one.
+const isLoop = (n) => n?.kind === 'loop' || ((n?.kind === undefined || n?.kind === 'action') && n?.type === 'loop');
 const nameOf = (n) => n?.name ?? n?.ref ?? n?.type ?? n?.kind ?? 'step';
 // The wire type a body step will carry, read from the authored node (a goto is authored by kind).
 const typeOf = (n) => n.type ?? (n.kind === 'goto' ? 'goto' : n.kind === 'loop' ? 'loop' : undefined);
+
+// GHL stores a loop's settings in `attributes`. `type`, and exitNext (the step after the loop: its place says it), are not settings.
+const SETTINGS = ['loopOver', 'items', 'startNumber', 'endNumber', 'mode'];
+export function loopForm(n) {
+  if (!isLoop(n) || !n.attributes || typeof n.attributes !== 'object') return n;
+  const { attributes, ...out } = n;
+  const say = (text) => { throw new IRError('LOOP_SETTING', `LOOP_SETTING: loop '${nameOf(n)}': ${text}`); };
+  for (const [k, v] of Object.entries(attributes)) {
+    if (v === undefined || k === 'type' || k === 'exitNext' || (k === 'limit' && v === null)) continue;
+    if (!SETTINGS.includes(k)) say(`'${k}' in attributes is not a setting of a loop (${SETTINGS.join(', ')}). The steps of the loop go into "body", beside attributes.`);
+    if (n[k] !== undefined && n[k] !== v) say(`${k} is given twice, as ${JSON.stringify(n[k])} and in attributes as ${JSON.stringify(v)}. Keep one.`);
+    out[k] = v;
+  }
+  return out;
+}
 
 // bl-917 (2026-11-09 amendment): a list loop over a CONTACT field is refused. Contact fields are not lists (tags, custom fields,
 // the rest), so GHL runs the loop 0 times, silently. A list SOURCE is accepted: an inbound webhook payload, a step output, a

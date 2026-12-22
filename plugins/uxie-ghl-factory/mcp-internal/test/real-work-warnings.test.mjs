@@ -27,7 +27,8 @@ const WARNINGS = [
   ['a blank number', BUILD, /blank number/i, /== 0/, /inferred/i, /has_value/],
   ['a running wait', BUILD, /keeps the end time/i, /remove .*add .*again/i, /send window/i],
   ['a blank date', BUILD, /blank date/i, /does not wait/i, /before the first/i],
-  ['has value on a custom value', BUILD, /has_value/, /custom value/i, /braces/i, /not tested/i, /extract_url/],
+  // settled by a live run on 2026-12-23: with the braces, a blank value takes the Else branch; without them the condition is refused
+  ['has value on a custom value', BUILD, /has_value/, /custom value/i, /braces/i, /refused/i, /Else branch/i],
   ['find_contact', BUILD, /find_contact/, /created seconds before/i, /short wait/i],
   ['an invoice update', BUILD, /invoice/i, /opens/i, /ends the runs/i, /add_to_workflow/, /inferred/i],
   ['an order form', FUNNELS, /order form/i, /by phone/i, /replace/i, /contact-matching setting/i],

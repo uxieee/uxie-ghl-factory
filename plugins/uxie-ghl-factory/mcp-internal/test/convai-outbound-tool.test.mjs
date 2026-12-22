@@ -15,7 +15,8 @@ import assert from 'node:assert/strict';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { TOOLS, registerTools } from '../core/tools.mjs';
+import { registerTools } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'set_convai_outbound');
 const L = 'loc_1';

@@ -2,7 +2,7 @@
 // saved → ok, once; not saved → VERIFY_FAILED; the reads after it say nothing → VERIFY_UNCLEAR with the read to do.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { WRITE_RULES } from '../core/write-rules.mjs';
 import { route } from '../core/honest-writes.mjs';
 
@@ -119,6 +119,24 @@ test('set_contact_ai_status: only half of the change is stored → not "saved"',
   assert.equal(r.ok, false, JSON.stringify(r).slice(0, 500)); assert.equal(r.code, 'VERIFY_UNCLEAR');
   const whole = await change({ ...half, apply: (s, b) => Object.assign(s.row, b.data, { sleepingTill: '2030-01-01T00:00:00Z' }) }, '503');
   assert.equal(whole.r.ok, true, JSON.stringify(whole.r).slice(0, 500));
+});
+
+test('update_voiceai_agent: a prompt or a voice that is stored after a 503 → saved; the read shows it under another name or beside other fields', async () => {
+  const c = CHANGES.find((x) => x.tool === 'update_voiceai_agent');
+  const state = { id: A, agentName: 'Old', agentPrompt: 'Old prompt.', locationId: LOC, agentSettings: { voice: { voiceId: 'voice-old' }, languages: ['en'] } };
+  const store = (s, b) => { if (b.agentPrompt) s.agentPrompt = b.agentPrompt; if (b.voiceId) s.agentSettings.voice.voiceId = b.voiceId; };
+  for (const spec of [{ agentPrompt: 'New prompt.' }, { voiceId: 'voice-new' }]) {
+    const at = { ...c, args: { agentId: A, spec }, state, apply: store };
+    for (const mode of ['503', 'lost']) {
+      const { r, writes } = await change(at, mode);
+      assert.equal(r.ok, true, `${JSON.stringify(spec)} ${mode}: ${JSON.stringify(r).slice(0, 700)}`); assert.equal(r.data.answer, 'saved'); assert.equal(r.data.verification.verified, true); assert.equal(writes, 1);
+    }
+    const no = await change(at, 'unsaved');
+    assert.equal(no.r.code, 'VERIFY_FAILED', `${JSON.stringify(spec)}: ${JSON.stringify(no.r).slice(0, 700)}`); assert.equal(no.writes, 1);
+    // Something else moved: the tool's own check does not find the value, so it is not "saved".
+    const other = await change({ ...at, apply: (s) => { s.agentName = 'Somebody else'; } }, '503');
+    assert.equal(other.r.code, 'VERIFY_UNCLEAR', JSON.stringify(other.r).slice(0, 700));
+  }
 });
 
 test('set_convai_outbound: whether the agent can start conversations now is always said', () => {

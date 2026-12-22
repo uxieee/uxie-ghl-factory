@@ -4,7 +4,7 @@
 // readback.video.json there).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { makeLeaf, normalizeVideoExtra, videoSourceProblems, videoTypeOf } from '../core/funnel-pages.mjs';
 import { applyPageEdits } from '../core/page-edit.mjs';
 

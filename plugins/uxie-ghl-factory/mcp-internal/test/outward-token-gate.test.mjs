@@ -3,7 +3,7 @@
 // its input schema: an undeclared field is stripped before the handler sees it, and the gate would then refuse every confirmed call.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 // publish_workflow left this list on 2026-11-18 (repo owner): it publishes in one call with confirm:true and ignores a token.
 const GATED = [

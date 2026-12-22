@@ -1,7 +1,8 @@
 // t23 (2026-09-29): Agent Logs fidelity + the Voice AI / Conversation AI log reads.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS, registerTools } from '../core/tools.mjs';
+import { registerTools } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { classifyCall } from '../core/location-binding.mjs';
 import { PRODUCTS, sessionRow, FILTER_FIELDS } from '../core/agent-logs.mjs';
 import { voiceCallLogsQuery, voiceCallRow, voicePendingQuery, caiConversationLogsQuery, toEpochMs } from '../core/ai-call-logs.mjs';

@@ -73,7 +73,7 @@ test('an unknown groupBy key, two time buckets, or a bad time zone are refused b
 });
 
 // the tool: the runtime window's own walk, then the rollup; a refusal is an error with the reason, never a partial result
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 const tool = () => TOOLS.find((t) => t.name === 'get_workflow_step_counts');
 const deps = (win) => ({ state: {}, makeGw: () => ({ call: async () => ({ ok: true, json: {} }) }), collectRuntimeWindow: async () => win });
 const args = { locationId: 'L', workflowId: 'W', fromDate: T('2026-10-29T00:00:00Z'), toDate: T('2026-10-31T00:00:00Z') };

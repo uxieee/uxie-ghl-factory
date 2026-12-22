@@ -42,6 +42,16 @@ commit bodies carry the detail.
   exist, on an operator HighLevel does not know, or on a custom value without its key is refused, and the text gives the exact
   `modifyStep` that repairs it. Loop items (`{{loopItem.…}}`) inside a loop and math steps without a number are accepted.
   Conditions inside Wait steps are not checked yet.
+- **A Loop or a Router can be added to an existing workflow** (bl-1056). An edit now stores them exactly as a new build does. Also
+  repaired, for builds too: a Router branch with `always_run` or `fallback` dropped its conditions without a word, so it ran for
+  everybody; an "or" of two groups was stored as "and"; settings inside `attributes` were lost. Such forms are refused with the
+  correct one. Every matching Router branch runs, not only the first; the guide says so now.
+- **A loop may end with an if/else or a router and still go on** (bl-1573). HighLevel refused a new workflow with a condition at the
+  end of a loop and steps after the loop, because the step after it hung on the wrong step. Builds and edits now link it as
+  HighLevel's builder does.
+- **A new step reads the step it names, not itself** (bl-1571). A calculation inserted with `{{math_operation.1.result}}` was stored
+  with its own number. References inside a copied piece follow the copy; `STEP_NUMBER_UNCLEAR` names both steps when a number can
+  mean two.
 - A rename of a math step, or an insert after it, no longer changes its number (bl-1567); an if/else inserted into a loop belongs to
   the loop (bl-1568).
 - **The sign-in finds a browser that is already installed** (bl-1562). When Playwright's own browser is missing it now tries the

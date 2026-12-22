@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 // list_brand_voices / create_brand_voice against a fake gateway. Fake ids only.
 const list = TOOLS.find((t) => t.name === 'list_brand_voices');

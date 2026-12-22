@@ -3,7 +3,7 @@
 // knowledge/sniffs/funnels-wave1-2026-09-26 and funnels-wave10-e-plan-2026-09-28.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { planCreateFunnel, createdId, listAllDocuments, BLANK_TEMPLATES, webinarStartUtc } from '../core/funnel-create.mjs';
 import { planDeleteFunnel, planSplit, splitStamp } from '../core/funnel-ops.mjs';
 

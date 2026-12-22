@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeStyleValue as n, normalizeStyles, isShaped } from '../core/style-values.mjs';
 import { storedMap } from '../core/style-layer.mjs';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 test('unit strings split into {value, unit}: px, %, em, rem, negatives and decimals', () => {
   assert.deepEqual(n('paddingTop', '16px'), { value: 16, unit: 'px' });

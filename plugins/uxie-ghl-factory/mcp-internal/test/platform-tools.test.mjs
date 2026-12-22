@@ -2,7 +2,7 @@
 // manage_custom_value (+ folders), manage_tag. Fake gateway with a store; sleep injected so lag re-reads do not wait.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { unexpectedLocationChanges, proveTarget } from '../core/platform-tools.mjs';
 
 const tool = (n) => TOOLS.find((t) => t.name === n);

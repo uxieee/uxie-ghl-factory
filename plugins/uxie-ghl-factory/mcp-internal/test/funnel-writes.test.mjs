@@ -2,7 +2,7 @@
 // The fake stores each change, so a read shows what HighLevel would show.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { nextFunnelRead, recordReads } from '../core/funnel-writes.mjs';
 import { setPublishMinAgeForTests } from '../core/publish-confirmation.mjs';
 setPublishMinAgeForTests(0);

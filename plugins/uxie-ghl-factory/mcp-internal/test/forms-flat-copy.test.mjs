@@ -7,7 +7,7 @@
 // to `form`; never create them on a clean document.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = () => TOOLS.find((t) => t.name === 'update_form_data');
 const deps = (gw) => ({ state: { tokenFile: '/fixture/token.txt' }, makeGw: () => gw });

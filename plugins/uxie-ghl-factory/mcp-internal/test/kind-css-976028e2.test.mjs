@@ -9,7 +9,7 @@ import { kindCssUnverifiedKinds } from '../core/kind-css.mjs';
 import { FACTORY_SOURCE, KIND_FACTORY_EXTRA, KIND_FACTORY_STYLES } from '../core/kind-factory-defaults.mjs';
 import { nodeLayerCss } from '../core/style-layer.mjs';
 import { kindCssUnverifiedWarning, makeLeaf } from '../core/funnel-pages.mjs';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 test('the per-kind spec and the factory defaults are both pinned to page builder 976028e2 (one chunk, one bundle)', () => {
   assert.equal(KIND_CSS_SOURCE.chunk, 'pageBuilder index.976028e2.js');

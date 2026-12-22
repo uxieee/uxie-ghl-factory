@@ -3,7 +3,7 @@
 // failed read is never called proof.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readBack, afterUncertainWrite, readBackWaits, isUncertainWrite, readFailed, readBackFailure, sameValue, READ_BACK_DELAYS_MS, workflowReadBack, triggerReadBack } from '../core/read-back.mjs';
+import { readBack, afterUncertainWrite, readBackWaits, isUncertainWrite, readFailed, readBackFailure, sameValue, leftBehind, holds, READ_NOISE, READ_BACK_DELAYS_MS, workflowReadBack, triggerReadBack } from '../core/read-back.mjs';
 import { reread } from '../core/funnel-ops.mjs';
 import { readBackWithBackoff, verifyPipeline, isReadBackLag, READBACK_DELAYS_MS } from '../core/pipelines.mjs';
 import { settle } from '../core/platform-tools.mjs';
@@ -98,6 +98,15 @@ test('object key order is not a difference; a missing key and undefined are the 
   assert.equal(sameValue({ a: 1, b: undefined }, { a: 1 }), true);
   assert.equal(sameValue([1, 2], [2, 1]), false);
   assert.equal(sameValue({ a: null }, {}), false);
+});
+
+test('the traceId of an answer is not a difference and not a rest; nothing else is left out', () => {
+  assert.deepEqual([...READ_NOISE], ['traceId']);
+  assert.equal(sameValue({ a: 1, traceId: 'x' }, { a: 1, traceId: 'y' }), true); assert.equal(sameValue({ a: 1, traceId: 'x' }, { a: 1 }), true);
+  assert.equal(sameValue([{ page: { status: 200, json: { traceId: 'x' } } }], [{ page: { status: 200, json: { traceId: 'y' } } }]), true);
+  for (const key of ['updatedAt', 'dateUpdated', 'version', 'trace', 'requestId']) assert.equal(sameValue({ [key]: 'x' }, { [key]: 'y' }), false, key);
+  assert.deepEqual(leftBehind({ a: 1 }, { a: 1, traceId: 'x' }, { a: 1, traceId: 'y' }), []); assert.deepEqual(leftBehind({ a: 1 }, { a: 1, b: 2 }, { a: 1, b: 2 }), ['b']);
+  assert.equal(holds({ a: 1, traceId: 'x' }, { a: 1, traceId: 'y' }), true); assert.equal(holds({ a: 1, traceId: 'x' }, { a: 2, traceId: 'x' }), false);
 });
 
 test('one tool call waits 6.5 seconds at most in all, however many read-backs it does', async () => {

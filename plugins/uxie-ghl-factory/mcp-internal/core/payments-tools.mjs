@@ -30,8 +30,15 @@ function checkIds(args, ...names) {
   return null;
 }
 
-// a URL inside an error body is a share link: never echo it
-const redactUrls = (v) => JSON.parse(JSON.stringify(v ?? {}).replace(/https?:\/\/[^"\\\s]+/g, '<url>'));
+// An invoice id can belong to another sub-account, and an error answer can describe that invoice. So only the fields that say what
+// went wrong are passed on, as text, without a link, an e-mail address or an id.
+const errorOnly = (v) => {
+  const text = (x) => x.replace(/https?:\/\/\S+/g, '<url>').replace(/\S+@\S+/g, '<e-mail>').replace(/\b(?=[\w-]*\d)[\w-]{16,}\b|\b[A-Za-z0-9]{20,}\b/g, '<id>').slice(0, 300);
+  const kept = Object.entries(v && typeof v === 'object' ? v : {}).filter(([k]) => ['statusCode', 'error', 'message', 'msg', 'code'].includes(k))
+    .map(([k, x]) => [k, typeof x === 'string' ? text(x) : Array.isArray(x) ? x.filter((y) => typeof y === 'string').map(text) : x])
+    .filter(([, x]) => ['string', 'number', 'boolean'].includes(typeof x) || Array.isArray(x));
+  return Object.fromEntries(kept);
+};
 
 // the share URL sits under a url-or-link key, top level or one level down; never read out of `message` or any other key
 function findUrl(json) {
@@ -81,6 +88,17 @@ export function makePaymentsTools({ describe, schema, guard }) {
     return last;
   }
 
+  // bl-1551: HighLevel may answer for an invoice id of any sub-account that this login can reach. So both invoice tools read the invoice
+  // first, and go on only when the stored invoice itself names the asked id (_id) and this sub-account (altId). A missing or another
+  // value is refused, before a share URL is asked for. The words are fixed: no id, mode or address of the other invoice is in them.
+  async function readOwnInvoice(gw, loc, id) {
+    const r = await readVariants(gw, loc, `/invoices/${id}`);
+    if (!r.ok) return { error: fromHttp(r.status, errorOnly(r.json)) };
+    if (r.json?._id === id && r.json.altId === loc) return { invoice: r.json };
+    return { error: fail(CODES.LOCATION_FORBIDDEN, 'the answer does not show this invoice as one of this sub-account, so nothing of it is returned.',
+      'Take the invoice id from the invoice list of this sub-account, or pass the locationId of the sub-account that owns the invoice.') };
+  }
+
   // payment links, paged: with a total the page loop ends at it; an empty page also ends it
   async function linkPages(gw, loc, { limit, offset, until }) {
     const rows = [];
@@ -128,12 +146,17 @@ export function makePaymentsTools({ describe, schema, guard }) {
       description: describe('get_invoice_share_url', 'Read the public (long) URL of one invoice (GET /invoices/gen-url on backend, type=invoice). The URL is a capability: anyone holding it can open the invoice, so it is returned to you only and never logged or recorded. There is no short-link option on purpose: shortUrl=true mints a new link, which is a write. Payment-link share URLs are not proven on this route. Read-only.'),
       inputSchema: schema({ locationId: z.string(), invoiceId: z.string() }),
       readOnly: true,
-      capabilities: [{ method: 'GET', path: '/invoices/gen-url', origin: BACKEND }],
+      capabilities: [
+        { method: 'GET', path: '/invoices/{id}', origin: BACKEND },
+        { method: 'GET', path: '/invoices/gen-url', origin: BACKEND },
+      ],
       handler: async (args, h) => guard(async () => {
         const bad = checkIds(args, 'invoiceId'); if (bad) return bad;
         const gw = be(args, h);
+        const own = await readOwnInvoice(gw, args.locationId, args.invoiceId);
+        if (own.error) return own.error;
         const r = await readVariants(gw, args.locationId, `/invoices/gen-url?id=${args.invoiceId}&type=invoice`);
-        if (!r.ok) return fromHttp(r.status, redactUrls(r.json));
+        if (!r.ok) return fromHttp(r.status, errorOnly(r.json));
         const url = findUrl(r.json);
         if (!url) return fail(CODES.ENGINE_ABORT, 'the share-url read answered with no URL.', 'Nothing was concluded; check the invoice id and retry.');
         return ok({ invoiceId: args.invoiceId, url, kind: 'long' });
@@ -193,12 +216,10 @@ export function makePaymentsTools({ describe, schema, guard }) {
         const bad = checkIds(args, 'id'); if (bad) return bad;
         const gw = be(args, h);
         if (args.kind === 'invoice') {
-          const r = await readVariants(gw, args.locationId, `/invoices/${args.id}`);
-          if (!r.ok) return fromHttp(r.status, r.json);
-          const doc = r.json;
-          const same = doc && typeof doc === 'object' && (doc._id ?? doc.id) === args.id;
-          const live = same ? doc.liveMode : undefined;
-          return ok({ kind: 'invoice', id: args.id, mode: modeOf(live), liveMode: typeof live === 'boolean' ? live : null, status: same ? doc.status ?? null : null });
+          const own = await readOwnInvoice(gw, args.locationId, args.id);
+          if (own.error) return own.error;
+          const { liveMode: live, status = null } = own.invoice;
+          return ok({ kind: 'invoice', id: args.id, mode: modeOf(live), liveMode: typeof live === 'boolean' ? live : null, status });
         }
         if (args.kind === 'payment_link') {
           const r = await linkPages(gw, args.locationId, { limit: 50, offset: 0, until: (rows) => rows.some((l) => (l._id ?? l.id) === args.id) });

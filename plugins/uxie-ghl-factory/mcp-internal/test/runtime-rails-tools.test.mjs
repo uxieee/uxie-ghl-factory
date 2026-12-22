@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 // The 2026-08-22 runtime rails: get_trigger_logs, get_account_workflow_overview,
 // test_custom_code, and get_workflow_logs's executionId mode. Stub responses mirror the

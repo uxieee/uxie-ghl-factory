@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { orchestrate } from '../../skills/create-ghl-workflow/engine/orchestrate.mjs';
 import { hasAssetLabelledStep } from '../../skills/create-ghl-workflow/engine/marketplace.mjs';
 

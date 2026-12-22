@@ -3,7 +3,7 @@ import { setPublishMinAgeForTests } from '../core/publish-confirmation.mjs';
 setPublishMinAgeForTests(0);
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { checkSelection, diffStored, manifestIndex, CONFLICT_KEYS, PUSH_CATEGORIES, buildPushBody, nonEmptyCategories, listAgencyLocations, resolveTargets } from '../core/snapshots.mjs';
 
 // Snapshots are AGENCY-scoped: a mistake is not confined to one sub-account. Three of the four

@@ -19,6 +19,8 @@
 // Severity: warnings only — a reference to a producer the engine can see is checkable; runtime
 // join semantics are server-side and stay unasserted.
 
+import { loopsAround } from './graph-scope.mjs';
+
 export const STEP_OUTPUTS = Object.freeze({
   chatgpt:            { ns: 'chatgpt',            fields: ['response'], kind: 'fixed' },
   custom_webhook:     { ns: 'custom_webhook',     fields: ['response', 'headers', 'status'], kind: 'per-instance', from: 'attributes.webhookResponse (requires saveResponse:true + a successful test request)' },
@@ -63,6 +65,8 @@ function sheetsRefMismatch(ref, step) {
     return `column ${ref.field} is past the step's ${headers.length} sheetHeaders`;
   return null;
 }
+const LOOP_ITEM = /\{\{\s*loopItem(?![\w-])[^{}]*\}\}/;
+const LOOP_COUNTER = /\{\{\s*loopCounter(?![\w-])[^{}]*\}\}/;
 const REF_RE = /\{\{\s*\[?([a-z_][a-z0-9_-]*)\]?\.(\d+)\.([^}\s]+)\s*\}\}/gi;
 
 /** Every {{ns.N.field}} step-output reference in a string. */
@@ -120,11 +124,33 @@ export function checkStepOutputRefs(templates, ctx = {}, opts = {}) {
   const warn = (m) => { if (typeof ctx.warn === 'function') ctx.warn(m); };
   const producers = stepProducers(templates);
   const findings = [];
+  // Runs `first` before `then`, for certain? A jump back and a loop around both can bring a result from the round before.
+  const jumps = (templates ?? []).some((t) => t?.type === 'goto');
+  const byId = new Map((templates ?? []).map((t) => [t?.id, t]));
+  const loopIds = (id) => new Set(loopsAround(templates, id).map(({ loop }) => loop.id));
+  const runsBefore = (first, then) => { const seen = new Set(); for (let at = byId.get(then.parentKey); at && !seen.has(at.id); at = byId.get(at.parentKey)) { if (at.id === first.id) return true; seen.add(at.id); } return false; };
   for (const t of templates ?? []) {
     if (opts.onlyIds && !opts.onlyIds.has(t.id)) continue;
     const texts = [];
     const walk = (v) => { if (typeof v === 'string') texts.push(v); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
     walk(t?.attributes);
+    const [item, counter] = [LOOP_ITEM, LOOP_COUNTER].map((re) => texts.map((s) => re.exec(s)?.[0]).find(Boolean));
+    if (item || counter) {
+      const loop = loopsAround(templates, t.id)[0]?.loop;
+      const [tag, why] = !loop ? [item ?? counter, 'it stands in no loop, so the value is empty. Put the step into the "body" of the loop']
+        : loop.attributes?.loopOver === 'range' ? [item, `the loop '${loop.name ?? loop.id}' counts numbers and has no item, so the value is empty. Write {{loopCounter}}, or let the loop go over a list`]
+          : [counter, `the loop '${loop.name ?? loop.id}' goes over a list and has no counter, so the value is empty. Write {{loopItem.<field>}}, or make it a range loop`];
+      if (tag) warn(`LOOP_FIELD_OUTSIDE: '${t.name ?? t.id}' uses ${tag}, and ${why}.`);
+    }
+    // For a condition, condition-check.mjs refuses the same (COND_OUTPUT_NOT_BEFORE).
+    const asked = jumps ? [] : texts.flatMap(findOutputRefs);
+    for (const { type, n, raw } of new Map(asked.map((r) => [`${r.type}:${r.n}`, r])).values()) {
+      const found = (producers.get(type) ?? []).filter((p) => p.ns.has(n)).map((p) => p.step);
+      if (!found.length || !found.every((s) => runsBefore(t, s))) continue;
+      const mine = loopIds(t.id);
+      if (mine.size && found.some((s) => [...loopIds(s.id)].some((l) => mine.has(l)))) continue;
+      warn(`step output ${raw} on '${t.name ?? t.id}': number ${n} is '${found[0].name ?? found[0].id}', which runs after '${t.name ?? t.id}', so there is no result yet. Put '${t.name ?? t.id}' behind it.`);
+    }
     for (const s of texts) for (const ref of findOutputRefs(s)) {
       const list = producers.get(ref.type) ?? [];
       const hit = list.find((p) => p.ns.has(ref.n));
@@ -132,6 +158,10 @@ export function checkStepOutputRefs(templates, ctx = {}, opts = {}) {
         findings.push(ref);
         warn(`step output ${ref.raw} on '${t.name ?? t.id}': no ${ref.type} step answers to ${ref.n} in this workflow — the reference renders literally/empty at runtime. N is the producer's stored stepIndex; a producer with no stepIndex answers to its occurrence position (see references/step-outputs).`);
         continue;
+      }
+      if (hit.step === t && Number.isInteger(t.stepIndex) && list.filter((p) => p.ns.has(ref.n)).length === 1) {
+        findings.push(ref);
+        warn(`step output ${ref.raw} on '${t.name ?? t.id}': ${ref.n} is its own number, so it reads a result that it does not have yet. Write the number of the step that it must read.`);
       }
       if (ref.type === 'google_sheets') {
         const why = sheetsRefMismatch(ref, hit.step);

@@ -20,13 +20,16 @@ export async function versionsBefore({ gw, args }) {
 /**
  * The version that THIS save made: { versionId, rows } or { failure }. The version list can be one read old, and then its newest
  * row is the version from before; to publish that one puts the old page in public and looks like success.
- * saved: the answer to the save. It names the file of the page (pageDataUrl), and the version row names the same file.
- * earlier: versionsBefore(), for a save whose answer was lost: then the one row that was not there before is the version.
+ * saved: the answer to the save. It names the file of the page (pageDataUrl), and the version row names the same file
+ * (page_download_path): proven live on 2026-12-23 (t11b). So a new row with another file is the save of somebody else.
+ * earlier: versionsBefore(), for a save whose answer was lost, or a list without files: then the one row that was not there
+ * before is the version, when it does not name another user as its author.
  */
 export async function builtVersion({ gw, args, saved, earlier, waits }) {
   const file = saved?.pageDataUrl;
   let rows = [];
-  const mine = () => (file && rows.some((v) => v.page_download_path) ? rows.filter((v) => v.page_download_path === file) : earlier ? rows.filter((v) => !earlier.has(v.version_id)) : []);
+  const isOurs = (v) => !v.updated_by || !gw.uid || v.updated_by === gw.uid;
+  const mine = () => (file && rows.some((v) => v.page_download_path) ? rows.filter((v) => v.page_download_path === file) : earlier ? rows.filter((v) => !earlier.has(v.version_id) && isOurs(v)) : []);
   const result = await readBack({ ...waits(), saved: () => mine().length === 1 && Boolean(mine()[0].version_id), read: async () => {
     const r = await gw.call('GET', versionsPath(args));
     if (!r.ok || !Array.isArray(r.json)) throw readFailed(r);

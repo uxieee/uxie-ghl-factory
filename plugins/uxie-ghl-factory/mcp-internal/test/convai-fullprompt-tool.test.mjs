@@ -2,7 +2,7 @@
 // a fullPrompt write is PUT whole, read back, and the result names the owner. The compiler side is in convai-compiler.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'update_convai_agent');
 const RECORD = { id: 'A1', locationId: 'L', name: 'Bot', botType: 'PROMPT_BASED_BOT', mode: 'off', channels: ['SMS'], personality: 'p', goal: 'g', instructions: 'old',

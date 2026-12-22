@@ -2,7 +2,8 @@
 // into a folder / with the Custom API switch.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS, compileAiAgentPlan } from '../core/tools.mjs';
+import { compileAiAgentPlan } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { executeAgentPlan } from '../../engines/ai/driver.mjs';
 import { mergeTemplateConfig, templateOverrides } from '../../engines/ai/studio-compiler.mjs';
 

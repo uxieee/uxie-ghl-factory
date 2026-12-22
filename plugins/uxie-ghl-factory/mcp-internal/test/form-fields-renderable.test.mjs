@@ -5,7 +5,7 @@
 // against the released behaviour: the same input that used to be written verbatim is now written renderable.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { renderableFields, blankSubmitWarning, STANDARD_ELEMENTS } from '../core/form-fields.mjs';
 import { addressGroup, carries, ADDRESS_CHILDREN } from '../core/form-fields.mjs';
 

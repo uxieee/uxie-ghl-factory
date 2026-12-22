@@ -1,7 +1,7 @@
 // t24 (2026-09-29): get_agent_session joins managed-agent ratings from /agent-logs/feedback/states (location-wide, sentiment only).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { sessionFeedback } from '../core/agent-logs.mjs';
 
 const tool = (n) => TOOLS.find((t) => t.name === n);

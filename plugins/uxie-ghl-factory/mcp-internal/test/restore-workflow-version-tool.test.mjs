@@ -2,7 +2,7 @@
 // of the routes keeps the read-back REAL: the tool must see what it wrote, not an echo.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { triggerFromVersion, restoreBody, diffVersion } from '../core/version-restore.mjs';
 
 const tool = () => TOOLS.find((t) => t.name === 'restore_workflow_version');

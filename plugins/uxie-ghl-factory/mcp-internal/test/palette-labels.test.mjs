@@ -2,7 +2,7 @@
 // built-in value (measured live, knowledge sniffs/funnels-wave32-kindcss-live-2026-09-30). A custom label passes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'build_funnel_page');
 const deps = { state: {}, makeGw: () => ({ uid: 'U', call: async () => ({ ok: true, status: 200, json: {} }) }) };

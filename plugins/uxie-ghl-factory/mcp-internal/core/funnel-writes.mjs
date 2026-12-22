@@ -30,8 +30,7 @@ const isReadable = (path, json) => { const rule = READS.find(([start]) => path.s
 const isAnswer = (op, path, r) => (r?.ok ? isReadable(path, r.json) : (op === 'delete-funnel' && path.startsWith('/funnels/funnel/fetch/') && (r?.status === 400 || r?.status === 404))
   || (r?.status === 404 && path.startsWith('/funnels/funnel/cookie-consent') && /data url not found/i.test(JSON.stringify(r.json ?? ''))));
 const failedRead = (kept, op) => [...kept].find(([path, r]) => !isAnswer(op, path, r))?.[1];
-const withoutTrace = ({ status, json }) => ({ status, json: json && typeof json === 'object' && !Array.isArray(json) ? { ...json, traceId: undefined } : json });
-const valueOf = (kept) => Object.fromEntries([...kept].map(([path, r]) => [path, withoutTrace(r)]));
+const valueOf = (kept) => Object.fromEntries([...kept].map(([path, { status, json }]) => [path, { status, json }]));
 
 /** The view of get_funnel that shows what an op changes. */
 const VIEWS = { settings: 'settings', 'publish-page': 'lookups', 'unpublish-page': 'lookups', 'add-header': 'security', 'edit-header': 'security', 'delete-header': 'security', 'add-event': 'events', 'edit-event': 'events',

@@ -9,7 +9,7 @@
 // escape-hatch call, including the agent→flow link PUT.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { tempDir } from './_tmp.mjs';
 
 const raw = TOOLS.find((t) => t.name === 'raw_request');

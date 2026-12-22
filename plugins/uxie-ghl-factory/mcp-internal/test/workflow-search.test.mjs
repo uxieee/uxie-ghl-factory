@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { searchWorkflowRoster } from '../core/workflow-search.mjs';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const rows = [
   { _id: 'w1', name: 'Alpha', status: 'draft', parentId: null, updatedBy: 'U1', createdAt: '2026-10-01T00:00:00Z', updatedAt: '2026-10-20T00:00:00Z' },

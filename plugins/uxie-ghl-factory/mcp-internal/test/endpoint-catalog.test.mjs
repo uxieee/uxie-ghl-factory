@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { scrubText } from '../scripts/lib/public-projection.mjs'; // the catalogue carries projected notes (2026-11-11)
 
 // D2 — nothing in test/ read the endpoint catalogue at all, which is exactly why a hardcoded "222"

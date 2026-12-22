@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { makeSection, resetIds, makeLeaf } from '../core/funnel-pages.mjs';
 import { applyPageEdits, verifyEdits } from '../core/page-edit.mjs';
 import { keyframesFor, entranceCss, hoverCss, entranceClass, hoverClass, stripAnimationCss, parentAnimationOffset } from '../core/page-animation.mjs';

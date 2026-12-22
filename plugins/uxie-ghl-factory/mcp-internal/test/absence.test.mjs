@@ -2,7 +2,7 @@
 // says nothing: a delete is then "unclear", never "deleted".
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { honestWriteTool, changed } from '../core/honest-writes.mjs';
 import { setPublishMinAgeForTests } from '../core/publish-confirmation.mjs';
 setPublishMinAgeForTests(0);

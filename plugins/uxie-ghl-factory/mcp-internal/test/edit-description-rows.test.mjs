@@ -1,7 +1,7 @@
 // bl-512, bl-380, bl-389, bl-393: requirements the edit engine enforces that the tool description never said.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 // What a client shows: the tool description plus each argument's description (the tool description has a 2048 cap).
 const tool = TOOLS.find((t) => t.name === 'edit_workflow');

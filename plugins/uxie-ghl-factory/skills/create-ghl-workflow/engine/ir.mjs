@@ -6,7 +6,7 @@ export class IRError extends Error {
 
 // Node-level scope arrays that hold a nested linear sequence (a child graph).
 // Every multipath container reaches its children through one of these.
-const SCOPE_KEYS = ['onEvent', 'onTimeout', 'onFound', 'onNotFound', 'onBooked', 'onNotBooked', 'default', 'body'];
+export const SCOPE_KEYS = ['onEvent', 'onTimeout', 'onFound', 'onNotFound', 'onBooked', 'onNotBooked', 'default', 'body'];
 
 // ─── Container kinds: `kind:` is an accepted alias for `type:` ────────────────────────
 // The find/merge containers are discriminated in the compiler by node.type. An author
@@ -324,6 +324,21 @@ export function walkNodes(nodes, visit) {
     for (const p of n.paths ?? []) walkNodes(p.then, visit);
     for (const k of SCOPE_KEYS) walkNodes(n[k], visit);
   }
+}
+
+/** The authored tree with every node passed through `to`, in every child scope. A node that `to` leaves alone keeps its object. */
+export function mapNodes(nodes, to) {
+  if (!Array.isArray(nodes)) return nodes;
+  const list = (rows) => (Array.isArray(rows) ? rows.map((r) => { const then = r && typeof r === 'object' ? mapNodes(r.then, to) : undefined; return then === undefined || then === r.then ? r : { ...r, then }; }) : rows);
+  const same = (x, y) => x === y || (Array.isArray(x) && Array.isArray(y) && x.length === y.length && x.every((v, i) => v === y[i]));
+  const out = nodes.map((node) => {
+    if (!node || typeof node !== 'object') return node;
+    const n = to(node);
+    const patch = {};
+    for (const [k, v] of [['branches', list(n.branches)], ['paths', list(n.paths)], ...SCOPE_KEYS.map((s) => [s, mapNodes(n[s], to)])]) if (v !== undefined && !same(v, n[k])) patch[k] = v;
+    return Object.keys(patch).length ? { ...n, ...patch } : n;
+  });
+  return same(out, nodes) ? nodes : out;
 }
 
 // Every key buildTrigger (compiler.mjs) actually reads, plus `active`, which parseIR defaults.

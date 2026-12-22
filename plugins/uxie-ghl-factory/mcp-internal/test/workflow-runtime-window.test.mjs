@@ -26,7 +26,8 @@ import { makeAuditCircuit } from '../core/audit-gateway.mjs';
 // scrub exactly the way a shipped response does, so it calls the same `ok()` core/tools.mjs
 // calls; a local copy of the scrub would prove only that the copy agreed with itself.
 import { ok } from '../core/errors.mjs';
-import { TOOLS, makeGatewayFactory, processAuditPacing } from '../core/tools.mjs';
+import { makeGatewayFactory, processAuditPacing } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import {
   AUDIT_CAPABILITY_VERSION,
   RUNTIME_WINDOW_CAPABILITY_IDS,

@@ -5,7 +5,7 @@
 // reads back published, and a change-status to draft clears it. The plain build is the control.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const buildTool = () => TOOLS.find((candidate) => candidate.name === 'build_workflow');
 

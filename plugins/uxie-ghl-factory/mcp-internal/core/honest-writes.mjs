@@ -60,15 +60,19 @@ export function created({ on, kind, list, again, rows, ownParent = false, name =
     const wanted = match ? null : clean(name(ctx.body, ctx));
     const hits = (fresh) => fresh.filter((r) => (match ? match(r, ctx.body) : clean(nameOf(r)) === wanted && inPlace(r, ctx.body)));
     let fresh = [];
+    let tooLong = false;
     return {
       used: earlier,
       adds: true,
       what: `the new ${kind}${wanted ?? ctx.body?.name ? ` "${wanted ?? ctx.body.name}"` : ''}`,
       before: known ? [] : undefined,
-      read: async () => { fresh = (await readList()).filter((r) => !known?.has(id(r))); return fresh; },
+      read: async () => {
+        try { fresh = (await readList()).filter((r) => !known?.has(id(r))); } catch (error) { tooLong = error?.tooLong === true; throw error; }
+        return fresh;
+      },
       saved: () => Boolean(known) && hits(fresh).length === 1,
-      stop: ({ error }) => !known && !error,   // without the state before, more reads prove nothing more
-      seen: () => (hits(fresh).length ? `${known ? 'New and' : 'Listed'} as sent: ${hits(fresh).map(id).join(', ')}.`
+      stop: ({ error }) => tooLong || (!known && !error),   // without the state before, more reads prove nothing more
+      seen: () => (tooLong ? wanted ? `Look for "${wanted}" in it.` : '' : hits(fresh).length ? `${known ? 'New and' : 'Listed'} as sent: ${hits(fresh).map(id).join(', ')}.`
         : known && fresh.length ? `New, but not as sent: ${fresh.slice(0, 5).map((r) => `${nameOf(r) ? `"${nameOf(r)}" ` : ''}${id(r)}`).join(', ')}.` : ''),
       json: () => json(hits(fresh)[0]),
     };
@@ -181,7 +185,7 @@ const brokenStream = ({ threw, error }) => threw && (['SSE_INCOMPLETE', 'SSE_EXP
 const isObject = (v) => v !== null && typeof v === 'object';
 /** Through ok(), which takes every secret out of what a tool returns. */
 const dataOf = (data) => ({ data: ok(data).data });
-const checksOf = (data) => ['applied', 'verified', 'appliedVerified', 'deleted', 'gone'].map((k) => data?.[k]);
+const checksOf = (data) => [...['applied', 'verified', 'appliedVerified', 'deleted', 'gone'].map((k) => data?.[k]), data?.verification?.verified];
 /** The tool's own read does not show the change, or it could not be read. */
 const deniedByTool = ({ data }) => checksOf(data).includes(false) || (typeof data?.outcome === 'string' && !PROVEN.has(data.outcome));
 const provenByTool = (result) => result?.ok === true && !deniedByTool(result)

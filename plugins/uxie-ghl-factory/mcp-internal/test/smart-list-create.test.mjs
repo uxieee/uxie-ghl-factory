@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 // create_smart_list exists for exactly one reason: `filterSpecs.filters` must be nested TWO levels
 // and nothing in any API response says so. A one-level envelope — the shape POST /contacts/search/2

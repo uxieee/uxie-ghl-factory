@@ -6,7 +6,7 @@ setPublishMinAgeForTests(0);
 // this file locks the tool surface: preview = one read, refusals before any call, the confirmed sequence.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'set_agent_deployment');
 const row = (o) => ({ id: o.id, locationId: 'L', channel: 'WebChat', providerId: 'WebChat', agentId: 'ME', agentProductType: 'conversation_ai',

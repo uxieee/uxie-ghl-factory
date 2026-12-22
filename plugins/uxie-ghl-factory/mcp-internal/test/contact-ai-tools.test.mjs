@@ -8,7 +8,7 @@
 // — never omit the pair and hope the server keeps or clears it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = (name) => TOOLS.find((candidate) => candidate.name === name);
 const AI_BASE = 'https://services.leadconnectorhq.com';

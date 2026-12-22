@@ -2,7 +2,7 @@
 // (knowledge sniffs/funnels-wave40-f5d-analytics-2026-09-30 ui-reads.after-city-filter.txt) and the live differentials in live-filter-*.json.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { planAdvancedFilters, videoFilters, videoView, ordersView, filterQuery, FILTER_FIELDS, MAX_FILTER_GROUPS } from '../core/funnel-analytics.mjs';
 
 const G = (group, ...filters) => ({ group, filters });

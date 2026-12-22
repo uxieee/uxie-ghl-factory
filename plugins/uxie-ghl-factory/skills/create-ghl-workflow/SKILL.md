@@ -331,9 +331,9 @@ Everything below builds clean, verifies clean, and behaves wrongly at runtime.
   earlier steps would run again. A send window that you add meanwhile still holds the next message.
 - **A dated wait on a blank date does not wait.** It is skipped and the next steps run at once: one run sent ten reminder emails in
   16 seconds. Check that the date has a value before the first dated wait.
-- **`has_value` on a custom value was true while it was blank:** GHL read the key, not the content. `==` on
-  `{{custom_values.<key>}}` with the braces kept does read the content; `has_value` with the braces is not tested. For a link,
-  run `text_formatter` (`extract_url`) and test its result.
+- **A condition on a custom value needs the braces:** `{{custom_values.<key>}}`. Without them GHL reads the key, not the content, so
+  `has_value` was true while the value was blank; such a condition is refused now. With the braces, an empty value takes the Else
+  branch and `==` compares the content (both seen in live runs).
 - **`find_contact` can miss a contact created seconds before** (7 seconds in one run; found a minute later). Put a short wait before
   the lookup, or look again before the Not Found branch acts.
 - **An update to an invoice ends the runs that its `invoice` trigger started,** also when the client only opens the invoice

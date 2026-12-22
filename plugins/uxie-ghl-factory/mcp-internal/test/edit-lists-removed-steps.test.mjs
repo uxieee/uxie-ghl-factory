@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { tempDir } from './_tmp.mjs';
 
 const edit = TOOLS.find((t) => t.name === 'edit_workflow').handler;

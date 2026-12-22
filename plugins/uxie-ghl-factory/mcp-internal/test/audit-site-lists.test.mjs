@@ -4,7 +4,7 @@
 // truncation, and the store-product source. Fixtures only: the fake gateway answers the handful of paths audit_site reads.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const LOC = 'LOC_TEST';
 const audit = TOOLS.find((t) => t.name === 'audit_site');

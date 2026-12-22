@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 // Claude Code shows a model only the first 2048 characters of a tool description (TOOL-DESIGN.md). Anything past
 // that is invisible, including traps and pointers to what the tool does not do. build_funnel_page had grown to 5095

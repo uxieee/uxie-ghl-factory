@@ -6,7 +6,7 @@
 // list, so the diff against the stored document is the gate and the touched set.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const repairTool = () => TOOLS.find((t) => t.name === 'repair_workflow');
 

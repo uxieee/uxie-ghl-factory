@@ -6,7 +6,7 @@
 // branches, workflow rules and merge tags, then the plain PUT and a round-trip verify.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const repairTool = () => TOOLS.find((t) => t.name === 'repair_workflow');
 

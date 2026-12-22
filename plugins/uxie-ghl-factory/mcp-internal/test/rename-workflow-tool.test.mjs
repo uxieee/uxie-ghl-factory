@@ -1,7 +1,7 @@
 // rename_workflow: GHL's dedicated rename route, batch, preview-then-confirm, folder refusal, read-back.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'rename_workflow');
 function fakeGw({ folders = ['F1'], store = { W1: { name: 'Old one', version: 3, status: 'published' }, W2: { name: 'Old two', version: 1, status: 'draft' } }, ignore = new Set() } = {}) {

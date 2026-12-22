@@ -37,7 +37,8 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { AUDIT_CAPABILITIES } from '../core/audit-capabilities.mjs';
 import { makeAuditCircuit, makeAuditGateway, makeAuditLimiter } from '../core/audit-gateway.mjs';
-import { TOOLS, processAuditPacing } from '../core/tools.mjs';
+import { processAuditPacing } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import {
   AI_BUNDLE_CAPABILITY_IDS,
   AI_BUNDLE_CAPABILITY_VERSION,

@@ -3,7 +3,7 @@
 // injected (deps.orchestrate) so the test sees exactly what the tool sends after it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { triggerFromVersion } from '../core/version-restore.mjs';
 
 const tool = () => TOOLS.find((t) => t.name === 'restore_workflow_version');

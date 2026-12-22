@@ -3,7 +3,7 @@
 // path-scoped ones), and DELETE / non-empty writes are untouched.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { refuseEmptyWriteBody } from '../core/raw-request-guards.mjs';
 
 const raw = () => TOOLS.find((t) => t.name === 'raw_request');
