@@ -141,6 +141,35 @@ function couldBeBareKey(value, kind, nextChar) {
   return v.length >= 16 && looksRandom(v);
 }
 
+// One word straight after a secret name (apiKey = "…", password === "…"). It needs no look of a key: people
+// choose words. So it is refused, unless it is clearly the NAME of something or a text for the visitor.
+const NAME_WORD = /^(?:access|refresh|auth|authorization|api|id|csrf|xsrf|jwt|oauth|bearer|token|key|password|passwd|pwd|pass|secret|credentials?|client|user|username|login|session|cookie|new|old|current|confirm|confirmation|repeat|reset|forgot|show|hide|toggle|name|field|input|form|label|error|text|hidden|x|value|type|hash|email|storage|private|public|v|\d{1,2})$/;
+const PLAIN_VALUE = new RegExp(`^(?:${[
+  'string|number|boolean|object|function|undefined|null|symbol|bigint|integer',                      // types
+  'on|off|text|hidden|required|optional|disabled|enabled|include|same-origin|omit|header|query|body|basic|digest|one-time-code', // settings
+  'invalid|missing|incorrect|wrong|expired|empty|weak|medium|strong|short|mismatch|match(?:es)?|valid|visible|loading|passed|failed|success', // states
+].join('|')})[.!:*]?$`, 'i');
+const FOR_THE_VISITOR = /(?:errors?|messages?|labels?|placeholders?|titles?|hints?|texts?|i18n|types?|rules|fields?|classes|classnames?|selectors?|icons?)\s?(?:\.|\[\s?["'`])$/i;
+
+// `token` is also what a parser calls a piece of text: token === "function".
+const PARSER_TOKEN = /^(?:(?:prev|previous|next|current|first|last|start|end|new|old) )?token(?: value| type)?$/;
+
+function isChosenWord(value, kind, before, name, isCompared) {
+  const v = withoutPlaceholders(value).trim();
+  if (v.length < 6 || /\s/.test(v)) return false;
+  if (/[^\x20-\x7e]/.test(v) || PLAIN_VALUE.test(v)) return false;                                      // "Contraseña"; "Required"
+  if (/^(?:[#./<[%]|https?:|input\b|\^|\\)/.test(v)) return false;                                      // a selector, an address, a tag, a pattern
+  if (/^(?:your|insert|enter|paste|replace|example|placeholder)(?![a-z])/i.test(v) || /^([^\d])\1+$/.test(v)) return false; // YOUR_API_KEY, ********
+  if (kind !== 'password' && !/^[\w+/=.~:%@!#$&*^-]+$/.test(v)) return false;                            // code
+  if (/^[A-Za-z]+$/.test(v) && FOR_THE_VISITOR.test(before)) return false;                               // errors.password = "Obligatorio"
+  if (isCompared && PARSER_TOKEN.test(name) && /^(?:[A-Za-z]+|--[a-z-]+)$/.test(v)) return false;
+  if (/ id$/.test(name) || /\.{3}|…|x{3}$/i.test(v)) return false;                                        // the id of a key; "pit-...", "pit-xxx"
+  const words = wordsOf(v).split(' ');
+  if (/^[A-Za-z][A-Za-z_-]*$/.test(v) && (` ${name}`.endsWith(` ${words.join(' ')}`)                     // USE_CREDENTIALS = "use-credentials"
+    || (words.length > 3 && ` ${name}`.endsWith(` ${words.slice(-3).join(' ')}`)))) return false;         // PROXY_SHARED_SECRET = "acme-proxy-shared-secret"
+  return !(/^[A-Za-z][\w.:*-]*$/.test(v) && words.every((w) => NAME_WORD.test(w)));                        // "access_token", "Password"
+}
+
 const Q = '["\'`]';
 const SEP = '\\s{0,40}\\]?\\s{0,40}(?:[!+|?&]{0,2}={1,3}>?|:=?)\\s{0,40}';
 const ATTRIBUTES = '(?:[\\w:-]{1,40}=["\'][^"\']{0,200}["\']\\s{1,9}){0,4}';
@@ -157,6 +186,9 @@ const QUOTED = [
   sticky(`[?!:. ]{0,3}${Q}\\s{0,9}\\)\\s{0,9}[!=]={1,2}\\s{0,9}(${Q})`),                                // prompt("Password?") === "…"
   sticky(`\\s{0,9}\\)\\s{0,9}\\{\\s{0,9}case\\s{0,9}(${Q})`),                                           // switch (password) { case "…"
 ];
+// The same as the first of these, also through a field: passwordInput.value.trim() === "…"
+const DIRECT = sticky(`(?:(?:[-_ ]?(?:input|field|box|el|element))?\\.(?:value|current|val\\(\\)|trim\\(\\)|to(?:Lower|Upper)Case\\(\\)|toString\\(\\))){0,4}${Q}?${SEP}(?:[\\[(]\\s{0,9}){0,3}(${Q})`);
+const TURNED_ROUND = /(["'`])([^"'`\s]{6,200})\1\s{0,3}[!=]={1,2}\s{0,3}[\w$.]{0,60}$/;                      // "…" === password
 const AFTER_COMMA = sticky(`${Q}\\s{0,9},\\s{0,9}(${Q})`);                                          // setItem("token", "…")
 const NEARBY = sticky(`(?![A-Za-z0-9])([^,;\\n{}]{0,80}?)(${Q})([^"'\`\\s]{16,400})\\2`);              // the rest of the same statement
 const BARE = sticky('["\']?\\s{0,3}(?:={1,3}|:=?|->|→|\\bis\\b)\\s{0,3}([A-Za-z0-9_+/=~.@#!$-]{6,400})');
@@ -171,8 +203,21 @@ const PAIR_VALUE_FIRST = new RegExp(`\\bvalue["']?\\s{0,3}:\\s{0,3}(${Q})([^"'\`
 // `key` alone is an ordinary word (key: "ArrowLeft"). It counts as a constant of its own, or with a maker's name.
 const KEY_NAME = new RegExp(`(?<![\\w$-])((?:const|let|var)\\s{1,9})?([\\w$-]{0,40}key)${Q}?${SEP}(${Q})`, 'gi');
 const MAKER = /stripe|openai|anthropic|claude|gemini|google|twilio|sendgrid|mailgun|mailchimp|ghl|highlevel|leadconnector|aws|azure|hubspot|airtable|notion|slack|zapier|paypal|square|shopify|supabase|elevenlabs|retell|vapi|server|prod|live/i;
-const PUBLIC_NAME = /(?:site|public|publishable|search)[-_ ]?(?:api[-_ ]?|access[-_ ]?)?(?:key|token)$/i;
-const isPublic = (name, value) => PUBLIC_NAME.test(name) || (/map/i.test(name) && /^AIza[\w-]{35}$/.test(value.trim()));
+
+/** `siteApiKey`, `site_api_key`, `SITE-API-KEY` → "site api key". */
+const wordsOf = (name) => (name.match(/[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+/g) ?? []).join(' ').toLowerCase();
+// Values that a browser must hold: [the words the name ends or stands with, the shape of the value]. The name
+// alone is not enough (`siteApiKey` is a key), and nor is the shape alone: the SECRET half of reCAPTCHA and
+// Turnstile looks like the public half.
+const PUBLIC_BY_DESIGN = [
+  [/(?:^| )site ?key$/, /^(?:6L[\w-]{38}|0x4[\w-]{18,24}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/], // reCAPTCHA, Turnstile, hCaptcha
+  [/(?:^| )publishable key$/, /^(?:pk_(?:live|test)_|sb_publishable_)\w+$/],
+  [/^(?!.*(?:secret|private|passw))/, /^pk_(?:live|test)_[A-Za-z0-9]{16,}$/],                             // Stripe, under a plain name
+  [/(?:^|(?<!next|nuxt|expo|vite|react app) )pub(?:lic)? ?key$/, /^/],                                       // NEXT_PUBLIC_… is a prefix, not a promise
+  [/(?:^| )search only(?: api| access)? key$/, /^/],
+  [/(?:^| )(?:google ?|g)?maps? /, /^AIza[\w-]{35}$/],
+];
+const isPublic = (name, value) => PUBLIC_BY_DESIGN.some(([words, shape]) => words.test(wordsOf(name)) && shape.test(value.trim()));
 
 const matchAt = (pattern, text, at) => { pattern.lastIndex = at; return pattern.exec(text); };
 const valueFrom = (text, start, quote) => {
@@ -187,17 +232,24 @@ const valueFrom = (text, start, quote) => {
 /** Where the comments are, as [from, to] pairs in order. Read by hand: a pattern would be slow on open ones. */
 function commentRanges(text) {
   const ranges = [];
-  for (const [open, close] of [['/*', '*/'], ['<!--', '-->']]) {
-    for (let from = text.indexOf(open); from !== -1;) {
-      const end = text.indexOf(close, from + open.length);
-      const to = end === -1 ? text.length : end;
-      ranges.push([from, to]);
-      from = end === -1 ? -1 : text.indexOf(open, to);
-    }
+  for (let to = text.indexOf('*/'), last = 0; to !== -1; last = to + 2, to = text.indexOf('*/', last)) {
+    // The nearest opening. An earlier one is not a comment, but text: "*/*", accept="image/*", a pattern.
+    const opening = text.slice(last, to).lastIndexOf('/*');
+    const from = last + opening;
+    if (opening !== -1 && !/[*\\"'`]/.test(text[from - 1] ?? '')) ranges.push([from, to]);
+  }
+  for (let from = text.indexOf('<!--'); from !== -1;) {
+    if (/["'`]/.test(text[from + 4] ?? '')) { from = text.indexOf('<!--', from + 4); continue; } // the text "<!--"
+    const end = text.indexOf('-->', from + 4);
+    ranges.push([from, end === -1 ? text.length : end]);
+    from = end === -1 ? -1 : text.indexOf('<!--', end);
   }
   for (const m of text.matchAll(/(?<![^\s;{}),>])\/\/(?:(?!<\/script)[^\n]){0,3000}/gi)) ranges.push([m.index, m.index + m[0].length]);
   return ranges.sort((a, b) => a[0] - b[0]);
 }
+
+// Names whose one-word value is usually a setting, an algorithm or the name of a storage entry.
+const NOT_STRICT = /^(?:cookie|sess|sid|signature|hmac|basic|auth$)/i;
 
 function namedValueAt(text, name, start, end, inComment) {
   const kind = kindOf(name);
@@ -210,6 +262,14 @@ function namedValueAt(text, name, start, end, inComment) {
   for (const pattern of QUOTED) {
     const m = matchAt(pattern, text, end);
     if (m && isKey(valueFrom(text, pattern.lastIndex, m[1]))) return true;
+  }
+  if (!inComment && !NOT_STRICT.test(name)) {
+    const ahead = text.slice(Math.max(0, start - before.length - 20), start - before.length);
+    const isWord = (value, isCompared) => isChosenWord(value, kind, ahead, wordsOf(whole), isCompared) && !isPublic(whole, value);
+    const direct = matchAt(DIRECT, text, end);
+    if (direct && isWord(valueFrom(text, DIRECT.lastIndex, direct[1]), /[!=]=/.test(direct[0]))) return true;
+    const turned = TURNED_ROUND.exec(text.slice(Math.max(0, start - 280), start));
+    if (turned && isWord(turned[2], true)) return true;
   }
   const comma = matchAt(AFTER_COMMA, text, end);
   if (comma) {
