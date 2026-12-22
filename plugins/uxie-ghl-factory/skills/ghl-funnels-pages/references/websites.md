@@ -30,8 +30,8 @@ So the two operations are asymmetric:
 - **Delete** one → **two calls**. Drop it from the file AND from every page's `sections[]`, or the
   pages fall back to their inline copies and keep rendering it.
 
-Editing the inline copy through `builder/autosave` returns `201`, reads back with the change stored,
-and renders nowhere while the file still carries that id. `auditPageData()` flags any `isGlobal`
+An edit of the inline copy returns `201`, reads back, and renders nowhere while the file still
+carries that id. `auditPageData()` flags any `isGlobal`
 section for exactly this reason.
 
 ```
@@ -39,10 +39,15 @@ POST /funnels/builder/global-sections/{funnelId}
 { "sectionData": [ …whole sections… ], "version": <n> }   → 201 {globalSectionsPath, globalSectionsDownloadUrl}
 ```
 
+🔴 **Send every section.** `sectionData` becomes the whole file. For a section you leave
+out, each page shows its own inline copy, which can be old.
+
 🔴 **Take `version` from the numeric suffix of `globalSectionsPath`, never from
-`globalSectionVersion`.** They are separate counters that drift — sending `5`/`6`/`7` produced version
-fields `1`/`2`/`3`. The path is what `globalSectionsUrl` serves and what the pages render; keying off
-the version field picks a number that already exists and silently overwrites that file.
+`globalSectionVersion`.** They drift apart, and a number that already exists silently overwrites that file.
+
+🔴 **A menu item (`goTo: "url"`) and a form's on-submit `url` need a full `https://` address.** `/` and `/#part` render as
+`https:///`, a dead link. A menu item that points to a step and a link typed in a paragraph are fine; a button's `url` was not
+tested.
 
 ## Section libraries: three sidebar entries, one API
 
@@ -128,9 +133,7 @@ unsubstituted `"{{ webinar_formId }}"`. Clone and snapshot remap form OBJECTS bu
 ✅ **Repairing one is a ONE-FIELD change.** `.text` is display-only: the same real id published with
 the correct name, a wrong name, an empty string, and with no `text` key at all rendered the form in
 all four cases `[proven-live, 2026-09-10]`. Only `value` is resolved. Set `text` as well for whoever
-opens the builder next, but it changes nothing about whether the page works — and it is precisely
-why a dangling reference is so well disguised: the field a human checks is the one the platform
-ignores.
+opens the builder next.
 
 **Before any launch on a template-derived site**, collect
 `[...JSON.stringify(pageData).matchAll(/"formId":\{"value":"([^"]*)"/g)]` for every page and diff

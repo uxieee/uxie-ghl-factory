@@ -202,15 +202,13 @@ workflow API's Bearer scheme, not to these AI-services endpoints.)
 
 **Write rails apply.** Before any create/update, run
 `${CLAUDE_PLUGIN_ROOT}/docs/write-rails.md`'s two gates: the owned-account check (every
-write session) and the one-time ToS disclosure (once per workspace) — this internal API is
-undocumented and off the public, supported surface, same as the workflow builder.
+write session) and the one-time ToS disclosure (once per workspace).
 
 **Never publish or enable an agent without explicit approval.** Create as drafts. Voice AI's
 update PUT carries a `publishAgent=true` query param that the capture always sent — mirror
 what's proven, but confirm with the user before any action on the list below.
 
-**Verify** every write by reading the agent back (GET) and reporting exactly what changed —
-never assume a write succeeded because the response was 200.
+**Verify** every write: read the agent back (GET) and report exactly what changed. A 200 is not proof.
 
 **Reading what an agent did** (all read-only, live 2026-09-29):
 - Every AI product, with the span trace of each turn → Agent Logs: `list_agent_sessions` (rows carry `messageCount`;
@@ -235,23 +233,25 @@ never assume a write succeeded because the response was 200.
   `GET /agent-logs/feedback?productType=super_agents&responseKey=<key>`. Submitting a rating
   (`POST /agent-logs/feedback`) has no tool; its body is in `references/agent-studio.md`.
 
-Delegate never-hand-roll: don't call these endpoints ad hoc — drive them through the
-`engine/` compilers so behavior stays traced to the captures.
+Never hand-roll these calls: drive them through the `engine/` compilers.
 
 ## Writing an agent's prompt
 
 - **Choose the shape by the job.** Booking, support and FAQ bots work well as a warm, numbered flow: a welcome, an
-  intent check, the answers, qualification, then the next step, with the common questions in an FAQ list. Sales and
-  objection bots need a stage-gated flow instead: hook and qualify, surface the problem, walk through the solution,
-  handle objections, then one clear call to action. Advance a stage once its exit condition is met, and never explain the solution before the problem is named.
+  intent check, the answers, qualification, then the next step, with an FAQ list. Sales and objection bots need a
+  stage-gated flow: hook and qualify, surface the problem, walk through the solution, handle objections, then one call
+  to action. Leave a stage once its exit condition is met, and never explain the solution before the problem is named.
 - **Take the voice from the account's own history when it exists.** Read the team's past messages for tone and for
   the questions staff repeatedly ask. Use the questions as the intake list, rephrased generically (no names, dates or
   numbers), and never quote a real message back.
 - **Keep it inside the builder's targets.** Aim for a personality of about 50 to 150 words, a goal of 30 words or fewer,
-  and instructions of roughly 300 to 1500 words. Trim padding before adding a section.
+  and instructions of roughly 300 to 1500 words.
 - **Never invent facts.** No price, discount, guarantee, hour or service that is not in the inputs. Write a placeholder
   that says the team will confirm it.
 - **Promise only what the agent can do.** Mention booking only when a calendar is attached to the agent.
+- 🔴 **It cannot stay silent.** Told not to reply, it sends a stand-in such as "[No reply provided.]"; when it writes nothing,
+  GHL sends an apology. Give those words one short, real reply, matched on the whole message, or turn the AI off for that
+  contact beforehand (`set_contact_ai_status`).
 
 ## Confirm before anything goes live
 

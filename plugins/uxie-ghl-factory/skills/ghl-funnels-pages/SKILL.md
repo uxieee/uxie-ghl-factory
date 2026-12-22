@@ -75,7 +75,7 @@ funnel ──has many──▶ step ──has many──▶ page (control + spli
 |---|---|---|
 | 1 | create the funnel | **`create_funnel`** — `kind` funnel / website / store / webinar / blog; refuses a name already on the location; store and webinar are GHL's blank-template installs (the UI's own blank path) — the load answers 201 whatever its progress, so the result reports the load `status` and is a `VERIFY_FAILED` unless it is `completed` (a `processing` load is re-read until the whole 7-step store is there). A **blog** takes `blog {domain, urlSlug}` (the Create blog screen's pair: the blog is served at `<domain>/<slug>`, shown Published; without them it is a Draft; the slug is checked free first); a blog post needs a category and an author before it can be published — those and the post itself are made on the Blogs screen. A webinar is `webinar.type` `live` (date + start/end time in a timezone, the live link `videoUrl`, optionally a DAILY / WEEKLY / MONTHLY `recurring` series) or `onDemand` (a Media Storage video by id or name, no schedule); the sessions are read back, and it returns `warnings` when a series starts later than the date given or drifts an hour across a daylight-saving change. A new webinar emails nobody: registrants are emailed only after a notification row with a template is enabled on the Edit webinar screen |
 | 2 | attach the domain **before creating steps** | **no tool** — recipe 11. Rows are stamped from the funnel path as it stands when minted, so steps created first get flat paths. 🔴 Run **`audit_site`** first: a path is held per DOMAIN across every document on the location, the attach renames a collision silently and arbitrarily, and routing never follows a later step rename |
-| 3 | create each step (mints its page) | **`edit_funnel` op `create-step`** — refuses on a funnel with no domain (such a step gets no lookup row and 404s); preview returns the `step.id`, pass it back on confirm |
+| 3 | create each step (mints its page) | **`edit_funnel` op `create-step`** — public as soon as it exists (`references/edit-funnel.md`); preview returns the `step.id`, pass it back on confirm |
 | 4 | author + publish the page | **`build_funnel_page`** — composes, validates, writes, reads back, and publishes when you pass `publish:true` |
 | 5 | fix the public path | **`edit_funnel` op `update-step`** with `url` — one PUT moves the step's live row in place; recipe 10 for anything else |
 | 6 | verify | fetch the URL a visitor would, and read the publish state |
@@ -98,9 +98,8 @@ its sessions, notification rows, and the guests and workflow-recipe links the Ed
 `add-header` / `edit-header` / `delete-header` · `add-event` / `edit-event` / `delete-event` (Meta pixel) · `split-test` (`add-variation` on a path you name and it pre-checks → `start`
 `{controlTraffic}` → `declare-winner` `{winnerPageId}`, which archives the other page) ·
 `delete-funnel` (target check: id **and** `expectName`; refused while any page still serves in public —
-unpublish first; the edge keeps serving a deleted page ~70 s). `delete-store` `{expectName}` removes the store from its document — 🔴 **not** a
-document delete: the five `store` steps go and `isStoreActive` turns false, but every other step (Contact Us, Home, a custom product page) stays and a
-website store moves from the Stores tab to Websites (the UI's "Delete all store pages?" is this; delete the document with `delete-funnel`). `update-step` also renames the step's
+unpublish first; the edge keeps serving a deleted page ~70 s). `delete-store` `{expectName}` removes only the five store steps;
+the document and its other steps stay (`delete-funnel` deletes the document). `update-step` also renames the step's
 page record, as the UI does, so the builder's page title never drifts from the step.
 
 Whole-object ops on the same tool (bodies captured from the UI, each proven live):
@@ -168,6 +167,12 @@ up/down-sell) takes `productId: {value: {id: <STEP product id>}}` — an object,
 catalogue id. Its sale needs a card already on file from an earlier purchase in the funnel.
 After a sale, a `sell-product` button or an order form (`one-step-order`, `two-setp-order`) goes where
 `saleAction` says: `go-to-next-funnel-step` (default), `url` + `visitWebsite`, or `step-path` + `stepPath: <step id>`.
+
+🔴 **An order form can match a buyer to an existing contact by phone, and then the new email and name replace the stored ones.**
+Two buyers who share an office phone become one contact, and the workflows read the old contact's fields. The account's
+contact-matching setting decides it: with email only, the same phone made a separate contact (one order each way). Check
+`contactUniqueIdentifiers` on the location before a team buys. An embedded form does the same.
+
 **Step products** — what an order form lists and a sell button sells — are the step's Products tab. Add one with
 `edit_funnel` op `add-step-product` `{stepId, expectName, productId, priceId, displayText?, quantity?, bump?}`: it
 checks the step by id AND name and that the price is one of the product's, refuses a product+price the step already
@@ -310,7 +315,7 @@ What the builder does that a 2xx will not tell you (all measured live):
   select an action"). `build_funnel_page` flags both under `submitAction` in the preview and the result and
   leaves the action as written. Set `extra.action` to `go-to-next-funnel-step`, onto a step that confirms the
   submit and not one showing the same form (that also reads as a failed submit), or to `url` with
-  `extra.visitWebsite`.
+  `extra.visitWebsite` (a full `https://` address: `references/websites.md`).
 
 - 🔴 **The builder's first save of an API-composed page adds an EMPTY popup**, and merely opening the
   General tab of a button whose action is empty rewrites it to `openPopup` pointing at that popup — a
@@ -325,9 +330,6 @@ What the builder does that a 2xx will not tell you (all measured live):
   and demotes the previous one to draft. Restoring a version creates a new DRAFT; the public URL
   does not change until the next publish. `/preview/{pageId}` serves the draft,
   `/preview/{pageId}?version={id}` one exact version.
-- 🔴 **Unpublish is the same lookup route**, on the step AND page rows: `not_found_page` → public 404,
-  `redirect` + `action:"url"` → public 301 to the target. `unpublish-page` does that and nothing else;
-  to publish CONTENT use `build_funnel_page` `publish:true`.
 - 🔴 **Settings are a full write.** `edit_funnel` always sends the UI's whole body from a fresh read,
   so only the fields you name change. Changing `funnelPath` moves the funnel ROOT lookup row in place
   and the old path 404s.

@@ -1,8 +1,5 @@
 # `edit_funnel` — every op, with its arguments and traps
 
-The tool description names the ops. This page holds the detail. Claude Code cuts every tool description at
-2,048 characters.
-
 One op per call. Preview by default; `confirm: true` writes and reads back on a separate request.
 
 ## Ops
@@ -10,10 +7,10 @@ One op per call. Preview by default; `confirm: true` writes and reads back on a 
 | op | arguments | what to know |
 |---|---|---|
 | `settings` | `settings {…}` — only the fields to change; `resetSplitTests: true` for a domain change | sends the UI's FULL `update-settings` body from a fresh read, every unnamed value DERIVED as the Settings page derives it (an absent `autoGenerateSchema` is `false`; the Live/Test payment option only when the funnel stores a mode or the location has no Stripe key). After the write EVERY settings key is re-read: a field you did not name that changed fails the call (`unrequestedChanges`). 🔴 Changing or removing the domain of a FUNNEL that has one stops every split test, ARCHIVES the variation pages and clears split stats — refused unless `resetSplitTests: true` (the page builder asks the same). Without it GHL would leave a split running on a funnel with no domain. A domain carrying a regex/wildcard redirect, or not on the location, is refused |
-| `create-step` | `step {name, url, type?}` | refused when the funnel has no domain: such a step gets no lookup row and 404s. `type` is `optin_funnel_page` / `sales_funnel_page` / `misc_funnel_page`. `url` follows the builder's rule: `/` + lowercase letters, digits, `-`, `_`, `/`; at most 5 segments; the reserved runs (`/store/account`, `/b`, `/c`, `/product`, `/collections`, `/post`, `/category`, `/author`, `/tag`) are refused. The same rule guards `update-step` |
+| `create-step` | `step {name, url, type?}` | 🔴 the new step is **public at once**, blank and with no `noindex`. For a draft, run `unpublish-page` next and read `lookups` back. Refused when the funnel has no domain: such a step gets no lookup row and 404s. `type` is `optin_funnel_page` / `sales_funnel_page` / `misc_funnel_page`. `url` follows the builder's rule: `/` + lowercase letters, digits, `-`, `_`, `/`; at most 5 segments; the reserved runs (`/store/account`, `/b`, `/c`, `/product`, `/collections`, `/post`, `/category`, `/author`, `/tag`) are refused. The same rule guards `update-step` |
 | `update-step` | `stepId`, `name?`, `url?` | one PUT moves the live route, and renames the step's page record as the UI does. Cloudflare may serve the old path for minutes, so it never retries |
 | `reorder-steps` | `order` — every step id, in the new order | the route replaces the steps array, so a partial list is refused; each step goes back as its FULL stored object (a split step keeps its split keys) with `sequence` renumbered; a funnel with store pages is refused (they follow a fixed order — the builder does not let them be dragged) |
-| `clone-step` | `stepId` | |
+| `clone-step` | `stepId` | 🔴 copies the source's PUBLISHED version to a new path that is **public at once** and open to search engines. Later draft edits do not change what it serves. Run `unpublish-page` on the clone next and read `lookups` back |
 | `delete-step` | `stepId` + `expectName` (its current name) | target check |
 | `publish-page` / `unpublish-page` | `pageId`; unpublish takes `redirect? {type: "404" \| "url" \| "step", url?, stepId?}` (`step` = "Choose from existing steps in this funnel": `action:"funnel"`, target = the step id; the step must have a domain attached) | the builder's own route, `PUT /funnels/lookup/multiple`, on the step and page rows. Unpublish answers 404, or 301 to a URL. No version is created: to publish CONTENT, use `build_funnel_page publish:true` |
 | `add-header` | `header {key, value}` — a custom response header | applies to the EXACT-CASE path only |
@@ -43,9 +40,8 @@ One op per call. Preview by default; `confirm: true` writes and reads back on a 
   and only on purpose.
 - **Page-level settings.** Page SEO, tracking code, custom CSS and background are PAGE writes: use
   `build_funnel_page` edit mode (`seo`, op `page`).
-- **A bare extra page** (`create-page`). It makes an ORPHAN page on no step. `create-step` makes a step with its
-  page, and `split-test add-variation` adds a second page.
-- **Funnel FOLDERS** (create, rename, move). They are organisational only, and are left to the Sites screen.
+- **A bare extra page** (`create-page`): an ORPHAN page on no step. Use `create-step` or `split-test add-variation`.
+- **Funnel FOLDERS** (create, rename, move): done on the Sites screen.
 
 ## Page op: replace or append (build_funnel_page edit mode)
 
@@ -59,10 +55,3 @@ stored lines still succeeds, and the op reports them as `droppedContent: [{field
 
 Each appended block is fenced with a hash of its own text (`/* uxie:append:<sha1-8> */…/* /uxie:append */`, or the
 `<!-- … -->` form for HTML). The same block sent twice is appended once. Read-back checks the block is present exactly once.
-
-## Siblings
-
-- `create_funnel` makes the document.
-- `get_funnel` reads it.
-- `build_funnel_page` writes page content.
-- `audit_site` audits.
