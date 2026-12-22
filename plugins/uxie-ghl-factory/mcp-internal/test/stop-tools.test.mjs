@@ -42,6 +42,18 @@ const CASES = {
   archive_blog_post: { args: { postId: id('i'), expectedName: 'Post' }, get: (p) => (/blog\/list/.test(p) ? { data: [{ _id: id('b'), name: 'Site' }], count: 1 } : { blogPost: post }) },
   edit_funnel: { args: { funnelId: 'F1', op: 'unpublish-page', pageId: 'P1' }, get: (p) => (/lookup\/list/.test(p) ? { data: [lookup] } : /^\/users\//.test(p) ? { firstName: 'Test' }
     : { data: { _id: 'F1', name: 'F', locationId: LOC, domainId: 'D1', steps: [{ id: 'S1', name: 'Step', url: '/p', type: 'optin_funnel_page', pages: ['P1'] }] } }) },
+  // The tools that delete: an unread list looks like an empty one, and "it is gone" would follow.
+  delete_custom_color: { args: { colorId: id('x'), expectedName: 'One' }, get: () => ({ customColors: [{ _id: id('x'), name: 'One', value: '#112233' }] }) },
+  delete_custom_font: { args: { fontId: id('x'), expectedName: 'One' }, get: () => ({ customFonts: [{ _id: id('x'), name: 'One' }] }) },
+  delete_shipping_profile: { args: { profileId: id('x'), expectedName: 'One' }, get: () => ({ data: [{ _id: id('x'), name: 'One' }], total: 1 }) },
+  delete_pickup_location: { args: { pickupId: id('x'), expectedName: 'One' }, get: () => ({ data: [{ _id: id('x'), name: 'One' }], total: 1 }) },
+  delete_blog_taxonomy: { args: { kind: 'category', id: id('x'), expectedName: 'One' }, get: () => ({ categories: [{ _id: id('x'), label: 'One', locationId: LOC }], count: 1 }) },
+  delete_blog_post: { args: { postId: id('i'), expectedName: 'Post' }, get: (p) => (/blog\/list/.test(p) ? { data: [{ _id: id('b'), name: 'Site' }], count: 1 } : /posts\/all/.test(p) ? { blogs: [post], count: 1 } : { blogPost: post }) },
+  manage_tag: { args: { action: 'delete', id: id('x'), expectedName: 'one' }, get: () => ({ tags: [{ id: id('x'), name: 'one' }] }) },
+  manage_custom_field: { args: { action: 'delete', id: id('x'), expectedName: 'One' }, get: () => ({ customFields: [{ id: id('x'), name: 'One' }] }) },
+  manage_custom_value: { args: { action: 'delete', id: id('x'), expectedName: 'One' }, get: () => ({ customValues: [{ id: id('x'), name: 'One' }] }) },
+  manage_snippets: { args: { action: 'delete', id: id('x'), expectedName: 'One' }, get: () => [{ _id: id('x'), name: 'One', isFolder: false }] },
+  edit_redirects: { args: { op: 'delete', redirectId: id('x'), path: '/one' }, get: () => ({ data: [{ _id: id('x'), domain: 'www.example.com', path: '/one', action: 'url', target: 'https://example.com' }], count: 1 }) },
 };
 
 async function run(name, mode) {

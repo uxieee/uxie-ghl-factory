@@ -269,6 +269,11 @@ machine-branchable:
 | `LEGACY_LOCATIONS_ENV` | this registration sets the old `GHL_LOCATIONS` (renamed to `GHL_INTERNAL_LOCATIONS` in 0.43.0) but not the new one — refused on reads and writes rather than silently widening reads to every location the credential reaches |
 | `HTTP_<n>` | any other upstream status |
 
+**A write tool never says "failed" for a 5xx or a lost connection.** `core/honest-writes.mjs` watches the gateway of
+each tool call and lets a separate read decide: saved, not saved, or unclear with the read to do. A new write tool needs
+a row in `core/write-rules.mjs`: which read shows its change, or why none can. `test/honest-writes.test.mjs` fails
+without it.
+
 ## The receipt-gated composites
 
 `list_workflows`, `get_workflow_runtime_window` and `get_ai_configuration_bundle`

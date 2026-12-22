@@ -32,7 +32,7 @@ const clean = (name) => String(name ?? '').trim();
  *   json      (row) => the answer that the tool expects from its create.
  */
 export function created({ on, kind, list, again, rows, ownParent = false, name = (b) => b.name, nameOf = (r) => r?.name, idOf: id = idOf, match, inPlace = () => true, json = (row) => row }) {
-  return { on: route(on), prepare: async (ctx) => {
+  return { on: route(on), makes: true, prepare: async (ctx) => {
     const earlier = again && ctx.seen(again).at(-1);
     const readList = list ? () => list(ctx) : earlier && (async () => rows(await ctx.get(earlier.path, earlier.options)));
     if (!readList) return null;
@@ -183,7 +183,8 @@ function watchWrites({ rule, args, deps, isRead }) {
     const same = uncertain.find((e) => e.method === verb && e.path === path && sameValue(e.body, body) && !e.handedOver);
     if (same) { if (same.write.threw) throw same.write.error; return same.write.value; }
     const found = (rule.writes ?? []).find((w) => w.on.test(`${verb} ${path}`));
-    const plan = found ? await found.prepare(ctx) : null;
+    // A rule that cannot find its read must not stop the write: then no read decides, and an uncertain end is unclear.
+    const plan = found ? await found.prepare(ctx).catch(() => null) : null;
     let write;
     try { write = { value: await run(), threw: false, error: null }; } catch (error) { write = { value: null, threw: true, error }; }
     // What was read before this write is no longer "before" for the next write to the same object.
@@ -224,7 +225,8 @@ function watchWrites({ rule, args, deps, isRead }) {
 
   // HighLevel accepted the write. "ok" while the read of the tool does not show it is no "ok"; and a tool that stops
   // because its read failed must not look like a write that failed: the error of a READ would make the agent send again.
-  const isUnproven = (result) => (result?.ok === true ? deniedByTool(result) && typeof rule.noRead !== 'string' : Boolean(readError) && !result?.data?.answer);
+  const isUnproven = (result) => (result?.ok !== true ? Boolean(readError) && !result?.data?.answer
+    : typeof rule.noRead !== 'string' && (deniedByTool(result) || (Boolean(readError) && !rule.inTool && !rule.okIsProof && !provenByTool(result))));
   function unproven(result) {
     const data = isObject(result.data) ? result.data : {};
     const next = rule.next ? rule.next(args, data) : null;
@@ -242,6 +244,7 @@ function watchWrites({ rule, args, deps, isRead }) {
     const open = mine.filter((e) => !(e.result?.answer === 'saved' || (proven && (e.toolDecides || !e.result))));
     const statusOf = (e) => e.write.value?.status ?? 'no answer';
     if (!open.length) {
+      if (isUnproven(result)) return unproven(result);
       if (!isObject(result?.data)) return result;
       if (result.ok !== true) return { ...result, data: { ...result.data, alsoSaved: mine.map((e) => e.plan.what) } };
       return { ...result, data: { ...result.data, answer: 'saved', writeAnswer: statusOf(mine.at(-1)),
