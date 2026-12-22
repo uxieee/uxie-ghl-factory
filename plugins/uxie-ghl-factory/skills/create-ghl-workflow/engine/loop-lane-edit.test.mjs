@@ -12,6 +12,7 @@ import { liftWorkflow } from './lift.mjs';
 import { makeSeededIdGen } from './idgen.mjs';
 import { loadCatalog } from './catalog.mjs';
 import { IRError } from './ir.mjs';
+import { applyOps } from './edit-driver.mjs';
 import { insertAfter, appendToBranch, deleteStep, editCommitBody } from './edit.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -70,6 +71,11 @@ test('an edit that empties a loop body is refused loop-body-empty, naming the lo
   const { templates, diff } = deleteStep(t, b1.id);
   assert.throws(() => editCommitBody(fresh(t), templates, diff, 'U', {}), (e) => e instanceof IRError && e.code === 'loop-body-empty'
     && /Loop/.test(e.message) && e.path === 'Loop');
+  // The op of the text, in the same edit, repairs it.
+  let said = ''; try { editCommitBody(fresh(t), templates, diff, 'U', {}); } catch (e) { said = e.message; }
+  const op = JSON.parse(`${/\{"op":"appendToBranch"[^]*?(?=,"step")/.exec(said)[0]}}`);
+  const fixed = applyOps(t, [{ op: 'deleteStep', stepId: b1.id }, { ...op, step: { type: 'add_contact_tag', name: 'New', attributes: { tags: ['n'] } } }], { ctx: ctx('n'), idGen: makeSeededIdGen('n') });
+  assert.ok(editCommitBody(fresh(t), fixed.templates, fixed.diff, 'U', {}));
 });
 
 // 5. RED: a stored workflow that already holds an empty loop passes an unrelated edit, with a warning (not a refusal).

@@ -3,12 +3,11 @@
 // can hang under a branch of a container in the body. A walk down from that container that does not know the loop runs out of
 // it and takes the rest of the workflow along.
 //
-// Two readings of the same fact, on purpose: insideOf walks down and says what a delete removes; keepsTheRest climbs up from
-// every step that is gone and refuses the edit when one was not inside what the op named.
-import { IRError } from './ir.mjs';
-import { exitOf } from './loop-membership.mjs';
+// What a delete removes is worked out here. edit-net.mjs checks it afterwards, from the stored links alone: it uses nothing
+// from this file that says where a loop ends.
+import { exitOf, isLeg, makeLoopOf } from './loop-membership.mjs';
 
-export const isLeg = (t) => t?.type === 'transition' || /^branch-/.test(t?.nodeType ?? '');
+export { isLeg };
 export const nextIds = (t) => [].concat(t?.next ?? []).filter((id) => typeof id === 'string' && id);
 
 /** Links downwards. `chained` is next, `scoped` the steps whose parent is this one, `hung` those that only their parentKey
@@ -24,57 +23,91 @@ function readTree(templates) {
   const add = (map, above, id) => { if (above != null) (map.get(above) ?? map.set(above, []).get(above)).push(id); };
   for (const t of T.slice(1)) { if (!namedBy.has(t.id)) add(hooks, t.parentKey, t.id); add(scopes, t.parent, t.id); }
   const scoped = (id) => scopes.get(id) ?? [];
-  return { T, byId, namedBy, scoped, chained: (id) => nextIds(byId.get(id)).filter((n) => byId.has(n)), under: (id) => [...scoped(id), ...(hooks.get(id) ?? [])] };
+  return { T, byId, namedBy, scoped, chained: (id) => nextIds(byId.get(id)).filter((n) => byId.has(n)), hooked: (id) => hooks.get(id) ?? [], under: (id) => [...scoped(id), ...(hooks.get(id) ?? [])] };
 }
 
-/** Where a loop ends: its exitNext, or for a workflow saved without one the first step of the body that has no tag and no
- *  tagged step below it (the builder's inferLoopBoundaryId). Null when the body runs to the end of the workflow. */
+/** Where a loop ends: its exitNext. For a workflow saved without one, what the builder infers (utils/loop.ts, inferLoopBoundaryId):
+ *  the first step of the body that has no tag and no tagged step below it. A branch stands for its container
+ *  (promoteLegToItsCondition), so a loop never ends in the middle of a condition; only an untagged transition in a container
+ *  that is itself in the loop is walked through. Null when the body runs to the end of the workflow. */
 function endOf(tree, loop) {
   const stored = exitOf(tree.T, loop);
   if (stored) return stored;
-  const kids = (id) => [...tree.chained(id), ...tree.under(id)];
-  const below = (id, seen = new Set()) => !seen.has(id) && (seen.add(id), tree.byId.get(id).parentContainerId === loop.id || kids(id).some((k) => below(k, seen)));
+  const { byId } = tree;
+  const kids = (id) => [...tree.chained(id), ...tree.hooked(id)];
+  const tagged = (id, seen = new Set()) => !seen.has(id) && (seen.add(id), byId.get(id).parentContainerId === loop.id || kids(id).some((k) => tagged(k, seen)));
   const seen = new Set();
   const find = (id) => {
-    if (seen.has(id) || !tree.byId.has(id)) return null;
+    if (seen.has(id) || !byId.has(id)) return null;
     seen.add(id);
-    if (!isLeg(tree.byId.get(id)) && !below(id)) return id;
+    if (!tagged(id)) {
+      const owner = containerOf(tree, id);
+      if (owner === id || byId.get(id).type !== 'transition' || (owner && byId.get(owner).parentContainerId !== loop.id)) return owner;
+    }
     for (const k of kids(id)) { const end = find(k); if (end) return end; }
     return null;
   };
   return typeof loop.next === 'string' ? find(loop.next) : null;
 }
 
+/** A branch stands for its container; every other step for itself. */
+function containerOf(tree, id) {
+  const seen = new Set();
+  let at = id;
+  while (at && !seen.has(at) && isLeg(tree.byId.get(at))) { seen.add(at); const t = tree.byId.get(at); at = tree.namedBy.get(at) ?? t.parentKey ?? t.parent ?? null; }
+  return tree.byId.has(at) ? at : null;
+}
+
 export const loopEnd = (templates, loop) => endOf(readTree(templates), loop);
 
 /** A workflow saved without the end of a loop: it is worked out before an op, so that every op sees where the body stops.
- *  settle(after) keeps the ends when the op changed the order of the steps (the builder writes them too), and else gives the
- *  loops back as they were stored. */
+ *  settle(after) keeps that end when the op changed the body, as the builder writes it too. It gives the loop back as it was
+ *  stored when the op did not touch it, and also when the end is not clear: a step that stands in the scope of the body, or that
+ *  has tagged steps below it, is where the builder ends the loop, but nobody wrote that. `unclear` lists those loops, when the
+ *  op changed something in them: [{loop, end}]. */
 export function withLoopEnds(templates) {
   const missing = new Map(templates.filter((t) => t?.type === 'loop' && !exitOf(templates, t)).map((t) => [t.id, loopEnd(templates, t)]).filter(([, end]) => end));
-  if (!missing.size) return { templates, settle: (after) => ({ templates: after, changed: [] }) };
+  if (!missing.size) return { templates, settle: (after) => ({ templates: after, changed: [], unclear: [] }) };
   const stored = new Map(templates.map((t) => [t.id, t]));
-  const order = (T) => JSON.stringify(T.map((t) => [t.id, t.next ?? null]));
   const seen = templates.map((t) => (missing.has(t.id) ? { ...t, attributes: { ...t.attributes, exitNext: missing.get(t.id) } } : t));
+  const body = (T, id) => JSON.stringify([...insideOf(T, id)].filter((x) => T.some((t) => t.id === x)).sort().map((x) => [x, T.find((t) => t.id === x).next ?? null]));
   const settle = (after) => {
-    if (order(after) !== order(templates)) return { templates: after, changed: after.filter((t) => missing.has(t.id)).map((t) => t.id) };
-    return { changed: [], templates: after.map((t) => {
-      if (!missing.has(t.id)) return t;
+    const changed = [];
+    const unclear = [];
+    const out = after.map((t) => {
+      const end = missing.get(t.id);
+      if (!end) return t;
+      if (t.attributes.exitNext !== end) { changed.push(t.id); return t; }   // the op set it
+      const notClear = stillInTheBody(templates, stored.get(t.id), end);
+      const touched = [t.id, end].some((id) => body(after, id) !== body(seen, id));
+      if (touched && !notClear) { changed.push(t.id); return t; }
+      if (touched) unclear.push({ loop: t, end: stored.get(end) });
       const { exitNext, ...attributes } = t.attributes; const was = stored.get(t.id).attributes;
       return { ...t, attributes: was && 'exitNext' in was ? { ...attributes, exitNext: was.exitNext } : attributes };
-    }) };
+    });
+    return { templates: out, changed, unclear };
   };
   return { templates: seen, settle };
 }
 
-/** The loops around a step: [{loop, end}]. */
+/** The end that was worked out for a loop still has marks of its body: a tag of the loop on it or below it, or a scope that is
+ *  not the scope the loop stands in (in a document without scopes: a branch that opens with it). So an older edit put it INTO
+ *  the loop, and wrote no tag. */
+export function stillInTheBody(templates, loop, end) {
+  const step = templates.find((t) => t.id === end);
+  return [...insideOf(templates, end)].some((id) => templates.find((t) => t.id === id).parentContainerId === loop.id)
+    || (step.parent != null ? step.parent !== loop.parent : !templates.some((t) => isLeg(t) && t.parent != null) && templates.some((t) => isLeg(t) && t.next === end));
+}
+
+/** The loops around a step: [{loop, end}]. As the builder walks a body: by next, and by the parentKey of a step that no next names.
+ *  Not by scope: an older edit left the scope of a branch in the body on the steps behind the loop. */
 export function loopsAround(templates, id, tree = readTree(templates)) {
   const out = [];
   for (const loop of tree.T.filter((t) => t.type === 'loop' && t.id !== id)) {
     const end = endOf(tree, loop);
     const seen = new Set(end ? [end] : []);
     const todo = nextIds(loop);
-    while (todo.length) { const at = todo.pop(); if (seen.has(at)) continue; seen.add(at); todo.push(...tree.chained(at), ...tree.under(at)); }
+    while (todo.length) { const at = todo.pop(); if (seen.has(at)) continue; seen.add(at); todo.push(...tree.chained(at), ...tree.hooked(at)); }
     if (id !== end && seen.has(id)) out.push({ loop, end });
   }
   return out;
@@ -101,63 +134,61 @@ export function insideOf(templates, id) {
   return walk([id], tree.scoped, behind);
 }
 
-/** The step above, one level at a time, and never from behind a loop into it. */
-function climber(templates) {
-  const tree = readTree(templates);
-  const ends = new Map(tree.T.filter((t) => t.type === 'loop').map((t) => [endOf(tree, t), t.id]).filter(([end]) => end));
-  return (id, target) => {   // → the leg or step through which `id` is inside `target`, or null
-    const seen = new Set();
-    let at = id;
-    while (at && !seen.has(at)) {
-      seen.add(at);
-      if (ends.has(at)) { at = ends.get(at); continue; }   // behind a loop: beside it, not in it
-      const t = tree.byId.get(at);
-      if (at === tree.T[0]?.id) return null;   // the first step stands in nothing, whatever its parentKey says
-      const above = tree.namedBy.get(at) ?? t?.parent ?? null;
-      if (above === target) return at;
-      at = above;
-    }
-    return null;
+/**
+ * After an op: the loops as the builder writes them (utils/loop.ts, normalizeLoopMembership). A step that the op created or
+ * moved carries parentContainerId = the loop its place is in, containers and their legs too, and nothing where it is outside.
+ * A loop whose exitNext is gone goes on to the step that took its place. When nothing did, the loop has no end any more, and the
+ * builder goes by the tags: so every step of its body gets the tag that the old end stood for, also one that an older edit left
+ * without. Steps the op did not place keep what is stored in every other case.
+ * Returns {templates, changed: [ids]}.
+ */
+export function settleLoops(after, before, { created = [], moved = [] } = {}) {
+  if (!after.some((t) => t?.type === 'loop')) return { templates: after, changed: [] };
+  const byId = new Map(after.map((t) => [t.id, t]));
+  const was = new Map(before.map((t) => [t.id, t]));
+  const changed = new Set();
+  const put = (id, step) => { byId.set(id, step); changed.add(id); };
+
+  for (const t of after) {
+    const gone = t.type === 'loop' ? t.attributes?.exitNext : null;
+    if (typeof gone !== 'string' || byId.has(gone) || !was.has(gone)) continue;
+    const { parentKey } = was.get(gone);
+    const heir = parentKey == null ? null : after.find((x) => x.parentKey === parentKey && !x.parentContainerId && was.get(x.id)?.parentKey !== parentKey)?.id;   // what hangs now where it hung
+    put(t.id, { ...t, attributes: { ...t.attributes, exitNext: heir ?? null } });
+  }
+
+  for (const loop of before.filter((t) => t.type === 'loop' && exitOf(before, t) && byId.has(t.id))) {
+    if (exitOf([...byId.values()], byId.get(loop.id))) continue;
+    for (const id of insideOf(before, loop.id)) if (id !== loop.id && byId.has(id) && !moved.includes(id) && byId.get(id).parentContainerId !== loop.id) put(id, { ...byId.get(id), parentContainerId: loop.id });
+  }
+
+  const open = [...created, ...moved].filter((id) => byId.has(id));
+  const had = new Map(open.map((id) => [id, byId.get(id).parentContainerId]));
+  for (const id of open) { const { parentContainerId, ...rest } = byId.get(id); byId.set(id, rest); }
+  // What runs to a step of a body is in that body, also where the container above it has no tag.
+  const exits = new Set([...byId.values()].filter((t) => t.type === 'loop').map((t) => t.attributes?.exitNext));
+  const runsTo = (id, seen = new Set()) => {
+    if (seen.has(id) || exits.has(id) || !byId.has(id)) return null;
+    seen.add(id);
+    const t = byId.get(id);
+    if (t.type === 'loop') return null;   // it runs into its own body, and it stands in no other loop
+    return t.parentContainerId ?? (open.includes(id) ? nextIds(t).map((n) => runsTo(n, seen)).find(Boolean) ?? null : null);
   };
-}
-
-/** Every step that a run can come to from the first one. A goto does not count: it is not what holds a step in its place. */
-function reached(templates) {
-  const byId = new Map((templates ?? []).map((t) => [t?.id, t]));
-  const seen = new Set();
-  const todo = [templates?.[0]?.id];
-  while (todo.length) { const at = todo.pop(); const t = byId.get(at); if (!t || seen.has(at)) continue; seen.add(at); todo.push(...nextIds(t), ...(t.type === 'loop' ? [t.attributes?.exitNext] : [])); }
-  return seen;
-}
-
-const DELETES = { deleteStep: 'stepId', deleteContainer: 'containerId', dissolveContainer: 'containerId', deleteBranch: 'containerId' };
-
-/** After one op: nothing is gone that the op does not name, and nothing is cut off. Throws before anything is written. */
-export function keepsTheRest(op, before, after) {
-  const left = new Set(after.map((t) => t.id));
-  const gone = before.filter((t) => !left.has(t.id));
-  const target = op[DELETES[op.op]];
-  const nameOf = (t) => `'${t.name ?? t.id}'`;
-  if (gone.length) {
-    const inside = target ? climber(before) : () => null;
-    const through = new Set();
-    const extra = gone.filter((t) => {
-      if (t.id === target) return op.op === 'deleteBranch';
-      const leg = inside(t.id, target);
-      if (leg) through.add(leg);
-      return !leg;
-    });
-    if (op.op === 'deleteBranch' && through.size > 1) extra.push(...gone.filter((t) => [...through].slice(1).includes(t.id)));
-    if (extra.length) {
-      throw new IRError('EDIT_REMOVES_MORE', `EDIT_REMOVES_MORE: ${op.op}${target ? ` on ${nameOf(before.find((t) => t.id === target) ?? { id: target })}` : ''} would also remove ${extra.length} step(s) that it does not name `
-        + `and that do not stand inside it: ${extra.map(nameOf).join(', ')}. Nothing was written. Delete those steps by name if you want them gone; if not, this is a fault of the tool: report it with the workflow id.`);
+  for (const id of open) { const loop = runsTo(id); if (loop) byId.set(id, { ...byId.get(id), parentContainerId: loop }); }
+  for (let more = true; more;) {   // a leg is placed once its container is
+    more = false;
+    const loopOf = makeLoopOf([...byId.values()]);
+    for (const id of open) {
+      if (byId.get(id).parentContainerId) continue;
+      const loop = loopOf(byId.get(id));
+      if (loop) { byId.set(id, { ...byId.get(id), parentContainerId: loop }); more = true; }
     }
   }
-  const was = reached(before);
-  const now = reached(after);
-  const cut = after.filter((t) => was.has(t.id) && !now.has(t.id));
-  if (cut.length) {
-    throw new IRError('EDIT_CUTS_OFF', `EDIT_CUTS_OFF: after ${op.op} no run would come to ${cut.length} step(s) any more: ${cut.map(nameOf).join(', ')}. Nothing was written. `
-      + 'Name another place for the step, or delete those steps by name first.');
+  // Under a container that an older edit left without a tag there is no tag to go by; the end of the loop still says it.
+  for (const id of open.filter((x) => !byId.get(x).parentContainerId)) {
+    const around = loopsAround([...byId.values()], id).find(({ loop, end }) => end && loop.attributes.exitNext === end);
+    if (around) byId.set(id, { ...byId.get(id), parentContainerId: around.loop.id });
   }
+  for (const id of open) if (byId.get(id).parentContainerId !== had.get(id)) changed.add(id);
+  return changed.size ? { templates: after.map((t) => byId.get(t.id)), changed: [...changed] } : { templates: after, changed: [] };
 }

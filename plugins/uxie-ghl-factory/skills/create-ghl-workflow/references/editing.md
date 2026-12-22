@@ -77,9 +77,24 @@ a settings-only edit still commits with one PUT).
 An op on the wrong kind of node is refused and names the op to use. A goto from outside that points at a step that would go is
 refused too: point it somewhere else first. The preview lists each removed step under `opResults[].removes`
 (`{count, steps: [{id, name, type}]}`), and `--dry-run` prints the same list. **Read that list before you send `confirm: true`.**
-Under every op lies a net that refuses the whole edit before anything is written: `EDIT_REMOVES_MORE` (a step would go that the
-op does not name and that is not inside what it names) and `EDIT_CUTS_OFF` (a step would stay, but no run could come to it).
-Both list the steps by name.
+Under every op lies a net that refuses the whole edit before anything is written, and lists the steps by name:
+
+- `EDIT_REMOVES_MORE`: a step would go that the op does not name and that is not inside what it names.
+- `EDIT_LEAVES_BEHIND`: a branch would go and leave a step of it, which would then run for every contact.
+- `EDIT_CUTS_OFF`: a step would stay, but no run could come to it.
+
+Do not delete the listed steps to get past one of these: the user did not name them. Follow the text of the refusal, or ask.
+
+**Where a Loop ends.** `attributes.exitNext` of the Loop names the step after it. `insertBefore` on that step puts the new step
+between the Loop and it; `insertAfter` on the last body step, or `appendToBranch` on the Loop, puts it at the end of the body;
+`moveStep` of that step to the last body step takes it into the Loop. A Loop that ends the workflow stores no end. Version 1.48.0 and
+older also left the loop tag off an If/Else that an edit put into a Loop, and HighLevel reads such an If/Else as the step AFTER
+the Loop. Two warnings name it: `LOOP_END_UNCLEAR` (the edit is inside such a Loop) and `LOOP_GONE_STEP_STAYS` (the Loop is
+deleted and that If/Else stays, so it runs once for each contact: ask the user if it should). Tell the user to open the workflow in
+HighLevel, look which steps stand in the Loop, and save it: that stores the end.
+
+`repair_workflow` replaces the whole document, so it names no op: its preview lists the stored steps that the document leaves out
+(`removes`, with `REPAIR_REMOVES_STEPS`) and the steps that no run would come to (`cutOff`, with `REPAIR_CUTS_OFF`).
 
 **Op keys are STRICT.** Every op accepts a fixed key set, and a key outside it refuses the whole
 call by name — with the accepted list and, where the mistake is a known one, where the value

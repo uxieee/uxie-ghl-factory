@@ -107,3 +107,15 @@ test('a step that goes away: the steps that still read it are named in a warning
   run([...T.slice(1).map((t) => (t.id === 'a' ? { ...t, parentKey: null } : t))], [{ op: 'renameStep', stepId: 'a', name: 'A' }], { said: old });
   assert.deepEqual(old.filter((m) => /math_operation/.test(m)), []);
 });
+
+test('the advice of STEP_NUMBER_REFS, followed as it stands, repairs the edit: leave the number, or write the right one into the steps it names', () => {
+  const T = [math('m1', 'm2', null, { stepIndex: 1 }), math('m2', 't', 'm1', { stepIndex: 2 }), text('t', '{{math_operation.1.result}}', null, 'm2')];
+  const number = { op: 'modifyStep', stepId: 'm1', attrPatch: {}, stepPatch: { stepIndex: 2 } };
+  const e = refusal(() => run(T, [number]));
+  assert.match(e.message, /Leave the number as it is, or write the right number into those steps in the same edit/);
+  const named = T.find((t) => e.message.includes(`'${t.name}'. Leave`));
+  assert.equal(named.id, 't', 'the text names the step to write');
+  assert.ok(run(T, [{ op: 'modifyStep', stepId: 'm1', attrPatch: {}, stepPatch: { name: 'Same number' } }]));
+  const r = run(T, [number, { op: 'modifyStep', stepId: named.id, attrPatch: { tags: ['{{math_operation.2.result}}'] } }]);
+  assert.equal(r.templates.find((t) => t.id === 't').attributes.tags[0], '{{math_operation.2.result}}');
+});

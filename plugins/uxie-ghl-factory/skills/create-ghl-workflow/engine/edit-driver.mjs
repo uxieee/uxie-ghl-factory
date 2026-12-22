@@ -19,8 +19,8 @@ import { compile, buildTrigger } from './compiler.mjs';
 import { checkStepOutputRefs } from './step-outputs.mjs';
 import { enforceEditConditions } from './condition-check.mjs';
 import { followStepNumbers, readersThatLost } from './step-numbers.mjs';
-import { settleLoops } from './loop-membership.mjs';
-import { keepsTheRest, withLoopEnds } from './graph-scope.mjs';
+import { withLoopEnds, stillInTheBody, settleLoops } from './graph-scope.mjs';
+import { keepsTheRest, removedSteps } from './edit-net.mjs';
 import { resolveIR, isIdBearingFilter, plausibleGhlId } from './resolve.mjs';
 import { walkNodes, IRError } from './ir.mjs';
 import { STICKY_OPS } from './sticky-notes.mjs';
@@ -1023,6 +1023,16 @@ export function resolvePrefixAnchors(ops, templates) {
   return Array.isArray(ops) ? ops.map((op) => resolveAnchors(op, templates ?? [], new Map())) : ops;
 }
 
+/** A loop that is gone, and the step that HighLevel reads as its end although it carries marks of the body: [{loop, step}]. */
+function staysWithoutItsLoop(stored, known, after) {
+  const left = new Map(after.map((t) => [t.id, t]));
+  return known.filter((t) => t?.type === 'loop' && !left.has(t.id)).flatMap((loop) => {
+    const step = left.get(loop.attributes?.exitNext);
+    const was = stored.find((t) => t.id === loop.id);
+    return step && was.attributes?.exitNext !== step.id && stillInTheBody(stored, was, step.id) ? [{ loop, step }] : [];
+  });
+}
+
 export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) {
   ops = expandInsertSteps(ops);
   let tpls = templates;
@@ -1045,17 +1055,26 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
     const opCtx = { ...ctx, externalRefs: externalRefsOf(tpls, opRefs), graphTemplates: tpls };
     const known = withLoopEnds(tpls);
     const r = applyOp(known.templates, op, { ctx: opCtx, idGen });
-    const settled = settleLoops(r.templates, known.templates, { created: r.diff?.createdSteps, moved: canonicalOpName(op?.op) === 'moveStep' ? [op.stepId] : [] });
+    const settled = settleLoops(r.templates, known.templates, { created: r.diff?.createdSteps, moved: canonicalOpName(op?.op) === 'moveStep' && r.diff?.modifiedSteps?.length ? [op.stepId] : [] });
     const ends = known.settle(settled.templates);
     r.templates = ends.templates;
     // The net under every op, whatever it is meant to do: no step is gone that it does not name, and none is cut off (bl-1570).
-    keepsTheRest({ ...op, op: canonicalOpName(op?.op) }, known.templates, r.templates);
+    keepsTheRest({ ...op, op: canonicalOpName(op?.op) }, tpls, r.templates);
+    for (const { loop, end } of ends.unclear) {
+      opCtx.warn?.(`LOOP_END_UNCLEAR: the workflow does not store where the loop '${loop.name ?? loop.id}' ends, and '${end.name ?? end.id}' (${end.type}) in it has no loop tag (an older edit left it out). `
+        + `So HighLevel can read '${end.name ?? end.id}' as the step after the loop, which runs once for each contact. The edit is as you asked. Tell the user to open the workflow in HighLevel and look which steps stand in the loop.`);
+    }
     const linked = [...settled.changed, ...ends.changed];
     if (linked.length) r.diff = mergeDiff(r.diff, { createdSteps: [], modifiedSteps: linked, deletedSteps: [] });
     // What a delete takes along, by name: the preview shows this before anything is written.
-    const gone = new Set(r.diff?.deletedSteps ?? []);
-    const removes = gone.size ? { removes: { count: gone.size, steps: tpls.filter((t) => gone.has(t.id)).map((t) => ({ id: t.id, name: t.name ?? null, type: t.type })) } } : {};
-    opResults.push({ op: canonicalOpName(op?.op), ...removes, matched: r.replaced ?? null,
+    const removes = removedSteps(tpls, r.templates);
+    const stays = staysWithoutItsLoop(tpls, known.templates, r.templates);
+    for (const { loop, step } of stays) {
+      opCtx.warn?.(`LOOP_GONE_STEP_STAYS: the loop '${loop.name ?? loop.id}' is deleted, and '${step.name ?? step.id}' (${step.type}) with everything in it stays. It looks like a part of the loop, but it has no loop tag, `
+        + 'so HighLevel reads it as the step after the loop. It now runs once for each contact, not once for each item. Ask the user if it should stay. '
+        + `If it should not: deleteContainer {containerId: '${step.id}'}, and nothing goes that the user did not agree to.`);
+    }
+    opResults.push({ op: canonicalOpName(op?.op), ...(removes ? { removes } : {}), ...(stays.length ? { stays: { count: stays.length, steps: stays.map(({ step }) => ({ id: step.id, name: step.name ?? null, type: step.type })) } } : {}), matched: r.replaced ?? null,
       created: [...(r.diff?.createdSteps ?? [])], modified: [...(r.diff?.modifiedSteps ?? [])], deleted: [...(r.diff?.deletedSteps ?? [])] });
     tpls = r.templates;
     diff = mergeDiff(diff, r.diff);
