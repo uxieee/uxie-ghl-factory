@@ -365,6 +365,39 @@ This section is hand-written, because `capabilities.md` is generated from the en
 - **Once contacts enter, the paths and goal metric are locked**, so the counts keep comparing the same paths.
   `[source-derived: the step-card note ruled in w6c-5; not tested live]`
 
+## Loop and Router: how to write them
+
+The same step works in a build and in an edit (`appendStep`, `insertAfter`, `insertBefore`, `appendToBranch`).
+
+```json
+{ "kind": "loop", "name": "Each order", "items": "{{inboundWebhookRequest.orders}}", "body": [
+  { "type": "add_notes", "name": "Note the order", "attributes": { "html": "Order {{loopItem.number}}: {{loopItem.total}}" } } ] }
+```
+```json
+{ "kind": "loop", "name": "Three times", "loopOver": "range", "startNumber": "1", "endNumber": "3", "body": [
+  { "type": "add_notes", "name": "Note the round", "attributes": { "html": "Round {{loopCounter}}" } } ] }
+```
+```json
+{ "kind": "router", "name": "What we can use", "branches": [
+  { "name": "Has email", "conditions": [ { "conditionType": "contact_detail", "conditionSubType": "email", "conditionOperator": "has_value" } ],
+    "then": [ { "type": "add_contact_tag", "name": "Tag: email", "attributes": { "tags": ["has-email"] } } ] },
+  { "name": "Hot or VIP", "op": "or", "conditions": [ { "conditionType": "contact_detail", "tag": "hot" }, { "conditionType": "contact_detail", "tag": "vip" } ],
+    "then": [ { "type": "add_contact_tag", "name": "Tag: call", "attributes": { "tags": ["call-first"] } } ] },
+  { "name": "Everybody else", "branchType": "fallback", "then": [] } ] }
+```
+
+- **Loop.** The steps of the loop go into `body`. A list loop needs a list: a webhook list, a step output, a marketplace output. A contact
+  field is not a list, so GHL would run the loop 0 times (`LOOP_ITEMS_CONTACT_FIELD`). In the body, `{{loopItem.<field>}}` is the item
+  of this round (list) and `{{loopCounter}}` the number (range); outside a loop both are empty (`LOOP_FIELD_OUTSIDE`). What follows in
+  the workflow stands after the loop. A loop stands in no other loop; a Router or an If/Else may stand in one.
+- **Router. EVERY branch that fits runs**, one after the other, from left to right. It does not stop at the first one: a contact with an
+  email and the tag `vip` gets both tags above. To take only the first branch that fits, use an `if_else`. The branch for everybody
+  that fits no other is `branchType: "fallback"`, without conditions (`ROUTER_CONDITIONS_UNUSED`), not `else: true`.
+- At least one branch (`ROUTER_NO_BRANCHES`), each with one group of conditions; `op` joins them. For (A and B) or (C and D) the refusal
+  `ROUTER_ONE_GROUP` writes the form that means the same.
+- **As GHL stores them** is read too: the settings in `attributes` (`loopOver`, `items`, … or `routerName`, `branches` with
+  `segments`). Copied ids are replaced. A key that nothing reads is refused by name (`LOOP_SETTING`, `ROUTER_SETTING`, `BRANCH_KEY`).
+
 ## Linking multiple steps
 
 `parentKey` = previous step id (null at root) · `next` = next step id (null at end) · `order` increments per step. For `if_else` branches, harvest a real branched workflow and mirror its `parent`/`sibling`/`nodeType` graph — those fields ARE used inside branches (the toxic-field rule is about linear action steps that shouldn't carry them).

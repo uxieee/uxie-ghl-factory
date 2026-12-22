@@ -765,3 +765,19 @@ test('a trigger read back with its filters is clean, and GHL seeding EXTRA condi
   assert.deepEqual(report.triggers.payloadMismatches, []);
   assert.ok(!report.warnings.some((w) => /TRIGGER FILTERS/.test(w)), JSON.stringify(report.warnings));
 });
+
+test('bl-1056: a Loop and a Router as GHL stores them: a build creates the tags inside them first, and refuses a bad one before any call', async () => {
+  const tagged = (name) => ({ kind: 'action', type: 'add_contact_tag', name, attributes: { tags: [name] } });
+  const router = (branches) => ({ kind: 'action', type: 'router', name: 'Router', attributes: { routerName: 'Router', branches } });
+  const spec = (graph) => ({ name: 'W', triggers: [], graph });
+  const { gw, calls } = mockGateway({ tags: [] });
+  const report = await orchestrate(spec([{ kind: 'action', type: 'loop', name: 'Loop', attributes: { type: 'loop', loopOver: 'range', startNumber: '1', endNumber: '2' }, body: [tagged('in the body')] },
+    router([{ name: 'A', branchType: 'custom', operator: 'and', segments: [{ operator: 'and', conditions: [{ conditionType: 'contact_detail', conditionSubType: 'tags', conditionOperator: 'index-of-true', conditionValue: ['in a condition'] }] }], then: [tagged('in a lane')] }])]), gw);
+  assert.deepEqual(report.createdTags.sort(), ['in a condition', 'in a lane', 'in the body']);
+  const sent = calls.find((c) => /auto-save/.test(c.path)).body.workflowData.templates;
+  assert.deepEqual(sent.map((t) => t.type).sort(), ['add_contact_tag', 'add_contact_tag', 'loop', 'router', 'router']);
+  const none = mockGateway();
+  const bad = await orchestrate(spec([router([{ name: 'A', segments: [], colour: 'red', then: [] }])]), none.gw);
+  assert.match(bad.aborted, /compile rejected \(BRANCH_KEY\)[^]*'colour'/); assert.equal(none.calls.length, 0);
+  assert.match((await orchestrate(spec([router([{ name: 'A', colour: 'red' }])]), none.gw, { dryRun: true })).check.errors[0].code, /BRANCH_KEY/);
+});

@@ -5,8 +5,8 @@ import {
   appendStep, deleteStep, insertAfter, modifyStep, renameStep, appendToBranch, moveStep,
   addBranch, deleteContainer, dissolveContainer, deleteBranch, setStepDisabled, disableStepsByType,
   appendSubgraph, insertSubgraphAfter, appendSubgraphToBranch, repairParentKeys,
-  insertBefore, insertSubgraphBefore, prependStep,
-  retypeStep, numberNewSteps, renumberCopiedReferences,
+  insertBefore, insertSubgraphBefore, prependStep, openLoop, nestedLoopText,
+  retypeStep, numberNewSteps,
   addStepNote,
   duplicateStep,
   replaceTagInTemplates,
@@ -18,11 +18,12 @@ import {
 import { compile, buildTrigger } from './compiler.mjs';
 import { checkStepOutputRefs } from './step-outputs.mjs';
 import { enforceEditConditions } from './condition-check.mjs';
-import { followStepNumbers, readersThatLost } from './step-numbers.mjs';
+import { followStepNumbers, readersThatLost, settleNewReferences } from './step-numbers.mjs';
 import { withLoopEnds, stillInTheBody, settleLoops } from './graph-scope.mjs';
 import { keepsTheRest, removedSteps } from './edit-net.mjs';
 import { resolveIR, isIdBearingFilter, plausibleGhlId } from './resolve.mjs';
-import { walkNodes, IRError } from './ir.mjs';
+import { mapNodes, walkNodes, IRError } from './ir.mjs';
+import { readContainerForms, readStepForm } from './container-forms.mjs';
 import { STICKY_OPS } from './sticky-notes.mjs';
 export { STICKY_OPS };
 
@@ -104,6 +105,7 @@ export function resolveOps(ops, resolvers, storedTemplates = []) {
   const typeOf = (id) => { const t = (storedTemplates ?? []).find((x) => x.id === id); return LEAN[t?.type] ?? t?.type; };
   // a UUID-prefix anchor → the full id first, or typeOf misses the stored step and its names go unresolved (final review W6a)
   const cloned = resolvePrefixAnchors(JSON.parse(JSON.stringify(ops ?? [])), storedTemplates);
+  cloned.forEach((op, i) => { if (ops[i][INSERT_LIST]) op[INSERT_LIST] = ops[i][INSERT_LIST]; });   // JSON does not carry the symbol
   const graph = [], triggers = [];
   const stepAt = new Map(), patchAt = new Map(), trigAt = new Map();
   cloned.forEach((op, i) => {
@@ -531,11 +533,22 @@ export function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workf
 // opportunity-association check; the REAL check runs in editCommitBody against the
 // whole workflow graph.
 export function compileSubgraph(node, ctx) {
-  const out = compile(
-    { name: '_edit', triggers: [], graph: [{ ...node, ref: node.ref ?? '_edit_step', kind: node.kind ?? 'action', assocGuaranteed: true }] },
-    // w6d-8 (bl-893): the subgraph is compiled alone, so its step-output lint cannot see the target's steps. applyOps lints the whole workflow.
-    { ...ctx, skipStepOutputCheck: true },
-  );
+  let bare = 0;   // the compiler keeps a written number only for a step with a ref
+  const given = new Map([['_edit_step', node.name ?? node.type ?? node.kind ?? 'the new step']]);
+  const [whole] = mapNodes([node], (n) => {
+    if (n === node || n.ref != null || !Number.isInteger(n.stepIndex)) return n;
+    const ref = `_edit_step_${bare += 1}`; given.set(ref, n.name ?? n.type ?? ref);
+    return { ...n, ref };
+  });
+  const own = (text) => String(text).replace(/\b_edit_step(_\d+)?\b/g, (ref) => given.get(ref) ?? ref);   // the author knows the step by its name
+  let out;
+  try {
+    out = compile(
+      { name: '_edit', triggers: [], graph: [{ ...whole, ref: node.ref ?? '_edit_step', kind: node.kind ?? 'action', assocGuaranteed: true }] },
+      // w6d-8 (bl-893): the subgraph is compiled alone, so its step-output lint cannot see the target's steps. applyOps lints the whole workflow.
+      { ...ctx, skipStepOutputCheck: true, ...(typeof ctx?.warn === 'function' ? { warn: (m, ...rest) => ctx.warn(own(m), ...rest) } : {}) },
+    );
+  } catch (e) { if (typeof e?.message === 'string') e.message = own(e.message); throw e; }
   // `_templates`, not `autoSaveBody.workflowData.templates`: the latter has its terminal
   // `next: null` stripped for the wire (terminals.mjs). Reading the stripped shape here would
   // not break any splice logic — rootTail/scopeChain/inboundOf/branchTargets below are all
@@ -548,21 +561,24 @@ export function compileSubgraph(node, ctx) {
   // The compiled scope's head: the only node the flattener left unparented.
   const head = tpls.find((t) => (t.parentKey === null || t.parentKey === undefined) && t.parent == null) ?? tpls[0];
   const isContainer = Array.isArray(head.next);
+  // A Loop is placed like one plain step, and its next is its own first body step: openLoop gives it the body back once it stands
+  // in its place, because only there is it known what comes after it (bl-1056).
+  const isLoop = head.type === 'loop';
   const entry = { ...head };
   // the edit op re-wires graph POSITION; drop the standalone values. A container's
   // next[] is not position — it's the branch wiring, and it stays.
   delete entry.order; delete entry.parentKey; delete entry.parent;
   if (!isContainer) delete entry.next;
-  if (!isContainer && tpls.length !== 1)
+  if (!isContainer && !isLoop && tpls.length !== 1)
     throw new Error(`edit-add: '${node.type}' compiled to ${tpls.length} templates but its entry has no branch array — unsupported shape`);
-  return { entry, templates: [entry, ...tpls.filter((t) => t.id !== head.id)], isContainer, refMap: out._refMap };
+  return { entry, templates: [entry, ...tpls.filter((t) => t.id !== head.id)], isContainer, isLoop, bodyEntry: isLoop ? head.next ?? null : null, refMap: out._refMap };
 }
 
 // Back-compat: compile a step known to be LINEAR. Container types now have a real path
 // (compileSubgraph + the subgraph splices), so reaching this with one is a caller bug.
 export function compileStep(node, ctx) {
   const sub = compileSubgraph(node, ctx);
-  if (sub.isContainer)
+  if (sub.isContainer || sub.isLoop)
     throw new Error(`compileStep: '${node.type}' is a container — use compileSubgraph() and a subgraph splice`);
   return sub.entry;
 }
@@ -855,6 +871,14 @@ function guardReplaceNoop(op, result) {
     + ` Nothing was written. Fix the op, or pass allowNoop:true if a zero-match re-run is what you meant.`);
 }
 
+// attachTailTo names the branch of a new container that takes what follows. A loop has none.
+function refuseTailOnLoop(op, sub) {
+  if (sub.isLoop && op.attachTailTo !== undefined) throw new Error(`${op.op}: attachTailTo '${op.attachTailTo}' does not fit a loop: it has no branches, and what follows always stands after the loop. Leave attachTailTo out. A step that belongs into the loop goes into its "body".`);
+}
+
+const retypeIntoContainer = (op) => `retypeStep: '${op.step.type ?? op.step.kind}' is a container — it compiles to a whole subgraph (entry + branch entries, or a body), which cannot replace a `
+  + `single step in place. Put it in with {"op":"insertAfter","afterId":"${op.stepId}","step":{…}}, then take the old step out with {"op":"deleteStep","stepId":"${op.stepId}"}.`;
+
 export function applyOp(templates, op, { ctx, idGen }) {
   op = { ...op, op: canonicalOpName(op?.op) };
   checkOpShape(op);
@@ -863,19 +887,21 @@ export function applyOp(templates, op, { ctx, idGen }) {
     // compile decides which, so callers write the same op either way.
     case 'appendStep': {
       const sub = compileSubgraph(op.step, ctx);
-      return { ...(sub.isContainer ? appendSubgraph(templates, sub) : appendStep(templates, sub.entry)), refMap: sub.refMap };
+      return { ...(sub.isContainer ? appendSubgraph(templates, sub) : openLoop(appendStep(templates, sub.entry), sub)), refMap: sub.refMap };
     }
     case 'insertAfter': {
       const sub = compileSubgraph(op.step, ctx);
+      refuseTailOnLoop(op, sub);
       return { ...(sub.isContainer
         ? insertSubgraphAfter(templates, sub, op.afterId, op.attachTailTo)
-        : insertAfter(templates, sub.entry, op.afterId)), refMap: sub.refMap };
+        : openLoop(insertAfter(templates, sub.entry, op.afterId), sub)), refMap: sub.refMap };
     }
     case 'insertBefore': {
       const sub = compileSubgraph(op.step, ctx);
+      refuseTailOnLoop(op, sub);
       return { ...(sub.isContainer
         ? insertSubgraphBefore(templates, sub, op.beforeId, op.attachTailTo)
-        : insertBefore(templates, sub.entry, op.beforeId)), refMap: sub.refMap };
+        : openLoop(insertBefore(templates, sub.entry, op.beforeId), sub)), refMap: sub.refMap };
     }
     case 'appendToBranch': {
       const sub = compileSubgraph(op.step, ctx);
@@ -895,7 +921,7 @@ export function applyOp(templates, op, { ctx, idGen }) {
       }
       return { ...(sub.isContainer
         ? appendSubgraphToBranch(templates, anchorId, sub)
-        : appendToBranch(templates, anchorId, sub.entry)), refMap: sub.refMap };
+        : openLoop(appendToBranch(templates, anchorId, sub.entry), sub)), refMap: sub.refMap };
     }
     case 'deleteStep': return deleteStep(templates, op.stepId);
     // Find & Replace, TAG mode (exact on tag arrays / tags-subtype conditions; string replace on customTags)
@@ -913,16 +939,15 @@ export function applyOp(templates, op, { ctx, idGen }) {
     // hole in modifyStep's PROTECTED_STEP_FIELDS. Absent is refused; an explicit `{}` is
     // allowed, because "this type takes no attributes" is a real, deliberate answer.
     case 'retypeStep': {
+      // A Loop or a Router carries its settings beside `attributes`, so this comes before the question for them.
+      if (['loop', 'router'].includes(op.step?.kind) || ['loop', 'router'].includes(op.step?.type)) throw new Error(retypeIntoContainer(op));
       if (op.step?.attributes === undefined)
         throw new Error(`retypeStep: '${op.stepId}' needs a full 'attributes' object on 'step'. `
           + `A retype REPLACES attributes, never merges them — without one the new type would `
           + `inherit the old type's keys (an sms 'body' stranded beside a whatsapp 'message'). `
           + `Pass the complete attribute set for '${op.step?.type ?? '?'}', or {} if it takes none.`);
       const sub = compileSubgraph(op.step, ctx);
-      if (sub.isContainer)
-        throw new Error(`retypeStep: '${op.step.type}' is a container — it compiles to a whole `
-          + `subgraph (entry + branch entries), which cannot replace a single step in place. `
-          + `Use deleteStep plus one of the subgraph splices.`);
+      if (sub.isContainer || sub.isLoop) throw new Error(retypeIntoContainer(op));
       return { ...retypeStep(templates, op.stepId, sub.entry), refMap: sub.refMap };
     }
     case 'replaceFieldId': return guardReplaceNoop(op, replaceFieldIdInTemplates(templates, op.oldId, op.newId));
@@ -991,10 +1016,18 @@ function resolveAnchors(op, tpls, opRefs) {
 // resolve earlier ops' refs). Done before anything reads the ops, so the resolver, the tag and marketplace scans and the
 // shape check all see ordinary single-step ops. A branching step can only be LAST — the steps after it belong inside one
 // of its branches. Idempotent: an expanded op has no `steps`.
+// The steps of one list stay one piece after they became one op each. A symbol: no check of the keys of an op sees it.
+const INSERT_LIST = Symbol('insert list');
 const BRANCH_KEYS = ['branches', 'paths', 'onEvent', 'onTimeout', 'onFound', 'onNotFound', 'default'];
 export function expandInsertSteps(ops) {
   if (!Array.isArray(ops)) return ops;
   let n = 0;
+  // A Loop or Router written as GHL stores it is read here too: the scans before the compile look at `branches` and `body` (bl-1056).
+  ops = ops.map((op) => {
+    if (!op || typeof op !== 'object') return op;
+    const step = readStepForm(op.step), steps = Array.isArray(op.steps) ? readContainerForms(op.steps) : op.steps;
+    return step === op.step && steps === op.steps ? op : { ...op, ...(op.step !== undefined ? { step } : {}), ...(op.steps !== undefined ? { steps } : {}) };
+  });
   return ops.flatMap((op) => {
     if (canonicalOpName(op?.op) !== 'insertAfter' || op.steps === undefined) return [op];
     if (op.step !== undefined || !Array.isArray(op.steps) || !op.steps.length) {
@@ -1010,7 +1043,7 @@ export function expandInsertSteps(ops) {
     let afterId = op.afterId;
     return steps.map((s, i) => {
       const step = s?.ref ? s : { ...s, ref: `__steps${batch}_${i}` };
-      const one = { ...rest, afterId, step, ...(i === steps.length - 1 && attachTailTo !== undefined ? { attachTailTo } : {}) };
+      const one = { ...rest, [INSERT_LIST]: `list ${batch}`, afterId, step, ...(i === steps.length - 1 && attachTailTo !== undefined ? { attachTailTo } : {}) };
       afterId = step.ref;
       return one;
     });
@@ -1047,6 +1080,8 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
   // one email step had to read the stored version back to learn which replaces matched.
   // `matched` is the replace ops' own count and null for every other op, which has no such notion.
   const opResults = [];
+  // What each new step brought: the number that the author wrote on it, and what it was put in with (settleNewReferences).
+  const brought = new Map();
   const queue = [...(ops ?? [])];
   while (queue.length) {
     let op = queue.shift();
@@ -1055,12 +1090,20 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
     // step ALONE, so a check that asks "does this document produce that namespace?" would see a
     // one-step document and answer no. A first-party step's output tag then drew "the picker does
     // not list it — it will render literally" for a tag proven to resolve (2026-09-19).
-    const opCtx = { ...ctx, externalRefs: externalRefsOf(tpls, opRefs), graphTemplates: tpls };
+    const opCtx = { ...ctx, externalRefs: externalRefsOf(tpls, opRefs), graphTemplates: tpls, writtenNumbers: new Map() };
     const known = withLoopEnds(tpls);
     const r = applyOp(known.templates, op, { ctx: opCtx, idGen });
     const settled = settleLoops(r.templates, known.templates, { created: r.diff?.createdSteps, moved: canonicalOpName(op?.op) === 'moveStep' && r.diff?.modifiedSteps?.length ? [op.stepId] : [] });
     const ends = known.settle(settled.templates);
     r.templates = ends.templates;
+    const byId = new Map(r.templates.map((t) => [t.id, t]));
+    const born = r.diff?.createdSteps ?? [];
+    const beside = brought.get(['appendStep', 'appendToBranch'].includes(canonicalOpName(op?.op)) ? byId.get(born[0])?.parentKey : op.afterId ?? op.beforeId);
+    const list = op[INSERT_LIST] ?? `op ${opResults.length}`;
+    for (const id of born) brought.set(id, { number: opCtx.writtenNumbers.get(id) ?? null, piece: beside?.piece ?? list, list, twin: canonicalOpName(op?.op) === 'duplicateStep' });
+    for (const loop of (r.diff?.createdSteps ?? []).map((x) => byId.get(x))) {
+      if (loop?.type === 'loop' && byId.has(loop.parentContainerId)) throw new Error(nestedLoopText(canonicalOpName(op.op), loop.name ?? loop.id, byId.get(loop.parentContainerId)));
+    }
     // The net under every op, whatever it is meant to do: no step is gone that it does not name, and none is cut off (bl-1570).
     keepsTheRest({ ...op, op: canonicalOpName(op?.op) }, tpls, r.templates);
     for (const { loop, end } of ends.unclear) {
@@ -1098,15 +1141,16 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
   const numberIds = new Set(tpls.filter((t) => created.has(t.id)
     || (norm.modifiedSteps.includes(t.id) && (t.stepIndex === undefined || t.stepIndex === null) && storedType.get(t.id) !== t.type)).map((t) => t.id));
   if (numberIds.size) {
-    // w6d-5 (bl-435): the index each created step carried in from its source, before numbering gives it a new one.
-    const sourceIndex = new Map(tpls.filter((t) => created.has(t.id)).map((t) => [t.id, t.stepIndex]));
     const numbered = numberNewSteps(tpls, numberIds, stepIndexCounter ?? {});
-    // w6d-8 review #1: only COPIES (created steps that carried a source index) are renumbered. A fresh created step names the target's own numbering.
-    const copyIds = new Set([...created].filter((id) => sourceIndex.get(id) != null && Number.isFinite(Number(sourceIndex.get(id)))));
-    tpls = renumberCopiedReferences(numbered.templates, copyIds, sourceIndex);
+    tpls = numbered.templates;
     const touched = new Set([...norm.createdSteps, ...norm.modifiedSteps]);
     const extra = numbered.changed.filter((id) => !touched.has(id));
     if (extra.length) norm.modifiedSteps = [...norm.modifiedSteps, ...extra];
+  }
+  // What a new step reads: the workflow's own numbers, or a step that was copied in with it.
+  if (created.size) {
+    const namespaces = new Map(tpls.map((t) => [ctx?.marketplace?.get?.(t.type, 'action')?.customVarPrefix, t.type]).filter(([ns]) => ns).map(([ns, type]) => [String(ns).toLowerCase(), type]));
+    tpls = settleNewReferences(tpls, new Map([...created].map((id) => [id, brought.get(id)])), { warn: ctx?.warn, namespaces }).templates;
   }
   // A number that did change (the author set it) takes every reference with it, or the edit is refused and the readers are named.
   const followed = followStepNumbers(tpls, templates);
