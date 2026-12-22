@@ -61,6 +61,8 @@ export const CODES = Object.freeze({
   RATE_LIMITED: 'RATE_LIMITED',
   // The write is saved, and it also changed what is public: a workflow is on or off, or a new page can be opened, and nobody asked for it.
   PUBLIC_STATE_CHANGED: 'PUBLIC_STATE_CHANGED',
+  // A warning of find_workflows_using: not every workflow's own trigger list was read, so "no workflow uses it" is not proven.
+  TRIGGER_LISTS_NOT_ALL_READ: 'TRIGGER_LISTS_NOT_ALL_READ',
   ENGINE_ABORT: 'ENGINE_ABORT',
 
   // Audit-rail policy codes. They are separate from the codes above because an
