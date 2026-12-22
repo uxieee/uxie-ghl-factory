@@ -205,8 +205,8 @@ workflow API's Bearer scheme, not to these AI-services endpoints.)
 write session) and the one-time ToS disclosure (once per workspace).
 
 **Never publish or enable an agent without explicit approval.** Create as drafts. Voice AI's
-update PUT carries a `publishAgent=true` query param that the capture always sent — mirror
-what's proven, but confirm with the user before any action on the list below.
+update PUT was captured with `publishAgent=true`: mirror it, but confirm with the user before
+any action on the list below.
 
 **Verify** every write: read the agent back (GET) and report exactly what changed. A 200 is not proof.
 
@@ -251,7 +251,7 @@ Never hand-roll these calls: drive them through the `engine/` compilers.
 - **Promise only what the agent can do.** Mention booking only when a calendar is attached to the agent.
 - 🔴 **It cannot stay silent.** Told not to reply, it sends a stand-in such as "[No reply provided.]"; when it writes nothing,
   GHL sends an apology. Give those words one short, real reply, matched on the whole message, or turn the AI off for that
-  contact beforehand (`set_contact_ai_status`).
+  contact beforehand (`set_contact_ai_status`; not tested for this, and the bot can answer in about 7 seconds).
 
 ## Confirm before anything goes live
 

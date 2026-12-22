@@ -13,8 +13,9 @@ Both go wrong without an error. Tell the user when one applies to the request.
 
 - 🔴 **An edit to a published workflow is live at once.** There is no draft behind it, and people in the
   workflow get the change too. To prepare it in private, run `duplicate_workflow` and edit the copy (a draft, triggers inactive).
-  People at a wait stay there and run what you add after it; if you delete that wait, they are removed. Read
-  `get_contacts_at_step` first, and keep the step they stand on.
+  Once approved, make the same edit in the original. If both are published, both fire on the same trigger.
+  People at a wait stay there and run what you add after it (measured with `edit_workflow`; a builder edit was not); if you
+  delete that wait, they are removed. Read `get_contacts_at_step` first, and keep the step they stand on.
 - 🔴 **A blank number counts as 0 in an If/Else** (inferred: one client run). `== 0` then also takes everyone who has no value.
   Require `has_value` in the same branch, or branch on it first, and run one TEST contact with the field blank. Do not compare
   a step result that can be blank (`math_operation`): its answers fit no number.
@@ -295,7 +296,7 @@ Everything below builds clean, verifies clean, and behaves wrongly at runtime.
   not catch moving an existing update out of a Found scope, deleting the `internal_create_opportunity` it depends on, or raw
   template mutation that skips it. Verify those yourself.
 - **An `add_to_workflow` / `remove_from_workflow` id is only checked when the asset pre-flight ran.** Give `workflow: "<name>"` and the
-  engine finds the id. A wrong `workflow_id` is refused (`ASSET_WORKFLOW_NOT_FOUND`), but a skipped pre-flight
+  engine finds the id. Pass the id if two workflows share the name. A wrong `workflow_id` is refused (`ASSET_WORKFLOW_NOT_FOUND`), but a skipped pre-flight
   (`assetPreflight.skipped`) or `ignoreAssetErrors` lets it through: it publishes clean and does nothing.
 - **`clear_associated_company_fields`: the builder says it skips; it fails.** On a contact with no company it FAILS, and a failed
   step emails every admin by default (`update_associated_company` really does skip). With a company it logs `success` and
@@ -307,8 +308,7 @@ Everything below builds clean, verifies clean, and behaves wrongly at runtime.
 - **The from name does not reach the recipient.** `build_workflow` takes a sender address with a `from_name`, and the stored settings read it back. A test send on 2026-11-09 (12:02:05Z) showed `from_email` applied and the name dropped: the delivered From and Reply-To carried the address only. Set the sender name in the GHL UI and check the delivered header before you promise it (backlog bl-959).
 - **Email click tracking skips a link whose href is a contact merge tag.** With
   `trackingOptions.hasTrackingLinks: true`, a literal URL and a `{{custom_values.x}}` href are
-  wrapped in tracking redirects, but `href="{{contact.website}}"` goes out raw. Clicks on it are
-  never recorded, so a "clicked link" condition or trigger cannot see them (live 2026-09-29). Put a
+  tracked, but `href="{{contact.website}}"` goes out raw, so a "clicked link" condition or trigger never sees a click (live 2026-09-29). Put a
   literal or custom-value URL where a click must count.
 - **A `from_email` on a domain the location cannot send from is rewritten, not dropped.** It goes
   out as `local+domain@<the location's sending subdomain>`, with the From NAME kept. The step's log

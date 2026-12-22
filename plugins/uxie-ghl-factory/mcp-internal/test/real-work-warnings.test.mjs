@@ -18,9 +18,11 @@ const EDIT_FUNNEL = 'ghl-funnels-pages/references/edit-funnel.md';
 const WEBSITES = 'ghl-funnels-pages/references/websites.md';
 const CONVAI = 'ghl-conversation-ai/SKILL.md';
 
+// publish:true only makes a version live; the path stays unpublished until publish-page changes its rows.
+const GO_LIVE = /to go live, run `publish-page` as well as `build_funnel_page publish:true`/i;
 // [what, file, everything that one block must say: what happens, then what to do]
 const WARNINGS = [
-  ['a published workflow has no draft', BUILD, /edit to a published workflow is live at once/i, /duplicate_workflow/],
+  ['a published workflow has no draft', BUILD, /edit to a published workflow is live at once/i, /duplicate_workflow/, /same edit in the original/i, /both fire on the same trigger/i],
   ['people at a wait during an edit', BUILD, /people .*wait/i, /delete/i, /removed/i, /get_contacts_at_step/],
   ['a blank number', BUILD, /blank number/i, /== 0/, /inferred/i, /has_value/],
   ['a running wait', BUILD, /keeps the end time/i, /remove .*add .*again/i, /send window/i],
@@ -29,11 +31,11 @@ const WARNINGS = [
   ['find_contact', BUILD, /find_contact/, /created seconds before/i, /short wait/i],
   ['an invoice update', BUILD, /invoice/i, /opens/i, /ends the runs/i, /add_to_workflow/, /inferred/i],
   ['an order form', FUNNELS, /order form/i, /by phone/i, /replace/i, /contact-matching setting/i],
-  ['a new step', EDIT_FUNNEL, /`create-step`/, /public at once/i, /unpublish-page/],
-  ['a cloned step', EDIT_FUNNEL, /`clone-step`/, /public at once/i, /search engines/i, /unpublish-page/],
+  ['a new step', EDIT_FUNNEL, /`create-step`/, /public at once/i, /unpublish-page/, GO_LIVE],
+  ['a cloned step', EDIT_FUNNEL, /`clone-step`/, /public at once/i, /search engines/i, /unpublish-page/, GO_LIVE],
   ['a menu link', WEBSITES, /menu/i, /https:\/\/\//, /full `https:\/\/` address/i, /on-submit/i],
   ['the global-sections save', WEBSITES, /every section/i, /inline copy/i, /old/i],
-  ['the chat bot', CONVAI, /cannot stay silent/i, /real reply/i, /set_contact_ai_status/],
+  ['the chat bot', CONVAI, /cannot stay silent/i, /real reply/i, /set_contact_ai_status`; not tested for this/, /about 7 seconds/],
 ];
 for (const [what, file, ...says] of WARNINGS) {
   test(`${what}: one block in ${file} says what happens and what to do`, () => {
