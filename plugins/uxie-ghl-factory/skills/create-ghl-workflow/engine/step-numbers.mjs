@@ -61,7 +61,8 @@ export function followStepNumbers(after, before) {
  *  put in by one op or one `steps` list. `twin`: made by duplicateStep, so it reads what its original reads.
  *
  *  A copy names the numbers of its own piece: its reference follows the nearest step in front of it that had the number there. A step of a
- *  kind that has no numbers (a text, a note, an If/Else) goes with the copied steps of its piece. Every other new step names the numbers of
+ *  kind that has no numbers (a text, a note, an If/Else) goes with the copied steps of its own list only: from another op it can
+ *  just as well mean the workflow. Every other new step names the numbers of
  *  this workflow, so its references stay. They move only where nothing else can be meant: no step has the number, and in the piece it is
  *  the first (second, …) new step of its kind in front. Where two steps can be meant, the number stays and `warn` names both.
  *  `namespaces`: marketplace namespace → step type. Returns {templates, changed: [ids]}. */
@@ -75,7 +76,8 @@ export function settleNewReferences(templates, created, { warn = () => {}, names
   const steps = templates.filter((t) => created.has(t.id) && !created.get(t.id).twin).map((t) => ({ t, ...created.get(t.id) }));
   const places = new Map();
   for (const s of steps) {
-    s.copy = s.number !== null || !Number.isInteger(s.t.stepIndex);
+    s.written = s.number !== null;
+    s.copy = s.written || !Number.isInteger(s.t.stepIndex);
     if (s.number !== null || !Number.isInteger(s.t.stepIndex)) continue;
     const key = `${s.piece}:${s.t.type}`; s.number = (places.get(key) ?? 0) + 1; places.set(key, s.number);
   }
@@ -93,7 +95,7 @@ export function settleNewReferences(templates, created, { warn = () => {}, names
       if (!type) return undefined;
       const called = (s) => s.t.type === type && s.number === n && s.t.id !== t.id;
       const near = front.filter(called);
-      const copies = me.copy ? near.filter((s) => s.copy) : [];
+      const copies = me.copy ? near.filter((s) => s.copy && (me.written || s.list === me.list)) : [];
       const copied = only(copies);
       if (copied !== undefined) return copied;
       const standing = answers(type, n).filter((s) => s.id !== t.id);

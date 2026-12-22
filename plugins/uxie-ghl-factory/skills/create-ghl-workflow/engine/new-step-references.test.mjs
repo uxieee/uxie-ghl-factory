@@ -3,7 +3,7 @@
 // copied step and moved every reference to it. A number that nobody wrote on a step says nothing about what a reference means.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyOps } from './edit-driver.mjs';
+import { applyOps, expandInsertSteps, resolveOps } from './edit-driver.mjs';
 import { loadCatalog } from './catalog.mjs';
 import { makeSeededIdGen } from './idgen.mjs';
 
@@ -118,10 +118,14 @@ test('a copied pair put in twice, one behind the other: each second step reads t
 test('the steps of a copied piece that have no number themselves follow too: a text, a note, an If/Else', () => {
   const gate = { ref: 'g', kind: 'if_else', name: 'G', branches: [{ ref: 'gy', name: 'yes', conditions: [{ conditionType: 'math_operation', conditionSubType: '1.result', conditionOperator: '>', conditionValue: '5' }], then: [note('In', math1)] }, { ref: 'gn', name: 'no', else: true, then: [] }] };
   const sms = { ref: 'T', kind: 'action', type: 'sms', name: 'T', attributes: { body: `You owe ${math1}, before ${math(2)}` } };
-  for (const ops of [[{ op: 'insertAfter', afterId: 'm2', steps: [calc('A', FIELD, { stepIndex: 1 }), sms, note('N', math1), gate] }], [{ op: 'insertAfter', afterId: 'm2', step: calc('A', FIELD, { stepIndex: 1 }) }, { op: 'insertAfter', afterId: 'A', step: sms }, { op: 'insertAfter', afterId: 'T', step: note('N', math1) }, { op: 'insertAfter', afterId: 'N', step: gate }]]) {
+  const list = [{ op: 'insertAfter', afterId: 'm2', steps: [calc('A', FIELD, { stepIndex: 1 }), sms, note('N', math1), gate] }];
+  const looked = resolveOps(expandInsertSteps(list), {}, two()).ops;      // the tool does this first when a name stands in the ops
+  for (const ops of [list, expandInsertSteps(list), looked]) {
     const r = run(two(), ops); assert.equal(r.get('T').attributes.body, `You owe ${math(3)}, before ${math(2)}`); assert.equal(r.get('N').attributes.html, math(3)); assert.equal(r.get('In').attributes.html, math(3)); assert.equal(r.get('G').attributes.branches[0].segments[0].conditions[0].conditionSubType, '3.result'); assert.deepEqual(r.unclear, []);
   }
-  // Put in on its own beside the copy, it is no part of it: its number is the workflow's.
+  // From an op of its own it is no part of the copy, also behind it: its number is the workflow's, and the answer names both.
+  for (const own of [{ op: 'insertAfter', afterId: 'A' }, { op: 'appendStep' }]) { const r = run(two(), [{ op: 'insertAfter', afterId: 'm2', step: calc('A', FIELD, { stepIndex: 1 }) }, { ...own, step: sms }]); assert.equal(r.get('T').attributes.body, sms.attributes.body); assert.equal(r.unclear.length, 1); assert.match(r.unclear[0], /'T' reads number 1.*'First'.*'A'.*number 3/s); }
+  const none = run(line(HEAD), [{ op: 'appendStep', step: calc('A', FIELD, { stepIndex: 6 }) }, { op: 'appendStep', step: note('N', math(6)) }]); assert.equal(none.get('N').attributes.html, math1, 'no step of the workflow has number 6: only the copy can be meant');
   const apart = run(two(), [{ op: 'insertAfter', afterId: 'm2', step: note('N', math1) }, { op: 'insertAfter', afterId: 'm2', step: calc('A', FIELD, { stepIndex: 1 }) }]); assert.equal(apart.get('N').attributes.html, math1);
   const twin = run(line(HEAD, ['m1', 'math_operation', 'First', 1, sum(FIELD)], ['n', 'add_notes', 'Old note', null, { html: math1 }]), [{ op: 'insertAfter', afterId: 'n', step: calc('A', FIELD, { stepIndex: 1 }) }, { op: 'duplicateStep', stepId: 'n', afterId: 'A' }]);
   assert.deepEqual(twin.templates.filter((t) => t.type === 'add_notes').map((t) => t.attributes.html), [math1, math1]); assert.deepEqual(twin.unclear, []);

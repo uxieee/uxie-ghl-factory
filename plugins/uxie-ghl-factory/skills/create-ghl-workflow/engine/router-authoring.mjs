@@ -23,23 +23,25 @@ function oneGroupAdvice(b, groups, siblings) {
   if (groups.every((g) => g.conditions.length === 1 || opOf(g) === join)) {
     return `They mean the same as one group: put all ${groups.reduce((n, g) => n + g.conditions.length, 0)} conditions into "conditions", with op: '${join}'.`;
   }
-  const steps = ['…the steps of this branch…'];
   const group = (g) => ({ op: opOf(g), conditions: bareRows(g.conditions) });
-  const gate = (name, rows) => ({ kind: 'if_else', name, branches: [...rows, { name: 'no', else: true, then: [] }] });
-  const name = b.name ?? 'the branch';
-  let form;
-  if (join === 'and') {
-    const inner = groups.slice(1).reduceRight((then, g, i) => [gate(`${name}: group ${i + 2}`, [{ name: 'yes', ...group(g), then }])], steps);
-    form = { name: b.name, ...group(groups[0]), then: inner };
-  } else {
-    // Whoever fits a group fits one of these; the If/Else then asks each group in full.
-    const some = groups.flatMap((g) => bareRows(opOf(g) === 'or' ? g.conditions : g.conditions.slice(0, 1)));
-    form = { name: b.name, op: 'or', conditions: some, then: [gate(`${name}: which group`, groups.map((g, i) => ({ name: `group ${i + 1}`, ...group(g), then: steps })))] };
+  const gate = (name, rows, no) => ({ kind: 'if_else', name, branches: [...rows, { name: 'no', else: true, then: no }] });
+  /** The groups as questions of an If/Else: `yes` for who fits, `no` for everybody else. */
+  const asks = (list, yes, no) => (join === 'and'
+    ? list.reduceRight((then, g, i) => [gate(`${b.name}: group ${i + 1 + groups.length - list.length}`, [{ name: 'yes', ...group(g), then }], no)], yes)
+    : [gate(`${b.name}: which group`, list.map((g, i) => ({ name: `group ${i + 1}`, ...group(g), then: yes })), no)]);
+  const steps = '…the steps of this branch…';
+  const once = 'The If/Else takes the first branch that fits, so the steps run once.'
+    + (join === 'or' ? ' Do not make a Router branch of each group: every branch that fits runs, so a contact that fits two would get the steps twice.' : '');
+  if (siblings.some((s) => s?.branchType === 'fallback')) {
+    // The fallback asks if NO branch fits. A wider branch in the Router would take people away from it, so the question goes in front.
+    const others = siblings.some((s) => s !== b && s?.branchType !== 'fallback');
+    const [form] = asks(groups, others ? [steps, '…this Router without this branch and without the fallback branch…'] : [steps], [others ? '…this Router without this branch…' : '…the steps of the fallback branch…']);
+    return `The Router has a fallback branch, so ask the groups in front of it. Write in place of the Router: ${JSON.stringify(form)}. ${once}`;
   }
-  const missesFallback = siblings?.some((s) => s?.branchType === 'fallback');
-  return `Write: ${JSON.stringify(form)}. The If/Else takes the first branch that fits, so the steps run once. `
-    + (join === 'or' ? 'Do not make a Router branch of each group: every branch that fits runs, so a contact that fits two would get the steps twice. ' : '')
-    + (missesFallback ? 'A contact that fits only a part of it goes into this branch too, and does not reach the fallback branch; if it must, put the steps of the fallback into the "no" branch also.' : '');
+  // Without a fallback, a wider branch does no harm: the If/Else in it asks in full.
+  const form = join === 'and' ? { name: b.name, ...group(groups[0]), then: asks(groups.slice(1), [steps], []) }
+    : { name: b.name, op: 'or', conditions: groups.flatMap((g) => bareRows(opOf(g) === 'or' ? g.conditions : g.conditions.slice(0, 1))), then: asks(groups, [steps], []) };
+  return `Write the branch as: ${JSON.stringify(form)}. ${once}`;
 }
 
 // A branch in the IR's own form: `conditions` and `op`. GHL stores them as one row of `segments`. A copied row gets new ids.

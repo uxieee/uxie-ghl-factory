@@ -325,7 +325,8 @@ reference has no matching producer. Rules that bite:
 - **In an edit, `N` is the number in the workflow, not in your insert.** Read it on the stored step (`stepIndex`).
   A new step gets the next free one of its type (the highest stored number or `meta.stepIndexCounter`, + 1), in the order
   of the list; use that number to read it from another new step. Write `stepIndex` on a new step only when you copy it from another workflow: then the references inside the
-  copied piece follow their steps. `STEP_NUMBER_UNCLEAR` names both steps when a number can mean two.
+  copied piece follow their steps. Put such a piece in with one `steps` list: a text or an If/Else from an op of its own
+  names the workflow's numbers. `STEP_NUMBER_UNCLEAR` names both steps when a number can mean two.
 - ⚠ Deleting the highest-numbered step of a type REBASES GHL's counter — a later step of the
   same type reuses that `N`, and stale references silently rebind to it.
 - `inboundWebhookRequest.<path>` (the inbound-webhook trigger's payload) and marketplace

@@ -105,6 +105,7 @@ export function resolveOps(ops, resolvers, storedTemplates = []) {
   const typeOf = (id) => { const t = (storedTemplates ?? []).find((x) => x.id === id); return LEAN[t?.type] ?? t?.type; };
   // a UUID-prefix anchor → the full id first, or typeOf misses the stored step and its names go unresolved (final review W6a)
   const cloned = resolvePrefixAnchors(JSON.parse(JSON.stringify(ops ?? [])), storedTemplates);
+  cloned.forEach((op, i) => { if (ops[i][INSERT_LIST]) op[INSERT_LIST] = ops[i][INSERT_LIST]; });   // JSON does not carry the symbol
   const graph = [], triggers = [];
   const stepAt = new Map(), patchAt = new Map(), trigAt = new Map();
   cloned.forEach((op, i) => {

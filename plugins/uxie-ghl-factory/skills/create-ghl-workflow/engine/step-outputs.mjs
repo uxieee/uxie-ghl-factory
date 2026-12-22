@@ -65,7 +65,8 @@ function sheetsRefMismatch(ref, step) {
     return `column ${ref.field} is past the step's ${headers.length} sheetHeaders`;
   return null;
 }
-const LOOP_TAG = /\{\{\s*(?:loopItem|loopCounter)(?![\w-])[^{}]*\}\}/;
+const LOOP_ITEM = /\{\{\s*loopItem(?![\w-])[^{}]*\}\}/;
+const LOOP_COUNTER = /\{\{\s*loopCounter(?![\w-])[^{}]*\}\}/;
 const REF_RE = /\{\{\s*\[?([a-z_][a-z0-9_-]*)\]?\.(\d+)\.([^}\s]+)\s*\}\}/gi;
 
 /** Every {{ns.N.field}} step-output reference in a string. */
@@ -133,9 +134,13 @@ export function checkStepOutputRefs(templates, ctx = {}, opts = {}) {
     const texts = [];
     const walk = (v) => { if (typeof v === 'string') texts.push(v); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
     walk(t?.attributes);
-    const loopTag = texts.map((s) => LOOP_TAG.exec(s)?.[0]).find(Boolean);
-    if (loopTag && !loopsAround(templates, t.id).length) {
-      warn(`LOOP_FIELD_OUTSIDE: '${t.name ?? t.id}' uses ${loopTag}, and it stands in no loop, so the value is empty. Put the step into the "body" of the loop.`);
+    const [item, counter] = [LOOP_ITEM, LOOP_COUNTER].map((re) => texts.map((s) => re.exec(s)?.[0]).find(Boolean));
+    if (item || counter) {
+      const loop = loopsAround(templates, t.id)[0]?.loop;
+      const [tag, why] = !loop ? [item ?? counter, 'it stands in no loop, so the value is empty. Put the step into the "body" of the loop']
+        : loop.attributes?.loopOver === 'range' ? [item, `the loop '${loop.name ?? loop.id}' counts numbers and has no item, so the value is empty. Write {{loopCounter}}, or let the loop go over a list`]
+          : [counter, `the loop '${loop.name ?? loop.id}' goes over a list and has no counter, so the value is empty. Write {{loopItem.<field>}}, or make it a range loop`];
+      if (tag) warn(`LOOP_FIELD_OUTSIDE: '${t.name ?? t.id}' uses ${tag}, and ${why}.`);
     }
     // For a condition, condition-check.mjs refuses the same (COND_OUTPUT_NOT_BEFORE).
     const asked = jumps ? [] : texts.flatMap(findOutputRefs);

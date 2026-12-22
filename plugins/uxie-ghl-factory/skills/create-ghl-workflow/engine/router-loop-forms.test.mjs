@@ -58,25 +58,29 @@ for (const [how, run] of both) {
     const ask = (operator, ...segments) => said(() => run(router({ name: 'X', operator, segments, then: [tag('t')] }, { name: 'rest', branchType: 'fallback', then: [] })));
     // the same word everywhere: one group
     assert.match(ask('or', g('or', A, B), g('or', C)), /one group.*op: 'or'/s); assert.match(ask('or', g('and', A), g('and', B)), /one group.*op: 'or'/s);
-    assert.doesNotMatch(said(() => run(router({ name: 'X', operator: 'or', segments: [g('and', A, B), g('and', C, D)], then: [tag('t')] }))), /fallback/, 'this Router has none');
     assert.match(ask('and', g('and', A), g('and', C, D)), /one group.*op: 'and'/s);
-    // (A or B) and (C or D): one group on the branch, the other in an If/Else in it
-    // (A and B) or (C and D): never two Router branches, a contact that fits both would get the steps twice
-    for (const text of [ask('and', g('or', A, B), g('or', C, D)), ask('or', g('and', A, B), g('and', C, D)), ask('or', g('or', A, B), g('and', C, D))]) {
-      const json = /Write: (\{.*\})\. /s.exec(text)?.[1]; assert.ok(json, text);
-      const branch = JSON.parse(json.replaceAll('"…the steps of this branch…"', JSON.stringify(tag('t')))); const T = run(router(branch, { name: 'rest', branchType: 'fallback', then: [] }));
-      // Who gets the step? Every mix of the four fields, against what was asked.
-      const row = T.find((t) => t.type === 'router' && t.attributes.branches).attributes.branches[0], gate = T.find((t) => t.type === 'if_else' && t.attributes.branches);
-      const holds = (seg, c) => (seg.operator === 'or' ? 'some' : 'every') in Array.prototype && seg.conditions[seg.operator === 'or' ? 'some' : 'every']((x) => c.has(x.conditionSubType));
-      const wanted = text === ask('and', g('or', A, B), g('or', C, D)) ? (c) => (c.has(A) || c.has(B)) && (c.has(C) || c.has(D)) : text === ask('or', g('and', A, B), g('and', C, D)) ? (c) => (c.has(A) && c.has(B)) || (c.has(C) && c.has(D)) : (c) => c.has(A) || c.has(B) || (c.has(C) && c.has(D));
-      for (let n = 0; n < 16; n += 1) {
-        const c = new Set([A, B, C, D].filter((_, i) => n & (1 << i)));
-        const legs = gate.attributes.branches.filter((b) => b.segments.every((s) => holds(s, c))); const runs = holds(row.segments[0], c) && legs.length > 0;
-        assert.equal(runs, wanted(c), `${[...c]} in ${json}`);
-        if (legs.length) assert.ok(T.some((t) => t.parentKey === legs[0].id && t.type === 'add_contact_tag'), 'the first branch that fits holds the steps');
+    // Everything else: the text gives a form. Who gets which step? Every mix of the fields, against what was asked, with none, one and two
+    // other branches, and with and without a branch for everybody else. Never twice: a Router runs every branch that fits.
+    const fits = (row, c) => (row.conditions ?? [])[row.op === 'or' ? 'some' : 'every']((x) => c.has(x.conditionSubType));
+    const runs = (list, c) => list.flatMap((n) => {
+      if (!n.branches) return [n.name];
+      const open = n.kind === 'router' ? n.branches.filter((r) => r.conditions && fits(r, c)) : [n.branches.find((r) => r.else || fits(r, c))];
+      return (open.length ? open : n.branches.filter((r) => r.branchType === 'fallback')).flatMap((r) => runs(r.then, c));
+    });
+    const other = [{ name: 'B', conditions: [has('address1')], then: [tag('b')] }, { name: 'E', conditions: [has(A)], then: [tag('e')] }], rest = { name: 'rest', branchType: 'fallback', then: [tag('r')] };
+    for (const [join, ...groups] of [['and', g('or', A, B), g('or', C, D)], ['or', g('and', A, B), g('and', C, D)], ['or', g('or', A, B), g('and', C, D)], ['or', g('and', A, B), g('and', C, D), g('and', A, D)], ['and', g('or', A, B), g('or', C, D), g('or', B, D)]]) {
+      for (const others of [[], other.slice(0, 1), other]) for (const last of [[], [rest]]) {
+        const X = { name: 'X', operator: join, segments: groups, then: [tag('t')] }; const text = said(() => run(router(X, ...others, ...last))); const json = /: (\{"(?:name|kind)".*\})\. /s.exec(text)?.[1]; assert.ok(json, text);
+        const fill = { '…the steps of this branch…': tag('t'), '…the steps of the fallback branch…': tag('r'), '…this Router without this branch…': router(...others, ...last), '…this Router without this branch and without the fallback branch…': router(...others) };
+        const form = JSON.parse(json, (k, v) => (typeof v === 'string' && v.startsWith('…') ? structuredClone(fill[v]) ?? assert.fail(v) : v)); const step = form.kind ? form : router(form, ...others);
+        assert.doesNotThrow(() => run(structuredClone(step)), json); assert.equal(Boolean(form.kind), last.length > 0, 'with a fallback the question stands in front of the Router');
+        for (let n = 0; n < 32; n += 1) {
+          const c = new Set([A, B, C, D, 'address1'].filter((_, i) => n & (1 << i))); const asks = groups.map((x) => fits({ op: x.operator, conditions: x.conditions }, c)); const x = join === 'or' ? asks.some(Boolean) : asks.every(Boolean);
+          const want = [...(x ? ['t'] : []), ...others.filter((o) => fits(o, c)).map((o) => o.then[0].name)]; if (!want.length && last.length) want.push('r');
+          assert.deepEqual(runs([step], c).sort(), want.sort(), `${[...c]} in ${json}`);
+        }
       }
     }
-    assert.match(ask('or', g('and', A, B), g('and', C, D)), /fallback/, 'who fits only a part does not reach the fallback any more');
   });
 
   test(`${how}: a correct loop gets no warning`, () => {
@@ -90,9 +94,18 @@ for (const [how, run] of both) {
   });
   test(`${how}: {{loopItem.…}} outside a loop is told: it is empty there`, () => {
     const w = []; run({ kind: 'action', type: 'sms', name: 'Text', attributes: { body: 'Hi {{loopItem.name}}' } }, w); assert.equal(w.filter((m) => /LOOP_FIELD_OUTSIDE.*'Text'.*\{\{loopItem\.name\}\}/s.test(m)).length, 1, w.join('\n'));
+    const c = []; run({ kind: 'action', type: 'sms', name: 'Text', attributes: { body: 'Round {{loopCounter}}' } }, c); assert.match(c.join('\n'), /LOOP_FIELD_OUTSIDE.*\{\{loopCounter\}\}, and it stands in no loop/);
   });
 }
 
+for (const [how, run] of both) test(`${how}: the item of a loop that counts, and the counter of a loop over a list, are told: they are empty`, () => {
+  const sms = (text) => ({ kind: 'action', type: 'sms', name: 'Text', attributes: { body: text } }); const range = { kind: 'loop', name: 'L', loopOver: 'range', startNumber: '1', endNumber: '3' };
+  const w = []; run({ ...range, body: [sms('{{loopItem.name}}')] }, w); assert.equal(w.length, 1, w.join('\n')); assert.match(w[0], /LOOP_FIELD_OUTSIDE.*'Text'.*\{\{loopItem\.name\}\}.*'L'.*\{\{loopCounter\}\}/s);
+});
+test('an edit into a loop over a list: its counter is empty', () => {
+  const T = built({ kind: 'loop', name: 'L', items: '{{inboundWebhookRequest.orders}}', body: [tag('in')] }); const w = []; applyOps(structuredClone(T), [{ op: 'insertAfter', afterId: T.find((t) => t.name === 'in').id, step: { type: 'sms', name: 'Text', attributes: { body: '{{loopCounter}}' } } }], { ctx: ctx(w), idGen: makeSeededIdGen('e') });
+  assert.equal(w.length, 1, w.join('\n')); assert.match(w[0], /'Text'.*\{\{loopCounter\}\}.*'L'.*\{\{loopItem\.<field>\}\}/s);
+});
 test('an edit into a loop that stands there: its item is known; behind the loop it is not', () => {
   const T = built({ kind: 'loop', name: 'L', items: '{{inboundWebhookRequest.orders}}', body: [tag('in')] }); const L = T.find((t) => t.type === 'loop'), step = { type: 'sms', name: 'Text', attributes: { body: '{{loopItem.name}}' } };
   const at = (op) => { const w = []; applyOps(structuredClone(T), [op], { ctx: ctx(w), idGen: makeSeededIdGen('e') }); return w.filter((m) => /LOOP_FIELD_OUTSIDE/.test(m)).length; };
