@@ -6,7 +6,7 @@ description: "Start here for any GoHighLevel (GHL) task or question, even with n
 # GHL Orientation
 
 Read the reference that matches your gap; don't load them all by default:
-- references/problem-index.md — read it first when the user describes a business problem ("nobody answers at night") and
+- references/problem-index.md — read the whole file first, do not only search it, when the user describes a business problem ("nobody answers at night") and
   names no feature: which features help, what they need, their limits, and what builds them. Examples, not the menu: look
   further and combine features when that helps more
 - references/object-model.md — what exists in a sub-account and how it relates; start here for a map or diagram of an account

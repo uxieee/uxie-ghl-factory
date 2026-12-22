@@ -19,6 +19,7 @@ entries. Around it sit the composer, snippets, saved views, the manual-actions q
   The two `manage_` tools preview until `confirm:true` and read each write back; `applied:false` means the change was not
   seen, so read again before retrying. Update, move and delete of a snippet or saved view take the `id` **and**
   `expectedName`; a draft takes `contactId` and `id`. Show the user the preview of a delete and get a yes first.
+  After a delete, give its name and full text in your answer, so that it can be put back.
 - Starring is proven on the public MCP. **Assignment there is blocked and followers are not proven there**; the contact
   routes are in the table below.
 - For anything else, `search_endpoints` and `describe_endpoint` give the call, and `raw_request` sends it
