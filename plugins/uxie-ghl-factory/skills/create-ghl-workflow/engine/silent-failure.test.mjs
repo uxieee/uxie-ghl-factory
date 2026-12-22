@@ -258,6 +258,9 @@ test('bl-1509: filters under attributes are refused, and the refusal shows the a
   }
   // Said twice, with the right place filled in: nothing is lost, so it still builds.
   assert.equal(refusal(finder({ find: { filters: PIPE_FILTER }, attributes: { find: { filters: PIPE_FILTER } } })), null);
+  // Two different lists: one of them is lost, so it is refused although find.filters exists.
+  const other = [{ field: 'status', operator: 'eq', value: 'open' }];
+  for (const attributes of [{ find: { filters: other } }, { filters: other }]) assert.equal(refusal(finder({ find: { filters: PIPE_FILTER }, attributes }))?.code, 'FIND_FILTERS_MISPLACED', JSON.stringify(attributes));
   // The corrected call is the one the message shows.
   const t = templatesOf(finder({ find: { filters: PIPE_FILTER } }));
   assert.deepEqual(t[0].attributes.__customInputFields__, [{ __customInputs__: {}, filterField: 'pipeline_id', value: 'eq', secondValue: 'PID' }]);

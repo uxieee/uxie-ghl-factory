@@ -94,7 +94,10 @@ export function stepProducers(templates) {
     // and guessing wrong turns this advisory into noise on working workflows. So an absent
     // stepIndex accepts EITHER occurrence number and this check stays quiet — an advisory pass
     // should only speak where it knows.
-    const ns = Number.isInteger(t.stepIndex) ? new Set([t.stepIndex]) : new Set([cnt - 1, cnt]);
+    //
+    // For math_operation the builder's source is clear: every step without a stepIndex is number 0 (`stepIndex ?? 0`, one
+    // grouped "Math operation - Result" entry; math_operation_helpers.ts). So 0 always names it, whatever its place.
+    const ns = Number.isInteger(t.stepIndex) ? new Set([t.stepIndex]) : new Set([cnt - 1, cnt, ...(k === 'math_operation' ? [0] : [])]);
     (producers.get(k) ?? producers.set(k, []).get(k)).push({ ns, step: t });
   }
   return producers;

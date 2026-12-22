@@ -4,7 +4,7 @@
 // crashes the run. Every id and name here is invented; the shapes are the stored ones of the six rows.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkConditions, enforceConditions } from './condition-check.mjs';
+import { checkConditions, enforceConditions, enforceEditConditions, conditionRepairOps } from './condition-check.mjs';
 import { compile } from './compiler.mjs';
 import { applyOps } from './edit-driver.mjs';
 import { liftWorkflow } from './lift.mjs';
@@ -14,10 +14,11 @@ import { makeSeededIdGen } from './idgen.mjs';
 const catalog = loadCatalog();
 const ctx = (extra = {}) => ({ loc: 'LOC', cid: 'CID', uid: 'UID', companyAge: 0, idGen: makeSeededIdGen('c'), catalog, warn: () => {}, ...extra });
 const codes = (F) => F.map((f) => f.code);
+const refusal = (run) => { try { run(); } catch (e) { return e; } return null; };
 
 // ── stored documents ─────────────────────────────────────────────────────────────────────
 const cond = (conditionType, conditionSubType, conditionValue = '200', conditionOperator = '==') => ({ conditionType, conditionSubType, conditionOperator, conditionValue });
-const step = (id, type, next, extra = {}) => ({ id, type, name: `${type} ${id}`, next, attributes: { type }, ...extra });
+const step = (id, type, next, extra = {}) => ({ id, type, name: `${type} ${id}`, next, attributes: { type, ...(type === 'custom_webhook' ? { saveResponse: true } : {}) }, ...extra });
 /** An If/Else whose Yes branch holds `conditions`; each branch leads to the given step or ends. */
 const ifElse = (id, conditions, { yes = null, no = null, name = 'Check', type = 'if_else' } = {}) => [
   { id, type, nodeType: 'condition-node', name, next: [`${id}-y`, `${id}-n`],
@@ -25,6 +26,7 @@ const ifElse = (id, conditions, { yes = null, no = null, name = 'Check', type = 
   { id: `${id}-y`, type, nodeType: 'branch-yes', name: 'Yes', parent: id, parentKey: id, next: yes, attributes: type === 'router' ? { routerBranch: true } : { if: true } },
   { id: `${id}-n`, type, nodeType: type === 'router' ? 'branch-yes' : 'branch-no', name: 'None', parent: id, parentKey: id, next: no, attributes: type === 'router' ? { routerBranch: true } : { else: true } },
 ];
+const tag0 = (id, next) => step(id, 'add_contact_tag', next, { attributes: { type: 'add_contact_tag', tags: ['x'] } });
 const only = (conditions, before = []) => [...before, ...ifElse('ie', conditions)];
 
 test('bl-818: four webhooks, and a condition on 1.status after the third: number 1 never runs on this path', () => {
@@ -147,12 +149,100 @@ test('the vocabulary findings come out of the same door; onlyIds limits the step
   for (const bad of [undefined, null, [], [null], [{ id: 'x' }], [{ id: 'x', type: 'if_else', nodeType: 'condition-node', attributes: { branches: [null, { segments: [null, { conditions: [null, 'x', {}] }] }] } }]]) checkConditions(bad, { catalog });
 });
 
+// ── loops, math steps with no number, a webhook that saves nothing ───────────────────────
+const inLoop = (conditions, { over = 'list', tagged = true } = {}) => {
+  const T = [{ id: 'l', type: 'loop', name: 'Each order', next: 'ie', attributes: { type: 'loop', loopOver: over, items: '{{inboundWebhookRequest.items}}', exitNext: 'after' } },
+    ...ifElse('ie', conditions, { yes: 'after' }), step('after', 'add_contact_tag', null, { parentKey: 'ie-y' })];
+  if (tagged) for (const t of T.slice(1, 4)) t.parentContainerId = 'l';
+  T[1].parentKey = 'l';
+  return T;
+};
+
+test('inside a loop body a condition can read the current item, exactly as the builder stores it', () => {
+  for (const sub of ['{{loopItem.status}}', '{{loopItem}}', '{{ loopItem.address.city }}', '{{loopItem.[Order status]}}']) {
+    for (const tagged of [true, false]) assert.deepEqual(checkConditions(inLoop([cond('custom_values', sub, 'open')], { tagged }), { catalog }), [], `${sub} ${tagged}`);
+  }
+  assert.deepEqual(checkConditions(inLoop([cond('custom_values', '{{loopCounter}}', '3')], { over: 'range' }), { catalog }), []);
+  // Deeper in the body: an If/Else in a branch of an If/Else, and only the outer one says which loop it is in.
+  const outer = inLoop([cond('contact_detail', 'email', 'x')]);
+  outer.find((t) => t.id === 'ie-n').next = 'in';
+  const inner = ifElse('in', [cond('custom_values', '{{loopItem.status}}', 'open')], { name: 'Inner' });
+  inner[0].parentKey = 'ie-n';
+  assert.deepEqual(checkConditions([...outer, ...inner], { catalog }), []);
+});
+
+test('outside a loop, or in the other kind of loop, the current item is empty: refused, with the form that works', () => {
+  const [out] = checkConditions(only([cond('custom_values', '{{loopItem.status}}', 'open')]), { catalog });
+  assert.deepEqual([out.code, out.severity], ['COND_LOOP_FIELD', 'refuse']);
+  assert.match(out.why, /outside/);
+  assert.match(out.fix, /body of the loop/);
+  // The step after the loop hangs under the last body step, and is outside.
+  const T = inLoop([cond('contact_detail', 'email', 'x')]);
+  T.find((t) => t.id === 'after').next = 'z';
+  const after = ifElse('z', [cond('custom_values', '{{loopItem.status}}', 'open')], { name: 'After' });
+  after[0].parentKey = 'after';
+  assert.deepEqual(checkConditions([...T, ...after], { catalog }).map((f) => [f.code, f.stepId]), [['COND_LOOP_FIELD', 'z']]);
+  assert.match(checkConditions(inLoop([cond('custom_values', '{{loopItem.status}}', 'open')], { over: 'range' }), { catalog })[0].fix, /\{\{loopCounter\}\}/);
+  assert.match(checkConditions(inLoop([cond('custom_values', '{{loopCounter}}', '3')]), { catalog })[0].fix, /\{\{loopItem/);
+  const [bare] = checkConditions(inLoop([cond('custom_values', 'loopItem.status', 'open')]), { catalog });
+  assert.equal(bare.code, 'COND_CUSTOM_VALUE_KEY');
+  assert.match(bare.fix, /"\{\{loopItem\.status\}\}"/, 'the braces are missing, not the custom value');
+});
+
+test('another merge tag under custom_values is a warning: nobody has measured it', () => {
+  const [f] = checkConditions(only([cond('custom_values', '{{contact.city}}', 'x')]), { catalog });
+  assert.deepEqual([f.code, f.severity], ['COND_CUSTOM_VALUE_KEY', 'warn']);
+});
+
+test('a math step with no number is number 0, on every branch, and 0 is what the fix names', () => {
+  const doc = (n, extra = {}) => [...ifElse('gate', [cond('contact_detail', 'email', 'x')], { yes: 'm1', no: 'm2', name: 'Gate' }), step('m1', 'math_operation', null, { name: 'Plus' }), step('m2', 'math_operation', 'm3', { name: 'Minus' }),
+    step('m3', 'math_operation', 'ie', { name: 'Times', ...extra }), ...ifElse('ie', [cond('math_operation', `${n}.result`, 0, '>')])];
+  assert.deepEqual(checkConditions(doc(0), { catalog }), [], 'the first math step is on the other branch');
+  const one = only([cond('math_operation', '7.result', 0, '>')], [step('m1', 'math_operation', 'ie', { name: 'Seats' })]);
+  assert.match(checkConditions(one, { catalog })[0].fix, /"0\.result"/);
+  assert.match(checkConditions(one, { catalog })[0].fix, /Seats/);
+  const both = checkConditions(doc(7, { stepIndex: 4 }), { catalog })[0].fix;
+  assert.match(both, /0 \('Minus'\)/); assert.match(both, /4 \('Times'\)/);
+  // A number of its own is not 0.
+  assert.deepEqual(codes(checkConditions(only([cond('math_operation', '0.result', 0, '>')], [step('m1', 'math_operation', 'ie', { stepIndex: 1 })]), { catalog })), ['COND_OUTPUT_INDEX']);
+  // For another kind of step no number is known, so none is named.
+  const other = checkConditions(only([cond('text_formatter', '7.result', 'A')], [step('f', 'text_formatter', 'ie', { name: 'Upper' })]), { catalog })[0];
+  assert.doesNotMatch(other.fix, /"\d+\.result"/); assert.match(other.fix, /'Upper'/); assert.match(other.fix, /no number/);
+});
+
+test('custom_webhook: 1.status is empty while the step does not save its response, so that is a warning', () => {
+  const doc = (attributes) => only([cond('custom_webhook', '1.status')], [step('w', 'custom_webhook', 'ie', { stepIndex: 1, name: 'Hook', attributes: { type: 'custom_webhook', ...attributes } })]);
+  for (const a of [{ saveResponse: false }, {}]) {
+    const F = checkConditions(doc(a), { catalog });
+    assert.deepEqual(F.map((f) => [f.code, f.severity]), [['COND_OUTPUT_NOT_SAVED', 'warn']]);
+    assert.match(F[0].fix, /saveResponse: true/); assert.match(F[0].fix, /'Hook'/);
+  }
+  assert.deepEqual(checkConditions(doc({ saveResponse: true }), { catalog }), []);
+  const said = [];
+  enforceConditions(doc({}), ctx({ warn: (m) => said.push(m) }));
+  assert.equal(said.filter((m) => /COND_OUTPUT_NOT_SAVED/.test(m)).length, 1, 'said, and not refused');
+});
+
+test('the picker vocabulary refuses in an If/Else and only warns in a Router', () => {
+  const doc = (type) => ifElse('r', [cond('contact_detail', 'email', 'x', 'between')], { type, name: 'Route' });
+  assert.deepEqual(checkConditions(doc('if_else'), { catalog }).map((f) => [f.code, f.severity]), [['IFELSE_VOCAB', 'refuse']]);
+  assert.deepEqual(checkConditions(doc('router'), { catalog }).map((f) => [f.code, f.severity]), [['IFELSE_VOCAB', 'warn']]);
+  assert.doesNotThrow(() => enforceConditions(doc('router'), ctx()));
+  assert.throws(() => enforceConditions(doc('if_else'), ctx()), (e) => e.code === 'IFELSE_VOCAB');
+});
+
+test('steps kept as GHL stored them count as producers, and only as that', () => {
+  const kept = [step('m1', 'math_operation', 'ie', { stepIndex: 5, name: 'Kept' }), ...ifElse('old', [cond('custom_values', 'bare', '1')], { name: 'Kept check' })];
+  const own = ifElse('ie', [cond('math_operation', '5.result', 0, '>')]);
+  assert.equal(refusal(() => enforceConditions(own, ctx()))?.code, 'COND_OUTPUT_INDEX', 'control: without them number 5 does not exist');
+  assert.equal(refusal(() => enforceConditions(own, ctx(), kept.slice(0, 1))), null);
+});
+
 // ── build ────────────────────────────────────────────────────────────────────────────────
 const math = (ref) => ({ ref, kind: 'action', type: 'math_operation', name: ref, attributes: { selectField: 'contact.seats', selectFieldtype: 'numerical', updateField: 'contact.seats', updateFieldType: 'numerical', operators: [{ operator: 'add', value: '1' }] } });
 const tag = (ref) => ({ ref, kind: 'action', type: 'add_contact_tag', name: ref, attributes: { tags: [ref] } });
 const check = (conditions, name = 'Held?') => ({ ref: 'ie', kind: 'if_else', name, branches: [{ ref: 'y', name: 'Yes', conditions, then: [tag('a')] }, { ref: 'n', name: 'No', else: true, then: [tag('b')] }] });
 const build = (graph, extra) => compile({ name: 'WF', triggers: [], graph }, ctx(extra));
-const refusal = (run) => { try { run(); } catch (e) { return e; } return null; };
 
 test('build refuses each fault with its own code, names the step and gives the fix', () => {
   for (const [code, conditions, fix] of [
@@ -187,6 +277,22 @@ test('a stored workflow that already holds a fault can still be lifted; the buil
   assert.equal(refusal(() => compile(structuredClone(lifted.ir), ctx({ pinIds: true, pins: lifted.ir.stored.pins })))?.code, 'COND_OUTPUT_INDEX');
 });
 
+test('a step that a lifted spec carries as stored still counts for the condition after it', () => {
+  const loop = { ref: 'l', kind: 'loop', name: 'Each order', items: '{{inboundWebhookRequest.items}}', body: [math('m1')] };
+  const good = build([loop, check([cond('math_operation', '1.result', '0', '>')])]).autoSaveBody;
+  const doc = { name: 'WF', locationId: 'LOC', companyId: 'CID', meta: good.meta, workflowData: structuredClone(good.workflowData) };
+  doc.workflowData.templates.find((t) => t.type === 'loop').attributes.futureOption = 'x';   // our form cannot write this, so the loop and its body stay as stored
+  const lifted = liftWorkflow({ doc }, { catalog });
+  assert.deepEqual(lifted.report.frozen.map((f) => f.name), ['Each order']);
+  assert.equal(refusal(() => compile(structuredClone(lifted.ir), ctx({ pinIds: true, pins: lifted.ir.stored.pins }))), null);
+});
+
+test('the first step after a loop with no body is outside it', () => {
+  const T = [{ id: 'l', type: 'loop', name: 'Empty', next: 'ie', attributes: { type: 'loop', loopOver: 'list', items: '{{inboundWebhookRequest.items}}', exitNext: 'ie' } }, ...ifElse('ie', [cond('custom_values', '{{loopItem.status}}', 'open')])];
+  T[1].parentKey = 'l';
+  assert.deepEqual(codes(checkConditions(T, { catalog })), ['COND_LOOP_FIELD']);
+});
+
 // ── edit ─────────────────────────────────────────────────────────────────────────────────
 const stored = (sub = '1.result', conditions) => build([math('m1'), tag('t'), check(conditions ?? [cond('math_operation', sub, '0', '>')])], { skipConditionCheck: true })._templates;
 const edit = (templates, ops, extra = {}) => applyOps(structuredClone(templates), ops, { ctx: ctx({ idGen: makeSeededIdGen('e'), ...extra }), idGen: makeSeededIdGen('f'), stepIndexCounter: { math_operation: 1 } });
@@ -213,6 +319,102 @@ test('an edit refuses the condition it writes, and one it puts in front of its o
   const later = build([tag('t'), math('m1'), check([cond('math_operation', '1.result', '0', '>')])])._templates;
   const moved = refusal(() => edit(later, [{ op: 'moveStep', stepId: idOf(later, 'm1'), afterId: idOf(later, 'a') }]));
   assert.equal(moved?.code, 'COND_OUTPUT_NOT_BEFORE', 'the math step now runs after the condition that reads it');
+});
+
+/** The ops in the message, as an agent would copy them. */
+const opsIn = (e) => [...e.message.matchAll(/^\s*(\{"op":.*\})$/gm)].map((m) => JSON.parse(m[1]));
+
+test('the refusal of an edit carries an op that repairs exactly that step, and it works as it stands', () => {
+  // Number 11 and number 1 in one workflow: a replace of the text "1.result" would change both, and other steps too.
+  const eleven = [cond('math_operation', '1.result', '0', '>'), cond('text_formatter', '11.result', 'A')];
+  const T = build([math('m1'), { ref: 'f', kind: 'action', type: 'text_formatter', name: 'Case', attributes: { type: 'text_formatter', formatterType: 'upper_case', field: '{{math_operation.1.result}} 1.result' } }, tag('t'), check(eleven)],
+    { skipConditionCheck: true, skipEnforcement: true, ignoreUnresolved: true })._templates;
+  T.find((t) => t.name === 'Case').stepIndex = 11;
+  const ops = [{ op: 'deleteStep', stepId: idOf(T, 'm1') }, { op: 'insertBefore', beforeId: idOf(T, 't'), step: math('again') }];
+  const e = refusal(() => edit(T, ops));
+  assert.equal(e?.code, 'COND_OUTPUT_INDEX');
+  assert.doesNotMatch(e.message, /replaceInAttributes|retypeStep/);
+  const [fix, ...more] = opsIn(e);
+  assert.deepEqual(more, []);
+  assert.deepEqual([fix.op, fix.stepId, Object.keys(fix.attrPatch)], ['modifyStep', idOf(T, 'Held?', 'if_else'), ['branches']]);
+  const done = edit(T, [...ops, fix]).templates;
+  const branches = (X) => X.find((t) => t.name === 'Held?').attributes.branches;
+  const want = structuredClone(branches(T));
+  want[0].segments[0].conditions[0].conditionSubType = '2.result';
+  assert.deepEqual(branches(done), want, 'one field of one condition changed, and nothing else in the step');
+  assert.deepEqual(done.find((t) => t.name === 'Case').attributes, T.find((t) => t.name === 'Case').attributes);
+});
+
+test('the op in the refusal: every sure fault of the step at once, a hole where the author must choose, whole rows for a Router', () => {
+  const T = stored(null, [cond('custom_values', 'seats', '1'), cond('math_operation', '1.result', '0', '>'), cond('workflow_contact', 'workflow_contact', ['wf-one'], 'index-of-true')]);
+  const e = refusal(() => edit(T, [{ op: 'modifyStep', stepId: idOf(T, 'Held?', 'if_else'), attrPatch: { conditionName: 'x', branches: T.find((t) => t.name === 'Held?').attributes.branches.map((b) => ({ ...b, name: 'Yes, held' })) } }]));
+  const [fix] = opsIn(e);
+  const after = edit(T, [fix]).templates.find((t) => t.name === 'Held?').attributes.branches[0].segments[0].conditions;
+  assert.deepEqual(after.map((c) => [c.conditionSubType, c.conditionValue]), [['{{custom_values.seats}}', '1'], ['1.result', '0'], ['workflow_contact', 'wf-one']]);
+  // Two steps can be meant: the number is left open, and the text says so.
+  const two = build([math('m1'), math('m2'), check([cond('math_operation', '2.result', '0', '>')])])._templates;
+  const open = refusal(() => edit(two, [setSub('2.result', '9.result')]));
+  assert.match(JSON.stringify(opsIn(open)), /<number>\.result/);
+  assert.match(open.message, /replace <number>/i);
+  // A Router step takes its branches as a whole, so the op carries whole rows.
+  const R = [step('m1', 'math_operation', 'r', { stepIndex: 2, name: 'Seats' }), ...ifElse('r', [cond('math_operation', '1.result', '0', '>')], { type: 'router', name: 'Route' })];
+  const F = checkConditions(R, { catalog });
+  const [op] = conditionRepairOps(R, F);
+  assert.equal(op.attrPatch.branches[0].name, 'Yes');
+  assert.equal(op.attrPatch.branches[0].segments[0].conditions[0].conditionOperator, '>');
+  assert.equal(op.attrPatch.branches[0].segments[0].conditions[0].conditionSubType, '2.result');
+});
+
+test('a fault with no sure correction still names the op and the step', () => {
+  const T = stored();
+  const id = idOf(T, 'Held?', 'if_else');
+  const branches = structuredClone(T.find((t) => t.id === id).attributes.branches);
+  branches[0].segments[0].conditions[0] = { ...branches[0].segments[0].conditions[0], conditionType: 'custom_values', conditionSubType: '{{loopItem.status}}', conditionOperator: '==' };
+  const e = refusal(() => edit(T, [{ op: 'modifyStep', stepId: id, attrPatch: { branches } }]));
+  assert.equal(e?.code, 'COND_LOOP_FIELD');
+  assert.match(e.message, new RegExp(`"op":"modifyStep","stepId":"${id}"`));
+});
+
+test('a step that the edit itself adds has no op to repair it: correct it where it is written', () => {
+  const T = stored();
+  const e = refusal(() => edit(T, [{ op: 'insertBefore', beforeId: idOf(T, 't'), step: check([cond('math_operation', '9.result', '0', '>')], 'New check'), attachTailTo: 'Yes' }]));
+  assert.deepEqual(opsIn(e), []);
+  assert.match(e.message, /'New check'[^\n]*op that adds it/);
+});
+
+test('one fault is the same fault before and after an edit, also when only its number code changes', () => {
+  // 2.result: number 2 does not exist before the edit; the edit adds a math step after the check, which takes number 2.
+  const T = stored('2.result');
+  const said = [];
+  const r = edit(T, [{ op: 'insertAfter', afterId: idOf(T, 'a'), step: math('later') }], { warn: (m) => said.push(m) });
+  assert.ok(r.templates.some((t) => t.name === 'later' && t.stepIndex === 2));
+  assert.equal(said.filter((m) => /COND_OUTPUT_NOT_BEFORE/.test(m) && /did not write/.test(m)).length, 1, 'an older fault, so a warning');
+});
+
+test('a condition on the current loop item builds, and can be added to a loop by an edit; after the loop it is refused', () => {
+  const item = (name) => check([cond('custom_values', '{{loopItem.status}}', 'open')], name);
+  const loop = (body) => ({ ref: 'l', kind: 'loop', name: 'Each order', items: '{{inboundWebhookRequest.items}}', body });
+  const T = build([loop([tag('first'), item('Open?')]), tag('end')])._templates;
+  assert.equal(T.find((t) => t.name === 'Open?').attributes.branches[0].segments[0].conditions[0].conditionSubType, '{{loopItem.status}}');
+  assert.equal(refusal(() => build([loop([tag('first')]), item('Late?')]))?.code, 'COND_LOOP_FIELD');
+  const plain = build([loop([tag('first'), tag('second')]), tag('end')])._templates;
+  const add = (after, name) => edit(plain, [{ op: 'insertAfter', afterId: idOf(plain, after), step: item(name), attachTailTo: 'Yes' }]);
+  assert.ok(add('first', 'Open?').templates.some((t) => t.name === 'Open?'));
+  assert.equal(refusal(() => add('end', 'Late?'))?.code, 'COND_LOOP_FIELD');
+});
+
+test('a Router condition that this edit wrote is not called one that it did not write', () => {
+  const R = [tag0('t', 'r'), ...ifElse('r', [cond('contact_detail', 'email', 'x')], { type: 'router', name: 'Route' })];
+  const said = [];
+  const branches = structuredClone(R.find((t) => t.id === 'r').attributes.branches);
+  branches[0].segments[0].conditions[0].conditionOperator = 'between';
+  enforceEditConditions(R.map((t) => (t.id === 'r' ? { ...t, attributes: { ...t.attributes, branches } } : t)), R, ctx({ warn: (m) => said.push(m) }));
+  assert.equal(said.length, 1);
+  assert.match(said[0], /IFELSE_VOCAB/); assert.match(said[0], /this edit wrote/); assert.doesNotMatch(said[0], /did not write/);
+});
+
+test('the message says what is not checked: conditions inside a Wait step', () => {
+  assert.match(refusal(() => enforceConditions(only([cond('custom_values', 'a', '1')]), ctx())).message, /Wait step[^\n]*not checked/);
 });
 
 test('an older fault in a step the edit does not change is a warning, not a refusal', () => {
