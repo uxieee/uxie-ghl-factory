@@ -15,6 +15,8 @@ import { sendClassFor, sendClassWithToken, requireSendAck, nonCanonicalPathReaso
 import { scanPage, judge, judgeVersions, judgeRouting, judgePathCollisions, judgePageRecord, judgeRendered, judgeStyles, normaliseTag } from './site-audit.mjs';
 import { makeAuditCircuit, makeAuditGateway, makeAuditLimiter } from './audit-gateway.mjs';
 import { makeGateway } from './gateway.mjs';
+import { readBack, readBackWaits, readBackFailure, readBackData, readFailed, afterUncertainWrite, isUncertainWrite, markJudged, readCall, workflowReadBack, triggerReadBack, rowsById, sameValue as sameStored } from './read-back.mjs';
+import { verifyEdit, describeDifferences, expectedSubsetMismatches } from './edit-verify.mjs';
 import { nodeLayerCss } from './style-layer.mjs';
 import { KIND_CSS_KINDS } from './kind-css.mjs';
 import { keepStoredPageFields, keptNoteOf, storedFingerprint } from './compose-keep.mjs';
@@ -166,6 +168,10 @@ import { executeAgentPlan, executeAgentUpdate, serverMessage } from '../../engin
 import { compileVoiceAiPartialUpdate, executeVoiceAiUpdate } from '../../engines/ai/voiceai-update.mjs';
 import { compileDeploymentIntent, executeDeployment, DEPLOY_PATH, CHANNELS } from '../../engines/ai/deployment.mjs';
 import { compileConvaiUpdateFromRecord } from '../../engines/ai/convai-compiler.mjs';
+import { honestWriteTool } from './honest-writes.mjs';
+import { WRITE_RULES } from './write-rules.mjs';
+import { pageReadBack, publishPageVersion } from './page-writes.mjs';
+import { funnelReadBack, nextFunnelRead, recordReads } from './funnel-writes.mjs';
 import { submitActionWarning } from './submit-action.mjs';
 import { renderableFields, blankSubmitWarning, addressGroup, carries } from './form-fields.mjs';
 import { shapeForBuilder } from './form-builder-shapes.mjs';
@@ -1437,28 +1443,6 @@ function editPreview(ops, beforeTemplates, templates, diff, triggerPlan, neededT
   };
 }
 
-function expectedSubsetMismatches(expected, actual, path = '') {
-  if (Array.isArray(expected)) {
-    if (!Array.isArray(actual)) return [{ path, expected, actual }];
-    return expected.flatMap((value, index) => (
-      index < actual.length
-        ? expectedSubsetMismatches(value, actual[index], `${path}[${index}]`)
-        : [{ path: `${path}[${index}]`, expected: value, actual: undefined }]
-    ));
-  }
-  if (expected && typeof expected === 'object') {
-    if (!actual || typeof actual !== 'object' || Array.isArray(actual)) {
-      return [{ path, expected, actual }];
-    }
-    return Object.entries(expected).flatMap(([key, value]) => {
-      const childPath = path ? `${path}.${key}` : key;
-      if (!Object.hasOwn(actual, key)) return [{ path: childPath, expected: value, actual: undefined }];
-      return expectedSubsetMismatches(value, actual[key], childPath);
-    });
-  }
-  return Object.is(expected, actual) ? [] : [{ path, expected, actual }];
-}
-
 const triggerIdOf = (trigger) => trigger?.id ?? trigger?._id ?? null;
 
 function returnedResourceId(response) {
@@ -1668,70 +1652,8 @@ async function parkedContactWarnings({ gw, args, fresh, diff, beforeTemplates, a
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Steps GHL stored under a NEW id: an expected id that is missing, paired (in order) with a stored id that nobody sent and
-// that was not there before, of the same type and name. bl-398 read as a generic round-trip failure.
-function remintedIds(expectedTemplates, beforeTemplates, gotTemplates) {
-  const sent = new Set(expectedTemplates.map((st) => st.id));
-  const before = new Set(beforeTemplates.map((st) => st.id));
-  const gotIds = new Set(gotTemplates.map((st) => st.id));
-  const strays = gotTemplates.filter((st) => !sent.has(st.id) && !before.has(st.id));
-  const pairs = [];
-  for (const exp of expectedTemplates.filter((st) => !gotIds.has(st.id))) {
-    const i = strays.findIndex((st) => st.type === exp.type && st.name === exp.name);
-    if (i >= 0) { pairs.push({ from: exp.id, to: strays[i].id }); strays.splice(i, 1); }
-  }
-  return pairs;
-}
-
-function verifyEditRoundTrip(expectedTemplates, beforeTemplates, gotTemplates) {
-  const expectedById = new Map(expectedTemplates.map((step) => [step.id, step]));
-  const gotById = new Map(gotTemplates.map((step) => [step.id, step]));
-  const expectedIds = new Set(expectedById.keys());
-  const beforeIds = new Set(beforeTemplates.map((step) => step.id));
-  const missingExpectedIds = [...expectedIds].filter((id) => !gotById.has(id));
-  const removedStillPresent = [...beforeIds].filter((id) => !expectedIds.has(id) && gotById.has(id));
-  const duplicateIds = gotTemplates
-    .map((step) => step.id)
-    .filter((id, index, ids) => ids.indexOf(id) !== index);
-  const mismatchedGraphIds = [];
-  const droppedAttributes = [];
-  const valueMismatches = [];
-
-  for (const [id, expected] of expectedById) {
-    const got = gotById.get(id);
-    if (!got) continue;
-    const graphKeys = ['next', 'parentKey', 'parent', 'order'];
-    if (graphKeys.some((key) => JSON.stringify(got[key]) !== JSON.stringify(expected[key]))) {
-      mismatchedGraphIds.push(id);
-    }
-    const dropped = Object.keys(expected.attributes ?? {})
-      .filter((key) => !(key in (got.attributes ?? {})));
-    if (dropped.length) droppedAttributes.push({ id, dropped });
-    for (const mismatch of expectedSubsetMismatches(expected, got)) {
-      valueMismatches.push({ id, ...mismatch });
-    }
-  }
-
-  const stepCountMatch = gotTemplates.length === expectedTemplates.length;
-  const roundTrip = stepCountMatch
-    && missingExpectedIds.length === 0
-    && removedStillPresent.length === 0
-    && duplicateIds.length === 0
-    && mismatchedGraphIds.length === 0
-    && droppedAttributes.length === 0
-    && valueMismatches.length === 0;
-  return {
-    roundTrip,
-    stepCountMatch,
-    missingExpectedIds,
-    removedStillPresent,
-    duplicateIds: [...new Set(duplicateIds)],
-    mismatchedGraphIds,
-    droppedAttributes,
-    valueMismatches,
-    reminted: remintedIds(expectedTemplates, beforeTemplates, gotTemplates),
-  };
-}
+// GHL stored steps under new ids. The pairs are in data.verify.reminted, so the text only counts them.
+const idsRemintedWarning = (pairs) => `IDS_REMINTED: GHL stored ${pairs.length} step(s) under new ids (data.verify.reminted). Use the new ids from now on; a sticky note or your own note on an old id points nowhere.`;
 
 const withFailureData = (failure, data) => ({ ...failure, data: ok(data).data });
 
@@ -1841,6 +1763,16 @@ function rawWriteFailure(failure, data, { ambiguous = false } = {}) {
     ...failure,
     remediation: warning,
   }, data);
+}
+
+/**
+ * The read that shows what an edit changes. get_workflow_digest has the names, the places and the triggers, but not the
+ * values inside a step (a wait time, an attachment, a long text) and not the settings: export_workflow has them all.
+ */
+function readThatShows({ locationId, workflowId }, before, after, settings = false) {
+  const old = new Map(before.map((step) => [step.id, step.attributes]));
+  const values = settings || after.some((step) => !sameStored(step.attributes ?? null, old.get(step.id) ?? null));
+  return { tool: values ? 'export_workflow' : 'get_workflow_digest', args: { locationId, workflowId } };
 }
 
 function fastForwardAmbiguousFailure(failure, data, rows) {
@@ -2410,6 +2342,37 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     return withFailureData(fail(CODES.CONFIRM_REQUIRED, 'Funnel page edit preview is ready; no write was sent.', 'Repeat with confirm:true to autosave the edited draft.'), decoratePageResult({ preview }, pageData));
   }
 
+  // Read first, then judge (read-back.mjs). `landed` keeps what HighLevel answered to a write that a read then showed as saved.
+  const waits = readBackWaits(deps);
+  const rawRead = (path) => ({ tool: 'raw_request', args: { locationId: args.locationId, method: 'GET', path } });
+  const recordPath = `/funnels/page/${encodeURIComponent(args.pageId)}`;
+  let landed = null;
+  // null: the write is saved, go on. Else the failure to return. A write without an answer that no read can show has readBack: null.
+  const settleWrite = async (write, { readBack: options, next, note, ...text }) => {
+    if (!write.threw && write.value.ok) return null;
+    const judged = options || !isUncertainWrite(write) ? await afterUncertainWrite({ write, readBack: { ...options, ...waits() } })
+      : { answer: 'unclear', reads: 0, why: 'HighLevel gave no clear answer, and the page read does not show SEO values' };
+    if (judged.answer === null) return withFailureData(write.threw ? write.failure : fromHttp(write.value.status, write.value.json), { note });
+    if (judged.answer !== 'saved') return withFailureData(readBackFailure(judged, { next, ...text }), { pageId: args.pageId, ...readBackData(judged, next) });
+    landed ??= { writeAnswer: judged.writeAnswer, writeNote: judged.writeNote };
+    return null;
+  };
+  // The parts of the page that this call changes: the record's SEO, and what each op should have left in the draft.
+  let record = null;
+  const seoPart = (r) => ({ name: r?.name, url: r?.url, meta: r?.meta ?? {} });
+  const seoReadBack = seo && { before: seoPart(rec.json), saved: (v) => seoDiff(v.meta, args.seo).length === 0, read: async () => {
+    const r = await gw.call('GET', recordPath);
+    if (!r.ok) throw readFailed(r);
+    record = r.json ?? {};
+    return seoPart(record);
+  } };
+  const isApplied = (v) => v.applied ?? v.present ?? v.absent;
+  const draftReadBack = { before: verifyEdits(read.json ?? {}, report), saved: (checks) => checks.every(isApplied), read: async () => {
+    const r = await gw.call('GET', pageUrl);
+    if (!r.ok) throw readFailed(r);
+    return verifyEdits(r.json ?? {}, report);
+  } };
+
   let seoCheck = null;
   let recordWrite = null;
   if (seo) {
@@ -2417,37 +2380,49 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     // autosave, whose own `meta` lands on the draft version the public page will serve once published.
     // name and url come from the record read above — the same read the target check used.
     recordWrite = metaPost(args.pageId, rec.json, seo.write);
-    const w = await gw.call(recordWrite.method, recordWrite.path, recordWrite.body);
-    if (!w.ok) return withFailureData(fromHttp(w.status, w.json), { note: 'nothing was written: the page-record SEO write was refused, so the autosave was not sent' });
+    const failure = await settleWrite(await safeGatewayCall(() => gw.call(recordWrite.method, recordWrite.path, recordWrite.body)), {
+      what: 'the SEO values', readBack: seoReadBack, next: rawRead(recordPath), seen: 'The page draft was not sent.',
+      note: 'nothing was written: the page-record SEO write was refused, so the autosave was not sent' });
+    if (failure) return failure;
   }
-  const saved = await gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
-    { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.write : keepMeta });
-  if (!saved.ok) return fromHttp(saved.status, saved.json);
+  const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
+    { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.write : keepMeta }));
+  const draftFailure = await settleWrite(saveCall, {
+    what: 'the page draft', readBack: report.length ? draftReadBack : null,
+    next: report.length ? rawRead(pageUrl) : { tool: 'get_funnel', args: { locationId: args.locationId, funnelId: args.funnelId, view: 'versions', pageId: args.pageId } },
+    seen: report.length ? '' : 'The time of the newest draft version shows whether it was saved.',
+    note: seo ? 'the SEO values are on the page record, but the page draft was refused' : 'nothing was written: the page draft was refused' });
+  if (draftFailure) return draftFailure;
+  const autosave = saveCall.value?.status ?? 'no answer';
+  let seoResult = null;
   if (seo) {
-    const seoRead = await reread(
-      async () => (await gw.call('GET', `/funnels/page/${encodeURIComponent(args.pageId)}`)).json ?? {},
-      (r) => seoDiff(r.meta ?? {}, args.seo).length === 0,
-      deps.rereadOptions ?? {},
-    );
-    const wrong = seoDiff(seoRead.value?.meta ?? {}, args.seo);
-    const drift = recordDrift(recordWrite.body, seoRead.value);
-    seoCheck = { applied: wrong.length === 0, ...(wrong.length ? { notApplied: wrong } : {}), attempts: seoRead.attempts,
+    record = null;
+    seoResult = await readBack({ ...seoReadBack, ...waits() });
+    const wrong = record ? seoDiff(record.meta ?? {}, args.seo) : [];
+    const drift = record ? recordDrift(recordWrite.body, record) : [];
+    seoCheck = { applied: seoResult.answer === 'saved', ...(wrong.length ? { notApplied: wrong } : {}), attempts: seoResult.reads,
       recordRoute: recordWrite.path, ...(drift.length ? { recordDrift: drift } : {}) };
     if (drift.length) {
       return withFailureData(fail(CODES.VERIFY_FAILED, `the SEO was written but the page record's ${drift.map((d) => d.key).join(' and ')} did not read back as sent`,
         'The page was probably renamed or moved between this call\'s read and its write (the SEO route writes name and url too). Re-read the page record and the step; restore the name/url if ours overwrote a concurrent change.'),
-        { ...preview, autosave: saved.status, readBack: { seo: seoCheck } });
+        { ...preview, autosave, readBack: { seo: seoCheck } });
     }
   }
-  const settled = await reread(
-    async () => { const r = await gw.call('GET', pageUrl); return r.json ?? {}; },
-    (stored) => verifyEdits(stored, report).every((v) => v.applied ?? v.present ?? v.absent),
-    deps.rereadOptions ?? {},
-  );
-  const checks = verifyEdits(settled.value ?? {}, report);
-  const allApplied = checks.every((v) => v.applied ?? v.present ?? v.absent) && (seoCheck?.applied ?? true);
-  const out = { ...preview, autosave: saved.status, readBack: { checks, ...(seoCheck ? { seo: seoCheck } : {}), attempts: settled.attempts }, stored: allApplied };
-  if (!allApplied) return withFailureData(fail(CODES.VERIFY_FAILED, 'the autosave was accepted but at least one edit did not read back with its value', 'data.readBack.checks names each op; the page-data read can lag, so re-read before re-writing.'), out);
+  const draftResult = await readBack({ ...draftReadBack, ...waits() });
+  const checks = draftResult.value ?? [];
+  const parts = [{ what: 'the page draft', result: draftResult, next: rawRead(pageUrl), wrong: checks.filter((c) => !isApplied(c)).map((c) => [c.nodeId ?? c.sectionId ?? c.popupId ?? 'page', ...(c.notApplied ?? [])].join(' ')) },
+    ...(seo ? [{ what: 'the SEO values', result: seoResult, next: rawRead(recordPath), wrong: seoCheck.notApplied ?? [] }] : [])];
+  const open = parts.filter((p) => p.result.answer !== 'saved');
+  const worst = open.find((p) => p.result.answer === 'unclear') ?? open[0] ?? null;
+  const out = { ...preview, ...(worst ? readBackData(worst.result, worst.next) : { answer: 'saved' }), ...(landed ?? {}), autosave,
+    readBack: { checks, ...(seoCheck ? { seo: seoCheck } : {}), attempts: draftResult.reads }, stored: !worst };
+  if (worst) {
+    const done = parts.find((p) => p.result.answer === 'saved');
+    const wrong = open.flatMap((p) => p.wrong);
+    return withFailureData(readBackFailure(worst.result, { what: open.map((p) => p.what).join(' and '), next: worst.next,
+      seen: [wrong.length ? `Not as sent: ${wrong.join(', ')}.` : '', done ? `But ${done.what} is saved.` : ''].filter(Boolean).join(' '),
+      again: done ? `Send only ${worst.what} again.` : 'You can send the same call again.' }), out);
+  }
   if (args.publish === true) {
     // The public page serves the published VERSION — content and SEO alike (corpus funnels/40-rules
     // silent-failures rule 31) — so an edit reaches visitors only when the version this autosave minted
@@ -2457,12 +2432,9 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     const rows = Array.isArray(vres.json) ? vres.json : [];
     const newest = rows.filter((v) => v.pageType === 'draft').sort((a, b) => (b.updated_at?._seconds ?? 0) - (a.updated_at?._seconds ?? 0))[0] ?? null;
     if (!newest?.version_id) return withFailureData(fail(CODES.ENGINE_ABORT, 'the edit is saved but no draft version was found to publish', 'Publish from the builder.'), out);
-    const pub = await gw.call('POST', '/funnels/builder/publish-version', { pageId: args.pageId, versionId: newest.version_id, userId: gw.uid });
-    if (!pub.ok) return fromHttp(pub.status, pub.json);
-    const after = await gw.call('GET', `/funnels/builder/get-versions?pageId=${encodeURIComponent(args.pageId)}`);
-    const row = (Array.isArray(after.json) ? after.json : []).find((v) => v.version_id === newest.version_id) ?? null;
-    out.published = { versionId: newest.version_id, pageType: row?.pageType ?? null, verified: row?.pageType === 'live' };
-    if (!out.published.verified) return withFailureData(fail(CODES.VERIFY_FAILED, 'publish-version was accepted but that version did not read back as live', 'The edit is saved; re-read get-versions.'), out);
+    const pub = await publishPageVersion({ gw, args, versionId: newest.version_id, rows, waits, send: safeGatewayCall });
+    if (pub.failure) return withFailureData(pub.failure, { ...out, ...pub.failure.data });
+    Object.assign(out, pub.landed ?? {}, { published: { versionId: newest.version_id, pageType: pub.published.pageType, verified: true } });
   }
   return ok(decoratePageResult(out, pageData));
 }
@@ -3081,6 +3053,9 @@ async function setConvaiOutbound(args, deps) {
   return ok(data);
 }
 
+// For the net under raw_request: a POST that the catalogue knows as a read stores nothing.
+const isCataloguedRead = (method, path) => { const row = matchCatalogRow(endpoints(), method, path); return Boolean(row) && endpointKind(row) === 'read'; };
+
 export const TOOLS = [
   {
     name: 'set_token_file',
@@ -3142,6 +3117,7 @@ export const TOOLS = [
       acknowledge: z.string().optional(),
     }),
     capabilities: [
+      { method: 'GET', path: '/ai-employees/employees/search' },   // the list before the create
       { method: 'POST', path: '/ai-employees/employees' },
       { method: 'POST', path: '/ai-employees/actions' },
       { method: 'GET', path: '/ai-employees/employees/{agentId}' },
@@ -6587,6 +6563,7 @@ export const TOOLS = [
       confirm: z.boolean().default(false),
     }),
     capabilities: [
+      { method: 'GET', path: '/membership/locations/{loc}/products?doNotIncludeOffers=true&sendCustomizations=true' },   // the list before the create
       { method: 'POST', path: '/membership/locations/{loc}/products' },
       { method: 'POST', path: '/membership/locations/{loc}/categories' },
       { method: 'POST', path: '/membership/locations/{loc}/posts' },
@@ -6726,6 +6703,7 @@ export const TOOLS = [
       dryRun: z.boolean().optional().describe('Run every check a build runs (resolve, compile, the offline validation gate, validate-assets, engine references, the custom-code sandbox) and create NOTHING: no tag, no email template, no workflow. The sandbox test RUNS each custom_code step\'s code, which can make HTTP calls; pass skipCustomCodeTest to leave it out. Answers {valid, errors:[{code, path, stage, context}], warnings, server, wouldCreate}. GHL\'s server validator needs a workflow id, so it is reported as not run.'),
     }),
     capabilities: [
+      { method: 'GET', path: '/workflow/{loc}/list' },   // the list before the create
       { method: 'GET', path: '/opportunities/pipelines' },
       { method: 'GET', path: '/calendars/' },
       { method: 'GET', path: '/users/' },
@@ -7489,9 +7467,9 @@ export const TOOLS = [
         else if (result.value?.ok) outcome.acknowledged = true;
         return { ...result, outcome };
       };
-      const partialFailure = (failure, failurePhase, note, extraData = {}) => {
+      const failureData = (failurePhase, note, extraData) => {
         partialProgress.failurePhase = failurePhase;
-        return editWriteFailure(failure, {
+        return {
           preview,
           createdTags: partialProgress.tags.created,
           triggerChangesApplied: partialProgress.triggerWrites.applied,
@@ -7499,7 +7477,24 @@ export const TOOLS = [
           partialProgress,
           note,
           ...extraData,
-        });
+        };
+      };
+      const partialFailure = (failure, failurePhase, note, extraData = {}) => editWriteFailure(failure, failureData(failurePhase, note, extraData));
+      // Read first, then judge (read-back.mjs). `landed` keeps what HighLevel answered to a write that a read then showed as saved.
+      const waits = readBackWaits(deps);
+      const nextRead = readThatShows(args, beforeTemplates, templates, Boolean(settingsPatch));
+      let landed = null;
+      const judgedFailure = (result, failurePhase, note, { extraData = {}, next = nextRead, ...text }) => withFailureData(
+        readBackFailure(result, { next, ...text }), { ...failureData(failurePhase, note, extraData), ...readBackData(result, next) });
+      // null: the write is saved, go on. Else the failure to return.
+      const settleWrite = async (call, failurePhase, note, { readBack: options, perPart, ...text }) => {
+        if (!call.threw && call.value.ok) return null;
+        const judged = await afterUncertainWrite({ write: call, readBack: { ...options, ...waits() } });
+        if (judged.answer === null) return partialFailure(call.threw ? call.failure : fromHttp(call.value.status, call.value.json), failurePhase, note);
+        call.outcome.readBack = judged.answer;
+        if (judged.answer !== 'saved') return judgedFailure(judged, failurePhase, note, { ...text, ...perPart?.(judged.answer) });
+        landed ??= { writeAnswer: judged.writeAnswer, writeNote: judged.writeNote };
+        return null;
       };
 
       for (const name of tagsToCreate) {
@@ -7507,18 +7502,37 @@ export const TOOLS = [
           'tag_create',
           () => gw.call('POST', `/locations/${locationPath}/tags`, { name }),
         );
-        if (createdCall.threw || !createdCall.value.ok) {
-          return partialFailure(
-            createdCall.threw
-              ? createdCall.failure
-              : fromHttp(createdCall.value.status, createdCall.value.json),
-            'tag_create',
-            'Tag pre-creation was attempted; earlier tags in this request may already exist.',
-          );
-        }
+        const tagFailure = await settleWrite(createdCall, 'tag_create', 'Tag pre-creation was attempted; earlier tags in this request may already exist.', {
+          what: `the new tag "${name}"`, next: { tool: 'raw_request', args: { locationId: args.locationId, method: 'GET', path: `/locations/${locationPath}/tags` } },
+          again: 'No step or trigger was written. You can send the same call again.',
+          readBack: { before: false, saved: (exists) => exists, read: async () => {
+            const list = await gw.call('GET', `/locations/${locationPath}/tags`);
+            if (!list.ok) throw readFailed(list);
+            return missingTags([name], recordsFrom(list.json, 'tags').map((tag) => tag.name)).length === 0;
+          } },
+        });
+        if (tagFailure) return tagFailure;
         partialProgress.tags.created.push(name);
       }
 
+      // The document read-back, for the PUT without an answer and for the check at the end.
+      // The steps are compared through the ids that GHL stored them under (edit-verify.mjs).
+      // `templates` is the in-memory edit graph, which correctly keeps `next: null` on
+      // terminals (edit.mjs's rootTail/scopeChain/inboundOf all key off that marker). Whether
+      // the re-GET (`stored`) still carries that key depends on what actually reached
+      // the wire: editCommitBody strips it (terminals.mjs) when a step PUT was sent, but a
+      // trigger-only edit sends no step PUT at all, so the stored document — and this re-GET —
+      // keeps whatever it already had. Comparing the raw graph against a STRIPPED store false-
+      // flagged every terminal (ENGINE_ABORT on a write that fully succeeded); comparing the
+      // unstripped graph against an UNTOUCHED-but-unstripped store works, but only by accident.
+      // Stripping BOTH sides is correct either way: it makes the comparison blind to whether
+      // this particular edit happened to touch the wire boundary at all.
+      let compared = null;
+      const documentReadBack = (acknowledged) => workflowReadBack({
+        get: () => getWorkflow(gw, args.locationId, args.workflowId), before: fresh, sentTemplates: templates, settings: preview.settings, acknowledged,
+        check: (stored) => { compared = verifyEdit(stripNullNext(templates), beforeTemplates, stripNullNext(stored)); return { saved: compared.answer === 'saved' }; },
+      });
+      const shown = (options) => [options.seen(), compared && describeDifferences(compared.differences)].filter(Boolean).join(' ');
       if (stepOps.length || settingsPatch) {
         const committedCall = await attemptWrite(
           'step_commit',
@@ -7528,19 +7542,30 @@ export const TOOLS = [
             commitBody,
           ),
         );
-        if (committedCall.threw || !committedCall.value.ok) {
-          return partialFailure(
-            committedCall.threw
-              ? committedCall.failure
-              : fromHttp(committedCall.value.status, committedCall.value.json),
-            'step_commit',
-            'The workflow PUT was attempted but not acknowledged; tag dependencies may already have been created.',
-          );
-        }
+        const options = documentReadBack(false);
+        const stepFailure = await settleWrite(committedCall, 'step_commit', 'The workflow PUT was attempted but not acknowledged; tag dependencies may already have been created.', {
+          what: 'the edit', seen: () => shown(options), readBack: options, adds: preview.idsAdded.length > 0, again: 'No trigger was written. You can send the same call again.' });
+        if (stepFailure) return stepFailure;
         partialProgress.stepCommitted = true;
       }
 
       const triggerExpectations = [];
+      let roundTripTriggers = [];
+      const readTriggers = async () => {
+        const listed = await listWorkflowTriggers(gw, args.locationId, args.workflowId);
+        if (!listed.response.ok) throw readFailed(listed.response);
+        roundTripTriggers = listed.triggers ?? [];
+        return roundTripTriggers;
+      };
+// Which part of this call is saved, which is not, and what is left to send.
+      const nameOfTrigger = (r) => `${r.method === 'DELETE' ? 'the delete of ' : ''}trigger "${r.body?.name ?? existingTriggers.find((t) => triggerIdOf(t) === r.triggerId)?.name ?? r.triggerId}"`;
+      const inWords = (parts) => [parts.slice(0, -1).join(', '), parts.at(-1)].filter(Boolean).join(' and ');
+      const eachPart = (request) => (answer) => {
+        const saved = [...partialProgress.tags.created.map((t) => `tag "${t}"`), ...(partialProgress.stepCommitted ? ['the step and settings changes'] : []), ...triggerExpectations.map((x) => nameOfTrigger(x.request))];
+        const unsent = [...triggerPlan.slice(triggerPlan.indexOf(request) + 1).filter((r) => !r.noop).map(nameOfTrigger), ...(stickyPlan.length ? [`${stickyPlan.length} sticky note(s)`] : []), ...(notePlan ? ['the workflow note'] : [])];
+        return { seen: [saved.length && `Saved: ${inWords(saved)}.`, `${answer === 'unclear' ? 'Unclear' : 'Not saved'}: ${nameOfTrigger(request)}.`, unsent.length && `Not sent: ${inWords(unsent)}.`].filter(Boolean).join(' '),
+          again: `Send only ${inWords([nameOfTrigger(request), ...unsent])}.` };
+      };
       for (const request of triggerPlan) {
         // Planned as a NOOP by edit-driver.mjs: every requested value already matches the store.
         // Nothing is sent and nothing is verified — the preview and the warning already say so.
@@ -7549,60 +7574,33 @@ export const TOOLS = [
           'trigger_write',
           () => gw.call(request.method, request.path, request.body),
         );
-        if (responseCall.threw || !responseCall.value.ok) {
-          return partialFailure(
-            responseCall.threw
-              ? responseCall.failure
-              : fromHttp(responseCall.value.status, responseCall.value.json),
-            'trigger_write',
-            'Earlier tag, step, or trigger writes may already be committed; inspect before retrying.',
-          );
-        }
+        const expectation = { request, returnedId: responseCall.value?.ok ? returnedResourceId(responseCall.value) : null };
+        const triggerFailure = await settleWrite(responseCall, 'trigger_write', 'Earlier tag, step, or trigger writes may already be committed; inspect before retrying.', {
+          what: nameOfTrigger(request), adds: request.method === 'POST', perPart: eachPart(request),
+          // Judged on the rows this write is about: its own trigger, or for a new one every row that is not known yet.
+          readBack: { ...triggerReadBack({ request, earlier: triggerExpectations, before: existingTriggers, idOf: triggerIdOf, read: readTriggers }),
+            saved: () => verifyTriggerRoundTrip([...triggerExpectations, expectation], roundTripTriggers, existingTriggers).checks.at(-1).persisted } });
+        if (triggerFailure) return triggerFailure;
         partialProgress.triggerWrites.applied++;
-        triggerExpectations.push({ request, returnedId: returnedResourceId(responseCall.value) });
+        triggerExpectations.push(expectation);
       }
 
-      // Hoisted: the intent lint below reads the round-tripped trigger rows, which are otherwise
-      // scoped to this block.
-      let roundTripTriggers = [];
       if (triggerExpectations.length) {
-        partialProgress.verification.triggers.attempted = true;
-        const triggerRoundTripCall = await safeGatewayCall(
-          () => listWorkflowTriggers(gw, args.locationId, args.workflowId),
-        );
-        if (triggerRoundTripCall.threw || !triggerRoundTripCall.value.response.ok) {
-          return partialFailure(
-            triggerRoundTripCall.threw
-              ? triggerRoundTripCall.failure
-              : fromHttp(
-                triggerRoundTripCall.value.response.status,
-                triggerRoundTripCall.value.response.json,
-              ),
-            'trigger_round_trip_get',
-            'Trigger writes were acknowledged, but their persisted state could not be re-read.',
-            { requiresPublish: false, publishInstruction: null },
-          );
-        }
-        roundTripTriggers = triggerRoundTripCall.value.triggers ?? [];
-        const triggerVerify = verifyTriggerRoundTrip(
-          triggerExpectations,
-          triggerRoundTripCall.value.triggers,
-          existingTriggers,
-        );
-        partialProgress.verification.triggers.completed = true;
-        partialProgress.verification.triggers.roundTrip = triggerVerify.roundTrip;
-        partialProgress.verification.triggers.checks = triggerVerify.checks;
-        if (!triggerVerify.roundTrip) {
-          return partialFailure(
-            fail(
-              CODES.ENGINE_ABORT,
-              'One or more acknowledged trigger writes did not persist on round-trip verification: the store disagrees with what the CALLER asked for, or the server\'s own date_updated stamp did not move after the 200.',
-              'Read data.partialProgress.verification.triggers.checks[].mismatches (path, expected, actual; `requestedByCaller` marks a field you named; `date_updated` means the PUT changed nothing). Re-read the trigger with export_workflow before retrying — a retry of a PUT is safe, a retry of an add duplicates the trigger.',
-            ),
-            'trigger_round_trip_verify',
-            'Trigger configuration is unverified, so this edit must not be published.',
-            { requiresPublish: false, publishInstruction: null },
-          );
+        const state = partialProgress.verification.triggers;
+        state.attempted = true;
+        const notPublished = { requiresPublish: false, publishInstruction: null };
+        const judged = await readBack({ ...waits(), before: rowsById(existingTriggers, triggerIdOf), read: async () => rowsById(await readTriggers(), triggerIdOf), saved: () => {
+          const { roundTrip, checks } = verifyTriggerRoundTrip(triggerExpectations, roundTripTriggers, existingTriggers);
+          Object.assign(state, { completed: true, roundTrip, checks });
+          return roundTrip;
+        } });
+        if (judged.answer !== 'saved') {
+          const wrong = state.checks.filter((c) => !c.persisted);
+          return judgedFailure(judged, state.completed ? 'trigger_round_trip_verify' : 'trigger_round_trip_get',
+            state.completed ? 'Trigger configuration is unverified, so this edit must not be published.' : 'Trigger writes were acknowledged, but their persisted state could not be re-read.', {
+              what: 'the trigger changes', extraData: notPublished,
+              again: `${partialProgress.stepCommitted ? 'The step and settings changes of this call are saved. Send only the trigger changes again.' : 'You can send the same call again.'} In the mismatches, \`date_updated\` means that the write changed nothing.`,
+              seen: wrong.length ? `Not stored as sent: ${wrong.map((c) => `${c.op} ${c.triggerId ?? '(new)'}`).join(', ')}; see data.partialProgress.verification.triggers.checks[].mismatches.` : '' });
         }
       }
 
@@ -7612,6 +7610,11 @@ export const TOOLS = [
           () => gw.call(request.method, request.path, request.body),
         );
         if (noteCall.threw || !noteCall.value.ok) {
+          // The notes as they were before are not known here, so no read of ours can judge this one: the caller reads.
+          if (isUncertainWrite(noteCall)) {
+            return judgedFailure({ answer: 'unclear', reads: 0, why: 'HighLevel gave no clear answer' }, 'sticky_note_write', 'Every write before this sticky note is saved.', {
+              what: 'the sticky note', next: { ...nextRead, tool: 'export_workflow' } });
+          }
           return partialFailure(
             noteCall.threw ? noteCall.failure : fromHttp(noteCall.value.status, noteCall.value.json),
             'sticky_note_write',
@@ -7624,32 +7627,16 @@ export const TOOLS = [
       }
 
       partialProgress.verification.attempted = true;
-      const roundTripCall = await safeGatewayCall(
-        () => getWorkflow(gw, args.locationId, args.workflowId),
-      );
-      if (roundTripCall.threw || !roundTripCall.value.ok) {
-        return partialFailure(
-          roundTripCall.threw
-            ? roundTripCall.failure
-            : fromHttp(roundTripCall.value.status, roundTripCall.value.json),
-          'edit_round_trip_get',
-          'One or more writes succeeded, but final graph verification could not be completed.',
-        );
+      const finalRead = documentReadBack(true);
+      const judgedEdit = await readBack({ ...finalRead, ...waits() });
+      if (!finalRead.last()) {
+        return judgedFailure(judgedEdit, 'edit_round_trip_get', 'One or more writes succeeded, but final graph verification could not be completed.', { what: 'the edit' });
       }
-      const roundTripResponse = roundTripCall.value;
+      const roundTripResponse = finalRead.last().response;
       const gotTemplates = recordsFrom(roundTripResponse.json?.workflowData?.templates);
-      // `templates` is the in-memory edit graph, which correctly keeps `next: null` on
-      // terminals (edit.mjs's rootTail/scopeChain/inboundOf all key off that marker). Whether
-      // the re-GET (`gotTemplates`) still carries that key depends on what actually reached
-      // the wire: editCommitBody strips it (terminals.mjs) when a step PUT was sent, but a
-      // trigger-only edit sends no step PUT at all, so the stored document — and this re-GET —
-      // keeps whatever it already had. Comparing the raw graph against a STRIPPED store false-
-      // flagged every terminal (ENGINE_ABORT on a write that fully succeeded); comparing the
-      // unstripped graph against an UNTOUCHED-but-unstripped store works, but only by accident.
-      // Stripping BOTH sides is correct either way: it makes the comparison blind to whether
-      // this particular edit happened to touch the wire boundary at all.
-      // The write succeeded, so what this agent last SAW is now the post-edit graph.
-      readCache(deps.state).write(args.locationId, args.workflowId, {
+      // The edit is saved, so what this agent last SAW is now the post-edit graph. After any other answer the record stays
+      // as it was, so that the next edit is refused (PREVIEW_STALE) until the agent has read the workflow.
+      if (judgedEdit.answer === 'saved') readCache(deps.state).write(args.locationId, args.workflowId, {
         readAt: new Date().toISOString(),
         version: roundTripResponse.json?.version ?? null,
         updatedAt: roundTripResponse.json?.dateUpdated ?? null,
@@ -7657,14 +7644,16 @@ export const TOOLS = [
         templates: gotTemplates,
         triggers: roundTripTriggers,
       });
-      const verify = verifyEditRoundTrip(stripNullNext(templates), beforeTemplates, stripNullNext(gotTemplates));
       // INTENT, not echo. The round-trip above proves GHL kept the keys; it cannot see a stage
       // NAME, an empty row list or an off-menu operator, because GHL stores those verbatim and
       // echoes them back. Scoped to the steps THIS edit touched: an intent error on an untouched
       // legacy step is someone else's debt and must not fail this caller's edit, but an error on
       // a step this edit wrote is a live-but-wrong document, and reporting ok is how eight dead
       // stage moves shipped.
-      const touchedIds = editTouchedIds;
+      const verify = compared.report;
+      const storedId = (id) => compared.idMap[id] ?? id;
+      const touchedIds = new Set([...editTouchedIds].map(storedId));
+      if (judgedEdit.answer === 'saved' && verify.reminted.length) warnings.push(idsRemintedWarning(verify.reminted));
       // The WHOLE persisted document, scoped to the touched steps for REPORTING: the path rule walks
       // parentKey up to the binder and needs every step to do it (D-85/D-89 false positive).
       const intentFindings = [
@@ -7689,27 +7678,35 @@ export const TOOLS = [
       // setWorkflowNote — written LAST, after the document round trip, because it bumps the workflow version (measured
       // 2 → 3); read back on its own GET.
       let workflowNote = null;
-      if (notePlan) {
+      if (notePlan && judgedEdit.answer === 'saved') {
         const noteCall = await attemptWrite('workflow_note_write', () => gw.call(notePlan.method, notePlan.path, notePlan.body));
-        if (noteCall.threw || !noteCall.value.ok) {
-          return partialFailure(
-            noteCall.threw ? noteCall.failure : fromHttp(noteCall.value.status, noteCall.value.json),
-            'workflow_note_write',
-            'Every other write in this edit is committed; only the workflow note failed. Re-run setWorkflowNote alone.',
-          );
+        let back = null;
+        const noteReadBack = { before: fresh.workflowNote?.content ?? '', saved: (content) => content === notePlan.body.content, read: async () => {
+          const r = await getWorkflow(gw, args.locationId, args.workflowId);
+          if (!r.ok) throw readFailed(r);
+          back = r.json;
+          return back?.workflowNote?.content ?? '';
+        } };
+        const noteFailure = await settleWrite(noteCall, 'workflow_note_write', 'Every other write in this edit is committed; only the workflow note failed. Re-run setWorkflowNote alone.', {
+          what: 'the workflow note', again: 'Every other change of this call is saved. Send setWorkflowNote alone again.', readBack: noteReadBack });
+        if (noteFailure) return noteFailure;
+        const noteResult = await readBack({ ...noteReadBack, ...waits() });
+        const note = back?.workflowNote ?? null;
+        workflowNote = { applied: noteResult.answer === 'saved', content: note?.content ?? null,
+          updatedByName: note?.updatedByName ?? null, updatedAt: note?.updatedAt ?? null, versionAfter: back?.version ?? null };
+        if (!workflowNote.applied) {
+          return judgedFailure(noteResult, 'workflow_note_verify', 'The note write was acknowledged, but no read shows the text that was sent.', {
+            what: 'the workflow note', again: 'Every other change of this call is saved. Send setWorkflowNote alone again.', extraData: { workflowNote } });
         }
-        const back = await getWorkflow(gw, args.locationId, args.workflowId);
-        const note = back.ok ? (back.json?.workflowNote ?? null) : null;
-        workflowNote = { applied: back.ok && (note?.content ?? '') === notePlan.body.content, content: note?.content ?? null,
-          updatedByName: note?.updatedByName ?? null, updatedAt: note?.updatedAt ?? null, versionAfter: back.ok ? (back.json?.version ?? null) : null };
-        if (!workflowNote.applied) warnings.push('WORKFLOW_NOTE_NOT_APPLIED: the note write answered OK but the read-back does not carry the text sent.');
       }
       const requiresPublish = triggerPlan.some((request) => triggerRequiresPublish(request, fresh.status));
       const data = {
         workflowId: args.workflowId,
+        ...readBackData(judgedEdit, nextRead),
+        ...(landed ?? {}),
         status: roundTripResponse.json?.status,
         stepCount: { before: beforeTemplates.length, after: gotTemplates.length },
-        idsAdded: preview.idsAdded,
+        idsAdded: preview.idsAdded.map(storedId),
         idsRemoved: preview.idsRemoved,
         diff,
         createdTags: partialProgress.tags.created,
@@ -7736,16 +7733,19 @@ export const TOOLS = [
         runtimeProofNote: 'edit_workflow never publishes. After confirmed publish_workflow, only added_to_workflow in runtime logs proves that a trigger fired.',
       };
 
-      if (!verify.roundTrip || intentErrors.length) {
+      if (judgedEdit.answer !== 'saved') {
+        const others = [partialProgress.triggerWrites.applied && 'trigger changes', partialProgress.stickyNotes.applied && 'sticky notes'].filter(Boolean);
+        return withFailureData(readBackFailure(judgedEdit, {
+          what: 'the edit', next: nextRead,
+          seen: `${verify.reminted.length ? `${idsRemintedWarning(verify.reminted)} ` : ''}${shown(finalRead)}${notePlan ? ' The workflow note was not sent.' : ''}`,
+          again: others.length ? `The ${others.join(' and ')} of this call are saved. Send only the step and settings changes again.` : 'You can send the same call again.',
+        }), data);
+      }
+      if (intentErrors.length) {
         return editWriteFailure(
           fail(
             CODES.ENGINE_ABORT,
-            intentErrors.length
-              ? `The write persisted, but the stored document does not express the intent: `
-                + intentErrors.map((f) => `${f.code} on '${f.name}' — ${f.msg}`).join('; ')
-              : verify.reminted?.length
-                ? `IDS_REMINTED: the write persisted, but GHL stored ${verify.reminted.length} step(s) under new ids (${verify.reminted.map((p) => `${p.from}→${p.to}`).join(', ')}).`
-                : 'Workflow PUT returned but the edited graph did not round-trip cleanly.',
+            `The write persisted, but the stored document does not express the intent: ${intentErrors.map((f) => `${f.code} on '${f.name}' — ${f.msg}`).join('; ')}`,
             'Inspect data.verify (including verify.intent) and the workflow canvas before making further edits.',
           ),
           data,
@@ -8101,19 +8101,35 @@ export const TOOLS = [
           'Review data.preview.diff and data.preview.warnings, then repeat with confirm:true to write.'), { preview });
       }
 
-      const putResponse = await gw.call('PUT', workflowPath(args.locationId, args.workflowId), commitBody);
-      if (!putResponse.ok) return fromHttp(putResponse.status, putResponse.json);
-
-      const roundTripResponse = await getWorkflow(gw, args.locationId, args.workflowId);
-      if (!roundTripResponse.ok) {
-        return withFailureData(fail(CODES.ENGINE_ABORT,
-          'The repair PUT succeeded but the verification GET did not.',
-          'Re-read the workflow and inspect the canvas before editing further.'), { preview });
+      const waits = readBackWaits(deps);
+      const nextRead = readThatShows(args, beforeTemplates, args.templates);
+      let compared = null;
+      const documentReadBack = (acknowledged) => workflowReadBack({
+        get: () => getWorkflow(gw, args.locationId, args.workflowId), before: fresh, sentTemplates: args.templates, acknowledged,
+        // Both sides stripped, for the reason edit_workflow's own call documents: the comparison
+        // must not depend on whether this write happened to cross the terminal-stripping boundary.
+        check: (stored) => { compared = verifyEdit(stripNullNext(args.templates), beforeTemplates, stripNullNext(stored)); return { saved: compared.answer === 'saved' }; },
+      });
+      const shown = (options) => [options.seen(), compared && describeDifferences(compared.differences)].filter(Boolean).join(' ');
+      const unsaved = (result, options) => withFailureData(readBackFailure(result, { what: 'the repair', next: nextRead, seen: () => shown(options) }), { preview, ...readBackData(result, nextRead) });
+      let landed = null;
+      const putCall = await safeGatewayCall(() => gw.call('PUT', workflowPath(args.locationId, args.workflowId), commitBody));
+      if (putCall.threw || !putCall.value.ok) {
+        const options = documentReadBack(false);
+        const judged = await afterUncertainWrite({ write: putCall, readBack: { ...options, ...waits() } });
+        if (judged.answer === null) return putCall.threw ? putCall.failure : fromHttp(putCall.value.status, putCall.value.json);
+        if (judged.answer !== 'saved') return unsaved(judged, options);
+        landed = { writeAnswer: judged.writeAnswer, writeNote: judged.writeNote };
       }
+
+      const finalRead = documentReadBack(true);
+      const judgedRepair = await readBack({ ...finalRead, ...waits() });
+      if (!finalRead.last()) return unsaved(judgedRepair, finalRead);
+      const roundTripResponse = finalRead.last().response;
       const gotTemplates = recordsFrom(roundTripResponse.json?.workflowData?.templates);
       // bl-424: what this agent last SAW is now the post-repair graph. Without this record the next edit compared against
-      // the pre-repair snapshot and refused the agent's own write as PREVIEW_STALE.
-      readCache(deps.state).write(args.locationId, args.workflowId, {
+      // the pre-repair snapshot and refused the agent's own write as PREVIEW_STALE. Only when it is saved, as in edit_workflow.
+      if (judgedRepair.answer === 'saved') readCache(deps.state).write(args.locationId, args.workflowId, {
         readAt: new Date().toISOString(),
         version: roundTripResponse.json?.version ?? null,
         updatedAt: roundTripResponse.json?.dateUpdated ?? null,
@@ -8121,26 +8137,28 @@ export const TOOLS = [
         templates: gotTemplates,
         triggers: existingTriggers,
       });
-      // Both sides stripped, for the reason edit_workflow's own call documents: the comparison
-      // must not depend on whether this write happened to cross the terminal-stripping boundary.
-      const verify = verifyEditRoundTrip(stripNullNext(args.templates), beforeTemplates, stripNullNext(gotTemplates));
       // INTENT, not echo — the exact class this tool exists for (F5-09: a stage NAME stored
       // verbatim and echoed back clean). Scoped to the steps this repair changed, same as
       // edit_workflow; an intent error on a step this write wrote is a live-but-wrong document.
       // Trigger rows are not linted here: a repair writes no triggers, so any finding there
       // would be legacy debt.
-      verify.intent = lintOpportunityWrites(gotTemplates, { scope: touchedIds });
-      verify.missingRequired = persistedMissingRequired(gotTemplates, touchedIds, warnings);
+      const verify = compared.report;
+      const storedIds = new Set([...touchedIds].map((id) => compared.idMap[id] ?? id));
+      if (judgedRepair.answer === 'saved' && verify.reminted.length) warnings.push(idsRemintedWarning(verify.reminted));
+      verify.intent = lintOpportunityWrites(gotTemplates, { scope: storedIds });
+      verify.missingRequired = persistedMissingRequired(gotTemplates, storedIds, warnings);
       // Post-write reference re-check, same gate as the pre-check (see edit_workflow).
       if (assetPreflight) {
         verify.assetPreflightAfter = await assetPostcheck({
           gw, loc: args.locationId, templates: gotTemplates, triggers: existingTriggers,
-          companyId: fresh.companyId, touchedIds, warnings,
+          companyId: fresh.companyId, touchedIds: storedIds, warnings,
         });
       }
       const intentErrors = verify.intent.filter((f) => f.severity === 'error');
       const data = {
         workflowId: args.workflowId,
+        ...readBackData(judgedRepair, nextRead),
+        ...(landed ?? {}),
         status: roundTripResponse.json?.status,
         stepCount: { before: beforeTemplates.length, after: gotTemplates.length },
         diff,
@@ -8154,14 +8172,13 @@ export const TOOLS = [
         builderUrl: `https://app.gohighlevel.com/v2/location/${encodeURIComponent(args.locationId)}/automation/workflow/${encodeURIComponent(args.workflowId)}`,
         runtimeProofNote: 'repair_workflow never publishes. A clean round trip proves the document stored, not that anything fires.',
       };
-      if (!verify.roundTrip || intentErrors.length) {
+      if (judgedRepair.answer !== 'saved') {
+        return withFailureData(readBackFailure(judgedRepair, { what: 'the repair', next: nextRead,
+          seen: `${verify.reminted.length ? `${idsRemintedWarning(verify.reminted)} ` : ''}${shown(finalRead)}` }), data);
+      }
+      if (intentErrors.length) {
         return withFailureData(fail(CODES.ENGINE_ABORT,
-          intentErrors.length
-            ? `The write persisted, but the stored document does not express the intent: `
-              + intentErrors.map((f) => `${f.code} on '${f.name}' — ${f.msg}`).join('; ')
-            : verify.reminted?.length
-              ? `IDS_REMINTED: the write persisted, but GHL stored ${verify.reminted.length} step(s) under new ids (${verify.reminted.map((p) => `${p.from}→${p.to}`).join(', ')}). Anything that points at the old ids (go-to targets, sticky notes, your own notes) now points nowhere.`
-              : 'Workflow PUT returned but the repaired graph did not round-trip cleanly.',
+          `The write persisted, but the stored document does not express the intent: ${intentErrors.map((f) => `${f.code} on '${f.name}' — ${f.msg}`).join('; ')}`,
           'Inspect data.verify (including verify.intent) and the workflow canvas before making further edits.'), data);
       }
       return ok(data);
@@ -8209,18 +8226,17 @@ export const TOOLS = [
       const ids = [...new Set(args.workflowIds)];
 
       // Read first, so the preview says what is actually published rather than what was asked for.
+      // One workflow, read: `known` only when the read itself worked. A failed read is never "stopped" and never "not found".
+      const readOne = async (id) => {
+        let r;
+        try { r = await getWorkflow(gw, args.locationId, id); } catch { r = { ok: false, status: null }; }
+        return { workflowId: id, name: r.ok ? (r.json?.name ?? null) : null, status: r.ok ? (r.json?.status ?? null) : null, known: r.ok, found: r.ok || r.status !== 404 };
+      };
       const before = [];
-      for (const id of ids) {
-        const r = await getWorkflow(gw, args.locationId, id);
-        before.push({
-          workflowId: id,
-          found: r.ok,
-          status: r.ok ? (r.json?.status ?? null) : null,
-          name: r.ok ? (r.json?.name ?? null) : null,
-        });
-      }
+      for (const id of ids) before.push(await readOne(id));
       const published = before.filter((w) => w.status === 'published');
       const missing = before.filter((w) => !w.found);
+      const unread = before.filter((w) => w.found && !w.known);
 
       if (args.confirm !== true) {
         return withFailureData(
@@ -8232,50 +8248,63 @@ export const TOOLS = [
           {
             preview: {
               wouldChange: published.map((w) => ({ workflowId: w.workflowId, name: w.name, from: 'published', to: 'draft' })),
-              alreadyDraft: before.filter((w) => w.found && w.status !== 'published').map((w) => w.workflowId),
+              alreadyDraft: before.filter((w) => w.status === 'draft').map((w) => w.workflowId),
               notFound: missing.map((w) => w.workflowId),
+              ...(unread.length ? { notRead: unread.map((w) => w.workflowId) } : {}),
               note: 'Draft stops NEW enrollments. What happens to contacts ALREADY in flight is UNPROVEN — do not assume either way.',
             },
           },
         );
       }
+      // A workflow is stopped only when its own read worked and says exactly "draft". Everything else is named: the danger
+      // here is a workflow that goes on sending messages while the user believes that it is stopped.
+      const inFlight = 'What happens to contacts ALREADY in flight is UNPROVEN.';
+      const state = new Map(before.filter((w) => w.found && w.status !== 'draft').map((w) => [w.workflowId, w]));
+      const notStopped = () => [...state.values()].filter((w) => w.status !== 'draft');
+      const report = (response) => {
+        const row = (w) => ({ workflowId: w.workflowId, name: w.name ?? before.find((b) => b.workflowId === w.workflowId).name, status: w.status,
+          proven: w.status === 'draft' ? 'stopped' : w.status === 'published' ? 'still live' : 'not known' });
+        const rows = [...state.values()].map(row);
+        const live = rows.filter((w) => w.proven === 'still live');
+        return { live, open: rows.filter((w) => w.proven !== 'stopped'), data: { locationId: args.locationId, workflows: rows, stoodDown: rows.filter((w) => w.proven === 'stopped').map((w) => w.workflowId),
+          notProvenStopped: rows.filter((w) => w.proven !== 'stopped').map(({ workflowId, name, status }) => ({ workflowId, name, status })),
+          ...(live.length ? { stillPublished: live.map((w) => w.workflowId) } : {}), notFound: missing.map((w) => w.workflowId), ...(response === undefined ? {} : { response: response ?? null }) } };
+      };
+      const said = (rows) => rows.map((w) => `"${w.name ?? 'name not read'}" (${w.workflowId}): ${w.proven}${w.proven === 'not known' && w.status ? `, it reads ${w.status}` : ''}`).join('; ');
+      const next = () => ({ tool: 'list_workflows', args: { locationId: args.locationId, ids: notStopped().map((w) => w.workflowId) } });
+      const notProven = (response, extra = {}) => {
+        const { live, open, data } = report(response);
+        const counts = `${data.stoodDown.length} of ${data.workflows.length} are proven stopped.`;
+        const failure = live.length
+          ? fail(CODES.VERIFY_FAILED, `${live.length} of ${data.workflows.length} are STILL PUBLISHED after the write. ${counts} ${said(open)}.`, `These are live and enrolling. Read: ${readCall(next())}. Then stand them down again, or in the UI now.`)
+          : fail(CODES.VERIFY_UNCLEAR, `It is not proven that every workflow is stopped. ${counts} ${said(open)}.`, `They can still send messages. Read first: ${readCall(next())}. Do not send the write again before it, and do not tell the user that they are stopped.`);
+        return withFailureData(failure, { ...data, answer: live.length ? 'not-saved' : 'unclear', ...(live.length ? {} : { nextRead: next() }), ...extra });
+      };
       if (published.length === 0) {
+        if (unread.length) return notProven(undefined, { note: 'No write was sent: no workflow of this call was read as published.' });
         return { ok: true, data: { locationId: args.locationId, changed: [], note: 'Nothing was published; no write sent.' } };
       }
 
       const targets = published.map((w) => w.workflowId);
-      const r = await gw.call('PUT', `/workflow/${encodeURIComponent(args.locationId)}/change-status`, {
+      const write = await safeGatewayCall(() => gw.call('PUT', `/workflow/${encodeURIComponent(args.locationId)}/change-status`, {
         status: 'draft',
         updatedBy: gw.uid,
         workflowIds: targets,
-      });
-      if (!r.ok) return fromHttp(r.status, r.json);
+      }));
+      if (isUncertainWrite(write)) markJudged(write);
+      else if (write.threw) return write.failure;
+      else if (!write.value.ok) return fromHttp(write.value.status, write.value.json);
 
       // The bulk call answers "Processed N workflows: N successful". That is the service counting
-      // its own work, not evidence the status moved — so every id is re-read.
-      const after = [];
-      for (const id of targets) {
-        const v = await getWorkflow(gw, args.locationId, id);
-        after.push({ workflowId: id, status: v.ok ? (v.json?.status ?? null) : null });
-      }
-      const stillLive = after.filter((w) => w.status === 'published').map((w) => w.workflowId);
-      if (stillLive.length) {
-        return withFailureData(
-          fail(
-            CODES.VERIFY_FAILED,
-            `${stillLive.length} of ${targets.length} are STILL PUBLISHED after the write.`,
-            'These are live and enrolling. Re-run, or stand them down in the UI now.',
-          ),
-          { stillPublished: stillLive, response: r.json ?? null },
-        );
-      }
-      return { ok: true, data: {
-        locationId: args.locationId,
-        stoodDown: after.map((w) => w.workflowId),
-        verified: true,
-        notFound: missing.map((w) => w.workflowId),
-        note: 'All verified draft by individual read-back. What happens to contacts ALREADY in flight is UNPROVEN.',
-      } };
+      // its own work, not evidence the status moved — so every id is re-read, also after a 503.
+      await readBack({ ...readBackWaits(deps)(), saved: (open) => open.length === 0, read: async () => {
+        for (const w of notStopped()) state.set(w.workflowId, await readOne(w.workflowId));
+        return notStopped().map((w) => [w.workflowId, w.status]);
+      } });
+      const answered = write.value?.ok ? {} : { writeAnswer: write.value?.status ?? 'no answer' };
+      if (notStopped().length) return notProven(write.value?.json, answered);
+      const { data } = report();
+      return { ok: true, data: { ...data, ...answered, verified: true, note: `All verified draft by individual read-back. ${inFlight}` } };
     }),
   },
   {
@@ -8407,6 +8436,13 @@ export const TOOLS = [
           )
           : withFailureData(failure, data);
       };
+      // Read first, then judge (read-back.mjs).
+      const waits = readBackWaits(deps);
+      const nextRead = { tool: 'get_workflow_digest', args: { locationId: args.locationId, workflowId: args.workflowId } };
+      const judgedPublishFailure = (result, failurePhase, note, text, extraData = {}) => {
+        partialProgress.failurePhase = failurePhase;
+        return withFailureData(readBackFailure(result, { next: nextRead, ...text }), { preview, partialProgress, publishedWithVersion, note, ...extraData, ...readBackData(result, nextRead) });
+      };
       // `phase` defaults to 'publish_put' (the original, only caller before 2026-08-28) so
       // that call keeps updating putAttempted/putOutcome exactly as before; the repair PUTs
       // added the same day pass their own phase and land only in `writes`, never overwriting
@@ -8530,59 +8566,74 @@ export const TOOLS = [
       // A FAILED PUBLISH REPLY IS NOT AN UNPUBLISHED WORKFLOW (workflows wave21). Measured 2026-09-28
       // on the sandbox: a publish answered "upstream connect error or disconnect/reset before headers.
       // reset reason: connection termination" and the workflow read back PUBLISHED — the caller took
-      // the error at its word and left it live. So one fresh read decides: published → carry on
+      // the error at its word and left it live. So fresh reads decide: published → carry on
       // through the normal verification below (triggers, repair, round trip) and say so on the
       // result; anything else → the failure, now carrying the status that was actually read.
+      let checkResponse = null;
+      // Are the steps still the ones that this call validated and sent? If not, another person saved the workflow in between.
+      const stepsOf = (doc) => stripNullNext(doc?.workflowData?.templates ?? []);
+      const otherSteps = (doc) => ![freshResponse.json, body].some((ours) => sameStored(stepsOf(doc), stepsOf(ours)));
+      const OTHER_STEPS = 'Its steps are not the ones that this call validated: another person changed the steps in between.';
+      const stateOf = (doc) => ({ status: doc?.status ?? null, version: doc?.version ?? null, otherSteps: otherSteps(doc) });
+      const beforeState = stateOf(freshResponse.json);
+      const seen = () => (checkResponse ? `It reads ${checkResponse.json?.status ?? 'no status'}, version ${checkResponse.json?.version ?? 'unknown'} (before: ${beforeState.status ?? 'no status'}, version ${beforeState.version ?? 'unknown'}).${otherSteps(checkResponse.json) ? ` ${OTHER_STEPS}` : ''}` : '');
+      const stateRead = { before: beforeState, read: async () => {
+        const r = await getWorkflow(gw, args.locationId, args.workflowId);
+        if (!r.ok) throw readFailed(r);
+        checkResponse = r;
+        return stateOf(r.json);
+      },
+      // A workflow that was published before reads "published" whether or not THIS publish landed: then the version decides,
+      // and only while the steps are ours: the save of another person moves the version as well.
+      saved: (v) => v.status === 'published' && (beforeState.status !== 'published' || (v.version !== beforeState.version && (acknowledged || !v.otherSteps))) };
       let transportError = null;
-      if (publishedCall.threw || !publishedCall.value.ok) {
+      let landed = null;
+      const acknowledged = !publishedCall.threw && publishedCall.value.ok;
+      if (!acknowledged) {
         const failure = publishedCall.threw
           ? publishedCall.failure
           : fromHttp(publishedCall.value.status, publishedCall.value.json);
-        const reread = await safeGatewayCall(() => getWorkflow(gw, args.locationId, args.workflowId));
-        const statusAfter = !reread.threw && reread.value?.ok ? (reread.value.json?.status ?? null) : null;
+        const uncertain = isUncertainWrite(publishedCall);
+        // A refusal needs no waiting: one read says where the workflow stands.
+        const judged = uncertain ? await afterUncertainWrite({ write: publishedCall, readBack: { ...stateRead, ...waits() } }) : await readBack({ ...stateRead, delays: [0] });
+        const statusAfter = judged.value?.status ?? null;
         partialProgress.putOutcome.statusAfterFailure = statusAfter;
-        if (statusAfter !== 'published') {
-          return publishPartialFailure(
-            failure,
-            'publish_put',
-            statusAfter
-              ? `The publish PUT was not acknowledged, and a fresh read shows the workflow ${statusAfter} — it was not published.`
-              : 'The publish PUT was attempted but not acknowledged, and a fresh read failed too; its outcome is ambiguous.',
-          );
+        partialProgress.putOutcome.readBack = judged.answer;
+        if (judged.answer !== 'saved') {
+          const note = !statusAfter ? 'The publish PUT was attempted but not acknowledged, and a fresh read failed too; its outcome is ambiguous.'
+            : statusAfter === 'published' ? 'The publish PUT was not acknowledged. The workflow was published before this call and still is; the changes since then are not proven to be live.'
+              : `The publish PUT was not acknowledged, and a fresh read shows the workflow ${statusAfter} — it was not published.`;
+          return uncertain
+            ? judgedPublishFailure(judged, 'publish_put', note, { what: 'the publish', seen }, { writeError: { code: failure.code, detail: failure.detail ?? null } })
+            : publishPartialFailure(failure, 'publish_put', note);
         }
         partialProgress.putOutcome.recoveredByReadBack = true;
         transportError = { code: failure.code, detail: failure.detail ?? null };
+        if (uncertain) landed = { writeAnswer: judged.writeAnswer, writeNote: `${judged.writeNote}${judged.value.otherSteps ? ` ${OTHER_STEPS}` : ''}` };
       }
       partialProgress.putApplied = true;
 
       partialProgress.verification.attempted = true;
-      const checkCall = await safeGatewayCall(
-        () => getWorkflow(gw, args.locationId, args.workflowId),
-      );
-      if (checkCall.threw || !checkCall.value.ok) {
-        return publishPartialFailure(
-          checkCall.threw
-            ? checkCall.failure
-            : fromHttp(checkCall.value.status, checkCall.value.json),
-          'publish_verify_workflow_get',
-          'The publish PUT was acknowledged, but its resulting workflow status could not be read.',
-        );
+      checkResponse = null;
+      const checked = await readBack({ ...stateRead, ...waits() });
+      partialProgress.verification.status = checkResponse?.json?.status ?? null;
+      if (checked.answer !== 'saved') {
+        return judgedPublishFailure(checked, checkResponse ? 'publish_verify_state' : 'publish_verify_workflow_get',
+          checkResponse ? 'The publish PUT was acknowledged, but no read shows this publish.' : 'The publish PUT was acknowledged, but its resulting workflow status could not be read.',
+          { what: 'the publish', seen });
       }
-      const checkResponse = checkCall.value;
-      partialProgress.verification.status = checkResponse.json?.status ?? null;
-      const checkedTriggersCall = await safeGatewayCall(
-        () => listWorkflowTriggers(gw, args.locationId, args.workflowId),
-      );
-      if (checkedTriggersCall.threw || !checkedTriggersCall.value.response.ok) {
-        return publishPartialFailure(
-          checkedTriggersCall.threw
-            ? checkedTriggersCall.failure
-            : fromHttp(checkedTriggersCall.value.response.status, checkedTriggersCall.value.response.json),
-          'publish_verify_triggers',
-          'The publish PUT was acknowledged, but resulting trigger state could not be read.',
-        );
-      }
-      let checkedTriggers = checkedTriggersCall.value;
+      // The trigger list: read again when a read fails. After a repair, also while a trigger still reads inactive.
+      let checkedTriggers = null;
+      const readTriggerList = async (saved) => readBack({ ...waits(), saved, read: async () => {
+        const listed = await listWorkflowTriggers(gw, args.locationId, args.workflowId);
+        if (!listed.response.ok) throw readFailed(listed.response);
+        checkedTriggers = listed;
+        return listed.triggers;
+      } });
+      const triggersUnread = (result, failurePhase, note) => judgedPublishFailure(result, failurePhase, note, {
+        what: 'the trigger states', seen: 'The workflow itself is published. Its trigger list could not be read.' });
+      const listedTriggers = await readTriggerList(() => true);
+      if (!checkedTriggers) return triggersUnread(listedTriggers, 'publish_verify_triggers', 'The publish PUT was acknowledged, but resulting trigger state could not be read.');
       let inactiveTriggers = checkedTriggers.triggers
         .filter((trigger) => trigger.active !== true)
         .map((trigger) => trigger.name ?? trigger.id ?? trigger._id);
@@ -8604,7 +8655,9 @@ export const TOOLS = [
             () => gw.call('PUT', `/workflow/${encodeURIComponent(args.locationId)}/trigger/${encodeURIComponent(tid)}`, { ...trigger, status: 'published' }),
             'trigger_repair_put',
           );
-          if (repairCall.threw || !repairCall.value.ok) {
+          // No clear answer: the list below decides.
+          markJudged(repairCall);       // by the trigger list below
+          if ((repairCall.threw || !repairCall.value.ok) && !isUncertainWrite(repairCall)) {
             return publishPartialFailure(
               repairCall.threw
                 ? repairCall.failure
@@ -8615,19 +8668,9 @@ export const TOOLS = [
           }
           partialProgress.triggerRepair.applied++;
         }
-        const repairVerifyCall = await safeGatewayCall(
-          () => listWorkflowTriggers(gw, args.locationId, args.workflowId),
-        );
-        if (repairVerifyCall.threw || !repairVerifyCall.value.response.ok) {
-          return publishPartialFailure(
-            repairVerifyCall.threw
-              ? repairVerifyCall.failure
-              : fromHttp(repairVerifyCall.value.response.status, repairVerifyCall.value.response.json),
-            'trigger_repair_verify_get',
-            'Repair writes were attempted, but resulting trigger state could not be re-read.',
-          );
-        }
-        checkedTriggers = repairVerifyCall.value;
+        checkedTriggers = null;
+        const repaired = await readTriggerList((rows) => rows.every((trigger) => trigger.active === true));
+        if (!checkedTriggers) return triggersUnread(repaired, 'trigger_repair_verify_get', 'Repair writes were attempted, but resulting trigger state could not be re-read.');
         inactiveTriggers = checkedTriggers.triggers
           .filter((trigger) => trigger.active !== true)
           .map((trigger) => trigger.name ?? trigger.id ?? trigger._id);
@@ -8648,6 +8691,8 @@ export const TOOLS = [
       partialProgress.verification.inactiveTriggers = inactiveTriggers;
       const data = {
         workflowId: args.workflowId,
+        answer: 'saved',
+        ...(landed ?? {}),
         previous: preview.current,
         publishedWithVersion: body.version,
         // What this publish turned on, in the result itself now that there is no separate preview call (2026-11-18).
@@ -8671,8 +8716,8 @@ export const TOOLS = [
         return urgentPartialFailure(
           fail(
             CODES.ENGINE_ABORT,
-            'Publish PUT returned but the workflow did not round-trip as published with every trigger active.',
-            'Inspect the workflow and runtime logs before relying on it.',
+            `The workflow is published, but ${inactiveTriggers.length} trigger(s) still read inactive: ${inactiveTriggers.join(', ')}.`,
+            'Do not publish again. Inspect the workflow and runtime logs before relying on it.',
           ),
           data,
           verify.status === 'published',
@@ -9545,6 +9590,7 @@ export const TOOLS = [
       confirm: z.boolean().default(false),
     }),
     capabilities: [
+      { method: 'GET', path: '/workflow/{loc}/list' },   // the list before the create
       { method: 'GET', path: '/workflow/{loc}/{wid}' },
       { method: 'GET', path: '/workflow/{loc}/trigger' },
       { method: 'POST', path: '/workflow/{loc}' },
@@ -11153,7 +11199,7 @@ export const TOOLS = [
       'Create an AI Studio project. WARNING: the server REWRITES the name you send and derives the '
       + 'slug from the rewrite — this tool reports both so you can see it happen'),
     inputSchema: schema({ locationId: z.string(), name: z.string(), description: z.string().optional() }),
-    capabilities: [{ method: 'POST', path: '/vibe-ai/projects' }],
+    capabilities: [{ method: 'POST', path: '/vibe-ai/projects' }, { method: 'GET', path: '/vibe-ai/projects' }],
     handler: async (args, deps) => guard(async () => {
       const { api } = studioDeps(args, deps);
       const res = await api.createProject({ name: args.name, description: args.description ?? '' });
@@ -11577,6 +11623,7 @@ export const TOOLS = [
       confirm: z.boolean().default(false),
     }),
     capabilities: [
+      { method: 'GET', path: '/forms/' },   // the list before the create
       { method: 'POST', path: '/forms/' },
       { method: 'POST', path: '/forms/{id}' },
       { method: 'GET', path: '/forms/{id}' },
@@ -12431,6 +12478,7 @@ export const TOOLS = [
       confirm: z.boolean().default(false),
     }),
     capabilities: [
+      { method: 'GET', path: '/snapshots/v2/{companyId}' },   // the list before the create
       { method: 'GET', path: '/locations/{locationId}' },
       { method: 'GET', path: '/snapshots/v2/preFetchAssets/{locationId}' },
       { method: 'POST', path: '/snapshots-appengine/v2/snapshots' },
@@ -13077,6 +13125,7 @@ export const TOOLS = [
       confirm: z.boolean().default(false),
     }),
     capabilities: [
+      { method: 'GET', path: '/contacts/smartlist/search' },   // the list before the create
       { method: 'POST', path: '/contacts/smartlist/' },
       { method: 'GET', path: '/contacts/smartlist/{id}' },
       { method: 'POST', path: '/contacts/search/2' },
@@ -13993,23 +14042,36 @@ export const TOOLS = [
           { droppedContent: keep.refused },
         );
       }
-      const saved = await gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
-        { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...(recMeta?.ok ? { meta: seoMeta(recMeta.json?.meta ?? {}, {}) } : {}) });
-      if (!saved.ok) return fromHttp(saved.status, saved.json);
+      const waits = readBackWaits(deps);
+      const pageDataPath = `/funnels/builder/page/data?pageId=${encodeURIComponent(args.pageId)}`;
+      const nextPageRead = { tool: 'raw_request', args: { locationId: args.locationId, method: 'GET', path: pageDataPath } };
+      const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
+        { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...(recMeta?.ok ? { meta: seoMeta(recMeta.json?.meta ?? {}, {}) } : {}) }));
+      // What HighLevel answered to a write that a read then showed as saved.
+      let landed = null;
+      if (saveCall.threw || !saveCall.value.ok) {
+        const options = pageReadBack({ read: () => gw.call('GET', pageDataPath), pageData, before: (storedRes.ok && storedRes.json) || {} });
+        const judged = await afterUncertainWrite({ write: saveCall, readBack: { ...options, ...waits() } });
+        if (judged.answer === null) return saveCall.threw ? saveCall.failure : fromHttp(saveCall.value.status, saveCall.value.json);
+        if (judged.answer !== 'saved') {
+          return withFailureData(readBackFailure(judged, { what: 'the page draft', next: nextPageRead, seen: () => `${options.seen()}${args.publish === true ? ' Nothing was published.' : ''}`.trim() }),
+            { pageId: args.pageId, ...readBackData(judged, nextPageRead) });
+        }
+        landed = { writeAnswer: judged.writeAnswer, writeNote: judged.writeNote };
+      }
 
       // Read back on a SEPARATE request. A 201 from autosave proves the request parsed, nothing more.
       // The page-data read LAGS the write: a reader seconds after a landed autosave was measured
       // seeing `sections: 0`, and a re-read moments later showed the section. So re-read with backoff
       // before calling anything missing — a landed write must never be reported as failed.
       const wantIds = pageData.sections.map((s) => s.id);
-      const settledRead = await reread(
-        async () => {
-          const r = await gw.call('GET', `/funnels/builder/page/data?pageId=${encodeURIComponent(args.pageId)}`);
+      const settledRead = await readBack({ ...waits(), before: ((storedRes.ok && storedRes.json?.sections) || []).map((s) => s.id),
+        saved: (ids) => wantIds.every((id) => ids.includes(id)),
+        read: async () => {
+          const r = await gw.call('GET', pageDataPath);
+          if (!r.ok) throw readFailed(r);
           return (r.json?.sections ?? []).map((s) => s.id);
-        },
-        (ids) => wantIds.every((id) => ids.includes(id)),
-        deps.rereadOptions ?? {},
-      );
+        } });
       const storedIds = settledRead.value ?? [];
       const missing = wantIds.filter((id) => !storedIds.includes(id));
 
@@ -14047,10 +14109,8 @@ export const TOOLS = [
       if (args.publish === true) {
         if (missing.length) {
           return withFailureData(
-            fail(CODES.VERIFY_FAILED,
-              'the draft read back with sections missing, so it was NOT published',
-              'Publishing pins the public page to this version. Fix the write first — data.readBack names the missing sections — then re-run.'),
-            { readBack: { sections: storedIds.length, missingSections: missing }, publishState },
+            readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `${missing.length} of ${wantIds.length} section(s) do not read back, so it was NOT published (a publish pins the public page to this version).` }),
+            { readBack: { sections: storedIds.length, missingSections: missing }, publishState, ...readBackData(settledRead, nextPageRead) },
           );
         }
         // userId is REQUIRED by publish-version and its absence 422s. A blank one is the shape a
@@ -14072,32 +14132,12 @@ export const TOOLS = [
             { publishState, versionsSeen: versions.length },
           );
         }
-        const pub = await gw.call('POST', '/funnels/builder/publish-version',
-          { pageId: args.pageId, versionId: target.version_id, userId: gw.uid });
-        if (!pub.ok) return fromHttp(pub.status, pub.json);
-
-        // Read back on a SEPARATE request: a 201 proves the request parsed. Assert THAT version is
-        // now `live` — not merely that some version is.
-        const after = await gw.call('GET', `/funnels/builder/get-versions?pageId=${encodeURIComponent(args.pageId)}`);
-        const rows = Array.isArray(after.json) ? after.json : [];
-        const row = rows.find((v) => v.version_id === target.version_id) ?? null;
-        published = {
-          versionId: target.version_id,
-          status: pub.status,
-          // A published version is stamped `live`, NOT `published`.
-          pageType: row?.pageType ?? null,
-          verified: row?.pageType === 'live',
-        };
-        if (!published.verified) {
-          return withFailureData(
-            fail(CODES.VERIFY_FAILED,
-              'publish-version was accepted but that version did not read back as live',
-              'The draft is saved. Re-read get-versions before assuming the public page changed.'),
-            { published, publishState },
-          );
-        }
+        const pub = await publishPageVersion({ gw, args, versionId: target.version_id, rows: versions, waits, send: safeGatewayCall });
+        if (pub.failure) return withFailureData(pub.failure, { publishState, ...pub.failure.data });
+        published = pub.published;
+        landed = pub.landed ?? landed;
         // fn-4 (QA, fn-3r): the state the result reports is the one AFTER this publish, read back on its own request.
-        publishState = publishStateOf(rows, { justPublished: target.version_id });
+        publishState = publishStateOf(pub.rows, { justPublished: target.version_id });
       }
 
       let render = null;
@@ -14125,11 +14165,12 @@ export const TOOLS = [
               : 'the render did not show every node — a 200 alone is not proof; the first request after a save can serve the previous compile' };
       }
 
-      return ok(decoratePageResult({
+      const result = decoratePageResult({
         pageId: args.pageId,
-        autosave: saved.status,
+        autosave: saveCall.value?.status ?? 'no answer',
+        ...(landed ? { answer: 'saved', ...landed } : {}),
         ...preview,
-        readBack: { sections: storedIds.length, missingSections: missing, attempts: settledRead.attempts },
+        readBack: { sections: storedIds.length, missingSections: missing, attempts: settledRead.reads },
         stored: missing.length === 0,
         // fn-7: what this full build kept from the stored page (only fields with content), and the popups it replaced.
         kept: keep.kept,
@@ -14138,11 +14179,15 @@ export const TOOLS = [
         publishState,
         ...(published ? { published } : {}),
         ...(render ? { render } : {}),
-        ...(missing.length ? { warning: 'The autosave was accepted but the read-back is missing sections.' } : {}),
         ...(publishState.pinned && args.publish !== true
           ? { warning: `This page is pinned to a published version with ${publishState.draftsSincePublish} draft(s) stacked behind it. This write is NOT visible at the public URL until the page is published again.` }
           : {}),
-      }, pageData, { customCss: args.pageStyles }));
+      }, pageData, { customCss: args.pageStyles });
+      if (missing.length) {
+        return withFailureData(readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `HighLevel accepted the save, but ${missing.length} of ${wantIds.length} section(s) do not read back.` }),
+          { ...result, ...readBackData(settledRead, nextPageRead) });
+      }
+      return ok(result);
     }, args),
   },
   {
@@ -14639,7 +14684,8 @@ export const TOOLS = [
       let tracked = null;
       return guard(async () => {
         tracked = trackWrites(deps.makeGw({ loc: args.locationId, state: deps.state }));
-        const gw = tracked.gw;
+        const planned = new Map();    // the reads of the plan: they are the state from before the write
+        const gw = recordReads(tracked.gw, { kept: planned });
         const { res, funnel } = await readFunnel(gw, args.locationId, args.funnelId);
         if (!res.ok) return fromHttp(res.status, res.json);
         const need = (k) => (args[k] === undefined ? `op ${args.op} needs ${k}` : null);
@@ -14731,6 +14777,7 @@ export const TOOLS = [
             else if (!args.event.eventId) plan = { refuse: `${args.op} needs event.eventId and event.expectPixelId (read them with get_funnel view events)` };
             else if (args.op === 'edit-event') plan = planEditEvent({ funnel, locationId: args.locationId, rows: ev.rows, eventId: args.event.eventId, expectPixelId: args.event.expectPixelId, event: args.event });
             else plan = planDeleteEvent({ rows: ev.rows, eventId: args.event.eventId, expectPixelId: args.event.expectPixelId });
+            plan.knownIds = new Set(ev.rows.map((r) => r._id ?? r.id));
             break;
           }
           case 'set-cookie-consent': {
@@ -14860,6 +14907,7 @@ export const TOOLS = [
             if (!sp.res.ok) return fromHttp(sp.res.status, sp.res.json);
             plan = planAddStepProduct({ funnel, stepId: args.stepId, expectName: args.expectName, product: pr.json, prices: pp.json?.prices ?? [], existing: sp.rows,
               priceId: args.priceId, displayText: args.displayText, quantity: args.quantity, bump: args.bump, authorizeAmount: args.authorizeAmount, locationId: args.locationId });
+            plan.knownIds = new Set(sp.rows.map((r) => r._id));
             if (!plan.refuse) plan.notes = [STEP_PRODUCT_NOTE];
             break;
           }
@@ -14895,350 +14943,418 @@ export const TOOLS = [
           if (pubGate) return pubGate;
         }
 
-        // update-step renames the step's PAGE record too, as the UI does (POST funnel-page/{pageId} {name}),
-        // so the builder title and page list never drift from the step. Only for a single-page step: which
-        // page the UI renames on a split step is unmeasured.
+        // split-test start: judged by the step's own split and controlTraffic, which also change on a test that already runs.
+        const waits = readBackWaits(deps);
+        let splitStart = null;
+        if (args.op === 'split-test' && args.action === 'start') {
+          const wanted = args.controlTraffic ?? 50;
+          const stateIn = (f) => { const s = (f?.steps ?? []).find((x) => x.id === args.stepId); return { split: s?.split === true, controlTraffic: s?.controlTraffic ?? s?.control_traffic ?? null }; };
+          const next = { tool: 'get_funnel', args: { locationId: args.locationId, funnelId: args.funnelId } };
+          splitStart = { step: null,
+            readBack: { before: stateIn(funnel), saved: (v) => v.split && v.controlTraffic === wanted, read: async () => {
+              const r = await readFunnel(gw, args.locationId, args.funnelId);
+              if (!r.res.ok) throw readFailed(r.res);
+              splitStart.step = (r.funnel?.steps ?? []).find((x) => x.id === args.stepId) ?? null;
+              return stateIn(r.funnel);
+            } },
+            failure: (result) => withFailureData(readBackFailure(result, { what: 'the start of the split test', next,
+              seen: result.value ? `The step reads split ${result.value.split}, controlTraffic ${result.value.controlTraffic}; asked for ${wanted}.` : '' }),
+              { op: 'split-test', action: 'start', step: splitStart.step ? stepView(splitStart.step, 0) : null, ...readBackData(result, next) }) };
+        }
+
+        const w = { status: null };
+        let landed = null;            // what HighLevel answered to a write that a read then showed as saved
         let pageRename = null;
+        let cache = { called: false };
+        let storeFilled = [];
+        // Without the ids in an answer, the store's pages are the steps that were not there before; their paths are fixed and name the kind.
+        const storePagesOf = (response, f) => (response?.createdPages ?? (f?.steps ?? []).filter((s) => !(funnel.steps ?? []).some((old) => old.id === s.id)).map((s) => ({ key: s.key ?? (STORE_PATHS.includes(normPath(s.url)) ? normPath(s.url).slice(1) : null), name: s.name, stepId: s.id, pageId: s.pages?.[0] })))
+          .map((p) => ({ key: p.key, name: p.name, stepId: p.stepId, pageId: p.pageId }));
+        const once = { tries: 1 };
+
+        // ── what the op left, read back on SEPARATE requests. funnel-writes.mjs runs this again until it says ok ──
+        const check = async (gw) => {
+          const fresh = async () => (await readFunnel(gw, args.locationId, args.funnelId)).funnel;
+          const fid = args.funnelId;
+          switch (args.op) {
+            case 'settings': {
+              const after = await fresh();
+              const diff = settingsDiff(requested, after);
+              const notApplied = diff.filter((d) => !d.applied);
+              const side = settingsSideEffects(requested, funnel, after, plan.body);
+              const notes = [];
+              if (side.materialised.length) notes.push(`The save stored default(s) the document never had: ${side.materialised.map((m) => `${m.key}=${JSON.stringify(m.readBack)}`).join(', ')} — the values the Settings page itself sends.`);
+              if (plan.body.stopAllSplitTestsAndReset) notes.push('The domain change stopped every split test on this funnel and deleted their variation steps and stats, as confirmed with resetSplitTests.');
+              if ('funnelPath' in requested) notes.push(`funnelPath is the funnel ROOT lookup row: it moved in place and the old path now 404s. ${CACHE_NOTE}`);
+              if ('headTrackingCode' in requested || 'bodyTrackingCode' in requested) notes.push('Tracking code renders on every page of the funnel: head code in <head>, body code at the end of <body>.');
+              const out = { op: 'settings', status: w.status, readBack: diff, ...(side.changed.length ? { unrequestedChanges: side.changed } : {}), ...(notes.length ? { notes } : {}) };
+              if (notApplied.length) return withFailureData(fail(CODES.VERIFY_FAILED, `update-settings answered ${w.status} but ${notApplied.length} field(s) did not read back as requested`, 'Compare data.readBack; the server may normalise a value.'), out);
+              if (side.changed.length) return withFailureData(fail(CODES.VERIFY_FAILED, `update-settings also changed ${side.changed.length} field(s) the call did not name: ${side.changed.map((c) => c.key).join(', ')}`, 'Compare data.unrequestedChanges; set them back with another settings op if unwanted.'), out);
+              return ok(out);
+            }
+            case 'create-step': {
+              const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }),
+                (x) => (x.f?.steps ?? []).some((s) => s.id === plan.stepId), once);
+              const s = (got.value.f?.steps ?? []).find((x) => x.id === plan.stepId);
+              const rows = got.value.l.filter((r) => r.typeId === plan.stepId || (s?.pages ?? []).includes(r.typeId)).map(lookupView);
+              const out = { op: 'create-step', stepId: plan.stepId, step: s ? stepView(s, 0) : null, lookups: rows };
+              if (!s) return withFailureData(fail(CODES.VERIFY_FAILED, 'create-step answered 2xx but the step did not read back', 'Re-read with get_funnel before retrying; do not create twice.'), out);
+              if (!rows.length) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step exists but has NO lookup row, so it has no public URL', 'Move its path with update-step (url) to mint the row.'), out);
+              return ok(out);
+            }
+            case 'update-step': {
+              const after = await fresh();
+              const s = (after?.steps ?? []).find((x) => x.id === args.stepId);
+              const rows = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.stepId).map(lookupView);
+              const nameOk = args.name === undefined || s?.name === args.name;
+              const urlOk = args.url === undefined || (normPath(s?.url) === normPath(args.url) && rows.some((r) => r.path === normPath(args.url)));
+              let pageRecord = null;
+              if (pageRename?.pageId) {
+                const pr = await gw.call('GET', `/funnels/page/${encodeURIComponent(pageRename.pageId)}?locationId=${encodeURIComponent(args.locationId)}`);
+                pageRecord = { pageId: pageRename.pageId, name: pr.json?.name ?? null, matches: pr.json?.name === args.name };
+              }
+              const out = { op: 'update-step', step: s ? stepView(s, 0) : null, lookups: rows, ...(pageRename ? { pageRecord: pageRecord ?? pageRename } : {}), ...(args.url !== undefined ? { note: CACHE_NOTE } : {}) };
+              if (pageRecord && !pageRecord.matches) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step was renamed but its page record did not read back with the new name', 'Compare data.pageRecord; the builder title will show the old name.'), out);
+              if (!nameOk || !urlOk) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step did not read back as requested', 'Compare data.step / data.lookups. Do not retry blindly: the path move may be cached, not failed.'), out);
+              return ok(out);
+            }
+            case 'reorder-steps': {
+              const after = await fresh();
+              const order = [...(after?.steps ?? [])].sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0)).map((s) => s.id);
+              const out = { op: 'reorder-steps', order };
+              if (JSON.stringify(order) !== JSON.stringify(args.order)) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step order did not read back as requested', 'Compare data.order.'), out);
+              return ok(out);
+            }
+            case 'clone-step': {
+              const after = await fresh();
+              const before = new Set((funnel.steps ?? []).map((s) => s.id));
+              const added = (after?.steps ?? []).filter((s) => !before.has(s.id)).map(stepView);
+              const out = { op: 'clone-step', newSteps: added, note: 'The clone gets a new page and a SUFFIXED path (e.g. /path-468236); rename/move it with update-step.' };
+              if (added.length !== 1) return withFailureData(fail(CODES.VERIFY_FAILED, `expected exactly one new step, read back ${added.length}`, 'Re-read with get_funnel before retrying.'), out);
+              return ok(out);
+            }
+            case 'delete-step': {
+              const after = await fresh();
+              const still = (after?.steps ?? []).some((s) => s.id === args.stepId);
+              const rows = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.stepId);
+              const out = { op: 'delete-step', deleted: plan.target, stepStillPresent: still, lookupRowsLeft: rows.length };
+              if (still || rows.length) return withFailureData(fail(CODES.VERIFY_FAILED, 'delete-step answered 2xx but the step or its lookup rows remain', 'Re-read with get_funnel.'), out);
+              return ok(out);
+            }
+            case 'publish-page':
+            case 'unpublish-page': {
+              const ids = new Set(plan.body.lookups.map((l) => l.lookupId));
+              const want = new Map(plan.body.lookups.map((l) => [l.lookupId, l]));
+              const badOf = (rows) => rows.filter((r) => r.publishStatus !== want.get(r._id).publishStatus || r.type !== want.get(r._id).type);
+              // The rows lag the PUT: measured one page row still `publishStatus:null` on the first read after an
+              // unpublish that a read moments later showed applied. Re-read, bounded, before calling it failed.
+              const got = await reread(async () => (await readLookups(gw, args.locationId, fid)).rows.filter((r) => ids.has(r._id)),
+                (rows) => rows.length === ids.size && !badOf(rows).length, once);
+              const rows = got.value;
+              const bad = badOf(rows);
+              const out = { op: args.op, lookups: rows.map(lookupView), note: CACHE_NOTE };
+              if (bad.length || rows.length !== ids.size) return withFailureData(fail(CODES.VERIFY_FAILED, 'the lookup rows did not read back in the requested publish state', 'Compare data.lookups.'), out);
+              return ok(out);
+            }
+            case 'set-cookie-consent': {
+              const r = await reread(async () => (await gw.call('GET', `/funnels/funnel/cookie-consent?funnelId=${encodeURIComponent(fid)}&locationId=${encodeURIComponent(args.locationId)}`)).json ?? {},
+                (j) => cookieConsentNotApplied(j?.data ?? j, plan).length === 0, once);
+              const read = r.value?.data ?? r.value;
+              const bad = cookieConsentNotApplied(read, plan);
+              const after = await fresh();
+              const out = { op: 'set-cookie-consent', changes: plan.changes.map((c) => ({ key: c.key, from: c.from, to: c.to })), enabled: read?.isCookieEnabled ?? null, position: read?.layoutSettings?.position ?? null, funnelBannerUrl: after?.cookieConsent ?? null,
+                note: 'Cookie consent is FUNNEL-level: it applies to every page of the funnel once the pages are published (a page serves the banner with its next published version).' };
+              if (bad.length) return withFailureData(fail(CODES.VERIFY_FAILED, `the cookie-consent save answered ${plan.status} but ${bad.length} field(s) did not read back as sent`, 'Compare data.notApplied; the GET can lag.'), { ...out, notApplied: bad });
+              return ok(out);
+            }
+            case 'add-header': {
+              const r = await gw.call('GET', `/funnels/funnel/headers?locationId=${encodeURIComponent(args.locationId)}&funnelId=${encodeURIComponent(fid)}`);
+              const headers = r.json?.securityHeaders ?? [];
+              const out = { op: 'add-header', headers, note: `${EXACT_CASE_NOTE} The builder does not invalidate the cache on this save; the header can take minutes to appear on the exact path.` };
+              if (!headers.some((h) => h.key === args.header.key && h.value === args.header.value)) return withFailureData(fail(CODES.VERIFY_FAILED, 'the header did not read back', 'Re-read with get_funnel view security.'), out);
+              return ok(out);
+            }
+            case 'edit-header':
+            case 'delete-header': {
+              const r = await gw.call('GET', `/funnels/funnel/headers?locationId=${encodeURIComponent(args.locationId)}&funnelId=${encodeURIComponent(fid)}`);
+              const headers = r.json?.securityHeaders ?? [];
+              const out = { op: args.op, target: plan.target, headers, note: `${EXACT_CASE_NOTE} The builder does not invalidate the cache on this save; a change can take minutes to show on the exact path.` };
+              const okRead = args.op === 'edit-header' ? headers.some((h) => h.key === plan.target.key && h.value === plan.target.to) : !headers.some((h) => h.key === plan.target.key);
+              if (!okRead) return withFailureData(fail(CODES.VERIFY_FAILED, `the header ${args.op === 'edit-header' ? 'edit' : 'delete'} did not read back`, 'Re-read with get_funnel view security.'), out);
+              return ok(out);
+            }
+            case 'add-event':
+            case 'edit-event':
+            case 'delete-event': {
+              // A new event whose answer was lost has no id here: it is the one row that was not there before.
+              const idIn = (rows) => { if (plan.target) return plan.target.eventId; if (plan.response?._id) return plan.response._id; const added = rows.map((r) => r._id ?? r.id).filter((x) => !plan.knownIds.has(x)); return added.length === 1 ? added[0] : null; };
+              const back = await reread(async () => (await readEvents(gw, args.locationId, fid)).rows, (rows) => {
+                if (args.op === 'delete-event') return !rows.some((r) => (r._id ?? r.id) === plan.target.eventId);
+                const b = plan.body;
+                const r = rows.find((x) => (x._id ?? x.id) === idIn(rows));
+                return !!r && r.pixelId === b.pixelId && r.level === b.level && r.conversionEnabled === b.conversionEnabled && JSON.stringify([...r.events].sort()) === JSON.stringify([...b.events].sort()) && JSON.stringify(r.pageIds ?? []) === JSON.stringify(b.pageIds ?? []);
+              }, once);
+              const rows = back.value ?? [];
+              const row = rows.find((x) => (x._id ?? x.id) === idIn(rows)) ?? null;
+              const out = { op: args.op, ...(plan.target ? { target: plan.target } : {}), event: row ? { eventId: row._id ?? row.id, pixelId: row.pixelId, level: row.level, pageIds: row.pageIds, events: row.events, conversionApi: row.conversionEnabled } : null,
+                cache, note: 'The cache is invalidated the way the Events screen does it; the public page can still take a moment to show the change.' };
+              const good = args.op === 'delete-event' ? !row : !!row && back.attempts > 0;
+              const changed = args.op === 'delete-event' ? !row : (row && row.pixelId === plan.body.pixelId && JSON.stringify([...row.events].sort()) === JSON.stringify([...plan.body.events].sort()) && row.level === plan.body.level && row.conversionEnabled === plan.body.conversionEnabled);
+              if (!good || !changed) return withFailureData(fail(CODES.VERIFY_FAILED, `the event ${args.op.split('-')[0]} did not read back`, 'Re-read with get_funnel view events before retrying — do not add twice.'), out);
+              return ok(out);
+            }
+            case 'delete-funnel': {
+              const f = await gw.call('GET', `/funnels/funnel/fetch/${encodeURIComponent(fid)}?locationId=${encodeURIComponent(args.locationId)}`);
+              const gone = !f.ok && /does not exist or is deleted/i.test(String(f.json?.message ?? ''));
+              const out = { op: 'delete-funnel', deleted: plan.target, freed: { domains: plan.response?.domains ?? [], paths: plan.response?.paths ?? [] }, readBack: { fetchStatus: f.status, message: f.json?.message ?? null },
+                note: 'The edge can serve a deleted page for about a minute after this (measured ~70 s).' };
+              if (!gone) return withFailureData(fail(CODES.VERIFY_FAILED, 'delete answered 2xx but the funnel still reads back', 'Re-read with get_funnel.'), out);
+              return ok(out);
+            }
+            case 'split-test': {
+              // The lookup rows lag the step write by a moment (measured: the archived page's row was still
+              // listed on the first read after declare-winner, gone on the next), so re-read, bounded.
+              const settled = (x) => {
+                const st = (x.f?.steps ?? []).find((y) => y.id === args.stepId);
+                if (args.action === 'add-variation') return (st?.pages ?? []).includes(plan.variationPageId) && x.l.some((r) => r.typeId === plan.variationPageId);
+                return st?.split === false && !x.l.some((r) => r.typeId === plan.target.archived);
+              };
+              const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }), settled, once);
+              const s = (got.value.f?.steps ?? []).find((x) => x.id === args.stepId);
+              const rows = got.value.l;
+              if (args.action === 'add-variation') {
+                const row = rows.find((r) => r.typeId === plan.variationPageId);
+                const out = { op: 'split-test', action: 'add-variation', variationPageId: plan.variationPageId, step: s ? stepView(s, 0) : null, variationLookup: row ? lookupView(row) : null,
+                  note: 'The variation is a DRAFT copy of the control. Edit it with build_funnel_page and publish it, then start the split.' };
+                if (!(s?.pages ?? []).includes(plan.variationPageId) || !row) return withFailureData(fail(CODES.VERIFY_FAILED, 'the variation did not read back on the step with its path', 'Compare data.step / data.variationLookup.'), out);
+                return ok(out);
+              }
+              const loserRow = rows.find((r) => r.typeId === plan.target.archived);
+              const out = { op: 'split-test', action: 'declare-winner', ...plan.target, step: s ? stepView(s, 0) : null, archivedPageLookupLeft: Boolean(loserRow),
+                note: 'The losing page is archived (the step overview lists it under "Archived pages").' };
+              if (s?.split !== false || JSON.stringify(s?.pages) !== JSON.stringify([plan.target.winner]) || loserRow) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step did not read back with the winner as its only page', 'Compare data.step.'), out);
+              return ok(out);
+            }
+            case 'clone-funnel': {
+              // No id comes back: find the copy by the name proven unused before the write.
+              const got = await reread(async () => {
+                const all = await listAllDocuments(gw, args.locationId);
+                const hits = (all.rows ?? []).filter((f) => String(f.name ?? '').trim() === plan.name);
+                if (hits.length !== 1) return { hits };
+                const c = await readFunnel(gw, args.locationId, hits[0]._id ?? hits[0].id);
+                return { hits, copy: c.funnel };
+              }, (x) => x.hits.length === 1 && (x.copy?.steps ?? []).length === (funnel.steps ?? []).length, once);
+              const { hits, copy } = got.value;
+              const copyId = hits.length === 1 ? (hits[0]._id ?? hits[0].id) : null;
+              const rows = copyId ? (await readLookups(gw, args.locationId, copyId)).rows : [];
+              const out = { op: 'clone-funnel', source: { id: fid, name: funnel.name, steps: (funnel.steps ?? []).length }, copyId,
+                copy: copy ? { name: copy.name, url: copy.url, domainId: copy.domainId || null, steps: (copy.steps ?? []).map(stepView) } : null, copyLookupRows: rows.length, note: CLONE_FUNNEL_NOTE };
+              if (hits.length !== 1) return withFailureData(fail(CODES.VERIFY_FAILED, `clone answered ${w.status} but ${hits.length} documents read back with the name ${JSON.stringify(plan.name)}`, 'Do not clone again: list the location\'s documents (find_ghl_site list:true).'), out);
+              if ((copy?.steps ?? []).length !== (funnel.steps ?? []).length) return withFailureData(fail(CODES.VERIFY_FAILED, `the copy read back with ${(copy?.steps ?? []).length} step(s); the source has ${(funnel.steps ?? []).length}`, 'Re-read the copy with get_funnel before cloning again.'), out);
+              return ok(out);
+            }
+            case 'archive-page': {
+              const got = await reread(async () => ({ f: await fresh(), p: (await readFunnelPages(gw, args.locationId, fid)).pages }),
+                (x) => !(x.f?.steps ?? []).some((s) => (s.pages ?? []).includes(args.pageId)) && x.p.some((p) => p._id === args.pageId && p.deleted === true), once);
+              const s = (got.value.f?.steps ?? []).find((x) => x.id === plan.target.step.id);
+              const rec = got.value.p.find((p) => p._id === args.pageId);
+              const rows = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.pageId).map(lookupView);
+              const out = { op: 'archive-page', archived: plan.target, step: s ? stepView(s, 0) : null, pageRecord: rec ? { id: rec._id, name: rec.name, deleted: rec.deleted } : null, pageLookupRowsLeft: rows,
+                note: 'ARCHIVED, not deleted: restore-page brings it back, on a NEW path minted from the page name.' };
+              if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, 'the page did not read back as archived (off the step, deleted:true in the page list)', 'Compare data.step / data.pageRecord.'), out);
+              return ok(out);
+            }
+            case 'restore-page': {
+              const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }),
+                (x) => (x.f?.steps ?? []).some((s) => (s.pages ?? []).includes(args.pageId)) && x.l.some((r) => r.typeId === args.pageId), once);
+              const s = (got.value.f?.steps ?? []).find((x) => x.id === plan.target.step.id);
+              const row = got.value.l.find((r) => r.typeId === args.pageId);
+              const out = { op: 'restore-page', restored: plan.target, step: s ? stepView(s, 0) : null, newPath: row ? lookupView(row) : null,
+                note: 'The restored page serves on newPath (minted from the page NAME); its path from before the archive stays 404.' };
+              if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, 'the page did not read back on its step with a public path', 'Compare data.step / data.newPath.'), out);
+              return ok(out);
+            }
+            case 'import-page': {
+              const before = new Set(plan.target.step.pages);
+              const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }), (x) => {
+                const st = (x.f?.steps ?? []).find((y) => y.id === args.stepId);
+                const nu = (st?.pages ?? []).filter((p) => !before.has(p));
+                // A funnel with no domain mints no lookup rows, so there is no path to wait for.
+                return nu.length === 1 && (!funnel.domainId || x.l.some((r) => r.typeId === nu[0]));
+              }, once);
+              const s = (got.value.f?.steps ?? []).find((x) => x.id === args.stepId);
+              const added = (s?.pages ?? []).filter((p) => !before.has(p));
+              const row = added.length === 1 ? got.value.l.find((r) => r.typeId === added[0]) : null;
+              const out = { op: 'import-page', step: s ? stepView(s, 0) : null, importedPageId: added.length === 1 ? added[0] : null, fromPageId: plan.target.sourcePageId, path: row ? lookupView(row) : null,
+                note: funnel.domainId ? IMPORT_PAGE_NOTE : `${IMPORT_PAGE_NOTE} This funnel has no domain, so the page has no public path yet.` };
+              if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, `expected one new page with a public path on the target step, read back ${added.length}`, 'Re-read with get_funnel before importing again.'), out);
+              return ok(out);
+            }
+            case 'delete-store': {
+              const got = await reread(async () => await fresh(), (f2) => f2?.isStoreActive === false, once);
+              const f2 = got.value;
+              const left = (f2?.steps ?? []).map((x) => ({ id: x.id, name: x.name, type: x.type, url: x.url }));
+              const wantKept = plan.target.keeps.map((x) => x.id);
+              const out = { op: 'delete-store', removed: plan.target.removes, isStoreActive: f2?.isStoreActive ?? null, remaining: left,
+                note: 'The document was NOT deleted: its non-store steps (and any custom product page) stay, and a website store now lists under Websites, not Stores. Delete the document itself with delete-funnel.' };
+              const storeLeft = left.filter((x) => x.type === 'store');
+              const keptOk = wantKept.every((id) => left.some((x) => x.id === id));
+              if (!f2 || f2.isStoreActive !== false || storeLeft.length || !keptOk) {
+                return withFailureData(fail(CODES.VERIFY_FAILED, 'the store did not read back as removed (isStoreActive false, no store steps, every other step kept)', 'Compare data.remaining; do not send again blindly.'), out);
+              }
+              return ok(out);
+            }
+            case 'add-product-page': {
+              const sid = plan.stepId;
+              const got = await reread(async () => await fresh(), (f2) => (f2?.steps ?? []).some((x) => x.id === sid && (x.pages ?? []).length > 0), once);
+              const st = (got.value?.steps ?? []).find((x) => x.id === sid) ?? null;
+              const pageId = st?.pages?.[0] ?? plan.response?.pageDetails?._id ?? plan.response?.pageDetails?.id ?? null;
+              const pd = pageId ? (await gw.call('GET', `/funnels/builder/page/data?pageId=${encodeURIComponent(pageId)}`)).json : null;
+              const metas = [...new Set((pd?.sections ?? []).flatMap((sec) => (sec.elements ?? []).map((n) => n.meta)).filter((m) => /^store-pdp-v2-/.test(m ?? '')))];
+              const out = { op: 'add-product-page', stepId: sid, pageId, step: st ? stepView(st, 0) : null, key: st?.key ?? null, products: st?.products ?? null, pdpBlocks: metas,
+                note: 'A custom product page renders on a product route of a ROUTED store domain (measured: a store with no domain previews its product LIST instead). Edit it with build_funnel_page edit mode.' };
+              const prodOk = Array.isArray(st?.products) && plan.body.step.products.every((x) => st.products.map(String).includes(x));
+              if (!st || st.key !== 'store-custom-product-detail' || !prodOk || !pageId || !metas.length) {
+                return withFailureData(fail(CODES.VERIFY_FAILED, 'the custom product page did not read back (step with key store-custom-product-detail, the products, and a page holding store-pdp-v2 blocks)', 'Compare data.step / data.pdpBlocks; do not create it again — get_funnel view summary first.'), out);
+              }
+              return ok(out);
+            }
+            case 'add-store': {
+              const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }), () => true, once);
+              const created = storePagesOf(plan.response, got.value.f);
+              const ids = new Set(created.map((p) => p.stepId));
+              const filled = storeFilled;
+              const settled = got.value.f?.isStoreActive === true && created.length === 5 && created.every((p) => (got.value.f.steps ?? []).some((s) => s.id === p.stepId)) && created.every((p) => got.value.l.some((r) => r.typeId === p.stepId));
+              const steps = (got.value.f?.steps ?? []).filter((s) => ids.has(s.id)).map(stepView);
+              const out = { op: 'add-store', isStoreActive: got.value.f?.isStoreActive ?? null, created, filled, steps,
+                lookups: got.value.l.filter((r) => ids.has(r.typeId) || created.some((p) => p.pageId === r.typeId)).map(lookupView), notes: [BILLING_FIELDS_NOTE] };
+              if (!settled) return withFailureData(fail(CODES.VERIFY_FAILED, 'the store did not read back (isStoreActive, 5 store steps, each with a public path)', 'Compare data.steps / data.lookups; do not add the store again.'), out);
+              const empty = filled.filter((f) => !f.ok);
+              if (empty.length) return withFailureData(fail(CODES.VERIFY_FAILED, `the store was created but ${empty.length} of its pages could not be filled: ${empty.map((f) => f.key).join(', ')} — they serve a BLANK page`, 'Fill each named page with build_funnel_page (one element of that store kind); do not add the store again.'), out);
+              return ok(out);
+            }
+            case 'add-step-product': {
+              const got = await reread(async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows, () => true, once);
+              const added = got.value.filter((r) => !plan.knownIds.has(r._id));
+              const id = plan.response?._id ?? plan.response?.product?._id ?? (plan.response === null && added.length === 1 ? added[0]._id : null);
+              const row = got.value.find((r) => r._id === id);
+              const out = { op: 'add-step-product', stepProductId: id, step: plan.target.step, product: plan.target.product, price: plan.target.price,
+                readBack: row ? stepProductView(row) : null, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
+              if (!id) return withFailureData(fail(CODES.VERIFY_FAILED, `the write answered ${w.status} without a step-product id`, 'Read the step with get_funnel view step-products before adding again.'), out);
+              const same = row && String(row.product?._id ?? row.product) === plan.body.product && String(row.price?._id ?? row.price) === plan.body.price;
+              if (!same) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step product did not read back on the step with the requested product and price', 'Compare data.stepProducts; do not add again blindly.'), out);
+              return ok(out);
+            }
+            case 'edit-step-product': {
+              const got = await reread(async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows,
+                (rows) => { const r = rows.find((x) => x._id === args.stepProductId); return !!r && (r.displayText ?? '') === plan.body.displayText && (r.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(r.quantity) === JSON.stringify(plan.body.quantity) && (r.authorizeAmount ?? 0) === plan.body.authorizeAmount; }, once);
+              const row = got.value.find((x) => x._id === args.stepProductId) ?? null;
+              const out = { op: 'edit-step-product', stepProductId: args.stepProductId, target: plan.target, readBack: row ? stepProductView(row) : null, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
+              const same = row && (row.displayText ?? '') === plan.body.displayText && (row.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(row.quantity) === JSON.stringify(plan.body.quantity) && (row.authorizeAmount ?? 0) === plan.body.authorizeAmount
+                && String(row.product?._id ?? row.product) === plan.body.product && String(row.price?._id ?? row.price) === plan.body.price;
+              if (!same) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step product did not read back with the requested values (or its product / price moved)', 'Compare data.readBack with data.target.from; do not repeat blindly.'), out);
+              return ok(out);
+            }
+            case 'delete-step-product': {
+              const got = await reread(async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows,
+                (rows) => !rows.some((r) => r._id === args.stepProductId), once);
+              const out = { op: 'delete-step-product', target: plan.target, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
+              if (got.value.some((r) => r._id === args.stepProductId)) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step product still lists on the step after the delete answered', 'Read get_funnel view step-products; do not delete twice.'), out);
+              return ok(out);
+            }
+            default: return ok({ op: args.op, status: w.status });
+          }
+        };
+        const back = funnelReadBack({ gw: tracked.gw, args, check, planned, waits });
+        const refused = (write) => (write.threw ? write.failure : fromHttp(write.value.status, write.value.json));
+
+        if (splitStart) {
+          const write = await safeGatewayCall(() => gw.call(plan.method, plan.path, plan.body));
+          if (write.threw || !write.value.ok) {
+            const judged = await afterUncertainWrite({ write, readBack: { ...splitStart.readBack, ...waits() } });
+            if (judged.answer === null) return refused(write);
+            if (judged.answer !== 'saved') return splitStart.failure(judged);
+            landed = { writeAnswer: judged.writeAnswer, writeNote: judged.writeNote };
+          }
+          const result = await readBack({ ...splitStart.readBack, ...waits() });
+          if (result.answer !== 'saved') return splitStart.failure(result);
+          return ok({ op: 'split-test', action: 'start', answer: 'saved', ...(landed ?? {}), step: stepView(splitStart.step, 0), note: `${EXACT_CASE_NOTE} ${CACHE_NOTE}` });
+        }
         if (args.op === 'split-test' && args.action === 'add-variation') {
+          // Three writes: clone the control page, put the clone on the step, give it a path. Each is judged before the next is sent.
           const [clone, putPages, mkLookup] = plan.steps;
-          const c = await gw.call(clone.method, clone.path, clone.body);
-          if (!c.ok) return fromHttp(c.status, c.json);
-          const vid = c.json?.pageId;
+          const next = nextFunnelRead(args);
+          const pageIds = async () => { const r = await readFunnelPages(gw, args.locationId, args.funnelId); if (!r.res.ok) throw readFailed(r.res); return r.pages.map((p) => p._id ?? p.id); };
+          const known = await pageIds().catch(() => null);
+          const send = async (request, { what, note, readBack: options, ...text }) => {
+            const write = await safeGatewayCall(() => gw.call(request.method, request.path, request.body));
+            if (!write.threw && write.value.ok) return { json: write.value.json };
+            const judged = await afterUncertainWrite({ write, readBack: { ...options, ...waits() } });
+            const data = plan.variationPageId ? { variationPageId: plan.variationPageId, note } : {};
+            if (judged.answer === null) return { failure: plan.variationPageId ? withFailureData(refused(write), data) : refused(write) };
+            if (judged.answer !== 'saved') return { failure: withFailureData(readBackFailure(judged, { what, next, seen: note ? `${note[0].toUpperCase()}${note.slice(1)}.` : '', ...text }), { ...data, ...readBackData(judged, next) }) };
+            landed = { answer: 'saved', writeAnswer: judged.writeAnswer, writeNote: judged.writeNote };
+            return { value: judged.value };
+          };
+          const c = await send(clone, { what: 'the copy of the control page', adds: true, readBack: { before: known ? [] : undefined, read: async () => (await pageIds()).filter((id) => !known?.includes(id)), saved: (added) => Boolean(known) && added.length === 1 } });
+          if (c.failure) return c.failure;
+          const vid = c.value?.[0] ?? c.json?.pageId;
           if (!vid) return fail(CODES.VERIFY_FAILED, 'clone-control-page answered 2xx without a pageId', 'Nothing else was sent. Read the step with get_funnel: an unattached clone may exist.');
-          const p2 = await gw.call(putPages.method, putPages.path, { ...putPages.body, pages: [putPages.body.pages[0], vid] });
-          if (!p2.ok) return withFailureData(fromHttp(p2.status, p2.json), { variationPageId: vid, note: 'the clone exists but is NOT on the step' });
-          const l3 = await gw.call(mkLookup.method, mkLookup.path, { ...mkLookup.body, typeId: vid });
-          if (!l3.ok) return withFailureData(fromHttp(l3.status, l3.json), { variationPageId: vid, note: 'the variation is on the step but has no public path' });
           plan.variationPageId = vid;
+          const rest = `Do not send add-variation again: page ${vid} exists. Finish it in the builder, or archive it.`;
+          const p2 = await send({ ...putPages, body: { ...putPages.body, pages: [putPages.body.pages[0], vid] } }, { what: 'the variation on the step', note: 'the clone exists but is NOT on the step', again: rest,
+            readBack: { before: [putPages.body.pages[0]], saved: (pages) => pages.includes(vid), read: async () => { const r = await readFunnel(gw, args.locationId, args.funnelId); if (!r.res.ok) throw readFailed(r.res); return (r.funnel?.steps ?? []).find((x) => x.id === args.stepId)?.pages ?? []; } } });
+          if (p2.failure) return p2.failure;
+          const l3 = await send({ ...mkLookup, body: { ...mkLookup.body, typeId: vid } }, { what: 'the path of the variation', note: 'the variation is on the step but has no public path', again: rest,
+            readBack: { before: 0, saved: (n) => n > 0, read: async () => { const r = await readLookups(gw, args.locationId, args.funnelId); if (!r.res.ok) throw readFailed(r.res); return r.rows.filter((x) => x.typeId === vid).length; } } });
+          if (l3.failure) return l3.failure;
         } else {
-          const w = await gw.call(plan.method, plan.path, plan.body);
-          if (!w.ok) return fromHttp(w.status, w.json);
-          plan.status = w.status;
-          plan.response = w.json;
+          await back.before();
+          const write = await safeGatewayCall(() => gw.call(plan.method, plan.path, plan.body));
+          const accepted = !write.threw && write.value.ok;
+          w.status = write.value?.status ?? 'no answer';
+          plan.response = accepted ? write.value.json : null;
+          if (!accepted) {
+            const judged = await back.settle(write);
+            if (judged.refused) return refused(write);
+            if (judged.failure) return judged.failure;
+            landed = judged.landed;
+            if (args.op === 'add-store') plan.response = { createdPages: judged.ok.data.created };
+          }
           if (args.op === 'update-step' && args.name !== undefined) {
+            // update-step renames the step's PAGE record too, as the UI does (POST funnel-page/{pageId} {name}), so the
+            // builder title and page list never drift from the step. Only for a single-page step: which page the UI
+            // renames on a split step is unmeasured, so those are left alone and named in the result.
             const s0 = (funnel.steps ?? []).find((x) => x.id === args.stepId);
             if ((s0?.pages ?? []).length === 1) {
-              const r = await gw.call('POST', `/funnels/funnel/funnel-page/${encodeURIComponent(s0.pages[0])}`, { name: args.name });
-              pageRename = { pageId: s0.pages[0], status: r.status, ok: r.ok };
+              const r = await safeGatewayCall(() => gw.call('POST', `/funnels/funnel/funnel-page/${encodeURIComponent(s0.pages[0])}`, { name: args.name }));
+              markJudged(r);          // by the name of the page record, in the check
+              pageRename = { pageId: s0.pages[0], status: r.value?.status ?? 'no answer', ok: r.value?.ok === true };
             } else pageRename = { skipped: `the step has ${(s0?.pages ?? []).length} pages; the page record name was left as is` };
           }
-        }
-        const w = { status: plan.status };
-
-        // ── read back on SEPARATE requests, per op ──
-        const fresh = async () => (await readFunnel(gw, args.locationId, args.funnelId)).funnel;
-        const fid = args.funnelId;
-        switch (args.op) {
-          case 'settings': {
-            const after = await fresh();
-            const diff = settingsDiff(requested, after);
-            const notApplied = diff.filter((d) => !d.applied);
-            const side = settingsSideEffects(requested, funnel, after, plan.body);
-            const notes = [];
-            if (side.materialised.length) notes.push(`The save stored default(s) the document never had: ${side.materialised.map((m) => `${m.key}=${JSON.stringify(m.readBack)}`).join(', ')} — the values the Settings page itself sends.`);
-            if (plan.body.stopAllSplitTestsAndReset) notes.push('The domain change stopped every split test on this funnel and deleted their variation steps and stats, as confirmed with resetSplitTests.');
-            if ('funnelPath' in requested) notes.push(`funnelPath is the funnel ROOT lookup row: it moved in place and the old path now 404s. ${CACHE_NOTE}`);
-            if ('headTrackingCode' in requested || 'bodyTrackingCode' in requested) notes.push('Tracking code renders on every page of the funnel: head code in <head>, body code at the end of <body>.');
-            const out = { op: 'settings', status: w.status, readBack: diff, ...(side.changed.length ? { unrequestedChanges: side.changed } : {}), ...(notes.length ? { notes } : {}) };
-            if (notApplied.length) return withFailureData(fail(CODES.VERIFY_FAILED, `update-settings answered ${w.status} but ${notApplied.length} field(s) did not read back as requested`, 'Compare data.readBack; the server may normalise a value.'), out);
-            if (side.changed.length) return withFailureData(fail(CODES.VERIFY_FAILED, `update-settings also changed ${side.changed.length} field(s) the call did not name: ${side.changed.map((c) => c.key).join(', ')}`, 'Compare data.unrequestedChanges; set them back with another settings op if unwanted.'), out);
-            return ok(out);
-          }
-          case 'create-step': {
-            const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }),
-              (x) => (x.f?.steps ?? []).some((s) => s.id === plan.stepId), deps.rereadOptions ?? {});
-            const s = (got.value.f?.steps ?? []).find((x) => x.id === plan.stepId);
-            const rows = got.value.l.filter((r) => r.typeId === plan.stepId || (s?.pages ?? []).includes(r.typeId)).map(lookupView);
-            const out = { op: 'create-step', stepId: plan.stepId, step: s ? stepView(s, 0) : null, lookups: rows };
-            if (!s) return withFailureData(fail(CODES.VERIFY_FAILED, 'create-step answered 2xx but the step did not read back', 'Re-read with get_funnel before retrying; do not create twice.'), out);
-            if (!rows.length) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step exists but has NO lookup row, so it has no public URL', 'Move its path with update-step (url) to mint the row.'), out);
-            return ok(out);
-          }
-          case 'update-step': {
-            const after = await fresh();
-            const s = (after?.steps ?? []).find((x) => x.id === args.stepId);
-            const rows = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.stepId).map(lookupView);
-            const nameOk = args.name === undefined || s?.name === args.name;
-            const urlOk = args.url === undefined || (normPath(s?.url) === normPath(args.url) && rows.some((r) => r.path === normPath(args.url)));
-            let pageRecord = null;
-            if (pageRename?.pageId) {
-              const pr = await gw.call('GET', `/funnels/page/${encodeURIComponent(pageRename.pageId)}?locationId=${encodeURIComponent(args.locationId)}`);
-              pageRecord = { pageId: pageRename.pageId, name: pr.json?.name ?? null, matches: pr.json?.name === args.name };
-            }
-            const out = { op: 'update-step', step: s ? stepView(s, 0) : null, lookups: rows, ...(pageRename ? { pageRecord: pageRecord ?? pageRename } : {}), ...(args.url !== undefined ? { note: CACHE_NOTE } : {}) };
-            if (pageRecord && !pageRecord.matches) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step was renamed but its page record did not read back with the new name', 'Compare data.pageRecord; the builder title will show the old name.'), out);
-            if (!nameOk || !urlOk) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step did not read back as requested', 'Compare data.step / data.lookups. Do not retry blindly: the path move may be cached, not failed.'), out);
-            return ok(out);
-          }
-          case 'reorder-steps': {
-            const after = await fresh();
-            const order = [...(after?.steps ?? [])].sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0)).map((s) => s.id);
-            const out = { op: 'reorder-steps', order };
-            if (JSON.stringify(order) !== JSON.stringify(args.order)) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step order did not read back as requested', 'Compare data.order.'), out);
-            return ok(out);
-          }
-          case 'clone-step': {
-            const after = await fresh();
-            const before = new Set((funnel.steps ?? []).map((s) => s.id));
-            const added = (after?.steps ?? []).filter((s) => !before.has(s.id)).map(stepView);
-            const out = { op: 'clone-step', newSteps: added, note: 'The clone gets a new page and a SUFFIXED path (e.g. /path-468236); rename/move it with update-step.' };
-            if (added.length !== 1) return withFailureData(fail(CODES.VERIFY_FAILED, `expected exactly one new step, read back ${added.length}`, 'Re-read with get_funnel before retrying.'), out);
-            return ok(out);
-          }
-          case 'delete-step': {
-            const after = await fresh();
-            const still = (after?.steps ?? []).some((s) => s.id === args.stepId);
-            const rows = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.stepId);
-            const out = { op: 'delete-step', deleted: plan.target, stepStillPresent: still, lookupRowsLeft: rows.length };
-            if (still || rows.length) return withFailureData(fail(CODES.VERIFY_FAILED, 'delete-step answered 2xx but the step or its lookup rows remain', 'Re-read with get_funnel.'), out);
-            return ok(out);
-          }
-          case 'publish-page':
-          case 'unpublish-page': {
-            const ids = new Set(plan.body.lookups.map((l) => l.lookupId));
-            const want = new Map(plan.body.lookups.map((l) => [l.lookupId, l]));
-            const badOf = (rows) => rows.filter((r) => r.publishStatus !== want.get(r._id).publishStatus || r.type !== want.get(r._id).type);
-            // The rows lag the PUT: measured one page row still `publishStatus:null` on the first read after an
-            // unpublish that a read moments later showed applied. Re-read, bounded, before calling it failed.
-            const got = await reread(async () => (await readLookups(gw, args.locationId, fid)).rows.filter((r) => ids.has(r._id)),
-              (rows) => rows.length === ids.size && !badOf(rows).length, deps.rereadOptions ?? {});
-            const rows = got.value;
-            const bad = badOf(rows);
-            const out = { op: args.op, lookups: rows.map(lookupView), note: CACHE_NOTE };
-            if (bad.length || rows.length !== ids.size) return withFailureData(fail(CODES.VERIFY_FAILED, 'the lookup rows did not read back in the requested publish state', 'Compare data.lookups.'), out);
-            return ok(out);
-          }
-          case 'set-cookie-consent': {
-            const r = await reread(async () => (await gw.call('GET', `/funnels/funnel/cookie-consent?funnelId=${encodeURIComponent(fid)}&locationId=${encodeURIComponent(args.locationId)}`)).json ?? {},
-              (j) => cookieConsentNotApplied(j?.data ?? j, plan).length === 0, deps.rereadOptions ?? {});
-            const read = r.value?.data ?? r.value;
-            const bad = cookieConsentNotApplied(read, plan);
-            const after = await fresh();
-            const out = { op: 'set-cookie-consent', changes: plan.changes.map((c) => ({ key: c.key, from: c.from, to: c.to })), enabled: read?.isCookieEnabled ?? null, position: read?.layoutSettings?.position ?? null, funnelBannerUrl: after?.cookieConsent ?? null,
-              note: 'Cookie consent is FUNNEL-level: it applies to every page of the funnel once the pages are published (a page serves the banner with its next published version).' };
-            if (bad.length) return withFailureData(fail(CODES.VERIFY_FAILED, `the cookie-consent save answered ${plan.status} but ${bad.length} field(s) did not read back as sent`, 'Compare data.notApplied; the GET can lag.'), { ...out, notApplied: bad });
-            return ok(out);
-          }
-          case 'add-header': {
-            const r = await gw.call('GET', `/funnels/funnel/headers?locationId=${encodeURIComponent(args.locationId)}&funnelId=${encodeURIComponent(fid)}`);
-            const headers = r.json?.securityHeaders ?? [];
-            const out = { op: 'add-header', headers, note: `${EXACT_CASE_NOTE} The builder does not invalidate the cache on this save; the header can take minutes to appear on the exact path.` };
-            if (!headers.some((h) => h.key === args.header.key && h.value === args.header.value)) return withFailureData(fail(CODES.VERIFY_FAILED, 'the header did not read back', 'Re-read with get_funnel view security.'), out);
-            return ok(out);
-          }
-          case 'edit-header':
-          case 'delete-header': {
-            const r = await gw.call('GET', `/funnels/funnel/headers?locationId=${encodeURIComponent(args.locationId)}&funnelId=${encodeURIComponent(fid)}`);
-            const headers = r.json?.securityHeaders ?? [];
-            const out = { op: args.op, target: plan.target, headers, note: `${EXACT_CASE_NOTE} The builder does not invalidate the cache on this save; a change can take minutes to show on the exact path.` };
-            const okRead = args.op === 'edit-header' ? headers.some((h) => h.key === plan.target.key && h.value === plan.target.to) : !headers.some((h) => h.key === plan.target.key);
-            if (!okRead) return withFailureData(fail(CODES.VERIFY_FAILED, `the header ${args.op === 'edit-header' ? 'edit' : 'delete'} did not read back`, 'Re-read with get_funnel view security.'), out);
-            return ok(out);
-          }
-          case 'add-event':
-          case 'edit-event':
-          case 'delete-event': {
-            // The Events screen calls POST /funnels/domain/invalidate-cache {event:"funnel_settings", domains, locationId} right after a save (wave1 capture);
-            // without it the public page kept serving the old pixel for 5+ minutes (measured 2026-09-30, wave38).
-            let cache = { called: false };
+          if (['add-event', 'edit-event', 'delete-event'].includes(args.op)) {
             if (funnel.domainId) {
-              const dl = await gw.call('GET', `/funnels/domain/?locationId=${encodeURIComponent(args.locationId)}`);
+              const dl = (await safeGatewayCall(() => gw.call('GET', `/funnels/domain/?locationId=${encodeURIComponent(args.locationId)}`))).value ?? {};
               const dom = (dl.json?.domains ?? dl.json?.data ?? []).find((x) => (x.id ?? x._id) === funnel.domainId);
-              if (dom?.url) { const ic = await gw.call('POST', '/funnels/domain/invalidate-cache', { event: 'funnel_settings', domains: [dom.url], locationId: args.locationId }); cache = { called: true, domain: dom.url, status: ic.status, ok: ic.ok }; }
+              if (dom?.url) { const ic = (await safeGatewayCall(() => gw.call('POST', '/funnels/domain/invalidate-cache', { event: 'funnel_settings', domains: [dom.url], locationId: args.locationId }))).value; cache = { called: true, domain: dom.url, status: ic?.status ?? 'no answer', ok: ic?.ok === true }; }
             }
-            const back = await reread(async () => (await readEvents(gw, args.locationId, fid)).rows, (rows) => {
-              if (args.op === 'delete-event') return !rows.some((r) => (r._id ?? r.id) === plan.target.eventId);
-              const b = plan.body;
-              const id = args.op === 'edit-event' ? plan.target.eventId : plan.response?._id;
-              const r = rows.find((x) => (x._id ?? x.id) === id);
-              return !!r && r.pixelId === b.pixelId && r.level === b.level && r.conversionEnabled === b.conversionEnabled && JSON.stringify([...r.events].sort()) === JSON.stringify([...b.events].sort()) && JSON.stringify(r.pageIds ?? []) === JSON.stringify(b.pageIds ?? []);
-            }, deps.rereadOptions ?? {});
-            const rows = back.value ?? [];
-            const id = args.op === 'add-event' ? plan.response?._id : plan.target.eventId;
-            const row = rows.find((x) => (x._id ?? x.id) === id) ?? null;
-            const out = { op: args.op, ...(plan.target ? { target: plan.target } : {}), event: row ? { eventId: row._id ?? row.id, pixelId: row.pixelId, level: row.level, pageIds: row.pageIds, events: row.events, conversionApi: row.conversionEnabled } : null,
-              cache, note: 'The cache is invalidated the way the Events screen does it; the public page can still take a moment to show the change.' };
-            const good = args.op === 'delete-event' ? !row : !!row && back.attempts > 0;
-            const changed = args.op === 'delete-event' ? !row : (row && row.pixelId === plan.body.pixelId && JSON.stringify([...row.events].sort()) === JSON.stringify([...plan.body.events].sort()) && row.level === plan.body.level && row.conversionEnabled === plan.body.conversionEnabled);
-            if (!good || !changed) return withFailureData(fail(CODES.VERIFY_FAILED, `the event ${args.op.split('-')[0]} did not read back`, 'Re-read with get_funnel view events before retrying — do not add twice.'), out);
-            return ok(out);
           }
-          case 'delete-funnel': {
-            const f = await gw.call('GET', `/funnels/funnel/fetch/${encodeURIComponent(fid)}?locationId=${encodeURIComponent(args.locationId)}`);
-            const gone = !f.ok && /does not exist or is deleted/i.test(String(f.json?.message ?? ''));
-            const out = { op: 'delete-funnel', deleted: plan.target, freed: { domains: plan.response?.domains ?? [], paths: plan.response?.paths ?? [] }, readBack: { fetchStatus: f.status, message: f.json?.message ?? null },
-              note: 'The edge can serve a deleted page for about a minute after this (measured ~70 s).' };
-            if (!gone) return withFailureData(fail(CODES.VERIFY_FAILED, 'delete answered 2xx but the funnel still reads back', 'Re-read with get_funnel.'), out);
-            return ok(out);
-          }
-          case 'split-test': {
-            // The lookup rows lag the step write by a moment (measured: the archived page's row was still
-            // listed on the first read after declare-winner, gone on the next), so re-read, bounded.
-            const settled = (x) => {
-              const st = (x.f?.steps ?? []).find((y) => y.id === args.stepId);
-              if (args.action === 'add-variation') return (st?.pages ?? []).includes(plan.variationPageId) && x.l.some((r) => r.typeId === plan.variationPageId);
-              if (args.action === 'start') return st?.split === true;
-              return st?.split === false && !x.l.some((r) => r.typeId === plan.target.archived);
-            };
-            const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }), settled, deps.rereadOptions ?? {});
-            const s = (got.value.f?.steps ?? []).find((x) => x.id === args.stepId);
-            const rows = got.value.l;
-            if (args.action === 'add-variation') {
-              const row = rows.find((r) => r.typeId === plan.variationPageId);
-              const out = { op: 'split-test', action: 'add-variation', variationPageId: plan.variationPageId, step: s ? stepView(s, 0) : null, variationLookup: row ? lookupView(row) : null,
-                note: 'The variation is a DRAFT copy of the control. Edit it with build_funnel_page and publish it, then start the split.' };
-              if (!(s?.pages ?? []).includes(plan.variationPageId) || !row) return withFailureData(fail(CODES.VERIFY_FAILED, 'the variation did not read back on the step with its path', 'Compare data.step / data.variationLookup.'), out);
-              return ok(out);
-            }
-            if (args.action === 'start') {
-              const out = { op: 'split-test', action: 'start', step: s ? stepView(s, 0) : null, note: `${EXACT_CASE_NOTE} ${CACHE_NOTE}` };
-              if (s?.split !== true || (s.controlTraffic ?? s.control_traffic) !== (args.controlTraffic ?? 50)) return withFailureData(fail(CODES.VERIFY_FAILED, 'the split did not read back as started with the requested traffic', 'Compare data.step.'), out);
-              return ok(out);
-            }
-            const loserRow = rows.find((r) => r.typeId === plan.target.archived);
-            const out = { op: 'split-test', action: 'declare-winner', ...plan.target, step: s ? stepView(s, 0) : null, archivedPageLookupLeft: Boolean(loserRow),
-              note: 'The losing page is archived (the step overview lists it under "Archived pages").' };
-            if (s?.split !== false || JSON.stringify(s?.pages) !== JSON.stringify([plan.target.winner]) || loserRow) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step did not read back with the winner as its only page', 'Compare data.step.'), out);
-            return ok(out);
-          }
-          case 'clone-funnel': {
-            // No id comes back: find the copy by the name proven unused before the write.
-            const got = await reread(async () => {
-              const all = await listAllDocuments(gw, args.locationId);
-              const hits = (all.rows ?? []).filter((f) => String(f.name ?? '').trim() === plan.name);
-              if (hits.length !== 1) return { hits };
-              const c = await readFunnel(gw, args.locationId, hits[0]._id ?? hits[0].id);
-              return { hits, copy: c.funnel };
-            }, (x) => x.hits.length === 1 && (x.copy?.steps ?? []).length === (funnel.steps ?? []).length, deps.rereadOptions ?? {});
-            const { hits, copy } = got.value;
-            const copyId = hits.length === 1 ? (hits[0]._id ?? hits[0].id) : null;
-            const rows = copyId ? (await readLookups(gw, args.locationId, copyId)).rows : [];
-            const out = { op: 'clone-funnel', source: { id: fid, name: funnel.name, steps: (funnel.steps ?? []).length }, copyId,
-              copy: copy ? { name: copy.name, url: copy.url, domainId: copy.domainId || null, steps: (copy.steps ?? []).map(stepView) } : null, copyLookupRows: rows.length, note: CLONE_FUNNEL_NOTE };
-            if (hits.length !== 1) return withFailureData(fail(CODES.VERIFY_FAILED, `clone answered ${w.status} but ${hits.length} documents read back with the name ${JSON.stringify(plan.name)}`, 'Do not clone again: list the location\'s documents (find_ghl_site list:true).'), out);
-            if ((copy?.steps ?? []).length !== (funnel.steps ?? []).length) return withFailureData(fail(CODES.VERIFY_FAILED, `the copy read back with ${(copy?.steps ?? []).length} step(s); the source has ${(funnel.steps ?? []).length}`, 'Re-read the copy with get_funnel before cloning again.'), out);
-            return ok(out);
-          }
-          case 'archive-page': {
-            const got = await reread(async () => ({ f: await fresh(), p: (await readFunnelPages(gw, args.locationId, fid)).pages }),
-              (x) => !(x.f?.steps ?? []).some((s) => (s.pages ?? []).includes(args.pageId)) && x.p.some((p) => p._id === args.pageId && p.deleted === true), deps.rereadOptions ?? {});
-            const s = (got.value.f?.steps ?? []).find((x) => x.id === plan.target.step.id);
-            const rec = got.value.p.find((p) => p._id === args.pageId);
-            const rows = (await readLookups(gw, args.locationId, fid)).rows.filter((r) => r.typeId === args.pageId).map(lookupView);
-            const out = { op: 'archive-page', archived: plan.target, step: s ? stepView(s, 0) : null, pageRecord: rec ? { id: rec._id, name: rec.name, deleted: rec.deleted } : null, pageLookupRowsLeft: rows,
-              note: 'ARCHIVED, not deleted: restore-page brings it back, on a NEW path minted from the page name.' };
-            if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, 'the page did not read back as archived (off the step, deleted:true in the page list)', 'Compare data.step / data.pageRecord.'), out);
-            return ok(out);
-          }
-          case 'restore-page': {
-            const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }),
-              (x) => (x.f?.steps ?? []).some((s) => (s.pages ?? []).includes(args.pageId)) && x.l.some((r) => r.typeId === args.pageId), deps.rereadOptions ?? {});
-            const s = (got.value.f?.steps ?? []).find((x) => x.id === plan.target.step.id);
-            const row = got.value.l.find((r) => r.typeId === args.pageId);
-            const out = { op: 'restore-page', restored: plan.target, step: s ? stepView(s, 0) : null, newPath: row ? lookupView(row) : null,
-              note: 'The restored page serves on newPath (minted from the page NAME); its path from before the archive stays 404.' };
-            if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, 'the page did not read back on its step with a public path', 'Compare data.step / data.newPath.'), out);
-            return ok(out);
-          }
-          case 'import-page': {
-            const before = new Set(plan.target.step.pages);
-            const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }), (x) => {
-              const st = (x.f?.steps ?? []).find((y) => y.id === args.stepId);
-              const nu = (st?.pages ?? []).filter((p) => !before.has(p));
-              // A funnel with no domain mints no lookup rows, so there is no path to wait for.
-              return nu.length === 1 && (!funnel.domainId || x.l.some((r) => r.typeId === nu[0]));
-            }, deps.rereadOptions ?? {});
-            const s = (got.value.f?.steps ?? []).find((x) => x.id === args.stepId);
-            const added = (s?.pages ?? []).filter((p) => !before.has(p));
-            const row = added.length === 1 ? got.value.l.find((r) => r.typeId === added[0]) : null;
-            const out = { op: 'import-page', step: s ? stepView(s, 0) : null, importedPageId: added.length === 1 ? added[0] : null, fromPageId: plan.target.sourcePageId, path: row ? lookupView(row) : null,
-              note: funnel.domainId ? IMPORT_PAGE_NOTE : `${IMPORT_PAGE_NOTE} This funnel has no domain, so the page has no public path yet.` };
-            if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, `expected one new page with a public path on the target step, read back ${added.length}`, 'Re-read with get_funnel before importing again.'), out);
-            return ok(out);
-          }
-          case 'delete-store': {
-            const got = await reread(async () => await fresh(), (f2) => f2?.isStoreActive === false, deps.rereadOptions ?? {});
-            const f2 = got.value;
-            const left = (f2?.steps ?? []).map((x) => ({ id: x.id, name: x.name, type: x.type, url: x.url }));
-            const wantKept = plan.target.keeps.map((x) => x.id);
-            const out = { op: 'delete-store', removed: plan.target.removes, isStoreActive: f2?.isStoreActive ?? null, remaining: left,
-              note: 'The document was NOT deleted: its non-store steps (and any custom product page) stay, and a website store now lists under Websites, not Stores. Delete the document itself with delete-funnel.' };
-            const storeLeft = left.filter((x) => x.type === 'store');
-            const keptOk = wantKept.every((id) => left.some((x) => x.id === id));
-            if (!f2 || f2.isStoreActive !== false || storeLeft.length || !keptOk) {
-              return withFailureData(fail(CODES.VERIFY_FAILED, 'the store did not read back as removed (isStoreActive false, no store steps, every other step kept)', 'Compare data.remaining; do not send again blindly.'), out);
-            }
-            return ok(out);
-          }
-          case 'add-product-page': {
-            const sid = plan.stepId;
-            const got = await reread(async () => await fresh(), (f2) => (f2?.steps ?? []).some((x) => x.id === sid && (x.pages ?? []).length > 0), deps.rereadOptions ?? {});
-            const st = (got.value?.steps ?? []).find((x) => x.id === sid) ?? null;
-            const pageId = st?.pages?.[0] ?? plan.response?.pageDetails?._id ?? plan.response?.pageDetails?.id ?? null;
-            const pd = pageId ? (await gw.call('GET', `/funnels/builder/page/data?pageId=${encodeURIComponent(pageId)}`)).json : null;
-            const metas = [...new Set((pd?.sections ?? []).flatMap((sec) => (sec.elements ?? []).map((n) => n.meta)).filter((m) => /^store-pdp-v2-/.test(m ?? '')))];
-            const out = { op: 'add-product-page', stepId: sid, pageId, step: st ? stepView(st, 0) : null, key: st?.key ?? null, products: st?.products ?? null, pdpBlocks: metas,
-              note: 'A custom product page renders on a product route of a ROUTED store domain (measured: a store with no domain previews its product LIST instead). Edit it with build_funnel_page edit mode.' };
-            const prodOk = Array.isArray(st?.products) && plan.body.step.products.every((x) => st.products.map(String).includes(x));
-            if (!st || st.key !== 'store-custom-product-detail' || !prodOk || !pageId || !metas.length) {
-              return withFailureData(fail(CODES.VERIFY_FAILED, 'the custom product page did not read back (step with key store-custom-product-detail, the products, and a page holding store-pdp-v2 blocks)', 'Compare data.step / data.pdpBlocks; do not create it again — get_funnel view summary first.'), out);
-            }
-            return ok(out);
-          }
-          case 'add-store': {
-            const created = (plan.response?.createdPages ?? []).map((p) => ({ key: p.key, name: p.name, stepId: p.stepId, pageId: p.pageId }));
-            const ids = new Set(created.map((p) => p.stepId));
+          if (args.op === 'add-store') {
             // create-in-funnel makes the 5 pages EMPTY (0 sections, no page data — measured: each public path then
             // answered 200 with a blank page). In the UI the builder fills them on its next saves. Fill each with its
             // store element through build_funnel_page's own compose path, so the store is never left blank.
             const bfp = TOOLS.find((t) => t.name === 'build_funnel_page');
-            const filled = [];
-            for (const p of created) {
-              const r = await bfp.handler({ locationId: args.locationId, funnelId: fid, stepId: p.stepId, pageId: p.pageId,
+            for (const p of storePagesOf(plan.response)) {
+              const r = await bfp.handler({ locationId: args.locationId, funnelId: args.funnelId, stepId: p.stepId, pageId: p.pageId,
                 sections: [{ columns: [{ elements: [{ meta: p.key }] }] }], confirm: true }, deps);
-              filled.push({ key: p.key, pageId: p.pageId, ok: r.ok === true, ...(r.ok ? { sections: r.data?.readBack?.sections ?? null } : { code: r.code, detail: r.detail ?? null }) });
+              storeFilled.push({ key: p.key, pageId: p.pageId, ok: r.ok === true, ...(r.ok ? { sections: r.data?.readBack?.sections ?? null } : { code: r.code, detail: r.detail ?? null }) });
             }
-            const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }),
-              (x) => x.f?.isStoreActive === true && created.length === 5 && created.every((p) => (x.f.steps ?? []).some((s) => s.id === p.stepId)) && created.every((p) => x.l.some((r) => r.typeId === p.stepId)), deps.rereadOptions ?? {});
-            const steps = (got.value.f?.steps ?? []).filter((s) => ids.has(s.id)).map(stepView);
-            const out = { op: 'add-store', isStoreActive: got.value.f?.isStoreActive ?? null, created, filled, steps,
-              lookups: got.value.l.filter((r) => ids.has(r.typeId) || created.some((p) => p.pageId === r.typeId)).map(lookupView), notes: [BILLING_FIELDS_NOTE] };
-            if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, 'the store did not read back (isStoreActive, 5 store steps, each with a public path)', 'Compare data.steps / data.lookups; do not add the store again.'), out);
-            const empty = filled.filter((f) => !f.ok);
-            if (empty.length) return withFailureData(fail(CODES.VERIFY_FAILED, `the store was created but ${empty.length} of its pages could not be filled: ${empty.map((f) => f.key).join(', ')} — they serve a BLANK page`, 'Fill each named page with build_funnel_page (one element of that store kind); do not add the store again.'), out);
-            return ok(out);
           }
-          case 'add-step-product': {
-            const id = plan.response?._id ?? plan.response?.product?._id ?? null;
-            const got = await reread(async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows,
-              (rows) => rows.some((r) => r._id === id), deps.rereadOptions ?? {});
-            const row = got.value.find((r) => r._id === id);
-            const out = { op: 'add-step-product', stepProductId: id, step: plan.target.step, product: plan.target.product, price: plan.target.price,
-              readBack: row ? stepProductView(row) : null, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
-            if (!id) return withFailureData(fail(CODES.VERIFY_FAILED, `the write answered ${w.status} without a step-product id`, 'Read the step with get_funnel view step-products before adding again.'), out);
-            const same = row && String(row.product?._id ?? row.product) === plan.body.product && String(row.price?._id ?? row.price) === plan.body.price;
-            if (!same) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step product did not read back on the step with the requested product and price', 'Compare data.stepProducts; do not add again blindly.'), out);
-            return ok(out);
-          }
-          case 'edit-step-product': {
-            const got = await reread(async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows,
-              (rows) => { const r = rows.find((x) => x._id === args.stepProductId); return !!r && (r.displayText ?? '') === plan.body.displayText && (r.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(r.quantity) === JSON.stringify(plan.body.quantity) && (r.authorizeAmount ?? 0) === plan.body.authorizeAmount; }, deps.rereadOptions ?? {});
-            const row = got.value.find((x) => x._id === args.stepProductId) ?? null;
-            const out = { op: 'edit-step-product', stepProductId: args.stepProductId, target: plan.target, readBack: row ? stepProductView(row) : null, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
-            const same = row && (row.displayText ?? '') === plan.body.displayText && (row.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(row.quantity) === JSON.stringify(plan.body.quantity) && (row.authorizeAmount ?? 0) === plan.body.authorizeAmount
-              && String(row.product?._id ?? row.product) === plan.body.product && String(row.price?._id ?? row.price) === plan.body.price;
-            if (!same) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step product did not read back with the requested values (or its product / price moved)', 'Compare data.readBack with data.target.from; do not repeat blindly.'), out);
-            return ok(out);
-          }
-          case 'delete-step-product': {
-            const got = await reread(async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows,
-              (rows) => !rows.some((r) => r._id === args.stepProductId), deps.rereadOptions ?? {});
-            const out = { op: 'delete-step-product', target: plan.target, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
-            if (got.value.some((r) => r._id === args.stepProductId)) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step product still lists on the step after the delete answered', 'Read get_funnel view step-products; do not delete twice.'), out);
-            return ok(out);
-          }
-          default: return ok({ op: args.op, status: w.status });
         }
+
+        const done = await back.settle();
+        if (done.failure) return done.failure;
+        return landed ? { ...done.ok, data: { ...done.ok.data, ...landed } } : done.ok;
       }, args, { sentWrite: () => tracked?.sent() ?? false });
     },
   },
@@ -15599,7 +15715,7 @@ export const TOOLS = [
   ...makeMarketplaceTools({ describe, schema, guard }),
   ...makePaymentsTools({ describe, schema, guard }),
   ...makeConversationTools({ describe, schema, guard }),
-];
+].map((tool) => honestWriteTool(tool, WRITE_RULES, { isRead: isCataloguedRead }));
 
 export function registerTools(server, deps, tools = TOOLS) {
   for (const t of tools) {

@@ -103,7 +103,7 @@ function fixture({ configs = [], triggers = [], mode = 'off', numbers = [NUM], c
   return {
     db, calls,
     writes: () => calls.filter((c) => c.method !== 'GET'),
-    deps: { state: { tokenFile: '/fixture/token.txt', allowedLocations: new Set([L]) }, makeGw: ({ rail }) => gw(rail ?? 'workflow') },
+    deps: { state: { tokenFile: '/fixture/token.txt', allowedLocations: new Set([L]) }, makeGw: ({ rail }) => gw(rail ?? 'workflow'), rereadOptions: { sleep: async () => {} } },
   };
 }
 const run = (f, extra) => tool.handler({ locationId: L, agentId: A, ...extra }, f.deps);
@@ -396,7 +396,8 @@ test('M4: a mid-sequence failure re-reads and reports armedAfter/arms in partial
   assert.equal(pp.armedAfter, true, JSON.stringify(pp));
   assert.deepEqual(pp.arms.triggers, ['contact_tag']);
   assert.equal(pp.arms.campaignEligible, true);
-  assert.match(out.detail + out.remediation, /armed/i);
+  assert.match(out.remediation, /The agent IS ARMED now/);
+  assert.equal(out.data.answer, 'not-saved', 'the list shows no new trigger');
 });
 
 test('M4: when the failure read-back itself cannot be read, armedAfter is null (unknown), never omitted', async () => {

@@ -206,3 +206,12 @@ test('compose: product-page blocks need a pdp section AND a product-detail step 
   const bad = await run('build_funnel_page', { stepId: 'SP', pageId: 'PP', sections: pdpSection({ pdp: { products: 'PR1' } }) }, d);
   assert.match(bad.message ?? bad.detail ?? '', /section pdp must be/);
 });
+
+test('add-store: 503 to the create, but the store is there → its pages are found, filled, and the create is sent once', async () => {
+  const d = fakeDeps(); const { call } = d.makeGw();
+  const makeGw = () => ({ uid: 'U1', call: async (m, p, b) => { const r = await call(m, p, b); return p === '/funnels/store/create-in-funnel' ? { ok: false, status: 503, json: {} } : r; } });
+  const r = await run('edit_funnel', { op: 'add-store', confirm: true }, { ...d, makeGw });
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 700)); assert.equal(r.data.answer, 'saved'); assert.equal(r.data.writeAnswer, 503);
+  assert.deepEqual(r.data.filled.map((f) => [f.key, f.ok]), ['store-product-list', 'store-product-detail', 'store-cart', 'store-checkout', 'store-thank-you'].map((k) => [k, true]));
+  assert.equal(d.calls.filter((c) => c.path === '/funnels/store/create-in-funnel').length, 1);
+});

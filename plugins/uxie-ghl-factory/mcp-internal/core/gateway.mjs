@@ -4,6 +4,7 @@
 // so engines drop in with no adapter.
 import { readCredentials, requireAiCredentials } from './auth.mjs';
 import { CODES } from './errors.mjs';
+import { readBack } from './read-back.mjs';
 
 export const BASE = 'https://backend.leadconnectorhq.com';
 const IFRAME = 'https://client-app-automation-workflows.leadconnectorhq.com';
@@ -456,20 +457,19 @@ export function makeGateway({ tokenFile, loc, rail = 'jwt', fetchImpl = fetch, s
   // reported `verified: false` on writes that had in fact applied, and callers learned to ignore
   // the flag. Sleeps BEFORE each retry, never before the first attempt; a thrown predicate counts
   // as a miss and is recorded rather than escaping.
+  // An adapter over core/read-back.mjs: any hit is the proof, whatever it holds.
   const readBackUntil = async (fn, { pollMs = 1500, maxPolls = 8, sleepImpl: sleepOverride } = {}) => {
-    const nap = sleepOverride ?? sleepImpl;
     let last = null;
-    for (let attempt = 1; attempt <= maxPolls; attempt++) {
-      if (attempt > 1) await nap(pollMs);
-      try {
-        const hit = await fn(attempt);
-        if (hit !== null && hit !== undefined && hit !== false) return { hit, attempts: attempt, last: hit };
-        last = hit ?? null;
-      } catch (error) {
-        last = { error: String(error?.message ?? error) };
-      }
-    }
-    return { hit: null, attempts: maxPolls, last };
+    const r = await readBack({
+      read: async (attempt) => {
+        if (attempt > 1) await (sleepOverride ?? sleepImpl)(pollMs);
+        try { last = (await fn(attempt)) ?? null; } catch (error) { last = { error: String(error?.message ?? error) }; throw error; }
+        return last;
+      },
+      saved: (hit) => hit !== null && hit !== false,
+      delays: Array(maxPolls).fill(0),
+    });
+    return { hit: r.answer === 'saved' ? r.value : null, attempts: r.reads, last };
   };
 
   return { call, callWithMeta, stream, readBackUntil, loc, rail, uid: creds.uid, companyId: creds.companyId ?? null, capabilities: { unauthenticatedRawUpload: true } };

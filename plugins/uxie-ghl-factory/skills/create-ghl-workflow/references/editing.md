@@ -486,9 +486,23 @@ sent (D-67: a no-op PUT "verified" a write that never happened).
 held to `requested` — the fields YOU named, as they must read back — and to the server's own
 `date_updated`, which the server stamps itself on every write it applies (a client value is
 ignored). A field that reads back as before is a mismatch flagged `requestedByCaller`; an unmoved
-stamp is a mismatch on `date_updated` and means the PUT changed nothing. Either fails the call as
-`ENGINE_ABORT` with the paths, expected and actual, and the receipt carries `dateUpdated
-{before, after, moved}` on every check (R-96, D-67, backlog 2 and 13).
+stamp is a mismatch on `date_updated` and means the PUT changed nothing. The list is read again for
+up to 6.5 seconds first, because it can lag the write. Then the call fails with the paths, expected
+and actual, and the receipt carries `dateUpdated {before, after, moved}` on every check (R-96, D-67,
+backlog 2 and 13).
+
+**Three answers.** `edit_workflow`, `repair_workflow` and `publish_workflow` judge a write by a separate
+read, also when GHL answers 503 or the connection drops:
+
+| Answer | Meaning | Next |
+|---|---|---|
+| `ok:true`, `data.answer: saved` | A read shows the change. `data.writeAnswer: 503` means that GHL gave an error but saved it. | Do not send it again. |
+| `VERIFY_FAILED` | Every read shows the state from before, also a value that the edit takes away. | Send again what the remediation names. A new step or trigger: read once more directly before that, the lists can be late. |
+| `VERIFY_UNCLEAR` | A read failed, or the workflow changed in another way. | Do the read in `data.nextRead` first. |
+
+GHL can store steps under new ids. That is not a failure when each step stands at its place and each goto
+keeps its target (bl-1541): the call answers `saved`, warns `IDS_REMINTED`, and `data.verify.reminted` lists
+the pairs. Use the new ids from then on.
 
 Two things the engine handles that a hand-rolled POST gets wrong:
 

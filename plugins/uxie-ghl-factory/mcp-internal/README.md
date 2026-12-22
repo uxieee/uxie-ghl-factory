@@ -260,12 +260,19 @@ machine-branchable:
 | `CONFIRM_REQUIRED` | a gated operation needs `confirm: true` |
 | `PREVIEW_STALE` | fast-forward preview token is missing or no longer matches fresh parked state |
 | `ENGINE_ABORT` | engine threw — usually a spec or dependency problem |
+| `VERIFY_FAILED` | the write is not saved as sent: a separate read shows it. For a write that adds something, read once more directly before you send it again: the lists can be late |
+| `VERIFY_UNCLEAR` | HighLevel answered 5xx or not at all, and nobody can tell yet whether the write is saved — do the read in `data.nextRead` before you send it again |
 | `LOCATION_UNBOUND` | this registration declares no permitted locations (`GHL_INTERNAL_LOCATIONS` unset) and the call would write — not a credential problem, see **Location binding** |
 | `LOCATION_FORBIDDEN` | the call named an account outside this registration's permitted set, in the `locationId` argument, a `raw_request` path/query segment, or a `raw_request` body — not a credential problem, see **Location binding** |
 | `LOCATION_PATH_REWRITE` | a `raw_request` path contains a relative (`.`/`..`) segment or resolves to a different origin; refused rather than reasoned about |
 | `LOCATION_DENYLISTED` | a `raw_request` targets an agency-wide write that no per-location binding can sanction |
 | `LEGACY_LOCATIONS_ENV` | this registration sets the old `GHL_LOCATIONS` (renamed to `GHL_INTERNAL_LOCATIONS` in 0.43.0) but not the new one — refused on reads and writes rather than silently widening reads to every location the credential reaches |
 | `HTTP_<n>` | any other upstream status |
+
+**A write tool never says "failed" for a 5xx or a lost connection.** `core/honest-writes.mjs` watches the gateway of
+each tool call and lets a separate read decide: saved, not saved, or unclear with the read to do. A new write tool needs
+a row in `core/write-rules.mjs`: which read shows its change, or why none can. `test/honest-writes.test.mjs` fails
+without it.
 
 ## The receipt-gated composites
 

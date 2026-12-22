@@ -95,7 +95,7 @@ test('build_funnel_page writes an order-form on a step that holds a step product
     if (method !== 'GET') { writes.push({ method, path, body }); return { ok: true, status: 201, json: {} }; }
     if (path.startsWith('/funnels/funnel/fetch/')) return { ok: true, status: 200, json: { _id: 'F1', steps: [{ id: 'ST1', name: 'Probe', pages: ['P1'] }] } };
     if (path.startsWith('/funnels/page/')) return { ok: true, status: 200, json: { _id: 'P1', locationId: 'LOC', funnelId: 'F1', meta: { title: 'T', language: 'en' } } };
-    if (path.startsWith('/funnels/builder/page/data')) return { ok: true, status: 200, json: { sections: [], settings: {}, general: {} } };
+    if (path.startsWith('/funnels/builder/page/data')) return { ok: true, status: 200, json: { sections: writes.find((w) => w.path.includes('/autosave/'))?.body.pageData.sections ?? [], settings: {}, general: {} } };
     if (path.startsWith('/funnels/builder/get-versions')) return { ok: true, status: 200, json: [] };
     if (path.startsWith('/funnels/order-form/products/')) return { ok: true, status: 200, json: { products: stepProducts } };
     throw new Error(`unexpected ${method} ${path}`);
