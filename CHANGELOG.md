@@ -32,6 +32,18 @@ commit bodies carry the detail.
 - `create-ghl-workflow` finds a contact id with `contacts__search-contacts-advanced`; `contacts__get-contacts` is deprecated.
 
 ### Fixed
+- **A delete in a workflow removes only what it names** (bl-1570). `deleteContainer` on an ordinary step deleted that step and
+  everything after it; on an if/else inside a loop it also deleted the steps after the loop. All edits now share one rule for where
+  a loop or a branch ends, and a separate check refuses an edit that would remove, cut off or move a step it does not name
+  (`EDIT_REMOVES_MORE`, `EDIT_CUTS_OFF`, `EDIT_LEAVES_BEHIND`). The preview lists every step that goes, with its name and the count.
+  Checked against HighLevel's own loop code with 68,000 random edits. When a workflow does not store where its last loop ends, some
+  edits are refused, and the text says what to do in HighLevel first.
+- **Conditions that would fail in a run are found before saving**. An if/else on the number of a math step that does not
+  exist, on an operator HighLevel does not know, or on a custom value without its key is refused, and the text gives the exact
+  `modifyStep` that repairs it. Loop items (`{{loopItem.…}}`) inside a loop and math steps without a number are accepted.
+  Conditions inside Wait steps are not checked yet.
+- A rename of a math step, or an insert after it, no longer changes its number (bl-1567); an if/else inserted into a loop belongs to
+  the loop (bl-1568).
 - **The sign-in finds a browser that is already installed** (bl-1562). When Playwright's own browser is missing it now tries the
   other Chromium builds on the machine, then Google Chrome, before it stops with one install command. It never loads a package
   or starts a browser from the folder you work in. `capture-token.mjs --check-browser` tests this without a sign-in.
