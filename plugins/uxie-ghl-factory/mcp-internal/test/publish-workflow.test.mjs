@@ -706,3 +706,10 @@ test('a trigger repair that answers 503 is judged by the trigger list, not by th
   const r = await publish(gw);
   assert.equal(r.ok, true, JSON.stringify(r).slice(0, 500)); assert.equal(r.data.verify.activeTriggers, 1);
 });
+
+test('the workflow is published but its trigger list cannot be read → VERIFY_UNCLEAR that says it is published', async () => {
+  const { gw, calls } = publishGateway(); const inner = gw.call;
+  gw.call = async (m, p, b) => (p.startsWith('/workflow/LOC/trigger?') && puts(calls) ? { status: 503, ok: false, json: {} } : inner(m, p, b));
+  const r = await publish(gw);
+  assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r).slice(0, 500)); assert.match(r.detail, /The workflow itself is published/); assert.equal(puts(calls), 1);
+});

@@ -3,7 +3,7 @@
 // failed read is never called proof.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readBack, afterUncertainWrite, readBackWaits, isUncertainWrite, readFailed, readBackFailure, sameValue, READ_BACK_DELAYS_MS } from '../core/read-back.mjs';
+import { readBack, afterUncertainWrite, readBackWaits, isUncertainWrite, readFailed, readBackFailure, sameValue, READ_BACK_DELAYS_MS, workflowReadBack, triggerReadBack } from '../core/read-back.mjs';
 import { reread } from '../core/funnel-ops.mjs';
 import { readBackWithBackoff, verifyPipeline, isReadBackLag, READBACK_DELAYS_MS } from '../core/pipelines.mjs';
 import { settle } from '../core/platform-tools.mjs';
@@ -108,6 +108,29 @@ test('one tool call waits 6.5 seconds at most in all, however many read-backs it
   assert.ok(waited <= 6500, `${waited} ms`);
   const late = await readBack({ read: reads('B'), saved: (v) => v === 'B', before: 'A', ...waits() });
   assert.equal(late.answer, 'saved', 'with no time left it still reads once');
+});
+
+test('a workflow save that changes nothing one can see (the same steps again) is saved after a 503 only when the version moved', async () => {
+  const doc = (version, more = {}) => ({ version, workflowData: { templates: [{ id: 's1', name: 'A' }] }, ...more });
+  const judge = (stored, opts = {}) => readBack({ sleep: noSleep, ...workflowReadBack({ get: async () => ({ ok: true, json: stored }), before: doc(7), sentTemplates: doc(7).workflowData.templates,
+    check: (t) => ({ saved: sameValue(t, doc(7).workflowData.templates) }), ...opts }) });
+  assert.equal((await judge(doc(8), { acknowledged: false })).answer, 'saved');
+  assert.equal((await judge(doc(7), { acknowledged: false })).answer, 'not-saved');
+  assert.equal((await judge(doc(7))).answer, 'saved', 'HighLevel said yes, and the steps are as sent');
+  // a setting that is off reads back as null, '' or not at all; HighLevel may add keys to a stored one
+  assert.equal((await judge(doc(8, { eventStartDate: null }), { settings: { eventStartDate: '', senderAddress: {} } })).answer, 'saved');
+  assert.equal((await judge(doc(8, { window: { start: '08:00', end: '17:00', days: [1], note: 1 } }), { settings: { window: { start: '08:00', end: '17:00', days: [1] } } })).answer, 'saved');
+  assert.equal((await judge(doc(8, { timezone: 'account' }), { settings: { timezone: 'contact' } })).answer, 'unclear');
+});
+
+test('a new trigger after an earlier one without an id: a stray row could be either of them → unclear, never not-saved', async () => {
+  const idOf = (t) => t.id; const before = [{ id: 'old' }]; const request = { method: 'POST' };
+  const judge = (rows, earlier) => readBack({ sleep: noSleep, saved: () => false, ...triggerReadBack({ request, earlier, before, idOf, read: async () => rows }) });
+  assert.equal((await judge([{ id: 'old' }], [])).answer, 'not-saved');
+  assert.equal((await judge([{ id: 'old' }, { id: 'x' }], [{ returnedId: 'x' }])).answer, 'not-saved', 'the earlier trigger is known by its id');
+  assert.equal((await judge([{ id: 'old' }, { id: 'x' }], [{ returnedId: null }])).answer, 'unclear');
+  const change = (rows) => readBack({ sleep: noSleep, saved: () => false, ...triggerReadBack({ request: { method: 'PUT', triggerId: 'old' }, earlier: [], before, idOf, read: async () => rows }) });
+  assert.equal((await change([{ id: 'old' }, { id: 'by someone else' }])).answer, 'not-saved', 'only its own row counts');
 });
 
 // ── the four old helpers are thin adapters: same values, same number of reads, same waits as the code they replace ──

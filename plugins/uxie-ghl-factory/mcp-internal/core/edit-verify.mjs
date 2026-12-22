@@ -81,7 +81,8 @@ function verifyEditRoundTrip(expectedTemplates, beforeTemplates, gotTemplates) {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** `value` with every old step id replaced by its new one: a whole string, or a UUID inside a text (a merge tag). */
+/** `value` with every old step id replaced by its new one: a whole string, a UUID inside a text (a merge tag), or a key
+ *  (a split keeps its weights under the ids of its branches). */
 function throughMap(value, idMap, key = '') {
   if (typeof value === 'string') {
     if (key === 'name' || key === 'type') return value;
@@ -91,7 +92,7 @@ function throughMap(value, idMap, key = '') {
     return text;
   }
   if (Array.isArray(value)) return value.map((item) => throughMap(item, idMap));
-  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, throughMap(v, idMap, k)]));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [idMap.get(k) ?? k, throughMap(v, idMap, k)]));
   return value;
 }
 

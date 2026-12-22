@@ -1607,3 +1607,30 @@ test('after VERIFY_UNCLEAR the same edit is refused until the workflow is read a
   const read = await call(first.data.nextRead.tool, {});
   assert.equal(read.ok, true); assert.notEqual((await send()).code, 'PREVIEW_STALE');
 });
+
+// A note without an answer: the workflow note is judged by a read; for a sticky note the caller does the read.
+const noteOp = { op: 'setWorkflowNote', content: 'Do not edit on Fridays' };
+/** The gateway with the two note routes: `reply` is what they answer, `keep` whether the workflow note is stored. */
+const withNotes = ({ reply, keep = true }) => {
+  const g = editGateway(); const inner = g.gw.call; let note = null;
+  g.gw.call = async (method, path, body) => {
+    if (method !== 'GET' && /sticky-note|note/.test(path)) { g.calls.push({ method, path, body }); if (keep) note = body.content; if (reply instanceof Error) throw reply; return reply; }
+    const r = await inner(method, path, body);
+    if (method === 'GET' && path.startsWith('/workflow/LOC/WID') && note !== null) r.json.workflowNote = { content: note };
+    return r;
+  };
+  return g;
+};
+
+test('setWorkflowNote without an answer: stored → ok:true; not stored → VERIFY_FAILED that asks for the note alone', async () => {
+  const yes = await edit(withNotes({ reply: new Error('socket hang up') }).gw, [renameHead, noteOp]);
+  assert.equal(yes.ok, true, JSON.stringify(yes).slice(0, 500)); assert.equal(yes.data.writeAnswer, 'no answer'); assert.equal(yes.data.workflowNote.applied, true);
+  const no = await edit(withNotes({ reply: { status: 503, ok: false, json: {} }, keep: false }).gw, [renameHead, noteOp]);
+  assert.equal(no.code, 'VERIFY_FAILED', JSON.stringify(no).slice(0, 500)); assert.match(no.remediation, /Send setWorkflowNote alone again/);
+});
+
+test('a sticky note without an answer → VERIFY_UNCLEAR that names export_workflow, which shows the notes', async () => {
+  const r = await edit(withNotes({ reply: { status: 503, ok: false, json: {} } }).gw, [renameHead, { op: 'addStickyNote', note: { content: 'Hello' } }]);
+  assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r).slice(0, 500)); assert.match(r.remediation, /export_workflow \{"locationId":"LOC","workflowId":"WID"\}\. Do not send the write again before it/);
+  assert.equal(r.data.partialProgress.stepCommitted, true);
+});

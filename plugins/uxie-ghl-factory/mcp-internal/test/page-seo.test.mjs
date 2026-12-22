@@ -148,3 +148,10 @@ test('the draft save answers 503: judged by the page content; with SEO values on
   const seoOnly = await run({ seo: { canonicalMeta } }, deps({ draft503: 'saved' }));
   assert.equal(seoOnly.code, 'VERIFY_UNCLEAR', JSON.stringify(seoOnly).slice(0, 400)); assert.match(seoOnly.remediation, /get_funnel .*"view":"versions"/);
 });
+
+test('SEO and content in one call: the saved half is named, and only the other half is to be sent again', async () => {
+  const sections = [{ id: 'sec1', elements: [{ id: 'heading-aaaa', type: 'element', meta: 'heading', extra: { text: { value: 'Old' } } }] }];
+  const r = await run({ seo: { canonicalMeta }, edits: [{ op: 'set', nodeId: 'heading-aaaa', extra: { text: { value: 'New' } } }] }, deps({ staleReads: 99, sections }));
+  assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r).slice(0, 400)); assert.match(r.detail, /did not save the SEO values/); assert.match(r.detail, /the page draft is saved/);
+  assert.match(r.remediation, /Send only the SEO values again/);
+});

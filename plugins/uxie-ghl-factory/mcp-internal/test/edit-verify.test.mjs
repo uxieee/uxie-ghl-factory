@@ -102,3 +102,10 @@ test('a readable old id follows the map as a whole value only; a text that just 
   const stored = [{ ...sent[0], id: newId(1), next: newId(2) }, { ...sent[1], id: newId(2), parentKey: newId(1), attributes: { targetNodeId: newId(1) } }];
   assert.equal(verifyEdit(sent, [], stored).answer, 'saved');
 });
+
+test('a split that keeps its weights under the ids of its branches: the keys follow the new ids', () => {
+  const sent = ladder(20, 3); sent[0].attributes.extras = { weightDistribution: { [oldId(1)]: 60, [oldId(2)]: 40 } };
+  assert.equal(verifyEdit(sent, [], reminted(sent)).answer, 'saved');
+  const swapped = reminted(sent); swapped[0].attributes.extras.weightDistribution = { [newId(1)]: 40, [newId(2)]: 60 };
+  assert.equal(verifyEdit(sent, [], swapped).answer, 'not-saved');
+});
