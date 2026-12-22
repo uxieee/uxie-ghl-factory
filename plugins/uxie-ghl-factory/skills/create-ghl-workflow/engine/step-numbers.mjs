@@ -54,21 +54,16 @@ export function followStepNumbers(after, before) {
   return { templates, changed };
 }
 
-/** New steps are one piece when one stands behind the other: one list, one container, or one put in behind another. */
-function pieces(templates, created) {
-  const top = new Map([...created].map((id) => [id, id]));
-  const find = (id) => { while (top.get(id) !== id) id = top.get(id); return id; };
-  for (const t of templates) if (created.has(t.id) && created.has(t.parentKey)) top.set(find(t.id), find(t.parentKey));
-  return find;
-}
-
 /** The references in the steps that an edit created, on the final document (bl-435, bl-1571).
  *
- *  `created`: id → {number, copy}. `copy` is true when the author wrote a number on the step: it was that number in the workflow it
- *  comes from. Then a reference to an earlier step of the same piece names the piece, and follows that step to its new number. Every
- *  other new step names the numbers of this workflow, so its references stay. They move only where nothing else can be meant: no step
- *  has the number, and exactly one new step before it was compiled or copied with it (for a copy: one copied step anywhere in the edit).
- *  Where two steps can be meant, the number stays and `warn` names both.
+ *  `created`: id → {number, piece, list, twin}. `number` is what the author wrote on the step, or null: a written number says that the step
+ *  is a copy, and which number it had where it comes from. `piece`: what was put in together, or one behind the other. `list`: what was
+ *  put in by one op or one `steps` list. `twin`: made by duplicateStep, so it reads what its original reads.
+ *
+ *  A copy names the numbers of its own piece: its reference follows the nearest step in front of it that had the number there. A step of a
+ *  kind that has no numbers (a text, a note, an If/Else) goes with the copied steps of its piece. Every other new step names the numbers of
+ *  this workflow, so its references stay. They move only where nothing else can be meant: no step has the number, and in the piece it is
+ *  the first (second, …) new step of its kind in front. Where two steps can be meant, the number stays and `warn` names both.
  *  `namespaces`: marketplace namespace → step type. Returns {templates, changed: [ids]}. */
 export function settleNewReferences(templates, created, { warn = () => {}, namespaces = new Map() } = {}) {
   const kinds = new Map([...templates.filter((t) => t?.type && Number.isInteger(t.stepIndex)).map((t) => [String(t.type).toLowerCase(), t.type]), ...namespaces]);
@@ -76,33 +71,44 @@ export function settleNewReferences(templates, created, { warn = () => {}, names
   const byId = new Map(templates.map((t) => [t.id, t]));
   const producers = stepProducers(templates);
   const answers = (type, n) => (producers.get(type)?.filter((p) => p.ns.has(n)).map((p) => p.step) ?? templates.filter((t) => t.type === type && t.stepIndex === n));
-  const pieceOf = pieces(templates, new Set(created.keys()));
-  const before = (id, reader) => { const seen = new Set(); for (let at = byId.get(reader)?.parentKey; at && !seen.has(at); at = byId.get(at)?.parentKey) { if (at === id) return true; seen.add(at); } return false; };
+  // What each new step can be called by: its written number, or its place among the new ones of its kind in its piece.
+  const steps = templates.filter((t) => created.has(t.id) && !created.get(t.id).twin).map((t) => ({ t, ...created.get(t.id) }));
+  const places = new Map();
+  for (const s of steps) {
+    s.copy = s.number !== null || !Number.isInteger(s.t.stepIndex);
+    if (s.number !== null || !Number.isInteger(s.t.stepIndex)) continue;
+    const key = `${s.piece}:${s.t.type}`; s.number = (places.get(key) ?? 0) + 1; places.set(key, s.number);
+  }
+  const newSteps = new Map(steps.map((s) => [s.t.id, s]));
   const label = (t) => `'${t.name ?? t.id}'`;
   const changed = [];
   const out = templates.map((t) => {
-    if (!created.has(t.id) || !t.attributes) return t;
-    const { copy, number } = created.get(t.id);
+    const me = newSteps.get(t.id);
+    if (!me || !t.attributes) return t;
+    const front = [];      // the new steps of its piece that ran before it, the nearest first
+    for (let at = byId.get(t.parentKey), seen = new Set(); at && !seen.has(at.id); at = byId.get(at.parentKey)) { seen.add(at.id); const s = newSteps.get(at.id); if (s && s.piece === me.piece) front.push(s); }
+    const only = (list) => (list.length && list.filter((s) => s.list === list[0].list).length === 1 ? list[0].t.stepIndex : undefined);
     const told = new Set();
     const attributes = mapRefs(t.attributes, (type, n) => {
       if (!type) return undefined;
-      const came = [...created].filter(([id, c]) => id !== t.id && c.number === n && byId.get(id)?.type === type).map(([id]) => byId.get(id));
-      const piece = came.filter((c) => pieceOf(c.id) === pieceOf(t.id));
-      const ahead = piece.filter((c) => before(c.id, t.id));   // a step reads only what ran before it
-      const copies = ahead.filter((c) => created.get(c.id).copy);
-      if (copy && copies.length === 1) return numberOf(copies[0]) ?? undefined;
+      const called = (s) => s.t.type === type && s.number === n && s.t.id !== t.id;
+      const near = front.filter(called);
+      const copies = me.copy ? near.filter((s) => s.copy) : [];
+      const copied = only(copies);
+      if (copied !== undefined) return copied;
       const standing = answers(type, n).filter((s) => s.id !== t.id);
       if (standing.length) {
-        const other = (copy && !ahead.length ? piece : ahead).find((c) => numberOf(c) !== n);
+        const other = (near.length ? near : me.copy ? steps.filter((s) => s.piece === me.piece && s.copy && called(s)) : []).find((s) => s.t.stepIndex !== n);
         if (other && !created.has(standing[0].id) && !told.has(`${type}:${n}`)) {
           told.add(`${type}:${n}`);
-          warn(`STEP_NUMBER_UNCLEAR: ${label(t)} reads number ${n} of ${type}. That is ${label(standing[0])}, which was in the workflow already. If you mean the new step ${label(other)}: it has number ${numberOf(other)} now, so write ${numberOf(other)} in place of ${n}.`);
+          warn(`STEP_NUMBER_UNCLEAR: ${label(t)} reads number ${n} of ${type}. That is ${label(standing[0])}, which was in the workflow already. If you mean the new step ${label(other.t)}: it has number ${other.t.stepIndex} now, so write ${other.t.stepIndex} in place of ${n}.`);
         }
         return undefined;
       }
-      const only = ahead.length ? ahead : copy ? came.filter((c) => created.get(c.id).copy) : [];
-      if (only.length === 1) return numberOf(only[0]) ?? undefined;
-      return !only.length && copy && t.type === type && number === n ? numberOf(t) ?? undefined : undefined;
+      if (near.length) return only(near);
+      if (!me.copy) return undefined;
+      const elsewhere = steps.filter((s) => s.copy && called(s));
+      return elsewhere.length === 1 ? elsewhere[0].t.stepIndex : !elsewhere.length && t.type === type && me.number === n ? t.stepIndex : undefined;
     }, typeOf);
     if (JSON.stringify(attributes) === JSON.stringify(t.attributes)) return t;
     changed.push(t.id);

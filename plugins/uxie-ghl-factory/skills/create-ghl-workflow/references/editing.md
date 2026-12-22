@@ -156,7 +156,7 @@ workflow stayed published).
 
 ```json
 { "ops": [
-  { "op": "modifyStep", "stepId": "abc", "attrPatch": { "stageId": "…", "status": "lost" },
+  { "op": "modifyStep", "stepId": "abc", "attrPatch": { "stageId": "<stage-id>", "status": "lost" },
     "stepPatch": { "name": "Update opportunity, Lost" } },
   { "op": "renameStep", "stepId": "xyz", "name": "Tag: nurture exhausted" },
   { "op": "updateSettings", "settings": { "stopOnResponse": true, "window": { "start": "09:00", "end": "18:00", "days": [1,2,3,4,5] } } }
@@ -257,10 +257,10 @@ place of a trigger failure the same document has.
 
 ```json
 { "ops": [
-  { "op": "retypeStep", "stepId": "0a711d75-…",
+  { "op": "retypeStep", "stepId": "0a711d75-1111-4222-8333-444455556666",
     "step": { "kind": "action", "marketplace": true, "type": "send_outbound_whatsapp_message",
       "name": "Thanks for coming in",
-      "attributes": { "message": "Hi {{contact.first_name}}, …", "attachment": "",
+      "attributes": { "message": "Hi {{contact.first_name}}, thanks for your visit.", "attachment": "",
         "connected_phone": "", "__dynamicAttachments__": {}, "__customInputs__": {} } } }
 ] }
 ```
@@ -313,7 +313,7 @@ hand in the UI. `insertBefore` closes that:
 { "ops": [
   { "op": "insertBefore", "beforeId": "<head-step-id>",
     "step": { "kind": "if_else", "type": "if_else", "name": "Eligible?",
-              "branches": [ { "ref": "y", "name": "Eligible", "conditions": [ … ], "then": [] },
+              "branches": [ { "ref": "y", "name": "Eligible", "conditions": [ { "conditionType": "contact_detail", "tag": "eligible" } ], "then": [] },
                             { "ref": "n", "name": "None", "else": true, "then": [] } ] },
     "attachTailTo": "Eligible" }
 ] }

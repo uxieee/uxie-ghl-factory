@@ -30,7 +30,7 @@ test('a renumbered copy reference inside the copied insert yields NO step-output
 
 test('a fresh step referencing the TARGET\'s own custom_code (stepIndex 1) yields NO step-output warning (the lint sees the target\'s steps)', () => {
   const warnings = [];
-  applyOps(target(), [{ op: 'insertAfter', afterId: 's1', steps: [
+  applyOps(target(), [{ op: 'insertAfter', afterId: 'cc1', steps: [
     { type: 'add_contact_tag', name: 'Reads target code', attributes: { tags: ['{{custom_code.1.output.x}}'] } },
   ] }], { ctx: ctxWithWarnings(warnings), idGen: makeSeededIdGen('z') });
   assert.deepEqual(stepOutputWarnings(warnings), [], `a reference to the target's own step was warned about: ${stepOutputWarnings(warnings).join(' | ')}`);

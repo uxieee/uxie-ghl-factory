@@ -43,10 +43,10 @@ test('every numbered kind: a new step that names number 1 keeps number 1', async
   assert.deepEqual([...REQUIRES_STEP_INDEX, ...STEP_INDEX_RETAINED].filter((k) => !NEW[k]), [], 'a numbered kind has no row here');
   for (const [type, attrs] of Object.entries(NEW)) await t.test(type, () => {
     const T = line(HEAD, ['a', type, 'First', 1, {}], ['b', type, 'New', 2, attrs(tagOf(type, 1))]);
-    const out = settleNewReferences(T, new Map([['b', { number: 1, copy: false }]]));
+    const out = settleNewReferences(T, new Map([['b', { number: null, piece: 'p', list: 'p' }]]));
     assert.deepEqual(out.templates[2].attributes, attrs(tagOf(type, 1)));
     // A copied pair: number 5 of the piece is number 2 here.
-    const pair = settleNewReferences(line(HEAD, ['a', type, 'A', 2, {}], ['b', type, 'B', 3, attrs(tagOf(type, 5))]), new Map([['a', { number: 5, copy: true }], ['b', { number: 6, copy: true }]]));
+    const pair = settleNewReferences(line(HEAD, ['a', type, 'A', 2, {}], ['b', type, 'B', 3, attrs(tagOf(type, 5))]), new Map([['a', { number: 5, piece: 'p', list: 'p' }], ['b', { number: 6, piece: 'p', list: 'p' }]]));
     assert.deepEqual(pair.templates[2].attributes, attrs(tagOf(type, 2))); assert.deepEqual(pair.changed, ['b']);
   });
 });
@@ -59,7 +59,7 @@ test('a new step of another kind reads the old calculation, also when a new calc
   const r = run(two(), [{ op: 'insertAfter', afterId: 'm2', step: calc('Third', FIELD) }, { op: 'insertAfter', afterId: 's1', step: code('Code', `return {a: ${math1}}`) }]);
   assert.match(r.get('Code').attributes.code, /math_operation\.1\.result/); assert.deepEqual(r.unclear, []);
 });
-test('before the step that is read: the number stays, and the calculation does not read itself', () => {
+test('before the step that is read: the number stays', () => {
   const r = run(two(), [{ op: 'insertBefore', beforeId: 'm1', step: calc('Zero', math1) }]); assert.equal(reads(r.get('Zero')), math1); assert.equal(r.get('Zero').stepIndex, 3); assert.equal(r.get('First').stepIndex, 1);
 });
 test('a branch: a new calculation in it, by appendToBranch and in a new If/Else', () => {
@@ -92,9 +92,9 @@ test('the same number twice in one step is told once; a step that has no stored 
   const T = line(HEAD, ['c', 'custom_code', 'Old', null, { language: 'javascript', code: 'return {x: 1}', output: { x: 1 } }]);
   assert.deepEqual(run(T, [{ op: 'insertAfter', afterId: 'c', steps: [code('A', 'return {x: 2}'), code('B', 'return [{{custom_code.1.output.x}}]')] }]).unclear, [], 'the new A has number 1 itself');
 });
-test('no step has that number, and it is not clear which new step is meant: the number stays, and the check of outputs says that nothing answers', () => {
+test('no step has that number: number 1 is the first new step in front, and with none in front the check of outputs says that nothing answers', () => {
   const T = line(HEAD, ['m2', 'math_operation', 'Second', 2, sum(FIELD)]); const lost = (r) => r.warnings.filter((w) => /no math_operation step answers to 1/.test(w)).length;
-  const behind = run(T, [{ op: 'insertAfter', afterId: 'm2', steps: [calc('A', FIELD), calc('B', FIELD), calc('C', math1)] }]); assert.equal(reads(behind.get('C')), math1); assert.equal(lost(behind), 1);
+  const behind = run(T, [{ op: 'insertAfter', afterId: 'm2', steps: [calc('A', FIELD), calc('B', FIELD), calc('C', math1)] }]); assert.equal(reads(behind.get('C')), math(3)); assert.equal(lost(behind), 0);
   const apart = run(T, [{ op: 'insertAfter', afterId: 's1', step: calc('A', FIELD) }, { op: 'insertAfter', afterId: 'm2', step: code('B', `return ${math1}`) }]); assert.match(apart.get('B').attributes.code, /math_operation\.1\./); assert.equal(lost(apart), 1);
   const alone = run(T, [{ op: 'insertAfter', afterId: 'm2', step: calc('A', math1) }]); assert.equal(reads(alone.get('A')), math1); assert.equal(lost(alone), 1);
 });
@@ -107,6 +107,48 @@ test('no step of the workflow has that number: then only the new step can be mea
 test('a copied piece: a reference to a step of the piece moves with it; one to a step outside stays', () => {
   const r = run(two(), [{ op: 'insertAfter', afterId: 'm2', steps: [calc('A', FIELD, { stepIndex: 1 }), calc('B', math1, { stepIndex: 2 }), calc('C', math(2), { stepIndex: 5 })] }]);
   assert.equal(reads(r.get('B')), math(3)); assert.equal(reads(r.get('C')), math(4)); assert.deepEqual(r.unclear, []);
+});
+test('a copied pair put in twice, one behind the other: each second step reads the first one of its own pair', () => {
+  const pair = (n) => [calc(`A${n}`, FIELD, { stepIndex: 1 }), calc(`B${n}`, math1, { stepIndex: 2 })]; const want = (r) => { assert.deepEqual([reads(r.get('B1')), reads(r.get('B2'))], [math(r.get('A1').stepIndex), math(r.get('A2').stepIndex)]); assert.equal(new Set(['A1', 'B1', 'A2', 'B2'].map((n) => r.get(n).stepIndex)).size, 4); assert.deepEqual(r.unclear, []); };
+  want(run(two(), [{ op: 'insertAfter', afterId: 'm2', steps: pair(1) }, { op: 'insertAfter', afterId: 'B1', steps: pair(2) }]));
+  want(run(two(), [{ op: 'insertAfter', afterId: 'm2', steps: pair(2) }, { op: 'insertAfter', afterId: 'm2', steps: pair(1) }]));
+  want(run(two(), [...pair(1), ...pair(2)].map((step, i, all) => ({ op: 'insertAfter', afterId: i ? all[i - 1].ref : 'm2', step }))));
+  want(run(two(), [...pair(1), ...pair(2)].map((step) => ({ op: 'appendStep', step }))));
+});
+test('the steps of a copied piece that have no number themselves follow too: a text, a note, an If/Else', () => {
+  const gate = { ref: 'g', kind: 'if_else', name: 'G', branches: [{ ref: 'gy', name: 'yes', conditions: [{ conditionType: 'math_operation', conditionSubType: '1.result', conditionOperator: '>', conditionValue: '5' }], then: [note('In', math1)] }, { ref: 'gn', name: 'no', else: true, then: [] }] };
+  const sms = { ref: 'T', kind: 'action', type: 'sms', name: 'T', attributes: { body: `You owe ${math1}, before ${math(2)}` } };
+  for (const ops of [[{ op: 'insertAfter', afterId: 'm2', steps: [calc('A', FIELD, { stepIndex: 1 }), sms, note('N', math1), gate] }], [{ op: 'insertAfter', afterId: 'm2', step: calc('A', FIELD, { stepIndex: 1 }) }, { op: 'insertAfter', afterId: 'A', step: sms }, { op: 'insertAfter', afterId: 'T', step: note('N', math1) }, { op: 'insertAfter', afterId: 'N', step: gate }]]) {
+    const r = run(two(), ops); assert.equal(r.get('T').attributes.body, `You owe ${math(3)}, before ${math(2)}`); assert.equal(r.get('N').attributes.html, math(3)); assert.equal(r.get('In').attributes.html, math(3)); assert.equal(r.get('G').attributes.branches[0].segments[0].conditions[0].conditionSubType, '3.result'); assert.deepEqual(r.unclear, []);
+  }
+  // Put in on its own beside the copy, it is no part of it: its number is the workflow's.
+  const apart = run(two(), [{ op: 'insertAfter', afterId: 'm2', step: note('N', math1) }, { op: 'insertAfter', afterId: 'm2', step: calc('A', FIELD, { stepIndex: 1 }) }]); assert.equal(apart.get('N').attributes.html, math1);
+  const twin = run(line(HEAD, ['m1', 'math_operation', 'First', 1, sum(FIELD)], ['n', 'add_notes', 'Old note', null, { html: math1 }]), [{ op: 'insertAfter', afterId: 'n', step: calc('A', FIELD, { stepIndex: 1 }) }, { op: 'duplicateStep', stepId: 'n', afterId: 'A' }]);
+  assert.deepEqual(twin.templates.filter((t) => t.type === 'add_notes').map((t) => t.attributes.html), [math1, math1]); assert.deepEqual(twin.unclear, []);
+});
+test('[A, B, a note that reads number 2]: the old step 2, and the answer names B, the second new one', () => {
+  const r = run(two(), [{ op: 'insertAfter', afterId: 'm2', steps: [calc('A', FIELD), calc('B', FIELD), note('N', math(2))] }]); assert.equal(r.get('N').attributes.html, math(2)); assert.equal(r.unclear.length, 1); assert.match(r.unclear[0], /'N' reads number 2.*'Second'.*'B'.*number 4/s);
+});
+test('a step in front of the one that it reads gets a warning; in a loop, behind a jump back, or behind the step it does not', () => {
+  const late = (r) => r.warnings.filter((w) => /runs after/.test(w));
+  for (const [name, op] of [['Zero', { op: 'insertBefore', beforeId: 'm1', step: calc('Zero', math1) }], ['N', { op: 'insertAfter', afterId: 's1', step: note('N', `a ${math(2)}`) }]]) { const w = late(run(two(), [op])); assert.equal(w.length, 1, name); assert.match(w[0], new RegExp(`'${name}'`)); }
+  assert.deepEqual(late(run(two(), [{ op: 'insertAfter', afterId: 'm1', step: note('N', math1) }])), []);
+  const loop = { ref: 'L', kind: 'loop', name: 'L', items: '{{inboundWebhookRequest.items}}', body: [note('N', math(3)), calc('A', FIELD)] }; assert.deepEqual(late(run(two(), [{ op: 'insertAfter', afterId: 'm2', step: loop }])), [], 'the round before has a result');
+  const past = run(two(), [{ op: 'insertAfter', afterId: 'm1', step: { ref: 'L', kind: 'loop', name: 'L', items: '{{inboundWebhookRequest.items}}', body: [note('N', math(2))] } }]); assert.equal(late(past).length, 1, 'the step behind the loop has none');
+  const twice = line(['m0', 'math_operation', 'One', 1, sum(FIELD)], ['n', 'add_notes', 'N', null, { html: 'x' }], ['m1', 'math_operation', 'Other one', 1, sum(FIELD)]); assert.deepEqual(late(run(twice, [{ op: 'modifyStep', stepId: 'n', attrPatch: { html: math1 } }])), [], 'one step with that number runs before');
+  const back = [...two().slice(0, 2), { ...two()[2], next: 'go' }, { id: 'go', type: 'goto', name: 'Back', order: 3, parentKey: 'm2', next: null, attributes: { type: 'goto', targetNodeId: 's1' } }]; assert.deepEqual(late(run(back, [{ op: 'insertAfter', afterId: 's1', step: note('N', math1) }])), []);
+});
+test('a step put in before a copied one belongs to its piece', () => {
+  const r = run(two(), [{ op: 'insertAfter', afterId: 'm2', step: calc('B', math1, { stepIndex: 2 }) }, { op: 'insertBefore', beforeId: 'B', step: calc('A', FIELD, { stepIndex: 1 }) }]); assert.equal(reads(r.get('B')), math(r.get('A').stepIndex));
+});
+test('no step has the number: a note elsewhere in the edit follows the one copied step that had it; with two such steps nobody knows', () => {
+  const T = line(HEAD, ['m2', 'math_operation', 'Second', 2, sum(FIELD)]); const A = (name) => calc(name, FIELD, { stepIndex: 6 }), N = { op: 'insertAfter', afterId: 'm2', step: note('N', math(6)) };
+  assert.equal(run(T, [{ op: 'insertAfter', afterId: 's1', step: A('A') }, N]).get('N').attributes.html, math(3));
+  const r = run(line(HEAD, ['x', 'add_contact_tag', 'X', null, { tags: ['b'] }], ['m2', 'math_operation', 'Second', 2, sum(FIELD)]), [{ op: 'insertAfter', afterId: 's1', step: A('A') }, { op: 'insertAfter', afterId: 'x', step: A('B') }, N]); assert.equal(r.get('N').attributes.html, math(6)); assert.ok(r.warnings.some((w) => /answers to 6/.test(w)));
+});
+test('no step has the number: number 1 is the first new step of that kind in the same piece', () => {
+  const T = line(HEAD, ['m2', 'math_operation', 'Second', 2, sum(FIELD)]); const r = run(T, [{ op: 'insertAfter', afterId: 's1', step: calc('A', FIELD) }, { op: 'insertAfter', afterId: 'm2', steps: [code('C', 'return {x: 1}'), calc('B', FIELD), note('N', math1)] }]);
+  assert.equal(r.get('N').attributes.html, math(r.get('B').stepIndex));
 });
 test('one copied step that names number 1 and was number 1 or 2 itself: the old step 1', () => {
   for (const stepIndex of [1, 2]) { const r = run(two(), [{ op: 'insertAfter', afterId: 'm2', step: calc('A', math1, { stepIndex }) }]); assert.equal(reads(r.get('A')), math1, `came with ${stepIndex}`); assert.equal(r.get('A').stepIndex, 3); }
@@ -165,11 +207,12 @@ test('a calculation that names its own number gets a warning, in an edit and in 
 
 // Random workflows and edits. What a reference means is settled first, by step; then the stored number must name that step.
 test('random edits: every reference names the step that it was written for', () => {
-  let x = 7; const rnd = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }, pick = (list) => list[Math.floor(rnd() * list.length)], some = (n) => Math.floor(rnd() * n);
+  // mulberry32: it does not repeat
+  let x = 7; const rnd = () => { x = (x + 0x6d2b79f5) | 0; let t = Math.imul(x ^ (x >>> 15), 1 | x); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, pick = (list) => list[Math.floor(rnd() * list.length)], some = (n) => Math.floor(rnd() * n);
   const KIND = { math_operation: (n) => `{{math_operation.${n}.result}}`, custom_code: (n) => `{{custom_code.${n}.output.x}}` }, kinds = Object.keys(KIND);
   const step = (name, type, tags, more) => (type === 'math_operation' ? calc(name, tags[0] ?? FIELD, more) : type === 'custom_code' ? code(name, `return [${tags.join(' ')}]`, more) : note(name, tags.join(' ') || 'x'));
   const count = { read: 0, piece: 0 };
-  for (let round = 0; round < 400; round += 1) {
+  for (let round = 0; round < 600; round += 1) {
     const high = { math_operation: 0, custom_code: 0 };
     const T = line(HEAD, ...Array.from({ length: 2 + some(5) }, (_, i) => { const type = pick(kinds); high[type] += 1 + (rnd() < 0.2 ? 1 : 0); return [`t${i}`, type, `t${i}`, high[type], type === 'math_operation' ? sum(FIELD) : { language: 'javascript', code: 'return {x: 1}', output: { x: 1 } }]; }));
     const numbered = T.filter((t) => t.stepIndex), copied = rnd() < 0.5, from = { math_operation: some(4), custom_code: some(4) }, next = { ...high }, piece = [], meant = [];
@@ -178,7 +221,7 @@ test('random edits: every reference names the step that it was written for', () 
       if (rnd() < 0.8) {
         const inner = piece.filter((p) => KIND[p.type]); const taken = (t) => copied && piece.some((p) => p.type === t.type && p.number === t.stepIndex);   // in a copy, such a number names the piece
         const own = (t) => copied && t.type === type && t.stepIndex === from[type] + 1;
-        if (inner.length && rnd() < 0.5 && (copied ? type !== 'note' : true)) { const p = pick(inner); refs.push(KIND[p.type](copied ? p.number : p.final)); meant.push([name, p.name]); count.piece += 1; } else { const t = pick(numbered); if (!taken(t) && !own(t)) { refs.push(KIND[t.type](t.stepIndex)); meant.push([name, t.name]); } }
+        if (inner.length && rnd() < 0.5) { const p = pick(inner); refs.push(KIND[p.type](copied ? p.number : p.final)); meant.push([name, p.name]); count.piece += 1; } else { const t = pick(numbered); if (!taken(t) && !own(t)) { refs.push(KIND[t.type](t.stepIndex)); meant.push([name, t.name]); } }
       }
       const p = { name, type }; if (KIND[type]) { p.number = from[type] += 1; p.final = next[type] += 1; }
       piece.push({ ...p, step: step(name, type, refs, copied && p.number ? { stepIndex: p.number } : {}) });

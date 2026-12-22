@@ -57,7 +57,7 @@ function broken(T) {
 
 // ── random workflows ──
 function generator(seed) {
-  let x = seed; const rnd = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  let x = seed | 0; const rnd = () => { x = (x + 0x6d2b79f5) | 0; let t = Math.imul(x ^ (x >>> 15), 1 | x); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };   // mulberry32: it does not repeat
   let n = 0; const ref = (p) => `${p}${n += 1}`;
   const pick = (list) => list[Math.floor(rnd() * list.length)];
   const email = (v) => [{ conditionType: 'contact_detail', conditionSubType: 'email', conditionOperator: '==', conditionValue: `${v}@example.com` }];

@@ -3468,7 +3468,7 @@ export function compile(ir, ctx) {
   if (Array.isArray(ir?.graph)) ir = { ...ir, graph: readContainerForms(ir.graph) };   // bl-1056: a Loop or Router written as GHL stores it
   checkLoops(ir?.graph, ctx);         // w6c-2: GHL's loop refusals on the raw IR (loop-authoring.mjs), before parse
   const norm = parseIR(ir, { externalRefs });
-  checkRouters(norm.graph, ctx);      // w6c-1: GHL's offline router refusals (router-authoring.mjs), before any emit
+  checkRouters(norm.graph, ctx, (c) => normalizeCondition(c, ctx));      // w6c-1: GHL's offline router refusals (router-authoring.mjs), before any emit
   checkMarketplaceFilters(norm.triggers, ctx);
   checkFlowTriggers(norm.triggers, ctx);
   checkTriggerRules(norm, ctx);

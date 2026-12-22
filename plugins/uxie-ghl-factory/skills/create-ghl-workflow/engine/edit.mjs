@@ -1399,7 +1399,9 @@ export function editCommitBody(fresh, newTemplates, diff, uid, opts = {}) {
       continue;
     }
     const path = stepPathOf(newTemplates, L.id);
-    const e = new IRError('loop-body-empty', `loop-body-empty: the Loop '${path}' has no actions inside it (GHL's validator refuses this on save). Add a step to its body: {"op":"appendToBranch","branchEntryId":"${L.id}","step":{…}}. If the loop has no use any more, ask the user if it may go (deleteStep on the loop; the steps after it stay).`);
+    const e = new IRError('loop-body-empty', `loop-body-empty: the Loop '${path}' has no actions inside it (GHL's validator refuses this on save). ${was
+      ? `Add a step to its body: {"op":"appendToBranch","branchEntryId":"${L.id}","step":{…}}. If the loop has no use any more, ask the user if it may go (deleteStep on the loop; the steps after it stay).`
+      : 'Write its steps into the loop step of this edit: "body": [{…}].'}`);
     e.path = path;
     throw e;
   }

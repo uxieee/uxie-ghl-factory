@@ -90,16 +90,18 @@ test('a reference inside an ARRAY inside an attribute is renumbered (the array w
   assert.deepEqual(second.attributes.inputData.list, ['{{custom_code.2.output.x}}', 'literal']);
 });
 
-// w6d-8 review #1 (RED first): only COPIED steps are renumbered. A step the edit creates WITHOUT a source index (a fresh step, not a copy) is
-// written against the target's own numbering, so its {{custom_code.1.*}} names the target's own step 1 and must not move when a copy
-// that carried index 1 is renumbered to 2.
-test('a fresh (non-copy) step created in the same insert keeps its reference to the target\'s own step (not renumbered with the copies)', () => {
-  const fresh = { type: 'add_contact_tag', name: 'Reads target code', attributes: { tags: ['{{custom_code.1.output.x}}'] } };
+// w6d-8 review #1 said: only a step that carries a number is a copy, so a tag step in the same insert keeps its reference. Changed on
+// 2026-12-23 (bl-1571): a tag step has no number to carry, and an agent copies whole pieces. So a step of a kind WITHOUT a number belongs
+// to the copied piece that it stands in, and its reference follows. A new step of a kind WITH a number, but without one, stays fresh.
+test('a step without a number of its own follows the copied piece that it stands in; a new numbered step keeps the target\'s own numbering', () => {
+  const fresh = { type: 'add_contact_tag', name: 'Reads the copy', attributes: { tags: ['{{custom_code.1.output.x}}'] } };
   const { templates } = applyOps(target(), [{ op: 'insertAfter', afterId: 's1', steps: [
     copy('Copied', 1, 'return {x:1}'),
     fresh,
+    copy('Fresh code', undefined, 'return "{{custom_code.1.output.x}}"'),
   ] }], { ctx: ctx(), idGen: makeSeededIdGen('z') });
-  const reads = templates.find((t) => t.name === 'Reads target code');
-  assert.deepEqual(reads.attributes.tags, ['{{custom_code.1.output.x}}'], 'the fresh step names the target\'s own step 1; it must not be rewritten to the copy');
+  const reads = templates.find((t) => t.name === 'Reads the copy');
+  assert.deepEqual(reads.attributes.tags, ['{{custom_code.2.output.x}}'], 'it was copied together with number 1, which is number 2 here');
+  assert.match(codesOf(templates).find((c) => c.name === 'Fresh code').code, /custom_code\.1\./, 'a new code step names the target\'s own step 1');
   assert.equal(codesOf(templates).find((c) => c.name === 'Copied').stepIndex, 2, 'the copy is still numbered 2');
 });

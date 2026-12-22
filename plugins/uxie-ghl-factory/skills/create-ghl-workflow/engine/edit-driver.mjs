@@ -533,12 +533,21 @@ export function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workf
 // whole workflow graph.
 export function compileSubgraph(node, ctx) {
   let bare = 0;   // the compiler keeps a written number only for a step with a ref
-  const [whole] = mapNodes([node], (n) => (n !== node && n.ref == null && Number.isInteger(n.stepIndex) ? { ...n, ref: `_edit_step_${bare += 1}` } : n));
-  const out = compile(
-    { name: '_edit', triggers: [], graph: [{ ...whole, ref: node.ref ?? '_edit_step', kind: node.kind ?? 'action', assocGuaranteed: true }] },
-    // w6d-8 (bl-893): the subgraph is compiled alone, so its step-output lint cannot see the target's steps. applyOps lints the whole workflow.
-    { ...ctx, skipStepOutputCheck: true },
-  );
+  const given = new Map([['_edit_step', node.name ?? node.type ?? node.kind ?? 'the new step']]);
+  const [whole] = mapNodes([node], (n) => {
+    if (n === node || n.ref != null || !Number.isInteger(n.stepIndex)) return n;
+    const ref = `_edit_step_${bare += 1}`; given.set(ref, n.name ?? n.type ?? ref);
+    return { ...n, ref };
+  });
+  const own = (text) => String(text).replace(/\b_edit_step(_\d+)?\b/g, (ref) => given.get(ref) ?? ref);   // the author knows the step by its name
+  let out;
+  try {
+    out = compile(
+      { name: '_edit', triggers: [], graph: [{ ...whole, ref: node.ref ?? '_edit_step', kind: node.kind ?? 'action', assocGuaranteed: true }] },
+      // w6d-8 (bl-893): the subgraph is compiled alone, so its step-output lint cannot see the target's steps. applyOps lints the whole workflow.
+      { ...ctx, skipStepOutputCheck: true, ...(typeof ctx?.warn === 'function' ? { warn: (m, ...rest) => ctx.warn(own(m), ...rest) } : {}) },
+    );
+  } catch (e) { if (typeof e?.message === 'string') e.message = own(e.message); throw e; }
   // `_templates`, not `autoSaveBody.workflowData.templates`: the latter has its terminal
   // `next: null` stripped for the wire (terminals.mjs). Reading the stripped shape here would
   // not break any splice logic — rootTail/scopeChain/inboundOf/branchTargets below are all
@@ -1006,6 +1015,8 @@ function resolveAnchors(op, tpls, opRefs) {
 // resolve earlier ops' refs). Done before anything reads the ops, so the resolver, the tag and marketplace scans and the
 // shape check all see ordinary single-step ops. A branching step can only be LAST — the steps after it belong inside one
 // of its branches. Idempotent: an expanded op has no `steps`.
+// The steps of one list stay one piece after they became one op each. A symbol: no check of the keys of an op sees it.
+const INSERT_LIST = Symbol('insert list');
 const BRANCH_KEYS = ['branches', 'paths', 'onEvent', 'onTimeout', 'onFound', 'onNotFound', 'default'];
 export function expandInsertSteps(ops) {
   if (!Array.isArray(ops)) return ops;
@@ -1031,7 +1042,7 @@ export function expandInsertSteps(ops) {
     let afterId = op.afterId;
     return steps.map((s, i) => {
       const step = s?.ref ? s : { ...s, ref: `__steps${batch}_${i}` };
-      const one = { ...rest, afterId, step, ...(i === steps.length - 1 && attachTailTo !== undefined ? { attachTailTo } : {}) };
+      const one = { ...rest, [INSERT_LIST]: `list ${batch}`, afterId, step, ...(i === steps.length - 1 && attachTailTo !== undefined ? { attachTailTo } : {}) };
       afterId = step.ref;
       return one;
     });
@@ -1068,7 +1079,7 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
   // one email step had to read the stored version back to learn which replaces matched.
   // `matched` is the replace ops' own count and null for every other op, which has no such notion.
   const opResults = [];
-  // What each new step brought: the number from its own compile, or the one that the author wrote on a copied step (settleNewReferences).
+  // What each new step brought: the number that the author wrote on it, and what it was put in with (settleNewReferences).
   const brought = new Map();
   const queue = [...(ops ?? [])];
   while (queue.length) {
@@ -1085,10 +1096,10 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
     const ends = known.settle(settled.templates);
     r.templates = ends.templates;
     const byId = new Map(r.templates.map((t) => [t.id, t]));
-    for (const id of r.diff?.createdSteps ?? []) {
-      const written = opCtx.writtenNumbers.get(id) ?? null;
-      brought.set(id, { number: written ?? byId.get(id)?.stepIndex ?? null, copy: written !== null });
-    }
+    const born = r.diff?.createdSteps ?? [];
+    const beside = brought.get(['appendStep', 'appendToBranch'].includes(canonicalOpName(op?.op)) ? byId.get(born[0])?.parentKey : op.afterId ?? op.beforeId);
+    const list = op[INSERT_LIST] ?? `op ${opResults.length}`;
+    for (const id of born) brought.set(id, { number: opCtx.writtenNumbers.get(id) ?? null, piece: beside?.piece ?? list, list, twin: canonicalOpName(op?.op) === 'duplicateStep' });
     for (const loop of (r.diff?.createdSteps ?? []).map((x) => byId.get(x))) {
       if (loop?.type === 'loop' && byId.has(loop.parentContainerId)) throw new Error(nestedLoopText(canonicalOpName(op.op), loop.name ?? loop.id, byId.get(loop.parentContainerId)));
     }
@@ -1138,7 +1149,7 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
   // What a new step reads: the workflow's own numbers, or a step that was copied in with it.
   if (created.size) {
     const namespaces = new Map(tpls.map((t) => [ctx?.marketplace?.get?.(t.type, 'action')?.customVarPrefix, t.type]).filter(([ns]) => ns).map(([ns, type]) => [String(ns).toLowerCase(), type]));
-    tpls = settleNewReferences(tpls, new Map([...created].map((id) => [id, brought.get(id) ?? { number: null, copy: false }])), { warn: ctx?.warn, namespaces }).templates;
+    tpls = settleNewReferences(tpls, new Map([...created].map((id) => [id, brought.get(id)])), { warn: ctx?.warn, namespaces }).templates;
   }
   // A number that did change (the author set it) takes every reference with it, or the edit is refused and the readers are named.
   const followed = followStepNumbers(tpls, templates);

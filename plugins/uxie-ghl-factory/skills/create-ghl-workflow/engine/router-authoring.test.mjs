@@ -138,7 +138,7 @@ test('a Router with no branch, two condition groups, or a key that nothing reads
   const row = (extra = {}) => ({ name: 'A', conditions: cond('email').conditions, then: [], ...extra });
   for (const [ir, code, says] of [
     [stored([]), 'ROUTER_NO_BRANCHES', /at least one branch[^]*"branches"/], [routerIR([]), 'ROUTER_NO_BRANCHES', /at least one branch/],
-    [stored([{ name: 'A', segments: [cond('email'), cond('phone')], then: [] }]), 'ROUTER_ONE_GROUP', /2 condition groups[^]*If\/Else/],
+    [stored([{ name: 'A', segments: [cond('email'), cond('phone')], then: [] }]), 'ROUTER_ONE_GROUP', /2 condition groups[^]*one group[^]*op: 'and'/],
     [stored([row({ operator: 'or' })]), 'BRANCH_KEY', /op: 'or'/], [routerIR([row({ operator: 'or' })]), 'BRANCH_KEY', /op: 'or'/],
     [routerIR([row(), { name: 'B', else: true, then: [] }]), 'BRANCH_KEY', /branchType: 'fallback'/], [routerIR([row({ condition: 'x' })]), 'BRANCH_KEY', /'condition'/],
     [routerIR([row({ branchType: 'default' })]), 'ROUTER_BRANCH_TYPE', /custom, fallback, always_run/],
