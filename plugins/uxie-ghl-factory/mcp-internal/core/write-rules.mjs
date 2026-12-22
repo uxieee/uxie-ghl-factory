@@ -6,7 +6,6 @@
 //   inTool    the tool itself calls core/read-back.mjs; the net only catches what it leaves out.
 //   noRead    {'METHOD /path': why}, or one reason for the whole tool: no read is made; the answer is "unclear".
 //   reads     POST routes that store nothing: they read, or clear a cache.
-//   okIsProof the tool says ok only after its own read-back.
 //   also      (data) => one more sentence for an answer that is not "saved": what the user must know at once.
 //   leaveAlone  why this tool needs no net: it stores nothing, or it has its own answer for this case.
 import { readAllFolders } from '../../skills/create-ghl-workflow/engine/folders.mjs';
@@ -67,7 +66,8 @@ const taxonomy = (kind) => [
   changed({ on: `PUT /blogs/${kind}/{id}`, again: `/blogs/${kind}` }),
   changed({ on: `POST /blogs/${kind}/update-canonical`, again: `/blogs/${kind}` }),
 ];
-const storeRows = (path) => paged(['rows', 'data'], 100, (ctx, offset) => `${path}?altId=${ctx.args.locationId}&altType=location&limit=100&offset=${offset}`);
+// 10 is the only page size that is proven on these lists: a list that is cut at 10 of 100 would look complete.
+const storeRows = (path) => paged(['rows', 'data'], 10, (ctx, offset) => `${path}?altId=${ctx.args.locationId}&altType=location&limit=10&offset=${offset}`);
 const store = (path, kind) => created({ on: `POST ${path}`, kind, list: storeRows(path) });
 const platform = (path, one, kind) => [
   created({ on: `POST /locations/{loc}/${path}`, kind, again: `/locations/{loc}/${path}`, rows: rowsIn(path), json: (row) => ({ [one]: row }) }),
@@ -77,27 +77,30 @@ const platform = (path, one, kind) => [
 const views = '/conversations/filters/custom-views';
 const pendingStudio = 'the turn runs on its own after the answer, and its outcome is a separate read';
 
+// Routes of the workflow builder that only check something.
+const CHECKS = ['POST /workflow/{loc}/{wid}/validate-workflows', 'POST /workflow/{loc}/validate-assets', 'POST /workflow/{loc}/email/validate-from-email', 'POST /workflow/custom-code/run-test'];
+
 export const WRITE_RULES = {
   // ---- agents ----
-  create_convai_agent: { next: at('get_ai_configuration_bundle'), okIsProof: true,
+  create_convai_agent: { next: at('get_ai_configuration_bundle'),
     writes: [created({ on: 'POST /ai-employees/employees', kind: 'agent', name: (b) => b.employeeName ?? b.name, nameOf: (r) => r.employeeName ?? r.name, json: withId,
       list: paged(['employees'], 25, (ctx, offset, last) => `/ai-employees/employees/search?locationId=${e(ctx.args.locationId)}&limit=25${last ? `&startAfter=${e(last.id ?? last._id)}` : ''}`) })],
     noRead: { 'POST /ai-employees/actions': 'the tool does not read the actions of the new agent' } },
-  update_convai_agent: { next: at('get_ai_configuration_bundle'), okIsProof: true,
+  update_convai_agent: { next: at('get_ai_configuration_bundle'),
     writes: [changed({ on: 'PUT /ai-employees/employees/{agentId}', again: '/ai-employees/employees/{agentId}' })] },
-  create_voiceai_agent: { next: at('get_ai_configuration_bundle'), okIsProof: true,
+  create_voiceai_agent: { next: at('get_ai_configuration_bundle'),
     noRead: { 'POST /voice-ai/agents': 'the create sends no name, so a new agent cannot be told from somebody else\'s',
       'PUT /voice-ai/agents/{agentId}?publishAgent=true&mode=update': 'the tool reads the new agent only after its last write',
       'POST /voice-ai/actions': 'the tool does not read the actions of the new agent' } },
-  update_voiceai_agent: { next: at('get_ai_configuration_bundle'), okIsProof: true,
+  update_voiceai_agent: { next: at('get_ai_configuration_bundle'),
     writes: [changed({ on: 'PUT /voice-ai/agents/{agentId}', again: '/voice-ai/agents/{agentId}' })] },
-  set_agent_deployment: { next: at('get_ai_configuration_bundle'), okIsProof: true,
+  set_agent_deployment: { next: at('get_ai_configuration_bundle'),
     writes: [
       created({ on: 'POST /agent-deployment/routing-config/configs', kind: 'deployment row', again: '/agent-deployment/routing-config/configs',
         rows: rowsIn('configs', 'rows'), match: showsBody, json: withId }),
       changed({ on: 'PATCH /agent-deployment/routing-config/configs/{rowId}', again: '/agent-deployment/routing-config/configs' }),
     ] },
-  set_convai_outbound: { next: raw((a) => `/agent-deployment/outbound-triggers?locationId=${e(a.locationId)}&agentId=${e(a.agentId)}`), okIsProof: true,
+  set_convai_outbound: { next: raw((a) => `/agent-deployment/outbound-triggers?locationId=${e(a.locationId)}&agentId=${e(a.agentId)}`),
     also: (d) => (!d.partialProgress ? '' : d.partialProgress.armedAfter === true ? 'The agent IS ARMED now: it can start conversations on its own. Switch it off if that is not wanted.'
       : d.partialProgress.armedAfter === null ? 'Whether the agent is armed is NOT KNOWN (data.partialProgress.armedAfter null).' : 'The agent is not armed.'),
     writes: [
@@ -113,13 +116,13 @@ export const WRITE_RULES = {
     writes: [changed({ on: 'PUT /conversations-ai/employeeConfigs/{id}', again: '/conversations-ai/employeeConfigs', saved: aiStatus })] },
 
   // ---- workflows ----
-  edit_workflow: { next: at('get_workflow_digest', 'workflowId'), inTool: true },
-  repair_workflow: { next: at('get_workflow_digest', 'workflowId'), inTool: true },
-  publish_workflow: { next: at('get_workflow_digest', 'workflowId'), inTool: true },
+  edit_workflow: { next: at('get_workflow_digest', 'workflowId'), inTool: true, reads: CHECKS },
+  repair_workflow: { next: at('get_workflow_digest', 'workflowId'), inTool: true, reads: CHECKS },
+  publish_workflow: { next: at('get_workflow_digest', 'workflowId'), inTool: true, reads: CHECKS },
   build_workflow: { next: (a, d) => (d.wid ? { tool: 'get_workflow_digest', args: { ...loc(a), workflowId: d.wid } }
-    : { tool: 'list_workflows', args: { ...loc(a), search: a.spec?.name ?? '' } }), okIsProof: (d) => d.partial === false && !d.verify?.issues?.length,
+    : { tool: 'list_workflows', args: { ...loc(a), search: a.spec?.name ?? '' } }),
   also: (d) => (d.wid ? 'The workflow EXISTS as a draft: do not build it again, add what is missing with edit_workflow.' : ''),
-  reads: ['POST /workflow/{loc}/{wid}/validate-workflows', 'POST /workflow/{loc}/validate-assets', 'POST /workflow/custom-code/run-test'],
+  reads: CHECKS,
   writes: [newWorkflow('name'), ...platform('tags', 'tag', 'tag').slice(0, 1),
     changed({ on: 'PUT /workflow/{loc}/{wid}/auto-save', path: (ctx) => ctx.path.split('?')[0].replace(/\/auto-save$/, '?includeScheduledPauseInfo=true'),
       start: { templates: [] }, part: (j) => ({ templates: j?.workflowData?.templates ?? [] }),
@@ -127,11 +130,13 @@ export const WRITE_RULES = {
     created({ on: 'POST /workflow/{loc}/trigger', kind: 'trigger', ownParent: true, match: (row, body) => row.type === body.type && row.name === body.name,
       list: oneList(['triggers', 'data'], (ctx) => `/workflow/${e(ctx.args.locationId)}/trigger?${new URLSearchParams({ workflowId: ctx.body.workflowId })}`), json: withId })],
   noRead: { '*': 'one of the many writes of a build; the workflow itself shows what landed' } },
-  restore_workflow_version: { next: at('get_workflow_digest', 'workflowId'), okIsProof: true,
+  // As a NEW workflow, the one that the call names is the source, and it does not change: the read must find the new one.
+  restore_workflow_version: { next: (a, d) => { const made = d.to?.workflowId ?? d.partialProgress?.workflowCreated;
+    return a.asNewWorkflowName && !made ? { tool: 'list_workflows', args: { ...loc(a), search: a.asNewWorkflowName } } : { tool: 'get_workflow_digest', args: { ...loc(a), workflowId: a.asNewWorkflowName ? made : a.workflowId } }; },
     writes: [newWorkflow('name'),
       changed({ on: 'PUT /workflow/{loc}/{wid}', again: '/workflow/{loc}/{wid}', saved: () => false, json: (v) => v }),
       changed({ on: 'DELETE /workflow/{loc}/trigger/{tid}', again: '/workflow/{loc}/trigger' })],
-    reads: ['POST /workflow/{loc}/{wid}/validate-workflows'],
+    reads: CHECKS,
     noRead: { 'POST /workflow/{loc}/trigger': 'the restore puts the old triggers back one by one; the workflow shows what landed' } },
   unpublish_workflows: { next: (a) => ({ tool: 'list_workflows', args: { ...loc(a), ids: a.workflowIds } }), inTool: true },
   set_workflow_error_alerts: { next: at('get_account_workflow_overview'),
@@ -140,11 +145,11 @@ export const WRITE_RULES = {
     writes: [created({ on: 'POST /workflow/{loc}/directory', kind: 'folder', list: folders, inPlace: samePlace, json: withId }),
       changed({ on: 'PUT /workflow/{loc}/rename-directory/{folderId}', again: '/workflow/{loc}/list' })] },
   duplicate_workflow: { next: (a) => ({ tool: 'list_workflows', args: { ...loc(a), search: a.newName } }), writes: [newWorkflow('new_workflow_name')] },
-  move_workflows: { next: (a) => ({ tool: 'list_workflows', args: { ...loc(a), ids: a.workflowIds } }), okIsProof: true,
+  move_workflows: { next: (a) => ({ tool: 'list_workflows', args: { ...loc(a), ids: a.workflowIds } }),
     writes: [watched({ on: 'PUT /workflow/{loc}/move' }), watched({ on: 'PUT /workflow/{loc}/move-directory/{wid}' })] },
-  rename_workflow: { next: (a) => ({ tool: 'list_workflows', args: { ...loc(a), ids: a.renames.map((r) => r.workflowId) } }), okIsProof: true,
+  rename_workflow: { next: (a) => ({ tool: 'list_workflows', args: { ...loc(a), ids: a.renames.map((r) => r.workflowId) } }),
     writes: [changed({ on: 'PUT /workflow/{loc}/rename-workflow/{wid}', again: '/workflow/{loc}/{wid}' })] },
-  copy_workflow_to_location: { next: (a) => ({ tool: 'list_workflows', args: { locationId: a.targetLocationId } }), okIsProof: true,
+  copy_workflow_to_location: { next: (a) => ({ tool: 'list_workflows', args: { locationId: a.targetLocationId } }),
     writes: [watched({ on: 'POST /workflow/{loc}/{wid}/copy-workflow' })] },
   create_custom_field_folder: { next: raw((a) => `/locations/${e(a.locationId)}/customFields/search?documentType=folder&model=${e(a.model ?? 'contact')}&skip=0&limit=1000`),
     writes: [created({ on: 'POST /locations/{loc}/customFields', kind: 'custom-field folder', again: '/locations/{loc}/customFields/search', rows: rowsIn('customFieldFolders'),
@@ -165,7 +170,7 @@ export const WRITE_RULES = {
   set_course_access: { next: (a, d) => (d.productId ? { tool: 'get_course_progress', args: { ...loc(a), courseId: d.productId } } : raw(() => `/membership/locations/${e(a.locationId)}/offers/${e(a.offerId)}`)(a, d)),
     writes: [watched({ on: 'POST /membership/smart-list/attach-offer-user' }), watched({ on: 'DELETE /membership/smart-list/user-offer-management' })] },
   edit_quiz_questions: { next: raw((a) => `/membership/locations/${e(a.locationId)}/assessments/quiz/questions/${e(a.quizId)}`),
-    writes: [changed({ on: 'POST /membership/locations/{loc}/assessments/quiz/questions', again: '/membership/locations/{loc}/assessments/quiz/questions/{quizId}', saved: () => false })] },
+    writes: [changed({ on: 'POST /membership/locations/{loc}/assessments/quiz/questions', again: '/membership/locations/{loc}/assessments/quiz/questions/{quizId}', adds: true, saved: () => false })] },
 
   // ---- AI Studio ----
   get_studio_preview: { leaveAlone: 'its POST wakes the preview machine; a second one finds it awake' },
@@ -197,7 +202,7 @@ export const WRITE_RULES = {
     writes: [changed({ on: 'DELETE /snapshots-appengine/snapshot/{snapshotId}', again: '/snapshots/v2/{companyId}' }),
       changed({ on: 'POST /snapshots-appengine/snapshot/{snapshotId}/update', again: '/snapshots/v2/{companyId}' }),
       watched({ on: 'POST /snapshots/{snapshotId}/assets-status' }), watched({ on: 'PATCH /snapshots/{snapshotId}/assets-status' })] },
-  edit_pipeline: { next: raw((a) => `/opportunities/pipelines?locationId=${e(a.locationId)}`), okIsProof: true, reads: ['POST /opportunities/search'],
+  edit_pipeline: { next: raw((a) => `/opportunities/pipelines?locationId=${e(a.locationId)}`), reads: ['POST /opportunities/search'],
     writes: [watched({ on: 'PUT /opportunities/{opportunityId}' }), changed({ on: 'PUT /opportunities/pipelines/{pipelineId}', again: '/opportunities/pipelines' })] },
   create_smart_list: { next: at('check_smart_lists'), reads: ['POST /contacts/search/2'],
     writes: [created({ on: 'POST /contacts/smartlist/', kind: 'smart list', name: (b) => b.listName, nameOf: (r) => r.listName ?? r.name, json: (row) => ({ smartList: withId(row) }),
@@ -211,7 +216,7 @@ export const WRITE_RULES = {
     writes: [created({ on: 'POST /brand-boards/custom-colors/', kind: 'color', list: async (ctx) => colors(await ctx.get(`/brand-boards/custom-colors/${ctx.args.locationId}`, ctx.options)) })] },
   update_custom_color: { next: at('list_custom_colors'), writes: [changed({ on: 'PUT /brand-boards/custom-colors/{locationId}/{colorId}', again: '/brand-boards/custom-colors/{locationId}' })] },
   delete_custom_color: { next: at('list_custom_colors'), writes: [changed({ on: 'DELETE /brand-boards/custom-colors/{locationId}/{colorId}', again: '/brand-boards/custom-colors/{locationId}' })] },
-  import_custom_colors: { next: at('list_custom_colors'), writes: [changed({ on: 'POST /brand-boards/custom-colors/import', again: '/brand-boards/custom-colors/{locationId}', saved: () => false })] },
+  import_custom_colors: { next: at('list_custom_colors'), writes: [changed({ on: 'POST /brand-boards/custom-colors/import', again: '/brand-boards/custom-colors/{locationId}', adds: true, saved: () => false })] },
   set_custom_font_fallback: { next: at('list_custom_fonts'), writes: [changed({ on: 'PATCH /brand-boards/custom-fonts/{locationId}/{fontId}', again: '/brand-boards/custom-fonts/{locationId}' })] },
   delete_custom_font: { next: at('list_custom_fonts'), writes: [changed({ on: 'DELETE /brand-boards/custom-fonts/{locationId}/{fontId}', again: '/brand-boards/custom-fonts/{locationId}' })] },
   create_shipping_profile: { next: at('list_shipping_profiles'), writes: [store('/store/shipping-profile', 'shipping profile')] },
@@ -223,7 +228,7 @@ export const WRITE_RULES = {
   // ---- funnels, pages, redirects ----
   build_funnel_page: { next: at('get_funnel', 'funnelId'), inTool: true },
   edit_funnel: { next: at('get_funnel', 'funnelId'), inTool: true, reads: ['POST /funnels/lookup/exists', 'POST /funnels/domain/invalidate-cache'] },
-  create_funnel: { next: (a) => ({ tool: 'find_ghl_site', args: { ...loc(a), list: true, search: a.name } }), okIsProof: true,
+  create_funnel: { next: (a) => ({ tool: 'find_ghl_site', args: { ...loc(a), list: true, search: a.name } }),
     reads: ['POST /funnels/lookup/exists', 'POST /funnels/funnel/webinar/sessions'],
     writes: ['POST /funnels/funnel/create', 'POST /templates/template/load', 'POST /blogs/site'].map((on) => created({ on, kind: 'document', name: (_, ctx) => ctx.args.name,
       list: async (ctx) => { const { rows, truncated } = await listAllDocuments({ call: ctx.call }, ctx.args.locationId); if (!rows || truncated) throw new Error('the document list could not be read in full'); return rows; },
@@ -231,7 +236,7 @@ export const WRITE_RULES = {
       json: (row) => ({ ...withId(row), data: { status: 'processing', target: { assetId: row._id ?? row.id } } }) })) },
   get_funnel: { leaveAlone: 'its POST lists webinar sessions: a read' },
   find_ghl_site: { leaveAlone: 'its POST counts redirect clicks: a read' },
-  edit_redirects: { next: (a) => ({ tool: 'find_ghl_site', args: { ...loc(a), includeRedirects: true } }), okIsProof: true, reads: ['POST /funnels/lookup/exists'],
+  edit_redirects: { next: (a) => ({ tool: 'find_ghl_site', args: { ...loc(a), includeRedirects: true } }), reads: ['POST /funnels/lookup/exists'],
     writes: [created({ on: 'POST /funnels/lookup/redirect', kind: 'redirect', list: redirects, name: (b) => `${b.domain} ${b.path}`, nameOf: (r) => `${r.domain} ${r.path}`, json: (row) => ({ data: withId(row) }) }),
       changed({ on: 'PATCH /funnels/lookup/redirect/{id}', again: '/funnels/lookup/redirect/list' }),
       changed({ on: 'DELETE /funnels/lookup/redirect/{id}', again: '/funnels/lookup/redirect/list' })] },
@@ -257,7 +262,7 @@ export const WRITE_RULES = {
   update_blog_post: { next: at('get_blog_post', 'postId'), writes: [changed({ on: 'PUT /blogs/posts/{postId}', again: '/blogs/posts/{postId}' })] },
   publish_blog_post: { next: at('get_blog_post', 'postId'), writes: [changed({ on: 'PUT /blogs/posts/{postId}', again: '/blogs/posts/{postId}' })] },
   duplicate_blog_post: { next: at('get_blog_post', 'postId'), writes: [created({ on: 'POST /blogs/posts/duplicate', kind: 'copy of the post', list: blogPosts, match: () => true })] },
-  archive_blog_post: { next: at('get_blog_post', 'postId'), writes: [changed({ on: 'POST /blogs/posts/archive', again: '/blogs/posts/{postId}', saved: (v) => v?.archived === true })] },
+  archive_blog_post: { next: at('get_blog_post', 'postId'), writes: [changed({ on: 'POST /blogs/posts/archive', again: '/blogs/posts/{postId}', part: (j) => j?.data?.blogPost ?? j?.blogPost, saved: (v) => v?.archived === true })] },
 
   // ---- fields, values, tags, the inbox ----
   manage_custom_field: { next: at('list_account_entities'), writes: platform('customFields', 'customField', 'custom field') },
@@ -280,7 +285,7 @@ export const WRITE_RULES = {
       : { tool: 'read_conversation_settings', args: { ...loc(a), sections: ['savedViews'] } }),
   writes: [created({ on: `POST ${views}`, kind: 'saved view', again: views, rows: rowsIn('views') }),
     changed({ on: `PUT ${views}/{id}`, again: views }), changed({ on: `DELETE ${views}/{id}`, again: views }),
-    changed({ on: 'POST /conversations/messages/drafts', again: '/conversations/messages/drafts/{loc}/contacts/{contactId}', part: (j) => j,
+    changed({ on: 'POST /conversations/messages/drafts', again: '/conversations/messages/drafts/{loc}/contacts/{contactId}', adds: true, part: (j) => j,
       saved: (v, { body }) => rowsIn('drafts')(v).some((r) => r.body === body.body) }),
     changed({ on: 'DELETE /conversations/messages/drafts/{id}', again: '/conversations/messages/drafts/{loc}/contacts/{contactId}' }),
     watched({ on: 'POST /conversations/bulk' })] },

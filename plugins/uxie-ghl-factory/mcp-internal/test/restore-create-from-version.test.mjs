@@ -92,3 +92,24 @@ test('triggerFromVersion: sameWorkflow keeps a webhook id, a new workflow drops 
   assert.equal(triggerFromVersion(hook, { workflowId: 'N', sameWorkflow: false }).predeterminedId, undefined);
   assert.equal(triggerFromVersion({ ...hook, predeterminedId: 'P' }, { workflowId: 'N', sameWorkflow: false }).predeterminedId, undefined);
 });
+
+test('a write without a clear answer: the read that is named finds the NEW workflow, never the source', async () => {
+  const quick = { rereadOptions: { tries: 2, delays: [0, 0], sleep: async () => {} }, sleep: async () => {} };
+  const go = async (bad, orchestrate) => {
+    const f = fake(); const inner = f.deps.makeGw(); let gw = null;
+    const call = async (method, path, body) => (method === bad.method && path.startsWith(bad.path) ? { ok: false, status: 503, json: {} } : inner.call(method, path, body));
+    const r = await tool().handler(args({ confirm: true }), { ...f.deps, ...quick, makeGw: () => (gw = { call, uid: 'U' }), ...(orchestrate ? { orchestrate: (spec, g) => orchestrate(g ?? gw) } : {}) });
+    return r;
+  };
+  const trigger = await go({ method: 'POST', path: '/workflow/LOC/trigger' });
+  assert.equal(trigger.code, 'VERIFY_UNCLEAR', JSON.stringify(trigger).slice(0, 500));
+  assert.deepEqual(trigger.data.nextRead, { tool: 'get_workflow_digest', args: { locationId: 'LOC', workflowId: 'N' } });
+  const blank = await go({ method: 'POST', path: '/workflow/LOC' }, async (gw) => { const r = await gw.call('POST', '/workflow/LOC', { name: 'TEST copy' }); return { wid: null, aborted: `HTTP ${r.status}` }; });
+  assert.notEqual(blank.ok, true); assert.match(blank.remediation, /list_workflows \{"locationId":"LOC","search":"TEST copy"\}/);
+  assert.doesNotMatch(JSON.stringify(blank), /"workflowId":"W"/);
+});
+
+test('a restore in place still names its own workflow', async () => {
+  const { WRITE_RULES } = await import('../core/write-rules.mjs');
+  assert.deepEqual(WRITE_RULES.restore_workflow_version.next({ locationId: 'LOC', workflowId: 'W' }, {}), { tool: 'get_workflow_digest', args: { locationId: 'LOC', workflowId: 'W' } });
+});

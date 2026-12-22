@@ -23,12 +23,12 @@ export function recordReads(gw, { kept = new Map(), serve = null } = {}) {
 
 // What a read must hold to say anything: "not there any more" is proven by a list without the row, never by an answer without a list.
 const listIn = (...keys) => (j) => Array.isArray(j) || keys.some((k) => Array.isArray(j?.[k]));
-const READS = [['/funnels/funnel/fetch/', (j) => Boolean((j?.data ?? j)?._id ?? (j?.data ?? j)?.id)], ['/funnels/funnel/headers', listIn('securityHeaders')], ['/funnels/lookup/list', listIn('data')],
+const READS = [['/funnels/funnel/fetch/', (j) => { const doc = j?.data ?? j; return Boolean(doc?._id ?? doc?.id); }], ['/funnels/funnel/headers', listIn('securityHeaders')], ['/funnels/lookup/list', listIn('data')],
   ['/funnels/page/list', listIn('data')], ['/funnels/event', listIn('events')], ['/funnels/order-form/products', listIn('products')], ['/funnels/funnel/list', listIn('funnels', 'data')]];
 const isReadable = (path, json) => { const rule = READS.find(([start]) => path.startsWith(start)); return rule ? rule[1](json) : !isBlank(json); };
 /** Two refusals are answers: a deleted funnel (400 or 404 to its own id), and a funnel that has no cookie banner yet (404). */
 const isAnswer = (op, path, r) => (r?.ok ? isReadable(path, r.json) : (op === 'delete-funnel' && path.startsWith('/funnels/funnel/fetch/') && (r?.status === 400 || r?.status === 404))
-  || (r?.status === 404 && path.startsWith('/funnels/funnel/cookie-consent')));
+  || (r?.status === 404 && path.startsWith('/funnels/funnel/cookie-consent') && /data url not found/i.test(JSON.stringify(r.json ?? ''))));
 const failedRead = (kept, op) => [...kept].find(([path, r]) => !isAnswer(op, path, r))?.[1];
 const withoutTrace = ({ status, json }) => ({ status, json: json && typeof json === 'object' && !Array.isArray(json) ? { ...json, traceId: undefined } : json });
 const valueOf = (kept) => Object.fromEntries([...kept].map(([path, r]) => [path, withoutTrace(r)]));

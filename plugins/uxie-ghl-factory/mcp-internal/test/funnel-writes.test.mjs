@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TOOLS } from '../core/tools.mjs';
+import { nextFunnelRead, recordReads } from '../core/funnel-writes.mjs';
 import { setPublishMinAgeForTests } from '../core/publish-confirmation.mjs';
 setPublishMinAgeForTests(0);
 
@@ -66,7 +67,8 @@ function server(c, mode) {
   const old = structuredClone(db);
   const calls = [];
   let written = false; const lateReads = new Map();
-  const j = (json, status = 200) => ({ ok: status < 300, status, json: structuredClone(json) });
+  let trace = 0;   // each answer has its own trace id: that is no change of the funnel
+  const j = (json, status = 200) => ({ ok: status < 300, status, json: Array.isArray(json) ? structuredClone(json) : { ...structuredClone(json), traceId: `t${trace += 1}` } });
   const read = (path, d) => {
     const id = decodeURIComponent(path.split('/')[4]?.split('?')[0] ?? '');
     if (path.startsWith('/funnels/funnel/fetch/')) return d.gone ? j({ message: 'Funnel does not exist or is deleted' }, 400) : j(id === 'F1' ? d.funnel : d.copies[id]);
@@ -95,6 +97,7 @@ function server(c, mode) {
     }
     if (`${method} ${path}` === c.write) {
       let answer = {};
+      if (mode === 'refused') return j({ message: 'not valid' }, 422);
       if (mode !== 'unsaved') answer = c.apply(db, body) ?? {};
       written = true;
       if (mode === 'lost') throw new Error('socket hang up');
@@ -134,18 +137,21 @@ for (const c of OPS) {
   });
   test(`${name}: 503 and nothing changed → VERIFY_FAILED`, async () => {
     const { r, sent } = await run(c, 'unsaved');
-    assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r).slice(0, 700)); assert.equal(r.data.answer, 'not-saved'); assert.equal(sent, 1);
+    assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r).slice(0, 700)); assert.equal(r.data.answer, 'not-saved'); assert.equal(sent, 1); assert.doesNotMatch(r.detail, /The reads show/);
     if (c.twice) assert.match(r.remediation, /Directly before you send it again, read once more: \w+ \{/); else assert.match(r.remediation, /send the same call again/);
   });
+  test(`${name}: a refusal stays a refusal, and nothing is read for it`, async () => {
+    const { r, sent } = await run(c, 'refused');
+    assert.equal(r.ok, false); assert.equal(r.code, 'VALIDATION_FAILED', JSON.stringify(r).slice(0, 500)); assert.equal(sent, 1); assert.equal(r.data?.answer, undefined);
+  });
   test(`${name}: accepted or 503, and a read after it answers 404, 400, or 200 without a list → VERIFY_UNCLEAR, never ok`, async () => {
-    for (const status of [404, 400, 200]) for (const mode of ['503', 'ok', 'unsaved']) {
+    for (const [status, more] of [[404], [400], [200], [200, { message: 'partial' }]]) for (const mode of ['503', 'ok', 'unsaved']) {
       const s = server(c, mode); const inner = s.deps.makeGw().call; let sent = 0;
       const call = async (method, path, body) => {
         if (`${method} ${path}` === c.write) { sent += 1; return inner(method, path, body); }
-        return sent && method === 'GET' ? { ok: status === 200, status, json: { traceId: 't' } } : inner(method, path, body);
+        return sent && method === 'GET' ? { ok: status === 200, status, json: { traceId: 't', ...more } } : inner(method, path, body);
       };
-      // For these two, that refusal is an answer: the funnel is gone, or it has no banner yet.
-      if ((c.op === 'delete-funnel' && status !== 200) || (c.op === 'set-cookie-consent' && status === 404)) continue;
+      if (c.op === 'delete-funnel' && status !== 200) continue;   // here that refusal is the answer: the funnel is gone
       const r = await tool.handler({ locationId: 'LOC', funnelId: 'F1', op: c.op, confirm: true, ...c.args }, { ...s.deps, makeGw: () => ({ call, uid: 'U1' }) });
       assert.equal(r.code, 'VERIFY_UNCLEAR', `${status} ${mode}: ${JSON.stringify(r).slice(0, 600)}`); assert.equal(sent, 1);
     }
@@ -154,6 +160,7 @@ for (const c of OPS) {
     for (const mode of ['unread', 'blind']) {
       const { r, sent } = await run(c, mode);
       assert.equal(r.code, 'VERIFY_UNCLEAR', `${mode}: ${JSON.stringify(r).slice(0, 700)}`); assert.equal(sent, 1);
+      assert.match(r.detail, /5 of 5 reads failed \(HTTP 502\)/); assert.equal(r.data.op, c.op); assert.doesNotMatch(r.detail, /undefined|The reads show/);
       assert.match(r.remediation, /^Read first: (get_funnel|find_ghl_site) \{.*\}\. Do not send the write again before it\.$/);
       const next = TOOLS.find((t) => t.name === r.data.nextRead.tool); assert.ok(next.inputSchema.safeParse(r.data.nextRead.args).success, JSON.stringify(r.data.nextRead));
     }
@@ -192,3 +199,41 @@ for (const [bad, apply] of Object.entries(WRITES)) {
     }
   });
 }
+
+test('the read that an answer names is the view that shows the change', () => {
+  const next = (op, more = {}) => nextFunnelRead({ locationId: 'LOC', funnelId: 'F1', op, stepId: 'S1', name: 'Copy', ...more });
+  assert.deepEqual(next('clone-funnel'), { tool: 'find_ghl_site', args: { locationId: 'LOC', list: true, search: 'Copy' } });
+  assert.deepEqual(next('delete-step'), { tool: 'get_funnel', args: { locationId: 'LOC', funnelId: 'F1', view: 'summary' } });
+  assert.deepEqual(next('delete-event').args.view, 'events');
+  assert.deepEqual(next('edit-step-product'), { tool: 'get_funnel', args: { locationId: 'LOC', funnelId: 'F1', view: 'step-products', stepId: 'S1' } });
+});
+
+test('recordReads keeps what each GET answered, also a lost one, and leaves the rest of the gateway as it is', async () => {
+  const gw = { uid: 'U1', who() { return this === gw; }, call: async (method, path) => { if (path === '/lost') throw new Error('fetch failed'); return { ok: true, status: 200, json: { method, path } }; } };
+  const kept = new Map(); const serve = new Map([['/known', { ok: true, status: 200, json: 'served' }]]);
+  const rec = recordReads(gw, { kept, serve });
+  assert.equal(rec.uid, 'U1'); assert.equal(rec.who(), true);
+  assert.equal((await rec.call('GET', '/known')).json, 'served'); assert.equal((await rec.call('GET', '/a')).json.path, '/a'); await rec.call('PUT', '/b');
+  await assert.rejects(rec.call('GET', '/lost'), /fetch failed/);
+  assert.deepEqual([...kept.keys()], ['/known', '/a', '/lost']); assert.deepEqual(kept.get('/lost'), { ok: false, status: null, json: null });
+});
+
+test('a third state is unclear and says what the reads show', async () => {
+  const c = OPS.find((x) => x.op === 'update-step');
+  const { r } = await run({ ...c, apply: (d) => { d.funnel.steps[2].name = 'Somebody else'; } }, '503');
+  assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r).slice(0, 500)); assert.match(r.detail, /The reads show: the step did not read back as requested\./);
+});
+
+test('set-cookie-consent: "no banner yet" (404) is a state; a banner read that fails is not', async () => {
+  const c = { ...OPS.find((x) => x.op === 'set-cookie-consent'), args: { cookieConsent: { enabled: true, acknowledged: true } }, from: (d) => { d.cookie = null; } };
+  const go = async (after) => {
+    const s = server(c, 'unsaved'); const inner = s.deps.makeGw().call; let sent = 0;
+    const call = async (method, path, body) => {
+      if (`${method} ${path}` === c.write) sent += 1;
+      return method === 'GET' && path.startsWith('/funnels/funnel/cookie-consent') ? { ok: false, status: sent ? after.status : 404, json: { message: sent ? after.message : 'Data url not found' } } : inner(method, path, body);
+    };
+    return tool.handler({ locationId: 'LOC', funnelId: 'F1', op: c.op, confirm: true, ...c.args }, { ...s.deps, makeGw: () => ({ call, uid: 'U1' }) });
+  };
+  assert.equal((await go({ status: 404, message: 'Data url not found' })).code, 'VERIFY_FAILED');
+  for (const after of [{ status: 404, message: 'no route' }, { status: 500, message: 'Data url not found' }]) assert.equal((await go(after)).code, 'VERIFY_UNCLEAR', JSON.stringify(after));
+});

@@ -3071,7 +3071,7 @@ async function setConvaiOutbound(args, deps) {
 }
 
 // For the net under raw_request: a POST that the catalogue knows as a read stores nothing.
-const isCataloguedRead = (method, path) => { const row = matchCatalogRow(endpoints(), method, path); return Boolean(row) && endpointKind(row) === 'read'; };
+export const isCataloguedRead = (method, path) => { const row = matchCatalogRow(endpoints(), method, path); return Boolean(row) && endpointKind(row) === 'read'; };
 
 export const TOOLS = [
   {

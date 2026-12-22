@@ -31,7 +31,6 @@ export async function builtVersion({ gw, args, saved, earlier, waits }) {
     const r = await gw.call('GET', versionsPath(args));
     if (!r.ok || !Array.isArray(r.json)) throw readFailed(r);
     rows = r.json;
-    return rows.map((v) => v.version_id);
   } });
   if (result.answer === 'saved') return { versionId: mine()[0].version_id, rows };
   const next = versionsRead(args);

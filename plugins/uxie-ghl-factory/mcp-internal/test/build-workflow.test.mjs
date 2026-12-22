@@ -421,6 +421,33 @@ for (const [name, write] of [['the create', 'POST /workflow/LOC'], ['the auto-sa
   });
 }
 
+test('build_workflow names each trigger that was not saved, and only those', async () => {
+  const { gw, calls } = buildGateway();
+  const inner = gw.call; const stored = [];
+  gw.call = async (method, path, body) => {
+    if (method === 'POST' && path === '/workflow/LOC/trigger') { calls.push({ method, path, body }); if (body.name !== 'Second') return { status: 503, ok: false, json: { message: 'upstream' } }; stored.push({ ...body, id: 'T2' }); return { status: 200, ok: true, json: { id: 'T2' } }; }
+    return method === 'GET' && path.startsWith('/workflow/LOC/trigger?') ? { status: 200, ok: true, json: stored } : inner(method, path, body);
+  };
+  const [one] = triggerSpec().triggers;
+  const spec = { ...triggerSpec(), triggers: ['First', 'Second', 'Third'].map((name) => ({ ...one, ref: name.toLowerCase(), name })) };
+  const result = await buildTool().handler({ locationId: 'LOC', spec, ignoreUnresolved: false }, deps(gw));
+  // The reads of one call share 6.5 seconds: after the first trigger there is time for one read only, so the third is "unclear".
+  assert.equal(result.code, 'VERIFY_UNCLEAR', JSON.stringify(result).slice(0, 700));
+  assert.match(result.detail, /^It is unclear whether HighLevel saved the new trigger "Third": .* Not saved: the new trigger "First"\.$/);
+  assert.doesNotMatch(result.detail, /Second/);
+  assert.match(result.remediation, /EXISTS as a draft: do not build it again, add what is missing with edit_workflow/);
+});
+
+test('build_workflow: somebody else\'s trigger of the same type is not the one that was sent', async () => {
+  const { gw } = buildGateway(); const inner = gw.call;
+  const [one] = triggerSpec().triggers;
+  gw.call = async (method, path, body) => (method === 'POST' && path === '/workflow/LOC/trigger' ? { status: 503, ok: false, json: {} }
+    : method === 'GET' && path.startsWith('/workflow/LOC/trigger?') ? { status: 200, ok: true, json: [{ ...one, name: 'Stray', id: 'TX' }] } : inner(method, path, body));
+  const result = await buildTool().handler({ locationId: 'LOC', spec: triggerSpec(), ignoreUnresolved: false }, deps(gw));
+  assert.equal(result.code, 'VERIFY_UNCLEAR', JSON.stringify(result).slice(0, 500));
+  assert.match(result.detail, /the new trigger "Tagged": .* New, but not as sent: "Stray" TX/);
+});
+
 // The engine sends a refused trigger again after a short wait. After an unclear end that would make a second trigger.
 test('build_workflow: a trigger without an answer is sent once, although the engine tries again', async () => {
   const { gw, calls } = buildGateway();

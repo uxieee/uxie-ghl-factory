@@ -1428,6 +1428,7 @@ const studioCall = async (name, args, { live, write = 200, apply = true, secrets
     if (method !== 'GET') {
       writes += 1;
       if (apply && path.endsWith('/publish')) project = { ...project, published_at: '2026-02-02T00:00:00Z', published_version_id: body.version_id };
+      if (apply && path.endsWith('/unpublish')) project = { ...project, published_at: null, published_version_id: null };
       if (apply && path.endsWith('/secrets')) names.push(...Object.keys(body.secrets));
       if (write === 'lost') throw new Error('fetch failed');
       return { ok: write < 300, status: write, json: write < 300 ? { status: 'published', live_url: 'test.vibepreview.com' } : { message: 'no' } };
@@ -1444,12 +1445,22 @@ test('publish_studio_site: version V2 over V1, accepted but not stored → not o
   for (const write of [200, 503, 'lost']) {
     const { r, writes } = await studioCall('publish_studio_site', { versionId: 'V2' }, { live: 'V1', write, apply: false });
     assert.equal(r.code, 'VERIFY_FAILED', `${write}: ${JSON.stringify(r)}`); assert.equal(r.data.answer, 'not-saved'); assert.equal(writes, 1);
+    assert.equal(r.data.alsoSaved, undefined); assert.equal(r.data.writeAnswer, write === 200 ? undefined : write === 'lost' ? 'no answer' : 503);
     if (write === 200) { assert.equal(r.data.appliedVerified, false); assert.match(r.detail, /The site serves version V1/); }
     const yes = await studioCall('publish_studio_site', { versionId: 'V2' }, { live: 'V1', write, lateReads: write === 200 ? 2 : 0 });
     assert.equal(yes.r.ok, true, `${write}: ${JSON.stringify(yes.r)}`); assert.equal(yes.r.data.publishedVersionId, 'V2'); assert.equal(yes.r.data.appliedVerified, true); assert.equal(yes.writes, 1);
   }
   const refused = await studioCall('publish_studio_site', { versionId: 'V1' }, { live: 'V1', write: 422, apply: false });
   assert.equal(refused.r.ok, false, 'a refusal is not hidden by the version that was live before');
+});
+
+test('unpublish_studio_site: 503 or no answer, and a read decides', async () => {
+  for (const write of [503, 'lost']) {
+    const no = await studioCall('unpublish_studio_site', {}, { live: 'V1', write, apply: false });
+    assert.equal(no.r.code, 'VERIFY_FAILED', JSON.stringify(no.r)); assert.equal(no.r.data.answer, 'not-saved'); assert.equal(no.r.data.alsoSaved, undefined);
+    const yes = await studioCall('unpublish_studio_site', {}, { live: 'V1', write });
+    assert.equal(yes.r.ok, true, JSON.stringify(yes.r)); assert.equal(yes.r.data.answer, 'saved'); assert.equal(yes.writes, 1);
+  }
 });
 
 test('set_studio_secrets: a secret that the list does not show → not ok, and it is named', async () => {

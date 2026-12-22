@@ -8,7 +8,7 @@
 //      unclear     the tool gets the error; the call answers VERIFY_UNCLEAR and names the read to do.
 //   3. No rule names a read: unclear, with the read to do.
 // Nothing here ever sends a write a second time.
-import { ok } from './errors.mjs';
+import { CODES, ok } from './errors.mjs';
 import { afterUncertainWrite, holds, isBlank, isUncertainWrite, leftBehind, readBackData, readBackFailure, readBackWaits, readCall, readFailed, sameValue, wasJudged } from './read-back.mjs';
 
 // ---- the kinds of rule ----
@@ -19,6 +19,25 @@ export const route = (text) => new RegExp(`^${text.replace(/[.*+?^$()|[\]\\]/g, 
 const pathOf = (path) => String(path).split('?')[0];
 const idOf = (row) => row?._id ?? row?.id;
 const clean = (name) => String(name ?? '').trim();
+
+// The state from before the write may not slow down an ordinary create. What the tool has read already in this call is used first,
+// and at most two more requests are made. A longer list is not known then, and an unclear end stays "unclear".
+const MOST_READS_BEFORE = 2;
+function sparing(ctx) {
+  let left = MOST_READS_BEFORE;
+  const call = async (method, path, ...rest) => {
+    const own = ctx.own(path);
+    if (own) return { ok: true, status: 200, json: own.json };
+    if (left === 0) throw new Error('the list is too long to read before the write');
+    left -= 1;
+    return ctx.call(method, path, ...rest);
+  };
+  return { ...ctx, call, get: getWith(call) };
+}
+const EMPTY = 'an empty answer';
+const getWith = (call) => async (path, options) => { const r = await call('GET', path, undefined, options); if (!r?.ok) throw readFailed(r); if (isBlank(r.json)) throw new Error(EMPTY); return r.json; };
+/** The same path with the same query, in any order. */
+const pathKey = (path) => { const [route, query = ''] = String(path).split('?'); return `${route}?${[...new URLSearchParams(query)].map((p) => p.join('=')).sort().join('&')}`; };
 
 /**
  * A NEW object. It is looked for by its exact name in a list that is compared with the list from before the write.
@@ -34,9 +53,9 @@ const clean = (name) => String(name ?? '').trim();
 export function created({ on, kind, list, again, rows, ownParent = false, name = (b) => b.name, nameOf = (r) => r?.name, idOf: id = idOf, match, inPlace = () => true, json = (row) => row }) {
   return { on: route(on), makes: true, prepare: async (ctx) => {
     const earlier = again && ctx.seen(again).at(-1);
-    const readList = list ? () => list(ctx) : earlier && (async () => rows(await ctx.get(earlier.path, earlier.options)));
+    const readList = list ? (from = ctx) => list(from) : earlier && (async () => rows(await ctx.get(earlier.path, earlier.options)));
     if (!readList) return null;
-    const old = ownParent ? [] : earlier && !earlier.stale ? rows(earlier.json) : await readList().catch(() => null);
+    const old = ownParent ? [] : earlier && !earlier.stale ? rows(earlier.json) : await readList(sparing(ctx)).catch(() => null);
     const known = old && new Set([...old.map(id), ...(ownParent ? ctx.made : [])]);
     const wanted = match ? null : clean(name(ctx.body, ctx));
     const hits = (fresh) => fresh.filter((r) => (match ? match(r, ctx.body) : clean(nameOf(r)) === wanted && inPlace(r, ctx.body)));
@@ -44,10 +63,11 @@ export function created({ on, kind, list, again, rows, ownParent = false, name =
     return {
       used: earlier,
       adds: true,
-      what: `the new ${kind}${match ? '' : ` "${wanted}"`}`,
+      what: `the new ${kind}${wanted ?? ctx.body?.name ? ` "${wanted ?? ctx.body.name}"` : ''}`,
       before: known ? [] : undefined,
       read: async () => { fresh = (await readList()).filter((r) => !known?.has(id(r))); return fresh; },
       saved: () => Boolean(known) && hits(fresh).length === 1,
+      stop: ({ error }) => !known && !error,   // without the state before, more reads prove nothing more
       seen: () => (hits(fresh).length ? `${known ? 'New and' : 'Listed'} as sent: ${hits(fresh).map(id).join(', ')}.`
         : known && fresh.length ? `New, but not as sent: ${fresh.slice(0, 5).map((r) => `${nameOf(r) ? `"${nameOf(r)}" ` : ''}${id(r)}`).join(', ')}.` : ''),
       json: () => json(hits(fresh)[0]),
@@ -96,10 +116,11 @@ const listIsThere = (earlier, fresh, id) => {
  *   saved   (value, ctx, before) => does the read show the new value? Left out: a delete is saved when the object is gone, another
  *           write when one object in the read holds all that was sent.
  *   part    (json, ctx) => the part that the write changes. Left out: the object with the id from the path of the write.
+ *   adds    the write adds something to a list: a second send can add it twice.
  *   seesAll the read shows every change of this write, also when it does not hold the fields by the name that was sent.
  * When the state moved but `saved` does not know the new value, the tool goes on and its own check decides.
  */
-export function changed({ on, again, path, start, saved, part, seesAll = Boolean(saved), json = (value) => value }) {
+export function changed({ on, again, path, start, saved, part, adds = false, seesAll = Boolean(saved), json = (value) => value }) {
   return { on: route(on), prepare: async (ctx) => {
     const reads = again ? ctx.seen(again) : [];
     if (!reads.length && !path) return null;
@@ -118,12 +139,14 @@ export function changed({ on, again, path, start, saved, part, seesAll = Boolean
     const moved = () => !sameValue(last, before);
     return {
       used: earlier,
+      adds,
       what: `the ${isDelete ? 'delete' : 'change'} (${ctx.method} ${pathOf(ctx.path)})`,
       before,
       read: async () => {
         const r = await ctx.call('GET', earlier.path, undefined, earlier.options);
         const gone = isDelete && byId && (r?.status === 404 || r?.status === 410);
         if (!r?.ok && !gone) throw readFailed(r);
+        if (!gone && isBlank(r.json)) throw new Error(EMPTY);
         if (isDelete && !gone && held !== null && !byId && !listIsThere(earlier.json, r.json, ids[0])) throw new Error('the list answered without rows');
         last = gone ? null : partOf(r.json) ?? null;
         return last;
@@ -150,6 +173,7 @@ const noReadWhy = ({ noRead }, { method, path }) => {
   return noRead?.[key] ?? 'the state before the write was not read';
 };
 
+const MOST_NAMED = 5;
 // The words with which the tools say that their own read shows the change.
 const PROVEN = new Set(['applied', 'created', 'deleted', 'duplicated', 'imported', 'archived', 'added', 'no-change', 'granted', 'already-had', 'revoked', 'already-absent']);
 // A stream that broke off, or a 5xx to it, may have made the object all the same.
@@ -176,7 +200,7 @@ function watchWrites({ rule, args, deps, isRead }) {
     if (verb === 'GET') {
       readError = 'no answer';
       const r = await run();
-      readError = !r?.ok ? `HTTP ${r?.status ?? 'without a status'}` : isBlank(r.json) ? 'an empty answer' : null;
+      readError = !r?.ok ? `HTTP ${r?.status ?? 'without a status'}` : isBlank(r.json) ? EMPTY : null;
       if (r?.ok) seen.push({ path, options, json: r.json });
       return r;
     }
@@ -184,7 +208,7 @@ function watchWrites({ rule, args, deps, isRead }) {
     if (rule.reads?.some((r) => route(r).test(`${verb} ${path}`)) || (rule.anyRoute && isRead(verb, path))) return run();
     const call = (...given) => target.call(...given);
     const ctx = { method: verb, path, body, options, args, gw: target, call, made,
-      get: async (p, o) => { const r = await call('GET', p, undefined, o); if (!r?.ok) throw readFailed(r); return r.json; },
+      get: getWith(call), own: (p) => seen.findLast((g) => !g.stale && pathKey(g.path) === pathKey(p)),
       seen: (paths) => seen.filter((g) => [paths].flat().some((p) => route(p).test(g.path))) };
     // Some engines try a failed write again. After an unclear end that makes a duplicate: the first answer is given again.
     const same = uncertain.find((e) => e.method === verb && e.path === path && sameValue(e.body, body) && !e.handedOver);
@@ -216,7 +240,7 @@ function watchWrites({ rule, args, deps, isRead }) {
     entry.handedOver = true;
     const json = plan.json();
     made.add(idOf(json));
-    return { ok: true, status: write.value?.status ?? null, json, afterReadBack: true };
+    return { ok: true, status: write.value?.status ?? null, json };
   }
 
   const gateway = (target) => (!isObject(target) ? target : new Proxy(target, {
@@ -233,7 +257,7 @@ function watchWrites({ rule, args, deps, isRead }) {
   // HighLevel accepted the write. "ok" while the read of the tool does not show it is no "ok"; and a tool that stops
   // because its read failed must not look like a write that failed: the error of a READ would make the agent send again.
   const isUnproven = (result) => (result?.ok !== true ? Boolean(readError) && !result?.data?.answer
-    : typeof rule.noRead !== 'string' && (deniedByTool(result) || (Boolean(readError) && !rule.inTool && !rule.okIsProof && !provenByTool(result))));
+    : typeof rule.noRead !== 'string' && (deniedByTool(result) || (Boolean(readError) && !rule.inTool && !provenByTool(result))));
   function unproven(result) {
     const data = isObject(result.data) ? result.data : {};
     const next = rule.next ? rule.next(args, data) : null;
@@ -243,8 +267,9 @@ function watchWrites({ rule, args, deps, isRead }) {
   }
 
   function finish(result) {
+    if (result?.code === CODES.CONFIRM_REQUIRED) return result;   // a preview: what it sent was a check
     if (!uncertain.length) return landed && isUnproven(result) ? unproven(result) : result;
-    const proven = rule.okIsProof ? result?.ok === true && (rule.okIsProof === true || rule.okIsProof(result.data)) : provenByTool(result);
+    const proven = provenByTool(result);
     const mine = uncertain.filter((e) => e.result || e.toolDecides || !wasJudged(e.write));
     if (!mine.length) return result;            // the tool judged them itself
     if (rule.inTool && result?.ok === false && ['not-saved', 'unclear'].includes(result.data?.answer)) return result;
@@ -263,7 +288,11 @@ function watchWrites({ rule, args, deps, isRead }) {
       : { reads: worst.result?.reads ?? 0, answer: 'unclear',
         why: worst.toolDecides ? 'the reads after it do not show the full change' : worst.result?.why ?? noReadWhy(rule, worst) };
     const others = landed + mine.length - open.length;
-    const failure = readBackFailure(judgedAs, { what: worst.plan?.what ?? `the write (${worst.method} ${pathOf(worst.path)})`, next, seen: worst.plan?.seen?.() ?? '', adds: worst.plan?.adds,
+    // Every open write is named: a build with two lost triggers says which two.
+    const isLost = (e) => e.result?.answer === 'not-saved';
+    const named = (list) => { const all = [...new Set(list.map((e) => e.plan?.what ?? `the write (${e.method} ${pathOf(e.path)})`))]; return `${all.slice(0, MOST_NAMED).join(', ')}${all.length > MOST_NAMED ? ` and ${all.length - MOST_NAMED} more` : ''}`; };
+    const lost = judgedAs.answer === 'not-saved' ? [] : open.filter(isLost);
+    const failure = readBackFailure(judgedAs, { what: named(open.filter((e) => !lost.includes(e))), next, seen: [worst.plan?.seen?.(), lost.length ? `Not saved: ${named(lost)}.` : ''].filter(Boolean).join(' '), adds: worst.plan?.adds,
       ...(others > 0 ? { again: `${others} other write(s) of this call are saved. ${worst.plan?.adds || !next ? '' : `Read: ${readCall(next)}. `}Send only what is missing.` } : {}) });
     const also = rule.also?.(result?.data ?? {});
     return { ...failure, ...(also ? { remediation: `${failure.remediation} ${also}` } : {}), ...dataOf({ ...(isObject(result?.data) ? result.data : {}), ...readBackData({ ...judgedAs, writeAnswer: statusOf(worst) }, next),

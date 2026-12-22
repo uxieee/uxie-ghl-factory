@@ -71,6 +71,21 @@ test('the read that each row names is a real tool, and its arguments pass that t
   }
 });
 
+test('the reads that need a switch have it on: without it they show nothing of the change', () => {
+  const next = (name, data = {}) => WRITE_RULES[name].next(ARGS, data);
+  assert.deepEqual(next('create_funnel'), { tool: 'find_ghl_site', args: { locationId: LOC, list: true, search: 'TEST-X' } });
+  assert.deepEqual(next('edit_redirects'), { tool: 'find_ghl_site', args: { locationId: LOC, includeRedirects: true } });
+  assert.deepEqual(next('build_workflow'), { tool: 'list_workflows', args: { locationId: LOC, search: 'TEST-X' } });
+  assert.deepEqual(next('build_workflow', { wid: 'W9' }), { tool: 'get_workflow_digest', args: { locationId: LOC, workflowId: 'W9' } });
+  assert.match(next('create_custom_field_folder').args.path, /model=contact/); assert.match(WRITE_RULES.create_custom_field_folder.next({ locationId: LOC }, {}).args.path, /model=contact/);
+});
+
+test('raw_request: a POST that the catalogue knows as a read is not a write that can be lost', async () => {
+  const gw = { call: async () => ({ ok: false, status: 503, json: {} }) };
+  const go = (path) => byName.get('raw_request').handler({ locationId: LOC, method: 'POST', path, body: { a: 1 }, confirm: true }, { ...quick, state: { allowedLocations: new Set([LOC]) }, makeGw: () => gw });
+  assert.equal((await go('/workflows/es/search')).code, 'HTTP_503'); assert.equal((await go('/calendars/x')).code, 'VERIFY_UNCLEAR');
+});
+
 test('no tool under the net can say "failed" after a 503 or a lost connection, whatever its own code answers', async () => {
   for (const [name, rule] of Object.entries(WRITE_RULES)) {
     if (rule.leaveAlone) continue;
@@ -184,6 +199,14 @@ test('a 503 that a read showed as saved, and then the tool\'s own read fails →
   assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r)); assert.equal(r.data.toolSaid.code, 'HTTP_502');
 });
 
+test('a preview that sent a check and then lost a read stays a preview: nothing was written', async () => {
+  const preview = { ok: false, code: 'CONFIRM_REQUIRED', data: { preview: {} } };
+  for (const check of [200, 503]) {
+    const tool = honestWriteTool({ name: 't', handler: async (_, deps) => { const gw = deps.makeGw(); await gw.call('POST', '/check', {}); await gw.call('GET', '/things/A1'); return preview; } }, { t: { next: () => ({ tool: 'x', args: {} }) } });
+    assert.equal(await tool.handler({}, { ...quick, makeGw: () => ({ call: async (m) => (m === 'GET' ? { ok: false, status: 502, json: {} } : { ok: check < 300, status: check, json: {} }) }) }), preview, String(check));
+  }
+});
+
 test('a rule that cannot prepare its read never stops the write; the answer is then unclear', async () => {
   let puts = 0;
   const tool = honestWriteTool({ name: 't', handler: async (_, deps) => { const w = await deps.makeGw().call('POST', '/things', { name: 'X' }); return w.ok ? { ok: true, data: {} } : fail('HTTP_503', 'x', 'y'); } },
@@ -203,7 +226,7 @@ const CREATES = [
   { tool: 'create_form', args: { name: 'TEST-X', fields: [{ type: 'email', tag: 'email' }] }, write: 'POST /forms/', list: /^\/forms\/\?/, answer: (rows) => ({ forms: rows }), row: (b, id) => ({ _id: id, name: b.name }),
     reads: (path, rows, saves) => ({ form: { ...rows.at(-1), ...saves.at(-1) } }) },
   { tool: 'create_workflow_folder', args: { name: 'TEST-X' }, write: 'POST /workflow/{l}/directory', list: /\/list\?/, answer: (rows) => ({ rows }), row: (b, id) => ({ _id: id, name: b.name, type: 'directory', parentId: b.parentId }) },
-  { tool: 'duplicate_workflow', args: { workflowId: ID('w'), newName: 'TEST-X' }, write: 'POST /workflow/{l}', list: /\/list\?/, answer: (rows) => ({ rows }), row: (b, id) => wfDoc(id, b.new_workflow_name),
+  { tool: 'duplicate_workflow', args: { workflowId: ID('w'), newName: 'TEST-X' }, write: 'POST /workflow/{l}', list: /\/list\?.*includeCustomObjects=true&includeObjectiveBuilder=true/, answer: (rows) => ({ rows }), row: (b, id) => wfDoc(id, b.new_workflow_name),
     reads: (path, rows) => (/trigger/.test(path) ? [] : rows.find((r) => path.includes(r.id)) ?? wfDoc(ID('w'), 'Source')) },
   { tool: 'create_custom_field_folder', args: { name: 'TEST-X', model: 'contact' }, write: 'POST /locations/{l}/customFields', list: /customFields\/search/, answer: (rows) => ({ customFieldFolders: rows }), row: (b, id) => ({ id, name: b.name, model: b.model }) },
   { tool: 'create_brand_voice', args: { name: 'TEST-X' }, write: 'POST /brand-boards/voices/', list: /voices\/L+$/, answer: (rows) => ({ brandVoices: rows }), row: (b, id) => ({ _id: id, name: b.name }), reads: (path, rows) => ({ brandVoice: rows.at(-1) }) },
@@ -214,6 +237,7 @@ const CREATES = [
   { tool: 'create_blog_post', args: { blogId: ID('b'), title: 'TEST-X' }, write: 'POST /blogs/posts', list: /blogs\/posts\/all/, answer: (rows) => ({ blogs: rows, count: rows.length }), row: (b, id) => ({ _id: id, title: b.title, blogId: b.blogId, status: 'DRAFT' }),
     reads: () => ({ data: [{ _id: ID('b'), name: 'Site' }], count: 1 }) },
   { tool: 'upsert_blog_taxonomy', args: { kind: 'category', name: 'TEST-X' }, write: 'POST /blogs/categories', list: /blogs\/categories/, answer: (rows) => ({ categories: rows, count: rows.length }), row: (b, id) => ({ _id: id, label: b.label }) },
+  { tool: 'upsert_blog_taxonomy', args: { kind: 'author', name: 'TEST-X' }, write: 'POST /blogs/authors', list: /blogs\/authors/, answer: (rows) => ({ authors: rows, count: rows.length }), row: (b, id) => ({ _id: id, name: b.name }) },
   { tool: 'manage_tag', args: { action: 'create', name: 'test-x' }, write: 'POST /locations/{l}/tags', list: /\/tags$/, answer: (rows) => ({ tags: rows }), row: (b, id) => ({ id, name: b.name }) },
   { tool: 'manage_custom_field', args: { action: 'create', name: 'TEST-X', dataType: 'TEXT' }, write: 'POST /locations/{l}/customFields', list: /\/customFields$/, answer: (rows) => ({ customFields: rows }), row: (b, id) => ({ id, ...b }) },
   { tool: 'manage_custom_value', args: { action: 'create', name: 'TEST-X', value: 'v' }, write: 'POST /locations/{l}/customValues', list: /\/customValues$/, answer: (rows) => ({ customValues: rows }), row: (b, id) => ({ id, ...b }) },
@@ -224,17 +248,22 @@ const CREATES = [
     row: (b, id) => ({ id, domain: b.domain, path: b.path, target: b.target, action: b.action }) },
   { tool: 'create_funnel', args: { kind: 'funnel', name: 'TEST-X' }, write: 'POST /funnels/funnel/create', list: /funnel\/list/, answer: (rows) => ({ funnels: rows, count: rows.length }), row: (b, id) => ({ _id: id, name: b.name, type: b.type, steps: [] }),
     reads: (path, rows) => ({ data: rows.find((r) => path.includes(r._id)) }) },
-  { tool: 'create_smart_list', args: { listName: 'TEST-X', conditions: [{ field: 'first_name', operator: 'eq', value: 'A' }] }, write: 'POST /contacts/smartlist/', list: /smartlist\/search/, answer: (rows) => ({ smartLists: rows }),
+  { tool: 'create_funnel', args: { kind: 'store', name: 'TEST-X' }, write: 'POST /templates/template/load', list: /funnel\/list/, answer: (rows) => ({ funnels: rows, count: rows.length }),
+    row: (b, id) => ({ _id: id, name: b.name === 'Old' ? 'Old' : 'TEST-X', type: 'website', isStoreActive: true, steps: Array.from({ length: 7 }, (_, i) => ({ id: `S${i}`, name: `Step ${i}`, pages: [`P${i}`] })) }), reads: (path, rows) => ({ data: rows.find((r) => path.includes(r._id)) }) },
+  { tool: 'create_smart_list', args: { listName: 'TEST-X', conditions: [{ field: 'first_name', operator: 'eq', value: 'A' }] }, write: 'POST /contacts/smartlist/', list: /smartlist\/search\?.*transform=true/, answer: (rows) => ({ smartLists: rows }),
     row: (b, id) => ({ ...b, id }), reads: (path, rows) => (/customFields/.test(path) ? { customFields: [] } : { smartList: rows.at(-1) }) },
   { tool: 'create_snapshot', args: { name: 'TEST-X', selectedAssets: { tags: ['t1'] } }, write: 'POST /snapshots-appengine/v2/snapshots', list: /^\/snapshots\/v2\/g/, answer: (rows) => ({ snapshots: rows, totalCount: rows.length }), row: (b, id) => ({ id, name: b.name }),
     reads: (path) => (/^\/locations\//.test(path) ? { location: { companyId: ID('g') } } : { data: { tags: [{ id: 't1', name: 'One' }] } }) },
-  { tool: 'create_convai_agent', args: { spec: { name: 'TEST-X', mode: 'suggestive', channels: ['SMS'], goal: 'Test only.' } }, write: 'POST /ai-employees/employees', list: /employees\/search/, answer: (rows) => ({ employees: rows, totalCount: rows.length }), row: (b, id) => ({ ...b, id, name: b.employeeName ?? b.name }),
+  { tool: 'create_convai_agent', args: { spec: { name: 'TEST-X', mode: 'suggestive', channels: ['SMS'], goal: 'Test only.' } }, write: 'POST /ai-employees/employees', list: /employees\/search/, answer: (rows) => ({ employees: rows, totalCount: rows.length }), row: ({ employeeName, ...b }, id) => ({ ...b, id, name: employeeName ?? b.name }),   // the read says name, the write employeeName
     reads: (path, rows) => rows.at(-1) },
   { tool: 'set_agent_deployment', args: { agentId: ID('a'), channel: 'WebChat', enabled: false }, write: 'POST /agent-deployment/routing-config/configs', list: /routing-config\/configs\?/, answer: (rows) => rows, old: { channel: 'SMS', providerId: 'SMS', agentId: ID('z') }, row: (b, id) => ({ ...b, id }) },
   { tool: 'build_course', args: { spec: { course: { title: 'TEST-X', description: 'x' }, chapters: [{ title: 'Start', lessons: [{ title: 'Read', text: '<p>x</p>' }] }], offer: null } }, write: 'POST /membership/locations/{l}/products', list: /\/products\?/, answer: (rows) => ({ products: rows }), row: (b, id) => ({ id, title: b.title }), other: { id: ID('5') }, reads: () => ({ id: ID('5'), title: 'Read', visibility: 'published', contentType: 'video', description: '<p>x</p>' }) },
   { tool: 'duplicate_blog_post', args: { postId: ID('1'), expectedName: 'Old' }, write: 'POST /blogs/posts/duplicate', list: /blogs\/posts\/all/, answer: (rows) => ({ blogs: rows, count: rows.length }), row: (b, id) => ({ _id: id, title: 'Old', blogId: ID('b'), status: 'DRAFT', locationId: LOC }),
     reads: (path, rows) => (/blog\/list/.test(path) ? { data: [{ _id: ID('b'), name: 'Site' }], count: 1 } : { blogPost: rows[0] }) },
 ];
+
+/** The count of ALL rows, also when the answer is one page of them. An answer that is a bare list stays one. */
+const counted = (json, all) => (Array.isArray(json) ? json : Object.fromEntries(Object.entries(json).map(([k, v]) => [k, ['count', 'total', 'totalCount'].includes(k) ? all : v])));
 
 test('every tool that makes something has a case here', () => {
   const elsewhere = ['build_workflow',          // build-workflow.test.mjs
@@ -245,20 +274,31 @@ test('every tool that makes something has a case here', () => {
   assert.deepEqual(makes.filter((n) => !elsewhere.includes(n) && !CREATES.some((c) => c.tool === n)), []);
 });
 
-async function create(c, mode) {
+/** many: so many old rows more, and the list comes in pages, as HighLevel gives it. inner: the tool without the net. */
+async function create(c, mode, { many = 0, inner = false } = {}) {
   const old = { ...c.row({ ...c.old, name: 'Old', label: 'Old', title: 'Old', listName: 'Old', new_workflow_name: 'Old', parentId: null, domain: 'www.example.com', path: '/old', type: 'website' }, ID('1')) };
-  const rows = [old];
+  const rows = [old, ...Array.from({ length: many }, (_, i) => { const id = String(i).padStart(20, 'm'); return { ...structuredClone(old), ...('_id' in old ? { _id: id } : {}), ...('id' in old ? { id } : {}), ...Object.fromEntries(['name', 'title', 'label', 'listName'].filter((k) => k in old).map((k) => [k, `Old ${i}`])) }; })];
+  const page = (path) => {
+    if (!many) return rows;
+    const q = new URLSearchParams(path.split('?')[1]); const after = q.get('startAfter');
+    const from = after ? rows.findIndex((r) => (r.id ?? r._id) === after) + 1 : Number(q.get('offset') ?? q.get('skip') ?? 0);
+    const word = q.get('query') || (q.get('search') ?? '');
+    return (word ? rows.filter((r) => String(r.name).includes(word)) : rows).slice(from, from + Number(q.get('limit') ?? rows.length + 1));
+  };
+  let calls = 0;
   const writes = [];
   const saves = [];
   let failing = false;
   const call = async (method, path, body) => {
+    calls += 1;
     if (method === 'GET') {
       if (failing) return { ok: false, status: 502, json: {} };
-      const json = c.list.test(path) ? c.answer(structuredClone(rows)) : c.reads?.(path, rows, saves) ?? {};
+      const json = c.list.test(path) ? counted(c.answer(structuredClone(page(path))), rows.length) : c.reads?.(path, rows, saves) ?? {};
       return { ok: true, status: 200, json };
     }
     if (!route(c.write).test(`${method} ${path}`)) { if (/^\/forms\//.test(path)) saves.push(body); return { ok: true, status: 200, json: c.other ?? {} }; }
     writes.push(body);
+    if (mode === 'refused') return { ok: false, status: 422, json: { message: 'no' } };
     if (mode !== 'not-saved') rows.push(c.row(body, ID('2')));
     if (mode === 'two') rows.push(c.row(body, ID('3')));
     if (mode === 'list-fails') failing = true;
@@ -268,8 +308,48 @@ async function create(c, mode) {
   const gw = { call, loc: LOC, uid: ID('u'), companyId: ID('g'), capabilities: {}, readBackUntil: async (fn) => { const hit = await fn(1); return { hit, attempts: 1, last: hit }; } };
   const tool = byName.get(c.tool);
   const args = { locationId: LOC, ...c.args, ...(c.confirm === false ? {} : { confirm: true }) };
-  const r = await tool.handler(args, { ...quick, state: { allowedLocations: new Set([LOC]) }, makeGw: () => gw });
-  return { r, writes };
+  const r = await (inner ? tool.handler.inner : tool.handler)(args, { ...quick, state: { allowedLocations: new Set([LOC]) }, makeGw: () => gw });
+  return { r, writes, calls };
+}
+
+test('an ordinary create costs at most 2 requests more, also when the account has 100 old objects', async () => {
+  for (const c of CREATES) for (const many of [0, 100]) {
+    const plain = await create(c, 'refused', { many, inner: true });
+    const net = await create(c, 'refused', { many });
+    assert.equal(plain.writes.length, 1, `${c.tool}: ${JSON.stringify(plain.r).slice(0, 400)}`); assert.equal(net.writes.length, 1);
+    assert.ok(net.calls - plain.calls <= 2, `${c.tool} with ${many} old rows: ${plain.calls} → ${net.calls} requests`);
+    if (process.env.SHOW) console.log(c.tool, many, plain.calls, net.calls, many ? (await create(c, '503', { many })).r.data?.answer : '');
+  }
+});
+
+test('a list of two pages is still read in full before an ordinary create: 503 and stored → saved', async () => {
+  for (const c of CREATES) for (const many of c.tool === 'create_convai_agent' ? [12, 30] : [12]) {
+    const { r } = await create(c, '503', { many });
+    assert.equal(r.ok, true, `${c.tool}: ${JSON.stringify(r).slice(0, 500)}`); assert.equal(r.data.answer, 'saved', c.tool);
+  }
+});
+
+test('a new object with the name but in another folder is not the one that was sent', async () => {
+  for (const c of [CREATES.find((x) => x.tool === 'create_form'), CREATES.find((x) => x.tool === 'create_workflow_folder')]) {
+    const inFolder = { ...c, args: { ...c.args, parentId: ID('f') } };
+    const yes = await create({ ...inFolder, row: (b, id) => ({ ...c.row(b, id), parentId: b.parentId }) }, '503');
+    assert.equal(yes.r.ok, true, `${c.tool}: ${JSON.stringify(yes.r).slice(0, 500)}`);
+    const no = await create({ ...inFolder, row: (b, id) => ({ ...c.row(b, id), parentId: ID('9') }) }, '503');
+    assert.equal(no.r.code, 'VERIFY_UNCLEAR', `${c.tool}: ${JSON.stringify(no.r).slice(0, 500)}`); assert.match(no.r.detail, /New, but not as sent/);
+  }
+  // At the root, "no folder" is stored as null, as an empty text or not at all: all the same place.
+  const folder = CREATES.find((x) => x.tool === 'create_workflow_folder');
+  for (const parentId of [null, '', undefined]) assert.equal((await create({ ...folder, row: (b, id) => ({ ...folder.row(b, id), parentId }) }, '503')).r.ok, true, String(parentId));
+});
+
+for (const c of CREATES) {
+  test(`${c.tool}: 503 in an account with 100 old objects → saved or unclear, never "not saved" and never sent twice`, async () => {
+    const { r, writes } = await create(c, '503', { many: 100 });
+    assert.ok(r.ok === true ? r.data.answer === 'saved' && JSON.stringify(r.data).includes(ID('2')) : r.code === 'VERIFY_UNCLEAR', JSON.stringify(r).slice(0, 600));
+    assert.equal(writes.length, 1);
+    const none = await create(c, 'not-saved', { many: 100 });
+    assert.equal(none.r.ok, false, JSON.stringify(none.r).slice(0, 400)); assert.equal(none.writes.length, 1);
+  });
 }
 
 for (const c of CREATES) {
@@ -287,6 +367,7 @@ for (const c of CREATES) {
     const { r, writes } = await create(c, 'not-saved');
     assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r).slice(0, 600));
     assert.equal(r.data.answer, 'not-saved');
+    if (c.args.kind) assert.ok(c.tool === 'create_funnel' || r.detail.includes(`the new ${c.args.kind} "TEST-X"`), r.detail);
     assert.match(r.remediation, /Directly before you send it again, read once more: \w+ \{/);
     assert.equal(writes.length, 1);
   });

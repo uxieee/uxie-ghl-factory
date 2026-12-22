@@ -16,9 +16,10 @@ const v = (id, pageType, secs) => ({ version_id: id, pageType, updated_at: { _se
  * A page with its versions. save / publish: how HighLevel answers that write: 'ok', '503' or 'lost' (saved all the same),
  * '503 unsaved', '422'. failReads: a part of the path of the reads that fail after the first write.
  * lateLive: so many version reads after the publish still show the draft. lateList: so many version reads after the save are old.
- * file: the save and the version list name the file of the page. other: another person saves the page at the same time.
+ * liveLast: the published version comes back as a second row, at the end of the list.
+ * file: the save and the version list name the file of the page; noFile: this version does not. other: another person saves the page at the same time.
  */
-function page({ stored, save = 'ok', publish = 'ok', failReads = null, lateLive = 0, lateList = 0, file = true, other = false } = {}) {
+function page({ stored, save = 'ok', publish = 'ok', failReads = null, lateLive = 0, lateList = 0, liveLast = false, file = true, other = false, noFile = null } = {}) {
   let data = stored ?? { sections: [], popupsList: [] };
   const versions = [v('v1', 'draft', 100)];
   let oldList = null;
@@ -46,8 +47,9 @@ function page({ stored, save = 'ok', publish = 'ok', failReads = null, lateLive 
     if (path.startsWith('/funnels/builder/page/data')) return { ok: true, status: 200, json: structuredClone(data) };
     if (path.startsWith('/funnels/builder/get-versions')) {
       for (const x of versions) if (x.goesLive && --x.goesLive === 0) x.pageType = 'live';
+      if (liveLast && versions.some((x) => x.pageType === 'live')) { const live = versions.find((x) => x.pageType === 'live'); live.pageType = 'draft'; versions.push({ ...live, pageType: 'live' }); liveLast = false; }
       const list = oldList && lateList-- > 0 ? oldList : versions;
-      return { ok: true, status: 200, json: list.map(({ goesLive, ...x }) => structuredClone({ ...x, ...(file ? { page_download_path: fileOf(x.version_id) } : {}) })) };
+      return { ok: true, status: 200, json: list.map(({ goesLive, ...x }) => structuredClone({ ...x, ...(file && x.version_id !== noFile ? { page_download_path: fileOf(x.version_id) } : {}) })) };
     }
     return { ok: true, status: 200, json: {} };
   } };
@@ -124,6 +126,24 @@ test('a full build: accepted, and the page is as sent already, or changed into a
   assert.equal((await run(p, { sections: [section('New')] })).ok, true);
 });
 
+test('a full build after a 503: a third content is unclear, and only a read that works counts', async () => {
+  const third = page({ stored: await built(section('Old')), save: '503 unsaved' }); const inner = third.gw.call;
+  const other = await built(section('Somebody else'));
+  third.gw.call = async (m, path, b) => (path.startsWith('/funnels/builder/page/data') && posts(third, 'autosave') ? { ok: true, status: 200, json: structuredClone(other) } : inner(m, path, b));
+  const r = await run(third, { sections: [section('New')] });
+  assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r).slice(0, 500)); assert.match(r.detail, /neither the old state nor the new one\. Not as sent: sections/);
+  const dead = await run(page({ stored: await built(section('Old')), save: '503', failReads: 'page/data' }), { sections: [section('New')] });
+  assert.match(dead.detail, /5 of 5 reads failed \(HTTP 502\)/);
+  // A page without data answers 404: that is its state from before, and a read that shows it again is a good read.
+  const fresh = page({ save: '503 unsaved' }); const call = fresh.gw.call;
+  fresh.gw.call = async (m, path, b) => (path.startsWith('/funnels/builder/page/data') ? { ok: false, status: 404, json: { message: 'none' } } : call(m, path, b));
+  assert.equal((await run(fresh, { sections: [section('New')] })).code, 'VERIFY_FAILED');
+  // A field that the read does not show is not "not as sent".
+  const less = page({ stored: await built(section('Old')), save: '503' }); const full = less.gw.call;
+  less.gw.call = async (m, path, b) => { const x = await full(m, path, b); if (path.startsWith('/funnels/builder/page/data') && posts(less, 'autosave')) delete x.json.settings; return x; };
+  assert.equal((await run(less, { sections: [section('New')] })).ok, true);
+});
+
 // The publish is the same step in both modes.
 const MODES = { 'a full build': { sections: [section('New')] }, 'an edit': { stepName: 'Step', edits: [{ op: 'page', customCss: '.a{color:red}' }] } };
 for (const [name, args] of Object.entries(MODES)) {
@@ -136,7 +156,7 @@ for (const [name, args] of Object.entries(MODES)) {
     }
   });
   test(`${name} with publish: the version list is old, or another person saved too → only the version of this save is published`, async () => {
-    for (const opts of [{ lateList: 1 }, { lateList: 3 }, { lateList: 2, file: false }, { other: true }, { save: '503', lateList: 1 }]) {
+    for (const opts of [{ lateList: 1 }, { liveLast: true }, { lateList: 3 }, { lateList: 2, file: false }, { other: true }, { other: true, noFile: 'v1' }, { save: '503', lateList: 1 }]) {
       const { p, r } = await go(opts);
       assert.equal(r.ok, true, `${JSON.stringify(opts)}: ${JSON.stringify(r).slice(0, 700)}`);
       const sent = p.calls.filter((c) => c.path === '/funnels/builder/publish-version').map((c) => c.body.versionId);
@@ -158,19 +178,20 @@ for (const [name, args] of Object.entries(MODES)) {
     const { p, r } = await go({ publish: '503 unsaved' });
     assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r).slice(0, 700)); assert.equal(r.data.answer, 'not-saved');
     assert.match(r.detail, /The draft IS saved; only the publish is missing/); assert.match(r.remediation, /version v2/); assert.equal(posts(p, 'publish-version'), 1);
+    assert.deepEqual(r.data.published, { versionId: 'v2', status: 503, pageType: 'draft', verified: false });
   });
   test(`${name} with publish: no answer and the versions cannot be read → VERIFY_UNCLEAR that says the draft is saved`, async () => {
     const p = page({ stored: await built(section('Old')), publish: 'lost' }); const inner = p.gw.call;
     p.gw.call = async (m, path, b) => (path.includes('get-versions') && posts(p, 'publish-version') ? { ok: false, status: 502, json: {} } : inner(m, path, b));
     const r = await run(p, { ...args, publish: true });
-    assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r).slice(0, 700)); assert.match(r.detail, /The draft IS saved/);
+    assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r).slice(0, 700)); assert.match(r.detail, /The draft IS saved/); assert.match(r.detail, /5 of 5 reads failed \(HTTP 502\)/);
     assert.deepEqual(r.data.nextRead, { tool: 'get_funnel', args: { locationId: LOC, funnelId: 'F1', view: 'versions', pageId: 'P1' } });
   });
   test(`${name} with publish: a refusal says that the draft is saved; a late "live" is waited for`, async () => {
     const { r } = await go({ publish: '422' });
-    assert.equal(r.ok, false); assert.match(r.detail, /The draft IS saved; only the publish is missing/);
+    assert.equal(r.ok, false); assert.equal(r.code, 'VALIDATION_FAILED'); assert.match(r.detail, /^The publish was refused: .*The draft IS saved; only the publish is missing/);
     const late = await go({ lateLive: 2 });
-    assert.equal(late.r.ok, true, JSON.stringify(late.r).slice(0, 700)); assert.equal(late.r.data.published.verified, true);
+    assert.equal(late.r.ok, true, JSON.stringify(late.r).slice(0, 700)); assert.equal(late.r.data.published.verified, true); assert.equal(late.r.data.published.pageType, 'live');
   });
 }
 
