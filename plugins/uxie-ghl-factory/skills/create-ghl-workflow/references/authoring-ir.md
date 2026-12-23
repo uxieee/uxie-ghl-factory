@@ -14,6 +14,8 @@ pipelines/stages, calendars, users, forms, surveys, custom fields, AI agents —
 (`update_custom_value: { customValue: "name or key" }`), **membership offers**
 (`membership_grant_offer: { offer: "title" }`), **trigger links** + **course products/offers in
 trigger filters** (`{ field: link.id | membership.product.id | offer.id, value: "name" }`).
+A name that two things have is refused, and nothing is written: the answer lists each with its id, status, folder and last change. Ask which one is
+meant, then write that id in the place of the name. Name the pipeline beside a stage: `New` often stands in more than one.
 Plus **template library** (`email: { template: "name" }` → email-builder id + `templatesource`;
 `sms`/WhatsApp/DM family the same from the SMS/WA library), **phone numbers by TITLE**
 (`settings.senderAddress.from_number: "Main Line"` → its E.164), and trigger-filter values

@@ -13,7 +13,6 @@ const recordsFrom = (...values) => arrayFrom(...values)
   .filter((v) => v && typeof v === 'object' && !Array.isArray(v));
 const q = (loc, extra = {}) => new URLSearchParams({ locationId: String(loc), ...extra });
 const p = (loc) => encodeURIComponent(String(loc));
-const norm = (s) => String(s ?? '').trim().toLowerCase();
 
 export const ENTITY_REGISTRY = [
   { key: 'pipelines', path: (loc) => `/opportunities/pipelines?${q(loc)}`,
@@ -152,20 +151,4 @@ export const ENTITY_REGISTRY = [
 export function entityCapabilities() {
   // The path with its query stripped — a capability row states the endpoint, not one call's args.
   return ENTITY_REGISTRY.map((e) => ({ method: 'GET', path: e.path('{loc}').split('?')[0] }));
-}
-
-// name -> id (or canonical name) lookups for every registry row that declares a resolver kind.
-export function registryResolvers(raw = {}) {
-  const out = {};
-  for (const e of ENTITY_REGISTRY) {
-    if (!e.resolver) continue;
-    const rows = Array.isArray(raw[e.key]) ? raw[e.key] : [];
-    out[e.resolver.name] = (query) => {
-      const wanted = norm(query);
-      if (!wanted) return undefined;
-      const hit = rows.find((r) => e.resolver.match(r).some((m) => norm(m) === wanted));
-      return hit ? (e.resolver.value ? e.resolver.value(hit) : hit.id) : undefined;
-    };
-  }
-  return out;
 }

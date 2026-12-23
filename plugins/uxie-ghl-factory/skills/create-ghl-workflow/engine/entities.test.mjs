@@ -3,7 +3,8 @@
 // advertised six kinds while returning twenty.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ENTITY_REGISTRY, entityCapabilities, registryResolvers } from './entities.mjs';
+import { ENTITY_REGISTRY, entityCapabilities } from './entities.mjs';
+import { buildResolvers } from './resolve.mjs';
 import { fetchEntities } from './orchestrate.mjs';
 
 test('every registry row is well formed and unique', () => {
@@ -54,8 +55,8 @@ test('the registry carries lost reasons and call dispositions with the right res
     'dispositions are matched BY NAME at runtime, so the resolver returns the name it validated, not an id');
 });
 
-test('registryResolvers builds name lookups from projected rows, case-insensitively', () => {
-  const r = registryResolvers({ lostReasons: [{ id: 'LR1', name: 'Too expensive' }], callDispositions: [{ id: 'D1', name: 'Booked' }] });
+test('a registry row that names a resolver gets a name lookup from projected rows, case-insensitively', () => {
+  const r = buildResolvers({ lostReasons: [{ id: 'LR1', name: 'Too expensive' }], callDispositions: [{ id: 'D1', name: 'Booked' }] });
   assert.equal(r.lostReasonId('Too expensive'), 'LR1');
   assert.equal(r.lostReasonId('  too EXPENSIVE '), 'LR1');
   assert.equal(r.lostReasonId('nope'), undefined);

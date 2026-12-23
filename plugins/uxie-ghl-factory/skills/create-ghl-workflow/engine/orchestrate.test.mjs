@@ -741,7 +741,7 @@ test('no _placeholderId reaches the wire', async () => {
 const formScopedIR = () => ({
   name: 'Form W',
   triggers: [{ ref: 't', type: 'form_submission', name: 'Form Submitted',
-    filters: [{ field: 'form.id', operator: 'is-any-of', value: ['FORM_1'] }] }],
+    filters: [{ field: 'form.id', operator: 'is-any-of', value: ['f'.repeat(20)] }] }],
   graph: [{ ref: 'a', kind: 'action', type: 'add_contact_tag', name: 'Tag', attributes: { tags: ['x'] } }],
 });
 const triggerRoutes = (storedConditions) => [
@@ -760,7 +760,7 @@ test('a trigger whose FILTERS did not persist is reported — an unscoped trigge
 });
 
 test('a trigger read back with its filters is clean, and GHL seeding EXTRA conditions is not a mismatch', async () => {
-  const stored = [{ field: 'form.id', operator: 'is-any-of', value: ['FORM_1'] }, { field: 'seededByGhl', operator: 'is' }];
+  const stored = [{ field: 'form.id', operator: 'is-any-of', value: ['f'.repeat(20)] }, { field: 'seededByGhl', operator: 'is' }];
   const { gw } = gwWith(triggerRoutes(stored), mockGateway({ tags: ['x'] }));
   const report = await orchestrate(formScopedIR(), gw);
   assert.deepEqual(report.triggers.payloadMismatches, []);

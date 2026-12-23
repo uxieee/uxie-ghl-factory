@@ -6,9 +6,8 @@
 // The live fetch (which endpoints, which token) lives in the caller; these stay pure
 // so they're unit-testable offline.
 import { isOppStageCondition } from './ir.mjs';
-import { contactFieldsMeant, usersMeant } from './name-lookup.mjs';
-
-const norm = (s) => String(s ?? '').trim().toLowerCase();
+import { ENTITY_REGISTRY } from './entities.mjs';
+import { lookUp, unresolvedEntry } from './name-lookup.mjs';
 
 // Standard contact fields — their `field` key is a literal name, never a custom-field id,
 // so the resolver leaves them alone.
@@ -23,62 +22,25 @@ const STANDARD_CONTACT_FIELDS = new Set([
 //         surveys:[{id,name}], customFields:[{id,name,fieldKey}], workflows:[{id,name,status}],
 //         customValues:[{id,name,fieldKey}], triggerLinks:[{id,name}], offers:[{id,name}],
 //         membershipProducts:[{id,name}] }
-import { registryResolvers } from './entities.mjs';
-
 export function buildResolvers(raw = {}) {
-  // Registry-derived kinds first, so a hand-written entry below still wins for the shapes that
-  // need custom matching (a pipeline stage, a user by email). Adding a NAMEABLE account object is
-  // now a row in entities.mjs, not an edit here.
-  const fromRegistry = registryResolvers(raw);
-  const pipelines = raw.pipelines ?? [];
-  const byName = (list, keyFns) => (q) => {
-    const n = norm(q);
-    return (list ?? []).find((x) => keyFns.some((f) => norm(f(x)) === n));
-  };
-  const pipeline = byName(pipelines, [(p) => p.name]);
-  const only = (hits) => (hits.length === 1 ? hits[0].id : undefined);
+  const idOf = (kind) => (q, how) => lookUp(kind, q, raw, how).id;
   return {
-    ...fromRegistry,
-    pipeline,
-    pipelineId: (q) => pipeline(q)?.id,
-    // stage lookup: within a named pipeline if given, else across all pipelines
-    stageId: (stageName, pipeName) => {
-      const scope = pipeName ? [pipeline(pipeName)].filter(Boolean) : pipelines;
-      for (const p of scope) { const s = (p.stages ?? []).find((x) => norm(x.name) === norm(stageName)); if (s) return s.id; }
-      return undefined;
-    },
-    calendarId: (q) => byName(raw.calendars, [(c) => c.name])(q)?.id,
-    formId: (q) => byName(raw.forms, [(f) => f.name])(q)?.id,
-    surveyId: (q) => byName(raw.surveys, [(s) => s.name])(q)?.id,
-    userId: (q) => only(usersMeant(raw.users, q)),
-// for the rows of a contact step: `isSearch` is a find_contact
-    customFieldId: (q, how) => only(contactFieldsMeant(raw.customFields, q, how)),
-    /** The keys of the fields, or the e-mails of the users, when a name means more than one. */
-    among: (kind, q, how) => { const hits = kind === 'user' ? usersMeant(raw.users, q) : contactFieldsMeant(raw.customFields, q, how); return hits.length > 1 ? hits.map((r) => r.label) : undefined; },
+    /** { id } | { among } | { known } | {}: name-lookup.mjs. Every function below gives only the id, and undefined when two things have the name. */
+    lookUp: (kind, q, how) => lookUp(kind, q, raw, how),
+    pipeline: (q) => (raw.pipelines ?? []).find((p) => p.id === lookUp('pipeline', q, raw).id),
+    pipelineId: idOf('pipeline'),
+    // within the named pipeline; without one, only when no other pipeline has such a stage
+    stageId: (stage, pipeline) => lookUp('stage', stage, raw, { pipeline }).id,
+    calendarId: idOf('calendar'), formId: idOf('form'), surveyId: idOf('survey'), userId: idOf('user'),
+    // for the rows of a contact step: `isSearch` is a find_contact
+    customFieldId: idOf('contactField'),
     customFieldName: (id) => (raw.customFields ?? []).find((c) => c.id === id)?.name,
-    // AI agents (voice + conversation AI), matched by name
-    agentId: (q) => byName(raw.agents, [(a) => a.name, (a) => a.agentName, (a) => a.title])(q)?.id,
-    // SECOND-ORDER (G1–G3): workflows / custom values / trigger links / offers / course products
-    workflowId: (q) => byName(raw.workflows, [(w) => w.name])(q)?.id,
-    customValueId: (q) => byName(raw.customValues, [(v) => v.name, (v) => v.fieldKey, (v) => String(v.fieldKey ?? '').replace(/^\{\{\s*custom_values\./, '').replace(/\s*\}\}$/, '')])(q)?.id,
-    triggerLinkId: (q) => byName(raw.triggerLinks, [(l) => l.name])(q)?.id,
+    agentId: idOf('agent'), workflowId: idOf('workflow'), customValueId: idOf('customValue'), triggerLinkId: idOf('triggerLink'),
     triggerLinkName: (id) => (raw.triggerLinks ?? []).find((l) => l.id === id)?.name,
-    offerId: (q) => byName(raw.offers, [(o) => o.name, (o) => o.title])(q)?.id,
-    membershipProductId: (q) => byName(raw.membershipProducts, [(m) => m.name, (m) => m.title])(q)?.id,
-    // G4/G5/G6/G9
-    smsTemplateId: (q) => byName(raw.smsTemplates, [(t) => t.name])(q)?.id,
-    emailTemplateId: (q) => byName(raw.emailTemplates, [(t) => t.name])(q)?.id,
-    productId: (q) => byName(raw.products, [(x) => x.name])(q)?.id,
-    couponId: (q) => byName(raw.coupons, [(x) => x.code, (x) => x.name])(q)?.id,
-    phoneNumber: (q) => byName(raw.phoneNumbers, [(x) => x.title, (x) => x.number])(q)?.number,
-    funnelId: (q) => byName(raw.funnels, [(x) => x.name])(q)?.id,
-    fbPageId: (q) => byName(raw.fbPages, [(x) => x.name])(q)?.id,
-    documentTemplateId: (q) => byName(raw.documentTemplates, [(x) => x.name])(q)?.id,
-    // G8: object schema key by key ('custom_objects.pet' or 'pet') or label ('Pet'/'Pets')
-    customObjectKey: (q) => {
-      const hit = byName(raw.objects, [(o) => o.key, (o) => String(o.key ?? '').replace(/^custom_objects\./, ''), (o) => o.singular, (o) => o.plural])(q);
-      return hit?.key;
-    },
+    offerId: idOf('offer'), membershipProductId: idOf('membershipProduct'), smsTemplateId: idOf('smsTemplate'), emailTemplateId: idOf('emailTemplate'), productId: idOf('product'), couponId: idOf('coupon'),
+    phoneNumber: idOf('phoneNumber'), funnelId: idOf('funnel'), fbPageId: idOf('fbPage'), documentTemplateId: idOf('documentTemplate'), customObjectKey: idOf('object'),
+    // The kinds of the registry: a NAMEABLE account object is a row in entities.mjs, not an edit here.
+    ...Object.fromEntries(ENTITY_REGISTRY.filter((e) => e.resolver).map((e) => [e.resolver.name, idOf(e.resolver.name)])),
   };
 }
 
@@ -96,37 +58,11 @@ export const plausibleGhlId = (v) => typeof v === 'string' && (/^[A-Za-z0-9]{20,
 /** True for a trigger-filter field whose value is an entity id the resolver can fill from a name. */
 export const isIdBearingFilter = (field) => /\.(id|pipelineId|pipelineStageId|assignedTo)$/.test(field ?? '') || NAMED_ID_FILTER_FIELDS.has(field);
 
-// Rewrite a filter value that references an entity by name → its id.
-// The NAME is looked up FIRST, and a value that matches no name passes through unchanged (an id
-// never matches a name). looksLikeId used to short-circuit this, and it accepts any 16+ character
-// run of letters, digits, '-' and '_': a name with no spaces ('TEST-CONF-doc-template', 'Spring_Promo_2026')
-// was taken for an id and stored as the word. Measured live 2026-09-23 on a document template.
-function resolveFilterValue(field, value, r) {
-  const one = (v) => {
-    if (typeof v !== 'string' || !v) return v;
-    if (field === 'opportunity.pipelineId') return r.pipelineId(v) ?? v;
-    if (field === 'opportunity.pipelineStageId') return r.stageId(v) ?? v;
-    if (field === 'calendar.id') return r.calendarId(v) ?? v;
-    if (field === 'form.id') return r.formId(v) ?? v;
-    if (field === 'survey.id') return r.surveyId(v) ?? v;
-    if (field === 'opportunity.assignedTo' || field === 'task.assignedTo') return r.userId(v) ?? v;
-    if (field === 'link.id') return r.triggerLinkId(v) ?? v;                       // trigger_link
-    if (field === 'membership.product.id') return r.membershipProductId(v) ?? v;   // course triggers
-    if (field === 'offer.id') return r.offerId(v) ?? v;                            // offer/membership triggers
-    if (field === 'workflow.id') return r.workflowId(v) ?? v;                      // customer_reply
-    if (field === 'payment.global_product_ids') return r.productId(v) ?? v;        // payment_received
-    if (field === 'twoStepOrderForm.funnelId') return r.funnelId(v) ?? v;          // two-step order form
-    if (field === 'video.funnelId') return r.funnelId(v) ?? v;                     // video_event
-    if (field === 'facebook.pageId') return r.fbPageId(v) ?? v;                    // facebook_lead_gen
-    // Documents & Contracts and the estimate trigger. The builder's Template dropdown
-    // (/workflows-marketplace/triggers/options/proposal_estimate_update/documentCreatedByTemplateId)
-    // offers exactly the /proposals/templates ids, labelled by template name: proven by differential
-    // on the sandbox 2026-09-23 ({options:[]} before a template existed, that template's id after).
-    if (field === 'documentCreatedByTemplateId') return r.documentTemplateId(v) ?? v;
-    return v;
-  };
-  return Array.isArray(value) ? value.map(one) : one(value);
-}
+/** The kind of thing in a trigger filter. The builder's Template dropdown of the Documents & Contracts and the estimate trigger offers exactly the
+ *  /proposals/templates ids: proven by differential on the sandbox 2026-09-23. */
+const FILTER_KIND = { 'opportunity.pipelineId': 'pipeline', 'opportunity.pipelineStageId': 'stage', 'calendar.id': 'calendar', 'form.id': 'form', 'survey.id': 'survey', 'opportunity.assignedTo': 'user', 'task.assignedTo': 'user',
+  'link.id': 'triggerLink', 'membership.product.id': 'membershipProduct', 'offer.id': 'offer', 'workflow.id': 'workflow', 'payment.global_product_ids': 'product', 'twoStepOrderForm.funnelId': 'funnel', 'video.funnelId': 'funnel',
+  'facebook.pageId': 'fbPage', documentCreatedByTemplateId: 'documentTemplate' };
 
 // Walk every node scope (mirrors ir.mjs SCOPE_KEYS) applying `visit`.
 const SCOPE_KEYS = ['onEvent', 'onTimeout', 'onFound', 'onNotFound', 'default'];
@@ -144,44 +80,48 @@ function walk(nodes, visit) {
 // (alongside or instead of the id field); the resolver fills the id field.
 export function resolveIR(ir, r) {
   const unresolved = [];
+  const ask = (kind, name, how) => (typeof name === 'string' ? r.lookUp?.(kind, name, how) ?? {} : {});
+  const miss = (where, name, hit) => { unresolved.push(unresolvedEntry(where, name, hit)); };
+  /** The id of a name, or undefined and an entry in `unresolved`. */
+  const need = (kind, name, where, how) => { const hit = ask(kind, name, how); if (!hit.id) miss(where, name, hit); return hit.id; };
   // OBJECT-BASED workflow (G8): `object: "Pet" | "custom_objects.pet"` → customObjectType.
   // The create/save carry it top-level (utils/create-workflow-blank.ts); the compiler enforces
   // the object-workflow action allow-list.
   if (ir.object && !ir.customObjectType) {
-    const key = r.customObjectKey?.(ir.object);
+    const key = need('object', ir.object, 'workflow.object');
     if (key) { ir.customObjectType = key; delete ir.object; }
-    else unresolved.push({ where: 'workflow.object', name: ir.object });
   }
   // settings.senderAddress.from_number may name a number by its TITLE ("Main Line") —
   // resolve to the E.164 value the doc stores (G9). A merge tag or +digits passes through.
   const fn = ir.settings?.senderAddress?.from_number;
   if (typeof fn === 'string' && fn && !/^\+?[0-9 ()-]{6,}$/.test(fn) && !fn.includes('{{')) {
-    const num = r.phoneNumber?.(fn);
+    const num = need('phoneNumber', fn, 'settings.senderAddress.from_number');
     if (num) ir.settings.senderAddress.from_number = num;
-    else unresolved.push({ where: 'settings.senderAddress.from_number', name: fn });
   }
-  const miss = (where, name, kind, how) => { const among = kind && typeof name === 'string' ? r.among?.(kind, name, how) : undefined; unresolved.push({ where, name, ...(among ? { among } : {}) }); };
-  const need = (id, where, name, kind) => { if (!id) miss(where, name, kind); return id; };
   // The rows of a contact step name a custom field, or a standard one by its label. A long word can be a name, so the list is asked before it passes for an id.
   const resolveRows = (rows, where, isSearch) => {
     for (const f of rows) {
       if (!f || f.field == null || STANDARD_CONTACT_FIELDS.has(f.field) || (isSearch && f.field === 'id') || plausibleGhlId(f.field)) continue;
-      const id = r.customFieldId(f.field, { isSearch });
+      const hit = ask('contactField', f.field, { isSearch }), { id } = hit;
       if (id) { const title = f.title || r.customFieldName?.(id); f.field = id; if (title) f.title = title; }
-      else if (!looksLikeId(f.field) || r.among?.('contactField', f.field, { isSearch })) miss(where, f.field, 'contactField', { isSearch });
+      else if (!looksLikeId(f.field) || hit.among) miss(where, f.field, hit);
     }
   };
 
+  // The NAME is looked up FIRST, and a value in the form of an id that matches no name passes through (an id never matches a name). looksLikeId used to
+  // short-circuit this, and it accepts any run of 16 letters, digits, '-' and '_': 'TEST-CONF-doc-template' was stored as the word (live 2026-09-23).
   for (const t of ir.triggers ?? []) {
+    const fieldOf = (f) => f.field ?? f.on ?? ''; const beside = (t.filters ?? []).find((f) => fieldOf(f) === 'opportunity.pipelineId')?.value;
+    const pipelines = (Array.isArray(beside) ? beside : [beside]).filter((v) => typeof v === 'string' && v && !v.includes('{{'));
     for (const f of t.filters ?? []) {
-      if (f.value == null) continue;
-      const field = f.field ?? f.on;
-      const before = JSON.stringify(f.value);
-      f.value = resolveFilterValue(field ?? '', f.value, r);
-      if (JSON.stringify(f.value) === before && isIdBearingFilter(field) && !Array.isArray(f.value) && !looksLikeId(f.value)) {
-        // couldn't resolve a name-looking value on an id field
-        miss(`trigger ${t.type} filter ${field}`, f.value, /\.assignedTo$/.test(field) ? 'user' : undefined);
-      }
+      const field = fieldOf(f), kind = FILTER_KIND[field]; if (f.value == null) continue;
+      const one = (v) => {
+        if (typeof v !== 'string' || !v) return v;
+        const hit = kind ? ask(kind, v, kind === 'stage' && pipelines.length === 1 ? { pipeline: pipelines[0] } : {}) : {}; if (hit.id) return hit.id;
+        if (hit.among || (isIdBearingFilter(field) && !looksLikeId(v))) miss(`trigger ${t.type} filter ${field}`, v, hit);
+        return v;
+      };
+      f.value = Array.isArray(f.value) ? f.value.map(one) : one(f.value);
     }
   }
 
@@ -193,28 +133,28 @@ export function resolveIR(ir, r) {
     // same authoring surface pointed at the create-only internal helper. Leaving it out meant a
     // pipeline NAME on a strict step never resolved and never even reported as unresolved.
     if (type === 'create_opportunity' || type === 'create_opportunity_strict' || type === 'update_opportunity' || type === 'find_opportunity') {
-      if (a.pipeline && !a.pipelineId) a.pipelineId = need(r.pipelineId(a.pipeline), `${type}.pipeline`, a.pipeline);
-      if (a.stage && !a.stageId) a.stageId = need(r.stageId(a.stage, a.pipeline), `${type}.stage`, a.stage);
+      if (a.pipeline && !a.pipelineId) a.pipelineId = need('pipeline', a.pipeline, `${type}.pipeline`);
+      if (a.stage && !a.stageId) a.stageId = need('stage', a.stage, `${type}.stage`, { pipeline: a.pipeline ?? a.pipelineId });
       // A lost reason is a nameable account object (entities.mjs). Without this the author had to
       // find the id by hand, and an update_opportunity with status 'lost' and no lostReasonId
       // records no reason at all.
-      if (a.lostReason && !a.lostReasonId) a.lostReasonId = need(r.lostReasonId(a.lostReason), `${type}.lostReason`, a.lostReason);
+      if (a.lostReason && !a.lostReasonId) a.lostReasonId = need('lostReasonId', a.lostReason, `${type}.lostReason`);
       if (a.lostReasonId) delete a.lostReason;
     }
     // assign_user: user name/email → user_list
     if (type === 'assign_user' && a.user && !a.user_list) {
-      const id = need(r.userId(a.user), 'assign_user.user', a.user, 'user');
+      const id = need('user', a.user, 'assign_user.user');
       if (id) a.user_list = [id];
     }
     // task-notification / opportunity owner: assignedTo/owner name → id (skip literals like contact_owner)
     if (type === 'task-notification' && a.assignedTo && !looksLikeId(a.assignedTo) && !/_/.test(a.assignedTo)) {
-      a.assignedTo = need(r.userId(a.assignedTo), 'task.assignedTo', a.assignedTo, 'user') ?? a.assignedTo;
+      a.assignedTo = need('user', a.assignedTo, 'task.assignedTo') ?? a.assignedTo;
     }
     // link_clicked wait: link NAMES → ids, and linksLabel = the links' names — the builder stores both (Wait.ts:66,789).
     // Without linksLabel the drawer rewrites the step on open and asks to discard changes on close (live 2026-09-29).
     const waitType = n.waitType ?? (type === 'wait' ? a.type : undefined);
     if ((n.kind === 'wait' || type === 'wait') && (a.type ?? waitType) === 'link_clicked' && Array.isArray(a.link)) {
-      a.link = a.link.map((l) => (looksLikeId(l) ? l : need(r.triggerLinkId(l), 'wait.link', l) ?? l));
+      a.link = a.link.map((l) => (looksLikeId(l) ? l : need('triggerLink', l, 'wait.link') ?? l));
       if (!Array.isArray(a.linksLabel)) {
         const names = a.link.map((id) => r.triggerLinkName?.(id));
         if (names.every(Boolean)) a.linksLabel = names;
@@ -222,37 +162,37 @@ export function resolveIR(ir, r) {
     }
     // appointment_booking: calendar name → calendarId
     if (type === 'appointment_booking' && a.calendar && !a.calendarId) {
-      a.calendarId = need(r.calendarId(a.calendar), 'appointment_booking.calendar', a.calendar);
+      a.calendarId = need('calendar', a.calendar, 'appointment_booking.calendar');
     }
     // add_to_workflow / remove_from_workflow: workflow NAME → workflow_id (G1)
     if ((type === 'add_to_workflow' || type === 'remove_from_workflow') && a.workflow && !a.workflow_id) {
-      a.workflow_id = need(r.workflowId(a.workflow), `${type}.workflow`, a.workflow);
+      a.workflow_id = need('workflow', a.workflow, `${type}.workflow`);
       if (a.workflow_id) delete a.workflow;   // intent key consumed (ATTR_KEY guard owns the rest)
     }
     // update_custom_value: custom value NAME/key → custom_value_id (G3)
     if (type === 'update_custom_value' && (a.customValue ?? a.custom_value) && !a.custom_value_id) {
       const q = a.customValue ?? a.custom_value;
-      a.custom_value_id = need(r.customValueId(q), 'update_custom_value.customValue', q);
+      a.custom_value_id = need('customValue', q, 'update_custom_value.customValue');
       delete a.customValue; delete a.custom_value;
       if (a.custom_value_id && !a.name) a.name = q;
     }
     // membership offers: offer NAME → offer_id (G2)
     if ((type === 'membership_grant_offer' || type === 'membership_revoke_offer') && a.offer && !a.offer_id) {
-      a.offer_id = need(r.offerId(a.offer), `${type}.offer`, a.offer);
+      a.offer_id = need('offer', a.offer, `${type}.offer`);
       delete a.offer;
     }
     // template library by NAME (G4): email → email-builder template; sms family → SMS/WA template
     if (type === 'email' && a.template && !a.template_id) {
-      a.template_id = need(r.emailTemplateId(a.template), 'email.template', a.template);
+      a.template_id = need('emailTemplate', a.template, 'email.template');
       if (a.template_id) { a.templatesource = a.templatesource ?? 'email-builder'; delete a.template; }
     }
     if (['sms', 'manual-sms', 'whatsapp', 'messenger', 'instagram-dm', 'fb_interactive_messenger', 'ig_interactive_messenger'].includes(type) && a.template && !a.template_id) {
-      a.template_id = need(r.smsTemplateId(a.template), `${type}.template`, a.template);
+      a.template_id = need('smsTemplate', a.template, `${type}.template`);
       if (a.template_id) delete a.template;
     }
     // proposals/estimates: document TEMPLATE name → templateId (G18)
     if (type === 'proposals_estimates_send_document' && a.template && !a.templateId) {
-      a.templateId = need(r.documentTemplateId(a.template), 'proposals_estimates_send_document.template', a.template);
+      a.templateId = need('documentTemplate', a.template, 'proposals_estimates_send_document.template');
       if (a.templateId) delete a.template;
     }
     // The rows of a contact step: a human field NAME → its id. The walk reaches the container node of a find_contact; its filter rows stand in
@@ -262,10 +202,10 @@ export function resolveIR(ir, r) {
     // AI agents by name: voice_ai_outbound_call.agent → agentId;
     // conversationai_* / update_conversation_ai_status .employee → assignedEmployeeId
     if (type === 'voice_ai_outbound_call' && a.agent && !a.agentId) {
-      a.agentId = need(r.agentId(a.agent), 'voice_ai_outbound_call.agent', a.agent);
+      a.agentId = need('agent', a.agent, 'voice_ai_outbound_call.agent');
     }
     if (a.employee && !a.assignedEmployeeId && /^(conversationai_|update_conversation_ai_status)/.test(type ?? '')) {
-      a.assignedEmployeeId = need(r.agentId(a.employee), `${type}.employee`, a.employee);
+      a.assignedEmployeeId = need('agent', a.employee, `${type}.employee`);
     }
     n.attributes = a;
 
@@ -281,9 +221,8 @@ export function resolveIR(ir, r) {
         // stage NAME survives into conditionValue and the branch dies a second way.
         if (!cond || !isOppStageCondition(cond) || cond.stage == null) continue;
         if (looksLikeId(cond.stage)) { cond.conditionValue = cond.stage; continue; }
-        const id = r.stageId(cond.stage, cond.pipeline);
+        const id = need('stage', cond.stage, 'if_else opportunities.stage', { pipeline: cond.pipeline });
         if (id) cond.conditionValue = id;
-        else unresolved.push({ where: 'if_else opportunities.stage', name: cond.stage });
       }
     }
   });

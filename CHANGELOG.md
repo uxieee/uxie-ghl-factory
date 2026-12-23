@@ -56,6 +56,10 @@ commit bodies carry the detail.
   have stops the edit. A row of a contact step gets its title and type.
 - **A name that two fields or two users have is not guessed** (bl-1511). A build and an edit took the first one in the list, also an opportunity
   field for a contact step. Now they stop and name both. The label of a standard field, such as `First Name`, is read.
+- **A name that two things have is never guessed** (bl-1590), for every kind: workflow, calendar, pipeline, stage, form, template, agent and the
+  rest. In one account 46 of 1,855 workflow names stood twice, 29 times a published one beside a draft, and a build took the first in the list. Now a build
+  and an edit stop and list each with its id, status, folder and last change; the published one stands first, and you choose. A stage is looked up only in its
+  pipeline. An id is accepted wherever a name is. An unknown word in a list of ids of a trigger filter is refused too; it was stored.
 - **A task with a due date that HighLevel cannot read is refused** (bl-744), for example `{duration: 48, unit: "hours"}`: the form knows days,
   weeks, months and years. The step was saved, and the builder showed the field as empty.
 - **A condition on a DND channel or on the opportunity status holds the word that HighLevel stores** (bl-793). `email` never matched the channel

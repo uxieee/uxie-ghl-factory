@@ -7258,7 +7258,7 @@ export const TOOLS = [
             `${resolved.unresolved.length} name(s) in these ops ${resolved.unresolved.every((u) => u.among) ? 'mean more than one thing' : 'matched nothing'} on this account: `
             + resolved.unresolved.map(saysUnresolved).join(', ')
             + (lists.unreadable.length ? `.${unreadNote(lists.unreadable)}` : ''),
-            'Check the spelling against list_account_entities, or pass ignoreUnresolved:true to '
+            `${resolved.unresolved.every((u) => u.among) ? 'Write the id of the one that you mean' : 'Check the spelling against list_account_entities'}, or pass ignoreUnresolved:true to `
             + 'write the op anyway (a name on the wire moves nothing).',
           );
         }

@@ -31,9 +31,16 @@ export function askOnce(call, isList) {
 /** Voice AI and Conversation AI agents: one list from two endpoints. A 404 is an answer: this account does not have the product. */
 const AGENTS = ['/voice-ai/agents', '/ai-employees/employees/search'];
 const agentPath = (route, loc) => `${route}?${new URLSearchParams({ locationId: String(loc) })}`;
-const agentRows = (j) => ([j?.agents, j?.employees, j?.data, j].find(Array.isArray) ?? []).filter(isObj).map((a) => ({ id: a.id || a._id, name: a.name || a.agentName || a.title }));
+const agentRows = (j) => ([j?.agents, j?.employees, j?.data, j].find(Array.isArray) ?? []).filter(isObj).map((a) => withAbout({ id: a.id || a._id, name: a.name || a.agentName || a.title }, a));
 
 export const LIST_NAMES = [...ENTITY_REGISTRY.map((e) => e.key), 'agents'];
+/** The folders of the workflows: looked at only when two workflows have one name (name-lookup.mjs), so no other answer holds them. */
+const FOLDERS = { key: 'workflowFolders', path: (loc, { offset = 0, limit = 100 } = {}) => `/workflow/${encodeURIComponent(String(loc))}/list?${new URLSearchParams({ type: 'directory', limit: String(limit), offset: String(offset), sortBy: 'name', sortOrder: 'asc', includeCustomObjects: 'true', includeObjectiveBuilder: 'true' })}`,
+  page: { limit: 100, total: (j) => j?.count }, pick: (j) => (Array.isArray(j?.rows) ? j.rows : []).filter((x) => isObj(x) && x.type === 'directory'), project: (x) => ({ id: x._id || x.id, name: x.name }) };
+/** What the list says about a thing besides its name, for a person who must choose between two. Not enumerable: no answer that prints the rows grows. */
+const withAbout = (row, x) => Object.defineProperty(row, 'about', { enumerable: false, value: {
+  status: typeof x.status === 'string' ? x.status : typeof x.isActive === 'boolean' ? (x.isActive ? 'active' : 'not active') : undefined,
+  folderId: x.type === 'workflow' ? x.parentId ?? undefined : undefined, folderName: x.folderName, changed: x.updatedAt ?? x.dateUpdated } });
 
 const routeOf = (path) => path.split('?')[0];
 /** Is this path one of the account lists, or a list of the app market? The answer is the same for the whole of one tool call. */
@@ -46,12 +53,12 @@ export function isAccountList(loc) {
  *  one again. */
 const MAX_PAGES = 60;
 async function readRows(e, loc, get) {
-  if (!e.page) { const json = await get(e.path(loc)); return json ? e.pick(json).map(e.project) : []; }
+  if (!e.page) { const json = await get(e.path(loc)); return json ? e.pick(json).map((x) => withAbout(e.project(x), x)) : []; }
   const rows = [], seen = new Set();
   for (let i = 0; i < MAX_PAGES; i += 1) {
     const json = await get(e.path(loc, { offset: i * e.page.limit, limit: e.page.limit }));
     if (!json) break;
-    const got = e.pick(json).map(e.project);
+    const got = e.pick(json).map((x) => withAbout(e.project(x), x));
     const fresh = got.filter((x) => { const k = x.id ?? JSON.stringify(x); if (seen.has(k)) return false; seen.add(k); return true; });
     rows.push(...fresh);
     const total = Number(e.page.total(json));
@@ -101,7 +108,7 @@ export function accountLists({ call, loc, readers = {} }) {
       return null;
     };
     try {
-      if (name !== 'agents') return await readRows(ENTITY_REGISTRY.find((e) => e.key === name), loc, get);
+      if (name !== 'agents') return await readRows(name === FOLDERS.key ? FOLDERS : ENTITY_REGISTRY.find((e) => e.key === name), loc, get);
       return (await Promise.all(AGENTS.map((route) => get(agentPath(route, loc))))).flatMap(agentRows);
     } catch { return []; }   // an answer in a form that nobody knows
   };
@@ -109,7 +116,7 @@ export function accountLists({ call, loc, readers = {} }) {
     const got = await Promise.all(names.map(async (name) => [name, await load(name)]));
     for (const [name, rows] of got) read.set(name, rows);
   };
-  const view = (unread) => Object.fromEntries(LIST_NAMES.map((name) => [name, read.has(name) ? read.get(name) : unread(name)]));
+  const view = (unread) => { const of = (name) => (read.has(name) ? read.get(name) : unread(name)); return Object.defineProperty(Object.fromEntries(LIST_NAMES.map((name) => [name, of(name)])), FOLDERS.key, { enumerable: false, value: of(FOLDERS.key) }); };
   return {
     read,
     unreadable,

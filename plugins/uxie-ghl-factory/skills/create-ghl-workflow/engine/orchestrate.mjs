@@ -30,6 +30,7 @@ import { readAllFolders, resolveFolderPath, checkFolderPath } from './folders.mj
 import { lintOpportunityWrites } from './lints/opportunity.mjs';
 import { lintTriggerRows } from './lints/trigger-rows.mjs';
 import { buildResolvers, resolveIR } from './resolve.mjs';
+import { choicesOf } from './name-lookup.mjs';
 import { danglingParentKeys } from './edit.mjs';
 import { requiredKeysFor, isSupplied } from './required-fields.mjs';
 import { fires } from './enforce.mjs';
@@ -262,8 +263,8 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     for (const u of unresolved) checkErrors.push({ code: 'DEPENDENCY_UNRESOLVED', path: u.where ?? null, stage: 'dependency_resolution', context: u.name });
     report.failurePhase = 'dependency_resolution';
     const blind = lists.unreadable;
-    report.aborted = `Missing account dependencies: ${unresolved.map((u) => `${u.name} (${u.where}${u.among ? `; ${u.among.length} have this name, write one of: ${u.among.join(', ')}` : ''})`).join('; ')}. `
-      + `Create/rename these in the sub-account first, or pass ignoreUnresolved to build anyway.`
+    report.aborted = `Missing account dependencies: ${unresolved.map((u) => `${u.name} (${u.where})${choicesOf(u)}`).join('; ')}. `
+      + `${unresolved.some((u) => !u.among) ? 'Create/rename these in the sub-account first' : 'Write the id of the one that you mean'}, or pass ignoreUnresolved to build anyway.`
       + unreadNote(blind);
     if (blind.length) report.unreadableEntities = blind;
     return report;
