@@ -91,7 +91,7 @@ export async function checkMove({ gw, workflowId, stepId, rows, flag, sleep = pa
     : TASKS.has(type) ? `${stand}: a person still has to do this task, and a move goes past it.`
       : NOTICES.has(type) ? `${stand}: it is not known if this notification was sent. A move does not send it.`
         : notKnown.length ? 'The workflow could not be read, so it is not known if this step is a message. A move does not send the message of the step.'
-          : templates?.length && unseen.length ? 'It is not known if this step is a message: the workflow does not show it. A move does not send the message of the step.' : null;
+          : unseen.length ? 'It is not known if this step is a message: the workflow does not show it. A move does not send the message of the step.' : null;
   return { workflow, held, notKnown, others, refusal: held.length || notKnown.length ? { detail, advice } : null, warning };
 }
 

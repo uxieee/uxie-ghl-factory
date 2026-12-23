@@ -633,12 +633,16 @@ test('bl-314: a draft is warned in the preview, and moved counts only what a re-
 
 test('bl-314 CONTROL: a published workflow reports the ids that really left, with no warning', async () => {
   const rows = [{ _id: 'S1', contactId: 'C1' }];
-  const pv = depsFixture({ rows });
+  const templates = [{ id: 'STEP', type: 'wait' }];
+  const pv = depsFixture({ rows, templates });
   const preview = await ffHandler(request({ statusIds: ['S1'] }), pv.deps);
   assert.equal(preview.data.preview.warning, undefined);
-  const fx = depsFixture({ rows });
+  const fx = depsFixture({ rows, templates });
   const r = await ffHandler(request({ statusIds: ['S1'] }, { confirm: true, previewToken: preview.data.preview.previewToken }), fx.deps);
   assert.deepEqual([r.data.moved, r.data.statusIdsMoved, r.data.statusIdsStillParked, r.data.verified], [1, ['S1'], [], true]);
+  // A workflow that shows no steps at all: moved, and said that nobody knows what the step is.
+  const empty = await ffHandler(request({ statusIds: ['S1'] }), depsFixture({ rows }).deps);
+  assert.match(empty.data.preview.warning, /not known if this step is a message/);
 });
 
 test('bl-314: a failed re-read reports moved as unverified, never as the attempted count', async () => {
