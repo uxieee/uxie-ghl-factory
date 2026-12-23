@@ -1678,7 +1678,7 @@
         "proof": []
       },
       "public": {
-        "can": "calendar, appointment, schedules (PUT /calendars/{id} replaces fields and resets openHours on both rails)",
+        "can": "calendar, appointment, schedules (PUT /calendars/{id} merges on an event calendar, but empties openHours when the body does not name them; class calendars lost the slot fields too)",
         "actions": [
           "calendars-v3__update-calendar",
           "calendars__update-calendar",
