@@ -6976,9 +6976,9 @@ export const TOOLS = [
         if (read.failure) return read.failure;
         args = { ...args, ops: read.ops };
       }
-      // Only what this call sends, also from a file: triggers and new steps too. "<redacted>" in a modifyStep is refused below, where
-      // the step has a name.
-      const marked = refuseMark({ ...args, ops: Array.isArray(args.ops) ? args.ops.map((o) => (o?.op === 'modifyStep' && JSON.stringify(o).includes(REDACTED) ? null : o)) : args.ops });
+      // Only what this call sends, also from a file: triggers and new steps too. What a modifyStep brings is judged in the steps that
+      // go out (refuseNewMark below), where the step has a name.
+      const marked = refuseMark({ ...args, ops: Array.isArray(args.ops) ? args.ops.map((o) => (o?.op === 'modifyStep' ? null : o)) : args.ops });
       if (marked) return marked;
       // insertAfter {steps} → single-step ops, before any pre-pass (resolver, tags, marketplace, shape check) reads them
       try { if (Array.isArray(args.ops)) args = { ...args, ops: expandInsertSteps(args.ops) }; }
@@ -7267,6 +7267,8 @@ export const TOOLS = [
       // for repair_workflow. Same guard, same shared function — see raw-request-guards.mjs.
       const redactedRefusal = refuseRedactedWrite(commitBody?.workflowData?.templates ?? templates);
       if (redactedRefusal) return fail(CODES.VALIDATION_FAILED, redactedRefusal.message, redactedRefusal.hint);
+      const newMark = refuseNewMark(commitBody?.workflowData?.templates ?? templates, fresh?.workflowData?.templates);   // each spelling, and in a key
+      if (newMark) return newMark;
       // WORKFLOW-level rules (GHL's WorkflowValidator) now run INSIDE the validation gate below,
       // with every other layer — see write-validation.mjs. They used to be invoked here, and
       // publish_workflow never invoked them at all, which is exactly the asymmetry the single
