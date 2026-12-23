@@ -59,7 +59,7 @@ for (const [way, make] of Object.entries(WAYS)) test(`${way}: each value shows o
 
 test('what stands beside a css block shows too, on the element, at 1280 and at 390', NEEDS, async (t) => {
   const css = { font: 'Arial', color: '#222222', size: 20 }; const block = { font: 'Arial', background: '#1f8f4e', color: '#ffffff', size: 16 };
-  const LIST = { 'the block alone': [[text({}, { css, styles: undefined }), { ...button(), css: block, styles: undefined }], ([a, b]) => { assert.equal(a.align, 'center'); gap(a, b, 0); middle(b); once(b); near(b.el.h - b.words.h, 34, 'padding and border'); }],
+  const LIST = { 'the block alone': [[text({}, { css, styles: undefined }), { ...button(), css: block, styles: undefined }], ([a, b]) => { assert.equal(a.align, 'center'); gap(a, b, 0); middle(b); once(b); near(b.el.h - b.words.h, 33, 'padding and border; the letters are 17 or 18 px high, by the browser'); }],
     'distances': [[text({ marginBottom: px(30) }, { css }), { ...button({ marginTop: px(12) }), css: block, mobileWrapper: { marginTop: 4 } }], ([a, b], width) => gap(a, b, width === 390 ? 34 : 42)],
     'other values for the phone': [[text({}, { css: { ...css, align: 'left' }, mobileStyles: { textAlign: 'center' } }), { ...button({ borderRadius: px(20) }), css: block, mobileWrapper: { textAlign: 'left' } }], ([a, b], width) => { assert.equal(a.align, width === 390 ? 'center' : 'left'); (width === 390 ? left : middle)(b); }],
     'a place, a colour and a width': [[text({ backgroundColor: v('#1f8f4e'), paddingTop: px(9) }, { css }), { ...button({ textAlign: v('right'), width: px(200) }), css: block }], ([a, b]) => { once(a); right(b); near(b.el.w, 200, 'width'); }] };

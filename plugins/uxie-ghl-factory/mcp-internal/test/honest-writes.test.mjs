@@ -251,7 +251,8 @@ const CREATES = [
   { tool: 'create_funnel', args: { kind: 'store', name: 'TEST-X' }, write: 'POST /templates/template/load', list: /funnel\/list/, answer: (rows) => ({ funnels: rows, count: rows.length }),
     row: (b, id) => ({ _id: id, name: b.name === 'Old' ? 'Old' : 'TEST-X', type: 'website', isStoreActive: true, steps: Array.from({ length: 7 }, (_, i) => ({ id: `S${i}`, name: `Step ${i}`, pages: [`P${i}`] })) }), reads: (path, rows) => ({ data: rows.find((r) => path.includes(r._id)) }) },
   { tool: 'create_smart_list', args: { listName: 'TEST-X', conditions: [{ field: 'first_name', operator: 'eq', value: 'A' }] }, write: 'POST /contacts/smartlist/', list: /smartlist\/search\?.*transform=true/, answer: (rows) => ({ smartLists: rows }),
-    row: (b, id) => ({ ...b, id }), reads: (path, rows) => (/customFields/.test(path) ? { customFields: [] } : { smartList: rows.at(-1) }) },
+    row: (b, id) => ({ ...b, id }), reads: (path, rows) => (/customFields/.test(path) ? { customFields: [] } : { smartList: rows.at(-1) }),
+    other: ({ filters }) => ({ total: filters.length ? 1 : 5 }) },      // the count before the write: without a number nothing is written (bl-1598)
   { tool: 'create_snapshot', args: { name: 'TEST-X', selectedAssets: { tags: ['t1'] } }, write: 'POST /snapshots-appengine/v2/snapshots', list: /^\/snapshots\/v2\/g/, answer: (rows) => ({ snapshots: rows, totalCount: rows.length }), row: (b, id) => ({ id, name: b.name }),
     reads: (path) => (/^\/locations\//.test(path) ? { location: { companyId: ID('g') } } : { data: { tags: [{ id: 't1', name: 'One' }] } }) },
   { tool: 'create_convai_agent', args: { spec: { name: 'TEST-X', mode: 'suggestive', channels: ['SMS'], goal: 'Test only.' } }, write: 'POST /ai-employees/employees', list: /employees\/search/, answer: (rows) => ({ employees: rows, totalCount: rows.length }), row: ({ employeeName, ...b }, id) => ({ ...b, id, name: employeeName ?? b.name }),   // the read says name, the write employeeName
@@ -296,7 +297,7 @@ async function create(c, mode, { many = 0, inner = false } = {}) {
       const json = c.list.test(path) ? counted(c.answer(structuredClone(page(path))), rows.length) : c.reads?.(path, rows, saves) ?? {};
       return { ok: true, status: 200, json };
     }
-    if (!route(c.write).test(`${method} ${path}`)) { if (/^\/forms\//.test(path)) saves.push(body); return { ok: true, status: 200, json: c.other ?? {} }; }
+    if (!route(c.write).test(`${method} ${path}`)) { if (/^\/forms\//.test(path)) saves.push(body); return { ok: true, status: 200, json: (typeof c.other === 'function' ? c.other(body) : c.other) ?? {} }; }
     writes.push(body);
     if (mode === 'refused') return { ok: false, status: 422, json: { message: 'no' } };
     if (mode !== 'not-saved') rows.push(c.row(body, ID('2')));

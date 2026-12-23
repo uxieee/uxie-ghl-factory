@@ -13522,9 +13522,10 @@ export const TOOLS = [
       + 'takes — is accepted with a 201, reads back byte-identical, and is then DISCARDED by the '
       + 'contacts screen, which renders the entire account. Because no read-back can catch that, this '
       + 'refuses to write a filter naming a field the account does not offer, checks the built envelope '
-      + 'with the same classifier check_smart_lists audits with, and runs a count differential through '
-      + 'the search endpoint first so you see how many contacts the filter matches against the account '
-      + 'total. Removal is UI-only: DELETE 404s on this rail and PUT {deleted:true} is refused.',
+      + 'with the same classifier check_smart_lists audits with, and counts first: how many contacts the '
+      + 'filter matches, and how many the account holds. It refuses a filter that matches everybody, and '
+      + 'one that could not be counted; allowEverybody:true is for a list that the user wants of '
+      + 'everybody. A filter that matches nobody is said first. Removal is UI-only: DELETE 404s on this rail and PUT {deleted:true} is refused.',
     inputSchema: schema({
       locationId: z.string(),
       listName: z.string(),
@@ -13535,6 +13536,7 @@ export const TOOLS = [
       })).optional(),
       outerMatch: z.enum(['AND', 'OR']).default('OR'),
       columns: z.array(z.string()).optional(),
+      allowEverybody: z.boolean().default(false).describe('write a list that matches the whole account, or whose filter could not be counted. Only when the user says that everybody is meant'),
       confirm: z.boolean().default(false),
     }),
     capabilities: [
@@ -13640,32 +13642,38 @@ export const TOOLS = [
         );
       }
 
-      // THE DIFFERENTIAL, before the write. A filter matching the account total is not filtering,
-      // and that is the one symptom of this whole failure class you can see without a browser.
-      // pageLimit:0 returns the count alone. Note the envelope here is the SEARCH endpoint's — a
-      // single group holding leaves — which is deliberately NOT the one stored on the list.
-      const countMatching = async (body) => {
-        const r = await gw.call('POST', '/contacts/search/2', body);
-        return r.ok ? (r.json?.total ?? r.json?.count ?? null) : null;
+      // THE COUNT, before the write. A filter that matches the account total does not filter, and this is the one sign of
+      // this whole failure class that can be seen without a browser. So everybody, or no number, is refused (bl-1598).
+      // pageLimit:0 returns the count alone. One group goes out as the search takes it, a single group with its conditions, which
+      // is deliberately NOT the form that is stored. Several go inside their outer group: side by side the search joins them with AND.
+      const countMatching = async (filters) => {
+        const r = await gw.call('POST', '/contacts/search/2', { filters, locationId: args.locationId, page: 1, pageLimit: 0, sort: [], includeTotal: true });
+        const count = r.ok ? r.json?.total ?? r.json?.count : null;
+        return { count: Number.isFinite(count) ? count : null, failure: r.ok ? null : fromHttp(r.status, r.json) };
       };
-      const searchFilters = groups.map((g) => ({ group: (g.match ?? 'AND').toUpperCase(), filters: g.conditions }));
-      const matched = await countMatching({
-        filters: searchFilters, locationId: args.locationId, page: 1, pageLimit: 0, sort: [], includeTotal: true,
-      });
-      const accountTotal = await countMatching({
-        filters: [], locationId: args.locationId, page: 1, pageLimit: 0, sort: [], includeTotal: true,
-      });
-      const differential = {
-        matched, accountTotal,
-        ...(matched != null && accountTotal != null && matched === accountTotal && accountTotal > 0
-          ? { warning: 'the filter matches EVERY contact on the account — it is not narrowing anything. Check the condition before creating a list that looks broken to the operator.' }
-          : {}),
-        ...(matched === 0 ? { note: 'the filter matches nothing right now. That may be correct for a list meant to fill up later.' } : {}),
-        ...(matched == null ? { note: 'the search preflight did not answer, so the match count is unknown. The create is unaffected.' } : {}),
-      };
+      const [ofFilter, ofAccount] = [await countMatching(groups.length > 1 ? filterSpecs.filters : filterSpecs.filters[0].filters), await countMatching([])];
+      const matched = ofFilter.count, accountTotal = ofAccount.count, blind = matched === null || accountTotal === null;
+      const everybody = !blind && accountTotal > 0 && matched >= accountTotal;
+      const problem = everybody ? `this filter matches everybody: ${matched} of ${accountTotal} contacts`
+        : blind ? `${matched === null ? 'the contacts that this filter matches' : 'the contacts of the account'} could not be counted, so nobody knows if this list would show everybody` : null;
+      const differential = { matched, accountTotal, ...(problem ? { warning: problem } : {}) };
+      if (problem && args.allowEverybody !== true) {
+        const failure = ofFilter.failure ?? ofAccount.failure, expired = failure?.code === CODES.TOKEN_EXPIRED;
+        const next = everybody ? 'A list with this filter looks like a list without one. Check the condition with the user.'
+          : expired ? failure.remediation
+            : [400, 422].includes(ofFilter.failure?.status) ? 'HighLevel refuses the condition itself: correct it by the text above.'
+              : 'Send the same call again in a minute.';
+        return withFailureData(
+          fail(expired ? CODES.TOKEN_EXPIRED : CODES.VALIDATION_FAILED, failure ? `${problem} (${failure.detail})` : problem,
+            `Nothing was written. ${next} Only when the user says that everybody is meant: allowEverybody:true.`),
+          { differential },
+        );
+      }
+      const nobody = matched === 0 ? { matchesNobody: `This filter matches nobody now: 0 of ${accountTotal ?? 'an unknown number of'} contacts. That is right only for a list that fills up later.` } : {};
 
       const body = { locationId: args.locationId, listName: args.listName, filterSpecs, columns };
       const preview = {
+        ...nobody,
         creates: body,
         nesting: 'TWO levels — outer group whose children are groups. This is the whole point of the tool.',
         fieldStatus: graded,
@@ -13676,7 +13684,7 @@ export const TOOLS = [
       };
       if (args.confirm !== true) {
         return withFailureData(
-          fail(CODES.CONFIRM_REQUIRED, 'Smart list create preview is ready; no write was sent.',
+          fail(CODES.CONFIRM_REQUIRED, `${matched === 0 ? `This filter matches nobody now: 0 of ${accountTotal ?? 'an unknown number of'} contacts. ` : ''}Smart list create preview is ready; no write was sent.`,
             'Repeat with confirm:true to create it.'),
           { preview },
         );
@@ -13707,6 +13715,7 @@ export const TOOLS = [
       const identical = storedSpec ? JSON.stringify(storedSpec) === JSON.stringify(filterSpecs) : false;
 
       return ok({
+        ...nobody,
         listId,
         listName: stored?.listName ?? args.listName,
         readBack: Boolean(stored),
@@ -13857,10 +13866,10 @@ export const TOOLS = [
     name: 'check_smart_lists',
     description: `${describe('check_smart_lists', 'Audit smart lists for filters the contacts screen will silently discard — risk: read')}. `
       + 'Reads every smart list on a sub-account and reports which ones render as the WHOLE ACCOUNT '
-      + 'despite storing a filter. Three ways that happens, none of them visible to an API read-back: '
-      + '`filterSpecs.filters` nested only one level (the screen throws it away), an empty filters '
-      + 'array (the Copy/Save-as path produces these — it carries name, columns and sort but no '
-      + 'filter), a leaf condition sitting where the screen expects a group, and a filter naming a '
+      + 'despite storing a filter. None of the ways that happens is visible to an API read-back: '
+      + '`filterSpecs.filters` nested only one level (the screen throws it away), no condition at any '
+      + 'level (an empty filters array comes from the Copy/Save-as path, which carries name, columns and '
+      + 'sort but no filter; one empty group is how HighLevel itself writes "no filter"), a leaf condition sitting where the screen expects a group, and a filter naming a '
       + 'FIELD the account does not offer — a deleted custom field breaks a list that worked '
       + 'yesterday, and the symptom is identical to bad nesting, so each row says WHICH of the two '
       + 'it found rather than a bare verdict. No endpoint serves the field catalogue: the contacts '
@@ -14010,12 +14019,13 @@ export const TOOLS = [
         }
       }
       const broken = rows.filter((r) => r.verdict === 'renders-everything');
+      const bare = broken.filter((r) => r.conditions === 0), nested = broken.filter((r) => /^(leaf-at-top|one-level-nesting)/.test(r.cause));
       return ok({
         checked: rows.length,
         rendersEverything: broken.length,
         lists: rows,
         ...(broken.length
-          ? { warning: `${broken.length} list(s) store a filter the contacts screen will discard, and render the ENTIRE account to the operator. Every API check agrees they are fine — this is only visible structurally. Fixing one is a PUT of filterSpecs with the conditions unchanged and the nesting corrected; the PUT merges, so nothing else is touched.` }
+          ? { warning: `${broken.length} list(s) render the ENTIRE account to the operator. Every API check agrees they are fine — this is only visible structurally.${bare.length ? ` ${bare.length} of them hold no condition: ask what each was made for and add the condition; another nesting does not help.` : ''}${nested.length ? ` ${nested.length} of them store a filter that the contacts screen will discard because of its nesting: the fix is a PUT of filterSpecs with the conditions unchanged and the nesting corrected; the PUT merges, so nothing else is touched.` : ''}` }
           : {}),
         note: 'A row count is NOT the signal: it is correct either way, which is what makes this class expensive.',
         // The field half IS checked now, but it rests on a static list mined from one build of the

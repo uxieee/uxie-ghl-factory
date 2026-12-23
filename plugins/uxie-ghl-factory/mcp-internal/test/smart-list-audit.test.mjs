@@ -83,6 +83,28 @@ test('an empty filters array is caught, and named as the Copy/Save-as signature'
   assert.match(r.data.lists[0].reason, /Copy\/Save-as/);
 });
 
+// bl-1598: HighLevel writes "no filter" as one group without anything in it. Read on 2026-10-29 in a stored list, and called "ok" then.
+const LEAF = { field: 'tags', operator: 'eq', value: ['x'] }, all = (...filters) => ({ group: 'AND', filters }), any = (...filters) => ({ group: 'OR', filters });
+for (const [shape, filters] of [['the empty group that HighLevel writes itself', [any()]], ['an empty group in a group', [any(all())]], ['several empty groups', [any(all(), all()), any()]], ['groups three deep', [any(all(any()))]], ['a group with things that are no condition', [any(all({}, null))]], ['a condition without a field', [any(all({ operator: 'eq', value: 'x' }))]]]) {
+  test(`no condition at any level shows everybody: ${shape}`, async () => {
+    const r = await run([{ id: 'n', listName: 'No filter', filterSpecs: { filters } }]), [row] = r.data.lists;
+    assert.equal(row.verdict, 'renders-everything'); assert.equal(row.cause, 'no-condition'); assert.equal(row.conditions, 0);
+    assert.match(row.reason, /holds no condition/); assert.doesNotMatch(row.reason, /ONE level/);
+    assert.equal(r.data.rendersEverything, 1);
+  });
+}
+
+test('one condition is enough: an empty group beside a full one is dropped by the screen, and the list still filters', async () => {
+  for (const filters of [[any(all(), all(LEAF))], [any(all(LEAF)), any()], [any(all(any(LEAF)))]]) assert.equal((await run([{ id: 'n', listName: 'x', filterSpecs: { filters } }])).data.lists[0].verdict, 'ok', JSON.stringify(filters));
+});
+
+test('the advice fits the cause: a list without a condition needs one, another nesting does not help', async () => {
+  const none = (await run([{ id: 'n', listName: 'x', filterSpecs: { filters: [any()] } }])).data.warning;
+  assert.match(none, /add the condition/); assert.doesNotMatch(none, /the PUT merges/);
+  const flat = (await run([{ id: 'b', listName: 'x', filterSpecs: ONE_LEVEL }])).data.warning;
+  assert.match(flat, /the PUT merges/); assert.doesNotMatch(flat, /add the condition/);
+});
+
 test('a leaf at the top level is caught rather than mistaken for a group', async () => {
   const r = await run([{ id: 'd', listName: 'Flat', filterSpecs: { filters: [{ field: 'tags', operator: 'eq', value: 'x' }] } }]);
   assert.equal(r.data.lists[0].verdict, 'renders-everything');
