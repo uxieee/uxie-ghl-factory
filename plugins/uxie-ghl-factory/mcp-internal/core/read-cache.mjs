@@ -8,9 +8,9 @@
 // The cache lives beside the token, in the project's own `.ghl/` seam, because it is per-project
 // state about a per-project account. It is a CONVENIENCE, never a source of truth: every read and
 // write is wrapped, and any failure degrades to "no cache" rather than to an error.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 
 // Never persist anything that looks like a credential. The cache holds live workflow bodies, and
 // a webhook step's headers can carry a bearer token.
@@ -26,9 +26,21 @@ export function scrubUpstream(value) {
   return value;
 }
 
+// Without a token file the cache is in the home folder of the user. A test must not write there, so under the node test runner
+// (it sets NODE_TEST_CONTEXT) it is one temp folder for the process, which is removed at its end.
+let testRoot = null;
+function rootWithoutToken() {
+  if (!process.env.NODE_TEST_CONTEXT) return join(homedir(), '.uxie-ghl-internal-mcp', 'cache');
+  if (!testRoot) {
+    testRoot = mkdtempSync(join(tmpdir(), 'ghl-read-cache-'));
+    process.once('exit', () => { try { rmSync(testRoot, { recursive: true, force: true }); } catch { /* already gone */ } });
+  }
+  return testRoot;
+}
+
 export function readCache(state) {
   const enabled = process.env.GHL_READ_CACHE !== '0';
-  const root = state?.tokenFile ? dirname(state.tokenFile) : join(homedir(), '.uxie-ghl-internal-mcp', 'cache');
+  const root = state?.tokenFile ? dirname(state.tokenFile) : rootWithoutToken();
   const pathFor = (locationId, workflowId) =>
     join(root, String(locationId), 'workflows', String(workflowId), 'last-read.json');
 
