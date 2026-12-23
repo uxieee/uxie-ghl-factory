@@ -75,11 +75,12 @@ export function unexpectedLocationChanges(pre, post) {
 
 // the three kinds share one shape: /locations/{loc}/{kind}[/{id}] on services
 // `route`: the row of core/route-saves.mjs for an update; core/update-whole.mjs does the rest. `next`: the read to do when an update stays unclear.
+// `inList`: the row of the list is the whole object. The row of a custom field is not: it has no description.
 const readRaw = (kind) => (loc) => ({ tool: 'raw_request', args: { locationId: loc, method: 'GET', path: `/locations/${loc}/${kind}` } });
 const KINDS = {
   field: { path: 'customFields', one: 'customField', label: 'custom field', route: 'PUT /locations/{loc}/customFields/{id}', next: (loc) => ({ tool: 'list_account_entities', args: { locationId: loc } }) },
-  value: { path: 'customValues', one: 'customValue', label: 'custom value', route: 'PUT /locations/{loc}/customValues/{id}', next: readRaw('customValues') },
-  tag: { path: 'tags', one: 'tag', label: 'tag', route: 'PUT /locations/{loc}/tags/{id}', next: readRaw('tags') },
+  value: { path: 'customValues', one: 'customValue', label: 'custom value', route: 'PUT /locations/{loc}/customValues/{id}', inList: true, next: readRaw('customValues') },
+  tag: { path: 'tags', one: 'tag', label: 'tag', route: 'PUT /locations/{loc}/tags/{id}', inList: true, next: readRaw('tags') },
 };
 
 export function makePlatformTools(deps) {
@@ -131,7 +132,7 @@ export function makePlatformTools(deps) {
       if (!Object.keys(set).length) return fail(CODES.VALIDATION_FAILED, 'nothing to change', 'Pass name (and value for a custom value).');
       if (set.name !== undefined && set.name !== args.expectedName && list.rows.some((r) => r?.name === set.name)) return fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${set.name}' already exists`, 'Pick another name. Nothing was written.');
       const row = list.rows.find((r) => idOf(r) === args.id);
-      const result = await updateWhole({ gw, route: K.route, params: { loc, id: args.id }, change: set, before: row, confirm: args.confirm === true, delays: LAG_WAITS, sleep });
+      const result = await updateWhole({ gw, route: K.route, params: { loc, id: args.id }, change: set, before: K.inList ? row : undefined, confirm: args.confirm === true, delays: LAG_WAITS, sleep });
       return updateAnswer(result, { what: `the ${K.label}`, next: K.next(loc), data: { action: 'update', id: args.id } });
     }
     if (args.action !== 'delete') return fail(CODES.VALIDATION_FAILED, 'action must be create, update or delete', 'Pick one.');

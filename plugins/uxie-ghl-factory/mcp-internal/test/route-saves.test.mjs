@@ -8,12 +8,12 @@ import { ROUTE_SAVES } from '../core/route-saves.mjs';
 const bare = (route) => route.replace(/\{[^}]+\}/g, '{}');
 const CATALOGUE = new Set(JSON.parse(readFileSync(new URL('../catalog/internal-endpoints.json', import.meta.url))).endpoints?.map((r) => bare(`${r.method} ${r.path}`)) ?? []);
 const TODAY = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
-const PARTS = new Set(['save', 'proof', 'read', 'keys', 'names', 'fixed', 'follows', 'refuse']);
+const PARTS = new Set(['save', 'proof', 'read', 'keys', 'names', 'empties', 'keeps', 'fixed', 'follows', 'refuse']);
 
 /** What is wrong with one row, in words. */
 function faults(route, row) {
   const out = [], say = (wrong, text) => { if (wrong) out.push(text); };
-  const { save, proof = {}, read, keys, names = {}, fixed = [], follows = [] } = row;
+  const { save, proof = {}, read, keys, names = {}, empties, keeps = [], fixed = [], follows = [] } = row;
   say(!['replaces', 'merges', 'unknown'].includes(save), 'save must be replaces, merges or unknown');
   say(save !== 'unknown' && proof.how !== 'live', `"${save}" needs a live proof`);
   say(!['live', 'app source', 'none'].includes(proof.how), 'proof.how must be live, app source or none');
@@ -26,6 +26,9 @@ function faults(route, row) {
   say(keys !== undefined && !(Array.isArray(keys) && keys.length), 'keys must be a list, or not there when they are not known');
   say(Object.keys(names).some((k) => !keys?.includes(k)), 'names is for keys of the list');
   say(keys?.some((k) => fixed.includes(k) || follows.includes(k)), 'a key cannot be ours and HighLevel\'s');
+  say(save === 'replaces' ? !(Array.isArray(empties) && empties.length) : empties !== undefined, '"replaces" names the fields that a live save has emptied (empties), and no other word does');
+  say(empties?.some((k) => fixed.includes(k) || (keys && !keys.includes(k))), 'an emptied field must be a key of the save, or it is lost');
+  say(keeps.length > 0 && proof.how !== 'live', 'keeps needs a live proof'); say(keeps.some((k) => fixed.includes(k) || keys?.includes(k)), 'a field stands in one list only');
   say(Object.keys(row).some((k) => !PARTS.has(k)), 'a part that nobody reads');
   return out;
 }
@@ -41,13 +44,14 @@ test('each route of the table is a route of the catalogue', () => {
 });
 
 test('CONTROL: a row without a live proof is refused, and so is each other wrong row', () => {
-  const good = { save: 'replaces', proof: { how: 'live', on: '2026-12-23', saw: 'the text of the value was gone after a new name' }, read: { path: '/things/{id}', one: 'thing' }, keys: ['name'] };
+  const good = { save: 'replaces', proof: { how: 'live', on: '2026-12-23', saw: 'the text of the value was gone after a new name' }, read: { path: '/things/{id}', one: 'thing' }, keys: ['name', 'text'], empties: ['text'] };
   const at = (over, route = 'PUT /things/{id}') => faults(route, { ...good, ...over });
   assert.deepEqual(at({}), []);
   for (const save of ['replaces', 'merges']) for (const how of ['app source', 'none']) assert.match(at({ save, proof: { ...good.proof, how } }).join(), /needs a live proof/);
   assert.match(at({ proof: undefined }).join(), /needs a live proof/);
-  assert.deepEqual(at({ save: 'unknown', proof: { how: 'none', saw: 'nobody has read the other fields after a save' } }), []);
+  assert.deepEqual(at({ save: 'unknown', empties: undefined, proof: { how: 'none', saw: 'nobody has read the other fields after a save' } }), []);
+  assert.deepEqual(at({ keeps: ['picks'] }), []); assert.deepEqual(at({ keys: undefined, empties: ['hours'] }), []);
   for (const [over, text] of [[{ save: 'maybe' }, /save must be/], [{ proof: { ...good.proof, on: '2031-01-01' } }, /the day/], [{ proof: { ...good.proof, saw: 'ok' } }, /what was seen/], [{ read: { path: '/things/{id}' } }, /rows .* or one/], [{ read: undefined }, /rows .* or one/],
-    [{ read: { path: '/things/{other}', one: 'thing' } }, /does not have/], [{ keys: [] }, /must be a list/], [{ names: { options: 'x' } }, /keys of the list/], [{ fixed: ['name'] }, /ours and/], [{ note: 'x' }, /nobody reads/]]) assert.match(at(over).join(), text);
+    [{ read: { path: '/things/{other}', one: 'thing' } }, /does not have/], [{ keys: [] }, /must be a list/], [{ names: { options: 'x' } }, /keys of the list/], [{ fixed: ['name'] }, /ours and/], [{ note: 'x' }, /nobody reads/], [{ empties: undefined }, /has emptied/], [{ save: 'merges' }, /no other word/], [{ empties: ['files'] }, /or it is lost/], [{ keeps: ['name'] }, /one list only/], [{ save: 'unknown', empties: undefined, proof: { how: 'none', saw: 'nobody has read the other fields' }, keeps: ['a'] }, /keeps needs a live proof/]]) assert.match(at(over).join(), text);
   assert.match(at({}, 'PUT /things').join(), /must end with the id/);
 });

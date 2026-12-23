@@ -6,7 +6,7 @@ import { planWhole, updateAnswer, updateWhole } from '../core/update-whole.mjs';
 
 const LIVE = { how: 'live', on: '2026-12-23', saw: 'made up for this test' };
 const T = {
-  'PUT /things/{id}': { save: 'replaces', proof: LIVE, read: { path: '/things/{id}', one: 'thing' }, keys: ['name', 'text', 'picks', 'look', 'tags'], names: { picks: 'options' }, fixed: ['id', 'key'], follows: ['turn'] },
+  'PUT /things/{id}': { save: 'replaces', proof: LIVE, read: { path: '/things/{id}', one: 'thing' }, keys: ['name', 'text', 'picks', 'look', 'tags'], names: { picks: 'options' }, fixed: ['id', 'key'], keeps: ['size'], follows: ['turn'] },
   'PUT /lists/{loc}/rows/{id}': { save: 'replaces', proof: LIVE, read: { path: '/lists/{loc}/rows', rows: 'rows' }, keys: ['name', 'text'], fixed: ['id'] },
   'PATCH /merging/{id}': { save: 'merges', proof: LIVE, read: { path: '/merging/{id}', one: 'thing' }, keys: ['name', 'text', 'look'], fixed: ['id'] },
   'PUT /dark/{id}': { save: 'unknown', proof: { how: 'none' }, read: { path: '/dark/{id}', one: 'thing' }, fixed: ['id'] },
@@ -66,9 +66,9 @@ test('only null, "" or [] empties something, and the preview shows the old conte
 });
 
 test('what cannot be sent on a route that replaces is named before the save', async () => {
-  const s = server({ ...THING(), folder: 'f1', note: '' }), p = await go(s, { name: 'New' }, { confirm: false }); assert.deepEqual(p.plan.notSent, ['folder']); assert.deepEqual(said(p).data.preview.notSent, ['folder']);
+  const s = server({ ...THING(), folder: 'f1', size: 'L', note: '' }), p = await go(s, { name: 'New' }, { confirm: false }); assert.deepEqual(p.plan.notSent, ['folder']); assert.deepEqual(said(p).data.preview.notSent, ['folder']);
   assert.equal('notSent' in said(await go(server(), { name: 'New' }, { confirm: false })).data.preview, false);
-  const r = await go(s, { name: 'New' }); assert.equal(r.answer, 'also-changed'); assert.deepEqual(r.also, { folder: { before: 'f1', now: null } });
+  const r = await go(s, { name: 'New' }); assert.equal(r.answer, 'also-changed'); assert.deepEqual(r.also, { folder: { before: 'f1', now: null }, size: { before: 'L', now: null } }, 'a field that stayed in a live proof is compared all the same');
 });
 
 test('something else changed too: an error with the old and the new content, and no second save', async () => {

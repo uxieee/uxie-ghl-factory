@@ -11,7 +11,10 @@
 //   read     the read of the same object: one (its key in the answer), or rows (the key of the list that holds it). No save goes out without it.
 //   keys     the fields that the route takes, by the names of the READ. Left out: nobody knows them all.
 //   names    {name in the read: name in the save}, where they differ.
-//   fixed    fields that a save need not name: HighLevel sets them itself, or a live save left them as they were.
+//   empties  a route often replaces SOME fields and keeps the rest. These are the ones that a live save has emptied, because it did not name them.
+//   keeps    these are the ones that a live save left as they were, although it did not name them.
+//            A filled field in none of the lists is one that nobody has seen: it is named before the save, and compared after it like all others.
+//   fixed    fields that HighLevel sets itself: a save cannot name them.
 //   follows  fields that move with each save. Times are known without a row.
 //   refuse   (stored, change) => {why, instead}: this save never works, or always loses something, and what to do instead; else null.
 const never = (saw) => ({ how: 'none', saw });
@@ -23,15 +26,15 @@ const NO_NEW_NAME = { FILE_UPLOAD: 'a new name would delete its list of allowed 
 export const ROUTE_SAVES = Object.freeze({
   // ---- replaces ----
   'PUT /locations/{loc}/customValues/{id}': { save: 'replaces', proof: live('2026-12-23', 'a body with the new name alone emptied the text of the value'),
-    read: { path: '/locations/{loc}/customValues', rows: 'customValues' }, keys: ['name', 'value'], fixed: ['id', '_id', 'locationId', 'fieldKey', 'documentType', 'dateAdded'] },
-  'PUT /locations/{loc}/customFields/{id}': { save: 'replaces', proof: live('2026-09-08', 'a body with the new name alone emptied the placeholder of the field'),
-    read: { path: '/locations/{loc}/customFields', rows: 'customFields' }, keys: ['name', 'placeholder', 'description'],
-    // Live 2026-12-23: a new name left the options of a dropdown, a checkbox and a radio field, and all these other fields, as they were.
-    fixed: ['id', '_id', 'locationId', 'fieldKey', 'documentType', 'dateAdded', 'dataType', 'model', 'standard', 'parentId', 'position', 'scopes', 'picklistOptions', 'optionDisplayType', 'isAllowedCustomOption'],
+    read: { path: '/locations/{loc}/customValues', rows: 'customValues' }, keys: ['name', 'value'], empties: ['value'], fixed: ['id', '_id', 'locationId', 'fieldKey', 'documentType', 'dateAdded'] },
+  'PUT /locations/{loc}/customFields/{id}': { save: 'replaces', proof: live('2026-12-23', 'a new name emptied the file types of a file field, and kept the options of a dropdown, a checkbox and a radio field; on 2026-09-08 the name alone emptied the placeholder'),
+    read: { path: '/locations/{loc}/customFields/{id}', one: 'customField' }, keys: ['name', 'placeholder', 'description'],   // the row in the list has no description
+    empties: ['placeholder'], keeps: ['picklistOptions', 'optionDisplayType', 'isAllowedCustomOption', 'parentId', 'position', 'scopes'],   // not the picklistOptions of a file field: `refuse` stops that
+    fixed: ['id', '_id', 'locationId', 'fieldKey', 'documentType', 'dateAdded', 'dataType', 'model', 'standard'],
     refuse: ({ dataType }) => (NO_NEW_NAME[dataType] ? { why: NO_NEW_NAME[dataType], instead: 'Give it the new name in HighLevel: Settings, Custom Fields.' } : null) },
   // The read shape is not the save shape: at least ten keys of the read answer 422, and a whole body that works is not known yet.
   'PUT /calendars/{calendarId}': { save: 'replaces', proof: live('2026-09-07', 'a body with the slot length alone emptied the opening hours, twice. Seen on 2026-07-17 too: a class calendar lost its slot length and its recurring switch'),
-    read: { path: '/calendars/{calendarId}', one: 'calendar' } },
+    read: { path: '/calendars/{calendarId}', one: 'calendar' }, empties: ['openHours', 'slotDuration', 'enableRecurring'] },
 
   // ---- merges ----
   'PATCH /agent-deployment/routing-config/configs/{rowId}': { save: 'merges', proof: live('2026-09-08', 'a body with includeTags alone left the other lists, both operators, the numbers and the switch as they were') },

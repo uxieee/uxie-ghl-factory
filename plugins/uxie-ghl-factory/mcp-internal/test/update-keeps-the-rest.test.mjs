@@ -9,7 +9,9 @@ const LOC = 'LocPermitted00000001', ID = 'Row00000000000000001';
 function server(kind, row, { loses = [] } = {}) {
   const rows = [structuredClone(row)], puts = [];
   const call = async (method, path, body) => {
-    if (method === 'GET') return { ok: true, status: 200, json: { [kind]: structuredClone(rows) } };
+    // As HighLevel does: the row of a custom field in the list has no description, the field by its id has it.
+    if (method === 'GET' && path.endsWith(ID)) return { ok: true, status: 200, json: { [kind.slice(0, -1)]: structuredClone(rows[0]) } };
+    if (method === 'GET') return { ok: true, status: 200, json: { [kind]: rows.map(({ description, ...r }) => structuredClone(kind === 'customFields' ? r : { ...r, ...(description === undefined ? {} : { description }) })) } };
     if (method === 'PUT') { puts.push(body); const { name, value, placeholder, description, ...rest } = rows[0]; rows[0] = { ...rest, ...body, dateUpdated: 'later' }; for (const k of loses) delete rows[0][k]; return { ok: true, status: 200, json: {} }; }
     throw new Error(`${method} ${path}`);
   };
@@ -93,4 +95,12 @@ test('a new name for a custom field sends its placeholder and its description, a
 });
 test('a custom field: the same name again sends nothing, and an update without a name says what to pass', async () => {
   const s = server('customFields', { id: ID, name: 'Size', dataType: 'TEXT' }); assert.equal((await run('manage_custom_field', s, { expectedName: 'Size', name: 'Size', confirm: true })).data.unchanged, true); assert.equal((await run('manage_custom_field', s, { expectedName: 'Size', confirm: true })).code, 'VALIDATION_FAILED'); assert.deepEqual(s.puts, []);
+});
+test('a description that goes with the new name of a custom field is seen, although the list never shows it', async () => {
+  const s = server('customFields', { id: ID, name: 'Size', dataType: 'TEXT', placeholder: '', description: 'As on the label' }, { loses: ['description'] }), r = await run('manage_custom_field', s, { expectedName: 'Size', name: 'Shirt size', confirm: true });
+  assert.equal(r.ok, false); assert.match(r.detail, /description/); assert.equal(r.data.before.description, 'As on the label');
+});
+test('a custom field that cannot be read by its id gets no new name', async () => {
+  const s = server('customFields', { id: ID, name: 'Size', dataType: 'TEXT' }), call = s.call; s.call = async (m, p, b) => (m === 'GET' && p.endsWith(ID) ? { ok: false, status: 500, json: {} } : call(m, p, b));
+  const r = await run('manage_custom_field', s, { expectedName: 'Size', name: 'Shirt size', confirm: true }); assert.equal(r.ok, false); assert.match(r.detail, /could not be read, so nothing was sent/); assert.deepEqual(s.puts, []);
 });

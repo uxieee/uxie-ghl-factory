@@ -29,14 +29,14 @@ const emptied = (stored, given, path) => (isMap(stored) && isMap(given) ? Object
 /** What will go out, and what it means. `before` is the stored object; `change` uses the names of the read. Nothing is sent here. */
 export function planWhole({ route, before, change, table = ROUTE_SAVES }) {
   const spec = specOf(table, route);
-  const { save, keys, names = {}, fixed = [], follows = [] } = spec;
+  const { save, keys, names = {}, keeps = [], fixed = [], follows = [] } = spec;
   const named = Object.keys(change).filter((k) => change[k] !== undefined);
   const wanted = pick(named, (k) => layOver(before[k], change[k]));
   const changed = named.filter((k) => !same(before[k], wanted[k]));
   const whole = save !== 'merges';
   const kept = whole ? (keys ?? []).filter((k) => !named.includes(k) && before[k] !== undefined && before[k] !== null) : [];
   const strange = keys ? named.filter((k) => !keys.includes(k)) : [];
-  const ours = new Set([...(keys ?? []), ...named, ...fixed, ...follows, ...READ_NOISE]);
+  const ours = new Set([...(keys ?? []), ...named, ...keeps, ...fixed, ...follows, ...READ_NOISE]);
   const refuse = strange.length ? { why: `this save does not take ${strange.join(', ')}`, instead: `It takes: ${keys.join(', ')}.` }
     : spec.refuse?.(before, change)
       ?? (save === 'replaces' && !keys ? { why: 'HighLevel empties what this save does not name, and it is not known which fields it takes, so the rest cannot be kept', instead: 'Make this change in HighLevel.' } : null);
