@@ -86,16 +86,12 @@ test('a purely native edit stays network-identical — no marketplace reads at a
   assert.deepEqual(marketplaceReads(calls), [],
     'a native edit fetched the marketplace index it has no use for');
   assert.deepEqual(calls.map(({ method, path }) => `${method} ${path}`), [
-    'GET /locations/LOC/customFields/search?parentId=&skip=0&limit=10000&documentType=field&model=all&query=&includeStandards=false',
-    // the two per-location vocabulary reads an edit always makes: custom FIELDS resolve field ids,
-    // custom VALUES complete the {{custom_values.*}} merge-tag check. Neither is a marketplace read.
-    'GET /locations/LOC/customValues',
+    // No account list: this op names nothing, and no check looks at one (bl-1572).
     'GET /workflow/LOC/WID?includeScheduledPauseInfo=true',
     // The validation gate: the workflow's triggers (GHL judges them only from newTriggers), then GHL's
-    // live validator on the stored document (the baseline) and on the document this edit would write.
-    // All three write nothing; only a finding the edit INTRODUCES blocks.
+    // live validator on the document this edit would write. Only when it finds a fault is it asked about
+    // the stored document too: a finding that was there before does not block.
     'GET /workflow/LOC/trigger?workflowId=WID',
-    'POST /workflow/LOC/WID/validate-workflows',
     'POST /workflow/LOC/WID/validate-workflows',
     'PUT /workflow/LOC/WID',
     'GET /workflow/LOC/WID?includeScheduledPauseInfo=true',

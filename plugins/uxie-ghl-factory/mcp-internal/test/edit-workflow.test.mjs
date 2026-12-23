@@ -1289,11 +1289,11 @@ test('the gate judges EXACTLY the bytes the write will send — not the template
     deps(gw),
   );
   assert.equal(result.ok, true, JSON.stringify(result).slice(0, 200));
-  // The FIRST validate call is the baseline — the stored document's own verdict, by design. The
-  // LAST one is the judgement of what this write will send.
+  // The FIRST validate call judges what this write will send. The stored document is asked about only
+  // after a fault.
   const validateCalls = calls.filter(({ path }) => path.endsWith('/validate-workflows'));
-  assert.equal(validateCalls.length, 2, 'a baseline and the candidate');
-  const validate = validateCalls.at(-1);
+  assert.equal(validateCalls.length, 1, 'the candidate: it is valid, so there is nothing to compare');
+  const validate = validateCalls[0];
   assert.ok(validate, 'the gate must ask GHL');
   const committed = calls.filter(({ method, path }) => method === 'PUT' && path === '/workflow/LOC/WID').at(-1);
   assert.ok(committed, 'the edit must commit');

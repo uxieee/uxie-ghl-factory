@@ -81,6 +81,8 @@ import {
 } from './audit-configuration.mjs';
 import { fetchEntities, fetchMarketplace, missingRequiredFields, orchestrate } from '../../skills/create-ghl-workflow/engine/orchestrate.mjs';
 import { buildResolvers } from '../../skills/create-ghl-workflow/engine/resolve.mjs';
+import { accountLists, askOnce, isAccountList, unreadNote } from '../../skills/create-ghl-workflow/engine/account-lists.mjs';
+import { makeUuidV4 } from '../../skills/create-ghl-workflow/engine/idgen.mjs';
 import { mixedCaseTagRows, mixedCaseIfElseTags, tagCaseFix, TAG_CASE_NOT_COVERED } from '../../skills/create-ghl-workflow/engine/lints/tag-case.mjs';
 import { editCommitBody } from '../../skills/create-ghl-workflow/engine/edit.mjs';
 import { reviewReplacement } from '../../skills/create-ghl-workflow/engine/edit-net.mjs';
@@ -109,6 +111,7 @@ import {
   expandInsertSteps,
   resolvePrefixAnchors,
   planTriggerOps,
+  tryOps,
   planWorkflowNoteOps,
 } from '../../skills/create-ghl-workflow/engine/edit-driver.mjs';
 import { planStickyNoteOp } from '../../skills/create-ghl-workflow/engine/sticky-notes.mjs';
@@ -1324,7 +1327,7 @@ async function workflowValidationGate({
   let marketplaceTypes = null;
   try { marketplaceTypes = assets ? new Set(parseActionSchema(assets).keys()) : null; } catch { marketplaceTypes = null; }
   const call = (method, path, body) => gw.call(method, path, body);
-  const baseline = fresh ? await liveValidate(call, loc, wid, { document: fresh, triggers }) : null;
+  const baseline = fresh ? () => liveValidate(call, loc, wid, { document: fresh, triggers }) : null;   // asked only when GHL finds a fault in the new document
   // The stored document, for the rules layer's own baseline (bl-146): a rule finding it already
   // carries is reported and does not block. Publish passes no `fresh`, so it has none.
   const baselineDocument = fresh ? {
@@ -6930,9 +6933,8 @@ export const TOOLS = [
     capabilities: [
       { method: 'GET', path: '/locations/{loc}/customFields/search' },
       { method: 'GET', path: '/locations/{loc}/customValues' },
-      // The account entity sweep (the same fetchEntities list_account_entities runs) — read ONLY
-      // when an op carries a NAME the resolver must turn into an id. The name kinds an edit op
-      // can carry are listed here; the sweep itself fetches all 20 in one pass.
+      // The account lists: each is read ONLY when an op carries a NAME of its kind that the resolver
+      // must turn into an id, or when a check looks at it (account-lists.mjs).
       { method: 'GET', path: '/opportunities/pipelines' },
       { method: 'GET', path: '/calendars/' },
       { method: 'GET', path: '/users/' },
@@ -7010,7 +7012,7 @@ export const TOOLS = [
 
       const writeTracker = trackWrites(deps.makeGw({ loc: args.locationId, state: deps.state }));
       tracked.sent = writeTracker.sent;
-      const gw = writeTracker.gw;
+      const gw = Object.create(writeTracker.gw, { call: { value: askOnce((...request) => writeTracker.gw.call(...request), isAccountList(args.locationId)) } });   // each account list once
       const locationPath = encodeURIComponent(args.locationId);
       const warnings = [];
 
@@ -7020,46 +7022,47 @@ export const TOOLS = [
         parentId: '', skip: '0', limit: '10000', documentType: 'field', model: 'all',
         query: '', includeStandards: 'false',
       });
-      let customFields;
-      const customFieldResponse = await gw.call(
-        'GET',
-        `/locations/${locationPath}/customFields/search?${customFieldQuery}`,
-      );
-      const customFieldRecords = Array.isArray(customFieldResponse.json)
-        ? customFieldResponse.json
-        : customFieldResponse.json?.customFields;
-      const hasValidCustomFieldList = customFieldResponse.ok
-        && Array.isArray(customFieldRecords)
-        && customFieldRecords.every((field) => (
-          field !== null
-          && typeof field === 'object'
-          && !Array.isArray(field)
-          && typeof (field.id ?? field._id) === 'string'
-          && (field.id ?? field._id).trim().length > 0
-        ));
-      if (hasValidCustomFieldList) {
-        customFields = customFieldRecords.map((field) => ({
+      const readCustomFields = async () => {
+        const customFieldResponse = await gw.call(
+          'GET',
+          `/locations/${locationPath}/customFields/search?${customFieldQuery}`,
+        );
+        const customFieldRecords = Array.isArray(customFieldResponse.json)
+          ? customFieldResponse.json
+          : customFieldResponse.json?.customFields;
+        const hasValidCustomFieldList = customFieldResponse.ok
+          && Array.isArray(customFieldRecords)
+          && customFieldRecords.every((field) => (
+            field !== null
+            && typeof field === 'object'
+            && !Array.isArray(field)
+            && typeof (field.id ?? field._id) === 'string'
+            && (field.id ?? field._id).trim().length > 0
+          ));
+        return !hasValidCustomFieldList ? undefined : customFieldRecords.map((field) => ({
           id: field.id ?? field._id,
           name: field.name,
           fieldKey: field.fieldKey,
           dataType: field.dataType,
           model: field.model,
         }));
-      }
+      };
 
       // Custom VALUES, same best-effort contract as custom fields: they are the per-location half
       // of the {{custom_values.*}} merge-tag vocabulary (merge-tags.mjs); an unavailable list only
       // demotes that check to "unverifiable", it never blocks the edit.
-      let customValues;
-      const customValueResponse = await gw.call('GET', `/locations/${locationPath}/customValues`);
-      const customValueRecords = Array.isArray(customValueResponse.json)
-        ? customValueResponse.json
-        : customValueResponse.json?.customValues;
-      if (customValueResponse.ok && Array.isArray(customValueRecords)) {
-        customValues = customValueRecords
+      const readCustomValues = async () => {
+        const customValueResponse = await gw.call('GET', `/locations/${locationPath}/customValues`);
+        const customValueRecords = Array.isArray(customValueResponse.json)
+          ? customValueResponse.json
+          : customValueResponse.json?.customValues;
+        return !(customValueResponse.ok && Array.isArray(customValueRecords)) ? undefined : customValueRecords
           .filter((value) => value !== null && typeof value === 'object' && !Array.isArray(value))
           .map((value) => ({ id: value.id ?? value._id, name: value.name, fieldKey: value.fieldKey }));
-      }
+      };
+      // Each list is read when these ops look at it, and once (bl-1572).
+      const lists = accountLists({ call: (m, path) => gw.call(m, path), loc: args.locationId, readers: { customFields: readCustomFields, customValues: readCustomValues } });
+      const fieldLists = (rows) => ({ customFields: rows.customFields, customValues: rows.customValues });
 
       const initialResponse = await getWorkflow(gw, args.locationId, args.workflowId);
       if (!initialResponse.ok) return fromHttp(initialResponse.status, initialResponse.json);
@@ -7159,8 +7162,6 @@ export const TOOLS = [
         marketplace,
         // an object-based workflow's triggers carry its schema key as objectKey (buildTrigger, bl-311)
         ...(typeof fresh?.customObjectType === 'string' ? { customObjectType: fresh.customObjectType } : {}),
-        ...(customFields !== undefined ? { customFields } : {}),
-        ...(customValues !== undefined ? { customValues } : {}),
         ...(args.strictMergeTags === false ? { strictMergeTags: false } : {}),
         ...(args.skipMergeTagCheck === true ? { skipMergeTagCheck: true } : {}),
         ...(args.skipIfElseVocab === true ? { skipIfElseVocab: true } : {}),
@@ -7168,22 +7169,22 @@ export const TOOLS = [
       };
       // THE ACCOUNT RESOLVER, gated. resolveIR ran on the build path only, so an edit op naming a
       // pipeline, stage, user or calendar had nothing behind it — the name reached the wire
-      // verbatim (F5-09) or was refused with no way to satisfy it. Fetching entities is 21 GETs,
-      // so this runs ONLY when an op actually carries a name: a native edit stays
-      // network-identical to what it was before this existed.
+      // verbatim (F5-09) or was refused with no way to satisfy it. It runs only when an op carries
+      // a name, and reads only the lists of the kinds of name it finds.
       // a unique UUID prefix → the full id BEFORE the resolver, which looks a modifyStep's stored type up by exact id
       let editOps;
       try { editOps = resolvePrefixAnchors(args.ops, beforeTemplates); }
       catch (e) { return fail(CODES.VALIDATION_FAILED, e.message, 'Pass the full step id.'); }
       if (opsNeedResolution(editOps)) {
-        const entities = await fetchEntities({ call: (m, path, body) => gw.call(m, path, body), loc: args.locationId });
-        const resolved = resolveOps(editOps, buildResolvers(entities), beforeTemplates);
+        await lists.readFor((rows) => resolveOps(editOps, buildResolvers(rows), beforeTemplates));
+        const resolved = resolveOps(editOps, buildResolvers(lists.rows()), beforeTemplates);
         editOps = resolved.ops;
         if (resolved.unresolved.length && args.ignoreUnresolved !== true) {
           return fail(
             CODES.UNRESOLVED_DEPS,
             `${resolved.unresolved.length} name(s) in these ops matched nothing on this account: `
-            + resolved.unresolved.map((u) => `${u.where} '${u.name}'`).join(', '),
+            + resolved.unresolved.map((u) => `${u.where} '${u.name}'`).join(', ')
+            + (lists.unreadable.length ? `.${unreadNote(lists.unreadable)}` : ''),
             'Check the spelling against list_account_entities, or pass ignoreUnresolved:true to '
             + 'write the op anyway (a name on the wire moves nothing).',
           );
@@ -7223,6 +7224,8 @@ export const TOOLS = [
       // note fails the preview, written after the step commit and trigger writes.
       const stickyPlan = stickyOps.map((op) => planStickyNoteOp(op, { loc: args.locationId, wid: args.workflowId }));
       const notePlan = planWorkflowNoteOps(noteOps, { loc: args.locationId, wid: args.workflowId });
+      await lists.readFor((rows) => tryOps(beforeTemplates, stepOps, { ctx: { ...ctx, ...fieldLists(rows) }, stepIndexCounter: fresh?.meta?.stepIndexCounter }));
+      Object.assign(ctx, fieldLists(lists.rows()));
       const { templates, diff, opResults } = applyOps(beforeTemplates, stepOps, { ctx, idGen, stepIndexCounter: fresh?.meta?.stepIndexCounter });
       // PARKED CONTACTS ON A DELETED STEP ARE EJECTED (backlog 23, D-83): the run ends with
       // `step_was_deleted_by_user`, and an autonomous trigger does not re-fire for them in that
@@ -7317,8 +7320,8 @@ export const TOOLS = [
       };
       const caps = fieldCapGate({ templates, scope: editTouchedIds, allowOverCap: args.allowOverCap, warnings });
       if (caps.refusal) { const r = refuseOrRecord(caps.refusal, 'field_caps'); if (r) return r; }
-      const triggerPlan = planTriggerOps(triggerOps, {
-        ctx: { ...ctx, allowFlowTriggerEdit: args.allowFlowTriggerEdit === true },
+      const planTriggers = (more, ops) => planTriggerOps(ops, {
+        ctx: { ...ctx, ...more, allowFlowTriggerEdit: args.allowFlowTriggerEdit === true },
         wid: args.workflowId,
         uid: gw.uid,
         existing: existingTriggers,
@@ -7329,6 +7332,8 @@ export const TOOLS = [
         // the document after this call's step ops: deleteTrigger refuses while an If/Else row still names the trigger (bl-419)
         templates,
       });
+      if (triggerOps.length) await lists.readFor((rows) => planTriggers({ ...fieldLists(rows), idGen: makeUuidV4, warn: () => {} }, structuredClone(triggerOps)));
+      const triggerPlan = planTriggers(fieldLists(lists.rows()), triggerOps);
       for (const r of triggerPlan) {
         if (r.noop) warnings.push(`TRIGGER_NOOP: ${r.op} on ${r.triggerId} — ${r.reason}. If you expected a change, the value you sent equals what is stored; nothing will be written for this op.`);
       }
