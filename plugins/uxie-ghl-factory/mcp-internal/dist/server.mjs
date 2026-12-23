@@ -231386,8 +231386,12 @@ function coerceOppValue(value, valueFieldType) {
   }
   return value;
 }
+var cardStatus = (value) => {
+  const word = String(value ?? "").trim().toLowerCase();
+  return OPP_STATUSES.has(word) ? word : value;
+};
 function oppField(filterField, value, dataType, valueFieldType, customInputs = {}) {
-  const f = { __customInputs__: customInputs, filterField, value: coerceOppValue(value, valueFieldType), valueFieldType };
+  const f = { __customInputs__: customInputs, filterField, value: filterField === "status" ? cardStatus(value) : coerceOppValue(value, valueFieldType), valueFieldType };
   if (dataType !== void 0) f.dataType = dataType;
   return f;
 }
@@ -231493,12 +231497,12 @@ function createOpportunityAttributes(a, ref, ctx) {
       "OPP_NO_PIPELINE",
       `create_opportunity '${ref}' has no pipelineId. GHL's createOpportunityActionValidator emits 'pipeline_required' without one and the builder renders the step with an error badge.`
     );
-  if (a.status != null && !/\{\{/.test(String(a.status)) && !OPP_STATUSES.has(String(a.status).toLowerCase()))
+  if (a.status != null && !/\{\{/.test(String(a.status)) && !OPP_STATUSES.has(cardStatus(a.status)))
     throw new IRError(
       "OPP_BAD_STATUS",
       `create_opportunity '${ref}' sets status '${a.status}'. GHL's Status enum is ${[...OPP_STATUSES].join(" | ")}.`
     );
-  if (a.lostReasonId != null && String(a.status ?? "").toLowerCase() !== "lost")
+  if (a.lostReasonId != null && cardStatus(a.status) !== "lost")
     throw new IRError(
       "OPP_LOST_REASON_NO_LOST_STATUS",
       `create_opportunity '${ref}' sets 'lostReasonId' but its status is ${a.status == null ? "unset" : `'${a.status}'`}, not 'lost'. GHL only accepts a lost reason on an opportunity being marked LOST \u2014 the builder disables the picker until then and DELETES the entry when it isn't, so this step would save and drop the reason.`
@@ -231513,7 +231517,7 @@ function createOpportunityAttributes(a, ref, ctx) {
     pipeline_stage_id: a.stageId ?? "",
     opportunity_name: a.name ?? "",
     opportunity_source: a.source ?? "",
-    opportunity_status: a.status ?? "open",
+    opportunity_status: cardStatus(a.status ?? "open"),
     monetary_value: a.value == null ? "" : String(a.value),
     fields: []
   };
@@ -231680,9 +231684,11 @@ function cardPatch(target, patch, ctx) {
       continue;
     }
     if (from[word] && JSON.stringify(lean[word]) !== JSON.stringify(value)) throw new IRError("TWO_VALUES", `modifyStep '${ref}': '${from[word]}' and '${key}' are the same field, and they have two values (${JSON.stringify(lean[word])} and ${JSON.stringify(value)}). Send one of them.`);
-    lean[word] = value;
+    lean[word] = word === "status" ? cardStatus(value) : value;
     from[word] ??= key;
   }
+  const empty2 = Object.keys(lean).filter((k) => lean[k] === null && !(isUpsert && from[k] === (UPSERT_WIRE[k] ?? k)));
+  if (empty2.length) throw new IRError("EMPTY_VALUE", `modifyStep '${ref}': [${empty2.map((k) => from[k]).join(", ")}] is null. ${isUpsert ? 'To empty a field send "". The pipeline cannot be empty.' : 'To take a field away send "__customInputFields__" with the rows that stay.'}`);
   refuseUnresolvedOppNames({ ...rest, ...lean }, ref, target.type, ctx);
   if (!Object.keys(lean).length) return patch;
   for (const name of CARD_NAMES) if (isSet2(rest[name]) || `${name}Id` in lean && isSet2(stored2[name])) {
@@ -231698,10 +231704,10 @@ function cardPatch(target, patch, ctx) {
   };
   if (isUpsert) {
     if (isSet2(lean.stageId) && from.stageId !== "pipeline_stage_id" && !isSet2(lean.pipelineId ?? pipeline)) noPipeline();
-    if (from.status === "status" && isSet2(lean.status) && !/\{\{/.test(String(lean.status)) && !OPP_STATUSES.has(String(lean.status).toLowerCase())) throw new IRError("OPP_BAD_STATUS", `create_opportunity '${ref}' sets status '${lean.status}'. GHL's Status enum is ${[...OPP_STATUSES].join(" | ")}.`);
+    if (from.status === "status" && isSet2(lean.status) && !/\{\{/.test(String(lean.status)) && !OPP_STATUSES.has(lean.status)) throw new IRError("OPP_BAD_STATUS", `create_opportunity '${ref}' sets status '${lean.status}'. GHL's Status enum is ${[...OPP_STATUSES].join(" | ")}.`);
     const strict = Object.keys(lean).filter((k) => STRICT_ONLY_OPP_KEYS.has(k) || ["updates", "customFields"].includes(k));
     if (strict.length) throw new IRError("OPP_STRICT_ONLY_ATTR", `modifyStep '${ref}': a create_opportunity step has no place for [${strict.join(", ")}]. Write that field with an update_opportunity step after it.`);
-    const isLost = String(lean.status ?? stored2.opportunity_status ?? "").toLowerCase() === "lost";
+    const isLost = cardStatus(lean.status ?? stored2.opportunity_status) === "lost";
     if (isSet2(lean.lostReasonId) && !isLost) throw new IRError("OPP_LOST_REASON_NO_LOST_STATUS", `modifyStep '${ref}' sets a lost reason, and the status of the step is not 'lost': HighLevel drops the reason. Send both: {"status": "lost", "lostReason": "\u2026"}.`);
     if (lean.status !== void 0 && !isLost && isSet2(stored2.lostReasonId)) rest.lostReasonId = void 0;
     if (from.allowBackward === "allowBackward" || from.allowMultiple === "allowMultiple") {
@@ -231711,8 +231717,6 @@ function cardPatch(target, patch, ctx) {
     }
     return { ...rest, ...Object.fromEntries(Object.entries(lean).map(([k, v]) => [UPSERT_WIRE[k] ?? k, k === "value" && from.value !== "monetary_value" ? v == null ? "" : String(v) : v])) };
   }
-  const empty2 = Object.keys(lean).filter((k) => lean[k] === null);
-  if (empty2.length) throw new IRError("EMPTY_VALUE", `modifyStep '${ref}': [${empty2.map((k) => from[k]).join(", ")}] is null. To take a field away send "__customInputFields__" with the rows that stay.`);
   const { updates = [], customFields = [], ...own } = lean, more = [...updates, ...customFields], says = (field2) => more.find((u) => u?.field === field2)?.value;
   const setsStage = lean.stageId !== void 0 || says("pipelineStageId") !== void 0, beside = lean.pipelineId ?? says("pipelineId") ?? pipeline;
   if (setsStage && !isSet2(beside)) noPipeline();
@@ -231726,7 +231730,7 @@ function cardPatch(target, patch, ctx) {
     return f ? lay(r, f) : r;
   });
   for (const f of fresh) if (!f.only && !out.some((r) => r?.filterField === f.filterField)) out.push(f);
-  const lost = named4.has("status") && String(row(out, "status") ?? "").toLowerCase() !== "lost" ? out.findIndex((r) => r?.filterField === "lostReasonId") : -1;
+  const lost = named4.has("status") && cardStatus(row(out, "status")) !== "lost" ? out.findIndex((r) => r?.filterField === "lostReasonId") : -1;
   if (lost !== -1) out.splice(lost, 1);
   const [pipeAt, stageAt] = ["pipelineId", "pipelineStageId"].map((f) => out.findIndex((r) => r?.filterField === f));
   if (stageAt !== -1 && pipeAt > stageAt) out.unshift(...out.splice(pipeAt, 1));
@@ -239155,6 +239159,35 @@ var ROWS = {
   user: (lists) => (lists.users ?? []).map((u) => ({ id: u.id, label: u.email ?? u.id, names: [u.name, `${u.firstName ?? ""} ${u.lastName ?? ""}`], keys: [u.id, u.email] })),
   contactField: (lists, { isSearch = false } = {}) => [...(lists.customFields ?? []).filter(isOfContact).map((f) => ({ id: f.id, label: f.fieldKey ?? f.id, names: [f.name], keys: [f.id, f.fieldKey] })), ...STANDARD, ...isSearch ? [CONTACT_ID] : []]
 };
+var PLURAL = {
+  pipeline: "pipelines",
+  stage: "stages",
+  calendar: "calendars",
+  form: "forms",
+  survey: "surveys",
+  workflow: "workflows",
+  triggerLink: "trigger links",
+  funnel: "funnels",
+  product: "products",
+  smsTemplate: "SMS templates",
+  emailTemplate: "email templates",
+  documentTemplate: "document templates",
+  fbPage: "Facebook pages",
+  offer: "offers",
+  membershipProduct: "membership products",
+  agent: "agents",
+  bot: "chat bots",
+  voiceAgent: "phone agents",
+  coupon: "coupons",
+  customValue: "custom values",
+  phoneNumber: "phone numbers",
+  object: "custom objects",
+  user: "users",
+  contactField: "contact fields",
+  lostReasonId: "lost reasons",
+  callDisposition: "call dispositions"
+};
+var KINDS4 = [...Object.keys(ROWS), ...ENTITY_REGISTRY.filter((e2) => e2.resolver).map((e2) => e2.resolver.name)];
 function rowsOf7(kind, lists, how) {
   if (ROWS[kind]) return ROWS[kind](lists, how);
   const e2 = ENTITY_REGISTRY.find((x) => x.resolver?.name === kind);
@@ -239217,14 +239250,15 @@ function lookUp(kind, query, lists, how = {}) {
   if (hits.length === 1) return { id: hits[0].id };
   if (hits.length) return { among: [...hits].sort((a, b) => isPublished(b) - isPublished(a)).map((r) => said3(r, lists)), ...hits.some(isPublished) && !hits.every(isPublished) ? { isPublishedFirst: true } : {} };
   if (!rows3.length) return {};
-  const line2 = (r, name = r.names.find(text2)) => `"${text2(name)}" = ${r.label}${r.of && !text2(how.pipeline) ? ` (pipeline "${text2(r.of.name)}")` : ""}`, what = text2(how.pipeline) ? { what: "pipeline" } : {};
-  if (rows3.length > MOST5 || kind === "contactField") return { near: nearest(rows3, query).map(({ r, name }) => line2(r, name)), total: rows3.length, ...what };
-  return { known: rows3.map((r) => line2(r)), ...what };
+  const what = text2(how.pipeline) ? { what: "pipeline" } : {}, isLong = rows3.length > MOST5 || kind === "contactField";
+  const shown = isLong ? nearest(rows3, query) : rows3.map((r) => ({ r, name: r.names.find(text2) })), isTwin = ({ name }) => shown.filter((x) => low(x.name) === low(name)).length > 1;
+  const lines = shown.map((x) => `"${text2(x.name)}" = ${isTwin(x) ? said3(x.r, lists) : `${x.r.label}${x.r.of && !text2(how.pipeline) ? ` (pipeline "${text2(x.r.of.name)}")` : ""}`}`);
+  return isLong ? { near: lines, total: rows3.length, kinds: PLURAL[kind] ?? "things", ...what } : { known: lines, ...what };
 }
-var choicesOf = ({ among, known, near: near2, total, what, isPublishedFirst }) => among ? ` (${among.length} have ${what ? `the name of the ${what}` : "this name"}${isPublishedFirst ? ", published ones first" : ""}: ${among.join("; ")}; write one of these${isPublishedFirst || what ? " ids" : ""})` : known ? ` (the ${what ?? "account"} has: ${known.join("; ")})` : total ? ` (none of the ${total} in the ${what ?? "account"} has this name; ${near2.length ? `the nearest: ${near2.join("; ")}` : "no name comes near"})` : "";
+var choicesOf = ({ among, known, near: near2, total, kinds, what, isPublishedFirst }) => among ? ` (${among.length} have ${what ? `the name of the ${what}` : "this name"}${isPublishedFirst ? ", published ones first" : ""}: ${among.join("; ")}; write one of these${isPublishedFirst || what ? " ids" : ""})` : known ? ` (the ${what ?? "account"} has: ${known.join("; ")})` : total ? ` (none of the ${total} ${kinds} in the ${what ?? "account"} has this name; ${near2.length ? `the nearest: ${near2.join("; ")}` : "no name comes near"})` : "";
 function unresolvedEntry(where, name, { among, ...rest } = {}) {
   const entry = { where, name, ...among ? { among } : {} };
-  for (const key of ["known", "near", "total", "what", "isPublishedFirst"]) if (rest[key] !== void 0) Object.defineProperty(entry, key, { value: rest[key], enumerable: false });
+  for (const key of ["known", "near", "total", "kinds", "what", "isPublishedFirst"]) if (rest[key] !== void 0) Object.defineProperty(entry, key, { value: rest[key], enumerable: false });
   return entry;
 }
 function nextStepFor(entries) {
@@ -239246,8 +239280,8 @@ function onceEach(entries) {
 function sayEach(entries, say = (u, choices) => `${u.where} '${u.name}'${choices}`) {
   const printed = /* @__PURE__ */ new Map();
   return onceEach(entries).map((u) => {
-    const choices = choicesOf(u), at4 = printed.get(choices);
-    if (choices && at4 === void 0) printed.set(choices, u.name);
+    const choices = choicesOf(u), hasList = Boolean(u.among || u.known || u.near?.length), at4 = hasList ? printed.get(choices) : void 0;
+    if (hasList && at4 === void 0) printed.set(choices, u.name);
     return say(u, `${u.times > 1 ? ` (${u.times} times)` : ""}${choices && at4 !== void 0 ? ` (the same list as at '${at4}')` : choices}`);
   });
 }
@@ -250223,7 +250257,7 @@ var alike3 = (a, b) => {
   const [x, y] = [wordsOf2(a), wordsOf2(b)], small = Math.min(x.size, y.size);
   return small >= 3 && [...x].filter((w) => y.has(w)).length / small >= 0.6;
 };
-var KINDS4 = {
+var KINDS5 = {
   PLACEHOLDER_GOES_OUT: ["chat"],
   CALENDAR_IS_OFF: ["chat", "voice"],
   WORKFLOW_DOES_NOT_RUN: ["chat", "voice"],
@@ -250295,7 +250329,7 @@ function checkAgent(given, facts) {
   if (books) add({ code: "BOOKS_WITHOUT_ACTION", sure: "likely", place: books[0].place, says: `The prompt says "\u2026${near(books[0].text, books[1])}\u2026", and the agent has no booking action and no link: it cannot book.`, repair: "Add a booking action with a calendar that is on, or a link in the prompt." });
   return found;
 }
-function verdict({ findings, notChecked, agents: agents2, kinds = Object.keys(KINDS4).length }) {
+function verdict({ findings, notChecked, agents: agents2, kinds = Object.keys(KINDS5).length }) {
   const n = (count3, one, many = `${one}s`) => `${count3} ${count3 === 1 ? one : many}`, certain = findings.filter((f) => f.sure === "certain").length;
   const missed = notChecked.length ? `NOT CHECKED: ${notChecked.map((x) => x.what).join("; ")}. ` : "";
   if (!agents2) return `${missed}No agent was looked at.`;
@@ -250430,7 +250464,7 @@ async function checkBundle({ bundle, agentId = null, states }) {
   const next = end ?? skip + list8.length, left = agentId === null ? listed2 - next : 0;
   if (left > 0) notChecked.unshift({ what: `${left} of ${listed2} agents`, why: `one call looks at ${MOST_AGENTS} agents and makes ${MOST_LOOKUPS} reads for them`, therefore: `call again with skip:${next} for the next ones` });
   const says = `${verdict({ findings, notChecked, agents: looked })}${skip && list8.length ? ` The ${skip} agents before them were left out (skip).` : ""}`;
-  return { checks: { says, findings, notChecked, ...left > 0 ? { next: { skip: next } } : {}, checked: Object.keys(KINDS4) }, agents: agents2, records };
+  return { checks: { says, findings, notChecked, ...left > 0 ? { next: { skip: next } } : {}, checked: Object.keys(KINDS5) }, agents: agents2, records };
 }
 var ruleForm = (body3) => {
   if (!isMap9(body3)) return null;

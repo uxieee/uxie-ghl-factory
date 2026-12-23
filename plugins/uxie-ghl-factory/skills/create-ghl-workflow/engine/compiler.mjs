@@ -623,9 +623,11 @@ function coerceOppValue(value, valueFieldType) {
   }
   return value;
 }
+/** HighLevel knows the four words in small letters only. Anything else, such as a merge tag, stays as it is. */
+const cardStatus = (value) => { const word = String(value ?? '').trim().toLowerCase(); return OPP_STATUSES.has(word) ? word : value; };
 // customInputs: the row's __customInputs__ — empty for most rows; a DATE custom field carries {value:'date'} (bl-407).
 function oppField(filterField, value, dataType, valueFieldType, customInputs = {}) {
-  const f = { __customInputs__: customInputs, filterField, value: coerceOppValue(value, valueFieldType), valueFieldType };
+  const f = { __customInputs__: customInputs, filterField, value: filterField === 'status' ? cardStatus(value) : coerceOppValue(value, valueFieldType), valueFieldType };
   if (dataType !== undefined) f.dataType = dataType;   // absence is legal; never inject a dialect
   return f;
 }
@@ -788,11 +790,11 @@ function createOpportunityAttributes(a, ref, ctx) {
     throw new IRError('OPP_NO_PIPELINE',
       `create_opportunity '${ref}' has no pipelineId. GHL's createOpportunityActionValidator emits `
       + `'pipeline_required' without one and the builder renders the step with an error badge.`);
-  if (a.status != null && !/\{\{/.test(String(a.status)) && !OPP_STATUSES.has(String(a.status).toLowerCase()))
+  if (a.status != null && !/\{\{/.test(String(a.status)) && !OPP_STATUSES.has(cardStatus(a.status)))
     throw new IRError('OPP_BAD_STATUS',
       `create_opportunity '${ref}' sets status '${a.status}'. GHL's Status enum is `
       + `${[...OPP_STATUSES].join(' | ')}.`);
-  if (a.lostReasonId != null && String(a.status ?? '').toLowerCase() !== 'lost')
+  if (a.lostReasonId != null && cardStatus(a.status) !== 'lost')
     throw new IRError('OPP_LOST_REASON_NO_LOST_STATUS',
       `create_opportunity '${ref}' sets 'lostReasonId' but its status is `
       + `${a.status == null ? 'unset' : `'${a.status}'`}, not 'lost'. GHL only accepts a lost `
@@ -814,7 +816,7 @@ function createOpportunityAttributes(a, ref, ctx) {
     pipeline_stage_id: a.stageId ?? '',
     opportunity_name: a.name ?? '',
     opportunity_source: a.source ?? '',
-    opportunity_status: a.status ?? 'open',
+    opportunity_status: cardStatus(a.status ?? 'open'),
     monetary_value: a.value == null ? '' : String(a.value),
     fields: [],
   };
@@ -1046,8 +1048,11 @@ export function cardPatch(target, patch, ctx) {
   for (const [key, value] of Object.entries(patch)) {
     const word = CARD_ALIASES[key] ?? key; if (!CARD_AUTHOR_KEYS.has(word) || (word === 'allowBackward' && !isUpsert)) { rest[key] = value; continue; }
     if (from[word] && JSON.stringify(lean[word]) !== JSON.stringify(value)) throw new IRError('TWO_VALUES', `modifyStep '${ref}': '${from[word]}' and '${key}' are the same field, and they have two values (${JSON.stringify(lean[word])} and ${JSON.stringify(value)}). Send one of them.`);
-    lean[word] = value; from[word] ??= key;
+    lean[word] = word === 'status' ? cardStatus(value) : value; from[word] ??= key;
   }
+  // null in the author's word. The stored key with null passes as it did.
+  const empty = Object.keys(lean).filter((k) => lean[k] === null && !(isUpsert && from[k] === (UPSERT_WIRE[k] ?? k)));
+  if (empty.length) throw new IRError('EMPTY_VALUE', `modifyStep '${ref}': [${empty.map((k) => from[k]).join(', ')}] is null. ${isUpsert ? 'To empty a field send "". The pipeline cannot be empty.' : 'To take a field away send "__customInputFields__" with the rows that stay.'}`);
   refuseUnresolvedOppNames({ ...rest, ...lean }, ref, target.type, ctx);
   if (!Object.keys(lean).length) return patch;
   // The name has its id now. A name that the builder left in the stored step goes too, else the save is refused for it.
@@ -1060,10 +1065,10 @@ export function cardPatch(target, patch, ctx) {
   const noPipeline = () => { throw new IRError('OPP_STAGE_NO_PIPELINE', `modifyStep '${ref}' sets a stage, and the step has no pipeline. A step with a stage alone does not run. Name both: {"pipeline": "…", "stage": "…"} or {"pipelineId": "…", "stageId": "…"}.`); };
   if (isUpsert) {
     if (isSet(lean.stageId) && from.stageId !== 'pipeline_stage_id' && !isSet(lean.pipelineId ?? pipeline)) noPipeline();
-    if (from.status === 'status' && isSet(lean.status) && !/\{\{/.test(String(lean.status)) && !OPP_STATUSES.has(String(lean.status).toLowerCase())) throw new IRError('OPP_BAD_STATUS', `create_opportunity '${ref}' sets status '${lean.status}'. GHL's Status enum is ${[...OPP_STATUSES].join(' | ')}.`);
+    if (from.status === 'status' && isSet(lean.status) && !/\{\{/.test(String(lean.status)) && !OPP_STATUSES.has(lean.status)) throw new IRError('OPP_BAD_STATUS', `create_opportunity '${ref}' sets status '${lean.status}'. GHL's Status enum is ${[...OPP_STATUSES].join(' | ')}.`);
     const strict = Object.keys(lean).filter((k) => STRICT_ONLY_OPP_KEYS.has(k) || ['updates', 'customFields'].includes(k)); if (strict.length) throw new IRError('OPP_STRICT_ONLY_ATTR', `modifyStep '${ref}': a create_opportunity step has no place for [${strict.join(', ')}]. Write that field with an update_opportunity step after it.`);
     // A lost reason belongs to a lost card, and of the two switches one at most is on: the drawer clears the other one.
-    const isLost = String(lean.status ?? stored.opportunity_status ?? '').toLowerCase() === 'lost';
+    const isLost = cardStatus(lean.status ?? stored.opportunity_status) === 'lost';
     if (isSet(lean.lostReasonId) && !isLost) throw new IRError('OPP_LOST_REASON_NO_LOST_STATUS', `modifyStep '${ref}' sets a lost reason, and the status of the step is not 'lost': HighLevel drops the reason. Send both: {"status": "lost", "lostReason": "…"}.`);
     if (lean.status !== undefined && !isLost && isSet(stored.lostReasonId)) rest.lostReasonId = undefined;
     if (from.allowBackward === 'allowBackward' || from.allowMultiple === 'allowMultiple') {
@@ -1072,7 +1077,6 @@ export function cardPatch(target, patch, ctx) {
     }
     return { ...rest, ...Object.fromEntries(Object.entries(lean).map(([k, v]) => [UPSERT_WIRE[k] ?? k, k === 'value' && from.value !== 'monetary_value' ? (v == null ? '' : String(v)) : v])) };
   }
-  const empty = Object.keys(lean).filter((k) => lean[k] === null); if (empty.length) throw new IRError('EMPTY_VALUE', `modifyStep '${ref}': [${empty.map((k) => from[k]).join(', ')}] is null. To take a field away send "__customInputFields__" with the rows that stay.`);
   const { updates = [], customFields = [], ...own } = lean, more = [...updates, ...customFields], says = (field) => more.find((u) => u?.field === field)?.value;
   const setsStage = lean.stageId !== undefined || says('pipelineStageId') !== undefined, beside = lean.pipelineId ?? says('pipelineId') ?? pipeline;
   if (setsStage && !isSet(beside)) noPipeline();
@@ -1086,7 +1090,7 @@ export function cardPatch(target, patch, ctx) {
   const lay = (r, { only, dataType, ...f }) => (only ? { ...r, value: f.value } : { ...r, ...f, ...(dataType !== undefined && 'dataType' in r ? { dataType } : {}) });
   const out = rows.map((r) => { const f = fresh.find((x) => x.filterField === r?.filterField); return f ? lay(r, f) : r; }); for (const f of fresh) if (!f.only && !out.some((r) => r?.filterField === f.filterField)) out.push(f);
   // As the builder does: another status takes the lost reason away, and the pipeline stands before its stage.
-  const lost = named.has('status') && String(row(out, 'status') ?? '').toLowerCase() !== 'lost' ? out.findIndex((r) => r?.filterField === 'lostReasonId') : -1; if (lost !== -1) out.splice(lost, 1);
+  const lost = named.has('status') && cardStatus(row(out, 'status')) !== 'lost' ? out.findIndex((r) => r?.filterField === 'lostReasonId') : -1; if (lost !== -1) out.splice(lost, 1);
   const [pipeAt, stageAt] = ['pipelineId', 'pipelineStageId'].map((f) => out.findIndex((r) => r?.filterField === f)); if (stageAt !== -1 && pipeAt > stageAt) out.unshift(...out.splice(pipeAt, 1));
   return { ...rest, __customInputFields__: out, ...(isCreate && lean.pipelineId !== undefined ? { pipelineId: lean.pipelineId } : {}) };
 }

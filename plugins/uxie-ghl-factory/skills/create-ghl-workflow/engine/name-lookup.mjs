@@ -30,6 +30,11 @@ const ROWS = {
   user: (lists) => (lists.users ?? []).map((u) => ({ id: u.id, label: u.email ?? u.id, names: [u.name, `${u.firstName ?? ''} ${u.lastName ?? ''}`], keys: [u.id, u.email] })),
   contactField: (lists, { isSearch = false } = {}) => [...(lists.customFields ?? []).filter(isOfContact).map((f) => ({ id: f.id, label: f.fieldKey ?? f.id, names: [f.name], keys: [f.id, f.fieldKey] })), ...STANDARD, ...(isSearch ? [CONTACT_ID] : [])],
 };
+/** The word for more than one of a kind, for a person. A new kind without a word here fails a test. */
+export const PLURAL = { pipeline: 'pipelines', stage: 'stages', calendar: 'calendars', form: 'forms', survey: 'surveys', workflow: 'workflows', triggerLink: 'trigger links', funnel: 'funnels', product: 'products', smsTemplate: 'SMS templates', emailTemplate: 'email templates',
+  documentTemplate: 'document templates', fbPage: 'Facebook pages', offer: 'offers', membershipProduct: 'membership products', agent: 'agents', bot: 'chat bots', voiceAgent: 'phone agents', coupon: 'coupons', customValue: 'custom values', phoneNumber: 'phone numbers', object: 'custom objects',
+  user: 'users', contactField: 'contact fields', lostReasonId: 'lost reasons', callDisposition: 'call dispositions' };
+export const KINDS = [...Object.keys(ROWS), ...ENTITY_REGISTRY.filter((e) => e.resolver).map((e) => e.resolver.name)];
 /** The rows of a kind: of the table, or of the registry (entities.mjs) for a kind that has its name there. */
 function rowsOf(kind, lists, how) {
   if (ROWS[kind]) return ROWS[kind](lists, how);
@@ -75,7 +80,8 @@ function nearest(rows, query) {
  * → { id }              one thing has the name
  *   { among: [text] }   more than one: one line for each, the id first. Published ones stand first. NOBODY chooses here: refuse, and print choicesOf().
  *   { known: [text] }   none, and the account (or the named pipeline) has 20 or fewer of this kind: "name" = id
- *   { near: [text], total }   none, and there are more: the five nearest names, and how many there are. For a contact field always so
+ *   { near: [text], total, kinds }   none, and there are more: the five nearest names, and how many of which kind there are. For a contact field always so
+ *                         Two of them with one name: with the facts of `among`, so that a person can tell them apart.
  *   {}                  none, and the list holds nothing
  */
 export function lookUp(kind, query, lists, how = {}) {
@@ -88,20 +94,21 @@ export function lookUp(kind, query, lists, how = {}) {
   if (hits.length === 1) return { id: hits[0].id };
   if (hits.length) return { among: [...hits].sort((a, b) => isPublished(b) - isPublished(a)).map((r) => said(r, lists)), ...(hits.some(isPublished) && !hits.every(isPublished) ? { isPublishedFirst: true } : {}) };
   if (!rows.length) return {};
-  const line = (r, name = r.names.find(text)) => `"${text(name)}" = ${r.label}${r.of && !text(how.pipeline) ? ` (pipeline "${text(r.of.name)}")` : ''}`, what = text(how.pipeline) ? { what: 'pipeline' } : {};
-  if (rows.length > MOST || kind === 'contactField') return { near: nearest(rows, query).map(({ r, name }) => line(r, name)), total: rows.length, ...what };
-  return { known: rows.map((r) => line(r)), ...what };
+  const what = text(how.pipeline) ? { what: 'pipeline' } : {}, isLong = rows.length > MOST || kind === 'contactField';
+  const shown = isLong ? nearest(rows, query) : rows.map((r) => ({ r, name: r.names.find(text) })), isTwin = ({ name }) => shown.filter((x) => low(x.name) === low(name)).length > 1;
+  const lines = shown.map((x) => `"${text(x.name)}" = ${isTwin(x) ? said(x.r, lists) : `${x.r.label}${x.r.of && !text(how.pipeline) ? ` (pipeline "${text(x.r.of.name)}")` : ''}`}`);
+  return isLong ? { near: lines, total: rows.length, kinds: PLURAL[kind] ?? 'things', ...what } : { known: lines, ...what };
 }
 
 /** For the refusal, behind the name: what the caller can write instead. '' when the lists say nothing. */
-export const choicesOf = ({ among, known, near, total, what, isPublishedFirst }) => (among ? ` (${among.length} have ${what ? `the name of the ${what}` : 'this name'}${isPublishedFirst ? ', published ones first' : ''}: ${among.join('; ')}; write one of these${isPublishedFirst || what ? ' ids' : ''})`
+export const choicesOf = ({ among, known, near, total, kinds, what, isPublishedFirst }) => (among ? ` (${among.length} have ${what ? `the name of the ${what}` : 'this name'}${isPublishedFirst ? ', published ones first' : ''}: ${among.join('; ')}; write one of these${isPublishedFirst || what ? ' ids' : ''})`
   : known ? ` (the ${what ?? 'account'} has: ${known.join('; ')})`
-    : total ? ` (none of the ${total} in the ${what ?? 'account'} has this name; ${near.length ? `the nearest: ${near.join('; ')}` : 'no name comes near'})` : '');
+    : total ? ` (none of the ${total} ${kinds} in the ${what ?? 'account'} has this name; ${near.length ? `the nearest: ${near.join('; ')}` : 'no name comes near'})` : '');
 /** One entry of `unresolved`: where the name stands, the name, and what lookUp found. What only the refusal prints is not enumerable, so an answer that
  *  holds the entries does not say it twice. */
 export function unresolvedEntry(where, name, { among, ...rest } = {}) {
   const entry = { where, name, ...(among ? { among } : {}) };
-  for (const key of ['known', 'near', 'total', 'what', 'isPublishedFirst']) if (rest[key] !== undefined) Object.defineProperty(entry, key, { value: rest[key], enumerable: false });
+  for (const key of ['known', 'near', 'total', 'kinds', 'what', 'isPublishedFirst']) if (rest[key] !== undefined) Object.defineProperty(entry, key, { value: rest[key], enumerable: false });
   return entry;
 }
 /** What to do about them, for the refusal. Nothing is made or renamed for a name that two things have: the thing is there, and only its id is missing. */
@@ -120,7 +127,7 @@ export function onceEach(entries) {
 export function sayEach(entries, say = (u, choices) => `${u.where} '${u.name}'${choices}`) {
   const printed = new Map();
   return onceEach(entries).map((u) => {
-    const choices = choicesOf(u), at = printed.get(choices); if (choices && at === undefined) printed.set(choices, u.name);
+    const choices = choicesOf(u), hasList = Boolean(u.among || u.known || u.near?.length), at = hasList ? printed.get(choices) : undefined; if (hasList && at === undefined) printed.set(choices, u.name);
     return say(u, `${u.times > 1 ? ` (${u.times} times)` : ''}${choices && at !== undefined ? ` (the same list as at '${at}')` : choices}`);
   });
 }

@@ -1,7 +1,7 @@
 // One place turns a name into an id, and it never chooses between two things with one name (bl-1511, bl-1590).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { choicesOf, lookUp, nextStepFor, sayEach, unresolvedEntry } from './name-lookup.mjs';
+import { KINDS, PLURAL, choicesOf, lookUp, nextStepFor, sayEach, unresolvedEntry } from './name-lookup.mjs';
 import { buildResolvers, resolveIR } from './resolve.mjs';
 import { accountLists } from './account-lists.mjs';
 
@@ -44,12 +44,26 @@ test('nothing with the name: what there is, when the list is short', () => {
 test('nothing with the name in a long list: the five nearest names with the id, and how many there are', () => {
   const words = ['Welcome new lead', 'Welcome back', 'Lead welcome', 'Welcome', 'Wellcome call', 'New lead welcome email', 'Invoice reminder']; const workflows = Array.from({ length: 30 }, (_, i) => ({ id: id(i + 1, 'w'), name: words[i] ?? `Zz ${i}`, status: 'draft' }));
   const hit = lookUp('workflow', 'Welcom new leads', { workflows }); assert.equal(hit.total, 30); assert.equal(hit.near.length, 5); assert.equal(hit.near[0], `"Welcome new lead" = ${id(1, 'w')}`); assert.ok(hit.near.every((x) => /[Ww]el/.test(x)), hit.near.join());
-  assert.equal(choicesOf(hit), ` (none of the 30 in the account has this name; the nearest: ${hit.near.join('; ')})`); assert.equal(choicesOf(lookUp('workflow', 'Qqq', { workflows })), ' (none of the 30 in the account has this name; no name comes near)');
+  assert.equal(choicesOf(hit), ` (none of the 30 workflows in the account has this name; the nearest: ${hit.near.join('; ')})`); assert.equal(choicesOf(lookUp('workflow', 'Qqq', { workflows })), ' (none of the 30 workflows in the account has this name; no name comes near)');
   assert.deepEqual(lookUp('contactField', 'Cityy', LISTS).near, ['"City" = contact.city_2', '"City" = city'], 'a field of the account and one that every account has'); assert.equal(lookUp('workflow', 'x', { workflows: workflows.slice(0, 20) }).known.length, 20, 'up to 20: all of them');
   assert.deepEqual(lookUp('workflow', 'VIP', { workflows: [...workflows, { id: id(40, 'w'), name: 'VIP customers of the north and the south' }] }).near, [`"VIP customers of the north and the south" = ${id(40, 'w')}`], 'a part of a long name');
   // Names in other scripts, of one letter, or of signs only: no error, and no wrong neighbour.
   for (const name of ['é', '東京', '🎉', '...']) assert.deepEqual(lookUp('workflow', name, { workflows }).near, [], name);
-  const entry = unresolvedEntry('a.b', 'Welcom new leads', hit); assert.deepEqual(Object.keys(entry), ['where', 'name']); assert.match(sayEach([entry])[0], /none of the 30 in the account/);
+  const entry = unresolvedEntry('a.b', 'Welcom new leads', hit); assert.deepEqual(Object.keys(entry), ['where', 'name']); assert.match(sayEach([entry])[0], /none of the 30 workflows in the account/);
+});
+
+test('near names that two things share: what tells them apart stands with each', () => {
+  const twin = (n, more) => ({ id: id(n, 'w'), name: 'Welcome', ...more }), rest = Array.from({ length: 20 }, (_, i) => ({ id: id(i + 10, 'w'), name: `Zz ${i}`, status: 'draft' })), pair = [twin(1, { status: 'published', parentId: 'd1', updatedAt: '2026-12-01T10:00:00.000Z' }), twin(2, { status: 'draft', updatedAt: '2026-11-02T10:00:00.000Z' })], one = { id: id(3, 'w'), name: 'Welcome all', status: 'draft' };
+  const want = [`"Welcome" = ${id(1, 'w')} (published, folder "Old", changed 2026-12-01)`, `"Welcome" = ${id(2, 'w')} (draft, changed 2026-11-02)`, `"Welcome all" = ${id(3, 'w')}`], workflowFolders = [{ id: 'd1', name: 'Old' }];
+  assert.deepEqual(lookUp('workflow', 'Welcom', { workflows: [...pair, one, ...rest], workflowFolders }).near, want); assert.deepEqual(lookUp('workflow', 'Welcom', { workflows: [...pair, one], workflowFolders }).known, want, 'in a short list too');
+});
+
+test('each kind has its word, so two kinds with the same number never point at each other', () => {
+  assert.deepEqual(KINDS.filter((kind) => !PLURAL[kind]), [], 'a kind without a word');
+  const many = (letter) => Array.from({ length: 21 }, (_, i) => ({ id: id(i, letter), name: `Zz ${i}` })), lists = { workflows: many('w'), forms: many('f') }, entry = (kind) => unresolvedEntry(kind, 'Qqq', lookUp(kind, 'Qqq', lists)), [a, b] = sayEach([entry('workflow'), entry('form')]);
+  assert.match(a, /none of the 21 workflows /); assert.match(b, /none of the 21 forms /); const again = sayEach([entry('workflow'), unresolvedEntry('later', 'Xxx', lookUp('workflow', 'Xxx', lists))]); assert.doesNotMatch(again.join(), /same list/, 'where no list stands, nothing points to one');
+  const word = (kind, name, l) => choicesOf(lookUp(kind, 'Qqq', { [name]: l ?? many('x') })); for (const [kind, name, want] of [['bot', 'agents', 'chat bots'], ['voiceAgent', 'agents', 'phone agents'], ['user', 'users', 'users'], ['emailTemplate', 'emailTemplates', 'email templates'], ['lostReasonId', 'lostReasons', 'lost reasons'], ['customValue', 'customValues', 'custom values'], ['triggerLink', 'triggerLinks', 'trigger links']]) assert.match(word(kind, name), new RegExp(`none of the 21 ${want} in the account`), kind);
+  const stages = [{ id: 'P', name: 'Sales', stages: many('s') }]; assert.match(choicesOf(lookUp('stage', 'Qqq', { pipelines: stages }, { pipeline: 'Sales' })), /none of the 21 stages in the pipeline/); assert.match(choicesOf(lookUp('contactField', 'Qqq', {})), /none of the \d+ contact fields in the account/);
 });
 
 test('what to do next: a doubled name is never made or renamed; only a name that nobody has', () => {
