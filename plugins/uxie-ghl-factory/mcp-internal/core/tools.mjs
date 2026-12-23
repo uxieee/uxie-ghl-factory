@@ -31,7 +31,7 @@ import {
   BUILDER_INNER_MAX_WIDTH, SECTION_SPEC_KEYS,
 } from './funnel-pages.mjs';
 import {
-  readFunnel, readLookups, stepView, lookupView, settingsFrom, settingsBody, settingsDiff, normPath, isCopyPath,
+  readFunnel, readLookups, stepView, lookupView, settingsFrom, settingsBody, settingsDiff, normPath, isCloneOf, isCopyPath,
   needsLocationForSettings, domainChangeGuard, regexRedirectOn, settingsSideEffects,
   planCreateStep, planUpdateStep, planReorder, planCloneStep, planDeleteStep, planPublishState, planAddHeader, planEditHeader, planDeleteHeader, planAddEvent, planEditEvent, planDeleteEvent, readEvents,
   planDeleteFunnel, planDeleteStore, planAddProductPage, additionalRoutesOf, planSplit, SERVING, reread, SETTINGS_KEYS, CACHE_NOTE, EXACT_CASE_NOTE,
@@ -14853,7 +14853,7 @@ export const TOOLS = [
             if (chk.unreadable) { plan = { refuse: `page ${chk.unreadable} of this step could not be read, so the copy cannot be proven free of order-form (refused)` }; break; }
             if (chk.refusals.length) { plan = { refuse: copyRefusal('cloning this step', chk.refusals) }; break; }
             plan = planCloneStep({ funnel, stepId: args.stepId, locationId: args.locationId, userId: gw.uid });
-            plan.copyOf = srcStep?.url;
+            plan.copyOf = srcStep;
             break;
           }
           case 'delete-step': plan = need('stepId') ? { refuse: need('stepId') } : planDeleteStep({ funnel, stepId: args.stepId, expectName: args.expectName }); break;
@@ -15084,7 +15084,7 @@ export const TOOLS = [
         const storePagesOf = (response, f) => (response?.createdPages ?? (f?.steps ?? []).filter((s) => !(funnel.steps ?? []).some((old) => old.id === s.id)).map((s) => ({ key: s.key ?? (STORE_PATHS.includes(normPath(s.url)) ? normPath(s.url).slice(1) : null), name: s.name, stepId: s.id, pageId: s.pages?.[0] })))
           .map((p) => ({ key: p.key, name: p.name, stepId: p.stepId, pageId: p.pageId }));
         const once = { tries: 1 };
-        // Which of the new steps or pages is the copy? Its address says it. Without a clear answer to the write, one at another address proves
+        // Which of the new steps or pages is the copy? Its name and address say it. Without a clear answer to the write, one at another address proves
         // nothing: a person can have added it in the same second.
         const copiesIn = (news, isCopy) => { const copies = news.filter(isCopy); return copies.length || !w.accepted ? copies : news; };
         // HighLevel gives the copy of the control page an address of its own too (bl-1535): that one is no proof of the asked path.
@@ -15146,7 +15146,7 @@ export const TOOLS = [
             case 'clone-step': {
               const after = await fresh();
               const before = new Set((funnel.steps ?? []).map((s) => s.id));
-              const added = copiesIn((after?.steps ?? []).filter((s) => !before.has(s.id)), (s) => isCopyPath(s.url, plan.copyOf)).map(stepView);
+              const added = copiesIn((after?.steps ?? []).filter((s) => !before.has(s.id)), (s) => isCloneOf(s, plan.copyOf)).map(stepView);
               const out = { op: 'clone-step', newSteps: added, note: 'The clone gets a new page and a SUFFIXED path (e.g. /path-468236); rename/move it with update-step.' };
               if (added.length !== 1) return withFailureData(fail(CODES.VERIFY_FAILED, `expected exactly one new step, read back ${added.length}`, 'Re-read with get_funnel before retrying.'), out);
               return ok(out);

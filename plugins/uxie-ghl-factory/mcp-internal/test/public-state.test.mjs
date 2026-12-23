@@ -190,12 +190,12 @@ test('newPageOf: which step or page an op of edit_funnel made, from what was sen
     const sent = { body: { step: { id: 's3', url: 'asked', pages: [] } } }; assert.deepEqual(of({ op }, [...all, st('s4', ['p4']), st('s3', ['p3'])], sent), step('s3', ['p3']), op);
     assert.deepEqual(of({ op }, all, sent), { typeIds: ['s3'], pageIds: [], paths: ['asked'] }); assert.deepEqual(of({ op }, null, sent).pageIds, []);
   }
-  const clone = (news, json = {}) => newPageOf({ op: 'clone-step', stepId: 's1' }, { old: OLD_STEPS, now: { steps: [...all, ...news] }, writes: [{ json }], source: '/s1' }); const copy = (id, n) => ({ ...st(id, [`p-${id}`]), url: `/s1-${n}` });
+  const clone = (news, json = {}) => newPageOf({ op: 'clone-step', stepId: 's1' }, { old: OLD_STEPS, now: { steps: [...all, ...news] }, writes: [{ json }], source: { name: 'Sales', url: '/s1' } }); const copy = (id, n) => ({ ...st(id, [`p-${id}`]), url: `/s1-${n}`, name: 'Sales (Clone)' });
   assert.deepEqual(clone([copy('s3', 468236), st('s4', ['p4'])]), { typeIds: ['s3', 'p-s3'], pageIds: ['p-s3'], paths: ['/s1-468236'] }, 'the other new step has another address');
-  assert.equal(clone([st('s3', ['p3'])]), null, 'the one new step is not at the address of a copy'); assert.equal(clone([copy('s3', 1), copy('s4', 2)]), null, 'two copies: which one is it?');
+  assert.equal(clone([st('s3', ['p3'])]), null, 'the one new step is not at the address of a copy'); assert.equal(clone([{ ...copy('s3', 2), name: 'Sales 2' }]), null, 'and this one has not the name of a copy'); assert.equal(clone([copy('s3', 1), copy('s4', 2)]), null, 'two copies: which one is it?');
   assert.deepEqual(clone([copy('s3', 1), st('s4', ['p4'])], { data: { stepIds: ['s4'] } }), step('s4', ['p4']), 'the answer names it');
   assert.equal(of({ op: 'clone-step', stepId: 's1' }, all, {}), null); assert.deepEqual(of({ op: 'restore-page', pageId: 'p9' }, null), page('p9'));
-  const imported = (pages, ...paths) => newPageOf({ op: 'import-page', stepId: 's1' }, { old: OLD_STEPS, now: { steps: [st('s1', ['p1', ...pages]), st('s2', ['p2', 'p6'])] }, source: '/from', rows: pages.map((typeId, i) => ({ typeId, path: paths[i] })) });
+  const imported = (pages, ...paths) => newPageOf({ op: 'import-page', stepId: 's1' }, { old: OLD_STEPS, now: { steps: [st('s1', ['p1', ...pages]), st('s2', ['p2', 'p6'])] }, source: { name: 'From', url: '/from' }, rows: pages.map((typeId, i) => ({ typeId, path: paths[i] })) });
   assert.deepEqual(imported(['p5'], '/from-page-700659'), page('p5')); assert.deepEqual(imported(['p5'], '/from-page'), page('p5')); assert.deepEqual(imported(['p5', 'p7'], '/from-page-1711', '/theirs'), page('p5'));
   assert.equal(imported(['p5'], '/s1-b'), null); assert.equal(imported(['p5']), null, 'no address yet'); assert.equal(imported(['p5', 'p7'], '/from-page-1', '/from-page-2'), null);
   const variation = { op: 'split-test', action: 'add-variation', stepId: 's1', variationPath: '/b' }; const v = { paths: ['/b'], keepAsked: true };

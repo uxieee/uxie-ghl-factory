@@ -11,7 +11,7 @@
 // The guard (core/public-guard.mjs) passes `readBack` and `waits` (core/read-back.mjs), and `send`, which sends one request and says nothing about it: a separate
 // read decides. Every write goes out once. Nothing here deletes a row, and no row that existed before the call is touched.
 import { fail, CODES } from './errors.mjs';
-import { isCopyPath, normPath, readLookups } from './funnel-ops.mjs';
+import { isCloneOf, isCopyPath, normPath, readLookups } from './funnel-ops.mjs';
 
 const enc = encodeURIComponent;
 const refused = (response) => new Error(`HTTP ${response?.status ?? 'without a status'}`);
@@ -248,8 +248,8 @@ export async function hideNewPages({ gw, account, funnelId, before, op, rows: li
 /**
  * What an op of edit_funnel made, or null: the op makes no page, or it is not known which page it is. `old` and `now`: the funnel before
  * and after the write. `writes`: [{body, json}], what was sent and answered. `rows`: the new addresses. An id in the request or in the
- * answer decides. A copy has neither: then it is the one new step, or the one new page of its step, whose address is that of a copy of
- * `source`, the path of the step that was copied. `pageIds` is empty for a step that HighLevel shows without its page.
+ * answer decides. Without one it is the one new step with the name and the address of a clone of `source`, the step that was copied, or
+ * the one new page of its step with the address of a copy of it. `pageIds` is empty for a step that HighLevel shows without its page.
  * A split test sends visitors to the path of the variation, so that one stays (`keepAsked`).
  */
 export function newPageOf({ op, action, stepId, pageId, variationPath }, { old, now, writes = [], rows = [], source }) {
@@ -262,10 +262,10 @@ export function newPageOf({ op, action, stepId, pageId, variationPath }, { old, 
   const only = (list) => (list.length === 1 ? list : []);
   switch (op) {
     case 'create-step': case 'add-product-page': return body?.step?.id ? steps([newSteps.find((s) => s.id === body.step.id) ?? body.step]) : null;
-    case 'clone-step': { const told = newSteps.filter((s) => json?.data?.stepIds?.includes(s.id)); return steps(only(told.length ? told : newSteps.filter((s) => isCopyPath(s.url, source)))); }
+    case 'clone-step': { const told = newSteps.filter((s) => json?.data?.stepIds?.includes(s.id)); return steps(only(told.length ? told : newSteps.filter((s) => isCloneOf(s, source)))); }
     case 'add-store': return steps(json?.createdPages?.map((p) => ({ id: p.stepId, pages: [p.pageId] })) ?? newSteps.filter((s) => s.type === 'store'), { paths: null, expects: 5 });
     case 'restore-page': return page(pageId);
-    case 'import-page': return page(only(newPages.filter((p) => rows.some((r) => r.typeId === p && isCopyPath(r.path, source, '-page'))))[0]);
+    case 'import-page': return page(only(newPages.filter((p) => rows.some((r) => r.typeId === p && isCopyPath(r.path, source?.url, '-page'))))[0]);
     // The id of the copy, or without an answer the page that this call then put on the step.
     case 'split-test': return action === 'add-variation' ? page(json?.pageId ?? writes.find((w) => w.body?.pages)?.body.pages[1], { paths: [variationPath], keepAsked: true }) : null;
     default: return null;

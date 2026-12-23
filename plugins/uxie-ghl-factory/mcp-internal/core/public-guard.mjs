@@ -66,7 +66,7 @@ const stepsIn = (doc) => doc?.workflowData?.templates;
 /**
  * Why it is not certain that this call turned the workflow on, or null when it is. HighLevel does it inside a save of ours (bl-1242: one
  * save, one version, 23 to 24). A person who clicks "Publish" makes a version of their own and leaves their id. With the same login in
- * the browser the id is ours too: then only the number of versions shows it.
+ * the browser the id is ours too, and an id that was there before this call says nothing: then only the number of versions shows it.
  */
 function doubtAbout({ id, account, log, answer, was, now, uid }) {
   const doc = `/workflow/${enc(account)}/${enc(id)}`, note = `/workflow/${enc(account)}/update-workflow-note/${enc(id)}`;
@@ -78,7 +78,7 @@ function doubtAbout({ id, account, log, answer, was, now, uid }) {
   const saves = log.writes.filter((w) => w.path.startsWith(`/workflow/${enc(account)}/`) && isIn(w));
   if (!saves.length) return 'no save of this call reached the workflow';
   const by = stateIn(now).updatedBy;
-  if (by && by !== uid) return `it was last saved by ${savedBy(by, uid)}`;
+  if (by && by !== uid && by !== stateIn(was).updatedBy) return `it was last saved by ${savedBy(by, uid)}`;
   const mine = saves.filter((w) => w.path === doc || w.path === note).length;      // a save of a trigger is not known to make a version
   const moved = now.version - was.version;
   if (Number.isNaN(moved)) return 'its version is not known';
@@ -126,9 +126,9 @@ async function pagesAfter({ args, log, answer, waits }) {
     const look = await funnelState(gw, account, funnelId).catch(() => null);
     if (look?.rows.every((r) => before.rows.some((b) => b.id === r.id))) return answer;
   }
-  // The path of the step that is copied; for an import it can stand in another funnel.
+  // The step that is copied; for an import it can stand in another funnel.
   const from = args.op === 'import-page' ? { id: args.sourceStepId, funnel: docOf(log.before((path) => path.startsWith(`/funnels/funnel/fetch/${enc(args.sourceFunnelId)}?`))) } : { id: args.stepId, funnel: old };
-  const source = from.funnel?.steps?.find((s) => s.id === from.id)?.url;
+  const source = from.funnel?.steps?.find((s) => s.id === from.id);
   let now = docOf(log.now(isFunnel));
   const find = async (rows, { again }) => {
     if (again || !now) now = await readFunnel(gw, account, funnelId).then((r) => r.funnel, () => null) ?? now;

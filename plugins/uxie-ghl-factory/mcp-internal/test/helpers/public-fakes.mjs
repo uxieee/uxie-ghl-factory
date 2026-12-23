@@ -35,8 +35,8 @@ function gateway({ db, fault, answer, ...more }) {
 const STEPS = [
   { id: 's1', type: 'add_contact_tag', name: 'Head', next: 's2', parentKey: null, order: 0, attributes: { tags: ['a'] } },
   { id: 's2', type: 'add_contact_tag', name: 'Tail', parentKey: 's1', order: 1, attributes: { tags: ['b'] } }];
-/** The user ids of a made-up account have 20 letters, as the real ones: ours, and that of somebody else. */
-export const ME = 'ourOwnLogin'.padEnd(20, '0'), OTHER = 'aPersonNearby'.padEnd(20, '0');
+/** The user ids of a made-up account have 20 letters, as the real ones: ours, that of somebody else, and that of the last save before the call. */
+export const ME = 'ourOwnLogin'.padEnd(20, '0'), OTHER = 'aPersonNearby'.padEnd(20, '0'), EARLIER = 'whoMadeItOnce'.padEnd(20, '0');
 /** Somebody else does something directly after the request that `matches`: `act()` changes the fake. */
 export function meanwhile(a, matches, act) {
   const inner = a.gw.call; let done = false;
@@ -47,7 +47,7 @@ export function meanwhile(a, matches, act) {
 export const publishes = (by) => ({ doc }) => Object.assign(doc, { status: 'published', updatedBy: by, version: doc.version + 1 });
 /** `turns`: the status that the workflow has after a save of its steps. `stuck`: change-status answers 200 and does nothing. */
 export function workflows({ status = 'draft', turns = null, stuck = false, fault, triggers = [] } = {}) {
-  const db = { doc: { _id: 'WID', id: 'WID', name: 'W', status, version: 7, dateUpdated: 'd7', updatedBy: OTHER, workflowNote: null, workflowData: { templates: structuredClone(STEPS) } }, triggers: structuredClone(triggers), notes: [], tags: ['a', 'b'] };
+  const db = { doc: { _id: 'WID', id: 'WID', name: 'W', status, version: 7, dateUpdated: 'd7', updatedBy: EARLIER, workflowNote: null, workflowData: { templates: structuredClone(STEPS) } }, triggers: structuredClone(triggers), notes: [], tags: ['a', 'b'] };
   const answer = ({ doc, ...d }, { method, path, body }) => {
     const save = (change) => Object.assign(doc, change, { version: doc.version + 1, dateUpdated: `d${doc.version + 1}` });
     if (method === 'GET' && path.startsWith('/workflow/LOC/WID?')) return doc;
@@ -101,7 +101,7 @@ export function funnels({ domain = true, variationHidden = false, archived = fal
       funnel.steps.find((s) => s.id === body.stepIdToImportInto).pages.push('PI'); add(row('I1', 'PI', '/sales-page-page-700659')); return { status: 'ok', data: { stepIds: [body.stepIdToImportInto] } };
     }
     if (path === '/funnels/funnel/clone-funnel-step/') {
-      funnel.steps.push({ ...funnel.steps[0], id: 'SC', url: '/sales-page-468236', pages: ['PC'] }); add(row('C1', 'SC', '/sales-page-468236', 'step', 'live'), row('C2', 'PC', '/sales-page-468236-page', 'page', 'live')); return { status: 'ok' };
+      funnel.steps.push({ ...funnel.steps[0], id: 'SC', name: `${funnel.steps[0].name} (Clone)`, url: '/sales-page-468236', pages: ['PC'] }); add(row('C1', 'SC', '/sales-page-468236', 'step', 'live'), row('C2', 'PC', '/sales-page-468236-page', 'page', 'live')); return { status: 'ok', data: { stepIds: ['SC'] } };
     }
     if (path === '/funnels/funnel/update-funnel-and-page' && body.restoreArchivePageId) { pages.find((p) => p._id === 'PA').deleted = false; funnel.steps[0].pages.push('PA'); add(row('R1', 'PA', '/old-page')); return {}; }
     if (path === '/funnels/store/create-in-funnel') {

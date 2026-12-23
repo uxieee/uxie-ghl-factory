@@ -165,6 +165,8 @@ export const isCopyPath = (path, source, part = '') => {
   const [own, from] = [path, source].map((p) => normPath(p)?.toLowerCase() ?? '');
   return from.length > 1 && own.startsWith(`${from}${part}`) && /^(-\d+)?$/.test(own.slice(from.length + part.length)) && own !== from;
 };
+/** A cloned step has both: that address, and the name of its source with " (Clone)" behind it (proven live). */
+export const isCloneOf = (step, source) => Boolean(source) && step?.name === `${source.name} (Clone)` && isCopyPath(step.url, source.url);
 
 // ── plans: pure, so the preview a caller sees IS the request that confirm:true sends ─────────────
 
