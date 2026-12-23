@@ -88,20 +88,23 @@ as an argument and their own token file, entirely outside this server:
 and `skills/ghl-memberships/scripts/cli-gateway.mjs`. Any agent with shell access can still reach
 those accounts through that path. Closing it is separate, unstarted work.
 
-Two narrower residuals live inside the guard itself, both stated limits of the design rather than
-protections it claims:
+**An object of another account, named by its id alone** (`core/foreign-accounts.mjs`). HighLevel opens it for
+every login that reaches its account, so a bound server looks at two things, for every tool:
 
-- **A `%2f`-encoded path segment is not decoded by WHATWG URL parsing.** `new URL()` leaves `%2f`
-  encoded, so a location hidden that way (`/workflow/PERMITTED%2f..%2fFOREIGN/list`) shows neither
-  a dot segment nor an origin change and is not caught by the path-rewrite check. It falls through
-  to the next case below.
-- **A path the catalogue does not recognise cannot have its location verified.** `raw_request`
-  exists precisely for endpoints outside the 876-row catalogue, so an unmatched path is not refused
-  outright — refusing it would gut the tool. When bound, such a call (and the `%2f` case above) is
-  **allowed**, not refused, because the guard cannot confirm what it did not recognise. It still
-  requires `confirm: true` on any non-GET, same as every other write. A follow-up `locationVerified:
-  false` advisory flag for this case was designed but deferred — the guard's only return channel
-  today is null-or-refusal, and that flag needs a handler-side annotation this release does not add.
+- **Whose the record is.** Each answer that names another account (`locationId`, `location_id`, `altId`) stops
+  the tool: it shows nothing and writes nothing. A list with rows of two accounts is an error, never a shorter
+  list. A write of `raw_request` to an object reads the object first, when the catalogue has that read. The
+  snapshots of an agency and the notifications of a user hold many accounts on purpose and stay readable.
+- **The other accounts of this login.** An id of one of them is refused anywhere in the arguments, the path, the
+  query and the body, also encoded and on a path that the catalogue does not know. An id that already stands in
+  the stored object may be saved again; one that the call adds is refused. The server reads the list once for a
+  login (`GET /locations/search`, one request for each 200 accounts), only when a call holds something that can
+  be such an id. It keeps only the ids, in memory, and never shows one. A read waits two seconds at most for the
+  list, a write 15. `auth_status` says under `otherAccounts` whether the list is there.
+
+What stays open: an object whose answers never name an account, opened by its id alone, looks the same as one of
+ours. And while the list is not there (`otherAccounts.layer` is not `on`), an account inside a path that the
+catalogue does not know, or behind a `%2f`, is not seen. Such a write still requires `confirm: true`.
 
 ## Install / registration
 
@@ -263,7 +266,7 @@ machine-branchable:
 | `VERIFY_FAILED` | the write is not saved as sent: a separate read shows it. For a write that adds something, read once more directly before you send it again: the lists can be late |
 | `VERIFY_UNCLEAR` | HighLevel answered 5xx or not at all, and nobody can tell yet whether the write is saved — do the read in `data.nextRead` before you send it again |
 | `LOCATION_UNBOUND` | this registration declares no permitted locations (`GHL_INTERNAL_LOCATIONS` unset) and the call would write — not a credential problem, see **Location binding** |
-| `LOCATION_FORBIDDEN` | the call named an account outside this registration's permitted set, in the `locationId` argument, a `raw_request` path/query segment, or a `raw_request` body — not a credential problem, see **Location binding** |
+| `LOCATION_FORBIDDEN` | the call named an account outside this registration's permitted set (in an argument, a path, a query or a body), or the object belongs to another account — not a credential problem, see **Location binding** |
 | `LOCATION_PATH_REWRITE` | a `raw_request` path contains a relative (`.`/`..`) segment or resolves to a different origin; refused rather than reasoned about |
 | `LOCATION_DENYLISTED` | a `raw_request` targets an agency-wide write that no per-location binding can sanction |
 | `LEGACY_LOCATIONS_ENV` | this registration sets the old `GHL_LOCATIONS` (renamed to `GHL_INTERNAL_LOCATIONS` in 0.43.0) but not the new one — refused on reads and writes rather than silently widening reads to every location the credential reaches |

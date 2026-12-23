@@ -13,6 +13,7 @@ import { openNested, unknownKeys, unknownKeysText } from './strict-args.mjs';
 import { opArgsRefusal, editArgsRefusal } from './funnel-op-args.mjs';
 import { authStatus, DEFAULT_TOKEN_FILE, readCredentials } from './auth.mjs';
 import { checkLocationBinding, refuseForeignTargets } from './location-binding.mjs';
+import { guardCall } from './foreign-accounts.mjs';
 import { outwardStepsOf, digestOf } from './publish-confirmation.mjs';
 import { neverStoreTheMark, refuseMark, refuseNewMark } from './never-store-the-mark.mjs';
 import { refuseRawRequest, refuseEmptyWriteBody, matchCatalogRow, refuseRedactedWrite, restoreRedactedForValidation } from './raw-request-guards.mjs';
@@ -3089,6 +3090,7 @@ async function setConvaiOutbound(args, deps) {
 
 // For the net under raw_request: a POST that the catalogue knows as a read stores nothing.
 export const isCataloguedRead = (method, path) => { const row = matchCatalogRow(endpoints(), method, path); return Boolean(row) && endpointKind(row) === 'read'; };
+const hasCataloguedGet = (path) => Boolean(matchCatalogRow(endpoints(), 'GET', path));
 
 export const TOOLS = [
   {
@@ -15898,10 +15900,11 @@ export function registerTools(server, deps, tools = TOOLS) {
     server.registerTool(t.name, { description: t.description, inputSchema: t.inputSchema },
       async (args) => {
         const safeArgs = args ?? {};
+        const own = guardCall({ tool: t, args: safeArgs, deps, isRead: isCataloguedRead, readOf: hasCataloguedGet });   // whose object is it (core/foreign-accounts.mjs)
         const refused = validateRegisteredArgs(t, safeArgs)
           ?? checkLocationBinding({ tool: t, args: safeArgs, allowed: deps.state?.allowedLocations ?? null, legacyLocationsEnvSet: deps.state?.legacyLocationsEnv ?? false, endpoints: endpoints() })
-          ?? null;
-        const result = refused ?? await t.handler(safeArgs, deps);
+          ?? own?.before() ?? null;
+        const result = refused ?? (own ? await own.after(await t.handler(safeArgs, own.deps)) : await t.handler(safeArgs, deps));
         const understood = refused ? null : understoodOf(args, scrubSecrets);   // a text that was read as a list: say how
         // The last step, after every check of the tool: a token that this call sent does not come back, and the answer says so (sent-tokens.mjs).
         return { content: [{ type: 'text', text: answerWithoutSent(understood ? { ...result, understood } : result, args) }] };

@@ -4,6 +4,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { otherAccountsStatus } from './foreign-accounts.mjs';
 import { CODES } from './errors.mjs';
 import { buildProvenance } from './build-provenance.mjs';
 
@@ -129,6 +130,7 @@ export function authStatus(state) {
       // A COUNT, never the ids: an operator needs to know whether this registration is guarded,
       // not which accounts it may reach.
       allowedLocations: state.allowedLocations ? state.allowedLocations.size : null,
+      otherAccounts: otherAccountsStatus(state),   // does the server know the other accounts of this login? Numbers only (core/foreign-accounts.mjs)
     };
   } catch (e) {
     return {
@@ -143,6 +145,7 @@ export function authStatus(state) {
       // A COUNT, never the ids: an operator needs to know whether this registration is guarded,
       // not which accounts it may reach.
       allowedLocations: state.allowedLocations ? state.allowedLocations.size : null,
+      otherAccounts: otherAccountsStatus(state),   // does the server know the other accounts of this login? Numbers only (core/foreign-accounts.mjs)
     };
   }
 }
