@@ -31,11 +31,25 @@ Omit `convTriggerBotId` and the compiler warns `FLOW_BINDING:`. Do not ignore it
 `POST /ai-employees/employees` with `botType: FLOW_BUILDER_BOT` **422s** without a non-empty
 `objectiveBuilderWorkflowId`. So:
 
-1. build the flow workflow (draft),
-2. create the agent pointing at it,
-3. set the trigger's `botId` to the new agent.
+1. build the flow workflow (HighLevel publishes it, its trigger is sent as off; see below),
+2. create the agent pointing at it, with `mode: "off"`,
+3. set the trigger's `botId` to the new agent,
+4. when the bot may answer: `publish_workflow` (it switches the triggers on), then the mode of the agent.
 
 The UI's order (make the bot, then open its builder) is the reverse and does not apply here.
+
+## There is no draft for a flow
+
+HighLevel publishes a flow with the first save and keeps it published. In its builder the switch between draft and
+published is locked as soon as the entry trigger is there. Live on 2026-12-23, `change-status` answered 200 two times and every read
+went on saying "published".
+
+- **What stops the bot is its mode:** `update_convai_agent` with `spec: {mode: "off"}`. Or take it off one channel with
+  `set_agent_deployment` (`enabled: false`).
+- A trigger that is off keeps people out too, but not for long: opening the flow in the builder switches it on.
+- `unpublish_workflows` leaves such a flow out and lists it under `cannotBeDraft`.
+- An edit of an older flow that still reads "draft" publishes it.
+- HighLevel does not delete a flow while its bot exists. Do not build it a second time.
 
 ## Minimal flow
 
@@ -257,5 +271,5 @@ distilled rules in `knowledge/corpus/workflows/40-rules/flow-bot-runtime-doctrin
 
 - **Wait-on-wait.** A marketplace app's wait-for-reply step (GoGHL's `wait_step`) alongside a
   flow's own `waitForReply` — untested, and the first thing to check before shipping one.
-- Flow workflows come back `status: "published"` on creation, engine-built or UI-built. The
-  draft-first guarantee does not hold for `workflowType: "agent"`. Unexplained.
+- **Does a trigger that is sent as off stay off on a published flow?** Nobody has seen it yet. `build_workflow` reads the
+  triggers after its last write and says what it sees.

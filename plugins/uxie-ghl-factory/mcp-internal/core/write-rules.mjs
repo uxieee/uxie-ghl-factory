@@ -8,6 +8,7 @@
 //   reads     POST routes that store nothing: they read, or clear a cache.
 //   also      (data) => one more sentence for an answer that is not "saved": what the user must know at once.
 //   leaveAlone  why this tool needs no net: it stores nothing, or it has its own answer for this case.
+import { BOT_FLOW_RULE, NO_SECOND_BUILD } from '../../skills/create-ghl-workflow/engine/bot-flow.mjs';
 import { readAllFolders } from '../../skills/create-ghl-workflow/engine/folders.mjs';
 import { stripNullNext } from '../../skills/create-ghl-workflow/engine/terminals.mjs';
 import { verifyEdit } from './edit-verify.mjs';
@@ -133,7 +134,8 @@ export const WRITE_RULES = {
   publish_workflow: { next: at('get_workflow_digest', 'workflowId'), inTool: true, reads: CHECKS },
   build_workflow: { next: (a, d) => (d.wid ? { tool: 'get_workflow_digest', args: { ...loc(a), workflowId: d.wid } }
     : { tool: 'list_workflows', args: { ...loc(a), search: a.spec?.name ?? '' } }),
-  also: (d) => (d.wid ? 'The workflow EXISTS as a draft: do not build it again, add what is missing with edit_workflow.' : ''),
+  also: (d) => (!d.wid ? '' : d.botFlow ? `The flow EXISTS. ${BOT_FLOW_RULE} ${NO_SECOND_BUILD} Add what is missing with edit_workflow.`
+    : 'The workflow EXISTS as a draft: do not build it again, add what is missing with edit_workflow.'),
   reads: CHECKS,
   writes: [newWorkflow('name'), ...platform('tags', 'tag', 'tag').slice(0, 1),
     changed({ on: 'PUT /workflow/{loc}/{wid}/auto-save', path: (ctx) => ctx.path.split('?')[0].replace(/\/auto-save$/, '?includeScheduledPauseInfo=true'),

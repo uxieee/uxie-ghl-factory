@@ -90,6 +90,7 @@ import {
   ROSTER_STATUS_VALUES,
   validateRosterInput,
 } from './audit-configuration.mjs';
+import { BOT_FLOW_PREVIEW, BOT_FLOW_RULE, NO_SECOND_BUILD, botFlowSave, botIdsIn, botOff, isBotFlow, seenTriggers } from '../../skills/create-ghl-workflow/engine/bot-flow.mjs';
 import { fetchEntities, fetchMarketplace, missingRequiredFields, orchestrate } from '../../skills/create-ghl-workflow/engine/orchestrate.mjs';
 import { buildResolvers } from '../../skills/create-ghl-workflow/engine/resolve.mjs';
 import { accountLists, askOnce, isAccountList, unreadNote } from '../../skills/create-ghl-workflow/engine/account-lists.mjs';
@@ -147,7 +148,7 @@ import {
   leaves as filterLeaves,
 } from './smart-lists.mjs';
 import { publishStateOf } from './page-publish-state.mjs';
-import { hiddenVariation, newPageNote } from './public-state.mjs';
+import { hiddenVariation, newPageNote, readTriggers } from './public-state.mjs';
 import { pageAddress, pageAnswer } from './page-address.mjs';
 import { publicGuard } from './public-guard.mjs';
 import { planPipelineEdit, readBackWithBackoff, readBaseWithBackoff, RECENT_WRITE_MS, COLOR_RENDER_MODES, strayArrivals, cardsInRemovedStages } from './pipelines.mjs';
@@ -820,7 +821,7 @@ export function triggerWriteFailure(report) {
     + failed.map((f) => `'${f.name ?? f.type}' (${f.type}) HTTP ${f.status ?? '?'}${f.error ? ` ${String(f.error).slice(0, 160)}` : ''}`).join('; '));
   if (unscoped.length) parts.push(`${unscoped.length} trigger(s) were stored WITHOUT the filters that scope them, so they would fire on everything of their type: `
     + unscoped.map((m) => `'${m.name ?? m.type}' missing [${(m.missing ?? []).join(', ')}]`).join('; '));
-  return `Workflow ${report?.wid ?? '(unknown id)'} EXISTS as a draft, but ${parts.join('. ')}.`;
+  return `Workflow ${report?.wid ?? '(unknown id)'} EXISTS${report?.botFlow ? '' : ' as a draft'}, but ${parts.join('. ')}.`;
 }
 
 // W6a item 4: the check-only build. Same orchestrator and hatches as a real build; it returns before the first write.
@@ -838,7 +839,8 @@ async function dryRunBuild(args, gw) {
     skipIfElseVocab: args.skipIfElseVocab === true,
   });
   return ok({ ...report.check, workflowId: null, validation: report.validation ?? null, assetPreflight: report.assetPreflight ?? null,
-    unresolved: report.unresolved ?? [], note: 'Dry run: nothing was created. Build without dryRun to create the draft; GHL\'s server validator then runs against it before any step is written.' });
+    unresolved: report.unresolved ?? [], ...(isBotFlow(args.spec) ? { botFlow: BOT_FLOW_PREVIEW } : {}),
+    note: `Dry run: nothing was created. Build without dryRun to create the ${isBotFlow(args.spec) ? 'flow' : 'draft'}; GHL\'s server validator then runs against it before any step is written.` });
 }
 
 function buildWorkflowData(report, locationId) {
@@ -881,7 +883,7 @@ function buildWorkflowData(report, locationId) {
     // the underlying cause is a separate, unresolved platform-adjacent defect (out of scope
     // here). This only stops the tool from asserting a safety property it never verified.
     statusReadBack: report.statusReadBack ?? null,
-    publicationNote: report.statusReadBack === 'draft'
+    publicationNote: report.botFlow?.note ? report.botFlow.note : report.statusReadBack === 'draft'
       ? 'Draft-only operation: nothing was published; read back as draft.'
       : report.statusReadBack == null
         ? 'Draft-only operation: nothing was published; status could not be read back to confirm.'
@@ -976,6 +978,11 @@ function triggerRequiresPublish(request, workflowStatus) {
   }
   return request.body?.status === 'draft';
 }
+
+// A trigger that an edit adds takes the status of its workflow (edit-driver.mjs). On a published one it runs from the write on, and
+// "requiresPublish: false" alone does not say that.
+const liveAtOnce = (triggerPlan, workflowStatus) => (workflowStatus === 'published' && triggerPlan.some((r) => r.method === 'POST' && r.body?.status === 'published')
+  ? { onAtOnce: 'This workflow is published, so the new trigger is on at once.' } : {});
 
 // Selects the instruction text for whatever in triggerPlan tripped triggerRequiresPublish.
 // The two cases need different wording: a CREATE that inherited draft (addTrigger/
@@ -1489,6 +1496,7 @@ function editPreview(ops, beforeTemplates, templates, diff, triggerPlan, neededT
       : { op, method, path, ...(triggerId ? { triggerId } : {}), ...(requested ? { requested } : {}) })),
     requiresPublish,
     publishInstruction: triggerPublishInstruction(triggerPlan, workflowStatus, { committed: false }),
+    ...liveAtOnce(triggerPlan, workflowStatus),
     tagsReferenced: neededTags,
     tagsToCreate,
   };
@@ -2666,6 +2674,9 @@ async function createWorkflowFromVersion(args, deps, gw, wf) {
   const version = vr.json ?? null;
   if (!version?.workflowData)
     return fail(CODES.VALIDATION_FAILED, `version ${args.version} came back without workflowData. Nothing was written.`, 'Check the number with list_workflow_versions (GHL keeps 30 days or the last 10).');
+  if (isBotFlow(wf, version.triggersData))
+    return fail(CODES.VALIDATION_FAILED, 'this is the flow of a chat bot, and nobody has seen yet what HighLevel makes of a new workflow that gets its steps. Nothing was written.',
+      `Make the second flow with build_workflow, from ${readCall({ tool: 'export_workflow', args: { locationId: args.locationId, workflowId: args.workflowId, format: 'spec' } })}, and with a name of its own. Then save the steps of the version into it with repair_workflow and allowStepIdChange:true. The steps are in ${readCall({ tool: 'get_workflow_version', args: { locationId: args.locationId, workflowId: args.workflowId, version: args.version } })}.`);
   const taken = await workflowIdsNamed(gw, args.locationId, newName);
   if (!taken) return fail(CODES.ENGINE_ABORT, 'the workflow list could not be read, so the new name could not be checked. Nothing was written.', 'Retry; the name check is not skipped.');
   if (taken.length)
@@ -5495,7 +5506,7 @@ export const TOOLS = [
       + 'delete the current triggers, recreate the version\'s triggers (inactive), then save the version\'s steps, settings '
       + 'and name with isRestoreRequest:true. It ALWAYS lands as a DRAFT and records meta.versionRestore. '
       + 'Target proof: pass the workflow id AND its current name; a mismatch is refused. Refused like the builder '
-      + 'refuses it: a PUBLISHED workflow (unpublish_workflows first), a workflow with contacts active in any step, '
+      + 'refuses it: a PUBLISHED workflow (unpublish_workflows first; the flow of a chat bot is always published, so take its steps from get_workflow_version and save them with repair_workflow), a workflow with contacts active in any step, '
       + 'the version it is already on, and a version with NO steps over a workflow that has steps (the create snapshot and draft saves hold none; pass allowEmpty:true to do it on purpose). Preview by default (version number, step diff added/removed/changed, trigger '
       + 'and settings changes); confirm:true writes and reads the workflow and its triggers back. Trigger ids change '
       + '(an inbound webhook keeps its URL). Read versions with list_workflow_versions / get_workflow_version. '
@@ -5536,6 +5547,9 @@ export const TOOLS = [
       if ((wf.name ?? '') !== args.workflowName)
         return fail(CODES.VALIDATION_FAILED, `target proof failed: workflow ${args.workflowId} is named "${wf.name ?? ''}", not "${args.workflowName}". Nothing was written.`, 'Pass the workflow\'s current name exactly (get_workflow).');
       if (args.asNewWorkflowName !== undefined) return createWorkflowFromVersion(args, deps, gw, wf);
+      if (wf.status === 'published' && isBotFlow(wf))
+        return fail(CODES.VALIDATION_FAILED, 'HighLevel restores no published workflow, and this one is the flow of a chat bot, which is always published. Nothing was written.',
+          `Take the steps of the version: ${readCall({ tool: 'get_workflow_version', args: { locationId: args.locationId, workflowId: args.workflowId, version: args.version } })}. Then save them with repair_workflow (templates). Its triggers stay as they are: change them with edit_workflow.`);
       if (wf.status === 'published')
         return fail(CODES.VALIDATION_FAILED, 'the workflow is PUBLISHED. The builder refuses this too ("Can\'t restore published workflows"). Nothing was written.', 'unpublish_workflows first, then restore. The restore lands as a draft either way.');
       if (Number(wf.version) === Number(args.version))
@@ -5565,7 +5579,7 @@ export const TOOLS = [
           + 'A useful restore target exists only after a publish: pick a version whose get_workflow_version holds steps. Pass allowEmpty:true only if emptying the workflow is what you want.'),
           { versionSteps: targetSteps, currentSteps });
       const diff = diffVersion(wf, version, before.triggers);
-      const preview = { workflowId: args.workflowId, name: wf.name, restoreVersion: version.version ?? args.version, versionStatus: version.status ?? null, currentVersion: wf.version ?? null, steps: { target: targetSteps, current: currentSteps }, landsAs: 'draft', diff, previewToken: restoreToken(wf, before.triggers) };
+      const preview = { workflowId: args.workflowId, name: wf.name, restoreVersion: version.version ?? args.version, versionStatus: version.status ?? null, currentVersion: wf.version ?? null, steps: { target: targetSteps, current: currentSteps }, landsAs: isBotFlow(wf, before.triggers) ? 'published, because HighLevel has no draft for the flow of a chat bot; its triggers are sent as off' : 'draft', diff, previewToken: restoreToken(wf, before.triggers) };
       const previewKey = `${args.locationId}/${args.workflowId}`;
       if (args.confirm !== true) {
         rememberPreview(deps.state, previewKey, preview.previewToken);
@@ -6909,12 +6923,15 @@ export const TOOLS = [
         const triggerFailure = triggerWriteFailure(report);
         if (triggerFailure) {
           return withFailureData(fail(CODES.VERIFY_FAILED, triggerFailure,
-            'Fix the named trigger(s) with edit_workflow (addTrigger / modifyTrigger), or delete the draft. data carries the full build report.'),
+            `Fix the named trigger(s) with edit_workflow (addTrigger / modifyTrigger)${report.botFlow ? `. ${NO_SECOND_BUILD}` : ', or delete the draft.'} data carries the full build report.`),
             data?.data ?? data);
         }
         return ok(data);
       }
 
+      // A trigger of a bot flow that is on, or that no read shows (engine/bot-flow.mjs): that is no engine failure, and the way on is the bot.
+      if (report.botFlow?.wrong) return withFailureData(fail(report.botFlow.triggersOn ? CODES.PUBLIC_STATE_CHANGED : CODES.VERIFY_UNCLEAR, report.botFlow.wrong, report.botFlow.next),
+        report.botFlow.triggersOn ? data : { ...data, answer: 'unclear', nextRead: { tool: 'export_workflow', args: { locationId: args.locationId, workflowId: report.wid } } });
       const unresolved = report.unresolved ?? [];
       const dependencyAbort = report.aborted.startsWith('Missing account dependencies:');
       const httpFailure = Number.isInteger(report.failureHttp?.status)
@@ -6927,7 +6944,9 @@ export const TOOLS = [
         report.createdTemplates?.length ? `createdTemplates=${JSON.stringify(report.createdTemplates)}` : null,
         report.wid ? `workflowId=${report.wid}` : null,
       ].filter(Boolean).join(', ');
-      const remediation = unresolved.length
+      const remediation = report.botFlow
+        ? `The flow ${report.wid} exists, and the build did not end. Look at it: ${readCall({ tool: 'export_workflow', args: { locationId: args.locationId, workflowId: report.wid } })}. Then go on with edit_workflow. ${NO_SECOND_BUILD} ${BOT_FLOW_RULE}`
+        : unresolved.length
         ? 'Create or rename the unresolved account dependencies, or retry with ignoreUnresolved only if the draft may safely retain unresolved references.'
         : observedResources
           ? `Inspect the partial resources in data (${observedResources}) and the builder URL when present. Clean up any unintended draft resources before retrying.`
@@ -7536,6 +7555,8 @@ export const TOOLS = [
         fresh.status, opResults,
       );
       preview.previewToken = freshToken;
+      const botSave = writesDocument ? botFlowSave({ account: args.locationId, flow: { ...fresh, id: args.workflowId }, triggers: gateTriggers }) : null;
+      if (botSave) preview.botFlow = botSave;
       // Settings-tab changes (updateSettings ops): the exact values the commit body carries,
       // so a preview shows what the UI's Settings drawer would read back after the PUT.
       if (settingsPatch) {
@@ -7861,6 +7882,7 @@ export const TOOLS = [
         ...(workflowNote ? { workflowNote } : {}),
         requiresPublish,
         publishInstruction: triggerPublishInstruction(triggerPlan, fresh.status, { committed: true }),
+        ...liveAtOnce(triggerPlan, fresh.status),
         verify,
         // What the builder's own panel will say about the document this edit just wrote. Advisory
         // by construction: the server accepted every one of these, so they are the class a
@@ -7875,7 +7897,7 @@ export const TOOLS = [
         warnings,
         partialProgress,
         builderUrl: `https://app.gohighlevel.com/v2/location/${encodeURIComponent(args.locationId)}/automation/workflow/${encodeURIComponent(args.workflowId)}`,
-        runtimeProofNote: 'edit_workflow never publishes. After confirmed publish_workflow, only added_to_workflow in runtime logs proves that a trigger fired.',
+        runtimeProofNote: `edit_workflow never publishes. ${fresh.status === 'published' ? 'This workflow is published already, and' : 'After confirmed publish_workflow,'} only added_to_workflow in runtime logs proves that a trigger fired.`,
       };
 
       if (judgedEdit.answer !== 'saved') {
@@ -8233,9 +8255,11 @@ export const TOOLS = [
 
       const triggerDifferences = specTriggers ? specTriggerDifferences(specTriggers, gateTriggers) : null;
       if (triggerDifferences?.length) warnings.push(`TRIGGERS_NOT_WRITTEN: ${triggerDifferences.length} trigger difference(s) between the spec and the workflow; see preview.triggerDifferences.`);
+      const botSave = botFlowSave({ account: args.locationId, flow: { ...fresh, id: args.workflowId }, triggers: gateTriggers });
       const preview = {
         validation: validation.report,
         diff,
+        ...(botSave ? { botFlow: botSave } : {}),
         ...(replacement.removes ? { removes: replacement.removes } : {}),
         ...(replacement.cutOff.length ? { cutOff: replacement.cutOff } : {}),
         ...(triggerDifferences ? { triggerDifferences } : {}),
@@ -8362,7 +8386,7 @@ export const TOOLS = [
     description: `${describe('unpublish_workflows', 'Stand published workflows back down to draft, in bulk — risk: write')}. `
       + 'Preview by default; confirm:true writes. Built for the minute after a snapshot load goes live: '
       + 'loaded workflows arrive PUBLISHED when the source was published, and nothing warns you. '
-      + 'Sets status to draft, which stops new enrollments. What it does to contacts ALREADY in '
+      + 'Sets status to draft, which stops new enrollments. The flow of a chat bot has no draft: it is left out and listed under cannotBeDraft, and the mode of its bot stops it. What it does to contacts ALREADY in '
       + 'flight is unproven — do not assume they keep running, and do not assume they stop. '
       + '`updatedBy` is required by the API and is filled from the credential, not the caller. '
       + 'Reversible in STATUS, not in version: standing one down and republishing it mints a new '
@@ -8381,6 +8405,7 @@ export const TOOLS = [
     capabilities: [
       { method: 'PUT', path: '/workflow/{loc}/change-status' },
       { method: 'GET', path: '/workflow/{loc}/{wid}' },
+      { method: 'GET', path: '/workflow/{loc}/trigger' },      // of a chat bot's flow: is one of its triggers on
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
@@ -8392,23 +8417,38 @@ export const TOOLS = [
         let r;
         try { r = await getWorkflow(gw, args.locationId, id); } catch { r = { ok: false, status: null }; }
         const status = r.ok && typeof r.json?.status === 'string' ? r.json.status : null;   // a 200 without a status is a failed read
-        return { workflowId: id, name: r.ok ? (r.json?.name ?? null) : null, status, known: status !== null, found: r.ok || r.status !== 404 };
+        return { workflowId: id, name: r.ok ? (r.json?.name ?? null) : null, status, known: status !== null, found: r.ok || r.status !== 404, bot: r.ok && isBotFlow(r.json) };
       };
       const before = [];
       for (const id of ids) before.push(await readOne(id));
-      const published = before.filter((w) => w.status === 'published');
+      // The flow of a chat bot has no draft (engine/bot-flow.mjs): HighLevel answers 200 to this write and leaves it published, or the next
+      // save publishes it again. So it is left out of the write, and the answer says what stops its bot.
+      const flows = [];
+      for (const w of before.filter((b) => b.bot)) {
+        const triggers = await readTriggers(gw, args.locationId, w.workflowId).catch(() => null);
+        flows.push({ ...w, triggers, seen: seenTriggers(triggers), off: botOff({ account: args.locationId, workflowId: w.workflowId, triggers }) });
+      }
+      const kept = flows.filter((w) => w.status === 'published'); const named = (w) => `"${w.name ?? 'name not read'}" (${w.workflowId})`;
+      const cannotBeDraft = kept.length ? { cannotBeDraft: kept.map((w) => ({ workflowId: w.workflowId, name: w.name, status: w.status, triggersOn: w.seen.on, agentIds: botIdsIn(w.triggers) })) } : {};
+      const keptSaid = kept.length ? `${kept.length} of ${ids.length} ${kept.length > 1 ? 'are flows of a chat bot' : 'is the flow of a chat bot'} and stay${kept.length > 1 ? '' : 's'} published. ${BOT_FLOW_RULE} ${kept.map((w) => `${named(w)}: ${w.seen.say[0].toLowerCase()}${w.seen.say.slice(1)}`).join('; ')}.` : '';
+      const keptWay = kept.length ? `To stop ${kept.length > 1 ? 'these bots' : 'the bot'}: ${kept.map((w) => w.off).join('. And ')}. Or take the bot off one channel: set_agent_deployment with enabled:false. Do not call unpublish_workflows for such a flow again.` : '';
+      const flowsNow = flows.filter((w) => w.status === 'draft');
+      const botFlowNote = flowsNow.length ? { botFlowNote: `${flowsNow.map(named).join(', ')}: this is the flow of a chat bot. It is a draft now, and that does not hold: the next save publishes it, or somebody who opens it in the builder. What holds is the mode of the bot: ${flowsNow.map((w) => w.off).join('. And ')}.` } : {};
+      const published = before.filter((w) => w.status === 'published' && !w.bot);
       const missing = before.filter((w) => !w.found);
       const unread = before.filter((w) => w.found && !w.known);
+      if (kept.length && !published.length && !missing.length && !unread.length) return withFailureData(fail(CODES.VALIDATION_FAILED, `Nothing was sent. ${keptSaid}`, keptWay), { ...cannotBeDraft, ...botFlowNote });
 
       if (args.confirm !== true) {
         return withFailureData(
           fail(
             CODES.CONFIRM_REQUIRED,
-            `Stand-down preview: ${published.length} of ${ids.length} are published; no write was sent.`,
-            'Review data.preview, then repeat with confirm:true to set them to draft.',
+            `Stand-down preview: ${published.length} of ${ids.length} are published${kept.length ? ' and can be a draft' : ''}; no write was sent.${kept.length ? ` ${keptSaid}` : ''}`,
+            `Review data.preview, then repeat with confirm:true to set them to draft.${kept.length ? ` ${keptWay}` : ''}`,
           ),
           {
             preview: {
+              ...cannotBeDraft, ...botFlowNote,
               wouldChange: published.map((w) => ({ workflowId: w.workflowId, name: w.name, from: 'published', to: 'draft' })),
               alreadyDraft: before.filter((w) => w.status === 'draft').map((w) => w.workflowId),
               notFound: missing.map((w) => w.workflowId),
@@ -8421,7 +8461,7 @@ export const TOOLS = [
       // A workflow is stopped only when its own read worked and says exactly "draft". Everything else is named: the danger
       // here is a workflow that goes on sending messages while the user believes that it is stopped.
       const inFlight = 'What happens to contacts ALREADY in flight is UNPROVEN.';
-      const state = new Map(before.filter((w) => w.status !== 'draft').map((w) => [w.workflowId, w]));
+      const state = new Map(before.filter((w) => w.status !== 'draft' && !kept.some((k) => k.workflowId === w.workflowId)).map((w) => [w.workflowId, w]));
       const notStopped = () => [...state.values()].filter((w) => w.status !== 'draft');
       const report = (response) => {
         const row = (w) => ({ workflowId: w.workflowId, name: w.name ?? before.find((b) => b.workflowId === w.workflowId).name, status: w.status,
@@ -8430,23 +8470,24 @@ export const TOOLS = [
         const live = rows.filter((w) => w.proven === 'still live');
         return { live, open: rows.filter((w) => w.proven !== 'stopped'), data: { locationId: args.locationId, workflows: rows, stoodDown: rows.filter((w) => w.proven === 'stopped').map((w) => w.workflowId),
           notProvenStopped: rows.filter((w) => w.proven !== 'stopped').map(({ workflowId, name, status }) => ({ workflowId, name, status })),
-          ...(live.length ? { stillPublished: live.map((w) => w.workflowId) } : {}), notFound: missing.map((w) => w.workflowId), ...(response === undefined ? {} : { response: response ?? null }) } };
+          ...(live.length ? { stillPublished: live.map((w) => w.workflowId) } : {}), notFound: missing.map((w) => w.workflowId), ...cannotBeDraft, ...botFlowNote, ...(response === undefined ? {} : { response: response ?? null }) } };
       };
       const said = (rows) => rows.map((w) => `"${w.name ?? 'name not read'}" (${w.workflowId}): ${w.proven}${w.proven === 'not known' && w.status ? `, it reads ${w.status}` : ''}`).join('; ');
       const next = () => ({ tool: 'list_workflows', args: { locationId: args.locationId, ids: notStopped().map((w) => w.workflowId) } });
       const notProven = (response, extra = {}) => {
         const { live, open, data } = report(response);
-        const counts = `${data.stoodDown.length} of ${data.workflows.length} are proven stopped.`;
-        const failure = live.length
+        const counts = `${data.stoodDown.length} of ${data.workflows.length + kept.length} are proven stopped.`;
+        const told = live.length
           ? fail(CODES.VERIFY_FAILED, `${live.length} of ${data.workflows.length} are STILL PUBLISHED after the write. ${counts} ${said(open)}.`, `These are live and enrolling. Read: ${readCall(next())}. Then stand them down again, or in the UI now.`)
           : open.every((w) => w.proven === 'no workflow with this id')
             ? fail(CODES.VERIFY_UNCLEAR, `Not every id is a workflow of this location, so nothing says that the workflow you mean is stopped. ${counts} ${said(open)}.`, `Find the right id: ${readCall({ tool: 'list_workflows', args: { locationId: args.locationId, status: 'published' } })}. Then call again with it.`)
           : fail(CODES.VERIFY_UNCLEAR, `It is not proven that every workflow is stopped. ${counts} ${said(open)}.`, `They can still send messages. Read first: ${readCall(next())}. Do not send the write again before it, and do not tell the user that they are stopped.`);
+        const failure = kept.length ? { ...told, detail: `${told.detail} ${keptSaid}`, remediation: `${told.remediation} ${keptWay}` } : told;
         return withFailureData(failure, { ...data, answer: live.length ? 'not-saved' : 'unclear', ...(live.length ? {} : { nextRead: next() }), ...extra });
       };
       if (published.length === 0) {
         if (unread.length || missing.length) return notProven(undefined, { note: 'No write was sent: no workflow of this call was read as published.' });
-        return { ok: true, data: { locationId: args.locationId, changed: [], note: 'Nothing was published; no write sent.' } };
+        return { ok: true, data: { locationId: args.locationId, changed: [], ...botFlowNote, note: 'Nothing was published; no write sent.' } };
       }
 
       const targets = published.map((w) => w.workflowId);
@@ -8469,6 +8510,7 @@ export const TOOLS = [
       const answered = write.value?.ok ? {} : { writeAnswer: write.value?.status ?? 'no answer' };
       if (notStopped().length) return notProven(write.value?.json, answered);
       const { data } = report();
+      if (kept.length) return withFailureData(fail(CODES.VERIFY_FAILED, `${data.stoodDown.length} of ${ids.length} are proven stopped. ${keptSaid}`, keptWay), { ...data, ...answered, note: inFlight });
       return { ok: true, data: { ...data, ...answered, verified: true, note: `All verified draft by individual read-back. ${inFlight}` } };
     }),
   },

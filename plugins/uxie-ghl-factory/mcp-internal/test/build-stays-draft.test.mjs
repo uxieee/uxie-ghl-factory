@@ -1,8 +1,7 @@
-// bl-1028 (orchestrator 2026-11-10, SAFETY): build_workflow must leave EVERY flow type in draft, checked on a separate GET, and never
-// publish without the two-step gate. Measured 2026-11-10: a TEST-CONF agent-type flow (workflowType 'agent', one unbound conv_ai_trigger)
-// built by build_workflow read back as PUBLISHED straight after the build. Our create and autosave bodies say status 'draft'; GHL
-// publishes the agent-type flow on save. The fake gateway below models that measured behaviour: an autosave with workflowType 'agent'
-// reads back published, and a change-status to draft clears it. The plain build is the control.
+// bl-1028 (orchestrator 2026-11-10, SAFETY): build_workflow leaves every workflow in draft, checked on a read, and never publishes. The one
+// exception is the flow of a chat bot (workflowType 'agent'). Measured 2026-11-10: it read back as PUBLISHED straight after the build, while
+// our create and auto-save bodies say 'draft'; and 2026-12-23: change-status answers 200 and changes nothing. HighLevel has no draft for it,
+// so the build reads its triggers instead: engine/bot-flow.mjs and test/bot-flow.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TOOLS } from './helpers/tools.mjs';
@@ -32,7 +31,7 @@ function gateway() {
         return { status: 200, ok: true, json: {} };
       }
       if (method === 'POST' && path === '/workflow/LOC/trigger') {
-        state.triggers.push(body);
+        state.triggers.push({ ...body, id: `tr-${state.triggers.length + 1}`, active: body.status === 'published' });      // `active` shows the status, whatever was sent
         return { status: 201, ok: true, json: { id: `tr-${state.triggers.length}` } };
       }
       if (method === 'GET' && path === '/workflow/LOC/trigger?workflowId=WID_1') return { status: 200, ok: true, json: { triggers: state.triggers } };
@@ -70,40 +69,21 @@ test('control: a plain build reads back draft on a separate GET', async () => {
   assert.equal(after.json.status, 'draft');
 });
 
-test('bl-1028: an agent-type build leaves the flow in DRAFT, checked on a separate GET', async () => {
-  const { gw } = gateway();
-  const r = await buildTool().handler({ locationId: 'LOC', spec: agentSpec(), ignoreUnresolved: false }, deps(gw));
-  assert.equal(r.ok, true, `precondition: the agent-type build must succeed: ${JSON.stringify(r).slice(0, 300)}`);
-  const after = await gw.call('GET', '/workflow/LOC/WID_1?includeScheduledPauseInfo=true');
-  assert.equal(after.json.status, 'draft', 'build_workflow must not leave an agent-type flow published: it has no publish step and never publishes');
-});
-
-// bl-1572: the round-trip read stands for the draft check of a plain build. An agent-type flow is read once more, later.
-test('an agent-type flow that GHL publishes only after the first read is put back to draft too', async () => {
+test('bl-1028: the flow of a chat bot stays published: no write asks for a draft, and what is read instead is its triggers', async () => {
   const { gw, state } = gateway();
-  const inner = gw.call; let reads = 0;
-  gw.call = async (method, path, body) => {
-    const plain = state.status;
-    if (method === 'GET' && path.startsWith('/workflow/LOC/WID_1?') && (reads += 1) === 1) state.status = 'draft';
-    const r = await inner(method, path, body);
-    if (reads === 1 && plain === 'published') state.status = 'published';
-    return r;
-  };
   const r = await buildTool().handler({ locationId: 'LOC', spec: agentSpec(), ignoreUnresolved: false }, deps(gw));
   assert.equal(r.ok, true, JSON.stringify(r).slice(0, 300));
-  assert.equal(r.data.statusReadBack, 'draft', 'the first read says draft');
-  assert.deepEqual([r.data.draftCorrection?.observed, state.status], ['published', 'draft']);
-  assert.equal(r.data.draftChecked.separateGet, true);
+  assert.equal(state.calls.some((c) => c.path.endsWith('/change-status')), false);
+  assert.deepEqual([r.data.botFlow.status, r.data.botFlow.triggersOn, 'draftChecked' in r.data], ['published', 0, false]);
 });
 
-test('draftChecked says which read it was: of its own for an agent-type flow and after a correction, else the round-trip read', async () => {
+test('draftChecked says which read it was: of its own after a correction, else the round-trip read', async () => {
   const run = async (spec, change = () => {}) => {
     const { gw, state } = gateway(); change(state);
     const r = await buildTool().handler({ locationId: 'LOC', spec, ignoreUnresolved: false }, deps(gw));
     return [r.data.draftChecked, state.calls.filter((c) => c.method === 'GET' && c.path.startsWith('/workflow/LOC/WID_1?')).length];
   };
   assert.deepEqual(await run(plainSpec()), [{ wid: 'WID_1', status: 'draft', separateGet: false, read: 'the round-trip read, after the last write' }, 1]);
-  assert.deepEqual(await run(agentSpec()), [{ wid: 'WID_1', status: 'draft', separateGet: true, read: 'a read of its own' }, 3], 'round trip, draft check, and again after the correction');
   assert.deepEqual(await run(plainSpec(), (state) => { state.status = 'published'; }), [{ wid: 'WID_1', status: 'draft', separateGet: true, read: 'a read of its own' }, 3]);
 });
 

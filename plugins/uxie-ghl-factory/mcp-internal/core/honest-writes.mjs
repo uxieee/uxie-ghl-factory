@@ -266,7 +266,9 @@ function watchWrites({ rule, args, deps, isRead }) {
     const data = isObject(result.data) ? result.data : {};
     const next = rule.next ? rule.next(args, data) : null;
     const why = `HighLevel accepted the write, but the read after it ${readError ? `failed (${readError})` : 'does not show the full change'}`;
-    return { ...readBackFailure({ answer: 'unclear', why }, { what: 'the change', next }), ...dataOf({ ...data, answer: 'unclear', nextRead: next,
+    const failure = readBackFailure({ answer: 'unclear', why }, { what: 'the change', next });
+    const also = result.ok ? '' : rule.also?.(data);
+    return { ...failure, ...(also ? { remediation: `${failure.remediation} ${also}` } : {}), ...dataOf({ ...data, answer: 'unclear', nextRead: next,
       ...(result.ok ? {} : { toolSaid: { code: result.code, detail: result.detail, remediation: result.remediation } }) }) };
   }
 

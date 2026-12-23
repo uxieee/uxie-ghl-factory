@@ -13,7 +13,8 @@
 import { ok } from './errors.mjs';
 import { readFunnel } from './funnel-ops.mjs';
 import { route } from './honest-writes.mjs';
-import { funnelState, hideNewPages, keepWorkflowState, newPageNote, newPageOf, readWorkflow, rowsIn, savedBy, stateIn, unknownState } from './public-state.mjs';
+import { isBotFlow, triggerRows } from '../../skills/create-ghl-workflow/engine/bot-flow.mjs';
+import { funnelState, hideNewPages, keepWorkflowState, newPageNote, newPageOf, readTriggers, readWorkflow, rowsIn, savedBy, stateIn, tellBotFlow, unknownState } from './public-state.mjs';
 import { isUncertainWrite, readBack, readBackWaits, readCall, sameValue } from './read-back.mjs';
 import { readCache } from './read-cache.mjs';
 
@@ -94,14 +95,23 @@ async function workflowAfter({ args: { locationId: account, workflowId }, deps, 
   const was = made ? { ...log.first(isDoc), status: 'draft' } : log.before(isDoc); const before = stateIn(was);
   if (!before) return answer;
   const gw = log.gw();
+  const isList = (path) => path.startsWith(`/workflow/${enc(account)}/trigger?`) && new URLSearchParams(path.split('?')[1]).get('workflowId') === id;
+  const oldTriggers = triggerRows(log.before(isList));
   let now = log.now(isDoc);
   if (!stateIn(now)) {
     const { delays, sleep } = waits();
     const read = await readBack({ delays: delays.slice(0, 2), sleep, read: () => readWorkflow(gw, account, id), saved: () => true });
-    if (read.answer !== 'saved') return withState(answer, unknownState({ account, id, before, why: read.why }));
+    if (read.answer !== 'saved') return withState(answer, unknownState({ account, id, before, why: read.why, bot: isBotFlow(was, oldTriggers) ? { triggers: oldTriggers } : null }));
     now = read.value;
   }
   const after = stateIn(now);
+  if (before.status !== 'published' && after.status === 'published') {
+    // The flow of a chat bot goes on with every save, and it cannot go back: its triggers decide. They are read after the last write.
+    const { delays, sleep } = waits();
+    const read = async () => (await readBack({ delays: delays.slice(0, 2), sleep, read: () => readTriggers(gw, account, id), saved: () => true })).value ?? null;
+    const seen = triggerRows(log.now(isList));
+    if (isBotFlow(now) || isBotFlow({}, seen ?? oldTriggers ?? await read())) return withState(answer, { ...tellBotFlow({ account, id, before, after, triggers: seen ?? await read(), uid: gw.uid, saved: answer.ok === true }), status: after.status });
+  }
   const { publicState, failure, state } = await keepWorkflowState({ gw, account, id, before, after, saved: answer.ok === true, uid: gw.uid, readBack, waits, send: sendWith(gw),
     doubt: after.status === before.status ? null : doubtAbout({ id, account, log, answer, was, now, uid: gw.uid }) });
   if (state) {

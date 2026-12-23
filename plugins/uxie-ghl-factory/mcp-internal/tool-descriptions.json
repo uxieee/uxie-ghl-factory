@@ -180,7 +180,7 @@
     ]
   },
   "build_workflow": {
-    "description": "Build workflow — proof: live-runtime (2026-11-22), floor: documented; risk: write",
+    "description": "Build workflow — proof: live-runtime (2026-11-22), floor: documented; risk: write. A draft, except the flow of a chat bot: HighLevel publishes that one, and data.botFlow says if one of its triggers is on.",
     "risk": "write",
     "proof": "live-runtime (2026-11-22)",
     "proofFloor": "documented",
@@ -1915,7 +1915,7 @@
     ]
   },
   "unpublish_workflows": {
-    "description": "Stand published workflows back down to draft, in bulk — proof: live-runtime (2026-11-22); risk: write",
+    "description": "Stand published workflows back down to draft, in bulk — proof: live-runtime (2026-11-22); risk: write. The flow of a chat bot has no draft: it is left out (cannotBeDraft). Its bot is stopped with update_convai_agent mode \"off\".",
     "risk": "write",
     "proof": "live-runtime (2026-11-22)",
     "proofFloor": "live-runtime (2026-09-09)",
@@ -2284,7 +2284,7 @@
     ]
   },
   "restore_workflow_version": {
-    "description": "Restore a workflow to an earlier version — proof: live-runtime (2026-11-22); risk: write",
+    "description": "Restore a workflow to an earlier version — proof: live-runtime (2026-11-22); risk: write. Not for the flow of a chat bot, which is always published: the refusal names the way.",
     "risk": "write",
     "proof": "live-runtime (2026-11-22)",
     "proofFloor": "external-receipt-required",

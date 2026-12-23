@@ -21,6 +21,7 @@ import { compile } from './compiler.mjs';
 import { planReadinessChecks, runReadinessChecks } from './preflight.mjs';
 import { webhookUrlsFor } from './webhook-rail.mjs';
 import { webhookMergeTags } from './webhook-mergetags.mjs';
+import { builtBotFlow, isBotFlow, triggerRows } from './bot-flow.mjs';
 import { planStickyNotes } from './sticky-notes.mjs';
 import { makeUuidV4 } from './idgen.mjs';
 import { loadCatalog } from './catalog.mjs';
@@ -632,6 +633,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
       + `Left behind: data.leftovers.\n  ${serverGate.summary}`;
     return report;
   }
+  if (isBotFlow(ir)) report.botFlow = { saved: true };      // from here on HighLevel can have published it (bot-flow.mjs)
   const s = await callAt('workflow_auto_save', 'PUT', `/workflow/${loc}/${WID}/auto-save`, sent);
   if (!s) return report;
   if (!s.ok) { report.failurePhase = 'workflow_auto_save'; report.aborted = `auto-save failed: ${s.status}`; return report; }
@@ -932,32 +934,37 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     report.schemaChecked = { source: 'unavailable', note: 'live action schema could not be fetched; required-field checks fell back to the attested map' };
   }
 
-  // 5b. bl-1028 (2026-11-10, SAFETY): build_workflow never publishes, and it says so by reading the flow back. GHL publishes an
-  //     agent-type flow on save (measured: an unbound conv_ai flow built here read back PUBLISHED straight after the build; our create
-  //     and autosave bodies say draft). So the status is read on a SEPARATE GET; if it is not draft it is unpublished through
-  //     change-status and read again. A flow that is still not a draft is a build failure, named, never a success.
-  //     The round-trip read above came after every write, so its "draft" is such a read (bl-1572). An agent-type flow is read once
-  //     more all the same, later: it is the one that GHL publishes by itself.
+  // 5b. bl-1028 (2026-11-10, SAFETY): build_workflow never publishes, and it says so by reading the workflow back. If the status is not
+  //     draft it is unpublished through change-status and read again. A workflow that is still not a draft is a build failure, named, never
+  //     a success. The round-trip read above came after every write, so its "draft" is such a read (bl-1572).
+  //     The flow of a chat bot is the one exception (bot-flow.mjs): HighLevel publishes it with the auto-save and has no draft for it. So
+  //     nothing is sent, and the triggers are read instead: they decide if somebody can enter it.
   if (opts.publish !== true) {
     const readStatus = async (phase) => {
       const r = await callAt(phase, 'GET', `/workflow/${loc}/${WID}?includeScheduledPauseInfo=true`);
       return r ? { ok: r.ok === true, status: r.json?.status ?? null, http: r.status ?? null } : null;
     };
-    const publishesItself = ir.workflowType === 'agent' || (ir.triggers ?? []).some((t) => /^conv_ai/.test(t?.type ?? ''));
-    const readAlready = back.ok === true && report.statusReadBack === 'draft' && !publishesItself;
-    let now = readAlready ? { ok: true, status: 'draft', http: back.status ?? null } : await readStatus('draft_check_get');
-    if (now && now.ok && now.status !== 'draft') {
-      report.draftCorrection = { observed: now.status, action: 'change-status to draft' };
-      await callAt('draft_correction', 'PUT', `/workflow/${loc}/change-status`, { status: 'draft', updatedBy: uid, workflowIds: [WID] });
-      now = await readStatus('draft_recheck_get');
+    if (isBotFlow(ir)) {
+      const listed = await callAt('draft_check_triggers', 'GET', `/workflow/${loc}/trigger?${new URLSearchParams({ workflowId: WID })}`);
+      if (!listed) return report;
+      report.botFlow = builtBotFlow({ account: loc, id: WID, status: report.statusReadBack, triggers: listed.ok ? triggerRows(listed.json) : null });
+      if (report.botFlow.wrong) { report.failurePhase = 'draft_check'; report.aborted = report.botFlow.wrong; return report; }
+    } else {
+      const readAlready = back.ok === true && report.statusReadBack === 'draft';
+      let now = readAlready ? { ok: true, status: 'draft', http: back.status ?? null } : await readStatus('draft_check_get');
+      if (now && now.ok && now.status !== 'draft') {
+        report.draftCorrection = { observed: now.status, action: 'change-status to draft' };
+        await callAt('draft_correction', 'PUT', `/workflow/${loc}/change-status`, { status: 'draft', updatedBy: uid, workflowIds: [WID] });
+        now = await readStatus('draft_recheck_get');
+      }
+      if (!now) return report; // a transport failure is already named in report.aborted
+      if (!now.ok || now.status !== 'draft') {
+        report.failurePhase = 'draft_check';
+        report.aborted = `Built workflow ${WID} reads ${now.ok ? `"${now.status}"` : `HTTP ${now.http}`} after build_workflow, not draft, and the unpublish did not hold. This tool did not publish it; unpublish it by hand before anything else.`;
+        return report;
+      }
+      report.draftChecked = { wid: WID, status: 'draft', separateGet: !readAlready, read: readAlready ? 'the round-trip read, after the last write' : 'a read of its own' };
     }
-    if (!now) return report; // a transport failure is already named in report.aborted
-    if (!now.ok || now.status !== 'draft') {
-      report.failurePhase = 'draft_check';
-      report.aborted = `Built workflow ${WID} reads ${now.ok ? `"${now.status}"` : `HTTP ${now.http}`} after build_workflow, not draft, and the unpublish did not hold. This tool did not publish it; unpublish it by hand before anything else.`;
-      return report;
-    }
-    report.draftChecked = { wid: WID, status: 'draft', separateGet: !readAlready, read: readAlready ? 'the round-trip read, after the last write' : 'a read of its own' };
   }
 
   // 6. optional publish (opt-in). Mirrors the builder's real publish PUT — this is
