@@ -48,6 +48,9 @@ export function compileDeploymentIntent(args) {
   const specificIdentifiers = strings(args.specificIdentifiers, 'specificIdentifiers');
   const forced = FORCED_ALL.has(channel) || providerId !== channel;
   if (forced && specificIdentifiers.length) throw new DeployError(`${providerId !== channel ? 'a marketplace provider row' : channel} is always "all" — specificIdentifiers are not offered`);
+  if (!forced && args.specificIdentifiers !== undefined && !specificIdentifiers.length && args.allIdentifiers === undefined) {
+    throw new DeployError(`specificIdentifiers: [] means that the agent answers on every number (or page, account, widget) of ${channel}. If you want that, send allIdentifiers:true. To stop the agent, send enabled:false and leave specificIdentifiers out. To keep the stored list, leave it out`);
+  }
   const allIdentifiers = forced ? true : (args.allIdentifiers ?? specificIdentifiers.length === 0);
   if (typeof allIdentifiers !== 'boolean') throw new DeployError('allIdentifiers must be true or false');
   if (allIdentifiers && specificIdentifiers.length) throw new DeployError('allIdentifiers:true and specificIdentifiers together — pick one');

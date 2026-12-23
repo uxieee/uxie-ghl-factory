@@ -156,7 +156,7 @@ test('each list that is named changes alone; an empty list empties it, and only 
   for (const [args, want] of [
     [{ includeTags: ['new'] }, { includeTags: ['new'] }], [{ excludeTags: ['new'] }, { excludeTags: ['new'] }], [{ specificIdentifiers: ['+1234567890'] }, { specificIdentifiers: ['+1234567890'] }],
     [{ includeTags: [] }, { includeTags: [] }], [{ excludeTags: [] }, { excludeTags: [] }], [{ includeTagsOperator: 'AND' }, { includeTagsOperator: 'AND' }],
-    [{ specificIdentifiers: [] }, { specificIdentifiers: [], allIdentifiers: true }], [{ allIdentifiers: true }, { specificIdentifiers: [], allIdentifiers: true }],
+    [{ allIdentifiers: true }, { specificIdentifiers: [], allIdentifiers: true }], [{ allIdentifiers: true, specificIdentifiers: [] }, { specificIdentifiers: [], allIdentifiers: true }],
   ]) {
     const gw = replacing(); const r = await change({ enabled: false, ...args }, gw);
     assert.equal(r.ok, true, JSON.stringify(args)); assert.deepEqual(without(gw.row()), without({ ...LIVE(), ...want }), JSON.stringify(args));
@@ -202,4 +202,18 @@ test('kept lists count for the collision check, and a row without a list or with
   const { excludeTags, allIdentifiers, ...bare } = LIVE(); const gw = replacing({ rows: [bare] });
   const { preview } = await change({ enabled: true }, gw, false);
   assert.deepEqual(preview.changed, ['enabled']); assert.deepEqual(preview.body.excludeTags, []); assert.equal('allIdentifiers' in preview.body, false); assert.equal('becomesEmpty' in preview, false);
+});
+
+test('specificIdentifiers: [] alone is refused: it would open every number, and the text gives the two correct calls', () => {
+  for (const enabled of [true, false]) for (const channel of ['SMS', 'WhatsApp', 'IG', 'FB', 'Live_Chat', 'TIKTOK']) {
+    assert.throws(() => compileDeploymentIntent({ agentId: 'ME', channel, enabled, specificIdentifiers: [] }),
+      (e) => e.code === 'VALIDATION_FAILED' && /every number/.test(e.message) && /allIdentifiers:true/.test(e.message) && /enabled:false/.test(e.message), `${channel} ${enabled}`);
+  }
+  assert.throws(() => compileDeploymentIntent({ agentId: 'ME', channel: 'SMS', enabled: true, allIdentifiers: false, specificIdentifiers: [] }), /needs at least one specificIdentifier/);
+});
+
+test('specificIdentifiers: [] is accepted with allIdentifiers:true, and on a channel that has no list of numbers', () => {
+  const wanted = compileDeploymentIntent({ agentId: 'ME', channel: 'SMS', enabled: true, allIdentifiers: true, specificIdentifiers: [] });
+  assert.equal(wanted.row.allIdentifiers, true); assert.deepEqual(wanted.row.specificIdentifiers, []);
+  for (const o of [{ channel: 'Email' }, { channel: 'WebChat' }, { channel: 'SMS', providerId: 'prov1' }]) assert.equal(compileDeploymentIntent({ agentId: 'ME', enabled: true, specificIdentifiers: [], ...o }).row.allIdentifiers, true);
 });

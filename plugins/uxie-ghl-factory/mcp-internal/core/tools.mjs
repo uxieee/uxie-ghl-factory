@@ -3375,8 +3375,9 @@ export const TOOLS = [
       + 'channel whose tag audience overlaps; GHL answers 409 naming the row) before confirming. Two bots share a channel '
       + 'only with disjoint tag scopes: one includes a tag, the other includes a different tag or EXCLUDES it (use OR for '
       + 'several excludes). channel: ' + CHANNELS.join(' | ') + ' (WebChat = the Chat widget card). Email and WebChat, and any '
-      + 'marketplace providerId (SMS or Email providers only), are always "all" identifiers. The whole intent is sent every '
-      + 'time: enabled is required; omitted tag lists mean none. Refuses an ambiguous target (two rows for the agent), a tag '
+      + 'marketplace providerId (SMS or Email providers only), are always "all" identifiers. enabled is required. On a '
+      + 'row that exists, what you do not name stays as it is stored (data.preview.kept), and an empty tag list that you send empties that list. '
+      + 'allIdentifiers:true ends the list of numbers; specificIdentifiers: [] alone is refused. data.preview.becomesEmpty shows the old content. Refuses an ambiguous target (two rows for the agent), a tag '
       + 'in both lists, and identifiers a channel cannot hold. There is no delete: a row is turned off with enabled:false. '
       + 'Does not create the channel\'s connection (numbers, pages, widgets) and does not prove a bot answers. '
       + 'Previews by default (one read, no write); confirm:true writes.'),

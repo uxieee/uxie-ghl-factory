@@ -21,6 +21,13 @@ test('set_agent_deployment: switching a row on keeps the excluded people, and th
   assert.equal(r.ok, true, JSON.stringify(r).slice(0, 500)); assert.deepEqual(row, { ...before, enabled: true });
 });
 
+test('set_agent_deployment: an empty list of numbers alone is refused before any call, in the preview and with confirm', async () => {
+  for (const confirm of [false, true]) {
+    let calls = 0; const r = await run('set_agent_deployment', { agentId: 'ME', channel: 'SMS', enabled: true, specificIdentifiers: [], confirm }, async () => { calls += 1; return answer([]); });
+    assert.equal(r.ok, false); assert.equal(calls, 0); assert.match(JSON.stringify(r), /every number.*allIdentifiers:true.*enabled:false/);
+  }
+});
+
 test('edit_workflow updateSettings: a new sender number keeps the sender name, the e-mail and the time window', async () => {
   let doc = { _id: 'WID', id: 'WID', name: 'Flow', status: 'draft', version: 3, timezone: 'account', window: { condition: 'when', start: '07:00', end: '20:00', days: [0, 6] },
     senderAddress: { from_name: 'Sam', from_email: 'sam@example.com', from_number: '+15551234567' }, workflowData: { templates: [{ id: 's1', type: 'add_contact_tag', name: 'Tag', order: 0, attributes: { type: 'add_contact_tag', tags: ['a'] } }] } };
