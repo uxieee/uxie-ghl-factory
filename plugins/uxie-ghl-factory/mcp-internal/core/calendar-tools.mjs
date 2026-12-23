@@ -5,26 +5,25 @@
 // restored. Same seam pattern as course-tools.mjs: tools.mjs spreads makeCalendarTools; handlers read deps.makeGw at
 // call time.
 import { z } from 'zod';
-import { ok, fail, fromHttp } from './errors.mjs';
+import { CODES, ok, fail, fromHttp } from './errors.mjs';
 import { isSafeId } from './course-tools.mjs';
+import { hoursToSend, sameHours } from './calendar-hours.mjs';
 
 const SERVICES = 'https://services.leadconnectorhq.com';
 const BACKEND = 'https://backend.leadconnectorhq.com';
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 // Keys the calendar update DTO refuses with 422 "property <key> should not exist" when a body echoes the GET
-// (measured live 2026-11-09, plus the same refusal reported for the other stored-only keys). `openHours` as read back
-// also fails validation (its read shape is not its write shape), so it is never echoed either.
+// (measured live 2026-11-09, plus the same refusal reported for the other stored-only keys).
 export const CALENDAR_REFUSED_KEYS = Object.freeze([
   'id', 'locationId', 'deleted', 'createdBy', 'formSubmitRedirectUrl', 'isSystemGenerated', 'lastUpdatedBy', 'order',
   'productId', 'priceId', 'providerId', 'version', 'notificationStatus', 'createdAt', 'updatedAt', 'dateAdded', 'dateUpdated',
 ]);
 
-// Fields the replace rule governs: a partial PUT has reset openHours to {} (measured 2026-09-07, corroborated on a second
-// account). No write shape for openHours or availabilities is proven, so the tool never re-sends them; it reads them
-// before and after every write and names any that moved.
-const REPLACE_GUARDED = ['openHours', 'availabilities', 'slotDuration', 'slotDurationUnit', 'slotInterval', 'slotIntervalUnit'];
-const ACK_GUARDED = ['openHours', 'availabilities'];
+// What is compared before and after each save. A save keeps what it does not name, but it empties openHours (live 2026-12-23), so the
+// stored hours go along: core/calendar-hours.mjs. Nobody has seen a save on a calendar with availabilities (dates with hours of their
+// own), and no body that carries them is proven: those need acceptReplaceRisk.
+const COMPARED = ['openHours', 'availabilities', 'slotDuration', 'slotDurationUnit', 'slotInterval', 'slotIntervalUnit'];
 
 // Typed keys: the 15 set+restore keys (every key here but slug and calendarType) were each set to a test value with the
 // partial body, read back on a separate GET, restored and read back again on 2026-11-09 (a TEST collective calendar); slug
@@ -55,7 +54,7 @@ export const CALENDAR_PATCH_SHAPE = {
 };
 export const CALENDAR_PATCH_KEYS = Object.freeze(Object.keys(CALENDAR_PATCH_SHAPE));
 
-const NORMALISED_KEYS = ['id', 'name', 'calendarType', 'isActive', 'groupId', 'eventType', ...CALENDAR_PATCH_KEYS, ...REPLACE_GUARDED];
+const NORMALISED_KEYS = ['id', 'name', 'calendarType', 'isActive', 'groupId', 'eventType', ...CALENDAR_PATCH_KEYS, ...COMPARED];
 
 const isEmpty = (v) => v === undefined || v === null || v === ''
   || (Array.isArray(v) && v.length === 0) || (typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0);
@@ -72,22 +71,21 @@ export function normaliseCalendar(cal) {
   return out;
 }
 
+/** What a save can lose, because nobody has proven that it stays. needsAck: these need acceptReplaceRisk. */
 function replaceRisk(cal) {
-  const nonEmpty = REPLACE_GUARDED.filter((k) => !isEmpty(cal?.[k]));
-  const needsAck = ACK_GUARDED.filter((k) => !isEmpty(cal?.[k]));
+  const needsAck = [...(hoursToSend(cal?.openHours).rows === null ? ['openHours'] : []), ...(isEmpty(cal?.availabilities) ? [] : ['availabilities'])];
   return {
-    nonEmpty,
     needsAck,
-    warning: nonEmpty.length
-      ? `The calendar PUT replaces the fields it governs: a partial body has reset openHours to empty before. Stored and not re-sent: ${nonEmpty.join(', ')}. The tool reads them after the write and names any that moved.`
-      : 'No replace-guarded field is stored on this calendar.',
+    warning: needsAck.length
+      ? `Nobody has proven that a save keeps ${needsAck.join(' and ')}${needsAck.includes('openHours') ? ' (the opening hours stand in a form that nobody has seen)' : ''}. The tool reads them after the save and names each one that moved.`
+      : 'A save keeps the fields that it does not name. It would empty the opening hours, so the tool sends the stored ones along.',
   };
 }
 
-/** The partial PUT body: the changed keys, plus the stored team members when there are any. Throws on any other key. */
+/** The partial PUT body: the changed keys, plus the stored team members and opening hours when there are any. Throws on any other key. */
 export function buildCalendarBody(stored, patch) {
   const keys = Object.keys(patch ?? {});
-  const refused = keys.filter((k) => CALENDAR_REFUSED_KEYS.includes(k) || REPLACE_GUARDED.includes(k) && !CALENDAR_PATCH_KEYS.includes(k));
+  const refused = keys.filter((k) => CALENDAR_REFUSED_KEYS.includes(k) || COMPARED.includes(k) && !CALENDAR_PATCH_KEYS.includes(k));
   if (refused.length) throw new Error(`update_calendar: these keys are not sent (refused by the server or no proven write shape): ${refused.join(', ')}`);
   const unknown = keys.filter((k) => !CALENDAR_PATCH_KEYS.includes(k));
   if (unknown.length) throw new Error(`update_calendar: keys outside the typed patch: ${unknown.join(', ')}. Writable: ${CALENDAR_PATCH_KEYS.join(', ')}`);
@@ -96,6 +94,7 @@ export function buildCalendarBody(stored, patch) {
   // A collective calendar refuses a body without its team ("isPrimary" required); an empty team array is refused 422
   // ("must contain at least 1 elements"), so the stored team goes along only when there is one.
   if (Array.isArray(stored?.teamMembers) && stored.teamMembers.length) body.teamMembers = stored.teamMembers;
+  const { rows } = hoursToSend(stored?.openHours); if (rows?.length) body.openHours = rows;
   return { body, changed };
 }
 
@@ -133,7 +132,7 @@ export function makeCalendarTools(deps) {
         'get_calendar',
         'Read one calendar (GET /calendars/{id}, services host), normalised: its settings, slot fields, openHours, availabilities '
           + 'and team members, with stored-only keys dropped. Also returns writableKeys (what update_calendar accepts) and replaceRisk '
-          + '(stored fields a partial PUT may reset). Reads only.',
+          + '(stored fields that nobody has proven to stay after a save). Reads only.',
       ),
       inputSchema: schema({ locationId: z.string(), calendarId: z.string().regex(SAFE_ID) }),
       capabilities: [{ method: 'GET', path: '/calendars/{calendarId}', origin: SERVICES }],
@@ -149,11 +148,8 @@ export function makeCalendarTools(deps) {
       name: 'update_calendar',
       description: describe(
         'update_calendar',
-        'Change named settings on one calendar. Reads it, then sends only the changed keys plus the stored team members '
-          + '(PUT /calendars/{id}, services host); never echoes the whole GET (stored-only keys are refused 422). Preview (confirm false) '
-          + 'makes one read, no write. The PUT replaces the fields it governs: when openHours or availabilities are stored, a confirmed '
-          + 'call needs acceptReplaceRisk true; they are never re-sent (no proven write shape). Reads back on a separate GET and returns '
-          + 'before, sent, after and applied for each key, plus any replace-guarded field that moved.',
+        // The text that a client sees stands in tool-descriptions.json.
+        'Change named settings on one calendar, and keep its opening hours.',
       ),
       inputSchema: schema({
         locationId: z.string(),
@@ -178,10 +174,10 @@ export function makeCalendarTools(deps) {
         if (!changed.length) return ok({ outcome: 'no-change', calendarId: args.calendarId, note: 'every patched key already holds that value; nothing was sent' });
         if (!args.confirm) {
           return ok({ preview: true, calendarId: args.calendarId, changed, body, replaceRisk: risk,
-            note: 'Preview only: one read, no write. Confirm to send this body and read the calendar back on a separate request.' });
+            note: `Preview only: one read, no write. Confirm to send this body and read the calendar back on a separate request.${body.openHours ? ' The stored opening hours go along, because HighLevel empties them otherwise.' : ''}` });
         }
         if (risk.needsAck.length && args.acceptReplaceRisk !== true) {
-          throw new Error(`update_calendar: ${risk.needsAck.join(' and ')} stored on this calendar and the PUT may reset them; they are not re-sent. Pass acceptReplaceRisk:true to write anyway (the read-back names any that moved). Nothing was sent.`);
+          throw new Error(`update_calendar: this calendar holds ${risk.needsAck.join(' and ')}, and nobody has proven that a save keeps them. Nothing was sent. Pass acceptReplaceRisk:true to save anyway: the tool names each one that moved, with the old content.`);
         }
         const put = await gw.call('PUT', `/calendars/${args.calendarId}`, body);
         if (!put.ok) return { ...fromHttp(put.status, put.json), httpStatus: put.status, sent: Object.keys(body) };
@@ -189,7 +185,12 @@ export function makeCalendarTools(deps) {
         if (readError) return { ...readError, note: 'the PUT answered 2xx but the read-back failed; the change is unverified' };
         const changes = Object.fromEntries(changed.map((k) => [k, { before: before[k] ?? null, sent: body[k], after: after[k] ?? null, applied: same(after[k], body[k]) }]));
         const appliedCount = changed.filter((k) => changes[k].applied).length;
-        const guardedFieldsChanged = REPLACE_GUARDED.filter((k) => !changed.includes(k) && !same(before[k], after[k]));
+        const guardedFieldsChanged = COMPARED.filter((k) => !changed.includes(k) && !(k === 'openHours' ? sameHours(before[k], after[k]) : same(before[k], after[k])));
+        if (body.openHours && guardedFieldsChanged.includes('openHours')) {
+          return { ...fail(CODES.ENGINE_ABORT, 'the change is stored, but the opening hours of the calendar are not the ones that were sent along.',
+            `Do not send this update again. It can also be the work of another person at the same moment: ask the user. To put the old hours back: raw_request PUT /calendars/{calendarId}, host "ai", body {"openHours": <data.openHoursBefore>}.`),
+          data: { calendarId: args.calendarId, changes, openHoursBefore: body.openHours, openHoursNow: after.openHours ?? null, guardedFieldsChanged } };
+        }
         return ok({
           outcome: appliedCount === changed.length ? 'applied' : appliedCount ? 'partial' : 'not-applied',
           calendarId: args.calendarId,
@@ -197,7 +198,7 @@ export function makeCalendarTools(deps) {
           guardedFieldsChanged,
           ...(guardedFieldsChanged.length ? {
             guardedBefore: Object.fromEntries(guardedFieldsChanged.map((k) => [k, before[k] ?? null])),
-            warning: `The PUT changed fields it was not sent: ${guardedFieldsChanged.join(', ')}. guardedBefore holds the prior values; restoring openHours or availabilities has no proven write shape here, so do it in the app or by a proven schedule route.`,
+            warning: `The save changed fields that it did not name: ${guardedFieldsChanged.join(', ')}. guardedBefore holds the old content. Put it back in HighLevel when no tool takes it.`,
           } : {}),
           readBack: 'calendar read on a separate GET after the PUT',
         });

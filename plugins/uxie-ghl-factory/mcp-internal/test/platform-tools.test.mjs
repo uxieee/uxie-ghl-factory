@@ -24,6 +24,7 @@ function fake({ lagReads = 0, applyPut = true, loc = null, extraChange = null } 
       if (m && opts?.base && method === 'DELETE') { store.folders = store.folders.filter((r) => r.id !== m[2]); return { ok: true, status: 200, json: { succeded: true } }; }
       if (m) {
         const rows = store[m[1]];
+        if (method === 'GET' && m[2]) return { ok: true, status: 200, json: { [m[1].slice(0, -1)]: { ...rows.find((r) => r.id === m[2]) } } };
         if (method === 'GET') { const shown = pendingLag-- > 0 ? rows.filter((r) => !r.fresh) : rows; return { ok: true, status: 200, json: { [m[1]]: shown.map((r) => ({ ...r })) } }; }
         if (method === 'POST') { const r = { id: `${m[1][0]}${rows.length + 1}`, ...body, fresh: true }; rows.push(r); pendingLag = lagReads; return { ok: true, status: 201, json: { [m[1].slice(0, -1)]: r } }; }
         if (method === 'PUT') { if (applyPut) Object.assign(rows.find((r) => r.id === m[2]), body); return { ok: true, status: 200, json: { succeded: true } }; }

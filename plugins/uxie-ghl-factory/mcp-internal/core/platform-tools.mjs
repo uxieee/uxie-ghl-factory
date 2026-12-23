@@ -8,8 +8,9 @@
 // create is permanent), any location key other than facebookUrl (timezone, business info, consent/compliance and
 // messaging, settings, reseller: each needs its own set-restore record first), user writes (bl-1428), agency objects.
 import { z } from 'zod';
-import { ok, fail, fromHttp, CODES, scrubSecrets } from './errors.mjs';
+import { ok, fail, fromHttp, CODES } from './errors.mjs';
 import { readBack } from './read-back.mjs';
+import { updateAnswer, updateWhole } from './update-whole.mjs';
 
 const SERVICES = 'https://services.leadconnectorhq.com';
 const BACKEND = 'https://backend.leadconnectorhq.com';
@@ -18,6 +19,7 @@ const idOf = (r) => r?.id ?? r?._id;
 // delete/update read lag (corpus 40-rules/delete-read-lag): re-read up to 3 times, 5 s apart; never re-send the write
 const READS = 3;
 const LAG_MS = 5000;
+const LAG_WAITS = Array.from({ length: READS }, (_, n) => (n ? LAG_MS : 0));
 
 function checkIds(args, ...names) {
   if (!SAFE_ID.test(String(args.locationId ?? ''))) return fail(CODES.VALIDATION_FAILED, 'locationId must be a plain id', 'Pass the sub-account id.');
@@ -42,7 +44,7 @@ export function proveTarget(rows, id, expectedName, nameOf = (r) => r?.name) {
 export async function settle(read, done, sleep) {
   const r = await readBack({
     read, saved: (v) => !v.error && done(v.rows), stop: ({ value, error }) => error !== null || Boolean(value?.error),
-    delays: Array.from({ length: READS }, (_, n) => (n ? LAG_MS : 0)), sleep,
+    delays: LAG_WAITS, sleep,
   });
   if (r.error) throw r.error;
   return { ...r.value, reads: r.reads, ...(r.value?.error ? {} : { settled: r.answer === 'saved' }) };
@@ -72,20 +74,14 @@ export function unexpectedLocationChanges(pre, post) {
 }
 
 // the three kinds share one shape: /locations/{loc}/{kind}[/{id}] on services
-// `whole`: HighLevel replaces these keys together. A PUT with the new name alone emptied the value of a custom value (live 2026-12-23)
-// and the placeholder of a custom field (live 2026-09-08), each time with 200.
+// `route`: the row of core/route-saves.mjs for an update; core/update-whole.mjs does the rest. `next`: the read to do when an update stays unclear.
+// `inList`: the row of the list is the whole object. The row of a custom field is not: it has no description.
+const readRaw = (kind) => (loc) => ({ tool: 'raw_request', args: { locationId: loc, method: 'GET', path: `/locations/${loc}/${kind}` } });
 const KINDS = {
-  field: { path: 'customFields', one: 'customField', label: 'custom field', whole: ['name', 'placeholder'],
-    // Live 2026-12-23: a new name keeps the options of a dropdown, a checkbox and a radio field, but not the allowed types of a file field.
-    // For a list of text boxes HighLevel answers 400.
-    fixed: { FILE_UPLOAD: 'a new name would delete its list of allowed file types', TEXTBOX_LIST: 'HighLevel refuses a new name for a list of text boxes on this route' } },
-  value: { path: 'customValues', one: 'customValue', label: 'custom value', whole: ['name', 'value'] },
-  tag: { path: 'tags', one: 'tag', label: 'tag' },
+  field: { path: 'customFields', one: 'customField', label: 'custom field', route: 'PUT /locations/{loc}/customFields/{id}', next: (loc) => ({ tool: 'list_account_entities', args: { locationId: loc } }) },
+  value: { path: 'customValues', one: 'customValue', label: 'custom value', route: 'PUT /locations/{loc}/customValues/{id}', inList: true, next: readRaw('customValues') },
+  tag: { path: 'tags', one: 'tag', label: 'tag', route: 'PUT /locations/{loc}/tags/{id}', inList: true, next: readRaw('tags') },
 };
-
-// What a PUT changed besides the keys that were sent. Times move with each write. A merge key does not: it keeps the first name.
-const FOLLOWS = /^(date_?updated|updated_?(at|by)|last_?updated.*)$/i;
-export const changedBesides = (before, after, sent) => Object.keys(before ?? {}).filter((k) => !Object.hasOwn(sent, k) && !FOLLOWS.test(k) && stable(before[k]) !== stable(after?.[k]));
 
 export function makePlatformTools(deps) {
   const { describe, schema, guard } = deps;
@@ -107,7 +103,7 @@ export function makePlatformTools(deps) {
     const K = KINDS[kind];
     const bad = checkIds(args, 'id'); if (bad) return bad;
     const gw = svc(args, h); const loc = args.locationId; const sleep = sleepOf(h);
-    const list = await listKind(gw, loc, kind); if (list.error) return list.error;
+    const list = await listKind(gw, loc, kind), readAt = Date.now(); if (list.error) return list.error;
     if (args.action === 'create') {
       const nb = needName(args.name, 'name'); if (nb) return nb;
       const name = normalize(args.name);
@@ -136,23 +132,8 @@ export function makePlatformTools(deps) {
       if (!Object.keys(set).length) return fail(CODES.VALIDATION_FAILED, 'nothing to change', 'Pass name (and value for a custom value).');
       if (set.name !== undefined && set.name !== args.expectedName && list.rows.some((r) => r?.name === set.name)) return fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${set.name}' already exists`, 'Pick another name. Nothing was written.');
       const row = list.rows.find((r) => idOf(r) === args.id);
-      const fixed = K.fixed?.[row.dataType];
-      if (fixed) return fail(CODES.VALIDATION_FAILED, `this ${K.label} was not renamed: ${fixed}. Nothing was written.`, 'Give it the new name in HighLevel: Settings, Custom Fields.');
-      const kept = (K.whole ?? []).filter((k) => set[k] === undefined && typeof row[k] === 'string');
-      const body = { ...Object.fromEntries(kept.map((k) => [k, row[k]])), ...set };
-      const pv = { action: 'update', id: args.id, from: scrubSecrets(Object.fromEntries(Object.keys(set).map((k) => [k, row[k]]))), to: set, ...(kept.length ? { kept } : {}) };
-      if (args.confirm !== true) return preview(`${K.label} update`, pv);
-      const put = await gw.call('PUT', `/locations/${loc}/${K.path}/${args.id}`, body);
-      if (!put.ok) return fromHttp(put.status, put.json);
-      const back = await settle(() => listKind(gw, loc, kind), (rows) => { const now = rows.find((r) => idOf(r) === args.id); return !!now && Object.entries(body).every(([k, v]) => now[k] === v); }, sleep);
-      if (back.error) return back.error;
-      if (!back.settled) return failWith(fail(CODES.ENGINE_ABORT, `the update answered ${put.status} but the list does not show it after ${back.reads} reads (accepted is not applied).`, 'Read the row again before retrying.'), { id: args.id, set });
-      const besides = changedBesides(row, back.rows.find((r) => idOf(r) === args.id), body);
-      if (besides.length) {
-        return failWith(fail(CODES.ENGINE_ABORT, `the change is stored, but HighLevel changed more of this ${K.label}: ${besides.join(', ')}.`,
-          'data.before holds what stood there. Put it back in HighLevel, and do not send this update again.'), { id: args.id, applied: set, before: scrubSecrets(Object.fromEntries(besides.map((k) => [k, row[k]]))) });
-      }
-      return ok({ action: 'update', id: args.id, applied: set, readBacks: back.reads });
+      const result = await updateWhole({ gw, route: K.route, params: { loc, id: args.id }, change: set, ...(K.inList ? { before: row, readAt } : {}), confirm: args.confirm === true, delays: LAG_WAITS, sleep });
+      return updateAnswer(result, { what: `the ${K.label}`, next: K.next(loc), data: { action: 'update', id: args.id } });
     }
     if (args.action !== 'delete') return fail(CODES.VALIDATION_FAILED, 'action must be create, update or delete', 'Pick one.');
     const pv = { action: 'delete', id: args.id, name: args.expectedName };
@@ -172,6 +153,7 @@ export function makePlatformTools(deps) {
   const crud = (kind) => [
     { method: 'GET', path: `/locations/{loc}/${KINDS[kind].path}`, origin: SERVICES },
     { method: 'POST', path: `/locations/{loc}/${KINDS[kind].path}`, origin: SERVICES },
+    ...(KINDS[kind].inList ? [] : [{ method: 'GET', path: `/locations/{loc}/${KINDS[kind].path}/{id}`, origin: SERVICES }]),
     { method: 'PUT', path: `/locations/{loc}/${KINDS[kind].path}/{id}`, origin: SERVICES },
     { method: 'DELETE', path: `/locations/{loc}/${KINDS[kind].path}/{id}`, origin: SERVICES },
   ];
