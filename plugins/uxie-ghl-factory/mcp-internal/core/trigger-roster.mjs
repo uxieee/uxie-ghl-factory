@@ -1,0 +1,98 @@
+// The triggers of an account, from each workflow's own list.
+//
+// HighLevel's search index misses triggers: a draft that holds one is not found (bl-1515), and switched-off triggers are not in the
+// steps although their workflows are counted (bl-1496). "No workflow uses this trigger" is an answer that people act on. So for triggers
+// the list of every workflow is read too, and both are joined.
+//
+// One read for each workflow: at most MOST_WORKFLOWS of them, a few at once. What was not read is always told: `complete` is true only
+// when the workflow list was read to its own count and every trigger list answered with a list.
+
+export const MOST_WORKFLOWS = 200;
+const AT_ONCE = 5;
+const PAGE = 100;
+
+const enc = encodeURIComponent;
+const listIn = (json) => [json, json?.triggers, json?.data].find(Array.isArray) ?? null;
+const outcome = async (run) => { try { return await run(); } catch (e) { return { ok: false, status: null, thrown: String(e?.message ?? e) }; } };
+const reason = (r) => r.thrown ?? `HTTP ${r.status}`;
+
+/** The workflows of the account, by the builder's own list. Without the two include keys it leaves whole workflows out. */
+async function readWorkflows(gw, account, most) {
+  const found = new Map();
+  let count = null;
+  while (found.size < most) {
+    const query = new URLSearchParams({ type: 'workflow', limit: String(PAGE), offset: String(found.size), sortBy: 'name', sortOrder: 'asc', includeCustomObjects: 'true', includeObjectiveBuilder: 'true' });
+    const r = await outcome(() => gw.call('GET', `/workflow/${enc(account)}/list?${query}`));
+    const rows = r.ok ? r.json?.rows : null;
+    if (!Array.isArray(rows)) return { rows: [...found.values()], count, stopped: r.ok ? 'an answer without a list' : reason(r) };
+    if (typeof r.json.count === 'number') count = r.json.count;
+    const before = found.size;
+    for (const w of rows) { const id = w.id ?? w._id; if (id) found.set(id, { id, name: w.name ?? null, status: w.status ?? null, folderId: w.parentId ?? null }); }
+    if (found.size === before || (count !== null && found.size >= count)) break;
+  }
+  return { rows: [...found.values()], count, stopped: null };
+}
+
+/**
+ * Every trigger of these types, from the lists of the workflows themselves.
+ * Returns {complete, workflows: how many the account has (null when HighLevel does not say), read, notRead: how many were not read (null
+ * when unknown), failed: [{id, name, why}], stopped: why the workflow list ended early, triggers: [{id, type, name, active, conditions, workflow}]}.
+ */
+export async function readTriggerRoster({ gw, account, types, most = MOST_WORKFLOWS }) {
+  const list = await readWorkflows(gw, account, most);
+  const wanted = new Set(types);
+  const flows = list.rows.slice(0, most);
+  const triggers = new Map(flows.map((w) => [w.id, []]));
+  const failed = [];
+  const todo = [...flows];
+  await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+    for (let w = todo.shift(); w; w = todo.shift()) {
+      const { id, name } = w;
+      const r = await outcome(() => gw.call('GET', `/workflow/${enc(account)}/trigger?${new URLSearchParams({ workflowId: id })}`));
+      const rows = r.ok ? listIn(r.json) : null;
+      if (!rows) { failed.push({ id, name, why: r.ok ? 'an answer with no list' : reason(r) }); continue; }
+      triggers.set(id, rows.filter((t) => t?.deleted !== true && wanted.has(t?.type))
+        .map((t) => ({ id: t.id ?? t._id ?? null, type: t.type, name: t.name ?? null, active: t.active ?? null, conditions: t.conditions ?? [], workflow: w })));
+    }
+  }));
+  const read = flows.length - failed.length;
+  const notRead = list.count === null ? null : Math.max(list.count - read, failed.length);
+  return { complete: notRead === 0, workflows: list.count, read, notRead, failed, stopped: list.stopped, triggers: [...triggers.values()].flat() };
+}
+
+/** What a short roster leaves open, in words; null for a complete one. */
+export function rosterWarning({ complete, workflows, read, notRead, failed, stopped }) {
+  if (complete) return null;
+  const how = notRead === null ? `The triggers of ${read} workflows were read, and HighLevel does not say how many there are`
+    : `The triggers of ${notRead} of ${workflows} workflows were not read`;
+  const named = failed.slice(0, 10).map((f) => `'${f.name ?? f.id}' (${f.id}): ${f.why}`).join('; ');
+  return `${how}${stopped ? `; the list of workflows stopped early (${stopped})` : ''}${named ? `. Not readable: ${named}${failed.length > 10 ? `, and ${failed.length - 10} more` : ''}` : ''}. `
+    + 'So "no workflow uses it" is not proven. Call again, or read those workflows with export_workflow.';
+}
+
+/**
+ * The rows of the search index and the roster, each workflow or trigger once. `source` says who has it: 'search index', 'trigger list' or
+ * 'both'. `indexed`: the rows of the tool, {id, …} for workflows and {workflowId, stepId, …} for steps.
+ */
+export function joinRoster({ returns, indexed, roster }) {
+  const rows = new Map();
+  if (returns === 'steps') {
+    const key = (workflowId, stepId) => `${workflowId}::${stepId}`;
+    for (const r of indexed) rows.set(r.workflowId == null || r.stepId == null ? r : key(r.workflowId, r.stepId), { ...r, source: 'search index' });   // a row without ids stands for itself
+    for (const t of roster.triggers) {
+      const k = key(t.workflow.id, t.id), old = rows.get(k);
+      rows.set(k, old ? { ...old, active: t.active, source: 'both' }
+        : { workflowId: t.workflow.id, stepId: t.id, type: t.type, docType: 'trigger', name: t.name, attributes: { conditions: t.conditions }, active: t.active, source: 'trigger list' });
+    }
+    return [...rows.values()];
+  }
+  for (const w of indexed) rows.set(w.id ?? w, { ...w, source: 'search index' });
+  for (const t of roster.triggers) {
+    const { id, name, status, folderId } = t.workflow;
+    const row = rows.get(id) ?? { id, name, status, paused: null, folderId, source: 'trigger list' };
+    if (row.source === 'search index') row.source = 'both';
+    (row.triggers ??= []).push({ id: t.id, name: t.name, type: t.type, active: t.active, conditions: t.conditions });      // as the trigger-overlap check takes them
+    rows.set(id, row);
+  }
+  return [...rows.values()];
+}
