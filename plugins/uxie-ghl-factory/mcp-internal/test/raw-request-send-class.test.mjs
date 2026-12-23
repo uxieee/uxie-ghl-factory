@@ -12,7 +12,7 @@ import { registerTools } from '../core/tools.mjs';
 import { TOOLS } from './helpers/tools.mjs';
 
 const raw = () => TOOLS.find((t) => t.name === 'raw_request');
-const L = 'loc_1';
+const L = 'Loc00000000000000001';
 const PATH = '/ai-employees/employees/agent_1';
 const ARM = { locationId: L, mode: 'auto-pilot' };
 
@@ -24,7 +24,7 @@ function fixture({ works = false } = {}) {
     call: async (method, path, body) => {
       calls.push({ method, path, body });
       if (!works) throw new Error('the gateway was called — nothing should have been sent');
-      return { ok: true, status: 200, json: { ok: true } };
+      return { ok: true, status: 200, json: { ok: true, locationId: L } };
     },
   };
   return { calls, deps: { state: { tokenFile: '/fixture/token.txt', allowedLocations: new Set([L]) }, makeGw: () => gw } };
@@ -119,7 +119,7 @@ test('REGISTERED dispatch: `acknowledge` is accepted by the schema, and the matc
     assert.equal(f.calls.length, 0);
     const sent = contractOf(await client.callTool({ name: 'raw_request', arguments: { ...base, confirm: true, acknowledge } }));
     assert.equal(sent.ok, true, JSON.stringify(sent));
-    assert.equal(f.calls.length, 1);
+    assert.deepEqual(f.calls.map((c) => c.method), ['GET', 'PUT'], 'whose agent is it, then the write');
   });
 });
 

@@ -17,9 +17,29 @@ commit bodies carry the detail.
 
 **New pages stay closed until you open them, and work needs fewer requests.** The assistant can prepare a page without visitors seeing it
 half done, it builds a small workflow with 8 requests to HighLevel instead of 35, and it starts again less often because of a small slip
-in a call. Every part was tested with recorded or made-up answers of HighLevel. None of it has run in a live account yet.
+in a call. In a folder that is bound to one client, it stops when
+something belongs to another client; the first entry names what it cannot see. Every part was tested with recorded or made-up answers of HighLevel. None of it has run in a live account yet.
 
 ### Changed
+- **A server that is bound to one client's account does not open or change the objects of another client** (bl-1578). One login reaches
+  every sub-account of an agency, and HighLevel opens a contact, a form or a workflow by its id alone: it does not ask which account you
+  mean. Until now only an account that a call named was checked.
+  - *What it protects.* When an answer of HighLevel belongs to another account, or a list holds one row of another account, the tool
+    shows nothing, writes nothing and stops. The id of another account of your login is refused in every argument, path, query and body.
+    The list of these ids stays in memory, and the refusals of this check name none. Some answers of HighLevel can still show the id of
+    another account: a user record, the list of snapshots, the text of an error. Pictures of a copied page and an old id that your own
+    object holds already can still be saved.
+  - *What it asks.* A write with `raw_request` to an object that no answer has shown yet reads it first. When nothing says whose it is,
+    the call is refused with the way on: ask the list of this account, and the same call goes through. `ownerUnknown: "checked"` is for
+    an object that no list shows, and counts for one call. In a replay of 156 recorded writes of real client work this question comes
+    about 15 times, and about 6 times when the list is asked after the first question. None of these writes was refused as foreign.
+  - *What it cannot see.* Some answers of HighLevel name no account. When a tool other than `raw_request` gets such an answer for the id
+    of a foreign object, it goes on. And an account that was made after the start of the server is not known by its id until you start
+    the server again.
+  - `auth_status` says under `otherAccounts` if the list of the other accounts is there. A server that is not bound works as before. To
+    work for another client, open the folder of that client, or bind this folder to it with `/uxie-ghl-factory:internal-connect`.
+- **`push_snapshot` refuses a snapshot from an account that it cannot read** when the push holds workflows: a published one arrives live in
+  the target account. `allowPublishedWorkflows: true` sends it.
 - **A new funnel page is hidden until you publish it** (bl-753, bl-1095, bl-1240, bl-1535). HighLevel opens the address of a new page at
   once, often with a second address that nobody asked for. `edit_funnel` now hides each page that it makes, with both addresses: a new
   or copied step, an imported or restored page, a store. To open a page, run `edit_funnel` with op `publish-page`;

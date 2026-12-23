@@ -324,7 +324,7 @@ test('push_snapshot REFUSES on a registration with no bound locations', async ()
 });
 
 test('push_snapshot to bound targets goes through, and its stand-down plan says to wait until each workflow is seen', async () => {
-  const { r, gw } = await run('push_snapshot', { snapshotId: 's1', assets: { workflow: ['wf1'] }, targetLocationIds: ['TGT'], confirm: true }, PUSH_ROUTES, { allowed: ['LOC', 'TGT'] });
+  const { r, gw } = await run('push_snapshot', { snapshotId: 's1', assets: { workflow: ['wf1'] }, targetLocationIds: ['TGT'], confirm: true }, PUSH_ROUTES, { allowed: ['LOC', 'TGT', 'SRC'] });
   assert.equal(r.ok, true, JSON.stringify(r));
   assert.equal(gw.calls.filter((c) => c.method === 'POST').length, 1);
   assert.match(r.data.standDown.howToFind, /until you see each named workflow/);

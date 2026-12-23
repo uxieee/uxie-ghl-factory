@@ -121,7 +121,7 @@ test('the account never comes from a cursor: a hand-made cursor cannot switch it
   const sum = (v) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16);
   const [mine, other] = ['A'.repeat(20), 'B'.repeat(20)]; const calls = [];
   const server = new McpServer({ name: 'test-server', version: '0.0.0' });
-  registerTools(server, { state: { allowedLocations: new Set([mine]) }, makeGw: ({ loc }) => { calls.push(loc); return { rail: 'jwt', call: async () => ({ ok: true, json: {} }) }; }, listWorkflowsComplete: async ({ input }) => { calls.push(input.locationId); return walk(many); } });
+  registerTools(server, { state: { allowedLocations: new Set([mine]) }, makeGw: ({ loc }) => ({ rail: 'jwt', call: async (_, path) => { calls.push(loc); return { ok: true, json: {}, path }; } }), listWorkflowsComplete: async ({ input }) => { calls.push(input.locationId); return walk(many); } });
   const client = new Client({ name: 'test-client', version: '0.0.0' }); const [x, y] = InMemoryTransport.createLinkedPair();
   await server.connect(y); await client.connect(x);
   const ask = async (args) => { const { isError, content } = await client.callTool({ name: 'list_workflows', arguments: args }); return isError ? { code: 'SDK', detail: content[0].text } : JSON.parse(content[0].text); };

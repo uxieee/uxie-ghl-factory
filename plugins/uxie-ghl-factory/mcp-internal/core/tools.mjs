@@ -15,6 +15,7 @@ import { openNested, unknownKeys, unknownKeysText } from './strict-args.mjs';
 import { opArgsRefusal, editArgsRefusal } from './funnel-op-args.mjs';
 import { authStatus, DEFAULT_TOKEN_FILE, readCredentials } from './auth.mjs';
 import { checkLocationBinding, refuseForeignTargets } from './location-binding.mjs';
+import { guardCall } from './foreign-accounts.mjs';
 import { outwardStepsOf, digestOf } from './publish-confirmation.mjs';
 import { neverStoreTheMark, refuseMark, refuseMarkOf, refuseNewMark } from './never-store-the-mark.mjs';
 import { CONTENT_KEYS, fitPageFile, isUnchangedPageFile, pageFileOf, readContentFile } from './page-file.mjs';
@@ -3107,6 +3108,7 @@ async function setConvaiOutbound(args, deps) {
 
 // For the net under raw_request: a POST that the catalogue knows as a read stores nothing.
 export const isCataloguedRead = (method, path) => { const row = matchCatalogRow(endpoints(), method, path); return Boolean(row) && endpointKind(row) === 'read'; };
+const cataloguedPath = (method, path) => matchCatalogRow(endpoints(), method, path)?.path ?? null;
 
 export const TOOLS = [
   {
@@ -10648,6 +10650,8 @@ export const TOOLS = [
       // A send-class write (core/send-class.mjs) needs this set to the ackToken its preview handed out
       // for this exact request, as well as confirm:true. Ignored on every other call.
       acknowledge: z.string().optional(),
+      // A bound server refuses a write to an object whose account nothing names (core/foreign-accounts.mjs). The refusal says what to look at first.
+      ownerUnknown: z.literal('checked').optional().describe('only after a refusal that asks for it, and for that one call: you know from elsewhere that the object is of this account'),
     }),
     capabilities: [],
     handler: async (args, deps) => guard(async () => {
@@ -10700,7 +10704,7 @@ export const TOOLS = [
         return fail(
           CODES.VALIDATION_FAILED,
           `raw_request path is non-canonical: ${nonCanonical}. Nothing was sent.`,
-          'Pass the path exactly as the request should hit it: no `.`/`..` segments (raw or %2e-encoded), no backslash, no tab/CR/LF.',
+          'Pass the path exactly as the request should hit it: no `.`/`..` segments (raw or %2e-encoded), no backslash, no tab/CR/LF, no # (write %23).',
         );
       }
 
@@ -12446,7 +12450,7 @@ export const TOOLS = [
   {
     name: 'push_snapshot',
     description: `${describe('push_snapshot', 'Load a snapshot into sub-accounts — risk: destructive')}. `
-      + 'Preview by default; confirm:true writes. THE MOST DANGEROUS CALL HERE — it writes into OTHER '
+      + 'Preview by default; confirm:true writes. THE MOST DANGEROUS CALL HERE: it writes into OTHER '
       + 'sub-accounts, and the response is only "queued", so nothing can be read back to confirm it. '
       + 'Every target must be a location this registration is bound to (preview too), and is then resolved against the '
       + 'agency\'s own sub-account list: any other id is refused with nothing sent, and the preview names each target (id + location name). '
@@ -12457,8 +12461,8 @@ export const TOOLS = [
       + 'carries every workflow id in the snapshot, so a tool that mirrors the UI ships workflows '
       + 'nobody chose. This one loads exactly what you name. '
       + '🔴 LOADED WORKFLOWS ARRIVE PUBLISHED when the source workflow is published — that is how 26 '
-      + 'went live on an account taking ~230 enrollments a week. This refuses to load published '
-      + 'workflows unless allowPublishedWorkflows:true, and either way hands back the stand-down plan. '
+      + 'went live on an account taking ~230 enrollments a week. This refuses published '
+      + 'ones, and ones nobody can look at, unless allowPublishedWorkflows:true; it returns the stand-down plan. '
       + 'Conflicts NEVER cover assets the operator built by hand: a conflict means "this snapshot '
       + 'was pushed here before" (settled 2026-09-09), so an empty result is not clearance. '
       + 'Duplicate anything customised on the target BEFORE loading — that is the only protection. '
@@ -12566,18 +12570,22 @@ export const TOOLS = [
         const row = (Array.isArray(rows) ? rows : []).find((x) => (x?._id ?? x?.id) === args.snapshotId);
         sourceLoc = row?.locationId ?? man.json?.locationId ?? man.json?.data?.locationId ?? null;
       }
-      let sourceReadable = false;
-      if (wanted.length && sourceLoc) {
+      // A snapshot of a template account: a bound server does not ask an account outside its limit. blind: why nobody could look, or null.
+      const mayAsk = !deps.state?.allowedLocations || deps.state.allowedLocations.has(sourceLoc);
+      let blind = !wanted.length ? null : !sourceLoc ? 'the list of snapshots names no account that this one was made from' : !mayAsk ? 'the snapshot was made from an account that this server is not bound to' : null;
+      if (wanted.length && !blind) {
+        const answers = new Set();
         for (const id of wanted) {
           const r = await getWorkflow(gw, sourceLoc, id);
-          if (r.ok) sourceReadable = true;
+          answers.add(r.ok || r.status === 404 ? 'read' : r.status);
           workflows.push({ workflowId: id, status: r.ok ? (r.json?.status ?? null) : null, name: r.ok ? (r.json?.name ?? null) : null });
         }
+        if (!answers.has('read')) blind = `the account that the snapshot was made from answered HTTP ${[...answers].join(', ')}`;
       }
       const published = workflows.filter((w) => w.status === 'published');
       // A folder id sits in `workflow` too and never reads as a workflow, so "unknown" here is not
       // the same as "not published" and is reported separately rather than folded into either.
-      const undetermined = wanted.length && (!sourceLoc || !sourceReadable)
+      const undetermined = blind
         ? wanted
         : workflows.filter((w) => w.status === null).map((w) => w.workflowId);
 
@@ -12594,6 +12602,13 @@ export const TOOLS = [
             `${published.length} of ${wanted.length} selected workflows are PUBLISHED on the source and will arrive live on every target.`,
             'Stand them down on the SOURCE first, or pass allowPublishedWorkflows:true and use the returned standDown plan immediately after the load.'),
           { publishedOnSource: published, targets: args.targetLocationIds, targetsNamed: targets.resolved, standDown });
+      }
+      if (blind && args.allowPublishedWorkflows !== true) {
+        return withFailureData(
+          fail(CODES.VALIDATION_FAILED,
+            `Nobody could read whether the ${wanted.length} selected workflow${wanted.length === 1 ? ' is' : 's are'} published: ${blind}. A published one arrives live on every target.`,
+            'Nothing was sent. Look at these workflows in the source account (get_snapshot_contents gives their names), or pass allowPublishedWorkflows:true and use the returned standDown plan immediately after the load.'),
+          { undeterminedWorkflows: wanted, targets: args.targetLocationIds, targetsNamed: targets.resolved, standDown });
       }
 
       const body = buildPushBody(args.targetLocationIds, args.assets, { overwriteConflicts: args.overwriteConflicts });
@@ -12614,7 +12629,7 @@ export const TOOLS = [
       warnings: [
         'The push answers "queued". Nothing here can be read back to confirm what it wrote.',
         'Conflicts only cover what THIS snapshot loaded here before — never assets built by hand on the target. An empty result is not clearance.',
-        ...(undetermined.length ? [`${undetermined.length} selected workflow id(s) could not be read on the source, so their published state is UNKNOWN — a folder id looks like this too.`] : []),
+        ...(undetermined.length ? [`${undetermined.length} selected workflow id(s) could not be read on the source, so their published state is UNKNOWN — ${blind ? `${blind}. Published ones arrive live.` : 'a folder id looks like this too.'}`] : []),
       ],
     };
       const pushGate = outwardTokenRefusal(args, { kind: 'snapshot_push', targetId: args.snapshotId, digest: digestOf(body),
@@ -12637,9 +12652,11 @@ export const TOOLS = [
         queued: true,
         verified: false,
         response: r.json ?? null,
+        undeterminedWorkflows: undetermined.length ? undetermined : undefined,
         standDown: wanted.length ? standDown : undefined,
         note: 'QUEUED, NOT APPLIED. The response says nothing about what was written. Check each target before assuming the load landed'
-            + (wanted.length ? ', and stand down the loaded workflows now — see standDown.' : '.'),
+            + (wanted.length ? ', and stand down the loaded workflows now — see standDown.' : '.')
+            + (undetermined.length ? ` The published state of ${undetermined.length} workflow${undetermined.length === 1 ? ' is' : 's is'} UNKNOWN: a published one arrives live.` : ''),
       });
     }, args),
   },
@@ -16004,10 +16021,11 @@ export function registerTools(server, deps, tools = TOOLS) {
     server.registerTool(t.name, { description: t.description, inputSchema: t.inputSchema },
       async (args) => {
         const safeArgs = args ?? {};
+        const own = guardCall({ tool: t, args: safeArgs, deps, isRead: isCataloguedRead, rowOf: cataloguedPath });   // whose object is it (core/foreign-accounts.mjs)
         const refused = validateRegisteredArgs(t, safeArgs)
           ?? checkLocationBinding({ tool: t, args: safeArgs, allowed: deps.state?.allowedLocations ?? null, legacyLocationsEnvSet: deps.state?.legacyLocationsEnv ?? false, endpoints: endpoints() })
-          ?? null;
-        const result = refused ?? await t.handler(safeArgs, deps);
+          ?? own?.before() ?? null;
+        const result = refused ?? (own ? await own.after(await t.handler(safeArgs, own.deps)) : await t.handler(safeArgs, deps));
         const understood = refused ? null : understoodOf(args, scrubSecrets);   // a text that was read as a list: say how
         // The last step, after every check of the tool: a token that this call sent does not come back, and the answer says so (sent-tokens.mjs).
         return { content: [{ type: 'text', text: answerWithoutSent(understood ? { ...result, understood } : result, args) }] };
