@@ -52,6 +52,17 @@ test('201 workflows → complete:false, with the number that was not read', asyn
   const few = account(many(5)); assert.equal((await read(few, ['refund'], { most: 3 })).notRead, 2); assert.equal(few.lists(), 3);
   const all = account(many(200)); assert.equal((await read(all, ['refund'])).complete, true); assert.equal(all.lists(), 200);
 });
+test('more than 200 workflows: the answer says how many are left and how to go on, and that call is complete', async () => {
+  const { TOOLS } = await import('./helpers/tools.mjs'); const tool = TOOLS.find((t) => t.name === 'find_workflows_using');
+  const ask = async (n, limit) => { const a = account(many(n)); const inner = a.gw.call; const call = (method, path, body) => (path === '/workflows/es/search' ? { ok: true, status: 200, json: { count: 0, workflows: [] } } : inner(method, path.replace('/ACC2/', '/ACC/'), body));
+    return { a, r: await tool.handler({ locationId: 'ACC', types: ['refund'], kind: 'trigger', ...(limit ? { limit } : {}) }, { state: {}, makeGw: () => ({ call }) }) }; };
+  const first = (await ask(330)).r.data; assert.deepEqual([first.complete, first.workflows, first.partialWorkflows.length, first.workflowsRead, first.workflowsNotRead], [false, null, 200, 200, 130]);
+  assert.match(first.warnings[0].detail, /The triggers of 130 of 330 workflows were not read: one call reads 200\. .*To read all of them: the same call with limit: 330\./); assert.doesNotMatch(first.warnings[0].detail, /export_workflow/);
+  const { a, r } = await ask(330, 330); assert.equal(r.data.complete, true); assert.equal(r.data.workflows.length, 330); assert.equal(a.lists(), 330); assert.deepEqual(r.data.warnings, []);
+  const huge = (await ask(1205)).r.data.warnings[0].detail; assert.match(huge, /limit: 1000 reads the most that one call can, and 205 stay unread: read those with export_workflow\./);
+  const most = await ask(1205, 5000); assert.equal(most.a.lists(), 1000); assert.equal(most.r.data.workflowsNotRead, 205); assert.match(most.r.data.warnings[0].detail, /one call reads 1000\. .*205 stay unread: read those with export_workflow\./); assert.doesNotMatch(most.r.data.warnings[0].detail, /limit: 1000 reads/);
+  const small = await ask(3, 1); assert.equal(small.r.data.complete, true, 'a low limit is about the rows of the index, not about the workflows');
+});
 test('one read fails → complete:false, and the workflow is named', async () => {
   for (const [what, says] of [[{ ok: false, status: 503, json: null }, /503/], ['throws', /socket hang up/], [{ ok: true, status: 200, json: {} }, /no list/], [{ ok: true, status: 200, json: null }, /no list/]]) {
     const roster = await read(account(many(3), { broken: { w1: what } }), ['refund']); assert.equal(roster.complete, false); assert.equal(roster.notRead, 1); assert.deepEqual(roster.failed.map((f) => f.id), ['w1']); assert.match(roster.failed[0].why, says); assert.equal(roster.triggers.length, 2);

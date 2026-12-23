@@ -4,10 +4,13 @@
 // steps although their workflows are counted (bl-1496). "No workflow uses this trigger" is an answer that people act on. So for triggers
 // the list of every workflow is read too, and both are joined.
 //
-// One read for each workflow: at most MOST_WORKFLOWS of them, a few at once. What was not read is always told: `complete` is true only
+// One read for each workflow, a few at once: MOST_WORKFLOWS of them, or more when the caller asks for it. What was not read is always told: `complete` is true only
 // when the workflow list was read to its own count and every trigger list answered with a list.
 
 export const MOST_WORKFLOWS = 200;
+const MOST_ON_REQUEST = 1000;
+/** How many workflows one call reads: `limit` can raise it, never lower it, because it also counts the rows of the search index. */
+export const mostFor = (limit) => Math.min(MOST_ON_REQUEST, Math.max(MOST_WORKFLOWS, Math.floor(limit) || 0));
 const AT_ONCE = 5;
 const PAGE = 100;
 
@@ -36,7 +39,7 @@ async function readWorkflows(gw, account, most) {
 /**
  * Every trigger of these types, from the lists of the workflows themselves.
  * Returns {complete, workflows: how many the account has (null when HighLevel does not say), read, notRead: how many were not read (null
- * when unknown), failed: [{id, name, why}], stopped: why the workflow list ended early, triggers: [{id, type, name, active, conditions, workflow}]}.
+ * when unknown), left: how many are beyond `most`, failed: [{id, name, why}], stopped: why the workflow list ended early, triggers: [{id, type, name, active, conditions, workflow}]}.
  */
 export async function readTriggerRoster({ gw, account, types, most = MOST_WORKFLOWS }) {
   const list = await readWorkflows(gw, account, most);
@@ -57,17 +60,21 @@ export async function readTriggerRoster({ gw, account, types, most = MOST_WORKFL
   }));
   const read = flows.length - failed.length;
   const notRead = list.count === null ? null : Math.max(list.count - read, failed.length);
-  return { complete: notRead === 0, workflows: list.count, read, notRead, failed, stopped: list.stopped, triggers: [...triggers.values()].flat() };
+  const left = flows.length >= most ? Math.max((list.count ?? 0) - flows.length, 0) : 0;
+  return { complete: notRead === 0, workflows: list.count, read, notRead, most, left, failed, stopped: list.stopped, triggers: [...triggers.values()].flat() };
 }
 
 /** What a short roster leaves open, in words; null for a complete one. */
-export function rosterWarning({ complete, workflows, read, notRead, failed, stopped }) {
+export function rosterWarning({ complete, workflows, read, notRead, most, left, failed, stopped }) {
   if (complete) return null;
   const how = notRead === null ? `The triggers of ${read} workflows were read, and HighLevel does not say how many there are`
-    : `The triggers of ${notRead} of ${workflows} workflows were not read`;
+    : `The triggers of ${notRead} of ${workflows} workflows were not read${left ? `: one call reads ${most}` : ''}`;
+  const over = workflows - MOST_ON_REQUEST;
+  const goOn = !left ? 'Call again, or read those workflows with export_workflow.' : over <= 0 ? `To read all of them: the same call with limit: ${workflows}.`
+    : `${most < MOST_ON_REQUEST ? `The same call with limit: ${MOST_ON_REQUEST} reads the most that one call can, and ` : ''}${over} stay unread: read those with export_workflow.`;
   const named = failed.slice(0, 10).map((f) => `'${f.name ?? f.id}' (${f.id}): ${f.why}`).join('; ');
   return `${how}${stopped ? `; the list of workflows stopped early (${stopped})` : ''}${named ? `. Not readable: ${named}${failed.length > 10 ? `, and ${failed.length - 10} more` : ''}` : ''}. `
-    + 'So "no workflow uses it" is not proven. Call again, or read those workflows with export_workflow.';
+    + `So "no workflow uses it" is not proven. ${goOn}`;
 }
 
 /**

@@ -123,7 +123,7 @@ import { searchMergeTags } from '../../skills/create-ghl-workflow/engine/merge-t
 import { digestWorkflow, fingerprintWorkflow, fingerprintDocument } from '../../skills/create-ghl-workflow/engine/digest.mjs';
 import { entityCapabilities } from '../../skills/create-ghl-workflow/engine/entities.mjs';
 import { readCache } from './read-cache.mjs';
-import { joinRoster, readTriggerRoster, rosterWarning } from './trigger-roster.mjs';
+import { joinRoster, mostFor, readTriggerRoster, rosterWarning } from './trigger-roster.mjs';
 import {
   baseKnownFields,
   buildColumns,
@@ -9113,7 +9113,7 @@ export const TOOLS = [
       + 'workflowId and stored attributes. 🔴 The modes count DIFFERENT THINGS (`wait`: 438 step documents in 61 workflows) — '
       + 'never report one as the other. '
       + 'kind:"trigger" also reads each workflow\'s own trigger list, because the index misses triggers of drafts and switched-off ones '
-      + '(200 workflows at most; `source` says who has the row, and complete:false how many were not read). '
+      + '(200 workflows, more with a higher `limit`; `source` says who has the row, complete:false that some were not read). '
       + '🔴 OFFSET PAGING IS UNSTABLE (measured 2026-09-21: 326 rows walked at limit 100 gave 300 unique) and `searchAfter` in the '
       + 'body is IGNORED (page 1 again). The complete read is ONE call with `limit` above `count`; rows are reconciled against '
       + 'GHL\'s `count` and deduped, and a short result is `complete:false` with a coded warning. '
@@ -9171,7 +9171,7 @@ export const TOOLS = [
       }
       const total = r.json?.count ?? null;
       // bl-1515, bl-1496: for triggers the index is not enough. The workflows' own lists decide what is complete.
-      const roster = kind === 'trigger' ? await readTriggerRoster({ gw, account: args.locationId, types }) : null;
+      const roster = kind === 'trigger' ? await readTriggerRoster({ gw, account: args.locationId, types, most: mostFor(args.limit) }) : null;
       const result = (unique, recon) => {
         const found = roster ? joinRoster({ returns, indexed: unique, roster }) : unique;
         const complete = roster ? roster.complete : recon.complete;

@@ -48,7 +48,7 @@ has a policy that is not a GHL rule (for example "no send before 8am"). Do not p
 
 Before you create a workflow that listens for a trigger type, check which workflows already listen for it:
 
-1. `find_workflows_using` with `types` set to the draft's trigger types, `kind: "trigger"`, `returns: "workflows"`, and a `limit` above the expected count.
+1. `find_workflows_using` with `types` set to the draft's trigger types, `kind: "trigger"`, `returns: "workflows"`, and a `limit` above the expected count (in an account with more than 200 workflows: above their number).
 2. Each hit comes with its `triggers` (`type`, `conditions`). Only a hit with `source: "search index"` has none: read `GET /workflow/{loc}/trigger?workflowId=` for it.
    Take the draft's own trigger rows from the draft you are building, or read them the same way.
 3. Pipe into the overlap check: `node scripts/trigger-overlap-cli.mjs` in the create skill's folder, with stdin
