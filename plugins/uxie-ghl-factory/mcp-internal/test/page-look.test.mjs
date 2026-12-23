@@ -42,6 +42,11 @@ const ok = (r) => { assert.equal(r.ok, true, JSON.stringify(r).slice(0, 700)); r
 
 /** The same values, named in three ways. */
 const WAYS = {
+  async build() { const p = pageOf(); ok(await p.build({ sections: Object.values(CASES).map(([elements]) => section(elements)) })); return p.db.page; },
+  async insert() {
+    const p = pageOf(); const all = Object.values(CASES).map(([elements]) => elements); ok(await p.build({ sections: all.map(() => section([])) })); const columns = p.db.page.sections.map((s) => s.elements.find((n) => n.type === 'col').id);
+    ok(await p.edit(all.flatMap((elements, i) => elements.map((element) => ({ op: 'insert', parentId: columns[i], element }))))); for (const s of p.db.page.sections) { const order = s.elements.find((n) => n.type === 'col').child; s.elements.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)); } return p.db.page;
+  },
   async set() {
     const p = pageOf(); const all = Object.values(CASES).map(([elements]) => elements); ok(await p.build({ sections: all.map((e) => section(e.map(plain))) })); const nodes = leaves(p.db.page);
     ok(await p.edit(all.flatMap((elements, i) => elements.flatMap((e, j) => { const named = Object.fromEntries(MAPS.filter((m) => e[m] && Object.keys(e[m]).length).map((m) => [m, e[m]])); return Object.keys(named).length ? [{ op: 'set', nodeId: nodes[i][j].id, ...named }] : []; })))); return p.db.page;
@@ -52,11 +57,20 @@ for (const [way, make] of Object.entries(WAYS)) test(`${way}: each value shows o
   for (const width of [1280, 390]) for (const [i, [name, [, check]]] of Object.entries(CASES).entries()) await t.test(`${name}, ${width}`, () => check(look[width][i], width));
 });
 
+test('what stands beside a css block shows too, on the element, at 1280 and at 390', NEEDS, async (t) => {
+  const css = { font: 'Arial', color: '#222222', size: 20 }; const block = { font: 'Arial', background: '#1f8f4e', color: '#ffffff', size: 16 };
+  const LIST = { 'the block alone': [[text({}, { css, styles: undefined }), { ...button(), css: block, styles: undefined }], ([a, b]) => { assert.equal(a.align, 'center'); gap(a, b, 0); middle(b); once(b); near(b.el.h - b.words.h, 34, 'padding and border'); }],
+    'distances': [[text({ marginBottom: px(30) }, { css }), { ...button({ marginTop: px(12) }), css: block, mobileWrapper: { marginTop: 4 } }], ([a, b], width) => gap(a, b, width === 390 ? 34 : 42)],
+    'other values for the phone': [[text({}, { css: { ...css, align: 'left' }, mobileStyles: { textAlign: 'center' } }), { ...button({ borderRadius: px(20) }), css: block, mobileWrapper: { textAlign: 'left' } }], ([a, b], width) => { assert.equal(a.align, width === 390 ? 'center' : 'left'); (width === 390 ? left : middle)(b); }],
+    'a place, a colour and a width': [[text({ backgroundColor: v('#1f8f4e'), paddingTop: px(9) }, { css }), { ...button({ textAlign: v('right'), width: px(200) }), css: block }], ([a, b]) => { once(a); right(b); near(b.el.w, 200, 'width'); }] };
+  const p = pageOf(); ok(await p.build({ sections: Object.values(LIST).map(([elements]) => section(elements)) })); const look = lookOf(p.db.page, [1280, 390], BROWSER); for (const width of [1280, 390]) for (const [i, [name, [, check]]] of Object.entries(LIST).entries()) await t.test(`${name}, ${width}`, () => check(look[width][i], width));
+});
+
 /** The page as our versions before 1.51 built it: the styles of each element stand on the box around it too. */
 const older = async (elements) => {
-  const p = pageOf(); ok(await p.build({ sections: [section(elements)] })); const s = p.db.page.sections[0]; const kebab = (k) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-  leaves(p.db.page)[0].forEach((node, i) => { const { styles = {} } = elements[i]; node.styles = { ...node.styles, ...styles }; for (const k of ['textAlign', 'marginLeft', 'marginRight']) if (styles[k]) delete node.wrapper[k]; node.class = { ...node.class, borders: v('noBorder') };
-    const own = Object.entries(styles).map(([k, x]) => `${kebab(k)}:${cssValue(x)}`).join(';'); const box = `.${PAGE_SCOPE} .${node.id}`; if (own && !s.general.sectionStyles.endsWith(`${box}{${own}}`)) s.general.sectionStyles += `${box}{${own}}`; });
+  const p = pageOf(); ok(await p.build({ sections: [section(elements.map(plain))] })); const s = p.db.page.sections[0]; const kebab = (k) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+  leaves(p.db.page)[0].forEach((node, i) => { const { styles = {} } = elements[i]; node.styles = { ...node.styles, ...styles };
+    const own = Object.entries(styles).map(([k, x]) => `${kebab(k)}:${cssValue(x)}`).join(';'); const box = `.${PAGE_SCOPE} .${node.id}`; const text = /heading|paragraph/.test(node.meta); const el = Object.entries(styles).filter(([k]) => !text || !/^margin(Top|Bottom)$/.test(k)).map(([k, x]) => `${kebab(k)}:${cssValue(x)}`).join(';'); if (own) s.general.sectionStyles += `${el ? `.${PAGE_SCOPE} .c${node.id}{${el}}` : ''}${box}{${own}}`; });
   return p;
 };
 const both = (page) => { const look = lookOf(page, [1280, 390], BROWSER); return [look[1280][0], look[390][0]]; };

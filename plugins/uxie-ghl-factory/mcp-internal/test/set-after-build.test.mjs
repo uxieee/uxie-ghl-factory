@@ -46,6 +46,19 @@ test('a short name and a side: the phone keeps its side, and the other sides of 
   // A short name that cannot be split keeps its place: else the new colour would lose against it.
   const paint = mergeCss(`${P} .cx-1{color:red}${MOBILE_QUERY}{${P} .cx-1{background-color:blue}}${P} .cx-1{background:green}`, `${P} .cx-1{background-color:yellow}`); assert.match(paint, /background:green;background-color:yellow\}$/);
 });
+test('what a rule behind the new value sets again does not come back', () => {
+  const at = (sheet, added) => mergeCss(sheet.replaceAll('.a', `${P} .cx-1`), added.replaceAll('.a', `${P} .cx-1`)).replaceAll(`${P} .cx-1`, '.a'); const phone = (body) => `${MOBILE_QUERY}{.a{${body}}}`;
+  assert.equal(at(`.a{color:red}${phone('padding-top:5px')}.a{padding-top:9px;left:1px}`, '.a{padding:20px}'), `.a{color:red;padding:20px}${phone('padding-top:5px')}.a{left:1px}`);
+  assert.equal(at('.a{border-width:1px}.a{border-top:6px solid red}', '.a{border-width:3px}'), '.a{border-top:6px solid red;border-width:3px}'); assert.equal(at('.a{line-height:1}.a{font:12px/1 x}', '.a{line-height:2}'), '.a{font:12px/1 x;line-height:2}');
+  assert.equal(at(phone('padding-top:5px'), '.a{padding-top:9px}'), `.a{padding-top:9px}${phone('padding-top:5px')}`, 'without a rule for all widths it gets one, before the block');
+});
+test('distances of one call and of two boxes: what the call names for the phone goes first, and two that stood one inside the other are one', () => {
+  for (const meta of ['form', 'heading']) { const isText = TEXT_KINDS.has(meta); const phone = (from, named) => sum(shown(set(built(meta, from), named).sheet, isText, 'margin-top', 390)); const old = { styles: { marginTop: px(30) }, mobileStyles: { marginTop: px(20) } };
+    assert.equal(phone(old, { styles: { marginTop: px(50) }, mobileStyles: { marginTop: px(7) } }), 7, meta); assert.equal(phone(old, { styles: { marginTop: px(50) }, mobileWrapper: { marginTop: px(3) } }), 3, meta); assert.equal(phone({ ...old, mobileWrapper: { marginTop: px(4) } }, { styles: { marginTop: px(50) } }), 24, meta); assert.equal(phone({ ...old, wrapper: { marginTop: px(6) } }, { styles: { marginTop: px(50) } }), 26, meta);
+    assert.equal(phone({ styles: { margin: v('30px 10px') } }, { mobileStyles: { marginTop: px(9) } }), 9, `${meta}: an older distance in one value`); }
+  const text = set(built('heading', { styles: { margin: v('30px 10px'), marginLeft: px(3) } }), { styles: { marginTop: px(50) } }).node; assert.deepEqual([text.wrapper.marginBottom, text.styles.marginBottom, text.styles.marginLeft, text.styles.marginRight], [px(30), undefined, px(3), px(10)]);
+  const mixed = set(built('form', { styles: { marginTop: px(1) }, mobileStyles: { marginTop: { value: 2, unit: 'em' } }, wrapper: { marginTop: px(6) } }), { styles: { marginTop: px(50) } }).node; assert.deepEqual(mixed.mobileWrapper.marginTop, v('calc(2em + 6px)'));
+});
 test('a value that stood nowhere goes before the first device block that has one, and else into the last rule', () => {
   const sheet = `${P} .cx-1{color:red}${MOBILE_QUERY}{${P} .cx-1{padding-top:5px}}${P} .cx-1{opacity:1}`; assert.equal(mergeCss(sheet, `${P} .cx-1{padding-top:9px}`), `${P} .cx-1{color:red;padding-top:9px}${MOBILE_QUERY}{${P} .cx-1{padding-top:5px}}${P} .cx-1{opacity:1}`); assert.equal(mergeCss(sheet, `${P} .cx-1{left:9px}`), sheet.replace('opacity:1', 'opacity:1;left:9px'));
 });

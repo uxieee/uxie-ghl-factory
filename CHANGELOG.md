@@ -27,6 +27,13 @@ commit bodies carry the detail.
   a distance, and the alignment of a button, to the wrapper; a border also gets the class without which HighLevel hides it. Before, a border was
   drawn around the whole width of the column. A value that this kind of element cannot show gets a sentence with what does, for example
   `fontSize` on a heading. The border of a picture or a text has not been seen on a live page yet, and the answer says so.
+- **A new element looks as the page builder makes it** (bl-490, bl-1096). A build and an insert wrote each style on the element and on the box
+  around it: the colour of a button was a band over the whole width, a padding counted twice, a video of 70 % was 49 % wide, an opacity of 0.5
+  was 0.25. Now each value stands once. Only new elements change; a stored page keeps its look until a call names a value. Two things to know:
+  a button without a distance touches the text above it, and a picture with a width stands in the middle, no longer on the left.
+- **What stands beside a `css` block shows** (bl-490). The block hid every distance, every style and every value for the phone of the same element
+  until somebody saved the page in the page builder. Now only a property that the block names itself keeps the value of the block, and the
+  answer says so. `styleNotes` names the values that visitors do not see. A `lineHeight` of 1.5 is 1.5 lines, no longer 1.5 px.
 - **A page asks only for the fonts that it uses** (bl-489), and never for Arial, Georgia and others that every device has. Every full build asked
   for three fonts that nobody had chosen.
 - **`edit_funnel` changes the name of a step product** (`name`, bl-821), **and the colours and the link text of the cookie banner** (`colors`,

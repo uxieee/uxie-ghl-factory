@@ -55,7 +55,7 @@ function putRule(level, selector, wanted) {
   const list = wanted.filter((d) => (d.value === GONE ? true : plain(now.get(d.prop) ?? '') !== plain(d.value)));
   if (!list.length) return level;
   const names = new Set(list.map((d) => d.prop)); const gone = list.filter((d) => d.value === GONE).map((d) => d.prop);
-  const place = new Map(); const over = [];   // block, or group → the values that go into it, or before it
+  const place = new Map(); const over = [];   // block → the values that go into it; undefined: a rule of their own
   const has = (block, prop, except = () => false) => (listOf.get(block) ?? []).some((d) => isKin(d.prop, prop) && !except(d.prop));
   for (const d of list) {
     if (d.value === GONE) continue;
@@ -63,13 +63,13 @@ function putRule(level, selector, wanted) {
     const before = at === -1 ? ours : ours.filter((block) => level.indexOf(block) < at); const later = ours.filter((block) => !before.includes(block));
     // A short name behind the block that cannot be split keeps its say, so the value goes behind it.
     const fixed = later.filter((block) => has(block, d.prop, (x) => x === d.prop || CAN_SPLIT.has(x) || coversOf(x).includes(d.prop))).at(-1);
-    const home = fixed ?? before.filter((block) => has(block, d.prop)).at(-1) ?? before.at(-1) ?? (at === -1 ? undefined : level[at]);
+    const home = fixed ?? before.filter((block) => has(block, d.prop)).at(-1) ?? before.at(-1);
     place.set(home, [...(place.get(home) ?? []), d]); over.push([d.prop, ours.indexOf(home)]);
   }
   /** What a rule behind the new value would set again: a side of its `padding`, or the sides of a new `padding`. */
   const isOver = (block, prop) => over.some(([name, home]) => ours.indexOf(block) > home && coversOf(prop).includes(name));
   const out = level.flatMap((block) => {
-    if (!isOurs(block)) return place.has(block) ? [{ prelude: selector, body: write(place.get(block)) }, block] : [block];
+    if (!isOurs(block)) return [block];
     const before = listOf.get(block); const split = [...gone, ...over.filter(([, home]) => ours.indexOf(block) > home).map(([name]) => name)];
     const rest = withSides(before, split).filter((d) => !names.has(d.prop) && !isOver(block, d.prop)); const own = [...rest, ...(place.get(block) ?? [])];
     if (own.length === before.length && own.every((d, i) => d.text === before[i].text)) return [block];

@@ -195,7 +195,7 @@ check(((await fetchDoc()).steps ?? []).length === 2, 'the refused create-step cr
 
 mk.subject('build_funnel_page');
 const sections = [{ background: '#101014', padY: 72, maxWidth: 1080, columns: [{ widthPct: 100, elements: [
-  { meta: 'heading', html: `TESTCONFW9FORMS${STAMP}`, tag: 'h1', styles: { color: '#fff', fontSize: '40px', textAlign: 'center' } },
+  { meta: 'heading', html: `TESTCONFW9FORMS${STAMP}`, tag: 'h1', extra: { desktopFontSize: { value: 40, unit: 'px' } }, styles: { color: '#fff', textAlign: 'center' } },
   { meta: 'paragraph', html: 'd18 proof run, draft only.', tag: 'p', styles: { color: '#aaa', textAlign: 'center' } },
 ] }] }];
 const bp = await call('build_funnel_page', { locationId: LOCATION, funnelId, pageId, stepId: STEP_A, sections, publish: false, confirm: true });

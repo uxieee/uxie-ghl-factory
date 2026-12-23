@@ -61,8 +61,8 @@ Autosave answers `201` to all of these:
   | `meta` | every kind | the kind |
   | `html` | kinds that store `text` | `extra.text` |
   | `extra` | every kind | extra props as `{<prop>: {value}}` |
-  | `styles` | every kind | node styles (also compiled) |
-  | `css` | every kind | the element's box rule plus the node styles it implies. `size` / `mobileSize` / `weight` on a text kind or button go ON THE NODE (`extra.desktopFontSize` / `mobileFontSize` `{value, unit:"px"}`, `styles.fontWeight {desktop, mobile}`; a button's `font` → `extra.typography`) and compile at the builder's 0–767 / 768+ breakpoints |
+  | `styles` | every kind | node styles, compiled once, on the element. The box around it has only what `wrapper` says; a distance, and the alignment of a button, go there by themselves |
+  | `css` | every kind | a base for the look, plus the node styles it implies. What only `styles` or `wrapper` names, and each value for a phone or a tablet, stands over it; a property that `css` names too keeps the value of `css`. `size` / `mobileSize` / `weight` on a text kind or button go ON THE NODE (`extra.desktopFontSize` / `mobileFontSize` `{value, unit:"px"}`, `styles.fontWeight {desktop, mobile}`; a button's `font` → `extra.typography`) and compile at the builder's 0–767 / 768+ breakpoints |
   | `font` | kinds with `typography` | `'headline'` or `'content'` |
   | `tag` | every kind | the node tag |
   | `entranceAnimation` | the entrance kinds | see below |
@@ -74,6 +74,12 @@ Autosave answers `201` to all of these:
 
   Any other key is refused by name, with a "did you mean". A button given `text` instead of `html` was once
   stored empty.
+- **A look that surprises:**
+  - A button touches the text above it: name the distance, `wrapper: {marginTop: 16}`.
+  - A picture with a `width` stands in the middle of its column. For a logo on the left add `styles.textAlign: "left"`.
+  - A colour behind a picture is as wide as the column. For a card that fits the picture add `wrapper: {marginLeft: "auto", marginRight: "auto"}`;
+    round corners go to the picture itself, so a round card is a column with a background.
+  - `styleNotes` in the answer names each value that visitors do not see, and what to name instead.
 - An EMPTY popup is refused, because GHL never renders it. So is an `openPopup` naming a popup the page lacks,
   and a video with no source.
 - **A composed page survives a builder save.** On every save the builder discards the stored stylesheet and recompiles
@@ -178,7 +184,8 @@ Autosave answers `201` to all of these:
 An authored `styles` / `wrapper` / device-map value is stored in the builder's shape, never bare (a bare value compiled for the
 public page but the builder canvas ignored it, bl-332): `"16px"` / `"50%"` / `"1.3em"` → `{value:16, unit:"px"}` etc.;
 `"#d00000"`, keywords (`bold`, `center`), `var(--x)`, `rgb(…)`, shorthands (`"0 1px 2px rgba(0,0,0,.1)"`) → `{value:"…"}`; a number →
-px on a key that carries a unit (padding, margin, size, radius, gap, width, height…), else plain (`opacity`, `zIndex`); an
+px on a key that carries a unit (padding, margin, size, radius, gap, width, height…), else plain (`opacity`, `zIndex`); a `lineHeight`
+below 10 is `em` (1.5 → 1.5 lines); an
 already-shaped `{value, unit}` passes untouched. `null`, booleans, arrays, an object with no `value`/`unit`, an empty string
 and NaN are refused by key name (`styles.color: null …`) before anything is written.
 

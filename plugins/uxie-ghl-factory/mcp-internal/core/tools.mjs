@@ -28,11 +28,12 @@ import { makeGateway } from './gateway.mjs';
 import { fingerprint, readBack, readBackWaits, readBackFailure, readBackData, readFailed, afterUncertainWrite, isUncertainWrite, markJudged, readCall, workflowReadBack, triggerReadBack, rowsById, sameValue as sameStored } from './read-back.mjs';
 import { verifyEdit, describeDifferences, expectedSubsetMismatches } from './edit-verify.mjs';
 import { nodeLayerCss } from './style-layer.mjs';
+import { leafLook, styleNotesOf } from './leaf-look.mjs';
 import { KIND_CSS_KINDS } from './kind-css.mjs';
 import { keepStoredPageFields, keptNoteOf, storedFingerprint } from './compose-keep.mjs';
 import {
   ELEMENT_KINDS, buildPageData, autosaveEnvelope, auditPageData, makeLeaf, makeColumn, COLUMN_SPEC_KEYS, MAX_COLUMNS_PER_ROW,
-  makeSection, textCss, buttonCss, leafStyleCss, nodeStylesFromCss, nodeExtraFromCss, elementSizeCss, buttonColourCss, applyPalette, resetIds, val,
+  makeSection, nodeExtraFromCss, elementSizeCss, applyPalette, resetIds, val,
   NEEDS_STEP_TYPE, videoSourceProblems, refusedKindProblems, isPdpKind, pdpNodeProblems, pdpStylingWarning, builderStylingWarning, kindCssUnverifiedWarning, kindLayerCss, kindCssRefusal, mergePalette, BUILDER_PALETTE,
   BUILDER_INNER_MAX_WIDTH, SECTION_SPEC_KEYS,
 } from './funnel-pages.mjs';
@@ -2263,7 +2264,7 @@ function applyTypography(pageData, typo, reg) {
 // The builder's autosave says whether the page carries popups (integrations.popup); ours says the same.
 const withPopupFlag = (env) => ({ ...env, integrations: { ...env.integrations, popup: (env.pageData?.popupsList ?? []).length > 0 } });
 
-async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef, globals } = {}) {
+async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef, globals, styleNotes = [] } = {}) {
   if (!args.stepName) return fail(CODES.VALIDATION_FAILED, 'edit mode needs stepName', 'Pass the exact name of the step that owns pageId — it is the target check that stops a wrong pageId overwriting another page.');
   const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
   const { res, funnel } = await readFunnel(gw, args.locationId, args.funnelId);
@@ -2409,7 +2410,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const preview = { mode: 'edit', target: target.step, pageId: args.pageId, ops: report.map(({ expect, expectPage, ...r }) => r), ...(seo ? { seo: { from: seo.before, to: seo.meta } } : {}), sectionsBefore: current.sections.length, sectionsAfter: pageData.sections.length,
     ...(newIds.size ? { newIds: Object.fromEntries(newIds), newIdsNote: 'These elements of the page had the ids that the global section has too. They have new ids now, also in the CSS and the code of the page.' } : {}),
     ...(borrowedNotes.length ? { globalSectionNotes: borrowedNotes } : {}), ...(whole?.looksAsBefore ? { looksAsBefore: whole.looksAsBefore } : {}),
-    ...(problems.length ? { preexistingProblems: problems } : {}),
+    ...(problems.length ? { preexistingProblems: problems } : {}), ...styleNotesOf(styleNotes),
     ...(billingCheckouts(pageData).length ? { billingAddress: { checkouts: billingCheckouts(pageData), note: BILLING_ON_SAVE_NOTE } } : {}),
     ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}), ...(dead ? { deadButtons: dead } : {}),
     ...(builderStylingWarning(pageData, appendedScope) ? { builderStyling: builderStylingWarning(pageData, appendedScope) } : {}),
@@ -13997,6 +13998,7 @@ export const TOOLS = [
       const clash = (args.colors ?? []).filter((c) => c?.label && BUILDER_PALETTE.some((b) => b.label.toLowerCase() === String(c.label).toLowerCase() && c.value !== undefined && String(c.value).toLowerCase() !== String(b.value).toLowerCase()));
       if (clash.length) return fail(CODES.VALIDATION_FAILED, `colors: ${clash.map((c) => `"${c.label}"`).join(', ')} ${clash.length > 1 ? 'are' : 'is a'} built-in palette colour${clash.length > 1 ? 's' : ''} given another value; the page builder relabels such an entry and restores the built-in value on the next save, so the page would change when anyone saves it there`, 'Give a custom colour its own single-word label (for example "Brand") and use var(--brand); the built-in colours keep their built-in values. Nothing was written.');
       const paletteRef = { colors: mergePalette(args.colors) };
+      const styleNotes = [];   // the named values that visitors do not see
       const composeLeaf = (e0, salt) => {
         const keyProblem = elementSpecProblem(e0);
         if (keyProblem) throw Object.assign(new Error(keyProblem), { remediation: 'Text goes in `html`; any other stored prop goes in `extra` as {<prop>: {value}}. Nothing was written.' });
@@ -14030,30 +14032,22 @@ export const TOOLS = [
           if (!pid) throw Object.assign(new Error(`openPopup "${e.openPopup}" names no popup on this page (${[...popupIds.keys()].join(', ') || 'it has none'})`), { remediation: 'Name a popup from `popups` (or an append-popup in the same call) by its name.' });
           extra = { ...extra, action: val('openPopup'), popupId: val(pid) };
         }
+        // A kind whose per-kind rules are compiled here gets exactly the builder's layers (generic + per-kind). For the others each named value goes
+        // where the page builder keeps it (leaf-look.mjs); a `css` block gives the base, and an authored `styles` key always wins (bl-120).
+        const ported = KIND_CSS_KINDS.includes(e.meta); const look = leafLook(e, ported);
         const leaf = makeLeaf({
           meta: e.meta,
           // A `css` size goes on the NODE, where the builder reads it on every save; an authored extra key wins.
           extra: e.css ? { ...nodeExtraFromCss(e.meta, e.css), ...extra } : extra,
-          // A `css` block also yields the node styles it implies, so the builder canvas and the
-          // public render agree (bl-120); an authored `styles` key always wins.
-          styles: { ...(e.css ? nodeStylesFromCss(e.meta, e.css) : {}), ...(e.styles ?? {}) },
+          ...look.maps,
           cls,
           tag: e.tag ?? '',
           salt,
-          wrapper: e.wrapper, tabletStyles: e.tabletStyles, mobileStyles: e.mobileStyles, tabletWrapper: e.tabletWrapper, mobileWrapper: e.mobileWrapper,
         });
         if (typeof e.title === 'string' && e.title) leaf.title = e.title; // Element name (Layers); the builder's fresh node names itself after its kind
-        // An explicit `css` block wins — it can express breakpoints, descendant selectors and
-        // pseudo-states that a flat style map cannot. Otherwise the leaf's `styles` are
-        // COMPILED, so styling set through `styles` alone reaches the public renderer instead
-        // of living only on the builder canvas. See leafStyleCss for what that used to cost.
-        // A kind whose per-kind rules are compiled here gets exactly the builder's layers (generic + per-kind): the older flat
-        // compile of `styles` would add a rule on the wrapper class that a builder save drops again.
-        const ported = KIND_CSS_KINDS.includes(e.meta);
-        let css = e.css ? (e.meta === 'button' ? buttonCss(leaf.id, e.css) : textCss(leaf.id, e.css)) : (ported ? '' : leafStyleCss(leaf.id, e.styles));
+        const own = look.finish(leaf); let css = own.css; styleNotes.push(...own.notes);
         // Sizes and weights: the builder's own rules for this node, so a builder save recompiles the same thing.
         css += ported ? '' : elementSizeCss(leaf);
-        if (e.meta === 'button' && !e.css) css += buttonColourCss(leaf);
         // Animations: the builder's own compiled rules, byte for byte (core/page-animation.mjs).
         css += entranceCss(leaf.id, leaf.class) + hoverCss(leaf.id, leaf.class);
         // The rule the builder compiles from extra.typography; without it the page font never applies.
@@ -14118,7 +14112,7 @@ export const TOOLS = [
       };
       if (isEdit) {
         // Without confirm editPage answers with the preview of the page as it will be, also for a publish, and sends nothing (bl-946).
-        return editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef, globals });
+        return editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef, globals, styleNotes });
       }
       if (!args.sections) return fail(CODES.VALIDATION_FAILED, 'pass `sections` (compose a whole page) or `edits` + `stepName` (change an existing page in place)', 'See the tool description for both shapes.');
       let steps = null;      // known only when the call names its step
@@ -14205,7 +14199,7 @@ export const TOOLS = [
         nodes: nodeCount,
         compiledCssBytes: cssBytes,
         kinds: [...new Set(pageData.sections.flatMap((s) => s.elements.filter((e) => e.type === 'element').map((e) => e.meta)))],
-        audit: 'clean',
+        audit: 'clean', ...styleNotesOf(styleNotes),
         ...(builderStylingWarning(own) ? { builderStyling: builderStylingWarning(own) } : {}),
         ...(kindCssUnverifiedWarning(own) ? { kindCssUnverified: kindCssUnverifiedWarning(own) } : {}),
         ...(pdpStylingWarning(own) ? { pdpStyling: pdpStylingWarning(own) } : {}),
