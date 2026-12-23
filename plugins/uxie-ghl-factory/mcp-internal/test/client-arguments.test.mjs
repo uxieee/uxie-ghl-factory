@@ -18,13 +18,13 @@ test('bl-821: a new name for a step product; all else is sent as it is', () => {
 });
 
 test('bl-821: the tool takes it, and "ok" needs a read that shows the new name', async () => {
-  const run = async ({ isDropped = false } = {}) => {
+  const run = async ({ isDropped = false, isLate = false } = {}) => {
     const db = { rows: [structuredClone(ROW)] }; const calls = [];
-    const gw = { uid: 'U', call: async (method, path, body) => { calls.push({ method, path, body }); if (method === 'PUT') { if (!isDropped) Object.assign(db.rows[0], body); return { ok: true, status: 200, json: {} }; } if (path.startsWith('/funnels/order-form/products')) return { ok: true, status: 200, json: { data: structuredClone(db.rows), products: structuredClone(db.rows) } }; if (path.startsWith('/funnels/funnel/fetch/')) return { ok: true, status: 200, json: { data: funnel } }; return { ok: true, status: 200, json: {} }; } };
+    const gw = { uid: 'U', call: async (method, path, body) => { calls.push({ method, path, body }); if (method === 'PUT') { if (!isDropped) Object.assign(db.rows[0], body); return { ok: true, status: 200, json: {} }; } if (path.startsWith('/funnels/order-form/products') && isLate && calls.some((c) => c.method === 'PUT') && !isLate.seen) { isLate.seen = true; return { ok: true, status: 200, json: { data: [structuredClone(ROW)], products: [structuredClone(ROW)] } }; } if (path.startsWith('/funnels/order-form/products')) return { ok: true, status: 200, json: { data: structuredClone(db.rows), products: structuredClone(db.rows) } }; if (path.startsWith('/funnels/funnel/fetch/')) return { ok: true, status: 200, json: { data: funnel } }; return { ok: true, status: 200, json: {} }; } };
     const r = await TOOLS.find((t) => t.name === 'edit_funnel').handler({ locationId: 'L', funnelId: 'F1', op: 'edit-step-product', stepId: 'S1', stepProductId: 'SP1', expectName: 'Widget', name: 'The Widget', confirm: true }, { state: {}, rereadOptions: { tries: 2, delays: [0, 0] }, makeGw: () => gw }); return { r, calls };
   };
   const { r, calls } = await run(); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 400)); assert.equal(r.data.readBack.name, 'The Widget'); assert.equal(calls.filter((c) => c.method === 'PUT').length, 1);
-  const lost = (await run({ isDropped: true })).r; assert.equal(lost.ok, false); assert.match(lost.code, /VERIFY/);
+  assert.equal((await run({ isLate: {} })).r.ok, true, 'the first read is late'); const lost = (await run({ isDropped: true })).r; assert.equal(lost.ok, false); assert.match(lost.code, /VERIFY/);
 });
 
 const plain = (list) => list.map((d) => d.toLowerCase().replace(/#000000\b/g, '#000').replace(/#ffffff\b/g, '#fff'));

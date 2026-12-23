@@ -88,20 +88,43 @@ as an argument and their own token file, entirely outside this server:
 and `skills/ghl-memberships/scripts/cli-gateway.mjs`. Any agent with shell access can still reach
 those accounts through that path. Closing it is separate, unstarted work.
 
-Two narrower residuals live inside the guard itself, both stated limits of the design rather than
-protections it claims:
+**An object of another account, named by its id alone** (`core/foreign-accounts.mjs`). HighLevel opens it for
+every login that reaches its account, so a bound server looks at two things, for every tool:
 
-- **A `%2f`-encoded path segment is not decoded by WHATWG URL parsing.** `new URL()` leaves `%2f`
-  encoded, so a location hidden that way (`/workflow/PERMITTED%2f..%2fFOREIGN/list`) shows neither
-  a dot segment nor an origin change and is not caught by the path-rewrite check. It falls through
-  to the next case below.
-- **A path the catalogue does not recognise cannot have its location verified.** `raw_request`
-  exists precisely for endpoints outside the 876-row catalogue, so an unmatched path is not refused
-  outright — refusing it would gut the tool. When bound, such a call (and the `%2f` case above) is
-  **allowed**, not refused, because the guard cannot confirm what it did not recognise. It still
-  requires `confirm: true` on any non-GET, same as every other write. A follow-up `locationVerified:
-  false` advisory flag for this case was designed but deferred — the guard's only return channel
-  today is null-or-refusal, and that flag needs a handler-side annotation this release does not add.
+- **Whose the record is.** Each answer that names another account (`locationId`, `location_id`, `altId`) stops
+  the tool: it shows nothing, writes nothing, and no later request of the same call leaves. A list with rows of
+  two accounts is an error, never a shorter list. The snapshots of an agency and the notifications of a user
+  hold many accounts on purpose and stay readable.
+- **The other accounts of this login.** An id of one of them is refused anywhere in the arguments, the path, the
+  query and the body, also encoded and on a path that the catalogue does not know. An id that already stands at
+  the same place of the same stored object may be saved again; one that the call adds is refused. The address of
+  a picture (`msgsndr/<id>/`, `filesafe.space/<id>/`) opens for everybody and does not count in arguments and
+  bodies. The server reads the list once for a login (`GET /locations/search`, one request for each 200
+  accounts), only when a call holds something that can be such an id. It keeps only the ids, in memory, and
+  its refusals name none. An answer of HighLevel can still hold one: the user records, the list of snapshots, the
+  text of an error. A read waits two seconds at most for the list, a write 15. `auth_status` says under
+  `otherAccounts` whether the list is there.
+
+**A write of `raw_request` to an object.** The server remembers the ids of the records and rows that came in
+answers of its own account (the answer of a `POST` that only repeats an id does not count). The rows of a list
+count also when they do not name an account, if the request names this account at a place where HighLevel reads it
+(`locationId`, `altId` with `altType=location`, the `{locationId}` of a catalogued route, `/locations/<id>`) and no
+other object. The server writes to such an object at once. Every other object in the path is read first, each by its
+own `GET`: a foreign owner ends the call, and a read proves only the object that it asked for. An own account in
+the path is no proof; it is enough only when the `GET` of the exact path answers with the object and names nobody.
+The objects that the query and the top of the body name are not read: a field like `id`, `ids` or `template_id`,
+and any other value, list item or key that is exactly an id. They are known from an answer, or stand at the same
+place of the stored object. Everything else is refused, and the refusal names what to look at. Ask the list of the
+account, and the same call goes through. `ownerUnknown:"checked"` is for an object that no list shows: it counts
+for one call and is not remembered. A `#` in the path is refused.
+
+What stays open: an object whose answers never name an account, opened by the other tools by its id alone, looks
+the same as one of ours. An account that was made after the server read the list is not known by its id until the
+next start; its objects still name it. An unknown id deeper inside a raw body is not asked for. And while the
+list is not there (`otherAccounts.layer` is not `on`), an account inside a path that the catalogue does not know,
+or behind a `%2f`, is not seen. Such a write still requires `confirm: true`. `push_snapshot` does not ask the
+account that a snapshot was made from when the server is not bound to it: a push with workflows is then refused,
+because a published one arrives live, and goes on with `allowPublishedWorkflows: true`.
 
 ## Install / registration
 
@@ -179,7 +202,7 @@ commit `dist/` — a test rebuilds-and-diffs so a stale bundle can't ship.
 | `restore_workflow_version` | roll a workflow back to a version-history snapshot the way the builder's version drawer does: delete the current triggers, recreate the version's triggers as inactive drafts, save the version's steps, settings and name with `isRestoreRequest: true`. Always lands as a DRAFT. Target proof: the workflow id AND its current name. Refuses a published workflow, contacts active in any step, and the current version, like the builder. Previews the step, trigger and settings diff; `confirm: true` writes and reports `verified` from a read-back |
 | `create_custom_field_folder` | read-only preview listing existing folders; creation requires `confirm: true`; duplicate names are caught before the write and report the existing id |
 | `set_workflow_error_alerts` | who GHL emails when a workflow step fails, and the on/off switch — LOCATION-WIDE. `users` ADDS recipients: every agency and location admin is emailed by default (GHL's copy), so an empty list means admins only. GHL's route REPLACES the recipient list, so this reads the current list, merges `addUsers`/`removeUsers` into it, previews by default, writes on `confirm: true` and reports `verified` from a read-back; an id that is not a user of the location is refused before any write |
-| `fast_forward_contacts` | read-only parked-enrollment preview; selective requeue only with `confirm: true` |
+| `fast_forward_contacts` | read-only parked-enrollment preview; selective requeue only with `confirm: true`; refused past an email or SMS that waits for the send window, until `skipHeldMessage: true` |
 | `raw_request` | GET escape hatch; refuses five call shapes with no legitimate version (measured to do silent damage or nothing); other non-GET methods require `confirm: true`, whose preview carries the route's measured `trap` note when one is known, and return partial-progress evidence. Separately (not one of the five — payload-scoped, not path-scoped, and no confirm hatch), any write whose body carries the scrubber's redaction placeholder is refused, naming the offending step(s); the same guard also covers `edit_workflow` and `repair_workflow`'s whole-document writes — see PROPOSAL-redacted-payload-guard.md |
 
 ### Workflow folders: two upstream quirks the tools hide
@@ -263,7 +286,7 @@ machine-branchable:
 | `VERIFY_FAILED` | the write is not saved as sent: a separate read shows it. For a write that adds something, read once more directly before you send it again: the lists can be late |
 | `VERIFY_UNCLEAR` | HighLevel answered 5xx or not at all, and nobody can tell yet whether the write is saved — do the read in `data.nextRead` before you send it again |
 | `LOCATION_UNBOUND` | this registration declares no permitted locations (`GHL_INTERNAL_LOCATIONS` unset) and the call would write — not a credential problem, see **Location binding** |
-| `LOCATION_FORBIDDEN` | the call named an account outside this registration's permitted set, in the `locationId` argument, a `raw_request` path/query segment, or a `raw_request` body — not a credential problem, see **Location binding** |
+| `LOCATION_FORBIDDEN` | the call named an account outside this registration's permitted set (in an argument, a path, a query or a body), or the object belongs to another account — not a credential problem, see **Location binding** |
 | `LOCATION_PATH_REWRITE` | a `raw_request` path contains a relative (`.`/`..`) segment or resolves to a different origin; refused rather than reasoned about |
 | `LOCATION_DENYLISTED` | a `raw_request` targets an agency-wide write that no per-location binding can sanction |
 | `LEGACY_LOCATIONS_ENV` | this registration sets the old `GHL_LOCATIONS` (renamed to `GHL_INTERNAL_LOCATIONS` in 0.43.0) but not the new one — refused on reads and writes rather than silently widening reads to every location the credential reaches |

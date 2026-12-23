@@ -62,6 +62,8 @@ Body {
   moved. It is **selective**, not all-or-nothing.
 - The move sends the contact to the **NEXT step** and fires it. It does **not** evaluate the
   wait's window/condition — you are skipping the wait, not advancing simulated time.
+- 🔴 At an email or SMS that waits for the send window (row `status` `wait_window_time`), the next step means that the message is
+  never sent. The tool and the script refuse this without `skipHeldMessage` / `--skip-held-message`.
 
 ## Selective vs bulk
 

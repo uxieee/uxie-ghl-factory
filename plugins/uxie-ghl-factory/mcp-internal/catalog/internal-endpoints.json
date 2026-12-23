@@ -11449,7 +11449,8 @@
       "reach": "proven",
       "coveredBy": [
         "audit_site",
-        "build_funnel_page"
+        "build_funnel_page",
+        "get_funnel"
       ],
       "rawCallable": true,
       "transport": "json",
@@ -14546,6 +14547,7 @@
       "reach": "proven",
       "coveredBy": [
         "audit_site",
+        "build_funnel_page",
         "edit_funnel",
         "get_funnel"
       ],
@@ -33687,6 +33689,9 @@
       "note": "Live-proven 2026-09-08 on the designated sandbox. Body {workflowIds:[...], status:'draft'|'published', updatedBy}. PRECISE: naming one id out of three published workflows moved exactly that one, confirmed by a separate list read. REVERSIBLE: status:'published' put all three back, so this is a status setter, not an unpublish-only route. `updatedBy` is required — omitting it is a 400 \"updatedBy is required and must be a non-empty string\". THE TRAP: that 400 still carries a full results envelope (totalProcessed 1, successfulUpdates 0, failedUpdates 1, details naming the workflow), so a caller keying on the presence of `results` rather than on the status code reads a refusal as a result. The 200 body counts the service's own work, not the stored status — read back. backgroundTasksCreated was 0 on every call. UNPROVEN: what unpublishing does to enrollments already in flight; the probe workflows carried none.",
       "reach": "proven-live",
       "coveredBy": [
+        "edit_workflow",
+        "repair_workflow",
+        "restore_workflow_version",
         "unpublish_workflows"
       ],
       "rawCallable": true,
@@ -35807,6 +35812,7 @@
         "copy_workflow_to_location",
         "create_workflow_folder",
         "duplicate_workflow",
+        "find_workflows_using",
         "list_account_entities",
         "list_workflow_folders",
         "list_workflows",
@@ -37674,6 +37680,7 @@
         "duplicate_workflow",
         "edit_workflow",
         "export_workflow",
+        "find_workflows_using",
         "get_trigger_logs",
         "get_workflow_digest",
         "get_workflow_runtime_window",

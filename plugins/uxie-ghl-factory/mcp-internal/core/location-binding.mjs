@@ -70,7 +70,7 @@ export function accountArguments(tool) {
   ARGUMENTS.set(schema, [...found.values()]);
   return ARGUMENTS.get(schema);
 }
-function valuesAt(v, [key, ...rest]) {
+export function valuesAt(v, [key, ...rest]) {
   if (Array.isArray(v)) return v.flatMap((x) => valuesAt(x, key === undefined ? [] : [key, ...rest]));
   if (key === undefined) return v === undefined || v === null ? [] : [v];
   if (!v || typeof v !== 'object') return [];

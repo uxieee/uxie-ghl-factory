@@ -99,7 +99,7 @@ test('lenient inputs and the mark: a list or an object that came as a text is re
   for (const [name, args, place] of cases) for (const confirm of [undefined, true]) { const { r, gateways } = await bound(name, { locationId: OURS, ...args, ...(confirm ? { confirm } : {}) }); assert.equal(r.code, 'VALIDATION_FAILED', JSON.stringify(r).slice(0, 300)); assert.ok(r.detail.includes(` in ${place} is a mark`), r.detail); assert.equal(gateways(), 0); }
 });
 test('the cursor of list_workflows carries no account: one that names an account in any way is not ours, and the limit counts for the call', async () => {
-  for (const cursor of [`o=100&n=200&locationId=${THEIRS}`, `o=100&locationIds=${THEIRS}`, `o=100&l=${THEIRS}`]) { const { r, gateways } = await bound('list_workflows', { locationId: OURS, cursor }); assert.equal(r.code, 'VALIDATION_FAILED', JSON.stringify(r)); assert.equal(gateways(), 0); assert.ok(!JSON.stringify(r).includes(THEIRS)); }
+  for (const cursor of [`o=100&n=200&locationId=${THEIRS}`, `o=100&locationIds=${THEIRS}`, `o=100&l=${THEIRS}`]) { const { r, gateways } = await bound('list_workflows', { locationId: OURS, cursor }); assert.equal(r.code, 'VALIDATION_FAILED', JSON.stringify(r)); assert.ok(gateways() <= 1, 'the tool asks nothing; the server may ask which accounts this login reaches (core/foreign-accounts.mjs)'); assert.ok(!JSON.stringify(r).includes(THEIRS)); }
   const { r } = await bound('list_workflows', { LocationID: THEIRS, cursor: 'o=100' }); assert.equal(r.code, 'LOCATION_FORBIDDEN');
 });
 
