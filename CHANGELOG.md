@@ -13,7 +13,7 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
-## [1.51.0] — 2026-12-23
+## [1.51.0] — 2026-12-24
 
 **A small change of a calendar keeps its opening hours, and one call names the known faults of your chat bots and phone agents.** Tested with
 recorded and made-up answers of HighLevel. Two parts have also run in a live test account, on 2026-12-23. An
