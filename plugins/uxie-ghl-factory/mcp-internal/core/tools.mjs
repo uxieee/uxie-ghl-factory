@@ -3369,12 +3369,12 @@ export const TOOLS = [
     description: describe('set_agent_deployment',
       'Put ONE agent on ONE channel in the Agent Deployment routing table (the Deploy page\'s channel rows), or change '
       + 'that row. Writes only the named agent\'s row: creates it when the agent has none on that channel + provider, '
-      + 'otherwise PATCHes the full row. Reads the WHOLE table before and after and fails unless every other row is '
+      + 'otherwise PATCHes the keys that change. Reads the WHOLE table before and after and fails unless every other row is '
       + 'byte-identical and the target row equals what you asked. The routing table is account-wide: a row decides which '
       + 'bot answers a channel\'s conversations, so check data.preview.collisions (enabled rows of other agents on the same '
       + 'channel whose tag audience overlaps; GHL answers 409 naming the row) before confirming. Two bots share a channel '
-      + 'only with disjoint tag scopes: one includes a tag, the other includes a different tag or EXCLUDES it (use OR for '
-      + 'several excludes). channel: ' + CHANNELS.join(' | ') + ' (WebChat = the Chat widget card). Email and WebChat, and any '
+      + 'only with disjoint tag scopes: one includes a tag, the other includes a different tag or EXCLUDES it (several excludes need '
+      + 'excludeTagsOperator, mostly OR). data.preview.audience says who will be answered. channel: ' + CHANNELS.join(' | ') + ' (WebChat = the Chat widget card). Email and WebChat, and any '
       + 'marketplace providerId (SMS or Email providers only), are always "all" identifiers. enabled is required. On a '
       + 'row that exists, what you do not name stays as it is stored (data.preview.kept), and an empty tag list that you send empties that list. '
       + 'allIdentifiers:true ends the list of numbers; specificIdentifiers: [] alone is refused. data.preview.becomesEmpty shows the old content. Refuses an ambiguous target (two rows for the agent), a tag '
@@ -3393,7 +3393,7 @@ export const TOOLS = [
       includeTags: z.array(z.string()).optional(),
       includeTagsOperator: z.string().optional().describe('AND | OR (default AND)'),
       excludeTags: z.array(z.string()).optional(),
-      excludeTagsOperator: z.string().optional().describe('AND | OR (default AND)'),
+      excludeTagsOperator: z.string().optional().describe('needed with two or more excludeTags, unless OR is stored: OR leaves out everybody with one of the tags, AND only people with all of them'),
       confirm: z.boolean().default(false),
       confirmationToken: z.string().optional().describe('No longer needed (2026-11-18): confirm:true writes in one call. Accepted from older callers and ignored.'),
     }),
