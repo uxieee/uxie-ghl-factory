@@ -29,10 +29,12 @@ import { nodeLayerCss, storedMap, LAYER_SPEC_KEYS } from './style-layer.mjs';
 import { applyDynamicText, DTR_KINDS } from './dynamic-text.mjs';
 import { withStoredClass } from './element-class.mjs';
 import { mergeCss } from './css-merge.mjs';
-import { deviceStrayCss, iconCss, namedCss, namedSizes, offDevices, silentKeys, strayCss } from './restyle.mjs';
+import { deviceStrayCss, distanceCss, frameOnBox, iconCss, namedCss, namedSizes, offDevices, shortCss, silentKeys, strayCss } from './restyle.mjs';
+import { FRAME, LONG, placeBorder, placeStyles, showBorder, silentStyles } from './style-place.mjs';
 import { typographyValue, setRootVars, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, isWebFont, upsertCustomFont, customFamily, setPageColors, pageColorValue, PAGE_COLOR_SLOTS } from './page-fonts.mjs';
 import { entranceClass, hoverClass, entranceCss, hoverCss, stripAnimationCss, parentAnimationOffset, ENTRANCE_METAS, HOVER_METAS } from './page-animation.mjs';
 
+const forget = (node, key, name) => { for (const map of [node[key], node.element?.[key]]) if (map) delete map[name]; };
 const mergeInto = (node, key, patch) => {
   node[key] = { ...(node[key] ?? {}), ...patch };
   // The builder also reads a canonical copy from node.element (see withElement); keep them equal.
@@ -292,6 +294,9 @@ export function applyPageEdits(pageData, ops, { compileSizes = () => '', kindLay
         // "" is an empty value like [] and {}: it clears.
         try { knobs = sectionKnobs(o); styling = sectionStylingPatch(o.customClass === '' ? { ...o, customClass: [] } : o); } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
         const meta = hit.node; const changed = []; const was = structuredClone(meta);
+        const frame = placeBorder('section', meta.class, styling.merge, { ...meta.styles, ...styling.merge.styles });
+        if (frame.on) { styling.merge.class = { ...styling.merge.class, ...showBorder(meta) }; }
+        changed.push(...frame.notes.map((note) => `note: ${note}`));
         const isOff = o.entranceAnimation === null && Boolean(meta.class?.entranceAnimation?.value);
         if (isOff) { mergeInto(meta, 'class', { entranceAnimation: OFF }); dropKnobs(meta, ENTRANCE_KNOBS); changed.push('class.entranceAnimation'); }
         for (const [layer, patch] of Object.entries(styling.merge)) { mergeInto(meta, layer, patch); changed.push(...Object.keys(patch).map((k) => `${layer}.${k}`)); }
@@ -384,24 +389,33 @@ export function applyPageEdits(pageData, ops, { compileSizes = () => '', kindLay
         changed.push('title');
       }
       if (o.extra && Object.keys(o.extra).length) { mergeInto(hit.node, 'extra', o.extra); changed.push(...Object.keys(o.extra).map((k) => `extra.${k}`)); }
-      if (o.styles && Object.keys(o.styles).length) {
-        mergeInto(hit.node, 'styles', o.styles); changed.push(...Object.keys(o.styles).map((k) => `styles.${k}`));
-        // The sheet of a store or order element is made anew below. Any other element gets the named values, in the place of the old ones.
-        if (!isPorted) { const keys = Object.keys(o.styles); write(strayCss(hit.section.general?.sectionStyles, hit.node, beforeNode, keys) + namedCss(hit.node, 'styles', keys)); changed.push(...silentKeys(hit.node, keys)); }
-      }
-      // The wrapper and tablet / mobile maps: merged into the node, and the named values into its rules, as a builder save writes them.
-      const layerPatch = {};
-      try {
-        if (o.wrapper) layerPatch.wrapper = storedMap(o.wrapper);
-        for (const k of ['tabletStyles', 'mobileStyles', 'tabletWrapper', 'mobileWrapper']) if (o[k]) layerPatch[k] = storedMap(o[k]);
-      } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
-      for (const [layer, patch] of Object.entries(layerPatch)) { mergeInto(hit.node, layer, patch); changed.push(...Object.keys(patch).map((k) => `${layer}.${k}`)); }
-      if (!isPorted) for (const [layer, patch] of Object.entries(layerPatch)) {
-        const keys = Object.keys(patch); const sheet = hit.section.general?.sectionStyles;
-        write((layer === 'wrapper' ? offDevices(sheet, hit.node, beforeNode.wrapper, keys) : deviceStrayCss(sheet, hit.node, layer, keys)) + namedCss(hit.node, layer, keys));
-      }
+      // The styles, the wrapper and the tablet / mobile maps: each value goes where the page builder keeps it (style-place.mjs), is merged into the
+      // node, and replaces the old one in its rules. The sheet of a store or order element is made anew below.
+      let layers = {};
+      try { for (const k of ['styles', ...LAYER_SPEC_KEYS]) if (o[k] && Object.keys(o[k]).length) layers[k] = k === 'styles' ? o[k] : storedMap(o[k]); } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
+      if (!isPorted) {
+        const { meta, type } = hit.node; const isElement = type === 'element'; const sheetNow = () => hit.section.general?.sectionStyles ?? ''; const named = layers;
+        const placed = isElement ? placeStyles(meta, named, beforeNode) : { maps: named, moved: [], notes: [] }; layers = placed.maps;
+        const onBox = isElement && frameOnBox(sheetNow(), hit.node, beforeNode);
+        const frame = placeBorder(meta ?? type, beforeNode.class, named, { ...beforeNode.styles, ...named.styles }, onBox); const isHidden = !frame.on && frame.isHidden;
+        if (frame.on) { Object.assign(clsPatch, showBorder(hit.node)); mergeInto(hit.node, 'class', { borders: clsPatch.borders }); }
+        for (const [layer, patch] of Object.entries(layers)) { mergeInto(hit.node, layer, patch); changed.push(...Object.keys(patch).map((k) => placed.moved.find((m) => m.to === `${layer}.${k}` && !(k in (named[layer] ?? {})))?.from.concat(` → ${layer}.${k}`) ?? `${layer}.${k}`)); }
+        // What moved leaves its old place, and so does an older margin of the same side.
+        const left = [...new Map(placed.moved.flatMap(({ from, to }) => { const [layer, key] = from.split('.'); const side = to.split('.')[1]; return [[layer, key], ...(/^margin/.test(side) ? [[layer, side]] : [])]; }).map((x) => [x.join('.'), x])).values()].filter(([layer, key]) => !(key in layers[layer]));
+        for (const [layer, key] of left) forget(hit.node, layer, key);
+        for (const layer of ['styles', ...LAYER_SPEC_KEYS]) {
+          const keys = [...Object.keys(layers[layer] ?? {}), ...left.filter(([from]) => from === layer).map(([, key]) => key)]; if (!keys.length) continue;
+          const isDevice = layer === 'tabletStyles' || layer === 'mobileStyles';
+          write((layer === 'styles' ? strayCss(sheetNow(), hit.node, beforeNode, keys) : layer === 'wrapper' ? offDevices(sheetNow(), hit.node, beforeNode.wrapper, keys)
+            : deviceStrayCss(sheetNow(), hit.node, layer, isDevice && isHidden ? keys.filter((key) => !FRAME.includes(key)) : keys)) + shortCss(hit.node, layer, keys) + namedCss(hit.node, layer, keys));
+        }
+        write(distanceCss(sheetNow(), hit.node, left));
+        if (frame.on) changed.push('class.borders');
+        if (isElement) changed.push(...['styles', 'tabletStyles', 'mobileStyles'].flatMap((layer) => silentKeys(hit.node, layer, Object.keys(layers[layer] ?? {}))), ...[...placed.notes, ...silentStyles(hit.node, named)].map((note) => `note: ${note}`));
+        changed.push(...frame.notes.map((note) => `note: ${note}`));
+      } else for (const [layer, patch] of Object.entries(layers)) { mergeInto(hit.node, layer, patch); changed.push(...Object.keys(patch).map((k) => `${layer}.${k}`)); }
       // A size or weight is compiled from the node, the way the builder compiles it, and so are the icons of a button.
-      if (!isPorted) { write(namedSizes(compileSizes(hit.node), o)); const icons = iconCss(hit.node, o.extra, o.styles); write(icons.css); changed.push(...icons.notes); }
+      if (!isPorted) { write(namedSizes(compileSizes(hit.node), { ...o, styles: layers.styles })); const icons = iconCss(hit.node, o.extra, o.styles); write(icons.css); changed.push(...icons.notes); }
       // A node of a kind whose per-kind rules are compiled here: BOTH layers the builder writes for it (generic + per-kind) are
       // regenerated — the rules of its old state are taken out of the section's sheet and those of its new state written (a value
       // that no longer switches a rule on must not leave the old rule behind). A new state the measurements do not cover refuses
@@ -412,8 +426,8 @@ export function applyPageEdits(pageData, ops, { compileSizes = () => '', kindLay
         const why = kindLayer.refusal(hit.node, palette);
         if (why) { report.push({ i, op: 'set', nodeId: o.nodeId, error: `${hit.node.meta}: ${why}; the builder compiles this kind's CSS on its next save — nothing was written` }); continue; }
         const { styles: _s, ...noStyles } = hit.node;
-        const layers = (n) => [nodeLayerCss(n), kindLayer.css(n, palette)];
-        const oldL = layers(beforeNode), newL = layers(hit.node);
+        const sheets = (n) => [nodeLayerCss(n), kindLayer.css(n, palette)];
+        const oldL = sheets(beforeNode), newL = sheets(hit.node);
         let cur = hit.section.general?.sectionStyles ?? ''; let stale = false;
         for (let k = 0; k < 2; k++) if (oldL[k] !== newL[k]) { if (oldL[k] && cur.includes(oldL[k])) cur = cur.replace(oldL[k], ''); else if (oldL[k]) stale = true; }
         // the generic layer of the NEW state (all of it, not only the wrapper and per-device parts) then the per-kind layer
@@ -426,7 +440,7 @@ export function applyPageEdits(pageData, ops, { compileSizes = () => '', kindLay
       }
       if (!changed.length) { report.push({ i, op: 'set', nodeId: o.nodeId, error: `this set changes nothing: give at least one value in ${ELEMENT_SET.filter((k) => k !== 'appendCss').join(', ')}` }); continue; }
       hit.node.updated = true;
-      report.push({ i, op: 'set', nodeId: o.nodeId, meta: hit.node.meta, changed, expect: { extra: o.extra ?? {}, styles: o.styles ?? {}, class: clsPatch, ...(typeof o.title === 'string' ? { title: o.title } : {}), ...layerPatch } });
+      report.push({ i, op: 'set', nodeId: o.nodeId, meta: hit.node.meta, changed, expect: { extra: o.extra ?? {}, styles: {}, class: clsPatch, ...(typeof o.title === 'string' ? { title: o.title } : {}), ...layers } });
       // w7-6 (orchestrator DECISION 2026-11-07): an unrelated edit to a STORED order-form is allowed; it gets a warning, not a refusal.
       if (orderFormOldShape(hit.node)) report.push({ i, op: 'set', nodeId: o.nodeId, warn: `${hit.node.meta} is stored on this page in the old composer shape: ${OLD_ORDER_FORM_MESSAGE}. The edit was applied; rebuild the order form with build_funnel_page.` });
     } else if (o.op === 'replace-text') {

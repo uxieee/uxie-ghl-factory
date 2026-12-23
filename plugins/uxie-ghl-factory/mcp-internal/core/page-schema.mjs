@@ -8,10 +8,12 @@ import { readBack, readCall, sameValue } from './read-back.mjs';
 const enc = encodeURIComponent;
 
 /** The id of the schema that the page has now, from its record. The newest version that says something decides, also when it says "none": somebody
- *  took it away. A version without the key was saved by our own tool before it knew this. */
+ *  took it away. A version without the key was saved by our own tool before it knew this. The search ends at the live version: what stands behind it
+ *  is what the page had once. */
 export function schemaIdOf(record) {
   const timeOf = (v) => Date.parse(v?.updatedAt) || 0;
-  return [...(record?.versionHistory ?? [])].sort((a, b) => timeOf(b) - timeOf(a)).find((v) => v && 'schemaMarkupId' in v)?.schemaMarkupId || null;
+  const rows = [...(record?.versionHistory ?? [])].filter(Boolean).sort((a, b) => timeOf(b) - timeOf(a)); const live = rows.findIndex((v) => v.pageType === 'live');
+  return (live === -1 ? rows : rows.slice(0, live + 1)).find((v) => 'schemaMarkupId' in v)?.schemaMarkupId || null;
 }
 
 /**

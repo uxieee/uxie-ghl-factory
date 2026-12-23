@@ -23,6 +23,10 @@ commit bodies carry the detail.
   radius made a picture larger. Now the value goes into the rule of the element, in the place of the old one, and the rules for phones still
   win. An icon of a button that you take away is gone for visitors too (bl-1249). A value for the phone or the tablet shows there also on a page
   that an older version of the plugin made (bl-1093): a padding of 3 px on the phone was 33 px, because the box kept the old one.
+- **A style that you `set` shows, or the answer says that it does not** (bl-1093, bl-1096). Each value goes where the page builder keeps it:
+  a distance, and the alignment of a button, to the wrapper; a border also gets the class without which HighLevel hides it. Before, a border was
+  drawn around the whole width of the column. A value that this kind of element cannot show gets a sentence with what does, for example
+  `fontSize` on a heading. The border of a picture or a text has not been seen on a live page yet, and the answer says so.
 - **A page asks only for the fonts that it uses** (bl-489), and never for Arial, Georgia and others that every device has. Every full build asked
   for three fonts that nobody had chosen.
 - **`edit_funnel` changes the name of a step product** (`name`, bl-821), **and the colours and the link text of the cookie banner** (`colors`,

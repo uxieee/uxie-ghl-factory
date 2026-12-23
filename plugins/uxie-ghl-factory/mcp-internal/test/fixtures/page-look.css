@@ -1,0 +1,18 @@
+/* Made by us, for test/page-look.test.mjs. This is not HighLevel's stylesheet and no part of it: each rule below is one fact about a public page
+   that decides how our own rules look there, in our own words. The comparison with a real page is done by hand, outside this repository. */
+
+/* A width includes the padding and the border. */
+* { box-sizing: border-box; }
+
+/* The browser's own distances would hide ours. */
+body, h2, p { margin: 0; }
+
+/* The boxes of a column stand below each other, and each is as wide as the column. */
+.look-column { display: flex; flex-direction: column; }
+
+/* The container of a picture fills its box, and the picture never leaves its container. */
+.look-picture { width: 100%; }
+.look-picture img { max-width: 100%; vertical-align: middle; }
+
+/* An element without a border has this class, and nothing beats it. */
+.noBorder { border: none !important; }

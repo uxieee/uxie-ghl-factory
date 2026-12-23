@@ -106,6 +106,8 @@ Autosave answers `201` to all of these:
 - **Ops:**
   - `set`: merges `extra` / `styles` / `wrapper` / the tablet and mobile maps into one node by id, and puts the named values
     into the rules of that node in the public stylesheet, in the place of the old ones. On a section id, `set` takes the section keys below (not `extra`).
+    A value stands where the page builder keeps it: `styles.marginTop` becomes `wrapper.marginTop`, and `textAlign` of a button also
+    `wrapper.textAlign` (`changed` shows both names). A `note` in `changed` names each value that visitors do not see, and what to name instead.
   - `replace-text` {`oldText`, `newText`, `nodeId`?}: one exact text on the page becomes another one, for example a link inside a long
     legal text. No read is needed before it, and the rest of the text is not sent. `oldText` must be as stored (`&amp;` in an address, tags
     included) and must stand there once: else it is refused and the places are named with what stands around them.
