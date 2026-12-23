@@ -104,8 +104,8 @@ Autosave answers `201` to all of these:
   the call is refused. Get node ids from `get_funnel` view `page` (`pageId`, and `search` for a text): a short list, not the page data.
 - **Everything the ops do not name** is written back as read. Each op is verified by VALUE on a separate read.
 - **Ops:**
-  - `set`: merges `extra` / `styles` / `wrapper` / the tablet and mobile maps into one node by id, and compiles them
-    into the public stylesheet. On a section id, `set` takes the section keys below (not `extra`).
+  - `set`: merges `extra` / `styles` / `wrapper` / the tablet and mobile maps into one node by id, and puts the named values
+    into the rules of that node in the public stylesheet, in the place of the old ones. On a section id, `set` takes the section keys below (not `extra`).
   - `replace-text` {`oldText`, `newText`, `nodeId`?}: one exact text on the page becomes another one, for example a link inside a long
     legal text. No read is needed before it, and the rest of the text is not sent. `oldText` must be as stored (`&amp;` in an address, tags
     included) and must stand there once: else it is refused and the places are named with what stands around them.

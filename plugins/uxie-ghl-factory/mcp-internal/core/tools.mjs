@@ -2353,7 +2353,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   } catch (e) {
     return fail(CODES.VALIDATION_FAILED, e.message, e.remediation ?? 'Fix the op named in the message.');
   }
-  const { pageData: edited, report, errors } = applyPageEdits(current, ops, { compileStyles: (id, _meta, styles) => leafStyleCss(id, styles), compileSizes: elementSizeCss,
+  const { pageData: edited, report, errors } = applyPageEdits(current, ops, { compileSizes: elementSizeCss,
     kindLayer: { handles: (meta) => KIND_CSS_KINDS.includes(meta), css: kindLayerCss, refusal: kindCssRefusal } });
   // Every family this call wrote through a variable is loaded and declared, as the builder would.
   if (fonts && !errors.length && !whole) applyTypography(edited, {}, fonts.reg);

@@ -1,0 +1,84 @@
+// Put single values into a stylesheet: into the rule of the element that is there, not beside it (bl-490, bl-1103).
+//
+// A page that the page builder has saved holds one minified sheet, and rules of many elements stand in one list. To append a new rule leaves the
+// old one: its other values, its !important, its icon. And a plain rule at the end wins over the rules for phones that stand before it. So a
+// value replaces the old one where that stands; an element leaves a shared rule before its value changes; all other bytes stay.
+import { blocks, splitSelectors } from './page-structure.mjs';
+
+/** The value of a declaration that must go, in the CSS to add. */
+export const GONE = '__gone__';
+const plain = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([>,:()])\s*/g, '$1').trim();
+const isGroup = (block) => block.body !== null && /^@(media|supports|container|layer)\b/i.test(block.prelude);
+
+/** The declarations of a rule: [{prop, value, text}]. A ; in quotes or brackets ends none. */
+function declarationsOf(body) {
+  const parts = []; let depth = 0; let quote = null; let cur = '';
+  for (let i = 0; i < body.length; i += 1) {
+    const c = body[i];
+    if (quote) { cur += c; if (c === '\\') cur += body[i += 1] ?? ''; else if (c === quote) quote = null; continue; }
+    if (c === '"' || c === "'") quote = c; else if (c === '(') depth += 1; else if (c === ')') depth -= 1;
+    if (c === ';' && depth <= 0) { parts.push(cur); cur = ''; } else cur += c;
+  }
+  parts.push(cur);
+  return parts.map((text) => text.trim()).filter(Boolean).map((text) => { const at = text.indexOf(':'); return { prop: text.slice(0, at).trim().toLowerCase(), value: text.slice(at + 1).trim(), text }; });
+}
+const SIDES = ['top', 'right', 'bottom', 'left'];
+/** `padding` and `margin` as four values, when one side of them must go. */
+function withSides(list, gone) {
+  return list.flatMap((d) => {
+    if (!['padding', 'margin'].includes(d.prop) || !gone.some((prop) => prop.startsWith(`${d.prop}-`)) || /[(]/.test(d.value)) return [d];
+    const isImportant = /!\s*important/i.test(d.value); const v = d.value.replace(/!\s*important/i, '').trim().split(/\s+/); const four = [v[0], v[1] ?? v[0], v[2] ?? v[0], v[3] ?? v[1] ?? v[0]];
+    return SIDES.map((side, i) => { const value = `${four[i]}${isImportant ? '!important' : ''}`; return { prop: `${d.prop}-${side}`, value, text: `${d.prop}-${side}:${value}` }; });
+  });
+}
+const write = (list) => list.map((d) => d.text).join(';');
+const text = (block) => (block.body === null ? block.raw ?? `${block.prelude};` : `${block.prelude}{${block.body}}`);
+
+/** One rule {selector, list} into the blocks of one level. `atEnd`: where a rule goes that has no place yet. */
+function putRule(level, selector, wanted) {
+  const isOurs = (block) => block.body !== null && !block.prelude.startsWith('@') && splitSelectors(block.prelude).some((s) => plain(s) === selector);
+  const last = level.filter(isOurs).at(-1);
+  // What stands there last decides. When it is the same value already, nothing changes.
+  const now = new Map(level.filter(isOurs).flatMap((block) => declarationsOf(block.body)).map((d) => [d.prop, d.value]));
+  const list = wanted.filter((d) => (d.value === GONE ? true : plain(now.get(d.prop) ?? '') !== plain(d.value)));
+  if (!list.length) return level;
+  const names = new Set(list.map((d) => d.prop)); const gone = list.filter((d) => d.value === GONE).map((d) => d.prop); const fresh = list.filter((d) => d.value !== GONE);
+  const out = level.flatMap((block) => {
+    if (!isOurs(block)) return [block];
+    const before = declarationsOf(block.body); const rest = withSides(before, gone).filter((d) => !names.has(d.prop)); const own = block === last ? [...rest, ...fresh] : rest;
+    if (own.length === before.length && own.every((d, i) => d.text === before[i].text)) return [block];
+    const others = splitSelectors(block.prelude).filter((s) => plain(s) !== selector);
+    return [...(others.length ? [{ ...block, prelude: others.join(',') }] : []), ...(own.length ? [{ prelude: selector, body: write(own) }] : [])];
+  });
+  if (last || !fresh.length) return out;
+  const rule = { prelude: selector, body: write(fresh) }; const at = out.findIndex((block) => isGroup(block) && splitAll(block).has(selector));
+  return at === -1 ? [...out, rule] : [...out.slice(0, at), rule, ...out.slice(at)];
+}
+/** Every selector in the rules of a group. */
+const splitAll = (group) => new Set(blocks(group.body).filter((b) => b.body !== null).flatMap((b) => splitSelectors(b.prelude)).map(plain));
+
+/** The value that a selector gets for `prop` outside the rules for devices, or undefined. */
+export const valueIn = (sheet, selector, prop) => blocks(sheet ?? '').filter((b) => b.body !== null && splitSelectors(b.prelude).some((s) => plain(s) === plain(selector))).flatMap((b) => declarationsOf(b.body)).filter((d) => d.prop === prop).at(-1)?.value;
+/** The declarations of `css` that `keep({selector, prop, value, group})` wants; group: the @media text around the rule, or ''. */
+export const onlySome = (css, keep) => blocks(css).filter((b) => b.body !== null).map((b) => {
+  const body = isGroup(b) ? blocks(b.body).filter((r) => r.body !== null).map((r) => ({ ...r, body: write(declarationsOf(r.body).filter((d) => keep({ selector: r.prelude, prop: d.prop, value: d.value, group: b.prelude }))) })).filter((r) => r.body).map(text).join('') : write(declarationsOf(b.body).filter((d) => keep({ selector: b.prelude, prop: d.prop, value: d.value, group: '' })));
+  return body ? `${b.prelude}{${body}}` : '';
+}).join('');
+
+/** `sheet` with the declarations of `added`: each one replaces the old value of the same selector, on the same devices. */
+export function mergeCss(sheet, added) {
+  let level = blocks(sheet ?? '');
+  for (const block of blocks(added ?? '')) {
+    if (block.body === null) continue;
+    if (!isGroup(block)) { for (const selector of splitSelectors(block.prelude)) level = putRule(level, plain(selector), declarationsOf(block.body)); continue; }
+    for (const rule of blocks(block.body)) if (rule.body !== null) for (const selector of splitSelectors(rule.prelude)) {
+      const wanted = declarationsOf(rule.body); const isSame = (b) => isGroup(b) && plain(b.prelude) === plain(block.prelude); const own = plain(selector);
+      const home = level.filter((b) => isSame(b) && splitAll(b).has(own)).at(-1) ?? level.filter(isSame).at(-1);
+      // An old value can stand in another block of the same devices: there it goes, and the last one gets the new value.
+      level = level.map((b) => { if (!isSame(b) || (b !== home && !splitAll(b).has(own))) return b; const body = putRule(blocks(b.body), own, b === home ? wanted : wanted.map((d) => ({ ...d, value: GONE }))).map(text).join(''); return body === blocks(b.body).map(text).join('') ? b : { ...b, body }; }).filter((b) => b.body !== '' || !isGroup(b));
+      if (!home && wanted.some((d) => d.value !== GONE)) level = [...level, { prelude: block.prelude, body: `${selector}{${write(wanted.filter((d) => d.value !== GONE))}}` }];
+    }
+  }
+  const made = level.map(text).join('');
+  return made === blocks(sheet ?? '').map(text).join('') ? sheet ?? '' : made;
+}
