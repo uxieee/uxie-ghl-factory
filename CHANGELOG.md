@@ -54,6 +54,8 @@ separately (18 known faults closed with a live proof).
   record, so the text was empty afterwards, and the tool said "ok" (found in a live test on 2026-12-23). In the same way
   `manage_custom_field` emptied the placeholder of a field. An update now sends name and value, or name and placeholder, together. For custom values, custom fields and tags the tool also compares the whole row after the write and names everything
   else that changed, with the old value. If you renamed a custom value or a custom field with an earlier version, check its text or its placeholder.
+  Dropdown, checkbox and radio fields keep their options. A file field would lose its allowed file types, so the tool refuses a new name
+  for it, and for a list of text boxes (HighLevel answers 400), and sends you to HighLevel. Seen live on 2026-12-23.
 - **A chat bot keeps its lists, and a workflow keeps its sender** (bl-1580, bl-1581). `set_agent_deployment` emptied every list that the call
   did not name, so a bot could write to people who were excluded. It keeps each list now: only an empty tag list empties it,
   `allIdentifiers: true` also ends the list of numbers, and an empty list of numbers alone is refused, because it means all numbers. Two or
