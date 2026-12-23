@@ -2535,7 +2535,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
-      "note": "Executed on the sandbox 2026-09-10 by round trip — description changed, read back on a separate request, restored. 🔴 THE READ SHAPE IS NOT THE WRITE SHAPE. Sending back what GET returns answers 422 twice over. First it names ten server-added properties that \"should not exist\" and must be stripped: id, deleted, dateAdded, dateUpdated, isSystemGenerated, locationId, createdBy, lastUpdatedBy, version, notificationStatus. Then it rejects `openHours` — the sub-object the GET itself returned — with \"openHours.must be a valid day of week / daysOfTheWeek must be an array / hours must be an array\". Dropping openHours entirely lands a 200 and leaves the stored hours alone. So a naive read-modify-write is refused, and the refusal arrives one layer at a time.",
+      "note": "Executed on the sandbox 2026-09-10 by round trip — description changed, read back on a separate request, restored. 🔴 THE READ SHAPE IS NOT THE WRITE SHAPE. Sending back what GET returns answers 422 twice over. First it names ten server-added properties that \"should not exist\" and must be stripped: id, deleted, dateAdded, dateUpdated, isSystemGenerated, locationId, createdBy, lastUpdatedBy, version, notificationStatus. Then it rejects `openHours` — the sub-object the GET itself returned — with \"openHours.must be a valid day of week / daysOfTheWeek must be an array / hours must be an array\". 🔴 Dropping openHours entirely lands a 200 and EMPTIES the stored hours (live 2026-12-23, two saves, each read back; the round trip of 2026-09-10 did not look at them). A calendar with emptied hours offered no slots on 2026-09-07. It keeps the other fields that the body does not name. So send the hours along, as rows of ONE day each: {daysOfTheWeek:[1], hours:[…]}; a row with several days is refused with 422. update_calendar does it by itself, and raw_request refuses a save without them and gives them. The public calendars-v3__update-calendar reset the hours and the slot fields in one save (2026-07-17), and nothing stops it: read the calendar first and send them.",
       "reach": "proven",
       "coveredBy": [
         "update_calendar"
@@ -37697,6 +37697,7 @@
         "publish_workflow",
         "repair_workflow",
         "restore_workflow_version",
+        "unpublish_workflows",
         "validate_workflow"
       ],
       "rawCallable": true,
@@ -54730,7 +54731,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
-      "note": "Executed on the sandbox 2026-09-10 by round trip — description changed, read back on a separate request, restored. 🔴 THE READ SHAPE IS NOT THE WRITE SHAPE. Sending back what GET returns answers 422 twice over. First it names ten server-added properties that \"should not exist\" and must be stripped: id, deleted, dateAdded, dateUpdated, isSystemGenerated, locationId, createdBy, lastUpdatedBy, version, notificationStatus. Then it rejects `openHours` — the sub-object the GET itself returned — with \"openHours.must be a valid day of week / daysOfTheWeek must be an array / hours must be an array\". Dropping openHours entirely lands a 200 and leaves the stored hours alone. So a naive read-modify-write is refused, and the refusal arrives one layer at a time.",
+      "note": "Executed on the sandbox 2026-09-10 by round trip — description changed, read back on a separate request, restored. 🔴 THE READ SHAPE IS NOT THE WRITE SHAPE. Sending back what GET returns answers 422 twice over. First it names ten server-added properties that \"should not exist\" and must be stripped: id, deleted, dateAdded, dateUpdated, isSystemGenerated, locationId, createdBy, lastUpdatedBy, version, notificationStatus. Then it rejects `openHours` — the sub-object the GET itself returned — with \"openHours.must be a valid day of week / daysOfTheWeek must be an array / hours must be an array\". 🔴 Dropping openHours entirely lands a 200 and EMPTIES the stored hours (live 2026-12-23, two saves, each read back; the round trip of 2026-09-10 did not look at them). A calendar with emptied hours offered no slots on 2026-09-07. It keeps the other fields that the body does not name. So send the hours along, as rows of ONE day each: {daysOfTheWeek:[1], hours:[…]}; a row with several days is refused with 422. update_calendar does it by itself, and raw_request refuses a save without them and gives them. The public calendars-v3__update-calendar reset the hours and the slot fields in one save (2026-07-17), and nothing stops it: read the calendar first and send them.",
       "reach": "proven",
       "coveredBy": [
         "update_calendar"

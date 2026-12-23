@@ -2712,7 +2712,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          note: 'Executed on the sandbox 2026-09-10 by round trip \u2014 description changed, read back on a separate request, restored. \u{1F534} THE READ SHAPE IS NOT THE WRITE SHAPE. Sending back what GET returns answers 422 twice over. First it names ten server-added properties that "should not exist" and must be stripped: id, deleted, dateAdded, dateUpdated, isSystemGenerated, locationId, createdBy, lastUpdatedBy, version, notificationStatus. Then it rejects `openHours` \u2014 the sub-object the GET itself returned \u2014 with "openHours.must be a valid day of week / daysOfTheWeek must be an array / hours must be an array". Dropping openHours entirely lands a 200 and leaves the stored hours alone. So a naive read-modify-write is refused, and the refusal arrives one layer at a time.',
+          note: 'Executed on the sandbox 2026-09-10 by round trip \u2014 description changed, read back on a separate request, restored. \u{1F534} THE READ SHAPE IS NOT THE WRITE SHAPE. Sending back what GET returns answers 422 twice over. First it names ten server-added properties that "should not exist" and must be stripped: id, deleted, dateAdded, dateUpdated, isSystemGenerated, locationId, createdBy, lastUpdatedBy, version, notificationStatus. Then it rejects `openHours` \u2014 the sub-object the GET itself returned \u2014 with "openHours.must be a valid day of week / daysOfTheWeek must be an array / hours must be an array". \u{1F534} Dropping openHours entirely lands a 200 and EMPTIES the stored hours (live 2026-12-23, two saves, each read back; the round trip of 2026-09-10 did not look at them). A calendar with emptied hours offered no slots on 2026-09-07. It keeps the other fields that the body does not name. So send the hours along, as rows of ONE day each: {daysOfTheWeek:[1], hours:[\u2026]}; a row with several days is refused with 422. update_calendar does it by itself, and raw_request refuses a save without them and gives them. The public calendars-v3__update-calendar reset the hours and the slot fields in one save (2026-07-17), and nothing stops it: read the calendar first and send them.',
           reach: "proven",
           coveredBy: [
             "update_calendar"
@@ -37882,6 +37882,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             "publish_workflow",
             "repair_workflow",
             "restore_workflow_version",
+            "unpublish_workflows",
             "validate_workflow"
           ],
           rawCallable: true,
@@ -54919,7 +54920,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          note: 'Executed on the sandbox 2026-09-10 by round trip \u2014 description changed, read back on a separate request, restored. \u{1F534} THE READ SHAPE IS NOT THE WRITE SHAPE. Sending back what GET returns answers 422 twice over. First it names ten server-added properties that "should not exist" and must be stripped: id, deleted, dateAdded, dateUpdated, isSystemGenerated, locationId, createdBy, lastUpdatedBy, version, notificationStatus. Then it rejects `openHours` \u2014 the sub-object the GET itself returned \u2014 with "openHours.must be a valid day of week / daysOfTheWeek must be an array / hours must be an array". Dropping openHours entirely lands a 200 and leaves the stored hours alone. So a naive read-modify-write is refused, and the refusal arrives one layer at a time.',
+          note: 'Executed on the sandbox 2026-09-10 by round trip \u2014 description changed, read back on a separate request, restored. \u{1F534} THE READ SHAPE IS NOT THE WRITE SHAPE. Sending back what GET returns answers 422 twice over. First it names ten server-added properties that "should not exist" and must be stripped: id, deleted, dateAdded, dateUpdated, isSystemGenerated, locationId, createdBy, lastUpdatedBy, version, notificationStatus. Then it rejects `openHours` \u2014 the sub-object the GET itself returned \u2014 with "openHours.must be a valid day of week / daysOfTheWeek must be an array / hours must be an array". \u{1F534} Dropping openHours entirely lands a 200 and EMPTIES the stored hours (live 2026-12-23, two saves, each read back; the round trip of 2026-09-10 did not look at them). A calendar with emptied hours offered no slots on 2026-09-07. It keeps the other fields that the body does not name. So send the hours along, as rows of ONE day each: {daysOfTheWeek:[1], hours:[\u2026]}; a row with several days is refused with 422. update_calendar does it by itself, and raw_request refuses a save without them and gives them. The public calendars-v3__update-calendar reset the hours and the slot fields in one save (2026-07-17), and nothing stops it: read the calendar first and send them.',
           reach: "proven",
           coveredBy: [
             "update_calendar"
@@ -81959,7 +81960,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "PUT /calendars/{calendarId}": {
           reach: "proven",
-          note: 'Executed on the sandbox 2026-09-10 by round trip \u2014 description changed, read back on a separate request, restored. \u{1F534} THE READ SHAPE IS NOT THE WRITE SHAPE. Sending back what GET returns answers 422 twice over. First it names ten server-added properties that "should not exist" and must be stripped: id, deleted, dateAdded, dateUpdated, isSystemGenerated, locationId, createdBy, lastUpdatedBy, version, notificationStatus. Then it rejects `openHours` \u2014 the sub-object the GET itself returned \u2014 with "openHours.must be a valid day of week / daysOfTheWeek must be an array / hours must be an array". Dropping openHours entirely lands a 200 and leaves the stored hours alone. So a naive read-modify-write is refused, and the refusal arrives one layer at a time.'
+          note: 'Executed on the sandbox 2026-09-10 by round trip \u2014 description changed, read back on a separate request, restored. \u{1F534} THE READ SHAPE IS NOT THE WRITE SHAPE. Sending back what GET returns answers 422 twice over. First it names ten server-added properties that "should not exist" and must be stripped: id, deleted, dateAdded, dateUpdated, isSystemGenerated, locationId, createdBy, lastUpdatedBy, version, notificationStatus. Then it rejects `openHours` \u2014 the sub-object the GET itself returned \u2014 with "openHours.must be a valid day of week / daysOfTheWeek must be an array / hours must be an array". \u{1F534} Dropping openHours entirely lands a 200 and EMPTIES the stored hours (live 2026-12-23, two saves, each read back; the round trip of 2026-09-10 did not look at them). A calendar with emptied hours offered no slots on 2026-09-07. It keeps the other fields that the body does not name. So send the hours along, as rows of ONE day each: {daysOfTheWeek:[1], hours:[\u2026]}; a row with several days is refused with 422. update_calendar does it by itself, and raw_request refuses a save without them and gives them. The public calendars-v3__update-calendar reset the hours and the slot fields in one save (2026-07-17), and nothing stops it: read the calendar first and send them.'
         },
         "PUT /email-isv/feature/domain/set-default-headers/{domain}": {
           kind: "write",
@@ -84145,7 +84146,7 @@ var init_define_TOOL_CATALOG = __esm({
         ]
       },
       build_workflow: {
-        description: "Build workflow \u2014 proof: live-runtime (2026-11-22), floor: documented; risk: write",
+        description: "Build workflow \u2014 proof: live-runtime (2026-11-22), floor: documented; risk: write. A draft, except the flow of a chat bot: HighLevel publishes that one, and data.botFlow says if one of its triggers is on.",
         risk: "write",
         proof: "live-runtime (2026-11-22)",
         proofFloor: "documented",
@@ -84772,7 +84773,7 @@ var init_define_TOOL_CATALOG = __esm({
         ]
       },
       get_ai_configuration_bundle: {
-        description: 'Check the AI agents of a sub-account and read their settings (Conversation AI, Voice AI, Managed Agents) \u2014 proof: external-receipt-required; risk: read. Call it with view:"checks" first: checks.findings names each fault (a placeholder that people read, a booking calendar that is off, a tag nobody has, a deleted widget \u2026) with its place and repair, and agents has one line for each. "certain": the stored data proves it; "likely": look at it. checks.notChecked: what nobody could read. No finding does not prove that a bot answers. agentId: one agent. Without view: every setting of all agents (long), and nobody looks for faults; with one agentId both. All three surfaces are always attempted; one that cannot be read is complete:false with items null, never an empty agent list. Managed Agents need companyId. Per chat agent the full answer holds routing (a row for each channel; routingPinned: rows fixed to some identifiers, which is legal) and outbound (its configs and triggers); with agentId also actionRecords. outboundArmed: true only when a config and a trigger are enabled and the mode is on, null when unknown (then the agent is in outboundUnread); it excludes campaign eligibility, for which outboundEnabled is the floor. Live canary required before Full audit.',
+        description: 'Check the AI agents of a sub-account and read their settings (Conversation AI, Voice AI, Managed Agents) \u2014 proof: external-receipt-required; risk: read. Call it with view:"checks" first: checks.findings names each fault (a placeholder that people read, a booking calendar that is off, a tag nobody has, a deleted widget \u2026) with its place and repair, and agents has one line for each. "certain": the stored data proves it; "likely": look at it. checks.notChecked: what nobody could read. No finding does not prove that a bot answers. agentId: one agent. More than 25 agents: checks.next names the skip for the next call. Without view: every setting of all agents (long), and nobody looks for faults; with one agentId both. All three surfaces are always attempted; one that cannot be read is complete:false with items null, never an empty agent list. Managed Agents need companyId. Per chat agent the full answer holds routing (a row for each channel; routingPinned: rows fixed to some identifiers, which is legal) and outbound (its configs and triggers); with agentId also actionRecords. outboundArmed: true only when a config and a trigger are enabled and the mode is on, null when unknown (then the agent is in outboundUnread); it excludes campaign eligibility, for which outboundEnabled is the floor. Live canary required before Full audit.',
         risk: "read",
         proof: "external-receipt-required",
         proofFloor: "external-receipt-required",
@@ -85880,7 +85881,7 @@ var init_define_TOOL_CATALOG = __esm({
         ]
       },
       unpublish_workflows: {
-        description: "Stand published workflows back down to draft, in bulk \u2014 proof: live-runtime (2026-11-22); risk: write",
+        description: 'Stand published workflows back down to draft, in bulk \u2014 proof: live-runtime (2026-11-22); risk: write. The flow of a chat bot has no draft: it is left out (cannotBeDraft). Its bot is stopped with update_convai_agent mode "off".',
         risk: "write",
         proof: "live-runtime (2026-11-22)",
         proofFloor: "live-runtime (2026-09-09)",
@@ -86249,7 +86250,7 @@ var init_define_TOOL_CATALOG = __esm({
         ]
       },
       restore_workflow_version: {
-        description: "Restore a workflow to an earlier version \u2014 proof: live-runtime (2026-11-22); risk: write",
+        description: "Restore a workflow to an earlier version \u2014 proof: live-runtime (2026-11-22); risk: write. Not for the flow of a chat bot, which is always published: the refusal names the way.",
         risk: "write",
         proof: "live-runtime (2026-11-22)",
         proofFloor: "external-receipt-required",
@@ -121880,7 +121881,8 @@ function sameHours(a, b) {
   };
   return plain7(a) === plain7(b);
 }
-var CALENDAR = /^\/calendars\/[^/]+$/;
+var teamOf = (calendar) => Array.isArray(calendar?.teamMembers) && calendar.teamMembers.length ? { teamMembers: calendar.teamMembers } : {};
+var CALENDAR = /^\/calendars\/[^/]+$/i;
 var decoded = (text2) => {
   try {
     return decodeURIComponent(text2);
@@ -121889,9 +121891,9 @@ var decoded = (text2) => {
   }
 };
 async function rawHoursRefusal({ method, path, body: body3, read }) {
-  const route2 = String(path).split("?")[0].replace(/\/+$/, "");
+  const route2 = String(path).split("?")[0].replace(/\/{2,}/g, "/").replace(/\/$/, "");
   if (method !== "PUT" || !CALENDAR.test(decoded(route2)) || !isMap2(body3) || Object.hasOwn(body3, "openHours")) return null;
-  const refusal3 = (detail, how, openHours) => ({ ...fail(CODES.VALIDATION_FAILED, detail, `Nothing was sent. ${how} To clear them on purpose, name openHours with an empty value.`), ...openHours === void 0 ? {} : { data: { openHours } } });
+  const refusal3 = (detail, how, data2) => ({ ...fail(CODES.VALIDATION_FAILED, detail, `Nothing was sent. ${how} To clear them on purpose, name openHours with an empty value.`), ...data2 ? { data: data2 } : {} });
   let answer;
   try {
     answer = await read(route2);
@@ -121904,10 +121906,11 @@ async function rawHoursRefusal({ method, path, body: body3, read }) {
   if (!isMap2(calendar)) return refusal3("this save does not name openHours, so HighLevel empties the opening hours, and nobody could read if the calendar holds some", "Read the calendar, then name openHours in the body too.");
   const { rows: rows2 } = hoursToSend(calendar.openHours);
   if (rows2?.length === 0) return null;
+  const team = Object.hasOwn(body3, "teamMembers") ? {} : teamOf(calendar);
   return refusal3(
     "this save does not name openHours, and HighLevel empties the opening hours of a calendar that a save does not name. It keeps the other fields",
-    rows2 ? "Send the same call with openHours as data.openHours holds them, one row for each day." : "The hours stand in a form that nobody has seen; data.openHours holds them as they are. Try them in the body: a wrong form is refused and changes nothing.",
-    rows2 ?? calendar.openHours
+    (rows2 ? "Send the same call with openHours as data.openHours holds them, one row for each day." : "The hours stand in a form that nobody has seen; data.openHours holds them as they are. Try them in the body: a wrong form is refused and changes nothing.") + (team.teamMembers ? " This calendar has a team, and HighLevel can refuse a save without it: send data.teamMembers as teamMembers too." : ""),
+    { openHours: rows2 ?? calendar.openHours, ...team }
   );
 }
 
@@ -121948,6 +121951,7 @@ var ROUTE_SAVES = Object.freeze({
     save: "replaces",
     proof: live("2026-12-23", "a new name kept the description, and the options of a dropdown, a checkbox and a radio field, and emptied the file types of a file field; on 2026-09-08 the name alone emptied the placeholder"),
     tool: "manage_custom_field",
+    inApp: "Settings, Custom Fields",
     read: { path: "/locations/{loc}/customFields/{id}", one: "customField" },
     keys: FIELD_KEYS,
     // the row in the list has no description
@@ -121997,7 +122001,7 @@ var isMap3 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var isFilled = (v) => v !== void 0 && v !== null && v !== "" && !(typeof v === "object" && Object.keys(v).length === 0);
 var partsOf = (path) => {
   try {
-    return decodeURIComponent(String(path).split("?")[0]).replace(/\/+$/, "").split("/");
+    return decodeURIComponent(String(path).split("?")[0]).replace(/\/{2,}/g, "/").replace(/\/$/, "").split("/");
   } catch {
     return [];
   }
@@ -122006,7 +122010,7 @@ function savedRoute(method, path) {
   const parts = partsOf(path);
   for (const [route2, row] of Object.entries(ROUTE_SAVES)) {
     const [verb, template] = route2.split(" "), names = template.split("/");
-    if (verb === method && names.length === parts.length && names.every((n, i) => n.startsWith("{") ? parts[i] !== "" : n === parts[i])) return { route: route2, row, params: Object.fromEntries(names.flatMap((n, i) => n.startsWith("{") ? [[n.slice(1, -1), parts[i]]] : [])) };
+    if (verb === method && names.length === parts.length && names.every((n, i) => n.startsWith("{") ? parts[i] !== "" : n.toLowerCase() === parts[i].toLowerCase())) return { route: route2, row, params: Object.fromEntries(names.flatMap((n, i) => n.startsWith("{") ? [[n.slice(1, -1), parts[i]]] : [])) };
   }
   return null;
 }
@@ -122025,18 +122029,26 @@ async function rawSaveRefusal({ method, path, body: body3, read }) {
     if (error51?.code === CODES.LOCATION_FORBIDDEN) throw error51;
     answer = null;
   }
+  const why = answer?.ok ? "the answer came in another form" : answer?.status ? `HTTP ${answer.status}` : "no answer";
   if ([400, 404, 422].includes(answer?.status)) return null;
   const { rows: rows2, one } = row.read, list6 = answer?.ok ? answer.json?.[rows2] : null, stored = rows2 ? Array.isArray(list6) ? list6.find((r) => (r?.id ?? r?._id) === id) ?? null : void 0 : answer?.ok && isMap3(answer.json?.[one]) ? answer.json[one] : void 0;
   if (stored === null) return null;
-  if (stored === void 0) return refusal3(`HighLevel empties what a save on this route does not name, and nobody could read if something stands in ${row.empties.join(", ")}`, `Use ${row.tool}, or read ${from} and name ${row.empties.join(", ")} in the body too.`);
+  const blind = `HighLevel empties what a save on this route does not name, and nobody could read (${why}) if something stands in ${row.empties.join(", ")}`;
+  if (stored === void 0 && row.byType) return fail(CODES.VALIDATION_FAILED, `${blind}, or in a part that only some types have`, `Nothing was sent, and it is not possible now: ${row.tool} needs the same read. Send it again in a minute. If the read is refused each time, this login may not see it: change it in HighLevel (${row.inApp}).`);
+  if (stored === void 0) return refusal3(blind, `Use ${row.tool}, or read ${from} and name ${row.empties.join(", ")} in the body too.`);
   const spec = { ...row, ...row.byType?.(stored) }, lost = spec.empties.filter((k) => isFilled(stored[k]) && !isNamed(spec, k));
   if (!lost.length) return null;
-  const nameOf7 = (k) => saveNames(spec, k)[0];
+  const nameOf7 = (k) => saveNames(spec, k)[0], keep2 = Object.fromEntries(lost.map((k) => [nameOf7(k), stored[k]])), hidden = JSON.stringify(ok(keep2).data) !== JSON.stringify(keep2);
   return refusal3(
     `HighLevel empties what a save on this route does not name. These are filled and not in the body: ${lost.map(nameOf7).join(", ")}`,
-    `Use ${row.tool}: it keeps them by itself. Or send the same call with the fields of data.keep in the body.`,
-    { keep: Object.fromEntries(lost.map((k) => [nameOf7(k), stored[k]])) }
+    `Use ${row.tool}: it keeps them by itself.${hidden ? " The stored text holds a secret, so it is not shown here to send along." : " Or send the same call with the fields of data.keep in the body."}`,
+    hidden ? null : { keep: keep2 }
   );
+}
+function alsoToHold({ method, path, body: body3 }) {
+  const { row } = savedRoute(method, path) ?? {}, held = (k) => isMap3(body3) && [row.names?.[k] ?? k, ...row.also?.[k] ?? []].some((n) => Object.hasOwn(body3, n));
+  const open2 = row?.save === "replaces" ? row.empties.filter((k) => !held(k)).map((k) => row.names?.[k] ?? k) : [];
+  return open2.length ? ` This save empties what it does not name, so the body must also hold ${open2.join(", ")} when ${open2.length > 1 ? "they are" : "it is"} filled.` : "";
 }
 function rawSaveNote({ method, path }) {
   return savedRoute(method, path)?.row.save === "unknown" ? "Nobody has seen if HighLevel keeps the fields that this save did not name. Read the object and compare it with what stood there before." : null;
@@ -147082,7 +147094,7 @@ var isPage = (v) => isObject5(v) && Array.isArray(v.sections) && ("settings" in 
 var no = (detail, remediation = "Nothing was written. Correct the file and send the same call again.") => ({ failure: fail(CODES.VALIDATION_FAILED, detail, remediation) });
 var named = (keys) => `${[...new Set(keys.map((k) => isPrintable(k) ? k : "(a name that is not shown)"))].slice(0, 5).join(", ")}${keys.length > 5 ? ` and ${keys.length - 5} more` : ""}`;
 var pageRead = ({ locationId, funnelId, pageId }) => readCall({ tool: "get_funnel", args: { locationId, funnelId, view: "page", pageId, writeTo: "<a new path>" } });
-function readContentFile(path, call2) {
+function readContentFile(path, call3) {
   if (typeof path !== "string" || !isAbsolute2(path)) return no("contentPath must be an absolute file path.", 'Pass e.g. "/Users/you/project/page.json".');
   let text2;
   let raw2;
@@ -147099,7 +147111,7 @@ function readContentFile(path, call2) {
     return no("the file at contentPath is not JSON in UTF-8.", "Write {sections} or {edits} as for the call itself, as JSON, or use the page file of get_funnel.");
   }
   const of2 = (result) => ({ ...result, raw: raw2 });
-  const toPage = `Nothing was sent. To change a whole page, make its file with ${pageRead(call2)}, change pageData there and send it.`;
+  const toPage = `Nothing was sent. To change a whole page, make its file with ${pageRead(call3)}, change pageData there and send it.`;
   if (!isObject5(raw2)) return of2(no("the file at contentPath holds no object."));
   if (isObject5(raw2.pageData) && typeof raw2.base === "string") {
     const { pageData, ...head } = raw2;
@@ -147760,8 +147772,8 @@ function applyPageEdits(pageData, ops, { compileStyles = () => "", compileSizes 
         const meta3 = hit.node;
         const changed3 = [];
         const was = structuredClone(meta3);
-        const isOff = o.entranceAnimation === null && Boolean(meta3.class?.entranceAnimation?.value);
-        if (isOff) {
+        const isOff2 = o.entranceAnimation === null && Boolean(meta3.class?.entranceAnimation?.value);
+        if (isOff2) {
           mergeInto(meta3, "class", { entranceAnimation: OFF });
           dropKnobs(meta3, ENTRANCE_KNOBS);
           changed3.push("class.entranceAnimation");
@@ -147778,14 +147790,14 @@ function applyPageEdits(pageData, ops, { compileStyles = () => "", compileSizes 
           report.push({ i, op: "set", nodeId: o.nodeId, error: `this set changes nothing: give at least one value in ${SECTION_SET.join(", ")}` });
           continue;
         }
-        if (styling.touchesCss || isOff) {
+        if (styling.touchesCss || isOff2) {
           const sid = hit.section.id;
           const old = nodeLayerCss({ ...was, id: sid });
           const sheet = hit.section.general?.sectionStyles ?? "";
           const isGone = Object.entries(styling.replace).some(([k, map2]) => Object.keys(said(was[k]) ?? {}).some((p2) => !(p2 in map2)));
           if (old && isGone && !sheet.includes(old)) changed3.push(NOTE_OLD_RULES);
           let css = `${old ? sheet.split(old).join("") : sheet}${nodeLayerCss({ ...meta3, id: sid })}`;
-          if (o.entranceAnimation || isOff) css = stripAnimationCss(css, sid) + entranceCss(sid, meta3.class);
+          if (o.entranceAnimation || isOff2) css = stripAnimationCss(css, sid) + entranceCss(sid, meta3.class);
           hit.section.general = { ...hit.section.general ?? {}, sectionStyles: css };
           changed3.push("section.general.sectionStyles");
         }
@@ -147805,7 +147817,7 @@ function applyPageEdits(pageData, ops, { compileStyles = () => "", compileSizes 
           changed3.push("section.general.sectionStyles");
         }
         meta3.updated = true;
-        report.push({ i, op: "set", nodeId: o.nodeId, meta: "section", changed: changed3, expect: { extra: { ...knobs.extra, ...styling.merge.extra ?? {} }, class: { ...knobs.cls, ...styling.merge.class ?? {}, ...isOff ? { entranceAnimation: OFF } : {} }, styles: styling.merge.styles ?? {}, wrapper: styling.merge.wrapper ?? {}, ...styling.replace }, whole: Object.keys(styling.replace) });
+        report.push({ i, op: "set", nodeId: o.nodeId, meta: "section", changed: changed3, expect: { extra: { ...knobs.extra, ...styling.merge.extra ?? {} }, class: { ...knobs.cls, ...styling.merge.class ?? {}, ...isOff2 ? { entranceAnimation: OFF } : {} }, styles: styling.merge.styles ?? {}, wrapper: styling.merge.wrapper ?? {}, ...styling.replace }, whole: Object.keys(styling.replace) });
         continue;
       }
       const stray = straySetKeys(o, ELEMENT_SET);
@@ -148639,6 +148651,58 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 
+// ../skills/create-ghl-workflow/engine/bot-flow.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var BOT_FLOW_RULE = "HighLevel keeps the flow of a chat bot published; it has no draft. It answers nobody while its triggers are off, or while its bot is off.";
+var NO_SECOND_BUILD = "Do not build it again: HighLevel does not delete such a flow while its bot exists.";
+var isBotFlow = (flow, triggers = flow?.triggers) => flow?.workflowType === "agent" || Array.isArray(triggers) && triggers.some((t) => /^conv_ai_/.test(String(t?.type ?? "")));
+var isOn = (t) => typeof t?.active === "boolean" ? t.active : t?.status === "published";
+var isOff = (t) => typeof t?.active === "boolean" ? !t.active : t?.status === "draft";
+var triggerRows = (json3) => [json3, json3?.triggers, json3?.data].find(Array.isArray) ?? null;
+var botIdsIn = (triggers) => [...new Set((triggers ?? []).flatMap((t) => Array.isArray(t?.conditions) ? t.conditions : []).filter((c) => c?.field === "botId" && typeof c.value === "string" && c.value).map((c) => c.value))];
+var call = (tool, args) => `${tool} ${JSON.stringify(args)}`;
+function botOff({ account, workflowId, triggers }) {
+  const [first, ...others] = botIdsIn(triggers);
+  const off = (agentId) => call("update_convai_agent", { locationId: account, agentId, spec: { mode: "off" }, confirm: true });
+  if (first) return `${off(first)}${others.length ? `, and the same for agentId ${others.join(", ")}` : ""}`;
+  const find = `the agent whose objectiveBuilderWorkflowId is "${workflowId}" in ${call("get_ai_configuration_bundle", { locationId: account })}`;
+  return triggers ? `make the bot with mode "off", because no trigger names one yet. If there is one already, it is ${find}: ${off("<its id>")}` : `switch off ${find}: ${off("<its id>")}`;
+}
+function seenTriggers(triggers) {
+  if (!Array.isArray(triggers)) return { on: null, say: "It is not known if a trigger of it is on" };
+  const notOff = triggers.filter((t) => !isOff(t));
+  const named4 = (t) => `"${t?.name ?? t?.type}" (${t?.id ?? t?._id ?? "no id"})`;
+  if (!notOff.length) return { on: 0, say: triggers.length === 0 ? "It has no trigger, so nobody enters it" : `Its trigger${triggers.length > 1 ? "s are" : " is"} off, so nobody enters it` };
+  const on = notOff.filter(isOn);
+  if (!on.length) return { on: null, say: `It is not known if a trigger of it is on: ${notOff.map(named4).join(", ")} does not say it` };
+  return { on: on.length, say: `Its trigger${on.length > 1 ? "s" : ""} ${on.map(named4).join(", ")} ${on.length > 1 ? "are" : "is"} on, so people who write to its bot can enter it` };
+}
+function botFlowSave({ account, flow, triggers }) {
+  if (!isBotFlow(flow, triggers) || flow.status === "published") return null;
+  const { on, say } = seenTriggers(triggers);
+  return `This is the flow of a chat bot. This save publishes it, because HighLevel has no draft for it. ${say}.${on === 0 ? "" : ` To keep the bot quiet, first: ${botOff({ account, workflowId: flow.id ?? flow._id, triggers })}.`}`;
+}
+var BOT_FLOW_PREVIEW = `${BOT_FLOW_RULE} build_workflow sends the triggers as off. After its last write it reads them and says what it sees: that is a read, not a promise. So keep the bot in mode "off" until it may answer. HighLevel does not delete such a flow while its bot exists.`;
+var publishedAs = { published: "This is the flow of a chat bot, so HighLevel published it.", draft: 'This is the flow of a chat bot. It reads "draft" now, and the next save publishes it.' };
+function builtBotFlow({ account, id, status, triggers }) {
+  const { on, say } = seenTriggers(triggers);
+  const off = botOff({ account, workflowId: id, triggers });
+  const is = publishedAs[status] ?? "This is the flow of a chat bot, and HighLevel publishes such a flow.";
+  if (on === 0) return { status, triggersOn: 0, note: `${is} ${say}. It starts when you call publish_workflow, or when somebody opens it in the builder. To keep the bot quiet: ${off}.` };
+  return {
+    status,
+    triggersOn: on,
+    note: BOT_FLOW_RULE,
+    wrong: `${is} ${say}.`,
+    next: `${on ? "Do this now" : `Look first: ${call("export_workflow", { locationId: account, workflowId: id })}. If a trigger is on`}: ${off}. ${NO_SECOND_BUILD} Go on with edit_workflow.`
+  };
+}
+
 // ../skills/create-ghl-workflow/engine/folders.mjs
 init_define_BUILDER_VALIDATORS();
 init_define_CONTACT_FILTER_FIELDS();
@@ -149077,11 +149141,11 @@ function checkOpportunityAssociation(norm3, oppTriggerTypes, accepted = /* @__PU
 // ../skills/create-ghl-workflow/engine/folders.mjs
 var FOLDER_PAGE = 100;
 var MAX_FOLDER_PAGES = 100;
-async function readAllFolders(call2, loc2) {
+async function readAllFolders(call3, loc2) {
   const out = [];
   for (let page = 0; page < MAX_FOLDER_PAGES; page++) {
     const q5 = new URLSearchParams({ type: "directory", limit: String(FOLDER_PAGE), offset: String(page * FOLDER_PAGE), sortBy: "name", sortOrder: "asc" });
-    const r = await call2("GET", `/workflow/${loc2}/list?${q5}`);
+    const r = await call3("GET", `/workflow/${loc2}/list?${q5}`);
     if (!r?.ok) return { folders: null, error: `the folder list answered HTTP ${r?.status ?? "?"} on page ${page + 1}` };
     const rows2 = Array.isArray(r.json?.rows) ? r.json.rows : [];
     out.push(...rows2.filter((x) => (x?.type ?? "directory") === "directory"));
@@ -149654,18 +149718,18 @@ var clean = (name) => String(name ?? "").trim();
 var MOST_READS_BEFORE = 2;
 function sparing(ctx) {
   let left = MOST_READS_BEFORE;
-  const call2 = async (method, path, ...rest) => {
+  const call3 = async (method, path, ...rest) => {
     const own = ctx.own(path);
     if (own) return { ok: true, status: 200, json: own.json };
     if (left === 0) throw new Error("the list is too long to read before the write");
     left -= 1;
     return ctx.call(method, path, ...rest);
   };
-  return { ...ctx, call: call2, get: getWith(call2) };
+  return { ...ctx, call: call3, get: getWith(call3) };
 }
 var EMPTY = "an empty answer";
-var getWith = (call2) => async (path, options) => {
-  const r = await call2("GET", path, void 0, options);
+var getWith = (call3) => async (path, options) => {
+  const r = await call3("GET", path, void 0, options);
   if (!r?.ok) throw readFailed(r);
   if (isBlank(r.json)) throw new Error(EMPTY);
   return r.json;
@@ -149807,7 +149871,7 @@ function watchWrites({ rule: rule2, args, deps, isRead }) {
     }
     readError = null;
     if (rule2.reads?.some((r) => route(r).test(`${verb} ${path}`)) || rule2.anyRoute && isRead(verb, path)) return run();
-    const call2 = (...given) => target.call(...given);
+    const call3 = (...given) => target.call(...given);
     const ctx = {
       method: verb,
       path,
@@ -149815,9 +149879,9 @@ function watchWrites({ rule: rule2, args, deps, isRead }) {
       options,
       args,
       gw: target,
-      call: call2,
+      call: call3,
       made,
-      get: getWith(call2),
+      get: getWith(call3),
       own: (p2) => seen.findLast((g) => !g.stale && pathKey(g.path) === pathKey(p2)),
       seen: (paths) => seen.filter((g) => [paths].flat().some((p2) => route(p2).test(g.path)))
     };
@@ -149878,7 +149942,9 @@ function watchWrites({ rule: rule2, args, deps, isRead }) {
     const data2 = isObject6(result.data) ? result.data : {};
     const next = rule2.next ? rule2.next(args, data2) : null;
     const why = `HighLevel accepted the write, but the read after it ${readError ? `failed (${readError})` : "does not show the full change"}`;
-    return { ...readBackFailure({ answer: "unclear", why }, { what: "the change", next }), ...dataOf({
+    const failure2 = readBackFailure({ answer: "unclear", why }, { what: "the change", next });
+    const also = result.ok ? "" : rule2.also?.(data2);
+    return { ...failure2, ...also ? { remediation: `${failure2.remediation} ${also}` } : {}, ...dataOf({
       ...data2,
       answer: "unclear",
       nextRead: next,
@@ -150198,7 +150264,7 @@ var WRITE_RULES = {
   publish_workflow: { next: at3("get_workflow_digest", "workflowId"), inTool: true, reads: CHECKS },
   build_workflow: {
     next: (a, d) => d.wid ? { tool: "get_workflow_digest", args: { ...loc(a), workflowId: d.wid } } : { tool: "list_workflows", args: { ...loc(a), search: a.spec?.name ?? "" } },
-    also: (d) => d.wid ? "The workflow EXISTS as a draft: do not build it again, add what is missing with edit_workflow." : "",
+    also: (d) => !d.wid ? "" : d.botFlow ? `The flow EXISTS. ${BOT_FLOW_RULE} ${NO_SECOND_BUILD} Add what is missing with edit_workflow.` : "The workflow EXISTS as a draft: do not build it again, add what is missing with edit_workflow.",
     reads: CHECKS,
     writes: [
       newWorkflow("name"),
@@ -150869,7 +150935,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     return fail(
       CODES.LOCATION_FORBIDDEN,
       `nobody can say whose object ${[open2.size && `${word ? `"${word}" in ` : ""}the path of this ${method} request names`, list6 && `${list6} in this ${method} request names`].filter(Boolean).join(", and whose object ")}: HighLevel takes the id of every account of this login`,
-      `Nothing was sent. ${!open2.size ? "" : !read ? "No read of the catalogue shows it. " : `GET ${read.get} ${{ failed: "was asked and gave no answer", foreign: "was asked and names another account too", silent: "was asked and names no account" }[read.how]}. `}${lists}${lists && !list6 ? "" : `Find ${[open2.size && !lists && "the object", list6].filter(Boolean).join(" and ")} in a list of this account: when the request for the list names this account (locationId in the query, or in the path of a known route), the server remembers the rows, and the same call goes through. `}If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.`
+      `Nothing was sent. ${!open2.size ? "" : !read ? "No read of the catalogue shows it. " : `GET ${read.get} ${{ failed: "was asked and gave no answer", foreign: "was asked and names another account too", silent: "was asked and names no account" }[read.how]}. `}${lists}${lists && !list6 ? "" : `Find ${[open2.size && !lists && "the object", list6].filter(Boolean).join(" and ")} in a list of this account: when the request for the list names this account (locationId in the query, or in the path of a known route), the server remembers the rows, and the same call goes through. `}If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.${alsoToHold({ method, path, body: content })}`
     );
   };
   const askedFor = ({ method, path, body: body3 }) => {
@@ -153285,7 +153351,7 @@ function makeGateway({ tokenFile, loc: loc2, rail = "jwt", fetchImpl = fetch, sl
     return res;
   };
   const RETRYABLE_ON_401 = /* @__PURE__ */ new Set(["GET", "HEAD"]);
-  const call2 = async (method, path, body3, baseOrOptions) => {
+  const call3 = async (method, path, body3, baseOrOptions) => {
     let res = await request(method, path, body3, baseOrOptions);
     if (res.status === 401 && RETRYABLE_ON_401.has(String(method).toUpperCase())) {
       res = await request(method, path, body3, baseOrOptions);
@@ -153491,7 +153557,7 @@ function makeGateway({ tokenFile, loc: loc2, rail = "jwt", fetchImpl = fetch, sl
     });
     return { hit: r.answer === "saved" ? r.value : null, attempts: r.reads, last };
   };
-  return { call: call2, callWithMeta, stream, readBackUntil, loc: loc2, rail, uid: creds.uid, companyId: creds.companyId ?? null, capabilities: { unauthenticatedRawUpload: true } };
+  return { call: call3, callWithMeta, stream, readBackUntil, loc: loc2, rail, uid: creds.uid, companyId: creds.companyId ?? null, capabilities: { unauthenticatedRawUpload: true } };
 }
 
 // core/compose-keep.mjs
@@ -156625,7 +156691,7 @@ function buildCalendarBody(stored, patch) {
   if (unknown2.length) throw new Error(`update_calendar: keys outside the typed patch: ${unknown2.join(", ")}. Writable: ${CALENDAR_PATCH_KEYS.join(", ")}`);
   const changed2 = keys.filter((k) => !same2(stored?.[k], patch[k]));
   const body3 = Object.fromEntries(changed2.map((k) => [k, patch[k]]));
-  if (Array.isArray(stored?.teamMembers) && stored.teamMembers.length) body3.teamMembers = stored.teamMembers;
+  Object.assign(body3, teamOf(stored));
   const { rows: rows2 } = hoursToSend(stored?.openHours);
   if (rows2?.length) body3.openHours = rows2;
   return { body: body3, changed: changed2 };
@@ -156724,9 +156790,9 @@ function makeCalendarTools(deps) {
             ...fail(
               CODES.ENGINE_ABORT,
               "the change is stored, but the opening hours of the calendar are not the ones that were sent along.",
-              `Do not send this update again. It can also be the work of another person at the same moment: ask the user. To put the old hours back: raw_request PUT /calendars/{calendarId}, host "ai", body {"openHours": <data.openHoursBefore>}.`
+              `Do not send this update again. It can also be the work of another person at the same moment: ask the user. To put the old hours back: raw_request PUT /calendars/${args.calendarId}, host "ai", body data.putBack (openHours as they were${before.teamMembers?.length ? ", and the team" : ""}).`
             ),
-            data: { calendarId: args.calendarId, changes, openHoursBefore: body3.openHours, openHoursNow: after.openHours ?? null, guardedFieldsChanged }
+            data: { calendarId: args.calendarId, changes, putBack: { openHours: body3.openHours, ...teamOf(before) }, openHoursBefore: body3.openHours, openHoursNow: after.openHours ?? null, guardedFieldsChanged }
           };
         }
         return ok({
@@ -156738,7 +156804,7 @@ function makeCalendarTools(deps) {
             guardedBefore: Object.fromEntries(guardedFieldsChanged.map((k) => [k, before[k] ?? null])),
             warning: `The save changed fields that it did not name: ${guardedFieldsChanged.join(", ")}. guardedBefore holds the old content. Put it back in HighLevel when no tool takes it.`
           } : {},
-          readBack: "calendar read on a separate GET after the PUT"
+          readBack: `calendar read on a separate GET after the PUT${body3.openHours ? ". The opening hours went along as they stood directly before the save: a change that somebody made in that moment is written over" : ""}`
         });
       }, args)
     },
@@ -159901,8 +159967,8 @@ function seoWriteOf({ gw, args, record: record2 }) {
     last = r.json ?? {};
     return partOf(last);
   } };
-  const send = async ({ call: call2, waits }) => {
-    const write = await call2(() => gw.call(request.method, request.path, request.body));
+  const send = async ({ call: call3, waits }) => {
+    const write = await call3(() => gw.call(request.method, request.path, request.body));
     if (!write.threw && write.value.ok) return {};
     const judged2 = await afterUncertainWrite({ write, readBack: { ...options, ...waits() } });
     if (judged2.answer === null) return { failure: withFailureData(write.threw ? write.failure : fromHttp(write.value.status, write.value.json), { note: "nothing was written: the page-record SEO write was refused, so the autosave was not sent" }) };
@@ -227627,9 +227693,9 @@ function assetWorkflowTypes(wf = {}) {
   return "default,contacts";
 }
 var assetsPath = (loc2, wf) => `/workflows-marketplace/location/${loc2}/assets?workflowTypes=${assetWorkflowTypes(wf)}`;
-async function fetchActionSchema(call2, loc2, wf) {
+async function fetchActionSchema(call3, loc2, wf) {
   try {
-    const r = await call2("GET", assetsPath(loc2, wf));
+    const r = await call3("GET", assetsPath(loc2, wf));
     if (!r?.ok || !r.json) return null;
     const schema2 = parseActionSchema(r.json);
     return schema2.size ? schema2 : null;
@@ -233661,6 +233727,9 @@ function validateAiBundleInput(input = {}) {
     companyId: source.companyId ?? null,
     // One agent: the three lists are read as always, because only they say what an id is; then the settings of this one only.
     agentId: source.agentId ?? null,
+    // A part of the agents, for a look at many: `take` of them, after the first `skip`, counted over the three lists together. null: all.
+    skip: boundedInteger2(source.skip, { min: 0, max: Number.MAX_SAFE_INTEGER, fallback: 0, name: "skip" }),
+    take: source.take === void 0 ? null : boundedInteger2(source.take, { min: 1, max: 1e3, fallback: null, name: "take" }),
     maxPages: boundedInteger2(source.maxPages, { min: 1, max: MAX_PAGE_BUDGET, fallback: AI_BUNDLE_DEFAULTS.maxPages, name: "maxPages" })
   };
 }
@@ -234131,6 +234200,7 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
   let capturedAt = null;
   let quarantined = false;
   let identityIncomplete2 = false;
+  let listed2 = 0;
   const shapeLogs = new Map(AI_BUNDLE_COMPONENTS.map((name) => [name, makeShapeLog()]));
   const routingShapeLogs = new Map(AI_BUNDLE_COMPONENTS.filter((name) => AI_SURFACES[name].routingCapabilityId).map((name) => [name, makeShapeLog()]));
   const components = {};
@@ -234284,7 +234354,9 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
       },
       rateLimit,
       truncated: !complete,
-      warnings
+      warnings,
+      ...config2.take === null ? {} : { window: { skip: config2.skip, listed: listed2 } }
+      // for the check (core/agent-check.mjs)
     };
   };
   try {
@@ -234301,6 +234373,11 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
     }
     throw error51;
   }
+  function inWindow(items) {
+    const live2 = items.filter((item) => item.tombstone !== true), from = Math.max(0, config2.skip - listed2), to = Math.max(from, config2.skip + config2.take - listed2);
+    listed2 += live2.length;
+    return live2.slice(from, to);
+  }
   async function sweep(name) {
     const surface = AI_SURFACES[name];
     const component = components[name];
@@ -234308,7 +234385,7 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
     if (discovered === null) return;
     const { items, reconciled } = discovered;
     if (!reconciled && items.length === 0) return;
-    const kept = config2.agentId === null ? items : items.filter((item) => item.id === config2.agentId);
+    const kept = config2.agentId !== null ? items.filter((item) => item.id === config2.agentId) : config2.take === null ? items : inWindow(items);
     component.items = kept;
     component.applicable = reconciled ? items.length > 0 : "unknown";
     component.detailDenominator = kept.filter((item) => item.tombstone !== true).length;
@@ -236734,10 +236811,10 @@ function planReadinessChecks({ templates = [], triggerTypes = [], settings = {},
   }
   return [...plan2.values()];
 }
-async function runReadinessChecks(plan2, { call: call2, loc: loc2 }) {
+async function runReadinessChecks(plan2, { call: call3, loc: loc2 }) {
   const g = async (p2) => {
     try {
-      const r = await call2("GET", p2);
+      const r = await call3("GET", p2);
       return r?.ok ? r.json : null;
     } catch {
       return null;
@@ -236745,7 +236822,7 @@ async function runReadinessChecks(plan2, { call: call2, loc: loc2 }) {
   };
   const gWithStatus = async (p2) => {
     try {
-      const r = await call2("GET", p2);
+      const r = await call3("GET", p2);
       return { json: r?.ok ? r.json : null, status: r?.status ?? null };
     } catch {
       return { json: null, status: null };
@@ -236753,7 +236830,7 @@ async function runReadinessChecks(plan2, { call: call2, loc: loc2 }) {
   };
   const post = async (p2, body3) => {
     try {
-      const r = await call2("POST", p2, body3);
+      const r = await call3("POST", p2, body3);
       return r?.ok ? r.json : null;
     } catch {
       return null;
@@ -237291,12 +237368,12 @@ function registryResolvers(raw2 = {}) {
 
 // ../skills/create-ghl-workflow/engine/account-lists.mjs
 var isObj3 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-function askOnce(call2, isList) {
+function askOnce(call3, isList) {
   const answers = /* @__PURE__ */ new Map();
   return (method, path, ...rest) => {
-    if (method !== "GET" || rest.some((x) => x !== void 0) || !isList(path)) return call2(method, path, ...rest);
+    if (method !== "GET" || rest.some((x) => x !== void 0) || !isList(path)) return call3(method, path, ...rest);
     if (!answers.has(path)) {
-      const answer = Promise.resolve().then(() => call2(method, path));
+      const answer = Promise.resolve().then(() => call3(method, path));
       const forget = () => answers.delete(path);
       answers.set(path, answer);
       answer.then((r) => {
@@ -237353,8 +237430,8 @@ var noting = (note) => new Proxy([], {
   }
 });
 var unreadNote = (unreadable) => unreadable.length ? ` NOTE: these account lists could not be READ, so a name above may exist and simply be unseen: ${unreadable.map((b) => `${b.key} (${b.why ?? (b.status ? `HTTP ${b.status}` : "no response")})`).join(", ")}.` : "";
-function accountLists({ call: call2, loc: loc2, readers = {} }) {
-  const ask = askOnce(call2, isAccountList(loc2));
+function accountLists({ call: call3, loc: loc2, readers = {} }) {
+  const ask = askOnce(call3, isAccountList(loc2));
   const read = /* @__PURE__ */ new Map();
   const unreadable = [];
   const load = async (name) => {
@@ -238113,12 +238190,12 @@ function collectSkillIds(ir) {
   walk5(ir?.graph ?? []);
   return [...ids3];
 }
-async function resolveAgentSkills(ir, call2, loc2) {
+async function resolveAgentSkills(ir, call3, loc2) {
   const ids3 = collectSkillIds(ir);
   const out = { checked: ids3.length, unresolved: [], unavailable: null };
   for (let i = 0; i < ids3.length; i += RESOLVE_BATCH) {
     const batch = ids3.slice(i, i + RESOLVE_BATCH);
-    const r = await call2("GET", `/workflow/agent/${encodeURIComponent(loc2)}/skills/resolve?ids=${batch.map((x) => encodeURIComponent(x)).join(",")}`);
+    const r = await call3("GET", `/workflow/agent/${encodeURIComponent(loc2)}/skills/resolve?ids=${batch.map((x) => encodeURIComponent(x)).join(",")}`);
     if (!r || !r.ok) {
       out.unavailable = `the skills library answered ${r?.status ?? "no response"} for ${batch.join(", ")}`;
       return out;
@@ -238202,13 +238279,13 @@ var REMEDIATION_BY_ASSET_TYPE = /* @__PURE__ */ new Map([
 function remediationFor(f) {
   return REMEDIATION.get(f?.ruleId) ?? REMEDIATION_BY_ASSET_TYPE.get(f?.assetType) ?? "";
 }
-async function validateAssets(call2, loc2, { templates, triggers, companyId } = {}) {
+async function validateAssets(call3, loc2, { templates, triggers, companyId } = {}) {
   if (!Array.isArray(templates)) return { checked: false, skipped: "no templates to validate", errors: EMPTY2, warnings: EMPTY2 };
   const reqBody = { templates, triggers: Array.isArray(triggers) ? triggers : [] };
   if (companyId) reqBody.companyId = companyId;
   let res;
   try {
-    res = await call2("POST", `/workflow/${encodeURIComponent(loc2)}/validate-assets`, reqBody);
+    res = await call3("POST", `/workflow/${encodeURIComponent(loc2)}/validate-assets`, reqBody);
   } catch (e2) {
     return { checked: false, skipped: `transport failed: ${e2?.message ?? String(e2)}`, errors: EMPTY2, warnings: EMPTY2 };
   }
@@ -238302,10 +238379,10 @@ function checkCustomObjectSteps(templates = [], schemas = /* @__PURE__ */ new Ma
   }
   return { errors, notChecked };
 }
-async function fetchObjectSchemas(call2, loc2, keys) {
+async function fetchObjectSchemas(call3, loc2, keys) {
   const out = /* @__PURE__ */ new Map();
   if (!keys.length) return out;
-  const list6 = await call2("GET", `/objects/?locationId=${encodeURIComponent(loc2)}`);
+  const list6 = await call3("GET", `/objects/?locationId=${encodeURIComponent(loc2)}`);
   const objects2 = list6?.ok && Array.isArray(list6.json?.objects) ? list6.json.objects : null;
   if (!objects2) return out;
   const known = new Set(objects2.map((o) => o.key));
@@ -238314,7 +238391,7 @@ async function fetchObjectSchemas(call2, loc2, keys) {
       out.set(key, null);
       continue;
     }
-    const r = await call2("GET", `/objects/${encodeURIComponent(key)}?locationId=${encodeURIComponent(loc2)}&fetchProperties=true`);
+    const r = await call3("GET", `/objects/${encodeURIComponent(key)}?locationId=${encodeURIComponent(loc2)}&fetchProperties=true`);
     if (r?.ok && r.json?.object) out.set(key, { object: r.json.object, fields: r.json.fields ?? [] });
   }
   return out;
@@ -238361,22 +238438,22 @@ function checkReferenceSites(templates = [], { calendars = null, users = null } 
   }
   return { errors, notChecked };
 }
-async function fetchReferenceEntities(call2, loc2, needs) {
+async function fetchReferenceEntities(call3, loc2, needs) {
   const q5 = `locationId=${encodeURIComponent(loc2)}`;
   const out = { calendars: null, users: null };
   if (needs.calendars) {
-    const r = await call2("GET", `/calendars/?${q5}`);
+    const r = await call3("GET", `/calendars/?${q5}`);
     if (r?.ok && Array.isArray(r.json?.calendars)) out.calendars = r.json.calendars.map((c) => ({ id: c.id, isActive: c.isActive }));
   }
   if (needs.users) {
-    const r = await call2("GET", `/users/?${q5}`);
+    const r = await call3("GET", `/users/?${q5}`);
     if (r?.ok && Array.isArray(r.json?.users)) out.users = r.json.users.map((u) => ({ id: u.id ?? u._id }));
   }
   return out;
 }
 
 // ../skills/create-ghl-workflow/engine/engine-references.mjs
-async function engineReferenceFindings(call2, loc2, templates = []) {
+async function engineReferenceFindings(call3, loc2, templates = []) {
   const errors = [], warnings = [];
   const notChecked = (list6) => {
     for (const n of list6) warnings.push({ stepId: n.stepId, code: "REFERENCE_NOT_CHECKED", message: `NOT CHECKED: ${n.why}` });
@@ -238385,7 +238462,7 @@ async function engineReferenceFindings(call2, loc2, templates = []) {
   if (keys.length) {
     let schemas = /* @__PURE__ */ new Map();
     try {
-      schemas = await fetchObjectSchemas(call2, loc2, keys);
+      schemas = await fetchObjectSchemas(call3, loc2, keys);
     } catch {
     }
     const r = checkCustomObjectSteps(templates, schemas);
@@ -238396,7 +238473,7 @@ async function engineReferenceFindings(call2, loc2, templates = []) {
   if (needs.calendars || needs.users) {
     let ents = { calendars: null, users: null };
     try {
-      ents = await fetchReferenceEntities(call2, loc2, needs);
+      ents = await fetchReferenceEntities(call3, loc2, needs);
     } catch {
     }
     const r = checkReferenceSites(templates, ents);
@@ -239751,13 +239828,13 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var livePath = (loc2, wid) => `/workflow/${encodeURIComponent(loc2)}/${encodeURIComponent(wid)}/validate-workflows`;
-async function liveValidate(call2, loc2, wid, { document, templates, triggers } = {}) {
+async function liveValidate(call3, loc2, wid, { document, templates, triggers } = {}) {
   if (!loc2 || !wid || !document) return { ran: false, why: "no location, workflow id or document to validate" };
   const body3 = { ...document, newTriggers: Array.isArray(triggers) ? triggers : [] };
   if (templates) body3.workflowData = { ...document.workflowData ?? {}, templates };
   let r;
   try {
-    r = await call2("POST", livePath(loc2, wid), body3);
+    r = await call3("POST", livePath(loc2, wid), body3);
   } catch (e2) {
     return { ran: false, why: `the validator could not be reached: ${e2?.message ?? e2}` };
   }
@@ -239874,7 +239951,7 @@ function validateDocument({
   };
 }
 async function validateForWrite({
-  call: call2,
+  call: call3,
   loc: loc2,
   wid,
   document,
@@ -239894,7 +239971,7 @@ async function validateForWrite({
     allow,
     creationSource: creationSource ?? document?.creationSource
   });
-  const server2 = call2 && wid ? await liveValidate(call2, loc2, wid, { document, templates, triggers: serverTriggers ?? triggers }) : { ran: false, why: "no workflow id to validate against \u2014 GHL's validator needs one in its path" };
+  const server2 = call3 && wid ? await liveValidate(call3, loc2, wid, { document, templates, triggers: serverTriggers ?? triggers }) : { ran: false, why: "no workflow id to validate against \u2014 GHL's validator needs one in its path" };
   let serverBlocking = [];
   if (server2.ran && server2.valid === false) {
     const stored = typeof baseline === "function" ? await baseline() : baseline;
@@ -239950,11 +240027,11 @@ async function fetchEntities(gw) {
   await lists.readAll();
   return Object.defineProperty(lists.rows(), "unreadable", { value: lists.unreadable, enumerable: false });
 }
-async function fetchMarketplace(call2, loc2, wf) {
+async function fetchMarketplace(call3, loc2, wf) {
   const legs = { assets: "failed", actions: "failed", triggers: "failed" };
   const get3 = async (leg, path) => {
     try {
-      const r = await call2("GET", path);
+      const r = await call3("GET", path);
       if (r?.ok) {
         legs[leg] = "ok";
         return r.json;
@@ -239980,9 +240057,9 @@ async function fetchMarketplace(call2, loc2, wf) {
     legs
   };
 }
-async function marketplaceActionTypes(call2, loc2, wf) {
+async function marketplaceActionTypes(call3, loc2, wf) {
   try {
-    const r = await call2("GET", assetsPath(loc2, wf));
+    const r = await call3("GET", assetsPath(loc2, wf));
     return r?.ok ? new Set(parseMarketplaceActions(r.json).keys()) : null;
   } catch {
     return null;
@@ -240029,7 +240106,7 @@ async function orchestrate(ir, gw, opts = {}) {
 async function runOrchestrate(ir, gw, opts, checkErrors) {
   const dry = opts.dryRun === true;
   const { loc: loc2, uid } = gw;
-  const call2 = askOnce(gw.call, isAccountList(loc2));
+  const call3 = askOnce(gw.call, isAccountList(loc2));
   const catalog = loadCatalog();
   const report = {
     wid: null,
@@ -240056,7 +240133,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
   };
   const callAt = async (failurePhase, method, path, body3) => {
     try {
-      return await call2(method, path, body3);
+      return await call3(method, path, body3);
     } catch (error51) {
       report.failurePhase = failurePhase;
       report.aborted = `Gateway transport failed during ${failurePhase}: ${error51?.message ?? String(error51)}`;
@@ -240090,13 +240167,13 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
   } catch (e2) {
     return compileRejected(e2);
   }
-  const lists = accountLists({ call: call2, loc: loc2 });
+  const lists = accountLists({ call: call3, loc: loc2 });
   await lists.readFor((rows2) => resolveIR(structuredClone(ir), buildResolvers(rows2)));
   let usesMarketplace = (ir.triggers ?? []).some((t) => t.marketplace === true);
   walkNodes(ir.graph ?? [], (n) => {
     if (n.marketplace === true) usesMarketplace = true;
   });
-  const marketplace = usesMarketplace ? buildMarketplaceIndex(await fetchMarketplace(call2, loc2, ir)) : buildMarketplaceIndex({ assets: null, modules: { actions: [], triggers: [] } });
+  const marketplace = usesMarketplace ? buildMarketplaceIndex(await fetchMarketplace(call3, loc2, ir)) : buildMarketplaceIndex({ assets: null, modules: { actions: [], triggers: [] } });
   report.marketplaceRead = usesMarketplace ? marketplace.readFailed : null;
   const { unresolved } = resolveIR(ir, buildResolvers(lists.rows()));
   report.unresolved = unresolved;
@@ -240142,7 +240219,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     };
     try {
       checkFolderPath(ir.folderPath, ir.createFolderIfMissing);
-      const read = await readAllFolders(call2, loc2);
+      const read = await readAllFolders(call3, loc2);
       if (!read.folders) {
         const r = stop("FOLDER_READ", `the folder list could not be read in full: ${read.error}`);
         if (r) return r;
@@ -240164,7 +240241,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     templates: pendingTemplates.map((t) => t.spec.title),
     ...folderPlan ? { folders: folderPlan.missing } : {}
   };
-  const skillCheck = await resolveAgentSkills(ir, call2, loc2);
+  const skillCheck = await resolveAgentSkills(ir, call3, loc2);
   if (skillCheck.unavailable || skillCheck.unresolved.length) {
     report.failurePhase = "agent_skills";
     report.aborted = skillCheck.unavailable ? `The build is refused: the AI Agent skills cannot be verified (${skillCheck.unavailable}). Read the library again before building.` : `The build is refused: unresolved AI Agent skill id(s): ${skillCheck.unresolved.join(", ")}. The library does not return them; check GET /workflow/agent/{loc}/skills or remove them from the step.`;
@@ -240226,7 +240303,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     { warn: (m) => report.warnings.push(m), skipGraphContextRules: opts.skipGraphContextRules }
   );
   for (const f of checkFieldCaps(built.autoSaveBody?.workflowData?.templates)) report.warnings.push(`FIELD_CAP: ${describeCap(f)}`);
-  const gateMarketplaceTypes = usesMarketplace ? marketplace.actionTypes?.() ?? null : hasAssetLabelledStep(built.autoSaveBody?.workflowData?.templates) ? await marketplaceActionTypes(call2, loc2, ir) : /* @__PURE__ */ new Set();
+  const gateMarketplaceTypes = usesMarketplace ? marketplace.actionTypes?.() ?? null : hasAssetLabelledStep(built.autoSaveBody?.workflowData?.templates) ? await marketplaceActionTypes(call3, loc2, ir) : /* @__PURE__ */ new Set();
   const offline = validateDocument({
     intent: "build",
     templates: built.autoSaveBody?.workflowData?.templates ?? [],
@@ -240261,13 +240338,13 @@ ${offline.summary}`;
   const pendingTemplateIds = new Set(pendingTemplates.map((t) => t.placeholder));
   const withoutPendingTemplates = (list6) => (list6 ?? []).map((t) => pendingTemplateIds.has(t?.attributes?.template_id) ? { ...t, attributes: Object.fromEntries(Object.entries(t.attributes).filter(([k]) => k !== "template_id" && k !== "templatesource")) } : t);
   const assetTemplates = pendingTemplateIds.size ? withoutPendingTemplates(built.autoSaveBody?.workflowData?.templates) : built.autoSaveBody?.workflowData?.templates;
-  const assetCheck = await validateAssets(call2, loc2, {
+  const assetCheck = await validateAssets(call3, loc2, {
     templates: assetTemplates,
     triggers: built.triggerBodies,
     companyId: built.autoSaveBody?.companyId
   });
   {
-    const extra = await engineReferenceFindings(call2, loc2, assetTemplates ?? []);
+    const extra = await engineReferenceFindings(call3, loc2, assetTemplates ?? []);
     assetCheck.errors = [...assetCheck.errors ?? [], ...extra.errors];
     assetCheck.warnings = [...assetCheck.warnings ?? [], ...extra.warnings];
   }
@@ -240289,7 +240366,7 @@ ${offline.summary}`;
       settings: ir.settings ?? {},
       catalog
     });
-    report.readiness = rPlan.length ? await runReadinessChecks(rPlan, { call: call2, loc: loc2 }) : [];
+    report.readiness = rPlan.length ? await runReadinessChecks(rPlan, { call: call3, loc: loc2 }) : [];
     for (const c2 of report.readiness) if (c2.ok === false) report.warnings.push(`readiness: ${c2.detail} (needed by ${c2.why.join("; ")})`);
   } catch (e2) {
     report.readiness = [{ key: "readiness", checked: false, ok: null, detail: `pre-flight failed to run: ${e2.message}`, why: [] }];
@@ -240430,7 +240507,7 @@ ${offline.summary}`;
     // The rules see EVERY trigger (a flow's AI steps require its entry trigger, bound or not);
     // GHL's validator is shown only the ones it can judge yet.
     intent: "build",
-    call: call2,
+    call: call3,
     loc: loc2,
     wid: WID,
     document: sent,
@@ -240450,9 +240527,9 @@ ${offline.summary}`;
     const refusedName = `[REFUSED] ${built.createBody?.name ?? ir.name ?? ""}`.trim();
     let renameVerified = false;
     try {
-      const rn = await call2("PUT", `/workflow/${loc2}/rename-workflow/${WID}`, { name: refusedName });
+      const rn = await call3("PUT", `/workflow/${loc2}/rename-workflow/${WID}`, { name: refusedName });
       if (rn?.ok) {
-        const back2 = await call2("GET", `/workflow/${loc2}/${WID}`);
+        const back2 = await call3("GET", `/workflow/${loc2}/${WID}`);
         renameVerified = back2?.json?.name === refusedName;
       }
     } catch {
@@ -240470,6 +240547,7 @@ ${offline.summary}`;
   ${serverGate.summary}`;
     return report;
   }
+  if (isBotFlow(ir)) report.botFlow = { saved: true };
   const s = await callAt("workflow_auto_save", "PUT", `/workflow/${loc2}/${WID}/auto-save`, sent);
   if (!s) return report;
   if (!s.ok) {
@@ -240622,7 +240700,7 @@ ${offline.summary}`;
     if (r.ok) report.stickyNotes.posted++;
     else report.stickyNotes.failed.push({ ref: np.ref, status: r.status, error: JSON.stringify(r.json ?? "").slice(0, 160) });
   }
-  const actionSchema = await fetchActionSchema(call2, loc2, ir);
+  const actionSchema = await fetchActionSchema(call3, loc2, ir);
   const back = await callAt("workflow_verify_get", "GET", `/workflow/${loc2}/${WID}?includeScheduledPauseInfo=true`);
   if (!back) return report;
   const got = back.json?.workflowData?.templates || [];
@@ -240697,21 +240775,31 @@ ${offline.summary}`;
       const r = await callAt(phase, "GET", `/workflow/${loc2}/${WID}?includeScheduledPauseInfo=true`);
       return r ? { ok: r.ok === true, status: r.json?.status ?? null, http: r.status ?? null } : null;
     };
-    const publishesItself = ir.workflowType === "agent" || (ir.triggers ?? []).some((t) => /^conv_ai/.test(t?.type ?? ""));
-    const readAlready = back.ok === true && report.statusReadBack === "draft" && !publishesItself;
-    let now = readAlready ? { ok: true, status: "draft", http: back.status ?? null } : await readStatus("draft_check_get");
-    if (now && now.ok && now.status !== "draft") {
-      report.draftCorrection = { observed: now.status, action: "change-status to draft" };
-      await callAt("draft_correction", "PUT", `/workflow/${loc2}/change-status`, { status: "draft", updatedBy: uid, workflowIds: [WID] });
-      now = await readStatus("draft_recheck_get");
+    if (isBotFlow(ir)) {
+      const listed2 = await callAt("draft_check_triggers", "GET", `/workflow/${loc2}/trigger?${new URLSearchParams({ workflowId: WID })}`);
+      if (!listed2) return report;
+      report.botFlow = builtBotFlow({ account: loc2, id: WID, status: report.statusReadBack, triggers: listed2.ok ? triggerRows(listed2.json) : null });
+      if (report.botFlow.wrong) {
+        report.failurePhase = "draft_check";
+        report.aborted = report.botFlow.wrong;
+        return report;
+      }
+    } else {
+      const readAlready = back.ok === true && report.statusReadBack === "draft";
+      let now = readAlready ? { ok: true, status: "draft", http: back.status ?? null } : await readStatus("draft_check_get");
+      if (now && now.ok && now.status !== "draft") {
+        report.draftCorrection = { observed: now.status, action: "change-status to draft" };
+        await callAt("draft_correction", "PUT", `/workflow/${loc2}/change-status`, { status: "draft", updatedBy: uid, workflowIds: [WID] });
+        now = await readStatus("draft_recheck_get");
+      }
+      if (!now) return report;
+      if (!now.ok || now.status !== "draft") {
+        report.failurePhase = "draft_check";
+        report.aborted = `Built workflow ${WID} reads ${now.ok ? `"${now.status}"` : `HTTP ${now.http}`} after build_workflow, not draft, and the unpublish did not hold. This tool did not publish it; unpublish it by hand before anything else.`;
+        return report;
+      }
+      report.draftChecked = { wid: WID, status: "draft", separateGet: !readAlready, read: readAlready ? "the round-trip read, after the last write" : "a read of its own" };
     }
-    if (!now) return report;
-    if (!now.ok || now.status !== "draft") {
-      report.failurePhase = "draft_check";
-      report.aborted = `Built workflow ${WID} reads ${now.ok ? `"${now.status}"` : `HTTP ${now.http}`} after build_workflow, not draft, and the unpublish did not hold. This tool did not publish it; unpublish it by hand before anything else.`;
-      return report;
-    }
-    report.draftChecked = { wid: WID, status: "draft", separateGet: !readAlready, read: readAlready ? "the round-trip read, after the last write" : "a read of its own" };
   }
   if (opts.publish) {
     const freshResponse = await callAt("publish_workflow_get", "GET", `/workflow/${loc2}/${WID}?includeScheduledPauseInfo=true`);
@@ -240956,10 +241044,10 @@ function checkVocabularyRefs(triggers = [], vocabularies = {}) {
   }
   return { checked, findings, notChecked };
 }
-async function fetchDispositionNames(call2, loc2) {
+async function fetchDispositionNames(call3, loc2) {
   const names = [];
   for (let page = 1; page <= 20; page++) {
-    const r = await call2("GET", `/phone-system/call-dispositions?locationId=${encodeURIComponent(loc2)}&page=${page}&limit=50&includeDeleted=false`);
+    const r = await call3("GET", `/phone-system/call-dispositions?locationId=${encodeURIComponent(loc2)}&page=${page}&limit=50&includeDeleted=false`);
     const rows2 = r?.json?.dispositions;
     if (!r?.ok || !Array.isArray(rows2)) return null;
     for (const d of rows2) if (d && d.isDeleted !== true && typeof d.name === "string") names.push(d.name);
@@ -242328,7 +242416,7 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var enc4 = encodeURIComponent;
 var refused = (response) => new Error(`HTTP ${response?.status ?? "without a status"}`);
-var call = (tool, args) => `${tool} ${JSON.stringify(args)}`;
+var call2 = (tool, args) => `${tool} ${JSON.stringify(args)}`;
 var isHidden2 = (row) => row?.publishStatus === "unpublished";
 var stateIn = (doc) => typeof doc?.status === "string" ? { status: doc.status, version: doc.version ?? null, updatedAt: doc.dateUpdated ?? null, updatedBy: doc.updatedBy || null } : null;
 async function readWorkflow(gw, account, id) {
@@ -242336,6 +242424,13 @@ async function readWorkflow(gw, account, id) {
   if (!r?.ok) throw refused(r);
   if (!stateIn(r.json)) throw new Error("the answer holds no status");
   return r.json;
+}
+async function readTriggers(gw, account, id) {
+  const r = await gw.call("GET", `/workflow/${enc4(account)}/trigger?${new URLSearchParams({ workflowId: id })}`);
+  if (!r?.ok) throw refused(r);
+  const rows2 = triggerRows(r.json);
+  if (!rows2) throw new Error("the answer holds no list of triggers");
+  return rows2;
 }
 var savedBy = (by, uid) => !by ? "nobody" : by === uid ? "this sign-in" : /^[A-Za-z0-9]{20}$/.test(by) ? `another sign-in (${by})` : `HighLevel ("${by}")`;
 async function funnelState(gw, account, funnelId) {
@@ -242374,14 +242469,14 @@ async function keepWorkflowState({ gw, account, id, before, after, asked, uid, d
     return { publicState: { changed: changed2, savedBy: by, restored: false }, state: null, failure: fail(
       CODES.PUBLIC_STATE_CHANGED,
       edit(`the workflow is published now: it was a ${before.status}. It is not certain that this call did it (${doubt}), so it was not put back.`),
-      `Ask the user first: somebody can have published it. To turn it off: ${call("unpublish_workflows", { locationId: account, workflowIds: [id], confirm: true })}.${again}`
+      `Ask the user first: somebody can have published it. To turn it off: ${call2("unpublish_workflows", { locationId: account, workflowIds: [id], confirm: true })}.${again}`
     ) };
   }
   if (closed.length) {
     return { publicState: { changed: changed2, savedBy: by, restored: false }, state: null, failure: fail(
       CODES.PUBLIC_STATE_CHANGED,
       edit(`the workflow is off now: it was published, and a separate read shows "${after.status}". This call did not ask for that.`),
-      `Ask the user first: somebody can have stopped it. To turn it on again: ${call("publish_workflow", { locationId: account, workflowId: id, confirm: true })}.${again}`
+      `Ask the user first: somebody can have stopped it. To turn it on again: ${call2("publish_workflow", { locationId: account, workflowId: id, confirm: true })}.${again}`
     ) };
   }
   let state2 = null;
@@ -242409,13 +242504,24 @@ async function keepWorkflowState({ gw, account, id, before, after, asked, uid, d
   return { publicState: { changed: changed2, savedBy: by, restored: false, answer: result.answer }, state: null, failure: fail(
     CODES.PUBLIC_STATE_CHANGED,
     `${edit("HighLevel turned the workflow on")}: it was a ${before.status}, and now it is published. ${result.answer === "not-saved" ? "The write that puts it back did not work" : "It is not clear if it is back"}: ${result.why}.`,
-    `Do this now, because a published workflow can send messages: ${call("unpublish_workflows", { locationId: account, workflowIds: [id], confirm: true })}.${again}`
+    `Do this now, because a published workflow can send messages: ${call2("unpublish_workflows", { locationId: account, workflowIds: [id], confirm: true })}.${again}`
   ) };
 }
-function unknownState({ account, id, before, why }) {
+function tellBotFlow({ account, id, before, after, triggers, uid, saved = true }) {
+  const { on, say } = seenTriggers(triggers);
+  const off = botOff({ account, workflowId: id, triggers });
+  const is = `this is the flow of a chat bot, and it is published now: it was a ${before.status}. ${say}.`;
+  const starts = `${is[0].toUpperCase()}${is.slice(1)}`;
+  const publicState = { changed: `${before.status}\u2192${after.status}`, savedBy: savedBy(after.updatedBy, uid), restored: false, triggersOn: on };
+  if (on) return { publicState, say: "", failure: fail(CODES.PUBLIC_STATE_CHANGED, saved ? `The edit is saved, but ${is}` : starts, `Do this now: ${off}. ${BOT_FLOW_RULE}${saved ? " Do not send the edit again." : ""}`) };
+  if (on === null) return { publicState: { ...publicState, answer: "unclear" }, failure: null, say: `${starts} ${BOT_FLOW_RULE} Look: ${call2("export_workflow", { locationId: account, workflowId: id })}. If a trigger is on: ${off}.` };
+  return { publicState: { ...publicState, note: `${starts} ${BOT_FLOW_RULE} To keep the bot quiet: ${off}.` }, failure: null, say: "" };
+}
+function unknownState({ account, id, before, why, bot = null }) {
   const was = before.status === "published" ? "published" : `a ${before.status}`;
-  const back = before.status === "published" ? `Is it off? Ask the user, then: ${call("publish_workflow", { locationId: account, workflowId: id, confirm: true })}.` : `Is it published? HighLevel can do that while it saves. Then: ${call("unpublish_workflows", { locationId: account, workflowIds: [id], confirm: true })}.`;
-  return { publicState: { answer: "unclear", before: before.status }, say: `It is not known if the workflow is still ${was} (${why}). Read ${call("export_workflow", { locationId: account, workflowId: id })}. ${back}` };
+  if (bot && before.status !== "published") return { publicState: { answer: "unclear", before: before.status }, say: `It is not known if the flow is still ${was} (${why}). HighLevel publishes the flow of a chat bot when it saves it. To keep the bot quiet: ${botOff({ account, workflowId: id, triggers: bot.triggers })}.` };
+  const back = before.status === "published" ? `Is it off? Ask the user, then: ${call2("publish_workflow", { locationId: account, workflowId: id, confirm: true })}.` : `Is it published? HighLevel can do that while it saves. Then: ${call2("unpublish_workflows", { locationId: account, workflowIds: [id], confirm: true })}.`;
+  return { publicState: { answer: "unclear", before: before.status }, say: `It is not known if the workflow is still ${was} (${why}). Read ${call2("export_workflow", { locationId: account, workflowId: id })}. ${back}` };
 }
 var view = ({ id, path, domain: domain2 }) => ({ id, path, ...domain2 ? { domain: domain2 } : {} });
 var MOST_NAMED2 = 5;
@@ -242426,12 +242532,12 @@ var OWN_STEP = /* @__PURE__ */ new Set(["create-step", "clone-step", "add-produc
 var ADDRESS_NOT_PROVEN = /* @__PURE__ */ new Set(["add-product-page"]);
 async function hideNewPages({ gw, account, funnelId, before, op, rows: listed2 = null, find, made = true, uid, hasDomain, leavePublic = false, send, readBack: readBack2, waits }) {
   const at4 = { locationId: account, funnelId };
-  const lookups = call("get_funnel", { ...at4, view: "lookups" });
+  const lookups = call2("get_funnel", { ...at4, view: "lookups" });
   let created2 = null;
   const complete = () => Boolean(created2 && created2.pageIds.length >= (created2.expects ?? 1));
   const forPages = (name, more) => {
     const [first2 = '<the typeId of its row with type "page">', ...rest] = created2?.pageIds ?? [];
-    return `${call("edit_funnel", { ...at4, op: name, pageId: first2, ...more, confirm: true })}${rest.length ? `, and the same for page ${rest.join(", ")}` : ""}`;
+    return `${call2("edit_funnel", { ...at4, op: name, pageId: first2, ...more, confirm: true })}${rest.length ? `, and the same for page ${rest.join(", ")}` : ""}`;
   };
   const publish = () => forPages("publish-page");
   const away = () => OWN_STEP.has(op) ? `To hide it: ${forPages("unpublish-page")}.` : `To take it away: ${forPages("archive-page", { expectName: "<the name of the page>" })}.`;
@@ -242564,12 +242670,12 @@ function newPageNote({ op, action, leavePublic }) {
 function hiddenVariation({ rows: rows2, account, funnelId, pages }) {
   const own = rows2.filter((r) => r.typeId === pages[1]);
   if (!own.length || !own.every(isHidden2)) return null;
-  return `the variation (page ${pages[1]}) is hidden, so the visitors that the split test sends there would get "not found". Publish it first: ${call("edit_funnel", { locationId: account, funnelId, op: "publish-page", pageId: pages[1], confirm: true })}. Then start the split test again.`;
+  return `the variation (page ${pages[1]}) is hidden, so the visitors that the split test sends there would get "not found". Publish it first: ${call2("edit_funnel", { locationId: account, funnelId, op: "publish-page", pageId: pages[1], confirm: true })}. Then start the split test again.`;
 }
 function hiddenPageNote({ rows: rows2, account, funnelId, pageId, stepId }) {
   const own = rows2.filter((r) => r.typeId === pageId || r.typeId === stepId);
   if (!own.length || !own.every(isHidden2)) return null;
-  return `Hidden: nobody can open ${pathsOf(own)} yet. To open the page: ${call("edit_funnel", { locationId: account, funnelId, op: "publish-page", pageId, confirm: true })}.`;
+  return `Hidden: nobody can open ${pathsOf(own)} yet. To open the page: ${call2("edit_funnel", { locationId: account, funnelId, op: "publish-page", pageId, confirm: true })}.`;
 }
 
 // core/page-address.mjs
@@ -242711,14 +242817,22 @@ async function workflowAfter({ args: { locationId: account, workflowId }, deps, 
   const before = stateIn(was);
   if (!before) return answer;
   const gw = log.gw();
+  const isList = (path) => path.startsWith(`/workflow/${enc5(account)}/trigger?`) && new URLSearchParams(path.split("?")[1]).get("workflowId") === id;
+  const oldTriggers = triggerRows(log.before(isList));
   let now = log.now(isDoc);
   if (!stateIn(now)) {
     const { delays, sleep } = waits();
     const read = await readBack({ delays: delays.slice(0, 2), sleep, read: () => readWorkflow(gw, account, id), saved: () => true });
-    if (read.answer !== "saved") return withState(answer, unknownState({ account, id, before, why: read.why }));
+    if (read.answer !== "saved") return withState(answer, unknownState({ account, id, before, why: read.why, bot: isBotFlow(was, oldTriggers) ? { triggers: oldTriggers } : null }));
     now = read.value;
   }
   const after = stateIn(now);
+  if (before.status !== "published" && after.status === "published") {
+    const { delays, sleep } = waits();
+    const read = async () => (await readBack({ delays: delays.slice(0, 2), sleep, read: () => readTriggers(gw, account, id), saved: () => true })).value ?? null;
+    const seen = triggerRows(log.now(isList));
+    if (isBotFlow(now) || isBotFlow({}, seen ?? oldTriggers ?? await read())) return withState(answer, { ...tellBotFlow({ account, id, before, after, triggers: seen ?? await read(), uid: gw.uid, saved: answer.ok === true }), status: after.status });
+  }
   const { publicState, failure: failure2, state: state2 } = await keepWorkflowState({
     gw,
     account,
@@ -242739,10 +242853,10 @@ async function workflowAfter({ args: { locationId: account, workflowId }, deps, 
   }
   return withState(answer, { publicState, failure: failure2, status: (state2 ?? after).status });
 }
-var restoredAfter = (call2) => {
-  if (!call2.args.asNewWorkflowName) return workflowAfter(call2);
-  const made = call2.answer.data?.to?.workflowId ?? call2.answer.data?.partialProgress?.workflowCreated;
-  return made ? workflowAfter({ ...call2, made }) : call2.answer;
+var restoredAfter = (call3) => {
+  if (!call3.args.asNewWorkflowName) return workflowAfter(call3);
+  const made = call3.answer.data?.to?.workflowId ?? call3.answer.data?.partialProgress?.workflowCreated;
+  return made ? workflowAfter({ ...call3, made }) : call3.answer;
 };
 async function pagesAfter({ args, log, answer, waits }) {
   if (!newPageNote(args) || answer.ok !== true && args.leavePublic === true) return answer;
@@ -244056,9 +244170,9 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 function makeFF({ gw }) {
-  const { call: call2, loc: loc2, uid } = gw;
+  const { call: call3, loc: loc2, uid } = gw;
   const callJson = async (method, path, body3) => {
-    const result = await call2(method, path, body3);
+    const result = await call3(method, path, body3);
     if (!result.ok) {
       const detail = typeof result.json === "string" ? result.json : JSON.stringify(result.json);
       const error51 = new Error(`${method} ${path} \u2192 ${result.status} ${detail.slice(0, 200)}`);
@@ -247821,7 +247935,7 @@ async function executeAgentPlan({ plan: plan2, gw, verifyExpected } = {}) {
   const paused = kind === "studio" ? awaitingInput(created2.events) : null;
   if (paused) return failure("STUDIO_BUILD_AWAITING_INPUT", "create", report, { awaitingInput: paused });
   if (!report.agentId) {
-    const extra = kind === "studio" ? { events: (created2.events ?? []).map((event) => ({ event: event?.event ?? null, id: responseId(event?.data) })) } : {};
+    const extra = kind === "studio" ? { events: (created2.events ?? []).map((event) => ({ event: event?.event ?? null, id: responseId(event?.data) })) } : { createStatus: created2.status };
     return failure("AGENT_ID_MISSING", "create", report, extra);
   }
   for (let index = 0; index < (plan2.followUps ?? []).length; index++) {
@@ -248196,6 +248310,7 @@ function calendarsOf(details) {
     ...details.fallbackCalendar === true ? [{ place: "fallbackCalendarId", id: details.fallbackCalendarId }] : []
   ].filter(({ id }) => typeof id === "string" && id);
 }
+var booksNothing = (details) => details.calendarActionType === "service" ? !list5(details.calendarIds).length && !details.calendarId : !calendarsOf(details).length;
 var calendarFault = (state2, id) => !["missing", "off"].includes(state2) ? null : {
   code: "CALENDAR_IS_OFF",
   sure: "certain",
@@ -248208,11 +248323,13 @@ var tidy = (given) => ({
   kind: PRODUCT[given?.surface] ?? null,
   detail: isMap6(given?.detail) ? given.detail : null,
   rows: list5(given?.rows).filter(isMap6),
+  rowsRead: Array.isArray(given?.rows),
   actionsRead: Array.isArray(given?.actions),
+  outboundRead: isMap6(given?.outbound),
   configs: list5(given?.outbound?.configs).filter(isMap6),
   actions: list5(given?.actions).filter((a) => isMap6(a) && isMap6(a.details) && a.details.enabled !== false)
 });
-var booking = (agent) => agent.kind === "voice" ? [{ name: agent.detail?.appointmentBookingAction?.name, details: agent.detail?.appointmentBookingAction }].filter((a) => isMap6(a.details)) : agent.actions.filter((a) => a.type === "appointmentBooking");
+var booking = (agent) => agent.kind === "voice" ? [{ name: agent.detail?.appointmentBookingAction?.name, details: agent.detail?.appointmentBookingAction }].filter((a) => isMap6(a.details) && Object.keys(a.details).length && a.details.enabled !== false) : agent.actions.filter((a) => a.type === "appointmentBooking");
 function workflowsOf(agent) {
   if (agent.kind === "voice") return [...list5(agent.detail?.workflowActions).map((a) => ({ place: `action "${a?.name ?? ""}"`, id: a?.workflowId })), ...ids2(agent.detail?.callEndWorkflowIds).map((id) => ({ place: "callEndWorkflowIds", id }))].filter(({ id }) => typeof id === "string" && id);
   if (agent.kind !== "chat") return [];
@@ -248234,8 +248351,8 @@ var needsOf = (given) => {
 };
 var PROMPTS = ["fullPrompt", "goal", "personality", "instructions", "agentPrompt"];
 var promptsOf = (detail) => (text(detail?.fullPrompt).trim() ? ["fullPrompt"] : PROMPTS).filter((k) => text(detail?.[k]).trim()).map((k) => ({ place: k, text: detail[k] }));
-var SILENCE = /\b(?:(?:stay|remain|keep|be) (?:completely |totally )?silent|(?:do not|don['’]t|never) (?:reply|respond|answer)(?: (?:at all|to (?:this|it|them|these|those|that|him|her)\b)|\s*(?:[.!;\n]|$))|send (?:nothing|no (?:reply|message|response))\b|say nothing\b|no reply (?:at all|needed|is needed)\b)/i;
-var BOOKS = /(?<!\b(?:not|never|cannot|can['’]t|don['’]t|won['’]t|unable to)\b[^.\n]{0,30})\b(?:book|schedul)(?:e|ing)?\b[^.,:;?!\n]{0,25}\b(?:appointments?|meetings?|consultations?|visits?|demos?|(?:discovery |strategy |phone |sales )?calls?)\b/i;
+var SILENCE = /\b(?:(?:stay|remain|keep|be) (?:completely |totally )?silent\b(?! (?:about|on|regarding|concerning)\b)|(?:do not|don['’]t|never) (?:reply|respond|answer)(?: (?:at all|to (?:this|it|them|these|those|that|him|her)\b)|\s*(?:[.!;\n]|$))|send (?:nothing|no (?:reply|message|response))\b|say nothing\b(?! (?:about|on|of|regarding|concerning)\b)|no reply (?:at all|needed|is needed)\b)/i;
+var BOOKS = /(?<!\b(?:team|staff|colleague|somebody|someone|person|specialist|advisor|office)\b[^.\n]{0,30}\bwill (?:call|phone|contact|ring|reach out|get in touch)\b[^.\n]{0,30})(?<!\b(?:not|never|cannot|can['’]t|don['’]t|won['’]t|unable to)\b[^.\n]{0,30})\b(?:book|schedul)(?:e|ing)?\b[^.,:;?!\n]{0,25}\b(?:appointments?|meetings?|consultations?|visits?|demos?|(?:discovery |strategy |phone |sales )?calls?)\b/i;
 var LINK = /https?:\/\/|\{\{[^{}]*(?:link|url|calendar)[^{}]*\}\}/i;
 var EMPTY3 = /\{\{\s*(?:contact\.(?:tags|owner[\w.]*|assigned_?to[\w.]*)|user\.[\w.]+)\s*\}\}/gi;
 var near = (s, m) => s.slice(Math.max(0, m.index - 20), m.index + m[0].length + 20).replace(/\s+/g, " ").trim();
@@ -248253,6 +248370,8 @@ var KINDS4 = {
   MODEL_NOT_OFFERED: ["chat"],
   ALL_SKILLS: ["managed"],
   ANSWERS_ON_NO_CHANNEL: ["chat"],
+  CHANNEL_FIXED_TO_NOTHING: ["chat"],
+  ACTION_NAMES_NOTHING: ["chat", "voice"],
   PLACEHOLDER_STAYS_EMPTY: ["chat"],
   REPORT_TO_EVERYBODY: ["voice"],
   TOLD_TO_BE_SILENT: ["chat"],
@@ -248269,17 +248388,22 @@ function checkAgent(given, facts) {
     const f = calendarFault(facts.calendar(id), id);
     if (f) add({ ...f, place: `action "${a.name ?? "booking"}", ${place}` });
   }
+  const names = (a, what, repair) => add({ code: "ACTION_NAMES_NOTHING", sure: "likely", place: `action "${a.name ?? a.type ?? "booking"}"`, says: `The action names no ${what}, so there is nothing that it can ${what === "workflow" ? "start" : "book"}.`, repair });
+  for (const a of booking(agent).filter((x) => booksNothing(x.details) && (agent.kind === "chat" || typeof x.details.calendarActionType === "string"))) names(a, a.details.calendarActionType === "service" ? "service" : "calendar", "Choose a calendar that is on, or take the action away.");
+  if (agent.kind === "chat") for (const a of agent.actions.filter((x) => x.type === "triggerWorkflow" && !ids2(x.details.workflowIds).length)) names(a, "workflow", "Choose a published workflow, or take the action away.");
   for (const { place, id } of workflowsOf(agent)) {
     const state2 = facts.workflow(id);
     if (["draft", "missing"].includes(state2)) add({ code: "WORKFLOW_DOES_NOT_RUN", sure: "certain", place, says: `The workflow ${id} ${state2 === "draft" ? "is a draft, and a draft does not run" : "does not exist in this account"}.`, repair: state2 === "draft" ? "publish_workflow, after a look at what it does." : "Choose a workflow of this account." });
   }
   for (const row of rowsOn(agent)) {
-    const wanted = ids2(row.includeTags), kept = ids2(row.excludeTags), or = /^or$/i.test(row.includeTagsOperator), gone = wanted.filter((t) => facts.tag(t) === "missing"), own = new Set(agent.actions.flatMap((a) => ids2(a.details.tags)));
-    if (wanted.length && (or ? gone.length === wanted.length : gone.length)) add({ code: "TAG_NOBODY_HAS", sure: "certain", place: `${channelOf(row)}, includeTags`, says: `Nobody has the tag ${gone.map((t) => JSON.stringify(t)).join(", ")} today, and this channel answers only people with ${wanted.length === 1 ? "it" : or ? "one of its tags" : "all of its tags"}: the bot answers nobody here.`, repair: "Correct the tag (set_agent_deployment includeTags)." });
+    const wanted = ids2(row.includeTags), kept = ids2(row.excludeTags), or = /^or$/i.test(row.includeTagsOperator), and = /^and$/i.test(row.includeTagsOperator) || wanted.length === 1, gone = wanted.filter((t) => facts.tag(t) === "missing"), own = new Set(agent.actions.flatMap((a) => ids2(a.details.tags)));
+    const never3 = gone.length === wanted.length || and, sure = never3 && !gone.some((t) => own.has(t)) ? "certain" : "likely";
+    if (gone.length && (never3 || !or)) add({ code: "TAG_NOBODY_HAS", sure, place: `${channelOf(row)}, includeTags`, says: `Nobody has the tag ${gone.map((t) => JSON.stringify(t)).join(", ")} today, and this channel answers only people with ${wanted.length === 1 ? "it" : or ? "one of its tags" : and ? "all of its tags" : "its tags (it is not stored how the tags are joined)"}: the bot answers nobody here${sure === "certain" ? "" : gone.some((t) => own.has(t)) ? ", until it has added the tag itself in another channel" : " when all of them are needed"}.`, repair: "Correct the tag (set_agent_deployment includeTags)." });
     for (const t of kept.filter((x) => facts.tag(x) === "missing" && !own.has(x))) add({ code: "TAG_NOBODY_HAS", sure: "likely", place: `${channelOf(row)}, excludeTags`, says: `Nobody has the tag ${JSON.stringify(t)} today, so it leaves nobody out. That is right only when something adds this tag later.`, repair: "Correct the tag (set_agent_deployment excludeTags), or leave it when a workflow adds it." });
     for (const [key, t] of [...wanted.map((t2) => ["includeTags", t2]), ...kept.map((t2) => ["excludeTags", t2])].filter(([, x]) => facts.tag(x) === "capitals")) add({ code: "TAG_NOBODY_HAS", sure: "likely", place: `${channelOf(row)}, ${key}`, says: `The tag ${JSON.stringify(t)} is written with a capital letter, and HighLevel stores tags in small letters. Nobody has seen if it matches.`, repair: `Write ${JSON.stringify(t.toLowerCase())}.` });
     if (kept.length > 1 && /^and$/i.test(row.excludeTagsOperator)) add({ code: "TAGS_JOINED_WITH_AND", sure: "likely", place: `${channelOf(row)}, excludeTagsOperator`, says: `The ${kept.length} excluded tags are joined with AND: only a person who has all of them is left out.`, repair: 'set_agent_deployment excludeTagsOperator "OR", if one tag shall be enough.' });
   }
+  if (agent.kind === "chat") for (const r of rowsOn(agent).filter((x) => x.allIdentifiers === false && !list5(x.specificIdentifiers).length)) add({ code: "CHANNEL_FIXED_TO_NOTHING", sure: "likely", place: `${channelOf(r)}, specificIdentifiers`, says: "This channel is on and fixed to single numbers, pages or widgets, and the list of them is empty: the bot answers on none.", repair: "set_agent_deployment: name them in specificIdentifiers, or allIdentifiers:true." });
   for (const { place, ids: on } of widgetsOf(agent)) {
     const gone = on.filter((id) => facts.widget(id) === "gone");
     if (gone.length) add({ code: "WIDGET_IS_GONE", sure: gone.length === on.length ? "certain" : "likely", place: `${place}, specificIdentifiers`, says: gone.length === on.length ? "This channel is fixed to a widget that is deleted: the bot answers in no widget." : `${gone.length} of the ${on.length} widgets of this channel are deleted.`, repair: "Choose a widget that exists, or all of them (set_agent_deployment)." });
@@ -248295,7 +248419,7 @@ function checkAgent(given, facts) {
   }
   if (agent.kind === "voice" && ["admins", "allUsers"].some((k) => detail.sendPostCallNotificationTo?.[k] === true)) add({ code: "REPORT_TO_EVERYBODY", sure: "likely", place: "sendPostCallNotificationTo", says: `After each call HighLevel sends a report to all ${detail.sendPostCallNotificationTo.allUsers === true ? "users of the account" : "admins of the account (its own first setting)"}.`, repair: "If nobody wants it: update_voiceai_agent sendPostCallNotificationTo, with the people by name." });
   const prompts = promptsOf(detail), chat = agent.kind === "chat";
-  if (chat && agent.rows.length && !rowsOn(agent).length && ["auto-pilot", "suggestive"].includes(detail.mode) && !agent.configs.some((c) => c.enabled === true)) add({ code: "ANSWERS_ON_NO_CHANNEL", sure: "likely", place: "mode", says: "The bot is on, and every channel of it is off: it answers nobody who writes first. That is right only for a bot that another bot or a workflow hands people to.", repair: "set_agent_deployment for the channel, or mode off." });
+  if (chat && agent.rowsRead && agent.outboundRead && !rowsOn(agent).length && ["auto-pilot", "suggestive"].includes(detail.mode) && !agent.configs.some((c) => c.enabled === true)) add({ code: "ANSWERS_ON_NO_CHANNEL", sure: "likely", place: "mode", says: `The bot is on, and ${agent.rows.length ? "every channel of it is off" : "it has no channel (no deployment row)"}: it answers nobody who writes first. That is right only for a bot that another bot or a workflow hands people to.`, repair: "set_agent_deployment for the channel, or mode off." });
   if (chat && detail.workingHours?.enabled === true && Array.isArray(detail.workingHours.channels) && !detail.workingHours.channels.length) add({ code: "HOURS_WITHOUT_CHANNEL", sure: "likely", place: "workingHours.channels", says: "Working hours are on, and no channel is ticked for them.", repair: "Tick the channels in HighLevel (Deploy, Schedule, Working hours), then read the agent again." });
   if (chat) for (const p2 of prompts) {
     const empty2 = [...new Set(p2.text.match(EMPTY3) ?? [])];
@@ -248342,6 +248466,8 @@ function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
   };
   const unread = (r, why) => ({ state: null, why: r.ok ? why : r.why });
   return {
+    /** Was a read left out, because this call has made its reads? */
+    spent: () => lookups > MOST_LOOKUPS,
     actions: (agentId) => read(ai, `/ai-employees/actions/search?employeeId=${enc6(agentId)}&skip=0&limit=${PAGE6}`),
     async calendar(id) {
       const r = await read(backend, `/calendars/?locationId=${loc2}&showDrafted=true&showThirdParty=true`), rows2 = r.json?.calendars;
@@ -248367,8 +248493,8 @@ function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
       if (first) return { state: first };
       const s = await read(ai, `/locations/${loc2}/tags/search?query=${enc6(name)}&limit=${PAGE6}&skip=0`);
       if (!s.ok || !Array.isArray(s.json?.tags)) return unread(s, "the search for a tag came back in another form");
-      const second = judge3(named4(s));
-      return second ? { state: second } : s.json.tags.length < PAGE6 ? { state: "missing" } : { state: null, why: "the search for a tag has more than one page" };
+      const second = judge3(named4(s)), total = Math.max(...[s.json.total, s.json.totalCount, s.json.count, s.json.meta?.total].map((x) => Number.isFinite(x) ? x : 0));
+      return second ? { state: second } : s.json.tags.length < PAGE6 && total <= s.json.tags.length ? { state: "missing" } : { state: null, why: "the search for a tag has more than one page" };
     },
     async model(id) {
       const r = await read(ai, `/ai-employees/employees/models?locationId=${loc2}`), rows2 = r.json?.models;
@@ -248382,65 +248508,79 @@ var actionsIn = (json3) => (Array.isArray(json3?.data) ? json3.data : []).filter
 var LOOKS = { calendar: ["the calendars", "nobody looked if a booking calendar is on"], workflow: ["some workflows", "nobody looked if a workflow that an agent starts is published"], widget: ["some chat widgets", "nobody looked if a channel is fixed to a deleted widget"], tag: ["the tags", "nobody looked if somebody has the tags of a channel"], model: ["the models", "nobody looked if HighLevel still offers the model"] };
 var SURFACES = { conversation_ai: "the chat agents", voice_ai: "the voice agents", agent_studio: "the Managed Agents" };
 async function checkBundle({ bundle, agentId = null, states }) {
-  const alone = agentId !== null && Object.values(bundle.components).some((c) => (c.items ?? []).length), records = /* @__PURE__ */ new Map(), notChecked = [], miss = (what, why, therefore) => {
-    const same8 = notChecked.find((x) => x.what === what && x.why === why);
-    if (!same8) notChecked.push({ what, why, therefore });
-  }, findings = [], agents = [];
-  let looked = 0, chats = 0;
+  const alone = agentId !== null && Object.values(bundle.components).some((c) => (c.items ?? []).length), records = /* @__PURE__ */ new Map(), { skip = 0, listed: listed2 = 0 } = bundle.window ?? {};
+  let notChecked = [], findings = [], agents = [], looked = 0, end = null;
+  const miss = (what, why, therefore) => {
+    if (!notChecked.some((x) => x.what === what && x.why === why)) notChecked.push({ what, why, therefore });
+  };
+  const list6 = Object.entries(bundle.components).flatMap(([surface, component]) => (component.items ?? []).filter((item) => item.tombstone !== true).map((item) => ({ surface, item })));
   for (const [surface, component] of Object.entries(bundle.components)) {
-    const items = (component.items ?? []).filter((item) => item.tombstone !== true);
     const lost = component.errors.find((e2) => e2.phase === "discovery");
-    if (!alone && (!component.items || lost)) miss(items.length ? `a part of ${SURFACES[surface]}` : SURFACES[surface], lost?.detail ?? "the list could not be read", "nobody looked at them");
-    for (const item of items) {
-      const { detail } = item, name = detail?.name ?? detail?.agentName ?? detail?.config?.name ?? item.row?.name ?? item.row?.agentName ?? null, label3 = `${SURFACES[surface].replace("the ", "").replace(/s$/, "")} ${JSON.stringify(name ?? item.id)}`;
-      const chat = surface === "conversation_ai", line2 = { id: item.id, name, surface, mode: (chat ? detail?.mode : detail?.agentStatus ?? detail?.status) ?? null };
-      agents.push(line2);
-      if (!item.detailRead) {
-        miss(label3, "its settings could not be read", "nobody looked at this agent");
-        continue;
-      }
-      let actions = chat ? null : [], rows2 = null;
-      if (chat) {
-        if ((chats += 1) > MOST_AGENTS) {
-          if (chats === MOST_AGENTS + 1) miss(`${label3} and every chat agent after it`, `one call looks at ${MOST_AGENTS}`, "call again with its agentId");
-          continue;
-        }
-        const pointers = Array.isArray(detail.actions) ? detail.actions.map(idOf8) : null;
-        if (pointers && !pointers.length) actions = [];
-        else {
-          const r = await states.actions(item.id);
-          actions = r.ok && Array.isArray(r.json?.data) ? actionsIn(r.json) : null;
-          const gone = (pointers ?? []).filter((id) => !(actions ?? []).some((a) => a.id === id));
-          if (!actions || gone.length) miss(`${actions ? `${gone.length} of the actions` : "the actions"} of ${label3}`, !r.ok ? r.why : actions ? "the list does not hold them" : "the list came back in another form", "nobody looked at its handover, booking and workflows");
-        }
-        records.set(item.id, actions);
-        rows2 = item.routingRead ? item.routing : null;
-        if (!rows2) miss(`the channels of ${label3}`, "the deployment rows could not be read", "nobody looked at its channels and tags");
-        line2.on = rows2 ? rows2.filter((r) => r?.enabled === true).map((r) => r.channel) : null;
-        line2.actions = actions ? actions.map((a) => a.name ?? a.type) : null;
-      }
-      const agent = { surface, id: item.id, name, detail, actions, rows: rows2, outbound: item.outboundRead ? item.outbound : null }, facts = {};
-      looked += 1;
-      for (const [kind, ids3] of Object.entries(needsOf(agent))) {
-        const known = /* @__PURE__ */ new Map();
-        for (const id of new Set(ids3)) {
-          const { state: state2, why } = await states[kind](id);
-          known.set(id, state2);
-          if (state2 === null) miss(LOOKS[kind][0], why, LOOKS[kind][1]);
-        }
-        facts[kind] = (id) => known.get(id) ?? null;
-      }
-      findings.push(...checkAgent(agent, facts));
-    }
+    if (!alone && (!component.items || lost)) miss(component.items?.length ? `a part of ${SURFACES[surface]}` : SURFACES[surface], lost?.detail ?? "the list could not be read", "nobody looked at them");
   }
-  return { checks: { says: verdict({ findings, notChecked, agents: looked }), findings, notChecked, checked: Object.keys(KINDS4) }, agents, records };
+  const look = async ({ surface, item }) => {
+    const { detail } = item, name = detail?.name ?? detail?.agentName ?? detail?.config?.name ?? item.row?.name ?? item.row?.agentName ?? null, label3 = `${SURFACES[surface].replace("the ", "").replace(/s$/, "")} ${JSON.stringify(name ?? item.id)}`;
+    const chat = surface === "conversation_ai", line2 = { id: item.id, name, surface, mode: (chat ? detail?.mode : detail?.agentStatus ?? detail?.status) ?? null };
+    agents.push(line2);
+    if (!item.detailRead) return miss(label3, "its settings could not be read", "nobody looked at this agent");
+    let actions = chat ? null : [], rows2 = null;
+    if (chat) {
+      const pointers = Array.isArray(detail.actions) ? detail.actions.map(idOf8) : null;
+      if (pointers && !pointers.length) actions = [];
+      else {
+        const r = await states.actions(item.id);
+        actions = r.ok && Array.isArray(r.json?.data) ? actionsIn(r.json) : null;
+        const gone = (pointers ?? []).filter((id) => !(actions ?? []).some((a) => a.id === id));
+        if (!actions || gone.length) miss(`${actions ? `${gone.length} of the actions` : "the actions"} of ${label3}`, !r.ok ? r.why : actions ? "the list does not hold them" : "the list came back in another form", "nobody looked at its handover, booking and workflows");
+      }
+      records.set(item.id, actions);
+      rows2 = item.routingRead ? item.routing : null;
+      if (!rows2) miss(`the channels of ${label3}`, "the deployment rows could not be read", "nobody looked at its channels and tags");
+      if (!item.outboundRead) miss(`the outbound settings of ${label3}`, "they could not be read", "nobody knows if it writes first, so it is not said when it has no channel");
+      line2.on = rows2 ? rows2.filter((r) => r?.enabled === true).map((r) => r.channel) : null;
+      line2.actions = actions ? actions.map((a) => a.name ?? a.type) : null;
+    }
+    const agent = { surface, id: item.id, name, detail, actions, rows: rows2, outbound: item.outboundRead ? item.outbound : null }, facts = {};
+    looked += 1;
+    for (const [kind, ids3] of Object.entries(needsOf(agent))) {
+      const known = /* @__PURE__ */ new Map();
+      for (const id of new Set(ids3)) {
+        const { state: state2, why } = await states[kind](id);
+        known.set(id, state2);
+        if (state2 === null) miss(LOOKS[kind][0], why, LOOKS[kind][1]);
+      }
+      facts[kind] = (id) => known.get(id) ?? null;
+    }
+    findings.push(...checkAgent(agent, facts));
+  };
+  for (const [i, one] of list6.entries()) {
+    const before = [notChecked, findings, agents].map((x) => [...x]), count3 = looked;
+    await look(one);
+    if (!states.spent()) continue;
+    if (i > 0) {
+      [notChecked, findings, agents] = before;
+      looked = count3;
+      records.delete(one.item.id);
+    }
+    end = skip + Math.max(i, 1);
+    break;
+  }
+  const next = end ?? skip + list6.length, left = agentId === null ? listed2 - next : 0;
+  if (left > 0) notChecked.unshift({ what: `${left} of ${listed2} agents`, why: `one call looks at ${MOST_AGENTS} agents and makes ${MOST_LOOKUPS} reads for them`, therefore: `call again with skip:${next} for the next ones` });
+  const says = `${verdict({ findings, notChecked, agents: looked })}${skip && list6.length ? ` The ${skip} agents before them were left out (skip).` : ""}`;
+  return { checks: { says, findings, notChecked, ...left > 0 ? { next: { skip: next } } : {}, checked: Object.keys(KINDS4) }, agents, records };
 }
-var ruleForm = (body3) => !isMap7(body3) ? null : body3.actionType === "APPOINTMENT_BOOKING" ? { type: "appointmentBooking", name: body3.name, details: body3.actionParameters } : { type: body3.type, name: body3.name, details: body3.details };
+var ruleForm = (body3) => {
+  if (!isMap7(body3)) return null;
+  const voice = isMap7(body3.actionParameters) || body3.actionType !== void 0, details = voice ? body3.actionParameters : body3.details, type = voice ? body3.actionType : body3.type;
+  const held = !isMap7(details) ? void 0 : ["calendarId", "calendarIds", "calendarActionType"].some((k) => k in details) ? "appointmentBooking" : !voice && "finalMessage" in details ? "humanHandOver" : void 0;
+  return { type: type === void 0 || type === null ? held : type === "APPOINTMENT_BOOKING" ? "appointmentBooking" : voice ? void 0 : type, name: body3.name, details };
+};
 var ACTION_ROUTE = /^\/(?:ai-employees|voice-ai)\/actions(?:\/[^/]+)?\/?$/i;
 async function actionRefusal(bodies, states) {
   const faults = [], notes = [];
   let read = false;
-  for (const action of bodies.map(ruleForm).filter(Boolean)) {
+  for (const action of bodies.map(ruleForm).filter((a) => a && a.details?.enabled !== false)) {
     const at4 = (place) => `action ${JSON.stringify(action.name ?? action.type)}, ${place}`;
     faults.push(...placeholderFaults(action).map((f) => ({ ...f, place: at4(f.place) })));
     if (action.type === "appointmentBooking") for (const { place, id } of calendarsOf(action.details)) {
@@ -249623,6 +249763,24 @@ function scheduleTimezones(spec = {}) {
   const list6 = spec.trigger ? [spec.trigger] : spec.triggers ?? [];
   return list6.filter((t) => t?.type === "schedule").map((t) => t.config?.schedule?.timezone).filter((z2) => typeof z2 === "string" && z2.length);
 }
+function wayOnAfterCreate({ report, locationId, actions, route: route2, owner, finish: finish2 }) {
+  if (report.code === "AGENT_ID_MISSING") return {
+    detail: `HighLevel took the create${report.createStatus ? ` (HTTP ${report.createStatus})` : ""} and named no id in its answer.`,
+    remediation: `The agent may exist. Look first: get_ai_configuration_bundle ${JSON.stringify({ locationId, view: "checks" })}. Do not send the create again before that: it would make a second agent.`
+  };
+  if (!report.agentId) return { remediation: "No agent was created; correct the spec and send it again." };
+  const early = report.phase === "follow_up", refused2 = (report.partialBuild?.refused ?? []).map((a) => a.index), left = early ? actions.map((_, i) => i) : refused2;
+  const send = `raw_request POST ${route2}, host "ai", with the body from data.actionsToSend`;
+  return {
+    ...left.length ? { data: { actionsToSend: ok(left.map((i) => ({ ...actions[i].body, [owner]: report.agentId }))).data } } : {},
+    remediation: [
+      `Agent ${report.agentId} exists${early ? " and may still have the default name and settings of HighLevel" : ""}.`,
+      refused2.length ? `Correct each refused action and send it by itself: ${send}.` : `Look at it, and finish its settings with ${finish2}.`,
+      early && left.length ? `None of its ${left.length} actions was sent. Send each one after that: ${send}.` : "",
+      "Do not create it again."
+    ].filter(Boolean).join(" ")
+  };
+}
 var aiPlanPreview = (plan2) => ({
   create: descriptorPreview(plan2.create),
   followUps: (plan2.followUps ?? []).map(descriptorPreview),
@@ -249647,7 +249805,7 @@ function triggerWriteFailure(report) {
   const parts = [];
   if (failed.length) parts.push(`${failed.length} of ${trg.authored ?? "?"} trigger(s) were REFUSED by GHL: ` + failed.map((f) => `'${f.name ?? f.type}' (${f.type}) HTTP ${f.status ?? "?"}${f.error ? ` ${String(f.error).slice(0, 160)}` : ""}`).join("; "));
   if (unscoped.length) parts.push(`${unscoped.length} trigger(s) were stored WITHOUT the filters that scope them, so they would fire on everything of their type: ` + unscoped.map((m) => `'${m.name ?? m.type}' missing [${(m.missing ?? []).join(", ")}]`).join("; "));
-  return `Workflow ${report?.wid ?? "(unknown id)"} EXISTS as a draft, but ${parts.join(". ")}.`;
+  return `Workflow ${report?.wid ?? "(unknown id)"} EXISTS${report?.botFlow ? "" : " as a draft"}, but ${parts.join(". ")}.`;
 }
 async function dryRunBuild(args, gw) {
   const report = await orchestrate(args.spec, gw, {
@@ -249667,7 +249825,8 @@ async function dryRunBuild(args, gw) {
     validation: report.validation ?? null,
     assetPreflight: report.assetPreflight ?? null,
     unresolved: report.unresolved ?? [],
-    note: "Dry run: nothing was created. Build without dryRun to create the draft; GHL's server validator then runs against it before any step is written."
+    ...isBotFlow(args.spec) ? { botFlow: BOT_FLOW_PREVIEW } : {},
+    note: `Dry run: nothing was created. Build without dryRun to create the ${isBotFlow(args.spec) ? "flow" : "draft"}; GHL's server validator then runs against it before any step is written.`
   });
 }
 function buildWorkflowData(report, locationId) {
@@ -249701,7 +249860,7 @@ function buildWorkflowData(report, locationId) {
     // the underlying cause is a separate, unresolved platform-adjacent defect (out of scope
     // here). This only stops the tool from asserting a safety property it never verified.
     statusReadBack: report.statusReadBack ?? null,
-    publicationNote: report.statusReadBack === "draft" ? "Draft-only operation: nothing was published; read back as draft." : report.statusReadBack == null ? "Draft-only operation: nothing was published; status could not be read back to confirm." : `\u26A0 read back as '${report.statusReadBack}' although no publish was requested \u2014 investigate before relying on draft state.`
+    publicationNote: report.botFlow?.note ? report.botFlow.note : report.statusReadBack === "draft" ? "Draft-only operation: nothing was published; read back as draft." : report.statusReadBack == null ? "Draft-only operation: nothing was published; status could not be read back to confirm." : `\u26A0 read back as '${report.statusReadBack}' although no publish was requested \u2014 investigate before relying on draft state.`
   }).data;
 }
 var recordsFrom2 = (payload, ...keys) => {
@@ -249763,6 +249922,7 @@ function triggerRequiresPublish(request, workflowStatus) {
   }
   return request.body?.status === "draft";
 }
+var liveAtOnce = (triggerPlan, workflowStatus) => workflowStatus === "published" && triggerPlan.some((r) => r.method === "POST" && r.body?.status === "published") ? { onAtOnce: "This workflow is published, so the new trigger is on at once." } : {};
 function triggerPublishInstruction(triggerPlan, workflowStatus, { committed }) {
   const matches = triggerPlan.filter((request) => triggerRequiresPublish(request, workflowStatus));
   if (matches.length === 0) return null;
@@ -250077,8 +250237,8 @@ async function workflowValidationGate({
   } catch {
     marketplaceTypes = null;
   }
-  const call2 = (method, path, body3) => gw.call(method, path, body3);
-  const baseline = fresh ? () => liveValidate(call2, loc2, wid, { document: fresh, triggers }) : null;
+  const call3 = (method, path, body3) => gw.call(method, path, body3);
+  const baseline = fresh ? () => liveValidate(call3, loc2, wid, { document: fresh, triggers }) : null;
   const baselineDocument = fresh ? {
     templates: fresh.workflowData?.templates ?? [],
     triggers: baselineTriggers ?? triggers,
@@ -250087,7 +250247,7 @@ async function workflowValidationGate({
     creationSource: fresh.creationSource
   } : null;
   const v = await validateForWrite({
-    call: call2,
+    call: call3,
     loc: loc2,
     wid,
     document,
@@ -250196,6 +250356,7 @@ function editPreview(ops, beforeTemplates, templates, diff, triggerPlan, neededT
     triggerChanges: triggerPlan.map(({ op, method, path, triggerId, noop, reason: reason2, requested }) => noop ? { op, triggerId, noop: true, reason: reason2, requested } : { op, method, path, ...triggerId ? { triggerId } : {}, ...requested ? { requested } : {} }),
     requiresPublish,
     publishInstruction: triggerPublishInstruction(triggerPlan, workflowStatus, { committed: false }),
+    ...liveAtOnce(triggerPlan, workflowStatus),
     tagsReferenced: neededTags,
     tagsToCreate
   };
@@ -251228,6 +251389,12 @@ async function createWorkflowFromVersion(args, deps, gw, wf) {
   const version2 = vr.json ?? null;
   if (!version2?.workflowData)
     return fail(CODES.VALIDATION_FAILED, `version ${args.version} came back without workflowData. Nothing was written.`, "Check the number with list_workflow_versions (GHL keeps 30 days or the last 10).");
+  if (isBotFlow(wf, version2.triggersData))
+    return fail(
+      CODES.VALIDATION_FAILED,
+      "this is the flow of a chat bot, and nobody has seen yet what HighLevel makes of a new workflow that gets its steps. Nothing was written.",
+      `Make the second flow with build_workflow, from ${readCall({ tool: "export_workflow", args: { locationId: args.locationId, workflowId: args.workflowId, format: "spec" } })}, and with a name of its own. Then save the steps of the version into it with repair_workflow and allowStepIdChange:true. The steps are in ${readCall({ tool: "get_workflow_version", args: { locationId: args.locationId, workflowId: args.workflowId, version: args.version } })}.`
+    );
   const taken = await workflowIdsNamed(gw, args.locationId, newName);
   if (!taken) return fail(CODES.ENGINE_ABORT, "the workflow list could not be read, so the new name could not be checked. Nothing was written.", "Retry; the name check is not skipped.");
   if (taken.length)
@@ -251789,21 +251956,12 @@ var TOOLS2 = [
         "Review data.preview, then repeat the same locationId and spec with confirm:true to create."
       ), { preview: preview2 });
       const report = await executeAgentPlan({ plan: plan2, gw: deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state }) });
-      const data2 = { preview: preview2, created: { agentId: report.agentId, actionIds: report.actionIds }, followUps: report.followUps, actions: report.actions, verification: report.verification };
-      if (report.partialBuild) {
-        data2.partialBuild = report.partialBuild;
-        return withFailureData2(fail(
-          report.code,
-          `PARTIAL BUILD: ${report.partialBuild.summary}.`,
-          "The agent is live without the refused actions. Fix each refused action from its serverMessage and attach it to this agentId with the action endpoints; do not re-run the create, which would make a second agent."
-        ), data2);
-      }
+      const data2 = { preview: preview2, ...look.notes.length ? { notChecked: look.notes } : {}, created: { agentId: report.agentId, actionIds: report.actionIds }, followUps: report.followUps, actions: report.actions, verification: report.verification };
+      if (report.partialBuild) data2.partialBuild = report.partialBuild;
       if (report.serverMessage) data2.serverMessage = report.serverMessage;
-      return report.ok ? ok(data2) : withFailureData2(fail(
-        report.code,
-        `Conversation AI creation did not complete and verify${report.serverMessage ? `: ${report.serverMessage}` : ""}.`,
-        report.agentId ? `Agent ${report.agentId} exists; inspect data.verification before retrying, and do not re-run the create.` : "No agent was created; fix the spec from the message and retry."
-      ), data2);
+      if (report.ok) return ok(data2);
+      const way = wayOnAfterCreate({ report, locationId: args.locationId, actions: plan2.actions, route: "/ai-employees/actions", owner: "employeeId", finish: "update_convai_agent" });
+      return withFailureData2(fail(report.code, report.partialBuild ? `PARTIAL BUILD: ${report.partialBuild.summary}.` : way.detail ?? `Conversation AI creation did not complete and verify${report.serverMessage ? `: ${report.serverMessage}` : ""}.`, way.remediation), { ...data2, ...way.data });
     }, args)
   },
   {
@@ -251930,13 +252088,11 @@ var TOOLS2 = [
         "Review data.preview, then repeat the same locationId and spec with confirm:true for a throwaway validation run."
       ), { preview: preview2 });
       const report = await executeAgentPlan({ plan: plan2, gw: deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state }) });
-      const data2 = { preview: preview2, created: { agentId: report.agentId, actionIds: report.actionIds }, followUps: report.followUps, actions: report.actions, verification: report.verification };
+      const data2 = { preview: preview2, ...look.notes.length ? { notChecked: look.notes } : {}, created: { agentId: report.agentId, actionIds: report.actionIds }, followUps: report.followUps, actions: report.actions, verification: report.verification };
       const why = report.partialBuild?.summary ?? report.serverMessage;
-      return report.ok ? ok(data2) : withFailureData2(fail(
-        report.code,
-        `Voice AI creation did not complete and verify${why ? `: ${why}` : ""}.`,
-        report.agentId ? `Agent ${report.agentId} exists${report.phase === "follow_up" ? " and may still have the default name and settings of HighLevel" : ""}. Finish it with update_voiceai_agent, or delete it; do not create it again.` : "No agent was created; correct the spec and send it again."
-      ), data2);
+      if (report.ok) return ok(data2);
+      const way = wayOnAfterCreate({ report, locationId: args.locationId, actions: plan2.actions, route: "/voice-ai/actions", owner: "agentId", finish: "update_voiceai_agent" });
+      return withFailureData2(fail(report.code, way.detail ?? `Voice AI creation did not complete and verify${why ? `: ${why}` : ""}.`, way.remediation), { ...data2, ...way.data });
     }, args)
   },
   {
@@ -252859,14 +253015,14 @@ var TOOLS2 = [
       let workflow = body3.json;
       const allTemplates = Array.isArray(workflow?.workflowData?.templates) ? workflow.workflowData.templates : null;
       if (allTemplates) {
-        const readTriggers = asArray(triggers.json, "triggers", "data");
+        const readTriggers2 = asArray(triggers.json, "triggers", "data");
         readCache(deps.state).write(args.locationId, args.workflowId, {
           readAt: (/* @__PURE__ */ new Date()).toISOString(),
           version: workflow?.version ?? null,
           updatedAt: workflow?.dateUpdated ?? null,
-          fingerprint: fingerprintWorkflow(allTemplates, readTriggers),
+          fingerprint: fingerprintWorkflow(allTemplates, readTriggers2),
           templates: allTemplates,
-          triggers: readTriggers
+          triggers: readTriggers2
         });
       }
       if (args.format === "spec") {
@@ -253439,7 +253595,8 @@ var TOOLS2 = [
       companyId: external_exports.string().optional(),
       maxPages: external_exports.number().int().min(1).max(1e3).default(100),
       agentId: external_exports.string().optional().describe("one agent instead of all"),
-      view: external_exports.enum(["full", "checks"]).default("full").describe("checks: the findings and one line for each agent")
+      view: external_exports.enum(["full", "checks"]).default("full").describe("checks: the findings and one line for each agent"),
+      skip: external_exports.number().int().min(0).optional().describe("view checks: leave out so many agents (checks.next names the number for the next call)")
     }),
     capabilities: [
       // `/ai-employees/agents` 404s ("Cannot GET", i.e. no such route) — use
@@ -253474,6 +253631,7 @@ var TOOLS2 = [
     ],
     handler: async (args, deps) => guard(async () => {
       const config2 = validateAiBundleInput(args ?? {});
+      if (args.skip !== void 0 && (args.view !== "checks" || config2.agentId !== null)) return fail(CODES.VALIDATION_FAILED, 'skip belongs to view "checks" of all agents', 'Leave it out, or call with view:"checks" and without agentId.');
       if (typeof deps?.makeGw !== "function") {
         return fail(
           CODES.ENGINE_ABORT,
@@ -253489,7 +253647,7 @@ var TOOLS2 = [
         limiter: deps.auditLimiter ?? pacing.limiter,
         circuit: deps.auditCircuit ?? pacing.circuit
       });
-      const bundle = await getAiConfigurationBundle({ auditGateway, input: args });
+      const bundle = await getAiConfigurationBundle({ auditGateway, input: args.view === "checks" && config2.agentId === null ? { ...args, take: MOST_AGENTS } : args });
       if (args.view !== "checks" && config2.agentId === null) return ok({ ...bundle, checks: { says: 'NOT CHECKED: nobody looked for faults in this answer. Call with view:"checks" for all agents, or with one agentId.' } });
       const limiter = deps.auditLimiter ?? pacing.limiter, states = statesFor(args, deps, { gw: { throttleMs: 0, jitterMs: 0 }, pace: (run) => limiter.schedule(run) });
       const { checks, agents, records } = await checkBundle({ bundle, agentId: config2.agentId, states });
@@ -253497,7 +253655,7 @@ var TOOLS2 = [
         const unread = checks.notChecked.map((x) => `${x.what} (${x.why})`).join("; ");
         return fail(CODES.VALIDATION_FAILED, `no agent of this account has the id ${config2.agentId}${unread ? `, as far as anybody could read. NOT READ: ${unread}` : ""}.`, 'Call without agentId and with view:"checks": the answer lists each agent with its id.');
       }
-      if (args.view === "checks") return ok({ boundLocationId: bundle.boundLocationId, capturedAt: bundle.capturedAt, contractVersion: bundle.contractVersion, complete: bundle.complete, checks, agents });
+      if (args.view === "checks") return ok({ boundLocationId: bundle.boundLocationId, capturedAt: bundle.capturedAt, contractVersion: bundle.contractVersion, complete: bundle.complete && !checks.next, checks, agents });
       for (const item of bundle.components.conversation_ai.items ?? []) if (records.has(item.id)) item.actionRecords = records.get(item.id);
       return ok({ ...bundle, checks });
     }, args)
@@ -253837,7 +253995,7 @@ var TOOLS2 = [
   },
   {
     name: "restore_workflow_version",
-    description: `${describe3("restore_workflow_version", "Restore a workflow to an earlier version \u2014 risk: write")}. Roll a workflow back to one of its version-history snapshots, exactly as the builder's version drawer does: delete the current triggers, recreate the version's triggers (inactive), then save the version's steps, settings and name with isRestoreRequest:true. It ALWAYS lands as a DRAFT and records meta.versionRestore. Target proof: pass the workflow id AND its current name; a mismatch is refused. Refused like the builder refuses it: a PUBLISHED workflow (unpublish_workflows first), a workflow with contacts active in any step, the version it is already on, and a version with NO steps over a workflow that has steps (the create snapshot and draft saves hold none; pass allowEmpty:true to do it on purpose). Preview by default (version number, step diff added/removed/changed, trigger and settings changes); confirm:true writes and reads the workflow and its triggers back. Trigger ids change (an inbound webhook keeps its URL). Read versions with list_workflow_versions / get_workflow_version. asNewWorkflowName = the drawer's "Create new workflow from this version": the source is NOT touched (so it may be published, busy, or on that version); a blank DRAFT is created under the new name at the location root, the version's triggers are recreated on it (new ids; an inbound webhook gets a NEW URL) and its steps saved, then read back. A name any listed workflow already carries is refused (agent-type workflows are not in the list).`,
+    description: `${describe3("restore_workflow_version", "Restore a workflow to an earlier version \u2014 risk: write")}. Roll a workflow back to one of its version-history snapshots, exactly as the builder's version drawer does: delete the current triggers, recreate the version's triggers (inactive), then save the version's steps, settings and name with isRestoreRequest:true. It ALWAYS lands as a DRAFT and records meta.versionRestore. Target proof: pass the workflow id AND its current name; a mismatch is refused. Refused like the builder refuses it: a PUBLISHED workflow (unpublish_workflows first; the flow of a chat bot is always published, so take its steps from get_workflow_version and save them with repair_workflow), a workflow with contacts active in any step, the version it is already on, and a version with NO steps over a workflow that has steps (the create snapshot and draft saves hold none; pass allowEmpty:true to do it on purpose). Preview by default (version number, step diff added/removed/changed, trigger and settings changes); confirm:true writes and reads the workflow and its triggers back. Trigger ids change (an inbound webhook keeps its URL). Read versions with list_workflow_versions / get_workflow_version. asNewWorkflowName = the drawer's "Create new workflow from this version": the source is NOT touched (so it may be published, busy, or on that version); a blank DRAFT is created under the new name at the location root, the version's triggers are recreated on it (new ids; an inbound webhook gets a NEW URL) and its steps saved, then read back. A name any listed workflow already carries is refused (agent-type workflows are not in the list).`,
     inputSchema: schema({
       locationId: external_exports.string(),
       workflowId: external_exports.string(),
@@ -253872,6 +254030,12 @@ var TOOLS2 = [
       if ((wf.name ?? "") !== args.workflowName)
         return fail(CODES.VALIDATION_FAILED, `target proof failed: workflow ${args.workflowId} is named "${wf.name ?? ""}", not "${args.workflowName}". Nothing was written.`, "Pass the workflow's current name exactly (get_workflow).");
       if (args.asNewWorkflowName !== void 0) return createWorkflowFromVersion(args, deps, gw, wf);
+      if (wf.status === "published" && isBotFlow(wf))
+        return fail(
+          CODES.VALIDATION_FAILED,
+          "HighLevel restores no published workflow, and this one is the flow of a chat bot, which is always published. Nothing was written.",
+          `Take the steps of the version: ${readCall({ tool: "get_workflow_version", args: { locationId: args.locationId, workflowId: args.workflowId, version: args.version } })}. Then save them with repair_workflow (templates). Its triggers stay as they are: change them with edit_workflow.`
+        );
       if (wf.status === "published")
         return fail(CODES.VALIDATION_FAILED, `the workflow is PUBLISHED. The builder refuses this too ("Can't restore published workflows"). Nothing was written.`, "unpublish_workflows first, then restore. The restore lands as a draft either way.");
       if (Number(wf.version) === Number(args.version))
@@ -253902,7 +254066,7 @@ var TOOLS2 = [
           { versionSteps: targetSteps, currentSteps }
         );
       const diff = diffVersion(wf, version2, before.triggers);
-      const preview2 = { workflowId: args.workflowId, name: wf.name, restoreVersion: version2.version ?? args.version, versionStatus: version2.status ?? null, currentVersion: wf.version ?? null, steps: { target: targetSteps, current: currentSteps }, landsAs: "draft", diff, previewToken: restoreToken(wf, before.triggers) };
+      const preview2 = { workflowId: args.workflowId, name: wf.name, restoreVersion: version2.version ?? args.version, versionStatus: version2.status ?? null, currentVersion: wf.version ?? null, steps: { target: targetSteps, current: currentSteps }, landsAs: isBotFlow(wf, before.triggers) ? "published, because HighLevel has no draft for the flow of a chat bot; its triggers are sent as off" : "draft", diff, previewToken: restoreToken(wf, before.triggers) };
       const previewKey = `${args.locationId}/${args.workflowId}`;
       if (args.confirm !== true) {
         rememberPreview(deps.state, previewKey, preview2.previewToken);
@@ -255261,13 +255425,17 @@ var TOOLS2 = [
             fail(
               CODES.VERIFY_FAILED,
               triggerFailure,
-              "Fix the named trigger(s) with edit_workflow (addTrigger / modifyTrigger), or delete the draft. data carries the full build report."
+              `Fix the named trigger(s) with edit_workflow (addTrigger / modifyTrigger)${report.botFlow ? `. ${NO_SECOND_BUILD}` : ", or delete the draft."} data carries the full build report.`
             ),
             data2?.data ?? data2
           );
         }
         return ok(data2);
       }
+      if (report.botFlow?.wrong) return withFailureData2(
+        fail(report.botFlow.triggersOn ? CODES.PUBLIC_STATE_CHANGED : CODES.VERIFY_UNCLEAR, report.botFlow.wrong, report.botFlow.next),
+        report.botFlow.triggersOn ? data2 : { ...data2, answer: "unclear", nextRead: { tool: "export_workflow", args: { locationId: args.locationId, workflowId: report.wid } } }
+      );
       const unresolved = report.unresolved ?? [];
       const dependencyAbort = report.aborted.startsWith("Missing account dependencies:");
       const httpFailure = Number.isInteger(report.failureHttp?.status) ? fromHttp(report.failureHttp.status, report.failureHttp.body) : null;
@@ -255277,7 +255445,7 @@ var TOOLS2 = [
         report.createdTemplates?.length ? `createdTemplates=${JSON.stringify(report.createdTemplates)}` : null,
         report.wid ? `workflowId=${report.wid}` : null
       ].filter(Boolean).join(", ");
-      const remediation = unresolved.length ? "Create or rename the unresolved account dependencies, or retry with ignoreUnresolved only if the draft may safely retain unresolved references." : observedResources ? `Inspect the partial resources in data (${observedResources}) and the builder URL when present. Clean up any unintended draft resources before retrying.` : "Inspect data.failureHttp and the partial resource report, clean up any observed dependency resources, correct the upstream failure, then retry the draft build.";
+      const remediation = report.botFlow ? `The flow ${report.wid} exists, and the build did not end. Look at it: ${readCall({ tool: "export_workflow", args: { locationId: args.locationId, workflowId: report.wid } })}. Then go on with edit_workflow. ${NO_SECOND_BUILD} ${BOT_FLOW_RULE}` : unresolved.length ? "Create or rename the unresolved account dependencies, or retry with ignoreUnresolved only if the draft may safely retain unresolved references." : observedResources ? `Inspect the partial resources in data (${observedResources}) and the builder URL when present. Clean up any unintended draft resources before retrying.` : "Inspect data.failureHttp and the partial resource report, clean up any observed dependency resources, correct the upstream failure, then retry the draft build.";
       return {
         ...fail(
           code,
@@ -255779,6 +255947,8 @@ var TOOLS2 = [
           opResults
         );
         preview2.previewToken = freshToken;
+        const botSave = writesDocument ? botFlowSave({ account: args.locationId, flow: { ...fresh, id: args.workflowId }, triggers: gateTriggers }) : null;
+        if (botSave) preview2.botFlow = botSave;
         if (settingsPatch) {
           preview2.settings = Object.fromEntries(Object.keys(settingsPatch).map((k) => [k, k === "statsView" ? commitBody.meta?.statsView ?? false : commitBody[k]]));
         }
@@ -255861,11 +256031,11 @@ var TOOLS2 = [
           readBackFailure(result, { next, ...text2 }),
           { ...failureData(failurePhase, note, extraData), ...readBackData(result, next) }
         );
-        const settleWrite = async (call2, failurePhase, note, { readBack: options, perPart, ...text2 }) => {
-          if (!call2.threw && call2.value.ok) return null;
-          const judged2 = await afterUncertainWrite({ write: call2, readBack: { ...options, ...waits() } });
-          if (judged2.answer === null) return partialFailure(call2.threw ? call2.failure : fromHttp(call2.value.status, call2.value.json), failurePhase, note);
-          call2.outcome.readBack = judged2.answer;
+        const settleWrite = async (call3, failurePhase, note, { readBack: options, perPart, ...text2 }) => {
+          if (!call3.threw && call3.value.ok) return null;
+          const judged2 = await afterUncertainWrite({ write: call3, readBack: { ...options, ...waits() } });
+          if (judged2.answer === null) return partialFailure(call3.threw ? call3.failure : fromHttp(call3.value.status, call3.value.json), failurePhase, note);
+          call3.outcome.readBack = judged2.answer;
           if (judged2.answer !== "saved") return judgedFailure(judged2, failurePhase, note, { ...text2, ...perPart?.(judged2.answer) });
           landed ??= { writeAnswer: judged2.writeAnswer, writeNote: judged2.writeNote };
           return null;
@@ -255923,7 +256093,7 @@ var TOOLS2 = [
         }
         const triggerExpectations = [];
         let roundTripTriggers = [];
-        const readTriggers = async () => {
+        const readTriggers2 = async () => {
           const listed2 = await listWorkflowTriggers(gw, args.locationId, args.workflowId);
           if (!listed2.response.ok) throw readFailed(listed2.response);
           roundTripTriggers = listed2.triggers ?? [];
@@ -255952,7 +256122,7 @@ var TOOLS2 = [
             perPart: eachPart(request),
             // Judged on the rows this write is about: its own trigger, or for a new one every row that is not known yet.
             readBack: {
-              ...triggerReadBack({ request, earlier: triggerExpectations, before: existingTriggers, idOf: triggerIdOf, read: readTriggers }),
+              ...triggerReadBack({ request, earlier: triggerExpectations, before: existingTriggers, idOf: triggerIdOf, read: readTriggers2 }),
               saved: () => verifyTriggerRoundTrip([...triggerExpectations, expectation], roundTripTriggers, existingTriggers).checks.at(-1).persisted
             }
           });
@@ -255964,7 +256134,7 @@ var TOOLS2 = [
           const state2 = partialProgress.verification.triggers;
           state2.attempted = true;
           const notPublished = { requiresPublish: false, publishInstruction: null };
-          const judged2 = await readBack({ ...waits(), before: rowsById(existingTriggers, triggerIdOf), read: async () => rowsById(await readTriggers(), triggerIdOf), saved: () => {
+          const judged2 = await readBack({ ...waits(), before: rowsById(existingTriggers, triggerIdOf), read: async () => rowsById(await readTriggers2(), triggerIdOf), saved: () => {
             const { roundTrip, checks } = verifyTriggerRoundTrip(triggerExpectations, roundTripTriggers, existingTriggers);
             Object.assign(state2, { completed: true, roundTrip, checks });
             return roundTrip;
@@ -256097,6 +256267,7 @@ var TOOLS2 = [
           ...workflowNote ? { workflowNote } : {},
           requiresPublish,
           publishInstruction: triggerPublishInstruction(triggerPlan, fresh.status, { committed: true }),
+          ...liveAtOnce(triggerPlan, fresh.status),
           verify,
           // What the builder's own panel will say about the document this edit just wrote. Advisory
           // by construction: the server accepted every one of these, so they are the class a
@@ -256111,7 +256282,7 @@ var TOOLS2 = [
           warnings,
           partialProgress,
           builderUrl: `https://app.gohighlevel.com/v2/location/${encodeURIComponent(args.locationId)}/automation/workflow/${encodeURIComponent(args.workflowId)}`,
-          runtimeProofNote: "edit_workflow never publishes. After confirmed publish_workflow, only added_to_workflow in runtime logs proves that a trigger fired."
+          runtimeProofNote: `edit_workflow never publishes. ${fresh.status === "published" ? "This workflow is published already, and" : "After confirmed publish_workflow,"} only added_to_workflow in runtime logs proves that a trigger fired.`
         };
         if (judgedEdit.answer !== "saved") {
           const others = [partialProgress.triggerWrites.applied && "trigger changes", partialProgress.stickyNotes.applied && "sticky notes"].filter(Boolean);
@@ -256480,9 +256651,11 @@ var TOOLS2 = [
       if (validation.refusal) return validation.refusal;
       const triggerDifferences = specTriggers ? specTriggerDifferences(specTriggers, gateTriggers) : null;
       if (triggerDifferences?.length) warnings.push(`TRIGGERS_NOT_WRITTEN: ${triggerDifferences.length} trigger difference(s) between the spec and the workflow; see preview.triggerDifferences.`);
+      const botSave = botFlowSave({ account: args.locationId, flow: { ...fresh, id: args.workflowId }, triggers: gateTriggers });
       const preview2 = {
         validation: validation.report,
         diff,
+        ...botSave ? { botFlow: botSave } : {},
         ...replacement.removes ? { removes: replacement.removes } : {},
         ...replacement.cutOff.length ? { cutOff: replacement.cutOff } : {},
         ...triggerDifferences ? { triggerDifferences } : {},
@@ -256611,7 +256784,7 @@ var TOOLS2 = [
     // first: whoever ends up building the push can hand this back as the stand-down call, which
     // is what the finding asks for.
     name: "unpublish_workflows",
-    description: `${describe3("unpublish_workflows", "Stand published workflows back down to draft, in bulk \u2014 risk: write")}. Preview by default; confirm:true writes. Built for the minute after a snapshot load goes live: loaded workflows arrive PUBLISHED when the source was published, and nothing warns you. Sets status to draft, which stops new enrollments. What it does to contacts ALREADY in flight is unproven \u2014 do not assume they keep running, and do not assume they stop. \`updatedBy\` is required by the API and is filled from the credential, not the caller. Reversible in STATUS, not in version: standing one down and republishing it mints a new version (6 -> 7 observed), which cannot be put back. Every id is read back individually afterwards, because the bulk response reports its own success count and that is not the same as the status having changed \u2014 and because a REFUSAL here still carries a full results envelope, so the shape of the body cannot tell you it worked. Taking a workflow down for a DATE WINDOW (a holiday closure) is GHL's scheduled pause, which this plugin deliberately does not author (operator decision): tell the user it exists and where it is set (the workflow's Settings tab, Pause workflow, Global Workflow Settings). get_workflow_settings reads existing windows.`,
+    description: `${describe3("unpublish_workflows", "Stand published workflows back down to draft, in bulk \u2014 risk: write")}. Preview by default; confirm:true writes. Built for the minute after a snapshot load goes live: loaded workflows arrive PUBLISHED when the source was published, and nothing warns you. Sets status to draft, which stops new enrollments. The flow of a chat bot has no draft: it is left out and listed under cannotBeDraft, and the mode of its bot stops it. What it does to contacts ALREADY in flight is unproven \u2014 do not assume they keep running, and do not assume they stop. \`updatedBy\` is required by the API and is filled from the credential, not the caller. Reversible in STATUS, not in version: standing one down and republishing it mints a new version (6 -> 7 observed), which cannot be put back. Every id is read back individually afterwards, because the bulk response reports its own success count and that is not the same as the status having changed \u2014 and because a REFUSAL here still carries a full results envelope, so the shape of the body cannot tell you it worked. Taking a workflow down for a DATE WINDOW (a holiday closure) is GHL's scheduled pause, which this plugin deliberately does not author (operator decision): tell the user it exists and where it is set (the workflow's Settings tab, Pause workflow, Global Workflow Settings). get_workflow_settings reads existing windows.`,
     inputSchema: schema({
       locationId: external_exports.string(),
       workflowIds: external_exports.array(external_exports.string()).min(1).max(200),
@@ -256619,7 +256792,9 @@ var TOOLS2 = [
     }),
     capabilities: [
       { method: "PUT", path: "/workflow/{loc}/change-status" },
-      { method: "GET", path: "/workflow/{loc}/{wid}" }
+      { method: "GET", path: "/workflow/{loc}/{wid}" },
+      { method: "GET", path: "/workflow/{loc}/trigger" }
+      // of a chat bot's flow: is one of its triggers on
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
@@ -256632,22 +256807,37 @@ var TOOLS2 = [
           r = { ok: false, status: null };
         }
         const status = r.ok && typeof r.json?.status === "string" ? r.json.status : null;
-        return { workflowId: id, name: r.ok ? r.json?.name ?? null : null, status, known: status !== null, found: r.ok || r.status !== 404 };
+        return { workflowId: id, name: r.ok ? r.json?.name ?? null : null, status, known: status !== null, found: r.ok || r.status !== 404, bot: r.ok && isBotFlow(r.json) };
       };
       const before = [];
       for (const id of ids3) before.push(await readOne(id));
-      const published = before.filter((w) => w.status === "published");
+      const flows = [];
+      for (const w of before.filter((b) => b.bot)) {
+        const triggers = await readTriggers(gw, args.locationId, w.workflowId).catch(() => null);
+        flows.push({ ...w, triggers, seen: seenTriggers(triggers), off: botOff({ account: args.locationId, workflowId: w.workflowId, triggers }) });
+      }
+      const kept = flows.filter((w) => w.status === "published");
+      const named4 = (w) => `"${w.name ?? "name not read"}" (${w.workflowId})`;
+      const cannotBeDraft = kept.length ? { cannotBeDraft: kept.map((w) => ({ workflowId: w.workflowId, name: w.name, status: w.status, triggersOn: w.seen.on, agentIds: botIdsIn(w.triggers) })) } : {};
+      const keptSaid = kept.length ? `${kept.length} of ${ids3.length} ${kept.length > 1 ? "are flows of a chat bot" : "is the flow of a chat bot"} and stay${kept.length > 1 ? "" : "s"} published. ${BOT_FLOW_RULE} ${kept.map((w) => `${named4(w)}: ${w.seen.say[0].toLowerCase()}${w.seen.say.slice(1)}`).join("; ")}.` : "";
+      const keptWay = kept.length ? `To stop ${kept.length > 1 ? "these bots" : "the bot"}: ${kept.map((w) => w.off).join(". And ")}. Or take the bot off one channel: set_agent_deployment with enabled:false. Do not call unpublish_workflows for such a flow again.` : "";
+      const flowsNow = flows.filter((w) => w.status === "draft");
+      const botFlowNote = flowsNow.length ? { botFlowNote: `${flowsNow.map(named4).join(", ")}: this is the flow of a chat bot. It is a draft now, and that does not hold: the next save publishes it, or somebody who opens it in the builder. What holds is the mode of the bot: ${flowsNow.map((w) => w.off).join(". And ")}.` } : {};
+      const published = before.filter((w) => w.status === "published" && !w.bot);
       const missing = before.filter((w) => !w.found);
       const unread = before.filter((w) => w.found && !w.known);
+      if (kept.length && !published.length && !missing.length && !unread.length) return withFailureData2(fail(CODES.VALIDATION_FAILED, `Nothing was sent. ${keptSaid}`, keptWay), { ...cannotBeDraft, ...botFlowNote });
       if (args.confirm !== true) {
         return withFailureData2(
           fail(
             CODES.CONFIRM_REQUIRED,
-            `Stand-down preview: ${published.length} of ${ids3.length} are published; no write was sent.`,
-            "Review data.preview, then repeat with confirm:true to set them to draft."
+            `Stand-down preview: ${published.length} of ${ids3.length} are published${kept.length ? " and can be a draft" : ""}; no write was sent.${kept.length ? ` ${keptSaid}` : ""}`,
+            `Review data.preview, then repeat with confirm:true to set them to draft.${kept.length ? ` ${keptWay}` : ""}`
           ),
           {
             preview: {
+              ...cannotBeDraft,
+              ...botFlowNote,
               wouldChange: published.map((w) => ({ workflowId: w.workflowId, name: w.name, from: "published", to: "draft" })),
               alreadyDraft: before.filter((w) => w.status === "draft").map((w) => w.workflowId),
               notFound: missing.map((w) => w.workflowId),
@@ -256658,7 +256848,7 @@ var TOOLS2 = [
         );
       }
       const inFlight = "What happens to contacts ALREADY in flight is UNPROVEN.";
-      const state2 = new Map(before.filter((w) => w.status !== "draft").map((w) => [w.workflowId, w]));
+      const state2 = new Map(before.filter((w) => w.status !== "draft" && !kept.some((k) => k.workflowId === w.workflowId)).map((w) => [w.workflowId, w]));
       const notStopped = () => [...state2.values()].filter((w) => w.status !== "draft");
       const report = (response) => {
         const row = (w) => ({
@@ -256676,6 +256866,8 @@ var TOOLS2 = [
           notProvenStopped: rows2.filter((w) => w.proven !== "stopped").map(({ workflowId, name, status }) => ({ workflowId, name, status })),
           ...live2.length ? { stillPublished: live2.map((w) => w.workflowId) } : {},
           notFound: missing.map((w) => w.workflowId),
+          ...cannotBeDraft,
+          ...botFlowNote,
           ...response === void 0 ? {} : { response: response ?? null }
         } };
       };
@@ -256683,13 +256875,14 @@ var TOOLS2 = [
       const next = () => ({ tool: "list_workflows", args: { locationId: args.locationId, ids: notStopped().map((w) => w.workflowId) } });
       const notProven = (response, extra = {}) => {
         const { live: live2, open: open2, data: data3 } = report(response);
-        const counts = `${data3.stoodDown.length} of ${data3.workflows.length} are proven stopped.`;
-        const failure2 = live2.length ? fail(CODES.VERIFY_FAILED, `${live2.length} of ${data3.workflows.length} are STILL PUBLISHED after the write. ${counts} ${said2(open2)}.`, `These are live and enrolling. Read: ${readCall(next())}. Then stand them down again, or in the UI now.`) : open2.every((w) => w.proven === "no workflow with this id") ? fail(CODES.VERIFY_UNCLEAR, `Not every id is a workflow of this location, so nothing says that the workflow you mean is stopped. ${counts} ${said2(open2)}.`, `Find the right id: ${readCall({ tool: "list_workflows", args: { locationId: args.locationId, status: "published" } })}. Then call again with it.`) : fail(CODES.VERIFY_UNCLEAR, `It is not proven that every workflow is stopped. ${counts} ${said2(open2)}.`, `They can still send messages. Read first: ${readCall(next())}. Do not send the write again before it, and do not tell the user that they are stopped.`);
+        const counts = `${data3.stoodDown.length} of ${data3.workflows.length + kept.length} are proven stopped.`;
+        const told = live2.length ? fail(CODES.VERIFY_FAILED, `${live2.length} of ${data3.workflows.length} are STILL PUBLISHED after the write. ${counts} ${said2(open2)}.`, `These are live and enrolling. Read: ${readCall(next())}. Then stand them down again, or in the UI now.`) : open2.every((w) => w.proven === "no workflow with this id") ? fail(CODES.VERIFY_UNCLEAR, `Not every id is a workflow of this location, so nothing says that the workflow you mean is stopped. ${counts} ${said2(open2)}.`, `Find the right id: ${readCall({ tool: "list_workflows", args: { locationId: args.locationId, status: "published" } })}. Then call again with it.`) : fail(CODES.VERIFY_UNCLEAR, `It is not proven that every workflow is stopped. ${counts} ${said2(open2)}.`, `They can still send messages. Read first: ${readCall(next())}. Do not send the write again before it, and do not tell the user that they are stopped.`);
+        const failure2 = kept.length ? { ...told, detail: `${told.detail} ${keptSaid}`, remediation: `${told.remediation} ${keptWay}` } : told;
         return withFailureData2(failure2, { ...data3, answer: live2.length ? "not-saved" : "unclear", ...live2.length ? {} : { nextRead: next() }, ...extra });
       };
       if (published.length === 0) {
         if (unread.length || missing.length) return notProven(void 0, { note: "No write was sent: no workflow of this call was read as published." });
-        return { ok: true, data: { locationId: args.locationId, changed: [], note: "Nothing was published; no write sent." } };
+        return { ok: true, data: { locationId: args.locationId, changed: [], ...botFlowNote, note: "Nothing was published; no write sent." } };
       }
       const targets = published.map((w) => w.workflowId);
       const write = await safeGatewayCall(() => gw.call("PUT", `/workflow/${encodeURIComponent(args.locationId)}/change-status`, {
@@ -256708,6 +256901,7 @@ var TOOLS2 = [
       const answered = write.value?.ok ? {} : { writeAnswer: write.value?.status ?? "no answer" };
       if (notStopped().length) return notProven(write.value?.json, answered);
       const { data: data2 } = report();
+      if (kept.length) return withFailureData2(fail(CODES.VERIFY_FAILED, `${data2.stoodDown.length} of ${ids3.length} are proven stopped. ${keptSaid}`, keptWay), { ...data2, ...answered, note: inFlight });
       return { ok: true, data: { ...data2, ...answered, verified: true, note: `All verified draft by individual read-back. ${inFlight}` } };
     })
   },
@@ -258891,7 +259085,8 @@ var TOOLS2 = [
         status: writeCall.value.status,
         json: writeCall.value.json,
         partialProgress,
-        ...note ? { note } : {}
+        ...note ? { note } : {},
+        ...look.notes.length ? { notChecked: look.notes } : {}
       });
     }, args)
   },
