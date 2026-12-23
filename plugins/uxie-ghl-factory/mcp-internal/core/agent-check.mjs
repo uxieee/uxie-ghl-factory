@@ -34,7 +34,7 @@ export function accountStates({ locationId, ai, backend, pace = (run) => run() }
     async tag(name) {
       const r = await read(backend, `/locations/${loc}/tags`), named = (x) => (x.json?.tags ?? []).map((t) => t?.name).filter((n) => typeof n === 'string'); if (!r.ok || !Array.isArray(r.json?.tags)) return unread(r, 'the list of tags came back in another form');
       const judge = (names) => (names.includes(name) ? 'there' : names.includes(name.toLowerCase()) ? 'capitals' : null), first = judge(named(r)); if (first) return { state: first };
-      const s = await read(backend, `/locations/${loc}/tags/search?query=${enc(name)}&limit=${PAGE}&skip=0`); if (!s.ok || !Array.isArray(s.json?.tags)) return unread(s, 'the search for a tag came back in another form');
+      const s = await read(ai, `/locations/${loc}/tags/search?query=${enc(name)}&limit=${PAGE}&skip=0`); if (!s.ok || !Array.isArray(s.json?.tags)) return unread(s, 'the search for a tag came back in another form');
       const second = judge(named(s)); return second ? { state: second } : s.json.tags.length < PAGE ? { state: 'missing' } : { state: null, why: 'the search for a tag has more than one page' };
     },
     async model(id) {

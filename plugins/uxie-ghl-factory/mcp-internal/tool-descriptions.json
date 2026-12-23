@@ -856,6 +856,34 @@
       {
         "path": "/agent-deployment/outbound-triggers",
         "reason": "The Conversation AI outbound-triggers read, added with the same per-agent outbound phase (W5a). No catalog entry cites a matrix row for it; the gap is recorded rather than an id invented; see above."
+      },
+      {
+        "path": "/ai-employees/actions/search",
+        "reason": "The action records of a chat agent, read by the check of an agent. No catalog entry cites a matrix row for it; see above."
+      },
+      {
+        "path": "/ai-employees/employees/models",
+        "reason": "The list of models, read by the check when an agent names one. No catalog entry cites a matrix row for it; see above."
+      },
+      {
+        "path": "/chat-widget/data/{locationId}/{widgetId}",
+        "reason": "One chat widget, read by the check when a channel is fixed to it. No catalog entry cites a matrix row for it; see above."
+      },
+      {
+        "path": "/locations/{locationId}/tags/search",
+        "reason": "The search for one tag, read by the check when the list of tags does not hold it. No catalog entry cites a matrix row for it; see above."
+      },
+      {
+        "path": "/calendars/",
+        "reason": "The calendars, read by the check when an agent books. No catalog entry cites a matrix row for it; see above."
+      },
+      {
+        "path": "/workflow/{locationId}/{workflowId}",
+        "reason": "One workflow, read by the check when an agent starts it. No catalog entry cites a matrix row for it; see above."
+      },
+      {
+        "path": "/locations/{locationId}/tags",
+        "reason": "The list of tags, read by the check when a channel asks for a tag. No catalog entry cites a matrix row for it; see above."
       }
     ]
   },

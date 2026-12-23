@@ -5085,10 +5085,10 @@ export const TOOLS = [
       { method: 'GET', path: '/ai-employees/actions/search' },
       { method: 'GET', path: '/ai-employees/employees/models' },
       { method: 'GET', path: '/chat-widget/data/{locationId}/{widgetId}' },
-      { method: 'GET', path: '/calendars/' },
-      { method: 'GET', path: '/workflow/{locationId}/{workflowId}' },
-      { method: 'GET', path: '/locations/{locationId}/tags' },
       { method: 'GET', path: '/locations/{locationId}/tags/search' },
+      { method: 'GET', path: '/calendars/', origin: 'https://backend.leadconnectorhq.com' },
+      { method: 'GET', path: '/workflow/{locationId}/{workflowId}', origin: 'https://backend.leadconnectorhq.com' },
+      { method: 'GET', path: '/locations/{locationId}/tags', origin: 'https://backend.leadconnectorhq.com' },
     ],
     handler: async (args, deps) => guard(async () => {
       const config = validateAiBundleInput(args ?? {});

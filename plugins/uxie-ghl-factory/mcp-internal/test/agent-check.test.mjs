@@ -19,9 +19,9 @@ const account = () => ({
   '/agent-studio/agents/agents-with-folders': yes({ items: [{ id: 'man1', name: 'Desk' }], total: 1 }), '/agent-studio/super-agent/agents/man1': yes({ id: 'man1', locationId: LOC, status: 'draft', config: { name: 'Desk', plugins: [{ slug: 'default', allSkills: true, skills: [] }] } }),
 });
 async function run(args = {}, change = {}) {
-  const answers = { ...account(), ...change }, calls = [], call = async (method, path) => { const route = path.split('?')[0]; calls.push(`${method} ${path}`); const a = Object.hasOwn(answers, route) ? answers[route] : no(404, { message: 'Cannot GET' }); if (a instanceof Error) throw a; return { retryAfterMs: null, capturedAt: '2026-12-23T00:00:00.000Z', ...structuredClone(typeof a === 'function' ? a(path) : a) }; };
-  const deps = { state: { tokenFile: '/x' }, makeGw: (o) => ({ rail: o.rail ?? 'jwt', call, callWithMeta: call }), auditLimiter: { schedule: (task) => task() }, auditCircuit: makeAuditCircuit() };
-  return { r: await tool('get_ai_configuration_bundle').handler({ locationId: LOC, companyId: CO, maxPages: 100, view: 'checks', ...args }, deps), calls };
+  const answers = { ...account(), ...change }, calls = [], rails = {}, call = (rail) => async (method, path) => { const route = path.split('?')[0]; calls.push(`${method} ${path}`); rails[route] = rail; const a = Object.hasOwn(answers, route) ? answers[route] : no(404, { message: 'Cannot GET' }); if (a instanceof Error) throw a; return { retryAfterMs: null, capturedAt: '2026-12-23T00:00:00.000Z', ...structuredClone(typeof a === 'function' ? a(path) : a) }; };
+  const deps = { state: { tokenFile: '/x' }, makeGw: (o) => { const rail = o.rail ?? 'jwt'; rails[rail] = true; return { rail, call: call(rail), callWithMeta: call(rail) }; }, auditLimiter: { schedule: (task) => task() }, auditCircuit: makeAuditCircuit() };
+  return { r: await tool('get_ai_configuration_bundle').handler({ locationId: LOC, companyId: CO, maxPages: 100, view: 'checks', ...args }, deps), calls, rails };
 }
 const kinds = (r) => r.data.checks.findings.map((f) => `${f.agent} ${f.sure} ${f.code}`).sort();
 const ALL = ['Bot certain CALENDAR_IS_OFF', 'Bot certain MODEL_NOT_OFFERED', 'Bot certain PLACEHOLDER_GOES_OUT', 'Bot certain TAG_NOBODY_HAS', 'Bot certain WIDGET_IS_GONE', 'Bot certain WORKFLOW_DOES_NOT_RUN', 'Desk certain ALL_SKILLS', 'Phone certain CALENDAR_IS_OFF'];
@@ -31,6 +31,11 @@ test('view "checks": every fault with its place, one line for each agent, and no
   assert.deepEqual(r.data.agents, [{ id: 'bot1', name: 'Bot', surface: 'conversation_ai', mode: 'auto-pilot', on: ['Live_Chat'], actions: ['Book', 'Human', 'Flow'] }, { id: 'voice1', name: 'Phone', surface: 'voice_ai', mode: 'ACTIVE' }, { id: 'man1', name: 'Desk', surface: 'agent_studio', mode: 'draft' }]);
   assert.deepEqual(Object.keys(r.data).sort(), ['agents', 'boundLocationId', 'capturedAt', 'checks', 'complete', 'contractVersion']); assert.deepEqual(r.data.checks.checked, Object.keys(KINDS)); assert.ok(calls.every((c) => c.startsWith('GET '))); assert.equal(calls.filter((c) => c.includes('/calendars/')).length, 1, 'the calendars once for two agents'); assert.ok(calls.some((c) => c.includes('/calendars/?') && c.includes('showDrafted=true')));
   assert.match(r.data.checks.findings.find((f) => f.code === 'CALENDAR_IS_OFF').place, /action "Book", calendarId/);
+});
+
+test('each read goes to the host where it was seen to answer, and an agent that needs nothing of the backend makes no gateway for it', async () => {
+  const { rails } = await run(); for (const route of ['/ai-employees/actions/search', '/ai-employees/employees/models', `/chat-widget/data/${LOC}/pen1`, `/locations/${LOC}/tags/search`]) assert.equal(rails[route], 'ai', route); for (const route of ['/calendars/', `/workflow/${LOC}/${FLOW}`, `/locations/${LOC}/tags`]) assert.equal(rails[route], 'jwt', route);
+  assert.equal((await run({ agentId: 'man1' })).rails.jwt, undefined);
 });
 
 test('the full answer keeps every field, and gets the check and the actions of a chat agent', async () => {

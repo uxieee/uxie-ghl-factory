@@ -57,7 +57,7 @@ Public only: nothing recorded.
 ## Contract
 
 Follow `${CLAUDE_PLUGIN_ROOT}/docs/specialist-contract.md` (recon → brief → intake →
-blueprint → approval → execute → verify). Recon = read the existing agents first.
+blueprint → approval → execute → verify). Recon = `get_ai_configuration_bundle view:"checks"`: each agent and its faults.
 
 ## Knowledge
 
@@ -125,10 +125,9 @@ those off or make them unreachable, and read the operator's contact afterwards. 
 but it **drops** the hangup prompt (`endCallConfig.instruction`), resets hold phrases (`noResponseConfig`) to off, loses
 `voiceModel`, and switches `voice.provider` to `ELEVEN_LABS`. Re-apply those with `update_voiceai_agent`.
 
-**9. Every new voice agent emails ALL admins after every call.** `sendPostCallNotificationTo` is created as
-`{admins:true, …}` (live 2026-09-30), and so is the hand-off agent behind a flow builder agent and any agent the Ask AI
-copilot makes. Before attaching a number to a test or draft agent, turn it off with `update_voiceai_agent`
-(`sendPostCallNotificationTo` with all five keys: `admins`, `allUsers`, `contactAssignedUser`, `specificUsers`, `customEmails`).
+**9. Every new voice agent emails ALL admins after every call.** The check names each one. Before a test or draft agent gets a
+number, turn it off with `update_voiceai_agent` (`sendPostCallNotificationTo` with all five keys: `admins`, `allUsers`,
+`contactAssignedUser`, `specificUsers`, `customEmails`).
 
 **10. A purchased number becomes the location's default sender.** The first number bought on a sub-account is
 `isDefaultNumber:true`, so workflow SMS and call steps that had no sender now have one, and any call to it reaches the
