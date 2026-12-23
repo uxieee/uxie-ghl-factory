@@ -44,10 +44,12 @@ separately (18 known faults closed with a live proof).
   A few tools have no read that settles it and always say unclear after a 5xx: `raw_request`, snapshots, and most course writes.
 
 ### Fixed
-- **A hidden secret is never overwritten with its mark** (bl-1576). A read shows a login or token inside a text as `<redacted>`. When that
+- **A hidden secret is no longer overwritten with its mark** (bl-1576). A read shows a login or token inside a text as `<redacted>`. When that
   text was changed and written back, eight tools stored the mark over the real secret and answered "ok": custom values, snippets, chat
-  and voice agents, forms, funnel pages and headers, blog categories. Every tool that writes now refuses the mark before any request and
-  names the field; make that change in HighLevel. Earlier versions have this fault: do not edit a text that holds a key with them.
+  and voice agents, forms, funnel pages and headers, blog categories. A tool that writes now refuses the mark before anything is written
+  and names the field; make that change in HighLevel. `repair_workflow` still puts a hidden value back, but only into the row that it came
+  from: before, a header that was added in front moved the login of one header into the next. Earlier versions have these faults: do not
+  edit a text that holds a key with them.
 - **A registration that is bound to one sub-account reaches fewer others** (bl-1577). The limit looked only at `locationId` and
   `location_id`. `raw_request` could name another sub-account through `altId`, another letter case, `/locations/{id}` in the path or a
   list such as `newLocations`, and `check_snapshot_conflicts` through its targets. All of these are refused now, also in files that
