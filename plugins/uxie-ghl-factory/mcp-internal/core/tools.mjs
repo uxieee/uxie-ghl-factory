@@ -66,7 +66,7 @@ import { normalizeStyles } from './style-values.mjs';
 import { fontRegistry, typographyValue, typographyFamily, setRootVars, typographyRule, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, upsertCustomFont, resolveCustomFont, setPageColors } from './page-fonts.mjs';
 import { credentialFailure, refuseContent } from './content-check.mjs';
 import { writeNewFile } from './new-file.mjs';
-import { seoWriteOf } from './page-seo.mjs';
+import { seoWriteOf, storedSeo } from './page-seo.mjs';
 import { globalSectionsFor, isReference, withoutGlobals } from './global-section.mjs';
 import { lettersBeside, makeRoom } from './borrowed-ids.mjs';
 import { planCreate, planUpdate, planDelete, resolveTarget, resolveTo, listRedirects, statsBody, rowId, RESERVED_PREFIXES } from './redirects.mjs';
@@ -13868,7 +13868,7 @@ export const TOOLS = [
       seo: z.object({
         title: z.string().optional(), description: z.string().optional(), keywords: z.string().optional(),
         author: z.string().optional(), imageUrl: z.string().optional(), language: z.string().optional(),
-        customMeta: z.array(z.any()).optional(), canonicalMeta: z.array(z.any()).optional(),
+        customMeta: z.array(z.any()).optional(), canonicalMeta: z.array(z.any()).optional().describe('[{name: "canonical", content: "<address>"}]'),
       }).optional(),
       stepName: z.string().optional(),
       contentPath: z.string().optional().describe('Instead of content in the call: the absolute path of a JSON file with {sections, popups, edits, …}, or the whole page that get_funnel view page wrote (needs stepName)'),
@@ -13900,6 +13900,7 @@ export const TOOLS = [
       const isEdit = Boolean(args.edits || (args.seo && !args.sections));
       const unused = args.edits || args.seo ? editArgsRefusal(args) : null;
       if (unused) return fail(CODES.VALIDATION_FAILED, unused.detail, unused.remediation);
+      if (args.seo) { const stored = storedSeo(args.seo); if (stored.failure) return stored.failure; args = { ...args, seo: stored.seo }; }
       resetIds();
       // Popup names → ids, filled as popups are built (compose: args.popups; edit: the page's own and any
       // append-popup), so a button's `openPopup: "<name>"` resolves to the popup it names.

@@ -158,7 +158,8 @@ Autosave answers `201` to all of these:
   on a node inside it are refused; the section itself can be moved, cloned (the copy belongs to the page) and taken off the page.
   - `globalSectionNotes` says what works on the other page only: a popup, own CSS, a colour name that has another value here.
   - Elements of the page with the same ids as the section get new ones; `newIds` maps the old ids to the new ones.
-- **`seo`** takes `{title, description, keywords, author, imageUrl, language, customMeta, canonicalMeta}`. Only the
+- **`seo`** takes `{title, description, keywords, author, imageUrl, language, customMeta, canonicalMeta}`; the canonical link is
+  `canonicalMeta: [{name: 'canonical', content: '<address>'}]`. Only the
   keys you pass change. SEO is written twice, as the builder does:
   1. to the page RECORD (`GET /funnels/page/{pageId}`) through `POST /funnels/funnel/funnel-page/{pageId}`. That
      route also writes the record's name and url, so the values just read are sent back and verified unchanged;
