@@ -159,6 +159,13 @@ export function settingsSideEffects(requested, before, after, sentBody) {
 
 export const normPath = (p) => (p == null ? p : `/${String(p).replace(/^\/+/, '')}`);
 
+/** HighLevel gives a copy the path of its source and a number: a cloned step of /sales is /sales-468236, and an imported page of it is
+ *  /sales-page-489962 (`part` '-page'), also on another step. Both proven live. The number alone can be missing for a page. */
+export const isCopyPath = (path, source, part = '') => {
+  const [own, from] = [path, source].map((p) => normPath(p)?.toLowerCase() ?? '');
+  return from.length > 1 && own.startsWith(`${from}${part}`) && /^(-\d+)?$/.test(own.slice(from.length + part.length)) && own !== from;
+};
+
 // ── plans: pure, so the preview a caller sees IS the request that confirm:true sends ─────────────
 
 // The Add-step modal's three page types (funnelWebsiteApp: [{optin_funnel_page "Optin"}, {sales_funnel_page "Order"}, {misc_funnel_page "Misc"}]).

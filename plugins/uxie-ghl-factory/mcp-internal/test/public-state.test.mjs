@@ -2,7 +2,7 @@
 // itself, so each test asks what a visitor could open, not only what the tool said.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { workflowState, funnelState, comparePublic, planHide, keepWorkflowState, hideNewPages, hiddenPageNote, newPageOf, newPageNote, hiddenVariation } from '../core/public-state.mjs';
+import { readWorkflow, funnelState, comparePublic, planHide, keepWorkflowState, hideNewPages, hiddenPageNote, newPageOf, newPageNote, hiddenVariation } from '../core/public-state.mjs';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // The contract of core/read-back.mjs. The real one is used where it is there.
@@ -36,7 +36,7 @@ test('bl-1242: deleteStep on a draft conv_ai workflow, the read says published �
   assert.deepEqual(a.writes(), [{ method: 'PUT', path: '/workflow/acc-1/change-status', body: { status: 'draft', updatedBy: UID, workflowIds: ['wf-1'] } }]);
   assert.equal(r.failure, null);
   assert.equal(r.publicState.changed, 'draft→published'); assert.equal(r.publicState.restored, true); assert.match(r.publicState.note, /was on for a short time/);
-  assert.deepEqual(r.state, { status: 'draft', version: 8, updatedAt: 'd8' }, 'the state after the set-back, for the record of what the agent has seen');
+  assert.deepEqual(r.state, { status: 'draft', version: 8, updatedAt: 'd8', updatedBy: null }, 'the state after the set-back, for the record of what the agent has seen');
 });
 test('the set-back fails → PUBLIC_STATE_CHANGED, once, with the one call that turns it off', async () => {
   for (const kind of [{ ignores: true }, { ignores: true, answer: 500 }, { blind: true }]) {
@@ -72,8 +72,8 @@ test('the edit failed or is not proven: nothing is said about it here', async ()
   }
 });
 test('a read that HighLevel refused is no state', async () => {
-  await assert.rejects(workflowState({ call: async () => ({ ok: false, status: 503, json: null }) }, ACC, 'wf-1'), /503/);
-  await assert.rejects(workflowState({ call: async () => ({ ok: true, status: 200, json: {} }) }, ACC, 'wf-1'), /no status/);
+  await assert.rejects(readWorkflow({ call: async () => ({ ok: false, status: 503, json: null }) }, ACC, 'wf-1'), /503/);
+  await assert.rejects(readWorkflow({ call: async () => ({ ok: true, status: 200, json: {} }) }, ACC, 'wf-1'), /no status/);
   await assert.rejects(funnelState({ call: async () => ({ ok: false, status: 401, json: null }) }, ACC, FUN), /401/);
 });
 
@@ -92,7 +92,7 @@ function funnel(rows, { late = [], after = 2, ignores = false, blind = false, em
   return { gw, calls, writes: () => calls.filter((c) => c.method !== 'GET'), open: () => table.filter((r) => r.publishStatus !== 'unpublished').map((r) => r.path) };
 }
 const before = { rows: OLD.map((r) => ({ id: r._id, path: r.path, typeId: r.typeId, publishStatus: r.publishStatus })) };
-const hide = (f, created, more = {}) => hideNewPages({ gw: f.gw, account: ACC, funnelId: FUN, before, op: created.typeIds[0].startsWith('st-') ? 'create-step' : 'import-page', created, uid: UID, hasDomain: true, readBack, waits, send: (r) => f.gw.call(r.method, r.path, r.body), ...more });
+const hide = (f, created, more = {}) => hideNewPages({ gw: f.gw, account: ACC, funnelId: FUN, before, op: created.typeIds[0].startsWith('st-') ? 'create-step' : 'import-page', find: async () => created, uid: UID, hasDomain: true, readBack, waits, send: (r) => f.gw.call(r.method, r.path, r.body), ...more });
 const NEW = { typeIds: ['st-x', 'pg-x'], pageIds: ['pg-x'], paths: ['/x'] };
 const PUBLISH = 'edit_funnel {"locationId":"acc-1","funnelId":"fun-1","op":"publish-page","pageId":"pg-x","confirm":true}';
 
@@ -153,7 +153,7 @@ test('leavePublic:true → 0 extra writes, and the answer says it is live', asyn
   assert.equal(f.writes().length, 0); assert.deepEqual(r.publicState.hidden, []); assert.deepEqual(r.publicState.public.map((p) => p.path), ['/x', '/x-page']); assert.match(r.publicState.note, /^Public: everybody can open \/x now/); assert.match(r.publicState.note, /"op":"unpublish-page","pageId":"pg-x"/);
 });
 test('a row that shows late is hidden too, in a second PUT with that row only', async () => {
-  const f = funnel([...OLD, row('r1', 'st-x', '/x', null, 'step')], { late: [row('r2', 'pg-x', '/x-page', null)], after: 3 });
+  const f = funnel([...OLD, row('r1', 'st-x', '/x', null, 'step')], { late: [row('r2', 'pg-x', '/x-page', null)], after: 2 });
   const r = await hide(f, NEW); assert.equal(r.failure, null); assert.deepEqual(f.open(), ['/old', '/old-page']); assert.deepEqual(f.writes().map((w) => w.body.lookups.map((l) => l.lookupId)), [['r1'], ['r2']]);
 });
 test('a page that HighLevel already hides needs no write', async () => {
@@ -190,13 +190,17 @@ test('newPageOf: which step or page an op of edit_funnel made, from what was sen
     const sent = { body: { step: { id: 's3', url: 'asked', pages: [] } } }; assert.deepEqual(of({ op }, [...all, st('s4', ['p4']), st('s3', ['p3'])], sent), step('s3', ['p3']), op);
     assert.deepEqual(of({ op }, all, sent), { typeIds: ['s3'], pageIds: [], paths: ['asked'] }); assert.deepEqual(of({ op }, null, sent).pageIds, []);
   }
-  assert.deepEqual(of({ op: 'clone-step', stepId: 's1' }, [...all, st('s3', ['p3', 'p4'])], { json: {} }), step('s3', ['p3', 'p4']));
-  assert.equal(of({ op: 'clone-step', stepId: 's1' }, [...all, st('s3', ['p3']), st('s4', ['p4'])], { json: {} }), null, 'two new steps: which one is it?');
-  assert.deepEqual(of({ op: 'clone-step', stepId: 's1' }, [...all, st('s3', ['p3']), st('s4', ['p4'])], { json: { data: { stepIds: ['s4'] } } }), step('s4', ['p4']), 'the answer names it');
+  const clone = (news, json = {}) => newPageOf({ op: 'clone-step', stepId: 's1' }, { old: OLD_STEPS, now: { steps: [...all, ...news] }, writes: [{ json }], source: '/s1' }); const copy = (id, n) => ({ ...st(id, [`p-${id}`]), url: `/s1-${n}` });
+  assert.deepEqual(clone([copy('s3', 468236), st('s4', ['p4'])]), { typeIds: ['s3', 'p-s3'], pageIds: ['p-s3'], paths: ['/s1-468236'] }, 'the other new step has another address');
+  assert.equal(clone([st('s3', ['p3'])]), null, 'the one new step is not at the address of a copy'); assert.equal(clone([copy('s3', 1), copy('s4', 2)]), null, 'two copies: which one is it?');
+  assert.deepEqual(clone([copy('s3', 1), st('s4', ['p4'])], { data: { stepIds: ['s4'] } }), step('s4', ['p4']), 'the answer names it');
   assert.equal(of({ op: 'clone-step', stepId: 's1' }, all, {}), null); assert.deepEqual(of({ op: 'restore-page', pageId: 'p9' }, null), page('p9'));
-  assert.deepEqual(of({ op: 'import-page', stepId: 's1' }, [st('s1', ['p1', 'p5']), st('s2', ['p2', 'p6'])]), page('p5')); assert.equal(of({ op: 'import-page', stepId: 's1' }, [st('s1', ['p1', 'p5', 'p6'])]), null);
+  const imported = (pages, ...paths) => newPageOf({ op: 'import-page', stepId: 's1' }, { old: OLD_STEPS, now: { steps: [st('s1', ['p1', ...pages]), st('s2', ['p2', 'p6'])] }, source: '/from', rows: pages.map((typeId, i) => ({ typeId, path: paths[i] })) });
+  assert.deepEqual(imported(['p5'], '/from-page-700659'), page('p5')); assert.deepEqual(imported(['p5'], '/from-page'), page('p5')); assert.deepEqual(imported(['p5', 'p7'], '/from-page-1711', '/theirs'), page('p5'));
+  assert.equal(imported(['p5'], '/s1-b'), null); assert.equal(imported(['p5']), null, 'no address yet'); assert.equal(imported(['p5', 'p7'], '/from-page-1', '/from-page-2'), null);
   const variation = { op: 'split-test', action: 'add-variation', stepId: 's1', variationPath: '/b' }; const v = { paths: ['/b'], keepAsked: true };
-  assert.deepEqual(of(variation, all, { json: { pageId: 'pv' } }), page('pv', v)); assert.deepEqual(of(variation, [st('s1', ['p1', 'pv'])], { json: null }), page('pv', v)); assert.equal(of(variation, all, { json: null }), null);
+  assert.deepEqual(of(variation, all, { json: { pageId: 'pv' } }), page('pv', v)); assert.deepEqual(of(variation, all, { json: null }, { body: { stepId: 's1', pages: ['p1', 'pv'] } }), page('pv', v), 'this call put it on the step');
+  assert.equal(of(variation, [st('s1', ['p1', 'px'])], { json: null }), null, 'a page that came to the step without us');
   const pages = [1, 2].map((n) => ({ stepId: `t${n}`, pageId: `q${n}` })); const made = { typeIds: ['t1', 'q1', 't2', 'q2'], pageIds: ['q1', 'q2'], paths: null, expects: 5 };
   assert.deepEqual(of({ op: 'add-store' }, all, { json: { createdPages: pages } }), made); assert.deepEqual(of({ op: 'add-store' }, [...all, ...pages.map((p) => st(p.stepId, [p.pageId], { type: 'store' })), st('s4', ['p4'])], { json: null }), made);
   for (const op of ['archive-page', 'publish-page', 'settings', 'delete-step']) assert.equal(of({ op, pageId: 'p1' }, all), null, op); assert.equal(of({ ...variation, action: 'start' }, all), null);

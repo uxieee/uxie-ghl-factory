@@ -7,12 +7,14 @@
 //
 // It needs no request of its own when the tool has read the workflow after its last write. It has its own waiting time (6.5 seconds at
 // most), used only for a state that is wrong or not known: the tool can have used up its own, and one read alone proves nothing.
-// A call whose writes were all refused (4xx) stored nothing: what moved meanwhile is the work of somebody else, and it is left alone.
+// WHEN IT IS NOT CERTAIN THAT THE CHANGE IS OURS, THE GUARD TELLS AND DOES NOT TOUCH: a person can work in the same account in the same
+// second. What counts as certain stands here in doubtAbout() for a workflow, and in newPageOf() of core/public-state.mjs for a page.
+// A call whose writes were all refused (4xx) stored nothing: what moved meanwhile is the work of somebody else, and it is not even told.
 import { ok } from './errors.mjs';
 import { readFunnel } from './funnel-ops.mjs';
 import { route } from './honest-writes.mjs';
-import { funnelState, hideNewPages, keepWorkflowState, newPageNote, newPageOf, unknownState, workflowState } from './public-state.mjs';
-import { isUncertainWrite, readBack, readBackWaits, readCall } from './read-back.mjs';
+import { funnelState, hideNewPages, keepWorkflowState, newPageNote, newPageOf, readWorkflow, rowsIn, savedBy, stateIn, unknownState } from './public-state.mjs';
+import { isUncertainWrite, readBack, readBackWaits, readCall, sameValue } from './read-back.mjs';
 import { readCache } from './read-cache.mjs';
 
 const enc = encodeURIComponent;
@@ -33,7 +35,7 @@ function watchCalls(deps, isCheck) {
         const [verb, path, body] = request; const method = String(verb).toUpperCase();
         if (method === 'GET') { const r = await v.apply(target, request); if (r?.ok) (writes.length ? now : before).push({ path: String(path), json: r.json }); return r; }
         if (isCheck(method, path)) return v.apply(target, request);
-        const write = { body, json: null, accepted: false, stored: false };      // stored: it can be
+        const write = { path: String(path), body, json: null, accepted: false, stored: false };      // stored: it can be
         writes.push(write); now.length = 0; gw ??= target;
         try {
           const value = await v.apply(target, request);
@@ -60,21 +62,44 @@ function withState(answer, { publicState, failure = null, say = '', status }) {
     data: ok({ ...data, alsoFailed: { code: answer.code, ...(answer.status ? { status: answer.status } : {}) } }).data };
 }
 
-const stateIn = (doc) => (typeof doc?.status === 'string' ? { status: doc.status, version: doc.version ?? null, updatedAt: doc.dateUpdated ?? null } : null);
+const stepsIn = (doc) => doc?.workflowData?.templates;
+/**
+ * Why it is not certain that this call turned the workflow on, or null when it is. HighLevel does it inside a save of ours (bl-1242: one
+ * save, one version, 23 to 24). A person who clicks "Publish" makes a version of their own and leaves their id. With the same login in
+ * the browser the id is ours too: then only the number of versions shows it.
+ */
+function doubtAbout({ id, account, log, answer, was, now, uid }) {
+  const doc = `/workflow/${enc(account)}/${enc(id)}`, note = `/workflow/${enc(account)}/update-workflow-note/${enc(id)}`;
+  const ids = (steps) => (steps ?? []).map((s) => s?.id);
+  const shows = (w) => (w.path === note ? now.workflowNote?.content === w.body?.content
+    : w.path === doc && sameValue(ids(stepsIn(now)), ids(stepsIn(w.body))) && !sameValue(stepsIn(now), stepsIn(was)));
+  // A tool goes on after a write without a clear answer only when a read showed it. For the last one, what is stored decides.
+  const isIn = (w) => w.accepted || (w.stored && (w !== log.writes.at(-1) || answer.ok === true || shows(w)));
+  const saves = log.writes.filter((w) => w.path.startsWith(`/workflow/${enc(account)}/`) && isIn(w));
+  if (!saves.length) return 'no save of this call reached the workflow';
+  const by = stateIn(now).updatedBy;
+  if (by && by !== uid) return `it was last saved by ${savedBy(by, uid)}`;
+  const mine = saves.filter((w) => w.path === doc || w.path === note).length;      // a save of a trigger is not known to make a version
+  const moved = now.version - was.version;
+  if (Number.isNaN(moved)) return 'its version is not known';
+  return moved > mine ? `it has ${moved} version${moved > 1 ? 's' : ''} since this call began, and it saved ${mine}` : null;
+}
 
 async function workflowAfter({ args: { locationId: account, workflowId: id }, deps, log, answer, waits }) {
   const isDoc = (path) => path.split('?')[0] === `/workflow/${enc(account)}/${enc(id)}`;
-  const before = stateIn(log.before(isDoc));
+  const was = log.before(isDoc); const before = stateIn(was);
   if (!before) return answer;
   const gw = log.gw();
-  let after = stateIn(log.now(isDoc));
-  if (!after) {
+  let now = log.now(isDoc);
+  if (!stateIn(now)) {
     const { delays, sleep } = waits();
-    const read = await readBack({ delays: delays.slice(0, 2), sleep, read: () => workflowState(gw, account, id), saved: () => true });
+    const read = await readBack({ delays: delays.slice(0, 2), sleep, read: () => readWorkflow(gw, account, id), saved: () => true });
     if (read.answer !== 'saved') return withState(answer, unknownState({ account, id, before, why: read.why }));
-    after = read.value;
+    now = read.value;
   }
-  const { publicState, failure, state } = await keepWorkflowState({ gw, account, id, before, after, saved: answer.ok === true, uid: gw.uid, readBack, waits, send: sendWith(gw) });
+  const after = stateIn(now);
+  const { publicState, failure, state } = await keepWorkflowState({ gw, account, id, before, after, saved: answer.ok === true, uid: gw.uid, readBack, waits, send: sendWith(gw),
+    doubt: after.status === before.status ? null : doubtAbout({ id, account, log, answer, was, now, uid: gw.uid }) });
   if (state) {
     // The set-back is a new version. This project made it, so it is no news to the next edit.
     const cache = readCache(deps.state); const seen = cache.read(account, id);
@@ -94,15 +119,24 @@ async function pagesAfter({ args, log, answer, waits }) {
   const old = docOf(log.before(isFunnel));
   const hasDomain = Boolean(old?.domainId);
   if (answer.ok !== true && !hasDomain) return answer;      // no domain, no address
-  const listed = log.before(isRows);
-  const before = { rows: (Array.isArray(listed) ? listed : listed?.data ?? []).map((r) => ({ id: r._id })) };
+  const before = { rows: rowsIn(log.before(isRows)) };
   // No write was accepted, and the reads say that nothing was saved. After an accepted write they can be late, so that one goes on.
-  if (answer.data?.answer === 'not-saved' && !log.writes.some((w) => w.accepted)) {
+  const notSaved = answer.data?.answer === 'not-saved' && !log.writes.some((w) => w.accepted);
+  if (notSaved) {
     const look = await funnelState(gw, account, funnelId).catch(() => null);
     if (look?.rows.every((r) => before.rows.some((b) => b.id === r.id))) return answer;
   }
-  const pageIn = (now) => newPageOf(args, { old, now, writes: log.writes });
-  return withState(answer, await hideNewPages({ gw, account, funnelId, before, op: args.op, created: pageIn(docOf(log.now(isFunnel))), find: async () => pageIn((await readFunnel(gw, account, funnelId)).funnel),
+  // The path of the step that is copied; for an import it can stand in another funnel.
+  const from = args.op === 'import-page' ? { id: args.sourceStepId, funnel: docOf(log.before((path) => path.startsWith(`/funnels/funnel/fetch/${enc(args.sourceFunnelId)}?`))) } : { id: args.stepId, funnel: old };
+  const source = from.funnel?.steps?.find((s) => s.id === from.id)?.url;
+  let now = docOf(log.now(isFunnel));
+  const find = async (rows, { again }) => {
+    if (again || !now) now = await readFunnel(gw, account, funnelId).then((r) => r.funnel, () => null) ?? now;
+    // A new address after "not saved" can be ours, late, or the work of a person. Then only an id that we sent decides.
+    return notSaved && !log.writes[0].body?.step?.id ? null : newPageOf(args, { old, now, writes: log.writes, rows, source });
+  };
+  const listed = log.now(isRows);
+  return withState(answer, await hideNewPages({ gw, account, funnelId, before, op: args.op, rows: listed && rowsIn(listed), find,
     made: answer.ok === true, hasDomain, leavePublic: args.leavePublic === true, uid: gw.uid, readBack, waits, send: sendWith(gw) }));
 }
 

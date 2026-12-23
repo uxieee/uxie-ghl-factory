@@ -7,7 +7,7 @@ setPublishMinAgeForTests(0);
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TOOLS } from './helpers/tools.mjs';
-import { planCreateStep, planReorder, planDeleteStep, planPublishState, settingsBody, reread, paymentModeFields, domainChangeGuard } from '../core/funnel-ops.mjs';
+import { planCreateStep, planReorder, planDeleteStep, planPublishState, settingsBody, reread, paymentModeFields, domainChangeGuard, isCopyPath } from '../core/funnel-ops.mjs';
 
 const tool = (n) => TOOLS.find((t) => t.name === n);
 const FUNNEL = () => ({
@@ -324,4 +324,9 @@ test('2026-11-18: publish-page with confirm:true writes once in one call, with n
   const out = await run('edit_funnel', { op: 'publish-page', pageId: 'P1', confirm: true }, d);
   assert.equal(out.ok, true, JSON.stringify(out));
   assert.equal(writes(), 1, 'one call writes once');
+});
+
+test('isCopyPath: the address that HighLevel gives to a copy, as it was seen live, and nothing near it', () => {
+  for (const [path, source, part] of [['/sales-468236', '/sales'], ['/Sales-1', 'sales'], ['/sales-page-489962', '/sales', '-page'], ['/sales-page', '/sales', '-page'], ['/a.b-1-22', '/a.b-1']]) assert.equal(isCopyPath(path, source, part), true, path);
+  for (const [path, source, part] of [['/sales', '/sales'], ['/sales-b', '/sales'], ['/sales-1-b', '/sales'], ['/salesx-1', '/sales'], ['/other-1', '/sales'], ['/aXb-1', '/a.b'], ['/sales-1', '/sales', '-page'], ['/-1', '/'], ['/-1', ''], ['/x-1', undefined], [undefined, '/sales']]) assert.equal(isCopyPath(path, source, part), false, String(path));
 });

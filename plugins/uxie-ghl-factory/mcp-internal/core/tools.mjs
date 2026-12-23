@@ -31,7 +31,7 @@ import {
   BUILDER_INNER_MAX_WIDTH, SECTION_SPEC_KEYS,
 } from './funnel-pages.mjs';
 import {
-  readFunnel, readLookups, stepView, lookupView, settingsFrom, settingsBody, settingsDiff, normPath,
+  readFunnel, readLookups, stepView, lookupView, settingsFrom, settingsBody, settingsDiff, normPath, isCopyPath,
   needsLocationForSettings, domainChangeGuard, regexRedirectOn, settingsSideEffects,
   planCreateStep, planUpdateStep, planReorder, planCloneStep, planDeleteStep, planPublishState, planAddHeader, planEditHeader, planDeleteHeader, planAddEvent, planEditEvent, planDeleteEvent, readEvents,
   planDeleteFunnel, planDeleteStore, planAddProductPage, additionalRoutesOf, planSplit, SERVING, reread, SETTINGS_KEYS, CACHE_NOTE, EXACT_CASE_NOTE,
@@ -14853,6 +14853,7 @@ export const TOOLS = [
             if (chk.unreadable) { plan = { refuse: `page ${chk.unreadable} of this step could not be read, so the copy cannot be proven free of order-form (refused)` }; break; }
             if (chk.refusals.length) { plan = { refuse: copyRefusal('cloning this step', chk.refusals) }; break; }
             plan = planCloneStep({ funnel, stepId: args.stepId, locationId: args.locationId, userId: gw.uid });
+            plan.copyOf = srcStep?.url;
             break;
           }
           case 'delete-step': plan = need('stepId') ? { refuse: need('stepId') } : planDeleteStep({ funnel, stepId: args.stepId, expectName: args.expectName }); break;
@@ -14963,6 +14964,7 @@ export const TOOLS = [
               if (chkI.refusals.length) { plan = { refuse: copyRefusal('importing this page', chkI.refusals) }; break; }
             }
             plan = planImportPage({ funnel, stepId: args.stepId, source: src.funnel, sourceStepId: args.sourceStepId, sourcePageIndex: args.sourcePageIndex ?? 0, locationId: args.locationId, userId: gw.uid });
+            plan.copyOf = (src.funnel?.steps ?? []).find((st) => st.id === args.sourceStepId)?.url;
             break;
           }
           case 'delete-store': {
@@ -15073,7 +15075,7 @@ export const TOOLS = [
               { op: 'split-test', action: 'start', step: splitStart.step ? stepView(splitStart.step, 0) : null, ...readBackData(result, next) }) };
         }
 
-        const w = { status: null };
+        const w = { status: null, accepted: false };
         let landed = null;            // what HighLevel answered to a write that a read then showed as saved
         let pageRename = null;
         let cache = { called: false };
@@ -15082,6 +15084,9 @@ export const TOOLS = [
         const storePagesOf = (response, f) => (response?.createdPages ?? (f?.steps ?? []).filter((s) => !(funnel.steps ?? []).some((old) => old.id === s.id)).map((s) => ({ key: s.key ?? (STORE_PATHS.includes(normPath(s.url)) ? normPath(s.url).slice(1) : null), name: s.name, stepId: s.id, pageId: s.pages?.[0] })))
           .map((p) => ({ key: p.key, name: p.name, stepId: p.stepId, pageId: p.pageId }));
         const once = { tries: 1 };
+        // Which of the new steps or pages is the copy? Its address says it. Without a clear answer to the write, one at another address proves
+        // nothing: a person can have added it in the same second.
+        const copiesIn = (news, isCopy) => { const copies = news.filter(isCopy); return copies.length || !w.accepted ? copies : news; };
         // HighLevel gives the copy of the control page an address of its own too (bl-1535): that one is no proof of the asked path.
         const isVariationPath = (row, id) => row.typeId === id && normPath(row.path)?.toLowerCase() === normPath(args.variationPath?.trim())?.toLowerCase();
 
@@ -15141,7 +15146,7 @@ export const TOOLS = [
             case 'clone-step': {
               const after = await fresh();
               const before = new Set((funnel.steps ?? []).map((s) => s.id));
-              const added = (after?.steps ?? []).filter((s) => !before.has(s.id)).map(stepView);
+              const added = copiesIn((after?.steps ?? []).filter((s) => !before.has(s.id)), (s) => isCopyPath(s.url, plan.copyOf)).map(stepView);
               const out = { op: 'clone-step', newSteps: added, note: 'The clone gets a new page and a SUFFIXED path (e.g. /path-468236); rename/move it with update-step.' };
               if (added.length !== 1) return withFailureData(fail(CODES.VERIFY_FAILED, `expected exactly one new step, read back ${added.length}`, 'Re-read with get_funnel before retrying.'), out);
               return ok(out);
@@ -15289,14 +15294,15 @@ export const TOOLS = [
             }
             case 'import-page': {
               const before = new Set(plan.target.step.pages);
+              const newOnes = (st, rows) => copiesIn((st?.pages ?? []).filter((p) => !before.has(p)), (p) => !funnel.domainId || rows.some((r) => r.typeId === p && isCopyPath(r.path, plan.copyOf, '-page')));
               const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }), (x) => {
                 const st = (x.f?.steps ?? []).find((y) => y.id === args.stepId);
-                const nu = (st?.pages ?? []).filter((p) => !before.has(p));
+                const nu = newOnes(st, x.l);
                 // A funnel with no domain mints no lookup rows, so there is no path to wait for.
                 return nu.length === 1 && (!funnel.domainId || x.l.some((r) => r.typeId === nu[0]));
               }, once);
               const s = (got.value.f?.steps ?? []).find((x) => x.id === args.stepId);
-              const added = (s?.pages ?? []).filter((p) => !before.has(p));
+              const added = newOnes(s, got.value.l);
               const row = added.length === 1 ? got.value.l.find((r) => r.typeId === added[0]) : null;
               const out = { op: 'import-page', step: s ? stepView(s, 0) : null, importedPageId: added.length === 1 ? added[0] : null, fromPageId: plan.target.sourcePageId, path: row ? lookupView(row) : null,
                 note: funnel.domainId ? IMPORT_PAGE_NOTE : `${IMPORT_PAGE_NOTE} This funnel has no domain, so the page has no public path yet.` };
@@ -15426,6 +15432,7 @@ export const TOOLS = [
           const write = await safeGatewayCall(() => gw.call(plan.method, plan.path, plan.body));
           const accepted = !write.threw && write.value.ok;
           w.status = write.value?.status ?? 'no answer';
+          w.accepted = accepted;
           plan.response = accepted ? write.value.json : null;
           if (!accepted) {
             const judged = await back.settle(write);

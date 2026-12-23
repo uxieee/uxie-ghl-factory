@@ -34,10 +34,20 @@ function gateway({ db, fault, answer, ...more }) {
 
 const STEPS = [
   { id: 's1', type: 'add_contact_tag', name: 'Head', next: 's2', parentKey: null, order: 0, attributes: { tags: ['a'] } },
-  { id: 's2', type: 'add_contact_tag', name: 'Tail', next: null, parentKey: 's1', order: 1, attributes: { tags: ['b'] } }];
+  { id: 's2', type: 'add_contact_tag', name: 'Tail', parentKey: 's1', order: 1, attributes: { tags: ['b'] } }];
+/** The user ids of a made-up account have 20 letters, as the real ones: ours, and that of somebody else. */
+export const ME = 'ourOwnLogin'.padEnd(20, '0'), OTHER = 'aPersonNearby'.padEnd(20, '0');
+/** Somebody else does something directly after the request that `matches`: `act()` changes the fake. */
+export function meanwhile(a, matches, act) {
+  const inner = a.gw.call; let done = false;
+  a.gw.call = async (...q) => { try { return await inner(...q); } finally { if (!done && matches({ method: q[0], path: q[1] })) { done = true; act(a.db); } } };
+  return a;
+}
+/** A person clicks "Publish" in HighLevel. A click is a save of its own: it carries the id of the person and the next version. */
+export const publishes = (by) => ({ doc }) => Object.assign(doc, { status: 'published', updatedBy: by, version: doc.version + 1 });
 /** `turns`: the status that the workflow has after a save of its steps. `stuck`: change-status answers 200 and does nothing. */
 export function workflows({ status = 'draft', turns = null, stuck = false, fault, triggers = [] } = {}) {
-  const db = { doc: { _id: 'WID', id: 'WID', name: 'W', status, version: 7, dateUpdated: 'd7', workflowNote: null, workflowData: { templates: structuredClone(STEPS) } }, triggers: structuredClone(triggers), notes: [], tags: ['a', 'b'] };
+  const db = { doc: { _id: 'WID', id: 'WID', name: 'W', status, version: 7, dateUpdated: 'd7', updatedBy: OTHER, workflowNote: null, workflowData: { templates: structuredClone(STEPS) } }, triggers: structuredClone(triggers), notes: [], tags: ['a', 'b'] };
   const answer = ({ doc, ...d }, { method, path, body }) => {
     const save = (change) => Object.assign(doc, change, { version: doc.version + 1, dateUpdated: `d${doc.version + 1}` });
     if (method === 'GET' && path.startsWith('/workflow/LOC/WID?')) return doc;
@@ -45,15 +55,15 @@ export function workflows({ status = 'draft', turns = null, stuck = false, fault
     if (method === 'GET' && path === '/locations/LOC/tags') return { tags: d.tags.map((name) => ({ name })) };
     if (method === 'GET') return { customFields: [], customValues: [], triggers: [], pipelines: [], calendars: [], users: [], forms: [] };
     if (CHECK.test(path)) return { valid: true, errors: [], results: [] };
-    if (path === '/workflow/LOC/change-status') { if (!stuck) save({ status: body.status }); return {}; }
-    if (path === '/workflow/LOC/WID') { save({ workflowData: structuredClone(body.workflowData), status: turns ?? doc.status }); return {}; }
+    if (path === '/workflow/LOC/change-status') { if (!stuck) save({ status: body.status, updatedBy: body.updatedBy }); return {}; }
+    if (path === '/workflow/LOC/WID') { save({ workflowData: structuredClone(body.workflowData), allowMultiple: body.allowMultiple, status: turns ?? doc.status, updatedBy: body.updatedBy }); return {}; }
     if (path === '/workflow/LOC/trigger') { const row = { ...body, id: `t${d.triggers.length + 1}` }; d.triggers.push(row); return row; }
     if (path.includes('/update-workflow-note/')) { save({ workflowNote: { content: body.content } }); return {}; }
     if (path.startsWith('/workflows/sticky-note')) { d.notes.push(body); return { _id: `n${d.notes.length}` }; }
     if (path === '/locations/LOC/tags') { d.tags.push(body.name); return { tag: { name: body.name } }; }
     throw new Error(`unexpected ${method} ${path}`);
   };
-  const a = gateway({ db, fault, answer, loc: 'LOC', uid: 'USER' });
+  const a = gateway({ db, fault, answer, loc: 'LOC', uid: ME });
   return { ...a, db, doc: () => db.doc, statusWrites: () => a.calls.filter((c) => c.path.endsWith('/change-status')) };
 }
 
@@ -88,7 +98,7 @@ export function funnels({ domain = true, variationHidden = false, archived = fal
       const url = `/${body.step.url}`; funnel.steps.push({ ...body.step, url, pages: ['PN'], sequence: 2 }); add(row('N1', body.step.id, url, 'step'), row('N2', 'PN', `${url}-page`)); return {};
     }
     if (path === '/funnels/funnel/clone-funnel-step/' && body.stepIdToImportInto) {
-      funnel.steps.find((s) => s.id === body.stepIdToImportInto).pages.push('PI'); add(row('I1', 'PI', '/thanks-page-1')); return { status: 'ok', data: { stepIds: [body.stepIdToImportInto] } };
+      funnel.steps.find((s) => s.id === body.stepIdToImportInto).pages.push('PI'); add(row('I1', 'PI', '/sales-page-page-700659')); return { status: 'ok', data: { stepIds: [body.stepIdToImportInto] } };
     }
     if (path === '/funnels/funnel/clone-funnel-step/') {
       funnel.steps.push({ ...funnel.steps[0], id: 'SC', url: '/sales-page-468236', pages: ['PC'] }); add(row('C1', 'SC', '/sales-page-468236', 'step', 'live'), row('C2', 'PC', '/sales-page-468236-page', 'page', 'live')); return { status: 'ok' };

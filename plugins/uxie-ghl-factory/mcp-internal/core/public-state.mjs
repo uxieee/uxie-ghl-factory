@@ -4,10 +4,14 @@
 // sometimes with a second address that nobody asked for (bl-753, bl-1240, bl-1095, bl-1535). A tool that only reads back what it wrote
 // does not see that. So: compare the public state before and after, put a workflow back, and hide a new page until somebody publishes it.
 //
-// The tool passes `readBack` and `waits` (core/read-back.mjs), and `send`, which sends one request and says nothing about it: a separate
+// The rule for both: WHEN IT IS NOT CERTAIN THAT THE CHANGE IS OURS, TELL AND DO NOT TOUCH. A person can work in the same account in the
+// same second, also with the same login. So a set-back needs proof that a save of this call did it, and a page is hidden only when its id
+// was sent or answered in this call, or when it is the one new copy with the address that HighLevel gives to a copy.
+//
+// The guard (core/public-guard.mjs) passes `readBack` and `waits` (core/read-back.mjs), and `send`, which sends one request and says nothing about it: a separate
 // read decides. Every write goes out once. Nothing here deletes a row, and no row that existed before the call is touched.
 import { fail, CODES } from './errors.mjs';
-import { normPath, readLookups } from './funnel-ops.mjs';
+import { isCopyPath, normPath, readLookups } from './funnel-ops.mjs';
 
 const enc = encodeURIComponent;
 const refused = (response) => new Error(`HTTP ${response?.status ?? 'without a status'}`);
@@ -16,20 +20,29 @@ const call = (tool, args) => `${tool} ${JSON.stringify(args)}`;
 /** In a lookup row only `unpublished` is hidden. A row that nobody has published yet has null, and it is live. */
 export const isHidden = (row) => row?.publishStatus === 'unpublished';
 
-/** The status of a workflow, with the version that belongs to it. Throws when HighLevel refused the read. */
-export async function workflowState(gw, account, id) {
+/** The status of a workflow, with the version that belongs to it and who saved that. Null for a document without a status. */
+export const stateIn = (doc) => (typeof doc?.status === 'string' ? { status: doc.status, version: doc.version ?? null, updatedAt: doc.dateUpdated ?? null, updatedBy: doc.updatedBy || null } : null);
+
+/** The workflow as it is stored. Throws when HighLevel refused the read, and for an answer without a status. */
+export async function readWorkflow(gw, account, id) {
   const r = await gw.call('GET', `/workflow/${enc(account)}/${enc(id)}?includeScheduledPauseInfo=true`);
   if (!r?.ok) throw refused(r);
-  if (typeof r.json?.status !== 'string') throw new Error('the answer holds no status');
-  return { status: r.json.status, version: r.json.version ?? null, updatedAt: r.json.dateUpdated ?? null };
+  if (!stateIn(r.json)) throw new Error('the answer holds no status');
+  return r.json;
 }
+
+/** Who saved this version, in words. A person has an id of 20 letters and digits. A part of HighLevel writes its name: "system", "snapshot",
+ *  "clone_workflow", "copy_workflows" and "workflow-scheduled-pause" were seen. */
+export const savedBy = (by, uid) => (!by ? 'nobody' : by === uid ? 'this sign-in' : /^[A-Za-z0-9]{20}$/.test(by) ? `another sign-in (${by})` : `HighLevel ("${by}")`);
 
 /** Every address of a funnel or website. Throws when HighLevel refused the read. */
 export async function funnelState(gw, account, funnelId) {
   const { res, rows } = await readLookups(gw, account, funnelId);
   if (!res?.ok) throw refused(res);
-  return { rows: rows.map((r) => ({ id: r._id, path: r.path, domain: r.domain ?? null, typeId: r.typeId, type: r.type, publishStatus: r.publishStatus ?? null })) };
+  return { rows: rowsIn(rows) };
 }
+/** The addresses in a list as HighLevel answers it. */
+export const rowsIn = (json) => (Array.isArray(json) ? json : json?.data ?? []).map((r) => ({ id: r._id, path: r.path, domain: r.domain ?? null, typeId: r.typeId, type: r.type, publishStatus: r.publishStatus ?? null }));
 
 /**
  * What a call opened and closed. `asked` is what the call was for: the new status of a workflow, or, for a funnel, the ids of the
@@ -63,18 +76,26 @@ export function planHide(rows, { uid } = {}) {
  * After a write to a workflow: is it as public as before?
  * A draft that came back published goes back to draft, once. A published one that came back as a draft is only told: to publish it again
  * would start its messages, and a person may have stopped it.
- * `saved`: false when the edit failed, or when no read proves it: then nothing is said about it. Returns {publicState, failure, state}: `publicState` for the data of the answer (null when nothing changed), `failure` when the
+ * `doubt`: why it is not certain that this call published it, or null. With a doubt it is only told too.
+ * `saved`: false when the edit failed, or when no read proves it: then nothing is said about it.
+ * Returns {publicState, failure, state}: `publicState` for the data of the answer (null when nothing changed), `failure` when the
  * workflow is not as it was, and `state` when the set-back worked (its version is newer than the one that the tool has read).
  */
-export async function keepWorkflowState({ gw, account, id, before, after, asked, uid, saved = true, send, readBack, waits }) {
+export async function keepWorkflowState({ gw, account, id, before, after, asked, uid, doubt = null, saved = true, send, readBack, waits }) {
   const known = typeof before?.status === 'string' && typeof after?.status === 'string';
   const { opened, closed } = known ? comparePublic(before, after, { asked }) : { opened: [], closed: [] };
   const changed = opened[0] ?? closed[0];
   const edit = (rest) => (saved ? `The edit is saved, but ${rest}` : `${rest[0].toUpperCase()}${rest.slice(1)}`);
   const again = saved ? ' Do not send the edit again.' : '';
   if (!changed) return { publicState: null, failure: null, state: null };
+  const by = savedBy(after.updatedBy, uid);
+  if (opened.length && doubt) {
+    return { publicState: { changed, savedBy: by, restored: false }, state: null, failure: fail(CODES.PUBLIC_STATE_CHANGED,
+      edit(`the workflow is published now: it was a ${before.status}. It is not certain that this call did it (${doubt}), so it was not put back.`),
+      `Ask the user first: somebody can have published it. To turn it off: ${call('unpublish_workflows', { locationId: account, workflowIds: [id], confirm: true })}.${again}`) };
+  }
   if (closed.length) {
-    return { publicState: { changed, restored: false }, state: null, failure: fail(CODES.PUBLIC_STATE_CHANGED,
+    return { publicState: { changed, savedBy: by, restored: false }, state: null, failure: fail(CODES.PUBLIC_STATE_CHANGED,
       edit(`the workflow is off now: it was published, and a separate read shows "${after.status}". This call did not ask for that.`),
       `Ask the user first: somebody can have stopped it. To turn it on again: ${call('publish_workflow', { locationId: account, workflowId: id, confirm: true })}.${again}`) };
   }
@@ -83,13 +104,13 @@ export async function keepWorkflowState({ gw, account, id, before, after, asked,
   if (uid) {
     await send(planStatus({ account, id, status: before.status, uid }));
     result = await readBack({ ...waits(), before: { status: after.status }, saved: (v) => v.status === before.status,
-      read: async () => { state = await workflowState(gw, account, id); return { status: state.status }; } });
+      read: async () => { state = stateIn(await readWorkflow(gw, account, id)); return { status: state.status }; } });
   }
   if (result.answer === 'saved') {
-    return { failure: null, state, publicState: { changed, restored: true,
+    return { failure: null, state, publicState: { changed, savedBy: by, restored: true,
       note: `HighLevel published this ${before.status} while it saved the edit. It is a ${before.status} again. It was on for a short time, so tell the user.` } };
   }
-  return { publicState: { changed, restored: false, answer: result.answer }, state: null, failure: fail(CODES.PUBLIC_STATE_CHANGED,
+  return { publicState: { changed, savedBy: by, restored: false, answer: result.answer }, state: null, failure: fail(CODES.PUBLIC_STATE_CHANGED,
     `${edit('HighLevel turned the workflow on')}: it was a ${before.status}, and now it is published. ${result.answer === 'not-saved' ? 'The write that puts it back did not work' : 'It is not clear if it is back'}: ${result.why}.`,
     `Do this now, because a published workflow can send messages: ${call('unpublish_workflows', { locationId: account, workflowIds: [id], confirm: true })}.${again}`) };
 }
@@ -115,17 +136,20 @@ const ADDRESS_NOT_PROVEN = new Set(['add-product-page']);
 
 /**
  * After a call that made a step or a page: nobody can open it until it is published.
- * `created`: what the call made, from newPageOf; null when that is not known (yet). `find`: reads the funnel and answers the same; it is
- *  asked again until it knows every page, because HighLevel can show a new step without its page. Only a page that is known to be of
- *  this call is hidden, and an address whose owner is not known is told, never called "hidden".
+ * `rows`: the addresses that the tool itself has read after its last write, or null. That read counts as the first one here.
+ * `find(rows)`: what the call made, from newPageOf and these new addresses, or null when that is not known (yet). It is asked again until
+ *  it knows every page, because HighLevel can show a new step without its page. Only a page that is known to be of this call is hidden,
+ *  and an address whose owner is not known is told, never called "hidden".
  * `made`: the tool has proven that the page is there. False after a failure: then the page can be there or not.
- * `leavePublic`: no write. HighLevel can show an address late, so a state counts when two reads in a row are equal.
+ * `leavePublic`: no write. HighLevel can show an address late, so the END counts only when two reads in a row are equal. One read is enough
+ *  to start hiding: the two reads after that write look for late addresses too.
  * Returns {publicState, failure, say}. `publicState.note` starts with the state in one short sentence, and then names the one next call.
  * `say`: what is not known, for the answer about the other failure.
  */
-export async function hideNewPages({ gw, account, funnelId, before, op, created = null, find = null, made = true, uid, hasDomain, leavePublic = false, send, readBack, waits }) {
+export async function hideNewPages({ gw, account, funnelId, before, op, rows: listed = null, find, made = true, uid, hasDomain, leavePublic = false, send, readBack, waits }) {
   const at = { locationId: account, funnelId };
   const lookups = call('get_funnel', { ...at, view: 'lookups' });
+  let created = null;
   const complete = () => Boolean(created && created.pageIds.length >= (created.expects ?? 1));
   /** The call for the first page, and the ids of the others. */
   const forPages = (name, more) => {
@@ -140,9 +164,9 @@ export async function hideNewPages({ gw, account, funnelId, before, op, created 
 
   const known = new Set(before.rows.map((r) => r.id));
   let others = [];
-  const newRows = async () => {
-    const fresh = (await funnelState(gw, account, funnelId)).rows.filter((r) => !known.has(r.id));
-    if (find && !complete()) created = await find().catch(() => null) ?? created;
+  const newRows = async (all) => {
+    const fresh = all.filter((r) => !known.has(r.id));
+    if (!complete()) created = await find(fresh, { again: reads > 0 }) ?? created;
     const mine = new Set(created?.typeIds);
     others = fresh.filter((r) => !mine.has(r.typeId));
     return fresh.filter((r) => mine.has(r.typeId));
@@ -151,20 +175,24 @@ export async function hideNewPages({ gw, account, funnelId, before, op, created 
   const mustHide = (rows) => rows.filter((r) => !isHidden(r) && !(created?.keepAsked && !stray(r)));
   const seen = new Map();      // every address of the page that a read showed, and the read that showed it first
   let reads = 0;
-  /** Reads until two in a row are equal and `good`. The answer is about the last read that worked. */
-  const settle = async (good, old, most) => {
-    let last = null;
-    const { delays, sleep } = waits();
-    return readBack({ delays: delays.slice(0, most), sleep, ...(old ? { before: old } : {}), read: async () => {
-      const rows = await newRows();
-      reads += 1;
-      for (const r of rows) if (!seen.has(r.id)) seen.set(r.id, reads);
-      return rows;
-    }, saved: (rows) => { const same = last === picture(rows); last = picture(rows); return same && rows.length > 0 && complete() && good(rows); } });
+  const look = async (all) => {
+    const rows = await newRows(all);
+    reads += 1;
+    for (const r of rows) if (!seen.has(r.id)) seen.set(r.id, reads);
+    return rows;
+  };
+  /** Reads until `enough(rows, same)`, where `same` says that the read before was equal. The answer is about the last read that worked. */
+  const settle = async (enough, { old, from = null, delays }) => {
+    let last = from && picture(from);
+    return readBack({ delays, sleep: waits().sleep, ...(old ? { before: old } : {}), read: async () => look((await funnelState(gw, account, funnelId)).rows),
+      saved: (rows) => { const same = last === picture(rows); last = picture(rows); return rows.length > 0 && complete() && enough(rows, same); } });
   };
 
-  const first = await settle(() => true, null, 3);      // the rest of the waiting time is for the reads after the write
-  let rows = first.value ?? [];
+  const toHide = (rows) => !leavePublic && mustHide(rows).length > 0;
+  const own = listed ? await look(listed) : [];
+  // At most three reads, so that the rest of the waiting time is there for the reads after the write. The read of the tool was the first.
+  const first = own.length && complete() && toHide(own) ? { value: own } : await settle((rows, same) => same || toHide(rows), { from: own.length ? own : null, delays: waits().delays.slice(own.length ? 1 : 0, 3) });
+  let rows = first.value ?? own;
   const openOthers = () => others.filter((r) => !isHidden(r));
   if (!rows.length) {
     const open = openOthers();
@@ -177,11 +205,11 @@ export async function hideNewPages({ gw, account, funnelId, before, op, created 
     return { publicState, failure: fail(CODES.PUBLIC_STATE_CHANGED, `The page is made, but no read shows its address (${first.why}). So it can be public now.${which}`,
       `Do not create it again. Read ${lookups}. Is a row of page ${created?.pageIds[0] ?? 'of this call'} not "unpublished"? ${takeAway()}`) };
   }
-  let open = leavePublic ? [] : mustHide(rows);
+  let open = toHide(rows) ? mustHide(rows) : [];
   for (const sent = new Set(); open.length;) {      // it ends: each address gets one write
     for (const r of open) sent.add(r.id);
     await send(planHide(open, { uid }));
-    const result = await settle((list) => !mustHide(list).length, rows);
+    const result = await settle((list, same) => same && !mustHide(list).length, { old: rows, delays: waits().delays });
     const now = result.value?.length ? result.value : null;
     const left = mustHide(now ?? rows);
     rows = now ?? rows;
@@ -219,11 +247,12 @@ export async function hideNewPages({ gw, account, funnelId, before, op, created 
 
 /**
  * What an op of edit_funnel made, or null: the op makes no page, or it is not known which page it is. `old` and `now`: the funnel before
- * and after the write. `writes`: [{body, json}], what was sent and answered. An id in the request or in the answer decides; without one, a
- * step or a page that is the only new one. `pageIds` is empty for a step that HighLevel shows without its page.
+ * and after the write. `writes`: [{body, json}], what was sent and answered. `rows`: the new addresses. An id in the request or in the
+ * answer decides. A copy has neither: then it is the one new step, or the one new page of its step, whose address is that of a copy of
+ * `source`, the path of the step that was copied. `pageIds` is empty for a step that HighLevel shows without its page.
  * A split test sends visitors to the path of the variation, so that one stays (`keepAsked`).
  */
-export function newPageOf({ op, action, stepId, pageId, variationPath }, { old, now, writes = [] }) {
+export function newPageOf({ op, action, stepId, pageId, variationPath }, { old, now, writes = [], rows = [], source }) {
   const stepIn = (funnel) => (funnel?.steps ?? []).find((s) => s.id === stepId);
   const newSteps = (now?.steps ?? []).filter((s) => !(old?.steps ?? []).some((o) => o.id === s.id));
   const newPages = (stepIn(now)?.pages ?? []).filter((p) => !(stepIn(old)?.pages ?? []).includes(p));
@@ -233,11 +262,12 @@ export function newPageOf({ op, action, stepId, pageId, variationPath }, { old, 
   const only = (list) => (list.length === 1 ? list : []);
   switch (op) {
     case 'create-step': case 'add-product-page': return body?.step?.id ? steps([newSteps.find((s) => s.id === body.step.id) ?? body.step]) : null;
-    case 'clone-step': { const told = newSteps.filter((s) => json?.data?.stepIds?.includes(s.id)); return steps(only(told.length ? told : newSteps)); }
+    case 'clone-step': { const told = newSteps.filter((s) => json?.data?.stepIds?.includes(s.id)); return steps(only(told.length ? told : newSteps.filter((s) => isCopyPath(s.url, source)))); }
     case 'add-store': return steps(json?.createdPages?.map((p) => ({ id: p.stepId, pages: [p.pageId] })) ?? newSteps.filter((s) => s.type === 'store'), { paths: null, expects: 5 });
     case 'restore-page': return page(pageId);
-    case 'import-page': return page(only(newPages)[0]);
-    case 'split-test': return action === 'add-variation' ? page(json?.pageId ?? only(newPages)[0], { paths: [variationPath], keepAsked: true }) : null;
+    case 'import-page': return page(only(newPages.filter((p) => rows.some((r) => r.typeId === p && isCopyPath(r.path, source, '-page'))))[0]);
+    // The id of the copy, or without an answer the page that this call then put on the step.
+    case 'split-test': return action === 'add-variation' ? page(json?.pageId ?? writes.find((w) => w.body?.pages)?.body.pages[1], { paths: [variationPath], keepAsked: true }) : null;
     default: return null;
   }
 }

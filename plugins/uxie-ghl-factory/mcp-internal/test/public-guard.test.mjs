@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TOOLS } from './helpers/tools.mjs';
-import { OLD_PATHS, funnels, workflows } from './helpers/public-fakes.mjs';
+import { ME, OLD_PATHS, OTHER, funnels, meanwhile, publishes, workflows } from './helpers/public-fakes.mjs';
 
 const tool = (name) => TOOLS.find((t) => t.name === name);
 const text = (r) => JSON.stringify(r).slice(0, 900);
@@ -54,6 +54,51 @@ for (const [name, act, fault] of EXITS) {
     assert.doesNotMatch(r.detail, /The edit is saved/);
   });
 }
+
+// ── the work of a person is not ours to undo ──
+const isTag = (q) => q.method === 'POST' && q.path === '/locations/LOC/tags', isSave = (q) => q.method === 'PUT' && q.path === '/workflow/LOC/WID', isTrigger = (q) => q.method === 'POST' && q.path === '/workflow/LOC/trigger';
+const TAGGED = { op: 'appendStep', step: { type: 'add_contact_tag', name: 'New tag', attributes: { tags: ['fresh'] } } };
+const PERSON = [
+  ['our new tag was not saved, so no save of ours reached the workflow', [TAGGED], isTag, { status: 503 }, ME, /no save of this call reached the workflow/],
+  ['our save was accepted, and then another sign-in published it', [TAIL], isSave, null, OTHER, new RegExp(`last saved by another sign-in \\(${OTHER}\\)`)],
+  ['our save was accepted, and then the same sign-in published it in the browser', [TAIL], isSave, null, ME, /2 versions since this call began, and it saved 1/],
+  ['our save got no answer and was not stored', [TAIL], isSave, { lost: true }, OTHER, /no save of this call reached the workflow/],
+  ['our save got a 503 and was not stored, and the same sign-in published it', [TAIL], isSave, { status: 503 }, ME, /no save of this call reached the workflow|2 versions/],
+  ['only a trigger of ours was saved', [TRIGGER], isTrigger, null, ME, /1 version since this call began, and it saved 0/],
+  ['a part of HighLevel published it, by its name', [TAIL], isSave, null, 'workflow-scheduled-pause', /last saved by HighLevel \("workflow-scheduled-pause"\)/],
+];
+for (const [name, ops, when, answer, by, why] of PERSON) {
+  test(`${name}: the workflow stays published, and the answer says why nothing was put back`, async () => {
+    const a = meanwhile(workflows({ fault: (q) => (when(q) && answer ? answer : undefined) }), when, publishes(by)); const r = await editOf(a, ops);
+    assert.equal(a.doc().status, 'published', text(r)); assert.equal(a.statusWrites().length, 0); assert.equal(r.code, 'PUBLIC_STATE_CHANGED', text(r));
+    assert.match(r.detail, /is published now: it was a draft\. It is not certain that this call did it/); assert.match(r.detail, why); assert.doesNotMatch(r.detail, /HighLevel turned the workflow on/);
+    assert.match(r.remediation, /^Ask the user first: somebody can have published it\. To turn it off: unpublish_workflows \{/); assert.equal(r.data.publicState.restored, false);
+  });
+}
+test('our save got no answer, and a person saved other steps and published them in one go: the steps are not ours, so it stays published', async () => {
+  const theirs = (db) => { publishes(ME)(db); db.doc.workflowData.templates[1].id = 's9'; db.doc.workflowData.templates[0].next = 's9'; };
+  const a = meanwhile(workflows({ fault: (q) => (isSave(q) ? { lost: true } : undefined) }), isSave, theirs); const r = await edit(TAIL)(a); assert.equal(a.doc().status, 'published', text(r)); assert.equal(a.statusWrites().length, 0); assert.match(r.detail, /no save of this call reached/);
+});
+test('our save would change no step id and got no answer, and the same sign-in published the workflow: the old steps are no proof of our save', async () => {
+  const a = meanwhile(workflows({ fault: (q) => (isSave(q) ? { lost: true } : undefined) }), isSave, publishes(ME)); const r = await edit({ op: 'renameStep', stepId: 's1', name: 'New name' })(a); assert.equal(a.doc().status, 'published', text(r)); assert.equal(a.statusWrites().length, 0);
+});
+test('a save of a setting that got a 503 and is stored: no step shows it, so the word of the tool counts', async () => {
+  const SETTING = { op: 'updateSettings', settings: { allowMultiple: true } }; const stored = (q) => (isSave(q) ? { status: 503, stored: true } : undefined);
+  const a = workflows({ turns: 'published', fault: stored }); const r = await edit(SETTING)(a); assert.equal(r.ok, true, text(r)); assert.equal(a.doc().status, 'draft'); assert.equal(r.data.publicState.restored, true);
+  const b = workflows({ turns: 'published', fault: (q) => stored(q) ?? (isTrigger(q) ? { status: 503 } : undefined) }); const s = await edit(SETTING, TRIGGER)(b); assert.equal(s.ok, false); assert.equal(b.doc().status, 'draft', text(s));
+});
+test('a workflow without a version: it is not certain, so it is told', async () => {
+  const a = meanwhile(workflows({ turns: 'published' }), isSave, ({ doc }) => { delete doc.version; }); const r = await edit(TAIL)(a); assert.equal(a.statusWrites().length, 0, text(r)); assert.match(r.detail, /its version is not known/);
+});
+test('the save got a 503 and is stored, and the write after it is lost: the save counts as ours, because the tool went on only after it had read it', async () => {
+  const a = workflows({ turns: 'published', fault: (q) => (isSave(q) ? { status: 503, stored: true } : isTrigger(q) ? { status: 503 } : undefined) }); const r = await edit(TAIL, TRIGGER)(a); assert.equal(r.data.answer, 'not-saved', text(r)); assert.equal(a.doc().status, 'draft'); assert.equal(r.data.publicState.restored, true);
+});
+test('HighLevel turned it on inside our own save: no name, or our own, and one version', async () => {
+  for (const by of ['', undefined, ME]) {
+    const a = meanwhile(workflows({ turns: 'published' }), isSave, ({ doc }) => { doc.updatedBy = by; }); const r = await edit(TAIL)(a);
+    assert.equal(a.doc().status, 'draft', `${by}: ${text(r)}`); assert.equal(r.data.publicState.restored, true); assert.equal(r.data.publicState.savedBy, by ? 'this sign-in' : 'nobody');
+  }
+});
 
 test('the status cannot be read after the save: the answer says that it is not known, and names the call that sets it back', async () => {
   const blind = (q) => (q.written && isDoc(q) ? { status: 503 } : undefined);
@@ -107,6 +152,7 @@ const MAKES = {
   'add-product-page': { args: { op: 'add-product-page', name: 'Detail', url: '/detail', productIds: ['PR1'] }, with: { store: true }, write: '/funnels/funnel/create-custom-product-detail-page' },
 };
 const VARIATION = { op: 'split-test', action: 'add-variation', stepId: 'S1', variationPath: '/48hours-b' };
+const body = (c) => ['create-step', 'add-product-page'].includes(c.args.op);      // the request holds the id of the new step
 const send = (a, args) => tool('edit_funnel').handler({ locationId: 'LOC', funnelId: 'F1', confirm: true, ...args }, a.deps);
 
 for (const [op, c] of Object.entries(MAKES)) {
@@ -121,7 +167,10 @@ for (const [op, c] of Object.entries(MAKES)) {
         let gaveUp = false;      // with the fifth read of the funnel; from then on HighLevel shows what it holds
         const read = (q) => { if (!q.written || !(isFunnel(q) || isRows(q)) || gaveUp) return undefined; if (isFunnel(q) && q.n === 5) gaveUp = true; return bad; };
         const a = funnels({ ...c.with, fault: (q) => (q.path === c.write ? { status, stored: true, json: {} } : read(q)) }); const r = await send(a, c.args);
-        assert.deepEqual(a.open(), OLD_PATHS, `${status}: ${text(r)}`); assert.match(r.data.publicState.note, /^Hidden/); assert.equal(r.ok, false);
+        assert.equal(r.ok, false);
+        // "Not saved" and a new address after it: that can be ours, late, or the work of a person. Only an id that we sent decides.
+        if (r.data.answer === 'not-saved' && status === 503 && !body(c)) { assert.equal(a.hides().length, 0); assert.match(r.remediation, /The new page can be public already\. New and open: .*nothing was hidden/); continue; }
+        assert.deepEqual(a.open(), OLD_PATHS, `${status}: ${text(r)}`); assert.match(r.data.publicState.note, /^Hidden/);
       }
     }
   });
@@ -157,10 +206,55 @@ test('a product page without an address: a store with a domain may make one, so 
   const r = await send(a, MAKES['add-product-page'].args); assert.equal(r.ok, true, text(r)); assert.equal(r.data.publicState.answer, 'unclear'); assert.match(r.data.publicState.note, /^Not known: .*get_funnel \{.*"op":"unpublish-page","pageId":"PN"/s);
   const b = funnels({ store: true, domain: false }); const s = await send(b, MAKES['add-product-page'].args); assert.equal(s.ok, true, text(s)); assert.match(s.data.publicState.note, /^No address/);
 });
-test('two new steps after a clone without an answer: they cannot be told apart, so none is hidden, and both are named', async () => {
-  const a = funnels({ fault: (q) => (q.path === MAKES['clone-step'].write ? { status: 503, stored: true } : undefined) }); const inner = a.gw.call;
-  a.gw.call = async (...q) => { if (q[1] === MAKES['clone-step'].write) { a.db.funnel.steps.push({ ...a.db.funnel.steps[1], id: 'SO', url: '/other', pages: ['PO'] }); a.db.lookups.push({ _id: 'O1', typeId: 'SO', path: '/other', type: 'step', publishStatus: null, domain: 'www.example.com' }); } return inner(...q); };
-  const r = await send(a, MAKES['clone-step'].args); assert.equal(r.ok, false, text(r)); assert.equal(a.hides().length, 0); assert.deepEqual(r.data.publicState.public.map((x) => x.path).sort(), ['/other', '/sales-page-468236', '/sales-page-468236-page']); assert.match(r.remediation, /\/other/); assert.match(r.remediation, /can be public/);
+// ── a page of a person is not ours to hide ──
+const row = (typeId, path, type = 'page') => ({ _id: `row-${typeId}`, typeId, path, type, publishStatus: null, domain: 'www.example.com' });
+/** What a person can do in the same second: a new step, or a second page on a step. */
+const addsStep = (url) => ({ funnel, lookups }) => { funnel.steps.push({ ...funnel.steps[1], id: 'SO', url, pages: ['PO'] }); lookups.push(row('SO', url, 'step'), row('PO', `${url}-page`)); };
+const addsPage = (stepId, path) => ({ funnel, lookups, pages }) => { funnel.steps.find((s) => s.id === stepId).pages.push('PO'); pages.push({ _id: 'PO', name: 'Theirs', stepId }); lookups.push(row('PO', path)); };
+const THEIRS = {
+  'clone-step': [addsStep('/other'), ['/other', '/other-page']],
+  'import-page': [addsPage('S2', '/thanks-b'), ['/thanks-b']],
+};
+for (const [op, [act, paths]] of Object.entries(THEIRS)) {
+  const c = MAKES[op]; const isWrite = (q) => q.path === c.write;
+  test(`${op}: ours was not saved and a person added a page → it stays open, it is named, and the answer does not say "saved"`, async () => {
+    for (const answer of [{ status: 503 }, { lost: true }]) {
+      const a = meanwhile(funnels({ fault: (q) => (isWrite(q) ? answer : undefined) }), isWrite, act); const r = await send(a, c.args);
+      assert.equal(r.ok, false, text(r)); assert.deepEqual(a.open(), [...OLD_PATHS, ...paths]); assert.equal(a.hides().length, 0); assert.deepEqual(r.data.publicState.public.map((x) => x.path), paths); assert.match(r.remediation, /It is not known which of them this call made, so nothing was hidden/);
+    }
+  });
+  test(`${op}: ours was saved too → only ours is hidden`, async () => {
+    for (const answer of [null, { status: 503, stored: true }]) {
+      const a = meanwhile(funnels({ fault: (q) => (isWrite(q) && answer ? answer : undefined) }), isWrite, act); const r = await send(a, c.args);
+      assert.deepEqual(a.open(), [...OLD_PATHS, ...paths], text(r)); assert.match(r.data.publicState.note, /^Hidden/); assert.equal(a.hides().length, 1);
+    }
+  });
+}
+test('add-variation: the copy was not made, and a person put a page on the same step → it stays open', async () => {
+  const isWrite = (q) => q.path === '/funnels/funnel/clone-control-page/';
+  const a = meanwhile(funnels({ fault: (q) => (isWrite(q) ? { lost: true } : undefined) }), isWrite, ({ funnel, lookups }) => { funnel.steps[0].pages.push('PO'); lookups.push(row('PO', '/theirs')); }); const r = await send(a, VARIATION);
+  assert.equal(r.ok, false, text(r)); assert.deepEqual(a.open(), [...OLD_PATHS, '/theirs']); assert.equal(a.hides().length, 0);
+});
+test('HighLevel accepted the copy and gives it an address that no copy had until now: not hidden on a guess, and told', async () => {
+  for (const op of ['clone-step', 'import-page']) {
+    const isWrite = (q) => q.path === MAKES[op].write; const moves = ({ funnel, lookups }) => { for (const r of lookups.slice(3)) r.path = r.path.replace(/^.sales-page/, '/new-form'); const s = funnel.steps.find((x) => x.id === 'SC'); if (s) s.url = '/new-form'; };
+    const a = meanwhile(funnels(), isWrite, moves); const r = await send(a, MAKES[op].args); assert.equal(a.hides().length, 0); assert.equal(r.code, 'PUBLIC_STATE_CHANGED', text(r)); assert.match(r.detail, /^The page is made.*New and open: \/new-form/); assert.match(r.remediation, /^Do not create it again/);
+  }
+});
+test('leavePublic, and only the read of the tool itself worked: what it showed is told', async () => {
+  const a = funnels({ fault: (q) => (q.written && isRows(q) && q.n > 1 ? { status: 503 } : undefined) }); const r = await send(a, { ...MAKES['create-step'].args, leavePublic: true }); assert.equal(r.ok, true, text(r)); assert.match(r.data.publicState.note, /^Public: everybody can open \/x now/);
+});
+test('two copies of the same step at the same time cannot be told apart: none is hidden, and both are named', async () => {
+  const isWrite = (q) => q.path === MAKES['clone-step'].write;
+  const a = meanwhile(funnels({ fault: (q) => (isWrite(q) ? { status: 503, stored: true } : undefined) }), isWrite, addsStep('/sales-page-11111')); const r = await send(a, MAKES['clone-step'].args);
+  assert.equal(r.ok, false, text(r)); assert.equal(a.hides().length, 0); assert.deepEqual(r.data.publicState.public.map((x) => x.path).sort(), ['/sales-page-11111', '/sales-page-11111-page', '/sales-page-468236', '/sales-page-468236-page']); assert.match(r.remediation, /can be public/);
+});
+test('a new page costs the hiding write and two reads after it, and half a second', async () => {
+  let slept = 0; const a = funnels(); a.deps.rereadOptions = { sleep: async (ms) => { slept += ms; } }; const r = await send(a, MAKES['create-step'].args); assert.equal(r.ok, true, text(r)); assert.deepEqual(a.open(), OLD_PATHS);
+  const at = a.calls.findIndex((q) => q.path === MAKES['create-step'].write); assert.deepEqual(a.calls.slice(at + 1).map((q) => `${q.method} ${q.path.split('?')[0]}`), ['GET /funnels/funnel/fetch/F1', 'GET /funnels/lookup/list', 'PUT /funnels/lookup/multiple', 'GET /funnels/lookup/list', 'GET /funnels/lookup/list']); assert.equal(slept, 500);
+  const reads = async (args, more) => { slept = 0; const b = funnels(more); b.deps.rereadOptions = a.deps.rereadOptions; const s = await send(b, args); assert.equal(s.ok, true, text(s)); return [b.calls.filter(isRows).length, slept]; };
+  assert.deepEqual(await reads({ ...MAKES['create-step'].args, leavePublic: true }), [3, 500], 'before the write, the read of the tool, and one more that is equal, half a second later');
+  assert.deepEqual(await reads(MAKES['clone-step'].args), [4, 500], 'this tool reads no address itself: before the write, one that finds them, and two after the hiding write');
 });
 test('add-variation stops half way: the address that HighLevel made for the copy is hidden', async () => {
   for (const [part, answer] of [['/funnels/funnel/step/', { status: 400 }], ['/funnels/funnel/step/', { lost: true }], ['/funnels/lookup/create', { status: 400 }], ['/funnels/lookup/create', { status: 503 }]]) {

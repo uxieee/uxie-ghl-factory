@@ -61,7 +61,7 @@ function fakeDeps({ docs = [{ _id: 'F1', name: 'TEST-CONF-FUN-SRC' }], taken = [
         if (method === 'PUT' && path === '/funnels/lookup/multiple') { for (const l of body.lookups) Object.assign(db.lookups.find((r) => r._id === l.lookupId), { publishStatus: l.publishStatus, type: l.type }); return j({ ok: true }); }
         if (method === 'POST' && path === '/funnels/funnel/clone-funnel-step/') {
           db.funnel.steps.find((s) => s.id === body.stepIdToImportInto).pages.push('PNEW');
-          db.lookups.push({ _id: 'LI', type: 'page', typeId: 'PNEW', path: '/thanks-page-1' });
+          db.lookups.push({ _id: 'LI', type: 'page', typeId: 'PNEW', path: `${db.funnel.steps.find((s) => s.id === body.stepId).url}-page-700659` });
           return j({ status: 'ok', data: { stepIds: [body.stepIdToImportInto] } }, 201);
         }
         if (method === 'POST' && path === '/funnels/store/create-in-funnel') {
