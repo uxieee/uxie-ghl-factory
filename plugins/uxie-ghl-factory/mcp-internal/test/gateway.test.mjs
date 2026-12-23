@@ -109,27 +109,6 @@ test('AI rail sends both Bearer and token-id together', async () => {
   assert.equal(calls[0].init.headers.referer, 'https://app.gohighlevel.com/');
 });
 
-// HighLevel's screens ask this older service with the token-id alone (contactsApp of 2026-11-29). With both credentials it answered 401 to the delete of a
-// smart list and to update_shares (live 2026-12-23).
-test('below services …/appengine/ the AI rail sends the token-id alone, and nowhere else', async () => {
-  const sent = async (rail, method, path, base, headers) => { const calls = []; const gw = makeGateway({ tokenFile: fixture(), loc: 'L', rail, fetchImpl: stubFetch(calls), sleepImpl: async () => {} }); await gw.call(method, path, method === 'GET' ? undefined : { a: 1 }, { ...(base ? { base } : {}), ...(headers ? { headers } : {}) }); return calls[0].init.headers; };
-  const services = 'https://services.leadconnectorhq.com', backend = 'https://backend.leadconnectorhq.com';
-  for (const method of ['POST', 'GET']) for (const headers of [undefined, { Authorization: 'Bearer other', 'Token-Id': 'other' }]) {
-    const h = await sent('ai', method, '/appengine/smartlist/delete', services, headers);
-    assert.equal(h['token-id'], tokenId); assert.equal('authorization' in h, false); assert.deepEqual([h.channel, h.source, h.version], ['APP', 'WEB_USER', '2021-07-28']);
-  }
-  for (const path of ['/contacts/smartlist/x', '/snapshots-appengine/v2/snapshots', '/appengine', '/x/appengine/y', '/contacts/?next=/appengine/x', '/appengine/../contacts/x']) {
-    const h = await sent('ai', 'POST', path, services); assert.equal(h['token-id'], tokenId, path); assert.equal(h.authorization, `Bearer ${jwt}`, path);
-  }
-  for (const path of ['/appengine/dialogflow/eliza-location-status/L', '/snapshots-appengine/v2/snapshots']) { const h = await sent('jwt', 'POST', path, backend); assert.equal(h.authorization, `Bearer ${jwt}`, path); assert.equal('token-id' in h, false, path); }
-});
-
-test('below /appengine/ a missing or old token-id is still refused before anything is sent', async () => {
-  const old = `eyJhbGciOiJIUzI1NiJ9.${b64({ iss: 'securetoken.google.com/highlevel-backend', exp: Math.floor(Date.now() / 1000) - 10 })}.sig`;
-  for (const token of [null, old]) { const calls = []; const gw = makeGateway({ tokenFile: fixture({ token }), loc: 'L', rail: 'ai', fetchImpl: stubFetch(calls), sleepImpl: async () => {} });
-    await assert.rejects(gw.call('POST', '/appengine/smartlist/delete', { smartlist_id: 'x' }, { base: 'https://services.leadconnectorhq.com' }), (e) => /^TOKEN/.test(e.code)); assert.equal(calls.length, 0); }
-});
-
 test('AI writes use the app origin instead of the workflow-builder iframe', async () => {
   const calls = [];
   const gw = makeGateway({ tokenFile: fixture(), loc: 'L', rail: 'ai', fetchImpl: stubFetch(calls), sleepImpl: async () => {} });

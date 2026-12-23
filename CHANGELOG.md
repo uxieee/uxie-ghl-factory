@@ -45,8 +45,6 @@ in the answer of the tool at the moment when it matters.
   of the list (not yet seen live with several groups).
 - **`create_smart_list` says whose list it is.** It belongs to the signed-in user, and HighLevel's official campaign commands did not find four such lists with the
   public token. So a campaign needs a tag, and the skill for campaigns says so.
-- **`raw_request` signs in below `/appengine/` on the services host as HighLevel's own screens do,** with the token-id alone. With both tokens HighLevel
-  refused the request (401). The delete of a smart list has not been seen working yet.
 - **`check_smart_lists` finds a list without any condition** (bl-1598). HighLevel writes "no filter" as one empty group, and such a list was called right. The advice now
   fits the cause: a list without a condition needs one, a list with the wrong nesting needs the right one.
 - **`replace_text` without `extras.find` is refused**, because HighLevel skips such a step on every run (bl-483).
