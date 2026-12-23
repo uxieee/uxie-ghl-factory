@@ -10,6 +10,7 @@ import { ok, fail, fromHttp, CODES, containsSecrets, explainSecret, scrubSecrets
 import { authStatus, DEFAULT_TOKEN_FILE, readCredentials } from './auth.mjs';
 import { checkLocationBinding } from './location-binding.mjs';
 import { outwardStepsOf, digestOf } from './publish-confirmation.mjs';
+import { MARK_NOTE, hasMark, keepStored, neverStoreTheMark, refuseMark } from './never-store-the-mark.mjs';
 import { refuseRawRequest, refuseEmptyWriteBody, matchCatalogRow, refuseRedactedWrite, restoreRedactedForValidation } from './raw-request-guards.mjs';
 import { sendClassFor, sendClassWithToken, requireSendAck, nonCanonicalPathReason } from './send-class.mjs';
 import { scanPage, judge, judgeVersions, judgeRouting, judgePathCollisions, judgePageRecord, judgeRendered, judgeStyles, normaliseTag } from './site-audit.mjs';
@@ -6973,6 +6974,9 @@ export const TOOLS = [
         if (read.failure) return read.failure;
         args = { ...args, ops: read.ops };
       }
+      // Triggers and new steps, also from a file. A mark in a modifyStep is refused below, where the step has a name.
+      const marked = refuseMark({ ...args, ops: Array.isArray(args.ops) ? args.ops.filter((o) => o?.op !== 'modifyStep') : args.ops });
+      if (marked) return marked;
       // insertAfter {steps} → single-step ops, before any pre-pass (resolver, tags, marketplace, shape check) reads them
       try { if (Array.isArray(args.ops)) args = { ...args, ops: expandInsertSteps(args.ops) }; }
       catch (e) { return fail(CODES.VALIDATION_FAILED, e.message, 'Fix the insertAfter op: one step, or a steps list whose only branching step is the last.'); }
@@ -11836,6 +11840,11 @@ export const TOOLS = [
       }
       const form = current.json?.form ?? {};
       const before = form.formData?.form ?? {};
+      // `fields` and the others are sent whole, so a label that the caller did not touch comes along with its secret hidden.
+      const shown = scrubSecrets(current.json)?.form?.formData?.form ?? {};
+      args = { ...args, ...Object.fromEntries(patch.map((k) => [k, keepStored(args[k], before[k], shown[k])])) };
+      const marked = refuseMark(args);
+      if (marked) return marked;
       const after = { ...before };
       for (const k of patch) after[k] = args[k];
       if (grouped?.address) after.address = grouped.address;
@@ -15748,7 +15757,7 @@ export const TOOLS = [
   ...makeMarketplaceTools({ describe, schema, guard }),
   ...makePaymentsTools({ describe, schema, guard }),
   ...makeConversationTools({ describe, schema, guard }),
-].map((tool) => honestWriteTool(tool, WRITE_RULES, { isRead: isCataloguedRead }));
+].map((tool) => honestWriteTool(neverStoreTheMark(tool), WRITE_RULES, { isRead: isCataloguedRead }));
 
 export function registerTools(server, deps, tools = TOOLS) {
   for (const t of tools) {
@@ -15758,7 +15767,7 @@ export function registerTools(server, deps, tools = TOOLS) {
         const result = validateRegisteredArgs(t, safeArgs)
           ?? checkLocationBinding({ tool: t, args: safeArgs, allowed: deps.state?.allowedLocations ?? null, legacyLocationsEnvSet: deps.state?.legacyLocationsEnv ?? false, endpoints: endpoints() })
           ?? await t.handler(safeArgs, deps);
-        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+        return { content: [{ type: 'text', text: JSON.stringify(result?.ok === true && hasMark(result) ? { ...result, hidden: MARK_NOTE } : result, null, 2) }] };
       });
   }
 }
