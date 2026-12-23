@@ -121204,8 +121204,8 @@ function namedValueAt(text4, name, start, end, inComment) {
   const cell = matchAt(NEXT_CELL, text4, end);
   if (cell && kind !== "session" && looksRandom(cell[1]) && !/^\.|\.$/.test(cell[1])) return cell[1];
   if (!inComment || isSignature) return false;
-  const said4 = matchAt(IN_COMMENT, text4, end);
-  if (said4 && isKey(said4[1].split(/[([{]/)[0])) return said4[1].split(/[([{]/)[0];
+  const said5 = matchAt(IN_COMMENT, text4, end);
+  if (said5 && isKey(said5[1].split(/[([{]/)[0])) return said5[1].split(/[([{]/)[0];
   const [from, to] = inComment;
   inComment.hasLongRun ??= /[\w+/=-]{16}/.test(text4.slice(from, to));
   if (!inComment.hasLongRun) return false;
@@ -121952,12 +121952,12 @@ async function afterUncertainWrite({ write: write2, readBack: options }) {
   if (!isUncertainWrite(write2)) return { answer: null, httpStatus };
   markJudged(write2);
   const result = await readBack(options);
-  const said4 = httpStatus ? `answered ${httpStatus} to the write` : "gave no answer to the write";
+  const said5 = httpStatus ? `answered ${httpStatus} to the write` : "gave no answer to the write";
   return {
     ...result,
     httpStatus,
     writeAnswer: httpStatus ?? "no answer",
-    ...result.answer === "saved" ? { writeNote: `HighLevel ${said4}, but a separate read shows the change. Do not send it again.` } : {}
+    ...result.answer === "saved" ? { writeNote: `HighLevel ${said5}, but a separate read shows the change. Do not send it again.` } : {}
   };
 }
 function readBackWaits({ rereadOptions = {}, sleep } = {}) {
@@ -122346,16 +122346,16 @@ function faultIn(sentence) {
   return { fields: [field2], isEach: Boolean(each), ...type ? { what: "type", want: type } : { what: LISTED.test(rest) ? "listed" : "known" } };
 }
 function sentencesOf(json3) {
-  const said4 = Array.isArray(json3) ? json3 : [json3?.message, json3?.msg, json3?.error].find((v) => typeof v === "string" && v || Array.isArray(v));
-  if (typeof said4 === "string" && /^[[{]/.test(said4)) {
+  const said5 = Array.isArray(json3) ? json3 : [json3?.message, json3?.msg, json3?.error].find((v) => typeof v === "string" && v || Array.isArray(v));
+  if (typeof said5 === "string" && /^[[{]/.test(said5)) {
     let inside = null;
     try {
-      inside = JSON.parse(said4);
+      inside = JSON.parse(said5);
     } catch {
     }
     if (inside) return sentencesOf(inside);
   }
-  return [said4 ?? []].flat().filter((s) => typeof s === "string").flatMap((s) => s.split(new RegExp(`[,;]\\s*(?=(?:property |each value in |${F} (?:should|must|is|can't|cannot)\\b))`)));
+  return [said5 ?? []].flat().filter((s) => typeof s === "string").flatMap((s) => s.split(new RegExp(`[,;]\\s*(?=(?:property |each value in |${F} (?:should|must|is|can't|cannot)\\b))`)));
 }
 var at = (body3, field2) => field2.replace(/\[(\d+)\]/g, ".$1").split(".").reduce((v, key) => v !== null && typeof v === "object" && Object.hasOwn(v, key) ? v[key] : void 0, body3);
 var isEmpty3 = (v) => v === null || v === "" || Array.isArray(v) && !v.length;
@@ -122716,9 +122716,9 @@ function unknownKeysText(found) {
     if (left <= 0) break;
     lines.push(`${say(path, list8.slice(0, left))} Allowed: ${list8[0].allowed.join(", ")}.`);
     for (const f of list8.slice(0, left)) {
-      const said4 = adviceFor(f)?.say;
-      const near2 = said4 || !isPrintable(f.key) ? null : nearKey(f.key, f.allowed);
-      if (said4) advice.add(said4);
+      const said5 = adviceFor(f)?.say;
+      const near2 = said5 || !isPrintable(f.key) ? null : nearKey(f.key, f.allowed);
+      if (said5) advice.add(said5);
       else if (near2) advice.add(`Use \`${near2}\`, not \`${f.key}\`.`);
     }
     left -= list8.length;
@@ -133341,9 +133341,11 @@ var TEXT_MARGINS = ["marginTop", "marginBottom"];
 var HEADINGS = /* @__PURE__ */ new Set(["heading", "sub-heading"]);
 var LAYERS = [["styles", "wrapper"], ["tabletStyles", "tabletWrapper"], ["mobileStyles", "mobileWrapper"]];
 var EDGES = ["Top", "Right", "Bottom", "Left"];
+var LEFT_RIGHT = ["marginLeft", "marginRight"];
+var WIDTHS = ["width", "maxWidth"];
 var an = (meta3) => /^[aeiou]/.test(meta3) ? `an ${meta3}` : `a ${meta3}`;
 var isAuto = (value) => /^auto$/.test(String(cssValue(value) ?? ""));
-var isPercent = (value) => /%$/.test(cssValue(value) ?? "");
+var isPercent = (value) => /%/.test(cssValue(value) ?? "");
 var isWidth = (value) => cssValue(value) !== void 0 && !/^(auto|none|100%)$/.test(cssValue(value));
 var words = (value) => String(cssValue(value) ?? "").match(/(?:[^\s(]+(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?|\([^)]*\))+/g) ?? [];
 var stored = (word) => {
@@ -133361,13 +133363,20 @@ var plus = (a, b) => isZero(b) || isAuto(a) || isAuto(b) ? a : isZero(a) ? b : a
 var OF_THE_BOX = ["alignSelf", "order", "flex", "flexGrow", "flexShrink", "flexBasis"];
 var LOOSE = ["button", "image", "svg", "qr-code"];
 var ALIGNED = ["button", "image", "qr-code"];
+var notMoved = (at4, what) => `${at4} does not move a ${what} that has a maxWidth: name marginLeft / marginRight auto`;
 function placeStyles(meta3, named5, node = {}) {
   const maps = Object.fromEntries(Object.entries(named5).filter(([, map2]) => map2).map(([layer, map2]) => [layer, { ...map2 }]));
   const moved = [];
   const notes = [];
   const placed = /* @__PURE__ */ new Set();
   const widthAt = (own, key) => [named5[own], node[own], named5.styles, node.styles].map((map2) => map2?.[key]).find((x) => x !== void 0);
-  const isPart = (own) => ["width", "maxWidth"].some((key) => isPercent(widthAt(own, key)));
+  const isText = TEXT_KINDS.has(meta3);
+  const isPart = (own) => WIDTHS.some((key) => isPercent(widthAt(own, key)));
+  const isFixed = (own) => isWidth(widthAt(own, "width")) && !isPercent(widthAt(own, "width"));
+  const names4 = (layer, keys) => keys.some((key) => named5[layer]?.[key] !== void 0);
+  const isPlacing = (own, box) => names4(own, [...WIDTHS, "margin", ...LEFT_RIGHT]) || names4(box, ["margin", ...LEFT_RIGHT]);
+  const isAlignedBy = (own, box) => ALIGNED.includes(meta3) && [own, ...meta3 === "button" ? [box] : []].some((layer) => cssValue(named5[layer]?.textAlign) !== void 0) && ![own, box].some((layer) => LEFT_RIGHT.some((side) => isAuto(marginOf(named5[layer], side))));
+  const noWidth = (keys) => `${keys.join(", ")} auto shows nothing: this ${meta3} is as wide as its column; name a width in % too, or a maxWidth`;
   const holderOf = (own) => {
     if (!LOOSE.includes(meta3)) return "element";
     const hasMost = meta3 !== "button" && isWidth(widthAt(own, "maxWidth"));
@@ -133422,7 +133431,7 @@ function placeStyles(meta3, named5, node = {}) {
       else {
         delete maps[own].margin;
         for (const [, side, value] of autos) maps[own][side] = value;
-        if (!["width", "maxWidth"].some((key) => isWidth(widthAt(own, key)))) notes.push(`${autos.map(([, side]) => `${own}.${side}`).join(", ")} auto shows nothing: this ${meta3} is as wide as its column; name a width in % too, or a maxWidth`);
+        if (!WIDTHS.some((key) => isWidth(widthAt(own, key)))) notes.push(noWidth(autos.map(([, side]) => `${own}.${side}`)));
       }
     }
     if (meta3 === "button" && named5[own].textAlign !== void 0 && maps[box]?.textAlign === void 0) {
@@ -133436,18 +133445,35 @@ function placeStyles(meta3, named5, node = {}) {
       }
     }
   }
+  const dropped = [];
   for (const [own, box] of LAYERS) {
-    const sides = ["marginLeft", "marginRight"].filter((side) => isAuto([maps[box], node[box], maps.wrapper, node.wrapper].map((map2) => map2?.[side]).find((x) => x !== void 0)));
-    if (!sides.length || !isPart(own) || !(["width", "maxWidth"].some((key) => named5[own]?.[key] !== void 0) || sides.some((side) => maps[box]?.[side] !== void 0))) continue;
+    const isAligned = isAlignedBy(own, box);
+    if (!isPlacing(own, box) && !isAligned && !(own !== "styles" && isPlacing("styles", "wrapper"))) continue;
+    if (isPart(own) && names4(own, WIDTHS)) placed.add(own);
+    const sides = LEFT_RIGHT.filter((side) => isAuto([maps[box], node[box], maps.wrapper, node.wrapper].map((map2) => marginOf(map2, side)).find((x) => x !== void 0)));
+    if (!sides.length) continue;
+    const how = isPart(own) || !LOOSE.includes(meta3) && !isText && !isFixed(own) ? holderOf(own) : "box";
+    if (how === "box" && !isAligned) {
+      if (names4(own, WIDTHS)) placed.add(own);
+      continue;
+    }
+    const hasMost = isAligned && meta3 !== "button" && isWidth(widthAt(own, "maxWidth"));
+    if (hasMost && meta3 === "image" && isWidth(widthAt(own, "width"))) notes.push(notMoved(`${own}.textAlign`, "picture"));
+    if (hasMost && how === "box") continue;
     placed.add(own);
     maps[box] = { ...maps[box], ...Object.fromEntries(sides.map((side) => [side, { value: 0, unit: "px" }])) };
-    if (holderOf(own) === "element") maps[own] = { ...maps[own], ...Object.fromEntries(sides.map((side) => [side, { value: "auto" }])) };
-    else {
-      const layer = align(own, box, sides);
-      moved.push(...sides.map((side) => ({ from: `${box}.${side}`, to: `${layer}.textAlign` })));
+    if (how === "element") {
+      maps[own] = { ...maps[own], ...Object.fromEntries(sides.map((side) => [side, { value: "auto" }])) };
+      if (sides.some((side) => isAuto(marginOf(named5[box], side))) && !WIDTHS.some((key) => isWidth(widthAt(own, key)))) notes.push(noWidth(sides.map((side) => `${box}.${side}`)));
+      continue;
+    }
+    const layer = isAligned ? meta3 === "button" ? box : own : align(own, box, LEFT_RIGHT.filter((side) => sides.includes(side) || isAuto(marginOf(named5[own], side))));
+    for (const side of sides) {
+      const isOwn = isAuto(marginOf(node[own], side));
+      if (isOwn) dropped.push([own, side]);
+      moved.push({ from: `${isOwn ? own : box}.${side}`, to: `${layer}.textAlign` });
     }
   }
-  const isText = TEXT_KINDS.has(meta3);
   const split2 = {};
   const gone = moved.filter(({ to }) => /\.margin/.test(to)).map(({ from, to }) => [from.split(".")[0], to.split(".")[1]]);
   const carry = (own, box, side) => {
@@ -133458,6 +133484,7 @@ function placeStyles(meta3, named5, node = {}) {
     gone.push([own, side]);
   };
   for (const [own, side] of [...gone]) if (own === "styles") for (const [device, box] of LAYERS.slice(1)) carry(device, box, side);
+  gone.push(...dropped);
   for (const [own, box] of LAYERS) {
     const sides = gone.filter(([layer]) => layer === own).map(([, side]) => side);
     if (!sides.length || node[own]?.margin === void 0) continue;
@@ -133558,7 +133585,7 @@ function silentStyles(node, named5) {
     if ((isText || meta3 === "button") && key === "fontSize") out.push(`${at4} does not size the words of ${an(meta3)}: that is extra.desktopFontSize and extra.mobileFontSize`);
     else if (NO_WORDS.includes(meta3) && OF_TEXT.has(key)) out.push(`${at4} shows nothing on ${an(meta3)}: it has no words`);
     else if (/^object(Fit|Position)$/.test(key)) out.push(`${at4} shows nothing: it does not reach a picture`);
-    else if (meta3 === "image" && key === "textAlign" && isWidth(node[own]?.maxWidth ?? node.styles?.maxWidth) && !isWidth(node[own]?.width ?? node.styles?.width)) out.push(`${at4} does not move a picture that has a maxWidth: name marginLeft / marginRight auto`);
+    else if (["image", "qr-code"].includes(meta3) && key === "textAlign" && isWidth(node[own]?.maxWidth ?? node.styles?.maxWidth) && !(meta3 === "image" && isWidth(node[own]?.width ?? node.styles?.width))) out.push(notMoved(at4, meta3 === "image" ? "picture" : meta3));
     else if (meta3 === "video" && key === "textAlign") out.push(`${at4} does not move a video: name a width and marginLeft / marginRight auto`);
     else if (meta3 === "button" && key === "secondaryColor" && !cssValue(node.extra?.subText)) out.push(`${at4} is the colour of the sub text, and this button has none`);
     else if (meta3 === "button" && key === "iconColor" && own === "styles" && !["iconStart", "iconEnd"].some((icon) => node.extra?.[icon]?.value?.unicode || node.extra?.[icon]?.value?.name)) out.push(`${at4} is the colour of the icon, and this button has none`);
@@ -147940,7 +147967,11 @@ function putRule(level, selector, wanted) {
   const isOurs = (block) => block.body !== null && !block.prelude.startsWith("@") && splitSelectors(block.prelude).some((s) => plain3(s) === selector);
   const ours = level.filter(isOurs);
   const listOf4 = new Map(ours.map((block) => [block, declarationsOf(block.body)]));
-  const now = new Map([...listOf4.values()].flat().map((d) => [d.prop, d.value]));
+  const now = /* @__PURE__ */ new Map();
+  for (const d of [...listOf4.values()].flat()) {
+    for (const prop of [...now.keys()]) if (coversOf(prop).includes(d.prop)) now.delete(prop);
+    now.set(d.prop, d.value);
+  }
   const list8 = wanted.filter((d) => d.value === GONE ? true : plain3(now.get(d.prop) ?? "") !== plain3(d.value));
   if (!list8.length) return level;
   const names4 = new Set(list8.map((d) => d.prop));
@@ -147975,7 +148006,9 @@ function putRule(level, selector, wanted) {
   return at4 === -1 ? [...out, rule2] : [...out.slice(0, at4), rule2, ...out.slice(at4)];
 }
 var splitAll = (group) => new Set(blocks(group.body).filter((b) => b.body !== null).flatMap((b) => splitSelectors(b.prelude)).map(plain3));
-var valueIn = (sheet, selector, prop, query) => (query ? blocks(sheet ?? "").filter((b) => isGroup2(b) && plain3(b.prelude) === plain3(query)).flatMap((b) => blocks(b.body)) : blocks(sheet ?? "")).filter((b) => b.body !== null && splitSelectors(b.prelude).some((s) => plain3(s) === plain3(selector))).flatMap((b) => declarationsOf(b.body)).filter((d) => d.prop === prop).at(-1)?.value;
+var said2 = (sheet, selector, query) => (query ? blocks(sheet ?? "").filter((b) => isGroup2(b) && plain3(b.prelude) === plain3(query)).flatMap((b) => blocks(b.body)) : blocks(sheet ?? "")).filter((b) => b.body !== null && splitSelectors(b.prelude).some((s) => plain3(s) === plain3(selector))).flatMap((b) => declarationsOf(b.body));
+var valueIn = (sheet, selector, prop, query) => said2(sheet, selector, query).filter((d) => d.prop === prop).at(-1)?.value;
+var marginIn = (sheet, selector, side, query) => withSides(said2(sheet, selector, query), [`margin-${side}`]).filter((d) => d.prop === `margin-${side}`).at(-1)?.value.replace(/!\s*important/i, "").trim();
 var onlySome = (css, keep2) => blocks(css).filter((b) => b.body !== null).map((b) => {
   const body3 = isGroup2(b) ? blocks(b.body).filter((r) => r.body !== null).map((r) => ({ ...r, body: write(declarationsOf(r.body).filter((d) => keep2({ selector: r.prelude, prop: d.prop, value: d.value, group: b.prelude }))) })).filter((r) => r.body).map(text).join("") : write(declarationsOf(b.body).filter((d) => keep2({ selector: b.prelude, prop: d.prop, value: d.value, group: "" })));
   return body3 ? `${b.prelude}{${body3}}` : "";
@@ -148057,9 +148090,17 @@ var onBox = (node, key, value, query) => {
   return query ? `${query}{${css}}` : css;
 };
 var offDevices = (sheet, node, own, keys) => keys.flatMap((key) => Object.values(DEVICE).filter(([query, layer]) => cssValue(node[layer]?.[key]) === void 0 && valueIn(sheet, wrapperOf(node), kebab2(key), query) === (cssValue(own?.[key]) ?? "unset")).map(([query]) => onBox(node, key, GONE, query))).join("");
+function withBoxMargins(sheet, node) {
+  if (node.type !== "element" || TEXT_KINDS.has(node.meta)) return node;
+  const at4 = (query) => ["marginLeft", "marginRight"].map((side) => [side, marginIn(sheet, wrapperOf(node), side.slice(6).toLowerCase(), query)]);
+  const AUTO = { value: "auto" };
+  const all = at4().filter(([, value]) => value === "auto");
+  const devices = Object.values(DEVICE).map(([query, layer]) => [layer, Object.fromEntries(at4(query).filter(([side, value]) => value === "auto" || value !== void 0 && all.some(([x]) => x === side)).map(([side, value]) => [side, value === "auto" ? AUTO : node[layer]?.[side] ?? { value: 0, unit: "px" }]))]);
+  return { ...node, wrapper: { ...node.wrapper, ...Object.fromEntries(all.map(([side]) => [side, AUTO])) }, ...Object.fromEntries(devices.filter(([, map2]) => Object.keys(map2).length).map(([layer, map2]) => [layer, { ...node[layer], ...map2 }])) };
+}
 var frameOnBox = (sheet, node, before) => FRAME.some((key) => isStray(sheet, node, before.styles, key));
 var shortOf = (key) => ["padding", "margin"].find((name) => LONG[name].includes(key));
-var WIDTHS = ["width", "maxWidth"];
+var WIDTHS2 = ["width", "maxWidth"];
 var isBorder = (key) => key === "border" || LONG.border.includes(key);
 function widthNote(sheet, node, before, layer, keys) {
   if (TEXT_KINDS.has(node.meta) || node.meta === "qr-code") return [];
@@ -148067,7 +148108,7 @@ function widthNote(sheet, node, before, layer, keys) {
   const was = (key) => cssValue(before.styles?.[key]) ?? "";
   const isPercent2 = (key) => /%$/.test(was(key));
   const isOff2 = (key) => !keys.includes(key) && isStray(sheet, node, before.styles, key) && !(query && (cssValue(node[own]?.[key]) !== void 0 || valueIn(sheet, wrapperOf(node), kebab2(key), query) !== void 0));
-  return WIDTHS.filter((key) => (isPercent2(key) || node.meta === "image" && key === "width" && !query && /px$/.test(was(key))) && isOff2(key)).map((key) => {
+  return WIDTHS2.filter((key) => (isPercent2(key) || node.meta === "image" && key === "width" && !query && /px$/.test(was(key))) && isOff2(key)).map((key) => {
     const where = { tabletStyles: " on a tablet", mobileStyles: " on a phone" }[layer] ?? "";
     const now = cssValue(node[layer]?.[key]) ?? was(key);
     return isPercent2(key) ? `note: the ${key === "width" ? "width" : "maximum width"} is ${now} of the column now${where}; an older version of this tool counted the percentage twice` : `note: the picture is ${now} wide now, as its width says; an older version of this tool took its padding off that`;
@@ -148079,7 +148120,7 @@ function withFamily(sheet, node, styles, keys, isPlaced) {
   const isText = TEXT_KINDS.has(node.meta);
   const short = Object.keys(LONG).filter((name) => LONG[name].some((key) => keys.includes(key)) && name !== "margin" && (isText || name !== "padding"));
   const frame = keys.some(isBorder) ? FRAME : [];
-  return { over, along: [.../* @__PURE__ */ new Set([...frame, ...short, ...isPlaced ? WIDTHS : []])].filter((key) => !over.includes(key) && isOn2(key)) };
+  return { over, along: [.../* @__PURE__ */ new Set([...frame, ...short, ...isPlaced ? WIDTHS2 : []])].filter((key) => !over.includes(key) && isOn2(key)) };
 }
 function strayCss(sheet, node, before, keys, isPlaced = false) {
   const { over, along } = withFamily(sheet, node, before.styles, keys, isPlaced);
@@ -148460,18 +148501,18 @@ var OFF = Object.freeze({ value: null });
 var SECTION_SET = ["sticky", "width", "fullWidthRows", "styles", "visibility", "customClass", "bgImage", "entranceAnimation", ...LAYER_SPEC_KEYS];
 var ELEMENT_SET = ["title", "dynamicText", "extra", "styles", "entranceAnimation", "hoverAnimation", ...LAYER_SPEC_KEYS, "appendCss"];
 var isEmpty5 = (v) => v !== null && typeof v === "object" && Object.keys(v).length === 0;
-var said2 = (v) => {
+var said3 = (v) => {
   if (Array.isArray(v)) {
-    const list8 = v.map(said2).filter((x) => x !== void 0);
+    const list8 = v.map(said3).filter((x) => x !== void 0);
     return list8.length ? list8 : void 0;
   }
   if (v !== null && typeof v === "object") {
-    const rest = Object.entries(v).map(([k, x]) => [k, said2(x)]).filter(([, x]) => x !== void 0);
+    const rest = Object.entries(v).map(([k, x]) => [k, said3(x)]).filter(([, x]) => x !== void 0);
     return rest.length ? Object.fromEntries(rest) : void 0;
   }
   return v === null || v === "" || v === false ? void 0 : v;
 };
-var saysTheSame = (a, b) => JSON.stringify(said2(a)) === JSON.stringify(said2(b));
+var saysTheSame = (a, b) => JSON.stringify(said3(a)) === JSON.stringify(said3(b));
 var NOTE_OLD_RULES = "note: the old rules of this node were not found verbatim (a builder-saved sheet is minified); they stay until the page is next saved in the builder";
 function straySetKeys(o, takes) {
   const stray = Object.keys(o).filter((k) => k !== "op" && k !== "nodeId" && o[k] !== void 0 && !takes.includes(k));
@@ -148552,7 +148593,7 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
           const sid = hit.section.id;
           const old = nodeLayerCss({ ...was, id: sid });
           const sheet = hit.section.general?.sectionStyles ?? "";
-          const isGone2 = Object.entries(styling.replace).some(([k, map2]) => Object.keys(said2(was[k]) ?? {}).some((p2) => !(p2 in map2)));
+          const isGone2 = Object.entries(styling.replace).some(([k, map2]) => Object.keys(said3(was[k]) ?? {}).some((p2) => !(p2 in map2)));
           if (old && isGone2 && !sheet.includes(old)) changed3.push(NOTE_OLD_RULES);
           let css = `${old ? sheet.split(old).join("") : sheet}${nodeLayerCss({ ...meta3, id: sid })}`;
           if (o.entranceAnimation || isOff2) css = stripAnimationCss(css, sid) + entranceCss(sid, meta3.class);
@@ -148664,7 +148705,7 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
         const isElement = type === "element";
         const sheetNow = () => hit.section.general?.sectionStyles ?? "";
         const named5 = layers;
-        const placed = isElement ? placeStyles(meta3, named5, beforeNode) : { maps: named5, moved: [], notes: [], split: {}, placed: /* @__PURE__ */ new Set() };
+        const placed = isElement ? placeStyles(meta3, named5, withBoxMargins(sheetNow(), beforeNode)) : { maps: named5, moved: [], notes: [], split: {}, placed: /* @__PURE__ */ new Set() };
         layers = placed.maps;
         const onBox2 = isElement && frameOnBox(sheetNow(), hit.node, beforeNode);
         const frame = placeBorder(meta3 ?? type, beforeNode.class, named5, { ...beforeNode.styles, ...named5.styles }, onBox2);
@@ -148969,7 +149010,7 @@ function verifyEdits(stored2, report) {
           if (!sameValue(hit?.node?.[key]?.[k2], v)) wrong.push(`${key}.${k2}`);
         }
       }
-      for (const key of r.whole ?? []) for (const k2 of Object.keys(said2(hit?.node?.[key]) ?? {})) if (!(k2 in r.expect[key])) wrong.push(`${key}.${k2}`);
+      for (const key of r.whole ?? []) for (const k2 of Object.keys(said3(hit?.node?.[key]) ?? {})) if (!(k2 in r.expect[key])) wrong.push(`${key}.${k2}`);
       if (typeof r.expect?.title === "string" && hit?.node?.title !== r.expect.title) wrong.push("title");
       const expects = Object.values(r.expect ?? {}).some((v) => v && typeof v === "object" ? Object.keys(v).length > 0 : v !== void 0) || (r.changed ?? []).length > 0;
       out.push({ nodeId: r.nodeId, present: !!hit, applied: !!hit && expects && wrong.length === 0, ...wrong.length ? { notApplied: wrong } : {} });
@@ -149498,7 +149539,7 @@ function aboutBots({ account, workflowId, triggers, bots = null, wasOpen = false
     if (linked) return `No trigger names a bot, but the bot "${linked[1].name ?? "no name"}" (${linked[0]}) is linked to this flow already, so do not make a second one. It is ${isOnOrOff(linked[1])}, and it brings nobody in before a trigger names it: ${nameIt(triggers.filter((t) => t?.type === "conv_ai_trigger"), linked[0])}.${alone()}`;
     return `No trigger names a bot, so no bot brings people into this flow yet. Make ${own}, and keep it off until it may answer.${alone()}`;
   }
-  const said4 = ids3.map((id) => {
+  const said5 = ids3.map((id) => {
     const bot = bots?.[id], named5 = `"${bot?.name ?? "no name"}" (${id})`, entries = triggers.filter((t) => botIdsIn([t]).includes(id));
     const another = `make ${own}, then name it in the trigger: ${nameIt(entries, "<the id of the new bot>")}`;
     if (!bot) {
@@ -149513,7 +149554,7 @@ function aboutBots({ account, workflowId, triggers, bots = null, wasOpen = false
     if (bot.flow === workflowId && toStop) return `${live2} with this flow: people write to it now. Ask the user first, because people who write to it get no reply any more after any of these calls. After a yes: ${close ? `close this flow with ${close}. Or ` : ""}switch the whole bot off, on every channel, with ${off}. Or take it off one channel: set_agent_deployment with enabled:false.`;
     return bot.flow === workflowId ? `${live2} with this flow: people write to it. Leave it as it is, and ask the user before anything else.` : `${live2}, and it works ${bot.flow ? `with the flow ${bot.flow}` : "without this flow"}: people write to it. Leave it as it is. This flow needs a bot of its own before people may enter it: ${another}.`;
   }).join(" ");
-  return `${said4}${ids3.some((id) => mayBeOpen(bots?.[id], workflowId, wasOpen)) ? "" : alone()}`;
+  return `${said5}${ids3.some((id) => mayBeOpen(bots?.[id], workflowId, wasOpen)) ? "" : alone()}`;
 }
 var copyElsewhere = (triggers) => `${BOT_FLOW_RULE} ${!triggers ? "It is not known if the copy names a bot." : botIdsIn(triggers).length ? "The copy names a bot of the source account." : "The copy names no bot."} Make one in the target account before people can enter.`;
 function seenTriggers(triggers) {
@@ -151727,8 +151768,8 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
   const movedHere = ({ method, path }, json3) => {
     const { parts, at: at4 } = objectsOf(method, path), id = parts[at4.at(-1)];
     if (method !== "GET" || MANY_ACCOUNTS.test(String(path)) || at4.at(-1) !== parts.length - 1 || NO_OBJECT.test(parts.at(-2)) || !isTheirs(id)) return;
-    const itself = speakersIn(json3).filter((o) => [o.id, o._id].some((x) => String(x) === id)), said4 = itself.length ? itself.map(accountsOf) : [provenBy(json3)];
-    if (said4.every((accounts) => accounts.length && accounts.every((x) => mine().has(x)))) seenBy(state2).delete(id);
+    const itself = speakersIn(json3).filter((o) => [o.id, o._id].some((x) => String(x) === id)), said5 = itself.length ? itself.map(accountsOf) : [provenBy(json3)];
+    if (said5.every((accounts) => accounts.length && accounts.every((x) => mine().has(x)))) seenBy(state2).delete(id);
     else stop(refusal2("this object belongs to another account, as an earlier answer said, and its own GET does not say whose it is now", `Nothing is shown, and this request changed nothing.${ofServer(id)} If the object has moved to this account, ask for a list of this account whose rows name the account: when the object is in it, the same call goes through.`));
   };
   const lookAt = (json3, path, verb, wrote2 = false) => {
@@ -151750,7 +151791,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const known = (id) => seen.has(id) || allowed.has(id) || at4.some((i2) => parts[i2] === id);
     const inPath = at4.find((i2) => isTheirs(parts[i2]));
     if (inPath !== void 0) return isOf(parts[inPath], `the path of this ${method} request`, wire.slice(0, inPath + 1).join("/"));
-    const open2 = new Set(at4.filter((i2) => !seen.has(parts[i2]) && !(i2 > at4[0] && /^\d{1,3}$/.test(parts[i2])))), said4 = /* @__PURE__ */ new Map(), last = at4.at(-1);
+    const open2 = new Set(at4.filter((i2) => !seen.has(parts[i2]) && !(i2 > at4[0] && /^\d{1,3}$/.test(parts[i2])))), said5 = /* @__PURE__ */ new Map(), last = at4.at(-1);
     const named6 = (deep) => [...objectsNamed(fields2, true), ...objectsNamed(content, deep)];
     const stored2 = ({ at: place, id }) => object3 && readsOf(object3).some((o) => place.length ? [place, ...place.length > 2 ? [place.slice(1)] : []].some((p2) => wordsIn(standsAt(o, p2)).includes(id)) : Object.hasOwn(o, id));
     const isPart = ({ at: place, id }) => {
@@ -151762,10 +151803,10 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     let shown = false;
     for (const get3 of gets) {
       const i2 = at4.findLast((x) => x < get3.split("/").length);
-      if (said4.get(i2)?.how === "foreign" || !(open2.has(i2) || i2 === last && !shown && object3 && (holdsPlace(body3, theirs()) || unknown2().length || alien()))) continue;
-      const asked = query ? `${get3}?${query}` : get3, note = (how) => said4.set(i2, { get: get3, how });
+      if (said5.get(i2)?.how === "foreign" || !(open2.has(i2) || i2 === last && !shown && object3 && (holdsPlace(body3, theirs()) || unknown2().length || alien()))) continue;
+      const asked = query ? `${get3}?${query}` : get3, note = (how) => said5.set(i2, { get: get3, how });
       let answer;
-      if (!said4.has(i2)) note("failed");
+      if (!said5.has(i2)) note("failed");
       try {
         answer = await target.call("GET", asked, void 0, options);
       } catch {
@@ -151790,7 +151831,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (theirsNamed) return isOf(theirsNamed.id, `"${nameOf3(theirsNamed.at) || "a value"}" in this ${method} request`);
     const names4 = unknown2();
     if (!open2.size && !names4.length || args.ownerUnknown === "checked") return null;
-    const i = Math.max(...open2), read = said4.get(i), word = /^[A-Za-z][A-Za-z_-]{0,39}$/.test(parts[i - 1] ?? "") && !isObjectId(parts[i - 1]) ? parts[i - 1] : "";
+    const i = Math.max(...open2), read = said5.get(i), word = /^[A-Za-z][A-Za-z_-]{0,39}$/.test(parts[i - 1] ?? "") && !isObjectId(parts[i - 1]) ? parts[i - 1] : "";
     const lists = i > at4[0] && at4.every((x) => x === i || !open2.has(x)) && rowOf2("GET", wire.slice(0, i).join("/")) ? `Ask GET ${wire.slice(0, i).join("/")} first: it stands below an object that is known as ours now, so the server remembers its rows, and the same call goes through. ` : "";
     const list8 = [...new Set(names4.map((x) => nameOf3(x.at) ? `"${nameOf3(x.at)}"` : "a value"))].slice(0, 5).join(", ");
     return fail(
@@ -154606,12 +154647,13 @@ function readBlock(meta3, css) {
 }
 var BORDERS = ["noBorder", "borderFull", "borderTop", "borderBottom", "borderTopBottom"];
 var PLAIN = /^$|none$|^radius0$|^btn-[vh]p$|^custom$/;
+var NOT_TAKEN = ` is not taken over: a build follows only class.borders (${BORDERS.slice(0, 2).join(", ")}); name it in styles, or as an animation`;
 function copiedClass(given) {
   const all = Object.entries(given ?? {}).map(([key, x]) => [key, x && typeof x === "object" ? x.value : x]);
   const borders = all.find(([key]) => key === "borders")?.[1];
   const isKnown = BORDERS.includes(borders);
   const left = all.filter(([key, x]) => typeof x === "string" && !PLAIN.test(x) && !(key === "borders" && isKnown) && !/^(animation|hover(?!Animation))/.test(key));
-  return { ...isKnown ? { borders } : {}, notes: left.length ? [`${left.map(([key, x]) => `class.${key} (${x})`).join(", ")} is not taken over: a build follows only class.borders (${BORDERS.slice(0, 2).join(", ")}); name it in styles, or as an animation`] : [] };
+  return { ...isKnown ? { borders } : {}, notes: left.length ? [`${left.map(([key, x]) => `class.${key} (${x})`).join(", ")}${NOT_TAKEN}`] : [] };
 }
 function withoutBlock(e2, named5) {
   const notes = [];
@@ -154631,6 +154673,11 @@ function leafLook(spec, isPorted) {
   const given = Object.fromEntries(LAYERS2.filter((layer) => e2[layer]).map((layer) => [layer, layer === "styles" ? e2.styles : storedMap(e2[layer])]));
   const { named: named5, notes: against } = isPorted ? { named: given, notes: [] } : withoutBlock(e2, given);
   const base = e2.css ? nodeStylesFromCss(e2.meta, e2.css) : {};
+  const none2 = base.borderColor && [["border", /^(0\D*|none|hidden)(\s|$)/], ["borderStyle", /^(none|hidden)$/], ["borderWidth", /^0\D*$/]].find(([key, is]) => is.test(cssValue(named5.styles?.[key]) ?? ""))?.[0];
+  if (none2) {
+    for (const key of FRAME) delete base[key];
+    against.push(`css.borderColor shows nothing: styles.${none2} of this element takes the border away`);
+  }
   const { maps, moved, notes } = isPorted ? { maps: named5, moved: [], notes: [] } : placeStyles(e2.meta, named5, { styles: base, extra: { text: { value: e2.html ?? cssValue(e2.extra?.text) } } });
   return {
     maps: { ...maps, styles: { ...base, ...maps.styles } },
@@ -154654,11 +154701,19 @@ function leafLook(spec, isPorted) {
   };
 }
 var MOST4 = 10;
+function lostClasses(notes) {
+  if (notes.length < 2) return notes;
+  const count3 = /* @__PURE__ */ new Map();
+  for (const note of notes) for (const name of note.slice(note.indexOf(": ") + 2, -NOT_TAKEN.length).split(/, (?=class\.)/)) count3.set(name, (count3.get(name) ?? 0) + 1);
+  const all = [...count3].sort((a, b) => b[1] - a[1]);
+  return [`${notes.length} elements: ${all.slice(0, 5).map(([name, n]) => `${name} on ${n}`).join(", ")}${all.length > 5 ? ` and ${all.length - 5} more` : ""}${NOT_TAKEN}`];
+}
 function styleNotesOf(notes) {
-  const list8 = notes.filter((note) => note !== FRAMED);
-  const n = notes.length - list8.length;
+  const isLost = (note) => note !== FRAMED && note.endsWith(NOT_TAKEN);
+  const list8 = notes.filter((note) => note !== FRAMED && !isLost(note));
+  const n = notes.filter((note) => note === FRAMED).length;
   if (!notes.length) return {};
-  return { styleNotes: [...n ? [`${n} element${n > 1 ? "s get" : " gets"} a frame, because the call names a border. Is this a copy? If its source has class.borders noBorder, send class along, or leave the border keys out`] : [], ...list8.slice(0, MOST4), ...list8.length > MOST4 ? [`and ${list8.length - MOST4} more`] : []] };
+  return { styleNotes: [...n ? [`${n} element${n > 1 ? "s get" : " gets"} a frame, because the call names a border. Is this a copy? If its source has class.borders noBorder, send class along, or leave the border keys out`] : [], ...lostClasses(notes.filter(isLost)), ...list8.slice(0, MOST4), ...list8.length > MOST4 ? [`and ${list8.length - MOST4} more`] : []] };
 }
 
 // core/compose-keep.mjs
@@ -229430,19 +229485,19 @@ function valueFault(c) {
   return { bad, known, set: right.includes(null) ? null : Array.isArray(c.conditionValue) ? right : right[0] };
 }
 function correctValues(steps) {
-  const said4 = [];
+  const said5 = [];
   for (const step of steps) {
     const fix = (c) => {
       const fault = valueFault(c);
       if (!fault || fault.set === null) return c;
-      said4.push(`'${step.name ?? step.id}': ${c.conditionSubType} ${JSON.stringify(c.conditionValue)} is written as ${JSON.stringify(fault.set)}, the value that HighLevel stores.`);
+      said5.push(`'${step.name ?? step.id}': ${c.conditionSubType} ${JSON.stringify(c.conditionValue)} is written as ${JSON.stringify(fault.set)}, the value that HighLevel stores.`);
       return { ...c, conditionValue: fault.set };
     };
-    const before = said4.length;
+    const before = said5.length;
     const branches = (step.attributes?.branches ?? []).map?.((b) => Array.isArray(b?.segments) ? { ...b, segments: b.segments.map((s) => Array.isArray(s?.conditions) ? { ...s, conditions: s.conditions.map(fix) } : s) } : b);
-    if (said4.length > before) step.attributes = { ...step.attributes, branches };
+    if (said5.length > before) step.attributes = { ...step.attributes, branches };
   }
-  return said4;
+  return said5;
 }
 
 // ../skills/create-ghl-workflow/engine/condition-check.mjs
@@ -229488,8 +229543,8 @@ function makeReach(templates) {
   };
 }
 var keyOfCustomValue = (v) => /custom_values\.([^\s{}]+)/.exec(v?.fieldKey ?? "")?.[1] ?? null;
-function customValueFix(said4, customValues) {
-  const text4 = String(said4 ?? "").trim();
+function customValueFix(said5, customValues) {
+  const text4 = String(said5 ?? "").trim();
   const inside = text4.replace(/^\{\{\s*|\s*\}\}$/g, "");
   if (/^(?:loopItem\b|loopCounter$)/.test(inside)) return { fix: `write conditionSubType: "{{${inside}}}"`, set: { conditionSubType: `{{${inside}}}` } };
   const bare4 = inside.replace(/^custom_values\./, "");
@@ -229682,21 +229737,21 @@ function howToRepair(after, before, F2) {
   const rowAt = (f) => branchesOf(step.get(f.stepId))[f.at[0]];
   const inNewBranch = (f) => storedStep.has(f.stepId) && !branchesOf(storedStep.get(f.stepId)).some((b) => b?.id === rowAt(f)?.id);
   const corrected = (f) => ({ ...asAuthored(list2(list2(rowAt(f)?.segments)[f.at[1]]?.conditions)[f.at[2]]), ...f.set });
-  const said4 = [];
+  const said5 = [];
   const ops = conditionRepairOps(after, F2.filter((f) => storedStep.has(f.stepId)), { before });
-  if (ops.length) said4.push(`Send the same edit again with ${ops.length === 1 ? "this op" : "these ops"} as the last (each changes only the conditions of its own step):`, ...ops.map((op) => `  ${JSON.stringify(op)}`));
+  if (ops.length) said5.push(`Send the same edit again with ${ops.length === 1 ? "this op" : "these ops"} as the last (each changes only the conditions of its own step):`, ...ops.map((op) => `  ${JSON.stringify(op)}`));
   const added = new Map(F2.filter(inNewBranch).map((f) => [rowAt(f).id, f]));
   for (const [id, f] of added) {
     const row = rowAt(f);
     const conditions = list2(row.segments).flatMap((s, si) => list2(s?.conditions).map((c, ci) => Object.assign(asAuthored(c), ...F2.filter((x) => rowAt(x)?.id === id && x.at[1] === si && x.at[2] === ci).map((x) => x.set))));
-    said4.push(`Branch '${row.name}' of '${f.stepName ?? f.stepId}' is new in this edit. Write the op that adds it like this:`, `  ${JSON.stringify({ op: "addBranch", containerId: f.stepId, name: row.name, conditions })}`);
+    said5.push(`Branch '${row.name}' of '${f.stepName ?? f.stepId}' is new in this edit. Write the op that adds it like this:`, `  ${JSON.stringify({ op: "addBranch", containerId: f.stepId, name: row.name, conditions })}`);
   }
   for (const f of F2.filter((x) => !storedStep.has(x.stepId))) {
-    said4.push(`'${f.stepName ?? f.stepId}' is new in this edit. In the op that adds it, write condition ${f.at[2] + 1} of branch '${f.branch}' like this:`, `  ${JSON.stringify(corrected(f))}`);
+    said5.push(`'${f.stepName ?? f.stepId}' is new in this edit. In the op that adds it, write condition ${f.at[2] + 1} of branch '${f.branch}' like this:`, `  ${JSON.stringify(corrected(f))}`);
   }
-  const hole = holeIn(said4);
-  if (hole) said4.push(`Fill in every <\u2026> first (${hole}): more than one answer is possible, and the list above says which.`);
-  return said4.join("\n");
+  const hole = holeIn(said5);
+  if (hole) said5.push(`Fill in every <\u2026> first (${hole}): more than one answer is possible, and the list above says which.`);
+  return said5.join("\n");
 }
 function enforceEditConditions(after, before, ctx) {
   if (ctx?.skipConditionCheck === true) return [];
@@ -239314,7 +239369,7 @@ function meant2(rows3, query) {
 }
 var isPublished = (r) => about(r).status === "published";
 var about = ({ row }) => row?.about ?? { status: row?.status, folderId: row?.parentId, changed: row?.updatedAt };
-function said3(r, lists) {
+function said4(r, lists) {
   const { status, folderId, folderName, changed: changed2 } = about(r);
   const day = /^\d{4}-\d\d-\d\d/.exec(text2(changed2))?.[0];
   const folder = folderName ?? (folderId ? (lists.workflowFolders ?? []).find((f) => f.id === folderId)?.name ?? folderId : void 0);
@@ -239354,11 +239409,11 @@ function lookUp(kind, query, lists, how = {}) {
   }
   const hits = meant2(rows3, query);
   if (hits.length === 1) return { id: hits[0].id };
-  if (hits.length) return { among: [...hits].sort((a, b) => isPublished(b) - isPublished(a)).map((r) => said3(r, lists)), ...hits.some(isPublished) && !hits.every(isPublished) ? { isPublishedFirst: true } : {} };
+  if (hits.length) return { among: [...hits].sort((a, b) => isPublished(b) - isPublished(a)).map((r) => said4(r, lists)), ...hits.some(isPublished) && !hits.every(isPublished) ? { isPublishedFirst: true } : {} };
   if (!rows3.length) return {};
   const what = text2(how.pipeline) ? { what: "pipeline" } : {}, isLong = rows3.length > MOST5 || kind === "contactField";
   const shown = isLong ? nearest(rows3, query) : rows3.map((r) => ({ r, name: r.names.find(text2) })), isTwin = ({ name }) => shown.filter((x) => low(x.name) === low(name)).length > 1;
-  const lines = shown.map((x) => `"${text2(x.name)}" = ${isTwin(x) ? said3(x.r, lists) : `${x.r.label}${x.r.of && !text2(how.pipeline) ? ` (pipeline "${text2(x.r.of.name)}")` : ""}`}`);
+  const lines = shown.map((x) => `"${text2(x.name)}" = ${isTwin(x) ? said4(x.r, lists) : `${x.r.label}${x.r.of && !text2(how.pipeline) ? ` (pipeline "${text2(x.r.of.name)}")` : ""}`}`);
   return isLong ? { near: lines, total: rows3.length, kinds: PLURAL[kind] ?? "things", ...what } : { known: lines, ...what };
 }
 var choicesOf = ({ among, known, near: near2, total, kinds, what, isPublishedFirst }) => among ? ` (${among.length} have ${what ? `the name of the ${what}` : "this name"}${isPublishedFirst ? ", published ones first" : ""}: ${among.join("; ")}; write one of these${isPublishedFirst || what ? " ids" : ""})` : known ? ` (the ${what ?? "account"} has: ${known.join("; ")})` : total ? ` (none of the ${total} ${kinds} in the ${what ?? "account"} has this name; ${near2.length ? `the nearest: ${near2.join("; ")}` : "no name comes near"})` : "";
@@ -241943,17 +241998,17 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
   });
   const marketplace = usesMarketplace ? buildMarketplaceIndex(await fetchMarketplace(call3, loc2, ir)) : buildMarketplaceIndex({ assets: null, modules: { actions: [], triggers: [] } });
   report.marketplaceRead = usesMarketplace ? marketplace.readFailed : null;
-  const unresolved = onceEach(resolveIR(ir, buildResolvers(lists.rows())).unresolved), said4 = sayEach(unresolved, (u, choices) => `${u.name}${choices}`);
+  const unresolved = onceEach(resolveIR(ir, buildResolvers(lists.rows())).unresolved), said5 = sayEach(unresolved, (u, choices) => `${u.name}${choices}`);
   report.unresolved = unresolved;
   const countLists = () => {
     report.resolvedFrom = Object.fromEntries([...lists.read].map(([name, rows3]) => [name, rows3.length]));
   };
   countLists();
   if (opts.__dryUnresolvedNotIgnored && unresolved.length) {
-    for (const [i, u] of unresolved.entries()) checkErrors.push({ code: "DEPENDENCY_UNRESOLVED", path: u.where ?? null, stage: "dependency_resolution", context: said4[i] });
+    for (const [i, u] of unresolved.entries()) checkErrors.push({ code: "DEPENDENCY_UNRESOLVED", path: u.where ?? null, stage: "dependency_resolution", context: said5[i] });
   }
   if (unresolved.length && !opts.ignoreUnresolved) {
-    for (const [i, u] of unresolved.entries()) checkErrors.push({ code: "DEPENDENCY_UNRESOLVED", path: u.where ?? null, stage: "dependency_resolution", context: said4[i] });
+    for (const [i, u] of unresolved.entries()) checkErrors.push({ code: "DEPENDENCY_UNRESOLVED", path: u.where ?? null, stage: "dependency_resolution", context: said5[i] });
     report.failurePhase = "dependency_resolution";
     const blind = lists.unreadable;
     report.aborted = `Missing account dependencies: ${sayEach(unresolved, (u, choices) => `${u.name} (${u.where})${choices}`).join("; ")}.` + unreadNote(blind);
@@ -253882,9 +253937,9 @@ async function setConvaiOutbound(args, deps) {
     } catch (error51) {
       armState = { armedAfter: null, arms: null, readBackError: `the read-back could not be called (${error51?.message ?? "transport"})` };
     }
-    const said4 = armState.armedAfter === true ? " After the calls that landed the agent IS ARMED (data.partialProgress.arms): it can start conversations on its own \u2014 switch it off (activate:false / the trigger enabled:false) if that is not wanted." : armState.armedAfter === null ? " Whether the agent is left armed is NOT KNOWN (data.partialProgress.armedAfter null): read it before anything else." : " The read-back shows the agent is not armed.";
+    const said5 = armState.armedAfter === true ? " After the calls that landed the agent IS ARMED (data.partialProgress.arms): it can start conversations on its own \u2014 switch it off (activate:false / the trigger enabled:false) if that is not wanted." : armState.armedAfter === null ? " Whether the agent is left armed is NOT KNOWN (data.partialProgress.armedAfter null): read it before anything else." : " The read-back shows the agent is not armed.";
     return withFailureData2(
-      { ...failure2, remediation: `${failure2.remediation ?? ""}${said4}`.trim() },
+      { ...failure2, remediation: `${failure2.remediation ?? ""}${said5}`.trim() },
       { preview: preview2, partialProgress: { ...partial2, ...armState } }
     );
   };
@@ -258940,12 +258995,12 @@ var TOOLS2 = [
           ...response === void 0 ? {} : { response: response ?? null }
         } };
       };
-      const said4 = (rows3) => rows3.map((w) => `"${w.name ?? "name not read"}" (${w.workflowId}): ${w.proven}${w.proven === "not known" && w.status ? `, it reads ${w.status}` : ""}`).join("; ");
+      const said5 = (rows3) => rows3.map((w) => `"${w.name ?? "name not read"}" (${w.workflowId}): ${w.proven}${w.proven === "not known" && w.status ? `, it reads ${w.status}` : ""}`).join("; ");
       const next = () => ({ tool: "list_workflows", args: { locationId: args.locationId, ids: notStopped().map((w) => w.workflowId) } });
       const notProven = (response, extra = {}) => {
         const { live: live2, open: open2, data: data3 } = report(response);
         const counts = `${data3.stoodDown.length} of ${data3.workflows.length + kept.length} are proven stopped.`;
-        const told = live2.length ? fail(CODES.VERIFY_FAILED, `${live2.length} of ${data3.workflows.length} are STILL PUBLISHED after the write. ${counts} ${said4(open2)}.`, `These are live and enrolling. Read: ${readCall(next())}. Then stand them down again, or in the UI now.`) : open2.every((w) => w.proven === "no workflow with this id") ? fail(CODES.VERIFY_UNCLEAR, `Not every id is a workflow of this location, so nothing says that the workflow you mean is stopped. ${counts} ${said4(open2)}.`, `Find the right id: ${readCall({ tool: "list_workflows", args: { locationId: args.locationId, status: "published" } })}. Then call again with it.`) : fail(CODES.VERIFY_UNCLEAR, `It is not proven that every workflow is stopped. ${counts} ${said4(open2)}.`, `They can still send messages. Read first: ${readCall(next())}. Do not send the write again before it, and do not tell the user that they are stopped.`);
+        const told = live2.length ? fail(CODES.VERIFY_FAILED, `${live2.length} of ${data3.workflows.length} are STILL PUBLISHED after the write. ${counts} ${said5(open2)}.`, `These are live and enrolling. Read: ${readCall(next())}. Then stand them down again, or in the UI now.`) : open2.every((w) => w.proven === "no workflow with this id") ? fail(CODES.VERIFY_UNCLEAR, `Not every id is a workflow of this location, so nothing says that the workflow you mean is stopped. ${counts} ${said5(open2)}.`, `Find the right id: ${readCall({ tool: "list_workflows", args: { locationId: args.locationId, status: "published" } })}. Then call again with it.`) : fail(CODES.VERIFY_UNCLEAR, `It is not proven that every workflow is stopped. ${counts} ${said5(open2)}.`, `They can still send messages. Read first: ${readCall(next())}. Do not send the write again before it, and do not tell the user that they are stopped.`);
         const failure2 = kept.length ? { ...told, detail: `${told.detail} ${keptSaid}`, remediation: `${told.remediation} ${keptWay}` } : told;
         return withFailureData2(failure2, { ...data3, answer: live2.length ? "not-saved" : "unclear", ...live2.length ? {} : { nextRead: next() }, ...extra });
       };

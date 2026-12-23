@@ -37,12 +37,13 @@ function readBlock(meta, css) {
 const BORDERS = ['noBorder', 'borderFull', 'borderTop', 'borderBottom', 'borderTopBottom'];
 // What the class of an element says when it says nothing.
 const PLAIN = /^$|none$|^radius0$|^btn-[vh]p$|^custom$/;
+const NOT_TAKEN = ` is not taken over: a build follows only class.borders (${BORDERS.slice(0, 2).join(', ')}); name it in styles, or as an animation`;
 /** The `class` of a copied element: { borders } for the new one, and a sentence for a class that a build does not take over. */
 export function copiedClass(given) {
   const all = Object.entries(given ?? {}).map(([key, x]) => [key, x && typeof x === 'object' ? x.value : x]); const borders = all.find(([key]) => key === 'borders')?.[1]; const isKnown = BORDERS.includes(borders);
   // The numbers of an animation mean nothing without it.
   const left = all.filter(([key, x]) => typeof x === 'string' && !PLAIN.test(x) && !(key === 'borders' && isKnown) && !/^(animation|hover(?!Animation))/.test(key));
-  return { ...(isKnown ? { borders } : {}), notes: left.length ? [`${left.map(([key, x]) => `class.${key} (${x})`).join(', ')} is not taken over: a build follows only class.borders (${BORDERS.slice(0, 2).join(', ')}); name it in styles, or as an animation`] : [] };
+  return { ...(isKnown ? { borders } : {}), notes: left.length ? [`${left.map(([key, x]) => `class.${key} (${x})`).join(', ')}${NOT_TAKEN}`] : [] };
 }
 
 /** A property that the block names itself keeps the value of the block. What only `styles` or `wrapper` names, and each value for a phone or a tablet, stands over it. */
@@ -67,6 +68,9 @@ export function leafLook(spec, isPorted) {
   const given = Object.fromEntries(LAYERS.filter((layer) => e[layer]).map((layer) => [layer, layer === 'styles' ? e.styles : storedMap(e[layer])]));
   const { named, notes: against } = isPorted ? { named: given, notes: [] } : withoutBlock(e, given);
   const base = e.css ? nodeStylesFromCss(e.meta, e.css) : {};
+  // The block draws a frame of its own colour. A style that says "none" takes it away.
+  const none = base.borderColor && [['border', /^(0\D*|none|hidden)(\s|$)/], ['borderStyle', /^(none|hidden)$/], ['borderWidth', /^0\D*$/]].find(([key, is]) => is.test(cssValue(named.styles?.[key]) ?? ''))?.[0];
+  if (none) { for (const key of FRAME) delete base[key]; against.push(`css.borderColor shows nothing: styles.${none} of this element takes the border away`); }
   const { maps, moved, notes } = isPorted ? { maps: named, moved: [], notes: [] } : placeStyles(e.meta, named, { styles: base, extra: { text: { value: e.html ?? cssValue(e.extra?.text) } } });
   return {
     maps: { ...maps, styles: { ...base, ...maps.styles } }, css: e.css, cls: borders ? { borders: { value: borders } } : {},
@@ -86,8 +90,13 @@ export function leafLook(spec, isPorted) {
 }
 
 const MOST = 10;
-/** For an answer: the values that visitors do not see, or nothing. A frame that a copy did not have in its source comes first, and always. */
+/** The classes that a copy loses, as one sentence for all its elements: a picture that was round is square now, and that must not stand behind "and 20 more". */
+function lostClasses(notes) {
+  if (notes.length < 2) return notes; const count = new Map(); for (const note of notes) for (const name of note.slice(note.indexOf(': ') + 2, -NOT_TAKEN.length).split(/, (?=class\.)/)) count.set(name, (count.get(name) ?? 0) + 1);
+  const all = [...count].sort((a, b) => b[1] - a[1]); return [`${notes.length} elements: ${all.slice(0, 5).map(([name, n]) => `${name} on ${n}`).join(', ')}${all.length > 5 ? ` and ${all.length - 5} more` : ''}${NOT_TAKEN}`];
+}
+/** For an answer: the values that visitors do not see, or nothing. A frame that a copy did not have in its source comes first, then the classes that it loses, and both always. */
 export function styleNotesOf(notes) {
-  const list = notes.filter((note) => note !== FRAMED); const n = notes.length - list.length; if (!notes.length) return {};
-  return { styleNotes: [...(n ? [`${n} element${n > 1 ? 's get' : ' gets'} a frame, because the call names a border. Is this a copy? If its source has class.borders noBorder, send class along, or leave the border keys out`] : []), ...list.slice(0, MOST), ...(list.length > MOST ? [`and ${list.length - MOST} more`] : [])] };
+  const isLost = (note) => note !== FRAMED && note.endsWith(NOT_TAKEN); const list = notes.filter((note) => note !== FRAMED && !isLost(note)); const n = notes.filter((note) => note === FRAMED).length; if (!notes.length) return {};
+  return { styleNotes: [...(n ? [`${n} element${n > 1 ? 's get' : ' gets'} a frame, because the call names a border. Is this a copy? If its source has class.borders noBorder, send class along, or leave the border keys out`] : []), ...lostClasses(notes.filter(isLost)), ...list.slice(0, MOST), ...(list.length > MOST ? [`and ${list.length - MOST} more`] : [])] };
 }

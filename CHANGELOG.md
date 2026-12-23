@@ -66,14 +66,18 @@ commit bodies carry the detail.
 - **A button or a picture with a width moves where you say** (bl-1096). On a page of an older version the box around it kept that width: `textAlign`
   did nothing, and auto margins with a width of 50 % gave the middle of the left half. A drawing (`svg`) with a width in percent and auto margins
   stands in the middle again. A width in percent beside auto margins counts from the column.
+- **A new width never makes an element of an older version vanish** (bl-1096). Older versions wrote auto margins on the box around the element
+  too, and such a box is only as wide as what stands in it: a centred video of 300 px with a new width of 40 % was 0 px wide. The margins leave the
+  box now together with the old width, and the element stays in the middle. `textAlign` moves a button or a picture that had auto margins.
 - **A copied element keeps the border of its source.** The page builder stores a border also where it hides it, by a class. Send `class` along:
   `borders` with `noBorder` or `borderFull` decides. Without it a stored border shows, and `styleNotes` starts with how many elements that are.
+  Then it says which other classes the copies lose, for example the round corners of 25 pictures.
 - **When one call names `padding` and `paddingTop`, the part decides**, in any order. The same holds for a margin, a background, a border and its corners.
 - **What stands beside a `css` block shows** (bl-490). The block hid every distance, every style and every value for the phone of the same element
   until somebody saved the page in the page builder. Now only a property that the block names itself keeps the value of the block, and the
   answer says so. `styleNotes` names the values that visitors do not see, also what a `css` block does not take: a rule for `:hover`, an unknown
-  key, or a text. The `borderColor` of a button shows, when it is another colour than the button. A `lineHeight` of 1.5 is 1.5 lines, no longer
-  1.5 px.
+  key, or a text. The `borderColor` of a button shows, when it is another colour than the button and no style takes the border away. A
+  `lineHeight` of 1.5 is 1.5 lines, no longer 1.5 px.
 - **A page asks only for the fonts that it uses** (bl-489), and never for Arial, Georgia and others that every device has. Every full build asked
   for three fonts that nobody had chosen.
 - **`edit_funnel` changes the name of a step product** (`name`, bl-821), **and the colours and the link text of the cookie banner** (`colors`,

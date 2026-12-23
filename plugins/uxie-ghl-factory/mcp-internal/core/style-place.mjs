@@ -7,10 +7,10 @@ import { TEXT_KINDS, cssValue } from './style-layer.mjs';
 
 const TEXT_MARGINS = ['marginTop', 'marginBottom']; const HEADINGS = new Set(['heading', 'sub-heading']);
 const LAYERS = [['styles', 'wrapper'], ['tabletStyles', 'tabletWrapper'], ['mobileStyles', 'mobileWrapper']];
-const EDGES = ['Top', 'Right', 'Bottom', 'Left'];
+const EDGES = ['Top', 'Right', 'Bottom', 'Left']; const LEFT_RIGHT = ['marginLeft', 'marginRight']; const WIDTHS = ['width', 'maxWidth'];
 const an = (meta) => (/^[aeiou]/.test(meta) ? `an ${meta}` : `a ${meta}`);
 const isAuto = (value) => /^auto$/.test(String(cssValue(value) ?? ''));
-const isPercent = (value) => /%$/.test(cssValue(value) ?? '');
+const isPercent = (value) => /%/.test(cssValue(value) ?? '');   // calc(100% - 20px) too
 const isWidth = (value) => cssValue(value) !== undefined && !/^(auto|none|100%)$/.test(cssValue(value));
 /** "4px auto" → its words; brackets hold together. */
 const words = (value) => String(cssValue(value) ?? '').match(/(?:[^\s(]+(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?|\([^)]*\))+/g) ?? [];
@@ -30,6 +30,8 @@ const LOOSE = ['button', 'image', 'svg', 'qr-code'];
 // Their alignment moves them in their box. A drawing (svg) stands in a block of its own, and only margins move that block.
 const ALIGNED = ['button', 'image', 'qr-code'];
 
+const notMoved = (at, what) => `${at} does not move a ${what} that has a maxWidth: name marginLeft / marginRight auto`;
+
 /**
  * `named`: the maps of one call, in the stored shape. `node`: the element as it was. → { maps, moved: [{ from, to }], notes, split, placed }
  *
@@ -41,7 +43,11 @@ export function placeStyles(meta, named, node = {}) {
   const maps = Object.fromEntries(Object.entries(named).filter(([, map]) => map).map(([layer, map]) => [layer, { ...map }]));
   const moved = []; const notes = []; const placed = new Set();
   const widthAt = (own, key) => [named[own], node[own], named.styles, node.styles].map((map) => map?.[key]).find((x) => x !== undefined);
-  const isPart = (own) => ['width', 'maxWidth'].some((key) => isPercent(widthAt(own, key)));
+  const isText = TEXT_KINDS.has(meta); const isPart = (own) => WIDTHS.some((key) => isPercent(widthAt(own, key))); const isFixed = (own) => isWidth(widthAt(own, 'width')) && !isPercent(widthAt(own, 'width'));
+  const names = (layer, keys) => keys.some((key) => named[layer]?.[key] !== undefined); const isPlacing = (own, box) => names(own, [...WIDTHS, 'margin', ...LEFT_RIGHT]) || names(box, ['margin', ...LEFT_RIGHT]);
+  /** Does the call name an alignment for this layer, and no auto margins, which would go first? */
+  const isAlignedBy = (own, box) => ALIGNED.includes(meta) && [own, ...(meta === 'button' ? [box] : [])].some((layer) => cssValue(named[layer]?.textAlign) !== undefined) && ![own, box].some((layer) => LEFT_RIGHT.some((side) => isAuto(marginOf(named[layer], side))));
+  const noWidth = (keys) => `${keys.join(', ')} auto shows nothing: this ${meta} is as wide as its column; name a width in % too, or a maxWidth`;
   /** Who carries auto margins. The box, for what is narrower than it. But a box with auto margins is as wide as what stands in it, and a percentage would count from there.
    *  Then a button or a picture is aligned instead. A maxWidth is on the block around a picture or a drawing, and only margins of its own move that block. */
   const holderOf = (own) => {
@@ -80,7 +86,7 @@ export function placeStyles(meta, named, node = {}) {
       } else if (how === 'box') for (const [key, side, value] of autos) move(key, side, value);
       else {
         delete maps[own].margin; for (const [, side, value] of autos) maps[own][side] = value;
-        if (!['width', 'maxWidth'].some((key) => isWidth(widthAt(own, key)))) notes.push(`${autos.map(([, side]) => `${own}.${side}`).join(', ')} auto shows nothing: this ${meta} is as wide as its column; name a width in % too, or a maxWidth`);
+        if (!WIDTHS.some((key) => isWidth(widthAt(own, key)))) notes.push(noWidth(autos.map(([, side]) => `${own}.${side}`)));
       }
     }
     // Its own rule aligns the words in a wide button. Its box aligns the button.
@@ -89,15 +95,27 @@ export function placeStyles(meta, named, node = {}) {
       if (own === 'styles') for (const [device, its] of LAYERS.slice(1)) if (cssValue(node[device]?.textAlign) !== undefined && node[its]?.textAlign === undefined && named[device]?.textAlign === undefined && named[its]?.textAlign === undefined) { maps[its] = { ...maps[its], textAlign: node[device].textAlign }; moved.push({ from: `${device}.textAlign`, to: `${its}.textAlign`, isKept: true }); }
     }
   }
-  // A width in percent on an element whose box has auto margins, from this call or from an older one.
+  // A box with auto margins is as wide as what stands in it: a percentage counts from there, a video or a form without a width is 0 px wide, and an
+  // alignment moves nothing. The margins are from this call, from an older one, or from the CSS of the box alone (restyle.mjs). They go where they work.
+  // Where the call names an alignment, that one decides, and they go.
+  const dropped = [];
   for (const [own, box] of LAYERS) {
-    const sides = ['marginLeft', 'marginRight'].filter((side) => isAuto([maps[box], node[box], maps.wrapper, node.wrapper].map((map) => map?.[side]).find((x) => x !== undefined)));
-    if (!sides.length || !isPart(own) || !(['width', 'maxWidth'].some((key) => named[own]?.[key] !== undefined) || sides.some((side) => maps[box]?.[side] !== undefined))) continue;
+    const isAligned = isAlignedBy(own, box); if (!isPlacing(own, box) && !isAligned && !(own !== 'styles' && isPlacing('styles', 'wrapper'))) continue;
+    if (isPart(own) && names(own, WIDTHS)) placed.add(own);
+    const sides = LEFT_RIGHT.filter((side) => isAuto([maps[box], node[box], maps.wrapper, node.wrapper].map((map) => marginOf(map, side)).find((x) => x !== undefined))); if (!sides.length) continue;
+    const how = isPart(own) || (!LOOSE.includes(meta) && !isText && !isFixed(own)) ? holderOf(own) : 'box'; if (how === 'box' && !isAligned) { if (names(own, WIDTHS)) placed.add(own); continue; }
+    const hasMost = isAligned && meta !== 'button' && isWidth(widthAt(own, 'maxWidth')); if (hasMost && meta === 'image' && isWidth(widthAt(own, 'width'))) notes.push(notMoved(`${own}.textAlign`, 'picture'));   // without a width silentStyles says it
+    if (hasMost && how === 'box') continue;
     placed.add(own); maps[box] = { ...maps[box], ...Object.fromEntries(sides.map((side) => [side, { value: 0, unit: 'px' }])) };
-    if (holderOf(own) === 'element') maps[own] = { ...maps[own], ...Object.fromEntries(sides.map((side) => [side, { value: 'auto' }])) };
-    else { const layer = align(own, box, sides); moved.push(...sides.map((side) => ({ from: `${box}.${side}`, to: `${layer}.textAlign` }))); }
+    if (how === 'element') {
+      maps[own] = { ...maps[own], ...Object.fromEntries(sides.map((side) => [side, { value: 'auto' }])) };
+      if (sides.some((side) => isAuto(marginOf(named[box], side))) && !WIDTHS.some((key) => isWidth(widthAt(own, key)))) notes.push(noWidth(sides.map((side) => `${box}.${side}`)));
+      continue;
+    }
+    const layer = isAligned ? (meta === 'button' ? box : own) : align(own, box, LEFT_RIGHT.filter((side) => sides.includes(side) || isAuto(marginOf(named[own], side))));
+    for (const side of sides) { const isOwn = isAuto(marginOf(node[own], side)); if (isOwn) dropped.push([own, side]); moved.push({ from: `${isOwn ? own : box}.${side}`, to: `${layer}.textAlign` }); }
   }
-  const isText = TEXT_KINDS.has(meta); const split = {};
+  const split = {};
   const gone = moved.filter(({ to }) => /\.margin/.test(to)).map(({ from, to }) => [from.split('.')[0], to.split('.')[1]]);
   /** An older value of one side, from the element to its box. */
   const carry = (own, box, side) => {
@@ -106,6 +124,7 @@ export function placeStyles(meta, named, node = {}) {
     moved.push({ from: `${own}.${side}`, to: `${box}.${side}` }); gone.push([own, side]);
   };
   for (const [own, side] of [...gone]) if (own === 'styles') for (const [device, box] of LAYERS.slice(1)) carry(device, box, side);
+  gone.push(...dropped);
   for (const [own, box] of LAYERS) {
     const sides = gone.filter(([layer]) => layer === own).map(([, side]) => side); if (!sides.length || node[own]?.margin === undefined) continue;
     // Above and below a text, the page builder shows only the distance of the wrapper.
@@ -196,7 +215,7 @@ export function silentStyles(node, named) {
     if ((isText || meta === 'button') && key === 'fontSize') out.push(`${at} does not size the words of ${an(meta)}: that is extra.desktopFontSize and extra.mobileFontSize`);
     else if (NO_WORDS.includes(meta) && OF_TEXT.has(key)) out.push(`${at} shows nothing on ${an(meta)}: it has no words`);
     else if (/^object(Fit|Position)$/.test(key)) out.push(`${at} shows nothing: it does not reach a picture`);
-    else if (meta === 'image' && key === 'textAlign' && isWidth(node[own]?.maxWidth ?? node.styles?.maxWidth) && !isWidth(node[own]?.width ?? node.styles?.width)) out.push(`${at} does not move a picture that has a maxWidth: name marginLeft / marginRight auto`);
+    else if (['image', 'qr-code'].includes(meta) && key === 'textAlign' && isWidth(node[own]?.maxWidth ?? node.styles?.maxWidth) && !(meta === 'image' && isWidth(node[own]?.width ?? node.styles?.width))) out.push(notMoved(at, meta === 'image' ? 'picture' : meta));
     else if (meta === 'video' && key === 'textAlign') out.push(`${at} does not move a video: name a width and marginLeft / marginRight auto`);
     else if (meta === 'button' && key === 'secondaryColor' && !cssValue(node.extra?.subText)) out.push(`${at} is the colour of the sub text, and this button has none`);
     else if (meta === 'button' && key === 'iconColor' && own === 'styles' && !['iconStart', 'iconEnd'].some((icon) => node.extra?.[icon]?.value?.unicode || node.extra?.[icon]?.value?.name)) out.push(`${at} is the colour of the icon, and this button has none`);

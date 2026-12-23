@@ -3,7 +3,7 @@
 // It wrote the whole style map of the element, on the class of its wrapper. So a new corner radius put the stored padding and colour of a button
 // or a picture on the box around it too: twice the padding, a colour behind the button. The page builder writes them on the element (cID), and
 // for a picture on the picture. Here each named value goes there, and css-merge.mjs puts it in the place of the old one.
-import { GONE, onlySome, valueIn } from './css-merge.mjs';
+import { GONE, marginIn, onlySome, valueIn } from './css-merge.mjs';
 import { FRAME, LONG, marginOf } from './style-place.mjs';
 import { MOBILE_QUERY, PAGE_SCOPE, TABLET_QUERY, TEXT_KINDS, cssValue, nodeLayerCss } from './style-layer.mjs';
 
@@ -28,6 +28,15 @@ const isStray = (sheet, node, styles, key) => { const old = cssValue(styles?.[ke
 const onBox = (node, key, value, query) => { const css = `${wrapperOf(node)}{${kebab(key)}:${value}}`; return query ? `${query}{${css}}` : css; };
 /** What deviceStrayCss wrote on the box goes when the box gets another value; `own` is the value of the wrapper at that time. */
 export const offDevices = (sheet, node, own, keys) => keys.flatMap((key) => Object.values(DEVICE).filter(([query, layer]) => cssValue(node[layer]?.[key]) === undefined && valueIn(sheet, wrapperOf(node), kebab(key), query) === (cssValue(own?.[key]) ?? 'unset')).map(([query]) => onBox(node, key, GONE, query))).join('');
+
+/** The node with the auto margins that only the CSS of its box has, as if its wrapper named them: older versions wrote them there, and no map says so. */
+export function withBoxMargins(sheet, node) {
+  if (node.type !== 'element' || TEXT_KINDS.has(node.meta)) return node;
+  const at = (query) => ['marginLeft', 'marginRight'].map((side) => [side, marginIn(sheet, wrapperOf(node), side.slice(6).toLowerCase(), query)]); const AUTO = { value: 'auto' }; const all = at().filter(([, value]) => value === 'auto');
+  // What the box shows on a phone or a tablet instead of them is no auto margin.
+  const devices = Object.values(DEVICE).map(([query, layer]) => [layer, Object.fromEntries(at(query).filter(([side, value]) => value === 'auto' || (value !== undefined && all.some(([x]) => x === side))).map(([side, value]) => [side, value === 'auto' ? AUTO : node[layer]?.[side] ?? { value: 0, unit: 'px' }]))]);
+  return { ...node, wrapper: { ...node.wrapper, ...Object.fromEntries(all.map(([side]) => [side, AUTO])) }, ...Object.fromEntries(devices.filter(([, map]) => Object.keys(map).length).map(([layer, map]) => [layer, { ...node[layer], ...map }])) };
+}
 
 /** An older version drew the border of this element on the box around it. */
 export const frameOnBox = (sheet, node, before) => FRAME.some((key) => isStray(sheet, node, before.styles, key));
