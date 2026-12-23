@@ -1,0 +1,35 @@
+// A change of one value keeps the values that the call does not name. The fake HighLevel here REPLACES the object with the body, so
+// the tool itself must send what stays (bl-1580, bl-1581).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { TOOLS } from './helpers/tools.mjs';
+import { tempDir } from './_tmp.mjs';
+
+const run = (name, args, call) => TOOLS.find((t) => t.name === name).handler({ locationId: 'LOC', confirm: true, ...args },
+  { state: { tokenFile: join(tempDir('ghl-keep-'), 'tok.txt') }, sleep: async () => {}, makeGw: () => ({ loc: 'LOC', uid: 'U', rail: 'jwt', call }) });
+const answer = (json) => ({ ok: true, status: 200, json: structuredClone(json) });
+
+test('set_agent_deployment: switching a row on keeps the excluded people, and the preview shows it', async () => {
+  let row = { id: 'r1', locationId: 'LOC', agentId: 'ME', channel: 'SMS', providerId: 'SMS', agentProductType: 'conversation_ai', enabled: false, allIdentifiers: false,
+    specificIdentifiers: ['+15551234567'], includeTags: [], includeTagsOperator: 'AND', excludeTags: ['customer'], excludeTagsOperator: 'OR' };
+  const before = structuredClone(row); const { id, locationId, agentId, channel, providerId, agentProductType } = row;
+  const call = async (method, path, body) => { if (method === 'PATCH') row = { id, locationId, agentId, channel, providerId, agentProductType, ...body }; return answer([row]); };
+  const preview = await run('set_agent_deployment', { agentId: 'ME', channel: 'SMS', enabled: true, confirm: false }, call);
+  assert.deepEqual(preview.data.preview.kept.excludeTags, ['customer']); assert.deepEqual(row, before);
+  const r = await run('set_agent_deployment', { agentId: 'ME', channel: 'SMS', enabled: true }, call);
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 500)); assert.deepEqual(row, { ...before, enabled: true });
+});
+
+test('edit_workflow updateSettings: a new sender number keeps the sender name, the e-mail and the time window', async () => {
+  let doc = { _id: 'WID', id: 'WID', name: 'Flow', status: 'draft', version: 3, timezone: 'account', window: { condition: 'when', start: '07:00', end: '20:00', days: [0, 6] },
+    senderAddress: { from_name: 'Sam', from_email: 'sam@example.com', from_number: '+15551234567' }, workflowData: { templates: [{ id: 's1', type: 'add_contact_tag', name: 'Tag', order: 0, attributes: { type: 'add_contact_tag', tags: ['a'] } }] } };
+  const before = structuredClone(doc); let puts = 0;
+  const call = async (method, path, body) => {
+    if (method === 'PUT') { puts += 1; doc = { _id: 'WID', id: 'WID', ...structuredClone(body), version: doc.version + 1 }; return answer(doc); }
+    return /\/trigger/.test(path) ? answer({ triggers: [] }) : path.startsWith('/workflow/LOC/WID') ? answer(doc) : answer({});
+  };
+  const r = await run('edit_workflow', { workflowId: 'WID', ops: [{ op: 'updateSettings', settings: { senderAddress: { from_number: '+1234567890' }, window: { start: '09:00' } } }] }, call);
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 700)); assert.equal(puts, 1);
+  assert.deepEqual(doc.senderAddress, { ...before.senderAddress, from_number: '+1234567890' }); assert.deepEqual(doc.window, { ...before.window, start: '09:00' });
+});

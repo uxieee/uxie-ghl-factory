@@ -25,6 +25,7 @@ import { resolveIR, isIdBearingFilter, plausibleGhlId } from './resolve.mjs';
 import { mapNodes, walkNodes, IRError } from './ir.mjs';
 import { readContainerForms, readStepForm } from './container-forms.mjs';
 import { STICKY_OPS } from './sticky-notes.mjs';
+import { SETTINGS_WITH_PARTS } from './settings.mjs';
 export { STICKY_OPS };
 
 // Triggers live in a SEPARATE document from workflowData.templates, with their own CRUD
@@ -189,7 +190,9 @@ export function mergeSettingsOps(settingsOps) {
   for (const op of settingsOps) {
     if (!op.settings || typeof op.settings !== 'object' || Array.isArray(op.settings))
       throw new Error(`updateSettings needs a 'settings' object, e.g. { "op":"updateSettings", "settings": { "stopOnResponse": true } }`);
-    Object.assign(patch, op.settings);
+    for (const [k, v] of Object.entries(op.settings)) {   // a second part of the same setting does not take the first one away
+      patch[k] = SETTINGS_WITH_PARTS.includes(k) && Object(v) === v && Object(patch[k]) === patch[k] ? { ...patch[k], ...v } : v;
+    }
   }
   return patch;
 }

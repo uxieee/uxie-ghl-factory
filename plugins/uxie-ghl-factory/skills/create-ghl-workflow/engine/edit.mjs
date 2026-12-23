@@ -13,7 +13,7 @@ import { exitOf, bodyTailOf, handsOver, leafBelow } from './loop-membership.mjs'
 import { insideOf, loopsAround, isLeg, nextIds } from './graph-scope.mjs';
 import { normalizeStoredAttributes } from './template-normalize.mjs';
 import { lintEntryStep } from './lints/entry-step.mjs';
-import { normalizeSettings, KNOWN_SETTINGS_KEYS } from './settings.mjs';
+import { normalizeSettings, KNOWN_SETTINGS_KEYS, SETTINGS_WITH_PARTS, layOver } from './settings.mjs';
 import { stripNullNext, fillInputTriggerParams } from './terminals.mjs';
 import { isEmptyLoopTemplate, stepPathOf } from './loop-authoring.mjs';
 import { stepNoteRecord } from './step-notes.mjs';
@@ -1637,13 +1637,14 @@ export function settingsCommitFields(fresh, rawPatch, uid, opts = {}) {
   const unknown = Object.keys(patch).filter((k) => !KNOWN_SETTINGS_KEYS.has(k));
   if (unknown.length && opts.skipSettingsCheck !== true)
     throw new IRError('SETTINGS_KEY', `updateSettings: unknown settings key(s) [${unknown.join(', ')}] — known: name, ${[...KNOWN_SETTINGS_KEYS].join(', ')}`);
-  const merged = { ...settingsFromDoc(fresh), ...patch };
+  const stored = settingsFromDoc(fresh);
+  const merged = { ...stored, ...patch, ...Object.fromEntries(SETTINGS_WITH_PARTS.map((k) => [k, layOver(stored[k], patch[k])])) };
   // the stored note keeps its authorship; a NEW/changed note is stamped by this edit
   if (typeof patch.workflowNote === 'string' && fresh.workflowNote?.content !== undefined && patch.workflowNote !== fresh.workflowNote.content)
     merged.workflowNote = { ...fresh.workflowNote, content: patch.workflowNote, updatedBy: uid, updatedAt: (opts.now ? new Date(opts.now) : new Date()).toISOString() };
   const { body } = normalizeSettings(merged, {
     uid, now: opts.now, warn: opts.warn, skipSettingsCheck: opts.skipSettingsCheck,
-    senderRuleAdvisory: !('senderAddress' in patch),
+    senderRuleAdvisory: !['from_name', 'from_email'].some((k) => Object.keys(Object(patch.senderAddress)).includes(k)),
   });
   const { statsView, ...top } = body;
   Object.assign(out, top);

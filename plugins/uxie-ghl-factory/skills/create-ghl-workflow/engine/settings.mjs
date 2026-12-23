@@ -54,6 +54,16 @@ export const SETTINGS_SPEC = Object.freeze({
 });
 export const KNOWN_SETTINGS_KEYS = new Set(Object.keys(SETTINGS_SPEC));
 
+// The two settings that hold several values. The document PUT replaces them whole, so an edit that names one value lays it over the
+// stored ones: null or "" takes one key away, and null for the whole setting takes all of them away.
+export const SETTINGS_WITH_PARTS = ['window', 'senderAddress'];
+const hasParts = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+export function layOver(stored, given) {
+  if (given === undefined || (given === true && hasParts(stored))) return stored;
+  if (!hasParts(given)) return given;
+  return Object.fromEntries(Object.entries({ ...stored, ...given }).filter(([, v]) => v !== null && v !== ''));
+}
+
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const EMAIL = /^[^\s@{}]+@[^\s@{}]+\.[^\s@{}]+$/;
 const E164ISH = /^\+?[1-9]\d{6,14}$/;

@@ -96,3 +96,41 @@ test('updateSettings carries `name` as the top-level rename, capped at the build
   assert.throws(() => editCommitBody(fresh, [], { createdSteps: [], modifiedSteps: [], deletedSteps: [] }, 'UID',
     { settingsPatch: { name: '   ' } }), /non-empty/);
 });
+
+// ---- window and senderAddress are laid over the stored ones, key by key (bl-1581) ----
+// The document PUT replaces: what the body leaves out is gone. So the body itself must hold what stays.
+const stored = () => ({ ...fresh(), window: { condition: 'when', start: '07:00', end: '20:00', days: [0, 1, 2, 3, 4, 5, 6] }, senderAddress: { from_name: 'Sam', from_email: 'sam@example.com', from_number: '+15551234567' } });
+const saved = (settingsPatch, f = stored()) => editCommitBody(f, f.workflowData.templates, noDiff, 'U', { settingsPatch });
+test('a part of senderAddress or window keeps the rest', () => {
+  for (const [patch, want] of [
+    [{ from_number: '+1234567890' }, { from_number: '+1234567890' }], [{ from_name: 'Kim' }, { from_name: 'Kim' }], [{ from_email: 'kim@example.com' }, { from_email: 'kim@example.com' }], [{}, {}],
+  ]) assert.deepEqual(saved({ senderAddress: patch }).senderAddress, { ...stored().senderAddress, ...want }, JSON.stringify(patch));
+  for (const [patch, want] of [[{ start: '09:00' }, { start: '09:00' }], [{ end: '18:00' }, { end: '18:00' }], [{ days: [1, 2] }, { days: [1, 2] }], [{}, {}], [true, {}]]) {
+    assert.deepEqual(saved({ window: patch }).window, { ...stored().window, ...want }, JSON.stringify(patch));
+  }
+  const both = saved({ senderAddress: { from_number: '+1234567890' } }); assert.deepEqual(both.window, stored().window);
+});
+
+test('null or "" removes one key, and null removes all of them', () => {
+  for (const gone of [null, '']) assert.deepEqual(saved({ senderAddress: { from_number: gone } }).senderAddress, { from_name: 'Sam', from_email: 'sam@example.com' });
+  assert.deepEqual(saved({ senderAddress: { from_name: null, from_email: '' } }).senderAddress, { from_number: '+15551234567' });
+  assert.deepEqual(saved({ senderAddress: null }).senderAddress, {}); assert.equal(saved({ window: null }).window, null); assert.equal(saved({ window: false }).window, null);
+  assert.deepEqual(saved({ window: { days: null } }).window.days, [1, 2, 3, 4, 5], 'the default of the builder');
+  assert.deepEqual(saved({ window: { start: '' } }).window, { ...stored().window, start: '08:00' });
+  assert.throws(() => saved({ senderAddress: { from_email: null } }), (e) => /From Name requires From Email/.test(e.message));
+});
+
+test('nothing stored: a part is taken as given, with the defaults of the builder', () => {
+  assert.deepEqual(saved({ senderAddress: { from_number: '+1234567890' } }, fresh()).senderAddress, { from_number: '+1234567890' });
+  assert.deepEqual(saved({ window: { start: '09:00' } }, fresh()).window, { condition: 'when', start: '09:00', end: '17:00', days: [1, 2, 3, 4, 5] });
+});
+
+test('two updateSettings operations in one edit are laid over each other', () => {
+  const patch = mergeSettingsOps([{ op: 'updateSettings', settings: { senderAddress: { from_name: 'Kim' }, window: { start: '09:00' } } }, { op: 'updateSettings', settings: { senderAddress: { from_number: '+1234567890' }, window: { end: '18:00' } } }]);
+  const body = saved(patch); assert.deepEqual(body.senderAddress, { from_name: 'Kim', from_email: 'sam@example.com', from_number: '+1234567890' });
+  assert.deepEqual(body.window, { ...stored().window, start: '09:00', end: '18:00' });
+});
+
+test('a stored From name without From email does not stop a change of the number', () => {
+  assert.deepEqual(saved({ senderAddress: { from_number: '+1234567890' } }, { ...fresh(), senderAddress: { from_name: 'Legacy' } }).senderAddress, { from_name: 'Legacy', from_number: '+1234567890' });
+});
