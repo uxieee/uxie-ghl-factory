@@ -10673,7 +10673,7 @@ export const TOOLS = [
         return fail(
           CODES.VALIDATION_FAILED,
           `raw_request path is non-canonical: ${nonCanonical}. Nothing was sent.`,
-          'Pass the path exactly as the request should hit it: no `.`/`..` segments (raw or %2e-encoded), no backslash, no tab/CR/LF.',
+          'Pass the path exactly as the request should hit it: no `.`/`..` segments (raw or %2e-encoded), no backslash, no tab/CR/LF, no # (write %23).',
         );
       }
 

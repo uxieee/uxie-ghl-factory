@@ -63,6 +63,7 @@ test('the snapshots of an agency and the notifications of a user hold rows of ma
 
 test('the list of all accounts is not shown, also when nobody knows the list yet', async () => {
   refused(await use(world({ answer: () => yes({ locations: [{ _id: MINE }, { _id: OTHER, name: 'their name' }] }) }), {}, async (gw) => (await gw.call('GET', '/locations/search?limit=1')).json), /rows of another account/);
+  for (const path of ['/%6Cocations/search?limit=1', '/locations//search', '/locations/search/']) refused(await use(world({ answer: () => yes({ locations: [{ _id: OTHER, name: 'their name' }] }) }), {}, async (gw) => (await gw.call('GET', path)).json), /rows of another account/);
   assert.equal((await use(world({ answer: () => yes({ locations: [{ _id: MINE }] }) }), {}, async (gw) => (await gw.call('GET', '/locations/search?limit=1')).json)).ok, true);
 });
 
@@ -280,7 +281,7 @@ test('an object that came in an answer of our account needs no question and no f
   const seen = async (json, path = '/things', method = 'GET', body) => { const w = world({ answer: (m, p) => (p.split('?')[0] === path.split('?')[0] ? yes(json) : undefined) }); await use(w, {}, async (gw) => gw.call(method, path, body)); w.calls.length = 0; const r = await rawWrite(w, `/other/${THING}`); return [r.ok, w.calls.length]; };
   for (const json of [{ rows: [{ id: THING, locationId: MINE }] }, { _id: THING, locationId: MINE }, { thing: { id: THING, location_id: MINE } }, [{ id: THING, altId: MINE, altType: 'location' }]]) assert.deepEqual(await seen(json), [true, 1], JSON.stringify(json));
   assert.deepEqual(await seen({ id: THING, locationId: MINE }, '/things', 'POST', { name: 'x' }), [true, 1], 'the answer of a create');
-  for (const [what, ...more] of [['deep inside', { rows: [{ id: 'x', locationId: MINE, parts: [{ id: THING }] }] }], ['a row that does not say it', { locationId: MINE, rows: [{ id: THING }] }], ['a list of many accounts', { rows: [{ id: THING, locationId: MINE }] }, '/snapshots/v2/C1'], ['the echo of a change', { id: THING, locationId: MINE }, `/x/${THING}`, 'PUT', { locationId: MINE }], ['the echo of a POST on the object', { id: THING, locationId: MINE }, `/x/${THING}`, 'POST', { locationId: MINE }]]) assert.equal((await seen(...more))[0], false, what);
+  for (const [what, ...more] of [['deep inside', { rows: [{ id: 'x', locationId: MINE, parts: [{ id: THING }] }] }], ['a row that does not say it', { locationId: MINE, rows: [{ id: THING }] }], ['a list of many accounts', { rows: [{ id: THING, locationId: MINE }] }, '/snapshots/v2/C1'], ['the echo of a change', { id: THING, locationId: MINE }, `/x/${THING}`, 'PUT', { locationId: MINE }], ['a change that answers with another id', { id: THING, locationId: MINE }, '/x/Thing000000000000009', 'PUT', { locationId: MINE }], ['a POST behind an object', { id: THING, locationId: MINE }, '/x/Thing000000000000009/y', 'POST', { locationId: MINE }], ['the echo of a POST on the object', { id: THING, locationId: MINE }, `/x/${THING}`, 'POST', { locationId: MINE }]]) assert.equal((await seen(...more))[0], false, what);
   const two = world({ allowed: [MINE, SECOND], answer: (m) => (m === 'GET' ? yes({ id: THING, locationId: SECOND }) : undefined) }); await use(two, { locationId: SECOND }, async (gw) => gw.call('GET', `/things/${THING}`)); two.calls.length = 0; refused(await rawWrite(two, `/things/${THING}`), /another account than the one that the call names/); assert.equal(two.sent(), 0, 'it is of our other account');
 });
 
@@ -302,13 +303,87 @@ test('the first read of a raw write: it carries the query, and one that fails pr
 });
 
 test('a fixed word or number of a route is no object', async () => {
-  const row = (m) => (m === 'POST' ? '/things/search/2' : null), found = { rows: [{ id: THING, locationId: MINE }] }, w = world({ answer: (m) => (m === 'POST' ? yes(found) : undefined) }); assert.equal((await rawWrite(w, '/things/search/2', { method: 'POST', rowOf: row })).ok, true); assert.deepEqual(methods(w), ['POST /things/search/2']);
+  const row = (m) => (m === 'POST' ? '/things/search/2' : null), found = { rows: [{ id: THING, locationId: MINE }] }, w = world({ answer: (m) => (m === 'POST' ? yes(found) : undefined) }); assert.equal((await rawWrite(w, '/things/search/2', { method: 'POST', rowOf: row })).ok, true); assert.deepEqual(methods(w), ['POST /things/search/2']); assert.equal((await rawWrite(world(), '/things/search/2/', { method: 'POST', rowOf: row })).ok, true);
   assert.equal((await rawWrite(w, `/other/${THING}`)).ok, true, 'and its rows are seen'); assert.match((await rawWrite(world(), '/things/search/2', { method: 'POST' })).detail, /whose object/, 'a number of a route that nobody knows can be one');
   assert.match((await rawWrite(world(), `/things/search%2F${THING}/2`, { method: 'POST', rowOf: () => '/things/{word}/2' })).detail, /whose object/, 'a hidden part shifts nothing');
 });
 
 test('a list without rows: the user of the login says it', async () => {
   const w = world({ list: (path) => yes(path.startsWith('/users/') ? { roles: { locationIds: [MINE, OTHER] } } : { message: 'ok' }) }); await loaded(w); assert.equal(otherAccountsStatus(w.state).known, 1);
+});
+
+// ---- the points of the automatic review ----
+const T2 = 'Thing000000000000002', byPath = (answers) => (m, path) => (m === 'GET' && Object.hasOwn(answers, path.split('?')[0]) ? yes(answers[path.split('?')[0]]) : undefined), ASKS = /nobody can say whose object/;
+test('review 1. the parts of a path are the ones that go over the wire; a part that nobody can judge is not "no object"', async () => {
+  for (const path of [`/calendars/${THING}#/x`, '/calendars/groups?a=1#b', '/calendars#']) for (const method of ['PUT', 'GET']) { const w = world(), r = await server(w)('raw_request', { method, path, body: method === 'GET' ? undefined : { a: 1 }, confirm: true }); assert.equal(r.code, 'VALIDATION_FAILED', path); assert.match(r.detail, /#/); assert.match(r.remediation, /%23/); assert.deepEqual(w.calls, []); }
+  const w = world({ answer: whose(OTHER) }); refused(await rawWrite(w, `/things/${THING}#/x`), /belongs to another account/); assert.deepEqual(methods(w), [`GET /things/${THING}`]);
+  for (const part of ['Thing%C3%A9', 'a~b', 'short.id', 'x%23y', 'x%2Fy', 'x@y', 'a+b', 'x%20y']) { const x = world(); assert.match((await rawWrite(x, `/other/${part}`)).detail, ASKS, part); assert.equal(x.sent(), 0, part); } assert.equal((await rawWrite(world(), '/other/plain-words_only')).ok, true);
+  const late = world(); refused(await use(late, {}, async (gw) => gw.call('PUT', `/x?a=1?b=${OTHER}`, { a: 1 })), /in the query/); assert.equal(late.sent(), 0, 'a second question mark hides nothing');
+});
+
+test('review 2. an answer is a proof only when every owner in it is an account of this call; on the routes of many accounts a foreign one is asked for', async () => {
+  const path = `/snapshots/${THING}`, go = (owner, more = {}) => { const w = world({ allowed: [MINE, SECOND], answer: byPath({ [path]: { id: THING, locationId: owner } }) }); return [w, () => rawWrite(w, path, { rowOf: any, ...more })]; };
+  for (const owner of [OTHER, SECOND]) { const [w, put] = go(owner); assert.match((await put()).detail, ASKS); assert.equal(w.sent(), 0); assert.doesNotMatch(JSON.stringify(await put()), /Loc(?:Other|Mine)/); assert.equal((await go(owner, { args: { ownerUnknown: 'checked' } })[1]()).ok, true); }
+  const [w, put] = go(MINE); assert.equal((await put()).ok, true); assert.match((await rawWrite(w, `/other/${THING}`)).detail, ASKS, 'nothing is remembered from there');
+  const inside = `/snapshots/${MINE}/${THING}`, x = world({ answer: byPath({ [inside]: { id: THING, locationId: OTHER } }) }); assert.match((await rawWrite(x, inside, { rowOf: any })).detail, ASKS); assert.equal(x.sent(), 0);
+});
+
+test('review 3. the objects that the query and the fields of a raw write name', async () => {
+  const post = (w, body, more = {}) => rawWrite(w, '/copies', { method: 'POST', body, ...more }), sent = async (body, more) => { const w = world(), r = await post(w, body, more); return [r, w]; };
+  for (const body of [{ templateId: T2 }, { template_id: T2 }, { id: T2 }, { _id: T2 }, { ids: [T2] }, { contactIds: ['x', T2] }, { templateId: { id: T2 } }, [{ templateId: T2 }], { templateId: 123456 }, { templateId: ' ' + T2 + ' ' }, { templateId: '3f2b8a10-1111-4222-8333-444455556666' }]) { const [r, w] = await sent(body); assert.match(r.detail ?? '', ASKS, JSON.stringify(body)); assert.equal(w.sent(), 0); assert.doesNotMatch(JSON.stringify(r), new RegExp(T2)); }
+  const [r, none] = await sent({ templateId: T2 }, { rowOf: any }); assert.deepEqual(none.calls, [], 'a list says nothing about it'); assert.doesNotMatch((await rawWrite(world(), `/other/${T2}`, { body: { id: T2 } })).detail, /"id"/, 'the path names it already'); assert.match(r.detail, /"templateId"/); assert.match(r.remediation, /list of this account.*ownerUnknown:"checked"/); const q = world(); assert.match((await rawWrite(q, `/copies?templateId=${T2}`, { method: 'POST' })).detail, ASKS); assert.equal(q.sent(), 0);
+  for (const body of [{ locationId: MINE }, { companyId: 'Company0000000000001' }, { userId: 'User0000000000000001' }, { assignedTo: 'User0000000000000001' }, { templateId: 'default' }, { templateId: null }, { templateId: '' }, { order_id: 12 }, { valid: T2, note: T2 }, { shopId: MINE }, { part: { templateId: T2 } }]) assert.equal((await sent(body))[0].ok, true, JSON.stringify(body));
+  const once = world(); assert.match((await post(once, { templateId: T2 })).detail, ASKS); assert.equal((await post(once, { templateId: T2 }, { args: { ownerUnknown: 'checked' } })).ok, true); assert.equal((await post(once, { templateId: T2 })).ok, true, 'asked once'); assert.equal((await rawWrite(once, `/other/${T2}`)).ok, true);
+  const two = world({ allowed: [MINE, SECOND] }); await rawWrite(two, `/other/${T2}`, { args: { locationId: SECOND, ownerUnknown: 'checked' } }); assert.equal((await rawWrite(two, `/other/${T2}`, { args: { locationId: SECOND } })).ok, true); refused(await rawWrite(two, `/other/${T2}`), /object of another account/);
+  const known = world({ answer: byPath({ '/things': { rows: [{ id: T2, locationId: MINE }] } }) }); await use(known, {}, async (gw) => gw.call('GET', '/things')); assert.equal((await post(known, { templateId: T2 })).ok, true);
+});
+
+test('review 3. a field that the stored object holds already is no new object, and an object of another account is refused at any depth', async () => {
+  const at = `/things/${THING}`, stored = { id: THING, locationId: MINE, productId: T2, parts: [{ stepId: T2 }] }, w = () => world({ answer: byPath({ [at]: stored }) }); assert.equal((await rawWrite(w(), at, { body: { ...stored, name: 'New' } })).ok, true); assert.match((await rawWrite(w(), at, { body: { categoryId: T2 } })).detail, ASKS); assert.match((await rawWrite(w(), at, { body: { productId: 'Thing000000000000003' } })).detail, ASKS);
+  const listed = async (body, more = {}) => { const x = world({ answer: byPath({ '/things': { rows: [{ id: THING, locationId: MINE }] }, '/things/a': { id: T2, locationId: OTHER }, [at]: stored }) }); await use(x, {}, async (gw) => gw.call('GET', '/things')); if (more.alien) await use(x, {}, async (gw) => gw.call('GET', '/things/a')); return rawWrite(x, at, { body }); };
+  assert.equal((await listed({ productId: T2 })).ok, true, 'the object is known, its field is read'); assert.equal((await listed({ parts: [{ stepId: T2 }] }, { alien: true })).ok, true, 'an old reference stays possible to save'); refused(await listed({ parts: [{ otherId: T2 }] }, { alien: true }), /parts\.otherId/);
+  const seen = async (body, allowed = [MINE], owner = OTHER) => { const x = world({ allowed, answer: byPath({ '/things/a': { id: T2, locationId: owner } }) }); await use(x, { locationId: owner === OTHER ? MINE : owner }, async (gw) => gw.call('GET', '/things/a')); x.calls.length = 0; return [await rawWrite(x, '/copies', { method: 'POST', body, args: { ownerUnknown: 'checked' } }), x]; };
+  for (const body of [{ templateId: T2 }, { part: [{ templateId: T2 }] }]) for (const more of [[], [[MINE, SECOND], SECOND]]) { const [r, x] = await seen(body, ...more); refused(r, /templateId.*object of another account/); assert.deepEqual(x.calls, []); }
+  const x = world({ answer: byPath({ '/things/a': { id: T2, locationId: OTHER } }) }); await use(x, {}, async (gw) => gw.call('GET', '/things/a')); x.calls.length = 0; refused(await rawWrite(x, `/other/${T2}`, { args: { ownerUnknown: 'checked' } }), /object of another account/); assert.deepEqual(x.calls, []);
+});
+
+test('review 4. the answer of a POST that only repeats what was sent proves nothing', async () => {
+  for (const [path, body] of [['/things', { parentId: THING }], ['/things', { a: { b: [`x ${THING}`] } }], [`/things?from=${THING}`, { a: 1 }]]) { const w = world({ answer: (m) => (m === 'POST' ? yes({ id: THING, locationId: MINE }) : undefined) }); await use(w, {}, async (gw) => gw.call('POST', path, body)); assert.match((await rawWrite(w, `/other/${THING}`)).detail, ASKS, path); }
+});
+
+test('review 5. the object at the top speaks for itself: what stands inside it is no proof, no alarm and no other place', async () => {
+  const outer = world({ answer: byPath({ [`/things/${THING}`]: { locationId: MINE, data: { id: THING } } }) }); assert.equal((await rawWrite(outer, `/things/${THING}`)).ok, true, 'the envelope names the account');
+  const both = world({ answer: byPath({ '/things/a': { id: THING, locationId: MINE, altId: OTHER } }) }); refused(await use(both, {}, async (gw) => gw.call('GET', '/things/a'))); assert.match((await rawWrite(both, `/other/${THING}`)).detail, ASKS, 'a record of two accounts is a proof of none');
+  assert.deepEqual(ownersIn({ id: THING, locationId: MINE, calendar: { locationId: OTHER }, more: { steps: [{ locationId: OTHER }] } }), [MINE]); assert.deepEqual(ownersIn({ data: { id: THING, locationId: MINE, calendar: { locationId: OTHER } } }), [MINE]);
+  assert.deepEqual(ownersIn({ id: THING, calendar: { locationId: OTHER } }), [OTHER], 'a top that names nobody: the inside is looked at'); assert.deepEqual(ownersIn({ id: THING, locationId: MINE, rows: [{ locationId: OTHER }] }), [MINE, OTHER], 'rows are rows');
+  const at = `/things/${THING}`, inside = world({ answer: byPath({ [at]: { id: THING, calendar: { id: T2, locationId: MINE } } }) }); assert.match((await rawWrite(inside, at)).detail, ASKS); assert.equal(inside.sent(), 0);
+  const own = { id: THING, locationId: MINE, shop: { source: OTHER } }, go = async (body) => { const w = await loaded(world({ answer: byPath({ [at]: own }) })); return use(w, {}, async (gw) => { await gw.call('GET', at); return gw.call('PUT', at, body); }); }; assert.equal((await go({ shop: { source: OTHER } })).ok, true); refused(await go({ source: OTHER }), /did not hold it/);
+});
+
+test('review 6. our own account in the path is enough only when a read answered and named nobody, and only the account of this call', async () => {
+  const at = `/shops/${MINE}/things/${THING}`, silent = byPath({ [at]: { id: THING } }); assert.equal((await rawWrite(world({ answer: silent }), at)).ok, true);
+  for (const [why, answer, more] of [['no read in the catalogue', silent, { rowOf: () => null }], ['the read failed', (m) => (m === 'GET' ? no(500) : undefined), {}], ['the read was lost', (m) => { if (m === 'GET') throw new Error('lost'); }, {}], ['no body', (m) => (m === 'GET' ? { ok: true, status: 200, json: null } : undefined), {}]]) { const w = world({ answer }); assert.match((await rawWrite(w, at, more)).detail, ASKS, why); assert.equal(w.sent(), 0, why); }
+  const second = `/shops/${SECOND}/things/${THING}`, w = world({ allowed: [MINE, SECOND], answer: byPath({ [second]: { id: THING } }) }); assert.match((await rawWrite(w, second)).detail, ASKS); assert.equal(w.sent(), 0);
+});
+
+// ---- one list of odd values for every check of this file ----
+const GONE = Symbol('gone'), ODD = { 'a missing key': () => GONE, null: () => null, 'an empty list': () => [], 'an empty map': () => ({}), 'a list around it': (v) => [v], 'a map around it': (v) => ({ id: v }), 'a number': () => 7, true: () => true, 'an empty text': () => '' }, withOdd = (o, key, v) => { const copy = { ...o, [key]: v }; if (v === GONE) delete copy[key]; return copy; };
+test('odd values: none of them is a proof that an object is ours, and an account inside one is still seen', async () => {
+  const at = `/things/${THING}`, wraps = ['a list around it', 'a map around it'];
+  for (const [name, odd] of Object.entries(ODD)) for (const key of ['locationId', 'location_id', 'altId', 'alt_id']) {
+    const w = world({ answer: byPath({ [at]: withOdd({ id: THING }, key, odd(OTHER)) }) }), r = await rawWrite(w, at); assert.equal(w.sent(), 0, `${key}: ${name}`); assert.match(r.detail, wraps.includes(name) ? /another account/ : ASKS, `${key}: ${name}`);
+    const list = await use(world({ answer: () => yes({ rows: [{ id: T2, locationId: MINE }, withOdd({ id: THING }, key, odd(OTHER))] }) }), {}, async (gw) => (await gw.call('GET', '/things')).json); assert.equal(list.ok, !wraps.includes(name), `row ${key}: ${name}`);
+  }
+  for (const [name, odd] of Object.entries(ODD)) {
+    const type = world({ answer: byPath({ [at]: withOdd({ id: THING, altId: OTHER }, 'altType', odd('location')) }) }); refused(await rawWrite(type, at), /belongs to another account/); assert.equal(type.sent(), 0, `altType: ${name}`);
+    const id = world({ answer: byPath({ '/things': withOdd({ locationId: MINE }, 'id', odd(THING)) }) }); await use(id, {}, async (gw) => gw.call('GET', '/things')); assert.match((await rawWrite(id, `/other/${THING}`)).detail, ASKS, `id: ${name}`);
+    const word = world(); assert.match((await rawWrite(word, `/other/${THING}`, { args: withOdd({}, 'ownerUnknown', odd('checked')) })).detail, ASKS, `ownerUnknown: ${name}`); assert.equal(word.sent(), 0);
+    const field = world(), r = await rawWrite(field, '/copies', { method: 'POST', body: withOdd({ a: 1 }, 'templateId', odd(T2)) }); assert.equal(r.ok, !wraps.includes(name), `templateId: ${name}`);
+    const shop = await loaded(world()), s = await use(shop, {}, async (gw) => gw.call('PUT', '/things', withOdd({ a: 1 }, 'shop', odd(OTHER)))); assert.equal(s.ok, !wraps.includes(name), `an account in the body: ${name}`); assert.equal(shop.sent(), wraps.includes(name) ? 0 : 1);
+    const said = { ok: true, status: 200 }, answer = world({ answer: (m) => (m === 'GET' ? withOdd(said, 'json', odd({ id: THING, locationId: MINE })) : undefined) }); const a = await rawWrite(answer, at); assert.equal(a.ok, wraps.includes(name), `the whole answer: ${name}`);
+  }
+  for (const [name, odd] of Object.entries(ODD)) { const rows = withOdd({ hit: [{ count: 2 }] }, 'locations', odd({ _id: OTHER })), l = world({ list: (path) => yes(path.startsWith('/users/') ? { roles: { locationIds: [OTHER] } } : rows) }); refused(await use(l, {}, async (gw) => gw.call('PUT', '/things', { shop: OTHER })), /id of another account/); assert.equal(l.sent(), 0, `the list: ${name}`);
+    const count = world({ list: () => yes(withOdd({ locations: [{ _id: OTHER }] }, 'hit', odd([{ count: 9 }]))) }); refused(await use(count, {}, async (gw) => gw.call('PUT', '/things', { shop: OTHER })), /id of another account/, undefined); }
 });
 
 test('an answer in a "data" envelope says whose it is like every other', async () => {

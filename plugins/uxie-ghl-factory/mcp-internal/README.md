@@ -105,13 +105,16 @@ every login that reaches its account, so a bound server looks at two things, for
   `otherAccounts` whether the list is there.
 
 **A write of `raw_request` to an object.** The server remembers the ids of the records and rows that came in
-answers of its own account. It writes to such an object at once. For any other object it reads first: the `GET`
-of the same path, then the `GET` of the nearest object above it. A foreign owner ends the call; an own account in
-the path is no proof. When nothing names an owner, an own account in the path is enough. Without one the write is
-refused once. The refusal names the read to look at; then send the same call with `ownerUnknown:"checked"`.
+answers of its own account (the answer of a `POST` that only repeats an id does not count). It writes to such an
+object at once. For any other object it reads first: the `GET` of the same path, then the `GET` of the nearest
+object above it. A foreign owner ends the call; an own account in the path is no proof. When a read answered and
+named no owner, an own account in the path is enough. The objects that the query and the top fields of the body
+name (`id`, `ids`, `templateId`, `contact_ids`) are not read: they are known from an answer, or stand at the same
+place of the stored object. Everything else is refused once. The refusal names what to look at; then send the same
+call with `ownerUnknown:"checked"`, and the server keeps it in mind. A `#` in the path is refused.
 
 What stays open: an object whose answers never name an account, opened by its id alone, looks the same as one of
-ours. The template ids and the like inside a raw body are not read. And while the list is not there
+ours. An unknown id deeper inside a raw body is not asked for. And while the list is not there
 (`otherAccounts.layer` is not `on`), an account inside a path that the catalogue does not know, or behind a
 `%2f`, is not seen. Such a write still requires `confirm: true`. `push_snapshot` does not ask the account that a
 snapshot was made from when the server is not bound to it: a push with workflows is then refused, because a
