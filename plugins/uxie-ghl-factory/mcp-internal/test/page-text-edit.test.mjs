@@ -10,7 +10,7 @@ const LINK = '<a href="https://www.example.com/terms-9538">Privacy Policy</a>';
 const words = (n) => 'We use your data with care. '.repeat(n);
 // "Cookies: small files" is an ordinary sentence of a legal text, and the scan for credentials reads it as a label with a value.
 const LEGAL = `<h2>Cookies: small files on your device</h2><p>${words(500)}</p><p>See our ${LINK}.</p><p>${words(500)}</p>`;
-const change = (more) => ({ op: 'replace-text', oldText: 'terms-9538', newText: 'privacy-policy', ...more });
+const change = (more) => ({ op: 'replace-text', oldText: 'https://www.example.com/terms-9538', newText: 'https://www.example.com/privacy-policy', ...more });
 
 test('bl-1087: one link in a text of 28 KB changes, all else stays as it is, and neither the call nor the answer holds the text', async () => {
   const p = await savedPage([para('Intro'), para(LEGAL)]); const { id } = p.find('terms-9538'); const before = structuredClone(p.db.page);
@@ -81,7 +81,7 @@ test('an id, a row or a section as nodeId: only the texts inside it count', asyn
 test('the header code and the own CSS of the page: the same small change', async () => {
   const p = await savedPage([para('Intro')]); p.db.page.trackingCode = { headerCode: `<script>window.x = "old-value";</script>${'<!-- a -->'.repeat(2000)}`, footerCode: '' };
   assert.equal((await p.edit({ op: 'page', customCss: '.a{color:red}.b{color:blue}' })).ok, true);
-  const r = await p.edit([change({ oldText: 'old-value', newText: 'new-value' }), change({ oldText: 'color:red', newText: 'color:green' })]); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 700));
+  const r = await p.edit([change({ oldText: '"old-value";', newText: '"new-value";' }), change({ oldText: '{color:red}', newText: '{color:green}' })]); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 700));
   assert.match(p.db.page.trackingCode.headerCode, /new-value/); assert.equal(p.db.page.general.general.pageStyles, '.a{color:green}.b{color:blue}'); assert.ok(p.db.page.pageStyles.endsWith('.a{color:green}.b{color:blue}')); assert.doesNotMatch(p.db.page.pageStyles, /color:red/);
   assert.deepEqual(r.data.ops.map((o) => o.field), ['trackingCode.headerCode', 'customCss']); assert.ok(JSON.stringify(r).length < 3000);
 });
@@ -127,7 +127,7 @@ test('a search cannot find out a hidden secret, and a place inside one shows onl
   const inside = await p.edit(change({ oldText: 'kkkkkkkkkkkkkk', newText: 'x' })); assert.equal(inside.ok, false); assert.doesNotMatch(JSON.stringify(inside), /s3cr3t/); assert.match(inside.data.report[0].places[0].near, /<redacted>/);
   assert.match((await p.edit(change({ oldText: 'only-here-', newText: 'x' }))).data.report[0].error, /is not in a text/);
   // The label is far away from the place: without it, nothing knows that these letters are a secret.
-  const long = await savedPage([para('x')]); long.find('x').extra.text.value = `<a href="?token=${'m'.repeat(90)}77${'n'.repeat(90)}">Go</a> 77`; const near = await long.edit(change({ oldText: '77', newText: '78' })); assert.equal(near.data.report[0].places.length, 2); assert.doesNotMatch(JSON.stringify(near), /mmm|nnn/);
+  const long = await savedPage([para('x')]); long.find('x').extra.text.value = `<a href="?token=${'m'.repeat(90)}77${'n'.repeat(90)}">Go</a> 77`; const near = await long.edit(change({ oldText: '77', newText: '78' })); assert.equal(near.ok, true, 'the visible 77 is meant'); assert.match(near.data.ops[0].near, /<redacted>.* 78$/); assert.doesNotMatch(JSON.stringify(near), /mmm|nnn/);
   assert.match((await p.edit(change({ oldText: 'dacted>&x=1">Go</a><p>End</p><a href="?token= <redacted>', newText: 'x' }))).data.report[0].error, /is not in a text/);
 });
 
@@ -141,6 +141,6 @@ test('a real key in newText is refused as in all page code; the mark in another 
 
 test('wrong arguments: said before any request', async () => {
   const p = await savedPage([para(LEGAL)]);
-  for (const [edit, text] of [[change({ oldText: '' }), /oldText/], [{ op: 'replace-text', oldText: 'a' }, /newText/], [change({ newText: 'terms-9538' }), /same/], [change({ extra: {} }), /extra/]]) { const r = await p.edit(edit); assert.equal(r.ok, false); assert.match(JSON.stringify(r), text); }
+  for (const [edit, text] of [[change({ oldText: '' }), /oldText/], [{ op: 'replace-text', oldText: 'a' }, /newText/], [change({ newText: 'https://www.example.com/terms-9538' }), /same/], [change({ extra: {} }), /extra/]]) { const r = await p.edit(edit); assert.equal(r.ok, false); assert.match(JSON.stringify(r), text); }
   assert.equal(p.saves().length, 0); assert.equal((await p.edit(change({ oldText: 'small files ', newText: '' }))).ok, true, 'an empty newText takes the text away');
 });

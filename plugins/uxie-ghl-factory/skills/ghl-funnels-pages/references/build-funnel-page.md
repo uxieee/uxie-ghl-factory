@@ -106,10 +106,13 @@ Autosave answers `201` to all of these:
   - `set`: merges `extra` / `styles` / `wrapper` / the tablet and mobile maps into one node by id, and compiles them
     into the public stylesheet. On a section id, `set` takes the section keys below (not `extra`).
   - `replace-text` {`oldText`, `newText`, `nodeId`?}: one exact text on the page becomes another one, for example a link inside a long
-    legal text. No read is needed before it, and the rest of the text is not sent. It looks in the settings of all elements, in the
-    header and footer code and in the custom CSS; `nodeId` limits it to one element, column, row or section. `oldText` must be as
-    stored (`&amp;` in an address, tags included) and must stand there once: else it is refused and the places are named with what
-    stands around them. A secret that a read shows as `<redacted>` stays; the mark may stand in both texts.
+    legal text. No read is needed before it, and the rest of the text is not sent. `oldText` must be as stored (`&amp;` in an address, tags
+    included) and must stand there once: else it is refused and the places are named with what stands around them.
+    - A plain word changes only words that a visitor reads. When it stands somewhere else too, `alsoIn` names those settings.
+    - An address, a tag, header or footer code and custom CSS change only when `oldText` shows them: the whole address, or a piece of the
+      tag or code (`href="https://…"`, `{color:red}`). Or name the element with `nodeId`. A class, an action or an id always needs `nodeId`.
+    - A read shows a secret as `<redacted>`; the mark may stand in both texts, and the secret stays. Leave several marks in their order, each
+      with the text directly beside it. To take a secret away, take the whole link, line or tag away.
   - `append-section`: a section spec, in the same shape as `sections[i]`. At the end by default, or at a position
     among the sections: `index` | `after` | `before` (a section id).
   - `insert`: a new element into an existing column: `element` (the shape of a column's element) plus `parentId`
@@ -134,12 +137,16 @@ Autosave answers `201` to all of these:
     of `popupsList`, which the builder documents as the popups' priority (the z-index hierarchy); unlisted popups follow.
     Content INSIDE an existing popup is not editable here (`set` on it says so): remove and append the popup.
 - `set` with `entranceAnimation: null` or `hoverAnimation: null` takes the animation away, with its CSS.
-- **A large page (up to 1.5 MB is normal): use a file.** `contentPath` is the absolute path of a JSON file on this computer. It holds
-  either arguments of this tool under their own names (`sections`, `popups`, `edits`, …), or a whole page: `get_funnel` view `page`
-  with `writeTo` writes it, you change `pageData` there, and the call `{contentPath, stepName, confirm: true}` saves it. Before the save the
-  tool compares the file with the stored page: it refuses when somebody saved the page since, when the file would break the page, or when new
-  code holds a key; hidden secrets go back to their places. A change of `styles` in the file must also be made in the section's
-  `general.sectionStyles`: the tool compiles nothing here. For small changes the ops above are better.
+- **A large page (up to 1.5 MB is normal): use a file.** `contentPath` is the absolute path of a JSON file on this computer, at most 5 MB. It
+  holds one of two things: arguments of this tool under their own names (`sections`, `popups`, `edits`, …), or the page file that `get_funnel`
+  view `page` with `writeTo` made. Change `pageData` there, leave the lines above it, and send `{contentPath, stepName, confirm: true}`. Page
+  data from another place is refused: it does not say which state of the page it was made from.
+  - It is refused when somebody saved the page since, when the page would break, when new content holds a key or a password, and when it is not
+    certain which hidden secret a mark stands for. Change words beside a hidden secret with `replace-text`.
+  - `publish: true` with a file needs the `previewToken` of a preview of the same file: call without `confirm` first.
+  - `differs` in the answer: the page is saved, and HighLevel stores another value at that place. Then it is not published.
+  - A change of `styles` in the file must also be made in the section's `general.sectionStyles`: the tool compiles nothing here.
+  - `writeTo` never replaces a file, except this same page file while nobody has changed it.
 - **A global section** (a header or footer that the funnel shares) goes on a page with `{globalSection: {id, fromPageId}}` in the place of a
   section spec, in `sections` or in `append-section`. `fromPageId` is a page of the same funnel that has it; `get_funnel` view `page` of that
   page lists the ids. The entry is copied as it is, with the colours and fonts that it uses. Its headings and texts follow the `typography` of

@@ -24,7 +24,7 @@ import { isPrintable } from './strict-args.mjs';
 import { sectionKnobs, sectionInnerRule, BUILDER_INNER_MAX_WIDTH, videoTypeOf, routeClickAction, sectionStylingPatch, withElement, REFUSED_KINDS, REFUSED_KIND_REMEDIATION, refusedKindProblems, refusedInSubtree, orderFormOldShape, OLD_ORDER_FORM_MESSAGE } from './funnel-pages.mjs';
 import { randomId, allIds, subtreeIds, parentOf, positionIn, movedIndex, cloneSubtree, copyRulesUnderNewIds, stripRulesNaming, findPopup, popupRoot } from './page-structure.mjs';
 import { replaceText, textAt } from './page-text.mjs';
-import { notStored } from './page-file.mjs';
+import { landedOf } from './page-file.mjs';
 import { nodeLayerCss, storedMap, LAYER_SPEC_KEYS } from './style-layer.mjs';
 import { applyDynamicText, DTR_KINDS } from './dynamic-text.mjs';
 import { typographyValue, setRootVars, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, upsertCustomFont, customFamily, setPageColors, pageColorValue, PAGE_COLOR_SLOTS } from './page-fonts.mjs';
@@ -261,7 +261,7 @@ function straySetKeys(o, takes) {
  */
 export function applyPageEdits(pageData, ops, { compileStyles = () => '', compileSizes = () => '', kindLayer = null } = {}) {
   // The data of a whole page from a file (page-file.mjs has judged it). It stands alone, so nothing of the old page is in it.
-  if (ops[0]?.op === 'whole-page') return { pageData: ops[0].page, report: [{ i: 0, op: 'whole-page', ...ops[0].row, expect: { page: ops[0].page } }], errors: [] };
+  if (ops[0]?.op === 'whole-page') return { pageData: ops[0].page, report: [{ i: 0, op: 'whole-page', ...ops[0].row, expect: { page: ops[0].page, before: pageData } }], errors: [] };
   const next = structuredClone(pageData);
   const report = [];
   for (const [i, o] of ops.entries()) {
@@ -669,8 +669,7 @@ export function verifyEdits(stored, report) {
     } else if (r.op === 'remove-node') {
       out.push({ nodeId: r.nodeId, absent: !findNode(stored, r.nodeId) });
     } else if (r.op === 'whole-page') {
-      const wrong = notStored(r.expect.page, stored);
-      out.push({ page: true, applied: !wrong.length, ...(wrong.length ? { notApplied: wrong } : {}) });
+      out.push({ page: true, ...landedOf(r.expect.page, r.expect.before, stored) });
     } else if (r.op === 'replace-text') {
       const applied = textAt(stored, r.expect) === r.expect.text;
       out.push({ ...(r.nodeId ? { nodeId: r.nodeId } : {}), field: r.field, applied, ...(applied ? {} : { notApplied: [r.field] }) });

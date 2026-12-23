@@ -4,7 +4,8 @@
 import { CODES, REDACTED, SECRET_WORD, fail, namesSecret } from './errors.mjs';
 
 // As a text carries it: as it is, in HTML, or in an address.
-const MARK = /(?:<|&lt;|%3C)redacted(?:>|&gt;|%3E)/i;
+const MARK = /(?:<|&lt;|&#60;|&#x3c;|%3C)\s{0,3}redacted\s{0,3}(?:>|&gt;|&#62;|&#x3e;|%3E)/i;
+const ANY_FORM = new RegExp(`${MARK.source}|\\[redacted\\]`, 'gi');
 // "[redacted]" can be an ordinary word of a text. It is the mark only where a secret stands: after a word that announces one, or as
 // the whole value of a field with such a name.
 const BRACKETS = new RegExp(`${SECRET_WORD}["'\\\\]{0,4}\\s{0,9}(?:[:=]|(?:is|are)\\b)?\\s{0,9}["'\\\\]{0,4}(?:bearer\\s{1,9})?\\[redacted\\]`, 'i');
@@ -20,6 +21,11 @@ function marksIn(value, path = [], names = []) {
   return Object.entries(value).flatMap(([key, item]) => [...(MARK.test(key) ? [{ path, text: key }] : []), ...marksIn(item, [...path, key], [key, ...(key === 'value' ? [value.key, value.name] : [])])]);
 }
 export const hasMark = (value) => marksIn(value).length > 0;
+/** `text` without the forms of the mark that `stored` holds already, each as often as it stands there: a text can speak about the mark. */
+export function withoutKnownMarks(text, stored) {
+  const known = stored.match(ANY_FORM) ?? [];
+  return known.length ? text.replace(ANY_FORM, (form) => { const at = known.indexOf(form); if (at === -1) return form; known.splice(at, 1); return ''; }) : text;
+}
 
 /** The tools that may see the mark, each with the reason. A tool that is not here, and is not known to read only, refuses it. */
 export const OWN_HANDLING = Object.freeze({

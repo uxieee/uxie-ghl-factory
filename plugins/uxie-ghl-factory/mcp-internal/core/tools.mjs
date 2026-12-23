@@ -7,7 +7,7 @@ import { dirname, resolve, join, isAbsolute } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { ok, fail, fromHttp, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, REDACTED } from './errors.mjs';
-import { answerWithoutSent } from './sent-tokens.mjs';
+import { answerWithoutSent, resultWithoutSent } from './sent-tokens.mjs';
 import { lenient, markReader, understoodOf } from './lenient-args.mjs';
 import { openNested, unknownKeys, unknownKeysText } from './strict-args.mjs';
 import { opArgsRefusal, editArgsRefusal } from './funnel-op-args.mjs';
@@ -15,14 +15,14 @@ import { authStatus, DEFAULT_TOKEN_FILE, readCredentials } from './auth.mjs';
 import { checkLocationBinding, refuseForeignTargets } from './location-binding.mjs';
 import { outwardStepsOf, digestOf } from './publish-confirmation.mjs';
 import { neverStoreTheMark, refuseMark, refuseMarkOf, refuseNewMark } from './never-store-the-mark.mjs';
-import { CONTENT_KEYS, fitPageFile, pageFileOf, readContentFile } from './page-file.mjs';
+import { CONTENT_KEYS, fitPageFile, isUnchangedPageFile, pageFileOf, readContentFile } from './page-file.mjs';
 import { outlineOf } from './page-outline.mjs';
 import { refuseRawRequest, refuseEmptyWriteBody, matchCatalogRow, refuseRedactedWrite, restoreRedactedForValidation } from './raw-request-guards.mjs';
 import { sendClassFor, sendClassWithToken, requireSendAck, nonCanonicalPathReason } from './send-class.mjs';
 import { scanPage, judge, judgeVersions, judgeRouting, judgePathCollisions, judgePageRecord, judgeRendered, judgeStyles, normaliseTag } from './site-audit.mjs';
 import { makeAuditCircuit, makeAuditGateway, makeAuditLimiter } from './audit-gateway.mjs';
 import { makeGateway } from './gateway.mjs';
-import { readBack, readBackWaits, readBackFailure, readBackData, readFailed, afterUncertainWrite, isUncertainWrite, markJudged, readCall, workflowReadBack, triggerReadBack, rowsById, sameValue as sameStored } from './read-back.mjs';
+import { fingerprint, readBack, readBackWaits, readBackFailure, readBackData, readFailed, afterUncertainWrite, isUncertainWrite, markJudged, readCall, workflowReadBack, triggerReadBack, rowsById, sameValue as sameStored } from './read-back.mjs';
 import { verifyEdit, describeDifferences, expectedSubsetMismatches } from './edit-verify.mjs';
 import { nodeLayerCss } from './style-layer.mjs';
 import { KIND_CSS_KINDS } from './kind-css.mjs';
@@ -64,6 +64,8 @@ import { makePaymentsTools } from './payments-tools.mjs';
 import { makeConversationTools } from './conversations-tools.mjs';
 import { normalizeStyles } from './style-values.mjs';
 import { fontRegistry, typographyValue, typographyFamily, setRootVars, typographyRule, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, upsertCustomFont, resolveCustomFont, setPageColors } from './page-fonts.mjs';
+import { credentialFailure, refuseContent } from './content-check.mjs';
+import { writeNewFile } from './new-file.mjs';
 import { seoWriteOf } from './page-seo.mjs';
 import { globalSectionsFor, isReference, withoutGlobals } from './global-section.mjs';
 import { planCreate, planUpdate, planDelete, resolveTarget, resolveTo, listRedirects, statsBody, rowId, RESERVED_PREFIXES } from './redirects.mjs';
@@ -283,15 +285,6 @@ const describe = (tool, fallback) => {
 // fields remain SDK-validated; validateRegisteredArgs refuses an unknown key before any handler runs (core/strict-args.mjs).
 // `options`: more names of an argument, and names to ignore. lenient() reads the clear wrong forms (core/lenient-args.mjs).
 const schema = (shape, options) => lenient(z.object(openNested(shape)).passthrough(), options);
-
-const credentialFailure = (code = CODES.VALIDATION_FAILED, args = null) => {
-  const found = explainSecret(args); // page code only: where it is and what to change, never the value
-  return fail(
-    code,
-    `a tool argument contains a credential-looking value (value withheld)${found ? ` in ${found.where}, ${found.what}` : ''}`,
-    found?.change ?? 'Remove credentials from tool arguments. Authentication comes only from the configured token file.',
-  );
-};
 
 // ONE limiter and ONE circuit for the whole process, created lazily on first audit use.
 //
@@ -1186,27 +1179,38 @@ function writeResultFile(path, data) {
   return { writtenTo: path, bytes: Buffer.byteLength(text) };
 }
 /** The data of a page goes to its file as it is: its image addresses with a token are public, and the page needs them. */
-function writePageFile(path, content) {
-  if (!isAbsolute(path)) return { failure: fail(CODES.VALIDATION_FAILED, 'writeTo must be an absolute file path.', 'Pass e.g. "/Users/you/project/page.json".') };
-  const text = JSON.stringify(content, null, 1);
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, text, { mode: 0o600 });
-  return { writtenTo: path, bytes: Buffer.byteLength(text) };
-}
-/** The arguments of build_funnel_page with those of its file: { args } or { failure }. What comes from a file passes every check of the call. */
-function withContentFile({ contentPath, ...args }, deps) {
-  const file = readContentFile(contentPath);
+const writePageFile = (path, content) => writeNewFile(path, JSON.stringify(content, null, 1), { example: '/Users/you/project/page.json',
+  mayReplace: (text) => isUnchangedPageFile(text, content), exception: ' Only our own file of this same page is written again, and only while nobody has changed it.' });
+
+/**
+ * The arguments of build_funnel_page with those of its file: { args, raw, digest } or { failure, raw }. What comes from a file passes every
+ * check of the call. The token of a preview ends with the digest of the file, so what was shown is what goes out.
+ */
+function withContentFile({ contentPath, previewToken, ...args }, deps) {
+  const file = readContentFile(contentPath, args); const { raw } = file;
   if (file.failure) return file;
+  const no = (code, detail, remediation) => ({ failure: fail(code, detail, remediation), raw });
   const twice = CONTENT_KEYS.filter((k) => args[k] !== undefined && (file.page ? k !== 'seo' : file.args[k] !== undefined));
-  if (twice.length) return { failure: fail(CODES.VALIDATION_FAILED, file.page ? `the file holds a whole page, so ${twice.join(', ')} cannot stand in the same call` : `${twice.join(', ')} ${twice.length > 1 ? 'stand' : 'stands'} both in the call and in the file`, 'Nothing was sent. Give it once.') };
-  if (file.page) return { args: { ...args, edits: [{ op: 'whole-page', ...file.page }] }, isWholePage: true };
+  if (twice.length) return no(CODES.VALIDATION_FAILED, file.page ? `the file holds a whole page, so ${twice.join(', ')} cannot stand in the same call` : `${twice.join(', ')} ${twice.length > 1 ? 'stand' : 'stands'} both in the call and in the file`, 'Nothing was sent. Give it once.');
+  const digest = fingerprint(raw); const [state, seen] = [previewToken?.split('.')[0], previewToken?.split('.')[1]];
+  if (previewToken !== undefined && seen !== digest) return no(CODES.PREVIEW_STALE, 'the file at contentPath changed after this preview, or the previewToken is of another call; nothing was written', 'Call without confirm again, look at the preview, then send its previewToken.');
+  if (args.publish === true && args.confirm === true && !seen) return no(CODES.CONFIRM_REQUIRED, 'publish:true with contentPath needs the previewToken of a preview of this file; nothing was sent', 'Call without confirm first, look at the preview, then send confirm:true with its previewToken.');
+  const given = { ...args, ...(state ? { previewToken: state } : {}) };
+  if (file.page) return { args: { ...given, edits: [{ op: 'whole-page', ...file.page }] }, raw, digest };
   const tool = TOOLS.find((t) => t.name === 'build_funnel_page');
-  const all = { ...args, ...file.args };
-  const refused = validateRegisteredArgs(tool, all) ?? refuseMarkOf(tool.name, all) ?? refuseForeignTargets(file.args, deps.state?.allowedLocations);
-  if (refused) return { failure: refused };
+  const all = { ...given, ...file.args };
+  const refused = refuseContent(all, { allowed: deps.state?.allowedLocations, marks: (value) => refuseMarkOf(tool.name, value) }) ?? validateRegisteredArgs(tool, all);
+  if (refused) return { failure: refused, raw };
   const parsed = tool.inputSchema.safeParse(all);
-  if (!parsed.success) return { failure: fail(CODES.VALIDATION_FAILED, `the file at contentPath: ${parsed.error.issues.slice(0, 5).map((e) => `${e.path.join('.')}: ${e.message}`).join('; ')}`, 'Nothing was sent. Correct the file.') };
-  return { args: parsed.data, isFromFile: true };
+  if (!parsed.success) return no(CODES.VALIDATION_FAILED, `the file at contentPath: ${parsed.error.issues.slice(0, 5).map((e) => `${e.path.join('.')}: ${e.message}`).join('; ')}`, 'Nothing was sent. Correct the file.');
+  return { args: parsed.data, raw, digest };
+}
+/** The answer of a call whose content came from a file: a preview gets the token of that content, and no token of the file comes back. */
+function answerFromFile(result, { raw, digest }) {
+  if (raw === undefined) return result;
+  const preview = result.data?.preview;
+  const shown = result.code === CODES.CONFIRM_REQUIRED && preview && digest ? { ...result, data: { ...result.data, preview: { ...preview, previewToken: `${preview.previewToken ?? ''}.${digest}` } } } : result;
+  return resultWithoutSent(shown, raw);
 }
 function readTemplatesFile(path) {
   if (typeof path !== 'string' || !isAbsolute(path)) {
@@ -2259,7 +2263,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const read = await gw.call('GET', pageUrl);
   if (!read.ok) return fromHttp(read.status, read.json);
   const current = pageDataForWrite(read.json, args.pageId);
-  const whole = args.edits?.[0]?.op === 'whole-page' ? fitPageFile(args.edits[0], read.json ?? {}, { args }) : null;
+  const whole = args.edits?.[0]?.op === 'whole-page' ? fitPageFile(args.edits[0], read.json ?? {}, { args, allowed: deps.state?.allowedLocations, step: (funnel?.steps ?? []).find((st) => st.id === args.stepId) }) : null;
   if (whole?.failure) return whole.failure;
   if (!whole && (!Array.isArray(current.sections) || current.sections.length === 0)) {
     return fail(CODES.VALIDATION_FAILED, 'this page is empty: it reads back with no sections, so there is nothing to edit in place',
@@ -2388,7 +2392,6 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     ...(builderStylingWarning(pageData, appendedScope) ? { builderStyling: builderStylingWarning(pageData, appendedScope) } : {}),
     ...(kindCssUnverifiedWarning(pageData) ? { kindCssUnverified: kindCssUnverifiedWarning(pageData) } : {}),
     ...(pdpStylingWarning(pageData, appendedScope) ? { pdpStyling: pdpStylingWarning(pageData, appendedScope) } : {}),
-    ...(whole ? { previewToken: whole.token } : {}),
     willPublish: args.publish === true,
     note: args.publish === true
       ? 'Writes a draft through autosave AND PUBLISHES it: visitors see it where the page has an open address. Nothing outside the named ops changes.'
@@ -2415,10 +2418,12 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     return null;
   };
   const isApplied = (v) => v.applied ?? v.present ?? v.absent;
-  const draftReadBack = { before: verifyEdits(read.json ?? {}, report), saved: (checks) => checks.every(isApplied), read: async () => {
+  // The state of the whole page stands beside the checks: when it moved, "not saved" is not true, also when a check still fails.
+  const checksOf = (page) => ({ checks: verifyEdits(page ?? {}, report), state: fingerprint(page) });
+  const draftReadBack = { before: checksOf(read.json), saved: ({ checks }) => checks.every(isApplied), read: async () => {
     const r = await gw.call('GET', pageUrl);
     if (!r.ok) throw readFailed(r);
-    return verifyEdits(r.json ?? {}, report);
+    return checksOf(r.json);
   } };
 
   if (seo) {
@@ -2442,19 +2447,25 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const seoCheck = seo && await seo.check(waits);
   if (seoCheck?.failure) return withFailureData(seoCheck.failure, { ...preview, autosave, readBack: { seo: seoCheck.view } });
   const draftResult = await readBack({ ...draftReadBack, ...waits() });
-  const checks = draftResult.value ?? [];
+  const checks = draftResult.value?.checks ?? [];
+  const differs = checks.flatMap((c) => c.differs ?? []);
   const parts = [{ what: 'the page draft', result: draftResult, next: rawRead(pageUrl), wrong: checks.filter((c) => !isApplied(c)).map((c) => [c.nodeId ?? c.sectionId ?? c.popupId ?? 'page', ...(c.notApplied ?? [])].join(' ')) },
     ...(seo ? [{ what: 'the SEO values', result: seoCheck.result, next: seo.next, wrong: seoCheck.wrong }] : [])];
   const open = parts.filter((p) => p.result.answer !== 'saved');
   const worst = open.find((p) => p.result.answer === 'unclear') ?? open[0] ?? null;
   const out = { ...preview, ...(worst ? readBackData(worst.result, worst.next) : { answer: 'saved' }), ...(landed ?? {}), autosave,
-    readBack: { checks, ...(seoCheck ? { seo: seoCheck.view } : {}), attempts: draftResult.reads }, stored: !worst };
+    readBack: { checks, ...(seoCheck ? { seo: seoCheck.view } : {}), attempts: draftResult.reads }, stored: !worst,
+    ...(differs.length ? { differs, differsNote: 'The page is saved. At these places, which this call did not change, HighLevel stores another value than the file holds. Look at them; do not send the file again.' } : {}) };
   if (worst) {
     const done = parts.find((p) => p.result.answer === 'saved');
     const wrong = open.flatMap((p) => p.wrong);
     return withFailureData(readBackFailure(worst.result, { what: open.map((p) => p.what).join(' and '), next: worst.next, adds: adds && draftResult.answer !== 'saved',
       seen: [wrong.length ? `Not as sent: ${wrong.join(', ')}.` : '', done ? `But ${done.what} is saved.` : ''].filter(Boolean).join(' '),
       again: done ? `Send only ${worst.what} again.` : 'You can send the same call again.' }), out);
+  }
+  if (differs.length && args.publish === true) {
+    return withFailureData(fail(CODES.VERIFY_UNCLEAR, `The page draft is saved, but HighLevel stores another value than the file holds at ${differs.join(', ')}. So it was NOT published: that is not the page that was shown.`,
+      `Read first: ${readCall(rawRead(pageUrl))}. If the page is right, publish the draft in the builder. Do not send the file again.`), out);
   }
   let published = null;
   if (args.publish === true) {
@@ -13863,8 +13874,8 @@ export const TOOLS = [
       { method: 'GET', path: '/funnels/custom-fonts' },
       { method: 'GET', path: '/countdown-timer/fetch/{locationId}/{id}' },
     ],
-    handler: async (args, deps) => guard(async () => {
-      const content = args.contentPath === undefined ? {} : withContentFile(args, deps);
+    handler: async (given, deps) => { let content = {}; let args = given; return answerFromFile(await guard(async () => {
+      if (args.contentPath !== undefined) content = withContentFile(args, deps);
       if (content.failure) return content.failure;
       if (content.args) args = content.args;
       const isEdit = Boolean(args.edits || (args.seo && !args.sections));
@@ -14046,11 +14057,12 @@ export const TOOLS = [
       if (isEdit) {
         // bl-946 (security review, edit-mode bypass): a publish through edits or seo takes the same token as a compose publish, before
         // any write. The digest covers the requested edits and seo (not the stored page, which the edit reads itself).
-        // The preview of a whole page is made where the page is read: this one would hold all of it.
-        if (args.publish === true && !content.isWholePage) {
+        // For content from a file the token is that of the file (withContentFile), and the preview is made where the page is read: it shows
+        // what the file changes.
+        if (args.publish === true && content.raw === undefined) {
           const editGate = outwardTokenRefusal(args, { kind: 'funnel_page_publish', targetId: args.pageId,
             digest: digestOf({ edits: args.edits ?? null, seo: args.seo ?? null, pageId: args.pageId }),
-            preview: { mode: 'edit', pageId: args.pageId, publish: true, edits: content.isFromFile && args.edits ? `${args.edits.length} from the file` : args.edits ?? null, seo: args.seo ?? null }, what: 'Funnel page publish' });
+            preview: { mode: 'edit', pageId: args.pageId, publish: true, edits: args.edits ?? null, seo: args.seo ?? null }, what: 'Funnel page publish' });
           if (editGate) return editGate;
         }
         return editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef, globals });
@@ -14376,7 +14388,7 @@ export const TOOLS = [
           { ...result, ...readBackData(settledRead, nextPageRead) });
       }
       return ok(pageAnswer(result, { address, published }));
-    }, args),
+    }, given), content); },
   },
   {
     name: 'create_funnel',

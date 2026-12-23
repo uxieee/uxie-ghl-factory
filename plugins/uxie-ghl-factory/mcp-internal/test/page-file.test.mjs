@@ -55,21 +55,13 @@ test('a hidden secret in a text that is JSON, and in an element that the file mo
 test('the preview of a whole page with publish:true is short, and the save publishes the version of this save', async () => {
   const p = await savedPage(Array.from({ length: 6 }, (_, i) => para(`<p>Part ${i}. ${words(1300)}</p>`))); const change = (f) => { const n = nodes(f.pageData).find((x) => x.extra.text?.value.startsWith('<p>Part 3.')); n.extra.text.value = n.extra.text.value.replace('Part 3.', 'Chapter 3.'); };
   const { result: preview, path } = await trip(p, change, { publish: true, confirm: false }); assert.equal(preview.code, 'CONFIRM_REQUIRED'); assert.ok(JSON.stringify(preview).length < 3000, String(JSON.stringify(preview).length)); assert.equal(preview.data.preview.ops[0].changed, 1); assert.equal(p.saves().length, 0);
-  const done = await p.build({ stepName: 'Terms', contentPath: path, publish: true }); assert.equal(done.ok, true, JSON.stringify(done).slice(0, 500)); assert.equal(done.data.published.verified, true);
+  const done = await p.build({ stepName: 'Terms', contentPath: path, publish: true, previewToken: preview.data.preview.previewToken }); assert.equal(done.ok, true, JSON.stringify(done).slice(0, 500)); assert.equal(done.data.published.verified, true);
 });
 
 test('somebody saved the page after it was read: refused, their work stays', async () => {
   const p = await savedPage([para('one', 'two')]);
   const { result } = await trip(p, (file) => { p.find('one').extra.text.value = 'a person was here'; nodes(file.pageData).find((n) => n.extra.text?.value === 'two').extra.text.value = 'TWO'; });
   assert.equal(result.code, 'PREVIEW_STALE', JSON.stringify(result).slice(0, 400)); assert.match(result.remediation, /view.*page.*writeTo/s); assert.equal(p.saves().length, 0);
-});
-
-test('page data without our head (a copy from another place): a preview first, then its token', async () => {
-  const p = await savedPage([para('one', 'two')]); const path = fileIn(); const page = structuredClone(p.db.page); nodes(page).find((n) => n.extra.text?.value === 'two').extra.text.value = 'TWO'; writeFileSync(path, JSON.stringify(page));
-  const straight = await p.build({ stepName: 'Terms', contentPath: path }); assert.equal(straight.ok, false); assert.match(straight.remediation, /previewToken/); assert.equal(p.saves().length, 0);
-  const preview = await p.build({ stepName: 'Terms', contentPath: path, confirm: false }); assert.equal(preview.code, 'CONFIRM_REQUIRED', JSON.stringify(preview).slice(0, 400)); const { previewToken } = preview.data.preview; assert.ok(previewToken);
-  assert.equal((await p.build({ stepName: 'Terms', contentPath: path, previewToken })).ok, true); assert.ok(p.find('TWO'));
-  assert.equal((await p.build({ stepName: 'Terms', contentPath: path, previewToken })).code, 'PREVIEW_STALE');
 });
 
 test('what does not belong on this page, or would break it, is refused before the save, with the place', async () => {

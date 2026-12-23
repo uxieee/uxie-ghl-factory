@@ -19,7 +19,7 @@ export function outlineOf(page, { search, limit = PAGE, offset = 0 } = {}) {
     return { id: node.id, meta: node.meta, section: home.get(node.id), ...(hit ? { field: hit.field, near: hit.near } : shown ? { text: shown.length > FIRST ? `${shown.slice(0, FIRST)}…` : shown } : {}), ...(main ? { chars: main.text.length } : {}), ...animationOf(node) };
   };
   const found = search
-    ? nodes.flatMap((node) => { for (const t of texts.get(node.id) ?? []) { const [place] = placesWithoutCase(t.text, search); if (place) return [row(node, { field: t.field, near: nearOf(t.text, place, t.text.slice(place.from, place.to)) })]; } return []; })
+    ? nodes.flatMap((node) => { for (const t of texts.get(node.id) ?? []) { const [place] = placesWithoutCase(t.text, search); if (place) return [row(node, { field: t.field, near: nearOf(t.text, place) })]; } return []; })
     : nodes.filter((n) => n.type === 'element').map((node) => row(node));
   const next = offset + limit;
   return {
