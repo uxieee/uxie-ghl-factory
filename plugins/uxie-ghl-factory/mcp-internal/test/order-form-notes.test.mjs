@@ -7,7 +7,7 @@ import { orderFormNotes } from '../core/order-form-notes.mjs';
 
 const tool = (name) => TOOLS.find((t) => t.name === name), form = (value = true) => ({ type: 'element', id: 'of', meta: 'order-form', extra: { enableMultiProductSelect: { value } } }), text = { type: 'element', id: 'h', meta: 'heading', extra: {} };
 const page = (elements, more = {}) => ({ sections: [{ elements }], popupsList: [], trackingCode: { headerCode: '', footerCode: '' }, ...more }), item = (type = 'one_time', more = {}) => ({ _id: `SP${type}`, price: { _id: 'x', type }, ...more });
-const BOXES = 'The form shows a checkbox for each product, and only the first is ticked.', TRIAL = 'A price with a trial shows $0 due today.', PIXEL = 'The order form calls fbq itself: SubmitApplication after step 1 and OrderFormPurchase after the payment. With your own purchase event one sale can count twice.';
+const BOXES = 'The form shows a checkbox for each product, and only the first is ticked.', TRIAL = 'A price with a trial shows $0 due today.', PIXEL = 'The order form calls fbq itself: SubmitApplication after step 1 (seen on a live page) and OrderFormPurchase after the payment (read in its code, not seen). With your own purchase event one sale can count twice.';
 
 test('bl-760: checkboxes on a step with two products', () => {
   const two = [item(), item('recurring')]; assert.deepEqual(orderFormNotes(page([form()]), { products: two }), [BOXES]); assert.deepEqual(orderFormNotes(page([text], { popupsList: [{ elements: [form()] }] }), { products: two }), [BOXES], 'in a popup');
@@ -19,7 +19,7 @@ test('bl-760: checkboxes on a step with two products', () => {
 test('bl-1527: an order form on a page with a pixel of its own', () => {
   const code = "<script>fbq('track', 'Purchase')</script>"; for (const p of [page([form(false)], { trackingCode: { headerCode: code } }), page([form(false), { type: 'element', id: 'c', meta: 'custom-code', extra: { customCode: { value: { rawCustomCode: code } } } }])]) assert.deepEqual(orderFormNotes(p), [PIXEL]);
   assert.deepEqual(orderFormNotes(page([form(false)]), { funnel: { trackingCodeHead: '<script>fbq ("init", "1")</script>' } }), [PIXEL]); assert.deepEqual(orderFormNotes(page([text], { trackingCode: { headerCode: code } })), []); assert.deepEqual(orderFormNotes(page([form(false)], { trackingCode: { headerCode: '<script>gtag("event")</script>' } })), []);
-  const unread = (what) => [`Nobody looked for a pixel (fbq) in the code of ${what}: it could not be read. The order form calls fbq itself, so with your own purchase event one sale can count twice.`];
+  const unread = (what) => [`Nobody looked for a pixel (fbq) in the code of ${what}: it could not be read. The order form calls fbq itself, by its code also after the payment, so with your own purchase event one sale can count twice.`];
   assert.deepEqual(orderFormNotes(page([form(false)]), { funnel: null }), unread('the funnel')); assert.deepEqual(orderFormNotes(page([form(false)]), { funnel: null, pageRead: false }), unread('the stored page and the funnel')); assert.deepEqual(orderFormNotes(page([text]), { funnel: null, pageRead: false }), []); assert.deepEqual(orderFormNotes(page([form(false)], { trackingCode: { headerCode: code } }), { funnel: null }), [PIXEL]);
 });
 
@@ -59,6 +59,6 @@ test('bl-761: a second recurring product on a step', async () => {
 
 test('bl-766 and bl-1536: the arguments say how to publish without a change, and when header code runs', () => {
   const shape = tool('build_funnel_page').inputSchema.shape ?? tool('build_funnel_page').inputSchema, json = JSON.stringify(z.toJSONSchema(z.object(shape), { io: 'input' }));
-  assert.match(json, /To publish the saved draft without a change, send seo: \{\}, stepName and publish: true\./); assert.equal(json.match(/A <meta> in header code is in the page at once\. A <script> runs only after the page has started: code that must run first goes into the first custom-code element\./g)?.length, 2);
+  assert.match(json, /To publish the saved draft without a change, send seo: \{\}, stepName and publish: true\./); assert.equal(json.match(/A <script> in header code runs only after HighLevel has started the page \(seen on one funnel, in funnel code and in page code\): code that must run first goes into the first custom-code element\. A <meta> in funnel code was in <head> at once; for page code nobody looked\./g)?.length, 2);
   const none = z.object(shape).safeParse({ locationId: 'LOC', funnelId: 'F1', pageId: 'P1', stepId: 'S1', edits: [] }); assert.match(none.error.issues[0].message, /without a change, send seo: \{\}/);
 });

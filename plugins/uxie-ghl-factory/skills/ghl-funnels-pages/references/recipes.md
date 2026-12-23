@@ -483,7 +483,7 @@ conflate them.
 
 ### 5a. Funnel-level (applies to EVERY page in the funnel)
 
-**Purpose:** inject raw HTML/JS into `<head>`/before `</body>` on every page
+**Purpose:** add raw HTML/JS as head code and before `</body>` on every page
 of a funnel at once (analytics snippets, global custom markup).
 
 **Endpoint:** `POST /funnels/funnel/update-settings`
@@ -505,7 +505,8 @@ of a funnel at once (analytics snippets, global custom markup).
 confirm `trackingCodeHead`/`trackingCodeBody` match verbatim what you sent
 (these two field names come directly from the funnel-doc shape documented in
 recipe 3) — or fetch any **published** page of the funnel at its **public URL** and
-confirm the markup appears in `<head>`/before `</body>`. Do not use `/preview/{pageId}`
+confirm the markup is in the HTML: a `<meta>` of the head code in `<head>`, a `<script>` of the head code in the
+page data (5b says why), body code before `</body>`. Do not use `/preview/{pageId}`
 on a domained funnel (§0).
 
 **Known limits:**
@@ -545,17 +546,18 @@ injection above.
 ```json
 { "pageData": { "trackingCode": { "headerCode": "<meta/script>", "footerCode": "<script>" }, "...": "rest of pageData unchanged, see recipe 3" } }
 ```
-`headerCode` renders in `<head>`; `footerCode` renders before `</body>`, on
-that page only.
+On that page only. **A `<script>` in `headerCode` is not in `<head>` when the page arrives**: it stood only in the
+page data near the end of the HTML, and ran after HighLevel had started the page (seen 2026-12-17, one funnel, the same
+for funnel code). Code that must run first goes into the first `custom-code` element. A `<meta>` in FUNNEL code was in
+`<head>` at once; for page code nobody looked. `footerCode` renders before `</body>`.
 
 **Required IDs:** `pageId`, `funnelId`. Read the page's current `pageData`
 first (recipe 3) and only replace `trackingCode`; leave `sections`, `settings`,
 etc. as read.
 
 **Verification:** publish (recipe 7), confirm the page path (recipe 10), then fetch the
-**public URL** and confirm the injected markers are present in `<head>` and before
-`</body>` respectively — the check the proven script runs is
-`indexOf(marker) < indexOf("</head>")` / `< lastIndexOf("</body>")`.
+**public URL** and look for the markers anywhere in the HTML. Do not ask for a header script before `</head>`: it is not
+there. For the footer: `indexOf(marker) < lastIndexOf("</body>")`.
 
 ⚠️ That script polled the **preview** URL, which was valid on the domainless probe
 funnel it was written against but is a **false-failure trap on a domained funnel**

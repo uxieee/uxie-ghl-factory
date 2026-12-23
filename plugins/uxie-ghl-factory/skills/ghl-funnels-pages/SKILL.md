@@ -361,7 +361,7 @@ the builder and naked in public, or the reverse.
 🔴 **A new page is hidden.** `edit_funnel` hides a page that it makes (unless `leavePublic: true`), and `publish:true` does
 not open it: it only sets the version. Nobody can open the page until `edit_funnel` op `publish-page`. `build_funnel_page` says "published" only when
 the address is open; else `publicState`, first in its answer, names the call that opens it,
-or the read to do when it is not known. A secret address hides nothing: the source of a public page can list every step with its path (seen once).
+or the read to do when it is not known. A secret address is no protection: the source of one PREVIEW page listed the name, path and page id of the other steps (seen once, one funnel; a public address was not looked at).
 
 🔴 **Publishing FREEZES the page.** The URL of an open page serves the newest `live` version if one exists,
 and falls back to the newest draft if the page has never been published. So while no version is live,

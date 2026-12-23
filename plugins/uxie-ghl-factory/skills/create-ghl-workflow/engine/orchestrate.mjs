@@ -390,7 +390,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
   // every other math step). Both are result:'warning' in GHL, so both warn and neither aborts.
   checkGraphContextRules(built.autoSaveBody?.workflowData?.templates,
     { warn: (m) => report.warnings.push(m), skipGraphContextRules: opts.skipGraphContextRules });
-  for (const f of lintTriggerEffects(built.triggerBodies, built.autoSaveBody?.workflowData?.templates)) report.warnings.push(`${f.code}: ${f.msg}`);
+  for (const f of lintTriggerEffects(built.triggerBodies, built.autoSaveBody?.workflowData?.templates, built.autoSaveBody)) report.warnings.push(`${f.code}: ${f.msg}`);
   // Measured field caps (field-caps.mjs): the server stores an over-length value verbatim and
   // the round-trip reads clean; only the builder objects. Warned here — the build path's own
   // schema layer (action-schema) is the general check; this names the four caps crossed live.

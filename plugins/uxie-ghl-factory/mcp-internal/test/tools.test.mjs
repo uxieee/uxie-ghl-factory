@@ -204,8 +204,8 @@ test('unpublish_workflows does not assert what it never proved', () => {
     'the missing-updatedBy 400 does not say that; quoting a wrong error string is worse than quoting none');
   assert.doesNotMatch(description, /does not remove contacts already in flight/,
     'what draft does to in-flight enrollments is UNPROVEN — do not state it as fact');
-  assert.match(description, /paused_due_to_draft_mode.*What a new publish does with them is not known/,
-    'seen once since then (bl-1513); what is still open must be said, not silently dropped');
+  assert.match(description, /seen for time waits only.*paused_due_to_draft_mode.*the next step ran on time.*a message can still go out.*What a new publish does with them is not known/,
+    'two time waits were seen, with opposite ends (2026-12-14, bl-1513; 2026-09-21, a scheduled pause); what is still open must be said, not silently dropped');
   assert.match(description, /results envelope/,
     'a refusal carries a full results envelope, so callers must be told the body shape cannot confirm success');
 });

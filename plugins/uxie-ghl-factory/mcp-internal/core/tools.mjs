@@ -1407,8 +1407,8 @@ async function workflowValidationGate({
 /** The products of a step, or null when they could not be read. */
 const productsOrNull = async (gw, { locationId, funnelId, stepId }) => { try { const { res, rows } = await readStepProducts(gw, locationId, funnelId, stepId); return res.ok ? rows : null; } catch { return null; } };
 const PUBLISH_UNCHANGED = 'To publish the saved draft without a change, send seo: {}, stepName and publish: true.';
-/** Seen in a client account, for the code of a page and of a funnel (bl-1536). */
-const WHEN_HEAD_RUNS = 'A <meta> in header code is in the page at once. A <script> runs only after the page has started: code that must run first goes into the first custom-code element.';
+/** Seen once, 2026-12-17 on the public page of one funnel (bl-1536): a <script> in funnel code and in page code stood only in the data of the page, a <meta> in funnel code stood in <head>. */
+const WHEN_HEAD_RUNS = 'A <script> in header code runs only after HighLevel has started the page (seen on one funnel, in funnel code and in page code): code that must run first goes into the first custom-code element. A <meta> in funnel code was in <head> at once; for page code nobody looked.';
 
 /** A copy keeps the steps that write custom values of the account: a test run of a client's copy set a live counter to 0 (bl-1251). */
 function realValuesLine(templates) {
@@ -1419,8 +1419,9 @@ function realValuesLine(templates) {
   const names = steps.map((t) => `"${t.name ?? t.id}" (${t.type === 'math_operation' ? t.attributes.updateField : t.attributes?.name ?? t.attributes?.custom_value_id ?? 'custom value'})`).join(', ');
   return { realValues: `${steps.length === 1 ? '1 step of the copy writes' : `${steps.length} steps of the copy write`} real custom values: ${names}. A test run of the copy changes them for everybody. Switch these steps off, or point them at a test value first.` };
 }
-/** What a draft does to the people inside (bl-1513): seen once in a client account, the same log word in ours. */
-const IN_A_WAIT = 'People who stand in a wait stay there. When the wait ends, the log says paused_due_to_draft_mode and no later step runs. What a new publish does with them is not known.';
+/** What a draft does to the people inside. Two people in a time wait were seen, with opposite ends: 2026-12-14, a 2-day wait, workflow set to draft (bl-1513); 2026-09-21, a 1-minute
+ *  wait, workflow in a scheduled pause, which makes it a draft too (knowledge workflows/50-runtime/scheduled-pause.md, Probe B). No other kind of wait was seen. */
+const IN_A_WAIT = 'People in a wait: seen for time waits only, and not the same each time. Once the log said paused_due_to_draft_mode when the wait ended, and no later step ran in the next 70 minutes. Once, in a scheduled pause, the next step ran on time. So a message can still go out. What a new publish does with them is not known.';
 
 function fieldCapGate({ templates, scope, allowOverCap, warnings }) {
   const findings = checkFieldCaps(templates, { scope });
@@ -4048,7 +4049,7 @@ export const TOOLS = [
       const doctrineInput = args.lintPack ?? readProjectLintPack(deps.state, args.locationId);
       const doctrine = doctrineInput ? loadDoctrinePack(doctrineInput) : { rules: null, errors: [] };
       const lints = runLints(
-        { templates, triggers: trg?.ok && [trg.json, trg.json?.triggers, trg.json?.data].some(Array.isArray) ? triggerList : null, settings: { window: body.json?.window }, status: body.json?.status },
+        { templates, triggers: trg?.ok && [trg.json, trg.json?.triggers, trg.json?.data].some(Array.isArray) ? triggerList : null, settings: { window: body.json?.window, allowMultiple: body.json?.allowMultiple, allowMultipleOpportunity: body.json?.allowMultipleOpportunity }, status: body.json?.status },
         { catalog: loadCatalog(), customFields, customValues,
           doctrinePack: doctrine.rules,
           packs: doctrine.rules ? ['platform', 'hygiene', 'doctrine'] : ['platform', 'hygiene'] },
@@ -7476,8 +7477,8 @@ export const TOOLS = [
       }
       // What a trigger does in a real run (lints/trigger-effects.mjs): only what THIS edit brings in.
       {
-        const was = new Set(lintTriggerEffects(triggerOps.length ? existingTriggers : gateTriggers, fresh.workflowData?.templates).map((f) => f.msg));
-        for (const f of lintTriggerEffects(gateTriggers, templates)) if (!was.has(f.msg)) warnings.push(`${f.code}: ${f.msg}`);
+        const was = new Set(lintTriggerEffects(triggerOps.length ? existingTriggers : gateTriggers, fresh.workflowData?.templates, fresh).map((f) => f.msg));
+        for (const f of lintTriggerEffects(gateTriggers, templates, { ...fresh, ...commitBody })) if (!was.has(f.msg)) warnings.push(`${f.code}: ${f.msg}`);
       }
       // checkFromEmailFormat needs the workflow's sending domain. Read it only when the From Email could
       // fail on SOME domain, so an edit of a workflow with a well-formed address stays network-identical.
@@ -15046,13 +15047,14 @@ export const TOOLS = [
             }
             if (change && typeof gw.uid !== 'string') { plan = { refuse: 'resetting split tests needs the user id, and this credential carries none. Change the domain in the page builder settings.' }; break; }
             plan = { method: 'POST', path: '/funnels/funnel/update-settings', body: settingsBody(args.locationId, funnel, s, { location, resetSplitTests: !!change, userId: gw.uid }), copyOf: settingsFrom(funnel) };      // copyOf: what is stored (core/foreign-accounts.mjs)
-            // HighLevel makes the addresses new for another domain (bl-759): which ones are hidden now?
+            // The addresses can be new and open after the change (bl-759, seen once: a domain that was deleted and connected again). Which ones are hidden now?
             if (s.domainId !== undefined && s.domainId !== (funnel.domainId ?? '')) {
               const rows = funnel.domainId ? await addressRows(gw, args.locationId, args.funnelId) : [];
-              if (!rows) return fail(CODES.ENGINE_ABORT, 'the addresses of this funnel could not be read, so nobody could say later which pages are hidden today and open after the change', 'Nothing was sent. Try again.');
-              const hidden = funnel.domainId ? rows.filter((r) => isHidden(r) && r.deleted !== true) : null;
-              if (s.domainId && (funnel.steps ?? []).length) Object.assign(plan, { hidden, domainName });
-              if (hidden?.length) plan.notes = hiddenToday(hidden);
+              if (!rows && s.domainId) return fail(CODES.ENGINE_ABORT, 'the addresses of this funnel could not be read, so nobody could say later which pages are hidden today and open after the change', 'Nothing was sent. Try again.');
+              // null: nobody knows what was hidden. Also when a deleted domain took all addresses with it.
+              const hidden = funnel.domainId && rows?.length ? rows.filter((r) => isHidden(r) && r.deleted !== true) : null, hasSteps = (funnel.steps ?? []).length > 0;
+              if (s.domainId && hasSteps) Object.assign(plan, { hidden, domainName });
+              const notes = hiddenToday(hidden, { unread: !rows, gone: Boolean(funnel.domainId && s.domainId && hasSteps && rows?.length === 0) }); if (notes.length) plan.notes = notes;
             }
             break;
           }

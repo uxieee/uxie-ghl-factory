@@ -1,5 +1,5 @@
-// What an order form does that its settings do not say. All of it was seen in the shop of a client (bl-760, bl-761, bl-1527); the purchase
-// event is read in HighLevel's own form code. Nothing is refused: the page is right, only the seller expects something else.
+// What an order form does that its settings do not say. It was seen in the shop of a client (bl-760, bl-761, bl-1527), but not the purchase event:
+// that one was only read in HighLevel's own form code. Nothing is refused: the page is right, only the seller expects something else.
 const elementsOf = (page) => [...(page?.sections ?? []), ...(page?.popupsList ?? [])].flatMap((s) => s?.elements ?? []).filter((e) => e?.type === 'element');
 const isForm = (e) => e.meta === 'order-form', isPixel = (code) => /\bfbq\s*\(/.test(JSON.stringify(code) ?? '');
 const hasPixel = (page, funnel) => [page?.trackingCode, funnel?.trackingCodeHead, funnel?.trackingCodeBody, ...elementsOf(page).filter((e) => e.meta === 'custom-code').map((e) => e.extra)].some(isPixel);
@@ -20,7 +20,7 @@ export function orderFormNotes(page, { products, funnel, pageRead = true } = {})
   if (products === null && hasProductBoxes(page)) notes.push('The products of this step could not be read, so nobody looked if the form shows a checkbox for each of them.');
   if (hasProductBoxes(page) && main.length > 1) notes.push(`The form shows a checkbox for each product, and only the first is ticked.${main.some((p) => p.price?.trialPeriod > 0) ? ' A price with a trial shows $0 due today.' : ''}`);
   if (!elementsOf(page).some(isForm)) return notes;
-  if (!hasPixel(page, funnel)) { if (unread.length) notes.push(`Nobody looked for a pixel (fbq) in the code of ${unread.join(' and ')}: it could not be read. The order form calls fbq itself, so with your own purchase event one sale can count twice.`); }
-  else notes.push('The order form calls fbq itself: SubmitApplication after step 1 and OrderFormPurchase after the payment. With your own purchase event one sale can count twice.');
+  if (!hasPixel(page, funnel)) { if (unread.length) notes.push(`Nobody looked for a pixel (fbq) in the code of ${unread.join(' and ')}: it could not be read. The order form calls fbq itself, by its code also after the payment, so with your own purchase event one sale can count twice.`); }
+  else notes.push('The order form calls fbq itself: SubmitApplication after step 1 (seen on a live page) and OrderFormPurchase after the payment (read in its code, not seen). With your own purchase event one sale can count twice.');
   return notes;
 }
