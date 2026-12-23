@@ -27,7 +27,7 @@ Three rules hold for every tool here:
 
 Two reads that are not on the table above:
 - `list_account_entities` now lists its failed reads as `unreadable: [{key, status}]`. A key that is `[]` **and listed there** was not read. A key that is `[]` and not listed is genuinely empty. Before you tell the user that an account has no pipelines, calendars or similar, check that key is not in `unreadable`.
-- `find_workflows_using` (returns `workflows`) lists the workflows that contain a trigger type. Use it for the trigger-overlap check below.
+- `find_workflows_using` (returns `workflows`) lists the workflows that contain a trigger type. Pass `kind: "trigger"`: the search index misses triggers of drafts and switched-off ones, and then each workflow's own list is read too. Use it for the trigger-overlap check below.
 
 ## Gated tools
 
@@ -48,9 +48,9 @@ has a policy that is not a GHL rule (for example "no send before 8am"). Do not p
 
 Before you create a workflow that listens for a trigger type, check which workflows already listen for it:
 
-1. `find_workflows_using` with `types` set to the draft's trigger types, `returns: "workflows"`, and a `limit` above the expected count.
-2. For each hit, read its triggers: one `GET /workflow/{loc}/trigger?workflowId=` per hit, keeping each row's `type` and `conditions`. Read the
-   draft's own trigger rows the same way (or from the draft you are building).
+1. `find_workflows_using` with `types` set to the draft's trigger types, `kind: "trigger"`, `returns: "workflows"`, and a `limit` above the expected count.
+2. Each hit comes with its `triggers` (`type`, `conditions`). Only a hit with `source: "search index"` has none: read `GET /workflow/{loc}/trigger?workflowId=` for it.
+   Take the draft's own trigger rows from the draft you are building, or read them the same way.
 3. Pipe into the overlap check: `node scripts/trigger-overlap-cli.mjs` in the create skill's folder, with stdin
    `{"types": [...], "draftTriggers": [{type, conditions}], "found": <that data, each workflow with a "triggers" array>, "excludeId": "<the draft's id, if it exists>"}`.
 4. Read the verdicts. **WILL** = same trigger type with no filters or identical filters: both fire on the same event. **MIGHT** = "might also

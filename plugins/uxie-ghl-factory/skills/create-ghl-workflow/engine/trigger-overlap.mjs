@@ -95,7 +95,7 @@ export function triggerOverlap({ types = [], draftTriggers = null, found = {}, e
   }
   if (found?.complete !== true || !Array.isArray(found?.workflows)) {
     return { ...base, complete: false, hits: [], publishedHits: [], draftHits: [], cannotOverlap: [],
-      note: 'the find_workflows_using read is incomplete (complete is not true), so this is not a clear answer. Re-run the read as one call with a limit above count.' };
+      note: 'the find_workflows_using read is incomplete (complete is not true), so this is not a clear answer. Its warnings say what is missing: call it again with a limit above count, or read the workflows that it names.' };
   }
   const judged = found.workflows
     .filter((w) => w && (w.id ?? null) !== null && String(w.id) !== String(excludeId ?? ''))

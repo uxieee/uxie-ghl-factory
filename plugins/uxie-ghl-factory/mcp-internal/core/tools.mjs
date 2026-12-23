@@ -120,6 +120,7 @@ import { searchMergeTags } from '../../skills/create-ghl-workflow/engine/merge-t
 import { digestWorkflow, fingerprintWorkflow, fingerprintDocument } from '../../skills/create-ghl-workflow/engine/digest.mjs';
 import { entityCapabilities } from '../../skills/create-ghl-workflow/engine/entities.mjs';
 import { readCache } from './read-cache.mjs';
+import { joinRoster, readTriggerRoster, rosterWarning } from './trigger-roster.mjs';
 import {
   baseKnownFields,
   buildColumns,
@@ -9117,6 +9118,8 @@ export const TOOLS = [
       + 'returns:"workflows" (default) lists workflows containing any; returns:"steps" lists the matching step documents with '
       + 'workflowId and stored attributes. 🔴 The modes count DIFFERENT THINGS (`wait`: 438 step documents in 61 workflows) — '
       + 'never report one as the other. '
+      + 'kind:"trigger" also reads each workflow\'s own trigger list, because the index misses triggers of drafts and switched-off ones '
+      + '(200 workflows at most; `source` says who has the row, and complete:false how many were not read). '
       + '🔴 OFFSET PAGING IS UNSTABLE (measured 2026-09-21: 326 rows walked at limit 100 gave 300 unique) and `searchAfter` in the '
       + 'body is IGNORED (page 1 again). The complete read is ONE call with `limit` above `count`; rows are reconciled against '
       + 'GHL\'s `count` and deduped, and a short result is `complete:false` with a coded warning. '
@@ -9134,7 +9137,9 @@ export const TOOLS = [
       limit: z.number().default(100),
       offset: z.number().default(0),
     }),
-    capabilities: [{ method: 'POST', path: '/workflows/es/search' }, { method: 'GET', path: '/workflow/{loc}/{wid}' }],
+    capabilities: [{ method: 'POST', path: '/workflows/es/search' }, { method: 'GET', path: '/workflow/{loc}/{wid}' },
+      // kind:'trigger' only: every workflow, and its own trigger list (core/trigger-roster.mjs).
+      { method: 'GET', path: '/workflow/{loc}/list' }, { method: 'GET', path: '/workflow/{loc}/trigger' }],
     // Verified 2026-09-21: this is an Elasticsearch query — a search, over POST because that is
     // how GHL's own es/search endpoint takes a query body. classifyCall would otherwise refuse
     // this on an unbound registration.
@@ -9171,6 +9176,16 @@ export const TOOLS = [
           'The response shape changed. Read it with raw_request before trusting a count from here.');
       }
       const total = r.json?.count ?? null;
+      // bl-1515, bl-1496: for triggers the index is not enough. The workflows' own lists decide what is complete.
+      const roster = kind === 'trigger' ? await readTriggerRoster({ gw, account: args.locationId, types }) : null;
+      const result = (unique, recon) => {
+        const found = roster ? joinRoster({ returns, indexed: unique, roster }) : unique;
+        const complete = roster ? roster.complete : recon.complete;
+        const warnings = complete ? [] : [roster ? { code: CODES.TRIGGER_LISTS_NOT_ALL_READ, detail: rosterWarning(roster) } : { code: CODES.ES_SEARCH_RECONCILIATION_SHORT, detail: recon.detail }];
+        return { found, complete, warnings, count: roster ? found.length : total, read: roster ? { indexCount: total, workflows: roster.workflows, workflowsRead: roster.read, workflowsNotRead: roster.notRead } : {} };
+      };
+      // The index knows no switched-off trigger, so a trigger type that is asked for without the kind can be missed.
+      const anyKind = kind === 'any' ? ' For a trigger type pass kind:"trigger": the index misses triggers of drafts and switched-off ones, and then each workflow\'s own list is read too.' : '';
       // `POST /workflows/es/search` has no stable ordering under `offset` (measured live
       // 2026-09-21 — see CODES.ES_SEARCH_RECONCILIATION_SHORT and the tool description), so a
       // page can hand back a document this same walk already returned on an earlier page. A
@@ -9228,22 +9243,23 @@ export const TOOLS = [
           status: w.status ?? null, paused: w.paused ?? null, folderId: w.parentId ?? null,
         }));
         const { unique, duplicatesDropped } = dedupe(mapped, (w) => (w.id == null ? null : String(w.id)));
-        const recon = reconcile(rows.length, total);
+        const { found, complete, warnings, count, read } = result(unique, reconcile(rows.length, total));
         return ok({
           countIs: 'workflows containing at least one of these types',
-          count: total,
+          count,
+          ...read,
           searched: types,
           duplicatesDropped,
-          complete: recon.complete,
+          complete,
           // An INCOMPLETE result publishes no workflow list. `workflows` is the key every caller
           // reads, and a short array under it is a partial answer that reads as a whole one to
           // anyone who does not also check `complete` — the defect this fix exists for. The rows
           // read are still real evidence, kept under a name nobody mistakes for the whole set.
-          workflows: recon.complete ? unique : null,
-          partialWorkflows: recon.complete ? null : unique,
-          warnings: recon.complete ? [] : [{ code: CODES.ES_SEARCH_RECONCILIATION_SHORT, detail: recon.detail }],
+          workflows: complete ? found : null,
+          partialWorkflows: complete ? null : found,
+          warnings,
           note: 'count is WORKFLOWS here. returns:"steps" counts step DOCUMENTS instead, and the two differ — '
-            + 'one workflow can hold several matching steps.',
+            + `one workflow can hold several matching steps.${anyKind}`,
         });
       }
       const mapped = rows.map((w) => ({
@@ -9258,19 +9274,20 @@ export const TOOLS = [
         mapped,
         (s) => (s.workflowId == null || s.stepId == null ? null : `${s.workflowId}::${s.stepId}`),
       );
-      const recon = reconcile(rows.length, total);
+      const { found, complete, warnings, count, read } = result(unique, reconcile(rows.length, total));
       return ok({
         countIs: 'step/trigger documents matching these types',
-        count: total,
+        count,
+        ...read,
         searched: types,
         duplicatesDropped,
-        complete: recon.complete,
+        complete,
         // Same discipline as `workflows` above, keyed on (workflowId, stepId) identity instead.
-        steps: recon.complete ? unique : null,
-        partialSteps: recon.complete ? null : unique,
-        warnings: recon.complete ? [] : [{ code: CODES.ES_SEARCH_RECONCILIATION_SHORT, detail: recon.detail }],
+        steps: complete ? found : null,
+        partialSteps: complete ? null : found,
+        warnings,
         note: 'count is step DOCUMENTS, not workflows — several may live in one workflow. Attributes are '
-          + 'returned as stored, but CANNOT be filtered on server-side (see the tool description).',
+          + `returned as stored, but CANNOT be filtered on server-side (see the tool description).${anyKind}`,
       });
     }, args),
   },

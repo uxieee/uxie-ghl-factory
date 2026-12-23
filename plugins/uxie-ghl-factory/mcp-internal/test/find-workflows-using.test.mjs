@@ -43,6 +43,25 @@ test('kind narrows INSIDE the join, because it describes the child and not the w
   assert.deepEqual(outer.value.map((f) => f.field), ['docKey', 'docType'], 'the docType filter belongs in the CHILD clause');
 });
 
+// The index and the workflows' own trigger lists (core/trigger-roster.mjs). `flows`: [id, status, triggers]; `index`: what the search answers.
+const accountGw = (flows, index, broken = []) => ({ state: { tokenFile: '/fixture/token.txt' }, makeGw: () => ({ loc: 'LOC', call: async (method, path) => {
+  const u = new URL(path, 'https://x.example'), j = (json) => ({ status: 200, ok: true, json });
+  if (u.pathname === '/workflows/es/search') return j(index); if (u.pathname === '/workflow/LOC/list') return j({ count: flows.length, rows: flows.map(([id, status]) => ({ id, name: `W ${id}`, status })) });
+  const id = u.searchParams.get('workflowId'); return broken.includes(id) ? { status: 503, ok: false, json: null } : j(flows.find((f) => f[0] === id)[2]);
+} }) });
+const trig = (id, active) => ({ id, type: 'refund', name: `T ${id}`, active, deleted: false, conditions: [] });
+test('bl-1515: the index says 0, and a draft holds the trigger → it is found, and the answer says where', async () => {
+  const flows = [['w1', 'published', []], ['w2', 'draft', [trig('t2', false)]]]; const run = (args, broken) => tool().handler({ locationId: 'LOC', types: ['refund'], kind: 'trigger', ...args }, accountGw(flows, { count: 0, workflows: [] }, broken));
+  const r = await run({}); assert.equal(r.data.count, 1); assert.equal(r.data.complete, true); assert.deepEqual(r.data.workflows.map((w) => [w.id, w.source]), [['w2', 'trigger list']]); assert.deepEqual([r.data.indexCount, r.data.workflowsRead, r.data.workflowsNotRead], [0, 2, 0]);
+  const s = await run({ returns: 'steps' }); assert.deepEqual(s.data.steps.map((x) => [x.workflowId, x.stepId, x.active, x.source]), [['w2', 't2', false, 'trigger list']]);
+  const short = await run({}, ['w1']); assert.equal(short.data.complete, false); assert.equal(short.data.workflows, null); assert.equal(short.data.partialWorkflows.length, 1); assert.equal(short.data.warnings[0].code, 'TRIGGER_LISTS_NOT_ALL_READ'); assert.match(short.data.warnings[0].detail, /1 of 2 workflows.*w1/s);
+});
+test('bl-1496: a trigger that the index has too counts once; without the kind the note says what can be missing', async () => {
+  const flows = [['w1', 'draft', [trig('t1', true), trig('t2', false)]]]; const index = { count: 1, workflows: [{ docType: 'trigger', docKey: 'refund', workflowJoinField: { parent: 'w1' }, meta: { id: 't1', type: 'refund', name: 'T t1' } }] };
+  const r = await tool().handler({ locationId: 'LOC', types: ['refund'], kind: 'trigger', returns: 'steps' }, accountGw(flows, index)); assert.deepEqual(r.data.steps.map((x) => [x.stepId, x.source]), [['t1', 'both'], ['t2', 'trigger list']]);
+  const any = await tool().handler({ locationId: 'LOC', types: ['refund'], returns: 'steps' }, accountGw(flows, index)); assert.equal(any.data.count, 1); assert.match(any.data.note, /kind:"trigger"/); assert.equal('source' in any.data.steps[0], false);
+});
+
 test('an empty types list is refused rather than matching the whole index', async () => {
   const r = await tool().handler({ locationId: 'LOC', types: [] }, gw([], {}));
   assert.equal(r.ok, false);
