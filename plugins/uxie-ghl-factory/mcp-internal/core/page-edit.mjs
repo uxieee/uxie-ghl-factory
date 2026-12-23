@@ -27,6 +27,7 @@ import { replaceText, textAt } from './page-text.mjs';
 import { landedOf } from './page-file.mjs';
 import { nodeLayerCss, storedMap, LAYER_SPEC_KEYS } from './style-layer.mjs';
 import { applyDynamicText, DTR_KINDS } from './dynamic-text.mjs';
+import { withStoredClass } from './element-class.mjs';
 import { typographyValue, setRootVars, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, isWebFont, upsertCustomFont, customFamily, setPageColors, pageColorValue, PAGE_COLOR_SLOTS } from './page-fonts.mjs';
 import { entranceClass, hoverClass, entranceCss, hoverCss, stripAnimationCss, parentAnimationOffset, ENTRANCE_METAS, HOVER_METAS } from './page-animation.mjs';
 
@@ -372,7 +373,7 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
       }
       // An image or svg keeps its click action in imageActions / svgImageActions, not `action` (funnel-pages.mjs).
       if (o.extra) {
-        try { o.extra = routeClickAction(hit.node.meta, o.extra); } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
+        try { o.extra = withStoredClass(routeClickAction(hit.node.meta, o.extra)); } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
       }
       // The Element name (Layers panel / Settings → Element name) is the node's own `title`; a builder-saved node has no separate copy.
       if (typeof o.title === 'string') {
