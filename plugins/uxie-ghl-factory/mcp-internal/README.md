@@ -105,20 +105,24 @@ every login that reaches its account, so a bound server looks at two things, for
   `otherAccounts` whether the list is there.
 
 **A write of `raw_request` to an object.** The server remembers the ids of the records and rows that came in
-answers of its own account (the answer of a `POST` that only repeats an id does not count). It writes to such an
-object at once. For any other object it reads first: the `GET` of the same path, then the `GET` of the nearest
-object above it. A foreign owner ends the call; an own account in the path is no proof. When a read answered and
-named no owner, an own account in the path is enough. The objects that the query and the top fields of the body
-name (`id`, `ids`, `templateId`, `contact_ids`) are not read: they are known from an answer, or stand at the same
-place of the stored object. Everything else is refused once. The refusal names what to look at; then send the same
-call with `ownerUnknown:"checked"`, and the server keeps it in mind. A `#` in the path is refused.
+answers of its own account (the answer of a `POST` that only repeats an id does not count). The rows of a list
+count also when they do not name an account, if the request names this account in its path or query and no other
+object. The server writes to such an object at once. Every other object in the path is read first, each by its
+own `GET`: a foreign owner ends the call, and a read proves only the object that it asked for. An own account in
+the path is no proof; it is enough only when the `GET` of the exact path answers with the object and names nobody.
+The objects that the query and the top of the body name are not read: a field like `id`, `ids` or `template_id`,
+and any other value, list item or key that is exactly an id. They are known from an answer, or stand at the same
+place of the stored object. Everything else is refused, and the refusal names what to look at. Ask the list of the
+account, and the same call goes through. `ownerUnknown:"checked"` is for an object that no list shows: it counts
+for one call and is not remembered. A `#` in the path is refused.
 
-What stays open: an object whose answers never name an account, opened by its id alone, looks the same as one of
-ours. An unknown id deeper inside a raw body is not asked for. And while the list is not there
-(`otherAccounts.layer` is not `on`), an account inside a path that the catalogue does not know, or behind a
-`%2f`, is not seen. Such a write still requires `confirm: true`. `push_snapshot` does not ask the account that a
-snapshot was made from when the server is not bound to it: a push with workflows is then refused, because a
-published one arrives live, and goes on with `allowPublishedWorkflows: true`.
+What stays open: an object whose answers never name an account, opened by the other tools by its id alone, looks
+the same as one of ours. An account that was made after the server read the list is not known by its id until the
+next start; its objects still name it. An unknown id deeper inside a raw body is not asked for. And while the
+list is not there (`otherAccounts.layer` is not `on`), an account inside a path that the catalogue does not know,
+or behind a `%2f`, is not seen. Such a write still requires `confirm: true`. `push_snapshot` does not ask the
+account that a snapshot was made from when the server is not bound to it: a push with workflows is then refused,
+because a published one arrives live, and goes on with `allowPublishedWorkflows: true`.
 
 ## Install / registration
 

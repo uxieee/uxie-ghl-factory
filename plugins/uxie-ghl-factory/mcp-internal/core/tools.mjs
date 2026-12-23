@@ -10620,7 +10620,7 @@ export const TOOLS = [
       // for this exact request, as well as confirm:true. Ignored on every other call.
       acknowledge: z.string().optional(),
       // A bound server refuses a write to an object whose account nothing names (core/foreign-accounts.mjs). The refusal says what to look at first.
-      ownerUnknown: z.literal('checked').optional().describe('only after a refusal that asks for it: the object was found in a list of this account'),
+      ownerUnknown: z.literal('checked').optional().describe('only after a refusal that asks for it, and for that one call: you know from elsewhere that the object is of this account'),
     }),
     capabilities: [],
     handler: async (args, deps) => guard(async () => {

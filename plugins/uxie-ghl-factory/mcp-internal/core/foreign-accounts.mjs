@@ -6,7 +6,7 @@
 //   the list     The server knows the ids of the other accounts of this login. Such an id is refused anywhere in the arguments, and in the
 //                path, the query and the body of each request, also on a route that no catalogue knows.
 //   raw_request  A write to an object that no answer has shown yet reads it first. When nothing says whose it is, the call has to say it. The same
-//                for the objects that its query and the top fields of its body name.
+//                for the objects that its query and the top of its body name.
 //
 // Only for a server that is bound to accounts. The ids of the others stay in memory: no file, no log and no answer ever holds one.
 // Reading the list never holds a read up for more than two seconds. A write waits for it. Without the list the first part and the rules by
@@ -56,15 +56,25 @@ const partsOf = (path) => (wirePathname(String(path)) ?? String(path).split(/[?#
 const isObjectId = (part) => /^(?:\d+|(?=.*\d)[\w-]{16,})$/.test(part) || /^(?=.*[a-z])(?=.*[A-Z])[A-Za-z]{20}$/.test(part);
 const isPlain = (part) => /^[\w-]*$/.test(part);
 /** The fields that name an object: id, _id, ids, templateId, contact_ids. Accounts have their own rules, and a user belongs to no account. */
-const NAMES_OBJECT = /^(?:_?ids?|\w*(?:Ids?|_ids?))$/, NO_OBJECT = /^(?:location|alt|sub_?account|company|agency|user|updated_?by|created_?by)_?ids?$/i;
+const NAMES_OBJECT = /^(?:_?ids?|\w*(?:Ids?|_ids?))$/, NO_OBJECT = /^(?:locations?|alt|sub_?accounts?|company|companies|agency|agencies|users?|assigned_?(?:to|users?)|followers?|\w+ed_?by)(?:_?ids?)?$/i;
 const wordsIn = (v) => (['string', 'number'].includes(typeof v) ? decoded(String(v)).match(/[\w-]+/g) ?? [] : v !== null && typeof v === 'object' ? Object.values(v).flatMap(wordsIn) : []);
-/** {at, id} for each object that the fields of a value name: the top fields, or with `deep` all of them. */
+/** The ids that a text is, alone or with commas between: 20 letters and digits, 24 hexadecimal ones, or a UUID. They count under any name. */
+const exactIds = (v) => (typeof v === 'string' ? decoded(v).split(',').map((s) => s.trim()).filter((s) => /^(?:[a-f0-9]{24}|[a-f0-9]{8}-[a-f0-9-]{27})$/i.test(s) || (/^[A-Za-z0-9]{20}$/.test(s) && /[A-Za-z]/.test(s) && isObjectId(s))) : []);
+/** {at, id} for each object that a value names: at its top, or with `deep` everywhere. */
 function* objectsNamed(value, deep, at = []) {
-  for (const o of [value].flat(Infinity).filter(isMap)) for (const [key, v] of Object.entries(o)) {
-    if (NAMES_OBJECT.test(key) && !NO_OBJECT.test(key)) for (const id of wordsIn(v)) if (isObjectId(id) && !/^\d{1,3}$/.test(id)) yield { at: [...at, key], id };
-    if (deep) yield* objectsNamed(v, deep, [...at, key]);
+  for (const o of [value].flat(Infinity)) {
+    if (!isMap(o)) { for (const id of exactIds(o)) yield { at, id }; continue; }
+    for (const [key, v] of Object.entries(o)) {
+      const here = [...at, key], items = [v].flat(Infinity); for (const id of exactIds(key)) yield { at, id };
+      if (!NO_OBJECT.test(key)) for (const id of [...(NAMES_OBJECT.test(key) ? wordsIn(v).filter((w) => isObjectId(w) && !/^\d{1,3}$/.test(w)) : []), ...items.flatMap(exactIds)]) yield { at: here, id };
+      if (deep) yield* objectsNamed(items.filter(isMap), deep, here);
+    }
   }
 }
+const asJson = (text) => { if (typeof text !== 'string' || !/^\s*[{[]/.test(text)) return text; try { return JSON.parse(text); } catch { return text; } };
+/** The query as a list of fields, each pair by itself: a key can stand twice, and ids[], filter[templateId] and filter={"templateId": …} name one too.
+ *  Some servers split at ";" also, and a second "?" is no second query for others. */
+const fieldsOf = (path) => { const query = queryOf(path); return [query, ...query.split(/[&;?]/)].flatMap((part) => [...new URLSearchParams(part)]).map(([key, v]) => key.split(/[[\].]+/).filter((k) => k && !/^\d+$/.test(k)).reduceRight((inner, k) => ({ [k]: inner }), asJson(v))); };
 /** What stands at a place of an object, lists on the way included. */
 const standsAt = (object, at) => at.reduce((list, key) => list.flat(Infinity).filter(isMap).map((o) => o[key]), [object]);
 const nameOf = (at) => at.filter((k) => /^[A-Za-z_][\w-]{0,39}$/.test(k)).slice(0, 6).join('.');
@@ -78,12 +88,14 @@ const accountsOf = (o) => [o.locationId, o.location_id, ...[['altId', 'altType']
   .flat().flatMap((v) => (isMap(v) ? [v.id, v._id] : [v])).filter((id) => isId(id) && canBeAccount(id));
 /** The answer, and what its "data" envelopes hold: {data: {post: {…}}}. */
 const layersOf = (json) => { const layers = []; for (let v = Array.isArray(json) ? { rows: json } : json; isMap(v); v = v.data) layers.push(v); return layers; };
-/** The records of an answer, and the rows of its lists: at the top, or one envelope deeper. `inside`: also look into this one? */
-const recordsIn = (json, inside = () => true) => layersOf(json).flatMap((top) => [top, ...Object.entries(top).filter(([key, part]) => key !== 'data' || !isMap(part)).flatMap(([, part]) => (Array.isArray(part) ? part
-  : isMap(part) && inside(top) ? [part, ...Object.values(part).filter(Array.isArray).flat()] : []))]).filter(isMap);
-/** The accounts that they name. An object that names its account itself speaks for what stands inside it: a step of a workflow can hold an old id
- *  of the account that it was copied from. */
-export const ownersIn = (json) => recordsIn(json, (top) => !(hasId(top) && accountsOf(top).length)).flatMap(accountsOf);
+/** The maps that stand in an answer, and the rows of its lists: at the top, or one envelope deeper. */
+const partsIn = (top) => Object.entries(top).filter(([key, part]) => key !== 'data' || !isMap(part)).map(([, part]) => part);
+const mapsIn = (json) => layersOf(json).flatMap((top) => [top, ...partsIn(top).filter(isMap)]);
+const rowsIn = (json) => layersOf(json).flatMap(partsIn).flatMap((part) => (Array.isArray(part) ? part : isMap(part) ? Object.values(part).filter(Array.isArray).flat() : [])).filter(isMap);
+const recordsIn = (json) => [...mapsIn(json), ...rowsIn(json)];
+/** The accounts that an answer shows. Each row counts. A map does not when the object around it names its account itself: a copied object can keep
+ *  an old id of the account that it was made in. */
+export const ownersIn = (json) => { const quiet = new Set(layersOf(json).filter((top) => hasId(top) && accountsOf(top).length).flatMap(partsIn)); return recordsIn(json).filter((o) => !quiet.has(o)).flatMap(accountsOf); };
 /** The accounts that prove whose the object is that was asked for. When the top is that object, only what it says itself. */
 const provenBy = (json) => { const layers = layersOf(json), i = layers.findIndex(hasId); return i < 0 ? ownersIn(json) : layers.slice(0, i + 1).flatMap(accountsOf); };
 /** Two answers hold rows of several accounts on purpose (of 394 routes in our captures): the snapshots of an agency, where the account is the
@@ -143,13 +155,21 @@ export function otherAccountsStatus(state) {
 
 const SEEN = new WeakMap(), MOST_SEEN = 50_000;   // the state of a server → {id of an object → its account}
 const seenBy = (state) => { if (!SEEN.has(state)) SEEN.set(state, new Map()); return SEEN.get(state); };
-const keep = (seen, id, account) => { seen.delete(id); seen.set(id, account); };
+const keep = (seen, id, account) => { seen.delete(id); seen.set(id, account); }, trim = (seen) => { for (const id of seen.keys()) { if (seen.size <= MOST_SEEN) break; seen.delete(id); } };
 /** Keeps the ids of the records and rows that name their account themselves: the id of the record, not the ids inside it. `sent`: the text of the
  *  request, for a POST: an answer that only repeats an id proves nothing. */
 function remember(state, json, sent = '') {
   const seen = seenBy(state);
   for (const o of recordsIn(json)) { const [account, other] = new Set(accountsOf(o)); if (account && !other) for (const id of [o.id, o._id]) if (['string', 'number'].includes(typeof id) && !sent.includes(String(id))) keep(seen, String(id), account); }
-  for (const id of seen.keys()) { if (seen.size <= MOST_SEEN) break; seen.delete(id); }
+  trim(seen);
+}
+/** The rows of a list that was asked for one account belong to it, also when they do not say it: HighLevel answers with its objects only. A row that
+ *  names something else (the agency, an id for which `other` holds), or an id that the request held, does not count. */
+function rememberRows(state, json, account, sent, other) {
+  const seen = seenBy(state);
+  for (const o of rowsIn(json)) if (!accountsOf(o).length && !Object.entries(o).some(([key, v]) => /^alt_?type$/i.test(key) && typeof v === 'string' && v && !/^location$/i.test(v)) && !holdsPlace(o, other))
+    for (const id of [o.id, o._id].filter((x) => ['string', 'number'].includes(typeof x)).map(String)) if (isObjectId(id) && !/^\d{1,3}$/.test(id) && !sent.includes(id) && !seen.has(id)) keep(seen, id, account);
+  trim(seen);
 }
 
 // ---- one call of a tool ----
@@ -230,35 +250,45 @@ export function guardCall({ tool, args, deps, isRead = () => false, rowOf = () =
 
   /**
    * A write of raw_request to an object that no answer has shown as ours: HighLevel does not say whose it is. So the guard asks: the GET of the same
-   * path, then the GET of the nearest object above it. A foreign owner ends the call. An own account in the path is enough only when a read answered
-   * and named nobody. The objects that the query and the top fields of the body name are not read: they are known from an answer, or stand at the
-   * same place of the stored object already. For the rest the caller has to say it, once: then this gives the refusal that asks for it.
+   * path, then the GET of each object in it. A foreign owner ends the call, and a read proves only the object that it asked for. An own account in
+   * the path is enough only when the exact path answered with the object and named nobody. The objects that the query and the top of the body name
+   * are not read: they are known from an answer, or stand at the same place of the stored object already. For the rest the caller has to say it:
+   * then this gives the refusal that asks for it. The word counts for the one call and is never remembered.
    */
   const readFirst = async (target, { method, path, body }, options) => {
     if (tool.name !== 'raw_request') return null;
-    const seen = seenBy(state), { wire, parts, at } = objectsOf(method, path), object = targetOf({ method, path }), query = queryOf(path), sent = [Object.fromEntries(new URLSearchParams(query)), body];
+    const seen = seenBy(state), { wire, parts, at } = objectsOf(method, path), object = targetOf({ method, path }), query = queryOf(path), fields = fieldsOf(path), content = asJson(body);
     const isTheirs = (id) => seen.has(id) && !mine().has(seen.get(id)), known = (id) => seen.has(id) || allowed.has(id) || at.some((i) => parts[i] === id);
     const isOf = (id, what) => { const ofServer = allowed.has(seen.get(id)); return refusal(`${what} names an object of another account${ofServer ? ' than the one that the call names' : ''}, as an earlier answer said`, `Nothing was sent.${ofServer ? ' Call again with the locationId of the account that holds it.' : ''}`); };
     const inPath = at.find((i) => isTheirs(parts[i])); if (inPath !== undefined) return isOf(parts[inPath], `the path of this ${method} request`);
-    let open = at.some((i) => !seen.has(parts[i])), failed = true, foreign = false;
-    const stored = ({ at: place, id }) => object && readsOf(object).some((o) => [place, ...(place.length > 2 ? [place.slice(1)] : [])].some((p) => wordsIn(standsAt(o, p)).includes(id)));
-    const unknown = () => [...objectsNamed(sent, false)].filter((x) => !known(x.id) && !stored(x)), alien = () => [...objectsNamed(sent, true)].find((x) => isTheirs(x.id) && !stored(x));
-    const gets = !object && !at.length ? [] : [...new Set([wire.join('/'), ...at.map((i) => wire.slice(0, i + 1).join('/')).reverse()])].filter((p) => rowOf('GET', p)).slice(0, 2);
-    if (open || holdsPlace(body, theirs()) || unknown().length || alien()) for (const get of gets) {
-      const asked = query ? `${get}?${query}` : get; let answer; try { answer = await target.call('GET', asked, undefined, options); } catch { continue; }      // a read that fails proves nothing
+    const open = new Set(at.filter((i) => !seen.has(parts[i]) && !(i > at[0] && /^\d{1,3}$/.test(parts[i])))), said = new Map(), last = at.at(-1);      // a small number behind an object is a place in it
+    const named = (deep) => [...objectsNamed(fields, true), ...objectsNamed(content, deep)];
+    const stored = ({ at: place, id }) => object && readsOf(object).some((o) => (place.length ? [place, ...(place.length > 2 ? [place.slice(1)] : [])].some((p) => wordsIn(standsAt(o, p)).includes(id)) : Object.hasOwn(o, id)));
+    const unknown = () => named(false).filter((x) => !known(x.id) && !stored(x)), alien = () => named(true).find((x) => isTheirs(x.id) && !stored(x));
+    const exact = wire.join('/'), gets = [...new Set([exact, ...at.map((i) => wire.slice(0, i + 1).join('/')).reverse()])].filter((p) => (object || at.length) && rowOf('GET', p));
+    let shown = false;      // the object that the write changes, with its owner
+    for (const get of gets) {
+      const i = at.findLast((x) => x < get.split('/').length); if (said.get(i)?.how === 'foreign' || !(open.has(i) || (i === last && !shown && object && (holdsPlace(body, theirs()) || unknown().length || alien())))) continue;
+      const asked = query ? `${get}?${query}` : get, note = (how) => said.set(i, { get, how }); let answer; if (!said.has(i)) note('failed'); try { answer = await target.call('GET', asked, undefined, options); } catch { continue; }      // a read that fails proves nothing
       if (!answer?.ok || answer.json === null || typeof answer.json !== 'object') continue;
-      lookAt(answer.json, asked, 'GET'); answers.push({ path: asked, json: answer.json }); failed = false;
-      if (!MANY_ACCOUNTS.test(asked)) remember(state, answer.json);
-      const owners = provenBy(answer.json); if (!owners.length) continue;
-      foreign = owners.some((id) => !mine().has(id)); open = open && foreign; break;
+      lookAt(answer.json, asked, 'GET'); answers.push({ path: asked, json: answer.json }); note('silent');
+      if (!MANY_ACCOUNTS.test(asked)) { remember(state, answer.json); for (const x of open) if (mine().has(seen.get(parts[x]))) open.delete(x); }
+      const owners = provenBy(answer.json);
+      if (owners.some((id) => !mine().has(id))) note('foreign'); else if (owners.length) { open.delete(i); shown ||= i === last; }
+      else if (get === exact && parts.some((part) => mine().has(part)) && recordsIn(answer.json).some((o) => [o.id, o._id].some((id) => String(id) === parts[i]))) open.clear();
     }
-    const theirsNamed = alien(); if (theirsNamed) return isOf(theirsNamed.id, `"${nameOf(theirsNamed.at)}" in this ${method} request`);
-    if (open && !failed && !foreign && parts.some((part) => mine().has(part))) open = false;
-    const names = unknown(); if (!open && !names.length) return null;
-    if (args.ownerUnknown === 'checked') { for (const id of [...at.map((i) => parts[i]), ...names.map((x) => x.id)]) if (!seen.has(id)) keep(seen, id, [...mine()][0]); return null; }      // asked once
-    const fields = [...new Set(names.map((x) => `"${nameOf(x.at)}"`))].slice(0, 5).join(', '), read = gets.at(-1);
-    return fail(CODES.LOCATION_FORBIDDEN, `nobody can say whose object ${[open && `this ${method} request changes`, fields && `${fields} in this ${method} request names`].filter(Boolean).join(', and whose object ')}: HighLevel takes the id of every account of this login`,
-      `Nothing was sent. ${!open ? '' : !read ? 'No read of the catalogue shows it: find the object in a list of this account. ' : `GET ${read} ${failed ? 'was asked and gave no answer' : foreign ? 'was asked and names another account too' : 'was asked and names no account'}: look there if it is the object of this account. `}${fields ? `Find ${fields} in a list of this account. ` : ''}Then send the same call with ownerUnknown:"checked".`);
+    const theirsNamed = alien(); if (theirsNamed) return isOf(theirsNamed.id, `"${nameOf(theirsNamed.at) || 'a value'}" in this ${method} request`);
+    const names = unknown(); if ((!open.size && !names.length) || args.ownerUnknown === 'checked') return null;
+    const i = Math.max(...open), read = said.get(i), word = /^[A-Za-z][A-Za-z_-]{0,39}$/.test(parts[i - 1] ?? '') && !isObjectId(parts[i - 1]) ? parts[i - 1] : '';
+    const list = [...new Set(names.map((x) => (nameOf(x.at) ? `"${nameOf(x.at)}"` : 'a value')))].slice(0, 5).join(', ');
+    return fail(CODES.LOCATION_FORBIDDEN, `nobody can say whose object ${[open.size && `${word ? `"${word}" in ` : ''}the path of this ${method} request names`, list && `${list} in this ${method} request names`].filter(Boolean).join(', and whose object ')}: HighLevel takes the id of every account of this login`,
+      `Nothing was sent. ${!open.size ? '' : !read ? 'No read of the catalogue shows it. ' : `GET ${read.get} ${{ failed: 'was asked and gave no answer', foreign: 'was asked and names another account too', silent: 'was asked and names no account' }[read.how]}. `}Find ${[open.size && 'the object', list].filter(Boolean).join(' and ')} in a list of this account: when the request for the list names this account in its path or query, the server remembers the rows, and the same call goes through. If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.`);
+  };
+
+  /** The account that a list was asked for, when nothing else was: no object in the path, and no object in the query or the body that is not known as its own. */
+  const askedFor = ({ method, path, body }) => {
+    const { parts, at } = objectsOf(method, path), fields = fieldsOf(path), [account, second] = new Set([...parts, ...wordsIn(fields)].filter((x) => allowed.has(x)));
+    return at.length || !account || second || [...objectsNamed([...fields, asJson(body)], true)].some(({ id }) => !allowed.has(id) && seenBy(state).get(id) !== account) ? null : account;
   };
 
   const send = async (run, target, method, path, body, options) => {
@@ -274,7 +304,10 @@ export function guardCall({ tool, args, deps, isRead = () => false, rowOf = () =
     lookAt(answer.json, path, verb, isWrite);
     if (verb === 'GET') answers.push({ path: String(path), json: answer.json });
     // The answer of a change can repeat what the call sent; a read and a create say it themselves.
-    if (!MANY_ACCOUNTS.test(String(path)) && (!isWrite || (verb === 'POST' && !objectsOf(verb, path).at.length))) remember(state, answer.json, isWrite ? decoded(`${path} ${JSON.stringify(body) ?? ''}`) : '');
+    if (MANY_ACCOUNTS.test(String(path))) return answer;
+    const text = () => decoded(`${path} ${JSON.stringify(request.body) ?? ''}`), account = isWrite ? null : askedFor(request);
+    if (!isWrite || (verb === 'POST' && !objectsOf(verb, path).at.length)) remember(state, answer.json, isWrite ? text() : '');
+    if (account) rememberRows(state, answer.json, account, text(), theirs());
     return answer;
   };
 
