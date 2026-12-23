@@ -66,6 +66,21 @@ export const MODEL_KEYS_UNMAPPED_BY_EXTRACTOR = { send_to_eliza: ['sendToSpecifi
 const CONDITIONAL_ATTR_KEYS = { router: ['routerName', 'version', 'branches', 'routerBranch'], conversationai_objective: ['closingMessage', 'tags'], workflow_ai_generate_image: ['__dynamicAttachments__'], loop: ['exitNext', 'loopOver', 'startNumber', 'endNumber'],
   ...MODEL_KEYS_UNMAPPED_BY_EXTRACTOR };
 
+// Fields that the form of a first-party action makes itself (the generator of its DYNAMIC input), so no `inputs` list and no card shows them. Read from
+// the action list of the sandbox (live 2026-09-29, knowledge sniffs/workflows-wave1-2026-09-25/live-R7-8-assets-all.json) with generatorDeclaredKeys.
+// Without the action list of the account, or on a step that HighLevel stored without its label, the gate called them invented (bl-751).
+const FORM_MADE_KEYS = {
+  associate_records: ['associatedObject', 'filter_on', 'associationLabel'],
+  find_associated_record: ['associationLabel', 'filter_on'],
+  remove_associated_record: ['associatedObject', 'associationLabel', 'associatedRecordsSelection', 'filter_on'],
+  add_associated_records_to_workflow: ['associationLabel', 'WorkflowId'],
+  remove_associated_records_from_workflow: ['associationLabel', 'WorkflowId'],
+  update_conversation_ai_status: ['shouldReactivateAfterTimeOut', 'reactivateAfterTimeValue', 'reactivateAfterTimeUnit'],
+  appointment_booking_conversation_ai: ['aiReplyWaitTime'],
+  appointment_booking: ['timezone', 'assignedUserId', 'title'],
+  proposals_estimates_send_document: ['medium', 'assignSenderFieldsTo', '__roles_section__'],
+};
+
 // Keys GHL's SERVER writes onto a step when the document is saved. The author never sends them and
 // the builder's front-end source does not contain them, so no model, card or asset lists them — and
 // a census taken before the server started writing one cannot have seen it either. Without this the
@@ -168,6 +183,7 @@ export function knownAttributeKeys(type, card) {
     ...model,
     ...(OBSERVED_ATTRIBUTE_KEYS[type] ?? []),
     ...(CONDITIONAL_ATTR_KEYS[type] ?? []),
+    ...(FORM_MADE_KEYS[type] ?? []),
     ...(SERVER_WRITTEN_ATTR_KEYS[type] ?? []),
     ...ENGINE_ATTR_KEYS,
   ]);
@@ -266,7 +282,8 @@ export function gateDocument(templates = [], { catalog = loadCatalog(), marketpl
     const known = knownAttributeKeys(t.type, card);
     const bad = assetLabelled ? [] : Object.keys(attrs).filter((k) => !known.has(k));
     if (bad.length) out.push(finding('ATTRIBUTE_KEY', card.confidence === 'verified-live' ? 'error' : 'warning', t,
-      `unknown attribute key(s) [${bad.join(', ')}] — an invented key saves but moves nothing. GHL does not catch this.`));
+      `unknown attribute key(s) [${bad.join(', ')}] — an invented key saves but moves nothing. GHL does not catch this.`
+      + (card.schema?.dynamicFields && !FORM_MADE_KEYS[t.type] ? ' The form of this step makes further fields itself, so the key can be right: compare it with describe_marketplace_action.' : '')));
     const missing = requiredKeysFor(t.type).filter((k) => !isSupplied(t.type, k, attrs));
     if (missing.length) out.push(finding('REQUIRED', 'error', t, `missing required field(s): ${missing.join(', ')}`));
     for (const r of card.enforcement?.throw ?? []) {

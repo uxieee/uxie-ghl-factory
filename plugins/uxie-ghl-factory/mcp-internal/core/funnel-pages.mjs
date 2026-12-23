@@ -246,6 +246,7 @@ export const emptyFor = (prop, meta) => {
 export { KIND_DEFAULT_EXTRA };
 import { KIND_DEFAULT_STYLES, KIND_CONFIG_EXTRA } from './kind-style-defaults.mjs';
 import { KIND_TAGNAME, KIND_ORACLE_EXTRA, KIND_ORACLE_STYLES, KIND_OMIT_EXTRA, KIND_TITLE, KIND_OMIT_CLASS, KIND_ORACLE_NEW_KEYS } from './kind-oracle-defaults.mjs';
+import { withStoredClass } from './element-class.mjs';
 
 /** Props the audit does not call missing though the kind declares them: a template-made node renders without them (never applied at compose). */
 const AUDIT_TOLERATED_EXTRA = Object.freeze({ 'blog-content': /^blog(AuthorLayout|ShowTagLinks|ContentPostStyle)$/ });
@@ -610,7 +611,7 @@ export const makeLeaf = ({ meta, extra = {}, styles = {}, cls = {}, tag = '', sa
   const oracleStyles = KIND_ORACLE_STYLES[meta];
   if (oracleStyles) Object.assign(base, oracleStyles);
   const withDefaults = Object.keys(base).length ? { ...base, ...styles } : styles;
-  const routed = routeEmbedExtra(meta, routeClickAction(meta, meta === 'video' ? normalizeVideoExtra(extra) : extra));
+  const routed = withStoredClass(routeEmbedExtra(meta, routeClickAction(meta, meta === 'video' ? normalizeVideoExtra(extra) : extra)));
   // fn-3 (bl-841): for order-form a caller's EMPTY value ('', null, or {value: ''}) is absent, so the GHL default is used.
   // fn-3 (QA): the GHL node-level defaults fill what the caller does not give; a caller's own value still wins.
   const givenProps = meta === 'order-form'
@@ -821,53 +822,6 @@ export const textCss = (id, o) => {
   ].join('');
 };
 
-// A leaf's `styles` object compiled to a real rule.
-//
-// 🔴 THE PAGE HAS TWO STYLING SOURCES AND ONLY ONE REACHES THE VISITOR. A node's `styles` drives
-// the BUILDER canvas; `general.sectionStyles` is what the PUBLIC renderer lays out from. Until
-// 2026-09-10 this engine emitted compiled rules for the section, the row and the columns, and for a
-// leaf ONLY when the caller passed an explicit `css` block — so a caller who set `styles` and no
-// `css` got a page that looked right in the builder and rendered unstyled in public, with a 201 on
-// the way through and a read-back that agreed with them.
-//
-// Measured against a template-installed page on the same account: every styled leaf there carries a
-// compiled rule (button 12/12, heading 4/4, paragraph 2/2, image 1/1) while this engine's leaves
-// carried none. So the format was never the problem.
-//
-// This closes it by construction rather than by asking callers to remember: whatever `styles` a
-// leaf is given is also compiled to a self-selector rule. An explicit `css` block still wins, since
-// it can express things a flat style map cannot (breakpoints, descendant selectors, pseudo-states).
-const KEBAB = (k) => k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
-const declValue = (v) => {
-  if (v == null) return null;
-  if (typeof v === 'string' || typeof v === 'number') return String(v);
-  // the {value, unit} envelope the structural helpers use
-  if (typeof v === 'object' && 'value' in v) {
-    const inner = v.value;
-    if (inner == null || typeof inner === 'object') return null;
-    return `${inner}${v.unit ?? ''}`;
-  }
-  return null;
-};
-export const leafStyleCss = (id, styles) => {
-  const decls = Object.entries(styles ?? {})
-    // fontWeight* are per-breakpoint objects the builder compiles itself (elementSizeCss); an empty value is no rule
-    .map(([k, v]) => { if (/^fontWeight/.test(k)) return null; const out = declValue(v); return out === null || out === '' ? null : `${KEBAB(k)}:${out}`; })
-    .filter(Boolean);
-  return decls.length ? `${PREFIX} .${id}{${decls.join(';')}}` : '';
-};
-
-// A button composed with no `css` still has colours on its node (BUTTON_STYLE_DEFAULTS, or authored `styles`); the
-// builder compiles them onto the button element, `.c<id>`, on save. Without this rule the visitor saw the browser's grey
-// default button until someone saved the page in the builder (f1 render check, knowledge sniffs/funnels-wave26-builder-
-// save-2026-09-29).
-export const buttonColourCss = (node) => {
-  const st = node.styles ?? {};
-  const d = [['color', st.color], ['background-color', st.backgroundColor]].filter(([, v]) => typeof v?.value === 'string' && v.value)
-    .map(([k, v]) => `${k}:${v.value}`);
-  return d.length ? `${PREFIX} .c${node.id}{${d.join(';')}}` : '';
-};
-
 export const buttonCss = (id, o) => [
   `${PREFIX} .${id}{margin:0;text-align:${o.align ?? 'center'}}`,
   `${PREFIX} .c${id}{font-family:${o.font};background-color:${o.background};color:${o.color};text-decoration:none;`
@@ -963,7 +917,7 @@ export function applyPalette(pageData) {
   return pageData;
 }
 
-export const buildPageData = ({ pageId, stepId, funnelId, locationId, sections, pageStyles = '', fonts = ['Arial', 'Georgia', 'Roboto'], colors = [], pageBackground = 'var(--white)' }) => ({
+export const buildPageData = ({ pageId, stepId, funnelId, locationId, sections, pageStyles = '', fonts = [], colors = [], pageBackground = 'var(--white)' }) => ({
   funnelId, locationId, pageId, id: pageId, stepId,
   // A global section was taken from another page as it is there (global-section.mjs), and stays so.
   sections: sections.map((s, i) => (s.isGlobal === true ? { ...s, sequence: i } : {
@@ -983,7 +937,7 @@ export const buildPageData = ({ pageId, stepId, funnelId, locationId, sections, 
       textColor: { value: { label: 'var(--black)', value: '#000000' } },
       linkColor: { value: { label: 'var(--blue)', value: '#188bf6' } },
     } } } },
-  // fontsToLoad and colors are MANDATORY — absent, the public render 500s.
+  // fontsToLoad and colors are MANDATORY — absent, the public render 500s. An empty list is right: a page builder save writes it too (bl-489).
   general: { general: { colors, fontsToLoad: fonts, fontsToLoadForPreview: fonts, pageStyles: '', customFonts: [] } },
   pageStyles, popups: [], popupsList: [], fontsForPreview: [], trackingCode: { headerCode: '', footerCode: '' },
 });

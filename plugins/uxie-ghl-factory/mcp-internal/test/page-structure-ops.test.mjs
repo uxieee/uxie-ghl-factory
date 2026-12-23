@@ -3,7 +3,7 @@
 // carries the node's rules under the new ids; popupDisabled is one flag on the popup root; popupsList order is the priority.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeLeaf, makeColumn, makeSection, buildPageData, resetIds, val, leafStyleCss } from '../core/funnel-pages.mjs';
+import { makeLeaf, makeColumn, makeSection, buildPageData, resetIds, val } from '../core/funnel-pages.mjs';
 import { makePopup } from '../core/page-popup.mjs';
 import { applyPageEdits, findNode, verifyEdits } from '../core/page-edit.mjs';
 import { copyRulesUnderNewIds, stripRulesNaming, idRenamer, positionIn, movedIndex, randomId } from '../core/page-structure.mjs';
@@ -19,7 +19,7 @@ const page = (nSections = 2) => {
     const p = makeLeaf({ meta: 'paragraph', extra: { text: val(`<p>P${k}</p>`) } });
     const b = makeLeaf({ meta: 'button', extra: { text: val(`B${k}`) } });
     const col = makeColumn({ children: [h, p, b], widthPct: 100 });
-    const css = [h, p, b].map((l) => leafStyleCss(l.id, { color: val('#112233') })).join('');
+    const css = [h, p, b].map((l) => `.hl_page-preview--content .${l.id}{color:#112233}`).join('');
     sections.push({ section: makeSection({ columns: [{ col, leaves: [h, p, b], widthPct: 100 }], elementCss: css, pageId: 'P', funnelId: 'F', locationId: 'L' }), h, p, b, col });
     leaves.push({ h, p, b, col });
   }

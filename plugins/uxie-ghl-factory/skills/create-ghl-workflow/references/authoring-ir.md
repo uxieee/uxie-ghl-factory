@@ -14,6 +14,8 @@ pipelines/stages, calendars, users, forms, surveys, custom fields, AI agents —
 (`update_custom_value: { customValue: "name or key" }`), **membership offers**
 (`membership_grant_offer: { offer: "title" }`), **trigger links** + **course products/offers in
 trigger filters** (`{ field: link.id | membership.product.id | offer.id, value: "name" }`).
+A name that two things have is refused, and nothing is written: the answer lists each with its id, status, folder and last change. Ask which one is
+meant, then write that id in the place of the name. Name the pipeline beside a stage: `New` often stands in more than one.
 Plus **template library** (`email: { template: "name" }` → email-builder id + `templatesource`;
 `sms`/WhatsApp/DM family the same from the SMS/WA library), **phone numbers by TITLE**
 (`settings.senderAddress.from_number: "Main Line"` → its E.164), and trigger-filter values
@@ -182,12 +184,14 @@ trigger, or find the card, before an opp-stage branch.
   nodes are linear `action`s. Bind the flow to its agent by putting `convTriggerBotId: <agentId>`
   on the `conv_ai_trigger`, and set top-level `workflowType: "agent"` on the IR.
 - **Names the resolver understands** (CLOSED list, `engine/resolve.mjs` — everything else must already
-  be a real ID). Step intent keys: `pipeline`/`stage` (opportunity steps, and `stage` on an If/Else
+  be a real ID), in a build and in the ops of an edit alike. Step intent keys: `pipeline`/`stage` (opportunity steps, and `stage` on an If/Else
   opportunities condition), `user` (assign_user), `assignedTo` (task-notification), `calendar`
   (appointment_booking ONLY), `workflow` (add_to_workflow / remove_from_workflow → `workflow_id`),
   `customValue` (update_custom_value → `custom_value_id`), `offer` (membership grant/revoke), `template`
   (email, the sms family, proposals_estimates_send_document), a human custom-field NAME in
-  update_contact_field / create_update_contact `fields`, `agent` (voice_ai_outbound_call), `employee`
+  update_contact_field / create_update_contact / find_contact `fields` (the row's `title` and `type` are filled in), or the label of
+  a standard field (`First Name`) — contact fields only, and a name that two fields or two users have is refused with
+  both keys (`contact.x`) or e-mails: write one of these, `agent` (voice_ai_outbound_call), `employee`
   (conversationai_* / update_conversation_ai_status), and `object` on a custom-object workflow. Trigger
   filter values naming a pipeline, stage, calendar, form, survey, user, trigger link, membership product,
   offer, workflow, product, funnel, Facebook page or document template are resolved too.
@@ -353,9 +357,11 @@ wrong stage. Every guard below exists because that happened on a live account (2
 | `COND_PLACEHOLDER` | A condition still holds a hole of a refusal's own advice: `<number>`, `<key>`, `<workflow id>`, `<field>` | It would save clean and never match. Write the real value |
 | `STEP_NUMBER_REFS` | An edit changes the `stepIndex` of a step, and it is not clear which step the merge tags and conditions on that number mean | They would read another step, or nothing. A clear change moves every reference with it; a rename or an insert never changes a number |
 | `COND_LIST_FOR_ONE` | A `workflow_contact` condition holds a list | The run stops with an error |
+| `COND_VALUE` | A DND channel or an opportunity status that is in no list of the picker (`Call`, `SMS`, `Email`, `WhatsApp`, `FB`, `GMB`; `open`, `won`, `lost`, `abandoned`). Only other letters (`email`) are corrected, with a warning | The condition never matches |
 | `IFELSE_VOCAB` | A field or an operator that the picker does not have (in a Router: a warning) | A condition that never matches |
 | `FIND_FILTERS_MISPLACED` / `FIND_FILTERS_MISSING` | A finder with its filters in the wrong place, or `find_opportunity` with none and no `find: {matchAny: true}`; also a `modifyStep` that would empty them | A finder that takes ANY opportunity of the contact |
 | `FIND_FILTER_ROW` | A filter row without `field` or `value` under those names, such as `{filterField, secondValue}`. The operators `exists` and `not_exists` take no value | As above: the pipeline id was lost |
+| `DUE_DATE` | The `dueDate` of an Add Task step is none of the forms that HighLevel reads: a number of days, `"now"`, or `{duration, unit, skipWeekends?}` with the unit `days`, `weeks`, `months` or `years`. There are no hours, and a calendar date is read as a number. Days count from 00:00 today in the account's time zone, so `1` is tomorrow at 00:00 and `2` is not 48 hours | The step saves; the builder shows the field as empty |
 | `ATTR_KEY` | An invented attribute key on a verified-live type | A step that saves and renders blank |
 | `OPP_UNASSOCIATED` | `update_opportunity` with no proven opportunity on its path | A stage move that no-ops at runtime |
 | `OPP_LOST_REASON_NO_LOST_STATUS` | `lostReasonId` on a step whose `status` isn't literally `lost` | The builder **deletes** the lost-reason entry on open — the step saves, round-trips clean, and records no reason |

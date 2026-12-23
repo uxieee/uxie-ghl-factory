@@ -237,7 +237,10 @@ gate: the rules layer runs its publish-only rules and the canvas layer turns on.
   first, so `checkFromEmailFormat` can be judged rather than skipped.
 - **Hatches:** your specific hatch still wins for the check it owns (`allowOverCap`,
   `allowDanglingStepRefs`, `allowDanglingParentKeys`); `skipWorkflowRules` (true, or a list of rule
-  names) covers GHL's rules; `allowValidationFailure: true` passes everything else. Findings are
+  names) covers GHL's rules; `allowValidationFailure` takes the names of the faults that may go
+  through, as the refusal prints them (`["ATTRIBUTE_KEY:<step name>"]`), and every other fault still
+  stops the write. Where two steps have one name, the refusal prints the id of the step, and the name counts for
+  neither. `true` lets all of them through, also one that you have not seen. Findings are
   always reported in full — and a publish that bypassed them says so on the result, not just the
   preview. Use them only when you know better.
 - **A rule whose input is missing is reported as unjudged, never as passed.**

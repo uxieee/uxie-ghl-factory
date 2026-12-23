@@ -47,7 +47,7 @@ export function renameDeep(value, rename) {
 /** Split a stylesheet into top-level blocks [{prelude, body}] by brace depth. Quotes are NOT tracked: the builder's own sheets carry the malformed
  *  rule `content:'\\'; font-family: ''` (text kinds), an unbalanced string that would swallow every rule after it; a `{` or `}` inside a
  *  string is far rarer than that. A stray tail becomes {prelude:'', body:null, raw}. */
-function blocks(css) {
+export function blocks(css) {
   const out = []; let i = 0; const n = css.length;
   while (i < n) {
     let j = i;
@@ -62,7 +62,7 @@ function blocks(css) {
   return out;
 }
 
-function splitSelectors(prelude) {
+export function splitSelectors(prelude) {
   const parts = []; let depth = 0; let q = null; let cur = '';
   for (let i = 0; i < prelude.length; i++) {
     const ch = prelude[i];

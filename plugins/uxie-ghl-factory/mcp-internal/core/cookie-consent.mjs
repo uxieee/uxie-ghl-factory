@@ -2,9 +2,11 @@
 // (GET, same path). Measured 2026-09-28 (enable + Save) and 2026-09-30 (Don't ask, Center floating, Top banner — saves BLOCKED, never sent):
 // knowledge sniffs/funnels-wave4-page-2026-09-26/live-page.cookie-consent.json, sniffs/funnels-wave45-f8-2026-09-30.
 //  - the save is the WHOLE object — the builder never sends a partial one; funnelId + pageId (the page it was saved from) ride along;
-//  - `style` is CSS the builder compiles from the colours and fonts: this tool leaves the colours, fonts and the preference popup alone, so it keeps
-//    the stored `style` (or the builder's default for a first save) — change those on the panel;
+//  - `style` is CSS the builder compiles from the colours and fonts: with a new colour this tool makes it anew (cookie-style.mjs), else it keeps the
+//    stored one (or the builder's default for a first save). Fonts and the preference popup are changed on the panel;
 //  - enabling shows a disclaimer the user must tick and Agree to; here that is `acknowledged: true`, never assumed.
+
+import { COOKIE_COLORS, cookieStyle, isColor } from './cookie-style.mjs';
 
 /** The object a first enable saves with nothing changed (the panel's own defaults). */
 export const CC_DEFAULTS = Object.freeze({
@@ -125,13 +127,13 @@ const isInt = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
 
 /**
  * planCookieConsent({funnel, locationId, pageId, stored, cc}) → {refuse} | {method, path, body, changes, enabling}
- * stored: the current GET body, or null when the funnel has none. cc: {enabled?, acknowledged?, complianceType?, message?, consentExpiration?, position?, buttons?}.
+ * stored: the current GET body, or null when the funnel has none. cc: {enabled?, acknowledged?, complianceType?, message?, consentExpiration?, position?, buttons?, colors?, linkText?}.
  */
 export function planCookieConsent({ funnel, locationId, pageId, stored, cc }) {
-  if (!cc || typeof cc !== 'object' || Array.isArray(cc)) return { refuse: 'cookieConsent is {enabled?, acknowledged?, complianceType?, message?, consentExpiration?, position?, buttons?}' };
-  const known = ['enabled', 'acknowledged', 'complianceType', 'message', 'consentExpiration', 'position', 'buttons'];
+  if (!cc || typeof cc !== 'object' || Array.isArray(cc)) return { refuse: 'cookieConsent is {enabled?, acknowledged?, complianceType?, message?, consentExpiration?, position?, buttons?, colors?, linkText?}' };
+  const known = ['enabled', 'acknowledged', 'complianceType', 'message', 'consentExpiration', 'position', 'buttons', 'colors', 'linkText'];
   const bad = Object.keys(cc).filter((k) => !known.includes(k));
-  if (bad.length) return { refuse: `cookieConsent takes ${known.join(', ')} — not ${bad.join(', ')}. Colours, fonts, the policy link, the cookie list and the regions are edited on the builder's Cookie Consent panel.` };
+  if (bad.length) return { refuse: `cookieConsent takes ${known.join(', ')} — not ${bad.join(', ')}. Fonts, the address of the policy link, the cookie list and the regions are edited on the builder's Cookie Consent panel.` };
   const pid = pageId ?? (funnel.steps ?? []).flatMap((s) => s.pages ?? [])[0];
   if (!pid) return { refuse: 'the funnel has no page to save the banner from (the builder saves it with the page id); create a step first, or name pageId' };
   const body = { ...CC_DEFAULTS, isCookieEnabled: false, ...(stored ?? {}), locationId, funnelId: funnel._id ?? funnel.id, pageId: pid };
@@ -167,18 +169,32 @@ export function planCookieConsent({ funnel, locationId, pageId, stored, cc }) {
       set(map[k], v, `buttons.${k}`);
     }
   }
+  if (cc.linkText !== undefined) {
+    if (typeof cc.linkText !== 'string' || !cc.linkText.trim() || cc.linkText.length > 60) return { refuse: 'linkText is the text of the link to the policy, 1 to 60 characters' };
+    set('policyLinkText', cc.linkText, 'linkText');
+  }
+  const before = changes.length;
+  for (const [k, v] of Object.entries(cc.colors ?? {})) {
+    if (!COOKIE_COLORS[k]) return { refuse: `colors.${k}: one of ${Object.keys(COOKIE_COLORS).join(', ')}` };
+    if (!isColor(v)) return { refuse: `colors.${k} is a colour: #rrggbb, rgb(…), rgba(…) or transparent` };
+    set(COOKIE_COLORS[k], v, `colors.${k}`);
+  }
+  const isRecolored = changes.length > before; if (isRecolored) body.style = cookieStyle(body, CC_DEFAULTS);
   if (!changes.length) return { refuse: 'nothing to change: the stored banner already has every value named' };
-  return { method: 'POST', path: '/funnels/funnel/cookie-consent', body, changes, enabling: body.isCookieEnabled === true && !was };
+  return { method: 'POST', path: '/funnels/funnel/cookie-consent', body, changes, enabling: body.isCookieEnabled === true && !was, ...(isRecolored ? { isRecolored } : {}) };
 }
 
 /** The stored fields a plan's `changes` name, compared with a GET read-back → the ones that did not land. */
 export function cookieConsentNotApplied(read, plan) {
   const bad = [];
   for (const c of plan.changes) {
-    const key = c.key === 'enabled' ? 'isCookieEnabled' : c.key === 'message' ? 'msgDescription' : c.key === 'position' ? 'layoutSettings' : c.key.startsWith('buttons.') ? { acceptAll: 'acceptAllBtnText', acceptEssential: 'acceptEssentialBtnText', ok: 'okBtnText' }[c.key.slice(8)] : c.key;
+    const key = c.key === 'enabled' ? 'isCookieEnabled' : c.key === 'message' ? 'msgDescription' : c.key === 'position' ? 'layoutSettings' : c.key === 'linkText' ? 'policyLinkText' : c.key.startsWith('colors.') ? COOKIE_COLORS[c.key.slice(7)] : c.key.startsWith('buttons.') ? { acceptAll: 'acceptAllBtnText', acceptEssential: 'acceptEssentialBtnText', ok: 'okBtnText' }[c.key.slice(8)] : c.key;
     const got = key === 'layoutSettings' ? read?.layoutSettings?.position : read?.[key];
     const want = key === 'layoutSettings' ? c.to.position : c.to;
     if (JSON.stringify(got) !== JSON.stringify(want)) bad.push({ key: c.key, want, got: got ?? null });
   }
+  // Visitors see the CSS: it must hold each new colour too, in whatever form it is stored.
+  const css = String(read?.style ?? '').toLowerCase().replace(/\s+/g, ''); const forms = (v) => { const plain = v.toLowerCase().replace(/\s+/g, ''); return [plain, plain.replace(/^#(.)\1(.)\2(.)\3$/, '#$1$2$3')]; };
+  if (plan.isRecolored && plan.changes.some((c) => c.key.startsWith('colors.') && !forms(c.to).some((v) => css.includes(v)))) bad.push({ key: 'style', want: 'the CSS with the new colours', got: 'the CSS without them' });
   return bad;
 }

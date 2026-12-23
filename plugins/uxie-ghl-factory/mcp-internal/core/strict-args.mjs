@@ -116,7 +116,7 @@ const ADVICE = [
   { at: '', keys: ['op'], needs: 'ops', say: 'The operations go in the list `ops`: [{op, …}].' },
   { at: '', keys: ['op'], needs: 'edits', say: 'The operations go in the list `edits`: [{op, …}].' },
   { at: '', keys: ['workflowId'], needs: 'problems', say: 'To find who adds people to a workflow or takes them out: types ["add_to_workflow", "remove_from_workflow"], returns "steps". Then compare attributes.workflow_id with your id (remove_from_workflow holds a list).' },
-  { at: 'cookieConsent', say: 'Colours, fonts, the policy link, the cookie list and the regions stay on the builder\'s Cookie Consent panel.' },
+  { at: 'cookieConsent', say: 'Colours go in `colors` (background, text, link, button, buttonText, …), the text of the policy link in `linkText`. Fonts, the address of the policy link, the cookie list and the regions stay on the builder\'s Cookie Consent panel.' },
   { at: 'edits[]', keys: ['html', 'text', 'content', 'value'], say: TEXT_IN_EXTRA },
   { at: 'edits[]', keys: ['id', 'elementId', 'sectionId'], say: 'The id of a section, row, column or element goes in `nodeId`, the id of a popup in `popupId`.' },
   { at: 'edits[]', keys: ['css'], say: 'A look goes in styles, or in appendCss of an op `page`.' },

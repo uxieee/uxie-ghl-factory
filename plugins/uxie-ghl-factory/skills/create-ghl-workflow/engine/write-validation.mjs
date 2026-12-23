@@ -24,6 +24,7 @@ import { evaluateWorkflowRules } from './graph-rules.mjs';
 import { gateDocument } from './document-gate.mjs';
 import { liveValidate } from './live-validate.mjs';
 import { loadCatalog } from './catalog.mjs';
+import { faultsOf, judge } from './allowed-faults.mjs';
 
 export const LAYERS = ['workflow_rules', 'canvas', 'engine', 'server'];
 
@@ -55,6 +56,7 @@ const findingKey = (f) => `${f.ruleId ?? ''}|${f.where ?? ''}|${f.message ?? ''}
  * @param opts.scope    step ids this write touched; a finding outside it is reported, not blocking
  * @param opts.waive    checks the caller already owns with its own hatch (FIELD_CAP, STEP_REF…)
  * @param opts.skipWorkflowRules true | ['ruleName'] — the rules layer's own hatch
+ * @param opts.allow    true, or the names of the faults that may go through (allowed-faults.mjs)
  * @param opts.senderDomain the workflow's sending domain, when known; without it checkFromEmailFormat
  *   reports itself unjudged rather than passing
  * @param opts.webhookReference the first inbound_webhook trigger's mapped sample ({ triggerId, payload },
@@ -113,24 +115,13 @@ export function validateDocument({
   const engine = gateDocument(templates, { catalog, marketplaceTypes, scope, waive, unknownStepSeverity,
     storedTemplates: storedTemplates ?? baselineDocument?.templates ?? null });
 
-  const blockedLayers = [];
-  if (ruleFindings.length) blockedLayers.push('workflow_rules');
-  if (canvasErrors.length) blockedLayers.push('canvas');
-  if (engine.errors.length) blockedLayers.push('engine');
-  const summary = [
-    ...ruleFindings.map((f) => `WORKFLOW_RULE [${f.rule}] ${f.message}`),
-    ...canvasErrors.map((f) => `CANVAS '${f.stepName ?? f.stepId}': ${f.message}`),
-    ...engine.errors.map((f) => `ENGINE ${f.check}: '${f.stepName ?? f.stepId ?? '?'}' (${f.type ?? '?'}): ${f.message}`),
-  ].join('\n');
+  const faults = faultsOf({ rules: ruleFindings, canvas: canvasErrors, engine: engine.errors, steps: [...templates, ...(triggers ?? [])] });
   return {
     intent, publishing,
-    blocked: !allow && blockedLayers.length > 0,
-    blockingLayer: blockedLayers[0] ?? null,
-    blockedLayers,
+    ...judge(faults, allow),
     rules: { findings: ruleFindings, preExisting: preExistingRules, skipped, advisories: evaluated.advisories ?? [], notEvaluable: evaluated.notEvaluable ?? [] },
     canvas: { errors: canvasErrors, warnings: canvasWarnings },
     engine,
-    summary,
   };
 }
 
@@ -160,18 +151,12 @@ export async function validateForWrite({
     const before = new Set((stored?.ran && stored.valid === false ? stored.findings : []).map(findingKey));
     serverBlocking = server.findings.filter((f) => f.severity !== 'warning' && !before.has(findingKey(f)));
   }
-  const blockedLayers = [...offline.blockedLayers, ...(serverBlocking.length ? ['server'] : [])];
-  const summary = [offline.summary,
-    ...serverBlocking.map((f) => `GHL ${server.layer ?? ''}: ${f.where}: ${f.message}${f.ruleId ? ` [${f.ruleId}]` : ''}`)]
-    .filter(Boolean).join('\n');
+  const faults = [...offline.faults, ...faultsOf({ server: serverBlocking, serverLayer: server.layer, steps: [...steps, ...(triggers ?? [])] })];
   return {
     ...offline,
-    blocked: !allow && blockedLayers.length > 0,
-    blockingLayer: blockedLayers[0] ?? null,
-    blockedLayers,
+    ...judge(faults, allow),
     server,
     serverBlocking,
     preExisting: server.ran && baseline ? (server.findings?.length ?? 0) - serverBlocking.length : 0,
-    summary,
   };
 }

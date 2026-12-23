@@ -104,7 +104,7 @@ check(!!row && !!(row.stepId ?? row.step_id), 'GET /funnels/page reports stepId 
 log.subject('build_funnel_page'); // sections 2 and 3 both prove build_funnel_page (draft, then publish)
 const MARK = `TESTCONF${STAMP}`;
 const sections = [{ background: '#101014', padY: 72, maxWidth: 1080, columns: [{ widthPct: 100, elements: [
-  { meta: 'heading', html: MARK, tag: 'h1', styles: { color: '#fff', fontSize: '40px', textAlign: 'center' } },
+  { meta: 'heading', html: MARK, tag: 'h1', extra: { desktopFontSize: { value: 40, unit: 'px' } }, styles: { color: '#fff', textAlign: 'center' } },
   { meta: 'paragraph', html: 'Funnels conformance suite.', tag: 'p', styles: { color: '#aaa', textAlign: 'center' } },
   // bl-119/120: a button with NO styles, and a paragraph styled ONLY through css. Both used to save in a
   // shape that renders publicly and breaks the builder.

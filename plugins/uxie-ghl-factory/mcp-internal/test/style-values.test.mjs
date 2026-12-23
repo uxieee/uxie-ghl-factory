@@ -73,7 +73,12 @@ test('through the tool: compose stores {value} / {value, unit} for bare strings 
   const save = calls.find((c) => c.path.startsWith('/funnels/builder/autosave/')).body.pageData;
   const p = save.sections[0].elements.find((e) => e.meta === 'paragraph');
   assert.deepEqual([p.styles.color, p.styles.paddingTop, p.styles.width, p.styles.opacity], [{ value: '#d00000' }, { value: 16, unit: 'px' }, { value: 50, unit: '%' }, { value: 0.5 }]);
-  assert.match(save.sections[0].general.sectionStyles, new RegExp(`\\.${p.id}\\{[^}]*color:#d00000`));
+  assert.match(save.sections[0].general.sectionStyles, new RegExp(`\\.c${p.id}\\{[^}]*color:#d00000`)); assert.equal(save.sections[0].general.sectionStyles.includes(`.${p.id}{color`), false, 'once, on the element');
   const bad = []; const r2 = await tool.handler({ locationId: 'L', funnelId: 'F', pageId: 'P1', stepId: 'S', sections: [{ columns: [{ elements: [{ meta: 'paragraph', html: 'x', styles: { color: null } }] }] }], confirm: true }, deps(bad));
   assert.equal(r2.code, 'VALIDATION_FAILED'); assert.match(JSON.stringify(r2), /styles\.color: null/); assert.ok(!bad.some((c) => c.path.startsWith('/funnels/builder/autosave/')));
+});
+
+test('a line height as a plain number is a multiple of the words, in each map; 24 is px; a plain number is px only where a unit belongs', () => {
+  assert.deepEqual([1.5, '1.5', 24, '24px', '150%'].map((x) => n('lineHeight', x)), [{ value: 1.5, unit: 'em' }, { value: 1.5, unit: 'em' }, { value: 24, unit: 'px' }, { value: 24, unit: 'px' }, { value: 150, unit: '%' }]);
+  assert.deepEqual(storedMap({ lineHeight: 1.4, opacity: 0.5, order: 2, marginTop: 10, width: '50%' }), { lineHeight: { value: 1.4, unit: 'em' }, opacity: { value: 0.5 }, order: { value: 2 }, marginTop: { value: 10, unit: 'px' }, width: { value: 50, unit: '%' } });
 });

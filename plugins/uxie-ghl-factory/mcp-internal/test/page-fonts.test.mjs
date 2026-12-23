@@ -157,3 +157,24 @@ test('edit: page op typography with a custom font writes and verifies the same t
   assert.ok(verifyEdits(pageData, report).every((v) => v.applied), JSON.stringify(verifyEdits(pageData, report)));
   assert.equal(verifyEdits(pd, report)[0].applied, false);
 });
+
+// ── bl-489: only fonts that a device does not have are requested ───────────────────────────────────────────────────────
+const { pageOf, savedPage, para } = await import('./helpers/page-fake.mjs');
+const lists = ({ db: { page } }) => [page.general.general.fontsToLoad, page.general.general.fontsToLoadForPreview, page.fontsForPreview];
+const styled = (fontFamily) => ({ columns: [{ widthPct: 100, elements: [{ meta: 'paragraph', html: 'x', styles: { fontFamily } }] }] });
+
+test('bl-489: a build asks for the fonts that it uses, and never for one that every device has', async () => {
+  const plain = pageOf(); await plain.build({ sections: [para('x')] }); assert.deepEqual(lists(plain), [[], [], []]);
+  const p = pageOf(); await p.build({ sections: [styled('Georgia'), styled('Lora'), styled('arial, sans-serif'), styled("'Times New Roman'")], typography: { headlineFont: 'Verdana', contentFont: 'Open Sans' } }); for (const list of lists(p)) assert.deepEqual([...list].sort(), ['Lora', 'Open Sans']);
+  for (const name of ['--georgia', '--lora', '--arial', '--times-new-roman', '--verdana', '--open-sans', '--headlinefont']) assert.match(p.db.page.pageStyles, new RegExp(`${name}:\\s*'`), name);
+  const named = pageOf(); await named.build({ sections: [para('x')], fonts: ['Arial', 'Lato'] }); assert.deepEqual(lists(named)[0], ['Lato']);
+});
+
+test('bl-489: an edit adds no such font, and keeps the list that the page has', async () => {
+  const p = await savedPage([para('one')]); p.db.page.general.general.fontsToLoad = ['Arial', 'Lato']; const { id } = p.find('one');
+  const r = await p.edit([{ op: 'set', nodeId: id, styles: { fontFamily: 'Georgia' } }, { op: 'page', typography: { headlineFont: 'Verdana', contentFont: 'Lora' } }]); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 500)); assert.deepEqual([...p.db.page.general.general.fontsToLoad].sort(), ['Arial', 'Lato', 'Lora']); assert.match(p.db.page.pageStyles, /--headlinefont:\s*'Verdana'/);
+});
+
+test('bl-489: a full build over a page of an older version drops the three fonts that nobody asked for; a font that somebody chose stays', async () => {
+  const p = await savedPage([para('one')]); for (const [stored, want] of [[['Arial', 'Georgia', 'Roboto'], []], [['Roboto', 'Lora'], ['Roboto', 'Lora']], [['Georgia'], ['Georgia']]]) { p.db.page.general.general.fontsToLoad = stored; const r = await p.build({ sections: [para('two')] }); assert.deepEqual(p.db.page.general.general.fontsToLoad, want, stored.join()); assert.equal((r.data.kept ?? []).includes('fontsToLoad'), want.length > 0); }
+});

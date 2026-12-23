@@ -25,6 +25,7 @@ export function parseServerValidation(json) {
       where: e.triggerId || e.source === 'trigger' || meta.validationType === 'trigger'
         ? `trigger '${e.triggerName ?? e.stepName ?? e.triggerId ?? e.stepId ?? '?'}' (${e.triggerType ?? e.stepType ?? '?'})`
         : `step '${e.stepName ?? e.stepId ?? '?'}' (${e.stepType ?? '?'})`,
+      ...(e.stepId || e.triggerId ? { stepId: e.triggerId ?? e.stepId } : {}),
       ...(e.assetType ? { assetType: e.assetType } : {}), ...(e.assetId ? { assetId: e.assetId } : {}),
     }));
   return findings.length ? { validationType: meta.validationType, findings } : null;

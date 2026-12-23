@@ -156,3 +156,16 @@ test('SEO and content in one call: the saved half is named, and only the other h
   assert.equal(r.code, 'VERIFY_FAILED', JSON.stringify(r).slice(0, 400)); assert.match(r.detail, /did not save the SEO values/); assert.match(r.detail, /the page draft is saved/);
   assert.match(r.remediation, /Send only the SEO values again/);
 });
+
+test('bl-1097: a canonical link in any clear form is stored as HighLevel reads it: {name, content}', async () => {
+  const url = 'https://www.example.com/optin'; const want = [{ name: 'canonical', content: url }];
+  for (const given of [[{ rel: 'canonical', href: url }], [{ href: url }], [{ content: url }], [url], [{ name: 'canonical', content: url }], [{ rel: 'Canonical', href: ` ${url} ` }]]) {
+    const d = deps(); const r = await run({ seo: { canonicalMeta: given } }, d); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 300)); assert.deepEqual(d.db.record.meta.canonicalMeta, want, JSON.stringify(given)); assert.deepEqual(r.data.seo.to.canonicalMeta, want);
+    assert.deepEqual(d.calls.find((c) => c.path.includes('/autosave/')).body.meta.canonicalMeta, want);
+  }
+  const clear = deps(); assert.equal((await run({ seo: { canonicalMeta: [] } }, clear)).ok, true); assert.deepEqual(clear.db.record.meta.canonicalMeta, []);
+  for (const given of [[{ rel: 'alternate', href: url }], [{ rel: 'canonical' }], [{ name: 'canonical', content: '' }], [{ name: 'robots', content: 'noindex' }], [7], [{ rel: 'canonical', href: url, hreflang: 'de' }]]) { const d = deps(); const r = await run({ seo: { canonicalMeta: given } }, d); assert.equal(r.code, 'VALIDATION_FAILED', JSON.stringify(given)); assert.match(r.detail, /canonicalMeta.*\{name: "canonical", content: "<address>"\}/); assert.equal(d.calls.some((c) => c.method === 'POST'), false); }
+  // A full build too, and a stored link that the call does not name stays as it is.
+  const full = deps(); const b = await run({ edits: undefined, stepName: undefined, sections: [{ columns: [{ widthPct: 100, elements: [{ meta: 'paragraph', html: 'x' }] }] }], seo: { canonicalMeta: [{ rel: 'canonical', href: url }] } }, full); assert.equal(b.ok, true, JSON.stringify(b).slice(0, 300)); assert.deepEqual(full.db.record.meta.canonicalMeta, want);
+  const kept = deps({ record: { ...RECORD(), meta: { ...RECORD().meta, canonicalMeta: [{ content: url }] } } }); await run({ seo: { title: 'x' } }, kept); assert.deepEqual(kept.db.record.meta.canonicalMeta, [{ content: url }]);
+});

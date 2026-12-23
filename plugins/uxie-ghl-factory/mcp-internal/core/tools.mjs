@@ -30,11 +30,12 @@ import { makeGateway } from './gateway.mjs';
 import { fingerprint, readBack, readBackWaits, readBackFailure, readBackData, readFailed, afterUncertainWrite, isUncertainWrite, markJudged, readCall, workflowReadBack, triggerReadBack, rowsById, sameValue as sameStored } from './read-back.mjs';
 import { verifyEdit, describeDifferences, expectedSubsetMismatches } from './edit-verify.mjs';
 import { nodeLayerCss } from './style-layer.mjs';
+import { leafLook, styleNotesOf } from './leaf-look.mjs';
 import { KIND_CSS_KINDS } from './kind-css.mjs';
 import { keepStoredPageFields, keptNoteOf, storedFingerprint } from './compose-keep.mjs';
 import {
   ELEMENT_KINDS, buildPageData, autosaveEnvelope, auditPageData, makeLeaf, makeColumn, COLUMN_SPEC_KEYS, MAX_COLUMNS_PER_ROW,
-  makeSection, textCss, buttonCss, leafStyleCss, nodeStylesFromCss, nodeExtraFromCss, elementSizeCss, buttonColourCss, applyPalette, resetIds, val,
+  makeSection, nodeExtraFromCss, elementSizeCss, applyPalette, resetIds, val,
   NEEDS_STEP_TYPE, videoSourceProblems, refusedKindProblems, isPdpKind, pdpNodeProblems, pdpStylingWarning, builderStylingWarning, kindCssUnverifiedWarning, kindLayerCss, kindCssRefusal, mergePalette, BUILDER_PALETTE,
   BUILDER_INNER_MAX_WIDTH, SECTION_SPEC_KEYS,
 } from './funnel-pages.mjs';
@@ -53,6 +54,7 @@ import { decoratePageResult } from './builder-save-drift.mjs';
 import { entranceClass, hoverClass, entranceCss, hoverCss, ENTRANCE_METAS, HOVER_METAS, ENTRANCE_ANIMATIONS, HOVER_ANIMATIONS } from './page-animation.mjs';
 import { elementSpecProblem } from './element-spec.mjs';
 import { planCookieConsent, cookieConsentNotApplied } from './cookie-consent.mjs';
+import { COOKIE_COLORS } from './cookie-style.mjs';
 import { assetBindingExtra } from './kind-oracle-defaults.mjs';
 import { applyDynamicText } from './dynamic-text.mjs';
 import { makePopup, popupRefProblems } from './page-popup.mjs';
@@ -71,7 +73,7 @@ import { normalizeStyles } from './style-values.mjs';
 import { fontRegistry, typographyValue, typographyFamily, setRootVars, typographyRule, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, upsertCustomFont, resolveCustomFont, setPageColors } from './page-fonts.mjs';
 import { credentialFailure, refuseContent } from './content-check.mjs';
 import { writeNewFile } from './new-file.mjs';
-import { seoWriteOf } from './page-seo.mjs';
+import { seoWriteOf, storedSeo } from './page-seo.mjs';
 import { globalSectionsFor, isReference, withoutGlobals } from './global-section.mjs';
 import { lettersBeside, makeRoom } from './borrowed-ids.mjs';
 import { planCreate, planUpdate, planDelete, resolveTarget, resolveTo, listRedirects, statsBody, rowId, RESERVED_PREFIXES } from './redirects.mjs';
@@ -94,6 +96,7 @@ import {
 import { ADD_IT_OFF, BOT_FLOW_PREVIEW, BOT_FLOW_RULE, NO_SECOND_BUILD, botFlowSave, botIdsIn, builtBotFlow, copyElsewhere, isBotFlow, isOn, seenTriggers } from '../../skills/create-ghl-workflow/engine/bot-flow.mjs';
 import { fetchEntities, fetchMarketplace, missingRequiredFields, orchestrate } from '../../skills/create-ghl-workflow/engine/orchestrate.mjs';
 import { buildResolvers } from '../../skills/create-ghl-workflow/engine/resolve.mjs';
+import { saysUnresolved } from '../../skills/create-ghl-workflow/engine/name-lookup.mjs';
 import { accountLists, askOnce, isAccountList, unreadNote } from '../../skills/create-ghl-workflow/engine/account-lists.mjs';
 import { makeUuidV4 } from '../../skills/create-ghl-workflow/engine/idgen.mjs';
 import { mixedCaseTagRows, mixedCaseIfElseTags, tagCaseFix, TAG_CASE_NOT_COVERED } from '../../skills/create-ghl-workflow/engine/lints/tag-case.mjs';
@@ -111,6 +114,7 @@ import { planReadinessChecks, runReadinessChecks } from '../../skills/create-ghl
 import { parseActionSchema, parseTriggerSchema, checkWorkflow, marketplaceDrift, assetsPath } from '../../skills/create-ghl-workflow/engine/action-schema.mjs';
 import { INNER_ATTRIBUTE_TYPE, CATALOG_CORRECTIONS } from '../../skills/create-ghl-workflow/engine/required-fields.mjs';
 import { validateForWrite } from '../../skills/create-ghl-workflow/engine/write-validation.mjs';
+import { bypassed, onlyIfCertain } from '../../skills/create-ghl-workflow/engine/allowed-faults.mjs';
 import { liveValidate } from '../../skills/create-ghl-workflow/engine/live-validate.mjs';
 import { HELPER_FIDELITY, compileValidators, runBuilderValidators, validatorNamesFor, validatorSource } from './builder-validators.mjs';
 import {
@@ -152,7 +156,11 @@ import {
 import { publishStateOf } from './page-publish-state.mjs';
 import { addressRows, addressRowsOf, hiddenToday, hiddenVariation, isHidden, newPageNote, openedByDomain, readTriggers } from './public-state.mjs';
 import { sayBots } from './bots-of-flow.mjs';
+import { splitStartAnswer } from './split-start.mjs';
+import { rawAnswer } from './raw-answer.mjs';
 import { pageAddress, pageAnswer } from './page-address.mjs';
+import { schemaThrough } from './page-schema.mjs';
+import { deadButtons, deadButtonsNote } from './dead-buttons.mjs';
 import { publicGuard } from './public-guard.mjs';
 import { planPipelineEdit, readBackWithBackoff, readBaseWithBackoff, RECENT_WRITE_MS, COLOR_RENDER_MODES, strayArrivals, cardsInRemovedStages } from './pipelines.mjs';
 import { CLOSE_DATE_BUCKETS, DRILLDOWN_BY, FORECAST_VIEWS, GROUP_BY, PATHS as FORECAST_PATHS, forecastBody, nameMaps, shapeForecast } from './forecast.mjs';
@@ -1396,6 +1404,9 @@ async function gateAssetsFor(gw, loc, doc, templates, catalog) {
   try { const r = await gw.call('GET', assetsPath(loc, doc)); return r?.ok ? r.json : null; } catch { return null; }
 }
 
+// The refusal gives the list that fits. `true` is what older calls send: it lets every fault through, and the answer says so (bl-751).
+const ALLOW_FAULTS = z.union([z.boolean(), z.array(z.string())]).optional().describe('The faults of the validation gate to let through, named as its refusal names them (["ATTRIBUTE_KEY:<step name>"]); any other fault still stops the write. true lets all through. The gate runs GHL\'s own WorkflowValidator rules, the canvas\'s stored error flag, the engine oracle (defects GHL answers valid:true on) and GHL\'s live validator. Findings are still reported in full.');
+
 async function workflowValidationGate({
   gw, loc, wid, fresh, document, templates, triggers, scope, catalog, assets, allow, warnings, waive = null,
   intent = 'edit', status = null, settings = null, senderDomain, webhookReference, skipWorkflowRules = false,
@@ -1430,7 +1441,8 @@ async function workflowValidationGate({
     server: { ran: v.server.ran, valid: v.server.valid ?? null, layer: v.server.layer ?? null, introduced: v.serverBlocking, triggersSent: Array.isArray(triggers) ? triggers.length : 0, ...(v.server.ran ? {} : { why: v.server.why }) },
   };
   if (!v.blocked) {
-    if (allow && v.blockedLayers.length) warnings.push(`VALIDATION BYPASSED (allowValidationFailure): ${v.summary}`);
+    const through = bypassed(v, allow);
+    if (through) warnings.push(through);
     return { report };
   }
   // The rules layer keeps the code it has always refused with, so a caller keying on it is unaffected;
@@ -1439,12 +1451,12 @@ async function workflowValidationGate({
     ? fail(CODES.ENGINE_ABORT,
       `WORKFLOW_RULE: GHL's builder would REFUSE this workflow (WorkflowValidator):\n${v.summary}`,
       'The document was rejected before any request was sent — nothing was written. Fix the structure, '
-      + `or pass skipWorkflowRules (true, or ['${v.rules.findings[0]?.rule}']) if you are certain.`)
+      + `or pass skipWorkflowRules (true, or ['${v.stopping[0]?.code}']) if you are certain.`)
     : fail(CODES.VALIDATION_FAILED,
       `The workflow validation gate refused this write (${v.blockingLayer}). Nothing was written.\n${v.summary}`,
       'Fix what it names. ENGINE findings are defects GHL itself lets through and the builder then shows '
       + 'wrong; CANVAS findings are the builder\'s own stored error flag; GHL findings are its validator '
-      + 'refusing. Pass allowValidationFailure:true only if you are certain.');
+      + `refusing. ${onlyIfCertain(v)}`);
   return { report, refusal: withFailureData(refusal, { validation: report }) };
 }
 
@@ -2309,10 +2321,10 @@ function applyTypography(pageData, typo, reg) {
   }
   const g = pageData.general?.general;
   if (g) {
-    const merged = [...new Set([...(g.fontsToLoad ?? []), ...reg.families()])];
+    const merged = [...new Set([...(g.fontsToLoad ?? []), ...reg.toLoad()])];
     g.fontsToLoad = merged; g.fontsToLoadForPreview = merged;
   }
-  pageData.fontsForPreview = [...new Set([...(pageData.fontsForPreview ?? []), ...reg.families()])];
+  pageData.fontsForPreview = [...new Set([...(pageData.fontsForPreview ?? []), ...reg.toLoad()])];
   pageData.pageStyles = setRootVars(pageData.pageStyles, vars);
   return vars;
 }
@@ -2320,7 +2332,7 @@ function applyTypography(pageData, typo, reg) {
 // The builder's autosave says whether the page carries popups (integrations.popup); ours says the same.
 const withPopupFlag = (env) => ({ ...env, integrations: { ...env.integrations, popup: (env.pageData?.popupsList ?? []).length > 0 } });
 
-async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef, globals } = {}) {
+async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef, globals, styleNotes = [] } = {}) {
   if (!args.stepName) return fail(CODES.VALIDATION_FAILED, 'edit mode needs stepName', 'Pass the exact name of the step that owns pageId — it is the target check that stops a wrong pageId overwriting another page.');
   const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
   const { res, funnel } = await readFunnel(gw, args.locationId, args.funnelId);
@@ -2419,7 +2431,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   } catch (e) {
     return fail(CODES.VALIDATION_FAILED, e.message, e.remediation ?? 'Fix the op named in the message.');
   }
-  const { pageData: edited, report, errors } = applyPageEdits(current, ops, { compileStyles: (id, _meta, styles) => leafStyleCss(id, styles), compileSizes: elementSizeCss,
+  const { pageData: edited, report, errors } = applyPageEdits(current, ops, { compileSizes: elementSizeCss,
     kindLayer: { handles: (meta) => KIND_CSS_KINDS.includes(meta), css: kindLayerCss, refusal: kindCssRefusal } });
   // Every family this call wrote through a variable is loaded and declared, as the builder would.
   if (fonts && !errors.length && !whole) applyTypography(edited, {}, fonts.reg);
@@ -2450,6 +2462,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const keepMeta = seoMeta(rec.json?.meta ?? {}, {});
   const seo = args.seo ? seoWriteOf({ gw, args, record: rec.json }) : null;
   if (seo?.failure) return seo.failure;
+  const schema = schemaThrough({ gw, args, record: rec.json });
   // Product-page blocks this call appends: the same rules as compose (the step's key, a pdp section), refused here —
   // the audit below only lists what the page already carries.
   const appendedIds = new Set(report.filter((r) => r.op === 'append-section').map((r) => r.sectionId));
@@ -2464,13 +2477,14 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   // An order form: only what THIS edit brings in, and the products are read only when it brings in a form with checkboxes.
   const products = hasProductBoxes(pageData) && !hasProductBoxes(current) ? await productsOrNull(gw, args) : undefined;
   const saidBefore = orderFormNotes(current, { funnel }), orderForm = orderFormNotes(pageData, { funnel, products }).filter((n) => !saidBefore.includes(n));
+  const dead = deadButtonsNote(deadButtons(pageData, { steps: funnel?.steps, pageId: args.pageId }));
   const preview = { mode: 'edit', target: target.step, pageId: args.pageId, ops: report.map(({ expect, expectPage, ...r }) => r), ...(seo ? { seo: { from: seo.before, to: seo.meta } } : {}), sectionsBefore: current.sections.length, sectionsAfter: pageData.sections.length,
     ...(newIds.size ? { newIds: Object.fromEntries(newIds), newIdsNote: 'These elements of the page had the ids that the global section has too. They have new ids now, also in the CSS and the code of the page.' } : {}),
     ...(borrowedNotes.length ? { globalSectionNotes: borrowedNotes } : {}), ...(whole?.looksAsBefore ? { looksAsBefore: whole.looksAsBefore } : {}),
-    ...(problems.length ? { preexistingProblems: problems } : {}),
+    ...(problems.length ? { preexistingProblems: problems } : {}), ...styleNotesOf(styleNotes),
     ...(billingCheckouts(pageData).length ? { billingAddress: { checkouts: billingCheckouts(pageData), note: BILLING_ON_SAVE_NOTE } } : {}),
     ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}),
-    ...(orderForm.length ? { orderForm } : {}),
+    ...(orderForm.length ? { orderForm } : {}), ...(dead ? { deadButtons: dead } : {}),
     ...(builderStylingWarning(pageData, appendedScope) ? { builderStyling: builderStylingWarning(pageData, appendedScope) } : {}),
     ...(kindCssUnverifiedWarning(pageData) ? { kindCssUnverified: kindCssUnverifiedWarning(pageData) } : {}),
     ...(pdpStylingWarning(pageData, appendedScope) ? { pdpStyling: pdpStylingWarning(pageData, appendedScope) } : {}),
@@ -2480,7 +2494,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
       : 'Writes a DRAFT through autosave. Nothing outside the named ops changes. A published page shows neither content nor SEO changes until it is published again (publish:true).' };
   if (args.confirm !== true) {
     // The preview names what a builder save would undo in this page (w7-2, bl-490, bl-517) before anything is written.
-    return withFailureData(fail(CODES.CONFIRM_REQUIRED, 'Funnel page edit preview is ready; no write was sent.', 'Repeat with confirm:true to autosave the edited draft.'), decoratePageResult({ preview }, pageData));
+    return withFailureData(fail(CODES.CONFIRM_REQUIRED, `${dead && args.publish === true ? `${dead.warning} ` : ''}Funnel page edit preview is ready; no write was sent.`, 'Repeat with confirm:true to autosave the edited draft.'), decoratePageResult({ preview }, pageData));
   }
 
   // Read first, then judge (read-back.mjs). `landed` keeps what HighLevel answered to a write that a read then showed as saved.
@@ -2517,8 +2531,9 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     landed = sent.landed ?? null;
   }
   const earlier = args.publish === true ? await versionsBefore({ gw, args }) : null;
+  if (args.publish === true) await schema.before();
   const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
-    { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.meta : keepMeta }, ...(globals?.pages.length ? [{ copyOf: globals.pages }] : [])));
+    { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.meta : keepMeta, ...schema.body }, ...(globals?.pages.length ? [{ copyOf: globals.pages }] : [])));
   const draftFailure = await settleWrite(saveCall, {
     what: 'the page draft', adds, readBack: report.length ? draftReadBack : null,
     next: report.length ? rawRead(pageUrl) : { tool: 'get_funnel', args: { locationId: args.locationId, funnelId: args.funnelId, view: 'versions', pageId: args.pageId } },
@@ -2549,8 +2564,9 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     return withFailureData(fail(CODES.VERIFY_UNCLEAR, `The page draft is saved, but HighLevel stores another value than the file holds at ${differs.join(', ')}. So it was NOT published: that is not the page that was shown.`,
       `Read first: ${readCall(rawRead(pageUrl))}. If the page is right, publish the draft in the builder. Do not send the file again.`), out);
   }
-  let published = null;
+  let published = null; const attention = [];
   if (args.publish === true) {
+    if (dead) attention.push(dead.warning);
     // The public page serves the published VERSION — content and SEO alike (corpus funnels/40-rules
     // silent-failures rule 31) — so an edit reaches visitors only when the version this autosave minted
     // is published (page-writes.mjs builtVersion: never by its place in the list, a live row is appended at the end).
@@ -2561,8 +2577,10 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     if (pub.failure) return withFailureData(pub.failure, { ...out, ...pub.failure.data });
     Object.assign(out, pub.landed ?? {});
     published = { versionId: built.versionId, pageType: pub.published.pageType, verified: true };
+    const after = await schema.after({ versionId: built.versionId, answers: [saveCall.value?.json, pub.response], waits: readBackWaits(deps) });
+    if (after.attention) attention.push(after.attention); else Object.assign(out, after);
   }
-  return ok(pageAnswer(decoratePageResult(out, pageData), { address: await pageAddress({ gw, args, funnel, waits: readBackWaits(deps) }), published }));
+  return ok(pageAnswer(decoratePageResult(out, pageData), { address: await pageAddress({ gw, args, funnel, waits: readBackWaits(deps) }), published, attention }));
 }
 
 // find_ghl_site includeRedirects: the read half of the URL-redirect screen (domains, every redirect across
@@ -6899,7 +6917,7 @@ export const TOOLS = [
       // `opts.pinWebhookSample ?? ir.pinWebhookSample` never read the documented IR-level flag
       // (live 2026-09-28, knowledge sniffs/workflows-wave1-2026-09-25/live-3J-webhook-chain-run1-pin-ignored.json).
       pinWebhookSample: z.boolean().optional(),
-      allowValidationFailure: z.boolean().optional().describe('Write even though the validation gate refused. The gate runs every layer over the document: GHL\'s own WorkflowValidator rules (including the publish-only ones when this write publishes), the advanced canvas\'s stored error flag, the engine oracle (defects GHL answers valid:true on) and GHL\'s live validator. Findings are still reported in full.'),
+      allowValidationFailure: ALLOW_FAULTS,
       dryRun: z.boolean().optional().describe('Run every check a build runs (resolve, compile, the offline validation gate, validate-assets, engine references, the custom-code sandbox) and create NOTHING: no tag, no email template, no workflow. The sandbox test RUNS each custom_code step\'s code, which can make HTTP calls; pass skipCustomCodeTest to leave it out. Answers {valid, errors:[{code, path, stage, context}], warnings, server, wouldCreate}. GHL\'s server validator needs a workflow id, so it is reported as not run.'),
     }),
     capabilities: [
@@ -6968,7 +6986,7 @@ export const TOOLS = [
         strictCustomCode: args.strictCustomCode === true,
         skipCustomCodeTest: args.skipCustomCodeTest === true,
         pinWebhookSample: typeof args.pinWebhookSample === 'boolean' ? args.pinWebhookSample : undefined,
-        allowValidationFailure: args.allowValidationFailure === true,
+        allowValidationFailure: args.allowValidationFailure,
         strictMergeTags: args.strictMergeTags === false ? false : undefined,
         skipMergeTagCheck: args.skipMergeTagCheck === true,
         skipIfElseVocab: args.skipIfElseVocab === true,
@@ -7096,7 +7114,7 @@ export const TOOLS = [
       acknowledgeDrift: z.boolean().optional(),
       previewToken: z.object({ version: z.number().nullable().optional(), fingerprint: z.string() }).optional(),
       confirm: z.boolean().default(false),
-      allowValidationFailure: z.boolean().optional().describe('Write even though the validation gate refused. The gate runs every layer over the document: GHL\'s own WorkflowValidator rules (including the publish-only ones when this write publishes), the advanced canvas\'s stored error flag, the engine oracle (defects GHL answers valid:true on) and GHL\'s live validator. Findings are still reported in full.'),
+      allowValidationFailure: ALLOW_FAULTS,
     }),
     capabilities: [
       ...BOT_READS,
@@ -7350,17 +7368,17 @@ export const TOOLS = [
       let editOps;
       try { editOps = resolvePrefixAnchors(args.ops, beforeTemplates); }
       catch (e) { return fail(CODES.VALIDATION_FAILED, e.message, 'Pass the full step id.'); }
-      if (opsNeedResolution(editOps)) {
+      if (opsNeedResolution(editOps, beforeTemplates)) {
         await lists.readFor((rows) => resolveOps(editOps, buildResolvers(rows), beforeTemplates));
         const resolved = resolveOps(editOps, buildResolvers(lists.rows()), beforeTemplates);
         editOps = resolved.ops;
         if (resolved.unresolved.length && args.ignoreUnresolved !== true) {
           return fail(
             CODES.UNRESOLVED_DEPS,
-            `${resolved.unresolved.length} name(s) in these ops matched nothing on this account: `
-            + resolved.unresolved.map((u) => `${u.where} '${u.name}'`).join(', ')
+            `${resolved.unresolved.length} name(s) in these ops ${resolved.unresolved.every((u) => u.among) ? 'mean more than one thing' : 'matched nothing'} on this account: `
+            + resolved.unresolved.map(saysUnresolved).join(', ')
             + (lists.unreadable.length ? `.${unreadNote(lists.unreadable)}` : ''),
-            'Check the spelling against list_account_entities, or pass ignoreUnresolved:true to '
+            `${resolved.unresolved.every((u) => u.among) ? 'Write the id of the one that you mean' : 'Check the spelling against list_account_entities'}, or pass ignoreUnresolved:true to `
             + 'write the op anyway (a name on the wire moves nothing).',
           );
         }
@@ -7590,7 +7608,7 @@ export const TOOLS = [
         // body has already transformed (fillInputTriggerParams(stripNullNext(...))). Passing the raw
         // array made GHL judge bytes we never send, and refused a correctly authored if_else.
         gw, loc: args.locationId, wid: args.workflowId, fresh, document: commitBody, triggers: gateTriggers,
-        scope: editTouchedIds, catalog: ctx.catalog, allow: args.allowValidationFailure === true, warnings,
+        scope: editTouchedIds, catalog: ctx.catalog, allow: args.allowValidationFailure, warnings,
         // An op with no marketplace:true can still write an asset-labelled step (a Find company container
         // compiles to one): read the list when a step THIS edit touches carries the label, or its own keys
         // draw a false ATTRIBUTE_KEY (bl-315). The gate judges touched steps only, so an edit that merely
@@ -8051,7 +8069,7 @@ export const TOOLS = [
       allowDanglingParentKeys: z.boolean().optional(),
       allowDanglingStepRefs: z.boolean().optional(),
       confirm: z.boolean().default(false),
-      allowValidationFailure: z.boolean().optional().describe('Write even though the validation gate refused. The gate runs every layer over the document: GHL\'s own WorkflowValidator rules (including the publish-only ones when this write publishes), the advanced canvas\'s stored error flag, the engine oracle (defects GHL answers valid:true on) and GHL\'s live validator. Findings are still reported in full.'),
+      allowValidationFailure: ALLOW_FAULTS,
     }),
     capabilities: [
       ...BOT_READS,
@@ -8317,7 +8335,7 @@ export const TOOLS = [
       const validation = await workflowValidationGate({
         gw, loc: args.locationId, wid: args.workflowId, fresh, document: commitBody, triggers: gateTriggers,
         scope: touchedIds, catalog, assets: await gateAssetsFor(gw, args.locationId, fresh, args.templates, catalog), unknownStepSeverity: 'warning',
-        allow: args.allowValidationFailure === true, warnings,
+        allow: args.allowValidationFailure, warnings,
         intent: 'repair', status: fresh.status, skipWorkflowRules: args.skipWorkflowRules,
         settings: { senderAddress: fresh.senderAddress },
         senderDomain: repairSenderDomain,
@@ -8598,7 +8616,7 @@ export const TOOLS = [
       workflowId: z.string(),
       confirm: z.boolean().default(false),
       confirmationToken: z.string().optional().describe('No longer needed (2026-11-18): confirm:true publishes in one call. Accepted from older callers and ignored.'),
-      allowValidationFailure: z.boolean().optional().describe('Publish even though the validation gate refused. The gate runs every layer: GHL\'s own WorkflowValidator rules (including the publish-only ones), the advanced canvas\'s stored error flag, the engine oracle (defects GHL answers valid:true on) and GHL\'s live validator. Findings are still reported in full.'),
+      allowValidationFailure: ALLOW_FAULTS,
       skipWorkflowRules: z.union([z.boolean(), z.array(z.string())]).optional().describe('Skip GHL\'s WorkflowValidator rules — true, or a list of rule names. The other layers still run.'),
       skipConditionCheck: SKIP_CONDITION_CHECK,
     }),
@@ -8649,7 +8667,7 @@ export const TOOLS = [
         assets: await gateAssetsFor(gw, args.locationId, current, current?.workflowData?.templates, publishCatalog), unknownStepSeverity: 'warning',
         // every step publish judges is the stored one: a top-level key GHL itself stored is a warning, not a refusal
         storedTemplates: current?.workflowData?.templates ?? null,
-        allow: args.allowValidationFailure === true, warnings: publishWarnings,
+        allow: args.allowValidationFailure, warnings: publishWarnings,
         // intent 'publish' is what turns on the publish-only rules (an empty workflow, a goto with
         // no target) and the canvas's stored error flag — the two layers this path never ran.
         intent: 'publish', status: current?.status ?? null, skipWorkflowRules: args.skipWorkflowRules,
@@ -10831,6 +10849,7 @@ export const TOOLS = [
       // POST/PUT/PATCH with {} / [] / no body is refused (EMPTY_WRITE_BODY) unless this is true —
       // for a route that really takes no body. core/raw-request-guards.mjs refuseEmptyWriteBody.
       allowEmptyBody: z.boolean().default(false),
+      writeTo: z.string().optional().describe('absolute path: the whole answer goes to this new file, and the reply holds only its outline. For a large answer'),
       // A send-class write (core/send-class.mjs) needs this set to the ackToken its preview handed out
       // for this exact request, as well as confirm:true. Ignored on every other call.
       acknowledge: z.string().optional(),
@@ -10933,6 +10952,9 @@ export const TOOLS = [
       const emptyRefusal = refuseEmptyWriteBody({ method, body, allowEmptyBody: args.allowEmptyBody === true });
       if (emptyRefusal) return fail(CODES.EMPTY_WRITE_BODY, emptyRefusal.message, emptyRefusal.hint);
 
+      const answer = rawAnswer(args.writeTo, { locationId: args.locationId, method, path: args.path, body });
+      if (answer.fault) return answer.fault;      // before anything is sent
+
       // The one door to change an action of an agent: the same two rules as in create_convai_agent, and as in the check of an agent.
       const look = ['POST', 'PUT', 'PATCH'].includes(method) && ACTION_ROUTE.test(String(args.path).split('?')[0]) ? await actionRefusal([body], statesFor(args, deps)) : { refusal: null, notes: [] };
       if (look.refusal) return look.refusal;
@@ -10993,7 +11015,7 @@ export const TOOLS = [
       if (method === 'GET') {
         const response = await gw.call('GET', args.path, undefined, callOpts);
         return response.ok
-          ? ok({ status: response.status, json: response.json })
+          ? ok(answer.of(response))
           : rawRefusal(response, sent).failure;
       }
 
@@ -11029,8 +11051,7 @@ export const TOOLS = [
       partialProgress.write.acknowledged = true;
       const note = [...saveNotes, rawSaveNote({ method, path: args.path })].filter(Boolean).join(' ');
       return ok({
-        status: writeCall.value.status,
-        json: writeCall.value.json,
+        ...answer.of(writeCall.value),
         partialProgress,
         ...(note ? { note } : {}), ...(look.notes.length ? { notChecked: look.notes } : {}),
       });
@@ -14083,7 +14104,7 @@ export const TOOLS = [
       seo: z.object({
         title: z.string().optional(), description: z.string().optional(), keywords: z.string().optional(),
         author: z.string().optional(), imageUrl: z.string().optional(), language: z.string().optional(),
-        customMeta: z.array(z.any()).optional(), canonicalMeta: z.array(z.any()).optional(),
+        customMeta: z.array(z.any()).optional(), canonicalMeta: z.array(z.any()).optional().describe('[{name: "canonical", content: "<address>"}]'),
       }).optional(),
       stepName: z.string().optional(),
       contentPath: z.string().optional().describe('Instead of content in the call: the absolute path of a JSON file with {sections, popups, edits, …}, or the whole page that get_funnel view page wrote (needs stepName)'),
@@ -14106,6 +14127,7 @@ export const TOOLS = [
       { method: 'GET', path: '/funnels/lookup/list' },
       { method: 'GET', path: '/funnels/custom-fonts' },
       { method: 'GET', path: '/countdown-timer/fetch/{locationId}/{id}' },
+      { method: 'GET', path: '/schema-markup/schemas/{schemaMarkupId}' },
     ],
     handler: async (given, deps) => { let content = {}; let args = given; return answerFromFile(await guard(async () => {
       if (args.contentPath !== undefined) content = withContentFile(args, deps);
@@ -14114,6 +14136,7 @@ export const TOOLS = [
       const isEdit = Boolean(args.edits || (args.seo && !args.sections));
       const unused = args.edits || args.seo ? editArgsRefusal(args) : null;
       if (unused) return fail(CODES.VALIDATION_FAILED, unused.detail, unused.remediation);
+      if (args.seo) { const stored = storedSeo(args.seo); if (stored.failure) return stored.failure; args = { ...args, seo: stored.seo }; }
       resetIds();
       // Popup names → ids, filled as popups are built (compose: args.popups; edit: the page's own and any
       // append-popup), so a button's `openPopup: "<name>"` resolves to the popup it names.
@@ -14121,7 +14144,6 @@ export const TOOLS = [
       // Every font family the page writes goes through a page variable, named as the builder names it, so it
       // still loads after anyone saves the page in the builder (bl-267; core/page-fonts.mjs). `fonts.reg`
       // collects them; `fonts.typography` is the page's headline/content setting a `font:` element needs.
-      const DEFAULT_FONTS = ['Arial', 'Georgia', 'Roboto'];
       // A typography slot may name an UPLOADED font by id ({customFontId}); resolve each against the location's
       // custom fonts before anything is composed, so a wrong id is refused rather than written as a dead face.
       const slots = [args.typography, ...(args.edits ?? []).filter((e) => e.op === 'page').map((e) => e.typography)].filter(Boolean);
@@ -14156,7 +14178,7 @@ export const TOOLS = [
           }
         }
       }
-      const fonts = { reg: fontRegistry(args.fonts ?? DEFAULT_FONTS), typography: { headline: args.typography?.headlineFont ?? null, content: args.typography?.contentFont ?? null } };
+      const fonts = { reg: fontRegistry(args.fonts), typography: { headline: args.typography?.headlineFont ?? null, content: args.typography?.contentFont ?? null } };
       const viaVar = (st) => {
         if (!st?.fontFamily) return st;
         const ff = st.fontFamily;
@@ -14170,6 +14192,7 @@ export const TOOLS = [
       const clash = (args.colors ?? []).filter((c) => c?.label && BUILDER_PALETTE.some((b) => b.label.toLowerCase() === String(c.label).toLowerCase() && c.value !== undefined && String(c.value).toLowerCase() !== String(b.value).toLowerCase()));
       if (clash.length) return fail(CODES.VALIDATION_FAILED, `colors: ${clash.map((c) => `"${c.label}"`).join(', ')} ${clash.length > 1 ? 'are' : 'is a'} built-in palette colour${clash.length > 1 ? 's' : ''} given another value; the page builder relabels such an entry and restores the built-in value on the next save, so the page would change when anyone saves it there`, 'Give a custom colour its own single-word label (for example "Brand") and use var(--brand); the built-in colours keep their built-in values. Nothing was written.');
       const paletteRef = { colors: mergePalette(args.colors) };
+      const styleNotes = [];   // the named values that visitors do not see
       const composeLeaf = (e0, salt) => {
         const keyProblem = elementSpecProblem(e0);
         if (keyProblem) throw Object.assign(new Error(keyProblem), { remediation: 'Text goes in `html`; any other stored prop goes in `extra` as {<prop>: {value}}. Nothing was written.' });
@@ -14203,30 +14226,22 @@ export const TOOLS = [
           if (!pid) throw Object.assign(new Error(`openPopup "${e.openPopup}" names no popup on this page (${[...popupIds.keys()].join(', ') || 'it has none'})`), { remediation: 'Name a popup from `popups` (or an append-popup in the same call) by its name.' });
           extra = { ...extra, action: val('openPopup'), popupId: val(pid) };
         }
+        // A kind whose per-kind rules are compiled here gets exactly the builder's layers (generic + per-kind). For the others each named value goes
+        // where the page builder keeps it (leaf-look.mjs); a `css` block gives the base, and an authored `styles` key always wins (bl-120).
+        const ported = KIND_CSS_KINDS.includes(e.meta); const look = leafLook(e, ported);
         const leaf = makeLeaf({
           meta: e.meta,
           // A `css` size goes on the NODE, where the builder reads it on every save; an authored extra key wins.
           extra: e.css ? { ...nodeExtraFromCss(e.meta, e.css), ...extra } : extra,
-          // A `css` block also yields the node styles it implies, so the builder canvas and the
-          // public render agree (bl-120); an authored `styles` key always wins.
-          styles: { ...(e.css ? nodeStylesFromCss(e.meta, e.css) : {}), ...(e.styles ?? {}) },
+          ...look.maps,
           cls,
           tag: e.tag ?? '',
           salt,
-          wrapper: e.wrapper, tabletStyles: e.tabletStyles, mobileStyles: e.mobileStyles, tabletWrapper: e.tabletWrapper, mobileWrapper: e.mobileWrapper,
         });
         if (typeof e.title === 'string' && e.title) leaf.title = e.title; // Element name (Layers); the builder's fresh node names itself after its kind
-        // An explicit `css` block wins — it can express breakpoints, descendant selectors and
-        // pseudo-states that a flat style map cannot. Otherwise the leaf's `styles` are
-        // COMPILED, so styling set through `styles` alone reaches the public renderer instead
-        // of living only on the builder canvas. See leafStyleCss for what that used to cost.
-        // A kind whose per-kind rules are compiled here gets exactly the builder's layers (generic + per-kind): the older flat
-        // compile of `styles` would add a rule on the wrapper class that a builder save drops again.
-        const ported = KIND_CSS_KINDS.includes(e.meta);
-        let css = e.css ? (e.meta === 'button' ? buttonCss(leaf.id, e.css) : textCss(leaf.id, e.css)) : (ported ? '' : leafStyleCss(leaf.id, e.styles));
+        const own = look.finish(leaf); let css = own.css; styleNotes.push(...own.notes);
         // Sizes and weights: the builder's own rules for this node, so a builder save recompiles the same thing.
         css += ported ? '' : elementSizeCss(leaf);
-        if (e.meta === 'button' && !e.css) css += buttonColourCss(leaf);
         // Animations: the builder's own compiled rules, byte for byte (core/page-animation.mjs).
         css += entranceCss(leaf.id, leaf.class) + hoverCss(leaf.id, leaf.class);
         // The rule the builder compiles from extra.typography; without it the page font never applies.
@@ -14290,23 +14305,15 @@ export const TOOLS = [
         return built;
       };
       if (isEdit) {
-        // bl-946 (security review, edit-mode bypass): a publish through edits or seo takes the same token as a compose publish, before
-        // any write. The digest covers the requested edits and seo (not the stored page, which the edit reads itself).
-        // For content from a file the token is that of the file (withContentFile), and the preview is made where the page is read: it shows
-        // what the file changes.
-        if (args.publish === true && content.raw === undefined) {
-          const editGate = outwardTokenRefusal(args, { kind: 'funnel_page_publish', targetId: args.pageId,
-            digest: digestOf({ edits: args.edits ?? null, seo: args.seo ?? null, pageId: args.pageId }),
-            preview: { mode: 'edit', pageId: args.pageId, publish: true, edits: args.edits ?? null, seo: args.seo ?? null }, what: 'Funnel page publish' });
-          if (editGate) return editGate;
-        }
-        return editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef, globals });
+        // Without confirm editPage answers with the preview of the page as it will be, also for a publish, and sends nothing (bl-946).
+        return editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef, globals, styleNotes });
       }
       if (!args.sections) return fail(CODES.VALIDATION_FAILED, 'pass `sections` (compose a whole page) or `edits` + `stepName` (change an existing page in place)', 'See the tool description for both shapes.');
+      let steps = null;      // known only when the call names its step
       if (args.stepName !== undefined) {
         const { res, funnel } = await readFunnel(deps.makeGw({ loc: args.locationId, state: deps.state }), args.locationId, args.funnelId);
         if (!res.ok) return fromHttp(res.status, res.json);
-        const target = checkPageTarget(funnel, args);
+        steps = funnel?.steps ?? null; const target = checkPageTarget(funnel, args);
         if (!target.ok) return fail(CODES.VALIDATION_FAILED, `target check refused: ${target.reason}`, 'Nothing was written. Read the funnel with get_funnel (view summary) and pass the stepId, its exact name and one of its pages.');
       }
       let pageData; let own;
@@ -14328,7 +14335,7 @@ export const TOOLS = [
         }
         pageData = buildPageData({
           pageId: args.pageId, stepId: args.stepId, funnelId: args.funnelId, locationId: args.locationId,
-          sections, pageStyles: `${args.pageStyles ?? ''}${popups.map((p) => p.css).join('')}`, fonts: fonts.reg.families(), colors: args.colors,
+          sections, pageStyles: `${args.pageStyles ?? ''}${popups.map((p) => p.css).join('')}`, fonts: fonts.reg.toLoad(), colors: args.colors,
         });
         pageData.popupsList = popups.map((p) => p.entry);
         applyTypography(pageData, typo, fonts.reg);
@@ -14382,6 +14389,7 @@ export const TOOLS = [
         );
       }
 
+      const dead = deadButtonsNote(deadButtons(pageData, { steps, pageId: args.pageId }));
       const nodeCount = pageData.sections.reduce((n, s) => n + s.elements.length + 1, 0);
       const cssBytes = pageData.sections.reduce((n, s) => n + s.general.sectionStyles.length, 0);
       const preview = {
@@ -14389,12 +14397,12 @@ export const TOOLS = [
         nodes: nodeCount,
         compiledCssBytes: cssBytes,
         kinds: [...new Set(pageData.sections.flatMap((s) => s.elements.filter((e) => e.type === 'element').map((e) => e.meta)))],
-        audit: 'clean',
+        audit: 'clean', ...styleNotesOf(styleNotes),
         ...(builderStylingWarning(own) ? { builderStyling: builderStylingWarning(own) } : {}),
         ...(kindCssUnverifiedWarning(own) ? { kindCssUnverified: kindCssUnverifiedWarning(own) } : {}),
         ...(pdpStylingWarning(own) ? { pdpStyling: pdpStylingWarning(own) } : {}),
         ...(billingCheckouts(pageData).length ? { billingAddress: { checkouts: billingCheckouts(pageData), note: BILLING_ON_SAVE_NOTE } } : {}),
-        ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}),
+        ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}), ...(dead ? { deadButtons: dead } : {}),
         note: args.publish === true
           ? 'This writes a draft AND PUBLISHES it: the public sees it at its mapped path, if that address is open (a new page is hidden until edit_funnel op publish-page). It does not map a path that does not already exist.'
           : 'This writes a DRAFT. It does not publish, and it does not map a public path.',
@@ -14427,7 +14435,7 @@ export const TOOLS = [
           else Object.assign(preview, complete(structuredClone(pageData), null, false).view);
         } catch { Object.assign(preview, complete(structuredClone(pageData), null, false).view); /* the write reads the stored page itself */ }
         return withFailureData(
-          fail(CODES.CONFIRM_REQUIRED, 'Funnel page compose preview is ready; no write was sent.',
+          fail(CODES.CONFIRM_REQUIRED, `${dead && args.publish === true ? `${dead.warning} ` : ''}Funnel page compose preview is ready; no write was sent.`,
             'Repeat with confirm:true to autosave the draft.'),
           // The compose preview names what a builder save would undo in this page (w7-2, bl-517), before any write.
           decoratePageResult({ preview }, own, { customCss: args.pageStyles }),
@@ -14478,15 +14486,17 @@ export const TOOLS = [
       if (args.seo && !recMeta?.ok) return fail(CODES.ENGINE_ABORT, 'the page record, which holds the SEO values, could not be read, so nothing was written', 'Try again.');
       const seo = args.seo ? seoWriteOf({ gw, args, record: recMeta.json }) : null;
       if (seo?.failure) return seo.failure;
+      const schema = schemaThrough({ gw, args, record: recMeta?.ok ? recMeta.json : null });
       const waits = readBackWaits(deps);
       const pageDataPath = `/funnels/builder/page/data?pageId=${encodeURIComponent(args.pageId)}`;
       const nextPageRead = { tool: 'raw_request', args: { locationId: args.locationId, method: 'GET', path: pageDataPath } };
       const earlier = args.publish === true ? await versionsBefore({ gw, args }) : null;
+      if (args.publish === true) await schema.before();
       // The page record first, then the draft with the same values: the order of the builder, as in edit mode.
       const seoSent = seo ? await seo.send({ call: safeGatewayCall, waits }) : {};
       if (seoSent.failure) return seoSent.failure;
       const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
-        { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...(recMeta?.ok ? { meta: seo?.meta ?? seoMeta(recMeta.json?.meta ?? {}, {}) } : {}) }, ...(globals.pages.length ? [{ copyOf: globals.pages }] : [])));
+        { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...(recMeta?.ok ? { meta: seo?.meta ?? seoMeta(recMeta.json?.meta ?? {}, {}) } : {}), ...schema.body }, ...(globals.pages.length ? [{ copyOf: globals.pages }] : [])));
       const storedPage = { read: () => gw.call('GET', pageDataPath), pageData, before: (storedRes.ok && storedRes.json) || {} };
       // What HighLevel answered to a write that a read then showed as saved.
       let landed = seoSent.landed ?? null;
@@ -14563,7 +14573,7 @@ export const TOOLS = [
         );
       }
 
-      let published = null;
+      let published = null; const attention = dead && args.publish === true ? [dead.warning] : []; let kept = {};
       let state = null;
       if (args.publish === true) {
         if (!stored) {
@@ -14587,6 +14597,8 @@ export const TOOLS = [
         if (pub.failure) return withFailureData(pub.failure, { ...(await stateNow(versions)), ...pub.failure.data });
         published = pub.published;
         landed = pub.landed ?? landed;
+        const after = await schema.after({ versionId: built.versionId, answers: [saveCall.value?.json, pub.response], waits: readBackWaits(deps) });
+        if (after.attention) attention.push(after.attention); else kept = after;
         // fn-4 (QA, fn-3r): the state the result reports is the one AFTER this publish, read back on its own request.
         state = await stateNow(pub.rows, { justPublished: built.versionId });
       } else state = await stateNow(versions);
@@ -14631,6 +14643,7 @@ export const TOOLS = [
         kept: keep.kept,
         ...(keep.kept.length ? { keptNote: keptNoteOf(keep.kept) } : {}),
         ...(keep.replaced.length ? { replacedPopups: keep.replaced } : {}),
+        ...kept,
         ...state,
         ...(render ? { render } : {}),
         ...(publishState.pinned && args.publish !== true
@@ -14641,7 +14654,7 @@ export const TOOLS = [
         return withFailureData(readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `HighLevel accepted the save, but: ${notStored()}${seoStands}` }),
           { ...result, ...readBackData(settledRead, nextPageRead) });
       }
-      return ok(pageAnswer(result, { address, published }));
+      return ok(pageAnswer(result, { address, published, attention }));
     }, given), content); },
   },
   {
@@ -15092,12 +15105,13 @@ export const TOOLS = [
         complianceType: z.enum(['ask-opt-in', 'do-not-ask']).optional(), message: z.string().optional(), consentExpiration: z.number().int().optional().describe('days the visitor\'s choice is remembered'),
         position: z.enum(['bottom-banner', 'top-banner', 'center-floating']).optional(),
         buttons: z.object({ acceptAll: z.string().optional(), acceptEssential: z.string().optional(), ok: z.string().optional() }).optional(),
-      }).optional().describe('set-cookie-consent: the funnel-level banner (every page of the funnel). Colours, fonts, the policy link, the cookie list and regions stay on the builder panel'),
+        colors: z.object(Object.fromEntries(Object.keys(COOKIE_COLORS).map((k) => [k, z.string().optional()]))).optional(), linkText: z.string().optional().describe('the text of the link to the policy'),
+      }).optional().describe('set-cookie-consent: the funnel-level banner (every page of the funnel). Fonts, the address of the policy link, the cookie list and regions stay on the builder panel'),
       productId: z.string().optional(),
       productIds: z.array(z.string()).min(1).optional().describe('add-product-page: the products the custom product page shows (ids; each must read on this location)'),
       priceId: z.string().optional(),
       routeAdditional: z.boolean().optional().describe('split-test start: when the step is also served at other domains/paths, the modal asks whether to route them through the split (true) or not (false)'),
-      stepProductId: z.string().optional().describe('edit-step-product / delete-step-product: the step product (its id is what add-step-product returned; get_funnel view step-products lists them); expectName is then ITS name'),
+      stepProductId: z.string().optional().describe('edit-step-product / delete-step-product: the step product (its id is what add-step-product returned; get_funnel view step-products lists them); expectName is then ITS name, and `name` a new one'),
       authorizeAmount: z.number().positive().optional().describe('add / edit-step-product: a custom card authorization amount (omit for the default)'),
       displayText: z.string().optional(),
       quantity: z.object({ max: z.number().int().min(1).optional(), allowMultiple: z.boolean().optional() }).optional(),
@@ -15162,7 +15176,7 @@ export const TOOLS = [
         const { res, funnel } = await readFunnel(gw, args.locationId, args.funnelId);
         if (!res.ok) return fromHttp(res.status, res.json);
         const need = (k) => (args[k] === undefined ? `op ${args.op} needs ${k}` : null);
-        let plan, requested = null;
+        let plan, requested = null, splitNote = null;
         switch (args.op) {
           case 'settings': {
             const s = args.settings ?? {};
@@ -15296,6 +15310,7 @@ export const TOOLS = [
               additionalRoutes = additionalRoutesOf({ step: splitStep, lookups: lr.rows, domainName });
               const hidden = hiddenVariation({ rows: lr.rows, account: args.locationId, funnelId: args.funnelId, pages: splitStep?.pages ?? [] });
               if (hidden) { plan = { refuse: hidden }; break; }
+              splitNote = splitStartAnswer({ step: splitStep, rows: lr.rows, hasDomain: Boolean(funnel.domainId), domainName, controlTraffic: args.controlTraffic ?? 50 });
             }
             plan = planSplit({ funnel, stepId: args.stepId, action: args.action, controlTraffic: args.controlTraffic, winnerPageId: args.winnerPageId, variationPath: args.variationPath, domainName, locationId: args.locationId, additionalRoutes, routeAdditional: args.routeAdditional });
             if (!plan.refuse && plan.exists) {
@@ -15408,7 +15423,7 @@ export const TOOLS = [
             if (!sp.res.ok) return fromHttp(sp.res.status, sp.res.json);
             const row = sp.rows.find((r) => r._id === args.stepProductId) ?? null;
             plan = args.op === 'edit-step-product'
-              ? planEditStepProduct({ funnel, stepId: args.stepId, stepProductId: args.stepProductId, expectName: args.expectName, row, displayText: args.displayText, quantity: args.quantity, bump: args.bump, authorizeAmount: args.authorizeAmount })
+              ? planEditStepProduct({ funnel, stepId: args.stepId, stepProductId: args.stepProductId, expectName: args.expectName, row, name: args.name, displayText: args.displayText, quantity: args.quantity, bump: args.bump, authorizeAmount: args.authorizeAmount })
               : planDeleteStepProduct({ funnel, stepId: args.stepId, stepProductId: args.stepProductId, expectName: args.expectName, row });
             if (!plan.refuse) plan.notes = [STEP_PRODUCT_NOTE];
             break;
@@ -15746,10 +15761,10 @@ export const TOOLS = [
             }
             case 'edit-step-product': {
               const got = await reread(async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows,
-                (rows) => { const r = rows.find((x) => x._id === args.stepProductId); return !!r && (r.displayText ?? '') === plan.body.displayText && (r.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(r.quantity) === JSON.stringify(plan.body.quantity) && (r.authorizeAmount ?? 0) === plan.body.authorizeAmount; }, once);
+                (rows) => { const r = rows.find((x) => x._id === args.stepProductId); return !!r && r.name === plan.body.name && (r.displayText ?? '') === plan.body.displayText && (r.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(r.quantity) === JSON.stringify(plan.body.quantity) && (r.authorizeAmount ?? 0) === plan.body.authorizeAmount; }, once);
               const row = got.value.find((x) => x._id === args.stepProductId) ?? null;
               const out = { op: 'edit-step-product', stepProductId: args.stepProductId, target: plan.target, readBack: row ? stepProductView(row) : null, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
-              const same = row && (row.displayText ?? '') === plan.body.displayText && (row.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(row.quantity) === JSON.stringify(plan.body.quantity) && (row.authorizeAmount ?? 0) === plan.body.authorizeAmount
+              const same = row && row.name === plan.body.name && (row.displayText ?? '') === plan.body.displayText && (row.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(row.quantity) === JSON.stringify(plan.body.quantity) && (row.authorizeAmount ?? 0) === plan.body.authorizeAmount
                 && String(row.product?._id ?? row.product) === plan.body.product && String(row.price?._id ?? row.price) === plan.body.price;
               if (!same) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step product did not read back with the requested values (or its product / price moved)', 'Compare data.readBack with data.target.from; do not repeat blindly.'), out);
               return ok(out);
@@ -15782,7 +15797,7 @@ export const TOOLS = [
           }
           const result = await readBack({ ...splitStart.readBack, ...waits() });
           if (result.answer !== 'saved') return splitStart.failure(result);
-          return ok({ op: 'split-test', action: 'start', answer: 'saved', ...(landed ?? {}), step: stepView(splitStart.step, 0), note: `${EXACT_CASE_NOTE} ${CACHE_NOTE}` });
+          return ok({ op: 'split-test', action: 'start', answer: 'saved', ...(landed ?? {}), step: stepView(splitStart.step, 0), ...splitNote, note: `${splitNote.note} ${EXACT_CASE_NOTE} ${CACHE_NOTE}` });
         }
         if (args.op === 'split-test' && args.action === 'add-variation') {
           // Three writes: clone the control page, put the clone on the step, give it a path. Each is judged before the next is sent.
@@ -16038,7 +16053,7 @@ export const TOOLS = [
             const pd = await gw.call('GET', `/funnels/builder/page/data?pageId=${encodeURIComponent(pid)}`);
             if (pd.status !== 200) { pagesFailed++; continue; }
             pagesScanned++;
-            scans.push(scanPage({ pageData: pd.json, pageId: pid, pageName: `${d.name} / ${st.name}` }));
+            scans.push(scanPage({ pageData: pd.json, pageId: pid, pageName: `${d.name} / ${st.name}`, steps: d.steps }));
             // The compiled-CSS and mirror checks read the SAME document — no extra request.
             findings.push(...judgeStyles({ pageData: pd.json, pageId: pid, pageName: `${d.name} / ${st.name}` }));
             styleChecked++;
@@ -16126,6 +16141,7 @@ export const TOOLS = [
       coverage.push({ check: 'publish-state', ran: pagesScanned > 0 });
       coverage.push({ check: 'foreign-location', ran: pagesScanned > 0 });
       coverage.push({ check: 'page-local-references', ran: pagesScanned > 0 });
+      coverage.push({ check: 'dead-buttons', ran: pagesScanned > 0 });
       findings.push(...judge({ scans, known, locationId: args.locationId }));
 
       // ── the render leg ──────────────────────────────────────────────────────────────────

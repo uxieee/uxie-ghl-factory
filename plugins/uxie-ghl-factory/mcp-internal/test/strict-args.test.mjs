@@ -41,8 +41,8 @@ async function refused(name, args) {
 test('bl-1084: set-cookie-consent with primaryColor → VALIDATION_FAILED, 0 requests', async () => {
   const r = await refused('edit_funnel', { ...F, op: 'set-cookie-consent', confirm: true, cookieConsent: { enabled: true, acknowledged: true, primaryColor: '#123456', policyLinkText: 'Policy' } });
   assert.match(r.detail, /2 keys in cookieConsent \(names withheld\) are not used here/);
-  assert.match(r.detail, /Allowed: enabled, acknowledged, complianceType, message, consentExpiration, position, buttons\./);
-  assert.match(r.remediation, /builder/);
+  assert.match(r.detail, /Allowed: enabled, acknowledged, complianceType, message, consentExpiration, position, buttons, colors, linkText\./);
+  assert.match(r.remediation, /`colors`.*`linkText`.*builder/);
 });
 
 test('bl-935: update-step with step.name → refused, says to use name', async () => {
@@ -216,7 +216,8 @@ test('edit_funnel: every op has its list, and names only real arguments', () => 
 test('edit_funnel: the check on the name is taken by the ops that make one, and by no other', () => {
   const withCheck = ['delete-step', 'delete-funnel', 'archive-page', 'add-step-product', 'edit-step-product', 'delete-step-product', 'delete-store'];
   assert.deepEqual(Object.keys(OP_ARGS).filter((op) => !unusedArgs(op, { op, expectName: 'A' }).length), withCheck);
-  for (const op of withCheck) assert.match(opArgsRefusal({ op, name: 'A' }).remediation, /`expectName`/, op);
+  for (const op of withCheck.filter((op) => op !== 'edit-step-product')) assert.match(opArgsRefusal({ op, name: 'A' }).remediation, /`expectName`/, op);
+  assert.equal(opArgsRefusal({ op: 'edit-step-product', name: 'A', expectName: 'B' }), null, 'here name is the new name');
 });
 
 test('edit_funnel: `false` is no reason to refuse a call; `true`, 0 and an empty text are', () => {

@@ -15,7 +15,7 @@ export const PAGE_SCOPE = 'hl_page-preview--content';
 export const TABLET_QUERY = '@media screen and (min-width:768px) and (max-width:1024px)';
 export const MOBILE_QUERY = '@media screen and (min-width:0px) and (max-width:767px)';
 
-const TEXT_KINDS = new Set(['heading', 'sub-heading', 'paragraph', 'rich-text', 'bulletList']);
+export const TEXT_KINDS = new Set(['heading', 'sub-heading', 'paragraph', 'rich-text', 'bulletList']);
 const STRUCTURE = new Set(['section', 'row', 'col']);
 // Style keys a text kind carries that its DESKTOP rule never writes (its own text rules use them); per-device overrides do.
 const TEXT_DESKTOP_DROPPED = new Set(['boldTextColor', 'italicTextColor', 'underlineTextColor', 'linkTextColor', 'marginTop', 'marginBottom']);
@@ -105,13 +105,13 @@ export function nodeLayerCss(node, scope = PAGE_SCOPE) {
   return css;
 }
 
-/** A caller's style / wrapper map in the builder's stored shape: a bare number is px, a bare string is {value}, a
+/** A caller's style / wrapper map in the builder's stored shape: a bare number and a bare string as in style-values.mjs, a
  *  {value, unit} object is kept. */
 export function storedMap(map) {
   if (map === undefined) return undefined;
   if (!map || typeof map !== 'object' || Array.isArray(map)) throw new Error('a style / wrapper map must be an object of {prop: number | string | {value, unit}}');
-  // a number is px (margins, paddings); a string with a unit is split ("16px" → {value:16, unit:"px"}), any other string is stored whole
-  return Object.fromEntries(Object.entries(map).map(([k, v]) => [k, typeof v === 'number' ? { value: v, unit: 'px' } : typeof v === 'string' ? normalizeStyleValue(k, v, 'wrapper / device map') : v]));
+  // a number is px on a key with a unit (margins, paddings), and plain on another one (opacity); a string with a unit is split ("16px" → {value:16, unit:"px"}), any other string is stored whole
+  return Object.fromEntries(Object.entries(map).map(([k, v]) => [k, typeof v === 'number' || typeof v === 'string' ? normalizeStyleValue(k, v, 'wrapper / device map') : v]));
 }
 /** The per-device and wrapper maps a spec may carry (element or section), in the builder's node keys. */
 export const LAYER_SPEC_KEYS = Object.freeze(['wrapper', 'tabletStyles', 'mobileStyles', 'tabletWrapper', 'mobileWrapper']);

@@ -61,8 +61,8 @@ Autosave answers `201` to all of these:
   | `meta` | every kind | the kind |
   | `html` | kinds that store `text` | `extra.text` |
   | `extra` | every kind | extra props as `{<prop>: {value}}` |
-  | `styles` | every kind | node styles (also compiled) |
-  | `css` | every kind | the element's box rule plus the node styles it implies. `size` / `mobileSize` / `weight` on a text kind or button go ON THE NODE (`extra.desktopFontSize` / `mobileFontSize` `{value, unit:"px"}`, `styles.fontWeight {desktop, mobile}`; a button's `font` → `extra.typography`) and compile at the builder's 0–767 / 768+ breakpoints |
+  | `styles` | every kind | node styles, compiled once, on the element. The box around it has only what `wrapper` says; a distance, and the alignment of a button, go there by themselves |
+  | `css` | every kind | a base for the look, plus the node styles it implies. What only `styles` or `wrapper` names, and each value for a phone or a tablet, stands over it; a property that `css` names too keeps the value of `css`. `size` / `mobileSize` / `weight` on a text kind or button go ON THE NODE (`extra.desktopFontSize` / `mobileFontSize` `{value, unit:"px"}`, `styles.fontWeight {desktop, mobile}`; a button's `font` → `extra.typography`) and compile at the builder's 0–767 / 768+ breakpoints |
   | `font` | kinds with `typography` | `'headline'` or `'content'` |
   | `tag` | every kind | the node tag |
   | `entranceAnimation` | the entrance kinds | see below |
@@ -74,6 +74,12 @@ Autosave answers `201` to all of these:
 
   Any other key is refused by name, with a "did you mean". A button given `text` instead of `html` was once
   stored empty.
+- **A look that surprises:**
+  - A button touches the text above it: name the distance, `wrapper: {marginTop: 16}`.
+  - A picture with a `width` stands in the middle of its column. For a logo on the left add `styles.textAlign: "left"`.
+  - A colour behind a picture is as wide as the column. For a card that fits the picture add `wrapper: {marginLeft: "auto", marginRight: "auto"}`;
+    round corners go to the picture itself, so a round card is a column with a background.
+  - `styleNotes` in the answer names each value that visitors do not see, and what to name instead.
 - An EMPTY popup is refused, because GHL never renders it. So is an `openPopup` naming a popup the page lacks,
   and a video with no source.
 - **A composed page survives a builder save.** On every save the builder discards the stored stylesheet and recompiles
@@ -104,8 +110,10 @@ Autosave answers `201` to all of these:
   the call is refused. Get node ids from `get_funnel` view `page` (`pageId`, and `search` for a text): a short list, not the page data.
 - **Everything the ops do not name** is written back as read. Each op is verified by VALUE on a separate read.
 - **Ops:**
-  - `set`: merges `extra` / `styles` / `wrapper` / the tablet and mobile maps into one node by id, and compiles them
-    into the public stylesheet. On a section id, `set` takes the section keys below (not `extra`).
+  - `set`: merges `extra` / `styles` / `wrapper` / the tablet and mobile maps into one node by id, and puts the named values
+    into the rules of that node in the public stylesheet, in the place of the old ones. On a section id, `set` takes the section keys below (not `extra`).
+    A value stands where the page builder keeps it: `styles.marginTop` becomes `wrapper.marginTop`, and `textAlign` of a button also
+    `wrapper.textAlign` (`changed` shows both names). A `note` in `changed` names each value that visitors do not see, and what to name instead.
   - `replace-text` {`oldText`, `newText`, `nodeId`?}: one exact text on the page becomes another one, for example a link inside a long
     legal text. No read is needed before it, and the rest of the text is not sent. `oldText` must be as stored (`&amp;` in an address, tags
     included) and must stand there once: else it is refused and the places are named with what stands around them.
@@ -158,11 +166,16 @@ Autosave answers `201` to all of these:
   on a node inside it are refused; the section itself can be moved, cloned (the copy belongs to the page) and taken off the page.
   - `globalSectionNotes` says what works on the other page only: a popup, own CSS, a colour name that has another value here.
   - Elements of the page with the same ids as the section get new ones; `newIds` maps the old ids to the new ones.
-- **`seo`** takes `{title, description, keywords, author, imageUrl, language, customMeta, canonicalMeta}`. Only the
+- **`seo`** takes `{title, description, keywords, author, imageUrl, language, customMeta, canonicalMeta}`; the canonical link is
+  `canonicalMeta: [{name: 'canonical', content: '<address>'}]`. Only the
   keys you pass change. SEO is written twice, as the builder does:
   1. to the page RECORD (`GET /funnels/page/{pageId}`) through `POST /funnels/funnel/funnel-page/{pageId}`. That
      route also writes the record's name and url, so the values just read are sent back and verified unchanged;
   2. as `meta` on the autosave's version.
+- **A button that leads nowhere** (no action, no address, no product, …) is named in `deadButtons`; with `publish: true` it is the first
+  sentence of the preview and of the answer. `audit_site` has the same check for all pages.
+- **The schema (JSON-LD) of the page** goes along with each save and stays through a publish. When it does not, `attention` at the start of
+  the answer says so ([recipes.md](recipes.md) §14).
 - 🔴 **The public page renders the SERVED VERSION.** Pass `publish: true` (or publish from the builder) for any
   edit, content or SEO, to reach visitors.
 
@@ -171,7 +184,8 @@ Autosave answers `201` to all of these:
 An authored `styles` / `wrapper` / device-map value is stored in the builder's shape, never bare (a bare value compiled for the
 public page but the builder canvas ignored it, bl-332): `"16px"` / `"50%"` / `"1.3em"` → `{value:16, unit:"px"}` etc.;
 `"#d00000"`, keywords (`bold`, `center`), `var(--x)`, `rgb(…)`, shorthands (`"0 1px 2px rgba(0,0,0,.1)"`) → `{value:"…"}`; a number →
-px on a key that carries a unit (padding, margin, size, radius, gap, width, height…), else plain (`opacity`, `zIndex`); an
+px on a key that carries a unit (padding, margin, size, radius, gap, width, height…), else plain (`opacity`, `zIndex`); a `lineHeight`
+below 10 is `em` (1.5 → 1.5 lines); an
 already-shaped `{value, unit}` passes untouched. `null`, booleans, arrays, an object with no `value`/`unit`, an empty string
 and NaN are refused by key name (`styles.color: null …`) before anything is written.
 

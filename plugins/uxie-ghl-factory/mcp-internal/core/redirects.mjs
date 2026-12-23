@@ -58,7 +58,7 @@ export function planCreate({ domain, path, target, action = 'url', entireDomain 
   }
   if (!path) return { error: 'create needs a path (or entireDomain:true)' };
   const p = normPath(path);
-  if (p === '/') return { error: 'path "/" would redirect the domain root; use entireDomain:true for the screen\'s "Entire Domain (/*)" form' };
+  if (p === '/') return { error: 'path "/" is the home page of the domain, and no redirect can stand there. To show another page there, change the default page of the domain in HighLevel (Settings, Domains). entireDomain:true is something else: it sends every path of the domain away' };
   const reserved = reservedPrefix(p);
   if (reserved) return { error: `path ${p} is under the reserved prefix ${reserved}: GHL stores it but its exact path answers 404 in public (the storefront/blog router takes it first)` };
   if (action === 'url') { const bad = validateTarget(target); if (bad) return { error: bad }; }

@@ -12,6 +12,7 @@ import { checkedFinderPatch } from './finder-filters.mjs';
 import { exitOf, bodyTailOf, handsOver, leafBelow } from './loop-membership.mjs';
 import { insideOf, loopsAround, isLeg, nextIds } from './graph-scope.mjs';
 import { normalizeStoredAttributes } from './template-normalize.mjs';
+import { normalizeContactRows } from './contact-row-types.mjs';
 import { lintEntryStep } from './lints/entry-step.mjs';
 import { normalizeSettings, KNOWN_SETTINGS_KEYS, SETTINGS_WITH_PARTS, layOver } from './settings.mjs';
 import { stripNullNext, fillInputTriggerParams } from './terminals.mjs';
@@ -353,6 +354,10 @@ export function modifyStep(templates, stepId, attrPatch, stepPatch, ctx) {
   attrPatch = checkedFinderPatch(target, attrPatch);
   if ((target.type === 'if_else' || target.type === 'router') && Array.isArray(attrPatch?.branches)) {
     attrPatch = { ...attrPatch, branches: mergeIfElseBranches(target.attributes?.branches, attrPatch.branches) };
+  }
+  // A finder is a container, so the dispatch below does not build it again: its rows get their title and type here.
+  if (ctx && target.type === 'find_contact' && Array.isArray(attrPatch?.fields)) {
+    attrPatch = { ...attrPatch, fields: normalizeContactRows(attrPatch.fields, { customFields: ctx.customFields, warn: ctx.warn, ref: target.name ?? stepId }) };
   }
   const out = templates.map((t) => {
     if (t.id !== stepId) return t;

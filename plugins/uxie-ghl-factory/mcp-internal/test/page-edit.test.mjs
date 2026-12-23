@@ -1,7 +1,7 @@
 // build_funnel_page edit mode: changes land on the named node only, in BOTH stylesheets the page has.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeLeaf, makeColumn, makeSection, buildPageData, resetIds, val, leafStyleCss } from '../core/funnel-pages.mjs';
+import { makeLeaf, makeColumn, makeSection, buildPageData, resetIds, val } from '../core/funnel-pages.mjs';
 import { applyPageEdits, findNode, verifyEdits } from '../core/page-edit.mjs';
 
 const fixture = () => {
@@ -24,12 +24,12 @@ test('set merges extra into the node and its canonical element copy, leaving sib
   assert.equal(findNode(data, h.id).node.extra.text.value, '<h1>Old</h1>', 'input is not mutated');
 });
 
-test('a styles edit also appends the compiled rule to the section stylesheet the public renderer serves', () => {
+test('a styles edit also changes the rule of the element in the section stylesheet the public renderer serves', () => {
   const { h, data } = fixture();
-  const { pageData, report } = applyPageEdits(data, [{ op: 'set', nodeId: h.id, styles: { color: val('#ff0000') } }], { compileStyles: (id, _m, s) => leafStyleCss(id, s) });
+  const { pageData, report } = applyPageEdits(data, [{ op: 'set', nodeId: h.id, styles: { color: val('#ff0000') } }]);
   const hit = findNode(pageData, h.id);
   assert.equal(hit.node.styles.color.value, '#ff0000');
-  assert.match(hit.section.general.sectionStyles, new RegExp(`\\.${h.id}\\{[^}]*color:#ff0000`));
+  assert.match(hit.section.general.sectionStyles, new RegExp(`\\.c${h.id}\\{[^}]*color:#ff0000`));
   assert.ok(report[0].changed.includes('section.general.sectionStyles'));
 });
 

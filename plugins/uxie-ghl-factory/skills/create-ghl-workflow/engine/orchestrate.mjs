@@ -32,6 +32,7 @@ import { lintOpportunityWrites } from './lints/opportunity.mjs';
 import { lintTriggerRows } from './lints/trigger-rows.mjs';
 import { lintTriggerEffects } from './lints/trigger-effects.mjs';
 import { buildResolvers, resolveIR } from './resolve.mjs';
+import { choicesOf } from './name-lookup.mjs';
 import { danglingParentKeys } from './edit.mjs';
 import { requiredKeysFor, isSupplied } from './required-fields.mjs';
 import { fires } from './enforce.mjs';
@@ -48,7 +49,7 @@ import { parseServerValidation, describeServerFindings } from './server-validati
 import { checkGraphContextRules } from './graph-context-rules.mjs';
 import { checkFieldCaps, describeCap } from './field-caps.mjs';
 import { validateDocument, validateForWrite } from './write-validation.mjs';
-import { blocking } from './live-validate.mjs';
+import { bypassed, onlyIfCertain } from './allowed-faults.mjs';
 import { stripNullNext, fillInputTriggerParams } from './terminals.mjs';
 
 const BASE = 'https://backend.leadconnectorhq.com';
@@ -264,8 +265,8 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     for (const u of unresolved) checkErrors.push({ code: 'DEPENDENCY_UNRESOLVED', path: u.where ?? null, stage: 'dependency_resolution', context: u.name });
     report.failurePhase = 'dependency_resolution';
     const blind = lists.unreadable;
-    report.aborted = `Missing account dependencies: ${unresolved.map((u) => `${u.name} (${u.where})`).join('; ')}. `
-      + `Create/rename these in the sub-account first, or pass ignoreUnresolved to build anyway.`
+    report.aborted = `Missing account dependencies: ${unresolved.map((u) => `${u.name} (${u.where})${choicesOf(u)}`).join('; ')}. `
+      + `${unresolved.some((u) => !u.among) ? 'Create/rename these in the sub-account first' : 'Write the id of the one that you mean'}, or pass ignoreUnresolved to build anyway.`
       + unreadNote(blind);
     if (blind.length) report.unreadableEntities = blind;
     return report;
@@ -421,6 +422,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     catalog,
     marketplaceTypes: gateMarketplaceTypes,
     skipWorkflowRules: opts.skipWorkflowRules,
+    allow: dry ? false : opts.allowValidationFailure,
   });
   report.validation = { intent: 'build', publishing: offline.publishing, engine: { errors: offline.engine.errors, warnings: offline.engine.warnings.length },
     rules: { findings: offline.rules.findings, skipped: offline.rules.skipped.map((r) => r.rule), notEvaluable: offline.rules.notEvaluable },
@@ -433,12 +435,12 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     for (const f of offline.rules.findings) checkErrors.push({ code: f.rule, path: f.stepId ?? null, stage: 'workflow_rules', context: f.message });
     for (const f of offline.canvas.errors) checkErrors.push({ code: 'CANVAS_ERROR', path: f.stepId ?? null, stage: 'canvas', context: f.message });
     for (const f of offline.engine.errors) checkErrors.push({ code: f.check, path: f.stepId ?? null, stage: 'validation_engine', context: f.message });
-  } else if (offline.blocked && opts.allowValidationFailure !== true) {
+  } else if (offline.blocked) {
     // The rules layer keeps the phase it has always aborted with; the rest are the gate's own.
     report.failurePhase = offline.blockingLayer === 'workflow_rules' ? 'workflow_rules' : 'validation_engine';
     report.aborted = offline.blockingLayer === 'workflow_rules'
       ? `WORKFLOW_RULE: GHL's builder would REFUSE to save this workflow (WorkflowValidator):\n${offline.summary}`
-      : `VALIDATION_GATE (${offline.blockingLayer}): ${offline.engine.errors.length + offline.canvas.errors.length} finding(s) — nothing was created.\n${offline.summary}`;
+      : `VALIDATION_GATE (${offline.blockingLayer}): ${offline.stopping.length} finding(s) — nothing was created.\n${offline.summary}\n${onlyIfCertain(offline)}`;
     return report;
   }
 
@@ -614,12 +616,14 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     // GHL's validator is shown only the ones it can judge yet.
     intent: 'build', call, loc, wid: WID, document: sent, triggers: built.triggerBodies.map(swap), serverTriggers: gateTriggers,
     settings: { senderAddress: sent.senderAddress }, status: opts.publish === true ? 'published' : 'draft',
-    catalog, marketplaceTypes: gateMarketplaceTypes, skipWorkflowRules: opts.skipWorkflowRules,
+    catalog, marketplaceTypes: gateMarketplaceTypes, skipWorkflowRules: opts.skipWorkflowRules, allow: opts.allowValidationFailure,
   });
+  const through = bypassed(gate, opts.allowValidationFailure);
+  if (through) report.warnings.push(through);
   const serverGate = gate.server;
   report.validation.server = serverGate;
   if (!serverGate.ran) report.warnings.push(`VALIDATION: GHL's validator gave no verdict (${serverGate.why}); the offline layers still ran`);
-  if (blocking(serverGate) && opts.allowValidationFailure !== true) {
+  if (gate.stopping.some((f) => f.layer === 'server')) {
     report.failurePhase = 'validation_server';
     // Mark the empty draft so nobody mistakes it for a build (W6a item 4), and name everything left behind.
     const refusedName = `[REFUSED] ${built.createBody?.name ?? ir.name ?? ''}`.trim();
@@ -632,7 +636,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
       tags: [...report.createdTags], templates: [...report.createdTemplates], ...(report.folder?.created?.length ? { folders: report.folder.created } : {}) };
     report.aborted = `VALIDATION_GATE (GHL, layer ${serverGate.layer ?? '?'}): the server refused the compiled steps. Only the EMPTY draft `
       + `${WID} exists${renameVerified ? `, renamed '${refusedName}'` : ' (the [REFUSED] rename did not read back)'} — no step was written. `
-      + `Left behind: data.leftovers.\n  ${serverGate.summary}`;
+      + `Left behind: data.leftovers.\n  ${gate.summary}\n${onlyIfCertain(gate)}`;
     return report;
   }
   if (isBotFlow(ir)) report.botFlow = { saved: true };      // from here on HighLevel can have published it (bot-flow.mjs)

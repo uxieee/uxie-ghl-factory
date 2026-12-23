@@ -112,6 +112,7 @@ import { editCommitBody } from '../engine/edit.mjs';
 import { applyOps, mergeSettingsOps, mustBeOn, opsUseMarketplace, partitionOps, planTriggerOps, externalRefsOf,
   opsNeedResolution, resolveOps, expandInsertSteps } from '../engine/edit-driver.mjs';
 import { buildResolvers } from '../engine/resolve.mjs';
+import { saysUnresolved } from '../engine/name-lookup.mjs';
 import { accountLists } from '../engine/account-lists.mjs';
 import { planStickyNoteOp } from '../engine/sticky-notes.mjs';
 import { buildMarketplaceIndex } from '../engine/marketplace.mjs';
@@ -227,15 +228,15 @@ const ctx = { loc: LOC, cid: undefined, uid: UID, companyAge: 0, idGen: makeUuid
 // THE ACCOUNT RESOLVER, gated exactly as the MCP tool gates it: it runs only when an op carries a name, and reads only the
 // lists of the kinds of name it finds. --ignore-unresolved proceeds anyway.
 let editOps = ops;
-if (opsNeedResolution(editOps)) {
+if (opsNeedResolution(editOps, fresh.workflowData.templates ?? [])) {
   const lists = accountLists({ call, loc: LOC });
   await lists.readFor((rows) => resolveOps(editOps, buildResolvers(rows), fresh.workflowData.templates ?? []));
   const resolved = resolveOps(editOps, buildResolvers(lists.rows()), fresh.workflowData.templates ?? []);
   editOps = resolved.ops;
   if (resolved.unresolved.length) {
-    const lines = resolved.unresolved.map((u) => `  ${u.where} '${u.name}'`).join('\n');
+    const lines = resolved.unresolved.map((u) => `  ${saysUnresolved(u)}`).join('\n');
     if (!process.argv.includes('--ignore-unresolved')) {
-      console.error(`UNRESOLVED_DEPS: ${resolved.unresolved.length} name(s) matched nothing on this account:\n${lines}\n`
+      console.error(`UNRESOLVED_DEPS: ${resolved.unresolved.length} name(s) mean nothing on this account, or more than one thing:\n${lines}\n`
         + 'Check the spelling against list_account_entities, or pass --ignore-unresolved.');
       process.exit(1);
     }

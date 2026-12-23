@@ -18,6 +18,12 @@ export const fontSlug = (family) => `--${String(family).trim().replace(/'/g, '')
 
 const GENERIC = new Set(['inherit', 'initial', 'unset', 'revert', 'serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-serif', 'ui-sans-serif', 'ui-monospace', 'emoji', 'math', 'fangsong', '']);
 
+// Every device has these, or its own font for the name. The request for them is no use, and it does harm (asked 2026-12-23): Google answers 400
+// for Arial alone, and for Georgia, Verdana or Times New Roman it sends a file under that name, which then takes the place of the device's own.
+const ON_EVERY_DEVICE = new Set(['arial', 'arial black', 'helvetica', 'helvetica neue', 'georgia', 'times', 'times new roman', 'verdana', 'tahoma', 'trebuchet ms', 'courier', 'courier new', 'segoe ui', 'lucida grande', 'lucida console', 'lucida sans unicode', '-apple-system', 'blinkmacsystemfont']);
+/** Must the page ask for this font, so that a visitor sees it? */
+export const isWebFont = (family) => !ON_EVERY_DEVICE.has(String(family).trim().toLowerCase());
+
 /**
  * A registry of the families a page uses. `ref(value)` turns a CSS font-family value into the builder's
  * shape — the first family as `var(--slug)`, any fallback stack kept after it — and records the family.
@@ -51,6 +57,7 @@ export function fontRegistry(initial = []) {
       return [`var(${slug})`, ...rest.map((s) => s.trim())].join(', ');
     },
     families: () => [...bySlug.values()],
+    toLoad: () => [...bySlug.values()].filter(isWebFont),
     vars: () => Object.fromEntries([...bySlug.entries()].map(([slug, f]) => [slug, `'${f}'`])),
   };
 }

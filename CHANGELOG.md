@@ -13,6 +13,60 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.52.0] - Unreleased
+
+### Changed
+- **A publish keeps the schema (JSON-LD) of the page** (bl-1107, bl-1525). `build_funnel_page` sends the schema of the page along with each save,
+  as the page builder does. Without it, the AI of HighLevel wrote another one at each publish. When another schema is there after the
+  publish, the answer starts with that.
+- **A button that leads nowhere is named** (bl-1104). Every build and page edit says which button has no action, no address, no step or no
+  product; before a publish it is the first sentence. `audit_site` has the same check for all pages.
+- **A style change writes only what you name** (bl-490, bl-1103). A `set` on an element put its whole style on the box around it: a new corner
+  radius made a picture larger. Now the value goes into the rule of the element, in the place of the old one, and the rules for phones still
+  win. An icon of a button that you take away is gone for visitors too (bl-1249). A value for the phone or the tablet shows there also on a page
+  that an older version of the plugin made (bl-1093): a padding of 3 px on the phone was 33 px, because the box kept the old one.
+- **A style that you `set` shows, or the answer says that it does not** (bl-1093, bl-1096). Each value goes where the page builder keeps it:
+  a distance, and the alignment of a button, to the wrapper; a border also gets the class without which HighLevel hides it. Before, a border was
+  drawn around the whole width of the column. A value that this kind of element cannot show gets a sentence with what does, for example
+  `fontSize` on a heading. The border of a picture or a text has not been seen on a live page yet, and the answer says so.
+- **A new element looks as the page builder makes it** (bl-490, bl-1096). A build and an insert wrote each style on the element and on the box
+  around it: the colour of a button was a band over the whole width, a padding counted twice, a video of 70 % was 49 % wide, an opacity of 0.5
+  was 0.25. Now each value stands once. Only new elements change; a stored page keeps its look until a call names a value. Two things to know:
+  a button without a distance touches the text above it, and a picture with a width stands in the middle, no longer on the left.
+- **What stands beside a `css` block shows** (bl-490). The block hid every distance, every style and every value for the phone of the same element
+  until somebody saved the page in the page builder. Now only a property that the block names itself keeps the value of the block, and the
+  answer says so. `styleNotes` names the values that visitors do not see. A `lineHeight` of 1.5 is 1.5 lines, no longer 1.5 px.
+- **A page asks only for the fonts that it uses** (bl-489), and never for Arial, Georgia and others that every device has. Every full build asked
+  for three fonts that nobody had chosen.
+- **`edit_funnel` changes the name of a step product** (`name`, bl-821), **and the colours and the link text of the cookie banner** (`colors`,
+  `linkText`, bl-1085).
+- **One known fault can go through without all the others** (bl-751). `allowValidationFailure` takes the names of the faults, as the refusal
+  prints them: `["ATTRIBUTE_KEY:<step name>"]`. Each other fault still stops a build, an edit, a repair and a publish. `true` lets everything
+  through as before; the answer now says what that was, also after a build.
+- **A started split test is not called a working one** (bl-1534). On a live site 0 of 92 visits got page two, while HighLevel showed the test
+  as running. The answer of `split-test start` says that nobody has seen it send visitors on, and gives the check to make.
+- **`raw_request` can write a large answer to a file** (bl-1256): `writeTo`, with the rule for files of the other tools. The reply holds the
+  outline.
+
+### Fixed
+- **A canonical link given as `{rel, href}` works** (bl-1097). It was stored, and nothing read it. It is stored as `{name, content}` now.
+- A class given as a plain list or as a text shows on the page (bl-561); before, the answer was "ok" and the class was nowhere.
+- The hint `builderSaveWouldChange` names a picture only for a rule that reaches it (bl-1092). A redirect from `/` is refused without the advice
+  to redirect the whole domain (bl-1081).
+- **An edit finds the ids of the same names as a build** (bl-1511): a custom field, the user of a task, the links of a wait, the stage in the
+  condition of a new branch. Before, the name itself was stored, and the step did nothing in the run. A name that the account does not
+  have stops the edit. A row of a contact step gets its title and type.
+- **A name that two fields or two users have is not guessed** (bl-1511). A build and an edit took the first one in the list, also an opportunity
+  field for a contact step. Now they stop and name both. The label of a standard field, such as `First Name`, is read.
+- **A name that two things have is never guessed** (bl-1590), for every kind: workflow, calendar, pipeline, stage, form, template, agent and the
+  rest. In one account 46 of 1,855 workflow names stood twice, 29 times a published one beside a draft, and a build took the first in the list. Now a build
+  and an edit stop and list each with its id, status, folder and last change; the published one stands first, and you choose. A stage is looked up only in its
+  pipeline. An id is accepted wherever a name is. An unknown word in a list of ids of a trigger filter is refused too; it was stored.
+- **A task with a due date that HighLevel cannot read is refused** (bl-744), for example `{duration: 48, unit: "hours"}`: the form knows days,
+  weeks, months and years. The step was saved, and the builder showed the field as empty.
+- **A condition on a DND channel or on the opportunity status holds the word that HighLevel stores** (bl-793). `email` never matched the channel
+  `Email`. A build and an edit write the right letters and say so, and refuse a word that is in no list.
+
 ## [1.51.0] — 2026-12-23
 
 **A small change of a calendar keeps its opening hours, and one call names the known faults of your chat bots and phone agents.** Tested with

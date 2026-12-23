@@ -101,12 +101,12 @@ test('bl-751: a find_contact authored with attributes.fields (the key GHL stores
 
 // ─── bl-879: a find_contact field NAME resolves to the account's id (the resolver, not the compiler) ──────────────────
 test('bl-879: a find_contact field named by the account\'s field NAME resolves to its id', () => {
-  const r = buildResolvers({ customFields: customFields.map((c) => ({ id: c.id, name: c.name, fieldKey: c.fieldKey, dataType: c.dataType, model: c.model })) });
-  const ir = { name: 'WF', triggers: [], graph: [{ ref: 'f', type: 'find_contact', name: 'Find', find: { fields: [
-    { field: 'Notes', value: 'x', title: 'Notes', type: 'string', date: '' }] } }] };
-  const { unresolved } = resolveIR(ir, r);
-  assert.deepEqual(unresolved, []);
-  assert.equal(ir.graph[0].find.fields[0].field, CF_TEXT);
+  // The fields of this file are those of an opportunity: a contact step takes the same name only from a contact field (the check of bl-1511).
+  const run = (model) => { const r = buildResolvers({ customFields: customFields.map((c) => ({ id: c.id, name: c.name, fieldKey: c.fieldKey, dataType: c.dataType, model })) });
+    const ir = { name: 'WF', triggers: [], graph: [{ ref: 'f', type: 'find_contact', name: 'Find', find: { fields: [{ field: 'Notes', value: 'x', title: 'Notes', type: 'string', date: '' }] } }] };
+    const { unresolved } = resolveIR(ir, r); return [unresolved.length, ir.graph[0].find.fields[0].field]; };
+  assert.deepEqual(run('contact'), [0, CF_TEXT]);
+  assert.deepEqual(run('opportunity'), [1, 'Notes']);
 });
 
 test('bl-879: a find_contact field name that the account does not list is reported unresolved, not silently kept', () => {

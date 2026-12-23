@@ -18,6 +18,7 @@ import {
 import { compile, buildTrigger } from './compiler.mjs';
 import { checkStepOutputRefs } from './step-outputs.mjs';
 import { enforceEditConditions } from './condition-check.mjs';
+import { enforceDueDates } from './due-date.mjs';
 import { followStepNumbers, readersThatLost, settleNewReferences } from './step-numbers.mjs';
 import { withLoopEnds, stillInTheBody, settleLoops } from './graph-scope.mjs';
 import { keepsTheRest, removedSteps } from './edit-net.mjs';
@@ -71,28 +72,21 @@ const refMapFrom = (externalRefs) => {
 // had nothing behind it: the name either reached the wire verbatim (F5-09) or was refused with no
 // way to satisfy it. These two functions let the edit path run the SAME resolver.
 
-const INTENT_KEYS = ['pipeline', 'stage', 'user', 'calendar', 'agent', 'employee', 'workflow',
-  'customValue', 'custom_value', 'offer', 'template', 'lostReason'];
-const looksLikeId = (v) => typeof v === 'string' && /^[A-Za-z0-9_-]{16,}$/.test(v) && !/\s/.test(v);
-
 // Does any op carry a NAME the account resolver must turn into an id? Gated because resolving
 // reads account lists (account-lists.mjs): an edit with no names reads none for this.
-export function opsNeedResolution(ops) {
+// The resolver of a build answers it: it runs over the ops with an account that knows nothing and notes that somebody asked. A list of
+// names of our own was always one kind of name behind (bl-1511: the fields of a contact step, the user of a task, the links of a wait).
+export function opsNeedResolution(ops, storedTemplates = []) {
   let needs = false;
-  const check = (attrs) => { if (attrs && INTENT_KEYS.some((k) => attrs[k] !== undefined)) needs = true; };
   for (const op of ops ?? []) {
-    if (op?.step) {
-      walkNodes([op.step], (n) => {
-        check(n.attributes);
-        for (const b of n.branches ?? []) for (const c of b.conditions ?? []) if (c?.stage !== undefined && !looksLikeId(c.stage)) needs = true;
-      });
-    }
-    check(op?.attrPatch);
     for (const f of op?.trigger?.filters ?? []) {
       // plausibleGhlId, not looksLikeId: a hyphenated NAME passes looksLikeId and was never resolved.
       if (f?.value !== undefined && isIdBearingFilter(f.field ?? f.on ?? '') && [].concat(f.value).some((v) => !plausibleGhlId(v))) needs = true;
     }
   }
+  if (needs) return true;
+  const asked = new Proxy({}, { get: () => () => { needs = true; } });
+  resolveOps((ops ?? []).filter((op) => op?.step || op?.attrPatch || op?.conditions).map(({ trigger, ...op }) => op), asked, storedTemplates);
   return needs;
 }
 
@@ -117,6 +111,8 @@ export function resolveOps(ops, resolvers, storedTemplates = []) {
       patchAt.set(i, graph.length);
       graph.push({ ref: `__patch${i}`, kind: 'action', type: typeOf(op.stepId), attributes: op.attrPatch });
     }
+    // the conditions of a new branch, changed where they stand
+    if (Array.isArray(op.conditions)) graph.push({ ref: `__branch${i}`, kind: 'if_else', branches: [{ conditions: op.conditions }] });
   });
   const { unresolved } = resolveIR({ name: '_edit', triggers, graph }, resolvers);
   cloned.forEach((op, i) => {
@@ -1185,5 +1181,6 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
   if (ctx) checkStepOutputRefs(tpls, ctx, { onlyIds: new Set([...norm.createdSteps, ...norm.modifiedSteps, ...readersThatLost(tpls, templates)]) });
   // Conditions, on the same final document: deleting or adding a step can move the number that an untouched If/Else reads.
   if (ctx) enforceEditConditions(tpls, templates, ctx);
+  enforceDueDates(tpls, templates);
   return { templates: tpls, diff: norm, opRefs, opResults };
 }

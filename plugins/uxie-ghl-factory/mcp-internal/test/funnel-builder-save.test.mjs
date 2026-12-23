@@ -141,10 +141,10 @@ test('the palette is declared the way a GHL page declares it, and never override
 });
 
 test('a bare button\'s node colours reach the button element, as the builder compiles them', async () => {
-  const { buttonColourCss } = await import('../core/funnel-pages.mjs');
+  const { nodeLayerCss } = await import('../core/style-layer.mjs');
   resetIds();
   const b = makeLeaf({ meta: 'button' });
-  assert.equal(buttonColourCss(b), `.hl_page-preview--content .c${b.id}{color:var(--white);background-color:var(--cobalt)}`);
+  const rule = new RegExp(`\\.c${b.id}\\{([^}]*)\\}`).exec(nodeLayerCss(b))[1].split(';'); for (const d of ['color:var(--white)', 'background-color:var(--cobalt)']) assert.ok(rule.includes(d), d);
 });
 
 test('an image carries the boxShadow the builder compiles unguarded', () => {

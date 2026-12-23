@@ -70,3 +70,19 @@ test("edit_conversation compiles the drawer's select strings to booleans and dro
   assert.deepEqual(pick(run({ archive: 'none' }).attributes), { read: true, archive: undefined, hasArchive: false });
   assert.equal(run({ read: false }).workflowsActionType, 'INTERNAL');
 });
+
+test('the fields that the form of a first-party step makes itself are right keys, with or without the action list of the account (bl-751)', () => {
+  const found = (type, attributes, mt = null) => { const r = gateDocument([{ id: 'a', name: 'A', type, attributes: { type, ...attributes } }], { catalog, marketplaceTypes: mt }); return [...r.errors, ...r.warnings].filter((f) => f.check === 'ATTRIBUTE_KEY'); };
+  // the attribute keys of a step that the builder saved (live 2026-09-29), and the field that the form adds for a labelled association
+  const saved = { associatedObject: 'contact', filter_on: 'x', associationLabel: 'y', __customInputs__: {}, __customInputFields__: {} };
+  for (const mt of [null, new Set(), new Set(['associate_records'])]) assert.deepEqual(found('associate_records', saved, mt), []);
+  for (const type of ['add_associated_records_to_workflow', 'remove_associated_records_from_workflow']) assert.deepEqual(found(type, { associatedObject: 'contact', WorkflowId: 'w', associationLabel: 'y' }), []);
+  assert.deepEqual(found('find_associated_record', { associationLabel: 'y', filter_on: 'x' }), []); assert.deepEqual(found('update_conversation_ai_status', { shouldReactivateAfterTimeOut: true, reactivateAfterTimeValue: 1, reactivateAfterTimeUnit: 'hours' }), []);
+  const [f, ...more] = found('associate_records', { ...saved, invented: 1 }); assert.equal(more.length, 0); assert.match(f.message, /\[invented\]/);
+});
+
+test('a hosted step whose form makes further fields: the text does not call the key invented', () => {
+  const said = (type, key) => { const r = gateDocument([{ id: 'a', name: 'A', type, attributes: { type, [key]: 1 } }], { catalog, marketplaceTypes: null }); return [...r.errors, ...r.warnings].find((f) => f.check === 'ATTRIBUTE_KEY').message; };
+  assert.match(said('lc_monday_update_item', 'item_id'), /makes further fields itself/); assert.match(said('lc_monday_update_item', 'item_id'), /describe_marketplace_action/);
+  assert.doesNotMatch(said('sms', 'item_id'), /further fields/);
+});

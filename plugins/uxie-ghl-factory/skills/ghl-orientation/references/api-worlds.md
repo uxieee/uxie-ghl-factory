@@ -121,7 +121,9 @@ A stub tells you the four things that decide what to do next:
 
 `describe_endpoint` then hands you `callWith` — a copy-pasteable `raw_request`
 path with the prefix folded in — **or says plainly that `raw_request` cannot
-make the call** (multipart, blob, SSE, a header it has no way to set).
+make the call** (multipart, blob, SSE, a header it has no way to set). For a list
+that can be long, pass `writeTo` (an absolute path that is not in use): the whole answer goes to that file
+and the reply holds only its outline.
 
 Two rules hold whatever you find:
 

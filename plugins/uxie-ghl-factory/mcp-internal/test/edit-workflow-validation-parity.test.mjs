@@ -377,3 +377,30 @@ test('bl-919: a tag the edit itself creates does not produce a "Referenced Tag d
   assert.equal(ws.some((w) => /Referenced Tag does not exist/.test(w) && /bl919/i.test(w)), false,
     'the warning for a tag this edit creates must not be reported: ' + JSON.stringify(ws).slice(0, 300));
 });
+
+// ── allowValidationFailure lets through what it names (bl-751) ────────────────────────────────────
+/** HighLevel refuses each text with the word "bad" in it, by the name of its step. */
+function judging(templates) {
+  const { gw, calls } = gateway(templates);
+  const judge = async (method, path, body) => {
+    if (!path.endsWith('/validate-workflows')) return gw.call(method, path, body);
+    const errors = body.workflowData.templates.filter((t) => /bad/.test(t.attributes.body)).map((t) => ({ message: 'Body is refused.', ruleId: 'body-rule', stepId: t.id, stepName: t.name, stepType: t.type }));
+    return errors.length ? { ok: false, status: 400, json: { valid: false, errorMetadata: { validationFailure: true, validationType: 'action', errors } } } : { ok: true, status: 200, json: { valid: true } };
+  };
+  return { gw: { ...gw, call: judge }, wrote: () => calls.some((c) => c.method === 'PUT') };
+}
+const say = (stepId, body) => ({ op: 'modifyStep', stepId, attrPatch: { body } });
+
+test('a refused edit gives the list to write; with it the fault goes through, and a second fault still stops', async () => {
+  const { gw, wrote } = judging([{ ...SMS_STEP, order: 0, next: 'sms2' }, { ...SMS_STEP, id: 'sms2', name: 'Second', order: 1, parent: 'sms1', parentKey: 'sms1' }]); const first = say('sms1', 'bad one');
+  const refused = await run(gw, { ops: [first], confirm: true }); assert.equal(refused.code, 'VALIDATION_FAILED'); assert.ok(refused.remediation.includes('allowValidationFailure: ["body-rule:Nudge"]'), refused.remediation); assert.doesNotMatch(refused.remediation, /allowValidationFailure: ?true/);
+  const second = await run(gw, { ops: [first, say('sms2', 'bad two')], confirm: true, allowValidationFailure: ['body-rule:Nudge'] });
+  assert.equal(second.code, 'VALIDATION_FAILED'); assert.match(second.detail, /'Second'/); assert.doesNotMatch(second.detail, /'Nudge'/); assert.ok(second.remediation.includes('["body-rule:Nudge","body-rule:Second"]')); assert.equal(wrote(), false);
+  const named = await run(gw, { ops: [first], confirm: true, allowValidationFailure: ['body-rule:Nudge'] }); assert.equal(named.ok, true, JSON.stringify(named).slice(0, 300)); assert.equal(wrote(), true); assert.ok(named.data.warnings.some((w) => /^VALIDATION BYPASSED[^]*'Nudge'/.test(w)));
+});
+
+test('an old call with true still writes, and its answer names what went through and the form to write', async () => {
+  const { gw } = judging([{ ...SMS_STEP, order: 0 }]);
+  const r = await run(gw, { ops: [say('sms1', 'bad one')], confirm: true, allowValidationFailure: true });
+  assert.equal(r.ok, true); const said = r.data.warnings.filter((w) => /VALIDATION BYPASSED/.test(w)); assert.equal(said.length, 1); assert.match(said[0], /'Nudge'/); assert.ok(said[0].includes('allowValidationFailure: ["body-rule:Nudge"]'));
+});

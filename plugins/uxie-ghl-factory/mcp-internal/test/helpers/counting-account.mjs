@@ -16,7 +16,8 @@ const LISTS = {
   '/workflow/LOC/email/location-email-provider': { type: 'default', provider: { domain: 'mail.example.com' } },
 };
 
-export function countingAccount({ refuses = null, unreadable = [] } = {}) {
+export function countingAccount({ refuses = null, unreadable = [], lists = {} } = {}) {
+  const LISTS_OF = { ...LISTS, ...lists };
   const asked = [];
   const workflows = new Map();
   const triggers = [];
@@ -26,7 +27,7 @@ export function countingAccount({ refuses = null, unreadable = [] } = {}) {
     const [route, query = ''] = path.split('?');
     asked.push({ method, path, route, body });
     if (unreadable.includes(route)) return answer({ message: 'not now' }, 503);
-    if (method === 'GET' && LISTS[route]) return answer(LISTS[route]);
+    if (method === 'GET' && LISTS_OF[route]) return answer(LISTS_OF[route]);
     if (method === 'GET' && route === '/locations/LOC/tags') return answer({ tags });
     if (method === 'POST' && route === '/locations/LOC/tags') { tags.push({ id: `tag${tags.length}`, name: body.name }); return answer({ name: body.name }, 201); }
     if (route.endsWith('/validate-assets')) return answer({ errors: [], warnings: [] });

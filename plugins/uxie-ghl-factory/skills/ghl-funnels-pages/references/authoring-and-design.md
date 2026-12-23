@@ -406,7 +406,7 @@ The ones that change what you write:
 - **Countdown hides:** a page rule that sets `display` on a countdown element beats its inline `display: none`. Hide with
   `[style*="display: none"] { display: none !important }` (bl-500). Test expiry with a fake clock, not by waiting (bl-531).
 - **Countdown labels:** under 24 hours the countdown has three tiles, not four. Label from the back (`nth-last-child`), not the front (bl-564).
-- **Custom class shape:** write `customClass` as `{value: […]}`; a bare array saves and never renders (bl-561).
+- **Custom class shape:** `customClass` is stored as `{value: […]}`. A plain list or names in one text are put into that form (bl-561).
 - **New nodes:** a node that `append-section` or insert creates renders unstyled until a builder save (bl-521).
 - **Form CSS:** the typed `update_form_data` cannot write `fieldCSS`; a raw whole-document POST of the form is needed (bl-558).
 - **Canvas is not the public page:** the builder canvas differs (flex rows, container sizing, text-editor stripping, `vw` units, row
