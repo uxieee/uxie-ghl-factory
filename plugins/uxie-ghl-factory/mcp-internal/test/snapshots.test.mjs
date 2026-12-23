@@ -201,7 +201,7 @@ test('checkSelection cannot judge a category it has no manifest for, and says no
 // A push gateway: the snapshot's manifest carries a source locationId, and workflow reads on that
 // source answer with whatever status the test asks for.
 const AGENCY = [{ id: 'TGT', locationName: 'Target One' }, { id: 'A', locationName: 'Alpha' }, { id: 'B', locationName: 'Beta' }, { id: 'GONE', locationName: 'Closed', deleted: true }];
-const pushGw = ({ wfStatus = { wf1: 'draft', wf2: 'draft' }, sourceLoc = 'SRC', pushOk = true, manifestOk = true, agency = { ok: true, rows: AGENCY } } = {}) => {
+const pushGw = ({ wfStatus = { wf1: 'draft', wf2: 'draft' }, sourceLoc = 'SRC', pushOk = true, manifestOk = true, agency = { ok: true, rows: AGENCY }, wfCode = null } = {}) => {
   const seen = { push: null, wfReads: [], manifestReads: 0, agencyReads: 0 };
   return {
     seen,
@@ -232,6 +232,7 @@ const pushGw = ({ wfStatus = { wf1: 'draft', wf2: 'draft' }, sourceLoc = 'SRC', 
       const wf = path.match(/^\/workflow\/[^/]+\/([^/?]+)(?:\?|$)/);
       if (method === 'GET' && wf) {
         seen.wfReads.push(path);
+        if (wfCode) return { ok: false, status: wfCode, json: {} };
         const st = wfStatus[wf[1]];
         return st ? { ok: true, status: 200, json: { status: st, name: `NAME-${wf[1]}` } } : { ok: false, status: 404, json: {} };
       }
@@ -252,7 +253,8 @@ const BOUND = () => ({ allowedLocations: new Set(['LOC', 'TGT', 'A', 'B', 'GONE'
 // bl-946: a confirmed push is two calls. The first returns the preview and token; the second presents the token and pushes.
 const runPush = async (args, opts = {}) => {
   const gw = pushGw(opts);
-  const deps = { state: BOUND(), makeGw: () => gw };
+  const state = BOUND(); if (opts.sourceBound !== false && opts.sourceLoc !== null) state.allowedLocations.add(opts.sourceLoc ?? 'SRC');      // the server may read the account that the snapshot was made from
+  const deps = { state, makeGw: () => gw };
   const base = { locationId: 'LOC', snapshotId: 's1', targetLocationIds: ['TGT'], ...args };
   if (base.confirm !== true) return { r: await tool('push_snapshot').handler(base, deps), gw };
   const preview = await tool('push_snapshot').handler({ ...base, confirm: true }, deps);
@@ -385,15 +387,28 @@ test('the source account is resolved from the snapshot LIST — get_assets does 
     'the workflow must have been read on the SOURCE account the list named');
 });
 
-// And when the list cannot name a source, the ids are UNDETERMINED — never silently "not published".
-test('no resolvable source account means UNDETERMINED, never safe', async () => {
-  const { r } = await runPush({ assets: { workflow: ['wf1'] } }, { sourceLoc: null });
-  assert.equal(r.code, 'CONFIRM_REQUIRED');
-  assert.deepEqual(r.data.preview.undeterminedWorkflows, ['wf1']);
-  assert.deepEqual(r.data.preview.publishedOnSource, undefined);
-  assert.ok(r.data.preview.warnings.some((w) => /UNKNOWN/.test(w)));
+// Nobody could look at the source account: the server is not bound to it, the list of snapshots names none, or HighLevel lets this login not in.
+// Then nobody knows if a workflow is published, so the push is refused like one with a published workflow, and goes on with the same word.
+const BLIND = [['is not bound to', { sourceBound: false }], ['names no account', { sourceLoc: null }], ['HTTP 403', { wfCode: 403 }], ['HTTP 500', { wfCode: 500 }]];
+test('a source account that nobody can read: the push is refused, says that a published workflow arrives live, and names the way on', async () => {
+  for (const [why, opts] of BLIND) for (const confirm of [false, true]) {
+    const { r, gw } = await runPush({ assets: { workflow: ['wf1', 'wf2'] }, confirm }, opts); assert.equal(r.code, 'VALIDATION_FAILED', why); assert.equal(gw.seen.push, null, why);
+    assert.match(r.detail, new RegExp(`nobody could read whether the 2 selected workflows are published.*${why}.*arrives live on every target`, 'i')); assert.match(r.remediation, /Nothing was sent.*get_snapshot_contents.*allowPublishedWorkflows:true.*standDown/s);
+    assert.deepEqual(r.data.undeterminedWorkflows, ['wf1', 'wf2']); assert.equal(r.data.publishedOnSource, undefined, 'never "published": nobody knows it'); assert.ok(r.data.standDown); assert.deepEqual(r.data.targetsNamed, [{ id: 'TGT', name: 'Target One' }]); if (opts.sourceBound === false || opts.sourceLoc === null) assert.deepEqual(gw.seen.wfReads, []);
+  }
 });
 
+test('and with allowPublishedWorkflows:true it goes on: the preview and the answer say that the state is unknown', async () => {
+  for (const [why, opts] of BLIND) {
+    const go = { assets: { workflow: ['wf1'] }, allowPublishedWorkflows: true }, { r: preview } = await runPush(go, opts); assert.equal(preview.code, 'CONFIRM_REQUIRED', why); assert.deepEqual(preview.data.preview.undeterminedWorkflows, ['wf1']); assert.ok(preview.data.preview.warnings.some((w) => /UNKNOWN/.test(w)));
+    const { r, gw } = await runPush({ ...go, confirm: true }, opts); assert.equal(r.ok, true, JSON.stringify(r)); assert.ok(gw.seen.push); assert.deepEqual(r.data.undeterminedWorkflows, ['wf1']); assert.ok(r.data.standDown); assert.match(r.data.note, /published state of 1 workflow is UNKNOWN/);
+  }
+});
+
+test('a source account that answers "no such workflow" was read: a folder id stays a warning, and a push without workflows asks nothing', async () => {
+  const { r } = await runPush({ assets: { workflow: ['wf3'] } }); assert.equal(r.code, 'CONFIRM_REQUIRED', JSON.stringify(r)); assert.deepEqual(r.data.preview.undeterminedWorkflows, ['wf3']);
+  for (const [, opts] of BLIND) assert.equal((await runPush({ assets: { tags: ['t1'] }, confirm: true }, opts)).r.ok, true);
+});
 
 
 // ── targets: a push queues ANY id it is given, so a mistyped id that is a real client sub-account would load it there.

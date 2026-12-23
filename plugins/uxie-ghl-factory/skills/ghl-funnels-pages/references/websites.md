@@ -30,6 +30,8 @@ So the two operations are asymmetric:
 - **Delete** one → **two calls**. Drop it from the file AND from every page's `sections[]`, or the
   pages fall back to their inline copies and keep rendering it.
 
+To **put** one on a page, use `build_funnel_page` with `{globalSection: {id, fromPageId}}` ([build-funnel-page.md](build-funnel-page.md)).
+
 An edit of the inline copy returns `201`, reads back, and renders nowhere while the file still
 carries that id. `auditPageData()` flags any `isGlobal`
 section for exactly this reason.

@@ -1,26 +1,32 @@
 // Transport-blind tool definitions. Descriptions are pulled from the generated
 // tool-description catalog so proof status and risk reach the agent verbatim.
 import { redactUrlTokens } from './url-token-redact.mjs';
-import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve, join, isAbsolute } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { ok, fail, fromHttp, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, REDACTED } from './errors.mjs';
-import { answerWithoutSent } from './sent-tokens.mjs';
+import { ok, fail, fromHttp, isValidationBody, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, REDACTED } from './errors.mjs';
+import { answerWithoutSent, resultWithoutSent } from './sent-tokens.mjs';
+import { writeExportFile } from './export-file.mjs';
+import { rawHoursRefusal } from './calendar-hours.mjs';
+import { adviceForRefusal } from './refused-fields.mjs';
 import { lenient, markReader, understoodOf } from './lenient-args.mjs';
 import { openNested, unknownKeys, unknownKeysText } from './strict-args.mjs';
 import { opArgsRefusal, editArgsRefusal } from './funnel-op-args.mjs';
 import { authStatus, DEFAULT_TOKEN_FILE, readCredentials } from './auth.mjs';
 import { checkLocationBinding, refuseForeignTargets } from './location-binding.mjs';
+import { guardCall } from './foreign-accounts.mjs';
 import { outwardStepsOf, digestOf } from './publish-confirmation.mjs';
-import { neverStoreTheMark, refuseMark, refuseNewMark } from './never-store-the-mark.mjs';
+import { neverStoreTheMark, refuseMark, refuseMarkOf, refuseNewMark } from './never-store-the-mark.mjs';
+import { CONTENT_KEYS, fitPageFile, isUnchangedPageFile, pageFileOf, readContentFile } from './page-file.mjs';
+import { outlineOf } from './page-outline.mjs';
 import { refuseRawRequest, refuseEmptyWriteBody, matchCatalogRow, refuseRedactedWrite, restoreRedactedForValidation } from './raw-request-guards.mjs';
 import { sendClassFor, sendClassWithToken, requireSendAck, nonCanonicalPathReason } from './send-class.mjs';
 import { scanPage, judge, judgeVersions, judgeRouting, judgePathCollisions, judgePageRecord, judgeRendered, judgeStyles, normaliseTag } from './site-audit.mjs';
 import { makeAuditCircuit, makeAuditGateway, makeAuditLimiter } from './audit-gateway.mjs';
 import { makeGateway } from './gateway.mjs';
-import { readBack, readBackWaits, readBackFailure, readBackData, readFailed, afterUncertainWrite, isUncertainWrite, markJudged, readCall, workflowReadBack, triggerReadBack, rowsById, sameValue as sameStored } from './read-back.mjs';
+import { fingerprint, readBack, readBackWaits, readBackFailure, readBackData, readFailed, afterUncertainWrite, isUncertainWrite, markJudged, readCall, workflowReadBack, triggerReadBack, rowsById, sameValue as sameStored } from './read-back.mjs';
 import { verifyEdit, describeDifferences, expectedSubsetMismatches } from './edit-verify.mjs';
 import { nodeLayerCss } from './style-layer.mjs';
 import { KIND_CSS_KINDS } from './kind-css.mjs';
@@ -62,7 +68,11 @@ import { makePaymentsTools } from './payments-tools.mjs';
 import { makeConversationTools } from './conversations-tools.mjs';
 import { normalizeStyles } from './style-values.mjs';
 import { fontRegistry, typographyValue, typographyFamily, setRootVars, typographyRule, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, upsertCustomFont, resolveCustomFont, setPageColors } from './page-fonts.mjs';
-import { checkRecord, metaPost, recordDrift } from './page-seo.mjs';
+import { credentialFailure, refuseContent } from './content-check.mjs';
+import { writeNewFile } from './new-file.mjs';
+import { seoWriteOf } from './page-seo.mjs';
+import { globalSectionsFor, isReference, withoutGlobals } from './global-section.mjs';
+import { lettersBeside, makeRoom } from './borrowed-ids.mjs';
 import { planCreate, planUpdate, planDelete, resolveTarget, resolveTo, listRedirects, statsBody, rowId, RESERVED_PREFIXES } from './redirects.mjs';
 import { collectWorkflowRuntimeWindow, validateRuntimeWindowInput, LOG_PAGE_SIZE_DEFAULT } from './workflow-runtime-window.mjs';
 import { readAllFolders } from '../../skills/create-ghl-workflow/engine/folders.mjs';
@@ -137,7 +147,8 @@ import {
   leaves as filterLeaves,
 } from './smart-lists.mjs';
 import { publishStateOf } from './page-publish-state.mjs';
-import { funnelState, hiddenPageNote, hiddenVariation, newPageNote } from './public-state.mjs';
+import { hiddenVariation, newPageNote } from './public-state.mjs';
+import { pageAddress, pageAnswer } from './page-address.mjs';
 import { publicGuard } from './public-guard.mjs';
 import { planPipelineEdit, readBackWithBackoff, readBaseWithBackoff, RECENT_WRITE_MS, COLOR_RENDER_MODES, strayArrivals, cardsInRemovedStages } from './pipelines.mjs';
 import { CLOSE_DATE_BUCKETS, DRILLDOWN_BY, FORECAST_VIEWS, GROUP_BY, PATHS as FORECAST_PATHS, forecastBody, nameMaps, shapeForecast } from './forecast.mjs';
@@ -169,6 +180,7 @@ import { makeDeterministicIdGen } from '../../skills/create-ghl-workflow/engine/
 import { collectOpTags, missingTags } from '../../skills/create-ghl-workflow/engine/tags.mjs';
 import { buildMarketplaceIndex, parseInstalledModules, hasAssetLabelledStep } from '../../skills/create-ghl-workflow/engine/marketplace.mjs';
 import { makeFF } from '../../skills/ghl-workflow-fast-forward/engine/ff.mjs';
+import { checkMove, inTheWay, lostMessages } from './fast-forward-window.mjs';
 import { GhlMembershipsApi } from '../../skills/ghl-memberships/engine/api.mjs';
 import { buildCourse, previewCourseSpec } from '../../skills/ghl-memberships/engine/course-builder.mjs';
 import { compileConvaiAgent } from '../../engines/ai/convai-compiler.mjs';
@@ -279,15 +291,6 @@ const describe = (tool, fallback) => {
 // fields remain SDK-validated; validateRegisteredArgs refuses an unknown key before any handler runs (core/strict-args.mjs).
 // `options`: more names of an argument, and names to ignore. lenient() reads the clear wrong forms (core/lenient-args.mjs).
 const schema = (shape, options) => lenient(z.object(openNested(shape)).passthrough(), options);
-
-const credentialFailure = (code = CODES.VALIDATION_FAILED, args = null) => {
-  const found = explainSecret(args); // page code only: where it is and what to change, never the value
-  return fail(
-    code,
-    `a tool argument contains a credential-looking value (value withheld)${found ? ` in ${found.where}, ${found.what}` : ''}`,
-    found?.change ?? 'Remove credentials from tool arguments. Authentication comes only from the configured token file.',
-  );
-};
 
 // ONE limiter and ONE circuit for the whole process, created lazily on first audit use.
 //
@@ -1171,15 +1174,41 @@ async function assetPostcheck({ gw, loc, templates, triggers, companyId, touched
 // — an export_workflow file, a raw workflow GET body, or a bare templates array. The path must
 // be absolute: this is a local stdio server acting for its own user, and a relative path would
 // resolve against wherever the server happened to start.
-function writeResultFile(path, data) {
-  if (typeof path !== 'string' || !isAbsolute(path)) {
-    return { failure: fail(CODES.VALIDATION_FAILED, 'writeTo must be an absolute file path.', 'Pass e.g. "/Users/you/project/.ghl/export.json".') };
-  }
-  // bl-730 option (a): a signed URL's token is redacted in the EXPORT FILE only; tool results keep the URL whole.
-  const text = JSON.stringify(redactUrlTokens(scrubSecrets(data)), null, 1);
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, text, { mode: 0o600 });
-  return { writtenTo: path, bytes: Buffer.byteLength(text) };
+// bl-730 option (a): a signed URL's token is redacted in the EXPORT FILE only; tool results keep the URL whole.
+const writeResultFile = (path, data, tool, { locationId, workflowId }) => writeExportFile(path, redactUrlTokens(scrubSecrets(data)), { tool, locationId, workflowId });
+/** The data of a page goes to its file as it is: its image addresses with a token are public, and the page needs them. */
+const writePageFile = (path, content) => writeNewFile(path, JSON.stringify(content, null, 1), { example: '/Users/you/project/page.json',
+  mayReplace: (text) => isUnchangedPageFile(text, content), exception: ' Only our own file of this same page is written again, and only while nobody has changed it.' });
+
+/**
+ * The arguments of build_funnel_page with those of its file: { args, raw, digest } or { failure, raw }. What comes from a file passes every
+ * check of the call. The token of a preview ends with the digest of the file, so what was shown is what goes out.
+ */
+function withContentFile({ contentPath, previewToken, ...args }, deps) {
+  const file = readContentFile(contentPath, args); const { raw } = file;
+  if (file.failure) return file;
+  const no = (code, detail, remediation) => ({ failure: fail(code, detail, remediation), raw });
+  const twice = CONTENT_KEYS.filter((k) => args[k] !== undefined && (file.page ? k !== 'seo' : file.args[k] !== undefined));
+  if (twice.length) return no(CODES.VALIDATION_FAILED, file.page ? `the file holds a whole page, so ${twice.join(', ')} cannot stand in the same call` : `${twice.join(', ')} ${twice.length > 1 ? 'stand' : 'stands'} both in the call and in the file`, 'Nothing was sent. Give it once.');
+  const digest = fingerprint(raw); const [state, seen] = [previewToken?.split('.')[0], previewToken?.split('.')[1]];
+  if (previewToken !== undefined && seen !== digest) return no(CODES.PREVIEW_STALE, 'the file at contentPath changed after this preview, or the previewToken is of another call; nothing was written', 'Call without confirm again, look at the preview, then send its previewToken.');
+  if (args.publish === true && args.confirm === true && !seen) return no(CODES.CONFIRM_REQUIRED, 'publish:true with contentPath needs the previewToken of a preview of this file; nothing was sent', 'Call without confirm first, look at the preview, then send confirm:true with its previewToken.');
+  const given = { ...args, ...(state ? { previewToken: state } : {}) };
+  if (file.page) return { args: { ...given, edits: [{ op: 'whole-page', ...file.page }] }, raw, digest };
+  const tool = TOOLS.find((t) => t.name === 'build_funnel_page');
+  const all = { ...given, ...file.args };
+  const refused = refuseContent(all, { allowed: deps.state?.allowedLocations, marks: (value) => refuseMarkOf(tool.name, value) }) ?? validateRegisteredArgs(tool, all);
+  if (refused) return { failure: refused, raw };
+  const parsed = tool.inputSchema.safeParse(all);
+  if (!parsed.success) return no(CODES.VALIDATION_FAILED, `the file at contentPath: ${parsed.error.issues.slice(0, 5).map((e) => `${e.path.join('.')}: ${e.message}`).join('; ')}`, 'Nothing was sent. Correct the file.');
+  return { args: parsed.data, raw, digest };
+}
+/** The answer of a call whose content came from a file: a preview gets the token of that content, and no token of the file comes back. */
+function answerFromFile(result, { raw, digest }) {
+  if (raw === undefined) return result;
+  const preview = result.data?.preview;
+  const shown = result.code === CODES.CONFIRM_REQUIRED && preview && digest ? { ...result, data: { ...result.data, preview: { ...preview, previewToken: `${preview.previewToken ?? ''}.${digest}` } } } : result;
+  return resultWithoutSent(shown, raw);
 }
 function readTemplatesFile(path) {
   if (typeof path !== 'string' || !isAbsolute(path)) {
@@ -1772,13 +1801,21 @@ function editWriteFailure(failure, data) {
   }, data);
 }
 
-function rawWriteFailure(failure, data, { ambiguous = false } = {}) {
+/** The failure of a raw request that HighLevel refused, with what to change when the answer names a field (refused-fields.mjs, bl-1584). */
+function rawRefusal(response, request) {
+  const failure = fromHttp(response.status, response.json);
+  const isAboutFields = response.status >= 400 && response.status < 500 && (response.status !== 401 || isValidationBody(response.json));
+  const advice = isAboutFields ? adviceForRefusal(response.json, { ...request, row: matchCatalogRow(endpoints(), request.method, request.path) }) : null;
+  return { failure: advice ? { ...failure, remediation: scrubSecrets(advice) } : failure, advice: advice && scrubSecrets(advice) };
+}
+
+function rawWriteFailure(failure, data, { ambiguous = false, advice = null } = {}) {
   const warning = ambiguous
     ? 'URGENT: the raw request outcome is ambiguous because transport failed after the write was attempted. Inspect the target resource before retrying.'
     : 'URGENT: the raw request reached upstream but was not accepted. Inspect the target resource and endpoint response before retrying.';
   return withFailureData({
     ...failure,
-    remediation: warning,
+    remediation: advice ?? warning,
   }, data);
 }
 
@@ -1796,7 +1833,7 @@ function readThatShows({ locationId, workflowId }, before, after, settings = fal
  * After a move without a clear answer: which of the enrolments still stand at the step? "Saved" only when all have left it.
  * Never "not saved": HighLevel moves them after its answer, and the next steps (messages) run by themselves.
  */
-async function settleUnclearMove({ ff, args, write, rows, waits, partialProgress }) {
+async function settleUnclearMove({ ff, args, write, rows, move, waits, partialProgress }) {
   const statusIds = rows.map((row) => row._id);
   let parked = null;
   const result = await afterUncertainWrite({ write, readBack: { ...waits(), saved: (left) => left.length === 0, read: async () => {
@@ -1808,7 +1845,7 @@ async function settleUnclearMove({ ff, args, write, rows, waits, partialProgress
   const moved = parked && statusIds.filter((id) => !parked.includes(id));
   const data = { moved: moved?.length ?? null, statusIdsAttempted: statusIds, statusIdsMoved: moved, statusIdsStillParked: parked, partialProgress };
   if (result.answer === 'saved') {
-    return ok({ ...data, statusIds, verified: true, answer: 'saved', writeAnswer: result.writeAnswer, writeNote: result.writeNote });
+    return ok({ ...data, ...lostMessages(move), statusIds, verified: true, answer: 'saved', writeAnswer: result.writeAnswer, writeNote: result.writeNote });
   }
   const next = { tool: 'get_contacts_at_step', args: { locationId: args.locationId, workflowId: args.workflowId, stepId: args.stepId } };
   const contactIds = [...new Set(rows.map((row) => row.contactId).filter(Boolean))];
@@ -1816,7 +1853,7 @@ async function settleUnclearMove({ ff, args, write, rows, waits, partialProgress
     { what: 'the move', next, seen: moved ? `${moved.length} of ${statusIds.length} have left the step, ${parked.length} still stand at it.` : '' });
   return withFailureData(fail(failure.code, failure.detail,
     `${failure.remediation} The next steps may have run already and can have sent messages: read the runtime logs of the status IDs [${statusIds.join(', ')}], contacts [${contactIds.join(', ')}].`),
-  { ...data, ...readBackData({ ...result, answer: 'unclear' }, next) });
+  { ...data, ...inTheWay({ ...move, others: [] }), ...readBackData({ ...result, answer: 'unclear' }, next) });
 }
 
 function canonicalize(value) {
@@ -1901,11 +1938,6 @@ function malformedSelectedParkedRows(rows) {
     }
   }
   return null;
-}
-
-// The workflow's status, for the draft warning (bl-314). A failed read returns null: no warning, never a refusal.
-async function readWorkflowStatus(gw, loc, wid) {
-  try { const r = await gw.call('GET', `/workflow/${loc}/${wid}`); return r?.ok ? (r.json?.status ?? null) : null; } catch { return null; }
 }
 
 // Re-read the parked roster after a requeue and report which attempted ids have LEFT the step (bl-314). Polled up to
@@ -2220,7 +2252,7 @@ function applyTypography(pageData, typo, reg) {
 // The builder's autosave says whether the page carries popups (integrations.popup); ours says the same.
 const withPopupFlag = (env) => ({ ...env, integrations: { ...env.integrations, popup: (env.pageData?.popupsList ?? []).length > 0 } });
 
-async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef } = {}) {
+async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef, globals } = {}) {
   if (!args.stepName) return fail(CODES.VALIDATION_FAILED, 'edit mode needs stepName', 'Pass the exact name of the step that owns pageId — it is the target check that stops a wrong pageId overwriting another page.');
   const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
   const { res, funnel } = await readFunnel(gw, args.locationId, args.funnelId);
@@ -2231,10 +2263,18 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const pageUrl = `/funnels/builder/page/data?pageId=${encodeURIComponent(args.pageId)}`;
   const read = await gw.call('GET', pageUrl);
   if (!read.ok) return fromHttp(read.status, read.json);
-  const current = pageDataForWrite(read.json, args.pageId);
-  if (!Array.isArray(current.sections) || current.sections.length === 0) {
-    return fail(CODES.VALIDATION_FAILED, 'the page read back with no sections, so there is nothing to edit in place',
-      'The page-data read can lag a fresh write; re-run in a few seconds, or compose the page with `sections`.');
+  let current = pageDataForWrite(read.json, args.pageId);
+  const whole = args.edits?.[0]?.op === 'whole-page' ? fitPageFile(args.edits[0], read.json ?? {}, { args, allowed: deps.state?.allowedLocations, step: (funnel?.steps ?? []).find((st) => st.id === args.stepId) }) : null;
+  if (whole?.failure) return whole.failure;
+  if (!whole && (!Array.isArray(current.sections) || current.sections.length === 0)) {
+    return fail(CODES.VALIDATION_FAILED, 'this page is empty: it reads back with no sections, so there is nothing to edit in place',
+      'Nothing was written. A new step has no content yet: build it with `sections`; `seo` can stand in the same call. If the page was saved a few seconds ago, the read can be late: try again.');
+  }
+
+  let newIds = new Map();
+  if (globals?.sections.length) {
+    try { const room = makeRoom(current, globals.sections, args.edits); current = room.page; newIds = room.newIds; args = { ...args, edits: room.edits }; }
+    catch (e) { if (!e.remediation) throw e; return fail(CODES.VALIDATION_FAILED, e.message, e.remediation); }
   }
 
   if (paletteRef) paletteRef.colors = mergePalette(current.general?.general?.colors);
@@ -2265,6 +2305,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
       builtPopups.set(i, built);
     });
     ops = (args.edits ?? []).map((e, i) => {
+      if (e.op === 'whole-page') return { op: 'whole-page', page: pageDataForWrite(whole.page, args.pageId), row: whole.row };
       if (e.op === 'append-popup') return { op: 'append-popup', popup: builtPopups.get(i) };
       // an authored style value takes the builder's stored shape ({value} / {value, unit}) — a bare string is not stored bare (bl-332)
       if (e.op === 'set' && e.styles) e = { ...e, styles: normalizeStyles(e.styles, `edits[${i}].styles`) };
@@ -2303,7 +2344,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
         return e;
       }
       if (e.op === 'order-popups') return e;
-      if (e.op === 'page') return e;
+      if (e.op === 'page' || e.op === 'replace-text') return e;
       if (!e.nodeId) throw new Error(`edits[${i}]: ${e.op} needs nodeId`);
       return e;
     });
@@ -2313,13 +2354,15 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const { pageData: edited, report, errors } = applyPageEdits(current, ops, { compileStyles: (id, _meta, styles) => leafStyleCss(id, styles), compileSizes: elementSizeCss,
     kindLayer: { handles: (meta) => KIND_CSS_KINDS.includes(meta), css: kindLayerCss, refusal: kindCssRefusal } });
   // Every family this call wrote through a variable is loaded and declared, as the builder would.
-  if (fonts && !errors.length) applyTypography(edited, {}, fonts.reg);
+  if (fonts && !errors.length && !whole) applyTypography(edited, {}, fonts.reg);
   // …and every palette colour (a page this tool composed before 2026-09-29 declared none).
-  if (!errors.length) applyPalette(edited);
+  if (!errors.length && !whole) applyPalette(edited);
+  // The page's own colours stand first: a borrowed section adds only what the page does not have.
+  const borrowedNotes = (!errors.length && globals?.lend(edited)) || [];
   if (errors.length) return withFailureData(fail(CODES.VALIDATION_FAILED, `${errors.length} edit(s) could not be applied; nothing was written`, 'data.report names each refused op.'), { report });
   // An openPopup this call wrote must name a popup the page has (a dangling one does nothing on click).
   const touched = new Set([...report.filter((r) => r.op === 'set' || r.op === 'insert').map((r) => r.nodeId),
-    ...edited.sections.filter((sec) => report.some((r) => r.op === 'append-section' && r.sectionId === sec.id)).flatMap((sec) => sec.elements.map((n) => n.id)),
+    ...withoutGlobals(edited).sections.filter((sec) => report.some((r) => r.op === 'append-section' && r.sectionId === sec.id)).flatMap((sec) => sec.elements.map((n) => n.id)),
     ...(edited.popupsList ?? []).filter((p) => report.some((r) => r.op === 'append-popup' && r.popupId === p.id)).flatMap((p) => p.elements.map((n) => n.id))]);
   const refs = popupRefProblems(edited, touched);
   if (refs.length) return withFailureData(fail(CODES.VALIDATION_FAILED, `openPopup names a popup this page does not have; nothing was written: ${refs.join('; ')}`, 'Add the popup (append-popup) in the same call, or name one of the page\'s popups.'), { report });
@@ -2337,15 +2380,8 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const rec = await gw.call('GET', `/funnels/page/${encodeURIComponent(args.pageId)}`);
   if (!rec.ok) return fromHttp(rec.status, rec.json);
   const keepMeta = seoMeta(rec.json?.meta ?? {}, {});
-  let seo = null;
-  if (args.seo) {
-    // The SEO write rewrites the page RECORD (name, url and meta), so the record must resolve to this
-    // location and funnel before anything is written (the step/page check above is not enough).
-    const recCheck = checkRecord(rec.json, { pageId: args.pageId, locationId: args.locationId, funnelId: args.funnelId });
-    if (!recCheck.ok) return fail(CODES.VALIDATION_FAILED, `SEO target check refused: ${recCheck.reason}`, 'Nothing was written. Pass a page of this location and funnel.');
-    const cur = rec.json?.meta ?? {};
-    seo = { before: cur, write: seoMeta(cur, args.seo) };
-  }
+  const seo = args.seo ? seoWriteOf({ gw, args, record: rec.json }) : null;
+  if (seo?.failure) return seo.failure;
   // Product-page blocks this call appends: the same rules as compose (the step's key, a pdp section), refused here —
   // the audit below only lists what the page already carries.
   const appendedIds = new Set(report.filter((r) => r.op === 'append-section').map((r) => r.sectionId));
@@ -2353,10 +2389,13 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const insertedIds = new Set(report.filter((r) => r.op === 'insert').map((r) => r.nodeId));
   const pdpBad = pageData.sections.flatMap((sec) => sec.elements.filter((n) => appendedIds.has(sec.id) || insertedIds.has(n.id)).flatMap((n) => pdpNodeProblems(n, sec, { stepKey })));
   if (pdpBad.length) return withFailureData(fail(CODES.VALIDATION_FAILED, `${pdpBad.length} product-page block(s) this call appends are misplaced; nothing was written`, 'Append them in a section with pdp:true, on the store\'s product-detail step (or a custom product page).'), { problems: pdpBad, report });
-  const appendedScope = { sectionIds: appendedIds, popupIds: new Set(report.filter((r) => r.op === 'append-popup').map((r) => r.popupId)) };
+  const ownIds = new Set(withoutGlobals(pageData).sections.map((s) => s.id));
+  const appendedScope = { sectionIds: new Set([...appendedIds].filter((id) => ownIds.has(id))), popupIds: new Set(report.filter((r) => r.op === 'append-popup').map((r) => r.popupId)) };
   const stepType = (funnel?.steps ?? []).find((st) => st.id === args.stepId)?.type;
-  const problems = auditPageData(pageData, { stepType });
-  const preview = { mode: 'edit', target: target.step, pageId: args.pageId, ops: report.map(({ expect, expectPage, ...r }) => r), ...(seo ? { seo: { from: seo.before, to: seo.write } } : {}), sectionsBefore: current.sections.length, sectionsAfter: pageData.sections.length,
+  const problems = auditPageData({ ...pageData, sections: pageData.sections.filter((s) => ownIds.has(s.id) || !appendedIds.has(s.id)) }, { stepType });
+  const preview = { mode: 'edit', target: target.step, pageId: args.pageId, ops: report.map(({ expect, expectPage, ...r }) => r), ...(seo ? { seo: { from: seo.before, to: seo.meta } } : {}), sectionsBefore: current.sections.length, sectionsAfter: pageData.sections.length,
+    ...(newIds.size ? { newIds: Object.fromEntries(newIds), newIdsNote: 'These elements of the page had the ids that the global section has too. They have new ids now, also in the CSS and the code of the page.' } : {}),
+    ...(borrowedNotes.length ? { globalSectionNotes: borrowedNotes } : {}), ...(whole?.looksAsBefore ? { looksAsBefore: whole.looksAsBefore } : {}),
     ...(problems.length ? { preexistingProblems: problems } : {}),
     ...(billingCheckouts(pageData).length ? { billingAddress: { checkouts: billingCheckouts(pageData), note: BILLING_ON_SAVE_NOTE } } : {}),
     ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}),
@@ -2365,7 +2404,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     ...(pdpStylingWarning(pageData, appendedScope) ? { pdpStyling: pdpStylingWarning(pageData, appendedScope) } : {}),
     willPublish: args.publish === true,
     note: args.publish === true
-      ? 'Writes a draft through autosave AND PUBLISHES it: the public page changes. Nothing outside the named ops changes.'
+      ? 'Writes a draft through autosave AND PUBLISHES it: visitors see it where the page has an open address. Nothing outside the named ops changes.'
       : 'Writes a DRAFT through autosave. Nothing outside the named ops changes. A published page shows neither content nor SEO changes until it is published again (publish:true).' };
   if (args.confirm !== true) {
     // The preview names what a builder save would undo in this page (w7-2, bl-490, bl-517) before anything is written.
@@ -2375,7 +2414,6 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   // Read first, then judge (read-back.mjs). `landed` keeps what HighLevel answered to a write that a read then showed as saved.
   const waits = readBackWaits(deps);
   const rawRead = (path) => ({ tool: 'raw_request', args: { locationId: args.locationId, method: 'GET', path } });
-  const recordPath = `/funnels/page/${encodeURIComponent(args.pageId)}`;
   let landed = null;
   // null: the write is saved, go on. Else the failure to return. A write without an answer that no read can show has readBack: null.
   // These ops add something: a second send while the reads are old puts it on the page twice.
@@ -2384,71 +2422,50 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     if (!write.threw && write.value.ok) return null;
     const judged = options || !isUncertainWrite(write) ? await afterUncertainWrite({ write, readBack: { ...options, ...waits() } })
       : { answer: 'unclear', reads: 0, why: 'HighLevel gave no clear answer, and the page read does not show SEO values' };
-    if (judged.answer === null) return withFailureData(write.threw ? write.failure : fromHttp(write.value.status, write.value.json), { note });
-    if (judged.answer !== 'saved') return withFailureData(readBackFailure(judged, { next, ...text }), { pageId: args.pageId, ...readBackData(judged, next) });
+    if (judged.answer === null) return withFailureData(write.threw ? write.failure : fromHttp(write.value.status, write.value.json), { note: await note() });
+    if (judged.answer !== 'saved') return withFailureData(readBackFailure(judged, { next, ...text }), { pageId: args.pageId, ...readBackData(judged, next), ...(seo ? { note: await note() } : {}) });
     landed ??= { writeAnswer: judged.writeAnswer, writeNote: judged.writeNote };
     return null;
   };
-  // The parts of the page that this call changes: the record's SEO, and what each op should have left in the draft.
-  let record = null;
-  const seoPart = (r) => ({ name: r?.name, url: r?.url, meta: r?.meta ?? {} });
-  const seoReadBack = seo && { before: seoPart(rec.json), saved: (v) => seoDiff(v.meta, args.seo).length === 0, read: async () => {
-    const r = await gw.call('GET', recordPath);
-    if (!r.ok) throw readFailed(r);
-    record = r.json ?? {};
-    return seoPart(record);
-  } };
   const isApplied = (v) => v.applied ?? v.present ?? v.absent;
-  const draftReadBack = { before: verifyEdits(read.json ?? {}, report), saved: (checks) => checks.every(isApplied), read: async () => {
+  // The state of the whole page stands beside the checks: when it moved, "not saved" is not true, also when a check still fails.
+  const checksOf = (page) => ({ checks: verifyEdits(page ?? {}, report), state: fingerprint(page) });
+  const draftReadBack = { before: checksOf(read.json), saved: ({ checks }) => checks.every(isApplied), read: async () => {
     const r = await gw.call('GET', pageUrl);
     if (!r.ok) throw readFailed(r);
-    return verifyEdits(r.json ?? {}, report);
+    return checksOf(r.json);
   } };
 
-  let seoCheck = null;
-  let recordWrite = null;
   if (seo) {
     // The builder's order: the page RECORD's meta first (what GET /funnels/page/{id} returns), THEN the
     // autosave, whose own `meta` lands on the draft version the public page will serve once published.
     // name and url come from the record read above — the same read the target check used.
-    recordWrite = metaPost(args.pageId, rec.json, seo.write);
-    const failure = await settleWrite(await safeGatewayCall(() => gw.call(recordWrite.method, recordWrite.path, recordWrite.body)), {
-      what: 'the SEO values', readBack: seoReadBack, next: rawRead(recordPath), seen: 'The page draft was not sent.',
-      note: 'nothing was written: the page-record SEO write was refused, so the autosave was not sent' });
-    if (failure) return failure;
+    const sent = await seo.send({ call: safeGatewayCall, waits });
+    if (sent.failure) return sent.failure;
+    landed = sent.landed ?? null;
   }
   const earlier = args.publish === true ? await versionsBefore({ gw, args }) : null;
   const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
-    { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.write : keepMeta }));
+    { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.meta : keepMeta }));
   const draftFailure = await settleWrite(saveCall, {
     what: 'the page draft', adds, readBack: report.length ? draftReadBack : null,
     next: report.length ? rawRead(pageUrl) : { tool: 'get_funnel', args: { locationId: args.locationId, funnelId: args.funnelId, view: 'versions', pageId: args.pageId } },
     seen: report.length ? '' : 'The time of the newest draft version shows whether it was saved.',
-    note: seo ? 'the SEO values are on the page record, but the page draft was refused' : 'nothing was written: the page draft was refused' });
+    note: async () => (seo ? `the page draft was not saved. ${await seo.standing(waits)}` : 'nothing was written: the page draft was refused') });
   if (draftFailure) return draftFailure;
   const autosave = saveCall.value?.status ?? 'no answer';
-  let seoResult = null;
-  if (seo) {
-    record = null;
-    seoResult = await readBack({ ...seoReadBack, ...waits() });
-    const wrong = record ? seoDiff(record.meta ?? {}, args.seo) : [];
-    const drift = record ? recordDrift(recordWrite.body, record) : [];
-    seoCheck = { applied: seoResult.answer === 'saved', ...(wrong.length ? { notApplied: wrong } : {}), attempts: seoResult.reads,
-      recordRoute: recordWrite.path, ...(drift.length ? { recordDrift: drift } : {}) };
-    if (drift.length) {
-      return withFailureData(fail(CODES.VERIFY_FAILED, `the SEO was written but the page record's ${drift.map((d) => d.key).join(' and ')} did not read back as sent`,
-        'The page was probably renamed or moved between this call\'s read and its write (the SEO route writes name and url too). Re-read the page record and the step; restore the name/url if ours overwrote a concurrent change.'),
-        { ...preview, autosave, readBack: { seo: seoCheck } });
-    }
-  }
+  const seoCheck = seo && await seo.check(waits);
+  if (seoCheck?.failure) return withFailureData(seoCheck.failure, { ...preview, autosave, readBack: { seo: seoCheck.view } });
   const draftResult = await readBack({ ...draftReadBack, ...waits() });
-  const checks = draftResult.value ?? [];
+  const checks = draftResult.value?.checks ?? [];
+  const differs = checks.flatMap((c) => c.differs ?? []);
   const parts = [{ what: 'the page draft', result: draftResult, next: rawRead(pageUrl), wrong: checks.filter((c) => !isApplied(c)).map((c) => [c.nodeId ?? c.sectionId ?? c.popupId ?? 'page', ...(c.notApplied ?? [])].join(' ')) },
-    ...(seo ? [{ what: 'the SEO values', result: seoResult, next: rawRead(recordPath), wrong: seoCheck.notApplied ?? [] }] : [])];
+    ...(seo ? [{ what: 'the SEO values', result: seoCheck.result, next: seo.next, wrong: seoCheck.wrong }] : [])];
   const open = parts.filter((p) => p.result.answer !== 'saved');
   const worst = open.find((p) => p.result.answer === 'unclear') ?? open[0] ?? null;
   const out = { ...preview, ...(worst ? readBackData(worst.result, worst.next) : { answer: 'saved' }), ...(landed ?? {}), autosave,
-    readBack: { checks, ...(seoCheck ? { seo: seoCheck } : {}), attempts: draftResult.reads }, stored: !worst };
+    readBack: { checks, ...(seoCheck ? { seo: seoCheck.view } : {}), attempts: draftResult.reads }, stored: !worst,
+    ...(differs.length ? { differs, differsNote: 'The page is saved. At these places, which this call did not change, HighLevel stores another value than the file holds. Look at them; do not send the file again.' } : {}) };
   if (worst) {
     const done = parts.find((p) => p.result.answer === 'saved');
     const wrong = open.flatMap((p) => p.wrong);
@@ -2456,6 +2473,11 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
       seen: [wrong.length ? `Not as sent: ${wrong.join(', ')}.` : '', done ? `But ${done.what} is saved.` : ''].filter(Boolean).join(' '),
       again: done ? `Send only ${worst.what} again.` : 'You can send the same call again.' }), out);
   }
+  if (differs.length && args.publish === true) {
+    return withFailureData(fail(CODES.VERIFY_UNCLEAR, `The page draft is saved, but HighLevel stores another value than the file holds at ${differs.join(', ')}. So it was NOT published: that is not the page that was shown.`,
+      `Read first: ${readCall(rawRead(pageUrl))}. If the page is right, publish the draft in the builder. Do not send the file again.`), out);
+  }
+  let published = null;
   if (args.publish === true) {
     // The public page serves the published VERSION — content and SEO alike (corpus funnels/40-rules
     // silent-failures rule 31) — so an edit reaches visitors only when the version this autosave minted
@@ -2465,9 +2487,10 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     if (built.failure) return withFailureData(built.failure, { ...out, ...built.failure.data });
     const pub = await publishPageVersion({ gw, args, versionId: built.versionId, rows: built.rows, waits, send: safeGatewayCall });
     if (pub.failure) return withFailureData(pub.failure, { ...out, ...pub.failure.data });
-    Object.assign(out, pub.landed ?? {}, { published: { versionId: built.versionId, pageType: pub.published.pageType, verified: true } });
+    Object.assign(out, pub.landed ?? {});
+    published = { versionId: built.versionId, pageType: pub.published.pageType, verified: true };
   }
-  return ok(decoratePageResult(out, pageData));
+  return ok(pageAnswer(decoratePageResult(out, pageData), { address: await pageAddress({ gw, args, funnel, waits: readBackWaits(deps) }), published }));
 }
 
 // find_ghl_site includeRedirects: the read half of the URL-redirect screen (domains, every redirect across
@@ -3086,6 +3109,7 @@ async function setConvaiOutbound(args, deps) {
 
 // For the net under raw_request: a POST that the catalogue knows as a read stores nothing.
 export const isCataloguedRead = (method, path) => { const row = matchCatalogRow(endpoints(), method, path); return Boolean(row) && endpointKind(row) === 'read'; };
+const cataloguedPath = (method, path) => matchCatalogRow(endpoints(), method, path)?.path ?? null;
 
 export const TOOLS = [
   {
@@ -4416,7 +4440,7 @@ export const TOOLS = [
             + 'restores what the compiler does not reproduce. Credential values are "<redacted>" — restore them before a write.',
         };
         if (args.writeTo) {
-          const written = writeResultFile(args.writeTo, specResult);
+          const written = writeResultFile(args.writeTo, specResult, 'export_workflow', args);
           if (written.failure) return written.failure;
           return ok({ ...written, workflowId: args.workflowId, name: specResult.name, version: specResult.version,
             stepCount: lifted.report.steps, frozen: lifted.report.frozen.length, detached: lifted.report.detached.length, refusals: lifted.refusals.length });
@@ -4438,7 +4462,7 @@ export const TOOLS = [
         stickyNotes: asArray(notes.json, 'data', 'notes'),
       };
       if (args.writeTo) {
-        const written = writeResultFile(args.writeTo, result);
+        const written = writeResultFile(args.writeTo, result, 'export_workflow', args);
         if (written.failure) return written.failure;
         return ok({
           ...written,
@@ -4788,7 +4812,7 @@ export const TOOLS = [
             + 'both completing it and being removed from it — it is not a completion signal.',
       };
       if (args.writeTo) {
-        const written = writeResultFile(args.writeTo, result);
+        const written = writeResultFile(args.writeTo, result, 'get_workflow_logs', args);
         if (written.failure) return written.failure;
         return ok({
           ...written, logCount: Array.isArray(labelledLogs) ? labelledLogs.length : null, logsComplete: result.logsComplete, enrollmentCount: enrollments.length,
@@ -10453,6 +10477,7 @@ export const TOOLS = [
       statusIds: z.array(z.string()).optional(),
       all: z.boolean().optional(),
       previewToken: z.string().optional(),
+      skipHeldMessage: z.boolean().optional().describe('Move contacts past an email, SMS or other message that waits for the send window. It is never sent.'),
       confirm: z.boolean().default(false),
       confirmationToken: z.string().optional().describe('No longer needed (2026-11-18): confirm:true writes in one call. Accepted from older callers and ignored.'),
     }),
@@ -10495,21 +10520,30 @@ export const TOOLS = [
       const preview = fastForwardPreview(selectedRows, selector, args);
       // bl-314: on a DRAFT workflow GHL answers the requeue 200 and moves nobody (reported 2026-09-29 on a client
       // account; the read-back below is what proves it either way). Said up front, in the preview.
-      const workflowStatus = await readWorkflowStatus(gw, args.locationId, args.workflowId);
+      // bl-494, bl-742: a move past an email or SMS that waits for the send window loses the message (core/fast-forward-window.mjs).
+      const move = await checkMove({ gw, workflowId: args.workflowId, stepId: args.stepId, rows: selectedRows, flag: 'skipHeldMessage:true', ...(deps.sleep ? { sleep: deps.sleep } : {}) });
+      const { held, notKnown, refusal } = move;
+      const workflowStatus = move.workflow?.status ?? null;
+      const isSkipping = args.skipHeldMessage === true;
+      if (held.length) preview.heldMessages = { count: held.length, channel: held[0].channel };
+      if (notKnown.length) preview.messagesNotKnown = { count: notKnown.length };
+      if (refusal && move.others.length) preview.otherStatusIds = move.others;
       if (workflowStatus && workflowStatus !== 'published') {
         preview.warning = `The workflow is '${workflowStatus}', not published: GHL accepts a requeue on a draft and moves nobody. `
           + 'Publish it first if the move must happen; the result reports what actually left the step.';
       }
+      if (move.warning) preview.warning = [preview.warning, move.warning].filter(Boolean).join(' ');
       if (args.confirm !== true) {
         return withFailureData(
           fail(
             CODES.CONFIRM_REQUIRED,
-            'Fast-forward preview is ready; no write was sent.',
-            'Review data.preview, then repeat the same selector with confirm:true to move these enrollments.',
+            `Fast-forward preview is ready; no write was sent.${refusal ? ` ${refusal.detail}` : ''}`,
+            refusal && !isSkipping ? refusal.advice : 'Review data.preview, then repeat the same selector with confirm:true to move these enrollments.',
           ),
           { preview },
         );
       }
+      if (refusal && !isSkipping) return withFailureData(fail(CODES.VALIDATION_FAILED, `${refusal.detail} Nobody was moved.`, refusal.advice), inTheWay(move));
       // The roster previewToken below binds the move to the exact parked roster the preview saw (a correctness check, not a yes).
       const ffGate = outwardTokenRefusal(args, { kind: 'fast_forward', targetId: args.workflowId,
         digest: digestOf({ stepId: args.stepId, previewToken: preview.previewToken }), preview, what: 'Fast-forward' });
@@ -10554,7 +10588,7 @@ export const TOOLS = [
       const answered = refused ? { value: refused, threw: false, error: null } : requeueCall;
       if (isUncertainWrite(answered)) {
         partialProgress.write.ambiguous = true;
-        return settleUnclearMove({ ff, args, write: answered, rows: selectedRows, waits: readBackWaits(deps), partialProgress });
+        return settleUnclearMove({ ff, args, write: answered, rows: selectedRows, move, waits: readBackWaits(deps), partialProgress });
       }
       if (requeueCall.threw) {
         return withFailureData(requeueCall.failure, {
@@ -10570,6 +10604,8 @@ export const TOOLS = [
       // bl-314: `moved` used to be statusIds.length — what GHL ACCEPTED. It is now what a separate read shows has LEFT
       // the step (polled briefly: the requeue is asynchronous). An id still parked after the polls is reported as such.
       const readBack = await readBackRequeue(ff, args.workflowId, args.stepId, statusIds, deps.sleep);
+      // Not verified: the move was accepted, so each held message counts as lost.
+      const lost = lostMessages(move, (id) => !readBack.verified || readBack.moved.includes(id));
       return ok({
         moved: readBack.moved.length,
         statusIds,
@@ -10577,6 +10613,7 @@ export const TOOLS = [
         statusIdsMoved: readBack.moved,
         statusIdsStillParked: readBack.stillParked,
         verified: readBack.verified,
+        ...lost,
         ...(workflowStatus ? { workflowStatus } : {}),
         ...(preview.warning ? { warning: preview.warning } : {}),
         ...(readBack.verified && readBack.stillParked.length
@@ -10614,6 +10651,8 @@ export const TOOLS = [
       // A send-class write (core/send-class.mjs) needs this set to the ackToken its preview handed out
       // for this exact request, as well as confirm:true. Ignored on every other call.
       acknowledge: z.string().optional(),
+      // A bound server refuses a write to an object whose account nothing names (core/foreign-accounts.mjs). The refusal says what to look at first.
+      ownerUnknown: z.literal('checked').optional().describe('only after a refusal that asks for it, and for that one call: you know from elsewhere that the object is of this account'),
     }),
     capabilities: [],
     handler: async (args, deps) => guard(async () => {
@@ -10666,7 +10705,7 @@ export const TOOLS = [
         return fail(
           CODES.VALIDATION_FAILED,
           `raw_request path is non-canonical: ${nonCanonical}. Nothing was sent.`,
-          'Pass the path exactly as the request should hit it: no `.`/`..` segments (raw or %2e-encoded), no backslash, no tab/CR/LF.',
+          'Pass the path exactly as the request should hit it: no `.`/`..` segments (raw or %2e-encoded), no backslash, no tab/CR/LF, no # (write %23).',
         );
       }
 
@@ -10761,11 +10800,14 @@ export const TOOLS = [
         ...(onAi ? { base: 'https://services.leadconnectorhq.com' } : {}),
         headers: { sourceid: args.locationId },
       };
+      const hours = await rawHoursRefusal({ method, path: args.path, body, read: (path) => gw.call('GET', path, undefined, callOpts) });
+      if (hours) return hours;
+      const sent = { method, path: args.path, body, locationId: args.locationId };
       if (method === 'GET') {
         const response = await gw.call('GET', args.path, undefined, callOpts);
         return response.ok
           ? ok({ status: response.status, json: response.json })
-          : fromHttp(response.status, response.json);
+          : rawRefusal(response, sent).failure;
       }
 
       const partialProgress = {
@@ -10787,12 +10829,14 @@ export const TOOLS = [
         }, { ambiguous: true });
       }
       if (!writeCall.value.ok) {
+        const { failure, advice } = rawRefusal(writeCall.value, sent);
         return rawWriteFailure(
-          fromHttp(writeCall.value.status, writeCall.value.json),
+          failure,
           {
             partialProgress,
             note: 'The raw write reached the upstream service but was not accepted.',
           },
+          { advice },
         );
       }
       partialProgress.write.acknowledged = true;
@@ -12409,7 +12453,7 @@ export const TOOLS = [
   {
     name: 'push_snapshot',
     description: `${describe('push_snapshot', 'Load a snapshot into sub-accounts — risk: destructive')}. `
-      + 'Preview by default; confirm:true writes. THE MOST DANGEROUS CALL HERE — it writes into OTHER '
+      + 'Preview by default; confirm:true writes. THE MOST DANGEROUS CALL HERE: it writes into OTHER '
       + 'sub-accounts, and the response is only "queued", so nothing can be read back to confirm it. '
       + 'Every target must be a location this registration is bound to (preview too), and is then resolved against the '
       + 'agency\'s own sub-account list: any other id is refused with nothing sent, and the preview names each target (id + location name). '
@@ -12420,8 +12464,8 @@ export const TOOLS = [
       + 'carries every workflow id in the snapshot, so a tool that mirrors the UI ships workflows '
       + 'nobody chose. This one loads exactly what you name. '
       + '🔴 LOADED WORKFLOWS ARRIVE PUBLISHED when the source workflow is published — that is how 26 '
-      + 'went live on an account taking ~230 enrollments a week. This refuses to load published '
-      + 'workflows unless allowPublishedWorkflows:true, and either way hands back the stand-down plan. '
+      + 'went live on an account taking ~230 enrollments a week. This refuses published '
+      + 'ones, and ones nobody can look at, unless allowPublishedWorkflows:true; it returns the stand-down plan. '
       + 'Conflicts NEVER cover assets the operator built by hand: a conflict means "this snapshot '
       + 'was pushed here before" (settled 2026-09-09), so an empty result is not clearance. '
       + 'Duplicate anything customised on the target BEFORE loading — that is the only protection. '
@@ -12529,18 +12573,22 @@ export const TOOLS = [
         const row = (Array.isArray(rows) ? rows : []).find((x) => (x?._id ?? x?.id) === args.snapshotId);
         sourceLoc = row?.locationId ?? man.json?.locationId ?? man.json?.data?.locationId ?? null;
       }
-      let sourceReadable = false;
-      if (wanted.length && sourceLoc) {
+      // A snapshot of a template account: a bound server does not ask an account outside its limit. blind: why nobody could look, or null.
+      const mayAsk = !deps.state?.allowedLocations || deps.state.allowedLocations.has(sourceLoc);
+      let blind = !wanted.length ? null : !sourceLoc ? 'the list of snapshots names no account that this one was made from' : !mayAsk ? 'the snapshot was made from an account that this server is not bound to' : null;
+      if (wanted.length && !blind) {
+        const answers = new Set();
         for (const id of wanted) {
           const r = await getWorkflow(gw, sourceLoc, id);
-          if (r.ok) sourceReadable = true;
+          answers.add(r.ok || r.status === 404 ? 'read' : r.status);
           workflows.push({ workflowId: id, status: r.ok ? (r.json?.status ?? null) : null, name: r.ok ? (r.json?.name ?? null) : null });
         }
+        if (!answers.has('read')) blind = `the account that the snapshot was made from answered HTTP ${[...answers].join(', ')}`;
       }
       const published = workflows.filter((w) => w.status === 'published');
       // A folder id sits in `workflow` too and never reads as a workflow, so "unknown" here is not
       // the same as "not published" and is reported separately rather than folded into either.
-      const undetermined = wanted.length && (!sourceLoc || !sourceReadable)
+      const undetermined = blind
         ? wanted
         : workflows.filter((w) => w.status === null).map((w) => w.workflowId);
 
@@ -12557,6 +12605,13 @@ export const TOOLS = [
             `${published.length} of ${wanted.length} selected workflows are PUBLISHED on the source and will arrive live on every target.`,
             'Stand them down on the SOURCE first, or pass allowPublishedWorkflows:true and use the returned standDown plan immediately after the load.'),
           { publishedOnSource: published, targets: args.targetLocationIds, targetsNamed: targets.resolved, standDown });
+      }
+      if (blind && args.allowPublishedWorkflows !== true) {
+        return withFailureData(
+          fail(CODES.VALIDATION_FAILED,
+            `Nobody could read whether the ${wanted.length} selected workflow${wanted.length === 1 ? ' is' : 's are'} published: ${blind}. A published one arrives live on every target.`,
+            'Nothing was sent. Look at these workflows in the source account (get_snapshot_contents gives their names), or pass allowPublishedWorkflows:true and use the returned standDown plan immediately after the load.'),
+          { undeterminedWorkflows: wanted, targets: args.targetLocationIds, targetsNamed: targets.resolved, standDown });
       }
 
       const body = buildPushBody(args.targetLocationIds, args.assets, { overwriteConflicts: args.overwriteConflicts });
@@ -12577,7 +12632,7 @@ export const TOOLS = [
       warnings: [
         'The push answers "queued". Nothing here can be read back to confirm what it wrote.',
         'Conflicts only cover what THIS snapshot loaded here before — never assets built by hand on the target. An empty result is not clearance.',
-        ...(undetermined.length ? [`${undetermined.length} selected workflow id(s) could not be read on the source, so their published state is UNKNOWN — a folder id looks like this too.`] : []),
+        ...(undetermined.length ? [`${undetermined.length} selected workflow id(s) could not be read on the source, so their published state is UNKNOWN — ${blind ? `${blind}. Published ones arrive live.` : 'a folder id looks like this too.'}`] : []),
       ],
     };
       const pushGate = outwardTokenRefusal(args, { kind: 'snapshot_push', targetId: args.snapshotId, digest: digestOf(body),
@@ -12600,9 +12655,11 @@ export const TOOLS = [
         queued: true,
         verified: false,
         response: r.json ?? null,
+        undeterminedWorkflows: undetermined.length ? undetermined : undefined,
         standDown: wanted.length ? standDown : undefined,
         note: 'QUEUED, NOT APPLIED. The response says nothing about what was written. Check each target before assuming the load landed'
-            + (wanted.length ? ', and stand down the loaded workflows now — see standDown.' : '.'),
+            + (wanted.length ? ', and stand down the loaded workflows now — see standDown.' : '.')
+            + (undetermined.length ? ` The published state of ${undetermined.length} workflow${undetermined.length === 1 ? ' is' : 's is'} UNKNOWN: a published one arrives live.` : ''),
       });
     }, args),
   },
@@ -13766,20 +13823,20 @@ export const TOOLS = [
     name: 'build_funnel_page',
     description: `${describe('build_funnel_page', 'Compose, validate and write a funnel page from elements; optionally publish it. A full build keeps the page\'s existing header/footer code, custom CSS, fonts and background, refuses if stored popups are not sent, and edit mode changes them')}. `
       + 'Preview by default; confirm:true autosaves the DRAFT; publish:true publishes. COMPOSE (sections, '
-      + 'popups?, typography?): writes nodes AND the compiled stylesheet. '
+      + 'popups?, typography?, seo?): writes nodes AND the compiled stylesheet. '
       + 'Node styles compile as the builder does; kinds only the builder can style are listed under builderStyling. Refuses what autosave accepts with 201 and then breaks: a '
       + 'meta outside the 72 kinds, a missing declared extra prop (500s the page), an element-spec key the kind does '
       + 'not take (text → html), an empty popup, an openPopup naming no popup, a video with no '
-      + 'source, a store-pdp-v2-* block off a product-detail step or outside a pdp:true section. EDIT (edits + stepName): ops set (merge extra/styles into a node by id), append-section, insert, move, clone, '
+      + 'source, a store-pdp-v2-* block off a product-detail step or outside a pdp:true section. EDIT (edits + stepName): ops set (merge extra/styles into a node by id), replace-text (one exact text, without the rest), append-section, insert, move, clone, '
       + 'remove-node, page (trackingCode, customCss, background, typography), append-popup, set-popup, remove-popup, order-popups; seo writes the page '
-      + 'record AND the version. Target checked first; every op verified '
-      + 'by value on a separate read. 🔴 Visitors see only the PUBLISHED version: pass publish:true for content and '
+      + 'record AND the version. Every op verified '
+      + 'on a separate read. Large page: contentPath, a file. 🔴 Visitors see only the PUBLISHED version: pass publish:true for content and '
       + 'SEO. 🔴 After someone edits the page in the builder, re-read its buttons: the first builder save adds an '
       + 'empty popup and can rewrite an empty action to openPopup. A form, survey or calendar with no on-submit action is '
-      + 'flagged under submitAction: submissions store, but the visitor sees no success state. Fonts: typography {headlineFont, contentFont} + an '
+      + 'flagged under submitAction: the visitor sees no success state. Fonts: typography {headlineFont, contentFont} + an '
       + 'element\'s font \'headline\'|\'content\'; families are written as var(--name) so a builder save keeps loading '
-      + 'them. Not offered (the builder does it): schema markup, button theme presets, brand-palette colours, column '
-      + 'layout knobs, saved and global sections, font upload. Keys per kind, animations, popups, fonts, traps: '
+      + 'them. Not offered: schema markup, button theme presets, brand-palette colours, column '
+      + 'layout, saved sections, font upload. Keys per kind, animations, popups, fonts, traps: '
       + 'ghl-funnels-pages → references/build-funnel-page.md.',
     inputSchema: schema({
       locationId: z.string(),
@@ -13790,7 +13847,7 @@ export const TOOLS = [
       popups: z.array(z.record(z.any())).optional(),
       typography: z.object({ headlineFont: z.union([z.string().min(1), z.object({ customFontId: z.string().min(1) })]).optional(), contentFont: z.union([z.string().min(1), z.object({ customFontId: z.string().min(1) })]).optional(), textColor: z.string().min(1).optional(), linkColor: z.string().min(1).optional() }).optional(),
       edits: z.array(z.object({
-        op: z.enum(['set', 'append-section', 'insert', 'move', 'clone', 'append-popup', 'set-popup', 'remove-popup', 'order-popups', 'remove-node', 'page']),
+        op: z.enum(['set', 'append-section', 'insert', 'move', 'clone', 'append-popup', 'set-popup', 'remove-popup', 'order-popups', 'remove-node', 'replace-text', 'page']),
         element: z.record(z.any()).optional().describe('insert: the new element, the same shape as an element of a column'),
         parentId: z.string().optional().describe('insert: the column to insert into; move: the column of the same section to move an element into'),
         after: z.string().optional().describe('a position: put it right after this sibling (insert / move: an element, row or column; append-section: a section id)'),
@@ -13803,12 +13860,14 @@ export const TOOLS = [
         closeOnOutsideClick: z.boolean().optional().describe('set-popup: close on clicking outside'),
         showOn: z.union([z.enum(['exit', 'none']), z.object({ delay: z.number().min(0) })]).optional().describe("set-popup: 'exit' | 'none' | {delay: seconds}"),
         nodeId: z.string().optional(),
+        oldText: z.string().optional().describe('replace-text: the exact stored text, tags included, that stands ONCE on the page (or in nodeId)'),
+        newText: z.string().optional().describe('replace-text: what stands there instead'),
         title: z.string().optional().describe("set: the element's name (Settings → Element name; shown in Layers)"),
         dynamicText: z.record(z.any()).optional().describe("set (paragraph, heading, sub-heading): {paramName: {default?, transform?: none|upper|lower|title|sentence|capitalize, normalize?}} — turns the {{query_param.paramName}} placeholders in the text into the builder's 'dynamic text from URL' pills"),
         extra: z.record(z.any()).optional(),
         styles: z.record(z.any()).optional(),
-        entranceAnimation: z.object({ name: z.enum(ENTRANCE_ANIMATIONS), duration: z.number().positive().optional(), delay: z.number().min(0).optional(), scale: z.number().positive().optional(), easing: z.enum(['linear', 'ease-in', 'ease-out', 'ease-in-out']).optional(), disableOnMobile: z.boolean().optional() }).optional(),
-        hoverAnimation: z.object({ name: z.enum(HOVER_ANIMATIONS) }).passthrough().optional(),
+        entranceAnimation: z.object({ name: z.enum(ENTRANCE_ANIMATIONS), duration: z.number().positive().optional(), delay: z.number().min(0).optional(), scale: z.number().positive().optional(), easing: z.enum(['linear', 'ease-in', 'ease-out', 'ease-in-out']).optional(), disableOnMobile: z.boolean().optional() }).nullable().optional().describe('set: null takes the animation away'),
+        hoverAnimation: z.object({ name: z.enum(HOVER_ANIMATIONS) }).passthrough().nullable().optional(),
         openPopup: z.string().optional(),
         font: z.enum(['headline', 'content']).optional(),
         typography: z.object({ headlineFont: z.union([z.string().min(1), z.object({ customFontId: z.string().min(1) })]).optional(), contentFont: z.union([z.string().min(1), z.object({ customFontId: z.string().min(1) })]).optional(), textColor: z.string().min(1).optional(), linkColor: z.string().min(1).optional() }).optional(),
@@ -13838,6 +13897,7 @@ export const TOOLS = [
         customMeta: z.array(z.any()).optional(), canonicalMeta: z.array(z.any()).optional(),
       }).optional(),
       stepName: z.string().optional(),
+      contentPath: z.string().optional().describe('Instead of content in the call: the absolute path of a JSON file with {sections, popups, edits, …}, or the whole page that get_funnel view page wrote (needs stepName)'),
       pageStyles: z.string().optional(),
       fonts: z.array(z.string()).optional(),
       colors: z.array(z.record(z.any())).optional(),
@@ -13858,7 +13918,11 @@ export const TOOLS = [
       { method: 'GET', path: '/funnels/custom-fonts' },
       { method: 'GET', path: '/countdown-timer/fetch/{locationId}/{id}' },
     ],
-    handler: async (args, deps) => guard(async () => {
+    handler: async (given, deps) => { let content = {}; let args = given; return answerFromFile(await guard(async () => {
+      if (args.contentPath !== undefined) content = withContentFile(args, deps);
+      if (content.failure) return content.failure;
+      if (content.args) args = content.args;
+      const isEdit = Boolean(args.edits || (args.seo && !args.sections));
       const unused = args.edits || args.seo ? editArgsRefusal(args) : null;
       if (unused) return fail(CODES.VALIDATION_FAILED, unused.detail, unused.remediation);
       resetIds();
@@ -13985,7 +14049,15 @@ export const TOOLS = [
         return { leaf, css: nodeLayerCss(leaf) + kindLayerCss(leaf, paletteRef.colors) + css };
       };
       // One composer for both modes: a section spec → a section node tree with its compiled stylesheet.
+      // Global sections come from another page of the funnel: read before anything is composed.
+      let globals;
+      try { globals = await globalSectionsFor([...(args.sections ?? []), ...(args.edits ?? []).filter((e) => e.op === 'append-section').map((e) => e.section)], { gw: deps.makeGw({ loc: args.locationId, state: deps.state }), args }); }
+      catch (e) { if (!e.remediation) throw e; return fail(CODES.VALIDATION_FAILED, e.message, e.remediation); }
+      const taken = (args.sections ?? []).filter(isReference).map((spec) => spec.globalSection.id);
+      let letters;
+      try { letters = lettersBeside(isEdit ? [] : globals.sections); } catch (e) { if (!e.remediation) throw e; return fail(CODES.VALIDATION_FAILED, e.message, e.remediation); }
       const composeSection = (spec, si, saltBase = 'S') => {
+        if (isReference(spec)) return globals.take(spec);
         const unknown = Object.keys(spec ?? {}).filter((k) => !SECTION_SPEC_KEYS.includes(k));
         if (unknown.length) throw Object.assign(new Error(`section: unknown key(s) ${unknown.map((k) => `\`${k}\``).join(', ')} — a section takes ${SECTION_SPEC_KEYS.join(', ')}`), { remediation: 'Nothing was written. Element keys go on the elements inside columns[].elements.' });
         let secCls;
@@ -14028,28 +14100,36 @@ export const TOOLS = [
         if (secCls) built.general.sectionStyles += entranceCss(built.id, built.metaData.class);
         return built;
       };
-      if (args.edits || args.seo) {
+      if (isEdit) {
         // bl-946 (security review, edit-mode bypass): a publish through edits or seo takes the same token as a compose publish, before
         // any write. The digest covers the requested edits and seo (not the stored page, which the edit reads itself).
-        if (args.publish === true) {
+        // For content from a file the token is that of the file (withContentFile), and the preview is made where the page is read: it shows
+        // what the file changes.
+        if (args.publish === true && content.raw === undefined) {
           const editGate = outwardTokenRefusal(args, { kind: 'funnel_page_publish', targetId: args.pageId,
             digest: digestOf({ edits: args.edits ?? null, seo: args.seo ?? null, pageId: args.pageId }),
             preview: { mode: 'edit', pageId: args.pageId, publish: true, edits: args.edits ?? null, seo: args.seo ?? null }, what: 'Funnel page publish' });
           if (editGate) return editGate;
         }
-        return editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef });
+        return editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef, globals });
       }
       if (!args.sections) return fail(CODES.VALIDATION_FAILED, 'pass `sections` (compose a whole page) or `edits` + `stepName` (change an existing page in place)', 'See the tool description for both shapes.');
-      let pageData;
+      if (args.stepName !== undefined) {
+        const { res, funnel } = await readFunnel(deps.makeGw({ loc: args.locationId, state: deps.state }), args.locationId, args.funnelId);
+        if (!res.ok) return fromHttp(res.status, res.json);
+        const target = checkPageTarget(funnel, args);
+        if (!target.ok) return fail(CODES.VALIDATION_FAILED, `target check refused: ${target.reason}`, 'Nothing was written. Read the funnel with get_funnel (view summary) and pass the stepId, its exact name and one of its pages.');
+      }
+      let pageData; let own;
       try {
         // Popups first, so buttons in the sections can name them.
         const popups = (args.popups ?? []).map((spec, pi) => {
           if (popupIds.has(spec?.name)) throw new Error(`two popups are named "${spec.name}"; openPopup names a popup by its name`);
-          const built = makePopup(spec, pi, composeLeaf);
+          const built = makePopup(spec, pi, composeLeaf, letters.forPopups);
           popupIds.set(built.name, built.entry.id);
           return built;
         });
-        const sections = args.sections.map((spec, si) => composeSection(spec, si));
+        const sections = args.sections.map((spec, si) => composeSection(spec, si, letters.forSections));
         // Page typography: the builder's setting shape + its :root variables; the families load like any other.
         const typo = {};
         for (const [which, family] of Object.entries(fonts.typography)) {
@@ -14065,11 +14145,12 @@ export const TOOLS = [
         applyTypography(pageData, typo, fonts.reg);
         if (args.typography?.textColor !== undefined || args.typography?.linkColor !== undefined) setPageColors(pageData, args.typography);
         applyPalette(pageData);
-        const refs = popupRefProblems(pageData);
+        own = withoutGlobals(pageData);
+        const refs = popupRefProblems(own);
         if (refs.length) throw Object.assign(new Error(refs.join('; ')), { remediation: 'A button whose action is openPopup must name a popup on this page — use `openPopup: "<popup name>"` on the element.' });
         const refused = refusedKindProblems(pageData);
         if (refused.length) throw Object.assign(new Error(refused.map((r) => r.message).join('; ')), { remediation: refused[0].remediation });
-        const vids = videoSourceProblems(pageData);
+        const vids = videoSourceProblems(own);
         if (vids.length) throw Object.assign(new Error(vids.join('; ')), { remediation: 'Give each video a source: extra.videoProperties = {value: {url: "<YouTube | Vimeo | Wistia | .mp4 URL>"}} (the type is read off the URL), or {value: {type: "selfHosted", selfHostedVideo: {id, name, url}}} for a Media Storage file.' });
       } catch (e) {
         // A thrown composer error may carry its own remediation; the default below is only right for
@@ -14099,7 +14180,7 @@ export const TOOLS = [
         if (!sp.res.ok) return fail(CODES.VALIDATION_FAILED, `the step products of step ${args.stepId} could not be read, so the order form cannot be proven to have a product; nothing was written`, 'Retry. Nothing was written.');
         if (sp.rows.length === 0) return fail(CODES.VALIDATION_FAILED, `step ${args.stepId} has no step product, so an order form on it would have nothing to sell; nothing was written`, 'Add a product to the step first: edit_funnel op add-step-product (a TEST zero-amount price for tests), then build again.');
       }
-      const problems = auditPageData(pageData, { stepType, ...stepCtx });
+      const problems = auditPageData(own, { stepType, ...stepCtx });
       if (problems.length) {
         return withFailureData(
           fail(CODES.VALIDATION_FAILED, `The composed page would save with 201 and then fail: ${problems.length} problem(s).`,
@@ -14116,15 +14197,24 @@ export const TOOLS = [
         compiledCssBytes: cssBytes,
         kinds: [...new Set(pageData.sections.flatMap((s) => s.elements.filter((e) => e.type === 'element').map((e) => e.meta)))],
         audit: 'clean',
-        ...(builderStylingWarning(pageData) ? { builderStyling: builderStylingWarning(pageData) } : {}),
-        ...(kindCssUnverifiedWarning(pageData) ? { kindCssUnverified: kindCssUnverifiedWarning(pageData) } : {}),
-        ...(pdpStylingWarning(pageData) ? { pdpStyling: pdpStylingWarning(pageData) } : {}),
+        ...(builderStylingWarning(own) ? { builderStyling: builderStylingWarning(own) } : {}),
+        ...(kindCssUnverifiedWarning(own) ? { kindCssUnverified: kindCssUnverifiedWarning(own) } : {}),
+        ...(pdpStylingWarning(own) ? { pdpStyling: pdpStylingWarning(own) } : {}),
         ...(billingCheckouts(pageData).length ? { billingAddress: { checkouts: billingCheckouts(pageData), note: BILLING_ON_SAVE_NOTE } } : {}),
         ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}),
         note: args.publish === true
-          ? 'This writes a draft AND PUBLISHES it — the page becomes visible to the public at its mapped path. It does not map a path that does not already exist.'
+          ? 'This writes a draft AND PUBLISHES it: the public sees it at its mapped path, if that address is open (a new page is hidden until edit_funnel op publish-page). It does not map a path that does not already exist.'
           : 'This writes a DRAFT. It does not publish, and it does not map a public path.',
         willPublish: args.publish === true,
+        ...(args.seo ? { seo: args.seo } : {}),
+        ...(taken.length ? { globalSections: taken } : {}),
+      };
+      // What the stored page keeps stands first; then the borrowed sections add their colours and fonts where the page has none.
+      const complete = (data, stored) => {
+        const keep = keepStoredPageFields(data, stored, { popupsGiven: args.popups !== undefined, givenTypography: args.typography ?? {} });
+        const replaced = stored?.sections?.length ?? 0; const notes = globals.lend(data);
+        return { keep, view: { ...(replaced ? { replacesSections: replaced } : {}), ...(notes.length ? { globalSectionNotes: notes } : {}) },
+          ...(replaced ? { warning: `The page has ${replaced} section${replaced > 1 ? 's' : ''} now, and this call replaces all of them. To change only a part, use \`edits\`.` } : {}) };
       };
       if (args.confirm !== true) {
         // fn-7b: the preview reads the stored page (a GET, nothing written) and shows what the write would keep, the popup
@@ -14133,26 +14223,27 @@ export const TOOLS = [
           const pr = await deps.makeGw({ loc: args.locationId, state: deps.state }).call('GET', `/funnels/builder/page/data?pageId=${encodeURIComponent(args.pageId)}`);
           if (pr.ok || pr.status === 404) {
             const stored = pr.ok ? pr.json : null;
-            const k = keepStoredPageFields(structuredClone(pageData), stored, { popupsGiven: args.popups !== undefined, givenTypography: args.typography ?? {} });
-            Object.assign(preview, {
+            const { keep: k, view, warning } = complete(structuredClone(pageData), stored);
+            Object.assign(preview, view, warning ? { note: `${warning} ${preview.note}` } : {}, {
               kept: k.kept,
               ...(k.kept.length ? { keptNote: keptNoteOf(k.kept) } : {}),
               ...(k.refused ? { wouldRefuse: k.refused } : {}),
               previewToken: storedFingerprint(stored),
             });
           }
+          else Object.assign(preview, complete(structuredClone(pageData), null).view);
         } catch { /* the preview still shows the composed page; the write reads the stored page itself */ }
         return withFailureData(
           fail(CODES.CONFIRM_REQUIRED, 'Funnel page compose preview is ready; no write was sent.',
             'Repeat with confirm:true to autosave the draft.'),
           // The compose preview names what a builder save would undo in this page (w7-2, bl-517), before any write.
-          decoratePageResult({ preview }, pageData, { customCss: args.pageStyles }),
+          decoratePageResult({ preview }, own, { customCss: args.pageStyles }),
         );
       }
 
       // bl-946 (DECISIONS 2026-11-09): a publish makes the page public. The token attests to this composed page (a digest of it).
       if (args.publish === true) {
-        const pageGate = outwardTokenRefusal(args, { kind: 'funnel_page_publish', targetId: args.pageId, digest: digestOf(pageData),
+        const pageGate = outwardTokenRefusal(args, { kind: 'funnel_page_publish', targetId: args.pageId, digest: digestOf(args.seo ? { pageData, seo: args.seo } : pageData),
           preview, what: 'Funnel page publish' });
         if (pageGate) return pageGate;
       }
@@ -14182,7 +14273,8 @@ export const TOOLS = [
           'the stored page changed after this preview (its header or footer code, custom CSS, fonts, background, typography, palette or popups); nothing was written',
           'Preview again on the current page, then confirm with the new previewToken.'), { previewToken: freshToken });
       }
-      const keep = keepStoredPageFields(pageData, storedRes.ok ? storedRes.json : null, { popupsGiven: args.popups !== undefined, givenTypography: args.typography ?? {} });
+      const { keep, view: completed } = complete(pageData, storedRes.ok ? storedRes.json : null);
+      Object.assign(preview, completed);
       if (keep.refused) {
         return withFailureData(
           fail(CODES.VALIDATION_FAILED, `this full build would remove ${keep.refused[0].storedCount} popup(s) stored on the page (${keep.refused[0].names.join(', ')}) and no popups were sent; nothing was written`,
@@ -14190,21 +14282,31 @@ export const TOOLS = [
           { droppedContent: keep.refused },
         );
       }
+      if (args.seo && !recMeta?.ok) return fail(CODES.ENGINE_ABORT, 'the page record, which holds the SEO values, could not be read, so nothing was written', 'Try again.');
+      const seo = args.seo ? seoWriteOf({ gw, args, record: recMeta.json }) : null;
+      if (seo?.failure) return seo.failure;
       const waits = readBackWaits(deps);
       const pageDataPath = `/funnels/builder/page/data?pageId=${encodeURIComponent(args.pageId)}`;
       const nextPageRead = { tool: 'raw_request', args: { locationId: args.locationId, method: 'GET', path: pageDataPath } };
       const earlier = args.publish === true ? await versionsBefore({ gw, args }) : null;
+      // The page record first, then the draft with the same values: the order of the builder, as in edit mode.
+      const seoSent = seo ? await seo.send({ call: safeGatewayCall, waits }) : {};
+      if (seoSent.failure) return seoSent.failure;
       const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
-        { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...(recMeta?.ok ? { meta: seoMeta(recMeta.json?.meta ?? {}, {}) } : {}) }));
+        { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...(recMeta?.ok ? { meta: seo?.meta ?? seoMeta(recMeta.json?.meta ?? {}, {}) } : {}) }));
       const storedPage = { read: () => gw.call('GET', pageDataPath), pageData, before: (storedRes.ok && storedRes.json) || {} };
       // What HighLevel answered to a write that a read then showed as saved.
-      let landed = null;
+      let landed = seoSent.landed ?? null;
       if (saveCall.threw || !saveCall.value.ok) {
         const options = pageReadBack({ ...storedPage });
         const judged = await afterUncertainWrite({ write: saveCall, readBack: { ...options, ...waits() } });
-        if (judged.answer === null) return saveCall.threw ? saveCall.failure : fromHttp(saveCall.value.status, saveCall.value.json);
+        if (judged.answer === null) {
+          const refused = saveCall.threw ? saveCall.failure : fromHttp(saveCall.value.status, saveCall.value.json);
+          return seo ? withFailureData(refused, { note: await seo.standing(waits) }) : refused;
+        }
         if (judged.answer !== 'saved') {
-          return withFailureData(readBackFailure(judged, { what: 'the page draft', next: nextPageRead, seen: () => `${options.seen()}${args.publish === true ? ' Nothing was published.' : ''}`.trim() }),
+          const seoNote = seo ? await seo.standing(waits) : '';
+          return withFailureData(readBackFailure(judged, { what: 'the page draft', next: nextPageRead, seen: () => `${options.seen()}${args.publish === true ? ' Nothing was published.' : ''} ${seoNote}`.trim() }),
             { pageId: args.pageId, ...readBackData(judged, nextPageRead) });
         }
         landed = { writeAnswer: judged.writeAnswer, writeNote: judged.writeNote };
@@ -14219,8 +14321,10 @@ export const TOOLS = [
       const readPage = pageReadBack({ ...storedPage, accepted: true });
       const settledRead = await readBack({ ...waits(), ...readPage });
       const stored = settledRead.answer === 'saved';
+      const seoCheck = seo && stored ? await seo.check(waits) : null;
       const storedIds = (settledRead.value?.sections ?? []).map((s) => s.id);
       const missing = missingSections(pageData, settledRead.value);
+      const seoStands = seo && !stored ? ` ${await seo.standing(waits)}` : '';
       const notStored = () => (missing.length ? `${missing.length} of ${wantIds.length} section(s) do not read back.` : 'The page still reads as it was before.');
 
       // THE PUBLISH STATE IS REPORTED ON EVERY RUN, published or not — because the trap here is
@@ -14244,22 +14348,35 @@ export const TOOLS = [
       // `rows[rows.length - 1]` is very often the version that is ALREADY live — publish that and
       // three publishes in a row change nothing, which reads exactly like "the write did not land".
       // So the version to publish is not taken by its place: it is the one that THIS save made (builtVersion).
-      const built = args.publish === true && stored ? await builtVersion({ gw, args, saved: saveCall.value?.json, earlier, waits }) : null;
+      const built = args.publish === true && stored && (!seoCheck || (seoCheck.result.answer === 'saved' && !seoCheck.failure)) ? await builtVersion({ gw, args, saved: saveCall.value?.json, earlier, waits }) : null;
       let versions = built?.rows ?? [];
       if (!built) {
         const vres = await gw.call('GET', `/funnels/builder/get-versions?pageId=${encodeURIComponent(args.pageId)}`);
         if (Array.isArray(vres.json)) versions = vres.json;
       }
-      // fn-4 (2026-11-08): one function (core/page-publish-state.mjs). Recomputed after a verified publish, below.
-      let publishState = publishStateOf(versions);
+      // fn-4 (2026-11-08): one function (core/page-publish-state.mjs). Each exit reads the address once, after its last write.
+      let address = null;
+      const stateNow = async (rows, more) => {
+        address = await pageAddress({ gw, args, waits: readBackWaits(deps) });
+        return { publishState: publishStateOf(rows, { ...more, address }), ...(address.hidden === false ? {} : { publicState: { note: address.note, hidden: address.hidden } }) };
+      };
+
+      if (seoCheck && (seoCheck.failure || seoCheck.result.answer !== 'saved')) {
+        const wrong = seoCheck.wrong.length ? `Not as sent: ${seoCheck.wrong.join(', ')}. ` : '';
+        return withFailureData(
+          seoCheck.failure ?? readBackFailure(seoCheck.result, { what: 'the SEO values', next: seo.next, again: 'Send only `seo` with stepName again.',
+            seen: `${wrong}But the page draft is saved.${args.publish === true ? ' It was NOT published.' : ''}` }),
+          { pageId: args.pageId, ...preview, readBack: { sections: storedIds.length, missingSections: missing, seo: seoCheck.view }, ...(await stateNow(versions)), ...readBackData(seoCheck.result, seo.next) },
+        );
+      }
 
       let published = null;
-      let address = null;
+      let state = null;
       if (args.publish === true) {
         if (!stored) {
           return withFailureData(
-            readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `${notStored()} So it was NOT published (a publish pins the public page to this version).` }),
-            { readBack: { sections: storedIds.length, missingSections: missing }, publishState, ...readBackData(settledRead, nextPageRead) },
+            readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `${notStored()} So it was NOT published (a publish pins the public page to this version).${seoStands}` }),
+            { readBack: { sections: storedIds.length, missingSections: missing }, ...(await stateNow(versions)), ...readBackData(settledRead, nextPageRead) },
           );
         }
         // userId is REQUIRED by publish-version and its absence 422s. A blank one is the shape a
@@ -14269,32 +14386,31 @@ export const TOOLS = [
             fail(CODES.VALIDATION_FAILED,
               'this credential carries no user id, and publish-version requires one',
               'Re-capture the token (uxie-ghl-factory:internal-connect), or omit publish and publish from the builder.'),
-            { publishState },
+            await stateNow(versions),
           );
         }
-        if (built.failure) return withFailureData(built.failure, { publishState, versionsSeen: versions.length, ...built.failure.data });
+        if (built.failure) return withFailureData(built.failure, { ...(await stateNow(versions)), versionsSeen: versions.length, ...built.failure.data });
         const pub = await publishPageVersion({ gw, args, versionId: built.versionId, rows: versions, waits, send: safeGatewayCall });
-        if (pub.failure) return withFailureData(pub.failure, { publishState, ...pub.failure.data });
+        if (pub.failure) return withFailureData(pub.failure, { ...(await stateNow(versions)), ...pub.failure.data });
         published = pub.published;
         landed = pub.landed ?? landed;
         // fn-4 (QA, fn-3r): the state the result reports is the one AFTER this publish, read back on its own request.
-        publishState = publishStateOf(pub.rows, { justPublished: built.versionId });
-        // The content is published now. That does not open an address that is hidden (edit_funnel hides a new page).
-        const rows = await funnelState(gw, args.locationId, args.funnelId).then((s) => s.rows, () => null);
-        const hidden = rows && hiddenPageNote({ rows, account: args.locationId, funnelId: args.funnelId, pageId: args.pageId, stepId: args.stepId });
-        address = hidden ? { hidden: true, note: hidden } : rows ? null : { hidden: null, note: `It is not known if people can open the page: its addresses could not be read. Read ${readCall({ tool: 'get_funnel', args: { locationId: args.locationId, funnelId: args.funnelId, view: 'lookups' } })}.` };
-      }
+        state = await stateNow(pub.rows, { justPublished: built.versionId });
+      } else state = await stateNow(versions);
+      const { publishState } = state;
 
       let render = null;
       if (args.verifyUrl) {
         const markers = pageData.sections.flatMap((s) => s.elements.filter((e) => e.type === 'element').map((e) => `c${e.id}`));
         const codes = [];
+        const nobodyCan = address.hidden === true;
         let found = false;
         for (let i = 0; i < 6 && !found; i++) {
           try {
             const res = await fetch(`${args.verifyUrl}${args.verifyUrl.includes('?') ? '&' : '?'}x=${Math.random()}`);
             codes.push(res.status);
             if (res.status === 200) { const html = await res.text(); found = markers.every((m) => html.includes(m)); }
+            else if (nobodyCan) break;
           } catch (e) { codes.push(String(e.message ?? e)); }
           if (!found) await new Promise((r) => setTimeout(r, 2000));
         }
@@ -14303,10 +14419,11 @@ export const TOOLS = [
         // miss be read as evidence about the draft just written.
         const pinnedAndUnpublished = publishState.pinned && args.publish !== true;
         render = { codes, allNodesPresent: found,
-          measures: pinnedAndUnpublished ? 'the PUBLISHED version, not this write' : 'this write',
-          note: pinnedAndUnpublished
+          measures: nobodyCan && !found ? 'nothing: nobody can open the page yet' : pinnedAndUnpublished ? 'the PUBLISHED version, not this write' : 'this write',
+          note: nobodyCan && !found ? 'Nobody can open the page yet, so this URL cannot show it: publicState names the call that opens it.'
+            : pinnedAndUnpublished
             ? 'This page is pinned to a published version, so the public URL cannot show the draft this call wrote — whatever this fetch found, it is not evidence about your write. Re-run with publish:true, or publish from the builder.'
-            : found ? 'every node id appears in the rendered HTML'
+            : found ? `every node id appears in the rendered HTML${nobodyCan ? '; visitors cannot open the page yet (see publicState)' : ''}`
               : 'the render did not show every node — a 200 alone is not proof; the first request after a save can serve the previous compile' };
       }
 
@@ -14315,26 +14432,24 @@ export const TOOLS = [
         autosave: saveCall.value?.status ?? 'no answer',
         ...(landed ? { answer: 'saved', ...landed } : {}),
         ...preview,
-        readBack: { sections: storedIds.length, missingSections: missing, attempts: settledRead.reads },
+        readBack: { sections: storedIds.length, missingSections: missing, ...(seoCheck ? { seo: seoCheck.view } : {}), attempts: settledRead.reads },
         stored,
         // fn-7: what this full build kept from the stored page (only fields with content), and the popups it replaced.
         kept: keep.kept,
         ...(keep.kept.length ? { keptNote: keptNoteOf(keep.kept) } : {}),
         ...(keep.replaced.length ? { replacedPopups: keep.replaced } : {}),
-        publishState,
-        ...(published ? { published } : {}),
-        ...(address ? { publicState: address } : {}),
+        ...state,
         ...(render ? { render } : {}),
         ...(publishState.pinned && args.publish !== true
           ? { warning: `This page is pinned to a published version with ${publishState.draftsSincePublish} draft(s) stacked behind it. This write is NOT visible at the public URL until the page is published again.` }
           : {}),
-      }, pageData, { customCss: args.pageStyles });
+      }, own, { customCss: args.pageStyles });
       if (!stored) {
-        return withFailureData(readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `HighLevel accepted the save, but: ${notStored()}` }),
+        return withFailureData(readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `HighLevel accepted the save, but: ${notStored()}${seoStands}` }),
           { ...result, ...readBackData(settledRead, nextPageRead) });
       }
-      return ok(result);
-    }, args),
+      return ok(pageAnswer(result, { address, published }));
+    }, given), content); },
   },
   {
     name: 'create_funnel',
@@ -14352,7 +14467,7 @@ export const TOOLS = [
       + 'embeds a form from GHL\'s template account that does not exist here — rebind it. Other templates '
       + 'are not offered: an install can bring side assets. The funnels list\'s "Build with AI" (the AI '
       + 'builder; it creates a funnel on click) is left to the UI — this tool plus build_funnel_page is the '
-      + 'deterministic path. Next steps: edit_funnel settings (domain) → create-step → build_funnel_page.',
+      + 'deterministic path. Next steps: edit_funnel settings (domain) → create-step → build_funnel_page → edit_funnel publish-page.',
     inputSchema: schema({
       locationId: z.string(),
       kind: z.enum(FUNNEL_KINDS),
@@ -14542,16 +14657,17 @@ export const TOOLS = [
       + 'products with names; add one with edit_funnel add-step-product), stats {from?, to?: YYYY-MM-DD, default 30 days; filters?} '
       + '(per-step page views, opt-in and sale rates, earnings per view, plus the Analytics cards: page views, opt-ins, sales and value, '
       + 'opt-in rate, hosted-video plays, pauses, completion, drop-off spike and progress graph; filters = the Advanced filter, groups of '
-      + 'field is/is not values; 🔴 only a HOSTED video reports; RESETTING stats is not offered: irreversible, ~30 s async, clears Sites '
-      + 'Analytics too — funnel → Stats → Reset), filter-values {field} (the values a filter can pick), sales (the Sales tab: '
+      + 'field is/is not values; 🔴 only a HOSTED video reports), '
+      + 'page (the elements of a page: id, kind, first words; search by text; writeTo: the whole page to a file), filter-values {field} (the values a filter can pick), sales (the Sales tab: '
       + 'version-1 order forms only), webinar (type, schedule, recurrence, form, link/video, sessions, notification rows, guests + recipe links). '
       + 'Siblings: find_ghl_site resolves a domain/name to the id first; audit_site sweeps a whole site for dangling references and publish drift. '
       + 'Read-only.',
     inputSchema: schema({
       locationId: z.string(),
       funnelId: z.string(),
-      view: z.enum(['summary', 'lookups', 'settings', 'versions', 'security', 'events', 'cookie-consent', 'share', 'archived-pages', 'step-products', 'stats', 'webinar', 'filter-values', 'sales', 'store-setup']).default('summary'),
+      view: z.enum(['summary', 'lookups', 'settings', 'versions', 'security', 'events', 'cookie-consent', 'share', 'archived-pages', 'step-products', 'stats', 'webinar', 'filter-values', 'sales', 'store-setup', 'page']).default('summary'),
       pageId: z.string().optional(),
+      writeTo: z.string().optional().describe('page: write the data of the whole page to this absolute path, for build_funnel_page contentPath'),
       stepId: z.string().optional(),
       from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
@@ -14565,6 +14681,7 @@ export const TOOLS = [
       { method: 'GET', path: '/funnels/funnel/fetch/{funnelId}' },
       { method: 'GET', path: '/funnels/lookup/list' },
       { method: 'GET', path: '/funnels/builder/get-versions' },
+      { method: 'GET', path: '/funnels/builder/page/data' },
       { method: 'GET', path: '/funnels/funnel/headers' },
       { method: 'GET', path: '/funnels/event' },
       { method: 'GET', path: '/funnels/funnel/cookie-consent' },
@@ -14584,6 +14701,20 @@ export const TOOLS = [
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       const L = encodeURIComponent(args.locationId), F = encodeURIComponent(args.funnelId);
       const view = args.view ?? 'summary';
+      if (args.writeTo !== undefined && view !== 'page') return fail(CODES.VALIDATION_FAILED, `writeTo belongs to view "page", not to "${view}"`, 'Leave it out, or read view "page".');
+      if (view === 'page') {
+        if (!args.pageId) return fail(CODES.VALIDATION_FAILED, 'view "page" needs pageId', 'Pass the pageId (view "summary" lists each step\'s pages).');
+        const r = await gw.call('GET', `/funnels/builder/page/data?pageId=${encodeURIComponent(args.pageId)}`);
+        if (!r.ok) return fromHttp(r.status, r.json);
+        const isEmpty = !r.json?.sections?.length;
+        if (args.writeTo !== undefined) {
+          if (isEmpty) return fail(CODES.VALIDATION_FAILED, 'this page is empty: it has no sections yet, so there is nothing to write to a file', 'Build it with build_funnel_page {sections}.');
+          const written = writePageFile(args.writeTo, pageFileOf(r.json, args));
+          if (written.failure) return written.failure;
+          return ok({ pageId: args.pageId, ...written, sections: r.json.sections.length, note: 'Change pageData in the file, then send build_funnel_page {contentPath, stepName}. The mark "<redacted>" stands for a hidden secret: leave it, and the stored one goes back.' });
+        }
+        return ok({ pageId: args.pageId, ...outlineOf(r.json ?? {}, args), ...(isEmpty ? { note: 'This page is empty: it has no sections yet. Build it with build_funnel_page {sections}.' } : {}) });
+      }
       if (view === 'share') {
         // No share answers 400 "Share funnel not found" (measured on a funnel never shared): not configured, not a failure.
         const r = await gw.call('GET', `/funnels/builder/funnel-share-details/${F}`);
@@ -15893,10 +16024,11 @@ export function registerTools(server, deps, tools = TOOLS) {
     server.registerTool(t.name, { description: t.description, inputSchema: t.inputSchema },
       async (args) => {
         const safeArgs = args ?? {};
+        const own = guardCall({ tool: t, args: safeArgs, deps, isRead: isCataloguedRead, rowOf: cataloguedPath });   // whose object is it (core/foreign-accounts.mjs)
         const refused = validateRegisteredArgs(t, safeArgs)
           ?? checkLocationBinding({ tool: t, args: safeArgs, allowed: deps.state?.allowedLocations ?? null, legacyLocationsEnvSet: deps.state?.legacyLocationsEnv ?? false, endpoints: endpoints() })
-          ?? null;
-        const result = refused ?? await t.handler(safeArgs, deps);
+          ?? own?.before() ?? null;
+        const result = refused ?? (own ? await own.after(await t.handler(safeArgs, own.deps)) : await t.handler(safeArgs, deps));
         const understood = refused ? null : understoodOf(args, scrubSecrets);   // a text that was read as a list: say how
         // The last step, after every check of the tool: a token that this call sent does not come back, and the answer says so (sent-tokens.mjs).
         return { content: [{ type: 'text', text: answerWithoutSent(understood ? { ...result, understood } : result, args) }] };

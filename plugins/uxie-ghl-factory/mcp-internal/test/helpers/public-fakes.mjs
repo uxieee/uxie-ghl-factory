@@ -83,11 +83,11 @@ export function funnels({ domain = true, variationHidden = false, archived = fal
   const step = (id, name, url, pages, more) => ({ id, name, url, type: 'optin_funnel_page', pages, sequence: 1, split: false, control_traffic: 100, ...more });
   const db = { funnel: { _id: 'F1', name: 'F', type: store ? 'website' : 'funnel', ...(store ? { isStoreActive: true } : {}), url: '/f', domainId: domain ? 'D1' : '', steps: [step('S1', 'Sales', '/sales-page', ['P1']), step('S2', 'Thanks', '/thanks', ['P2'])] },
     lookups: [row('L1', 'S1', '/sales-page', 'step', 'live'), row('L2', 'P1', '/sales-page-page', 'page', 'live'), row('L3', 'S2', '/thanks', 'step', 'live')],
-    pages: [{ _id: 'P1', name: 'Sales', stepId: 'S1' }, { _id: 'P2', name: 'Thanks', stepId: 'S2' }], saved: {} };
+    pages: [{ _id: 'P1', name: 'Sales', stepId: 'S1' }, { _id: 'P2', name: 'Thanks', stepId: 'S2' }], saved: {}, versions: {} };
   if (variationHidden) { db.funnel.steps[0].pages.push('PV'); db.lookups.push(row('LV', 'PV', '/b', 'page', 'unpublished')); }
   if (archived) db.pages.push({ _id: 'PA', name: 'Old page', stepId: 'S1', deleted: true });
   const oldSteps = new Set(['S1', 'S2']); let funnelReads = 0;
-  const answer = ({ funnel, lookups, pages, saved }, { method, path, body }) => {
+  const answer = ({ funnel, lookups, pages, saved, versions }, { method, path, body }) => {
     const add = (...rows) => { if (domain) lookups.push(...rows); };
     if (method === 'GET') {
       if (path.startsWith('/funnels/funnel/fetch/')) {
@@ -99,7 +99,7 @@ export function funnels({ domain = true, variationHidden = false, archived = fal
       if (path.startsWith('/funnels/page/')) return pages.find((p) => path.includes(`/${p._id}?`)) ?? { _id: path.split('/')[3].split('?')[0], locationId: 'LOC', funnelId: 'F1' };
       if (path.startsWith('/funnels/domain/')) return { domains: [{ id: 'D1', url: 'www.example.com' }] };
       if (path.startsWith('/funnels/builder/page/data')) return saved[new URL(path, 'https://x.example').searchParams.get('pageId')] ?? { sections: [{ id: 'x', elements: [{ meta: 'store-pdp-v2-title' }] }] };
-      if (path.startsWith('/funnels/builder/get-versions')) return [];
+      if (path.startsWith('/funnels/builder/get-versions')) return versions[path.split('pageId=')[1]] ?? [];
       if (path.startsWith('/users/')) return { firstName: 'Test', lastName: 'User' };
       if (path.startsWith('/products/')) return { _id: 'PR1', name: 'Widget' };
     }
@@ -118,7 +118,11 @@ export function funnels({ domain = true, variationHidden = false, archived = fal
       for (const c of createdPages) { funnel.steps.push(step(c.stepId, c.name, `/${c.key}`, [c.pageId], { type: 'store' })); add(row(`A${c.stepId}`, c.stepId, `/${c.key}`, 'step'), row(`A${c.pageId}`, c.pageId, `/${c.key}-page`)); }
       return { success: true, totalPages: 5, createdPages };
     }
-    if (path.startsWith('/funnels/builder/autosave/')) { saved[path.split('/')[4]] = body.pageData; return {}; }
+    if (path.startsWith('/funnels/builder/autosave/')) {
+      const id = path.split('/')[4]; const all = versions[id] ??= []; saved[id] = body.pageData;
+      all.unshift({ version_id: `v${all.length + 1}`, pageType: 'draft', updated_at: { _seconds: 100 * (all.length + 1), _nanoseconds: 0 } }); return {};
+    }
+    if (path === '/funnels/builder/publish-version') { versions[body.pageId].find((x) => x.version_id === body.versionId).pageType = 'live'; return {}; }
     if (path === '/funnels/lookup/exists') return { exists: false };
     if (path === '/funnels/funnel/clone-control-page/') { pages.push({ _id: 'PV', name: 'Sales', stepId: 'S1' }); add(row('V1', 'PV', '/sales')); return { pageId: 'PV' }; }
     if (path.startsWith('/funnels/funnel/step/')) { Object.assign(funnel.steps[0], body.pages ? { pages: body.pages } : {}, 'split' in body ? { split: body.split, control_traffic: body.control_traffic } : {}); return {}; }

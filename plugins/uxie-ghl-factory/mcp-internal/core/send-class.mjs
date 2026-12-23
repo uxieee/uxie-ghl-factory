@@ -44,7 +44,7 @@ const normMethod = (method) => String(method ?? '').trim().toUpperCase();
 // tab/CR/LF. Resolving against a dummy origin by CONCATENATION (not `new URL(p, base)`, which would read `//host/x`
 // as protocol-relative) reproduces that pathname exactly. null when the text does not parse.
 const WIRE_ORIGIN = 'https://wire.invalid';
-function wirePathname(p) {
+export function wirePathname(p) {
   try { return new URL(WIRE_ORIGIN + (p.startsWith('/') ? p : `/${p}`)).pathname; } catch { return null; }
 }
 const decodeOnce = (p) => { try { return decodeURIComponent(p); } catch { return p; } };
@@ -74,12 +74,14 @@ export function normalisePath(path) {
  * Why this raw path is non-canonical, or null (W5a final review C1). A path whose wire form differs from its text has
  * no legitimate use, and every path-scoped guard (send-class, refuseRawRequest, R-95, the catalogue trap) judges the
  * text — so raw_request refuses these before any of them runs: control characters anywhere, a backslash in the path,
- * a `.`/`..` segment (raw, or once decoded — %2e, %2e%2e%2f), or a path the URL parser rewrites.
+ * a `.`/`..` segment (raw, or once decoded — %2e, %2e%2e%2f), a `#` anywhere (the rest never leaves), or a path the
+ * URL parser rewrites.
  */
 export function nonCanonicalPathReason(path) {
   const s = String(path ?? '');
   if (CONTROL.test(s)) return 'it contains a control character (tab, CR, LF or similar), which fetch silently drops';
-  const pathPart = s.split(/[?#]/)[0];
+  if (s.includes('#')) return 'it contains a #: nothing behind it is sent (a # that belongs to a value is written %23)';
+  const pathPart = s.split('?')[0];
   const decoded = decodeOnce(pathPart);
   if (CONTROL.test(decoded)) return 'it contains a percent-encoded control character';
   if (pathPart.includes('\\') || decoded.includes('\\')) return 'it contains a backslash, which fetch reads as `/`';

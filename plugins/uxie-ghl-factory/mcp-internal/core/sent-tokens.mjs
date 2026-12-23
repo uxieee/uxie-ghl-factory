@@ -47,3 +47,5 @@ export function answerWithoutSent(answer, args) {
   const shown = hideSent(text, args);
   return shown === text ? text : hideSent(JSON.stringify({ ...answer, hidden: HIDDEN }, null, 2), args);
 }
+/** The same for a result that is not text yet: for a tool whose content came from a file, so the arguments do not hold it. */
+export const resultWithoutSent = (answer, sent) => JSON.parse(answerWithoutSent(answer, sent));

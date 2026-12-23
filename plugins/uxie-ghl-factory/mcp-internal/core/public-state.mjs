@@ -290,5 +290,5 @@ export function hiddenVariation({ rows, account, funnelId, pages }) {
 export function hiddenPageNote({ rows, account, funnelId, pageId, stepId }) {
   const own = rows.filter((r) => r.typeId === pageId || r.typeId === stepId);
   if (!own.length || !own.every(isHidden)) return null;
-  return `Hidden: the content is saved, but nobody can open ${pathsOf(own)} yet. To publish the page: ${call('edit_funnel', { locationId: account, funnelId, op: 'publish-page', pageId, confirm: true })}.`;
+  return `Hidden: nobody can open ${pathsOf(own)} yet. To open the page: ${call('edit_funnel', { locationId: account, funnelId, op: 'publish-page', pageId, confirm: true })}.`;
 }

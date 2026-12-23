@@ -13,6 +13,88 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.50.0] — unreleased
+
+**New pages stay closed until you open them, and work needs fewer requests.** The assistant can prepare a page without visitors seeing it
+half done, it builds a small workflow with 8 requests to HighLevel instead of 35, and it starts again less often because of a small slip
+in a call. In a folder that is bound to one client, it stops when
+something belongs to another client; the first entry names what it cannot see. Every part was tested with recorded or made-up answers of HighLevel. None of it has run in a live account yet.
+
+### Changed
+- **A server that is bound to one client's account does not open or change the objects of another client** (bl-1578). One login reaches
+  every sub-account of an agency, and HighLevel opens a contact, a form or a workflow by its id alone: it does not ask which account you
+  mean. Until now only an account that a call named was checked.
+  - *What it protects.* When an answer of HighLevel belongs to another account, or a list holds one row of another account, the tool
+    shows nothing, writes nothing and stops. The id of another account of your login is refused in every argument, path, query and body.
+    The list of these ids stays in memory, and the refusals of this check name none. Some answers of HighLevel can still show the id of
+    another account: a user record, the list of snapshots, the text of an error. Pictures of a copied page and an old id that your own
+    object holds already can still be saved.
+  - *What it asks.* A write with `raw_request` to an object that no answer has shown yet reads it first. When nothing says whose it is,
+    the call is refused with the way on: ask the list of this account, and the same call goes through. `ownerUnknown: "checked"` is for
+    an object that no list shows, and counts for one call. In a replay of 156 recorded writes of real client work this question comes
+    about 15 times, and about 6 times when the list is asked after the first question. None of these writes was refused as foreign.
+  - *What it cannot see.* Some answers of HighLevel name no account. When a tool other than `raw_request` gets such an answer for the id
+    of a foreign object, it goes on. And an account that was made after the start of the server is not known by its id until you start
+    the server again.
+  - `auth_status` says under `otherAccounts` if the list of the other accounts is there. A server that is not bound works as before. To
+    work for another client, open the folder of that client, or bind this folder to it with `/uxie-ghl-factory:internal-connect`.
+- **`push_snapshot` refuses a snapshot from an account that it cannot read** when the push holds workflows: a published one arrives live in
+  the target account. `allowPublishedWorkflows: true` sends it.
+- **A new funnel page is hidden until you publish it** (bl-753, bl-1095, bl-1240, bl-1535). HighLevel opens the address of a new page at
+  once, often with a second address that nobody asked for. `edit_funnel` now hides each page that it makes, with both addresses: a new
+  or copied step, an imported or restored page, a store. To open a page, run `edit_funnel` with op `publish-page`;
+  `leavePublic: true` opens it at once, as before. `publish: true` in `build_funnel_page` publishes the content only. The second page
+  of a split test stays open, because the test sends visitors there; its extra address is hidden.
+- **An argument that a tool does not know is refused at every level** (bl-935, bl-1084, bl-1246). An unknown key inside an object was
+  dropped, so the call answered "ok" and changed nothing. The refusal comes before any request and names the key, its place and the keys
+  that are allowed there. An argument that belongs to another op of `edit_funnel` or to another page edit is refused too.
+- **A wrong form with one clear meaning is read** (bl-1564): `"5"` for 5, one value for a list, an object as JSON text, `query` for
+  `intent`. A tool that only reads may also cut a text into a list, and its answer says what it understood. A tool that writes never
+  guesses a list: it refuses the text and shows the right form.
+- **`list_workflows` answers with a short list** (bl-1565): 100 workflows for each page, with id, name, status and folder, the exact total,
+  and a `nextCursor` for the next page. The cursor keeps your filters. `details: true` gives the full rows as before.
+- **A build asks HighLevel only for what the workflow uses** (bl-1572). It read all lists of the account each time, also for an empty
+  workflow. A small workflow now needs 8 requests instead of 35, and a large one 21 instead of 45, counted in a separate check with
+  recorded answers. `edit_workflow` reads each list once, and only when an op needs it. The checks before a save are as strict as before.
+- **A token that you send in a call does not come back in its answer** (bl-1575). The answer says that something is hidden. A stored text is
+  still shown as it is stored, so that a changed text can be written back without damage.
+- **Wrong conditions are found in stored workflows too.** `publish_workflow` and `repair_workflow` refuse an If/Else or Router condition that
+  can never match, as a build does, and give the repair; `skipConditionCheck: true` lets it through. `check_workflow` and
+  `validate_workflow` list these conditions.
+- **A small change of a page is a small call** (bl-1087). The new edit `replace-text` of `build_funnel_page` changes one exact text, for example a link in
+  a long legal text, without a read and without the rest of the text: 213 characters for a link that took 33,393 before. It changes only what a
+  visitor reads. A class, a link, a code or a piece of a merge field is changed only when the text itself or `nodeId` says so.
+- **A large page goes through a file** (bl-1090). `get_funnel` view `page` lists the elements of a page, finds one by its text, and with `writeTo`
+  writes the whole page to a file; `build_funnel_page` saves it from `contentPath`. Tried up to 1.5 MB with a made-up server. It refuses a file of
+  another page, a file older than the stored page, and one that would break the page. A publish shows a preview of the file first.
+- **Sections and SEO in one call, and a borrowed global section** (bl-1239, bl-1094). `{sections, seo}` builds a new step at once, and
+  `{globalSection: {id, fromPageId}}` puts the shared header or footer of the funnel on a page.
+- **`null` takes an animation away** (bl-800).
+- **A refused raw request says what to change** (bl-1584). When HighLevel's answer names a field, the advice says: leave it out, add it, or send it
+  as another type. Before, it said only to look at the target. 186 of the 318 different refusals in our records become clear.
+- **A tool never writes over a file that is there.** `export_workflow` and `get_workflow_logs` replace only their own earlier file of the same
+  workflow, and only when nobody has changed it. A file from an older version of the plugin does not say this, so choose a new path once.
+
+### Fixed
+- **A message that waits for the send window is no longer lost** (bl-494, bl-742). HighLevel holds an email or SMS until the send window
+  opens, and the contact stands at that step. `fast_forward_contacts` moved the contact to the next step, so the message was never sent
+  and no log said so. Now it moves nobody past such a message, names the contacts, and says which others can move. It also moves nobody
+  when it cannot read what the step is. `skipHeldMessage: true` moves them, and the answer lists each message that is not sent. The
+  script of the skill does the same. Not seen live yet.
+- **A draft that HighLevel turns on during an edit goes back to draft** (bl-1242). `edit_workflow`, `repair_workflow` and
+  `restore_workflow_version` read the status after each change, also when the call stops half way. They set it back only when it is sure
+  that this call caused it. When a person may have done it, they change nothing and tell you (`PUBLIC_STATE_CHANGED`).
+- **`restore_workflow_version` does not overwrite newer work** (bl-1582). If somebody saves the workflow after the preview or during the
+  restore, the tool stops and says so. An unpublished save is in no version, so it would be lost for good.
+- **The trigger search finds triggers that HighLevel's search leaves out** (bl-1515, bl-1496): those of drafts and those that are switched
+  off. `find_workflows_using` with `kind: "trigger"` also reads the trigger list of each workflow, 200 at most, or up to 1,000 with a
+  higher `limit`. When some were not read, it says how many and does not call the answer complete.
+- **"Published" means that people can open the page.** `build_funnel_page` said it also for a hidden page. Now it reads the address: when
+  the page is hidden, the first sentence says so and names the call that opens it. When HighLevel shows no address, the answer is "not
+  known" with the read to do, because HighLevel can list a new address late.
+- In a page edit, a `set` with a key that it does not take, or that changes nothing, is refused; it said "applied" before. An empty value
+  now takes the old one away.
+
 ## [1.49.0] — 2026-12-23
 
 **Workflow edits that change only what you name, and answers you can trust.** If you edit workflows with an earlier version, update:
@@ -52,8 +134,10 @@ separately (18 known faults closed with a live proof).
   edit a text that holds a key with them.
 - **A new name for a custom value keeps its text** (bl-1579). `manage_custom_value` sent only the new name. HighLevel replaces the whole
   record, so the text was empty afterwards, and the tool said "ok" (found in a live test on 2026-12-23). In the same way
-  `manage_custom_field` emptied the placeholder of a field. An update now sends name and value, or name and placeholder, together. For custom values, custom fields and tags the tool also compares the whole row after the write and names everything
+  `manage_custom_field` emptied the placeholder of a field. An update now sends name and value, or name and placeholder, together. For custom values, custom fields and tags the tool also compares the whole row of the list after the write (the description of a field is not in it) and names everything
   else that changed, with the old value. If you renamed a custom value or a custom field with an earlier version, check its text or its placeholder.
+  Dropdown, checkbox and radio fields keep their options. A file field would lose its allowed file types, so the tool refuses a new name
+  for it, and for a list of text boxes (HighLevel answers 400), and sends you to HighLevel. Seen live on 2026-12-23.
 - **A chat bot keeps its lists, and a workflow keeps its sender** (bl-1580, bl-1581). `set_agent_deployment` emptied every list that the call
   did not name, so a bot could write to people who were excluded. It keeps each list now: only an empty tag list empties it,
   `allIdentifiers: true` also ends the list of numbers, and an empty list of numbers alone is refused, because it means all numbers. Two or
@@ -65,7 +149,7 @@ separately (18 known faults closed with a live proof).
   `location_id`, `locationIds` and `locations`, and not at other names. `raw_request` could name another sub-account through `altId`, another letter case, `/locations/{id}` in the path or a
   list such as `newLocations`, and `check_snapshot_conflicts` through its targets. All of these are refused now, also in files that
   `edit_workflow` and `repair_workflow` read. Still open: a few tools take a record by its id and do not compare whose it is; `companyId` and
-  `altType: company` in `raw_request` name an agency and are not checked; and some routes that no catalogue describes. Both repairs were tested against a fake server, not live.
+  `altType: company` in `raw_request` name an agency and are not checked; and some routes that no catalogue describes. Both repairs were also checked in a live test account.
 - **Invoice tools refuse the invoice of another sub-account** (bl-1551). `get_invoice_share_url` and `get_payment_mode` read the invoice
   first and go on only when it names this sub-account. An agency login can reach the invoices of every sub-account.
 - `build_funnel_page` with `publish: true` publishes the version of its own save, never an older one or somebody else's.

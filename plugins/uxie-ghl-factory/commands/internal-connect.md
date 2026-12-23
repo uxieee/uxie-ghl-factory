@@ -495,11 +495,8 @@ NODE
 - Give each folder its own `OUT` path during an `audit` sweep. The snippet clears `OUT` before it
   starts, so a failed discovery leaves nothing behind — but two folders sharing one path is still
   one typo away from reconciling agency A's roster against agency B's binding.
-- Inside the folder that owns the registration you may cross-check with the `raw_request` tool
-  (`method:"GET"`, `path` from `discoveryRequest`, `locationId` set to an id this registration is
-  already bound to — a bound registration refuses any other with `LOCATION_FORBIDDEN`). Its result
-  envelope is `{ ok, data: { status, json } }`, the same shape `parseLocations` reads. This is not
-  available for other folders, which is why the direct GET above is the primary procedure.
+- The `raw_request` tool of a bound registration does not show this list: its rows are the other accounts, and
+  the call is refused with `LOCATION_FORBIDDEN`. The direct GET above is the only procedure, in every folder.
 
 ## Shared: reconcile
 

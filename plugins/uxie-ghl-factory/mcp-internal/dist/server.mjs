@@ -154235,7 +154235,15 @@ function unexpectedLocationChanges(pre, post) {
   return out.sort();
 }
 var KINDS3 = {
-  field: { path: "customFields", one: "customField", label: "custom field", whole: ["name", "placeholder"] },
+  field: {
+    path: "customFields",
+    one: "customField",
+    label: "custom field",
+    whole: ["name", "placeholder"],
+    // Live 2026-12-23: a new name keeps the options of a dropdown, a checkbox and a radio field, but not the allowed types of a file field.
+    // For a list of text boxes HighLevel answers 400.
+    fixed: { FILE_UPLOAD: "a new name would delete its list of allowed file types", TEXTBOX_LIST: "HighLevel refuses a new name for a list of text boxes on this route" }
+  },
   value: { path: "customValues", one: "customValue", label: "custom value", whole: ["name", "value"] },
   tag: { path: "tags", one: "tag", label: "tag" }
 };
@@ -154294,6 +154302,8 @@ function makePlatformTools(deps) {
       if (!Object.keys(set2).length) return fail(CODES.VALIDATION_FAILED, "nothing to change", "Pass name (and value for a custom value).");
       if (set2.name !== void 0 && set2.name !== args.expectedName && list5.rows.some((r) => r?.name === set2.name)) return fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${set2.name}' already exists`, "Pick another name. Nothing was written.");
       const row = list5.rows.find((r) => idOf2(r) === args.id);
+      const fixed = K.fixed?.[row.dataType];
+      if (fixed) return fail(CODES.VALIDATION_FAILED, `this ${K.label} was not renamed: ${fixed}. Nothing was written.`, "Give it the new name in HighLevel: Settings, Custom Fields.");
       const kept = (K.whole ?? []).filter((k) => set2[k] === void 0 && typeof row[k] === "string");
       const body2 = { ...Object.fromEntries(kept.map((k) => [k, row[k]])), ...set2 };
       const pv2 = { action: "update", id: args.id, from: scrubSecrets(Object.fromEntries(Object.keys(set2).map((k) => [k, row[k]]))), to: set2, ...kept.length ? { kept } : {} };

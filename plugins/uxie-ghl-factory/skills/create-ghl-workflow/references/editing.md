@@ -117,7 +117,8 @@ round-trip reads clean; only the builder objects. An over-cap value on a step th
 schema reports also lands in `warnings` as `SCHEMA: …`, not only in the `schemaViolations` block.
 
 **Large documents go through files.** `export_workflow {stepIds?, writeTo?}` narrows the templates
-and/or writes the scrubbed export to an absolute path; `get_workflow_logs {writeTo?}` the same;
+and/or writes the scrubbed export to an absolute path; `get_workflow_logs {writeTo?}` the same. A file that exists is replaced only when it is an earlier, unchanged
+file of the same tool for the same workflow; else pass a new path.
 `repair_workflow {templatesPath}` reads the templates from that file (an export file, a raw
 workflow GET body, `{templates}` or a bare array). A 120-step flow bot is above what a client
 passes inline and above the tool-result cap, which is why every read-back on the rails was a

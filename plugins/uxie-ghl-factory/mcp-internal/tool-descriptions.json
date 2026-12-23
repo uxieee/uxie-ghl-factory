@@ -2730,7 +2730,7 @@
     "rows": []
   },
   "get_calendar": {
-    "description": "Read one calendar, normalised, with its writable keys and the fields a partial PUT may reset — proof: live-runtime (2026-11-27); risk: read",
+    "description": "Read one calendar, normalised, with its writable keys and what a save may lose (replaceRisk) — proof: live-runtime (2026-11-27); risk: read",
     "risk": "read",
     "proof": "live-runtime (2026-11-27)",
     "proofFloor": "external-receipt-required",
@@ -2748,7 +2748,7 @@
     ]
   },
   "update_calendar": {
-    "description": "Change named calendar settings with a partial PUT of the changed keys plus the stored team, read back per key — proof: live-runtime (2026-11-27); risk: write",
+    "description": "Change named settings of one calendar. The stored team and opening hours go along with each save, because HighLevel empties the hours otherwise. Preview first (confirm:false: one read). The answer holds before, after and applied for each key, and names a field that moved. acceptReplaceRisk is only for a calendar with availabilities (dates with hours of their own): nobody has proven that a save keeps them — proof: live-runtime (2026-11-27); risk: write",
     "risk": "write",
     "proof": "live-runtime (2026-11-27)",
     "proofFloor": "external-receipt-required",

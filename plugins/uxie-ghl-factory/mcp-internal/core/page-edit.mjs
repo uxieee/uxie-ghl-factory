@@ -23,6 +23,8 @@ import { sameValue } from './read-back.mjs';
 import { isPrintable } from './strict-args.mjs';
 import { sectionKnobs, sectionInnerRule, BUILDER_INNER_MAX_WIDTH, videoTypeOf, routeClickAction, sectionStylingPatch, withElement, REFUSED_KINDS, REFUSED_KIND_REMEDIATION, refusedKindProblems, refusedInSubtree, orderFormOldShape, OLD_ORDER_FORM_MESSAGE } from './funnel-pages.mjs';
 import { randomId, allIds, subtreeIds, parentOf, positionIn, movedIndex, cloneSubtree, copyRulesUnderNewIds, stripRulesNaming, findPopup, popupRoot } from './page-structure.mjs';
+import { replaceText, textAt } from './page-text.mjs';
+import { landedOf } from './page-file.mjs';
 import { nodeLayerCss, storedMap, LAYER_SPEC_KEYS } from './style-layer.mjs';
 import { applyDynamicText, DTR_KINDS } from './dynamic-text.mjs';
 import { typographyValue, setRootVars, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, upsertCustomFont, customFamily, setPageColors, pageColorValue, PAGE_COLOR_SLOTS } from './page-fonts.mjs';
@@ -35,6 +37,12 @@ const mergeInto = (node, key, patch) => {
 };
 
 
+const IN_GLOBAL = 'is in a global section: a page shows the copy that the funnel keeps, so a change here would show nowhere. Change it in the page builder';
+/** The refusal for a change inside a global section, or null. The section itself can be moved, cloned and taken off the page. */
+const globalRefusal = (pageData, nodeId, { inside = false } = {}) => {
+  const hit = nodeId === undefined ? null : findNode(pageData, nodeId);
+  return hit?.section.isGlobal === true && !(inside && hit.isSection) ? `${nodeId} ${IN_GLOBAL}` : null;
+};
 const inPopup = (pageData, nodeId) => (pageData.popupsList ?? []).some((p) => (p.elements ?? []).some((e) => e.id === nodeId));
 
 // An appended block is fenced with a hash of its own text, so the same block is never appended twice (w7-1).
@@ -50,6 +58,16 @@ const droppedLinesOf = (stored, sent) => {
   return String(stored ?? '').split('\n').map((l) => l.trim()).filter((l) => l && !kept.has(l));
 };
 const countOf = (text, part) => String(text ?? '').split(part).length - 1;
+
+/** The own CSS of a page stands twice: alone, and at the end of the compiled sheet that the public page gets. */
+function setCustomCss(page, css) {
+  const gen = page.general?.general ?? {};
+  const old = gen.pageStyles ?? '';
+  let compiled = page.pageStyles ?? '';
+  if (old && compiled.endsWith(old)) compiled = compiled.slice(0, compiled.length - old.length).replace(/\s*$/, '');
+  page.general = { ...(page.general ?? {}), general: { ...gen, pageStyles: css } };
+  page.pageStyles = css ? `${compiled} \n ${css}` : compiled;
+}
 
 // The append keys are PAGE-op keys. The edits item schema is shared by every op, so a caller's key on any other op is refused
 // here, before anything is written (w7-1 QA). Call it on the caller's edit, before any internal key is added to it.
@@ -131,7 +149,8 @@ function cloneNode(pageData, o) {
     meta.styles = { ...(meta.styles ?? {}), background: { value: 'none' } };
     const newId = ids.get(o.nodeId);
     const { metaData: _m, elements: _e, general, ...rest } = hit.section;
-    const copy = { ...rest, id: newId, metaData: meta, elements, general: { ...(general ?? {}), sectionStyles: copyRulesUnderNewIds(general?.sectionStyles ?? '', ids) } };
+    // The funnel keeps no content under the new id: the copy belongs to this page.
+    const copy = { ...rest, ...(rest.isGlobal === true ? { isGlobal: false } : {}), id: newId, metaData: meta, elements, general: { ...(general ?? {}), sectionStyles: copyRulesUnderNewIds(general?.sectionStyles ?? '', ids) } };
     const secs = pageData.sections;
     pageData.sections = [...secs.slice(0, hit.sectionIndex + 1), copy, ...secs.slice(hit.sectionIndex + 1)].map((x, k) => ({ ...x, sequence: k }));
     return { cloneId: newId, cloned: 'section', at: hit.sectionIndex + 1, ids: Object.fromEntries(ids) };
@@ -207,6 +226,13 @@ function orderPopups(pageData, o) {
   return { order: next.map((p) => p.id), names: next.map((p) => popupRoot(p)?.title ?? p.id) };
 }
 
+// The timing of an animation. A new one replaces all of the old one; none (null) takes all of it away.
+const ENTRANCE_KNOBS = ['animationScale', 'animationDuration', 'animationDelay', 'animationEasing'];
+const HOVER_KNOBS = ['hoverDuration', 'hoverDelay', 'hoverEasing', 'hoverScale', 'hoverAngle', 'hoverDistance', 'hoverBorderThickness', 'hoverBlur', 'hoverSpread'];
+const dropKnobs = (node, knobs) => { for (const cls of [node.class, node.element?.class]) if (cls) for (const k of knobs) delete cls[k]; };
+/** What the builder stores for "None". */
+const OFF = Object.freeze({ value: null });
+
 // What a `set` reads on a section, and on a row, column or element. (font and openPopup are turned into extra before this;
 // appendCss is the rule of such a font.) A key outside the list was dropped, and the set still said "applied" (bl-1246).
 const SECTION_SET = ['sticky', 'width', 'fullWidthRows', 'styles', 'visibility', 'customClass', 'bgImage', 'entranceAnimation', ...LAYER_SPEC_KEYS];
@@ -241,9 +267,13 @@ function straySetKeys(o, takes) {
  * `compileStyles(nodeId, meta, styles)` returns a CSS rule string for the public stylesheet (or '').
  */
 export function applyPageEdits(pageData, ops, { compileStyles = () => '', compileSizes = () => '', kindLayer = null } = {}) {
+  // The data of a whole page from a file (page-file.mjs has judged it). It stands alone, so nothing of the old page is in it.
+  if (ops[0]?.op === 'whole-page') return { pageData: ops[0].page, report: [{ i: 0, op: 'whole-page', ...ops[0].row, expect: { page: ops[0].page, before: pageData } }], errors: [] };
   const next = structuredClone(pageData);
   const report = [];
   for (const [i, o] of ops.entries()) {
+    const fixed = o.op === 'set' ? globalRefusal(next, o.nodeId) : o.op === 'insert' ? globalRefusal(next, o.parentId ?? o.after ?? o.before) : ['move', 'clone', 'remove-node'].includes(o.op) ? globalRefusal(next, o.nodeId, { inside: true }) : null;
+    if (fixed) { report.push({ i, op: o.op, ...(o.nodeId ? { nodeId: o.nodeId } : {}), error: fixed }); continue; }
     if (o.op === 'set') {
       const hit = findNode(next, o.nodeId);
       if (!hit) { report.push({ i, op: 'set', nodeId: o.nodeId, error: inPopup(next, o.nodeId) ? 'this node is inside a popup: a popup\'s own settings go through set-popup; its content is rebuilt with remove-popup + append-popup (content edits inside a popup are not supported)' : 'no node with this id on the page' }); continue; }
@@ -259,18 +289,20 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
         // "" is an empty value like [] and {}: it clears.
         try { knobs = sectionKnobs(o); styling = sectionStylingPatch(o.customClass === '' ? { ...o, customClass: [] } : o); } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
         const meta = hit.node; const changed = []; const was = structuredClone(meta);
+        const isOff = o.entranceAnimation === null && Boolean(meta.class?.entranceAnimation?.value);
+        if (isOff) { mergeInto(meta, 'class', { entranceAnimation: OFF }); dropKnobs(meta, ENTRANCE_KNOBS); changed.push('class.entranceAnimation'); }
         for (const [layer, patch] of Object.entries(styling.merge)) { mergeInto(meta, layer, patch); changed.push(...Object.keys(patch).map((k) => `${layer}.${k}`)); }
         for (const [k, v] of Object.entries(styling.replace)) { meta[k] = v; changed.push(k); }
         // An empty value takes away what is stored; where nothing is stored, it changes nothing.
         if (SECTION_SET.every((k) => o[k] === undefined || o[k] === null || o[k] === '' || isEmpty(o[k])) && saysTheSame(was, meta)) { report.push({ i, op: 'set', nodeId: o.nodeId, error: `this set changes nothing: give at least one value in ${SECTION_SET.join(', ')}` }); continue; }
-        if (styling.touchesCss) {
+        if (styling.touchesCss || isOff) {
           const sid = hit.section.id;
           // A later rule wins, but a value that is gone has no later rule: its old rule must leave the sheet.
           const old = nodeLayerCss({ ...was, id: sid }); const sheet = hit.section.general?.sectionStyles ?? '';
           const isGone = Object.entries(styling.replace).some(([k, map]) => Object.keys(said(was[k]) ?? {}).some((p) => !(p in map)));
           if (old && isGone && !sheet.includes(old)) changed.push(NOTE_OLD_RULES);
           let css = `${old ? sheet.split(old).join('') : sheet}${nodeLayerCss({ ...meta, id: sid })}`;
-          if (o.entranceAnimation) css = stripAnimationCss(css, sid) + entranceCss(sid, meta.class);
+          if (o.entranceAnimation || isOff) css = stripAnimationCss(css, sid) + entranceCss(sid, meta.class);
           hit.section.general = { ...(hit.section.general ?? {}), sectionStyles: css };
           changed.push('section.general.sectionStyles');
         }
@@ -288,7 +320,7 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
           changed.push('section.general.sectionStyles');
         }
         meta.updated = true;
-        report.push({ i, op: 'set', nodeId: o.nodeId, meta: 'section', changed, expect: { extra: { ...knobs.extra, ...(styling.merge.extra ?? {}) }, class: { ...knobs.cls, ...(styling.merge.class ?? {}) }, styles: styling.merge.styles ?? {}, wrapper: styling.merge.wrapper ?? {}, ...styling.replace }, whole: Object.keys(styling.replace) });
+        report.push({ i, op: 'set', nodeId: o.nodeId, meta: 'section', changed, expect: { extra: { ...knobs.extra, ...(styling.merge.extra ?? {}) }, class: { ...knobs.cls, ...(styling.merge.class ?? {}), ...(isOff ? { entranceAnimation: OFF } : {}) }, styles: styling.merge.styles ?? {}, wrapper: styling.merge.wrapper ?? {}, ...styling.replace }, whole: Object.keys(styling.replace) });
         continue;
       }
       const stray = straySetKeys(o, ELEMENT_SET);
@@ -304,6 +336,7 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
           if (!HOVER_METAS.includes(hit.node.meta)) throw new Error(`the builder offers a hover animation on buttons only — not on ${hit.node.meta}`);
           clsPatch = { ...clsPatch, ...hoverClass(o.hoverAnimation) };
         }
+        for (const k of ['entranceAnimation', 'hoverAnimation']) if (o[k] === null && hit.node.class?.[k]?.value) clsPatch[k] = OFF;
       } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
       if (typeof o.appendCss === 'string' && o.appendCss) {
         hit.section.general = { ...(hit.section.general ?? {}), sectionStyles: `${hit.section.general?.sectionStyles ?? ''}${o.appendCss}` };
@@ -311,8 +344,8 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
       }
       if (Object.keys(clsPatch).length) {
         // A new entrance replaces every timing knob of the old one; a new hover replaces the old knobs.
-        if (o.entranceAnimation) for (const k of ['animationScale', 'animationDuration', 'animationDelay', 'animationEasing']) { delete hit.node.class?.[k]; if (hit.node.element?.class) delete hit.node.element.class[k]; }
-        if (o.hoverAnimation) for (const k of ['hoverDuration', 'hoverDelay', 'hoverEasing', 'hoverScale', 'hoverAngle', 'hoverDistance', 'hoverBorderThickness', 'hoverBlur', 'hoverSpread']) { delete hit.node.class?.[k]; if (hit.node.element?.class) delete hit.node.element.class[k]; }
+        if (clsPatch.entranceAnimation) dropKnobs(hit.node, ENTRANCE_KNOBS);
+        if (clsPatch.hoverAnimation) dropKnobs(hit.node, HOVER_KNOBS);
         mergeInto(hit.node, 'class', clsPatch); changed.push(...Object.keys(clsPatch).map((k) => `class.${k}`));
         const id = hit.node.id;
         const rules = entranceCss(id, hit.node.class, parentAnimationOffset(id, hit.section)) + hoverCss(id, hit.node.class);
@@ -405,12 +438,16 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
       report.push({ i, op: 'set', nodeId: o.nodeId, meta: hit.node.meta, changed, expect: { extra: o.extra ?? {}, styles: o.styles ?? {}, class: clsPatch, ...(typeof o.title === 'string' ? { title: o.title } : {}), ...layerPatch } });
       // w7-6 (orchestrator DECISION 2026-11-07): an unrelated edit to a STORED order-form is allowed; it gets a warning, not a refusal.
       if (orderFormOldShape(hit.node)) report.push({ i, op: 'set', nodeId: o.nodeId, warn: `${hit.node.meta} is stored on this page in the old composer shape: ${OLD_ORDER_FORM_MESSAGE}. The edit was applied; rebuild the order form with build_funnel_page.` });
+    } else if (o.op === 'replace-text') {
+      const row = replaceText(next, o, { hasNode: (id) => Boolean(findNode(next, id)) || inPopup(next, id), mergeExtra: (node, patch) => { mergeInto(node, 'extra', patch); node.updated = true; }, setCss: setCustomCss });
+      report.push({ i, op: 'replace-text', ...(o.nodeId ? { nodeId: o.nodeId } : {}), ...row });
     } else if (o.op === 'append-section') {
       // w7-6 (orchestrator DECISION 2026-11-07): a section carrying a refused kind (order-form) is refused; nothing is written.
       const refusedIn = refusedKindProblems({ sections: [o.section] });
       if (refusedIn.length) { report.push({ i, op: 'append-section', error: `${refusedIn.map((r) => r.message).join('; ')}; ${refusedIn[0].remediation}` }); continue; }
       // At the end, or at a position among the sections (index | after | before — a section id).
       const secs = next.sections ?? [];
+      if (secs.some((x) => x.id === o.section.id)) { report.push({ i, op: 'append-section', error: `the section ${o.section.id} stands on this page already` }); continue; }
       let at;
       try { at = positionIn(secs.map((x) => x.id), o, 'append-section'); } catch (e) { report.push({ i, op: 'append-section', error: e.message }); continue; }
       next.sections = [...secs.slice(0, at), o.section, ...secs.slice(at)].map((x, k) => ({ ...x, sequence: k }));
@@ -496,14 +533,10 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
         // The raw custom CSS lives in general.general.pageStyles; the top-level pageStyles is the
         // builder's compiled sheet (theme vars, popup rules) with the custom CSS APPENDED — the copy
         // the public page serves. Replace the old suffix, never the builder's part.
-        const gen = next.general?.general ?? {};
-        const old = gen.pageStyles ?? '';
+        const old = next.general?.general?.pageStyles ?? '';
         const dropped = droppedLinesOf(old, o.customCss);
         if (dropped.length) droppedContent.push({ field: 'customCss', storedChars: old.length, sentChars: o.customCss.length, droppedLines: dropped.length });
-        let compiled = next.pageStyles ?? '';
-        if (old && compiled.endsWith(old)) compiled = compiled.slice(0, compiled.length - old.length).replace(/\s*$/, '');
-        next.general = { ...(next.general ?? {}), general: { ...gen, pageStyles: o.customCss } };
-        next.pageStyles = o.customCss ? `${compiled} \n ${o.customCss}` : compiled;
+        setCustomCss(next, o.customCss);
         changed.push('general.general.pageStyles', 'pageStyles');
       }
       // Appends (w7-1, bl-498, bl-530): added after the stored value, fenced by a hash of their text, and never twice.
@@ -564,10 +597,26 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
       if (!changed.length) { report.push({ i, op: 'page', error: 'page op needs trackingCode, customCss, appendCss, appendHeaderCode, appendFooterCode, background or typography (SEO goes in `seo`)' }); continue; }
       report.push({ i, op: 'page', changed, expectPage: { trackingCode: o.trackingCode, customCss: o.customCss, background: o.background, typography: o.typography, appended }, ...(droppedContent.length ? { droppedContent } : {}) });
     } else {
-      report.push({ i, op: o.op, error: `unknown op ${o.op} (set | append-section | insert | move | clone | append-popup | set-popup | remove-popup | order-popups | remove-node | page)` });
+      report.push({ i, op: o.op, error: `unknown op ${o.op} (set | append-section | insert | move | clone | append-popup | set-popup | remove-popup | order-popups | remove-node | replace-text | page)` });
     }
   }
+  expectLastText(next, report);
   return { pageData: next, report, errors: report.filter((r) => r.error) };
+}
+
+/** Two ops of one call can write the same text: then the check afterwards looks for what the last one left. */
+function expectLastText(page, report) {
+  for (const [k, row] of report.entries()) {
+    if (row.op !== 'replace-text' || row.error) continue;
+    const { nodeId, field, path } = row.expect;
+    row.expect.text = textAt(page, row.expect);
+    for (const before of report.slice(0, k)) {
+      if (nodeId && before.op === 'set' && before.nodeId === nodeId && before.expect?.extra?.[path[0]] !== undefined) before.expect.extra = { ...before.expect.extra, [path[0]]: findNode(page, nodeId)?.node.extra?.[path[0]] };
+      const sent = before.expectPage; const code = field.split('.')[1];
+      if (!nodeId && field === 'customCss' && typeof sent?.customCss === 'string') sent.customCss = row.expect.text;
+      if (!nodeId && typeof sent?.trackingCode?.[code] === 'string') sent.trackingCode = { ...sent.trackingCode, [code]: row.expect.text };
+    }
+  }
 }
 
 // What a read-back must show for each op, on a separate request.
@@ -628,6 +677,11 @@ export function verifyEdits(stored, report) {
       out.push({ popupId: r.popupId, present: !!p, nodes: p?.elements?.length ?? 0, applied: !!p && p.elements.length === r.nodes });
     } else if (r.op === 'remove-node') {
       out.push({ nodeId: r.nodeId, absent: !findNode(stored, r.nodeId) });
+    } else if (r.op === 'whole-page') {
+      out.push({ page: true, ...landedOf(r.expect.page, r.expect.before, stored) });
+    } else if (r.op === 'replace-text') {
+      const applied = textAt(stored, r.expect) === r.expect.text;
+      out.push({ ...(r.nodeId ? { nodeId: r.nodeId } : {}), field: r.field, applied, ...(applied ? {} : { notApplied: [r.field] }) });
     } else if (r.op === 'page') {
       const e = r.expectPage ?? {};
       const wrong = [];
@@ -673,6 +727,9 @@ export function verifyEdits(stored, report) {
   return out;
 }
 
+/** The page ids of a step. A step names a page by its id, or by an object that holds the id. */
+export const pageIdsOf = (step) => (step?.pages ?? []).map((pg) => (typeof pg === 'string' ? pg : pg?.id ?? pg?._id ?? pg?.pageId));
+
 // The target check an in-place edit needs: the page must belong to the named step of this funnel, and
 // the caller must name that step exactly. A wrong pageId would otherwise overwrite someone else's page
 // with a 201. Pages on a step are ids (or {id} objects on older documents).
@@ -681,9 +738,9 @@ export function checkPageTarget(funnel, { stepId, pageId, stepName }) {
   const step = steps.find((s) => s.id === stepId);
   if (!step) return { ok: false, reason: `no step ${stepId} in this funnel` };
   if (step.name !== stepName) return { ok: false, reason: `step ${stepId} is named "${step.name}", not "${stepName}"` };
-  const pages = (step.pages ?? []).map((pg) => (typeof pg === 'string' ? pg : pg?.id ?? pg?._id));
+  const pages = pageIdsOf(step);
   if (!pages.includes(pageId)) return { ok: false, reason: `page ${pageId} is not a page of step "${step.name}" (its pages: ${pages.join(', ') || 'none'})` };
-  const owners = steps.filter((s) => (s.pages ?? []).some((pg) => (typeof pg === 'string' ? pg : pg?.id ?? pg?._id) === pageId));
+  const owners = steps.filter((s) => pageIdsOf(s).includes(pageId));
   if (owners.length !== 1) return { ok: false, reason: `page ${pageId} is claimed by ${owners.length} steps — ambiguous, refusing` };
   return { ok: true, step: { id: step.id, name: step.name, url: step.url, type: step.type } };
 }

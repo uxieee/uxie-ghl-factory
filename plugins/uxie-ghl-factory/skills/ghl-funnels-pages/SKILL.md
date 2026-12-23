@@ -135,7 +135,7 @@ compiled into the public stylesheet too), `append-section` (same shape as `secti
 (a node with its descendants, or a whole section). The page must be a page of `stepId` and `stepName`
 must match that step exactly, or the call is refused — a wrong `pageId` would otherwise be overwritten
 with a 201. Everything the ops do not name is written back as read, and each op is verified by VALUE
-on a separate read. Node ids come from `GET /funnels/builder/page/data?pageId=`. Prefer this over
+on a separate read. Node ids come from `get_funnel` view `page` (`search` finds the element by its text); to change some words, or one link given as its whole address, `replace-text` needs no id. Prefer this over
 recomposing a page: `sections` REPLACES the whole page.
 
 **Dynamic text from URL and merge fields** (text editor → `{}` insert button): a merge field is plain text — write `{{contact.first_name}}` in `html` (renders empty on the public page when no contact is in context). 🔴 Measured: `{{ custom_values.KEY }}` resolves for EVERY visitor (an unknown key renders blank and `audit_site` flags it); `{{contact.*}}` resolves only in a browser that already holds the contact's data (`localStorage._ud`, set after a form submit there) — a `?first_name=` or `?contact_id=` in the URL does nothing, and a visitor's first load shows it blank. Dynamic text from URL is a pill: put `{{query_param.NAME}}` in the html and give `dynamicText: {NAME: {default, transform: none|upper|lower|title|sentence|capitalize, normalize}}` (compose element, or `set` on a paragraph / heading / sub-heading) — the tool writes the builder's `<span data-dtr-token …>` and `extra.dtr`; the page shows the URL parameter transformed (`?NAME=…`) and the default as written when it is absent. Measured live on a paragraph; a builder Save keeps the tool's pills byte-for-byte.
@@ -241,7 +241,7 @@ its `:root` variable and a `fontsToLoad` entry. 🔴 The builder recomputes `fon
 stops loading the first time anyone saves the page in the builder; the text falls back silently.
 
 Page-level settings ride the same mode: op `page` sets tracking code (header/footer), custom CSS and the
-page background; `seo` sets title, description, keywords, author, social image and language. SEO is
+page background; `seo` sets title, description, keywords, author, social image and language, also in the same call as `sections`. SEO is
 written twice, as the builder does: to the page record (`POST /funnels/funnel/funnel-page/{pageId}`
 `{name, url, meta}` — it rewrites name and url too, so the tool sends the values it just read and
 verifies them unchanged; the builder's own SEO panel writes the same record Firestore-direct) and as
@@ -276,7 +276,7 @@ YYYY-MM-DD, with the previous period and each row's per-interval series).
 | brand-board colours (the board's own swatches) | page builder colour picker → Brand / Global colours | a board's colours are builder-owned; `build_funnel_page` declares the builder's standard palette on every page it writes (`general.colors` + the `:root` block GHL's own pages carry), so `var(--white)`, `var(--cobalt)`, `var(--red)`… resolve; a brand-board swatch is not in it — write a literal colour. The QR builder copies board colours as literal hex and offers only the location's **default board** (proven 2026-10-30); expect the same elsewhere until shown otherwise. Writing a board by raw_request (corpus `brand-kit/70-research/2026-10-30-brand-boards-wave.md`): updates merge; an unknown `fontId` is silently re-mapped to the first font; re-sending `fonts[]` without their `_id`s wipes every per-style font choice; colour `_id`s are re-minted on every colours write. 🔴 The email builder's "Create brand board" creates the board on Import, before Save, and its Save makes it the location's default board |
 | blog comments (2026-10) | Sites → Blogs → (site) → Comments; the Blog Post page → Quick Add → Blog → Comments | per-blog-site settings at `GET/PUT /blogs/comments/settings` (services host, `{locationId, blogId, requireApproval, emailNotifications, notificationFrequency, notificationRecipients}`; unset → synthesised defaults, approval ON); admin reads `counts`, `admin`, `trend`. The page element is `c-blog-comments` (`extra.blogCommentsActions`, `blogCommentsStyle`), saved by the ordinary page save; comments stay disabled until the site is published [inferred]. Public comment posting needs reader e-mail sign-in — not mapped |
 | column layout knobs (content direction, spacing, alignment, "same layout on mobile") | page builder → column → General | the builder writes them per column; widths are set with `widthPct` |
-| saved assets: section / element templates, universal sections and elements, global sections | page builder → Save Section / Save Element; Quick Add → Saved Assets | builder-owned synced assets; inserting one is a drag in the builder |
+| saved assets: section / element templates, universal sections and elements, a new global section | page builder → Save Section / Save Element; Quick Add → Saved Assets | builder-owned synced assets; inserting one is a drag in the builder |
 | share a funnel (a link anyone can import) | Sites → Funnels → row ⋮ → Share | 🔴 merely OPENING the Share modal creates a link shared with ALL; narrowing it to the agency or removing it needs the $497 plan. Read one with `get_funnel view share` |
 | clone a funnel into ANOTHER sub-account | Sites → Funnels → row ⋮ → Clone → pick locations | the same route as `clone-funnel`; cross-location delivery is not proven, so the tool clones into this location only |
 | upload a custom font (.ttf .otf .woff .woff2, max 100 per sub-account) | page builder → Typography → a font picker → Upload Fonts → Manage Fonts | a multipart file upload from the user's device or media library; once uploaded, `build_funnel_page` typography uses it by `{customFontId}` |
@@ -359,8 +359,13 @@ will not.
 recompiles from node `styles`/`wrapper`/`extra`/`customCss`. Write one and the page looks right in
 the builder and naked in public, or the reverse.
 
-🔴 **Publishing FREEZES the page.** The public URL serves the newest `live` version if one exists,
-and falls back to the newest draft if the page has never been published. So while unpublished,
+🔴 **A new page is hidden.** `edit_funnel` hides a page that it makes (unless `leavePublic: true`), and `publish:true` does
+not open it: it only sets the version. Nobody can open the page until `edit_funnel` op `publish-page`. `build_funnel_page` says "published" only when
+the address is open; else `publicState`, first in its answer, names the call that opens it,
+or the read to do when it is not known.
+
+🔴 **Publishing FREEZES the page.** The URL of an open page serves the newest `live` version if one exists,
+and falls back to the newest draft if the page has never been published. So while no version is live,
 every autosave appears publicly and publishing looks optional — and the first publish pins the page,
 after which every later write is invisible in public with a 201 on each one. 🔴 A NEW page can pin itself
 without a publish: measured 2026-09-29, a fresh step's second autosave turned its FIRST version live, and the
@@ -382,7 +387,7 @@ Load only what the job needs.
 | a page 404s, or a step lost its route | [`references/websites.md`](references/websites.md) — routing, and what a domain attach silently renames |
 | "Unable to find form", a dead calendar, a blank heading | **run `audit_site`** — then `websites.md` for the reference shapes |
 | a page 404s on a path the step record says it owns | **run `audit_site`** — routing is materialised at attach time and never recomputed; the repair is a `PUT /funnels/lookup/{lookupId}`, which the finding names with the ids filled in |
-| the builder shows my change and the public URL does not | the publish-freeze rule above; read `publishState` |
+| the builder shows my change and the public URL does not | the two rules above; read `publicState` and `publishState` |
 | set up an A/B test | `websites.md` — it works, and it needs **six** things |
 | websites, global sections, blogs, stores | [`references/websites.md`](references/websites.md) |
 | every `build_funnel_page` key, op, animation, popup and font rule | [`references/build-funnel-page.md`](references/build-funnel-page.md) |
