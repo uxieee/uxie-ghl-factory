@@ -13,7 +13,15 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
-## [1.52.0] - Unreleased
+## [1.52.0] — 2026-12-24
+
+**A name in a workflow step becomes the right id or is refused, a style change on a page writes only what you name, and there is a skill for social
+posts and email campaigns.** Tested with recorded and made-up answers of HighLevel. These parts have also run in a live test account, on 2026-12-24,
+and every change there was checked with a separate read: names of a pipeline and a stage in the three kinds of card steps, in a build and in twelve edits, and the refusal of a workflow name that
+two drafts shared; the refusal of a smart list that would show everybody, and of one that could not be counted (no list was made); `get_funnel` and
+`find_ghl_site` in a folder without a client; and on a page draft a radius, a padding, a border, a width, a cleared icon, a value for the phone and a canonical link, read from the
+stored settings and the CSS. Nobody has looked at that page in a browser. The other kinds of names, split tests, the cookie banner and the
+social and email skill were not run live.
 
 ### Added
 - **A skill for social posts and email campaigns** (`ghl-social-email`, bl-615). It starts from the problem (no posts for weeks, few repeat buyers, a launch), leads the
