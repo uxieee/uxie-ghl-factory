@@ -984,7 +984,7 @@ function triggerRequiresPublish(request, workflowStatus) {
 }
 
 /** A copy of the flow of a chat bot in the same account names the bot of the original, and a client can have that one live (engine/bot-flow.mjs). */
-const NAMES_SAME_BOT = `${BOT_FLOW_RULE} The copy names the same bot as the original. That bot stays as it is: the copy needs one of its own before people may enter it.`;
+const namesSameBot = (triggers) => (triggers && !botIdsIn(triggers).length ? '' : 'The copy names the same bot as the original. That bot stays as it is: the copy needs one of its own before people may enter it. ');
 /** The answer of a tool that copied such a flow: a failure when people can enter the copy now, or when nobody knows it. */
 function answerOfCopy(copied, { preview, ...data }) {
   if (!copied) return ok({ ...data, preview });
@@ -7564,10 +7564,10 @@ export const TOOLS = [
         if (listed.response.ok) gateTriggers = listed.triggers;
         else warnings.push(`VALIDATION: the trigger list could not be read (${listed.response.status}); GHL's trigger layer was not judged, and nobody looked at what the triggers do in a real run`);
       }
-      // What a trigger does in a real run (lints/trigger-effects.mjs): only what THIS edit brings in.
+      // What a trigger does in a real run (lints/trigger-effects.mjs): only what THIS edit brings in. The words hold names, and a new name brings nothing in: so by the ids.
       {
-        const was = new Set(lintTriggerEffects(triggerOps.length ? existingTriggers : gateTriggers, fresh.workflowData?.templates, fresh).map((f) => f.msg));
-        for (const f of lintTriggerEffects(gateTriggers, templates, { ...fresh, ...commitBody })) if (!was.has(f.msg)) warnings.push(`${f.code}: ${f.msg}`);
+        const place = (f) => `${f.code} ${f.triggerId} ${f.stepId}`, was = new Set(lintTriggerEffects(triggerOps.length ? existingTriggers : gateTriggers, fresh.workflowData?.templates, fresh).map(place));
+        for (const f of lintTriggerEffects(gateTriggers, templates, { ...fresh, ...commitBody })) if (!was.has(place(f))) warnings.push(`${f.code}: ${f.msg}`);
       }
       // checkFromEmailFormat needs the workflow's sending domain. Read it only when the From Email could
       // fail on SOME domain, so an edit of a workflow with a well-formed address stays network-identical.
@@ -9927,8 +9927,9 @@ export const TOOLS = [
         note: 'Duplicating READS the source; the source workflow is never modified.',
         ...realValuesLine(source?.workflowData?.templates),
       };
-      const botFlow = isBotFlow(source, sourceTriggers.triggers);
-      if (botFlow) Object.assign(preview, { creates: { ...preview.creates, status: 'published or draft: HighLevel has no draft for the flow of a chat bot' }, botFlow: `${NAMES_SAME_BOT} ${await sayBots({ deps, account: args.locationId, workflowId: '<the id of the copy>', flow: source, triggers: sourceTriggers.response.ok ? sourceTriggers.triggers : null, isNew: true })}` });
+      const botFlow = isBotFlow(source, sourceTriggers.triggers), ofSource = sourceTriggers.response.ok ? sourceTriggers.triggers : null;
+      const botWords = async (workflowId) => `${namesSameBot(ofSource)}${await sayBots({ deps, account: args.locationId, workflowId, flow: source, triggers: ofSource, isNew: true })}`;
+      if (botFlow) Object.assign(preview, { creates: { ...preview.creates, status: 'published or draft: HighLevel has no draft for the flow of a chat bot' }, botFlow: `${BOT_FLOW_RULE} ${await botWords('<the id of the copy>')}` });
       if (args.confirm !== true) {
         return withFailureData(
           fail(CODES.CONFIRM_REQUIRED, 'Duplicate preview is ready; no write was sent.',
@@ -9953,7 +9954,7 @@ export const TOOLS = [
       }
       const cloneResponse = await getWorkflow(gw, args.locationId, newId);
       const clone = cloneResponse.ok ? cloneResponse.json : null;
-      const about = botFlow ? await sayBots({ deps, account: args.locationId, workflowId: newId, flow: source, triggers: sourceTriggers.response.ok ? sourceTriggers.triggers : null, isNew: true }) : '';
+      const about = botFlow ? await botWords(newId) : '';
       const cloneTriggers = await listWorkflowTriggers(gw, args.locationId, newId);
       const cloneTriggerList = cloneTriggers.response.ok ? cloneTriggers.triggers : [];
       const copied = botFlow ? builtBotFlow({ account: args.locationId, id: newId, status: clone?.status ?? null, triggers: cloneTriggers.response.ok ? cloneTriggerList : null, about }) : null;
@@ -10334,12 +10335,12 @@ export const TOOLS = [
       const templates = src.json?.workflowData?.templates ?? [];
       const listed = await listWorkflowTriggers(gw, args.locationId, args.workflowId), srcTriggers = listed.response.ok ? listed.triggers : null;
       const botFlow = isBotFlow(src.json, srcTriggers), sameAccount = target === args.locationId;
-      const botWords = (workflowId) => sayBots({ deps, account: target, workflowId, flow: src.json, triggers: srcTriggers, isNew: true });
+      const botWords = async (workflowId) => `${namesSameBot(srcTriggers)}${await sayBots({ deps, account: target, workflowId, flow: src.json, triggers: srcTriggers, isNew: true })}`;
       const preview = {
         source: { locationId: args.locationId, workflowId: args.workflowId, name, status: src.json?.status ?? null,
           steps: templates.length, triggers: Array.isArray(src.json?.triggers) ? src.json.triggers.length : null },
         target: { locationId: target, name: targetName, sameAccount, existingWithThisName: before.length },
-        ...(botFlow ? { botFlow: sameAccount ? `${NAMES_SAME_BOT} ${await botWords('<the id of the copy>')}` : copyElsewhere(srcTriggers) } : {}),
+        ...(botFlow ? { botFlow: sameAccount ? `${BOT_FLOW_RULE} ${await botWords('<the id of the copy>')}` : copyElsewhere(srcTriggers) } : {}),
       };
       // bl-946: the token attests to this preview (source, target, the source's version and name).
       const copyGate = outwardTokenRefusal(args, { kind: 'workflow_copy', targetId: args.workflowId,

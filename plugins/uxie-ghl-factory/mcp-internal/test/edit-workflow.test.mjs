@@ -1597,7 +1597,9 @@ test('an intent error on a step that is stored under a new id is still found', a
   assert.equal(r.ok, false); assert.equal(r.code, 'ENGINE_ABORT'); assert.match(JSON.stringify(r), /OPP_ROW_NOT_ID/);
 });
 
-test('after VERIFY_UNCLEAR the same edit is refused until the workflow is read again', async () => {
+test('after VERIFY_UNCLEAR the same edit is refused until the workflow is read again', async (t) => {
+  // The server remembers the edit in its store of reads, so this test needs the store, whatever the computer has set.
+  const set = process.env.GHL_READ_CACHE; delete process.env.GHL_READ_CACHE; t.after(() => { if (set !== undefined) process.env.GHL_READ_CACHE = set; });
   const { gw } = editGateway({ persistTransform: (b) => { const c = structuredClone(b); c.workflowData.templates[0].attributes.tags = ['other']; return c; },
     extraRoutes: [[(m, p) => m === 'GET' && p.startsWith('/workflows/sticky-notes-all'), { status: 200, ok: true, json: { data: [], count: 0 } }]] });
   const d = { ...deps(gw), state: { tokenFile: join(tempDir('edit-unclear-'), 'token.txt') } }; const call = (name, args) => TOOLS.find((t) => t.name === name).handler({ locationId: 'LOC', workflowId: 'WID', ...args }, d);
@@ -1699,4 +1701,6 @@ test('bl-412: an edit looks at the re-entry settings as they stand after it', as
   const set = (settings) => [{ op: 'updateSettings', settings }], rename = [{ op: 'modifyStep', stepId: 's1', stepPatch: { name: 'Card' } }];
   assert.equal(await go(false, false, set({ allowMultipleOpportunity: true })), true, 'the edit switches it on'); assert.equal(await go(false, false, set({ stopOnResponse: true })), false, 'both stay off'); assert.equal(await go(true, true, set({ allowMultiple: false, allowMultipleOpportunity: false })), false, 'the edit switches both off'); assert.equal(await go(true, true, set({ stopOnResponse: true })), false, 'it was so before');
   assert.equal(await go(false, false, rename), false);
+  assert.equal(await go(true, true, rename), false, 'a new name for the step brings nothing in, although the sentence holds the name'); assert.equal(await go(true, true, [{ op: 'modifyTrigger', triggerId: 'T1', trigger: { name: 'Another name' } }]), false, 'nor does one for the trigger');
+  assert.equal(await go(true, true, [{ op: 'duplicateStep', stepId: 's1' }]), true, 'a second step that makes a card does');
 });

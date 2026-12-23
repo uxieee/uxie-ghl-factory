@@ -7,7 +7,9 @@
 export const BOT_FLOW_RULE = 'HighLevel keeps the flow of a chat bot published; it has no draft. It answers nobody while its triggers are off, or while its bot is off.';
 export const NO_SECOND_BUILD = 'Do not build it again: HighLevel does not delete such a flow while its bot exists.';
 
-export const isBotFlow = (flow, triggers = flow?.triggers) => flow?.workflowType === 'agent' || (Array.isArray(triggers) && triggers.some((t) => /^conv_ai_/.test(String(t?.type ?? ''))));
+/** A trigger of the conversation AI: people come in when they write to the bot. */
+const ofBot = (t) => /^conv_ai_/.test(String(t?.type ?? ''));
+export const isBotFlow = (flow, triggers = flow?.triggers) => flow?.workflowType === 'agent' || (Array.isArray(triggers) && triggers.some(ofBot));
 /** Does the flow hold a trigger or a step of the conversation AI? `flow`: its document, or its spec. */
 export const holdsBotPart = (flow, triggers) => [triggers, flow?.workflowData?.templates, flow?.graph, flow?.steps].filter(Array.isArray).flat().some((part) => /^(?:conv_ai|conversationai)_/.test(String(part?.type ?? '')));
 
@@ -84,7 +86,7 @@ export function seenTriggers(triggers) {
   if (!notOff.length) return { on: 0, say: triggers.length === 0 ? 'It has no trigger, so nobody enters it' : `Its trigger${triggers.length > 1 ? 's are' : ' is'} off, so nobody enters it` };
   const on = notOff.filter(isOn);
   if (!on.length) return { on: null, say: `It is not known if a trigger of it is on: ${notOff.map(named).join(', ')} does not say it` };
-  return { on: on.length, say: `Its trigger${on.length > 1 ? 's' : ''} ${on.map(named).join(', ')} ${on.length > 1 ? 'are' : 'is'} on, so people who write to its bot can enter it` };
+  return { on: on.length, say: `Its trigger${on.length > 1 ? 's' : ''} ${on.map(named).join(', ')} ${on.length > 1 ? 'are' : 'is'} on, so ${on.some(ofBot) ? 'people who write to its bot can enter it' : `${on.length > 1 ? 'they' : 'it'} can start this flow`}` };
 }
 
 /** For the preview of a save of such a flow that is a draft now; null for every other workflow. */

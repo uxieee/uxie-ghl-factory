@@ -250,6 +250,12 @@ test('unpublish_workflows: the bot of a flow that no trigger names is looked for
   assert.match(text(await stop(many([bare('conversationai_ai_message')], { bot: linked }), [bot.id], false)), /so do not make a second one/); assert.match(text(await stop(many([bare('sms')], { bot: linked }), [bot.id], false)), /it is not known if one is linked/);
 });
 
+test('unpublish_workflows: only a trigger of the conversation AI lets people in who write to the bot; another trigger starts the flow in its own way', async () => {
+  const say = async (...triggers) => (await stop(many([{ ...bot, triggers }]), [bot.id], false)).detail, tag = { id: 'T2', type: 'contact_tag', name: 'Tag', active: true, conditions: [] };
+  const other = await say(tag); assert.match(other, /its trigger "Tag" \(T2\) is on, so it can start this flow/); assert.doesNotMatch(other, /people who write to its bot/); assert.match(await say(tag, { ...tag, id: 'T3', name: 'Tag 2' }), /are on, so they can start this flow/);
+  for (const l of [[ENTRY('published')], [tag, ENTRY('published')], [{ ...ENTRY('published'), type: 'conv_ai_autonomous_trigger' }]]) assert.match(await say(...l), /on, so people who write to its bot can enter it/);
+});
+
 // ── duplicate_workflow: the copy names the bot of the original ──
 function copying({ status = 'published', on = false, bot: b = LIVE, type = 'agent' } = {}) {
   const calls = [], source = { _id: 'WID', id: 'WID', name: 'Bot flow', status: 'published', version: 3, workflowType: type, workflowData: { templates: [] } };
@@ -288,6 +294,13 @@ test('copy_workflow_to_location: in another account the copy needs a bot of that
   }
   assert.match((await copyingTo('LOC', { type: null, entry: true }).run(false)).data.preview.botFlow, /is LIVE/, 'its trigger alone says that it is the flow of a bot');
   for (const target of ['LOC', 'TGT']) { const plain = copyingTo(target, { type: null }), r = await plain.run(true); assert.equal(r.ok, true, text(r)); assert.equal('botFlow' in r.data || 'botFlow' in r.data.preview, false); assert.deepEqual(plain.asked, []); }
+});
+test('a copy that is confirmed without a preview says too that it names the bot of the original, also when that bot is off or nobody could read it', async () => {
+  const SAME = /The copy names the same bot as the original\. That bot stays as it is: the copy needs one of its own before people may enter it\./;
+  for (const [tool_, make] of [['duplicate_workflow', (o) => copying(o)], ['copy_workflow_to_location', (o) => copyingTo('LOC', o)]]) for (const bot_ of [{ mode: 'off', flow: 'THE-ORIGINAL' }, 'unread', null, LIVE]) for (const on of [false, true]) {
+    const r = await make({ bot: bot_, on }).run(true), what = `${tool_} ${JSON.stringify(bot_)} ${on}`; assert.equal(r.ok, !on, text(r)); assert.match(on ? r.remediation : r.data.botFlow.note, SAME, what); assert.deepEqual(saidTwice(r), [], what); assert.match((await make({ bot: bot_, on }).run(false)).data.preview.botFlow, SAME, what);
+  }
+  for (const confirm of [false, true]) { const r = await copyingTo('LOC', { names: false }).run(confirm); assert.doesNotMatch(JSON.stringify(r), SAME, 'the original names no bot'); assert.match(JSON.stringify(r), /No trigger names a bot/); }
 });
 test('publish_workflow: a flow without a trigger or a step of the conversation AI asks for no bot', async () => {
   const a = copyFlow(); Object.assign(a.db.triggers[0], { type: 'contact_tag', conditions: [] }); const r = await tool('publish_workflow').handler({ locationId: 'LOC', workflowId: 'WID', allowValidationFailure: true }, a.deps); assert.match(r.data.preview.botFlow, /it is not known if one is linked to this flow already/, text(r)); assert.deepEqual(a.asked, []);

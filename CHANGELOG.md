@@ -16,8 +16,10 @@ commit bodies carry the detail.
 ## [1.51.0] - Unreleased
 
 **A small change of a calendar keeps its opening hours, and one call names the known faults of your chat bots and phone agents.** Tested with
-recorded and made-up answers of HighLevel. The effect of a save on the opening hours was read in a live account on 2026-12-23; the tools of
-this version have not run in one yet.
+recorded and made-up answers of HighLevel. Two parts were also seen in a live test account on 2026-12-23. The effect of a save on the opening
+hours was read there. And a raw save that would empty a filled field was refused, for a custom value and for a field for files: nothing was
+sent, and the same call with `data.keep` in it was taken and kept everything. The parts about chat bots and their flows were tested with
+made-up answers only.
 
 **The assistant tells you what HighLevel does and does not say itself.** Each of these sentences comes from work in a real account, and it stands
 in the answer of the tool at the moment when it matters.
@@ -78,10 +80,11 @@ in the answer of the tool at the moment when it matters.
   with which flow it works. The bot of another flow is never to be switched off; the copy gets a bot of its own first. The call that switches a
   bot off is given in two cases: for a bot that belongs to the flow and that nobody could reach before, and by `unpublish_workflows` for a bot
   that is live with the flow, but only after a yes of the user, because people get no reply any more then. The same yes stands before the call
-  that closes the flow. Every tool that can open a flow says it, in the preview and in the answer: a build, a copy, a publish, a trigger that is
-  added or switched on, and a save that publishes. A copy into another account says that it needs a bot of that account. A bot that is linked to
-  the flow already is named, so that nobody makes a second one: it is looked for only when the flow holds a trigger or a step of the conversation
-  AI, and in 10 bots at most. A trigger that names a bot which does not exist is told.
+  that closes the flow. Every tool that can open a flow names its bot and says if it is on, in the preview and in the answer: a build, a copy, a
+  publish, a trigger that is added or switched on, and a save that publishes. A copy into another account says that it needs a bot of that
+  account. A bot that is linked to the flow already is named, so that nobody makes a second one: it is looked for only when the flow holds a
+  trigger or a step of the conversation AI, and in 10 bots at most; with more, the answer says that it is not known. A trigger that names a bot
+  which does not exist is told.
 - **In a folder that is bound to one client, this work is no longer refused** (bl-1578, bl-1591). The repair of an action after the check of its
   bot: HighLevel lists the actions in groups by their type, and it takes no account in that request, so the server did not know them as yours. A
   page whose compiled styles hold an old id of another account: it can be edited and published. A custom value that is saved with the old link
