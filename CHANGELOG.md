@@ -19,7 +19,8 @@ commit bodies carry the detail.
 half done, it builds a small workflow with 8 requests to HighLevel instead of 35, and it starts again less often because of a small slip
 in a call. In a folder that is bound to one client, it stops when
 something belongs to another client; the first entry names what it cannot see. Every part was tested with recorded or made-up answers of
-HighLevel. Two parts have also run in a live test account, on 2026-12-23: the refusal of wrong arguments, and the search for triggers.
+HighLevel. Three parts have also run in a live test account, on 2026-12-23: the refusal of wrong arguments, the search for triggers, and
+the held email that a fast-forward no longer skips.
 
 ### Changed
 - **A server that is bound to one client's account does not open or change the objects of another client** (bl-1578). One login reaches
@@ -85,7 +86,7 @@ HighLevel. Two parts have also run in a live test account, on 2026-12-23: the re
   opens, and the contact stands at that step. `fast_forward_contacts` moved the contact to the next step, so the message was never sent
   and no log said so. Now it moves nobody past such a message, names the contacts, and says which others can move. It also moves nobody
   when it cannot read what the step is. `skipHeldMessage: true` moves them, and the answer lists each message that is not sent. The
-  script of the skill does the same. Not seen live yet.
+  script of the skill does the same. Seen live with an email.
 - **A draft that HighLevel turns on during an edit goes back to draft** (bl-1242). `edit_workflow`, `repair_workflow` and
   `restore_workflow_version` read the status after each change, also when the call stops half way. They set it back only when it is sure
   that this call caused it. When a person may have done it, they change nothing and tell you (`PUBLIC_STATE_CHANGED`).
