@@ -10,7 +10,7 @@ function server(kind, row, { loses = [] } = {}) {
   const rows = [structuredClone(row)], puts = [];
   const call = async (method, path, body) => {
     if (method === 'GET') return { ok: true, status: 200, json: { [kind]: structuredClone(rows) } };
-    if (method === 'PUT') { puts.push(body); const { name, value, ...rest } = rows[0]; rows[0] = { ...rest, ...(kind === 'customValues' ? {} : value === undefined ? {} : { value }), ...body, dateUpdated: 'later' }; for (const k of loses) delete rows[0][k]; return { ok: true, status: 200, json: {} }; }
+    if (method === 'PUT') { puts.push(body); const { name, value, placeholder, ...rest } = rows[0]; rows[0] = { ...rest, ...body, dateUpdated: 'later' }; for (const k of loses) delete rows[0][k]; return { ok: true, status: 200, json: {} }; }
     throw new Error(`${method} ${path}`);
   };
   return { rows, puts, call };
@@ -41,6 +41,14 @@ test('the preview says what is kept', async () => {
 test('a stored row without a value: a new name is sent alone', async () => {
   const { value: _, ...bare } = VALUE, s = server('customValues', bare), r = await run('manage_custom_value', s, { expectedName: 'Phone line', name: 'Main line', confirm: true });
   assert.equal(r.ok, true, JSON.stringify(r)); assert.deepEqual(s.puts, [{ name: 'Main line' }]);
+});
+test('a new name for a custom field keeps its placeholder', async () => {
+  const s = server('customFields', { id: ID, name: 'Size', dataType: 'TEXT', placeholder: 'For example M', position: 50 }), r = await run('manage_custom_field', s, { expectedName: 'Size', name: 'Shirt size', confirm: true });
+  assert.equal(r.ok, true, JSON.stringify(r)); assert.deepEqual(s.puts, [{ name: 'Shirt size', placeholder: 'For example M' }]); assert.equal(s.rows[0].placeholder, 'For example M');
+});
+test('the preview of a new value does not show the stored secret', async () => {
+  const s = server('customValues', { ...VALUE, value: `Use Bearer eyJ${'a'.repeat(24)}.eyJ${'b'.repeat(24)}.${'c'.repeat(30)} here` }), r = await run('manage_custom_value', s, { expectedName: 'Phone line', value: 'Closed' });
+  assert.equal(r.code, 'CONFIRM_REQUIRED'); assert.doesNotMatch(JSON.stringify(r), /eyJ/); assert.match(r.data.preview.from.value, /^Use Bearer <redacted>/);
 });
 test('something else in the row is lost: the answer is not ok and names it', async () => {
   const field = { id: ID, name: 'Size', dataType: 'SINGLE_OPTIONS', picklistOptions: ['S', 'M'], position: 50 }, s = server('customFields', field, { loses: ['picklistOptions'] });

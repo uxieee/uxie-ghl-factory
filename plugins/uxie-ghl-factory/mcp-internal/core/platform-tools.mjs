@@ -72,9 +72,10 @@ export function unexpectedLocationChanges(pre, post) {
 }
 
 // the three kinds share one shape: /locations/{loc}/{kind}[/{id}] on services
-// `whole`: HighLevel replaces these keys together. A PUT with the new name alone emptied the value of a custom value, with 200 (live 2026-12-23).
+// `whole`: HighLevel replaces these keys together. A PUT with the new name alone emptied the value of a custom value (live 2026-12-23)
+// and the placeholder of a custom field (live 2026-09-08), each time with 200.
 const KINDS = {
-  field: { path: 'customFields', one: 'customField', label: 'custom field' },
+  field: { path: 'customFields', one: 'customField', label: 'custom field', whole: ['name', 'placeholder'] },
   value: { path: 'customValues', one: 'customValue', label: 'custom value', whole: ['name', 'value'] },
   tag: { path: 'tags', one: 'tag', label: 'tag' },
 };
@@ -134,7 +135,7 @@ export function makePlatformTools(deps) {
       const row = list.rows.find((r) => idOf(r) === args.id);
       const kept = (K.whole ?? []).filter((k) => set[k] === undefined && typeof row[k] === 'string');
       const body = { ...Object.fromEntries(kept.map((k) => [k, row[k]])), ...set };
-      const pv = { action: 'update', id: args.id, from: Object.fromEntries(Object.keys(set).map((k) => [k, row[k]])), to: set, ...(kept.length ? { kept } : {}) };
+      const pv = { action: 'update', id: args.id, from: scrubSecrets(Object.fromEntries(Object.keys(set).map((k) => [k, row[k]]))), to: set, ...(kept.length ? { kept } : {}) };
       if (args.confirm !== true) return preview(`${K.label} update`, pv);
       const put = await gw.call('PUT', `/locations/${loc}/${K.path}/${args.id}`, body);
       if (!put.ok) return fromHttp(put.status, put.json);
