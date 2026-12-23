@@ -5,6 +5,7 @@
 // cannot show gets a sentence, so that no call ends "ok" without an effect.
 import { TEXT_KINDS, cssValue } from './style-layer.mjs';
 
+const TEXT_MARGINS = ['marginTop', 'marginBottom'];
 const LAYERS = [['styles', 'wrapper'], ['tabletStyles', 'tabletWrapper'], ['mobileStyles', 'mobileWrapper']];
 const EDGES = ['Top', 'Right', 'Bottom', 'Left'];
 const an = (meta) => (/^[aeiou]/.test(meta) ? `an ${meta}` : `a ${meta}`);
@@ -16,13 +17,23 @@ const words = (value) => String(cssValue(value) ?? '').match(/(?:[^\s(]+(?:\([^(
 const stored = (word) => { const m = /^(-?\d+(?:\.\d+)?)(px|%|em|rem|vh|vw)$/.exec(word); return m ? { value: Number(m[1]), unit: m[2] } : word === '0' ? { value: 0, unit: 'px' } : { value: word }; };
 /** `margin` as its four sides, the only form that the page builder keeps. */
 const sidesOf = (value) => { const w = words(value); const four = [w[0], w[1] ?? w[0], w[2] ?? w[0], w[3] ?? w[1] ?? w[0]]; return EDGES.map((edge, i) => [`margin${edge}`, w.length ? stored(four[i]) : { value: '' }]); };
+/** What a map says about one side of the margin, also in the short form. */
+export const marginOf = (map, side) => map?.[side] ?? (map?.margin === undefined ? undefined : Object.fromEntries(sidesOf(map.margin))[side]);
+const isZero = (value) => /^0(px)?$/.test(String(cssValue(value) ?? '0'));
+/** Two distances that stood one inside the other, as one. */
+const plus = (a, b) => (isZero(b) || isAuto(a) || isAuto(b) ? a : isZero(a) ? b : a.unit === b.unit && [a, b].every((x) => Number.isFinite(Number(x.value))) ? { value: Number(a.value) + Number(b.value), unit: a.unit } : { value: `calc(${cssValue(a)} + ${cssValue(b)})` });
 // They say where the box stands in its column. The element inside the box has no column.
 const OF_THE_BOX = ['alignSelf', 'order', 'flex', 'flexGrow', 'flexShrink', 'flexBasis'];
 
 // What they show is narrower than their box, whatever their width is.
 const LOOSE = ['button', 'image', 'svg', 'qr-code'];
 
-/** `named`: the maps of one call, in the stored shape. `node`: the element as it was. → { maps, moved: [{ from, to }], notes } */
+/**
+ * `named`: the maps of one call, in the stored shape. `node`: the element as it was. → { maps, moved: [{ from, to }], notes, split }
+ *
+ * A side that goes to the wrapper takes the older values of the same side for phones and tablets along: they stood on the element, and would add to the
+ * new one. split: { layer: { side: value } }, what stays of a stored `margin` when one side of it goes.
+ */
 export function placeStyles(meta, named, node = {}) {
   const maps = Object.fromEntries(Object.entries(named).filter(([, map]) => map).map(([layer, map]) => [layer, { ...map }]));
   const moved = []; const notes = [];
@@ -61,14 +72,32 @@ export function placeStyles(meta, named, node = {}) {
       }
     }
     // Its own rule aligns the words in a wide button. Its box aligns the button.
-    if (meta === 'button' && named[own].textAlign !== undefined && maps[box]?.textAlign === undefined) { maps[box] = { ...maps[box], textAlign: named[own].textAlign }; moved.push({ from: `${own}.textAlign`, to: `${box}.textAlign` }); }
+    if (meta === 'button' && named[own].textAlign !== undefined && maps[box]?.textAlign === undefined) { maps[box] = { ...maps[box], textAlign: named[own].textAlign }; moved.push({ from: `${own}.textAlign`, to: `${box}.textAlign` });
+      // The phone and the tablet keep the place that they name themselves.
+      if (own === 'styles') for (const [device, its] of LAYERS.slice(1)) if (cssValue(node[device]?.textAlign) !== undefined && node[its]?.textAlign === undefined && named[device]?.textAlign === undefined && named[its]?.textAlign === undefined) { maps[its] = { ...maps[its], textAlign: node[device].textAlign }; moved.push({ from: `${device}.textAlign`, to: `${its}.textAlign`, isKept: true }); }
+    }
   }
-  return { maps, moved, notes };
+  const isText = TEXT_KINDS.has(meta); const split = {};
+  const gone = moved.filter(({ to }) => /\.margin/.test(to)).map(({ from, to }) => [from.split('.')[0], to.split('.')[1]]);
+  /** An older value of one side, from the element to its box. */
+  const carry = (own, box, side) => {
+    const old = marginOf(node[own], side); if (old === undefined || marginOf(named[own], side) !== undefined) return;
+    if (named[box]?.[side] === undefined) maps[box] = { ...maps[box], [side]: plus(old, node[box]?.[side] ?? node.wrapper?.[side]) };
+    moved.push({ from: `${own}.${side}`, to: `${box}.${side}` }); gone.push([own, side]);
+  };
+  for (const [own, side] of [...gone]) if (own === 'styles') for (const [device, box] of LAYERS.slice(1)) carry(device, box, side);
+  for (const [own, box] of LAYERS) {
+    const sides = gone.filter(([layer]) => layer === own).map(([, side]) => side); if (!sides.length || node[own]?.margin === undefined) continue;
+    // Above and below a text, the page builder shows only the distance of the wrapper.
+    if (isText) for (const side of TEXT_MARGINS) if (!sides.includes(side) && node[own][side] === undefined) { carry(own, box, side); sides.push(side); }
+    split[own] = Object.fromEntries(sidesOf(node[own].margin).filter(([side]) => !sides.includes(side) && node[own][side] === undefined && named[own]?.[side] === undefined));
+  }
+  return { maps, moved, notes, split };
 }
 
 /** A short name stands for these. The later of the two decides, so an old one must not stay behind the new one. */
 export const LONG = Object.freeze({
-  padding: EDGES.map((edge) => `padding${edge}`), background: ['backgroundColor', 'backgroundImage', 'backgroundPosition', 'backgroundRepeat', 'backgroundSize', 'backgroundAttachment'],
+  margin: EDGES.map((edge) => `margin${edge}`), padding: EDGES.map((edge) => `padding${edge}`), background: ['backgroundColor', 'backgroundImage', 'backgroundPosition', 'backgroundRepeat', 'backgroundSize', 'backgroundAttachment'],
   border: ['borderWidth', 'borderStyle', 'borderColor', ...EDGES.map((edge) => `border${edge}`)], borderRadius: ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'],
 });
 
@@ -86,7 +115,10 @@ const DEVICE_LAYERS = ['tabletStyles', 'mobileStyles'];
  * named part of the border takes the whole frame from there.
  */
 export function placeBorder(meta, cls, named, styles, onBox = false) {
-  const off = { on: false, isHidden: false, notes: [] }; if ((cls?.borders?.value ?? cls?.borders) !== 'noBorder') return off;
+  const off = { on: false, isHidden: false, notes: [] }; const now = cls?.borders?.value ?? cls?.borders; const half = { borderTop: 'top border', borderBottom: 'bottom border', borderTopBottom: 'top and bottom border' }[now];
+  // A class for one side hides the others. Whoever names a whole border may want all four.
+  if (half && (named.styles?.border !== undefined || (named.styles?.borderWidth !== undefined && named.styles?.borderStyle !== undefined))) return { ...off, notes: [`this ${meta} shows only its ${half} (class ${now}); choose another border in the page builder for all four sides`] };
+  if (now !== 'noBorder') return off;
   const keys = Object.keys(named.styles ?? {}).filter((key) => BORDER.test(key) && cssValue(named.styles[key]) !== undefined);
   const device = DEVICE_LAYERS.flatMap((layer) => Object.keys(named[layer] ?? {}).filter((key) => BORDER.test(key)).map((key) => `${layer}.${key}`));
   const isNone = (key) => /^(0\D*|none|hidden)(\s|$)/.test(cssValue(styles[key]) ?? '');

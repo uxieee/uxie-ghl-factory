@@ -29,7 +29,7 @@ import { nodeLayerCss, storedMap, LAYER_SPEC_KEYS, TEXT_KINDS } from './style-la
 import { applyDynamicText, DTR_KINDS } from './dynamic-text.mjs';
 import { withStoredClass } from './element-class.mjs';
 import { mergeCss } from './css-merge.mjs';
-import { deviceStrayCss, distanceCss, frameOnBox, iconCss, namedCss, namedSizes, offDevices, shortCss, silentKeys, strayCss } from './restyle.mjs';
+import { deviceStrayCss, distanceCss, frameOnBox, iconCss, namedCss, namedSizes, offDevices, shortCss, silentKeys, strayCss, widthNote } from './restyle.mjs';
 import { FRAME, LONG, placeBorder, placeStyles, showBorder, silentStyles } from './style-place.mjs';
 import { typographyValue, setRootVars, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, isWebFont, upsertCustomFont, customFamily, setPageColors, pageColorValue, PAGE_COLOR_SLOTS } from './page-fonts.mjs';
 import { entranceClass, hoverClass, entranceCss, hoverCss, stripAnimationCss, parentAnimationOffset, ENTRANCE_METAS, HOVER_METAS } from './page-animation.mjs';
@@ -294,7 +294,7 @@ export function applyPageEdits(pageData, ops, { compileSizes = () => '', kindLay
         // "" is an empty value like [] and {}: it clears.
         try { knobs = sectionKnobs(o); styling = sectionStylingPatch(o.customClass === '' ? { ...o, customClass: [] } : o); } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
         const meta = hit.node; const changed = []; const was = structuredClone(meta);
-        const frame = placeBorder('section', meta.class, styling.merge, { ...meta.styles, ...styling.merge.styles });
+        const frame = placeBorder('section', meta.class, { ...styling.replace, ...styling.merge }, { ...meta.styles, ...styling.merge.styles });
         if (frame.on) { styling.merge.class = { ...styling.merge.class, ...showBorder(meta) }; }
         changed.push(...frame.notes.map((note) => `note: ${note}`));
         const isOff = o.entranceAnimation === null && Boolean(meta.class?.entranceAnimation?.value);
@@ -395,18 +395,20 @@ export function applyPageEdits(pageData, ops, { compileSizes = () => '', kindLay
       try { for (const k of ['styles', ...LAYER_SPEC_KEYS]) if (o[k] && Object.keys(o[k]).length) layers[k] = k === 'styles' ? o[k] : storedMap(o[k]); } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
       if (!isPorted) {
         const { meta, type } = hit.node; const isElement = type === 'element'; const sheetNow = () => hit.section.general?.sectionStyles ?? ''; const named = layers;
-        const placed = isElement ? placeStyles(meta, named, beforeNode) : { maps: named, moved: [], notes: [] }; layers = placed.maps;
+        const placed = isElement ? placeStyles(meta, named, beforeNode) : { maps: named, moved: [], notes: [], split: {} }; layers = placed.maps;
         const onBox = isElement && frameOnBox(sheetNow(), hit.node, beforeNode);
         const frame = placeBorder(meta ?? type, beforeNode.class, named, { ...beforeNode.styles, ...named.styles }, onBox); const isHidden = !frame.on && frame.isHidden;
         if (frame.on) { Object.assign(clsPatch, showBorder(hit.node)); mergeInto(hit.node, 'class', { borders: clsPatch.borders }); }
         for (const [layer, patch] of Object.entries(layers)) { mergeInto(hit.node, layer, patch); changed.push(...Object.keys(patch).map((k) => placed.moved.find((m) => m.to === `${layer}.${k}` && !(k in (named[layer] ?? {})))?.from.concat(` → ${layer}.${k}`) ?? `${layer}.${k}`)); }
         // What moved leaves its old place, and so does an older margin of the same side.
-        const left = [...new Map(placed.moved.flatMap(({ from, to }) => { const [layer, key] = from.split('.'); const side = to.split('.')[1]; return [[layer, key], ...(/^margin/.test(side) ? [[layer, side]] : [])]; }).map((x) => [x.join('.'), x])).values()].filter(([layer, key]) => !(key in layers[layer]));
+        const left = [...new Map(placed.moved.filter((m) => !m.isKept).flatMap(({ from, to }) => { const [layer, key] = from.split('.'); const side = to.split('.')[1]; return [[layer, key], ...(/^margin/.test(side) ? [[layer, side]] : [])]; }).map((x) => [x.join('.'), x])).values()].filter(([layer, key]) => !(key in (layers[layer] ?? {})));
+        // What is left of a margin in one value stands on, side by side.
+        for (const [layer, sides] of Object.entries(placed.split)) { forget(hit.node, layer, 'margin'); mergeInto(hit.node, layer, sides); }
         // The page builder gives some kinds a margin in their styles, so the key stays there, with nothing in it.
         for (const [layer, key] of left) if (/^margin./.test(key) && layer === 'styles' && !TEXT_KINDS.has(meta) && key in (hit.node.styles ?? {})) mergeInto(hit.node, layer, { [key]: { value: 0, unit: 'px' } }); else forget(hit.node, layer, key);
         for (const layer of ['styles', ...LAYER_SPEC_KEYS]) {
           const keys = [...Object.keys(layers[layer] ?? {}), ...left.filter(([from]) => from === layer).map(([, key]) => key)]; if (!keys.length) continue;
-          const isDevice = layer === 'tabletStyles' || layer === 'mobileStyles';
+          const isDevice = layer === 'tabletStyles' || layer === 'mobileStyles'; if (layer === 'styles' && isElement) changed.push(...widthNote(sheetNow(), hit.node, beforeNode, keys));
           write((layer === 'styles' ? strayCss(sheetNow(), hit.node, beforeNode, keys) : layer === 'wrapper' ? offDevices(sheetNow(), hit.node, beforeNode.wrapper, keys)
             : deviceStrayCss(sheetNow(), hit.node, layer, isDevice && isHidden ? keys.filter((key) => !FRAME.includes(key)) : keys)) + shortCss(hit.node, layer, keys) + namedCss(hit.node, layer, keys));
         }

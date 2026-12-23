@@ -34,24 +34,50 @@ function withSides(list, gone) {
 const write = (list) => list.map((d) => d.text).join(';');
 const text = (block) => (block.body === null ? block.raw ?? `${block.prelude};` : `${block.prelude}{${block.body}}`);
 
-/** One rule {selector, list} into the blocks of one level. `atEnd`: where a rule goes that has no place yet. */
+const SHORT_NAMES = new Set(['padding', 'margin', 'background', 'border', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'overflow', 'flex', 'font', 'outline', 'text-decoration', 'list-style', 'transition', 'animation']);
+/** The short names that set `prop` too. */
+const coversOf = (prop) => (/^border-.*-radius$/.test(prop) ? ['border-radius'] : prop === 'line-height' ? ['font'] : prop.split('-').map((_, i, all) => all.slice(0, i).join('-')).filter((name) => SHORT_NAMES.has(name) && !(name === 'border' && prop === 'border-radius')));
+const isEdge = (prop) => /^border(-|$)/.test(prop) && !/radius$/.test(prop);
+/** Do the two decide the same thing, or a part of it? */
+const isKin = (a, b) => a === b || coversOf(a).includes(b) || coversOf(b).includes(a) || (isEdge(a) && isEdge(b));
+const CAN_SPLIT = new Set(['padding', 'margin']);
+
+/**
+ * One rule {selector, list} into the blocks of one level. Each value goes where the old one stands. When a block for devices has a value for the same thing,
+ * it goes before that block: a build of ours wrote the colours of a button once more behind it, and a padding that went into that last rule won over the one
+ * for the phone.
+ */
 function putRule(level, selector, wanted) {
   const isOurs = (block) => block.body !== null && !block.prelude.startsWith('@') && splitSelectors(block.prelude).some((s) => plain(s) === selector);
-  const last = level.filter(isOurs).at(-1);
+  const ours = level.filter(isOurs); const listOf = new Map(ours.map((block) => [block, declarationsOf(block.body)]));
   // What stands there last decides. When it is the same value already, nothing changes.
-  const now = new Map(level.filter(isOurs).flatMap((block) => declarationsOf(block.body)).map((d) => [d.prop, d.value]));
+  const now = new Map([...listOf.values()].flat().map((d) => [d.prop, d.value]));
   const list = wanted.filter((d) => (d.value === GONE ? true : plain(now.get(d.prop) ?? '') !== plain(d.value)));
   if (!list.length) return level;
-  const names = new Set(list.map((d) => d.prop)); const gone = list.filter((d) => d.value === GONE).map((d) => d.prop); const fresh = list.filter((d) => d.value !== GONE);
+  const names = new Set(list.map((d) => d.prop)); const gone = list.filter((d) => d.value === GONE).map((d) => d.prop);
+  const place = new Map(); const over = [];   // block, or group → the values that go into it, or before it
+  const has = (block, prop, except = () => false) => (listOf.get(block) ?? []).some((d) => isKin(d.prop, prop) && !except(d.prop));
+  for (const d of list) {
+    if (d.value === GONE) continue;
+    const at = level.findIndex((block) => isGroup(block) && blocks(block.body).some((r) => r.body !== null && splitSelectors(r.prelude).some((s) => plain(s) === selector) && declarationsOf(r.body).some((x) => isKin(x.prop, d.prop))));
+    const before = at === -1 ? ours : ours.filter((block) => level.indexOf(block) < at); const later = ours.filter((block) => !before.includes(block));
+    // A short name behind the block that cannot be split keeps its say, so the value goes behind it.
+    const fixed = later.filter((block) => has(block, d.prop, (x) => x === d.prop || CAN_SPLIT.has(x) || coversOf(x).includes(d.prop))).at(-1);
+    const home = fixed ?? before.filter((block) => has(block, d.prop)).at(-1) ?? before.at(-1) ?? (at === -1 ? undefined : level[at]);
+    place.set(home, [...(place.get(home) ?? []), d]); over.push([d.prop, ours.indexOf(home)]);
+  }
+  /** What a rule behind the new value would set again: a side of its `padding`, or the sides of a new `padding`. */
+  const isOver = (block, prop) => over.some(([name, home]) => ours.indexOf(block) > home && coversOf(prop).includes(name));
   const out = level.flatMap((block) => {
-    if (!isOurs(block)) return [block];
-    const before = declarationsOf(block.body); const rest = withSides(before, gone).filter((d) => !names.has(d.prop)); const own = block === last ? [...rest, ...fresh] : rest;
+    if (!isOurs(block)) return place.has(block) ? [{ prelude: selector, body: write(place.get(block)) }, block] : [block];
+    const before = listOf.get(block); const split = [...gone, ...over.filter(([, home]) => ours.indexOf(block) > home).map(([name]) => name)];
+    const rest = withSides(before, split).filter((d) => !names.has(d.prop) && !isOver(block, d.prop)); const own = [...rest, ...(place.get(block) ?? [])];
     if (own.length === before.length && own.every((d, i) => d.text === before[i].text)) return [block];
     const others = splitSelectors(block.prelude).filter((s) => plain(s) !== selector);
     return [...(others.length ? [{ ...block, prelude: others.join(',') }] : []), ...(own.length ? [{ prelude: selector, body: write(own) }] : [])];
   });
-  if (last || !fresh.length) return out;
-  const rule = { prelude: selector, body: write(fresh) }; const at = out.findIndex((block) => isGroup(block) && splitAll(block).has(selector));
+  if (!place.has(undefined)) return out;
+  const rule = { prelude: selector, body: write(place.get(undefined)) }; const at = out.findIndex((block) => isGroup(block) && splitAll(block).has(selector));
   return at === -1 ? [...out, rule] : [...out.slice(0, at), rule, ...out.slice(at)];
 }
 /** Every selector in the rules of a group. */

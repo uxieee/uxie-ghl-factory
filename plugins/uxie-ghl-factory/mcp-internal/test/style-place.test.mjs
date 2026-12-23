@@ -59,7 +59,7 @@ test('auto margins of a video, a form or a text stay: they work there when it ha
   for (const kind of ['video', 'form', 'heading']) {
     for (const width of [{ width: px(300) }, { width: { value: 50, unit: '%' } }, { maxWidth: px(300) }]) { const r = placeStyles(kind, { styles: { ...width, ...AUTO } }); assert.deepEqual(r.maps, { styles: { ...width, ...AUTO } }); assert.deepEqual(r.notes, []); }
     for (const width of [{}, { width: v('auto') }, { width: { value: 100, unit: '%' } }]) assert.match(placeStyles(kind, { styles: { ...width, ...AUTO } }).notes[0], new RegExp(`this ${kind} is as wide as its column; name a width too`));
-    assert.deepEqual(placeStyles(kind, { styles: { margin: v('8px auto') } }, { styles: { width: px(300) } }), { maps: { styles: AUTO, wrapper: { marginTop: px(8), marginBottom: px(8) } }, moved: [{ from: 'styles.margin', to: 'wrapper.marginTop' }, { from: 'styles.margin', to: 'wrapper.marginBottom' }], notes: [] });
+    assert.deepEqual(placeStyles(kind, { styles: { margin: v('8px auto') } }, { styles: { width: px(300) } }), { split: {}, maps: { styles: AUTO, wrapper: { marginTop: px(8), marginBottom: px(8) } }, moved: [{ from: 'styles.margin', to: 'wrapper.marginTop' }, { from: 'styles.margin', to: 'wrapper.marginBottom' }], notes: [] });
   }
 });
 test('the maps of the call are not changed', () => { const call = { styles: { marginTop: px(4) } }; placeStyles('heading', call); assert.deepEqual(call, { styles: { marginTop: px(4) } }); });

@@ -65,8 +65,9 @@ for (const isOld of [false, true]) for (const layer of ['styles', 'mobileStyles'
 test('what the call does not name stays, on the element and on its box, at every width', () => {
   const moved = [];
   for (const meta of KINDS) for (const layer of ['styles', 'mobileStyles']) for (const named of SETS) {
-    const r = run(meta, true, layer, named); const isText = TEXT_KINDS.has(meta); const family = new Set(Object.keys(named).map(FAMILY)); if (Object.values(named).some((x) => /auto/.test(cssValue(x) ?? ''))) family.add('text');
-    for (const isPhone of [false, true]) { const a = cascade(r.was.general.sectionStyles, isText, isPhone), b = cascade(r.css, isText, isPhone); for (const where of ['box', 'el', 'img']) for (const p of Object.keys(a[where])) { const mine = family.has(p.split('-')[0]); if (mine && !(layer === 'mobileStyles' && !isPhone)) continue; if (a[where][p] !== b[where][p]) moved.push(`${meta} ${layer} ${JSON.stringify(named)} ${isPhone ? 'phone' : 'wide'} ${where} ${p}: ${a[where][p]} → ${b[where][p]}`); } }
+    const r = run(meta, true, layer, named); const isText = TEXT_KINDS.has(meta); const family = new Set(Object.keys(named).map(FAMILY)); const isAuto = Object.values(named).some((x) => /auto/.test(cssValue(x) ?? '') && !named.width?.value?.startsWith?.('auto')); if (isAuto) family.add('text');
+    for (const isPhone of [false, true]) { const a = cascade(r.was.general.sectionStyles, isText, isPhone), b = cascade(r.css, isText, isPhone); for (const where of ['box', 'el', 'img']) for (const p of Object.keys(a[where])) { const mine = family.has(p.split('-')[0]); if (mine && !(layer === 'mobileStyles' && !isPhone)) continue; if (isAuto && where === 'box' && p === 'width' && !LOOSE.includes(meta) && !isText && (layer === 'styles' || isPhone)) continue;   // the box lets go of an old width, or nobody would see the auto margins
+      if (a[where][p] !== b[where][p]) moved.push(`${meta} ${layer} ${JSON.stringify(named)} ${isPhone ? 'phone' : 'wide'} ${where} ${p}: ${a[where][p]} → ${b[where][p]}`); } }
   }
   assert.deepEqual(moved, []);
 });
