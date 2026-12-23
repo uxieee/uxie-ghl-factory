@@ -86,11 +86,7 @@
     "pipelines": {
       "surface": "pipelines-opportunities",
       "internalOnly": [
-        "forecast",
-        "clone",
-        "reorder",
-        "permissions",
-        "restore"
+        "the forecast timeline and the deals behind a forecast number"
       ],
       "publicOnly": []
     },
