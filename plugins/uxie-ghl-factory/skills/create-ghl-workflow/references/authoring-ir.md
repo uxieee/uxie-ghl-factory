@@ -182,12 +182,12 @@ trigger, or find the card, before an opp-stage branch.
   nodes are linear `action`s. Bind the flow to its agent by putting `convTriggerBotId: <agentId>`
   on the `conv_ai_trigger`, and set top-level `workflowType: "agent"` on the IR.
 - **Names the resolver understands** (CLOSED list, `engine/resolve.mjs` — everything else must already
-  be a real ID). Step intent keys: `pipeline`/`stage` (opportunity steps, and `stage` on an If/Else
+  be a real ID), in a build and in the ops of an edit alike. Step intent keys: `pipeline`/`stage` (opportunity steps, and `stage` on an If/Else
   opportunities condition), `user` (assign_user), `assignedTo` (task-notification), `calendar`
   (appointment_booking ONLY), `workflow` (add_to_workflow / remove_from_workflow → `workflow_id`),
   `customValue` (update_custom_value → `custom_value_id`), `offer` (membership grant/revoke), `template`
   (email, the sms family, proposals_estimates_send_document), a human custom-field NAME in
-  update_contact_field / create_update_contact `fields`, `agent` (voice_ai_outbound_call), `employee`
+  update_contact_field / create_update_contact / find_contact `fields` (the row's `title` and `type` are filled in), `agent` (voice_ai_outbound_call), `employee`
   (conversationai_* / update_conversation_ai_status), and `object` on a custom-object workflow. Trigger
   filter values naming a pipeline, stage, calendar, form, survey, user, trigger link, membership product,
   offer, workflow, product, funnel, Facebook page or document template are resolved too.

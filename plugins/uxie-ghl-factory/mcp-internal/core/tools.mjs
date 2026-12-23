@@ -7229,7 +7229,7 @@ export const TOOLS = [
       let editOps;
       try { editOps = resolvePrefixAnchors(args.ops, beforeTemplates); }
       catch (e) { return fail(CODES.VALIDATION_FAILED, e.message, 'Pass the full step id.'); }
-      if (opsNeedResolution(editOps)) {
+      if (opsNeedResolution(editOps, beforeTemplates)) {
         await lists.readFor((rows) => resolveOps(editOps, buildResolvers(rows), beforeTemplates));
         const resolved = resolveOps(editOps, buildResolvers(lists.rows()), beforeTemplates);
         editOps = resolved.ops;

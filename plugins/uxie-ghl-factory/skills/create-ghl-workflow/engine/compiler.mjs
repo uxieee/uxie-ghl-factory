@@ -11,7 +11,7 @@ import { stripNullNext } from './terminals.mjs';
 import { stepNotesToComments } from './step-notes.mjs';
 import { disableRefusal } from './disable-rules.mjs';
 import { checkContactFieldShape } from './contact-field-shapes.mjs';
-import { normalizeContactRows } from './contact-row-types.mjs';
+import { normalizeContactRows, CONTACT_ROW_TITLES } from './contact-row-types.mjs';
 import { numberFormatterFieldTypes, isZeroSkip } from './lints/formatter-skips.mjs';
 import { lintContactLessSteps } from './lints/contact-less-steps.mjs';
 import { lintSmsTemplateBody } from './lints/sms-template-body.mjs';
@@ -126,9 +126,6 @@ function withoutZeroTrimSkip(attrs, node, ctx) {
 // field key, so a row authored as {field:'email'} with no title is refused (live 2026-09-28, knowledge
 // sniffs/workflows-wave1-2026-09-25/live-3G-contacts-run1-title-rule.json). Fill the drawer's title for
 // the standard keys, and accept the object-map form the IR docs show ({ email: '...', firstName: '...' }).
-const CONTACT_ROW_TITLES = { email: 'Email', phone: 'Phone', firstName: 'First Name', lastName: 'Last Name',
-  name: 'Full Name', companyName: 'Company Name', address1: 'Street Address', city: 'City', state: 'State',
-  postalCode: 'Postal Code', country: 'Country', website: 'Website', source: 'Source', dateOfBirth: 'Date Of Birth', timezone: 'Timezone' };
 function withContactRowTitles(attrs) {
   let fields = attrs?.fields;
   if (fields && !Array.isArray(fields) && typeof fields === 'object')
@@ -698,8 +695,8 @@ const CREATE_OPP_ALIASES = {
   pipeline_id: 'pipelineId', monetaryValue: 'value',
 };
 // A pipeline/stage/lost-reason NAME that was never resolved to an id is not a shape the builder can
-// paper over: written verbatim it moves nothing (F5-09 / T1-1). Names resolve on the BUILD path
-// only (orchestrate → resolveIR fetches the account's pipelines); the edit path must be given ids.
+// paper over: written verbatim it moves nothing (F5-09 / T1-1). A build and an edit resolve names first
+// (resolveIR, resolveOps); what is still a name here was compiled without them.
 function refuseUnresolvedOppNames(a, ref, stepType, ctx) {
   const missing = [];
   if (a.pipeline != null && a.pipelineId == null) missing.push(`pipeline '${a.pipeline}'`);
@@ -707,8 +704,8 @@ function refuseUnresolvedOppNames(a, ref, stepType, ctx) {
   if (a.lostReason != null && a.lostReasonId == null) missing.push(`lostReason '${a.lostReason}'`);
   if (!missing.length) return;
   const detail = `${stepType} '${ref}' names ${missing.join(' and ')} but no id was resolved for it. `
-    + `Names resolve only through build_workflow / scripts/build.mjs, which fetch the account's pipelines; on the `
-    + `edit path author pipelineId/stageId from list_account_entities. A name written to the wire moves nothing.`;
+    + `build_workflow and edit_workflow read the account's pipelines for this; without them write `
+    + `pipelineId/stageId from list_account_entities. A name written to the wire moves nothing.`;
   // `ignoreUnresolved` is the caller's documented, deliberate "build it anyway, pointing at
   // nothing" — the same opt-out orchestrate applies to the dependency abort. Honour it here too
   // (loudly) rather than silently revoking a hatch: an unreachable hatch is its own defect class.

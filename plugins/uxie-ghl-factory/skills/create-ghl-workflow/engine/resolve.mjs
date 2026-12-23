@@ -50,6 +50,7 @@ export function buildResolvers(raw = {}) {
     surveyId: (q) => byName(raw.surveys, [(s) => s.name])(q)?.id,
     userId: (q) => byName(raw.users, [(u) => u.email, (u) => u.name, (u) => `${u.firstName ?? ''} ${u.lastName ?? ''}`])(q)?.id,
     customFieldId: (q) => byName(raw.customFields, [(c) => c.name, (c) => c.fieldKey])(q)?.id,
+    customFieldName: (id) => (raw.customFields ?? []).find((c) => c.id === id)?.name,
     // AI agents (voice + conversation AI), matched by name
     agentId: (q) => byName(raw.agents, [(a) => a.name, (a) => a.agentName, (a) => a.title])(q)?.id,
     // SECOND-ORDER (G1–G3): workflows / custom values / trigger links / offers / course products
@@ -171,7 +172,7 @@ export function resolveIR(ir, r) {
 
   walk(ir.graph, (n) => {
     const a = n.attributes ?? {};
-    const type = n.type;
+    const type = n.type ?? n.kind;   // a finder can be written with its kind alone
     // opportunity steps: pipeline/stage names → ids
     // `create_opportunity_strict` resolves names exactly like `create_opportunity`: it is the
     // same authoring surface pointed at the create-only internal helper. Leaving it out meant a
@@ -245,7 +246,7 @@ export function resolveIR(ir, r) {
       for (const f of a.fields) {
         if (!f || f.field == null || STANDARD_CONTACT_FIELDS.has(f.field) || looksLikeId(f.field)) continue;
         const id = r.customFieldId(f.field);
-        if (id) { if (!f.title) f.title = f.field; f.field = id; }
+        if (id) { if (!f.title) f.title = r.customFieldName?.(id) ?? f.field; f.field = id; }
         else unresolved.push({ where: `${type}.field`, name: f.field });
       }
     }
@@ -256,7 +257,7 @@ export function resolveIR(ir, r) {
       for (const f of rows) {
         if (!f || f.field == null || STANDARD_CONTACT_FIELDS.has(f.field) || looksLikeId(f.field)) continue;
         const id = r.customFieldId(f.field);
-        if (id) { if (!f.title) f.title = f.field; f.field = id; }
+        if (id) { if (!f.title) f.title = r.customFieldName?.(id) ?? f.field; f.field = id; }
         else unresolved.push({ where: 'find_contact.field', name: f.field });
       }
     }

@@ -227,7 +227,7 @@ const ctx = { loc: LOC, cid: undefined, uid: UID, companyAge: 0, idGen: makeUuid
 // THE ACCOUNT RESOLVER, gated exactly as the MCP tool gates it: it runs only when an op carries a name, and reads only the
 // lists of the kinds of name it finds. --ignore-unresolved proceeds anyway.
 let editOps = ops;
-if (opsNeedResolution(editOps)) {
+if (opsNeedResolution(editOps, fresh.workflowData.templates ?? [])) {
   const lists = accountLists({ call, loc: LOC });
   await lists.readFor((rows) => resolveOps(editOps, buildResolvers(rows), fresh.workflowData.templates ?? []));
   const resolved = resolveOps(editOps, buildResolvers(lists.rows()), fresh.workflowData.templates ?? []);

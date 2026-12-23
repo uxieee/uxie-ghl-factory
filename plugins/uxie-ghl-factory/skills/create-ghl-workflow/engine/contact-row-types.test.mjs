@@ -6,6 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { compile } from './compiler.mjs';
+import { modifyStep } from './edit.mjs';
 import { makeSeededIdGen } from './idgen.mjs';
 import { loadCatalog } from './catalog.mjs';
 import { VALUE_TYPE_BY_DATATYPE, normalizeContactRows, TIMEZONE_ROW_TYPE } from './contact-row-types.mjs';
@@ -102,4 +103,20 @@ test("find_contact: a TEXT filter row authored as 'text' compiles to 'string' (b
   const find = built.autoSaveBody.workflowData.templates.find((t) => t.type === 'find_contact');
   assert.equal(find.attributes.fields[0].type, 'string');
   assert.ok(warn.messages.some((m) => m.startsWith('CONTACT_ROW_TYPE_REWRITTEN')));
+});
+
+// ─── bl-1511: HighLevel stores title and type with every row, and refuses a find_contact row without them ─────────
+test('a row gets the title and the type that it does not have; what the author wrote stays', () => {
+  const warn = sink();
+  const out = normalizeContactRows([{ field: NUM_ID, value: 3 }, { field: 'email', value: 'x' }, { field: 'timezone', value: 'Europe/London' }, { field: 'dateOfBirth', value: 'x' }, { field: 'city', value: 'x', title: 'Town', type: 'select' }, { field: 'cfOtherCcccccccccc', value: 'x' }], { customFields, warn, ref: 'u' });
+  assert.deepEqual(out, [{ field: NUM_ID, value: 3, title: 'Score', type: 'numerical' }, { field: 'email', value: 'x', title: 'Email', type: 'string' }, { field: 'timezone', value: 'Europe/London', title: 'Timezone', type: 'select' }, { field: 'dateOfBirth', value: 'x', title: 'Date Of Birth' }, { field: 'city', value: 'x', title: 'Town', type: 'select' }, { field: 'cfOtherCcccccccccc', value: 'x' }]);
+  assert.deepEqual(warn.messages, []);
+});
+
+test('a finder that an edit changes gets them too, without the container being built again', () => {
+  const T = compile({ name: 'WF', triggers: [tagTrigger], graph: [{ ref: 'f', type: 'find_contact', name: 'Find', find: { fields: [{ field: 'email', value: 'a' }] } }] }, ctx(sink()))._templates;
+  const { id, attributes } = T.find((t) => t.type === 'find_contact'); const rows = [{ field: NUM_ID, value: 3 }];
+  const after = modifyStep(T, id, { fields: rows }, undefined, ctx(sink())).templates.find((t) => t.id === id).attributes;
+  assert.deepEqual(after, { ...attributes, fields: [{ field: NUM_ID, value: 3, title: 'Score', type: 'numerical' }] }); assert.deepEqual(rows, [{ field: NUM_ID, value: 3 }]);
+  assert.deepEqual(modifyStep(T, id, { fields: rows }).templates.find((t) => t.id === id).attributes.fields, rows, 'without an account nothing is known');
 });

@@ -15,7 +15,7 @@ const resolvers = buildResolvers({
 test('opsNeedResolution is true only when an op carries an intent name', () => {
   assert.equal(opsNeedResolution([{ op: 'renameStep', stepId: 's1', name: 'x' }]), false);
   assert.equal(opsNeedResolution([{ op: 'insertAfter', afterId: 's1', step: { type: 'update_opportunity', attributes: { pipeline: 'Main', stage: 'Engaged' } } }]), true);
-  assert.equal(opsNeedResolution([{ op: 'modifyStep', stepId: 's1', attrPatch: { stage: 'Engaged' } }]), true);
+  assert.equal(opsNeedResolution([{ op: 'modifyStep', stepId: 's1', attrPatch: { stage: 'Engaged' } }], [{ id: 's1', type: 'internal_update_opportunity' }]), true);
   assert.equal(opsNeedResolution([{ op: 'addTrigger', trigger: { type: 'pipeline_stage_updated', filters: [{ field: 'opportunity.pipelineStageId', value: 'Engaged' }] } }]), true);
 });
 
@@ -69,4 +69,48 @@ test('synthetic refs never leak onto the ops', () => {
     { op: 'addTrigger', trigger: { type: 'pipeline_stage_updated', name: 'T', filters: [] } }], resolvers, []);
   assert.equal(out[0].step.ref, undefined);
   assert.equal(out[1].trigger.ref, undefined);
+});
+
+// bl-1511: opsNeedResolution kept its own list of names, and the rows of a contact step were not on it: the word was stored as the field.
+const account = buildResolvers({ customFields: [{ id: 'fieldBudget000000001', name: 'Budget', fieldKey: 'contact.budget', dataType: 'NUMERICAL' }], users: [{ id: 'userAda0000000000001', name: 'Ada Example' }], triggerLinks: [{ id: 'linkPrice00000000001', name: 'Price list' }] });
+const row = (field, more = {}) => ({ field, value: 5000, ...more });
+
+test('a custom field named in a row needs the account, in each place where a build resolves it', () => {
+  const need = (ops, stored) => opsNeedResolution(ops, stored);
+  const stored = [{ id: 's1', type: 'update_contact_field' }, { id: 's2', type: 'sms' }];
+  assert.equal(need([{ op: 'appendStep', step: { type: 'update_contact_field', attributes: { fields: [row('Budget')] } } }]), true);
+  assert.equal(need([{ op: 'appendStep', step: { type: 'create_update_contact', attributes: { fields: [row('email'), row('Budget')] } } }]), true);
+  assert.equal(need([{ op: 'appendStep', step: { kind: 'find_contact', type: 'find_contact', find: { fields: [row('Budget')] }, onFound: [], onNotFound: [] } }]), true);
+  assert.equal(need([{ op: 'appendStep', step: { kind: 'if_else', branches: [{ conditions: [], then: [{ type: 'update_contact_field', attributes: { fields: [row('Budget')] } }] }] } }]), true);
+  assert.equal(need([{ op: 'modifyStep', stepId: 's1', attrPatch: { fields: [row('Budget')] } }], stored), true);
+  assert.equal(need([{ op: 'appendStep', step: { type: 'task-notification', attributes: { assignedTo: 'Ada Example' } } }]), true);
+  assert.equal(need([{ op: 'appendStep', step: { kind: 'wait', type: 'wait', attributes: { type: 'link_clicked', link: ['Price list'] } } }]), true);
+  assert.equal(need([{ op: 'addBranch', containerId: 's9', name: 'Won', conditions: [{ conditionType: 'opportunities', stage: 'Won' }] }]), true);
+});
+
+test('ids, standard fields and texts need nothing, so such an edit reads no list for them', () => {
+  const stored = [{ id: 's1', type: 'update_contact_field' }];
+  for (const ops of [
+    [{ op: 'appendStep', step: { type: 'update_contact_field', attributes: { fields: [row('fieldBudget000000001'), row('email')] } } }],
+    [{ op: 'modifyStep', stepId: 's1', attrPatch: { fields: [row('fieldBudget000000001')] } }],
+    [{ op: 'appendStep', step: { type: 'task-notification', attributes: { assignedTo: 'contact.assigned_user' } } }],
+    [{ op: 'appendStep', step: { type: 'sms', attributes: { body: 'Budget' } } }],
+    [{ op: 'addBranch', containerId: 's9', name: 'Won', conditions: [{ conditionType: 'opportunities', stage: 'stageWon00000000001' }, { conditionType: 'contact_detail', conditionSubType: 'tags', conditionValue: ['a'] }] }],
+    [{ op: 'deleteStep', stepId: 's1' }], [null], [], undefined,
+  ]) assert.equal(opsNeedResolution(ops, stored), false, JSON.stringify(ops));
+});
+
+test('the edit gets the id and the title of the field, as a build does', () => {
+  const ops = [{ op: 'modifyStep', stepId: 's1', attrPatch: { fields: [row('budget'), row('email')] } }, { op: 'appendStep', step: { kind: 'find_contact', type: 'find_contact', find: { fields: [row('contact.budget')] }, onFound: [], onNotFound: [] } }, { op: 'appendStep', step: { type: 'update_contact_field', attributes: { fields: [row('Budgett')] } } }];
+  const { ops: out, unresolved } = resolveOps(ops, account, [{ id: 's1', type: 'update_contact_field' }]);
+  assert.deepEqual(out[0].attrPatch.fields, [row('fieldBudget000000001', { title: 'Budget' }), row('email')]);
+  assert.equal(out[1].step.find.fields[0].field, 'fieldBudget000000001');
+  assert.deepEqual(unresolved, [{ where: 'update_contact_field.field', name: 'Budgett' }]);
+});
+
+test('a new branch gets the id of the stage that its condition names', () => {
+  const ops = [{ op: 'addBranch', containerId: 's9', name: 'Engaged', conditions: [{ conditionType: 'opportunities', stage: 'Engaged' }] }, { op: 'appendStep', step: { type: 'update_opportunity', attributes: { stage: 'New' } } }, { op: 'addBranch', containerId: 's9', name: 'Lost', conditions: [{ conditionType: 'opportunities', stage: 'Ghost' }] }];
+  const { ops: out, unresolved } = resolveOps(ops, resolvers, []);
+  assert.equal(out[0].conditions[0].conditionValue, 'S2'); assert.equal(out[1].step.attributes.stageId, 'S1'); assert.equal(ops[0].conditions[0].conditionValue, undefined);
+  assert.deepEqual(unresolved, [{ where: 'if_else opportunities.stage', name: 'Ghost' }]);
 });

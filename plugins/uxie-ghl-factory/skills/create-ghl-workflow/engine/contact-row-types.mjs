@@ -24,16 +24,28 @@ export const VALUE_TYPE_BY_DATATYPE = Object.freeze({
 export const TIMEZONE_FIELD = 'timezone';
 export const TIMEZONE_ROW_TYPE = 'select';
 
+/** The drawer's title of each standard contact field. The builder stores it in the row, and some of its rules read the title, not the field. */
+export const CONTACT_ROW_TITLES = Object.freeze({ email: 'Email', phone: 'Phone', firstName: 'First Name', lastName: 'Last Name',
+  name: 'Full Name', companyName: 'Company Name', address1: 'Street Address', city: 'City', state: 'State',
+  postalCode: 'Postal Code', country: 'Country', website: 'Website', source: 'Source', dateOfBirth: 'Date Of Birth', timezone: 'Timezone' });
+
 const WARN_CODE = 'CONTACT_ROW_TYPE_REWRITTEN';
 
-// The builder's type for one row, or undefined when the row's field is neither the Time Zone nor a custom field the account lists.
+// The builder's type for one row, or undefined when the row's field is neither a standard one nor a custom field the account lists.
 const builderTypeFor = (row, customFields) => {
   if (row.field === TIMEZONE_FIELD) return TIMEZONE_ROW_TYPE;
   const custom = customFields.find((c) => c && c.id === row.field);
-  return custom ? VALUE_TYPE_BY_DATATYPE[custom.dataType] : undefined;
+  if (custom) return VALUE_TYPE_BY_DATATYPE[custom.dataType];
+  return CONTACT_ROW_TITLES[row.field] && row.field !== 'dateOfBirth' ? 'string' : undefined;
+};
+// HighLevel stores the title with every row, and refuses a find_contact row that has none (bl-1511). An authored title stays.
+const titled = (row, customFields) => {
+  const title = row.title || customFields.find((c) => c && c.id === row.field)?.name || CONTACT_ROW_TITLES[row.field];
+  return title && title !== row.title ? { ...row, title } : row;
 };
 
 // Returns a NEW array of rows. Rows are copied, never mutated: the caller keeps what it wrote.
+//   - no title on a known field       → the name of the custom field, or the drawer's title of a standard field
 //   - no type on a known field        → the builder's type (no warning: the drawer needs it)
 //   - type 'text'                     → the builder's type, or 'string' when the field is not listed (warned)
 //   - Time Zone authored as anything but 'select' → 'select' (warned)
@@ -41,8 +53,9 @@ const builderTypeFor = (row, customFields) => {
 export function normalizeContactRows(rows, { customFields = [], warn, ref = '?' } = {}) {
   if (!Array.isArray(rows)) return rows;
   const lists = Array.isArray(customFields) ? customFields : [];
-  return rows.map((row) => {
-    if (!row || typeof row !== 'object' || typeof row.field !== 'string') return row;
+  return rows.map((given) => {
+    if (!given || typeof given !== 'object' || typeof given.field !== 'string') return given;
+    const row = titled(given, lists);
     const builder = builderTypeFor(row, lists);
     if (row.type === undefined) return builder === undefined ? row : { ...row, type: builder };
     const timezoneWrong = row.field === TIMEZONE_FIELD && row.type !== TIMEZONE_ROW_TYPE;
