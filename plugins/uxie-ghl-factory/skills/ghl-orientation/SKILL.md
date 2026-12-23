@@ -1,6 +1,6 @@
 ---
 name: ghl-orientation
-description: "Start here for any GoHighLevel (GHL) task or question, even with no GHL tool: a business problem (such as missed calls, no-shows, few reviews, unpaid invoices), what an account holds, a map of it, what a term means, which skill or API fits. Covers contacts, custom fields and values, tags, tasks, smart lists, the sub-account record, inbox (find, send, snippets), reviews, ads, app store. Routes to workflows, social and email, chat and voice AI, calendars, forms, funnels, blogs, courses, events, payments, stores, pipelines, snapshots, AI Studio and setup."
+description: "Start here for any GoHighLevel (GHL) task or question, even with no GHL tool: a business problem (such as missed calls, no-shows, few reviews, unpaid invoices), what an account holds, a map of it, what a term means, which skill or API fits. Covers contacts, custom fields and values, tags, tasks, smart lists, account record, inbox (find, send, snippets), reviews, ads, reports, app store. Routes to workflows, social and email, chat and voice AI, calendars, forms, funnels, blogs, courses, events, payments, stores, pipelines, snapshots, AI Studio and setup."
 ---
 
 # GHL Orientation
@@ -9,6 +9,8 @@ Read the reference that matches your gap; don't load them all by default:
 - references/problem-index.md — read the whole file first, do not only search it, when the user describes a business problem ("nobody answers at night") and
   names no feature: which features help, what they need, their limits, and what builds them. Examples, not the menu: look
   further and combine features when that helps more
+- references/numbers.md — a question about numbers ("how did we do last month?", leads, calls, show rate, revenue, reviews): which read answers it,
+  how to count in the account's time zone, and what the number leaves out. No tool reads a dashboard
 - references/object-model.md — what exists in a sub-account and how it relates; start here for a map or diagram of an account
 - references/api-worlds.md — public vs internal API: capabilities, risk, choosing
 - references/domain-gotchas.md — calendars, forms, custom fields, tags, snapshots

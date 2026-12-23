@@ -13,6 +13,16 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Added
+- **"How did we do last month?" has a page** (`ghl-orientation`, `references/numbers.md`). For leads, calls, visits, deals, money, reviews, campaigns and adverts it
+  names the read that answers the question, how to count in the account's time zone, and what the number leaves out: a voicemail counts as an
+  answered call, most accounts mark no no-shows, and a won deal is not money. No tool reads a dashboard of HighLevel. Most rows follow HighLevel's
+  documentation; the ones that we ran are marked. The endpoint catalogue has the two reads behind the call report.
+
+### Fixed
+- Three sentences said that HighLevel has no official command where it has one now: the summary and the slippage of the forecast, sending a document or
+  contract, and posts to a community group. The same for clone, reorder, permissions and restore of a pipeline.
+
 ## [1.52.0] - Unreleased
 
 ### Added

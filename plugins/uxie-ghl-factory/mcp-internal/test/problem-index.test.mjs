@@ -13,7 +13,7 @@ const text = readFileSync(join(SKILLS, 'ghl-orientation/references/problem-index
 const ops = new Map(JSON.parse(readFileSync(resolve(HERE, '../catalog/public-ops.json'), 'utf8')).ops.map((o) => [o.id, o]));
 
 const HEADER = '| # | When the user says | What helps | It needs | Build it with | Status |';
-const NUMBERS = Array.from({ length: 20 }, (_, i) => i + 1);
+const NUMBERS = Array.from({ length: 21 }, (_, i) => i + 1);
 const rows = text.split('\n').filter((l) => /^\| \d+ \|/.test(l)).map((l) => {
   const cells = l.split('|').slice(1, -1).map((c) => c.trim());
   return { n: Number(cells[0]), cells, build: cells[4] ?? '', status: cells[5] };
@@ -22,7 +22,7 @@ const intro = text.slice(0, text.indexOf(HEADER));
 const limits = new Map([...text.slice(text.indexOf('## When to choose')).matchAll(/^(\d+)\. (.+)$/gm)].map((m) => [Number(m[1]), m[2]]));
 const named = (row) => [...row.build.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
 
-test('20 rows, each complete, with one of two statuses', () => {
+test('21 rows, each complete, with one of two statuses', () => {
   assert.ok(text.includes(HEADER), 'the table header');
   assert.deepEqual(rows.map((r) => r.n), NUMBERS);
   for (const r of rows) {

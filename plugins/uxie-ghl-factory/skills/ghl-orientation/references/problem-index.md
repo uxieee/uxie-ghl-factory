@@ -39,6 +39,7 @@ These rows are examples, not the menu. Find the best answer for this business, a
 | 18 | I want to send news to all customers | an email campaign | a sending domain; people who agreed to email | `ghl-social-email` | not proven by us |
 | 19 | A second branch needs the same setup | a snapshot of the first account, loaded in the second | agency access; a check for conflicts first | `ghl-snapshots` | proven |
 | 20 | Shoppers leave without paying | the store's abandoned-cart email, or an abandoned-checkout workflow | a HighLevel store or checkout | `ghl-payments-stores`; `create-ghl-workflow` | not proven by us |
+| 21 | How did we do last month? | a short report counted from the records, beside the month before | staff who mark won deals and no-shows | `ghl-orientation` (numbers) | not proven by us |
 
 ## When to choose something else, and what we have not seen
 
@@ -62,3 +63,4 @@ These rows are examples, not the menu. Find the best answer for this business, a
 18. For a few people, use a workflow. Not for bought lists.
 19. Published workflows arrive published and start at once: load draft copies (`duplicate_workflow`), or turn each one off as it arrives. Do not switch off the first branch to get drafts. Steps that assign a person still name the first branch's staff, and webhook steps still point to the first account: fix both. Custom values can arrive blank. The conflict check does not see items built by hand. Contacts, staff, phone numbers, domains and connections do not travel. A workflow can arrive 15 minutes after the rest.
 20. The store email goes to every shopper who leaves: ask before you switch it on. Not seen: either one sent.
+21. If nobody marks them, start there: a rate over empty fields is worse than none. Bank payments are not in it. Not seen: calls, payments and reviews counted this way.
