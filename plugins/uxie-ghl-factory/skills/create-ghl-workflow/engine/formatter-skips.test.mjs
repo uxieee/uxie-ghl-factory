@@ -6,6 +6,7 @@ import { makeSeededIdGen } from './idgen.mjs';
 import { loadCatalog } from './catalog.mjs';
 import { lintFormatterSkips, numberFormatterFieldTypes } from './lints/formatter-skips.mjs';
 import { runLints } from './lints/runner.mjs';
+import { gateDocument } from './document-gate.mjs';
 
 const ctx = (warns = []) => ({ loc: 'LOC', cid: 'CID', uid: 'UID', companyAge: 27, idGen: makeSeededIdGen('f'), catalog: loadCatalog(), warn: (m) => warns.push(m) });
 const one = (node, c = ctx()) => compile({ name: 'W', triggers: [], graph: [{ ref: 'n', kind: 'action', name: 'N', ...node }] }, c)
@@ -56,4 +57,12 @@ test('lint reports both stored shapes; clean shapes report nothing', () => {
   assert.deepEqual(lintFormatterSkips(T).map((f) => f.stepId), ['a', 'b']);
   const r = runLints({ templates: T, triggers: [] }, { packs: ['platform'] });
   assert.deepEqual(r.platform.filter((f) => f.rule === 'FORMATTER_RUNTIME_SKIP').map((f) => f.stepId), ['a', 'b']);
+});
+
+test('bl-483: replace_text with other names than find and replace is refused, in a build and in the gate of every write', () => {
+  const step = (extras) => ({ type: 'text_formatter', attributes: { formatterType: 'replace_text', field: 'a+b', ...(extras ? { extras } : {}) } });
+  for (const extras of [{ search: '+', replace: '%2B' }, { find: '', replace: 'x' }, undefined]) assert.throws(() => one(step(extras)), (e) => e.code === 'FORMATTER_EXTRAS' && /replace_text reads extras \{find, replace\}\. With other names HighLevel skips this step on every run and its output is empty\./.test(e.message), JSON.stringify(extras));
+  assert.deepEqual(one(step({ find: '+', replace: '%2B' })).attributes.extras, { find: '+', replace: '%2B' }); assert.ok(one(step({ find: '+' })), 'nothing in place of it: the drawer lets Replace stay empty');
+  const bad = { id: 'a', name: 'Encode', next: null, parentKey: null, order: 0, ...step({ search: '+' }) }; assert.deepEqual(lintFormatterSkips([bad]).map((f) => [f.stepId, f.severity]), [['a', 'error']]);
+  assert.ok(gateDocument([bad]).errors.some((f) => f.check === 'FORMATTER_RUNTIME_SKIP' && f.stepId === 'a')); assert.equal(gateDocument([bad], { scope: new Set(['other']) }).errors.length, 0, 'a step that nobody touched stops no edit');
 });

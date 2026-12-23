@@ -26,6 +26,7 @@ import { fires } from './enforce.mjs';
 import { checkStepRefs } from './graph-refs.mjs';
 import { danglingParentKeys } from './edit.mjs';
 import { checkFieldCaps, describeCap } from './field-caps.mjs';
+import { lintFormatterSkips } from './lints/formatter-skips.mjs';
 import { ENGINE_ATTR_KEYS } from './compiler.mjs';
 import { TYPES_OUTSIDE_CATALOG } from './ir.mjs';
 import { OBSERVED_TOP_LEVEL_KEYS, OBSERVED_ATTRIBUTE_KEYS, OBSERVED_INNER_TYPES } from './observed-step-keys.mjs';
@@ -287,6 +288,7 @@ export function gateDocument(templates = [], { catalog = loadCatalog(), marketpl
   for (const f of checkFieldCaps(templates)) {
     out.push({ check: 'FIELD_CAP', severity: 'error', stepId: f.stepId ?? null, stepName: f.step ?? f.stepName ?? null, type: f.type ?? null, message: describeCap(f) });
   }
+  for (const f of lintFormatterSkips(templates)) out.push(finding(f.code, 'error', templates.find((t) => t?.id === f.stepId), f.msg));
   for (const d of danglingParentKeys(templates)) {
     out.push({ check: 'PARENT_KEY', severity: 'error', stepId: d.id, stepName: d.name, type: null, message: `parentKey points at '${d.parentKey}', which is not a step in this workflow` });
   }

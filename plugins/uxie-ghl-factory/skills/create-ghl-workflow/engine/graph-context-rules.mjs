@@ -182,10 +182,26 @@ function splitterBranchLeadsWithContainer(list) {
   return out;
 }
 
+// A WAIT FOR A REPLY offers only the messages above it on its own path (models/conditions/Wait.ts:1540-1556, read in the builder's code);
+// HighLevel refused a wait that named one of another branch (seen once, bl-733). In 2,538 stored workflows all 124 named steps stand above.
+const MESSAGE_TYPES = new Set(['sms', 'email', 'messenger', 'instagram-dm', 'manual-sms', 'gmb', 'call', 'live_chat_response', 'tiktok-dm']);
+const NO_MESSAGE = /^(wait|if_else|transition|goto|loop|router|drip|math_operation|custom_code|workflow_goal|update_|create_|find_|add_|remove_|assign_|internal_(?:create|update)_)/;
+function replyWaitOutOfReach(list) {
+  const byId = new Map(list.map((t) => [t?.id, t])), before = new Map(), link = (id, from) => { if (id && byId.has(from)) before.set(id, (before.get(id) ?? new Set()).add(from)); };
+  for (const t of list) { if (!t) continue; link(t.id, t.parentKey); link(t.id, t.parent); for (const n of [t.next].flat()) link(n, t.id); if (t.type === 'goto') link(t.attributes?.targetNodeId, t.id); }
+  return list.filter((t) => t?.type === 'wait' && t.attributes?.type === 'reply').flatMap((t) => {
+    const above = new Set([t.id]); for (const id of above) for (const up of before.get(id) ?? []) above.add(up);
+    return [t.attributes.reply].flat().map((id) => byId.get(id)).filter(Boolean).flatMap((s) => {
+      const why = !above.has(s.id) || s === t ? 'which does not run before it on the same path' : !MESSAGE_TYPES.has(s.type) && NO_MESSAGE.test(s.type) ? 'which is no message step' : null;
+      return why ? [`wait '${t.name ?? t.id}' listens to step "${s.name ?? s.id}", ${why}. HighLevel refused to save such a wait (seen once). Name a message step (sms, email, …) above the wait.`] : [];
+    });
+  });
+}
+
 export function checkGraphContextRules(templates, { warn, skipGraphContextRules } = {}) {
   if (skipGraphContextRules === true) return [];
   const list = Array.isArray(templates) ? templates : [];
-  const findings = [...gotoPlacement(list), ...mathUpstreamRefs(list), ...manualStepHoldsChain(list), ...findAfterCreateRace(list), ...splitterBranchLeadsWithContainer(list)];
+  const findings = [...gotoPlacement(list), ...mathUpstreamRefs(list), ...manualStepHoldsChain(list), ...findAfterCreateRace(list), ...splitterBranchLeadsWithContainer(list), ...replyWaitOutOfReach(list)];
   for (const f of findings) warn?.(`GRAPH_CONTEXT: ${f}`);
   return findings;
 }

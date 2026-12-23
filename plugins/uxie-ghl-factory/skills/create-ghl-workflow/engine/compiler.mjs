@@ -12,7 +12,7 @@ import { stepNotesToComments } from './step-notes.mjs';
 import { disableRefusal } from './disable-rules.mjs';
 import { checkContactFieldShape } from './contact-field-shapes.mjs';
 import { normalizeContactRows } from './contact-row-types.mjs';
-import { numberFormatterFieldTypes, isZeroSkip } from './lints/formatter-skips.mjs';
+import { numberFormatterFieldTypes, isZeroSkip, noFind, REPLACE_TEXT } from './lints/formatter-skips.mjs';
 import { lintContactLessSteps } from './lints/contact-less-steps.mjs';
 import { lintSmsTemplateBody } from './lints/sms-template-body.mjs';
 import { lintEventStartRecurring } from './lints/event-start-recurring.mjs';
@@ -113,6 +113,7 @@ function withNumberFormatterFieldTypes(attrs, node) {
 // text_formatter trim with extras.skip 0 is skipped at run time ("Invalid data. key: skip, value: 0",
 // live 2026-09-25); omitting skip trims from the start, which is what skip 0 means. Drop it.
 function withoutZeroTrimSkip(attrs, node, ctx) {
+  if (noFind(attrs)) throw new IRError('FORMATTER_EXTRAS', `text_formatter '${node.ref ?? node.name}': ${REPLACE_TEXT}`);
   if (attrs?.formatterType !== 'trim' || !isZeroSkip(attrs?.extras?.skip)) return attrs;
   const { skip, ...extras } = attrs.extras;
   ctx?.warn?.(`FORMATTER_SKIP_ZERO: text_formatter '${node.ref ?? node.name}' trim skip ${JSON.stringify(skip)} removed — `

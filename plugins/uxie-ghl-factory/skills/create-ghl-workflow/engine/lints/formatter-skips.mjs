@@ -10,6 +10,7 @@
 //     author can produce the mismatch.
 //   - text_formatter `trim` with extras.skip 0 ("Invalid data. "key" : "skip" , "value" : "0".").
 //     skip must be omitted or > 0; omitting it trims from the start.
+//   - text_formatter `replace_text` without extras.find: "key find undefined" in the log of a client account (bl-483).
 //
 // Pure, never throws. `error` severity: the document is broken for every run, not merely risky.
 
@@ -21,6 +22,9 @@ export function numberFormatterFieldTypes(action) {
 }
 
 export const isZeroSkip = (v) => v !== undefined && v !== null && v !== '' && Number(v) === 0;
+
+export const REPLACE_TEXT = 'replace_text reads extras {find, replace}. With other names HighLevel skips this step on every run and its output is empty.';
+export const noFind = (a) => a?.formatterType === 'replace_text' && !a.extras?.find;
 
 export function lintFormatterSkips(templates) {
   const out = [];
@@ -38,6 +42,7 @@ export function lintFormatterSkips(templates) {
               + `Set ${k}: '${want[k]}'.` });
       }
     }
+    if (t.type === 'text_formatter' && noFind(a)) out.push({ code: 'FORMATTER_RUNTIME_SKIP', severity: 'error', stepId: t.id, msg: `text_formatter '${t.name ?? t.id}': ${REPLACE_TEXT}` });
     if (t.type === 'text_formatter' && a.formatterType === 'trim' && isZeroSkip(a.extras?.skip)) {
       out.push({ code: 'FORMATTER_RUNTIME_SKIP', severity: 'error', stepId: t.id,
         msg: `text_formatter '${t.name ?? t.id}' trims with skip ${JSON.stringify(a.extras.skip)} — GHL skips this step `

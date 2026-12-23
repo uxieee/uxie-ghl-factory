@@ -782,3 +782,9 @@ test('bl-1056: a Loop and a Router as GHL stores them: a build creates the tags 
   assert.match(bad.aborted, /compile rejected \(BRANCH_KEY\)[^]*'colour'/); assert.equal(none.calls.length, 0);
   assert.match((await orchestrate(spec([router([{ name: 'A', colour: 'red' }])]), none.gw, { dryRun: true })).check.errors[0].code, /BRANCH_KEY/);
 });
+
+test('bl-365: a build says what its trigger does in a real run, before anything is created', async () => {
+  const { gw } = mockGateway({ tags: ['new-tag'] }), report = await orchestrate({ ...tagIR(), triggers: [{ ref: 't', type: 'dnd_contact', name: 'Opt-out', filters: [{ field: 'contact.dnd', value: 'true' }] }] }, gw);
+  assert.equal(report.warnings.filter((w) => /^DND_TRIGGER_REFUSED: HighLevel refuses most changes for this trigger/.test(w)).length, 1, JSON.stringify([report.aborted, report.warnings]).slice(0, 600));
+  assert.ok(!(await orchestrate(tagIR(), mockGateway({ tags: ['new-tag'] }).gw)).warnings.some((w) => /DND_TRIGGER_REFUSED|INVOICE_VIEWED|STARTS_ITSELF/.test(w)));
+});

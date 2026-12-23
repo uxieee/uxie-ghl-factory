@@ -222,3 +222,15 @@ test('a wait between them silences it, and a find with no create above is silent
     { warn: (m) => alone.push(m) });
   assert.deepEqual(alone.filter((w) => /INDEX and lags/.test(w)), []);
 });
+
+test('bl-733: a wait for a reply names a message that does not stand before it', () => {
+  const say = (list) => { const warns = []; checkGraphContextRules(list, { warn: (m) => warns.push(m) }); return warns.filter((w) => /listens to step/.test(w)); };
+  const step = (id, type, parentKey, next = null, attributes = {}) => ({ id, type, name: id, parentKey, next, attributes }), wait = (parentKey, ...reply) => step('w', 'wait', parentKey, null, { type: 'reply', reply });
+  const branch = (id, parent, next) => ({ id, type: 'transition', name: id, parent, parentKey: parent, next }), fork = [step('m0', 'email', null, 'f'), step('f', 'find_contact', 'm0', ['b1', 'b2']), branch('b1', 'f', 'm1'), branch('b2', 'f', 'w'), step('m1', 'sms', 'b1')];
+  assert.deepEqual(say([step('m1', 'sms', null, 'w'), wait('m1', 'm1')]), []); assert.deepEqual(say([...fork, wait('b2', 'm0')]), [], 'above the branches');
+  assert.deepEqual(say([...fork, wait('b2', 'm0', 'm1')]), ['GRAPH_CONTEXT: wait \'w\' listens to step "m1", which does not run before it on the same path. HighLevel refused to save such a wait (seen once). Name a message step (sms, email, …) above the wait.']);
+  assert.equal(say([step('w', 'wait', null, 'm1', { type: 'reply', reply: ['m1'] }), step('m1', 'sms', 'w')]).length, 1, 'the message comes after the wait');
+  assert.match(say([step('t', 'add_contact_tag', null, 'w'), wait('t', 't')])[0], /"t", which is no message step/); assert.deepEqual(say([step('x', 'some_marketplace_dm', null, 'w'), wait('x', 'x')]), [], 'nobody can say'); assert.deepEqual(say([wait(null, 'gone')]), [], 'checkStepRefs names it');
+  assert.deepEqual(say([step('m1', 'sms', null, 'a'), step('a', 'if_else', 'm1', ['y', 'n']), { ...step('y', 'if_else', 'a', 'g'), parent: 'a' }, { ...step('n', 'if_else', 'a', 'w'), parent: 'a' }, step('g', 'goto', 'y', null, { targetNodeId: 'w' }), wait('n', 'm1')]), []);
+  assert.deepEqual(say([step('m2', 'sms', null, 'g'), step('g', 'goto', 'm2', null, { targetNodeId: 'w' }), wait(null, 'm2')]), [], 'a Go To brings the person here');
+});
