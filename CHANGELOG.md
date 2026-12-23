@@ -50,11 +50,11 @@ separately (18 known faults closed with a live proof).
   and names the field; make that change in HighLevel. `repair_workflow` still puts a hidden value back, but only into the row that it came
   from: before, a header that was added in front moved the login of one header into the next. Earlier versions have these faults: do not
   edit a text that holds a key with them.
-- **A registration that is bound to one sub-account reaches fewer others** (bl-1577). The limit looked only at `locationId` and
-  `location_id`. `raw_request` could name another sub-account through `altId`, another letter case, `/locations/{id}` in the path or a
+- **A registration that is bound to one sub-account reaches fewer others** (bl-1577). The limit looked at `locationId`,
+  `location_id`, `locationIds` and `locations`, and not at other names. `raw_request` could name another sub-account through `altId`, another letter case, `/locations/{id}` in the path or a
   list such as `newLocations`, and `check_snapshot_conflicts` through its targets. All of these are refused now, also in files that
-  `edit_workflow` and `repair_workflow` read. Still open: a few tools take a record by its id and do not compare whose it is, and some
-  routes that no catalogue describes. Both repairs were tested against a fake server, not live.
+  `edit_workflow` and `repair_workflow` read. Still open: a few tools take a record by its id and do not compare whose it is; `companyId` and
+  `altType: company` in `raw_request` name an agency and are not checked; and some routes that no catalogue describes. Both repairs were tested against a fake server, not live.
 - **Invoice tools refuse the invoice of another sub-account** (bl-1551). `get_invoice_share_url` and `get_payment_mode` read the invoice
   first and go on only when it names this sub-account. An agency login can reach the invoices of every sub-account.
 - `build_funnel_page` with `publish: true` publishes the version of its own save, never an older one or somebody else's.
