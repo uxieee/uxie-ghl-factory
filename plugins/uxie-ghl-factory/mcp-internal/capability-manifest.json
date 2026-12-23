@@ -578,6 +578,11 @@
     "path": "/workflow/{loc}/{wid}"
   },
   {
+    "tool": "restore_workflow_version",
+    "method": "PUT",
+    "path": "/workflow/{loc}/change-status"
+  },
+  {
     "tool": "get_trigger_logs",
     "method": "GET",
     "path": "/workflow/{loc}/trigger"
@@ -1285,6 +1290,11 @@
   },
   {
     "tool": "edit_workflow",
+    "method": "PUT",
+    "path": "/workflow/{loc}/change-status"
+  },
+  {
+    "tool": "edit_workflow",
     "method": "POST",
     "path": "/workflow/{loc}/trigger"
   },
@@ -1402,6 +1412,11 @@
     "tool": "repair_workflow",
     "method": "PUT",
     "path": "/workflow/{loc}/{wid}"
+  },
+  {
+    "tool": "repair_workflow",
+    "method": "PUT",
+    "path": "/workflow/{loc}/change-status"
   },
   {
     "tool": "repair_workflow",
@@ -1591,6 +1606,16 @@
     "tool": "find_workflows_using",
     "method": "GET",
     "path": "/workflow/{loc}/{wid}"
+  },
+  {
+    "tool": "find_workflows_using",
+    "method": "GET",
+    "path": "/workflow/{loc}/list"
+  },
+  {
+    "tool": "find_workflows_using",
+    "method": "GET",
+    "path": "/workflow/{loc}/trigger"
   },
   {
     "tool": "get_workflow_settings",
@@ -2527,6 +2552,11 @@
   {
     "tool": "build_funnel_page",
     "method": "GET",
+    "path": "/funnels/lookup/list"
+  },
+  {
+    "tool": "build_funnel_page",
+    "method": "GET",
     "path": "/funnels/custom-fonts"
   },
   {
@@ -2608,6 +2638,11 @@
     "tool": "get_funnel",
     "method": "GET",
     "path": "/funnels/builder/get-versions"
+  },
+  {
+    "tool": "get_funnel",
+    "method": "GET",
+    "path": "/funnels/builder/page/data"
   },
   {
     "tool": "get_funnel",
