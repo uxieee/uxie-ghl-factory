@@ -13524,7 +13524,8 @@ export const TOOLS = [
       + 'with the same classifier check_smart_lists audits with, and counts first: how many contacts the '
       + 'filter matches, and how many the account holds. It refuses a filter that matches everybody. '
       + 'In a small or new account this can be right: ask the user, then allowEverybody:true. A filter that '
-      + 'could not be counted is always refused. One that matches nobody is said first. Removal is UI-only: DELETE 404s on this rail and PUT {deleted:true} is refused.',
+      + 'could not be counted is always refused. One that matches nobody is said first. The list belongs to the signed-in user: '
+      + 'the official campaign commands did not find it with the public token, so aim a campaign at a tag. Removal is UI-only: DELETE 404s on this rail and PUT {deleted:true} is refused.',
     inputSchema: schema({
       locationId: z.string(),
       listName: z.string(),
@@ -13673,6 +13674,8 @@ export const TOOLS = [
       const nobody = nobodyYet ? { matchesNobody: `${nobodyYet} That is right only for a list that fills up later.` } : {};
 
       const body = { locationId: args.locationId, listName: args.listName, filterSpecs, columns };
+      const campaigns = 'This list belongs to the signed-in user. The official campaign commands, with the public token, did not find such lists (seen 2026-12-23, four lists: SMART_LIST_NOT_FOUND). '
+        + 'For a campaign use a tag, or a list that emails-v3__list-audience-options really shows.';
       const preview = {
         ...nobody,
         creates: body,
@@ -13681,6 +13684,7 @@ export const TOOLS = [
         differential,
         ...(unverified.length ? { unverifiedFields: unverified, unverifiedNote: 'this account has a TEXTBOX_LIST custom field, whose option ids are valid filter keys but are not enumerable from the customFields read. These could not be confirmed either way.' } : {}),
         ...(mistranslated.length ? { columnWarning: `these column keys are filter-DSL spellings and will not render as columns: ${mistranslated.join(', ')}. Columns use the contacts-screen ids (${DEFAULT_COLUMN_KEYS.join(', ')}); they do not affect filtering.` } : {}),
+        campaigns,
         removal: 'There is no delete on this rail — DELETE 404s and PUT {deleted:true} is refused. The list can be removed from the interface.',
       };
       if (args.confirm !== true) {
@@ -13734,6 +13738,7 @@ export const TOOLS = [
           + 'nesting is not what you need to check. What an API still cannot tell you is whether YOUR filter selects the '
           + 'contacts you meant: compare the matched count below against what you expected, and if it matters, open the list '
           + 'and confirm the Filters control shows a count with no "unsaved changes" banner.',
+        campaigns,
         removal: 'No delete exists on this rail. Remove it from the interface if it is not wanted.',
       });
     }, args),

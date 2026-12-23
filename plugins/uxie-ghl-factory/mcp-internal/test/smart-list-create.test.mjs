@@ -221,6 +221,11 @@ test('the caller says that everybody is meant: a counted "everybody" goes throug
   assert.equal((await run({ conditions: [TAG_CONDITION], allowEverybody: true }, { matched: 175, total: 175 })).r.code, 'CONFIRM_REQUIRED', 'the preview stays');
 });
 
+// Seen on 2026-12-23: four lists of this tool, asked for with the public token: 422 SMART_LIST_NOT_FOUND, and not among the audience options.
+test('the answer says whose list it is, before somebody plans a campaign with it', async () => {
+  for (const text of [create.description, (await run({ conditions: [TAG_CONDITION] })).r.data.preview.campaigns, (await run({ conditions: [TAG_CONDITION], confirm: true })).r.data.campaigns]) { assert.match(text, /belongs to the signed-in user/); assert.match(text, /campaign/); assert.match(text, /tag/); }
+});
+
 test('allowEverybody does not open the other refusals: no condition, or a field that the account does not have', async () => {
   for (const args of [{ conditions: [] }, { groups: [{ conditions: [] }] }, { conditions: [{ field: 'custom_fields.gone', operator: 'eq', value: 'x' }] }]) {
     const { r, gw } = await run({ ...args, confirm: true, allowEverybody: true });

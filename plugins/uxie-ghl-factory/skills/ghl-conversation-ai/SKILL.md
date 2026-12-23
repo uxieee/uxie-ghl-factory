@@ -166,6 +166,9 @@ the operator first, as the confirm section below says.
   does the work) — omit the subagent's model or pick another from the roster; 🔴 **Computer** (`sandbox_browser`,
   `sandbox_file`, `sandbox_exec` — the agent opens and clicks websites) has **no stop route**: switching it off does
   not release a running sandbox, so ask before turning it on.
+  🔴 **HighLevel's own build command gives a new agent every CRM skill**, sending and writing too, although the text asked twice for reading only (seen
+  live 2026-12-23). So build with `create_studio_agent` and name the skills in `plugins` (without it, all of them too). After an official build read
+  `plugins[].allSkills` before a publish, and tell the user.
   Read its **Traps** first: a builder-chat edit can re-add every CRM skill; the agent-view chat bills while the
   test panel is free; a use-case template creates an agent; 🔴 a config PUT cannot remove a trigger (`triggers: []`
   is ignored and the stored ones stay enabled; send each back with `enabled: false`).

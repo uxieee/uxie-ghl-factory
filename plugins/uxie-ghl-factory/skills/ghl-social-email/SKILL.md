@@ -34,7 +34,7 @@ text. Then use `ghl-workflow-specialist`. For a launch or an old list, the best 
 | What is already planned? | `social-planner-v3__get-posts` | `type: "scheduled"`; `limit` and `skip` are text, not numbers |
 | Which domain may send? | `emails-v3__list-sending-domains` | no domain and `smtpMode` false: stop, the owner adds one |
 | Was this email sent before? | `emails-v3__list-email-campaigns` | name, status |
-| Which tags and lists? | `emails-v3__list-audience-options` | `source`: `tag`, `smart_list` or `segment` |
+| Which tags and lists? | `emails-v3__list-audience-options` | `source`: `tag`, `segment`, or `smart_list`: only the lists of the token's own user |
 | How many people? | `emails-v3__estimate-recipients` | the most who can get it, not who will |
 
 ## 3. Posts
@@ -82,8 +82,8 @@ Short names here start with `emails-v3__`.
 {"scheduleType":"batch","timeZone":"America/New_York","userId":"<user id>",
  "emailMeta":{"subject":"<subject>","fromName":"<name>","fromEmail":"<address on the domain>"},
  "recipients":{"type":"custom_segment","conditions":[
-   {"kind":"smart_list","values":["<list id>"]},
-   {"kind":"tag","values":["<tag id>"],"negate":true,"join":"and"}]},
+   {"kind":"tag","values":["<tag id>"]},
+   {"kind":"tag","values":["<tag id of who stays out>"],"negate":true,"join":"and"}]},
  "scheduleConfig":{"sendAt":"2027-01-12 09:00 AM","batch":{"batchSize":100,"interval":2,"intervalUnit":"hours","skipDays":["Sat","Sun"],
   "windowStart":"09:00 AM","windowEnd":"05:00 PM"}}}
 ```
@@ -104,8 +104,8 @@ Short names here start with `emails-v3__`.
 
 ## 6. What to ask before anything goes out
 
-Ask in words, with every blank filled; the server's own question may show ids only. When it answers `confirm=true` with a question,
-nothing went out: show what is new in it, or repeat the call. "Send it now, don't ask" is not a yes: they have not seen the numbers.
+Ask in words, every blank filled; the server's own question may show ids only. If `confirm=true` brings a question back, nothing
+went out: show what is new in it, or repeat the call. "Send it now, don't ask" is not a yes: they have not seen the numbers.
 
 > **Posts.** I will schedule N posts on [account name] ([network]). The first goes out on [day, time, time zone]. The texts and pictures are above. They are
 > public at once, and deleting one here may leave it on the network. Shall I schedule these N posts?
@@ -124,12 +124,12 @@ nothing went out: show what is new in it, or repeat the call. "Send it now, don'
 
 ## 8. What the plugin's own tools add
 
-- `create_smart_list` makes the list, shows how many it holds and refuses one that matches everybody; `check_smart_lists` finds lists that show everybody (making,
-  counting and finding were seen; the refusal is new). A number filter
-  "greater than", written by command, showed nobody in the app (seen). A list on the last appointment: not built by us. Open a new list once in the app.
-- Not known: whether `emails-v3__list-audience-options` shows a list that our tool made. If not, use a tag.
+- `create_smart_list` makes the list, shows how many it holds and refuses one that matches everybody (new); `check_smart_lists` finds such lists (seen). A number
+  filter "greater than", written by command, showed nobody in the app (seen). Open a new list once there.
+- **For a campaign, use a tag.** A list of our tool belongs to the signed-in user, not to the public token: `estimate-recipients` did not find four
+  of them (`SMART_LIST_NOT_FOUND`). Use a list only when `list-audience-options` shows it.
 - `emails-v3__create-email-template` saves a design for campaigns and automations. `create-ghl-workflow` builds the automation; one can also start
-  from a post (the trigger opens in the builder; not seen running).
+  from a post (not seen running).
 - `ghl-funnels-pages` for the page behind the link, `list_brand_voices` for the tone, `manage_snippets` for saved replies to those who answer.
 
 ## 9. Prove it afterwards

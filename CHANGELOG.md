@@ -38,6 +38,8 @@ commit bodies carry the detail.
   only a remark before, and the list was written. In a small or new account "everybody" can be right: `allowEverybody: true` writes such a list, but never one that
   could not be counted. A filter that matches nobody is said first. Several groups joined with OR were counted as if they were joined with AND; the number is now that
   of the list (not yet seen live with several groups).
+- **`create_smart_list` says whose list it is.** It belongs to the signed-in user, and HighLevel's official campaign commands did not find four such lists with the
+  public token. So a campaign needs a tag, and the skill for campaigns says so.
 - **`check_smart_lists` finds a list without any condition** (bl-1598). HighLevel writes "no filter" as one empty group, and such a list was called right. The advice now
   fits the cause: a list without a condition needs one, a list with the wrong nesting needs the right one.
 - **A publish keeps the schema (JSON-LD) of the page** (bl-1107, bl-1525). `build_funnel_page` sends the schema of the page along with each save,

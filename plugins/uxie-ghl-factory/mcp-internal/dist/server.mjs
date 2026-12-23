@@ -263261,7 +263261,7 @@ var TOOLS2 = [
   },
   {
     name: "create_smart_list",
-    description: `${describe3("create_smart_list", "Create a smart list whose filter the contacts screen will actually apply \u2014 risk: write")}. Preview by default; confirm:true writes. You pass FLAT conditions and this builds the envelope: \`filterSpecs.filters\` has to be nested TWO levels (an outer group whose children are groups) and the one-level shape any reasonable caller writes \u2014 the same one POST /contacts/search/2 takes \u2014 is accepted with a 201, reads back byte-identical, and is then DISCARDED by the contacts screen, which renders the entire account. Because no read-back can catch that, this refuses to write a filter naming a field the account does not offer, checks the built envelope with the same classifier check_smart_lists audits with, and counts first: how many contacts the filter matches, and how many the account holds. It refuses a filter that matches everybody. In a small or new account this can be right: ask the user, then allowEverybody:true. A filter that could not be counted is always refused. One that matches nobody is said first. Removal is UI-only: DELETE 404s on this rail and PUT {deleted:true} is refused.`,
+    description: `${describe3("create_smart_list", "Create a smart list whose filter the contacts screen will actually apply \u2014 risk: write")}. Preview by default; confirm:true writes. You pass FLAT conditions and this builds the envelope: \`filterSpecs.filters\` has to be nested TWO levels (an outer group whose children are groups) and the one-level shape any reasonable caller writes \u2014 the same one POST /contacts/search/2 takes \u2014 is accepted with a 201, reads back byte-identical, and is then DISCARDED by the contacts screen, which renders the entire account. Because no read-back can catch that, this refuses to write a filter naming a field the account does not offer, checks the built envelope with the same classifier check_smart_lists audits with, and counts first: how many contacts the filter matches, and how many the account holds. It refuses a filter that matches everybody. In a small or new account this can be right: ask the user, then allowEverybody:true. A filter that could not be counted is always refused. One that matches nobody is said first. The list belongs to the signed-in user: the official campaign commands did not find it with the public token, so aim a campaign at a tag. Removal is UI-only: DELETE 404s on this rail and PUT {deleted:true} is refused.`,
     inputSchema: schema({
       locationId: external_exports.string(),
       listName: external_exports.string(),
@@ -263386,6 +263386,7 @@ var TOOLS2 = [
       const nobodyYet = matched === 0 ? `This filter matches nobody now: 0 of ${accountTotal} contacts.` : "";
       const nobody = nobodyYet ? { matchesNobody: `${nobodyYet} That is right only for a list that fills up later.` } : {};
       const body3 = { locationId: args.locationId, listName: args.listName, filterSpecs, columns };
+      const campaigns = "This list belongs to the signed-in user. The official campaign commands, with the public token, did not find such lists (seen 2026-12-23, four lists: SMART_LIST_NOT_FOUND). For a campaign use a tag, or a list that emails-v3__list-audience-options really shows.";
       const preview2 = {
         ...nobody,
         creates: body3,
@@ -263394,6 +263395,7 @@ var TOOLS2 = [
         differential,
         ...unverified.length ? { unverifiedFields: unverified, unverifiedNote: "this account has a TEXTBOX_LIST custom field, whose option ids are valid filter keys but are not enumerable from the customFields read. These could not be confirmed either way." } : {},
         ...mistranslated.length ? { columnWarning: `these column keys are filter-DSL spellings and will not render as columns: ${mistranslated.join(", ")}. Columns use the contacts-screen ids (${DEFAULT_COLUMN_KEYS.join(", ")}); they do not affect filtering.` } : {},
+        campaigns,
         removal: "There is no delete on this rail \u2014 DELETE 404s and PUT {deleted:true} is refused. The list can be removed from the interface."
       };
       if (args.confirm !== true) {
@@ -263441,6 +263443,7 @@ var TOOLS2 = [
         differential,
         ...unverified.length ? { unverifiedFields: unverified } : {},
         verification: 'The record stored, and its envelope is the shape the contacts screen requires. That envelope is RENDER-PROVEN: a list built this way showed 5 of 239 contacts with "Filters (1)" and no banner, while the same filter written one level flatter showed all 239 \u2014 measured in a browser against that control 2026-09-07. So the nesting is not what you need to check. What an API still cannot tell you is whether YOUR filter selects the contacts you meant: compare the matched count below against what you expected, and if it matters, open the list and confirm the Filters control shows a count with no "unsaved changes" banner.',
+        campaigns,
         removal: "No delete exists on this rail. Remove it from the interface if it is not wanted."
       });
     }, args)
