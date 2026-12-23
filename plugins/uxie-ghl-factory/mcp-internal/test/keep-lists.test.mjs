@@ -28,6 +28,16 @@ test('set_agent_deployment: an empty list of numbers alone is refused before any
   }
 });
 
+test('set_agent_deployment: with confirm, a refusal gives the same reason as the preview', async () => {
+  const row = { id: 'r1', locationId: 'LOC', agentId: 'ME', channel: 'SMS', providerId: 'SMS', agentProductType: 'conversation_ai', enabled: false, allIdentifiers: true, excludeTags: ['vip'] };
+  for (const [stored, args, why] of [[[row], { includeTags: ['vip'] }, /Pass both lists/], [[{ ...row, excludeTags: 'vip' }], {}, /could not be read as a list/], [[row, { ...row, id: 'r2' }], {}, /ambiguous/]]) {
+    for (const confirm of [false, true]) {
+      const seen = []; const r = await run('set_agent_deployment', { agentId: 'ME', channel: 'SMS', enabled: true, ...args, confirm }, async (method) => { seen.push(method); return answer(stored); });
+      assert.equal(r.code, 'VALIDATION_FAILED'); assert.match(r.detail, why); assert.deepEqual(seen, ['GET']);
+    }
+  }
+});
+
 test('edit_workflow updateSettings: a new sender number keeps the sender name, the e-mail and the time window', async () => {
   let doc = { _id: 'WID', id: 'WID', name: 'Flow', status: 'draft', version: 3, timezone: 'account', window: { condition: 'when', start: '07:00', end: '20:00', days: [0, 6] },
     senderAddress: { from_name: 'Sam', from_email: 'sam@example.com', from_number: '+15551234567' }, workflowData: { templates: [{ id: 's1', type: 'add_contact_tag', name: 'Tag', order: 0, attributes: { type: 'add_contact_tag', tags: ['a'] } }] } };

@@ -3414,6 +3414,7 @@ export const TOOLS = [
         // Fail closed: a dry run that errors or answers no preview refuses here; it never falls through to the write.
         const dry = await executeDeployment({ gw, locationId: args.locationId, intent, confirm: false });
         if (dry.http) return withFailureData(fromHttp(dry.http.status ?? 502, dry.http.json), { preview: dry.preview, verification: dry.verification });
+        if (dry.detail) return withFailureData(fail(CODES[dry.code] ?? CODES.ENGINE_ABORT, dry.detail, 'Nothing was written.'), { preview: dry.preview });
         if (!dry.preview || dry.ok === false) {
           return fail(CODES.ENGINE_ABORT, 'the routing dry run did not produce a preview; nothing was written', 'Re-read the routing table and try again.');
         }
