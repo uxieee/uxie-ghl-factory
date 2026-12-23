@@ -44,6 +44,28 @@ separately (18 known faults closed with a live proof).
   A few tools have no read that settles it and always say unclear after a 5xx: `raw_request`, snapshots, and most course writes.
 
 ### Fixed
+- **A hidden secret is no longer overwritten with its mark** (bl-1576). A read shows a login or token inside a text as `<redacted>`. When that
+  text was changed and written back, eight tools stored the mark over the real secret and answered "ok": custom values, snippets, chat
+  and voice agents, forms, funnel pages and headers, blog categories. A tool that writes now refuses the mark before anything is written
+  and names the field; make that change in HighLevel. `repair_workflow` still puts a hidden value back, but only into the row that it came
+  from: before, a header that was added in front moved the login of one header into the next. Earlier versions have these faults: do not
+  edit a text that holds a key with them.
+- **A new name for a custom value keeps its text** (bl-1579). `manage_custom_value` sent only the new name. HighLevel replaces the whole
+  record, so the text was empty afterwards, and the tool said "ok" (found in a live test on 2026-12-23). In the same way
+  `manage_custom_field` emptied the placeholder of a field. An update now sends name and value, or name and placeholder, together. For custom values, custom fields and tags the tool also compares the whole row after the write and names everything
+  else that changed, with the old value. If you renamed a custom value or a custom field with an earlier version, check its text or its placeholder.
+- **A chat bot keeps its lists, and a workflow keeps its sender** (bl-1580, bl-1581). `set_agent_deployment` emptied every list that the call
+  did not name, so a bot could write to people who were excluded. It keeps each list now: only an empty tag list empties it,
+  `allIdentifiers: true` also ends the list of numbers, and an empty list of numbers alone is refused, because it means all numbers. Two or
+  more `excludeTags` need `excludeTagsOperator` unless OR is stored: with AND only people who have all of the tags are excluded.
+  `edit_workflow` `updateSettings` keeps the parts of `senderAddress` and `window` that you do not name: `null` or `""` removes a part of
+  `senderAddress`, and in `window` it gives the default of the builder. Tested against a fake server, not live. If you changed a deployment with an
+  earlier version, look at its excluded tags and its numbers.
+- **A registration that is bound to one sub-account reaches fewer others** (bl-1577). The limit looked at `locationId`,
+  `location_id`, `locationIds` and `locations`, and not at other names. `raw_request` could name another sub-account through `altId`, another letter case, `/locations/{id}` in the path or a
+  list such as `newLocations`, and `check_snapshot_conflicts` through its targets. All of these are refused now, also in files that
+  `edit_workflow` and `repair_workflow` read. Still open: a few tools take a record by its id and do not compare whose it is; `companyId` and
+  `altType: company` in `raw_request` name an agency and are not checked; and some routes that no catalogue describes. Both repairs were tested against a fake server, not live.
 - **Invoice tools refuse the invoice of another sub-account** (bl-1551). `get_invoice_share_url` and `get_payment_mode` read the invoice
   first and go on only when it names this sub-account. An agency login can reach the invoices of every sub-account.
 - `build_funnel_page` with `publish: true` publishes the version of its own save, never an older one or somebody else's.

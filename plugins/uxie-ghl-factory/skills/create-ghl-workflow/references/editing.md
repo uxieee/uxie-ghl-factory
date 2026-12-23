@@ -59,8 +59,8 @@ go-on lane becomes top level; refused while a step being removed is still refere
 (`{stepId,disabled}`), and `disableStepsByType`
 (`{type,disabled}`) — plus the trigger ops `addTrigger` / `modifyTrigger` / `deleteTrigger`
 (see "Editing TRIGGERS" below), and **`updateSettings`** (`{settings:{…}}` — the Settings tab's
-keys, merged over the stored values and validated by the same contract as `settings:` in a
-build: `window`, `timezone`, `stopOnResponse`, `senderAddress`, `workflowNote`, `statsView`…,
+keys, merged over the stored values (`window` and `senderAddress` key by key: a key goes away only with
+`null` or `""`) and validated by the same contract as `settings:` in a build: `window`, `timezone`, `stopOnResponse`, `senderAddress`, `workflowNote`, `statsView`…,
 plus **`name`**, the workflow's own name, capped at the builder's 100 characters;
 a settings-only edit still commits with one PUT).
 

@@ -281,8 +281,24 @@ function groupByStep(hits) {
   return [...groups.values()];
 }
 
+// Is row i of a list still the row that is stored at i? A secret goes back only then: by its position alone it went into another row
+// as soon as a row was added, removed or moved. A row is known by its name. Without a name, or with two rows of one name, only a list
+// that did not change at all says it.
+const ROW_NAMES = ['id', '_id', 'key', 'name', 'field', 'header', 'label', 'title'];
+const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const namesOf = (row) => (isRecord(row) ? ROW_NAMES.filter((k) => ['string', 'number'].includes(typeof row[k]) && !String(row[k]).includes(REDACTED)) : []);
+const isSameBut = (sent, stored) => (typeof sent === 'string' && sent.includes(REDACTED)) || (Array.isArray(sent) ? Array.isArray(stored) && sent.length === stored.length && sent.every((v, i) => isSameBut(v, stored[i]))
+  : isRecord(sent) ? isRecord(stored) && Object.keys(sent).length === Object.keys(stored).length && Object.entries(sent).every(([k, v]) => Object.hasOwn(stored, k) && isSameBut(v, stored[k])) : Object.is(sent, stored));
+function isSameRow(sent, stored, i) {
+  if (!Array.isArray(stored)) return false;
+  const names = namesOf(sent[i]);
+  const has = (row) => isRecord(row) && names.every((k) => row[k] === sent[i][k]);
+  if (names.length && stored.filter(has).length <= 1) return has(stored[i]);
+  return isSameBut(sent, stored);
+}
+
 /**
- * FOR VALIDATION ONLY — never for a write. Returns `templates` with every field that is EXACTLY the
+ * For a check, and for repair_workflow. Returns `templates` with every field that is EXACTLY the
  * placeholder replaced by the value the STORED step with the same id holds at the same path.
  *
  * Why: the ordinary edit loop is export_workflow → change something → validate_workflow({templates}).
@@ -305,6 +321,7 @@ export function restoreRedactedForValidation(templates, storedTemplates) {
   const restored = [];
   const unresolved = [];
   const at = (obj, keys) => keys.reduce((o, k) => (o == null ? undefined : o[k]), obj);
+  const isInItsRow = (step, stored, keys) => keys.every((k, n) => typeof k !== 'number' || isSameRow(at(step, keys.slice(0, n)), at(stored, keys.slice(0, n)), k));
   const out = (templates ?? []).map((step) => {
     if (!step || typeof step !== 'object') return step;
     const copy = structuredClone(step);
@@ -314,14 +331,16 @@ export function restoreRedactedForValidation(templates, storedTemplates) {
         if (!node.includes(REDACTED)) return;
         const path = keys.join('.');
         const original = stored ? at(stored, keys) : undefined;
-        const restorable = node === REDACTED && original !== undefined
+        const isStored = node === REDACTED && original !== undefined
           && !(typeof original === 'string' && original.includes(REDACTED));
+        const restorable = isStored && isInItsRow(step, stored, keys);
         if (restorable) {
           at(copy, keys.slice(0, -1))[keys[keys.length - 1]] = structuredClone(original);
           restored.push({ stepId: step.id, name: step.name ?? null, path });
         } else {
           unresolved.push({ stepId: step.id ?? null, name: step.name ?? null, path,
-            reason: node === REDACTED ? 'no stored value at this path to restore from'
+            reason: isStored ? 'the rows of this list moved, so it is not sure whose secret this is'
+              : node === REDACTED ? 'no stored value at this path to restore from'
               : 'the placeholder is embedded inside a longer string, which may carry your edit' });
         }
         return;

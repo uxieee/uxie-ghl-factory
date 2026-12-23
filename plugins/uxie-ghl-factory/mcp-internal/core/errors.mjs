@@ -337,12 +337,16 @@ export function explainSecret(value, key = '') {
 // The pair rule reads the pair's NAME (its `key` or `name`) and redacts the paired `value`. The list is WORDS, not the bare
 // substring "key": Idempotency-Key or contentKey are opaque identifiers, and redacting them would make a workflow
 // unrepairable through an export round trip (repair_workflow refuses a <redacted> write-back).
-const SECRET_PAIR_NAME = /secret|hmac|token|passw(?:or)?d|passphrase|bearer|signature|credential|cookie|api[-_ ]?key|access[-_ ]?key|private[-_ ]?key|signing[-_ ]?key|authorization|authentication|\bx-?auth\b|auth[-_ ](?:key|token|secret|code|header)/i;
+const SECRET_PAIR_NAME = /(?:secret|hmac|token|passw(?:or)?d|passphrase|bearer|signature|credential|cookie|api[-_ ]?key|access[-_ ]?key|private[-_ ]?key|signing[-_ ]?key|authorization|authentication|\bx-?auth\b|auth[-_ ](?:key|token|secret|code|header))/i;
 // Short names that are secrets only as the WHOLE name (a leading x- is ignored): Google's `key=AIza…` query parameter, `auth`, `sid`,
 // `pass`. Whole-name matching cannot hit Idempotency-Key, contentKey or "Keyword".
 const SECRET_PAIR_EXACT = new Set(['key', 'auth', 'pwd', 'pass', 'jwt', 'hmac', 'sig', 'session', 'sessionid', 'sid', 'apikey']);
 const isSecretPairName = (name) => typeof name === 'string'
   && (SECRET_PAIR_NAME.test(name) || SECRET_PAIR_EXACT.has(name.trim().toLowerCase().replace(/^x-/, '')));
+// The same names for the guard that keeps the mark of a hidden secret out of a write (never-store-the-mark.mjs): one list decides what
+// a read hides and what a write refuses. In a text the short names count as whole words only: the `key` of "monkey" is none.
+export const namesSecret = (name) => typeof name === 'string' && (isSecretKey(name) || isSecretPairName(name));
+export const SECRET_WORD = `(?:${SECRET_PAIR_NAME.source}|(?<![a-z0-9])(?:${[...SECRET_PAIR_EXACT].join('|')}))(?:[-_ ]?id|s)?(?![a-z0-9])`;
 // A second net, independent of the NAME: a pair value (or a header-map scalar) that LOOKS like a credential. A header called
 // "X-Anything" carrying "Bearer abc…" is redacted. Anchored and length-bounded so "Bearer" alone or a short word stays.
 const SECRET_VALUE_SHAPE = [

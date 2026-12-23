@@ -42,7 +42,7 @@ into three parts, not a tool-calling system prompt.
 | Default KB (get-or-create; the Conversation AI dashboard fires it on every visit, 2026-10-29) | `POST` | `/knowledge-base/default` (`{locationId, migrateDocs:true}`) |
 | Default prompt template | `GET` | `/conversations-ai/prompt/default?locationId=…&intentType=…` |
 | Deployment routing rows (one per channel) | `GET` | `/agent-deployment/routing-config/configs?locationId=…&agentId=…` |
-| Update a routing row (the PATCH merges; `set_agent_deployment` sends the full row and verifies the whole table) | `PATCH` | `/agent-deployment/routing-config/configs/:rowId` |
+| Update a routing row (the PATCH merges; `set_agent_deployment` sends the keys that change and verifies the whole table) | `PATCH` | `/agent-deployment/routing-config/configs/:rowId` |
 | Remove a routing row: there is no row delete — **deleting the agent removes its rows** (live 2026-09-29: the other rows byte-identical after) | `DELETE` | `/ai-employees/employees/:agentId` |
 | Live-chat widget picker (`offset`+`limit` required) | `GET` | `/chat-widget/list?locationId=…&chatType=liveChat&offset=0&limit=20` |
 | Update / delete an action | `PUT` · `DELETE` | `/ai-employees/actions/:actionId` (DELETE body `{employeeId}`) |
@@ -290,7 +290,7 @@ is no AI simulation tab, no Phone or Voice-widget card and no per-row hours in t
 also held **Outbound** (channels & activation, triggers — `outbound-and-campaigns.md`) and **Schedule** (working hours,
 per agent: below). The routing table is the **inbound** half only.
 
-The routing calls are AI-rail. `set_agent_deployment` writes one agent's row (create, or a full-row PATCH) and proves
+The routing calls are AI-rail. `set_agent_deployment` writes one agent's row (create, or a PATCH of the keys that change) and proves
 the rest of the table unchanged. Reads are `raw_request` with `host:"ai"`: any "is this agent actually live?" audit
 reads the rows directly. `/chat-widget/list` answers identically on backend and services, but needs a real `chatType`
 (an empty one is 422). 🔴 A create **drops empty lists**: POST `excludeTags: []` stores no `excludeTags` key, while
@@ -327,9 +327,8 @@ Select all → Update):
 {"enabled":true,"allIdentifiers":true,"specificIdentifiers":[],"includeTags":[],"includeTagsOperator":"AND","excludeTags":[],"excludeTagsOperator":"AND"}
 ```
 
-A partial body is **UNPROVEN** — no subset-of-keys body has ever been sent, so whether the
-endpoint merges or replaces is unknown. Send the full row, then GET the rows back before
-claiming the fix.
+The PATCH **merges** (live-proven 2026-09-08: `{includeTags}` alone left every other key as it was). GET the rows
+back before claiming the fix.
 
 **Clone rule:** leave Live chat on *All widgets*, never a specific widget id — widget ids change
 when an account or widget is cloned, and a pinned id fails silently (inferred from the dead id

@@ -8,7 +8,7 @@
 // create is permanent), any location key other than facebookUrl (timezone, business info, consent/compliance and
 // messaging, settings, reseller: each needs its own set-restore record first), user writes (bl-1428), agency objects.
 import { z } from 'zod';
-import { ok, fail, fromHttp, CODES } from './errors.mjs';
+import { ok, fail, fromHttp, CODES, scrubSecrets } from './errors.mjs';
 import { readBack } from './read-back.mjs';
 
 const SERVICES = 'https://services.leadconnectorhq.com';
@@ -72,11 +72,17 @@ export function unexpectedLocationChanges(pre, post) {
 }
 
 // the three kinds share one shape: /locations/{loc}/{kind}[/{id}] on services
+// `whole`: HighLevel replaces these keys together. A PUT with the new name alone emptied the value of a custom value (live 2026-12-23)
+// and the placeholder of a custom field (live 2026-09-08), each time with 200.
 const KINDS = {
-  field: { path: 'customFields', one: 'customField', label: 'custom field' },
-  value: { path: 'customValues', one: 'customValue', label: 'custom value' },
+  field: { path: 'customFields', one: 'customField', label: 'custom field', whole: ['name', 'placeholder'] },
+  value: { path: 'customValues', one: 'customValue', label: 'custom value', whole: ['name', 'value'] },
   tag: { path: 'tags', one: 'tag', label: 'tag' },
 };
+
+// What a PUT changed besides the keys that were sent. Times move with each write. A merge key does not: it keeps the first name.
+const FOLLOWS = /^(date_?updated|updated_?(at|by)|last_?updated.*)$/i;
+export const changedBesides = (before, after, sent) => Object.keys(before ?? {}).filter((k) => !Object.hasOwn(sent, k) && !FOLLOWS.test(k) && stable(before[k]) !== stable(after?.[k]));
 
 export function makePlatformTools(deps) {
   const { describe, schema, guard } = deps;
@@ -126,13 +132,21 @@ export function makePlatformTools(deps) {
       if (set.error) return set.error;
       if (!Object.keys(set).length) return fail(CODES.VALIDATION_FAILED, 'nothing to change', 'Pass name (and value for a custom value).');
       if (set.name !== undefined && set.name !== args.expectedName && list.rows.some((r) => r?.name === set.name)) return fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${set.name}' already exists`, 'Pick another name. Nothing was written.');
-      const pv = { action: 'update', id: args.id, from: Object.fromEntries(Object.keys(set).map((k) => [k, list.rows.find((r) => idOf(r) === args.id)?.[k]])), to: set };
+      const row = list.rows.find((r) => idOf(r) === args.id);
+      const kept = (K.whole ?? []).filter((k) => set[k] === undefined && typeof row[k] === 'string');
+      const body = { ...Object.fromEntries(kept.map((k) => [k, row[k]])), ...set };
+      const pv = { action: 'update', id: args.id, from: scrubSecrets(Object.fromEntries(Object.keys(set).map((k) => [k, row[k]]))), to: set, ...(kept.length ? { kept } : {}) };
       if (args.confirm !== true) return preview(`${K.label} update`, pv);
-      const put = await gw.call('PUT', `/locations/${loc}/${K.path}/${args.id}`, set);
+      const put = await gw.call('PUT', `/locations/${loc}/${K.path}/${args.id}`, body);
       if (!put.ok) return fromHttp(put.status, put.json);
-      const back = await settle(() => listKind(gw, loc, kind), (rows) => { const row = rows.find((r) => idOf(r) === args.id); return !!row && Object.entries(set).every(([k, v]) => row[k] === v); }, sleep);
+      const back = await settle(() => listKind(gw, loc, kind), (rows) => { const now = rows.find((r) => idOf(r) === args.id); return !!now && Object.entries(body).every(([k, v]) => now[k] === v); }, sleep);
       if (back.error) return back.error;
       if (!back.settled) return failWith(fail(CODES.ENGINE_ABORT, `the update answered ${put.status} but the list does not show it after ${back.reads} reads (accepted is not applied).`, 'Read the row again before retrying.'), { id: args.id, set });
+      const besides = changedBesides(row, back.rows.find((r) => idOf(r) === args.id), body);
+      if (besides.length) {
+        return failWith(fail(CODES.ENGINE_ABORT, `the change is stored, but HighLevel changed more of this ${K.label}: ${besides.join(', ')}.`,
+          'data.before holds what stood there. Put it back in HighLevel, and do not send this update again.'), { id: args.id, applied: set, before: scrubSecrets(Object.fromEntries(besides.map((k) => [k, row[k]]))) });
+      }
       return ok({ action: 'update', id: args.id, applied: set, readBacks: back.reads });
     }
     if (args.action !== 'delete') return fail(CODES.VALIDATION_FAILED, 'action must be create, update or delete', 'Pick one.');

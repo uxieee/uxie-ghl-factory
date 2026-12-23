@@ -12,8 +12,9 @@ import { lenient, markReader, understoodOf } from './lenient-args.mjs';
 import { openNested, unknownKeys, unknownKeysText } from './strict-args.mjs';
 import { opArgsRefusal, editArgsRefusal } from './funnel-op-args.mjs';
 import { authStatus, DEFAULT_TOKEN_FILE, readCredentials } from './auth.mjs';
-import { checkLocationBinding } from './location-binding.mjs';
+import { checkLocationBinding, refuseForeignTargets } from './location-binding.mjs';
 import { outwardStepsOf, digestOf } from './publish-confirmation.mjs';
+import { neverStoreTheMark, refuseMark, refuseNewMark } from './never-store-the-mark.mjs';
 import { refuseRawRequest, refuseEmptyWriteBody, matchCatalogRow, refuseRedactedWrite, restoreRedactedForValidation } from './raw-request-guards.mjs';
 import { sendClassFor, sendClassWithToken, requireSendAck, nonCanonicalPathReason } from './send-class.mjs';
 import { scanPage, judge, judgeVersions, judgeRouting, judgePathCollisions, judgePageRecord, judgeRendered, judgeStyles, normaliseTag } from './site-audit.mjs';
@@ -3381,14 +3382,15 @@ export const TOOLS = [
     description: describe('set_agent_deployment',
       'Put ONE agent on ONE channel in the Agent Deployment routing table (the Deploy page\'s channel rows), or change '
       + 'that row. Writes only the named agent\'s row: creates it when the agent has none on that channel + provider, '
-      + 'otherwise PATCHes the full row. Reads the WHOLE table before and after and fails unless every other row is '
+      + 'otherwise PATCHes the keys that change. Reads the WHOLE table before and after and fails unless every other row is '
       + 'byte-identical and the target row equals what you asked. The routing table is account-wide: a row decides which '
       + 'bot answers a channel\'s conversations, so check data.preview.collisions (enabled rows of other agents on the same '
       + 'channel whose tag audience overlaps; GHL answers 409 naming the row) before confirming. Two bots share a channel '
-      + 'only with disjoint tag scopes: one includes a tag, the other includes a different tag or EXCLUDES it (use OR for '
-      + 'several excludes). channel: ' + CHANNELS.join(' | ') + ' (WebChat = the Chat widget card). Email and WebChat, and any '
-      + 'marketplace providerId (SMS or Email providers only), are always "all" identifiers. The whole intent is sent every '
-      + 'time: enabled is required; omitted tag lists mean none. Refuses an ambiguous target (two rows for the agent), a tag '
+      + 'only with disjoint tag scopes: one includes a tag, the other includes a different tag or EXCLUDES it (several excludes need '
+      + 'excludeTagsOperator, mostly OR). data.preview.audience says who will be answered. channel: ' + CHANNELS.join(' | ') + ' (WebChat = the Chat widget card). Email and WebChat, and any '
+      + 'marketplace providerId (SMS or Email providers only), are always "all" identifiers. enabled is required. On a '
+      + 'row that exists, what you do not name stays as it is stored (data.preview.kept), and an empty tag list that you send empties that list. '
+      + 'allIdentifiers:true ends the list of numbers; specificIdentifiers: [] alone is refused. data.preview.becomesEmpty shows the old content. Refuses an ambiguous target (two rows for the agent), a tag '
       + 'in both lists, and identifiers a channel cannot hold. There is no delete: a row is turned off with enabled:false. '
       + 'Does not create the channel\'s connection (numbers, pages, widgets) and does not prove a bot answers. '
       + 'Previews by default (one read, no write); confirm:true writes.'),
@@ -3404,7 +3406,7 @@ export const TOOLS = [
       includeTags: z.array(z.string()).optional(),
       includeTagsOperator: z.string().optional().describe('AND | OR (default AND)'),
       excludeTags: z.array(z.string()).optional(),
-      excludeTagsOperator: z.string().optional().describe('AND | OR (default AND)'),
+      excludeTagsOperator: z.string().optional().describe('needed with two or more excludeTags, unless OR is stored: OR leaves out everybody with one of the tags, AND only people with all of them'),
       confirm: z.boolean().default(false),
       confirmationToken: z.string().optional().describe('No longer needed (2026-11-18): confirm:true writes in one call. Accepted from older callers and ignored.'),
     }),
@@ -3425,6 +3427,7 @@ export const TOOLS = [
         // Fail closed: a dry run that errors or answers no preview refuses here; it never falls through to the write.
         const dry = await executeDeployment({ gw, locationId: args.locationId, intent, confirm: false });
         if (dry.http) return withFailureData(fromHttp(dry.http.status ?? 502, dry.http.json), { preview: dry.preview, verification: dry.verification });
+        if (dry.detail) return withFailureData(fail(CODES[dry.code] ?? CODES.ENGINE_ABORT, dry.detail, 'Nothing was written.'), { preview: dry.preview });
         if (!dry.preview || dry.ok === false) {
           return fail(CODES.ENGINE_ABORT, 'the routing dry run did not produce a preview; nothing was written', 'Re-read the routing table and try again.');
         }
@@ -6819,6 +6822,8 @@ export const TOOLS = [
       // (final review W6b). Repair and edit refuse it the same way — there is no hatch.
       const redactedSpec = refuseRedactedWrite(args.spec);
       if (redactedSpec) return fail(CODES.VALIDATION_FAILED, redactedSpec.message, redactedSpec.hint);
+      const marked = refuseMark({ spec: args.spec });   // the other spellings of the mark
+      if (marked) return marked;
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       if (args.dryRun === true) return dryRunBuild(args, gw);
       const report = await orchestrate(args.spec, gw, {
@@ -7017,8 +7022,14 @@ export const TOOLS = [
         if (args.ops !== undefined) return fail(CODES.VALIDATION_FAILED, 'pass either ops (inline) or opsPath (a file) — not both.', 'Drop one of them.');
         const read = readOpsFile(args.opsPath);
         if (read.failure) return read.failure;
+        const foreign = refuseForeignTargets(read.ops, deps.state?.allowedLocations);   // the limit saw the arguments only
+        if (foreign) return foreign;
         args = { ...args, ops: read.ops };
       }
+      // Only what this call sends, also from a file: triggers and new steps too. What a modifyStep brings is judged in the steps that
+      // go out (refuseNewMark below), where the step has a name.
+      const marked = refuseMark({ ...args, ops: Array.isArray(args.ops) ? args.ops.map((o) => (o?.op === 'modifyStep' ? null : o)) : args.ops });
+      if (marked) return marked;
       // insertAfter {steps} → single-step ops, before any pre-pass (resolver, tags, marketplace, shape check) reads them
       try { if (Array.isArray(args.ops)) args = { ...args, ops: expandInsertSteps(args.ops) }; }
       catch (e) { return fail(CODES.VALIDATION_FAILED, e.message, 'Fix the insertAfter op: one step, or a steps list whose only branching step is the last.'); }
@@ -7307,6 +7318,8 @@ export const TOOLS = [
       // for repair_workflow. Same guard, same shared function — see raw-request-guards.mjs.
       const redactedRefusal = refuseRedactedWrite(commitBody?.workflowData?.templates ?? templates);
       if (redactedRefusal) return fail(CODES.VALIDATION_FAILED, redactedRefusal.message, redactedRefusal.hint);
+      const newMark = refuseNewMark(commitBody?.workflowData?.templates ?? templates, fresh?.workflowData?.templates);   // each spelling, and in a key
+      if (newMark) return newMark;
       // WORKFLOW-level rules (GHL's WorkflowValidator) now run INSIDE the validation gate below,
       // with every other layer — see write-validation.mjs. They used to be invoked here, and
       // publish_workflow never invoked them at all, which is exactly the asymmetry the single
@@ -7933,6 +7946,8 @@ export const TOOLS = [
         if (args.specPath !== undefined) {
           const read = readSpecFile(args.specPath);
           if (read.failure) return read.failure;
+          const foreign = refuseForeignTargets(read.spec, deps.state?.allowedLocations);
+          if (foreign) return foreign;
           spec = read.spec;
         }
         if (!spec?.stored || typeof spec.stored !== 'object') {
@@ -7963,6 +7978,8 @@ export const TOOLS = [
         }
         const read = readTemplatesFile(args.templatesPath);
         if (read.failure) return read.failure;
+        const foreign = refuseForeignTargets(read.templates, deps.state?.allowedLocations);
+        if (foreign) return foreign;
         args = { ...args, templates: read.templates };
       }
       if (!Array.isArray(args.templates) || !args.templates.length) {
@@ -8003,6 +8020,8 @@ export const TOOLS = [
         return fail(CODES.ENGINE_ABORT, 'workflow GET did not return workflowData.templates',
           'Confirm the workflow id and retry; nothing was written.');
       }
+      const marked = refuseNewMark(args.templates, beforeTemplates);
+      if (marked) return marked;
       // A compiled spec step reads in the stored step's key order, so an unchanged step diffs as unchanged.
       if (specTriggers) {
         const storedById = new Map(beforeTemplates.map((t) => [t.id, t]));
@@ -10682,6 +10701,8 @@ export const TOOLS = [
       if (method !== 'GET') {
         const redactedRefusal = refuseRedactedWrite(body);
         if (redactedRefusal) return fail(CODES.VALIDATION_FAILED, redactedRefusal.message, redactedRefusal.hint);
+        const marked = refuseMark({ body });   // the other spellings of the mark
+        if (marked) return marked;
       }
 
       // Any POST/PUT/PATCH with nothing to send, on any route (wave21). After the path-scoped rules
@@ -11955,6 +11976,9 @@ export const TOOLS = [
       const flatMirror = Object.fromEntries(['fields', 'formAction', 'style']
         .filter((k) => form.formData?.[k] !== undefined && after[k] !== undefined)
         .map((k) => [k, after[k]]));
+      // The values that this call changes, as they go out: `address` is made here from the fields.
+      const marked = refuseMark(Object.fromEntries([...patch, ...(grouped?.address ? ['address'] : [])].map((k) => [k, after[k]])));
+      if (marked) return marked;
       const saved = await gw.call('POST', `/forms/${id}`, {
         name,
         formData: { ...(form.formData ?? {}), ...flatMirror, form: after },
@@ -15859,7 +15883,9 @@ export const TOOLS = [
 ].map((tool) => {
   const rule = WRITE_RULES[tool.name];
   if ((!rule || rule.leaveAlone) && !('confirm' in tool.inputSchema.shape)) markReader(tool.inputSchema);   // only a tool that stores nothing may guess
-  return publicGuard(honestWriteTool(tool, WRITE_RULES, { isRead: isCataloguedRead }), rule);   // the outermost: every answer goes through it
+  // From the inside: the mark of a hidden secret is refused before the tool runs; then the net under each write; and the check of what is
+  // public is the outermost, so that every answer goes through it.
+  return publicGuard(honestWriteTool(neverStoreTheMark(tool), WRITE_RULES, { isRead: isCataloguedRead }), rule);
 });
 
 export function registerTools(server, deps, tools = TOOLS) {

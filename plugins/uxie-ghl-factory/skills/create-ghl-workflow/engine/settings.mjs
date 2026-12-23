@@ -54,6 +54,27 @@ export const SETTINGS_SPEC = Object.freeze({
 });
 export const KNOWN_SETTINGS_KEYS = new Set(Object.keys(SETTINGS_SPEC));
 
+// The two settings that hold several values, with their keys. The document PUT replaces them whole, so an edit that names one value lays it
+// over the stored ones: null or "" takes one key away, and null for the whole setting takes all of them away.
+const PARTS = { window: ['condition', 'start', 'end', 'days'], senderAddress: SENDER_KEYS };
+export const SETTINGS_WITH_PARTS = Object.keys(PARTS);
+const hasParts = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const wrongShape = (k) => (k === 'window' ? 'settings.window must be an object {start, end, days} with the keys to set, or null to switch it off'
+  : `settings.senderAddress must be an object {${SENDER_KEYS.join(', ')}} with the keys to set, or null to take all of them away`);
+export function layOver(setting, stored, given) {
+  if (given === undefined || (setting === 'window' && given === true && hasParts(stored))) return stored;
+  if (!hasParts(given)) return given;
+  return Object.fromEntries(Object.entries({ ...stored, ...given }).filter(([k, v]) => !PARTS[setting].includes(k) || (v !== null && v !== '')));
+}
+/** Two values for one of these settings in one edit, in their order: `earlier` is undefined when there is no earlier one. */
+export function laterPart(setting, earlier, later) {
+  if (later !== null && !hasParts(later) && !(setting === 'window' && typeof later === 'boolean')) throw new IRError('SETTINGS_VALUE', `${wrongShape(setting)} — got ${JSON.stringify(later)}`);
+  if (later === null || later === false || earlier === undefined || earlier === true) return later;
+  // Switched off, then set again: each stored key goes, and only what comes after counts.
+  const from = hasParts(earlier) ? earlier : Object.fromEntries(PARTS[setting].map((k) => [k, null]));
+  return { ...from, ...later };   // true adds nothing: the setting is on
+}
+
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const EMAIL = /^[^\s@{}]+@[^\s@{}]+\.[^\s@{}]+$/;
 const E164ISH = /^\+?[1-9]\d{6,14}$/;
@@ -95,7 +116,7 @@ export function normalizeSettings(settings, ctx = {}) {
   let window = null;
   if (s.window != null && s.window !== false) {
     const w = s.window === true ? {} : s.window;
-    if (typeof w !== 'object' || Array.isArray(w)) { refuse('SETTINGS_VALUE', `settings.window must be an object {start,end,days} or null`); }
+    if (typeof w !== 'object' || Array.isArray(w)) { refuse('SETTINGS_VALUE', `${wrongShape('window')} — got ${JSON.stringify(w)}`); }
     else {
       const extra = Object.keys(w).filter((k) => !['condition', 'start', 'end', 'days'].includes(k));
       if (extra.length) refuse('SETTINGS_KEY', `settings.window has unknown key(s) [${extra.join(', ')}] — the UI writes only condition/start/end/days`);
@@ -120,7 +141,7 @@ export function normalizeSettings(settings, ctx = {}) {
   let senderAddress = {};
   if (s.senderAddress != null) {
     const sa = s.senderAddress;
-    if (typeof sa !== 'object' || Array.isArray(sa)) refuse('SETTINGS_VALUE', `settings.senderAddress must be an object {from_name, from_email, from_number}`);
+    if (typeof sa !== 'object' || Array.isArray(sa)) refuse('SETTINGS_VALUE', `${wrongShape('senderAddress')} — got ${JSON.stringify(sa)}`);
     else {
       const extra = Object.keys(sa).filter((k) => !SENDER_KEYS.includes(k));
       if (extra.length) refuse('SETTINGS_KEY', `settings.senderAddress has unknown key(s) [${extra.join(', ')}] — the UI stores only ${SENDER_KEYS.join(', ')} (snake_case)`);

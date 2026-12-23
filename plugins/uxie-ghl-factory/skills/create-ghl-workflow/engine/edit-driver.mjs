@@ -26,6 +26,7 @@ import { mapNodes, walkNodes, IRError } from './ir.mjs';
 import { makeUuidV4 } from './idgen.mjs';
 import { readContainerForms, readStepForm } from './container-forms.mjs';
 import { STICKY_OPS } from './sticky-notes.mjs';
+import { SETTINGS_WITH_PARTS, laterPart } from './settings.mjs';
 export { STICKY_OPS };
 
 // Triggers live in a SEPARATE document from workflowData.templates, with their own CRUD
@@ -190,7 +191,7 @@ export function mergeSettingsOps(settingsOps) {
   for (const op of settingsOps) {
     if (!op.settings || typeof op.settings !== 'object' || Array.isArray(op.settings))
       throw new Error(`updateSettings needs a 'settings' object, e.g. { "op":"updateSettings", "settings": { "stopOnResponse": true } }`);
-    Object.assign(patch, op.settings);
+    for (const [k, v] of Object.entries(op.settings)) patch[k] = SETTINGS_WITH_PARTS.includes(k) ? laterPart(k, patch[k], v) : v;
   }
   return patch;
 }
