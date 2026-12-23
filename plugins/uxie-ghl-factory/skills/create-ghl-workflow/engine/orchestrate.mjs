@@ -24,7 +24,7 @@ import { webhookMergeTags } from './webhook-mergetags.mjs';
 import { planStickyNotes } from './sticky-notes.mjs';
 import { makeUuidV4 } from './idgen.mjs';
 import { loadCatalog } from './catalog.mjs';
-import { accountLists, askOnce, isAccountList } from './account-lists.mjs';
+import { accountLists, askOnce, isAccountList, unreadNote } from './account-lists.mjs';
 import { collectRequiredTags, missingTags } from './tags.mjs';
 import { readAllFolders, resolveFolderPath, checkFolderPath } from './folders.mjs';
 import { lintOpportunityWrites } from './lints/opportunity.mjs';
@@ -264,8 +264,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     const blind = lists.unreadable;
     report.aborted = `Missing account dependencies: ${unresolved.map((u) => `${u.name} (${u.where})`).join('; ')}. `
       + `Create/rename these in the sub-account first, or pass ignoreUnresolved to build anyway.`
-      + (blind.length ? ` NOTE: these account lists could not be READ, so a name above may exist and simply be unseen: `
-        + `${blind.map((b) => `${b.key} (${b.status ? `HTTP ${b.status}` : 'no response'})`).join(', ')}.` : '');
+      + unreadNote(blind);
     if (blind.length) report.unreadableEntities = blind;
     return report;
   }
@@ -945,7 +944,8 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
       return r ? { ok: r.ok === true, status: r.json?.status ?? null, http: r.status ?? null } : null;
     };
     const publishesItself = ir.workflowType === 'agent' || (ir.triggers ?? []).some((t) => /^conv_ai/.test(t?.type ?? ''));
-    let now = back.ok === true && report.statusReadBack === 'draft' && !publishesItself ? { ok: true, status: 'draft', http: back.status ?? null } : await readStatus('draft_check_get');
+    const readAlready = back.ok === true && report.statusReadBack === 'draft' && !publishesItself;
+    let now = readAlready ? { ok: true, status: 'draft', http: back.status ?? null } : await readStatus('draft_check_get');
     if (now && now.ok && now.status !== 'draft') {
       report.draftCorrection = { observed: now.status, action: 'change-status to draft' };
       await callAt('draft_correction', 'PUT', `/workflow/${loc}/change-status`, { status: 'draft', updatedBy: uid, workflowIds: [WID] });
@@ -957,7 +957,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
       report.aborted = `Built workflow ${WID} reads ${now.ok ? `"${now.status}"` : `HTTP ${now.http}`} after build_workflow, not draft, and the unpublish did not hold. This tool did not publish it; unpublish it by hand before anything else.`;
       return report;
     }
-    report.draftChecked = { wid: WID, status: 'draft', separateGet: true };
+    report.draftChecked = { wid: WID, status: 'draft', separateGet: !readAlready, read: readAlready ? 'the round-trip read, after the last write' : 'a read of its own' };
   }
 
   // 6. optional publish (opt-in). Mirrors the builder's real publish PUT — this is

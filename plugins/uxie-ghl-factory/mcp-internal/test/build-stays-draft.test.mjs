@@ -93,6 +93,18 @@ test('an agent-type flow that GHL publishes only after the first read is put bac
   assert.equal(r.ok, true, JSON.stringify(r).slice(0, 300));
   assert.equal(r.data.statusReadBack, 'draft', 'the first read says draft');
   assert.deepEqual([r.data.draftCorrection?.observed, state.status], ['published', 'draft']);
+  assert.equal(r.data.draftChecked.separateGet, true);
+});
+
+test('draftChecked says which read it was: of its own for an agent-type flow and after a correction, else the round-trip read', async () => {
+  const run = async (spec, change = () => {}) => {
+    const { gw, state } = gateway(); change(state);
+    const r = await buildTool().handler({ locationId: 'LOC', spec, ignoreUnresolved: false }, deps(gw));
+    return [r.data.draftChecked, state.calls.filter((c) => c.method === 'GET' && c.path.startsWith('/workflow/LOC/WID_1?')).length];
+  };
+  assert.deepEqual(await run(plainSpec()), [{ wid: 'WID_1', status: 'draft', separateGet: false, read: 'the round-trip read, after the last write' }, 1]);
+  assert.deepEqual(await run(agentSpec()), [{ wid: 'WID_1', status: 'draft', separateGet: true, read: 'a read of its own' }, 3], 'round trip, draft check, and again after the correction');
+  assert.deepEqual(await run(plainSpec(), (state) => { state.status = 'published'; }), [{ wid: 'WID_1', status: 'draft', separateGet: true, read: 'a read of its own' }, 3]);
 });
 
 test('a plain build that reads back published is put back to draft, and one that cannot be read is no success', async () => {

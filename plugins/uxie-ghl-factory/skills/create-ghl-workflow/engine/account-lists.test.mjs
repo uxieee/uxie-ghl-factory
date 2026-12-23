@@ -2,7 +2,7 @@
 // still has it: every kind of name and every check that uses a list is tried here with a name that only the account knows.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { accountLists, askOnce, isAccountList, LIST_NAMES } from './account-lists.mjs';
+import { accountLists, askOnce, isAccountList, LIST_NAMES, unreadNote } from './account-lists.mjs';
 import { ENTITY_REGISTRY } from './entities.mjs';
 import { fetchEntities, orchestrate } from './orchestrate.mjs';
 import { validateForWrite } from './write-validation.mjs';
@@ -21,12 +21,15 @@ const ROWS = {
 };
 const nameOf = (path) => { const route = path.split('?')[0]; return ENTITY_REGISTRY.find((e) => e.path('LOC').split('?')[0] === route)?.key ?? (/^\/(voice-ai\/agents|ai-employees)/.test(route) ? 'agents' : null); };
 
-function account({ fails = [] } = {}) {
+function account({ fails = [], answers = {} } = {}) {
   const asked = []; let steps = [];
   const call = async (method, path, body) => {
     asked.push({ method, path, body });
     const name = method === 'GET' ? nameOf(path) : null;
     if (fails.includes(name)) return { ok: false, status: 503, json: {} };
+    const other = answers[path.split('?')[0]] ?? answers[name];
+    if (other instanceof Error) throw other;
+    if (other) return { ok: false, status: other, json: {} };
     if (name === 'agents') return { ok: true, status: 200, json: { agents: path.includes('voice') ? [{ id: ID('agent'), name: 'Front desk' }] : [] } };
     if (name) return { ok: true, status: 200, json: structuredClone(ROWS[name] ?? {}) };
     if (path.endsWith('/tags')) return { ok: true, status: 200, json: { tags: [{ name: 'lead' }] } };
@@ -122,6 +125,32 @@ test('an unknown name is refused, and a list that could not be read is named; on
   assert.deepEqual(blind.report.unreadableEntities, [{ key: 'users', status: 503 }]);
 });
 
+test('an agent that is not found while the agent lists do not answer: the lists are named, so that nobody creates the agent again', async () => {
+  const spec = { graph: [act('voice_ai_outbound_call', { agent: 'Front desk', fromPhoneNumber: '+15551234567' })] };
+  const [VOICE, CHAT] = ['/voice-ai/agents', '/ai-employees/employees/search'];
+  const run = async (answers) => { const { report } = await build(spec, {}, { answers }); return [report.aborted, report.unreadableEntities]; };
+  for (const [answers, said, entry] of [
+    [{ agents: 429 }, 'agents (HTTP 429)', { key: 'agents', status: 429 }],
+    [{ agents: 500 }, 'agents (HTTP 500)', { key: 'agents', status: 500 }],
+    [{ agents: new Error('socket hang up') }, 'agents (no response)', { key: 'agents', status: null, error: 'socket hang up' }],
+    [{ [VOICE]: 429, [CHAT]: 404 }, 'agents (HTTP 429)', { key: 'agents', status: 429 }],
+    [{ [VOICE]: 429 }, 'agents (HTTP 429)', { key: 'agents', status: 429 }],
+  ]) {
+    const [aborted, unread] = await run(answers);
+    assert.ok(aborted.includes(`Missing account dependencies: Front desk (voice_ai_outbound_call.agent)`), aborted);
+    assert.ok(aborted.endsWith(`NOTE: these account lists could not be READ, so a name above may exist and simply be unseen: ${said}.`), aborted);
+    assert.deepEqual(unread, [entry]);
+  }
+  // 404: this account does not have the product. That is an answer.
+  for (const answers of [{ agents: 404 }, { [VOICE]: 404 }]) {
+    const [aborted, unread] = await run(answers);
+    if (answers.agents) { assert.match(aborted, /Front desk/); assert.doesNotMatch(aborted, /could not be READ/); }
+    assert.equal(unread, undefined);
+  }
+  assert.equal((await run({ [CHAT]: 429 }))[0], null, 'found in the other list');
+  assert.deepEqual((await fetchEntities(account({ answers: { agents: 429 } }).gw)).unreadable, [{ key: 'agents', status: 429 }]);
+});
+
 test('a number named by its title: the list that gives the number is the one that the check of the account uses', async () => {
   const { report, all, asked } = await build({ settings: { senderAddress: { from_number: 'Main line' } }, graph: [act('sms', { body: 'Hello' })] });
   assert.equal(report.aborted, null);
@@ -150,7 +179,7 @@ test('another way to read a list: undefined stays undefined, and what it throws 
   const lists = accountLists({ ...account().gw, readers: { customFields: async () => undefined, users: async () => { throw new Error('lost'); } } });
   let last;
   await lists.readFor((rows) => { last = rows.customFields; rows.customFields?.length; });
-  assert.deepEqual([last, lists.rows().customFields], [undefined, undefined]);
+  assert.deepEqual([last, lists.rows().customFields, unreadNote(lists.unreadable)], [undefined, undefined, ' NOTE: these account lists could not be READ, so a name above may exist and simply be unseen: customFields (no usable answer).']);
   await assert.rejects(lists.readFor((rows) => rows.users.length), /lost/);
 });
 
@@ -162,6 +191,14 @@ test('one answer for each list; a workflow is asked for again, and so is a list 
   assert.deepEqual([await two('GET', '/calendars/?locationId=LOC'), await two('GET', '/workflows-marketplace/location/LOC/assets?workflowTypes=x'), await two('GET', '/workflow/LOC/WID?x=1'), await two('GET', '/workflow/LOC/trigger?workflowId=W'), await two('GET', '/locations/LOC/tags'), await two('POST', '/calendars/?locationId=LOC')], [1, 1, 3, 3, 3, 3]);
   assert.equal(await two('GET', '/users/?locationId=LOC'), 2, 'asked again after the failure');
   down = false; await ask('GET', '/users/?locationId=LOC'); assert.equal(await two('GET', '/users/?locationId=LOC'), 0);
+});
+
+test('a GET that says more than its path (a body, another host) is passed on as it is', async () => {
+  const got = [];
+  const ask = askOnce(async (...request) => { got.push(request); return { ok: true }; }, isAccountList('LOC'));
+  const path = '/calendars/?locationId=LOC';
+  for (const more of [[undefined, 'https://other.example.com'], [undefined, 'https://other.example.com'], [{ a: 1 }], []]) await ask('GET', path, ...more);
+  assert.deepEqual(got, [['GET', path, undefined, 'https://other.example.com'], ['GET', path, undefined, 'https://other.example.com'], ['GET', path, { a: 1 }], ['GET', path]]);
 });
 
 test('a tool that shows every list still gets every list', async () => {

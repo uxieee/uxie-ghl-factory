@@ -12,11 +12,12 @@ import { ENTITY_REGISTRY } from './entities.mjs';
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** `call`, with one answer for each list: the second GET of the same path gets the first answer. Only for paths that `isList`
- *  knows: a workflow is read again on purpose, to see what was stored. A read that failed is not kept, so it can be tried again. */
+ *  knows: a workflow is read again on purpose, to see what was stored. A read that failed is not kept, so it can be tried again.
+ *  A GET that says more than its path (a body, another host) is passed on as it is. */
 export function askOnce(call, isList) {
   const answers = new Map();
   return (method, path, ...rest) => {
-    if (method !== 'GET' || rest[0] !== undefined || !isList(path)) return call(method, path, ...rest);
+    if (method !== 'GET' || rest.some((x) => x !== undefined) || !isList(path)) return call(method, path, ...rest);
     if (!answers.has(path)) {
       const answer = Promise.resolve().then(() => call(method, path));
       const forget = () => answers.delete(path);
@@ -27,8 +28,7 @@ export function askOnce(call, isList) {
   };
 }
 
-/** Voice AI and Conversation AI agents: one list from two endpoints. An account with neither product still builds, so a failed
- *  read is not named. */
+/** Voice AI and Conversation AI agents: one list from two endpoints. A 404 is an answer: this account does not have the product. */
 const AGENTS = ['/voice-ai/agents', '/ai-employees/employees/search'];
 const agentPath = (route, loc) => `${route}?${new URLSearchParams({ locationId: String(loc) })}`;
 const agentRows = (j) => ([j?.agents, j?.employees, j?.data, j].find(Array.isArray) ?? []).filter(isObj).map((a) => ({ id: a.id || a._id, name: a.name || a.agentName || a.title }));
@@ -67,6 +67,10 @@ const noting = (note) => new Proxy([], {
   ownKeys(t) { note(); return Reflect.ownKeys(t); },
 });
 
+/** What a "not found" must say with it: the lists that could not be read, or '' when every list was. */
+export const unreadNote = (unreadable) => (unreadable.length ? ' NOTE: these account lists could not be READ, so a name above may exist and simply be unseen: '
+  + `${unreadable.map((b) => `${b.key} (${b.why ?? (b.status ? `HTTP ${b.status}` : 'no response')})`).join(', ')}.` : '');
+
 /**
  * @param call     gateway `call(method, path) -> {ok, status, json}`
  * @param readers  {name: async () => rows}: another way to read a list. It can answer undefined for "could not look", where a
@@ -75,25 +79,30 @@ const noting = (note) => new Proxy([], {
  *   readFor(probe): probe(lists) runs the code that uses the lists, without a lasting effect: it can run more than once, and what
  *     it returns or throws is dropped.
  *   rows(): name → rows; [] for a list that was not read, and for one that could not be read.
- *   unreadable: [{key, status, error?}], the lists whose read failed. Such a list looks like one of an account that has none.
+ *   unreadable: [{key, status, error?, why?}], the lists whose read failed, each once. Such a list looks like one of an account that has none.
  */
 export function accountLists({ call, loc, readers = {} }) {
   const ask = askOnce(call, isAccountList(loc));
   const read = new Map();
   const unreadable = [];
   const load = async (name) => {
-    if (readers[name]) return readers[name]();
-    const get = (key) => async (path) => {
+    const failed = (how) => { if (!unreadable.some((b) => b.key === name)) unreadable.push({ key: name, status: null, ...how }); };
+    if (readers[name]) {
+      const rows = await readers[name]();
+      if (rows === undefined) failed({ why: 'no usable answer' });
+      return rows;
+    }
+    const get = async (path) => {
       try {
         const r = await ask('GET', path);
         if (r?.ok) return r.json;
-        if (key) unreadable.push({ key, status: r?.status ?? null });
-      } catch (e) { if (key) unreadable.push({ key, status: null, error: String(e?.message ?? e).slice(0, 120) }); }
+        if (name !== 'agents' || r?.status !== 404) failed({ status: r?.status ?? null });
+      } catch (e) { failed({ error: String(e?.message ?? e).slice(0, 120) }); }
       return null;
     };
     try {
-      if (name !== 'agents') return await readRows(ENTITY_REGISTRY.find((e) => e.key === name), loc, get(name));
-      return (await Promise.all(AGENTS.map((route) => get(null)(agentPath(route, loc))))).flatMap(agentRows);
+      if (name !== 'agents') return await readRows(ENTITY_REGISTRY.find((e) => e.key === name), loc, get);
+      return (await Promise.all(AGENTS.map((route) => get(agentPath(route, loc))))).flatMap(agentRows);
     } catch { return []; }   // an answer in a form that nobody knows
   };
   const readNames = async (names) => {
