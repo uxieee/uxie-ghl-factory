@@ -1638,7 +1638,7 @@ export function settingsCommitFields(fresh, rawPatch, uid, opts = {}) {
   if (unknown.length && opts.skipSettingsCheck !== true)
     throw new IRError('SETTINGS_KEY', `updateSettings: unknown settings key(s) [${unknown.join(', ')}] — known: name, ${[...KNOWN_SETTINGS_KEYS].join(', ')}`);
   const stored = settingsFromDoc(fresh);
-  const merged = { ...stored, ...patch, ...Object.fromEntries(SETTINGS_WITH_PARTS.map((k) => [k, layOver(stored[k], patch[k])])) };
+  const merged = { ...stored, ...patch, ...Object.fromEntries(SETTINGS_WITH_PARTS.map((k) => [k, layOver(k, stored[k], patch[k])])) };
   // the stored note keeps its authorship; a NEW/changed note is stamped by this edit
   if (typeof patch.workflowNote === 'string' && fresh.workflowNote?.content !== undefined && patch.workflowNote !== fresh.workflowNote.content)
     merged.workflowNote = { ...fresh.workflowNote, content: patch.workflowNote, updatedBy: uid, updatedAt: (opts.now ? new Date(opts.now) : new Date()).toISOString() };

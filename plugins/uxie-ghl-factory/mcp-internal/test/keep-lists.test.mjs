@@ -1,5 +1,5 @@
-// A change of one value keeps the values that the call does not name. The fake HighLevel here REPLACES the object with the body, so
-// the tool itself must send what stays (bl-1580, bl-1581).
+// A change of one value keeps the values that the call does not name. The routing PATCH merges, so the tool sends only what
+// changes (bl-1580). The workflow PUT REPLACES the document, so the tool itself must send what stays (bl-1581).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
@@ -13,8 +13,8 @@ const answer = (json) => ({ ok: true, status: 200, json: structuredClone(json) }
 test('set_agent_deployment: switching a row on keeps the excluded people, and the preview shows it', async () => {
   let row = { id: 'r1', locationId: 'LOC', agentId: 'ME', channel: 'SMS', providerId: 'SMS', agentProductType: 'conversation_ai', enabled: false, allIdentifiers: false,
     specificIdentifiers: ['+15551234567'], includeTags: [], includeTagsOperator: 'AND', excludeTags: ['customer'], excludeTagsOperator: 'OR' };
-  const before = structuredClone(row); const { id, locationId, agentId, channel, providerId, agentProductType } = row;
-  const call = async (method, path, body) => { if (method === 'PATCH') row = { id, locationId, agentId, channel, providerId, agentProductType, ...body }; return answer([row]); };
+  const before = structuredClone(row);
+  const call = async (method, path, body) => { if (method === 'PATCH') { assert.deepEqual(body, { enabled: true }); row = { ...row, ...body }; } return answer([row]); };
   const preview = await run('set_agent_deployment', { agentId: 'ME', channel: 'SMS', enabled: true, confirm: false }, call);
   assert.deepEqual(preview.data.preview.kept.excludeTags, ['customer']); assert.deepEqual(row, before);
   const r = await run('set_agent_deployment', { agentId: 'ME', channel: 'SMS', enabled: true }, call);
@@ -35,6 +35,13 @@ test('set_agent_deployment: with confirm, a refusal gives the same reason as the
       const seen = []; const r = await run('set_agent_deployment', { agentId: 'ME', channel: 'SMS', enabled: true, ...args, confirm }, async (method) => { seen.push(method); return answer(stored); });
       assert.equal(r.code, 'VALIDATION_FAILED'); assert.match(r.detail, why); assert.deepEqual(seen, ['GET']);
     }
+  }
+});
+
+test('set_agent_deployment: a second excluded tag without an operator gets the two correct forms, also with confirm', async () => {
+  for (const confirm of [false, true]) {
+    let writes = 0; const r = await run('set_agent_deployment', { agentId: 'ME', channel: 'SMS', enabled: true, excludeTags: ['customer', 'vip'], confirm }, async (method) => { if (method !== 'GET') writes += 1; return answer([]); });
+    assert.equal(r.code, 'VALIDATION_FAILED'); assert.match(r.detail, /excludeTagsOperator:"OR".*excludeTagsOperator:"AND"/); assert.equal(writes, 0);
   }
 });
 

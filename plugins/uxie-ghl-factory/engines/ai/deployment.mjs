@@ -9,8 +9,10 @@
 // Measured (knowledge corpus ai-agents/20-api/agent-deployment-routing.md):
 //   - POST /routing-config/configs creates a row: full row + locationId, agentId, agentProductType; providerId is
 //     the channel name for a native channel, or an installed provider's _id. Create does NOT run the conflict check.
-//   - PATCH /routing-config/configs/{id} MERGES; the editor sends the full row, and so does this tool: what the caller does not name
-//     goes back as it is stored (bl-1580). Only an empty list that the caller sends empties a list.
+//   - PATCH /routing-config/configs/{id} MERGES (live 2026-09-08), and the editor's own switch sends {enabled} alone. This tool sends only the
+//     keys that change (bl-1580), so what another person changed after our read stays. Only an empty list that the caller sends empties a list.
+//   - AND on excludeTags leaves out only a contact that has ALL the tags (live 2026-09-25): a second tag then opens the row for a contact
+//     that has one of them. So several excludeTags need an operator from the caller, unless OR is stored.
 //   - Enabling a row whose audience overlaps another agent's enabled row on the same channel + provider +
 //     product answers 409 naming that row. Disjoint tag scopes coexist.
 //   - Email and WebChat (the Chat widget card) are always "all" — the editor offers no identifier picker.
@@ -40,7 +42,7 @@ export function compileDeploymentIntent(args) {
   const { agentId, channel } = args;
   if (typeof agentId !== 'string' || !agentId) throw new DeployError('agentId is required');
   if (!CHANNELS.includes(channel)) throw new DeployError(`channel must be one of ${CHANNELS.join(', ')}`);
-  if (typeof args.enabled !== 'boolean') throw new DeployError('enabled must be true or false — the whole intent is always sent');
+  if (typeof args.enabled !== 'boolean') throw new DeployError('enabled must be true or false, in each call');
   const providerId = args.providerId ?? channel;
   if (typeof providerId !== 'string' || !providerId) throw new DeployError('providerId must be a non-empty string (omit it for a native channel)');
   if (providerId !== channel && !['SMS', 'Email'].includes(channel)) throw new DeployError('a marketplace providerId is only offered for SMS or Email');
@@ -66,7 +68,7 @@ export function compileDeploymentIntent(args) {
   }
   const numbers = args.specificIdentifiers !== undefined || args.allIdentifiers !== undefined;
   return {
-    identity: { agentId, channel, providerId, agentProductType },
+    identity: { agentId, channel, providerId, agentProductType }, providerNamed: args.providerId !== undefined,
     named: ROW_KEYS.filter((k) => (['allIdentifiers', 'specificIdentifiers'].includes(k) ? numbers : args[k] !== undefined)),
     row: { enabled: args.enabled, allIdentifiers, specificIdentifiers, includeTags, includeTagsOperator, excludeTags, excludeTagsOperator },
   };
@@ -81,6 +83,18 @@ const overlaps = (a, b) => {
   if (ai.length && bi.length && !ai.some((t) => bi.includes(t))) return false;
   return true;
 };
+
+// Who will be answered, and where, in one sentence.
+const quoted = (tags) => tags.map((t) => JSON.stringify(t)).join(', ');
+const withTags = (tags, operator) => (tags.length === 1 ? `with the tag ${quoted(tags)}` : `with ${operator === 'OR' ? 'at least one' : 'all'} of the tags ${quoted(tags)}`);
+const PLACE = { Email: 'address', IG: 'account', FB: 'page', TIKTOK: 'account', WebChat: 'chat widget', Live_Chat: 'chat widget' };
+function audienceOf(row, { channel, providerId }) {
+  const { includeTags: inc, excludeTags: exc } = row;
+  const who = `every contact${inc.length ? ` ${withTags(inc, row.includeTagsOperator)}` : ''}${exc.length ? `, except contacts ${withTags(exc, row.excludeTagsOperator)}` : ''}`;
+  const where = row.specificIdentifiers.length ? `only on ${row.specificIdentifiers.join(', ')}` : `on every ${PLACE[channel] ?? 'number'} of this ${providerId === channel ? 'channel' : 'provider'}`;
+  const says = `his agent will answer ${who}${inc.length + exc.length ? ',' : ''} ${where}.`;
+  return row.enabled ? `T${says}` : `This row is off: the agent answers nobody here. When it is on, t${says}`;
+}
 
 // rows (the whole table) + intent → create | update | noop, plus what else on this channel could collide.
 export function planDeployment(rows, intent, { locationId }) {
@@ -99,18 +113,34 @@ export function planDeployment(rows, intent, { locationId }) {
     const both = row.includeTags.filter((t) => row.excludeTags.includes(t));
     if (both.length) return { refuse: `the tag ${both.join(', ')} would stand in includeTags and in excludeTags: one of the two lists is the stored one, which the call did not name. Pass both lists` };
   }
+  const { identity } = intent; const names = (k) => intent.named.includes(k);
+  // The agent's other rows on this channel (another provider, or another product). Without a providerId the call can mean one of them.
+  const siblings = intent.providerNamed ? [] : rows.filter((r) => r.agentId === identity.agentId && r.channel === identity.channel && r !== cur);
+  const nameRow = (r) => `row ${r.id} (${r.enabled ? 'on' : 'off'}): providerId:"${r.providerId}"${(r.agentProductType ?? 'conversation_ai') === identity.agentProductType ? '' : `, agentProductType:"${r.agentProductType}"`}`;
+  if (!cur && siblings.length) {
+    return { refuse: `this agent has another row on ${identity.channel}, and the call names no providerId, so it would make a second row. Do you mean ${siblings.map(nameRow).join(' or ')}? Then send that. For a new row of the channel itself, send providerId:"${identity.channel}". Nothing was written` };
+  }
+  if (names('excludeTags') && row.excludeTags.length > 1 && !names('excludeTagsOperator') && cur?.excludeTagsOperator !== 'OR') {
+    return { refuse: `excludeTags has ${row.excludeTags.length} tags, so say who is left out. excludeTagsOperator:"OR" leaves out everybody who has at least one of the tags. `
+      + `excludeTagsOperator:"AND" leaves out only people who have all of them: a person with only ${quoted(row.excludeTags.slice(0, 1))} is answered. Send the call again with one of the two. Nothing was written` };
+  }
+  const warnings = [
+    ...(names('includeTags') && row.includeTags.length > 1 && !names('includeTagsOperator') && row.includeTagsOperator !== 'OR'
+      ? [`includeTags has ${row.includeTags.length} tags with AND: only a contact that has all of them is answered. If one of them is enough, send includeTagsOperator:"OR".`] : []),
+    ...siblings.map((r) => `This agent has another row on this channel, which this call does not change: ${nameRow(r)}.`),
+  ];
+  const says = { audience: audienceOf(row, identity), ...(warnings.length ? { warnings } : {}) };
   const rivals = rows.filter((r) => r.agentId !== intent.identity.agentId && r.enabled && r.channel === intent.identity.channel
     && r.providerId === intent.identity.providerId && (r.agentProductType ?? 'conversation_ai') === intent.identity.agentProductType);
   const collisions = row.enabled ? rivals.filter((r) => overlaps(r, row)).map((r) => ({ rowId: r.id, agentId: r.agentId, includeTags: r.includeTags, excludeTags: r.excludeTags })) : [];
   if (!cur) {
-    return { action: 'create', method: 'POST', path: DEPLOY_PATH, body: { locationId, ...intent.identity, ...row }, collisions, othersCount: rows.length };
+    return { action: 'create', method: 'POST', path: DEPLOY_PATH, body: { locationId, ...identity, ...row }, ...says, collisions, othersCount: rows.length };
   }
   const changed = ROW_KEYS.filter((k) => JSON.stringify(val(cur, k)) !== JSON.stringify(row[k]));
-  if (!changed.length) return { action: 'noop', rowId: cur.id, collisions, othersCount: rows.length - 1 };
+  if (!changed.length) return { action: 'noop', rowId: cur.id, ...says, collisions, othersCount: rows.length - 1 };
   const becomesEmpty = Object.fromEntries(ROW_KEYS.filter((k) => LIST_KEYS.has(k) && !row[k].length && val(cur, k)?.length).map((k) => [k, val(cur, k)]));
-  // A key that the stored row does not have, and that nobody named, stays out of the body.
-  const body = Object.fromEntries(Object.entries(row).filter(([, v]) => v !== null));
-  return { action: 'update', method: 'PATCH', path: `${DEPLOY_PATH}/${encodeURIComponent(cur.id)}`, rowId: cur.id, body, changed, before: pick(cur),
+  const body = Object.fromEntries(changed.map((k) => [k, row[k]]));
+  return { action: 'update', method: 'PATCH', path: `${DEPLOY_PATH}/${encodeURIComponent(cur.id)}`, rowId: cur.id, body, ...says, changed, before: pick(cur),
     kept: Object.fromEntries(ROW_KEYS.filter((k) => !intent.named.includes(k)).map((k) => [k, row[k]])), ...(Object.keys(becomesEmpty).length ? { becomesEmpty } : {}),
     collisions, othersCount: rows.length - 1 };
 }
@@ -120,21 +150,23 @@ const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'objec
   ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
 const same = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 
-// before/after tables + the target → the proof: the target row is as it was sent, nothing else in it moved, and every other row is
-// identical. HighLevel stamps who changed the row and when.
+// before/after tables + the target → the proof: the target row holds what was sent, nothing else in it moved, and every other row is
+// identical. HighLevel stamps who changed the row and when. `alsoChanged` is apart from `mismatches`: it can be the work of another person,
+// so nobody may "repair" it.
 const STAMP = /^(updated_?(at|by)|date_?updated|__v)$/i;
 export function verifyDeployment(beforeRows, afterRows, intent, targetId) {
   const target = targetId ? afterRows.find((r) => r.id === targetId) : afterRows.filter((r) => sameTarget(r, intent.identity));
   const row = Array.isArray(target) ? (target.length === 1 ? target[0] : null) : target;
   const was = beforeRows.find((r) => r.id === row?.id);
-  const mismatches = row ? [...ROW_KEYS.filter((k) => JSON.stringify(val(row, k)) !== JSON.stringify(intent.row[k] ?? null)),
-    ...(was ? [...new Set([...Object.keys(was), ...Object.keys(row)])].filter((k) => !ROW_KEYS.includes(k) && !STAMP.test(k) && !same(was[k], row[k])) : [])] : ['row not found after the write'];
+  const sent = ROW_KEYS.filter((k) => Object.hasOwn(intent.row, k));
+  const mismatches = row ? sent.filter((k) => !same(val(row, k), intent.row[k])) : ['row not found after the write'];
+  const moved = was ? [...new Set([...ROW_KEYS, ...Object.keys(was), ...Object.keys(row)])].filter((k) => !sent.includes(k) && !STAMP.test(k) && !same(val(was, k), val(row, k))) : [];
   const byId = new Map(afterRows.map((r) => [r.id, r]));
   const others = beforeRows.filter((r) => r.id !== row?.id);
   const changedOthers = others.filter((r) => !byId.has(r.id) || !same(r, byId.get(r.id))).map((r) => r.id);
   const appeared = afterRows.filter((r) => r.id !== row?.id && !beforeRows.some((b) => b.id === r.id)).map((r) => r.id);
-  return { verified: !!row && !mismatches.length && !changedOthers.length && !appeared.length, rowId: row?.id ?? null,
-    row: row ? pick(row) : null, mismatches, othersUnchanged: others.length - changedOthers.length, changedOthers, appeared };
+  return { verified: !!row && !mismatches.length && !moved.length && !changedOthers.length && !appeared.length, rowId: row?.id ?? null,
+    row: row ? pick(row) : null, mismatches, ...(moved.length ? { alsoChanged: Object.fromEntries(moved.map((k) => [k, { before: val(was, k), now: val(row, k) }])) } : {}), othersUnchanged: others.length - changedOthers.length, changedOthers, appeared };
 }
 
 export async function executeDeployment({ gw, locationId, intent, confirm }) {
@@ -159,5 +191,7 @@ export async function executeDeployment({ gw, locationId, intent, confirm }) {
   const r1 = await gw.call('GET', list);
   if (!r1?.ok) return { ok: false, code: 'VERIFY_FAILED', detail: 'the write was acknowledged but the table could not be re-read', preview, written: plan.action };
   const verification = verifyDeployment(before, r1.json, sent, createdId);
-  return { ok: verification.verified, code: verification.verified ? undefined : 'VERIFY_FAILED', preview, written: plan.action, verification };
+  const also = verification.mismatches.length ? [] : Object.keys(verification.alsoChanged ?? {});
+  const detail = also.length ? `The change is stored, but the row changed in ${also.join(', ')} too (data.verification.alsoChanged). It can be the work of another person at the same moment: do not put it back without a question to the user.` : undefined;
+  return { ok: verification.verified, code: verification.verified ? undefined : 'VERIFY_FAILED', ...(detail ? { detail } : {}), preview, written: plan.action, verification };
 }
