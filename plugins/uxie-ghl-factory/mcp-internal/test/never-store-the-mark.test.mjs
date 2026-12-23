@@ -13,7 +13,7 @@ import { tempDir } from './_tmp.mjs';
 import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
 
-const LOC = 'LOC'; const A = 'a'.repeat(20);
+const LOC = 'LocMine0000000000001'; const A = 'a'.repeat(20);
 const SECRET = `Bearer ${'eyJ'}${'h'.repeat(20)}.${'p'.repeat(24)}.sig`;   // made up
 const TEXT = `Use ${SECRET} here.`;
 const again = (text) => text.replace('here', 'there');
@@ -22,17 +22,17 @@ const page = () => ({ sections: [{ id: 'section-1', general: {}, metaData: { id:
 
 /** state; get(path, state); write; apply(state, body); read: the address of the text; back(d): the write of the changed text; other: a change of another field. */
 const CASES = {
-  manage_custom_value: { state: () => ({ rows: [{ id: A, name: 'TEST-A', value: TEXT }] }), get: (_, s) => ({ customValues: s.rows }), write: /^PUT \/locations\/LOC\/customValues\//, apply: (s, b) => Object.assign(s.rows[0], b), read: '/locations/LOC/customValues',
+  manage_custom_value: { state: () => ({ rows: [{ id: A, name: 'TEST-A', value: TEXT }] }), get: (_, s) => ({ customValues: s.rows }), write: /^PUT \/locations\/LocMine0000000000001\/customValues\//, apply: (s, b) => Object.assign(s.rows[0], b), read: '/locations/LocMine0000000000001/customValues',
     back: (d) => ({ action: 'update', id: A, expectedName: 'TEST-A', name: 'TEST-A', value: again(d.customValues[0].value) }), other: () => ({ action: 'update', id: A, expectedName: 'TEST-A', name: 'TEST-B' }) },
-  manage_snippets: { state: () => ({ rows: [{ _id: A, name: 'TEST-A', isFolder: false, template: { body: TEXT, attachments: [] }, useForLiveChat: false, urlAttachments: [] }] }), get: (_, s) => s.rows, write: /^PUT \/snippets\//, apply: (s, b) => Object.assign(s.rows[0], b), read: '/snippets/LOC',
+  manage_snippets: { state: () => ({ rows: [{ _id: A, name: 'TEST-A', isFolder: false, template: { body: TEXT, attachments: [] }, useForLiveChat: false, urlAttachments: [] }] }), get: (_, s) => s.rows, write: /^PUT \/snippets\//, apply: (s, b) => Object.assign(s.rows[0], b), read: '/snippets/LocMine0000000000001',
     back: (d) => ({ action: 'update', id: A, expectedName: 'TEST-A', body: again(d[0].template.body) }), other: () => ({ action: 'update', id: A, expectedName: 'TEST-A', name: 'TEST-B' }) },
   update_convai_agent: { state: () => ({ id: A, name: 'Old', employeeName: 'Old', mode: 'off', channels: ['SMS'], goal: TEXT, personality: 'Kind.', instructions: 'None.', actions: null, locationId: LOC }), get: (path, s) => (/outbound/.test(path) ? [] : s), write: /^PUT \/ai-employees\/employees\//,
     apply: (s, b) => Object.assign(s, b), read: `/ai-employees/employees/${A}`, back: (d) => ({ agentId: A, spec: { goal: again(d.goal) } }), other: () => ({ agentId: A, spec: { personality: 'Short.' } }) },
   update_form_data: { state: () => ({ form: { _id: A, name: 'Form', locationId: LOC, formData: { form: { fields: [{ tag: 'email', type: 'email', label: TEXT }, { tag: 'first_name', type: 'text', label: 'First' }], style: { css: TEXT }, formAction: { thankyouText: TEXT } } } } }), get: (_, s) => s, write: /^POST \/forms\//,
     apply: (s, b) => Object.assign(s.form, b), read: `/forms/${A}`, back: (d) => ({ formId: A, fields: d.form.formData.form.fields.map((f) => ({ ...f, label: again(f.label) })) }), other: () => ({ formId: A, name: 'New form' }) },
-  update_voiceai_agent: { state: () => ({ id: A, agentName: 'Old', agentPrompt: TEXT, welcomeMessage: 'Hello', locationId: LOC, agentSettings: { languages: ['en'] } }), get: (_, s) => s, write: /^PUT \/voice-ai\/agents\//, apply: (s, { languages, ...b }) => Object.assign(s, b), read: `/voice-ai/agents/${A}?locationId=LOC`,
+  update_voiceai_agent: { state: () => ({ id: A, agentName: 'Old', agentPrompt: TEXT, welcomeMessage: 'Hello', locationId: LOC, agentSettings: { languages: ['en'] } }), get: (_, s) => s, write: /^PUT \/voice-ai\/agents\//, apply: (s, { languages, ...b }) => Object.assign(s, b), read: `/voice-ai/agents/${A}?locationId=LocMine0000000000001`,
     back: (d) => ({ agentId: A, spec: { agentPrompt: again(d.agentPrompt) } }), other: () => ({ agentId: A, spec: { welcomeMessage: 'Good day' } }) },
-  upsert_blog_taxonomy: { state: () => ({ rows: [{ _id: A, label: 'TEST-A', urlSlug: 'test-a', description: TEXT, locationId: LOC }] }), get: (_, s) => ({ categories: s.rows, count: 1 }), write: /^PUT \/blogs\/categories\//, apply: (s, b) => Object.assign(s.rows[0], b), read: '/blogs/categories?locationId=LOC&limit=5&offset=0',
+  upsert_blog_taxonomy: { state: () => ({ rows: [{ _id: A, label: 'TEST-A', urlSlug: 'test-a', description: TEXT, locationId: LOC }] }), get: (_, s) => ({ categories: s.rows, count: 1 }), write: /^PUT \/blogs\/categories\//, apply: (s, b) => Object.assign(s.rows[0], b), read: '/blogs/categories?locationId=LocMine0000000000001&limit=5&offset=0',
     back: (d) => ({ kind: 'category', id: A, expectedName: 'TEST-A', description: again(d.categories[0].description) }), other: () => ({ kind: 'category', id: A, expectedName: 'TEST-A', name: 'TEST-B' }) },
   edit_funnel: { state: () => ({ headers: [{ key: 'X-Note', value: TEXT }, { key: 'X-Other', value: '1' }] }), get: (path, s) => (/funnels\/funnel\/headers/.test(path) ? { securityHeaders: s.headers } : { data: { _id: 'F1', name: 'F', type: 'funnel', locationId: LOC, steps: [], securityHeaders: s.headers } }), write: /^PUT \/funnels\/funnel\/headers/,
     apply: (s, b) => { s.headers.find((h) => h.key === b.key).value = b.value; }, read: '/funnels/funnel/headers?funnelId=F1', back: (d) => ({ funnelId: 'F1', op: 'edit-header', header: { key: 'X-Note', value: again(d.securityHeaders[0].value) } }), other: () => ({ funnelId: 'F1', op: 'edit-header', header: { key: 'X-Other', value: '2' } }) },
@@ -135,7 +135,7 @@ const stored = { id: 's2', type: 'sms', name: 'Text', next: null, parentKey: 's1
 const flow = (doc) => { const puts = []; let now = structuredClone(doc); return { puts, deps: { state: { tokenFile: join(tempDir('ghl-mark-wf-'), 'tok.txt') }, sleep: async () => {}, makeGw: () => ({ loc: LOC, uid: 'U', rail: 'jwt', call: async (method, path, body) => {
   if (method === 'PUT') { puts.push(body); now = { ...now, ...structuredClone(body), version: now.version + 1 }; return { ok: true, status: 200, json: structuredClone(now) }; }
   if (/\/trigger/.test(path)) return { ok: true, status: 200, json: { triggers: [] } };
-  return path.startsWith('/workflow/LOC/WID') ? { ok: true, status: 200, json: structuredClone(now) } : { ok: true, status: 200, json: {} };
+  return path.startsWith('/workflow/LocMine0000000000001/WID') ? { ok: true, status: 200, json: structuredClone(now) } : { ok: true, status: 200, json: {} };
 } }) } }; };
 const run = (name, args, deps) => TOOLS.find((t) => t.name === name).handler({ locationId: LOC, workflowId: 'WID', confirm: true, ...args }, deps);
 
@@ -178,7 +178,7 @@ test('a stored text with the mark is known in its own step only, wherever it sta
 test('raw_request and build_workflow: the mark is refused in each spelling', async () => {
   const deps = { state: {}, makeGw: () => ({ call: async () => { throw new Error('a request'); } }) };
   for (const text of ['Use <redacted>', '<p>Use &lt;redacted&gt;</p>', 'https://example.com/?a=%3Credacted%3E', 'Use Bearer [redacted]']) {
-    for (const [name, args] of [['raw_request', { method: 'PUT', path: `/locations/LOC/customValues/${A}`, body: { value: text } }], ['build_workflow', { spec: { name: 'X', graph: [{ type: 'sms', attributes: { body: text } }] } }]]) {
+    for (const [name, args] of [['raw_request', { method: 'PUT', path: `/locations/LocMine0000000000001/customValues/${A}`, body: { value: text } }], ['build_workflow', { spec: { name: 'X', graph: [{ type: 'sms', attributes: { body: text } }] } }]]) {
       const r = await run(name, args, deps);
       assert.equal(r.code, 'VALIDATION_FAILED', `${name} ${text}`); assert.match(r.detail, /redaction placeholder|is a mark/);
     }

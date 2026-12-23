@@ -110,8 +110,15 @@ export const accountsOfRecord = (json) => { const layers = layersOf(json), i = l
 /** Two answers hold rows of several accounts on purpose (of 394 routes in our captures): the snapshots of an agency, where the account is the
  *  one that the snapshot was made from, and the notifications of a user. The snapshot tools have a limit of their own. */
 const MANY_ACCOUNTS = /^\/(?:snapshots(?:-appengine)?|notifications\/users)(?:\/|\?|$)/i;
-/** The content and the versions of a page hold no account. Its record does: {pageId in the query → the read that names the owner}. */
-const PAGE_CONTENT = /^\/funnels\/builder\/(?:page\/data|get-versions)$/i;
+/** These answers hold the words or the numbers of a page or a funnel, and no account. Its record names the owner: {route, ids: that a request names, record: the
+ *  read of it}. alone: only what the record says itself counts (a step can keep the id of the account that the funnel was copied from), and it has to say it. */
+const inQuery = (...keys) => (path) => fieldsOf(path).flatMap((field) => keys.flatMap((key) => wordsIn(field[key])));
+const ofFunnel = { alone: true, record: (id, account) => `/funnels/funnel/fetch/${encodeURIComponent(id)}${account ? `?locationId=${encodeURIComponent(account)}` : ''}` };
+const OWNER_FIRST = [
+  { route: /^\/funnels\/builder\/(?:page\/data|get-versions)$/i, ids: inQuery('pageId'), record: (id) => `/funnels/page/${encodeURIComponent(id)}` },
+  { ...ofFunnel, route: /^\/(?:funnels\/(?:funnel\/(?:headers|cookie-consent)|event|order|order-form\/products)|stats(?:\/[\w/-]+)?)$/i, ids: inQuery('funnelId', 'funnel') },
+  { ...ofFunnel, route: /^\/funnels\/builder\/funnel-share-details\/[^/]+$/i, ids: (path) => wordsIn(partsOf(path).at(-1)) },
+];
 /** Here the rows ARE the accounts of the login. */
 const LIST_OF_ACCOUNTS = /^\/locations\/search(?:\/|$)/i;
 
@@ -357,14 +364,18 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     return at.at(-1) === parts.length - 1 || !account || second || above.some((owner) => owner !== account) || [...objectsNamed([...fields, asJson(body)], true)].some(({ id }) => !allowed.has(id) && seenBy(state).get(id) !== account) ? null : account;
   };
 
-  /** Whose page is it? Asked once for a page, before its content is read. Gives the answer of HighLevel when it is an error, so that the tool can say it. */
-  const pageFirst = async (target, { path }, options) => {
-    if (!PAGE_CONTENT.test(partsOf(path).map(decoded).join('/').replace(/\/{2,}/g, '/'))) return null;
-    for (const id of new Set(fieldsOf(path).flatMap((field) => wordsIn(field.pageId)))) {
+  /** Whose page or funnel is it? Asked once for each, before its content is read. Gives the answer of HighLevel when it is an error, so that the tool can say it. */
+  const ownerFirst = async (target, { method, path }, options) => {
+    const plainPath = partsOf(path).map(decoded).join('/').replace(/\/{2,}/g, '/'), row = OWNER_FIRST.find(({ route, alone }) => (method === 'GET' || !alone) && route.test(plainPath));
+    for (const id of new Set(row?.ids(path))) {
       if (mine().has(seenBy(state).get(id))) continue;
-      const record = `/funnels/page/${encodeURIComponent(id)}`, answer = await target.call('GET', record, undefined, options);
-      if (!answer?.ok) { if (answer?.status === 404) continue; return answer; }
-      lookAt(answer.json, record, 'GET'); remember(state, answer.json, '', theirs());
+      const record = row.record(id, named[0]), answer = await target.call('GET', record, undefined, options); let said = answer?.json;
+      if (!answer?.ok) { if (answer?.status === 404 && !row.alone) continue; return answer; }
+      if (row.alone) {
+        const owners = accountsOfRecord(said); said = { _id: id, locationId: owners[0] };
+        if (owners.length !== 1) stop(fail(CODES.VERIFY_UNCLEAR, `nobody can say whose funnel this is: its record names ${owners.length ? 'more than one account' : 'no account'}`, 'Nothing of it is shown, and this request changed nothing. find_ghl_site with list:true shows the funnels of this account.'));
+      }
+      lookAt(said, record, 'GET'); remember(state, said, '', theirs());
     }
     return null;
   };
@@ -379,7 +390,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     if (from && !answers.some((x) => x.path === from)) await send(() => target.call('GET', from, undefined, options), target, 'GET', from, undefined, options).catch((error) => { if (violation) throw error; });
     const unknown = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown ?? (isWrite ? null : readsTheirs(request)); if (fault) stop(fault);
     if (listOf(state).status !== 'on') requests.push(request);
-    const answer = (await pageFirst(target, request, options)) ?? await run();
+    const answer = (await ownerFirst(target, request, options)) ?? await run();
     if (!answer?.ok) return answer;
     if (changes) landed += 1;
     lookAt(answer.json, path, verb, changes); movedHere(request, answer.json);

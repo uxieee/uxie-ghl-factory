@@ -15,8 +15,7 @@ const funnel = (id, locationId, old = OTHER) => ({ _id: id, id, locationId, name
 /** What each of these routes says: words of the funnel, and none about its account. */
 const WORDS = 'the words of this funnel', SILENT = { '/funnels/funnel/headers': { securityHeaders: [{ name: WORDS }] }, '/funnels/event': { events: [{ _id: 'e1', provider: WORDS }] }, '/funnels/funnel/cookie-consent': { message: WORDS }, '/funnels/order-form/products/': { products: [{ _id: 'p1', name: WORDS }] } };
 /** HighLevel as it is: an object opens by its id alone, whatever account the call names. */
-function world({ allowed = null, nameStatus = 200, record = null } = {}) {
-  const old = allowed ? null : OTHER;
+function world({ allowed = null, nameStatus = 200, record = null, old = allowed ? null : OTHER } = {}) {
   const calls = [], yes = (json) => ({ ok: true, status: 200, json: structuredClone(json) });
   const call = async (method, path) => {
     const p = path.split('?')[0], q = new URLSearchParams(path.split('?')[1] ?? ''); calls.push({ method, path: p });
@@ -77,6 +76,27 @@ test('the folder of a client: no word more, no request more, and another account
     const far = world({ allowed: [MINE] }), no = await doors(far)[name]({ ...args, locationId: OTHER }); assert.equal(no.code, 'LOCATION_FORBIDDEN'); assert.deepEqual(far.calls, []);
   }
   for (const args of [{ funnelId: AWAY }, { funnelId: FUNNEL, view: 'page', pageId: FAR }]) { const r = await doors(world({ allowed: [MINE] })).get_funnel({ locationId: MINE, ...args }); assert.equal(r.ok, false, JSON.stringify(args)); assert.equal(r.code, 'LOCATION_FORBIDDEN'); assert.doesNotMatch(JSON.stringify(r), /Garage South|Spring sale/); }
+});
+
+// bl-1605: the same five answers in the folder of a client. The first look at a funnel reads its record, once, through every door.
+const RECORD = (id) => `GET /funnels/funnel/fetch/${id}`, asked = (w) => w.calls.filter((c) => !c.path.startsWith('/locations/')).map((c) => `${c.method} ${c.path}`);
+const ROUTES = { security: (f) => `/funnels/funnel/headers?locationId=${MINE}&funnelId=${f}`, events: (f) => `/funnels/event?funnelId=${f}&locationId=${MINE}`, 'cookie-consent': (f) => `/funnels/funnel/cookie-consent?funnelId=${f}`, share: (f) => `/funnels/builder/funnel-share-details/${f}`, 'step-products': (f) => `/funnels/order-form/products/?locationId=${MINE}&funnel=${f}&step=S1` };
+for (const [view, more] of Object.entries(VIEWS)) test(`the folder of a client, view ${view}: a funnel that nobody knows yet is asked whose it is, once, before the view`, async () => {
+  const get = (tools, funnelId) => tools.get_funnel({ locationId: MINE, funnelId, view, ...more }), raw = (tools, funnelId) => tools.raw_request({ locationId: MINE, method: 'GET', path: ROUTES[view](funnelId) });
+  for (const door of [get, raw]) {
+    const w = world({ allowed: [MINE] }), tools = doors(w), away = await door(tools, AWAY); assert.equal(away.ok, false, words(away).slice(0, 300)); assert.equal(away.code, 'LOCATION_FORBIDDEN'); assert.match(away.detail, /belongs to another account/); assert.doesNotMatch(words(away), new RegExp(`${WORDS}|${OTHER}|Garage South|share-1`)); assert.deepEqual(asked(w), [RECORD(AWAY)], 'the view is not even asked for');
+    const again = await door(tools, AWAY); assert.equal(again.code, 'LOCATION_FORBIDDEN'); assert.deepEqual([...new Set(asked(w))], [RECORD(AWAY)], 'known now: the view is not asked for'); assert.equal(asked(w).length, view === 'share' ? 2 : 1, 'share ends with the id of the funnel: its record is asked again, because a funnel can move');
+    w.calls.length = 0; const own = await door(tools, FUNNEL); assert.equal(own.ok, true, words(own).slice(0, 300)); assert.ok(words(own).includes(WORDS)); assert.equal('account' in own.data, false); assert.equal(asked(w).length, 2); assert.equal(asked(w)[0], RECORD(FUNNEL));
+    w.calls.length = 0; assert.equal((await door(tools, FUNNEL)).ok, true); assert.equal(asked(w).length, 1, 'the second look reads no record');
+    const copied = await door(doors(world({ allowed: [MINE], old: OTHER })), FUNNEL); assert.equal(copied.ok, true, `an old account id in a step says nothing about the funnel: ${words(copied).slice(0, 300)}`);
+  }
+  for (const [what, record] of [['no answer', () => 'lost'], ['HTTP 500', () => no(500)], ['HTTP 403', () => no(403)], ['HTTP 404', () => no(404)], ['no account in it', () => ({ ok: true, status: 200, json: { data: { _id: FUNNEL, name: 'x', steps: [{ id: 'S1', locationId: MINE }] } } })], ['two accounts in it', () => ({ ok: true, status: 200, json: { data: { _id: FUNNEL, locationId: MINE, altId: OTHER, altType: 'location' } } })]]) {
+    const w = world({ allowed: [MINE], record }), r = await get(doors(w), FUNNEL); assert.equal(r.ok, false, what); assert.doesNotMatch(words(r), new RegExp(`${WORDS}|${OTHER}`), what); assert.deepEqual([...new Set(asked(w))], [RECORD(FUNNEL)], what);
+    if (/account/.test(what)) assert.match(r.detail, /nobody can say whose funnel this is/, what);
+  }
+});
+test('the folder of a client: the numbers and the orders of a foreign funnel are not shown through raw_request either', async () => {
+  for (const path of [`/stats/?funnelId=${AWAY}&locationId=${MINE}`, `/stats/count?funnelId=${AWAY}&locationId=${MINE}&eventType=sale`, `/funnels/order?locationId=${MINE}&funnelId=${AWAY}`]) { const w = world({ allowed: [MINE] }), r = await doors(w).raw_request({ locationId: MINE, method: 'GET', path }); assert.equal(r.code, 'LOCATION_FORBIDDEN', path); assert.deepEqual(asked(w), [RECORD(AWAY)], path); }
 });
 
 test('only these two: every tool that writes is still refused in a folder without a client, before any request', async () => {

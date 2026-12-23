@@ -7,7 +7,8 @@
 //   find_ghl_site   Asks for the lists of one account, by its id. A record or a row that says another account itself stops the answer.
 //
 // Another account, or one that nobody can read: nothing of the object is shown. No answer names the other account.
-// In a folder that is bound to a client nothing of this runs: there core/location-binding.mjs and core/foreign-accounts.mjs refuse each other account.
+// In a folder that is bound to a client nothing of this runs: there core/location-binding.mjs and core/foreign-accounts.mjs refuse each other account, for
+// every tool. For these five views foreign-accounts.mjs reads the same record first, once, when nobody knows yet whose the funnel is (OWNER_FIRST, bl-1605).
 import { CODES, fail, fromHttp } from './errors.mjs';
 import { accountsOfRecord, provenBy } from './foreign-accounts.mjs';
 

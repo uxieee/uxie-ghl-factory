@@ -20,6 +20,10 @@ commit bodies carry the detail.
   documentation; the ones that we ran are marked. The endpoint catalogue has the two reads behind the call report.
 
 ### Fixed
+- **In the folder of a client a funnel of another client is not shown any more on the first look either** (bl-1605). HighLevel opens a funnel by its id alone, and five views of
+  `get_funnel` (security, events, cookie-consent, share, step-products) name no account in their answer. So such a funnel was shown until an earlier answer had said whose it is.
+  Now its record is read first, once for each funnel, also when `raw_request` asks for these answers, for the numbers or for the orders of a funnel. When the record names no
+  account, or cannot be read, nothing is shown. An own funnel that was copied from another account still opens in these views.
 - Three sentences said that HighLevel has no official command where it has one now: the summary and the slippage of the forecast, sending a document or
   contract, and posts to a community group. The same for clone, reorder, permissions and restore of a pipeline.
 
