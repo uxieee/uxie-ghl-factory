@@ -33,23 +33,29 @@ export const offDevices = (sheet, node, own, keys) => keys.flatMap((key) => Obje
 export const frameOnBox = (sheet, node, before) => FRAME.some((key) => isStray(sheet, node, before.styles, key));
 /** The short name of one side: `padding` or `margin`. */
 const shortOf = (key) => ['padding', 'margin'].find((name) => LONG[name].includes(key));
-/** Auto margins on the element do nothing while its box keeps an old width. */
-const widthsBeside = (map, keys) => (keys.some((key) => /^margin(Left|Right)$/.test(key) && cssValue(map?.[key]) === 'auto') ? ['width', 'maxWidth'] : []);
- const isBorder = (key) => key === 'border' || LONG.border.includes(key);
-/** Auto margins take an old width off the box. A width in percent then counts once: the sentence for that, or nothing. */
-export const widthNote = (sheet, node, before, keys) => (!TEXT_KINDS.has(node.meta) && widthsBeside(node.styles, keys).some((key) => /%$/.test(cssValue(before.styles?.[key]) ?? '') && !keys.includes(key) && isStray(sheet, node, before.styles, key))
-  ? [`note: ${node.styles.width ? `the width is ${cssValue(node.styles.width)} of the column now` : 'the width counts once now'}; an older version of this tool counted the percentage twice`] : []);
-/** What leaves the box with the named keys: `over`: what a short name replaces. `along`: the rest of a frame, and the short name of a named part. */
-function withFamily(sheet, node, styles, keys, map) {
+// An element cannot move in its column while its box keeps an old width: not by auto margins, and a button or a picture not by its alignment.
+const WIDTHS = ['width', 'maxWidth'];
+const isBorder = (key) => key === 'border' || LONG.border.includes(key);
+/** A call that places the element (in `layer`) takes an old width off the box. A width in percent then counts once, and a picture gets the width that its padding took: the sentence for that, or nothing. */
+export function widthNote(sheet, node, before, layer, keys) {
+  if (TEXT_KINDS.has(node.meta) || node.meta === 'qr-code') return []; const [query, own] = DEVICE[layer] ?? []; const was = (key) => cssValue(before.styles?.[key]) ?? ''; const isPercent = (key) => /%$/.test(was(key));
+  const isOff = (key) => !keys.includes(key) && isStray(sheet, node, before.styles, key) && !(query && (cssValue(node[own]?.[key]) !== undefined || valueIn(sheet, wrapperOf(node), kebab(key), query) !== undefined));
+  return WIDTHS.filter((key) => (isPercent(key) || (node.meta === 'image' && key === 'width' && !query && /px$/.test(was(key)))) && isOff(key)).map((key) => {
+    const where = { tabletStyles: ' on a tablet', mobileStyles: ' on a phone' }[layer] ?? ''; const now = cssValue(node[layer]?.[key]) ?? was(key);
+    return isPercent(key) ? `note: the ${key === 'width' ? 'width' : 'maximum width'} is ${now} of the column now${where}; an older version of this tool counted the percentage twice` : `note: the picture is ${now} wide now, as its width says; an older version of this tool took its padding off that`;
+  });
+}
+/** What leaves the box with the named keys: `over`: what a short name replaces. `along`: the rest of a frame, the short name of a named part, and the width when the call places the element. */
+function withFamily(sheet, node, styles, keys, isPlaced) {
   const isOn = (key) => !keys.includes(key) && isStray(sheet, node, styles, key);
   const over = keys.flatMap((key) => LONG[key] ?? []).filter(isOn); const isText = TEXT_KINDS.has(node.meta);
   const short = Object.keys(LONG).filter((name) => LONG[name].some((key) => keys.includes(key)) && name !== 'margin' && (isText || name !== 'padding')); const frame = keys.some(isBorder) ? FRAME : [];
-  return { over, along: [...new Set([...frame, ...short, ...widthsBeside(map, keys)])].filter((key) => !over.includes(key) && isOn(key)) };
+  return { over, along: [...new Set([...frame, ...short, ...(isPlaced ? WIDTHS : [])])].filter((key) => !over.includes(key) && isOn(key)) };
 }
 
 /** For a new value of the element: its old one leaves the box, and the own value of the wrapper comes back. A frame leaves as a whole. */
-export function strayCss(sheet, node, before, keys) {
-  const { over, along } = withFamily(sheet, node, before.styles, keys, node.styles); const stray = [...keys.filter((key) => isStray(sheet, node, before.styles, key)), ...over, ...along];
+export function strayCss(sheet, node, before, keys, isPlaced = false) {
+  const { over, along } = withFamily(sheet, node, before.styles, keys, isPlaced); const stray = [...keys.filter((key) => isStray(sheet, node, before.styles, key)), ...over, ...along];
   const rest = namedCss(node, 'styles', along);   // what the call does not name stays, on the element
   // The two classes of a text stand on one element, and its box is another one.
   // One side of an old `padding` or `margin`: the others stay.
@@ -66,12 +72,12 @@ export function strayCss(sheet, node, before, keys) {
  * For a new value on phones or tablets (`layer`): the old one leaves the box on these devices only. The other widths show what they showed: an older
  * build wrote the value on the element and on the box, so a padding counts twice there, and to move it would change a look that nobody named.
  */
-export function deviceStrayCss(sheet, node, layer, keys) {
+export function deviceStrayCss(sheet, node, layer, keys, isPlaced = false) {
   if (!DEVICE[layer]) return ''; const [query, own] = DEVICE[layer]; const named = keys.filter((key) => !isGone(key, node[layer]?.[key]));
   // A value that is taken away: the box shows again what it showed before this function let it go.
   const back = TEXT_KINDS.has(node.meta) ? '' : keys.filter((key) => !named.includes(key) && cssValue(node[own]?.[key]) === undefined && valueIn(sheet, wrapperOf(node), kebab(key), query) === (cssValue(node.wrapper?.[key]) ?? 'unset')).map((key) => onBox(node, key, GONE, query)).join('');
-  if (!named.length) return back;
-  const { over, along } = withFamily(sheet, node, node.styles, named, node[layer]); const stray = [...named.filter((key) => isStray(sheet, node, node.styles, key)), ...over, ...along];
+  if (!named.length && !isPlaced) return back;
+  const { over, along } = withFamily(sheet, node, node.styles, named, isPlaced); const stray = [...named.filter((key) => isStray(sheet, node, node.styles, key)), ...over, ...along];
   // For a text the later rule wins, so its value stands once, on the class that the value for the device uses.
   if (TEXT_KINDS.has(node.meta)) return stray.map((key) => `${onBox(node, key, GONE)}.${PAGE_SCOPE} .${node.extra?.nodeId ?? node.id}{${kebab(key)}:${cssValue(node.styles[key])}}`).join('');
   const sides = named.filter((key) => shortOf(key) && !stray.includes(key) && isStray(sheet, node, node.styles, shortOf(key)));

@@ -53,13 +53,22 @@ commit bodies carry the detail.
   a distance, and the alignment of a button, to the wrapper; a border also gets the class without which HighLevel hides it. Before, a border was
   drawn around the whole width of the column. A value that this kind of element cannot show gets a sentence with what does, for example
   `fontSize` on a heading. The border of a picture or a text has not been seen on a live page yet, and the answer says so.
-- **A new element looks as the page builder makes it** (bl-490, bl-1096). A build and an insert wrote each style on the element and on the box
-  around it: the colour of a button was a band over the whole width, a padding counted twice, a video of 70 % was 49 % wide, an opacity of 0.5
-  was 0.25. Now each value stands once. Only new elements change; a stored page keeps its look until a call names a value. Two things to know:
-  a button without a distance touches the text above it, and a picture with a width stands in the middle, no longer on the left.
+- **Each style of a new element stands once** (bl-490, bl-1096). A build and an insert wrote each style on the element and on the box around it: the
+  colour of a button was a band over the whole width, a padding counted twice, a video of 70 % was 49 % wide, an opacity of 0.5 was 0.25. Only new
+  elements change; a stored page keeps its look until a call names a value. Three things to know: a button without a distance touches the text
+  above it; a button without a padding is small, 1 and 6 px, where a new one of the page builder has 16 and 32; and a picture with a width stands
+  in the middle, no longer on the left.
+- **A button or a picture with a width moves where you say** (bl-1096). On a page of an older version the box around it kept that width: `textAlign`
+  did nothing, and auto margins with a width of 50 % gave the middle of the left half. A drawing (`svg`) with a width in percent and auto margins
+  stands in the middle again. A width in percent beside auto margins counts from the column.
+- **A copied element keeps the border of its source.** The page builder stores a border also where it hides it, by a class. Send `class` along:
+  `borders` with `noBorder` or `borderFull` decides. Without it a stored border shows, and `styleNotes` starts with how many elements that are.
+- **When one call names `padding` and `paddingTop`, the part decides**, in any order. The same holds for a margin, a background, a border and its corners.
 - **What stands beside a `css` block shows** (bl-490). The block hid every distance, every style and every value for the phone of the same element
   until somebody saved the page in the page builder. Now only a property that the block names itself keeps the value of the block, and the
-  answer says so. `styleNotes` names the values that visitors do not see. A `lineHeight` of 1.5 is 1.5 lines, no longer 1.5 px.
+  answer says so. `styleNotes` names the values that visitors do not see, also what a `css` block does not take: a rule for `:hover`, an unknown
+  key, or a text. The `borderColor` of a button shows, when it is another colour than the button. A `lineHeight` of 1.5 is 1.5 lines, no longer
+  1.5 px.
 - **A page asks only for the fonts that it uses** (bl-489), and never for Arial, Georgia and others that every device has. Every full build asked
   for three fonts that nobody had chosen.
 - **`edit_funnel` changes the name of a step product** (`name`, bl-821), **and the colours and the link text of the cookie banner** (`colors`,

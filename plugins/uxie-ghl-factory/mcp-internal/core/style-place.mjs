@@ -5,7 +5,7 @@
 // cannot show gets a sentence, so that no call ends "ok" without an effect.
 import { TEXT_KINDS, cssValue } from './style-layer.mjs';
 
-const TEXT_MARGINS = ['marginTop', 'marginBottom'];
+const TEXT_MARGINS = ['marginTop', 'marginBottom']; const HEADINGS = new Set(['heading', 'sub-heading']);
 const LAYERS = [['styles', 'wrapper'], ['tabletStyles', 'tabletWrapper'], ['mobileStyles', 'mobileWrapper']];
 const EDGES = ['Top', 'Right', 'Bottom', 'Left'];
 const an = (meta) => (/^[aeiou]/.test(meta) ? `an ${meta}` : `a ${meta}`);
@@ -27,17 +27,30 @@ const OF_THE_BOX = ['alignSelf', 'order', 'flex', 'flexGrow', 'flexShrink', 'fle
 
 // What they show is narrower than their box, whatever their width is.
 const LOOSE = ['button', 'image', 'svg', 'qr-code'];
+// Their alignment moves them in their box. A drawing (svg) stands in a block of its own, and only margins move that block.
+const ALIGNED = ['button', 'image', 'qr-code'];
 
 /**
- * `named`: the maps of one call, in the stored shape. `node`: the element as it was. → { maps, moved: [{ from, to }], notes, split }
+ * `named`: the maps of one call, in the stored shape. `node`: the element as it was. → { maps, moved: [{ from, to }], notes, split, placed }
  *
  * A side that goes to the wrapper takes the older values of the same side for phones and tablets along: they stood on the element, and would add to the
- * new one. split: { layer: { side: value } }, what stays of a stored `margin` when one side of it goes.
+ * new one. split: { layer: { side: value } }, what stays of a stored `margin` when one side of it goes. placed: the layers in which the call says where
+ * the element stands in its column. There its box must be as wide as the column (restyle.mjs takes an old width off it).
  */
 export function placeStyles(meta, named, node = {}) {
   const maps = Object.fromEntries(Object.entries(named).filter(([, map]) => map).map(([layer, map]) => [layer, { ...map }]));
-  const moved = []; const notes = [];
+  const moved = []; const notes = []; const placed = new Set();
+  const widthAt = (own, key) => [named[own], node[own], named.styles, node.styles].map((map) => map?.[key]).find((x) => x !== undefined);
+  const isPart = (own) => ['width', 'maxWidth'].some((key) => isPercent(widthAt(own, key)));
+  /** Who carries auto margins. The box, for what is narrower than it. But a box with auto margins is as wide as what stands in it, and a percentage would count from there.
+   *  Then a button or a picture is aligned instead. A maxWidth is on the block around a picture or a drawing, and only margins of its own move that block. */
+  const holderOf = (own) => {
+    if (!LOOSE.includes(meta)) return 'element'; const hasMost = meta !== 'button' && isWidth(widthAt(own, 'maxWidth'));
+    return meta === 'svg' ? (hasMost || isPart(own) ? 'element' : 'box') : !isPart(own) ? 'box' : hasMost ? 'element' : 'alignment';
+  };
+  const align = (own, box, sides) => { const layer = meta === 'button' ? box : own; if (named[box]?.textAlign === undefined) maps[layer] = { ...maps[layer], textAlign: { value: sides.length === 2 ? 'center' : sides[0] === 'marginLeft' ? 'right' : 'left' } }; return layer; };
   for (const [own, box] of LAYERS) {
+    if ((ALIGNED.includes(meta) && cssValue(named[own]?.textAlign) !== undefined) || (meta === 'button' && cssValue(named[box]?.textAlign) !== undefined)) placed.add(own);
     if (!named[own]) continue;
     const move = (key, target, value, layer = box) => {
       delete maps[own][key];
@@ -51,7 +64,8 @@ export function placeStyles(meta, named, node = {}) {
     // A weight has one value for each device, in the styles.
     const weight = (TEXT_KINDS.has(meta) || meta === 'button') && named[own].fontWeight; const device = { tabletStyles: 'tablet', mobileStyles: 'mobile' }[own];
     if (weight && (device || (cssValue(weight) !== undefined && weight.desktop === undefined && weight.mobile === undefined))) {
-      const value = String(cssValue(weight) ?? weight[device] ?? '');
+      // The page builder stores "normal" and no number, and the words in an <h2> then have the 500 of the base styles.
+      const value = !device && HEADINGS.has(meta) && cssValue(weight) === 'normal' && /<h[1-6]\b/i.test(node.extra?.text?.value) ? '500' : String(cssValue(weight) ?? weight[device] ?? '');
       if (device) { delete maps[own].fontWeight; moved.push({ from: `${own}.fontWeight`, to: 'styles.fontWeight' }); }
       maps.styles = { ...maps.styles, fontWeight: device ? { ...(maps.styles?.fontWeight ?? node.styles?.fontWeight ?? { value: '' }), [device]: value } : { value: '', desktop: value, mobile: value } };
     }
@@ -60,15 +74,13 @@ export function placeStyles(meta, named, node = {}) {
     const autos = margins.filter(([, side, value]) => /Left|Right/.test(side) && isAuto(value)).sort((a, b) => a[1].localeCompare(b[1]));
     for (const [key, side, value] of margins) if (!autos.some(([, auto]) => auto === side)) move(key, side, value);
     if (autos.length) {
-      const sizes = [named[own], node[own], named.styles, node.styles].filter(Boolean); const width = sizes.map((map) => map.width).find((x) => x !== undefined);
-      const isLoose = LOOSE.includes(meta);
-      if (isLoose && isPercent(width)) {   // on the wrapper the percentage would count from a box that shrinks
-        const align = { value: autos.length === 2 ? 'center' : autos[0][1] === 'marginLeft' ? 'right' : 'left' }; const layer = meta === 'button' ? box : own;
-        delete maps[own][autos[0][0]]; for (const [key] of autos) { delete maps[own][key]; moved.push({ from: `${own}.${key}`, to: `${layer}.textAlign` }); } if (named[box]?.textAlign === undefined) maps[layer] = { ...maps[layer], textAlign: align };
-      } else if (isLoose) for (const [key, side, value] of autos) move(key, side, value);
+      placed.add(own); const how = holderOf(own);
+      if (how === 'alignment') {
+        delete maps[own][autos[0][0]]; const layer = align(own, box, autos.map(([, side]) => side)); for (const [key] of autos) { delete maps[own][key]; moved.push({ from: `${own}.${key}`, to: `${layer}.textAlign` }); }
+      } else if (how === 'box') for (const [key, side, value] of autos) move(key, side, value);
       else {
         delete maps[own].margin; for (const [, side, value] of autos) maps[own][side] = value;
-        if (!sizes.some((map) => isWidth(map.width) || isWidth(map.maxWidth))) notes.push(`${autos.map(([, side]) => `${own}.${side}`).join(', ')} auto shows nothing: this ${meta} is as wide as its column; name a width too`);
+        if (!['width', 'maxWidth'].some((key) => isWidth(widthAt(own, key)))) notes.push(`${autos.map(([, side]) => `${own}.${side}`).join(', ')} auto shows nothing: this ${meta} is as wide as its column; name a width in % too, or a maxWidth`);
       }
     }
     // Its own rule aligns the words in a wide button. Its box aligns the button.
@@ -76,6 +88,14 @@ export function placeStyles(meta, named, node = {}) {
       // The phone and the tablet keep the place that they name themselves.
       if (own === 'styles') for (const [device, its] of LAYERS.slice(1)) if (cssValue(node[device]?.textAlign) !== undefined && node[its]?.textAlign === undefined && named[device]?.textAlign === undefined && named[its]?.textAlign === undefined) { maps[its] = { ...maps[its], textAlign: node[device].textAlign }; moved.push({ from: `${device}.textAlign`, to: `${its}.textAlign`, isKept: true }); }
     }
+  }
+  // A width in percent on an element whose box has auto margins, from this call or from an older one.
+  for (const [own, box] of LAYERS) {
+    const sides = ['marginLeft', 'marginRight'].filter((side) => isAuto([maps[box], node[box], maps.wrapper, node.wrapper].map((map) => map?.[side]).find((x) => x !== undefined)));
+    if (!sides.length || !isPart(own) || !(['width', 'maxWidth'].some((key) => named[own]?.[key] !== undefined) || sides.some((side) => maps[box]?.[side] !== undefined))) continue;
+    placed.add(own); maps[box] = { ...maps[box], ...Object.fromEntries(sides.map((side) => [side, { value: 0, unit: 'px' }])) };
+    if (holderOf(own) === 'element') maps[own] = { ...maps[own], ...Object.fromEntries(sides.map((side) => [side, { value: 'auto' }])) };
+    else { const layer = align(own, box, sides); moved.push(...sides.map((side) => ({ from: `${box}.${side}`, to: `${layer}.textAlign` }))); }
   }
   const isText = TEXT_KINDS.has(meta); const split = {};
   const gone = moved.filter(({ to }) => /\.margin/.test(to)).map(({ from, to }) => [from.split('.')[0], to.split('.')[1]]);
@@ -92,7 +112,7 @@ export function placeStyles(meta, named, node = {}) {
     if (isText) for (const side of TEXT_MARGINS) if (!sides.includes(side) && node[own][side] === undefined) { carry(own, box, side); sides.push(side); }
     split[own] = Object.fromEntries(sidesOf(node[own].margin).filter(([side]) => !sides.includes(side) && node[own][side] === undefined && named[own]?.[side] === undefined));
   }
-  return { maps, moved, notes, split };
+  return { maps, moved, notes, split, placed };
 }
 
 /** A short name stands for these. The later of the two decides, so an old one must not stay behind the new one. */
@@ -100,6 +120,14 @@ export const LONG = Object.freeze({
   margin: EDGES.map((edge) => `margin${edge}`), padding: EDGES.map((edge) => `padding${edge}`), background: ['backgroundColor', 'backgroundImage', 'backgroundPosition', 'backgroundRepeat', 'backgroundSize', 'backgroundAttachment'],
   border: ['borderWidth', 'borderStyle', 'borderColor', ...EDGES.map((edge) => `border${edge}`)], borderRadius: ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'],
 });
+/** The names of one call: a short name before its own parts, so that the part decides, in whatever order the call names them. */
+export const shortFirst = (keys) => { const late = keys.filter((key) => Object.keys(LONG).some((name) => keys.includes(name) && LONG[name].includes(key))); return [...keys.filter((key) => !late.includes(key)), ...late]; };
+/** The same in a stored map, where the page builder compiles key after key: what `named` names goes behind the rest of its family. */
+export function inFamilyOrder(map, named) {
+  const isKin = (key) => LONG[key] || Object.keys(LONG).some((name) => name in map && LONG[name].includes(key));
+  for (const key of shortFirst(Object.keys(named).filter((key) => key in map && isKin(key)))) { const value = map[key]; delete map[key]; map[key] = value; }
+  return map;
+}
 
 const BORDER = /^border(?!.*Radius|Collapse|Spacing|Image)/;
 /** A frame is these three. A browser draws one that has a style and no width, so they move together. */
@@ -156,7 +184,7 @@ const OF_TEXT = new Set(names('color font fontFamily fontSize fontWeight fontSty
 // Keys that the page builder has and that a rule of our own writes, or that have a sentence of their own (restyle.mjs).
 const KNOWN = { button: ['iconColor', 'secondaryColor'], text: ['boldTextColor', 'italicTextColor', 'underlineTextColor', 'linkTextColor'] };
 
-const NO_WORDS = ['image', 'video', 'svg', 'divider', 'qr-code', 'map'];
+export const NO_WORDS = ['image', 'video', 'svg', 'divider', 'qr-code', 'map'];
 
 /** One sentence for each named style that shows nothing on this kind of element, whatever its value is. */
 export function silentStyles(node, named) {
@@ -168,6 +196,7 @@ export function silentStyles(node, named) {
     if ((isText || meta === 'button') && key === 'fontSize') out.push(`${at} does not size the words of ${an(meta)}: that is extra.desktopFontSize and extra.mobileFontSize`);
     else if (NO_WORDS.includes(meta) && OF_TEXT.has(key)) out.push(`${at} shows nothing on ${an(meta)}: it has no words`);
     else if (/^object(Fit|Position)$/.test(key)) out.push(`${at} shows nothing: it does not reach a picture`);
+    else if (meta === 'image' && key === 'textAlign' && isWidth(node[own]?.maxWidth ?? node.styles?.maxWidth) && !isWidth(node[own]?.width ?? node.styles?.width)) out.push(`${at} does not move a picture that has a maxWidth: name marginLeft / marginRight auto`);
     else if (meta === 'video' && key === 'textAlign') out.push(`${at} does not move a video: name a width and marginLeft / marginRight auto`);
     else if (meta === 'button' && key === 'secondaryColor' && !cssValue(node.extra?.subText)) out.push(`${at} is the colour of the sub text, and this button has none`);
     else if (meta === 'button' && key === 'iconColor' && own === 'styles' && !['iconStart', 'iconEnd'].some((icon) => node.extra?.[icon]?.value?.unicode || node.extra?.[icon]?.value?.name)) out.push(`${at} is the colour of the icon, and this button has none`);

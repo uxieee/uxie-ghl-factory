@@ -22,6 +22,7 @@ import { dirname, resolve } from 'node:path';
 import { KIND_DEFAULT_EXTRA, KIND_PDP_STYLES, fillTextFieldInitials } from './kind-defaults.mjs';
 import { KIND_FACTORY_EXTRA, KIND_FACTORY_STYLES, KIND_FACTORY_WRAPPER } from './kind-factory-defaults.mjs';
 import { nodeLayerCss, storedMap } from './style-layer.mjs';
+import { inFamilyOrder } from './style-place.mjs';
 import { kindCss, KIND_CSS_KINDS, kindCssUnverifiedKinds } from './kind-css.mjs';
 import { entranceClass } from './page-animation.mjs';
 import { KIND_BUILDER_EXTRA, KIND_BUILDER_STYLES } from './kind-builder-defaults.mjs';
@@ -610,7 +611,7 @@ export const makeLeaf = ({ meta, extra = {}, styles = {}, cls = {}, tag = '', sa
   // What the builder writes at runtime (kind-oracle-defaults.mjs) sits over the tables, under what the caller named.
   const oracleStyles = KIND_ORACLE_STYLES[meta];
   if (oracleStyles) Object.assign(base, oracleStyles);
-  const withDefaults = Object.keys(base).length ? { ...base, ...styles } : styles;
+  const withDefaults = inFamilyOrder({ ...base, ...styles }, styles);
   const routed = withStoredClass(routeEmbedExtra(meta, routeClickAction(meta, meta === 'video' ? normalizeVideoExtra(extra) : extra)));
   // fn-3 (bl-841): for order-form a caller's EMPTY value ('', null, or {value: ''}) is absent, so the GHL default is used.
   // fn-3 (QA): the GHL node-level defaults fill what the caller does not give; a caller's own value still wins.
@@ -625,8 +626,8 @@ export const makeLeaf = ({ meta, extra = {}, styles = {}, cls = {}, tag = '', sa
   if (KIND_TITLE[meta]) node.title = KIND_TITLE[meta];
   for (const k of KIND_OMIT_CLASS[meta] ?? []) if (!Object.prototype.hasOwnProperty.call(cls, k)) delete node.class[k];
   // The wrapper and per-device maps a caller gave (numbers are px), over the envelope's.
-  if (wrapper) node.wrapper = { ...node.wrapper, ...storedMap(wrapper) };
-  for (const [k, v] of Object.entries({ tabletStyles, mobileStyles, tabletWrapper, mobileWrapper })) if (v) node[k] = storedMap(v);
+  if (wrapper) node.wrapper = inFamilyOrder({ ...node.wrapper, ...storedMap(wrapper) }, wrapper);
+  for (const [k, v] of Object.entries({ tabletStyles, mobileStyles, tabletWrapper, mobileWrapper })) if (v) node[k] = inFamilyOrder(storedMap(v), v);
   // Most leaves carry tag:''. The store and blog kinds carry their tagName, and do not render without it.
   node.tag = tag || (TAG_IS_TAGNAME.has(meta) ? ELEMENTS[meta].tagName : '');
   return node;
@@ -751,9 +752,9 @@ export const makeSection = ({ columns, rows, background = 'transparent', padY = 
     { sticky: val('noneSticky'), bgImage: sectionBgImage(bgImage), allowRowMaxWidth: val(false), ...knobs.extra,
       ...(visibility ? { visibility: val({ hideDesktop: !!visibility.hideDesktop, hideTablet: !!visibility.hideTablet, hideMobile: !!visibility.hideMobile }) } : {}),
       ...(customClass ? { customClass: val(sectionClasses(customClass)) } : {}) },
-    { backgroundColor: val(background), paddingTop: px(padY), paddingBottom: px(padY), paddingLeft: px(20), paddingRight: px(20), ...(storedMap(styles) ?? {}) },
+    inFamilyOrder({ backgroundColor: val(background), paddingTop: px(padY), paddingBottom: px(padY), paddingLeft: px(20), paddingRight: px(20), ...(storedMap(styles) ?? {}) }, styles ?? {}),
     { ...knobs.cls, ...(extraCls ?? {}) }, storedMap(wrapper));
-  for (const [k, v] of Object.entries({ tabletStyles, mobileStyles, tabletWrapper, mobileWrapper })) if (v) meta[k] = storedMap(v);
+  for (const [k, v] of Object.entries({ tabletStyles, mobileStyles, tabletWrapper, mobileWrapper })) if (v) meta[k] = inFamilyOrder(storedMap(v), v);
   meta._id = sid; meta.child = rowNodes.map(({ row }) => row.id); meta.isGlobal = false;
 
   // The section, row and columns compile through the builder's generic layer (core/style-layer.mjs), so a builder save
@@ -784,6 +785,8 @@ export const nodeStylesFromCss = (meta, o = {}) => {
   const put = (k, v) => { if (v !== undefined && v !== null && v !== '') out[k] = { value: v }; };
   if (meta === 'button') {
     put('backgroundColor', o.background); put('color', o.color); put('secondaryColor', o.color);
+    // A border of another colour is one that somebody wants to see. The block writes 1 px, and the class of a new element would hide it (leaf-look.mjs).
+    if (o.borderColor && o.borderColor !== o.background) { out.borderWidth = px(1); put('borderStyle', 'solid'); put('borderColor', o.borderColor); }
     // 600 is what this tool's compiled button rule always set; the builder's fresh button is 500
     out.fontWeight = weightObj(o.weight ?? 600);
   } else {
@@ -812,20 +815,21 @@ export const nodeExtraFromCss = (meta, o = {}) => {
 };
 
 // The box rule for a text leaf styled through `css`. Its sizes are NOT here: they are compiled from the node by
-// elementSizeCss, exactly as the builder compiles them, so they survive a builder save.
+// elementSizeCss, exactly as the builder compiles them, so they survive a builder save. What the block does not name is not written.
+const said = (prop, value) => (value === undefined || value === null || value === '' ? '' : `${prop}:${value};`);
 export const textCss = (id, o) => {
   const weight = o.weight ?? 400;
   return [
     `${PREFIX} #${id}{margin:0}`,
-    `${PREFIX} .c${id}{font-family:${o.font};color:${o.color};font-weight:${weight};padding:0;opacity:1;`
+    `${PREFIX} .c${id}{${said('font-family', o.font)}${said('color', o.color)}font-weight:${weight};padding:0;opacity:1;`
       + `line-height:${o.lineHeight ?? '1.35em'};letter-spacing:${o.letterSpacing ?? 0}px;text-align:${o.align ?? 'center'};background-color:transparent}`,
   ].join('');
 };
 
 export const buttonCss = (id, o) => [
   `${PREFIX} .${id}{margin:0;text-align:${o.align ?? 'center'}}`,
-  `${PREFIX} .c${id}{font-family:${o.font};background-color:${o.background};color:${o.color};text-decoration:none;`
-    + `padding:16px 32px;border:1px solid ${o.borderColor ?? o.background};border-radius:${o.radius ?? 2}px;`
+  `${PREFIX} .c${id}{${said('font-family', o.font)}${said('background-color', o.background)}${said('color', o.color)}text-decoration:none;`
+    + `padding:16px 32px;${said('border', o.borderColor ?? o.background ? `1px solid ${o.borderColor ?? o.background}` : '')}border-radius:${o.radius ?? 2}px;`
     + `letter-spacing:.3px;width:auto;display:inline-block}`,
 ].join('');
 

@@ -121004,8 +121004,8 @@ function namedValueAt(text4, name, start, end, inComment) {
   const cell = matchAt(NEXT_CELL, text4, end);
   if (cell && kind !== "session" && looksRandom(cell[1]) && !/^\.|\.$/.test(cell[1])) return cell[1];
   if (!inComment || isSignature) return false;
-  const said3 = matchAt(IN_COMMENT, text4, end);
-  if (said3 && isKey(said3[1].split(/[([{]/)[0])) return said3[1].split(/[([{]/)[0];
+  const said4 = matchAt(IN_COMMENT, text4, end);
+  if (said4 && isKey(said4[1].split(/[([{]/)[0])) return said4[1].split(/[([{]/)[0];
   const [from, to] = inComment;
   inComment.hasLongRun ??= /[\w+/=-]{16}/.test(text4.slice(from, to));
   if (!inComment.hasLongRun) return false;
@@ -121752,12 +121752,12 @@ async function afterUncertainWrite({ write: write2, readBack: options }) {
   if (!isUncertainWrite(write2)) return { answer: null, httpStatus };
   markJudged(write2);
   const result = await readBack(options);
-  const said3 = httpStatus ? `answered ${httpStatus} to the write` : "gave no answer to the write";
+  const said4 = httpStatus ? `answered ${httpStatus} to the write` : "gave no answer to the write";
   return {
     ...result,
     httpStatus,
     writeAnswer: httpStatus ?? "no answer",
-    ...result.answer === "saved" ? { writeNote: `HighLevel ${said3}, but a separate read shows the change. Do not send it again.` } : {}
+    ...result.answer === "saved" ? { writeNote: `HighLevel ${said4}, but a separate read shows the change. Do not send it again.` } : {}
   };
 }
 function readBackWaits({ rereadOptions = {}, sleep } = {}) {
@@ -122146,16 +122146,16 @@ function faultIn(sentence) {
   return { fields: [field2], isEach: Boolean(each), ...type ? { what: "type", want: type } : { what: LISTED.test(rest) ? "listed" : "known" } };
 }
 function sentencesOf(json3) {
-  const said3 = Array.isArray(json3) ? json3 : [json3?.message, json3?.msg, json3?.error].find((v) => typeof v === "string" && v || Array.isArray(v));
-  if (typeof said3 === "string" && /^[[{]/.test(said3)) {
+  const said4 = Array.isArray(json3) ? json3 : [json3?.message, json3?.msg, json3?.error].find((v) => typeof v === "string" && v || Array.isArray(v));
+  if (typeof said4 === "string" && /^[[{]/.test(said4)) {
     let inside = null;
     try {
-      inside = JSON.parse(said3);
+      inside = JSON.parse(said4);
     } catch {
     }
     if (inside) return sentencesOf(inside);
   }
-  return [said3 ?? []].flat().filter((s) => typeof s === "string").flatMap((s) => s.split(new RegExp(`[,;]\\s*(?=(?:property |each value in |${F} (?:should|must|is|can't|cannot)\\b))`)));
+  return [said4 ?? []].flat().filter((s) => typeof s === "string").flatMap((s) => s.split(new RegExp(`[,;]\\s*(?=(?:property |each value in |${F} (?:should|must|is|can't|cannot)\\b))`)));
 }
 var at = (body3, field2) => field2.replace(/\[(\d+)\]/g, ".$1").split(".").reduce((v, key) => v !== null && typeof v === "object" && Object.hasOwn(v, key) ? v[key] : void 0, body3);
 var isEmpty3 = (v) => v === null || v === "" || Array.isArray(v) && !v.length;
@@ -122516,9 +122516,9 @@ function unknownKeysText(found) {
     if (left <= 0) break;
     lines.push(`${say(path, list8.slice(0, left))} Allowed: ${list8[0].allowed.join(", ")}.`);
     for (const f of list8.slice(0, left)) {
-      const said3 = adviceFor(f)?.say;
-      const near2 = said3 || !isPrintable(f.key) ? null : nearKey(f.key, f.allowed);
-      if (said3) advice.add(said3);
+      const said4 = adviceFor(f)?.say;
+      const near2 = said4 || !isPrintable(f.key) ? null : nearKey(f.key, f.allowed);
+      if (said4) advice.add(said4);
       else if (near2) advice.add(`Use \`${near2}\`, not \`${f.key}\`.`);
     }
     left -= list8.length;
@@ -133033,6 +133033,7 @@ function normalizeStyleValue(key, v, where = "styles") {
     const m = SIZED.exec(t);
     if (m) return { value: Number(m[1]), unit: m[2] };
     if (/^-?\d+(?:\.\d+)?$/.test(t)) return ofNumber(key, Number(t));
+    if (key === "fontWeight" && t === "normal") return { value: "400" };
     return { value: t };
   }
   throw new Error(`${at4}: ${v === null ? "null" : Array.isArray(v) ? "an array" : typeof v === "object" ? `an object with none of ${[...SHAPED].join(" / ")}` : typeof v} cannot be stored as a style value \u2014 give a string ("16px", "#d00000", "bold"), a number, or {value, unit}`);
@@ -133128,6 +133129,243 @@ function storedMap(map2) {
   return Object.fromEntries(Object.entries(map2).map(([k, v]) => [k, typeof v === "number" || typeof v === "string" ? normalizeStyleValue(k, v, "wrapper / device map") : v]));
 }
 var LAYER_SPEC_KEYS = Object.freeze(["wrapper", "tabletStyles", "mobileStyles", "tabletWrapper", "mobileWrapper"]);
+
+// core/style-place.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var TEXT_MARGINS = ["marginTop", "marginBottom"];
+var HEADINGS = /* @__PURE__ */ new Set(["heading", "sub-heading"]);
+var LAYERS = [["styles", "wrapper"], ["tabletStyles", "tabletWrapper"], ["mobileStyles", "mobileWrapper"]];
+var EDGES = ["Top", "Right", "Bottom", "Left"];
+var an = (meta3) => /^[aeiou]/.test(meta3) ? `an ${meta3}` : `a ${meta3}`;
+var isAuto = (value) => /^auto$/.test(String(cssValue(value) ?? ""));
+var isPercent = (value) => /%$/.test(cssValue(value) ?? "");
+var isWidth = (value) => cssValue(value) !== void 0 && !/^(auto|none|100%)$/.test(cssValue(value));
+var words = (value) => String(cssValue(value) ?? "").match(/(?:[^\s(]+(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?|\([^)]*\))+/g) ?? [];
+var stored = (word) => {
+  const m = /^(-?\d+(?:\.\d+)?)(px|%|em|rem|vh|vw)$/.exec(word);
+  return m ? { value: Number(m[1]), unit: m[2] } : word === "0" ? { value: 0, unit: "px" } : { value: word };
+};
+var sidesOf = (value) => {
+  const w = words(value);
+  const four = [w[0], w[1] ?? w[0], w[2] ?? w[0], w[3] ?? w[1] ?? w[0]];
+  return EDGES.map((edge, i) => [`margin${edge}`, w.length ? stored(four[i]) : { value: "" }]);
+};
+var marginOf = (map2, side) => map2?.[side] ?? (map2?.margin === void 0 ? void 0 : Object.fromEntries(sidesOf(map2.margin))[side]);
+var isZero = (value) => /^0(px)?$/.test(String(cssValue(value) ?? "0"));
+var plus = (a, b) => isZero(b) || isAuto(a) || isAuto(b) ? a : isZero(a) ? b : a.unit === b.unit && [a, b].every((x) => Number.isFinite(Number(x.value))) ? { value: Number(a.value) + Number(b.value), unit: a.unit } : { value: `calc(${cssValue(a)} + ${cssValue(b)})` };
+var OF_THE_BOX = ["alignSelf", "order", "flex", "flexGrow", "flexShrink", "flexBasis"];
+var LOOSE = ["button", "image", "svg", "qr-code"];
+var ALIGNED = ["button", "image", "qr-code"];
+function placeStyles(meta3, named4, node = {}) {
+  const maps = Object.fromEntries(Object.entries(named4).filter(([, map2]) => map2).map(([layer, map2]) => [layer, { ...map2 }]));
+  const moved = [];
+  const notes = [];
+  const placed = /* @__PURE__ */ new Set();
+  const widthAt = (own, key) => [named4[own], node[own], named4.styles, node.styles].map((map2) => map2?.[key]).find((x) => x !== void 0);
+  const isPart = (own) => ["width", "maxWidth"].some((key) => isPercent(widthAt(own, key)));
+  const holderOf = (own) => {
+    if (!LOOSE.includes(meta3)) return "element";
+    const hasMost = meta3 !== "button" && isWidth(widthAt(own, "maxWidth"));
+    return meta3 === "svg" ? hasMost || isPart(own) ? "element" : "box" : !isPart(own) ? "box" : hasMost ? "element" : "alignment";
+  };
+  const align = (own, box, sides) => {
+    const layer = meta3 === "button" ? box : own;
+    if (named4[box]?.textAlign === void 0) maps[layer] = { ...maps[layer], textAlign: { value: sides.length === 2 ? "center" : sides[0] === "marginLeft" ? "right" : "left" } };
+    return layer;
+  };
+  for (const [own, box] of LAYERS) {
+    if (ALIGNED.includes(meta3) && cssValue(named4[own]?.textAlign) !== void 0 || meta3 === "button" && cssValue(named4[box]?.textAlign) !== void 0) placed.add(own);
+    if (!named4[own]) continue;
+    const move = (key, target, value, layer = box) => {
+      delete maps[own][key];
+      if (named4[layer]?.[target] !== void 0) {
+        notes.push(`${own}.${key} shows nothing: this call names ${layer}.${target} too`);
+        return;
+      }
+      maps[layer] = { ...maps[layer], [target]: value };
+      moved.push({ from: `${own}.${key}`, to: `${layer}.${target}` });
+    };
+    if (meta3 === "image" && words(named4[own].border).length === 3) for (const word of words(named4[own].border)) {
+      const key = /^(\d|\.\d|thin$|medium$|thick$)/.test(word) ? "borderWidth" : /^(none|hidden|solid|dashed|dotted|double|groove|ridge|inset|outset)$/.test(word) ? "borderStyle" : "borderColor";
+      if (named4[own][key] === void 0) move("border", key, stored(word), own);
+    }
+    const weight = (TEXT_KINDS.has(meta3) || meta3 === "button") && named4[own].fontWeight;
+    const device = { tabletStyles: "tablet", mobileStyles: "mobile" }[own];
+    if (weight && (device || cssValue(weight) !== void 0 && weight.desktop === void 0 && weight.mobile === void 0)) {
+      const value = !device && HEADINGS.has(meta3) && cssValue(weight) === "normal" && /<h[1-6]\b/i.test(node.extra?.text?.value) ? "500" : String(cssValue(weight) ?? weight[device] ?? "");
+      if (device) {
+        delete maps[own].fontWeight;
+        moved.push({ from: `${own}.fontWeight`, to: "styles.fontWeight" });
+      }
+      maps.styles = { ...maps.styles, fontWeight: device ? { ...maps.styles?.fontWeight ?? node.styles?.fontWeight ?? { value: "" }, [device]: value } : { value: "", desktop: value, mobile: value } };
+    }
+    for (const key of OF_THE_BOX) if (named4[own][key] !== void 0) move(key, key, named4[own][key]);
+    const margins = [...named4[own].margin === void 0 ? [] : sidesOf(named4[own].margin).filter(([side]) => named4[own][side] === void 0).map(([side, value]) => ["margin", side, value]), ...EDGES.map((edge) => `margin${edge}`).filter((side) => named4[own][side] !== void 0).map((side) => [side, side, named4[own][side]])];
+    const autos = margins.filter(([, side, value]) => /Left|Right/.test(side) && isAuto(value)).sort((a, b) => a[1].localeCompare(b[1]));
+    for (const [key, side, value] of margins) if (!autos.some(([, auto]) => auto === side)) move(key, side, value);
+    if (autos.length) {
+      placed.add(own);
+      const how = holderOf(own);
+      if (how === "alignment") {
+        delete maps[own][autos[0][0]];
+        const layer = align(own, box, autos.map(([, side]) => side));
+        for (const [key] of autos) {
+          delete maps[own][key];
+          moved.push({ from: `${own}.${key}`, to: `${layer}.textAlign` });
+        }
+      } else if (how === "box") for (const [key, side, value] of autos) move(key, side, value);
+      else {
+        delete maps[own].margin;
+        for (const [, side, value] of autos) maps[own][side] = value;
+        if (!["width", "maxWidth"].some((key) => isWidth(widthAt(own, key)))) notes.push(`${autos.map(([, side]) => `${own}.${side}`).join(", ")} auto shows nothing: this ${meta3} is as wide as its column; name a width in % too, or a maxWidth`);
+      }
+    }
+    if (meta3 === "button" && named4[own].textAlign !== void 0 && maps[box]?.textAlign === void 0) {
+      maps[box] = { ...maps[box], textAlign: named4[own].textAlign };
+      moved.push({ from: `${own}.textAlign`, to: `${box}.textAlign` });
+      if (own === "styles") {
+        for (const [device2, its] of LAYERS.slice(1)) if (cssValue(node[device2]?.textAlign) !== void 0 && node[its]?.textAlign === void 0 && named4[device2]?.textAlign === void 0 && named4[its]?.textAlign === void 0) {
+          maps[its] = { ...maps[its], textAlign: node[device2].textAlign };
+          moved.push({ from: `${device2}.textAlign`, to: `${its}.textAlign`, isKept: true });
+        }
+      }
+    }
+  }
+  for (const [own, box] of LAYERS) {
+    const sides = ["marginLeft", "marginRight"].filter((side) => isAuto([maps[box], node[box], maps.wrapper, node.wrapper].map((map2) => map2?.[side]).find((x) => x !== void 0)));
+    if (!sides.length || !isPart(own) || !(["width", "maxWidth"].some((key) => named4[own]?.[key] !== void 0) || sides.some((side) => maps[box]?.[side] !== void 0))) continue;
+    placed.add(own);
+    maps[box] = { ...maps[box], ...Object.fromEntries(sides.map((side) => [side, { value: 0, unit: "px" }])) };
+    if (holderOf(own) === "element") maps[own] = { ...maps[own], ...Object.fromEntries(sides.map((side) => [side, { value: "auto" }])) };
+    else {
+      const layer = align(own, box, sides);
+      moved.push(...sides.map((side) => ({ from: `${box}.${side}`, to: `${layer}.textAlign` })));
+    }
+  }
+  const isText = TEXT_KINDS.has(meta3);
+  const split2 = {};
+  const gone = moved.filter(({ to }) => /\.margin/.test(to)).map(({ from, to }) => [from.split(".")[0], to.split(".")[1]]);
+  const carry = (own, box, side) => {
+    const old = marginOf(node[own], side);
+    if (old === void 0 || marginOf(named4[own], side) !== void 0) return;
+    if (named4[box]?.[side] === void 0) maps[box] = { ...maps[box], [side]: plus(old, node[box]?.[side] ?? node.wrapper?.[side]) };
+    moved.push({ from: `${own}.${side}`, to: `${box}.${side}` });
+    gone.push([own, side]);
+  };
+  for (const [own, side] of [...gone]) if (own === "styles") for (const [device, box] of LAYERS.slice(1)) carry(device, box, side);
+  for (const [own, box] of LAYERS) {
+    const sides = gone.filter(([layer]) => layer === own).map(([, side]) => side);
+    if (!sides.length || node[own]?.margin === void 0) continue;
+    if (isText) {
+      for (const side of TEXT_MARGINS) if (!sides.includes(side) && node[own][side] === void 0) {
+        carry(own, box, side);
+        sides.push(side);
+      }
+    }
+    split2[own] = Object.fromEntries(sidesOf(node[own].margin).filter(([side]) => !sides.includes(side) && node[own][side] === void 0 && named4[own]?.[side] === void 0));
+  }
+  return { maps, moved, notes, split: split2, placed };
+}
+var LONG = Object.freeze({
+  margin: EDGES.map((edge) => `margin${edge}`),
+  padding: EDGES.map((edge) => `padding${edge}`),
+  background: ["backgroundColor", "backgroundImage", "backgroundPosition", "backgroundRepeat", "backgroundSize", "backgroundAttachment"],
+  border: ["borderWidth", "borderStyle", "borderColor", ...EDGES.map((edge) => `border${edge}`)],
+  borderRadius: ["borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius"]
+});
+var shortFirst = (keys) => {
+  const late2 = keys.filter((key) => Object.keys(LONG).some((name) => keys.includes(name) && LONG[name].includes(key)));
+  return [...keys.filter((key) => !late2.includes(key)), ...late2];
+};
+function inFamilyOrder(map2, named4) {
+  const isKin2 = (key) => LONG[key] || Object.keys(LONG).some((name) => name in map2 && LONG[name].includes(key));
+  for (const key of shortFirst(Object.keys(named4).filter((key2) => key2 in map2 && isKin2(key2)))) {
+    const value = map2[key];
+    delete map2[key];
+    map2[key] = value;
+  }
+  return map2;
+}
+var BORDER2 = /^border(?!.*Radius|Collapse|Spacing|Image)/;
+var FRAME = Object.freeze(["borderWidth", "borderStyle", "borderColor"]);
+var SEEN = /* @__PURE__ */ new Set(["button", "section", "row", "col"]);
+var showBorder = (node) => {
+  if (typeof node.classStr === "string") node.classStr = node.classStr.replace(/\bnoBorder\b/, "borderFull");
+  return { borders: { value: "borderFull" } };
+};
+var DEVICE_LAYERS = ["tabletStyles", "mobileStyles"];
+function placeBorder(meta3, cls, named4, styles, onBox2 = false) {
+  const off = { on: false, isHidden: false, notes: [] };
+  const now = cls?.borders?.value ?? cls?.borders;
+  const half = { borderTop: "top border", borderBottom: "bottom border", borderTopBottom: "top and bottom border" }[now];
+  if (half && (named4.styles?.border !== void 0 || named4.styles?.borderWidth !== void 0 && named4.styles?.borderStyle !== void 0)) return { ...off, notes: [`this ${meta3} shows only its ${half} (class ${now}); choose another border in the page builder for all four sides`] };
+  if (now !== "noBorder") return off;
+  const keys = Object.keys(named4.styles ?? {}).filter((key) => BORDER2.test(key) && cssValue(named4.styles[key]) !== void 0);
+  const device = DEVICE_LAYERS.flatMap((layer) => Object.keys(named4[layer] ?? {}).filter((key) => BORDER2.test(key)).map((key) => `${layer}.${key}`));
+  const isNone = (key) => /^(0\D*|none|hidden)(\s|$)/.test(cssValue(styles[key]) ?? "");
+  const lines = keys.filter((key) => /(Width|Style)$|^border(Top|Right|Bottom|Left)?$/.test(key) && !isNone(key));
+  const whole = lines.some((key) => !FRAME.includes(key)) || cssValue(styles.borderWidth) !== void 0 && !isNone("borderWidth") && cssValue(styles.borderStyle) !== void 0 && !isNone("borderStyle");
+  if ((lines.length || onBox2 && keys.length) && whole) return { on: true, isHidden: false, notes: SEEN.has(meta3) ? [] : [`the border needs HighLevel's class borderFull, which this call sets; nobody has seen that on a live ${meta3} yet, so look at the page`] };
+  const shown = keys.filter((key) => !isNone(key));
+  return { on: false, isHidden: true, notes: [
+    ...shown.length ? [`${shown.map((key) => `styles.${key}`).join(", ")} shows nothing: this ${meta3} has no border; name borderWidth, borderStyle and borderColor`] : [],
+    ...device.length ? [`${device.join(", ")} shows nothing: this ${meta3} has no border; name it in styles first`] : []
+  ] };
+}
+var names = (list8) => list8.trim().split(/\s+/);
+var CSS = /* @__PURE__ */ new Set([
+  ...names(`accentColor alignContent alignItems alignSelf all animation animationDelay animationDirection animationDuration
+  animationFillMode animationIterationCount animationName animationPlayState animationTimingFunction appearance aspectRatio backdropFilter backfaceVisibility background
+  backgroundAttachment backgroundBlendMode backgroundClip backgroundColor backgroundImage backgroundOrigin backgroundPosition backgroundPositionX backgroundPositionY
+  backgroundRepeat backgroundSize blockSize border borderBlock borderCollapse borderColor borderImage borderInline borderRadius borderSpacing borderStyle borderWidth bottom
+  boxDecorationBreak boxShadow boxSizing breakAfter breakBefore breakInside captionSide caretColor clear clip clipPath color colorScheme columnCount columnFill columnGap columnRule
+  columnSpan columnWidth columns contain content contentVisibility cursor direction display filter flex flexBasis flexDirection flexFlow flexGrow flexShrink flexWrap
+  float font fontFamily fontFeatureSettings fontKerning fontOpticalSizing fontSize fontSizeAdjust fontStretch fontStyle fontSynthesis fontVariant fontVariantCaps
+  fontVariantLigatures fontVariantNumeric fontVariationSettings fontWeight gap grid gridArea gridAutoColumns gridAutoFlow gridAutoRows gridColumn gridColumnEnd gridColumnStart
+  gridRow gridRowEnd gridRowStart gridTemplate gridTemplateAreas gridTemplateColumns gridTemplateRows height hyphens imageRendering inlineSize inset insetBlock insetInline
+  isolation justifyContent justifyItems justifySelf left letterSpacing lineBreak lineHeight listStyle listStyleImage listStylePosition listStyleType margin marginBlock
+  marginInline mask maskClip maskImage maskMode maskOrigin maskPosition maskRepeat maskSize maxHeight maxWidth minHeight minWidth mixBlendMode objectFit objectPosition opacity
+  order orphans outline outlineColor outlineOffset outlineStyle outlineWidth overflow overflowAnchor overflowWrap overflowX overflowY overscrollBehavior padding paddingBlock
+  paddingInline perspective perspectiveOrigin placeContent placeItems placeSelf pointerEvents position quotes resize right rotate rowGap scale scrollBehavior scrollMargin
+  scrollPadding scrollSnapAlign scrollSnapStop scrollSnapType scrollbarColor scrollbarWidth shapeMargin shapeOutside tabSize tableLayout textAlign textAlignLast textDecoration
+  textDecorationColor textDecorationLine textDecorationStyle textDecorationThickness textEmphasis textIndent textJustify textOrientation textOverflow textRendering textShadow
+  textTransform textUnderlineOffset textWrap top touchAction transform transformOrigin transformStyle transition transitionDelay transitionDuration transitionProperty
+  transitionTimingFunction translate unicodeBidi userSelect verticalAlign visibility whiteSpace widows width willChange wordBreak wordSpacing wordWrap writingMode zIndex zoom`),
+  ...EDGES.flatMap((edge) => [`margin${edge}`, `padding${edge}`, `border${edge}`, `border${edge}Color`, `border${edge}Style`, `border${edge}Width`]),
+  "borderTopLeftRadius",
+  "borderTopRightRadius",
+  "borderBottomLeftRadius",
+  "borderBottomRightRadius"
+]);
+var isCssName = (key) => CSS.has(key) || /^(--|webkit|Webkit)/.test(key) || key.includes("-") && CSS.has(key.replace(/-([a-z])/g, (_, c) => c.toUpperCase()));
+var OF_TEXT = new Set(names("color font fontFamily fontSize fontWeight fontStyle fontVariant letterSpacing lineHeight textDecoration textIndent textShadow textTransform whiteSpace wordSpacing"));
+var KNOWN2 = { button: ["iconColor", "secondaryColor"], text: ["boldTextColor", "italicTextColor", "underlineTextColor", "linkTextColor"] };
+var NO_WORDS = ["image", "video", "svg", "divider", "qr-code", "map"];
+function silentStyles(node, named4) {
+  const { meta: meta3 } = node;
+  const isText = TEXT_KINDS.has(meta3);
+  const out = [];
+  for (const [own] of LAYERS) for (const [key, value] of Object.entries(named4[own] ?? {})) {
+    const at4 = `${own}.${key}`;
+    const isWeight = /^fontWeight/.test(key);
+    if (cssValue(value) === void 0 && isWeight && value && !isText && meta3 !== "button" && !NO_WORDS.includes(meta3)) out.push(`visitors see ${at4} of ${an(meta3)} after the next save in the page builder`);
+    if (cssValue(value) === void 0 && !(isWeight && NO_WORDS.includes(meta3))) continue;
+    if ((isText || meta3 === "button") && key === "fontSize") out.push(`${at4} does not size the words of ${an(meta3)}: that is extra.desktopFontSize and extra.mobileFontSize`);
+    else if (NO_WORDS.includes(meta3) && OF_TEXT.has(key)) out.push(`${at4} shows nothing on ${an(meta3)}: it has no words`);
+    else if (/^object(Fit|Position)$/.test(key)) out.push(`${at4} shows nothing: it does not reach a picture`);
+    else if (meta3 === "image" && key === "textAlign" && isWidth(node[own]?.maxWidth ?? node.styles?.maxWidth) && !isWidth(node[own]?.width ?? node.styles?.width)) out.push(`${at4} does not move a picture that has a maxWidth: name marginLeft / marginRight auto`);
+    else if (meta3 === "video" && key === "textAlign") out.push(`${at4} does not move a video: name a width and marginLeft / marginRight auto`);
+    else if (meta3 === "button" && key === "secondaryColor" && !cssValue(node.extra?.subText)) out.push(`${at4} is the colour of the sub text, and this button has none`);
+    else if (meta3 === "button" && key === "iconColor" && own === "styles" && !["iconStart", "iconEnd"].some((icon) => node.extra?.[icon]?.value?.unicode || node.extra?.[icon]?.value?.name)) out.push(`${at4} is the colour of the icon, and this button has none`);
+    else if (!isCssName(key) && !isWeight && !(own === "styles" && (KNOWN2[isText ? "text" : meta3] ?? []).includes(key))) out.push(`${at4} is no CSS property: visitors see nothing of it, unless the page builder knows it and saves the page`);
+  }
+  return out;
+}
 
 // core/kind-css.mjs
 init_define_BUILDER_VALIDATORS();
@@ -144822,12 +145060,12 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var names = (v) => typeof v === "string" ? v.split(/\s+/) : Array.isArray(v) && v.every((x) => typeof x === "string") ? v.flatMap((x) => x.split(/\s+/)) : null;
+var names2 = (v) => typeof v === "string" ? v.split(/\s+/) : Array.isArray(v) && v.every((x) => typeof x === "string") ? v.flatMap((x) => x.split(/\s+/)) : null;
 function withStoredClass(extra) {
   if (extra?.customClass === void 0) return extra;
   const { customClass: given } = extra;
   const isWrapped = given !== null && typeof given === "object" && !Array.isArray(given) && Object.keys(given).join() === "value";
-  const list8 = names(isWrapped ? given.value : given);
+  const list8 = names2(isWrapped ? given.value : given);
   if (!list8) throw Object.assign(new Error("extra.customClass takes {value: ['name', \u2026]}, the class names without a dot"), { remediation: "Nothing was written. Give the class names as a list." });
   return { ...extra, customClass: { value: list8.map((name) => name.replace(/^\./, "")).filter(Boolean) } };
 }
@@ -145299,7 +145537,7 @@ var makeLeaf = ({ meta: meta3, extra = {}, styles = {}, cls = {}, tag = "", salt
   }
   const oracleStyles = KIND_ORACLE_STYLES[meta3];
   if (oracleStyles) Object.assign(base, oracleStyles);
-  const withDefaults = Object.keys(base).length ? { ...base, ...styles } : styles;
+  const withDefaults = inFamilyOrder({ ...base, ...styles }, styles);
   const routed = withStoredClass(routeEmbedExtra(meta3, routeClickAction(meta3, meta3 === "video" ? normalizeVideoExtra(extra) : extra)));
   const givenProps = meta3 === "order-form" ? { ...ORDER_FORM_NODE_DEFAULTS, ...Object.fromEntries(Object.entries(routed).filter(([, x]) => !isEmptyOrderProp(x))) } : routed;
   const oracleExtra = KIND_ORACLE_EXTRA[meta3]?.((/* @__PURE__ */ new Date()).toISOString()) ?? {};
@@ -145311,8 +145549,8 @@ var makeLeaf = ({ meta: meta3, extra = {}, styles = {}, cls = {}, tag = "", salt
   const node = envelope(id, "element", meta3, KIND_TAGNAME[meta3] ?? ELEMENTS[meta3].tagName, filled2, withDefaults, cls, TOOL_COMPILED_KINDS.has(meta3) ? void 0 : KIND_FACTORY_WRAPPER[meta3]);
   if (KIND_TITLE[meta3]) node.title = KIND_TITLE[meta3];
   for (const k of KIND_OMIT_CLASS[meta3] ?? []) if (!Object.prototype.hasOwnProperty.call(cls, k)) delete node.class[k];
-  if (wrapper) node.wrapper = { ...node.wrapper, ...storedMap(wrapper) };
-  for (const [k, v] of Object.entries({ tabletStyles, mobileStyles, tabletWrapper, mobileWrapper })) if (v) node[k] = storedMap(v);
+  if (wrapper) node.wrapper = inFamilyOrder({ ...node.wrapper, ...storedMap(wrapper) }, wrapper);
+  for (const [k, v] of Object.entries({ tabletStyles, mobileStyles, tabletWrapper, mobileWrapper })) if (v) node[k] = inFamilyOrder(storedMap(v), v);
   node.tag = tag || (TAG_IS_TAGNAME.has(meta3) ? ELEMENTS[meta3].tagName : "");
   return node;
 };
@@ -145478,11 +145716,11 @@ var makeSection = ({
       ...visibility ? { visibility: val2({ hideDesktop: !!visibility.hideDesktop, hideTablet: !!visibility.hideTablet, hideMobile: !!visibility.hideMobile }) } : {},
       ...customClass ? { customClass: val2(sectionClasses(customClass)) } : {}
     },
-    { backgroundColor: val2(background), paddingTop: px(padY), paddingBottom: px(padY), paddingLeft: px(20), paddingRight: px(20), ...storedMap(styles) ?? {} },
+    inFamilyOrder({ backgroundColor: val2(background), paddingTop: px(padY), paddingBottom: px(padY), paddingLeft: px(20), paddingRight: px(20), ...storedMap(styles) ?? {} }, styles ?? {}),
     { ...knobs.cls, ...extraCls ?? {} },
     storedMap(wrapper)
   );
-  for (const [k, v] of Object.entries({ tabletStyles, mobileStyles, tabletWrapper, mobileWrapper })) if (v) meta3[k] = storedMap(v);
+  for (const [k, v] of Object.entries({ tabletStyles, mobileStyles, tabletWrapper, mobileWrapper })) if (v) meta3[k] = inFamilyOrder(storedMap(v), v);
   meta3._id = sid;
   meta3.child = rowNodes.map(({ row }) => row.id);
   meta3.isGlobal = false;
@@ -145513,6 +145751,11 @@ var nodeStylesFromCss = (meta3, o = {}) => {
     put("backgroundColor", o.background);
     put("color", o.color);
     put("secondaryColor", o.color);
+    if (o.borderColor && o.borderColor !== o.background) {
+      out.borderWidth = px(1);
+      put("borderStyle", "solid");
+      put("borderColor", o.borderColor);
+    }
     out.fontWeight = weightObj(o.weight ?? 600);
   } else {
     put("color", o.color);
@@ -145536,16 +145779,17 @@ var nodeExtraFromCss = (meta3, o = {}) => {
   }
   return out;
 };
+var said = (prop, value) => value === void 0 || value === null || value === "" ? "" : `${prop}:${value};`;
 var textCss = (id, o) => {
   const weight = o.weight ?? 400;
   return [
     `${PREFIX} #${id}{margin:0}`,
-    `${PREFIX} .c${id}{font-family:${o.font};color:${o.color};font-weight:${weight};padding:0;opacity:1;line-height:${o.lineHeight ?? "1.35em"};letter-spacing:${o.letterSpacing ?? 0}px;text-align:${o.align ?? "center"};background-color:transparent}`
+    `${PREFIX} .c${id}{${said("font-family", o.font)}${said("color", o.color)}font-weight:${weight};padding:0;opacity:1;line-height:${o.lineHeight ?? "1.35em"};letter-spacing:${o.letterSpacing ?? 0}px;text-align:${o.align ?? "center"};background-color:transparent}`
   ].join("");
 };
 var buttonCss = (id, o) => [
   `${PREFIX} .${id}{margin:0;text-align:${o.align ?? "center"}}`,
-  `${PREFIX} .c${id}{font-family:${o.font};background-color:${o.background};color:${o.color};text-decoration:none;padding:16px 32px;border:1px solid ${o.borderColor ?? o.background};border-radius:${o.radius ?? 2}px;letter-spacing:.3px;width:auto;display:inline-block}`
+  `${PREFIX} .c${id}{${said("font-family", o.font)}${said("background-color", o.background)}${said("color", o.color)}text-decoration:none;padding:16px 32px;${said("border", o.borderColor ?? o.background ? `1px solid ${o.borderColor ?? o.background}` : "")}border-radius:${o.radius ?? 2}px;letter-spacing:.3px;width:auto;display:inline-block}`
 ].join("");
 var builderSettings = (pageBackground = "var(--white)") => ({
   background: { bgImage: { value: { url: "", options: "bgCover" } }, backgroundColor: { value: pageBackground } },
@@ -146691,8 +146935,8 @@ function* textsIn(value, path = []) {
     for (const [key, item] of Object.entries(value)) if (!isSecretKey(key) && !(path.length === 0 && key === "nodeId")) yield* textsIn(item, [...path, key]);
   }
 }
-var CSS = "customCss";
-var PAGE_TEXTS = { "trackingCode.headerCode": (p2) => p2.trackingCode?.headerCode, "trackingCode.footerCode": (p2) => p2.trackingCode?.footerCode, [CSS]: (p2) => p2.general?.general?.pageStyles };
+var CSS2 = "customCss";
+var PAGE_TEXTS = { "trackingCode.headerCode": (p2) => p2.trackingCode?.headerCode, "trackingCode.footerCode": (p2) => p2.trackingCode?.footerCode, [CSS2]: (p2) => p2.general?.general?.pageStyles };
 function* textsOf(page, within) {
   const lists = [
     ...(page.sections ?? []).map((s) => ({ id: s.id, nodes: [...s.metaData ? [s.metaData] : [], ...s.elements ?? []], isGlobal: s.isGlobal === true, elements: s.elements ?? [] })),
@@ -146856,7 +147100,7 @@ function replaceText(page, { nodeId, oldText, newText }, { hasNode, mergeExtra, 
   const left = hit.isVisible ? linksLeft(hit, text4).map((href) => scrubSecrets(href)) : [];
   const near2 = nearOf(hit.text, hit, newText);
   if (hit.node) mergeExtra(hit.node, { [hit.path[0]]: setIn(hit.node.extra[hit.path[0]], hit.path.slice(1), text4) });
-  else if (hit.field === CSS) setCss(page, text4);
+  else if (hit.field === CSS2) setCss(page, text4);
   else {
     const code = hit.field.split(".")[1];
     page.trackingCode = { ...page.trackingCode, [code]: text4 };
@@ -147592,207 +147836,6 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-
-// core/style-place.mjs
-init_define_BUILDER_VALIDATORS();
-init_define_CONTACT_FILTER_FIELDS();
-init_define_ENDPOINT_CATALOG();
-init_define_ENDPOINT_OVERLAY();
-init_define_FUNNEL_ELEMENTS();
-init_define_TOOL_CATALOG();
-var TEXT_MARGINS = ["marginTop", "marginBottom"];
-var LAYERS = [["styles", "wrapper"], ["tabletStyles", "tabletWrapper"], ["mobileStyles", "mobileWrapper"]];
-var EDGES = ["Top", "Right", "Bottom", "Left"];
-var an = (meta3) => /^[aeiou]/.test(meta3) ? `an ${meta3}` : `a ${meta3}`;
-var isAuto = (value) => /^auto$/.test(String(cssValue(value) ?? ""));
-var isPercent = (value) => /%$/.test(cssValue(value) ?? "");
-var isWidth = (value) => cssValue(value) !== void 0 && !/^(auto|none|100%)$/.test(cssValue(value));
-var words = (value) => String(cssValue(value) ?? "").match(/(?:[^\s(]+(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?|\([^)]*\))+/g) ?? [];
-var stored = (word) => {
-  const m = /^(-?\d+(?:\.\d+)?)(px|%|em|rem|vh|vw)$/.exec(word);
-  return m ? { value: Number(m[1]), unit: m[2] } : word === "0" ? { value: 0, unit: "px" } : { value: word };
-};
-var sidesOf = (value) => {
-  const w = words(value);
-  const four = [w[0], w[1] ?? w[0], w[2] ?? w[0], w[3] ?? w[1] ?? w[0]];
-  return EDGES.map((edge, i) => [`margin${edge}`, w.length ? stored(four[i]) : { value: "" }]);
-};
-var marginOf = (map2, side) => map2?.[side] ?? (map2?.margin === void 0 ? void 0 : Object.fromEntries(sidesOf(map2.margin))[side]);
-var isZero = (value) => /^0(px)?$/.test(String(cssValue(value) ?? "0"));
-var plus = (a, b) => isZero(b) || isAuto(a) || isAuto(b) ? a : isZero(a) ? b : a.unit === b.unit && [a, b].every((x) => Number.isFinite(Number(x.value))) ? { value: Number(a.value) + Number(b.value), unit: a.unit } : { value: `calc(${cssValue(a)} + ${cssValue(b)})` };
-var OF_THE_BOX = ["alignSelf", "order", "flex", "flexGrow", "flexShrink", "flexBasis"];
-var LOOSE = ["button", "image", "svg", "qr-code"];
-function placeStyles(meta3, named4, node = {}) {
-  const maps = Object.fromEntries(Object.entries(named4).filter(([, map2]) => map2).map(([layer, map2]) => [layer, { ...map2 }]));
-  const moved = [];
-  const notes = [];
-  for (const [own, box] of LAYERS) {
-    if (!named4[own]) continue;
-    const move = (key, target, value, layer = box) => {
-      delete maps[own][key];
-      if (named4[layer]?.[target] !== void 0) {
-        notes.push(`${own}.${key} shows nothing: this call names ${layer}.${target} too`);
-        return;
-      }
-      maps[layer] = { ...maps[layer], [target]: value };
-      moved.push({ from: `${own}.${key}`, to: `${layer}.${target}` });
-    };
-    if (meta3 === "image" && words(named4[own].border).length === 3) for (const word of words(named4[own].border)) {
-      const key = /^(\d|\.\d|thin$|medium$|thick$)/.test(word) ? "borderWidth" : /^(none|hidden|solid|dashed|dotted|double|groove|ridge|inset|outset)$/.test(word) ? "borderStyle" : "borderColor";
-      if (named4[own][key] === void 0) move("border", key, stored(word), own);
-    }
-    const weight = (TEXT_KINDS.has(meta3) || meta3 === "button") && named4[own].fontWeight;
-    const device = { tabletStyles: "tablet", mobileStyles: "mobile" }[own];
-    if (weight && (device || cssValue(weight) !== void 0 && weight.desktop === void 0 && weight.mobile === void 0)) {
-      const value = String(cssValue(weight) ?? weight[device] ?? "");
-      if (device) {
-        delete maps[own].fontWeight;
-        moved.push({ from: `${own}.fontWeight`, to: "styles.fontWeight" });
-      }
-      maps.styles = { ...maps.styles, fontWeight: device ? { ...maps.styles?.fontWeight ?? node.styles?.fontWeight ?? { value: "" }, [device]: value } : { value: "", desktop: value, mobile: value } };
-    }
-    for (const key of OF_THE_BOX) if (named4[own][key] !== void 0) move(key, key, named4[own][key]);
-    const margins = [...named4[own].margin === void 0 ? [] : sidesOf(named4[own].margin).filter(([side]) => named4[own][side] === void 0).map(([side, value]) => ["margin", side, value]), ...EDGES.map((edge) => `margin${edge}`).filter((side) => named4[own][side] !== void 0).map((side) => [side, side, named4[own][side]])];
-    const autos = margins.filter(([, side, value]) => /Left|Right/.test(side) && isAuto(value)).sort((a, b) => a[1].localeCompare(b[1]));
-    for (const [key, side, value] of margins) if (!autos.some(([, auto]) => auto === side)) move(key, side, value);
-    if (autos.length) {
-      const sizes = [named4[own], node[own], named4.styles, node.styles].filter(Boolean);
-      const width = sizes.map((map2) => map2.width).find((x) => x !== void 0);
-      const isLoose = LOOSE.includes(meta3);
-      if (isLoose && isPercent(width)) {
-        const align = { value: autos.length === 2 ? "center" : autos[0][1] === "marginLeft" ? "right" : "left" };
-        const layer = meta3 === "button" ? box : own;
-        delete maps[own][autos[0][0]];
-        for (const [key] of autos) {
-          delete maps[own][key];
-          moved.push({ from: `${own}.${key}`, to: `${layer}.textAlign` });
-        }
-        if (named4[box]?.textAlign === void 0) maps[layer] = { ...maps[layer], textAlign: align };
-      } else if (isLoose) for (const [key, side, value] of autos) move(key, side, value);
-      else {
-        delete maps[own].margin;
-        for (const [, side, value] of autos) maps[own][side] = value;
-        if (!sizes.some((map2) => isWidth(map2.width) || isWidth(map2.maxWidth))) notes.push(`${autos.map(([, side]) => `${own}.${side}`).join(", ")} auto shows nothing: this ${meta3} is as wide as its column; name a width too`);
-      }
-    }
-    if (meta3 === "button" && named4[own].textAlign !== void 0 && maps[box]?.textAlign === void 0) {
-      maps[box] = { ...maps[box], textAlign: named4[own].textAlign };
-      moved.push({ from: `${own}.textAlign`, to: `${box}.textAlign` });
-      if (own === "styles") {
-        for (const [device2, its] of LAYERS.slice(1)) if (cssValue(node[device2]?.textAlign) !== void 0 && node[its]?.textAlign === void 0 && named4[device2]?.textAlign === void 0 && named4[its]?.textAlign === void 0) {
-          maps[its] = { ...maps[its], textAlign: node[device2].textAlign };
-          moved.push({ from: `${device2}.textAlign`, to: `${its}.textAlign`, isKept: true });
-        }
-      }
-    }
-  }
-  const isText = TEXT_KINDS.has(meta3);
-  const split2 = {};
-  const gone = moved.filter(({ to }) => /\.margin/.test(to)).map(({ from, to }) => [from.split(".")[0], to.split(".")[1]]);
-  const carry = (own, box, side) => {
-    const old = marginOf(node[own], side);
-    if (old === void 0 || marginOf(named4[own], side) !== void 0) return;
-    if (named4[box]?.[side] === void 0) maps[box] = { ...maps[box], [side]: plus(old, node[box]?.[side] ?? node.wrapper?.[side]) };
-    moved.push({ from: `${own}.${side}`, to: `${box}.${side}` });
-    gone.push([own, side]);
-  };
-  for (const [own, side] of [...gone]) if (own === "styles") for (const [device, box] of LAYERS.slice(1)) carry(device, box, side);
-  for (const [own, box] of LAYERS) {
-    const sides = gone.filter(([layer]) => layer === own).map(([, side]) => side);
-    if (!sides.length || node[own]?.margin === void 0) continue;
-    if (isText) {
-      for (const side of TEXT_MARGINS) if (!sides.includes(side) && node[own][side] === void 0) {
-        carry(own, box, side);
-        sides.push(side);
-      }
-    }
-    split2[own] = Object.fromEntries(sidesOf(node[own].margin).filter(([side]) => !sides.includes(side) && node[own][side] === void 0 && named4[own]?.[side] === void 0));
-  }
-  return { maps, moved, notes, split: split2 };
-}
-var LONG = Object.freeze({
-  margin: EDGES.map((edge) => `margin${edge}`),
-  padding: EDGES.map((edge) => `padding${edge}`),
-  background: ["backgroundColor", "backgroundImage", "backgroundPosition", "backgroundRepeat", "backgroundSize", "backgroundAttachment"],
-  border: ["borderWidth", "borderStyle", "borderColor", ...EDGES.map((edge) => `border${edge}`)],
-  borderRadius: ["borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius"]
-});
-var BORDER2 = /^border(?!.*Radius|Collapse|Spacing|Image)/;
-var FRAME = Object.freeze(["borderWidth", "borderStyle", "borderColor"]);
-var SEEN = /* @__PURE__ */ new Set(["button", "section", "row", "col"]);
-var showBorder = (node) => {
-  if (typeof node.classStr === "string") node.classStr = node.classStr.replace(/\bnoBorder\b/, "borderFull");
-  return { borders: { value: "borderFull" } };
-};
-var DEVICE_LAYERS = ["tabletStyles", "mobileStyles"];
-function placeBorder(meta3, cls, named4, styles, onBox2 = false) {
-  const off = { on: false, isHidden: false, notes: [] };
-  const now = cls?.borders?.value ?? cls?.borders;
-  const half = { borderTop: "top border", borderBottom: "bottom border", borderTopBottom: "top and bottom border" }[now];
-  if (half && (named4.styles?.border !== void 0 || named4.styles?.borderWidth !== void 0 && named4.styles?.borderStyle !== void 0)) return { ...off, notes: [`this ${meta3} shows only its ${half} (class ${now}); choose another border in the page builder for all four sides`] };
-  if (now !== "noBorder") return off;
-  const keys = Object.keys(named4.styles ?? {}).filter((key) => BORDER2.test(key) && cssValue(named4.styles[key]) !== void 0);
-  const device = DEVICE_LAYERS.flatMap((layer) => Object.keys(named4[layer] ?? {}).filter((key) => BORDER2.test(key)).map((key) => `${layer}.${key}`));
-  const isNone = (key) => /^(0\D*|none|hidden)(\s|$)/.test(cssValue(styles[key]) ?? "");
-  const lines = keys.filter((key) => /(Width|Style)$|^border(Top|Right|Bottom|Left)?$/.test(key) && !isNone(key));
-  const whole = lines.some((key) => !FRAME.includes(key)) || cssValue(styles.borderWidth) !== void 0 && !isNone("borderWidth") && cssValue(styles.borderStyle) !== void 0 && !isNone("borderStyle");
-  if ((lines.length || onBox2 && keys.length) && whole) return { on: true, isHidden: false, notes: SEEN.has(meta3) ? [] : [`the border needs HighLevel's class borderFull, which this call sets; nobody has seen that on a live ${meta3} yet, so look at the page`] };
-  const shown = keys.filter((key) => !isNone(key));
-  return { on: false, isHidden: true, notes: [
-    ...shown.length ? [`${shown.map((key) => `styles.${key}`).join(", ")} shows nothing: this ${meta3} has no border; name borderWidth, borderStyle and borderColor`] : [],
-    ...device.length ? [`${device.join(", ")} shows nothing: this ${meta3} has no border; name it in styles first`] : []
-  ] };
-}
-var names2 = (list8) => list8.trim().split(/\s+/);
-var CSS2 = /* @__PURE__ */ new Set([
-  ...names2(`accentColor alignContent alignItems alignSelf all animation animationDelay animationDirection animationDuration
-  animationFillMode animationIterationCount animationName animationPlayState animationTimingFunction appearance aspectRatio backdropFilter backfaceVisibility background
-  backgroundAttachment backgroundBlendMode backgroundClip backgroundColor backgroundImage backgroundOrigin backgroundPosition backgroundPositionX backgroundPositionY
-  backgroundRepeat backgroundSize blockSize border borderBlock borderCollapse borderColor borderImage borderInline borderRadius borderSpacing borderStyle borderWidth bottom
-  boxDecorationBreak boxShadow boxSizing breakAfter breakBefore breakInside captionSide caretColor clear clip clipPath color colorScheme columnCount columnFill columnGap columnRule
-  columnSpan columnWidth columns contain content contentVisibility cursor direction display filter flex flexBasis flexDirection flexFlow flexGrow flexShrink flexWrap
-  float font fontFamily fontFeatureSettings fontKerning fontOpticalSizing fontSize fontSizeAdjust fontStretch fontStyle fontSynthesis fontVariant fontVariantCaps
-  fontVariantLigatures fontVariantNumeric fontVariationSettings fontWeight gap grid gridArea gridAutoColumns gridAutoFlow gridAutoRows gridColumn gridColumnEnd gridColumnStart
-  gridRow gridRowEnd gridRowStart gridTemplate gridTemplateAreas gridTemplateColumns gridTemplateRows height hyphens imageRendering inlineSize inset insetBlock insetInline
-  isolation justifyContent justifyItems justifySelf left letterSpacing lineBreak lineHeight listStyle listStyleImage listStylePosition listStyleType margin marginBlock
-  marginInline mask maskClip maskImage maskMode maskOrigin maskPosition maskRepeat maskSize maxHeight maxWidth minHeight minWidth mixBlendMode objectFit objectPosition opacity
-  order orphans outline outlineColor outlineOffset outlineStyle outlineWidth overflow overflowAnchor overflowWrap overflowX overflowY overscrollBehavior padding paddingBlock
-  paddingInline perspective perspectiveOrigin placeContent placeItems placeSelf pointerEvents position quotes resize right rotate rowGap scale scrollBehavior scrollMargin
-  scrollPadding scrollSnapAlign scrollSnapStop scrollSnapType scrollbarColor scrollbarWidth shapeMargin shapeOutside tabSize tableLayout textAlign textAlignLast textDecoration
-  textDecorationColor textDecorationLine textDecorationStyle textDecorationThickness textEmphasis textIndent textJustify textOrientation textOverflow textRendering textShadow
-  textTransform textUnderlineOffset textWrap top touchAction transform transformOrigin transformStyle transition transitionDelay transitionDuration transitionProperty
-  transitionTimingFunction translate unicodeBidi userSelect verticalAlign visibility whiteSpace widows width willChange wordBreak wordSpacing wordWrap writingMode zIndex zoom`),
-  ...EDGES.flatMap((edge) => [`margin${edge}`, `padding${edge}`, `border${edge}`, `border${edge}Color`, `border${edge}Style`, `border${edge}Width`]),
-  "borderTopLeftRadius",
-  "borderTopRightRadius",
-  "borderBottomLeftRadius",
-  "borderBottomRightRadius"
-]);
-var isCssName = (key) => CSS2.has(key) || /^(--|webkit|Webkit)/.test(key) || key.includes("-") && CSS2.has(key.replace(/-([a-z])/g, (_, c) => c.toUpperCase()));
-var OF_TEXT = new Set(names2("color font fontFamily fontSize fontWeight fontStyle fontVariant letterSpacing lineHeight textDecoration textIndent textShadow textTransform whiteSpace wordSpacing"));
-var KNOWN2 = { button: ["iconColor", "secondaryColor"], text: ["boldTextColor", "italicTextColor", "underlineTextColor", "linkTextColor"] };
-var NO_WORDS = ["image", "video", "svg", "divider", "qr-code", "map"];
-function silentStyles(node, named4) {
-  const { meta: meta3 } = node;
-  const isText = TEXT_KINDS.has(meta3);
-  const out = [];
-  for (const [own] of LAYERS) for (const [key, value] of Object.entries(named4[own] ?? {})) {
-    const at4 = `${own}.${key}`;
-    const isWeight = /^fontWeight/.test(key);
-    if (cssValue(value) === void 0 && isWeight && value && !isText && meta3 !== "button" && !NO_WORDS.includes(meta3)) out.push(`visitors see ${at4} of ${an(meta3)} after the next save in the page builder`);
-    if (cssValue(value) === void 0 && !(isWeight && NO_WORDS.includes(meta3))) continue;
-    if ((isText || meta3 === "button") && key === "fontSize") out.push(`${at4} does not size the words of ${an(meta3)}: that is extra.desktopFontSize and extra.mobileFontSize`);
-    else if (NO_WORDS.includes(meta3) && OF_TEXT.has(key)) out.push(`${at4} shows nothing on ${an(meta3)}: it has no words`);
-    else if (/^object(Fit|Position)$/.test(key)) out.push(`${at4} shows nothing: it does not reach a picture`);
-    else if (meta3 === "video" && key === "textAlign") out.push(`${at4} does not move a video: name a width and marginLeft / marginRight auto`);
-    else if (meta3 === "button" && key === "secondaryColor" && !cssValue(node.extra?.subText)) out.push(`${at4} is the colour of the sub text, and this button has none`);
-    else if (meta3 === "button" && key === "iconColor" && own === "styles" && !["iconStart", "iconEnd"].some((icon) => node.extra?.[icon]?.value?.unicode || node.extra?.[icon]?.value?.name)) out.push(`${at4} is the colour of the icon, and this button has none`);
-    else if (!isCssName(key) && !isWeight && !(own === "styles" && (KNOWN2[isText ? "text" : meta3] ?? []).includes(key))) out.push(`${at4} is no CSS property: visitors see nothing of it, unless the page builder knows it and saves the page`);
-  }
-  return out;
-}
-
-// core/restyle.mjs
 var kebab2 = (key) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 var isGone = (key, value) => cssValue(value) === void 0 || key === "background" && cssValue(value) === "none";
 var wrapperOf = (node) => `.${PAGE_SCOPE} .${node.id}`;
@@ -147816,19 +147859,30 @@ var onBox = (node, key, value, query) => {
 var offDevices = (sheet, node, own, keys) => keys.flatMap((key) => Object.values(DEVICE).filter(([query, layer]) => cssValue(node[layer]?.[key]) === void 0 && valueIn(sheet, wrapperOf(node), kebab2(key), query) === (cssValue(own?.[key]) ?? "unset")).map(([query]) => onBox(node, key, GONE, query))).join("");
 var frameOnBox = (sheet, node, before) => FRAME.some((key) => isStray(sheet, node, before.styles, key));
 var shortOf = (key) => ["padding", "margin"].find((name) => LONG[name].includes(key));
-var widthsBeside = (map2, keys) => keys.some((key) => /^margin(Left|Right)$/.test(key) && cssValue(map2?.[key]) === "auto") ? ["width", "maxWidth"] : [];
+var WIDTHS = ["width", "maxWidth"];
 var isBorder = (key) => key === "border" || LONG.border.includes(key);
-var widthNote = (sheet, node, before, keys) => !TEXT_KINDS.has(node.meta) && widthsBeside(node.styles, keys).some((key) => /%$/.test(cssValue(before.styles?.[key]) ?? "") && !keys.includes(key) && isStray(sheet, node, before.styles, key)) ? [`note: ${node.styles.width ? `the width is ${cssValue(node.styles.width)} of the column now` : "the width counts once now"}; an older version of this tool counted the percentage twice`] : [];
-function withFamily(sheet, node, styles, keys, map2) {
+function widthNote(sheet, node, before, layer, keys) {
+  if (TEXT_KINDS.has(node.meta) || node.meta === "qr-code") return [];
+  const [query, own] = DEVICE[layer] ?? [];
+  const was = (key) => cssValue(before.styles?.[key]) ?? "";
+  const isPercent2 = (key) => /%$/.test(was(key));
+  const isOff2 = (key) => !keys.includes(key) && isStray(sheet, node, before.styles, key) && !(query && (cssValue(node[own]?.[key]) !== void 0 || valueIn(sheet, wrapperOf(node), kebab2(key), query) !== void 0));
+  return WIDTHS.filter((key) => (isPercent2(key) || node.meta === "image" && key === "width" && !query && /px$/.test(was(key))) && isOff2(key)).map((key) => {
+    const where = { tabletStyles: " on a tablet", mobileStyles: " on a phone" }[layer] ?? "";
+    const now = cssValue(node[layer]?.[key]) ?? was(key);
+    return isPercent2(key) ? `note: the ${key === "width" ? "width" : "maximum width"} is ${now} of the column now${where}; an older version of this tool counted the percentage twice` : `note: the picture is ${now} wide now, as its width says; an older version of this tool took its padding off that`;
+  });
+}
+function withFamily(sheet, node, styles, keys, isPlaced) {
   const isOn2 = (key) => !keys.includes(key) && isStray(sheet, node, styles, key);
   const over = keys.flatMap((key) => LONG[key] ?? []).filter(isOn2);
   const isText = TEXT_KINDS.has(node.meta);
   const short = Object.keys(LONG).filter((name) => LONG[name].some((key) => keys.includes(key)) && name !== "margin" && (isText || name !== "padding"));
   const frame = keys.some(isBorder) ? FRAME : [];
-  return { over, along: [.../* @__PURE__ */ new Set([...frame, ...short, ...widthsBeside(map2, keys)])].filter((key) => !over.includes(key) && isOn2(key)) };
+  return { over, along: [.../* @__PURE__ */ new Set([...frame, ...short, ...isPlaced ? WIDTHS : []])].filter((key) => !over.includes(key) && isOn2(key)) };
 }
-function strayCss(sheet, node, before, keys) {
-  const { over, along } = withFamily(sheet, node, before.styles, keys, node.styles);
+function strayCss(sheet, node, before, keys, isPlaced = false) {
+  const { over, along } = withFamily(sheet, node, before.styles, keys, isPlaced);
   const stray = [...keys.filter((key) => isStray(sheet, node, before.styles, key)), ...over, ...along];
   const rest = namedCss(node, "styles", along);
   const sides = keys.filter((key) => shortOf(key) && !stray.includes(key) && isStray(sheet, node, before.styles, shortOf(key)));
@@ -147838,13 +147892,13 @@ function strayCss(sheet, node, before, keys) {
   }
   return namedCss(node, "wrapper", [...stray, ...sides]) + offDevices(sheet, node, node.wrapper, stray) + rest;
 }
-function deviceStrayCss(sheet, node, layer, keys) {
+function deviceStrayCss(sheet, node, layer, keys, isPlaced = false) {
   if (!DEVICE[layer]) return "";
   const [query, own] = DEVICE[layer];
   const named4 = keys.filter((key) => !isGone(key, node[layer]?.[key]));
   const back = TEXT_KINDS.has(node.meta) ? "" : keys.filter((key) => !named4.includes(key) && cssValue(node[own]?.[key]) === void 0 && valueIn(sheet, wrapperOf(node), kebab2(key), query) === (cssValue(node.wrapper?.[key]) ?? "unset")).map((key) => onBox(node, key, GONE, query)).join("");
-  if (!named4.length) return back;
-  const { over, along } = withFamily(sheet, node, node.styles, named4, node[layer]);
+  if (!named4.length && !isPlaced) return back;
+  const { over, along } = withFamily(sheet, node, node.styles, named4, isPlaced);
   const stray = [...named4.filter((key) => isStray(sheet, node, node.styles, key)), ...over, ...along];
   if (TEXT_KINDS.has(node.meta)) return stray.map((key) => `${onBox(node, key, GONE)}.${PAGE_SCOPE} .${node.extra?.nodeId ?? node.id}{${kebab2(key)}:${cssValue(node.styles[key])}}`).join("");
   const sides = named4.filter((key) => shortOf(key) && !stray.includes(key) && isStray(sheet, node, node.styles, shortOf(key)));
@@ -148022,8 +148076,9 @@ var forget = (node, key, name) => {
   for (const map2 of [node[key], node.element?.[key]]) if (map2) delete map2[name];
 };
 var mergeInto = (node, key, patch) => {
-  node[key] = { ...node[key] ?? {}, ...patch };
-  if (node.element && typeof node.element === "object") node.element[key] = { ...node.element[key] ?? {}, ...patch };
+  const merged = (map2) => key === "styles" || LAYER_SPEC_KEYS.includes(key) ? inFamilyOrder({ ...map2, ...patch }, patch) : { ...map2, ...patch };
+  node[key] = merged(node[key]);
+  if (node.element && typeof node.element === "object") node.element[key] = merged(node.element[key]);
 };
 var IN_GLOBAL = "is in a global section: a page shows the copy that the funnel keeps, so a change here would show nowhere. Change it in the page builder";
 var globalRefusal = (pageData, nodeId, { inside = false } = {}) => {
@@ -148205,18 +148260,18 @@ var OFF = Object.freeze({ value: null });
 var SECTION_SET = ["sticky", "width", "fullWidthRows", "styles", "visibility", "customClass", "bgImage", "entranceAnimation", ...LAYER_SPEC_KEYS];
 var ELEMENT_SET = ["title", "dynamicText", "extra", "styles", "entranceAnimation", "hoverAnimation", ...LAYER_SPEC_KEYS, "appendCss"];
 var isEmpty5 = (v) => v !== null && typeof v === "object" && Object.keys(v).length === 0;
-var said = (v) => {
+var said2 = (v) => {
   if (Array.isArray(v)) {
-    const list8 = v.map(said).filter((x) => x !== void 0);
+    const list8 = v.map(said2).filter((x) => x !== void 0);
     return list8.length ? list8 : void 0;
   }
   if (v !== null && typeof v === "object") {
-    const rest = Object.entries(v).map(([k, x]) => [k, said(x)]).filter(([, x]) => x !== void 0);
+    const rest = Object.entries(v).map(([k, x]) => [k, said2(x)]).filter(([, x]) => x !== void 0);
     return rest.length ? Object.fromEntries(rest) : void 0;
   }
   return v === null || v === "" || v === false ? void 0 : v;
 };
-var saysTheSame = (a, b) => JSON.stringify(said(a)) === JSON.stringify(said(b));
+var saysTheSame = (a, b) => JSON.stringify(said2(a)) === JSON.stringify(said2(b));
 var NOTE_OLD_RULES = "note: the old rules of this node were not found verbatim (a builder-saved sheet is minified); they stay until the page is next saved in the builder";
 function straySetKeys(o, takes) {
   const stray = Object.keys(o).filter((k) => k !== "op" && k !== "nodeId" && o[k] !== void 0 && !takes.includes(k));
@@ -148297,7 +148352,7 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
           const sid = hit.section.id;
           const old = nodeLayerCss({ ...was, id: sid });
           const sheet = hit.section.general?.sectionStyles ?? "";
-          const isGone2 = Object.entries(styling.replace).some(([k, map2]) => Object.keys(said(was[k]) ?? {}).some((p2) => !(p2 in map2)));
+          const isGone2 = Object.entries(styling.replace).some(([k, map2]) => Object.keys(said2(was[k]) ?? {}).some((p2) => !(p2 in map2)));
           if (old && isGone2 && !sheet.includes(old)) changed3.push(NOTE_OLD_RULES);
           let css = `${old ? sheet.split(old).join("") : sheet}${nodeLayerCss({ ...meta3, id: sid })}`;
           if (o.entranceAnimation || isOff2) css = stripAnimationCss(css, sid) + entranceCss(sid, meta3.class);
@@ -148409,7 +148464,7 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
         const isElement = type === "element";
         const sheetNow = () => hit.section.general?.sectionStyles ?? "";
         const named4 = layers;
-        const placed = isElement ? placeStyles(meta3, named4, beforeNode) : { maps: named4, moved: [], notes: [], split: {} };
+        const placed = isElement ? placeStyles(meta3, named4, beforeNode) : { maps: named4, moved: [], notes: [], split: {}, placed: /* @__PURE__ */ new Set() };
         layers = placed.maps;
         const onBox2 = isElement && frameOnBox(sheetNow(), hit.node, beforeNode);
         const frame = placeBorder(meta3 ?? type, beforeNode.class, named4, { ...beforeNode.styles, ...named4.styles }, onBox2);
@@ -148434,11 +148489,12 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
         for (const [layer, key] of left) if (/^margin./.test(key) && layer === "styles" && !TEXT_KINDS.has(meta3) && key in (hit.node.styles ?? {})) mergeInto(hit.node, layer, { [key]: { value: 0, unit: "px" } });
         else forget(hit.node, layer, key);
         for (const layer of ["styles", ...LAYER_SPEC_KEYS]) {
-          const keys = [...Object.keys(layers[layer] ?? {}), ...left.filter(([from]) => from === layer).map(([, key]) => key)];
-          if (!keys.length) continue;
+          const keys = shortFirst([...Object.keys(layers[layer] ?? {}), ...left.filter(([from]) => from === layer).map(([, key]) => key)]);
+          const isPlaced = placed.placed.has(layer);
+          if (!keys.length && !isPlaced) continue;
           const isDevice = layer === "tabletStyles" || layer === "mobileStyles";
-          if (layer === "styles" && isElement) changed2.push(...widthNote(sheetNow(), hit.node, beforeNode, keys));
-          write2((layer === "styles" ? strayCss(sheetNow(), hit.node, beforeNode, keys) : layer === "wrapper" ? offDevices(sheetNow(), hit.node, beforeNode.wrapper, keys) : deviceStrayCss(sheetNow(), hit.node, layer, isDevice && isHidden3 ? keys.filter((key) => !FRAME.includes(key)) : keys)) + shortCss(hit.node, layer, keys) + namedCss(hit.node, layer, keys));
+          if (isPlaced) changed2.push(...widthNote(sheetNow(), hit.node, beforeNode, layer, keys));
+          write2((layer === "styles" ? strayCss(sheetNow(), hit.node, beforeNode, keys, isPlaced) : layer === "wrapper" ? offDevices(sheetNow(), hit.node, beforeNode.wrapper, keys) : deviceStrayCss(sheetNow(), hit.node, layer, isDevice && isHidden3 ? keys.filter((key) => !FRAME.includes(key)) : keys, isPlaced)) + shortCss(hit.node, layer, keys) + namedCss(hit.node, layer, keys));
         }
         write2(distanceCss(sheetNow(), hit.node, left));
         if (frame.on) changed2.push("class.borders");
@@ -148713,7 +148769,7 @@ function verifyEdits(stored2, report) {
           if (!sameValue(hit?.node?.[key]?.[k2], v)) wrong.push(`${key}.${k2}`);
         }
       }
-      for (const key of r.whole ?? []) for (const k2 of Object.keys(said(hit?.node?.[key]) ?? {})) if (!(k2 in r.expect[key])) wrong.push(`${key}.${k2}`);
+      for (const key of r.whole ?? []) for (const k2 of Object.keys(said2(hit?.node?.[key]) ?? {})) if (!(k2 in r.expect[key])) wrong.push(`${key}.${k2}`);
       if (typeof r.expect?.title === "string" && hit?.node?.title !== r.expect.title) wrong.push("title");
       const expects = Object.values(r.expect ?? {}).some((v) => v && typeof v === "object" ? Object.keys(v).length > 0 : v !== void 0) || (r.changed ?? []).length > 0;
       out.push({ nodeId: r.nodeId, present: !!hit, applied: !!hit && expects && wrong.length === 0, ...wrong.length ? { notApplied: wrong } : {} });
@@ -149242,7 +149298,7 @@ function aboutBots({ account, workflowId, triggers, bots = null, wasOpen = false
     if (linked) return `No trigger names a bot, but the bot "${linked[1].name ?? "no name"}" (${linked[0]}) is linked to this flow already, so do not make a second one. It is ${isOnOrOff(linked[1])}, and it brings nobody in before a trigger names it: ${nameIt(triggers.filter((t) => t?.type === "conv_ai_trigger"), linked[0])}.${alone()}`;
     return `No trigger names a bot, so no bot brings people into this flow yet. Make ${own}, and keep it off until it may answer.${alone()}`;
   }
-  const said3 = ids3.map((id) => {
+  const said4 = ids3.map((id) => {
     const bot = bots?.[id], named4 = `"${bot?.name ?? "no name"}" (${id})`, entries = triggers.filter((t) => botIdsIn([t]).includes(id));
     const another = `make ${own}, then name it in the trigger: ${nameIt(entries, "<the id of the new bot>")}`;
     if (!bot) {
@@ -149257,7 +149313,7 @@ function aboutBots({ account, workflowId, triggers, bots = null, wasOpen = false
     if (bot.flow === workflowId && toStop) return `${live2} with this flow: people write to it now. Ask the user first, because people who write to it get no reply any more after any of these calls. After a yes: ${close ? `close this flow with ${close}. Or ` : ""}switch the whole bot off, on every channel, with ${off}. Or take it off one channel: set_agent_deployment with enabled:false.`;
     return bot.flow === workflowId ? `${live2} with this flow: people write to it. Leave it as it is, and ask the user before anything else.` : `${live2}, and it works ${bot.flow ? `with the flow ${bot.flow}` : "without this flow"}: people write to it. Leave it as it is. This flow needs a bot of its own before people may enter it: ${another}.`;
   }).join(" ");
-  return `${said3}${ids3.some((id) => mayBeOpen(bots?.[id], workflowId, wasOpen)) ? "" : alone()}`;
+  return `${said4}${ids3.some((id) => mayBeOpen(bots?.[id], workflowId, wasOpen)) ? "" : alone()}`;
 }
 var copyElsewhere = (triggers) => `${BOT_FLOW_RULE} ${!triggers ? "It is not known if the copy names a bot." : botIdsIn(triggers).length ? "The copy names a bot of the source account." : "The copy names no bot."} Make one in the target account before people can enter.`;
 function seenTriggers(triggers) {
@@ -151473,8 +151529,8 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
   const movedHere = ({ method, path }, json3) => {
     const { parts, at: at4 } = objectsOf(method, path), id = parts[at4.at(-1)];
     if (method !== "GET" || MANY_ACCOUNTS.test(String(path)) || at4.at(-1) !== parts.length - 1 || NO_OBJECT.test(parts.at(-2)) || !isTheirs(id)) return;
-    const itself = speakersIn(json3).filter((o) => [o.id, o._id].some((x) => String(x) === id)), said3 = itself.length ? itself.map(accountsOf) : [provenBy(json3)];
-    if (said3.every((accounts) => accounts.length && accounts.every((x) => mine().has(x)))) seenBy(state2).delete(id);
+    const itself = speakersIn(json3).filter((o) => [o.id, o._id].some((x) => String(x) === id)), said4 = itself.length ? itself.map(accountsOf) : [provenBy(json3)];
+    if (said4.every((accounts) => accounts.length && accounts.every((x) => mine().has(x)))) seenBy(state2).delete(id);
     else stop(refusal2("this object belongs to another account, as an earlier answer said, and its own GET does not say whose it is now", `Nothing is shown, and this request changed nothing.${ofServer(id)} If the object has moved to this account, ask for a list of this account whose rows name the account: when the object is in it, the same call goes through.`));
   };
   const lookAt = (json3, path, verb, wrote2 = false) => {
@@ -151496,7 +151552,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const known = (id) => seen.has(id) || allowed.has(id) || at4.some((i2) => parts[i2] === id);
     const inPath = at4.find((i2) => isTheirs(parts[i2]));
     if (inPath !== void 0) return isOf(parts[inPath], `the path of this ${method} request`, wire.slice(0, inPath + 1).join("/"));
-    const open2 = new Set(at4.filter((i2) => !seen.has(parts[i2]) && !(i2 > at4[0] && /^\d{1,3}$/.test(parts[i2])))), said3 = /* @__PURE__ */ new Map(), last = at4.at(-1);
+    const open2 = new Set(at4.filter((i2) => !seen.has(parts[i2]) && !(i2 > at4[0] && /^\d{1,3}$/.test(parts[i2])))), said4 = /* @__PURE__ */ new Map(), last = at4.at(-1);
     const named5 = (deep) => [...objectsNamed(fields2, true), ...objectsNamed(content, deep)];
     const stored2 = ({ at: place, id }) => object3 && readsOf(object3).some((o) => place.length ? [place, ...place.length > 2 ? [place.slice(1)] : []].some((p2) => wordsIn(standsAt(o, p2)).includes(id)) : Object.hasOwn(o, id));
     const isPart = ({ at: place, id }) => {
@@ -151508,10 +151564,10 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     let shown = false;
     for (const get3 of gets) {
       const i2 = at4.findLast((x) => x < get3.split("/").length);
-      if (said3.get(i2)?.how === "foreign" || !(open2.has(i2) || i2 === last && !shown && object3 && (holdsPlace(body3, theirs()) || unknown2().length || alien()))) continue;
-      const asked = query ? `${get3}?${query}` : get3, note = (how) => said3.set(i2, { get: get3, how });
+      if (said4.get(i2)?.how === "foreign" || !(open2.has(i2) || i2 === last && !shown && object3 && (holdsPlace(body3, theirs()) || unknown2().length || alien()))) continue;
+      const asked = query ? `${get3}?${query}` : get3, note = (how) => said4.set(i2, { get: get3, how });
       let answer;
-      if (!said3.has(i2)) note("failed");
+      if (!said4.has(i2)) note("failed");
       try {
         answer = await target.call("GET", asked, void 0, options);
       } catch {
@@ -151536,7 +151592,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (theirsNamed) return isOf(theirsNamed.id, `"${nameOf3(theirsNamed.at) || "a value"}" in this ${method} request`);
     const names4 = unknown2();
     if (!open2.size && !names4.length || args.ownerUnknown === "checked") return null;
-    const i = Math.max(...open2), read = said3.get(i), word = /^[A-Za-z][A-Za-z_-]{0,39}$/.test(parts[i - 1] ?? "") && !isObjectId(parts[i - 1]) ? parts[i - 1] : "";
+    const i = Math.max(...open2), read = said4.get(i), word = /^[A-Za-z][A-Za-z_-]{0,39}$/.test(parts[i - 1] ?? "") && !isObjectId(parts[i - 1]) ? parts[i - 1] : "";
     const lists = i > at4[0] && at4.every((x) => x === i || !open2.has(x)) && rowOf2("GET", wire.slice(0, i).join("/")) ? `Ask GET ${wire.slice(0, i).join("/")} first: it stands below an object that is known as ours now, so the server remembers its rows, and the same call goes through. ` : "";
     const list8 = [...new Set(names4.map((x) => nameOf3(x.at) ? `"${nameOf3(x.at)}"` : "a value"))].slice(0, 5).join(", ");
     return fail(
@@ -154282,6 +154338,31 @@ var LAYERS2 = ["styles", ...LAYER_SPEC_KEYS];
 var OF_TEXT2 = { font: ["fontFamily"], color: ["color"], weight: ["fontWeight"], lineHeight: ["lineHeight"], letterSpacing: ["letterSpacing"], align: ["textAlign"] };
 var OF_BUTTON = { font: ["fontFamily"], color: ["color"], weight: ["fontWeight"], background: ["backgroundColor", "background"], radius: ["borderRadius"], borderColor: ["borderColor"], align: ["textAlign"] };
 var isSame = (block, value) => [cssValue(value), value?.desktop].filter((x) => x !== void 0).some((x) => String(x) === String(block) || String(x) === `${block}px`);
+var IN_PX = ["size", "mobileSize", "radius", "letterSpacing"];
+var keysOf = (meta3) => meta3 === "button" ? ["font", "size", "mobileSize", "weight", "color", "background", "borderColor", "radius", "align"] : NO_WORDS.includes(meta3) ? ["align"] : ["font", ...TEXT_KINDS.has(meta3) ? ["size", "mobileSize"] : [], "weight", "color", "lineHeight", "letterSpacing", "align"];
+function readBlock(meta3, css) {
+  if (css === void 0 || css === null) return { notes: [] };
+  const takes = `css of ${/^[aeiou]/.test(meta3) ? "an" : "a"} ${meta3} takes ${keysOf(meta3).join(", ")}`;
+  const more = "the rest goes in styles and mobileStyles, and a rule such as :hover in the customCss of the page";
+  if (typeof css !== "object" || Array.isArray(css)) return { notes: [`css shows nothing, because it is ${Array.isArray(css) ? "a list" : "a text"}: ${takes}; ${more}`] };
+  const notes = [];
+  const known = Object.entries(css).filter(([key]) => keysOf(meta3).includes(key));
+  const other = Object.keys(css).filter((key) => !keysOf(meta3).includes(key));
+  if (other.length) notes.push(`${other.map((key) => `css.${key}`).join(", ")} show${other.length > 1 ? "" : "s"} nothing: ${takes}; ${more}`);
+  const read = known.map(([key, x]) => [key, IN_PX.includes(key) && /^-?\d+(\.\d+)?(px)?$/.test(x) ? Number.parseFloat(x) : x]);
+  const isBad = ([key, x]) => IN_PX.includes(key) && x !== void 0 && x !== null && x !== "" && !Number.isFinite(x);
+  for (const [key, x] of read.filter(isBad)) notes.push(`css.${key} shows nothing: ${JSON.stringify(x)} is no number of px`);
+  return { css: Object.fromEntries(read.filter((x) => !isBad(x))), notes };
+}
+var BORDERS = ["noBorder", "borderFull", "borderTop", "borderBottom", "borderTopBottom"];
+var PLAIN = /^$|none$|^radius0$|^btn-[vh]p$|^custom$/;
+function copiedClass(given) {
+  const all = Object.entries(given ?? {}).map(([key, x]) => [key, x && typeof x === "object" ? x.value : x]);
+  const borders = all.find(([key]) => key === "borders")?.[1];
+  const isKnown = BORDERS.includes(borders);
+  const left = all.filter(([key, x]) => typeof x === "string" && !PLAIN.test(x) && !(key === "borders" && isKnown) && !/^(animation|hover(?!Animation))/.test(key));
+  return { ...isKnown ? { borders } : {}, notes: left.length ? [`${left.map(([key, x]) => `class.${key} (${x})`).join(", ")} is not taken over: a build follows only class.borders (${BORDERS.slice(0, 2).join(", ")}); name it in styles, or as an animation`] : [] };
+}
 function withoutBlock(e2, named4) {
   const notes = [];
   const out = { ...named4 };
@@ -154292,30 +154373,43 @@ function withoutBlock(e2, named4) {
   }
   return { named: out, notes };
 }
-function leafLook(e2, isPorted) {
+var FRAMED = /* @__PURE__ */ Symbol("framed");
+function leafLook(spec, isPorted) {
+  const block = readBlock(spec.meta, spec.css);
+  const e2 = { ...spec, css: block.css };
+  const { borders, notes: ofClass } = copiedClass(spec.class);
   const given = Object.fromEntries(LAYERS2.filter((layer) => e2[layer]).map((layer) => [layer, layer === "styles" ? e2.styles : storedMap(e2[layer])]));
   const { named: named4, notes: against } = isPorted ? { named: given, notes: [] } : withoutBlock(e2, given);
   const base = e2.css ? nodeStylesFromCss(e2.meta, e2.css) : {};
-  const { maps, moved, notes } = isPorted ? { maps: named4, moved: [], notes: [] } : placeStyles(e2.meta, named4, { styles: base });
+  const { maps, moved, notes } = isPorted ? { maps: named4, moved: [], notes: [] } : placeStyles(e2.meta, named4, { styles: base, extra: { text: { value: e2.html ?? cssValue(e2.extra?.text) } } });
   return {
     maps: { ...maps, styles: { ...base, ...maps.styles } },
+    css: e2.css,
+    cls: borders ? { borders: { value: borders } } : {},
     finish(leaf) {
-      const block = e2.css ? (e2.meta === "button" ? buttonCss : textCss)(leaf.id, e2.css) : "";
-      if (isPorted) return { css: block, notes: [] };
+      const own = e2.css ? (e2.meta === "button" ? buttonCss : textCss)(leaf.id, e2.css) : "";
+      const sentences = (list9) => list9.map((note) => `${leaf.id}: ${note.replace(/^note: /, "")}`);
+      if (isPorted) return { css: own, notes: sentences([...block.notes, ...ofClass]) };
       if (!TEXT_KINDS.has(e2.meta)) for (const { from, to } of moved) {
         const side = to.split(".")[1];
         if (from.startsWith("styles.") && /^margin/.test(side) && side in leaf.styles) leaf.styles[side] = { value: 0, unit: "px" };
       }
-      const frame = placeBorder(e2.meta, leaf.class, named4, leaf.styles);
+      const frame = borders ? { notes: [] } : placeBorder(e2.meta, leaf.class, { ...named4, styles: { ...Object.fromEntries(FRAME.filter((key) => base[key]).map((key) => [key, base[key]])), ...named4.styles } }, leaf.styles);
       if (frame.on) leaf.class = { ...leaf.class, ...showBorder(leaf) };
-      const beside = block && LAYERS2.map((layer) => namedCss(leaf, layer, Object.keys(maps[layer] ?? {}))).join("");
+      const beside = own && LAYERS2.map((layer) => namedCss(leaf, layer, shortFirst(Object.keys(maps[layer] ?? {})))).join("");
       const icons = iconCss(leaf, e2.extra, e2.styles);
-      return { css: block + beside + mergeCss("", icons.css), notes: [...against, ...notes, ...silentStyles(leaf, named4), ...LAYERS2.slice(0, 1).concat(["tabletStyles", "mobileStyles"]).flatMap((layer) => silentKeys(leaf, layer, Object.keys(maps[layer] ?? {}))), ...icons.notes, ...frame.notes].map((note) => `${leaf.id}: ${note.replace(/^note: /, "")}`) };
+      const list8 = [...block.notes, ...ofClass, ...against, ...notes, ...silentStyles(leaf, named4), ...["styles", "tabletStyles", "mobileStyles"].flatMap((layer) => silentKeys(leaf, layer, Object.keys(maps[layer] ?? {}))), ...icons.notes, ...frame.notes];
+      return { css: own + beside + mergeCss("", icons.css), notes: sentences(list8), isFramed: Boolean(frame.on) };
     }
   };
 }
 var MOST4 = 10;
-var styleNotesOf = (notes) => notes.length ? { styleNotes: [...notes.slice(0, MOST4), ...notes.length > MOST4 ? [`and ${notes.length - MOST4} more`] : []] } : {};
+function styleNotesOf(notes) {
+  const list8 = notes.filter((note) => note !== FRAMED);
+  const n = notes.length - list8.length;
+  if (!notes.length) return {};
+  return { styleNotes: [...n ? [`${n} element${n > 1 ? "s get" : " gets"} a frame, because the call names a border. Is this a copy? If its source has class.borders noBorder, send class along, or leave the border keys out`] : [], ...list8.slice(0, MOST4), ...list8.length > MOST4 ? [`and ${list8.length - MOST4} more`] : []] };
+}
 
 // core/compose-keep.mjs
 init_define_BUILDER_VALIDATORS();
@@ -155379,6 +155473,8 @@ var ELEMENT_SPEC_KEYS = Object.freeze({
   mobileStyles: () => true,
   tabletWrapper: () => true,
   mobileWrapper: () => true,
+  class: () => true,
+  // of a copied element: class.borders (leaf-look.mjs)
   title: () => true,
   // the element's name (Layers)
   dynamicText: (meta3) => DTR_KINDS.includes(meta3)
@@ -155395,7 +155491,6 @@ var DID_YOU_MEAN = Object.freeze({
   urlParam: "dynamicText",
   queryParam: "dynamicText",
   style: "styles",
-  class: "extra.customClass",
   className: "extra.customClass",
   classes: "extra.customClass",
   animation: "entranceAnimation",
@@ -155416,9 +155511,11 @@ var elementSpecKeys = (meta3) => Object.keys(ELEMENT_SPEC_KEYS).filter((k) => EL
 function elementSpecProblem(e2) {
   if (!e2 || typeof e2 !== "object" || !ELEMENTS[e2.meta]) return null;
   const allowed = elementSpecKeys(e2.meta);
-  const bad = Object.keys(e2).filter((k) => !allowed.includes(k));
+  const isOwnName = e2.class !== void 0 && (!e2.class || typeof e2.class !== "object" || Array.isArray(e2.class));
+  const bad = Object.keys(e2).filter((k) => !allowed.includes(k) || k === "class" && isOwnName);
   if (!bad.length) return null;
   const why = bad.map((k) => {
+    if (k === "class") return '`class` is the class map of a copied element ({borders: {value: "noBorder"}}) \u2014 did you mean extra.customClass?';
     if (ELEMENT_SPEC_KEYS[k]) return `\`${k}\` is not offered on ${e2.meta}.`;
     return DID_YOU_MEAN[k] ? `unknown key \`${k}\` \u2014 did you mean ${DID_YOU_MEAN[k]}?` : `unknown key \`${k}\`.`;
   });
@@ -229083,19 +229180,19 @@ function valueFault(c) {
   return { bad, known, set: right.includes(null) ? null : Array.isArray(c.conditionValue) ? right : right[0] };
 }
 function correctValues(steps) {
-  const said3 = [];
+  const said4 = [];
   for (const step of steps) {
     const fix = (c) => {
       const fault = valueFault(c);
       if (!fault || fault.set === null) return c;
-      said3.push(`'${step.name ?? step.id}': ${c.conditionSubType} ${JSON.stringify(c.conditionValue)} is written as ${JSON.stringify(fault.set)}, the value that HighLevel stores.`);
+      said4.push(`'${step.name ?? step.id}': ${c.conditionSubType} ${JSON.stringify(c.conditionValue)} is written as ${JSON.stringify(fault.set)}, the value that HighLevel stores.`);
       return { ...c, conditionValue: fault.set };
     };
-    const before = said3.length;
+    const before = said4.length;
     const branches = (step.attributes?.branches ?? []).map?.((b) => Array.isArray(b?.segments) ? { ...b, segments: b.segments.map((s) => Array.isArray(s?.conditions) ? { ...s, conditions: s.conditions.map(fix) } : s) } : b);
-    if (said3.length > before) step.attributes = { ...step.attributes, branches };
+    if (said4.length > before) step.attributes = { ...step.attributes, branches };
   }
-  return said3;
+  return said4;
 }
 
 // ../skills/create-ghl-workflow/engine/condition-check.mjs
@@ -229141,8 +229238,8 @@ function makeReach(templates) {
   };
 }
 var keyOfCustomValue = (v) => /custom_values\.([^\s{}]+)/.exec(v?.fieldKey ?? "")?.[1] ?? null;
-function customValueFix(said3, customValues) {
-  const text4 = String(said3 ?? "").trim();
+function customValueFix(said4, customValues) {
+  const text4 = String(said4 ?? "").trim();
   const inside = text4.replace(/^\{\{\s*|\s*\}\}$/g, "");
   if (/^(?:loopItem\b|loopCounter$)/.test(inside)) return { fix: `write conditionSubType: "{{${inside}}}"`, set: { conditionSubType: `{{${inside}}}` } };
   const bare4 = inside.replace(/^custom_values\./, "");
@@ -229335,21 +229432,21 @@ function howToRepair(after, before, F2) {
   const rowAt = (f) => branchesOf(step.get(f.stepId))[f.at[0]];
   const inNewBranch = (f) => storedStep.has(f.stepId) && !branchesOf(storedStep.get(f.stepId)).some((b) => b?.id === rowAt(f)?.id);
   const corrected = (f) => ({ ...asAuthored(list2(list2(rowAt(f)?.segments)[f.at[1]]?.conditions)[f.at[2]]), ...f.set });
-  const said3 = [];
+  const said4 = [];
   const ops = conditionRepairOps(after, F2.filter((f) => storedStep.has(f.stepId)), { before });
-  if (ops.length) said3.push(`Send the same edit again with ${ops.length === 1 ? "this op" : "these ops"} as the last (each changes only the conditions of its own step):`, ...ops.map((op) => `  ${JSON.stringify(op)}`));
+  if (ops.length) said4.push(`Send the same edit again with ${ops.length === 1 ? "this op" : "these ops"} as the last (each changes only the conditions of its own step):`, ...ops.map((op) => `  ${JSON.stringify(op)}`));
   const added = new Map(F2.filter(inNewBranch).map((f) => [rowAt(f).id, f]));
   for (const [id, f] of added) {
     const row = rowAt(f);
     const conditions = list2(row.segments).flatMap((s, si) => list2(s?.conditions).map((c, ci) => Object.assign(asAuthored(c), ...F2.filter((x) => rowAt(x)?.id === id && x.at[1] === si && x.at[2] === ci).map((x) => x.set))));
-    said3.push(`Branch '${row.name}' of '${f.stepName ?? f.stepId}' is new in this edit. Write the op that adds it like this:`, `  ${JSON.stringify({ op: "addBranch", containerId: f.stepId, name: row.name, conditions })}`);
+    said4.push(`Branch '${row.name}' of '${f.stepName ?? f.stepId}' is new in this edit. Write the op that adds it like this:`, `  ${JSON.stringify({ op: "addBranch", containerId: f.stepId, name: row.name, conditions })}`);
   }
   for (const f of F2.filter((x) => !storedStep.has(x.stepId))) {
-    said3.push(`'${f.stepName ?? f.stepId}' is new in this edit. In the op that adds it, write condition ${f.at[2] + 1} of branch '${f.branch}' like this:`, `  ${JSON.stringify(corrected(f))}`);
+    said4.push(`'${f.stepName ?? f.stepId}' is new in this edit. In the op that adds it, write condition ${f.at[2] + 1} of branch '${f.branch}' like this:`, `  ${JSON.stringify(corrected(f))}`);
   }
-  const hole = holeIn(said3);
-  if (hole) said3.push(`Fill in every <\u2026> first (${hole}): more than one answer is possible, and the list above says which.`);
-  return said3.join("\n");
+  const hole = holeIn(said4);
+  if (hole) said4.push(`Fill in every <\u2026> first (${hole}): more than one answer is possible, and the list above says which.`);
+  return said4.join("\n");
 }
 function enforceEditConditions(after, before, ctx) {
   if (ctx?.skipConditionCheck === true) return [];
@@ -238933,7 +239030,7 @@ function meant2(rows3, query) {
 }
 var isPublished = (r) => about(r).status === "published";
 var about = ({ row }) => row?.about ?? { status: row?.status, folderId: row?.parentId, changed: row?.updatedAt };
-function said2(r, lists) {
+function said3(r, lists) {
   const { status, folderId, folderName, changed: changed2 } = about(r);
   const day = /^\d{4}-\d\d-\d\d/.exec(text2(changed2))?.[0];
   const folder = folderName ?? (folderId ? (lists.workflowFolders ?? []).find((f) => f.id === folderId)?.name ?? folderId : void 0);
@@ -238973,7 +239070,7 @@ function lookUp(kind, query, lists, how = {}) {
   }
   const hits = meant2(rows3, query);
   if (hits.length === 1) return { id: hits[0].id };
-  if (hits.length) return { among: [...hits].sort((a, b) => isPublished(b) - isPublished(a)).map((r) => said2(r, lists)), ...hits.some(isPublished) && !hits.every(isPublished) ? { isPublishedFirst: true } : {} };
+  if (hits.length) return { among: [...hits].sort((a, b) => isPublished(b) - isPublished(a)).map((r) => said3(r, lists)), ...hits.some(isPublished) && !hits.every(isPublished) ? { isPublishedFirst: true } : {} };
   if (!rows3.length) return {};
   const line2 = (r, name = r.names.find(text2)) => `"${text2(name)}" = ${r.label}${r.of && !text2(how.pipeline) ? ` (pipeline "${text2(r.of.name)}")` : ""}`, what = text2(how.pipeline) ? { what: "pipeline" } : {};
   if (rows3.length > MOST5 || kind === "contactField") return { near: nearest(rows3, query).map(({ r, name }) => line2(r, name)), total: rows3.length, ...what };
@@ -241561,17 +241658,17 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
   });
   const marketplace = usesMarketplace ? buildMarketplaceIndex(await fetchMarketplace(call3, loc2, ir)) : buildMarketplaceIndex({ assets: null, modules: { actions: [], triggers: [] } });
   report.marketplaceRead = usesMarketplace ? marketplace.readFailed : null;
-  const unresolved = onceEach(resolveIR(ir, buildResolvers(lists.rows())).unresolved), said3 = sayEach(unresolved, (u, choices) => `${u.name}${choices}`);
+  const unresolved = onceEach(resolveIR(ir, buildResolvers(lists.rows())).unresolved), said4 = sayEach(unresolved, (u, choices) => `${u.name}${choices}`);
   report.unresolved = unresolved;
   const countLists = () => {
     report.resolvedFrom = Object.fromEntries([...lists.read].map(([name, rows3]) => [name, rows3.length]));
   };
   countLists();
   if (opts.__dryUnresolvedNotIgnored && unresolved.length) {
-    for (const [i, u] of unresolved.entries()) checkErrors.push({ code: "DEPENDENCY_UNRESOLVED", path: u.where ?? null, stage: "dependency_resolution", context: said3[i] });
+    for (const [i, u] of unresolved.entries()) checkErrors.push({ code: "DEPENDENCY_UNRESOLVED", path: u.where ?? null, stage: "dependency_resolution", context: said4[i] });
   }
   if (unresolved.length && !opts.ignoreUnresolved) {
-    for (const [i, u] of unresolved.entries()) checkErrors.push({ code: "DEPENDENCY_UNRESOLVED", path: u.where ?? null, stage: "dependency_resolution", context: said3[i] });
+    for (const [i, u] of unresolved.entries()) checkErrors.push({ code: "DEPENDENCY_UNRESOLVED", path: u.where ?? null, stage: "dependency_resolution", context: said4[i] });
     report.failurePhase = "dependency_resolution";
     const blind = lists.unreadable;
     report.aborted = `Missing account dependencies: ${sayEach(unresolved, (u, choices) => `${u.name} (${u.where})${choices}`).join("; ")}.` + unreadNote(blind);
@@ -253499,9 +253596,9 @@ async function setConvaiOutbound(args, deps) {
     } catch (error51) {
       armState = { armedAfter: null, arms: null, readBackError: `the read-back could not be called (${error51?.message ?? "transport"})` };
     }
-    const said3 = armState.armedAfter === true ? " After the calls that landed the agent IS ARMED (data.partialProgress.arms): it can start conversations on its own \u2014 switch it off (activate:false / the trigger enabled:false) if that is not wanted." : armState.armedAfter === null ? " Whether the agent is left armed is NOT KNOWN (data.partialProgress.armedAfter null): read it before anything else." : " The read-back shows the agent is not armed.";
+    const said4 = armState.armedAfter === true ? " After the calls that landed the agent IS ARMED (data.partialProgress.arms): it can start conversations on its own \u2014 switch it off (activate:false / the trigger enabled:false) if that is not wanted." : armState.armedAfter === null ? " Whether the agent is left armed is NOT KNOWN (data.partialProgress.armedAfter null): read it before anything else." : " The read-back shows the agent is not armed.";
     return withFailureData2(
-      { ...failure2, remediation: `${failure2.remediation ?? ""}${said3}`.trim() },
+      { ...failure2, remediation: `${failure2.remediation ?? ""}${said4}`.trim() },
       { preview: preview2, partialProgress: { ...partial2, ...armState } }
     );
   };
@@ -258557,12 +258654,12 @@ var TOOLS2 = [
           ...response === void 0 ? {} : { response: response ?? null }
         } };
       };
-      const said3 = (rows3) => rows3.map((w) => `"${w.name ?? "name not read"}" (${w.workflowId}): ${w.proven}${w.proven === "not known" && w.status ? `, it reads ${w.status}` : ""}`).join("; ");
+      const said4 = (rows3) => rows3.map((w) => `"${w.name ?? "name not read"}" (${w.workflowId}): ${w.proven}${w.proven === "not known" && w.status ? `, it reads ${w.status}` : ""}`).join("; ");
       const next = () => ({ tool: "list_workflows", args: { locationId: args.locationId, ids: notStopped().map((w) => w.workflowId) } });
       const notProven = (response, extra = {}) => {
         const { live: live2, open: open2, data: data3 } = report(response);
         const counts = `${data3.stoodDown.length} of ${data3.workflows.length + kept.length} are proven stopped.`;
-        const told = live2.length ? fail(CODES.VERIFY_FAILED, `${live2.length} of ${data3.workflows.length} are STILL PUBLISHED after the write. ${counts} ${said3(open2)}.`, `These are live and enrolling. Read: ${readCall(next())}. Then stand them down again, or in the UI now.`) : open2.every((w) => w.proven === "no workflow with this id") ? fail(CODES.VERIFY_UNCLEAR, `Not every id is a workflow of this location, so nothing says that the workflow you mean is stopped. ${counts} ${said3(open2)}.`, `Find the right id: ${readCall({ tool: "list_workflows", args: { locationId: args.locationId, status: "published" } })}. Then call again with it.`) : fail(CODES.VERIFY_UNCLEAR, `It is not proven that every workflow is stopped. ${counts} ${said3(open2)}.`, `They can still send messages. Read first: ${readCall(next())}. Do not send the write again before it, and do not tell the user that they are stopped.`);
+        const told = live2.length ? fail(CODES.VERIFY_FAILED, `${live2.length} of ${data3.workflows.length} are STILL PUBLISHED after the write. ${counts} ${said4(open2)}.`, `These are live and enrolling. Read: ${readCall(next())}. Then stand them down again, or in the UI now.`) : open2.every((w) => w.proven === "no workflow with this id") ? fail(CODES.VERIFY_UNCLEAR, `Not every id is a workflow of this location, so nothing says that the workflow you mean is stopped. ${counts} ${said4(open2)}.`, `Find the right id: ${readCall({ tool: "list_workflows", args: { locationId: args.locationId, status: "published" } })}. Then call again with it.`) : fail(CODES.VERIFY_UNCLEAR, `It is not proven that every workflow is stopped. ${counts} ${said4(open2)}.`, `They can still send messages. Read first: ${readCall(next())}. Do not send the write again before it, and do not tell the user that they are stopped.`);
         const failure2 = kept.length ? { ...told, detail: `${told.detail} ${keptSaid}`, remediation: `${told.remediation} ${keptWay}` } : told;
         return withFailureData2(failure2, { ...data3, answer: live2.length ? "not-saved" : "unclear", ...live2.length ? {} : { nextRead: next() }, ...extra });
       };
@@ -263798,16 +263895,16 @@ var TOOLS2 = [
           const leaf = makeLeaf({
             meta: e2.meta,
             // A `css` size goes on the NODE, where the builder reads it on every save; an authored extra key wins.
-            extra: e2.css ? { ...nodeExtraFromCss(e2.meta, e2.css), ...extra } : extra,
+            extra: look.css ? { ...nodeExtraFromCss(e2.meta, look.css), ...extra } : extra,
             ...look.maps,
-            cls,
+            cls: { ...look.cls, ...cls },
             tag: e2.tag ?? "",
             salt
           });
           if (typeof e2.title === "string" && e2.title) leaf.title = e2.title;
           const own2 = look.finish(leaf);
           let css = own2.css;
-          styleNotes.push(...own2.notes);
+          styleNotes.push(...own2.notes, ...own2.isFramed ? [FRAMED] : []);
           css += ported ? "" : elementSizeCss(leaf);
           css += entranceCss(leaf.id, leaf.class) + hoverCss(leaf.id, leaf.class);
           if (e2.font) css += typographyRule(leaf.id, e2.font);

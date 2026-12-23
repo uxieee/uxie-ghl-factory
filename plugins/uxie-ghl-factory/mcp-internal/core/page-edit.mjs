@@ -30,15 +30,16 @@ import { applyDynamicText, DTR_KINDS } from './dynamic-text.mjs';
 import { withStoredClass } from './element-class.mjs';
 import { mergeCss } from './css-merge.mjs';
 import { deviceStrayCss, distanceCss, frameOnBox, iconCss, namedCss, namedSizes, offDevices, shortCss, silentKeys, strayCss, widthNote } from './restyle.mjs';
-import { FRAME, LONG, placeBorder, placeStyles, showBorder, silentStyles } from './style-place.mjs';
+import { FRAME, inFamilyOrder, placeBorder, placeStyles, shortFirst, showBorder, silentStyles } from './style-place.mjs';
 import { typographyValue, setRootVars, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, isWebFont, upsertCustomFont, customFamily, setPageColors, pageColorValue, PAGE_COLOR_SLOTS } from './page-fonts.mjs';
 import { entranceClass, hoverClass, entranceCss, hoverCss, stripAnimationCss, parentAnimationOffset, ENTRANCE_METAS, HOVER_METAS } from './page-animation.mjs';
 
 const forget = (node, key, name) => { for (const map of [node[key], node.element?.[key]]) if (map) delete map[name]; };
 const mergeInto = (node, key, patch) => {
-  node[key] = { ...(node[key] ?? {}), ...patch };
+  const merged = (map) => (key === 'styles' || LAYER_SPEC_KEYS.includes(key) ? inFamilyOrder({ ...map, ...patch }, patch) : { ...map, ...patch });
+  node[key] = merged(node[key]);
   // The builder also reads a canonical copy from node.element (see withElement); keep them equal.
-  if (node.element && typeof node.element === 'object') node.element[key] = { ...(node.element[key] ?? {}), ...patch };
+  if (node.element && typeof node.element === 'object') node.element[key] = merged(node.element[key]);
 };
 
 
@@ -395,7 +396,7 @@ export function applyPageEdits(pageData, ops, { compileSizes = () => '', kindLay
       try { for (const k of ['styles', ...LAYER_SPEC_KEYS]) if (o[k] && Object.keys(o[k]).length) layers[k] = k === 'styles' ? o[k] : storedMap(o[k]); } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
       if (!isPorted) {
         const { meta, type } = hit.node; const isElement = type === 'element'; const sheetNow = () => hit.section.general?.sectionStyles ?? ''; const named = layers;
-        const placed = isElement ? placeStyles(meta, named, beforeNode) : { maps: named, moved: [], notes: [], split: {} }; layers = placed.maps;
+        const placed = isElement ? placeStyles(meta, named, beforeNode) : { maps: named, moved: [], notes: [], split: {}, placed: new Set() }; layers = placed.maps;
         const onBox = isElement && frameOnBox(sheetNow(), hit.node, beforeNode);
         const frame = placeBorder(meta ?? type, beforeNode.class, named, { ...beforeNode.styles, ...named.styles }, onBox); const isHidden = !frame.on && frame.isHidden;
         if (frame.on) { Object.assign(clsPatch, showBorder(hit.node)); mergeInto(hit.node, 'class', { borders: clsPatch.borders }); }
@@ -407,10 +408,10 @@ export function applyPageEdits(pageData, ops, { compileSizes = () => '', kindLay
         // The page builder gives some kinds a margin in their styles, so the key stays there, with nothing in it.
         for (const [layer, key] of left) if (/^margin./.test(key) && layer === 'styles' && !TEXT_KINDS.has(meta) && key in (hit.node.styles ?? {})) mergeInto(hit.node, layer, { [key]: { value: 0, unit: 'px' } }); else forget(hit.node, layer, key);
         for (const layer of ['styles', ...LAYER_SPEC_KEYS]) {
-          const keys = [...Object.keys(layers[layer] ?? {}), ...left.filter(([from]) => from === layer).map(([, key]) => key)]; if (!keys.length) continue;
-          const isDevice = layer === 'tabletStyles' || layer === 'mobileStyles'; if (layer === 'styles' && isElement) changed.push(...widthNote(sheetNow(), hit.node, beforeNode, keys));
-          write((layer === 'styles' ? strayCss(sheetNow(), hit.node, beforeNode, keys) : layer === 'wrapper' ? offDevices(sheetNow(), hit.node, beforeNode.wrapper, keys)
-            : deviceStrayCss(sheetNow(), hit.node, layer, isDevice && isHidden ? keys.filter((key) => !FRAME.includes(key)) : keys)) + shortCss(hit.node, layer, keys) + namedCss(hit.node, layer, keys));
+          const keys = shortFirst([...Object.keys(layers[layer] ?? {}), ...left.filter(([from]) => from === layer).map(([, key]) => key)]); const isPlaced = placed.placed.has(layer); if (!keys.length && !isPlaced) continue;
+          const isDevice = layer === 'tabletStyles' || layer === 'mobileStyles'; if (isPlaced) changed.push(...widthNote(sheetNow(), hit.node, beforeNode, layer, keys));
+          write((layer === 'styles' ? strayCss(sheetNow(), hit.node, beforeNode, keys, isPlaced) : layer === 'wrapper' ? offDevices(sheetNow(), hit.node, beforeNode.wrapper, keys)
+            : deviceStrayCss(sheetNow(), hit.node, layer, isDevice && isHidden ? keys.filter((key) => !FRAME.includes(key)) : keys, isPlaced)) + shortCss(hit.node, layer, keys) + namedCss(hit.node, layer, keys));
         }
         write(distanceCss(sheetNow(), hit.node, left));
         if (frame.on) changed.push('class.borders');

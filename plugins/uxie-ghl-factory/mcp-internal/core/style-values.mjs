@@ -29,6 +29,8 @@ export function normalizeStyleValue(key, v, where = 'styles') {
     const m = SIZED.exec(t);
     if (m) return { value: Number(m[1]), unit: m[2] };
     if (/^-?\d+(?:\.\d+)?$/.test(t)) return ofNumber(key, Number(t));
+    // As CSS it is 400. The page builder stores {value: "normal"} for another thing: no number of its own (style-place.mjs).
+    if (key === 'fontWeight' && t === 'normal') return { value: '400' };
     return { value: t };
   }
   throw new Error(`${at}: ${v === null ? 'null' : Array.isArray(v) ? 'an array' : typeof v === 'object' ? `an object with none of ${[...SHAPED].join(' / ')}` : typeof v} cannot be stored as a style value — give a string ("16px", "#d00000", "bold"), a number, or {value, unit}`);

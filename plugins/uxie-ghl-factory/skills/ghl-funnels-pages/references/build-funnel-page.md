@@ -62,7 +62,8 @@ Autosave answers `201` to all of these:
   | `html` | kinds that store `text` | `extra.text` |
   | `extra` | every kind | extra props as `{<prop>: {value}}` |
   | `styles` | every kind | node styles, compiled once, on the element. The box around it has only what `wrapper` says; a distance, and the alignment of a button, go there by themselves |
-  | `css` | every kind | a base for the look, plus the node styles it implies. What only `styles` or `wrapper` names, and each value for a phone or a tablet, stands over it; a property that `css` names too keeps the value of `css`. `size` / `mobileSize` / `weight` on a text kind or button go ON THE NODE (`extra.desktopFontSize` / `mobileFontSize` `{value, unit:"px"}`, `styles.fontWeight {desktop, mobile}`; a button's `font` → `extra.typography`) and compile at the builder's 0–767 / 768+ breakpoints |
+  | `css` | every kind | a base for the look, plus the node styles it implies. What only `styles` or `wrapper` names, and each value for a phone or a tablet, stands over it; a property that `css` names too keeps the value of `css`. It is no stylesheet: it takes `font`, `size`, `mobileSize`, `weight`, `color`, `align`, on a text `lineHeight` and `letterSpacing`, on a button `background`, `borderColor` and `radius`. A rule for `:hover` goes in the `customCss` of the page. `size` / `mobileSize` / `weight` on a text kind or button go ON THE NODE (`extra.desktopFontSize` / `mobileFontSize` `{value, unit:"px"}`, `styles.fontWeight {desktop, mobile}`; a button's `font` → `extra.typography`) and compile at the builder's 0–767 / 768+ breakpoints |
+  | `class` | every kind | of a copied element: `{borders: {value: "noBorder"}}` or `"borderFull"`. The page builder stores a border also where this class hides it; without `class` that border shows, and `styleNotes` says so first. No other class is taken over. A class name of your own goes in `extra.customClass` |
   | `font` | kinds with `typography` | `'headline'` or `'content'` |
   | `tag` | every kind | the node tag |
   | `entranceAnimation` | the entrance kinds | see below |
@@ -75,7 +76,9 @@ Autosave answers `201` to all of these:
   Any other key is refused by name, with a "did you mean". A button given `text` instead of `html` was once
   stored empty.
 - **A look that surprises:**
-  - A button touches the text above it: name the distance, `wrapper: {marginTop: 16}`.
+  - A button touches the text above it: name the distance, `wrapper: {marginTop: 16}`. Without a padding it is small: name `paddingTop` / `paddingBottom` 16 and
+    `paddingLeft` / `paddingRight` 32 for the size of a new button in the page builder.
+  - Auto margins move an element that is narrower than its column. Name a `width` in % or a `maxWidth`: a width in px runs off a phone.
   - A picture with a `width` stands in the middle of its column. For a logo on the left add `styles.textAlign: "left"`.
   - A colour behind a picture is as wide as the column. For a card that fits the picture add `wrapper: {marginLeft: "auto", marginRight: "auto"}`;
     round corners go to the picture itself, so a round card is a column with a background.

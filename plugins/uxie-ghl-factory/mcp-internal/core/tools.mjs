@@ -30,7 +30,7 @@ import { makeGateway } from './gateway.mjs';
 import { fingerprint, readBack, readBackWaits, readBackFailure, readBackData, readFailed, afterUncertainWrite, isUncertainWrite, markJudged, readCall, workflowReadBack, triggerReadBack, rowsById, sameValue as sameStored } from './read-back.mjs';
 import { verifyEdit, describeDifferences, expectedSubsetMismatches } from './edit-verify.mjs';
 import { nodeLayerCss } from './style-layer.mjs';
-import { leafLook, styleNotesOf } from './leaf-look.mjs';
+import { FRAMED, leafLook, styleNotesOf } from './leaf-look.mjs';
 import { KIND_CSS_KINDS } from './kind-css.mjs';
 import { keepStoredPageFields, keptNoteOf, storedFingerprint } from './compose-keep.mjs';
 import {
@@ -14244,14 +14244,14 @@ export const TOOLS = [
         const leaf = makeLeaf({
           meta: e.meta,
           // A `css` size goes on the NODE, where the builder reads it on every save; an authored extra key wins.
-          extra: e.css ? { ...nodeExtraFromCss(e.meta, e.css), ...extra } : extra,
+          extra: look.css ? { ...nodeExtraFromCss(e.meta, look.css), ...extra } : extra,
           ...look.maps,
-          cls,
+          cls: { ...look.cls, ...cls },
           tag: e.tag ?? '',
           salt,
         });
         if (typeof e.title === 'string' && e.title) leaf.title = e.title; // Element name (Layers); the builder's fresh node names itself after its kind
-        const own = look.finish(leaf); let css = own.css; styleNotes.push(...own.notes);
+        const own = look.finish(leaf); let css = own.css; styleNotes.push(...own.notes, ...(own.isFramed ? [FRAMED] : []));
         // Sizes and weights: the builder's own rules for this node, so a builder save recompiles the same thing.
         css += ported ? '' : elementSizeCss(leaf);
         // Animations: the builder's own compiled rules, byte for byte (core/page-animation.mjs).
