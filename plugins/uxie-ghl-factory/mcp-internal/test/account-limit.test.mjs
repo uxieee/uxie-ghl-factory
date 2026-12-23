@@ -35,6 +35,11 @@ limited('query: a type in another letter case', (id) => raw('GET', `/invoices/?a
 limited('query: two types, one of them location', (id) => raw('GET', `/invoices/?altId=${id}&altType=company&altType=location`));
 limited('query: two ids, the second one foreign', (id) => raw('GET', `/invoices/?altId=${A}&altId=${id}&altType=location`));
 limited('query: LocationId, another letter case', (id) => raw('GET', `/x?LocationId=${id}`));
+for (const name of ['externalLocationId', 'originalLocationId', 'additionalLocationIds', 'finalSubAccountId']) {   // each one holds "al" before the word
+  limited(`query: ${name}`, (id) => raw('GET', `/x?${name}=${id}`));
+  limited(`body: ${name}`, (id) => raw('POST', '/x', { locationId: A, [name]: name.endsWith('s') ? [id] : id }));
+}
+test('an allocation is no account', () => { assert.equal(raw('GET', `/x?allocationId=${B}`), null); });
 limited('query: LOCATION_ID', (id) => raw('GET', `/x?LOCATION_ID=${id}`));
 limited('query: a list of ids', (id) => raw('GET', `/x?locationIds=${A},${id}`));
 limited('query: a list as JSON', (id) => raw('GET', `/x?locationIds=${encodeURIComponent(JSON.stringify([A, id]))}`));

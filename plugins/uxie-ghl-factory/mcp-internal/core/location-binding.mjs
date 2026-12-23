@@ -19,11 +19,11 @@ export function parseAllowedLocations(raw) {
 // WHAT NAMES A SUB-ACCOUNT, one rule for the query, the body, the path and the arguments of every tool. A name counts when it ends in
 // "location id" or "sub-account id", whatever stands before it (target…, share_…, filter.…), so a new name falls under the limit by
 // itself. Compared without letter case and signs, because a server that reads `LocationId` as `locationId` must not find an account
-// that this guard did not see. Three names are none: what a push leaves out, a place at Google, and HighLevel's own marketplace.
+// that this guard did not see. Some names are none: what a push leaves out, a place at Google, HighLevel's own marketplace, and an allocation.
 const bare = (name) => String(name).toLowerCase().replace(/[^a-z0-9]/g, '');
 const partsOf = (name) => String(name).split(/[.[\]]+/).filter(Boolean);
-const ACCOUNT_NAME = /(?:(?<!al)location|subaccount)ids?$|^(?:new)?(?:locations|subaccounts)$/;
-const NO_ACCOUNT = new Set(['excludedlocationids', 'gmblocationid', 'marketplacelocationid']);
+const ACCOUNT_NAME = /(?:location|subaccount)ids?$|^(?:new)?(?:locations|subaccounts)$/;
+const NO_ACCOUNT = new Set(['excludedlocationids', 'gmblocationid', 'marketplacelocationid', 'allocationid', 'allocationids']);
 const isAccountType = (v) => /^(location|subaccount)s?$/.test(bare(v));
 // Two names say in a second field WHAT they name. `altId` is a sub-account unless altType says that it is one of four other things;
 // `entityId` is one only when entityType says so.
