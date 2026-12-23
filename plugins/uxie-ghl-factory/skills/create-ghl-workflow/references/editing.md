@@ -521,7 +521,7 @@ Two things the engine handles that a hand-rolled POST gets wrong:
   workflows on the designated test sub-account). `addTrigger`/`duplicateTrigger` send
   `status` matching the **target workflow's own status**: on an already-**published**
   workflow the new/duplicated trigger lands **active immediately**, no separate publish
-  needed; on a **draft** workflow it sends `status:"draft"` explicitly and stays inactive
+  needed (`"active": false` in the trigger of `addTrigger` adds it as off); on a **draft** workflow it sends `status:"draft"` explicitly and stays inactive
   until the workflow itself is published (draft-first — a trigger edit must never publish a
   workflow as a side effect). `modifyTrigger` never sends `status` unless the caller
   explicitly asks for an activation change (`trigger.active` differing from the stored

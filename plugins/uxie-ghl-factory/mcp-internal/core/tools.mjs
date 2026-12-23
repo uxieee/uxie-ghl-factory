@@ -90,7 +90,7 @@ import {
   ROSTER_STATUS_VALUES,
   validateRosterInput,
 } from './audit-configuration.mjs';
-import { BOT_FLOW_PREVIEW, BOT_FLOW_RULE, NO_SECOND_BUILD, botFlowSave, botIdsIn, botOff, isBotFlow, seenTriggers } from '../../skills/create-ghl-workflow/engine/bot-flow.mjs';
+import { ADD_IT_OFF, BOT_FLOW_PREVIEW, BOT_FLOW_RULE, NO_SECOND_BUILD, aboutBots, botFlowSave, botIdsIn, builtBotFlow, isBotFlow, isOn, seenTriggers, triggersOff } from '../../skills/create-ghl-workflow/engine/bot-flow.mjs';
 import { fetchEntities, fetchMarketplace, missingRequiredFields, orchestrate } from '../../skills/create-ghl-workflow/engine/orchestrate.mjs';
 import { buildResolvers } from '../../skills/create-ghl-workflow/engine/resolve.mjs';
 import { accountLists, askOnce, isAccountList, unreadNote } from '../../skills/create-ghl-workflow/engine/account-lists.mjs';
@@ -149,6 +149,7 @@ import {
 } from './smart-lists.mjs';
 import { publishStateOf } from './page-publish-state.mjs';
 import { hiddenVariation, newPageNote, readTriggers } from './public-state.mjs';
+import { readBots } from './bots-of-flow.mjs';
 import { pageAddress, pageAnswer } from './page-address.mjs';
 import { publicGuard } from './public-guard.mjs';
 import { planPipelineEdit, readBackWithBackoff, readBaseWithBackoff, RECENT_WRITE_MS, COLOR_RENDER_MODES, strayArrivals, cardsInRemovedStages } from './pipelines.mjs';
@@ -976,13 +977,19 @@ function triggerRequiresPublish(request, workflowStatus) {
   if (request.op === 'modifyTrigger') {
     return request.body?.status === 'published' && workflowStatus === 'draft';
   }
-  return request.body?.status === 'draft';
+  return request.body?.status === 'draft' && workflowStatus !== 'published';      // sent as off to a published one: modifyTrigger turns it on
 }
+
+// The flow of a chat bot: which bot does it name, and is that one live (core/bots-of-flow.mjs)? Read only when an answer has to speak of the bot.
+const BOT_READS = [{ method: 'GET', path: '/ai-employees/employees/search' }, { method: 'GET', path: '/ai-employees/employees/{agentId}' }];
 
 // A trigger that an edit adds takes the status of its workflow (edit-driver.mjs). On a published one it runs from the write on, and
 // "requiresPublish: false" alone does not say that.
-const liveAtOnce = (triggerPlan, workflowStatus) => (workflowStatus === 'published' && triggerPlan.some((r) => r.method === 'POST' && r.body?.status === 'published')
-  ? { onAtOnce: 'This workflow is published, so the new trigger is on at once.' } : {});
+const addsLive = (triggerPlan, workflowStatus) => workflowStatus === 'published' && triggerPlan.some((r) => r.method === 'POST' && r.body?.status === 'published');
+const liveAtOnce = (triggerPlan, workflowStatus, bots = '') => ({
+  ...(addsLive(triggerPlan, workflowStatus) ? { onAtOnce: `This workflow is published, so the new trigger is on at once. To add it as off, pass "active": false in the trigger.${bots ? ` ${bots}` : ''}` } : {}),
+  ...(triggerPlan.some((r) => r.staysOff) ? { sentAsOff: 'A new trigger is sent as off. Turn it on with modifyTrigger {"trigger": {"active": true}}.' } : {}),
+});
 
 // Selects the instruction text for whatever in triggerPlan tripped triggerRequiresPublish.
 // The two cases need different wording: a CREATE that inherited draft (addTrigger/
@@ -1475,7 +1482,7 @@ function persistedMissingRequired(gotTemplates, touchedIds, warnings) {
   return missingRequired;
 }
 
-function editPreview(ops, beforeTemplates, templates, diff, triggerPlan, neededTags, tagsToCreate, workflowStatus, opResults = null) {
+function editPreview(ops, beforeTemplates, templates, diff, triggerPlan, neededTags, tagsToCreate, workflowStatus, opResults = null, bots = '') {
   const beforeIds = new Set(beforeTemplates.map((step) => step.id));
   const afterIds = new Set(templates.map((step) => step.id));
   const requiresPublish = triggerPlan.some((request) => triggerRequiresPublish(request, workflowStatus));
@@ -1496,7 +1503,7 @@ function editPreview(ops, beforeTemplates, templates, diff, triggerPlan, neededT
       : { op, method, path, ...(triggerId ? { triggerId } : {}), ...(requested ? { requested } : {}) })),
     requiresPublish,
     publishInstruction: triggerPublishInstruction(triggerPlan, workflowStatus, { committed: false }),
-    ...liveAtOnce(triggerPlan, workflowStatus),
+    ...liveAtOnce(triggerPlan, workflowStatus, bots),
     tagsReferenced: neededTags,
     tagsToCreate,
   };
@@ -1589,7 +1596,7 @@ function verifyTriggerRoundTrip(expectations, actualTriggers, beforeTriggers = [
     // change carries a `status` key on its body (translateActiveToStatus omits it otherwise —
     // see edit-driver.mjs). That is the one write this round trip should hold to its `active`
     // promise; see triggerSemanticExpectation's comment for the full reasoning.
-    const verifyActive = request.op === 'modifyTrigger' && Object.hasOwn(request.body ?? {}, 'status');
+    const verifyActive = request.staysOff === true || (request.op === 'modifyTrigger' && Object.hasOwn(request.body ?? {}, 'status'));
     const expected = triggerSemanticExpectation(request.body, { verifyActive });
     let actual;
     let matchSource = null;
@@ -2676,7 +2683,7 @@ async function createWorkflowFromVersion(args, deps, gw, wf) {
     return fail(CODES.VALIDATION_FAILED, `version ${args.version} came back without workflowData. Nothing was written.`, 'Check the number with list_workflow_versions (GHL keeps 30 days or the last 10).');
   if (isBotFlow(wf, version.triggersData))
     return fail(CODES.VALIDATION_FAILED, 'this is the flow of a chat bot, and nobody has seen yet what HighLevel makes of a new workflow that gets its steps. Nothing was written.',
-      `Make the second flow with build_workflow, from ${readCall({ tool: 'export_workflow', args: { locationId: args.locationId, workflowId: args.workflowId, format: 'spec' } })}, and with a name of its own. Then save the steps of the version into it with repair_workflow and allowStepIdChange:true. The steps are in ${readCall({ tool: 'get_workflow_version', args: { locationId: args.locationId, workflowId: args.workflowId, version: args.version } })}.`);
+      `Make the second flow with build_workflow, from ${readCall({ tool: 'export_workflow', args: { locationId: args.locationId, workflowId: args.workflowId, format: 'spec' } })}, and with a name and a bot of its own. Then save the steps of the version into it with repair_workflow and allowStepIdChange:true. The steps are in ${readCall({ tool: 'get_workflow_version', args: { locationId: args.locationId, workflowId: args.workflowId, version: args.version } })}.`);
   const taken = await workflowIdsNamed(gw, args.locationId, newName);
   if (!taken) return fail(CODES.ENGINE_ABORT, 'the workflow list could not be read, so the new name could not be checked. Nothing was written.', 'Retry; the name check is not skipped.');
   if (taken.length)
@@ -5525,6 +5532,7 @@ export const TOOLS = [
       confirm: z.boolean().default(false),
     }),
     capabilities: [
+      ...BOT_READS,
       { method: 'GET', path: '/workflow/{loc}/{wid}' },
       { method: 'GET', path: '/workflow/{loc}/{wid}/history-by-number/{n}' },
       // asNewWorkflowName only: the taken-name walk and the blank create (the engine's empty-graph build).
@@ -6856,7 +6864,7 @@ export const TOOLS = [
       { method: 'GET', path: '/locations/{loc}/customFields/search' },
       { method: 'GET', path: '/locations/{loc}/customValues' },
       { method: 'GET', path: '/voice-ai/agents' },
-      { method: 'GET', path: '/ai-employees/employees/search' },
+      ...BOT_READS,
       { method: 'POST', path: '/emails/builder' },
       { method: 'POST', path: '/emails/builder/data' },
       { method: 'GET', path: '/locations/{loc}/tags' },
@@ -6917,13 +6925,14 @@ export const TOOLS = [
         strictMergeTags: args.strictMergeTags === false ? false : undefined,
         skipMergeTagCheck: args.skipMergeTagCheck === true,
         skipIfElseVocab: args.skipIfElseVocab === true,
+        readBots: (triggers) => readBots({ deps, account: args.locationId, triggers }),
       });
       const data = buildWorkflowData(report, args.locationId);
       if (!report.aborted) {
         const triggerFailure = triggerWriteFailure(report);
         if (triggerFailure) {
           return withFailureData(fail(CODES.VERIFY_FAILED, triggerFailure,
-            `Fix the named trigger(s) with edit_workflow (addTrigger / modifyTrigger)${report.botFlow ? `. ${NO_SECOND_BUILD}` : ', or delete the draft.'} data carries the full build report.`),
+            `${report.botFlow ? `${ADD_IT_OFF} ${NO_SECOND_BUILD}` : 'Fix the named trigger(s) with edit_workflow (addTrigger / modifyTrigger), or delete the draft.'} data carries the full build report.`),
             data?.data ?? data);
         }
         return ok(data);
@@ -6945,7 +6954,7 @@ export const TOOLS = [
         report.wid ? `workflowId=${report.wid}` : null,
       ].filter(Boolean).join(', ');
       const remediation = report.botFlow
-        ? `The flow ${report.wid} exists, and the build did not end. Look at it: ${readCall({ tool: 'export_workflow', args: { locationId: args.locationId, workflowId: report.wid } })}. Then go on with edit_workflow. ${NO_SECOND_BUILD} ${BOT_FLOW_RULE}`
+        ? `The flow ${report.wid} exists, and the build did not end. Look at it: ${readCall({ tool: 'export_workflow', args: { locationId: args.locationId, workflowId: report.wid } })}. Then go on with edit_workflow. ${ADD_IT_OFF} ${NO_SECOND_BUILD} ${BOT_FLOW_RULE}`
         : unresolved.length
         ? 'Create or rename the unresolved account dependencies, or retry with ignoreUnresolved only if the draft may safely retain unresolved references.'
         : observedResources
@@ -7041,6 +7050,7 @@ export const TOOLS = [
       allowValidationFailure: z.boolean().optional().describe('Write even though the validation gate refused. The gate runs every layer over the document: GHL\'s own WorkflowValidator rules (including the publish-only ones when this write publishes), the advanced canvas\'s stored error flag, the engine oracle (defects GHL answers valid:true on) and GHL\'s live validator. Findings are still reported in full.'),
     }),
     capabilities: [
+      ...BOT_READS,
       { method: 'GET', path: '/locations/{loc}/customFields/search' },
       { method: 'GET', path: '/locations/{loc}/customValues' },
       // The account lists: each is read ONLY when an op carries a NAME of its kind that the resolver
@@ -7550,12 +7560,17 @@ export const TOOLS = [
         const existingNames = recordsFrom(tagResponse.json, 'tags').map((tag) => tag.name);
         tagsToCreate = missingTags(neededTags, existingNames);
       }
+      // A new trigger that is on at once in the flow of a chat bot: is its bot live? (engine/bot-flow.mjs)
+      const botWords = addsLive(triggerPlan, fresh.status) && isBotFlow(fresh, gateTriggers)
+        ? aboutBots({ account: args.locationId, workflowId: args.workflowId, triggers: gateTriggers, bots: await readBots({ deps, account: args.locationId, triggers: gateTriggers }), wasOpen: existingTriggers.some(isOn) }) : '';
       const preview = editPreview(
         args.ops, beforeTemplates, templates, diff, triggerPlan, neededTags, tagsToCreate,
-        fresh.status, opResults,
+        fresh.status, opResults, botWords,
       );
       preview.previewToken = freshToken;
-      const botSave = writesDocument ? botFlowSave({ account: args.locationId, flow: { ...fresh, id: args.workflowId }, triggers: gateTriggers }) : null;
+      // Only a save of the document was seen to publish a flow. A new trigger is judged by the status that is sent: its body says "active" all the same.
+      const savesDocument = stepOps.length > 0 || Boolean(settingsPatch), added = new Set(triggerPlan.filter((r) => r.method === 'POST').map((r) => r.body));
+      const botSave = savesDocument ? botFlowSave({ flow: fresh, triggers: gateTriggers.map((t) => (added.has(t) ? { ...t, active: undefined } : t)) }) : null;
       if (botSave) preview.botFlow = botSave;
       // Settings-tab changes (updateSettings ops): the exact values the commit body carries,
       // so a preview shows what the UI's Settings drawer would read back after the PUT.
@@ -7882,7 +7897,7 @@ export const TOOLS = [
         ...(workflowNote ? { workflowNote } : {}),
         requiresPublish,
         publishInstruction: triggerPublishInstruction(triggerPlan, fresh.status, { committed: true }),
-        ...liveAtOnce(triggerPlan, fresh.status),
+        ...liveAtOnce(triggerPlan, fresh.status, botWords),
         verify,
         // What the builder's own panel will say about the document this edit just wrote. Advisory
         // by construction: the server accepted every one of these, so they are the class a
@@ -7981,6 +7996,7 @@ export const TOOLS = [
       allowValidationFailure: z.boolean().optional().describe('Write even though the validation gate refused. The gate runs every layer over the document: GHL\'s own WorkflowValidator rules (including the publish-only ones when this write publishes), the advanced canvas\'s stored error flag, the engine oracle (defects GHL answers valid:true on) and GHL\'s live validator. Findings are still reported in full.'),
     }),
     capabilities: [
+      ...BOT_READS,
       { method: 'GET', path: '/workflow/{loc}/{wid}' },
       { method: 'GET', path: '/workflow/{loc}/trigger' },
       { method: 'GET', path: '/locations/{loc}/customFields/search' },
@@ -8255,7 +8271,7 @@ export const TOOLS = [
 
       const triggerDifferences = specTriggers ? specTriggerDifferences(specTriggers, gateTriggers) : null;
       if (triggerDifferences?.length) warnings.push(`TRIGGERS_NOT_WRITTEN: ${triggerDifferences.length} trigger difference(s) between the spec and the workflow; see preview.triggerDifferences.`);
-      const botSave = botFlowSave({ account: args.locationId, flow: { ...fresh, id: args.workflowId }, triggers: gateTriggers });
+      const botSave = botFlowSave({ flow: fresh, triggers: gateTriggers });
       const preview = {
         validation: validation.report,
         diff,
@@ -8406,6 +8422,7 @@ export const TOOLS = [
       { method: 'PUT', path: '/workflow/{loc}/change-status' },
       { method: 'GET', path: '/workflow/{loc}/{wid}' },
       { method: 'GET', path: '/workflow/{loc}/trigger' },      // of a chat bot's flow: is one of its triggers on
+      ...BOT_READS,
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
@@ -8423,17 +8440,22 @@ export const TOOLS = [
       for (const id of ids) before.push(await readOne(id));
       // The flow of a chat bot has no draft (engine/bot-flow.mjs): HighLevel answers 200 to this write and leaves it published, or the next
       // save publishes it again. So it is left out of the write, and the answer says what stops its bot.
-      const flows = [];
+      const flows = [], named = (w) => `"${w.name ?? 'name not read'}" (${w.workflowId})`;
       for (const w of before.filter((b) => b.bot)) {
         const triggers = await readTriggers(gw, args.locationId, w.workflowId).catch(() => null);
-        flows.push({ ...w, triggers, seen: seenTriggers(triggers), off: botOff({ account: args.locationId, workflowId: w.workflowId, triggers }) });
+        flows.push({ ...w, triggers, seen: seenTriggers(triggers) });
       }
-      const kept = flows.filter((w) => w.status === 'published'); const named = (w) => `"${w.name ?? 'name not read'}" (${w.workflowId})`;
+      const bots = flows.length ? await readBots({ deps, account: args.locationId, triggers: flows.flatMap((w) => w.triggers ?? []) }) : null;
+      for (const w of flows) {
+        const at = { account: args.locationId, workflowId: w.workflowId }, on = (w.triggers ?? []).filter(isOn);
+        w.off = `${named(w)}: ${aboutBots({ ...at, triggers: w.triggers, bots, wasOpen: w.seen.on !== 0, toStop: true })}${on.length ? ` To close this flow only, without touching a bot: ${triggersOff({ ...at, triggers: on })}.` : ''}`;
+      }
+      const kept = flows.filter((w) => w.status === 'published');
       const cannotBeDraft = kept.length ? { cannotBeDraft: kept.map((w) => ({ workflowId: w.workflowId, name: w.name, status: w.status, triggersOn: w.seen.on, agentIds: botIdsIn(w.triggers) })) } : {};
       const keptSaid = kept.length ? `${kept.length} of ${ids.length} ${kept.length > 1 ? 'are flows of a chat bot' : 'is the flow of a chat bot'} and stay${kept.length > 1 ? '' : 's'} published. ${BOT_FLOW_RULE} ${kept.map((w) => `${named(w)}: ${w.seen.say[0].toLowerCase()}${w.seen.say.slice(1)}`).join('; ')}.` : '';
-      const keptWay = kept.length ? `To stop ${kept.length > 1 ? 'these bots' : 'the bot'}: ${kept.map((w) => w.off).join('. And ')}. Or take the bot off one channel: set_agent_deployment with enabled:false. Do not call unpublish_workflows for such a flow again.` : '';
+      const keptWay = kept.length ? `${kept.map((w) => w.off).join(' ')} A bot that belongs to this flow can also leave one channel only: set_agent_deployment with enabled:false. Do not call unpublish_workflows for such a flow again.` : '';
       const flowsNow = flows.filter((w) => w.status === 'draft');
-      const botFlowNote = flowsNow.length ? { botFlowNote: `${flowsNow.map(named).join(', ')}: this is the flow of a chat bot. It is a draft now, and that does not hold: the next save publishes it, or somebody who opens it in the builder. What holds is the mode of the bot: ${flowsNow.map((w) => w.off).join('. And ')}.` } : {};
+      const botFlowNote = flowsNow.length ? { botFlowNote: `${flowsNow.map(named).join(', ')}: this is the flow of a chat bot. It is a draft now, and that does not hold: the next save publishes it, or somebody who opens it in the builder. What holds is the mode of the bot. ${flowsNow.map((w) => w.off).join(' ')}` } : {};
       const published = before.filter((w) => w.status === 'published' && !w.bot);
       const missing = before.filter((w) => !w.found);
       const unread = before.filter((w) => w.found && !w.known);
@@ -9820,6 +9842,7 @@ export const TOOLS = [
       { method: 'GET', path: '/workflow/{loc}/{wid}' },
       { method: 'GET', path: '/workflow/{loc}/trigger' },
       { method: 'POST', path: '/workflow/{loc}' },
+      ...BOT_READS,
     ],
     handler: async (args, deps) => guard(async () => {
       if (typeof args.newName !== 'string' || args.newName.trim() === '') {
@@ -9842,6 +9865,9 @@ export const TOOLS = [
         creates: { name: args.newName, parentId: args.parentId ?? null, status: 'draft' },
         note: 'Duplicating READS the source; the source workflow is never modified.',
       };
+      // The copy of a bot flow names the bot of the original, and a client can have that one live (engine/bot-flow.mjs).
+      const botFlow = isBotFlow(source, sourceTriggers.triggers);
+      if (botFlow) Object.assign(preview, { creates: { ...preview.creates, status: 'published or draft: HighLevel has no draft for the flow of a chat bot' }, botFlow: `${BOT_FLOW_RULE} The copy names the same bot as the original. That bot stays as it is: the copy needs one of its own before people may enter it.` });
       if (args.confirm !== true) {
         return withFailureData(
           fail(CODES.CONFIRM_REQUIRED, 'Duplicate preview is ready; no write was sent.',
@@ -9866,10 +9892,13 @@ export const TOOLS = [
       }
       const cloneResponse = await getWorkflow(gw, args.locationId, newId);
       const clone = cloneResponse.ok ? cloneResponse.json : null;
+      const bots = botFlow ? await readBots({ deps, account: args.locationId, triggers: sourceTriggers.triggers }) : null;
       const cloneTriggers = await listWorkflowTriggers(gw, args.locationId, newId);
       const cloneTriggerList = cloneTriggers.response.ok ? cloneTriggers.triggers : [];
-      return ok({
+      const copied = botFlow ? builtBotFlow({ account: args.locationId, id: newId, status: clone?.status ?? null, triggers: cloneTriggers.response.ok ? cloneTriggerList : null, bots }) : null;
+      const answer = ok({
         workflowId: newId,
+        ...(copied ? { botFlow: copied } : {}),
         preview,
         workflow: clone ? {
           id: newId, name: clone.name, status: clone.status, version: clone.version,
@@ -9886,6 +9915,7 @@ export const TOOLS = [
         verified: Boolean(clone),
         builderUrl: `https://app.gohighlevel.com/v2/location/${loc}/automation/workflow/${encodeURIComponent(newId)}`,
       });
+      return copied?.wrong ? withFailureData(fail(copied.triggersOn ? CODES.PUBLIC_STATE_CHANGED : CODES.VERIFY_UNCLEAR, copied.wrong, copied.next), { ...answer.data, ...(copied.triggersOn ? {} : { answer: 'unclear' }) }) : answer;
     }, args),
   },
   {

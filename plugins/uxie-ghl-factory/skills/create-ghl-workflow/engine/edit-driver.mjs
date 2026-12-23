@@ -299,7 +299,7 @@ function requestedTriggerFields(patch = {}, body = {}) {
   for (const k of ['type', 'name', 'masterType', 'targetActionId']) if (patch[k] !== undefined) out[k] = body[k];
   if (patch.target !== undefined) out.targetActionId = body.targetActionId;
   if (patch.conditions !== undefined) out.conditions = patch.conditions;
-  else if (patch.filters !== undefined) out.conditions = body.conditions;
+  else if (patch.filters !== undefined || patch.convTriggerBotId !== undefined) out.conditions = body.conditions;
   return out;
 }
 
@@ -347,8 +347,9 @@ export function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workf
           // workflows without re-authoring its rows, and the shape the per-trigger PUT already
           // takes. Ignoring the key would post a trigger with conditions:[] — an R-95 orphan's
           // quieter cousin.
-          const body = { ...built, ...(verbatim !== undefined ? { conditions: verbatim } : {}), status: targetStatus };
-          return { op: op.op, method: 'POST', path: `/workflow/${loc}/trigger`, body, requested: requestedTriggerFields(op.trigger, body) };
+          const body = { ...built, ...(verbatim !== undefined ? { conditions: verbatim } : {}), status: op.trigger.active === false ? 'draft' : targetStatus };
+          // `active: false` in the trigger: it is sent as off, also to a published workflow, and the round trip holds the store to it.
+          return { op: op.op, method: 'POST', path: `/workflow/${loc}/trigger`, body, requested: requestedTriggerFields(op.trigger, body), ...(op.trigger.active === false ? { staysOff: true } : {}) };
         }
       case 'deleteTrigger': {
         const t = resolveTrigger(op, existing);
@@ -437,7 +438,8 @@ export function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workf
         const merged = buildTrigger(
           { type: op.trigger?.type ?? t.type, name: op.trigger?.name ?? t.name, ...(cdrConfig !== undefined ? { config: cdrConfig } : {}),
             masterType: op.trigger?.masterType ?? t.masterType,
-            filters: verbatimConditions !== undefined ? [] : (op.trigger?.filters ?? t.conditions ?? []),
+            // convTriggerBotId alone names another bot: its row takes the place of the stored one, and every other row stays.
+            filters: verbatimConditions !== undefined ? [] : (op.trigger?.filters ?? (op.trigger?.convTriggerBotId ? (t.conditions ?? []).filter((c) => c?.field !== 'botId') : t.conditions) ?? []),
             // NEVER force-activate: a modify that doesn't mention `active` preserves whatever
             // the live trigger already had. There is a standing project rule against enabling
             // anything found off. (`status` above, not this `active` field, is what actually
@@ -493,6 +495,14 @@ export function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workf
       default: throw new Error(`unknown trigger op: ${JSON.stringify(op.op)}`);
     }
   });
+}
+
+/** For the check after an edit of a published workflow (scripts/edit.mjs): must this trigger be on? One that this edit made, or switched on. Not one
+ *  that was off before, or that this edit sent as off: to turn those on was never asked for. */
+export function mustBeOn(trigger, { plan = [], existing = [] }) {
+  const id = trigger.id ?? trigger._id, mine = plan.findLast((r) => !r.noop && (r.triggerId === id || (r.method === 'POST' && r.body?.name === trigger.name && !existing.some((t) => (t.id ?? t._id) === id))));
+  const before = existing.find((t) => (t.id ?? t._id) === id);
+  return mine?.body?.status ? mine.body.status === 'published' : before ? before.active === true : true;
 }
 
 // planTriggerActivation() does not exist — do not re-add a function that sends a per-trigger
@@ -772,6 +782,11 @@ function checkTriggerOpShape(op) {
         + `trigger accepts: ${MODIFY_TRIGGER_PATCH_KEYS.join(', ')}. A trigger-type-specific setting such as `
         + 'customTriggerType lives in a CONDITION ROW: send it through trigger.conditions (stored shape) or trigger.filters.');
     }
+    // These rows go out as they are, so a bot that only convTriggerBotId names would be lost without a word.
+    if (patch.convTriggerBotId !== undefined && Array.isArray(patch.conditions) && !patch.conditions.some((c) => c?.field === 'botId')) {
+      throw new Error('modifyTrigger: trigger.conditions is sent as it is and holds no botId row, so convTriggerBotId would be lost. Pass convTriggerBotId without conditions: '
+        + 'it changes the botId row and keeps every other one. Or put the row into conditions.');
+    }
     if (patch.filters !== undefined && patch.conditions !== undefined) {
       throw new Error("modifyTrigger: pass either trigger.filters (author shape, expanded like a create) or "
         + 'trigger.conditions (stored shape, sent verbatim) — not both; they are two spellings of the same rows.');
@@ -782,7 +797,7 @@ function checkTriggerOpShape(op) {
     if (!t || typeof t !== 'object' || Array.isArray(t))
       throw new Error("addTrigger needs a 'trigger' object: { type, name, filters | conditions, … }");
     if (t.status !== undefined)
-      throw new Error("addTrigger: trigger.status is not authored — a new trigger's status follows the target workflow's own status.");
+      throw new Error("addTrigger: trigger.status is not authored — a new trigger's status follows the target workflow's own status. To add it as off, pass trigger.active:false.");
     if (t.filters !== undefined && t.conditions !== undefined)
       throw new Error('addTrigger: pass either trigger.filters (author shape) or trigger.conditions (stored shape, verbatim) — not both.');
   }

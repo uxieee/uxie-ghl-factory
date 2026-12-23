@@ -10,7 +10,7 @@
 //
 // The guard (core/public-guard.mjs) passes `readBack` and `waits` (core/read-back.mjs), and `send`, which sends one request and says nothing about it: a separate
 // read decides. Every write goes out once. Nothing here deletes a row, and no row that existed before the call is touched.
-import { BOT_FLOW_RULE, botOff, seenTriggers, triggerRows } from '../../skills/create-ghl-workflow/engine/bot-flow.mjs';
+import { BOT_FLOW_RULE, aboutBots, isOn, seenTriggers, triggerRows, triggersOff } from '../../skills/create-ghl-workflow/engine/bot-flow.mjs';
 import { fail, CODES } from './errors.mjs';
 import { isCloneOf, isCopyPath, normPath, readLookups } from './funnel-ops.mjs';
 
@@ -126,23 +126,29 @@ export async function keepWorkflowState({ gw, account, id, before, after, asked,
 }
 
 /**
- * After a write to the flow of a chat bot that was a draft and is published now. HighLevel does that with every save, and it has no draft for
- * such a flow (bot-flow.mjs), so nothing is put back, whoever did it. What counts: can somebody enter it now? `triggers`: as a read after the
- * last write shows them, or null.
+ * After a save of the flow of a chat bot that is published now. HighLevel publishes such a flow with every save and has no draft for it
+ * (bot-flow.mjs), so nothing is put back, whoever did it. What counts: which trigger is on that was off before, and did this call ask for it?
+ * `triggers`, `old`: as the reads after the last write and before the first one show them, or null. `asked`: the ids of the triggers that this
+ * call itself switched on. `bots()`: reads what the bots do now; asked only when there is something to tell.
  */
-export function tellBotFlow({ account, id, before, after, triggers, uid, saved = true }) {
-  const { on, say } = seenTriggers(triggers); const off = botOff({ account, workflowId: id, triggers });
-  const is = `this is the flow of a chat bot, and it is published now: it was a ${before.status}. ${say}.`; const starts = `${is[0].toUpperCase()}${is.slice(1)}`;
-  const publicState = { changed: `${before.status}→${after.status}`, savedBy: savedBy(after.updatedBy, uid), restored: false, triggersOn: on };
-  if (on) return { publicState, say: '', failure: fail(CODES.PUBLIC_STATE_CHANGED, saved ? `The edit is saved, but ${is}` : starts, `Do this now: ${off}. ${BOT_FLOW_RULE}${saved ? ' Do not send the edit again.' : ''}`) };
-  if (on === null) return { publicState: { ...publicState, answer: 'unclear' }, failure: null, say: `${starts} ${BOT_FLOW_RULE} Look: ${call('export_workflow', { locationId: account, workflowId: id })}. If a trigger is on: ${off}.` };
-  return { publicState: { ...publicState, note: `${starts} ${BOT_FLOW_RULE} To keep the bot quiet: ${off}.` }, failure: null, say: '' };
+export async function tellBotFlow({ account, id, before, after, triggers, old, asked = [], bots, uid, saved = true }) {
+  const wasDraft = before.status !== 'published', { on, say } = seenTriggers(triggers), was = (t) => old?.find((x) => (x.id ?? x._id) === (t.id ?? t._id));
+  const news = (triggers ?? []).filter((t) => isOn(t) && (wasDraft || (!asked.includes(t.id ?? t._id) && !isOn(was(t))))), unknown = on === null || (!wasDraft && !old && news.length > 0);
+  if (!wasDraft && !unknown && !news.length) return { publicState: null };
+  const about = aboutBots({ account, workflowId: id, triggers: triggers ?? old, bots: await bots(), wasOpen: !wasDraft && (!old || old.some(isOn)) });
+  const names = news.map((t) => `"${t.name ?? t.type}" (${t.id ?? t._id})`).join(', '), many = news.length > 1;
+  const is = wasDraft ? `this is the flow of a chat bot, and it is published now: it was a ${before.status}. ${say}.` : `this is the flow of a chat bot, and ${many ? 'triggers of it are' : 'a trigger of it is'} on now: ${names}. Before this call ${many ? 'they were' : 'it was'} off, or not there, and this call did not ask for it.`;
+  const starts = `${is[0].toUpperCase()}${is.slice(1)}`, look = `Look: ${call('export_workflow', { locationId: account, workflowId: id })}.`;
+  const publicState = { changed: wasDraft ? `${before.status}→${after.status}` : unknown ? 'not known' : 'trigger off→on', savedBy: savedBy(after.updatedBy, uid), restored: false, triggersOn: on };
+  if (unknown) return { publicState: { ...publicState, answer: 'unclear' }, failure: null, say: `${wasDraft ? starts : `This is the flow of a chat bot, and it is not known if a trigger of it came on with this save.`} ${look} ${about}` };
+  if (news.length) return { publicState, say: '', failure: fail(CODES.PUBLIC_STATE_CHANGED, saved ? `The edit is saved, but ${is}` : starts, `Do this now, it switches off what came on: ${triggersOff({ account, workflowId: id, triggers: news })}. ${about}${saved ? ' Do not send the edit again.' : ''}`) };
+  return { publicState: { ...publicState, note: `${starts} ${BOT_FLOW_RULE} ${about}` }, failure: null, say: '' };
 }
 
 /** After a write to a workflow, when no read shows its status: what is not known, how to see it, and the call that sets it back. */
 export function unknownState({ account, id, before, why, bot = null }) {
   const was = before.status === 'published' ? 'published' : `a ${before.status}`;
-  if (bot && before.status !== 'published') return { publicState: { answer: 'unclear', before: before.status }, say: `It is not known if the flow is still ${was} (${why}). HighLevel publishes the flow of a chat bot when it saves it. To keep the bot quiet: ${botOff({ account, workflowId: id, triggers: bot.triggers })}.` };
+  if (bot) return { publicState: { answer: 'unclear', before: before.status }, say: `It is not known if the flow is still ${was} (${why}). HighLevel publishes the flow of a chat bot when it saves it. Look: ${call('export_workflow', { locationId: account, workflowId: id })}. ${aboutBots({ account, workflowId: id, triggers: bot.triggers, bots: bot.bots, wasOpen: before.status === 'published' })}` };
   const back = before.status === 'published' ? `Is it off? Ask the user, then: ${call('publish_workflow', { locationId: account, workflowId: id, confirm: true })}.`
     : `Is it published? HighLevel can do that while it saves. Then: ${call('unpublish_workflows', { locationId: account, workflowIds: [id], confirm: true })}.`;
   return { publicState: { answer: 'unclear', before: before.status }, say: `It is not known if the workflow is still ${was} (${why}). Read ${call('export_workflow', { locationId: account, workflowId: id })}. ${back}` };

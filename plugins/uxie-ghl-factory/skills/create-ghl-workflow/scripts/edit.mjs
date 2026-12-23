@@ -109,7 +109,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { editCommitBody } from '../engine/edit.mjs';
-import { applyOps, mergeSettingsOps, opsUseMarketplace, partitionOps, planTriggerOps, externalRefsOf,
+import { applyOps, mergeSettingsOps, mustBeOn, opsUseMarketplace, partitionOps, planTriggerOps, externalRefsOf,
   opsNeedResolution, resolveOps, expandInsertSteps } from '../engine/edit-driver.mjs';
 import { buildResolvers } from '../engine/resolve.mjs';
 import { accountLists } from '../engine/account-lists.mjs';
@@ -260,11 +260,12 @@ const body = editCommitBody(fresh, templates, diff, UID, { assumeAssociated, all
   checkWorkflowRules({ templates, triggers: trig, settings: { senderAddress: body.senderAddress ?? fresh.senderAddress },
     publishing: fresh.status === 'published', status: fresh.status, creationSource: fresh.creationSource },
     ctx.catalog?.workflowRules, { skipWorkflowRules: process.argv.includes('--skip-workflow-rules'), warn: ctx.warn }); }
+const triggersBefore = triggerOps.length ? await listTriggers() : [];
 const plan = triggerOps.length
   // workflowStatus is the TARGET WORKFLOW's own status — addTrigger/duplicateTrigger need it
   // to decide what `status` a freshly-created trigger carries (measured 2026-08-28: `status`
   // follows the target workflow, not a hardcoded default — see edit-driver.mjs).
-  ? planTriggerOps(triggerOps, { ctx, wid: WID, uid: UID, existing: await listTriggers(), workflowStatus: fresh.status })
+  ? planTriggerOps(triggerOps, { ctx, wid: WID, uid: UID, existing: triggersBefore, workflowStatus: fresh.status })
   : [];
 
 // Tag pre-creation — the edit-path analog of what orchestrate() does before a build.
@@ -364,7 +365,9 @@ if (plan.length && !triggerFailed) {
     console.log('  The trigger is saved but will not fire until you publish (publish is opt-in).');
   } else {
     let live = await listTriggers();
-    let inactiveRecords = live.filter((t) => !t.active);
+    // Only what this edit made or switched on: a trigger that was off before, or that it sent as off, stays off.
+    const wrong = (t) => !t.active && mustBeOn(t, { plan, existing: triggersBefore });
+    let inactiveRecords = live.filter(wrong);
     if (inactiveRecords.length) {
       for (const t of inactiveRecords) {
         const tid = t.id ?? t._id;
@@ -377,7 +380,7 @@ if (plan.length && !triggerFailed) {
       // NEVER TRUST THE 200 — a bogus/ignored `status` is silently accepted (measured
       // 2026-08-28). Re-list and let the read-back decide, exactly like every other write here.
       live = await listTriggers();
-      inactiveRecords = live.filter((t) => !t.active);
+      inactiveRecords = live.filter(wrong);
     }
     const inactive = inactiveRecords.map((t) => t.name ?? t.id);
     console.log('triggers active:', live.filter((t) => t.active).length, '/', live.length,

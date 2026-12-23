@@ -13,6 +13,7 @@
 import { ok } from './errors.mjs';
 import { readFunnel } from './funnel-ops.mjs';
 import { route } from './honest-writes.mjs';
+import { readBots } from './bots-of-flow.mjs';
 import { isBotFlow, triggerRows } from '../../skills/create-ghl-workflow/engine/bot-flow.mjs';
 import { funnelState, hideNewPages, keepWorkflowState, newPageNote, newPageOf, readTriggers, readWorkflow, rowsIn, savedBy, stateIn, tellBotFlow, unknownState } from './public-state.mjs';
 import { isUncertainWrite, readBack, readBackWaits, readCall, sameValue } from './read-back.mjs';
@@ -101,16 +102,22 @@ async function workflowAfter({ args: { locationId: account, workflowId }, deps, 
   if (!stateIn(now)) {
     const { delays, sleep } = waits();
     const read = await readBack({ delays: delays.slice(0, 2), sleep, read: () => readWorkflow(gw, account, id), saved: () => true });
-    if (read.answer !== 'saved') return withState(answer, unknownState({ account, id, before, why: read.why, bot: isBotFlow(was, oldTriggers) ? { triggers: oldTriggers } : null }));
+    if (read.answer !== 'saved') return withState(answer, unknownState({ account, id, before, why: read.why, bot: isBotFlow(was, oldTriggers) ? { triggers: oldTriggers, bots: await readBots({ deps, account, triggers: oldTriggers }) } : null }));
     now = read.value;
   }
   const after = stateIn(now);
-  if (before.status !== 'published' && after.status === 'published') {
+  if (after.status === 'published') {
     // The flow of a chat bot goes on with every save, and it cannot go back: its triggers decide. They are read after the last write.
     const { delays, sleep } = waits();
     const read = async () => (await readBack({ delays: delays.slice(0, 2), sleep, read: () => readTriggers(gw, account, id), saved: () => true })).value ?? null;
-    const seen = triggerRows(log.now(isList));
-    if (isBotFlow(now) || isBotFlow({}, seen ?? oldTriggers ?? await read())) return withState(answer, { ...tellBotFlow({ account, id, before, after, triggers: seen ?? await read(), uid: gw.uid, saved: answer.ok === true }), status: after.status });
+    const seen = triggerRows(log.now(isList)), opened = before.status !== 'published';
+    if (isBotFlow(now) || isBotFlow({}, seen ?? oldTriggers ?? (opened ? await read() : null))) {
+      const triggers = seen ?? await read();
+      // The triggers that this call itself switched on: a new one that it sent as "published", or an old one.
+      const asked = log.writes.filter((w) => w.stored && w.body?.status === 'published' && w.path.split('?')[0].includes('/trigger')).map((w) => w.json?.id ?? w.json?._id ?? decodeURIComponent(/\/trigger\/([^/?]+)/.exec(w.path)?.[1] ?? ''));
+      const told = await tellBotFlow({ account, id, before, after, triggers, old: oldTriggers, asked, bots: () => readBots({ deps, account, triggers: triggers ?? oldTriggers }), uid: gw.uid, saved: answer.ok === true });
+      return withState(answer, { ...told, status: after.status });
+    }
   }
   const { publicState, failure, state } = await keepWorkflowState({ gw, account, id, before, after, saved: answer.ok === true, uid: gw.uid, readBack, waits, send: sendWith(gw),
     doubt: after.status === before.status ? null : doubtAbout({ id, account, log, answer, was, now, uid: gw.uid }) });

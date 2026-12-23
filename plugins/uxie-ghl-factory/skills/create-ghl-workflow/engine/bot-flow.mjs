@@ -21,13 +21,35 @@ export const botIdsIn = (triggers) => [...new Set((triggers ?? []).flatMap((t) =
   .filter((c) => c?.field === 'botId' && typeof c.value === 'string' && c.value).map((c) => c.value))];
 
 const call = (tool, args) => `${tool} ${JSON.stringify(args)}`;
-/** In words, to stand after a colon: how to switch the bot of this flow off. `triggers`: its triggers, or null when nobody has read them. */
-export function botOff({ account, workflowId, triggers }) {
-  const [first, ...others] = botIdsIn(triggers);
-  const off = (agentId) => call('update_convai_agent', { locationId: account, agentId, spec: { mode: 'off' }, confirm: true });
-  if (first) return `${off(first)}${others.length ? `, and the same for agentId ${others.join(', ')}` : ''}`;
-  const find = `the agent whose objectiveBuilderWorkflowId is "${workflowId}" in ${call('get_ai_configuration_bundle', { locationId: account })}`;
-  return triggers ? `make the bot with mode "off", because no trigger names one yet. If there is one already, it is ${find}: ${off('<its id>')}` : `switch off ${find}: ${off('<its id>')}`;
+const change = ({ account, workflowId, triggers, trigger }) => call('edit_workflow', { locationId: account, workflowId, ops: triggers.map((t) => ({ op: 'modifyTrigger', ...(t?.id ?? t?._id ? { triggerId: t.id ?? t._id } : { name: t?.name }), trigger })), allowFlowTriggerEdit: true, confirm: true });
+/** The call that switches these triggers off. It touches this flow only, and no bot. */
+export const triggersOff = ({ account, workflowId, triggers }) => change({ account, workflowId, triggers, trigger: { active: false } });
+
+/**
+ * In whole sentences: what the bot of this flow does now, and what may be done to it. A copy of a flow names the bot of the original, and a
+ * client can have that one live. So nobody is told to switch a bot off that people write to: only a bot that belongs to this flow alone and
+ * that nobody could reach before.
+ * `triggers`: the triggers of the flow, or null when no read showed them.
+ * `bots`: what core/bots-of-flow.mjs has read: {id: {name, mode, flow}}, {id: {missing: true}}, or null when nobody could read it.
+ * `wasOpen`: people could enter this flow before this call. `toStop`: the user asked to stop this flow.
+ */
+export function aboutBots({ account, workflowId, triggers, bots = null, wasOpen = false, toStop = false }) {
+  const own = `a bot with mode "off" and objectiveBuilderWorkflowId "${workflowId}"`;
+  const ids = botIdsIn(triggers);
+  if (!ids.length) return triggers ? `No trigger names a bot, so no bot brings people into this flow yet. Make ${own}, and keep it off until it may answer.` : 'It is not known which bot the triggers name.';
+  return ids.map((id) => {
+    const bot = bots?.[id], named = `"${bot?.name ?? 'no name'}" (${id})`, entries = triggers.filter((t) => botIdsIn([t]).includes(id));
+    const another = `make ${own}, then name it in the trigger: ${change({ account, workflowId, triggers: entries, trigger: { convTriggerBotId: '<the id of the new bot>' } })}`;
+    if (!bot) return `The trigger names the bot ${id}, and nobody could read if people write to it now. Look first: ${call('get_ai_configuration_bundle', { locationId: account, agentId: id })}. A bot that is live stays as it is, and this flow gets a bot of its own.`;
+    if (bot.missing) return `The trigger names the bot ${id}, and this account has no such bot, so nobody enters through it. To repair it, ${another}.`;
+    if (bot.mode === 'off') return `Its bot ${named} is off. Keep it off until it may answer.`;
+    const off = call('update_convai_agent', { locationId: account, agentId: id, spec: { mode: 'off' }, confirm: true });
+    if (bot.flow === workflowId && !wasOpen) return `Its bot ${named} is on (mode ${bot.mode}). If it must not answer yet, this stops it: ${off}.`;
+    const live = `The bot ${named} is LIVE (mode ${bot.mode})`;
+    if (bot.flow === workflowId && toStop) return `${live} with this flow: people write to it, and nobody would get an answer any more. Ask the user. After a yes, this stops it for everybody: ${off}.`;
+    return bot.flow === workflowId ? `${live} with this flow: people write to it. Leave it as it is, and ask the user before anything else.`
+      : `${live}, and it works ${bot.flow ? `with the flow ${bot.flow}` : 'without this flow'}: people write to it. Leave it as it is. This flow needs a bot of its own before people may enter it: ${another}.`;
+  }).join(' ');
 }
 
 /** What a list of triggers says: how many are on, and the sentence about it. `triggers` null: no read showed them. */
@@ -41,26 +63,29 @@ export function seenTriggers(triggers) {
 }
 
 /** For the preview of a save of such a flow that is a draft now; null for every other workflow. */
-export function botFlowSave({ account, flow, triggers }) {
+export function botFlowSave({ flow, triggers }) {
   if (!isBotFlow(flow, triggers) || flow.status === 'published') return null;
-  const { on, say } = seenTriggers(triggers);
-  return `This is the flow of a chat bot. This save publishes it, because HighLevel has no draft for it. ${say}.${on === 0 ? '' : ` To keep the bot quiet, first: ${botOff({ account, workflowId: flow.id ?? flow._id, triggers })}.`}`;
+  const { say } = seenTriggers(triggers);
+  return `This is the flow of a chat bot. This save publishes it, because HighLevel has no draft for it. ${say}.`;
 }
 
 /** The preview of a build. Nobody has seen yet that a trigger which is sent as "off" stays off on a published flow, so it is no promise. */
 export const BOT_FLOW_PREVIEW = `${BOT_FLOW_RULE} build_workflow sends the triggers as off. After its last write it reads them and says what it sees: that is a read, not a promise. `
-  + 'So keep the bot in mode "off" until it may answer. HighLevel does not delete such a flow while its bot exists.';
+  + 'So make its bot with mode "off", and keep it off until it may answer. HighLevel does not delete such a flow while its bot exists.';
 
 const publishedAs = { published: 'This is the flow of a chat bot, so HighLevel published it.', draft: 'This is the flow of a chat bot. It reads "draft" now, and the next save publishes it.' };
 /**
- * A flow that was built, as the reads after the last write show it. `status`: null when no read showed it.
+ * A flow that was built, as the reads after the last write show it. `status`: null when no read showed it. `bots`: see aboutBots().
  * Returns {status, triggersOn, note}. With a trigger that is on (triggersOn 1 or more), or when that is not known (null), also
  * `wrong`, what is the matter, and `next`, what to do.
  */
-export function builtBotFlow({ account, id, status, triggers }) {
-  const { on, say } = seenTriggers(triggers); const off = botOff({ account, workflowId: id, triggers });
+export function builtBotFlow({ account, id, status, triggers, bots }) {
+  const { on, say } = seenTriggers(triggers); const about = aboutBots({ account, workflowId: id, triggers, bots });
   const is = publishedAs[status] ?? 'This is the flow of a chat bot, and HighLevel publishes such a flow.';
-  if (on === 0) return { status, triggersOn: 0, note: `${is} ${say}. It starts when you call publish_workflow, or when somebody opens it in the builder. To keep the bot quiet: ${off}.` };
-  return { status, triggersOn: on, note: BOT_FLOW_RULE, wrong: `${is} ${say}.`,
-    next: `${on ? 'Do this now' : `Look first: ${call('export_workflow', { locationId: account, workflowId: id })}. If a trigger is on`}: ${off}. ${NO_SECOND_BUILD} Go on with edit_workflow.` };
+  if (on === 0) return { status, triggersOn: 0, note: `${is} ${say}. It starts when you call publish_workflow, or when somebody opens it in the builder. ${about}` };
+  const off = on ? `Do this now, it switches off what is on: ${triggersOff({ account, workflowId: id, triggers: triggers.filter(isOn) })}.` : `Look first: ${call('export_workflow', { locationId: account, workflowId: id })}.`;
+  return { status, triggersOn: on, note: BOT_FLOW_RULE, wrong: `${is} ${say}.`, next: `${off} ${about} ${NO_SECOND_BUILD} Go on with edit_workflow.` };
 }
+
+/** What a build says when HighLevel refused a trigger of such a flow. A new trigger on a published workflow is on at once, unless it is sent as off. */
+export const ADD_IT_OFF = 'Add it with edit_workflow (addTrigger) and "active": false in the trigger: this flow is published, so a new trigger would be on at once.';

@@ -1,6 +1,7 @@
 // The flow of a chat bot (workflowType "agent"): HighLevel publishes it with the first save and gives it no draft (its own screen says so,
 // and live 2026-12-23 change-status answered 200 two times while every read said "published"). So no tool may promise a draft here, and
-// none may send somebody to unpublish_workflows. What counts is: is one of its triggers on. And what stops it is the mode of its bot.
+// none may send somebody to unpublish_workflows. What counts is: is one of its triggers on. And what stops it is the mode of its bot. But a
+// copy of a flow names the bot of the original, which can be live for a client: such a bot stays as it is, and no answer says to switch it off.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TOOLS } from './helpers/tools.mjs';
@@ -10,11 +11,16 @@ const tool = (name) => TOOLS.find((t) => t.name === name);
 const text = (r) => JSON.stringify(r).slice(0, 1200);
 const BOT = 'b'.repeat(20);
 const OFF_CALL = `update_convai_agent {"locationId":"LOC","agentId":"${BOT}","spec":{"mode":"off"},"confirm":true}`;
-const DEAD_END = /unpublish|by hand|change-status/i;
+const DEAD_END = /unpublish|by hand|change-status/i, ANY_OFF = /update_convai_agent/;
+/** The bots of the account, as the list and the records show them. `bot`: {mode, flow}, null for an account without it, or 'unread'. */
+const OURS = { mode: 'auto-pilot', flow: 'WID' }, LIVE = { mode: 'auto-pilot', flow: 'THE-ORIGINAL' };
+const withBot = (deps, bot) => { const makeGw = deps.makeGw, asked = []; deps.makeGw = (o) => { const gw = makeGw(o); return o?.rail !== 'ai' ? gw : { ...gw, call: async (method, path) => { asked.push(path); const j = (json, status = 200) => ({ ok: status < 300, status, json });
+  if (bot === 'unread') return j({}, 503); if (path.startsWith('/ai-employees/employees/search?')) return j({ employees: bot ? [{ id: BOT, name: 'Anna', mode: bot.mode }] : [], totalCount: bot ? 1 : 0 });
+  return path === `/ai-employees/employees/${BOT}` && bot ? j({ id: BOT, name: 'Anna', mode: bot.mode, objectiveBuilderWorkflowId: bot.flow }) : j({}, 404); } }; }; return asked; };
 
 // ── build_workflow ──
 /** An account whose HighLevel publishes such a flow on auto-save and keeps it published. `wakes`: the triggers come back on. */
-function account({ wakes = false, lax = false, unread = null, trigger = null } = {}) {
+function account({ wakes = false, lax = false, unread = null, trigger = null, bot = { mode: 'off', flow: null } } = {}) {
   const db = { status: 'draft', type: undefined, templates: [], triggers: [], calls: [] };
   const j = (json, status = 200) => ({ status, ok: status < 300, json });
   const gw = { loc: 'LOC', uid: 'USER', call: async (method, path, body) => {
@@ -30,7 +36,8 @@ function account({ wakes = false, lax = false, unread = null, trigger = null } =
     if (method === 'GET') return j({ pipelines: [], calendars: [], users: [], forms: [], customFields: [], customValues: [], tags: [], employees: [], agents: [] });
     return j({ message: `no answer for ${method} ${path}` }, 404);
   } };
-  return { db, deps: { state: { tokenFile: '/fixture/token.txt' }, rereadOptions: fast, sleep: async () => {}, makeGw: () => gw } };
+  const deps = { state: { tokenFile: '/fixture/token.txt' }, rereadOptions: fast, sleep: async () => {}, makeGw: () => gw }; withBot(deps, bot);
+  return { db, deps };
 }
 const spec = (bot = BOT) => ({ name: 'Bot flow', workflowType: 'agent', triggers: [{ ref: 'in', type: 'conv_ai_trigger', name: 'Chat Initiated', filters: [], ...(bot ? { convTriggerBotId: bot } : {}) }],
   graph: [{ ref: 'm', kind: 'action', type: 'conversationai_custom_message', name: 'Hello', attributes: { message: 'Hello', waitForReply: false } }] });
@@ -41,7 +48,7 @@ test('build_workflow: the flow of a bot is published and its trigger is off: suc
   assert.equal(r.ok, true, text(r)); assert.deepEqual([r.data.botFlow.status, r.data.botFlow.triggersOn], ['published', 0]);
   assert.equal(a.db.calls.some((c) => c.path.endsWith('/change-status')), false, 'HighLevel has no draft for it, so none is asked for');
   assert.match(r.data.botFlow.note, /flow of a chat bot, so HighLevel published it\. Its trigger is off, so nobody enters it\. It starts when you call publish_workflow, or when somebody opens it in the builder\./);
-  assert.ok(r.data.botFlow.note.includes(OFF_CALL), r.data.botFlow.note); assert.equal(r.data.publicationNote, r.data.botFlow.note); assert.doesNotMatch(text(r.data.botFlow), DEAD_END);
+  assert.match(r.data.botFlow.note, /Its bot "Anna" \(b+\) is off\. Keep it off until it may answer\./); assert.equal(r.data.publicationNote, r.data.botFlow.note); assert.doesNotMatch(text(r.data.botFlow), DEAD_END);
   const at = (test) => a.db.calls.findLastIndex(test);
   assert.ok(at((c) => c.method === 'GET' && c.path.includes('/trigger?')) > at((c) => c.method !== 'GET'), 'the triggers are read after the last write');
 });
@@ -50,11 +57,17 @@ test('build_workflow: a flow without a bot yet says to make the bot with mode "o
   const r = await build(account(), { spec: spec(null) }); assert.equal(r.ok, true, text(r)); assert.match(r.data.botFlow.note, /mode "off"/); assert.doesNotMatch(r.data.botFlow.note, /"agentId":"b/);
 });
 
-test('build_workflow: a trigger that reads as on is a failure that names it, with the call that stops the bot, and no word that leads nowhere', async () => {
+test('build_workflow: a trigger that reads as on is a failure that names it, with the call that switches it off, and no word that leads nowhere', async () => {
   const a = account({ wakes: true }); const r = await build(a);
   assert.equal(r.code, 'PUBLIC_STATE_CHANGED', text(r)); assert.match(r.detail, /"Chat Initiated" \(tr-1\) is on/); assert.equal(r.data.botFlow.triggersOn, 1); assert.equal(r.data.wid, 'WID_1');
-  assert.ok(r.remediation.includes(OFF_CALL), r.remediation); assert.match(r.remediation, /Do not build it again: HighLevel does not delete such a flow/);
+  assert.match(r.remediation, /^Do this now, it switches off what is on: edit_workflow \{"locationId":"LOC","workflowId":"WID_1","ops":\[\{"op":"modifyTrigger","triggerId":"tr-1","trigger":\{"active":false\}\}\],"allowFlowTriggerEdit":true,"confirm":true\}/); assert.match(r.remediation, /Do not build it again: HighLevel does not delete such a flow/);
   assert.doesNotMatch(`${r.detail} ${r.remediation}`, DEAD_END); assert.doesNotMatch(`${r.detail} ${r.remediation}`, /Clean up|Unresolved dependencies|draft/);
+});
+
+test('build_workflow: a flow that names a bot which is live with another flow says so, and never that this bot is to be switched off', async () => {
+  for (const wakes of [false, true]) { const r = await build(account({ wakes, bot: LIVE })), said = wakes ? r.remediation : r.data.botFlow.note; assert.equal(r.ok, !wakes, text(r));
+    assert.match(said, /"Anna" \(b+\) is LIVE \(mode auto-pilot\), and it works with the flow THE-ORIGINAL: people write to it\. Leave it as it is\./); assert.match(said, /needs a bot of its own before people may enter it/); assert.doesNotMatch(text(r), ANY_OFF); }
+  const dark = await build(account({ bot: 'unread' })); assert.equal(dark.ok, true, text(dark)); assert.match(dark.data.botFlow.note, /nobody could read if people write to it now/); assert.doesNotMatch(text(dark), ANY_OFF);
 });
 
 test('build_workflow: triggers that no read shows, and a flow that no read shows, are not known, never a success', async () => {
@@ -80,7 +93,7 @@ test('build_workflow: the preview says before anything is sent that it is publis
 });
 
 test('build_workflow: a refused trigger, and a build that stops after the save, never call the flow a draft that can be deleted or built again', async () => {
-  const refused = await build(account({ trigger: { message: 'no' } })); assert.equal(refused.ok, false); assert.doesNotMatch(`${refused.detail} ${refused.remediation}`, /as a draft|delete the draft/, text(refused)); assert.match(refused.remediation, /Do not build it again/);
+  const refused = await build(account({ trigger: { message: 'no' } })); assert.equal(refused.ok, false); assert.doesNotMatch(`${refused.detail} ${refused.remediation}`, /as a draft|delete the draft/, text(refused)); assert.match(refused.remediation, /Do not build it again/); assert.match(refused.remediation, /addTrigger\) and "active": false in the trigger: this flow is published, so a new trigger would be on at once/);
   const broken = account(); const inner = broken.deps.makeGw(); const ask = inner.call;
   inner.call = async (m, p, b) => { if (m === 'GET' && p.startsWith('/workflow/LOC/WID_1?')) throw new Error('socket hang up'); return ask(m, p, b); };
   const r = await build({ deps: { ...broken.deps, makeGw: () => inner } }); assert.equal(r.ok, false); assert.match(r.remediation, /Do not build it again/, text(r)); assert.doesNotMatch(r.remediation, /Clean up|before retrying/);
@@ -88,7 +101,7 @@ test('build_workflow: a refused trigger, and a build that stops after the save, 
 
 // ── edit, repair, restore: the check of what is public (core/public-guard.mjs) ──
 const ENTRY = (status, more = {}) => ({ id: 'T1', type: 'conv_ai_trigger', name: 'Chat Initiated', status, active: status === 'published', conditions: [{ operator: '==', field: 'botId', value: BOT }], ...more });
-const flow = (o = {}) => { const a = workflows({ turns: 'published', stuck: true, triggers: [ENTRY(o.on ? 'published' : 'draft')], ...o }); a.db.doc.workflowType = 'agent'; return a; };
+const flow = ({ bot = OURS, ...o } = {}) => { const a = workflows({ turns: 'published', stuck: true, triggers: [ENTRY(o.on ? 'published' : 'draft')], ...o }); a.db.doc.workflowType = 'agent'; a.asked = withBot(a.deps, bot); return a; };
 const TAIL = { op: 'deleteStep', stepId: 's2' };
 const edit = (a, ops = [TAIL], more = {}) => tool('edit_workflow').handler({ locationId: 'LOC', workflowId: 'WID', ops, confirm: true, ...more }, a.deps);
 const repair = (a) => { const T = structuredClone(a.doc().workflowData.templates); T[0].attributes.tags = ['b']; return tool('repair_workflow').handler({ locationId: 'LOC', workflowId: 'WID', templates: T, confirm: true }, a.deps); };
@@ -97,12 +110,20 @@ for (const [name, act] of [['edit_workflow', edit], ['repair_workflow', repair]]
   test(`${name}: a bot flow that becomes published with its trigger off is one note, no failure and no write back`, async () => {
     const a = flow(); const r = await act(a);
     assert.equal(r.ok, true, text(r)); assert.equal(a.statusWrites().length, 0); assert.equal(r.data.publicState.changed, 'draft→published'); assert.equal(r.data.publicState.triggersOn, 0);
-    assert.match(r.data.publicState.note, /it has no draft/); assert.match(r.data.publicState.note, /trigger is off/); assert.doesNotMatch(text(r.data.publicState), DEAD_END); assert.equal(r.data.status, 'published');
+    assert.match(r.data.publicState.note, /it has no draft/); assert.match(r.data.publicState.note, /trigger is off/); assert.doesNotMatch(text(r.data.publicState), DEAD_END); assert.equal(r.data.status, 'published'); assert.ok(r.data.publicState.note.includes(OFF_CALL), r.data.publicState.note);
   });
   test(`${name}: a bot flow that becomes published with a trigger on is PUBLIC_STATE_CHANGED, with the call that stops the bot`, async () => {
     const a = flow({ on: true }); const r = await act(a);
     assert.equal(r.code, 'PUBLIC_STATE_CHANGED', text(r)); assert.equal(a.statusWrites().length, 0); assert.match(r.detail, /"Chat Initiated" \(T1\) is on/); assert.ok(r.remediation.includes(OFF_CALL), r.remediation);
     assert.doesNotMatch(`${r.detail} ${r.remediation}`, DEAD_END); assert.match(r.remediation, /Do not send the edit again/);
+  });
+  test(`${name}: a bot flow that is published already, and one of its triggers comes on while this call saves: told first, with a call that switches it off again`, async () => {
+    const wakes = (o) => { const a = flow({ status: 'published', ...o }), inner = a.gw.call; a.gw.call = async (...q) => { const r = await inner(...q); if (q[0] === 'PUT' && q[1] === '/workflow/LOC/WID') a.db.triggers[0] = ENTRY('published'); return r; }; return a; };
+    const a = wakes(), r = await act(a); assert.equal(r.code, 'PUBLIC_STATE_CHANGED', text(r)); assert.match(r.detail, /^The edit is saved, but this is the flow of a chat bot, and a trigger of it is on now: "Chat Initiated" \(T1\)\. Before this call it was off, or not there, and this call did not ask for it\./);
+    assert.match(r.remediation, /^Do this now, it switches off what came on: edit_workflow .*"triggerId":"T1","trigger":\{"active":false\}/); assert.ok(r.remediation.includes(OFF_CALL), 'the bot belongs to this flow, and nobody could reach it before'); assert.match(r.remediation, /Do not send the edit again/); assert.equal(r.data.publicState.changed, 'trigger off→on');
+    const live = await act(wakes({ bot: LIVE })); assert.equal(live.code, 'PUBLIC_STATE_CHANGED'); assert.doesNotMatch(text(live), ANY_OFF); assert.match(live.remediation, /is LIVE/);
+    const open = wakes({ triggers: [ENTRY('draft'), ENTRY('published', { id: 'T2', name: 'Second' })] }), o = await act(open); assert.equal(o.code, 'PUBLIC_STATE_CHANGED', text(o)); assert.doesNotMatch(text(o), ANY_OFF, 'people could enter through the second trigger before: the bot is live'); assert.match(o.remediation, /ask the user/); assert.doesNotMatch(o.detail, /Second/);
+    const dark = wakes({ fault: (q) => (q.written && q.method === 'GET' && q.path.startsWith('/workflow/LOC/trigger?') ? { status: 503 } : undefined) }), d = await act(dark); assert.equal(d.ok, true, text(d)); assert.equal(d.data.publicState.answer, 'unclear'); assert.match(d.data.publicState.note, /not known if a trigger of it came on with this save/);
   });
   test(`${name}: when the triggers cannot be read after it, the answer says that it is not known`, async () => {
     const a = flow({ fault: (q) => (q.written && q.method === 'GET' && q.path.startsWith('/workflow/LOC/trigger?') ? { status: 503 } : undefined) }); const r = await act(a);
@@ -115,17 +136,29 @@ test('edit_workflow: a flow whose type is not in the document is known by its tr
   const b = workflows({ turns: 'published', triggers: [{ id: 'T1', type: 'contact_tag', name: 'Tag', status: 'draft', conditions: [] }] }); const s = await edit(b); assert.equal(s.ok, true, text(s)); assert.equal(b.statusWrites().length, 1); assert.equal(s.data.publicState.restored, true);
 });
 
-test('edit_workflow: a bot flow that was published before has nothing to tell about its state', async () => {
-  const a = flow({ status: 'published', on: true }); const r = await edit(a); assert.equal(r.ok, true, text(r)); assert.equal('publicState' in r.data, false);
+test('edit_workflow: a bot flow that was published before has nothing to tell when its triggers stay as they were, and nobody asks for the bot', async () => {
+  for (const on of [true, false]) { const a = flow({ status: 'published', on }); const r = await edit(a); assert.equal(r.ok, true, text(r)); assert.equal('publicState' in r.data, false); assert.deepEqual(a.asked, []); }
+});
+
+test('edit_workflow: a trigger of a bot flow that this very call switches on is no news, and one that it adds as off and that comes on is', async () => {
+  const live = flow({ status: 'published' }), r = await edit(live, [{ op: 'modifyTrigger', triggerId: 'T1', trigger: { active: true } }], { allowFlowTriggerEdit: true }); assert.notEqual(r.code, 'PUBLIC_STATE_CHANGED', text(r));
+  const NEW = { op: 'addTrigger', trigger: { type: 'conv_ai_trigger', name: 'Second', filters: [], convTriggerBotId: BOT } }, seen = await edit(flow({ status: 'published' }), [NEW], { confirm: false });
+  assert.match(seen.data.preview.onAtOnce, /on at once\. To add it as off, pass "active": false in the trigger\./); assert.ok(seen.data.preview.onAtOnce.includes(OFF_CALL), text(seen));
+  const copy = await edit(flow({ status: 'published', bot: LIVE }), [NEW]); assert.equal(copy.ok, true, text(copy)); assert.match(copy.data.onAtOnce, /is LIVE/); assert.doesNotMatch(text(copy), ANY_OFF); assert.equal('publicState' in copy.data, false, 'this call asked for it');
+  const open = await edit(flow({ status: 'published', on: true }), [NEW], { confirm: false }); assert.match(open.data.preview.onAtOnce, /is LIVE \(mode auto-pilot\) with this flow/); assert.doesNotMatch(text(open), ANY_OFF, 'people write to it already');
+  const off = { ...NEW, trigger: { ...NEW.trigger, active: false } }, a = flow({ status: 'published' }), s = await edit(a, [off]); assert.equal(s.ok, true, text(s)); assert.equal(a.db.triggers.at(-1).status, 'draft'); assert.match(s.data.sentAsOff, /modifyTrigger/); assert.equal(s.data.requiresPublish, false); assert.equal('onAtOnce' in s.data, false);
+  const b = flow({ status: 'published' }), inner = b.gw.call; b.gw.call = async (m, p, body) => inner(m, p, m === 'POST' && p.endsWith('/trigger') ? { ...body, status: 'published', active: true } : body); const w = await edit(b, [off]); assert.equal(w.code, 'PUBLIC_STATE_CHANGED', text(w)); assert.match(w.detail, /"Second"/);
 });
 
 test('edit_workflow: a bot flow whose state no read shows is not sent to unpublish_workflows', async () => {
   const a = flow({ fault: (q) => (q.written && q.method === 'GET' && q.path.startsWith('/workflow/LOC/WID?') ? { status: 503 } : undefined) }); const r = await edit(a);
-  assert.equal(r.ok, false); assert.equal(r.data.publicState.answer, 'unclear'); assert.doesNotMatch(r.remediation, /unpublish_workflows/); assert.match(r.remediation, /"mode":"off"/, text(r));
+  assert.equal(r.ok, false); assert.equal(r.data.publicState.answer, 'unclear'); assert.doesNotMatch(r.remediation, /unpublish_workflows/); assert.match(r.remediation, /Its bot "Anna" .* is on \(mode auto-pilot\)/, text(r));
 });
 
 test('edit_workflow: the preview of an edit of a bot flow that is a draft now says that the save publishes it', async () => {
-  const r = await edit(flow(), [TAIL], { confirm: false }); assert.equal(r.code, 'CONFIRM_REQUIRED', text(r)); assert.match(r.data.preview.botFlow, /This save publishes it/);
+  const r = await edit(flow(), [TAIL], { confirm: false }); assert.equal(r.code, 'CONFIRM_REQUIRED', text(r)); assert.match(r.data.preview.botFlow, /This save publishes it/); assert.match(r.data.preview.botFlow, /trigger is off/);
+  const added = { op: 'addTrigger', trigger: { type: 'contact_tag', name: 'Second', filters: [] } }, only = await edit(flow(), [added], { confirm: false }); assert.equal('botFlow' in only.data.preview, false, 'a trigger alone saves no document');
+  const both = await edit(flow(), [TAIL, added], { confirm: false }); assert.match(both.data.preview.botFlow, /triggers are off/, 'the new trigger is sent as off');
   const plain = await edit(workflows(), [TAIL], { confirm: false }); assert.equal('botFlow' in plain.data.preview, false);
   const note = await edit(flow(), [{ op: 'addStickyNote', note: { content: 'for the next editor' } }], { confirm: false }); assert.equal('botFlow' in note.data.preview, false, 'a sticky note saves no flow');
 });
@@ -139,9 +172,15 @@ test('edit_workflow: a new trigger on a published workflow is on at once, and th
   const gone = await edit(workflows({ status: 'published', triggers: [{ id: 'T1', type: 'contact_tag', name: 'Tag', status: 'published', active: true, conditions: [] }] }), [{ op: 'deleteTrigger', triggerId: 'T1' }], { confirm: false }); assert.equal('onAtOnce' in gone.data.preview, false, text(gone));
 });
 
+test('edit_workflow: a new trigger that is sent as off and that HighLevel stores as on is no success, on a normal workflow too', async () => {
+  const a = workflows({ status: 'published' }), inner = a.gw.call; a.gw.call = async (m, p, body) => inner(m, p, m === 'POST' && p.endsWith('/trigger') ? { ...body, status: 'published', active: true } : { ...body });
+  const OFF = { op: 'addTrigger', trigger: { type: 'contact_tag', name: 'Added', filters: [], active: false } }, r = await edit(a, [OFF]); assert.equal(r.ok, false, text(r)); assert.match(r.detail, /Not stored as sent: addTrigger/);
+  const b = workflows({ status: 'published' }), ask = b.gw.call; b.gw.call = async (m, p, body) => ask(m, p, m === 'POST' && p.endsWith('/trigger') ? { ...body, active: body.status === 'published' } : body); const s = await edit(b, [OFF]); assert.equal(s.ok, true, text(s)); assert.match(s.data.sentAsOff, /active": true/);
+});
+
 // ── unpublish_workflows ──
 const id = (letter) => letter.repeat(20);
-function many(rows, { unread = false } = {}) {
+function many(rows, { unread = false, bot: b = { mode: 'auto-pilot', flow: id('f') } } = {}) {
   const db = new Map(rows.map((w) => [w.id, w])); const writes = [];
   const gw = { loc: 'LOC', uid: 'USER', call: async (method, path, body) => {
     const j = (json, status = 200) => ({ ok: status < 300, status, json: structuredClone(json) });
@@ -149,7 +188,7 @@ function many(rows, { unread = false } = {}) {
     const list = /\/trigger\?workflowId=(\w+)/.exec(path); if (list) return unread ? j({}, 503) : j(db.get(list[1]).triggers ?? []);
     const w = db.get(/\/workflow\/LOC\/(\w+)/.exec(path)[1]); return w ? j({ ...w, triggers: undefined }) : j({}, 404);
   } };
-  return { writes, deps: { state: {}, rereadOptions: fast, sleep: async () => {}, makeGw: () => gw } };
+  const deps = { state: {}, rereadOptions: fast, sleep: async () => {}, makeGw: () => gw }; withBot(deps, b); return { writes, deps };
 }
 const plain = { id: id('p'), name: 'Follow up', status: 'published' }, bot = { id: id('f'), name: 'Bot flow', status: 'published', workflowType: 'agent', triggers: [ENTRY('published')] };
 const stop = (a, workflowIds, confirm = true) => tool('unpublish_workflows').handler({ locationId: 'LOC', workflowIds, confirm }, a.deps);
@@ -163,7 +202,7 @@ test('unpublish_workflows: a flow of a bot is left out of the write and named, a
 
 test('unpublish_workflows: a workflow that is not stopped and a flow of a bot stand in one answer, each with its own way', async () => {
   const a = many([{ ...plain }, { ...bot }]); const gw = a.deps.makeGw(); const ask = gw.call; gw.call = async (m, p, b) => (m === 'PUT' ? { ok: true, status: 200, json: {} } : ask(m, p, b));
-  const r = await stop({ deps: { ...a.deps, makeGw: () => gw } }, [plain.id, bot.id]); assert.equal(r.code, 'VERIFY_FAILED', text(r)); assert.match(r.detail, /0 of 2 are proven stopped/); assert.match(r.detail, /STILL PUBLISHED/); assert.match(r.detail, /it has no draft/); assert.ok(r.remediation.includes(OFF_CALL), r.remediation);
+  const ai = a.deps.makeGw, r = await stop({ deps: { ...a.deps, makeGw: (o) => (o?.rail === 'ai' ? ai(o) : gw) } }, [plain.id, bot.id]); assert.equal(r.code, 'VERIFY_FAILED', text(r)); assert.match(r.detail, /0 of 2 are proven stopped/); assert.match(r.detail, /STILL PUBLISHED/); assert.match(r.detail, /it has no draft/); assert.ok(r.remediation.includes(OFF_CALL), r.remediation);
   const lost = await stop(many([{ ...bot }]), [bot.id, 'nobody'.padEnd(20, '0')]); assert.equal(lost.ok, false); assert.match(lost.detail, /0 of 2 are proven stopped/); assert.match(lost.detail, /no workflow with this id/); assert.match(lost.detail, /it has no draft/);
 });
 
@@ -174,7 +213,12 @@ test('unpublish_workflows: only flows of bots: no write, with confirm and withou
 test('unpublish_workflows: the preview lists it apart, a flow whose triggers are off is told as quiet, and one whose triggers cannot be read as not known', async () => {
   const p = await stop(many([{ ...plain }, { ...bot }]), [plain.id, bot.id], false); assert.equal(p.code, 'CONFIRM_REQUIRED'); assert.deepEqual(p.data.preview.wouldChange.map((w) => w.workflowId), [plain.id]); assert.deepEqual(p.data.preview.cannotBeDraft.map((w) => w.workflowId), [bot.id]); assert.match(p.detail, /1 of 2/);
   const quiet = await stop(many([{ ...bot, triggers: [ENTRY('draft')] }]), [bot.id]); assert.equal(quiet.ok, false); assert.equal(quiet.data.cannotBeDraft[0].triggersOn, 0); assert.match(quiet.detail, /trigger is off, so nobody enters it/);
-  const dark = await stop(many([{ ...bot }], { unread: true }), [bot.id]); assert.equal(dark.ok, false); assert.equal(dark.data.cannotBeDraft[0].triggersOn, null); assert.match(dark.detail, /not known if a trigger of it is on/); assert.match(dark.remediation, /get_ai_configuration_bundle/);
+  const dark = await stop(many([{ ...bot }], { unread: true }), [bot.id]); assert.equal(dark.ok, false); assert.equal(dark.data.cannotBeDraft[0].triggersOn, null); assert.match(dark.detail, /not known if a trigger of it is on/); assert.match(dark.remediation, /not known which bot/);
+});
+
+test('unpublish_workflows: the bot that is live with this flow is switched off only after a yes of the user, and the bot of another flow never', async () => {
+  const r = await stop(many([{ ...bot }]), [bot.id]); assert.match(r.remediation, /is LIVE \(mode auto-pilot\) with this flow: people write to it.*Ask the user\. After a yes, this stops it for everybody: update_convai_agent/); assert.match(r.remediation, /To close this flow only, without touching a bot: edit_workflow .*"active":false/);
+  const copy = await stop(many([{ ...bot }], { bot: LIVE }), [bot.id]); assert.doesNotMatch(text(copy), ANY_OFF); assert.match(copy.remediation, /works with the flow THE-ORIGINAL/); assert.match(copy.remediation, /To close this flow only/);
 });
 
 test('unpublish_workflows: a flow of a bot that is a draft now is stopped now, and the answer says that this does not hold', async () => {
@@ -199,4 +243,19 @@ test('restore_workflow_version: as a new workflow it is refused for a flow of a 
 test('restore_workflow_version: a flow of a bot that is a draft now is restored, and the preview says that HighLevel can publish it', async () => {
   const p = await restore(flow({ version3: V3 }), { confirm: false }); assert.equal(p.code, 'CONFIRM_REQUIRED', text(p)); assert.match(p.data.preview.landsAs, /published/);
   const a = flow({ version3: V3 }); const r = await restore(a); assert.equal(a.statusWrites().length, 0); assert.equal(r.data.publicState.triggersOn, 0, text(r)); assert.equal(r.ok, true, text(r));
+});
+
+// ── duplicate_workflow: the copy names the bot of the original ──
+function copying({ status = 'published', on = false, bot: b = LIVE, type = 'agent' } = {}) {
+  const calls = [], source = { _id: 'WID', id: 'WID', name: 'Bot flow', status: 'published', version: 3, workflowType: type, workflowData: { templates: [] } };
+  const gw = { loc: 'LOC', uid: 'USER', call: async (method, path) => { calls.push(`${method} ${path.split('?')[0]}`); const j = (json, code = 200) => ({ ok: true, status: code, json: structuredClone(json) });
+    if (method === 'POST') return j({ id: 'NEW' }, 201); if (path.startsWith('/workflow/LOC/list')) return j({ rows: [], count: 0 }); const trigger = type === 'agent' ? ENTRY : (s) => ({ ...ENTRY(s), type: 'contact_tag', conditions: [] });
+    return path.includes('/trigger?') ? j([path.includes('NEW') ? { ...trigger(on ? 'published' : 'draft'), id: 'T2' } : trigger('published')]) : j(path.includes('/NEW') ? { ...source, _id: 'NEW', id: 'NEW', name: 'Copy', status, version: 1 } : source); } };
+  const deps = { state: {}, rereadOptions: fast, sleep: async () => {}, makeGw: () => gw }; const asked = withBot(deps, b); return { calls, asked, run: (confirm) => tool('duplicate_workflow').handler({ locationId: 'LOC', workflowId: 'WID', newName: 'Copy', confirm }, deps) };
+}
+test('duplicate_workflow: the copy of a bot flow names the live bot of the original: the preview and the answer say so, and nobody is told to switch it off', async () => {
+  const p = await copying().run(false); assert.equal(p.code, 'CONFIRM_REQUIRED'); assert.match(p.data.preview.botFlow, /The copy names the same bot as the original\. That bot stays as it is/); assert.match(p.data.preview.creates.status, /has no draft/);
+  const r = await copying().run(true); assert.equal(r.ok, true, text(r)); assert.deepEqual([r.data.botFlow.status, r.data.botFlow.triggersOn], ['published', 0]); assert.match(r.data.botFlow.note, /is LIVE.*THE-ORIGINAL.*needs a bot of its own/); assert.doesNotMatch(text(r), ANY_OFF);
+  const w = await copying({ on: true }).run(true); assert.equal(w.code, 'PUBLIC_STATE_CHANGED', text(w)); assert.match(w.remediation, /"workflowId":"NEW".*"triggerId":"T2","trigger":\{"active":false\}/); assert.equal(w.data.workflowId, 'NEW'); assert.doesNotMatch(text(w), ANY_OFF);
+  const plain = copying({ type: null, status: 'draft' }), n = await plain.run(true); assert.equal(n.ok, true); assert.equal('botFlow' in n.data, false); assert.deepEqual(plain.asked, []);
 });

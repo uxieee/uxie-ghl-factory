@@ -33,7 +33,8 @@ Omit `convTriggerBotId` and the compiler warns `FLOW_BINDING:`. Do not ignore it
 
 1. build the flow workflow (HighLevel publishes it, its trigger is sent as off; see below),
 2. create the agent pointing at it, with `mode: "off"`,
-3. set the trigger's `botId` to the new agent,
+3. name the new agent in the trigger: `edit_workflow` with `allowFlowTriggerEdit: true` and the op
+   `{"op": "modifyTrigger", "triggerId": "…", "trigger": {"convTriggerBotId": "<AGENT_ID>"}}`,
 4. when the bot may answer: `publish_workflow` (it switches the triggers on), then the mode of the agent.
 
 The UI's order (make the bot, then open its builder) is the reverse and does not apply here.
@@ -45,7 +46,12 @@ published is locked as soon as the entry trigger is there. Live on 2026-12-23, `
 went on saying "published".
 
 - **What stops the bot is its mode:** `update_convai_agent` with `spec: {mode: "off"}`. Or take it off one channel with
-  `set_agent_deployment` (`enabled: false`).
+  `set_agent_deployment` (`enabled: false`). Both stop it for everybody, so ask first when people write to it.
+- 🔴 **A copy of a flow names the bot of the original**, whether it comes from `duplicate_workflow` or from an exported spec. When
+  that bot is live, leave it as it is: make a new bot with mode "off" for the copy, and name that one in the trigger (step 3).
+- **A new trigger on a flow is on at once**, because the flow is published. To add it as off, put `"active": false` in the trigger
+  of `addTrigger`. `modifyTrigger` with `"active": true` turns it on later.
+- After each save `edit_workflow` and `repair_workflow` read the triggers again. One that came on without being asked for is told first.
 - A trigger that is off keeps people out too, but not for long: opening the flow in the builder switches it on.
 - `unpublish_workflows` leaves such a flow out and lists it under `cannotBeDraft`.
 - An edit of an older flow that still reads "draft" publishes it.

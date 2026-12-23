@@ -289,3 +289,26 @@ test('modifyTrigger/addTrigger resolve `target` against the live step roster (id
   assert.throws(() => planTriggerOps([{ op: 'modifyTrigger', triggerId: 'tr1', trigger: { target: 'nope' } }], { ctx: c, wid: 'WID', uid: 'U', existing, workflowStatus: 'published' }),
     (e) => e.code === 'REF_DANGLING');
 });
+
+test('addTrigger with active:false is sent as off, also to a published workflow; without it the status of the workflow counts', () => {
+  const add = (trigger, status) => plan1({ op: 'addTrigger', trigger: { type: 'contact_tag', name: 'New', ...trigger } }, existing(), status);
+  assert.deepEqual([add({ active: false }, 'published').body.status, add({ active: false }, 'published').staysOff], ['draft', true]);
+  assert.deepEqual([add({}, 'published').body.status, 'staysOff' in add({}, 'published')], ['published', false]); assert.equal(add({ active: true }, 'draft').body.status, 'draft');
+});
+
+test('modifyTrigger with convTriggerBotId alone names another bot, keeps every other row, and is refused beside rows that would lose it', () => {
+  const row = (field, value) => ({ operator: '==', field, value, title: '', type: 'input' }), entry = (conditions) => [{ id: 'tr1', _id: 'tr1', type: 'conv_ai_trigger', name: 'Chat', active: false, conditions }];
+  const change = (trigger, conditions) => planTriggerOps([{ op: 'modifyTrigger', triggerId: 'tr1', trigger }], { ctx: { ...ctx(), allowFlowTriggerEdit: true }, wid: WID, uid: 'UID', existing: entry(conditions) })[0];
+  for (const rows of [[], [row('botId', 'OLD')], [row('other', 'x'), row('botId', 'OLD')]]) { const r = change({ convTriggerBotId: 'NEW' }, rows); assert.equal(r.method, 'PUT', JSON.stringify(r)); assert.deepEqual(r.body.conditions, [...rows.filter((c) => c.field !== 'botId'), row('botId', 'NEW')]); assert.deepEqual(r.requested.conditions, r.body.conditions); assert.equal('status' in r.body, false); }
+  assert.equal(change({ convTriggerBotId: 'OLD' }, [row('botId', 'OLD')]).noop, true, 'the same bot: nothing to send');
+  assert.throws(() => change({ convTriggerBotId: 'NEW', conditions: [row('other', 'x')] }, []), /holds no botId row, so convTriggerBotId would be lost/);
+  assert.deepEqual(change({ convTriggerBotId: 'NEW', conditions: [row('botId', 'NEW')] }, []).body.conditions, [row('botId', 'NEW')]);
+});
+
+test('after an edit only the triggers that this edit made or switched on must be on', () => {
+  const old = [{ id: 'on', name: 'On', active: true }, { id: 'off', name: 'Off', active: false }], post = (name, status) => ({ method: 'POST', body: { name, status } }), put = (triggerId, status) => ({ method: 'PUT', triggerId, body: { ...(status ? { status } : {}) } });
+  const is = (t, ...plan) => editDriver.mustBeOn(t, { plan, existing: old });
+  assert.equal(is({ id: 'n', name: 'New' }, post('New', 'published')), true); assert.equal(is({ id: 'n', name: 'New' }, post('New', 'draft')), false);
+  assert.equal(is(old[1], post('New', 'published')), false, 'it was off before'); assert.equal(is(old[1], put('off')), false); assert.equal(is(old[1], put('off', 'published')), true);
+  assert.equal(is(old[0], post('New', 'published')), true); assert.equal(is(old[0], put('on', 'draft')), false, 'this edit switched it off'); assert.equal(is(old[1], post('Off', 'published')), false, 'another trigger with the same name');
+});

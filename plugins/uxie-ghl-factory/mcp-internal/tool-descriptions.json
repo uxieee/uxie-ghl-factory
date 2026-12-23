@@ -1915,7 +1915,7 @@
     ]
   },
   "unpublish_workflows": {
-    "description": "Stand published workflows back down to draft, in bulk — proof: live-runtime (2026-11-22); risk: write. The flow of a chat bot has no draft: it is left out (cannotBeDraft). Its bot is stopped with update_convai_agent mode \"off\".",
+    "description": "Stand published workflows back down to draft, in bulk — proof: live-runtime (2026-11-22); risk: write. The flow of a chat bot has no draft: it is left out (cannotBeDraft), and the answer says what its bot does now and how to stop it.",
     "risk": "write",
     "proof": "live-runtime (2026-11-22)",
     "proofFloor": "live-runtime (2026-09-09)",
