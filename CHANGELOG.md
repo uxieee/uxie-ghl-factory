@@ -32,6 +32,9 @@ in the answer of the tool at the moment when it matters.
 - **None of these is silent when its own read fails.** Then the answer says what nobody looked at, and where to look.
 
 ### Changed
+- **A name in an id field of a workflow step becomes the id** (bl-1595), in a build, an added step and a changed step: pipeline, stage, calendar, user, workflow and
+  agent. It went out as it stood, HighLevel stored it, and the step did nothing. A name that nobody has or that two objects have is refused before any write, with
+  names and ids. A stage is looked up inside its pipeline only.
 - **`replace_text` without `extras.find` is refused**, because HighLevel skips such a step on every run (bl-483).
 - **`unpublish_workflows` says what is known about the people in a wait**: in time waits at least 8 were held and 1 went on (bl-1513). So a message can still go out.
 - **`find_workflows_using` leaves out triggers of deleted workflows** and says how many (bl-462). Asked with a `workflowId`, it names the call that

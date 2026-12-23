@@ -5,7 +5,9 @@
 //   - resolveIR(ir, r)     — pure: walks the IR, rewrites known name fields to IDs
 // The live fetch (which endpoints, which token) lives in the caller; these stay pure
 // so they're unit-testable offline.
-import { isOppStageCondition } from './ir.mjs';
+import { isOppStageCondition, walkNodes } from './ir.mjs';
+import { lookUp } from './name-lookup.mjs';
+import { namesInNode } from './names-to-ids.mjs';
 
 const norm = (s) => String(s ?? '').trim().toLowerCase();
 
@@ -37,6 +39,8 @@ export function buildResolvers(raw = {}) {
   const pipeline = byName(pipelines, [(p) => p.name]);
   return {
     ...fromRegistry,
+    /** What a name means: {id}, {among}, {known} or {} (name-lookup.mjs). */
+    lookUp: (kind, q, how) => lookUp(kind, q, raw, how),
     pipeline,
     pipelineId: (q) => pipeline(q)?.id,
     // stage lookup: within a named pipeline if given, else across all pipelines
@@ -188,7 +192,7 @@ export function resolveIR(ir, r) {
     // assign_user: user name/email → user_list
     if (type === 'assign_user' && a.user && !a.user_list) {
       const id = need(r.userId(a.user), 'assign_user.user', a.user);
-      if (id) a.user_list = [id];
+      if (id) { a.user_list = [id]; delete a.user; }
     }
     // task-notification / opportunity owner: assignedTo/owner name → id (skip literals like contact_owner)
     if (type === 'task-notification' && a.assignedTo && !looksLikeId(a.assignedTo) && !/_/.test(a.assignedTo)) {
@@ -207,6 +211,7 @@ export function resolveIR(ir, r) {
     // appointment_booking: calendar name → calendarId
     if (type === 'appointment_booking' && a.calendar && !a.calendarId) {
       a.calendarId = need(r.calendarId(a.calendar), 'appointment_booking.calendar', a.calendar);
+      if (a.calendarId) delete a.calendar;
     }
     // add_to_workflow / remove_from_workflow: workflow NAME → workflow_id (G1)
     if ((type === 'add_to_workflow' || type === 'remove_from_workflow') && a.workflow && !a.workflow_id) {
@@ -289,5 +294,7 @@ export function resolveIR(ir, r) {
     }
   });
 
+  // A name that stands in the id field itself, in every step and scope.
+  walkNodes(ir.graph, (n) => namesInNode(n, (kind, name, how) => r.lookUp?.(kind, name, how) ?? {}, unresolved));
   return { ir, unresolved };
 }

@@ -22,6 +22,7 @@ import { followStepNumbers, readersThatLost, settleNewReferences } from './step-
 import { withLoopEnds, stillInTheBody, settleLoops } from './graph-scope.mjs';
 import { keepsTheRest, removedSteps } from './edit-net.mjs';
 import { resolveIR, isIdBearingFilter, plausibleGhlId } from './resolve.mjs';
+import { STORED, opsNameObjects } from './names-to-ids.mjs';
 import { mapNodes, walkNodes, IRError } from './ir.mjs';
 import { makeUuidV4 } from './idgen.mjs';
 import { readContainerForms, readStepForm } from './container-forms.mjs';
@@ -78,7 +79,7 @@ const looksLikeId = (v) => typeof v === 'string' && /^[A-Za-z0-9_-]{16,}$/.test(
 // Does any op carry a NAME the account resolver must turn into an id? Gated because resolving
 // reads account lists (account-lists.mjs): an edit with no names reads none for this.
 export function opsNeedResolution(ops) {
-  let needs = false;
+  let needs = opsNameObjects(ops);
   const check = (attrs) => { if (attrs && INTENT_KEYS.some((k) => attrs[k] !== undefined)) needs = true; };
   for (const op of ops ?? []) {
     if (op?.step) {
@@ -115,8 +116,10 @@ export function resolveOps(ops, resolvers, storedTemplates = []) {
     if (op.trigger) { trigAt.set(i, triggers.length); triggers.push({ ...op.trigger, ref: op.trigger.ref ?? `__trg${i}` }); }
     if (op.op === 'modifyStep' && op.attrPatch) {
       patchAt.set(i, graph.length);
-      graph.push({ ref: `__patch${i}`, kind: 'action', type: typeOf(op.stepId), attributes: op.attrPatch });
+      graph.push({ ref: `__patch${i}`, kind: 'action', type: typeOf(op.stepId), attributes: op.attrPatch, [STORED]: (storedTemplates ?? []).find((x) => x.id === op.stepId) });
     }
+    // the conditions of a new branch, changed where they stand
+    if (Array.isArray(op.conditions)) graph.push({ ref: `__branch${i}`, kind: 'if_else', branches: [{ conditions: op.conditions }] });
   });
   const { unresolved } = resolveIR({ name: '_edit', triggers, graph }, resolvers);
   cloned.forEach((op, i) => {

@@ -24,6 +24,11 @@ export const VALUE_TYPE_BY_DATATYPE = Object.freeze({
 export const TIMEZONE_FIELD = 'timezone';
 export const TIMEZONE_ROW_TYPE = 'select';
 
+/** The drawer's title of each standard contact field. The builder stores it in the row, and some of its rules read the title, not the field. */
+export const CONTACT_ROW_TITLES = Object.freeze({ email: 'Email', phone: 'Phone', firstName: 'First Name', lastName: 'Last Name',
+  name: 'Full Name', companyName: 'Company Name', address1: 'Street Address', city: 'City', state: 'State',
+  postalCode: 'Postal Code', country: 'Country', website: 'Website', source: 'Source', dateOfBirth: 'Date Of Birth', timezone: 'Timezone' });
+
 const WARN_CODE = 'CONTACT_ROW_TYPE_REWRITTEN';
 
 // The builder's type for one row, or undefined when the row's field is neither the Time Zone nor a custom field the account lists.
