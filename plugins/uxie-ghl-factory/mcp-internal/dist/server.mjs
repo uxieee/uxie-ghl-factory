@@ -151601,16 +151601,39 @@ var MANY_ACCOUNTS = /^\/(?:snapshots(?:-appengine)?|notifications\/users)(?:\/|\
 var OWNER_FIRST = [
   {
     alone: true,
-    word: /^(?:funnel|webinar)Id$/i,
-    behind: /funnel|webinar/i,
+    within: /^\/(?:funnels|stats)\//i,
+    word: /^funnelId$/i,
+    behind: /^(?!.*page).*(?:funnel|webinar)/i,
     on: /^\/(?:funnels|stats)(?:\/|$)/i,
     query: ["funnelId", "funnel", "webinarId"],
     itself: /^\/funnels\/funnel\/fetch\//i,
     rows: /^\/funnels\/(?:lookup|page)\/list$/i,
     record: (id, account) => `/funnels/funnel/fetch/${encodeURIComponent(id)}${account ? `?locationId=${encodeURIComponent(account)}` : ""}`
   },
-  { word: /^pageId$/i, behind: /^(?:pages?|page-data|page-domain)$/i, on: /^\/funnels\/builder\/(?:page\/data|get-versions)$/i, query: ["pageId"], itself: /^\/funnels\/page\/[^/]+$/i, record: (id) => `/funnels/page/${encodeURIComponent(id)}` }
+  { within: /^\/(?:funnels|funnel-ai[\w-]*|preview)\//i, word: /^pageId$/i, behind: /^(?:pages?|page-data|page-domain|funnel-page|preview)$/i, on: /^\/funnels\/builder\/(?:page\/data|get-versions)$/i, query: ["pageId"], itself: /^\/funnels\/page\/[^/]+$/i, record: (id) => `/funnels/page/${encodeURIComponent(id)}` }
 ];
+var SAYS_ITSELF = /^\/(?:opportunities\/search|objects\/[^/]+\/records\/search)$/i;
+var SWEEP = "list_account_entities shows the bots, workflows and more of this account in one call";
+var recordOfBot = (id, account) => id.includes("-") ? { rail: "ai", path: `/agent-studio/super-agent/agents/${id}?locationId=${account}`, list: "get_ai_configuration_bundle shows the Managed Agents of this account (list_account_entities does not)" } : { rail: "ai", path: id.length === 24 ? `/voice-ai/agents/${id}?locationId=${account}` : `/ai-employees/employees/${id}`, list: SWEEP };
+var ASKED = [
+  [/^(?:agent|employee|bot)Ids?$/i, recordOfBot],
+  [/^workflowIds?$/i, (id, account) => ({ rail: "jwt", path: `/workflow/${account}/${id}`, list: SWEEP })],
+  [/^contactIds?$/i, (id) => ({ rail: "jwt", path: `/contacts/${id}`, list: "raw_request POST /contacts/search {locationId, page, pageLimit, query} shows the contacts of this account (list_account_entities does not)" })]
+];
+var inWords = (v) => {
+  if (Array.isArray(v)) return v.map(inWords);
+  if (!isMap4(v)) return v;
+  const word = ["field", "key"].map((k) => v[k]).find((x) => typeof x === "string"), out = {};
+  for (const [key, x] of Object.entries(v)) out[word && /^values?$/.test(key) ? word.replace(/[_\s-]+(\w)/g, (_, c) => c.toUpperCase()) : key] = inWords(x);
+  return out;
+};
+function* askedIn(value, account, at4 = []) {
+  for (const o of [value].flat(Infinity).filter(isMap4)) for (const [key, v] of Object.entries(o)) {
+    const record2 = ASKED.find(([word]) => word.test(key))?.[1];
+    if (record2) for (const id of [v].flat(Infinity).flatMap(exactIds)) yield { at: [...at4, key], id, record: record2(id, account) };
+    yield* askedIn(v, account, [...at4, key]);
+  }
+}
 var LIST_OF_ACCOUNTS = /^\/locations\/search(?:\/|$)/i;
 async function readAccounts(gw) {
   const ids3 = /* @__PURE__ */ new Set();
@@ -151805,7 +151828,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (MANY_ACCOUNTS.test(String(path))) return null;
     const { wire, parts, at: at4 } = objectsOf(method, path), i = at4.find((x) => !NO_OBJECT.test(parts[x - 1]) && isTheirs(parts[x]));
     if (i !== void 0 && !(method === "GET" && i === parts.length - 1)) return isOf(parts[i], `the path of this ${method} request`, wire.slice(0, i + 1).join("/"));
-    const named6 = [...objectsNamed(fieldsOf(path), true), ...method === "GET" ? [] : objectsNamed(asJson(body3), true)].find(({ id }) => isTheirs(id));
+    const named6 = [...objectsNamed(fieldsOf(path), true), ...method === "GET" ? [] : objectsNamed(inWords(asJson(body3)), true)].find(({ id }) => isTheirs(id));
     return named6 ? isOf(named6.id, `"${nameOf3(named6.at) || "a value"}" in the ${method === "GET" ? "query" : "query or the body"} of this ${method} request`) : null;
   };
   const movedHere = ({ method, path }, json3) => {
@@ -151828,20 +151851,20 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
       wrote2 ? "HighLevel has taken this write: look at the object in HighLevel." : `Nothing is shown, and this request changed nothing.${ofServer2 ? " Call again with the locationId of the account that holds it." : ""}`
     ));
   };
-  const readFirst = async (target, { method, path, body: body3 }, options, isWrite = true) => {
+  const readFirst = async (target, { method, path, body: body3 }, options) => {
     if (tool.name !== "raw_request") return null;
-    const seen = seenBy(state2), { wire, parts, at: at4 } = objectsOf(method, path), object3 = isWrite ? targetOf({ method, path }) : null, query = queryOf(path), fields2 = fieldsOf(path), content = asJson(body3);
+    const seen = seenBy(state2), { wire, parts, at: at4 } = objectsOf(method, path), object3 = targetOf({ method, path }), query = queryOf(path), fields2 = fieldsOf(path), content = asJson(body3);
     const known = (id) => seen.has(id) || allowed.has(id) || at4.some((i2) => parts[i2] === id);
     const inPath = at4.find((i2) => isTheirs(parts[i2]));
     if (inPath !== void 0) return isOf(parts[inPath], `the path of this ${method} request`, wire.slice(0, inPath + 1).join("/"));
-    const open2 = new Set((isWrite ? at4 : []).filter((i2) => !seen.has(parts[i2]) && !(i2 > at4[0] && /^\d{1,3}$/.test(parts[i2])))), said5 = /* @__PURE__ */ new Map(), last = at4.at(-1);
+    const open2 = new Set(at4.filter((i2) => !seen.has(parts[i2]) && !(i2 > at4[0] && /^\d{1,3}$/.test(parts[i2])))), said5 = /* @__PURE__ */ new Map(), last = at4.at(-1);
     const named6 = (deep) => [...objectsNamed(fields2, true), ...objectsNamed(content, deep)];
     const stored2 = ({ at: place, id }) => object3 && readsOf(object3).some((o) => place.length ? [place, ...place.length > 2 ? [place.slice(1)] : []].some((p2) => wordsIn(standsAt(o, p2)).includes(id)) : Object.hasOwn(o, id));
     const isPart = ({ at: place, id }) => {
       const part = partsBy(state2).get(id);
       return part?.kind && mine().has(part.account) && plain4(place.at(-1)).includes(part.kind);
     };
-    const unknown2 = () => named6(!isWrite).filter((x) => !known(x.id) && !isPart(x) && !stored2(x)), alien = () => named6(true).find((x) => isTheirs(x.id) && !stored2(x));
+    const unknown2 = () => named6(false).filter((x) => !known(x.id) && !isPart(x) && !stored2(x)), alien = () => named6(true).find((x) => isTheirs(x.id) && !stored2(x));
     const exact = wire.join("/"), gets = [.../* @__PURE__ */ new Set([exact, ...at4.map((i2) => wire.slice(0, i2 + 1).join("/")).reverse()])].filter((p2) => (object3 || at4.length) && rowOf2("GET", p2));
     let shown = false;
     for (const get3 of gets) {
@@ -151880,7 +151903,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     return fail(
       CODES.LOCATION_FORBIDDEN,
       `nobody can say whose object ${[open2.size && `${word ? `"${word}" in ` : ""}the path of this ${method} request names`, list8 && `${list8} in this ${method} request names`].filter(Boolean).join(", and whose object ")}: HighLevel takes the id of every account of this login`,
-      `Nothing was sent. ${!open2.size ? "" : !read ? "No read of the catalogue shows it. " : `GET ${read.get} ${{ failed: "was asked and gave no answer", foreign: "was asked and names another account too", silent: "was asked and names no account" }[read.how]}. `}${lists}${lists && !list8 ? "" : `Find ${[open2.size && !lists && "the object", list8].filter(Boolean).join(" and ")} in a list of this account: when the request for the list names this account (locationId in the query, or in the path of a known route) or an object that is known as ours, the server remembers the rows, and the same call goes through. `}If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.${alsoToHold({ method, path, body: content })}`
+      `Nothing was sent. ${!open2.size ? "" : !read ? "No read of the catalogue shows it. " : `GET ${read.get} ${{ failed: "was asked and gave no answer", foreign: "was asked and names another account too", silent: "was asked and names no account" }[read.how]}. `}${lists}${lists && !list8 ? "" : `Find ${[open2.size && !lists && "the object", list8].filter(Boolean).join(" and ")} in a list of this account: list_account_entities reads pipelines, calendars, bots, workflows, forms and more in one call. Any other list counts too when its request names this account (locationId in the query, or in the path of a known route) or an object that is known as ours: the server remembers the rows, and the same call goes through. `}If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.${alsoToHold({ method, path, body: content })}`
     );
   };
   const askedFor = ({ method, path, body: body3 }) => {
@@ -151889,12 +151912,34 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const second = [...parts, ...wordsIn(fields2)].some((x) => allowed.has(x) && x !== account);
     return at4.at(-1) === parts.length - 1 || !account || second || above.some((owner) => owner !== account) || [...objectsNamed([...fields2, asJson(body3)], true)].some(({ id }) => !allowed.has(id) && seenBy(state2).get(id) !== account) ? null : account;
   };
-  const namedBy = ({ word, behind, on, query, itself, rows: rows3 }, method, path) => {
+  const namedBy = ({ within, word, behind, on, query, itself, rows: rows3 }, method, path) => {
     const parts = partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/").split("/"), route2 = parts.join("/");
     if (itself.test(route2)) return [];
     const known = String(method === "GET" && rowOf2(method, route2) || "").split("?")[0].replace(/\/+$/, "").split("/"), row = known.length === parts.length ? known : null;
     const holds2 = (part, i) => row ? word.test(row[i].replace(/[{}]/g, "")) || /^\{id\d*\}$/i.test(row[i]) && behind.test(row[i - 1]) : isObjectId(part) && behind.test(parts[i - 1] ?? "");
-    return [...method === "GET" ? parts.filter(holds2).flatMap(wordsIn) : [], ...on.test(route2) && !rows3?.test(route2) ? fieldsOf(path).flatMap((field2) => query.flatMap((key) => wordsIn(field2[key]))) : []];
+    return [...method === "GET" && within.test(route2) ? parts.filter(holds2).flatMap(wordsIn) : [], ...on.test(route2) && !rows3?.test(route2) ? fieldsOf(path).flatMap((field2) => query.flatMap((key) => wordsIn(field2[key]))) : []];
+  };
+  const bodyFirst = async ({ path, body: body3 }) => {
+    if (tool.name !== "raw_request" || SAYS_ITSELF.test(partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/"))) return null;
+    for (const { at: at4, id, record: record2 } of askedIn(inWords(asJson(body3)), named5[0])) {
+      if (mine().has(seenBy(state2).get(id))) continue;
+      let answer = null;
+      try {
+        answer = await deps.makeGw({ loc: named5[0], rail: record2.rail, state: state2 }).call("GET", record2.path);
+      } catch (error51) {
+        if (error51?.code) throw error51;
+      }
+      const object3 = answer?.ok ? recordsIn(answer.json).find((o) => [o.id, o._id].some((x) => String(x) === id)) : null, owners = object3 ? [...new Set(accountsOf(object3))] : [], word = `"${nameOf3(at4)}" in the body of this POST request`;
+      if (owners.length === 1) keep(seenBy(state2), id, owners[0]);
+      if (owners.some((x) => !mine().has(x))) return refusal2(`${word} names an object of another account${owners.every((x) => allowed.has(x)) ? " than the one that the call names" : ""}`);
+      if (owners.length || args.ownerUnknown === "checked") continue;
+      return fail(
+        CODES.LOCATION_FORBIDDEN,
+        `nobody can say whose object ${word} names: GET ${record2.path.split("?")[0].replace(id, "{id}").replace(named5[0], "{locationId}")} ${!answer ? "gave no answer" : answer.ok ? "names no account" : `answers HTTP ${answer.status}`}, and the answer to this request would not say it either`,
+        `Nothing was sent. ${!answer || answer.status === 429 || answer.status >= 500 ? "Send the same call again in a minute. " : ""}${record2.list}: take the id from there, and the same call goes through. Only for an object that is deleted, and that you know as one of this account: ownerUnknown:"checked", for this one call.`
+      );
+    }
+    return null;
   };
   const ownerFirst = async ({ method, path }) => {
     for (const row of OWNER_FIRST) for (const id of new Set(method === "GET" || !row.alone ? namedBy(row, method, path) : [])) {
@@ -151928,7 +151973,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (from && !answers.some((x) => x.path === from)) await send(() => target.call("GET", from, void 0, options), target, "GET", from, void 0, options).catch((error51) => {
       if (violation) throw error51;
     });
-    const unknown2 = verb !== "GET" && !addressFault(request) ? await readFirst(target, request, options, isWrite) : null, fault = faultOf(request) ?? unknown2 ?? (isWrite ? null : readsTheirs(request));
+    const unknown2 = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown2 ?? (isWrite ? null : readsTheirs(request) ?? (verb === "GET" ? null : await bodyFirst(request)));
     if (fault) stop(fault);
     if (listOf3(state2).status !== "on") requests.push(request);
     const answer = await ownerFirst(request) ?? await run();
@@ -248753,7 +248798,7 @@ function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}
   };
   if (isPatch) {
     const { locationId: _query, ...fields2 } = body3;
-    return { method: "PATCH", path: `/voice-ai/agents/${agentId}`, writePath: `/voice-ai/agents/${agentId}?locationId=${encodeURIComponent(at4)}`, locationId: at4, body: fields2, expected, setKeys, ...stored2 ? { languages: stored2 } : {}, ...warned(true) };
+    return { method: "PATCH", path: `/voice-ai/agents/${agentId}`, writePath: `/voice-ai/agents/${agentId}?locationId=${encodeURIComponent(at4)}`, locationId: at4, body: fields2, expected, setKeys, ...stored2 ? { languages: willSpeak ? stored2.slice(0, 1) : stored2, storedLanguages: stored2, codes: willSpeak ? [...new Set(stored2.map(baseCode))] : null } : {}, ...warned(true) };
   }
   if (carried) body3.languages = carried;
   const codes = carried && carried.length < stored2.length ? [...new Set(stored2.map(baseCode))] : null, holdsAll = (list8) => Array.isArray(list8) && codes.every((c) => list8.includes(c));
@@ -248868,16 +248913,19 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
     if (!again) return { ok: false, code: "AGENT_VERIFY_UNREACHABLE", detail: `HighLevel answered yes, the first read showed ${asBefore(after).join(" and ")} as before, and the second read gave no agent: nobody knows if it is saved. Read the agent before you send it again` };
     after = again;
   }
-  const inSpeech = readFlat(after, "s2sBehaviour")?.languages, notes = plan2.cut && !plan2.cut.codes.every((c) => Array.isArray(inSpeech) && inSpeech.includes(c)) ? [`A speech-to-speech agent keeps its languages in s2sBehaviour. ${plan2.cut.next}`] : [];
+  const inSpeechHolds = (codes) => {
+    const list8 = readFlat(after, "s2sBehaviour")?.languages;
+    return Array.isArray(list8) && codes.every((c) => list8.includes(c));
+  }, notes = plan2.cut && !inSpeechHolds(plan2.cut.codes) ? [`A speech-to-speech agent keeps its languages in s2sBehaviour. ${plan2.cut.next}`] : [];
   const languagesOf = (record2) => record2?.agentSettings?.languages;
-  let isLost = plan2.languages && !same6(languagesOf(after), plan2.languages);
+  let isLost = plan2.languages && !same6(languagesOf(after), plan2.storedLanguages);
   if (isLost) {
     await gw.call(plan2.method, plan2.writePath, { languages: plan2.languages });
     const again = await read();
     if (again) {
       after = again;
       isLost = !same6(languagesOf(after), plan2.languages);
-      if (!isLost) notes.push("HighLevel emptied the list of languages with this change; it was put back and read.");
+      if (!isLost) notes.push(plan2.languages.length === plan2.storedLanguages.length ? "HighLevel emptied the list of languages with this change; it was put back and read." : `HighLevel emptied the list of languages with this change. ${plan2.languages[0]} was put back and read: beside a speech-to-speech model HighLevel refuses more than one here.${inSpeechHolds(plan2.codes) ? " s2sBehaviour holds them all." : ` Send {"s2sBehaviour":{"languages":${JSON.stringify(plan2.codes)}}} for the others.`}`);
     }
   }
   const confirmed = [];
@@ -248917,7 +248965,7 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
       notes.push(`The voice provider reads ${a[k].provider} now, before ${b[k].provider}: a copy, or an agent of an older version, gets its own back at a change. The voice id is the same; nobody has compared the sound.`);
       continue;
     }
-    if ((modelChange || plan2.cut) && k === "agentSettings.languages" && same6(a[k], plan2.body.languages)) {
+    if ((modelChange || plan2.cut || plan2.codes) && k === "agentSettings.languages" && same6(a[k], plan2.body.languages ?? plan2.languages)) {
       cascade.push({ key: k, before: b[k], after: a[k] });
       continue;
     }
@@ -248967,7 +249015,7 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
       verification,
       collateral,
       ...notes.length ? { notes } : {},
-      detail: `the update moved ${changed2.length} field(s) it was not asked to touch: ${changed2.map((c) => c.key).join(", ")}${isLost ? `. The list of languages was emptied and did not go back: send it with update_voiceai_agent {"languages":${JSON.stringify(plan2.languages)}}` : ""}`
+      detail: `the update moved ${changed2.length} field(s) it was not asked to touch: ${changed2.map((c) => c.key).join(", ")}${isLost ? `. The list of languages was emptied and did not go back: send it with update_voiceai_agent ${JSON.stringify(plan2.codes?.length > 1 ? { s2sBehaviour: { languages: plan2.codes } } : { languages: plan2.languages })}` : ""}`
     };
   }
   const unsaved = plan2.method === "PATCH" ? asBefore(after) : [];
@@ -254439,7 +254487,7 @@ var TOOLS2 = [
       return report.ok ? ok(data2) : withFailureData2(fail(
         report.code ?? CODES.ENGINE_ABORT,
         report.detail ?? "The Voice AI update did not verify.",
-        report.code === "PROVIDER_REFUSED_RESTORE_FAILED" ? "URGENT: data.diverged lists fields where GHL and the voice provider now disagree. Re-read the agent and write a valid value for each." : report.code === "PROVIDER_REFUSED_BUT_STORED" ? "Read data.warning and data.values; fix the value from the provider message and retry." : plan2.method === "PATCH" && (report.code === "AGENT_UPDATE_FAILED" || report.unsaved) ? `Do not send this call again. HighLevel's official command makes the same change: voice-ai-v3__patch-agent (ghl server) with ${(report.unsaved ?? plan2.setKeys).join(" and ")} only. Then read the agent.` : "Inspect data.verification and data.collateral; the record is live, so re-read before retrying."
+        report.code === "PROVIDER_REFUSED_RESTORE_FAILED" ? "URGENT: data.diverged lists fields where GHL and the voice provider now disagree. Re-read the agent and write a valid value for each." : report.code === "PROVIDER_REFUSED_BUT_STORED" ? "Read data.warning and data.values; fix the value from the provider message and retry." : plan2.method === "PATCH" && report.code === "AGENT_UPDATE_FAILED" && report.status === 429 ? `HighLevel answered HTTP 429: whether it saved ${plan2.setKeys.join(" and ")} is not known. Read the agent first (get_ai_configuration_bundle). When it still shows the old value, send this call again.` : plan2.method === "PATCH" && (report.code === "AGENT_UPDATE_FAILED" || report.unsaved) ? `Do not send this call again. HighLevel's official command makes the same change: voice-ai-v3__patch-agent (ghl server) with ${(report.unsaved ?? plan2.setKeys).join(" and ")} only. Then read the agent.` : "Inspect data.verification and data.collateral; the record is live, so re-read before retrying."
       ), data2);
     }, args)
   },
@@ -258411,13 +258459,13 @@ var TOOLS2 = [
           return roundTripTriggers;
         };
         const nameOfTrigger = (r) => `${r.method === "DELETE" ? "the delete of " : ""}trigger "${r.body?.name ?? existingTriggers.find((t) => triggerIdOf(t) === r.triggerId)?.name ?? r.triggerId}"`;
-        const inWords = (parts) => [parts.slice(0, -1).join(", "), parts.at(-1)].filter(Boolean).join(" and ");
+        const inWords2 = (parts) => [parts.slice(0, -1).join(", "), parts.at(-1)].filter(Boolean).join(" and ");
         const eachPart = (request) => (answer) => {
           const saved = [...partialProgress.tags.created.map((t) => `tag "${t}"`), ...partialProgress.stepCommitted ? ["the step and settings changes"] : [], ...triggerExpectations.map((x) => nameOfTrigger(x.request))];
           const unsent = [...triggerPlan.slice(triggerPlan.indexOf(request) + 1).filter((r) => !r.noop).map(nameOfTrigger), ...stickyPlan.length ? [`${stickyPlan.length} sticky note(s)`] : [], ...notePlan ? ["the workflow note"] : []];
           return {
-            seen: [saved.length && `Saved: ${inWords(saved)}.`, `${answer === "unclear" ? "Unclear" : "Not saved"}: ${nameOfTrigger(request)}.`, unsent.length && `Not sent: ${inWords(unsent)}.`].filter(Boolean).join(" "),
-            again: `Send only ${inWords([nameOfTrigger(request), ...unsent])}.`
+            seen: [saved.length && `Saved: ${inWords2(saved)}.`, `${answer === "unclear" ? "Unclear" : "Not saved"}: ${nameOfTrigger(request)}.`, unsent.length && `Not sent: ${inWords2(unsent)}.`].filter(Boolean).join(" "),
+            again: `Send only ${inWords2([nameOfTrigger(request), ...unsent])}.`
           };
         };
         for (const request of triggerPlan) {
