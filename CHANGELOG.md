@@ -70,6 +70,18 @@ something belongs to another client; the first entry names what it cannot see. E
 - **Sections and SEO in one call, and a borrowed global section** (bl-1239, bl-1094). `{sections, seo}` builds a new step at once, and
   `{globalSection: {id, fromPageId}}` puts the shared header or footer of the funnel on a page.
 - **`null` takes an animation away** (bl-800).
+- **A publish keeps the schema (JSON-LD) of the page** (bl-1107, bl-1525). `build_funnel_page` sends the schema of the page along with each save,
+  as the page builder does. Without it, the AI of HighLevel wrote another one at each publish. When another schema is there after the
+  publish, the answer starts with that.
+- **A button that leads nowhere is named** (bl-1104). Every build and page edit says which button has no action, no address, no step or no
+  product; before a publish it is the first sentence. `audit_site` has the same check for all pages.
+- **A style change writes only what you name** (bl-490, bl-1103). A `set` on an element put its whole style on the box around it: a new corner
+  radius made a picture larger. Now the value goes into the rule of the element, in the place of the old one, and the rules for phones still
+  win. An icon of a button that you take away is gone for visitors too (bl-1249).
+- **A page asks only for the fonts that it uses** (bl-489), and never for Arial, Georgia and others that every device has. Every full build asked
+  for three fonts that nobody had chosen.
+- **`edit_funnel` changes the name of a step product** (`name`, bl-821), **and the colours and the link text of the cookie banner** (`colors`,
+  `linkText`, bl-1085).
 - **A refused raw request says what to change** (bl-1584). When HighLevel's answer names a field, the advice says: leave it out, add it, or send it
   as another type. Before, it said only to look at the target. 186 of the 318 different refusals in our records become clear.
 - **A tool never writes over a file that is there.** `export_workflow` and `get_workflow_logs` replace only their own earlier file of the same
@@ -92,6 +104,10 @@ something belongs to another client; the first entry names what it cannot see. E
 - **"Published" means that people can open the page.** `build_funnel_page` said it also for a hidden page. Now it reads the address: when
   the page is hidden, the first sentence says so and names the call that opens it. When HighLevel shows no address, the answer is "not
   known" with the read to do, because HighLevel can list a new address late.
+- **A canonical link given as `{rel, href}` works** (bl-1097). It was stored, and nothing read it. It is stored as `{name, content}` now.
+- A class given as a plain list or as a text shows on the page (bl-561); before, the answer was "ok" and the class was nowhere.
+- The hint `builderSaveWouldChange` names a picture only for a rule that reaches it (bl-1092). A redirect from `/` is refused without the advice
+  to redirect the whole domain (bl-1081).
 - In a page edit, a `set` with a key that it does not take, or that changes nothing, is refused; it said "applied" before. An empty value
   now takes the old one away.
 
