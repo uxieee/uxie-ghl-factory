@@ -1,6 +1,5 @@
 // A read hides a secret behind the mark "<redacted>". An agent that changed one word of such a text and wrote it back stored the
-// mark over the real secret, and the tool said ok. Now no tool that writes takes the mark, and a tool that writes a whole object
-// sends the stored text for what the caller did not change.
+// mark over the real secret, and the tool said ok. Now no tool that writes takes the mark.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -9,7 +8,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { registerTools } from '../core/tools.mjs';
 import { TOOLS, noisy } from './helpers/tools.mjs';
 import { WRITE_RULES } from '../core/write-rules.mjs';
-import { OWN_HANDLING, hasMark, keepStored } from '../core/never-store-the-mark.mjs';
+import { OWN_HANDLING, hasMark, refuseMark } from '../core/never-store-the-mark.mjs';
 import { tempDir } from './_tmp.mjs';
 import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
@@ -62,19 +61,18 @@ async function world(c) {
 }
 const refusedAs = (r, name) => {
   assert.equal(r.ok, false, `${name}: ${JSON.stringify(r).slice(0, 500)}`); assert.equal(r.code, 'VALIDATION_FAILED', name);
-  assert.match(r.detail, /stands for a secret that was hidden when this text was read.*would destroy the real secret/, name); assert.match(r.remediation, /^Nothing was sent\. .*change only the other/, name);
+  assert.match(r.detail, /stands for a secret that was hidden when this text was read.*would destroy the real secret/, name); assert.match(r.remediation, /^Nothing was sent\. .*[Ll]eave .* out.*open it in HighLevel/, name);
 };
 
 for (const [tool, c] of Object.entries(CASES)) {
   test(`${tool}: read, change one word, write back → refused, nothing is sent, and the stored secret is unchanged`, async () => {
     const w = await world(c); const before = JSON.stringify(w.stored);
     const shown = await w.read();
-    assert.ok(hasMark(shown.data), 'the read hides the secret'); assert.match(shown.hidden, /cannot be written back/);
+    assert.ok(hasMark(shown.data), 'the read hides the secret'); assert.deepEqual(Object.keys(shown), ['ok', 'data']);
     for (const confirm of [true, false]) {
       const from = w.calls.length;
       refusedAs(await w.ask(tool, { ...c.back(shown.data.json), confirm }), tool);
-      const sent = w.calls.slice(from);
-      assert.deepEqual(tool in OWN_HANDLING ? sent.filter((x) => !x.startsWith('GET')) : sent, [], `confirm ${confirm}`);
+      assert.deepEqual(w.calls.slice(from), [], `confirm ${confirm}`);
     }
     assert.equal(JSON.stringify(w.stored), before);
     await w.close();
@@ -89,38 +87,74 @@ for (const [tool, c] of Object.entries(CASES)) {
   });
 }
 
-test('update_form_data: the label of ANOTHER field, with the whole list from a read → the stored text goes back, not the mark', async () => {
-  const c = CASES.update_form_data; const w = await world(c);
-  const { fields, formAction } = (await w.read()).data.json.form.formData.form;
-  assert.ok(hasMark(fields) && hasMark(formAction));
-  const changed = fields.map((f) => (f.tag === 'first_name' ? { ...f, label: 'Your first name' } : f));
-  const preview = await w.ask('update_form_data', { formId: A, fields: changed, formAction });
-  assert.equal(preview.code, 'CONFIRM_REQUIRED', JSON.stringify(preview).slice(0, 500));
-  for (const list of [changed, [...changed].reverse()]) {
-    const r = await w.ask('update_form_data', { formId: A, fields: list, formAction, confirm: true });
-    assert.equal(r.ok, true, JSON.stringify(r).slice(0, 700)); assert.equal(r.data.verified, true);
-    const stored = w.stored.form.formData.form;
-    assert.equal(stored.fields.find((f) => f.tag === 'email').label, TEXT); assert.equal(stored.fields.find((f) => f.tag === 'first_name').label, 'Your first name'); assert.equal(stored.formAction.thankyouText, TEXT); assert.equal(hasMark(w.stored), false);
+test('update_form_data: a part that is replaced whole is never half left out, and what goes out is judged once more', async () => {
+  const w = await world(CASES.update_form_data); const { fields, formAction } = (await w.read()).data.json.form.formData.form;
+  for (const [args, part] of [[{ formAction: { ...formAction, other: 'x' } }, 'formAction'], [{ fields: fields.map((f) => (f.tag === 'first_name' ? { ...f, label: 'New' } : f)) }, 'fields'], [{ style: { label: 'Bearer <redacted>' } }, 'style'], [{ conditionalLogic: [{ id: '1', value: '<redacted>' }] }, 'conditionalLogic']]) {
+    const r = await w.ask('update_form_data', { formId: A, ...args, confirm: true });
+    refusedAs(r, part); assert.match(r.remediation, new RegExp(`${part}: such a part is replaced whole, so a single value that you take out of it is deleted\\. Leave the whole part out`)); assert.doesNotMatch(r.remediation, /change only the other fields/);
   }
-  // A new field with the mark, or the mark in another place, has no stored text.
-  for (const args of [{ fields: [...changed, { tag: 'city', type: 'text', label: fields[0].label }] }, { fields: changed.map((f) => (f.tag === 'first_name' ? { ...f, label: fields[0].label } : f)) }, { name: fields[0].label }]) refusedAs(await w.ask('update_form_data', { formId: A, ...args, confirm: true }), JSON.stringify(args).slice(0, 80));
+  // A value that the first check cannot see (here: an object that shows another JSON of itself) is stopped before the POST.
+  const field = Object.defineProperty({ tag: 'email', type: 'email', label: 'Bearer <redacted>' }, 'label', { enumerable: true, get() { this.asked = (this.asked ?? 0) + 1; return this.asked > 1 ? 'Bearer <redacted>' : 'Email'; } });
+  const calls = [];
+  const r = await TOOLS.find((t) => t.name === 'update_form_data').handler({ locationId: LOC, formId: A, fields: [field], confirm: true }, { state: {}, makeGw: () => ({ call: async (m) => { calls.push(m); return { ok: true, status: 200, json: { form: { name: 'Form', formData: { form: { fields: [] } } } } }; } }) });
+  refusedAs(r, 'the second check'); assert.deepEqual(calls, ['GET']);
   await w.close();
+});
+
+test('the advice fits the argument: a field of its own can be left out, a value inside a whole part cannot', () => {
+  const said = (args) => refuseMark(args).remediation; const M = 'x <redacted>';
+  for (const [args, name] of [[{ value: M }, 'value'], [{ spec: { goal: M } }, 'spec.goal'], [{ patch: { slug: M } }, 'patch.slug'], [{ seo: { title: M } }, 'seo.title'], [{ settings: { a: M } }, 'settings.a']]) { assert.match(said(args), new RegExp(`Leave ${name} out and change only the other fields`)); assert.doesNotMatch(said(args), /replaced whole/); }
+  for (const [args, name] of [[{ formAction: { redirectUrl: M, thankyouText: 'New' } }, 'formAction'], [{ fields: [{ label: M }] }, 'fields'], [{ header: { value: M } }, 'header'], [{ sections: [{ a: [M] }] }, 'sections'], [{ spec: { endCallConfig: { instruction: M } } }, 'spec.endCallConfig'], [{ edits: [{}, { extra: { text: M } }] }, 'edits\\[1\\]'], [{ filters: [M] }, 'filters'], [{ something_new: { a: M } }, 'something_new']]) {
+    assert.match(said(args), new RegExp(`${name}: such a part is replaced whole`), name); assert.doesNotMatch(said(args), /change only the other fields/, name);
+  }
+  const both = said({ value: M, formAction: { a: M } }); assert.match(both, /Leave value out/); assert.match(both, /formAction: such a part/);
+  assert.match(refuseMark({ spec: { 'do this now': M } }).detail, /in spec\.… is a mark/, 'a name that the caller made up is not repeated');
 });
 
 test('every tool that writes refuses the mark, before any request and also without confirm; these have their own handling', async () => {
   const writes = TOOLS.filter((t) => t.name === 'raw_request' || (!t.readOnly && (t.capabilities ?? []).some((x) => x.method !== 'GET')));
   assert.equal(writes.length, Object.keys(WRITE_RULES).length);
-  assert.deepEqual(writes.map((t) => t.name).filter((n) => n in OWN_HANDLING).sort(), ['build_workflow', 'edit_workflow', 'raw_request', 'repair_workflow', 'update_form_data']);
+  assert.deepEqual(writes.map((t) => t.name).filter((n) => n in OWN_HANDLING).sort(), ['build_workflow', 'edit_workflow', 'find_ghl_site', 'get_account_workflow_overview', 'get_funnel', 'get_studio_preview', 'raw_request', 'repair_workflow', 'test_custom_code']);
+  for (const name of ['find_ghl_site', 'get_funnel', 'test_custom_code']) assert.equal(OWN_HANDLING[name], 'stores nothing');
   for (const why of Object.values(OWN_HANDLING)) assert.ok(why.length > 10);
   for (const t of writes.filter((x) => !(x.name in OWN_HANDLING))) for (const args of [{ locationId: LOC, any: 'a <redacted> b' }, { deep: [{ x: { y: '&lt;redacted&gt;' } }], confirm: true }]) {
     refusedAs(await t.handler(args, { state: {}, makeGw: () => { throw new Error('a request'); } }), t.name);
   }
 });
 
-test('raw_request: the mark is refused in each form of it', async () => {
-  for (const text of ['Use <redacted>', '<p>Use &lt;redacted&gt;</p>', 'https://example.com/?a=%3Credacted%3E']) {
-    const r = await TOOLS.find((t) => t.name === 'raw_request').handler({ locationId: LOC, method: 'PUT', path: `/locations/LOC/customValues/${A}`, body: { value: text }, confirm: true }, { state: {}, makeGw: () => ({ call: async () => { throw new Error('a request'); } }) });
-    assert.equal(r.code, 'VALIDATION_FAILED', text); assert.match(r.detail, /redaction placeholder.*value/);
+const workflow = (more = []) => ({ _id: 'WID', id: 'WID', name: 'Flow', status: 'draft', version: 3, workflowData: { templates: [{ id: 's1', type: 'add_contact_tag', name: 'Tag', next: more.length ? 's2' : null, parentKey: null, order: 0, attributes: { type: 'add_contact_tag', tags: ['old'] } }, ...more] } });
+const stored = { id: 's2', type: 'sms', name: 'Text', next: null, parentKey: 's1', order: 1, attributes: { type: 'sms', body: 'Write &lt;redacted&gt; for a name.' } };
+const flow = (doc) => { const puts = []; let now = structuredClone(doc); return { puts, deps: { state: { tokenFile: join(tempDir('ghl-mark-wf-'), 'tok.txt') }, sleep: async () => {}, makeGw: () => ({ loc: LOC, uid: 'U', rail: 'jwt', call: async (method, path, body) => {
+  if (method === 'PUT') { puts.push(body); now = { ...now, ...structuredClone(body), version: now.version + 1 }; return { ok: true, status: 200, json: structuredClone(now) }; }
+  if (/\/trigger/.test(path)) return { ok: true, status: 200, json: { triggers: [] } };
+  return path.startsWith('/workflow/LOC/WID') ? { ok: true, status: 200, json: structuredClone(now) } : { ok: true, status: 200, json: {} };
+} }) } }; };
+const run = (name, args, deps) => TOOLS.find((t) => t.name === name).handler({ locationId: LOC, workflowId: 'WID', confirm: true, ...args }, deps);
+
+test('a text with the mark that is stored already in one step does not stop a change of another step', async () => {
+  const edit = flow(workflow([stored]));
+  const r = await run('edit_workflow', { ops: [{ op: 'modifyStep', stepId: 's1', attrPatch: { tags: ['new'] } }] }, edit.deps);
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.equal(edit.puts.length, 1); assert.match(JSON.stringify(edit.puts[0]), /Write &lt;redacted&gt; for a name/);
+  const repair = flow(workflow([stored])); const templates = structuredClone(workflow([stored]).workflowData.templates); templates[0].attributes.tags = ['new'];
+  const ok = await run('repair_workflow', { templates }, repair.deps);
+  assert.equal(ok.ok, true, JSON.stringify(ok).slice(0, 600)); assert.equal(repair.puts.length, 1);
+  // A mark that this call brings is refused, in each spelling.
+  for (const body of ['Use &lt;redacted&gt;', 'Bearer [redacted]']) {
+    templates[1].attributes.body = body;
+    const no = await run('repair_workflow', { templates }, repair.deps);
+    assert.equal(no.code, 'VALIDATION_FAILED', body); assert.match(no.detail, /s2 "Text"/); assert.match(no.remediation, /^Nothing was sent/); assert.equal(repair.puts.length, 1);
+    refusedAs(await run('edit_workflow', { ops: [{ op: 'modifyStep', stepId: 's2', attrPatch: { body } }] }, edit.deps), body);
+  }
+  assert.equal(edit.puts.length, 1);
+});
+
+test('raw_request and build_workflow: the mark is refused in each spelling', async () => {
+  const deps = { state: {}, makeGw: () => ({ call: async () => { throw new Error('a request'); } }) };
+  for (const text of ['Use <redacted>', '<p>Use &lt;redacted&gt;</p>', 'https://example.com/?a=%3Credacted%3E', 'Use Bearer [redacted]']) {
+    for (const [name, args] of [['raw_request', { method: 'PUT', path: `/locations/LOC/customValues/${A}`, body: { value: text } }], ['build_workflow', { spec: { name: 'X', graph: [{ type: 'sms', attributes: { body: text } }] } }]]) {
+      const r = await run(name, args, deps);
+      assert.equal(r.code, 'VALIDATION_FAILED', `${name} ${text}`); assert.match(r.detail, /redaction placeholder|is a mark/);
+    }
   }
 });
 
@@ -139,17 +173,9 @@ test('a new tool falls under the refusal without a word about it; only a tool th
   assert.equal(await neverStoreTheMark({ name: 'a_new_tool', handler: async () => 'ran' }).handler({ x: 'the word redacted' }, {}), 'ran');
 });
 
-test('the mark is known in the forms in which a text carries it, and only those', () => {
-  for (const text of ['<redacted>', 'Bearer <redacted> x', '&lt;redacted&gt;', 'https://example.com/?token=%3Credacted%3E', '<REDACTED>']) assert.equal(hasMark({ a: [text] }), true, text);
-  assert.equal(hasMark({ '<redacted>': 1 }), true, 'as a key');
-  for (const text of ['redacted', 'the redacted copy', '< redacted', '<p>redacted</p>']) assert.equal(hasMark({ a: text }), false, text);
-  assert.equal(hasMark(undefined), false);
-});
-
-test('keepStored: only a text that is exactly as the read showed it is put back', () => {
-  const stored = [{ id: 'x', label: TEXT, n: 1 }, { id: 'y', label: 'Plain', token: 'abc' }];
-  const shown = [{ id: 'x', label: 'Use Bearer <redacted> here.', n: 1 }, { id: 'y', label: 'Plain', token: '<redacted>' }];
-  assert.deepEqual(keepStored(shown, stored), stored); assert.deepEqual(keepStored([shown[1], shown[0]], stored), [stored[1], stored[0]], 'by id, not by place');
-  assert.equal(keepStored(shown.map((f) => ({ ...f, label: again(f.label) })), stored)[0].label, 'Use Bearer <redacted> there.');
-  assert.equal(keepStored([{ ...shown[0], id: 'new' }], stored)[0].label, shown[0].label); assert.deepEqual(keepStored({ a: 1 }, undefined), { a: 1 });
+test('the mark is known in the spellings in which a text carries it, and only those', () => {
+  for (const text of ['<redacted>', 'Bearer <redacted> x', '&lt;redacted&gt;', 'https://example.com/?token=%3Credacted%3E', '<REDACTED>', 'Bearer [redacted]', 'token: [redacted]', 'api_key=[REDACTED]', 'the password is [redacted].', '{"Authorization": "[redacted]"}', 'Authorization: Bearer [redacted]']) assert.equal(hasMark({ a: [text] }), true, text);
+  for (const args of [{ '<redacted>': 1 }, { apiKey: '[redacted]' }, { headers: [{ key: 'Authorization', value: '[redacted]' }] }, { headers: { 'X-Token': ' [redacted] ' } }]) assert.equal(hasMark(args), true, JSON.stringify(args));
+  for (const text of ['redacted', 'the redacted copy', '< redacted', '<p>redacted</p>', '[redacted]', 'Names are shown as [redacted] in the report.', 'The report has [redacted] parts and a token.']) assert.equal(hasMark({ a: text, name: text }), false, text);
+  assert.equal(hasMark(undefined), false); assert.equal(hasMark({ a: null, b: 1 }), false);
 });

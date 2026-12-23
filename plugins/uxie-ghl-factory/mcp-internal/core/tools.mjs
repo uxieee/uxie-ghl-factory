@@ -10,7 +10,7 @@ import { ok, fail, fromHttp, CODES, containsSecrets, explainSecret, scrubSecrets
 import { authStatus, DEFAULT_TOKEN_FILE, readCredentials } from './auth.mjs';
 import { checkLocationBinding } from './location-binding.mjs';
 import { outwardStepsOf, digestOf } from './publish-confirmation.mjs';
-import { MARK_NOTE, hasMark, keepStored, neverStoreTheMark, refuseMark } from './never-store-the-mark.mjs';
+import { neverStoreTheMark, refuseMark, refuseNewMark } from './never-store-the-mark.mjs';
 import { refuseRawRequest, refuseEmptyWriteBody, matchCatalogRow, refuseRedactedWrite, restoreRedactedForValidation } from './raw-request-guards.mjs';
 import { sendClassFor, sendClassWithToken, requireSendAck, nonCanonicalPathReason } from './send-class.mjs';
 import { scanPage, judge, judgeVersions, judgeRouting, judgePathCollisions, judgePageRecord, judgeRendered, judgeStyles, normaliseTag } from './site-audit.mjs';
@@ -6775,6 +6775,8 @@ export const TOOLS = [
       // (final review W6b). Repair and edit refuse it the same way — there is no hatch.
       const redactedSpec = refuseRedactedWrite(args.spec);
       if (redactedSpec) return fail(CODES.VALIDATION_FAILED, redactedSpec.message, redactedSpec.hint);
+      const marked = refuseMark({ spec: args.spec });   // the other spellings of the mark
+      if (marked) return marked;
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       if (args.dryRun === true) return dryRunBuild(args, gw);
       const report = await orchestrate(args.spec, gw, {
@@ -6974,8 +6976,9 @@ export const TOOLS = [
         if (read.failure) return read.failure;
         args = { ...args, ops: read.ops };
       }
-      // Triggers and new steps, also from a file. A mark in a modifyStep is refused below, where the step has a name.
-      const marked = refuseMark({ ...args, ops: Array.isArray(args.ops) ? args.ops.filter((o) => o?.op !== 'modifyStep') : args.ops });
+      // Only what this call sends, also from a file: triggers and new steps too. "<redacted>" in a modifyStep is refused below, where
+      // the step has a name.
+      const marked = refuseMark({ ...args, ops: Array.isArray(args.ops) ? args.ops.map((o) => (o?.op === 'modifyStep' && JSON.stringify(o).includes(REDACTED) ? null : o)) : args.ops });
       if (marked) return marked;
       // insertAfter {steps} → single-step ops, before any pre-pass (resolver, tags, marketplace, shape check) reads them
       try { if (Array.isArray(args.ops)) args = { ...args, ops: expandInsertSteps(args.ops) }; }
@@ -7955,6 +7958,8 @@ export const TOOLS = [
         return fail(CODES.ENGINE_ABORT, 'workflow GET did not return workflowData.templates',
           'Confirm the workflow id and retry; nothing was written.');
       }
+      const marked = refuseNewMark(args.templates, beforeTemplates);
+      if (marked) return marked;
       // A compiled spec step reads in the stored step's key order, so an unchanged step diffs as unchanged.
       if (specTriggers) {
         const storedById = new Map(beforeTemplates.map((t) => [t.id, t]));
@@ -10608,6 +10613,8 @@ export const TOOLS = [
       if (method !== 'GET') {
         const redactedRefusal = refuseRedactedWrite(body);
         if (redactedRefusal) return fail(CODES.VALIDATION_FAILED, redactedRefusal.message, redactedRefusal.hint);
+        const marked = refuseMark({ body });   // the other spellings of the mark
+        if (marked) return marked;
       }
 
       // Any POST/PUT/PATCH with nothing to send, on any route (wave21). After the path-scoped rules
@@ -11840,11 +11847,6 @@ export const TOOLS = [
       }
       const form = current.json?.form ?? {};
       const before = form.formData?.form ?? {};
-      // `fields` and the others are sent whole, so a label that the caller did not touch comes along with its secret hidden.
-      const shown = scrubSecrets(current.json)?.form?.formData?.form ?? {};
-      args = { ...args, ...Object.fromEntries(patch.map((k) => [k, keepStored(args[k], before[k], shown[k])])) };
-      const marked = refuseMark(args);
-      if (marked) return marked;
       const after = { ...before };
       for (const k of patch) after[k] = args[k];
       if (grouped?.address) after.address = grouped.address;
@@ -11884,6 +11886,9 @@ export const TOOLS = [
       const flatMirror = Object.fromEntries(['fields', 'formAction', 'style']
         .filter((k) => form.formData?.[k] !== undefined && after[k] !== undefined)
         .map((k) => [k, after[k]]));
+      // The values that this call changes, as they go out: `address` is made here from the fields.
+      const marked = refuseMark(Object.fromEntries([...patch, ...(grouped?.address ? ['address'] : [])].map((k) => [k, after[k]])));
+      if (marked) return marked;
       const saved = await gw.call('POST', `/forms/${id}`, {
         name,
         formData: { ...(form.formData ?? {}), ...flatMirror, form: after },
@@ -15767,7 +15772,7 @@ export function registerTools(server, deps, tools = TOOLS) {
         const result = validateRegisteredArgs(t, safeArgs)
           ?? checkLocationBinding({ tool: t, args: safeArgs, allowed: deps.state?.allowedLocations ?? null, legacyLocationsEnvSet: deps.state?.legacyLocationsEnv ?? false, endpoints: endpoints() })
           ?? await t.handler(safeArgs, deps);
-        return { content: [{ type: 'text', text: JSON.stringify(result?.ok === true && hasMark(result) ? { ...result, hidden: MARK_NOTE } : result, null, 2) }] };
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
       });
   }
 }

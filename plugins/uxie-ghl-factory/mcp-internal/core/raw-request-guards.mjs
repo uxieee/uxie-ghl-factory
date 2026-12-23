@@ -10,7 +10,6 @@
 // Pure on purpose: no gateway, no catalogue read. tools.mjs passes what it already holds.
 
 import { REDACTED } from './errors.mjs';
-import { hasMark } from './never-store-the-mark.mjs';
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const pathOnly = (path) => String(path).split('?')[0].replace(/\/+$/, '');
@@ -257,7 +256,7 @@ export function matchCatalogRow(pool, method, path) {
 function findRedactedValues(payload) {
   const hits = [];
   const walk = (node, path, step) => {
-    if (typeof node === 'string' && hasMark(node)) {
+    if (typeof node === 'string' && node.includes(REDACTED)) {
       hits.push({ id: step?.id, name: step?.name, type: step?.type, path });
       return;
     }
