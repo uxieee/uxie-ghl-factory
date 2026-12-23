@@ -27,7 +27,7 @@ import { replaceText, textAt } from './page-text.mjs';
 import { landedOf } from './page-file.mjs';
 import { nodeLayerCss, storedMap, LAYER_SPEC_KEYS } from './style-layer.mjs';
 import { applyDynamicText, DTR_KINDS } from './dynamic-text.mjs';
-import { typographyValue, setRootVars, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, upsertCustomFont, customFamily, setPageColors, pageColorValue, PAGE_COLOR_SLOTS } from './page-fonts.mjs';
+import { typographyValue, setRootVars, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, isWebFont, upsertCustomFont, customFamily, setPageColors, pageColorValue, PAGE_COLOR_SLOTS } from './page-fonts.mjs';
 import { entranceClass, hoverClass, entranceCss, hoverCss, stripAnimationCss, parentAnimationOffset, ENTRANCE_METAS, HOVER_METAS } from './page-animation.mjs';
 
 const mergeInto = (node, key, patch) => {
@@ -153,7 +153,7 @@ function cloneNode(pageData, o) {
     const copy = { ...rest, ...(rest.isGlobal === true ? { isGlobal: false } : {}), id: newId, metaData: meta, elements, general: { ...(general ?? {}), sectionStyles: copyRulesUnderNewIds(general?.sectionStyles ?? '', ids) } };
     const secs = pageData.sections;
     pageData.sections = [...secs.slice(0, hit.sectionIndex + 1), copy, ...secs.slice(hit.sectionIndex + 1)].map((x, k) => ({ ...x, sequence: k }));
-    return { cloneId: newId, cloned: 'section', at: hit.sectionIndex + 1, ids: Object.fromEntries(ids) };
+    return { cloneId: newId, cloned: 'section', at: hit.sectionIndex + 1, ids: Object.fromEntries(ids), ...(rest.isGlobal === true ? { note: 'The copy belongs to this page only: a change of the global section does not reach it.' } : {}) };
   }
   const cur = parentOf(hit.section, o.nodeId);
   if (!cur) return { error: 'this node has no parent' };
@@ -586,7 +586,7 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
           if (fam) fams.push(fam); else upsertCustomFont(next, family);
         }
         const g = next.general?.general;
-        if (g) { const merged = [...new Set([...(g.fontsToLoad ?? []), ...fams])]; g.fontsToLoad = merged; g.fontsToLoadForPreview = merged; }
+        if (g) { const merged = [...new Set([...(g.fontsToLoad ?? []), ...fams.filter(isWebFont)])]; g.fontsToLoad = merged; g.fontsToLoadForPreview = merged; }
         next.pageStyles = setRootVars(next.pageStyles, vars);
         changed.push('settings.settings.typography', 'general.general.fontsToLoad', 'pageStyles');
       }
@@ -712,7 +712,7 @@ export function verifyEdits(stored, report) {
           continue;
         }
         if (stored.settings?.settings?.typography?.fonts?.[key]?.value?.text !== family) wrong.push(`typography.${key}`);
-        if (!(stored.general?.general?.fontsToLoad ?? []).includes(family)) wrong.push(`fontsToLoad.${family}`);
+        if (isWebFont(family) && !(stored.general?.general?.fontsToLoad ?? []).includes(family)) wrong.push(`fontsToLoad.${family}`);
         if (!new RegExp(`--${varName}\\s*:\\s*'${family.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'`).test(stored.pageStyles ?? '')) wrong.push(`pageStyles.--${varName}`);
       }
       for (const slot of Object.keys(PAGE_COLOR_SLOTS)) {

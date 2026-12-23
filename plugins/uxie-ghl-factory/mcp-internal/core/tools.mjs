@@ -2243,10 +2243,10 @@ function applyTypography(pageData, typo, reg) {
   }
   const g = pageData.general?.general;
   if (g) {
-    const merged = [...new Set([...(g.fontsToLoad ?? []), ...reg.families()])];
+    const merged = [...new Set([...(g.fontsToLoad ?? []), ...reg.toLoad()])];
     g.fontsToLoad = merged; g.fontsToLoadForPreview = merged;
   }
-  pageData.fontsForPreview = [...new Set([...(pageData.fontsForPreview ?? []), ...reg.families()])];
+  pageData.fontsForPreview = [...new Set([...(pageData.fontsForPreview ?? []), ...reg.toLoad()])];
   pageData.pageStyles = setRootVars(pageData.pageStyles, vars);
   return vars;
 }
@@ -13908,7 +13908,6 @@ export const TOOLS = [
       // Every font family the page writes goes through a page variable, named as the builder names it, so it
       // still loads after anyone saves the page in the builder (bl-267; core/page-fonts.mjs). `fonts.reg`
       // collects them; `fonts.typography` is the page's headline/content setting a `font:` element needs.
-      const DEFAULT_FONTS = ['Arial', 'Georgia', 'Roboto'];
       // A typography slot may name an UPLOADED font by id ({customFontId}); resolve each against the location's
       // custom fonts before anything is composed, so a wrong id is refused rather than written as a dead face.
       const slots = [args.typography, ...(args.edits ?? []).filter((e) => e.op === 'page').map((e) => e.typography)].filter(Boolean);
@@ -13943,7 +13942,7 @@ export const TOOLS = [
           }
         }
       }
-      const fonts = { reg: fontRegistry(args.fonts ?? DEFAULT_FONTS), typography: { headline: args.typography?.headlineFont ?? null, content: args.typography?.contentFont ?? null } };
+      const fonts = { reg: fontRegistry(args.fonts), typography: { headline: args.typography?.headlineFont ?? null, content: args.typography?.contentFont ?? null } };
       const viaVar = (st) => {
         if (!st?.fontFamily) return st;
         const ff = st.fontFamily;
@@ -14107,7 +14106,7 @@ export const TOOLS = [
         }
         pageData = buildPageData({
           pageId: args.pageId, stepId: args.stepId, funnelId: args.funnelId, locationId: args.locationId,
-          sections, pageStyles: `${args.pageStyles ?? ''}${popups.map((p) => p.css).join('')}`, fonts: fonts.reg.families(), colors: args.colors,
+          sections, pageStyles: `${args.pageStyles ?? ''}${popups.map((p) => p.css).join('')}`, fonts: fonts.reg.toLoad(), colors: args.colors,
         });
         pageData.popupsList = popups.map((p) => p.entry);
         applyTypography(pageData, typo, fonts.reg);

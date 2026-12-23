@@ -963,7 +963,7 @@ export function applyPalette(pageData) {
   return pageData;
 }
 
-export const buildPageData = ({ pageId, stepId, funnelId, locationId, sections, pageStyles = '', fonts = ['Arial', 'Georgia', 'Roboto'], colors = [], pageBackground = 'var(--white)' }) => ({
+export const buildPageData = ({ pageId, stepId, funnelId, locationId, sections, pageStyles = '', fonts = [], colors = [], pageBackground = 'var(--white)' }) => ({
   funnelId, locationId, pageId, id: pageId, stepId,
   // A global section was taken from another page as it is there (global-section.mjs), and stays so.
   sections: sections.map((s, i) => (s.isGlobal === true ? { ...s, sequence: i } : {
@@ -983,7 +983,7 @@ export const buildPageData = ({ pageId, stepId, funnelId, locationId, sections, 
       textColor: { value: { label: 'var(--black)', value: '#000000' } },
       linkColor: { value: { label: 'var(--blue)', value: '#188bf6' } },
     } } } },
-  // fontsToLoad and colors are MANDATORY — absent, the public render 500s.
+  // fontsToLoad and colors are MANDATORY — absent, the public render 500s. An empty list is right: a page builder save writes it too (bl-489).
   general: { general: { colors, fontsToLoad: fonts, fontsToLoadForPreview: fonts, pageStyles: '', customFonts: [] } },
   pageStyles, popups: [], popupsList: [], fontsForPreview: [], trackingCode: { headerCode: '', footerCode: '' },
 });
