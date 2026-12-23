@@ -104,3 +104,7 @@ test('a custom field that cannot be read by its id gets no new name', async () =
   const s = server('customFields', { id: ID, name: 'Size', dataType: 'TEXT' }), call = s.call; s.call = async (m, p, b) => (m === 'GET' && p.endsWith(ID) ? { ok: false, status: 500, json: {} } : call(m, p, b));
   const r = await run('manage_custom_field', s, { expectedName: 'Size', name: 'Shirt size', confirm: true }); assert.equal(r.ok, false); assert.match(r.detail, /could not be read, so nothing was sent/); assert.deepEqual(s.puts, []);
 });
+test('the read of one custom field stands in the list of routes of the tool', () => {
+  const routes = (name) => TOOLS.find((t) => t.name === name).capabilities.map((c) => `${c.method} ${c.path}`);
+  assert.ok(routes('manage_custom_field').includes('GET /locations/{loc}/customFields/{id}')); assert.equal(routes('manage_tag').includes('GET /locations/{loc}/tags/{id}'), false);
+});

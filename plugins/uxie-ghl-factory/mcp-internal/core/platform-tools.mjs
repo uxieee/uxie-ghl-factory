@@ -153,6 +153,7 @@ export function makePlatformTools(deps) {
   const crud = (kind) => [
     { method: 'GET', path: `/locations/{loc}/${KINDS[kind].path}`, origin: SERVICES },
     { method: 'POST', path: `/locations/{loc}/${KINDS[kind].path}`, origin: SERVICES },
+    ...(KINDS[kind].inList ? [] : [{ method: 'GET', path: `/locations/{loc}/${KINDS[kind].path}/{id}`, origin: SERVICES }]),
     { method: 'PUT', path: `/locations/{loc}/${KINDS[kind].path}/{id}`, origin: SERVICES },
     { method: 'DELETE', path: `/locations/{loc}/${KINDS[kind].path}/{id}`, origin: SERVICES },
   ];
