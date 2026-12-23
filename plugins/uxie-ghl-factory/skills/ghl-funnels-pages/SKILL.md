@@ -1,6 +1,6 @@
 ---
 name: ghl-funnels-pages
-description: "Build or fix a GoHighLevel funnel, landing page, website or webinar: design, SEO, tracking, domain, 404s. Also blogs and posts, and the brand kit: boards, colours, fonts, brand voice."
+description: "Build or fix a GoHighLevel funnel, landing page, website or webinar: design, SEO, tracking, domain, 404s. Also blog posts and the brand kit: colours, fonts, brand voice."
 ---
 
 # GHL funnels, pages and websites

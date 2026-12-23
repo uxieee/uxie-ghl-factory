@@ -31,6 +31,10 @@ in the answer of the tool at the moment when it matters.
   that are open now.
 - **None of these is silent when its own read fails.** Then the answer says what nobody looked at, and where to look.
 
+- **A skill for social posts and email campaigns** (`ghl-social-email`, bl-615). It starts from the problem (no posts for weeks, few repeat buyers, a launch), leads the
+  assistant through HighLevel's official commands, counts the people first, and asks before anything goes out. It is written from HighLevel's own pages: we have not
+  run a post or a campaign, and it says so. Ten older descriptions are shorter to make room.
+
 ### Changed
 - **A name in an id field of a workflow step becomes the id** (bl-1595), in a build, an added step and a changed step: pipeline, stage, calendar, user, workflow and
   agent. It went out as it stood, HighLevel stored it, and the step did nothing. A name that nobody has or that two objects have is refused before any write, with

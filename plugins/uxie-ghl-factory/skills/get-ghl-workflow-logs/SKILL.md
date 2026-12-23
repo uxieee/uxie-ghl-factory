@@ -1,6 +1,6 @@
 ---
 name: get-ghl-workflow-logs
-description: "What happened to contacts in a GoHighLevel workflow: who is stuck or skipped, did its email or SMS send, run logs. Read only. Workflow not working: ghl-workflow-specialist first."
+description: "What happened to contacts in a GoHighLevel workflow: who is stuck or skipped, did its email or SMS send. Read only. Workflow not working: ghl-workflow-specialist first."
 ---
 
 # Get GHL Workflow Logs

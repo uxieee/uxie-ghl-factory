@@ -180,6 +180,7 @@ public-API path:
 | Book/list/update appointments, calendar config | Public (MCP) | Mature surface |
 | Send/read messages in a conversation | Public (MCP) | Covered; bot config is not |
 | Inbox search by message text, saved views, drafts, snippets, manual-actions queue | Internal: `search_messages`, `manage_inbox_items`, `manage_snippets`, `read_conversation_settings` | `references/inbox.md`; none of them sends. A send through `raw_request` has `confirm:true` as its only gate |
+| Plan social posts; send an email campaign | Public (MCP) | `ghl-social-email` — official commands only, not proven by us; both go out to many people: count first, then ask |
 | Inspect a workflow's full trigger/action JSON | Internal, read-only | `get-ghl-workflow-json` — no public equivalent |
 | Create/edit a workflow's structure | Internal, write | `create-ghl-workflow` — no public equivalent; write rails apply |
 | Create a funnel, add a page, inject custom HTML | Internal, write | `ghl-funnels-pages` — no public equivalent; write rails apply |

@@ -1,6 +1,6 @@
 ---
 name: ghl-orientation
-description: "Start here for any GoHighLevel (GHL) task or question, even with no GHL tool: a business problem (such as missed calls, no-shows, few reviews, unpaid invoices), what an account holds, a map of it, what a term means, or which skill or API fits. Covers contacts, custom fields and values, tags, tasks, smart lists, the sub-account record, the inbox (find, send, snippets), reviews, ads and the app store. Routes to workflows, chat and voice AI, calendars, forms, funnels, blogs, courses, events, payments, stores, pipelines, snapshots, AI Studio and setup."
+description: "Start here for any GoHighLevel (GHL) task or question, even with no GHL tool: a business problem (such as missed calls, no-shows, few reviews, unpaid invoices), what an account holds, a map of it, what a term means, which skill or API fits. Covers contacts, custom fields and values, tags, tasks, smart lists, the sub-account record, inbox (find, send, snippets), reviews, ads, app store. Routes to workflows, social and email, chat and voice AI, calendars, forms, funnels, blogs, courses, events, payments, stores, pipelines, snapshots, AI Studio and setup."
 ---
 
 # GHL Orientation
@@ -134,6 +134,11 @@ wrong surface returns an empty list, which reads as "the site does not exist".
 So when a request names a site — a domain, a slug, a name — and you do not already know which
 surface owns it, call **`find_ghl_site` first**. AI Studio is also absent from the public rail
 entirely: 0 hits for `vibe` or `ai studio` across all 1,207 documented v2/v3 operations.
+
+## Social posts and email campaigns
+
+Both go to `ghl-social-email`. They run on HighLevel's official commands and reach the public or many people at once, so it reads and
+counts first, and asks before anything goes out. None of it is proven by us. One message per person, at their own moment: `ghl-workflow-specialist`.
 
 ## Payments, stores and ads
 

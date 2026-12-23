@@ -1,6 +1,6 @@
 ---
 name: ghl-memberships
-description: "Build a GoHighLevel course, membership site, client portal or community: lessons, quizzes, assignments, offers, certificates, enroll or revoke members, progress."
+description: "Build a GoHighLevel course, membership site, client portal or community: lessons, quizzes, assignments, offers, certificates, enroll or revoke members."
 ---
 
 # GHL Memberships Builder

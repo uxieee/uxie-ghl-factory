@@ -1,6 +1,6 @@
 ---
 name: ghl-knowledge-base
-description: "Train the GoHighLevel chat or voice AI on your content: knowledge bases, FAQs, website crawl, files, tables, Google Drive. Also when the bot answers wrong or from the wrong source."
+description: "Train the GoHighLevel chat or voice AI on your content: FAQs, website crawl, files, tables, Google Drive. Also when the bot answers wrong or from the wrong source."
 ---
 
 # GHL Knowledge Base

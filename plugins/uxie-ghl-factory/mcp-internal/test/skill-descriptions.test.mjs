@@ -27,8 +27,8 @@ const CAP = { default: 190, 'ghl-orientation': 560 };
 test('every description fits its cap', () => {
   for (const s of [...skills, command]) assert.ok(s.desc.length <= (CAP[s.name] ?? CAP.default), `${s.name}: ${s.desc.length}`);
 });
-test('all 23 together stay under 4,300 characters', () => {
-  assert.equal(skills.length, 23);
+test('all 24 together stay under 4,300 characters', () => {
+  assert.equal(skills.length, 24);
   assert.ok(total <= 4300, `${total}`);
 });
 test('the text opens with what the user wants, not with "Use when" or our own words', () => {
@@ -42,7 +42,7 @@ test('each is valid YAML in double quotes, with no angle brackets (Claude Code s
 });
 test('orientation names every area and four business problems', () => {
   for (const w of ['workflows', 'voice AI', 'calendars', 'forms', 'funnels', 'blogs', 'courses', 'events', 'payments', 'stores', 'pipelines', 'snapshots',
-    'AI Studio', 'missed calls', 'no-shows', 'few reviews', 'unpaid invoices', 'such as', 'a map of it']) assert.ok(orientation.desc.includes(w), w);
+    'AI Studio', 'social and email', 'missed calls', 'no-shows', 'few reviews', 'unpaid invoices', 'such as', 'a map of it']) assert.ok(orientation.desc.includes(w), w);
 });
 test('both entry skills open the problem index, as examples and not as the menu', () => {
   for (const n of ['ghl-orientation', 'ghl-workflow-specialist']) {
@@ -56,6 +56,7 @@ test('a description that stands for an unprompted action still says when', () =>
   assert.match(skill('ghl-conversation-ai').desc, /Ask before it texts people/);
   assert.match(skill('ghl-workflow-fast-forward').desc, /can text or email people/);
   assert.match(skill('ghl-system-conventions').desc, /before you propose or create/i);
+  assert.match(skill('ghl-social-email').desc, /Ask before anything goes out/);
   assert.match(skill('ghl-snapshots').desc, /Load before any raw \/snapshots call/);
 });
 test('where two skills fit the same words, the texts say which one is first', () => {
@@ -63,6 +64,8 @@ test('where two skills fit the same words, the texts say which one is first', ()
   says(skill('ghl-workflow-specialist'), /not working\? Start here/, /finds why a live one fails or an A\/B result/);
   says(skill('get-ghl-workflow-logs'), /What happened to contacts/, /not working: ghl-workflow-specialist first/, /did its email or SMS send/);
   says(skill('ghl-calendars'), /confirmation emails/);
+  says(skill('ghl-social-email'), /social posts/, /email campaign/);
+  says(skill('ghl-funnels-pages'), /blog posts/);
   says(skill('ghl-public-mcp-setup'), /^Connect my GoHighLevel: start here/, /token \(PIT\)/);
   says(command, /^Sign in to GoHighLevel by browser/, /needed to build workflows, funnels, courses and AI agents, with or without the public server/);
 });
@@ -88,6 +91,7 @@ const BODY = {
   'ghl-recheck': [/designated sandbox/, /separate session/],
   'ghl-reverse-engineering': [/permits inspecting your own account's traffic/, /partial coverage/, /two consecutive rounds/],
   'ghl-snapshots': [/Always re-send the/, /EMPTY snapshot/, /DISCARDS the curation/],
+  'ghl-social-email': [/not proven by us/i, /one request per network/, /N of your M contacts/, /ghl-workflow-specialist/],
   'ghl-system-conventions': [/account-agnostic/, /Load this skill before the/],
   'ghl-voice-ai': [/agentWorkingHours/, /consent/, /sounds and paces/],
   'ghl-workflow-fast-forward': [/stranded/, /real people/, /write-rails/, /Action statistics/],
