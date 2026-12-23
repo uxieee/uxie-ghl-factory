@@ -148009,8 +148009,8 @@ function putRule(level, selector, wanted) {
     if (d.value === GONE) continue;
     const at5 = level.findIndex((block) => isGroup2(block) && blocks(block.body).some((r) => r.body !== null && splitSelectors(r.prelude).some((s) => plain3(s) === selector) && declarationsOf(r.body).some((x) => isKin(x.prop, d.prop))));
     const before = at5 === -1 ? ours : ours.filter((block) => level.indexOf(block) < at5);
-    const later2 = ours.filter((block) => !before.includes(block));
-    const fixed = later2.filter((block) => has3(block, d.prop, (x) => x === d.prop || CAN_SPLIT.has(x) || coversOf(x).includes(d.prop))).at(-1);
+    const later3 = ours.filter((block) => !before.includes(block));
+    const fixed = later3.filter((block) => has3(block, d.prop, (x) => x === d.prop || CAN_SPLIT.has(x) || coversOf(x).includes(d.prop))).at(-1);
     const home = fixed ?? before.filter((block) => has3(block, d.prop)).at(-1) ?? before.at(-1);
     place.set(home, [...place.get(home) ?? [], d]);
     over.push([d.prop, ours.indexOf(home)]);
@@ -149383,7 +149383,7 @@ var decodeOnce = (p2) => {
   }
 };
 var CONTROL = /[\u0000-\u001f\u007f]/;
-function normalisePath(path) {
+function cleanPath(path) {
   let p2 = String(path ?? "").trim();
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(p2)) {
     try {
@@ -149395,9 +149395,10 @@ function normalisePath(path) {
   }
   p2 = decodeOnce(p2).split(/[?#]/)[0];
   p2 = wirePathname(p2) ?? p2;
-  p2 = p2.toLowerCase().replace(/\/{2,}/g, "/").replace(/\/+$/, "");
+  p2 = p2.replace(/\/{2,}/g, "/").replace(/\/+$/, "");
   return p2.startsWith("/") ? p2 : `/${p2}`;
 }
+var normalisePath = (path) => cleanPath(path).toLowerCase();
 function nonCanonicalPathReason(path) {
   const s = String(path ?? "");
   if (CONTROL.test(s)) return "it contains a control character (tab, CR, LF or similar), which fetch silently drops";
@@ -151597,12 +151598,18 @@ var accountsOfRecord = (json3) => {
   return i < 0 ? [] : [...new Set(layers.slice(0, i + 1).flatMap(accountsOf))];
 };
 var MANY_ACCOUNTS = /^\/(?:snapshots(?:-appengine)?|notifications\/users)(?:\/|\?|$)/i;
-var inQuery = (...keys) => (path) => fieldsOf(path).flatMap((field2) => keys.flatMap((key) => wordsIn(field2[key])));
-var ofFunnel = { alone: true, record: (id, account) => `/funnels/funnel/fetch/${encodeURIComponent(id)}${account ? `?locationId=${encodeURIComponent(account)}` : ""}` };
 var OWNER_FIRST = [
-  { route: /^\/funnels\/builder\/(?:page\/data|get-versions)$/i, ids: inQuery("pageId"), record: (id) => `/funnels/page/${encodeURIComponent(id)}` },
-  { ...ofFunnel, route: /^\/(?:funnels\/(?:funnel\/(?:headers|cookie-consent)|event|order|order-form\/products)|stats(?:\/[\w/-]+)?)$/i, ids: inQuery("funnelId", "funnel") },
-  { ...ofFunnel, route: /^\/funnels\/builder\/funnel-share-details\/[^/]+$/i, ids: (path) => wordsIn(partsOf3(path).at(-1)) }
+  {
+    alone: true,
+    word: /^(?:funnel|webinar)Id$/i,
+    behind: /funnel|webinar/i,
+    on: /^\/(?:funnels|stats)(?:\/|$)/i,
+    query: ["funnelId", "funnel", "webinarId"],
+    itself: /^\/funnels\/funnel\/fetch\//i,
+    rows: /^\/funnels\/(?:lookup|page)\/list$/i,
+    record: (id, account) => `/funnels/funnel/fetch/${encodeURIComponent(id)}${account ? `?locationId=${encodeURIComponent(account)}` : ""}`
+  },
+  { word: /^pageId$/i, behind: /^(?:pages?|page-data|page-domain)$/i, on: /^\/funnels\/builder\/(?:page\/data|get-versions)$/i, query: ["pageId"], itself: /^\/funnels\/page\/[^/]+$/i, record: (id) => `/funnels/page/${encodeURIComponent(id)}` }
 ];
 var LIST_OF_ACCOUNTS = /^\/locations\/search(?:\/|$)/i;
 async function readAccounts(gw) {
@@ -151794,12 +151801,12 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
       `Nothing was sent.${ofServer(id)} If the object has moved to this account, read it by itself first (${row ? `GET ${String(row).split("?")[0]}` : "its own GET, with its id at the end of the path"}): when that answer names this account, the same call goes through.`
     );
   };
-  const readsTheirs = ({ method, path }) => {
+  const readsTheirs = ({ method, path, body: body3 }) => {
     if (MANY_ACCOUNTS.test(String(path))) return null;
     const { wire, parts, at: at4 } = objectsOf(method, path), i = at4.find((x) => !NO_OBJECT.test(parts[x - 1]) && isTheirs(parts[x]));
     if (i !== void 0 && !(method === "GET" && i === parts.length - 1)) return isOf(parts[i], `the path of this ${method} request`, wire.slice(0, i + 1).join("/"));
-    const named6 = [...objectsNamed(fieldsOf(path), true)].find(({ id }) => isTheirs(id));
-    return named6 ? isOf(named6.id, `"${nameOf3(named6.at) || "a value"}" in the query of this ${method} request`) : null;
+    const named6 = [...objectsNamed(fieldsOf(path), true), ...method === "GET" ? [] : objectsNamed(asJson(body3), true)].find(({ id }) => isTheirs(id));
+    return named6 ? isOf(named6.id, `"${nameOf3(named6.at) || "a value"}" in the ${method === "GET" ? "query" : "query or the body"} of this ${method} request`) : null;
   };
   const movedHere = ({ method, path }, json3) => {
     const { parts, at: at4 } = objectsOf(method, path), id = parts[at4.at(-1)];
@@ -151821,20 +151828,20 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
       wrote2 ? "HighLevel has taken this write: look at the object in HighLevel." : `Nothing is shown, and this request changed nothing.${ofServer2 ? " Call again with the locationId of the account that holds it." : ""}`
     ));
   };
-  const readFirst = async (target, { method, path, body: body3 }, options) => {
+  const readFirst = async (target, { method, path, body: body3 }, options, isWrite = true) => {
     if (tool.name !== "raw_request") return null;
-    const seen = seenBy(state2), { wire, parts, at: at4 } = objectsOf(method, path), object3 = targetOf({ method, path }), query = queryOf(path), fields2 = fieldsOf(path), content = asJson(body3);
+    const seen = seenBy(state2), { wire, parts, at: at4 } = objectsOf(method, path), object3 = isWrite ? targetOf({ method, path }) : null, query = queryOf(path), fields2 = fieldsOf(path), content = asJson(body3);
     const known = (id) => seen.has(id) || allowed.has(id) || at4.some((i2) => parts[i2] === id);
     const inPath = at4.find((i2) => isTheirs(parts[i2]));
     if (inPath !== void 0) return isOf(parts[inPath], `the path of this ${method} request`, wire.slice(0, inPath + 1).join("/"));
-    const open2 = new Set(at4.filter((i2) => !seen.has(parts[i2]) && !(i2 > at4[0] && /^\d{1,3}$/.test(parts[i2])))), said5 = /* @__PURE__ */ new Map(), last = at4.at(-1);
+    const open2 = new Set((isWrite ? at4 : []).filter((i2) => !seen.has(parts[i2]) && !(i2 > at4[0] && /^\d{1,3}$/.test(parts[i2])))), said5 = /* @__PURE__ */ new Map(), last = at4.at(-1);
     const named6 = (deep) => [...objectsNamed(fields2, true), ...objectsNamed(content, deep)];
     const stored2 = ({ at: place, id }) => object3 && readsOf(object3).some((o) => place.length ? [place, ...place.length > 2 ? [place.slice(1)] : []].some((p2) => wordsIn(standsAt(o, p2)).includes(id)) : Object.hasOwn(o, id));
     const isPart = ({ at: place, id }) => {
       const part = partsBy(state2).get(id);
       return part?.kind && mine().has(part.account) && plain4(place.at(-1)).includes(part.kind);
     };
-    const unknown2 = () => named6(false).filter((x) => !known(x.id) && !isPart(x) && !stored2(x)), alien = () => named6(true).find((x) => isTheirs(x.id) && !stored2(x));
+    const unknown2 = () => named6(!isWrite).filter((x) => !known(x.id) && !isPart(x) && !stored2(x)), alien = () => named6(true).find((x) => isTheirs(x.id) && !stored2(x));
     const exact = wire.join("/"), gets = [.../* @__PURE__ */ new Set([exact, ...at4.map((i2) => wire.slice(0, i2 + 1).join("/")).reverse()])].filter((p2) => (object3 || at4.length) && rowOf2("GET", p2));
     let shown = false;
     for (const get3 of gets) {
@@ -151882,11 +151889,17 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const second = [...parts, ...wordsIn(fields2)].some((x) => allowed.has(x) && x !== account);
     return at4.at(-1) === parts.length - 1 || !account || second || above.some((owner) => owner !== account) || [...objectsNamed([...fields2, asJson(body3)], true)].some(({ id }) => !allowed.has(id) && seenBy(state2).get(id) !== account) ? null : account;
   };
-  const ownerFirst = async (target, { method, path }, options) => {
-    const plainPath = partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/"), row = OWNER_FIRST.find(({ route: route2, alone }) => (method === "GET" || !alone) && route2.test(plainPath));
-    for (const id of new Set(row?.ids(path))) {
+  const namedBy = ({ word, behind, on, query, itself, rows: rows3 }, method, path) => {
+    const parts = partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/").split("/"), route2 = parts.join("/");
+    if (itself.test(route2)) return [];
+    const known = String(method === "GET" && rowOf2(method, route2) || "").split("?")[0].replace(/\/+$/, "").split("/"), row = known.length === parts.length ? known : null;
+    const holds2 = (part, i) => row ? word.test(row[i].replace(/[{}]/g, "")) || /^\{id\d*\}$/i.test(row[i]) && behind.test(row[i - 1]) : isObjectId(part) && behind.test(parts[i - 1] ?? "");
+    return [...method === "GET" ? parts.filter(holds2).flatMap(wordsIn) : [], ...on.test(route2) && !rows3?.test(route2) ? fieldsOf(path).flatMap((field2) => query.flatMap((key) => wordsIn(field2[key]))) : []];
+  };
+  const ownerFirst = async ({ method, path }) => {
+    for (const row of OWNER_FIRST) for (const id of new Set(method === "GET" || !row.alone ? namedBy(row, method, path) : [])) {
       if (mine().has(seenBy(state2).get(id))) continue;
-      const record2 = row.record(id, named5[0]), answer = await target.call("GET", record2, void 0, options);
+      const record2 = row.record(id, named5[0]), answer = await deps.makeGw({ loc: named5[0], rail: "jwt", state: state2 }).call("GET", record2);
       let said5 = answer?.json;
       if (!answer?.ok) {
         if (answer?.status === 404 && !row.alone) continue;
@@ -151915,10 +151928,10 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (from && !answers.some((x) => x.path === from)) await send(() => target.call("GET", from, void 0, options), target, "GET", from, void 0, options).catch((error51) => {
       if (violation) throw error51;
     });
-    const unknown2 = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown2 ?? (isWrite ? null : readsTheirs(request));
+    const unknown2 = verb !== "GET" && !addressFault(request) ? await readFirst(target, request, options, isWrite) : null, fault = faultOf(request) ?? unknown2 ?? (isWrite ? null : readsTheirs(request));
     if (fault) stop(fault);
     if (listOf3(state2).status !== "on") requests.push(request);
-    const answer = await ownerFirst(target, request, options) ?? await run();
+    const answer = await ownerFirst(request) ?? await run();
     if (!answer?.ok) return answer;
     if (changes) landed += 1;
     lookAt(answer.json, path, verb, changes);
@@ -163296,11 +163309,11 @@ function layOver2(setting, stored2, given) {
   if (!hasParts(given)) return given;
   return Object.fromEntries(Object.entries({ ...stored2, ...given }).filter(([k, v]) => !PARTS2[setting].includes(k) || v !== null && v !== ""));
 }
-function laterPart(setting, earlier, later2) {
-  if (later2 !== null && !hasParts(later2) && !(setting === "window" && typeof later2 === "boolean")) throw new IRError("SETTINGS_VALUE", `${wrongShape(setting)} \u2014 got ${JSON.stringify(later2)}`);
-  if (later2 === null || later2 === false || earlier === void 0 || earlier === true) return later2;
+function laterPart(setting, earlier, later3) {
+  if (later3 !== null && !hasParts(later3) && !(setting === "window" && typeof later3 === "boolean")) throw new IRError("SETTINGS_VALUE", `${wrongShape(setting)} \u2014 got ${JSON.stringify(later3)}`);
+  if (later3 === null || later3 === false || earlier === void 0 || earlier === true) return later3;
   const from = hasParts(earlier) ? earlier : Object.fromEntries(PARTS2[setting].map((k) => [k, null]));
-  return { ...from, ...later2 };
+  return { ...from, ...later3 };
 }
 var HHMM3 = /^([01]\d|2[0-3]):[0-5]\d$/;
 var EMAIL = /^[^\s@{}]+@[^\s@{}]+\.[^\s@{}]+$/;
@@ -248650,7 +248663,15 @@ function compilePrompts(v) {
 }
 var BY_PATCH = ["agentName", "agentWorkingHours"];
 var baseCode = (code) => code.trim().split(/[-_]/)[0].toLowerCase();
+var OLD_MODEL = "gpt-4o";
 var isUnsettled = (record2) => typeof record2?.provider === "string" && record2.provider !== "lc" && typeof record2.agentSettings?.voice?.provider === "string" && record2.agentSettings.voice.provider !== record2.provider;
+function warningsFor(current, spec, { isPatch, cut: cut3 }) {
+  const seen = current.agentSettings?.voice?.provider, own = current.provider, says = [];
+  if (isUnsettled(current)) says.push(`This agent shows the voice provider ${seen} beside its own ${own}: it is a copy, or an agent of an older version. ${isPatch ? `A first change can set it to ${own}: seen live on a copy, with the name alone.` : "This save can change more than you name (seen: the model gpt-4o became gpt-4.1, and another voice provider). The answer lists it."}`);
+  else if (!isPatch && spec.llmModel === void 0 && readFlat(current, "llmModel") === OLD_MODEL) says.push(`This agent has the model ${OLD_MODEL}: a save like this once made gpt-4.1 of it, with another voice provider. The answer lists what changed.`);
+  if (cut3) says.push(`This save sends only ${cut3.sent} of its languages (${cut3.stored.join(", ")}): HighLevel refuses two in this place for a speech-to-speech model.${cut3.isKept ? " s2sBehaviour holds them all." : ` ${cut3.next}`}`);
+  return says.join(" ");
+}
 function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}) {
   if (!agentId) throw new IRError2("MISSING_FIELD", "update_voiceai_agent requires agentId");
   if (!isObj4(current)) throw new IRError2("SCHEMA", "the CURRENT agent record is required \u2014 read it first");
@@ -248726,11 +248747,23 @@ function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}
   const stored2 = Array.isArray(storedLanguages) && storedLanguages.length ? [...storedLanguages] : null;
   const carried = !("languages" in spec) && stored2 ? willSpeak ? stored2.slice(0, 1) : stored2 : null;
   const setKeys = Object.keys(spec);
+  const warned = (patch, short = null) => {
+    const warning = warningsFor(current, spec, { isPatch: patch, cut: short });
+    return warning ? { warning } : {};
+  };
   if (isPatch) {
     const { locationId: _query, ...fields2 } = body3;
-    return { method: "PATCH", path: `/voice-ai/agents/${agentId}`, writePath: `/voice-ai/agents/${agentId}?locationId=${encodeURIComponent(at4)}`, locationId: at4, body: fields2, expected, setKeys, ...stored2 ? { languages: stored2 } : {} };
+    return { method: "PATCH", path: `/voice-ai/agents/${agentId}`, writePath: `/voice-ai/agents/${agentId}?locationId=${encodeURIComponent(at4)}`, locationId: at4, body: fields2, expected, setKeys, ...stored2 ? { languages: stored2 } : {}, ...warned(true) };
   }
   if (carried) body3.languages = carried;
+  const codes = carried && carried.length < stored2.length ? [...new Set(stored2.map(baseCode))] : null, holdsAll = (list8) => Array.isArray(list8) && codes.every((c) => list8.includes(c));
+  const cut3 = codes && {
+    sent: carried[0],
+    stored: stored2,
+    codes,
+    isKept: holdsAll(spec.s2sBehaviour?.languages ?? (spec.llmModel === void 0 ? readFlat(current, "s2sBehaviour")?.languages : null)),
+    next: `Send {"s2sBehaviour":{"languages":${JSON.stringify(codes)}}} next, or it speaks only ${carried[0]}.`
+  };
   return {
     method: "PUT",
     path: `/voice-ai/agents/${agentId}`,
@@ -248740,8 +248773,8 @@ function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}
     expected,
     setKeys,
     ...carried ? { carried: { languages: carried } } : {},
-    ...carried && carried.length < stored2.length ? { next: `A speech-to-speech agent keeps its languages in another place: this save names one of them. Send {"s2sBehaviour":{"languages":${JSON.stringify([...new Set(stored2.map(baseCode))])}}} next, or it speaks only ${carried[0]}.` } : {},
-    ...isUnsettled(current) ? { warning: `This agent shows the voice provider ${current.agentSettings.voice.provider} beside its own ${current.provider}: it is a copy, or an agent of an older version. This save can change more than you name (seen: the model gpt-4o became gpt-4.1); the answer lists it. A new name or the hours alone go by another request, which changed nothing else.` } : {}
+    ...cut3 ? { cut: cut3 } : {},
+    ...warned(false, cut3)
   };
 }
 var same6 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -248773,7 +248806,11 @@ function readNames(key) {
   if (key === "welcomeMessage") return ["welcomeMessage", "agentWelcomeMessage"];
   return [key, `agentSettings.${key}`];
 }
-async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: serverMessage2 }) {
+var WAIT_MS = 2e3;
+var later2 = (ms) => new Promise((done) => {
+  setTimeout(done, ms);
+});
+async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: serverMessage2, sleep = later2 }) {
   const read = async () => {
     const r = await gw.call("GET", `${plan2.path}?locationId=${encodeURIComponent(plan2.locationId)}`);
     const record2 = r?.ok ? r.json?.agent ?? r.json : null;
@@ -248824,7 +248861,14 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
       warning: `The refusal came back AFTER GHL stored [${stored2.join(", ")}] \u2014 the GHL record and the voice provider disagreed. The previous values were written back and read back (data.values shows sent / stored / restored / now).`
     };
   }
-  const notes = plan2.next ? [plan2.next] : [];
+  const asBefore = (record2) => plan2.setKeys.filter((k) => !same6(readFlat(record2, k), plan2.body[k]) && same6(readFlat(record2, k), readFlat(before, k)));
+  if (plan2.method === "PATCH" && asBefore(after).length) {
+    await sleep(WAIT_MS);
+    const again = await read();
+    if (!again) return { ok: false, code: "AGENT_VERIFY_UNREACHABLE", detail: `HighLevel answered yes, the first read showed ${asBefore(after).join(" and ")} as before, and the second read gave no agent: nobody knows if it is saved. Read the agent before you send it again` };
+    after = again;
+  }
+  const inSpeech = readFlat(after, "s2sBehaviour")?.languages, notes = plan2.cut && !plan2.cut.codes.every((c) => Array.isArray(inSpeech) && inSpeech.includes(c)) ? [`A speech-to-speech agent keeps its languages in s2sBehaviour. ${plan2.cut.next}`] : [];
   const languagesOf = (record2) => record2?.agentSettings?.languages;
   let isLost = plan2.languages && !same6(languagesOf(after), plan2.languages);
   if (isLost) {
@@ -248873,7 +248917,7 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
       notes.push(`The voice provider reads ${a[k].provider} now, before ${b[k].provider}: a copy, or an agent of an older version, gets its own back at a change. The voice id is the same; nobody has compared the sound.`);
       continue;
     }
-    if (modelChange && k === "agentSettings.languages" && same6(a[k], plan2.body.languages)) {
+    if ((modelChange || plan2.cut) && k === "agentSettings.languages" && same6(a[k], plan2.body.languages)) {
       cascade.push({ key: k, before: b[k], after: a[k] });
       continue;
     }
@@ -248924,6 +248968,19 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
       collateral,
       ...notes.length ? { notes } : {},
       detail: `the update moved ${changed2.length} field(s) it was not asked to touch: ${changed2.map((c) => c.key).join(", ")}${isLost ? `. The list of languages was emptied and did not go back: send it with update_voiceai_agent {"languages":${JSON.stringify(plan2.languages)}}` : ""}`
+    };
+  }
+  const unsaved = plan2.method === "PATCH" ? asBefore(after) : [];
+  if (unsaved.length) {
+    const saved = plan2.setKeys.filter((k) => !unsaved.includes(k));
+    return {
+      ok: false,
+      code: "AGENT_VERIFY_MISMATCH",
+      verification,
+      collateral,
+      unsaved,
+      ...notes.length ? { notes } : {},
+      detail: `HighLevel answered yes and saved ${saved.length ? `${saved.join(" and ")}, but not ${unsaved.join(" and ")}` : `nothing of ${unsaved.join(" and ")}`}: two reads show it as before`
     };
   }
   if (mismatches.length) {
@@ -250756,7 +250813,7 @@ var ruleForm = (body3) => {
   const held = !isMap9(details) ? void 0 : ["calendarId", "calendarIds", "calendarActionType"].some((k) => k in details) ? "appointmentBooking" : !voice && "finalMessage" in details ? "humanHandOver" : void 0;
   return { type: type === void 0 || type === null ? held : type === "APPOINTMENT_BOOKING" ? "appointmentBooking" : voice ? void 0 : type, name: body3.name, details };
 };
-var ACTION_ROUTE = /^\/(?:ai-employees|voice-ai)\/actions(?:\/[^/]+)?\/?$/i;
+var ACTION_ROUTE = /^\/(?:ai-employees|voice-ai)\/actions(?:\/[^/]+)?$/i;
 async function actionRefusal(bodies, states) {
   const faults = [], notes = [];
   let read = false;
@@ -250773,21 +250830,12 @@ async function actionRefusal(bodies, states) {
   if (!faults.length) return { refusal: null, notes: [...new Set(notes)], read };
   return { refusal: { ...fail(CODES.VALIDATION_FAILED, faults.map((f) => `${f.place}: ${f.says}`).join(" "), `Nothing was written. ${[...new Set(faults.map((f) => f.repair))].join(" ")} Then send the call again.`), data: { faults: faults.map(({ code, place, says, repair }) => ({ code, place, says, repair })) } }, notes };
 }
-var PUBLISH_ROUTE = /^\/agent-studio\/(?:super-agent\/agents|managed-agents)\/([^/]+)\/publish\/?$/i;
+var PUBLISH_ROUTE = /^\/agent-studio\/(?:super-agent\/agents|managed-agents)\/([^/]+)\/publish$/i;
 async function publishLook(method, path, states) {
-  const id = method === "POST" && PUBLISH_ROUTE.exec(String(path).split("?")[0])?.[1];
+  const id = method === "POST" && PUBLISH_ROUTE.exec(path)?.[1];
   if (!id) return null;
-  let own = id;
-  try {
-    own = decodeURIComponent(id);
-  } catch {
-  }
-  const { state: state2, why } = await states.managed(own), fault = state2 && skillsFault(state2, own);
-  return {
-    read: true,
-    notes: state2 ? [] : [`Nobody could read which skills this agent may use (${why}). Read config.plugins before you publish it: with allSkills it can write to every contact.`],
-    sendClass: fault ? { rule: "agent-with-every-skill", class: "send", consequence: `This publish makes the agent run. ${fault.says} Name only the skills that it needs first, or get a yes for all of them.` } : null
-  };
+  const { state: state2, why } = await states.managed(id), fault = state2 && skillsFault(state2, id), asks = (rule2, says) => ({ rule: rule2, class: "send", consequence: `This publish makes the agent run. ${says}` });
+  return { read: true, notes: [], sendClass: !state2 ? asks("agent-skills-not-read", `Nobody could read which skills it may use (${why}): with every skill it can write to every contact. Read config.plugins first, or get a yes for an agent that may do that.`) : fault ? asks("agent-with-every-skill", `${fault.says} Name only the skills that it needs first, or get a yes for all of them.`) : null };
 }
 
 // core/funnel-writes.mjs
@@ -254343,7 +254391,7 @@ var TOOLS2 = [
     name: "update_voiceai_agent",
     description: describe3(
       "update_voiceai_agent",
-      "Change an EXISTING Voice AI agent: reads it, sends only the keys in spec (flat write names, e.g. agentPrompt, llmModel, voiceId, maxCallDuration, responsiveness, translation), merges any nested object over the stored one, re-reads and diffs every other field. If a refusal still stored the value (the voice provider refuses after GHL saves), it writes the previous values back and says so. sessionVariables are MERGED by name into the stored list ({name, remove:true} removes one; nothing else is dropped). s2sBehaviour {responseDepth, vadEagerness, languages} only on a speech-to-speech agent (stored provider lc): it MERGES, languages REPLACE the list as base codes (en-US \u2192 en); GHL stores any string for the two enums, so refusing values outside the builder's lists is this tool's rule. prompts {section: text|null} MERGES by section (null resets it to Default); GHL stores only personality, appointmentBooking, dateAndTimeAwareness, numericAndEmailHandling, emailConfirmationProcess (the hangup/spam prompts are endCallConfig). disabledPrompts replaces the list; an empty list is refused (clearing is unmeasured). languages[] (the multi-select) is written flat; patienceLevel is refused (GHL stores nothing); spamConfig {postCallAnalysis} is merged over the stored one; beginAfterUserSilenceMs only with welcomeMessageMode user_first. Refuses action arrays, numbers and unknown keys. agentName and agentWorkingHours alone go by PATCH, which leaves all else: read data.notes for the old name. \u{1F534} A Test Audio call binds to the SIGNED-IN USER's own contact: on an agent that updates contact fields, saves summary notes or runs post-call workflows, a test call writes to that real contact. To create an agent use create_voiceai_agent. Previews by default; confirm:true writes."
+      "Change an EXISTING Voice AI agent: reads it, sends only the keys in spec (flat write names, e.g. agentPrompt, llmModel, voiceId, maxCallDuration, responsiveness, translation), merges any nested object over the stored one, re-reads and diffs every other field. If a refusal still stored the value (the voice provider refuses after GHL saves), it writes the previous values back and says so. sessionVariables are MERGED by name into the stored list ({name, remove:true} removes one; nothing else is dropped). s2sBehaviour {responseDepth, vadEagerness, languages} only on a speech-to-speech agent (stored provider lc): it MERGES, languages REPLACE the list as base codes (en-US \u2192 en); GHL stores any string for the two enums, so refusing values outside the builder's lists is this tool's rule. prompts {section: text|null} MERGES by section (null resets it to Default); GHL stores only personality, appointmentBooking, dateAndTimeAwareness, numericAndEmailHandling, emailConfirmationProcess (the hangup/spam prompts are endCallConfig). disabledPrompts replaces the list; an empty list is refused (clearing is unmeasured). languages[] (the multi-select) is written flat; patienceLevel is refused (GHL stores nothing); spamConfig {postCallAnalysis} is merged over the stored one; beginAfterUserSilenceMs only with welcomeMessageMode user_first. Refuses action arrays, numbers and unknown keys. agentName and agentWorkingHours alone go by PATCH, not run live yet: read data.notes for the old name. \u{1F534} A Test Audio call binds to the SIGNED-IN USER's own contact: on an agent that updates contact fields, saves summary notes or runs post-call workflows, a test call writes to that real contact. To create an agent use create_voiceai_agent. Previews by default; confirm:true writes."
     ),
     inputSchema: schema({ locationId: external_exports.string(), agentId: external_exports.string(), spec: external_exports.object({}).passthrough(), confirm: external_exports.boolean().default(false) }),
     capabilities: [
@@ -254378,7 +254426,7 @@ var TOOLS2 = [
           `${plan2.warning ? "Read data.preview.warning and tell the user. " : ""}Review data.preview.body, then repeat with confirm:true.`
         ), { preview: preview2 });
       }
-      const report = await executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage });
+      const report = await executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage, sleep: deps.sleep });
       const data2 = {
         preview: preview2,
         verification: report.verification,
@@ -254391,7 +254439,7 @@ var TOOLS2 = [
       return report.ok ? ok(data2) : withFailureData2(fail(
         report.code ?? CODES.ENGINE_ABORT,
         report.detail ?? "The Voice AI update did not verify.",
-        report.code === "PROVIDER_REFUSED_RESTORE_FAILED" ? "URGENT: data.diverged lists fields where GHL and the voice provider now disagree. Re-read the agent and write a valid value for each." : report.code === "PROVIDER_REFUSED_BUT_STORED" ? "Read data.warning and data.values; fix the value from the provider message and retry." : report.code === "AGENT_UPDATE_FAILED" && plan2.method === "PATCH" ? "Nothing was stored. HighLevel's official command does the same change: voice-ai-v3__patch-agent (ghl server) with these keys only." : "Inspect data.verification and data.collateral; the record is live, so re-read before retrying."
+        report.code === "PROVIDER_REFUSED_RESTORE_FAILED" ? "URGENT: data.diverged lists fields where GHL and the voice provider now disagree. Re-read the agent and write a valid value for each." : report.code === "PROVIDER_REFUSED_BUT_STORED" ? "Read data.warning and data.values; fix the value from the provider message and retry." : plan2.method === "PATCH" && (report.code === "AGENT_UPDATE_FAILED" || report.unsaved) ? `Do not send this call again. HighLevel's official command makes the same change: voice-ai-v3__patch-agent (ghl server) with ${(report.unsaved ?? plan2.setKeys).join(" and ")} only. Then read the agent.` : "Inspect data.verification and data.collateral; the record is live, so re-read before retrying."
       ), data2);
     }, args)
   },
@@ -261299,7 +261347,7 @@ var TOOLS2 = [
       if (emptyRefusal) return fail(CODES.EMPTY_WRITE_BODY, emptyRefusal.message, emptyRefusal.hint);
       const answer = rawAnswer(args.writeTo, { locationId: args.locationId, method, path: args.path, body: body3 });
       if (answer.fault) return answer.fault;
-      const look = ["POST", "PUT", "PATCH"].includes(method) && ACTION_ROUTE.test(String(args.path).split("?")[0]) ? await actionRefusal([body3], statesFor(args, deps)) : await publishLook(method, args.path, statesFor(args, deps)) ?? { notes: [] };
+      const route2 = cleanPath(args.path), look = ["POST", "PUT", "PATCH"].includes(method) && ACTION_ROUTE.test(route2) ? await actionRefusal([body3], statesFor(args, deps)) : await publishLook(method, route2, statesFor(args, deps)) ?? { notes: [] };
       if (look.refusal) return look.refusal;
       const sendCtx = { method, path: args.path, wireBody: body3 };
       const sendClass = sendClassFor(method, args.path, body3) ?? look.sendClass ?? null;
