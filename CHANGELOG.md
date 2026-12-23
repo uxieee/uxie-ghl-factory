@@ -35,7 +35,8 @@ commit bodies carry the detail.
 - **The bot of a chat flow can be given by its name** (`convTriggerBotId`). Before, the answer said that the account has no such bot. A chat bot and a phone
   agent with the same name are told apart by the step that names them.
 - **`get_funnel` and `find_ghl_site` read in a folder without a client** (bl-1588). They were refused there as writes, although they only read. Now their answer
-  starts with the account that was read, with its name, also when it is another one than the call named. In the folder of a client nothing changes: another account
+  starts with the account that was read, with its name, as the record of the funnel or the page says it. An object of another account than the call names is not
+  shown, and neither is one whose account nobody can read. In the folder of a client nothing changes: another account
   stays refused. Every tool that writes stays refused in a folder without a client.
 - **`create_smart_list` refuses a list that would show everybody** (bl-1598): when the filter matches the whole account, and when it could not be counted. Both were
   only a remark before, and the list was written. In a small or new account "everybody" can be right: `allowEverybody: true` writes such a list, but never one that

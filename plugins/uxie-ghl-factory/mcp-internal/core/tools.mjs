@@ -16262,7 +16262,7 @@ export const TOOLS = [
   if ((!rule || rule.leaveAlone) && !('confirm' in tool.inputSchema.shape)) markReader(tool.inputSchema);   // only a tool that stores nothing may guess
   // From the inside: the mark of a hidden secret is refused before the tool runs; then the net under each write; and the check of what is
   // public is the outermost, so that every answer goes through it.
-  return publicGuard(honestWriteTool(neverStoreTheMark(saysAccount(tool)), WRITE_RULES, { isRead: isCataloguedRead }), rule);
+  return publicGuard(honestWriteTool(neverStoreTheMark(saysAccount(tool, guard)), WRITE_RULES, { isRead: isCataloguedRead }), rule);
 });
 
 export function registerTools(server, deps, tools = TOOLS) {

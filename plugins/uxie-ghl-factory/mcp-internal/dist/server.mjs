@@ -151566,6 +151566,10 @@ var provenBy = (json3) => {
   const layers = layersOf(json3), i = layers.findIndex(hasId);
   return i < 0 ? ownersIn(json3) : layers.slice(0, i + 1).flatMap(accountsOf);
 };
+var accountsOfRecord = (json3) => {
+  const layers = layersOf(json3), i = layers.findIndex(hasId);
+  return i < 0 ? [] : [...new Set(layers.slice(0, i + 1).flatMap(accountsOf))];
+};
 var MANY_ACCOUNTS = /^\/(?:snapshots(?:-appengine)?|notifications\/users)(?:\/|\?|$)/i;
 var PAGE_CONTENT = /^\/funnels\/builder\/(?:page\/data|get-versions)$/i;
 var LIST_OF_ACCOUNTS = /^\/locations\/search(?:\/|$)/i;
@@ -152108,8 +152112,21 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var LOOKS = /* @__PURE__ */ new Set(["get_funnel", "find_ghl_site"]);
 var enc = encodeURIComponent;
+var RECORDS = {
+  get_funnel: ({ locationId, funnelId, pageId }) => [["funnel", "funnelId", `/funnels/funnel/fetch/${enc(funnelId)}?locationId=${enc(locationId)}`], ...pageId ? [["page", "pageId", `/funnels/page/${enc(pageId)}?locationId=${enc(locationId)}`]] : []],
+  find_ghl_site: () => []
+};
+var FIND = "find_ghl_site with list:true shows what an account holds.";
+var isOther = (what) => fail(CODES.LOCATION_FORBIDDEN, `${what} stands in another account than the one that locationId names. Nothing of it is shown.`, `Send the locationId of the account that it stands in, or the right id. ${FIND}`);
+var notKnown = (what, key, r, owners) => {
+  const known = r?.ok === false ? fromHttp(r.status, r.json) : null;
+  return fail(
+    known?.code ?? CODES.VERIFY_UNCLEAR,
+    `The account of this ${what} is not known: ${r ? r.ok ? `its record names ${owners ? "more than one" : "none"}` : `its record answers HTTP ${r.status}` : "its record gave no answer"}. So nothing of it is shown.`,
+    [401, 403, 429].includes(r?.status) || r?.status >= 500 || !r ? known?.remediation ?? "Send the same call again in a minute." : `Check ${key} and locationId. ${FIND}`
+  );
+};
 async function named2(gw, id) {
   let r;
   try {
@@ -152120,36 +152137,38 @@ async function named2(gw, id) {
   const name = r?.ok ? r.json?.location?.name ?? r.json?.name ?? null : null;
   return { id, name, ...name ? {} : { nameNotRead: r ? `HTTP ${r.status}` : "no answer" } };
 }
-function saysAccount(tool) {
-  if (!LOOKS.has(tool.name)) return tool;
-  const handler = async (args, deps) => {
-    if (!deps?.state || deps.state.allowedLocations !== null) return tool.handler(args, deps);
+function saysAccount(tool, guard2) {
+  const recordsOf = RECORDS[tool.name];
+  if (!recordsOf) return tool;
+  const handler = (args, deps) => !deps?.state || deps.state.allowedLocations !== null ? tool.handler(args, deps) : guard2(async () => {
+    const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
+    for (const [what, key, path] of recordsOf(args)) {
+      let r;
+      try {
+        r = await gw.call("GET", path);
+      } catch (error51) {
+        if (error51?.code) throw error51;
+      }
+      const owners = r?.ok ? accountsOfRecord(r.json) : [];
+      if (owners.length !== 1) return notKnown(what, key, r, owners.length);
+      if (owners[0] !== args.locationId) return isOther(`The ${what} of this call (${key})`);
+    }
     const seen = /* @__PURE__ */ new Set();
     const makeGw2 = (how) => {
-      const gw2 = deps.makeGw(how);
-      return new Proxy(gw2, { get: (target, key) => {
+      const one = deps.makeGw(how);
+      return new Proxy(one, { get: (target, key) => {
         const own = Reflect.get(target, key, target);
         return key !== "call" ? typeof own === "function" ? own.bind(target) : own : async (...sent) => {
           const r = await target.call(...sent);
-          if (r?.ok) for (const id of ownersIn(r.json)) seen.add(id);
+          if (r?.ok) for (const id of provenBy(r.json)) seen.add(id);
           return r;
         };
       } });
     };
-    const result = await tool.handler(args, { ...deps, makeGw: makeGw2 });
-    if (result?.ok !== true) return result;
-    const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
-    if (!seen.size && args.pageId) {
-      try {
-        const r = await gw.call("GET", `/funnels/page/${enc(args.pageId)}`);
-        if (r?.ok) for (const id of ownersIn(r.json)) seen.add(id);
-      } catch {
-      }
-    }
-    const others = [...seen].filter((id) => id !== args.locationId), isOther = others.length > 0;
-    const account = { ...await named2(gw, isOther ? others[0] : args.locationId), ...isOther ? { attention: `The call named the account ${args.locationId}, and what was read stands in ${others.length === 1 ? "this other one" : `${others.length} other ones: ${others.slice(0, 5).join(", ")}`}. Check the ids before you go on.` } : {} };
-    return { ...result, data: { account, ...result.data } };
-  };
+    const result = await tool.handler(args, recordsOf(args).length ? deps : { ...deps, makeGw: makeGw2 });
+    if ([...seen].some((id) => id !== args.locationId)) return isOther("A part of this answer");
+    return result?.ok === true ? { ...result, data: { account: await named2(gw, args.locationId), ...result.data } } : result;
+  }, args);
   return { ...tool, handler: Object.assign(handler, { inner: tool.handler }) };
 }
 
@@ -244107,8 +244126,8 @@ async function goneWorkflows({ gw, account, roster, ids: ids3 }) {
   return { gone, notKnown: unsure ? `It is not known if ${unsure} workflow${unsure === 1 ? "" : "s"} of these rows still exist${unsure === 1 ? "s" : ""}: ${why}. ${unsure === 1 ? "Its" : "Their"} rows are counted.` : "" };
 }
 var goneWords = (returns, n) => returns === "workflows" ? `${n} workflow${n === 1 ? "" : "s"} of the search index no longer exist${n === 1 ? "s. Its" : ". Their"} triggers start nothing and are not counted.` : `${n} trigger${n === 1 ? " belongs to a workflow" : "s belong to workflows"} that no longer exist${n === 1 ? "s. It starts nothing and is" : ". They start nothing and are"} not counted.`;
-var goneLine = (returns, n, notKnown) => {
-  const say = [n ? goneWords(returns, n) : "", notKnown].filter(Boolean).join(" ");
+var goneLine = (returns, n, notKnown2) => {
+  const say = [n ? goneWords(returns, n) : "", notKnown2].filter(Boolean).join(" ");
   return say ? { gone: say } : {};
 };
 function rosterWarning({ complete, workflows, read, notRead, most, left, failed, stopped }) {
@@ -246353,8 +246372,8 @@ async function checkMove({ gw, workflowId, stepId, rows: rows3, flag, sleep = pa
   const heldIds = new Set(held.map((h) => h.statusId));
   const rest = rows3.filter((row) => !heldIds.has(row._id));
   const unseen = rest.filter((row) => !typeOf2(row, templates, stepId) && !CLEAR_WAIT.has(row.status));
-  const notKnown = workflow ? [] : unseen.map((row) => ({ statusId: row._id, contactId: row.contactId, stepId: row.currentStepId ?? stepId }));
-  const unread = new Set(notKnown.map((n) => n.statusId));
+  const notKnown2 = workflow ? [] : unseen.map((row) => ({ statusId: row._id, contactId: row.contactId, stepId: row.currentStepId ?? stepId }));
+  const unread = new Set(notKnown2.map((n) => n.statusId));
   const others = rest.filter((row) => !unread.has(row._id)).map((row) => row._id);
   const nameAt = (row) => {
     const type2 = typeOf2(row, templates, stepId);
@@ -246364,25 +246383,25 @@ async function checkMove({ gw, workflowId, stepId, rows: rows3, flag, sleep = pa
   const byWindow = rows3.filter((row) => heldIds.has(row._id)).every((row) => isWindow(row.status));
   const detail = [
     held.length ? `${held.length} of ${rows3.length} contacts stand at the step ${nameAt(rows3.find((row) => heldIds.has(row._id)))}${byWindow ? ", held by the send window of the workflow" : ", and nothing shows that it is sent"}. A move goes to the next step: this message would be skipped, not sent.` : "",
-    notKnown.length ? `The workflow could not be read (two tries), so for ${notKnown.length} of ${rows3.length} contacts it is not known if this step is a message. A move does not send the message of the step.` : ""
+    notKnown2.length ? `The workflow could not be read (two tries), so for ${notKnown2.length} of ${rows3.length} contacts it is not known if this step is a message. A move does not send the message of the step.` : ""
   ].filter(Boolean).join(" ");
   const advice = [
     held.length ? byWindow ? "Leave them, and HighLevel sends it when the window opens." : "Leave them, and HighLevel can still send it." : "",
-    notKnown.length ? "Try again in a minute." : "",
+    notKnown2.length ? "Try again in a minute." : "",
     others.length ? `To move only the others: ${listed(others, "otherStatusIds")}.` : "",
     `To move them ${held.length ? "without the message" : "all the same"}, add ${flag}; ask the user first.`
   ].filter(Boolean).join(" ");
   const first = rest.find((row) => typeOf2(row, templates, stepId));
   const type = first && typeOf2(first, templates, stepId);
   const stand = first && `${rest.length} ${held.length ? "more " : ""}stand at the step ${nameAt(first)}`;
-  const warning = MESSAGES.has(type) ? `${stand}${held.length ? " too" : ""}, and it is not known if this message was sent. A move does not send it.` : TASKS.has(type) ? `${stand}: a person still has to do this task, and a move goes past it.` : NOTICES.has(type) ? `${stand}: it is not known if this notification was sent. A move does not send it.` : notKnown.length ? "The workflow could not be read, so it is not known if this step is a message. A move does not send the message of the step." : unseen.length ? "It is not known if this step is a message: the workflow does not show it. A move does not send the message of the step." : null;
-  return { workflow, held, notKnown, others, refusal: held.length || notKnown.length ? { detail, advice } : null, warning };
+  const warning = MESSAGES.has(type) ? `${stand}${held.length ? " too" : ""}, and it is not known if this message was sent. A move does not send it.` : TASKS.has(type) ? `${stand}: a person still has to do this task, and a move goes past it.` : NOTICES.has(type) ? `${stand}: it is not known if this notification was sent. A move does not send it.` : notKnown2.length ? "The workflow could not be read, so it is not known if this step is a message. A move does not send the message of the step." : unseen.length ? "It is not known if this step is a message: the workflow does not show it. A move does not send the message of the step." : null;
+  return { workflow, held, notKnown: notKnown2, others, refusal: held.length || notKnown2.length ? { detail, advice } : null, warning };
 }
-function lostMessages({ held, notKnown }, hasLeft = () => true) {
-  const [lost, unclear] = [held, notKnown].map((list8) => list8.filter((row) => hasLeft(row.statusId)));
+function lostMessages({ held, notKnown: notKnown2 }, hasLeft = () => true) {
+  const [lost, unclear] = [held, notKnown2].map((list8) => list8.filter((row) => hasLeft(row.statusId)));
   return { ...lost.length ? { messagesNotSent: lost } : {}, ...unclear.length ? { messagesNotKnown: unclear } : {} };
 }
-var inTheWay = ({ held, notKnown, others }) => ({ ...held.length ? { heldMessages: held } : {}, ...notKnown.length ? { messagesNotKnown: notKnown } : {}, ...others.length ? { otherStatusIds: others } : {} });
+var inTheWay = ({ held, notKnown: notKnown2, others }) => ({ ...held.length ? { heldMessages: held } : {}, ...notKnown2.length ? { messagesNotKnown: notKnown2 } : {}, ...others.length ? { otherStatusIds: others } : {} });
 
 // ../skills/ghl-memberships/engine/course-builder.mjs
 init_define_BUILDER_VALIDATORS();
@@ -250562,7 +250581,7 @@ function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
   };
 }
 var actionsIn = (json3) => (Array.isArray(json3?.data) ? json3.data : []).filter(isMap9).flatMap((g) => (Array.isArray(g.actions) ? g.actions : [g]).filter(isMap9).map(({ id, _id, name, type, details, ...flat }) => ({ id: id ?? _id ?? null, name: typeof name === "string" ? name : null, type: g.type, details: isMap9(details) ? details : flat })));
-var LOOKS2 = { calendar: ["the calendars", "nobody looked if a booking calendar is on"], workflow: ["some workflows", "nobody looked if a workflow that an agent starts is published"], widget: ["some chat widgets", "nobody looked if a channel is fixed to a deleted widget"], tag: ["the tags", "nobody looked if somebody has the tags of a channel"], model: ["the models", "nobody looked if HighLevel still offers the model"] };
+var LOOKS = { calendar: ["the calendars", "nobody looked if a booking calendar is on"], workflow: ["some workflows", "nobody looked if a workflow that an agent starts is published"], widget: ["some chat widgets", "nobody looked if a channel is fixed to a deleted widget"], tag: ["the tags", "nobody looked if somebody has the tags of a channel"], model: ["the models", "nobody looked if HighLevel still offers the model"] };
 var SURFACES = { conversation_ai: "the chat agents", voice_ai: "the voice agents", agent_studio: "the Managed Agents" };
 async function checkBundle({ bundle, agentId = null, states }) {
   const alone = agentId !== null && Object.values(bundle.components).some((c) => (c.items ?? []).length), records = /* @__PURE__ */ new Map(), { skip = 0, listed: listed2 = 0 } = bundle.window ?? {};
@@ -250604,7 +250623,7 @@ async function checkBundle({ bundle, agentId = null, states }) {
       for (const id of new Set(ids3)) {
         const { state: state2, why } = await states[kind](id);
         known.set(id, state2);
-        if (state2 === null) miss(LOOKS2[kind][0], why, LOOKS2[kind][1]);
+        if (state2 === null) miss(LOOKS[kind][0], why, LOOKS[kind][1]);
       }
       facts[kind] = (id) => known.get(id) ?? null;
     }
@@ -259707,13 +259726,13 @@ var TOOLS2 = [
       }
       const total = r.json?.count ?? null;
       const roster = kind === "trigger" ? await readTriggerRoster({ gw, account: args.locationId, types, most: mostFor(args.limit) }) : null;
-      const { gone, notKnown } = roster ? await goneWorkflows({ gw, account: args.locationId, roster, ids: rows3.map((w) => returns === "workflows" ? w.id ?? w.workflowId : w.workflowJoinField?.parent) }) : { gone: /* @__PURE__ */ new Set(), notKnown: "" };
+      const { gone, notKnown: notKnown2 } = roster ? await goneWorkflows({ gw, account: args.locationId, roster, ids: rows3.map((w) => returns === "workflows" ? w.id ?? w.workflowId : w.workflowJoinField?.parent) }) : { gone: /* @__PURE__ */ new Set(), notKnown: "" };
       const result = (all, recon) => {
         const unique2 = all.filter((r2) => !gone.has(returns === "workflows" ? r2.id : r2.workflowId)), left = all.length - unique2.length;
         const found2 = roster ? joinRoster({ returns, indexed: unique2, roster }) : unique2;
         const complete2 = roster ? roster.complete : recon.complete;
         const warnings2 = complete2 ? [] : [roster ? { code: CODES.TRIGGER_LISTS_NOT_ALL_READ, detail: rosterWarning(roster) } : { code: CODES.ES_SEARCH_RECONCILIATION_SHORT, detail: recon.detail }];
-        return { found: found2, complete: complete2, warnings: warnings2, count: roster ? found2.length : total, read: roster ? { indexCount: total, ...goneLine(returns, left, notKnown), workflows: roster.workflows, workflowsRead: roster.read, workflowsNotRead: roster.notRead } : {} };
+        return { found: found2, complete: complete2, warnings: warnings2, count: roster ? found2.length : total, read: roster ? { indexCount: total, ...goneLine(returns, left, notKnown2), workflows: roster.workflows, workflowsRead: roster.read, workflowsNotRead: roster.notRead } : {} };
       };
       const anyKind = kind === "any" ? ` For a trigger type pass kind:"trigger": the index misses triggers of drafts and switched-off ones, and then each workflow's own list is read too.` : "";
       const dedupe = (mappedRows, identity2) => {
@@ -260975,11 +260994,11 @@ var TOOLS2 = [
       }
       const preview2 = fastForwardPreview(selectedRows, selector, args);
       const move = await checkMove({ gw, workflowId: args.workflowId, stepId: args.stepId, rows: selectedRows, flag: "skipHeldMessage:true", ...deps.sleep ? { sleep: deps.sleep } : {} });
-      const { held, notKnown, refusal: refusal3 } = move;
+      const { held, notKnown: notKnown2, refusal: refusal3 } = move;
       const workflowStatus = move.workflow?.status ?? null;
       const isSkipping = args.skipHeldMessage === true;
       if (held.length) preview2.heldMessages = { count: held.length, channel: held[0].channel };
-      if (notKnown.length) preview2.messagesNotKnown = { count: notKnown.length };
+      if (notKnown2.length) preview2.messagesNotKnown = { count: notKnown2.length };
       if (refusal3 && move.others.length) preview2.otherStatusIds = move.others;
       if (workflowStatus && workflowStatus !== "published") {
         preview2.warning = `The workflow is '${workflowStatus}', not published: GHL accepts a requeue on a draft and moves nobody. Publish it first if the move must happen; the result reports what actually left the step.`;
@@ -266564,7 +266583,7 @@ var TOOLS2 = [
 ].map((tool) => {
   const rule2 = WRITE_RULES[tool.name];
   if ((!rule2 || rule2.leaveAlone) && !("confirm" in tool.inputSchema.shape)) markReader(tool.inputSchema);
-  return publicGuard(honestWriteTool(neverStoreTheMark(saysAccount(tool)), WRITE_RULES, { isRead: isCataloguedRead }), rule2);
+  return publicGuard(honestWriteTool(neverStoreTheMark(saysAccount(tool, guard)), WRITE_RULES, { isRead: isCataloguedRead }), rule2);
 });
 function registerTools(server2, deps, tools = TOOLS2) {
   for (const t of tools) {

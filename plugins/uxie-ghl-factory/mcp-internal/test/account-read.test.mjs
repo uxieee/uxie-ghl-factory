@@ -10,17 +10,23 @@ import { classifyCall } from '../core/location-binding.mjs';
 import { tempDir } from './_tmp.mjs';
 
 const MINE = 'LocMine0000000000001', OTHER = 'LocOther000000000003', NAMES = { [MINE]: 'Bakery North', [OTHER]: 'Garage South' }, FUNNEL = 'FunnelMine0000000001', AWAY = 'FunnelAway0000000001', PAGE = 'PageMine000000000001', FAR = 'PageAway000000000001';
-const funnel = (id, locationId) => ({ _id: id, id, locationId, name: 'Spring sale', type: 'funnel', url: '/spring', steps: [{ id: 'S1', name: 'Start', url: '/start', pages: [PAGE] }] });
+/** A step and a page can hold the id of an account that the funnel was copied from. That says nothing about the funnel. */
+const funnel = (id, locationId, old = OTHER) => ({ _id: id, id, locationId, name: 'Spring sale', type: 'funnel', url: '/spring', steps: [{ id: 'S1', name: 'Start', url: '/start', ...(old ? { locationId: old } : {}), pages: [PAGE] }] });
+/** What each of these routes says: words of the funnel, and none about its account. */
+const WORDS = 'the words of this funnel', SILENT = { '/funnels/funnel/headers': { securityHeaders: [{ name: WORDS }] }, '/funnels/event': { events: [{ _id: 'e1', provider: WORDS }] }, '/funnels/funnel/cookie-consent': { message: WORDS }, '/funnels/order-form/products/': { products: [{ _id: 'p1', name: WORDS }] } };
 /** HighLevel as it is: an object opens by its id alone, whatever account the call names. */
-function world({ allowed = null, nameStatus = 200 } = {}) {
+function world({ allowed = null, nameStatus = 200, record = null } = {}) {
+  const old = allowed ? null : OTHER;
   const calls = [], yes = (json) => ({ ok: true, status: 200, json: structuredClone(json) });
   const call = async (method, path) => {
     const p = path.split('?')[0], q = new URLSearchParams(path.split('?')[1] ?? ''); calls.push({ method, path: p });
     const one = /^\/locations\/(\w{20})$/.exec(p)?.[1]; if (one && nameStatus === 0) throw new Error('connection lost'); if (one) return nameStatus === 200 ? yes({ location: { id: one, name: NAMES[one] } }) : { ok: false, status: nameStatus, json: {} };
     if (p === '/locations/search') return yes({ hit: [{ count: 2 }], locations: Object.keys(NAMES).map((_id) => ({ _id })) });
-    if (p === `/funnels/funnel/fetch/${FUNNEL}`) return yes({ data: funnel(FUNNEL, MINE) }); if (p === `/funnels/funnel/fetch/${AWAY}`) return yes({ data: funnel(AWAY, OTHER) });
-    if (p === '/funnels/funnel/list') return yes({ funnels: [funnel(FUNNEL, q.get('locationId') ?? MINE)], count: 1 }); if (p === '/vibe-ai/projects') return yes({ projects: [] });
-    if (p === '/funnels/builder/page/data') return yes({ sections: [{ id: 'section-1', elements: [{ id: 'heading-1', meta: 'heading', extra: { text: { value: 'Hello' } } }] }] });
+    if (record && (/^\/funnels\/funnel\/fetch\//.test(p) || /^\/funnels\/page\/\w{18,}/.test(p))) { const r = record(p); if (r === 'lost') throw new TypeError('fetch failed'); if (r) return r; }
+    if (SILENT[p]) return yes(SILENT[p]); if (p.startsWith('/funnels/builder/funnel-share-details/')) return yes({ data: { shareId: 'share-1', funnelName: WORDS } });
+    if (p === `/funnels/funnel/fetch/${FUNNEL}`) return yes({ data: funnel(FUNNEL, MINE, old) }); if (p === `/funnels/funnel/fetch/${AWAY}`) return yes({ data: funnel(AWAY, OTHER) });
+    if (p === '/funnels/funnel/list') return yes({ funnels: [funnel(FUNNEL, q.get('locationId') ?? MINE, old)], count: 1 }); if (p === '/funnels/lookup/domain-and-path') return yes({ data: { _id: 'L1', type: 'step', typeId: 'S1', funnelId: q.get('path') === '/far' ? AWAY : FUNNEL, domain: q.get('domain'), path: q.get('path') } }); if (p === '/vibe-ai/projects') return yes({ projects: [] });
+    if (p === '/funnels/builder/page/data') return yes({ sections: [{ id: 'section-1', locationId: OTHER, elements: [{ id: 'heading-1', meta: 'heading', extra: { text: { value: 'Hello' } } }] }] });
     if (p === `/funnels/page/${PAGE}`) return yes({ _id: PAGE, locationId: MINE }); if (p === `/funnels/page/${FAR}`) return yes({ _id: FAR, locationId: OTHER });
     return yes({});
   };
@@ -37,8 +43,26 @@ test('a folder without a client: both tools read, and the answer starts with the
   }
 });
 
-test('an object that stands in another account than the one of the call: the answer names the one that was read', async () => {
-  for (const args of [{ funnelId: AWAY }, { funnelId: FUNNEL, view: 'page', pageId: FAR }]) { const r = await doors(world()).get_funnel({ locationId: MINE, ...args }); assert.equal(r.ok, true); assert.deepEqual([r.data.account.id, r.data.account.name], [OTHER, 'Garage South']); assert.match(r.data.account.attention, new RegExp(`named the account ${MINE}`)); }
+const VIEWS = { security: {}, events: {}, 'cookie-consent': {}, share: {}, 'step-products': { stepId: 'S1' } }, words = (r) => JSON.stringify(r);
+const no = (status) => ({ ok: false, status, json: { message: 'no' } });
+for (const [view, more] of Object.entries(VIEWS)) test(`view ${view} says nothing about the account: the record of the funnel is read, and only an own funnel is shown`, async () => {
+  const ask = async (o, args = {}) => { const w = world(o), r = await doors(w).get_funnel({ locationId: MINE, funnelId: FUNNEL, view, ...more, ...args }); return { w, r }; };
+  const own = await ask({}); assert.equal(own.r.ok, true, words(own.r).slice(0, 300)); assert.deepEqual(own.r.data.account, { id: MINE, name: 'Bakery North' }); assert.ok(words(own.r).includes(WORDS), 'the view is there');
+  const away = await ask({}, { funnelId: AWAY }); assert.equal(away.r.ok, false); assert.equal(away.r.code, 'LOCATION_FORBIDDEN'); assert.match(away.r.detail, /funnel of this call \(funnelId\) stands in another account/); assert.doesNotMatch(words(away.r), new RegExp(`${WORDS}|${OTHER}|Garage South|Bakery North`)); assert.equal(away.w.calls.length, 1, 'the view is not even asked for');
+  for (const [what, record, why, code] of [['no answer', () => 'lost', /gave no answer/, 'VERIFY_UNCLEAR'], ['HTTP 500', () => no(500), /answers HTTP 500/], ['HTTP 403', () => no(403), /answers HTTP 403/, 'ACCESS_DENIED'], ['HTTP 404', () => no(404), /answers HTTP 404/], ['no account in it', () => ({ ok: true, status: 200, json: { data: { _id: FUNNEL, name: 'x', steps: [{ id: 'S1', locationId: MINE }] } } }), /names none/, 'VERIFY_UNCLEAR'], ['two accounts in it', () => ({ ok: true, status: 200, json: { data: { _id: FUNNEL, locationId: MINE, altId: OTHER, altType: 'location' } } }), /names none|names more/, 'VERIFY_UNCLEAR']]) {
+    const { w, r } = await ask({ record }); assert.equal(r.ok, false, what); if (code) assert.equal(r.code, code, what); assert.match(r.detail, /^The account of this funnel is not known/, what); assert.match(r.detail, why, what); assert.doesNotMatch(words(r), new RegExp(`${WORDS}|Bakery North`), what); assert.equal(w.calls.length, 1, what);
+  }
+});
+
+test('a page is judged by its own record too: a page of another account is not shown, and no file is written', async () => {
+  for (const view of ['page', 'versions']) { const away = world(), r = await doors(away).get_funnel({ locationId: MINE, funnelId: FUNNEL, view, pageId: FAR, ...(view === 'page' ? { writeTo: join(tempDir('account-read-'), 'far.json') } : {}) }); assert.equal(r.code, 'LOCATION_FORBIDDEN', words(r)); assert.match(r.detail, /page of this call \(pageId\)/); assert.doesNotMatch(words(r), /Hello|LocOther/); assert.equal(away.calls.some((c) => /page\/data|get-versions/.test(c.path)), false); }
+  const blind = await doors(world({ record: (p) => (p.startsWith('/funnels/page/') ? no(500) : null) })).get_funnel({ locationId: MINE, funnelId: FUNNEL, view: 'page', pageId: PAGE }); assert.equal(blind.ok, false); assert.match(blind.detail, /^The account of this page is not known/);
+});
+
+test('find_ghl_site: a row of another account stops the answer', async () => {
+  const w = world(), call = w.deps.makeGw; w.deps.makeGw = (how) => { const gw = call(how); return { ...gw, call: async (method, path) => (path.startsWith('/funnels/funnel/list') ? { ok: true, status: 200, json: { funnels: [funnel(FUNNEL, MINE), funnel(AWAY, OTHER)], count: 2 } } : gw.call(method, path)) }; };
+  for (const args of [{ list: true }, { site: 'Spring sale' }]) { const r = await doors(w).find_ghl_site({ locationId: MINE, ...args }); assert.equal(r.code, 'LOCATION_FORBIDDEN', words(r)); assert.doesNotMatch(words(r), /Spring sale|LocOther/); }
+  const route = (path) => doors(world()).find_ghl_site({ locationId: MINE, route: { domain: 'www.example.com', path } }), own = await route('/start'), far = await route('/far'); assert.equal(own.ok, true, 'an old account id in a step says nothing about the funnel'); assert.deepEqual(own.data.account, { id: MINE, name: 'Bakery North' }); assert.equal(own.data.owner.funnel, 'Spring sale'); assert.equal(far.code, 'LOCATION_FORBIDDEN'); assert.doesNotMatch(words(far), /Spring sale|LocOther/);
 });
 
 test('a name that cannot be read: the read stands, and the answer says so', async () => {
