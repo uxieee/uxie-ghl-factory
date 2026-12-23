@@ -12,7 +12,7 @@ const T = {
   'PUT /dark/{id}': { save: 'unknown', proof: { how: 'none' }, read: { path: '/dark/{id}', one: 'thing' }, fixed: ['id'] },
   'PUT /dim/{id}': { save: 'unknown', proof: { how: 'none' }, read: { path: '/dim/{id}', one: 'thing' }, keys: ['name', 'text'], fixed: ['id'] },
   'PUT /blind/{id}': { save: 'replaces', proof: LIVE, read: { path: '/blind/{id}', one: 'thing' }, fixed: ['id'] },
-  'PUT /picky/{id}': { save: 'replaces', proof: LIVE, read: { path: '/picky/{id}', one: 'thing' }, keys: ['name'], refuse: (stored) => (stored.kind === 'boxes' ? 'HighLevel answers 400 to a new name for this kind. Change it in the app' : null) },
+  'PUT /picky/{id}': { save: 'replaces', proof: LIVE, read: { path: '/picky/{id}', one: 'thing' }, keys: ['name'], refuse: (stored) => (stored.kind === 'boxes' ? { why: 'HighLevel answers 400 to a new name for this kind', instead: 'Change it in the app.' } : null) },
 };
 const THING = () => ({ id: 'x1', key: 'k.first', name: 'Size', text: 'For example M', picks: ['S', 'M'], look: { color: 'red', bold: true }, tags: [], turn: 1, dateUpdated: 't0' });
 /** merges: keep what the body leaves out. after: change the stored object after the write. reads: what the reads answer, by number. */
@@ -123,8 +123,8 @@ test('accepted is not applied: not saved, also when HighLevel moved the time; la
 });
 
 test('a case that never works is refused in the preview too, with the correct way; a key that the route does not take as well', async () => {
-  for (const confirm of [true, false]) { const s = server({ id: 'x1', kind: 'boxes', name: 'A' }), r = await go(s, { name: 'B' }, { route: 'PUT /picky/{id}', confirm }); assert.match(said(r).detail, /400.*in the app/); assert.deepEqual(s.sent(), []); }
-  const r = await go(server(), { colour: 'x' }); assert.equal(r.answer, 'refused'); assert.match(said(r).detail, /colour.*name, text, picks, look, tags/);
+  for (const confirm of [true, false]) { const s = server({ id: 'x1', kind: 'boxes', name: 'A' }), r = await go(s, { name: 'B' }, { route: 'PUT /picky/{id}', confirm }); assert.match(said(r).detail, /the thing was not changed: HighLevel answers 400.*Nothing was sent/); assert.equal(said(r).remediation, 'Change it in the app.'); assert.deepEqual(s.sent(), []); }
+  const r = await go(server(), { colour: 'x' }); assert.equal(r.answer, 'refused'); assert.match(said(r).detail, /colour/); assert.match(said(r).remediation, /name, text, picks, look, tags/);
 });
 
 test('a secret in the object is sent as it is, and no answer shows it', async () => {

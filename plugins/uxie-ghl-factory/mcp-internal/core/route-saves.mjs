@@ -11,18 +11,24 @@
 //   read     the read of the same object: one (its key in the answer), or rows (the key of the list that holds it). No save goes out without it.
 //   keys     the fields that the route takes, by the names of the READ. Left out: nobody knows them all.
 //   names    {name in the read: name in the save}, where they differ.
-//   fixed    fields that HighLevel sets itself: a save cannot name them.
+//   fixed    fields that a save need not name: HighLevel sets them itself, or a live save left them as they were.
 //   follows  fields that move with each save. Times are known without a row.
-//   refuse   (stored, change) => why a save never works, with the correct way; else null.
+//   refuse   (stored, change) => {why, instead}: this save never works, or always loses something, and what to do instead; else null.
 const never = (saw) => ({ how: 'none', saw });
 const live = (on, saw) => ({ how: 'live', on, saw });
+
+// Custom fields, live 2026-12-23.
+const NO_NEW_NAME = { FILE_UPLOAD: 'a new name would delete its list of allowed file types', TEXTBOX_LIST: 'HighLevel refuses a new name for a list of text boxes on this route' };
 
 export const ROUTE_SAVES = Object.freeze({
   // ---- replaces ----
   'PUT /locations/{loc}/customValues/{id}': { save: 'replaces', proof: live('2026-12-23', 'a body with the new name alone emptied the text of the value'),
     read: { path: '/locations/{loc}/customValues', rows: 'customValues' }, keys: ['name', 'value'], fixed: ['id', '_id', 'locationId', 'fieldKey', 'documentType', 'dateAdded'] },
   'PUT /locations/{loc}/customFields/{id}': { save: 'replaces', proof: live('2026-09-08', 'a body with the new name alone emptied the placeholder of the field'),
-    read: { path: '/locations/{loc}/customFields', rows: 'customFields' }, keys: ['name', 'placeholder'], fixed: ['id', '_id', 'locationId', 'fieldKey', 'documentType', 'dateAdded', 'dataType', 'model', 'standard'] },
+    read: { path: '/locations/{loc}/customFields', rows: 'customFields' }, keys: ['name', 'placeholder', 'description'],
+    // Live 2026-12-23: a new name left the options of a dropdown, a checkbox and a radio field, and all these other fields, as they were.
+    fixed: ['id', '_id', 'locationId', 'fieldKey', 'documentType', 'dateAdded', 'dataType', 'model', 'standard', 'parentId', 'position', 'scopes', 'picklistOptions', 'optionDisplayType', 'isAllowedCustomOption'],
+    refuse: ({ dataType }) => (NO_NEW_NAME[dataType] ? { why: NO_NEW_NAME[dataType], instead: 'Give it the new name in HighLevel: Settings, Custom Fields.' } : null) },
   // The read shape is not the save shape: at least ten keys of the read answer 422, and a whole body that works is not known yet.
   'PUT /calendars/{calendarId}': { save: 'replaces', proof: live('2026-09-07', 'a body with the slot length alone emptied the opening hours, twice. Seen on 2026-07-17 too: a class calendar lost its slot length and its recurring switch'),
     read: { path: '/calendars/{calendarId}', one: 'calendar' } },
@@ -34,6 +40,8 @@ export const ROUTE_SAVES = Object.freeze({
   'PUT /funnels/funnel/step/{funnelId}': { save: 'merges', proof: live('2026-09-09', 'a body with the pages of a step alone left the split test of the step as it was') },
 
   // ---- unknown ----
+  'PUT /locations/{loc}/tags/{id}': { save: 'unknown', proof: never('a tag has only a name, and no read has compared the whole row after a save'),
+    read: { path: '/locations/{loc}/tags', rows: 'tags' }, keys: ['name'], fixed: ['id', '_id', 'locationId', 'dateAdded'] },
   'PUT /conversations/filters/custom-views/{viewId}': { save: 'unknown', proof: never('no read has compared the other fields of a view after a save') },
   'PUT /conversations-ai/employeeConfigs/{configId}': { save: 'unknown', proof: never('the time for the restart is replaced; if the assigned bot stays, nobody has read') },
   'PUT /events-management/event/{eventId}': { save: 'unknown', proof: never('a body with the status alone was accepted, but the other fields were not read after it') },

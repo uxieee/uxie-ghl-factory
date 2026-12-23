@@ -37,9 +37,9 @@ export function planWhole({ route, before, change, table = ROUTE_SAVES }) {
   const kept = whole ? (keys ?? []).filter((k) => !named.includes(k) && before[k] !== undefined && before[k] !== null) : [];
   const strange = keys ? named.filter((k) => !keys.includes(k)) : [];
   const ours = new Set([...(keys ?? []), ...named, ...fixed, ...follows, ...READ_NOISE]);
-  const refuse = strange.length ? `this save does not take ${strange.join(', ')}. It takes: ${keys.join(', ')}`
+  const refuse = strange.length ? { why: `this save does not take ${strange.join(', ')}`, instead: `It takes: ${keys.join(', ')}.` }
     : spec.refuse?.(before, change)
-      ?? (save === 'replaces' && !keys ? 'HighLevel empties what this save does not name, and it is not known which fields it takes. So the rest of the object cannot be kept. Make this change in HighLevel' : null);
+      ?? (save === 'replaces' && !keys ? { why: 'HighLevel empties what this save does not name, and it is not known which fields it takes, so the rest cannot be kept', instead: 'Make this change in HighLevel.' } : null);
   const values = { ...pick(kept, (k) => before[k]), ...pick(whole ? named : changed, (k) => wanted[k]) };
   return {
     save, changed, kept,
@@ -72,7 +72,7 @@ async function readObject({ gw, spec, params, id, options }) {
  *   before   the object, when the caller has read it directly before; else it is read here.
  *   options, delays, sleep   for the gateway and for the reads after the save.
  * answer:
- *   unread        the object could not be read: nothing was sent.        refused   plan.refuse says why: nothing was sent.
+ *   unread        the object could not be read: nothing was sent.        refused   plan.refuse {why, instead}: nothing was sent.
  *   nothing       it is stored like that already: nothing was sent.      preview   no confirm: nothing was sent.
  *   rejected      HighLevel refused the save (response).
  *   saved         and nothing else changed.                              also-changed   saved, but `also` changed too: {field: {before, now}}.
@@ -134,7 +134,7 @@ export function updateAnswer(result, { what, next, data = {} }) {
     if (response && !response.ok) { const f = fromHttp(response.status, response.json); return { ...f, detail: `${what} could not be read, so nothing was sent. ${f.detail}` }; }
     return fail(CODES.ENGINE_ABORT, `${what} could not be read (${result.why}), so nothing was sent.`, 'Read it with a list or get tool first, then repeat the call.');
   }
-  if (answer === 'refused') return fail(CODES.VALIDATION_FAILED, `${what}: ${plan.refuse}.`, 'Nothing was sent.');
+  if (answer === 'refused') return fail(CODES.VALIDATION_FAILED, `${what} was not changed: ${plan.refuse.why}. Nothing was sent.`, plan.refuse.instead);
   if (answer === 'nothing') return ok({ ...data, unchanged: true });
   if (answer === 'preview') return { ...fail(CODES.CONFIRM_REQUIRED, `the preview of the change of ${what} is ready; no write was sent.`, 'Review data.preview, then repeat with confirm:true.'), data: { preview: { ...data, ...previewOf(result) } } };
   if (answer === 'rejected') return fromHttp(response?.status, response?.json);

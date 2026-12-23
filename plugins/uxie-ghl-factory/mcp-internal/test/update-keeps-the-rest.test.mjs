@@ -10,7 +10,7 @@ function server(kind, row, { loses = [] } = {}) {
   const rows = [structuredClone(row)], puts = [];
   const call = async (method, path, body) => {
     if (method === 'GET') return { ok: true, status: 200, json: { [kind]: structuredClone(rows) } };
-    if (method === 'PUT') { puts.push(body); const { name, value, placeholder, ...rest } = rows[0]; rows[0] = { ...rest, ...body, dateUpdated: 'later' }; for (const k of loses) delete rows[0][k]; return { ok: true, status: 200, json: {} }; }
+    if (method === 'PUT') { puts.push(body); const { name, value, placeholder, description, ...rest } = rows[0]; rows[0] = { ...rest, ...body, dateUpdated: 'later' }; for (const k of loses) delete rows[0][k]; return { ok: true, status: 200, json: {} }; }
     throw new Error(`${method} ${path}`);
   };
   return { rows, puts, call };
@@ -78,4 +78,19 @@ test('an update that a late list does not show at once is read again, not sent a
     const r = await run('manage_custom_value', s, { expectedName: 'Phone line', value: 'Closed', confirm: true }); assert.equal(s.puts.length, 1);
     if (late === 2) { assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.data.readBacks, 2); } else { assert.equal(r.code, 'VERIFY_FAILED'); assert.equal(r.data.answer, 'not-saved'); assert.equal(gets, 4); }
   }
+});
+test('a file field and a list of text boxes get no new name here: one would lose its file types, the other is refused by HighLevel (live 2026-12-23)', async () => {
+  for (const dataType of ['FILE_UPLOAD', 'TEXTBOX_LIST']) for (const confirm of [false, true]) {
+    const s = server('customFields', { id: ID, name: 'Papers', dataType, picklistOptions: ['.pdf'] }), r = await run('manage_custom_field', s, { expectedName: 'Papers', name: 'Documents', confirm });
+    assert.equal(r.code, 'VALIDATION_FAILED'); assert.match(r.remediation, /HighLevel/); assert.deepEqual(s.puts, []);
+  }
+});
+test('a new name for a custom field sends its placeholder and its description, and does not talk about fields that stay by themselves (live 2026-12-23)', async () => {
+  const field = { id: ID, name: 'Size', dataType: 'RADIO', placeholder: '', description: 'As on the label', picklistOptions: ['S', 'M'], optionDisplayType: 'list', isAllowedCustomOption: false, parentId: 'Folder00000000000001', position: 50, scopes: ['a'], standard: false, model: 'contact', fieldKey: 'contact.size', locationId: LOC, documentType: 'field', dateAdded: 't' };
+  const p = await run('manage_custom_field', server('customFields', field), { expectedName: 'Size', name: 'Shirt size' }); assert.deepEqual(p.data.preview.kept, ['placeholder', 'description']); assert.equal('note' in p.data.preview, false, JSON.stringify(p.data.preview));
+  const s = server('customFields', field), r = await run('manage_custom_field', s, { expectedName: 'Size', name: 'Shirt size', confirm: true }); assert.equal(r.ok, true, JSON.stringify(r)); assert.deepEqual(s.puts, [{ name: 'Shirt size', placeholder: '', description: 'As on the label' }]);
+  assert.match((await run('manage_custom_field', server('customFields', { ...field, picklistOptionsImage: [{ label: 'S' }] }), { expectedName: 'Size', name: 'Shirt size' })).data.preview.notSent.join(), /picklistOptionsImage/, 'a field that no proof has seen is named');
+});
+test('a custom field: the same name again sends nothing, and an update without a name says what to pass', async () => {
+  const s = server('customFields', { id: ID, name: 'Size', dataType: 'TEXT' }); assert.equal((await run('manage_custom_field', s, { expectedName: 'Size', name: 'Size', confirm: true })).data.unchanged, true); assert.equal((await run('manage_custom_field', s, { expectedName: 'Size', confirm: true })).code, 'VALIDATION_FAILED'); assert.deepEqual(s.puts, []);
 });
