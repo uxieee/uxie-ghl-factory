@@ -152,6 +152,7 @@ import {
   EXCLUDED_FIELD_TYPES,
   isGroup,
   leaves as filterLeaves,
+  LIST_IN_APP,
 } from './smart-lists.mjs';
 import { publishStateOf } from './page-publish-state.mjs';
 import { addressRows, addressRowsOf, hiddenToday, hiddenVariation, isHidden, newPageNote, openedByDomain, readTriggers } from './public-state.mjs';
@@ -12354,7 +12355,7 @@ export const TOOLS = [
   // READ ONLY, deliberately. A smart list create is effectively PERMANENT — `DELETE
   // /contacts/smartlist/{id}` is 404 no-such-route, `PUT {deleted:true}` is refused 422, and
   // `DELETE /lists/dynamic/{loc}/{id}` answers 200 while the record survives in the projection the
-  // contacts screen actually reads. Removal is UI-only. So the write half needs the operator's
+  // contacts screen actually reads. The delete of the app itself answers 401 to all our sign-ins (bl-1601). So the write half needs the operator's
   // word, and what this tool does instead is find the lists that are ALREADY broken.
   //
   // WHY IT EXISTS. `filterSpecs.filters` must be nested TWO levels — an outer group whose children
@@ -13525,7 +13526,7 @@ export const TOOLS = [
       + 'filter matches, and how many the account holds. It refuses a filter that matches everybody. '
       + 'In a small or new account this can be right: ask the user, then allowEverybody:true. A filter that '
       + 'could not be counted is always refused. One that matches nobody is said first. The list belongs to the signed-in user: '
-      + 'the official campaign commands did not find it with the public token, so aim a campaign at a tag. Removal is UI-only: DELETE 404s on this rail and PUT {deleted:true} is refused.',
+      + 'the official campaign commands did not find it with the public token, so aim a campaign at a tag. ' + LIST_IN_APP,
     inputSchema: schema({
       locationId: z.string(),
       listName: z.string(),
@@ -13685,7 +13686,7 @@ export const TOOLS = [
         ...(unverified.length ? { unverifiedFields: unverified, unverifiedNote: 'this account has a TEXTBOX_LIST custom field, whose option ids are valid filter keys but are not enumerable from the customFields read. These could not be confirmed either way.' } : {}),
         ...(mistranslated.length ? { columnWarning: `these column keys are filter-DSL spellings and will not render as columns: ${mistranslated.join(', ')}. Columns use the contacts-screen ids (${DEFAULT_COLUMN_KEYS.join(', ')}); they do not affect filtering.` } : {}),
         campaigns,
-        removal: 'There is no delete on this rail — DELETE 404s and PUT {deleted:true} is refused. The list can be removed from the interface.',
+        removal: LIST_IN_APP,
       };
       if (args.confirm !== true) {
         return withFailureData(
@@ -13701,7 +13702,7 @@ export const TOOLS = [
       if (!listId) {
         return withFailureData(
           fail(CODES.ENGINE_ABORT, 'the create returned 2xx but no smart list id.',
-            'Run check_smart_lists before retrying — a retry would create a second list, and there is no delete on this rail.'),
+            `Run check_smart_lists before retrying — a retry would create a second list. ${LIST_IN_APP}`),
           { preview, response: created.json ?? null },
         );
       }
@@ -13739,7 +13740,7 @@ export const TOOLS = [
           + 'contacts you meant: compare the matched count below against what you expected, and if it matters, open the list '
           + 'and confirm the Filters control shows a count with no "unsaved changes" banner.',
         campaigns,
-        removal: 'No delete exists on this rail. Remove it from the interface if it is not wanted.',
+        removal: LIST_IN_APP,
       });
     }, args),
   },
@@ -13881,8 +13882,7 @@ export const TOOLS = [
       + 'it found rather than a bare verdict. No endpoint serves the field catalogue: the contacts '
       + 'screen assembles it in the browser from a static list in its own chunk plus the account\'s '
       + 'custom fields, so this reproduces that union and reads the account half live. Read-only: it '
-      + 'creates nothing and changes nothing, which matters here because a smart list cannot be '
-      + 'deleted through the API at all.',
+      + `creates nothing and changes nothing. ${LIST_IN_APP}`,
     inputSchema: schema({
       locationId: z.string(),
       listId: z.string().optional(),
@@ -14033,6 +14033,7 @@ export const TOOLS = [
         ...(broken.length
           ? { warning: `${broken.length} list(s) render the ENTIRE account to the operator. Every API check agrees they are fine — this is only visible structurally.${bare.length ? ` ${bare.length} of them hold no condition: ask what each was made for and add the condition; another nesting does not help.` : ''}${nested.length ? ` ${nested.length} of them store a filter that the contacts screen will discard because of its nesting: the fix is a PUT of filterSpecs with the conditions unchanged and the nesting corrected; the PUT merges, so nothing else is touched.` : ''}` }
           : {}),
+        ...(broken.length ? { removal: LIST_IN_APP } : {}),
         note: 'A row count is NOT the signal: it is correct either way, which is what makes this class expensive.',
         // The field half IS checked now, but it rests on a static list mined from one build of the
         // contacts app, and on `score` being allowed unconditionally. Both are stated rather than

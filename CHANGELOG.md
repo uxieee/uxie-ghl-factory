@@ -39,7 +39,7 @@ commit bodies carry the detail.
   could not be counted. A filter that matches nobody is said first. Several groups joined with OR were counted as if they were joined with AND; the number is now that
   of the list (not yet seen live with several groups).
 - **`create_smart_list` says whose list it is.** It belongs to the signed-in user, and HighLevel's official campaign commands did not find four such lists with the
-  public token. So a campaign needs a tag, and the skill for campaigns says so.
+  public token. So a campaign needs a tag, and the skill for campaigns says so. It also says that only the app can delete or share a list (bl-1601).
 - **`check_smart_lists` finds a list without any condition** (bl-1598). HighLevel writes "no filter" as one empty group, and such a list was called right. The advice now
   fits the cause: a list without a condition needs one, a list with the wrong nesting needs the right one.
 - **A publish keeps the schema (JSON-LD) of the page** (bl-1107, bl-1525). `build_funnel_page` sends the schema of the page along with each save,
@@ -95,7 +95,7 @@ commit bodies carry the detail.
 - **A condition on a DND channel or on the opportunity status holds the word that HighLevel stores** (bl-793). `email` never matched the channel
   `Email`. A build and an edit write the right letters and say so, and refuse a word that is in no list.
 
-## [1.51.0] — 2026-12-23
+## [1.51.0] — 2026-12-24
 
 **A small change of a calendar keeps its opening hours, and one call names the known faults of your chat bots and phone agents.** Tested with
 recorded and made-up answers of HighLevel. Two parts have also run in a live test account, on 2026-12-23. An

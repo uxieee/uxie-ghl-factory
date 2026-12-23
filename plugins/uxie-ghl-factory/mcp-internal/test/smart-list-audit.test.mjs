@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { TOOLS } from './helpers/tools.mjs';
 
 // `filterSpecs.filters` must be nested TWO levels — an outer group whose children are groups, with
@@ -71,6 +72,7 @@ test('the one-level shape is caught — the failure no read-back can see', async
   assert.equal(r.data.rendersEverything, 1);
   assert.equal(r.data.lists[0].verdict, 'renders-everything');
   assert.match(r.data.lists[0].reason, /ONE level/);
+  assert.match(r.data.removal, /Only the app can delete or share/);
   // The conditions are still reported: the fix is a nesting change with the conditions unchanged,
   // so an operator needs to see that nothing about the filter itself is wrong.
   assert.equal(r.data.lists[0].conditions, 1);
@@ -266,4 +268,10 @@ test('checking ONE list by id still works without a user id', async () => {
   const r = await tool.handler({ locationId: 'LOC', listId: 'a' }, { state: {}, makeGw: () => gw });
   assert.equal(r.ok, true);
   assert.equal(r.data.lists[0].verdict, 'ok');
+});
+
+test('where a person would want to delete a list, the check says that only the app can; the catalogue says the same for the four routes', async () => {
+  for (const name of ['create_smart_list', 'check_smart_lists']) assert.equal(TOOLS.find((t) => t.name === name).description.split('Only the app can delete or share a smart list').length, 2, name);
+  const rows = JSON.parse(readFileSync(new URL('../catalog/internal-endpoints.json', import.meta.url), 'utf8')).endpoints.filter((e) => e.path.startsWith('/appengine/smartlist/')); assert.equal(rows.length, 4);
+  for (const row of rows) { const isDelete = row.path.endsWith('/delete'); assert.equal(row.kind, isDelete ? 'destructive' : 'write', row.path); assert.equal(row.reach, 'refused'); assert.match(row.note, /401 with all three sign-ins[^]*only the app|401 with all three sign-ins[^]*Only the app/); if (!isDelete) assert.match(row.summary, /People see it/); }
 });

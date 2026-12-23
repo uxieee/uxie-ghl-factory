@@ -53,7 +53,7 @@ test('an edit and a build stop at a name of two fields or two users, name both, 
   assert.equal(result.code, 'UNRESOLVED_DEPS'); assert.match(result.detail, /mean more than one thing/); assert.match(result.detail, /'Referral' \(2 have this name: contact\.referral; contact\.referral_2; write one of these\)/); assert.match(result.detail, /'Ada Example' \(2 have this name: ada\S+; ada2\S+;/); assert.equal(asked.some((r) => r.method === 'PUT'), false);
   assert.equal((await w.edit([{ op: 'appendStep', step: set([{ field: 'contact.referral_2', value: 1 }]) }])).result.ok, true); assert.equal(w.step('Set').attributes.fields[0].field, 'conRef00000000000002');
   const at = { tokenFile: join(tempDir('names-'), 'token.txt') }; const account = countingAccount({ lists: twice }); const built = await ask(account, 'build_workflow', { spec: { name: 'W', triggers: [], graph: [{ ref: 's', kind: 'action', ...set([{ field: 'Referral', value: 1 }]) }] } }, at);
-  assert.equal(built.result.code, 'UNRESOLVED_DEPS'); assert.match(built.result.detail, /Referral \(update_contact_field\.field\) \(2 have this name: contact\.referral; contact\.referral_2; write one of these\)\. Write the id of the one that you mean/); assert.equal(account.workflows.size, 0);
+  assert.equal(built.result.code, 'UNRESOLVED_DEPS'); assert.match(built.result.detail, /Referral \(update_contact_field\.field\) \(2 have this name: contact\.referral; contact\.referral_2; write one of these\)\.$/); assert.match(built.result.remediation, /^Write the id of the one that you mean/); assert.equal(account.workflows.size, 0);
 });
 
 test('bl-1590: a published workflow and a draft with one name: a build and an edit stop, list both and choose none; the id goes through', async () => {

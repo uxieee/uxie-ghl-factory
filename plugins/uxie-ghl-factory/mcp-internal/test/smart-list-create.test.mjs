@@ -159,7 +159,7 @@ test('preview is the default and sends no write', async () => {
   assert.equal(r.code, 'CONFIRM_REQUIRED');
   assert.equal(gw.seen.created, null);
   assert.deepEqual(r.data.preview.creates.filterSpecs.filters, CANONICAL_FILTERS);
-  assert.match(r.data.preview.removal, /no delete on this rail/);
+  assert.match(r.data.preview.removal, /Only the app can delete or share a smart list/);
 });
 
 test('the search differential runs before the write and reports matched against the account total', async () => {

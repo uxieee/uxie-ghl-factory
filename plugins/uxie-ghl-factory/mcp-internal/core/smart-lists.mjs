@@ -11,6 +11,9 @@
 // Corpus: knowledge/corpus/platform/20-api/smart-lists.md.
 
 /** A group is a node with a `filters` array; anything else carrying a `field` is a leaf. */
+/** For every place where a person would want to delete a list, or to show it to others (bl-1601: three ways tried, three times 401). */
+export const LIST_IN_APP = 'Only the app can delete or share a smart list: HighLevel answers 401 to all three sign-ins that we have (live 2026-12-24).';
+
 export const isGroup = (n) => n && typeof n === 'object' && Array.isArray(n.filters);
 
 /**

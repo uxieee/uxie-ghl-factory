@@ -17,16 +17,16 @@
     },
     {
       "tree": "documented",
-      "capturedAt": "2026-12-21T10:43:43.523Z",
+      "capturedAt": "2026-12-23T16:44:21.298Z",
       "hash": "corpus",
-      "fileCount": 1654,
-      "endpoints": 1654
+      "fileCount": 1658,
+      "endpoints": 1658
     }
   ],
   "note": "SOURCE-DERIVED ONLY, merged from every mined front-end. `tree` on each row says which app calls it. The plugin owns kind/note/summary/reach/coveredBy and merges them at read time. A row proves a GHL front-end calls that path — not that your token reaches it, and not that calling it is safe.",
-  "discoveredCallSites": 2200,
-  "skippedCallSites": 1034,
-  "count": 1935,
+  "discoveredCallSites": 2204,
+  "skippedCallSites": 1050,
+  "count": 1939,
   "endpoints": [
     {
       "id": "facebook-service--get-ad-account-by-id",
@@ -1197,7 +1197,7 @@
       "tree": "workflow-builder",
       "extraHeaders": [],
       "operation": "getElizaInfo",
-      "service": null,
+      "service": "platform",
       "query": [],
       "body": null,
       "returns": null,
@@ -1208,7 +1208,7 @@
         "returns": "none-observed"
       },
       "serviceClass": "ElizaService",
-      "serviceBasis": "unattributed"
+      "serviceBasis": "inferred-from-path"
     },
     {
       "id": "shopify-service--update-shopify-webhooks",
@@ -1221,7 +1221,7 @@
       "tree": "workflow-builder",
       "extraHeaders": [],
       "operation": "updateShopifyWebhooks",
-      "service": null,
+      "service": "platform",
       "query": [],
       "body": null,
       "returns": null,
@@ -1232,7 +1232,7 @@
         "returns": "none-observed"
       },
       "serviceClass": "ShopifyService",
-      "serviceBasis": "unattributed"
+      "serviceBasis": "inferred-from-path"
     },
     {
       "id": "backend--setup",
@@ -1245,7 +1245,7 @@
       "tree": "workflow-builder",
       "extraHeaders": [],
       "operation": "setup",
-      "service": null,
+      "service": "platform",
       "query": [
         {
           "name": "elizaAgentPlatform",
@@ -1263,7 +1263,7 @@
         "returns": "none-observed"
       },
       "serviceClass": null,
-      "serviceBasis": "unattributed"
+      "serviceBasis": "inferred-from-path"
     },
     {
       "id": "memberships-courses--assessments-assignment",
@@ -38342,6 +38342,98 @@
       "confidence": {
         "path": "documented",
         "query": "documented",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "serviceBasis": "declared"
+    },
+    {
+      "id": "platform--smartlist-delete",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/appengine/smartlist/delete",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "tree": "documented",
+      "operation": null,
+      "service": "platform",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "serviceBasis": "declared"
+    },
+    {
+      "id": "platform--smartlist-share-with-all",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/appengine/smartlist/share_with_all",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "tree": "documented",
+      "operation": null,
+      "service": "platform",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "serviceBasis": "declared"
+    },
+    {
+      "id": "platform--smartlist-share-with-select",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/appengine/smartlist/share_with_select",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "tree": "documented",
+      "operation": null,
+      "service": "platform",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "serviceBasis": "declared"
+    },
+    {
+      "id": "platform--smartlist-update-shares",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/appengine/smartlist/update_shares",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "tree": "documented",
+      "operation": null,
+      "service": "platform",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
       },

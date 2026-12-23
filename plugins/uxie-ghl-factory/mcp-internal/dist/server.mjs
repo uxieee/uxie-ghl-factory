@@ -178,7 +178,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
     define_ENDPOINT_CATALOG_default = {
       generated: "2026-12-23",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 1967,
+      count: 1971,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -1745,7 +1745,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           responseMode: "json",
           extraHeaders: [],
           operation: "getElizaInfo",
-          service: null,
+          service: "platform",
           tree: "workflow-builder",
           pathParams: [
             {
@@ -1777,7 +1777,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           responseMode: "json",
           extraHeaders: [],
           operation: "updateShopifyWebhooks",
-          service: null,
+          service: "platform",
           tree: "workflow-builder",
           pathParams: [],
           query: [],
@@ -1806,7 +1806,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           responseMode: "json",
           extraHeaders: [],
           operation: "setup",
-          service: null,
+          service: "platform",
           tree: "workflow-builder",
           pathParams: [],
           query: [
@@ -51359,6 +51359,126 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "platform--smartlist-delete",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/appengine/smartlist/delete",
+          path: "/appengine/smartlist/delete",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "destructive",
+          summary: "Deletes a smart list.",
+          note: "401 with all three sign-ins that we have (live 2026-12-23/24), so only the app can do it. Do not try again with raw_request; name the list to the user.",
+          reach: "refused",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "platform--smartlist-share-with-all",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/appengine/smartlist/share_with_all",
+          path: "/appengine/smartlist/share_with_all",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          summary: "Shows a smart list to every user of the sub-account. People see it.",
+          note: "Not sent by us; update_shares, the same service, answers 401 with all three sign-ins that we have (live 2026-12-23/24). Only the app can do it.",
+          reach: "refused",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "platform--smartlist-share-with-select",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/appengine/smartlist/share_with_select",
+          path: "/appengine/smartlist/share_with_select",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          summary: "Shows a smart list to the users that you name. People see it.",
+          note: "Not sent by us; update_shares, the same service, answers 401 with all three sign-ins that we have (live 2026-12-23/24). Only the app can do it.",
+          reach: "refused",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
+          id: "platform--smartlist-update-shares",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/appengine/smartlist/update_shares",
+          path: "/appengine/smartlist/update_shares",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          summary: "Changes who sees a smart list. People see it.",
+          note: "401 with all three sign-ins that we have (live 2026-12-23/24), so only the app can do it.",
+          reach: "refused",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "platform",
+          tree: "documented",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "documented",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          }
+        },
+        {
           id: "pipelines-opportunities--associations",
           method: "POST",
           url: "https://services.leadconnectorhq.com/associations/",
@@ -80967,7 +81087,7 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           note: "Dual credential (AI rail). Returns EVERY category as a key, empty array included, so never test for a missing key -- test for an empty one. Row shape is uniform: {id, name}, plus type:'directory' and parentId where the category supports folders (custom_fields, custom_values, workflow, email_templates). conversation_ai DOES travel, contrary to an earlier note here: a 2026-09-08 read returned two populated rows whose ids carry an 'ai_employee.' prefix rather than a bare uuid; knowledge_bases travel too. What an EMPTY category means is 'not selected when this snapshot was built', NOT 'cannot travel' -- the same account's manifest listed rows for several categories the snapshot returned empty. Diff against the manifest before pushing. The bare /snapshots/{id} read (no /assets) 403/404s. The backend host serves this read too, with the Bearer alone (corrected 2026-09-07).",
           source: {
             page: "platform/20-api/snapshots.md",
-            sha256: "05ee74ff10205acb92aa6dbbb97da5a822342bdd029192a27a45d6fb4abc96db"
+            sha256: "68466c83133530843addf504c4af6d099344f7a35ac3edf354ac0f900110726c"
           }
         },
         "GET /snapshots/{snapshotId}/assets-status": {
@@ -82474,6 +82594,30 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven",
           summary: "Gift-card sales per day for a date range: analytics rows of {date, totalSales, totalAmount} plus a summary.",
           note: "A POST that only reads (kind read; a method-only sweep would call it a write). Body {altId, altType, startDate, endDate (YYYY-MM-DD), limit, offset}; the answer is 201, not 200, and carries a row for every day in the range (365 for a year) with a per-response traceId. The gift-card lists settled on the locationId + altId + altType query variant where invoices and payment links took altId + altType; this body route takes the two keys in the body."
+        },
+        "POST /appengine/smartlist/delete": {
+          kind: "destructive",
+          reach: "refused",
+          summary: "Deletes a smart list.",
+          note: "401 with all three sign-ins that we have (live 2026-12-23/24), so only the app can do it. Do not try again with raw_request; name the list to the user."
+        },
+        "POST /appengine/smartlist/update_shares": {
+          kind: "write",
+          reach: "refused",
+          summary: "Changes who sees a smart list. People see it.",
+          note: "401 with all three sign-ins that we have (live 2026-12-23/24), so only the app can do it."
+        },
+        "POST /appengine/smartlist/share_with_select": {
+          kind: "write",
+          reach: "refused",
+          summary: "Shows a smart list to the users that you name. People see it.",
+          note: "Not sent by us; update_shares, the same service, answers 401 with all three sign-ins that we have (live 2026-12-23/24). Only the app can do it."
+        },
+        "POST /appengine/smartlist/share_with_all": {
+          kind: "write",
+          reach: "refused",
+          summary: "Shows a smart list to every user of the sub-account. People see it.",
+          note: "Not sent by us; update_shares, the same service, answers 401 with all three sign-ins that we have (live 2026-12-23/24). Only the app can do it."
         }
       }
     };
@@ -243809,6 +243953,7 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
+var LIST_IN_APP = "Only the app can delete or share a smart list: HighLevel answers 401 to all three sign-ins that we have (live 2026-12-24).";
 var isGroup3 = (n) => n && typeof n === "object" && Array.isArray(n.filters);
 function buildFilterSpec({ groups, page = 1, limit = 20, outerMatch = "OR" } = {}) {
   const inner2 = (groups ?? []).map((g) => ({
@@ -262193,7 +262338,7 @@ var TOOLS2 = [
   // READ ONLY, deliberately. A smart list create is effectively PERMANENT — `DELETE
   // /contacts/smartlist/{id}` is 404 no-such-route, `PUT {deleted:true}` is refused 422, and
   // `DELETE /lists/dynamic/{loc}/{id}` answers 200 while the record survives in the projection the
-  // contacts screen actually reads. Removal is UI-only. So the write half needs the operator's
+  // contacts screen actually reads. The delete of the app itself answers 401 to all our sign-ins (bl-1601). So the write half needs the operator's
   // word, and what this tool does instead is find the lists that are ALREADY broken.
   //
   // WHY IT EXISTS. `filterSpecs.filters` must be nested TWO levels — an outer group whose children
@@ -263262,7 +263407,7 @@ var TOOLS2 = [
   },
   {
     name: "create_smart_list",
-    description: `${describe3("create_smart_list", "Create a smart list whose filter the contacts screen will actually apply \u2014 risk: write")}. Preview by default; confirm:true writes. You pass FLAT conditions and this builds the envelope: \`filterSpecs.filters\` has to be nested TWO levels (an outer group whose children are groups) and the one-level shape any reasonable caller writes \u2014 the same one POST /contacts/search/2 takes \u2014 is accepted with a 201, reads back byte-identical, and is then DISCARDED by the contacts screen, which renders the entire account. Because no read-back can catch that, this refuses to write a filter naming a field the account does not offer, checks the built envelope with the same classifier check_smart_lists audits with, and counts first: how many contacts the filter matches, and how many the account holds. It refuses a filter that matches everybody. In a small or new account this can be right: ask the user, then allowEverybody:true. A filter that could not be counted is always refused. One that matches nobody is said first. The list belongs to the signed-in user: the official campaign commands did not find it with the public token, so aim a campaign at a tag. Removal is UI-only: DELETE 404s on this rail and PUT {deleted:true} is refused.`,
+    description: `${describe3("create_smart_list", "Create a smart list whose filter the contacts screen will actually apply \u2014 risk: write")}. Preview by default; confirm:true writes. You pass FLAT conditions and this builds the envelope: \`filterSpecs.filters\` has to be nested TWO levels (an outer group whose children are groups) and the one-level shape any reasonable caller writes \u2014 the same one POST /contacts/search/2 takes \u2014 is accepted with a 201, reads back byte-identical, and is then DISCARDED by the contacts screen, which renders the entire account. Because no read-back can catch that, this refuses to write a filter naming a field the account does not offer, checks the built envelope with the same classifier check_smart_lists audits with, and counts first: how many contacts the filter matches, and how many the account holds. It refuses a filter that matches everybody. In a small or new account this can be right: ask the user, then allowEverybody:true. A filter that could not be counted is always refused. One that matches nobody is said first. The list belongs to the signed-in user: the official campaign commands did not find it with the public token, so aim a campaign at a tag. ` + LIST_IN_APP,
     inputSchema: schema({
       locationId: external_exports.string(),
       listName: external_exports.string(),
@@ -263397,7 +263542,7 @@ var TOOLS2 = [
         ...unverified.length ? { unverifiedFields: unverified, unverifiedNote: "this account has a TEXTBOX_LIST custom field, whose option ids are valid filter keys but are not enumerable from the customFields read. These could not be confirmed either way." } : {},
         ...mistranslated.length ? { columnWarning: `these column keys are filter-DSL spellings and will not render as columns: ${mistranslated.join(", ")}. Columns use the contacts-screen ids (${DEFAULT_COLUMN_KEYS.join(", ")}); they do not affect filtering.` } : {},
         campaigns,
-        removal: "There is no delete on this rail \u2014 DELETE 404s and PUT {deleted:true} is refused. The list can be removed from the interface."
+        removal: LIST_IN_APP
       };
       if (args.confirm !== true) {
         return withFailureData2(
@@ -263417,7 +263562,7 @@ var TOOLS2 = [
           fail(
             CODES.ENGINE_ABORT,
             "the create returned 2xx but no smart list id.",
-            "Run check_smart_lists before retrying \u2014 a retry would create a second list, and there is no delete on this rail."
+            `Run check_smart_lists before retrying \u2014 a retry would create a second list. ${LIST_IN_APP}`
           ),
           { preview: preview2, response: created2.json ?? null }
         );
@@ -263445,7 +263590,7 @@ var TOOLS2 = [
         ...unverified.length ? { unverifiedFields: unverified } : {},
         verification: 'The record stored, and its envelope is the shape the contacts screen requires. That envelope is RENDER-PROVEN: a list built this way showed 5 of 239 contacts with "Filters (1)" and no banner, while the same filter written one level flatter showed all 239 \u2014 measured in a browser against that control 2026-09-07. So the nesting is not what you need to check. What an API still cannot tell you is whether YOUR filter selects the contacts you meant: compare the matched count below against what you expected, and if it matters, open the list and confirm the Filters control shows a count with no "unsaved changes" banner.',
         campaigns,
-        removal: "No delete exists on this rail. Remove it from the interface if it is not wanted."
+        removal: LIST_IN_APP
       });
     }, args)
   },
@@ -263583,7 +263728,7 @@ var TOOLS2 = [
   },
   {
     name: "check_smart_lists",
-    description: `${describe3("check_smart_lists", "Audit smart lists for filters the contacts screen will silently discard \u2014 risk: read")}. Reads every smart list on a sub-account and reports which ones render as the WHOLE ACCOUNT despite storing a filter. None of the ways that happens is visible to an API read-back: \`filterSpecs.filters\` nested only one level (the screen throws it away), no condition at any level (an empty filters array comes from the Copy/Save-as path, which carries name, columns and sort but no filter; one empty group is how HighLevel itself writes "no filter"), a leaf condition sitting where the screen expects a group, and a filter naming a FIELD the account does not offer \u2014 a deleted custom field breaks a list that worked yesterday, and the symptom is identical to bad nesting, so each row says WHICH of the two it found rather than a bare verdict. No endpoint serves the field catalogue: the contacts screen assembles it in the browser from a static list in its own chunk plus the account's custom fields, so this reproduces that union and reads the account half live. Read-only: it creates nothing and changes nothing, which matters here because a smart list cannot be deleted through the API at all.`,
+    description: `${describe3("check_smart_lists", "Audit smart lists for filters the contacts screen will silently discard \u2014 risk: read")}. Reads every smart list on a sub-account and reports which ones render as the WHOLE ACCOUNT despite storing a filter. None of the ways that happens is visible to an API read-back: \`filterSpecs.filters\` nested only one level (the screen throws it away), no condition at any level (an empty filters array comes from the Copy/Save-as path, which carries name, columns and sort but no filter; one empty group is how HighLevel itself writes "no filter"), a leaf condition sitting where the screen expects a group, and a filter naming a FIELD the account does not offer \u2014 a deleted custom field breaks a list that worked yesterday, and the symptom is identical to bad nesting, so each row says WHICH of the two it found rather than a bare verdict. No endpoint serves the field catalogue: the contacts screen assembles it in the browser from a static list in its own chunk plus the account's custom fields, so this reproduces that union and reads the account half live. Read-only: it creates nothing and changes nothing. ${LIST_IN_APP}`,
     inputSchema: schema({
       locationId: external_exports.string(),
       listId: external_exports.string().optional()
@@ -263689,6 +263834,7 @@ var TOOLS2 = [
         rendersEverything: broken.length,
         lists: rows3,
         ...broken.length ? { warning: `${broken.length} list(s) render the ENTIRE account to the operator. Every API check agrees they are fine \u2014 this is only visible structurally.${bare4.length ? ` ${bare4.length} of them hold no condition: ask what each was made for and add the condition; another nesting does not help.` : ""}${nested.length ? ` ${nested.length} of them store a filter that the contacts screen will discard because of its nesting: the fix is a PUT of filterSpecs with the conditions unchanged and the nesting corrected; the PUT merges, so nothing else is touched.` : ""}` } : {},
+        ...broken.length ? { removal: LIST_IN_APP } : {},
         note: "A row count is NOT the signal: it is correct either way, which is what makes this class expensive.",
         // The field half IS checked now, but it rests on a static list mined from one build of the
         // contacts app, and on `score` being allowed unconditionally. Both are stated rather than
