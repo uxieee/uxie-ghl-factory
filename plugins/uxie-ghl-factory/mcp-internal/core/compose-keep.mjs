@@ -67,7 +67,9 @@ export function keepStoredPageFields(next, stored, { popupsGiven = false, givenT
     const extraColors = (sg.colors ?? []).filter((c) => !composedColors.some((b) => JSON.stringify(b) === JSON.stringify(c)));
     if (extraColors.length) { ng.colors = [...composedColors, ...extraColors]; kept.push('colors'); }
     const composedFonts = ng.fontsToLoad ?? [];
-    const extraFonts = (sg.fontsToLoad ?? []).filter((f) => !composedFonts.includes(f));
+    // Builds before 2026-12-23 asked for these three on every page; nobody chose them (bl-489).
+    const isOldDefault = (sg.fontsToLoad ?? []).join() === 'Arial,Georgia,Roboto';
+    const extraFonts = isOldDefault ? [] : (sg.fontsToLoad ?? []).filter((f) => !composedFonts.includes(f));
     if (extraFonts.length) {
       ng.fontsToLoad = [...composedFonts, ...extraFonts];
       ng.fontsToLoadForPreview = unionBy(sg.fontsToLoadForPreview ?? extraFonts, ng.fontsToLoadForPreview ?? []);

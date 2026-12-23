@@ -15,6 +15,23 @@ import { SEO_KEYS, seoDiff, seoMeta } from './page-edit.mjs';
 import { withFailureData } from './page-writes.mjs';
 import { afterUncertainWrite, readBack, readBackData, readBackFailure, readFailed } from './read-back.mjs';
 
+const LINK_FORM = '[{name: "canonical", content: "<address>"}]';
+/** The canonical links as HighLevel reads them: {name, content}. A link as {rel, href} was stored, and then nothing read it (bl-1097). */
+function canonicalLinks(links) {
+  return links.map((link) => {
+    const { rel, href, name, content, ...rest } = typeof link === 'string' ? { content: link } : link ?? {};
+    const address = content ?? href; const kind = name ?? rel ?? 'canonical';
+    const isClear = typeof address === 'string' && address.trim() !== '' && String(kind).toLowerCase() === 'canonical' && !Object.keys(rest).length && (content === undefined || href === undefined);
+    if (!isClear) throw new Error(`seo.canonicalMeta takes ${LINK_FORM}, and this is another form or has no address`);
+    return { name: 'canonical', content: address.trim() };
+  });
+}
+/** The SEO values of a call in the stored form: { seo } or { failure }. */
+export function storedSeo(seo) {
+  if (!Array.isArray(seo?.canonicalMeta)) return { seo };
+  try { return { seo: { ...seo, canonicalMeta: canonicalLinks(seo.canonicalMeta) } }; } catch (e) { return { failure: fail(CODES.VALIDATION_FAILED, e.message, 'Nothing was written. Give the address of the page that search engines shall show. [] takes the link away.') }; }
+}
+
 /** The one POST: the record's own name and url, and every one of the 8 meta keys. */
 export function metaPost(pageId, record, meta) {
   return {

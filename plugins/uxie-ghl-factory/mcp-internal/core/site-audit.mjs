@@ -14,6 +14,7 @@
 //     the served page can be different content entirely.
 //   * Auto-generated schema.org markup never regenerates on republish.
 // Everything here is READ-ONLY. It reports; it never repairs.
+import { deadButtons, deadButtonsNote } from './dead-buttons.mjs';
 
 // The three reference classes. Only `account` refs dangle on a clone.
 export const REF_CLASS = Object.freeze({
@@ -58,7 +59,7 @@ const walk = (node, fn, depth = 0) => {
 };
 
 /** Pull every reference, merge tag and location id out of one page's stored content. Pure. */
-export function scanPage({ pageData, pageId, pageName = null }) {
+export function scanPage({ pageData, pageId, pageName = null, steps = null }) {
   const refs = [];
   const tags = new Set();
   const locations = new Set();
@@ -108,7 +109,7 @@ export function scanPage({ pageData, pageId, pageName = null }) {
   for (const m of raw.matchAll(/\/msgsndr\/([A-Za-z0-9]{20,24})\b/g)) { locations.add(m[1]); mediaLocations.add(m[1]); }
 
   return { pageId, pageName, headline, refs, tags: [...tags], locations: [...locations],
-    mediaLocations: [...mediaLocations], popupsDefined: [...popupsDefined] };
+    mediaLocations: [...mediaLocations], popupsDefined: [...popupsDefined], deadButtons: deadButtons(pageData, { steps, pageId }) };
 }
 
 /** Turn scans + what the account actually holds into findings. Pure — no network, fully testable. */
@@ -127,6 +128,11 @@ export function judge({ scans, known, locationId }) {
   };
 
   for (const s of scans) {
+    // One finding for a page, with its buttons in it: one row for each button is a list that nobody reads.
+    // An empty product or a popup that is gone is a finding of the reference check, where that check ran.
+    const isNamed = ({ ref }) => s.refs.some((r) => r.prop === ref && (r.cls === 'page-local' ? !placeholderKind(r.value) : placeholderKind(r.value) && known[REF_SOURCE[r.prop]]));
+    const buttons = (s.deadButtons ?? []).filter((row) => !isNamed(row)); const dead = deadButtonsNote(buttons);
+    if (dead) findings.push({ severity: 'high', check: 'dead-buttons', pageId: s.pageId, pageName: s.pageName, detail: dead.warning, occurrences: buttons.length });
     const localPopups = new Set(s.popupsDefined);
     for (const r of s.refs) {
       if (r.cls === 'sentinel') continue;                       // never an id; flagging it is noise

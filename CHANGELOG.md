@@ -14,6 +14,19 @@ commit bodies carry the detail.
 ## [Unreleased]
 
 ### Changed
+- **A publish keeps the schema (JSON-LD) of the page** (bl-1107, bl-1525). `build_funnel_page` sends the schema of the page along with each save,
+  as the page builder does. Without it, the AI of HighLevel wrote another one at each publish. When another schema is there after the
+  publish, the answer starts with that.
+- **A button that leads nowhere is named** (bl-1104). Every build and page edit says which button has no action, no address, no step or no
+  product; before a publish it is the first sentence. `audit_site` has the same check for all pages.
+- **A style change writes only what you name** (bl-490, bl-1103). A `set` on an element put its whole style on the box around it: a new corner
+  radius made a picture larger. Now the value goes into the rule of the element, in the place of the old one, and the rules for phones still
+  win. An icon of a button that you take away is gone for visitors too (bl-1249). A value for the phone or the tablet shows there also on a page
+  that an older version of the plugin made (bl-1093): a padding of 3 px on the phone was 33 px, because the box kept the old one.
+- **A page asks only for the fonts that it uses** (bl-489), and never for Arial, Georgia and others that every device has. Every full build asked
+  for three fonts that nobody had chosen.
+- **`edit_funnel` changes the name of a step product** (`name`, bl-821), **and the colours and the link text of the cookie banner** (`colors`,
+  `linkText`, bl-1085).
 - **One known fault can go through without all the others** (bl-751). `allowValidationFailure` takes the names of the faults, as the refusal
   prints them: `["ATTRIBUTE_KEY:<step name>"]`. Each other fault still stops a build, an edit, a repair and a publish. `true` lets everything
   through as before; the answer now says what that was, also after a build.
@@ -23,6 +36,10 @@ commit bodies carry the detail.
   outline.
 
 ### Fixed
+- **A canonical link given as `{rel, href}` works** (bl-1097). It was stored, and nothing read it. It is stored as `{name, content}` now.
+- A class given as a plain list or as a text shows on the page (bl-561); before, the answer was "ok" and the class was nowhere.
+- The hint `builderSaveWouldChange` names a picture only for a rule that reaches it (bl-1092). A redirect from `/` is refused without the advice
+  to redirect the whole domain (bl-1081).
 - **An edit finds the ids of the same names as a build** (bl-1511): a custom field, the user of a task, the links of a wait, the stage in the
   condition of a new branch. Before, the name itself was stored, and the step did nothing in the run. A name that the account does not
   have stops the edit. A row of a contact step gets its title and type.

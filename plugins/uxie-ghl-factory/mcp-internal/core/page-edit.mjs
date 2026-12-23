@@ -27,7 +27,10 @@ import { replaceText, textAt } from './page-text.mjs';
 import { landedOf } from './page-file.mjs';
 import { nodeLayerCss, storedMap, LAYER_SPEC_KEYS } from './style-layer.mjs';
 import { applyDynamicText, DTR_KINDS } from './dynamic-text.mjs';
-import { typographyValue, setRootVars, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, upsertCustomFont, customFamily, setPageColors, pageColorValue, PAGE_COLOR_SLOTS } from './page-fonts.mjs';
+import { withStoredClass } from './element-class.mjs';
+import { mergeCss } from './css-merge.mjs';
+import { deviceStrayCss, iconCss, namedCss, namedSizes, offDevices, silentKeys, strayCss } from './restyle.mjs';
+import { typographyValue, setRootVars, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, isWebFont, upsertCustomFont, customFamily, setPageColors, pageColorValue, PAGE_COLOR_SLOTS } from './page-fonts.mjs';
 import { entranceClass, hoverClass, entranceCss, hoverCss, stripAnimationCss, parentAnimationOffset, ENTRANCE_METAS, HOVER_METAS } from './page-animation.mjs';
 
 const mergeInto = (node, key, patch) => {
@@ -153,7 +156,7 @@ function cloneNode(pageData, o) {
     const copy = { ...rest, ...(rest.isGlobal === true ? { isGlobal: false } : {}), id: newId, metaData: meta, elements, general: { ...(general ?? {}), sectionStyles: copyRulesUnderNewIds(general?.sectionStyles ?? '', ids) } };
     const secs = pageData.sections;
     pageData.sections = [...secs.slice(0, hit.sectionIndex + 1), copy, ...secs.slice(hit.sectionIndex + 1)].map((x, k) => ({ ...x, sequence: k }));
-    return { cloneId: newId, cloned: 'section', at: hit.sectionIndex + 1, ids: Object.fromEntries(ids) };
+    return { cloneId: newId, cloned: 'section', at: hit.sectionIndex + 1, ids: Object.fromEntries(ids), ...(rest.isGlobal === true ? { note: 'The copy belongs to this page only: a change of the global section does not reach it.' } : {}) };
   }
   const cur = parentOf(hit.section, o.nodeId);
   if (!cur) return { error: 'this node has no parent' };
@@ -264,9 +267,9 @@ function straySetKeys(o, takes) {
  *  { op: 'append-popup', popup }                           popup: a built entry from makePopup() (+ its css)
  *  { op: 'append-section', section }                       section: a node tree from makeSection()
  *  { op: 'remove-node', nodeId }                           a leaf (and its id in its parent's child[]) or a whole section
- * `compileStyles(nodeId, meta, styles)` returns a CSS rule string for the public stylesheet (or '').
+ * `compileSizes(node)` returns the rules for the text sizes of an element, `kindLayer` those of the store and order elements.
  */
-export function applyPageEdits(pageData, ops, { compileStyles = () => '', compileSizes = () => '', kindLayer = null } = {}) {
+export function applyPageEdits(pageData, ops, { compileSizes = () => '', kindLayer = null } = {}) {
   // The data of a whole page from a file (page-file.mjs has judged it). It stands alone, so nothing of the old page is in it.
   if (ops[0]?.op === 'whole-page') return { pageData: ops[0].page, report: [{ i: 0, op: 'whole-page', ...ops[0].row, expect: { page: ops[0].page, before: pageData } }], errors: [] };
   const next = structuredClone(pageData);
@@ -277,7 +280,7 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
     if (o.op === 'set') {
       const hit = findNode(next, o.nodeId);
       if (!hit) { report.push({ i, op: 'set', nodeId: o.nodeId, error: inPopup(next, o.nodeId) ? 'this node is inside a popup: a popup\'s own settings go through set-popup; its content is rebuilt with remove-popup + append-popup (content edits inside a popup are not supported)' : 'no node with this id on the page' }); continue; }
-      const beforeNode = !hit.isSection && kindLayer ? structuredClone(hit.node) : null;
+      const beforeNode = !hit.isSection ? structuredClone(hit.node) : null; const isPorted = !hit.isSection && Boolean(kindLayer?.handles(hit.node.meta));
       if (hit.isSection) {
         // A section takes its General-tab knobs and its styling (styles, wrapper, tablet / mobile maps, visibility, custom
         // classes, background image, entrance animation); its content is edited node by node.
@@ -326,6 +329,10 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
       const stray = straySetKeys(o, ELEMENT_SET);
       if (stray) { report.push({ i, op: 'set', nodeId: o.nodeId, error: stray }); continue; }
       const changed = [];
+      const write = (css) => {      // into the rules of this element
+        const sheet = hit.section.general?.sectionStyles ?? ''; const next = mergeCss(sheet, css); if (next === sheet) return;
+        hit.section.general = { ...(hit.section.general ?? {}), sectionStyles: next }; if (!changed.includes('section.general.sectionStyles')) changed.push('section.general.sectionStyles');
+      };
       let clsPatch = {};
       try {
         if (o.entranceAnimation) {
@@ -338,10 +345,7 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
         }
         for (const k of ['entranceAnimation', 'hoverAnimation']) if (o[k] === null && hit.node.class?.[k]?.value) clsPatch[k] = OFF;
       } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
-      if (typeof o.appendCss === 'string' && o.appendCss) {
-        hit.section.general = { ...(hit.section.general ?? {}), sectionStyles: `${hit.section.general?.sectionStyles ?? ''}${o.appendCss}` };
-        changed.push('section.general.sectionStyles');
-      }
+      if (typeof o.appendCss === 'string' && o.appendCss) write(o.appendCss);
       if (Object.keys(clsPatch).length) {
         // A new entrance replaces every timing knob of the old one; a new hover replaces the old knobs.
         if (clsPatch.entranceAnimation) dropKnobs(hit.node, ENTRANCE_KNOBS);
@@ -372,7 +376,7 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
       }
       // An image or svg keeps its click action in imageActions / svgImageActions, not `action` (funnel-pages.mjs).
       if (o.extra) {
-        try { o.extra = routeClickAction(hit.node.meta, o.extra); } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
+        try { o.extra = withStoredClass(routeClickAction(hit.node.meta, o.extra)); } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
       }
       // The Element name (Layers panel / Settings → Element name) is the node's own `title`; a builder-saved node has no separate copy.
       if (typeof o.title === 'string') {
@@ -382,41 +386,28 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
       if (o.extra && Object.keys(o.extra).length) { mergeInto(hit.node, 'extra', o.extra); changed.push(...Object.keys(o.extra).map((k) => `extra.${k}`)); }
       if (o.styles && Object.keys(o.styles).length) {
         mergeInto(hit.node, 'styles', o.styles); changed.push(...Object.keys(o.styles).map((k) => `styles.${k}`));
-        // a ported kind's sheet is regenerated whole below (generic + per-kind layer); the flat compile would add a wrapper rule
-        const rule = beforeNode && kindLayer.handles(hit.node.meta) ? '' : compileStyles(hit.node.id, hit.node.meta, hit.node.styles);
-        if (rule) {
-          hit.section.general = { ...(hit.section.general ?? {}), sectionStyles: `${hit.section.general?.sectionStyles ?? ''}${rule}` };
-          changed.push('section.general.sectionStyles');
-        }
+        // The sheet of a store or order element is made anew below. Any other element gets the named values, in the place of the old ones.
+        if (!isPorted) { const keys = Object.keys(o.styles); write(strayCss(hit.section.general?.sectionStyles, hit.node, beforeNode, keys) + namedCss(hit.node, 'styles', keys)); changed.push(...silentKeys(hit.node, keys)); }
       }
-      // The wrapper and tablet / mobile maps: merged into the node, and the node's generic-layer rules recompiled (the later
-      // rule wins) — what a builder save writes for it.
+      // The wrapper and tablet / mobile maps: merged into the node, and the named values into its rules, as a builder save writes them.
       const layerPatch = {};
       try {
         if (o.wrapper) layerPatch.wrapper = storedMap(o.wrapper);
         for (const k of ['tabletStyles', 'mobileStyles', 'tabletWrapper', 'mobileWrapper']) if (o[k]) layerPatch[k] = storedMap(o[k]);
       } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
       for (const [layer, patch] of Object.entries(layerPatch)) { mergeInto(hit.node, layer, patch); changed.push(...Object.keys(patch).map((k) => `${layer}.${k}`)); }
-      // Only the wrapper and per-device parts are appended here: appended after the page's per-kind rules, the node's
-      // generic STYLES would win over them (the builder writes generic rules first); `styles` keep their own compile above.
-      if (Object.keys(layerPatch).length && !(beforeNode && kindLayer.handles(hit.node.meta))) {
-        const { styles: _drop, ...rest } = hit.node;
-        hit.section.general = { ...(hit.section.general ?? {}), sectionStyles: `${hit.section.general?.sectionStyles ?? ''}${nodeLayerCss({ ...rest, styles: {} })}` };
-        if (!changed.includes('section.general.sectionStyles')) changed.push('section.general.sectionStyles');
+      if (!isPorted) for (const [layer, patch] of Object.entries(layerPatch)) {
+        const keys = Object.keys(patch); const sheet = hit.section.general?.sectionStyles;
+        write((layer === 'wrapper' ? offDevices(sheet, hit.node, beforeNode.wrapper, keys) : deviceStrayCss(sheet, hit.node, layer, keys)) + namedCss(hit.node, layer, keys));
       }
-      // A size or weight change is recompiled from the node, the way the builder compiles it; the later rule wins.
-      const sized = Object.keys(o.extra ?? {}).some((k) => /FontSize$/.test(k)) || Object.keys(o.styles ?? {}).some((k) => /^fontWeight/.test(k));
-      const sizeRule = sized && !(beforeNode && kindLayer.handles(hit.node.meta)) ? compileSizes(hit.node) : '';
-      if (sizeRule) {
-        hit.section.general = { ...(hit.section.general ?? {}), sectionStyles: `${hit.section.general?.sectionStyles ?? ''}${sizeRule}` };
-        changed.push('section.general.sectionStyles');
-      }
+      // A size or weight is compiled from the node, the way the builder compiles it, and so are the icons of a button.
+      if (!isPorted) { write(namedSizes(compileSizes(hit.node), o)); const icons = iconCss(hit.node, o.extra, o.styles); write(icons.css); changed.push(...icons.notes); }
       // A node of a kind whose per-kind rules are compiled here: BOTH layers the builder writes for it (generic + per-kind) are
       // regenerated — the rules of its old state are taken out of the section's sheet and those of its new state written (a value
       // that no longer switches a rule on must not leave the old rule behind). A new state the measurements do not cover refuses
       // the edit — the builder alone could compile it. On a page the builder has saved, the old rules are minified and cannot be
       // found verbatim: the new ones are appended (later wins) and the report says the old ones may remain until the next save.
-      if (beforeNode && kindLayer.handles(hit.node.meta)) {
+      if (isPorted) {
         const palette = next.general?.general?.colors;
         const why = kindLayer.refusal(hit.node, palette);
         if (why) { report.push({ i, op: 'set', nodeId: o.nodeId, error: `${hit.node.meta}: ${why}; the builder compiles this kind's CSS on its next save — nothing was written` }); continue; }
@@ -586,7 +577,7 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
           if (fam) fams.push(fam); else upsertCustomFont(next, family);
         }
         const g = next.general?.general;
-        if (g) { const merged = [...new Set([...(g.fontsToLoad ?? []), ...fams])]; g.fontsToLoad = merged; g.fontsToLoadForPreview = merged; }
+        if (g) { const merged = [...new Set([...(g.fontsToLoad ?? []), ...fams.filter(isWebFont)])]; g.fontsToLoad = merged; g.fontsToLoadForPreview = merged; }
         next.pageStyles = setRootVars(next.pageStyles, vars);
         changed.push('settings.settings.typography', 'general.general.fontsToLoad', 'pageStyles');
       }
@@ -712,7 +703,7 @@ export function verifyEdits(stored, report) {
           continue;
         }
         if (stored.settings?.settings?.typography?.fonts?.[key]?.value?.text !== family) wrong.push(`typography.${key}`);
-        if (!(stored.general?.general?.fontsToLoad ?? []).includes(family)) wrong.push(`fontsToLoad.${family}`);
+        if (isWebFont(family) && !(stored.general?.general?.fontsToLoad ?? []).includes(family)) wrong.push(`fontsToLoad.${family}`);
         if (!new RegExp(`--${varName}\\s*:\\s*'${family.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'`).test(stored.pageStyles ?? '')) wrong.push(`pageStyles.--${varName}`);
       }
       for (const slot of Object.keys(PAGE_COLOR_SLOTS)) {

@@ -627,19 +627,20 @@ export function planAddStepProduct({ funnel, stepId, expectName, product, prices
 // {name, displayText, product, price, bumpProduct, quantity:{max, allowMultiple}, authorizeAmount} — and delete is DELETE /funnels/order-form/products/{id}
 // (funnelWebsiteApp service table + the form's save function). The target check is the step product's id AND its name.
 const spId = (x) => (x && typeof x === 'object' ? x._id : x) ?? null;
-export function planEditStepProduct({ funnel, stepId, stepProductId, expectName, row, displayText, quantity, bump, authorizeAmount }) {
+export function planEditStepProduct({ funnel, stepId, stepProductId, expectName, row, name, displayText, quantity, bump, authorizeAmount }) {
   const step = (funnel.steps ?? []).find((s) => s.id === stepId);
   if (!step) return { refuse: `step ${stepId} is not on this funnel` };
   if (!row || row._id !== stepProductId || row.deleted === true) return { refuse: `step product ${stepProductId} is not on step ${JSON.stringify(step.name)}` };
   if (typeof expectName !== 'string' || row.name !== expectName) return { refuse: `target check failed: step product ${stepProductId} is named ${JSON.stringify(row.name ?? null)}, not ${JSON.stringify(expectName)}. Nothing was changed.` };
+  if (name !== undefined && (typeof name !== 'string' || !name.trim())) return { refuse: 'name is a text: the new name, as receipts show it' };
   const nextBump = bump === undefined ? row.bumpProduct === true : bump === true;
   const q = stepProductQuantity({ quantity: quantity ?? row.quantity, bump: nextBump });
   if (q.refuse) return q;
   const auth = stepProductAuthorizeAmount(authorizeAmount === undefined ? row.authorizeAmount : authorizeAmount);
   if (auth.refuse) return auth;
-  const body = { name: row.name, displayText: displayText ?? row.displayText ?? '', product: spId(row.product), price: spId(row.price), bumpProduct: nextBump, quantity: q.quantity, authorizeAmount: auth.amount };
-  const was = { displayText: row.displayText ?? '', bumpProduct: row.bumpProduct === true, quantity: row.quantity ?? null, authorizeAmount: row.authorizeAmount ?? 0 };
-  if (JSON.stringify(was) === JSON.stringify({ displayText: body.displayText, bumpProduct: body.bumpProduct, quantity: body.quantity, authorizeAmount: body.authorizeAmount })) return { refuse: 'nothing to change: the step product already has these values' };
+  const body = { name: name ?? row.name, displayText: displayText ?? row.displayText ?? '', product: spId(row.product), price: spId(row.price), bumpProduct: nextBump, quantity: q.quantity, authorizeAmount: auth.amount };
+  const was = { name: row.name, displayText: row.displayText ?? '', bumpProduct: row.bumpProduct === true, quantity: row.quantity ?? null, authorizeAmount: row.authorizeAmount ?? 0 };
+  if (JSON.stringify(was) === JSON.stringify({ name: body.name, displayText: body.displayText, bumpProduct: body.bumpProduct, quantity: body.quantity, authorizeAmount: body.authorizeAmount })) return { refuse: 'nothing to change: the step product already has these values' };
   return { method: 'PUT', path: `/funnels/order-form/products/${enc(stepProductId)}`, body, target: { step: stepView(step, 0), stepProduct: { id: row._id, name: row.name }, from: was } };
 }
 export function planDeleteStepProduct({ funnel, stepId, stepProductId, expectName, row }) {

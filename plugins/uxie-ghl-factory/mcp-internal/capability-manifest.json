@@ -2565,6 +2565,11 @@
     "path": "/countdown-timer/fetch/{locationId}/{id}"
   },
   {
+    "tool": "build_funnel_page",
+    "method": "GET",
+    "path": "/schema-markup/schemas/{schemaMarkupId}"
+  },
+  {
     "tool": "create_funnel",
     "method": "GET",
     "path": "/funnels/funnel/list"

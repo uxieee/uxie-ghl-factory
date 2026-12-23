@@ -146,3 +146,10 @@ test('a product list that comes back full at 100 is NOT RUN (no measured paging 
   assert.match(c.why, /100|full/);
   assert.deepEqual(danglingFor(res, 'storeProductId'), []);
 });
+
+test('a button that leads nowhere is a finding, and the check says that it ran; "next step" counts on the last step of the funnel', async () => {
+  const next = { id: 'button-1', type: 'element', meta: 'button', extra: { text: { value: 'Go on' }, action: { value: 'go-to-next-funnel-step' } } };
+  const { deps } = fakeAccount({ funnels: [homeFunnel([{ id: 'ST2', name: 'Thanks', pages: ['P2'] }])], elements: [next] });
+  const res = await audit.handler(ARGS, deps); const dead = res.data.findings.filter((f) => f.check === 'dead-buttons');
+  assert.deepEqual(dead.map((f) => f.pageId), ['P2']); assert.match(dead[0].detail, /"Go on" \(button-1: the funnel has no step after this one\)/); assert.equal(coverageOf(res, 'dead-buttons').ran, true);
+});

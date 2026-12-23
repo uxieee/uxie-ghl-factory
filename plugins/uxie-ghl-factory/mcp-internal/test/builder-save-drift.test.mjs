@@ -67,3 +67,11 @@ test('decoratePageResult attaches cssWarnings for a broken custom sheet, from th
   assert.equal(explicit.cssWarnings[0].rule, 'class-level-selector');
   assert.equal(decoratePageResult({ ok: true }, broken, { customCss: '.button-A1 .main-heading-button{color:#fff}' }).cssWarnings, undefined);
 });
+
+test('bl-1092: a picture is named only for a rule that reaches it, not for the rules of its neighbours', () => {
+  const picture = (id, more = {}) => ({ id, type: 'element', meta: 'image', styles: {}, class: {}, extra: { nodeId: `c${id}`, ...more } }); const P = '.hl_page-preview--content';
+  const page = (sheet, custom = '') => ({ pageStyles: custom, sections: [{ id: 'section-1', elements: [picture('image-a'), picture('image-b', { customClass: { value: ['round'] } })], general: { sectionStyles: sheet } }, { id: 'section-2', elements: [{ id: 'col-9', type: 'col', child: ['image-c'], extra: { customClass: { value: ['side'] } } }, picture('image-c')], general: { sectionStyles: '' } }] });
+  const named = (...a) => builderSaveDrift(page(...a)).map((d) => d.nodeId);
+  assert.deepEqual(named(`${P} .image-a .image-container img,${P} .image-ab .image-container img{border-radius:12px}`), ['image-a'], 'a list with the ids of others'); assert.deepEqual(named('', '#section-1 .image-container img{border-radius:12px}'), ['image-a', 'image-b'], 'a rule of one section');
+  assert.deepEqual(named('', '.side .image-container img{border-radius:12px}'), ['image-c'], 'a class of the column'); assert.deepEqual(named('', '#image-a img{border-radius:12px}'), [], 'a rule of the page for one id stays after a save of the builder'); assert.deepEqual(named('', '.round .image-container img{border-radius:12px}'), ['image-b'], 'a class that somebody gave'); assert.deepEqual(named('', '.somewhere .img-container img{border-radius:12px}'), [], 'nobody here has this class'); assert.deepEqual(named('', `${P} .image-container img{border-radius:12px}`), ['image-a', 'image-b', 'image-c'], 'a rule for all');
+});

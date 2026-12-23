@@ -3,7 +3,7 @@
 // HighLevel keeps the content once for the funnel; a page holds an entry with the same id and a copy, and that entry decides that the section
 // shows on the page, and where (seen live). So the entry is taken from another page of the funnel, exactly as it is there: the id ties it to
 // the content of the funnel. The colours and fonts that it uses are declared per page, so they come with it.
-import { fontSlug } from './page-fonts.mjs';
+import { fontSlug, isWebFont } from './page-fonts.mjs';
 import { rootVarsOf } from './compose-keep.mjs';
 import { addMissingRootVars, clickActionOf, varName } from './funnel-pages.mjs';
 import { readFunnel } from './funnel-ops.mjs';
@@ -38,7 +38,7 @@ function lendStyle(pageData, section, source, fromPageId) {
   const other = [...used].filter((name) => here[name] !== undefined && there[name] !== undefined && plainColor(here[name]) !== plainColor(there[name]));
   g.colors = [...(g.colors ?? []), ...missing(g.colors, (from.colors ?? []).filter((c) => used.has(colorKey(c))), colorKey)];
   g.customFonts = [...(g.customFonts ?? []), ...missing(g.customFonts, (from.customFonts ?? []).filter((f) => f?.name && text.includes(f.name)), (f) => f.id)];
-  const fonts = (from.fontsToLoad ?? []).filter((f) => used.has(fontSlug(f)) || text.includes(f));
+  const fonts = (from.fontsToLoad ?? []).filter((f) => isWebFont(f) && (used.has(fontSlug(f)) || text.includes(f)));
   for (const [at, key] of [[g, 'fontsToLoad'], [g, 'fontsToLoadForPreview'], [pageData, 'fontsForPreview']]) at[key] = [...(at[key] ?? []), ...missing(at[key], fonts)];
   pageData.pageStyles = addMissingRootVars(pageData.pageStyles, Object.fromEntries(Object.entries(there).filter(([name]) => used.has(name))));
   const nameOf = (name) => (from.colors ?? []).find((c) => colorKey(c) === name)?.label ?? name;

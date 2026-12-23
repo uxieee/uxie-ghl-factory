@@ -15,7 +15,7 @@ export const PAGE_SCOPE = 'hl_page-preview--content';
 export const TABLET_QUERY = '@media screen and (min-width:768px) and (max-width:1024px)';
 export const MOBILE_QUERY = '@media screen and (min-width:0px) and (max-width:767px)';
 
-const TEXT_KINDS = new Set(['heading', 'sub-heading', 'paragraph', 'rich-text', 'bulletList']);
+export const TEXT_KINDS = new Set(['heading', 'sub-heading', 'paragraph', 'rich-text', 'bulletList']);
 const STRUCTURE = new Set(['section', 'row', 'col']);
 // Style keys a text kind carries that its DESKTOP rule never writes (its own text rules use them); per-device overrides do.
 const TEXT_DESKTOP_DROPPED = new Set(['boldTextColor', 'italicTextColor', 'underlineTextColor', 'linkTextColor', 'marginTop', 'marginBottom']);

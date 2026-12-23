@@ -52,10 +52,12 @@ export async function pageAddress({ gw, args, funnel: given = null, waits }) {
   return unknown('HighLevel lists no address for it, and its funnel has no domain', `An address comes with a domain: ${readCall({ tool: 'edit_funnel', args: { ...at, op: 'settings', settings: { domainId: '<the id of the domain>' }, confirm: true } })}.`);
 }
 
-/** The answer of the tool. published: { versionId, … } of the version that a read showed as live, or null for a draft. */
-export function pageAnswer(result, { address, published = null }) {
+/** The answer of the tool. published: { versionId, … } of the version that a read showed as live, or null for a draft.
+ *  attention: sentences that a reader must see first. */
+export function pageAnswer(answer, { address, published = null, attention = [] }) {
+  const result = { ...(attention.length ? { attention: attention.join(' ') } : {}), ...answer };
   if (address.hidden === false) return published ? { ...result, published } : result;
   // The preview says that the call publishes. That does not stand here.
-  const { note, willPublish, publicState, ...rest } = result;
-  return { publicState: { note: address.note, hidden: address.hidden, ...(published ? { liveVersion: published.versionId } : {}) }, ...(published ? {} : { note, willPublish }), ...rest };
+  const { attention: first, note, willPublish, publicState, ...rest } = result;
+  return { ...(first ? { attention: first } : {}), publicState: { note: address.note, hidden: address.hidden, ...(published ? { liveVersion: published.versionId } : {}) }, ...(published ? {} : { note, willPublish }), ...rest };
 }

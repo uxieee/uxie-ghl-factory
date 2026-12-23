@@ -246,6 +246,7 @@ export const emptyFor = (prop, meta) => {
 export { KIND_DEFAULT_EXTRA };
 import { KIND_DEFAULT_STYLES, KIND_CONFIG_EXTRA } from './kind-style-defaults.mjs';
 import { KIND_TAGNAME, KIND_ORACLE_EXTRA, KIND_ORACLE_STYLES, KIND_OMIT_EXTRA, KIND_TITLE, KIND_OMIT_CLASS, KIND_ORACLE_NEW_KEYS } from './kind-oracle-defaults.mjs';
+import { withStoredClass } from './element-class.mjs';
 
 /** Props the audit does not call missing though the kind declares them: a template-made node renders without them (never applied at compose). */
 const AUDIT_TOLERATED_EXTRA = Object.freeze({ 'blog-content': /^blog(AuthorLayout|ShowTagLinks|ContentPostStyle)$/ });
@@ -610,7 +611,7 @@ export const makeLeaf = ({ meta, extra = {}, styles = {}, cls = {}, tag = '', sa
   const oracleStyles = KIND_ORACLE_STYLES[meta];
   if (oracleStyles) Object.assign(base, oracleStyles);
   const withDefaults = Object.keys(base).length ? { ...base, ...styles } : styles;
-  const routed = routeEmbedExtra(meta, routeClickAction(meta, meta === 'video' ? normalizeVideoExtra(extra) : extra));
+  const routed = withStoredClass(routeEmbedExtra(meta, routeClickAction(meta, meta === 'video' ? normalizeVideoExtra(extra) : extra)));
   // fn-3 (bl-841): for order-form a caller's EMPTY value ('', null, or {value: ''}) is absent, so the GHL default is used.
   // fn-3 (QA): the GHL node-level defaults fill what the caller does not give; a caller's own value still wins.
   const givenProps = meta === 'order-form'
@@ -963,7 +964,7 @@ export function applyPalette(pageData) {
   return pageData;
 }
 
-export const buildPageData = ({ pageId, stepId, funnelId, locationId, sections, pageStyles = '', fonts = ['Arial', 'Georgia', 'Roboto'], colors = [], pageBackground = 'var(--white)' }) => ({
+export const buildPageData = ({ pageId, stepId, funnelId, locationId, sections, pageStyles = '', fonts = [], colors = [], pageBackground = 'var(--white)' }) => ({
   funnelId, locationId, pageId, id: pageId, stepId,
   // A global section was taken from another page as it is there (global-section.mjs), and stays so.
   sections: sections.map((s, i) => (s.isGlobal === true ? { ...s, sequence: i } : {
@@ -983,7 +984,7 @@ export const buildPageData = ({ pageId, stepId, funnelId, locationId, sections, 
       textColor: { value: { label: 'var(--black)', value: '#000000' } },
       linkColor: { value: { label: 'var(--blue)', value: '#188bf6' } },
     } } } },
-  // fontsToLoad and colors are MANDATORY — absent, the public render 500s.
+  // fontsToLoad and colors are MANDATORY — absent, the public render 500s. An empty list is right: a page builder save writes it too (bl-489).
   general: { general: { colors, fontsToLoad: fonts, fontsToLoadForPreview: fonts, pageStyles: '', customFonts: [] } },
   pageStyles, popups: [], popupsList: [], fontsForPreview: [], trackingCode: { headerCode: '', footerCode: '' },
 });

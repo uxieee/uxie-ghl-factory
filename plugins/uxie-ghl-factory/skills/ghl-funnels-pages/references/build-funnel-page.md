@@ -104,8 +104,8 @@ Autosave answers `201` to all of these:
   the call is refused. Get node ids from `get_funnel` view `page` (`pageId`, and `search` for a text): a short list, not the page data.
 - **Everything the ops do not name** is written back as read. Each op is verified by VALUE on a separate read.
 - **Ops:**
-  - `set`: merges `extra` / `styles` / `wrapper` / the tablet and mobile maps into one node by id, and compiles them
-    into the public stylesheet. On a section id, `set` takes the section keys below (not `extra`).
+  - `set`: merges `extra` / `styles` / `wrapper` / the tablet and mobile maps into one node by id, and puts the named values
+    into the rules of that node in the public stylesheet, in the place of the old ones. On a section id, `set` takes the section keys below (not `extra`).
   - `replace-text` {`oldText`, `newText`, `nodeId`?}: one exact text on the page becomes another one, for example a link inside a long
     legal text. No read is needed before it, and the rest of the text is not sent. `oldText` must be as stored (`&amp;` in an address, tags
     included) and must stand there once: else it is refused and the places are named with what stands around them.
@@ -158,11 +158,16 @@ Autosave answers `201` to all of these:
   on a node inside it are refused; the section itself can be moved, cloned (the copy belongs to the page) and taken off the page.
   - `globalSectionNotes` says what works on the other page only: a popup, own CSS, a colour name that has another value here.
   - Elements of the page with the same ids as the section get new ones; `newIds` maps the old ids to the new ones.
-- **`seo`** takes `{title, description, keywords, author, imageUrl, language, customMeta, canonicalMeta}`. Only the
+- **`seo`** takes `{title, description, keywords, author, imageUrl, language, customMeta, canonicalMeta}`; the canonical link is
+  `canonicalMeta: [{name: 'canonical', content: '<address>'}]`. Only the
   keys you pass change. SEO is written twice, as the builder does:
   1. to the page RECORD (`GET /funnels/page/{pageId}`) through `POST /funnels/funnel/funnel-page/{pageId}`. That
      route also writes the record's name and url, so the values just read are sent back and verified unchanged;
   2. as `meta` on the autosave's version.
+- **A button that leads nowhere** (no action, no address, no product, …) is named in `deadButtons`; with `publish: true` it is the first
+  sentence of the preview and of the answer. `audit_site` has the same check for all pages.
+- **The schema (JSON-LD) of the page** goes along with each save and stays through a publish. When it does not, `attention` at the start of
+  the answer says so ([recipes.md](recipes.md) §14).
 - 🔴 **The public page renders the SERVED VERSION.** Pass `publish: true` (or publish from the builder) for any
   edit, content or SEO, to reach visitors.
 

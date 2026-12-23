@@ -787,7 +787,14 @@ Schema markup is its own object, not a field of the page. The page record only c
 `GET /funnels/page/{pageId}?locationId=…` → `versionHistory[].schemaMarkupId` (the live version's id).
 Measured on a TEST-CONF-W7 Landing page, 2026-11-07 (knowledge `corpus/funnels/20-api/schema-markup.md`).
 
-**THE way to keep a custom schema live (fn-6, measured 2026-11-08; knowledge `sniffs/funnels-fn-6-2026-11-08/fn6-RESULT.md`).**
+**A publish with `build_funnel_page` keeps the schema that the page has.** Each save sends the `schemaMarkupId` of the page along, as the
+page builder does (bl-1107: with it 22 of 22 client pages kept their own schema, also with AI generation ON; without it the AI wrote a new
+one on 28 pages). When another schema is there after the publish, `attention` at the start of the answer says so. A page without a schema
+gets one from the AI at its first publish when the setting is ON; it can describe the old content. What follows below about a publish that
+replaces a saved schema was measured with saves that did not name it. A NEW schema (`schemas/save` answers with a new id) is not on the page
+until a save names that id; this tool sends only the id that the page has.
+
+**To give a page a custom schema without the schema store (fn-6, measured 2026-11-08; knowledge `sniffs/funnels-fn-6-2026-11-08/fn6-RESULT.md`).**
 Do not use the schema store for this. Write the JSON-LD into the page's header code, with AI generation OFF:
 1. Set `autoGenerateSchema` OFF on the funnel (`edit_funnel op:settings`), and read it back on a separate request.
 2. Write the block through the EDIT path of `build_funnel_page`, not the full build:

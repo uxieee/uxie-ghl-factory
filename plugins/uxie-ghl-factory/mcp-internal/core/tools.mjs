@@ -51,6 +51,7 @@ import { decoratePageResult } from './builder-save-drift.mjs';
 import { entranceClass, hoverClass, entranceCss, hoverCss, ENTRANCE_METAS, HOVER_METAS, ENTRANCE_ANIMATIONS, HOVER_ANIMATIONS } from './page-animation.mjs';
 import { elementSpecProblem } from './element-spec.mjs';
 import { planCookieConsent, cookieConsentNotApplied } from './cookie-consent.mjs';
+import { COOKIE_COLORS } from './cookie-style.mjs';
 import { assetBindingExtra } from './kind-oracle-defaults.mjs';
 import { applyDynamicText } from './dynamic-text.mjs';
 import { makePopup, popupRefProblems } from './page-popup.mjs';
@@ -69,7 +70,7 @@ import { normalizeStyles } from './style-values.mjs';
 import { fontRegistry, typographyValue, typographyFamily, setRootVars, typographyRule, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, upsertCustomFont, resolveCustomFont, setPageColors } from './page-fonts.mjs';
 import { credentialFailure, refuseContent } from './content-check.mjs';
 import { writeNewFile } from './new-file.mjs';
-import { seoWriteOf } from './page-seo.mjs';
+import { seoWriteOf, storedSeo } from './page-seo.mjs';
 import { globalSectionsFor, isReference, withoutGlobals } from './global-section.mjs';
 import { lettersBeside, makeRoom } from './borrowed-ids.mjs';
 import { planCreate, planUpdate, planDelete, resolveTarget, resolveTo, listRedirects, statsBody, rowId, RESERVED_PREFIXES } from './redirects.mjs';
@@ -152,6 +153,8 @@ import { hiddenVariation, newPageNote } from './public-state.mjs';
 import { splitStartAnswer } from './split-start.mjs';
 import { rawAnswer } from './raw-answer.mjs';
 import { pageAddress, pageAnswer } from './page-address.mjs';
+import { schemaThrough } from './page-schema.mjs';
+import { deadButtons, deadButtonsNote } from './dead-buttons.mjs';
 import { publicGuard } from './public-guard.mjs';
 import { planPipelineEdit, readBackWithBackoff, readBaseWithBackoff, RECENT_WRITE_MS, COLOR_RENDER_MODES, strayArrivals, cardsInRemovedStages } from './pipelines.mjs';
 import { CLOSE_DATE_BUCKETS, DRILLDOWN_BY, FORECAST_VIEWS, GROUP_BY, PATHS as FORECAST_PATHS, forecastBody, nameMaps, shapeForecast } from './forecast.mjs';
@@ -2249,10 +2252,10 @@ function applyTypography(pageData, typo, reg) {
   }
   const g = pageData.general?.general;
   if (g) {
-    const merged = [...new Set([...(g.fontsToLoad ?? []), ...reg.families()])];
+    const merged = [...new Set([...(g.fontsToLoad ?? []), ...reg.toLoad()])];
     g.fontsToLoad = merged; g.fontsToLoadForPreview = merged;
   }
-  pageData.fontsForPreview = [...new Set([...(pageData.fontsForPreview ?? []), ...reg.families()])];
+  pageData.fontsForPreview = [...new Set([...(pageData.fontsForPreview ?? []), ...reg.toLoad()])];
   pageData.pageStyles = setRootVars(pageData.pageStyles, vars);
   return vars;
 }
@@ -2359,7 +2362,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   } catch (e) {
     return fail(CODES.VALIDATION_FAILED, e.message, e.remediation ?? 'Fix the op named in the message.');
   }
-  const { pageData: edited, report, errors } = applyPageEdits(current, ops, { compileStyles: (id, _meta, styles) => leafStyleCss(id, styles), compileSizes: elementSizeCss,
+  const { pageData: edited, report, errors } = applyPageEdits(current, ops, { compileSizes: elementSizeCss,
     kindLayer: { handles: (meta) => KIND_CSS_KINDS.includes(meta), css: kindLayerCss, refusal: kindCssRefusal } });
   // Every family this call wrote through a variable is loaded and declared, as the builder would.
   if (fonts && !errors.length && !whole) applyTypography(edited, {}, fonts.reg);
@@ -2390,6 +2393,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const keepMeta = seoMeta(rec.json?.meta ?? {}, {});
   const seo = args.seo ? seoWriteOf({ gw, args, record: rec.json }) : null;
   if (seo?.failure) return seo.failure;
+  const schema = schemaThrough({ gw, args, record: rec.json });
   // Product-page blocks this call appends: the same rules as compose (the step's key, a pdp section), refused here —
   // the audit below only lists what the page already carries.
   const appendedIds = new Set(report.filter((r) => r.op === 'append-section').map((r) => r.sectionId));
@@ -2401,12 +2405,13 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const appendedScope = { sectionIds: new Set([...appendedIds].filter((id) => ownIds.has(id))), popupIds: new Set(report.filter((r) => r.op === 'append-popup').map((r) => r.popupId)) };
   const stepType = (funnel?.steps ?? []).find((st) => st.id === args.stepId)?.type;
   const problems = auditPageData({ ...pageData, sections: pageData.sections.filter((s) => ownIds.has(s.id) || !appendedIds.has(s.id)) }, { stepType });
+  const dead = deadButtonsNote(deadButtons(pageData, { steps: funnel?.steps, pageId: args.pageId }));
   const preview = { mode: 'edit', target: target.step, pageId: args.pageId, ops: report.map(({ expect, expectPage, ...r }) => r), ...(seo ? { seo: { from: seo.before, to: seo.meta } } : {}), sectionsBefore: current.sections.length, sectionsAfter: pageData.sections.length,
     ...(newIds.size ? { newIds: Object.fromEntries(newIds), newIdsNote: 'These elements of the page had the ids that the global section has too. They have new ids now, also in the CSS and the code of the page.' } : {}),
     ...(borrowedNotes.length ? { globalSectionNotes: borrowedNotes } : {}), ...(whole?.looksAsBefore ? { looksAsBefore: whole.looksAsBefore } : {}),
     ...(problems.length ? { preexistingProblems: problems } : {}),
     ...(billingCheckouts(pageData).length ? { billingAddress: { checkouts: billingCheckouts(pageData), note: BILLING_ON_SAVE_NOTE } } : {}),
-    ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}),
+    ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}), ...(dead ? { deadButtons: dead } : {}),
     ...(builderStylingWarning(pageData, appendedScope) ? { builderStyling: builderStylingWarning(pageData, appendedScope) } : {}),
     ...(kindCssUnverifiedWarning(pageData) ? { kindCssUnverified: kindCssUnverifiedWarning(pageData) } : {}),
     ...(pdpStylingWarning(pageData, appendedScope) ? { pdpStyling: pdpStylingWarning(pageData, appendedScope) } : {}),
@@ -2416,7 +2421,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
       : 'Writes a DRAFT through autosave. Nothing outside the named ops changes. A published page shows neither content nor SEO changes until it is published again (publish:true).' };
   if (args.confirm !== true) {
     // The preview names what a builder save would undo in this page (w7-2, bl-490, bl-517) before anything is written.
-    return withFailureData(fail(CODES.CONFIRM_REQUIRED, 'Funnel page edit preview is ready; no write was sent.', 'Repeat with confirm:true to autosave the edited draft.'), decoratePageResult({ preview }, pageData));
+    return withFailureData(fail(CODES.CONFIRM_REQUIRED, `${dead && args.publish === true ? `${dead.warning} ` : ''}Funnel page edit preview is ready; no write was sent.`, 'Repeat with confirm:true to autosave the edited draft.'), decoratePageResult({ preview }, pageData));
   }
 
   // Read first, then judge (read-back.mjs). `landed` keeps what HighLevel answered to a write that a read then showed as saved.
@@ -2453,8 +2458,9 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     landed = sent.landed ?? null;
   }
   const earlier = args.publish === true ? await versionsBefore({ gw, args }) : null;
+  if (args.publish === true) await schema.before();
   const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
-    { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.meta : keepMeta }, ...(globals?.pages.length ? [{ copyOf: globals.pages }] : [])));
+    { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.meta : keepMeta, ...schema.body }, ...(globals?.pages.length ? [{ copyOf: globals.pages }] : [])));
   const draftFailure = await settleWrite(saveCall, {
     what: 'the page draft', adds, readBack: report.length ? draftReadBack : null,
     next: report.length ? rawRead(pageUrl) : { tool: 'get_funnel', args: { locationId: args.locationId, funnelId: args.funnelId, view: 'versions', pageId: args.pageId } },
@@ -2485,8 +2491,9 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     return withFailureData(fail(CODES.VERIFY_UNCLEAR, `The page draft is saved, but HighLevel stores another value than the file holds at ${differs.join(', ')}. So it was NOT published: that is not the page that was shown.`,
       `Read first: ${readCall(rawRead(pageUrl))}. If the page is right, publish the draft in the builder. Do not send the file again.`), out);
   }
-  let published = null;
+  let published = null; const attention = [];
   if (args.publish === true) {
+    if (dead) attention.push(dead.warning);
     // The public page serves the published VERSION — content and SEO alike (corpus funnels/40-rules
     // silent-failures rule 31) — so an edit reaches visitors only when the version this autosave minted
     // is published (page-writes.mjs builtVersion: never by its place in the list, a live row is appended at the end).
@@ -2497,8 +2504,10 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     if (pub.failure) return withFailureData(pub.failure, { ...out, ...pub.failure.data });
     Object.assign(out, pub.landed ?? {});
     published = { versionId: built.versionId, pageType: pub.published.pageType, verified: true };
+    const after = await schema.after({ versionId: built.versionId, answers: [saveCall.value?.json, pub.response], waits: readBackWaits(deps) });
+    if (after.attention) attention.push(after.attention); else Object.assign(out, after);
   }
-  return ok(pageAnswer(decoratePageResult(out, pageData), { address: await pageAddress({ gw, args, funnel, waits: readBackWaits(deps) }), published }));
+  return ok(pageAnswer(decoratePageResult(out, pageData), { address: await pageAddress({ gw, args, funnel, waits: readBackWaits(deps) }), published, attention }));
 }
 
 // find_ghl_site includeRedirects: the read half of the URL-redirect screen (domains, every redirect across
@@ -13900,7 +13909,7 @@ export const TOOLS = [
       seo: z.object({
         title: z.string().optional(), description: z.string().optional(), keywords: z.string().optional(),
         author: z.string().optional(), imageUrl: z.string().optional(), language: z.string().optional(),
-        customMeta: z.array(z.any()).optional(), canonicalMeta: z.array(z.any()).optional(),
+        customMeta: z.array(z.any()).optional(), canonicalMeta: z.array(z.any()).optional().describe('[{name: "canonical", content: "<address>"}]'),
       }).optional(),
       stepName: z.string().optional(),
       contentPath: z.string().optional().describe('Instead of content in the call: the absolute path of a JSON file with {sections, popups, edits, …}, or the whole page that get_funnel view page wrote (needs stepName)'),
@@ -13923,6 +13932,7 @@ export const TOOLS = [
       { method: 'GET', path: '/funnels/lookup/list' },
       { method: 'GET', path: '/funnels/custom-fonts' },
       { method: 'GET', path: '/countdown-timer/fetch/{locationId}/{id}' },
+      { method: 'GET', path: '/schema-markup/schemas/{schemaMarkupId}' },
     ],
     handler: async (given, deps) => { let content = {}; let args = given; return answerFromFile(await guard(async () => {
       if (args.contentPath !== undefined) content = withContentFile(args, deps);
@@ -13931,6 +13941,7 @@ export const TOOLS = [
       const isEdit = Boolean(args.edits || (args.seo && !args.sections));
       const unused = args.edits || args.seo ? editArgsRefusal(args) : null;
       if (unused) return fail(CODES.VALIDATION_FAILED, unused.detail, unused.remediation);
+      if (args.seo) { const stored = storedSeo(args.seo); if (stored.failure) return stored.failure; args = { ...args, seo: stored.seo }; }
       resetIds();
       // Popup names → ids, filled as popups are built (compose: args.popups; edit: the page's own and any
       // append-popup), so a button's `openPopup: "<name>"` resolves to the popup it names.
@@ -13938,7 +13949,6 @@ export const TOOLS = [
       // Every font family the page writes goes through a page variable, named as the builder names it, so it
       // still loads after anyone saves the page in the builder (bl-267; core/page-fonts.mjs). `fonts.reg`
       // collects them; `fonts.typography` is the page's headline/content setting a `font:` element needs.
-      const DEFAULT_FONTS = ['Arial', 'Georgia', 'Roboto'];
       // A typography slot may name an UPLOADED font by id ({customFontId}); resolve each against the location's
       // custom fonts before anything is composed, so a wrong id is refused rather than written as a dead face.
       const slots = [args.typography, ...(args.edits ?? []).filter((e) => e.op === 'page').map((e) => e.typography)].filter(Boolean);
@@ -13973,7 +13983,7 @@ export const TOOLS = [
           }
         }
       }
-      const fonts = { reg: fontRegistry(args.fonts ?? DEFAULT_FONTS), typography: { headline: args.typography?.headlineFont ?? null, content: args.typography?.contentFont ?? null } };
+      const fonts = { reg: fontRegistry(args.fonts), typography: { headline: args.typography?.headlineFont ?? null, content: args.typography?.contentFont ?? null } };
       const viaVar = (st) => {
         if (!st?.fontFamily) return st;
         const ff = st.fontFamily;
@@ -14107,23 +14117,15 @@ export const TOOLS = [
         return built;
       };
       if (isEdit) {
-        // bl-946 (security review, edit-mode bypass): a publish through edits or seo takes the same token as a compose publish, before
-        // any write. The digest covers the requested edits and seo (not the stored page, which the edit reads itself).
-        // For content from a file the token is that of the file (withContentFile), and the preview is made where the page is read: it shows
-        // what the file changes.
-        if (args.publish === true && content.raw === undefined) {
-          const editGate = outwardTokenRefusal(args, { kind: 'funnel_page_publish', targetId: args.pageId,
-            digest: digestOf({ edits: args.edits ?? null, seo: args.seo ?? null, pageId: args.pageId }),
-            preview: { mode: 'edit', pageId: args.pageId, publish: true, edits: args.edits ?? null, seo: args.seo ?? null }, what: 'Funnel page publish' });
-          if (editGate) return editGate;
-        }
+        // Without confirm editPage answers with the preview of the page as it will be, also for a publish, and sends nothing (bl-946).
         return editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef, globals });
       }
       if (!args.sections) return fail(CODES.VALIDATION_FAILED, 'pass `sections` (compose a whole page) or `edits` + `stepName` (change an existing page in place)', 'See the tool description for both shapes.');
+      let steps = null;      // known only when the call names its step
       if (args.stepName !== undefined) {
         const { res, funnel } = await readFunnel(deps.makeGw({ loc: args.locationId, state: deps.state }), args.locationId, args.funnelId);
         if (!res.ok) return fromHttp(res.status, res.json);
-        const target = checkPageTarget(funnel, args);
+        steps = funnel?.steps ?? null; const target = checkPageTarget(funnel, args);
         if (!target.ok) return fail(CODES.VALIDATION_FAILED, `target check refused: ${target.reason}`, 'Nothing was written. Read the funnel with get_funnel (view summary) and pass the stepId, its exact name and one of its pages.');
       }
       let pageData; let own;
@@ -14145,7 +14147,7 @@ export const TOOLS = [
         }
         pageData = buildPageData({
           pageId: args.pageId, stepId: args.stepId, funnelId: args.funnelId, locationId: args.locationId,
-          sections, pageStyles: `${args.pageStyles ?? ''}${popups.map((p) => p.css).join('')}`, fonts: fonts.reg.families(), colors: args.colors,
+          sections, pageStyles: `${args.pageStyles ?? ''}${popups.map((p) => p.css).join('')}`, fonts: fonts.reg.toLoad(), colors: args.colors,
         });
         pageData.popupsList = popups.map((p) => p.entry);
         applyTypography(pageData, typo, fonts.reg);
@@ -14195,6 +14197,7 @@ export const TOOLS = [
         );
       }
 
+      const dead = deadButtonsNote(deadButtons(pageData, { steps, pageId: args.pageId }));
       const nodeCount = pageData.sections.reduce((n, s) => n + s.elements.length + 1, 0);
       const cssBytes = pageData.sections.reduce((n, s) => n + s.general.sectionStyles.length, 0);
       const preview = {
@@ -14207,7 +14210,7 @@ export const TOOLS = [
         ...(kindCssUnverifiedWarning(own) ? { kindCssUnverified: kindCssUnverifiedWarning(own) } : {}),
         ...(pdpStylingWarning(own) ? { pdpStyling: pdpStylingWarning(own) } : {}),
         ...(billingCheckouts(pageData).length ? { billingAddress: { checkouts: billingCheckouts(pageData), note: BILLING_ON_SAVE_NOTE } } : {}),
-        ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}),
+        ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}), ...(dead ? { deadButtons: dead } : {}),
         note: args.publish === true
           ? 'This writes a draft AND PUBLISHES it: the public sees it at its mapped path, if that address is open (a new page is hidden until edit_funnel op publish-page). It does not map a path that does not already exist.'
           : 'This writes a DRAFT. It does not publish, and it does not map a public path.',
@@ -14240,7 +14243,7 @@ export const TOOLS = [
           else Object.assign(preview, complete(structuredClone(pageData), null).view);
         } catch { /* the preview still shows the composed page; the write reads the stored page itself */ }
         return withFailureData(
-          fail(CODES.CONFIRM_REQUIRED, 'Funnel page compose preview is ready; no write was sent.',
+          fail(CODES.CONFIRM_REQUIRED, `${dead && args.publish === true ? `${dead.warning} ` : ''}Funnel page compose preview is ready; no write was sent.`,
             'Repeat with confirm:true to autosave the draft.'),
           // The compose preview names what a builder save would undo in this page (w7-2, bl-517), before any write.
           decoratePageResult({ preview }, own, { customCss: args.pageStyles }),
@@ -14291,15 +14294,17 @@ export const TOOLS = [
       if (args.seo && !recMeta?.ok) return fail(CODES.ENGINE_ABORT, 'the page record, which holds the SEO values, could not be read, so nothing was written', 'Try again.');
       const seo = args.seo ? seoWriteOf({ gw, args, record: recMeta.json }) : null;
       if (seo?.failure) return seo.failure;
+      const schema = schemaThrough({ gw, args, record: recMeta?.ok ? recMeta.json : null });
       const waits = readBackWaits(deps);
       const pageDataPath = `/funnels/builder/page/data?pageId=${encodeURIComponent(args.pageId)}`;
       const nextPageRead = { tool: 'raw_request', args: { locationId: args.locationId, method: 'GET', path: pageDataPath } };
       const earlier = args.publish === true ? await versionsBefore({ gw, args }) : null;
+      if (args.publish === true) await schema.before();
       // The page record first, then the draft with the same values: the order of the builder, as in edit mode.
       const seoSent = seo ? await seo.send({ call: safeGatewayCall, waits }) : {};
       if (seoSent.failure) return seoSent.failure;
       const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
-        { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...(recMeta?.ok ? { meta: seo?.meta ?? seoMeta(recMeta.json?.meta ?? {}, {}) } : {}) }, ...(globals.pages.length ? [{ copyOf: globals.pages }] : [])));
+        { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...(recMeta?.ok ? { meta: seo?.meta ?? seoMeta(recMeta.json?.meta ?? {}, {}) } : {}), ...schema.body }, ...(globals.pages.length ? [{ copyOf: globals.pages }] : [])));
       const storedPage = { read: () => gw.call('GET', pageDataPath), pageData, before: (storedRes.ok && storedRes.json) || {} };
       // What HighLevel answered to a write that a read then showed as saved.
       let landed = seoSent.landed ?? null;
@@ -14376,7 +14381,7 @@ export const TOOLS = [
         );
       }
 
-      let published = null;
+      let published = null; const attention = dead && args.publish === true ? [dead.warning] : []; let kept = {};
       let state = null;
       if (args.publish === true) {
         if (!stored) {
@@ -14400,6 +14405,8 @@ export const TOOLS = [
         if (pub.failure) return withFailureData(pub.failure, { ...(await stateNow(versions)), ...pub.failure.data });
         published = pub.published;
         landed = pub.landed ?? landed;
+        const after = await schema.after({ versionId: built.versionId, answers: [saveCall.value?.json, pub.response], waits: readBackWaits(deps) });
+        if (after.attention) attention.push(after.attention); else kept = after;
         // fn-4 (QA, fn-3r): the state the result reports is the one AFTER this publish, read back on its own request.
         state = await stateNow(pub.rows, { justPublished: built.versionId });
       } else state = await stateNow(versions);
@@ -14444,6 +14451,7 @@ export const TOOLS = [
         kept: keep.kept,
         ...(keep.kept.length ? { keptNote: keptNoteOf(keep.kept) } : {}),
         ...(keep.replaced.length ? { replacedPopups: keep.replaced } : {}),
+        ...kept,
         ...state,
         ...(render ? { render } : {}),
         ...(publishState.pinned && args.publish !== true
@@ -14454,7 +14462,7 @@ export const TOOLS = [
         return withFailureData(readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `HighLevel accepted the save, but: ${notStored()}${seoStands}` }),
           { ...result, ...readBackData(settledRead, nextPageRead) });
       }
-      return ok(pageAnswer(result, { address, published }));
+      return ok(pageAnswer(result, { address, published, attention }));
     }, given), content); },
   },
   {
@@ -14905,12 +14913,13 @@ export const TOOLS = [
         complianceType: z.enum(['ask-opt-in', 'do-not-ask']).optional(), message: z.string().optional(), consentExpiration: z.number().int().optional().describe('days the visitor\'s choice is remembered'),
         position: z.enum(['bottom-banner', 'top-banner', 'center-floating']).optional(),
         buttons: z.object({ acceptAll: z.string().optional(), acceptEssential: z.string().optional(), ok: z.string().optional() }).optional(),
-      }).optional().describe('set-cookie-consent: the funnel-level banner (every page of the funnel). Colours, fonts, the policy link, the cookie list and regions stay on the builder panel'),
+        colors: z.object(Object.fromEntries(Object.keys(COOKIE_COLORS).map((k) => [k, z.string().optional()]))).optional(), linkText: z.string().optional().describe('the text of the link to the policy'),
+      }).optional().describe('set-cookie-consent: the funnel-level banner (every page of the funnel). Fonts, the address of the policy link, the cookie list and regions stay on the builder panel'),
       productId: z.string().optional(),
       productIds: z.array(z.string()).min(1).optional().describe('add-product-page: the products the custom product page shows (ids; each must read on this location)'),
       priceId: z.string().optional(),
       routeAdditional: z.boolean().optional().describe('split-test start: when the step is also served at other domains/paths, the modal asks whether to route them through the split (true) or not (false)'),
-      stepProductId: z.string().optional().describe('edit-step-product / delete-step-product: the step product (its id is what add-step-product returned; get_funnel view step-products lists them); expectName is then ITS name'),
+      stepProductId: z.string().optional().describe('edit-step-product / delete-step-product: the step product (its id is what add-step-product returned; get_funnel view step-products lists them); expectName is then ITS name, and `name` a new one'),
       authorizeAmount: z.number().positive().optional().describe('add / edit-step-product: a custom card authorization amount (omit for the default)'),
       displayText: z.string().optional(),
       quantity: z.object({ max: z.number().int().min(1).optional(), allowMultiple: z.boolean().optional() }).optional(),
@@ -15211,7 +15220,7 @@ export const TOOLS = [
             if (!sp.res.ok) return fromHttp(sp.res.status, sp.res.json);
             const row = sp.rows.find((r) => r._id === args.stepProductId) ?? null;
             plan = args.op === 'edit-step-product'
-              ? planEditStepProduct({ funnel, stepId: args.stepId, stepProductId: args.stepProductId, expectName: args.expectName, row, displayText: args.displayText, quantity: args.quantity, bump: args.bump, authorizeAmount: args.authorizeAmount })
+              ? planEditStepProduct({ funnel, stepId: args.stepId, stepProductId: args.stepProductId, expectName: args.expectName, row, name: args.name, displayText: args.displayText, quantity: args.quantity, bump: args.bump, authorizeAmount: args.authorizeAmount })
               : planDeleteStepProduct({ funnel, stepId: args.stepId, stepProductId: args.stepProductId, expectName: args.expectName, row });
             if (!plan.refuse) plan.notes = [STEP_PRODUCT_NOTE];
             break;
@@ -15549,10 +15558,10 @@ export const TOOLS = [
             }
             case 'edit-step-product': {
               const got = await reread(async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows,
-                (rows) => { const r = rows.find((x) => x._id === args.stepProductId); return !!r && (r.displayText ?? '') === plan.body.displayText && (r.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(r.quantity) === JSON.stringify(plan.body.quantity) && (r.authorizeAmount ?? 0) === plan.body.authorizeAmount; }, once);
+                (rows) => { const r = rows.find((x) => x._id === args.stepProductId); return !!r && r.name === plan.body.name && (r.displayText ?? '') === plan.body.displayText && (r.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(r.quantity) === JSON.stringify(plan.body.quantity) && (r.authorizeAmount ?? 0) === plan.body.authorizeAmount; }, once);
               const row = got.value.find((x) => x._id === args.stepProductId) ?? null;
               const out = { op: 'edit-step-product', stepProductId: args.stepProductId, target: plan.target, readBack: row ? stepProductView(row) : null, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
-              const same = row && (row.displayText ?? '') === plan.body.displayText && (row.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(row.quantity) === JSON.stringify(plan.body.quantity) && (row.authorizeAmount ?? 0) === plan.body.authorizeAmount
+              const same = row && row.name === plan.body.name && (row.displayText ?? '') === plan.body.displayText && (row.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(row.quantity) === JSON.stringify(plan.body.quantity) && (row.authorizeAmount ?? 0) === plan.body.authorizeAmount
                 && String(row.product?._id ?? row.product) === plan.body.product && String(row.price?._id ?? row.price) === plan.body.price;
               if (!same) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step product did not read back with the requested values (or its product / price moved)', 'Compare data.readBack with data.target.from; do not repeat blindly.'), out);
               return ok(out);
@@ -15836,7 +15845,7 @@ export const TOOLS = [
             const pd = await gw.call('GET', `/funnels/builder/page/data?pageId=${encodeURIComponent(pid)}`);
             if (pd.status !== 200) { pagesFailed++; continue; }
             pagesScanned++;
-            scans.push(scanPage({ pageData: pd.json, pageId: pid, pageName: `${d.name} / ${st.name}` }));
+            scans.push(scanPage({ pageData: pd.json, pageId: pid, pageName: `${d.name} / ${st.name}`, steps: d.steps }));
             // The compiled-CSS and mirror checks read the SAME document — no extra request.
             findings.push(...judgeStyles({ pageData: pd.json, pageId: pid, pageName: `${d.name} / ${st.name}` }));
             styleChecked++;
@@ -15924,6 +15933,7 @@ export const TOOLS = [
       coverage.push({ check: 'publish-state', ran: pagesScanned > 0 });
       coverage.push({ check: 'foreign-location', ran: pagesScanned > 0 });
       coverage.push({ check: 'page-local-references', ran: pagesScanned > 0 });
+      coverage.push({ check: 'dead-buttons', ran: pagesScanned > 0 });
       findings.push(...judge({ scans, known, locationId: args.locationId }));
 
       // ── the render leg ──────────────────────────────────────────────────────────────────

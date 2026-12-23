@@ -14,6 +14,7 @@
 
 import { cssValue } from './style-layer.mjs';
 import { cssRuleProblems } from './css-rules.mjs';
+import { parentOf, splitSelectors } from './page-structure.mjs';
 
 export const DRIFT_KINDS = Object.freeze(['button', 'image', 'image-feature']);
 const IMAGE_KINDS = new Set(['image', 'image-feature']);
@@ -54,19 +55,29 @@ export function rulesOf(css) {
   return out;
 }
 
+// The classes that HighLevel itself puts around a picture. Any other one was given by somebody, or is the class of one element (its id).
+const OF_HIGHLEVEL = new Set(['hl_page-preview--content', 'image-container', 'img-container', 'image-feature', 'image', 'img', 'c-image', 'c-image-feature', 'c-wrapper', 'c-section', 'c-row', 'c-column', 'inner']);
+/** The names that a picture and what it stands in have on the page: ids, classes of ids, and given classes. */
+function namesAround(node, section) {
+  const chain = [node]; if (section) { chain.push({ ...section.metaData, id: section.id }); for (let at = parentOf(section, node.id); at && chain.length < 20; at = at.parent.id ? parentOf(section, at.parent.id) : null) chain.push(at.parent); }
+  return new Set(chain.flatMap((n) => [n.id, `c${n.id}`, n.extra?.nodeId?.value ?? n.extra?.nodeId, ...[n.extra?.customClass?.value ?? []].flat()]).filter((name) => typeof name === 'string').map((name) => name.replace(/^\./, '')));
+}
+const names = (selector) => [...selector.matchAll(/[.#]([\w-]+)/g)].map(([, name]) => name);
+/** Does this one selector reach the pictures of this node? One id or class of another element, and it does not (bl-1092). */
+const reaches = (selector, around) => names(selector).every((name) => OF_HIGHLEVEL.has(name) || around.has(name));
+
 /** The border-radius values written for one node: id-level rules that name it, and class-level image rules for an image kind. */
-export function writtenRadii(node, pageData) {
+export function writtenRadii(node, pageData, section = null) {
   const id = node.id;
   const nodeId = node.extra?.nodeId?.value ?? id;
-  const isImage = IMAGE_KINDS.has(node.meta);
+  const isImage = IMAGE_KINDS.has(node.meta); const around = isImage ? namesAround(node, section) : null;
   const found = [];
   for (const css of sheetsOf(pageData)) {
     for (const r of rulesOf(css)) {
       const decls = [...r.body.matchAll(DECL)];
       if (!decls.length) continue;
-      const idLevel = r.selector.includes(`.${id}`) || (nodeId !== id && r.selector.includes(`.${nodeId}`));
-      const classLevel = !idLevel && isImage && /\bimg\b/.test(r.selector)
-        && (r.selector.includes(`.${node.meta}`) || r.selector.includes('img-container') || r.selector.includes('image-container'));
+      const idLevel = [...r.selector.matchAll(/\.([\w-]+)/g)].some(([, name]) => name === id || name === nodeId);
+      const classLevel = !idLevel && isImage && splitSelectors(r.selector).find((s) => /\bimg\b/.test(s) && (s.includes(`.${node.meta}`) || s.includes('img-container') || s.includes('image-container')) && reaches(s, around));
       if (!idLevel && !classLevel) continue;
       const last = decls[decls.length - 1][1];
       found.push({ value: radiusPx(last), level: idLevel ? 'id' : 'class', selector: r.selector });
@@ -86,7 +97,7 @@ export function builderSaveDrift(pageData) {
       if (!DRIFT_KINDS.includes(node.meta)) continue;
       const would = nativeRadius(node);
       if (would === null) continue;
-      for (const w of writtenRadii(node, pageData)) {
+      for (const w of writtenRadii(node, pageData, sec)) {
         if (w.value === null || w.value === would) continue;
         // One custom-CSS rule is stored in two sheets (pageStyles and general.general.pageStyles): one row per rule.
         if (out.some((d) => d.nodeId === node.id && d.written === w.value && d.selector === w.selector)) continue;
