@@ -12,6 +12,7 @@ const T = {
   'PUT /dark/{id}': { save: 'unknown', proof: { how: 'none' }, read: { path: '/dark/{id}', one: 'thing' }, fixed: ['id'] },
   'PUT /dim/{id}': { save: 'unknown', proof: { how: 'none' }, read: { path: '/dim/{id}', one: 'thing' }, keys: ['name', 'text'], fixed: ['id'] },
   'PUT /blind/{id}': { save: 'replaces', proof: LIVE, read: { path: '/blind/{id}', one: 'thing' }, fixed: ['id'] },
+  'PUT /along/{id}': { save: 'merges', proof: LIVE, read: { path: '/along/{id}', one: 'thing' }, along: { locationId: 'loc' }, fixed: ['id'] },
   'PUT /picky/{id}': { save: 'replaces', proof: LIVE, read: { path: '/picky/{id}', one: 'thing' }, keys: ['name'], refuse: (stored) => (stored.kind === 'boxes' ? { why: 'HighLevel answers 400 to a new name for this kind', instead: 'Change it in the app.' } : null) },
 };
 const THING = () => ({ id: 'x1', key: 'k.first', name: 'Size', text: 'For example M', picks: ['S', 'M'], look: { color: 'red', bold: true }, tags: [], turn: 1, dateUpdated: 't0' });
@@ -135,4 +136,54 @@ test('a secret in the object is sent as it is, and no answer shows it', async ()
 
 test('planWhole changes neither the stored object nor the change', () => {
   const before = THING(), change = { look: { bold: false } }; planWhole({ table: T, route: 'PUT /things/{id}', before, change }); assert.deepEqual(before, THING()); assert.deepEqual(change, { look: { bold: false } });
+});
+
+// ---- the second check (2026-12-23) ----
+test('undefined names nothing, at every depth: an optional argument that is left out deletes nothing', async () => {
+  for (const [change, want] of [[{ look: { bold: false, color: undefined } }, { color: 'red', bold: false }], [{ name: 'New', look: { color: undefined } }, { color: 'red', bold: true }]]) {
+    const s = server(), p = await go(s, change, { confirm: false }); assert.deepEqual(p.plan.becomesEmpty, {}); const r = await go(s, change); assert.equal(r.answer, 'saved', JSON.stringify(r)); assert.deepEqual(s.stored().look, want);
+  }
+  const deep = server({ ...THING(), look: { font: { size: 5, face: 'A' }, color: 'red' } }); await go(deep, { look: { font: { size: 6, face: undefined }, color: undefined } }); assert.deepEqual(deep.stored().look, { font: { size: 6, face: 'A' }, color: 'red' });
+  const list = server({ ...THING(), picks: [{ id: 1, label: 'S' }] }); await go(list, { picks: [{ id: 1, label: 'M', price: undefined }] }); assert.deepEqual(list.stored().picks, [{ id: 1, label: 'M' }]);
+  assert.equal((await go(server(), { look: { color: undefined } })).answer, 'nothing');
+});
+
+test('{} on a stored list, text or number is refused: only null, "" or [] empties', async () => {
+  for (const [stored, change, at] of [[{}, { picks: {} }, 'picks'], [{}, { text: {} }, 'text'], [{}, { text: { a: undefined } }, 'text'], [{ look: { sizes: [1], color: 'red' } }, { look: { sizes: {} } }, 'look.sizes'], [{ text: 7 }, { text: {} }, 'text']]) for (const confirm of [true, false]) {
+    const s = server({ ...THING(), ...stored }), r = await go(s, change, { confirm }); assert.equal(r.answer, 'refused', JSON.stringify(change)); assert.deepEqual(s.sent(), []);
+    const a = said(r); assert.match(a.detail, new RegExp(`${at.replace('.', '\\.')} is \\{\\}`)); assert.match(a.remediation, /null, "" or \[\]/);
+  }
+  assert.equal((await go(server({ ...THING(), tags: null }), { tags: {} })).answer, 'nothing', 'nothing is stored there'); assert.equal((await go(server(), { look: {} })).answer, 'nothing', 'a stored object keeps all its fields');
+});
+
+test('our value comes back in another form and another field is gone: unclear, and the loss is named', async () => {
+  const s = server(THING(), { after: (o) => { o.name = o.name.trim(); o.text = ''; } }), r = await go(s, { name: 'New ' }); assert.equal(r.answer, 'unclear'); assert.deepEqual(r.also, { text: { before: 'For example M', now: '' } });
+  const a = said(r); assert.equal(a.code, 'VERIFY_UNCLEAR'); assert.match(a.detail, /text changed too/); assert.equal(a.data.before.text, 'For example M'); assert.equal(a.data.now.text, ''); assert.equal(a.data.answer, 'unclear');
+  assert.equal('before' in said(await go(server(THING(), { apply: false }), { name: 'New' })).data, false, 'nothing moved, nothing to name');
+});
+
+test('a save that replaces says how old the read was, only when it is more than some seconds', async () => {
+  const at = (ms) => { let n = 0; return () => (n += 1) * ms; };
+  const late = await go(server(), { name: 'New' }, { clock: at(9000) }); assert.equal(late.answer, 'saved'); assert.match(said(late).data.note, /read 9 seconds before the save/); assert.equal('note' in said(await go(server(), { name: 'New' }, { clock: at(900) })).data, false);
+  assert.equal('note' in said(await go(server(THING(), { merges: true }), { name: 'New' }, { route: 'PATCH /merging/{id}', clock: at(9000) })).data, false, 'a route that merges overwrites nothing');
+  assert.match(said(await go(server(), { name: 'New' }, { before: THING(), readAt: 0, clock: () => 12_400 })).data.note, /12 seconds/); assert.equal('note' in said(await go(server(), { name: 'New' }, { before: THING(), clock: () => 12_400 })).data, false, 'the caller did not say when it read');
+});
+
+test('no false alarm: a list in another order, a number as text, a time stamp inside an object', async () => {
+  const row = { ...THING(), picks: ['S', 'M'], count: 5, look: { color: 'red', updatedAt: 't0', sizes: [{ n: 1 }, { n: 2 }] } }, after = (o) => { o.picks = ['M', 'S']; o.count = '5'; o.look = { color: 'red', updatedAt: 't1', sizes: [{ n: 2 }, { n: '1' }] }; };
+  for (const change of [{ name: 'New' }, { look: { color: 'red', bold: true } }]) { const r = await go(server(row, { merges: true, after: (o) => { const bold = o.look.bold; after(o); if (bold) o.look.bold = bold; } }), change, { route: 'PUT /dark/{id}' }); assert.equal(r.answer, 'saved', JSON.stringify(r.also ?? r.answer)); }
+  assert.equal((await go(server({ ...THING(), tags: 5 }, { after: (o) => { o.tags = String(o.tags); } }), { tags: 6 })).answer, 'saved', 'our own number comes back as text');
+  for (const lost of [{ picks: ['S'] }, { picks: ['S', 'S'] }, { count: 6 }, { look: { color: 'red', updatedAt: 't1', sizes: [{ n: 2 }] } }]) assert.equal((await go(server(row, { merges: true, after: (o) => Object.assign(o, lost) }), { name: 'New' }, { route: 'PUT /dark/{id}' })).answer, 'also-changed', JSON.stringify(lost));
+  const order = server(THING(), { after: (o) => { o.picks = ['S', 'M']; } }); assert.notEqual((await go(order, { picks: ['M', 'S'] })).answer, 'saved', 'the order is what the caller changed');
+});
+
+test('a field with the mark of a hidden secret is not sent back', async () => {
+  for (const confirm of [true, false]) { const s = server({ ...THING(), text: 'Use Bearer <redacted> here' }), r = await go(s, { name: 'New' }, { confirm }); assert.equal(r.answer, 'refused'); assert.deepEqual(s.sent(), []); assert.match(said(r).detail, /text.*mark/s); assert.match(said(r).remediation, /in HighLevel/); }
+  assert.equal((await go(server({ ...THING(), text: 'Use Bearer <redacted> here' }), { name: 'New', text: 'Closed' })).answer, 'saved', 'a new text takes its place');
+});
+
+test('a field that always goes along stands in the body, and is no change', async () => {
+  const s = server({ id: 'x1', name: 'A', locationId: 'L' }, { merges: true }), p = await go(s, { name: 'B' }, { route: 'PUT /along/{id}', confirm: false }); assert.deepEqual(p.plan.changed, ['name']);
+  assert.equal((await go(s, { name: 'B' }, { route: 'PUT /along/{id}' })).answer, 'saved'); assert.deepEqual(s.sent(), [{ locationId: 'L', name: 'B' }]); await assert.rejects(() => go(server(), { name: 'B' }, { route: 'PUT /along/{id}', params: { id: 'x1' } }), /loc is missing/);
+  const row = { save: 'unknown', along: { locationId: 'loc' }, fixed: ['id'] }; assert.deepEqual(planWhole({ table: { 'PUT /x/{id}': row }, route: 'PUT /x/{id}', before: { id: 'x1', locationId: 'L', name: 'A', folder: 'f' }, change: { name: 'B' }, params: { loc: 'L' } }).notSent, ['folder']);
 });

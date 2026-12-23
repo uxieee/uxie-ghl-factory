@@ -62,9 +62,9 @@ test('a merge key that changed is named: texts that use the old one would stay e
   const r = await run('manage_custom_value', s, { expectedName: 'Phone line', name: 'Main line', confirm: true }); assert.equal(r.ok, false); assert.match(r.detail, /fieldKey/); assert.equal(r.data.before.fieldKey, VALUE.fieldKey);
 });
 
-test('a value in a folder: the preview says that the save cannot name the folder, and a lost folder is an error', async () => {
+test('a value in a folder stays there (live 2026-12-23): no warning before it, and a lost folder is an error', async () => {
   const filed = { ...VALUE, parentId: 'Folder00000000000001' }, change = { expectedName: 'Phone line', name: 'Main line' };
-  const p = await run('manage_custom_value', server('customValues', filed), change); assert.deepEqual(p.data.preview.notSent, ['parentId']); assert.match(p.data.preview.note, /every field is compared/);
+  const p = await run('manage_custom_value', server('customValues', filed), change); assert.equal('notSent' in p.data.preview, false); assert.equal('note' in p.data.preview, false);
   assert.equal((await run('manage_custom_value', server('customValues', filed), { ...change, confirm: true })).ok, true);
   const lost = await run('manage_custom_value', server('customValues', filed, { loses: ['parentId'] }), { ...change, confirm: true }); assert.equal(lost.ok, false); assert.match(lost.detail, /parentId/); assert.equal(lost.data.before.parentId, filed.parentId); assert.equal(lost.data.now.parentId, null);
 });
@@ -107,4 +107,9 @@ test('a custom field that cannot be read by its id gets no new name', async () =
 test('the read of one custom field stands in the list of routes of the tool', () => {
   const routes = (name) => TOOLS.find((t) => t.name === name).capabilities.map((c) => `${c.method} ${c.path}`);
   assert.ok(routes('manage_custom_field').includes('GET /locations/{loc}/customFields/{id}')); assert.equal(routes('manage_tag').includes('GET /locations/{loc}/tags/{id}'), false);
+});
+test('a slow list: the answer says how old the read was, because the save writes the whole value', async () => {
+  const real = Date.now, s = server('customValues', VALUE); let late = 0;
+  Date.now = () => { late += 9000; return real() + late; };
+  try { assert.match((await run('manage_custom_value', s, { expectedName: 'Phone line', name: 'Main line', confirm: true })).data.note ?? '', /read \d+ seconds before the save/); } finally { Date.now = real; }
 });

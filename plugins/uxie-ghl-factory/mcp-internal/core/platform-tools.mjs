@@ -103,7 +103,7 @@ export function makePlatformTools(deps) {
     const K = KINDS[kind];
     const bad = checkIds(args, 'id'); if (bad) return bad;
     const gw = svc(args, h); const loc = args.locationId; const sleep = sleepOf(h);
-    const list = await listKind(gw, loc, kind); if (list.error) return list.error;
+    const list = await listKind(gw, loc, kind), readAt = Date.now(); if (list.error) return list.error;
     if (args.action === 'create') {
       const nb = needName(args.name, 'name'); if (nb) return nb;
       const name = normalize(args.name);
@@ -132,7 +132,7 @@ export function makePlatformTools(deps) {
       if (!Object.keys(set).length) return fail(CODES.VALIDATION_FAILED, 'nothing to change', 'Pass name (and value for a custom value).');
       if (set.name !== undefined && set.name !== args.expectedName && list.rows.some((r) => r?.name === set.name)) return fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${set.name}' already exists`, 'Pick another name. Nothing was written.');
       const row = list.rows.find((r) => idOf(r) === args.id);
-      const result = await updateWhole({ gw, route: K.route, params: { loc, id: args.id }, change: set, before: K.inList ? row : undefined, confirm: args.confirm === true, delays: LAG_WAITS, sleep });
+      const result = await updateWhole({ gw, route: K.route, params: { loc, id: args.id }, change: set, ...(K.inList ? { before: row, readAt } : {}), confirm: args.confirm === true, delays: LAG_WAITS, sleep });
       return updateAnswer(result, { what: `the ${K.label}`, next: K.next(loc), data: { action: 'update', id: args.id } });
     }
     if (args.action !== 'delete') return fail(CODES.VALIDATION_FAILED, 'action must be create, update or delete', 'Pick one.');

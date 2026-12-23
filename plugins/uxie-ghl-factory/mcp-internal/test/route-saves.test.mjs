@@ -8,12 +8,12 @@ import { ROUTE_SAVES } from '../core/route-saves.mjs';
 const bare = (route) => route.replace(/\{[^}]+\}/g, '{}');
 const CATALOGUE = new Set(JSON.parse(readFileSync(new URL('../catalog/internal-endpoints.json', import.meta.url))).endpoints?.map((r) => bare(`${r.method} ${r.path}`)) ?? []);
 const TODAY = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
-const PARTS = new Set(['save', 'proof', 'read', 'keys', 'names', 'empties', 'keeps', 'fixed', 'follows', 'refuse']);
+const PARTS = new Set(['save', 'proof', 'read', 'keys', 'names', 'empties', 'keeps', 'fixed', 'follows', 'along', 'refuse']);
 
 /** What is wrong with one row, in words. */
 function faults(route, row) {
   const out = [], say = (wrong, text) => { if (wrong) out.push(text); };
-  const { save, proof = {}, read, keys, names = {}, empties, keeps = [], fixed = [], follows = [] } = row;
+  const { save, proof = {}, read, keys, names = {}, empties, keeps = [], fixed = [], follows = [], along = {} } = row;
   say(!['replaces', 'merges', 'unknown'].includes(save), 'save must be replaces, merges or unknown');
   say(save !== 'unknown' && proof.how !== 'live', `"${save}" needs a live proof`);
   say(!['live', 'app source', 'none'].includes(proof.how), 'proof.how must be live, app source or none');
@@ -29,6 +29,7 @@ function faults(route, row) {
   say(save === 'replaces' ? !(Array.isArray(empties) && empties.length) : empties !== undefined, '"replaces" names the fields that a live save has emptied (empties), and no other word does');
   say(empties?.some((k) => fixed.includes(k) || (keys && !keys.includes(k))), 'an emptied field must be a key of the save, or it is lost');
   say(keeps.length > 0 && proof.how !== 'live', 'keeps needs a live proof'); say(keeps.some((k) => fixed.includes(k) || keys?.includes(k)), 'a field stands in one list only');
+  say(Object.entries(along).some(([k, v]) => typeof v !== 'string' || keys?.includes(k)), 'along is {field of the save: name of the parameter}');
   say(Object.keys(row).some((k) => !PARTS.has(k)), 'a part that nobody reads');
   return out;
 }
@@ -52,6 +53,11 @@ test('CONTROL: a row without a live proof is refused, and so is each other wrong
   assert.deepEqual(at({ save: 'unknown', empties: undefined, proof: { how: 'none', saw: 'nobody has read the other fields after a save' } }), []);
   assert.deepEqual(at({ keeps: ['picks'] }), []); assert.deepEqual(at({ keys: undefined, empties: ['hours'] }), []);
   for (const [over, text] of [[{ save: 'maybe' }, /save must be/], [{ proof: { ...good.proof, on: '2031-01-01' } }, /the day/], [{ proof: { ...good.proof, saw: 'ok' } }, /what was seen/], [{ read: { path: '/things/{id}' } }, /rows .* or one/], [{ read: undefined }, /rows .* or one/],
-    [{ read: { path: '/things/{other}', one: 'thing' } }, /does not have/], [{ keys: [] }, /must be a list/], [{ names: { options: 'x' } }, /keys of the list/], [{ fixed: ['name'] }, /ours and/], [{ note: 'x' }, /nobody reads/], [{ empties: undefined }, /has emptied/], [{ save: 'merges' }, /no other word/], [{ empties: ['files'] }, /or it is lost/], [{ keeps: ['name'] }, /one list only/], [{ save: 'unknown', empties: undefined, proof: { how: 'none', saw: 'nobody has read the other fields' }, keeps: ['a'] }, /keeps needs a live proof/]]) assert.match(at(over).join(), text);
+    [{ read: { path: '/things/{other}', one: 'thing' } }, /does not have/], [{ keys: [] }, /must be a list/], [{ names: { options: 'x' } }, /keys of the list/], [{ fixed: ['name'] }, /ours and/], [{ note: 'x' }, /nobody reads/], [{ along: { name: 'loc' } }, /along is/], [{ empties: undefined }, /has emptied/], [{ save: 'merges' }, /no other word/], [{ empties: ['files'] }, /or it is lost/], [{ keeps: ['name'] }, /one list only/], [{ save: 'unknown', empties: undefined, proof: { how: 'none', saw: 'nobody has read the other fields' }, keeps: ['a'] }, /keeps needs a live proof/]]) assert.match(at(over).join(), text);
   assert.match(at({}, 'PUT /things').join(), /must end with the id/);
+});
+
+test('outbound config: to switch it on needs the number, and signs the terms again', () => {
+  const { refuse } = ROUTE_SAVES['PATCH /agent-deployment/outbound-configs/{configId}']; assert.equal(refuse({}, { enabled: false }), null); assert.equal(refuse({}, { sendingNumber: '1' }), null);
+  for (const change of [{ enabled: true }, { enabled: true, sendingNumber: '1' }]) assert.match(refuse({}, change).instead, /set_convai_outbound/);
 });
