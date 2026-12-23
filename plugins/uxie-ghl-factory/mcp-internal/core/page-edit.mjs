@@ -29,7 +29,7 @@ import { nodeLayerCss, storedMap, LAYER_SPEC_KEYS, TEXT_KINDS } from './style-la
 import { applyDynamicText, DTR_KINDS } from './dynamic-text.mjs';
 import { withStoredClass } from './element-class.mjs';
 import { mergeCss } from './css-merge.mjs';
-import { deviceStrayCss, distanceCss, frameOnBox, iconCss, namedCss, namedSizes, offDevices, shortCss, silentKeys, strayCss, widthNote } from './restyle.mjs';
+import { deviceStrayCss, distanceCss, frameOnBox, iconCss, namedCss, namedSizes, offDevices, shortCss, silentKeys, strayCss, widthNote, withBoxMargins } from './restyle.mjs';
 import { FRAME, inFamilyOrder, placeBorder, placeStyles, shortFirst, showBorder, silentStyles } from './style-place.mjs';
 import { typographyValue, setRootVars, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, isWebFont, upsertCustomFont, customFamily, setPageColors, pageColorValue, PAGE_COLOR_SLOTS } from './page-fonts.mjs';
 import { entranceClass, hoverClass, entranceCss, hoverCss, stripAnimationCss, parentAnimationOffset, ENTRANCE_METAS, HOVER_METAS } from './page-animation.mjs';
@@ -396,7 +396,7 @@ export function applyPageEdits(pageData, ops, { compileSizes = () => '', kindLay
       try { for (const k of ['styles', ...LAYER_SPEC_KEYS]) if (o[k] && Object.keys(o[k]).length) layers[k] = k === 'styles' ? o[k] : storedMap(o[k]); } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
       if (!isPorted) {
         const { meta, type } = hit.node; const isElement = type === 'element'; const sheetNow = () => hit.section.general?.sectionStyles ?? ''; const named = layers;
-        const placed = isElement ? placeStyles(meta, named, beforeNode) : { maps: named, moved: [], notes: [], split: {}, placed: new Set() }; layers = placed.maps;
+        const placed = isElement ? placeStyles(meta, named, withBoxMargins(sheetNow(), beforeNode)) : { maps: named, moved: [], notes: [], split: {}, placed: new Set() }; layers = placed.maps;
         const onBox = isElement && frameOnBox(sheetNow(), hit.node, beforeNode);
         const frame = placeBorder(meta ?? type, beforeNode.class, named, { ...beforeNode.styles, ...named.styles }, onBox); const isHidden = !frame.on && frame.isHidden;
         if (frame.on) { Object.assign(clsPatch, showBorder(hit.node)); mergeInto(hit.node, 'class', { borders: clsPatch.borders }); }

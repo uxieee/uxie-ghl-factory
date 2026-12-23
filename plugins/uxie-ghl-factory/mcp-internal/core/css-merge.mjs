@@ -50,8 +50,8 @@ const CAN_SPLIT = new Set(['padding', 'margin']);
 function putRule(level, selector, wanted) {
   const isOurs = (block) => block.body !== null && !block.prelude.startsWith('@') && splitSelectors(block.prelude).some((s) => plain(s) === selector);
   const ours = level.filter(isOurs); const listOf = new Map(ours.map((block) => [block, declarationsOf(block.body)]));
-  // What stands there last decides. When it is the same value already, nothing changes.
-  const now = new Map([...listOf.values()].flat().map((d) => [d.prop, d.value]));
+  // What stands there last decides, a `margin` behind a `margin-left` too. When it is the same value already, nothing changes.
+  const now = new Map(); for (const d of [...listOf.values()].flat()) { for (const prop of [...now.keys()]) if (coversOf(prop).includes(d.prop)) now.delete(prop); now.set(d.prop, d.value); }
   const list = wanted.filter((d) => (d.value === GONE ? true : plain(now.get(d.prop) ?? '') !== plain(d.value)));
   if (!list.length) return level;
   const names = new Set(list.map((d) => d.prop)); const gone = list.filter((d) => d.value === GONE).map((d) => d.prop);
@@ -83,8 +83,11 @@ function putRule(level, selector, wanted) {
 /** Every selector in the rules of a group. */
 const splitAll = (group) => new Set(blocks(group.body).filter((b) => b.body !== null).flatMap((b) => splitSelectors(b.prelude)).map(plain));
 
+const said = (sheet, selector, query) => (query ? blocks(sheet ?? '').filter((b) => isGroup(b) && plain(b.prelude) === plain(query)).flatMap((b) => blocks(b.body)) : blocks(sheet ?? '')).filter((b) => b.body !== null && splitSelectors(b.prelude).some((s) => plain(s) === plain(selector))).flatMap((b) => declarationsOf(b.body));
 /** The value that a selector gets for `prop` outside the rules for devices, or with `query` inside those of that device; or undefined. */
-export const valueIn = (sheet, selector, prop, query) => (query ? blocks(sheet ?? '').filter((b) => isGroup(b) && plain(b.prelude) === plain(query)).flatMap((b) => blocks(b.body)) : blocks(sheet ?? '')).filter((b) => b.body !== null && splitSelectors(b.prelude).some((s) => plain(s) === plain(selector))).flatMap((b) => declarationsOf(b.body)).filter((d) => d.prop === prop).at(-1)?.value;
+export const valueIn = (sheet, selector, prop, query) => said(sheet, selector, query).filter((d) => d.prop === prop).at(-1)?.value;
+/** The same for one side of the margin, which can stand in `margin` too. */
+export const marginIn = (sheet, selector, side, query) => withSides(said(sheet, selector, query), [`margin-${side}`]).filter((d) => d.prop === `margin-${side}`).at(-1)?.value.replace(/!\s*important/i, '').trim();
 /** The declarations of `css` that `keep({selector, prop, value, group})` wants; group: the @media text around the rule, or ''. */
 export const onlySome = (css, keep) => blocks(css).filter((b) => b.body !== null).map((b) => {
   const body = isGroup(b) ? blocks(b.body).filter((r) => r.body !== null).map((r) => ({ ...r, body: write(declarationsOf(r.body).filter((d) => keep({ selector: r.prelude, prop: d.prop, value: d.value, group: b.prelude }))) })).filter((r) => r.body).map(text).join('') : write(declarationsOf(b.body).filter((d) => keep({ selector: b.prelude, prop: d.prop, value: d.value, group: '' })));

@@ -24,7 +24,8 @@ function markup(node) {
   if (/^(heading|sub-heading|paragraph|rich-text|bulletList)$/.test(node.meta)) return box(`<div class="${node.id} text-output ${css} ${cls}" data-el>${text}</div>`, '');
   if (node.meta === 'button') return box(`<button class="${css} ${cls}" data-el><span class="main-heading-button" data-words>${text}</span></button>`);
   if (node.meta === 'image') return box(`<div class="look-picture image-container ${css}"><img src="${PICTURE}" class="${cls}" data-el></div>`);
-  return box(`<div class="${css} ${cls}" data-el><div data-words style="height:40px"></div></div>`);
+  // A drawing has a width of its own. A video or a form has none: it is as wide as its box.
+  return box(`<div class="${css} ${cls}" data-el><div data-words style="height:40px${/^(svg|qr-code)$/.test(node.meta) ? ';width:120px' : ''}"></div></div>`);
 }
 const MEASURE = `const vis=(c)=>parseFloat(c.borderTopWidth)>0&&c.borderTopStyle!=='none';
 const out=[...document.querySelectorAll('.look-column')].map((col)=>{const from=col.getBoundingClientRect();return [...col.querySelectorAll('[data-box]')].map((box)=>{const el=box.querySelector('[data-el]');const r=(x)=>{const a=x.getBoundingClientRect();return {x:a.left-from.left,y:a.top-from.top,w:a.width,h:a.height};};
