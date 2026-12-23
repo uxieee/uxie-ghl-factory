@@ -1211,7 +1211,8 @@ function withContentFile({ contentPath, previewToken, ...args }, deps) {
 function answerFromFile(result, { raw, digest }) {
   if (raw === undefined) return result;
   const preview = result.data?.preview;
-  const shown = result.code === CODES.CONFIRM_REQUIRED && preview && digest ? { ...result, data: { ...result.data, preview: { ...preview, previewToken: `${preview.previewToken ?? ''}.${digest}` } } } : result;
+  const shown = result.code === CODES.CONFIRM_REQUIRED && preview && digest ? { ...result,
+    remediation: 'Repeat the call with confirm:true and with the previewToken of data.preview: then exactly this file goes out. With publish:true it is needed.', data: { ...result.data, preview: { ...preview, previewToken: `${preview.previewToken ?? ''}.${digest}` } } } : result;
   return resultWithoutSent(shown, raw);
 }
 function readTemplatesFile(path) {
@@ -2450,7 +2451,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   }
   const earlier = args.publish === true ? await versionsBefore({ gw, args }) : null;
   const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
-    { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.meta : keepMeta }));
+    { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.meta : keepMeta }, ...(globals?.pages.length ? [{ copyOf: globals.pages }] : [])));
   const draftFailure = await settleWrite(saveCall, {
     what: 'the page draft', adds, readBack: report.length ? draftReadBack : null,
     next: report.length ? rawRead(pageUrl) : { tool: 'get_funnel', args: { locationId: args.locationId, funnelId: args.funnelId, view: 'versions', pageId: args.pageId } },
@@ -2678,12 +2679,12 @@ async function createWorkflowFromVersion(args, deps, gw, wf) {
   const userId = gw.uid ?? nwf.updatedBy ?? wf.updatedBy ?? null;
   for (const src of version.triggersData ?? []) {
     const body = triggerFromVersion(src, { workflowId: nid, status: 'draft', locationId: args.locationId, companyId: nwf.companyId ?? wf.companyId, companyAge: nwf.companyAge ?? wf.companyAge, sameWorkflow: false });
-    const c = await gw.call('POST', `/workflow/${loc}/trigger`, body);
+    const c = await gw.call('POST', `/workflow/${loc}/trigger`, body, { copyOf: src });
     if (!c.ok) return withFailureData(fromHttp(c.status, c.json), { partialProgress: progress });
     progress.triggersCreated.push(c.json?.id ?? c.json?._id ?? c.json ?? null);
   }
   const mid = await listWorkflowTriggers(gw, args.locationId, nid);
-  const put = await gw.call('PUT', `/workflow/${loc}/${encodeURIComponent(nid)}`, restoreBody(version, { name: newName, targetVersion: nwf.version, userId, oldTriggers: [], newTriggers: mid.triggers }));
+  const put = await gw.call('PUT', `/workflow/${loc}/${encodeURIComponent(nid)}`, restoreBody(version, { name: newName, targetVersion: nwf.version, userId, oldTriggers: [], newTriggers: mid.triggers }), { copyOf: [version, version.triggersData] });
   if (!put.ok) return withFailureData(fromHttp(put.status, put.json), { partialProgress: progress });
   progress.documentSaved = true;
   const back = await getWorkflow(gw, args.locationId, nid);
@@ -5580,7 +5581,7 @@ export const TOOLS = [
       }
       for (const src of version.triggersData ?? []) {
         const body = triggerFromVersion(src, { workflowId: args.workflowId, status: 'draft', locationId: args.locationId, companyId: wf.companyId, companyAge: wf.companyAge });
-        const c = await gw.call('POST', `/workflow/${loc}/trigger`, body);
+        const c = await gw.call('POST', `/workflow/${loc}/trigger`, body, { copyOf: src });      // a part of our own version: for core/foreign-accounts.mjs
         if (!c.ok) return withFailureData(fromHttp(c.status, c.json), { partialProgress: progress, triggersBefore: before.triggers });
         progress.triggersCreated.push(c.json?.id ?? c.json?._id ?? c.json ?? null);
       }
@@ -5591,7 +5592,7 @@ export const TOOLS = [
         return withFailureData(last.failure ?? fail(CODES.VERSION_CONFLICT, `somebody changed the workflow while the restore ran (version ${wf.version} to ${last.version}), so its steps are not touched. Its triggers are replaced already: ${progress.triggersDeleted.length} trigger(s) deleted, ${progress.triggersCreated.length} made from the version, all switched off.`,
           'Tell the user. To go on with the restore: preview again. To keep the work of that person: make the old triggers again with edit_workflow, from data.triggersBefore.'), { partialProgress: progress, triggersBefore: before.triggers });
       }
-      const put = await gw.call('PUT', `/workflow/${loc}/${wid}`, restoreBody(version, { name: version.name ?? wf.name, targetVersion: wf.version, userId, oldTriggers: before.triggers, newTriggers: mid.triggers, keep: { workflowNote: wf.workflowNote } }));
+      const put = await gw.call('PUT', `/workflow/${loc}/${wid}`, restoreBody(version, { name: version.name ?? wf.name, targetVersion: wf.version, userId, oldTriggers: before.triggers, newTriggers: mid.triggers, keep: { workflowNote: wf.workflowNote } }), { copyOf: [version, version.triggersData, before.triggers] });
       if (!put.ok) return withFailureData(fromHttp(put.status, put.json), { partialProgress: progress, triggersBefore: before.triggers });
       progress.documentSaved = true;
       const back = await getWorkflow(gw, args.locationId, args.workflowId);
@@ -7706,7 +7707,7 @@ export const TOOLS = [
         if (request.noop) continue;
         const responseCall = await attemptWrite(
           'trigger_write',
-          () => gw.call(request.method, request.path, request.body),
+          () => gw.call(request.method, request.path, request.body, ...(request.method === 'POST' ? [{ copyOf: existingTriggers }] : [])),
         );
         const expectation = { request, returnedId: responseCall.value?.ok ? returnedResourceId(responseCall.value) : null };
         const triggerFailure = await settleWrite(responseCall, 'trigger_write', 'Earlier tag, step, or trigger writes may already be committed; inspect before retrying.', {
@@ -8717,7 +8718,7 @@ export const TOOLS = [
         () => gw.call(
           'PUT',
           workflowPath(args.locationId, args.workflowId),
-          body,
+          body, { copyOf: triggerRosterEcho },
         ),
       );
       // A FAILED PUBLISH REPLY IS NOT AN UNPUBLISHED WORKFLOW (workflows wave21). Measured 2026-09-28
@@ -10569,7 +10570,7 @@ export const TOOLS = [
           fail(
             CODES.CONFIRM_REQUIRED,
             `Fast-forward preview is ready; no write was sent.${refusal ? ` ${refusal.detail}` : ''}`,
-            refusal && !isSkipping ? refusal.advice : 'Review data.preview, then repeat the same selector with confirm:true to move these enrollments.',
+            refusal && !isSkipping ? refusal.advice : 'Review data.preview, then repeat the same selector with confirm:true and with the previewToken of data.preview to move these enrollments.',
           ),
           { preview },
         );
@@ -14330,7 +14331,7 @@ export const TOOLS = [
       const seoSent = seo ? await seo.send({ call: safeGatewayCall, waits }) : {};
       if (seoSent.failure) return seoSent.failure;
       const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
-        { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...(recMeta?.ok ? { meta: seo?.meta ?? seoMeta(recMeta.json?.meta ?? {}, {}) } : {}) }));
+        { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...(recMeta?.ok ? { meta: seo?.meta ?? seoMeta(recMeta.json?.meta ?? {}, {}) } : {}) }, ...(globals.pages.length ? [{ copyOf: globals.pages }] : [])));
       const storedPage = { read: () => gw.call('GET', pageDataPath), pageData, before: (storedRes.ok && storedRes.json) || {} };
       // What HighLevel answered to a write that a read then showed as saved.
       let landed = seoSent.landed ?? null;
@@ -15042,7 +15043,7 @@ export const TOOLS = [
               location = l.json?.location ?? l.json;
             }
             if (change && typeof gw.uid !== 'string') { plan = { refuse: 'resetting split tests needs the user id, and this credential carries none. Change the domain in the page builder settings.' }; break; }
-            plan = { method: 'POST', path: '/funnels/funnel/update-settings', body: settingsBody(args.locationId, funnel, s, { location, resetSplitTests: !!change, userId: gw.uid }) };
+            plan = { method: 'POST', path: '/funnels/funnel/update-settings', body: settingsBody(args.locationId, funnel, s, { location, resetSplitTests: !!change, userId: gw.uid }), copyOf: settingsFrom(funnel) };      // copyOf: what is stored (core/foreign-accounts.mjs)
             break;
           }
           case 'create-step': plan = need('step') ? { refuse: need('step') } : planCreateStep({ funnel, step: args.step }); break;
@@ -15104,7 +15105,7 @@ export const TOOLS = [
             let stored = null;
             if (r.ok) stored = r.json?.data ?? r.json;
             else if (!(r.status === 404 && /data url not found/i.test(JSON.stringify(r.json ?? '')))) return fromHttp(r.status, r.json);
-            plan = planCookieConsent({ funnel, locationId: args.locationId, pageId: args.pageId, stored, cc: args.cookieConsent });
+            plan = { ...planCookieConsent({ funnel, locationId: args.locationId, pageId: args.pageId, stored, cc: args.cookieConsent }), copyOf: stored };
             break;
           }
           case 'delete-funnel': {
@@ -15642,7 +15643,7 @@ export const TOOLS = [
           if (l3.failure) return l3.failure;
         } else {
           await back.before();
-          const write = await safeGatewayCall(() => gw.call(plan.method, plan.path, plan.body));
+          const write = await safeGatewayCall(() => gw.call(plan.method, plan.path, plan.body, ...(plan.copyOf ? [{ copyOf: plan.copyOf }] : [])));
           const accepted = !write.threw && write.value.ok;
           w.status = write.value?.status ?? 'no answer';
           w.accepted = accepted;

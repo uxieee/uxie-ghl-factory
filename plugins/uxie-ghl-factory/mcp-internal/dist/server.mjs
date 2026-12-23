@@ -121087,8 +121087,8 @@ function withoutPublic(text2) {
 function scan(given, depth) {
   const text2 = withoutPublic(given);
   const lineOf3 = (source, hit) => hit && { ...hit, line: source.slice(0, hit.at).split("\n").length };
-  const plain6 = takeData(text2);
-  const direct = lineOf3(text2, findShape(text2)) ?? lineOf3(plain6.rest, findShape(plain6.rest) ?? findNamed(withoutKnownIds(plain6.rest)));
+  const plain7 = takeData(text2);
+  const direct = lineOf3(text2, findShape(text2)) ?? lineOf3(plain7.rest, findShape(plain7.rest) ?? findNamed(withoutKnownIds(plain7.rest)));
   if (direct) return direct;
   const read = takeData(withoutPublic(untangle(given)));
   const untangled = read.rest;
@@ -121097,7 +121097,7 @@ function scan(given, depth) {
   const found = findShape(untangled) ?? findNamed(withoutKnownIds(untangled)) ?? findShape(oneLine, { glued: true }) ?? findNamed(withoutKnownIds(oneLine), { quotedOnly: true }) ?? findShape(noTags) ?? findNamed(withoutKnownIds(noTags));
   if (found) return found;
   if (depth >= 3) return null;
-  for (const { isText, content } of [...plain6.data, ...read.data]) {
+  for (const { isText, content } of [...plain7.data, ...read.data]) {
     const hit = isText ? scan(content, depth + 1) : findShape(content);
     if (hit) return { what: hit.what };
   }
@@ -121874,11 +121874,11 @@ function hoursToSend(stored) {
 }
 var sorted2 = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
 function sameHours(a, b) {
-  const plain6 = (v) => {
+  const plain7 = (v) => {
     const { rows: rows2 } = hoursToSend(v);
     return JSON.stringify(rows2 === null ? v : rows2.map(({ daysOfTheWeek, hours }) => [daysOfTheWeek[0], hours.map((t) => JSON.stringify(sorted2(t))).sort()]).sort(([x], [y]) => x - y));
   };
-  return plain6(a) === plain6(b);
+  return plain7(a) === plain7(b);
 }
 var CALENDAR = /^\/calendars\/[^/]+$/;
 var decoded = (text2) => {
@@ -147098,19 +147098,19 @@ function readContentFile(path, call2) {
   } catch {
     return no("the file at contentPath is not JSON in UTF-8.", "Write {sections} or {edits} as for the call itself, as JSON, or use the page file of get_funnel.");
   }
-  const of = (result) => ({ ...result, raw: raw2 });
+  const of2 = (result) => ({ ...result, raw: raw2 });
   const toPage = `Nothing was sent. To change a whole page, make its file with ${pageRead(call2)}, change pageData there and send it.`;
-  if (!isObject5(raw2)) return of(no("the file at contentPath holds no object."));
+  if (!isObject5(raw2)) return of2(no("the file at contentPath holds no object."));
   if (isObject5(raw2.pageData) && typeof raw2.base === "string") {
     const { pageData, ...head } = raw2;
     const beside = Object.keys(raw2).filter((k) => !HEAD_KEYS.includes(k));
-    if (beside.length) return of(no(`beside pageData the page file holds ${named(beside)}, and that was not read there.`, "Nothing was sent. Such arguments stand in the call."));
-    return isPage(pageData) ? of({ page: { head, page: pageData } }) : of(no("the page data in the file has no sections."));
+    if (beside.length) return of2(no(`beside pageData the page file holds ${named(beside)}, and that was not read there.`, "Nothing was sent. Such arguments stand in the call."));
+    return isPage(pageData) ? of2({ page: { head, page: pageData } }) : of2(no("the page data in the file has no sections."));
   }
-  if ([raw2, raw2.data, raw2.pageData, raw2.data?.pageData].some(isPage)) return of(no("the file holds the data of a page, but it does not say which state of the page it was made from.", toPage));
+  if ([raw2, raw2.data, raw2.pageData, raw2.data?.pageData].some(isPage)) return of2(no("the file holds the data of a page, but it does not say which state of the page it was made from.", toPage));
   const other = Object.keys(raw2).filter((k) => !CONTENT_KEYS.includes(k));
-  if (other.length || !Object.keys(raw2).length) return of(no(`the file at contentPath may hold ${CONTENT_KEYS.join(", ")}${other.length ? `; not ${named(other)}` : ""}.`, `All other arguments stand in the call. ${toPage}`));
-  return of({ args: raw2 });
+  if (other.length || !Object.keys(raw2).length) return of2(no(`the file at contentPath may hold ${CONTENT_KEYS.join(", ")}${other.length ? `; not ${named(other)}` : ""}.`, `All other arguments stand in the call. ${toPage}`));
+  return of2({ args: raw2 });
 }
 var pageFileOf = (read, { locationId, funnelId, pageId }) => {
   const { traceId, ...page } = read;
@@ -148631,10 +148631,1900 @@ function requireSendAck(args, sendClass, { method, path, wireBody }) {
   };
 }
 
+// core/write-rules.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+
+// ../skills/create-ghl-workflow/engine/folders.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+
+// ../skills/create-ghl-workflow/engine/ir.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var IRError = class extends Error {
+  constructor(code, message) {
+    super(message);
+    this.name = "IRError";
+    this.code = code;
+  }
+};
+var SCOPE_KEYS = ["onEvent", "onTimeout", "onFound", "onNotFound", "onBooked", "onNotBooked", "default", "body"];
+var CONTAINER_KINDS = /* @__PURE__ */ new Set(["find_opportunity", "find_contact", "lc_merge_contact", "co_find_company_record"]);
+var KNOWN_NODE_KEYS = /* @__PURE__ */ new Set([
+  "ref",
+  "kind",
+  "type",
+  "name",
+  "attributes",
+  "assocGuaranteed",
+  "disabled",
+  "advanceCanvasMeta",
+  "notes",
+  // action notes → step.comments[] (CommentSection.vue shape)
+  "marketplace",
+  // third-party app step (see marketplace.mjs)
+  "config",
+  "window",
+  "waitType",
+  // wait
+  "branches",
+  "paths",
+  "mode",
+  "condition",
+  // if_else / split
+  "find",
+  "match_by",
+  // find_opportunity / find_contact / lc_merge_contact / co_find_company_record
+  "reply",
+  "timeout",
+  // multipath wait
+  "instructions",
+  "information",
+  // ai_decision
+  "inputText",
+  // ai_intent
+  "target",
+  // goto
+  "loopOver",
+  "items",
+  "startNumber",
+  "endNumber",
+  // loop (w6c-2): list or range; the body rides on the `body` scope
+  "rememberPath",
+  // split (w6c-4): extras.rememberPath, which the builder writes on even and weighted splits
+  "metric",
+  "endCondition",
+  "afterEnd",
+  "resetTestRun",
+  // ab_test (w6c-5): extras.metric / endCondition / afterEnd / resetTestRun
+  "integrationAccountId",
+  // INTEGRATION_AI marketplace step: the connected account (compiler checks the publisher)
+  "stepIndex",
+  // a stored step's per-type index, kept on recompile (W6 item 2)
+  ...SCOPE_KEYS
+]);
+var SCOPE_OWNERS = {
+  onEvent: ["wait"],
+  onTimeout: ["wait"],
+  onFound: ["find_opportunity", "find_contact", "lc_merge_contact", "co_find_company_record"],
+  onNotFound: ["find_opportunity", "find_contact", "lc_merge_contact", "co_find_company_record"],
+  // Both Conversation-AI booking containers use these scopes: book_appointment books into a GHL
+  // calendar, services_booking into a commerce service. Same two pre-defined branches.
+  onBooked: ["conversationai_book_appointment", "conversationai_services_booking"],
+  onNotBooked: ["conversationai_book_appointment", "conversationai_services_booking"],
+  default: ["ai_decision", "conversationai_ai_splitter", "split"],
+  // Branch/path/target keys are scopes too: a `branches` array on an sms node was authored,
+  // never read, and the node compiled as a plain linear step with attributes:{} (F5-14).
+  branches: ["if_else", "ai_decision", "ai_intent", "conversationai_ai_splitter", "router"],
+  paths: ["split", "workflow_split", "ab_test"],
+  target: ["goto"],
+  // w6c-2 (bl-785): a loop's body is the child sequence the compiler tags with parentContainerId = the loop.
+  body: ["loop"]
+};
+var KIND_BY_TYPE = {
+  if_else: "if_else",
+  workflow_split: "split",
+  ai_decision: "ai_decision",
+  workflow_ai_decision_maker: "ai_decision",
+  ai_intent: "ai_intent",
+  workflow_ai_intent_detection: "ai_intent",
+  goto: "goto",
+  router: "router",
+  loop: "loop",
+  workflow_ab_test: "ab_test",
+  ab_test: "ab_test"
+};
+var NOT_AUTHORED = {};
+var AI_INTENT_BRANCHES = ["positive", "negative", "none"];
+var MAX_SPLIT_PATHS = 10;
+var STORED_SPLIT_CONDITION = { even: "even-split", weighted: "weighted-split", random: "random-split", default: "random-split" };
+var SPLIT_MODE_OF_STORED = { "even-split": "even", "weighted-split": "weighted", "random-split": "random", "conditional-split": "conditional" };
+var TYPES_OUTSIDE_CATALOG = /* @__PURE__ */ new Set(["workflow_ab_test"]);
+function splitModeOf(n) {
+  if (n.mode !== void 0 && n.mode !== null) return n.mode;
+  if (n.condition !== void 0) return SPLIT_MODE_OF_STORED[n.condition] ?? n.condition;
+  return "default";
+}
+var NODE_KINDS = /* @__PURE__ */ new Set(["action", "wait", "if_else", "split", "ai_decision", "ai_intent", "goto", "router", "loop", "ab_test", "raw", "stored"]);
+var IF_ELSE_BRANCH_KEYS = /* @__PURE__ */ new Set(["ref", "name", "conditions", "then", "else", "op", "assocGuaranteed"]);
+var REQUIRES_STEP_INDEX = /* @__PURE__ */ new Set([
+  "google_sheets",
+  "datetime_formatter",
+  "number_formatter",
+  "custom_webhook",
+  "chatgpt",
+  "workflow_ai_generate_image",
+  "ivr_gather",
+  "ivr_collect_voicemail",
+  "ivr_connect_call",
+  "array_functions",
+  "text_formatter",
+  "math_operation",
+  "custom_code",
+  "ai_agent",
+  "task-notification"
+]);
+var STEP_INDEX_RETAINED = /* @__PURE__ */ new Set([
+  "appointment_booking",
+  "conversationai_objective",
+  "find_or_create_contact",
+  "copy_contact_to_subaccount",
+  "slack_message"
+]);
+function requiresStepIndex(t) {
+  return t?.isMarketplaceAction === true || REQUIRES_STEP_INDEX.has(t?.type) || STEP_INDEX_RETAINED.has(t?.type);
+}
+var WIRE_TYPE_ALIASES = { internal_update_opportunity: "update_opportunity", internal_create_opportunity: "create_opportunity_strict" };
+var KNOWN_TOP_KEYS = /* @__PURE__ */ new Set([
+  "name",
+  "triggers",
+  "graph",
+  "settings",
+  "stickyNotes",
+  "senderDefault",
+  "sampleWebhookPayload",
+  "pinWebhookSample",
+  "object",
+  "customObjectType",
+  "workflowType",
+  // W6 item 11: build-time folder placement (orchestrate.mjs + folders.mjs)
+  "folderPath",
+  "createFolderIfMissing",
+  // W6 item 2: a spec lifted from a stored workflow (lift.mjs) — pins, residual, frozen nodes (stored.mjs)
+  "stored"
+]);
+function checkTopKeys(ir) {
+  const bad = Object.keys(ir).filter((k) => !KNOWN_TOP_KEYS.has(k));
+  if (!bad.length) return;
+  const folderHint = bad.includes("parentId") ? ' `parentId` is not a build input \u2014 name the folder instead: folderPath: ["Outer", "Inner"] (and createFolderIfMissing: true to create missing levels); or file an existing workflow with move_workflows.' : "";
+  throw new IRError(
+    "TOP_KEY",
+    `unknown top-level IR key(s) [${bad.join(", ")}] \u2014 the pipeline never reads these, so they would be silently discarded and the build would report success anyway.${folderHint} Known top-level keys: ${[...KNOWN_TOP_KEYS].join(", ")}.`
+  );
+}
+function checkNodeKeys(n) {
+  const bad = Object.keys(n).filter((k) => !KNOWN_NODE_KEYS.has(k));
+  if (bad.length)
+    throw new IRError(
+      "NODE_KEY",
+      `unknown node key(s) [${bad.join(", ")}] on '${n.ref}' \u2014 the compiler never reads these, so they would be silently discarded. Known node keys: ${[...KNOWN_NODE_KEYS].join(", ")}.`
+    );
+  for (const [scope, owners] of Object.entries(SCOPE_OWNERS)) {
+    if (n[scope] === void 0) continue;
+    const owns = owners.includes(n.type) || owners.includes(n.kind);
+    if (!owns)
+      throw new IRError(
+        "NODE_KEY",
+        `node '${n.ref}' has scope '${scope}' but its type/kind ('${n.type ?? n.kind}') has no container handler that reads it \u2014 the entire '${scope}' subtree would be silently discarded. '${scope}' belongs on: ${owners.join(", ")}.`
+      );
+  }
+}
+var OPP_STAGE_TYPE = "opportunities";
+var OPP_STAGE_SUBTYPE = "pipelineStageId";
+var OPP_STAGE_TYPE_ALIASES = /* @__PURE__ */ new Set([
+  "opportunity",
+  "opportunities",
+  "opportunity_stage",
+  "opportunities_stage",
+  "opportunityStage"
+]);
+var OPP_STAGE_SUBTYPE_ALIASES = /* @__PURE__ */ new Set([
+  "pipelinestageid",
+  "pipeline_stage_id",
+  "pipeline_stage",
+  "pipelinestage",
+  "stage"
+]);
+var isOppStageSubType = (v) => typeof v === "string" && OPP_STAGE_SUBTYPE_ALIASES.has(v.toLowerCase());
+function isOppStageCondition(c) {
+  if (!c || !OPP_STAGE_TYPE_ALIASES.has(c.conditionType)) return false;
+  return c.stage !== void 0 || isOppStageSubType(c.conditionSubType) || isOppStageSubType(c.field);
+}
+function canonicalizeOppStageCondition(c) {
+  if (!isOppStageCondition(c)) return c;
+  const { field: field2, ...rest } = c;
+  return { ...rest, conditionType: OPP_STAGE_TYPE, conditionSubType: OPP_STAGE_SUBTYPE };
+}
+function lintConditionShape(c) {
+  if (c.conditionType === "opportunity") {
+    throw new IRError(
+      "COND_SHAPE",
+      `if_else condition has conditionType:"opportunity" (singular) \u2014 GHL requires "${OPP_STAGE_TYPE}". This shape publishes clean but the branch never evaluates and the builder shows a blank "Select". Author it as { conditionType:"${OPP_STAGE_TYPE}", stage:"<name or id>" }.`
+    );
+  }
+  if (isOppStageSubType(c.conditionSubType) && c.conditionSubType !== OPP_STAGE_SUBTYPE) {
+    throw new IRError(
+      "COND_SHAPE",
+      `if_else condition has conditionSubType:"${c.conditionSubType}" \u2014 GHL requires "${OPP_STAGE_SUBTYPE}" (camelCase) on conditionType:"${OPP_STAGE_TYPE}". This shape publishes clean but the branch never evaluates. Author it as { conditionType:"${OPP_STAGE_TYPE}", stage:"<name or id>" }.`
+    );
+  }
+  if (typeof c.conditionType !== "string" || c.conditionType === "") {
+    const leaked = ["field", "operator", "value"].filter((k) => k in c);
+    if (leaked.length)
+      throw new IRError(
+        "COND_SHAPE",
+        `if_else condition carries trigger-filter keys [${leaked.join(", ")}] and no conditionType. That is the TRIGGER filter vocabulary \u2014 on an if_else it compiles to a dead branch (every contact falls to else). Author a tag gate as { conditionType: 'contact_detail', tag: '<tag>' }, a stage gate as { conditionType: '${OPP_STAGE_TYPE}', stage: '<name or id>' }.`
+      );
+    throw new IRError(
+      "COND_SHAPE",
+      `if_else condition has no conditionType \u2014 a condition must identify what it tests. Author it as { conditionType: 'contact_detail', tag: '<tag>' } or another documented intent shape.`
+    );
+  }
+  return c;
+}
+function collectRefs(ir) {
+  const refs = [];
+  for (const t of ir.triggers ?? []) if (t.ref !== void 0) refs.push(t.ref);
+  const walk5 = (nodes) => {
+    for (const n of nodes ?? []) {
+      if (n.ref !== void 0) refs.push(n.ref);
+      for (const b of n.branches ?? []) {
+        if (b.ref !== void 0) refs.push(b.ref);
+        walk5(b.then);
+      }
+      for (const p2 of n.paths ?? []) {
+        if (p2.ref !== void 0) refs.push(p2.ref);
+        walk5(p2.then);
+      }
+      for (const k of SCOPE_KEYS) walk5(n[k]);
+    }
+  };
+  walk5(ir.graph);
+  return refs;
+}
+function walkNodes(nodes, visit) {
+  for (let i = 0; i < (nodes ?? []).length; i++) {
+    const n = nodes[i];
+    visit(n, i, nodes);
+    for (const b of n.branches ?? []) walkNodes(b.then, visit);
+    for (const p2 of n.paths ?? []) walkNodes(p2.then, visit);
+    for (const k of SCOPE_KEYS) walkNodes(n[k], visit);
+  }
+}
+function mapNodes(nodes, to) {
+  if (!Array.isArray(nodes)) return nodes;
+  const list6 = (rows2) => Array.isArray(rows2) ? rows2.map((r) => {
+    const then = r && typeof r === "object" ? mapNodes(r.then, to) : void 0;
+    return then === void 0 || then === r.then ? r : { ...r, then };
+  }) : rows2;
+  const same8 = (x, y) => x === y || Array.isArray(x) && Array.isArray(y) && x.length === y.length && x.every((v, i) => v === y[i]);
+  const out = nodes.map((node) => {
+    if (!node || typeof node !== "object") return node;
+    const n = to(node);
+    const patch = {};
+    for (const [k, v] of [["branches", list6(n.branches)], ["paths", list6(n.paths)], ...SCOPE_KEYS.map((s) => [s, mapNodes(n[s], to)])]) if (v !== void 0 && !same8(v, n[k])) patch[k] = v;
+    return Object.keys(patch).length ? { ...n, ...patch } : n;
+  });
+  return same8(out, nodes) ? nodes : out;
+}
+var KNOWN_TRIGGER_KEYS = /* @__PURE__ */ new Set([
+  "ref",
+  "type",
+  "name",
+  "filters",
+  "active",
+  "marketplace",
+  "masterType",
+  "target",
+  "targetActionId",
+  "convTriggerBotId",
+  "integrationAccountId"
+]);
+var TYPE_TRIGGER_KEYS = { custom_date_reminder: /* @__PURE__ */ new Set(["config"]) };
+function checkTriggerKeys(triggers) {
+  for (const t of triggers ?? []) {
+    if (!t || typeof t !== "object") throw new IRError("TRIGGER_KEY", "each trigger must be an object");
+    const bad = Object.keys(t).filter((k) => !KNOWN_TRIGGER_KEYS.has(k) && !TYPE_TRIGGER_KEYS[t.type]?.has(k));
+    if (!bad.length) continue;
+    const hint = bad.includes("conditions") ? " Filter rows are authored as `filters`; `conditions` is how GHL STORES them. Nothing here reads `conditions`, so the trigger would be posted with NO filters and fire on everything." : "";
+    throw new IRError(
+      "TRIGGER_KEY",
+      `trigger '${t.name ?? t.ref ?? t.type ?? "?"}' has unknown key(s) [${bad.join(", ")}] \u2014 the pipeline never reads these, so they would be silently discarded and the build would report success anyway.${hint} Known trigger keys: ${[...KNOWN_TRIGGER_KEYS].join(", ")}.`
+    );
+  }
+}
+function parseIR(ir, { externalRefs } = {}) {
+  if (!ir || typeof ir !== "object" || !Array.isArray(ir.triggers) || !Array.isArray(ir.graph)) {
+    const alias = ir && typeof ir === "object" && !Array.isArray(ir.graph) && Array.isArray(ir.steps) ? " The step list was passed as `steps`; this IR spells it `graph`." : "";
+    throw new IRError("SCHEMA", `IR must have triggers[] and graph[].${alias}`);
+  }
+  checkTopKeys(ir);
+  checkTriggerKeys(ir.triggers);
+  const refs = collectRefs(ir);
+  const seen = /* @__PURE__ */ new Set();
+  for (const r of refs) {
+    if (seen.has(r)) throw new IRError("DUP_REF", `duplicate ref: ${r}`);
+    seen.add(r);
+  }
+  walkNodes(ir.graph, (n) => {
+    if (CONTAINER_KINDS.has(n.kind) && (n.type === void 0 || n.type === n.kind)) {
+      n.type = n.kind;
+      n.kind = "action";
+    }
+    if ((n.kind === void 0 || n.kind === "action") && KIND_BY_TYPE[n.type] && (n.type !== "goto" || n.target !== void 0)) {
+      n.kind = KIND_BY_TYPE[n.type];
+    }
+    if (n.kind !== "raw" && WIRE_TYPE_ALIASES[n.type]) n.type = WIRE_TYPE_ALIASES[n.type];
+    if (n.kind !== "raw" && NOT_AUTHORED[n.type]) throw new IRError(NOT_AUTHORED[n.type].code, NOT_AUTHORED[n.type].message(n));
+    if (n.kind !== void 0 && !NODE_KINDS.has(n.kind)) {
+      const fromCatalogue = n.kind === "step" || n.kind === "trigger";
+      throw new IRError(
+        "KIND_UNKNOWN",
+        `node '${n.ref ?? n.name ?? n.type}' has kind:'${n.kind}', which no handler claims. ` + (fromCatalogue ? `'${n.kind}' is the CATALOGUE's taxonomy field \u2014 describe_step_type and search_step_types report "kind":"${n.kind}" to say this is a step rather than a trigger, and that is a different vocabulary from the one an authored node uses. Do not copy it onto the step. ` : "") + `Author kind as one of: ${[...NODE_KINDS].join(", ")} \u2014 or omit it entirely, which is usually right: the engine infers it from 'type' (if_else, workflow_split, ai_decision, ai_intent, goto), and everything else defaults to 'action'. This used to be accepted and compile to an EMPTY step (attributes {}, no nodeType) that wrote clean, verified clean and did nothing.`
+      );
+    }
+  });
+  walkNodes(ir.graph, (n) => checkNodeKeys(n));
+  walkNodes(ir.graph, (n, idx, siblings) => {
+    if (n.kind === "goto") {
+      if (!seen.has(n.target)) {
+        const ext = externalRefs;
+        if (ext?.byName?.has(n.target) && ext.byName.get(n.target) === null)
+          throw new IRError(
+            "REF_AMBIGUOUS",
+            `goto '${n.ref}' targets '${n.target}', which names more than one live step \u2014 pass the step id instead`
+          );
+        if (!(ext?.ids?.has(n.target) || ext?.byName?.get(n.target)))
+          throw new IRError("GOTO_UNRESOLVED", `goto target not found: ${n.target}`);
+      }
+      if (idx !== siblings.length - 1) throw new IRError("GOTO_NOT_TERMINAL", `goto '${n.ref}' must be last in its branch`);
+    }
+    if (n.kind === "if_else") {
+      if ((n.branches ?? []).length < 2) throw new IRError("IFELSE_ARITY", `if_else '${n.ref}' needs >=2 branches`);
+      const elses = n.branches.filter((b) => b.else === true);
+      if (elses.length > 1) throw new IRError("IFELSE_ELSE", `if_else '${n.ref}' has >1 else branch`);
+      for (const b of n.branches) {
+        const badKeys = Object.keys(b ?? {}).filter((k) => !IF_ELSE_BRANCH_KEYS.has(k));
+        if (badKeys.length) throw new IRError("BRANCH_KEY", `branch '${b.ref ?? b.name ?? "?"}' has unknown key(s) [${badKeys.join(", ")}] \u2014 known: ${[...IF_ELSE_BRANCH_KEYS].join(", ")} (the AND/OR operator is \`op\`)`);
+        if (b.op !== void 0 && b.op !== "and" && b.op !== "or") throw new IRError("BRANCH_OP", `branch '${b.ref ?? b.name ?? "?"}' op must be 'and' or 'or', got ${JSON.stringify(b.op)}`);
+        const hasCond = Array.isArray(b.conditions) && b.conditions.length > 0;
+        if (b.else === true && hasCond) throw new IRError("BRANCH_SHAPE", `branch '${b.ref}' has both else and conditions`);
+        if (b.else !== true && !hasCond) throw new IRError("BRANCH_SHAPE", `branch '${b.ref}' has neither else nor conditions`);
+      }
+    }
+    if (n.kind === "split") {
+      if ((n.paths ?? []).length < 2) throw new IRError("SPLIT_ARITY", `split '${n.ref}' needs >=2 paths`);
+      if (n.mode === "weighted" && n.paths.some((p2) => typeof p2.weight !== "number"))
+        throw new IRError("SPLIT_WEIGHT", `split '${n.ref}' weighted requires weight per path`);
+    }
+    if (n.kind === "ai_intent") {
+      const input = n.inputText ?? n.attributes?.inputText;
+      if (typeof input !== "string" || !input.trim())
+        throw new IRError("AI_INTENT_INPUT", `ai_intent '${n.ref}' needs a non-empty inputText (the text whose sentiment routes the contact)`);
+      const seenB = /* @__PURE__ */ new Set();
+      for (const b of n.branches ?? []) {
+        const key = String(b?.name ?? "").trim().toLowerCase();
+        if (!AI_INTENT_BRANCHES.includes(key))
+          throw new IRError("AI_INTENT_BRANCH", `ai_intent '${n.ref}' has a branch named ${JSON.stringify(b?.name ?? null)} \u2014 GHL's intent detection has exactly three fixed branches: positive, negative, none`);
+        if (seenB.has(key)) throw new IRError("AI_INTENT_BRANCH", `ai_intent '${n.ref}' names the '${key}' branch twice`);
+        seenB.add(key);
+        const badKeys = Object.keys(b).filter((k) => !["ref", "name", "then"].includes(k));
+        if (badKeys.length) throw new IRError("BRANCH_KEY", `ai_intent '${n.ref}' branch '${key}' has unknown key(s) [${badKeys.join(", ")}] \u2014 known: ref, name, then`);
+      }
+    }
+    if (n.kind === "ai_decision") {
+      if ((n.branches ?? []).length < 1) throw new IRError("AI_DECISION_ARITY", `ai_decision '${n.ref}' needs >=1 branch`);
+      for (const b of n.branches) if (!b.name) throw new IRError("AI_DECISION_BRANCH", `ai_decision '${n.ref}' branch missing name`);
+    }
+    if (n.type === "conversationai_ai_splitter") {
+      for (const b of n.branches ?? []) if (!b.name) throw new IRError("AI_SPLITTER_BRANCH", `conversationai_ai_splitter '${n.ref}' branch missing name`);
+    }
+  });
+  const triggers = ir.triggers.map((t) => ({ active: true, ...t }));
+  return { ...ir, triggers };
+}
+var REQUIRES_OPPORTUNITY = /* @__PURE__ */ new Set(["update_opportunity", "internal_update_opportunity"]);
+var CREATES_OPPORTUNITY = /* @__PURE__ */ new Set(["create_opportunity_strict", "internal_create_opportunity"]);
+function checkOpportunityAssociation(norm3, oppTriggerTypes, accepted = /* @__PURE__ */ new Set(), ctx = null) {
+  const rootAssoc = norm3.triggers.length > 0 && norm3.triggers.every((t) => oppTriggerTypes.has(t.type));
+  const walk5 = (nodes, assoc) => {
+    for (const n of nodes ?? []) {
+      if (REQUIRES_OPPORTUNITY.has(n.type) && !assoc && n.assocGuaranteed !== true && accepted.has(n.ref))
+        ctx?.warn?.(`OPP_UNASSOCIATED_STORED: update_opportunity '${n.ref}' has no associated opportunity on its path; the stored workflow already holds it this way.`);
+      else if (REQUIRES_OPPORTUNITY.has(n.type) && !assoc && n.assocGuaranteed !== true)
+        throw Object.assign(new IRError(
+          "OPP_UNASSOCIATED",
+          `update_opportunity '${n.ref}' has no associated opportunity on its path \u2014 add a find_opportunity (put this step in its Found branch, and a create_opportunity in Not Found), add a create_opportunity_strict before it (a native create_opportunity does NOT bind its card \u2014 the update is skipped at run time), use an opportunity trigger on ALL triggers, or set assocGuaranteed:true if you know association is established in a way the checker can't see.`
+        ), { ref: n.ref });
+      if (CREATES_OPPORTUNITY.has(n.type)) assoc = true;
+      for (const b of n.branches ?? []) walk5(b.then, b.assocGuaranteed === true || assoc);
+      for (const p2 of n.paths ?? []) walk5(p2.then, p2.assocGuaranteed === true || assoc);
+      walk5(n.onEvent, assoc);
+      walk5(n.onTimeout, assoc);
+      walk5(n.default, assoc);
+      walk5(n.onFound, n.type === "find_opportunity" ? true : assoc);
+      walk5(n.onNotFound, assoc);
+      walk5(n.onBooked, assoc);
+      walk5(n.onNotBooked, assoc);
+    }
+  };
+  walk5(norm3.graph, rootAssoc);
+}
+
+// ../skills/create-ghl-workflow/engine/folders.mjs
+var FOLDER_PAGE = 100;
+var MAX_FOLDER_PAGES = 100;
+async function readAllFolders(call2, loc2) {
+  const out = [];
+  for (let page = 0; page < MAX_FOLDER_PAGES; page++) {
+    const q5 = new URLSearchParams({ type: "directory", limit: String(FOLDER_PAGE), offset: String(page * FOLDER_PAGE), sortBy: "name", sortOrder: "asc" });
+    const r = await call2("GET", `/workflow/${loc2}/list?${q5}`);
+    if (!r?.ok) return { folders: null, error: `the folder list answered HTTP ${r?.status ?? "?"} on page ${page + 1}` };
+    const rows2 = Array.isArray(r.json?.rows) ? r.json.rows : [];
+    out.push(...rows2.filter((x) => (x?.type ?? "directory") === "directory"));
+    if (rows2.length < FOLDER_PAGE) return { folders: out, error: null };
+  }
+  return { folders: null, error: `the folder list did not end within ${MAX_FOLDER_PAGES} pages` };
+}
+function checkFolderPath(path, createIfMissing) {
+  if (!Array.isArray(path) || path.length < 1 || path.length > 10 || path.some((s) => typeof s !== "string" || !s.trim())) {
+    throw new IRError("FOLDER_PATH", 'folderPath must be a list of 1\u201310 non-empty folder names, outermost first (e.g. ["Clients", "Acme"]).');
+  }
+  if (createIfMissing !== void 0 && typeof createIfMissing !== "boolean") throw new IRError("FOLDER_PATH", "createFolderIfMissing must be true or false.");
+}
+function resolveFolderPath(folders2, path) {
+  const ids3 = [];
+  let parent = null;
+  for (let i = 0; i < path.length; i++) {
+    const hits = folders2.filter((f) => f.name === path[i] && (f.parentId ?? null) === parent);
+    if (hits.length > 1) {
+      throw new IRError("FOLDER_AMBIGUOUS", `FOLDER_AMBIGUOUS: ${hits.length} folders are named '${path[i]}' under ${parent ? `folder ${parent}` : "the root"} (${hits.map((h) => h._id ?? h.id).join(", ")}) \u2014 rename one, or file the workflow with move_workflows by id.`);
+    }
+    if (!hits.length) return { ids: ids3, missing: path.slice(i) };
+    parent = hits[0]._id ?? hits[0].id;
+    ids3.push(parent);
+  }
+  return { ids: ids3, missing: [] };
+}
+
+// ../skills/create-ghl-workflow/engine/terminals.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+function stripNullNext(templates) {
+  if (!Array.isArray(templates)) return templates;
+  let changed2 = false;
+  const out = templates.map((t) => {
+    if (!t || typeof t !== "object") return t;
+    if (!("next" in t) || t.next !== null) return t;
+    changed2 = true;
+    const { next, ...rest } = t;
+    return rest;
+  });
+  return changed2 ? out : templates;
+}
+function fillInputTriggerParams(templates) {
+  if (!Array.isArray(templates)) return templates;
+  let changed2 = false;
+  const out = templates.map((t) => {
+    if (!t || typeof t !== "object" || t.type !== "add_to_workflow") return t;
+    const attrs = t.attributes;
+    if (!attrs || typeof attrs !== "object" || "input_trigger_params" in attrs) return t;
+    changed2 = true;
+    return { ...t, attributes: { ...attrs, input_trigger_params: false } };
+  });
+  return changed2 ? out : templates;
+}
+
+// core/edit-verify.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+function expectedSubsetMismatches(expected, actual, path = "") {
+  if (Array.isArray(expected)) {
+    if (!Array.isArray(actual)) return [{ path, expected, actual }];
+    return expected.flatMap((value, index) => index < actual.length ? expectedSubsetMismatches(value, actual[index], `${path}[${index}]`) : [{ path: `${path}[${index}]`, expected: value, actual: void 0 }]);
+  }
+  if (expected && typeof expected === "object") {
+    if (!actual || typeof actual !== "object" || Array.isArray(actual)) {
+      return [{ path, expected, actual }];
+    }
+    return Object.entries(expected).flatMap(([key, value]) => {
+      const childPath = path ? `${path}.${key}` : key;
+      if (!Object.hasOwn(actual, key)) return [{ path: childPath, expected: value, actual: void 0 }];
+      return expectedSubsetMismatches(value, actual[key], childPath);
+    });
+  }
+  return Object.is(expected, actual) ? [] : [{ path, expected, actual }];
+}
+function verifyEditRoundTrip(expectedTemplates, beforeTemplates, gotTemplates, earlier) {
+  const expectedById = new Map(expectedTemplates.map((step) => [step.id, step]));
+  const gotById = new Map(gotTemplates.map((step) => [step.id, step]));
+  const expectedIds = new Set(expectedById.keys());
+  const beforeIds = new Set(beforeTemplates.map((step) => step.id));
+  const missingExpectedIds = [...expectedIds].filter((id) => !gotById.has(id));
+  const removedStillPresent = [...beforeIds].filter((id) => !expectedIds.has(id) && gotById.has(id));
+  const duplicateIds = gotTemplates.map((step) => step.id).filter((id, index, ids3) => ids3.indexOf(id) !== index);
+  const mismatchedGraphIds = [];
+  const droppedAttributes = [];
+  const valueMismatches = [];
+  const removedStillHeld = [];
+  for (const [id, expected] of expectedById) {
+    const got = gotById.get(id);
+    if (!got) continue;
+    const graphKeys = ["next", "parentKey", "parent", "order"];
+    if (graphKeys.some((key) => JSON.stringify(got[key]) !== JSON.stringify(expected[key]))) {
+      mismatchedGraphIds.push(id);
+    }
+    const dropped = Object.keys(expected.attributes ?? {}).filter((key) => !(key in (got.attributes ?? {})));
+    if (dropped.length) droppedAttributes.push({ id, dropped });
+    for (const mismatch of expectedSubsetMismatches(expected, got)) {
+      valueMismatches.push({ id, ...mismatch });
+    }
+    for (const path of leftBehind(expected, earlier.get(id), got)) removedStillHeld.push({ id, path });
+  }
+  const stepCountMatch = gotTemplates.length === expectedTemplates.length;
+  const roundTrip = stepCountMatch && missingExpectedIds.length === 0 && removedStillPresent.length === 0 && duplicateIds.length === 0 && mismatchedGraphIds.length === 0 && droppedAttributes.length === 0 && valueMismatches.length === 0 && removedStillHeld.length === 0;
+  return {
+    roundTrip,
+    stepCountMatch,
+    missingExpectedIds,
+    removedStillPresent,
+    duplicateIds: [...new Set(duplicateIds)],
+    mismatchedGraphIds,
+    droppedAttributes,
+    valueMismatches,
+    ...removedStillHeld.length ? { removedStillHeld } : {}
+  };
+}
+var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function throughMap(value, idMap, key = "") {
+  if (typeof value === "string") {
+    if (key === "name" || key === "type") return value;
+    if (idMap.has(value)) return idMap.get(value);
+    let text2 = value;
+    for (const [from, to] of idMap) if (UUID_RE.test(from) && text2.includes(from)) text2 = text2.split(from).join(to);
+    return text2;
+  }
+  if (Array.isArray(value)) return value.map((item) => throughMap(item, idMap));
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [idMap.get(k) ?? k, throughMap(v, idMap, k)]));
+  return value;
+}
+var groupBy = (items, keyOf) => {
+  const groups = /* @__PURE__ */ new Map();
+  for (const item of items) {
+    const key = keyOf(item);
+    groups.set(key, [...groups.get(key) ?? [], item]);
+  }
+  return groups;
+};
+function matchByPlace(expected, before, got) {
+  const gotIds = new Set(got.map((s) => s.id));
+  const sentIds = new Set(expected.map((s) => s.id));
+  const beforeIds = new Set(before.map((s) => s.id));
+  const idMap = /* @__PURE__ */ new Map();
+  const twins = [];
+  let open2 = expected.filter((s) => !gotIds.has(s.id));
+  let strays = got.filter((s) => !sentIds.has(s.id) && !beforeIds.has(s.id));
+  const openIds = new Set(open2.map((s) => s.id));
+  const settled = (id) => !openIds.has(id) || idMap.has(id);
+  const placeOf3 = (s, map2) => JSON.stringify([s.type, s.name, ...[s.parentKey, s.parent].map((id) => map2.get(id) ?? id ?? null)]);
+  for (const withOrder of [true, false]) {
+    const keyOf = (s, map2) => placeOf3(s, map2) + (withOrder ? `#${s.order ?? ""}` : "");
+    for (let moved = true; moved; ) {
+      moved = false;
+      const ready = open2.filter((s) => settled(s.parentKey) && settled(s.parent));
+      for (const [key, sent] of groupBy(ready, (s) => keyOf(s, idMap))) {
+        const stored = strays.filter((s) => keyOf(s, /* @__PURE__ */ new Map()) === key);
+        if (sent.length !== 1 || stored.length !== 1) continue;
+        idMap.set(sent[0].id, stored[0].id);
+        strays = strays.filter((s) => s !== stored[0]);
+        moved = true;
+      }
+      open2 = open2.filter((s) => !idMap.has(s.id));
+    }
+  }
+  for (const [key, sent] of groupBy(open2.filter((s) => settled(s.parentKey) && settled(s.parent)), (s) => placeOf3(s, idMap))) {
+    const stored = strays.filter((s) => placeOf3(s, /* @__PURE__ */ new Map()) === key);
+    if (stored.length && (sent.length > 1 || stored.length > 1)) twins.push({ step: sent[0].name, type: sent[0].type, count: Math.max(sent.length, stored.length) });
+  }
+  return { idMap, twins };
+}
+function verifyEdit(expected, before, got) {
+  if (!Array.isArray(expected) || !Array.isArray(got)) return { answer: "unclear", sameById: false, idMap: {}, differences: [{ kind: "unread" }], report: null };
+  const { idMap, twins } = matchByPlace(expected, before ?? [], got);
+  const sent = idMap.size ? expected.map((step) => throughMap(step, idMap)) : expected;
+  const earlier = new Map((before ?? []).map((step) => [idMap.get(step.id) ?? step.id, idMap.size ? throughMap(step, idMap) : step]));
+  const report = { ...verifyEditRoundTrip(sent, before ?? [], got, earlier), reminted: [...idMap].map(([from, to]) => ({ from, to })) };
+  const sameById = !idMap.size && !report.missingExpectedIds.length;
+  const result = (answer, differences2) => ({ answer, sameById, idMap: Object.fromEntries(idMap), differences: differences2, report });
+  if (report.roundTrip) return result("saved", []);
+  if (twins.length) return result("unclear", twins.map((t) => ({ kind: "ambiguous", ...t })));
+  const sentById = new Map(sent.map((s) => [s.id, s]));
+  const gotById = new Map(got.map((s) => [s.id, s]));
+  const beforeIds = new Set((before ?? []).map((s) => s.id));
+  const nameOf7 = (id) => typeof id === "string" ? (gotById.get(id) ?? sentById.get(id))?.name ?? null : null;
+  const differences = [
+    ...report.missingExpectedIds.map((id) => ({ kind: "missing", step: sentById.get(id).name ?? id })),
+    ...got.filter((s) => !sentById.has(s.id)).map((s) => ({ kind: beforeIds.has(s.id) ? "still-there" : "extra", step: s.name ?? s.id })),
+    ...report.duplicateIds.map((id) => ({ kind: "double", step: nameOf7(id) ?? id }))
+  ];
+  const seen = /* @__PURE__ */ new Set();
+  const add = (id, path, want, have) => {
+    if (seen.has(`${id} ${path}`)) return;
+    seen.add(`${id} ${path}`);
+    const names = { want: nameOf7(want), have: nameOf7(have) };
+    differences.push({ kind: "changed", step: nameOf7(id) ?? id, path, ...names.want || names.have ? { pointsTo: names.have, expected: names.want } : {} });
+  };
+  for (const m of report.valueMismatches) add(m.id, m.path, m.expected, m.actual);
+  for (const { id, path } of report.removedStillHeld ?? []) {
+    if (["next", "parentKey", "parent", "order"].includes(path)) continue;
+    differences.push({ kind: "still-held", step: nameOf7(id) ?? id, path });
+  }
+  for (const id of report.mismatchedGraphIds) {
+    for (const key of ["next", "parentKey", "parent", "order"]) {
+      const [want, have] = [sentById.get(id)[key], gotById.get(id)[key]];
+      if (!sameValue(want, have) && !report.valueMismatches.some((m) => m.id === id && m.path.startsWith(key))) add(id, key, want, have);
+    }
+  }
+  return result("not-saved", differences);
+}
+function describeDifferences(differences, limit = 5) {
+  const one = (d) => ({
+    ambiguous: () => `${d.count} steps "${d.step}" (${d.type}) stand in one place and cannot be told apart`,
+    unread: () => "the steps could not be read",
+    missing: () => `the step "${d.step}" is missing`,
+    "still-held": () => `"${d.step}": ${d.path} still holds what the edit takes away`,
+    "still-there": () => `the step "${d.step}" is still there`,
+    extra: () => `the step "${d.step}" was not sent`,
+    double: () => `the step "${d.step}" is stored twice`,
+    changed: () => `"${d.step}": ${d.path} ${"pointsTo" in d ? `points to ${d.pointsTo ? `"${d.pointsTo}"` : "no step"}, not to ${d.expected ? `"${d.expected}"` : "no step"}` : "is not as sent"}`
+  })[d.kind]();
+  const more = differences.length - limit;
+  return differences.length ? `${differences.slice(0, limit).map(one).join("; ")}${more > 0 ? `; and ${more} more (data.verify)` : ""}.` : "";
+}
+
+// core/funnel-create.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var BLOG_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+var KINDS = Object.freeze(["funnel", "website", "store", "webinar", "blog"]);
+var FOLDER_KINDS = Object.freeze(["funnel", "website"]);
+var BLANK_TEMPLATES = Object.freeze({ store: "6841a9953740196dc6e4031a", webinar: "684001d9bd9f6a3e0b118e89", webinarOnDemand: "683fff83bd9f6ac22b118e81" });
+var DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+var INSTANT = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)$/;
+function wallParts(ms, timeZone) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(ms)).filter((p2) => p2.type !== "literal").map((p2) => [p2.type, p2.value]));
+  return { day: `${parts.year}-${parts.month}-${parts.day}`, hhmm: `${parts.hour}:${parts.minute}` };
+}
+function zonedToUtc(day, hhmm, timeZone) {
+  const [y, mo, d] = day.split("-").map(Number);
+  const [h, mi] = hhmm.split(":").map(Number);
+  const asUtc = Date.UTC(y, mo - 1, d, h, mi);
+  const offsetAt = (ms2) => {
+    const w = wallParts(ms2, timeZone);
+    const [wy, wmo, wd] = w.day.split("-").map(Number);
+    const [wh, wmi] = w.hhmm.split(":").map(Number);
+    return Date.UTC(wy, wmo - 1, wd, wh, wmi) - ms2;
+  };
+  let ms = asUtc - offsetAt(asUtc);
+  ms = asUtc - offsetAt(ms);
+  const back = wallParts(ms, timeZone);
+  return back.day === day && back.hhmm === hhmm ? ms : null;
+}
+function webinarStartUtc({ timezone, date: date5, startTime }) {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: timezone });
+  } catch {
+    return { refuse: `webinar.timezone ${JSON.stringify(timezone)} is not an IANA timezone (e.g. America/New_York)` };
+  }
+  let day;
+  if (DAY.test(date5)) day = date5;
+  else if (INSTANT.test(date5)) {
+    const ms2 = Date.parse(date5);
+    if (Number.isNaN(ms2)) return { refuse: `webinar.date ${JSON.stringify(date5)} is not a valid date-time` };
+    const wall = wallParts(ms2, timezone);
+    if (wall.hhmm !== startTime) {
+      return { refuse: `webinar.date ${date5} is ${wall.day} ${wall.hhmm} in ${timezone}, not the startTime ${startTime}: its offset disagrees with the webinar timezone. Pass the calendar day alone (e.g. "${date5.slice(0, 10)}") and the tool converts ${startTime} ${timezone} to UTC.` };
+    }
+    day = wall.day;
+  } else return { refuse: 'webinar.date is the calendar day of the session, "YYYY-MM-DD" (an ISO date-time is accepted only when its offset agrees with webinar.timezone)' };
+  const ms = zonedToUtc(day, startTime, timezone);
+  if (ms === null) return { refuse: `${day} ${startTime} does not exist in ${timezone} (a daylight-saving gap); pick another start time` };
+  return { utc: new Date(ms).toISOString().replace(".000Z", "Z"), day };
+}
+var STORE_DANGLING_FORM_NOTE = `The blank store's "Contact Us" page embeds a form that lives in GHL's template account, not on this location: it renders no working form until you bind one of yours (build_funnel_page edit mode, set the form element's formId). audit_site reports it as a dangling reference.`;
+var HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+function planCreateFunnel({ kind, name, locationId, companyId, description, webinar, formName, video, now, folderId, blog }) {
+  if (!KINDS.includes(kind)) return { refuse: `kind must be one of ${KINDS.join(", ")}` };
+  if (typeof name !== "string" || !name.trim()) return { refuse: "name is required" };
+  if (blog !== void 0 && kind !== "blog") return { refuse: "blog {urlSlug, domain} belongs to kind blog only" };
+  if (folderId !== void 0 && !FOLDER_KINDS.includes(kind)) return { refuse: `folderId files a ${FOLDER_KINDS.join(" or ")} in a folder; for a ${kind} the folder scoping of its list was not measured, so it is not offered \u2014 create it and move it on the Sites screen` };
+  if (folderId !== void 0 && (typeof folderId !== "string" || !folderId.trim())) return { refuse: "folderId is a folder id (find_ghl_site list:true folders:true)" };
+  const n = name.trim();
+  switch (kind) {
+    case "funnel":
+    case "website":
+      return { method: "POST", path: "/funnels/funnel/create", body: { locationId, name: n, type: kind, ...folderId ? { parentId: folderId } : {} } };
+    case "blog": {
+      if (blog?.urlSlug !== void 0 && !BLOG_SLUG.test(String(blog.urlSlug))) return { refuse: "blog.urlSlug is lower-case letters, digits and single dashes (e.g. my-blog)" };
+      if (blog?.urlSlug === void 0 !== (blog?.domainId === void 0) && blog) return { refuse: "blog.domain and blog.urlSlug go together: the blog is served at <domain>/<slug>" };
+      return { method: "POST", path: "/blogs/site", body: { locationId, title: n, ...blog?.urlSlug ? { urlSlug: blog.urlSlug, domain: blog.domainId } : {}, description: description ?? "" } };
+    }
+    case "store":
+      return { method: "POST", path: "/templates/template/load", body: { templateId: BLANK_TEMPLATES.store, locationId, product: "stores", extras: { name: n } } };
+    case "webinar":
+      return planWebinar({ name: n, locationId, companyId, webinar: webinar ?? {}, formName, video, now });
+    default:
+      return { refuse: `unknown kind ${kind}` };
+  }
+}
+var RECURRENCE = Object.freeze(["DAILY", "WEEKLY", "MONTHLY"]);
+var WEEKDAYS = Object.freeze(["SU", "MO", "TU", "WE", "TH", "FR", "SA"]);
+var MAX_OCCURRENCES = 50;
+var isHttpUrl = (u) => {
+  try {
+    return /^https?:$/.test(new URL(u).protocol);
+  } catch {
+    return false;
+  }
+};
+function planRecurrence(rec, { timezone, day, startTime }) {
+  if (!rec || typeof rec !== "object" || Array.isArray(rec)) return { refuse: "webinar.recurring is {frequency: DAILY|WEEKLY|MONTHLY, repeat?, occurrences | endDate, weeklyDays | monthlyDay | monthlyWeek+monthlyWeekDay}" };
+  const f = String(rec.frequency ?? "").toUpperCase();
+  if (f === "NO_FIXED_TIME") return { refuse: 'webinar.recurring NO_FIXED_TIME is not offered: its stored shape was never measured. Create a DAILY / WEEKLY / MONTHLY series, or set "No fixed time" on the Edit webinar screen' };
+  if (!RECURRENCE.includes(f)) return { refuse: `webinar.recurring.frequency must be one of ${RECURRENCE.join(", ")}` };
+  const repeat = f === "DAILY" ? 1 : rec.repeat ?? 1;
+  if (!Number.isInteger(repeat) || repeat < 1 || repeat > 12) return { refuse: "webinar.recurring.repeat is a whole number of weeks / months, 1 to 12 (a daily series always repeats every day)" };
+  if (rec.occurrences !== void 0 && rec.endDate !== void 0) return { refuse: "name the end of the series ONE way: webinar.recurring.occurrences (After) or webinar.recurring.endDate (By), not both" };
+  const out = { frequency: f, repeat };
+  if (rec.endDate !== void 0) {
+    if (!DAY.test(rec.endDate)) return { refuse: 'webinar.recurring.endDate is the last day of the series, "YYYY-MM-DD"' };
+    if (rec.endDate < day) return { refuse: `webinar.recurring.endDate ${rec.endDate} is before the first session (${day})` };
+    const ms = zonedToUtc(rec.endDate, startTime, timezone);
+    if (ms === null) return { refuse: `${rec.endDate} ${startTime} does not exist in ${timezone} (a daylight-saving gap); pick another end day` };
+    out.endDate = new Date(ms).toISOString().replace(".000Z", "Z");
+  } else {
+    const occ = rec.occurrences ?? 7;
+    if (!Number.isInteger(occ) || occ < 1 || occ > MAX_OCCURRENCES) return { refuse: `webinar.recurring.occurrences is a whole number, 1 to ${MAX_OCCURRENCES}` };
+    out.occurrences = occ;
+  }
+  Object.assign(out, { weeklyDays: [], monthlyDays: [], monthlyOccurenceWeeks: [], monthlyOccurenceWeekDays: [] });
+  if (f === "WEEKLY") {
+    const d = rec.weeklyDays;
+    if (!Array.isArray(d) || !d.length || d.some((x) => !WEEKDAYS.includes(x)) || new Set(d).size !== d.length) return { refuse: `webinar.recurring.weeklyDays is one or more of ${WEEKDAYS.join(", ")} (no repeats)` };
+    out.weeklyDays = d;
+  } else if (f === "MONTHLY") {
+    const custom2 = rec.monthlyWeek !== void 0 || rec.monthlyWeekDay !== void 0;
+    if (custom2 && rec.monthlyDay !== void 0) return { refuse: "MONTHLY is a day of the month (monthlyDay) OR a weekday of a week (monthlyWeek + monthlyWeekDay), not both" };
+    if (custom2) {
+      if (!Number.isInteger(rec.monthlyWeek) || rec.monthlyWeek < 1 || rec.monthlyWeek > 4 || !WEEKDAYS.includes(rec.monthlyWeekDay)) return { refuse: `webinar.recurring.monthlyWeek is 1 to 4 (First to Fourth) and monthlyWeekDay one of ${WEEKDAYS.join(", ")} ("Last" was never measured)` };
+      Object.assign(out, { monthlyOccurenceWeeks: [rec.monthlyWeek], monthlyOccurenceWeekDays: [rec.monthlyWeekDay], monthlyOccurenceType: "custom" });
+    } else {
+      const md = rec.monthlyDay ?? 1;
+      if (!Number.isInteger(md) || md < 1 || md > 31) return { refuse: "webinar.recurring.monthlyDay is the day of the month, 1 to 31" };
+      Object.assign(out, { monthlyDays: [md], monthlyOccurenceType: "day" });
+    }
+  } else if (rec.weeklyDays !== void 0 || rec.monthlyDay !== void 0 || rec.monthlyWeek !== void 0) return { refuse: "weeklyDays / monthlyDay / monthlyWeek do not apply to a DAILY series" };
+  return { settings: out };
+}
+function planWebinar({ name, locationId, companyId, webinar: w, formName, video, now = Date.now() }) {
+  const type = w.type ?? "live";
+  if (!["live", "onDemand"].includes(type)) return { refuse: 'webinar.type is "live" or "onDemand"' };
+  if (!w.formId) return { refuse: "a webinar needs webinar.formId \u2014 the New webinar wizard requires a registration form (one of this location's forms)" };
+  if (!companyId) return { refuse: "this credential carries no company id, and the webinar template load sends one" };
+  const timezone = w.timezone ?? (type === "onDemand" ? "America/New_York" : void 0);
+  if (type === "onDemand") {
+    const stray = ["date", "startTime", "endTime", "recurring", "videoUrl"].filter((k) => w[k] !== void 0);
+    if (stray.length) return { refuse: `an on-demand webinar has no schedule or live link: drop webinar.{${stray.join(", ")}} (the recording is webinar.video, a Media Storage file)` };
+    if (!w.video) return { refuse: "an on-demand webinar needs webinar.video \u2014 a video file in this location's Media Storage (its id, or its exact name)" };
+    if (!video?.url) return { refuse: `webinar.video ${JSON.stringify(w.video)} was not resolved to a Media Storage video` };
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone: timezone });
+    } catch {
+      return { refuse: `webinar.timezone ${JSON.stringify(timezone)} is not an IANA timezone (e.g. America/New_York)` };
+    }
+    return {
+      method: "POST",
+      path: "/templates/template/load",
+      body: {
+        companyId,
+        templateId: BLANK_TEMPLATES.webinarOnDemand,
+        locationId,
+        product: "webinars",
+        subProduct: "onDemand",
+        parentId: "",
+        extras: { name, webinarProperties: {
+          timezone,
+          endDate: "",
+          endTime: "",
+          webinarEndTime: "",
+          recurring: false,
+          recurringSettings: {},
+          webinarType: "demand",
+          formId: w.formId,
+          formName: formName ?? "",
+          videoUrl: video.url,
+          videoName: video.name ?? "",
+          videoId: video.id ?? "",
+          templateName: 1
+        } }
+      }
+    };
+  }
+  const missing = ["timezone", "date", "startTime", "endTime", "videoUrl"].filter((k) => !w[k]);
+  if (missing.length) return { refuse: `a live webinar needs webinar.{${missing.join(", ")}} \u2014 the New webinar wizard requires them (videoUrl is the live link)` };
+  if (w.video !== void 0) return { refuse: "webinar.video is the on-demand recording; a live webinar takes its live link as webinar.videoUrl" };
+  if (!HHMM.test(w.startTime) || !HHMM.test(w.endTime)) return { refuse: 'webinar.startTime and webinar.endTime are "HH:mm" (24h)' };
+  if (w.endTime <= w.startTime) return { refuse: `webinar.endTime ${w.endTime} must be after startTime ${w.startTime} on the same day` };
+  if (!isHttpUrl(w.videoUrl)) return { refuse: "webinar.videoUrl is the live webinar link, an http(s) URL" };
+  const start = webinarStartUtc(w);
+  if (start.refuse) return { refuse: start.refuse };
+  if (Date.parse(start.utc) <= now) return { refuse: `the webinar starts ${start.utc}, which is not in the future \u2014 the wizard's date picker does not offer past days` };
+  let recurringSettings = {};
+  let recurring = false;
+  let series = null;
+  if (w.recurring !== void 0) {
+    const r = planRecurrence(w.recurring, { timezone: w.timezone, day: start.day, startTime: w.startTime });
+    if (r.refuse) return { refuse: r.refuse };
+    recurring = true;
+    recurringSettings = r.settings;
+    series = { frequency: r.settings.frequency, occurrences: r.settings.occurrences ?? null, endDate: r.settings.endDate ?? null };
+  }
+  return {
+    method: "POST",
+    path: "/templates/template/load",
+    sessionStart: start.utc,
+    ...series ? { series } : {},
+    body: {
+      companyId,
+      templateId: BLANK_TEMPLATES.webinar,
+      locationId,
+      product: "webinars",
+      subProduct: "live",
+      parentId: "",
+      extras: { name, webinarProperties: {
+        timezone: w.timezone,
+        endDate: start.utc,
+        endTime: w.startTime,
+        webinarEndTime: w.endTime,
+        recurring,
+        recurringSettings,
+        webinarType: "live",
+        formId: w.formId,
+        formName: formName ?? "",
+        videoUrl: w.videoUrl,
+        videoName: "",
+        videoId: "",
+        templateName: 1
+      } }
+    }
+  };
+}
+var STORE_BLANK_STEP_COUNT = 7;
+function templateLoadOutcome(json3) {
+  const status = json3?.data?.status ?? null;
+  return { status, complete: status === "completed", err: json3?.data?.err ?? json3?.err ?? null };
+}
+function createdId(kind, json3) {
+  if (kind === "funnel" || kind === "website") return json3?.id ?? null;
+  if (kind === "store" || kind === "webinar") return json3?.data?.target?.assetId ?? null;
+  return json3?.id ?? json3?._id ?? json3?.data?._id ?? json3?.data?.id ?? null;
+}
+var EXPECT_TYPE = Object.freeze({ funnel: "funnel", website: "website", store: "website", webinar: "webinar", blog: "blog" });
+async function listAllDocuments(gw, locationId, { pageSize = 100, maxPages = 50 } = {}) {
+  const byId = /* @__PURE__ */ new Map();
+  let count3 = null;
+  for (let offset = 0, i = 0; i < maxPages; i++) {
+    const r = await gw.call("GET", `/funnels/funnel/list?locationId=${encodeURIComponent(locationId)}&limit=${pageSize}&offset=${offset}`);
+    if (!r.ok) return { res: r, rows: null };
+    const page = r.json?.funnels ?? r.json?.data ?? [];
+    count3 = r.json?.count ?? count3;
+    const before = byId.size;
+    for (const f of page) byId.set(f._id ?? f.id, f);
+    offset += page.length;
+    if (!page.length || page.length < pageSize || count3 != null && byId.size >= count3 || byId.size === before) return { res: r, rows: [...byId.values()], count: count3 ?? byId.size, pages: i + 1 };
+  }
+  return { res: null, rows: [...byId.values()], count: count3 ?? byId.size, truncated: true };
+}
+async function listFolders(gw, locationId, type, { pageSize = 100, maxPages = 50 } = {}) {
+  const byId = /* @__PURE__ */ new Map();
+  for (let offset = 0, i = 0; i < maxPages; i++) {
+    const r = await gw.call("GET", `/funnels/funnel/list?locationId=${encodeURIComponent(locationId)}&type=${encodeURIComponent(type)}&category=all&limit=${pageSize}&offset=${offset}`);
+    if (!r.ok) return { res: r, rows: null };
+    const page = r.json?.funnels ?? r.json?.data ?? [];
+    for (const f of page) if (f.category === "folder" && f.type === type) byId.set(f._id ?? f.id, { id: f._id ?? f.id, name: f.name, type: f.type });
+    offset += page.length;
+    const total = r.json?.count;
+    if (!page.length || page.length < pageSize || total != null && offset >= total) return { res: r, rows: [...byId.values()] };
+  }
+  return { res: null, rows: [...byId.values()], truncated: true };
+}
+async function findMediaVideo(gw, locationId, ref, { pageSize = 20, maxPages = 50 } = {}) {
+  const hits = [];
+  for (let offset = 0, i = 0; i < maxPages; i++) {
+    const r = await gw.call("GET", `/medias/files?altId=${encodeURIComponent(locationId)}&altType=location&type=file&limit=${pageSize}&offset=${offset}&sortBy=createdAt&sortOrder=desc`);
+    if (!r.ok) return { res: r, hits: null };
+    const files = r.json?.files ?? [];
+    for (const f of files) if (!f.deleted && String(f.contentType ?? "").startsWith("video/") && (f._id === ref || f.name === ref)) hits.push({ id: f._id, url: f.url, name: f.name });
+    if (files.length < pageSize) break;
+    offset += files.length;
+  }
+  return { hits };
+}
+var WEBINAR_RECIPE_TEMPLATE_ID = "5c1dabb4-d31d-46dd-b455-fdcf719560b3";
+function webinarView(funnel, sessions, locationId, now = Date.now()) {
+  const wp = funnel.webinarProperties ?? {};
+  const rs = wp.recurringSettings ?? {};
+  const rows2 = Array.isArray(wp.notifications) ? wp.notifications : [];
+  const list6 = (sessions ?? []).map((x) => ({ start: x.sessionStart, end: x.sessionEnd, timezone: x.timezone })).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+  const onDemand = wp.webinarType === "demand";
+  const base = "https://app.gohighlevel.com/v2/location";
+  return {
+    type: onDemand ? "onDemand" : wp.webinarType ?? null,
+    timezone: wp.timezone ?? null,
+    stored: { endDate: wp.endDate ?? null, endTime: wp.endTime ?? null, webinarEndTime: wp.webinarEndTime ?? null },
+    recurring: wp.recurring === true ? {
+      frequency: rs.frequency ?? null,
+      repeat: rs.repeat ?? null,
+      occurrences: rs.occurrences ?? null,
+      endDate: rs.endDate ?? null,
+      weeklyDays: rs.weeklyDays ?? [],
+      monthlyDays: rs.monthlyDays ?? [],
+      monthlyOccurenceType: rs.monthlyOccurenceType ?? null,
+      monthlyOccurenceWeeks: rs.monthlyOccurenceWeeks ?? [],
+      monthlyOccurenceWeekDays: rs.monthlyOccurenceWeekDays ?? [],
+      rrule: rs.rrule ?? null
+    } : null,
+    form: { id: wp.formId ?? null, name: wp.formName ?? null },
+    ...onDemand ? { video: { url: wp.videoUrl ?? null, name: wp.videoName ?? null, id: wp.videoId ?? null } } : { liveUrl: wp.videoUrl ?? null },
+    sessions: { count: list6.length, next: list6.find((x) => Date.parse(x.start) > now) ?? null, all: list6 },
+    notifications: {
+      sender: { name: wp.senderName ?? null, email: wp.senderEmailAddress ?? null },
+      templateFolderId: wp.templateFolderId ?? null,
+      rows: rows2.map((r) => ({ type: r.type, action: r.action, enabled: r.enabled === true, offset: r.offset ?? null, templateId: r.templateId ?? null }))
+    },
+    links: {
+      edit: "Sites \u2192 Webinars \u2192 \u22EE \u2192 Edit (schedule, recurrence, live link, notifications are saved there)",
+      guests: wp.formId ? `${base}/${locationId}/form-builder/submissions?id=${wp.formId}&page=1&limit=25` : null,
+      workflowRecipe: {
+        templateId: WEBINAR_RECIPE_TEMPLATE_ID,
+        title: "Recipe - Webinar Registration Confirmation & Reminders",
+        url: `${base}/${locationId}/automation/new-workflow?highlightedCardId=${WEBINAR_RECIPE_TEMPLATE_ID}`,
+        note: `The Edit webinar screen's "Webinar recipe" button opens this URL in a new tab; GHL redirects it to the Workflows list with the recipe id kept in the query. The recipe is a workflow TEMPLATE (list_workflow_templates lists it), not a workflow on this account: nothing is installed until you create one from it, and a published copy emails registrants.`
+      }
+    },
+    note: "endDate + endTime store the FIRST SESSION's START (webinarEndTime is its end); the sessions list is what GHL runs. A one-off webinar saved from the Edit screen carries the browser's UTC offset in endDate, not the webinar timezone (rule 47)."
+  };
+}
+function sessionWarnings(sessions, { timezone, startTime, startUtc }) {
+  const out = [];
+  if (!sessions.length) return out;
+  const first = Date.parse(sessions[0].start);
+  if (first > Date.parse(startUtc)) out.push(`The first session is ${sessions[0].start}, not the start date you gave (${startUtc}): a series starts at the first day matching its rule on or after the start day.`);
+  const drift = sessions.filter((x) => wallParts(Date.parse(x.start), timezone).hhmm !== startTime);
+  if (drift.length) out.push(`${drift.length} of ${sessions.length} sessions run at ${wallParts(Date.parse(drift[0].start), timezone).hhmm} ${timezone}, not ${startTime}: GHL keeps the first session's UTC time, so the series drifts an hour across a daylight-saving change (first drifted session ${drift[0].start}). Split the series at the clock change to keep the local time.`);
+  return out;
+}
+
+// core/honest-writes.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var route = (text2) => new RegExp(`^${text2.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{[^}]+\}/g, "[^/?]+").replace(/\/$/, "/?")}(\\?|$)`);
+var pathOf = (path) => String(path).split("?")[0];
+var idOf = (row) => row?._id ?? row?.id;
+var clean = (name) => String(name ?? "").trim();
+var MOST_READS_BEFORE = 2;
+function sparing(ctx) {
+  let left = MOST_READS_BEFORE;
+  const call2 = async (method, path, ...rest) => {
+    const own = ctx.own(path);
+    if (own) return { ok: true, status: 200, json: own.json };
+    if (left === 0) throw new Error("the list is too long to read before the write");
+    left -= 1;
+    return ctx.call(method, path, ...rest);
+  };
+  return { ...ctx, call: call2, get: getWith(call2) };
+}
+var EMPTY = "an empty answer";
+var getWith = (call2) => async (path, options) => {
+  const r = await call2("GET", path, void 0, options);
+  if (!r?.ok) throw readFailed(r);
+  if (isBlank(r.json)) throw new Error(EMPTY);
+  return r.json;
+};
+var pathKey = (path) => {
+  const [route2, query = ""] = String(path).split("?");
+  return `${route2}?${[...new URLSearchParams(query)].map((p2) => p2.join("=")).sort().join("&")}`;
+};
+function created({ on, kind, list: list6, again, rows: rows2, ownParent = false, name = (b) => b.name, nameOf: nameOf7 = (r) => r?.name, idOf: id = idOf, match, inPlace = () => true, json: json3 = (row) => row }) {
+  return { on: route(on), makes: true, prepare: async (ctx) => {
+    const earlier = again && ctx.seen(again).at(-1);
+    const readList = list6 ? (from = ctx) => list6(from) : earlier && (async () => rows2(await ctx.get(earlier.path, earlier.options)));
+    if (!readList) return null;
+    const old = ownParent ? [] : earlier && !earlier.stale ? rows2(earlier.json) : await readList(sparing(ctx)).catch(() => null);
+    const known = old && /* @__PURE__ */ new Set([...old.map(id), ...ownParent ? ctx.made : []]);
+    const wanted = match ? null : clean(name(ctx.body, ctx));
+    const hits = (fresh2) => fresh2.filter((r) => match ? match(r, ctx.body) : clean(nameOf7(r)) === wanted && inPlace(r, ctx.body));
+    let fresh = [];
+    let tooLong2 = false;
+    return {
+      used: earlier,
+      adds: true,
+      what: `the new ${kind}${wanted ?? ctx.body?.name ? ` "${wanted ?? ctx.body.name}"` : ""}`,
+      before: known ? [] : void 0,
+      read: async () => {
+        try {
+          fresh = (await readList()).filter((r) => !known?.has(id(r)));
+        } catch (error51) {
+          tooLong2 = error51?.tooLong === true;
+          throw error51;
+        }
+        return fresh;
+      },
+      saved: () => Boolean(known) && hits(fresh).length === 1,
+      stop: ({ error: error51 }) => tooLong2 || !known && !error51,
+      // without the state before, more reads prove nothing more
+      seen: () => tooLong2 ? wanted ? `Look for "${wanted}" in it.` : "" : hits(fresh).length ? `${known ? "New and" : "Listed"} as sent: ${hits(fresh).map(id).join(", ")}.` : known && fresh.length ? `New, but not as sent: ${fresh.slice(0, 5).map((r) => `${nameOf7(r) ? `"${nameOf7(r)}" ` : ""}${id(r)}`).join(", ")}.` : "",
+      json: () => json3(hits(fresh)[0])
+    };
+  } };
+}
+var SCOPE = /* @__PURE__ */ new Set(["locationId", "companyId", "userId", "altId", "altType", "id", "_id", "traceId"]);
+var objects = function* (node) {
+  for (const [found] of pairs(node)) yield found;
+};
+var pairs = function* (node, other) {
+  if (!node || typeof node !== "object") return;
+  if (!Array.isArray(node)) yield [node, other];
+  for (const [key, child] of Object.entries(node)) yield* pairs(child, other?.[key]);
+};
+var wants = (body3) => Object.entries(body3 && typeof body3 === "object" ? body3 : {}).filter(([k, v]) => !SCOPE.has(k) && v !== void 0);
+var showsBody = (value, body3, before) => {
+  const sent = wants(body3);
+  if (!sent.some(([, v]) => v !== null && v !== "")) return false;
+  for (const [node, old] of pairs(value, before)) {
+    if (sent.every(([k, v]) => k in node && holds(v, node[k]) && !leftBehind(v, old?.[k], node[k]).length)) return true;
+  }
+  return false;
+};
+var canSee = (value, body3) => {
+  const keys = /* @__PURE__ */ new Set();
+  for (const node of objects(value)) for (const k of Object.keys(node)) keys.add(k);
+  return wants(body3).every(([k]) => keys.has(k));
+};
+var listIsThere = (earlier, fresh, id) => {
+  if (Array.isArray(earlier)) return Array.isArray(fresh) && (earlier.some((row) => idOf(row) === id) || earlier.some((row, i) => listIsThere(row, fresh[i], id)));
+  return isObject6(earlier) && isObject6(fresh) && Object.keys(earlier).some((key) => listIsThere(earlier[key], fresh[key], id));
+};
+function changed({ on, again, path, start, saved, part, adds = false, seesAll = Boolean(saved), json: json3 = (value) => value }) {
+  return { on: route(on), prepare: async (ctx) => {
+    const reads = again ? ctx.seen(again) : [];
+    if (!reads.length && !path) return null;
+    const isDelete = ctx.method === "DELETE";
+    const segments = pathOf(ctx.path).split("/").filter(Boolean).map(decodeURIComponent).reverse();
+    const ids3 = isDelete ? segments.slice(0, 1) : [...segments, idOf(ctx.body ?? {})].filter(Boolean);
+    const target = (j) => {
+      for (const id of ids3) for (const node of objects(j)) if (idOf(node) === id) return node;
+      return null;
+    };
+    const earlier = reads.findLast((r) => target(r.json)) ?? reads.at(-1) ?? { path: path(ctx), options: ctx.options, stale: start === void 0 };
+    const byId = pathOf(earlier.path).split("/").map(decodeURIComponent).includes(ids3[0]);
+    const partOf = part ? (j) => part(j, ctx) : (j) => target(j) ?? (isDelete ? null : j);
+    const held = (earlier.json === void 0 ? start : partOf(earlier.json)) ?? null;
+    const before = earlier.stale || held === null ? void 0 : held;
+    let last = before;
+    const moved = () => !sameValue(last, before);
+    return {
+      used: earlier,
+      adds,
+      what: `the ${isDelete ? "delete" : "change"} (${ctx.method} ${pathOf(ctx.path)})`,
+      before,
+      read: async () => {
+        const r = await ctx.call("GET", earlier.path, void 0, earlier.options);
+        const gone = isDelete && byId && (r?.status === 404 || r?.status === 410);
+        if (!r?.ok && !gone) throw readFailed(r);
+        if (!gone && isBlank(r.json)) throw new Error(EMPTY);
+        if (isDelete && !gone && held !== null && !byId && !listIsThere(earlier.json, r.json, ids3[0])) throw new Error("the list answered without rows");
+        last = gone ? null : partOf(r.json) ?? null;
+        return last;
+      },
+      saved: (v) => saved ? saved(v, ctx, held) : isDelete ? held !== null && (v === null || v.deleted === true) : v !== null && showsBody(v, ctx.body, held),
+      stop: ({ error: error51 }) => !error51 && before !== void 0 && moved(),
+      seen: () => "",
+      visible: () => isDelete || seesAll || canSee(before, ctx.body),
+      goOn: (result) => result.answer === "unclear" && !result.error && moved(),
+      json: () => json3(last)
+    };
+  } };
+}
+var watched = ({ on, json: json3 = {} }) => ({ on: route(on), watched: true, prepare: async () => ({ what: "the change", goOnAtOnce: true, json: () => json3 }) });
+var noReadWhy = ({ noRead }, { method, path }) => {
+  if (typeof noRead === "string") return noRead;
+  const key = Object.keys(noRead ?? {}).find((r) => r !== "*" && route(r.split("?")[0]).test(`${method} ${path}`)) ?? "*";
+  return noRead?.[key] ?? "the state before the write was not read";
+};
+var MOST_NAMED = 5;
+var PROVEN = /* @__PURE__ */ new Set(["applied", "created", "deleted", "duplicated", "imported", "archived", "added", "no-change", "granted", "already-had", "revoked", "already-absent"]);
+var brokenStream = ({ threw, error: error51 }) => threw && (["SSE_INCOMPLETE", "SSE_EXPECTED"].includes(error51?.code) || error51?.gatewayResponse?.status >= 500);
+var isObject6 = (v) => v !== null && typeof v === "object";
+var dataOf = (data2) => ({ data: ok(data2).data });
+var checksOf = (data2) => [...["applied", "verified", "appliedVerified", "deleted", "gone"].map((k) => data2?.[k]), data2?.verification?.verified];
+var deniedByTool = ({ data: data2 }) => checksOf(data2).includes(false) || typeof data2?.outcome === "string" && !PROVEN.has(data2.outcome);
+var provenByTool = (result) => result?.ok === true && !deniedByTool(result) && (checksOf(result.data).some((v) => v === true || isObject6(v) && Object.keys(v).length > 0) || PROVEN.has(result.data?.outcome));
+function watchWrites({ rule: rule2, args, deps, isRead }) {
+  const waits = readBackWaits(deps);
+  const seen = [];
+  const uncertain = [];
+  let landed = 0;
+  const made = /* @__PURE__ */ new Set();
+  let readError = null;
+  async function send(target, run, method, path, body3, options) {
+    const verb = String(method).toUpperCase();
+    if (verb === "GET") {
+      readError = "no answer";
+      const r = await run();
+      readError = !r?.ok ? `HTTP ${r?.status ?? "without a status"}` : isBlank(r.json) ? EMPTY : null;
+      if (r?.ok) seen.push({ path, options, json: r.json });
+      return r;
+    }
+    readError = null;
+    if (rule2.reads?.some((r) => route(r).test(`${verb} ${path}`)) || rule2.anyRoute && isRead(verb, path)) return run();
+    const call2 = (...given) => target.call(...given);
+    const ctx = {
+      method: verb,
+      path,
+      body: body3,
+      options,
+      args,
+      gw: target,
+      call: call2,
+      made,
+      get: getWith(call2),
+      own: (p2) => seen.findLast((g) => !g.stale && pathKey(g.path) === pathKey(p2)),
+      seen: (paths) => seen.filter((g) => [paths].flat().some((p2) => route(p2).test(g.path)))
+    };
+    const same8 = uncertain.find((e2) => e2.method === verb && e2.path === path && sameValue(e2.body, body3) && !e2.handedOver);
+    if (same8) {
+      if (same8.write.threw) throw same8.write.error;
+      return same8.write.value;
+    }
+    const found = (rule2.writes ?? []).find((w) => w.on.test(`${verb} ${path}`));
+    const plan2 = found ? await found.prepare(ctx).catch(() => null) : null;
+    let write;
+    try {
+      write = { value: await run(), threw: false, error: null };
+    } catch (error51) {
+      write = { value: null, threw: true, error: error51 };
+    }
+    for (const g of plan2?.used ? [plan2.used] : seen) g.stale = true;
+    const answer = () => {
+      if (write.threw) throw write.error;
+      return write.value;
+    };
+    if (!isUncertainWrite(write) && !brokenStream(write)) {
+      if (write.value?.ok) {
+        landed += 1;
+        made.add(idOf(write.value.json));
+      }
+      return answer();
+    }
+    const entry = { write, method: verb, path, body: body3, plan: plan2, result: null, toolDecides: false };
+    uncertain.push(entry);
+    if (!plan2) return answer();
+    if (!plan2.goOnAtOnce) {
+      const { read, saved, before, stop } = plan2;
+      entry.result = await afterUncertainWrite({ write, readBack: { read, saved, before, stop, ...waits() } });
+      if (entry.result.answer === "not-saved" && plan2.visible && !plan2.visible()) {
+        entry.result = { ...entry.result, answer: "unclear", why: "the read does not show every field that was sent" };
+      }
+    }
+    entry.toolDecides = Boolean(plan2.goOnAtOnce || plan2.goOn?.(entry.result));
+    if (entry.result?.answer !== "saved" && !entry.toolDecides) return answer();
+    entry.handedOver = true;
+    const json3 = plan2.json();
+    made.add(idOf(json3));
+    return { ok: true, status: write.value?.status ?? null, json: json3 };
+  }
+  const gateway = (target) => !isObject6(target) ? target : new Proxy(target, {
+    get(_, prop) {
+      const v = target[prop];
+      if (typeof v !== "function") return v;
+      if (prop === "call" || prop === "callWithMeta" || prop === "stream") {
+        return (...given) => send(target, () => v.apply(target, given), ...given);
+      }
+      return v.bind(target);
+    }
+  });
+  const isUnproven = (result) => result?.ok !== true ? Boolean(readError) && !result?.data?.answer : typeof rule2.noRead !== "string" && (deniedByTool(result) || Boolean(readError) && !rule2.inTool && !provenByTool(result));
+  function unproven(result) {
+    const data2 = isObject6(result.data) ? result.data : {};
+    const next = rule2.next ? rule2.next(args, data2) : null;
+    const why = `HighLevel accepted the write, but the read after it ${readError ? `failed (${readError})` : "does not show the full change"}`;
+    return { ...readBackFailure({ answer: "unclear", why }, { what: "the change", next }), ...dataOf({
+      ...data2,
+      answer: "unclear",
+      nextRead: next,
+      ...result.ok ? {} : { toolSaid: { code: result.code, detail: result.detail, remediation: result.remediation } }
+    }) };
+  }
+  function finish2(result) {
+    if (result?.code === CODES.CONFIRM_REQUIRED) return result;
+    if (!uncertain.length) return landed && isUnproven(result) ? unproven(result) : result;
+    const proven = provenByTool(result);
+    const mine = uncertain.filter((e2) => e2.result || e2.toolDecides || !wasJudged(e2.write));
+    if (!mine.length) return result;
+    if (rule2.inTool && result?.ok === false && ["not-saved", "unclear"].includes(result.data?.answer)) return result;
+    const open2 = mine.filter((e2) => !(e2.result?.answer === "saved" || proven && (e2.toolDecides || !e2.result)));
+    const statusOf = (e2) => e2.write.value?.status ?? "no answer";
+    if (!open2.length) {
+      if (isUnproven(result)) return unproven(result);
+      if (!isObject6(result?.data)) return result;
+      if (result.ok !== true) return { ...result, data: { ...result.data, alsoSaved: mine.map((e2) => e2.plan.what) } };
+      return { ...result, data: {
+        ...result.data,
+        answer: "saved",
+        writeAnswer: statusOf(mine.at(-1)),
+        writeNote: `HighLevel ${statusOf(mine.at(-1)) === "no answer" ? "gave no answer to the write" : `answered ${statusOf(mine.at(-1))} to the write`}, but a separate read shows the change. Do not send it again.`
+      } };
+    }
+    const next = rule2.next ? rule2.next(args, result?.data ?? {}) : null;
+    const worst = open2.find((e2) => e2.result?.answer !== "not-saved") ?? open2[0];
+    const judgedAs = worst.result?.answer === "not-saved" ? worst.result : {
+      reads: worst.result?.reads ?? 0,
+      answer: "unclear",
+      why: worst.toolDecides ? "the reads after it do not show the full change" : worst.result?.why ?? noReadWhy(rule2, worst)
+    };
+    const others = landed + mine.length - open2.length;
+    const isLost = (e2) => e2.result?.answer === "not-saved";
+    const named4 = (list6) => {
+      const all = [...new Set(list6.map((e2) => e2.plan?.what ?? `the write (${e2.method} ${pathOf(e2.path)})`))];
+      return `${all.slice(0, MOST_NAMED).join(", ")}${all.length > MOST_NAMED ? ` and ${all.length - MOST_NAMED} more` : ""}`;
+    };
+    const lost = judgedAs.answer === "not-saved" ? [] : open2.filter(isLost);
+    const failure2 = readBackFailure(judgedAs, {
+      what: named4(open2.filter((e2) => !lost.includes(e2))),
+      next,
+      seen: [worst.plan?.seen?.(), lost.length ? `Not saved: ${named4(lost)}.` : ""].filter(Boolean).join(" "),
+      adds: worst.plan?.adds,
+      ...others > 0 ? { again: `${others} other write(s) of this call are saved. ${worst.plan?.adds || !next ? "" : `Read: ${readCall(next)}. `}Send only what is missing.` } : {}
+    });
+    const also = rule2.also?.(result?.data ?? {});
+    return { ...failure2, ...also ? { remediation: `${failure2.remediation} ${also}` } : {}, ...dataOf({
+      ...isObject6(result?.data) ? result.data : {},
+      ...readBackData({ ...judgedAs, writeAnswer: statusOf(worst) }, next),
+      ...result?.ok === false ? { writeError: { code: result.code, detail: result.detail } } : {}
+    }) };
+  }
+  return { gateway, finish: finish2 };
+}
+function honestWriteTool(tool, rules, { isRead = () => false } = {}) {
+  const rule2 = rules[tool.name];
+  if (!rule2 || rule2.leaveAlone) return tool;
+  const handler = async (args, deps) => {
+    if (typeof deps?.makeGw !== "function") return tool.handler(args, deps);
+    const watch = watchWrites({ rule: rule2, args: args ?? {}, deps, isRead });
+    return watch.finish(await tool.handler(args, { ...deps, makeGw: (...given) => watch.gateway(deps.makeGw(...given)) }));
+  };
+  handler.inner = tool.handler;
+  return { ...tool, handler };
+}
+
+// core/redirects.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var RESERVED_PREFIXES = Object.freeze(["/b/", "/c/", "/product/", "/collections/", "/post/", "/category/", "/author/", "/tag/"]);
+var normPath = (p2) => `/${String(p2 ?? "").trim().replace(/^\/+/, "")}`;
+var reservedPrefix = (path) => RESERVED_PREFIXES.find((r) => normPath(path).toLowerCase().startsWith(r)) ?? null;
+var rowId = (r) => r?._id ?? r?.id ?? null;
+function validateTarget(target) {
+  try {
+    const u = new URL(target);
+    return u.protocol === "https:" || u.protocol === "http:" ? null : "target must be an http(s) URL";
+  } catch {
+    return "target must be an absolute http(s) URL";
+  }
+}
+function resolveTo({ to, target, funnelDoc }) {
+  if (!to) {
+    const bad = validateTarget(target);
+    return bad ? { error: bad } : { action: "url", target };
+  }
+  if (target) return { error: "name a URL `target` OR a step target `to`, not both" };
+  if (!["funnel", "website"].includes(to.type)) return { error: 'to.type must be "funnel" or "website"' };
+  if (!to.funnelId || !to.stepId) return { error: "to needs funnelId and stepId (the step the redirect lands on)" };
+  if (!funnelDoc) return { error: `funnel ${to.funnelId} was not found on this location` };
+  if ((funnelDoc._id ?? funnelDoc.id) !== to.funnelId) return { error: `the document read is not ${to.funnelId}` };
+  if (to.type === "website" ? funnelDoc.type !== "website" : funnelDoc.type === "website") return { error: `${funnelDoc.name} is a ${funnelDoc.type}, not a ${to.type}` };
+  if (!(funnelDoc.steps ?? []).some((st) => st.id === to.stepId)) return { error: `${funnelDoc.name} has no step ${to.stepId} (${(funnelDoc.steps ?? []).map((st) => `${st.name}: ${st.id}`).join(", ") || "none"})` };
+  return { action: to.type, target: to.stepId };
+}
+var ENTIRE_DOMAIN = Object.freeze({ path: "*", action: "all" });
+function planCreate({ domain: domain2, path, target, action = "url", entireDomain = false, locationId }) {
+  if (!domain2 || !target) return { error: "create needs domain and a target" };
+  if (entireDomain) {
+    if (path && !["*", "/*"].includes(String(path))) return { error: "entireDomain redirects every path of the domain; do not also name a path" };
+    const bad = validateTarget(target);
+    if (bad) return { error: `an entire-domain redirect goes to a URL: ${bad}` };
+    return {
+      entireDomain: true,
+      request: { method: "POST", path: "/funnels/lookup/redirect", body: { domain: domain2, path: ENTIRE_DOMAIN.path, action: ENTIRE_DOMAIN.action, locationId, type: "redirect", target } },
+      normalizedPath: ENTIRE_DOMAIN.path
+    };
+  }
+  if (!path) return { error: "create needs a path (or entireDomain:true)" };
+  const p2 = normPath(path);
+  if (p2 === "/") return { error: `path "/" would redirect the domain root; use entireDomain:true for the screen's "Entire Domain (/*)" form` };
+  const reserved = reservedPrefix(p2);
+  if (reserved) return { error: `path ${p2} is under the reserved prefix ${reserved}: GHL stores it but its exact path answers 404 in public (the storefront/blog router takes it first)` };
+  if (action === "url") {
+    const bad = validateTarget(target);
+    if (bad) return { error: bad };
+  }
+  return {
+    exists: { method: "POST", path: "/funnels/lookup/exists", body: { domain: domain2, path: p2, locationId } },
+    request: { method: "POST", path: "/funnels/lookup/redirect", body: { domain: domain2, path: p2, action, locationId, type: "redirect", target } },
+    normalizedPath: p2
+  };
+}
+function resolveTarget(rows2, { redirectId, path }) {
+  const p2 = ["*", "/*"].includes(String(path).trim()) ? "*" : normPath(path);
+  const byId = rows2.filter((r) => rowId(r) === redirectId);
+  if (byId.length !== 1) return { error: `no single redirect with id ${redirectId} on this location (${byId.length} found)` };
+  if (byId[0].path !== p2 && byId[0].path_lowercase !== p2.toLowerCase()) return { error: `redirect ${redirectId} is ${byId[0].path}, not ${p2} \u2014 refusing` };
+  return { row: byId[0] };
+}
+function planUpdate({ redirectId, target, action = "url", locationId }) {
+  if (action === "url" || action === "all") {
+    const bad = validateTarget(target);
+    if (bad) return { error: bad };
+  }
+  return { request: { method: "PATCH", path: `/funnels/lookup/redirect/${encodeURIComponent(redirectId)}`, body: { action, target, locationId } } };
+}
+function planDelete({ redirectId, locationId }) {
+  return { request: { method: "DELETE", path: `/funnels/lookup/redirect/${encodeURIComponent(redirectId)}?locationId=${encodeURIComponent(locationId)}` } };
+}
+async function listRedirects(gw, locationId, search2 = "") {
+  const rows2 = [];
+  for (let offset = 0, guard2 = 0; guard2 < 100; guard2++) {
+    const r = await gw.call("GET", `/funnels/lookup/redirect/list?locationId=${encodeURIComponent(locationId)}&limit=10&offset=${offset}&search=${encodeURIComponent(search2)}`);
+    if (!r.ok) return { res: r, rows: null };
+    if (!Array.isArray(r.json?.data)) return { res: { ...r, ok: false, json: { message: "the redirect list answered without rows" } }, rows: null };
+    const page = r.json.data;
+    rows2.push(...page);
+    offset += page.length;
+    if (!page.length || offset >= (r.json?.count ?? 0)) return { res: r, rows: rows2, count: r.json?.count ?? rows2.length };
+  }
+  return { res: null, rows: rows2, count: rows2.length, truncated: true };
+}
+var statsBody = (locationId, rows2, fromDate, toDate) => ({
+  locationId,
+  fromDate,
+  toDate,
+  rows: rows2.map((r) => ({ key: { domainName: r.domain, pageUrl: r.path, fullUrl: r.target } }))
+});
+
+// core/write-rules.mjs
+var e = encodeURIComponent;
+var at3 = (tool, ...keys) => (a) => ({ tool, args: Object.fromEntries(["locationId", ...keys].map((k) => [k, a[k]])) });
+var loc = (a) => ({ locationId: a.locationId });
+var raw = (path) => (a, d) => ({ tool: "raw_request", args: { ...loc(a), method: "GET", path: path(a, d) } });
+var rowsIn = (...keys) => (json3) => {
+  const rows2 = [json3, ...keys.map((k) => json3?.[k]), ...keys.map((k) => json3?.data?.[k]), json3?.data].find(Array.isArray);
+  if (!rows2) throw new Error("the list answered without rows");
+  return rows2;
+};
+var MOST_PAGES = 60;
+var tooLong = (rows2) => Object.assign(new Error(`the list has ${rows2} rows: it is too long to compare here`), { tooLong: true });
+var paged = (keys, size, path) => async (ctx) => {
+  const all = [];
+  for (let page = 0; page < MOST_PAGES; page += 1) {
+    const json3 = await ctx.get(path(ctx, all.length, all.at(-1)), ctx.options);
+    const rows2 = rowsIn(...keys)(json3);
+    all.push(...rows2);
+    if (rows2.length < size) return all;
+    const count3 = Number(json3.count ?? json3.total ?? json3.totalCount);
+    if (count3 >= MOST_PAGES * size) throw tooLong(count3);
+  }
+  throw tooLong(`more than ${all.length}`);
+};
+var oneList = (keys, path) => async (ctx) => rowsIn(...keys)(await ctx.get(path(ctx), ctx.options));
+var folders = async (ctx) => {
+  const { folders: rows2, error: error51 } = await readAllFolders((m, p2) => ctx.call(m, p2), e(ctx.args.locationId));
+  if (!rows2) throw new Error(error51);
+  return rows2;
+};
+var workflowsNamed = (nameOf7) => oneList(["rows"], (ctx) => `/workflow/${e(ctx.args.locationId)}/list?${new URLSearchParams({
+  type: "workflow",
+  limit: "100",
+  offset: "0",
+  sortBy: "name",
+  sortOrder: "asc",
+  includeCustomObjects: "true",
+  includeObjectiveBuilder: "true",
+  search: nameOf7(ctx.body)
+})}`);
+var withId = (row) => ({ ...row, id: row.id ?? row._id });
+var parentOf2 = (x) => x?.parentId || null;
+var samePlace = (row, body3) => parentOf2(row) === parentOf2(body3);
+var newWorkflow = (key) => created({ on: "POST /workflow/{loc}", kind: "workflow", list: workflowsNamed((b) => b[key]), name: (b) => b[key], inPlace: samePlace, json: withId });
+var aiStatus = (v, { body: body3 }) => Object.entries(body3.data).every(([k, want]) => v?.[k] === want);
+var colors = rowsIn("customColors", "colors", "items");
+var redirects = async (ctx) => {
+  const { rows: rows2, truncated } = await listRedirects({ call: ctx.call }, ctx.args.locationId, "");
+  if (!rows2 || truncated) throw new Error("the redirect list could not be read in full");
+  return rows2;
+};
+var blogPages = (path, key) => paged([key], 5, (ctx, offset) => `${path(ctx)}&limit=5&offset=${offset}`);
+var blogOf = (ctx) => ctx.body.blogId ?? new URLSearchParams(ctx.seen("/blogs/posts/all").at(-1).path.split("?")[1]).get("blogId");
+var blogPosts = blogPages((ctx) => `/blogs/posts/all?locationId=${ctx.args.locationId}&blogId=${blogOf(ctx)}`, "blogs");
+var taxonomy = (kind) => [
+  created({
+    on: `POST /blogs/${kind}`,
+    kind: kind === "categories" ? "category" : "author",
+    list: blogPages((ctx) => `/blogs/${kind}?locationId=${ctx.args.locationId}`, kind),
+    name: (b) => b.label ?? b.name,
+    nameOf: (r) => r.label ?? r.name
+  }),
+  changed({ on: `PUT /blogs/${kind}/{id}`, again: `/blogs/${kind}` }),
+  changed({ on: `POST /blogs/${kind}/update-canonical`, again: `/blogs/${kind}` })
+];
+var storeRows = (path) => paged(["rows", "data"], 10, (ctx, offset) => `${path}?altId=${ctx.args.locationId}&altType=location&limit=10&offset=${offset}`);
+var store = (path, kind) => created({ on: `POST ${path}`, kind, list: storeRows(path) });
+var platform = (path, one, kind) => [
+  created({ on: `POST /locations/{loc}/${path}`, kind, again: `/locations/{loc}/${path}`, rows: rowsIn(path), json: (row) => ({ [one]: row }) }),
+  changed({ on: `PUT /locations/{loc}/${path}/{id}`, again: `/locations/{loc}/${path}` }),
+  changed({ on: `DELETE /locations/{loc}/${path}/{id}`, again: `/locations/{loc}/${path}` })
+];
+var views = "/conversations/filters/custom-views";
+var pendingStudio = "the turn runs on its own after the answer, and its outcome is a separate read";
+var CHECKS = ["POST /workflow/{loc}/{wid}/validate-workflows", "POST /workflow/{loc}/validate-assets", "POST /workflow/{loc}/email/validate-from-email", "POST /workflow/custom-code/run-test"];
+var ONLY_CHECKS = [...CHECKS, "POST /workflow/{loc}/scheduler-trigger/preview"].map(route);
+var onlyChecks = (method, path) => ONLY_CHECKS.some((r) => r.test(`${String(method).toUpperCase()} ${path}`));
+var WRITE_RULES = {
+  // ---- agents ----
+  create_convai_agent: {
+    next: at3("get_ai_configuration_bundle"),
+    writes: [created({
+      on: "POST /ai-employees/employees",
+      kind: "agent",
+      name: (b) => b.employeeName ?? b.name,
+      nameOf: (r) => r.employeeName ?? r.name,
+      json: withId,
+      list: paged(["employees"], 25, (ctx, offset, last) => `/ai-employees/employees/search?locationId=${e(ctx.args.locationId)}&limit=25${last ? `&startAfter=${e(last.id ?? last._id)}` : ""}`)
+    })],
+    noRead: { "POST /ai-employees/actions": "the tool does not read the actions of the new agent" }
+  },
+  update_convai_agent: {
+    next: at3("get_ai_configuration_bundle"),
+    writes: [changed({ on: "PUT /ai-employees/employees/{agentId}", again: "/ai-employees/employees/{agentId}" })]
+  },
+  create_voiceai_agent: {
+    next: at3("get_ai_configuration_bundle"),
+    noRead: {
+      "POST /voice-ai/agents": "the create sends no name, so a new agent cannot be told from somebody else's",
+      "PUT /voice-ai/agents/{agentId}?publishAgent=true&mode=update": "the tool reads the new agent only after its last write",
+      "POST /voice-ai/actions": "the tool does not read the actions of the new agent"
+    }
+  },
+  update_voiceai_agent: {
+    next: at3("get_ai_configuration_bundle"),
+    // The read is the whole agent, but it keeps the fields in other places and under other names (agentSettings): the tool's own check knows them.
+    writes: [changed({ on: "PUT /voice-ai/agents/{agentId}", again: "/voice-ai/agents/{agentId}", seesAll: true })]
+  },
+  set_agent_deployment: {
+    next: at3("get_ai_configuration_bundle"),
+    writes: [
+      created({
+        on: "POST /agent-deployment/routing-config/configs",
+        kind: "deployment row",
+        again: "/agent-deployment/routing-config/configs",
+        rows: rowsIn("configs", "rows"),
+        match: showsBody,
+        json: withId
+      }),
+      changed({ on: "PATCH /agent-deployment/routing-config/configs/{rowId}", again: "/agent-deployment/routing-config/configs" })
+    ]
+  },
+  set_convai_outbound: {
+    next: raw((a) => `/agent-deployment/outbound-triggers?locationId=${e(a.locationId)}&agentId=${e(a.agentId)}`),
+    also: (d) => !d.partialProgress ? "" : d.partialProgress.armedAfter === true ? "The agent IS ARMED now: it can start conversations on its own. Switch it off if that is not wanted." : d.partialProgress.armedAfter === null ? "Whether the agent is armed is NOT KNOWN (data.partialProgress.armedAfter null)." : "The agent is not armed.",
+    writes: [
+      ...["configs", "triggers"].map((kind) => created({
+        on: `POST /agent-deployment/outbound-${kind}`,
+        kind: `outbound ${kind.slice(0, -1)}`,
+        again: `/agent-deployment/outbound-${kind}`,
+        rows: rowsIn(kind, "rows"),
+        match: showsBody,
+        json: withId
+      })),
+      changed({ on: "PATCH /agent-deployment/outbound-configs/{configId}", again: "/agent-deployment/outbound-configs" }),
+      changed({ on: "PUT /agent-deployment/outbound-triggers/{triggerId}", again: "/agent-deployment/outbound-triggers" })
+    ]
+  },
+  create_studio_agent: { next: at3("get_ai_configuration_bundle"), noRead: "the agent builder runs for minutes and saves on its own" },
+  set_contact_ai_status: {
+    next: at3("get_contact_ai_status", "contactId"),
+    writes: [changed({ on: "PUT /conversations-ai/employeeConfigs/{configId}", again: "/conversations-ai/employeeConfigs", saved: aiStatus })]
+  },
+  manage_thread_ai: {
+    next: (a) => ({ tool: "manage_thread_ai", args: { ...loc(a), conversationId: a.conversationId, action: "read" } }),
+    writes: [changed({ on: "PUT /conversations-ai/employeeConfigs/{id}", again: "/conversations-ai/employeeConfigs", saved: aiStatus })]
+  },
+  // ---- workflows ----
+  edit_workflow: { next: at3("get_workflow_digest", "workflowId"), inTool: true, reads: CHECKS },
+  repair_workflow: { next: at3("get_workflow_digest", "workflowId"), inTool: true, reads: CHECKS },
+  publish_workflow: { next: at3("get_workflow_digest", "workflowId"), inTool: true, reads: CHECKS },
+  build_workflow: {
+    next: (a, d) => d.wid ? { tool: "get_workflow_digest", args: { ...loc(a), workflowId: d.wid } } : { tool: "list_workflows", args: { ...loc(a), search: a.spec?.name ?? "" } },
+    also: (d) => d.wid ? "The workflow EXISTS as a draft: do not build it again, add what is missing with edit_workflow." : "",
+    reads: CHECKS,
+    writes: [
+      newWorkflow("name"),
+      ...platform("tags", "tag", "tag").slice(0, 1),
+      changed({
+        on: "PUT /workflow/{loc}/{wid}/auto-save",
+        path: (ctx) => ctx.path.split("?")[0].replace(/\/auto-save$/, "?includeScheduledPauseInfo=true"),
+        start: { templates: [] },
+        part: (j) => ({ templates: j?.workflowData?.templates ?? [] }),
+        saved: (v, { body: body3 }) => verifyEdit(stripNullNext(body3.workflowData?.templates), [], stripNullNext(v.templates)).answer === "saved"
+      }),
+      created({
+        on: "POST /workflow/{loc}/trigger",
+        kind: "trigger",
+        ownParent: true,
+        match: (row, body3) => row.type === body3.type && row.name === body3.name,
+        list: oneList(["triggers", "data"], (ctx) => `/workflow/${e(ctx.args.locationId)}/trigger?${new URLSearchParams({ workflowId: ctx.body.workflowId })}`),
+        json: withId
+      })
+    ],
+    noRead: { "*": "one of the many writes of a build; the workflow itself shows what landed" }
+  },
+  // As a NEW workflow, the one that the call names is the source, and it does not change: the read must find the new one.
+  restore_workflow_version: {
+    next: (a, d) => {
+      const made = d.to?.workflowId ?? d.partialProgress?.workflowCreated;
+      return a.asNewWorkflowName && !made ? { tool: "list_workflows", args: { ...loc(a), search: a.asNewWorkflowName } } : { tool: "get_workflow_digest", args: { ...loc(a), workflowId: a.asNewWorkflowName ? made : a.workflowId } };
+    },
+    also: ({ partialProgress: p2 }) => p2?.documentSaved === false && !p2.workflowCreated ? "The steps are as before, but triggers are replaced already, all or some: preview and restore again, that does both anew." : "",
+    writes: [
+      newWorkflow("name"),
+      changed({ on: "PUT /workflow/{loc}/{wid}", again: "/workflow/{loc}/{wid}", saved: () => false, json: (v) => v }),
+      changed({ on: "DELETE /workflow/{loc}/trigger/{tid}", again: "/workflow/{loc}/trigger" })
+    ],
+    reads: CHECKS,
+    noRead: {
+      "POST /workflow/{loc}/trigger": "the restore puts the old triggers back one by one; the workflow shows what landed",
+      "PUT /workflow/{loc}/change-status": "core/public-guard.mjs sends it and reads the status after it"
+    }
+  },
+  unpublish_workflows: { next: (a) => ({ tool: "list_workflows", args: { ...loc(a), ids: a.workflowIds } }), inTool: true },
+  set_workflow_error_alerts: {
+    next: at3("get_account_workflow_overview"),
+    writes: ["users", "is-active"].map((k) => changed({ on: `PUT /workflow/{loc}/error-notification/settings/${k}`, again: "/workflow/{loc}/error-notification/settings", seesAll: true }))
+  },
+  create_workflow_folder: {
+    next: at3("list_workflow_folders"),
+    writes: [
+      created({ on: "POST /workflow/{loc}/directory", kind: "folder", list: folders, inPlace: samePlace, json: withId }),
+      changed({ on: "PUT /workflow/{loc}/rename-directory/{folderId}", again: "/workflow/{loc}/list" })
+    ]
+  },
+  duplicate_workflow: { next: (a) => ({ tool: "list_workflows", args: { ...loc(a), search: a.newName } }), writes: [newWorkflow("new_workflow_name")] },
+  move_workflows: {
+    next: (a) => ({ tool: "list_workflows", args: { ...loc(a), ids: a.workflowIds } }),
+    writes: [watched({ on: "PUT /workflow/{loc}/move" }), watched({ on: "PUT /workflow/{loc}/move-directory/{wid}" })]
+  },
+  rename_workflow: {
+    next: (a) => ({ tool: "list_workflows", args: { ...loc(a), ids: a.renames.map((r) => r.workflowId) } }),
+    writes: [changed({ on: "PUT /workflow/{loc}/rename-workflow/{wid}", again: "/workflow/{loc}/{wid}" })]
+  },
+  copy_workflow_to_location: {
+    next: (a) => ({ tool: "list_workflows", args: { locationId: a.targetLocationId, sort: { field: "createdAt", direction: "desc" } } }),
+    writes: [watched({ on: "POST /workflow/{loc}/{wid}/copy-workflow" })]
+  },
+  create_custom_field_folder: {
+    next: raw((a) => `/locations/${e(a.locationId)}/customFields/search?documentType=folder&model=${e(a.model ?? "contact")}&skip=0&limit=1000`),
+    writes: [created({
+      on: "POST /locations/{loc}/customFields",
+      kind: "custom-field folder",
+      again: "/locations/{loc}/customFields/search",
+      rows: rowsIn("customFieldFolders"),
+      json: (row) => ({ customFieldFolder: row })
+    })]
+  },
+  pin_webhook_sample: {
+    next: raw((a) => `/hooks/inbound-webhook-request/reference/${e(a.triggerId)}?locationId=${e(a.locationId)}`),
+    noRead: {
+      "POST /hooks/{loc}/webhook-trigger/{triggerId}": "the hook starts the workflow for this sample, and the pin comes after it",
+      "PUT /hooks/inbound-webhook-request/set-as-reference/{requestId}": "the tool reads the pinned sample only after an accepted pin"
+    }
+  },
+  fast_forward_contacts: { next: at3("get_contacts_at_step", "workflowId", "stepId"), inTool: true },
+  declare_ab_test_winner: { next: at3("get_ab_test_stats", "workflowId", "stepId"), noRead: "the tool has no read of the winner" },
+  test_custom_code: { next: null, noRead: "the code may have run, and no read shows it. It can call other systems, so a second run can act twice" },
+  get_account_workflow_overview: { leaveAlone: "its POST counts trigger logs: a read" },
+  // ---- courses ----
+  build_course: {
+    next: (a, d) => d.created?.productId ? { tool: "get_course", args: { ...loc(a), courseId: d.created.productId } } : { tool: "list_courses", args: loc(a) },
+    writes: [created({
+      on: "POST /membership/locations/{loc}/products",
+      kind: "course",
+      name: (b) => b.title,
+      nameOf: (r) => r.title,
+      json: withId,
+      list: oneList(["products"], (ctx) => `/membership/locations/${e(ctx.args.locationId)}/products?doNotIncludeOffers=true&sendCustomizations=true`)
+    })],
+    noRead: { "*": "one of the many writes of a course build; the course itself shows what landed" }
+  },
+  set_course_access: {
+    next: (a, d) => d.productId ? { tool: "get_course_progress", args: { ...loc(a), courseId: d.productId } } : raw(() => `/membership/locations/${e(a.locationId)}/offers/${e(a.offerId)}`)(a, d),
+    writes: [watched({ on: "POST /membership/smart-list/attach-offer-user" }), watched({ on: "DELETE /membership/smart-list/user-offer-management" })]
+  },
+  edit_quiz_questions: {
+    next: raw((a) => `/membership/locations/${e(a.locationId)}/assessments/quiz/questions/${e(a.quizId)}`),
+    writes: [changed({ on: "POST /membership/locations/{loc}/assessments/quiz/questions", again: "/membership/locations/{loc}/assessments/quiz/questions/{quizId}", adds: true, saved: () => false })]
+  },
+  // ---- AI Studio ----
+  get_studio_preview: { leaveAlone: "its POST wakes the preview machine; a second one finds it awake" },
+  create_studio_site: {
+    next: at3("list_studio_sites"),
+    writes: [created({
+      on: "POST /vibe-ai/projects",
+      kind: "site",
+      json: (row) => ({ project: withId(row) }),
+      list: oneList(["projects"], (ctx) => `/vibe-ai/projects?alt_id=${e(ctx.args.locationId)}&alt_type=location`)
+    })]
+  },
+  generate_studio_site: { next: at3("get_studio_site_history", "projectId"), noRead: pendingStudio, reads: ["POST /v1/projects/highlevel-backend/databases/vibe-platform/documents:runQuery"] },
+  answer_studio_question: { next: at3("get_studio_site_history", "projectId"), noRead: pendingStudio },
+  cancel_studio_generation: { next: at3("get_studio_generation_status", "projectId", "messageId"), noRead: pendingStudio },
+  set_studio_secrets: { next: raw((a) => `/vibe-ai/projects/${e(a.projectId)}/secrets?alt_id=${e(a.locationId)}&alt_type=location`), noRead: "HighLevel shows the names of the secrets, never their values" },
+  publish_studio_site: {
+    next: at3("get_studio_site", "projectId"),
+    writes: [changed({ on: "POST /vibe-ai/projects/{projectId}/publish", again: "/vibe-ai/projects/{projectId}", saved: (v, { body: body3 }) => Boolean(v?.published_at) && String(v.published_version_id) === String(body3.version_id) })]
+  },
+  unpublish_studio_site: {
+    next: at3("get_studio_site", "projectId"),
+    writes: [changed({ on: "POST /vibe-ai/projects/{projectId}/unpublish", again: "/vibe-ai/projects/{projectId}", saved: (v) => v?.published_at === null })]
+  },
+  // ---- forms, snapshots, pipelines, lists ----
+  create_form: {
+    next: (a) => ({ tool: "list_forms", args: { ...loc(a), query: a.name } }),
+    writes: [
+      created({
+        on: "POST /forms/",
+        kind: "form",
+        inPlace: (row, body3) => !body3.parentId || samePlace(row, body3),
+        json: (row) => ({ form: { ...row, _id: row._id ?? row.id } }),
+        list: paged(["forms"], 50, (ctx, skip) => `/forms/?${new URLSearchParams({ locationId: ctx.args.locationId, skip: String(skip), limit: "50", productType: "form", type: "form", query: ctx.body.name })}`)
+      }),
+      watched({ on: "POST /forms/{id}" })
+    ]
+  },
+  update_form_data: { next: at3("get_form", "formId"), writes: [changed({ on: "POST /forms/{id}", again: "/forms/{id}" })] },
+  push_snapshot: { next: (a) => ({ tool: "get_snapshot_loads", args: { ...loc(a), what: "in_progress", snapshotId: a.snapshotId } }), noRead: "the push waits in a queue; the loads show it later" },
+  create_snapshot: {
+    next: at3("list_snapshots"),
+    writes: [created({
+      on: "POST /snapshots-appengine/v2/snapshots",
+      kind: "snapshot",
+      json: (row) => ({ snapshot: withId(row) }),
+      list: paged(["snapshots"], 100, (ctx, skip) => {
+        const companyId = new URLSearchParams(ctx.path.split("?")[1]).get("companyId");
+        return `/snapshots/v2/${e(companyId)}?${new URLSearchParams({ companyId, skip: String(skip), limit: "100", type: "own" })}`;
+      })
+    })]
+  },
+  refresh_snapshot: { next: at3("get_snapshot_contents", "snapshotId"), noRead: "the refresh runs in the background for minutes" },
+  manage_snapshot: {
+    next: at3("get_snapshot_contents", "snapshotId"),
+    writes: [
+      changed({ on: "DELETE /snapshots-appengine/snapshot/{snapshotId}", again: "/snapshots/v2/{companyId}" }),
+      changed({ on: "POST /snapshots-appengine/snapshot/{snapshotId}/update", again: "/snapshots/v2/{companyId}" }),
+      watched({ on: "POST /snapshots/{snapshotId}/assets-status" }),
+      watched({ on: "PATCH /snapshots/{snapshotId}/assets-status" })
+    ]
+  },
+  edit_pipeline: {
+    next: raw((a) => `/opportunities/pipelines?locationId=${e(a.locationId)}`),
+    reads: ["POST /opportunities/search"],
+    writes: [watched({ on: "PUT /opportunities/{opportunityId}" }), changed({ on: "PUT /opportunities/pipelines/{pipelineId}", again: "/opportunities/pipelines" })]
+  },
+  create_smart_list: {
+    next: at3("check_smart_lists"),
+    reads: ["POST /contacts/search/2"],
+    writes: [created({
+      on: "POST /contacts/smartlist/",
+      kind: "smart list",
+      name: (b) => b.listName,
+      nameOf: (r) => r.listName ?? r.name,
+      json: (row) => ({ smartList: withId(row) }),
+      list: async (ctx) => {
+        if (!ctx.gw.uid) throw new Error("the smart list read needs a user id");
+        return rowsIn("smartLists")(await ctx.get(`/contacts/smartlist/search?${new URLSearchParams({ locationId: ctx.args.locationId, userId: ctx.gw.uid, transform: "true" })}`, ctx.options));
+      }
+    })]
+  },
+  // ---- brand kit, stores ----
+  create_brand_voice: {
+    next: at3("list_brand_voices"),
+    writes: [created({ on: "POST /brand-boards/voices/", kind: "brand voice", again: "/brand-boards/voices/{locationId}", rows: rowsIn("brandVoices", "voices", "items") })]
+  },
+  create_custom_color: {
+    next: at3("list_custom_colors"),
+    writes: [created({ on: "POST /brand-boards/custom-colors/", kind: "color", list: async (ctx) => colors(await ctx.get(`/brand-boards/custom-colors/${ctx.args.locationId}`, ctx.options)) })]
+  },
+  update_custom_color: { next: at3("list_custom_colors"), writes: [changed({ on: "PUT /brand-boards/custom-colors/{locationId}/{colorId}", again: "/brand-boards/custom-colors/{locationId}" })] },
+  delete_custom_color: { next: at3("list_custom_colors"), writes: [changed({ on: "DELETE /brand-boards/custom-colors/{locationId}/{colorId}", again: "/brand-boards/custom-colors/{locationId}" })] },
+  import_custom_colors: { next: at3("list_custom_colors"), writes: [changed({ on: "POST /brand-boards/custom-colors/import", again: "/brand-boards/custom-colors/{locationId}", adds: true, saved: () => false })] },
+  set_custom_font_fallback: { next: at3("list_custom_fonts"), writes: [changed({ on: "PATCH /brand-boards/custom-fonts/{locationId}/{fontId}", again: "/brand-boards/custom-fonts/{locationId}" })] },
+  delete_custom_font: { next: at3("list_custom_fonts"), writes: [changed({ on: "DELETE /brand-boards/custom-fonts/{locationId}/{fontId}", again: "/brand-boards/custom-fonts/{locationId}" })] },
+  create_shipping_profile: { next: at3("list_shipping_profiles"), writes: [store("/store/shipping-profile", "shipping profile")] },
+  update_shipping_profile: { next: at3("list_shipping_profiles"), writes: [changed({ on: "PUT /store/shipping-profile/{profileId}", again: "/store/shipping-profile" })] },
+  delete_shipping_profile: { next: at3("list_shipping_profiles"), writes: [changed({ on: "DELETE /store/shipping-profile/{profileId}", again: "/store/shipping-profile" })] },
+  create_pickup_location: { next: at3("list_pickup_locations"), writes: [store("/store/pickup-store", "pickup location")] },
+  delete_pickup_location: { next: at3("list_pickup_locations"), writes: [changed({ on: "DELETE /store/pickup-store/{pickupId}", again: "/store/pickup-store" })] },
+  // ---- funnels, pages, redirects ----
+  build_funnel_page: { next: at3("get_funnel", "funnelId"), inTool: true },
+  edit_funnel: { next: at3("get_funnel", "funnelId"), inTool: true, reads: ["POST /funnels/lookup/exists", "POST /funnels/domain/invalidate-cache"] },
+  create_funnel: {
+    next: (a) => ({ tool: "find_ghl_site", args: { ...loc(a), list: true, search: a.name } }),
+    reads: ["POST /funnels/lookup/exists", "POST /funnels/funnel/webinar/sessions"],
+    writes: ["POST /funnels/funnel/create", "POST /templates/template/load", "POST /blogs/site"].map((on) => created({
+      on,
+      kind: "document",
+      name: (_, ctx) => ctx.args.name,
+      list: async (ctx) => {
+        const { rows: rows2, truncated } = await listAllDocuments({ call: ctx.call }, ctx.args.locationId);
+        if (!rows2 || truncated) throw new Error("the document list could not be read in full");
+        return rows2;
+      },
+      // The load of a template goes on after the answer: "processing" makes the tool wait for the steps.
+      json: (row) => ({ ...withId(row), data: { status: "processing", target: { assetId: row._id ?? row.id } } })
+    }))
+  },
+  get_funnel: { leaveAlone: "its POST lists webinar sessions: a read" },
+  find_ghl_site: { leaveAlone: "its POST counts redirect clicks: a read" },
+  edit_redirects: {
+    next: (a) => ({ tool: "find_ghl_site", args: { ...loc(a), includeRedirects: true } }),
+    reads: ["POST /funnels/lookup/exists"],
+    writes: [
+      created({ on: "POST /funnels/lookup/redirect", kind: "redirect", list: redirects, name: (b) => `${b.domain} ${b.path}`, nameOf: (r) => `${r.domain} ${r.path}`, json: (row) => ({ data: withId(row) }) }),
+      changed({ on: "PATCH /funnels/lookup/redirect/{id}", again: "/funnels/lookup/redirect/list" }),
+      changed({ on: "DELETE /funnels/lookup/redirect/{id}", again: "/funnels/lookup/redirect/list" })
+    ]
+  },
+  // ---- calendars, location ----
+  update_calendar: { next: at3("get_calendar", "calendarId"), writes: [changed({ on: "PUT /calendars/{calendarId}", again: "/calendars/{calendarId}" })] },
+  update_event: { next: raw((a) => `/events-management/event/${e(a.eventId)}?locationId=${e(a.locationId)}`), writes: [changed({ on: "PUT /events-management/event/{eventId}", again: "/events-management/event/{eventId}" })] },
+  set_calendar_feature_flags: {
+    next: raw((a) => `/calendars/location-settings/${e(a.locationId)}`),
+    writes: [changed({ on: "POST /calendars/location-settings/{locationId}/feature-flags", again: "/calendars/location-settings/{locationId}" })]
+  },
+  update_schedule: { next: raw((a) => `/calendars/schedules/${e(a.scheduleId)}`), writes: [changed({ on: "PUT /calendars/schedules/{scheduleId}", again: "/calendars/schedules/{scheduleId}" })] },
+  set_calendar_view_preferences: {
+    next: raw((a) => `/calendars/user-settings/${e(a.locationId)}/${e(a.userId)}/features`),
+    writes: [changed({ on: "POST /calendars/user-settings/features", again: "/calendars/user-settings/{locationId}/{userId}/features" })]
+  },
+  set_location_calendar_language: { next: at3("get_location"), writes: [changed({ on: "PUT /locations/{locationId}", again: "/locations/{locationId}", seesAll: true })] },
+  update_service_price: { next: raw((a) => `/calendars/services/${e(a.serviceId)}`), writes: [changed({ on: "PUT /calendars/services/{serviceId}", again: "/calendars/services/{serviceId}" })] },
+  set_coupon_price_scope: { next: raw((a) => `/payments/coupon/list?altId=${e(a.locationId)}&altType=location&limit=100&offset=0`), writes: [changed({ on: "PUT /payments/coupon", again: "/payments/coupon/list" })] },
+  update_location: { next: at3("get_location"), writes: [changed({ on: "PUT /locations/{loc}", again: "/locations/{loc}" })] },
+  // ---- blogs ----
+  upsert_blog_taxonomy: { next: at3("list_blog_taxonomy", "kind"), writes: [...taxonomy("categories"), ...taxonomy("authors")] },
+  delete_blog_taxonomy: { next: at3("list_blog_taxonomy", "kind"), writes: ["categories", "authors"].map((k) => changed({ on: `DELETE /blogs/${k}/{id}`, again: `/blogs/${k}` })) },
+  delete_blog_post: { next: at3("get_blog_post", "postId"), writes: [changed({ on: "DELETE /blogs/posts/{locationId}/{postId}", again: "/blogs/posts/all" })] },
+  create_blog_post: { next: at3("list_blog_posts", "blogId"), writes: [created({ on: "POST /blogs/posts", kind: "post", list: blogPosts, name: (b) => b.title, nameOf: (r) => r.title })] },
+  update_blog_post: { next: at3("get_blog_post", "postId"), writes: [changed({ on: "PUT /blogs/posts/{postId}", again: "/blogs/posts/{postId}" })] },
+  publish_blog_post: { next: at3("get_blog_post", "postId"), writes: [changed({ on: "PUT /blogs/posts/{postId}", again: "/blogs/posts/{postId}" })] },
+  duplicate_blog_post: { next: at3("get_blog_post", "postId"), writes: [created({ on: "POST /blogs/posts/duplicate", kind: "copy of the post", list: blogPosts, match: () => true })] },
+  archive_blog_post: { next: at3("get_blog_post", "postId"), writes: [changed({ on: "POST /blogs/posts/archive", again: "/blogs/posts/{postId}", part: (j) => j?.data?.blogPost ?? j?.blogPost, saved: (v) => v?.archived === true })] },
+  // ---- fields, values, tags, the inbox ----
+  manage_custom_field: { next: at3("list_account_entities"), writes: platform("customFields", "customField", "custom field") },
+  manage_custom_value: {
+    next: raw((a) => `/locations/${e(a.locationId)}/customValues`),
+    writes: [
+      created({
+        on: "POST /locations/{loc}/customValues",
+        kind: "custom value",
+        json: (row) => ({ customValue: row }),
+        list: async (ctx) => ctx.body.documentType === "folder" ? rowsIn("customValueFolders")(await ctx.get(`/locations/${ctx.args.locationId}/customValues/search?documentType=folder`, ctx.options)) : rowsIn("customValues")(await ctx.get(`/locations/${ctx.args.locationId}/customValues`, ctx.options))
+      }),
+      ...platform("customValues", "customValue", "custom value").slice(1, 2),
+      changed({ on: "DELETE /locations/{loc}/customValues/{id}", again: ["/locations/{loc}/customValues", "/locations/{loc}/customValues/search"] })
+    ]
+  },
+  manage_tag: { next: raw((a) => `/locations/${e(a.locationId)}/tags`), writes: platform("tags", "tag", "tag") },
+  manage_snippets: {
+    next: (a) => ({ tool: "manage_snippets", args: { ...loc(a), action: "list" } }),
+    writes: [
+      created({ on: "POST /snippets/{loc}", kind: "snippet", again: "/snippets/{loc}", rows: rowsIn("snippets"), inPlace: samePlace }),
+      changed({ on: "PUT /snippets/{loc}/{id}", again: "/snippets/{loc}" }),
+      changed({
+        on: "POST /snippets/{loc}/bulk/move",
+        again: "/snippets/{loc}",
+        part: (j) => j,
+        saved: (v, { body: body3 }) => rowsIn("snippets")(v).filter((r) => body3.snippetIds.includes(r._id ?? r.id)).every((r) => samePlace(r, body3))
+      }),
+      changed({ on: "DELETE /snippets/{loc}/{id}", again: "/snippets/{loc}" })
+    ]
+  },
+  manage_inbox_items: {
+    next: (a) => a.contactId ? { tool: "manage_inbox_items", args: { ...loc(a), action: "list_drafts", contactId: a.contactId } } : a.conversationIds?.length ? { tool: "raw_request", args: { ...loc(a), method: "GET", path: `/conversations/${e(a.conversationIds[0])}` } } : { tool: "read_conversation_settings", args: { ...loc(a), sections: ["savedViews"] } },
+    writes: [
+      created({ on: `POST ${views}`, kind: "saved view", again: views, rows: rowsIn("views") }),
+      changed({ on: `PUT ${views}/{id}`, again: views }),
+      changed({ on: `DELETE ${views}/{id}`, again: views }),
+      changed({
+        on: "POST /conversations/messages/drafts",
+        again: "/conversations/messages/drafts/{loc}/contacts/{contactId}",
+        adds: true,
+        part: (j) => j,
+        saved: (v, { body: body3 }) => rowsIn("drafts")(v).some((r) => r.body === body3.body)
+      }),
+      changed({ on: "DELETE /conversations/messages/drafts/{id}", again: "/conversations/messages/drafts/{loc}/contacts/{contactId}" }),
+      watched({ on: "POST /conversations/bulk" })
+    ]
+  },
+  manage_internal_chat: {
+    next: (a) => ({ tool: "search_messages", args: { ...loc(a), text: a.text } }),
+    reads: ["POST /conversations/internal/check"],
+    noRead: "a sent message has no list from before to compare with"
+  },
+  // ---- any route ----
+  raw_request: {
+    next: (a) => ({ tool: "raw_request", args: { ...loc(a), method: "GET", path: a.path, ...a.host ? { host: a.host } : {} } }),
+    anyRoute: true,
+    noRead: "it sends to any route, and the read that shows the change is not known here"
+  }
+};
+
 // core/foreign-accounts.mjs
 var WAITS = { read: 2e3, write: 15e3, again: 5 * 6e4 };
 var PAGE = 200;
-var MOST_PAGES = 100;
+var MOST_PAGES2 = 100;
 var isMap4 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var later = (ms) => new Promise((done) => {
   const t = setTimeout(done, ms);
@@ -148721,8 +150611,8 @@ var layersOf = (json3) => {
 };
 var partsIn = (top) => Object.entries(top).filter(([key, part]) => key !== "data" || !isMap4(part)).map(([, part]) => part);
 var mapsIn = (json3) => layersOf(json3).flatMap((top) => [top, ...partsIn(top).filter(isMap4)]);
-var rowsIn = (json3) => layersOf(json3).flatMap(partsIn).flatMap((part) => Array.isArray(part) ? part : isMap4(part) ? Object.values(part).filter(Array.isArray).flat() : []).filter(isMap4);
-var recordsIn = (json3) => [...mapsIn(json3), ...rowsIn(json3)];
+var rowsIn2 = (json3) => layersOf(json3).flatMap(partsIn).flatMap((part) => Array.isArray(part) ? part : isMap4(part) ? Object.values(part).filter(Array.isArray).flat() : []).filter(isMap4);
+var recordsIn = (json3) => [...mapsIn(json3), ...rowsIn2(json3)];
 var ownersIn = (json3) => {
   const quiet = new Set(layersOf(json3).filter((top) => hasId(top) && accountsOf(top).length).flatMap(partsIn));
   return recordsIn(json3).filter((o) => !quiet.has(o)).flatMap(accountsOf);
@@ -148732,11 +150622,12 @@ var provenBy = (json3) => {
   return i < 0 ? ownersIn(json3) : layers.slice(0, i + 1).flatMap(accountsOf);
 };
 var MANY_ACCOUNTS = /^\/(?:snapshots(?:-appengine)?|notifications\/users)(?:\/|\?|$)/i;
+var PAGE_CONTENT = /^\/funnels\/builder\/(?:page\/data|get-versions)$/i;
 var LIST_OF_ACCOUNTS = /^\/locations\/search(?:\/|$)/i;
 async function readAccounts(gw) {
   const ids3 = /* @__PURE__ */ new Set();
   let total = null, refused2 = null;
-  for (let page = 0; gw.companyId && page < MOST_PAGES; page += 1) {
+  for (let page = 0; gw.companyId && page < MOST_PAGES2; page += 1) {
     let r;
     try {
       r = await gw.call("GET", `/locations/search?${new URLSearchParams({ companyId: gw.companyId, limit: String(PAGE), skip: String(ids3.size) })}`);
@@ -148801,11 +150692,14 @@ function otherAccountsStatus(state2) {
   return status === "on" ? { layer: "on", known: others.size, ...complete ? {} : { note: "HighLevel gave a part of the list only" } } : status === "off" ? { layer: "off", why: `the list of the other accounts could not be read: ${why}. The rules by name, and the look at whose record it is, stay on.` } : { layer: status };
 }
 var SEEN = /* @__PURE__ */ new WeakMap();
+var PARTS = /* @__PURE__ */ new WeakMap();
 var MOST_SEEN = 5e4;
-var seenBy = (state2) => {
-  if (!SEEN.has(state2)) SEEN.set(state2, /* @__PURE__ */ new Map());
-  return SEEN.get(state2);
+var of = (maps, state2) => {
+  if (!maps.has(state2)) maps.set(state2, /* @__PURE__ */ new Map());
+  return maps.get(state2);
 };
+var seenBy = (state2) => of(SEEN, state2);
+var partsBy = (state2) => of(PARTS, state2);
 var keep = (seen, id, account) => {
   seen.delete(id);
   seen.set(id, account);
@@ -148816,27 +150710,32 @@ var trim = (seen) => {
     seen.delete(id);
   }
 };
-function remember(state2, json3, sent = "") {
-  const seen = seenBy(state2);
+var quietIds = (o, sent, other) => accountsOf(o).length || Object.entries(o).some(([key, v]) => /^alt_?type$/i.test(key) && typeof v === "string" && v && !/^location$/i.test(v)) || holdsPlace(o, other) ? [] : [o.id, o._id].filter((x) => ["string", "number"].includes(typeof x)).map(String).filter((id) => isObjectId(id) && !/^\d{1,3}$/.test(id) && !sent.includes(id));
+var plain3 = (word) => String(word ?? "").toLowerCase().replace(/[^a-z]/g, "");
+var kindOf2 = (list6) => plain3(list6).replace(/s$/, "");
+function remember(state2, json3, sent = "", other = none) {
+  const seen = seenBy(state2), parts = partsBy(state2);
   for (const o of recordsIn(json3)) {
-    const [account, other] = new Set(accountsOf(o));
-    if (account && !other) {
-      for (const id of [o.id, o._id]) if (["string", "number"].includes(typeof id) && !sent.includes(String(id))) keep(seen, String(id), account);
+    const [account, second] = new Set(accountsOf(o));
+    if (!account || second) continue;
+    for (const id of [o.id, o._id]) if (["string", "number"].includes(typeof id) && !sent.includes(String(id))) keep(seen, String(id), account);
+    for (const [list6, rows2] of Object.entries(o)) if (Array.isArray(rows2) && kindOf2(list6).length > 2) for (const row of rows2.filter(isMap4)) for (const id of quietIds(row, sent, other)) {
+      const known = parts.get(id);
+      keep(parts, id, known && known.account !== account ? {} : { account, kind: kindOf2(list6) });
     }
   }
   trim(seen);
+  trim(parts);
 }
 function rememberRows(state2, json3, account, sent, other) {
   const seen = seenBy(state2);
-  for (const o of rowsIn(json3)) if (!accountsOf(o).length && !Object.entries(o).some(([key, v]) => /^alt_?type$/i.test(key) && typeof v === "string" && v && !/^location$/i.test(v)) && !holdsPlace(o, other)) {
-    for (const id of [o.id, o._id].filter((x) => ["string", "number"].includes(typeof x)).map(String)) if (isObjectId(id) && !/^\d{1,3}$/.test(id) && !sent.includes(id) && !seen.has(id)) keep(seen, id, account);
-  }
+  for (const o of rowsIn2(json3)) for (const id of quietIds(o, sent, other)) if (!seen.has(id)) keep(seen, id, account);
   trim(seen);
 }
 var HOW = "This server is bound to the account of this folder. For another client, open the folder of that client, or bind this folder to it on purpose with /uxie-ghl-factory:internal-connect (bind mode).";
 var refusal2 = (detail, more = "Nothing was sent.") => fail(CODES.LOCATION_FORBIDDEN, detail, `${more} ${HOW}`);
 var thrown = (failure2) => Object.assign(new Error(failure2.detail), { code: failure2.code, detail: failure2.detail, remediation: failure2.remediation });
-function guardCall({ tool, args, deps, isRead = () => false, rowOf: rowOf2 = () => null, clock = Date.now, waits = WAITS }) {
+function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyChecks, rowOf: rowOf2 = () => null, clock = Date.now, waits = WAITS }) {
   const { state: state2 } = deps, allowed = state2?.allowedLocations;
   if (!allowed || !accountArguments(tool).length) return null;
   const named4 = accountArguments(tool).flatMap((at4) => valuesAt(args, at4)).filter((v) => typeof v === "string" && allowed.has(v));
@@ -148846,6 +150745,7 @@ function guardCall({ tool, args, deps, isRead = () => false, rowOf: rowOf2 = () 
   const mine = () => own.size ? own : allowed;
   const theirs = () => listOf3(state2).isOther ?? none;
   const mayBeOther = (id) => canBeAccount(id) && !allowed.has(id);
+  const checks = (method, path) => isCheck(method, partsOf3(path).join("/"));
   const start = () => startList({ state: state2, makeGw: deps.makeGw, loc: named4[0], clock, waits });
   const stop = (failure2) => {
     violation ??= failure2;
@@ -148857,7 +150757,7 @@ function guardCall({ tool, args, deps, isRead = () => false, rowOf: rowOf2 = () 
   };
   const targetOf = ({ method, path }) => {
     const { parts, at: at4 } = objectsOf(method, path), i = at4.at(-1), last = parts.length - 1;
-    return (i === void 0 ? !allowed.has(parts[last]) || method === "POST" : method === "POST" && i < last) ? null : parts[i ?? last];
+    return (i === void 0 ? !allowed.has(parts[last]) || method === "POST" : method === "POST" && i < last && !checks(method, path)) ? null : parts[i ?? last];
   };
   const readsOf = (target) => answers.flatMap(({ path, json: json3 }) => {
     const query = decoded4(queryOf(path)), asked = targetOf({ method: "GET", path }) === target || query.split("&").some((pair) => pair.split("=")[1] === target), found = [];
@@ -148880,20 +150780,22 @@ function guardCall({ tool, args, deps, isRead = () => false, rowOf: rowOf2 = () 
     const there = p2.at.join(".");
     return there === at4.join(".") || at4.length > 2 && there === at4.slice(1).join(".");
   }));
+  const readInCall = ({ at: at4, id }) => at4.length > 1 && answers.some(({ json: json3 }) => [...places(json3, (x) => x === id)].some((p2) => p2.at.slice(1 - at4.length).join(".") === at4.slice(1).join(".")));
   const addressFault = ({ method, path }) => {
     const route2 = String(path).split("?")[0], query = queryOf(path);
     if (namesId(route2, theirs())) return refusal2(`the path of this ${method} request holds the id of another account`);
     for (const pair of query.split("&")) if (namesId(pair, theirs())) return refusal2(`"${nameOf3([decoded4(pair.split("=")[0])]) || "a value"}" in the query of this ${method} request holds the id of another account`);
     return null;
   };
-  const faultOf = ({ method, path, body: body3 }) => {
+  const faultOf = ({ method, path, body: body3, copyOf = [] }) => {
     const fault = addressFault({ method, path });
     if (fault || !holdsPlace(body3, theirs())) return fault;
-    const target = targetOf({ method, path }), reads = target ? readsOf(target) : [], fine = /* @__PURE__ */ new Set();
+    const target = targetOf({ method, path }), reads = target ? readsOf(target) : [], fine = /* @__PURE__ */ new Set(), check3 = tool.name !== "raw_request" && checks(method, path);
+    const copied = (x) => (storedIn(x, copyOf.filter(isMap4)) || x.at.length > 1 && storedIn({ ...x, at: x.at.slice(1) }, copyOf.filter(isMap4))) && answers.some(({ json: json3 }) => holdsPlace(json3, (id) => id === x.id));
     for (const { at: at4, id } of places(body3, theirs())) {
       const place = `${id} ${at4.join(".")}`;
       if (fine.has(place)) continue;
-      if (storedIn({ at: at4, id }, reads)) fine.add(place);
+      if (storedIn({ at: at4, id }, reads) || check3 && readInCall({ at: at4, id }) || copied({ at: at4, id })) fine.add(place);
       else return refusal2(`the body of this ${method} request holds the id of another account${nameOf3(at4) ? ` (${nameOf3(at4)})` : ""}, and the stored object did not hold it`);
     }
     return null;
@@ -148905,7 +150807,7 @@ function guardCall({ tool, args, deps, isRead = () => false, rowOf: rowOf2 = () 
     const listed2 = rows2.some((id) => theirs()(id) || LIST_OF_ACCOUNTS.test(partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/")) && !allowed.has(id));
     if (!foreign.length && !listed2) return;
     const ofServer = !listed2 && foreign.every((id) => allowed.has(id));
-    if (!wrote2) remember(state2, json3);
+    if (!wrote2) remember(state2, json3, "", theirs());
     stop(refusal2(
       listed2 || foreign.length < owners.length ? `the answer to this ${verb} request holds rows of another account` : `this object belongs to another account${ofServer ? " than the one that the call names" : ""}`,
       wrote2 ? "HighLevel has taken this write: look at the object in HighLevel." : `Nothing is shown, and this request changed nothing.${ofServer ? " Call again with the locationId of the account that holds it." : ""}`
@@ -148924,7 +150826,11 @@ function guardCall({ tool, args, deps, isRead = () => false, rowOf: rowOf2 = () 
     const open2 = new Set(at4.filter((i2) => !seen.has(parts[i2]) && !(i2 > at4[0] && /^\d{1,3}$/.test(parts[i2])))), said2 = /* @__PURE__ */ new Map(), last = at4.at(-1);
     const named5 = (deep) => [...objectsNamed(fields2, true), ...objectsNamed(content, deep)];
     const stored = ({ at: place, id }) => object3 && readsOf(object3).some((o) => place.length ? [place, ...place.length > 2 ? [place.slice(1)] : []].some((p2) => wordsIn(standsAt(o, p2)).includes(id)) : Object.hasOwn(o, id));
-    const unknown2 = () => named5(false).filter((x) => !known(x.id) && !stored(x)), alien = () => named5(true).find((x) => isTheirs(x.id) && !stored(x));
+    const isPart = ({ at: place, id }) => {
+      const part = partsBy(state2).get(id);
+      return part?.kind && mine().has(part.account) && plain3(place.at(-1)).includes(part.kind);
+    };
+    const unknown2 = () => named5(false).filter((x) => !known(x.id) && !isPart(x) && !stored(x)), alien = () => named5(true).find((x) => isTheirs(x.id) && !stored(x));
     const exact = wire.join("/"), gets = [.../* @__PURE__ */ new Set([exact, ...at4.map((i2) => wire.slice(0, i2 + 1).join("/")).reverse()])].filter((p2) => (object3 || at4.length) && rowOf2("GET", p2));
     let shown = false;
     for (const get3 of gets) {
@@ -148943,7 +150849,7 @@ function guardCall({ tool, args, deps, isRead = () => false, rowOf: rowOf2 = () 
       answers.push({ path: asked, json: answer.json });
       note("silent");
       if (!MANY_ACCOUNTS.test(asked)) {
-        remember(state2, answer.json);
+        remember(state2, answer.json, "", theirs());
         for (const x of open2) if (mine().has(seen.get(parts[x]))) open2.delete(x);
       }
       const owners = provenBy(answer.json);
@@ -148958,23 +150864,38 @@ function guardCall({ tool, args, deps, isRead = () => false, rowOf: rowOf2 = () 
     const names = unknown2();
     if (!open2.size && !names.length || args.ownerUnknown === "checked") return null;
     const i = Math.max(...open2), read = said2.get(i), word = /^[A-Za-z][A-Za-z_-]{0,39}$/.test(parts[i - 1] ?? "") && !isObjectId(parts[i - 1]) ? parts[i - 1] : "";
+    const lists = i > at4[0] && at4.every((x) => x === i || !open2.has(x)) && rowOf2("GET", wire.slice(0, i).join("/")) ? `Ask GET ${wire.slice(0, i).join("/")} first: it stands below an object that is known as ours now, so the server remembers its rows, and the same call goes through. ` : "";
     const list6 = [...new Set(names.map((x) => nameOf3(x.at) ? `"${nameOf3(x.at)}"` : "a value"))].slice(0, 5).join(", ");
     return fail(
       CODES.LOCATION_FORBIDDEN,
       `nobody can say whose object ${[open2.size && `${word ? `"${word}" in ` : ""}the path of this ${method} request names`, list6 && `${list6} in this ${method} request names`].filter(Boolean).join(", and whose object ")}: HighLevel takes the id of every account of this login`,
-      `Nothing was sent. ${!open2.size ? "" : !read ? "No read of the catalogue shows it. " : `GET ${read.get} ${{ failed: "was asked and gave no answer", foreign: "was asked and names another account too", silent: "was asked and names no account" }[read.how]}. `}Find ${[open2.size && "the object", list6].filter(Boolean).join(" and ")} in a list of this account: when the request for the list names this account (locationId in the query, or in the path of a known route), the server remembers the rows, and the same call goes through. If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.`
+      `Nothing was sent. ${!open2.size ? "" : !read ? "No read of the catalogue shows it. " : `GET ${read.get} ${{ failed: "was asked and gave no answer", foreign: "was asked and names another account too", silent: "was asked and names no account" }[read.how]}. `}${lists}${lists && !list6 ? "" : `Find ${[open2.size && !lists && "the object", list6].filter(Boolean).join(" and ")} in a list of this account: when the request for the list names this account (locationId in the query, or in the path of a known route), the server remembers the rows, and the same call goes through. `}If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.`
     );
   };
   const askedFor = ({ method, path, body: body3 }) => {
-    const { parts, at: at4, row } = objectsOf(method, path), fields2 = fieldsOf(path), pairs2 = [...new URLSearchParams(queryOf(path))], ofLocation = pairs2.some(([key, v]) => /^alt(?:Type|_type)$/.test(key) && v === "location");
-    const [account] = [...parts.filter((_, i) => row?.[i] === "{locationId}" || parts[i - 1] === "locations"), ...pairs2.filter(([key]) => /^location(?:Id|_id)$/.test(key) || ofLocation && /^alt(?:Id|_id)$/.test(key)).map(([, v]) => v)].filter((x) => allowed.has(x));
+    const { parts, at: at4, row } = objectsOf(method, path), above = at4.map((i) => NO_OBJECT.test(parts[i - 1]) || NO_OBJECT.test((row?.[i] ?? "").replace(/[{}]/g, "")) ? null : seenBy(state2).get(parts[i])), fields2 = fieldsOf(path), pairs2 = [...new URLSearchParams(queryOf(path))], ofLocation = pairs2.some(([key, v]) => /^alt(?:Type|_type)$/.test(key) && v === "location");
+    const [account] = [...parts.filter((_, i) => row?.[i] === "{locationId}" || parts[i - 1] === "locations"), ...pairs2.filter(([key]) => /^location(?:Id|_id)$/.test(key) || ofLocation && /^alt(?:Id|_id)$/.test(key)).map(([, v]) => v), ...above].filter((x) => allowed.has(x));
     const second = [...parts, ...wordsIn(fields2)].some((x) => allowed.has(x) && x !== account);
-    return at4.length || !account || second || [...objectsNamed([...fields2, asJson(body3)], true)].some(({ id }) => !allowed.has(id) && seenBy(state2).get(id) !== account) ? null : account;
+    return at4.at(-1) === parts.length - 1 || !account || second || above.some((owner) => owner !== account) || [...objectsNamed([...fields2, asJson(body3)], true)].some(({ id }) => !allowed.has(id) && seenBy(state2).get(id) !== account) ? null : account;
+  };
+  const pageFirst = async (target, { path }, options) => {
+    if (!PAGE_CONTENT.test(partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/"))) return null;
+    for (const id of new Set(fieldsOf(path).flatMap((field2) => wordsIn(field2.pageId)))) {
+      if (mine().has(seenBy(state2).get(id))) continue;
+      const record2 = `/funnels/page/${encodeURIComponent(id)}`, answer = await target.call("GET", record2, void 0, options);
+      if (!answer?.ok) {
+        if (answer?.status === 404) continue;
+        return answer;
+      }
+      lookAt(answer.json, record2, "GET");
+      remember(state2, answer.json, "", theirs());
+    }
+    return null;
   };
   const send = async (run, target, method, path, body3, options) => {
     if (violation) throw thrown(violation);
-    const verb = String(method).toUpperCase(), request = { method: verb, path, body: options?.signedUpload === true ? void 0 : body3 };
-    const isWrite = verb !== "GET" && !isRead(verb, String(path));
+    const verb = String(method).toUpperCase(), request = { method: verb, path, body: options?.signedUpload === true ? void 0 : body3, copyOf: [options?.copyOf ?? []].flat(Infinity) };
+    const isWrite = verb !== "GET" && !isRead(verb, String(path)), check3 = checks(verb, path), changes = isWrite && !check3;
     const now = listOf3(state2);
     if ((now.status !== "on" || !now.complete) && (namesId(String(path), mayBeOther) || holdsPlace(request.body, mayBeOther))) {
       const list6 = start();
@@ -148983,14 +150904,14 @@ function guardCall({ tool, args, deps, isRead = () => false, rowOf: rowOf2 = () 
     const unknown2 = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown2;
     if (fault) stop(fault);
     if (listOf3(state2).status !== "on") requests.push(request);
-    const answer = await run();
+    const answer = await pageFirst(target, request, options) ?? await run();
     if (!answer?.ok) return answer;
-    if (isWrite) landed += 1;
-    lookAt(answer.json, path, verb, isWrite);
+    if (changes) landed += 1;
+    lookAt(answer.json, path, verb, changes);
     if (verb === "GET") answers.push({ path: String(path), json: answer.json });
-    if (MANY_ACCOUNTS.test(String(path))) return answer;
+    if (check3 || MANY_ACCOUNTS.test(String(path))) return answer;
     const text2 = () => decoded4(`${path} ${JSON.stringify(request.body) ?? ""}`), account = isWrite ? null : askedFor(request);
-    if (!isWrite || verb === "POST" && !objectsOf(verb, path).at.length) remember(state2, answer.json, isWrite ? text2() : "");
+    if (!isWrite || verb === "POST" && !objectsOf(verb, path).at.length) remember(state2, answer.json, isWrite ? text2() : "", theirs());
     if (account) rememberRows(state2, answer.json, account, text2(), theirs());
     return answer;
   };
@@ -149002,7 +150923,10 @@ function guardCall({ tool, args, deps, isRead = () => false, rowOf: rowOf2 = () 
     return new Proxy(target, { get(_, prop) {
       const v = target[prop];
       if (typeof v !== "function") return v;
-      return ["call", "callWithMeta", "stream"].includes(prop) ? (...given) => send(() => v.apply(target, given), target, ...given) : v.bind(target);
+      return ["call", "callWithMeta", "stream"].includes(prop) ? (...given) => {
+        const [a, b, c, o] = given, sent = o?.copyOf === void 0 ? given : [a, b, c, (({ copyOf: _2, ...rest2 }) => rest2)(o)];
+        return send(() => v.apply(target, sent), target, ...given);
+      } : v.bind(target);
     } });
   };
   const argumentFault = () => {
@@ -149253,7 +151177,7 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var FIRST = 80;
 var PAGE2 = 50;
-var plain3 = (html) => html.replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+var plain4 = (html) => html.replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 var animationOf = (node) => {
   const name = node?.class?.entranceAnimation?.value;
   return name ? { animation: String(name).split(" ").pop().replace("animate__", "") } : {};
@@ -149266,7 +151190,7 @@ function outlineOf(page, { search: search2, limit = PAGE2, offset = 0 } = {}) {
   const row = (node, hit) => {
     const own = texts.get(node.id) ?? [];
     const main = own.find((t) => t.field === "extra.text") ?? own.find((t) => t.field === "extra.customCode.rawCustomCode");
-    const shown = main ? plain3(scrubSecrets(main.text)) : "";
+    const shown = main ? plain4(scrubSecrets(main.text)) : "";
     return { id: node.id, meta: node.meta, section: home.get(node.id), ...hit ? { field: hit.field, near: hit.near } : shown ? { text: shown.length > FIRST ? `${shown.slice(0, FIRST)}\u2026` : shown } : {}, ...main ? { chars: main.text.length } : {}, ...animationOf(node) };
   };
   const found = search2 ? nodes.flatMap((node) => {
@@ -149937,20 +151861,20 @@ function judgeStyles({ pageData, pageId, pageName = null }) {
     }
     const styled = (n) => [n.styles, n.mobileStyles, n.wrapper, n.mobileWrapper].some((o) => o && typeof o === "object" && Object.keys(o).length > 0);
     const naked = nodes.filter((n) => !css.includes(n.id) && styled(n));
-    const kindOf2 = (n) => n.type === "element" ? n.meta ?? "element" : n.type;
+    const kindOf3 = (n) => n.type === "element" ? n.meta ?? "element" : n.type;
     const byKind = /* @__PURE__ */ new Map();
     for (const n of nodes) {
       if (!styled(n)) continue;
-      const k = kindOf2(n);
+      const k = kindOf3(n);
       const e2 = byKind.get(k) ?? { total: 0, naked: 0 };
       e2.total += 1;
       if (!css.includes(n.id)) e2.naked += 1;
       byKind.set(k, e2);
     }
-    const leafKinds = new Set(nodes.filter((n) => n.type === "element" && styled(n)).map(kindOf2));
+    const leafKinds = new Set(nodes.filter((n) => n.type === "element" && styled(n)).map(kindOf3));
     const anyCompiled = [...byKind].some(([k, e2]) => leafKinds.has(k) && e2.naked < e2.total);
     const noEmitter = anyCompiled ? new Set([...byKind].filter(([, e2]) => e2.total > 0 && e2.naked === e2.total).map(([t]) => t)) : /* @__PURE__ */ new Set();
-    const damaged = naked.filter((n) => !noEmitter.has(kindOf2(n)));
+    const damaged = naked.filter((n) => !noEmitter.has(kindOf3(n)));
     if (noEmitter.size) {
       findings.push({
         severity: "info",
@@ -149972,7 +151896,7 @@ function judgeStyles({ pageData, pageId, pageName = null }) {
         pageName,
         value: sec.id,
         occurrences: naked2.length,
-        sample: naked2.slice(0, 4).map((n) => `${kindOf2(n)}:${n.id}`),
+        sample: naked2.slice(0, 4).map((n) => `${kindOf3(n)}:${n.id}`),
         detail: `${naked2.length} element(s) in section '${sec.id}' carry their own styles but have NO selector in that section's compiled sectionStyles, so they render unstyled in public however correct they look in the builder. Usually a CLONE: a copied element gets a fresh id and inherits none of the template's rules. Fixing node styles/mobileStyles will NOT fix it \u2014 the compiled declaration has to be duplicated with the id substituted.`
       });
     }
@@ -151570,177 +153494,6 @@ function makeGateway({ tokenFile, loc: loc2, rail = "jwt", fetchImpl = fetch, sl
   return { call: call2, callWithMeta, stream, readBackUntil, loc: loc2, rail, uid: creds.uid, companyId: creds.companyId ?? null, capabilities: { unauthenticatedRawUpload: true } };
 }
 
-// core/edit-verify.mjs
-init_define_BUILDER_VALIDATORS();
-init_define_CONTACT_FILTER_FIELDS();
-init_define_ENDPOINT_CATALOG();
-init_define_ENDPOINT_OVERLAY();
-init_define_FUNNEL_ELEMENTS();
-init_define_TOOL_CATALOG();
-function expectedSubsetMismatches(expected, actual, path = "") {
-  if (Array.isArray(expected)) {
-    if (!Array.isArray(actual)) return [{ path, expected, actual }];
-    return expected.flatMap((value, index) => index < actual.length ? expectedSubsetMismatches(value, actual[index], `${path}[${index}]`) : [{ path: `${path}[${index}]`, expected: value, actual: void 0 }]);
-  }
-  if (expected && typeof expected === "object") {
-    if (!actual || typeof actual !== "object" || Array.isArray(actual)) {
-      return [{ path, expected, actual }];
-    }
-    return Object.entries(expected).flatMap(([key, value]) => {
-      const childPath = path ? `${path}.${key}` : key;
-      if (!Object.hasOwn(actual, key)) return [{ path: childPath, expected: value, actual: void 0 }];
-      return expectedSubsetMismatches(value, actual[key], childPath);
-    });
-  }
-  return Object.is(expected, actual) ? [] : [{ path, expected, actual }];
-}
-function verifyEditRoundTrip(expectedTemplates, beforeTemplates, gotTemplates, earlier) {
-  const expectedById = new Map(expectedTemplates.map((step) => [step.id, step]));
-  const gotById = new Map(gotTemplates.map((step) => [step.id, step]));
-  const expectedIds = new Set(expectedById.keys());
-  const beforeIds = new Set(beforeTemplates.map((step) => step.id));
-  const missingExpectedIds = [...expectedIds].filter((id) => !gotById.has(id));
-  const removedStillPresent = [...beforeIds].filter((id) => !expectedIds.has(id) && gotById.has(id));
-  const duplicateIds = gotTemplates.map((step) => step.id).filter((id, index, ids3) => ids3.indexOf(id) !== index);
-  const mismatchedGraphIds = [];
-  const droppedAttributes = [];
-  const valueMismatches = [];
-  const removedStillHeld = [];
-  for (const [id, expected] of expectedById) {
-    const got = gotById.get(id);
-    if (!got) continue;
-    const graphKeys = ["next", "parentKey", "parent", "order"];
-    if (graphKeys.some((key) => JSON.stringify(got[key]) !== JSON.stringify(expected[key]))) {
-      mismatchedGraphIds.push(id);
-    }
-    const dropped = Object.keys(expected.attributes ?? {}).filter((key) => !(key in (got.attributes ?? {})));
-    if (dropped.length) droppedAttributes.push({ id, dropped });
-    for (const mismatch of expectedSubsetMismatches(expected, got)) {
-      valueMismatches.push({ id, ...mismatch });
-    }
-    for (const path of leftBehind(expected, earlier.get(id), got)) removedStillHeld.push({ id, path });
-  }
-  const stepCountMatch = gotTemplates.length === expectedTemplates.length;
-  const roundTrip = stepCountMatch && missingExpectedIds.length === 0 && removedStillPresent.length === 0 && duplicateIds.length === 0 && mismatchedGraphIds.length === 0 && droppedAttributes.length === 0 && valueMismatches.length === 0 && removedStillHeld.length === 0;
-  return {
-    roundTrip,
-    stepCountMatch,
-    missingExpectedIds,
-    removedStillPresent,
-    duplicateIds: [...new Set(duplicateIds)],
-    mismatchedGraphIds,
-    droppedAttributes,
-    valueMismatches,
-    ...removedStillHeld.length ? { removedStillHeld } : {}
-  };
-}
-var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-function throughMap(value, idMap, key = "") {
-  if (typeof value === "string") {
-    if (key === "name" || key === "type") return value;
-    if (idMap.has(value)) return idMap.get(value);
-    let text2 = value;
-    for (const [from, to] of idMap) if (UUID_RE.test(from) && text2.includes(from)) text2 = text2.split(from).join(to);
-    return text2;
-  }
-  if (Array.isArray(value)) return value.map((item) => throughMap(item, idMap));
-  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [idMap.get(k) ?? k, throughMap(v, idMap, k)]));
-  return value;
-}
-var groupBy = (items, keyOf) => {
-  const groups = /* @__PURE__ */ new Map();
-  for (const item of items) {
-    const key = keyOf(item);
-    groups.set(key, [...groups.get(key) ?? [], item]);
-  }
-  return groups;
-};
-function matchByPlace(expected, before, got) {
-  const gotIds = new Set(got.map((s) => s.id));
-  const sentIds = new Set(expected.map((s) => s.id));
-  const beforeIds = new Set(before.map((s) => s.id));
-  const idMap = /* @__PURE__ */ new Map();
-  const twins = [];
-  let open2 = expected.filter((s) => !gotIds.has(s.id));
-  let strays = got.filter((s) => !sentIds.has(s.id) && !beforeIds.has(s.id));
-  const openIds = new Set(open2.map((s) => s.id));
-  const settled = (id) => !openIds.has(id) || idMap.has(id);
-  const placeOf3 = (s, map2) => JSON.stringify([s.type, s.name, ...[s.parentKey, s.parent].map((id) => map2.get(id) ?? id ?? null)]);
-  for (const withOrder of [true, false]) {
-    const keyOf = (s, map2) => placeOf3(s, map2) + (withOrder ? `#${s.order ?? ""}` : "");
-    for (let moved = true; moved; ) {
-      moved = false;
-      const ready = open2.filter((s) => settled(s.parentKey) && settled(s.parent));
-      for (const [key, sent] of groupBy(ready, (s) => keyOf(s, idMap))) {
-        const stored = strays.filter((s) => keyOf(s, /* @__PURE__ */ new Map()) === key);
-        if (sent.length !== 1 || stored.length !== 1) continue;
-        idMap.set(sent[0].id, stored[0].id);
-        strays = strays.filter((s) => s !== stored[0]);
-        moved = true;
-      }
-      open2 = open2.filter((s) => !idMap.has(s.id));
-    }
-  }
-  for (const [key, sent] of groupBy(open2.filter((s) => settled(s.parentKey) && settled(s.parent)), (s) => placeOf3(s, idMap))) {
-    const stored = strays.filter((s) => placeOf3(s, /* @__PURE__ */ new Map()) === key);
-    if (stored.length && (sent.length > 1 || stored.length > 1)) twins.push({ step: sent[0].name, type: sent[0].type, count: Math.max(sent.length, stored.length) });
-  }
-  return { idMap, twins };
-}
-function verifyEdit(expected, before, got) {
-  if (!Array.isArray(expected) || !Array.isArray(got)) return { answer: "unclear", sameById: false, idMap: {}, differences: [{ kind: "unread" }], report: null };
-  const { idMap, twins } = matchByPlace(expected, before ?? [], got);
-  const sent = idMap.size ? expected.map((step) => throughMap(step, idMap)) : expected;
-  const earlier = new Map((before ?? []).map((step) => [idMap.get(step.id) ?? step.id, idMap.size ? throughMap(step, idMap) : step]));
-  const report = { ...verifyEditRoundTrip(sent, before ?? [], got, earlier), reminted: [...idMap].map(([from, to]) => ({ from, to })) };
-  const sameById = !idMap.size && !report.missingExpectedIds.length;
-  const result = (answer, differences2) => ({ answer, sameById, idMap: Object.fromEntries(idMap), differences: differences2, report });
-  if (report.roundTrip) return result("saved", []);
-  if (twins.length) return result("unclear", twins.map((t) => ({ kind: "ambiguous", ...t })));
-  const sentById = new Map(sent.map((s) => [s.id, s]));
-  const gotById = new Map(got.map((s) => [s.id, s]));
-  const beforeIds = new Set((before ?? []).map((s) => s.id));
-  const nameOf7 = (id) => typeof id === "string" ? (gotById.get(id) ?? sentById.get(id))?.name ?? null : null;
-  const differences = [
-    ...report.missingExpectedIds.map((id) => ({ kind: "missing", step: sentById.get(id).name ?? id })),
-    ...got.filter((s) => !sentById.has(s.id)).map((s) => ({ kind: beforeIds.has(s.id) ? "still-there" : "extra", step: s.name ?? s.id })),
-    ...report.duplicateIds.map((id) => ({ kind: "double", step: nameOf7(id) ?? id }))
-  ];
-  const seen = /* @__PURE__ */ new Set();
-  const add = (id, path, want, have) => {
-    if (seen.has(`${id} ${path}`)) return;
-    seen.add(`${id} ${path}`);
-    const names = { want: nameOf7(want), have: nameOf7(have) };
-    differences.push({ kind: "changed", step: nameOf7(id) ?? id, path, ...names.want || names.have ? { pointsTo: names.have, expected: names.want } : {} });
-  };
-  for (const m of report.valueMismatches) add(m.id, m.path, m.expected, m.actual);
-  for (const { id, path } of report.removedStillHeld ?? []) {
-    if (["next", "parentKey", "parent", "order"].includes(path)) continue;
-    differences.push({ kind: "still-held", step: nameOf7(id) ?? id, path });
-  }
-  for (const id of report.mismatchedGraphIds) {
-    for (const key of ["next", "parentKey", "parent", "order"]) {
-      const [want, have] = [sentById.get(id)[key], gotById.get(id)[key]];
-      if (!sameValue(want, have) && !report.valueMismatches.some((m) => m.id === id && m.path.startsWith(key))) add(id, key, want, have);
-    }
-  }
-  return result("not-saved", differences);
-}
-function describeDifferences(differences, limit = 5) {
-  const one = (d) => ({
-    ambiguous: () => `${d.count} steps "${d.step}" (${d.type}) stand in one place and cannot be told apart`,
-    unread: () => "the steps could not be read",
-    missing: () => `the step "${d.step}" is missing`,
-    "still-held": () => `"${d.step}": ${d.path} still holds what the edit takes away`,
-    "still-there": () => `the step "${d.step}" is still there`,
-    extra: () => `the step "${d.step}" was not sent`,
-    double: () => `the step "${d.step}" is stored twice`,
-    changed: () => `"${d.step}": ${d.path} ${"pointsTo" in d ? `points to ${d.pointsTo ? `"${d.pointsTo}"` : "no step"}, not to ${d.expected ? `"${d.expected}"` : "no step"}` : "is not as sent"}`
-  })[d.kind]();
-  const more = differences.length - limit;
-  return differences.length ? `${differences.slice(0, limit).map(one).join("; ")}${more > 0 ? `; and ${more} more (data.verify)` : ""}.` : "";
-}
-
 // core/compose-keep.mjs
 init_define_BUILDER_VALIDATORS();
 init_define_CONTACT_FILTER_FIELDS();
@@ -151962,7 +153715,7 @@ function settingsDiff(requested, after) {
   const got = settingsFrom(after);
   return Object.entries(requested).map(([k, want]) => {
     const have = got[k];
-    const same8 = k === "funnelPath" ? normPath(have) === normPath(want) : JSON.stringify(have ?? "") === JSON.stringify(want ?? "");
+    const same8 = k === "funnelPath" ? normPath2(have) === normPath2(want) : JSON.stringify(have ?? "") === JSON.stringify(want ?? "");
     return { key: k, requested: want, readBack: have, applied: same8 };
   });
 }
@@ -151979,9 +153732,9 @@ function settingsSideEffects(requested, before, after, sentBody) {
   }
   return { materialised, changed: changed2 };
 }
-var normPath = (p2) => p2 == null ? p2 : `/${String(p2).replace(/^\/+/, "")}`;
+var normPath2 = (p2) => p2 == null ? p2 : `/${String(p2).replace(/^\/+/, "")}`;
 var isCopyPath = (path, source, part = "") => {
-  const [own, from] = [path, source].map((p2) => normPath(p2)?.toLowerCase() ?? "");
+  const [own, from] = [path, source].map((p2) => normPath2(p2)?.toLowerCase() ?? "");
   return from.length > 1 && own.startsWith(`${from}${part}`) && /^(-\d+)?$/.test(own.slice(from.length + part.length)) && own !== from;
 };
 var isCloneOf = (step, source) => Boolean(source) && step?.name === `${source.name} (Clone)` && isCopyPath(step.url, source.url);
@@ -152026,7 +153779,7 @@ function planUpdateStep({ funnel, stepId, name, url: url2, domainName }) {
     const pathCheck = checkStepPath(url2);
     if (pathCheck.refuse) return pathCheck;
     if (!domainName) return { refuse: "moving a step path needs the funnel's domain name, and it could not be resolved from the domain list" };
-    Object.assign(b, { url: normPath(url2), domainName });
+    Object.assign(b, { url: normPath2(url2), domainName });
   }
   return { method: "PUT", path: `/funnels/funnel/step/${enc(funnel._id ?? funnel.id)}`, body: b };
 }
@@ -152212,8 +153965,8 @@ var splitStamp = (d = /* @__PURE__ */ new Date()) => {
   return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} at ${hh}:${mm}:${ss} ${d.getHours() < 12 ? "AM" : "PM"} UTC${sign}${String(Math.floor(a / 60)).padStart(2, "0")}:${String(a % 60).padStart(2, "0")}`;
 };
 function additionalRoutesOf({ step, lookups, domainName }) {
-  const own = normPath(step?.url ?? "");
-  return (lookups ?? []).filter((r) => r.typeId === step?.id && r.type === "step" && (r.domain !== domainName || normPath(r.path) !== own)).map((r) => ({ lookup_id: r._id, path: r.path, domain: r.domain }));
+  const own = normPath2(step?.url ?? "");
+  return (lookups ?? []).filter((r) => r.typeId === step?.id && r.type === "step" && (r.domain !== domainName || normPath2(r.path) !== own)).map((r) => ({ lookup_id: r._id, path: r.path, domain: r.domain }));
 }
 function planSplit({ funnel, stepId, action, controlTraffic, winnerPageId, variationPath, domainName, locationId, now, additionalRoutes = [], routeAdditional }) {
   const fid = funnel._id ?? funnel.id;
@@ -152230,9 +153983,9 @@ function planSplit({ funnel, stepId, action, controlTraffic, winnerPageId, varia
         steps: [
           { method: "POST", path: "/funnels/funnel/clone-control-page/", body: { locationId, stepName: step.name, pageId: pages[0], domainName } },
           put({ pages: [pages[0], "<variation pageId from clone-control-page>"] }),
-          { method: "POST", path: "/funnels/lookup/create", body: { type: "page", typeId: "<variation pageId>", path: normPath(variationPath.trim()), funnelId: fid, locationId, domain: domainName } }
+          { method: "POST", path: "/funnels/lookup/create", body: { type: "page", typeId: "<variation pageId>", path: normPath2(variationPath.trim()), funnelId: fid, locationId, domain: domainName } }
         ],
-        exists: { domain: domainName, path: normPath(variationPath.trim()), locationId },
+        exists: { domain: domainName, path: normPath2(variationPath.trim()), locationId },
         step: stepView(step, 0)
       };
     }
@@ -152447,7 +154200,7 @@ function planAddProductPage({ funnel, locationId, name, url: url2, products }) {
   if (new Set(products.map((x) => x.id)).size !== products.length) return { refuse: "productIds names a product twice" };
   const pathCheck = checkStepPath(url2);
   if (pathCheck.refuse) return pathCheck;
-  const held = (funnel.steps ?? []).find((s) => normPath(s.url) === pathCheck.path);
+  const held = (funnel.steps ?? []).find((s) => normPath2(s.url) === pathCheck.path);
   if (held) return { refuse: `${pathCheck.path} is already the path of step "${held.name}" on this store` };
   const id = randomUUID2();
   return {
@@ -152563,333 +154316,6 @@ function ordersView(rows2, { steps = [], products = {} } = {}) {
   }));
 }
 var SALES_NOTE = 'The Sales tab is VERSION 1 order forms only (its own banner: "All orders/sales on version 2 of the funnel are available in Payments \u2192 Orders and Transactions"). A funnel on version 2 order forms \u2014 every new one \u2014 lists nothing here even when it has sales; read those in Payments (orders / transactions). Customer names and emails are not joined: contactId is returned.';
-
-// core/funnel-create.mjs
-init_define_BUILDER_VALIDATORS();
-init_define_CONTACT_FILTER_FIELDS();
-init_define_ENDPOINT_CATALOG();
-init_define_ENDPOINT_OVERLAY();
-init_define_FUNNEL_ELEMENTS();
-init_define_TOOL_CATALOG();
-var BLOG_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-var KINDS = Object.freeze(["funnel", "website", "store", "webinar", "blog"]);
-var FOLDER_KINDS = Object.freeze(["funnel", "website"]);
-var BLANK_TEMPLATES = Object.freeze({ store: "6841a9953740196dc6e4031a", webinar: "684001d9bd9f6a3e0b118e89", webinarOnDemand: "683fff83bd9f6ac22b118e81" });
-var DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
-var INSTANT = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)$/;
-function wallParts(ms, timeZone) {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(ms)).filter((p2) => p2.type !== "literal").map((p2) => [p2.type, p2.value]));
-  return { day: `${parts.year}-${parts.month}-${parts.day}`, hhmm: `${parts.hour}:${parts.minute}` };
-}
-function zonedToUtc(day, hhmm, timeZone) {
-  const [y, mo, d] = day.split("-").map(Number);
-  const [h, mi] = hhmm.split(":").map(Number);
-  const asUtc = Date.UTC(y, mo - 1, d, h, mi);
-  const offsetAt = (ms2) => {
-    const w = wallParts(ms2, timeZone);
-    const [wy, wmo, wd] = w.day.split("-").map(Number);
-    const [wh, wmi] = w.hhmm.split(":").map(Number);
-    return Date.UTC(wy, wmo - 1, wd, wh, wmi) - ms2;
-  };
-  let ms = asUtc - offsetAt(asUtc);
-  ms = asUtc - offsetAt(ms);
-  const back = wallParts(ms, timeZone);
-  return back.day === day && back.hhmm === hhmm ? ms : null;
-}
-function webinarStartUtc({ timezone, date: date5, startTime }) {
-  try {
-    new Intl.DateTimeFormat("en-US", { timeZone: timezone });
-  } catch {
-    return { refuse: `webinar.timezone ${JSON.stringify(timezone)} is not an IANA timezone (e.g. America/New_York)` };
-  }
-  let day;
-  if (DAY.test(date5)) day = date5;
-  else if (INSTANT.test(date5)) {
-    const ms2 = Date.parse(date5);
-    if (Number.isNaN(ms2)) return { refuse: `webinar.date ${JSON.stringify(date5)} is not a valid date-time` };
-    const wall = wallParts(ms2, timezone);
-    if (wall.hhmm !== startTime) {
-      return { refuse: `webinar.date ${date5} is ${wall.day} ${wall.hhmm} in ${timezone}, not the startTime ${startTime}: its offset disagrees with the webinar timezone. Pass the calendar day alone (e.g. "${date5.slice(0, 10)}") and the tool converts ${startTime} ${timezone} to UTC.` };
-    }
-    day = wall.day;
-  } else return { refuse: 'webinar.date is the calendar day of the session, "YYYY-MM-DD" (an ISO date-time is accepted only when its offset agrees with webinar.timezone)' };
-  const ms = zonedToUtc(day, startTime, timezone);
-  if (ms === null) return { refuse: `${day} ${startTime} does not exist in ${timezone} (a daylight-saving gap); pick another start time` };
-  return { utc: new Date(ms).toISOString().replace(".000Z", "Z"), day };
-}
-var STORE_DANGLING_FORM_NOTE = `The blank store's "Contact Us" page embeds a form that lives in GHL's template account, not on this location: it renders no working form until you bind one of yours (build_funnel_page edit mode, set the form element's formId). audit_site reports it as a dangling reference.`;
-var HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
-function planCreateFunnel({ kind, name, locationId, companyId, description, webinar, formName, video, now, folderId, blog }) {
-  if (!KINDS.includes(kind)) return { refuse: `kind must be one of ${KINDS.join(", ")}` };
-  if (typeof name !== "string" || !name.trim()) return { refuse: "name is required" };
-  if (blog !== void 0 && kind !== "blog") return { refuse: "blog {urlSlug, domain} belongs to kind blog only" };
-  if (folderId !== void 0 && !FOLDER_KINDS.includes(kind)) return { refuse: `folderId files a ${FOLDER_KINDS.join(" or ")} in a folder; for a ${kind} the folder scoping of its list was not measured, so it is not offered \u2014 create it and move it on the Sites screen` };
-  if (folderId !== void 0 && (typeof folderId !== "string" || !folderId.trim())) return { refuse: "folderId is a folder id (find_ghl_site list:true folders:true)" };
-  const n = name.trim();
-  switch (kind) {
-    case "funnel":
-    case "website":
-      return { method: "POST", path: "/funnels/funnel/create", body: { locationId, name: n, type: kind, ...folderId ? { parentId: folderId } : {} } };
-    case "blog": {
-      if (blog?.urlSlug !== void 0 && !BLOG_SLUG.test(String(blog.urlSlug))) return { refuse: "blog.urlSlug is lower-case letters, digits and single dashes (e.g. my-blog)" };
-      if (blog?.urlSlug === void 0 !== (blog?.domainId === void 0) && blog) return { refuse: "blog.domain and blog.urlSlug go together: the blog is served at <domain>/<slug>" };
-      return { method: "POST", path: "/blogs/site", body: { locationId, title: n, ...blog?.urlSlug ? { urlSlug: blog.urlSlug, domain: blog.domainId } : {}, description: description ?? "" } };
-    }
-    case "store":
-      return { method: "POST", path: "/templates/template/load", body: { templateId: BLANK_TEMPLATES.store, locationId, product: "stores", extras: { name: n } } };
-    case "webinar":
-      return planWebinar({ name: n, locationId, companyId, webinar: webinar ?? {}, formName, video, now });
-    default:
-      return { refuse: `unknown kind ${kind}` };
-  }
-}
-var RECURRENCE = Object.freeze(["DAILY", "WEEKLY", "MONTHLY"]);
-var WEEKDAYS = Object.freeze(["SU", "MO", "TU", "WE", "TH", "FR", "SA"]);
-var MAX_OCCURRENCES = 50;
-var isHttpUrl = (u) => {
-  try {
-    return /^https?:$/.test(new URL(u).protocol);
-  } catch {
-    return false;
-  }
-};
-function planRecurrence(rec, { timezone, day, startTime }) {
-  if (!rec || typeof rec !== "object" || Array.isArray(rec)) return { refuse: "webinar.recurring is {frequency: DAILY|WEEKLY|MONTHLY, repeat?, occurrences | endDate, weeklyDays | monthlyDay | monthlyWeek+monthlyWeekDay}" };
-  const f = String(rec.frequency ?? "").toUpperCase();
-  if (f === "NO_FIXED_TIME") return { refuse: 'webinar.recurring NO_FIXED_TIME is not offered: its stored shape was never measured. Create a DAILY / WEEKLY / MONTHLY series, or set "No fixed time" on the Edit webinar screen' };
-  if (!RECURRENCE.includes(f)) return { refuse: `webinar.recurring.frequency must be one of ${RECURRENCE.join(", ")}` };
-  const repeat = f === "DAILY" ? 1 : rec.repeat ?? 1;
-  if (!Number.isInteger(repeat) || repeat < 1 || repeat > 12) return { refuse: "webinar.recurring.repeat is a whole number of weeks / months, 1 to 12 (a daily series always repeats every day)" };
-  if (rec.occurrences !== void 0 && rec.endDate !== void 0) return { refuse: "name the end of the series ONE way: webinar.recurring.occurrences (After) or webinar.recurring.endDate (By), not both" };
-  const out = { frequency: f, repeat };
-  if (rec.endDate !== void 0) {
-    if (!DAY.test(rec.endDate)) return { refuse: 'webinar.recurring.endDate is the last day of the series, "YYYY-MM-DD"' };
-    if (rec.endDate < day) return { refuse: `webinar.recurring.endDate ${rec.endDate} is before the first session (${day})` };
-    const ms = zonedToUtc(rec.endDate, startTime, timezone);
-    if (ms === null) return { refuse: `${rec.endDate} ${startTime} does not exist in ${timezone} (a daylight-saving gap); pick another end day` };
-    out.endDate = new Date(ms).toISOString().replace(".000Z", "Z");
-  } else {
-    const occ = rec.occurrences ?? 7;
-    if (!Number.isInteger(occ) || occ < 1 || occ > MAX_OCCURRENCES) return { refuse: `webinar.recurring.occurrences is a whole number, 1 to ${MAX_OCCURRENCES}` };
-    out.occurrences = occ;
-  }
-  Object.assign(out, { weeklyDays: [], monthlyDays: [], monthlyOccurenceWeeks: [], monthlyOccurenceWeekDays: [] });
-  if (f === "WEEKLY") {
-    const d = rec.weeklyDays;
-    if (!Array.isArray(d) || !d.length || d.some((x) => !WEEKDAYS.includes(x)) || new Set(d).size !== d.length) return { refuse: `webinar.recurring.weeklyDays is one or more of ${WEEKDAYS.join(", ")} (no repeats)` };
-    out.weeklyDays = d;
-  } else if (f === "MONTHLY") {
-    const custom2 = rec.monthlyWeek !== void 0 || rec.monthlyWeekDay !== void 0;
-    if (custom2 && rec.monthlyDay !== void 0) return { refuse: "MONTHLY is a day of the month (monthlyDay) OR a weekday of a week (monthlyWeek + monthlyWeekDay), not both" };
-    if (custom2) {
-      if (!Number.isInteger(rec.monthlyWeek) || rec.monthlyWeek < 1 || rec.monthlyWeek > 4 || !WEEKDAYS.includes(rec.monthlyWeekDay)) return { refuse: `webinar.recurring.monthlyWeek is 1 to 4 (First to Fourth) and monthlyWeekDay one of ${WEEKDAYS.join(", ")} ("Last" was never measured)` };
-      Object.assign(out, { monthlyOccurenceWeeks: [rec.monthlyWeek], monthlyOccurenceWeekDays: [rec.monthlyWeekDay], monthlyOccurenceType: "custom" });
-    } else {
-      const md = rec.monthlyDay ?? 1;
-      if (!Number.isInteger(md) || md < 1 || md > 31) return { refuse: "webinar.recurring.monthlyDay is the day of the month, 1 to 31" };
-      Object.assign(out, { monthlyDays: [md], monthlyOccurenceType: "day" });
-    }
-  } else if (rec.weeklyDays !== void 0 || rec.monthlyDay !== void 0 || rec.monthlyWeek !== void 0) return { refuse: "weeklyDays / monthlyDay / monthlyWeek do not apply to a DAILY series" };
-  return { settings: out };
-}
-function planWebinar({ name, locationId, companyId, webinar: w, formName, video, now = Date.now() }) {
-  const type = w.type ?? "live";
-  if (!["live", "onDemand"].includes(type)) return { refuse: 'webinar.type is "live" or "onDemand"' };
-  if (!w.formId) return { refuse: "a webinar needs webinar.formId \u2014 the New webinar wizard requires a registration form (one of this location's forms)" };
-  if (!companyId) return { refuse: "this credential carries no company id, and the webinar template load sends one" };
-  const timezone = w.timezone ?? (type === "onDemand" ? "America/New_York" : void 0);
-  if (type === "onDemand") {
-    const stray = ["date", "startTime", "endTime", "recurring", "videoUrl"].filter((k) => w[k] !== void 0);
-    if (stray.length) return { refuse: `an on-demand webinar has no schedule or live link: drop webinar.{${stray.join(", ")}} (the recording is webinar.video, a Media Storage file)` };
-    if (!w.video) return { refuse: "an on-demand webinar needs webinar.video \u2014 a video file in this location's Media Storage (its id, or its exact name)" };
-    if (!video?.url) return { refuse: `webinar.video ${JSON.stringify(w.video)} was not resolved to a Media Storage video` };
-    try {
-      new Intl.DateTimeFormat("en-US", { timeZone: timezone });
-    } catch {
-      return { refuse: `webinar.timezone ${JSON.stringify(timezone)} is not an IANA timezone (e.g. America/New_York)` };
-    }
-    return {
-      method: "POST",
-      path: "/templates/template/load",
-      body: {
-        companyId,
-        templateId: BLANK_TEMPLATES.webinarOnDemand,
-        locationId,
-        product: "webinars",
-        subProduct: "onDemand",
-        parentId: "",
-        extras: { name, webinarProperties: {
-          timezone,
-          endDate: "",
-          endTime: "",
-          webinarEndTime: "",
-          recurring: false,
-          recurringSettings: {},
-          webinarType: "demand",
-          formId: w.formId,
-          formName: formName ?? "",
-          videoUrl: video.url,
-          videoName: video.name ?? "",
-          videoId: video.id ?? "",
-          templateName: 1
-        } }
-      }
-    };
-  }
-  const missing = ["timezone", "date", "startTime", "endTime", "videoUrl"].filter((k) => !w[k]);
-  if (missing.length) return { refuse: `a live webinar needs webinar.{${missing.join(", ")}} \u2014 the New webinar wizard requires them (videoUrl is the live link)` };
-  if (w.video !== void 0) return { refuse: "webinar.video is the on-demand recording; a live webinar takes its live link as webinar.videoUrl" };
-  if (!HHMM.test(w.startTime) || !HHMM.test(w.endTime)) return { refuse: 'webinar.startTime and webinar.endTime are "HH:mm" (24h)' };
-  if (w.endTime <= w.startTime) return { refuse: `webinar.endTime ${w.endTime} must be after startTime ${w.startTime} on the same day` };
-  if (!isHttpUrl(w.videoUrl)) return { refuse: "webinar.videoUrl is the live webinar link, an http(s) URL" };
-  const start = webinarStartUtc(w);
-  if (start.refuse) return { refuse: start.refuse };
-  if (Date.parse(start.utc) <= now) return { refuse: `the webinar starts ${start.utc}, which is not in the future \u2014 the wizard's date picker does not offer past days` };
-  let recurringSettings = {};
-  let recurring = false;
-  let series = null;
-  if (w.recurring !== void 0) {
-    const r = planRecurrence(w.recurring, { timezone: w.timezone, day: start.day, startTime: w.startTime });
-    if (r.refuse) return { refuse: r.refuse };
-    recurring = true;
-    recurringSettings = r.settings;
-    series = { frequency: r.settings.frequency, occurrences: r.settings.occurrences ?? null, endDate: r.settings.endDate ?? null };
-  }
-  return {
-    method: "POST",
-    path: "/templates/template/load",
-    sessionStart: start.utc,
-    ...series ? { series } : {},
-    body: {
-      companyId,
-      templateId: BLANK_TEMPLATES.webinar,
-      locationId,
-      product: "webinars",
-      subProduct: "live",
-      parentId: "",
-      extras: { name, webinarProperties: {
-        timezone: w.timezone,
-        endDate: start.utc,
-        endTime: w.startTime,
-        webinarEndTime: w.endTime,
-        recurring,
-        recurringSettings,
-        webinarType: "live",
-        formId: w.formId,
-        formName: formName ?? "",
-        videoUrl: w.videoUrl,
-        videoName: "",
-        videoId: "",
-        templateName: 1
-      } }
-    }
-  };
-}
-var STORE_BLANK_STEP_COUNT = 7;
-function templateLoadOutcome(json3) {
-  const status = json3?.data?.status ?? null;
-  return { status, complete: status === "completed", err: json3?.data?.err ?? json3?.err ?? null };
-}
-function createdId(kind, json3) {
-  if (kind === "funnel" || kind === "website") return json3?.id ?? null;
-  if (kind === "store" || kind === "webinar") return json3?.data?.target?.assetId ?? null;
-  return json3?.id ?? json3?._id ?? json3?.data?._id ?? json3?.data?.id ?? null;
-}
-var EXPECT_TYPE = Object.freeze({ funnel: "funnel", website: "website", store: "website", webinar: "webinar", blog: "blog" });
-async function listAllDocuments(gw, locationId, { pageSize = 100, maxPages = 50 } = {}) {
-  const byId = /* @__PURE__ */ new Map();
-  let count3 = null;
-  for (let offset = 0, i = 0; i < maxPages; i++) {
-    const r = await gw.call("GET", `/funnels/funnel/list?locationId=${encodeURIComponent(locationId)}&limit=${pageSize}&offset=${offset}`);
-    if (!r.ok) return { res: r, rows: null };
-    const page = r.json?.funnels ?? r.json?.data ?? [];
-    count3 = r.json?.count ?? count3;
-    const before = byId.size;
-    for (const f of page) byId.set(f._id ?? f.id, f);
-    offset += page.length;
-    if (!page.length || page.length < pageSize || count3 != null && byId.size >= count3 || byId.size === before) return { res: r, rows: [...byId.values()], count: count3 ?? byId.size, pages: i + 1 };
-  }
-  return { res: null, rows: [...byId.values()], count: count3 ?? byId.size, truncated: true };
-}
-async function listFolders(gw, locationId, type, { pageSize = 100, maxPages = 50 } = {}) {
-  const byId = /* @__PURE__ */ new Map();
-  for (let offset = 0, i = 0; i < maxPages; i++) {
-    const r = await gw.call("GET", `/funnels/funnel/list?locationId=${encodeURIComponent(locationId)}&type=${encodeURIComponent(type)}&category=all&limit=${pageSize}&offset=${offset}`);
-    if (!r.ok) return { res: r, rows: null };
-    const page = r.json?.funnels ?? r.json?.data ?? [];
-    for (const f of page) if (f.category === "folder" && f.type === type) byId.set(f._id ?? f.id, { id: f._id ?? f.id, name: f.name, type: f.type });
-    offset += page.length;
-    const total = r.json?.count;
-    if (!page.length || page.length < pageSize || total != null && offset >= total) return { res: r, rows: [...byId.values()] };
-  }
-  return { res: null, rows: [...byId.values()], truncated: true };
-}
-async function findMediaVideo(gw, locationId, ref, { pageSize = 20, maxPages = 50 } = {}) {
-  const hits = [];
-  for (let offset = 0, i = 0; i < maxPages; i++) {
-    const r = await gw.call("GET", `/medias/files?altId=${encodeURIComponent(locationId)}&altType=location&type=file&limit=${pageSize}&offset=${offset}&sortBy=createdAt&sortOrder=desc`);
-    if (!r.ok) return { res: r, hits: null };
-    const files = r.json?.files ?? [];
-    for (const f of files) if (!f.deleted && String(f.contentType ?? "").startsWith("video/") && (f._id === ref || f.name === ref)) hits.push({ id: f._id, url: f.url, name: f.name });
-    if (files.length < pageSize) break;
-    offset += files.length;
-  }
-  return { hits };
-}
-var WEBINAR_RECIPE_TEMPLATE_ID = "5c1dabb4-d31d-46dd-b455-fdcf719560b3";
-function webinarView(funnel, sessions, locationId, now = Date.now()) {
-  const wp = funnel.webinarProperties ?? {};
-  const rs = wp.recurringSettings ?? {};
-  const rows2 = Array.isArray(wp.notifications) ? wp.notifications : [];
-  const list6 = (sessions ?? []).map((x) => ({ start: x.sessionStart, end: x.sessionEnd, timezone: x.timezone })).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
-  const onDemand = wp.webinarType === "demand";
-  const base = "https://app.gohighlevel.com/v2/location";
-  return {
-    type: onDemand ? "onDemand" : wp.webinarType ?? null,
-    timezone: wp.timezone ?? null,
-    stored: { endDate: wp.endDate ?? null, endTime: wp.endTime ?? null, webinarEndTime: wp.webinarEndTime ?? null },
-    recurring: wp.recurring === true ? {
-      frequency: rs.frequency ?? null,
-      repeat: rs.repeat ?? null,
-      occurrences: rs.occurrences ?? null,
-      endDate: rs.endDate ?? null,
-      weeklyDays: rs.weeklyDays ?? [],
-      monthlyDays: rs.monthlyDays ?? [],
-      monthlyOccurenceType: rs.monthlyOccurenceType ?? null,
-      monthlyOccurenceWeeks: rs.monthlyOccurenceWeeks ?? [],
-      monthlyOccurenceWeekDays: rs.monthlyOccurenceWeekDays ?? [],
-      rrule: rs.rrule ?? null
-    } : null,
-    form: { id: wp.formId ?? null, name: wp.formName ?? null },
-    ...onDemand ? { video: { url: wp.videoUrl ?? null, name: wp.videoName ?? null, id: wp.videoId ?? null } } : { liveUrl: wp.videoUrl ?? null },
-    sessions: { count: list6.length, next: list6.find((x) => Date.parse(x.start) > now) ?? null, all: list6 },
-    notifications: {
-      sender: { name: wp.senderName ?? null, email: wp.senderEmailAddress ?? null },
-      templateFolderId: wp.templateFolderId ?? null,
-      rows: rows2.map((r) => ({ type: r.type, action: r.action, enabled: r.enabled === true, offset: r.offset ?? null, templateId: r.templateId ?? null }))
-    },
-    links: {
-      edit: "Sites \u2192 Webinars \u2192 \u22EE \u2192 Edit (schedule, recurrence, live link, notifications are saved there)",
-      guests: wp.formId ? `${base}/${locationId}/form-builder/submissions?id=${wp.formId}&page=1&limit=25` : null,
-      workflowRecipe: {
-        templateId: WEBINAR_RECIPE_TEMPLATE_ID,
-        title: "Recipe - Webinar Registration Confirmation & Reminders",
-        url: `${base}/${locationId}/automation/new-workflow?highlightedCardId=${WEBINAR_RECIPE_TEMPLATE_ID}`,
-        note: `The Edit webinar screen's "Webinar recipe" button opens this URL in a new tab; GHL redirects it to the Workflows list with the recipe id kept in the query. The recipe is a workflow TEMPLATE (list_workflow_templates lists it), not a workflow on this account: nothing is installed until you create one from it, and a published copy emails registrants.`
-      }
-    },
-    note: "endDate + endTime store the FIRST SESSION's START (webinarEndTime is its end); the sessions list is what GHL runs. A one-off webinar saved from the Edit screen carries the browser's UTC offset in endDate, not the webinar timezone (rule 47)."
-  };
-}
-function sessionWarnings(sessions, { timezone, startTime, startUtc }) {
-  const out = [];
-  if (!sessions.length) return out;
-  const first = Date.parse(sessions[0].start);
-  if (first > Date.parse(startUtc)) out.push(`The first session is ${sessions[0].start}, not the start date you gave (${startUtc}): a series starts at the first day matching its rule on or after the start day.`);
-  const drift = sessions.filter((x) => wallParts(Date.parse(x.start), timezone).hhmm !== startTime);
-  if (drift.length) out.push(`${drift.length} of ${sessions.length} sessions run at ${wallParts(Date.parse(drift[0].start), timezone).hhmm} ${timezone}, not ${startTime}: GHL keeps the first session's UTC time, so the series drifts an hour across a daylight-saving change (first drifted session ${drift[0].start}). Split the series at the clock change to keep the local time.`);
-  return out;
-}
 
 // core/builder-save-drift.mjs
 init_define_BUILDER_VALIDATORS();
@@ -156202,9 +157628,9 @@ var MAX_PAGES3 = 200;
 var SITE_PAGE = 100;
 var SITE_LIST = { method: "GET", path: "/funnels/funnel/blog/list/", origin: SERVICES5 };
 var KINDS2 = { category: { path: "categories", key: "categories", nameKey: "label" }, author: { path: "authors", key: "authors", nameKey: "name" } };
-var idOf = (r) => r?._id ?? r?.id;
-var postRow = (r) => ({ id: idOf(r), title: r.title, status: r.status, publishedAt: r.publishedAt, archived: r.archived, urlSlug: r.urlSlug, blogId: r.blogId, updatedAt: r.updatedAt });
-var taxRow = (kind, r) => ({ id: idOf(r), name: r[KINDS2[kind].nameKey], urlSlug: r.urlSlug, description: r.description, canonicalLink: r.canonicalLink });
+var idOf2 = (r) => r?._id ?? r?.id;
+var postRow = (r) => ({ id: idOf2(r), title: r.title, status: r.status, publishedAt: r.publishedAt, archived: r.archived, urlSlug: r.urlSlug, blogId: r.blogId, updatedAt: r.updatedAt });
+var taxRow = (kind, r) => ({ id: idOf2(r), name: r[KINDS2[kind].nameKey], urlSlug: r.urlSlug, description: r.description, canonicalLink: r.canonicalLink });
 function checkIds3(args, ...names) {
   if (!SAFE_ID5.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
   for (const n of names) if (args[n] !== void 0 && !SAFE_ID5.test(String(args[n]))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list tool.");
@@ -156239,8 +157665,8 @@ async function listSites(gw, loc2) {
     count3 = Number(r.json?.count ?? NaN);
     if (!Array.isArray(got) || !Number.isFinite(count3)) return { error: fail(CODES.ENGINE_ABORT, "the blog list answered without {data: [...], count}.", "Nothing was concluded; retry.") };
     for (const x of got) {
-      if (seen.has(idOf(x))) return { error: fail(CODES.ENGINE_ABORT, "the blog list repeated a site across pages (skip not honoured).", "Nothing was concluded.") };
-      seen.add(idOf(x));
+      if (seen.has(idOf2(x))) return { error: fail(CODES.ENGINE_ABORT, "the blog list repeated a site across pages (skip not honoured).", "Nothing was concluded.") };
+      seen.add(idOf2(x));
     }
     rows2.push(...got);
     if (rows2.length >= count3 || got.length < SITE_PAGE) break;
@@ -156252,7 +157678,7 @@ async function listSites(gw, loc2) {
 async function siteRefusal(gw, loc2, blogId) {
   const { rows: rows2, error: error51 } = await listSites(gw, loc2);
   if (error51) return error51;
-  if (!rows2.some((s) => idOf(s) === blogId)) return fail(CODES.VALIDATION_FAILED, "refused: that blog site is not on this sub-account", "Nothing was sent. Take blogId from list_blogs on this sub-account.");
+  if (!rows2.some((s) => idOf2(s) === blogId)) return fail(CODES.VALIDATION_FAILED, "refused: that blog site is not on this sub-account", "Nothing was sent. Take blogId from list_blogs on this sub-account.");
   return null;
 }
 var listTax = (gw, loc2, kind) => pageAll(gw, `/blogs/${KINDS2[kind].path}?locationId=${loc2}`, KINDS2[kind].key);
@@ -156267,7 +157693,7 @@ async function readPost(gw, loc2, id) {
   return { post: p2 };
 }
 function proveTarget3(rows2, id, expectedName, nameOf7, loc2) {
-  const byId = rows2.filter((r) => idOf(r) === id);
+  const byId = rows2.filter((r) => idOf2(r) === id);
   if (byId.length !== 1) return `${byId.length} rows carry that id`;
   if (byId[0].locationId !== loc2) return "that row does not belong to this sub-account (it names another location, or none)";
   if (nameOf7(byId[0]) !== expectedName) return "the stored name does not match expectedName";
@@ -156322,7 +157748,7 @@ function makeBlogTools(deps) {
         const { rows: sites, error: error51 } = await listSites(gw, args.locationId);
         if (error51) return error51;
         const m = await gw.call("GET", `/blogs/posts/metrics?locationId=${args.locationId}`);
-        return ok({ count: sites.length, sites: sites.map((s) => ({ id: idOf(s), name: s.name, url: s.url, domainId: s.domainId })), metrics: m.ok ? m.json?.data ?? m.json : null });
+        return ok({ count: sites.length, sites: sites.map((s) => ({ id: idOf2(s), name: s.name, url: s.url, domainId: s.domainId })), metrics: m.ok ? m.json?.data ?? m.json : null });
       }, args)
     },
     {
@@ -156360,7 +157786,7 @@ function makeBlogTools(deps) {
         if (args.versions) {
           const v = await gw.call("GET", `/blogs/posts/versions?postId=${args.postId}&locationId=${args.locationId}`);
           if (!v.ok) return fromHttp(v.status, v.json);
-          versions = (v.json?.versions ?? []).map((x) => ({ id: idOf(x), title: x.title, isActive: x.isActive, isAutoSave: x.isAutoSave, updatedAt: x.updatedAt }));
+          versions = (v.json?.versions ?? []).map((x) => ({ id: idOf2(x), title: x.title, isActive: x.isActive, isAutoSave: x.isAutoSave, updatedAt: x.updatedAt }));
         }
         return ok({ post, versions });
       }, args)
@@ -156418,7 +157844,7 @@ function makeBlogTools(deps) {
         if (args.expectedName === void 0) return fail(CODES.VALIDATION_FAILED, "expectedName is required to edit", "Pass the stored name from list_blog_taxonomy.");
         const why = proveTarget3(pre.rows, args.id, args.expectedName, nameOf7, args.locationId);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was sent. Check with list_blog_taxonomy.");
-        const before = pre.rows.find((r) => idOf(r) === args.id);
+        const before = pre.rows.find((r) => idOf2(r) === args.id);
         const changes = {};
         if (args.name !== void 0) changes[K.nameKey] = args.name;
         if (args.urlSlug !== void 0) changes.urlSlug = args.urlSlug;
@@ -156438,7 +157864,7 @@ function makeBlogTools(deps) {
         }
         const post = await listTax(gw, args.locationId, args.kind);
         if (post.error) return post.error;
-        const after = post.rows.find((r) => idOf(r) === args.id);
+        const after = post.rows.find((r) => idOf2(r) === args.id);
         const applied = !!after && Object.entries(changes).every(([k, v]) => after[k] === v) && (args.canonicalLink === void 0 || after.canonicalLink === args.canonicalLink);
         return ok({ outcome: applied ? "applied" : "not-applied", before: taxRow(args.kind, before), after: after ? taxRow(args.kind, after) : null, applied });
       }, args)
@@ -156463,12 +157889,12 @@ function makeBlogTools(deps) {
         if (pre.error) return pre.error;
         const why = proveTarget3(pre.rows, args.id, args.expectedName, nameOf7, args.locationId);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was sent. Check with list_blog_taxonomy.");
-        if (!args.confirm) return ok({ preview: true, target: taxRow(args.kind, pre.rows.find((r) => idOf(r) === args.id)), note: "Preview only. Confirm to delete." });
+        if (!args.confirm) return ok({ preview: true, target: taxRow(args.kind, pre.rows.find((r) => idOf2(r) === args.id)), note: "Preview only. Confirm to delete." });
         const d = await gw.call("DELETE", `/blogs/${K.path}/${args.id}?locationId=${args.locationId}`);
         if (!d.ok) return fromHttp(d.status, d.json);
         const post = await listTax(gw, args.locationId, args.kind);
         if (post.error) return post.error;
-        const gone = !post.rows.some((r) => idOf(r) === args.id);
+        const gone = !post.rows.some((r) => idOf2(r) === args.id);
         return ok({ outcome: gone ? "deleted" : "still-listed", gone, httpStatus: d.status });
       }, args)
     },
@@ -156490,7 +157916,7 @@ function makeBlogTools(deps) {
         if (pre.refusal) return pre.refusal;
         const list6 = await listPosts(gw, args.locationId, pre.post.blogId);
         if (list6.error) return list6.error;
-        const others = list6.rows.filter((r) => r.title === args.expectedName && idOf(r) !== args.postId);
+        const others = list6.rows.filter((r) => r.title === args.expectedName && idOf2(r) !== args.postId);
         if (others.length) return fail(CODES.VALIDATION_FAILED, "refused: that title is on another post too", "Nothing was sent.");
         if (!args.confirm) return ok({ preview: true, target: postRow(pre.post), note: "Preview only. Confirm to delete." });
         const d = await gw.call("DELETE", `/blogs/posts/${args.locationId}/${args.postId}`);
@@ -156499,7 +157925,7 @@ function makeBlogTools(deps) {
         if (post.error) return post.error;
         const again = await readPost(gw, args.locationId, args.postId);
         if (again.error) return again.error;
-        const gone = !post.rows.some((r) => idOf(r) === args.postId) && !!again.missing;
+        const gone = !post.rows.some((r) => idOf2(r) === args.postId) && !!again.missing;
         return ok({ outcome: gone ? "deleted" : "still-present", gone, httpStatus: d.status });
       }, args)
     },
@@ -156591,8 +158017,8 @@ function makeBlogTools(deps) {
         if (!d.ok) return fromHttp(d.status, d.json);
         const after = await listPosts(gw, args.locationId, pre.post.blogId);
         if (after.error) return after.error;
-        const seen = new Set(before.rows.map(idOf));
-        const fresh = after.rows.filter((r) => !seen.has(idOf(r)));
+        const seen = new Set(before.rows.map(idOf2));
+        const fresh = after.rows.filter((r) => !seen.has(idOf2(r)));
         return ok({ outcome: fresh.length === 1 ? "duplicated" : "unconfirmed", copy: fresh.length === 1 ? postRow(fresh[0]) : null, httpStatus: d.status });
       }, args)
     },
@@ -156655,16 +158081,16 @@ var fill = (path, params, write = encodeURIComponent) => path.replace(/\{([^}]+)
   return write(params[name]);
 });
 var named2 = (v) => Array.isArray(v) ? v.map(named2) : isMap5(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== void 0).map(([k, x]) => [k, named2(x)])) : v;
-var plain4 = (v, inOrder) => {
+var plain5 = (v, inOrder) => {
   if (typeof v === "number") return String(v);
   if (Array.isArray(v)) {
-    const rows2 = v.map((x) => plain4(x, inOrder));
+    const rows2 = v.map((x) => plain5(x, inOrder));
     return inOrder ? rows2 : rows2.map((x) => [JSON.stringify(sortedKeys(x)), x]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([, x]) => x);
   }
-  return isMap5(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => inOrder || !TIMES.test(k)).map(([k, x]) => [k, plain4(x, inOrder)])) : v;
+  return isMap5(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => inOrder || !TIMES.test(k)).map(([k, x]) => [k, plain5(x, inOrder)])) : v;
 };
 var sortedKeys = (v) => Array.isArray(v) ? v.map(sortedKeys) : isMap5(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortedKeys(v[k])])) : v;
-var alike = (a, b) => same3(plain4(a), plain4(b));
+var alike = (a, b) => same3(plain5(a), plain5(b));
 var layOver = (stored, given) => isMap5(stored) && isMap5(given) ? { ...stored, ...pick2(Object.keys(given), (k) => layOver(stored[k], given[k])) } : given;
 var emptied = (stored, given, path) => isMap5(stored) && isMap5(given) ? Object.assign({}, ...Object.keys(given).map((k) => emptied(stored[k], given[k], `${path}.${k}`))) : isEmpty7(given) && !isEmpty7(stored) ? { [path]: stored } : {};
 var noObject = (stored, given, path) => !isMap5(given) ? null : isMap5(stored) ? Object.keys(given).map((k) => noObject(stored[k], given[k], `${path}.${k}`)).find(Boolean) ?? null : Object.keys(given).length === 0 && !isEmpty7(stored) ? path : null;
@@ -156732,13 +158158,13 @@ async function updateWhole({ gw, route: route2, params, change, before, readAt: 
   const moves = (k) => TIMES.test(k) || READ_NOISE.includes(k) || (spec.follows ?? []).includes(k);
   const still = (row) => Object.fromEntries(Object.entries(row).filter(([k]) => !moves(k)));
   const shows = (now2, k) => {
-    const [given, want, old, got] = [plan2.changes[k].to, plan2.wanted[k], stored[k], now2[k]].map((v) => plain4(v, true));
+    const [given, want, old, got] = [plan2.changes[k].to, plan2.wanted[k], stored[k], now2[k]].map((v) => plain5(v, true));
     return holds(given, got) && !leftBehind(want, old, got).length;
   };
   const back = await readBack({ read: async () => still(await read()), before: still(stored), saved: (now2) => plan2.changed.every((k) => shows(now2, k)), ...delays ? { delays } : {}, ...sleep ? { sleep } : {} });
   const saved = back.answer === "saved", now = back.value ?? still(stored);
   const others = [.../* @__PURE__ */ new Set([...Object.keys(still(stored)), ...Object.keys(now)])].filter((k) => !plan2.changed.includes(k) && !alike(stored[k], now[k]));
-  const lost = [...others.filter((k) => !isEmpty7(stored[k])), ...saved ? plan2.changed.filter((k) => !isEmpty7(stored[k]) && !holds(plain4(plan2.wanted[k]), plain4(now[k]))) : []];
+  const lost = [...others.filter((k) => !isEmpty7(stored[k])), ...saved ? plan2.changed.filter((k) => !isEmpty7(stored[k]) && !holds(plain5(plan2.wanted[k]), plain5(now[k]))) : []];
   const added = others.filter((k) => isEmpty7(stored[k]));
   return at4(!saved ? back.answer : lost.length ? "also-changed" : "saved", { back, now, added, readAge, ...lost.length ? { also: pick2(lost, (k) => ({ before: stored[k], now: now[k] ?? null })) } : {} });
 }
@@ -156793,7 +158219,7 @@ function updateAnswer(result, { what, next, data: data2 = {} }) {
 var SERVICES6 = "https://services.leadconnectorhq.com";
 var BACKEND6 = "https://backend.leadconnectorhq.com";
 var SAFE_ID6 = /^[A-Za-z0-9_-]{1,64}$/;
-var idOf2 = (r) => r?.id ?? r?._id;
+var idOf3 = (r) => r?.id ?? r?._id;
 var READS = 3;
 var LAG_MS = 5e3;
 var LAG_WAITS = Array.from({ length: READS }, (_, n) => n ? LAG_MS : 0);
@@ -156806,7 +158232,7 @@ var needName = (v, what) => typeof v === "string" && v.trim() !== "" ? null : fa
 var preview = (msg, data2) => ({ ...fail(CODES.CONFIRM_REQUIRED, `${msg} preview is ready; no write was sent.`, "Review data.preview, then repeat with confirm:true."), data: { preview: data2 } });
 var failWith = (f, data2) => ({ ...f, data: data2 });
 function proveTarget4(rows2, id, expectedName, nameOf7 = (r) => r?.name) {
-  const byId = rows2.filter((r) => idOf2(r) === id);
+  const byId = rows2.filter((r) => idOf3(r) === id);
   if (byId.length !== 1) return `${byId.length} rows carry that id`;
   if (nameOf7(byId[0]) !== expectedName) return "the stored name does not match expectedName";
   if (rows2.filter((r) => nameOf7(r) === expectedName).length !== 1) return "that name is on more than one row";
@@ -156884,15 +158310,15 @@ function makePlatformTools(deps) {
       const body3 = bodyOf(args, name);
       if (body3.error) return body3.error;
       const clash = list6.rows.find((r) => r?.name === name);
-      const pv2 = { action: "create", body: body3, ...clash ? { alreadyExists: { id: idOf2(clash), name } } : {} };
-      if (clash) return failWith(fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${name}' already exists (id ${idOf2(clash)})`, "Reuse it or pick another name. Nothing was written."), { preview: pv2 });
+      const pv2 = { action: "create", body: body3, ...clash ? { alreadyExists: { id: idOf3(clash), name } } : {} };
+      if (clash) return failWith(fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${name}' already exists (id ${idOf3(clash)})`, "Reuse it or pick another name. Nothing was written."), { preview: pv2 });
       if (args.confirm !== true) return preview(`${K.label} create`, pv2);
       const cr = await gw.call("POST", `/locations/${loc2}/${K.path}`, body3);
       if (!cr.ok) return fromHttp(cr.status, cr.json);
       const ent = cr.json?.[K.one] ?? cr.json;
-      const id = idOf2(ent);
+      const id = idOf3(ent);
       if (!id) return failWith(fail(CODES.ENGINE_ABORT, "the create answered without an id.", "Check the list before retrying; do not re-send blindly."), { response: cr.json });
-      const back2 = await settle(() => listKind(gw, loc2, kind), (rows2) => rows2.some((r) => idOf2(r) === id && r?.name === name), sleep);
+      const back2 = await settle(() => listKind(gw, loc2, kind), (rows2) => rows2.some((r) => idOf3(r) === id && r?.name === name), sleep);
       if (back2.error) return back2.error;
       if (!back2.settled) return failWith(fail(CODES.ENGINE_ABORT, `created ${id} but it is not in the list after ${back2.reads} reads (accepted is not applied).`, "Read the list again before acting on it."), { id, name });
       return ok({ action: "create", id, name, readBacks: back2.reads });
@@ -156907,7 +158333,7 @@ function makePlatformTools(deps) {
       if (set2.error) return set2.error;
       if (!Object.keys(set2).length) return fail(CODES.VALIDATION_FAILED, "nothing to change", "Pass name (and value for a custom value).");
       if (set2.name !== void 0 && set2.name !== args.expectedName && list6.rows.some((r) => r?.name === set2.name)) return fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${set2.name}' already exists`, "Pick another name. Nothing was written.");
-      const row = list6.rows.find((r) => idOf2(r) === args.id);
+      const row = list6.rows.find((r) => idOf3(r) === args.id);
       const result = await updateWhole({ gw, route: K.route, params: { loc: loc2, id: args.id }, change: set2, ...K.inList ? { before: row, readAt: readAt2 } : {}, confirm: args.confirm === true, delays: LAG_WAITS, sleep });
       return updateAnswer(result, { what: `the ${K.label}`, next: K.next(loc2), data: { action: "update", id: args.id } });
     }
@@ -156916,7 +158342,7 @@ function makePlatformTools(deps) {
     if (args.confirm !== true) return preview(`${K.label} delete`, pv);
     const del = await gw.call("DELETE", `/locations/${loc2}/${K.path}/${args.id}`);
     if (!del.ok) return fromHttp(del.status, del.json);
-    const back = await settle(() => listKind(gw, loc2, kind), (rows2) => !rows2.some((r) => idOf2(r) === args.id), sleep);
+    const back = await settle(() => listKind(gw, loc2, kind), (rows2) => !rows2.some((r) => idOf3(r) === args.id), sleep);
     if (back.error) return back.error;
     if (!back.settled) return failWith(fail(CODES.ENGINE_ABORT, `the delete answered ${del.status} but the row is still listed after ${back.reads} reads.`, "Read the list later; never re-send the DELETE blindly."), { id: args.id });
     return ok({ action: "delete", id: args.id, gone: true, readBacks: back.reads });
@@ -156956,13 +158382,13 @@ function makePlatformTools(deps) {
       if (nb2) return nb2;
       const body3 = { name: args.name, documentType: "folder" };
       const clash = list6.rows.find((r) => r?.name === args.name);
-      if (clash) return failWith(fail(CODES.VALIDATION_FAILED, `a value folder named '${args.name}' already exists (id ${idOf2(clash)})`, "Reuse it. Nothing was written."), { preview: { action: "create", body: body3 } });
+      if (clash) return failWith(fail(CODES.VALIDATION_FAILED, `a value folder named '${args.name}' already exists (id ${idOf3(clash)})`, "Reuse it. Nothing was written."), { preview: { action: "create", body: body3 } });
       if (args.confirm !== true) return preview("value folder create", { action: "create", body: body3 });
       const cr = await gw.call("POST", `/locations/${loc2}/customValues`, body3, { base: BACKEND6 });
       if (!cr.ok) return fromHttp(cr.status, cr.json);
-      const id = idOf2(cr.json?.customValue ?? cr.json);
+      const id = idOf3(cr.json?.customValue ?? cr.json);
       if (!id) return failWith(fail(CODES.ENGINE_ABORT, "the folder create answered without an id.", "Check the folder list before retrying."), { response: cr.json });
-      const back2 = await settle(() => listFolders2(gw, loc2), (rows2) => rows2.some((r) => idOf2(r) === id && r?.name === args.name), sleep);
+      const back2 = await settle(() => listFolders2(gw, loc2), (rows2) => rows2.some((r) => idOf3(r) === id && r?.name === args.name), sleep);
       if (back2.error) return back2.error;
       if (!back2.settled) return failWith(fail(CODES.ENGINE_ABORT, `created folder ${id} but the folder search does not list it after ${back2.reads} reads.`, "Read it again before acting."), { id });
       return ok({ action: "create", kind: "folder", id, name: args.name, readBacks: back2.reads });
@@ -156976,7 +158402,7 @@ function makePlatformTools(deps) {
     if (args.confirm !== true) return preview("value folder delete", { action: "delete", id: args.id, name: args.expectedName });
     const del = await gw.call("DELETE", `/locations/${loc2}/customValues/${args.id}`, void 0, { base: BACKEND6 });
     if (!del.ok) return fromHttp(del.status, del.json);
-    const back = await settle(() => listFolders2(gw, loc2), (rows2) => !rows2.some((r) => idOf2(r) === args.id), sleep);
+    const back = await settle(() => listFolders2(gw, loc2), (rows2) => !rows2.some((r) => idOf3(r) === args.id), sleep);
     if (back.error) return back.error;
     if (!back.settled) return failWith(fail(CODES.ENGINE_ABORT, `the folder delete answered ${del.status} but it is still listed after ${back.reads} reads.`, "Read later; never re-send the DELETE blindly."), { id: args.id });
     return ok({ action: "delete", kind: "folder", id: args.id, gone: true, readBacks: back.reads });
@@ -156996,7 +158422,7 @@ function makePlatformTools(deps) {
         if (!r.ok) return fromHttp(r.status, r.json);
         const rows2 = r.json?.tasks;
         if (!Array.isArray(rows2)) return fail(CODES.ENGINE_ABORT, "the task search answered with no tasks array.", "Nothing was concluded; retry.");
-        return ok({ count: rows2.length, skip: args.skip ?? 0, tasks: rows2.map((t) => ({ id: idOf2(t), title: t.title, status: t.status, completed: t.completed, dueDate: t.dueDate, assignedTo: t.assignedTo, contactId: t.contactId })) });
+        return ok({ count: rows2.length, skip: args.skip ?? 0, tasks: rows2.map((t) => ({ id: idOf3(t), title: t.title, status: t.status, completed: t.completed, dueDate: t.dueDate, assignedTo: t.assignedTo, contactId: t.contactId })) });
       }, args)
     },
     {
@@ -157952,7 +159378,7 @@ var SECTIONS = {
     (j) => arr(j?.manualActions) ? { items: j.manualActions, nextCursor: j.pagination?.hasNext ? j.pagination.nextId : null } : null
   ]
 };
-var idOf3 = (r) => r?._id ?? r?.id;
+var idOf4 = (r) => r?._id ?? r?.id;
 var WAIT = (ms) => new Promise((r) => setTimeout(r, ms));
 async function snippetRows(gw, loc2) {
   const r = await gw.call("GET", `/snippets/${loc2}?all=true`, void 0, { base: SERVICES8 });
@@ -157967,14 +159393,14 @@ async function seenAfter(gw, loc2, h, test) {
   }
   return false;
 }
-var snippetRow = (r) => ({ id: idOf3(r), ...pick6(r, ["name", "type", "parentId", "template", "useForLiveChat"]) });
+var snippetRow = (r) => ({ id: idOf4(r), ...pick6(r, ["name", "type", "parentId", "template", "useForLiveChat"]) });
 async function manageSnippets(args, h, gw) {
   const loc2 = args.locationId;
   const a = args.action;
   const listed2 = await snippetRows(gw, loc2);
   if (listed2.error) return listed2.error;
   const rows2 = listed2.rows;
-  const folders2 = rows2.filter((r) => r.isFolder).map((r) => ({ id: idOf3(r), name: r.name }));
+  const folders2 = rows2.filter((r) => r.isFolder).map((r) => ({ id: idOf4(r), name: r.name }));
   if (a === "list") return ok({ snippets: rows2.filter((r) => !r.isFolder).map(snippetRow), folders: folders2 });
   const refuse6 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
   const write = async (method, path2, body3) => {
@@ -157997,11 +159423,11 @@ async function manageSnippets(args, h, gw) {
     if (!args.confirm) return preview2({ body: body3 });
     const w2 = await write("POST", `/snippets/${loc2}`, body3);
     if (w2.error) return w2.error;
-    const id = idOf3(w2.json?.snippet ?? w2.json) ?? null;
-    const applied2 = await seenAfter(gw, loc2, h, (l) => l.some((r) => id ? idOf3(r) === id : r.name === args.name));
+    const id = idOf4(w2.json?.snippet ?? w2.json) ?? null;
+    const applied2 = await seenAfter(gw, loc2, h, (l) => l.some((r) => id ? idOf4(r) === id : r.name === args.name));
     return ok({ id, applied: applied2 });
   }
-  const row = rows2.find((r) => idOf3(r) === args.id && !r.isFolder);
+  const row = rows2.find((r) => idOf4(r) === args.id && !r.isFolder);
   if (!row || row.name !== args.expectedName) return refuse6("no snippet with that id and expectedName.", 'Take both from action:"list".');
   const path = `/snippets/${loc2}/${args.id}`;
   if (a === "delete") {
@@ -158009,7 +159435,7 @@ async function manageSnippets(args, h, gw) {
     if (!args.confirm) return preview2({ target: snippetRow(row) });
     const w2 = await write("DELETE", path);
     if (w2.error) return w2.error;
-    return ok({ id: args.id, applied: await seenAfter(gw, loc2, h, (l) => !l.some((r) => idOf3(r) === args.id)) });
+    return ok({ id: args.id, applied: await seenAfter(gw, loc2, h, (l) => !l.some((r) => idOf4(r) === args.id)) });
   }
   if (a === "move") {
     if (args.folderId === void 0 || !folderKnown(args.folderId)) return refuse6("move needs a listed folderId.", 'Take it from action:"list".');
@@ -158017,7 +159443,7 @@ async function manageSnippets(args, h, gw) {
     if (!args.confirm) return preview2({ target: snippetRow(row), body: body3 });
     const w2 = await write("POST", `/snippets/${loc2}/bulk/move`, body3);
     if (w2.error) return w2.error;
-    return ok({ id: args.id, applied: await seenAfter(gw, loc2, h, (l) => (l.find((r) => idOf3(r) === args.id)?.parentId ?? "") === args.folderId) });
+    return ok({ id: args.id, applied: await seenAfter(gw, loc2, h, (l) => (l.find((r) => idOf4(r) === args.id)?.parentId ?? "") === args.folderId) });
   }
   const changes = { ...pick6(args, ["body", "html", "subject"]) };
   if (!Object.keys(changes).length && args.name === void 0) return refuse6("update needs name, body, subject or html.", "Pass at least one.");
@@ -158026,7 +159452,7 @@ async function manageSnippets(args, h, gw) {
   const w = await write("PUT", path, put);
   if (w.error) return w.error;
   const applied = await seenAfter(gw, loc2, h, (l) => {
-    const r = l.find((x) => idOf3(x) === args.id);
+    const r = l.find((x) => idOf4(x) === args.id);
     return !!r && r.name === put.name && Object.entries(changes).every(([k, v]) => r.template?.[k] === v);
   });
   return ok({ id: args.id, applied });
@@ -158056,7 +159482,7 @@ async function manageThreadAi(args, h, gw) {
     if (r.error) return r;
     const x = r.json?.config ?? r.json?.data ?? r.json;
     const c = Array.isArray(x) ? x[0] : x;
-    return idOf3(c) ? { id: idOf3(c), summary: { status: c.status, sleepingTill: c.sleepingTill ?? null, reactivateAfterTimeValue: c.reactivateAfterTimeValue ?? null, reactivateAfterTimeUnit: c.reactivateAfterTimeUnit ?? null, assignedEmployeeId: c.assignedEmployee?.id ?? null } } : { error: refuse6("this thread has no AI configuration; nothing was written.", "Check the bot setup in the app.") };
+    return idOf4(c) ? { id: idOf4(c), summary: { status: c.status, sleepingTill: c.sleepingTill ?? null, reactivateAfterTimeValue: c.reactivateAfterTimeValue ?? null, reactivateAfterTimeUnit: c.reactivateAfterTimeUnit ?? null, assignedEmployeeId: c.assignedEmployee?.id ?? null } } : { error: refuse6("this thread has no AI configuration; nothing was written.", "Check the bot setup in the app.") };
   };
   const before = await config2();
   if (before.error) return before.error;
@@ -158075,7 +159501,7 @@ async function manageThreadAi(args, h, gw) {
   }
   return ok({ applied: after.status === want, before: before.summary, after, status: after.status });
 }
-var chatId = (c) => (typeof c === "string" ? c : idOf3(c) ?? c?.conversationId) || null;
+var chatId = (c) => (typeof c === "string" ? c : idOf4(c) ?? c?.conversationId) || null;
 async function manageInternalChat(args, h, gw) {
   const loc2 = args.locationId;
   const userIds = [...new Set(args.userIds ?? [])];
@@ -158107,7 +159533,7 @@ async function manageInternalChat(args, h, gw) {
     if (i) await (h.sleep ?? WAIT)(1500);
     const m = await gw.call("GET", `/conversations/${conversationId}/messages`, void 0, { base: SERVICES8 });
     const rows2 = arr(m.json?.messages?.messages) ?? arr(m.json?.messages) ?? [];
-    applied = m.ok && rows2.some((x) => messageId ? idOf3(x) === messageId : x.body === args.text);
+    applied = m.ok && rows2.some((x) => messageId ? idOf4(x) === messageId : x.body === args.text);
   }
   return ok({ applied, conversationId, messageId, ...applied ? {} : { note: "The send was accepted but not read back. Do not send again; check the chat in the app." } });
 }
@@ -158174,22 +159600,22 @@ async function manageInboxItems(args, h, gw) {
     const path2 = `${DRAFTS}/${loc2}/contacts/${args.contactId}`;
     const l2 = await list6(path2, "drafts");
     if (l2.error) return l2.error;
-    if (a === "list_drafts") return ok({ drafts: l2.rows.map((r) => ({ id: idOf3(r), ...pick6(r, ["body", "channel", "subject"]) })) });
+    if (a === "list_drafts") return ok({ drafts: l2.rows.map((r) => ({ id: idOf4(r), ...pick6(r, ["body", "channel", "subject"]) })) });
     if (a === "save_draft") {
       if (!args.body) return refuse6("save_draft needs body.", "Pass body.");
       const body4 = { body: args.body, attachments: [], channel: "SMS", contactId: args.contactId, locationId: loc2, mentions: [] };
       if (!args.confirm) return preview2({ body: body4 });
-      const before = new Set(l2.rows.map(idOf3));
+      const before = new Set(l2.rows.map(idOf4));
       const w3 = await send("POST", DRAFTS, body4);
       if (w3.error) return w3.error;
-      return ok({ applied: await seen(path2, "drafts", (rows2) => rows2.some((r) => r.body === args.body && (!before.has(idOf3(r)) || l2.rows.find((x) => idOf3(x) === idOf3(r))?.body !== args.body))) });
+      return ok({ applied: await seen(path2, "drafts", (rows2) => rows2.some((r) => r.body === args.body && (!before.has(idOf4(r)) || l2.rows.find((x) => idOf4(x) === idOf4(r))?.body !== args.body))) });
     }
-    const row2 = l2.rows.find((r) => idOf3(r) === args.id);
+    const row2 = l2.rows.find((r) => idOf4(r) === args.id);
     if (!row2) return refuse6("that contact holds no draft with that id.", 'Take it from action:"list_drafts".');
     if (!args.confirm) return preview2({ target: { id: args.id, body: row2.body } });
     const w2 = await send("DELETE", `${DRAFTS}/${args.id}`);
     if (w2.error) return w2.error;
-    return ok({ id: args.id, applied: await seen(path2, "drafts", (rows2) => !rows2.some((r) => idOf3(r) === args.id)) });
+    return ok({ id: args.id, applied: await seen(path2, "drafts", (rows2) => !rows2.some((r) => idOf4(r) === args.id)) });
   }
   const path = `${VIEWS}?locationId=${loc2}`;
   const l = await list6(path, "views");
@@ -158198,12 +159624,12 @@ async function manageInboxItems(args, h, gw) {
     if (!args.name) return refuse6("create_view needs a name.", "Pass name.");
     const body4 = { name: args.name, filters: args.filters ?? [], sortBy: "last_message_date", sortDirection: args.sortDirection ?? "desc" };
     if (!args.confirm) return preview2({ body: body4 });
-    const before = new Set(l.rows.map(idOf3));
+    const before = new Set(l.rows.map(idOf4));
     const w2 = await send("POST", path, body4);
     if (w2.error) return w2.error;
-    return ok({ id: idOf3(w2.json) ?? null, applied: await seen(path, "views", (rows2) => rows2.some((r) => r.name === args.name && !before.has(idOf3(r)))) });
+    return ok({ id: idOf4(w2.json) ?? null, applied: await seen(path, "views", (rows2) => rows2.some((r) => r.name === args.name && !before.has(idOf4(r)))) });
   }
-  const row = l.rows.find((r) => idOf3(r) === args.id);
+  const row = l.rows.find((r) => idOf4(r) === args.id);
   if (!row || row.name !== args.expectedName) return refuse6("no saved view with that id and expectedName.", "Take both from read_conversation_settings (savedViews).");
   const one = `${VIEWS}/${args.id}?locationId=${loc2}`;
   if (a === "delete_view") {
@@ -158211,14 +159637,14 @@ async function manageInboxItems(args, h, gw) {
     if (!args.confirm) return preview2({ target: { id: args.id, name: row.name } });
     const w2 = await send("DELETE", one);
     if (w2.error) return w2.error;
-    return ok({ id: args.id, applied: await seen(path, "views", (rows2) => !rows2.some((r) => idOf3(r) === args.id)) });
+    return ok({ id: args.id, applied: await seen(path, "views", (rows2) => !rows2.some((r) => idOf4(r) === args.id)) });
   }
   const body3 = { name: args.name ?? row.name, filters: args.filters ?? row.filters ?? [], sortBy: row.sortBy ?? "last_message_date", sortDirection: args.sortDirection ?? row.sortDirection ?? "desc" };
   if (!args.confirm) return preview2({ put: body3 });
   const w = await send("PUT", one, body3);
   if (w.error) return w.error;
   return ok({ id: args.id, applied: await seen(path, "views", (rows2) => {
-    const r = rows2.find((x) => idOf3(x) === args.id);
+    const r = rows2.find((x) => idOf4(x) === args.id);
     return !!r && r.name === body3.name && (r.sortDirection ?? "desc") === body3.sortDirection;
   }) });
 }
@@ -158632,7 +160058,7 @@ function leftThere(pageData, section, source, fromPageId) {
 }
 async function globalSectionsFor(specs, { gw, args }) {
   const wanted = specs.filter(isReference);
-  if (!wanted.length) return { sections: [], take: () => null, lend: () => [] };
+  if (!wanted.length) return { sections: [], pages: [], take: () => null, lend: () => [] };
   const seen = /* @__PURE__ */ new Set();
   for (const spec of wanted) {
     const { id, fromPageId, ...rest } = spec.globalSection ?? {};
@@ -158669,106 +160095,8 @@ async function globalSectionsFor(specs, { gw, args }) {
     taken.push({ section, source, fromPageId });
     return section;
   };
-  return { sections, take, lend: (pageData) => taken.flatMap(({ section, source, fromPageId }) => [...lendStyle(pageData, section, source, fromPageId), ...leftThere(pageData, section, source, fromPageId)]) };
+  return { sections, pages: [...read.values()], take, lend: (pageData) => taken.flatMap(({ section, source, fromPageId }) => [...lendStyle(pageData, section, source, fromPageId), ...leftThere(pageData, section, source, fromPageId)]) };
 }
-
-// core/redirects.mjs
-init_define_BUILDER_VALIDATORS();
-init_define_CONTACT_FILTER_FIELDS();
-init_define_ENDPOINT_CATALOG();
-init_define_ENDPOINT_OVERLAY();
-init_define_FUNNEL_ELEMENTS();
-init_define_TOOL_CATALOG();
-var RESERVED_PREFIXES = Object.freeze(["/b/", "/c/", "/product/", "/collections/", "/post/", "/category/", "/author/", "/tag/"]);
-var normPath2 = (p2) => `/${String(p2 ?? "").trim().replace(/^\/+/, "")}`;
-var reservedPrefix = (path) => RESERVED_PREFIXES.find((r) => normPath2(path).toLowerCase().startsWith(r)) ?? null;
-var rowId = (r) => r?._id ?? r?.id ?? null;
-function validateTarget(target) {
-  try {
-    const u = new URL(target);
-    return u.protocol === "https:" || u.protocol === "http:" ? null : "target must be an http(s) URL";
-  } catch {
-    return "target must be an absolute http(s) URL";
-  }
-}
-function resolveTo({ to, target, funnelDoc }) {
-  if (!to) {
-    const bad = validateTarget(target);
-    return bad ? { error: bad } : { action: "url", target };
-  }
-  if (target) return { error: "name a URL `target` OR a step target `to`, not both" };
-  if (!["funnel", "website"].includes(to.type)) return { error: 'to.type must be "funnel" or "website"' };
-  if (!to.funnelId || !to.stepId) return { error: "to needs funnelId and stepId (the step the redirect lands on)" };
-  if (!funnelDoc) return { error: `funnel ${to.funnelId} was not found on this location` };
-  if ((funnelDoc._id ?? funnelDoc.id) !== to.funnelId) return { error: `the document read is not ${to.funnelId}` };
-  if (to.type === "website" ? funnelDoc.type !== "website" : funnelDoc.type === "website") return { error: `${funnelDoc.name} is a ${funnelDoc.type}, not a ${to.type}` };
-  if (!(funnelDoc.steps ?? []).some((st) => st.id === to.stepId)) return { error: `${funnelDoc.name} has no step ${to.stepId} (${(funnelDoc.steps ?? []).map((st) => `${st.name}: ${st.id}`).join(", ") || "none"})` };
-  return { action: to.type, target: to.stepId };
-}
-var ENTIRE_DOMAIN = Object.freeze({ path: "*", action: "all" });
-function planCreate({ domain: domain2, path, target, action = "url", entireDomain = false, locationId }) {
-  if (!domain2 || !target) return { error: "create needs domain and a target" };
-  if (entireDomain) {
-    if (path && !["*", "/*"].includes(String(path))) return { error: "entireDomain redirects every path of the domain; do not also name a path" };
-    const bad = validateTarget(target);
-    if (bad) return { error: `an entire-domain redirect goes to a URL: ${bad}` };
-    return {
-      entireDomain: true,
-      request: { method: "POST", path: "/funnels/lookup/redirect", body: { domain: domain2, path: ENTIRE_DOMAIN.path, action: ENTIRE_DOMAIN.action, locationId, type: "redirect", target } },
-      normalizedPath: ENTIRE_DOMAIN.path
-    };
-  }
-  if (!path) return { error: "create needs a path (or entireDomain:true)" };
-  const p2 = normPath2(path);
-  if (p2 === "/") return { error: `path "/" would redirect the domain root; use entireDomain:true for the screen's "Entire Domain (/*)" form` };
-  const reserved = reservedPrefix(p2);
-  if (reserved) return { error: `path ${p2} is under the reserved prefix ${reserved}: GHL stores it but its exact path answers 404 in public (the storefront/blog router takes it first)` };
-  if (action === "url") {
-    const bad = validateTarget(target);
-    if (bad) return { error: bad };
-  }
-  return {
-    exists: { method: "POST", path: "/funnels/lookup/exists", body: { domain: domain2, path: p2, locationId } },
-    request: { method: "POST", path: "/funnels/lookup/redirect", body: { domain: domain2, path: p2, action, locationId, type: "redirect", target } },
-    normalizedPath: p2
-  };
-}
-function resolveTarget(rows2, { redirectId, path }) {
-  const p2 = ["*", "/*"].includes(String(path).trim()) ? "*" : normPath2(path);
-  const byId = rows2.filter((r) => rowId(r) === redirectId);
-  if (byId.length !== 1) return { error: `no single redirect with id ${redirectId} on this location (${byId.length} found)` };
-  if (byId[0].path !== p2 && byId[0].path_lowercase !== p2.toLowerCase()) return { error: `redirect ${redirectId} is ${byId[0].path}, not ${p2} \u2014 refusing` };
-  return { row: byId[0] };
-}
-function planUpdate({ redirectId, target, action = "url", locationId }) {
-  if (action === "url" || action === "all") {
-    const bad = validateTarget(target);
-    if (bad) return { error: bad };
-  }
-  return { request: { method: "PATCH", path: `/funnels/lookup/redirect/${encodeURIComponent(redirectId)}`, body: { action, target, locationId } } };
-}
-function planDelete({ redirectId, locationId }) {
-  return { request: { method: "DELETE", path: `/funnels/lookup/redirect/${encodeURIComponent(redirectId)}?locationId=${encodeURIComponent(locationId)}` } };
-}
-async function listRedirects(gw, locationId, search2 = "") {
-  const rows2 = [];
-  for (let offset = 0, guard2 = 0; guard2 < 100; guard2++) {
-    const r = await gw.call("GET", `/funnels/lookup/redirect/list?locationId=${encodeURIComponent(locationId)}&limit=10&offset=${offset}&search=${encodeURIComponent(search2)}`);
-    if (!r.ok) return { res: r, rows: null };
-    if (!Array.isArray(r.json?.data)) return { res: { ...r, ok: false, json: { message: "the redirect list answered without rows" } }, rows: null };
-    const page = r.json.data;
-    rows2.push(...page);
-    offset += page.length;
-    if (!page.length || offset >= (r.json?.count ?? 0)) return { res: r, rows: rows2, count: r.json?.count ?? rows2.length };
-  }
-  return { res: null, rows: rows2, count: rows2.length, truncated: true };
-}
-var statsBody = (locationId, rows2, fromDate, toDate) => ({
-  locationId,
-  fromDate,
-  toDate,
-  rows: rows2.map((r) => ({ key: { domainName: r.domain, pageUrl: r.path, fullUrl: r.target } }))
-});
 
 // core/workflow-runtime-window.mjs
 init_define_BUILDER_VALIDATORS();
@@ -158976,7 +160304,7 @@ var rowsOf5 = (json3, ...keys) => {
   for (const key of keys) if (Array.isArray(json3[key])) return json3[key];
   return null;
 };
-var idOf4 = (row) => {
+var idOf5 = (row) => {
   const raw2 = row?._id ?? row?.id;
   if (raw2 === void 0 || raw2 === null || String(raw2) === "") return null;
   return String(raw2);
@@ -158984,7 +160312,7 @@ var idOf4 = (row) => {
 var makeRowKeyer = () => {
   const idlessOccurrences = /* @__PURE__ */ new Map();
   return (row) => {
-    const id = idOf4(row);
+    const id = idOf5(row);
     if (id !== null) return `id:${id}`;
     const hash2 = contentHashOf(row);
     const occurrence = idlessOccurrences.get(hash2) ?? 0;
@@ -159394,7 +160722,7 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
     let logWalkStopped = false;
     let idlessWarned = false;
     const retainEvent = (row, contentHash, occurrence, timestamp, timestampField, unreadableTimestampFields) => {
-      const id = idOf4(row);
+      const id = idOf5(row);
       const key = id === null ? `noid:${contentHash}#${occurrence}` : `content:${contentHash}`;
       if (eventKeys.has(key)) return;
       eventKeys.add(key);
@@ -159487,7 +160815,7 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
           const { timestamp, timestampField, unreadableTimestampFields } = readEventTime(row);
           const contentHash = contentHashOf(row);
           let occurrence = 0;
-          if (idOf4(row) === null) {
+          if (idOf5(row) === null) {
             occurrence = idlessOccurrences.get(contentHash) ?? 0;
             idlessOccurrences.set(contentHash, occurrence + 1);
           }
@@ -159498,7 +160826,7 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
         }
         if (rows2.length === 0 || eventKeys.size === before) break;
         const last = rows2[rows2.length - 1];
-        const nextId = idOf4(last);
+        const nextId = idOf5(last);
         const nextCreatedAt = last?.createdAt ?? null;
         if (nextId === null || nextCreatedAt === null || String(nextCreatedAt) === "") {
           warn(
@@ -159580,7 +160908,7 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
         enrollmentKeys.add(key);
         enrollmentRows.push(row);
         added += 1;
-        if (idOf4(row) === null && !enrollmentIdlessWarned) {
+        if (idOf5(row) === null && !enrollmentIdlessWarned) {
           enrollmentIdlessWarned = true;
           warn(
             RUNTIME_WINDOW_WARNINGS.ENROLLMENT_ROW_ID_MISSING,
@@ -159681,7 +161009,7 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
           if (rosterKeys.has(key)) continue;
           rosterKeys.add(key);
           roster.contacts.push(row);
-          if (idOf4(row) === null && !rosterIdlessWarned) {
+          if (idOf5(row) === null && !rosterIdlessWarned) {
             rosterIdlessWarned = true;
             warn(
               RUNTIME_WINDOW_WARNINGS.STEP_ROSTER_ROW_ID_MISSING,
@@ -159757,477 +161085,6 @@ function pickStats(json3, workflowId) {
   if (!Number.isFinite(total)) return null;
   const finished = Number(mine.finished);
   return { total, finished: Number.isFinite(finished) ? finished : null };
-}
-
-// ../skills/create-ghl-workflow/engine/folders.mjs
-init_define_BUILDER_VALIDATORS();
-init_define_CONTACT_FILTER_FIELDS();
-init_define_ENDPOINT_CATALOG();
-init_define_ENDPOINT_OVERLAY();
-init_define_FUNNEL_ELEMENTS();
-init_define_TOOL_CATALOG();
-
-// ../skills/create-ghl-workflow/engine/ir.mjs
-init_define_BUILDER_VALIDATORS();
-init_define_CONTACT_FILTER_FIELDS();
-init_define_ENDPOINT_CATALOG();
-init_define_ENDPOINT_OVERLAY();
-init_define_FUNNEL_ELEMENTS();
-init_define_TOOL_CATALOG();
-var IRError = class extends Error {
-  constructor(code, message) {
-    super(message);
-    this.name = "IRError";
-    this.code = code;
-  }
-};
-var SCOPE_KEYS = ["onEvent", "onTimeout", "onFound", "onNotFound", "onBooked", "onNotBooked", "default", "body"];
-var CONTAINER_KINDS = /* @__PURE__ */ new Set(["find_opportunity", "find_contact", "lc_merge_contact", "co_find_company_record"]);
-var KNOWN_NODE_KEYS = /* @__PURE__ */ new Set([
-  "ref",
-  "kind",
-  "type",
-  "name",
-  "attributes",
-  "assocGuaranteed",
-  "disabled",
-  "advanceCanvasMeta",
-  "notes",
-  // action notes → step.comments[] (CommentSection.vue shape)
-  "marketplace",
-  // third-party app step (see marketplace.mjs)
-  "config",
-  "window",
-  "waitType",
-  // wait
-  "branches",
-  "paths",
-  "mode",
-  "condition",
-  // if_else / split
-  "find",
-  "match_by",
-  // find_opportunity / find_contact / lc_merge_contact / co_find_company_record
-  "reply",
-  "timeout",
-  // multipath wait
-  "instructions",
-  "information",
-  // ai_decision
-  "inputText",
-  // ai_intent
-  "target",
-  // goto
-  "loopOver",
-  "items",
-  "startNumber",
-  "endNumber",
-  // loop (w6c-2): list or range; the body rides on the `body` scope
-  "rememberPath",
-  // split (w6c-4): extras.rememberPath, which the builder writes on even and weighted splits
-  "metric",
-  "endCondition",
-  "afterEnd",
-  "resetTestRun",
-  // ab_test (w6c-5): extras.metric / endCondition / afterEnd / resetTestRun
-  "integrationAccountId",
-  // INTEGRATION_AI marketplace step: the connected account (compiler checks the publisher)
-  "stepIndex",
-  // a stored step's per-type index, kept on recompile (W6 item 2)
-  ...SCOPE_KEYS
-]);
-var SCOPE_OWNERS = {
-  onEvent: ["wait"],
-  onTimeout: ["wait"],
-  onFound: ["find_opportunity", "find_contact", "lc_merge_contact", "co_find_company_record"],
-  onNotFound: ["find_opportunity", "find_contact", "lc_merge_contact", "co_find_company_record"],
-  // Both Conversation-AI booking containers use these scopes: book_appointment books into a GHL
-  // calendar, services_booking into a commerce service. Same two pre-defined branches.
-  onBooked: ["conversationai_book_appointment", "conversationai_services_booking"],
-  onNotBooked: ["conversationai_book_appointment", "conversationai_services_booking"],
-  default: ["ai_decision", "conversationai_ai_splitter", "split"],
-  // Branch/path/target keys are scopes too: a `branches` array on an sms node was authored,
-  // never read, and the node compiled as a plain linear step with attributes:{} (F5-14).
-  branches: ["if_else", "ai_decision", "ai_intent", "conversationai_ai_splitter", "router"],
-  paths: ["split", "workflow_split", "ab_test"],
-  target: ["goto"],
-  // w6c-2 (bl-785): a loop's body is the child sequence the compiler tags with parentContainerId = the loop.
-  body: ["loop"]
-};
-var KIND_BY_TYPE = {
-  if_else: "if_else",
-  workflow_split: "split",
-  ai_decision: "ai_decision",
-  workflow_ai_decision_maker: "ai_decision",
-  ai_intent: "ai_intent",
-  workflow_ai_intent_detection: "ai_intent",
-  goto: "goto",
-  router: "router",
-  loop: "loop",
-  workflow_ab_test: "ab_test",
-  ab_test: "ab_test"
-};
-var NOT_AUTHORED = {};
-var AI_INTENT_BRANCHES = ["positive", "negative", "none"];
-var MAX_SPLIT_PATHS = 10;
-var STORED_SPLIT_CONDITION = { even: "even-split", weighted: "weighted-split", random: "random-split", default: "random-split" };
-var SPLIT_MODE_OF_STORED = { "even-split": "even", "weighted-split": "weighted", "random-split": "random", "conditional-split": "conditional" };
-var TYPES_OUTSIDE_CATALOG = /* @__PURE__ */ new Set(["workflow_ab_test"]);
-function splitModeOf(n) {
-  if (n.mode !== void 0 && n.mode !== null) return n.mode;
-  if (n.condition !== void 0) return SPLIT_MODE_OF_STORED[n.condition] ?? n.condition;
-  return "default";
-}
-var NODE_KINDS = /* @__PURE__ */ new Set(["action", "wait", "if_else", "split", "ai_decision", "ai_intent", "goto", "router", "loop", "ab_test", "raw", "stored"]);
-var IF_ELSE_BRANCH_KEYS = /* @__PURE__ */ new Set(["ref", "name", "conditions", "then", "else", "op", "assocGuaranteed"]);
-var REQUIRES_STEP_INDEX = /* @__PURE__ */ new Set([
-  "google_sheets",
-  "datetime_formatter",
-  "number_formatter",
-  "custom_webhook",
-  "chatgpt",
-  "workflow_ai_generate_image",
-  "ivr_gather",
-  "ivr_collect_voicemail",
-  "ivr_connect_call",
-  "array_functions",
-  "text_formatter",
-  "math_operation",
-  "custom_code",
-  "ai_agent",
-  "task-notification"
-]);
-var STEP_INDEX_RETAINED = /* @__PURE__ */ new Set([
-  "appointment_booking",
-  "conversationai_objective",
-  "find_or_create_contact",
-  "copy_contact_to_subaccount",
-  "slack_message"
-]);
-function requiresStepIndex(t) {
-  return t?.isMarketplaceAction === true || REQUIRES_STEP_INDEX.has(t?.type) || STEP_INDEX_RETAINED.has(t?.type);
-}
-var WIRE_TYPE_ALIASES = { internal_update_opportunity: "update_opportunity", internal_create_opportunity: "create_opportunity_strict" };
-var KNOWN_TOP_KEYS = /* @__PURE__ */ new Set([
-  "name",
-  "triggers",
-  "graph",
-  "settings",
-  "stickyNotes",
-  "senderDefault",
-  "sampleWebhookPayload",
-  "pinWebhookSample",
-  "object",
-  "customObjectType",
-  "workflowType",
-  // W6 item 11: build-time folder placement (orchestrate.mjs + folders.mjs)
-  "folderPath",
-  "createFolderIfMissing",
-  // W6 item 2: a spec lifted from a stored workflow (lift.mjs) — pins, residual, frozen nodes (stored.mjs)
-  "stored"
-]);
-function checkTopKeys(ir) {
-  const bad = Object.keys(ir).filter((k) => !KNOWN_TOP_KEYS.has(k));
-  if (!bad.length) return;
-  const folderHint = bad.includes("parentId") ? ' `parentId` is not a build input \u2014 name the folder instead: folderPath: ["Outer", "Inner"] (and createFolderIfMissing: true to create missing levels); or file an existing workflow with move_workflows.' : "";
-  throw new IRError(
-    "TOP_KEY",
-    `unknown top-level IR key(s) [${bad.join(", ")}] \u2014 the pipeline never reads these, so they would be silently discarded and the build would report success anyway.${folderHint} Known top-level keys: ${[...KNOWN_TOP_KEYS].join(", ")}.`
-  );
-}
-function checkNodeKeys(n) {
-  const bad = Object.keys(n).filter((k) => !KNOWN_NODE_KEYS.has(k));
-  if (bad.length)
-    throw new IRError(
-      "NODE_KEY",
-      `unknown node key(s) [${bad.join(", ")}] on '${n.ref}' \u2014 the compiler never reads these, so they would be silently discarded. Known node keys: ${[...KNOWN_NODE_KEYS].join(", ")}.`
-    );
-  for (const [scope, owners] of Object.entries(SCOPE_OWNERS)) {
-    if (n[scope] === void 0) continue;
-    const owns = owners.includes(n.type) || owners.includes(n.kind);
-    if (!owns)
-      throw new IRError(
-        "NODE_KEY",
-        `node '${n.ref}' has scope '${scope}' but its type/kind ('${n.type ?? n.kind}') has no container handler that reads it \u2014 the entire '${scope}' subtree would be silently discarded. '${scope}' belongs on: ${owners.join(", ")}.`
-      );
-  }
-}
-var OPP_STAGE_TYPE = "opportunities";
-var OPP_STAGE_SUBTYPE = "pipelineStageId";
-var OPP_STAGE_TYPE_ALIASES = /* @__PURE__ */ new Set([
-  "opportunity",
-  "opportunities",
-  "opportunity_stage",
-  "opportunities_stage",
-  "opportunityStage"
-]);
-var OPP_STAGE_SUBTYPE_ALIASES = /* @__PURE__ */ new Set([
-  "pipelinestageid",
-  "pipeline_stage_id",
-  "pipeline_stage",
-  "pipelinestage",
-  "stage"
-]);
-var isOppStageSubType = (v) => typeof v === "string" && OPP_STAGE_SUBTYPE_ALIASES.has(v.toLowerCase());
-function isOppStageCondition(c) {
-  if (!c || !OPP_STAGE_TYPE_ALIASES.has(c.conditionType)) return false;
-  return c.stage !== void 0 || isOppStageSubType(c.conditionSubType) || isOppStageSubType(c.field);
-}
-function canonicalizeOppStageCondition(c) {
-  if (!isOppStageCondition(c)) return c;
-  const { field: field2, ...rest } = c;
-  return { ...rest, conditionType: OPP_STAGE_TYPE, conditionSubType: OPP_STAGE_SUBTYPE };
-}
-function lintConditionShape(c) {
-  if (c.conditionType === "opportunity") {
-    throw new IRError(
-      "COND_SHAPE",
-      `if_else condition has conditionType:"opportunity" (singular) \u2014 GHL requires "${OPP_STAGE_TYPE}". This shape publishes clean but the branch never evaluates and the builder shows a blank "Select". Author it as { conditionType:"${OPP_STAGE_TYPE}", stage:"<name or id>" }.`
-    );
-  }
-  if (isOppStageSubType(c.conditionSubType) && c.conditionSubType !== OPP_STAGE_SUBTYPE) {
-    throw new IRError(
-      "COND_SHAPE",
-      `if_else condition has conditionSubType:"${c.conditionSubType}" \u2014 GHL requires "${OPP_STAGE_SUBTYPE}" (camelCase) on conditionType:"${OPP_STAGE_TYPE}". This shape publishes clean but the branch never evaluates. Author it as { conditionType:"${OPP_STAGE_TYPE}", stage:"<name or id>" }.`
-    );
-  }
-  if (typeof c.conditionType !== "string" || c.conditionType === "") {
-    const leaked = ["field", "operator", "value"].filter((k) => k in c);
-    if (leaked.length)
-      throw new IRError(
-        "COND_SHAPE",
-        `if_else condition carries trigger-filter keys [${leaked.join(", ")}] and no conditionType. That is the TRIGGER filter vocabulary \u2014 on an if_else it compiles to a dead branch (every contact falls to else). Author a tag gate as { conditionType: 'contact_detail', tag: '<tag>' }, a stage gate as { conditionType: '${OPP_STAGE_TYPE}', stage: '<name or id>' }.`
-      );
-    throw new IRError(
-      "COND_SHAPE",
-      `if_else condition has no conditionType \u2014 a condition must identify what it tests. Author it as { conditionType: 'contact_detail', tag: '<tag>' } or another documented intent shape.`
-    );
-  }
-  return c;
-}
-function collectRefs(ir) {
-  const refs = [];
-  for (const t of ir.triggers ?? []) if (t.ref !== void 0) refs.push(t.ref);
-  const walk5 = (nodes) => {
-    for (const n of nodes ?? []) {
-      if (n.ref !== void 0) refs.push(n.ref);
-      for (const b of n.branches ?? []) {
-        if (b.ref !== void 0) refs.push(b.ref);
-        walk5(b.then);
-      }
-      for (const p2 of n.paths ?? []) {
-        if (p2.ref !== void 0) refs.push(p2.ref);
-        walk5(p2.then);
-      }
-      for (const k of SCOPE_KEYS) walk5(n[k]);
-    }
-  };
-  walk5(ir.graph);
-  return refs;
-}
-function walkNodes(nodes, visit) {
-  for (let i = 0; i < (nodes ?? []).length; i++) {
-    const n = nodes[i];
-    visit(n, i, nodes);
-    for (const b of n.branches ?? []) walkNodes(b.then, visit);
-    for (const p2 of n.paths ?? []) walkNodes(p2.then, visit);
-    for (const k of SCOPE_KEYS) walkNodes(n[k], visit);
-  }
-}
-function mapNodes(nodes, to) {
-  if (!Array.isArray(nodes)) return nodes;
-  const list6 = (rows2) => Array.isArray(rows2) ? rows2.map((r) => {
-    const then = r && typeof r === "object" ? mapNodes(r.then, to) : void 0;
-    return then === void 0 || then === r.then ? r : { ...r, then };
-  }) : rows2;
-  const same8 = (x, y) => x === y || Array.isArray(x) && Array.isArray(y) && x.length === y.length && x.every((v, i) => v === y[i]);
-  const out = nodes.map((node) => {
-    if (!node || typeof node !== "object") return node;
-    const n = to(node);
-    const patch = {};
-    for (const [k, v] of [["branches", list6(n.branches)], ["paths", list6(n.paths)], ...SCOPE_KEYS.map((s) => [s, mapNodes(n[s], to)])]) if (v !== void 0 && !same8(v, n[k])) patch[k] = v;
-    return Object.keys(patch).length ? { ...n, ...patch } : n;
-  });
-  return same8(out, nodes) ? nodes : out;
-}
-var KNOWN_TRIGGER_KEYS = /* @__PURE__ */ new Set([
-  "ref",
-  "type",
-  "name",
-  "filters",
-  "active",
-  "marketplace",
-  "masterType",
-  "target",
-  "targetActionId",
-  "convTriggerBotId",
-  "integrationAccountId"
-]);
-var TYPE_TRIGGER_KEYS = { custom_date_reminder: /* @__PURE__ */ new Set(["config"]) };
-function checkTriggerKeys(triggers) {
-  for (const t of triggers ?? []) {
-    if (!t || typeof t !== "object") throw new IRError("TRIGGER_KEY", "each trigger must be an object");
-    const bad = Object.keys(t).filter((k) => !KNOWN_TRIGGER_KEYS.has(k) && !TYPE_TRIGGER_KEYS[t.type]?.has(k));
-    if (!bad.length) continue;
-    const hint = bad.includes("conditions") ? " Filter rows are authored as `filters`; `conditions` is how GHL STORES them. Nothing here reads `conditions`, so the trigger would be posted with NO filters and fire on everything." : "";
-    throw new IRError(
-      "TRIGGER_KEY",
-      `trigger '${t.name ?? t.ref ?? t.type ?? "?"}' has unknown key(s) [${bad.join(", ")}] \u2014 the pipeline never reads these, so they would be silently discarded and the build would report success anyway.${hint} Known trigger keys: ${[...KNOWN_TRIGGER_KEYS].join(", ")}.`
-    );
-  }
-}
-function parseIR(ir, { externalRefs } = {}) {
-  if (!ir || typeof ir !== "object" || !Array.isArray(ir.triggers) || !Array.isArray(ir.graph)) {
-    const alias = ir && typeof ir === "object" && !Array.isArray(ir.graph) && Array.isArray(ir.steps) ? " The step list was passed as `steps`; this IR spells it `graph`." : "";
-    throw new IRError("SCHEMA", `IR must have triggers[] and graph[].${alias}`);
-  }
-  checkTopKeys(ir);
-  checkTriggerKeys(ir.triggers);
-  const refs = collectRefs(ir);
-  const seen = /* @__PURE__ */ new Set();
-  for (const r of refs) {
-    if (seen.has(r)) throw new IRError("DUP_REF", `duplicate ref: ${r}`);
-    seen.add(r);
-  }
-  walkNodes(ir.graph, (n) => {
-    if (CONTAINER_KINDS.has(n.kind) && (n.type === void 0 || n.type === n.kind)) {
-      n.type = n.kind;
-      n.kind = "action";
-    }
-    if ((n.kind === void 0 || n.kind === "action") && KIND_BY_TYPE[n.type] && (n.type !== "goto" || n.target !== void 0)) {
-      n.kind = KIND_BY_TYPE[n.type];
-    }
-    if (n.kind !== "raw" && WIRE_TYPE_ALIASES[n.type]) n.type = WIRE_TYPE_ALIASES[n.type];
-    if (n.kind !== "raw" && NOT_AUTHORED[n.type]) throw new IRError(NOT_AUTHORED[n.type].code, NOT_AUTHORED[n.type].message(n));
-    if (n.kind !== void 0 && !NODE_KINDS.has(n.kind)) {
-      const fromCatalogue = n.kind === "step" || n.kind === "trigger";
-      throw new IRError(
-        "KIND_UNKNOWN",
-        `node '${n.ref ?? n.name ?? n.type}' has kind:'${n.kind}', which no handler claims. ` + (fromCatalogue ? `'${n.kind}' is the CATALOGUE's taxonomy field \u2014 describe_step_type and search_step_types report "kind":"${n.kind}" to say this is a step rather than a trigger, and that is a different vocabulary from the one an authored node uses. Do not copy it onto the step. ` : "") + `Author kind as one of: ${[...NODE_KINDS].join(", ")} \u2014 or omit it entirely, which is usually right: the engine infers it from 'type' (if_else, workflow_split, ai_decision, ai_intent, goto), and everything else defaults to 'action'. This used to be accepted and compile to an EMPTY step (attributes {}, no nodeType) that wrote clean, verified clean and did nothing.`
-      );
-    }
-  });
-  walkNodes(ir.graph, (n) => checkNodeKeys(n));
-  walkNodes(ir.graph, (n, idx, siblings) => {
-    if (n.kind === "goto") {
-      if (!seen.has(n.target)) {
-        const ext = externalRefs;
-        if (ext?.byName?.has(n.target) && ext.byName.get(n.target) === null)
-          throw new IRError(
-            "REF_AMBIGUOUS",
-            `goto '${n.ref}' targets '${n.target}', which names more than one live step \u2014 pass the step id instead`
-          );
-        if (!(ext?.ids?.has(n.target) || ext?.byName?.get(n.target)))
-          throw new IRError("GOTO_UNRESOLVED", `goto target not found: ${n.target}`);
-      }
-      if (idx !== siblings.length - 1) throw new IRError("GOTO_NOT_TERMINAL", `goto '${n.ref}' must be last in its branch`);
-    }
-    if (n.kind === "if_else") {
-      if ((n.branches ?? []).length < 2) throw new IRError("IFELSE_ARITY", `if_else '${n.ref}' needs >=2 branches`);
-      const elses = n.branches.filter((b) => b.else === true);
-      if (elses.length > 1) throw new IRError("IFELSE_ELSE", `if_else '${n.ref}' has >1 else branch`);
-      for (const b of n.branches) {
-        const badKeys = Object.keys(b ?? {}).filter((k) => !IF_ELSE_BRANCH_KEYS.has(k));
-        if (badKeys.length) throw new IRError("BRANCH_KEY", `branch '${b.ref ?? b.name ?? "?"}' has unknown key(s) [${badKeys.join(", ")}] \u2014 known: ${[...IF_ELSE_BRANCH_KEYS].join(", ")} (the AND/OR operator is \`op\`)`);
-        if (b.op !== void 0 && b.op !== "and" && b.op !== "or") throw new IRError("BRANCH_OP", `branch '${b.ref ?? b.name ?? "?"}' op must be 'and' or 'or', got ${JSON.stringify(b.op)}`);
-        const hasCond = Array.isArray(b.conditions) && b.conditions.length > 0;
-        if (b.else === true && hasCond) throw new IRError("BRANCH_SHAPE", `branch '${b.ref}' has both else and conditions`);
-        if (b.else !== true && !hasCond) throw new IRError("BRANCH_SHAPE", `branch '${b.ref}' has neither else nor conditions`);
-      }
-    }
-    if (n.kind === "split") {
-      if ((n.paths ?? []).length < 2) throw new IRError("SPLIT_ARITY", `split '${n.ref}' needs >=2 paths`);
-      if (n.mode === "weighted" && n.paths.some((p2) => typeof p2.weight !== "number"))
-        throw new IRError("SPLIT_WEIGHT", `split '${n.ref}' weighted requires weight per path`);
-    }
-    if (n.kind === "ai_intent") {
-      const input = n.inputText ?? n.attributes?.inputText;
-      if (typeof input !== "string" || !input.trim())
-        throw new IRError("AI_INTENT_INPUT", `ai_intent '${n.ref}' needs a non-empty inputText (the text whose sentiment routes the contact)`);
-      const seenB = /* @__PURE__ */ new Set();
-      for (const b of n.branches ?? []) {
-        const key = String(b?.name ?? "").trim().toLowerCase();
-        if (!AI_INTENT_BRANCHES.includes(key))
-          throw new IRError("AI_INTENT_BRANCH", `ai_intent '${n.ref}' has a branch named ${JSON.stringify(b?.name ?? null)} \u2014 GHL's intent detection has exactly three fixed branches: positive, negative, none`);
-        if (seenB.has(key)) throw new IRError("AI_INTENT_BRANCH", `ai_intent '${n.ref}' names the '${key}' branch twice`);
-        seenB.add(key);
-        const badKeys = Object.keys(b).filter((k) => !["ref", "name", "then"].includes(k));
-        if (badKeys.length) throw new IRError("BRANCH_KEY", `ai_intent '${n.ref}' branch '${key}' has unknown key(s) [${badKeys.join(", ")}] \u2014 known: ref, name, then`);
-      }
-    }
-    if (n.kind === "ai_decision") {
-      if ((n.branches ?? []).length < 1) throw new IRError("AI_DECISION_ARITY", `ai_decision '${n.ref}' needs >=1 branch`);
-      for (const b of n.branches) if (!b.name) throw new IRError("AI_DECISION_BRANCH", `ai_decision '${n.ref}' branch missing name`);
-    }
-    if (n.type === "conversationai_ai_splitter") {
-      for (const b of n.branches ?? []) if (!b.name) throw new IRError("AI_SPLITTER_BRANCH", `conversationai_ai_splitter '${n.ref}' branch missing name`);
-    }
-  });
-  const triggers = ir.triggers.map((t) => ({ active: true, ...t }));
-  return { ...ir, triggers };
-}
-var REQUIRES_OPPORTUNITY = /* @__PURE__ */ new Set(["update_opportunity", "internal_update_opportunity"]);
-var CREATES_OPPORTUNITY = /* @__PURE__ */ new Set(["create_opportunity_strict", "internal_create_opportunity"]);
-function checkOpportunityAssociation(norm3, oppTriggerTypes, accepted = /* @__PURE__ */ new Set(), ctx = null) {
-  const rootAssoc = norm3.triggers.length > 0 && norm3.triggers.every((t) => oppTriggerTypes.has(t.type));
-  const walk5 = (nodes, assoc) => {
-    for (const n of nodes ?? []) {
-      if (REQUIRES_OPPORTUNITY.has(n.type) && !assoc && n.assocGuaranteed !== true && accepted.has(n.ref))
-        ctx?.warn?.(`OPP_UNASSOCIATED_STORED: update_opportunity '${n.ref}' has no associated opportunity on its path; the stored workflow already holds it this way.`);
-      else if (REQUIRES_OPPORTUNITY.has(n.type) && !assoc && n.assocGuaranteed !== true)
-        throw Object.assign(new IRError(
-          "OPP_UNASSOCIATED",
-          `update_opportunity '${n.ref}' has no associated opportunity on its path \u2014 add a find_opportunity (put this step in its Found branch, and a create_opportunity in Not Found), add a create_opportunity_strict before it (a native create_opportunity does NOT bind its card \u2014 the update is skipped at run time), use an opportunity trigger on ALL triggers, or set assocGuaranteed:true if you know association is established in a way the checker can't see.`
-        ), { ref: n.ref });
-      if (CREATES_OPPORTUNITY.has(n.type)) assoc = true;
-      for (const b of n.branches ?? []) walk5(b.then, b.assocGuaranteed === true || assoc);
-      for (const p2 of n.paths ?? []) walk5(p2.then, p2.assocGuaranteed === true || assoc);
-      walk5(n.onEvent, assoc);
-      walk5(n.onTimeout, assoc);
-      walk5(n.default, assoc);
-      walk5(n.onFound, n.type === "find_opportunity" ? true : assoc);
-      walk5(n.onNotFound, assoc);
-      walk5(n.onBooked, assoc);
-      walk5(n.onNotBooked, assoc);
-    }
-  };
-  walk5(norm3.graph, rootAssoc);
-}
-
-// ../skills/create-ghl-workflow/engine/folders.mjs
-var FOLDER_PAGE = 100;
-var MAX_FOLDER_PAGES = 100;
-async function readAllFolders(call2, loc2) {
-  const out = [];
-  for (let page = 0; page < MAX_FOLDER_PAGES; page++) {
-    const q5 = new URLSearchParams({ type: "directory", limit: String(FOLDER_PAGE), offset: String(page * FOLDER_PAGE), sortBy: "name", sortOrder: "asc" });
-    const r = await call2("GET", `/workflow/${loc2}/list?${q5}`);
-    if (!r?.ok) return { folders: null, error: `the folder list answered HTTP ${r?.status ?? "?"} on page ${page + 1}` };
-    const rows2 = Array.isArray(r.json?.rows) ? r.json.rows : [];
-    out.push(...rows2.filter((x) => (x?.type ?? "directory") === "directory"));
-    if (rows2.length < FOLDER_PAGE) return { folders: out, error: null };
-  }
-  return { folders: null, error: `the folder list did not end within ${MAX_FOLDER_PAGES} pages` };
-}
-function checkFolderPath(path, createIfMissing) {
-  if (!Array.isArray(path) || path.length < 1 || path.length > 10 || path.some((s) => typeof s !== "string" || !s.trim())) {
-    throw new IRError("FOLDER_PATH", 'folderPath must be a list of 1\u201310 non-empty folder names, outermost first (e.g. ["Clients", "Acme"]).');
-  }
-  if (createIfMissing !== void 0 && typeof createIfMissing !== "boolean") throw new IRError("FOLDER_PATH", "createFolderIfMissing must be true or false.");
-}
-function resolveFolderPath(folders2, path) {
-  const ids3 = [];
-  let parent = null;
-  for (let i = 0; i < path.length; i++) {
-    const hits = folders2.filter((f) => f.name === path[i] && (f.parentId ?? null) === parent);
-    if (hits.length > 1) {
-      throw new IRError("FOLDER_AMBIGUOUS", `FOLDER_AMBIGUOUS: ${hits.length} folders are named '${path[i]}' under ${parent ? `folder ${parent}` : "the root"} (${hits.map((h) => h._id ?? h.id).join(", ")}) \u2014 rename one, or file the workflow with move_workflows by id.`);
-    }
-    if (!hits.length) return { ids: ids3, missing: path.slice(i) };
-    parent = hits[0]._id ?? hits[0].id;
-    ids3.push(parent);
-  }
-  return { ids: ids3, missing: [] };
 }
 
 // ../skills/create-ghl-workflow/engine/lift.mjs
@@ -161060,19 +161917,19 @@ var SETTINGS_SPEC = Object.freeze({
   statsView: { ui: "Stats view toggle (meta.statsView)", def: false, type: "boolean" }
 });
 var KNOWN_SETTINGS_KEYS = new Set(Object.keys(SETTINGS_SPEC));
-var PARTS = { window: ["condition", "start", "end", "days"], senderAddress: SENDER_KEYS };
-var SETTINGS_WITH_PARTS = Object.keys(PARTS);
+var PARTS2 = { window: ["condition", "start", "end", "days"], senderAddress: SENDER_KEYS };
+var SETTINGS_WITH_PARTS = Object.keys(PARTS2);
 var hasParts = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var wrongShape = (k) => k === "window" ? "settings.window must be an object {start, end, days} with the keys to set, or null to switch it off" : `settings.senderAddress must be an object {${SENDER_KEYS.join(", ")}} with the keys to set, or null to take all of them away`;
 function layOver2(setting, stored, given) {
   if (given === void 0 || setting === "window" && given === true && hasParts(stored)) return stored;
   if (!hasParts(given)) return given;
-  return Object.fromEntries(Object.entries({ ...stored, ...given }).filter(([k, v]) => !PARTS[setting].includes(k) || v !== null && v !== ""));
+  return Object.fromEntries(Object.entries({ ...stored, ...given }).filter(([k, v]) => !PARTS2[setting].includes(k) || v !== null && v !== ""));
 }
 function laterPart(setting, earlier, later2) {
   if (later2 !== null && !hasParts(later2) && !(setting === "window" && typeof later2 === "boolean")) throw new IRError("SETTINGS_VALUE", `${wrongShape(setting)} \u2014 got ${JSON.stringify(later2)}`);
   if (later2 === null || later2 === false || earlier === void 0 || earlier === true) return later2;
-  const from = hasParts(earlier) ? earlier : Object.fromEntries(PARTS[setting].map((k) => [k, null]));
+  const from = hasParts(earlier) ? earlier : Object.fromEntries(PARTS2[setting].map((k) => [k, null]));
   return { ...from, ...later2 };
 }
 var HHMM3 = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -161200,38 +162057,6 @@ function normalizeSettings(settings, ctx = {}) {
     statsView: bool("statsView")
   };
   return { body: body3, warnings };
-}
-
-// ../skills/create-ghl-workflow/engine/terminals.mjs
-init_define_BUILDER_VALIDATORS();
-init_define_CONTACT_FILTER_FIELDS();
-init_define_ENDPOINT_CATALOG();
-init_define_ENDPOINT_OVERLAY();
-init_define_FUNNEL_ELEMENTS();
-init_define_TOOL_CATALOG();
-function stripNullNext(templates) {
-  if (!Array.isArray(templates)) return templates;
-  let changed2 = false;
-  const out = templates.map((t) => {
-    if (!t || typeof t !== "object") return t;
-    if (!("next" in t) || t.next !== null) return t;
-    changed2 = true;
-    const { next, ...rest } = t;
-    return rest;
-  });
-  return changed2 ? out : templates;
-}
-function fillInputTriggerParams(templates) {
-  if (!Array.isArray(templates)) return templates;
-  let changed2 = false;
-  const out = templates.map((t) => {
-    if (!t || typeof t !== "object" || t.type !== "add_to_workflow") return t;
-    const attrs = t.attributes;
-    if (!attrs || typeof attrs !== "object" || "input_trigger_params" in attrs) return t;
-    changed2 = true;
-    return { ...t, attributes: { ...attrs, input_trigger_params: false } };
-  });
-  return changed2 ? out : templates;
 }
 
 // ../skills/create-ghl-workflow/engine/step-notes.mjs
@@ -232892,7 +233717,7 @@ var unwrapId = (raw2) => {
   }
   return null;
 };
-var idOf5 = (row) => {
+var idOf6 = (row) => {
   if (row === null || row === void 0) return null;
   for (const key of ["_id", "id"]) {
     const raw2 = unwrapId(row[key]);
@@ -232915,7 +233740,7 @@ var contentHashOf2 = (row) => {
 var makeRowKeyer2 = () => {
   const idlessOccurrences = /* @__PURE__ */ new Map();
   return (row) => {
-    const id = idOf5(row);
+    const id = idOf6(row);
     if (id !== null) return `id:${id}`;
     const hash2 = contentHashOf2(row);
     const occurrence = idlessOccurrences.get(hash2) ?? 0;
@@ -233181,7 +234006,7 @@ async function listWorkflowsComplete({ auditGateway, input } = {}) {
           );
           continue;
         }
-        const id = idOf5(row);
+        const id = idOf6(row);
         if (id === null) {
           warnAggregated(
             ROSTER_WARNINGS.ROSTER_ROW_ID_MISSING,
@@ -233291,9 +234116,9 @@ var readAgentRecord = (json3) => {
   if (!json3 || typeof json3 !== "object" || Array.isArray(json3)) return null;
   for (const key of ["agent", "employee", "data"]) {
     const nested = json3[key];
-    if (nested && typeof nested === "object" && !Array.isArray(nested) && idOf5(nested) !== null) return nested;
+    if (nested && typeof nested === "object" && !Array.isArray(nested) && idOf6(nested) !== null) return nested;
   }
-  return idOf5(json3) === null ? null : json3;
+  return idOf6(json3) === null ? null : json3;
 };
 async function getAiConfigurationBundle({ auditGateway, input } = {}) {
   const config2 = validateAiBundleInput(input);
@@ -233636,7 +234461,7 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
       let reServed = 0;
       for (const row of rows2) {
         const key = keyer(row);
-        const id = idOf5(row);
+        const id = idOf6(row);
         if (seen.has(key)) {
           if (seenBeforePage !== null && seenBeforePage.has(key)) reServed += 1;
           if (id === null) continue;
@@ -233794,7 +234619,7 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
           reconcileTotal();
           break;
         }
-        const next = idOf5(rows2[rows2.length - 1]);
+        const next = idOf6(rows2[rows2.length - 1]);
         if (next === null || cursorsUsed.has(next)) {
           stuck("the next cursor is missing or was already sent");
           break;
@@ -233879,7 +234704,7 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
         );
         continue;
       }
-      const recordId = idOf5(record2);
+      const recordId = idOf6(record2);
       if (recordId !== item.id) {
         recordError(
           name,
@@ -234059,7 +234884,7 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
 // core/workflow-search.mjs
 var SEARCH_SORT_FIELDS = Object.freeze(["name", "updatedAt", "createdAt"]);
 var SEARCH_KEYS = Object.freeze(["folderId", "statuses", "updatedAfter", "updatedBefore", "updatedBy", "ids", "sort", "limit", "cursor"]);
-var idOf6 = (w) => w?._id ?? w?.id;
+var idOf7 = (w) => w?._id ?? w?.id;
 var time3 = (v, name) => {
   const t = Date.parse(v);
   if (!Number.isFinite(t)) throw new Error(`${name} must be an ISO date-time (e.g. 2026-10-01T00:00:00Z)`);
@@ -234123,7 +234948,7 @@ function searchWorkflowRoster(rows2, given = {}) {
     if (after !== null && !(u >= after)) return false;
     if (before !== null && !(u < before)) return false;
     if (updatedBy !== void 0 && w.updatedBy !== updatedBy) return false;
-    if (want && !want.has(idOf6(w))) return false;
+    if (want && !want.has(idOf7(w))) return false;
     return true;
   });
   const field2 = sort?.field ?? "name";
@@ -234137,8 +234962,8 @@ function searchWorkflowRoster(rows2, given = {}) {
   const from = cursor === void 0 || cursor === null ? { offset: 0, total } : readCursor(cursor);
   const end = limit ? from.offset + limit : total;
   const page = out.slice(from.offset, end);
-  const next = end < total ? writeCursor({ offset: end, total: from.total, last: idOf6(out[end - 1]) }, opts) : null;
-  const isMoved = from.offset > 0 && String(idOf6(out[from.offset - 1]) ?? "") !== from.last;
+  const next = end < total ? writeCursor({ offset: end, total: from.total, last: idOf7(out[end - 1]) }, opts) : null;
+  const isMoved = from.offset > 0 && String(idOf7(out[from.offset - 1]) ?? "") !== from.last;
   const changed2 = from.total !== total ? `it had ${from.total} rows at the first page and has ${total} now` : isMoved ? "the order of its rows is another one now" : null;
   return { workflows: page, total, nextCursor: next, ...changed2 ? { changed: `The list changed between two pages (${changed2}): a row can be missing or appear twice. For an exact list start again without a cursor.` } : {} };
 }
@@ -237348,7 +238173,7 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var EMPTY = Object.freeze([]);
+var EMPTY2 = Object.freeze([]);
 function normalizeFinding(f) {
   if (!f || typeof f !== "object") return { message: String(f), severity: "error" };
   return {
@@ -237378,21 +238203,21 @@ function remediationFor(f) {
   return REMEDIATION.get(f?.ruleId) ?? REMEDIATION_BY_ASSET_TYPE.get(f?.assetType) ?? "";
 }
 async function validateAssets(call2, loc2, { templates, triggers, companyId } = {}) {
-  if (!Array.isArray(templates)) return { checked: false, skipped: "no templates to validate", errors: EMPTY, warnings: EMPTY };
+  if (!Array.isArray(templates)) return { checked: false, skipped: "no templates to validate", errors: EMPTY2, warnings: EMPTY2 };
   const reqBody = { templates, triggers: Array.isArray(triggers) ? triggers : [] };
   if (companyId) reqBody.companyId = companyId;
   let res;
   try {
     res = await call2("POST", `/workflow/${encodeURIComponent(loc2)}/validate-assets`, reqBody);
   } catch (e2) {
-    return { checked: false, skipped: `transport failed: ${e2?.message ?? String(e2)}`, errors: EMPTY, warnings: EMPTY };
+    return { checked: false, skipped: `transport failed: ${e2?.message ?? String(e2)}`, errors: EMPTY2, warnings: EMPTY2 };
   }
   if (!res || res.ok !== true) {
-    return { checked: false, skipped: `endpoint returned ${res?.status ?? "no response"}`, errors: EMPTY, warnings: EMPTY };
+    return { checked: false, skipped: `endpoint returned ${res?.status ?? "no response"}`, errors: EMPTY2, warnings: EMPTY2 };
   }
   const body3 = res.json;
   if (!body3 || typeof body3 !== "object" || !Array.isArray(body3.errors) && !Array.isArray(body3.warnings)) {
-    return { checked: false, skipped: "unrecognised response shape", errors: EMPTY, warnings: EMPTY };
+    return { checked: false, skipped: "unrecognised response shape", errors: EMPTY2, warnings: EMPTY2 };
   }
   return {
     checked: true,
@@ -241516,9 +242341,9 @@ var savedBy = (by, uid) => !by ? "nobody" : by === uid ? "this sign-in" : /^[A-Z
 async function funnelState(gw, account, funnelId) {
   const { res, rows: rows2 } = await readLookups(gw, account, funnelId);
   if (!res?.ok) throw refused(res);
-  return { rows: rowsIn2(rows2) };
+  return { rows: rowsIn3(rows2) };
 }
-var rowsIn2 = (json3) => (Array.isArray(json3) ? json3 : json3?.data ?? []).map((r) => ({ id: r._id, path: r.path, domain: r.domain ?? null, typeId: r.typeId, type: r.type, publishStatus: r.publishStatus ?? null }));
+var rowsIn3 = (json3) => (Array.isArray(json3) ? json3 : json3?.data ?? []).map((r) => ({ id: r._id, path: r.path, domain: r.domain ?? null, typeId: r.typeId, type: r.type, publishStatus: r.publishStatus ?? null }));
 function comparePublic(before, after, { asked } = {}) {
   if (!after?.rows) {
     const changed2 = `${before?.status}\u2192${after?.status}`;
@@ -241531,7 +242356,7 @@ function comparePublic(before, after, { asked } = {}) {
   const closed = [...old.values()].filter((r) => !isHidden2(r) && (!now.has(r.id) || isHidden2(now.get(r.id))));
   return { opened, closed, stray: opened.filter((r) => isStray(r, asked)) };
 }
-var isStray = (row, asked) => Boolean(asked?.paths?.length && asked.typeIds?.includes(row.typeId) && !asked.paths.map(normPath).includes(normPath(row.path)));
+var isStray = (row, asked) => Boolean(asked?.paths?.length && asked.typeIds?.includes(row.typeId) && !asked.paths.map(normPath2).includes(normPath2(row.path)));
 var planStatus = ({ account, id, status, uid }) => ({ method: "PUT", path: `/workflow/${enc4(account)}/change-status`, body: { status, updatedBy: uid, workflowIds: [id] } });
 function planHide(rows2, { uid } = {}) {
   if (!rows2.length) return null;
@@ -241593,8 +242418,8 @@ function unknownState({ account, id, before, why }) {
   return { publicState: { answer: "unclear", before: before.status }, say: `It is not known if the workflow is still ${was} (${why}). Read ${call("export_workflow", { locationId: account, workflowId: id })}. ${back}` };
 }
 var view = ({ id, path, domain: domain2 }) => ({ id, path, ...domain2 ? { domain: domain2 } : {} });
-var MOST_NAMED = 5;
-var named3 = (list6) => `${list6.slice(0, MOST_NAMED).join(", ")}${list6.length > MOST_NAMED ? ` and ${list6.length - MOST_NAMED} more` : ""}`;
+var MOST_NAMED2 = 5;
+var named3 = (list6) => `${list6.slice(0, MOST_NAMED2).join(", ")}${list6.length > MOST_NAMED2 ? ` and ${list6.length - MOST_NAMED2} more` : ""}`;
 var pathsOf = (rows2) => named3(rows2.map((r) => r.path));
 var picture = (rows2) => JSON.stringify([...rows2].sort((a, b) => String(a.id).localeCompare(String(b.id))));
 var OWN_STEP = /* @__PURE__ */ new Set(["create-step", "clone-step", "add-product-page", "add-store"]);
@@ -241770,7 +242595,7 @@ async function pageAddress({ gw, args, funnel: given = null, waits }) {
     last = null;
     const { res, rows: found } = await readLookups(gw, locationId, funnelId);
     if (!res?.ok || !(Array.isArray(res.json) || Array.isArray(res.json?.data))) throw new Error("no list of addresses");
-    const all = rowsIn2(found);
+    const all = rowsIn3(found);
     const own = all.filter((r) => r.typeId === pageId);
     const ofStep = all.filter((r) => r.typeId === stepId);
     const isOpen = (r) => !isHidden2(r);
@@ -241803,315 +242628,6 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-
-// core/honest-writes.mjs
-init_define_BUILDER_VALIDATORS();
-init_define_CONTACT_FILTER_FIELDS();
-init_define_ENDPOINT_CATALOG();
-init_define_ENDPOINT_OVERLAY();
-init_define_FUNNEL_ELEMENTS();
-init_define_TOOL_CATALOG();
-var route = (text2) => new RegExp(`^${text2.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{[^}]+\}/g, "[^/?]+").replace(/\/$/, "/?")}(\\?|$)`);
-var pathOf = (path) => String(path).split("?")[0];
-var idOf7 = (row) => row?._id ?? row?.id;
-var clean = (name) => String(name ?? "").trim();
-var MOST_READS_BEFORE = 2;
-function sparing(ctx) {
-  let left = MOST_READS_BEFORE;
-  const call2 = async (method, path, ...rest) => {
-    const own = ctx.own(path);
-    if (own) return { ok: true, status: 200, json: own.json };
-    if (left === 0) throw new Error("the list is too long to read before the write");
-    left -= 1;
-    return ctx.call(method, path, ...rest);
-  };
-  return { ...ctx, call: call2, get: getWith(call2) };
-}
-var EMPTY2 = "an empty answer";
-var getWith = (call2) => async (path, options) => {
-  const r = await call2("GET", path, void 0, options);
-  if (!r?.ok) throw readFailed(r);
-  if (isBlank(r.json)) throw new Error(EMPTY2);
-  return r.json;
-};
-var pathKey = (path) => {
-  const [route2, query = ""] = String(path).split("?");
-  return `${route2}?${[...new URLSearchParams(query)].map((p2) => p2.join("=")).sort().join("&")}`;
-};
-function created({ on, kind, list: list6, again, rows: rows2, ownParent = false, name = (b) => b.name, nameOf: nameOf7 = (r) => r?.name, idOf: id = idOf7, match, inPlace = () => true, json: json3 = (row) => row }) {
-  return { on: route(on), makes: true, prepare: async (ctx) => {
-    const earlier = again && ctx.seen(again).at(-1);
-    const readList = list6 ? (from = ctx) => list6(from) : earlier && (async () => rows2(await ctx.get(earlier.path, earlier.options)));
-    if (!readList) return null;
-    const old = ownParent ? [] : earlier && !earlier.stale ? rows2(earlier.json) : await readList(sparing(ctx)).catch(() => null);
-    const known = old && /* @__PURE__ */ new Set([...old.map(id), ...ownParent ? ctx.made : []]);
-    const wanted = match ? null : clean(name(ctx.body, ctx));
-    const hits = (fresh2) => fresh2.filter((r) => match ? match(r, ctx.body) : clean(nameOf7(r)) === wanted && inPlace(r, ctx.body));
-    let fresh = [];
-    let tooLong2 = false;
-    return {
-      used: earlier,
-      adds: true,
-      what: `the new ${kind}${wanted ?? ctx.body?.name ? ` "${wanted ?? ctx.body.name}"` : ""}`,
-      before: known ? [] : void 0,
-      read: async () => {
-        try {
-          fresh = (await readList()).filter((r) => !known?.has(id(r)));
-        } catch (error51) {
-          tooLong2 = error51?.tooLong === true;
-          throw error51;
-        }
-        return fresh;
-      },
-      saved: () => Boolean(known) && hits(fresh).length === 1,
-      stop: ({ error: error51 }) => tooLong2 || !known && !error51,
-      // without the state before, more reads prove nothing more
-      seen: () => tooLong2 ? wanted ? `Look for "${wanted}" in it.` : "" : hits(fresh).length ? `${known ? "New and" : "Listed"} as sent: ${hits(fresh).map(id).join(", ")}.` : known && fresh.length ? `New, but not as sent: ${fresh.slice(0, 5).map((r) => `${nameOf7(r) ? `"${nameOf7(r)}" ` : ""}${id(r)}`).join(", ")}.` : "",
-      json: () => json3(hits(fresh)[0])
-    };
-  } };
-}
-var SCOPE = /* @__PURE__ */ new Set(["locationId", "companyId", "userId", "altId", "altType", "id", "_id", "traceId"]);
-var objects = function* (node) {
-  for (const [found] of pairs(node)) yield found;
-};
-var pairs = function* (node, other) {
-  if (!node || typeof node !== "object") return;
-  if (!Array.isArray(node)) yield [node, other];
-  for (const [key, child] of Object.entries(node)) yield* pairs(child, other?.[key]);
-};
-var wants = (body3) => Object.entries(body3 && typeof body3 === "object" ? body3 : {}).filter(([k, v]) => !SCOPE.has(k) && v !== void 0);
-var showsBody = (value, body3, before) => {
-  const sent = wants(body3);
-  if (!sent.some(([, v]) => v !== null && v !== "")) return false;
-  for (const [node, old] of pairs(value, before)) {
-    if (sent.every(([k, v]) => k in node && holds(v, node[k]) && !leftBehind(v, old?.[k], node[k]).length)) return true;
-  }
-  return false;
-};
-var canSee = (value, body3) => {
-  const keys = /* @__PURE__ */ new Set();
-  for (const node of objects(value)) for (const k of Object.keys(node)) keys.add(k);
-  return wants(body3).every(([k]) => keys.has(k));
-};
-var listIsThere = (earlier, fresh, id) => {
-  if (Array.isArray(earlier)) return Array.isArray(fresh) && (earlier.some((row) => idOf7(row) === id) || earlier.some((row, i) => listIsThere(row, fresh[i], id)));
-  return isObject6(earlier) && isObject6(fresh) && Object.keys(earlier).some((key) => listIsThere(earlier[key], fresh[key], id));
-};
-function changed({ on, again, path, start, saved, part, adds = false, seesAll = Boolean(saved), json: json3 = (value) => value }) {
-  return { on: route(on), prepare: async (ctx) => {
-    const reads = again ? ctx.seen(again) : [];
-    if (!reads.length && !path) return null;
-    const isDelete = ctx.method === "DELETE";
-    const segments = pathOf(ctx.path).split("/").filter(Boolean).map(decodeURIComponent).reverse();
-    const ids3 = isDelete ? segments.slice(0, 1) : [...segments, idOf7(ctx.body ?? {})].filter(Boolean);
-    const target = (j) => {
-      for (const id of ids3) for (const node of objects(j)) if (idOf7(node) === id) return node;
-      return null;
-    };
-    const earlier = reads.findLast((r) => target(r.json)) ?? reads.at(-1) ?? { path: path(ctx), options: ctx.options, stale: start === void 0 };
-    const byId = pathOf(earlier.path).split("/").map(decodeURIComponent).includes(ids3[0]);
-    const partOf = part ? (j) => part(j, ctx) : (j) => target(j) ?? (isDelete ? null : j);
-    const held = (earlier.json === void 0 ? start : partOf(earlier.json)) ?? null;
-    const before = earlier.stale || held === null ? void 0 : held;
-    let last = before;
-    const moved = () => !sameValue(last, before);
-    return {
-      used: earlier,
-      adds,
-      what: `the ${isDelete ? "delete" : "change"} (${ctx.method} ${pathOf(ctx.path)})`,
-      before,
-      read: async () => {
-        const r = await ctx.call("GET", earlier.path, void 0, earlier.options);
-        const gone = isDelete && byId && (r?.status === 404 || r?.status === 410);
-        if (!r?.ok && !gone) throw readFailed(r);
-        if (!gone && isBlank(r.json)) throw new Error(EMPTY2);
-        if (isDelete && !gone && held !== null && !byId && !listIsThere(earlier.json, r.json, ids3[0])) throw new Error("the list answered without rows");
-        last = gone ? null : partOf(r.json) ?? null;
-        return last;
-      },
-      saved: (v) => saved ? saved(v, ctx, held) : isDelete ? held !== null && (v === null || v.deleted === true) : v !== null && showsBody(v, ctx.body, held),
-      stop: ({ error: error51 }) => !error51 && before !== void 0 && moved(),
-      seen: () => "",
-      visible: () => isDelete || seesAll || canSee(before, ctx.body),
-      goOn: (result) => result.answer === "unclear" && !result.error && moved(),
-      json: () => json3(last)
-    };
-  } };
-}
-var watched = ({ on, json: json3 = {} }) => ({ on: route(on), watched: true, prepare: async () => ({ what: "the change", goOnAtOnce: true, json: () => json3 }) });
-var noReadWhy = ({ noRead }, { method, path }) => {
-  if (typeof noRead === "string") return noRead;
-  const key = Object.keys(noRead ?? {}).find((r) => r !== "*" && route(r.split("?")[0]).test(`${method} ${path}`)) ?? "*";
-  return noRead?.[key] ?? "the state before the write was not read";
-};
-var MOST_NAMED2 = 5;
-var PROVEN = /* @__PURE__ */ new Set(["applied", "created", "deleted", "duplicated", "imported", "archived", "added", "no-change", "granted", "already-had", "revoked", "already-absent"]);
-var brokenStream = ({ threw, error: error51 }) => threw && (["SSE_INCOMPLETE", "SSE_EXPECTED"].includes(error51?.code) || error51?.gatewayResponse?.status >= 500);
-var isObject6 = (v) => v !== null && typeof v === "object";
-var dataOf = (data2) => ({ data: ok(data2).data });
-var checksOf = (data2) => [...["applied", "verified", "appliedVerified", "deleted", "gone"].map((k) => data2?.[k]), data2?.verification?.verified];
-var deniedByTool = ({ data: data2 }) => checksOf(data2).includes(false) || typeof data2?.outcome === "string" && !PROVEN.has(data2.outcome);
-var provenByTool = (result) => result?.ok === true && !deniedByTool(result) && (checksOf(result.data).some((v) => v === true || isObject6(v) && Object.keys(v).length > 0) || PROVEN.has(result.data?.outcome));
-function watchWrites({ rule: rule2, args, deps, isRead }) {
-  const waits = readBackWaits(deps);
-  const seen = [];
-  const uncertain = [];
-  let landed = 0;
-  const made = /* @__PURE__ */ new Set();
-  let readError = null;
-  async function send(target, run, method, path, body3, options) {
-    const verb = String(method).toUpperCase();
-    if (verb === "GET") {
-      readError = "no answer";
-      const r = await run();
-      readError = !r?.ok ? `HTTP ${r?.status ?? "without a status"}` : isBlank(r.json) ? EMPTY2 : null;
-      if (r?.ok) seen.push({ path, options, json: r.json });
-      return r;
-    }
-    readError = null;
-    if (rule2.reads?.some((r) => route(r).test(`${verb} ${path}`)) || rule2.anyRoute && isRead(verb, path)) return run();
-    const call2 = (...given) => target.call(...given);
-    const ctx = {
-      method: verb,
-      path,
-      body: body3,
-      options,
-      args,
-      gw: target,
-      call: call2,
-      made,
-      get: getWith(call2),
-      own: (p2) => seen.findLast((g) => !g.stale && pathKey(g.path) === pathKey(p2)),
-      seen: (paths) => seen.filter((g) => [paths].flat().some((p2) => route(p2).test(g.path)))
-    };
-    const same8 = uncertain.find((e2) => e2.method === verb && e2.path === path && sameValue(e2.body, body3) && !e2.handedOver);
-    if (same8) {
-      if (same8.write.threw) throw same8.write.error;
-      return same8.write.value;
-    }
-    const found = (rule2.writes ?? []).find((w) => w.on.test(`${verb} ${path}`));
-    const plan2 = found ? await found.prepare(ctx).catch(() => null) : null;
-    let write;
-    try {
-      write = { value: await run(), threw: false, error: null };
-    } catch (error51) {
-      write = { value: null, threw: true, error: error51 };
-    }
-    for (const g of plan2?.used ? [plan2.used] : seen) g.stale = true;
-    const answer = () => {
-      if (write.threw) throw write.error;
-      return write.value;
-    };
-    if (!isUncertainWrite(write) && !brokenStream(write)) {
-      if (write.value?.ok) {
-        landed += 1;
-        made.add(idOf7(write.value.json));
-      }
-      return answer();
-    }
-    const entry = { write, method: verb, path, body: body3, plan: plan2, result: null, toolDecides: false };
-    uncertain.push(entry);
-    if (!plan2) return answer();
-    if (!plan2.goOnAtOnce) {
-      const { read, saved, before, stop } = plan2;
-      entry.result = await afterUncertainWrite({ write, readBack: { read, saved, before, stop, ...waits() } });
-      if (entry.result.answer === "not-saved" && plan2.visible && !plan2.visible()) {
-        entry.result = { ...entry.result, answer: "unclear", why: "the read does not show every field that was sent" };
-      }
-    }
-    entry.toolDecides = Boolean(plan2.goOnAtOnce || plan2.goOn?.(entry.result));
-    if (entry.result?.answer !== "saved" && !entry.toolDecides) return answer();
-    entry.handedOver = true;
-    const json3 = plan2.json();
-    made.add(idOf7(json3));
-    return { ok: true, status: write.value?.status ?? null, json: json3 };
-  }
-  const gateway = (target) => !isObject6(target) ? target : new Proxy(target, {
-    get(_, prop) {
-      const v = target[prop];
-      if (typeof v !== "function") return v;
-      if (prop === "call" || prop === "callWithMeta" || prop === "stream") {
-        return (...given) => send(target, () => v.apply(target, given), ...given);
-      }
-      return v.bind(target);
-    }
-  });
-  const isUnproven = (result) => result?.ok !== true ? Boolean(readError) && !result?.data?.answer : typeof rule2.noRead !== "string" && (deniedByTool(result) || Boolean(readError) && !rule2.inTool && !provenByTool(result));
-  function unproven(result) {
-    const data2 = isObject6(result.data) ? result.data : {};
-    const next = rule2.next ? rule2.next(args, data2) : null;
-    const why = `HighLevel accepted the write, but the read after it ${readError ? `failed (${readError})` : "does not show the full change"}`;
-    return { ...readBackFailure({ answer: "unclear", why }, { what: "the change", next }), ...dataOf({
-      ...data2,
-      answer: "unclear",
-      nextRead: next,
-      ...result.ok ? {} : { toolSaid: { code: result.code, detail: result.detail, remediation: result.remediation } }
-    }) };
-  }
-  function finish2(result) {
-    if (result?.code === CODES.CONFIRM_REQUIRED) return result;
-    if (!uncertain.length) return landed && isUnproven(result) ? unproven(result) : result;
-    const proven = provenByTool(result);
-    const mine = uncertain.filter((e2) => e2.result || e2.toolDecides || !wasJudged(e2.write));
-    if (!mine.length) return result;
-    if (rule2.inTool && result?.ok === false && ["not-saved", "unclear"].includes(result.data?.answer)) return result;
-    const open2 = mine.filter((e2) => !(e2.result?.answer === "saved" || proven && (e2.toolDecides || !e2.result)));
-    const statusOf = (e2) => e2.write.value?.status ?? "no answer";
-    if (!open2.length) {
-      if (isUnproven(result)) return unproven(result);
-      if (!isObject6(result?.data)) return result;
-      if (result.ok !== true) return { ...result, data: { ...result.data, alsoSaved: mine.map((e2) => e2.plan.what) } };
-      return { ...result, data: {
-        ...result.data,
-        answer: "saved",
-        writeAnswer: statusOf(mine.at(-1)),
-        writeNote: `HighLevel ${statusOf(mine.at(-1)) === "no answer" ? "gave no answer to the write" : `answered ${statusOf(mine.at(-1))} to the write`}, but a separate read shows the change. Do not send it again.`
-      } };
-    }
-    const next = rule2.next ? rule2.next(args, result?.data ?? {}) : null;
-    const worst = open2.find((e2) => e2.result?.answer !== "not-saved") ?? open2[0];
-    const judgedAs = worst.result?.answer === "not-saved" ? worst.result : {
-      reads: worst.result?.reads ?? 0,
-      answer: "unclear",
-      why: worst.toolDecides ? "the reads after it do not show the full change" : worst.result?.why ?? noReadWhy(rule2, worst)
-    };
-    const others = landed + mine.length - open2.length;
-    const isLost = (e2) => e2.result?.answer === "not-saved";
-    const named4 = (list6) => {
-      const all = [...new Set(list6.map((e2) => e2.plan?.what ?? `the write (${e2.method} ${pathOf(e2.path)})`))];
-      return `${all.slice(0, MOST_NAMED2).join(", ")}${all.length > MOST_NAMED2 ? ` and ${all.length - MOST_NAMED2} more` : ""}`;
-    };
-    const lost = judgedAs.answer === "not-saved" ? [] : open2.filter(isLost);
-    const failure2 = readBackFailure(judgedAs, {
-      what: named4(open2.filter((e2) => !lost.includes(e2))),
-      next,
-      seen: [worst.plan?.seen?.(), lost.length ? `Not saved: ${named4(lost)}.` : ""].filter(Boolean).join(" "),
-      adds: worst.plan?.adds,
-      ...others > 0 ? { again: `${others} other write(s) of this call are saved. ${worst.plan?.adds || !next ? "" : `Read: ${readCall(next)}. `}Send only what is missing.` } : {}
-    });
-    const also = rule2.also?.(result?.data ?? {});
-    return { ...failure2, ...also ? { remediation: `${failure2.remediation} ${also}` } : {}, ...dataOf({
-      ...isObject6(result?.data) ? result.data : {},
-      ...readBackData({ ...judgedAs, writeAnswer: statusOf(worst) }, next),
-      ...result?.ok === false ? { writeError: { code: result.code, detail: result.detail } } : {}
-    }) };
-  }
-  return { gateway, finish: finish2 };
-}
-function honestWriteTool(tool, rules, { isRead = () => false } = {}) {
-  const rule2 = rules[tool.name];
-  if (!rule2 || rule2.leaveAlone) return tool;
-  const handler = async (args, deps) => {
-    if (typeof deps?.makeGw !== "function") return tool.handler(args, deps);
-    const watch = watchWrites({ rule: rule2, args: args ?? {}, deps, isRead });
-    return watch.finish(await tool.handler(args, { ...deps, makeGw: (...given) => watch.gateway(deps.makeGw(...given)) }));
-  };
-  handler.inner = tool.handler;
-  return { ...tool, handler };
-}
-
-// core/public-guard.mjs
 var enc5 = encodeURIComponent;
 function watchCalls(deps, isCheck) {
   const writes = [];
@@ -242238,7 +242754,7 @@ async function pagesAfter({ args, log, answer, waits }) {
   const old = docOf(log.before(isFunnel));
   const hasDomain = Boolean(old?.domainId);
   if (answer.ok !== true && !hasDomain) return answer;
-  const before = { rows: rowsIn2(log.before(isRows)) };
+  const before = { rows: rowsIn3(log.before(isRows)) };
   const notSaved = answer.data?.answer === "not-saved" && !log.writes.some((w) => w.accepted);
   if (notSaved) {
     const look = await funnelState(gw, account, funnelId).catch(() => null);
@@ -242258,7 +242774,7 @@ async function pagesAfter({ args, log, answer, waits }) {
     funnelId,
     before,
     op: args.op,
-    rows: listed2 && rowsIn2(listed2),
+    rows: listed2 && rowsIn3(listed2),
     find,
     made: answer.ok === true,
     hasDomain,
@@ -242270,15 +242786,15 @@ async function pagesAfter({ args, log, answer, waits }) {
   }));
 }
 var seeWorkflow = ({ locationId, workflowId }) => readCall({ tool: "export_workflow", args: { locationId, workflowId } });
-var CHECKS = {
+var CHECKS2 = {
   edit_workflow: [workflowAfter, seeWorkflow],
   repair_workflow: [workflowAfter, seeWorkflow],
   restore_workflow_version: [restoredAfter, seeWorkflow],
   edit_funnel: [pagesAfter, ({ locationId, funnelId }) => readCall({ tool: "get_funnel", args: { locationId, funnelId, view: "lookups" } })]
 };
 function publicGuard(tool, rule2) {
-  if (!CHECKS[tool.name]) return tool;
-  const [check3, see] = CHECKS[tool.name];
+  if (!CHECKS2[tool.name]) return tool;
+  const [check3, see] = CHECKS2[tool.name];
   const isCheck = (method, path) => (rule2?.reads ?? []).some((r) => route(r).test(`${method} ${path}`));
   const handler = async (args, deps) => {
     if (typeof deps?.makeGw !== "function") return tool.handler(args, deps);
@@ -247938,486 +248454,6 @@ async function actionRefusal(bodies, states) {
   return { refusal: { ...fail(CODES.VALIDATION_FAILED, faults.map((f) => `${f.place}: ${f.says}`).join(" "), `Nothing was written. ${[...new Set(faults.map((f) => f.repair))].join(" ")} Then send the call again.`), data: { faults: faults.map(({ code, place, says, repair }) => ({ code, place, says, repair })) } }, notes };
 }
 
-// core/write-rules.mjs
-init_define_BUILDER_VALIDATORS();
-init_define_CONTACT_FILTER_FIELDS();
-init_define_ENDPOINT_CATALOG();
-init_define_ENDPOINT_OVERLAY();
-init_define_FUNNEL_ELEMENTS();
-init_define_TOOL_CATALOG();
-var e = encodeURIComponent;
-var at3 = (tool, ...keys) => (a) => ({ tool, args: Object.fromEntries(["locationId", ...keys].map((k) => [k, a[k]])) });
-var loc = (a) => ({ locationId: a.locationId });
-var raw = (path) => (a, d) => ({ tool: "raw_request", args: { ...loc(a), method: "GET", path: path(a, d) } });
-var rowsIn3 = (...keys) => (json3) => {
-  const rows2 = [json3, ...keys.map((k) => json3?.[k]), ...keys.map((k) => json3?.data?.[k]), json3?.data].find(Array.isArray);
-  if (!rows2) throw new Error("the list answered without rows");
-  return rows2;
-};
-var MOST_PAGES2 = 60;
-var tooLong = (rows2) => Object.assign(new Error(`the list has ${rows2} rows: it is too long to compare here`), { tooLong: true });
-var paged = (keys, size, path) => async (ctx) => {
-  const all = [];
-  for (let page = 0; page < MOST_PAGES2; page += 1) {
-    const json3 = await ctx.get(path(ctx, all.length, all.at(-1)), ctx.options);
-    const rows2 = rowsIn3(...keys)(json3);
-    all.push(...rows2);
-    if (rows2.length < size) return all;
-    const count3 = Number(json3.count ?? json3.total ?? json3.totalCount);
-    if (count3 >= MOST_PAGES2 * size) throw tooLong(count3);
-  }
-  throw tooLong(`more than ${all.length}`);
-};
-var oneList = (keys, path) => async (ctx) => rowsIn3(...keys)(await ctx.get(path(ctx), ctx.options));
-var folders = async (ctx) => {
-  const { folders: rows2, error: error51 } = await readAllFolders((m, p2) => ctx.call(m, p2), e(ctx.args.locationId));
-  if (!rows2) throw new Error(error51);
-  return rows2;
-};
-var workflowsNamed = (nameOf7) => oneList(["rows"], (ctx) => `/workflow/${e(ctx.args.locationId)}/list?${new URLSearchParams({
-  type: "workflow",
-  limit: "100",
-  offset: "0",
-  sortBy: "name",
-  sortOrder: "asc",
-  includeCustomObjects: "true",
-  includeObjectiveBuilder: "true",
-  search: nameOf7(ctx.body)
-})}`);
-var withId = (row) => ({ ...row, id: row.id ?? row._id });
-var parentOf2 = (x) => x?.parentId || null;
-var samePlace = (row, body3) => parentOf2(row) === parentOf2(body3);
-var newWorkflow = (key) => created({ on: "POST /workflow/{loc}", kind: "workflow", list: workflowsNamed((b) => b[key]), name: (b) => b[key], inPlace: samePlace, json: withId });
-var aiStatus = (v, { body: body3 }) => Object.entries(body3.data).every(([k, want]) => v?.[k] === want);
-var colors = rowsIn3("customColors", "colors", "items");
-var redirects = async (ctx) => {
-  const { rows: rows2, truncated } = await listRedirects({ call: ctx.call }, ctx.args.locationId, "");
-  if (!rows2 || truncated) throw new Error("the redirect list could not be read in full");
-  return rows2;
-};
-var blogPages = (path, key) => paged([key], 5, (ctx, offset) => `${path(ctx)}&limit=5&offset=${offset}`);
-var blogOf = (ctx) => ctx.body.blogId ?? new URLSearchParams(ctx.seen("/blogs/posts/all").at(-1).path.split("?")[1]).get("blogId");
-var blogPosts = blogPages((ctx) => `/blogs/posts/all?locationId=${ctx.args.locationId}&blogId=${blogOf(ctx)}`, "blogs");
-var taxonomy = (kind) => [
-  created({
-    on: `POST /blogs/${kind}`,
-    kind: kind === "categories" ? "category" : "author",
-    list: blogPages((ctx) => `/blogs/${kind}?locationId=${ctx.args.locationId}`, kind),
-    name: (b) => b.label ?? b.name,
-    nameOf: (r) => r.label ?? r.name
-  }),
-  changed({ on: `PUT /blogs/${kind}/{id}`, again: `/blogs/${kind}` }),
-  changed({ on: `POST /blogs/${kind}/update-canonical`, again: `/blogs/${kind}` })
-];
-var storeRows = (path) => paged(["rows", "data"], 10, (ctx, offset) => `${path}?altId=${ctx.args.locationId}&altType=location&limit=10&offset=${offset}`);
-var store = (path, kind) => created({ on: `POST ${path}`, kind, list: storeRows(path) });
-var platform = (path, one, kind) => [
-  created({ on: `POST /locations/{loc}/${path}`, kind, again: `/locations/{loc}/${path}`, rows: rowsIn3(path), json: (row) => ({ [one]: row }) }),
-  changed({ on: `PUT /locations/{loc}/${path}/{id}`, again: `/locations/{loc}/${path}` }),
-  changed({ on: `DELETE /locations/{loc}/${path}/{id}`, again: `/locations/{loc}/${path}` })
-];
-var views = "/conversations/filters/custom-views";
-var pendingStudio = "the turn runs on its own after the answer, and its outcome is a separate read";
-var CHECKS2 = ["POST /workflow/{loc}/{wid}/validate-workflows", "POST /workflow/{loc}/validate-assets", "POST /workflow/{loc}/email/validate-from-email", "POST /workflow/custom-code/run-test"];
-var WRITE_RULES = {
-  // ---- agents ----
-  create_convai_agent: {
-    next: at3("get_ai_configuration_bundle"),
-    writes: [created({
-      on: "POST /ai-employees/employees",
-      kind: "agent",
-      name: (b) => b.employeeName ?? b.name,
-      nameOf: (r) => r.employeeName ?? r.name,
-      json: withId,
-      list: paged(["employees"], 25, (ctx, offset, last) => `/ai-employees/employees/search?locationId=${e(ctx.args.locationId)}&limit=25${last ? `&startAfter=${e(last.id ?? last._id)}` : ""}`)
-    })],
-    noRead: { "POST /ai-employees/actions": "the tool does not read the actions of the new agent" }
-  },
-  update_convai_agent: {
-    next: at3("get_ai_configuration_bundle"),
-    writes: [changed({ on: "PUT /ai-employees/employees/{agentId}", again: "/ai-employees/employees/{agentId}" })]
-  },
-  create_voiceai_agent: {
-    next: at3("get_ai_configuration_bundle"),
-    noRead: {
-      "POST /voice-ai/agents": "the create sends no name, so a new agent cannot be told from somebody else's",
-      "PUT /voice-ai/agents/{agentId}?publishAgent=true&mode=update": "the tool reads the new agent only after its last write",
-      "POST /voice-ai/actions": "the tool does not read the actions of the new agent"
-    }
-  },
-  update_voiceai_agent: {
-    next: at3("get_ai_configuration_bundle"),
-    // The read is the whole agent, but it keeps the fields in other places and under other names (agentSettings): the tool's own check knows them.
-    writes: [changed({ on: "PUT /voice-ai/agents/{agentId}", again: "/voice-ai/agents/{agentId}", seesAll: true })]
-  },
-  set_agent_deployment: {
-    next: at3("get_ai_configuration_bundle"),
-    writes: [
-      created({
-        on: "POST /agent-deployment/routing-config/configs",
-        kind: "deployment row",
-        again: "/agent-deployment/routing-config/configs",
-        rows: rowsIn3("configs", "rows"),
-        match: showsBody,
-        json: withId
-      }),
-      changed({ on: "PATCH /agent-deployment/routing-config/configs/{rowId}", again: "/agent-deployment/routing-config/configs" })
-    ]
-  },
-  set_convai_outbound: {
-    next: raw((a) => `/agent-deployment/outbound-triggers?locationId=${e(a.locationId)}&agentId=${e(a.agentId)}`),
-    also: (d) => !d.partialProgress ? "" : d.partialProgress.armedAfter === true ? "The agent IS ARMED now: it can start conversations on its own. Switch it off if that is not wanted." : d.partialProgress.armedAfter === null ? "Whether the agent is armed is NOT KNOWN (data.partialProgress.armedAfter null)." : "The agent is not armed.",
-    writes: [
-      ...["configs", "triggers"].map((kind) => created({
-        on: `POST /agent-deployment/outbound-${kind}`,
-        kind: `outbound ${kind.slice(0, -1)}`,
-        again: `/agent-deployment/outbound-${kind}`,
-        rows: rowsIn3(kind, "rows"),
-        match: showsBody,
-        json: withId
-      })),
-      changed({ on: "PATCH /agent-deployment/outbound-configs/{configId}", again: "/agent-deployment/outbound-configs" }),
-      changed({ on: "PUT /agent-deployment/outbound-triggers/{triggerId}", again: "/agent-deployment/outbound-triggers" })
-    ]
-  },
-  create_studio_agent: { next: at3("get_ai_configuration_bundle"), noRead: "the agent builder runs for minutes and saves on its own" },
-  set_contact_ai_status: {
-    next: at3("get_contact_ai_status", "contactId"),
-    writes: [changed({ on: "PUT /conversations-ai/employeeConfigs/{configId}", again: "/conversations-ai/employeeConfigs", saved: aiStatus })]
-  },
-  manage_thread_ai: {
-    next: (a) => ({ tool: "manage_thread_ai", args: { ...loc(a), conversationId: a.conversationId, action: "read" } }),
-    writes: [changed({ on: "PUT /conversations-ai/employeeConfigs/{id}", again: "/conversations-ai/employeeConfigs", saved: aiStatus })]
-  },
-  // ---- workflows ----
-  edit_workflow: { next: at3("get_workflow_digest", "workflowId"), inTool: true, reads: CHECKS2 },
-  repair_workflow: { next: at3("get_workflow_digest", "workflowId"), inTool: true, reads: CHECKS2 },
-  publish_workflow: { next: at3("get_workflow_digest", "workflowId"), inTool: true, reads: CHECKS2 },
-  build_workflow: {
-    next: (a, d) => d.wid ? { tool: "get_workflow_digest", args: { ...loc(a), workflowId: d.wid } } : { tool: "list_workflows", args: { ...loc(a), search: a.spec?.name ?? "" } },
-    also: (d) => d.wid ? "The workflow EXISTS as a draft: do not build it again, add what is missing with edit_workflow." : "",
-    reads: CHECKS2,
-    writes: [
-      newWorkflow("name"),
-      ...platform("tags", "tag", "tag").slice(0, 1),
-      changed({
-        on: "PUT /workflow/{loc}/{wid}/auto-save",
-        path: (ctx) => ctx.path.split("?")[0].replace(/\/auto-save$/, "?includeScheduledPauseInfo=true"),
-        start: { templates: [] },
-        part: (j) => ({ templates: j?.workflowData?.templates ?? [] }),
-        saved: (v, { body: body3 }) => verifyEdit(stripNullNext(body3.workflowData?.templates), [], stripNullNext(v.templates)).answer === "saved"
-      }),
-      created({
-        on: "POST /workflow/{loc}/trigger",
-        kind: "trigger",
-        ownParent: true,
-        match: (row, body3) => row.type === body3.type && row.name === body3.name,
-        list: oneList(["triggers", "data"], (ctx) => `/workflow/${e(ctx.args.locationId)}/trigger?${new URLSearchParams({ workflowId: ctx.body.workflowId })}`),
-        json: withId
-      })
-    ],
-    noRead: { "*": "one of the many writes of a build; the workflow itself shows what landed" }
-  },
-  // As a NEW workflow, the one that the call names is the source, and it does not change: the read must find the new one.
-  restore_workflow_version: {
-    next: (a, d) => {
-      const made = d.to?.workflowId ?? d.partialProgress?.workflowCreated;
-      return a.asNewWorkflowName && !made ? { tool: "list_workflows", args: { ...loc(a), search: a.asNewWorkflowName } } : { tool: "get_workflow_digest", args: { ...loc(a), workflowId: a.asNewWorkflowName ? made : a.workflowId } };
-    },
-    also: ({ partialProgress: p2 }) => p2?.documentSaved === false && !p2.workflowCreated ? "The steps are as before, but triggers are replaced already, all or some: preview and restore again, that does both anew." : "",
-    writes: [
-      newWorkflow("name"),
-      changed({ on: "PUT /workflow/{loc}/{wid}", again: "/workflow/{loc}/{wid}", saved: () => false, json: (v) => v }),
-      changed({ on: "DELETE /workflow/{loc}/trigger/{tid}", again: "/workflow/{loc}/trigger" })
-    ],
-    reads: CHECKS2,
-    noRead: {
-      "POST /workflow/{loc}/trigger": "the restore puts the old triggers back one by one; the workflow shows what landed",
-      "PUT /workflow/{loc}/change-status": "core/public-guard.mjs sends it and reads the status after it"
-    }
-  },
-  unpublish_workflows: { next: (a) => ({ tool: "list_workflows", args: { ...loc(a), ids: a.workflowIds } }), inTool: true },
-  set_workflow_error_alerts: {
-    next: at3("get_account_workflow_overview"),
-    writes: ["users", "is-active"].map((k) => changed({ on: `PUT /workflow/{loc}/error-notification/settings/${k}`, again: "/workflow/{loc}/error-notification/settings", seesAll: true }))
-  },
-  create_workflow_folder: {
-    next: at3("list_workflow_folders"),
-    writes: [
-      created({ on: "POST /workflow/{loc}/directory", kind: "folder", list: folders, inPlace: samePlace, json: withId }),
-      changed({ on: "PUT /workflow/{loc}/rename-directory/{folderId}", again: "/workflow/{loc}/list" })
-    ]
-  },
-  duplicate_workflow: { next: (a) => ({ tool: "list_workflows", args: { ...loc(a), search: a.newName } }), writes: [newWorkflow("new_workflow_name")] },
-  move_workflows: {
-    next: (a) => ({ tool: "list_workflows", args: { ...loc(a), ids: a.workflowIds } }),
-    writes: [watched({ on: "PUT /workflow/{loc}/move" }), watched({ on: "PUT /workflow/{loc}/move-directory/{wid}" })]
-  },
-  rename_workflow: {
-    next: (a) => ({ tool: "list_workflows", args: { ...loc(a), ids: a.renames.map((r) => r.workflowId) } }),
-    writes: [changed({ on: "PUT /workflow/{loc}/rename-workflow/{wid}", again: "/workflow/{loc}/{wid}" })]
-  },
-  copy_workflow_to_location: {
-    next: (a) => ({ tool: "list_workflows", args: { locationId: a.targetLocationId, sort: { field: "createdAt", direction: "desc" } } }),
-    writes: [watched({ on: "POST /workflow/{loc}/{wid}/copy-workflow" })]
-  },
-  create_custom_field_folder: {
-    next: raw((a) => `/locations/${e(a.locationId)}/customFields/search?documentType=folder&model=${e(a.model ?? "contact")}&skip=0&limit=1000`),
-    writes: [created({
-      on: "POST /locations/{loc}/customFields",
-      kind: "custom-field folder",
-      again: "/locations/{loc}/customFields/search",
-      rows: rowsIn3("customFieldFolders"),
-      json: (row) => ({ customFieldFolder: row })
-    })]
-  },
-  pin_webhook_sample: {
-    next: raw((a) => `/hooks/inbound-webhook-request/reference/${e(a.triggerId)}?locationId=${e(a.locationId)}`),
-    noRead: {
-      "POST /hooks/{loc}/webhook-trigger/{triggerId}": "the hook starts the workflow for this sample, and the pin comes after it",
-      "PUT /hooks/inbound-webhook-request/set-as-reference/{requestId}": "the tool reads the pinned sample only after an accepted pin"
-    }
-  },
-  fast_forward_contacts: { next: at3("get_contacts_at_step", "workflowId", "stepId"), inTool: true },
-  declare_ab_test_winner: { next: at3("get_ab_test_stats", "workflowId", "stepId"), noRead: "the tool has no read of the winner" },
-  test_custom_code: { next: null, noRead: "the code may have run, and no read shows it. It can call other systems, so a second run can act twice" },
-  get_account_workflow_overview: { leaveAlone: "its POST counts trigger logs: a read" },
-  // ---- courses ----
-  build_course: {
-    next: (a, d) => d.created?.productId ? { tool: "get_course", args: { ...loc(a), courseId: d.created.productId } } : { tool: "list_courses", args: loc(a) },
-    writes: [created({
-      on: "POST /membership/locations/{loc}/products",
-      kind: "course",
-      name: (b) => b.title,
-      nameOf: (r) => r.title,
-      json: withId,
-      list: oneList(["products"], (ctx) => `/membership/locations/${e(ctx.args.locationId)}/products?doNotIncludeOffers=true&sendCustomizations=true`)
-    })],
-    noRead: { "*": "one of the many writes of a course build; the course itself shows what landed" }
-  },
-  set_course_access: {
-    next: (a, d) => d.productId ? { tool: "get_course_progress", args: { ...loc(a), courseId: d.productId } } : raw(() => `/membership/locations/${e(a.locationId)}/offers/${e(a.offerId)}`)(a, d),
-    writes: [watched({ on: "POST /membership/smart-list/attach-offer-user" }), watched({ on: "DELETE /membership/smart-list/user-offer-management" })]
-  },
-  edit_quiz_questions: {
-    next: raw((a) => `/membership/locations/${e(a.locationId)}/assessments/quiz/questions/${e(a.quizId)}`),
-    writes: [changed({ on: "POST /membership/locations/{loc}/assessments/quiz/questions", again: "/membership/locations/{loc}/assessments/quiz/questions/{quizId}", adds: true, saved: () => false })]
-  },
-  // ---- AI Studio ----
-  get_studio_preview: { leaveAlone: "its POST wakes the preview machine; a second one finds it awake" },
-  create_studio_site: {
-    next: at3("list_studio_sites"),
-    writes: [created({
-      on: "POST /vibe-ai/projects",
-      kind: "site",
-      json: (row) => ({ project: withId(row) }),
-      list: oneList(["projects"], (ctx) => `/vibe-ai/projects?alt_id=${e(ctx.args.locationId)}&alt_type=location`)
-    })]
-  },
-  generate_studio_site: { next: at3("get_studio_site_history", "projectId"), noRead: pendingStudio, reads: ["POST /v1/projects/highlevel-backend/databases/vibe-platform/documents:runQuery"] },
-  answer_studio_question: { next: at3("get_studio_site_history", "projectId"), noRead: pendingStudio },
-  cancel_studio_generation: { next: at3("get_studio_generation_status", "projectId", "messageId"), noRead: pendingStudio },
-  set_studio_secrets: { next: raw((a) => `/vibe-ai/projects/${e(a.projectId)}/secrets?alt_id=${e(a.locationId)}&alt_type=location`), noRead: "HighLevel shows the names of the secrets, never their values" },
-  publish_studio_site: {
-    next: at3("get_studio_site", "projectId"),
-    writes: [changed({ on: "POST /vibe-ai/projects/{projectId}/publish", again: "/vibe-ai/projects/{projectId}", saved: (v, { body: body3 }) => Boolean(v?.published_at) && String(v.published_version_id) === String(body3.version_id) })]
-  },
-  unpublish_studio_site: {
-    next: at3("get_studio_site", "projectId"),
-    writes: [changed({ on: "POST /vibe-ai/projects/{projectId}/unpublish", again: "/vibe-ai/projects/{projectId}", saved: (v) => v?.published_at === null })]
-  },
-  // ---- forms, snapshots, pipelines, lists ----
-  create_form: {
-    next: (a) => ({ tool: "list_forms", args: { ...loc(a), query: a.name } }),
-    writes: [
-      created({
-        on: "POST /forms/",
-        kind: "form",
-        inPlace: (row, body3) => !body3.parentId || samePlace(row, body3),
-        json: (row) => ({ form: { ...row, _id: row._id ?? row.id } }),
-        list: paged(["forms"], 50, (ctx, skip) => `/forms/?${new URLSearchParams({ locationId: ctx.args.locationId, skip: String(skip), limit: "50", productType: "form", type: "form", query: ctx.body.name })}`)
-      }),
-      watched({ on: "POST /forms/{id}" })
-    ]
-  },
-  update_form_data: { next: at3("get_form", "formId"), writes: [changed({ on: "POST /forms/{id}", again: "/forms/{id}" })] },
-  push_snapshot: { next: (a) => ({ tool: "get_snapshot_loads", args: { ...loc(a), what: "in_progress", snapshotId: a.snapshotId } }), noRead: "the push waits in a queue; the loads show it later" },
-  create_snapshot: {
-    next: at3("list_snapshots"),
-    writes: [created({
-      on: "POST /snapshots-appengine/v2/snapshots",
-      kind: "snapshot",
-      json: (row) => ({ snapshot: withId(row) }),
-      list: paged(["snapshots"], 100, (ctx, skip) => {
-        const companyId = new URLSearchParams(ctx.path.split("?")[1]).get("companyId");
-        return `/snapshots/v2/${e(companyId)}?${new URLSearchParams({ companyId, skip: String(skip), limit: "100", type: "own" })}`;
-      })
-    })]
-  },
-  refresh_snapshot: { next: at3("get_snapshot_contents", "snapshotId"), noRead: "the refresh runs in the background for minutes" },
-  manage_snapshot: {
-    next: at3("get_snapshot_contents", "snapshotId"),
-    writes: [
-      changed({ on: "DELETE /snapshots-appengine/snapshot/{snapshotId}", again: "/snapshots/v2/{companyId}" }),
-      changed({ on: "POST /snapshots-appengine/snapshot/{snapshotId}/update", again: "/snapshots/v2/{companyId}" }),
-      watched({ on: "POST /snapshots/{snapshotId}/assets-status" }),
-      watched({ on: "PATCH /snapshots/{snapshotId}/assets-status" })
-    ]
-  },
-  edit_pipeline: {
-    next: raw((a) => `/opportunities/pipelines?locationId=${e(a.locationId)}`),
-    reads: ["POST /opportunities/search"],
-    writes: [watched({ on: "PUT /opportunities/{opportunityId}" }), changed({ on: "PUT /opportunities/pipelines/{pipelineId}", again: "/opportunities/pipelines" })]
-  },
-  create_smart_list: {
-    next: at3("check_smart_lists"),
-    reads: ["POST /contacts/search/2"],
-    writes: [created({
-      on: "POST /contacts/smartlist/",
-      kind: "smart list",
-      name: (b) => b.listName,
-      nameOf: (r) => r.listName ?? r.name,
-      json: (row) => ({ smartList: withId(row) }),
-      list: async (ctx) => {
-        if (!ctx.gw.uid) throw new Error("the smart list read needs a user id");
-        return rowsIn3("smartLists")(await ctx.get(`/contacts/smartlist/search?${new URLSearchParams({ locationId: ctx.args.locationId, userId: ctx.gw.uid, transform: "true" })}`, ctx.options));
-      }
-    })]
-  },
-  // ---- brand kit, stores ----
-  create_brand_voice: {
-    next: at3("list_brand_voices"),
-    writes: [created({ on: "POST /brand-boards/voices/", kind: "brand voice", again: "/brand-boards/voices/{locationId}", rows: rowsIn3("brandVoices", "voices", "items") })]
-  },
-  create_custom_color: {
-    next: at3("list_custom_colors"),
-    writes: [created({ on: "POST /brand-boards/custom-colors/", kind: "color", list: async (ctx) => colors(await ctx.get(`/brand-boards/custom-colors/${ctx.args.locationId}`, ctx.options)) })]
-  },
-  update_custom_color: { next: at3("list_custom_colors"), writes: [changed({ on: "PUT /brand-boards/custom-colors/{locationId}/{colorId}", again: "/brand-boards/custom-colors/{locationId}" })] },
-  delete_custom_color: { next: at3("list_custom_colors"), writes: [changed({ on: "DELETE /brand-boards/custom-colors/{locationId}/{colorId}", again: "/brand-boards/custom-colors/{locationId}" })] },
-  import_custom_colors: { next: at3("list_custom_colors"), writes: [changed({ on: "POST /brand-boards/custom-colors/import", again: "/brand-boards/custom-colors/{locationId}", adds: true, saved: () => false })] },
-  set_custom_font_fallback: { next: at3("list_custom_fonts"), writes: [changed({ on: "PATCH /brand-boards/custom-fonts/{locationId}/{fontId}", again: "/brand-boards/custom-fonts/{locationId}" })] },
-  delete_custom_font: { next: at3("list_custom_fonts"), writes: [changed({ on: "DELETE /brand-boards/custom-fonts/{locationId}/{fontId}", again: "/brand-boards/custom-fonts/{locationId}" })] },
-  create_shipping_profile: { next: at3("list_shipping_profiles"), writes: [store("/store/shipping-profile", "shipping profile")] },
-  update_shipping_profile: { next: at3("list_shipping_profiles"), writes: [changed({ on: "PUT /store/shipping-profile/{profileId}", again: "/store/shipping-profile" })] },
-  delete_shipping_profile: { next: at3("list_shipping_profiles"), writes: [changed({ on: "DELETE /store/shipping-profile/{profileId}", again: "/store/shipping-profile" })] },
-  create_pickup_location: { next: at3("list_pickup_locations"), writes: [store("/store/pickup-store", "pickup location")] },
-  delete_pickup_location: { next: at3("list_pickup_locations"), writes: [changed({ on: "DELETE /store/pickup-store/{pickupId}", again: "/store/pickup-store" })] },
-  // ---- funnels, pages, redirects ----
-  build_funnel_page: { next: at3("get_funnel", "funnelId"), inTool: true },
-  edit_funnel: { next: at3("get_funnel", "funnelId"), inTool: true, reads: ["POST /funnels/lookup/exists", "POST /funnels/domain/invalidate-cache"] },
-  create_funnel: {
-    next: (a) => ({ tool: "find_ghl_site", args: { ...loc(a), list: true, search: a.name } }),
-    reads: ["POST /funnels/lookup/exists", "POST /funnels/funnel/webinar/sessions"],
-    writes: ["POST /funnels/funnel/create", "POST /templates/template/load", "POST /blogs/site"].map((on) => created({
-      on,
-      kind: "document",
-      name: (_, ctx) => ctx.args.name,
-      list: async (ctx) => {
-        const { rows: rows2, truncated } = await listAllDocuments({ call: ctx.call }, ctx.args.locationId);
-        if (!rows2 || truncated) throw new Error("the document list could not be read in full");
-        return rows2;
-      },
-      // The load of a template goes on after the answer: "processing" makes the tool wait for the steps.
-      json: (row) => ({ ...withId(row), data: { status: "processing", target: { assetId: row._id ?? row.id } } })
-    }))
-  },
-  get_funnel: { leaveAlone: "its POST lists webinar sessions: a read" },
-  find_ghl_site: { leaveAlone: "its POST counts redirect clicks: a read" },
-  edit_redirects: {
-    next: (a) => ({ tool: "find_ghl_site", args: { ...loc(a), includeRedirects: true } }),
-    reads: ["POST /funnels/lookup/exists"],
-    writes: [
-      created({ on: "POST /funnels/lookup/redirect", kind: "redirect", list: redirects, name: (b) => `${b.domain} ${b.path}`, nameOf: (r) => `${r.domain} ${r.path}`, json: (row) => ({ data: withId(row) }) }),
-      changed({ on: "PATCH /funnels/lookup/redirect/{id}", again: "/funnels/lookup/redirect/list" }),
-      changed({ on: "DELETE /funnels/lookup/redirect/{id}", again: "/funnels/lookup/redirect/list" })
-    ]
-  },
-  // ---- calendars, location ----
-  update_calendar: { next: at3("get_calendar", "calendarId"), writes: [changed({ on: "PUT /calendars/{calendarId}", again: "/calendars/{calendarId}" })] },
-  update_event: { next: raw((a) => `/events-management/event/${e(a.eventId)}?locationId=${e(a.locationId)}`), writes: [changed({ on: "PUT /events-management/event/{eventId}", again: "/events-management/event/{eventId}" })] },
-  set_calendar_feature_flags: {
-    next: raw((a) => `/calendars/location-settings/${e(a.locationId)}`),
-    writes: [changed({ on: "POST /calendars/location-settings/{locationId}/feature-flags", again: "/calendars/location-settings/{locationId}" })]
-  },
-  update_schedule: { next: raw((a) => `/calendars/schedules/${e(a.scheduleId)}`), writes: [changed({ on: "PUT /calendars/schedules/{scheduleId}", again: "/calendars/schedules/{scheduleId}" })] },
-  set_calendar_view_preferences: {
-    next: raw((a) => `/calendars/user-settings/${e(a.locationId)}/${e(a.userId)}/features`),
-    writes: [changed({ on: "POST /calendars/user-settings/features", again: "/calendars/user-settings/{locationId}/{userId}/features" })]
-  },
-  set_location_calendar_language: { next: at3("get_location"), writes: [changed({ on: "PUT /locations/{locationId}", again: "/locations/{locationId}", seesAll: true })] },
-  update_service_price: { next: raw((a) => `/calendars/services/${e(a.serviceId)}`), writes: [changed({ on: "PUT /calendars/services/{serviceId}", again: "/calendars/services/{serviceId}" })] },
-  set_coupon_price_scope: { next: raw((a) => `/payments/coupon/list?altId=${e(a.locationId)}&altType=location&limit=100&offset=0`), writes: [changed({ on: "PUT /payments/coupon", again: "/payments/coupon/list" })] },
-  update_location: { next: at3("get_location"), writes: [changed({ on: "PUT /locations/{loc}", again: "/locations/{loc}" })] },
-  // ---- blogs ----
-  upsert_blog_taxonomy: { next: at3("list_blog_taxonomy", "kind"), writes: [...taxonomy("categories"), ...taxonomy("authors")] },
-  delete_blog_taxonomy: { next: at3("list_blog_taxonomy", "kind"), writes: ["categories", "authors"].map((k) => changed({ on: `DELETE /blogs/${k}/{id}`, again: `/blogs/${k}` })) },
-  delete_blog_post: { next: at3("get_blog_post", "postId"), writes: [changed({ on: "DELETE /blogs/posts/{locationId}/{postId}", again: "/blogs/posts/all" })] },
-  create_blog_post: { next: at3("list_blog_posts", "blogId"), writes: [created({ on: "POST /blogs/posts", kind: "post", list: blogPosts, name: (b) => b.title, nameOf: (r) => r.title })] },
-  update_blog_post: { next: at3("get_blog_post", "postId"), writes: [changed({ on: "PUT /blogs/posts/{postId}", again: "/blogs/posts/{postId}" })] },
-  publish_blog_post: { next: at3("get_blog_post", "postId"), writes: [changed({ on: "PUT /blogs/posts/{postId}", again: "/blogs/posts/{postId}" })] },
-  duplicate_blog_post: { next: at3("get_blog_post", "postId"), writes: [created({ on: "POST /blogs/posts/duplicate", kind: "copy of the post", list: blogPosts, match: () => true })] },
-  archive_blog_post: { next: at3("get_blog_post", "postId"), writes: [changed({ on: "POST /blogs/posts/archive", again: "/blogs/posts/{postId}", part: (j) => j?.data?.blogPost ?? j?.blogPost, saved: (v) => v?.archived === true })] },
-  // ---- fields, values, tags, the inbox ----
-  manage_custom_field: { next: at3("list_account_entities"), writes: platform("customFields", "customField", "custom field") },
-  manage_custom_value: {
-    next: raw((a) => `/locations/${e(a.locationId)}/customValues`),
-    writes: [
-      created({
-        on: "POST /locations/{loc}/customValues",
-        kind: "custom value",
-        json: (row) => ({ customValue: row }),
-        list: async (ctx) => ctx.body.documentType === "folder" ? rowsIn3("customValueFolders")(await ctx.get(`/locations/${ctx.args.locationId}/customValues/search?documentType=folder`, ctx.options)) : rowsIn3("customValues")(await ctx.get(`/locations/${ctx.args.locationId}/customValues`, ctx.options))
-      }),
-      ...platform("customValues", "customValue", "custom value").slice(1, 2),
-      changed({ on: "DELETE /locations/{loc}/customValues/{id}", again: ["/locations/{loc}/customValues", "/locations/{loc}/customValues/search"] })
-    ]
-  },
-  manage_tag: { next: raw((a) => `/locations/${e(a.locationId)}/tags`), writes: platform("tags", "tag", "tag") },
-  manage_snippets: {
-    next: (a) => ({ tool: "manage_snippets", args: { ...loc(a), action: "list" } }),
-    writes: [
-      created({ on: "POST /snippets/{loc}", kind: "snippet", again: "/snippets/{loc}", rows: rowsIn3("snippets"), inPlace: samePlace }),
-      changed({ on: "PUT /snippets/{loc}/{id}", again: "/snippets/{loc}" }),
-      changed({
-        on: "POST /snippets/{loc}/bulk/move",
-        again: "/snippets/{loc}",
-        part: (j) => j,
-        saved: (v, { body: body3 }) => rowsIn3("snippets")(v).filter((r) => body3.snippetIds.includes(r._id ?? r.id)).every((r) => samePlace(r, body3))
-      }),
-      changed({ on: "DELETE /snippets/{loc}/{id}", again: "/snippets/{loc}" })
-    ]
-  },
-  manage_inbox_items: {
-    next: (a) => a.contactId ? { tool: "manage_inbox_items", args: { ...loc(a), action: "list_drafts", contactId: a.contactId } } : a.conversationIds?.length ? { tool: "raw_request", args: { ...loc(a), method: "GET", path: `/conversations/${e(a.conversationIds[0])}` } } : { tool: "read_conversation_settings", args: { ...loc(a), sections: ["savedViews"] } },
-    writes: [
-      created({ on: `POST ${views}`, kind: "saved view", again: views, rows: rowsIn3("views") }),
-      changed({ on: `PUT ${views}/{id}`, again: views }),
-      changed({ on: `DELETE ${views}/{id}`, again: views }),
-      changed({
-        on: "POST /conversations/messages/drafts",
-        again: "/conversations/messages/drafts/{loc}/contacts/{contactId}",
-        adds: true,
-        part: (j) => j,
-        saved: (v, { body: body3 }) => rowsIn3("drafts")(v).some((r) => r.body === body3.body)
-      }),
-      changed({ on: "DELETE /conversations/messages/drafts/{id}", again: "/conversations/messages/drafts/{loc}/contacts/{contactId}" }),
-      watched({ on: "POST /conversations/bulk" })
-    ]
-  },
-  manage_internal_chat: {
-    next: (a) => ({ tool: "search_messages", args: { ...loc(a), text: a.text } }),
-    reads: ["POST /conversations/internal/check"],
-    noRead: "a sent message has no list from before to compare with"
-  },
-  // ---- any route ----
-  raw_request: {
-    next: (a) => ({ tool: "raw_request", args: { ...loc(a), method: "GET", path: a.path, ...a.host ? { host: a.host } : {} } }),
-    anyRoute: true,
-    noRead: "it sends to any route, and the read that shows the change is not known here"
-  }
-};
-
 // core/funnel-writes.mjs
 init_define_BUILDER_VALIDATORS();
 init_define_CONTACT_FILTER_FIELDS();
@@ -248848,7 +248884,7 @@ var FIRESTORE_DB = "vibe-platform";
 var MESSAGES2 = "vibe-messages";
 var DIFFS = "vibe-message-diffs";
 var FIREBASE_KEY2 = "AIzaSyB_w3vXmsI7WeQtrIOkjR6xTRVN5uOieiE";
-function plain5(v) {
+function plain6(v) {
   if (v === null || v === void 0) return v;
   const k = Object.keys(v)[0];
   switch (k) {
@@ -248862,10 +248898,10 @@ function plain5(v) {
     case "nullValue":
       return null;
     case "arrayValue":
-      return (v.arrayValue.values ?? []).map(plain5);
+      return (v.arrayValue.values ?? []).map(plain6);
     case "mapValue":
       return Object.fromEntries(
-        Object.entries(v.mapValue.fields ?? {}).map(([a, b]) => [a, plain5(b)])
+        Object.entries(v.mapValue.fields ?? {}).map(([a, b]) => [a, plain6(b)])
       );
     default:
       return v;
@@ -248923,7 +248959,7 @@ async function runQuery({ gwFirebase, idToken, collection, projectId, orderBy = 
     throw e2;
   }
   const rows2 = Array.isArray(res.json) ? res.json : [];
-  return rows2.filter((x) => x.document).map((x) => Object.fromEntries(Object.entries(x.document.fields ?? {}).map(([k, v]) => [k, plain5(v)])));
+  return rows2.filter((x) => x.document).map((x) => Object.fromEntries(Object.entries(x.document.fields ?? {}).map(([k, v]) => [k, plain6(v)])));
 }
 async function queryProjectHistory({
   gwJwt,
@@ -249903,7 +249939,11 @@ function withContentFile({ contentPath, previewToken, ...args }, deps) {
 function answerFromFile(result, { raw: raw2, digest }) {
   if (raw2 === void 0) return result;
   const preview2 = result.data?.preview;
-  const shown = result.code === CODES.CONFIRM_REQUIRED && preview2 && digest ? { ...result, data: { ...result.data, preview: { ...preview2, previewToken: `${preview2.previewToken ?? ""}.${digest}` } } } : result;
+  const shown = result.code === CODES.CONFIRM_REQUIRED && preview2 && digest ? {
+    ...result,
+    remediation: "Repeat the call with confirm:true and with the previewToken of data.preview: then exactly this file goes out. With publish:true it is needed.",
+    data: { ...result.data, preview: { ...preview2, previewToken: `${preview2.previewToken ?? ""}.${digest}` } }
+  } : result;
   return resultWithoutSent(shown, raw2);
 }
 function readTemplatesFile(path) {
@@ -250950,7 +250990,8 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const saveCall = await safeGatewayCall(() => gw.call(
     "POST",
     `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
-    { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.meta : keepMeta }
+    { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.meta : keepMeta },
+    ...globals?.pages.length ? [{ copyOf: globals.pages }] : []
   ));
   const draftFailure = await settleWrite(saveCall, {
     what: "the page draft",
@@ -251217,12 +251258,12 @@ async function createWorkflowFromVersion(args, deps, gw, wf) {
   const userId = gw.uid ?? nwf.updatedBy ?? wf.updatedBy ?? null;
   for (const src of version2.triggersData ?? []) {
     const body3 = triggerFromVersion(src, { workflowId: nid, status: "draft", locationId: args.locationId, companyId: nwf.companyId ?? wf.companyId, companyAge: nwf.companyAge ?? wf.companyAge, sameWorkflow: false });
-    const c = await gw.call("POST", `/workflow/${loc2}/trigger`, body3);
+    const c = await gw.call("POST", `/workflow/${loc2}/trigger`, body3, { copyOf: src });
     if (!c.ok) return withFailureData2(fromHttp(c.status, c.json), { partialProgress: progress });
     progress.triggersCreated.push(c.json?.id ?? c.json?._id ?? c.json ?? null);
   }
   const mid = await listWorkflowTriggers(gw, args.locationId, nid);
-  const put = await gw.call("PUT", `/workflow/${loc2}/${encodeURIComponent(nid)}`, restoreBody(version2, { name: newName, targetVersion: nwf.version, userId, oldTriggers: [], newTriggers: mid.triggers }));
+  const put = await gw.call("PUT", `/workflow/${loc2}/${encodeURIComponent(nid)}`, restoreBody(version2, { name: newName, targetVersion: nwf.version, userId, oldTriggers: [], newTriggers: mid.triggers }), { copyOf: [version2, version2.triggersData] });
   if (!put.ok) return withFailureData2(fromHttp(put.status, put.json), { partialProgress: progress });
   progress.documentSaved = true;
   const back = await getWorkflow(gw, args.locationId, nid);
@@ -253891,7 +253932,7 @@ var TOOLS2 = [
       }
       for (const src of version2.triggersData ?? []) {
         const body3 = triggerFromVersion(src, { workflowId: args.workflowId, status: "draft", locationId: args.locationId, companyId: wf.companyId, companyAge: wf.companyAge });
-        const c = await gw.call("POST", `/workflow/${loc2}/trigger`, body3);
+        const c = await gw.call("POST", `/workflow/${loc2}/trigger`, body3, { copyOf: src });
         if (!c.ok) return withFailureData2(fromHttp(c.status, c.json), { partialProgress: progress, triggersBefore: before.triggers });
         progress.triggersCreated.push(c.json?.id ?? c.json?._id ?? c.json ?? null);
       }
@@ -253904,7 +253945,7 @@ var TOOLS2 = [
           "Tell the user. To go on with the restore: preview again. To keep the work of that person: make the old triggers again with edit_workflow, from data.triggersBefore."
         ), { partialProgress: progress, triggersBefore: before.triggers });
       }
-      const put = await gw.call("PUT", `/workflow/${loc2}/${wid}`, restoreBody(version2, { name: version2.name ?? wf.name, targetVersion: wf.version, userId, oldTriggers: before.triggers, newTriggers: mid.triggers, keep: { workflowNote: wf.workflowNote } }));
+      const put = await gw.call("PUT", `/workflow/${loc2}/${wid}`, restoreBody(version2, { name: version2.name ?? wf.name, targetVersion: wf.version, userId, oldTriggers: before.triggers, newTriggers: mid.triggers, keep: { workflowNote: wf.workflowNote } }), { copyOf: [version2, version2.triggersData, before.triggers] });
       if (!put.ok) return withFailureData2(fromHttp(put.status, put.json), { partialProgress: progress, triggersBefore: before.triggers });
       progress.documentSaved = true;
       const back = await getWorkflow(gw, args.locationId, args.workflowId);
@@ -255902,7 +255943,7 @@ var TOOLS2 = [
           if (request.noop) continue;
           const responseCall = await attemptWrite(
             "trigger_write",
-            () => gw.call(request.method, request.path, request.body)
+            () => gw.call(request.method, request.path, request.body, ...request.method === "POST" ? [{ copyOf: existingTriggers }] : [])
           );
           const expectation = { request, returnedId: responseCall.value?.ok ? returnedResourceId(responseCall.value) : null };
           const triggerFailure = await settleWrite(responseCall, "trigger_write", "Earlier tag, step, or trigger writes may already be committed; inspect before retrying.", {
@@ -256876,7 +256917,8 @@ var TOOLS2 = [
         () => gw.call(
           "PUT",
           workflowPath(args.locationId, args.workflowId),
-          body3
+          body3,
+          { copyOf: triggerRosterEcho }
         )
       );
       let checkResponse = null;
@@ -258611,7 +258653,7 @@ var TOOLS2 = [
           fail(
             CODES.CONFIRM_REQUIRED,
             `Fast-forward preview is ready; no write was sent.${refusal3 ? ` ${refusal3.detail}` : ""}`,
-            refusal3 && !isSkipping ? refusal3.advice : "Review data.preview, then repeat the same selector with confirm:true to move these enrollments."
+            refusal3 && !isSkipping ? refusal3.advice : "Review data.preview, then repeat the same selector with confirm:true and with the previewToken of data.preview to move these enrollments."
           ),
           { preview: preview2 }
         );
@@ -262163,7 +262205,8 @@ var TOOLS2 = [
         const saveCall = await safeGatewayCall(() => gw.call(
           "POST",
           `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
-          { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...recMeta?.ok ? { meta: seo?.meta ?? seoMeta(recMeta.json?.meta ?? {}, {}) } : {} }
+          { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...recMeta?.ok ? { meta: seo?.meta ?? seoMeta(recMeta.json?.meta ?? {}, {}) } : {} },
+          ...globals.pages.length ? [{ copyOf: globals.pages }] : []
         ));
         const storedPage = { read: () => gw.call("GET", pageDataPath), pageData, before: storedRes.ok && storedRes.json || {} };
         let landed = seoSent.landed ?? null;
@@ -262925,7 +262968,7 @@ var TOOLS2 = [
               plan2 = { refuse: "resetting split tests needs the user id, and this credential carries none. Change the domain in the page builder settings." };
               break;
             }
-            plan2 = { method: "POST", path: "/funnels/funnel/update-settings", body: settingsBody(args.locationId, funnel, s, { location, resetSplitTests: !!change, userId: gw.uid }) };
+            plan2 = { method: "POST", path: "/funnels/funnel/update-settings", body: settingsBody(args.locationId, funnel, s, { location, resetSplitTests: !!change, userId: gw.uid }), copyOf: settingsFrom(funnel) };
             break;
           }
           case "create-step":
@@ -263022,7 +263065,7 @@ var TOOLS2 = [
             let stored = null;
             if (r.ok) stored = r.json?.data ?? r.json;
             else if (!(r.status === 404 && /data url not found/i.test(JSON.stringify(r.json ?? "")))) return fromHttp(r.status, r.json);
-            plan2 = planCookieConsent({ funnel, locationId: args.locationId, pageId: args.pageId, stored, cc: args.cookieConsent });
+            plan2 = { ...planCookieConsent({ funnel, locationId: args.locationId, pageId: args.pageId, stored, cc: args.cookieConsent }), copyOf: stored };
             break;
           }
           case "delete-funnel": {
@@ -263280,13 +263323,13 @@ var TOOLS2 = [
         let pageRename = null;
         let cache = { called: false };
         let storeFilled = [];
-        const storePagesOf = (response, f) => (response?.createdPages ?? (f?.steps ?? []).filter((s) => !(funnel.steps ?? []).some((old) => old.id === s.id)).map((s) => ({ key: s.key ?? (STORE_PATHS.includes(normPath(s.url)) ? normPath(s.url).slice(1) : null), name: s.name, stepId: s.id, pageId: s.pages?.[0] }))).map((p2) => ({ key: p2.key, name: p2.name, stepId: p2.stepId, pageId: p2.pageId }));
+        const storePagesOf = (response, f) => (response?.createdPages ?? (f?.steps ?? []).filter((s) => !(funnel.steps ?? []).some((old) => old.id === s.id)).map((s) => ({ key: s.key ?? (STORE_PATHS.includes(normPath2(s.url)) ? normPath2(s.url).slice(1) : null), name: s.name, stepId: s.id, pageId: s.pages?.[0] }))).map((p2) => ({ key: p2.key, name: p2.name, stepId: p2.stepId, pageId: p2.pageId }));
         const once = { tries: 1 };
         const copiesIn = (news, isCopy) => {
           const copies = news.filter(isCopy);
           return copies.length || !w.accepted ? copies : news;
         };
-        const isVariationPath = (row, id) => row.typeId === id && normPath(row.path)?.toLowerCase() === normPath(args.variationPath?.trim())?.toLowerCase();
+        const isVariationPath = (row, id) => row.typeId === id && normPath2(row.path)?.toLowerCase() === normPath2(args.variationPath?.trim())?.toLowerCase();
         const check3 = async (gw2) => {
           const fresh = async () => (await readFunnel(gw2, args.locationId, args.funnelId)).funnel;
           const fid = args.funnelId;
@@ -263324,7 +263367,7 @@ var TOOLS2 = [
               const s = (after?.steps ?? []).find((x) => x.id === args.stepId);
               const rows2 = (await readLookups(gw2, args.locationId, fid)).rows.filter((r) => r.typeId === args.stepId).map(lookupView);
               const nameOk = args.name === void 0 || s?.name === args.name;
-              const urlOk = args.url === void 0 || normPath(s?.url) === normPath(args.url) && rows2.some((r) => r.path === normPath(args.url));
+              const urlOk = args.url === void 0 || normPath2(s?.url) === normPath2(args.url) && rows2.some((r) => r.path === normPath2(args.url));
               let pageRecord = null;
               if (pageRename?.pageId) {
                 const pr = await gw2.call("GET", `/funnels/page/${encodeURIComponent(pageRename.pageId)}?locationId=${encodeURIComponent(args.locationId)}`);
@@ -263744,7 +263787,7 @@ var TOOLS2 = [
           if (l3.failure) return l3.failure;
         } else {
           await back.before();
-          const write = await safeGatewayCall(() => gw.call(plan2.method, plan2.path, plan2.body));
+          const write = await safeGatewayCall(() => gw.call(plan2.method, plan2.path, plan2.body, ...plan2.copyOf ? [{ copyOf: plan2.copyOf }] : []));
           const accepted = !write.threw && write.value.ok;
           w.status = write.value?.status ?? "no answer";
           w.accepted = accepted;

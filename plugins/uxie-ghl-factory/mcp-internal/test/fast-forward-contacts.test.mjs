@@ -146,6 +146,7 @@ test('fast_forward_contacts preview walks every parked page and never writes', a
   assert.equal(result.ok, false);
   assert.equal(result.code, 'CONFIRM_REQUIRED');
   assert.equal(result.data.preview.count, 51);
+  assert.match(result.remediation, /confirm:true and .*previewToken/, 'without the token the next call is refused');
   assert.deepEqual(result.data.preview.statusIds, rows.map((row) => row._id));
   assert.match(result.data.preview.previewToken, /^[a-f0-9]{64}$/);
   assert.deepEqual(result.data.preview.samples.statusIds, rows.slice(0, 10).map((row) => row._id));

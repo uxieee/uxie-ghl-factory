@@ -45,7 +45,9 @@ commit bodies carry the detail.
 **New pages stay closed until you open them, and work needs fewer requests.** The assistant can prepare a page without visitors seeing it
 half done, it builds a small workflow with 8 requests to HighLevel instead of 35, and it starts again less often because of a small slip
 in a call. In a folder that is bound to one client, it stops when
-something belongs to another client; the first entry names what it cannot see. Every part was tested with recorded or made-up answers of HighLevel. None of it has run in a live account yet.
+something belongs to another client; the first entry names what it cannot see. Every part was tested with recorded or made-up answers of
+HighLevel. Three parts have also run in a live test account, on 2026-12-23: the refusal of wrong arguments, the search for triggers, and
+the held email that a fast-forward no longer skips.
 
 ### Changed
 - **A server that is bound to one client's account does not open or change the objects of another client** (bl-1578). One login reaches
@@ -55,14 +57,16 @@ something belongs to another client; the first entry names what it cannot see. E
     shows nothing, writes nothing and stops. The id of another account of your login is refused in every argument, path, query and body.
     The list of these ids stays in memory, and the refusals of this check name none. Some answers of HighLevel can still show the id of
     another account: a user record, the list of snapshots, the text of an error. Pictures of a copied page and an old id that your own
-    object holds already can still be saved.
-  - *What it asks.* A write with `raw_request` to an object that no answer has shown yet reads it first. When nothing says whose it is,
-    the call is refused with the way on: ask the list of this account, and the same call goes through. `ownerUnknown: "checked"` is for
-    an object that no list shows, and counts for one call. In a replay of 156 recorded writes of real client work this question comes
-    about 15 times, and about 6 times when the list is asked after the first question. None of these writes was refused as foreign.
-  - *What it cannot see.* Some answers of HighLevel name no account. When a tool other than `raw_request` gets such an answer for the id
-    of a foreign object, it goes on. And an account that was made after the start of the server is not known by its id until you start
-    the server again.
+    object holds already, for example an old link in a workflow that came with a snapshot, can still be saved, checked, published and
+    restored.
+  - *What it asks.* A write with `raw_request` to an object that no answer has shown yet reads it first. When nothing says whose it is, the
+    call is refused with the way on: a list of this account that shows the object (the pipelines for a stage, the notes of a contact for a
+    note), and then the same call goes through. For an object that no list shows, `ownerUnknown: "checked"` sends the call once. In a replay
+    of 156 recorded writes of real client work this question comes about 15 times, and about 6 times when the list is asked after the first
+    question. None of these writes was refused as foreign.
+  - *What it cannot see.* Some answers of HighLevel name no account. When a tool other than `raw_request` gets such an answer for the id of
+    a foreign object, it goes on. (The content of a funnel page is such an answer too, so here the server first reads whose page it is.) And
+    an account that was made after the start of the server is not known by its id until you start the server again.
   - `auth_status` says under `otherAccounts` if the list of the other accounts is there. A server that is not bound works as before. To
     work for another client, open the folder of that client, or bind this folder to it with `/uxie-ghl-factory:internal-connect`.
 - **`push_snapshot` refuses a snapshot from an account that it cannot read** when the push holds workflows: a published one arrives live in
@@ -73,8 +77,10 @@ something belongs to another client; the first entry names what it cannot see. E
   `leavePublic: true` opens it at once, as before. `publish: true` in `build_funnel_page` publishes the content only. The second page
   of a split test stays open, because the test sends visitors there; its extra address is hidden.
 - **An argument that a tool does not know is refused at every level** (bl-935, bl-1084, bl-1246). An unknown key inside an object was
-  dropped, so the call answered "ok" and changed nothing. The refusal comes before any request and names the key, its place and the keys
-  that are allowed there. An argument that belongs to another op of `edit_funnel` or to another page edit is refused too.
+  dropped, so the call answered "ok" and changed nothing. The refusal names the place and the keys that are allowed there. It names your key
+  only when it looks like one of them, because a key can hold something private. It comes before any request; the ops of `edit_workflow` are
+  checked after the workflow is read, and before anything is written. An argument that belongs to another op of `edit_funnel` or to another
+  page edit is refused too.
 - **A wrong form with one clear meaning is read** (bl-1564): `"5"` for 5, one value for a list, an object as JSON text, `query` for
   `intent`. A tool that only reads may also cut a text into a list, and its answer says what it understood. A tool that writes never
   guesses a list: it refuses the text and shows the right form.
@@ -107,7 +113,7 @@ something belongs to another client; the first entry names what it cannot see. E
   opens, and the contact stands at that step. `fast_forward_contacts` moved the contact to the next step, so the message was never sent
   and no log said so. Now it moves nobody past such a message, names the contacts, and says which others can move. It also moves nobody
   when it cannot read what the step is. `skipHeldMessage: true` moves them, and the answer lists each message that is not sent. The
-  script of the skill does the same. Not seen live yet.
+  script of the skill does the same. Seen live with an email.
 - **A draft that HighLevel turns on during an edit goes back to draft** (bl-1242). `edit_workflow`, `repair_workflow` and
   `restore_workflow_version` read the status after each change, also when the call stops half way. They set it back only when it is sure
   that this call caused it. When a person may have done it, they change nothing and tell you (`PUBLIC_STATE_CHANGED`).

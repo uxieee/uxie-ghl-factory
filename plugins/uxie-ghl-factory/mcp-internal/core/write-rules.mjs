@@ -12,7 +12,7 @@ import { readAllFolders } from '../../skills/create-ghl-workflow/engine/folders.
 import { stripNullNext } from '../../skills/create-ghl-workflow/engine/terminals.mjs';
 import { verifyEdit } from './edit-verify.mjs';
 import { listAllDocuments } from './funnel-create.mjs';
-import { changed, created, showsBody, watched } from './honest-writes.mjs';
+import { changed, created, route, showsBody, watched } from './honest-writes.mjs';
 import { listRedirects } from './redirects.mjs';
 
 const e = encodeURIComponent;
@@ -87,6 +87,9 @@ const pendingStudio = 'the turn runs on its own after the answer, and its outcom
 
 // Routes of the workflow builder that only check something.
 const CHECKS = ['POST /workflow/{loc}/{wid}/validate-workflows', 'POST /workflow/{loc}/validate-assets', 'POST /workflow/{loc}/email/validate-from-email', 'POST /workflow/custom-code/run-test'];
+/** A request that judges what it is sent, or computes something from it, and stores nothing. For core/foreign-accounts.mjs. */
+const ONLY_CHECKS = [...CHECKS, 'POST /workflow/{loc}/scheduler-trigger/preview'].map(route);
+export const onlyChecks = (method, path) => ONLY_CHECKS.some((r) => r.test(`${String(method).toUpperCase()} ${path}`));
 
 export const WRITE_RULES = {
   // ---- agents ----
