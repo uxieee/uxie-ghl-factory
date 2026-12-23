@@ -91646,9 +91646,9 @@ var require_utils = __commonJS({
           const hex3 = input.slice(i + 1, i + 3);
           if (isHexPair(hex3)) {
             const normalizedHex = hex3.toUpperCase();
-            const decoded = String.fromCharCode(parseInt(normalizedHex, 16));
-            if (decodeUnreserved && isUnreserved(decoded)) {
-              output += decoded;
+            const decoded2 = String.fromCharCode(parseInt(normalizedHex, 16));
+            if (decodeUnreserved && isUnreserved(decoded2)) {
+              output += decoded2;
             } else {
               output += "%" + normalizedHex;
             }
@@ -91667,9 +91667,9 @@ var require_utils = __commonJS({
           const hex3 = input.slice(i + 1, i + 3);
           if (isHexPair(hex3)) {
             const normalizedHex = hex3.toUpperCase();
-            const decoded = String.fromCharCode(parseInt(normalizedHex, 16));
-            if (decoded !== "." && isUnreserved(decoded)) {
-              output += decoded;
+            const decoded2 = String.fromCharCode(parseInt(normalizedHex, 16));
+            if (decoded2 !== "." && isUnreserved(decoded2)) {
+              output += decoded2;
             } else {
               output += "%" + normalizedHex;
             }
@@ -96466,14 +96466,14 @@ function isValidJWT(jwt2, alg) {
     if (!header)
       return false;
     const base643 = header.replace(/-/g, "+").replace(/_/g, "/").padEnd(header.length + (4 - header.length % 4) % 4, "=");
-    const decoded = JSON.parse(atob(base643));
-    if (typeof decoded !== "object" || decoded === null)
+    const decoded2 = JSON.parse(atob(base643));
+    if (typeof decoded2 !== "object" || decoded2 === null)
       return false;
-    if ("typ" in decoded && decoded?.typ !== "JWT")
+    if ("typ" in decoded2 && decoded2?.typ !== "JWT")
       return false;
-    if (!decoded.alg)
+    if (!decoded2.alg)
       return false;
-    if (alg && decoded.alg !== alg)
+    if (alg && decoded2.alg !== alg)
       return false;
     return true;
   } catch {
@@ -120911,8 +120911,8 @@ function namedValueAt(text, name, start, end, inComment) {
   const query = /[?&]$/.test(text.slice(Math.max(0, start - before.length - 1), start - before.length)) && matchAt(IN_QUERY, text, end);
   if (query && isKey(query[1])) return true;
   const isSignature = name.toLowerCase() === "signature";
-  const bare2 = matchAt(BARE, text, end);
-  if (bare2 && !isSignature && couldBeBareKey(bare2[1], kind, text[BARE.lastIndex] ?? "") && !isPublic(whole, bare2[1])) return true;
+  const bare3 = matchAt(BARE, text, end);
+  if (bare3 && !isSignature && couldBeBareKey(bare3[1], kind, text[BARE.lastIndex] ?? "") && !isPublic(whole, bare3[1])) return true;
   const tag = matchAt(IN_TAG, text, end);
   if (tag && isKey(tag[1])) return true;
   const path = matchAt(IN_PATH, text, end);
@@ -121357,9 +121357,11 @@ function explainSecret(value, key = "") {
   }
   return null;
 }
-var SECRET_PAIR_NAME = /secret|hmac|token|passw(?:or)?d|passphrase|bearer|signature|credential|cookie|api[-_ ]?key|access[-_ ]?key|private[-_ ]?key|signing[-_ ]?key|authorization|authentication|\bx-?auth\b|auth[-_ ](?:key|token|secret|code|header)/i;
+var SECRET_PAIR_NAME = /(?:secret|hmac|token|passw(?:or)?d|passphrase|bearer|signature|credential|cookie|api[-_ ]?key|access[-_ ]?key|private[-_ ]?key|signing[-_ ]?key|authorization|authentication|\bx-?auth\b|auth[-_ ](?:key|token|secret|code|header))/i;
 var SECRET_PAIR_EXACT = /* @__PURE__ */ new Set(["key", "auth", "pwd", "pass", "jwt", "hmac", "sig", "session", "sessionid", "sid", "apikey"]);
 var isSecretPairName = (name) => typeof name === "string" && (SECRET_PAIR_NAME.test(name) || SECRET_PAIR_EXACT.has(name.trim().toLowerCase().replace(/^x-/, "")));
+var namesSecret = (name) => typeof name === "string" && (isSecretKey(name) || isSecretPairName(name));
+var SECRET_WORD = `(?:${SECRET_PAIR_NAME.source}|(?<![a-z0-9])(?:${[...SECRET_PAIR_EXACT].join("|")}))(?:[-_ ]?id|s)?(?![a-z0-9])`;
 var SECRET_VALUE_SHAPE = [
   /^Bearer\s+\S{16,}/i,
   /^Basic\s+[A-Za-z0-9+/=]{12,}/i,
@@ -121667,7 +121669,53 @@ function parseAllowedLocations(raw2) {
   const ids2 = raw2.split(",").map((s) => s.trim()).filter(Boolean);
   return ids2.length ? new Set(ids2) : null;
 }
-var declaresLocation = (tool) => Object.keys(tool?.inputSchema?.shape ?? {}).includes("locationId");
+var bare = (name) => String(name).toLowerCase().replace(/[^a-z0-9]/g, "");
+var partsOf = (name) => String(name).split(/[.[\]]+/).filter(Boolean);
+var ACCOUNT_NAME = /(?:location|subaccount)ids?$|^(?:new)?(?:locations|subaccounts)$/;
+var NO_ACCOUNT = /* @__PURE__ */ new Set(["excludedlocationids", "gmblocationid", "marketplacelocationid", "allocationid", "allocationids"]);
+var isAccountType = (v) => /^(location|subaccount)s?$/.test(bare(v));
+var TYPED_NAMES = /* @__PURE__ */ new Map([
+  ["altid", { type: "alttype", isAccount: (types) => !types.length || types.some((t) => !/^(calendar|product|company|agency)$/.test(bare(t))) }],
+  ["entityid", { type: "entitytype", isAccount: (types) => types.some(isAccountType) }]
+]);
+var namesAccount = (name, typesOf = () => []) => partsOf(name).some((part) => {
+  const typed = TYPED_NAMES.get(bare(part));
+  return typed ? typed.isAccount(typesOf(typed.type).flat().filter((t) => t !== void 0 && t !== null && t !== "")) : ACCOUNT_NAME.test(bare(part)) && !NO_ACCOUNT.has(bare(part));
+});
+var hasPart = (name, part) => partsOf(name).some((p2) => bare(p2) === part);
+var ALWAYS = /* @__PURE__ */ new Set(["locationid", "locationids", "locations"]);
+var always = (name) => ALWAYS.has(bare(name));
+var looksLikeAccount = (v) => typeof v === "string" && /^(?=.*[A-Za-z])[A-Za-z0-9]{20}$/.test(v.trim());
+var textIds = (name, v) => /s$/.test(bare(name)) ? v.split(/[\s,"[\]]+/).filter(Boolean) : [v];
+var recordIds = (x) => x && typeof x === "object" && !Array.isArray(x) ? [x.value, x.id, x._id].filter((v) => typeof v === "string") : [];
+var ARGUMENTS = /* @__PURE__ */ new WeakMap();
+function accountArguments(tool) {
+  const schema2 = tool?.inputSchema;
+  if (!schema2 || typeof schema2 !== "object") return [];
+  if (ARGUMENTS.has(schema2)) return ARGUMENTS.get(schema2);
+  const found = /* @__PURE__ */ new Map();
+  const walk4 = (s, path, above) => {
+    if (!s || typeof s !== "object" || above.includes(s)) return;
+    const next = [...above, s];
+    for (const [k, v] of Object.entries(s.shape ?? {})) {
+      if (namesAccount(k)) found.set([...path, k].join("."), [...path, k]);
+      else walk4(v, [...path, k], next);
+    }
+    const d = s._def ?? {};
+    for (const x of [d.innerType, d.in, d.element, ...d.options ?? [], ...d.items ?? [], d.left, d.right]) walk4(x, path, next);
+    walk4(d.valueType, [...path, "*"], next);
+  };
+  walk4(schema2, [], []);
+  ARGUMENTS.set(schema2, [...found.values()]);
+  return ARGUMENTS.get(schema2);
+}
+function valuesAt(v, [key, ...rest]) {
+  if (Array.isArray(v)) return v.flatMap((x) => valuesAt(x, key === void 0 ? [] : [key, ...rest]));
+  if (key === void 0) return v === void 0 || v === null ? [] : [v];
+  if (!v || typeof v !== "object") return [];
+  return key === "*" ? Object.values(v).flatMap((x) => valuesAt(x, rest)) : valuesAt(v[key], rest);
+}
+var declaresLocation = (tool) => accountArguments(tool).length > 0;
 function classifyCall(tool, args) {
   if (!declaresLocation(tool)) return "unguarded";
   if (tool.name === "raw_request") return (args?.method ?? "GET") === "GET" ? "read" : "write";
@@ -121693,14 +121741,15 @@ function locationPositions(templatePath) {
   });
   return out;
 }
+var decoded = (s) => {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+};
 function matchTemplates(pathname, method, endpoints2) {
-  const segs = pathname.split("/").filter(Boolean).map((s) => {
-    try {
-      return decodeURIComponent(s);
-    } catch {
-      return s;
-    }
-  });
+  const segs = pathname.split("/").filter(Boolean).map(decoded);
   const scored = [];
   let globalBest = -1;
   for (const e2 of endpoints2) {
@@ -121709,7 +121758,7 @@ function matchTemplates(pathname, method, endpoints2) {
     let literals = 0, ok2 = true;
     for (let i = 0; i < t.length; i++) {
       if (t[i].startsWith("{")) continue;
-      if (t[i] !== segs[i]) {
+      if (t[i].toLowerCase() !== segs[i].toLowerCase()) {
         ok2 = false;
         break;
       }
@@ -121717,11 +121766,13 @@ function matchTemplates(pathname, method, endpoints2) {
     }
     if (!ok2) continue;
     if (literals > globalBest) globalBest = literals;
-    if ((e2.method ?? "GET") === method) scored.push({ e: e2, literals });
+    scored.push({ e: e2, literals });
   }
-  return scored.filter((s) => s.literals === globalBest).map((s) => s.e);
+  const best = scored.filter((s) => s.literals === globalBest).map((s) => s.e);
+  const own = best.filter((e2) => (e2.method ?? "GET") === method);
+  return own.length ? own : best;
 }
-var isAgencyWideWrite = (method, segs) => method !== "GET" && segs[0] === "workflow" && segs[2] === "workflow-company-setting";
+var isAgencyWideWrite = (method, segs) => method !== "GET" && segs[0]?.toLowerCase() === "workflow" && segs[2]?.toLowerCase() === "workflow-company-setting";
 var MAX_DEPTH = 32;
 var MAX_NODES = 1e4;
 var DESCRIPTOR_KEYS = /* @__PURE__ */ new Set(["type", "description", "values", "enum", "default"]);
@@ -121740,6 +121791,33 @@ function descriptorLocations(x) {
     else return null;
   }
   return ids2.length ? ids2 : null;
+}
+var meansYes = (v) => Boolean(v) && !/^(false|0)$/i.test(String(v));
+var EVERY_ACCOUNT = () => fail(
+  CODES.LOCATION_FORBIDDEN,
+  "isGlobalSelectChecked: true means every account of the agency, and this registration is bound to some of them",
+  "Send isGlobalSelectChecked: false and name the accounts in selectedLocationIds, or use push_snapshot. Nothing was sent."
+);
+var refuseId = (id, at2) => fail(
+  CODES.LOCATION_FORBIDDEN,
+  `this registration is not permitted to act on ${id} (argument ${at2})`,
+  "Name only accounts this registration is bound to. If it should legitimately serve this one, run /uxie-ghl-factory:internal-connect (bind mode) to extend GHL_INTERNAL_LOCATIONS additively. Nothing was read or sent."
+);
+function refuseForeignTargets(value, allowed) {
+  if (!allowed) return null;
+  const find = (v) => {
+    if (!v || typeof v !== "object") return null;
+    for (const [k, x] of Object.entries(v)) {
+      if (!Array.isArray(v) && ACCOUNT_NAME.test(bare(k)) && !NO_ACCOUNT.has(bare(k))) {
+        const id = (Array.isArray(x) ? x : [x]).flatMap((item) => bare(k) === "newlocations" && typeof item === "string" ? [item] : recordIds(item)).find((i) => looksLikeAccount(i) && !allowed.has(i.trim()));
+        if (id) return refuseId(id, k);
+      }
+      const deeper = find(x);
+      if (deeper) return deeper;
+    }
+    return null;
+  };
+  return find(value);
 }
 function scanBodyLocations(value, allowed) {
   let nodes = 0;
@@ -121760,17 +121838,25 @@ function scanBodyLocations(value, allowed) {
     if (Array.isArray(v)) return v.every((x) => walk4(x, depth + 1));
     if (!v || typeof v !== "object") return true;
     for (const [k, x] of Object.entries(v)) {
-      if (k === "locationId" || k === "location_id" || k === "locations" || k === "locationIds") {
+      if (bare(k) === "isglobalselectchecked" && meansYes(x)) {
+        bad.push({ everyAccount: true });
+        return true;
+      }
+      if (namesAccount(k, (type) => Object.keys(v).filter((n) => hasPart(n, type)).map((n) => v[n]))) {
+        if (!always(k) && typeof x !== "string" && (x === null || typeof x !== "object")) continue;
         if (Array.isArray(x) && (nodes += x.length) > MAX_NODES) {
           tripped ??= "nodes";
           return false;
         }
-        const values = typeof x === "string" ? [x] : Array.isArray(x) && x.every((s) => typeof s === "string") ? x : descriptorLocations(x);
+        const items = Array.isArray(x) ? x : [x];
+        const readable = items.every((s) => typeof s === "string" || recordIds(s).length > 0);
+        const values = readable ? items.flatMap((s) => typeof s !== "string" ? recordIds(s) : always(k) ? [s] : textIds(k, s)) : descriptorLocations(x);
         if (values === null) {
           bad.push({ unusable: true });
           return true;
         }
         for (const id of values) {
+          if (!always(k) && !looksLikeAccount(id)) continue;
           if (id === "" && depth > 0) {
             emptyNested++;
             continue;
@@ -121781,6 +121867,7 @@ function scanBodyLocations(value, allowed) {
           }
           anchored = true;
         }
+        if (items.some((s) => typeof s === "object") && !walk4(x, depth + 1)) return false;
       } else if (!walk4(x, depth + 1)) return false;
     }
     return true;
@@ -121815,6 +121902,17 @@ function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSet = fal
       "Target an account this registration is bound to. If it should legitimately serve this one, run /uxie-ghl-factory:internal-connect (bind mode) to extend GHL_INTERNAL_LOCATIONS additively \u2014 never a bare `claude mcp add`, which rewrites the entry."
     );
   }
+  for (const at2 of accountArguments(tool)) {
+    if (at2.length === 1 && at2[0] === "locationId") continue;
+    const outside = valuesAt(args, at2).find((id) => id !== "" && !allowed.has(String(id).trim()));
+    if (outside !== void 0) {
+      return refuseId(outside, at2.join("."));
+    }
+  }
+  if (kind === "write" && tool.name !== "raw_request") {
+    const foreign = refuseForeignTargets(args, allowed);
+    if (foreign) return foreign;
+  }
   if (tool.name === "raw_request") {
     const path = String(args?.path ?? "");
     const method = String(args?.method ?? "GET");
@@ -121843,7 +121941,7 @@ function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSet = fal
         "Send an absolute internal path beginning with /."
       );
     }
-    const segs = url2.pathname.split("/").filter(Boolean);
+    const segs = url2.pathname.split("/").filter(Boolean).map(decoded);
     if (isAgencyWideWrite(method, segs)) {
       return fail(
         CODES.LOCATION_DENYLISTED,
@@ -121852,26 +121950,42 @@ function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSet = fal
       );
     }
     let urlAnchored = false;
-    for (const key of ["locationId", "location_id"]) {
-      for (const v of url2.searchParams.getAll(key)) {
-        if (!allowed.has(v)) return fail(
+    const query = [...url2.searchParams];
+    const typesOf = (type) => query.filter(([name]) => hasPart(name, type)).map(([, v]) => v);
+    for (const [key, v] of query) {
+      if (bare(key) === "isglobalselectchecked" && meansYes(v)) return EVERY_ACCOUNT();
+      const name = partsOf(key).find((n) => namesAccount(n, typesOf));
+      if (name === void 0) continue;
+      for (const id of textIds(name, v)) {
+        if (!always(name) && !looksLikeAccount(id)) continue;
+        if (!allowed.has(id)) return fail(
           CODES.LOCATION_FORBIDDEN,
-          `the request targets ${v}, which this registration is not permitted to act on`,
+          `the request targets ${id}, which this registration is not permitted to act on`,
           "Target a permitted account, or rebind the registration."
         );
         urlAnchored = true;
       }
     }
+    const places = segs.flatMap((v) => v.split(/[/;?#]/));
+    const afterLocation = places.find((v, i) => i > 0 && isAccountType(places[i - 1]) && bare(places[i - 2] ?? "") !== "google" && looksLikeAccount(v) && !allowed.has(v.trim()));
+    if (afterLocation) {
+      return fail(
+        CODES.LOCATION_FORBIDDEN,
+        `the request path targets ${afterLocation}, which this registration is not permitted to act on`,
+        "Target a permitted account, or rebind the registration."
+      );
+    }
     for (const e2 of matchTemplates(url2.pathname, method, opts.endpoints ?? [])) {
+      const isOwnRow = (e2.method ?? "GET") === method;
       const templates = [e2.path ?? "", ...e2.aka ?? []];
       for (const i of templates.flatMap((t) => locationPositions(t))) {
         const v = segs[i];
-        if (v && !allowed.has(v)) return fail(
+        if (v && !allowed.has(v) && (isOwnRow || looksLikeAccount(v))) return fail(
           CODES.LOCATION_FORBIDDEN,
           `the request path targets ${v}, which this registration is not permitted to act on`,
           "Target a permitted account, or rebind the registration."
         );
-        if (v) urlAnchored = true;
+        if (v && allowed.has(v)) urlAnchored = true;
       }
     }
     let body2 = args?.body;
@@ -121894,6 +122008,7 @@ function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSet = fal
       }
       if (bad.length) {
         const first = bad[0];
+        if (first.everyAccount) return EVERY_ACCOUNT();
         return first.unusable ? fail(
           CODES.LOCATION_FORBIDDEN,
           "the request body carries a locationId that is not a string or list of strings",
@@ -121954,6 +122069,55 @@ function outwardStepsOf(templates) {
 }
 function digestOf(value) {
   return createHash("sha256").update(JSON.stringify(value ?? null)).digest("hex").slice(0, 32);
+}
+
+// core/never-store-the-mark.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var MARK = /(?:<|&lt;|%3C)redacted(?:>|&gt;|%3E)/i;
+var BRACKETS = new RegExp(`${SECRET_WORD}["'\\\\]{0,4}\\s{0,9}(?:[:=]|(?:is|are)\\b)?\\s{0,9}["'\\\\]{0,4}(?:bearer\\s{1,9})?\\[redacted\\]`, "i");
+var ONLY_BRACKETS = /^\s*\[redacted\]\s*$/i;
+var isMark = (text, names) => MARK.test(text) || BRACKETS.test(text) || ONLY_BRACKETS.test(text) && names.some(namesSecret);
+function marksIn(value, path = [], names = []) {
+  if (typeof value === "string") return isMark(value, names) ? [{ path, text: value }] : [];
+  if (Array.isArray(value)) return value.flatMap((item, i) => marksIn(item, [...path, i], names));
+  if (value === null || typeof value !== "object") return [];
+  return Object.entries(value).flatMap(([key, item]) => [...MARK.test(key) ? [{ path, text: key }] : [], ...marksIn(item, [...path, key], [key, ...key === "value" ? [value.key, value.name] : []])]);
+}
+var OWN_HANDLING = Object.freeze({
+  repair_workflow: "puts back what the stored steps hold at the same place, and refuses each other mark",
+  build_workflow: "refuses it with the name of the step",
+  edit_workflow: "refuses it in the steps that go out with the name of the step, and each other mark as all tools do",
+  raw_request: "refuses it in each write with the place in the body; a GET stores nothing",
+  ...Object.fromEntries(["find_ghl_site", "get_funnel", "get_studio_preview", "get_account_workflow_overview", "test_custom_code", "set_token_file", "auth_status", "search_step_types", "describe_step_type", "search_endpoints", "describe_endpoint", "compare_page_renders"].map((n) => [n, "stores nothing"]))
+});
+var isReader = (tool) => tool.readOnly === true || Boolean(tool.capabilities?.length) && tool.capabilities.every((c) => c.method === "GET");
+var nameOf = (path) => path.map((p2, i) => typeof p2 === "number" ? `[${p2}]` : `${i ? "." : ""}${/^[A-Za-z][\w-]{0,39}$/.test(p2) ? p2 : "\u2026"}`).join("") || "a key";
+function refusal(places) {
+  const names = [...new Set(places)];
+  return fail(
+    CODES.VALIDATION_FAILED,
+    `"${REDACTED}" (or a text like it) in ${names.slice(0, 5).join(", ")}${names.length > 5 ? ` and ${names.length - 5} more` : ""} is a mark: it stands for a secret that was hidden when this text was read. To write the mark would destroy the real secret.`,
+    "Nothing was written. Make this change in HighLevel. Do not send this call again without the named part: some tools delete or empty a part that is missing."
+  );
+}
+function refuseMark(args) {
+  const marks = marksIn(args ?? {});
+  return marks.length ? refusal(marks.map((m) => nameOf(m.path))) : null;
+}
+function refuseNewMark(steps, storedSteps) {
+  const inSteps = (list5) => (list5 ?? []).flatMap((step) => marksIn(step).map((m) => ({ step, path: m.path, known: JSON.stringify([step?.id, m.text]) })));
+  const stored = new Set(inSteps(storedSteps).map((m) => m.known));
+  const added = inSteps(steps).filter((m) => !stored.has(m.known));
+  return added.length ? refusal(added.map(({ step, path }) => `${step.id} "${step.name ?? ""}" (${nameOf(path)})`)) : null;
+}
+function neverStoreTheMark(tool) {
+  if (Object.hasOwn(OWN_HANDLING, tool.name) || isReader(tool)) return tool;
+  return { ...tool, handler: async (args, deps) => refuseMark(args) ?? tool.handler(args, deps) };
 }
 
 // core/raw-request-guards.mjs
@@ -122194,11 +122358,23 @@ function groupByStep(hits) {
   }
   return [...groups.values()];
 }
+var ROW_NAMES = ["id", "_id", "key", "name", "field", "header", "label", "title"];
+var isRecord = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var namesOf = (row) => isRecord(row) ? ROW_NAMES.filter((k) => ["string", "number"].includes(typeof row[k]) && !String(row[k]).includes(REDACTED)) : [];
+var isSameBut = (sent, stored) => typeof sent === "string" && sent.includes(REDACTED) || (Array.isArray(sent) ? Array.isArray(stored) && sent.length === stored.length && sent.every((v, i) => isSameBut(v, stored[i])) : isRecord(sent) ? isRecord(stored) && Object.keys(sent).length === Object.keys(stored).length && Object.entries(sent).every(([k, v]) => Object.hasOwn(stored, k) && isSameBut(v, stored[k])) : Object.is(sent, stored));
+function isSameRow(sent, stored, i) {
+  if (!Array.isArray(stored)) return false;
+  const names = namesOf(sent[i]);
+  const has2 = (row) => isRecord(row) && names.every((k) => row[k] === sent[i][k]);
+  if (names.length && stored.filter(has2).length <= 1) return has2(stored[i]);
+  return isSameBut(sent, stored);
+}
 function restoreRedactedForValidation(templates, storedTemplates) {
   const storedById = new Map((storedTemplates ?? []).filter((t) => t && typeof t.id === "string" && t.id).map((t) => [t.id, t]));
   const restored = [];
   const unresolved = [];
   const at2 = (obj, keys) => keys.reduce((o, k) => o == null ? void 0 : o[k], obj);
+  const isInItsRow = (step, stored, keys) => keys.every((k, n) => typeof k !== "number" || isSameRow(at2(step, keys.slice(0, n)), at2(stored, keys.slice(0, n)), k));
   const out = (templates ?? []).map((step) => {
     if (!step || typeof step !== "object") return step;
     const copy = structuredClone(step);
@@ -122208,7 +122384,8 @@ function restoreRedactedForValidation(templates, storedTemplates) {
         if (!node.includes(REDACTED)) return;
         const path = keys.join(".");
         const original = stored ? at2(stored, keys) : void 0;
-        const restorable = node === REDACTED && original !== void 0 && !(typeof original === "string" && original.includes(REDACTED));
+        const isStored = node === REDACTED && original !== void 0 && !(typeof original === "string" && original.includes(REDACTED));
+        const restorable = isStored && isInItsRow(step, stored, keys);
         if (restorable) {
           at2(copy, keys.slice(0, -1))[keys[keys.length - 1]] = structuredClone(original);
           restored.push({ stepId: step.id, name: step.name ?? null, path });
@@ -122217,7 +122394,7 @@ function restoreRedactedForValidation(templates, storedTemplates) {
             stepId: step.id ?? null,
             name: step.name ?? null,
             path,
-            reason: node === REDACTED ? "no stored value at this path to restore from" : "the placeholder is embedded inside a longer string, which may carry your edit"
+            reason: isStored ? "the rows of this list moved, so it is not sure whose secret this is" : node === REDACTED ? "no stored value at this path to restore from" : "the placeholder is embedded inside a longer string, which may carry your edit"
           });
         }
         return;
@@ -122306,13 +122483,13 @@ function nonCanonicalPathReason(path) {
   const s = String(path ?? "");
   if (CONTROL.test(s)) return "it contains a control character (tab, CR, LF or similar), which fetch silently drops";
   const pathPart = s.split(/[?#]/)[0];
-  const decoded = decodeOnce(pathPart);
-  if (CONTROL.test(decoded)) return "it contains a percent-encoded control character";
-  if (pathPart.includes("\\") || decoded.includes("\\")) return "it contains a backslash, which fetch reads as `/`";
+  const decoded2 = decodeOnce(pathPart);
+  if (CONTROL.test(decoded2)) return "it contains a percent-encoded control character";
+  if (pathPart.includes("\\") || decoded2.includes("\\")) return "it contains a backslash, which fetch reads as `/`";
   const dotSegment = (p2) => p2.split("/").some((seg2) => seg2 === "." || seg2 === "..");
-  if (dotSegment(pathPart) || dotSegment(decoded)) return "it contains a `.` or `..` segment (raw or %2e-encoded), which resolves to a different route";
+  if (dotSegment(pathPart) || dotSegment(decoded2)) return "it contains a `.` or `..` segment (raw or %2e-encoded), which resolves to a different route";
   const wire = wirePathname(pathPart);
-  if (wire === null || decodeOnce(wire) !== decoded) return `it resolves to ${JSON.stringify(wire)} on the wire, not to the path given`;
+  if (wire === null || decodeOnce(wire) !== decoded2) return `it resolves to ${JSON.stringify(wire)} on the wire, not to the path given`;
   return null;
 }
 var REVERSIBLE_LABS = /* @__PURE__ */ new Set([
@@ -122844,14 +123021,14 @@ function judgeStyles({ pageData, pageId, pageName = null }) {
 function judgePathCollisions({ docs, rowsByFunnel, focusIds }) {
   const findings = [];
   const documents = Array.isArray(docs) ? docs : [];
-  const nameOf4 = new Map(documents.map((d) => [d._id, d.name]));
+  const nameOf5 = new Map(documents.map((d) => [d._id, d.name]));
   const holders = /* @__PURE__ */ new Map();
   for (const [fid, rows2] of rowsByFunnel ?? /* @__PURE__ */ new Map()) {
     for (const r of rows2 ?? []) {
       if (r.deleted) continue;
       const key = `${r.domain}${r.path}`;
       if (!holders.has(key)) holders.set(key, []);
-      holders.get(key).push({ fid, name: nameOf4.get(fid) ?? fid, type: r.type, typeId: r.typeId });
+      holders.get(key).push({ fid, name: nameOf5.get(fid) ?? fid, type: r.type, typeId: r.typeId });
     }
   }
   for (const [key, who] of holders) {
@@ -123508,14 +123685,14 @@ var isSafePathSegment = (value) => {
     if (UNSAFE_IN_SEGMENT.test(current)) return false;
     if (SCHEME_PREFIX.test(current)) return false;
     if (!current.includes("%")) return true;
-    let decoded;
+    let decoded2;
     try {
-      decoded = decodeURIComponent(current);
+      decoded2 = decodeURIComponent(current);
     } catch {
       return false;
     }
-    if (decoded === current) return true;
-    current = decoded;
+    if (decoded2 === current) return true;
+    current = decoded2;
   }
   return false;
 };
@@ -124707,23 +124884,23 @@ function verifyEdit(expected, before, got) {
   const sentById = new Map(sent.map((s) => [s.id, s]));
   const gotById = new Map(got.map((s) => [s.id, s]));
   const beforeIds = new Set((before ?? []).map((s) => s.id));
-  const nameOf4 = (id) => typeof id === "string" ? (gotById.get(id) ?? sentById.get(id))?.name ?? null : null;
+  const nameOf5 = (id) => typeof id === "string" ? (gotById.get(id) ?? sentById.get(id))?.name ?? null : null;
   const differences = [
     ...report.missingExpectedIds.map((id) => ({ kind: "missing", step: sentById.get(id).name ?? id })),
     ...got.filter((s) => !sentById.has(s.id)).map((s) => ({ kind: beforeIds.has(s.id) ? "still-there" : "extra", step: s.name ?? s.id })),
-    ...report.duplicateIds.map((id) => ({ kind: "double", step: nameOf4(id) ?? id }))
+    ...report.duplicateIds.map((id) => ({ kind: "double", step: nameOf5(id) ?? id }))
   ];
   const seen = /* @__PURE__ */ new Set();
   const add = (id, path, want, have) => {
     if (seen.has(`${id} ${path}`)) return;
     seen.add(`${id} ${path}`);
-    const names = { want: nameOf4(want), have: nameOf4(have) };
-    differences.push({ kind: "changed", step: nameOf4(id) ?? id, path, ...names.want || names.have ? { pointsTo: names.have, expected: names.want } : {} });
+    const names = { want: nameOf5(want), have: nameOf5(have) };
+    differences.push({ kind: "changed", step: nameOf5(id) ?? id, path, ...names.want || names.have ? { pointsTo: names.have, expected: names.want } : {} });
   };
   for (const m of report.valueMismatches) add(m.id, m.path, m.expected, m.actual);
   for (const { id, path } of report.removedStillHeld ?? []) {
     if (["next", "parentKey", "parent", "order"].includes(path)) continue;
-    differences.push({ kind: "still-held", step: nameOf4(id) ?? id, path });
+    differences.push({ kind: "still-held", step: nameOf5(id) ?? id, path });
   }
   for (const id of report.mismatchedGraphIds) {
     for (const key of ["next", "parentKey", "parent", "order"]) {
@@ -153633,12 +153810,12 @@ async function readPost(gw, loc2, id) {
   if (p2.locationId !== loc2) return { error: fail(CODES.VALIDATION_FAILED, "refused: that post does not belong to this sub-account (its read names another location, or none)", "Take the id from list_blog_posts on this sub-account.") };
   return { post: p2 };
 }
-function proveTarget3(rows2, id, expectedName, nameOf4, loc2) {
+function proveTarget3(rows2, id, expectedName, nameOf5, loc2) {
   const byId = rows2.filter((r) => idOf(r) === id);
   if (byId.length !== 1) return `${byId.length} rows carry that id`;
   if (byId[0].locationId !== loc2) return "that row does not belong to this sub-account (it names another location, or none)";
-  if (nameOf4(byId[0]) !== expectedName) return "the stored name does not match expectedName";
-  if (rows2.filter((r) => nameOf4(r) === expectedName).length !== 1) return "that name is on more than one row";
+  if (nameOf5(byId[0]) !== expectedName) return "the stored name does not match expectedName";
+  if (rows2.filter((r) => nameOf5(r) === expectedName).length !== 1) return "that name is on more than one row";
   return null;
 }
 function editorBody(post, changes) {
@@ -153766,24 +153943,24 @@ function makeBlogTools(deps) {
         const bad = checkIds3(args, "id");
         if (bad) return bad;
         const K = KINDS2[args.kind];
-        const nameOf4 = (r) => r[K.nameKey];
+        const nameOf5 = (r) => r[K.nameKey];
         const gw = gwFor(args, h);
         const pre = await listTax(gw, args.locationId, args.kind);
         if (pre.error) return pre.error;
         if (!args.id) {
           if (!args.name) return fail(CODES.VALIDATION_FAILED, "name is required to create", "Pass name (the label for a category).");
-          if (pre.rows.some((r) => nameOf4(r) === args.name)) return fail(CODES.VALIDATION_FAILED, "a row with that name already exists", "Pass its id and expectedName to edit it.");
+          if (pre.rows.some((r) => nameOf5(r) === args.name)) return fail(CODES.VALIDATION_FAILED, "a row with that name already exists", "Pass its id and expectedName to edit it.");
           const body2 = args.kind === "category" ? { label: args.name, urlSlug: args.urlSlug ?? slugOf(args.name), locationId: args.locationId } : { name: args.name, locationId: args.locationId };
           if (!args.confirm) return ok({ preview: true, body: body2, note: "Preview only, nothing sent. Confirm to create and read back." });
           const c = await gw.call("POST", `/blogs/${K.path}`, body2);
           if (!c.ok) return fromHttp(c.status, c.json);
           const post2 = await listTax(gw, args.locationId, args.kind);
           if (post2.error) return post2.error;
-          const hits = post2.rows.filter((r) => nameOf4(r) === args.name);
+          const hits = post2.rows.filter((r) => nameOf5(r) === args.name);
           return ok({ outcome: hits.length === 1 ? "created" : "unconfirmed", row: hits.length === 1 ? taxRow(args.kind, hits[0]) : null, httpStatus: c.status });
         }
         if (args.expectedName === void 0) return fail(CODES.VALIDATION_FAILED, "expectedName is required to edit", "Pass the stored name from list_blog_taxonomy.");
-        const why = proveTarget3(pre.rows, args.id, args.expectedName, nameOf4, args.locationId);
+        const why = proveTarget3(pre.rows, args.id, args.expectedName, nameOf5, args.locationId);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was sent. Check with list_blog_taxonomy.");
         const before = pre.rows.find((r) => idOf(r) === args.id);
         const changes = {};
@@ -153824,11 +154001,11 @@ function makeBlogTools(deps) {
         const bad = checkIds3(args, "id");
         if (bad) return bad;
         const K = KINDS2[args.kind];
-        const nameOf4 = (r) => r[K.nameKey];
+        const nameOf5 = (r) => r[K.nameKey];
         const gw = gwFor(args, h);
         const pre = await listTax(gw, args.locationId, args.kind);
         if (pre.error) return pre.error;
-        const why = proveTarget3(pre.rows, args.id, args.expectedName, nameOf4, args.locationId);
+        const why = proveTarget3(pre.rows, args.id, args.expectedName, nameOf5, args.locationId);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was sent. Check with list_blog_taxonomy.");
         if (!args.confirm) return ok({ preview: true, target: taxRow(args.kind, pre.rows.find((r) => idOf(r) === args.id)), note: "Preview only. Confirm to delete." });
         const d = await gw.call("DELETE", `/blogs/${K.path}/${args.id}?locationId=${args.locationId}`);
@@ -154013,11 +154190,11 @@ function checkIds4(args, ...names) {
 var needName = (v, what) => typeof v === "string" && v.trim() !== "" ? null : fail(CODES.VALIDATION_FAILED, `${what} must be a non-empty string`, `Pass ${what}.`);
 var preview = (msg, data2) => ({ ...fail(CODES.CONFIRM_REQUIRED, `${msg} preview is ready; no write was sent.`, "Review data.preview, then repeat with confirm:true."), data: { preview: data2 } });
 var failWith = (f, data2) => ({ ...f, data: data2 });
-function proveTarget4(rows2, id, expectedName, nameOf4 = (r) => r?.name) {
+function proveTarget4(rows2, id, expectedName, nameOf5 = (r) => r?.name) {
   const byId = rows2.filter((r) => idOf2(r) === id);
   if (byId.length !== 1) return `${byId.length} rows carry that id`;
-  if (nameOf4(byId[0]) !== expectedName) return "the stored name does not match expectedName";
-  if (rows2.filter((r) => nameOf4(r) === expectedName).length !== 1) return "that name is on more than one row";
+  if (nameOf5(byId[0]) !== expectedName) return "the stored name does not match expectedName";
+  if (rows2.filter((r) => nameOf5(r) === expectedName).length !== 1) return "that name is on more than one row";
   return null;
 }
 async function settle(read, done, sleep) {
@@ -224238,10 +224415,10 @@ function customValueFix(said, customValues) {
   const text = String(said ?? "").trim();
   const inside = text.replace(/^\{\{\s*|\s*\}\}$/g, "");
   if (/^(?:loopItem\b|loopCounter$)/.test(inside)) return { fix: `write conditionSubType: "{{${inside}}}"`, set: { conditionSubType: `{{${inside}}}` } };
-  const bare2 = inside.replace(/^custom_values\./, "");
-  const known = list2(customValues).find((v) => [v?.id, v?._id, v?.name, keyOfCustomValue(v)].includes(bare2));
-  const looksLikeKey = /^[a-z0-9_]+$/.test(bare2);
-  const key = keyOfCustomValue(known) ?? (looksLikeKey ? bare2 : "<key>");
+  const bare3 = inside.replace(/^custom_values\./, "");
+  const known = list2(customValues).find((v) => [v?.id, v?._id, v?.name, keyOfCustomValue(v)].includes(bare3));
+  const looksLikeKey = /^[a-z0-9_]+$/.test(bare3);
+  const key = keyOfCustomValue(known) ?? (looksLikeKey ? bare3 : "<key>");
   const conditionSubType = `{{custom_values.${key}}}`;
   return { set: { conditionSubType }, fix: `write conditionSubType: "${conditionSubType}"${key === "<key>" ? ", with the key of the custom value (list_account_entities shows it), not its id or its name" : ""}` };
 }
@@ -224252,8 +224429,8 @@ function loopFieldFault(name, loop) {
   if (name === "loopItem" && range) return { why: "this loop counts numbers and has no item, so the value is empty", fix: 'write conditionSubType: "{{loopCounter}}"', set: { conditionSubType: "{{loopCounter}}" } };
   return null;
 }
-var nameOf = (p2) => `'${p2.step.name ?? p2.step.id}'`;
-var label2 = (p2) => numberOf(p2.step) === null ? `${nameOf(p2)} (it has no number yet)` : `${numberOf(p2.step)} (${nameOf(p2)})`;
+var nameOf2 = (p2) => `'${p2.step.name ?? p2.step.id}'`;
+var label2 = (p2) => numberOf(p2.step) === null ? `${nameOf2(p2)} (it has no number yet)` : `${numberOf(p2.step)} (${nameOf2(p2)})`;
 function checkConditions(templates, { catalog, customFields, customValues, onlyIds, skipOutputs = false, skipVocab = false } = {}) {
   const T = list2(templates).filter((t) => t && typeof t === "object");
   const steps = T.filter((t) => isConditionStep(t) && (!onlyIds || onlyIds.has(t.id)));
@@ -224357,7 +224534,7 @@ function checkConditions(templates, { catalog, customFields, customValues, onlyI
     const before = stepsBefore();
     const numbers = new Set(before.map((p2) => numberOf(p2.step)));
     const [sure] = numbers.size === 1 ? numbers : [null];
-    const fix = !before.length ? `put a ${type} step before this condition, and write its number` : sure !== null ? `write conditionSubType: "${sure}.${m[2]}" (${before.length === 1 ? `${label2(before[0])} is the only ${type} step before this condition` : `every ${type} step before this condition is number ${sure}`})` : before.length === 1 ? `${nameOf(before[0])} is the only ${type} step before this condition and has no number yet: replace it with a new ${type} step, which gets one, and write that number` : `write the number of the step you mean: before this condition run ${before.map(label2).join(", ")}`;
+    const fix = !before.length ? `put a ${type} step before this condition, and write its number` : sure !== null ? `write conditionSubType: "${sure}.${m[2]}" (${before.length === 1 ? `${label2(before[0])} is the only ${type} step before this condition` : `every ${type} step before this condition is number ${sure}`})` : before.length === 1 ? `${nameOf2(before[0])} is the only ${type} step before this condition and has no number yet: replace it with a new ${type} step, which gets one, and write that number` : `write the number of the step you mean: before this condition run ${before.map(label2).join(", ")}`;
     const set2 = { conditionSubType: `${sure ?? "<number>"}.${m[2]}` };
     if (named.length) add("COND_OUTPUT_NOT_BEFORE", found, `${type} ${label2(named[0])} never runs before this condition, so the value is empty`, fix, set2);
     else add("COND_OUTPUT_INDEX", found, `no ${type} step has number ${n}, so the value is empty`, fix, set2);
@@ -225336,14 +225513,14 @@ var WHOLE_NUMBER = /^-?\d+$/;
 var BANNED_ACTIONS = ["loop", "workflow_goal", "goto", "remove_from_workflow", "remove_from_all_workflows"];
 var BANNED_WAITS = ["appointment", "service_booking", "rental_booking", "overdue", "reply", "user_replied", "link_clicked", "email_event", "condition"];
 var isLoop = (n) => n?.kind === "loop" || (n?.kind === void 0 || n?.kind === "action") && n?.type === "loop";
-var nameOf2 = (n) => n?.name ?? n?.ref ?? n?.type ?? n?.kind ?? "step";
+var nameOf3 = (n) => n?.name ?? n?.ref ?? n?.type ?? n?.kind ?? "step";
 var typeOf = (n) => n.type ?? (n.kind === "goto" ? "goto" : n.kind === "loop" ? "loop" : void 0);
 var SETTINGS = ["loopOver", "items", "startNumber", "endNumber", "mode"];
 function loopForm(n) {
   if (!isLoop(n) || !n.attributes || typeof n.attributes !== "object") return n;
   const { attributes, ...out } = n;
   const say = (text) => {
-    throw new IRError("LOOP_SETTING", `LOOP_SETTING: loop '${nameOf2(n)}': ${text}`);
+    throw new IRError("LOOP_SETTING", `LOOP_SETTING: loop '${nameOf3(n)}': ${text}`);
   };
   for (const [k, v] of Object.entries(attributes)) {
     if (v === void 0 || k === "type" || k === "exitNext" || k === "limit" && v === null) continue;
@@ -225356,30 +225533,30 @@ function loopForm(n) {
 var CONTACT_FIELD = /^\{\{\s*contact\./;
 function checkItems(loop, ctx = {}) {
   const items = String(loop.items ?? "").trim();
-  if (!items) throw new IRError("LOOP_ITEMS", `loop_items_required: loop '${nameOf2(loop)}' has no items expression \u2014 choose the list to loop over.`);
+  if (!items) throw new IRError("LOOP_ITEMS", `loop_items_required: loop '${nameOf3(loop)}' has no items expression \u2014 choose the list to loop over.`);
   if (!SINGLE_EXPRESSION.test(items)) {
-    throw new IRError("LOOP_ITEMS", `loop_items_single_expression: loop '${nameOf2(loop)}' items must be ONE {{expression}} that resolves to a list \u2014 '${items.slice(0, 60)}' concatenates, which compiles to a string and iterates ZERO times (silently).`);
+    throw new IRError("LOOP_ITEMS", `loop_items_single_expression: loop '${nameOf3(loop)}' items must be ONE {{expression}} that resolves to a list \u2014 '${items.slice(0, 60)}' concatenates, which compiles to a string and iterates ZERO times (silently).`);
   }
   if (CONTACT_FIELD.test(items) && ctx.pinIds !== true) {
-    throw new IRError("LOOP_ITEMS_CONTACT_FIELD", `LOOP_ITEMS_CONTACT_FIELD (loop_items_contact_field): loop '${nameOf2(loop)}' loops over '${items}'. contact fields are not lists; GHL runs this loop 0 times. Loop over a list source instead: an inbound webhook payload list, a step output list, or a marketplace output list.`);
+    throw new IRError("LOOP_ITEMS_CONTACT_FIELD", `LOOP_ITEMS_CONTACT_FIELD (loop_items_contact_field): loop '${nameOf3(loop)}' loops over '${items}'. contact fields are not lists; GHL runs this loop 0 times. Loop over a list source instead: an inbound webhook payload list, a step output list, or a marketplace output list.`);
   }
 }
 function checkRange(loop) {
   const bounds = { start: loop.startNumber ?? "1", end: loop.endNumber ?? "10" };
   for (const [label3, raw2] of [["startNumber", bounds.start], ["endNumber", bounds.end]]) {
     const v = String(raw2).trim();
-    if (!v) throw new IRError("LOOP_RANGE", `loop_range_bound_required: loop '${nameOf2(loop)}' has an empty ${label3}.`);
+    if (!v) throw new IRError("LOOP_RANGE", `loop_range_bound_required: loop '${nameOf3(loop)}' has an empty ${label3}.`);
     if (SINGLE_EXPRESSION.test(v)) continue;
-    if (!WHOLE_NUMBER.test(v)) throw new IRError("LOOP_RANGE", `loop_range_bound_invalid: loop '${nameOf2(loop)}' ${label3} '${v}' is not a whole number or a single expression.`);
-    if (v.startsWith("-")) throw new IRError("LOOP_RANGE", `loop_range_bound_negative: loop '${nameOf2(loop)}' ${label3} '${v}' is negative.`);
+    if (!WHOLE_NUMBER.test(v)) throw new IRError("LOOP_RANGE", `loop_range_bound_invalid: loop '${nameOf3(loop)}' ${label3} '${v}' is not a whole number or a single expression.`);
+    if (v.startsWith("-")) throw new IRError("LOOP_RANGE", `loop_range_bound_negative: loop '${nameOf3(loop)}' ${label3} '${v}' is negative.`);
   }
   const s = String(bounds.start).trim(), e2 = String(bounds.end).trim();
   if (WHOLE_NUMBER.test(s) && WHOLE_NUMBER.test(e2)) {
     const start = Number(s), end = Number(e2);
-    if (end < start) throw new IRError("LOOP_RANGE", `loop_range_end_before_start: loop '${nameOf2(loop)}' endNumber (${end}) is below its startNumber (${start}).`);
+    if (end < start) throw new IRError("LOOP_RANGE", `loop_range_end_before_start: loop '${nameOf3(loop)}' endNumber (${end}) is below its startNumber (${start}).`);
     const count2 = end - start + 1;
     if (count2 > LOOP_RANGE_MAX_COUNT) {
-      throw new IRError("LOOP_RANGE_TOO_LARGE", `LOOP_RANGE_TOO_LARGE (loop_range_too_large): loop '${nameOf2(loop)}' runs ${count2} numbers (${start} to ${end}). Use ${LOOP_RANGE_MAX_COUNT} numbers or fewer.`);
+      throw new IRError("LOOP_RANGE_TOO_LARGE", `LOOP_RANGE_TOO_LARGE (loop_range_too_large): loop '${nameOf3(loop)}' runs ${count2} numbers (${start} to ${end}). Use ${LOOP_RANGE_MAX_COUNT} numbers or fewer.`);
     }
   }
 }
@@ -225387,27 +225564,27 @@ function checkBody(loop) {
   const body2 = loop.body ?? [];
   for (const b of body2) {
     if (b.next !== void 0 && b.next !== null) {
-      throw new IRError("LOOP_BODY", `loop_disconnected_step_error: '${nameOf2(b)}' inside loop '${nameOf2(loop)}' carries an authored next. A loop body is a chain linked in list order, entered at the loop and leaving at its continuation; a body step cannot point elsewhere.`);
+      throw new IRError("LOOP_BODY", `loop_disconnected_step_error: '${nameOf3(b)}' inside loop '${nameOf3(loop)}' carries an authored next. A loop body is a chain linked in list order, entered at the loop and leaving at its continuation; a body step cannot point elsewhere.`);
     }
   }
   walkNodes(body2, (b) => {
     const t = typeOf(b);
     if (b.kind === "loop" || t === "loop" || t && BANNED_ACTIONS.includes(t)) {
-      throw new IRError("LOOP_BODY", `loop_unsupported_action_error: '${nameOf2(b)}' (${t ?? b.kind}) cannot sit inside a loop body (GHL refuses ${[.../* @__PURE__ */ new Set([...BANNED_ACTIONS])].join(", ")} inside a loop).`);
+      throw new IRError("LOOP_BODY", `loop_unsupported_action_error: '${nameOf3(b)}' (${t ?? b.kind}) cannot sit inside a loop body (GHL refuses ${[.../* @__PURE__ */ new Set([...BANNED_ACTIONS])].join(", ")} inside a loop).`);
     }
     if (b.kind === "wait" && BANNED_WAITS.includes(b.waitType)) {
-      throw new IRError("LOOP_BODY", `loop_unsupported_wait_error: wait '${nameOf2(b)}' of type '${b.waitType}' cannot sit inside a loop body (time-based waits only).`);
+      throw new IRError("LOOP_BODY", `loop_unsupported_wait_error: wait '${nameOf3(b)}' of type '${b.waitType}' cannot sit inside a loop body (time-based waits only).`);
     }
   });
   if ((loop.loopOver ?? "list") !== "range" && JSON.stringify(body2).includes("{{loopCounter}}")) {
-    throw new IRError("LOOP_BODY", `{{loopCounter}} is only set in a range loop; loop '${nameOf2(loop)}' is a list loop and has no loopCounter.`);
+    throw new IRError("LOOP_BODY", `{{loopCounter}} is only set in a range loop; loop '${nameOf3(loop)}' is a list loop and has no loopCounter.`);
   }
 }
 function checkLoops(graph, ctx = {}) {
   walkNodes(graph ?? [], (n) => {
     if (!isLoop(n)) return;
     const over = n.loopOver ?? "list";
-    if (over !== "list" && over !== "range") throw new IRError("LOOP_BODY", `loop '${nameOf2(n)}' loopOver '${over}' is not 'list' or 'range'.`);
+    if (over !== "list" && over !== "range") throw new IRError("LOOP_BODY", `loop '${nameOf3(n)}' loopOver '${over}' is not 'list' or 'range'.`);
     if (over === "list") checkItems(n, ctx);
     else checkRange(n);
     checkBody(n);
@@ -226393,8 +226570,8 @@ function resolveOppUpdateField(u, ref, ctx) {
     checkOppFieldShape(f, { ref, warn: ctx?.warn });
     return f;
   }
-  const bare2 = ff.startsWith(OPP_CUSTOM_FIELD_PREFIX) ? ff.slice(OPP_CUSTOM_FIELD_PREFIX.length) : ff;
-  const cf = ctx?.customFields?.find((c) => c.id === bare2 || c.fieldKey === bare2);
+  const bare3 = ff.startsWith(OPP_CUSTOM_FIELD_PREFIX) ? ff.slice(OPP_CUSTOM_FIELD_PREFIX.length) : ff;
+  const cf = ctx?.customFields?.find((c) => c.id === bare3 || c.fieldKey === bare3);
   if (cf) {
     const dataType = u.dataType ?? cf.dataType;
     const shape = CUSTOM_ROW_SHAPE[cf.dataType];
@@ -236782,8 +236959,8 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var isBranch = (t) => t?.type === "transition" || /^branch-/.test(t?.nodeType ?? "");
 var ids = (t) => [].concat(t?.next ?? []).filter((id) => typeof id === "string" && id);
-var nameOf3 = (t) => `'${t?.name ?? t?.id}'`;
-var list3 = (steps) => steps.map(nameOf3).join(", ");
+var nameOf4 = (t) => `'${t?.name ?? t?.id}'`;
+var list3 = (steps) => steps.map(nameOf4).join(", ");
 function links(templates) {
   const T = (templates ?? []).filter((t) => t && typeof t === "object");
   const byId = new Map(T.map((t) => [t.id, t]));
@@ -236836,14 +237013,14 @@ function removedSteps(before, after) {
   return steps.length ? { count: steps.length, steps } : null;
 }
 var DELETES = { deleteStep: "stepId", deleteContainer: "containerId", dissolveContainer: "containerId", deleteBranch: "containerId" };
-var LOOK = (loop) => `HighLevel stored no end for the loop ${nameOf3(loop)}, so the workflow does not say which steps stand in the loop and which come after it. HighLevel can show a step of the loop after the loop. Open the workflow in HighLevel. Move such a step back into its place in the loop first (ask the user where it belongs), and then save: that stores which steps stand in the loop. Then read the workflow again and repeat the edit.`;
+var LOOK = (loop) => `HighLevel stored no end for the loop ${nameOf4(loop)}, so the workflow does not say which steps stand in the loop and which come after it. HighLevel can show a step of the loop after the loop. Open the workflow in HighLevel. Move such a step back into its place in the loop first (ask the user where it belongs), and then save: that stores which steps stand in the loop. Then read the workflow again and repeat the edit.`;
 var FAULT = "The links of these steps do not agree with the place they stand in, or this is a fault of the tool. Show the names to the user and report it with the workflow id. Do not delete these steps to get past this message.";
 function keepsTheRest(op, before, after) {
   const L = links(before);
   const left = new Map(after.map((t) => [t.id, t]));
   const gone = L.T.filter((t) => !left.has(t.id));
   const target = op[DELETES[op.op]] ?? null;
-  const label3 = `${op.op}${target ? ` on ${nameOf3(L.byId.get(target) ?? { id: target })}` : ""}`;
+  const label3 = `${op.op}${target ? ` on ${nameOf4(L.byId.get(target) ?? { id: target })}` : ""}`;
   const open = L.loops.filter((l) => !L.hasEnd(l));
   const mayEnd = (id) => {
     const by = L.byId.get(L.namedBy.get(id));
@@ -236886,7 +237063,7 @@ function keepsTheRest(op, before, after) {
     const end = L.byId.get(todo[0]);
     if (!end || op.op === "dissolveContainer" && L.inside(end.id, target)) continue;
     const branch = L.placeOf(end);
-    if (branch !== (loop.parent ?? null) && isBranch(L.byId.get(branch))) throw new IRError("EDIT_LEAVES_BEHIND", `EDIT_LEAVES_BEHIND: ${label3} would take ${nameOf3(end)} out of the branch ${nameOf3(L.byId.get(branch))}, so that it runs for every contact. Nothing was written. ${LOOK(loop)}`);
+    if (branch !== (loop.parent ?? null) && isBranch(L.byId.get(branch))) throw new IRError("EDIT_LEAVES_BEHIND", `EDIT_LEAVES_BEHIND: ${label3} would take ${nameOf4(end)} out of the branch ${nameOf4(L.byId.get(branch))}, so that it runs for every contact. Nothing was written. ${LOOK(loop)}`);
   }
   const cut = cutOffSteps(before, after);
   if (cut.length) {
@@ -237272,11 +237449,11 @@ function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workflowStat
   });
 }
 function compileSubgraph(node, ctx) {
-  let bare2 = 0;
+  let bare3 = 0;
   const given = /* @__PURE__ */ new Map([["_edit_step", node.name ?? node.type ?? node.kind ?? "the new step"]]);
   const [whole] = mapNodes([node], (n) => {
     if (n === node || n.ref != null || !Number.isInteger(n.stepIndex)) return n;
-    const ref = `_edit_step_${bare2 += 1}`;
+    const ref = `_edit_step_${bare3 += 1}`;
     given.set(ref, n.name ?? n.type ?? ref);
     return { ...n, ref };
   });
@@ -243299,7 +243476,7 @@ var pathKey = (path) => {
   const [route2, query = ""] = String(path).split("?");
   return `${route2}?${[...new URLSearchParams(query)].map((p2) => p2.join("=")).sort().join("&")}`;
 };
-function created({ on, kind, list: list5, again, rows: rows2, ownParent = false, name = (b) => b.name, nameOf: nameOf4 = (r) => r?.name, idOf: id = idOf6, match, inPlace = () => true, json: json2 = (row) => row }) {
+function created({ on, kind, list: list5, again, rows: rows2, ownParent = false, name = (b) => b.name, nameOf: nameOf5 = (r) => r?.name, idOf: id = idOf6, match, inPlace = () => true, json: json2 = (row) => row }) {
   return { on: route(on), makes: true, prepare: async (ctx) => {
     const earlier = again && ctx.seen(again).at(-1);
     const readList = list5 ? (from = ctx) => list5(from) : earlier && (async () => rows2(await ctx.get(earlier.path, earlier.options)));
@@ -243307,7 +243484,7 @@ function created({ on, kind, list: list5, again, rows: rows2, ownParent = false,
     const old = ownParent ? [] : earlier && !earlier.stale ? rows2(earlier.json) : await readList(sparing(ctx)).catch(() => null);
     const known = old && /* @__PURE__ */ new Set([...old.map(id), ...ownParent ? ctx.made : []]);
     const wanted = match ? null : clean(name(ctx.body, ctx));
-    const hits = (fresh2) => fresh2.filter((r) => match ? match(r, ctx.body) : clean(nameOf4(r)) === wanted && inPlace(r, ctx.body));
+    const hits = (fresh2) => fresh2.filter((r) => match ? match(r, ctx.body) : clean(nameOf5(r)) === wanted && inPlace(r, ctx.body));
     let fresh = [];
     let tooLong2 = false;
     return {
@@ -243327,7 +243504,7 @@ function created({ on, kind, list: list5, again, rows: rows2, ownParent = false,
       saved: () => Boolean(known) && hits(fresh).length === 1,
       stop: ({ error: error51 }) => tooLong2 || !known && !error51,
       // without the state before, more reads prove nothing more
-      seen: () => tooLong2 ? wanted ? `Look for "${wanted}" in it.` : "" : hits(fresh).length ? `${known ? "New and" : "Listed"} as sent: ${hits(fresh).map(id).join(", ")}.` : known && fresh.length ? `New, but not as sent: ${fresh.slice(0, 5).map((r) => `${nameOf4(r) ? `"${nameOf4(r)}" ` : ""}${id(r)}`).join(", ")}.` : "",
+      seen: () => tooLong2 ? wanted ? `Look for "${wanted}" in it.` : "" : hits(fresh).length ? `${known ? "New and" : "Listed"} as sent: ${hits(fresh).map(id).join(", ")}.` : known && fresh.length ? `New, but not as sent: ${fresh.slice(0, 5).map((r) => `${nameOf5(r) ? `"${nameOf5(r)}" ` : ""}${id(r)}`).join(", ")}.` : "",
       json: () => json2(hits(fresh)[0])
     };
   } };
@@ -243608,7 +243785,7 @@ var folders = async (ctx) => {
   if (!rows2) throw new Error(error51);
   return rows2;
 };
-var workflowsNamed = (nameOf4) => oneList(["rows"], (ctx) => `/workflow/${e(ctx.args.locationId)}/list?${new URLSearchParams({
+var workflowsNamed = (nameOf5) => oneList(["rows"], (ctx) => `/workflow/${e(ctx.args.locationId)}/list?${new URLSearchParams({
   type: "workflow",
   limit: "100",
   offset: "0",
@@ -243616,7 +243793,7 @@ var workflowsNamed = (nameOf4) => oneList(["rows"], (ctx) => `/workflow/${e(ctx.
   sortOrder: "asc",
   includeCustomObjects: "true",
   includeObjectiveBuilder: "true",
-  search: nameOf4(ctx.body)
+  search: nameOf5(ctx.body)
 })}`);
 var withId = (row) => ({ ...row, id: row.id ?? row._id });
 var parentOf2 = (x) => x?.parentId || null;
@@ -244763,19 +244940,19 @@ function turnSpend({ snapBefore, snapAfter, policyBefore, policyAfter }) {
   if (sb !== null && sa !== null) return { usd: round(sa - sb), meter: "snapshots", billingMode };
   return { usd: null, meter: null, billingMode };
 }
-var bare = (h) => String(h ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
+var bare2 = (h) => String(h ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
 function classifySite(needle, studioProjects = [], funnels = []) {
-  const n = bare(needle);
+  const n = bare2(needle);
   for (const p2 of studioProjects) {
-    const domains = [].concat(p2.custom_domains ?? [], p2.primary_custom_domain ?? []).filter(Boolean).map(bare);
+    const domains = [].concat(p2.custom_domains ?? [], p2.primary_custom_domain ?? []).filter(Boolean).map(bare2);
     if (domains.includes(n)) return { surface: "ai-studio", id: p2.id, name: p2.name, matchedOn: "custom_domain" };
   }
   for (const p2 of studioProjects) {
-    if (bare(p2.slug) === n) return { surface: "ai-studio", id: p2.id, name: p2.name, matchedOn: "slug" };
-    if (bare(p2.name) === n) return { surface: "ai-studio", id: p2.id, name: p2.name, matchedOn: "name" };
+    if (bare2(p2.slug) === n) return { surface: "ai-studio", id: p2.id, name: p2.name, matchedOn: "slug" };
+    if (bare2(p2.name) === n) return { surface: "ai-studio", id: p2.id, name: p2.name, matchedOn: "name" };
   }
   for (const f of funnels) {
-    if (bare(f.name) === n || bare(f.url) === n) return { surface: "funnel", id: f._id ?? f.id, name: f.name, matchedOn: "name" };
+    if (bare2(f.name) === n || bare2(f.url) === n) return { surface: "funnel", id: f._id ?? f.id, name: f.name, matchedOn: "name" };
   }
   return { surface: "not-found", id: null, name: null, matchedOn: null };
 }
@@ -245807,7 +245984,7 @@ async function workflowValidationGate({
     if (allow && v.blockedLayers.length) warnings.push(`VALIDATION BYPASSED (allowValidationFailure): ${v.summary}`);
     return { report };
   }
-  const refusal = v.blockingLayer === "workflow_rules" ? fail(
+  const refusal2 = v.blockingLayer === "workflow_rules" ? fail(
     CODES.ENGINE_ABORT,
     `WORKFLOW_RULE: GHL's builder would REFUSE this workflow (WorkflowValidator):
 ${v.summary}`,
@@ -245818,7 +245995,7 @@ ${v.summary}`,
 ${v.summary}`,
     "Fix what it names. ENGINE findings are defects GHL itself lets through and the builder then shows wrong; CANVAS findings are the builder's own stored error flag; GHL findings are its validator refusing. Pass allowValidationFailure:true only if you are certain."
   );
-  return { report, refusal: withFailureData2(refusal, { validation: report }) };
+  return { report, refusal: withFailureData2(refusal2, { validation: report }) };
 }
 function fieldCapGate({ templates, scope, allowOverCap, warnings }) {
   const findings = checkFieldCaps(templates, { scope });
@@ -246009,12 +246186,12 @@ async function parkedContactWarnings({ gw, args, fresh, diff, beforeTemplates, a
     return none;
   }
   const byStep = new Map(rows2.map((r) => [r?.currentStepId ?? r?.stepId, Number(r?.total ?? r?.count ?? 0)]));
-  const nameOf4 = (id) => beforeTemplates.find((t) => t.id === id)?.name ?? id;
-  const parkedOnDeletedSteps = deleted.map((id) => ({ stepId: id, name: nameOf4(id), parked: byStep.get(id) ?? 0 })).filter((r) => r.parked > 0);
+  const nameOf5 = (id) => beforeTemplates.find((t) => t.id === id)?.name ?? id;
+  const parkedOnDeletedSteps = deleted.map((id) => ({ stepId: id, name: nameOf5(id), parked: byStep.get(id) ?? 0 })).filter((r) => r.parked > 0);
   for (const r of parkedOnDeletedSteps) {
     warnings.push(`DELETE_EJECTS_PARKED_CONTACTS: ${r.parked} contact(s) are parked on '${r.name}' (${r.stepId}); deleting it ends their run (step_was_deleted_by_user) and an autonomous trigger will not re-fire for them in that session. Move them first (fast_forward_contacts / get_contacts_at_step), or accept the ejection.`);
   }
-  const parkedOnTouchedSteps = [...touched].map(([id, why]) => ({ stepId: id, name: nameOf4(id), parked: byStep.get(id) ?? 0, why })).filter((r) => r.parked > 0);
+  const parkedOnTouchedSteps = [...touched].map(([id, why]) => ({ stepId: id, name: nameOf5(id), parked: byStep.get(id) ?? 0, why })).filter((r) => r.parked > 0);
   for (const r of parkedOnTouchedSteps) {
     warnings.push(`EDIT_TOUCHES_PARKED_CONTACTS: ${r.parked} contact(s) are parked on '${r.name}' (${r.stepId}), and this write ${r.why === "modified" ? "changes that step" : "inserts a step right after it"}. They continue on the edited workflow from where they are. Read get_contacts_at_step to see who, before confirming.`);
   }
@@ -246509,8 +246686,8 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
       builtPopups.set(i, built);
     });
     ops = (args.edits ?? []).map((e2, i) => {
-      const refusal = appendKeyRefusal(e2, i);
-      if (refusal) throw new Error(refusal);
+      const refusal2 = appendKeyRefusal(e2, i);
+      if (refusal2) throw new Error(refusal2);
       if (e2.op === "append-popup") return { op: "append-popup", popup: builtPopups.get(i) };
       if (e2.op === "set" && e2.styles) e2 = { ...e2, styles: normalizeStyles(e2.styles, `edits[${i}].styles`) };
       if (e2.op === "set" && (e2.font !== void 0 || e2.styles?.fontFamily)) {
@@ -247455,8 +247632,8 @@ var TOOLS2 = [
       { method: "GET", path: "/ai-employees/employees/{agentId}" }
     ],
     handler: async (args, deps) => guard(async () => {
-      const { plan: plan2, refusal } = aiPlanOrRefusal("convai", args);
-      if (refusal) return refusal;
+      const { plan: plan2, refusal: refusal2 } = aiPlanOrRefusal("convai", args);
+      if (refusal2) return refusal2;
       const preview2 = aiPlanPreview(plan2);
       if (args.confirm !== true) return withFailureData2(fail(
         CODES.CONFIRM_REQUIRED,
@@ -247594,8 +247771,8 @@ var TOOLS2 = [
       { method: "GET", path: "/voice-ai/agents/{agentId}" }
     ],
     handler: async (args, deps) => guard(async () => {
-      const { plan: plan2, refusal } = aiPlanOrRefusal("voiceai", args);
-      if (refusal) return refusal;
+      const { plan: plan2, refusal: refusal2 } = aiPlanOrRefusal("voiceai", args);
+      if (refusal2) return refusal2;
       const preview2 = { ...aiPlanPreview(plan2), defaults: voiceDefaultsNote(args.spec) };
       if (args.confirm !== true) return withFailureData2(fail(
         CODES.CONFIRM_REQUIRED,
@@ -247785,8 +247962,8 @@ var TOOLS2 = [
       { method: "GET", path: "/agent-studio/super-agent/agents" }
     ],
     handler: async (args, deps) => guard(async () => {
-      const { plan: plan2, refusal } = aiPlanOrRefusal("studio", args);
-      if (refusal) return refusal;
+      const { plan: plan2, refusal: refusal2 } = aiPlanOrRefusal("studio", args);
+      if (refusal2) return refusal2;
       const preview2 = { ...aiPlanPreview(plan2), defaults: studioDefaultsNote(args.spec) };
       if (args.confirm !== true) return withFailureData2(fail(
         CODES.CONFIRM_REQUIRED,
@@ -249355,7 +249532,7 @@ var TOOLS2 = [
       let splits = null;
       if (args.includeSplits !== false) {
         splits = [];
-        const nameOf4 = new Map(templates.filter(Boolean).map((t) => [t.id, t.name ?? null]));
+        const nameOf5 = new Map(templates.filter(Boolean).map((t) => [t.id, t.name ?? null]));
         for (const t of templates) {
           if (t?.type !== "workflow_split") continue;
           const pathIds = Array.isArray(t.next) ? t.next.filter((id) => typeof id === "string" && id) : [];
@@ -249373,7 +249550,7 @@ var TOOLS2 = [
             stepId: t.id,
             name: t.name ?? null,
             totalContactsEntered: Number(r.json?.totalContactsEntered ?? 0),
-            paths: pathIds.map((id) => ({ pathId: id, name: nameOf4.get(id) ?? null, entered: Number(r.json?.[id] ?? 0) }))
+            paths: pathIds.map((id) => ({ pathId: id, name: nameOf5.get(id) ?? null, entered: Number(r.json?.[id] ?? 0) }))
           });
         }
       }
@@ -250848,6 +251025,8 @@ var TOOLS2 = [
     handler: async (args, deps) => guard(async () => {
       const redactedSpec = refuseRedactedWrite(args.spec);
       if (redactedSpec) return fail(CODES.VALIDATION_FAILED, redactedSpec.message, redactedSpec.hint);
+      const marked = refuseMark({ spec: args.spec });
+      if (marked) return marked;
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       if (args.dryRun === true) return dryRunBuild(args, gw);
       const report = await orchestrate(args.spec, gw, {
@@ -251023,8 +251202,12 @@ var TOOLS2 = [
           if (args.ops !== void 0) return fail(CODES.VALIDATION_FAILED, "pass either ops (inline) or opsPath (a file) \u2014 not both.", "Drop one of them.");
           const read = readOpsFile(args.opsPath);
           if (read.failure) return read.failure;
+          const foreign = refuseForeignTargets(read.ops, deps.state?.allowedLocations);
+          if (foreign) return foreign;
           args = { ...args, ops: read.ops };
         }
+        const marked = refuseMark({ ...args, ops: Array.isArray(args.ops) ? args.ops.map((o) => o?.op === "modifyStep" ? null : o) : args.ops });
+        if (marked) return marked;
         try {
           if (Array.isArray(args.ops)) args = { ...args, ops: expandInsertSteps(args.ops) };
         } catch (e2) {
@@ -251242,13 +251425,15 @@ var TOOLS2 = [
         });
         const redactedRefusal = refuseRedactedWrite(commitBody?.workflowData?.templates ?? templates);
         if (redactedRefusal) return fail(CODES.VALIDATION_FAILED, redactedRefusal.message, redactedRefusal.hint);
+        const newMark = refuseNewMark(commitBody?.workflowData?.templates ?? templates, fresh?.workflowData?.templates);
+        if (newMark) return newMark;
         checkGraphContextRules(templates, { warn: ctx.warn });
         const schemaViolations = await editSchemaViolations(gw, locationPath, templates, existingTriggers, args.ops, marketplaceRaw.assets, fresh);
         for (const v of schemaViolations) warnings.push(`SCHEMA: '${v.step ?? v.stepId}' (${v.type}): ${(v.messages ?? []).join("; ")}`);
         const wouldRefuse = [];
-        const refuseOrRecord = (refusal, gate) => {
-          if (args.confirm === true) return refusal;
-          wouldRefuse.push({ gate, code: refusal.code, detail: refusal.detail, remediation: refusal.remediation });
+        const refuseOrRecord = (refusal2, gate) => {
+          if (args.confirm === true) return refusal2;
+          wouldRefuse.push({ gate, code: refusal2.code, detail: refusal2.detail, remediation: refusal2.remediation });
           return null;
         };
         const caps = fieldCapGate({ templates, scope: editTouchedIds, allowOverCap: args.allowOverCap, warnings });
@@ -251834,6 +252019,8 @@ var TOOLS2 = [
         if (args.specPath !== void 0) {
           const read = readSpecFile(args.specPath);
           if (read.failure) return read.failure;
+          const foreign = refuseForeignTargets(read.spec, deps.state?.allowedLocations);
+          if (foreign) return foreign;
           spec = read.spec;
         }
         if (!spec?.stored || typeof spec.stored !== "object") {
@@ -251877,6 +252064,8 @@ var TOOLS2 = [
         }
         const read = readTemplatesFile(args.templatesPath);
         if (read.failure) return read.failure;
+        const foreign = refuseForeignTargets(read.templates, deps.state?.allowedLocations);
+        if (foreign) return foreign;
         args = { ...args, templates: read.templates };
       }
       if (!Array.isArray(args.templates) || !args.templates.length) {
@@ -251912,6 +252101,8 @@ var TOOLS2 = [
           "Confirm the workflow id and retry; nothing was written."
         );
       }
+      const marked = refuseNewMark(args.templates, beforeTemplates);
+      if (marked) return marked;
       if (specTriggers) {
         const storedById = new Map(beforeTemplates.map((t) => [t.id, t]));
         args = { ...args, templates: args.templates.map((t) => alignKeyOrder(t, storedById.get(t.id))) };
@@ -254357,11 +254548,13 @@ var TOOLS2 = [
           'Send the WRITE shape: root `workflowId` (camelCase) plus `actions:[{workflow_id, type:"add_to_workflow"}]`, `location_id`, `company_age`, `status` matching the workflow \u2014 or use edit_workflow addTrigger, which builds that envelope. To edit an EXISTING trigger use PUT /workflow/{loc}/trigger/{id}, which does take the stored shape.'
         );
       }
-      const refusal = refuseRawRequest({ method, path: args.path, body: body2 });
-      if (refusal) return fail(CODES.VALIDATION_FAILED, refusal.message, refusal.hint);
+      const refusal2 = refuseRawRequest({ method, path: args.path, body: body2 });
+      if (refusal2) return fail(CODES.VALIDATION_FAILED, refusal2.message, refusal2.hint);
       if (method !== "GET") {
         const redactedRefusal = refuseRedactedWrite(body2);
         if (redactedRefusal) return fail(CODES.VALIDATION_FAILED, redactedRefusal.message, redactedRefusal.hint);
+        const marked = refuseMark({ body: body2 });
+        if (marked) return marked;
       }
       const emptyRefusal = refuseEmptyWriteBody({ method, body: body2, allowEmptyBody: args.allowEmptyBody === true });
       if (emptyRefusal) return fail(CODES.EMPTY_WRITE_BODY, emptyRefusal.message, emptyRefusal.hint);
@@ -255620,6 +255813,8 @@ var TOOLS2 = [
         );
       }
       const flatMirror = Object.fromEntries(["fields", "formAction", "style"].filter((k) => form.formData?.[k] !== void 0 && after[k] !== void 0).map((k) => [k, after[k]]));
+      const marked = refuseMark(Object.fromEntries([...patch, ...grouped?.address ? ["address"] : []].map((k) => [k, after[k]])));
+      if (marked) return marked;
       const saved = await gw.call("POST", `/forms/${id}`, {
         name,
         formData: { ...form.formData ?? {}, ...flatMirror, form: after }
@@ -259592,7 +259787,7 @@ var TOOLS2 = [
   ...makeMarketplaceTools({ describe: describe3, schema, guard }),
   ...makePaymentsTools({ describe: describe3, schema, guard }),
   ...makeConversationTools({ describe: describe3, schema, guard })
-].map((tool) => honestWriteTool(tool, WRITE_RULES, { isRead: isCataloguedRead }));
+].map((tool) => honestWriteTool(neverStoreTheMark(tool), WRITE_RULES, { isRead: isCataloguedRead }));
 function registerTools(server2, deps, tools = TOOLS2) {
   for (const t of tools) {
     server2.registerTool(
