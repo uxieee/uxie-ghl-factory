@@ -76,8 +76,7 @@ Short names here start with `emails-v3__`.
    list with a wrong filter showed everybody on the contacts screen (seen: 175 of 175); what a campaign does with it is not known.
 5. **Ask** (section 6). `test-email-campaign` sends a real email, so ask for that address too.
 6. **After the yes,** `schedule-campaign` with an `Idempotency-Key`. Only `batch` sends slowly; every other type sends to all at once.
-   The size and
-   the hours below are examples: agree on them. Without `windowStart` and `windowEnd` a batch may go out at night.
+   The size and the hours below are examples: agree on them. Without `windowStart` and `windowEnd` a batch may go out at night.
 
 ```json
 {"scheduleType":"batch","timeZone":"America/New_York","userId":"<user id>",
@@ -118,7 +117,7 @@ The server's own question can show ids only. Ask yours in words, with every blan
 - **Consent:** only people who agreed to marketing email; which law applies is the owner's question.
 - HighLevel leaves out do-not-disturb, unsubscribed and invalid addresses when it sends. It does not know your own opt-out tag, refunds, people who
   just bought, or a visit next week. Ask for each, and count each. A campaign can leave out a tag, not a list.
-- **Leave `freezeList` on** (it is on by default): the list stays as it was when you schedule. Off, people who match later are added, and more get
+- **Leave `freezeList` on** (it is on by default): the list stays as it was when you schedule. Off, people who match later are added, and more can get
   it than the user said yes to. With more than a day in between, somebody who books on Monday still gets "we miss you" on Friday. To
   drop them, schedule later and count again.
 

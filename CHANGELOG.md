@@ -30,9 +30,10 @@ commit bodies carry the detail.
   An id is accepted wherever a name is. An unknown word in a list of ids of a trigger filter is refused too; it was stored.
 - **The bot of a chat flow can be given by its name** (`convTriggerBotId`). Before, the answer said that the account has no such bot. A chat bot and a phone
   agent with the same name are told apart by the step that names them.
-- **`create_smart_list` refuses a list that would show everybody** (bl-1598): when the filter matches the whole account, and when nobody could count it. Both were
-  only a remark before, and the list was written. `allowEverybody: true` is for a list that is meant for everybody. A filter that matches nobody is said first. Several
-  groups joined with OR were counted as if they were joined with AND; the number is now that of the list.
+- **`create_smart_list` refuses a list that would show everybody** (bl-1598): when the filter matches the whole account, and when it could not be counted. Both were
+  only a remark before, and the list was written. In a small or new account "everybody" can be right: `allowEverybody: true` writes such a list, but never one that
+  could not be counted. A filter that matches nobody is said first. Several groups joined with OR were counted as if they were joined with AND; the number is now that
+  of the list (not yet seen live with several groups).
 - **`check_smart_lists` finds a list without any condition** (bl-1598). HighLevel writes "no filter" as one empty group, and such a list was called right. The advice now
   fits the cause: a list without a condition needs one, a list with the wrong nesting needs the right one.
 - **A publish keeps the schema (JSON-LD) of the page** (bl-1107, bl-1525). `build_funnel_page` sends the schema of the page along with each save,

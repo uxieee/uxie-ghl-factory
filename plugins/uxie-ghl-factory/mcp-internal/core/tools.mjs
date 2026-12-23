@@ -13523,9 +13523,9 @@ export const TOOLS = [
       + 'contacts screen, which renders the entire account. Because no read-back can catch that, this '
       + 'refuses to write a filter naming a field the account does not offer, checks the built envelope '
       + 'with the same classifier check_smart_lists audits with, and counts first: how many contacts the '
-      + 'filter matches, and how many the account holds. It refuses a filter that matches everybody, and '
-      + 'one that could not be counted; allowEverybody:true is for a list that the user wants of '
-      + 'everybody. A filter that matches nobody is said first. Removal is UI-only: DELETE 404s on this rail and PUT {deleted:true} is refused.',
+      + 'filter matches, and how many the account holds. It refuses a filter that matches everybody. '
+      + 'In a small or new account this can be right: ask the user, then allowEverybody:true. A filter that '
+      + 'could not be counted is always refused. One that matches nobody is said first. Removal is UI-only: DELETE 404s on this rail and PUT {deleted:true} is refused.',
     inputSchema: schema({
       locationId: z.string(),
       listName: z.string(),
@@ -13536,7 +13536,7 @@ export const TOOLS = [
       })).optional(),
       outerMatch: z.enum(['AND', 'OR']).default('OR'),
       columns: z.array(z.string()).optional(),
-      allowEverybody: z.boolean().default(false).describe('write a list that matches the whole account, or whose filter could not be counted. Only when the user says that everybody is meant'),
+      allowEverybody: z.boolean().default(false).describe('write a list that matches the whole account. Only when the user says that everybody is meant. It does not help when the filter could not be counted'),
       confirm: z.boolean().default(false),
     }),
     capabilities: [
@@ -13643,7 +13643,7 @@ export const TOOLS = [
       }
 
       // THE COUNT, before the write. A filter that matches the account total does not filter, and this is the one sign of
-      // this whole failure class that can be seen without a browser. So everybody, or no number, is refused (bl-1598).
+      // this whole failure class that can be seen without a browser. So everybody is refused until the caller says that it is meant, and no number is always refused (bl-1598).
       // pageLimit:0 returns the count alone. One group goes out as the search takes it, a single group with its conditions, which
       // is deliberately NOT the form that is stored. Several go inside their outer group: side by side the search joins them with AND.
       const countMatching = async (filters) => {
@@ -13657,19 +13657,21 @@ export const TOOLS = [
       const problem = everybody ? `this filter matches everybody: ${matched} of ${accountTotal} contacts`
         : blind ? `${matched === null ? 'the contacts that this filter matches' : 'the contacts of the account'} could not be counted, so nobody knows if this list would show everybody` : null;
       const differential = { matched, accountTotal, ...(problem ? { warning: problem } : {}) };
-      if (problem && args.allowEverybody !== true) {
-        const failure = ofFilter.failure ?? ofAccount.failure, expired = failure?.code === CODES.TOKEN_EXPIRED;
-        const next = everybody ? 'A list with this filter looks like a list without one. Check the condition with the user.'
-          : expired ? failure.remediation
-            : [400, 422].includes(ofFilter.failure?.status) ? 'HighLevel refuses the condition itself: correct it by the text above.'
-              : 'Send the same call again in a minute.';
+      // allowEverybody answers "is everybody meant?". It does not answer a refused condition or an old login, so a list that nobody could count is never written.
+      if (blind || (everybody && args.allowEverybody !== true)) {
+        const failure = ofFilter.failure ?? ofAccount.failure;
+        const next = everybody ? 'A list with this filter looks like a list without one, so check the condition. In a small or new account this can be right: ask the user, then allowEverybody:true.'
+          : failure?.code === CODES.TOKEN_EXPIRED ? failure.remediation
+            : failure?.code === CODES.ACCESS_DENIED ? 'This login may not search the contacts of this account, and asking again does not help. Sign in as a user who may, or make the list in HighLevel (Contacts, Smart Lists).'
+              : [400, 422].includes(ofFilter.failure?.status) ? 'Correct the condition: HighLevel refuses it, and the text above says why.'
+                : 'Send the same call again in a minute.';
         return withFailureData(
-          fail(expired ? CODES.TOKEN_EXPIRED : CODES.VALIDATION_FAILED, failure ? `${problem} (${failure.detail})` : problem,
-            `Nothing was written. ${next} Only when the user says that everybody is meant: allowEverybody:true.`),
+          fail([CODES.TOKEN_EXPIRED, CODES.ACCESS_DENIED].includes(failure?.code) ? failure.code : CODES.VALIDATION_FAILED, failure ? `${problem} (${failure.detail})` : problem, `Nothing was written. ${next}`),
           { differential },
         );
       }
-      const nobody = matched === 0 ? { matchesNobody: `This filter matches nobody now: 0 of ${accountTotal ?? 'an unknown number of'} contacts. That is right only for a list that fills up later.` } : {};
+      const nobodyYet = matched === 0 ? `This filter matches nobody now: 0 of ${accountTotal} contacts.` : '';
+      const nobody = nobodyYet ? { matchesNobody: `${nobodyYet} That is right only for a list that fills up later.` } : {};
 
       const body = { locationId: args.locationId, listName: args.listName, filterSpecs, columns };
       const preview = {
@@ -13684,7 +13686,7 @@ export const TOOLS = [
       };
       if (args.confirm !== true) {
         return withFailureData(
-          fail(CODES.CONFIRM_REQUIRED, `${matched === 0 ? `This filter matches nobody now: 0 of ${accountTotal ?? 'an unknown number of'} contacts. ` : ''}Smart list create preview is ready; no write was sent.`,
+          fail(CODES.CONFIRM_REQUIRED, `${nobodyYet ? `${nobodyYet} ` : ''}Smart list create preview is ready; no write was sent.`,
             'Repeat with confirm:true to create it.'),
           { preview },
         );

@@ -263039,7 +263039,7 @@ var TOOLS2 = [
   },
   {
     name: "create_smart_list",
-    description: `${describe3("create_smart_list", "Create a smart list whose filter the contacts screen will actually apply \u2014 risk: write")}. Preview by default; confirm:true writes. You pass FLAT conditions and this builds the envelope: \`filterSpecs.filters\` has to be nested TWO levels (an outer group whose children are groups) and the one-level shape any reasonable caller writes \u2014 the same one POST /contacts/search/2 takes \u2014 is accepted with a 201, reads back byte-identical, and is then DISCARDED by the contacts screen, which renders the entire account. Because no read-back can catch that, this refuses to write a filter naming a field the account does not offer, checks the built envelope with the same classifier check_smart_lists audits with, and counts first: how many contacts the filter matches, and how many the account holds. It refuses a filter that matches everybody, and one that could not be counted; allowEverybody:true is for a list that the user wants of everybody. A filter that matches nobody is said first. Removal is UI-only: DELETE 404s on this rail and PUT {deleted:true} is refused.`,
+    description: `${describe3("create_smart_list", "Create a smart list whose filter the contacts screen will actually apply \u2014 risk: write")}. Preview by default; confirm:true writes. You pass FLAT conditions and this builds the envelope: \`filterSpecs.filters\` has to be nested TWO levels (an outer group whose children are groups) and the one-level shape any reasonable caller writes \u2014 the same one POST /contacts/search/2 takes \u2014 is accepted with a 201, reads back byte-identical, and is then DISCARDED by the contacts screen, which renders the entire account. Because no read-back can catch that, this refuses to write a filter naming a field the account does not offer, checks the built envelope with the same classifier check_smart_lists audits with, and counts first: how many contacts the filter matches, and how many the account holds. It refuses a filter that matches everybody. In a small or new account this can be right: ask the user, then allowEverybody:true. A filter that could not be counted is always refused. One that matches nobody is said first. Removal is UI-only: DELETE 404s on this rail and PUT {deleted:true} is refused.`,
     inputSchema: schema({
       locationId: external_exports.string(),
       listName: external_exports.string(),
@@ -263050,7 +263050,7 @@ var TOOLS2 = [
       })).optional(),
       outerMatch: external_exports.enum(["AND", "OR"]).default("OR"),
       columns: external_exports.array(external_exports.string()).optional(),
-      allowEverybody: external_exports.boolean().default(false).describe("write a list that matches the whole account, or whose filter could not be counted. Only when the user says that everybody is meant"),
+      allowEverybody: external_exports.boolean().default(false).describe("write a list that matches the whole account. Only when the user says that everybody is meant. It does not help when the filter could not be counted"),
       confirm: external_exports.boolean().default(false)
     }),
     capabilities: [
@@ -263153,19 +263153,16 @@ var TOOLS2 = [
       const everybody = !blind && accountTotal > 0 && matched >= accountTotal;
       const problem = everybody ? `this filter matches everybody: ${matched} of ${accountTotal} contacts` : blind ? `${matched === null ? "the contacts that this filter matches" : "the contacts of the account"} could not be counted, so nobody knows if this list would show everybody` : null;
       const differential = { matched, accountTotal, ...problem ? { warning: problem } : {} };
-      if (problem && args.allowEverybody !== true) {
-        const failure2 = ofFilter.failure ?? ofAccount.failure, expired = failure2?.code === CODES.TOKEN_EXPIRED;
-        const next = everybody ? "A list with this filter looks like a list without one. Check the condition with the user." : expired ? failure2.remediation : [400, 422].includes(ofFilter.failure?.status) ? "HighLevel refuses the condition itself: correct it by the text above." : "Send the same call again in a minute.";
+      if (blind || everybody && args.allowEverybody !== true) {
+        const failure2 = ofFilter.failure ?? ofAccount.failure;
+        const next = everybody ? "A list with this filter looks like a list without one, so check the condition. In a small or new account this can be right: ask the user, then allowEverybody:true." : failure2?.code === CODES.TOKEN_EXPIRED ? failure2.remediation : failure2?.code === CODES.ACCESS_DENIED ? "This login may not search the contacts of this account, and asking again does not help. Sign in as a user who may, or make the list in HighLevel (Contacts, Smart Lists)." : [400, 422].includes(ofFilter.failure?.status) ? "Correct the condition: HighLevel refuses it, and the text above says why." : "Send the same call again in a minute.";
         return withFailureData2(
-          fail(
-            expired ? CODES.TOKEN_EXPIRED : CODES.VALIDATION_FAILED,
-            failure2 ? `${problem} (${failure2.detail})` : problem,
-            `Nothing was written. ${next} Only when the user says that everybody is meant: allowEverybody:true.`
-          ),
+          fail([CODES.TOKEN_EXPIRED, CODES.ACCESS_DENIED].includes(failure2?.code) ? failure2.code : CODES.VALIDATION_FAILED, failure2 ? `${problem} (${failure2.detail})` : problem, `Nothing was written. ${next}`),
           { differential }
         );
       }
-      const nobody = matched === 0 ? { matchesNobody: `This filter matches nobody now: 0 of ${accountTotal ?? "an unknown number of"} contacts. That is right only for a list that fills up later.` } : {};
+      const nobodyYet = matched === 0 ? `This filter matches nobody now: 0 of ${accountTotal} contacts.` : "";
+      const nobody = nobodyYet ? { matchesNobody: `${nobodyYet} That is right only for a list that fills up later.` } : {};
       const body3 = { locationId: args.locationId, listName: args.listName, filterSpecs, columns };
       const preview2 = {
         ...nobody,
@@ -263181,7 +263178,7 @@ var TOOLS2 = [
         return withFailureData2(
           fail(
             CODES.CONFIRM_REQUIRED,
-            `${matched === 0 ? `This filter matches nobody now: 0 of ${accountTotal ?? "an unknown number of"} contacts. ` : ""}Smart list create preview is ready; no write was sent.`,
+            `${nobodyYet ? `${nobodyYet} ` : ""}Smart list create preview is ready; no write was sent.`,
             "Repeat with confirm:true to create it."
           ),
           { preview: preview2 }
