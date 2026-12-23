@@ -148,6 +148,7 @@ import {
 } from './smart-lists.mjs';
 import { publishStateOf } from './page-publish-state.mjs';
 import { hiddenVariation, newPageNote } from './public-state.mjs';
+import { splitStartAnswer } from './split-start.mjs';
 import { pageAddress, pageAnswer } from './page-address.mjs';
 import { publicGuard } from './public-guard.mjs';
 import { planPipelineEdit, readBackWithBackoff, readBaseWithBackoff, RECENT_WRITE_MS, COLOR_RENDER_MODES, strayArrivals, cardsInRemovedStages } from './pipelines.mjs';
@@ -14971,7 +14972,7 @@ export const TOOLS = [
         const { res, funnel } = await readFunnel(gw, args.locationId, args.funnelId);
         if (!res.ok) return fromHttp(res.status, res.json);
         const need = (k) => (args[k] === undefined ? `op ${args.op} needs ${k}` : null);
-        let plan, requested = null;
+        let plan, requested = null, splitNote = null;
         switch (args.op) {
           case 'settings': {
             const s = args.settings ?? {};
@@ -15094,6 +15095,7 @@ export const TOOLS = [
               additionalRoutes = additionalRoutesOf({ step: splitStep, lookups: lr.rows, domainName });
               const hidden = hiddenVariation({ rows: lr.rows, account: args.locationId, funnelId: args.funnelId, pages: splitStep?.pages ?? [] });
               if (hidden) { plan = { refuse: hidden }; break; }
+              splitNote = splitStartAnswer({ step: splitStep, rows: lr.rows, hasDomain: Boolean(funnel.domainId), domainName, controlTraffic: args.controlTraffic ?? 50 });
             }
             plan = planSplit({ funnel, stepId: args.stepId, action: args.action, controlTraffic: args.controlTraffic, winnerPageId: args.winnerPageId, variationPath: args.variationPath, domainName, locationId: args.locationId, additionalRoutes, routeAdditional: args.routeAdditional });
             if (!plan.refuse && plan.exists) {
@@ -15575,7 +15577,7 @@ export const TOOLS = [
           }
           const result = await readBack({ ...splitStart.readBack, ...waits() });
           if (result.answer !== 'saved') return splitStart.failure(result);
-          return ok({ op: 'split-test', action: 'start', answer: 'saved', ...(landed ?? {}), step: stepView(splitStart.step, 0), note: `${EXACT_CASE_NOTE} ${CACHE_NOTE}` });
+          return ok({ op: 'split-test', action: 'start', answer: 'saved', ...(landed ?? {}), step: stepView(splitStart.step, 0), ...splitNote, note: `${splitNote.note} ${EXACT_CASE_NOTE} ${CACHE_NOTE}` });
         }
         if (args.op === 'split-test' && args.action === 'add-variation') {
           // Three writes: clone the control page, put the clone on the step, give it a path. Each is judged before the next is sent.

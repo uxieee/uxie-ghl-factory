@@ -739,38 +739,31 @@ request-side `cache-control: no-cache` is ignored — 26 samples nine seconds ap
 
 ---
 
-## 12. Split tests — configured by API, and inert
+## 12. Split tests — started is not the same as sending visitors
 
-```
-POST /funnels/funnel/clone-control-page/
-{ "locationId", "pageId": "<control pageId>", "stepName": "<step name>", "domainName": "<any non-empty string>" }
-→ 201 { pageId }        // copies the control's content, same stepId
+`edit_funnel op:"split-test"` does these calls: `add-variation {variationPath}`, then `publish-page` for the
+new page, then `start {controlTraffic}`. A visitor of page two gets a **`302` to the path of page two**; the
+router never serves another body under the first address.
 
-PUT /funnels/funnel/step/{funnelId}
-{ "stepId", "pages": ["<control>", "<variation>"], "split": true, "control_traffic": 50,
-  "split_started_at": "<ignored — the server stamps its own>", "split_ended_at": null,
-  "route_all_requests": false, "additional_routes": [] }
-→ 200
-```
+A test needs all six of these. Without one of them the step still reads `split: true`, and everybody
+gets page one:
 
-🔴 **Neither create route puts its page on the step** — `pages[]` is seeded by `create-step` and
-thereafter maintained only by this `PUT`. Clone a variation and stop, and you have made a page the
-funnel does not know about.
+1. a domain on the funnel (without it no page has a public address);
+2. page two, a copy of the control (`POST /funnels/funnel/clone-control-page/`);
+3. page two in `pages[]` of the step (the clone does not do this);
+4. an address of its own for page two (`POST /funnels/lookup/create`, `type: "page"`);
+5. the split fields in **snake_case** on the write: `control_traffic`, `split_started_at`,
+   `split_ended_at`, `route_all_requests`. The read answers in camelCase, and a camelCase write is accepted
+   and ignored;
+6. both pages published.
 
-🔴 **Write keys are snake_case; the read returns camelCase** — `control_traffic` → `controlTraffic`,
-`route_all_requests` → `routeAllRequests`, `split_started_at` → `splitStartedAt`.
-
-🔴 **And it routes nothing.** On a funnel with a real domain, `split: true`, `control_traffic: 0`,
-`route_all_requests: false` and **both pages published `live`**, 43 genuine origin decisions all
-served the control. The variation has **no routing row** (`GET /funnels/lookup/type/{variationPageId}`
-→ `404`, `path: null`), so there is nothing to link to or preview. Two explanations were tested and
-rejected: publishing (no change) and a client-side assignment (a real browser rendered the control,
-no redirect, no variant cookie, the variation's `pageId` absent from the document).
-
-Not proven impossible — something the builder UI does was not reproduced, and no split-arming
-endpoint exists in the funnels surface or the page-builder bundle to imitate. **Do not tell a user
-their A/B test is running** off these two calls: say it is configured and unverified, or set it up
-in the UI.
+🔴 **Even with all six, look before you say that it works.** Measured: 20 of 20 requests were sent on
+(sandbox, 2026-09-10); 0 of 92 on a live site where the builder showed the test as running
+(2026-12-17, cause unknown). So `start` answers `visitorsSeenOnPageTwo: false` with the check to make: ask
+for the exact address about ten times **without following redirects** and look for the `302`. A probe that
+follows redirects, or compares bodies, proves nothing. **Do not tell a user their A/B test is running**
+before you have seen one `302`. When none comes, set `controlTraffic: 100` and split the traffic another way
+(two ad links, or a script of your own in the page).
 
 ---
 
