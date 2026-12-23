@@ -114,7 +114,8 @@ What stays open: an object whose answers never name an account, opened by its id
 ours. The template ids and the like inside a raw body are not read. And while the list is not there
 (`otherAccounts.layer` is not `on`), an account inside a path that the catalogue does not know, or behind a
 `%2f`, is not seen. Such a write still requires `confirm: true`. `push_snapshot` does not ask the account that a
-snapshot was made from when the server is not bound to it: the answer says that its workflows are unknown.
+snapshot was made from when the server is not bound to it: a push with workflows is then refused, because a
+published one arrives live, and goes on with `allowPublishedWorkflows: true`.
 
 ## Install / registration
 
