@@ -22,6 +22,7 @@ import { enforceTemplates } from './enforce.mjs';
 import { checkStepRefs, resolveAuthoredStepRefs } from './graph-refs.mjs';
 import { applyUiDefaults } from './ui-defaults.mjs';
 import { enforceConditions } from './condition-check.mjs';
+import { enforceDueDates } from './due-date.mjs';
 import { refuseBadFilterRows } from './finder-filters.mjs';
 import { checkMergeTags } from './merge-tags.mjs';
 import { gotoLoops } from './goto-loops.mjs';
@@ -3750,6 +3751,8 @@ export function compile(ir, ctx) {
   // If/Else and Router conditions (condition-check.mjs) — GHL has NO validator for them; a wrong field, operator, step
   // number, custom-value key or list saves clean and matches wrongly at runtime
   enforceConditions(templates, ctx, frozenT);
+  // The due date of a task step: HighLevel saves any form and shows a wrong one as an empty field (due-date.mjs)
+  enforceDueDates(templates);
   // merge tags: unknown key in a CLOSED namespace / unbalanced braces → advisory (merge-tags.mjs)
   checkMergeTags(templates, ctx?.catalog, ctx);
   // step-output references ({{custom_webhook.N.*}}, {{chatgpt.N.*}}, …): does the producer exist,

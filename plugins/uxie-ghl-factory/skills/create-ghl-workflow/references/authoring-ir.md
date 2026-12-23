@@ -357,6 +357,7 @@ wrong stage. Every guard below exists because that happened on a live account (2
 | `IFELSE_VOCAB` | A field or an operator that the picker does not have (in a Router: a warning) | A condition that never matches |
 | `FIND_FILTERS_MISPLACED` / `FIND_FILTERS_MISSING` | A finder with its filters in the wrong place, or `find_opportunity` with none and no `find: {matchAny: true}`; also a `modifyStep` that would empty them | A finder that takes ANY opportunity of the contact |
 | `FIND_FILTER_ROW` | A filter row without `field` or `value` under those names, such as `{filterField, secondValue}`. The operators `exists` and `not_exists` take no value | As above: the pipeline id was lost |
+| `DUE_DATE` | The `dueDate` of an Add Task step is none of the forms that HighLevel reads: a number of days, `"now"`, or `{duration, unit, skipWeekends?}` with the unit `days`, `weeks`, `months` or `years`. There are no hours, and a calendar date is read as a number. Days count from 00:00 today in the account's time zone, so `1` is tomorrow at 00:00 and `2` is not 48 hours | The step saves; the builder shows the field as empty |
 | `ATTR_KEY` | An invented attribute key on a verified-live type | A step that saves and renders blank |
 | `OPP_UNASSOCIATED` | `update_opportunity` with no proven opportunity on its path | A stage move that no-ops at runtime |
 | `OPP_LOST_REASON_NO_LOST_STATUS` | `lostReasonId` on a step whose `status` isn't literally `lost` | The builder **deletes** the lost-reason entry on open — the step saves, round-trips clean, and records no reason |

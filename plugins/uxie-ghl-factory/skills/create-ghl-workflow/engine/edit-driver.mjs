@@ -18,6 +18,7 @@ import {
 import { compile, buildTrigger } from './compiler.mjs';
 import { checkStepOutputRefs } from './step-outputs.mjs';
 import { enforceEditConditions } from './condition-check.mjs';
+import { enforceDueDates } from './due-date.mjs';
 import { followStepNumbers, readersThatLost, settleNewReferences } from './step-numbers.mjs';
 import { withLoopEnds, stillInTheBody, settleLoops } from './graph-scope.mjs';
 import { keepsTheRest, removedSteps } from './edit-net.mjs';
@@ -1170,5 +1171,6 @@ export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) 
   if (ctx) checkStepOutputRefs(tpls, ctx, { onlyIds: new Set([...norm.createdSteps, ...norm.modifiedSteps, ...readersThatLost(tpls, templates)]) });
   // Conditions, on the same final document: deleting or adding a step can move the number that an untouched If/Else reads.
   if (ctx) enforceEditConditions(tpls, templates, ctx);
+  enforceDueDates(tpls, templates);
   return { templates: tpls, diff: norm, opRefs, opResults };
 }
