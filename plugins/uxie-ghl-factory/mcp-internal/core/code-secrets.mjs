@@ -25,7 +25,10 @@ export const CODE_KEYS = new Set([
   'headTrackingCode', 'bodyTrackingCode', 'trackingCodeHead', 'trackingCodeBody', // a funnel's tracking code
   'customCss', 'appendCss', 'pageStyles', 'css',
   'customCode', 'rawCustomCode', 'html', 'rawHTML', 'js',
+  'oldText', 'newText',                                                           // one small change in a text of a page
 ]);
+/** Of these, the ones that may hold the mark of a hidden value: page-text.mjs puts the stored value back. */
+export const MARK_KEYS = new Set(['oldText', 'newText']);
 
 // See "SIGNED STORAGE URLS" in errors.mjs. Its `token=<uuid>` is an address, not a key.
 export const SIGNED_STORAGE_URL = /https:\/\/(?:firebasestorage\.googleapis\.com|storage\.googleapis\.com)\/[^\s"'<>\\,;)]+/g;

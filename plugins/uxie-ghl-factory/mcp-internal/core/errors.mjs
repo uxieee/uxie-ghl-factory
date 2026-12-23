@@ -1,7 +1,7 @@
 // The stable contract every tool returns. Codes are machine-branchable —
 // agents key on `code`, humans read `detail`, and `remediation` names the
 // next action. Never put a token in any field.
-import { CODE_KEYS, SIGNED_STORAGE_URL, codeHasSecret, findCodeSecret } from './code-secrets.mjs';
+import { CODE_KEYS, MARK_KEYS, SIGNED_STORAGE_URL, codeHasSecret, findCodeSecret } from './code-secrets.mjs';
 import { hideTokens } from './sent-tokens.mjs';
 
 export const CODES = Object.freeze({
@@ -283,7 +283,7 @@ export function containsSecrets(value, key = '', depth = 0) {
   if (isSecretKey(key)) return true;
   if (value == null) return false;
   // Page code is read as code: `document.cookie = …`, a comment, a font (code-secrets.mjs).
-  if (typeof value === 'string') return CODE_KEYS.has(key) ? codeHasSecret(value) : hasSecretText(value);
+  if (typeof value === 'string') return CODE_KEYS.has(key) ? codeHasSecret(codeOf(value, key)) : hasSecretText(value);
   if (Array.isArray(value)) return value.some((item) => containsSecrets(item, key, depth + 1));
   if (typeof value === 'object') {
     // AI Studio project secrets are a user-supplied NAME→VALUE map, and the names are conventional
@@ -312,6 +312,9 @@ export function containsSecrets(value, key = '', depth = 0) {
   return false;
 }
 
+// The mark may stand in the two texts of a replace-text edit: page-text.mjs puts the stored secret back at its place.
+const codeOf = (text, key) => (MARK_KEYS.has(key) ? text.replaceAll(REDACTED, '') : text);
+
 // GHL stores an element's code as {customCode: {value: "…"}}: that `value` is page code too.
 const codeKeyOf = (key, childKey) => (childKey === 'value' && CODE_KEYS.has(key) ? key : childKey);
 
@@ -320,7 +323,7 @@ const codeKeyOf = (key, childKey) => (childKey === 'value' && CODE_KEYS.has(key)
  *  never a name the caller made up: a credential can be passed as a name too. */
 export function explainSecret(value, key = '') {
   if (typeof value === 'string') {
-    const hit = CODE_KEYS.has(key) ? findCodeSecret(value) : null;
+    const hit = CODE_KEYS.has(key) ? findCodeSecret(codeOf(value, key)) : null;
     return hit && { where: hit.line ? `${key}, line ${hit.line}` : key, what: hit.what, change: hit.change };
   }
   if (!value || typeof value !== 'object') return null;
@@ -358,6 +361,26 @@ export const isSecretShapedValue = (v) => typeof v === 'string' && SECRET_VALUE_
 const PAIR_MAP_PARENTS = new Set(['headers', 'header', 'parameters', 'params', 'queryparams', 'querystring', 'customdata', 'keyvaluedata', 'cookies']);
 // An empty value and one we already redacted carry no credential (same reasoning as the key-name rule's exemptions).
 const redactPairValue = (v) => (v === '' || v == null || v === REDACTED ? v : REDACTED);
+
+/**
+ * How a read shows this text, laid beside the stored one: [{stored, shown}] in order, `shown` differs only where something is hidden. For a
+ * tool that changes a stored text by what a caller saw of it (page-text.mjs). Null when the two cannot be laid side by side.
+ */
+export function shownParts(text) {
+  const hidden = [];
+  const keep = (stored, shown) => `\uE000${hidden.push({ stored, shown }) - 1}\uE001`;
+  const SLOT = /\uE000(\d+)\uE001/;
+  const back = (t) => { let out = t; for (let m = SLOT.exec(out); m; m = SLOT.exec(out)) out = out.replace(m[0], () => hidden[Number(m[1])].stored); return out; };
+  if (/[\uE000\uE001]/.test(text)) return null;
+  const tokenish = (t) => t.replace(TOKENISH, (m) => keep(m, REDACTED)).replace(BEARER_SECRET, (m) => (m.startsWith('Bearer ') ? `Bearer ${keep(back(m.slice(7)), REDACTED)}` : keep(back(m), `Bearer ${REDACTED}`)));
+  const marked = partitionStorageUrls(text, (t) => tokenish(t).replace(LABELED_SECRET, (m, label, separator) => {
+    const head = `${label}${separator}`;
+    return m.startsWith(head) ? `${head}${keep(back(m.slice(head.length)), ` ${REDACTED}`)}` : keep(back(m), `${head} ${REDACTED}`);
+  }), tokenish);
+  const parts = marked.split(SLOT).map((piece, i) => (i % 2 ? hidden[Number(piece)] : { stored: piece, shown: piece })).filter((p) => p.stored !== '');
+  // The two rules must say the same. A text that is JSON, for one, is shown in another way.
+  return parts.map((p) => p.stored).join('') === text && parts.map((p) => p.shown).join('') === scrub(text) ? parts : null;
+}
 
 // Tool results are JSON-shaped, so scrub recursively at the contract boundary.
 // This covers a read endpoint unexpectedly returning a credential as well as

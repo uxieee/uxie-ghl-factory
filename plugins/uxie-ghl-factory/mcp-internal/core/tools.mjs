@@ -2304,7 +2304,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
         return e;
       }
       if (e.op === 'order-popups') return e;
-      if (e.op === 'page') return e;
+      if (e.op === 'page' || e.op === 'replace-text') return e;
       if (!e.nodeId) throw new Error(`edits[${i}]: ${e.op} needs nodeId`);
       return e;
     });
@@ -13793,7 +13793,7 @@ export const TOOLS = [
       popups: z.array(z.record(z.any())).optional(),
       typography: z.object({ headlineFont: z.union([z.string().min(1), z.object({ customFontId: z.string().min(1) })]).optional(), contentFont: z.union([z.string().min(1), z.object({ customFontId: z.string().min(1) })]).optional(), textColor: z.string().min(1).optional(), linkColor: z.string().min(1).optional() }).optional(),
       edits: z.array(z.object({
-        op: z.enum(['set', 'append-section', 'insert', 'move', 'clone', 'append-popup', 'set-popup', 'remove-popup', 'order-popups', 'remove-node', 'page']),
+        op: z.enum(['set', 'append-section', 'insert', 'move', 'clone', 'append-popup', 'set-popup', 'remove-popup', 'order-popups', 'remove-node', 'replace-text', 'page']),
         element: z.record(z.any()).optional().describe('insert: the new element, the same shape as an element of a column'),
         parentId: z.string().optional().describe('insert: the column to insert into; move: the column of the same section to move an element into'),
         after: z.string().optional().describe('a position: put it right after this sibling (insert / move: an element, row or column; append-section: a section id)'),
@@ -13806,6 +13806,8 @@ export const TOOLS = [
         closeOnOutsideClick: z.boolean().optional().describe('set-popup: close on clicking outside'),
         showOn: z.union([z.enum(['exit', 'none']), z.object({ delay: z.number().min(0) })]).optional().describe("set-popup: 'exit' | 'none' | {delay: seconds}"),
         nodeId: z.string().optional(),
+        oldText: z.string().optional().describe('replace-text: the exact stored text, tags included, that stands ONCE on the page (or in nodeId)'),
+        newText: z.string().optional().describe('replace-text: what stands there instead'),
         title: z.string().optional().describe("set: the element's name (Settings → Element name; shown in Layers)"),
         dynamicText: z.record(z.any()).optional().describe("set (paragraph, heading, sub-heading): {paramName: {default?, transform?: none|upper|lower|title|sentence|capitalize, normalize?}} — turns the {{query_param.paramName}} placeholders in the text into the builder's 'dynamic text from URL' pills"),
         extra: z.record(z.any()).optional(),

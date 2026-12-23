@@ -55,8 +55,13 @@ export function refuseNewMark(steps, storedSteps) {
   return added.length ? refusal(added.map(({ step, path }) => `${step.id} "${step.name ?? ''}" (${nameOf(path)})`)) : null;
 }
 
+/** Arguments that may hold the mark, because the tool puts the stored secret back at that place: here the call without them. */
+const PUT_BACK = {
+  build_funnel_page: (args) => (Array.isArray(args?.edits) ? { ...args, edits: args.edits.map((e) => { if (e?.op !== 'replace-text') return e; const { oldText, newText, ...rest } = e; return rest; }) } : args),
+};
+
 /** The tool, which refuses the mark before it runs. */
 export function neverStoreTheMark(tool) {
   if (Object.hasOwn(OWN_HANDLING, tool.name) || isReader(tool)) return tool;
-  return { ...tool, handler: async (args, deps) => refuseMark(args) ?? tool.handler(args, deps) };
+  return { ...tool, handler: async (args, deps) => refuseMark(PUT_BACK[tool.name]?.(args) ?? args) ?? tool.handler(args, deps) };
 }

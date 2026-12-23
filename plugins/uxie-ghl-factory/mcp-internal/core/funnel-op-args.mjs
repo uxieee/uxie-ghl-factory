@@ -59,6 +59,7 @@ export const EDIT_ARGS = Object.freeze({
   'remove-popup': ['popupId'],
   'order-popups': ['order'],
   'remove-node': ['nodeId'],
+  'replace-text': ['nodeId', 'oldText', 'newText'],
   page: ['trackingCode', 'customCss', 'appendCss', 'appendHeaderCode', 'appendFooterCode', 'background', 'typography'],
 });
 
