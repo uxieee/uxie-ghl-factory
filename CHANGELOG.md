@@ -52,8 +52,10 @@ separately (18 known faults closed with a live proof).
   edit a text that holds a key with them.
 - **A new name for a custom value keeps its text** (bl-1579). `manage_custom_value` sent only the new name. HighLevel replaces the whole
   record, so the text was empty afterwards, and the tool said "ok" (found in a live test on 2026-12-23). In the same way
-  `manage_custom_field` emptied the placeholder of a field. An update now sends name and value, or name and placeholder, together. For custom values, custom fields and tags the tool also compares the whole row after the write and names everything
+  `manage_custom_field` emptied the placeholder of a field. An update now sends name and value, or name and placeholder, together. For custom values, custom fields and tags the tool also compares the whole row of the list after the write (the description of a field is not in it) and names everything
   else that changed, with the old value. If you renamed a custom value or a custom field with an earlier version, check its text or its placeholder.
+  Dropdown, checkbox and radio fields keep their options. A file field would lose its allowed file types, so the tool refuses a new name
+  for it, and for a list of text boxes (HighLevel answers 400), and sends you to HighLevel. Seen live on 2026-12-23.
 - **A chat bot keeps its lists, and a workflow keeps its sender** (bl-1580, bl-1581). `set_agent_deployment` emptied every list that the call
   did not name, so a bot could write to people who were excluded. It keeps each list now: only an empty tag list empties it,
   `allIdentifiers: true` also ends the list of numbers, and an empty list of numbers alone is refused, because it means all numbers. Two or
@@ -65,7 +67,7 @@ separately (18 known faults closed with a live proof).
   `location_id`, `locationIds` and `locations`, and not at other names. `raw_request` could name another sub-account through `altId`, another letter case, `/locations/{id}` in the path or a
   list such as `newLocations`, and `check_snapshot_conflicts` through its targets. All of these are refused now, also in files that
   `edit_workflow` and `repair_workflow` read. Still open: a few tools take a record by its id and do not compare whose it is; `companyId` and
-  `altType: company` in `raw_request` name an agency and are not checked; and some routes that no catalogue describes. Both repairs were tested against a fake server, not live.
+  `altType: company` in `raw_request` name an agency and are not checked; and some routes that no catalogue describes. Both repairs were also checked in a live test account.
 - **Invoice tools refuse the invoice of another sub-account** (bl-1551). `get_invoice_share_url` and `get_payment_mode` read the invoice
   first and go on only when it names this sub-account. An agency login can reach the invoices of every sub-account.
 - `build_funnel_page` with `publish: true` publishes the version of its own save, never an older one or somebody else's.

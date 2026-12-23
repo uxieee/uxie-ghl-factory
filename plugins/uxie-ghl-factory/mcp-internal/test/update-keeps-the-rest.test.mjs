@@ -50,6 +50,12 @@ test('the preview of a new value does not show the stored secret', async () => {
   const s = server('customValues', { ...VALUE, value: `Use Bearer eyJ${'a'.repeat(24)}.eyJ${'b'.repeat(24)}.${'c'.repeat(30)} here` }), r = await run('manage_custom_value', s, { expectedName: 'Phone line', value: 'Closed' });
   assert.equal(r.code, 'CONFIRM_REQUIRED'); assert.doesNotMatch(JSON.stringify(r), /eyJ/); assert.match(r.data.preview.from.value, /^Use Bearer <redacted>/);
 });
+test('a file field and a list of text boxes get no new name here: one would lose its file types, the other is refused by HighLevel (live 2026-12-23)', async () => {
+  for (const dataType of ['FILE_UPLOAD', 'TEXTBOX_LIST']) for (const confirm of [false, true]) {
+    const s = server('customFields', { id: ID, name: 'Papers', dataType, picklistOptions: ['.pdf'] }), r = await run('manage_custom_field', s, { expectedName: 'Papers', name: 'Documents', confirm });
+    assert.equal(r.code, 'VALIDATION_FAILED'); assert.match(r.remediation, /HighLevel/); assert.deepEqual(s.puts, []);
+  }
+});
 test('something else in the row is lost: the answer is not ok and names it', async () => {
   const field = { id: ID, name: 'Size', dataType: 'SINGLE_OPTIONS', picklistOptions: ['S', 'M'], position: 50 }, s = server('customFields', field, { loses: ['picklistOptions'] });
   const r = await run('manage_custom_field', s, { expectedName: 'Size', name: 'Shirt size', confirm: true });
