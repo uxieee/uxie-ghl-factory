@@ -6,6 +6,7 @@
 // not say what is allowed. An object that is written `.passthrough()` is FREE: another module judges it, and it stays as it is.
 import { z } from 'zod';
 import { isSecretKey, containsSecrets } from './errors.mjs';
+import { isSameWord } from './lenient-args.mjs';
 
 const WRAPPERS = new Set(['optional', 'nullable', 'default', 'prefault', 'nonoptional', 'readonly', 'catch']);
 const JUDGED = new WeakSet(); // the objects that openNested() opened
@@ -59,7 +60,7 @@ function walk(type, value, path, out) {
   if (!def || value === undefined || value === null) return;
   if (WRAPPERS.has(def.type)) walk(def.innerType, value, path, out);
   else if (def.type === 'array') { if (Array.isArray(value)) value.forEach((item, i) => walk(def.element, item, `${path}[${i}]`, out)); }
-  else if (def.type === 'record') { if (isObject(value)) for (const [key, item] of Object.entries(value)) walk(def.valueType, item, `${path}.${isPrintable(key) ? key : '…'}`, out); }
+  else if (def.type === 'record') { if (isObject(value)) for (const [key, item] of Object.entries(value)) walk(def.valueType, item, `${path}.…`, out); }
   else if (def.type === 'union') {
     // Of the forms that accept the value, the one that knows most of its keys is the one that is meant.
     const fits = def.options.filter((o) => o.safeParse(value).success);
@@ -83,7 +84,7 @@ export function unknownKeys(shape, args) {
   return out;
 }
 
-/** A key is printed only if it can be a name: a caller can send a credential, an id or page text as a key. */
+/** Can this key be a name at all? A caller can send a credential, an id or page text as a key. */
 export const isPrintable = (key) => /^[A-Za-z][\w-]{0,39}$/.test(key) && (key.match(/\d/g) ?? []).length < 3 && !isSecretKey(key) && !containsSecrets(key);
 
 const plain = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -96,14 +97,18 @@ const distance = (a, b) => {
   }
   return row[b.length];
 };
+// Of two ids only the words before "id" are compared: eventId is not a typing error of agentId.
+const stem = (a, b) => (a.endsWith('id') && b.endsWith('id') ? [a.slice(0, -2), b.slice(0, -2)] : [a, b]);
+const isTypo = (a, b) => { const [x, y] = stem(a, b); const isIds = x !== a; return b.length > 3 && distance(x, y) <= (y.length > (isIds ? 7 : 6) ? 2 : 1); };
+/** The ways in which a key can be near an allowed one, the nearest first: [test(allowed, key)]. Every tool has locationId, so a part of it says nothing. */
+const NEAR = [(a, k) => plain(a) === k, isSameWord, (a, k) => isTypo(plain(a), k),
+  (a, k) => a !== 'locationId' && k.length > 1 && (plain(a).endsWith(k) || (k.length > 4 && plain(a).startsWith(k)))];
 /** The one allowed key that is probably meant, or null. */
 export function nearKey(key, allowed) {
   const k = plain(key);
-  const only = (list) => (list.length === 1 ? list[0] : null);
-  return only(allowed.filter((a) => plain(a) === k))
-    ?? (k.length > 3 ? only(allowed.filter((a) => distance(plain(a), k) <= (k.length > 6 ? 2 : 1))) : null)
-    ?? (k.length > 1 ? only(allowed.filter((a) => plain(a).endsWith(k) || (k.length > 4 && plain(a).startsWith(k)))) : null);
+  return NEAR.map((is) => allowed.filter((a) => is(a, k))).find((list) => list.length === 1)?.[0] ?? null;
 }
+const isNear = (key, allowed) => NEAR.some((is) => allowed.some((a) => is(a, plain(key))));
 
 // What to do instead, where the allowed keys alone do not say it. `at` has no list positions: edits[], not edits[3].
 const TEXT_IN_EXTRA = 'The text of an element goes in extra: {text: {value: "<p>…</p>"}}.';
@@ -118,18 +123,27 @@ const ADVICE = [
 ];
 const MOST = 5;
 
-/** The refusal for a list of unknown keys: {detail, remediation}. */
+const adviceFor = ({ path, key, allowed }) => { const at = path.replace(/\[\d+\]/g, '[]'); return ADVICE.find((a) => a.at === at && (!a.keys || a.keys.includes(key)) && (!a.needs || allowed.includes(a.needs))); };
+
+/**
+ * The refusal for a list of unknown keys: {detail, remediation}. A key is text of the caller, and it can be an instruction to the
+ * next reader. So it is printed only when it is near a key that is allowed there, or stands in ADVICE.
+ */
 export function unknownKeysText(found) {
-  const name = ({ path, key }) => (isPrintable(key) ? (path ? `${path}.${key}` : key) : `a key${path ? ` in ${path}` : ''} (name withheld)`);
+  const isNamed = (f) => isPrintable(f.key) && (isNear(f.key, f.allowed) || Boolean(adviceFor(f)?.keys));
+  const say = (path, list) => {
+    const named = list.filter(isNamed); const rest = list.length - named.length;
+    return [...named.map((f) => `${path ? `${path}.` : ''}${f.key} is not used here.`),
+      ...(rest ? [`${rest} key${rest > 1 ? 's' : ''}${path ? ` in ${path}` : ''} (name${rest > 1 ? 's' : ''} withheld) ${rest > 1 ? 'are' : 'is'} not used here.`] : [])].join(' ');
+  };
   const places = new Map();
   for (const f of found) places.set(f.path, [...(places.get(f.path) ?? []), f]);
   const lines = []; const advice = new Set(); let left = MOST;
   for (const [path, list] of places) {
     if (left <= 0) break;
-    lines.push(`${list.slice(0, left).map((f) => `${name(f)} is not used here.`).join(' ')} Allowed: ${list[0].allowed.join(', ')}.`);
+    lines.push(`${say(path, list.slice(0, left))} Allowed: ${list[0].allowed.join(', ')}.`);
     for (const f of list.slice(0, left)) {
-      const at = path.replace(/\[\d+\]/g, '[]');
-      const said = ADVICE.find((a) => a.at === at && (!a.keys || a.keys.includes(f.key)) && (!a.needs || f.allowed.includes(a.needs)))?.say;
+      const said = adviceFor(f)?.say;
       const near = said || !isPrintable(f.key) ? null : nearKey(f.key, f.allowed);
       if (said) advice.add(said); else if (near) advice.add(`Use \`${near}\`, not \`${f.key}\`.`);
     }

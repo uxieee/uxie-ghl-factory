@@ -8,17 +8,47 @@ import { ROSTER_STATUS_VALUES } from './audit-configuration.mjs';
 export const SEARCH_SORT_FIELDS = Object.freeze(['name', 'updatedAt', 'createdAt']);
 export const SEARCH_KEYS = Object.freeze(['folderId', 'statuses', 'updatedAfter', 'updatedBefore', 'updatedBy', 'ids', 'sort', 'limit', 'cursor']);
 
+const idOf = (w) => w?._id ?? w?.id;
 const time = (v, name) => {
   const t = Date.parse(v);
   if (!Number.isFinite(t)) throw new Error(`${name} must be an ISO date-time (e.g. 2026-10-01T00:00:00Z)`);
   return t;
 };
 
-// The cursor binds the filter it was made for, so a cursor replayed against another filter is refused, not mis-applied.
-const filterKey = (o) => createHash('sha256').update(JSON.stringify([o.folderId ?? null, o.statuses ?? null, o.updatedAfter ?? null,
-  o.updatedBefore ?? null, o.updatedBy ?? null, o.ids ?? null, o.sort ?? null])).digest('hex').slice(0, 12);
+// A cursor holds every filter of its list, so that the cursor alone gives the next page of the SAME list: status and search are
+// applied by HighLevel, and a cursor without them mixed other rows in. It also holds the place: how many rows are done (o), how
+// many the list had at its first page (n), and the id of the last row that was given (a).
+const FILTER_KEYS = ['locationId', 'status', 'search', 'folderId', 'statuses', 'updatedAfter', 'updatedBefore', 'updatedBy', 'ids', 'sort'];
+const MOST_IDS = 20;   // more ids make the cursor too long: then it holds only their sum
+const sumOf = (ids) => createHash('sha256').update(JSON.stringify(ids)).digest('hex').slice(0, 16);
+const isLong = (ids) => (ids?.length ?? 0) > MOST_IDS;
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-export function searchWorkflowRoster(rows, opts = {}) {
+function writeCursor({ offset, total, last }, filters) {
+  const given = FILTER_KEYS.filter((k) => filters[k] !== undefined);
+  return String(new URLSearchParams([['o', offset], ['n', total], ['a', last ?? ''], ...given.map((k) => (k === 'ids' && isLong(filters.ids) ? ['idsSum', sumOf(filters.ids)] : [k, JSON.stringify(filters[k])]))]));
+}
+function readCursor(text) {
+  const all = Object.fromEntries(new URLSearchParams(String(text)));
+  const { o, n, a, idsSum, ...rest } = all;
+  try {
+    if (!/^\d+$/.test(o) || !/^\d+$/.test(n) || a === undefined || Object.keys(rest).some((k) => !FILTER_KEYS.includes(k))) throw new Error();
+    return { offset: Number(o), total: Number(n), last: a, idsSum, filters: Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, JSON.parse(v)])) };
+  } catch { throw new Error('cursor is not one that this tool gave'); }
+}
+
+/** The arguments of a call with the filters of its cursor. A filter next to a cursor must be the one of the cursor. */
+export function withCursor(args) {
+  if (args.cursor === undefined || args.cursor === null) return args;
+  const { filters, idsSum } = readCursor(args.cursor);
+  const other = FILTER_KEYS.filter((k) => args[k] !== undefined && !(k === 'ids' && idsSum ? sumOf(args.ids) === idsSum : same(args[k], filters[k])));
+  if (other.length) throw new Error(`cursor belongs to a list with another ${other.join(', ')}`);
+  if (idsSum && args.ids === undefined) throw new Error('cursor needs the same ids again: there are too many to keep in it');
+  return { ...args, ...filters };
+}
+
+export function searchWorkflowRoster(rows, given = {}) {
+  const opts = withCursor(given);
   const { folderId, statuses, updatedAfter, updatedBefore, updatedBy, ids, sort, limit, cursor } = opts;
   if (statuses?.some((s) => !ROSTER_STATUS_VALUES.includes(s))) throw new Error(`statuses must be from ${ROSTER_STATUS_VALUES.join(', ')}`);
   if (sort?.field !== undefined && !SEARCH_SORT_FIELDS.includes(sort.field)) throw new Error(`sort field must be one of ${SEARCH_SORT_FIELDS.join(', ')}`);
@@ -35,7 +65,7 @@ export function searchWorkflowRoster(rows, opts = {}) {
     if (after !== null && !(u >= after)) return false;
     if (before !== null && !(u < before)) return false;
     if (updatedBy !== undefined && w.updatedBy !== updatedBy) return false;
-    if (want && !want.has(w._id ?? w.id)) return false;
+    if (want && !want.has(idOf(w))) return false;
     return true;
   });
   const field = sort?.field ?? 'name';
@@ -46,18 +76,15 @@ export function searchWorkflowRoster(rows, opts = {}) {
     return (x < y ? -1 : x > y ? 1 : a.i - b.i) * (x === y ? 1 : dir);
   }).map((x) => x.w);
 
-  const fk = filterKey(opts);
-  let offset = 0;
-  if (cursor !== undefined && cursor !== null) {
-    const m = /^o(\d+)\.([0-9a-f]{12})$/.exec(String(cursor));
-    if (!m) throw new Error('cursor is not one this tool issued');
-    if (m[2] !== fk) throw new Error('cursor was issued for a different filter or sort — start again without a cursor');
-    offset = Number(m[1]);
-  }
   const total = out.length;
-  const page = limit ? out.slice(offset, offset + limit) : out.slice(offset);
-  const next = limit && offset + limit < total ? `o${offset + limit}.${fk}` : null;
-  return { workflows: page, total, nextCursor: next };
+  const from = cursor === undefined || cursor === null ? { offset: 0, total } : readCursor(cursor);
+  const end = limit ? from.offset + limit : total;
+  const page = out.slice(from.offset, end);
+  const next = end < total ? writeCursor({ offset: end, total: from.total, last: idOf(out[end - 1]) }, opts) : null;
+  // The place of a page is a number of rows, so a row that came or went since the page before moves all the others.
+  const isMoved = from.offset > 0 && String(idOf(out[from.offset - 1]) ?? '') !== from.last;
+  const changed = from.total !== total ? `it had ${from.total} rows at the first page and has ${total} now` : isMoved ? 'the order of its rows is another one now' : null;
+  return { workflows: page, total, nextCursor: next, ...(changed ? { changed: `The list changed between two pages (${changed}): a row can be missing or appear twice. For an exact list start again without a cursor.` } : {}) };
 }
 
 // bl-1565: the default answer. The full rows with the record of the walk were too long for the client in 14 of 61 real calls.
@@ -73,8 +100,8 @@ export function shortRoster(result, search = {}) {
     return { complete: false, workflows: null, reportedTotal: result?.reportedTotal ?? null, terminalReason: result?.terminalReason ?? null, warnings: result?.warnings ?? [],
       partialCount: read?.length ?? 0, partialWorkflows: read && read.slice(0, SHORT_PAGE).map(short) };
   }
-  const { workflows, total, nextCursor } = searchWorkflowRoster(result.workflows, { ...search, limit: search.limit ?? SHORT_PAGE });
-  const left = nextCursor ? total - Number(/^o(\d+)/.exec(nextCursor)[1]) : 0;
-  return { complete: true, total, reportedTotal: result.reportedTotal ?? null, nextCursor,
-    ...(left ? { more: `${left} more workflow(s) are not in this answer: call again with the same arguments and this nextCursor as cursor.` } : {}), workflows: workflows.map(short) };
+  const { workflows, total, nextCursor, changed } = searchWorkflowRoster(result.workflows, { ...search, limit: search.limit ?? SHORT_PAGE });
+  const left = nextCursor ? total - readCursor(nextCursor).offset : 0;
+  return { complete: true, total, reportedTotal: result.reportedTotal ?? null, nextCursor, ...(changed ? { changed } : {}),
+    ...(left ? { more: `${left} more workflow(s) are not in this answer: call again with this nextCursor as cursor${isLong(search.ids) ? ' and the same ids' : ''}.` } : {}), workflows: workflows.map(short) };
 }

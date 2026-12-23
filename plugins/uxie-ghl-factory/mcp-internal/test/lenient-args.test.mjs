@@ -6,8 +6,10 @@ import { z } from 'zod';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { TOOLS, registerTools } from '../core/tools.mjs';
-import { readArgs } from '../core/lenient-args.mjs';
+import { registerTools } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
+import { readArgs, isReader } from '../core/lenient-args.mjs';
+import { WRITE_RULES } from '../core/write-rules.mjs';
 
 let client;
 before(async () => {
@@ -31,7 +33,7 @@ test('bl-1564: search_endpoints accepts the forms that agents send', async () =>
     { intent: 'list workflow folders', method: 'GET', limit: '5' },
     { query: 'list workflow folders', method: 'get', limit: 5 },
     { q: 'list workflow folders', method: ' GET ', limit: 5 },
-    { search: 'list workflow folders', method: ['GET'], limit: 5 },
+    { search: 'list workflow folders', method: ['GET'], limit: 5 }, { search: 'list workflow folders', method: ['get', 'GET'], limit: 5 },
     { keywords: ['list', 'workflow', 'folders'], method: 'GET', limit: 5 },
     { intent: ['list workflow folders'], method: 'GET', maxResults: 5 },
     { intent: 'list workflow folders', method: 'GET', limit: 5, locationId: 'LOC' },
@@ -44,6 +46,7 @@ test('search_endpoints: a path is a search too, and "any" or a list of methods w
   for (const method of ['any', 'ALL', '*', '']) assert.deepEqual(ids(await call('search_endpoints', { intent: 'calendar', method })), any, method);
   const two = await call('search_endpoints', { intent: 'calendar', method: 'GET, POST', limit: 50 });
   assert.deepEqual([...new Set(two.data.results.map((x) => x.method))].sort(), ['GET', 'POST']);
+  assert.deepEqual(await call('search_endpoints', { intent: 'calendar', method: ['GET', 'POST'], limit: 50 }), two);
 });
 
 test('search_endpoints without a word to search says what to send', async () => {
@@ -67,7 +70,9 @@ const shape = {
   nums: z.array(z.number()).optional(), one: z.enum(['Up', 'Down']).optional(), o: z.object({ x: z.number(), y: z.string().optional() }).passthrough().optional(),
   items: z.array(z.object({ x: z.number() }).passthrough()).optional(), either: z.union([z.number(), z.object({ x: z.number() }).passthrough()]).optional(), locationId: z.string().optional(),
 };
-const read = (args, more) => readArgs({ ...shape, ...more }, args);
+const at = (reads) => ({ reads, path: [], lists: [], texts: [] });
+const read = (args, more) => readArgs({ ...shape, ...more }, args, {}, at(true));
+const write = (args, options, where = at(false)) => readArgs(shape, args, options, where);
 
 test('a value is changed only when the schema refuses it and the new form fits', () => {
   assert.deepEqual(read({ n: '7' }), { n: 7 });
@@ -92,18 +97,83 @@ test('a form with more than one meaning stays as it is, so the schema refuses it
     { location_id: 'A', locationId: 'B' }, { s: ['a', 'b'] }, { s: true }]) assert.deepEqual(read(args), args, JSON.stringify(args));
   // a text that is right stays a text, also when it looks like something else
   for (const args of [{ s: '7' }, { s: 'true' }, { s: '["a"]' }, { list: ['a,b'] }]) assert.deepEqual(read(args), args, JSON.stringify(args));
-  assert.deepEqual(read({ list: 'Hello, world' }), { list: ['Hello, world'] }, 'a sentence is not cut');
+});
+
+const ID = 'a'.repeat(20);
+test('a tool that WRITES never makes a list from a text, except from JSON text, one id and one value of an enum', () => {
+  for (const [args, want] of [[{ list: '["a, b","c"]' }, ['a, b', 'c']], [{ list: ID }, [ID]], [{ list: ` ${'f'.repeat(24)} ` }, ['f'.repeat(24)]], [{ list: '00000000-0000-4000-8000-000000000000' }, ['00000000-0000-4000-8000-000000000000']]]) {
+    const where = at(false);
+    assert.deepEqual(write(args, {}, where).list, want, JSON.stringify(args)); assert.deepEqual(where.texts, []);
+  }
+  assert.deepEqual(write({ kinds: 'Draft' }), { kinds: ['draft'] }); assert.deepEqual(write({ items: { x: '1' } }), { items: [{ x: 1 }] }); assert.deepEqual(write({ nums: 3 }), { nums: [3] });
+  for (const [args, path, form] of [[{ list: 'do not contact, customer' }, ['list'], '["first", "second"]'], [{ list: 'customer' }, ['list'], '["first", "second"]'], [{ list: `${ID}, ${ID}` }, ['list'], '["first", "second"]'], [{ list: '[broken' }, ['list'], '["first", "second"]'],
+    [{ list: '' }, ['list'], '["first", "second"]'], [{ kinds: 'draft, published' }, ['kinds'], '["first", "second"]'], [{ nums: '1, 2' }, ['nums'], '[1, 2]'], [{ items: 'x' }, ['items'], '[{…}, {…}]']]) {
+    const where = at(false);
+    assert.deepEqual(write(args, {}, where), args, JSON.stringify(args)); assert.deepEqual(where.texts, [{ path, form }], JSON.stringify(args)); assert.deepEqual(where.lists, []);
+  }
+});
+
+test('a tool that READS cuts a text at its commas, and notes what it understood', () => {
+  for (const [args, want] of [[{ list: 'a, b' }, ['a', 'b']], [{ list: 'Hello, world,' }, ['Hello', 'world']], [{ list: 'one' }, ['one']], [{ kinds: 'draft, published' }, ['draft', 'published']]]) {
+    const where = at(true); const key = Object.keys(args)[0];
+    assert.deepEqual(readArgs(shape, args, {}, where)[key], want, JSON.stringify(args)); assert.deepEqual(where.lists, [{ path: [key], list: want }]);
+  }
+  const silent = at(true);
+  readArgs(shape, { list: '["a","b"]', kinds: 'draft', nums: ['1'] }, {}, silent); readArgs(shape, { list: ID }, {}, silent); readArgs(shape, { kinds: 'draft, other' }, {}, silent);
+  assert.deepEqual(silent.lists, [], 'JSON text, one id and one choice have one meaning; a text that does not fit was not understood');
+});
+
+test('set_agent_deployment {excludeTags: "do not contact, customer"} is refused before anything is sent, and shows the list', async () => {
+  const args = { locationId: 'LOC', agentId: ID, channel: 'SMS', enabled: true, confirm: true };
+  for (const tags of ['do not contact, customer', 'customer']) {
+    const { protocolError } = await call('set_agent_deployment', { ...args, excludeTags: tags });
+    assert.match(protocolError ?? '', /excludeTags is a list/); assert.match(protocolError, /Nothing was sent\. Send a list: \[\\?"first\\?", \\?"second\\?"\]/); assert.ok(!protocolError.includes('customer'), 'the text is not repeated');
+  }
+  const { protocolError } = await call('edit_workflow', { locationId: 'LOC', workflowId: ID, ops: 'delete step 1' });
+  assert.match(protocolError ?? '', /ops is a list.*Send a list: \[\{…\}, \{…\}\]/);
+  assert.match((await call('create_smart_list', { locationId: 'LOC', listName: 'X', conditions: 'tag is vip, active' })).protocolError ?? '', /conditions is a list/);
+});
+
+test('no tool that can store something counts as a reader, also when it asks for no confirm', () => {
+  const readers = TOOLS.filter((t) => isReader(t.inputSchema)).map((t) => t.name);
+  assert.deepEqual(readers.filter((n) => WRITE_RULES[n] && !WRITE_RULES[n].leaveAlone), []); assert.deepEqual(readers.filter((n) => 'confirm' in TOOLS.find((t) => t.name === n).inputSchema.shape), []);
+  assert.ok(TOOLS.some((t) => WRITE_RULES[t.name] && !WRITE_RULES[t.name].leaveAlone && !('confirm' in t.inputSchema.shape)), 'there are such tools');
+  for (const name of ['search_endpoints', 'find_workflows_using', 'list_workflows', 'get_funnel']) assert.ok(readers.includes(name), name);
+});
+
+test('every write tool: no list argument takes a text with commas, at any depth', () => {
+  const lists = (type, path = []) => { const def = type?._zod?.def; if (!def) return []; if (def.innerType) return lists(def.innerType, path); if (def.type === 'array') return [path]; if (def.type === 'object') return Object.entries(def.shape).flatMap(([k, t]) => lists(t, [...path, k])); return []; };
+  let seen = 0;
+  for (const tool of TOOLS.filter((t) => 'confirm' in t.inputSchema.shape || (WRITE_RULES[t.name] && !WRITE_RULES[t.name].leaveAlone))) for (const path of lists(tool.inputSchema)) {
+    const args = {}; path.reduce((o, k, i) => (o[k] = i === path.length - 1 ? 'one, two' : {}), args); seen += 1;
+    const { error } = tool.inputSchema.safeParse(args);
+    assert.ok(error?.issues.some((i) => i.path.join('.') === path.join('.')), `${tool.name} ${path.join('.')} took a text for a list`);
+  }
+  assert.ok(seen > 40, String(seen));
+});
+
+test('a read tool says how it read a text: find_workflows_using types "a, b"', async () => {
+  const server = new McpServer({ name: 'test-server', version: '0.0.0' }); const asked = [];
+  registerTools(server, { state: {}, makeGw: () => ({ rail: 'jwt', call: async (method, path, body) => { asked.push(body); return { ok: true, status: 200, json: { workflows: [], total: 0, count: 0, hits: [] } }; } }) });
+  const reader = new Client({ name: 'test-client', version: '0.0.0' }); const [a, b] = InMemoryTransport.createLinkedPair();
+  await server.connect(b); await reader.connect(a);
+  const go = async (types) => JSON.parse((await reader.callTool({ name: 'find_workflows_using', arguments: { locationId: 'LOC', types } })).content[0].text);
+  const text = await go('contact_tag, customer_reply');
+  assert.deepEqual(text.understood, { types: ['contact_tag', 'customer_reply'] }, JSON.stringify(text).slice(0, 300));
+  const { understood, ...rest } = text;
+  assert.deepEqual(await go(['contact_tag', 'customer_reply']), rest); assert.deepEqual(asked[0], asked[1]);
+  await reader.close();
 });
 
 test('null means "not given" in a read tool, and stays in a tool that writes', () => {
   assert.deepEqual(read({ n: null, s: 'a' }), { s: 'a' });
-  assert.deepEqual(read({ n: null }, { confirm: z.boolean() }), { n: null });
+  assert.deepEqual(write({ n: null }), { n: null });
 });
 
 test('another name of the search is not used in a tool that writes', () => {
-  assert.deepEqual(readArgs({ search: z.string().optional() }, { query: 'x' }), { search: 'x' });
-  assert.deepEqual(readArgs({ search: z.string().optional(), confirm: z.boolean() }, { query: 'x' }), { query: 'x' });
-  assert.deepEqual(readArgs({ search: z.string().optional(), query: z.string().optional() }, { q: 'x' }), { q: 'x' }, 'two search arguments: not clear');
+  assert.deepEqual(readArgs({ search: z.string().optional() }, { query: 'x' }, {}, at(true)), { search: 'x' });
+  assert.deepEqual(readArgs({ search: z.string().optional() }, { query: 'x' }), { query: 'x' }, 'a tool counts as a writer until it is known to read');
+  assert.deepEqual(readArgs({ search: z.string().optional(), query: z.string().optional() }, { q: 'x' }, {}, at(true)), { q: 'x' }, 'two search arguments: not clear');
 });
 
 test('the caller\'s object is not changed, and the schema that an agent reads is the same', async () => {

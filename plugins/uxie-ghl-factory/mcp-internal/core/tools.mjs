@@ -7,7 +7,7 @@ import { dirname, resolve, join, isAbsolute } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { ok, fail, fromHttp, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, REDACTED } from './errors.mjs';
-import { lenient } from './lenient-args.mjs';
+import { lenient, markReader, understoodOf } from './lenient-args.mjs';
 import { openNested, unknownKeys, unknownKeysText } from './strict-args.mjs';
 import { opArgsRefusal, editArgsRefusal } from './funnel-op-args.mjs';
 import { authStatus, DEFAULT_TOKEN_FILE, readCredentials } from './auth.mjs';
@@ -69,7 +69,7 @@ import { compile } from '../../skills/create-ghl-workflow/engine/compiler.mjs';
 import { alignKeyOrder } from '../../skills/create-ghl-workflow/engine/stored.mjs';
 import { scrubSpecResidual } from './spec-scrub.mjs';
 import { rollupStepCounts, retentionRefusal } from './workflow-step-counts.mjs';
-import { searchWorkflowRoster, shortRoster, SEARCH_KEYS } from './workflow-search.mjs';
+import { searchWorkflowRoster, shortRoster, withCursor, SEARCH_KEYS } from './workflow-search.mjs';
 import { triggerFromVersion, restoreBody, diffVersion } from './version-restore.mjs';
 import {
   getAiConfigurationBundle,
@@ -4982,7 +4982,9 @@ export const TOOLS = [
       // different codes from one tool is a contract a caller cannot switch on, and this tool
       // inherited VALIDATION_FAILED from the one-page list_workflows it replaced (SC2).
       // The value is never echoed: the SDK's invalid_enum_value error would print it.
-      if (args?.status !== undefined && !ROSTER_STATUS_VALUES.includes(args.status)) {
+      // A cursor holds the filters of its list, also those that the walk itself applies.
+      try { args = withCursor(args ?? {}); } catch (e) { return fail(CODES.VALIDATION_FAILED, e.message, 'Send the cursor without other filters, or start again without a cursor.'); }
+      if (args.status !== undefined && !ROSTER_STATUS_VALUES.includes(args.status)) {
         return fail(CODES.VALIDATION_FAILED, 'status must be "published" or "draft" (value withheld)',
           'Pass status:"published" or status:"draft", or omit it.');
       }
@@ -5006,13 +5008,15 @@ export const TOOLS = [
         limiter: deps.auditLimiter ?? pacing.limiter,
         circuit: deps.auditCircuit ?? pacing.circuit,
       });
-      const searchArgs = Object.fromEntries(SEARCH_KEYS.filter((k) => args?.[k] !== undefined).map((k) => [k, args[k]]));
+      const searchArgs = Object.fromEntries(SEARCH_KEYS.filter((k) => args[k] !== undefined).map((k) => [k, args[k]]));
+      // The cursor of the next page must hold the filters of the walk too.
+      const pageArgs = { ...searchArgs, ...Object.fromEntries(['locationId', 'status', 'search'].filter((k) => args[k] !== undefined).map((k) => [k, args[k]])) };
       const result = await (deps.listWorkflowsComplete ?? listWorkflowsComplete)({ auditGateway, input: walkInput });
       try {
-        if (args.details !== true) return ok(shortRoster(result, searchArgs));
+        if (args.details !== true) return ok(shortRoster(result, pageArgs));
         // No search argument: the walk's result as it is. An incomplete walk stays refused (workflows:null).
         if (!Object.keys(searchArgs).length || result?.complete !== true || !Array.isArray(result?.workflows)) return ok(result);
-        return ok({ ...result, ...searchWorkflowRoster(result.workflows, searchArgs), search: searchArgs });
+        return ok({ ...result, ...searchWorkflowRoster(result.workflows, pageArgs), search: searchArgs });
       } catch (e) { return fail(CODES.VALIDATION_FAILED, e.message, 'Fix the named search argument.'); }
     }, args),
   },
@@ -10748,7 +10752,7 @@ export const TOOLS = [
       intent: z.string().describe('what you want to do, in plain words — e.g. "list workflow folders", "erroring workflows", "scheduled pause"'),
       method: z.string().trim().optional().describe('filter to one HTTP method, e.g. GET'),
       limit: z.number().default(10),
-    }, { also: { intent: ['path', 'task'] }, ignores: ['locationId'] }),
+    }, { also: { intent: ['path', 'task'] }, ignores: ['locationId'], joins: ['method'] }),
     capabilities: [],
     handler: async (args, deps) => guard(async () => {
       const callerClass = callerCredentialClass(deps?.state);
@@ -15776,7 +15780,11 @@ export const TOOLS = [
   ...makeMarketplaceTools({ describe, schema, guard }),
   ...makePaymentsTools({ describe, schema, guard }),
   ...makeConversationTools({ describe, schema, guard }),
-].map((tool) => honestWriteTool(tool, WRITE_RULES, { isRead: isCataloguedRead }));
+].map((tool) => {
+  const rule = WRITE_RULES[tool.name];
+  if ((!rule || rule.leaveAlone) && !('confirm' in tool.inputSchema.shape)) markReader(tool.inputSchema);   // only a tool that stores nothing may guess
+  return honestWriteTool(tool, WRITE_RULES, { isRead: isCataloguedRead });
+});
 
 export function registerTools(server, deps, tools = TOOLS) {
   for (const t of tools) {
@@ -15786,7 +15794,8 @@ export function registerTools(server, deps, tools = TOOLS) {
         const result = validateRegisteredArgs(t, safeArgs)
           ?? checkLocationBinding({ tool: t, args: safeArgs, allowed: deps.state?.allowedLocations ?? null, legacyLocationsEnvSet: deps.state?.legacyLocationsEnv ?? false, endpoints: endpoints() })
           ?? await t.handler(safeArgs, deps);
-        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+        const understood = understoodOf(args);   // a text that was read as a list: say how
+        return { content: [{ type: 'text', text: JSON.stringify(understood ? { ...result, understood } : result, null, 2) }] };
       });
   }
 }

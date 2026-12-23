@@ -2,7 +2,7 @@
 // inside the engine: engine/condition-check.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 
 const tool = (name) => TOOLS.find((t) => t.name === name);
 const doc = (sub) => [
@@ -67,6 +67,13 @@ test('check_workflow lists it under lints', async () => {
   const hits = r.data.lints.platform.filter((f) => f.rule === 'COND_OUTPUT_INDEX');
   assert.deepEqual(hits.map((f) => [f.severity, f.stepId]), [['error', 'ie']]);
   assert.match(hits[0].msg, /"10\.result"/);
+});
+
+test('a word that the picker does not have: check_workflow says "error", as publish_workflow refuses it; in a Router it is a warning in both', async () => {
+  const wrong = (type) => doc('10.result').map((t) => { if (t.id !== 'ie') return t; const x = structuredClone(t); x.attributes.branches[0].segments[0].conditions[0] = { __conditionId: 'c', conditionType: 'contact_detail', conditionSubType: 'email', conditionOperator: 'between', conditionValue: 'x' }; return { ...x, type }; });
+  const lint = async (type) => (await call('check_workflow', wrong(type))).r.data.lints.platform.filter((f) => f.rule === 'ifelse-vocab').map((f) => f.severity);
+  assert.deepEqual(await lint('if_else'), ['error']); assert.match((await call('publish_workflow', wrong('if_else'))).r.detail, /^IFELSE_VOCAB/);
+  assert.deepEqual(await lint('router'), ['warning']); assert.doesNotMatch(String((await call('publish_workflow', wrong('router'))).r.detail), /IFELSE_VOCAB/);
 });
 
 test('a webhook that does not save its response: listed as a warning, and publish goes on', async () => {

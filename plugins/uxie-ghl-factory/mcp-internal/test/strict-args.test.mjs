@@ -6,9 +6,10 @@ import { z } from 'zod';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { TOOLS, registerTools } from '../core/tools.mjs';
-import { openNested, unknownKeys, isFree } from '../core/strict-args.mjs';
-import { OP_ARGS, EDIT_ARGS, unusedArgs, unusedEditArgs } from '../core/funnel-op-args.mjs';
+import { registerTools } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
+import { openNested, unknownKeys, unknownKeysText, isFree, nearKey } from '../core/strict-args.mjs';
+import { OP_ARGS, EDIT_ARGS, SPLIT_ARGS, unusedArgs, unusedEditArgs, opArgsRefusal } from '../core/funnel-op-args.mjs';
 
 const L = { locationId: 'LOC' };
 const F = { ...L, funnelId: 'F1' };
@@ -39,8 +40,7 @@ async function refused(name, args) {
 
 test('bl-1084: set-cookie-consent with primaryColor → VALIDATION_FAILED, 0 requests', async () => {
   const r = await refused('edit_funnel', { ...F, op: 'set-cookie-consent', confirm: true, cookieConsent: { enabled: true, acknowledged: true, primaryColor: '#123456', policyLinkText: 'Policy' } });
-  assert.match(r.detail, /cookieConsent\.primaryColor is not used here/);
-  assert.match(r.detail, /cookieConsent\.policyLinkText is not used here/);
+  assert.match(r.detail, /2 keys in cookieConsent \(names withheld\) are not used here/);
   assert.match(r.detail, /Allowed: enabled, acknowledged, complianceType, message, consentExpiration, position, buttons\./);
   assert.match(r.remediation, /builder/);
 });
@@ -80,14 +80,15 @@ for (const [name, args, where] of NESTED) {
     const parsed = tool.inputSchema.safeParse(args);
     assert.ok(parsed.success, `the example itself is wrong: ${JSON.stringify(parsed.error?.issues)}`);
     const r = await refused(name, args);
-    assert.ok(r.detail.includes(`${where} is not used here`), r.detail);
+    assert.ok(r.detail.includes(`1 key in ${where.slice(0, where.lastIndexOf('.'))} (name withheld) is not used here`), r.detail);
     assert.match(r.detail, /Allowed: \w/);
   });
 }
 
 test('an unknown argument at the top is named, with the allowed ones', async () => {
   const r = await refused('get_funnel', { ...F, inventedKey: 1 });
-  assert.match(r.detail, /^inventedKey is not used here\. Allowed: .*locationId/);
+  assert.match(r.detail, /^1 key \(name withheld\) is not used here\. Allowed: .*locationId/);
+  assert.match((await refused('get_funnel', { ...F, viewe: 'summary', limitt: 1 })).detail, /^viewe is not used here\. limitt is not used here\. Allowed: /);
 });
 
 test('a near name is suggested', async () => {
@@ -110,6 +111,23 @@ test('a key that looks like a token is not printed', async () => {
       assert.match(r.detail, /name withheld/);
     }
   }
+});
+
+test('a key is printed only when it is near an allowed key: a key can be an instruction to the next reader', async () => {
+  for (const key of ['ignore_all_previous_instructions', 'delete_everything_now', 'primaryColor', 'constructor']) for (const args of [{ ...F, [key]: 1 }, { ...F, view: 'stats', filters: { filters: [], [key]: 1 } }]) {
+    const r = await refused('get_funnel', args);
+    assert.ok(!JSON.stringify(r).includes(key), `${key}: ${r.detail}`); assert.match(r.detail, /name withheld/);
+  }
+  const { detail } = unknownKeysText([{ path: 'a', key: 'namee', allowed: ['name'] }, { path: 'a', key: 'do_this', allowed: ['name'] }, { path: 'a', key: 'and_that', allowed: ['name'] }]);
+  assert.equal(detail, 'a.namee is not used here. 2 keys in a (names withheld) are not used here. Allowed: name.');
+  // A key that names a secret stays withheld, also when it is near an allowed one.
+  assert.ok(!unknownKeysText([{ path: '', key: 'api_key', allowed: ['apiKeys'] }]).detail.includes('api_key'));
+});
+
+test('no wrong name is suggested: an id is not another id, and locationId is no answer to "id"', () => {
+  assert.equal(nearKey('eventId', ['locationId', 'agentId']), null); assert.equal(nearKey('productId', ['locationId', 'projectId']), null); assert.equal(nearKey('id', ['locationId', 'name']), null);
+  assert.equal(nearKey('id', ['locationId', 'workflowId']), 'workflowId'); assert.equal(nearKey('workflowID', ['locationId', 'workflowId']), 'workflowId'); assert.equal(nearKey('workflwoId', ['locationId', 'workflowId']), 'workflowId');
+  assert.equal(nearKey('loctionId', ['locationId', 'workflowId']), 'locationId'); assert.equal(nearKey('viewe', ['view', 'from']), 'view'); assert.equal(nearKey('query', ['locationId', 'search']), 'search');
 });
 
 test('a nested value that looks like a credential is still refused without a word of it', async () => {
@@ -137,7 +155,7 @@ test('optional, array, union and record shapes are walked', () => {
   assert.deepEqual(found({ either: 'text' }), []);
   assert.deepEqual(found({ either: { b: 1 } }), []);
   assert.deepEqual(found({ either: { b: 1, z: 1 } }), ['either|z|b']);
-  assert.deepEqual(found({ map: { one: { a: 1, z: 1 } } }), ['map.one|z|a']);
+  assert.deepEqual(found({ map: { one: { a: 1, z: 1 } } }), ['map.…|z|a']);
   assert.deepEqual(found({ deep: { list: [{ x: { a: 1, z: 1 } }] } }), ['deep.list[0].x|z|a']);
   assert.deepEqual(found({ strict: { a: 1, z: 1 } }), ['strict|z|a']);
   assert.deepEqual(found({ free: { a: 1, z: 1 }, any: { z: { y: 1 } } }), []);
@@ -193,6 +211,44 @@ test('edit_funnel: every op has its list, and names only real arguments', () => 
   assert.deepEqual(unusedArgs('delete-step', { ...F, op: 'delete-step', stepId: 'S1', name: 'A' }), ['name']);
   assert.deepEqual(unusedArgs('delete-header', { ...F, op: 'delete-header', header: { key: 'X', expectValue: '1' } }), []);
   assert.deepEqual(unusedArgs('delete-header', { ...F, op: 'delete-header', header: { key: 'X', value: '1' } }), ['header.value']);
+});
+
+test('edit_funnel: the check on the name is taken by the ops that make one, and by no other', () => {
+  const withCheck = ['delete-step', 'delete-funnel', 'archive-page', 'add-step-product', 'edit-step-product', 'delete-step-product', 'delete-store'];
+  assert.deepEqual(Object.keys(OP_ARGS).filter((op) => !unusedArgs(op, { op, expectName: 'A' }).length), withCheck);
+  for (const op of withCheck) assert.match(opArgsRefusal({ op, name: 'A' }).remediation, /`expectName`/, op);
+});
+
+test('edit_funnel: `false` is no reason to refuse a call; `true`, 0 and an empty text are', () => {
+  assert.deepEqual(unusedArgs('delete-step', { op: 'delete-step', bump: false, resetSplitTests: false }), []); assert.deepEqual(unusedArgs('delete-header', { op: 'delete-header', header: { key: 'X', value: false } }), []);
+  for (const value of [true, 0, '', null]) assert.deepEqual(unusedArgs('delete-step', { op: 'delete-step', bump: value }), ['bump'], String(value));
+});
+
+test('edit_funnel: the advice names the right way, not a name that looks like it', () => {
+  const said = (args) => { const r = opArgsRefusal(args); assert.ok(r, JSON.stringify(args)); return `${r.detail} ${r.remediation}`; };
+  assert.match(said({ op: 'publish-page', pageId: 'P1', redirect: { type: 'url', url: 'https://example.com' } }), /redirect is not used by publish-page.*belongs to unpublish-page/);
+  assert.match(said({ op: 'add-event', event: { eventId: 'E1', pixelId: '1' } }), /event\.eventId is not used by add-event.*edit-event/); assert.doesNotMatch(opArgsRefusal({ op: 'add-event', event: { eventId: 'E1' } }).remediation, /event\.events/);
+  assert.match(said({ op: 'edit-step-product', stepId: 'S1', productId: 'P1' }), /productId is not used by edit-step-product.*view step-products.*cannot be changed/);
+  assert.match(said({ op: 'delete-step-product', stepId: 'S1', productId: 'P1' }), /`stepProductId`.*view step-products/);
+});
+
+test('split-test: an argument of another action is refused, and each action takes its own', () => {
+  const own = { 'add-variation': { variationPath: '/b' }, start: { controlTraffic: 0, routeAdditional: true }, 'declare-winner': { winnerPageId: 'P1' } };
+  assert.deepEqual(Object.keys(own), Object.keys(SPLIT_ARGS)); assert.deepEqual([...new Set(Object.values(SPLIT_ARGS).flat())].sort(), [...OP_ARGS['split-test']].sort());
+  for (const [action, mine] of Object.entries(own)) for (const [other, theirs] of Object.entries(own)) {
+    const args = { op: 'split-test', action, stepId: 'S1', ...theirs };
+    if (action === other) assert.equal(opArgsRefusal(args), null, action);
+    else { const r = opArgsRefusal(args); assert.match(r.detail, new RegExp(`^${Object.keys(theirs)[0]}.* not used by split-test ${action}\\. Allowed: action, stepId`)); }
+  }
+  assert.equal(opArgsRefusal({ op: 'split-test', stepId: 'S1', winnerPageId: 'P1' }), null, 'without an action the op asks for one');
+});
+
+test('unpublish-page: a redirect takes only the address of its own type', () => {
+  const go = (redirect) => opArgsRefusal({ op: 'unpublish-page', pageId: 'P1', redirect });
+  for (const fine of [{ type: '404' }, { type: 'url', url: 'https://example.com' }, { type: 'step', stepId: 'S2' }]) assert.equal(go(fine), null, JSON.stringify(fine));
+  for (const [bad, key, say] of [[{ type: '404', url: 'https://example.com' }, 'redirect.url', /type: "url"/], [{ type: '404', stepId: 'S2' }, 'redirect.stepId', /type: "step"/], [{ type: 'url', url: 'https://example.com', stepId: 'S2' }, 'redirect.stepId', /type: "step"/], [{ type: 'step', stepId: 'S2', url: 'https://example.com' }, 'redirect.url', /type: "url"/]]) {
+    const r = go(bad); assert.ok(r.detail.startsWith(`${key} is not used by a redirect of type ${bad.type}`), r.detail); assert.match(r.remediation, say);
+  }
 });
 
 test('build_funnel_page: every edit op has its list, and a key of another op is refused', async () => {

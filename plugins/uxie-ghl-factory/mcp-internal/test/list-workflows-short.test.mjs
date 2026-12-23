@@ -2,7 +2,7 @@
 // details:true gives the answer that the tool gave before.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS } from '../core/tools.mjs';
+import { TOOLS } from './helpers/tools.mjs';
 import { shortRoster } from '../core/workflow-search.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'list_workflows');
@@ -39,6 +39,53 @@ test('a long list comes in pages of 100: the total is exact, and the answer says
   assert.equal(last.nextCursor, null);
   assert.equal(last.more, undefined);
   assert.deepEqual([...first.workflows, ...second.workflows, ...last.workflows].map((w) => w.id), many.map((w) => w._id));
+});
+
+test('the cursor alone goes on with the same list: every filter is in it, also the two that HighLevel applies', async () => {
+  const all = Array.from({ length: 350 }, (_, i) => row(i + 1)); const asked = [];
+  // HighLevel filters by status and by search; the rest is done here.
+  const page = async (args) => {
+    const res = await tool.handler(tool.inputSchema.parse({ locationId: 'L', ...args }), { state: {}, makeGw: () => ({ rail: 'jwt', call: async () => ({ ok: true, json: {} }) }), listWorkflowsComplete: async ({ input }) => {
+      asked.push(input); return walk(all.filter((w) => (!input.status || w.status === input.status) && (!input.search || w.name.includes(input.search)))); } });
+    assert.equal(res.ok, true, res.detail); return res.data;
+  };
+  for (const filters of [{ status: 'published' }, { search: 'Flow 1' }, { status: 'draft', search: 'Flow 2', folderId: 'root' }, { statuses: ['published'], updatedAfter: '2026-10-05T00:00:00Z', sort: { field: 'updatedAt', direction: 'desc' } }, { ids: all.slice(0, 7).map((w) => w._id) }]) {
+    const seen = []; let next = await page({ ...filters, limit: 20 });
+    const whole = await page({ ...filters, limit: 1000 });
+    for (;;) { seen.push(...next.workflows); if (!next.nextCursor) break; assert.equal(next.total, whole.total); next = await page({ cursor: next.nextCursor, limit: 20 }); assert.equal(next.changed, undefined); }
+    assert.deepEqual(seen, whole.workflows, JSON.stringify(filters)); assert.equal(seen.length, whole.total);
+  }
+  assert.ok(asked.every((input) => !('cursor' in input) && !('folderId' in input)));
+});
+
+test('a cursor next to another filter or another account is refused; next to the same filter it is fine', async () => {
+  const run = (args) => tool.handler({ locationId: 'L', ...args }, { state: {}, makeGw: () => ({ rail: 'jwt', call: async () => ({ ok: true, json: {} }) }), listWorkflowsComplete: async () => walk(many) });
+  const { nextCursor } = (await run({ status: 'published', sort: { field: 'name' } })).data;
+  for (const other of [{ status: 'draft' }, { search: 'x' }, { folderId: 'F1' }, { sort: { field: 'updatedAt' } }, { locationId: 'OTHER' }, { ids: ['w001'] }]) {
+    const r = await run({ ...other, cursor: nextCursor });
+    assert.equal(r.code, 'VALIDATION_FAILED', JSON.stringify(other)); assert.match(r.detail, /cursor/); assert.match(r.detail, new RegExp(Object.keys(other)[0])); assert.match(r.remediation, /cursor/);
+  }
+  assert.equal((await run({ status: 'published', sort: { field: 'name' }, cursor: nextCursor })).ok, true);
+  for (const cursor of ['o100.abcdef012345', 'next', 'o=x&n=1', `${nextCursor}&other=1`]) assert.match((await run({ cursor })).detail, /not one that this tool gave/, cursor);
+});
+
+test('rows that were added, removed or moved between two pages: the answer says so', async () => {
+  const first = await list(walk(many));
+  for (const [now, why] of [[many.slice(1), /250.*249/], [[row(0), ...many], /250.*251/], [[row(0), ...many.slice(1)].filter((w) => w._id !== 'w050').concat(row(251)), /order/]]) {
+    const next = await list(walk(now), { cursor: first.nextCursor });
+    assert.match(next.changed, why); assert.match(next.changed, /missing or appear twice.*without a cursor/);
+    if (next.nextCursor) assert.ok((await list(walk(now), { cursor: next.nextCursor })).changed || /order/.test(String(why)), 'the pages after it say so too');
+  }
+  assert.equal((await list(walk(many), { cursor: first.nextCursor })).changed, undefined);
+});
+
+test('a long list of ids is not put into the cursor: send the ids again', async () => {
+  const ids = Array.from({ length: 200 }, (_, i) => many[i]._id.padEnd(36, 'x')); const rows = many.slice(0, 200).map((w, i) => ({ ...w, _id: ids[i] }));
+  const first = await list(walk(rows), { ids, limit: 50 });
+  assert.ok(first.nextCursor.length < 600, String(first.nextCursor.length)); assert.match(first.more, /the same ids/);
+  assert.equal((await list(walk(rows), { ids, limit: 50, cursor: first.nextCursor })).workflows[0].id, ids[50]);
+  const deps = { state: {}, makeGw: () => ({ rail: 'jwt', call: async () => ({ ok: true, json: {} }) }), listWorkflowsComplete: async () => walk(rows) };
+  assert.match((await tool.handler({ locationId: 'L', cursor: first.nextCursor }, deps)).detail, /ids/); assert.match((await tool.handler({ locationId: 'L', ids: ids.slice(1), cursor: first.nextCursor }, deps)).detail, /ids/);
 });
 
 test('limit sets the size of a page', async () => {

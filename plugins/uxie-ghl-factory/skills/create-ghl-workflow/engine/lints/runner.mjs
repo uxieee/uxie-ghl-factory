@@ -83,7 +83,7 @@ export function runLints(doc, {
       // Every condition GHL would save and never match: the picker's vocabulary, step numbers, custom-value keys, lists.
       for (const f of checkConditions(T, { catalog, customFields, customValues })) {
         const vocab = f.code === 'IFELSE_VOCAB';
-        F('platform', vocab ? 'ifelse-vocab' : f.code, vocab || f.severity === 'warn' ? 'warning' : 'error',
+        F('platform', vocab ? 'ifelse-vocab' : f.code, f.severity === 'warn' ? 'warning' : 'error',   // the same line as publish_workflow draws
           `if/else '${f.stepName ?? f.stepId}'${f.branch ? ` [${f.branch}]` : ''}: ${f.found}${vocab ? '' : ` — ${f.why}. Fix: ${f.fix}`}`, { stepId: f.stepId });
       }
       // The third argument is the warn FUNCTION itself (contact-field-shapes.mjs:155). It was passed as { warn }, so the first

@@ -151,7 +151,7 @@ test('through the real MCP server: the filter is declared, 31 days passes, 40 is
     assert.equal(over.isError, true, '40 days must be refused by the schema');
     const stray = await run({ triggerType: ['contact_tag'], contactId: 'c1' });
     assert.equal(stray.json.code, 'VALIDATION_FAILED', 'a misspelt filter key must be refused, not dropped into a broader count');
-    assert.match(stray.json.detail, /triggerCountFilter\.contactId is not used here\. Allowed: /);
+    assert.match(stray.json.detail, /1 key in triggerCountFilter \(name withheld\) is not used here\. Allowed: /);
     assert.equal(f.calls.filter((c) => c.method === 'POST').length, 1, 'only the good call reached GHL');
   } finally { await client.close(); }
 });

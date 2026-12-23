@@ -212,6 +212,14 @@ function orderPopups(pageData, o) {
 const SECTION_SET = ['sticky', 'width', 'fullWidthRows', 'styles', 'visibility', 'customClass', 'bgImage', 'entranceAnimation', ...LAYER_SPEC_KEYS];
 const ELEMENT_SET = ['title', 'dynamicText', 'extra', 'styles', 'entranceAnimation', 'hoverAnimation', ...LAYER_SPEC_KEYS, 'appendCss'];
 const isEmpty = (v) => v !== null && typeof v === 'object' && Object.keys(v).length === 0;
+/** A setting without what says nothing: null, '', false, {} and [] are all "not set". */
+const said = (v) => {
+  if (Array.isArray(v)) { const list = v.map(said).filter((x) => x !== undefined); return list.length ? list : undefined; }
+  if (v !== null && typeof v === 'object') { const rest = Object.entries(v).map(([k, x]) => [k, said(x)]).filter(([, x]) => x !== undefined); return rest.length ? Object.fromEntries(rest) : undefined; }
+  return v === null || v === '' || v === false ? undefined : v;
+};
+const saysTheSame = (a, b) => JSON.stringify(said(a)) === JSON.stringify(said(b));
+const NOTE_OLD_RULES = 'note: the old rules of this node were not found verbatim (a builder-saved sheet is minified); they stay until the page is next saved in the builder';
 function straySetKeys(o, takes) {
   const stray = Object.keys(o).filter((k) => k !== 'op' && k !== 'nodeId' && o[k] !== undefined && !takes.includes(k));
   if (!stray.length) return null;
@@ -247,15 +255,20 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
         if (!SECTION_SET.some((k) => o[k] !== undefined)) { report.push({ i, op: 'set', nodeId: o.nodeId, error: `set on a section needs one of ${SECTION_SET.join(', ')}` }); continue; }
         const stray = straySetKeys(o, SECTION_SET);
         if (stray) { report.push({ i, op: 'set', nodeId: o.nodeId, error: stray }); continue; }
-        if (SECTION_SET.every((k) => o[k] === undefined || isEmpty(o[k]))) { report.push({ i, op: 'set', nodeId: o.nodeId, error: `this set changes nothing: give at least one value in ${SECTION_SET.join(', ')}` }); continue; }
         let knobs; let styling;
         try { knobs = sectionKnobs(o); styling = sectionStylingPatch(o); } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
-        const meta = hit.node; const changed = [];
+        const meta = hit.node; const changed = []; const was = structuredClone(meta);
         for (const [layer, patch] of Object.entries(styling.merge)) { mergeInto(meta, layer, patch); changed.push(...Object.keys(patch).map((k) => `${layer}.${k}`)); }
         for (const [k, v] of Object.entries(styling.replace)) { meta[k] = v; changed.push(k); }
+        // An empty value takes away what is stored; where nothing is stored, it changes nothing.
+        if (SECTION_SET.every((k) => o[k] === undefined || isEmpty(o[k])) && saysTheSame(was, meta)) { report.push({ i, op: 'set', nodeId: o.nodeId, error: `this set changes nothing: give at least one value in ${SECTION_SET.join(', ')}` }); continue; }
         if (styling.touchesCss) {
           const sid = hit.section.id;
-          let css = `${hit.section.general?.sectionStyles ?? ''}${nodeLayerCss({ ...meta, id: sid })}`;
+          // A later rule wins, but a value that is gone has no later rule: its old rule must leave the sheet.
+          const old = nodeLayerCss({ ...was, id: sid }); const sheet = hit.section.general?.sectionStyles ?? '';
+          const isGone = Object.entries(styling.replace).some(([k, map]) => Object.keys(said(was[k]) ?? {}).some((p) => !(p in map)));
+          if (old && isGone && !sheet.includes(old)) changed.push(NOTE_OLD_RULES);
+          let css = `${old ? sheet.split(old).join('') : sheet}${nodeLayerCss({ ...meta, id: sid })}`;
           if (o.entranceAnimation) css = stripAnimationCss(css, sid) + entranceCss(sid, meta.class);
           hit.section.general = { ...(hit.section.general ?? {}), sectionStyles: css };
           changed.push('section.general.sectionStyles');
@@ -274,7 +287,7 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
           changed.push('section.general.sectionStyles');
         }
         meta.updated = true;
-        report.push({ i, op: 'set', nodeId: o.nodeId, meta: 'section', changed, expect: { extra: { ...knobs.extra, ...(styling.merge.extra ?? {}) }, class: { ...knobs.cls, ...(styling.merge.class ?? {}) }, styles: styling.merge.styles ?? {}, wrapper: styling.merge.wrapper ?? {}, ...styling.replace } });
+        report.push({ i, op: 'set', nodeId: o.nodeId, meta: 'section', changed, expect: { extra: { ...knobs.extra, ...(styling.merge.extra ?? {}) }, class: { ...knobs.cls, ...(styling.merge.class ?? {}) }, styles: styling.merge.styles ?? {}, wrapper: styling.merge.wrapper ?? {}, ...styling.replace }, whole: Object.keys(styling.replace) });
         continue;
       }
       const stray = straySetKeys(o, ELEMENT_SET);
@@ -384,7 +397,7 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
           hit.section.general = { ...(hit.section.general ?? {}), sectionStyles: `${cur}${add}` };
           if (!changed.includes('section.general.sectionStyles')) changed.push('section.general.sectionStyles');
         }
-        if (stale) changed.push('note: the old rules of this node were not found verbatim (a builder-saved sheet is minified); they stay until the page is next saved in the builder');
+        if (stale) changed.push(NOTE_OLD_RULES);
       }
       if (!changed.length) { report.push({ i, op: 'set', nodeId: o.nodeId, error: `this set changes nothing: give at least one value in ${ELEMENT_SET.filter((k) => k !== 'appendCss').join(', ')}` }); continue; }
       hit.node.updated = true;
@@ -577,6 +590,8 @@ export function verifyEdits(stored, report) {
           if (!sameValue(hit?.node?.[key]?.[k], v)) wrong.push(`${key}.${k}`);
         }
       }
+      // A map that was replaced holds nothing but what was sent.
+      for (const key of r.whole ?? []) for (const k of Object.keys(said(hit?.node?.[key]) ?? {})) if (!(k in r.expect[key])) wrong.push(`${key}.${k}`);
       if (typeof r.expect?.title === 'string' && hit?.node?.title !== r.expect.title) wrong.push('title');
       // A set that expects nothing proves nothing.
       const expects = Object.values(r.expect ?? {}).some((v) => (v && typeof v === 'object' ? Object.keys(v).length > 0 : v !== undefined)) || (r.changed ?? []).length > 0;

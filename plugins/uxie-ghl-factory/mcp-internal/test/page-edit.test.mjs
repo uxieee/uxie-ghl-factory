@@ -225,6 +225,27 @@ test('a set that changes nothing is never "applied"', () => {
   assert.equal(verifyEdits(data, [{ op: 'set', nodeId: p.id, changed: [], expect: {} }])[0].applied, false);
 });
 
+test('a section set with an empty value clears what is stored; it "changes nothing" only when nothing is stored', () => {
+  const { section, data } = fixture();
+  const styled = applyPageEdits(data, [{ op: 'set', nodeId: section.id, customClass: ['hero'], mobileStyles: { paddingTop: 7 }, visibility: { hideMobile: true } }]);
+  assert.deepEqual(styled.errors, []); assert.match(findNode(styled.pageData, section.id).section.general.sectionStyles, /padding-top:7px/);
+  const stored = (page) => findNode(page, section.id).node;
+  const cases = [[{ customClass: [] }, (n) => n.extra.customClass.value, []], [{ mobileStyles: {} }, (n) => n.mobileStyles, {}], [{ visibility: {} }, (n) => n.extra.visibility.value.hideMobile, false]];
+  for (const [change, get, want] of cases) {
+    const edit = { op: 'set', nodeId: section.id, ...change };
+    const { report, errors, pageData } = applyPageEdits(styled.pageData, [edit]);
+    assert.deepEqual(errors, [], JSON.stringify(change)); assert.deepEqual(get(stored(pageData)), want);
+    assert.equal(verifyEdits(pageData, report)[0].applied, true, JSON.stringify(change));
+    assert.equal(verifyEdits(styled.pageData, report)[0].applied, false, `${JSON.stringify(change)}: the old value is still stored`);
+    assert.equal(applyPageEdits(data, [edit]).errors.length, 1, `${JSON.stringify(change)}: nothing is stored`); assert.equal(applyPageEdits(pageData, [edit]).errors.length, 1);
+  }
+  // The rule of a map that was cleared leaves the sheet too; a sheet that the builder wrote says that it can stay.
+  const cleared = applyPageEdits(styled.pageData, [{ op: 'set', nodeId: section.id, mobileStyles: {} }]);
+  assert.doesNotMatch(findNode(cleared.pageData, section.id).section.general.sectionStyles, /padding-top:7px/);
+  const minified = structuredClone(styled.pageData); const sheet = findNode(minified, section.id).section.general; sheet.sectionStyles = sheet.sectionStyles.replaceAll('{', ' {');
+  assert.match(applyPageEdits(minified, [{ op: 'set', nodeId: section.id, mobileStyles: {} }]).report[0].changed.join(' '), /note: the old rules/);
+});
+
 test('a section key on an element is refused by name, not dropped', () => {
   const { h, data } = fixture();
   const { report, errors } = applyPageEdits(data, [{ op: 'set', nodeId: h.id, title: 'Head', visibility: { hideMobile: true } }]);

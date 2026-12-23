@@ -25,7 +25,7 @@ export function mixedCaseTagRows(conditions) {
 }
 
 // The message a reader acts on. One place, so the lint, the sweep and the tests say the same thing.
-export const tagCaseFix = (value) => `edit_workflow { op: 'replaceTag', oldTag: '${value}', newTag: '${value.toLowerCase()}', allowNoop: true }`;
+export const tagCaseFix = (value) => `edit_workflow { ops: [{ op: 'replaceTag', oldTag: '${value}', newTag: '${value.toLowerCase()}', allowNoop: true }] }`;
 export const TAG_CASE_NOT_COVERED = 'Checked and NOT affected: add/remove-tag STEPS (GHL lower-cases their value at write: a mixed-case add stored the lower-case tag, a mixed-case remove removed it). NOT fired: the tag rows of other trigger types (customer_reply, appointment, invoice, note_add, custom_date_reminder), which compare the same stored name.';
 
 // The mixed-case tag values in ONE if/else step's stored attributes: [{ branch, values }].
