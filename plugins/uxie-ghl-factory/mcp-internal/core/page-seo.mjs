@@ -10,7 +10,10 @@
 // The route also writes name and url. So the body carries the values from the fresh record read the
 // target check just did, and the read-back verifies they are still those values: a mismatch means the
 // page was renamed or moved between the read and the write, and is reported, never papered over.
-import { SEO_KEYS } from './page-edit.mjs';
+import { CODES, fail, fromHttp } from './errors.mjs';
+import { SEO_KEYS, seoDiff, seoMeta } from './page-edit.mjs';
+import { withFailureData } from './page-writes.mjs';
+import { afterUncertainWrite, readBack, readBackData, readBackFailure, readFailed } from './read-back.mjs';
 
 /** The one POST: the record's own name and url, and every one of the 8 meta keys. */
 export function metaPost(pageId, record, meta) {
@@ -40,4 +43,57 @@ export function recordDrift(sent, after) {
   if (after?.name !== sent.name) drift.push({ key: 'name', sent: sent.name, readBack: after?.name ?? null });
   if (after?.url !== sent.url) drift.push({ key: 'url', sent: sent.url, readBack: after?.url ?? null });
   return drift;
+}
+
+/**
+ * The SEO write of a page and the check of it, for both modes of build_funnel_page. record: the page record as it was read.
+ * It answers { failure } when the record is not that of this page, else:
+ *   before, meta   the SEO values from before, and the ones to send: also as `meta` of the draft
+ *   next           the read of the record, for the reader of an answer
+ *   send(...)      the one POST: { failure } or { landed }, landed when only a read showed that it is saved
+ *   standing(waits)  one sentence for the answer when the draft failed after it
+ *   check(waits)   reads the record again: { result, wrong, view, failure }. view goes into the answer; failure: name or address changed
+ */
+export function seoWriteOf({ gw, args, record }) {
+  // It writes the RECORD (name, url and meta), so the record must be that of this location and funnel: the check of step and page is not enough.
+  const target = checkRecord(record, args);
+  if (!target.ok) return { failure: fail(CODES.VALIDATION_FAILED, `SEO target check refused: ${target.reason}`, 'Nothing was written. Pass a page of this location and funnel.') };
+  const before = record.meta ?? {};
+  const meta = seoMeta(before, args.seo);
+  const request = metaPost(args.pageId, record, meta);
+  const path = `/funnels/page/${encodeURIComponent(args.pageId)}`;
+  const next = { tool: 'raw_request', args: { locationId: args.locationId, method: 'GET', path } };
+  const partOf = (r) => ({ name: r?.name, url: r?.url, meta: r?.meta ?? {} });
+  let last = null;
+  const options = { before: partOf(record), saved: (v) => seoDiff(v.meta, args.seo).length === 0, read: async () => {
+    const r = await gw.call('GET', path);
+    if (!r.ok) throw readFailed(r);
+    last = r.json ?? {};
+    return partOf(last);
+  } };
+  const send = async ({ call, waits }) => {
+    const write = await call(() => gw.call(request.method, request.path, request.body));
+    if (!write.threw && write.value.ok) return {};
+    const judged = await afterUncertainWrite({ write, readBack: { ...options, ...waits() } });
+    if (judged.answer === null) return { failure: withFailureData(write.threw ? write.failure : fromHttp(write.value.status, write.value.json), { note: 'nothing was written: the page-record SEO write was refused, so the autosave was not sent' }) };
+    if (judged.answer !== 'saved') return { failure: withFailureData(readBackFailure(judged, { what: 'the SEO values', next, seen: 'The page draft was not sent.' }), { pageId: args.pageId, ...readBackData(judged, next) }) };
+    return { landed: { writeAnswer: judged.writeAnswer, writeNote: judged.writeNote } };
+  };
+  const check = async (waits) => {
+    last = null;
+    const result = await readBack({ ...options, ...waits() });
+    const wrong = last ? seoDiff(last.meta ?? {}, args.seo) : [];
+    const drift = last ? recordDrift(request.body, last) : [];
+    return { result, wrong,
+      view: { applied: result.answer === 'saved', ...(wrong.length ? { notApplied: wrong } : {}), attempts: result.reads, recordRoute: request.path, ...(drift.length ? { recordDrift: drift } : {}) },
+      failure: drift.length ? fail(CODES.VERIFY_FAILED, `the SEO was written but the page record's ${drift.map((d) => d.key).join(' and ')} did not read back as sent`,
+        'The page was probably renamed or moved between this call\'s read and its write (the SEO route writes name and url too). Re-read the page record and the step; restore the name/url if ours overwrote a concurrent change.') : null };
+  };
+  /** For the answer when the page draft failed after send(): are the SEO values there? Only a read can say it, also after a 201. */
+  const standing = async (waits) => {
+    const { result, wrong } = await check(waits);
+    if (result.answer === 'saved') return 'The SEO values are on the page record already.';
+    return `The SEO values were sent, but a read does not show them on the page record${wrong.length ? ` (${wrong.join(', ')})` : ''}.`;
+  };
+  return { before, meta, next, send, check, standing };
 }

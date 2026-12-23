@@ -41,6 +41,19 @@ in a call. Every part was tested with recorded or made-up answers of HighLevel. 
 - **Wrong conditions are found in stored workflows too.** `publish_workflow` and `repair_workflow` refuse an If/Else or Router condition that
   can never match, as a build does, and give the repair; `skipConditionCheck: true` lets it through. `check_workflow` and
   `validate_workflow` list these conditions.
+- **A small change of a page is a small call** (bl-1087). The new edit `replace-text` of `build_funnel_page` changes one exact text, for example a link in
+  a long legal text, without a read and without the rest of the text: 213 characters for a link that took 33,393 before. It changes only what a
+  visitor reads. A class, a link, a code or a piece of a merge field is changed only when the text itself or `nodeId` says so.
+- **A large page goes through a file** (bl-1090). `get_funnel` view `page` lists the elements of a page, finds one by its text, and with `writeTo`
+  writes the whole page to a file; `build_funnel_page` saves it from `contentPath`. Tried up to 1.5 MB with a made-up server. It refuses a file of
+  another page, a file older than the stored page, and one that would break the page. A publish shows a preview of the file first.
+- **Sections and SEO in one call, and a borrowed global section** (bl-1239, bl-1094). `{sections, seo}` builds a new step at once, and
+  `{globalSection: {id, fromPageId}}` puts the shared header or footer of the funnel on a page.
+- **`null` takes an animation away** (bl-800).
+- **A refused raw request says what to change** (bl-1584). When HighLevel's answer names a field, the advice says: leave it out, add it, or send it
+  as another type. Before, it said only to look at the target. 186 of the 318 different refusals in our records become clear.
+- **A tool never writes over a file that is there.** `export_workflow` and `get_workflow_logs` replace only their own earlier file of the same
+  workflow, and only when nobody has changed it. A file from an older version of the plugin does not say this, so choose a new path once.
 
 ### Fixed
 - **A message that waits for the send window is no longer lost** (bl-494, bl-742). HighLevel holds an email or SMS until the send window

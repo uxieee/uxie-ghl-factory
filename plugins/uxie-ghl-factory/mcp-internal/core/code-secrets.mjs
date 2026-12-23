@@ -25,7 +25,10 @@ export const CODE_KEYS = new Set([
   'headTrackingCode', 'bodyTrackingCode', 'trackingCodeHead', 'trackingCodeBody', // a funnel's tracking code
   'customCss', 'appendCss', 'pageStyles', 'css',
   'customCode', 'rawCustomCode', 'html', 'rawHTML', 'js',
+  'oldText', 'newText',                                                           // one small change in a text of a page
 ]);
+/** Of these, the ones that may hold the mark of a hidden value: page-text.mjs puts the stored value back. */
+export const MARK_KEYS = new Set(['oldText', 'newText']);
 
 // See "SIGNED STORAGE URLS" in errors.mjs. Its `token=<uuid>` is an address, not a key.
 export const SIGNED_STORAGE_URL = /https:\/\/(?:firebasestorage\.googleapis\.com|storage\.googleapis\.com)\/[^\s"'<>\\,;)]+/g;
@@ -124,7 +127,7 @@ const LOGIN_CLAIM = /"(?:alg|exp|iat|sub|aud|iss|jti)"\s{0,9}:/;
 
 function findShape(text, { glued = false } = {}) {
   for (const [what, pattern, check] of SHAPES) {
-    for (const m of text.matchAll(pattern)) if (!check || check(m, glued)) return { what, at: m.index };
+    for (const m of text.matchAll(pattern)) if (!check || check(m, glued)) return { what, at: m.index, value: m[0] };
   }
   return null;
 }
@@ -323,50 +326,51 @@ function namedValueAt(text, name, start, end, inComment) {
 
   for (const pattern of QUOTED) {
     const m = matchAt(pattern, text, end);
-    if (m && isKey(valueFrom(text, pattern.lastIndex, m[1]))) return true;
+    const value = m && valueFrom(text, pattern.lastIndex, m[1]);
+    if (m && isKey(value)) return value;
   }
   if (!inComment && !NOT_STRICT.test(name)) {
     const ahead = text.slice(Math.max(0, start - before.length - 20), start - before.length);
     const isWord = (value, isCompared) => isChosenWord(value, kind, ahead, wordsOf(whole), isCompared) && !isPublic(whole, value);
     const direct = matchAt(DIRECT, text, end);
-    if (direct && isWord(valueFrom(text, DIRECT.lastIndex, direct[1]), /[!=]=/.test(direct[0]))) return true;
+    if (direct && isWord(valueFrom(text, DIRECT.lastIndex, direct[1]), /[!=]=/.test(direct[0]))) return valueFrom(text, DIRECT.lastIndex, direct[1]);
     const turned = TURNED_ROUND.exec(text.slice(Math.max(0, start - 280), start));
-    if (turned && isWord(turned[2], true)) return true;
+    if (turned && isWord(turned[2], true)) return turned[2];
   }
   const comma = matchAt(AFTER_COMMA, text, end);
   if (comma) {
     const value = valueFrom(text, AFTER_COMMA.lastIndex, comma[1]);
     const isCall = /\(\s*["'`]$/.test(text.slice(Math.max(0, start - before.length - 12), start - before.length));
-    if (isCall ? isKey(value) : value.length >= 16 && looksRandom(value) && !isPublic(whole, value)) return true;
+    if (isCall ? isKey(value) : value.length >= 16 && looksRandom(value) && !isPublic(whole, value)) return value;
   }
   const near = matchAt(NEARBY, text, end);
   // `class="token" data-id="…"` and `…</b><i id="…"` are the next attribute or tag, not this name's value.
-  if (near && !/^["'`]\s+[\w:-]+=|<\/?[a-z!]/i.test(near[1]) && /^[\w+/=.~:%@!#$-]+$/.test(near[3]) && looksRandom(near[3]) && !isPublic(whole, near[3])) return true;
+  if (near && !/^["'`]\s+[\w:-]+=|<\/?[a-z!]/i.test(near[1]) && /^[\w+/=.~:%@!#$-]+$/.test(near[3]) && looksRandom(near[3]) && !isPublic(whole, near[3])) return near[3];
   const query = /[?&]$/.test(text.slice(Math.max(0, start - before.length - 1), start - before.length)) && matchAt(IN_QUERY, text, end);
-  if (query && isKey(query[1])) return true;
+  if (query && isKey(query[1])) return query[1];
   const isSignature = name.toLowerCase() === 'signature'; // in words and comments: the checksum of a file
   const bare = matchAt(BARE, text, end);
-  if (bare && !isSignature && couldBeBareKey(bare[1], kind, text[BARE.lastIndex] ?? '') && !isPublic(whole, bare[1])) return true;
+  if (bare && !isSignature && couldBeBareKey(bare[1], kind, text[BARE.lastIndex] ?? '') && !isPublic(whole, bare[1])) return bare[1];
   const tag = matchAt(IN_TAG, text, end);
-  if (tag && isKey(tag[1])) return true;
+  if (tag && isKey(tag[1])) return tag[1];
   const path = matchAt(IN_PATH, text, end);
-  if (path && looksRandom(path[1])) return true;
+  if (path && looksRandom(path[1])) return path[1];
   const attribute = matchAt(BARE_ATTRIBUTE, text, end);
-  if (attribute && isKey(attribute[1])) return true;
+  if (attribute && isKey(attribute[1])) return attribute[1];
   const cell = matchAt(NEXT_CELL, text, end);
-  if (cell && kind !== 'session' && looksRandom(cell[1]) && !/^\.|\.$/.test(cell[1])) return true;
+  if (cell && kind !== 'session' && looksRandom(cell[1]) && !/^\.|\.$/.test(cell[1])) return cell[1];
   if (!inComment || isSignature) return false;
   const said = matchAt(IN_COMMENT, text, end);
-  if (said && isKey(said[1].split(/[([{]/)[0])) return true;
+  if (said && isKey(said[1].split(/[([{]/)[0])) return said[1].split(/[([{]/)[0];
   // In a comment, random characters anywhere near the name. Addresses are left out: they have their own checks.
   const [from, to] = inComment;
   inComment.hasLongRun ??= /[\w+/=-]{16}/.test(text.slice(from, to)); // once per comment: it can hold many names
   if (!inComment.hasLongRun) return false;
   const around = text.slice(Math.max(from, start - 120), Math.min(to, end + 120)).replace(/\bhttps?:\/\/[^\s"'`<>]+/g, '');
-  return kind !== 'session' && (around.match(/(?<![\w+/=.-])[A-Za-z0-9_+/=-]{16,400}(?![\w.]*\.[a-z])/g) ?? []).some((v) => looksRandom(v) && !/^\d{4}-\d\d-\d\d/.test(v));
+  return kind !== 'session' && (around.match(/(?<![\w+/=.-])[A-Za-z0-9_+/=-]{16,400}(?![\w.]*\.[a-z])/g) ?? []).find((v) => looksRandom(v) && !/^\d{4}-\d\d-\d\d/.test(v));
 }
 
-/** A name with a key beside it. `quotedOnly` is for the reading without line breaks, where statements run together. */
+/** A name with a key beside it; `value` is that key. `quotedOnly` is for the reading without line breaks, where statements run together. */
 function findNamed(text, { quotedOnly = false } = {}) {
   const what = 'a value beside a name that says it is a key';
   const comments = quotedOnly ? [] : commentRanges(text);
@@ -378,21 +382,22 @@ function findNamed(text, { quotedOnly = false } = {}) {
       const value = q && valueFrom(text, QUOTED[0].lastIndex, q[1]);
       const before = wordBefore(text, m.index);
       const whole = before + m[0];
-      if (q && !isOtherName(m[1], before) && couldBeKey(value, kindAt(m[1], before)) && !isPublic(whole, value)) return { what, at: m.index };
+      if (q && !isOtherName(m[1], before) && couldBeKey(value, kindAt(m[1], before)) && !isPublic(whole, value)) return { what, at: m.index, value };
       continue;
     }
     while (c < comments.length && comments[c][1] < m.index) c += 1;
-    if (namedValueAt(text, m[1], m.index, end, c < comments.length && comments[c][0] <= m.index ? comments[c] : null)) return { what, at: m.index };
+    const value = namedValueAt(text, m[1], m.index, end, c < comments.length && comments[c][0] <= m.index ? comments[c] : null);
+    if (value) return { what, at: m.index, value };
   }
   for (const m of text.matchAll(KEY_NAME)) {
     const value = valueFrom(text, m.index + m[0].length, m[3]);
-    if (IN_HEADERS.test(text.slice(Math.max(0, m.index - 450), m.index)) && couldBeKey(value, WORD_KEY.test(m[2]) ? 'word key' : 'key') && !isPublic(m[2], value)) return { what, at: m.index };
+    if (IN_HEADERS.test(text.slice(Math.max(0, m.index - 450), m.index)) && couldBeKey(value, WORD_KEY.test(m[2]) ? 'word key' : 'key') && !isPublic(m[2], value)) return { what, at: m.index, value };
     if ((m[1] || MAKER.test(m[2])) && value.length >= 20 && !/\s/.test(value) && looksRandom(value)
-      && !isPublic(m[2], value) && !/^pk_(?:live|test)_/.test(value)) return { what, at: m.index };
+      && !isPublic(m[2], value) && !/^pk_(?:live|test)_/.test(value)) return { what, at: m.index, value };
   }
   for (const m of quotedOnly ? [] : [...text.matchAll(VALUE_FIRST), ...text.matchAll(PAIR_VALUE_FIRST)]) {
     const [name] = m[3].match(NAME) ?? [];
-    if (name && couldBeKey(m[2], kindOf(name)) && !isPublic(m[3], m[2])) return { what, at: m.index };
+    if (name && couldBeKey(m[2], kindOf(name)) && !isPublic(m[3], m[2])) return { what, at: m.index, value: m[2] };
   }
   return null;
 }
@@ -542,6 +547,13 @@ export function findCodeSecret(text) {
   }
   const named = hit.what.startsWith('a value beside');
   return { what: hit.what, change: named ? `${KEEP_IT_ON_A_SERVER} ${OR_RENAME}` : KEEP_IT_ON_A_SERVER, ...(hit.line ? { line: hit.line } : {}) };
+}
+
+/** The keys that stand in this code already, for a change beside them (content-check.mjs). Never for an answer. */
+export function storedCodeSecrets(text) {
+  const values = []; let rest = text;
+  for (let hit = scan(rest, 0); hit?.value && rest.includes(hit.value) && values.length < 50; hit = scan(rest, 0)) { values.push(hit.value); rest = rest.replaceAll(hit.value, ''); }
+  return values;
 }
 
 export const codeHasSecret = (text) => findCodeSecret(text) !== null;
