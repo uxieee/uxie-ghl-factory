@@ -77,7 +77,8 @@ something belongs to another client; the first entry names what it cannot see. E
   product; before a publish it is the first sentence. `audit_site` has the same check for all pages.
 - **A style change writes only what you name** (bl-490, bl-1103). A `set` on an element put its whole style on the box around it: a new corner
   radius made a picture larger. Now the value goes into the rule of the element, in the place of the old one, and the rules for phones still
-  win. An icon of a button that you take away is gone for visitors too (bl-1249).
+  win. An icon of a button that you take away is gone for visitors too (bl-1249). A value for the phone or the tablet shows there also on a page
+  that an older version of the plugin made (bl-1093): a padding of 3 px on the phone was 33 px, because the box kept the old one.
 - **A page asks only for the fonts that it uses** (bl-489), and never for Arial, Georgia and others that every device has. Every full build asked
   for three fonts that nobody had chosen.
 - **`edit_funnel` changes the name of a step product** (`name`, bl-821), **and the colours and the link text of the cookie banner** (`colors`,

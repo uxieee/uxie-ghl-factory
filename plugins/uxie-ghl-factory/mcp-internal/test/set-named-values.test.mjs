@@ -32,6 +32,42 @@ test('what a set of an older version wrote on the box around the element goes wi
   assert.ok(set({ nodeId: 'button-a', styles: { backgroundColor: v('blue') } }, `${SHEET}${P} .button-a{background-color:#eee}`).css.endsWith(`${P} .button-a{background-color:#eee}`));
 });
 
+test('the box shows the old value of the element and has a value of its own: its own comes back', () => {
+  // what build_funnel_page makes: width and margin in the wrapper map, and the style of the element on the box
+  const own = { wrapper: { marginTop: v(0, 'px'), width: v('auto'), height: v('auto') } }; const data = page(`${SHEET}${P} .image-b{width:300px;margin-top:30px;height:200px}`);
+  Object.assign(data.sections[0].elements.find((e) => e.id === 'image-b'), own, { styles: { width: v(300, 'px'), marginTop: v(30, 'px'), height: v(200, 'px') } });
+  const { pageData, errors } = applyPageEdits(data, [{ op: 'set', nodeId: 'image-b', styles: { width: v(500, 'px'), marginTop: v(50, 'px') } }], { compileSizes: elementSizeCss }); assert.deepEqual(errors, []); const css = pageData.sections[0].general.sectionStyles;
+  assert.ok(css.endsWith(`${P} .image-b{height:200px;width:auto;margin-top:0px}`), css.slice(-160)); assert.match(css, /\.image-container img\{[^}]*width:500px/); assert.match(css, /\.cimage-b\{[^}]*margin-top:50px/);
+  // a box of its own width keeps that one, and a heading has its box elsewhere
+  const wide = structuredClone(data); wide.sections[0].elements.find((e) => e.id === 'image-b').wrapper.width = v(80, '%'); assert.match(applyPageEdits(wide, [{ op: 'set', nodeId: 'image-b', styles: { width: v(500, 'px') } }], { compileSizes: elementSizeCss }).pageData.sections[0].general.sectionStyles, /\.image-b\{margin-top:30px;height:200px;width:80%;flex:0 0 auto!important\}$/);
+  const text = page(`${P} .heading-h{color:red;padding-top:9px}`); text.sections[0].elements.push(el('heading', 'heading-h', { wrapper: { paddingTop: v(4, 'px') }, styles: { color: v('red'), paddingTop: v(9, 'px') } })); assert.equal(applyPageEdits(text, [{ op: 'set', nodeId: 'heading-h', styles: { paddingTop: v(20, 'px') } }], { compileSizes: elementSizeCss }).pageData.sections[0].general.sectionStyles, `${P} .heading-h{color:red}${P} .cheading-h{padding-top:20px}`);
+});
+
+test('a value for the phone, and an older version left the one for all widths on the box: the box lets go on the phone only', () => {
+  // the styles of the element on its box, as our own older versions wrote them; the wrapper map says nothing about padding, and has a margin of its own
+  const box = `${P} .image-b{margin-top:0;text-align:center;padding-top:30px;background-color:green;border-radius:9px;width:300px;height:7px}`; const styles = { paddingTop: v(30, 'px'), backgroundColor: v('green'), borderRadius: v(9, 'px'), width: v(300, 'px') };
+  const at = (ops, sheet = box, more = {}) => { const data = page(sheet); Object.assign(data.sections[0].elements.find((e) => e.id === 'image-b'), { styles, wrapper: { marginTop: v(0, 'px'), width: v('auto') } }, more); const { pageData, errors } = applyPageEdits(data, ops.map((o) => ({ op: 'set', nodeId: 'image-b', ...o })), { compileSizes: elementSizeCss }); assert.deepEqual(errors, []); return pageData.sections[0].general.sectionStyles; };
+  const phone = { mobileStyles: { paddingTop: v(3, 'px'), backgroundColor: v('red'), borderRadius: v(1, 'px'), width: v(200, 'px') } }; const css = at([phone]);
+  assert.ok(css.startsWith(`${box}${PHONE}{${P} .image-b{padding-top:unset;background-color:unset;border-radius:unset;width:auto}`), css); assert.match(css, /\.cimage-b\{padding-top:3px;background-color:red\}/); assert.match(css, /container img\{border-radius:1px;width:200px\}/);
+  assert.ok(at([{ tabletStyles: { paddingTop: v(3, 'px') } }]).includes(`(max-width:1024px){${P} .image-b{padding-top:unset}${P} .cimage-b{padding-top:3px}}`));
+  assert.equal(at([phone, phone]), css, 'once is enough');
+  // What the page builder wrote on the box stays: a value of the wrapper map, one that is not the style of the element, one for the phone.
+  assert.equal(at([{ mobileStyles: { textAlign: v('left'), height: v(5, 'px'), marginTop: v(2, 'px') } }], box, { styles: { ...styles, marginTop: v(0, 'px') } }).includes('.image-b{unset'), false); assert.equal(/unset|\.image-b\{height/.test(at([{ mobileStyles: { height: v(5, 'px'), marginTop: v(2, 'px') } }], box, { styles: { ...styles, marginTop: v(0, 'px') } })), false);
+  assert.equal(at([{ mobileStyles: { paddingTop: v(3, 'px') } }], `${box}${PHONE}{${P} .image-b{padding-top:12px}}`, { mobileWrapper: { paddingTop: v(12, 'px') } }), `${box}${PHONE}{${P} .image-b{padding-top:12px}${P} .cimage-b{padding-top:3px}}`);
+  const both = box.replace('margin-top:0', 'margin-top:4px'); assert.equal(at([{ mobileStyles: { marginTop: v(2, 'px') } }], both, { styles: { ...styles, marginTop: v(4, 'px') }, wrapper: { marginTop: v(4, 'px') } }), `${both}${PHONE}{${P} .cimage-b{margin-top:2px}}`, 'the box has the same value itself');
+  assert.equal(at([{ mobileStyles: { paddingTop: v('') } }]), box, 'a value that is taken away changes nothing on the box');
+  // The next value for all widths, or one for the box, takes that away again.
+  const wide = at([phone, { styles: { paddingTop: v(50, 'px') } }]); assert.equal(/padding-top:unset|padding-top:30px/.test(wide), false, wide); assert.match(wide, /border-radius:unset/); assert.match(wide, /\.cimage-b\{padding-top:50px\}/); assert.match(wide, /\.cimage-b\{padding-top:3px;background-color:red\}/);
+  const kept = `${box}${PHONE}{${P} .image-b{width:auto;padding-top:12px}}`; assert.ok(at([{ styles: { width: v(500, 'px'), paddingTop: v(50, 'px') } }], kept, { mobileWrapper: { width: v('auto') } }).includes(`${PHONE}{${P} .image-b{width:auto;padding-top:12px}}`), 'a rule for the phone that is not ours stays');
+  const own = at([phone, { wrapper: { width: v(80, '%'), paddingTop: v(5, 'px') } }]); assert.match(own, /^[^@]*\.image-b\{[^}]*padding-top:5px/); assert.equal(/width:auto|padding-top:unset/.test(own), false, own);
+});
+
+test('the same for a text: its two classes stand on one element, so the value moves to the class that the phone uses', () => {
+  const data = page(`${P} .cheading-h{color:red}${PHONE}{${P} .cheading-h{color:blue}}${P} .heading-h{padding-top:30px;margin-top:9px;color:red}`); data.sections[0].elements.push(el('heading', 'heading-h', { styles: { paddingTop: v(30, 'px'), marginTop: v(9, 'px'), color: v('red') } }));
+  const { pageData, errors } = applyPageEdits(data, [{ op: 'set', nodeId: 'heading-h', mobileStyles: { paddingTop: v(3, 'px'), marginTop: v(1, 'px') } }], { compileSizes: elementSizeCss }); assert.deepEqual(errors, []);
+  assert.equal(pageData.sections[0].general.sectionStyles, `${P} .cheading-h{color:red;padding-top:30px;margin-top:9px}${PHONE}{${P} .cheading-h{color:blue;padding-top:3px;margin-top:1px}}${P} .heading-h{color:red}`);
+});
+
 test('bl-1249: an icon that is taken away leaves no rule, a new one replaces the old one', () => {
   const none = v({ name: '', unicode: '', fontFamily: '' }); const { css } = set({ nodeId: 'button-a', extra: { iconEnd: none } }); assert.equal(css.includes(':before'), false); assert.ok(css.includes('.button-a .button-icon-end,.button-a .main-heading-button{font-size:18px'), 'its size stays');
   assert.equal(set({ nodeId: 'button-a', extra: { iconEnd: none } }, SHEET.replace('end:before', 'end::before')).css.includes(':before'), false, 'the older spelling too');

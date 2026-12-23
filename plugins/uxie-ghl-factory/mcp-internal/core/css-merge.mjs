@@ -57,13 +57,26 @@ function putRule(level, selector, wanted) {
 /** Every selector in the rules of a group. */
 const splitAll = (group) => new Set(blocks(group.body).filter((b) => b.body !== null).flatMap((b) => splitSelectors(b.prelude)).map(plain));
 
-/** The value that a selector gets for `prop` outside the rules for devices, or undefined. */
-export const valueIn = (sheet, selector, prop) => blocks(sheet ?? '').filter((b) => b.body !== null && splitSelectors(b.prelude).some((s) => plain(s) === plain(selector))).flatMap((b) => declarationsOf(b.body)).filter((d) => d.prop === prop).at(-1)?.value;
+/** The value that a selector gets for `prop` outside the rules for devices, or with `query` inside those of that device; or undefined. */
+export const valueIn = (sheet, selector, prop, query) => (query ? blocks(sheet ?? '').filter((b) => isGroup(b) && plain(b.prelude) === plain(query)).flatMap((b) => blocks(b.body)) : blocks(sheet ?? '')).filter((b) => b.body !== null && splitSelectors(b.prelude).some((s) => plain(s) === plain(selector))).flatMap((b) => declarationsOf(b.body)).filter((d) => d.prop === prop).at(-1)?.value;
 /** The declarations of `css` that `keep({selector, prop, value, group})` wants; group: the @media text around the rule, or ''. */
 export const onlySome = (css, keep) => blocks(css).filter((b) => b.body !== null).map((b) => {
   const body = isGroup(b) ? blocks(b.body).filter((r) => r.body !== null).map((r) => ({ ...r, body: write(declarationsOf(r.body).filter((d) => keep({ selector: r.prelude, prop: d.prop, value: d.value, group: b.prelude }))) })).filter((r) => r.body).map(text).join('') : write(declarationsOf(b.body).filter((d) => keep({ selector: b.prelude, prop: d.prop, value: d.value, group: '' })));
   return body ? `${b.prelude}{${body}}` : '';
 }).join('');
+
+/** The widths of a rule for devices, or null when it asks for something else. */
+const widthsOf = (group) => { const least = /min-width:\s*(\d+)px/i.exec(group.prelude); const most = /max-width:\s*(\d+)px/i.exec(group.prelude); return /^@media\b/i.test(group.prelude) && (least || most) ? [Number(least?.[1] ?? 0), Number(most?.[1] ?? Infinity)] : null; };
+/** Is `group` for some of the widths of `whole`, and for no others? */
+const isPartOf = (group, whole) => { const [a, b] = [widthsOf(group), widthsOf(whole)]; return Boolean(a && b) && a[0] >= b[0] && a[1] <= b[1] && plain(group.prelude) !== plain(whole.prelude); };
+const hasAny = (group, selector, wanted) => { const names = new Set(wanted.map((d) => d.prop)); return blocks(group.body).some((r) => r.body !== null && splitSelectors(r.prelude).some((s) => plain(s) === selector) && declarationsOf(r.body).some((d) => names.has(d.prop))); };
+const isPhone = (group) => (widthsOf(group)?.[1] ?? Infinity) <= 767;
+/**
+ * Would this block win over a rule of `selector` in `group` that stands before it? A plain rule of the selector does, and a rule for more devices.
+ * A rule for small phones only (older pages have them, up to 480px) must not win over the value for the phone; one for tablets keeps its say in the
+ * rule for everything from 768px.
+ */
+const beats = (block, group, selector, wanted) => (isGroup(block) ? (isPartOf(group, block) || (isPhone(group) && isPartOf(block, group))) && hasAny(block, selector, wanted) : block.body !== null && !block.prelude.startsWith('@') && splitSelectors(block.prelude).some((s) => plain(s) === selector));
 
 /** `sheet` with the declarations of `added`: each one replaces the old value of the same selector, on the same devices. */
 export function mergeCss(sheet, added) {
@@ -73,10 +86,14 @@ export function mergeCss(sheet, added) {
     if (!isGroup(block)) { for (const selector of splitSelectors(block.prelude)) level = putRule(level, plain(selector), declarationsOf(block.body)); continue; }
     for (const rule of blocks(block.body)) if (rule.body !== null) for (const selector of splitSelectors(rule.prelude)) {
       const wanted = declarationsOf(rule.body); const isSame = (b) => isGroup(b) && plain(b.prelude) === plain(block.prelude); const own = plain(selector);
-      const home = level.filter((b) => isSame(b) && splitAll(b).has(own)).at(-1) ?? level.filter(isSame).at(-1);
-      // An old value can stand in another block of the same devices: there it goes, and the last one gets the new value.
-      level = level.map((b) => { if (!isSame(b) || (b !== home && !splitAll(b).has(own))) return b; const body = putRule(blocks(b.body), own, b === home ? wanted : wanted.map((d) => ({ ...d, value: GONE }))).map(text).join(''); return body === blocks(b.body).map(text).join('') ? b : { ...b, body }; }).filter((b) => b.body !== '' || !isGroup(b));
-      if (!home && wanted.some((d) => d.value !== GONE)) level = [...level, { prelude: block.prelude, body: `${selector}{${write(wanted.filter((d) => d.value !== GONE))}}` }];
+      // The later rule wins. So the value goes into a block that stands after every rule which would win over it, or into a new one.
+      const after = level.findLastIndex((b) => beats(b, block, own, wanted)); const usable = level.slice(after + 1).filter(isSame);
+      const home = usable.filter((b) => splitAll(b).has(own)).at(-1) ?? usable.at(-1);
+      // An old value can stand in another block of the same devices: there it goes.
+      const fresh = wanted.filter((d) => d.value !== GONE); const isNew = !home && fresh.length > 0;
+      const out = level.map((b) => { if (!isSame(b) || (b !== home && !splitAll(b).has(own))) return b; const body = putRule(blocks(b.body), own, b === home ? wanted : wanted.map((d) => ({ ...d, value: GONE }))).map(text).join(''); return body === blocks(b.body).map(text).join('') ? b : { ...b, body }; });
+      if (isNew) { const made = { prelude: block.prelude, body: `${selector}{${write(fresh)}}` }; const at = out.findIndex((b, i) => i > after && isGroup(b) && isPartOf(b, block) && hasAny(b, own, wanted)); out.splice(at === -1 ? out.length : at, 0, made); }
+      level = out.filter((b) => b.body !== '' || !isGroup(b));
     }
   }
   const made = level.map(text).join('');

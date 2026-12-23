@@ -29,7 +29,7 @@ import { nodeLayerCss, storedMap, LAYER_SPEC_KEYS } from './style-layer.mjs';
 import { applyDynamicText, DTR_KINDS } from './dynamic-text.mjs';
 import { withStoredClass } from './element-class.mjs';
 import { mergeCss } from './css-merge.mjs';
-import { iconCss, namedCss, namedSizes, silentKeys, strayCss } from './restyle.mjs';
+import { deviceStrayCss, iconCss, namedCss, namedSizes, offDevices, silentKeys, strayCss } from './restyle.mjs';
 import { typographyValue, setRootVars, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, isWebFont, upsertCustomFont, customFamily, setPageColors, pageColorValue, PAGE_COLOR_SLOTS } from './page-fonts.mjs';
 import { entranceClass, hoverClass, entranceCss, hoverCss, stripAnimationCss, parentAnimationOffset, ENTRANCE_METAS, HOVER_METAS } from './page-animation.mjs';
 
@@ -396,7 +396,10 @@ export function applyPageEdits(pageData, ops, { compileSizes = () => '', kindLay
         for (const k of ['tabletStyles', 'mobileStyles', 'tabletWrapper', 'mobileWrapper']) if (o[k]) layerPatch[k] = storedMap(o[k]);
       } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
       for (const [layer, patch] of Object.entries(layerPatch)) { mergeInto(hit.node, layer, patch); changed.push(...Object.keys(patch).map((k) => `${layer}.${k}`)); }
-      if (!isPorted) for (const [layer, patch] of Object.entries(layerPatch)) write(namedCss(hit.node, layer, Object.keys(patch)));
+      if (!isPorted) for (const [layer, patch] of Object.entries(layerPatch)) {
+        const keys = Object.keys(patch); const sheet = hit.section.general?.sectionStyles;
+        write((layer === 'wrapper' ? offDevices(sheet, hit.node, beforeNode.wrapper, keys) : deviceStrayCss(sheet, hit.node, layer, keys)) + namedCss(hit.node, layer, keys));
+      }
       // A size or weight is compiled from the node, the way the builder compiles it, and so are the icons of a button.
       if (!isPorted) { write(namedSizes(compileSizes(hit.node), o)); const icons = iconCss(hit.node, o.extra, o.styles); write(icons.css); changed.push(...icons.notes); }
       // A node of a kind whose per-kind rules are compiled here: BOTH layers the builder writes for it (generic + per-kind) are

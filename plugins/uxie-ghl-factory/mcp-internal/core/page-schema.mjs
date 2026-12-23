@@ -7,13 +7,11 @@ import { readBack, readCall, sameValue } from './read-back.mjs';
 
 const enc = encodeURIComponent;
 
-/** The id of the schema that the page has now, from its record. The newest version decides, as in the page builder. When that one says nothing
- *  about a schema, our own tool saved it before it knew this: then the published version decides. */
+/** The id of the schema that the page has now, from its record. The newest version that says something decides, also when it says "none": somebody
+ *  took it away. A version without the key was saved by our own tool before it knew this. */
 export function schemaIdOf(record) {
-  const rows = record?.versionHistory ?? []; const timeOf = (v) => Date.parse(v?.updatedAt) || 0;
-  const newest = rows.reduce((best, v) => (best && timeOf(best) >= timeOf(v) ? best : v), null);
-  if (!newest) return null;
-  return ('schemaMarkupId' in newest ? newest.schemaMarkupId : rows.find((v) => v.pageType === 'live')?.schemaMarkupId) || null;
+  const timeOf = (v) => Date.parse(v?.updatedAt) || 0;
+  return [...(record?.versionHistory ?? [])].sort((a, b) => timeOf(b) - timeOf(a)).find((v) => v && 'schemaMarkupId' in v)?.schemaMarkupId || null;
 }
 
 /**

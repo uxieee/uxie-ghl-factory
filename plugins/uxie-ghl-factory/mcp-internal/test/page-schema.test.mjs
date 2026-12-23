@@ -27,7 +27,9 @@ test('every way to save a page sends the schema of the page along, and a publish
 });
 
 test('which schema: that of the newest version, as the page builder takes it; that of the live one when the newest names none; none when somebody took it away', async () => {
-  for (const [versions, want] of [[[row(9, 'draft', { schemaMarkupId: 'own-2' }), row(5, 'live', { schemaMarkupId: 'own-1' })], 'own-2'], [[row(5, 'live', { schemaMarkupId: 'own-1' }), row(9, 'draft', { schemaMarkupId: 'own-2' })], 'own-2'], [[row(9, 'draft'), row(5, 'live', { schemaMarkupId: 'own-1' })], 'own-1'], [[row(9, 'draft', { schemaMarkupId: null }), row(5, 'live', { schemaMarkupId: 'own-1' })], undefined], [[row(5, 'live')], undefined], [[], undefined]]) {
+  for (const [versions, want] of [[[row(9, 'draft', { schemaMarkupId: 'own-2' }), row(5, 'live', { schemaMarkupId: 'own-1' })], 'own-2'], [[row(5, 'live', { schemaMarkupId: 'own-1' }), row(9, 'draft', { schemaMarkupId: 'own-2' })], 'own-2'], [[row(9, 'draft'), row(5, 'live', { schemaMarkupId: 'own-1' })], 'own-1'], [[row(9, 'draft', { schemaMarkupId: null }), row(5, 'live', { schemaMarkupId: 'own-1' })], undefined], // under saves of our own tool that name none, the first version that says something decides: also when it says "none"
+    [[row(9, 'draft'), row(8, 'draft'), row(7, 'draft', { schemaMarkupId: null }), row(5, 'live', { schemaMarkupId: 'own-1' })], undefined], [[row(5, 'live', { schemaMarkupId: 'own-1' }), row(9, 'draft'), row(7, 'draft', { schemaMarkupId: 'own-3' })], 'own-3'],
+    [[row(5, 'live')], undefined], [[], undefined]]) {
     const p = await finished({ versions }); await ways.edit(p); assert.deepEqual(sent(p), [want]); assert.equal('schemaMarkupId' in p.saves()[0].body, want !== undefined);
   }
 });
