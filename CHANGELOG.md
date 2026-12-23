@@ -13,6 +13,50 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.50.0] — unreleased
+
+**New pages stay closed until you open them, and work needs fewer requests.** The assistant can prepare a page without visitors seeing it
+half done, it builds a small workflow with 8 requests to HighLevel instead of 35, and it starts again less often because of a small slip
+in a call. Every part was tested with recorded or made-up answers of HighLevel. None of it has run in a live account yet.
+
+### Changed
+- **A new funnel page is hidden until you publish it** (bl-753, bl-1095, bl-1240, bl-1535). HighLevel opens the address of a new page at
+  once, often with a second address that nobody asked for. `edit_funnel` now hides each page that it makes, with both addresses: a new
+  or copied step, an imported or restored page, a store. To open a page, run `edit_funnel` with op `publish-page`;
+  `leavePublic: true` opens it at once, as before. `publish: true` in `build_funnel_page` publishes the content only. The second page
+  of a split test stays open, because the test sends visitors there; its extra address is hidden.
+- **An argument that a tool does not know is refused at every level** (bl-935, bl-1084, bl-1246). An unknown key inside an object was
+  dropped, so the call answered "ok" and changed nothing. The refusal comes before any request and names the key, its place and the keys
+  that are allowed there. An argument that belongs to another op of `edit_funnel` or to another page edit is refused too.
+- **A wrong form with one clear meaning is read** (bl-1564): `"5"` for 5, one value for a list, an object as JSON text, `query` for
+  `intent`. A tool that only reads may also cut a text into a list, and its answer says what it understood. A tool that writes never
+  guesses a list: it refuses the text and shows the right form.
+- **`list_workflows` answers with a short list** (bl-1565): 100 workflows for each page, with id, name, status and folder, the exact total,
+  and a `nextCursor` for the next page. The cursor keeps your filters. `details: true` gives the full rows as before.
+- **A build asks HighLevel only for what the workflow uses** (bl-1572). It read all lists of the account each time, also for an empty
+  workflow. A small workflow now needs 8 requests instead of 35, and a large one 21 instead of 45, counted in a separate check with
+  recorded answers. `edit_workflow` reads each list once, and only when an op needs it. The checks before a save are as strict as before.
+- **A token that you send in a call does not come back in its answer** (bl-1575). The answer says that something is hidden. A stored text is
+  still shown as it is stored, so that a changed text can be written back without damage.
+- **Wrong conditions are found in stored workflows too.** `publish_workflow` and `repair_workflow` refuse an If/Else or Router condition that
+  can never match, as a build does, and give the repair; `skipConditionCheck: true` lets it through. `check_workflow` and
+  `validate_workflow` list these conditions.
+
+### Fixed
+- **A draft that HighLevel turns on during an edit goes back to draft** (bl-1242). `edit_workflow`, `repair_workflow` and
+  `restore_workflow_version` read the status after each change, also when the call stops half way. They set it back only when it is sure
+  that this call caused it. When a person may have done it, they change nothing and tell you (`PUBLIC_STATE_CHANGED`).
+- **`restore_workflow_version` does not overwrite newer work** (bl-1582). If somebody saves the workflow after the preview or during the
+  restore, the tool stops and says so. An unpublished save is in no version, so it would be lost for good.
+- **The trigger search finds triggers that HighLevel's search leaves out** (bl-1515, bl-1496): those of drafts and those that are switched
+  off. `find_workflows_using` with `kind: "trigger"` also reads the trigger list of each workflow, 200 at most, or up to 1,000 with a
+  higher `limit`. When some were not read, it says how many and does not call the answer complete.
+- **"Published" means that people can open the page.** `build_funnel_page` said it also for a hidden page. Now it reads the address: when
+  the page is hidden, the first sentence says so and names the call that opens it. When HighLevel shows no address, the answer is "not
+  known" with the read to do, because HighLevel can list a new address late.
+- In a page edit, a `set` with a key that it does not take, or that changes nothing, is refused; it said "applied" before. An empty value
+  now takes the old one away.
+
 ## [1.49.0] — 2026-12-23
 
 **Workflow edits that change only what you name, and answers you can trust.** If you edit workflows with an earlier version, update:
