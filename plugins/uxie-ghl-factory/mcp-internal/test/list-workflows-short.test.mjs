@@ -5,6 +5,11 @@ import assert from 'node:assert/strict';
 import { TOOLS } from './helpers/tools.mjs';
 import { TOKENS } from './helpers/tokens.mjs';
 import { hideSent } from '../core/sent-tokens.mjs';
+import { registerTools } from '../core/tools.mjs';
+import { createHash } from 'node:crypto';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { shortRoster } from '../core/workflow-search.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'list_workflows');
@@ -63,7 +68,7 @@ test('the cursor alone goes on with the same list: every filter is in it, also t
 test('a cursor next to another filter or another account is refused; next to the same filter it is fine', async () => {
   const run = (args) => tool.handler({ locationId: 'L', ...args }, { state: {}, makeGw: () => ({ rail: 'jwt', call: async () => ({ ok: true, json: {} }) }), listWorkflowsComplete: async () => walk(many) });
   const { nextCursor } = (await run({ status: 'published', sort: { field: 'name' } })).data;
-  for (const other of [{ status: 'draft' }, { search: 'x' }, { folderId: 'F1' }, { sort: { field: 'updatedAt' } }, { locationId: 'OTHER' }, { ids: ['w001'] }]) {
+  for (const other of [{ status: 'draft' }, { search: 'x' }, { folderId: 'F1' }, { sort: { field: 'updatedAt' } }, { ids: ['w001'] }]) {
     const r = await run({ ...other, cursor: nextCursor });
     assert.equal(r.code, 'VALIDATION_FAILED', JSON.stringify(other)); assert.match(r.detail, /cursor/); assert.match(r.detail, new RegExp(Object.keys(other)[0])); assert.match(r.remediation, /cursor/);
   }
@@ -110,6 +115,36 @@ test('a search word that holds a token is not in the cursor: the same search aga
     assert.equal(r.code, 'VALIDATION_FAILED', JSON.stringify(wrong)); assert.match(r.detail, wrong.status ? /status/ : /search/); assert.match(r.remediation, /^Send the cursor with the same search, and no other filter/);
   }
   assert.equal(new URLSearchParams((await go({ search: 'flow' })).data.nextCursor).get('search'), '"flow"', 'a plain word stays in the cursor');
+});
+
+test('the account never comes from a cursor: a hand-made cursor cannot switch it, and the call must name it', async () => {
+  const sum = (v) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16);
+  const [mine, other] = ['A'.repeat(20), 'B'.repeat(20)]; const calls = [];
+  const server = new McpServer({ name: 'test-server', version: '0.0.0' });
+  registerTools(server, { state: { allowedLocations: new Set([mine]) }, makeGw: ({ loc }) => { calls.push(loc); return { rail: 'jwt', call: async () => ({ ok: true, json: {} }) }; }, listWorkflowsComplete: async ({ input }) => { calls.push(input.locationId); return walk(many); } });
+  const client = new Client({ name: 'test-client', version: '0.0.0' }); const [x, y] = InMemoryTransport.createLinkedPair();
+  await server.connect(y); await client.connect(x);
+  const ask = async (args) => { const { isError, content } = await client.callTool({ name: 'list_workflows', arguments: args }); return isError ? { code: 'SDK', detail: content[0].text } : JSON.parse(content[0].text); };
+  const cursor = (...pairs) => String(new URLSearchParams([['o', '0'], ['n', '0'], ['a', ''], ...pairs])); const B = JSON.stringify(other);
+  const attacks = [cursor(['locationId', B]), cursor(['sum.locationId', sum(mine)], ['locationId', B]), cursor(['at', sum(mine)], ['locationId', B]), cursor(['at', sum(other)]), cursor(['at', sum(mine)], ['at', sum(other)]), cursor(['at', sum(other)], ['at', sum(mine)], ['locationId', B]), cursor(), cursor(['at', B]),
+    cursor(['at', sum(mine)], ['sum.search', sum('x')], ['search', '"y"']), cursor(['at', sum(mine)], ['search', '"x"'], ['search', '"y"'])];
+  for (const text of attacks) for (const args of [{ locationId: mine }, { locationId: mine, search: 'x' }, {}, { locationId: other }]) {
+    const r = await ask({ ...args, cursor: text });
+    assert.notEqual(r.ok, true, `${JSON.stringify(args)} ${text}: ${JSON.stringify(r).slice(0, 300)}`);
+  }
+  assert.deepEqual(calls, [], 'no request was made');
+  const first = await ask({ locationId: mine });
+  assert.ok(!first.data.nextCursor.includes(mine), 'the cursor holds only a sum of the account');
+  assert.equal((await ask({ locationId: mine, cursor: first.data.nextCursor })).data.workflows[0].id, 'w101'); assert.deepEqual([...new Set(calls)], [mine]);
+  const elsewhere = await tool.handler({ locationId: other, cursor: first.data.nextCursor }, { state: {}, makeGw: () => { throw new Error('a request'); } });
+  assert.match(elsewhere.detail, /another account/); assert.match(elsewhere.remediation, /locationId/);
+  assert.match((await tool.handler({ cursor: first.data.nextCursor }, { state: {}, makeGw: () => { throw new Error('a request'); } })).detail, /account/);
+  await client.close();
+});
+
+test('the account limit is checked again on the arguments after the cursor was opened', async () => {
+  const r = await tool.handler({ locationId: 'B'.repeat(20) }, { state: { allowedLocations: new Set(['A'.repeat(20)]) }, makeGw: () => { throw new Error('a request'); } });
+  assert.equal(r.code, 'LOCATION_FORBIDDEN', JSON.stringify(r).slice(0, 300));
 });
 
 test('limit sets the size of a page', async () => {

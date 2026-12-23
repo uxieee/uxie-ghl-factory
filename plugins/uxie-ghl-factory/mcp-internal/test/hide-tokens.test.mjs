@@ -7,7 +7,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { registerTools } from '../core/tools.mjs';
 import { TOOLS } from './helpers/tools.mjs';
-import { ok, fail, containsSecrets } from '../core/errors.mjs';
+import { ok, fail, fromHttp, containsSecrets } from '../core/errors.mjs';
 import { hideTokens, hideSent, hasToken } from '../core/sent-tokens.mjs';
 import { run, TOKENS as T } from './helpers/tokens.mjs';
 
@@ -20,11 +20,19 @@ test('a token is hidden wherever it stands in a text, and the words around it st
   }
 });
 
+test('an error text that comes from HighLevel is hidden by its shape; a text that the caller copies back is not', () => {
+  for (const [name, token] of Object.entries(T)) {
+    for (const body of [{ message: `bad key ${token}` }, `bad key ${token}`, { errors: [{ value: token }] }]) for (const status of [400, 401, 403, 404, 409, 422, 500]) assert.ok(!JSON.stringify(fromHttp(status, body)).includes(token), `${name} ${status}`);
+    assert.ok(JSON.stringify(fail('X', `the stored prompt is: ${token}`, '')).includes(token), name);
+  }
+});
+
 test('of an answer only the tokens of this call are hidden: as sent, in other capitals, in an address, or cut', () => {
   const other = `pit-${'9f8e7d6c-9f8e-4d6c-8b5a-9f8e7d6c5b4a'}`;
   for (const [name, token] of Object.entries(T)) {
     const args = { types: ['a', `the key is ${token} please`], deep: { [token]: 1 } };
-    for (const text of [token, token.toLowerCase(), encodeURIComponent(`x ${token} y`), `${token.slice(0, 20)}…`, `x_${token}_y`]) {
+    const cutAt = token.slice(0, 20);
+    for (const text of [token, token.toLowerCase(), encodeURIComponent(`x ${token} y`), `${cutAt}…`, `x_${token}_y`, `${cutAt}.`, `${cutAt}...`, `${cutAt}/next`, `${cutAt}%20next`, `${cutAt}-x`, `${cutAt}~`, `${token}-copy`, `${token}/a`, `${token}${token}`]) {
       const out = hideSent(`stored ${other} and ${text}.`, args);
       assert.ok(out.startsWith(`stored ${other} and `), `${name}: ${out}`); assert.ok(out.includes('<redacted>') && !out.toLowerCase().includes(token.slice(0, 17).toLowerCase()), `${name}: ${out}`);
     }
@@ -34,8 +42,11 @@ test('of an answer only the tokens of this call are hidden: as sent, in other ca
   }
   const signing = `whsec${'_'}${run(20)}+/${run(10)}==`;
   assert.equal(hideSent(`/a?b=${encodeURIComponent(signing)}&c`, { a: signing }), '/a?b=<redacted>&c', 'written for an address');
-  const stored = `${T['sk-ant-'].slice(0, 24)}${run(20, 'Zz9')}`;
-  assert.equal(hideSent(`stored ${stored}`, { a: T['sk-ant-'] }), `stored ${stored}`, 'another token with the same first letters stays');
+  const stored = `${T['sk-ant-'].slice(0, 15)}${run(30, 'Zz9')}`;
+  assert.equal(hideSent(`stored ${stored}`, { a: T['sk-ant-'] }), `stored ${stored}`, 'another token of the same maker stays');
+  assert.equal(hideSent(`İ ${T['pit-'].slice(0, 20)}. and /a%20b`, { a: T['pit-'] }), 'İ <redacted>. and /a%20b', 'only the letters of the token go');
+  const twice = `AMf${'-'}abcdefghijkl`.repeat(2);
+  assert.equal(hideSent(`a ${twice} b`, { a: twice }), 'a <redacted> b', 'a token that repeats itself');
   assert.equal(hideSent('x', undefined), 'x'); assert.equal(hideSent('sk-ant-api03-other', { a: T['sk-ant-'] }), 'sk-ant-api03-other', 'the same first letters are not the same token');
 });
 

@@ -4985,6 +4985,9 @@ export const TOOLS = [
       // The value is never echoed: the SDK's invalid_enum_value error would print it.
       // A cursor holds the filters of its list, also those that the walk itself applies.
       try { args = withCursor(args ?? {}); } catch (e) { return fail(CODES.VALIDATION_FAILED, e.message, e.advice ?? CURSOR_ADVICE); }
+      // Once more on the arguments that are used: the first check saw them before the cursor was opened.
+      const forbidden = checkLocationBinding({ tool: TOOLS.find((t) => t.name === 'list_workflows'), args, allowed: deps?.state?.allowedLocations ?? null });
+      if (forbidden) return forbidden;
       if (args.status !== undefined && !ROSTER_STATUS_VALUES.includes(args.status)) {
         return fail(CODES.VALIDATION_FAILED, 'status must be "published" or "draft" (value withheld)',
           'Pass status:"published" or status:"draft", or omit it.');

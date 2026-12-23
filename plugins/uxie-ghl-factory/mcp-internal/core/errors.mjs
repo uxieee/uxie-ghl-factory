@@ -2,6 +2,7 @@
 // agents key on `code`, humans read `detail`, and `remediation` names the
 // next action. Never put a token in any field.
 import { CODE_KEYS, SIGNED_STORAGE_URL, codeHasSecret, findCodeSecret } from './code-secrets.mjs';
+import { hideTokens } from './sent-tokens.mjs';
 
 export const CODES = Object.freeze({
   TOKEN_MISSING: 'TOKEN_MISSING',
@@ -421,7 +422,9 @@ export function fromHttp(status, body) {
 }
 
 function fromHttpCode(status, body) {
-  const detail = typeof body === 'string' ? body : JSON.stringify(scrubSecrets(body ?? {}));
+  // An error text is for reading only, so a token is hidden here by its shape, also one that this call did not send. fail() itself
+  // does not do it: some of its texts and data are copied back by the caller (sent-tokens.mjs says why that matters).
+  const detail = hideTokens(typeof body === 'string' ? body : JSON.stringify(scrubSecrets(body ?? {})));
   // 401 and 403 are NOT the same failure and must not share a code. Folding 403 into
   // TOKEN_EXPIRED told the caller to re-authenticate for something re-authenticating
   // cannot fix: a DELETE on an agent-type workflow came back

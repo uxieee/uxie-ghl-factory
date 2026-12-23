@@ -19,7 +19,7 @@ const time = (v, name) => {
 // A cursor holds every filter of its list, so that the cursor alone gives the next page of the SAME list: status and search are
 // applied by HighLevel, and a cursor without them mixed other rows in. It also holds the place: how many rows are done (o), how
 // many the list had at its first page (n), and the id of the last row that was given (a).
-const FILTER_KEYS = ['locationId', 'status', 'search', 'folderId', 'statuses', 'updatedAfter', 'updatedBefore', 'updatedBy', 'ids', 'sort'];
+const FILTER_KEYS = ['status', 'search', 'folderId', 'statuses', 'updatedAfter', 'updatedBefore', 'updatedBy', 'ids', 'sort'];
 const MOST_IDS = 20;
 const sumOf = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
 // Of these filters the cursor holds only the sum, and the caller sends them again: more ids make it too long, and a token in a
@@ -31,26 +31,35 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function writeCursor({ offset, total, last }, filters) {
   const given = FILTER_KEYS.filter((k) => filters[k] !== undefined);
-  return String(new URLSearchParams([['o', offset], ['n', total], ['a', last ?? ''], ...given.map((k) => (isSum(k, filters[k]) ? [SUM + k, sumOf(filters[k])] : [k, JSON.stringify(filters[k])]))]));
+  return String(new URLSearchParams([['o', offset], ['n', total], ['a', last ?? ''], ['at', sumOf(filters.locationId ?? null)], ...given.map((k) => (isSum(k, filters[k]) ? [SUM + k, sumOf(filters[k])] : [k, JSON.stringify(filters[k])]))]));
 }
 function readCursor(text) {
-  const all = Object.fromEntries(new URLSearchParams(String(text)));
-  const { o, n, a, ...rest } = all;
+  const pairs = [...new URLSearchParams(String(text))];
+  const { o, n, a, at, ...rest } = Object.fromEntries(pairs);
   try {
     const nameOf = (k) => (k.startsWith(SUM) ? k.slice(SUM.length) : k);
-    if (!/^\d+$/.test(o) || !/^\d+$/.test(n) || a === undefined || Object.keys(rest).some((k) => !FILTER_KEYS.includes(nameOf(k)))) throw new Error();
+    // Each name once, as a value or as a sum: with both, one of them would pass the check and the other would be used.
+    if (new Set(pairs.map(([k]) => nameOf(k))).size !== pairs.length) throw new Error();
+    if (!/^\d+$/.test(o) || !/^\d+$/.test(n) || a === undefined || !/^[0-9a-f]{16}$/.test(at) || Object.keys(rest).some((k) => !FILTER_KEYS.includes(nameOf(k)))) throw new Error();
     const [held, sums] = [false, true].map((isHeld) => Object.entries(rest).filter(([k]) => k.startsWith(SUM) === isHeld));
-    return { offset: Number(o), total: Number(n), last: a, sums: Object.fromEntries(sums.map(([k, v]) => [nameOf(k), v])), filters: Object.fromEntries(held.map(([k, v]) => [k, JSON.parse(v)])) };
+    return { offset: Number(o), total: Number(n), last: a, account: at, sums: Object.fromEntries(sums.map(([k, v]) => [nameOf(k), v])), filters: Object.fromEntries(held.map(([k, v]) => [k, JSON.parse(v)])) };
   } catch { throw new Error('cursor is not one that this tool gave'); }
 }
 
 /** What to do with a cursor that was refused. `advice` on the error says it when the cursor holds only the sum of a filter. */
 export const CURSOR_ADVICE = 'Send the cursor without other filters, or start again without a cursor.';
 
-/** The arguments of a call with the filters of its cursor. A filter next to a cursor must be the one of the cursor. */
+/**
+ * The arguments of a call with the filters of its cursor. A filter next to a cursor must be the one of the cursor.
+ * The account never comes from a cursor: the cursor holds only a sum of it, and the call must name the same one. The limit of the
+ * accounts is checked on the arguments of the call, so an account that a cursor could name would go round it.
+ */
 export function withCursor(args) {
   if (args.cursor === undefined || args.cursor === null) return args;
-  const { filters, sums } = readCursor(args.cursor);
+  const { filters, sums, account } = readCursor(args.cursor);
+  if (sumOf(args.locationId ?? null) !== account) {
+    throw Object.assign(new Error('cursor belongs to a list of another account, or the call names no account'), { advice: 'Send the cursor with the locationId of the call that gave it, or start again without a cursor.' });
+  }
   const other = FILTER_KEYS.filter((k) => args[k] !== undefined && !(k in sums ? sumOf(args[k]) === sums[k] : same(args[k], filters[k])));
   const again = Object.keys(sums);
   const refuse = (text) => { throw Object.assign(new Error(text), { advice: again.length ? `Send the cursor with the same ${sayAgain(again)}, and no other filter, or start again without a cursor.` : CURSOR_ADVICE }); };

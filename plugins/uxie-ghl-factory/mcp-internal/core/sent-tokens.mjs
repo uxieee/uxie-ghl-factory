@@ -25,13 +25,17 @@ export const hasToken = (value) => { const text = JSON.stringify(value) ?? ''; r
 const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const PIECE = 16;   // a tool can cut a long text in the middle of a token: so many first letters are still the token
 
-/** A finished answer without the tokens of `args`: as they were sent, in other capitals, in an address, or cut at the end. */
+/** A finished answer without the tokens of `args`: as they were sent, in other capitals, in an address, or cut. Only their own letters go. */
 export function hideSent(text, args) {
-  const sent = new Set((JSON.stringify(args) ?? '').match(SHAPES));
-  let out = text;
-  for (const token of [...sent].flatMap((t) => [...new Set([t, encodeURIComponent(t)])])) {
-    out = out.replace(new RegExp(literal(token), 'gi'), REDACTED)
-      .replace(new RegExp(`${literal(token.slice(0, PIECE))}[\\w.+/=%-]*`, 'gi'), (piece) => (token.toLowerCase().startsWith(piece.toLowerCase()) ? REDACTED : piece));
+  const sent = new Set([...new Set((JSON.stringify(args) ?? '').match(SHAPES))].flatMap((t) => [t, encodeURIComponent(t)]));
+  if (!sent.size) return text;
+  const heads = new RegExp([...new Set([...sent].map((t) => literal(t.slice(0, PIECE))))].join('|'), 'gi');
+  const lengthAt = (token, at) => { let n = 0; while (n < token.length && text[at + n]?.toLowerCase() === token[n].toLowerCase()) n += 1; return n; };
+  let rest = 0; let out = '';
+  for (const { index } of text.matchAll(heads)) {
+    if (index < rest) continue;
+    out += text.slice(rest, index) + REDACTED;
+    rest = index + Math.max(...[...sent].map((token) => lengthAt(token, index)));
   }
-  return out;
+  return out + text.slice(rest);
 }
