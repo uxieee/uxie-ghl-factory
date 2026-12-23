@@ -22,8 +22,8 @@ test('every official command it names exists and is not deprecated', () => {
   for (const id of official) { assert.ok(ops.has(id), id); assert.equal(ops.get(id).deprecated, false, id); }
 });
 
-test('no command on it writes: a read, or one of the two searches that are a POST', () => {
-  const searches = ['contacts-v3__search-contacts-advanced', 'opportunities-v3__search-opportunities-advanced'];
+test('no command on it writes: a read, or one of the three that ask by a POST', () => {
+  const searches = ['contacts-v3__search-contacts-advanced', 'opportunities-v3__search-opportunities-advanced', 'opportunities-v3__get-forecast-summary'];
   for (const id of official) assert.ok(ops.get(id).method === 'GET' || searches.includes(id), `${id}: ${ops.get(id).method}`);
 });
 
@@ -64,6 +64,9 @@ test('nobody is said to have answered, and each number names what makes it wrong
   const money = row('Money that came in'); assert.match(money, /one day more on both sides/); assert.match(money, /`createdAt`/); assert.match(money, /refund belongs to the month of its payment/);
   for (const start of ['Email campaigns', 'Automations']) assert.match(row(start), /30 days back from today/); assert.match(row('Calls, missed calls'), /in the call report of the app, not in this export/);
   assert.match(page, /62 appointments: 11 with a result, 51 not marked/); assert.doesNotMatch(page, /Visits 62/);
+});
+test('the won value comes from the read that HighLevel describes for it, with its source; the search stays beside it', () => {
+  const won = row('Deals won'); assert.ok(won.indexOf('opportunities-v3__get-forecast-summary') < won.indexOf('opportunities-v3__search-opportunities-advanced')); assert.match(won, /`closedWon`/); assert.match(won, /`forecast_expected_close_date`/); assert.match(won, /period (?:in which )?it was won/); assert.match(won, /HighLevel's (?:own )?(?:page|text)/); assert.match(won, /not run/i); assert.match(won, /`get_pipeline_forecast`.*all time/);
 });
 test('the two reads of the call report are reads, and proven, in the catalogue and in the built server', () => {
   const rows = JSON.parse(readFileSync(resolve(HERE, '../catalog/internal-endpoints.json'), 'utf8')).endpoints.filter((e) => /^\/reporting\/calls\/get-(?:all-phone-calls-new|call-status-summary)$/.test(e.path)); assert.equal(rows.length, 2); for (const e of rows) assert.deepEqual([e.method, e.kind, e.reach], ['POST', 'read', 'proven'], e.path);
