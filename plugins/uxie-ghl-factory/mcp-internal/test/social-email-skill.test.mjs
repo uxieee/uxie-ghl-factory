@@ -30,6 +30,12 @@ const inOrder = (text, words) => {
   }
 };
 
+// Seen on 2026-12-23: the official count did not know four lists that our tool had made (422 SMART_LIST_NOT_FOUND).
+test('a campaign is aimed at a tag or at conditions, not at a list that our tool made', () => {
+  const own = section("8. What the plugin's own tools add"); assert.match(own, /belongs to the signed-in user/); assert.match(own, /SMART_LIST_NOT_FOUND/); assert.match(own, /list-audience-options/); assert.doesNotMatch(page, /Not known: whether/);
+  assert.doesNotMatch(section('4. An email campaign'), /"kind":"smart_list"/); assert.match(section('4. An email campaign'), /"kind":"tag","values":\["<tag id>"\]\}/);
+});
+
 test('it is one short page', () => {
   const lines = page.trimEnd().split('\n').length;
   assert.ok(lines <= 145, `${lines} lines`);

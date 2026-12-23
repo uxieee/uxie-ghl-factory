@@ -92,7 +92,7 @@ export function makeGateway({ tokenFile, loc, rail = 'jwt', fetchImpl = fetch, s
   // binding, so headers() built after that point carry the renewed credentials.
   let creds = readCredentials({ tokenFile, allowExpired: true, legacyTokenFileEnv });   // throws AuthError; tools map it
 
-  const headers = (isWrite, overrides = {}, base = BASE) => {
+  const headers = (isWrite, overrides = {}, base = BASE, path = '/') => {
     // channel/source/version are NOT optional outside the /workflow/* prefix. Anything on
     // /workflows/*, /workflows-marketplace/*, /marketplace/* or /conversations-reporting/*
     // returns 401 without them — with the body `version header was not found`, which reads like
@@ -131,7 +131,9 @@ export function makeGateway({ tokenFile, loc, rail = 'jwt', fetchImpl = fetch, s
         throw e;
       }
       requireAiCredentials(creds);
-      h.authorization = `Bearer ${creds.jwt}`;
+      // HighLevel's screens ask the older service below /appengine/ with the token-id alone, and with both it answers 401 (live 2026-12-23: the delete of a
+      // smart list, update_shares). On the backend host the same prefix takes the Bearer, and /snapshots-appengine/ too: those do not come through here.
+      if (!new URL(base + path).pathname.startsWith('/appengine/')) h.authorization = `Bearer ${creds.jwt}`;
       h['token-id'] = creds.tokenId;
     } else if (rail === 'firebase') {
       let origin;
@@ -225,7 +227,7 @@ export function makeGateway({ tokenFile, loc, rail = 'jwt', fetchImpl = fetch, s
           .filter(([name, value]) => value !== undefined && value !== null
             && !['authorization', 'token-id'].includes(name.toLowerCase()))
           .map(([name, value]) => [name.toLowerCase(), value]))
-      : headers(method !== 'GET', options.headers, base);
+      : headers(method !== 'GET', options.headers, base, path);
     const res = await fetchImpl(signedTarget ?? (base + path), {
       method,
       headers: requestHeaders,
