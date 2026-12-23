@@ -56,6 +56,7 @@ test('near names that two things share: what tells them apart stands with each',
   const twin = (n, more) => ({ id: id(n, 'w'), name: 'Welcome', ...more }), rest = Array.from({ length: 20 }, (_, i) => ({ id: id(i + 10, 'w'), name: `Zz ${i}`, status: 'draft' })), pair = [twin(1, { status: 'published', parentId: 'd1', updatedAt: '2026-12-01T10:00:00.000Z' }), twin(2, { status: 'draft', updatedAt: '2026-11-02T10:00:00.000Z' })], one = { id: id(3, 'w'), name: 'Welcome all', status: 'draft' };
   const want = [`"Welcome" = ${id(1, 'w')} (published, folder "Old", changed 2026-12-01)`, `"Welcome" = ${id(2, 'w')} (draft, changed 2026-11-02)`, `"Welcome all" = ${id(3, 'w')}`], workflowFolders = [{ id: 'd1', name: 'Old' }];
   assert.deepEqual(lookUp('workflow', 'Welcom', { workflows: [...pair, one, ...rest], workflowFolders }).near, want); assert.deepEqual(lookUp('workflow', 'Welcom', { workflows: [...pair, one], workflowFolders }).known, want, 'in a short list too');
+  const small = { id: id(4, 'w'), name: 'WELCOME', status: 'published' }; assert.ok(lookUp('workflow', 'Welcom', { workflows: [pair[1], small] }).known.every((x) => /\((?:draft|published)/.test(x)), 'also when only the letters differ');
 });
 
 test('each kind has its word, so two kinds with the same number never point at each other', () => {

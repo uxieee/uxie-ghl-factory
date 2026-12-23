@@ -16,7 +16,7 @@ function world({ allowed = null, nameStatus = 200 } = {}) {
   const calls = [], yes = (json) => ({ ok: true, status: 200, json: structuredClone(json) });
   const call = async (method, path) => {
     const p = path.split('?')[0], q = new URLSearchParams(path.split('?')[1] ?? ''); calls.push({ method, path: p });
-    const one = /^\/locations\/(\w{20})$/.exec(p)?.[1]; if (one) return nameStatus === 200 ? yes({ location: { id: one, name: NAMES[one] } }) : { ok: false, status: nameStatus, json: {} };
+    const one = /^\/locations\/(\w{20})$/.exec(p)?.[1]; if (one && nameStatus === 0) throw new Error('connection lost'); if (one) return nameStatus === 200 ? yes({ location: { id: one, name: NAMES[one] } }) : { ok: false, status: nameStatus, json: {} };
     if (p === '/locations/search') return yes({ hit: [{ count: 2 }], locations: Object.keys(NAMES).map((_id) => ({ _id })) });
     if (p === `/funnels/funnel/fetch/${FUNNEL}`) return yes({ data: funnel(FUNNEL, MINE) }); if (p === `/funnels/funnel/fetch/${AWAY}`) return yes({ data: funnel(AWAY, OTHER) });
     if (p === '/funnels/funnel/list') return yes({ funnels: [funnel(FUNNEL, q.get('locationId') ?? MINE)], count: 1 }); if (p === '/vibe-ai/projects') return yes({ projects: [] });
@@ -43,6 +43,8 @@ test('an object that stands in another account than the one of the call: the ans
 
 test('a name that cannot be read: the read stands, and the answer says so', async () => {
   const r = await doors(world({ nameStatus: 403 })).get_funnel(LOOKS.get_funnel); assert.equal(r.ok, true); assert.deepEqual(r.data.account, { id: MINE, name: null, nameNotRead: 'HTTP 403' });
+  const lost = await doors(world({ nameStatus: 0 })).get_funnel(LOOKS.get_funnel); assert.equal(lost.ok, true, JSON.stringify(lost).slice(0, 300)); assert.equal(lost.data.account.nameNotRead, 'no answer');
+  const w = world(), no = await doors(w).find_ghl_site({ locationId: MINE }); assert.equal(no.ok, false); assert.equal('account' in (no.data ?? {}), false, 'a call that read nothing names nobody'); assert.deepEqual(w.calls, []);
 });
 
 test('the folder of a client: no word more, no request more, and another account is refused as before', async () => {
