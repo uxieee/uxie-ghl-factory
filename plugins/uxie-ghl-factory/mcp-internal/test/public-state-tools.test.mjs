@@ -80,6 +80,15 @@ test('edits as a draft on a hidden page: the first sentence says it too; on an o
   const open = await buildPage(a, { pageId: 'P2', stepId: 'S2', stepName: 'Thanks', edits: css }); assert.equal(open.ok, true); assert.equal('publicState' in open.data, false);
 });
 
+test('edits on an open page: a late list is read again and then it is published; without an address the domain of the funnel decides what the answer names', async () => {
+  const lists = (a) => a.calls.filter((c) => c.path.startsWith('/funnels/lookup/list')).length; const onP1 = { pageId: 'P1', stepId: 'S1', stepName: 'Sales', edits: css, publish: true };
+  const late = (k) => ({ path, n }) => (path.startsWith('/funnels/lookup/list') && n < k ? { json: { data: [] }, status: 200 } : null);
+  const open = funnels(); assert.equal((await buildPage(open, onP1)).data.published.verified, true); assert.equal(lists(open), 1);
+  const slow = funnels({ fault: late(2) }); const r = await buildPage(slow, onP1); assert.equal(r.data.published?.verified, true, JSON.stringify(r).slice(0, 600)); assert.equal('publicState' in r.data, false); assert.equal(lists(slow), 3);
+  const never = await buildPage(funnels({ fault: late(99) }), onP1); assert.equal(never.data.publicState.hidden, null); assert.equal('published' in never.data, false); assert.doesNotMatch(never.data.publicState.note, /domain/);
+  const bare = await buildPage(funnels({ domain: false, fault: late(99) }), onP1); assert.equal(bare.data.publicState.hidden, null); assert.match(bare.data.publicState.note, /"op":"settings"/);
+});
+
 test('the preview of a publish names the open address; create_funnel names the last step', async () => {
   const r = await buildPage(funnels(), { pageId: 'P1', stepId: 'S1', publish: true, confirm: false, sections: [{ columns: [{ widthPct: 100, elements: [{ meta: 'heading', html: 'Hi', tag: 'h1' }] }] }] });
   assert.equal(r.code, 'CONFIRM_REQUIRED', JSON.stringify(r).slice(0, 400)); assert.match(r.data.preview.note, /if that address is open \(a new page is hidden until edit_funnel op publish-page\)/);

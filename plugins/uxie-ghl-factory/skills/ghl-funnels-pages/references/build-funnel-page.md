@@ -83,7 +83,7 @@ Autosave answers `201` to all of these:
 ## Verification
 
 - The page is read back on a separate request.
-- Read `publicState` first: it is there when nobody can open the page, and names the call that opens it.
+- Read `publicState` first: it is there when nobody can open the page, or when that is not known, and names the next call.
 - Pass `verifyUrl` to also poll the public render for your own copy. One request there is not a measurement: the
   first can serve the previous compile.
 - **A second save can promote a new page's first draft to live.** On a page that has never been published, the second

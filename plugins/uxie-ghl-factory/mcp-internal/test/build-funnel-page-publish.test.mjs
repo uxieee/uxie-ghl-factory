@@ -34,14 +34,17 @@ const pubHandler = async (args, dependencies) => {
 const row = (typeId, path, publishStatus) => ({ _id: path, typeId, path, publishStatus });
 const OPEN = [row('S1', '/x', 'live'), row('P1', '/x-page', 'live')];
 // versionsFn is called fresh each time so a test can change the answer after the publish write.
-const deps = ({ versions = [], uid = 'USER1', calls = [], publishStatus = 201, sections = null, lookups = OPEN, funnel }) => ({
-  state: {}, sleep: async () => {},
+const deps = ({ versions = [], uid = 'USER1', calls = [], publishStatus = 201, sections = null, lookups: listed = OPEN, funnel: found, naps = [] }) => ({
+  state: {}, sleep: async (ms) => { naps.push(ms); },
   makeGw: () => ({
     uid,
     call: async (method, path, body) => {
       calls.push({ method, path, body });
       if (path.startsWith('/funnels/builder/autosave/')) return { ok: true, status: 201, json: { ok: true } };
       if (path.startsWith('/funnels/page/')) return { ok: true, status: 200, json: { _id: 'P1', locationId: 'LOC', funnelId: 'F1', meta: { title: 'Kept title', description: 'Kept description', language: 'en' } } };
+      // A function gets the number of the read, so that a list can be late.
+      const nth = (x) => (typeof x === 'function' ? x(calls.filter((c) => c.path.split('?')[0] === path.split('?')[0]).length) : x);
+      const lookups = nth(listed); const funnel = nth(found);
       if (path.startsWith('/funnels/lookup/list')) return lookups ? { ok: true, status: 200, json: Array.isArray(lookups) ? { data: lookups } : lookups } : { ok: false, status: 503, json: null };
       if (path.startsWith('/funnels/funnel/fetch/') && funnel !== undefined) return funnel ? { ok: true, status: 200, json: { data: funnel } } : { ok: false, status: 503, json: null };
       if (path.startsWith('/funnels/builder/page/data')) {
@@ -87,13 +90,59 @@ test('publish:true on a hidden page: not called published or verified, and the f
   assert.match(r.data.publishState.servingNote, /^Nobody can open the page yet.*When it is open, the public URL serves version new, the one this call published/);
 });
 
-test('publish:true on a page without an address, or with one that cannot be read: not called published either', async () => {
-  const none = await asPublished([row('S9', '/other', 'live')]); assert.equal(none.ok, true); assert.equal('published' in none.data, false);
-  assert.match(firstWords(none), /^\{"publicState":\{"note":"No address: nobody can open the page yet.*\\"op\\":\\"settings\\"/); assert.match(none.data.publishState.servingNote, /^Nobody can open the page yet/);
+const reads = (calls, part) => calls.filter((c) => c.path.startsWith(part)).length;
+const LIST = '/funnels/lookup/list'; const FUNNEL = '/funnels/funnel/fetch/';
+const withDomain = { _id: 'F1', domainId: 'D1', steps: [{ id: 'S1', name: 'Step', pages: ['P1'] }] };
+/** A draft save: what it answers, how often it read the addresses and the funnel, and how long it waited. */
+const look = async (lookups, funnel) => {
+  const calls = []; const naps = []; const r = await tool.handler({ ...base }, deps({ versions: [v('new', 'live', 900)], calls, naps, lookups, funnel }));
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 500)); return { state: r.data.publicState, lists: reads(calls, LIST), funnels: reads(calls, FUNNEL), waited: naps.reduce((a, b) => a + b, 0) };
+};
+
+test('the address cannot be read: not called published either', async () => {
   for (const lookups of [null, { odd: true }]) {
     const unknown = await asPublished(lookups); assert.equal(unknown.ok, true); assert.equal('published' in unknown.data, false); assert.equal(unknown.data.publicState.hidden, null);
-    assert.match(unknown.data.publicState.note, /^It is not known if people can open the page.*get_funnel.*lookups/s); assert.match(unknown.data.publishState.servingNote, /^It is not known if people can open the page.*If they can, the public URL serves version new/);
+    assert.match(unknown.data.publicState.note, /^It is not known if people can open the page: its addresses could not be read.*get_funnel.*lookups/s); assert.match(unknown.data.publishState.servingNote, /^It is not known if people can open the page.*If they can, the public URL serves version new/);
   }
+});
+
+test('HighLevel lists the address of an open page late: it reads again, and says published', async () => {
+  const other = row('S9', '/other', 'live'); const step = row('S1', '/x', 'unpublished');
+  for (const late of [[[]], [[other], [other]], [[step]], [[step], null], [null]]) {
+    const r = await asPublished((n) => (n <= late.length ? late[n - 1] : OPEN), { }); assert.equal(r.ok, true);
+    assert.equal(r.data.published?.verified, true, JSON.stringify([late, r.data.publicState])); assert.equal('publicState' in r.data, false); assert.match(r.data.publishState.servingNote, /^Verified/);
+  }
+});
+
+test('an open page costs one read of the addresses, no read of the funnel and no wait', async () => {
+  assert.deepEqual(await look(OPEN), { state: undefined, lists: 1, funnels: 0, waited: 0 });
+});
+
+test('hidden only when two reads in a row show it; another list or a failed read between them is not in a row', async () => {
+  const [step, page] = HIDDEN; const seen = (lists) => look((n) => lists[n - 1]);
+  const two = await seen([HIDDEN, [page, step]]); assert.equal(two.state.hidden, true); assert.equal(two.lists, 2); assert.ok(two.waited <= 1500);
+  const second = row('P1', '/x-2', 'unpublished'); assert.equal((await seen([[page, second], [second, page]])).lists, 2, 'the order of the list is no difference');
+  const grown = await seen([[step], HIDDEN, HIDDEN]); assert.equal(grown.state.hidden, true); assert.match(grown.state.note, /nobody can open \/x, \/x-page yet/);
+  for (const lists of [[HIDDEN, null, HIDDEN], [[step], HIDDEN, [step]], [null, null, HIDDEN]]) {
+    const r = await seen(lists); assert.equal(r.state.hidden, null, JSON.stringify(lists)); assert.equal(r.lists, 3); assert.ok(r.waited <= 1500); assert.match(r.state.note, /not known.*did not show the same addresses twice in a row.*in a minute/s);
+  }
+});
+
+test('no address is listed: not known, with the read to do in a minute; the domain is named only for a funnel that has none', async () => {
+  const none = await asPublished([row('S9', '/other', 'live')]); assert.equal(none.ok, true); assert.equal('published' in none.data, false); assert.equal(none.data.publicState.liveVersion, 'new');
+  assert.match(firstWords(none), /^\{"publicState":\{"note":"It is not known if people can open the page: HighLevel lists no address for it/); assert.doesNotMatch(JSON.stringify(none), /[Nn]obody can open/);
+  for (const [lists, funnel] of [[[], withDomain], [[], null], [[row('S9', '/other', 'live')], { ...withDomain, domainId: '' }]]) {
+    const r = await look(lists, funnel); assert.equal(r.state.hidden, null); assert.equal(r.lists, 3); assert.ok(r.waited <= 1500);
+    assert.match(r.state.note, /get_funnel \{.*"view":"lookups"\} in a minute/); assert.doesNotMatch(r.state.note, /domain/, JSON.stringify(funnel));
+  }
+  const bare = await look([], { ...withDomain, domainId: '' }); assert.equal(bare.state.hidden, null); assert.match(bare.state.note, /its funnel has no domain.*edit_funnel \{.*"op":"settings".*"domainId"/);
+});
+
+test('the funnel shows the new page on its step late: the open address of the step is not called another page\'s', async () => {
+  const open = [row('S1', '/x', 'live')]; const early = { ...withDomain, steps: [{ id: 'S1', name: 'Step', pages: [] }] };
+  assert.equal((await look(open, (n) => (n === 1 ? early : withDomain))).state, undefined);
+  assert.equal((await look(open, early)).state.hidden, null);
+  assert.equal((await look([...open, row('P1', '/x-page', 'unpublished')], early)).state.hidden, null, 'the open step can show this page');
 });
 
 test('publish:true on a page with an open address: published and verified, and no word about hidden', async () => {

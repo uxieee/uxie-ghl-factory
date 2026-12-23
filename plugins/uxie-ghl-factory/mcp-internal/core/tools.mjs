@@ -2470,7 +2470,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     Object.assign(out, pub.landed ?? {});
     published = { versionId: built.versionId, pageType: pub.published.pageType, verified: true };
   }
-  return ok(pageAnswer(decoratePageResult(out, pageData), { address: await pageAddress({ gw, args, funnel }), published }));
+  return ok(pageAnswer(decoratePageResult(out, pageData), { address: await pageAddress({ gw, args, funnel, waits: readBackWaits(deps) }), published }));
 }
 
 // find_ghl_site includeRedirects: the read half of the URL-redirect screen (domains, every redirect across
@@ -14256,7 +14256,7 @@ export const TOOLS = [
       // fn-4 (2026-11-08): one function (core/page-publish-state.mjs). Each exit reads the address once, after its last write.
       let address = null;
       const stateNow = async (rows, more) => {
-        address = await pageAddress({ gw, args });
+        address = await pageAddress({ gw, args, waits: readBackWaits(deps) });
         return { publishState: publishStateOf(rows, { ...more, address }), ...(address.hidden === false ? {} : { publicState: { note: address.note, hidden: address.hidden } }) };
       };
 

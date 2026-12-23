@@ -5,31 +5,51 @@
 // yet, and names the call that opens it.
 import { readFunnel, readLookups } from './funnel-ops.mjs';
 import { hiddenPageNote, isHidden, rowsIn } from './public-state.mjs';
-import { readCall } from './read-back.mjs';
+import { readBack, readCall } from './read-back.mjs';
 
 /**
- * { hidden, note }: false = an address is open; true = nobody can open the page; null = not known. `funnel` saves a read, if the caller has it.
+ * { hidden, note }: false = an address is open; true = two reads in a row show it hidden; null = not known. `funnel` saves a read, if the
+ * caller has it. HighLevel can list an address late, so one read proves only an open one. Else it reads again, as the public guard does:
+ * three reads at most, 1.5 seconds in all. `waits`: readBackWaits(deps), for this check alone.
  * The address of a step shows the FIRST page of the step. A second one (the variation of a split test) has only its own.
  */
-export async function pageAddress({ gw, args, funnel = null }) {
+export async function pageAddress({ gw, args, funnel: given = null, waits }) {
   const { locationId, funnelId, pageId, stepId } = args;
   const at = { locationId, funnelId };
-  try {
+  let funnel = given;
+  const isFirstPage = async () => {
+    funnel = given ?? (await readFunnel(gw, locationId, funnelId)).funnel;
+    const pages = funnel.steps.find((s) => s.id === stepId).pages;
+    if (!pages.includes(pageId)) throw new Error('the funnel does not show the page on its step yet');
+    return pages[0] === pageId;
+  };
+  let last = null;
+  const read = async () => {
+    const before = last;
+    last = null;      // a read that fails is not one of two in a row
     const { res, rows: found } = await readLookups(gw, locationId, funnelId);
     if (!res?.ok || !(Array.isArray(res.json) || Array.isArray(res.json?.data))) throw new Error('no list of addresses');
-    const rows = rowsIn(found);
-    let own = rows.filter((r) => r.typeId === pageId);
-    const ofStep = rows.filter((r) => r.typeId === stepId);
-    if (own.some((r) => !isHidden(r))) return { hidden: false, note: null };
-    if (ofStep.some((r) => !isHidden(r))) {
-      const { steps } = funnel ?? (await readFunnel(gw, locationId, funnelId)).funnel;
-      if (steps.find((s) => s.id === stepId).pages[0] === pageId) return { hidden: false, note: null };
-    } else own = [...ofStep, ...own];
-    return { hidden: true, note: hiddenPageNote({ rows: own, account: locationId, funnelId, pageId, stepId })
-      ?? `No address: nobody can open the page yet, because HighLevel lists no address for it. An address comes with a domain: ${readCall({ tool: 'edit_funnel', args: { ...at, op: 'settings', settings: { domainId: '<the id of the domain>' }, confirm: true } })}. If the funnel has a domain, give the step a path (op update-step).` };
-  } catch {
-    return { hidden: null, note: `It is not known if people can open the page: its addresses could not be read. Read ${readCall({ tool: 'get_funnel', args: { ...at, view: 'lookups' } })}.` };
-  }
+    const all = rowsIn(found);
+    const own = all.filter((r) => r.typeId === pageId);
+    const ofStep = all.filter((r) => r.typeId === stepId);
+    const isOpen = (r) => !isHidden(r);
+    if (own.some(isOpen) || (ofStep.some(isOpen) && await isFirstPage())) return { open: true };
+    const rows = ofStep.some(isOpen) ? own : [...ofStep, ...own];
+    last = rows.map((r) => r.id).sort().join();
+    return { rows, listed: all.length, hidden: rows.length > 0 && last === before };
+  };
+  const { delays, sleep } = waits();
+  const { value } = await readBack({ read, saved: (v) => v.open || v.hidden, delays: delays.slice(0, 3), sleep });
+  if (value?.open) return { hidden: false, note: null };
+  if (value?.hidden) return { hidden: true, note: hiddenPageNote({ rows: value.rows, account: locationId, funnelId, pageId, stepId }) };
+
+  const unknown = (why, next) => ({ hidden: null, note: `It is not known if people can open the page: ${why}. ${next ?? `Read ${readCall({ tool: 'get_funnel', args: { ...at, view: 'lookups' } })} in a minute.`}` });
+  if (!value) return unknown('its addresses could not be read');
+  if (value.rows.length) return unknown('HighLevel did not show the same addresses twice in a row');
+  // Only a funnel that a read shows without a domain, and without any address, gets the advice to set one.
+  funnel ??= await readFunnel(gw, locationId, funnelId).then((r) => r.funnel, () => null);
+  if (!funnel || funnel.domainId || value.listed) return unknown('HighLevel lists no address for it');
+  return unknown('HighLevel lists no address for it, and its funnel has no domain', `An address comes with a domain: ${readCall({ tool: 'edit_funnel', args: { ...at, op: 'settings', settings: { domainId: '<the id of the domain>' }, confirm: true } })}.`);
 }
 
 /** The answer of the tool. published: { versionId, … } of the version that a read showed as live, or null for a draft. */
