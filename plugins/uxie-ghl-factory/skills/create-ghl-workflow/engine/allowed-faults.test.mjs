@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateDocument, validateForWrite } from './write-validation.mjs';
-import { bypassed, faultsOf, howToAllow, judge as judgeFaults } from './allowed-faults.mjs';
+import { bypassed, faultsOf, howToAllow, judge as judgeFaults, onlyIfCertain } from './allowed-faults.mjs';
 import { orchestrate } from './orchestrate.mjs';
 import { loadCatalog } from './catalog.mjs';
 
@@ -26,12 +26,22 @@ test('each layer has names: a rule, the flag of the canvas, a check of ours and 
   const field = { message: 'Fields is required.', ruleId: 'missing-required-field', stepName: "Bob's step (new)", stepType: 'sms' }, bare = { message: 'Bad step.', stepId: 's9', stepType: 'sms' };
   assert.deepEqual(howToAllow((await ask(false, field, bare)).faults), ["missing-required-field:Bob's step (new)", 'SERVER:s9']);
   assert.equal((await ask(["missing-required-field:Bob's step (new)"], field)).blocked, false); const left = await ask(["missing-required-field:Bob's step (new)"], field, bare); assert.equal(left.blocked, true); assert.equal(left.blockingLayer, 'server'); assert.doesNotMatch(left.summary, /Fields is required/);
-  assert.equal((await ask(['SERVER'], bare)).blocked, false);
+  assert.equal((await ask(['SERVER'], bare)).blocked, true, 'SERVER is no name of a fault: it would open every one without a rule'); assert.equal((await ask(['SERVER:s9'], bare)).blocked, false);
 });
 
 test('the layer that stops the write is the first one with a fault that nobody named', () => {
   const faults = faultsOf({ rules: [{ rule: 'checkSenderAddress', message: 'm' }], engine: [{ check: 'INNER_TYPE', stepName: 'A', stepId: 'a', message: 'm' }] });
   assert.equal(judgeFaults(faults, false).blockingLayer, 'workflow_rules'); assert.equal(judgeFaults(faults, ['checkSenderAddress']).blockingLayer, 'engine'); assert.equal(judgeFaults(faults, true).blockingLayer, 'workflow_rules'); assert.equal(judgeFaults([], false).blockingLayer, null);
+});
+
+test('two steps with one name: only the id of the step lets its fault through, and the refusal says so', async () => {
+  const twins = [sms('s1', 'Text', { invented: 1 }), sms('s2', 'Text', { invented: 1 }), sms('s3', 'Other', { invented: 1 })];
+  const all = judge(twins, false); assert.deepEqual(howToAllow(all.faults), ['ATTRIBUTE_KEY:s1', 'ATTRIBUTE_KEY:s2', 'ATTRIBUTE_KEY:Other']); assert.match(onlyIfCertain(all), /more than one step is named 'Text'/i); assert.doesNotMatch(onlyIfCertain(judge([twins[2]], false)), /more than one step/i);
+  assert.equal(judge(twins, ['ATTRIBUTE_KEY:Text']).stopping.length, 3); assert.deepEqual(judge(twins, ['ATTRIBUTE_KEY:s2']).passed.map((f) => f.line.match(/'(\w+)'/)[1]), ['Text']); assert.equal(judge(twins, ['ATTRIBUTE_KEY']).blocked, false, 'the bare name is for every step');
+  // one of the two has no fault: its name is still the name of two
+  assert.deepEqual(howToAllow(judge([sms('s1', 'Text'), twins[1]], false).faults), ['ATTRIBUTE_KEY:s2']);
+  const call = async () => ({ ok: false, status: 400, json: { valid: false, errorMetadata: { validationFailure: true, validationType: 'action', errors: [{ message: 'Bad step.', stepId: 's2', stepName: 'Text', stepType: 'sms' }] } } }); const plain = [sms('s1', 'Text'), sms('s2', 'Text')];
+  const live = (allow) => validateForWrite({ call, loc: 'L', wid: 'W', document: { workflowData: { templates: plain } }, catalog, marketplaceTypes: new Set(), allow }); assert.deepEqual(howToAllow((await live(false)).faults), ['SERVER:s2']); assert.equal((await live(['SERVER:Text'])).blocked, true); assert.equal((await live(['SERVER:s2'])).blocked, false);
 });
 
 test('what went through is said, and true gets the narrow form to write instead', () => {

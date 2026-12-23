@@ -38,6 +38,16 @@ test('a step with more than one address: the check is on the domain of the funne
   assert.match(r.data.note, /https:\/\/pages\.example\.com\/offer /); assert.doesNotMatch(r.data.note, /\/old/);
 });
 
+test('the number of requests fits the share of page one: at most 1 test in 100 that works shows no 302', async () => {
+  for (const [controlTraffic, times] of [[10, 10], [50, 10], [70, 13], [90, 44], [95, 90], [99, 459]]) { const { data: { note } } = await start(site(), { controlTraffic }); assert.match(note, new RegExp(`ask for \\S+ \\(exact letters\\) ${times} times without`), `${controlTraffic}`); assert.ok((controlTraffic / 100) ** times <= 0.01); }
+});
+
+test('the address of page two is the one on the domain of the funnel', async () => {
+  const row = (typeId, path, domain) => ({ _id: `${path}${domain}`, type: typeId === 'S1' ? 'step' : 'page', typeId, path, domain }); const own = [row('S1', '/offer', 'pages.example.com'), row('PV', '/offer-b', 'pages.example.com')];
+  const r = await start(site({ rows: [row('PV', '/old-b', 'old.example.com'), ...own] }), { routeAdditional: false }); assert.match(r.data.note, /302 to \/offer-b\./); assert.doesNotMatch(r.data.note, /old-b/);
+  const lost = await start(site({ rows: [row('PV', '/old-b', 'old.example.com'), own[0]] }), { routeAdditional: false }); assert.match(lost.data.note, /cannot send anybody to page two: page two \(PV\) has no public address on pages\.example\.com/);
+});
+
 test('the share of page one decides what the check can show', async () => {
   const all = await start(site(), { controlTraffic: 100 }); assert.match(all.data.note, /^Started with 100% for page one, so nobody is sent to page two\./);
   const other = await start(site(), { controlTraffic: 0 }); assert.match(other.data.note, /each answer/i);

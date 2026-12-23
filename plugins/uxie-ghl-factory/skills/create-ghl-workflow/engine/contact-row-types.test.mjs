@@ -108,8 +108,8 @@ test("find_contact: a TEXT filter row authored as 'text' compiles to 'string' (b
 // ─── bl-1511: HighLevel stores title and type with every row, and refuses a find_contact row without them ─────────
 test('a row gets the title and the type that it does not have; what the author wrote stays', () => {
   const warn = sink();
-  const out = normalizeContactRows([{ field: NUM_ID, value: 3 }, { field: 'email', value: 'x' }, { field: 'timezone', value: 'Europe/London' }, { field: 'dateOfBirth', value: 'x' }, { field: 'city', value: 'x', title: 'Town', type: 'select' }, { field: 'cfOtherCcccccccccc', value: 'x' }], { customFields, warn, ref: 'u' });
-  assert.deepEqual(out, [{ field: NUM_ID, value: 3, title: 'Score', type: 'numerical' }, { field: 'email', value: 'x', title: 'Email', type: 'string' }, { field: 'timezone', value: 'Europe/London', title: 'Timezone', type: 'select' }, { field: 'dateOfBirth', value: 'x', title: 'Date Of Birth' }, { field: 'city', value: 'x', title: 'Town', type: 'select' }, { field: 'cfOtherCcccccccccc', value: 'x' }]);
+  const out = normalizeContactRows([{ field: NUM_ID, value: 3 }, { field: 'email', value: 'x' }, { field: 'timezone', value: 'Europe/London' }, { field: 'dateOfBirth', value: 'x' }, { field: 'city', value: 'x', title: 'Town', type: 'select' }, { field: 'cfOtherCcccccccccc', value: 'x' }, { field: 'id', value: '{{contact.id}}' }], { customFields, warn, ref: 'u' });
+  assert.deepEqual(out, [{ field: NUM_ID, value: 3, title: 'Score', type: 'numerical' }, { field: 'email', value: 'x', title: 'Email', type: 'string' }, { field: 'timezone', value: 'Europe/London', title: 'Timezone', type: 'select' }, { field: 'dateOfBirth', value: 'x', title: 'Date Of Birth' }, { field: 'city', value: 'x', title: 'Town', type: 'select' }, { field: 'cfOtherCcccccccccc', value: 'x' }, { field: 'id', value: '{{contact.id}}', title: 'Contact ID', type: 'string' }]);
   assert.deepEqual(warn.messages, []);
 });
 

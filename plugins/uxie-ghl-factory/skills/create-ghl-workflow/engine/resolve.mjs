@@ -6,6 +6,7 @@
 // The live fetch (which endpoints, which token) lives in the caller; these stay pure
 // so they're unit-testable offline.
 import { isOppStageCondition } from './ir.mjs';
+import { contactFieldsMeant, usersMeant } from './name-lookup.mjs';
 
 const norm = (s) => String(s ?? '').trim().toLowerCase();
 
@@ -35,6 +36,7 @@ export function buildResolvers(raw = {}) {
     return (list ?? []).find((x) => keyFns.some((f) => norm(f(x)) === n));
   };
   const pipeline = byName(pipelines, [(p) => p.name]);
+  const only = (hits) => (hits.length === 1 ? hits[0].id : undefined);
   return {
     ...fromRegistry,
     pipeline,
@@ -48,8 +50,11 @@ export function buildResolvers(raw = {}) {
     calendarId: (q) => byName(raw.calendars, [(c) => c.name])(q)?.id,
     formId: (q) => byName(raw.forms, [(f) => f.name])(q)?.id,
     surveyId: (q) => byName(raw.surveys, [(s) => s.name])(q)?.id,
-    userId: (q) => byName(raw.users, [(u) => u.email, (u) => u.name, (u) => `${u.firstName ?? ''} ${u.lastName ?? ''}`])(q)?.id,
-    customFieldId: (q) => byName(raw.customFields, [(c) => c.name, (c) => c.fieldKey])(q)?.id,
+    userId: (q) => only(usersMeant(raw.users, q)),
+// for the rows of a contact step: `isSearch` is a find_contact
+    customFieldId: (q, how) => only(contactFieldsMeant(raw.customFields, q, how)),
+    /** The keys of the fields, or the e-mails of the users, when a name means more than one. */
+    among: (kind, q, how) => { const hits = kind === 'user' ? usersMeant(raw.users, q) : contactFieldsMeant(raw.customFields, q, how); return hits.length > 1 ? hits.map((r) => r.label) : undefined; },
     customFieldName: (id) => (raw.customFields ?? []).find((c) => c.id === id)?.name,
     // AI agents (voice + conversation AI), matched by name
     agentId: (q) => byName(raw.agents, [(a) => a.name, (a) => a.agentName, (a) => a.title])(q)?.id,
@@ -155,7 +160,17 @@ export function resolveIR(ir, r) {
     if (num) ir.settings.senderAddress.from_number = num;
     else unresolved.push({ where: 'settings.senderAddress.from_number', name: fn });
   }
-  const need = (id, where, name) => { if (!id) unresolved.push({ where, name }); return id; };
+  const miss = (where, name, kind, how) => { const among = kind && typeof name === 'string' ? r.among?.(kind, name, how) : undefined; unresolved.push({ where, name, ...(among ? { among } : {}) }); };
+  const need = (id, where, name, kind) => { if (!id) miss(where, name, kind); return id; };
+  // The rows of a contact step name a custom field, or a standard one by its label. A long word can be a name, so the list is asked before it passes for an id.
+  const resolveRows = (rows, where, isSearch) => {
+    for (const f of rows) {
+      if (!f || f.field == null || STANDARD_CONTACT_FIELDS.has(f.field) || (isSearch && f.field === 'id') || plausibleGhlId(f.field)) continue;
+      const id = r.customFieldId(f.field, { isSearch });
+      if (id) { const title = f.title || r.customFieldName?.(id); f.field = id; if (title) f.title = title; }
+      else if (!looksLikeId(f.field) || r.among?.('contactField', f.field, { isSearch })) miss(where, f.field, 'contactField', { isSearch });
+    }
+  };
 
   for (const t of ir.triggers ?? []) {
     for (const f of t.filters ?? []) {
@@ -165,7 +180,7 @@ export function resolveIR(ir, r) {
       f.value = resolveFilterValue(field ?? '', f.value, r);
       if (JSON.stringify(f.value) === before && isIdBearingFilter(field) && !Array.isArray(f.value) && !looksLikeId(f.value)) {
         // couldn't resolve a name-looking value on an id field
-        unresolved.push({ where: `trigger ${t.type} filter ${field}`, name: f.value });
+        miss(`trigger ${t.type} filter ${field}`, f.value, /\.assignedTo$/.test(field) ? 'user' : undefined);
       }
     }
   }
@@ -188,12 +203,12 @@ export function resolveIR(ir, r) {
     }
     // assign_user: user name/email → user_list
     if (type === 'assign_user' && a.user && !a.user_list) {
-      const id = need(r.userId(a.user), 'assign_user.user', a.user);
+      const id = need(r.userId(a.user), 'assign_user.user', a.user, 'user');
       if (id) a.user_list = [id];
     }
     // task-notification / opportunity owner: assignedTo/owner name → id (skip literals like contact_owner)
     if (type === 'task-notification' && a.assignedTo && !looksLikeId(a.assignedTo) && !/_/.test(a.assignedTo)) {
-      a.assignedTo = need(r.userId(a.assignedTo), 'task.assignedTo', a.assignedTo) ?? a.assignedTo;
+      a.assignedTo = need(r.userId(a.assignedTo), 'task.assignedTo', a.assignedTo, 'user') ?? a.assignedTo;
     }
     // link_clicked wait: link NAMES → ids, and linksLabel = the links' names — the builder stores both (Wait.ts:66,789).
     // Without linksLabel the drawer rewrites the step on open and asks to discard changes on close (live 2026-09-29).
@@ -240,27 +255,10 @@ export function resolveIR(ir, r) {
       a.templateId = need(r.documentTemplateId(a.template), 'proposals_estimates_send_document.template', a.template);
       if (a.templateId) delete a.template;
     }
-    // update_contact_field / create_update_contact: a fields[] entry whose `field` is a
-    // human custom-field NAME (not a standard field, not already an id) → resolve to id.
-    if ((type === 'update_contact_field' || type === 'create_update_contact') && Array.isArray(a.fields)) {
-      for (const f of a.fields) {
-        if (!f || f.field == null || STANDARD_CONTACT_FIELDS.has(f.field) || looksLikeId(f.field)) continue;
-        const id = r.customFieldId(f.field);
-        if (id) { if (!f.title) f.title = r.customFieldName?.(id) ?? f.field; f.field = id; }
-        else unresolved.push({ where: `${type}.field`, name: f.field });
-      }
-    }
-    // find_contact: its filter rows (find.fields, or attributes.fields) name a custom field the same way (w6d-4, bl-879). The walk
-    // reaches the container node; a name GHL would not find is reported, not sent as a name.
-    if (type === 'find_contact') {
-      const rows = Array.isArray(n.find?.fields) ? n.find.fields : (Array.isArray(a.fields) ? a.fields : []);
-      for (const f of rows) {
-        if (!f || f.field == null || STANDARD_CONTACT_FIELDS.has(f.field) || looksLikeId(f.field)) continue;
-        const id = r.customFieldId(f.field);
-        if (id) { if (!f.title) f.title = r.customFieldName?.(id) ?? f.field; f.field = id; }
-        else unresolved.push({ where: 'find_contact.field', name: f.field });
-      }
-    }
+    // The rows of a contact step: a human field NAME → its id. The walk reaches the container node of a find_contact; its filter rows stand in
+    // find.fields or attributes.fields (w6d-4, bl-879). A name GHL would not find is reported, not sent as a name.
+    if ((type === 'update_contact_field' || type === 'create_update_contact') && Array.isArray(a.fields)) resolveRows(a.fields, `${type}.field`, false);
+    if (type === 'find_contact') resolveRows(Array.isArray(n.find?.fields) ? n.find.fields : (Array.isArray(a.fields) ? a.fields : []), 'find_contact.field', true);
     // AI agents by name: voice_ai_outbound_call.agent → agentId;
     // conversationai_* / update_conversation_ai_status .employee → assignedEmployeeId
     if (type === 'voice_ai_outbound_call' && a.agent && !a.agentId) {

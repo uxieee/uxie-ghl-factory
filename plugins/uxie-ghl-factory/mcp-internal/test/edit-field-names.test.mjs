@@ -45,3 +45,13 @@ test('the user of a task and the stage of a new branch are names that an edit re
   assert.equal(result.ok, true, JSON.stringify(result).slice(0, 300)); assert.equal(w.step('Task').attributes.assignedTo, 'userAda0000000000001');
   assert.equal(w.step('Gate').attributes.branches.find((b) => b.name === 'Won').segments[0].conditions[0].conditionValue, 'stageWon00000000001');
 });
+
+test('an edit and a build stop at a name of two fields or two users, name both, and write nothing', async () => {
+  const twice = { '/locations/LOC/customFields/search': { customFields: [{ id: 'oppRef00000000000001', name: 'Referral', fieldKey: 'opportunity.referral', dataType: 'TEXT', model: 'opportunity' }, { id: 'conRef00000000000001', name: 'Referral', fieldKey: 'contact.referral', dataType: 'TEXT', model: 'contact' }, { id: 'conRef00000000000002', name: 'Referral', fieldKey: 'contact.referral_2', dataType: 'TEXT', model: 'contact' }] },
+    '/users/': { users: [{ id: 'userAda0000000000001', name: 'Ada Example', email: ['ada', 'example.com'].join('@') }, { id: 'userAda0000000000002', name: 'Ada Example', email: ['ada2', 'example.com'].join('@') }] } };
+  const w = await workflow([], { lists: twice }); const { result, asked } = await w.edit([{ op: 'appendStep', step: set([{ field: 'Referral', value: 1 }]) }, { op: 'insertAfter', afterId: w.first, step: { type: 'assign_user', name: 'Owner', attributes: { user: 'Ada Example' } } }]);
+  assert.equal(result.code, 'UNRESOLVED_DEPS'); assert.match(result.detail, /mean more than one thing/); assert.match(result.detail, /'Referral' \(2 have this name: contact\.referral, contact\.referral_2; write one of these\)/); assert.match(result.detail, /'Ada Example' \(2 have this name: ada\S+, ada2\S+;/); assert.equal(asked.some((r) => r.method === 'PUT'), false);
+  assert.equal((await w.edit([{ op: 'appendStep', step: set([{ field: 'contact.referral_2', value: 1 }]) }])).result.ok, true); assert.equal(w.step('Set').attributes.fields[0].field, 'conRef00000000000002');
+  const at = { tokenFile: join(tempDir('names-'), 'token.txt') }; const account = countingAccount({ lists: twice }); const built = await ask(account, 'build_workflow', { spec: { name: 'W', triggers: [], graph: [{ ref: 's', kind: 'action', ...set([{ field: 'Referral', value: 1 }]) }] } }, at);
+  assert.equal(built.result.code, 'UNRESOLVED_DEPS'); assert.match(built.result.detail, /Referral \(update_contact_field\.field; 2 have this name, write one of: contact\.referral, contact\.referral_2\)/); assert.equal(account.workflows.size, 0);
+});

@@ -187,7 +187,9 @@ trigger, or find the card, before an opp-stage branch.
   (appointment_booking ONLY), `workflow` (add_to_workflow / remove_from_workflow → `workflow_id`),
   `customValue` (update_custom_value → `custom_value_id`), `offer` (membership grant/revoke), `template`
   (email, the sms family, proposals_estimates_send_document), a human custom-field NAME in
-  update_contact_field / create_update_contact / find_contact `fields` (the row's `title` and `type` are filled in), `agent` (voice_ai_outbound_call), `employee`
+  update_contact_field / create_update_contact / find_contact `fields` (the row's `title` and `type` are filled in), or the label of
+  a standard field (`First Name`) — contact fields only, and a name that two fields or two users have is refused with
+  both keys (`contact.x`) or e-mails: write one of these, `agent` (voice_ai_outbound_call), `employee`
   (conversationai_* / update_conversation_ai_status), and `object` on a custom-object workflow. Trigger
   filter values naming a pipeline, stage, calendar, form, survey, user, trigger link, membership product,
   offer, workflow, product, funnel, Facebook page or document template are resolved too.

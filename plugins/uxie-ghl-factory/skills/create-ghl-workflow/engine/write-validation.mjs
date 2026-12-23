@@ -115,7 +115,7 @@ export function validateDocument({
   const engine = gateDocument(templates, { catalog, marketplaceTypes, scope, waive, unknownStepSeverity,
     storedTemplates: storedTemplates ?? baselineDocument?.templates ?? null });
 
-  const faults = faultsOf({ rules: ruleFindings, canvas: canvasErrors, engine: engine.errors });
+  const faults = faultsOf({ rules: ruleFindings, canvas: canvasErrors, engine: engine.errors, steps: [...templates, ...(triggers ?? [])] });
   return {
     intent, publishing,
     ...judge(faults, allow),
@@ -151,7 +151,7 @@ export async function validateForWrite({
     const before = new Set((stored?.ran && stored.valid === false ? stored.findings : []).map(findingKey));
     serverBlocking = server.findings.filter((f) => f.severity !== 'warning' && !before.has(findingKey(f)));
   }
-  const faults = [...offline.faults, ...faultsOf({ server: serverBlocking, serverLayer: server.layer })];
+  const faults = [...offline.faults, ...faultsOf({ server: serverBlocking, serverLayer: server.layer, steps: [...steps, ...(triggers ?? [])] })];
   return {
     ...offline,
     ...judge(faults, allow),

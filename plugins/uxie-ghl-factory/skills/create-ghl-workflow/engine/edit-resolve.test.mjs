@@ -114,3 +114,32 @@ test('a new branch gets the id of the stage that its condition names', () => {
   assert.equal(out[0].conditions[0].conditionValue, 'S2'); assert.equal(out[1].step.attributes.stageId, 'S1'); assert.equal(ops[0].conditions[0].conditionValue, undefined);
   assert.deepEqual(unresolved, [{ where: 'if_else opportunities.stage', name: 'Ghost' }]);
 });
+
+// ── the check of bl-1511: a name that stands for more than one thing, and the fields that only some steps know ─────────────
+const twins = buildResolvers({
+  customFields: [{ id: 'oppZone0000000000001', name: 'Zone', fieldKey: 'opportunity.zone', model: 'opportunity' }, { id: 'conZone0000000000001', name: 'Zone', fieldKey: 'contact.zone', model: 'contact' }, { id: 'oppDeal0000000000001', name: 'Deal Size', fieldKey: 'opportunity.deal_size', model: 'opportunity' },
+    { id: 'conRef00000000000001', name: 'Referral', fieldKey: 'contact.referral', model: 'contact' }, { id: 'conRef00000000000002', name: 'Referral', fieldKey: 'contact.referral_2', model: 'contact' }, { id: 'conCity0000000000001', name: 'City', fieldKey: 'contact.city_2', model: 'contact' },
+    { id: 'conNote0000000000001', name: 'note', fieldKey: 'contact.note', model: 'contact' }, { id: 'conNote0000000000002', name: 'Note', fieldKey: 'contact.note_2', model: 'contact' }, { id: 'conLong0000000000001', name: 'Lead_Qualification', fieldKey: 'contact.lead_qualification', model: 'contact' }, { id: 'plain000000000000001', name: 'Old', fieldKey: 'old' }, { id: 'oppNote0000000000001', name: 'Stage Note', fieldKey: 'stage_note', model: 'opportunity' }, { id: 'conTwin0000000000001', name: 'Membership_Status', fieldKey: 'contact.ms', model: 'contact' }, { id: 'conTwin0000000000002', name: 'Membership_Status', fieldKey: 'contact.ms_2', model: 'contact' }],
+  users: [{ id: 'userAda0000000000001', name: 'Ada Example', email: 'ada@example.com' }, { id: 'userAda0000000000002', firstName: 'Ada', lastName: 'Example', email: 'ada2@example.com' }, { id: 'userBo00000000000001', name: 'Bo', email: 'bo@example.com' }, { id: 'userBo00000000000001', name: 'Bo', email: 'bo@example.com' }],
+});
+const field = (name, type = 'update_contact_field') => { const step = type === 'find_contact' ? { kind: 'find_contact', find: { fields: [{ field: name, value: 'v' }] } } : { type, attributes: { fields: [{ field: name, value: 'v' }] } }; const { ops: [op], unresolved } = resolveOps([{ op: 'appendStep', step }], twins, []); const [r] = op.step.find?.fields ?? op.step.attributes.fields; return unresolved.length ? unresolved[0].among ?? 'not found' : [r.field, r.title]; };
+
+test('a contact step takes contact fields only, and a name of two fields stops with both keys', () => {
+  assert.deepEqual(field('Zone'), ['conZone0000000000001', 'Zone'], 'the opportunity field stands first in the list'); assert.equal(field('Deal Size'), 'not found'); assert.equal(field('opportunity.zone'), 'not found'); assert.equal(field('Stage Note'), 'not found'); assert.deepEqual(field('Old'), ['plain000000000000001', 'Old']);
+  for (const type of ['update_contact_field', 'create_update_contact', 'find_contact']) assert.deepEqual(field('Referral', type), ['contact.referral', 'contact.referral_2'], type);
+  assert.deepEqual(field('contact.referral_2'), ['conRef00000000000002', 'Referral']); assert.deepEqual(field('Note'), ['conNote0000000000002', 'Note'], 'the exact letters decide'); assert.deepEqual(field('NOTE'), ['contact.note', 'contact.note_2']);
+  assert.deepEqual(field('City'), ['contact.city_2', 'city'], 'a standard field has this label too'); assert.deepEqual(field('Lead_Qualification'), ['conLong0000000000001', 'Lead_Qualification'], 'a long word is not an id'); assert.deepEqual(field('Membership_Status'), ['contact.ms', 'contact.ms_2']); assert.deepEqual(field('xUnknownField000'), ['xUnknownField000', undefined], 'and an id that the list does not have stays');
+});
+
+test('a standard field by its label or its merge tag; "id" only in a search', () => {
+  assert.deepEqual(field('First Name'), ['firstName', undefined]); assert.deepEqual(field('first_name'), ['firstName', undefined]); assert.deepEqual(field('contact.postal_code'), ['postalCode', undefined]); assert.deepEqual(field('street address'), ['address1', undefined]); assert.deepEqual(field('firstname'), ['firstName', undefined]);
+  const own = resolveOps([{ op: 'appendStep', step: { type: 'update_contact_field', attributes: { fields: [{ field: 'Zone', title: 'My zone', value: 1 }] } } }], twins, []).ops[0].step.attributes.fields[0]; assert.deepEqual(own, { field: 'conZone0000000000001', title: 'My zone', value: 1 });
+  assert.deepEqual(field('id', 'find_contact'), ['id', undefined]); assert.deepEqual(field('Contact ID', 'find_contact'), ['id', undefined]); assert.equal(field('id'), 'not found'); assert.equal(field('Contact ID', 'create_update_contact'), 'not found');
+  assert.equal(opsNeedResolution([{ op: 'appendStep', step: { kind: 'find_contact', find: { fields: [{ field: 'id', value: '{{contact.id}}' }] } } }]), false);
+});
+
+test('two users with one name: the edit stops with both e-mails; an e-mail is enough, and one user listed twice is one', () => {
+  const who = (assignedTo) => { const { ops: [op], unresolved } = resolveOps([{ op: 'appendStep', step: { type: 'task-notification', attributes: { assignedTo } } }], twins, []); return unresolved[0]?.among ?? op.step.attributes.assignedTo; };
+  assert.deepEqual(who('Ada Example'), ['ada@example.com', 'ada2@example.com']); assert.equal(who('ada2@example.com'), 'userAda0000000000002'); assert.equal(who('Bo'), 'userBo00000000000001');
+  const { unresolved } = resolveOps([{ op: 'appendStep', step: { type: 'assign_user', attributes: { user: 'Ada Example' } } }, { op: 'addTrigger', trigger: { type: 'task_added', filters: [{ field: 'task.assignedTo', value: 'Ada Example' }] } }], twins, []); assert.deepEqual(unresolved.map((u) => [u.where, u.among?.length]).sort(), [['assign_user.user', 2], ['trigger task_added filter task.assignedTo', 2]]);
+});

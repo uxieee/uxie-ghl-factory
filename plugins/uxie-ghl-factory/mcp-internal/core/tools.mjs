@@ -91,6 +91,7 @@ import {
 } from './audit-configuration.mjs';
 import { fetchEntities, fetchMarketplace, missingRequiredFields, orchestrate } from '../../skills/create-ghl-workflow/engine/orchestrate.mjs';
 import { buildResolvers } from '../../skills/create-ghl-workflow/engine/resolve.mjs';
+import { saysUnresolved } from '../../skills/create-ghl-workflow/engine/name-lookup.mjs';
 import { accountLists, askOnce, isAccountList, unreadNote } from '../../skills/create-ghl-workflow/engine/account-lists.mjs';
 import { makeUuidV4 } from '../../skills/create-ghl-workflow/engine/idgen.mjs';
 import { mixedCaseTagRows, mixedCaseIfElseTags, tagCaseFix, TAG_CASE_NOT_COVERED } from '../../skills/create-ghl-workflow/engine/lints/tag-case.mjs';
@@ -7243,8 +7244,8 @@ export const TOOLS = [
         if (resolved.unresolved.length && args.ignoreUnresolved !== true) {
           return fail(
             CODES.UNRESOLVED_DEPS,
-            `${resolved.unresolved.length} name(s) in these ops matched nothing on this account: `
-            + resolved.unresolved.map((u) => `${u.where} '${u.name}'`).join(', ')
+            `${resolved.unresolved.length} name(s) in these ops ${resolved.unresolved.every((u) => u.among) ? 'mean more than one thing' : 'matched nothing'} on this account: `
+            + resolved.unresolved.map(saysUnresolved).join(', ')
             + (lists.unreadable.length ? `.${unreadNote(lists.unreadable)}` : ''),
             'Check the spelling against list_account_entities, or pass ignoreUnresolved:true to '
             + 'write the op anyway (a name on the wire moves nothing).',

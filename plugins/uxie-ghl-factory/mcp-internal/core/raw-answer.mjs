@@ -2,6 +2,7 @@
 import { CODES, fail, scrubSecrets } from './errors.mjs';
 import { exportFileFault, writeExportFile } from './export-file.mjs';
 import { fingerprint } from './read-back.mjs';
+import { hideTokens } from './sent-tokens.mjs';
 import { redactUrlTokens } from './url-token-redact.mjs';
 
 const MOST_KEYS = 20;
@@ -25,7 +26,7 @@ export function rawAnswer(writeTo, { locationId, method, path, body }) {
     fault: exportFileFault(writeTo, ids),
     of: ({ status, json }) => {
       let written;
-      try { written = writeExportFile(writeTo, redactUrlTokens(scrubSecrets({ status, json })), ids); }
+      try { written = writeExportFile(writeTo, JSON.parse(hideTokens(JSON.stringify(redactUrlTokens(scrubSecrets({ status, json }))))), ids); }
       catch (e) { written = { failure: fail(CODES.VALIDATION_FAILED, `${e.code ?? e.message}`, '') }; }
       if (written.failure) return { status, json, fileNote: `The file was not written (${written.failure.detail}). The request itself is done: do not send it again for the file.` };
       return { status, ...written, outline: outlineOf(json) };

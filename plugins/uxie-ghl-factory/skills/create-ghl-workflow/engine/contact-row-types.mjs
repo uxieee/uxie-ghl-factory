@@ -29,6 +29,9 @@ export const CONTACT_ROW_TITLES = Object.freeze({ email: 'Email', phone: 'Phone'
   name: 'Full Name', companyName: 'Company Name', address1: 'Street Address', city: 'City', state: 'State',
   postalCode: 'Postal Code', country: 'Country', website: 'Website', source: 'Source', dateOfBirth: 'Date Of Birth', timezone: 'Timezone' });
 
+/** "Contact ID" is a choice of the Find Contact step only; the steps that write have no such row. */
+const TITLES = { ...CONTACT_ROW_TITLES, id: 'Contact ID' };
+
 const WARN_CODE = 'CONTACT_ROW_TYPE_REWRITTEN';
 
 // The builder's type for one row, or undefined when the row's field is neither a standard one nor a custom field the account lists.
@@ -36,11 +39,11 @@ const builderTypeFor = (row, customFields) => {
   if (row.field === TIMEZONE_FIELD) return TIMEZONE_ROW_TYPE;
   const custom = customFields.find((c) => c && c.id === row.field);
   if (custom) return VALUE_TYPE_BY_DATATYPE[custom.dataType];
-  return CONTACT_ROW_TITLES[row.field] && row.field !== 'dateOfBirth' ? 'string' : undefined;
+  return TITLES[row.field] && row.field !== 'dateOfBirth' ? 'string' : undefined;
 };
 // HighLevel stores the title with every row, and refuses a find_contact row that has none (bl-1511). An authored title stays.
 const titled = (row, customFields) => {
-  const title = row.title || customFields.find((c) => c && c.id === row.field)?.name || CONTACT_ROW_TITLES[row.field];
+  const title = row.title || customFields.find((c) => c && c.id === row.field)?.name || TITLES[row.field];
   return title && title !== row.title ? { ...row, title } : row;
 };
 

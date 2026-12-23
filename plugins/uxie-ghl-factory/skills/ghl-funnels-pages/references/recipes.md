@@ -760,10 +760,12 @@ gets page one:
 🔴 **Even with all six, look before you say that it works.** Measured: 20 of 20 requests were sent on
 (sandbox, 2026-09-10); 0 of 92 on a live site where the builder showed the test as running
 (2026-12-17, cause unknown). So `start` answers `visitorsSeenOnPageTwo: false` with the check to make: ask
-for the exact address about ten times **without following redirects** and look for the `302`. A probe that
-follows redirects, or compares bodies, proves nothing. **Do not tell a user their A/B test is running**
-before you have seen one `302`. When none comes, set `controlTraffic: 100` and split the traffic another way
-(two ad links, or a script of your own in the page).
+for the exact address **without following redirects**, as often as the answer says, and look for a `302`.
+The number depends on the share of page one: 10 requests at 50%, 44 at 90%, 459 at 99%; fewer prove nothing.
+A probe that follows redirects, or compares bodies, proves nothing either. One `302` is enough: the test
+works, leave it alone. **Do not tell a user their A/B test is running** before you have seen one. Only when
+that many requests show none, tell the user, and split the traffic another way (two ad links, or a script of
+your own in the page) with `controlTraffic: 100` here.
 
 ---
 
