@@ -1028,6 +1028,7 @@
         "duplicate_workflow",
         "edit_workflow",
         "get_ai_configuration_bundle",
+        "publish_workflow",
         "repair_workflow",
         "restore_workflow_version",
         "set_convai_outbound",
@@ -50156,6 +50157,7 @@
         "duplicate_workflow",
         "edit_workflow",
         "get_ai_configuration_bundle",
+        "publish_workflow",
         "repair_workflow",
         "restore_workflow_version",
         "set_convai_outbound",
@@ -50797,6 +50799,7 @@
         "edit_workflow",
         "get_ai_configuration_bundle",
         "list_account_entities",
+        "publish_workflow",
         "repair_workflow",
         "restore_workflow_version",
         "unpublish_workflows"

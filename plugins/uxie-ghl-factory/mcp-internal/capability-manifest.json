@@ -1604,6 +1604,16 @@
   {
     "tool": "publish_workflow",
     "method": "GET",
+    "path": "/ai-employees/employees/search"
+  },
+  {
+    "tool": "publish_workflow",
+    "method": "GET",
+    "path": "/ai-employees/employees/{agentId}"
+  },
+  {
+    "tool": "publish_workflow",
+    "method": "GET",
     "path": "/workflow/{loc}/{wid}"
   },
   {

@@ -1205,6 +1205,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
             "duplicate_workflow",
             "edit_workflow",
             "get_ai_configuration_bundle",
+            "publish_workflow",
             "repair_workflow",
             "restore_workflow_version",
             "set_convai_outbound",
@@ -50345,6 +50346,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             "duplicate_workflow",
             "edit_workflow",
             "get_ai_configuration_bundle",
+            "publish_workflow",
             "repair_workflow",
             "restore_workflow_version",
             "set_convai_outbound",
@@ -50986,6 +50988,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             "edit_workflow",
             "get_ai_configuration_bundle",
             "list_account_entities",
+            "publish_workflow",
             "repair_workflow",
             "restore_workflow_version",
             "unpublish_workflows"
@@ -121835,10 +121838,10 @@ function workflowReadBack({ get: get3, before, sentTemplates, check: check3, set
     seen: () => last?.seen ?? `The workflow was version ${before?.version ?? "unknown"} before the write.`
   };
 }
-var rowsById = (rows2, idOf9) => [...rows2 ?? []].sort((a, b) => String(idOf9(a)).localeCompare(String(idOf9(b))));
-function triggerReadBack({ request, earlier, before, idOf: idOf9, read }) {
-  const known = new Set([...before.map(idOf9), ...earlier.map((e2) => e2.returnedId)].filter(Boolean));
-  const part = (rows2) => rowsById(rows2.filter((row) => request.method === "POST" ? !known.has(idOf9(row)) : idOf9(row) === request.triggerId), idOf9);
+var rowsById = (rows2, idOf10) => [...rows2 ?? []].sort((a, b) => String(idOf10(a)).localeCompare(String(idOf10(b))));
+function triggerReadBack({ request, earlier, before, idOf: idOf10, read }) {
+  const known = new Set([...before.map(idOf10), ...earlier.map((e2) => e2.returnedId)].filter(Boolean));
+  const part = (rows2) => rowsById(rows2.filter((row) => request.method === "POST" ? !known.has(idOf10(row)) : idOf10(row) === request.triggerId), idOf10);
   return { before: part(before), read: async () => part(await read()) };
 }
 
@@ -148688,26 +148691,40 @@ var isBotFlow = (flow, triggers = flow?.triggers) => flow?.workflowType === "age
 var isOn = (t) => typeof t?.active === "boolean" ? t.active : t?.status === "published";
 var isOff = (t) => typeof t?.active === "boolean" ? !t.active : t?.status === "draft";
 var triggerRows = (json3) => [json3, json3?.triggers, json3?.data].find(Array.isArray) ?? null;
-var botIdsIn = (triggers) => [...new Set((triggers ?? []).flatMap((t) => Array.isArray(t?.conditions) ? t.conditions : []).filter((c) => c?.field === "botId" && typeof c.value === "string" && c.value).map((c) => c.value))];
+var botIdsIn = (triggers) => [...new Set((triggers ?? []).flatMap((t) => [t?.conditions, t?.filters, [{ field: "botId", value: t?.convTriggerBotId }]].filter(Array.isArray).flat()).filter((c) => c?.field === "botId" && typeof c.value === "string" && c.value).map((c) => c.value))];
 var call = (tool, args) => `${tool} ${JSON.stringify(args)}`;
 var change = ({ account, workflowId, triggers, trigger }) => call("edit_workflow", { locationId: account, workflowId, ops: triggers.map((t) => ({ op: "modifyTrigger", ...t?.id ?? t?._id ? { triggerId: t.id ?? t._id } : { name: t?.name }, trigger })), allowFlowTriggerEdit: true, confirm: true });
 var triggersOff = ({ account, workflowId, triggers }) => change({ account, workflowId, triggers, trigger: { active: false } });
+var mayBeOpen = (bot, workflowId, wasOpen) => !bot || !bot.missing && bot.mode !== "off" && bot.flow === workflowId && wasOpen;
 function aboutBots({ account, workflowId, triggers, bots = null, wasOpen = false, toStop = false }) {
-  const own = `a bot with mode "off" and objectiveBuilderWorkflowId "${workflowId}"`;
-  const ids3 = botIdsIn(triggers);
-  if (!ids3.length) return triggers ? `No trigger names a bot, so no bot brings people into this flow yet. Make ${own}, and keep it off until it may answer.` : "It is not known which bot the triggers name.";
-  return ids3.map((id) => {
+  if (!triggers) return "It is not known which bot the triggers name.";
+  const own = `a bot with mode "off" and objectiveBuilderWorkflowId "${workflowId}"`, ids3 = botIdsIn(triggers), open2 = triggers.filter(isOn);
+  const close = open2.length ? triggersOff({ account, workflowId, triggers: open2 }) : "";
+  const nameIt = (entries, id) => entries.length ? change({ account, workflowId, triggers: entries, trigger: { convTriggerBotId: id } }) : call("edit_workflow", { locationId: account, workflowId, ops: [{ op: "addTrigger", trigger: { type: "conv_ai_trigger", name: "Chat Initiated", filters: [], convTriggerBotId: id, active: false } }], confirm: true });
+  const isOnOrOff = (bot) => bot.mode === "off" ? "off" : `on (mode ${bot.mode})`;
+  const alone = () => toStop && close ? ` To close this flow only, without touching a bot: ${close}.` : "";
+  if (!ids3.length) {
+    if (!bots) return `No trigger names a bot, and nobody could read if one is linked to this flow already. Look first: ${call("get_ai_configuration_bundle", { locationId: account })} shows it as the agent whose objectiveBuilderWorkflowId is "${workflowId}". Only when there is none, make ${own}.${alone()}`;
+    const [linked] = Object.entries(bots).filter(([, bot]) => bot.flow === workflowId);
+    if (linked) return `No trigger names a bot, but the bot "${linked[1].name ?? "no name"}" (${linked[0]}) is linked to this flow already, so do not make a second one. It is ${isOnOrOff(linked[1])}, and it brings nobody in before a trigger names it: ${nameIt(triggers.filter((t) => t?.type === "conv_ai_trigger"), linked[0])}.${alone()}`;
+    return `No trigger names a bot, so no bot brings people into this flow yet. Make ${own}, and keep it off until it may answer.${alone()}`;
+  }
+  const said2 = ids3.map((id) => {
     const bot = bots?.[id], named4 = `"${bot?.name ?? "no name"}" (${id})`, entries = triggers.filter((t) => botIdsIn([t]).includes(id));
-    const another = `make ${own}, then name it in the trigger: ${change({ account, workflowId, triggers: entries, trigger: { convTriggerBotId: "<the id of the new bot>" } })}`;
-    if (!bot) return `The trigger names the bot ${id}, and nobody could read if people write to it now. Look first: ${call("get_ai_configuration_bundle", { locationId: account, agentId: id })}. A bot that is live stays as it is, and this flow gets a bot of its own.`;
+    const another = `make ${own}, then name it in the trigger: ${nameIt(entries, "<the id of the new bot>")}`;
+    if (!bot) {
+      const look = `The trigger names the bot ${id}, and nobody could read if people write to it now. Look first: ${call("get_ai_configuration_bundle", { locationId: account, agentId: id })}.`;
+      return toStop ? `${look} If they do, ask the user: when this flow is closed, they get no reply any more.${close ? ` After a yes: ${close}.` : ""}` : `${look} A bot that is live stays as it is, and this flow gets a bot of its own.`;
+    }
     if (bot.missing) return `The trigger names the bot ${id}, and this account has no such bot, so nobody enters through it. To repair it, ${another}.`;
     if (bot.mode === "off") return `Its bot ${named4} is off. Keep it off until it may answer.`;
     const off = call("update_convai_agent", { locationId: account, agentId: id, spec: { mode: "off" }, confirm: true });
     if (bot.flow === workflowId && !wasOpen) return `Its bot ${named4} is on (mode ${bot.mode}). If it must not answer yet, this stops it: ${off}.`;
     const live2 = `The bot ${named4} is LIVE (mode ${bot.mode})`;
-    if (bot.flow === workflowId && toStop) return `${live2} with this flow: people write to it, and nobody would get an answer any more. Ask the user. After a yes, this stops it for everybody: ${off}.`;
+    if (bot.flow === workflowId && toStop) return `${live2} with this flow: people write to it now. Ask the user first, because people who write to it get no reply any more after any of these calls. After a yes: ${close ? `close this flow with ${close}. Or ` : ""}switch the whole bot off, on every channel, with ${off}. Or take it off one channel: set_agent_deployment with enabled:false.`;
     return bot.flow === workflowId ? `${live2} with this flow: people write to it. Leave it as it is, and ask the user before anything else.` : `${live2}, and it works ${bot.flow ? `with the flow ${bot.flow}` : "without this flow"}: people write to it. Leave it as it is. This flow needs a bot of its own before people may enter it: ${another}.`;
   }).join(" ");
+  return `${said2}${ids3.some((id) => mayBeOpen(bots?.[id], workflowId, wasOpen)) ? "" : alone()}`;
 }
 function seenTriggers(triggers) {
   if (!Array.isArray(triggers)) return { on: null, say: "It is not known if a trigger of it is on" };
@@ -148725,9 +148742,8 @@ function botFlowSave({ flow, triggers }) {
 }
 var BOT_FLOW_PREVIEW = `${BOT_FLOW_RULE} build_workflow sends the triggers as off. After its last write it reads them and says what it sees: that is a read, not a promise. So make its bot with mode "off", and keep it off until it may answer. HighLevel does not delete such a flow while its bot exists.`;
 var publishedAs = { published: "This is the flow of a chat bot, so HighLevel published it.", draft: 'This is the flow of a chat bot. It reads "draft" now, and the next save publishes it.' };
-function builtBotFlow({ account, id, status, triggers, bots }) {
+function builtBotFlow({ account, id, status, triggers, about = aboutBots({ account, workflowId: id, triggers }) }) {
   const { on, say } = seenTriggers(triggers);
-  const about = aboutBots({ account, workflowId: id, triggers, bots });
   const is = publishedAs[status] ?? "This is the flow of a chat bot, and HighLevel publishes such a flow.";
   if (on === 0) return { status, triggersOn: 0, note: `${is} ${say}. It starts when you call publish_workflow, or when somebody opens it in the builder. ${about}` };
   const off = on ? `Do this now, it switches off what is on: ${triggersOff({ account, workflowId: id, triggers: triggers.filter(isOn) })}.` : `Look first: ${call("export_workflow", { locationId: account, workflowId: id })}.`;
@@ -150900,6 +150916,21 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     }
     return null;
   };
+  const isTheirs = (id) => {
+    const seen = seenBy(state2);
+    return seen.has(id) && !mine().has(seen.get(id));
+  };
+  const isOf = (id, what) => {
+    const ofServer = allowed.has(seenBy(state2).get(id));
+    return refusal2(`${what} names an object of another account${ofServer ? " than the one that the call names" : ""}, as an earlier answer said`, `Nothing was sent.${ofServer ? " Call again with the locationId of the account that holds it." : ""}`);
+  };
+  const readsTheirs = ({ method, path }) => {
+    if (MANY_ACCOUNTS.test(String(path))) return null;
+    const { parts, at: at4 } = objectsOf(method, path), i = at4.find((x) => !NO_OBJECT.test(parts[x - 1]) && isTheirs(parts[x]));
+    if (i !== void 0) return isOf(parts[i], `the path of this ${method} request`);
+    const named5 = [...objectsNamed(fieldsOf(path), true)].find(({ id }) => isTheirs(id));
+    return named5 ? isOf(named5.id, `"${nameOf3(named5.at) || "a value"}" in the query of this ${method} request`) : null;
+  };
   const lookAt = (json3, path, verb, wrote2 = false) => {
     if (MANY_ACCOUNTS.test(String(path))) return;
     const owners = ownersIn(json3), foreign = owners.filter((id) => !mine().has(id));
@@ -150916,11 +150947,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
   const readFirst = async (target, { method, path, body: body3 }, options) => {
     if (tool.name !== "raw_request") return null;
     const seen = seenBy(state2), { wire, parts, at: at4 } = objectsOf(method, path), object3 = targetOf({ method, path }), query = queryOf(path), fields2 = fieldsOf(path), content = asJson(body3);
-    const isTheirs = (id) => seen.has(id) && !mine().has(seen.get(id)), known = (id) => seen.has(id) || allowed.has(id) || at4.some((i2) => parts[i2] === id);
-    const isOf = (id, what) => {
-      const ofServer = allowed.has(seen.get(id));
-      return refusal2(`${what} names an object of another account${ofServer ? " than the one that the call names" : ""}, as an earlier answer said`, `Nothing was sent.${ofServer ? " Call again with the locationId of the account that holds it." : ""}`);
-    };
+    const known = (id) => seen.has(id) || allowed.has(id) || at4.some((i2) => parts[i2] === id);
     const inPath = at4.find((i2) => isTheirs(parts[i2]));
     if (inPath !== void 0) return isOf(parts[inPath], `the path of this ${method} request`);
     const open2 = new Set(at4.filter((i2) => !seen.has(parts[i2]) && !(i2 > at4[0] && /^\d{1,3}$/.test(parts[i2])))), said2 = /* @__PURE__ */ new Map(), last = at4.at(-1);
@@ -151005,7 +151032,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (from && !answers.some((x) => x.path === from)) await send(() => target.call("GET", from, void 0, options), target, "GET", from, void 0, options).catch((error51) => {
       if (violation) throw error51;
     });
-    const unknown2 = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown2;
+    const unknown2 = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown2 ?? (isWrite ? null : readsTheirs(request));
     if (fault) stop(fault);
     if (listOf3(state2).status !== "on") requests.push(request);
     const answer = await pageFirst(target, request, options) ?? await run();
@@ -154169,13 +154196,13 @@ async function readStepProducts(gw, locationId, funnelId, stepId) {
   return { res, rows: (res.json?.products ?? []).filter((r) => r.deleted !== true) };
 }
 function stepProductView(r) {
-  const idOf9 = (x) => (x && typeof x === "object" ? x._id : x) ?? null;
+  const idOf10 = (x) => (x && typeof x === "object" ? x._id : x) ?? null;
   return {
     stepProductId: r._id,
     name: r.name,
     displayText: r.displayText ?? "",
-    product: { id: idOf9(r.product), name: typeof r.product === "object" ? r.product?.name ?? null : null },
-    price: { id: idOf9(r.price), ...typeof r.price === "object" ? { name: r.price?.name, amount: r.price?.amount, currency: r.price?.currency, type: r.price?.type } : {} },
+    product: { id: idOf10(r.product), name: typeof r.product === "object" ? r.product?.name ?? null : null },
+    price: { id: idOf10(r.price), ...typeof r.price === "object" ? { name: r.price?.name, amount: r.price?.amount, currency: r.price?.currency, type: r.price?.type } : {} },
     quantity: r.quantity ?? null,
     bump: r.bumpProduct === true
   };
@@ -157311,8 +157338,8 @@ async function listFonts(gw, loc2) {
   if (!rows2) return { error: fail(CODES.ENGINE_ABORT, "the custom font list answered with no recognisable array.", "Nothing was concluded; retry.") };
   return { rows: rows2 };
 }
-function proveTarget(rows2, id, expectedName, idOf9) {
-  const byId = rows2.filter((r) => idOf9(r) === id);
+function proveTarget(rows2, id, expectedName, idOf10) {
+  const byId = rows2.filter((r) => idOf10(r) === id);
   if (byId.length !== 1) return `${byId.length} rows carry that id`;
   if (expectedName !== void 0 && byId[0].name !== expectedName) return "the stored name does not match expectedName";
   return null;
@@ -158698,11 +158725,11 @@ function resolveTargets(ids3, locations) {
 }
 function manifestIndex(prefetch) {
   const out = {};
-  const idOf9 = (row) => typeof row === "string" ? row : row?.id ?? row?._id ?? row?.value ?? null;
+  const idOf10 = (row) => typeof row === "string" ? row : row?.id ?? row?._id ?? row?.value ?? null;
   const walk5 = (node, category) => {
     if (Array.isArray(node)) {
       for (const row of node) {
-        const id = idOf9(row);
+        const id = idOf10(row);
         if (id) (out[category] ??= /* @__PURE__ */ new Set()).add(String(id));
         if (row && typeof row === "object") {
           for (const [k, v] of Object.entries(row)) if (Array.isArray(v)) walk5(v, category);
@@ -240818,10 +240845,10 @@ ${offline.summary}`;
       return r ? { ok: r.ok === true, status: r.json?.status ?? null, http: r.status ?? null } : null;
     };
     if (isBotFlow(ir)) {
-      const bots = await opts.readBots?.(persistedTriggers.length ? persistedTriggers : built.triggerBodies) ?? null;
+      const about = await opts.sayBots?.(WID, persistedTriggers.length ? persistedTriggers : built.triggerBodies);
       const listed2 = await callAt("draft_check_triggers", "GET", `/workflow/${loc2}/trigger?${new URLSearchParams({ workflowId: WID })}`);
       if (!listed2) return report;
-      report.botFlow = builtBotFlow({ account: loc2, id: WID, status: report.statusReadBack, triggers: listed2.ok ? triggerRows(listed2.json) : null, bots });
+      report.botFlow = builtBotFlow({ account: loc2, id: WID, status: report.statusReadBack, triggers: listed2.ok ? triggerRows(listed2.json) : null, about });
       if (report.botFlow.wrong) {
         report.failurePhase = "draft_check";
         report.aborted = report.botFlow.wrong;
@@ -241466,17 +241493,17 @@ function opsUseMarketplace(ops) {
 }
 function resolveTrigger(op, existing) {
   const list6 = existing ?? [];
-  const idOf9 = (t) => t.id ?? t._id;
+  const idOf10 = (t) => t.id ?? t._id;
   if (op.triggerId) {
-    const hit = list6.find((t) => idOf9(t) === op.triggerId);
-    if (!hit) throw new Error(`${op.op}: no trigger ${op.triggerId} on this workflow (have: ${list6.map(idOf9).join(", ") || "none"})`);
+    const hit = list6.find((t) => idOf10(t) === op.triggerId);
+    if (!hit) throw new Error(`${op.op}: no trigger ${op.triggerId} on this workflow (have: ${list6.map(idOf10).join(", ") || "none"})`);
     return hit;
   }
   if (!op.name && !op.type) throw new Error(`${op.op} needs a triggerId, or a name/type to match on`);
   const hits = list6.filter((t) => (op.name == null || t.name === op.name) && (op.type == null || t.type === op.type));
   const what = [op.name && `name '${op.name}'`, op.type && `type '${op.type}'`].filter(Boolean).join(" + ");
   if (!hits.length) throw new Error(`${op.op}: no trigger matching ${what} (have: ${list6.map((t) => `${t.name}/${t.type}`).join(", ") || "none"})`);
-  if (hits.length > 1) throw new Error(`${op.op}: ${hits.length} triggers match ${what} \u2014 pass an explicit triggerId (${hits.map(idOf9).join(", ")})`);
+  if (hits.length > 1) throw new Error(`${op.op}: ${hits.length} triggers match ${what} \u2014 pass an explicit triggerId (${hits.map(idOf10).join(", ")})`);
   return hits[0];
 }
 var isFlowEntry = (t) => t?.type === "conv_ai_trigger";
@@ -242554,11 +242581,11 @@ async function keepWorkflowState({ gw, account, id, before, after, asked, uid, d
     `Do this now, because a published workflow can send messages: ${call2("unpublish_workflows", { locationId: account, workflowIds: [id], confirm: true })}.${again}`
   ) };
 }
-async function tellBotFlow({ account, id, before, after, triggers, old, asked = [], bots, uid, saved = true }) {
+async function tellBotFlow({ account, id, before, after, triggers, old, asked = [], about: sayIt, uid, saved = true }) {
   const wasDraft = before.status !== "published", { on, say } = seenTriggers(triggers), was = (t) => old?.find((x) => (x.id ?? x._id) === (t.id ?? t._id));
   const news = (triggers ?? []).filter((t) => isOn(t) && (wasDraft || !asked.includes(t.id ?? t._id) && !isOn(was(t)))), unknown2 = on === null || !wasDraft && !old && news.length > 0;
   if (!wasDraft && !unknown2 && !news.length) return { publicState: null };
-  const about = aboutBots({ account, workflowId: id, triggers: triggers ?? old, bots: await bots(), wasOpen: !wasDraft && (!old || old.some(isOn)) });
+  const about = await sayIt(!wasDraft && (!old || old.some(isOn)));
   const names = news.map((t) => `"${t.name ?? t.type}" (${t.id ?? t._id})`).join(", "), many = news.length > 1;
   const is = wasDraft ? `this is the flow of a chat bot, and it is published now: it was a ${before.status}. ${say}.` : `this is the flow of a chat bot, and ${many ? "triggers of it are" : "a trigger of it is"} on now: ${names}. Before this call ${many ? "they were" : "it was"} off, or not there, and this call did not ask for it.`;
   const starts = `${is[0].toUpperCase()}${is.slice(1)}`, look = `Look: ${call2("export_workflow", { locationId: account, workflowId: id })}.`;
@@ -242567,9 +242594,9 @@ async function tellBotFlow({ account, id, before, after, triggers, old, asked = 
   if (news.length) return { publicState, say: "", failure: fail(CODES.PUBLIC_STATE_CHANGED, saved ? `The edit is saved, but ${is}` : starts, `Do this now, it switches off what came on: ${triggersOff({ account, workflowId: id, triggers: news })}. ${about}${saved ? " Do not send the edit again." : ""}`) };
   return { publicState: { ...publicState, note: `${starts} ${BOT_FLOW_RULE} ${about}` }, failure: null, say: "" };
 }
-function unknownState({ account, id, before, why, bot = null }) {
+function unknownState({ account, id, before, why, bot = "" }) {
   const was = before.status === "published" ? "published" : `a ${before.status}`;
-  if (bot) return { publicState: { answer: "unclear", before: before.status }, say: `It is not known if the flow is still ${was} (${why}). HighLevel publishes the flow of a chat bot when it saves it. Look: ${call2("export_workflow", { locationId: account, workflowId: id })}. ${aboutBots({ account, workflowId: id, triggers: bot.triggers, bots: bot.bots, wasOpen: before.status === "published" })}` };
+  if (bot) return { publicState: { answer: "unclear", before: before.status }, say: `It is not known if the flow is still ${was} (${why}). HighLevel publishes the flow of a chat bot when it saves it. Look: ${call2("export_workflow", { locationId: account, workflowId: id })}. ${bot}` };
   const back = before.status === "published" ? `Is it off? Ask the user, then: ${call2("publish_workflow", { locationId: account, workflowId: id, confirm: true })}.` : `Is it published? HighLevel can do that while it saves. Then: ${call2("unpublish_workflows", { locationId: account, workflowIds: [id], confirm: true })}.`;
   return { publicState: { answer: "unclear", before: before.status }, say: `It is not known if the workflow is still ${was} (${why}). Read ${call2("export_workflow", { locationId: account, workflowId: id })}. ${back}` };
 }
@@ -242735,36 +242762,47 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
+async function sayBots({ deps, account, workflowId, flow, triggers, isNew = false, wasOpen = false, toStop = false }) {
+  if (!isBotFlow(flow, triggers)) return "";
+  return aboutBots({ account, workflowId, triggers, bots: await readBots({ deps, account, triggers, linkedTo: isNew ? null : workflowId }), wasOpen, toStop });
+}
 var PAGE6 = 25;
 var MOST_PAGES3 = 40;
-async function readBots({ deps, account, triggers }) {
+var MOST_RECORDS = 40;
+var idOf8 = (row) => row?.id ?? row?._id;
+var canHaveFlow = (row) => row.isObjectiveBuilderEnabled === true || row.botType === "FLOW_BUILDER_BOT" || row.botType === void 0 && row.isObjectiveBuilderEnabled === void 0;
+async function readBots({ deps, account, triggers, linkedTo = null }) {
   const wanted = botIdsIn(triggers);
-  if (!wanted.length) return {};
+  if (!wanted.length && (!linkedTo || !triggers)) return {};
   try {
-    const gw = deps.makeGw({ loc: account, rail: "ai", state: deps.state }), found = {}, seen = /* @__PURE__ */ new Set();
+    const gw = deps.makeGw({ loc: account, rail: "ai", state: deps.state }), rows2 = /* @__PURE__ */ new Map();
     let whole = false;
     for (let page = 0, last = null; page < MOST_PAGES3 && !whole; page += 1) {
       const r = await gw.call("GET", `/ai-employees/employees/search?${new URLSearchParams({ locationId: account, limit: String(PAGE6), ...last ? { startAfter: last } : {} })}`);
-      const rows2 = r?.ok ? r.json?.employees : null;
-      if (!Array.isArray(rows2)) return null;
-      const fresh = rows2.filter((row) => !seen.has(row?.id ?? row?._id));
-      for (const row of fresh) seen.add(row?.id ?? row?._id);
-      for (const row of fresh) if (wanted.includes(row?.id ?? row?._id)) found[row.id ?? row._id] = row;
-      last = rows2.at(-1)?.id ?? rows2.at(-1)?._id;
-      whole = rows2.length < PAGE6;
-      if (!fresh.length || !last || wanted.every((id) => found[id])) break;
+      const got = r?.ok ? r.json?.employees : null;
+      if (!Array.isArray(got)) return null;
+      const size = rows2.size;
+      for (const row of got) if (idOf8(row)) rows2.set(idOf8(row), row);
+      last = idOf8(got.at(-1));
+      whole = got.length < PAGE6;
+      if (rows2.size === size || !last || wanted.length && wanted.every((id) => rows2.has(id))) break;
     }
-    if (!whole && !wanted.every((id) => found[id])) return null;
-    const bots = {};
-    for (const id of wanted) {
-      if (!found[id]) {
-        bots[id] = { missing: true };
-        continue;
+    const record2 = async (id) => {
+      const r = await gw.call("GET", `/ai-employees/employees/${encodeURIComponent(id)}`), found = r?.ok ? r.json?.employee ?? r.json : null;
+      if (typeof found?.mode !== "string") throw new Error("no record");
+      return { name: found.name ?? found.employeeName ?? rows2.get(id).name ?? null, mode: found.mode, flow: found.objectiveBuilderWorkflowId || null };
+    };
+    if (!wanted.length) {
+      const some = [...rows2.values()].filter(canHaveFlow);
+      for (const row of some.slice(0, MOST_RECORDS)) {
+        const bot = await record2(idOf8(row));
+        if (bot.flow === linkedTo) return { [idOf8(row)]: bot };
       }
-      const r = await gw.call("GET", `/ai-employees/employees/${encodeURIComponent(id)}`), record2 = r?.ok ? r.json?.employee ?? r.json : null;
-      if (!record2 || typeof record2.mode !== "string") return null;
-      bots[id] = { name: record2.name ?? record2.employeeName ?? found[id].name ?? null, mode: record2.mode, flow: record2.objectiveBuilderWorkflowId || null };
+      return whole && some.length <= MOST_RECORDS ? {} : null;
     }
+    if (!whole && !wanted.every((id) => rows2.has(id))) return null;
+    const bots = {};
+    for (const id of wanted) bots[id] = rows2.has(id) ? await record2(id) : { missing: true };
     return bots;
   } catch {
     return null;
@@ -242916,7 +242954,7 @@ async function workflowAfter({ args: { locationId: account, workflowId }, deps, 
   if (!stateIn(now)) {
     const { delays, sleep } = waits();
     const read = await readBack({ delays: delays.slice(0, 2), sleep, read: () => readWorkflow(gw, account, id), saved: () => true });
-    if (read.answer !== "saved") return withState(answer, unknownState({ account, id, before, why: read.why, bot: isBotFlow(was, oldTriggers) ? { triggers: oldTriggers, bots: await readBots({ deps, account, triggers: oldTriggers }) } : null }));
+    if (read.answer !== "saved") return withState(answer, unknownState({ account, id, before, why: read.why, bot: await sayBots({ deps, account, workflowId: id, flow: was, triggers: oldTriggers, wasOpen: before.status === "published" }) }));
     now = read.value;
   }
   const after = stateIn(now);
@@ -242927,7 +242965,7 @@ async function workflowAfter({ args: { locationId: account, workflowId }, deps, 
     if (isBotFlow(now) || isBotFlow({}, seen ?? oldTriggers ?? (opened ? await read() : null))) {
       const triggers = seen ?? await read();
       const asked = log.writes.filter((w) => w.stored && w.body?.status === "published" && w.path.split("?")[0].includes("/trigger")).map((w) => w.json?.id ?? w.json?._id ?? decodeURIComponent(/\/trigger\/([^/?]+)/.exec(w.path)?.[1] ?? ""));
-      const told = await tellBotFlow({ account, id, before, after, triggers, old: oldTriggers, asked, bots: () => readBots({ deps, account, triggers: triggers ?? oldTriggers }), uid: gw.uid, saved: answer.ok === true });
+      const told = await tellBotFlow({ account, id, before, after, triggers, old: oldTriggers, asked, about: (wasOpen) => sayBots({ deps, account, workflowId: id, flow: now, triggers: triggers ?? oldTriggers, wasOpen }), uid: gw.uid, saved: answer.ok === true });
       return withState(answer, { ...told, status: after.status });
     }
   }
@@ -248544,7 +248582,7 @@ var MOST_LOOKUPS = 60;
 var PAGE7 = 50;
 var isMap7 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var enc6 = encodeURIComponent;
-var idOf8 = (o) => isMap7(o) ? o._id ?? o.id ?? null : null;
+var idOf9 = (o) => isMap7(o) ? o._id ?? o.id ?? null : null;
 var notThere = (r) => r.status === 404 || [400, 422].includes(r.status) && /not found|does not exist/i.test(JSON.stringify(r.json ?? ""));
 function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
   const loc2 = enc6(locationId), once = /* @__PURE__ */ new Map();
@@ -248570,18 +248608,18 @@ function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
     async calendar(id) {
       const r = await read(backend, `/calendars/?locationId=${loc2}&showDrafted=true&showThirdParty=true`), rows2 = r.json?.calendars;
       if (!r.ok || !Array.isArray(rows2) || !rows2.length) return unread(r, "the list of calendars came back empty or in another form");
-      const row = rows2.find((c) => idOf8(c) === id);
+      const row = rows2.find((c) => idOf9(c) === id);
       return row === void 0 || row.deleted === true ? { state: "missing" } : typeof row.isActive === "boolean" ? { state: row.isActive ? "on" : "off" } : { state: null, why: "the list does not say if a calendar is on" };
     },
     async workflow(id) {
       const r = await read(backend, `/workflow/${loc2}/${enc6(id)}`);
       if (!r.ok && notThere(r)) return { state: "missing" };
-      return !r.ok || idOf8(r.json) !== id ? unread(r, "the answer is not this workflow") : r.json.deleted === true ? { state: "missing" } : ["published", "draft"].includes(r.json.status) ? { state: r.json.status } : { state: null, why: "the answer does not say if it is published" };
+      return !r.ok || idOf9(r.json) !== id ? unread(r, "the answer is not this workflow") : r.json.deleted === true ? { state: "missing" } : ["published", "draft"].includes(r.json.status) ? { state: r.json.status } : { state: null, why: "the answer does not say if it is published" };
     },
     async widget(id) {
       const r = await read(ai, `/chat-widget/data/${loc2}/${enc6(id)}`);
       if (!r.ok && notThere(r)) return { state: "gone" };
-      return !r.ok || idOf8(r.json) !== id ? unread(r, "the answer is not this widget") : { state: r.json.deleted === true ? "gone" : "there" };
+      return !r.ok || idOf9(r.json) !== id ? unread(r, "the answer is not this widget") : { state: r.json.deleted === true ? "gone" : "there" };
     },
     /** "Nobody has it" needs both: the whole list, and a search for the name that came to its end. */
     async tag(name) {
@@ -248623,7 +248661,7 @@ async function checkBundle({ bundle, agentId = null, states }) {
     if (!item.detailRead) return miss(label3, "its settings could not be read", "nobody looked at this agent");
     let actions = chat ? null : [], rows2 = null;
     if (chat) {
-      const pointers = Array.isArray(detail.actions) ? detail.actions.map(idOf8) : null;
+      const pointers = Array.isArray(detail.actions) ? detail.actions.map(idOf9) : null;
       if (pointers && !pointers.length) actions = [];
       else {
         const r = await states.actions(item.id);
@@ -249905,7 +249943,7 @@ function triggerWriteFailure(report) {
   if (unscoped.length) parts.push(`${unscoped.length} trigger(s) were stored WITHOUT the filters that scope them, so they would fire on everything of their type: ` + unscoped.map((m) => `'${m.name ?? m.type}' missing [${(m.missing ?? []).join(", ")}]`).join("; "));
   return `Workflow ${report?.wid ?? "(unknown id)"} EXISTS${report?.botFlow ? "" : " as a draft"}, but ${parts.join(". ")}.`;
 }
-async function dryRunBuild(args, gw) {
+async function dryRunBuild(args, gw, deps = null) {
   const report = await orchestrate(args.spec, gw, {
     dryRun: true,
     ignoreUnresolved: args.ignoreUnresolved ?? false,
@@ -249917,13 +249955,14 @@ async function dryRunBuild(args, gw) {
     skipMergeTagCheck: args.skipMergeTagCheck === true,
     skipIfElseVocab: args.skipIfElseVocab === true
   });
+  const about = deps ? await sayBots({ deps, account: args.locationId, workflowId: "<the id of the new flow>", flow: args.spec, triggers: args.spec.triggers ?? [], isNew: true }) : "";
   return ok({
     ...report.check,
     workflowId: null,
     validation: report.validation ?? null,
     assetPreflight: report.assetPreflight ?? null,
     unresolved: report.unresolved ?? [],
-    ...isBotFlow(args.spec) ? { botFlow: BOT_FLOW_PREVIEW } : {},
+    ...isBotFlow(args.spec) ? { botFlow: `${BOT_FLOW_PREVIEW}${about ? ` ${about}` : ""}` } : {},
     note: `Dry run: nothing was created. Build without dryRun to create the ${isBotFlow(args.spec) ? "flow" : "draft"}; GHL's server validator then runs against it before any step is written.`
   });
 }
@@ -250022,8 +250061,9 @@ function triggerRequiresPublish(request, workflowStatus) {
 }
 var BOT_READS = [{ method: "GET", path: "/ai-employees/employees/search" }, { method: "GET", path: "/ai-employees/employees/{agentId}" }];
 var addsLive = (triggerPlan, workflowStatus) => workflowStatus === "published" && triggerPlan.some((r) => r.method === "POST" && r.body?.status === "published");
-var liveAtOnce = (triggerPlan, workflowStatus, bots = "") => ({
-  ...addsLive(triggerPlan, workflowStatus) ? { onAtOnce: `This workflow is published, so the new trigger is on at once. To add it as off, pass "active": false in the trigger.${bots ? ` ${bots}` : ""}` } : {},
+var switchesOn = (triggerPlan) => triggerPlan.some((r) => !r.noop && r.method === "PUT" && r.body?.status === "published");
+var liveAtOnce = (triggerPlan, workflowStatus) => ({
+  ...addsLive(triggerPlan, workflowStatus) ? { onAtOnce: 'This workflow is published, so the new trigger is on at once. To add it as off, pass "active": false in the trigger.' } : workflowStatus === "published" && switchesOn(triggerPlan) ? { onAtOnce: "This workflow is published, so the trigger that this call switches on works at once." } : {},
   ...triggerPlan.some((r) => r.staysOff) ? { sentAsOff: 'A new trigger is sent as off. Turn it on with modifyTrigger {"trigger": {"active": true}}.' } : {}
 });
 function triggerPublishInstruction(triggerPlan, workflowStatus, { committed }) {
@@ -250440,7 +250480,7 @@ function persistedMissingRequired(gotTemplates, touchedIds, warnings) {
   }
   return missingRequired;
 }
-function editPreview(ops, beforeTemplates, templates, diff, triggerPlan, neededTags, tagsToCreate, workflowStatus, opResults = null, bots = "") {
+function editPreview(ops, beforeTemplates, templates, diff, triggerPlan, neededTags, tagsToCreate, workflowStatus, opResults = null) {
   const beforeIds = new Set(beforeTemplates.map((step) => step.id));
   const afterIds = new Set(templates.map((step) => step.id));
   const requiresPublish = triggerPlan.some((request) => triggerRequiresPublish(request, workflowStatus));
@@ -250459,7 +250499,7 @@ function editPreview(ops, beforeTemplates, templates, diff, triggerPlan, neededT
     triggerChanges: triggerPlan.map(({ op, method, path, triggerId, noop, reason: reason2, requested }) => noop ? { op, triggerId, noop: true, reason: reason2, requested } : { op, method, path, ...triggerId ? { triggerId } : {}, ...requested ? { requested } : {} }),
     requiresPublish,
     publishInstruction: triggerPublishInstruction(triggerPlan, workflowStatus, { committed: false }),
-    ...liveAtOnce(triggerPlan, workflowStatus, bots),
+    ...liveAtOnce(triggerPlan, workflowStatus),
     tagsReferenced: neededTags,
     tagsToCreate
   };
@@ -254172,6 +254212,8 @@ var TOOLS2 = [
         );
       const diff = diffVersion(wf, version2, before.triggers);
       const preview2 = { workflowId: args.workflowId, name: wf.name, restoreVersion: version2.version ?? args.version, versionStatus: version2.status ?? null, currentVersion: wf.version ?? null, steps: { target: targetSteps, current: currentSteps }, landsAs: isBotFlow(wf, before.triggers) ? "published, because HighLevel has no draft for the flow of a chat bot; its triggers are sent as off" : "draft", diff, previewToken: restoreToken(wf, before.triggers) };
+      const botWords = await sayBots({ deps, account: args.locationId, workflowId: args.workflowId, flow: wf, triggers: version2.triggersData ?? before.triggers });
+      if (botWords) preview2.botFlow = botWords;
       const previewKey = `${args.locationId}/${args.workflowId}`;
       if (args.confirm !== true) {
         rememberPreview(deps.state, previewKey, preview2.previewToken);
@@ -255509,7 +255551,7 @@ var TOOLS2 = [
       const marked = refuseMark({ spec: args.spec });
       if (marked) return marked;
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
-      if (args.dryRun === true) return dryRunBuild(args, gw);
+      if (args.dryRun === true) return dryRunBuild(args, gw, deps);
       const report = await orchestrate(args.spec, gw, {
         ignoreUnresolved: args.ignoreUnresolved ?? false,
         ignoreAssetErrors: args.ignoreAssetErrors === true,
@@ -255521,7 +255563,7 @@ var TOOLS2 = [
         strictMergeTags: args.strictMergeTags === false ? false : void 0,
         skipMergeTagCheck: args.skipMergeTagCheck === true,
         skipIfElseVocab: args.skipIfElseVocab === true,
-        readBots: (triggers) => readBots({ deps, account: args.locationId, triggers })
+        sayBots: (workflowId, triggers) => sayBots({ deps, account: args.locationId, workflowId, flow: { workflowType: "agent" }, triggers, isNew: true })
       });
       const data2 = buildWorkflowData(report, args.locationId);
       if (!report.aborted) {
@@ -256042,7 +256084,9 @@ var TOOLS2 = [
           const existingNames = recordsFrom2(tagResponse.json, "tags").map((tag) => tag.name);
           tagsToCreate = missingTags(neededTags, existingNames);
         }
-        const botWords = addsLive(triggerPlan, fresh.status) && isBotFlow(fresh, gateTriggers) ? aboutBots({ account: args.locationId, workflowId: args.workflowId, triggers: gateTriggers, bots: await readBots({ deps, account: args.locationId, triggers: gateTriggers }), wasOpen: existingTriggers.some(isOn) }) : "";
+        const savesDocument = stepOps.length > 0 || Boolean(settingsPatch);
+        const opensOrNames = addsLive(triggerPlan, fresh.status) || switchesOn(triggerPlan) || triggerPlan.some((r) => !r.noop && r.requested?.conditions && botIdsIn([r.body]).length > 0);
+        const botWords = opensOrNames || savesDocument && fresh.status !== "published" ? await sayBots({ deps, account: args.locationId, workflowId: args.workflowId, flow: fresh, triggers: gateTriggers, wasOpen: fresh.status === "published" && existingTriggers.some(isOn) }) : "";
         const preview2 = editPreview(
           args.ops,
           beforeTemplates,
@@ -256052,13 +256096,12 @@ var TOOLS2 = [
           neededTags,
           tagsToCreate,
           fresh.status,
-          opResults,
-          botWords
+          opResults
         );
         preview2.previewToken = freshToken;
-        const savesDocument = stepOps.length > 0 || Boolean(settingsPatch), added = new Set(triggerPlan.filter((r) => r.method === "POST").map((r) => r.body));
+        const added = new Set(triggerPlan.filter((r) => r.method === "POST").map((r) => r.body));
         const botSave = savesDocument ? botFlowSave({ flow: fresh, triggers: gateTriggers.map((t) => added.has(t) ? { ...t, active: void 0 } : t) }) : null;
-        if (botSave) preview2.botFlow = botSave;
+        if (botSave || botWords) preview2.botFlow = [botSave, botWords].filter(Boolean).join(" ");
         if (settingsPatch) {
           preview2.settings = Object.fromEntries(Object.keys(settingsPatch).map((k) => [k, k === "statsView" ? commitBody.meta?.statsView ?? false : commitBody[k]]));
         }
@@ -256377,7 +256420,8 @@ var TOOLS2 = [
           ...workflowNote ? { workflowNote } : {},
           requiresPublish,
           publishInstruction: triggerPublishInstruction(triggerPlan, fresh.status, { committed: true }),
-          ...liveAtOnce(triggerPlan, fresh.status, botWords),
+          ...liveAtOnce(triggerPlan, fresh.status),
+          ...opensOrNames && botWords ? { botFlow: botWords } : {},
           verify,
           // What the builder's own panel will say about the document this edit just wrote. Advisory
           // by construction: the server accepted every one of these, so they are the class a
@@ -256763,10 +256807,11 @@ var TOOLS2 = [
       const triggerDifferences = specTriggers ? specTriggerDifferences(specTriggers, gateTriggers) : null;
       if (triggerDifferences?.length) warnings.push(`TRIGGERS_NOT_WRITTEN: ${triggerDifferences.length} trigger difference(s) between the spec and the workflow; see preview.triggerDifferences.`);
       const botSave = botFlowSave({ flow: fresh, triggers: gateTriggers });
+      const botWords = botSave ? await sayBots({ deps, account: args.locationId, workflowId: args.workflowId, flow: fresh, triggers: gateTriggers }) : "";
       const preview2 = {
         validation: validation.report,
         diff,
-        ...botSave ? { botFlow: botSave } : {},
+        ...botSave ? { botFlow: `${botSave} ${botWords}` } : {},
         ...replacement.removes ? { removes: replacement.removes } : {},
         ...replacement.cutOff.length ? { cutOff: replacement.cutOff } : {},
         ...triggerDifferences ? { triggerDifferences } : {},
@@ -256928,15 +256973,11 @@ var TOOLS2 = [
         const triggers = await readTriggers(gw, args.locationId, w.workflowId).catch(() => null);
         flows.push({ ...w, triggers, seen: seenTriggers(triggers) });
       }
-      const bots = flows.length ? await readBots({ deps, account: args.locationId, triggers: flows.flatMap((w) => w.triggers ?? []) }) : null;
-      for (const w of flows) {
-        const at4 = { account: args.locationId, workflowId: w.workflowId }, on = (w.triggers ?? []).filter(isOn);
-        w.off = `${named4(w)}: ${aboutBots({ ...at4, triggers: w.triggers, bots, wasOpen: w.seen.on !== 0, toStop: true })}${on.length ? ` To close this flow only, without touching a bot: ${triggersOff({ ...at4, triggers: on })}.` : ""}`;
-      }
+      for (const w of flows) w.off = `${named4(w)}: ${await sayBots({ deps, account: args.locationId, workflowId: w.workflowId, flow: { workflowType: "agent" }, triggers: w.triggers, wasOpen: w.seen.on !== 0, toStop: true })}`;
       const kept = flows.filter((w) => w.status === "published");
       const cannotBeDraft = kept.length ? { cannotBeDraft: kept.map((w) => ({ workflowId: w.workflowId, name: w.name, status: w.status, triggersOn: w.seen.on, agentIds: botIdsIn(w.triggers) })) } : {};
       const keptSaid = kept.length ? `${kept.length} of ${ids3.length} ${kept.length > 1 ? "are flows of a chat bot" : "is the flow of a chat bot"} and stay${kept.length > 1 ? "" : "s"} published. ${BOT_FLOW_RULE} ${kept.map((w) => `${named4(w)}: ${w.seen.say[0].toLowerCase()}${w.seen.say.slice(1)}`).join("; ")}.` : "";
-      const keptWay = kept.length ? `${kept.map((w) => w.off).join(" ")} A bot that belongs to this flow can also leave one channel only: set_agent_deployment with enabled:false. Do not call unpublish_workflows for such a flow again.` : "";
+      const keptWay = kept.length ? `${kept.map((w) => w.off).join(" ")} Do not call unpublish_workflows for such a flow again.` : "";
       const flowsNow = flows.filter((w) => w.status === "draft");
       const botFlowNote = flowsNow.length ? { botFlowNote: `${flowsNow.map(named4).join(", ")}: this is the flow of a chat bot. It is a draft now, and that does not hold: the next save publishes it, or somebody who opens it in the builder. What holds is the mode of the bot. ${flowsNow.map((w) => w.off).join(" ")}` } : {};
       const published = before.filter((w) => w.status === "published" && !w.bot);
@@ -257034,6 +257075,7 @@ var TOOLS2 = [
       skipConditionCheck: SKIP_CONDITION_CHECK
     }),
     capabilities: [
+      ...BOT_READS,
       { method: "GET", path: "/workflow/{loc}/{wid}" },
       { method: "GET", path: "/workflow/{loc}/trigger" },
       // checkFromEmailFormat needs the workflow's sending domain, which the document does not carry.
@@ -257110,6 +257152,8 @@ var TOOLS2 = [
         // bl-946: the steps that send something outward, so the preview shows what a publish turns on.
         outwardSteps: outwardStepsOf(current?.workflowData?.templates)
       };
+      const botWords = await sayBots({ deps, account: args.locationId, workflowId: args.workflowId, flow: current, triggers: listed2.triggers, wasOpen: current?.status === "published" && listed2.triggers.some(isOn) });
+      if (botWords) preview2.botFlow = `This is the flow of a chat bot: a publish switches its triggers on, and then people can enter it. ${botWords}`;
       const versionNow = current?.version ?? null;
       if (args.confirm !== true) {
         return withFailureData2(
@@ -257342,6 +257386,7 @@ var TOOLS2 = [
         // What this publish turned on, in the result itself now that there is no separate preview call (2026-11-18).
         outwardSteps: preview2.outwardSteps,
         triggerChanges: preview2.changes.triggers,
+        ...botWords ? { botFlow: `This is the flow of a chat bot, and its triggers are on now: people can enter it. ${botWords}` } : {},
         verify,
         // Carried onto the RESULT, not only the preview: someone who publishes with
         // allowValidationFailure skipped the preview, and the one place they will read is this.
@@ -258161,7 +258206,7 @@ var TOOLS2 = [
         note: "Duplicating READS the source; the source workflow is never modified."
       };
       const botFlow = isBotFlow(source, sourceTriggers.triggers);
-      if (botFlow) Object.assign(preview2, { creates: { ...preview2.creates, status: "published or draft: HighLevel has no draft for the flow of a chat bot" }, botFlow: `${BOT_FLOW_RULE} The copy names the same bot as the original. That bot stays as it is: the copy needs one of its own before people may enter it.` });
+      if (botFlow) Object.assign(preview2, { creates: { ...preview2.creates, status: "published or draft: HighLevel has no draft for the flow of a chat bot" }, botFlow: `${BOT_FLOW_RULE} The copy names the same bot as the original. That bot stays as it is: the copy needs one of its own before people may enter it. ${await sayBots({ deps, account: args.locationId, workflowId: "<the id of the copy>", flow: source, triggers: sourceTriggers.response.ok ? sourceTriggers.triggers : null, isNew: true })}` });
       if (args.confirm !== true) {
         return withFailureData2(
           fail(
@@ -258191,10 +258236,10 @@ var TOOLS2 = [
       }
       const cloneResponse = await getWorkflow(gw, args.locationId, newId);
       const clone5 = cloneResponse.ok ? cloneResponse.json : null;
-      const bots = botFlow ? await readBots({ deps, account: args.locationId, triggers: sourceTriggers.triggers }) : null;
+      const about = botFlow ? await sayBots({ deps, account: args.locationId, workflowId: newId, flow: source, triggers: sourceTriggers.response.ok ? sourceTriggers.triggers : null, isNew: true }) : "";
       const cloneTriggers = await listWorkflowTriggers(gw, args.locationId, newId);
       const cloneTriggerList = cloneTriggers.response.ok ? cloneTriggers.triggers : [];
-      const copied = botFlow ? builtBotFlow({ account: args.locationId, id: newId, status: clone5?.status ?? null, triggers: cloneTriggers.response.ok ? cloneTriggerList : null, bots }) : null;
+      const copied = botFlow ? builtBotFlow({ account: args.locationId, id: newId, status: clone5?.status ?? null, triggers: cloneTriggers.response.ok ? cloneTriggerList : null, about }) : null;
       const answer = ok({
         workflowId: newId,
         ...copied ? { botFlow: copied } : {},
