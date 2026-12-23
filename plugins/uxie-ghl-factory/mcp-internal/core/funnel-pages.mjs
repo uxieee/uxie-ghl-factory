@@ -930,7 +930,7 @@ export const BUILDER_PALETTE = Object.freeze([
   // (every general.colors label) keep declaring it after a save.
   { label: 'Blue', value: '#188bf6' },
 ].map(Object.freeze));
-const varName = (label) => `--${String(label).toLowerCase()}`;
+export const varName = (label) => `--${String(label).toLowerCase()}`;
 /** The palette with the caller's (or the page's) colours over the builder's defaults, matched by label. */
 export const mergePalette = (colors = []) => {
   const out = BUILDER_PALETTE.map((c) => ({ ...c }));
@@ -965,7 +965,8 @@ export function applyPalette(pageData) {
 
 export const buildPageData = ({ pageId, stepId, funnelId, locationId, sections, pageStyles = '', fonts = ['Arial', 'Georgia', 'Roboto'], colors = [], pageBackground = 'var(--white)' }) => ({
   funnelId, locationId, pageId, id: pageId, stepId,
-  sections: sections.map((s, i) => ({
+  // A global section was taken from another page as it is there (global-section.mjs), and stays so.
+  sections: sections.map((s, i) => (s.isGlobal === true ? { ...s, sequence: i } : {
     ...s, sequence: i,
     ...(s.metaData ? { metaData: withElement(s.metaData) } : {}),
     ...(s.elements ? { elements: s.elements.map(withElement) } : {}),
