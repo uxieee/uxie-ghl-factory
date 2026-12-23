@@ -3319,8 +3319,9 @@ export const TOOLS = [
       ), { preview });
       const report = await executeAgentPlan({ plan, gw: deps.makeGw({ loc: args.locationId, rail: 'ai', state: deps.state }) });
       const data = { preview, created: { agentId: report.agentId, actionIds: report.actionIds }, followUps: report.followUps, actions: report.actions, verification: report.verification };
-      return report.ok ? ok(data) : withFailureData(fail(report.code, 'Voice AI creation did not complete and verify.',
-        'This unproven path may have partially created a canary. Inspect data.created and clean it up before retrying.'), data);
+      const why = report.partialBuild?.summary ?? report.serverMessage;
+      return report.ok ? ok(data) : withFailureData(fail(report.code, `Voice AI creation did not complete and verify${why ? `: ${why}` : ''}.`,
+        report.agentId ? `Agent ${report.agentId} exists${report.phase === 'follow_up' ? ' and may still have the default name and settings of HighLevel' : ''}. Finish it with update_voiceai_agent, or delete it; do not create it again.` : 'No agent was created; correct the spec and send it again.'), data);
     }, args),
   },
   {

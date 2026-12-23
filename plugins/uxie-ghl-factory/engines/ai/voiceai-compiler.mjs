@@ -170,8 +170,9 @@ function buildUpdateBody(ir, { locationId } = {}) {
     voiceId: voice.voiceId ?? DEFAULTS.voiceId,
     voiceModel: voice.voiceModel ?? DEFAULTS.voiceModel,
     language: callSettings.language ?? callSettings.languages?.[0] ?? DEFAULTS.language,
-    // the builder's multi-select; sent beside `language` as it sends it (2cd393ea@118300)
-    ...(callSettings.languages !== undefined ? { languages: [...callSettings.languages] } : {}),
+    // the builder's multi-select; sent beside `language` as it sends it (2cd393ea@118300). A speech-to-speech model stores its
+    // languages in s2sBehaviour, and this save answers 422 for two of them: they go in the second save.
+    ...(callSettings.languages !== undefined && !s2s ? { languages: [...callSettings.languages] } : {}),
     locationId,
     businessName: ir.businessName ?? DEFAULTS.businessName,
     // numbers are the deploy screen's (location-wide): never assigned here, sent empty as the builder sends an unassigned agent
@@ -378,6 +379,9 @@ function buildMultiCalendarBooking(p) {
 }
 
 function buildAppointmentBookingParams(p) {
+  // HighLevel answers 422 to them on a booking, and the agent exists by then.
+  const trigger = ['triggerPrompt', 'triggerMessage', 'triggerMessageType'].filter((k) => p[k] !== undefined);
+  if (trigger.length) throw new IRError('SPEC_KEY_UNAPPLIED', `a booking action takes no ${trigger.join(', ')}: say in agentPrompt when to book. Nothing was sent.`);
   // Multi mode is signalled by calendarActionType:'multiple' OR simply a non-empty
   // calendarIds array; single mode still gates on calendarId as before.
   const isMulti = p.calendarActionType === 'multiple' || (Array.isArray(p.calendarIds) && p.calendarIds.length > 0);
@@ -472,11 +476,12 @@ export function compileVoiceAiAgent(ir, { locationId } = {}) {
 // The second PUT for a speech-to-speech create: s2sBehaviour { responseDepth, vadEagerness, languages } is refused on an
 // agent whose provider is not "lc" yet, and the provider switches only when the first PUT stores the s2s llmModel. It
 // goes on the partial rail (PUT /voice-ai/agents/:id), which MERGES it into agentSettings.s2sBehaviour (2026-09-28).
-// Returns null when the IR carries none.
+// The languages of callSettings go here too (as base codes), unless s2sBehaviour names its own. Returns null when there is nothing to send.
 export function compileVoiceAiS2sFollowUp(ir, { agentId, locationId } = {}) {
   const norm = parseVoiceAiIR(ir);
-  if (norm.s2sBehaviour === undefined) return null;
-  const s2sBehaviour = compileS2sBehaviour({ provider: 'lc' }, norm.s2sBehaviour);
+  const spoken = isS2sModel(norm.llmModel) ? norm.callSettings?.languages : undefined;
+  if (norm.s2sBehaviour === undefined && spoken === undefined) return null;
+  const s2sBehaviour = compileS2sBehaviour({ provider: 'lc' }, { ...(spoken ? { languages: spoken } : {}), ...norm.s2sBehaviour });
   return { method: 'PUT', path: `/voice-ai/agents/${agentId}`, body: { locationId, s2sBehaviour }, authHeader: AUTH_HEADER };
 }
 
