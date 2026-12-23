@@ -21,7 +21,7 @@ const ffHandler = async (args, deps) => {
 
 function depsFixture({
   rows = [], getFailure = null, postFailure = null, throwAfterPostApply = false,
-  workflowStatus = 'published', moveOnPost = true,
+  workflowStatus = 'published', moveOnPost = true, templates, docFails = false,
 } = {}) {
   const calls = [];
   let made = 0;
@@ -42,7 +42,7 @@ function depsFixture({
           json: { totalCount: rows.length, rows: rows.slice(skip, skip + limit) },
         };
       }
-      if (method === 'GET' && path === '/workflow/LOC/WID') return { status: 200, ok: true, json: { status: workflowStatus } };
+      if (method === 'GET' && path === '/workflow/LOC/WID') return docFails ? { status: 503, ok: false, json: {} } : { status: 200, ok: true, json: { status: workflowStatus, ...(templates ? { workflowData: { templates } } : {}) } };
       if (method === 'POST' && path.includes('/requeue-stuck-statuses/')) {
         if (throwAfterPostApply) throw new Error('transport lost after requeue applied');
         if (postFailure) return postFailure;
@@ -666,4 +666,91 @@ test('2026-11-18: fast-forward with the roster preview token and confirm:true mo
   const out = await fastForwardTool().handler({ ...base, confirm: true }, fixture.deps);
   assert.equal(out.ok, true, JSON.stringify(out));
   assert.equal(fixture.calls.filter(({ method }) => method === 'POST').length, 1, 'one call requeues once');
+});
+
+// ── a message that waits for the send window (bl-494, bl-742) ──
+// HighLevel moves a contact to the NEXT step. At an email or an SMS that means: the message is never sent, and no log row says so.
+const at = (type, name = 'The step') => [{ id: 'STEP', type, name }, { id: 'AFTER', type: 'add_contact_tag', name: 'After' }];
+const row = (n, status, more) => ({ _id: `STATUS_${n}`, contactId: `CONTACT_${n}`, currentStepId: 'STEP', ...(status ? { status } : {}), ...more });
+const posts = (fixture) => fixture.calls.filter(({ method }) => method === 'POST').map(({ body }) => body.statusIds);
+/** Preview, then confirm with its token. */
+const move = async (options, selector = { all: true }, more = {}) => {
+  const preview = await ffHandler(request(selector, more), depsFixture(options).deps);
+  assert.equal(preview.code, 'CONFIRM_REQUIRED', JSON.stringify(preview));
+  const fixture = depsFixture(options);
+  const result = await ffHandler(request(selector, { ...more, confirm: true, previewToken: preview.data.preview.previewToken }), fixture.deps);
+  return { preview, result, sent: posts(fixture) };
+};
+
+for (const [bl, type, word] of [['bl-494', 'email', 'an email'], ['bl-742', 'sms', 'an SMS']]) {
+  test(`${bl}: parked at ${word} in wait_window_time → refused, "this message would be skipped, not sent"`, async () => {
+    const { preview, result, sent } = await move({ rows: [row(1, 'wait_window_time')], templates: at(type, 'Day 1') }, { contactId: 'CONTACT_1' });
+    assert.equal(result.ok, false); assert.equal(result.code, 'VALIDATION_FAILED'); assert.deepEqual(sent, []);
+    assert.match(result.detail, new RegExp(`1 of 1 .*${type} "Day 1".*send window.*this message would be skipped, not sent\\. Nobody was moved`));
+    assert.match(result.remediation, /HighLevel sends it when the window opens.*skipHeldMessage:true/);
+    assert.deepEqual(result.data.heldMessages, [{ statusId: 'STATUS_1', contactId: 'CONTACT_1', stepId: 'STEP', channel: type }]);
+    assert.match(preview.detail, /this message would be skipped, not sent/); assert.deepEqual(preview.data.preview.heldMessages, { count: 1, channel: type }); assert.match(preview.remediation, /skipHeldMessage:true/);
+  });
+}
+
+test('skipHeldMessage:true → moves, and the answer lists each message that will not be sent', async () => {
+  const options = { rows: [row(1, 'wait_window_time'), row(2, 'wait_window_time')], templates: at('sms') };
+  const { preview, result, sent } = await move(options, { all: true }, { skipHeldMessage: true });
+  assert.equal(result.ok, true, JSON.stringify(result)); assert.deepEqual(sent, [['STATUS_1', 'STATUS_2']]); assert.match(preview.detail, /2 of 2.*skipped, not sent/);
+  assert.deepEqual(result.data.messagesNotSent, [1, 2].map((n) => ({ statusId: `STATUS_${n}`, contactId: `CONTACT_${n}`, stepId: 'STEP', channel: 'sms' })));
+  // The token of a preview without the flag fits: that preview named the messages.
+  const plain = await ffHandler(request({ all: true }), depsFixture(options).deps); const fixture = depsFixture(options);
+  assert.equal((await ffHandler(request({ all: true }, { confirm: true, skipHeldMessage: true, previewToken: plain.data.preview.previewToken }), fixture.deps)).ok, true); assert.equal(posts(fixture).length, 1);
+  // Who still stands at the step keeps the message.
+  const stays = await move({ ...options, moveOnPost: false }, { all: true }, { skipHeldMessage: true });
+  assert.equal(stays.result.data.moved, 0); assert.equal('messagesNotSent' in stays.result.data, false);
+});
+
+test('a move without a clear answer also names the messages', async () => {
+  const options = { rows: [row(1, 'wait_window_time')], templates: at('email') };
+  const lost = await move({ ...options, throwAfterPostApply: true }, { all: true }, { skipHeldMessage: true });
+  assert.equal(lost.result.code, 'VERIFY_UNCLEAR'); assert.equal(lost.result.data.heldMessages.length, 1);
+  const { previewToken } = lost.preview.data.preview; const fixture = depsFixture(options); const inner = fixture.deps.makeGw().call;
+  const call = async (method, path, body) => { const r = await inner(method, path, body); return method === 'POST' ? { ok: false, status: 503, json: {} } : r; };
+  const saved = await ffHandler(request({ all: true }, { confirm: true, skipHeldMessage: true, previewToken }), { ...fixture.deps, makeGw: () => ({ call, loc: 'LOC', uid: 'USER' }) });
+  assert.equal(saved.ok, true, JSON.stringify(saved)); assert.equal(saved.data.messagesNotSent.length, 1);
+  // Accepted, and the step cannot be read afterwards: the message counts as lost.
+  const blind = depsFixture(options); const ask = blind.deps.makeGw().call; let moved = false;
+  const half = async (method, path, body) => { if (moved && path.includes('/details-by-step?')) return { ok: false, status: 502, json: {} }; moved ||= method === 'POST'; return ask(method, path, body); };
+  const unread = await ffHandler(request({ all: true }, { confirm: true, skipHeldMessage: true, previewToken }), { ...blind.deps, makeGw: () => ({ call: half, loc: 'LOC', uid: 'USER' }) });
+  assert.equal(unread.data.verified, false); assert.equal(unread.data.messagesNotSent.length, 1);
+});
+
+test('parked at a normal wait → works as before', async () => {
+  for (const [type, status] of [['wait', 'wait_time'], ['wait', 'wait_window_time'], ['drip', 'wait_window_time'], ['wait', null], ['add_contact_tag', 'step']]) {
+    const { preview, result, sent } = await move({ rows: [row(1, status)], templates: at(type) });
+    assert.equal(result.ok, true, `${type} ${status}: ${JSON.stringify(result)}`); assert.equal(result.data.moved, 1); assert.deepEqual(sent, [['STATUS_1']]);
+    for (const key of ['heldMessages', 'warning']) assert.equal(key in preview.data.preview, false, `${type} ${status}`); assert.equal('messagesNotSent' in result.data, false);
+  }
+});
+
+test('mixed rows → nothing moves until the caller chooses', async () => {
+  const options = { rows: [row(1, 'wait_window_time'), row(2, 'step'), row(3, 'step')], templates: at('email') };
+  const { preview, result, sent } = await move(options);
+  assert.equal(result.code, 'VALIDATION_FAILED'); assert.deepEqual(sent, []); assert.match(result.detail, /1 of 3/); assert.equal(result.data.heldMessages.length, 1);
+  assert.match(result.remediation, /To move only the others: statusIds \["STATUS_2","STATUS_3"\]/); assert.match(preview.data.preview.warning, /2 .*email.*not known.*sent.*does not send it/);
+  assert.deepEqual(result.data.otherStatusIds, ['STATUS_2', 'STATUS_3']);
+  const many = await move({ rows: [row(0, 'wait_window_time'), ...Array.from({ length: 11 }, (_, i) => row(i + 1, 'step'))], templates: at('email') });
+  assert.match(many.result.remediation, /only the others: the ids in otherStatusIds\./); assert.equal(many.result.data.otherStatusIds.length, 11); assert.equal(many.preview.data.preview.otherStatusIds.length, 11);
+  const others = await move(options, { statusIds: ['STATUS_2', 'STATUS_3'] }); assert.equal(others.result.ok, true); assert.deepEqual(others.sent, [['STATUS_2', 'STATUS_3']]);
+  assert.match(others.result.data.warning, /not known/);
+});
+
+test('the preview is refused as before when the list is stale, and a contact that is held only now is not moved', async () => {
+  const early = depsFixture({ rows: [row(1, 'step')], templates: at('email') }); const { previewToken } = (await ffHandler(request({ all: true }), early.deps)).data.preview;
+  const now = depsFixture({ rows: [row(1, 'wait_window_time')], templates: at('email') });
+  const r = await ffHandler(request({ all: true }, { confirm: true, previewToken }), now.deps); assert.match(r.detail, /skipped, not sent/); assert.deepEqual(posts(now), []);
+  const other = depsFixture({ rows: [row(1, 'wait_window_time'), row(2, 'wait_window_time')], templates: at('email') });
+  assert.equal((await ffHandler(request({ all: true }, { confirm: true, skipHeldMessage: true, previewToken }), other.deps)).code, 'PREVIEW_STALE'); assert.deepEqual(posts(other), []);
+});
+
+test('the workflow cannot be read: the row decides, and what is not known is said', async () => {
+  const held = await move({ rows: [row(1, 'wait_window_time')], docFails: true }); assert.equal(held.result.code, 'VALIDATION_FAILED'); assert.deepEqual(held.sent, []); assert.match(held.result.detail, /skipped, not sent/);
+  const bare = await move({ rows: [row(1, null)], docFails: true }); assert.equal(bare.result.ok, true); assert.match(bare.preview.data.preview.warning, /not known.*message/);
+  const gone = await move({ rows: [row(1, null)], templates: [{ id: 'OTHER', type: 'sms' }] }); assert.match(gone.preview.data.preview.warning, /not known.*message/);
 });

@@ -26,6 +26,11 @@ must NOT do this).
   window/condition (the "only on weekdays 9–5" gate, the appointment-anchor, the reply-wait).
   You are skipping the wait, not simulating its passage of time — anything the wait was
   supposed to check is bypassed.
+- 🔴 **A message that waits for the send window is lost, not sent.** When the workflow has a send window, a contact can stand AT an
+  email or SMS until the window opens. A move puts the contact on the step after it: the message is never sent, and no log row says
+  so (seen in live workflows for email and SMS). The tool and the script refuse such a move and name the contacts. Leave them, and
+  HighLevel sends the message when the window opens. Only when the user says that the message may be lost: `skipHeldMessage: true`
+  (script: `--skip-held-message`); the answer lists each message that will not be sent.
 - It is **per-contact / selective**: you pass exactly the workflow-status ids you want moved.
   It is not inherently all-or-nothing.
 - `statusIds` are **workflow-status ULIDs, not contactIds** — you read them from
@@ -83,6 +88,7 @@ GHL_INTERNAL_TOK_FILE=… node ff.mjs <LOC> <WID> peek <STEP_ID>                
 GHL_INTERNAL_TOK_FILE=… node ff.mjs <LOC> <WID> move <STEP_ID> --contact <CID>        # move ONE contact past the wait
 GHL_INTERNAL_TOK_FILE=… node ff.mjs <LOC> <WID> move <STEP_ID> --status <ID,ID>       # move explicit status ULIDs
 GHL_INTERNAL_TOK_FILE=… node ff.mjs <LOC> <WID> move <STEP_ID> --all --confirm        # move EVERY parked contact (paginates)
+#   add --skip-held-message only when the user agrees that a held email or SMS is never sent
 ```
 
 Without `--confirm`, a `--all` move prints what WOULD move and stops (dry run). `move` with an
