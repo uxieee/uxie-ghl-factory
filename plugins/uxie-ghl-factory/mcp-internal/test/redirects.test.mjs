@@ -19,7 +19,7 @@ test('create normalises the path, pre-checks exists, and sends the screen\'s exa
 });
 
 test('create refuses the domain root, a relative target and missing fields', () => {
-  assert.match(planCreate({ domain: 'd', path: '/', target: 'https://e.com', locationId: 'L' }).error, /root/);
+  assert.match(planCreate({ domain: 'd', path: '/', target: 'https://e.com', locationId: 'L' }).error, /home page of the domain/);
   assert.match(planCreate({ domain: 'd', path: '/x', target: 'example.com/t', locationId: 'L' }).error, /absolute/);
   assert.match(planCreate({ domain: 'd', path: '/x', locationId: 'L' }).error, /needs/);
 });

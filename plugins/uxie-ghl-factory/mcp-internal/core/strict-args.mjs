@@ -115,7 +115,7 @@ const TEXT_IN_EXTRA = 'The text of an element goes in extra: {text: {value: "<p>
 const ADVICE = [
   { at: '', keys: ['op'], needs: 'ops', say: 'The operations go in the list `ops`: [{op, …}].' },
   { at: '', keys: ['op'], needs: 'edits', say: 'The operations go in the list `edits`: [{op, …}].' },
-  { at: 'cookieConsent', say: 'Colours, fonts, the policy link, the cookie list and the regions stay on the builder\'s Cookie Consent panel.' },
+  { at: 'cookieConsent', say: 'Colours go in `colors` (background, text, link, button, buttonText, …), the text of the policy link in `linkText`. Fonts, the address of the policy link, the cookie list and the regions stay on the builder\'s Cookie Consent panel.' },
   { at: 'edits[]', keys: ['html', 'text', 'content', 'value'], say: TEXT_IN_EXTRA },
   { at: 'edits[]', keys: ['id', 'elementId', 'sectionId'], say: 'The id of a section, row, column or element goes in `nodeId`, the id of a popup in `popupId`.' },
   { at: 'edits[]', keys: ['css'], say: 'A look goes in styles, or in appendCss of an op `page`.' },

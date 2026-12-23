@@ -48,6 +48,7 @@ import { decoratePageResult } from './builder-save-drift.mjs';
 import { entranceClass, hoverClass, entranceCss, hoverCss, ENTRANCE_METAS, HOVER_METAS, ENTRANCE_ANIMATIONS, HOVER_ANIMATIONS } from './page-animation.mjs';
 import { elementSpecProblem } from './element-spec.mjs';
 import { planCookieConsent, cookieConsentNotApplied } from './cookie-consent.mjs';
+import { COOKIE_COLORS } from './cookie-style.mjs';
 import { assetBindingExtra } from './kind-oracle-defaults.mjs';
 import { applyDynamicText } from './dynamic-text.mjs';
 import { makePopup, popupRefProblems } from './page-popup.mjs';
@@ -14872,12 +14873,13 @@ export const TOOLS = [
         complianceType: z.enum(['ask-opt-in', 'do-not-ask']).optional(), message: z.string().optional(), consentExpiration: z.number().int().optional().describe('days the visitor\'s choice is remembered'),
         position: z.enum(['bottom-banner', 'top-banner', 'center-floating']).optional(),
         buttons: z.object({ acceptAll: z.string().optional(), acceptEssential: z.string().optional(), ok: z.string().optional() }).optional(),
-      }).optional().describe('set-cookie-consent: the funnel-level banner (every page of the funnel). Colours, fonts, the policy link, the cookie list and regions stay on the builder panel'),
+        colors: z.object(Object.fromEntries(Object.keys(COOKIE_COLORS).map((k) => [k, z.string().optional()]))).optional(), linkText: z.string().optional().describe('the text of the link to the policy'),
+      }).optional().describe('set-cookie-consent: the funnel-level banner (every page of the funnel). Fonts, the address of the policy link, the cookie list and regions stay on the builder panel'),
       productId: z.string().optional(),
       productIds: z.array(z.string()).min(1).optional().describe('add-product-page: the products the custom product page shows (ids; each must read on this location)'),
       priceId: z.string().optional(),
       routeAdditional: z.boolean().optional().describe('split-test start: when the step is also served at other domains/paths, the modal asks whether to route them through the split (true) or not (false)'),
-      stepProductId: z.string().optional().describe('edit-step-product / delete-step-product: the step product (its id is what add-step-product returned; get_funnel view step-products lists them); expectName is then ITS name'),
+      stepProductId: z.string().optional().describe('edit-step-product / delete-step-product: the step product (its id is what add-step-product returned; get_funnel view step-products lists them); expectName is then ITS name, and `name` a new one'),
       authorizeAmount: z.number().positive().optional().describe('add / edit-step-product: a custom card authorization amount (omit for the default)'),
       displayText: z.string().optional(),
       quantity: z.object({ max: z.number().int().min(1).optional(), allowMultiple: z.boolean().optional() }).optional(),
@@ -15177,7 +15179,7 @@ export const TOOLS = [
             if (!sp.res.ok) return fromHttp(sp.res.status, sp.res.json);
             const row = sp.rows.find((r) => r._id === args.stepProductId) ?? null;
             plan = args.op === 'edit-step-product'
-              ? planEditStepProduct({ funnel, stepId: args.stepId, stepProductId: args.stepProductId, expectName: args.expectName, row, displayText: args.displayText, quantity: args.quantity, bump: args.bump, authorizeAmount: args.authorizeAmount })
+              ? planEditStepProduct({ funnel, stepId: args.stepId, stepProductId: args.stepProductId, expectName: args.expectName, row, name: args.name, displayText: args.displayText, quantity: args.quantity, bump: args.bump, authorizeAmount: args.authorizeAmount })
               : planDeleteStepProduct({ funnel, stepId: args.stepId, stepProductId: args.stepProductId, expectName: args.expectName, row });
             if (!plan.refuse) plan.notes = [STEP_PRODUCT_NOTE];
             break;
@@ -15515,10 +15517,10 @@ export const TOOLS = [
             }
             case 'edit-step-product': {
               const got = await reread(async () => (await readStepProducts(gw, args.locationId, fid, args.stepId)).rows,
-                (rows) => { const r = rows.find((x) => x._id === args.stepProductId); return !!r && (r.displayText ?? '') === plan.body.displayText && (r.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(r.quantity) === JSON.stringify(plan.body.quantity) && (r.authorizeAmount ?? 0) === plan.body.authorizeAmount; }, once);
+                (rows) => { const r = rows.find((x) => x._id === args.stepProductId); return !!r && r.name === plan.body.name && (r.displayText ?? '') === plan.body.displayText && (r.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(r.quantity) === JSON.stringify(plan.body.quantity) && (r.authorizeAmount ?? 0) === plan.body.authorizeAmount; }, once);
               const row = got.value.find((x) => x._id === args.stepProductId) ?? null;
               const out = { op: 'edit-step-product', stepProductId: args.stepProductId, target: plan.target, readBack: row ? stepProductView(row) : null, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
-              const same = row && (row.displayText ?? '') === plan.body.displayText && (row.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(row.quantity) === JSON.stringify(plan.body.quantity) && (row.authorizeAmount ?? 0) === plan.body.authorizeAmount
+              const same = row && row.name === plan.body.name && (row.displayText ?? '') === plan.body.displayText && (row.bumpProduct === true) === plan.body.bumpProduct && JSON.stringify(row.quantity) === JSON.stringify(plan.body.quantity) && (row.authorizeAmount ?? 0) === plan.body.authorizeAmount
                 && String(row.product?._id ?? row.product) === plan.body.product && String(row.price?._id ?? row.price) === plan.body.price;
               if (!same) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step product did not read back with the requested values (or its product / price moved)', 'Compare data.readBack with data.target.from; do not repeat blindly.'), out);
               return ok(out);
