@@ -101,13 +101,15 @@ every login that reaches its account, so a bound server looks at two things, for
   a picture (`msgsndr/<id>/`, `filesafe.space/<id>/`) opens for everybody and does not count in arguments and
   bodies. The server reads the list once for a login (`GET /locations/search`, one request for each 200
   accounts), only when a call holds something that can be such an id. It keeps only the ids, in memory, and
-  never shows one. A read waits two seconds at most for the list, a write 15. `auth_status` says under
+  its refusals name none. An answer of HighLevel can still hold one: the user records, the list of snapshots, the
+  text of an error. A read waits two seconds at most for the list, a write 15. `auth_status` says under
   `otherAccounts` whether the list is there.
 
 **A write of `raw_request` to an object.** The server remembers the ids of the records and rows that came in
 answers of its own account (the answer of a `POST` that only repeats an id does not count). The rows of a list
-count also when they do not name an account, if the request names this account in its path or query and no other
-object. The server writes to such an object at once. Every other object in the path is read first, each by its
+count also when they do not name an account, if the request names this account at a place where HighLevel reads it
+(`locationId`, `altId` with `altType=location`, the `{locationId}` of a catalogued route, `/locations/<id>`) and no
+other object. The server writes to such an object at once. Every other object in the path is read first, each by its
 own `GET`: a foreign owner ends the call, and a read proves only the object that it asked for. An own account in
 the path is no proof; it is enough only when the `GET` of the exact path answers with the object and names nobody.
 The objects that the query and the top of the body name are not read: a field like `id`, `ids` or `template_id`,

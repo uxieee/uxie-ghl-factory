@@ -21,12 +21,13 @@ commit bodies carry the detail.
   mean. Until now only an account that a call named was checked.
   - *What it protects.* When an answer of HighLevel belongs to another account, or a list holds one row of another account, the tool
     shows nothing, writes nothing and stops. The id of another account of your login is refused in every argument, path, query and body.
-    The ids stay in memory; no file, log or answer shows one. Pictures of a copied page and an old id that your own object holds already
-    can still be saved.
+    The list of these ids stays in memory, and the refusals of this check name none. Some answers of HighLevel can still show the id of
+    another account: a user record, the list of snapshots, the text of an error. Pictures of a copied page and an old id that your own
+    object holds already can still be saved.
   - *What it asks.* A write with `raw_request` to an object that no answer has shown yet reads it first. When nothing says whose it is,
     the call is refused with the way on: ask the list of this account, and the same call goes through. `ownerUnknown: "checked"` is for
-    an object that no list shows, and counts for one call. In 156 recorded writes of real client work this question comes 13 times, and
-    5 times when the list is asked after the first question. None of these writes was refused as foreign.
+    an object that no list shows, and counts for one call. In a replay of 156 recorded writes of real client work this question comes
+    about 15 times, and about 6 times when the list is asked after the first question. None of these writes was refused as foreign.
   - *What it cannot see.* Some answers of HighLevel name no account. When a tool other than `raw_request` gets such an answer for the id
     of a foreign object, it goes on. And an account that was made after the start of the server is not known by its id until you start
     the server again.

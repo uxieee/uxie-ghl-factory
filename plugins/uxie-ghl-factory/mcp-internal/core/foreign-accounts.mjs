@@ -200,7 +200,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, rowOf = () =
    *  of a route, also a number (/contacts/search/2). */
   const objectsOf = (method, path) => {
     const wire = partsOf(path), parts = wire.map(decoded), known = String(rowOf(method, path) ?? '').split('?')[0].replace(/\/+$/, '').split('/'), row = known.length === parts.length ? known : null;
-    return { wire, parts, at: parts.flatMap((part, i) => (!allowed.has(part) && (row ? row[i].startsWith('{') && (isObjectId(part) || !/^[A-Za-z_-]*$/.test(part)) : isObjectId(part) || !isPlain(part)) ? [i] : [])) };
+    return { wire, parts, row, at: parts.flatMap((part, i) => (!allowed.has(part) && (row ? row[i].startsWith('{') && (isObjectId(part) || !/^[A-Za-z_-]*$/.test(part)) : isObjectId(part) || !isPlain(part)) ? [i] : [])) };
   };
 
   /** The object that a write changes: the last one of its path. Or the account itself (/locations/<id>). A POST that goes on behind it makes something new. */
@@ -251,7 +251,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, rowOf = () =
   /**
    * A write of raw_request to an object that no answer has shown as ours: HighLevel does not say whose it is. So the guard asks: the GET of the same
    * path, then the GET of each object in it. A foreign owner ends the call, and a read proves only the object that it asked for. An own account in
-   * the path is enough only when the exact path answered with the object and named nobody. The objects that the query and the top of the body name
+   * the path is enough only when the exact path answered with the object and named nobody, and only for that object. The objects that the query and the top of the body name
    * are not read: they are known from an answer, or stand at the same place of the stored object already. For the rest the caller has to say it:
    * then this gives the refusal that asks for it. The word counts for the one call and is never remembered.
    */
@@ -275,19 +275,22 @@ export function guardCall({ tool, args, deps, isRead = () => false, rowOf = () =
       if (!MANY_ACCOUNTS.test(asked)) { remember(state, answer.json); for (const x of open) if (mine().has(seen.get(parts[x]))) open.delete(x); }
       const owners = provenBy(answer.json);
       if (owners.some((id) => !mine().has(id))) note('foreign'); else if (owners.length) { open.delete(i); shown ||= i === last; }
-      else if (get === exact && parts.some((part) => mine().has(part)) && recordsIn(answer.json).some((o) => [o.id, o._id].some((id) => String(id) === parts[i]))) open.clear();
+      else if (get === exact && parts.some((part) => mine().has(part)) && recordsIn(answer.json).some((o) => [o.id, o._id].some((id) => String(id) === parts[i]))) open.delete(i);
     }
     const theirsNamed = alien(); if (theirsNamed) return isOf(theirsNamed.id, `"${nameOf(theirsNamed.at) || 'a value'}" in this ${method} request`);
     const names = unknown(); if ((!open.size && !names.length) || args.ownerUnknown === 'checked') return null;
     const i = Math.max(...open), read = said.get(i), word = /^[A-Za-z][A-Za-z_-]{0,39}$/.test(parts[i - 1] ?? '') && !isObjectId(parts[i - 1]) ? parts[i - 1] : '';
     const list = [...new Set(names.map((x) => (nameOf(x.at) ? `"${nameOf(x.at)}"` : 'a value')))].slice(0, 5).join(', ');
     return fail(CODES.LOCATION_FORBIDDEN, `nobody can say whose object ${[open.size && `${word ? `"${word}" in ` : ''}the path of this ${method} request names`, list && `${list} in this ${method} request names`].filter(Boolean).join(', and whose object ')}: HighLevel takes the id of every account of this login`,
-      `Nothing was sent. ${!open.size ? '' : !read ? 'No read of the catalogue shows it. ' : `GET ${read.get} ${{ failed: 'was asked and gave no answer', foreign: 'was asked and names another account too', silent: 'was asked and names no account' }[read.how]}. `}Find ${[open.size && 'the object', list].filter(Boolean).join(' and ')} in a list of this account: when the request for the list names this account in its path or query, the server remembers the rows, and the same call goes through. If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.`);
+      `Nothing was sent. ${!open.size ? '' : !read ? 'No read of the catalogue shows it. ' : `GET ${read.get} ${{ failed: 'was asked and gave no answer', foreign: 'was asked and names another account too', silent: 'was asked and names no account' }[read.how]}. `}Find ${[open.size && 'the object', list].filter(Boolean).join(' and ')} in a list of this account: when the request for the list names this account (locationId in the query, or in the path of a known route), the server remembers the rows, and the same call goes through. If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.`);
   };
 
-  /** The account that a list was asked for, when nothing else was: no object in the path, and no object in the query or the body that is not known as its own. */
+  /** The account that a list was asked for, at a place where HighLevel reads it: locationId, altId with altType=location, the {locationId} of a known
+   *  route, or /locations/<id>. Null when the request names more: an object in the path, one that is not known as its own, or a second account. */
   const askedFor = ({ method, path, body }) => {
-    const { parts, at } = objectsOf(method, path), fields = fieldsOf(path), [account, second] = new Set([...parts, ...wordsIn(fields)].filter((x) => allowed.has(x)));
+    const { parts, at, row } = objectsOf(method, path), fields = fieldsOf(path), pairs = [...new URLSearchParams(queryOf(path))], ofLocation = pairs.some(([key, v]) => /^alt(?:Type|_type)$/.test(key) && v === 'location');
+    const [account] = [...parts.filter((_, i) => row?.[i] === '{locationId}' || parts[i - 1] === 'locations'), ...pairs.filter(([key]) => /^location(?:Id|_id)$/.test(key) || (ofLocation && /^alt(?:Id|_id)$/.test(key))).map(([, v]) => v)].filter((x) => allowed.has(x));
+    const second = [...parts, ...wordsIn(fields)].some((x) => allowed.has(x) && x !== account);
     return at.length || !account || second || [...objectsNamed([...fields, asJson(body)], true)].some(({ id }) => !allowed.has(id) && seenBy(state).get(id) !== account) ? null : account;
   };
 
