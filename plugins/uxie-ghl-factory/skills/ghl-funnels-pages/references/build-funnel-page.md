@@ -163,6 +163,8 @@ Autosave answers `201` to all of these:
   1. to the page RECORD (`GET /funnels/page/{pageId}`) through `POST /funnels/funnel/funnel-page/{pageId}`. That
      route also writes the record's name and url, so the values just read are sent back and verified unchanged;
   2. as `meta` on the autosave's version.
+- **The schema (JSON-LD) of the page** goes along with each save and stays through a publish. When it does not, `attention` at the start of
+  the answer says so ([recipes.md](recipes.md) §14).
 - 🔴 **The public page renders the SERVED VERSION.** Pass `publish: true` (or publish from the builder) for any
   edit, content or SEO, to reach visitors.
 

@@ -145,6 +145,7 @@ import {
 import { publishStateOf } from './page-publish-state.mjs';
 import { hiddenVariation, newPageNote } from './public-state.mjs';
 import { pageAddress, pageAnswer } from './page-address.mjs';
+import { schemaThrough } from './page-schema.mjs';
 import { publicGuard } from './public-guard.mjs';
 import { planPipelineEdit, readBackWithBackoff, readBaseWithBackoff, RECENT_WRITE_MS, COLOR_RENDER_MODES, strayArrivals, cardsInRemovedStages } from './pipelines.mjs';
 import { CLOSE_DATE_BUCKETS, DRILLDOWN_BY, FORECAST_VIEWS, GROUP_BY, PATHS as FORECAST_PATHS, forecastBody, nameMaps, shapeForecast } from './forecast.mjs';
@@ -2382,6 +2383,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const keepMeta = seoMeta(rec.json?.meta ?? {}, {});
   const seo = args.seo ? seoWriteOf({ gw, args, record: rec.json }) : null;
   if (seo?.failure) return seo.failure;
+  const schema = schemaThrough({ gw, args, record: rec.json });
   // Product-page blocks this call appends: the same rules as compose (the step's key, a pdp section), refused here —
   // the audit below only lists what the page already carries.
   const appendedIds = new Set(report.filter((r) => r.op === 'append-section').map((r) => r.sectionId));
@@ -2445,8 +2447,9 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     landed = sent.landed ?? null;
   }
   const earlier = args.publish === true ? await versionsBefore({ gw, args }) : null;
+  if (args.publish === true) await schema.before();
   const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
-    { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.meta : keepMeta }));
+    { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.meta : keepMeta, ...schema.body }));
   const draftFailure = await settleWrite(saveCall, {
     what: 'the page draft', adds, readBack: report.length ? draftReadBack : null,
     next: report.length ? rawRead(pageUrl) : { tool: 'get_funnel', args: { locationId: args.locationId, funnelId: args.funnelId, view: 'versions', pageId: args.pageId } },
@@ -2477,7 +2480,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     return withFailureData(fail(CODES.VERIFY_UNCLEAR, `The page draft is saved, but HighLevel stores another value than the file holds at ${differs.join(', ')}. So it was NOT published: that is not the page that was shown.`,
       `Read first: ${readCall(rawRead(pageUrl))}. If the page is right, publish the draft in the builder. Do not send the file again.`), out);
   }
-  let published = null;
+  let published = null; const attention = [];
   if (args.publish === true) {
     // The public page serves the published VERSION — content and SEO alike (corpus funnels/40-rules
     // silent-failures rule 31) — so an edit reaches visitors only when the version this autosave minted
@@ -2489,8 +2492,10 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     if (pub.failure) return withFailureData(pub.failure, { ...out, ...pub.failure.data });
     Object.assign(out, pub.landed ?? {});
     published = { versionId: built.versionId, pageType: pub.published.pageType, verified: true };
+    const after = await schema.after({ versionId: built.versionId, answers: [saveCall.value?.json, pub.response], waits: readBackWaits(deps) });
+    if (after.attention) attention.push(after.attention); else Object.assign(out, after);
   }
-  return ok(pageAnswer(decoratePageResult(out, pageData), { address: await pageAddress({ gw, args, funnel, waits: readBackWaits(deps) }), published }));
+  return ok(pageAnswer(decoratePageResult(out, pageData), { address: await pageAddress({ gw, args, funnel, waits: readBackWaits(deps) }), published, attention }));
 }
 
 // find_ghl_site includeRedirects: the read half of the URL-redirect screen (domains, every redirect across
@@ -13883,6 +13888,7 @@ export const TOOLS = [
       { method: 'GET', path: '/funnels/lookup/list' },
       { method: 'GET', path: '/funnels/custom-fonts' },
       { method: 'GET', path: '/countdown-timer/fetch/{locationId}/{id}' },
+      { method: 'GET', path: '/schema-markup/schemas/{schemaMarkupId}' },
     ],
     handler: async (given, deps) => { let content = {}; let args = given; return answerFromFile(await guard(async () => {
       if (args.contentPath !== undefined) content = withContentFile(args, deps);
@@ -14251,15 +14257,17 @@ export const TOOLS = [
       if (args.seo && !recMeta?.ok) return fail(CODES.ENGINE_ABORT, 'the page record, which holds the SEO values, could not be read, so nothing was written', 'Try again.');
       const seo = args.seo ? seoWriteOf({ gw, args, record: recMeta.json }) : null;
       if (seo?.failure) return seo.failure;
+      const schema = schemaThrough({ gw, args, record: recMeta?.ok ? recMeta.json : null });
       const waits = readBackWaits(deps);
       const pageDataPath = `/funnels/builder/page/data?pageId=${encodeURIComponent(args.pageId)}`;
       const nextPageRead = { tool: 'raw_request', args: { locationId: args.locationId, method: 'GET', path: pageDataPath } };
       const earlier = args.publish === true ? await versionsBefore({ gw, args }) : null;
+      if (args.publish === true) await schema.before();
       // The page record first, then the draft with the same values: the order of the builder, as in edit mode.
       const seoSent = seo ? await seo.send({ call: safeGatewayCall, waits }) : {};
       if (seoSent.failure) return seoSent.failure;
       const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
-        { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...(recMeta?.ok ? { meta: seo?.meta ?? seoMeta(recMeta.json?.meta ?? {}, {}) } : {}) }));
+        { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...(recMeta?.ok ? { meta: seo?.meta ?? seoMeta(recMeta.json?.meta ?? {}, {}) } : {}), ...schema.body }));
       const storedPage = { read: () => gw.call('GET', pageDataPath), pageData, before: (storedRes.ok && storedRes.json) || {} };
       // What HighLevel answered to a write that a read then showed as saved.
       let landed = seoSent.landed ?? null;
@@ -14336,7 +14344,7 @@ export const TOOLS = [
         );
       }
 
-      let published = null;
+      let published = null; const attention = []; let kept = {};
       let state = null;
       if (args.publish === true) {
         if (!stored) {
@@ -14360,6 +14368,8 @@ export const TOOLS = [
         if (pub.failure) return withFailureData(pub.failure, { ...(await stateNow(versions)), ...pub.failure.data });
         published = pub.published;
         landed = pub.landed ?? landed;
+        const after = await schema.after({ versionId: built.versionId, answers: [saveCall.value?.json, pub.response], waits: readBackWaits(deps) });
+        if (after.attention) attention.push(after.attention); else kept = after;
         // fn-4 (QA, fn-3r): the state the result reports is the one AFTER this publish, read back on its own request.
         state = await stateNow(pub.rows, { justPublished: built.versionId });
       } else state = await stateNow(versions);
@@ -14404,6 +14414,7 @@ export const TOOLS = [
         kept: keep.kept,
         ...(keep.kept.length ? { keptNote: keptNoteOf(keep.kept) } : {}),
         ...(keep.replaced.length ? { replacedPopups: keep.replaced } : {}),
+        ...kept,
         ...state,
         ...(render ? { render } : {}),
         ...(publishState.pinned && args.publish !== true
@@ -14414,7 +14425,7 @@ export const TOOLS = [
         return withFailureData(readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `HighLevel accepted the save, but: ${notStored()}${seoStands}` }),
           { ...result, ...readBackData(settledRead, nextPageRead) });
       }
-      return ok(pageAnswer(result, { address, published }));
+      return ok(pageAnswer(result, { address, published, attention }));
     }, given), content); },
   },
   {

@@ -67,7 +67,7 @@ export function pageReadBack({ read, pageData, before, accepted = false }) {
 }
 
 /**
- * Publish ONE stored version of a page and read it back: { failure } or { published, rows, landed }.
+ * Publish ONE stored version of a page and read it back: { failure } or { published, rows, landed, response }.
  * The draft is saved before this call, and every answer that is not "published" says so.
  * send(write) is safeGatewayCall; rows: the version list from before the write.
  */
@@ -99,5 +99,5 @@ export async function publishPageVersion({ gw, args, versionId, rows, waits, sen
   if (!published.verified) {
     return { failure: withFailureData(readBackFailure(result, { ...text, seen: `That version did not read back as live. ${isDraftSaved}` }), { published, ...readBackData(result, next) }) };
   }
-  return { published, rows: latest, landed };
+  return { published, rows: latest, landed, response: write.value?.json };
 }
