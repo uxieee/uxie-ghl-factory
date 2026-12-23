@@ -231576,9 +231576,10 @@ function cardPatch(target, patch, ctx) {
   const built = isCreate ? createOpportunityStrictAttributes({ ...whole, ...more.length ? { customFields: more } : {} }, ref, ctx) : updateOpportunityAttributes({ ...whole, ...more.length ? { updates: more } : {} }, ref, ctx);
   const named4 = /* @__PURE__ */ new Set([...Object.keys(own).map((k) => ROW_OF[k] ?? k), ...more.map((u) => u?.field)]), fresh = built.__customInputFields__.filter((f) => named4.has(f.filterField) || f.filterField.startsWith(OPP_CUSTOM_FIELD_PREFIX));
   if (isCreate && lean.pipelineId !== void 0) fresh.push({ filterField: "pipelineId", value: lean.pipelineId, only: true });
+  const lay = (r, { only, dataType, ...f }) => only ? { ...r, value: f.value } : { ...r, ...f, ...dataType !== void 0 && "dataType" in r ? { dataType } : {} };
   const out = rows3.map((r) => {
     const f = fresh.find((x) => x.filterField === r?.filterField);
-    return f ? { ...r, value: f.value } : r;
+    return f ? lay(r, f) : r;
   });
   for (const f of fresh) if (!f.only && !out.some((r) => r?.filterField === f.filterField)) out.push(f);
   const lost = named4.has("status") && String(row(out, "status") ?? "").toLowerCase() !== "lost" ? out.findIndex((r) => r?.filterField === "lostReasonId") : -1;

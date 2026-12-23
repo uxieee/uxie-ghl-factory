@@ -1082,7 +1082,9 @@ export function cardPatch(target, patch, ctx) {
   const named = new Set([...Object.keys(own).map((k) => ROW_OF[k] ?? k), ...more.map((u) => u?.field)]), fresh = built.__customInputFields__.filter((f) => named.has(f.filterField) || f.filterField.startsWith(OPP_CUSTOM_FIELD_PREFIX));
   // A create-only step keeps its pipeline beside the rows. When a row holds it too, both must say the same.
   if (isCreate && lean.pipelineId !== undefined) fresh.push({ filterField: 'pipelineId', value: lean.pipelineId, only: true });
-  const out = rows.map((r) => { const f = fresh.find((x) => x.filterField === r?.filterField); return f ? { ...r, value: f.value } : r; }); for (const f of fresh) if (!f.only && !out.some((r) => r?.filterField === f.filterField)) out.push(f);
+  // The whole row of the new value: a row for a merge tag has another form than one for a plain value. Only `dataType` stays away where the builder left it away.
+  const lay = (r, { only, dataType, ...f }) => (only ? { ...r, value: f.value } : { ...r, ...f, ...(dataType !== undefined && 'dataType' in r ? { dataType } : {}) });
+  const out = rows.map((r) => { const f = fresh.find((x) => x.filterField === r?.filterField); return f ? lay(r, f) : r; }); for (const f of fresh) if (!f.only && !out.some((r) => r?.filterField === f.filterField)) out.push(f);
   // As the builder does: another status takes the lost reason away, and the pipeline stands before its stage.
   const lost = named.has('status') && String(row(out, 'status') ?? '').toLowerCase() !== 'lost' ? out.findIndex((r) => r?.filterField === 'lostReasonId') : -1; if (lost !== -1) out.splice(lost, 1);
   const [pipeAt, stageAt] = ['pipelineId', 'pipelineStageId'].map((f) => out.findIndex((r) => r?.filterField === f)); if (stageAt !== -1 && pipeAt > stageAt) out.unshift(...out.splice(pipeAt, 1));
