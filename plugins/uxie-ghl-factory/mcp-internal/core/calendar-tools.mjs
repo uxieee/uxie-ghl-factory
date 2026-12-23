@@ -7,7 +7,7 @@
 import { z } from 'zod';
 import { CODES, ok, fail, fromHttp } from './errors.mjs';
 import { isSafeId } from './course-tools.mjs';
-import { hoursToSend, sameHours } from './calendar-hours.mjs';
+import { hoursToSend, sameHours, teamOf } from './calendar-hours.mjs';
 
 const SERVICES = 'https://services.leadconnectorhq.com';
 const BACKEND = 'https://backend.leadconnectorhq.com';
@@ -91,9 +91,7 @@ export function buildCalendarBody(stored, patch) {
   if (unknown.length) throw new Error(`update_calendar: keys outside the typed patch: ${unknown.join(', ')}. Writable: ${CALENDAR_PATCH_KEYS.join(', ')}`);
   const changed = keys.filter((k) => !same(stored?.[k], patch[k]));
   const body = Object.fromEntries(changed.map((k) => [k, patch[k]]));
-  // A collective calendar refuses a body without its team ("isPrimary" required); an empty team array is refused 422
-  // ("must contain at least 1 elements"), so the stored team goes along only when there is one.
-  if (Array.isArray(stored?.teamMembers) && stored.teamMembers.length) body.teamMembers = stored.teamMembers;
+  Object.assign(body, teamOf(stored));
   const { rows } = hoursToSend(stored?.openHours); if (rows?.length) body.openHours = rows;
   return { body, changed };
 }
@@ -188,8 +186,8 @@ export function makeCalendarTools(deps) {
         const guardedFieldsChanged = COMPARED.filter((k) => !changed.includes(k) && !(k === 'openHours' ? sameHours(before[k], after[k]) : same(before[k], after[k])));
         if (body.openHours && guardedFieldsChanged.includes('openHours')) {
           return { ...fail(CODES.ENGINE_ABORT, 'the change is stored, but the opening hours of the calendar are not the ones that were sent along.',
-            `Do not send this update again. It can also be the work of another person at the same moment: ask the user. To put the old hours back: raw_request PUT /calendars/{calendarId}, host "ai", body {"openHours": <data.openHoursBefore>}.`),
-          data: { calendarId: args.calendarId, changes, openHoursBefore: body.openHours, openHoursNow: after.openHours ?? null, guardedFieldsChanged } };
+            `Do not send this update again. It can also be the work of another person at the same moment: ask the user. To put the old hours back: raw_request PUT /calendars/${args.calendarId}, host "ai", body data.putBack (openHours as they were${before.teamMembers?.length ? ", and the team" : ""}).`),
+          data: { calendarId: args.calendarId, changes, putBack: { openHours: body.openHours, ...teamOf(before) }, openHoursBefore: body.openHours, openHoursNow: after.openHours ?? null, guardedFieldsChanged } };
         }
         return ok({
           outcome: appliedCount === changed.length ? 'applied' : appliedCount ? 'partial' : 'not-applied',
@@ -200,7 +198,7 @@ export function makeCalendarTools(deps) {
             guardedBefore: Object.fromEntries(guardedFieldsChanged.map((k) => [k, before[k] ?? null])),
             warning: `The save changed fields that it did not name: ${guardedFieldsChanged.join(', ')}. guardedBefore holds the old content. Put it back in HighLevel when no tool takes it.`,
           } : {}),
-          readBack: 'calendar read on a separate GET after the PUT',
+          readBack: `calendar read on a separate GET after the PUT${body.openHours ? '. The opening hours went along as they stood directly before the save: a change that somebody made in that moment is written over' : ''}`,
         });
       }, args),
     },

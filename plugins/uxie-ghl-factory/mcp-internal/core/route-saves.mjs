@@ -18,6 +18,7 @@
 //   follows  fields that move with each save. Times are known without a row.
 //   along    {field of the save: name of the parameter}: what stands in each body and is no change, for example the account.
 //   byType   (stored) => the parts of this row that are different for this object, for example a field that holds files.
+//   inApp    where a person changes it in HighLevel, for an object whose type has to be read first.
 //   tool     the typed tool that makes this save and keeps the rest.
 //   refuse   (stored, change) => {why, instead}: this save never works, or always loses something, and what to do instead; else null.
 const never = (saw) => ({ how: 'none', saw });
@@ -40,7 +41,7 @@ export const ROUTE_SAVES = Object.freeze({
   'PUT /locations/{loc}/customValues/{id}': { save: 'replaces', proof: live('2026-12-23', 'a body with the new name alone emptied the text of the value; one with name and text left the value in its folder'),
     tool: 'manage_custom_value', read: { path: '/locations/{loc}/customValues', rows: 'customValues' }, keys: ['name', 'value'], empties: ['value'], keeps: ['parentId'], fixed: ['id', '_id', 'locationId', 'fieldKey', 'documentType', 'dateAdded'] },
   'PUT /locations/{loc}/customFields/{id}': { save: 'replaces', proof: live('2026-12-23', 'a new name kept the description, and the options of a dropdown, a checkbox and a radio field, and emptied the file types of a file field; on 2026-09-08 the name alone emptied the placeholder'),
-    tool: 'manage_custom_field', read: { path: '/locations/{loc}/customFields/{id}', one: 'customField' }, keys: FIELD_KEYS,   // the row in the list has no description
+    tool: 'manage_custom_field', inApp: 'Settings, Custom Fields', read: { path: '/locations/{loc}/customFields/{id}', one: 'customField' }, keys: FIELD_KEYS,   // the row in the list has no description
     empties: ['placeholder'], keeps: ['picklistOptions', ...FIELD_KEEPS], byType: fileField,
     fixed: ['id', '_id', 'locationId', 'fieldKey', 'documentType', 'dateAdded', 'dataType', 'model', 'standard'],
     refuse: ({ dataType }) => (dataType === 'TEXTBOX_LIST' ? { why: NEW_BOX_IDS, instead: 'Give it the new name in HighLevel: Settings, Custom Fields.' } : null) },

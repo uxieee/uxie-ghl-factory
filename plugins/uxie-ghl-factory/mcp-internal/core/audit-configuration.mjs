@@ -387,6 +387,9 @@ export function validateAiBundleInput(input = {}) {
     companyId: source.companyId ?? null,
     // One agent: the three lists are read as always, because only they say what an id is; then the settings of this one only.
     agentId: source.agentId ?? null,
+    // A part of the agents, for a look at many: `take` of them, after the first `skip`, counted over the three lists together. null: all.
+    skip: boundedInteger(source.skip, { min: 0, max: Number.MAX_SAFE_INTEGER, fallback: 0, name: 'skip' }),
+    take: source.take === undefined ? null : boundedInteger(source.take, { min: 1, max: 1000, fallback: null, name: 'take' }),
     maxPages: boundedInteger(source.maxPages, { min: 1, max: MAX_PAGE_BUDGET, fallback: AI_BUNDLE_DEFAULTS.maxPages, name: 'maxPages' }),
   };
 }
@@ -1073,6 +1076,7 @@ export async function getAiConfigurationBundle({ auditGateway, input } = {}) {
   let capturedAt = null;
   let quarantined = false;
   let identityIncomplete = false;
+  let listed = 0;      // agents in the lists so far, for `skip` and `take`
 
   // ALL THREE, pre-seeded before any read. A component that was never attempted — because a
   // circuit latched, or because its rail was never wired — still appears, with
@@ -1273,6 +1277,7 @@ export async function getAiConfigurationBundle({ auditGateway, input } = {}) {
       rateLimit,
       truncated: !complete,
       warnings,
+      ...(config.take === null ? {} : { window: { skip: config.skip, listed } }),      // for the check (core/agent-check.mjs)
     };
   };
 
@@ -1286,6 +1291,13 @@ export async function getAiConfigurationBundle({ auditGateway, input } = {}) {
       error.partial = finalize();
     }
     throw error;
+  }
+
+  /** The agents of this list that the call asked for. The others are counted, and nothing of them is read. */
+  function inWindow(items) {
+    const live = items.filter((item) => item.tombstone !== true), from = Math.max(0, config.skip - listed), to = Math.max(from, config.skip + config.take - listed);
+    listed += live.length;
+    return live.slice(from, to);
   }
 
   async function sweep(name) {
@@ -1309,7 +1321,7 @@ export async function getAiConfigurationBundle({ auditGateway, input } = {}) {
     if (!reconciled && items.length === 0) return;
 
     // With agentId the list still says what the account has (applicable, totals); only this agent goes on.
-    const kept = config.agentId === null ? items : items.filter((item) => item.id === config.agentId);
+    const kept = config.agentId !== null ? items.filter((item) => item.id === config.agentId) : config.take === null ? items : inWindow(items);
     component.items = kept;
     // 'unknown' where the enumeration did not reconcile, even though rows WERE read: the rows
     // are real evidence and are retained, but "some agents, provably not all" cannot answer

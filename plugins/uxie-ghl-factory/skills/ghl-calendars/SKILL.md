@@ -42,7 +42,9 @@ creates a staff record for every user, and turns on staff e-mails for every book
 
 - 🔴 **A calendar save that does not name `openHours` empties the opening hours.** It keeps every other field (live
   2026-12-23). Such a calendar still read active and rendered its widget while it offered **no slots** (2026-09-07); where a
-  schedule governs the calendar, the times come from the schedule. `update_calendar` sends the stored hours along; `raw_request` refuses such a PUT and gives you the hours to send, one row for each day. With the
+  schedule governs the calendar, the times come from the schedule. `update_calendar` sends the stored hours along, as they
+  stood directly before the save. `raw_request` refuses such a PUT and gives you the hours to send, one row for each day,
+  and the team when the calendar has one. With the
   public `calendars-v3__update-calendar` name the hours and the slot fields too: one such save reset both (2026-07-17).
 - 🔴 **`startTime`/`endTime` on the events read are epoch MILLISECONDS.** An ISO string answers 200 with no events — a
   booked day looks free.
@@ -104,7 +106,8 @@ Use these before a raw_request PUT. Each write previews with `confirm: false` (o
   order, productId, priceId, providerId, lastUpdatedBy, formSubmitRedirectUrl, id, locationId) are refused 422 "should not
   exist".
 - The stored `openHours` go along with each save, as rows of one day each (a row with several days is refused 422), and are
-  read back. When they are not the same after the save, the answer is an error with the old hours in `openHoursBefore`.
+  read back. When they are not the same after the save, the answer is an error with the old hours in `openHoursBefore`,
+  and `putBack` is the body that puts them back.
 - `acceptReplaceRisk: true` is asked only for a calendar with `availabilities` (dates with hours of their own): nobody has
   proven that a save keeps them. `guardedFieldsChanged` names each compared field that moved, with its old content.
 - **Not yet typed (unproven, no set+restore record):** name, description, eventTitle, consentLabel, formSubmitThanksMessage,

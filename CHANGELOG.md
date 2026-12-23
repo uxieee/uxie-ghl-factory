@@ -15,30 +15,37 @@ commit bodies carry the detail.
 
 ## [1.51.0] — unreleased
 
-**A small change of a calendar keeps its opening hours, and one call tells you what is wrong with a chat bot or phone agent.**
+**A small change of a calendar keeps its opening hours, and one call names the known faults of your chat bots and phone agents.** Tested with
+recorded and made-up answers of HighLevel. The effect of a save on the opening hours was read in a live account on 2026-12-23; the tools of
+this version have not run in one yet.
 
 ### Added
-- **A check for AI agents** (view `checks` of `get_ai_configuration_bundle`, for one agent or all). It names each fault, its place and the
-  repair: a booking calendar that is off, a workflow that does not run, a raw placeholder in a handover text, an agent that may use every
-  skill, a model that HighLevel retires, and more. It says "certain" only when the stored data proves it, and it says first what it could
-  not read. Tried on 107 recorded agents without a false "certain"; not run in a live account yet.
-
-### Changed
-- **`update_calendar` keeps the opening hours** (bl-1585). HighLevel empties them with each save that does not name them, and then the
-  calendar offers no slot (seen live 2026-12-23). The tool sends the stored hours along and reads them back. `acceptReplaceRisk` is asked
-  only for hours of single dates, because nobody has proven that they stay. `raw_request` refuses such a save and gives the hours to send.
-- **A raw save that would empty a filled field is refused** for custom values, custom fields and calendars. The refusal holds the content to
-  send along and names the tool that does it for you. An empty value or null clears a field on purpose. For routes that nobody has measured
-  the answer says so.
-- **A file field can get a new name.** `manage_custom_field` sends its file types along. A text box list stays refused, because a save gives its
-  rows new ids.
-- **An AI agent cannot be saved with two known faults** (bl-469, bl-1583): braces such as `{{custom_values.x}}` in the text of a handover or a
-  stop, which a visitor would read as they stand, and a booking calendar that is missing, a draft or off.
+- **A check for AI agents** (view `checks` of `get_ai_configuration_bundle`, for one agent or all). It knows 17 kinds of fault and names each
+  one with its place and the repair: a bot that is on and has no channel, a booking calendar that is off, a workflow that does not run, a raw
+  placeholder in a handover text, an agent that may use every skill, a model that HighLevel retires, and more. "Certain" means that the stored
+  data proves the sentence, "likely" means: look at it. What it could not read stands first. It cannot say that an agent answers well. Tried
+  on 107 recorded agents without a false "certain". One call looks at 25 agents and names the `skip` for the next ones.
 - **`get_ai_configuration_bundle` answers for one agent** with `agentId`.
 
+### Changed
+- **`update_calendar` keeps the opening hours** (bl-1585). HighLevel empties them with each save that does not name them (read live on
+  2026-12-23), and a calendar without them offered no slots (2026-09-07). The tool sends the stored hours along and reads them back.
+  `acceptReplaceRisk` is asked only for hours of single dates, and for hours in a form that nobody has seen. `raw_request` refuses such a save
+  and gives what to send, with the team of the calendar. The public tool `calendars-v3__update-calendar` does not protect the hours.
+- **A raw save that would empty a filled field is refused** for custom values, custom fields and calendars. The refusal holds the content to
+  send along and names the tool that does it for you. An empty value or null clears a field on purpose. When the object cannot be read, the
+  refusal says what is possible. For a tag and an event, where nobody has seen what a save does to the rest, the answer says that.
+- **A file field can get a new name.** `manage_custom_field` sends its file types along. A text box list stays refused, because a save gives its
+  rows new ids.
+- **The create tools and `raw_request` refuse two known faults of an action** (bl-469, bl-1583): braces such as `{{custom_values.x}}` in the
+  text of a handover or a stop, which a visitor would read as they stand, and a booking calendar that is missing, a draft or off. When the
+  calendars cannot be read, the save goes out and the answer says so.
+
 ### Fixed
-- **`create_voiceai_agent` leaves no half agent without a word** (bl-473). The saves run in the order that HighLevel takes, a booking action with
-  trigger fields is refused before anything is sent, and a create that stops half way names the agent that exists and the way on.
+- **`create_voiceai_agent` leaves no half agent without a word** (bl-473). The saves run in the order that HighLevel takes, and a booking action
+  with trigger fields is refused before anything is sent. A create that stops half way names the agent that exists, what is missing, and the
+  call that adds it, with the content to send. When HighLevel takes a create and names no id, `create_voiceai_agent` and `create_convai_agent`
+  say that the agent may exist and where to look, and no longer "no agent was created".
 
 ## [1.50.0] — unreleased
 

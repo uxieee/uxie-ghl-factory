@@ -2110,7 +2110,7 @@ test('callers cannot omit a surface, however hard they try', async () => {
   for (const attempt of [
     { components: ['voice_ai'] },
     { surfaces: ['voice_ai'] },
-    { skip: ['agent_studio'] },
+    { skip: 40, take: 25 },
     { only: 'conversation_ai' },
   ]) {
     const { gateway, result } = await runBundle(spec, attempt);
@@ -2120,6 +2120,8 @@ test('callers cannot omit a surface, however hard they try', async () => {
       assert.equal(callsTo(gateway, discoveryId).length, 1, `${discoveryId} must still be attempted`);
     }
   }
+  // `skip` counts agents that an earlier look has seen. It never names a surface.
+  await assert.rejects(runBundle(spec, { skip: ['agent_studio'] }), /skip must be an integer/);
 });
 
 // --- list_account_entities is not reused --------------------------------------------------
@@ -2670,7 +2672,7 @@ test('the tool schemas apply the plan defaults and reject out-of-range budgets',
   }
   // No surface selector, at the schema level. Callers cannot omit a surface, so there must
   // be no field through which they could try.
-  assert.deepEqual(Object.keys(bundle.shape).sort(), ['agentId', 'companyId', 'locationId', 'maxPages', 'view'], 'one agent and a short answer, but no way to leave a surface out');
+  assert.deepEqual(Object.keys(bundle.shape).sort(), ['agentId', 'companyId', 'locationId', 'maxPages', 'skip', 'view'], 'one agent, a short answer and the next agents, but no way to leave a surface out');
 });
 
 test('the tools return the stable error contract rather than throwing on bad arguments', async () => {

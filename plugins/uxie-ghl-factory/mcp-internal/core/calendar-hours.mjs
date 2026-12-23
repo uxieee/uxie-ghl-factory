@@ -22,19 +22,24 @@ export function sameHours(a, b) {
   return plain(a) === plain(b);
 }
 
-const CALENDAR = /^\/calendars\/[^/]+$/, decoded = (text) => { try { return decodeURIComponent(text); } catch { return text; } };
+/** A collective calendar refuses a save without its team ("isPrimary" required), and every one refuses an empty team. */
+export const teamOf = (calendar) => (Array.isArray(calendar?.teamMembers) && calendar.teamMembers.length ? { teamMembers: calendar.teamMembers } : {});
+
+const CALENDAR = /^\/calendars\/[^/]+$/i, decoded = (text) => { try { return decodeURIComponent(text); } catch { return text; } };
 /**
  * A raw PUT of a calendar that does not name openHours: the refusal that holds the hours to send, or null. read(path): the GET of the calendar.
  */
 export async function rawHoursRefusal({ method, path, body, read }) {
-  const route = String(path).split('?')[0].replace(/\/+$/, '');
+  const route = String(path).split('?')[0].replace(/\/{2,}/g, '/').replace(/\/$/, '');
   if (method !== 'PUT' || !CALENDAR.test(decoded(route)) || !isMap(body) || Object.hasOwn(body, 'openHours')) return null;
-  const refusal = (detail, how, openHours) => ({ ...fail(CODES.VALIDATION_FAILED, detail, `Nothing was sent. ${how} To clear them on purpose, name openHours with an empty value.`), ...(openHours === undefined ? {} : { data: { openHours } }) });
+  const refusal = (detail, how, data) => ({ ...fail(CODES.VALIDATION_FAILED, detail, `Nothing was sent. ${how} To clear them on purpose, name openHours with an empty value.`), ...(data ? { data } : {}) });
   let answer; try { answer = await read(route); } catch (error) { if (error?.code === CODES.LOCATION_FORBIDDEN) throw error; answer = null; }
   if ([400, 404, 422].includes(answer?.status)) return null;      // no such calendar: HighLevel says it to the save too
   const calendar = answer?.ok ? answer.json?.calendar ?? answer.json : null;
   if (!isMap(calendar)) return refusal('this save does not name openHours, so HighLevel empties the opening hours, and nobody could read if the calendar holds some', 'Read the calendar, then name openHours in the body too.');
   const { rows } = hoursToSend(calendar.openHours); if (rows?.length === 0) return null;
+  const team = Object.hasOwn(body, 'teamMembers') ? {} : teamOf(calendar);
   return refusal('this save does not name openHours, and HighLevel empties the opening hours of a calendar that a save does not name. It keeps the other fields',
-    rows ? 'Send the same call with openHours as data.openHours holds them, one row for each day.' : 'The hours stand in a form that nobody has seen; data.openHours holds them as they are. Try them in the body: a wrong form is refused and changes nothing.', rows ?? calendar.openHours);
+    (rows ? 'Send the same call with openHours as data.openHours holds them, one row for each day.' : 'The hours stand in a form that nobody has seen; data.openHours holds them as they are. Try them in the body: a wrong form is refused and changes nothing.')
+    + (team.teamMembers ? ' This calendar has a team, and HighLevel can refuse a save without it: send data.teamMembers as teamMembers too.' : ''), { openHours: rows ?? calendar.openHours, ...team });
 }

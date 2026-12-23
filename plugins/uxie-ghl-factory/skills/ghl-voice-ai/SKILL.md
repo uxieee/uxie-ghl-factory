@@ -80,6 +80,7 @@ validated whole: a partial one 422s and writes nothing. The tool merges nested o
 drops the one inner key the read carries but the write refuses (`aiDisclaimerConfiguration.isGreetingMessageDynamic`).
 What clobbers live values is the create compiler (`compileVoiceAiUpdate`), which fills every omitted field with its
 own default. It is right for a new agent and wrong for an existing one.
+The tool takes no actions: put one in with `raw_request` `POST /voice-ai/actions` (host `ai`).
 
 **1b. A 400 can still have written.** Some refusals come from the voice provider after GHL has stored the value:
 `llmModel: "bogus-llm"`, `beginMessageDelayMs: 11000` and `backchannelFrequency: 1.5` answered 400 in the provider's

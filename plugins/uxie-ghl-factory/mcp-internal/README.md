@@ -471,11 +471,12 @@ unknown; never silently absent) — `null` on Voice AI and Agent Studio. Every n
 403 included: the Lab-off response was never measured) is `AI_OUTBOUND_READ_FAILED`, a 200 the
 rail cannot read is `AI_OUTBOUND_UNREADABLE`, and a row naming another agent is
 `IDENTITY_CONFLICT_QUARANTINE`; each makes the component incomplete. The bundle's
-`contractVersion` is `1.1.0` (additive; see the fixture README).
+`contractVersion` is `1.3.0` (additive since `1.1.0`; see the fixture README).
 
 The check of an agent (`engines/ai/agent-check.mjs` holds the rules, `core/agent-check.mjs` the reads) reads the
-actions of each chat agent (25 for one call), and then only what an agent uses: calendars, workflows, tags, widgets,
-models. `certain` means that the stored data proves the sentence. What nobody could read stands in
+actions of each chat agent, and then only what an agent uses: calendars, workflows, tags, widgets, models. One call
+reads the settings of 25 agents and makes 60 reads for the check. When agents are left, `checks.next` holds the `skip`
+for the next call; the three lists are read each time. `certain` means that the stored data proves the sentence. What nobody could read stands in
 `checks.notChecked`, never in a finding, and the answer never says that an agent is fine. `create_convai_agent`,
 `create_voiceai_agent` and a `raw_request` that saves an action ask the same two rules before the write.
 

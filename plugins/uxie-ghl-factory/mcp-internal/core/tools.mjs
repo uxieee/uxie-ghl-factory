@@ -193,7 +193,7 @@ import { executeAgentPlan, executeAgentUpdate, serverMessage } from '../../engin
 import { compileVoiceAiPartialUpdate, executeVoiceAiUpdate } from '../../engines/ai/voiceai-update.mjs';
 import { compileDeploymentIntent, executeDeployment, DEPLOY_PATH, CHANNELS } from '../../engines/ai/deployment.mjs';
 import { compileConvaiUpdateFromRecord } from '../../engines/ai/convai-compiler.mjs';
-import { accountStates, checkBundle, actionRefusal, ACTION_ROUTE } from './agent-check.mjs';
+import { accountStates, checkBundle, actionRefusal, ACTION_ROUTE, MOST_AGENTS } from './agent-check.mjs';
 import { honestWriteTool } from './honest-writes.mjs';
 import { WRITE_RULES } from './write-rules.mjs';
 import { builtVersion, missingSections, pageReadBack, publishPageVersion, versionsBefore } from './page-writes.mjs';
@@ -763,6 +763,20 @@ function voiceDefaultsNote(spec = {}) {
 function scheduleTimezones(spec = {}) {
   const list = spec.trigger ? [spec.trigger] : (spec.triggers ?? []);
   return list.filter((t) => t?.type === 'schedule').map((t) => t.config?.schedule?.timezone).filter((z) => typeof z === 'string' && z.length);
+}
+
+/** The way on after a create of an agent that did not end: what exists, what is missing, and the call that puts it in. No update tool takes actions,
+ *  so `actionsToSend` holds the body of each one that is not on the agent. */
+function wayOnAfterCreate({ report, locationId, actions, route, owner, finish }) {
+  if (report.code === 'AGENT_ID_MISSING') return { detail: `HighLevel took the create${report.createStatus ? ` (HTTP ${report.createStatus})` : ''} and named no id in its answer.`,
+    remediation: `The agent may exist. Look first: get_ai_configuration_bundle ${JSON.stringify({ locationId, view: 'checks' })}. Do not send the create again before that: it would make a second agent.` };
+  if (!report.agentId) return { remediation: 'No agent was created; correct the spec and send it again.' };
+  const early = report.phase === 'follow_up', refused = (report.partialBuild?.refused ?? []).map((a) => a.index), left = early ? actions.map((_, i) => i) : refused;
+  const send = `raw_request POST ${route}, host "ai", with the body from data.actionsToSend`;
+  return { ...(left.length ? { data: { actionsToSend: ok(left.map((i) => ({ ...actions[i].body, [owner]: report.agentId }))).data } } : {}),
+    remediation: [`Agent ${report.agentId} exists${early ? ' and may still have the default name and settings of HighLevel' : ''}.`,
+      refused.length ? `Correct each refused action and send it by itself: ${send}.` : `Look at it, and finish its settings with ${finish}.`,
+      early && left.length ? `None of its ${left.length} actions was sent. Send each one after that: ${send}.` : '', 'Do not create it again.'].filter(Boolean).join(' ') };
 }
 
 const aiPlanPreview = (plan) => ({
@@ -3194,19 +3208,13 @@ export const TOOLS = [
         'Review data.preview, then repeat the same locationId and spec with confirm:true to create.',
       ), { preview });
       const report = await executeAgentPlan({ plan, gw: deps.makeGw({ loc: args.locationId, rail: 'ai', state: deps.state }) });
-      const data = { preview, created: { agentId: report.agentId, actionIds: report.actionIds }, followUps: report.followUps, actions: report.actions, verification: report.verification };
-      if (report.partialBuild) {
-        data.partialBuild = report.partialBuild;
-        return withFailureData(fail(report.code, `PARTIAL BUILD: ${report.partialBuild.summary}.`,
-          'The agent is live without the refused actions. Fix each refused action from its serverMessage and attach it to '
-          + 'this agentId with the action endpoints; do not re-run the create, which would make a second agent.'), data);
-      }
+      const data = { preview, ...(look.notes.length ? { notChecked: look.notes } : {}), created: { agentId: report.agentId, actionIds: report.actionIds }, followUps: report.followUps, actions: report.actions, verification: report.verification };
+      if (report.partialBuild) data.partialBuild = report.partialBuild;
       if (report.serverMessage) data.serverMessage = report.serverMessage;
-      return report.ok ? ok(data) : withFailureData(fail(report.code,
-        `Conversation AI creation did not complete and verify${report.serverMessage ? `: ${report.serverMessage}` : ''}.`,
-        report.agentId
-          ? `Agent ${report.agentId} exists; inspect data.verification before retrying, and do not re-run the create.`
-          : 'No agent was created; fix the spec from the message and retry.'), data);
+      if (report.ok) return ok(data);
+      const way = wayOnAfterCreate({ report, locationId: args.locationId, actions: plan.actions, route: '/ai-employees/actions', owner: 'employeeId', finish: 'update_convai_agent' });
+      return withFailureData(fail(report.code, report.partialBuild ? `PARTIAL BUILD: ${report.partialBuild.summary}.`
+        : way.detail ?? `Conversation AI creation did not complete and verify${report.serverMessage ? `: ${report.serverMessage}` : ''}.`, way.remediation), { ...data, ...way.data });
     }, args),
   },
   {
@@ -3344,10 +3352,10 @@ export const TOOLS = [
         'Review data.preview, then repeat the same locationId and spec with confirm:true for a throwaway validation run.',
       ), { preview });
       const report = await executeAgentPlan({ plan, gw: deps.makeGw({ loc: args.locationId, rail: 'ai', state: deps.state }) });
-      const data = { preview, created: { agentId: report.agentId, actionIds: report.actionIds }, followUps: report.followUps, actions: report.actions, verification: report.verification };
-      const why = report.partialBuild?.summary ?? report.serverMessage;
-      return report.ok ? ok(data) : withFailureData(fail(report.code, `Voice AI creation did not complete and verify${why ? `: ${why}` : ''}.`,
-        report.agentId ? `Agent ${report.agentId} exists${report.phase === 'follow_up' ? ' and may still have the default name and settings of HighLevel' : ''}. Finish it with update_voiceai_agent, or delete it; do not create it again.` : 'No agent was created; correct the spec and send it again.'), data);
+      const data = { preview, ...(look.notes.length ? { notChecked: look.notes } : {}), created: { agentId: report.agentId, actionIds: report.actionIds }, followUps: report.followUps, actions: report.actions, verification: report.verification };
+      const why = report.partialBuild?.summary ?? report.serverMessage; if (report.ok) return ok(data);
+      const way = wayOnAfterCreate({ report, locationId: args.locationId, actions: plan.actions, route: '/voice-ai/actions', owner: 'agentId', finish: 'update_voiceai_agent' });
+      return withFailureData(fail(report.code, way.detail ?? `Voice AI creation did not complete and verify${why ? `: ${why}` : ''}.`, way.remediation), { ...data, ...way.data });
     }, args),
   },
   {
@@ -5084,6 +5092,7 @@ export const TOOLS = [
       maxPages: z.number().int().min(1).max(1000).default(100),
       agentId: z.string().optional().describe('one agent instead of all'),
       view: z.enum(['full', 'checks']).default('full').describe('checks: the findings and one line for each agent'),
+      skip: z.number().int().min(0).optional().describe('view checks: leave out so many agents (checks.next names the number for the next call)'),
     }),
     capabilities: [
       // `/ai-employees/agents` 404s ("Cannot GET", i.e. no such route) — use
@@ -5118,6 +5127,7 @@ export const TOOLS = [
     ],
     handler: async (args, deps) => guard(async () => {
       const config = validateAiBundleInput(args ?? {});
+      if (args.skip !== undefined && (args.view !== 'checks' || config.agentId !== null)) return fail(CODES.VALIDATION_FAILED, 'skip belongs to view "checks" of all agents', 'Leave it out, or call with view:"checks" and without agentId.');
       if (typeof deps?.makeGw !== 'function') {
         return fail(CODES.ENGINE_ABORT, 'the AI configuration bundle was invoked without a gateway factory',
           'Register the tool with { state, makeGw } dependencies before calling it.');
@@ -5136,7 +5146,7 @@ export const TOOLS = [
         limiter: deps.auditLimiter ?? pacing.limiter,
         circuit: deps.auditCircuit ?? pacing.circuit,
       });
-      const bundle = await getAiConfigurationBundle({ auditGateway, input: args });
+      const bundle = await getAiConfigurationBundle({ auditGateway, input: args.view === 'checks' && config.agentId === null ? { ...args, take: MOST_AGENTS } : args });
       // The check reads more (actions, calendars, workflows …), so all agents with every setting come without it.
       if (args.view !== 'checks' && config.agentId === null) return ok({ ...bundle, checks: { says: 'NOT CHECKED: nobody looked for faults in this answer. Call with view:"checks" for all agents, or with one agentId.' } });
       const limiter = deps.auditLimiter ?? pacing.limiter, states = statesFor(args, deps, { gw: { throttleMs: 0, jitterMs: 0 }, pace: (run) => limiter.schedule(run) });
@@ -5145,7 +5155,7 @@ export const TOOLS = [
         const unread = checks.notChecked.map((x) => `${x.what} (${x.why})`).join('; ');
         return fail(CODES.VALIDATION_FAILED, `no agent of this account has the id ${config.agentId}${unread ? `, as far as anybody could read. NOT READ: ${unread}` : ''}.`, 'Call without agentId and with view:"checks": the answer lists each agent with its id.');
       }
-      if (args.view === 'checks') return ok({ boundLocationId: bundle.boundLocationId, capturedAt: bundle.capturedAt, contractVersion: bundle.contractVersion, complete: bundle.complete, checks, agents });
+      if (args.view === 'checks') return ok({ boundLocationId: bundle.boundLocationId, capturedAt: bundle.capturedAt, contractVersion: bundle.contractVersion, complete: bundle.complete && !checks.next, checks, agents });
       for (const item of bundle.components.conversation_ai.items ?? []) if (records.has(item.id)) item.actionRecords = records.get(item.id);
       return ok({ ...bundle, checks });
     }, args),
@@ -10881,7 +10891,7 @@ export const TOOLS = [
         status: writeCall.value.status,
         json: writeCall.value.json,
         partialProgress,
-        ...(note ? { note } : {}),
+        ...(note ? { note } : {}), ...(look.notes.length ? { notChecked: look.notes } : {}),
       });
     }, args),
   },

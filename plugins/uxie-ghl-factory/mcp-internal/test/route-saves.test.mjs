@@ -8,7 +8,7 @@ import { ROUTE_SAVES } from '../core/route-saves.mjs';
 const bare = (route) => route.replace(/\{[^}]+\}/g, '{}');
 const CATALOGUE = new Set(JSON.parse(readFileSync(new URL('../catalog/internal-endpoints.json', import.meta.url))).endpoints?.map((r) => bare(`${r.method} ${r.path}`)) ?? []);
 const TODAY = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
-const PARTS = new Set(['save', 'proof', 'read', 'keys', 'names', 'also', 'empties', 'keeps', 'fixed', 'follows', 'along', 'refuse', 'byType', 'tool']);
+const PARTS = new Set(['save', 'proof', 'read', 'keys', 'names', 'also', 'empties', 'keeps', 'fixed', 'follows', 'along', 'refuse', 'byType', 'inApp', 'tool']);
 
 /** What is wrong with one row, in words. */
 function faults(route, row) {

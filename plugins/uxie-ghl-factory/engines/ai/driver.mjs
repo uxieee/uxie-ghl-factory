@@ -256,7 +256,7 @@ export async function executeAgentPlan({ plan, gw, verifyExpected } = {}) {
     // never the generated prompt/config bodies that output_delta frames carry.
     const extra = kind === 'studio'
       ? { events: (created.events ?? []).map((event) => ({ event: event?.event ?? null, id: responseId(event?.data) })) }
-      : {};
+      : { createStatus: created.status };
     return failure('AGENT_ID_MISSING', 'create', report, extra);
   }
 

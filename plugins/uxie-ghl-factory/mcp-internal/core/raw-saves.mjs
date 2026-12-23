@@ -7,14 +7,14 @@ import { ROUTE_SAVES } from './route-saves.mjs';
 
 const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isFilled = (v) => v !== undefined && v !== null && v !== '' && !(typeof v === 'object' && Object.keys(v).length === 0);
-const partsOf = (path) => { try { return decodeURIComponent(String(path).split('?')[0]).replace(/\/+$/, '').split('/'); } catch { return []; } };
+const partsOf = (path) => { try { return decodeURIComponent(String(path).split('?')[0]).replace(/\/{2,}/g, '/').replace(/\/$/, '').split('/'); } catch { return []; } };
 
 /** The row of the table that this request saves on: { route, row, params }, or null. */
 export function savedRoute(method, path) {
   const parts = partsOf(path);
   for (const [route, row] of Object.entries(ROUTE_SAVES)) {
     const [verb, template] = route.split(' '), names = template.split('/');
-    if (verb === method && names.length === parts.length && names.every((n, i) => (n.startsWith('{') ? parts[i] !== '' : n === parts[i]))) return { route, row, params: Object.fromEntries(names.flatMap((n, i) => (n.startsWith('{') ? [[n.slice(1, -1), parts[i]]] : []))) };
+    if (verb === method && names.length === parts.length && names.every((n, i) => (n.startsWith('{') ? parts[i] !== '' : n.toLowerCase() === parts[i].toLowerCase()))) return { route, row, params: Object.fromEntries(names.flatMap((n, i) => (n.startsWith('{') ? [[n.slice(1, -1), parts[i]]] : []))) };
   }
   return null;
 }
@@ -30,14 +30,18 @@ export async function rawSaveRefusal({ method, path, body, read }) {
   const refusal = (detail, how, data) => ({ ...fail(CODES.VALIDATION_FAILED, detail, `Nothing was sent. ${how} A field that you name with null or an empty value is emptied on purpose.`), ...(data ? { data: ok(data).data } : {}) });
   const from = row.read.path.replace(/\{([^}]+)\}/g, (_, name) => encodeURIComponent(params[name])), id = Object.values(params).at(-1);
   let answer; try { answer = await read(from); } catch (error) { if (error?.code === CODES.LOCATION_FORBIDDEN) throw error; answer = null; }
+  const why = answer?.ok ? 'the answer came in another form' : answer?.status ? `HTTP ${answer.status}` : 'no answer';
   if ([400, 404, 422].includes(answer?.status)) return null;      // it is not there: HighLevel says so to the save too
   const { rows, one } = row.read, list = answer?.ok ? answer.json?.[rows] : null, stored = rows ? (Array.isArray(list) ? list.find((r) => (r?.id ?? r?._id) === id) ?? null : undefined) : answer?.ok && isMap(answer.json?.[one]) ? answer.json[one] : undefined;
   if (stored === null) return null;
-  if (stored === undefined) return refusal(`HighLevel empties what a save on this route does not name, and nobody could read if something stands in ${row.empties.join(', ')}`, `Use ${row.tool}, or read ${from} and name ${row.empties.join(', ')} in the body too.`);
+  const blind = `HighLevel empties what a save on this route does not name, and nobody could read (${why}) if something stands in ${row.empties.join(', ')}`;
+  // What such an object can lose depends on its type, and the read is the only one that says the type. So no body is complete.
+  if (stored === undefined && row.byType) return fail(CODES.VALIDATION_FAILED, `${blind}, or in a part that only some types have`, `Nothing was sent, and it is not possible now: ${row.tool} needs the same read. Send it again in a minute. If the read is refused each time, this login may not see it: change it in HighLevel (${row.inApp}).`);
+  if (stored === undefined) return refusal(blind, `Use ${row.tool}, or read ${from} and name ${row.empties.join(', ')} in the body too.`);
   const spec = { ...row, ...row.byType?.(stored) }, lost = spec.empties.filter((k) => isFilled(stored[k]) && !isNamed(spec, k)); if (!lost.length) return null;
-  const nameOf = (k) => saveNames(spec, k)[0];
+  const nameOf = (k) => saveNames(spec, k)[0], keep = Object.fromEntries(lost.map((k) => [nameOf(k), stored[k]])), hidden = JSON.stringify(ok(keep).data) !== JSON.stringify(keep);
   return refusal(`HighLevel empties what a save on this route does not name. These are filled and not in the body: ${lost.map(nameOf).join(', ')}`,
-    `Use ${row.tool}: it keeps them by itself. Or send the same call with the fields of data.keep in the body.`, { keep: Object.fromEntries(lost.map((k) => [nameOf(k), stored[k]])) });
+    `Use ${row.tool}: it keeps them by itself.${hidden ? ' The stored text holds a secret, so it is not shown here to send along.' : ' Or send the same call with the fields of data.keep in the body.'}`, hidden ? null : { keep });
 }
 
 /** For the answer of a raw save on a route where nobody knows what happens to the rest; else null. */

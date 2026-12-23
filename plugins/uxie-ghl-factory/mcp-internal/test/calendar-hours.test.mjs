@@ -67,3 +67,19 @@ test('the other calendar routes, a preview and a calendar that nobody can read',
   const forbidden = Object.assign(new Error('of another account'), { code: 'LOCATION_FORBIDDEN' }); await assert.rejects(go(forbidden), /another account/, 'the limit to one account is never a question about hours');
   const odd = await go({ ok: true, status: 200, json: { calendar: { openHours: [{ start: 1 }] } } }); assert.match(odd.detail, /openHours/); assert.deepEqual(odd.data.openHours, [{ start: 1 }]); assert.equal(await go({ ok: true, status: 200, json: { id: CAL, openHours: {} } }), null, 'without the envelope');
 });
+
+const TEAM = [{ userId: 'User0000000000000001', isPrimary: true, priority: 0.5 }];
+test('hours that are gone: the body that puts them back also works for a calendar with a team', async () => {
+  const strict = { calendarType: 'collective', teamMembers: TEAM }; let gone = true;
+  const w = world(strict, { put: (c, b) => (gone ? { ...c, ...b, openHours: {} } : { ...c, ...b }) }), r = await change(w); assert.equal(r.code, 'ENGINE_ABORT'); assert.deepEqual(r.data.putBack, { openHours: WEEK, teamMembers: TEAM }); assert.match(r.remediation, /body data\.putBack/); gone = false;
+  assert.equal((await raw(w, { body: r.data.putBack })).ok, true); assert.deepEqual(w.stored().openHours, WEEK); const bare = world({}, { put: (c, b) => ({ ...c, ...b, openHours: {} }) }); assert.deepEqual((await change(bare)).data.putBack, { openHours: WEEK });
+});
+
+test('a raw PUT on a calendar with a team gets the team to send too', async () => {
+  let w = world({ calendarType: 'collective', teamMembers: TEAM }), r = await raw(w); assert.deepEqual(r.data, { openHours: WEEK, teamMembers: TEAM }); assert.match(r.remediation, /teamMembers/); r = await raw(w, { body: { eventColor: '#D50000', ...r.data } }); assert.equal(r.ok, true);
+  w = world({ calendarType: 'collective', teamMembers: TEAM }); r = await raw(w, { body: { teamMembers: TEAM } }); assert.deepEqual(r.data, { openHours: WEEK }); assert.doesNotMatch(r.remediation, /teamMembers/); r = await raw(world()); assert.deepEqual(r.data, { openHours: WEEK });
+});
+
+test('the answer says when the hours were read: a change in the same moment is written over', async () => {
+  const w = world(), r = await change(w); assert.match(r.data.readBack, /as they stood directly before the save/); const none = await change(world({ openHours: {} })); assert.doesNotMatch(none.data.readBack, /hours/);
+});

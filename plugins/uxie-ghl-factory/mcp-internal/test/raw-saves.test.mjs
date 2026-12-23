@@ -55,3 +55,18 @@ test('which row of the table a path belongs to', () => {
   for (const [m, p] of [['GET', `${VALUES}/${ID}`], ['POST', VALUES], ['PUT', VALUES], ['DELETE', `${VALUES}/${ID}`], ['PUT', `${VALUES}/${ID}/x`], ['PUT', `/x${VALUES}/${ID}`], ['PUT', `/locations//customValues/${ID}`]]) assert.equal(of(m, p), null, `${m} ${p}`);
   for (const route of Object.keys(ROUTE_SAVES)) { const [m, p] = route.split(' '); assert.equal(of(m, p.replace(/\{[^}]+\}/g, 'x1')), route); }
 });
+
+test('a field that nobody can read: naming the placeholder is not enough, so the refusal says that it is not possible now', async () => {
+  for (const [bad, why] of [[{ ok: false, status: 403, json: {} }, /HTTP 403/], [{ ok: false, status: 503, json: {} }, /HTTP 503/], [new Error('lost'), /no answer/], [{ ok: true, status: 200, json: {} }, /another form/]]) for (const body of [{ name: 'x' }, { name: 'x', placeholder: 'y' }]) {
+    const w = world({ get: () => { if (bad instanceof Error) throw bad; return bad; } }), r = await raw(w, { path: `${FIELDS}/${ID}`, body }); assert.equal(r.ok, false); assert.match(r.detail, why); assert.match(r.remediation, /not possible now/); assert.match(r.remediation, /manage_custom_field needs the same read/); assert.match(r.remediation, /Settings, Custom Fields/); assert.doesNotMatch(r.remediation, /name placeholder|in the body too/); assert.deepEqual(w.puts(), []); }
+  // For a value the text is all that can be lost, so naming it is a way that works.
+  const w = world({ get: () => ({ ok: false, status: 403, json: {} }) }), r = await raw(w, { path: `${VALUES}/${ID}`, body: { name: 'x' } }); assert.match(r.remediation, /name value in the body too/); assert.equal((await raw(w, { path: `${VALUES}/${ID}`, body: { name: 'x', value: 'y' } })).ok, true);
+});
+
+test('a stored text with a secret is not offered to send along, because the shown one is not the stored one', async () => {
+  const w = world({ value: { ...VALUE, value: `Bearer eyJ${'a'.repeat(24)}.eyJ${'b'.repeat(24)}.${'c'.repeat(30)}` } }), r = await raw(w, { path: `${VALUES}/${ID}`, body: { name: 'x' } }); assert.match(r.remediation, /Use manage_custom_value/); assert.doesNotMatch(r.remediation, /data\.keep/); assert.match(r.remediation, /holds a secret/); assert.equal(r.data, undefined);
+});
+
+test('other letters in the fixed words of the path do not get around the table', async () => {
+  for (const path of [`/locations/${LOC}/CustomValues/${ID}`, `//locations/${LOC}/customValues/${ID}`, `/Locations/${LOC}//customvalues/${ID}/`]) { const w = world(), r = await raw(w, { path, body: { name: 'x' } }); assert.equal(r.ok, false, path); assert.deepEqual(w.puts(), [], path); }
+});

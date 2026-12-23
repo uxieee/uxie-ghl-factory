@@ -34,6 +34,15 @@ const FAULTS = [
   ['a model that goes soon', 'likely MODEL_NOT_OFFERED', chat({ detail: { llm: { primary: 'new', secondary: 'old' } } }), { model: { old: { retires: '2027-01-31T00:00:00Z', instead: 'new' } } }],
   ['a Managed Agent with every skill', 'certain ALL_SKILLS', managed({ plugins: [{ slug: 'default', allSkills: true, skills: [] }] })],
   ['on, and no channel', 'likely ANSWERS_ON_NO_CHANNEL', chat({ rows: [row({ enabled: false })] })],
+  ['on, and no row for any channel', 'likely ANSWERS_ON_NO_CHANNEL', chat({ rows: [] })],
+  ['a channel that is fixed to nothing', 'likely CHANNEL_FIXED_TO_NOTHING', chat({ rows: [row({ channel: 'SMS', allIdentifiers: false, specificIdentifiers: [] })] })],
+  ['a booking without a calendar', 'likely ACTION_NAMES_NOTHING', chat({ actions: [act('appointmentBooking', { calendarActionType: 'single' })] })],
+  ['a booking of several calendars, and the list is empty', 'likely ACTION_NAMES_NOTHING', chat({ actions: [act('appointmentBooking', { calendarActionType: 'multiple', calendarIds: [] })] })],
+  ['a booking of a service without a service', 'likely ACTION_NAMES_NOTHING', chat({ actions: [act('appointmentBooking', { calendarActionType: 'service', calendarIds: [] })] })],
+  ['a workflow action without a workflow', 'likely ACTION_NAMES_NOTHING', chat({ actions: [act('triggerWorkflow', { workflowIds: [], triggerCondition: 'x' })] })],
+  ['a booking of a voice agent without a calendar', 'likely ACTION_NAMES_NOTHING', voice({ appointmentBookingAction: { calendarActionType: 'single', name: 'Book' } })],
+  ['two wanted tags, one is missing, and nobody stored how they are joined', 'likely TAG_NOBODY_HAS', chat({ rows: [row({ includeTags: ['typo', 'b'], includeTagsOperator: undefined })] }), { tag: { typo: 'missing' } }],
+  ['a wanted tag that only the bot itself adds', 'likely TAG_NOBODY_HAS', chat({ rows: [row({ includeTags: ['typo'] })], actions: [act('humanHandOver', { tags: ['typo'] })] }), { tag: { typo: 'missing' } }],
   ['the owner in the prompt', 'likely PLACEHOLDER_STAYS_EMPTY', chat({ detail: { goal: 'Say that {{contact.owner_name}} calls. {{contact.tags}}' } })],
   ['the report goes to every admin', 'likely REPORT_TO_EVERYBODY', voice({ sendPostCallNotificationTo: { admins: true } })],
   ['the report goes to every user', 'likely REPORT_TO_EVERYBODY', voice({ sendPostCallNotificationTo: { admins: false, allUsers: true } })],
@@ -59,7 +68,7 @@ test('agents without a fault', () => {
   assert.deepEqual(codes(full, world({ workflow: { gone: 'missing' }, tag: { typo: 'missing' }, widget: { [PEN]: 'gone' } })), []);
   assert.deepEqual(codes(chat({ actions: [act('stopBot', { tags: ['stop bot'], finalMessage: 'Bye' })], rows: [row({ excludeTags: ['stop bot'] })] }), world({ tag: { 'stop bot': 'missing' } })), [], 'the bot adds this tag itself');
   assert.deepEqual(codes(managed({ plugins: [{ slug: 'default', allSkills: false, skills: ['a'] }, { slug: 'app', allSkills: true }] })), []); assert.deepEqual(codes(voice({ sendPostCallNotificationTo: { admins: false, specificUsers: ['u'] } })), []);
-  assert.deepEqual(codes(chat({ detail: { mode: 'off' }, rows: [row({ enabled: false })] })), []); assert.deepEqual(codes(chat({ rows: [row({ enabled: false })], outbound: { configs: [{ enabled: true }] } })), [], 'it writes first'); assert.deepEqual(codes(chat({ rows: [] })), [], 'an account without rows is not judged');
+  assert.deepEqual(codes(chat({ detail: { mode: 'off' }, rows: [row({ enabled: false })] })), []); assert.deepEqual(codes(chat({ rows: [row({ enabled: false })], outbound: { configs: [{ enabled: true }] } })), [], 'it writes first'); assert.deepEqual(codes(chat({ rows: [], outbound: { configs: [{ enabled: true }] } })), [], 'no row, and it writes first');
   assert.deepEqual(codes(chat({ actions: [act('appointmentBooking', { calendarActionType: 'service', calendarIds: [{ id: 'service-1' }] })] }), world({ calendar: { 'service-1': 'missing' } })), [], 'a service is no calendar');
 });
 
@@ -71,7 +80,17 @@ test('near a fault, and none', () => {
   assert.deepEqual(calendarsOf({ calendarIds: [{ id: CAL }, 'b'] }), [{ place: 'calendarIds[0]', id: CAL }, { place: 'calendarIds[1]', id: 'b' }], 'several calendars without the word for it');
 });
 
+test('what the rows and the outbound settings say when nobody could read them, and an action that is switched off', () => {
+  for (const [what, agent] of [['the rows', chat({ rows: null })], ['the outbound settings', chat({ rows: [row({ enabled: false })], outbound: null })], ['the outbound settings, no rows', chat({ rows: [], outbound: null })], ['a bot that is off', chat({ rows: [], detail: { mode: 'off' } })], ['a mode that nobody knows', chat({ rows: [], detail: { mode: 'sleeping' } })]]) assert.deepEqual(codes(agent), [], what);
+  for (const [what, agent] of [['an action that is off', chat({ actions: [act('appointmentBooking', { enabled: false }), act('triggerWorkflow', { enabled: false })] })], ['a row that is off', chat({ rows: [row(), row({ enabled: false, allIdentifiers: false })] })], ['the booking of a voice agent that is off', voice({ appointmentBookingAction: { enabled: false, calendarId: CAL } })], ['a voice agent with an empty booking', voice({ appointmentBookingAction: {} })]]) assert.deepEqual(codes(agent, world({ calendar: { [CAL]: 'off' } })), [], what);
+  const both = codes(chat({ rows: [row({ includeTags: ['a', 'b'], includeTagsOperator: undefined })] }), world({ tag: { a: 'missing', b: 'missing' } })); assert.deepEqual(both, ['certain TAG_NOBODY_HAS'], 'when every one is missing, the way they are joined does not matter');
+  const [f] = checkAgent(chat({ rows: [row({ includeTags: ['a', 'b'], includeTagsOperator: '' })] }), world({ tag: { a: 'missing' } })); assert.match(f.says, /not stored how the tags are joined/);
+});
+
 test('the sentences of a prompt: what counts, and what does not', () => {
+  for (const s of ['Say nothing about competitors.', 'Keep silent about discounts.', 'Be silent on politics.', 'Stay silent regarding refunds']) assert.deepEqual(codes(chat({ detail: { goal: s } })), [], s);
+  for (const s of ['Our team will call to schedule an appointment.', 'A colleague will phone you to book a visit.', 'Somebody from the office will contact them to schedule a demo.']) assert.deepEqual(codes(chat({ detail: { goal: s } })), [], s);
+  for (const s of ['You call leads to schedule an appointment.', 'Our team will be happy. Book a call.', 'Contact them to schedule a demo.']) assert.deepEqual(codes(chat({ detail: { goal: s } })), ['likely BOOKS_WITHOUT_ACTION'], s);
   const says = (goal, code) => codes(chat({ detail: { goal } })).some((c) => c.endsWith(code));
   for (const s of ['Stay silent when they are angry.', 'do not reply', 'Do not respond at all to spam.', 'Never answer to them again', "don't reply.", 'Send nothing.', 'say nothing', 'No reply is needed', 'Remain completely silent']) assert.ok(says(s, 'TOLD_TO_BE_SILENT'), s);
   for (const s of ['Do not reply with long messages.', 'Never answer medical questions.', 'Do not respond in capital letters', 'Never reply to a price question with a number', 'Keep it short', 'Do not answer legal questions']) assert.ok(!says(s, 'TOLD_TO_BE_SILENT'), s);
@@ -84,7 +103,7 @@ test('odd values break nothing and prove nothing', () => {
   for (const odd of [undefined, null, [], {}, '', 'x', 7, true, [null], [{}], { a: null }]) {
     for (const key of ['actions', 'rows', 'outbound', 'name']) assert.deepEqual(codes(chat({ [key]: odd })).filter((c) => c.startsWith('certain')), [], key); for (const key of ['llm', 'summary', 'workingHours', 'goal', 'fullPrompt', 'mode', 'botType', 'actions']) assert.deepEqual(codes(chat({ detail: { [key]: odd } })), [], `detail.${key} ${JSON.stringify(odd)}`);
     for (const key of ['includeTags', 'excludeTags', 'specificIdentifiers', 'includeTagsOperator', 'excludeTagsOperator', 'allIdentifiers', 'channel']) assert.deepEqual(codes(chat({ rows: [row({ [key]: odd })] }), world({ tag: { x: 'there' } })), [], `row.${key} ${JSON.stringify(odd)}`);
-    for (const key of ['finalMessage', 'calendarId', 'calendarIds', 'workflowIds', 'followupSequence', 'triggerCondition', 'tags']) for (const type of ['humanHandOver', 'appointmentBooking', 'triggerWorkflow', 'advancedFollowup', 'stopBot']) assert.deepEqual(codes(chat({ actions: [act(type, { [key]: odd })] })), [], `${type}.${key}`);
+    for (const key of ['finalMessage', 'calendarId', 'calendarIds', 'workflowIds', 'followupSequence', 'triggerCondition', 'tags']) for (const type of ['humanHandOver', 'appointmentBooking', 'triggerWorkflow', 'advancedFollowup', 'stopBot']) assert.deepEqual(codes(chat({ actions: [act(type, { [key]: odd })] })).filter((c) => c !== 'likely ACTION_NAMES_NOTHING'), [], `${type}.${key}`);
     for (const key of ['appointmentBookingAction', 'workflowActions', 'callEndWorkflowIds', 'sendPostCallNotificationTo', 'agentPrompt']) assert.deepEqual(codes(voice({ [key]: odd })), [], `voice.${key}`); assert.deepEqual(codes(managed({ plugins: odd })), []); assert.deepEqual(checkAgent({ surface: 'conversation_ai', id: 'x', detail: odd, actions: [] }, world()).filter((f) => f.sure === 'certain'), []);
     assert.deepEqual(placeholderFaults(odd ?? undefined), []); assert.deepEqual(calendarsOf(odd), []); assert.equal(calendarFault(odd, CAL), null);
   }
@@ -96,6 +115,6 @@ test('needsOf names only what the agent uses', () => {
 });
 
 test('the verdict never says that an agent is fine, and names first what nobody could read', () => {
-  const none = verdict({ findings: [], notChecked: [], agents: 2 }); assert.match(none, /^No fault of the 15 kinds that this check knows, in 2 agents\. This does not prove that an agent answers\./); assert.match(verdict({ findings: [], notChecked: [{ what: 'the calendars' }], agents: 1 }), /^NOT CHECKED: the calendars\. No fault/);
+  const none = verdict({ findings: [], notChecked: [], agents: 2 }); assert.match(none, /^No fault of the 17 kinds that this check knows, in 2 agents\. This does not prove that an agent answers\./); assert.match(verdict({ findings: [], notChecked: [{ what: 'the calendars' }], agents: 1 }), /^NOT CHECKED: the calendars\. No fault/);
   assert.match(verdict({ findings: [{ sure: 'certain' }, { sure: 'likely' }], notChecked: [], agents: 1 }), /^2 findings in 1 agent: 1 certain, 1 to look at\./); assert.match(verdict({ findings: [], notChecked: [], agents: 0 }), /^No agent was looked at\./); for (const n of [0, 1]) assert.doesNotMatch(verdict({ findings: [], notChecked: [], agents: n }), /\b(?:fine|ok|healthy|all good|works)\b/i);
 });
