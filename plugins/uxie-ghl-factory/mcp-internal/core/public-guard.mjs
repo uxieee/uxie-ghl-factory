@@ -54,10 +54,12 @@ function watchCalls(deps, isCheck) {
 const sendWith = (gw) => async ({ method, path, body }) => { try { await gw.call(method, path, body); } catch { /* the read after it decides */ } };
 
 /** The answer of the tool with the public state in it. A public state that is wrong comes first; another failure stands beside it. */
-function withState(answer, { publicState, failure = null, say = '', status }) {
+function withState(answer, { publicState, failure = null, say = '', status, ofBot = false }) {
   if (!publicState) return answer;
-  if (say && answer.ok === true) return withState(answer, { publicState: { ...publicState, note: say }, status });
-  const data = { ...answer.data, ...(status && 'status' in (answer.data ?? {}) ? { status } : {}), publicState };
+  if (say && answer.ok === true) return withState(answer, { publicState: { ...publicState, note: say }, status, ofBot });
+  const told = { ...answer.data };      // ofBot: these words speak of the bot too, after the last write, so what the tool said of it goes
+  if (ofBot) { delete told.botFlow; if (told.preview?.botFlow) told.preview = { ...told.preview, botFlow: undefined }; }
+  const data = { ...told, ...(status && 'status' in (answer.data ?? {}) ? { status } : {}), publicState };
   if (status && data.to && 'status' in data.to) data.to = { ...data.to, status };
   if (status && data.partialProgress?.verification) data.partialProgress = { ...data.partialProgress, verification: { ...data.partialProgress.verification, workflowStatus: status } };
   if (!failure) return { ...answer, ...(say ? { remediation: `${answer.remediation ?? ''} ${say}`.trim() } : {}), data: ok(data).data };
@@ -102,7 +104,10 @@ async function workflowAfter({ args: { locationId: account, workflowId }, deps, 
   if (!stateIn(now)) {
     const { delays, sleep } = waits();
     const read = await readBack({ delays: delays.slice(0, 2), sleep, read: () => readWorkflow(gw, account, id), saved: () => true });
-    if (read.answer !== 'saved') return withState(answer, unknownState({ account, id, before, why: read.why, bot: await sayBots({ deps, account, workflowId: id, flow: was, triggers: oldTriggers, wasOpen: before.status === 'published' }) }));
+    if (read.answer !== 'saved') {
+      const bot = await sayBots({ deps, account, workflowId: id, flow: was, triggers: oldTriggers, wasOpen: before.status === 'published' });
+      return withState(answer, { ...unknownState({ account, id, before, why: read.why, bot }), ofBot: bot !== '' });
+    }
     now = read.value;
   }
   const after = stateIn(now);
@@ -116,7 +121,7 @@ async function workflowAfter({ args: { locationId: account, workflowId }, deps, 
       // The triggers that this call itself switched on: a new one that it sent as "published", or an old one.
       const asked = log.writes.filter((w) => w.stored && w.body?.status === 'published' && w.path.split('?')[0].includes('/trigger')).map((w) => w.json?.id ?? w.json?._id ?? decodeURIComponent(/\/trigger\/([^/?]+)/.exec(w.path)?.[1] ?? ''));
       const told = await tellBotFlow({ account, id, before, after, triggers, old: oldTriggers, asked, about: (wasOpen) => sayBots({ deps, account, workflowId: id, flow: now, triggers: triggers ?? oldTriggers, wasOpen }), uid: gw.uid, saved: answer.ok === true });
-      return withState(answer, { ...told, status: after.status });
+      return withState(answer, { ...told, status: after.status, ofBot: true });
     }
   }
   const { publicState, failure, state } = await keepWorkflowState({ gw, account, id, before, after, saved: answer.ok === true, uid: gw.uid, readBack, waits, send: sendWith(gw),

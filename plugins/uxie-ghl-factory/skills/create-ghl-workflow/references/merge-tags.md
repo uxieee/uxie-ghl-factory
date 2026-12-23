@@ -4,7 +4,7 @@ Measured on a live sandbox on 2026-09-30 by running one published workflow and r
 
 ## Trigger data
 
-An `inbound_webhook` trigger's payload is read as `{{inboundWebhookRequest.<path>}}`, one path per leaf of the pinned sample (`pin_webhook_sample`). A trigger-context namespace is meant for that trigger's own run: the corpus page on merge-tag rendering lists which namespaces resolve where.
+An `inbound_webhook` trigger's payload is read as `{{inboundWebhookRequest.<path>}}`, one path per leaf of the pinned sample (`pin_webhook_sample`). A trigger's tags fill only in a run of that trigger: under an invoice trigger `{{payment.invoice.url}}` is empty, write `{{invoice.url}}`. `{{invoice.number}}` gives the digits only, for example `000123` and not `INV-000123` (seen live): write the prefix yourself.
 
 ## Lists: `formatList`
 

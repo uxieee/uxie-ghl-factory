@@ -166,3 +166,11 @@ test('the caller\'s spec is not mutated: a dry run then a real build on the same
   assert.ok(calls.some((c) => c.method === 'POST' && c.path === '/emails/builder'));
   for (const c of calls) assert.equal(JSON.stringify(c.body ?? '').includes('__pending'), false, `${c.method} ${c.path}`);
 });
+
+test('bl-412: a build looks at its own re-entry settings before it says that the workflow starts itself', async () => {
+  const card = (settings) => ({ name: 'W', ...(settings ? { settings } : {}), triggers: [{ ref: 't', type: 'pipeline_stage_updated', name: 'New stage', filters: [{ field: 'opportunity.pipelineId', operator: '==', value: 'Sales' }] }],
+    graph: [{ ref: 'c', kind: 'action', type: 'create_opportunity', name: 'Make the card', attributes: { pipelineId: 'PipelineSales0000001', stageId: 'StageNew000000000001', name: 'x', status: 'open' } }] });
+  const account = () => { const { gw } = mockGateway(), { call } = gw; return { ...gw, call: async (method, path, body) => (method === 'GET' && path.includes('/opportunities/pipelines') ? { ok: true, json: { pipelines: [{ id: 'PipelineSales0000001', name: 'Sales', stages: [{ id: 'StageNew000000000001', name: 'New' }] }] } } : call(method, path, body)) }; };
+  const says = async (settings) => { const r = await orchestrate(card(settings), account()); return [/^Built workflow/.test(r.aborted ?? 'Built workflow'), (r.warnings ?? []).some((w) => String(w).startsWith('WORKFLOW_STARTS_ITSELF'))]; };
+  assert.deepEqual(await says(), [true, true], 'both are on without a word'); assert.deepEqual(await says({ allowMultiple: false }), [true, true]); assert.deepEqual(await says({ allowMultiple: false, allowMultipleOpportunity: false }), [true, false]);
+});

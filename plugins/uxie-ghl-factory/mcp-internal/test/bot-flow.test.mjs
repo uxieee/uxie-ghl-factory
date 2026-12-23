@@ -48,7 +48,7 @@ test('build_workflow: the flow of a bot is published and its trigger is off: suc
   assert.equal(r.ok, true, text(r)); assert.deepEqual([r.data.botFlow.status, r.data.botFlow.triggersOn], ['published', 0]);
   assert.equal(a.db.calls.some((c) => c.path.endsWith('/change-status')), false, 'HighLevel has no draft for it, so none is asked for');
   assert.match(r.data.botFlow.note, /flow of a chat bot, so HighLevel published it\. Its trigger is off, so nobody enters it\. It starts when you call publish_workflow, or when somebody opens it in the builder\./);
-  assert.match(r.data.botFlow.note, /Its bot "Anna" \(b+\) is off\. Keep it off until it may answer\./); assert.equal(r.data.publicationNote, r.data.botFlow.note); assert.doesNotMatch(text(r.data.botFlow), DEAD_END);
+  assert.match(r.data.botFlow.note, /Its bot "Anna" \(b+\) is off\. Keep it off until it may answer\./); assert.match(r.data.publicationNote, /has no draft: see botFlow\.note/); assert.doesNotMatch(text(r.data.botFlow), DEAD_END);
   const at = (test) => a.db.calls.findLastIndex(test);
   assert.ok(at((c) => c.method === 'GET' && c.path.includes('/trigger?')) > at((c) => c.method !== 'GET'), 'the triggers are read after the last write');
 });
@@ -314,9 +314,18 @@ const OPENING = {
 test('every tool that can publish a workflow or switch a trigger on is in this table, and only those', () => {
   assert.deepEqual(TOOLS.filter((t) => (t.capabilities ?? []).some((c) => OPENS.test(`${c.method} ${c.path}`))).map((t) => t.name).sort(), Object.keys(OPENING).sort());
 });
+/** The sentences that stand more than once in one answer. A call that is given for another object is another sentence. */
+const saidTwice = (r) => { const seen = new Set(), twice = new Set(), walk = (v) => { if (typeof v === 'string') { for (const x of v.split(/(?<=[.!?]) +/)) if (x.length > 40) (seen.has(x) ? twice : seen).add(x); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); }; walk(r); return [...twice]; };
 for (const [name, ways] of Object.entries(OPENING)) for (const [way, run] of Object.entries(ways)) test(`${name}: ${way}: the preview and the answer say that the live bot of the original stays, and that this flow needs its own`, async () => {
-  const [preview, answer] = await run(); for (const [what, r] of [['preview', preview], ['answer', answer]]) { assert.match(JSON.stringify(r).replaceAll('\\"', '"'), SENTENCE, `${what}: ${JSON.stringify(r).slice(0, 1500)}`); assert.doesNotMatch(JSON.stringify(r), ANY_OFF, what); }
+  const [preview, answer] = await run(); for (const [what, r] of [['preview', preview], ['answer', answer]]) { assert.match(JSON.stringify(r).replaceAll('\\"', '"'), SENTENCE, `${what}: ${JSON.stringify(r).slice(0, 1500)}`); assert.doesNotMatch(JSON.stringify(r), ANY_OFF, what); assert.deepEqual(saidTwice(r), [], `${what}: no sentence twice`); }
 });
+const TWICE_TOO = {
+  'a build whose trigger comes on': async () => build(account({ wakes: true, bot: LIVE })), 'a build whose triggers nobody could read': () => { let n = 0; return build(account({ bot: LIVE, unread: ({ written, method, path }) => written && method === 'GET' && path.includes('/trigger?') && (n += 1) > 1 })); },
+  'a duplicate with a trigger that is on': () => copying({ on: true }).run(true), 'a copy with a trigger that is on': () => copyingTo('LOC', { on: true }).run(true), 'a copy into another account': () => copyingTo('TGT').run(true),
+  'an edit after which a trigger is on': () => edit(copyFlow({ status: 'draft', bot: OURS }), [{ op: 'modifyTrigger', triggerId: 'T1', trigger: { active: true } }], { allowFlowTriggerEdit: true }), 'an edit that publishes': () => edit(copyFlow({ bot: OURS })),
+  'a bot flow and a workflow, both to be stopped': () => stop(many([{ ...bot }, { ...plain }], { bot: LIVE }), [bot.id, plain.id]), 'the preview of that': () => stop(many([{ ...bot }, { ...plain }], { bot: LIVE }), [bot.id, plain.id], false),
+};
+for (const [way, run] of Object.entries(TWICE_TOO)) test(`no sentence stands twice in one answer: ${way}`, async () => { const r = await run(); assert.match(JSON.stringify(r), /bot/); assert.deepEqual(saidTwice(r), [], JSON.stringify(r).slice(0, 1500)); });
 test('publish_workflow: a flow whose bot is off or on says it, and a normal workflow says nothing and asks for no bot', async () => {
   const run = (a, confirm = false) => tool('publish_workflow').handler({ locationId: 'LOC', workflowId: 'WID', confirm, allowValidationFailure: true }, a.deps);
   assert.match((await run(copyFlow({ bot: { mode: 'off', flow: 'WID' } }))).data.preview.botFlow, /is off\. Keep it off/); assert.ok((await run(copyFlow({ bot: OURS }))).data.preview.botFlow.includes(OFF_CALL)); assert.doesNotMatch(text(await run(copyFlow({ bot: OURS, status: 'published', on: true }))), ANY_OFF, 'people write to it now');

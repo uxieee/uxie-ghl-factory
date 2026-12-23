@@ -16,6 +16,7 @@ import { checkConditions } from '../condition-check.mjs';
 import { lintContactFieldTemplates } from '../contact-field-shapes.mjs';
 import { lintOpportunityWrites } from './opportunity.mjs';
 import { lintTriggerRows } from './trigger-rows.mjs';
+import { lintTriggerEffects } from './trigger-effects.mjs';
 import { lintIfElseTagCase } from './tag-case.mjs';
 import { lintEntryStep } from './entry-step.mjs';
 import { lintPublishRules } from './publish-rules.mjs';
@@ -38,6 +39,7 @@ export function runLints(doc, {
   const T = Array.isArray(doc?.templates) ? doc.templates.filter(Boolean) : [];
   const triggers = Array.isArray(doc?.triggers) ? doc.triggers.filter(Boolean) : [];
   const F = (pack, rule, severity, msg, ids = {}) => out[pack].push({ pack, rule, severity, msg, ...ids });
+  if (doc?.triggers === null) out.notEvaluable.push('triggers: their list could not be read, so nobody looked at what they do in a real run');
 
   if (packs.includes('platform')) {
     try {
@@ -103,6 +105,7 @@ export function runLints(doc, {
       for (const f of lintEventStartRecurring(T)) F('platform', f.code, f.severity, f.msg, { stepId: f.stepId });
       for (const f of lintIfElseTagCase(T)) F('platform', f.code, f.severity, f.msg, { stepId: f.stepId });
       for (const f of lintTriggerRows(triggers, catalog)) F('platform', f.code, f.severity, f.msg, { triggerId: f.triggerId });
+      for (const f of lintTriggerEffects(triggers, T, doc?.settings)) F('platform', f.code, f.severity, f.msg, { triggerId: f.triggerId, ...(f.stepId ? { stepId: f.stepId } : {}) });
       // A name the API accepts and the builder's drawer refuses (R-58) — reported for steps and
       // triggers alike, so an id-keyed reader gets whichever key applies.
       for (const f of lintNameLength(T, triggers))

@@ -303,11 +303,12 @@ What the builder does that a 2xx will not tell you (all measured live):
 
 - 🔴 **An order form that renders is not an order form that submits.** Which inputs show comes from
   `extra.step1.value`; the public validator demands a phone unless `showPhone` is `false`, so an order form with
-  an empty `step1` renders without a phone field and no buyer can ever complete it (`build_funnel_page` writes the
-  builder's `step1` defaults). The validator also refuses a phone libphonenumber calls impossible, a one-word
-  full name, an empty mandatory company name and, with shipping on, an empty address field (a US address needs a
-  state). The submission carries a Cloudflare Turnstile token: from an automated browser the order `POST`
-  answered `429` and a "Verify you are human" box appeared. Nothing was created. An embedded form's
+  an empty `step1` can never be completed (`build_funnel_page` writes the builder's defaults). The validator also
+  refuses a phone that is not valid in the VISITOR'S country, a one-word full name, an empty mandatory company name
+  and, with shipping on, an empty address field (a US address needs a state). The button turns active after about 9
+  seconds, also when nothing is filled in. `?coupon_code=` only fills the field: the buyer must click Apply. The contact
+  gets the country of the BUSINESS; `enableCountryPicker` is only the phone code.
+  The submission carries a Cloudflare Turnstile token: from an automated browser the order `POST` answered `429` and a "Verify you are human" box appeared. Nothing was created. An embedded form's
   `POST /forms/submit` is gated the same way. A test order or form submission needs a person in a real browser.
 - 🔴 **An embedded form, survey or calendar with no on-submit action looks broken to the visitor.**
   Submissions are stored, but nothing on the page changes, and people submit again. A form given only a
@@ -322,9 +323,7 @@ What the builder does that a 2xx will not tell you (all measured live):
   behaviour change nobody clicked (an empty popup never shows, so the button then does nothing). After a
   builder session, re-read the page and check every button's `extra.action`.
 - 🔴 **The builder recompiles the whole section stylesheet on every save.** A composed `maxWidth` becomes
-  the builder's `1170px` (or `100%` with `fullWidthRows`) the first time anyone saves the page there.
-- 🔴 **A themed button renders its compiled rule, not its theme class**: the gallery's `radius15` theme
-  shows 5px corners, and its rule is keyed to the gallery template's class, not the button's own id.
+  the builder's `1170px` (or `100%` with `fullWidthRows`) the first time anyone saves the page there. Page CSS (op `page`) stays.
 - 🔴 **The builder's Publish never calls `publish-version`.** It autosaves with `pageType:"live"` and
   then `PUT /funnels/lookup/multiple` (`publishStatus:"live"`). Every publish mints a NEW live version
   and demotes the previous one to draft. Restoring a version creates a new DRAFT; the public URL
@@ -362,7 +361,7 @@ the builder and naked in public, or the reverse.
 🔴 **A new page is hidden.** `edit_funnel` hides a page that it makes (unless `leavePublic: true`), and `publish:true` does
 not open it: it only sets the version. Nobody can open the page until `edit_funnel` op `publish-page`. `build_funnel_page` says "published" only when
 the address is open; else `publicState`, first in its answer, names the call that opens it,
-or the read to do when it is not known.
+or the read to do when it is not known. A secret address is no protection: the source of one PREVIEW page listed the name, path and page id of the other steps (seen once, one funnel; a public address was not looked at).
 
 🔴 **Publishing FREEZES the page.** The URL of an open page serves the newest `live` version if one exists,
 and falls back to the newest draft if the page has never been published. So while no version is live,

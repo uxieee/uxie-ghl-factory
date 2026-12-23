@@ -13,11 +13,14 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
-## [1.51.0] — unreleased
+## [1.51.0] - Unreleased
 
 **A small change of a calendar keeps its opening hours, and one call names the known faults of your chat bots and phone agents.** Tested with
 recorded and made-up answers of HighLevel. The effect of a save on the opening hours was read in a live account on 2026-12-23; the tools of
 this version have not run in one yet.
+
+**The assistant tells you what HighLevel does and does not say itself.** Each of these sentences comes from work in a real account, and it stands
+in the answer of the tool at the moment when it matters.
 
 ### Added
 - **A check for AI agents** (view `checks` of `get_ai_configuration_bundle`, for one agent or all). It knows 17 kinds of fault and names each
@@ -26,6 +29,19 @@ this version have not run in one yet.
   data proves the sentence, "likely" means: look at it. What it could not read stands first. It cannot say that an agent answers well. Tried
   on 107 recorded agents without a false "certain". One call looks at 25 agents and names the `skip` for the next ones.
 - **`get_ai_configuration_bundle` answers for one agent** with `agentId`.
+- **Workflows, when you build, change or check one.**
+  - One look at an invoice starts the workflow twice (bl-368).
+  - A card that the workflow makes where its own trigger listens can start it again, unless both re-entry settings are off (bl-412).
+  - Do-not-disturb as the only way in for an opt-out: HighLevel refuses most of these changes (bl-365).
+  - `{{payment.invoice.url}}` is empty under an invoice trigger (bl-367).
+  - A wait for a reply that names a message of another branch (bl-733).
+- **Workflows, in the answers.** A copy that writes real custom values names the steps (bl-1251). The log explains an email that HighLevel holds
+  back because it marked the address as invalid (bl-1561). A plain Split that is asked for A/B numbers gets the right tool (bl-1530).
+- **Pages with an order form.** The answer says when the form shows a checkbox for each product (bl-760), when it takes only one recurring
+  product (bl-761), and when one sale can count twice for your pixel (bl-1527; the purchase event of the form was read in its code, not seen).
+- **A new domain for a funnel** can open pages that you had hidden (bl-759, seen once: a domain that was deleted and connected again). The preview names the pages that are hidden today, and the answer the ones
+  that are open now.
+- **None of these is silent when its own read fails.** Then the answer says what nobody looked at, and where to look.
 
 ### Changed
 - **`update_calendar` keeps the opening hours** (bl-1585). HighLevel empties them with each save that does not name them (read live on
@@ -44,6 +60,13 @@ this version have not run in one yet.
 - **An edit that adds a trigger to a published workflow says that the trigger is on at once**, in the preview too. `"active": false` in the
   trigger of `addTrigger` adds it as off.
 - **`modifyTrigger` with `convTriggerBotId` alone names another bot.** It answered "ok" and wrote nothing.
+- **`replace_text` without `extras.find` is refused**, because HighLevel skips such a step on every run (bl-483).
+- **`unpublish_workflows` says what is known about the people in a wait**: in time waits at least 8 were held and 1 went on (bl-1513). So a message can still go out.
+- **`find_workflows_using` leaves out triggers of deleted workflows** and says how many (bl-462). Asked with a `workflowId`, it names the call that
+  finds who adds people to a workflow (bl-379).
+- **`build_funnel_page` says how to publish a draft without a change** (bl-766), and when JavaScript in the header runs (bl-1536).
+- **Skills:** what 20 findings from client work taught, and three corrections: a save of an event calendar loses the opening hours, not every field, and a save of a class calendar lost more; the internal save of a
+  lesson or a chapter keeps what it does not name; the flow of a chat bot has no draft.
 
 ### Fixed
 - **The flow of a chat bot: no tool promises a draft any more** (bl-1028, bl-1242). HighLevel publishes such a flow and has no draft for it.

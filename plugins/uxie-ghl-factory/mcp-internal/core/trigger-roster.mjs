@@ -39,7 +39,7 @@ async function readWorkflows(gw, account, most) {
 /**
  * Every trigger of these types, from the lists of the workflows themselves.
  * Returns {complete, workflows: how many the account has (null when HighLevel does not say), read, notRead: how many were not read (null
- * when unknown), left: how many are beyond `most`, failed: [{id, name, why}], stopped: why the workflow list ended early, triggers: [{id, type, name, active, conditions, workflow}]}.
+ * when unknown), left: how many are beyond `most`, failed: [{id, name, why}], listed: the ids in the list of workflows, wholeList: was it read to its end, stopped: why the workflow list ended early, triggers: [{id, type, name, active, conditions, workflow}]}.
  */
 export async function readTriggerRoster({ gw, account, types, most = MOST_WORKFLOWS }) {
   const list = await readWorkflows(gw, account, most);
@@ -61,8 +61,21 @@ export async function readTriggerRoster({ gw, account, types, most = MOST_WORKFL
   const read = flows.length - failed.length;
   const notRead = list.count === null ? null : Math.max(list.count - read, failed.length);
   const left = flows.length >= most ? Math.max((list.count ?? 0) - flows.length, 0) : 0;
-  return { complete: notRead === 0, workflows: list.count, read, notRead, most, left, failed, stopped: list.stopped, triggers: [...triggers.values()].flat() };
+  return { complete: notRead === 0, listed: new Set(list.rows.map((w) => w.id)), wholeList: list.count !== null && !list.stopped && !left && list.rows.length >= list.count, workflows: list.count, read, notRead, most, left, failed, stopped: list.stopped, triggers: [...triggers.values()].flat() };
 }
+
+const MOST_GONE = 30;
+/** The search index keeps the triggers of deleted workflows (bl-462). A workflow is gone when the whole list lacks it AND its own read answers 404. */
+export async function goneWorkflows({ gw, account, roster, ids }) {
+  const gone = new Set(), strange = [...new Set(ids)].filter((id) => id && !roster.listed.has(id)); let unsure = strange.length;
+  if (roster.wholeList) for (const id of strange.slice(0, MOST_GONE)) { const r = await outcome(() => gw.call('GET', `/workflow/${enc(account)}/${enc(id)}`)); if (r.status === 404) gone.add(id); if (r.ok || r.status === 404) unsure -= 1; }
+  const why = !roster.wholeList ? 'the list of workflows was not read to its end' : strange.length > MOST_GONE ? `one call reads ${MOST_GONE} of them, or a read failed` : `${unsure === 1 ? 'it is' : 'they are'} not in the list of workflows, and ${unsure === 1 ? 'its own read' : 'their own reads'} failed`;
+  return { gone, notKnown: unsure ? `It is not known if ${unsure} workflow${unsure === 1 ? '' : 's'} of these rows still exist${unsure === 1 ? 's' : ''}: ${why}. ${unsure === 1 ? 'Its' : 'Their'} rows are counted.` : '' };
+}
+const goneWords = (returns, n) => (returns === 'workflows' ? `${n} workflow${n === 1 ? '' : 's'} of the search index no longer exist${n === 1 ? 's. Its' : '. Their'} triggers start nothing and are not counted.`
+  : `${n} trigger${n === 1 ? ' belongs to a workflow' : 's belong to workflows'} that no longer exist${n === 1 ? 's. It starts nothing and is' : '. They start nothing and are'} not counted.`);
+/** n rows were left out; notKnown: the sentence on rows that nobody could judge. */
+export const goneLine = (returns, n, notKnown) => { const say = [n ? goneWords(returns, n) : '', notKnown].filter(Boolean).join(' '); return say ? { gone: say } : {}; };
 
 /** What a short roster leaves open, in words; null for a complete one. */
 export function rosterWarning({ complete, workflows, read, notRead, most, left, failed, stopped }) {

@@ -1685,3 +1685,18 @@ test('a sticky note without an answer → VERIFY_UNCLEAR that names export_workf
   assert.equal(r.code, 'VERIFY_UNCLEAR', JSON.stringify(r).slice(0, 500)); assert.match(r.remediation, /export_workflow \{"locationId":"LOC","workflowId":"WID"\}\. Do not send the write again before it/);
   assert.equal(r.data.partialProgress.stepCommitted, true);
 });
+
+test('bl-365, bl-368, bl-412: an edit warns of what a trigger does in a real run, and only when this edit brings it in', async () => {
+  const viewed = { type: 'invoice', name: 'Viewed', filters: [{ field: 'invoice.status', operator: '==', value: 'viewed' }] }, sms = workflow({ templates: [{ id: 's1', type: 'sms', name: 'Text', next: null, parentKey: null, order: 0, attributes: { body: 'Hello', attachments: [] } }] });
+  const said = (r) => JSON.stringify([r.data?.warnings, r.data?.preview?.warnings]).match(/INVOICE_VIEWED_TWICE/g)?.length ?? 0, add = [{ op: 'addTrigger', trigger: viewed }], stored = [{ id: 'T1', type: 'invoice', name: 'Viewed', active: false, workflow_id: 'WID', conditions: [{ field: 'invoice.status', operator: '==', value: 'viewed' }] }];
+  for (const confirm of [false, true]) { const r = await editTool().handler({ locationId: 'LOC', workflowId: 'WID', confirm, ops: add }, deps(editGateway({ initial: sms }).gw)); assert.ok(said(r), JSON.stringify(r).slice(0, 900)); }
+  const other = await editTool().handler({ locationId: 'LOC', workflowId: 'WID', confirm: true, ops: [{ op: 'modifyStep', stepId: 's1', stepPatch: { name: 'Text 2' } }] }, deps(editGateway({ initial: sms, triggers: stored }).gw)); assert.equal(other.ok, true, JSON.stringify(other).slice(0, 600)); assert.equal(said(other), 0, 'the trigger was there before');
+});
+
+test('bl-412: an edit looks at the re-entry settings as they stand after it', async () => {
+  const card = { id: 's1', type: 'create_opportunity', name: 'Make the card', next: null, parentKey: null, order: 0, attributes: { pipeline_id: 'P1', pipeline_stage_id: 'A', opportunity_name: 'x', opportunity_status: 'open' } }, listens = [{ id: 'T1', type: 'pipeline_stage_updated', name: 'New stage', active: false, workflow_id: 'WID', conditions: [{ field: 'opportunity.pipelineId', operator: '==', value: 'P1' }] }];
+  const go = async (allowMultiple, allowMultipleOpportunity, ops) => { const r = await editTool().handler({ locationId: 'LOC', workflowId: 'WID', confirm: false, ops }, deps(editGateway({ initial: { ...workflow({ templates: [card] }), allowMultiple, allowMultipleOpportunity }, triggers: listens }).gw)); assert.equal(r.code, 'CONFIRM_REQUIRED', JSON.stringify(r).slice(0, 600)); return JSON.stringify([r.data?.warnings, r.data?.preview?.warnings]).includes('WORKFLOW_STARTS_ITSELF'); };
+  const set = (settings) => [{ op: 'updateSettings', settings }], rename = [{ op: 'modifyStep', stepId: 's1', stepPatch: { name: 'Card' } }];
+  assert.equal(await go(false, false, set({ allowMultipleOpportunity: true })), true, 'the edit switches it on'); assert.equal(await go(false, false, set({ stopOnResponse: true })), false, 'both stay off'); assert.equal(await go(true, true, set({ allowMultiple: false, allowMultipleOpportunity: false })), false, 'the edit switches both off'); assert.equal(await go(true, true, set({ stopOnResponse: true })), false, 'it was so before');
+  assert.equal(await go(false, false, rename), false);
+});

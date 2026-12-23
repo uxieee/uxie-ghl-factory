@@ -483,7 +483,7 @@ conflate them.
 
 ### 5a. Funnel-level (applies to EVERY page in the funnel)
 
-**Purpose:** inject raw HTML/JS into `<head>`/before `</body>` on every page
+**Purpose:** add raw HTML/JS as head code and before `</body>` on every page
 of a funnel at once (analytics snippets, global custom markup).
 
 **Endpoint:** `POST /funnels/funnel/update-settings`
@@ -505,7 +505,8 @@ of a funnel at once (analytics snippets, global custom markup).
 confirm `trackingCodeHead`/`trackingCodeBody` match verbatim what you sent
 (these two field names come directly from the funnel-doc shape documented in
 recipe 3) — or fetch any **published** page of the funnel at its **public URL** and
-confirm the markup appears in `<head>`/before `</body>`. Do not use `/preview/{pageId}`
+confirm the markup is in the HTML: a `<meta>` of the head code in `<head>`, JavaScript of the head code in the
+page data (5b says why), body code before `</body>`. Do not use `/preview/{pageId}`
 on a domained funnel (§0).
 
 **Known limits:**
@@ -545,17 +546,19 @@ injection above.
 ```json
 { "pageData": { "trackingCode": { "headerCode": "<meta/script>", "footerCode": "<script>" }, "...": "rest of pageData unchanged, see recipe 3" } }
 ```
-`headerCode` renders in `<head>`; `footerCode` renders before `</body>`, on
-that page only.
+On that page only. **JavaScript in `headerCode` runs late**: such a `<script>` was not in `<head>` when the page arrived. It
+stood only in the page data near the end of the HTML, and ran after HighLevel had started the page (seen 2026-12-17, one
+funnel, the same for funnel code). JavaScript that must run first goes into the first `custom-code` element. A
+`<script type="application/ld+json">` IS in `<head>` at once (public reads of 2026-11-08, recipe 14). A `<meta>` in FUNNEL
+code was in `<head>` at once; for page code nobody looked. `footerCode` renders before `</body>`.
 
 **Required IDs:** `pageId`, `funnelId`. Read the page's current `pageData`
 first (recipe 3) and only replace `trackingCode`; leave `sections`, `settings`,
 etc. as read.
 
 **Verification:** publish (recipe 7), confirm the page path (recipe 10), then fetch the
-**public URL** and confirm the injected markers are present in `<head>` and before
-`</body>` respectively — the check the proven script runs is
-`indexOf(marker) < indexOf("</head>")` / `< lastIndexOf("</body>")`.
+**public URL** and look for the markers anywhere in the HTML. JSON-LD has to stand before `</head>`; do not ask that of
+JavaScript, it is not there. For the footer: `indexOf(marker) < lastIndexOf("</body>")`.
 
 ⚠️ That script polled the **preview** URL, which was valid on the domainless probe
 funnel it was written against but is a **false-failure trap on a domained funnel**
@@ -654,9 +657,7 @@ recipe 10, and is where that endpoint was captured.
 - 🔴 **The widget's `Chat type` must MATCH the agent's channel.** An agent on `Live_Chat`
   needs a **Live Chat** widget. Chat type is a property of the widget (Sites → Chat
   Widget), not of the funnel. A mismatch produces **silence with no error anywhere**.
-- ⚠️ **Widget names carry no information.** On AU, "Chat Widget 1" was a `Voice AI`
-  widget and "Chat widget 2" was `SMS / Email chat` — neither was Live Chat. Read the
-  list's **`Chat type` column**, never the name.
+- ⚠️ Read the list's **`Chat type` column**, never the widget's name.
 
 ### Publishing an empty page does not take
 
@@ -684,6 +685,9 @@ as live off a Publish click alone; fetch the public URL and confirm non-empty co
                  "robotsTxtCode": "", "steps": [], "locationId": "…", "companyId": "…",
                  "deleted": false } ] }
 ```
+
+🔴 **A new home page takes two writes.** `PUT /funnels/domain/{id}` with the new `defaultPage` (the whole object without `id`, `dateAdded`
+and `dateUpdated`, else 400) does not move the row of `/`: `PUT /funnels/lookup/{lookupId}` too, whole row, new step id in `typeId`. Seen once.
 
 Attachment is a **funnel setting**, not a domain call:
 

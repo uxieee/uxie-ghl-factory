@@ -21,6 +21,33 @@ const call = (tool, args) => `${tool} ${JSON.stringify(args)}`;
 /** In a lookup row only `unpublished` is hidden. A row that nobody has published yet has null, and it is live. */
 export const isHidden = (row) => row?.publishStatus === 'unpublished';
 
+/** Every address row of a funnel, or null when nobody could read them. A failed read is never an empty list. */
+export async function addressRows(gw, account, funnelId) {
+  try { const { res, rows } = await readLookups(gw, account, funnelId); return res?.ok && [res.json, res.json?.data].some(Array.isArray) ? rows : null; } catch { return null; }
+}
+/** The same after a change of the domain: rows that still name another domain, or no rows at all, are from before the change. */
+export async function addressRowsOf(gw, account, funnelId, { domain, readBack, waits }) {
+  const isNew = (rows) => rows.length > 0 && rows.every((r) => !r.domain || r.domain === domain);
+  const result = await readBack({ ...waits(), saved: isNew, read: async () => { const rows = await addressRows(gw, account, funnelId); if (!rows) throw new Error('the addresses could not be read'); return rows; } });
+  return result.answer === 'saved' ? result.value : null;
+}
+/** For the preview of a change of the domain. off: the domain goes away. unread: the list gave no answer. gone: the funnel has a domain and steps, and no address. */
+export const hiddenToday = (hidden, { off, unread, gone } = {}) => (hidden?.length ? [`Hidden today: ${pathsOf(hidden)}. ${off ? 'Without a domain no page has a public address. When you connect a domain again, they can be open: it was so once, after a domain was deleted and connected again.'
+  : 'They can be open after the change: when a domain was deleted and connected again, every address was new and open (seen once). Another change of the domain was not tried.'}`]
+  : unread ? ['The addresses could not be read, so nobody knows which pages are hidden today. Read them before you connect a domain again: get_funnel view "lookups".']
+  : gone ? ['HighLevel lists no address of this funnel, so nobody knows which pages were hidden. After the change the answer names the open ones.'] : []);
+/** The addresses that a new domain opened (bl-759, seen once, 2026-11-04: the domain was deleted and connected again by hand, 31 of 31 open). `rows`: after the change, null when not read.
+ *  `hidden`: the rows that were hidden before, or null when there was no domain or no address. */
+export function openedByDomain(rows, hidden) {
+  if (hidden && !hidden.length) return [];
+  if (!rows) return [`It is not known ${hidden ? `if the pages that you had hidden (${pathsOf(hidden)}) are` : 'which pages are'} open now: no read shows the new addresses. Look with get_funnel view "lookups".`];
+  const open = rows.filter((r) => !isHidden(r) && r.deleted !== true && (hidden ? hidden.some((h) => h.typeId === r.typeId) : ['step', 'page'].includes(r.type)));
+  if (!open.length) return [];
+  const one = open.length === 1, paths = pathsOf(open), hide = `Hide ${one ? 'it' : 'them'} with edit_funnel op unpublish-page.`;
+  return [hidden ? `${one ? '1 address that you had hidden is' : `${open.length} addresses that you had hidden are`} open now: ${paths}. ${hide}`
+    : `${one ? '1 address is' : `${open.length} addresses are`} open now: ${paths}. When a domain was deleted and connected again, every page was open, also the hidden ones (seen once). ${hide}`];
+}
+
 /** The status of a workflow, with the version that belongs to it and who saved that. Null for a document without a status. */
 export const stateIn = (doc) => (typeof doc?.status === 'string' ? { status: doc.status, version: doc.version ?? null, updatedAt: doc.dateUpdated ?? null, updatedBy: doc.updatedBy || null } : null);
 

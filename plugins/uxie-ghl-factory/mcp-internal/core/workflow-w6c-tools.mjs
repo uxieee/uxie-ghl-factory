@@ -42,7 +42,8 @@ export function makeW6cTools(deps) {
         const wf = await gw.call('GET', `/workflow/${loc}/${wid}`);
         if (!wf.ok) return fromHttp(wf.status, wf.json);
         const step = stepPathOf(wf.json, args.stepId);
-        if (!step) return fail(CODES.VALIDATION_FAILED, `no A/B Test step '${args.stepId}' in this workflow`, 'Use the step id of a workflow_ab_test step.');
+        if (!step) return fail(CODES.VALIDATION_FAILED, `no A/B Test step '${args.stepId}' in this workflow`, (wf.json?.workflowData?.templates ?? []).some((t) => t?.id === args.stepId && t.type === 'workflow_split')
+          ? 'This is a plain Split, not an A/B Test step. get_workflow_step_counts with groupBy ["stepId"] gives one row for each path, and one for each step inside it.' : 'Use the step id of a workflow_ab_test step.');
         const pathIds = (step.attributes?.paths ?? []).map((p) => p.id);
         const query = `workflowId=${wid}&stepId=${encodeURIComponent(args.stepId)}`;
         const stats = await gw.call('GET', `/workflow/${loc}/split/stats?${query}&${pathIdsQuery(pathIds, AB_PATHIDS_FORM)}`);
