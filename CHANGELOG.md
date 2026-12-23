@@ -59,7 +59,8 @@ separately (18 known faults closed with a live proof).
   `allIdentifiers: true` also ends the list of numbers, and an empty list of numbers alone is refused, because it means all numbers. Two or
   more `excludeTags` need `excludeTagsOperator` unless OR is stored: with AND only people who have all of the tags are excluded.
   `edit_workflow` `updateSettings` keeps the parts of `senderAddress` and `window` that you do not name: `null` or `""` removes a part of
-  `senderAddress`, and in `window` it gives the default of the builder. Tested against a fake server, not live.
+  `senderAddress`, and in `window` it gives the default of the builder. Tested against a fake server, not live. If you changed a deployment with an
+  earlier version, look at its excluded tags and its numbers.
 - **A registration that is bound to one sub-account reaches fewer others** (bl-1577). The limit looked at `locationId`,
   `location_id`, `locationIds` and `locations`, and not at other names. `raw_request` could name another sub-account through `altId`, another letter case, `/locations/{id}` in the path or a
   list such as `newLocations`, and `check_snapshot_conflicts` through its targets. All of these are refused now, also in files that

@@ -158155,6 +158155,21 @@ var SETTINGS_SPEC = Object.freeze({
   statsView: { ui: "Stats view toggle (meta.statsView)", def: false, type: "boolean" }
 });
 var KNOWN_SETTINGS_KEYS = new Set(Object.keys(SETTINGS_SPEC));
+var PARTS = { window: ["condition", "start", "end", "days"], senderAddress: SENDER_KEYS };
+var SETTINGS_WITH_PARTS = Object.keys(PARTS);
+var hasParts = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var wrongShape = (k) => k === "window" ? "settings.window must be an object {start, end, days} with the keys to set, or null to switch it off" : `settings.senderAddress must be an object {${SENDER_KEYS.join(", ")}} with the keys to set, or null to take all of them away`;
+function layOver(setting, stored, given) {
+  if (given === void 0 || setting === "window" && given === true && hasParts(stored)) return stored;
+  if (!hasParts(given)) return given;
+  return Object.fromEntries(Object.entries({ ...stored, ...given }).filter(([k, v]) => !PARTS[setting].includes(k) || v !== null && v !== ""));
+}
+function laterPart(setting, earlier, later) {
+  if (later !== null && !hasParts(later) && !(setting === "window" && typeof later === "boolean")) throw new IRError("SETTINGS_VALUE", `${wrongShape(setting)} \u2014 got ${JSON.stringify(later)}`);
+  if (later === null || later === false || earlier === void 0 || earlier === true) return later;
+  const from = hasParts(earlier) ? earlier : Object.fromEntries(PARTS[setting].map((k) => [k, null]));
+  return { ...from, ...later };
+}
 var HHMM3 = /^([01]\d|2[0-3]):[0-5]\d$/;
 var EMAIL = /^[^\s@{}]+@[^\s@{}]+\.[^\s@{}]+$/;
 var E164ISH = /^\+?[1-9]\d{6,14}$/;
@@ -158192,7 +158207,7 @@ function normalizeSettings(settings, ctx = {}) {
   if (s.window != null && s.window !== false) {
     const w = s.window === true ? {} : s.window;
     if (typeof w !== "object" || Array.isArray(w)) {
-      refuse4("SETTINGS_VALUE", `settings.window must be an object {start,end,days} or null`);
+      refuse4("SETTINGS_VALUE", `${wrongShape("window")} \u2014 got ${JSON.stringify(w)}`);
     } else {
       const extra = Object.keys(w).filter((k) => !["condition", "start", "end", "days"].includes(k));
       if (extra.length) refuse4("SETTINGS_KEY", `settings.window has unknown key(s) [${extra.join(", ")}] \u2014 the UI writes only condition/start/end/days`);
@@ -158216,7 +158231,7 @@ function normalizeSettings(settings, ctx = {}) {
   let senderAddress = {};
   if (s.senderAddress != null) {
     const sa = s.senderAddress;
-    if (typeof sa !== "object" || Array.isArray(sa)) refuse4("SETTINGS_VALUE", `settings.senderAddress must be an object {from_name, from_email, from_number}`);
+    if (typeof sa !== "object" || Array.isArray(sa)) refuse4("SETTINGS_VALUE", `${wrongShape("senderAddress")} \u2014 got ${JSON.stringify(sa)}`);
     else {
       const extra = Object.keys(sa).filter((k) => !SENDER_KEYS.includes(k));
       if (extra.length) refuse4("SETTINGS_KEY", `settings.senderAddress has unknown key(s) [${extra.join(", ")}] \u2014 the UI stores only ${SENDER_KEYS.join(", ")} (snake_case)`);
@@ -233625,7 +233640,8 @@ function settingsCommitFields(fresh, rawPatch, uid, opts = {}) {
   const unknown2 = Object.keys(patch).filter((k) => !KNOWN_SETTINGS_KEYS.has(k));
   if (unknown2.length && opts.skipSettingsCheck !== true)
     throw new IRError("SETTINGS_KEY", `updateSettings: unknown settings key(s) [${unknown2.join(", ")}] \u2014 known: name, ${[...KNOWN_SETTINGS_KEYS].join(", ")}`);
-  const merged = { ...settingsFromDoc(fresh), ...patch };
+  const stored = settingsFromDoc(fresh);
+  const merged = { ...stored, ...patch, ...Object.fromEntries(SETTINGS_WITH_PARTS.map((k) => [k, layOver(k, stored[k], patch[k])])) };
   if (typeof patch.workflowNote === "string" && fresh.workflowNote?.content !== void 0 && patch.workflowNote !== fresh.workflowNote.content)
     merged.workflowNote = { ...fresh.workflowNote, content: patch.workflowNote, updatedBy: uid, updatedAt: (opts.now ? new Date(opts.now) : /* @__PURE__ */ new Date()).toISOString() };
   const { body: body2 } = normalizeSettings(merged, {
@@ -233633,7 +233649,7 @@ function settingsCommitFields(fresh, rawPatch, uid, opts = {}) {
     now: opts.now,
     warn: opts.warn,
     skipSettingsCheck: opts.skipSettingsCheck,
-    senderRuleAdvisory: !("senderAddress" in patch)
+    senderRuleAdvisory: !["from_name", "from_email"].some((k) => Object.keys(Object(patch.senderAddress)).includes(k))
   });
   const { statsView, ...top } = body2;
   Object.assign(out, top);
@@ -237240,7 +237256,7 @@ function mergeSettingsOps(settingsOps) {
   for (const op of settingsOps) {
     if (!op.settings || typeof op.settings !== "object" || Array.isArray(op.settings))
       throw new Error(`updateSettings needs a 'settings' object, e.g. { "op":"updateSettings", "settings": { "stopOnResponse": true } }`);
-    Object.assign(patch, op.settings);
+    for (const [k, v] of Object.entries(op.settings)) patch[k] = SETTINGS_WITH_PARTS.includes(k) ? laterPart(k, patch[k], v) : v;
   }
   return patch;
 }
@@ -243342,7 +243358,7 @@ var FORCED_ALL = /* @__PURE__ */ new Set(["Email", "WebChat"]);
 var OPERATORS2 = ["AND", "OR"];
 var ROW_KEYS = ["enabled", "allIdentifiers", "specificIdentifiers", "includeTags", "includeTagsOperator", "excludeTags", "excludeTagsOperator"];
 var LIST_KEYS = /* @__PURE__ */ new Set(["specificIdentifiers", "includeTags", "excludeTags"]);
-var val3 = (r, k) => r?.[k] === void 0 && LIST_KEYS.has(k) ? [] : r?.[k] ?? null;
+var val3 = (r, k) => LIST_KEYS.has(k) ? r?.[k] ?? [] : r?.[k] ?? null;
 var DeployError = class extends Error {
   constructor(message) {
     super(message);
@@ -243358,7 +243374,7 @@ function compileDeploymentIntent(args) {
   const { agentId, channel } = args;
   if (typeof agentId !== "string" || !agentId) throw new DeployError("agentId is required");
   if (!CHANNELS2.includes(channel)) throw new DeployError(`channel must be one of ${CHANNELS2.join(", ")}`);
-  if (typeof args.enabled !== "boolean") throw new DeployError("enabled must be true or false \u2014 the whole intent is always sent");
+  if (typeof args.enabled !== "boolean") throw new DeployError("enabled must be true or false, in each call");
   const providerId = args.providerId ?? channel;
   if (typeof providerId !== "string" || !providerId) throw new DeployError("providerId must be a non-empty string (omit it for a native channel)");
   if (providerId !== channel && !["SMS", "Email"].includes(channel)) throw new DeployError("a marketplace providerId is only offered for SMS or Email");
@@ -243366,6 +243382,9 @@ function compileDeploymentIntent(args) {
   const specificIdentifiers = strings(args.specificIdentifiers, "specificIdentifiers");
   const forced = FORCED_ALL.has(channel) || providerId !== channel;
   if (forced && specificIdentifiers.length) throw new DeployError(`${providerId !== channel ? "a marketplace provider row" : channel} is always "all" \u2014 specificIdentifiers are not offered`);
+  if (!forced && args.specificIdentifiers !== void 0 && !specificIdentifiers.length && args.allIdentifiers === void 0) {
+    throw new DeployError(`specificIdentifiers: [] means that the agent answers on every number (or page, account, widget) of ${channel}. If you want that, send allIdentifiers:true. To stop the agent, send enabled:false and leave specificIdentifiers out. To keep the stored list, leave it out`);
+  }
   const allIdentifiers = forced ? true : args.allIdentifiers ?? specificIdentifiers.length === 0;
   if (typeof allIdentifiers !== "boolean") throw new DeployError("allIdentifiers must be true or false");
   if (allIdentifiers && specificIdentifiers.length) throw new DeployError("allIdentifiers:true and specificIdentifiers together \u2014 pick one");
@@ -243379,8 +243398,11 @@ function compileDeploymentIntent(args) {
   for (const [k, v] of [["includeTagsOperator", includeTagsOperator], ["excludeTagsOperator", excludeTagsOperator]]) {
     if (!OPERATORS2.includes(v)) throw new DeployError(`${k} must be AND or OR`);
   }
+  const numbers = args.specificIdentifiers !== void 0 || args.allIdentifiers !== void 0;
   return {
     identity: { agentId, channel, providerId, agentProductType },
+    providerNamed: args.providerId !== void 0,
+    named: ROW_KEYS.filter((k) => ["allIdentifiers", "specificIdentifiers"].includes(k) ? numbers : args[k] !== void 0),
     row: { enabled: args.enabled, allIdentifiers, specificIdentifiers, includeTags, includeTagsOperator, excludeTags, excludeTagsOperator }
   };
 }
@@ -243391,38 +243413,92 @@ var overlaps = (a, b) => {
   if (ai.length && bi.length && !ai.some((t) => bi.includes(t))) return false;
   return true;
 };
+var quoted = (tags) => tags.map((t) => JSON.stringify(t)).join(", ");
+var withTags = (tags, operator) => tags.length === 1 ? `with the tag ${quoted(tags)}` : `with ${operator === "OR" ? "at least one" : "all"} of the tags ${quoted(tags)}`;
+var PLACE = { Email: "address", IG: "account", FB: "page", TIKTOK: "account", WebChat: "chat widget", Live_Chat: "chat widget" };
+function audienceOf(row, { channel, providerId }) {
+  const { includeTags: inc, excludeTags: exc } = row;
+  const who = `every contact${inc.length ? ` ${withTags(inc, row.includeTagsOperator)}` : ""}${exc.length ? `, except contacts ${withTags(exc, row.excludeTagsOperator)}` : ""}`;
+  const where = row.specificIdentifiers.length ? `only on ${row.specificIdentifiers.join(", ")}` : `on every ${PLACE[channel] ?? "number"} of this ${providerId === channel ? "channel" : "provider"}`;
+  const says = `his agent will answer ${who}${inc.length + exc.length ? "," : ""} ${where}.`;
+  return row.enabled ? `T${says}` : `This row is off: the agent answers nobody here. When it is on, t${says}`;
+}
 function planDeployment(rows2, intent, { locationId }) {
   if (!Array.isArray(rows2)) throw new DeployError("the routing table read did not return a list");
   const mine = rows2.filter((r) => sameTarget(r, intent.identity));
   if (mine.length > 1) {
     return { refuse: `the agent has ${mine.length} rows for ${intent.identity.channel} / ${intent.identity.providerId} \u2014 ambiguous, nothing written`, rows: mine.map((r) => r.id) };
   }
-  const rivals = rows2.filter((r) => r.agentId !== intent.identity.agentId && r.enabled && r.channel === intent.identity.channel && r.providerId === intent.identity.providerId && (r.agentProductType ?? "conversation_ai") === intent.identity.agentProductType);
-  const collisions = intent.row.enabled ? rivals.filter((r) => overlaps(r, intent.row)).map((r) => ({ rowId: r.id, agentId: r.agentId, includeTags: r.includeTags, excludeTags: r.excludeTags })) : [];
-  if (!mine.length) {
-    return { action: "create", method: "POST", path: DEPLOY_PATH, body: { locationId, ...intent.identity, ...intent.row }, collisions, othersCount: rows2.length };
-  }
   const cur = mine[0];
-  const changed2 = ROW_KEYS.filter((k) => JSON.stringify(val3(cur, k)) !== JSON.stringify(intent.row[k]));
-  if (!changed2.length) return { action: "noop", rowId: cur.id, collisions, othersCount: rows2.length - 1 };
-  return { action: "update", method: "PATCH", path: `${DEPLOY_PATH}/${encodeURIComponent(cur.id)}`, rowId: cur.id, body: { ...intent.row }, changed: changed2, before: pick6(cur), collisions, othersCount: rows2.length - 1 };
+  let row = intent.row;
+  if (cur) {
+    const named = new Set(intent.named);
+    const unread = ROW_KEYS.filter((k) => LIST_KEYS.has(k) && !named.has(k) && !Array.isArray(val3(cur, k)));
+    if (unread.length) return { refuse: `the stored ${unread.join(", ")} of this row could not be read as a list, so it cannot be kept; nothing written. Name it in the call, or change the row in HighLevel` };
+    row = Object.fromEntries(ROW_KEYS.map((k) => [k, named.has(k) ? intent.row[k] : val3(cur, k)]));
+    const both = row.includeTags.filter((t) => row.excludeTags.includes(t));
+    if (both.length) return { refuse: `the tag ${both.join(", ")} would stand in includeTags and in excludeTags: one of the two lists is the stored one, which the call did not name. Pass both lists` };
+  }
+  const { identity: identity2 } = intent;
+  const names = (k) => intent.named.includes(k);
+  const siblings = intent.providerNamed ? [] : rows2.filter((r) => r.agentId === identity2.agentId && r.channel === identity2.channel && r !== cur);
+  const nameRow = (r) => `row ${r.id} (${r.enabled ? "on" : "off"}): providerId:"${r.providerId}"${(r.agentProductType ?? "conversation_ai") === identity2.agentProductType ? "" : `, agentProductType:"${r.agentProductType}"`}`;
+  if (!cur && siblings.length) {
+    return { refuse: `this agent has another row on ${identity2.channel}, and the call names no providerId, so it would make a second row. Do you mean ${siblings.map(nameRow).join(" or ")}? Then send that. For a new row of the channel itself, send providerId:"${identity2.channel}". Nothing was written` };
+  }
+  if (names("excludeTags") && row.excludeTags.length > 1 && !names("excludeTagsOperator") && cur?.excludeTagsOperator !== "OR") {
+    return { refuse: `excludeTags has ${row.excludeTags.length} tags, so say who is left out. excludeTagsOperator:"OR" leaves out everybody who has at least one of the tags. excludeTagsOperator:"AND" leaves out only people who have all of them: a person with only ${quoted(row.excludeTags.slice(0, 1))} is answered. Send the call again with one of the two. Nothing was written` };
+  }
+  const warnings = [
+    ...names("includeTags") && row.includeTags.length > 1 && !names("includeTagsOperator") && row.includeTagsOperator !== "OR" ? [`includeTags has ${row.includeTags.length} tags with AND: only a contact that has all of them is answered. If one of them is enough, send includeTagsOperator:"OR".`] : [],
+    ...siblings.map((r) => `This agent has another row on this channel, which this call does not change: ${nameRow(r)}.`)
+  ];
+  const says = { audience: audienceOf(row, identity2), ...warnings.length ? { warnings } : {} };
+  const rivals = rows2.filter((r) => r.agentId !== intent.identity.agentId && r.enabled && r.channel === intent.identity.channel && r.providerId === intent.identity.providerId && (r.agentProductType ?? "conversation_ai") === intent.identity.agentProductType);
+  const collisions = row.enabled ? rivals.filter((r) => overlaps(r, row)).map((r) => ({ rowId: r.id, agentId: r.agentId, includeTags: r.includeTags, excludeTags: r.excludeTags })) : [];
+  if (!cur) {
+    return { action: "create", method: "POST", path: DEPLOY_PATH, body: { locationId, ...identity2, ...row }, ...says, collisions, othersCount: rows2.length };
+  }
+  const changed2 = ROW_KEYS.filter((k) => JSON.stringify(val3(cur, k)) !== JSON.stringify(row[k]));
+  if (!changed2.length) return { action: "noop", rowId: cur.id, ...says, collisions, othersCount: rows2.length - 1 };
+  const becomesEmpty = Object.fromEntries(ROW_KEYS.filter((k) => LIST_KEYS.has(k) && !row[k].length && val3(cur, k)?.length).map((k) => [k, val3(cur, k)]));
+  const body2 = Object.fromEntries(changed2.map((k) => [k, row[k]]));
+  return {
+    action: "update",
+    method: "PATCH",
+    path: `${DEPLOY_PATH}/${encodeURIComponent(cur.id)}`,
+    rowId: cur.id,
+    body: body2,
+    ...says,
+    changed: changed2,
+    before: pick6(cur),
+    kept: Object.fromEntries(ROW_KEYS.filter((k) => !intent.named.includes(k)).map((k) => [k, row[k]])),
+    ...Object.keys(becomesEmpty).length ? { becomesEmpty } : {},
+    collisions,
+    othersCount: rows2.length - 1
+  };
 }
 var pick6 = (r) => Object.fromEntries(ROW_KEYS.map((k) => [k, val3(r, k)]));
 var canon2 = (v) => Array.isArray(v) ? v.map(canon2) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon2(v[k])])) : v;
 var same5 = (a, b) => JSON.stringify(canon2(a)) === JSON.stringify(canon2(b));
+var STAMP = /^(updated_?(at|by)|date_?updated|__v)$/i;
 function verifyDeployment(beforeRows, afterRows, intent, targetId) {
   const target = targetId ? afterRows.find((r) => r.id === targetId) : afterRows.filter((r) => sameTarget(r, intent.identity));
   const row = Array.isArray(target) ? target.length === 1 ? target[0] : null : target;
-  const mismatches = row ? ROW_KEYS.filter((k) => JSON.stringify(val3(row, k)) !== JSON.stringify(intent.row[k])) : ["row not found after the write"];
+  const was = beforeRows.find((r) => r.id === row?.id);
+  const sent = ROW_KEYS.filter((k) => Object.hasOwn(intent.row, k));
+  const mismatches = row ? sent.filter((k) => !same5(val3(row, k), intent.row[k])) : ["row not found after the write"];
+  const moved = was ? [.../* @__PURE__ */ new Set([...ROW_KEYS, ...Object.keys(was), ...Object.keys(row)])].filter((k) => !sent.includes(k) && !STAMP.test(k) && !same5(val3(was, k), val3(row, k))) : [];
   const byId = new Map(afterRows.map((r) => [r.id, r]));
   const others = beforeRows.filter((r) => r.id !== row?.id);
   const changedOthers = others.filter((r) => !byId.has(r.id) || !same5(r, byId.get(r.id))).map((r) => r.id);
   const appeared = afterRows.filter((r) => r.id !== row?.id && !beforeRows.some((b) => b.id === r.id)).map((r) => r.id);
   return {
-    verified: !!row && !mismatches.length && !changedOthers.length && !appeared.length,
+    verified: !!row && !mismatches.length && !moved.length && !changedOthers.length && !appeared.length,
     rowId: row?.id ?? null,
     row: row ? pick6(row) : null,
     mismatches,
+    ...moved.length ? { alsoChanged: Object.fromEntries(moved.map((k) => [k, { before: val3(was, k), now: val3(row, k) }])) } : {},
     othersUnchanged: others.length - changedOthers.length,
     changedOthers,
     appeared
@@ -243442,17 +243518,20 @@ async function executeDeployment({ gw, locationId, intent, confirm }) {
   const preview2 = plan2;
   if (plan2.refuse) return { ok: false, code: "VALIDATION_FAILED", detail: plan2.refuse, preview: preview2 };
   if (!confirm || plan2.action === "noop") return { ok: true, preview: preview2, confirmed: false };
+  const sent = { ...intent, row: plan2.body };
   const w = await gw.call(plan2.method, plan2.path, plan2.body);
   if (!w?.ok) {
     const r12 = await gw.call("GET", list5);
-    const verification2 = r12?.ok ? verifyDeployment(before, r12.json, intent, plan2.rowId) : null;
+    const verification2 = r12?.ok ? verifyDeployment(before, r12.json, sent, plan2.rowId) : null;
     return { ok: false, http: w, preview: preview2, verification: verification2 };
   }
   const createdId3 = plan2.action === "create" ? w.json?.id ?? w.json?._id ?? w.json?.data?.id : plan2.rowId;
   const r1 = await gw.call("GET", list5);
   if (!r1?.ok) return { ok: false, code: "VERIFY_FAILED", detail: "the write was acknowledged but the table could not be re-read", preview: preview2, written: plan2.action };
-  const verification = verifyDeployment(before, r1.json, intent, createdId3);
-  return { ok: verification.verified, code: verification.verified ? void 0 : "VERIFY_FAILED", preview: preview2, written: plan2.action, verification };
+  const verification = verifyDeployment(before, r1.json, sent, createdId3);
+  const also = verification.mismatches.length ? [] : Object.keys(verification.alsoChanged ?? {});
+  const detail = also.length ? `The change is stored, but the row changed in ${also.join(", ")} too (data.verification.alsoChanged). It can be the work of another person at the same moment: do not put it back without a question to the user.` : void 0;
+  return { ok: verification.verified, code: verification.verified ? void 0 : "VERIFY_FAILED", ...detail ? { detail } : {}, preview: preview2, written: plan2.action, verification };
 }
 
 // core/honest-writes.mjs
@@ -247860,7 +247939,7 @@ var TOOLS2 = [
     name: "set_agent_deployment",
     description: describe3(
       "set_agent_deployment",
-      "Put ONE agent on ONE channel in the Agent Deployment routing table (the Deploy page's channel rows), or change that row. Writes only the named agent's row: creates it when the agent has none on that channel + provider, otherwise PATCHes the full row. Reads the WHOLE table before and after and fails unless every other row is byte-identical and the target row equals what you asked. The routing table is account-wide: a row decides which bot answers a channel's conversations, so check data.preview.collisions (enabled rows of other agents on the same channel whose tag audience overlaps; GHL answers 409 naming the row) before confirming. Two bots share a channel only with disjoint tag scopes: one includes a tag, the other includes a different tag or EXCLUDES it (use OR for several excludes). channel: " + CHANNELS2.join(" | ") + ` (WebChat = the Chat widget card). Email and WebChat, and any marketplace providerId (SMS or Email providers only), are always "all" identifiers. The whole intent is sent every time: enabled is required; omitted tag lists mean none. Refuses an ambiguous target (two rows for the agent), a tag in both lists, and identifiers a channel cannot hold. There is no delete: a row is turned off with enabled:false. Does not create the channel's connection (numbers, pages, widgets) and does not prove a bot answers. Previews by default (one read, no write); confirm:true writes.`
+      "Put ONE agent on ONE channel in the Agent Deployment routing table (the Deploy page's channel rows), or change that row. Writes only the named agent's row: creates it when the agent has none on that channel + provider, otherwise PATCHes the keys that change. Reads the WHOLE table before and after and fails unless every other row is byte-identical and the target row equals what you asked. The routing table is account-wide: a row decides which bot answers a channel's conversations, so check data.preview.collisions (enabled rows of other agents on the same channel whose tag audience overlaps; GHL answers 409 naming the row) before confirming. Two bots share a channel only with disjoint tag scopes: one includes a tag, the other includes a different tag or EXCLUDES it (several excludes need excludeTagsOperator, mostly OR). data.preview.audience says who will be answered. channel: " + CHANNELS2.join(" | ") + ` (WebChat = the Chat widget card). Email and WebChat, and any marketplace providerId (SMS or Email providers only), are always "all" identifiers. enabled is required. On a row that exists, what you do not name stays as it is stored (data.preview.kept), and an empty tag list that you send empties that list. allIdentifiers:true ends the list of numbers; specificIdentifiers: [] alone is refused. data.preview.becomesEmpty shows the old content. Refuses an ambiguous target (two rows for the agent), a tag in both lists, and identifiers a channel cannot hold. There is no delete: a row is turned off with enabled:false. Does not create the channel's connection (numbers, pages, widgets) and does not prove a bot answers. Previews by default (one read, no write); confirm:true writes.`
     ),
     inputSchema: schema({
       locationId: external_exports.string(),
@@ -247874,7 +247953,7 @@ var TOOLS2 = [
       includeTags: external_exports.array(external_exports.string()).optional(),
       includeTagsOperator: external_exports.string().optional().describe("AND | OR (default AND)"),
       excludeTags: external_exports.array(external_exports.string()).optional(),
-      excludeTagsOperator: external_exports.string().optional().describe("AND | OR (default AND)"),
+      excludeTagsOperator: external_exports.string().optional().describe("needed with two or more excludeTags, unless OR is stored: OR leaves out everybody with one of the tags, AND only people with all of them"),
       confirm: external_exports.boolean().default(false),
       confirmationToken: external_exports.string().optional().describe("No longer needed (2026-11-18): confirm:true writes in one call. Accepted from older callers and ignored.")
     }),
@@ -247894,6 +247973,7 @@ var TOOLS2 = [
       if (args.confirm === true) {
         const dry = await executeDeployment({ gw, locationId: args.locationId, intent, confirm: false });
         if (dry.http) return withFailureData2(fromHttp(dry.http.status ?? 502, dry.http.json), { preview: dry.preview, verification: dry.verification });
+        if (dry.detail) return withFailureData2(fail(CODES[dry.code] ?? CODES.ENGINE_ABORT, dry.detail, "Nothing was written."), { preview: dry.preview });
         if (!dry.preview || dry.ok === false) {
           return fail(CODES.ENGINE_ABORT, "the routing dry run did not produce a preview; nothing was written", "Re-read the routing table and try again.");
         }
