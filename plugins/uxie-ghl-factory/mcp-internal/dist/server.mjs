@@ -151614,23 +151614,29 @@ var OWNER_FIRST = [
 ];
 var SAYS_ITSELF = /^\/(?:opportunities\/search|objects\/[^/]+\/records\/search)$/i;
 var SWEEP = "list_account_entities shows the bots, workflows and more of this account in one call";
-var recordOfBot = (id, account) => id.includes("-") ? { rail: "ai", path: `/agent-studio/super-agent/agents/${id}?locationId=${account}`, list: "get_ai_configuration_bundle shows the Managed Agents of this account (list_account_entities does not)" } : { rail: "ai", path: id.length === 24 ? `/voice-ai/agents/${id}?locationId=${account}` : `/ai-employees/employees/${id}`, list: SWEEP };
+var recordOfBot = (id, account) => id.includes("-") ? { rail: "ai", reads: ["super-agent/agents", "agents"].map((kind) => `/agent-studio/${kind}/${id}?locationId=${account}`), list: "get_ai_configuration_bundle shows the Managed Agents of this account (list_account_entities does not)" } : { rail: "ai", reads: [id.length === 24 ? `/voice-ai/agents/${id}?locationId=${account}` : `/ai-employees/employees/${id}`], list: SWEEP };
+var inList = (path, what) => (_, account) => ({ rail: "jwt", ofList: true, reads: [path.replace("{loc}", account)], list: `raw_request GET ${path.replace("{loc}", "<this account>")} shows the ${what} of this account` });
+var anyId = (v) => [.../* @__PURE__ */ new Set([...exactIds(v), ...wordsIn(v).filter((w) => isObjectId(w) && !/^\d{1,3}$/.test(w))])];
 var ASKED = [
   [/^(?:agent|employee|bot)Ids?$/i, recordOfBot],
-  [/^workflowIds?$/i, (id, account) => ({ rail: "jwt", path: `/workflow/${account}/${id}`, list: SWEEP })],
-  [/^contactIds?$/i, (id) => ({ rail: "jwt", path: `/contacts/${id}`, list: "raw_request POST /contacts/search {locationId, page, pageLimit, query} shows the contacts of this account (list_account_entities does not)" })]
+  [/^workflowIds?$/i, (id, account) => ({ rail: "jwt", reads: [`/workflow/${account}/${id}`], list: SWEEP })],
+  [/^contactIds?$/i, (id) => ({ rail: "jwt", reads: [`/contacts/${id}`], list: "raw_request POST /contacts/search {locationId, page, pageLimit, query} shows the contacts of this account (list_account_entities does not)" })],
+  [/^(?:numberPoolIds?|selectedPool)$/i, inList("/phone-system/number-pools?locationId={loc}", "number pools"), anyId],
+  [/^dispositions?(?:Ids?)?$/i, inList("/phone-system/call-dispositions?locationId={loc}&page=1&limit=50", "call outcomes"), anyId]
 ];
+var MOST_ASKED = 25;
+var camel = (word) => word.replace(/[_\s-]+(\w)/g, (_, c) => c.toUpperCase());
 var inWords = (v) => {
   if (Array.isArray(v)) return v.map(inWords);
   if (!isMap4(v)) return v;
   const word = ["field", "key"].map((k) => v[k]).find((x) => typeof x === "string"), out = {};
-  for (const [key, x] of Object.entries(v)) out[word && /^values?$/.test(key) ? word.replace(/[_\s-]+(\w)/g, (_, c) => c.toUpperCase()) : key] = inWords(x);
+  for (const [key, x] of Object.entries(v)) out[word && /^values?$/.test(key) ? camel(word) : key] = inWords(x);
   return out;
 };
 function* askedIn(value, account, at4 = []) {
   for (const o of [value].flat(Infinity).filter(isMap4)) for (const [key, v] of Object.entries(o)) {
-    const record2 = ASKED.find(([word]) => word.test(key))?.[1];
-    if (record2) for (const id of [v].flat(Infinity).flatMap(exactIds)) yield { at: [...at4, key], id, record: record2(id, account) };
+    const [, record2, idsOf2 = exactIds] = ASKED.find(([word]) => word.test(camel(key))) ?? [];
+    if (record2) for (const id of [v].flat(Infinity).flatMap(idsOf2)) yield { at: [...at4, key], id, ...record2(id, account) };
     yield* askedIn(v, account, [...at4, key]);
   }
 }
@@ -151920,23 +151926,46 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     return [...method === "GET" && within.test(route2) ? parts.filter(holds2).flatMap(wordsIn) : [], ...on.test(route2) && !rows3?.test(route2) ? fieldsOf(path).flatMap((field2) => query.flatMap((key) => wordsIn(field2[key]))) : []];
   };
   const bodyFirst = async ({ path, body: body3 }) => {
-    if (tool.name !== "raw_request" || SAYS_ITSELF.test(partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/"))) return null;
-    for (const { at: at4, id, record: record2 } of askedIn(inWords(asJson(body3)), named5[0])) {
-      if (mine().has(seenBy(state2).get(id))) continue;
-      let answer = null;
-      try {
-        answer = await deps.makeGw({ loc: named5[0], rail: record2.rail, state: state2 }).call("GET", record2.path);
-      } catch (error51) {
-        if (error51?.code) throw error51;
+    const route2 = partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/"), known = (id) => mine().has(seenBy(state2).get(id)), asks = /* @__PURE__ */ new Map(), isRaw = tool.name === "raw_request";
+    if (SAYS_ITSELF.test(route2)) return null;
+    for (const x of askedIn([...fieldsOf(path), inWords(asJson(body3))], named5[0])) if (!known(x.id) && !asks.has(x.id)) asks.set(x.id, x);
+    if (asks.size > MOST_ASKED) return fail(
+      CODES.LOCATION_FORBIDDEN,
+      `this POST request names ${asks.size} objects that no answer has shown yet, and more than ${MOST_ASKED} are not looked up one by one`,
+      `Nothing was sent, and nothing was read. ${[...new Set([...asks.values()].map((x) => x.list))].join(". ")}. The server remembers what such a list shows, and then the same call goes through. Or send it with ${MOST_ASKED} at a time.`
+    );
+    for (const { at: at4, id, rail, reads, ofList, list: list8 } of asks.values()) {
+      if (known(id)) continue;
+      const word = `"${nameOf3(at4)}" in the query or the body of this POST request`, tried = [];
+      let owners = [], isBusy = false;
+      for (const read of reads) {
+        let answer = null;
+        try {
+          answer = await deps.makeGw({ loc: named5[0], rail, state: state2 }).call("GET", read);
+        } catch (error51) {
+          if (error51?.code) throw error51;
+        }
+        const rows3 = answer?.ok ? recordsIn(answer.json).filter((o) => hasId(o)) : [], ownersOf = (o) => {
+          const said5 = [...new Set(accountsOf(o))];
+          return ofList && !said5.length ? [named5[0]] : said5;
+        };
+        if (ofList) for (const o of rows3) {
+          const [account, second] = ownersOf(o);
+          if (account && !second) keep(seenBy(state2), String(o.id ?? o._id), account);
+        }
+        const object3 = rows3.find((o) => [o.id, o._id].some((x) => String(x) === id));
+        owners = object3 ? ownersOf(object3) : [];
+        if (owners.length) break;
+        isBusy ||= !answer || answer.status === 429 || answer.status >= 500;
+        tried.push(`GET ${read.split("?")[0].replace(id, "{id}").replace(named5[0], "{locationId}")} ${!answer ? "gave no answer" : !answer.ok ? `answers HTTP ${answer.status}` : ofList ? "does not hold it" : "names no account"}`);
       }
-      const object3 = answer?.ok ? recordsIn(answer.json).find((o) => [o.id, o._id].some((x) => String(x) === id)) : null, owners = object3 ? [...new Set(accountsOf(object3))] : [], word = `"${nameOf3(at4)}" in the body of this POST request`;
       if (owners.length === 1) keep(seenBy(state2), id, owners[0]);
       if (owners.some((x) => !mine().has(x))) return refusal2(`${word} names an object of another account${owners.every((x) => allowed.has(x)) ? " than the one that the call names" : ""}`);
-      if (owners.length || args.ownerUnknown === "checked") continue;
+      if (owners.length || isRaw && args.ownerUnknown === "checked") continue;
       return fail(
         CODES.LOCATION_FORBIDDEN,
-        `nobody can say whose object ${word} names: GET ${record2.path.split("?")[0].replace(id, "{id}").replace(named5[0], "{locationId}")} ${!answer ? "gave no answer" : answer.ok ? "names no account" : `answers HTTP ${answer.status}`}, and the answer to this request would not say it either`,
-        `Nothing was sent. ${!answer || answer.status === 429 || answer.status >= 500 ? "Send the same call again in a minute. " : ""}${record2.list}: take the id from there, and the same call goes through. Only for an object that is deleted, and that you know as one of this account: ownerUnknown:"checked", for this one call.`
+        `nobody can say whose object ${word} names: ${tried.join(", and ")}, and the answer to this request would not say it either`,
+        `Nothing was sent. ${isBusy ? "Send the same call again in a minute. " : ""}${list8}: take the id from there, and the same call goes through. Only for an object that is deleted, and that you know as one of this account: ${isRaw ? "" : `raw_request POST ${route2} with `}ownerUnknown:"checked", for this one call.`
       );
     }
     return null;
