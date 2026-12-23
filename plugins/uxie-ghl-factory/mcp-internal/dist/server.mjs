@@ -154235,10 +154235,12 @@ function unexpectedLocationChanges(pre, post) {
   return out.sort();
 }
 var KINDS3 = {
-  field: { path: "customFields", one: "customField", label: "custom field" },
-  value: { path: "customValues", one: "customValue", label: "custom value" },
+  field: { path: "customFields", one: "customField", label: "custom field", whole: ["name", "placeholder"] },
+  value: { path: "customValues", one: "customValue", label: "custom value", whole: ["name", "value"] },
   tag: { path: "tags", one: "tag", label: "tag" }
 };
+var FOLLOWS = /^(date_?updated|updated_?(at|by)|last_?updated.*)$/i;
+var changedBesides = (before, after, sent) => Object.keys(before ?? {}).filter((k) => !Object.hasOwn(sent, k) && !FOLLOWS.test(k) && stable2(before[k]) !== stable2(after?.[k]));
 function makePlatformTools(deps) {
   const { describe: describe4, schema: schema2, guard: guard2 } = deps;
   const svc = (args, h) => h.makeGw({ loc: args.locationId, rail: "ai", state: h.state });
@@ -154291,16 +154293,27 @@ function makePlatformTools(deps) {
       if (set2.error) return set2.error;
       if (!Object.keys(set2).length) return fail(CODES.VALIDATION_FAILED, "nothing to change", "Pass name (and value for a custom value).");
       if (set2.name !== void 0 && set2.name !== args.expectedName && list5.rows.some((r) => r?.name === set2.name)) return fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${set2.name}' already exists`, "Pick another name. Nothing was written.");
-      const pv2 = { action: "update", id: args.id, from: Object.fromEntries(Object.keys(set2).map((k) => [k, list5.rows.find((r) => idOf2(r) === args.id)?.[k]])), to: set2 };
+      const row = list5.rows.find((r) => idOf2(r) === args.id);
+      const kept = (K.whole ?? []).filter((k) => set2[k] === void 0 && typeof row[k] === "string");
+      const body2 = { ...Object.fromEntries(kept.map((k) => [k, row[k]])), ...set2 };
+      const pv2 = { action: "update", id: args.id, from: scrubSecrets(Object.fromEntries(Object.keys(set2).map((k) => [k, row[k]]))), to: set2, ...kept.length ? { kept } : {} };
       if (args.confirm !== true) return preview(`${K.label} update`, pv2);
-      const put = await gw.call("PUT", `/locations/${loc2}/${K.path}/${args.id}`, set2);
+      const put = await gw.call("PUT", `/locations/${loc2}/${K.path}/${args.id}`, body2);
       if (!put.ok) return fromHttp(put.status, put.json);
       const back2 = await settle(() => listKind(gw, loc2, kind), (rows2) => {
-        const row = rows2.find((r) => idOf2(r) === args.id);
-        return !!row && Object.entries(set2).every(([k, v]) => row[k] === v);
+        const now = rows2.find((r) => idOf2(r) === args.id);
+        return !!now && Object.entries(body2).every(([k, v]) => now[k] === v);
       }, sleep);
       if (back2.error) return back2.error;
       if (!back2.settled) return failWith(fail(CODES.ENGINE_ABORT, `the update answered ${put.status} but the list does not show it after ${back2.reads} reads (accepted is not applied).`, "Read the row again before retrying."), { id: args.id, set: set2 });
+      const besides = changedBesides(row, back2.rows.find((r) => idOf2(r) === args.id), body2);
+      if (besides.length) {
+        return failWith(fail(
+          CODES.ENGINE_ABORT,
+          `the change is stored, but HighLevel changed more of this ${K.label}: ${besides.join(", ")}.`,
+          "data.before holds what stood there. Put it back in HighLevel, and do not send this update again."
+        ), { id: args.id, applied: set2, before: scrubSecrets(Object.fromEntries(besides.map((k) => [k, row[k]]))) });
+      }
       return ok({ action: "update", id: args.id, applied: set2, readBacks: back2.reads });
     }
     if (args.action !== "delete") return fail(CODES.VALIDATION_FAILED, "action must be create, update or delete", "Pick one.");
