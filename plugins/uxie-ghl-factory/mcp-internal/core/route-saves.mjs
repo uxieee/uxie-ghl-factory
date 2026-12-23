@@ -1,0 +1,43 @@
+// What does a save do to the fields that it does not name? One row for each save route. The names are the ones of core/write-rules.mjs.
+//
+// HighLevel answers 200 in every case. On a route that REPLACES, a body with a new name alone empties the text, the placeholder or the
+// opening hours of the object, and nobody is told (bl-1579). So core/update-whole.mjs asks this table before each save.
+//
+//   save     replaces   what the body does not name is emptied.
+//            merges     what the body does not name stays.
+//            unknown    nobody has read the other fields after a save. A partial body that is accepted proves nothing about them.
+//   proof    how: live, app source or none. Only `live` may stand behind replaces and merges (test/route-saves.test.mjs).
+//            on: the day. saw: what was seen, or what is still open.
+//   read     the read of the same object: one (its key in the answer), or rows (the key of the list that holds it). No save goes out without it.
+//   keys     the fields that the route takes, by the names of the READ. Left out: nobody knows them all.
+//   names    {name in the read: name in the save}, where they differ.
+//   fixed    fields that HighLevel sets itself: a save cannot name them.
+//   follows  fields that move with each save. Times are known without a row.
+//   refuse   (stored, change) => why a save never works, with the correct way; else null.
+const never = (saw) => ({ how: 'none', saw });
+const live = (on, saw) => ({ how: 'live', on, saw });
+
+export const ROUTE_SAVES = Object.freeze({
+  // ---- replaces ----
+  'PUT /locations/{loc}/customValues/{id}': { save: 'replaces', proof: live('2026-12-23', 'a body with the new name alone emptied the text of the value'),
+    read: { path: '/locations/{loc}/customValues', rows: 'customValues' }, keys: ['name', 'value'], fixed: ['id', '_id', 'locationId', 'fieldKey', 'documentType', 'dateAdded'] },
+  'PUT /locations/{loc}/customFields/{id}': { save: 'replaces', proof: live('2026-09-08', 'a body with the new name alone emptied the placeholder of the field'),
+    read: { path: '/locations/{loc}/customFields', rows: 'customFields' }, keys: ['name', 'placeholder'], fixed: ['id', '_id', 'locationId', 'fieldKey', 'documentType', 'dateAdded', 'dataType', 'model', 'standard'] },
+  // The read shape is not the save shape: at least ten keys of the read answer 422, and a whole body that works is not known yet.
+  'PUT /calendars/{calendarId}': { save: 'replaces', proof: live('2026-09-07', 'a body with the slot length alone emptied the opening hours, twice. Seen on 2026-07-17 too: a class calendar lost its slot length and its recurring switch'),
+    read: { path: '/calendars/{calendarId}', one: 'calendar' } },
+
+  // ---- merges ----
+  'PATCH /agent-deployment/routing-config/configs/{rowId}': { save: 'merges', proof: live('2026-09-08', 'a body with includeTags alone left the other lists, both operators, the numbers and the switch as they were') },
+  'PATCH /agent-deployment/outbound-configs/{configId}': { save: 'merges', proof: live('2026-10-29', 'a body with the switch alone kept who accepted the terms and when') },
+  'PUT /opportunities/{opportunityId}': { save: 'merges', proof: live('2026-09-26', 'a body with the stage, the value and the source left the name, and the custom fields that it did not name') },
+  'PUT /funnels/funnel/step/{funnelId}': { save: 'merges', proof: live('2026-09-09', 'a body with the pages of a step alone left the split test of the step as it was') },
+
+  // ---- unknown ----
+  'PUT /conversations/filters/custom-views/{viewId}': { save: 'unknown', proof: never('no read has compared the other fields of a view after a save') },
+  'PUT /conversations-ai/employeeConfigs/{configId}': { save: 'unknown', proof: never('the time for the restart is replaced; if the assigned bot stays, nobody has read') },
+  'PUT /events-management/event/{eventId}': { save: 'unknown', proof: never('a body with the status alone was accepted, but the other fields were not read after it') },
+  'PUT /membership/locations/{loc}/posts/{postId}': { save: 'unknown', proof: never('the builder of the app sends the whole lesson; what a part does is not proven') },
+  'PUT /membership/locations/{loc}/categories/{id}': { save: 'unknown', proof: never('the builder of the app sends the whole chapter; what a part does is not proven') },
+  'PUT /membership/locations/{loc}/products/{id}': { save: 'unknown', proof: never('the builder of the app sends the whole course; what a part does is not proven') },
+});
