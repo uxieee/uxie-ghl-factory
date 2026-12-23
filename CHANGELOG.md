@@ -14,36 +14,27 @@ commit bodies carry the detail.
 ## [Unreleased]
 
 ### Added
-- **"How did we do last month?" has a page** (`ghl-orientation`, `references/numbers.md`). For leads, calls, visits, deals, money, reviews, campaigns and adverts it
-  names the read that answers the question, how to count in the account's time zone, and what the number leaves out: a voicemail counts as an
-  answered call, most accounts mark no no-shows, and a won deal is not money. No tool reads a dashboard of HighLevel. Most rows follow HighLevel's
-  documentation; the ones that we ran are marked. The endpoint catalogue has the two reads behind the call report.
+- **Ask "How did we do last month?"** The assistant now knows which number of HighLevel answers which question: leads, calls, visits, deals, money, reviews, campaigns and
+  adverts. It counts in the time zone of the account and says what a number leaves out: an "answered" call can be a voicemail, most accounts mark no no-shows, and a won deal is
+  not money. Most of it comes from HighLevel's documentation; what we ran ourselves is marked.
+- **Ask "What did the bot tell this person, and why did it hand over?"** The skill for chat bots names three reads that answer it. Nobody has recorded a handover yet, so the
+  reason is read in a place that we know from HighLevel's code only.
 
 ### Changed
-- **A new name or new hours of a phone agent go by a request of their own** (bl-468). `update_voiceai_agent` sends them by a PATCH with no other key in it. Before,
-  each change went by a save in which HighLevel can bring an old agent up to date: another model, another voice provider. Every other change still does. What is shown: by
-  HighLevel's official command the name alone moved nothing else on a new agent, and on a copy it moved the voice provider. The hours alone were never run, and this way of our
-  tool has no live run yet. The preview warns for a copy, for an agent with the model gpt-4o, and for one whose voice provider is not its own. The answer names what else
-  changed, where the old name still stands in the prompt and the greeting, and what HighLevel did not save although it said yes, with the official command as the way out. A
-  copy that gets its own voice provider back at its first change (bl-1597) is no failure any more.
-- **Two languages for a speech-to-speech agent** (bl-473): `update_voiceai_agent` names the call that works, as `create_voiceai_agent` has done since 1.51.0: HighLevel
-  refuses them where text agents keep theirs. A save that has to send one language of such a list says so in the preview.
-- **A Managed Agent that may use every skill is not published in passing** (bl-713). HighLevel's own build gives an agent all of them, also when it was asked for reading
-  only. The check names the save that repairs it, and a publish through `raw_request` needs a yes that knows it, also when nobody could read the skills.
-- The chat agent skill says how to find what a bot told whom, and why it handed over: three reads that exist.
+- **A new name for a phone agent no longer goes through the save that once changed its model** (bl-468). A name or new hours now go by a small request of their own. Seen with
+  HighLevel's official command: on a new agent nothing else moved, on a copy the voice provider did. The hours alone were never run, and our own tool has not run live this way
+  yet. Before the save you see a warning for a copy and for an agent with the model gpt-4o. After it you see what else changed, where callers still hear the old name, and what
+  HighLevel did not save although it said yes.
+- **An AI agent that may do everything is not published by accident** (bl-713). HighLevel's own build gives a Managed Agent every skill, also when you ask for reading only. The
+  check of your agents says so, and a publish by this plugin asks for your yes first.
+- **Two languages for a speech-to-speech agent** (bl-473): HighLevel refuses them in the usual place, and `update_voiceai_agent` now names the call that works.
 
 ### Fixed
-- **In the folder of a client a funnel of another client is not shown any more on the first look either** (bl-1605). HighLevel opens a funnel by its id alone, and five views of
-  `get_funnel` (security, events, cookie-consent, share, step-products) name no account in their answer. So such a funnel was shown until an earlier answer had said whose it is.
-  Now its record is read first, once for each funnel, also when `raw_request` asks for these answers, for the numbers or for the orders of a funnel. When the record names no
-  account, or cannot be read, nothing is shown. An own funnel that was copied from another account still opens in these views.
-  The id counts wherever the route holds it, in the path or in the query, and a page the same.
-- **A POST that only reads shows nothing of another client.** Through `raw_request` such a call could show the numbers of a bot of another client. A search whose rows name their
-  account, such as the one for deals, is judged by its answer, as every other read. For numbers and logs, whose answer names nobody, the record of the bot, contact or workflow in
-  the body is read first, once. Only a foreign one, or one that nobody can read, is refused, and the refusal names the list to look at. A page cursor, a user or an id of another
-  system is never asked for.
-- Three sentences said that HighLevel has no official command where it has one now: the summary and the slippage of the forecast, sending a document or
-  contract, and posts to a community group. The same for clone, reorder, permissions and restore of a pipeline.
+- **In the folder of a client, a funnel or a bot of another client is not shown at the first look any more** (bl-1605). Some answers of HighLevel do not say whose they are: five views of a funnel, its
+  numbers and orders, the content of a page, the numbers and logs of a bot. There the server now reads first whose object it is, once for each. What belongs to another client, or
+  what nobody can read, is not shown, and the refusal names the list that helps. Of 2,802 recorded calls none is newly refused.
+- The assistant no longer says that HighLevel has no official command for the forecast, for sending a document or contract, for posts to a community group, and for copying,
+  sorting and restoring a pipeline or setting who may see it.
 
 ## [1.52.0] - Unreleased
 
