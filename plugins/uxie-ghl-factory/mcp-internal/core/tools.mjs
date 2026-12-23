@@ -132,6 +132,7 @@ import {
   leaves as filterLeaves,
 } from './smart-lists.mjs';
 import { publishStateOf } from './page-publish-state.mjs';
+import { funnelState, hiddenPageNote, hiddenVariation, hideNewPages, keepWorkflowState, newPageNote, newPageOf } from './public-state.mjs';
 import { planPipelineEdit, readBackWithBackoff, readBaseWithBackoff, RECENT_WRITE_MS, COLOR_RENDER_MODES, strayArrivals, cardsInRemovedStages } from './pipelines.mjs';
 import { CLOSE_DATE_BUCKETS, DRILLDOWN_BY, FORECAST_VIEWS, GROUP_BY, PATHS as FORECAST_PATHS, forecastBody, nameMaps, shapeForecast } from './forecast.mjs';
 import { CONFLICT_KEYS, PUSH_CATEGORIES, buildPushBody, checkSelection, diffStored, manifestIndex, nonEmptyCategories, resolveCompanyId, listAgencyLocations, resolveTargets, SNAPSHOT_LISTS, SNAPSHOT_INCLUDES, SNAPSHOT_LOADS, withoutEmptyCategories, compareContents, findOwnSnapshot, manageArgsProblem, assetStatusDrift } from './snapshots.mjs';
@@ -1652,6 +1653,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const idsRemintedWarning = (pairs) => `IDS_REMINTED: GHL stored ${pairs.length} step(s) under new ids (data.verify.reminted). Use the new ids from now on; a sticky note or your own note on an old id points nowhere.`;
 
 const withFailureData = (failure, data) => ({ ...failure, data: ok(data).data });
+// For core/public-state.mjs: one write, judged by the read that follows it and not by its own answer.
+const judgedSend = (gw) => async ({ method, path, body }) => { markJudged(await safeGatewayCall(() => gw.call(method, path, body))); };
 
 // If/Else and Router conditions that can never be true (engine/condition-check.mjs). GHL validates none of them, so repair and
 // publish refuse the whole document here; build and edit refuse inside the engine. Null when there is nothing to refuse.
@@ -6951,6 +6954,8 @@ export const TOOLS = [
       { method: 'GET', path: '/locations/{loc}/tags' },
       { method: 'POST', path: '/locations/{loc}/tags' },
       { method: 'PUT', path: '/workflow/{loc}/{wid}' },
+      // Only when HighLevel turned a draft on while it saved the edit (core/public-state.mjs).
+      { method: 'PUT', path: '/workflow/{loc}/change-status' },
       { method: 'POST', path: '/workflow/{loc}/trigger' },
       { method: 'PUT', path: '/workflow/{loc}/trigger/{tid}' },
       { method: 'DELETE', path: '/workflow/{loc}/trigger/{tid}' },
@@ -7669,12 +7674,15 @@ export const TOOLS = [
       }
       const roundTripResponse = finalRead.last().response;
       const gotTemplates = recordsFrom(roundTripResponse.json?.workflowData?.templates);
+      // bl-1242: HighLevel can turn a draft on while it saves an edit. Nobody asked for that, so it goes back, once.
+      const publicNow = await keepWorkflowState({ gw, account: args.locationId, id: args.workflowId, before: fresh, after: roundTripResponse.json, saved: judgedEdit.answer === 'saved',
+        uid: gw.uid, readBack, waits, send: judgedSend(gw) });
       // The edit is saved, so what this agent last SAW is now the post-edit graph. After any other answer the record stays
       // as it was, so that the next edit is refused (PREVIEW_STALE) until the agent has read the workflow.
       if (judgedEdit.answer === 'saved') readCache(deps.state).write(args.locationId, args.workflowId, {
         readAt: new Date().toISOString(),
-        version: roundTripResponse.json?.version ?? null,
-        updatedAt: roundTripResponse.json?.dateUpdated ?? null,
+        version: publicNow.state?.version ?? roundTripResponse.json?.version ?? null,
+        updatedAt: publicNow.state?.updatedAt ?? roundTripResponse.json?.dateUpdated ?? null,
         fingerprint: fingerprintWorkflow(gotTemplates, roundTripTriggers),
         templates: gotTemplates,
         triggers: roundTripTriggers,
@@ -7709,7 +7717,7 @@ export const TOOLS = [
       const intentErrors = intentFindings.filter((f) => f.severity === 'error');
       partialProgress.verification.completed = true;
       partialProgress.verification.roundTrip = verify.roundTrip;
-      partialProgress.verification.workflowStatus = roundTripResponse.json?.status ?? null;
+      partialProgress.verification.workflowStatus = publicNow.state?.status ?? roundTripResponse.json?.status ?? null;
       // setWorkflowNote — written LAST, after the document round trip, because it bumps the workflow version (measured
       // 2 → 3); read back on its own GET.
       let workflowNote = null;
@@ -7739,7 +7747,8 @@ export const TOOLS = [
         workflowId: args.workflowId,
         ...readBackData(judgedEdit, nextRead),
         ...(landed ?? {}),
-        status: roundTripResponse.json?.status,
+        status: publicNow.state?.status ?? roundTripResponse.json?.status,
+        ...(publicNow.publicState ? { publicState: publicNow.publicState } : {}),
         stepCount: { before: beforeTemplates.length, after: gotTemplates.length },
         idsAdded: preview.idsAdded.map(storedId),
         idsRemoved: preview.idsRemoved,
@@ -7768,6 +7777,7 @@ export const TOOLS = [
         runtimeProofNote: 'edit_workflow never publishes. After confirmed publish_workflow, only added_to_workflow in runtime logs proves that a trigger fired.',
       };
 
+      if (publicNow.failure) return withFailureData(publicNow.failure, data);
       if (judgedEdit.answer !== 'saved') {
         const others = [partialProgress.triggerWrites.applied && 'trigger changes', partialProgress.stickyNotes.applied && 'sticky notes'].filter(Boolean);
         return withFailureData(readBackFailure(judgedEdit, {
@@ -7854,6 +7864,7 @@ export const TOOLS = [
       { method: 'GET', path: '/locations/{loc}/customFields/search' },
       { method: 'GET', path: '/locations/{loc}/customValues' },
       { method: 'PUT', path: '/workflow/{loc}/{wid}' },
+      { method: 'PUT', path: '/workflow/{loc}/change-status' },      // as in edit_workflow
       // The pre-write ladder (shared helpers above edit_workflow): the action-schema catalog, the
       // stateless asset validator, the sandbox, and the readiness reads — read ONLY when the
       // repair actually changes a step (a no-op document sends nothing new). The two workflow-rule
@@ -8171,12 +8182,15 @@ export const TOOLS = [
       if (!finalRead.last()) return unsaved(judgedRepair, finalRead);
       const roundTripResponse = finalRead.last().response;
       const gotTemplates = recordsFrom(roundTripResponse.json?.workflowData?.templates);
+      // bl-1242, as in edit_workflow: a draft that HighLevel turned on goes back.
+      const publicNow = await keepWorkflowState({ gw, account: args.locationId, id: args.workflowId, before: fresh, after: roundTripResponse.json, saved: judgedRepair.answer === 'saved',
+        uid: gw.uid, readBack, waits, send: judgedSend(gw) });
       // bl-424: what this agent last SAW is now the post-repair graph. Without this record the next edit compared against
       // the pre-repair snapshot and refused the agent's own write as PREVIEW_STALE. Only when it is saved, as in edit_workflow.
       if (judgedRepair.answer === 'saved') readCache(deps.state).write(args.locationId, args.workflowId, {
         readAt: new Date().toISOString(),
-        version: roundTripResponse.json?.version ?? null,
-        updatedAt: roundTripResponse.json?.dateUpdated ?? null,
+        version: publicNow.state?.version ?? roundTripResponse.json?.version ?? null,
+        updatedAt: publicNow.state?.updatedAt ?? roundTripResponse.json?.dateUpdated ?? null,
         fingerprint: fingerprintWorkflow(gotTemplates, existingTriggers),
         templates: gotTemplates,
         triggers: existingTriggers,
@@ -8203,7 +8217,8 @@ export const TOOLS = [
         workflowId: args.workflowId,
         ...readBackData(judgedRepair, nextRead),
         ...(landed ?? {}),
-        status: roundTripResponse.json?.status,
+        status: publicNow.state?.status ?? roundTripResponse.json?.status,
+        ...(publicNow.publicState ? { publicState: publicNow.publicState } : {}),
         stepCount: { before: beforeTemplates.length, after: gotTemplates.length },
         diff,
         verify,
@@ -8216,6 +8231,7 @@ export const TOOLS = [
         builderUrl: `https://app.gohighlevel.com/v2/location/${encodeURIComponent(args.locationId)}/automation/workflow/${encodeURIComponent(args.workflowId)}`,
         runtimeProofNote: 'repair_workflow never publishes. A clean round trip proves the document stored, not that anything fires.',
       };
+      if (publicNow.failure) return withFailureData(publicNow.failure, data);
       if (judgedRepair.answer !== 'saved') {
         return withFailureData(readBackFailure(judgedRepair, { what: 'the repair', next: nextRead,
           seen: `${verify.reminted.length ? `${idsRemintedWarning(verify.reminted)} ` : ''}${shown(finalRead)}` }), data);
@@ -13782,6 +13798,7 @@ export const TOOLS = [
       { method: 'GET', path: '/funnels/page/{pageId}' },
       { method: 'GET', path: '/funnels/builder/get-versions' },
       { method: 'POST', path: '/funnels/builder/publish-version' },
+      { method: 'GET', path: '/funnels/lookup/list' },
       { method: 'GET', path: '/funnels/custom-fonts' },
       { method: 'GET', path: '/countdown-timer/fetch/{locationId}/{id}' },
     ],
@@ -14181,6 +14198,7 @@ export const TOOLS = [
       let publishState = publishStateOf(versions);
 
       let published = null;
+      let address = null;
       if (args.publish === true) {
         if (!stored) {
           return withFailureData(
@@ -14205,6 +14223,10 @@ export const TOOLS = [
         landed = pub.landed ?? landed;
         // fn-4 (QA, fn-3r): the state the result reports is the one AFTER this publish, read back on its own request.
         publishState = publishStateOf(pub.rows, { justPublished: built.versionId });
+        // The content is published now. That does not open an address that is hidden (edit_funnel hides a new page).
+        const rows = await funnelState(gw, args.locationId, args.funnelId).then((s) => s.rows, () => null);
+        const hidden = rows && hiddenPageNote({ rows, account: args.locationId, funnelId: args.funnelId, pageId: args.pageId, stepId: args.stepId });
+        address = hidden ? { hidden: true, note: hidden } : rows ? null : { hidden: null, note: `It is not known if people can open the page: its addresses could not be read. Read ${readCall({ tool: 'get_funnel', args: { locationId: args.locationId, funnelId: args.funnelId, view: 'lookups' } })}.` };
       }
 
       let render = null;
@@ -14245,6 +14267,7 @@ export const TOOLS = [
         ...(keep.replaced.length ? { replacedPopups: keep.replaced } : {}),
         publishState,
         ...(published ? { published } : {}),
+        ...(address ? { publicState: address } : {}),
         ...(render ? { render } : {}),
         ...(publishState.pinned && args.publish !== true
           ? { warning: `This page is pinned to a published version with ${publishState.draftsSincePublish} draft(s) stacked behind it. This write is NOT visible at the public URL until the page is published again.` }
@@ -14644,15 +14667,15 @@ export const TOOLS = [
   {
     name: 'edit_funnel',
     description: `${describe('edit_funnel', 'Edit a GHL funnel or website document: settings, steps, publish state, headers')}. `
-      + 'One op per call; preview by default, confirm:true writes and reads back on a separate request. Ops: settings '
+      + 'One op per call; preview by default, confirm:true writes and reads back. Ops: settings '
       + '(the full update-settings body from a fresh read; every unnamed field is '
       + 'checked unchanged; a funnel domain change needs resetSplitTests:true; a regex-redirected domain is refused) · create-step (refused without a '
-      + 'domain) · update-step (rename and/or move the path in one PUT; the edge may serve the old path for minutes, '
-      + 'never retried) · reorder-steps (full permutation) · clone-step · delete-step (id AND name) · publish-page / '
+      + 'domain; a new page is HIDDEN until publish-page, or public with leavePublic) · update-step (rename and/or move the path; the edge may serve the old one for minutes) '
+      + '· reorder-steps (full permutation) · clone-step · delete-step (id AND name) · publish-page / '
       + 'unpublish-page (routing only; content publishes via build_funnel_page publish:true; redirect 404 | url | step) · add-header / '
-      + 'edit-header / delete-header (exact-case path only; delete needs the current value) · add-event / edit-event / delete-event (Meta pixel) · split-test add-variation | start | declare-winner · delete-funnel (id AND expectName; refused '
+      + 'edit-header / delete-header (exact-case path only) · add-event / edit-event / delete-event (Meta pixel) · split-test add-variation | start | declare-winner · delete-funnel (id AND expectName; refused '
       + 'while a page serves) · clone-funnel {name} (no domain, no paths) · archive-page / '
-      + 'restore-page (restore mints a NEW path) · import-page · add-store (🔴 a builder save of the checkout creates '
+      + 'restore-page (on a NEW path) · import-page · add-store (🔴 a builder save of the checkout creates '
       + '7 location-wide billing fields) · add-step-product {stepId, expectName, productId, priceId; quantity.max 1-999} · edit-step-product / delete-step-product {stepId, stepProductId, expectName = the step product\'s name} (returns '
       + 'stepProductId) · add-product-page {name, url, productIds} (store custom product page) · delete-store {expectName} (removes the 5 store pages; the document STAYS) · set-cookie-consent {cookieConsent} (funnel banner; ON needs acknowledged:true). Not offered: sharing (a link anyone can import; '
       + 'read one with get_funnel view share), a bare orphan page, '
@@ -14700,6 +14723,7 @@ export const TOOLS = [
       quantity: z.object({ max: z.number().int().min(1).optional(), allowMultiple: z.boolean().optional() }).optional(),
       bump: z.boolean().optional(),
       resetSplitTests: z.boolean().optional(),
+      leavePublic: z.boolean().optional().describe('create-step, clone-step, restore-page, import-page, split-test add-variation: true leaves the new page public. Without it the page is hidden, and publish-page makes it public'),
       confirm: z.boolean().default(false),
       confirmationToken: z.string().optional().describe('No longer needed (2026-11-18): confirm:true writes in one call. Accepted from older callers and ignored.'),
     }),
@@ -14876,7 +14900,10 @@ export const TOOLS = [
             if (args.action === 'start') {
               const lr = await readLookups(gw, args.locationId, args.funnelId);
               if (!lr.res.ok) return fromHttp(lr.res.status, lr.res.json);
-              additionalRoutes = additionalRoutesOf({ step: (funnel.steps ?? []).find((x) => x.id === args.stepId), lookups: lr.rows, domainName });
+              const splitStep = (funnel.steps ?? []).find((x) => x.id === args.stepId);
+              additionalRoutes = additionalRoutesOf({ step: splitStep, lookups: lr.rows, domainName });
+              const hidden = hiddenVariation({ rows: lr.rows, account: args.locationId, funnelId: args.funnelId, pages: splitStep?.pages ?? [] });
+              if (hidden) { plan = { refuse: hidden }; break; }
             }
             plan = planSplit({ funnel, stepId: args.stepId, action: args.action, controlTraffic: args.controlTraffic, winnerPageId: args.winnerPageId, variationPath: args.variationPath, domainName, locationId: args.locationId, additionalRoutes, routeAdditional: args.routeAdditional });
             if (!plan.refuse && plan.exists) {
@@ -14997,7 +15024,8 @@ export const TOOLS = [
         }
         if (plan.refuse) return fail(CODES.VALIDATION_FAILED, plan.refuse, 'Nothing was sent. Read the funnel with get_funnel and adjust the arguments.');
 
-        const preview = { op: args.op, ...(plan.steps ? { requests: plan.steps } : { request: { method: plan.method, path: plan.path, ...(plan.body ? { body: plan.body } : {}) } }),
+        const makesPage = newPageNote(args);
+        const preview = { op: args.op, ...(makesPage ? { publicState: makesPage } : {}), ...(plan.steps ? { requests: plan.steps } : { request: { method: plan.method, path: plan.path, ...(plan.body ? { body: plan.body } : {}) } }),
           ...(plan.target ? { target: plan.target } : {}), ...(plan.rows ? { lookupRows: plan.rows } : {}), ...(plan.then ? { then: plan.then } : {}),
           ...(plan.notes ? { notes: plan.notes } : args.op === 'clone-funnel' ? { notes: [CLONE_FUNNEL_NOTE] } : args.op === 'import-page' ? { notes: [IMPORT_PAGE_NOTE] }
             : args.op === 'archive-page' ? { notes: ['GHL\'s modal calls this a permanent delete; the page is ARCHIVED and restore-page brings it back (on a new path).'] } : {}) };
@@ -15012,6 +15040,9 @@ export const TOOLS = [
           if (pubGate) return pubGate;
         }
 
+        // bl-753, bl-1240, bl-1095, bl-1535: HighLevel makes a new page public at once. The addresses from before the write say which are new.
+        const addresses = makesPage && funnel.domainId ? await readLookups(gw, args.locationId, args.funnelId) : null;
+        if (addresses && !addresses.res.ok) return fromHttp(addresses.res.status, addresses.res.json);
         // split-test start: judged by the step's own split and controlTraffic, which also change on a test that already runs.
         const waits = readBackWaits(deps);
         let splitStart = null;
@@ -15423,7 +15454,11 @@ export const TOOLS = [
 
         const done = await back.settle();
         if (done.failure) return done.failure;
-        return landed ? { ...done.ok, data: { ...done.ok.data, ...landed } } : done.ok;
+        const made = makesPage ? newPageOf(args, done.ok.data) : null;
+        const shown = made && await hideNewPages({ gw, account: args.locationId, funnelId: args.funnelId, before: { rows: (addresses?.rows ?? []).map((r) => ({ id: r._id })) }, created: made, keepAsked: made.keepAsked,
+          hasDomain: Boolean(funnel.domainId), leavePublic: args.leavePublic === true, uid: gw.uid, readBack, waits, send: judgedSend(gw) });
+        const data = { ...done.ok.data, ...landed, ...(shown ? { publicState: shown.publicState } : {}) };
+        return shown?.failure ? withFailureData(shown.failure, data) : { ...done.ok, data };
       }, args, { sentWrite: () => tracked?.sent() ?? false });
     },
   },

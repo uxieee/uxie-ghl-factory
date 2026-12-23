@@ -233,7 +233,7 @@ test('edit_funnel: the advice names the right way, not a name that looks like it
 });
 
 test('split-test: an argument of another action is refused, and each action takes its own', () => {
-  const own = { 'add-variation': { variationPath: '/b' }, start: { controlTraffic: 0, routeAdditional: true }, 'declare-winner': { winnerPageId: 'P1' } };
+  const own = { 'add-variation': { variationPath: '/b', leavePublic: true }, start: { controlTraffic: 0, routeAdditional: true }, 'declare-winner': { winnerPageId: 'P1' } };
   assert.deepEqual(Object.keys(own), Object.keys(SPLIT_ARGS)); assert.deepEqual([...new Set(Object.values(SPLIT_ARGS).flat())].sort(), [...OP_ARGS['split-test']].sort());
   for (const [action, mine] of Object.entries(own)) for (const [other, theirs] of Object.entries(own)) {
     const args = { op: 'split-test', action, stepId: 'S1', ...theirs };

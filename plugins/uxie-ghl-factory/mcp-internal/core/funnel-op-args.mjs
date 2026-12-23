@@ -7,10 +7,10 @@ const COMMON = ['locationId', 'funnelId', 'op', 'confirm', 'confirmationToken'];
 /** op → its arguments. `header.key`: of the object `header`, this op reads only the keys that are listed. */
 export const OP_ARGS = Object.freeze({
   settings: ['settings', 'resetSplitTests'],
-  'create-step': ['step'],
+  'create-step': ['step', 'leavePublic'],
   'update-step': ['stepId', 'name', 'url'],
   'reorder-steps': ['order'],
-  'clone-step': ['stepId'],
+  'clone-step': ['stepId', 'leavePublic'],
   'delete-step': ['stepId', 'expectName'],
   'publish-page': ['pageId'],
   'unpublish-page': ['pageId', 'redirect'],
@@ -21,12 +21,12 @@ export const OP_ARGS = Object.freeze({
   'add-event': ['event.pixelId', 'event.level', 'event.events', 'event.pageIds', 'event.conversionApi'],
   'edit-event': ['event.eventId', 'event.expectPixelId', 'event.pixelId', 'event.level', 'event.events', 'event.pageIds', 'event.conversionApi'],
   'delete-event': ['event.eventId', 'event.expectPixelId'],
-  'split-test': ['action', 'stepId', 'variationPath', 'controlTraffic', 'routeAdditional', 'winnerPageId'],
+  'split-test': ['action', 'stepId', 'variationPath', 'controlTraffic', 'routeAdditional', 'winnerPageId', 'leavePublic'],
   'delete-funnel': ['expectName'],
   'clone-funnel': ['name'],
   'archive-page': ['pageId', 'expectName'],
-  'restore-page': ['pageId'],
-  'import-page': ['stepId', 'sourceFunnelId', 'sourceStepId', 'sourcePageIndex'],
+  'restore-page': ['pageId', 'leavePublic'],
+  'import-page': ['stepId', 'sourceFunnelId', 'sourceStepId', 'sourcePageIndex', 'leavePublic'],
   'add-store': [],
   'add-step-product': ['stepId', 'expectName', 'productId', 'priceId', 'displayText', 'quantity', 'bump', 'authorizeAmount'],
   'edit-step-product': ['stepId', 'stepProductId', 'expectName', 'displayText', 'quantity', 'bump', 'authorizeAmount'],
@@ -38,7 +38,7 @@ export const OP_ARGS = Object.freeze({
 
 /** What each action of split-test reads. Without an action the list of the op counts, and the op asks for one. */
 export const SPLIT_ARGS = Object.freeze({
-  'add-variation': ['action', 'stepId', 'variationPath'],
+  'add-variation': ['action', 'stepId', 'variationPath', 'leavePublic'],
   start: ['action', 'stepId', 'controlTraffic', 'routeAdditional'],
   'declare-winner': ['action', 'stepId', 'winnerPageId'],
 });
