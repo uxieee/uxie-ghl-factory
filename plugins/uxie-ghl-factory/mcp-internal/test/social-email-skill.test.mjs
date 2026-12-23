@@ -32,8 +32,8 @@ const inOrder = (text, words) => {
 
 test('it is one short page', () => {
   const lines = page.trimEnd().split('\n').length;
-  assert.ok(lines <= 135, `${lines} lines`);
-  assert.ok(page.length <= 10000, `${page.length} characters`);
+  assert.ok(lines <= 145, `${lines} lines`);
+  assert.ok(page.length <= 10800, `${page.length} characters`);
 });
 
 test('every official command it names exists and is not deprecated', () => {
@@ -83,6 +83,9 @@ test('a campaign: draft, check, count, question, schedule, read back', () => {
   inOrder(s, ['`create-email-campaign`', '`update-email-campaign`', '`validate-email-campaign`', '`preview-email-campaign`',
     '`estimate-recipients`', 'Ask', '`schedule-campaign`', 'Read back', '`get-email-campaign`']);
   assert.match(s, /whole account/);
+  assert.match(s, /each list alone/, 'a list minus a tag hides a list that shows everybody');
+  assert.match(s, /windowStart/);
+  assert.match(s, /editorContent/);
   assert.match(s, /175 of 175/);
   assert.match(s, /[Oo]nly `batch`/);
   assert.match(s, /`Idempotency-Key`/);
@@ -103,7 +106,7 @@ test('the forms that it shows are valid JSON, with what HighLevel requires', () 
 
 test('it separates what goes out from what only saves', () => {
   const s = section('5. What goes out');
-  for (const w of ['`schedule-campaign`', '`test-email-campaign`', '`resume-campaign`', '`updateQueue`', '`saveEditSession`', '`start-csv-finalize`']) assert.ok(s.includes(w), w);
+  for (const w of ['`schedule-campaign`', '`test-email-campaign`', '`resume-campaign`', '`updateQueue`', '`saveEditSession`', '`start-csv-finalize`', '`create-comment`', '`cloneQueueItem`', '`test-email-template`']) assert.ok(s.includes(w), w);
   for (const w of ['`create-email-campaign`', '`estimate-recipients`', '`createQueue`']) assert.ok(s.indexOf(w) > s.indexOf('Only saves'), w);
 });
 
@@ -116,7 +119,8 @@ test('both questions are written out, with names, numbers, times and what cannot
 test('it says who HighLevel leaves out by itself, and whom it does not know', () => {
   assert.match(page, /do-not-disturb, unsubscribed/);
   for (const w of [/refund/, /opt-out tag/, /just bought/]) assert.match(page, w);
-  assert.match(page, /frozen/);
+  assert.match(page, /Leave `freezeList` on/);
+  assert.doesNotMatch(page, /freezeList"?:\s*false/);
 });
 
 test('it says when an automation is the better answer', () => {

@@ -68,15 +68,16 @@ were already published go in too, and after its last post the queue starts again
 Short names here start with `emails-v3__`.
 
 1. **Draft:** `create-email-campaign` (`name`, `editorType`, `timeZone`, `userId`, and `templateId` to start from a template).
-2. **Subject and sender:** `update-email-campaign`. The sender's address is on a domain of section 2.
+2. **Subject, sender and text** (`editorContent` with `editorType`): `update-email-campaign`. The sender's address is on a domain of section 2.
 3. **Check:** `validate-email-campaign` finds a missing unsubscribe link, broken fields and `SENDER_DOMAIN_NOT_VERIFIED`. Then
    `preview-email-campaign`, and show it.
-4. **Count:** `estimate-recipients` with the fields that stand in `recipients` in step 6, and once with `"type":"all"` for the whole account. Both numbers
-   equal, though you filtered? Stop. A smart list with a wrong filter showed everybody on the contacts screen (seen: 175 of 175);
-   what a campaign does with such a list is not known.
+4. **Count three times** with `estimate-recipients`: the `recipients` of step 6, **each list alone** (without the tags you leave out), and
+   `"type":"all"` for the whole account. A list alone gives the number of the whole account? Stop, also when the first number is smaller. A smart
+   list with a wrong filter showed everybody on the contacts screen (seen: 175 of 175); what a campaign does with it is not known.
 5. **Ask** (section 6). `test-email-campaign` sends a real email, so ask for that address too.
 6. **After the yes,** `schedule-campaign` with an `Idempotency-Key`. Only `batch` sends slowly; every other type sends to all at once.
-   The size below is an example: agree on it.
+   The size and
+   the hours below are examples: agree on them. Without `windowStart` and `windowEnd` a batch may go out at night.
 
 ```json
 {"scheduleType":"batch","timeZone":"America/New_York","userId":"<user id>",
@@ -84,7 +85,8 @@ Short names here start with `emails-v3__`.
  "recipients":{"type":"custom_segment","conditions":[
    {"kind":"smart_list","values":["<list id>"]},
    {"kind":"tag","values":["<tag id>"],"negate":true,"join":"and"}]},
- "scheduleConfig":{"sendAt":"2027-01-12 09:00 AM","batch":{"batchSize":100,"interval":2,"intervalUnit":"hours","skipDays":["Sat","Sun"]}}}
+ "scheduleConfig":{"sendAt":"2027-01-12 09:00 AM","batch":{"batchSize":100,"interval":2,"intervalUnit":"hours","skipDays":["Sat","Sun"],
+  "windowStart":"09:00 AM","windowEnd":"05:00 PM"}}}
 ```
 
 7. **Read back** with `get-email-campaign`: `scheduled`, subject, time. Keep the `sourceId` of step 6 for the numbers.
@@ -92,9 +94,12 @@ Short names here start with `emails-v3__`.
 ## 5. What goes out, and what only saves
 
 - **Goes out, or starts something that does:** `create-post` and `edit-post` with any status but `draft`; `updateQueue`, `saveEditSession`
-  (starts a draft queue unless `keepInDraft` is true), `createQueueItem`, `start-csv-finalize`; `schedule-campaign`, `resume-campaign`, `test-email-campaign`.
+  (starts a draft queue unless `keepInDraft` is true), `createQueueItem`, `cloneQueueItem`,
+  `updateQueueItem`, `deleteCurrentActivePostAndScheduleNext`, `start-csv-finalize`, `create-comment`; `schedule-campaign`, `resume-campaign`,
+  `test-email-campaign`, `test-email-template`.
 - **Only saves or reads:** `create-post` as `draft`, `createQueue`, `create-email-campaign`, `create-email-template`, `estimate-recipients`.
-- **To stop:** `pause-campaign` or `cancel-campaign`. What was sent stays sent. Deleting many posts removes them in HighLevel, not on the network.
+- **To stop:** a campaign with `pause-campaign` or `cancel-campaign`; a planned post with `edit-post` back to `draft`, or `delete-post`; a queue
+  with `updateQueue` and `"status":"paused"`. What was sent stays sent. Deleting many posts removes them in HighLevel, not on the network.
 - **No clear answer? Do not send again.** An email call repeated with the same `Idempotency-Key` within 24 hours makes no second one. Posts have
   no such key: read `get-posts` first.
 
@@ -113,8 +118,9 @@ The server's own question can show ids only. Ask yours in words, with every blan
 - **Consent:** only people who agreed to marketing email; which law applies is the owner's question.
 - HighLevel leaves out do-not-disturb, unsubscribed and invalid addresses when it sends. It does not know your own opt-out tag, refunds, people who
   just bought, or a visit next week. Ask for each, and count each. A campaign can leave out a tag, not a list.
-- **The list is frozen when you schedule** (`freezeList`, on by default). With more than a day in between, somebody who books on Monday still gets "we
-  miss you" on Friday. Say so, or schedule later.
+- **Leave `freezeList` on** (it is on by default): the list stays as it was when you schedule. Off, people who match later are added, and more get
+  it than the user said yes to. With more than a day in between, somebody who books on Monday still gets "we miss you" on Friday. To
+  drop them, schedule later and count again.
 
 ## 8. What the plugin's own tools add
 
