@@ -24,7 +24,7 @@ import { webhookMergeTags } from './webhook-mergetags.mjs';
 import { planStickyNotes } from './sticky-notes.mjs';
 import { makeUuidV4 } from './idgen.mjs';
 import { loadCatalog } from './catalog.mjs';
-import { ENTITY_REGISTRY } from './entities.mjs';
+import { accountLists, askOnce, isAccountList } from './account-lists.mjs';
 import { collectRequiredTags, missingTags } from './tags.mjs';
 import { readAllFolders, resolveFolderPath, checkFolderPath } from './folders.mjs';
 import { lintOpportunityWrites } from './lints/opportunity.mjs';
@@ -34,7 +34,7 @@ import { danglingParentKeys } from './edit.mjs';
 import { requiredKeysFor, isSupplied } from './required-fields.mjs';
 import { fires } from './enforce.mjs';
 import { fetchActionSchema, checkWorkflow, assetsPath } from './action-schema.mjs';
-import { buildMarketplaceIndex, hasAssetLabelledStep } from './marketplace.mjs';
+import { buildMarketplaceIndex, hasAssetLabelledStep, parseMarketplaceActions } from './marketplace.mjs';
 import { walkNodes } from './ir.mjs';
 import { readContainerForms } from './container-forms.mjs';
 import { checkEmptyLoopBodies } from './loop-authoring.mjs';
@@ -99,68 +99,13 @@ function scrubUpstream(value, key = '') {
   return value;
 }
 
-// Fetch the account entities the resolver needs. Each is best-effort — a missing
-// endpoint degrades that resolver to "unresolvable", never throws.
+// Every list of the account, for a tool that shows them. Each is best-effort: a list that cannot be read is [] and stands in
+// `unreadable`, so that "not found" is not the answer for a name that exists. A build reads only what it looks at (account-lists.mjs).
 export async function fetchEntities(gw) {
-  const { call, loc } = gw;
-  const g = async (path) => { try { const r = await call('GET', path); return r.ok ? r.json : {}; } catch { return {}; } };
-  // A leg that FAILED is recorded, because it degrades to [] exactly like an account that has none,
-  // and "not found" for a name that exists is the wrong answer to give (documentTemplates 422'd on
-  // every call for months and nothing said so).
-  const unreadable = [];
-  const read = async (key, path) => {
-    try {
-      const r = await call('GET', path);
-      if (r?.ok) return r.json;
-      unreadable.push({ key, status: r?.status ?? null });
-    } catch (e) { unreadable.push({ key, status: null, error: String(e?.message ?? e).slice(0, 120) }); }
-    return null;
-  };
-  // A PAGED row walks to the envelope's total, a short page, or a page that adds nothing new (a
-  // service that ignores the offset key hands back page one again: stop, never loop).
-  const MAX_PAGES = 60;
-  const readRow = async (e) => {
-    if (!e.page) { const json = await read(e.key, e.path(loc)); return json ? e.pick(json).map(e.project) : []; }
-    const rows = [], seen = new Set();
-    for (let i = 0; i < MAX_PAGES; i++) {
-      const json = await read(e.key, e.path(loc, { offset: i * e.page.limit, limit: e.page.limit }));
-      if (!json) break;
-      const got = e.pick(json).map(e.project);
-      const fresh = got.filter((x) => { const k = x.id ?? JSON.stringify(x); if (seen.has(k)) return false; seen.add(k); return true; });
-      rows.push(...fresh);
-      const total = Number(e.page.total(json));
-      if (!fresh.length || got.length < e.page.limit || (Number.isFinite(total) && rows.length >= total)) break;
-    }
-    return rows;
-  };
-
-  // ONE ROW PER ACCOUNT OBJECT (entities.mjs). This was 21 hand-written GETs beside 21 hand-written
-  // projections, so adding an object meant editing three files and a tool description that had
-  // already drifted from both. Every leg stays best-effort and independent: a 404 yields [] for
-  // that key and never fails the sweep, which is what lets an account without Voice AI still build.
-  const legs = await Promise.all(ENTITY_REGISTRY.map(async (e) => {
-    try { return [e.key, await readRow(e)]; } catch { return [e.key, []]; }
-  }));
-  const out = Object.fromEntries(legs);
-  // Not enumerable, so the key set stays the registry's; read by the dependency abort below.
-  Object.defineProperty(out, 'unreadable', { value: unreadable, enumerable: false });
-
-  // `agents` is the one key that is a MERGE of two endpoints (Voice AI and Conversation AI), so it
-  // stays hand-written rather than pretending to be a registry row. Both are best-effort: an
-  // account with neither product still builds.
-  const [voice, convai] = await Promise.all([
-    g(`/voice-ai/agents?${new URLSearchParams({ locationId: String(loc) })}`),
-    g(`/ai-employees/employees/search?${new URLSearchParams({ locationId: String(loc) })}`),
-  ]);
-  const agentRows = (j) => (Array.isArray(j?.agents) ? j.agents
-    : Array.isArray(j?.employees) ? j.employees
-      : Array.isArray(j?.data) ? j.data
-        : Array.isArray(j) ? j : [])
-    .filter((a) => a && typeof a === 'object');
-  out.agents = [...agentRows(voice), ...agentRows(convai)]
-    .map((a) => ({ id: a.id || a._id, name: a.name || a.agentName || a.title }));
-
-  return out;
+  const lists = accountLists(gw);
+  await lists.readAll();
+  // Not enumerable, so the key set stays the registry's.
+  return Object.defineProperty(lists.rows(), 'unreadable', { value: lists.unreadable, enumerable: false });
 }
 
 // Gather both marketplace sources for one location. Never throws — a build must not fail
@@ -191,6 +136,11 @@ export async function fetchMarketplace(call, loc, wf) {
     // a transient 5xx or an expired token read as "install the app first" (F5-11).
     legs,
   };
+}
+
+/** The step types of the app market of this location, or null when they cannot be read. */
+async function marketplaceActionTypes(call, loc, wf) {
+  try { const r = await call('GET', assetsPath(loc, wf)); return r?.ok ? new Set(parseMarketplaceActions(r.json).keys()) : null; } catch { return null; }
 }
 
 // email nodes carrying an inline template spec: attributes._template {title, html, previewText}
@@ -233,7 +183,8 @@ export async function orchestrate(ir, gw, opts = {}) {
 
 async function runOrchestrate(ir, gw, opts, checkErrors) {
   const dry = opts.dryRun === true;
-  const { call, loc, uid } = gw;
+  const { loc, uid } = gw;
+  const call = askOnce(gw.call, isAccountList(loc));
   const catalog = loadCatalog();
   // authored/compiled/steps are reported TOGETHER on purpose. A bare "steps: 8 | round-trip:
   // 8 clean" hid a dropped 51-step subtree on a live build (2026-07-16) because round-trip
@@ -283,7 +234,8 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
   try { ir.graph = readContainerForms(ir.graph); } catch (e) { return compileRejected(e); }
 
   // 1. resolve names → ids
-  const entities = await fetchEntities(gw);
+  const lists = accountLists({ call, loc });
+  await lists.readFor((rows) => resolveIR(structuredClone(ir), buildResolvers(rows)));
   // Only fetch when the IR asks for it: a native build must remain network-identical to
   // what it was before marketplace support existed. Walk every scope (branches, paths,
   // onEvent/onTimeout/onFound/…) rather than string-scanning the serialized IR — a
@@ -296,18 +248,10 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     ? buildMarketplaceIndex(await fetchMarketplace(call, loc, ir))
     : buildMarketplaceIndex({ assets: null, modules: { actions: [], triggers: [] } });
   report.marketplaceRead = usesMarketplace ? marketplace.readFailed : null;
-  const resolvers = buildResolvers(entities);
-  const { unresolved } = resolveIR(ir, resolvers);
+  const { unresolved } = resolveIR(ir, buildResolvers(lists.rows()));
   report.unresolved = unresolved;
-  report.resolvedFrom = { pipelines: entities.pipelines.length, calendars: entities.calendars.length,
-    workflows: entities.workflows?.length ?? 0, customValues: entities.customValues?.length ?? 0,
-    triggerLinks: entities.triggerLinks?.length ?? 0, offers: entities.offers?.length ?? 0,
-    smsTemplates: entities.smsTemplates?.length ?? 0, emailTemplates: entities.emailTemplates?.length ?? 0,
-    products: entities.products?.length ?? 0, coupons: entities.coupons?.length ?? 0,
-    phoneNumbers: entities.phoneNumbers?.length ?? 0, funnels: entities.funnels?.length ?? 0,
-    fbPages: entities.fbPages?.length ?? 0, documentTemplates: entities.documentTemplates?.length ?? 0,
-    objects: entities.objects?.length ?? 0,
-    users: entities.users.length, forms: entities.forms.length, agents: entities.agents.length };
+  const countLists = () => { report.resolvedFrom = Object.fromEntries([...lists.read].map(([name, rows]) => [name, rows.length])); };   // the lists that were read, no other
+  countLists();
 
   // 2. ABORT on missing account-level deps (don't build something broken)
   // a dry run collects these and carries on (the caller did not ask to ignore them — the report still says invalid)
@@ -317,7 +261,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
   if (unresolved.length && !opts.ignoreUnresolved) {
     for (const u of unresolved) checkErrors.push({ code: 'DEPENDENCY_UNRESOLVED', path: u.where ?? null, stage: 'dependency_resolution', context: u.name });
     report.failurePhase = 'dependency_resolution';
-    const blind = entities.unreadable ?? [];
+    const blind = lists.unreadable;
     report.aborted = `Missing account dependencies: ${unresolved.map((u) => `${u.name} (${u.where})`).join('; ')}. `
       + `Create/rename these in the sub-account first, or pass ignoreUnresolved to build anyway.`
       + (blind.length ? ` NOTE: these account lists could not be READ, so a name above may exist and simply be unseen: `
@@ -390,14 +334,14 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     // w6c-3 (ruling 2026-11-07): build_workflow refuses an authored Loop with an empty body (code loop-body-empty, with its path).
     // Refused whatever the spec's origin (a NEW workflow is built, even from an exported spec).
     checkEmptyLoopBodies(ir.graph);
-    built = compile(ir, { loc, cid: undefined, uid, companyAge: 0, idGen: makeUuidV4, catalog, marketplace,
-      customFields: entities.customFields,
+    const context = (rows, warn) => ({ loc, cid: undefined, uid, companyAge: 0, idGen: makeUuidV4, catalog, marketplace,
+      customFields: rows.customFields,
       // the per-location half of the {{custom_values.*}} merge-tag vocabulary (merge-tags.mjs);
-      // already fetched above for the resolver, it just never reached the compile ctx
-      customValues: entities.customValues,
+      // read when a step writes such a tag
+      customValues: rows.customValues,
       // call_status matches dispositions BY NAME — the compiler warns on one this account lacks
-      callDispositions: entities.callDispositions,
-      warn: (msg) => report.warnings.push(msg),
+      callDispositions: rows.callDispositions,
+      warn,
       // §5: an account-wide email sender default. Reachable two ways — programmatically via
       // opts.senderDefault, or declaratively as a top-level `senderDefault` on the IR (which
       // parseIR passes through). Without either, email steps fall back to {{location.*}}.
@@ -420,6 +364,9 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
       skipMergeTagCheck: opts.skipMergeTagCheck,
       // compiler.mjs checkTriggerRules (TRIGGER_UNIQUE_ONLY) honours the same hatch as the document rules
       skipWorkflowRules: opts.skipWorkflowRules });
+    await lists.readFor((rows) => compile(structuredClone(ir), context(rows, () => {})));
+    countLists();
+    built = compile(ir, context(lists.rows(), (msg) => report.warnings.push(msg)));
   } catch (e) {
     return compileRejected(e);
   }
@@ -455,7 +402,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
   const gateMarketplaceTypes = usesMarketplace
     ? (marketplace.actionTypes?.() ?? null)
     : (hasAssetLabelledStep(built.autoSaveBody?.workflowData?.templates)
-      ? (buildMarketplaceIndex(await fetchMarketplace(call, loc, ir)).actionTypes?.() ?? null)
+      ? await marketplaceActionTypes(call, loc, ir)
       : new Set());
 
   // ── THE VALIDATION GATE, offline half (write-validation.mjs) — before ANYTHING is created ──
@@ -532,7 +479,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
       triggerTypes: (built.triggerBodies ?? []).map((t) => t.type),
       settings: ir.settings ?? {}, catalog,
     });
-    report.readiness = rPlan.length ? await runReadinessChecks(rPlan, gw) : [];
+    report.readiness = rPlan.length ? await runReadinessChecks(rPlan, { call, loc }) : [];
     for (const c of report.readiness) if (c.ok === false) report.warnings.push(`readiness: ${c.detail} (needed by ${c.why.join('; ')})`);
   } catch (e) { report.readiness = [{ key: 'readiness', checked: false, ok: null, detail: `pre-flight failed to run: ${e.message}`, why: [] }]; }
   for (const w of assetCheck.warnings ?? []) report.warnings.push(`asset: ${describeFinding(w)}`);
@@ -736,7 +683,8 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
   // against a placeholder. Rewrite only the placeholders the document ACTUALLY references (a
   // routing condition), then re-PUT the auto-save once. A build with no trigger-identity
   // condition rewrites nothing and sends no extra request.
-  if (triggerRefRepair.mismatches.length) {
+  const inTheSteps = JSON.stringify(sent);
+  if (triggerRefRepair.mismatches.some((m) => m.id != null && inTheSteps.includes(m.placeholderId))) {
     // RE-READ FIRST. The trigger POSTs advance the stored document's version, so replaying the
     // original auto-save body is stale: the endpoint answers 422 "Looks like your previous changes
     // were not committed" (measured live 2026-08-29 on GROM AU). Swap the ids into the CURRENT
@@ -867,6 +815,9 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     else report.stickyNotes.failed.push({ ref: np.ref, status: r.status, error: JSON.stringify(r.json ?? '').slice(0, 160) });
   }
 
+  // Read before the workflow, so that the read below is the last one and stands for the state that is left behind.
+  const actionSchema = await fetchActionSchema(call, loc, ir);
+
   // 5. round-trip verify
   const back = await callAt('workflow_verify_get', 'GET', `/workflow/${loc}/${WID}?includeScheduledPauseInfo=true`);
   if (!back) return report;
@@ -935,8 +886,10 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
   //     On a FRESH build every step and trigger is this run's own work, so an intent ERROR is a
   //     build failure, not an advisory. Saying "ok" here is exactly how eight client workflows
   //     shipped with a live status row and a dead stage move.
+  await lists.readFor((rows) => lintOpportunityWrites(got, { pipelines: rows.pipelines }));
+  countLists();
   const intentFindings = [
-    ...lintOpportunityWrites(got, { pipelines: entities.pipelines }),
+    ...lintOpportunityWrites(got, { pipelines: lists.rows().pipelines }),
     ...lintTriggerRows(persistedTriggers, catalog),
   ];
   const intentErrors = intentFindings.filter((f) => f.severity === 'error');
@@ -962,7 +915,6 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
   //     type means "not described here", never "clean". (The catalog now INGESTS this same
   //     rulebook — see gen-catalog.mjs — so the 307 it describes all have entries; the
   //     boundary is unchanged, because ingesting it cannot make it cover what it omits.)
-  const actionSchema = await fetchActionSchema(call, loc, ir);
   if (actionSchema) {
     const triggerTypes = (ir.triggers ?? []).map((t) => t.type).filter(Boolean);
     // An empty trigger list SKIPS this layer's requiredTriggers half ({} rather than {triggerTypes:[]}).
@@ -985,21 +937,24 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
   //     agent-type flow on save (measured: an unbound conv_ai flow built here read back PUBLISHED straight after the build; our create
   //     and autosave bodies say draft). So the status is read on a SEPARATE GET; if it is not draft it is unpublished through
   //     change-status and read again. A flow that is still not a draft is a build failure, named, never a success.
+  //     The round-trip read above came after every write, so its "draft" is such a read (bl-1572). An agent-type flow is read once
+  //     more all the same, later: it is the one that GHL publishes by itself.
   if (opts.publish !== true) {
     const readStatus = async (phase) => {
       const r = await callAt(phase, 'GET', `/workflow/${loc}/${WID}?includeScheduledPauseInfo=true`);
       return r ? { ok: r.ok === true, status: r.json?.status ?? null, http: r.status ?? null } : null;
     };
-    let back = await readStatus('draft_check_get');
-    if (back && back.ok && back.status !== 'draft') {
-      report.draftCorrection = { observed: back.status, action: 'change-status to draft' };
+    const publishesItself = ir.workflowType === 'agent' || (ir.triggers ?? []).some((t) => /^conv_ai/.test(t?.type ?? ''));
+    let now = back.ok === true && report.statusReadBack === 'draft' && !publishesItself ? { ok: true, status: 'draft', http: back.status ?? null } : await readStatus('draft_check_get');
+    if (now && now.ok && now.status !== 'draft') {
+      report.draftCorrection = { observed: now.status, action: 'change-status to draft' };
       await callAt('draft_correction', 'PUT', `/workflow/${loc}/change-status`, { status: 'draft', updatedBy: uid, workflowIds: [WID] });
-      back = await readStatus('draft_recheck_get');
+      now = await readStatus('draft_recheck_get');
     }
-    if (!back) return report; // a transport failure is already named in report.aborted
-    if (!back.ok || back.status !== 'draft') {
+    if (!now) return report; // a transport failure is already named in report.aborted
+    if (!now.ok || now.status !== 'draft') {
       report.failurePhase = 'draft_check';
-      report.aborted = `Built workflow ${WID} reads ${back.ok ? `"${back.status}"` : `HTTP ${back.http}`} after build_workflow, not draft, and the unpublish did not hold. This tool did not publish it; unpublish it by hand before anything else.`;
+      report.aborted = `Built workflow ${WID} reads ${now.ok ? `"${now.status}"` : `HTTP ${now.http}`} after build_workflow, not draft, and the unpublish did not hold. This tool did not publish it; unpublish it by hand before anything else.`;
       return report;
     }
     report.draftChecked = { wid: WID, status: 'draft', separateGet: true };

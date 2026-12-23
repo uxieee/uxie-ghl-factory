@@ -58,7 +58,9 @@ test('build: Find company authored alone draws no ATTRIBUTE_KEY on its own conta
   const { gw, calls } = buildGateway(withFind());
   const report = await orchestrate(findIr(), gw);
   assert.deepEqual(keyWarnings(report.warnings), []);
-  assert.ok(calls.some(({ path }) => path.includes('/marketplace/core/search/module')), 'the labelled step made the gate read the list');
+  const at = (what) => calls.findIndex(({ method, path }) => what(method, path));
+  const read = at((_, path) => path.includes('/workflows-marketplace/location/'));
+  assert.ok(read !== -1 && read < at((method) => method === 'POST'), 'the labelled step made the gate read the list, before anything is sent');
 });
 
 test('CONTROL build: when the list does not confirm Find company, the key check still runs and warns', async () => {
@@ -71,6 +73,7 @@ test('CONTROL build: a native build still reads no marketplace install list', as
   const { gw, calls } = buildGateway(withFind());
   await orchestrate({ name: 'W', triggers: [], graph: [{ ref: 's', kind: 'action', type: 'add_contact_tag', name: 'Tag', attributes: { tags: ['x'] } }] }, gw);
   assert.equal(calls.some(({ path }) => path.includes('/marketplace/core/search/module')), false);
+  assert.ok(calls.findIndex(({ path }) => path.includes('/workflows-marketplace/location/')) > calls.findIndex(({ method, path }) => method === 'POST' && path === '/workflow/LOC'), 'the check of the stored steps reads the list, the gate does not');
 });
 
 // ── edit_workflow: add Find company to a native-only company workflow ──

@@ -27,7 +27,7 @@ test('fetchEntities returns every registry key, and a failing leg degrades to []
   for (const e of ENTITY_REGISTRY) assert.ok(Array.isArray(out[e.key]), `${e.key} must be an array`);
   assert.deepEqual(out.users, [], 'a 404 is [] for that key, never a thrown sweep');
   assert.ok(Array.isArray(out.agents), 'agents is a MERGE of two endpoints and stays hand-written');
-  assert.equal(calls.length, ENTITY_REGISTRY.length + 2, 'one call per row, plus the two agent endpoints');
+  assert.equal(calls.length, new Set(ENTITY_REGISTRY.map((e) => e.path('LOC'))).size + 2, 'one call per path (events and their tickets share one), plus the two agent endpoints');
 });
 
 test('projections survive whichever envelope the endpoint uses', async () => {

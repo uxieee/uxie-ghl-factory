@@ -413,7 +413,8 @@ test('list_account_entities reuses the canonical best-effort entity sweep', asyn
   // opportunity lost reasons and call dispositions as rows. 21 registry rows + 2 agent endpoints.
   // 23 -> 25 (2026-09-19): + events and eventTickets (one options endpoint, two rows).
   // 25 -> 26 (2026-11-30): + businesses (W9 P2 plat-gaps).
-  assert.equal(gw.calls.length, 26);
+  // 26 -> 25 (bl-1572): the two events rows are one request.
+  assert.equal(gw.calls.length, 25);
 });
 
 test('list_account_entities treats malformed successful payloads as empty best-effort arrays', async () => {
