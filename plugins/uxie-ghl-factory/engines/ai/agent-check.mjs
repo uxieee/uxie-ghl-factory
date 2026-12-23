@@ -1,0 +1,114 @@
+// Which faults of an AI agent does its stored data show? Pure: what was read goes in, sentences come out. mcp-internal/core/agent-check.mjs reads.
+//
+//   certain  the stored data proves the sentence.   likely  "look at this": a person has to judge.
+//
+// Two of these rules also refuse a write (placeholderFaults, calendarFault): a tool and the check ask the same function, so they never disagree.
+// What could not be read is named in notChecked, with what follows from it. The check never says that an agent is fine.
+
+const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v), list = (v) => (Array.isArray(v) ? v : []), text = (v) => (typeof v === 'string' ? v : ''), ids = (v) => list(v).filter((x) => typeof x === 'string' && x);
+
+// ---- the two rules that also refuse a write ----
+
+/** The text that a bot sends when it hands over or stops goes out as it is stored: seen on every handover, with a custom value. */
+export function placeholderFaults(action) {
+  const { type, details } = isMap(action) ? action : {}, kind = { humanHandOver: 'handover', stopBot: 'stop' }[type], found = [...new Set(text(details?.finalMessage).match(/\{\{[^{}]*\}\}/g) ?? [])]; if (!kind || !found.length) return [];
+  const seen = kind === 'handover' && found.some((p) => /^\{\{\s*custom_values\./.test(p));
+  return [{ code: 'PLACEHOLDER_GOES_OUT', sure: seen ? 'certain' : 'likely', place: 'details.finalMessage', repair: 'Write the words themselves into finalMessage (conversation-ai__update-action).',
+    says: `The ${kind} message holds ${found.join(' ')}. HighLevel ${seen ? 'does not fill it in: the person reads the braces' : 'sent such a message with the braces when a custom value stood in a handover; nobody has seen it fill in this one'}.` }];
+}
+/** The calendars of a booking action: {place, id}. Chat and voice agents store them in the same fields. A "service" action holds services. */
+export function calendarsOf(details) {
+  if (!isMap(details) || details.calendarActionType === 'service') return [];
+  const many = details.calendarActionType === 'multiple' || (!details.calendarId && Array.isArray(details.calendarIds));
+  return [...(many ? list(details.calendarIds).map((c, i) => ({ place: `calendarIds[${i}]`, id: isMap(c) ? c.id : c })) : [{ place: 'calendarId', id: details.calendarId }]),
+    ...(details.fallbackCalendar === true ? [{ place: 'fallbackCalendarId', id: details.fallbackCalendarId }] : [])].filter(({ id }) => typeof id === 'string' && id);
+}
+/** state: 'missing', 'off', 'on', or null when nobody could read it. */
+export const calendarFault = (state, id) => (!['missing', 'off'].includes(state) ? null : { code: 'CALENDAR_IS_OFF', sure: 'certain', repair: 'Switch the calendar on, or choose one that is on.',
+  says: `The calendar ${id} ${state === 'missing' ? 'does not exist in this account' : 'is a draft or switched off. HighLevel\'s own screen does not take such a calendar for a booking'}.` });
+
+// ---- what an agent needs from the account ----
+
+const PRODUCT = { conversation_ai: 'chat', voice_ai: 'voice', agent_studio: 'managed' };
+/** One form for every agent: its kind, the settings as a map, the actions and rows that are records. actionsRead: false when nobody could read the actions. */
+const tidy = (given) => ({ ...given, kind: PRODUCT[given?.surface] ?? null, detail: isMap(given?.detail) ? given.detail : null, rows: list(given?.rows).filter(isMap), actionsRead: Array.isArray(given?.actions), configs: list(given?.outbound?.configs).filter(isMap),
+  actions: list(given?.actions).filter((a) => isMap(a) && isMap(a.details) && a.details.enabled !== false) });
+const booking = (agent) => agent.kind === 'voice' ? [{ name: agent.detail?.appointmentBookingAction?.name, details: agent.detail?.appointmentBookingAction }].filter((a) => isMap(a.details)) : agent.actions.filter((a) => a.type === 'appointmentBooking');
+/** The workflows that the agent starts: {place, id}. */
+function workflowsOf(agent) {
+  if (agent.kind === 'voice') return [...list(agent.detail?.workflowActions).map((a) => ({ place: `action "${a?.name ?? ''}"`, id: a?.workflowId })), ...ids(agent.detail?.callEndWorkflowIds).map((id) => ({ place: 'callEndWorkflowIds', id }))].filter(({ id }) => typeof id === 'string' && id);
+  if (agent.kind !== 'chat') return [];
+  const at = (a, field) => `action "${a.name ?? a.type}", ${field}`, out = [];
+  for (const a of agent.actions) {
+    if (a.type === 'triggerWorkflow' || (a.type === 'appointmentBooking' && a.details.triggerWorkflow === true)) out.push(...ids(a.details.workflowIds).map((id) => ({ place: at(a, 'workflowIds'), id })));
+    if (a.type === 'advancedFollowup') out.push(...list(a.details.followupSequence).filter((s) => s?.triggerWorkflow === true && typeof s.workflowId === 'string' && s.workflowId).map((s) => ({ place: at(a, 'followupSequence'), id: s.workflowId })));
+  }
+  return [...out, ...(agent.detail?.summary?.enabled === true ? ids(agent.detail.summary.workflowIds).map((id) => ({ place: 'summary.workflowIds', id })) : [])];
+}
+const rowsOn = (agent) => agent.rows.filter((r) => r.enabled === true && r.deleted !== true), channelOf = (r) => `channel ${r.channel ?? r.providerId}`;
+const widgetsOf = (agent) => rowsOn(agent).filter((r) => ['Live_Chat', 'WebChat'].includes(r.channel) && r.allIdentifiers === false).map((r) => ({ place: channelOf(r), ids: ids(r.specificIdentifiers) }));
+const tagsOf = (agent) => rowsOn(agent).flatMap((r) => [...ids(r.includeTags), ...ids(r.excludeTags)]), modelsOf = (agent) => (agent.kind === 'chat' ? [['llm.primary', agent.detail?.llm?.primary], ['llm.secondary', agent.detail?.llm?.secondary]].filter(([, id]) => typeof id === 'string' && id) : []);
+/** The ids to look up before checkAgent: only what this agent uses. */
+export const needsOf = (given) => { const agent = tidy(given); return { calendar: booking(agent).flatMap((a) => calendarsOf(a.details).map((c) => c.id)), workflow: workflowsOf(agent).map((w) => w.id), widget: widgetsOf(agent).flatMap((w) => w.ids), tag: tagsOf(agent), model: modelsOf(agent).map(([, id]) => id) }; };
+
+// ---- the prompt ----
+
+const PROMPTS = ['fullPrompt', 'goal', 'personality', 'instructions', 'agentPrompt'];
+/** The bot answers from fullPrompt once it is stored; the three fields are then frozen. */
+const promptsOf = (detail) => (text(detail?.fullPrompt).trim() ? ['fullPrompt'] : PROMPTS).filter((k) => text(detail?.[k]).trim()).map((k) => ({ place: k, text: detail[k] }));
+const SILENCE = /\b(?:(?:stay|remain|keep|be) (?:completely |totally )?silent|(?:do not|don['’]t|never) (?:reply|respond|answer)(?: (?:at all|to (?:this|it|them|these|those|that|him|her)\b)|\s*(?:[.!;\n]|$))|send (?:nothing|no (?:reply|message|response))\b|say nothing\b|no reply (?:at all|needed|is needed)\b)/i;
+const BOOKS = /(?<!\b(?:not|never|cannot|can['’]t|don['’]t|won['’]t|unable to)\b[^.\n]{0,30})\b(?:book|schedul)(?:e|ing)?\b[^.,:;?!\n]{0,25}\b(?:appointments?|meetings?|consultations?|visits?|demos?|(?:discovery |strategy |phone |sales )?calls?)\b/i;
+const LINK = /https?:\/\/|\{\{[^{}]*(?:link|url|calendar)[^{}]*\}\}/i, EMPTY = /\{\{\s*(?:contact\.(?:tags|owner[\w.]*|assigned_?to[\w.]*)|user\.[\w.]+)\s*\}\}/gi;
+const near = (s, m) => s.slice(Math.max(0, m.index - 20), m.index + m[0].length + 20).replace(/\s+/g, ' ').trim();
+const wordsOf = (s) => new Set(text(s).toLowerCase().match(/[a-z\u00c0-\u024f]{4,}/g) ?? []);
+const alike = (a, b) => { const [x, y] = [wordsOf(a), wordsOf(b)], small = Math.min(x.size, y.size); return small >= 3 && [...x].filter((w) => y.has(w)).length / small >= 0.6; };
+
+// ---- the check ----
+
+/** Every kind of fault that the check knows: code → the surfaces. */
+export const KINDS = { PLACEHOLDER_GOES_OUT: ['chat'], CALENDAR_IS_OFF: ['chat', 'voice'], WORKFLOW_DOES_NOT_RUN: ['chat', 'voice'], TAG_NOBODY_HAS: ['chat'], WIDGET_IS_GONE: ['chat'], MODEL_NOT_OFFERED: ['chat'], ALL_SKILLS: ['managed'],
+  ANSWERS_ON_NO_CHANNEL: ['chat'], PLACEHOLDER_STAYS_EMPTY: ['chat'], REPORT_TO_EVERYBODY: ['voice'], TOLD_TO_BE_SILENT: ['chat'], HANDOVER_OR_WORKFLOW: ['chat'], TAGS_JOINED_WITH_AND: ['chat'], HOURS_WITHOUT_CHANNEL: ['chat'], BOOKS_WITHOUT_ACTION: ['chat', 'voice'] };
+/**
+ * agent: { surface, id, name, detail, actions, rows, outbound }: actions are [{name, type, details}]; null = not read.
+ * facts: calendar(id) → 'on' | 'off' | 'missing' | null, workflow(id) → 'published' | 'draft' | 'missing' | null, widget(id) → 'there' | 'gone' | null,
+ *        tag(name) → 'there' | 'capitals' | 'missing' | null, model(id) → 'offered' | { retires, instead } | 'gone' | null.  null: nobody could read it.
+ */
+export function checkAgent(given, facts) {
+  const agent = tidy(given), { detail } = agent, found = [], add = (f) => found.push({ agentId: agent.id, agent: agent.name ?? null, code: f.code, sure: f.sure, place: f.place, says: f.says, repair: f.repair });
+  if (!detail) return [];
+  for (const a of agent.actions) for (const f of placeholderFaults(a)) add({ ...f, place: `action "${a.name ?? a.type}", ${f.place}` });
+  for (const a of booking(agent)) for (const { place, id } of calendarsOf(a.details)) { const f = calendarFault(facts.calendar(id), id); if (f) add({ ...f, place: `action "${a.name ?? 'booking'}", ${place}` }); }
+  for (const { place, id } of workflowsOf(agent)) { const state = facts.workflow(id); if (['draft', 'missing'].includes(state)) add({ code: 'WORKFLOW_DOES_NOT_RUN', sure: 'certain', place, says: `The workflow ${id} ${state === 'draft' ? 'is a draft, and a draft does not run' : 'does not exist in this account'}.`, repair: state === 'draft' ? 'publish_workflow, after a look at what it does.' : 'Choose a workflow of this account.' }); }
+  for (const row of rowsOn(agent)) {
+    const wanted = ids(row.includeTags), kept = ids(row.excludeTags), or = /^or$/i.test(row.includeTagsOperator), gone = wanted.filter((t) => facts.tag(t) === 'missing'), own = new Set(agent.actions.flatMap((a) => ids(a.details.tags)));
+    if (wanted.length && (or ? gone.length === wanted.length : gone.length)) add({ code: 'TAG_NOBODY_HAS', sure: 'certain', place: `${channelOf(row)}, includeTags`, says: `Nobody has the tag ${gone.map((t) => JSON.stringify(t)).join(', ')} today, and this channel answers only people with ${wanted.length === 1 ? 'it' : or ? 'one of its tags' : 'all of its tags'}: the bot answers nobody here.`, repair: 'Correct the tag (set_agent_deployment includeTags).' });
+    for (const t of kept.filter((x) => facts.tag(x) === 'missing' && !own.has(x))) add({ code: 'TAG_NOBODY_HAS', sure: 'likely', place: `${channelOf(row)}, excludeTags`, says: `Nobody has the tag ${JSON.stringify(t)} today, so it leaves nobody out. That is right only when something adds this tag later.`, repair: 'Correct the tag (set_agent_deployment excludeTags), or leave it when a workflow adds it.' });
+    for (const [key, t] of [...wanted.map((t) => ['includeTags', t]), ...kept.map((t) => ['excludeTags', t])].filter(([, x]) => facts.tag(x) === 'capitals')) add({ code: 'TAG_NOBODY_HAS', sure: 'likely', place: `${channelOf(row)}, ${key}`, says: `The tag ${JSON.stringify(t)} is written with a capital letter, and HighLevel stores tags in small letters. Nobody has seen if it matches.`, repair: `Write ${JSON.stringify(t.toLowerCase())}.` });
+    if (kept.length > 1 && /^and$/i.test(row.excludeTagsOperator)) add({ code: 'TAGS_JOINED_WITH_AND', sure: 'likely', place: `${channelOf(row)}, excludeTagsOperator`, says: `The ${kept.length} excluded tags are joined with AND: only a person who has all of them is left out.`, repair: 'set_agent_deployment excludeTagsOperator "OR", if one tag shall be enough.' });
+  }
+  for (const { place, ids: on } of widgetsOf(agent)) { const gone = on.filter((id) => facts.widget(id) === 'gone'); if (gone.length) add({ code: 'WIDGET_IS_GONE', sure: gone.length === on.length ? 'certain' : 'likely', place: `${place}, specificIdentifiers`, says: gone.length === on.length ? 'This channel is fixed to a widget that is deleted: the bot answers in no widget.' : `${gone.length} of the ${on.length} widgets of this channel are deleted.`, repair: 'Choose a widget that exists, or all of them (set_agent_deployment).' }); }
+  for (const [place, id] of modelsOf(agent)) { const m = facts.model(id); if (m === 'gone') add({ code: 'MODEL_NOT_OFFERED', sure: 'certain', place, says: `HighLevel does not offer the model ${id} any more. It can put another one in its place on the next save.`, repair: 'Choose a model on purpose (get_ai_agent_options, then update_convai_agent llm).' });
+    else if (isMap(m)) add({ code: 'MODEL_NOT_OFFERED', sure: 'likely', place, says: `HighLevel retires the model ${id}${m.retires ? ` on ${m.retires.slice(0, 10)}` : ''}${m.instead ? ` and names ${m.instead} instead` : ''}.`, repair: 'Choose a model on purpose (update_convai_agent llm).' }); }
+  if (agent.kind === 'managed') { if (list(detail.config?.plugins).some((p) => p?.slug === 'default' && p.allSkills === true)) add({ code: 'ALL_SKILLS', sure: 'certain', place: 'config.plugins', says: 'It may use every built-in skill of HighLevel. Some of them change contacts and send messages.', repair: 'Name the skills that it needs: plugins [{slug:"default", allSkills:false, skills:[…]}].' }); return found; }
+  if (agent.kind === 'voice' && ['admins', 'allUsers'].some((k) => detail.sendPostCallNotificationTo?.[k] === true)) add({ code: 'REPORT_TO_EVERYBODY', sure: 'likely', place: 'sendPostCallNotificationTo', says: `After each call HighLevel sends a report to all ${detail.sendPostCallNotificationTo.allUsers === true ? 'users of the account' : 'admins of the account (its own first setting)'}.`, repair: 'If nobody wants it: update_voiceai_agent sendPostCallNotificationTo, with the people by name.' });
+  const prompts = promptsOf(detail), chat = agent.kind === 'chat';
+  if (chat && agent.rows.length && !rowsOn(agent).length && ['auto-pilot', 'suggestive'].includes(detail.mode) && !agent.configs.some((c) => c.enabled === true)) add({ code: 'ANSWERS_ON_NO_CHANNEL', sure: 'likely', place: 'mode', says: 'The bot is on, and every channel of it is off: it answers nobody who writes first. That is right only for a bot that another bot or a workflow hands people to.', repair: 'set_agent_deployment for the channel, or mode off.' });
+  if (chat && detail.workingHours?.enabled === true && Array.isArray(detail.workingHours.channels) && !detail.workingHours.channels.length) add({ code: 'HOURS_WITHOUT_CHANNEL', sure: 'likely', place: 'workingHours.channels', says: 'Working hours are on, and no channel is ticked for them.', repair: 'Tick the channels in HighLevel (Deploy, Schedule, Working hours), then read the agent again.' });
+  if (chat) for (const p of prompts) {
+    const empty = [...new Set(p.text.match(EMPTY) ?? [])]; if (empty.length) add({ code: 'PLACEHOLDER_STAYS_EMPTY', sure: 'likely', place: p.place, says: `The prompt holds ${empty.join(' ')}. When it was tried, tags, owner and user came out empty in the prompt.`, repair: 'Decide by tag with the include and exclude tags of the channel, and give the bot no owner name.' });
+    const quiet = SILENCE.exec(p.text); if (quiet) add({ code: 'TOLD_TO_BE_SILENT', sure: 'likely', place: p.place, says: `The prompt says "…${near(p.text, quiet)}…". A bot cannot stay silent: people got "[No reply provided.]" or HighLevel's own sentence.`, repair: 'Give the bot one short real answer for this case, or switch it off for this person before it answers.' });
+  }
+  const flows = agent.actions.filter((a) => a.type === 'triggerWorkflow'), pair = agent.actions.filter((a) => a.type === 'humanHandOver').map((h) => [h, flows.find((w) => alike(h.details.triggerCondition, w.details.triggerCondition))]).find(([, w]) => w);
+  if (pair) add({ code: 'HANDOVER_OR_WORKFLOW', sure: 'likely', place: `actions "${pair[0].name}" and "${pair[1].name}"`, says: 'A handover and a workflow wait for nearly the same moment. The bot does one action in a turn: the handover ran, the workflow did not.', repair: 'Start the workflow from the tag that the handover adds.' });
+  const books = agent.actionsRead && !booking(agent).length && !(chat && detail.botType && detail.botType !== 'PROMPT_BASED_BOT') && prompts.map((p) => [p, BOOKS.exec(p.text)]).find(([p, m]) => m && !LINK.test(p.text));
+  if (books) add({ code: 'BOOKS_WITHOUT_ACTION', sure: 'likely', place: books[0].place, says: `The prompt says "…${near(books[0].text, books[1])}…", and the agent has no booking action and no link: it cannot book.`, repair: 'Add a booking action with a calendar that is on, or a link in the prompt.' });
+  return found;
+}
+
+/** The first sentence of the answer. */
+export function verdict({ findings, notChecked, agents, kinds = Object.keys(KINDS).length }) {
+  const n = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`, certain = findings.filter((f) => f.sure === 'certain').length;
+  const missed = notChecked.length ? `NOT CHECKED: ${notChecked.map((x) => x.what).join('; ')}. ` : '';
+  if (!agents) return `${missed}No agent was looked at.`;
+  return missed + (findings.length ? `${n(findings.length, 'finding')} in ${n(agents, 'agent')}: ${certain} certain, ${findings.length - certain} to look at.` : `No fault of the ${kinds} kinds that this check knows, in ${n(agents, 'agent')}.`) + ' This does not prove that an agent answers. Nobody read the texts of the knowledge bases.';
+}

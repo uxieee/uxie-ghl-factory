@@ -70,7 +70,8 @@ import { CODES } from './errors.mjs';
 // AI_OUTBOUND_UNREADABLE). No key was removed or renamed, and `complete` keeps its meaning — any
 // warning on a component makes it incomplete — so a 1.0.0 reader keeps working; a reader that
 // branches on the closed warning vocabulary must learn the two new codes.
-export const AUDIT_CONFIGURATION_CONTRACT_VERSION = '1.2.0';
+// 1.3.0: ADDITIVE. The tool adds `checks` and, on a chat agent, `actionRecords` (core/agent-check.mjs); `agentId` reads one agent.
+export const AUDIT_CONFIGURATION_CONTRACT_VERSION = '1.3.0';
 
 // Budgets are inputs; page sizes are NOT. Both page sizes below are the maximum the
 // descriptor's own numericQueryBounds allow, and both are pinned rather than exposed:
@@ -380,9 +381,12 @@ export function validateAiBundleInput(input = {}) {
   if (source.companyId !== undefined && !isNonEmptyString(source.companyId)) {
     throw invalidInput('companyId must be a non-empty string when supplied');
   }
+  if (source.agentId !== undefined && !(isNonEmptyString(source.agentId) && /^[\w-]+$/.test(source.agentId))) throw invalidInput('agentId must be the bare id of one agent when supplied');
   return {
     locationId: source.locationId,
     companyId: source.companyId ?? null,
+    // One agent: the three lists are read as always, because only they say what an id is; then the settings of this one only.
+    agentId: source.agentId ?? null,
     maxPages: boundedInteger(source.maxPages, { min: 1, max: MAX_PAGE_BUDGET, fallback: AI_BUNDLE_DEFAULTS.maxPages, name: 'maxPages' }),
   };
 }
@@ -1304,12 +1308,14 @@ export async function getAiConfigurationBundle({ auditGateway, input } = {}) {
     // null) rather than an empty list.
     if (!reconciled && items.length === 0) return;
 
-    component.items = items;
+    // With agentId the list still says what the account has (applicable, totals); only this agent goes on.
+    const kept = config.agentId === null ? items : items.filter((item) => item.id === config.agentId);
+    component.items = kept;
     // 'unknown' where the enumeration did not reconcile, even though rows WERE read: the rows
     // are real evidence and are retained, but "some agents, provably not all" cannot answer
     // whether the product is provisioned. Plan line 552: UNKNOWN applicability forces Partial.
     component.applicable = reconciled ? items.length > 0 : 'unknown';
-    component.detailDenominator = items.filter((item) => item.tombstone !== true).length;
+    component.detailDenominator = kept.filter((item) => item.tombstone !== true).length;
     await detail(name, surface, component);
     // The third per-item phase, on the surfaces that declare one: the Agent-Deployment
     // routing rows, read AFTER detail and before the completeness verdict so a routing

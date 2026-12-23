@@ -1,0 +1,121 @@
+// The check of an AI agent through its tool, and the two refusals that ask the same rules. The rules themselves: engines/ai/agent-check.test.mjs.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { TOOLS } from './helpers/tools.mjs';
+import { makeAuditCircuit } from '../core/audit-gateway.mjs';
+import { KINDS } from '../../engines/ai/agent-check.mjs';
+
+const LOC = 'Loc00000000000000001', CO = 'Company0000000000001', CAL = 'Calendar000000000001', OFF = 'Calendar000000000002', FLOW = 'flow-draft', tool = (name) => TOOLS.find((t) => t.name === name);
+const yes = (json) => ({ ok: true, status: 200, json }), no = (status, json = {}) => ({ ok: false, status, json });
+/** An account with one chat bot that has a fault of each kind that needs a read, one voice agent and one Managed Agent. */
+const account = () => ({
+  '/ai-employees/employees/search': yes({ employees: [{ id: 'bot1', name: 'Bot' }], totalCount: 1 }),
+  '/ai-employees/employees/bot1': yes({ id: 'bot1', name: 'Bot', locationId: LOC, mode: 'auto-pilot', botType: 'PROMPT_BASED_BOT', goal: 'Answer.', llm: { primary: 'old' }, actions: [{ id: 'act1', type: 'appointmentBooking' }, { id: 'act2', type: 'humanHandOver' }, { id: 'act3', type: 'triggerWorkflow' }] }),
+  '/ai-employees/actions/search': yes({ success: true, data: [{ type: 'appointmentBooking', count: 1, actions: [{ id: 'act1', name: 'Book', calendarActionType: 'single', calendarId: OFF }] }, { type: 'humanHandOver', count: 1, actions: [{ id: 'act2', name: 'Human', finalMessage: 'Now {{custom_values.lead}}', triggerCondition: 'asks' }] }, { type: 'triggerWorkflow', count: 1, actions: [{ id: 'act3', name: 'Flow', workflowIds: [FLOW], triggerCondition: 'sends a picture' }] }] }),
+  '/agent-deployment/routing-config/configs': yes([{ id: 'row1', agentId: 'bot1', locationId: LOC, channel: 'Live_Chat', providerId: 'Live_Chat', enabled: true, allIdentifiers: false, specificIdentifiers: ['pen1'], includeTags: ['typo'], includeTagsOperator: 'AND' }]),
+  '/agent-deployment/outbound-configs': yes({ configs: [] }), '/agent-deployment/outbound-triggers': yes({ triggers: [] }), '/ai-employees/employees/models': yes({ models: [{ value: 'new', default: true }] }),
+  [`/chat-widget/data/${LOC}/pen1`]: no(404, { message: 'Chat widget not found' }), '/calendars/': yes({ calendars: [{ id: CAL, isActive: true }, { id: OFF, isActive: false }] }), [`/workflow/${LOC}/${FLOW}`]: yes({ _id: FLOW, status: 'draft' }), [`/locations/${LOC}/tags`]: yes({ tags: [{ id: 't', name: 'lead' }] }), [`/locations/${LOC}/tags/search`]: yes({ tags: [] }),
+  '/voice-ai/agents/simple': yes({ agents: [{ _id: 'voice1', agentName: 'Phone' }], total: 1 }), '/voice-ai/agents/voice1': yes({ _id: 'voice1', agentName: 'Phone', agentStatus: 'ACTIVE', isDeleted: false, locationId: LOC, agentPrompt: 'Answer.', appointmentBookingAction: { name: 'Slot', calendarActionType: 'single', calendarId: OFF }, sendPostCallNotificationTo: { admins: false } }),
+  '/agent-studio/agents/agents-with-folders': yes({ items: [{ id: 'man1', name: 'Desk' }], total: 1 }), '/agent-studio/super-agent/agents/man1': yes({ id: 'man1', locationId: LOC, status: 'draft', config: { name: 'Desk', plugins: [{ slug: 'default', allSkills: true, skills: [] }] } }),
+});
+async function run(args = {}, change = {}) {
+  const answers = { ...account(), ...change }, calls = [], call = async (method, path) => { const route = path.split('?')[0]; calls.push(`${method} ${path}`); const a = Object.hasOwn(answers, route) ? answers[route] : no(404, { message: 'Cannot GET' }); if (a instanceof Error) throw a; return { retryAfterMs: null, capturedAt: '2026-12-23T00:00:00.000Z', ...structuredClone(typeof a === 'function' ? a(path) : a) }; };
+  const deps = { state: { tokenFile: '/x' }, makeGw: (o) => ({ rail: o.rail ?? 'jwt', call, callWithMeta: call }), auditLimiter: { schedule: (task) => task() }, auditCircuit: makeAuditCircuit() };
+  return { r: await tool('get_ai_configuration_bundle').handler({ locationId: LOC, companyId: CO, maxPages: 100, view: 'checks', ...args }, deps), calls };
+}
+const kinds = (r) => r.data.checks.findings.map((f) => `${f.agent} ${f.sure} ${f.code}`).sort();
+const ALL = ['Bot certain CALENDAR_IS_OFF', 'Bot certain MODEL_NOT_OFFERED', 'Bot certain PLACEHOLDER_GOES_OUT', 'Bot certain TAG_NOBODY_HAS', 'Bot certain WIDGET_IS_GONE', 'Bot certain WORKFLOW_DOES_NOT_RUN', 'Desk certain ALL_SKILLS', 'Phone certain CALENDAR_IS_OFF'];
+
+test('view "checks": every fault with its place, one line for each agent, and nothing of the long settings', async () => {
+  const { r, calls } = await run(); assert.equal(r.ok, true, JSON.stringify(r)); assert.deepEqual(kinds(r), ALL); assert.deepEqual(r.data.checks.notChecked, []); assert.match(r.data.checks.says, /^8 findings in 3 agents: 8 certain, 0 to look at\./);
+  assert.deepEqual(r.data.agents, [{ id: 'bot1', name: 'Bot', surface: 'conversation_ai', mode: 'auto-pilot', on: ['Live_Chat'], actions: ['Book', 'Human', 'Flow'] }, { id: 'voice1', name: 'Phone', surface: 'voice_ai', mode: 'ACTIVE' }, { id: 'man1', name: 'Desk', surface: 'agent_studio', mode: 'draft' }]);
+  assert.deepEqual(Object.keys(r.data).sort(), ['agents', 'boundLocationId', 'capturedAt', 'checks', 'complete', 'contractVersion']); assert.deepEqual(r.data.checks.checked, Object.keys(KINDS)); assert.ok(calls.every((c) => c.startsWith('GET '))); assert.equal(calls.filter((c) => c.includes('/calendars/')).length, 1, 'the calendars once for two agents'); assert.ok(calls.some((c) => c.includes('/calendars/?') && c.includes('showDrafted=true')));
+  assert.match(r.data.checks.findings.find((f) => f.code === 'CALENDAR_IS_OFF').place, /action "Book", calendarId/);
+});
+
+test('the full answer keeps every field, and gets the check and the actions of a chat agent', async () => {
+  const { r } = await run({ view: undefined }); for (const key of ['appliedQueries', 'boundLocationId', 'capabilityVersion', 'capturedAt', 'companyId', 'complete', 'components', 'contractVersion', 'locationBinding', 'rateLimit', 'truncated', 'warnings', 'checks']) assert.ok(key in r.data, key); assert.equal(r.data.contractVersion, '1.3.0'); assert.deepEqual(kinds(r), ALL);
+  const [bot] = r.data.components.conversation_ai.items; for (const key of ['id', 'row', 'tombstone', 'detailRead', 'detail', 'routingRead', 'routing', 'outboundRead', 'outbound', 'outboundArmed']) assert.ok(key in bot, key); assert.deepEqual(bot.actionRecords[0], { id: 'act1', name: 'Book', type: 'appointmentBooking', details: { calendarActionType: 'single', calendarId: OFF } }); assert.equal('actionRecords' in r.data.components.voice_ai.items[0], false);
+});
+
+test('what could not be read is named with what follows from it, and is no finding', async () => {
+  const cases = [['/calendars/', 'CALENDAR_IS_OFF', /the calendars/, 2], [`/workflow/${LOC}/${FLOW}`, 'WORKFLOW_DOES_NOT_RUN', /some workflows/], [`/chat-widget/data/${LOC}/pen1`, 'WIDGET_IS_GONE', /some chat widgets/], [`/locations/${LOC}/tags`, 'TAG_NOBODY_HAS', /the tags/], [`/locations/${LOC}/tags/search`, 'TAG_NOBODY_HAS', /the tags/], ['/ai-employees/employees/models', 'MODEL_NOT_OFFERED', /the models/], ['/ai-employees/actions/search', 'PLACEHOLDER_GOES_OUT', /the actions of chat agent "Bot"/]];
+  for (const [route, code, what] of cases) for (const [how, bad] of [['403', no(403, { message: 'no' })], ['500', no(500)], ['lost', new Error('lost')], ['another form', yes({ something: 'else' })], ['nothing', yes(null)], ['a list', yes([])]]) {
+    const { r } = await run({}, { [route]: bad }); assert.equal(r.ok, true, `${route} ${how} ${JSON.stringify(r).slice(0, 300)}`); assert.ok(!r.data.checks.findings.some((f) => f.agent === 'Bot' && f.code === code), `${route} ${how}: still a finding`);
+    const [note] = r.data.checks.notChecked; assert.match(note?.what ?? '', what, `${route} ${how}`); assert.ok(note.why && note.therefore, how); assert.match(r.data.checks.says, /^NOT CHECKED: /); if (how === '403') assert.match(note.why, /403/);
+  }
+  for (const [route, what] of [['/ai-employees/employees/search', /the chat agents/], ['/voice-ai/agents/simple', /the voice agents/], ['/agent-studio/agents/agents-with-folders', /the Managed Agents/], ['/ai-employees/employees/bot1', /chat agent "Bot"/], ['/voice-ai/agents/voice1', /voice agent "Phone"/], ['/agent-deployment/routing-config/configs', /the channels of chat agent "Bot"/]]) { const { r } = await run({}, { [route]: no(500) }); assert.equal(r.ok, true); assert.ok(r.data.checks.notChecked.some((x) => what.test(x.what)), `${route}: ${JSON.stringify(r.data.checks.notChecked)}`); assert.match(r.data.checks.says, /^NOT CHECKED: /); }
+  const { r } = await run({ companyId: undefined }); assert.match(r.data.checks.notChecked[0].what, /the Managed Agents/); assert.match(r.data.checks.notChecked[0].why, /companyId/);
+});
+
+test('"nobody has the tag" needs the whole list and a search that came to its end', async () => {
+  const names = (list) => yes({ tags: list.map((name) => ({ name })) }), of = async (change) => { const { r } = await run({}, change); return [r.data.checks.findings.find((f) => f.code === 'TAG_NOBODY_HAS')?.sure, r.data.checks.notChecked.some((x) => x.what === 'the tags')]; };
+  assert.deepEqual(await of({}), ['certain', false]); assert.deepEqual(await of({ [`/locations/${LOC}/tags`]: names(['typo']) }), [undefined, false]); assert.deepEqual(await of({ [`/locations/${LOC}/tags/search`]: names(['typo two', 'typo']) }), [undefined, false], 'the search knows it');
+  assert.deepEqual(await of({ [`/locations/${LOC}/tags/search`]: names(Array.from({ length: 50 }, (_, i) => `typo ${i}`)) }), [undefined, true], 'there is a second page');
+});
+
+test('a calendar, a workflow and a widget: missing, there, and an answer about something else', async () => {
+  const of = async (change, code) => { const { r } = await run({}, change); return r.data.checks.findings.filter((f) => f.code === code && f.agent === 'Bot').map((f) => f.says).join(); };
+  assert.match(await of({ '/calendars/': yes({ calendars: [{ id: CAL, isActive: true }] }) }, 'CALENDAR_IS_OFF'), /does not exist in this account/); assert.equal(await of({ '/calendars/': yes({ calendars: [{ id: OFF, isActive: true }] }) }, 'CALENDAR_IS_OFF'), ''); assert.equal(await of({ '/calendars/': yes({ calendars: [{ id: OFF }] }) }, 'CALENDAR_IS_OFF'), '', 'the list does not say it');
+  const flow = `/workflow/${LOC}/${FLOW}`, pen = `/chat-widget/data/${LOC}/pen1`; assert.match(await of({ [flow]: no(404) }, 'WORKFLOW_DOES_NOT_RUN'), /does not exist/); assert.match(await of({ [flow]: yes({ _id: FLOW, status: 'published', deleted: true }) }, 'WORKFLOW_DOES_NOT_RUN'), /does not exist/); assert.equal(await of({ [flow]: yes({ _id: FLOW, status: 'published' }) }, 'WORKFLOW_DOES_NOT_RUN'), ''); assert.equal(await of({ [flow]: yes({ _id: 'other', status: 'draft' }) }, 'WORKFLOW_DOES_NOT_RUN'), '');
+  assert.notEqual(await of({ [pen]: yes({ _id: 'pen1', deleted: true }) }, 'WIDGET_IS_GONE'), ''); assert.equal(await of({ [pen]: yes({ _id: 'pen1', deleted: false }) }, 'WIDGET_IS_GONE'), ''); assert.equal(await of({ [pen]: no(400, { message: 'bad request' }) }, 'WIDGET_IS_GONE'), '');
+});
+
+test('agentId: this agent only, and an id that no list holds', async () => {
+  const { r, calls } = await run({ agentId: 'voice1' }); assert.deepEqual(kinds(r), ['Phone certain CALENDAR_IS_OFF']); assert.deepEqual(r.data.agents.map((a) => a.id), ['voice1']); assert.ok(!calls.some((c) => /bot1|man1/.test(c)), 'no other agent is read'); assert.deepEqual(r.data.checks.notChecked, []);
+  const alone = await run({ agentId: 'bot1', companyId: undefined }); assert.deepEqual(alone.r.data.checks.notChecked, [], 'the other lists do not matter');
+  const none = await run({ agentId: 'nobody' }); assert.equal(none.r.ok, false); assert.match(none.r.detail, /no agent of this account has the id nobody\.$/); assert.match(none.r.remediation, /lists each agent/); const half = await run({ agentId: 'nobody', companyId: undefined }); assert.match(half.r.detail, /NOT READ: the Managed Agents/);
+  for (const bad of ['', '../x', 'a b', 7, ['bot1']]) assert.equal((await run({ agentId: bad })).r.ok, false, JSON.stringify(bad)); assert.equal(tool('get_ai_configuration_bundle').inputSchema.safeParse({ locationId: LOC, view: 'short' }).success, false);
+});
+
+test('odd answers of the account', async () => {
+  const of = async (change, args) => { const { r } = await run(args, change); return [r.data.checks.findings.filter((f) => f.agent === 'Bot').map((f) => `${f.sure} ${f.code}`), r.data.checks.notChecked, r]; }, has = (list, code) => list.find((x) => x.endsWith(code)) ?? null, flow = `/workflow/${LOC}/${FLOW}`;
+  let [f, n] = await of({ '/calendars/': yes({ calendars: [] }) }); assert.equal(has(f, 'CALENDAR_IS_OFF'), null); assert.match(n[0].why, /empty/); [f] = await of({ '/calendars/': yes({ calendars: [{ id: OFF, isActive: true, deleted: true }] }) }); assert.ok(has(f, 'CALENDAR_IS_OFF'));
+  [f, n] = await of({ [flow]: yes({ _id: FLOW, status: 'archived' }) }); assert.equal(has(f, 'WORKFLOW_DOES_NOT_RUN'), null); assert.match(n[0].what, /workflows/); [f] = await of({ [`/locations/${LOC}/tags`]: yes({ tags: [{ name: 'typo' }] }), '/agent-deployment/routing-config/configs': yes([{ id: 'r', agentId: 'bot1', locationId: LOC, channel: 'SMS', enabled: true, allIdentifiers: true, includeTags: ['TYPO'] }]) }); assert.equal(has(f, 'TAG_NOBODY_HAS'), 'likely TAG_NOBODY_HAS', 'only the size of a letter');
+  [f, n] = await of({ '/ai-employees/employees/models': yes({ models: [{ value: 'new' }] }) }); assert.equal(has(f, 'MODEL_NOT_OFFERED'), null, 'a list without a default is not the list'); assert.match(n[0].what, /models/); [f] = await of({ '/ai-employees/employees/models': yes({ models: [{ value: 'new', default: true }, { value: 'old', deprecation: { effectiveAt: '2027-01-31T00:00:00Z', replacement: 'new' } }] }) }); assert.equal(has(f, 'MODEL_NOT_OFFERED'), 'likely MODEL_NOT_OFFERED');
+  [f, n] = await of({ '/ai-employees/actions/search': yes({ data: [{ id: 'act2', type: 'humanHandOver', name: 'Human', details: { finalMessage: '{{custom_values.x}}' } }] }) }); assert.ok(has(f, 'PLACEHOLDER_GOES_OUT'), 'records that are not in groups'); assert.match(n[0].what, /^2 of the actions of chat agent "Bot"/);
+  const bot = account()['/ai-employees/employees/bot1'].json; [, n] = await of({ '/ai-employees/employees/bot1': yes({ ...bot, actions: null }), '/ai-employees/actions/search': no(500) }); assert.match(n[0].what, /^the actions of/);
+  const { r } = await run({}, { '/calendars/': Object.assign(new Error('of another account'), { code: 'LOCATION_FORBIDDEN' }) }); assert.equal(r.ok, false, 'the limit to one account is never "not checked"');
+  const gone = await run({}, { '/voice-ai/agents/simple': yes({ agents: [{ _id: 'voice1', agentName: 'Phone', isDeleted: true, agentStatus: 'INACTIVE' }], total: 1 }) }); assert.deepEqual(gone.r.data.agents.map((a) => a.id), ['bot1', 'man1'], 'a deleted agent is no agent');
+  const flows = Array.from({ length: 70 }, (_, i) => `f${i}`), many = await run({ agentId: 'bot1' }, { '/ai-employees/actions/search': yes({ data: [{ type: 'triggerWorkflow', actions: [{ id: 'act1', name: 'a', workflowIds: flows }, { id: 'act2', name: 'b' }, { id: 'act3', name: 'c' }] }] }), ...Object.fromEntries(flows.map((id) => [`/workflow/${LOC}/${id}`, yes({ _id: id, status: 'published' })])) }); assert.ok(many.calls.filter((c) => c.includes('/workflow/')).length <= 60); assert.deepEqual(many.r.data.checks.notChecked.filter((x) => /workflows/.test(x.what)).map((x) => x.why), ['more than 60 reads for one call'], 'named once');
+});
+
+test('a list of agents that breaks off: a part of them', async () => {
+  const rows = Array.from({ length: 20 }, (_, i) => ({ id: `b${i}`, name: `B${i}` })), page = (path) => (path.includes('startAfter') ? no(500) : yes({ employees: rows, totalCount: 30 })); const { r } = await run({}, { ...Object.fromEntries(rows.map((x) => [`/ai-employees/employees/${x.id}`, yes({ ...x, mode: 'off', goal: 'x', actions: [], locationId: LOC })])), '/ai-employees/employees/search': page, '/agent-deployment/routing-config/configs': yes([]) });
+  assert.match(r.data.checks.notChecked[0].what, /^a part of the chat agents$/); assert.equal(r.data.agents.filter((a) => a.surface === 'conversation_ai').length, 20);
+});
+
+test('many agents: 25 chat agents for one call, the rest is named', async () => {
+  const rows = Array.from({ length: 30 }, (_, i) => ({ id: `b${i}`, name: `B${i}` })), many = Object.fromEntries(rows.map((x) => [`/ai-employees/employees/${x.id}`, yes({ ...x, mode: 'off', goal: 'x', actions: [], locationId: LOC })])), page = (path) => { const after = /startAfter=(\w+)/.exec(path)?.[1], from = after ? rows.findIndex((x) => x.id === after) + 1 : 0; return yes({ employees: rows.slice(from, from + 20), totalCount: 30 }); };
+  const { r, calls } = await run({}, { ...many, '/ai-employees/employees/search': page, '/agent-deployment/routing-config/configs': yes([]) }); assert.equal(r.data.agents.filter((a) => a.surface === 'conversation_ai').length, 30); assert.match(r.data.checks.notChecked[0].what, /"B25" and every chat agent after it/); assert.equal(r.data.checks.notChecked.filter((x) => /chat agent/.test(x.what)).length, 1); assert.ok(!calls.some((c) => c.includes('/actions/search')), 'agents without actions need no read');
+});
+
+// ---- the same rules before a save ----
+const SPEC = (actions) => ({ name: 'Bot', mode: 'off', channels: ['SMS'], goal: 'Answer.', actions }), book = (id, more = {}) => ({ type: 'appointmentBooking', name: 'Book', details: { calendarId: id, ...more } }), hand = (finalMessage) => ({ type: 'humanHandOver', name: 'Human', details: { triggerCondition: 'They ask for a human being', finalMessage } });
+async function save(name, args, change = {}) {
+  const answers = { ...account(), ...change }, calls = []; const deps = { state: { tokenFile: '/x' }, sleep: async () => {}, makeGw: (o) => ({ rail: o.rail ?? 'jwt', loc: LOC, uid: 'U', call: async (method, path) => { calls.push(`${method} ${path.split('?')[0]}`); if (method !== 'GET') return yes({ id: 'new1', _id: 'new1' }); const a = answers[path.split('?')[0]] ?? no(404); if (a instanceof Error) throw a; return structuredClone(a); } }) };
+  return { r: await tool(name).handler({ locationId: LOC, ...args }, deps), calls, wrote: () => calls.filter((c) => !c.startsWith('GET')) };
+}
+test('create_convai_agent and create_voiceai_agent refuse a calendar that is off or missing, and braces in the text of a handover or stop, before anything is written', async () => {
+  for (const confirm of [false, true]) {
+    for (const [actions, what] of [[[book(OFF)], /is a draft or switched off/], [[book('Calendar000000000009')], /does not exist in this account/], [[book(undefined, { calendarId: undefined, calendarActionType: 'multiple', aiDescription: 'x', calendarIds: [{ id: CAL }, { id: OFF }] })], /calendarIds\[1\].*draft/], [[hand('Passed to {{custom_values.lead}}')], /\{\{custom_values\.lead\}\}.*reads the braces/]]) { const { r, wrote } = await save('create_convai_agent', { spec: SPEC(actions), confirm }); assert.equal(r.code, 'VALIDATION_FAILED', JSON.stringify(r)); assert.match(r.detail, what); assert.match(r.remediation, /^Nothing was written\. .*Then send the call again\.$/); assert.deepEqual(wrote(), []); assert.ok(r.data.faults.length); }
+    const voice = await save('create_voiceai_agent', { spec: { agentName: 'Phone', agentPrompt: 'Answer.', actions: [{ actionType: 'APPOINTMENT_BOOKING', name: 'Slot', actionParameters: { calendarId: OFF } }] }, confirm }); assert.equal(voice.r.code, 'VALIDATION_FAILED', JSON.stringify(voice.r)); assert.deepEqual(voice.wrote(), []);
+  }
+  const good = await save('create_convai_agent', { spec: SPEC([book(CAL), hand('A person will answer you.')]) }); assert.equal(good.r.code, 'CONFIRM_REQUIRED', JSON.stringify(good.r)); assert.match(good.r.detail, /the calendars were read, and no write was made/); assert.equal('notChecked' in good.r.data.preview, false); const plain = await save('create_convai_agent', { spec: SPEC([hand('A person will answer you.')]) }); assert.deepEqual(plain.calls, [], 'no booking, no read'); assert.match(plain.r.detail, /no gateway call or write was made/);
+  const blind = await save('create_convai_agent', { spec: SPEC([book(OFF)]) }, { '/calendars/': no(403) }); assert.equal(blind.r.code, 'CONFIRM_REQUIRED'); assert.match(blind.r.data.preview.notChecked[0], /Nobody could read if the calendar .* is on \(HTTP 403\)/);
+});
+
+test('raw_request, the one door to change an action, refuses the same; other routes and reads are not touched', async () => {
+  const raw = (method, path, body, more = {}) => save('raw_request', { method, path, body, host: 'ai', confirm: true, ...more });
+  for (const [method, path, body] of [['POST', '/ai-employees/actions', { employeeId: 'b', locationId: LOC, ...book(OFF) }], ['PUT', '/ai-employees/actions/act1', { employeeId: 'b', locationId: LOC, ...hand('{{custom_values.x}}') }], ['PUT', '/ai-employees/actions/act1/', JSON.stringify({ employeeId: 'b', locationId: LOC, ...book(OFF) })], ['POST', '/voice-ai/actions', { agentId: 'v', actionType: 'APPOINTMENT_BOOKING', name: 'Slot', actionParameters: { calendarId: OFF } }]]) for (const confirm of [true, false]) { const { r, wrote } = await raw(method, path, body, { confirm }); assert.equal(r.code, 'VALIDATION_FAILED', `${method} ${path} ${JSON.stringify(r)}`); assert.ok(r.data.faults.length); assert.deepEqual(wrote(), []); }
+  for (const [method, path, body] of [['PUT', '/ai-employees/actions/act1', { employeeId: 'b', locationId: LOC, ...book(CAL) }], ['DELETE', '/ai-employees/actions/act1', { employeeId: 'b' }], ['POST', '/other/actions', book(OFF)], ['PATCH', '/ai-employees/actions/followup/settings', { actionIds: ['a'] }]]) { const { r, wrote } = await raw(method, path, body); assert.notEqual(r.code, 'VALIDATION_FAILED', `${method} ${path} ${JSON.stringify(r)}`); assert.equal(wrote().length, 1, path); }
+});
+
+test('the check and the refusal never disagree: every action that one names, the other names too', async () => {
+  const texts = ['Bye', 'Now {{custom_values.x}}', 'Hi {{contact.first_name}}', '{{', '}} {{', '{{ }}', 'a {{custom_values.x}} b {{y}}'], cals = [CAL, OFF, 'Calendar000000000009'], actions = [...texts.map(hand), ...texts.map((t) => ({ type: 'stopBot', name: 'Stop', details: { finalMessage: t, stopBotExamples: ['bye', 'ciao'] } })), ...cals.map((id) => book(id)), book(undefined, { calendarId: undefined, calendarActionType: 'multiple', aiDescription: 'x', calendarIds: [{ id: CAL }], fallbackCalendar: true, fallbackCalendarId: OFF })];
+  let refused = 0; for (const action of actions) {
+    const { r: said } = await save('raw_request', { method: 'POST', path: '/ai-employees/actions', host: 'ai', body: { employeeId: 'bot1', locationId: LOC, ...action } }); const { r: check } = await run({ agentId: 'bot1' }, { '/ai-employees/employees/bot1': yes({ id: 'bot1', name: 'Bot', locationId: LOC, mode: 'off', goal: 'Answer.', actions: [{ id: 'a', type: action.type }] }), '/ai-employees/actions/search': yes({ data: [{ type: action.type, actions: [{ id: 'a', name: action.name, ...JSON.parse(JSON.stringify(action.details)) }] }] }), '/agent-deployment/routing-config/configs': yes([]) });
+    const a = (said.code === 'VALIDATION_FAILED' ? said.data.faults : []).map((f) => `${f.code} ${f.place} ${f.says}`), b = check.data.checks.findings.map((f) => `${f.code} ${f.place} ${f.says}`); assert.deepEqual(a, b, JSON.stringify(action)); refused += a.length ? 1 : 0;
+  }
+  assert.ok(refused >= 10, String(refused));
+});

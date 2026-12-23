@@ -2197,14 +2197,14 @@ test('outbound: the captured envelopes are read per agent, sealed, after routing
   assert.equal(item.outboundArmed, false, 'captured disabled: auto-pilot alone does not arm');
 });
 
-test('outbound: the capability version is PINNED as a literal, and the contract is 1.1.0', () => {
+test('outbound: the capability version is PINNED as a literal, and the contract is 1.3.0', () => {
   // A literal, not a recomputation: a test that hashes the same descriptors the module hashes
   // can never fail (REV-I14). Any edit to an AI-bundle descriptor — or adding/removing one —
   // must change this string on purpose.
   assert.equal(AI_BUNDLE_CAPABILITY_VERSION,
     'sha256:f5a144dbe0904572e033477888023bcf2d5d0576dd05c8b263276c7d44d4fca9');
-  assert.equal(AUDIT_CONFIGURATION_CONTRACT_VERSION, '1.2.0',
-    '1.1.0: additive keys and two new warning codes; complete semantics unchanged');
+  assert.equal(AUDIT_CONFIGURATION_CONTRACT_VERSION, '1.3.0',
+    '1.3.0: additive: checks, actionRecords and agentId; complete semantics unchanged');
 });
 
 test('outbound: an unreadable 200 is AI_OUTBOUND_UNREADABLE, never an empty outbound', async () => {
@@ -2670,7 +2670,7 @@ test('the tool schemas apply the plan defaults and reject out-of-range budgets',
   }
   // No surface selector, at the schema level. Callers cannot omit a surface, so there must
   // be no field through which they could try.
-  assert.deepEqual(Object.keys(bundle.shape).sort(), ['companyId', 'locationId', 'maxPages']);
+  assert.deepEqual(Object.keys(bundle.shape).sort(), ['agentId', 'companyId', 'locationId', 'maxPages', 'view'], 'one agent and a short answer, but no way to leave a surface out');
 });
 
 test('the tools return the stable error contract rather than throwing on bad arguments', async () => {
