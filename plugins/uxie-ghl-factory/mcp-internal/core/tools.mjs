@@ -3495,6 +3495,8 @@ export const TOOLS = [
             ? 'URGENT: data.diverged lists fields where GHL and the voice provider now disagree. Re-read the agent and write a valid value for each.'
             : report.code === 'PROVIDER_REFUSED_BUT_STORED'
             ? 'Read data.warning and data.values; fix the value from the provider message and retry.'
+            : plan.method === 'PATCH' && report.code === 'AGENT_UPDATE_FAILED' && report.status === 429      // a 5xx is judged by core/honest-writes.mjs
+            ? `HighLevel answered HTTP 429: whether it saved ${plan.setKeys.join(' and ')} is not known. Read the agent first (get_ai_configuration_bundle). When it still shows the old value, send this call again.`
             : plan.method === 'PATCH' && (report.code === 'AGENT_UPDATE_FAILED' || report.unsaved)
             ? `Do not send this call again. HighLevel's official command makes the same change: voice-ai-v3__patch-agent (ghl server) with ${(report.unsaved ?? plan.setKeys).join(' and ')} only. Then read the agent.`
             : 'Inspect data.verification and data.collateral; the record is live, so re-read before retrying.'), data);

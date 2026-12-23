@@ -327,7 +327,7 @@ export function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId
   const warned = (patch, short = null) => { const warning = warningsFor(current, spec, { isPatch: patch, cut: short }); return warning ? { warning } : {}; };
   if (isPatch) {
     const { locationId: _query, ...fields } = body;
-    return { method: 'PATCH', path: `/voice-ai/agents/${agentId}`, writePath: `/voice-ai/agents/${agentId}?locationId=${encodeURIComponent(at)}`, locationId: at, body: fields, expected, setKeys, ...(stored ? { languages: stored } : {}), ...warned(true) };
+    return { method: 'PATCH', path: `/voice-ai/agents/${agentId}`, writePath: `/voice-ai/agents/${agentId}?locationId=${encodeURIComponent(at)}`, locationId: at, body: fields, expected, setKeys, ...(stored ? { languages: willSpeak ? stored.slice(0, 1) : stored, storedLanguages: stored, codes: willSpeak ? [...new Set(stored.map(baseCode))] : null } : {}), ...warned(true) };
   }
   if (carried) body.languages = carried;
   const codes = carried && carried.length < stored.length ? [...new Set(stored.map(baseCode))] : null, holdsAll = (list) => Array.isArray(list) && codes.every((c) => list.includes(c));
@@ -434,10 +434,10 @@ export async function executeVoiceAiUpdate({ plan, before, gw, serverMessage, sl
   }
 
   // A PUT that does not send the languages empties them. If a PATCH does the same, the list goes back, by the same way.
-  const inSpeech = readFlat(after, 's2sBehaviour')?.languages, notes = plan.cut && !plan.cut.codes.every((c) => Array.isArray(inSpeech) && inSpeech.includes(c)) ? [`A speech-to-speech agent keeps its languages in s2sBehaviour. ${plan.cut.next}`] : []; const languagesOf = (record) => record?.agentSettings?.languages; let isLost = plan.languages && !same(languagesOf(after), plan.languages);
+  const inSpeechHolds = (codes) => { const list = readFlat(after, 's2sBehaviour')?.languages; return Array.isArray(list) && codes.every((c) => list.includes(c)); }, notes = plan.cut && !inSpeechHolds(plan.cut.codes) ? [`A speech-to-speech agent keeps its languages in s2sBehaviour. ${plan.cut.next}`] : []; const languagesOf = (record) => record?.agentSettings?.languages; let isLost = plan.languages && !same(languagesOf(after), plan.storedLanguages);
   if (isLost) {
     await gw.call(plan.method, plan.writePath, { languages: plan.languages }); const again = await read();
-    if (again) { after = again; isLost = !same(languagesOf(after), plan.languages); if (!isLost) notes.push('HighLevel emptied the list of languages with this change; it was put back and read.'); }
+    if (again) { after = again; isLost = !same(languagesOf(after), plan.languages); if (!isLost) notes.push(plan.languages.length === plan.storedLanguages.length ? 'HighLevel emptied the list of languages with this change; it was put back and read.' : `HighLevel emptied the list of languages with this change. ${plan.languages[0]} was put back and read: beside a speech-to-speech model HighLevel refuses more than one here.${inSpeechHolds(plan.codes) ? ' s2sBehaviour holds them all.' : ` Send {"s2sBehaviour":{"languages":${JSON.stringify(plan.codes)}}} for the others.`}`); }
   }
 
   const confirmed = []; const mismatches = [];
@@ -483,7 +483,7 @@ export async function executeVoiceAiUpdate({ plan, before, gw, serverMessage, sl
     if (k === 'agentSettings.voice' && isObj(b[k]) && isObj(a[k]) && a[k].provider !== b[k].provider && a[k].provider === after.provider && same({ ...b[k], provider: null }, { ...a[k], provider: null })) {
       notes.push(`The voice provider reads ${a[k].provider} now, before ${b[k].provider}: a copy, or an agent of an older version, gets its own back at a change. The voice id is the same; nobody has compared the sound.`); continue;
     }
-    if ((modelChange || plan.cut) && k === 'agentSettings.languages' && same(a[k], plan.body.languages)) { cascade.push({ key: k, before: b[k], after: a[k] }); continue; }
+    if ((modelChange || plan.cut || plan.codes) && k === 'agentSettings.languages' && same(a[k], plan.body.languages ?? plan.languages)) { cascade.push({ key: k, before: b[k], after: a[k] }); continue; }
     if (k === 'agentPrompt' && isRetemplate(b[k], a[k])) { retemplated.push({ key: k, from: oldName, to: newName }); continue; }
     if (b[k] === undefined && isObj(a[k]) && !Object.keys(a[k]).length) continue; // e.g. prompts: undefined -> {}
     if (modelChange && MODEL_CASCADE.has(k)) { cascade.push({ key: k, before: b[k], after: a[k] }); continue; }
@@ -514,7 +514,7 @@ export async function executeVoiceAiUpdate({ plan, before, gw, serverMessage, sl
     ...(retemplated.length ? { retemplated, note: `GHL re-templated the agent name inside agentPrompt ("${oldName}" → "${newName}" at every occurrence); nothing else in the prompt moved` } : {}) };
   if (changed.length) {
     return { ok: false, code: 'AGENT_COLLATERAL_CHANGED', verification, collateral,
-      ...(notes.length ? { notes } : {}), detail: `the update moved ${changed.length} field(s) it was not asked to touch: ${changed.map((c) => c.key).join(', ')}${isLost ? `. The list of languages was emptied and did not go back: send it with update_voiceai_agent {"languages":${JSON.stringify(plan.languages)}}` : ''}` };
+      ...(notes.length ? { notes } : {}), detail: `the update moved ${changed.length} field(s) it was not asked to touch: ${changed.map((c) => c.key).join(', ')}${isLost ? `. The list of languages was emptied and did not go back: send it with update_voiceai_agent ${JSON.stringify(plan.codes?.length > 1 ? { s2sBehaviour: { languages: plan.codes } } : { languages: plan.languages })}` : ''}` };
   }
   const unsaved = plan.method === 'PATCH' ? asBefore(after) : [];
   if (unsaved.length) {
