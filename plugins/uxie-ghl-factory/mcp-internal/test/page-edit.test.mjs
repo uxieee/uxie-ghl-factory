@@ -246,6 +246,20 @@ test('a section set with an empty value clears what is stored; it "changes nothi
   assert.match(applyPageEdits(minified, [{ op: 'set', nodeId: section.id, mobileStyles: {} }]).report[0].changed.join(' '), /note: the old rules/);
 });
 
+test('customClass "" clears the classes of a section, as [] does; a set that comes to nothing is refused before the write', () => {
+  const { section, data } = fixture();
+  const styled = applyPageEdits(data, [{ op: 'set', nodeId: section.id, customClass: ['hero'] }]).pageData;
+  const { report, errors, pageData } = applyPageEdits(styled, [{ op: 'set', nodeId: section.id, customClass: '' }]);
+  assert.deepEqual(errors, []); assert.deepEqual(findNode(pageData, section.id).node.extra.customClass.value, []);
+  assert.equal(verifyEdits(pageData, report)[0].applied, true); assert.equal(verifyEdits(styled, report)[0].applied, false);
+  for (const edit of [{ customClass: '' }, { customClass: '', styles: {} }, { styles: null }, { customClass: null }, { bgImage: null, visibility: null }]) {
+    const r = applyPageEdits(data, [{ op: 'set', nodeId: section.id, ...edit }]);
+    assert.equal(r.errors.length, 1, JSON.stringify(edit)); assert.match(r.report[0].error, /changes nothing/);
+  }
+  assert.equal(applyPageEdits(styled, [{ op: 'set', nodeId: section.id, customClass: ['hero', ''] }]).errors.length, 1, 'an empty class name in a list is still a mistake');
+  assert.equal(applyPageEdits(styled, [{ op: 'set', nodeId: section.id, customClass: '', width: 'wide' }]).errors.length, 0);
+});
+
 test('a section key on an element is refused by name, not dropped', () => {
   const { h, data } = fixture();
   const { report, errors } = applyPageEdits(data, [{ op: 'set', nodeId: h.id, title: 'Head', visibility: { hideMobile: true } }]);

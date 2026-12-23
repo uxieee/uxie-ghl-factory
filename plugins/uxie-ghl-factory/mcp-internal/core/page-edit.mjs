@@ -256,12 +256,13 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
         const stray = straySetKeys(o, SECTION_SET);
         if (stray) { report.push({ i, op: 'set', nodeId: o.nodeId, error: stray }); continue; }
         let knobs; let styling;
-        try { knobs = sectionKnobs(o); styling = sectionStylingPatch(o); } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
+        // "" is an empty value like [] and {}: it clears.
+        try { knobs = sectionKnobs(o); styling = sectionStylingPatch(o.customClass === '' ? { ...o, customClass: [] } : o); } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
         const meta = hit.node; const changed = []; const was = structuredClone(meta);
         for (const [layer, patch] of Object.entries(styling.merge)) { mergeInto(meta, layer, patch); changed.push(...Object.keys(patch).map((k) => `${layer}.${k}`)); }
         for (const [k, v] of Object.entries(styling.replace)) { meta[k] = v; changed.push(k); }
         // An empty value takes away what is stored; where nothing is stored, it changes nothing.
-        if (SECTION_SET.every((k) => o[k] === undefined || isEmpty(o[k])) && saysTheSame(was, meta)) { report.push({ i, op: 'set', nodeId: o.nodeId, error: `this set changes nothing: give at least one value in ${SECTION_SET.join(', ')}` }); continue; }
+        if (SECTION_SET.every((k) => o[k] === undefined || o[k] === null || o[k] === '' || isEmpty(o[k])) && saysTheSame(was, meta)) { report.push({ i, op: 'set', nodeId: o.nodeId, error: `this set changes nothing: give at least one value in ${SECTION_SET.join(', ')}` }); continue; }
         if (styling.touchesCss) {
           const sid = hit.section.id;
           // A later rule wins, but a value that is gone has no later rule: its old rule must leave the sheet.

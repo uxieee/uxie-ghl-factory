@@ -32,7 +32,7 @@ test('a long list comes in pages of 100: the total is exact, and the answer says
   const first = await list(walk(many));
   assert.equal(first.workflows.length, 100);
   assert.equal(first.total, 250);
-  assert.match(first.more, /150/);
+  assert.match(first.more, /150/); assert.match(first.more, /If the list changes between two pages, a row can repeat or be missing\.$/);
   assert.ok(JSON.stringify(first).length < 20_000, `${JSON.stringify(first).length} characters`);
   const second = await list(walk(many), { cursor: first.nextCursor });
   const last = await list(walk(many), { cursor: second.nextCursor });
@@ -82,10 +82,16 @@ test('rows that were added, removed or moved between two pages: the answer says 
 test('a long list of ids is not put into the cursor: send the ids again', async () => {
   const ids = Array.from({ length: 200 }, (_, i) => many[i]._id.padEnd(36, 'x')); const rows = many.slice(0, 200).map((w, i) => ({ ...w, _id: ids[i] }));
   const first = await list(walk(rows), { ids, limit: 50 });
-  assert.ok(first.nextCursor.length < 600, String(first.nextCursor.length)); assert.match(first.more, /the same ids/);
+  assert.ok(first.nextCursor.length < 600, String(first.nextCursor.length)); assert.match(first.more, /and the same ids/);
   assert.equal((await list(walk(rows), { ids, limit: 50, cursor: first.nextCursor })).workflows[0].id, ids[50]);
   const deps = { state: {}, makeGw: () => ({ rail: 'jwt', call: async () => ({ ok: true, json: {} }) }), listWorkflowsComplete: async () => walk(rows) };
-  assert.match((await tool.handler({ locationId: 'L', cursor: first.nextCursor }, deps)).detail, /ids/); assert.match((await tool.handler({ locationId: 'L', ids: ids.slice(1), cursor: first.nextCursor }, deps)).detail, /ids/);
+  const [x, y, ...rest] = ids;
+  for (const wrong of [{}, { ids: ids.slice(1) }, { ids: [y, x, ...rest] }, { ids: ids.slice(1), status: 'draft' }, { ids, status: 'draft' }]) {
+    const r = await tool.handler({ locationId: 'L', ...wrong, cursor: first.nextCursor }, deps);
+    assert.equal(r.code, 'VALIDATION_FAILED'); assert.match(r.detail, 'status' in wrong && wrong.ids === ids ? /status/ : /ids/);
+    assert.match(r.remediation, /^Send the cursor with the same ids in the same order, and no other filter/, 'the advice must work');
+  }
+  assert.match(first.more, /the same ids in the same order/);
 });
 
 test('limit sets the size of a page', async () => {

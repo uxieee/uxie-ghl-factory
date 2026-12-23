@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve, join, isAbsolute } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { ok, fail, fromHttp, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, REDACTED } from './errors.mjs';
+import { ok, fail, fromHttp, CODES, containsSecrets, explainSecret, scrubSecrets, hideTokens, isSecretKey, REDACTED } from './errors.mjs';
 import { lenient, markReader, understoodOf } from './lenient-args.mjs';
 import { openNested, unknownKeys, unknownKeysText } from './strict-args.mjs';
 import { opArgsRefusal, editArgsRefusal } from './funnel-op-args.mjs';
@@ -69,7 +69,7 @@ import { compile } from '../../skills/create-ghl-workflow/engine/compiler.mjs';
 import { alignKeyOrder } from '../../skills/create-ghl-workflow/engine/stored.mjs';
 import { scrubSpecResidual } from './spec-scrub.mjs';
 import { rollupStepCounts, retentionRefusal } from './workflow-step-counts.mjs';
-import { searchWorkflowRoster, shortRoster, withCursor, SEARCH_KEYS } from './workflow-search.mjs';
+import { searchWorkflowRoster, shortRoster, withCursor, CURSOR_ADVICE, SEARCH_KEYS } from './workflow-search.mjs';
 import { triggerFromVersion, restoreBody, diffVersion } from './version-restore.mjs';
 import {
   getAiConfigurationBundle,
@@ -4983,7 +4983,7 @@ export const TOOLS = [
       // inherited VALIDATION_FAILED from the one-page list_workflows it replaced (SC2).
       // The value is never echoed: the SDK's invalid_enum_value error would print it.
       // A cursor holds the filters of its list, also those that the walk itself applies.
-      try { args = withCursor(args ?? {}); } catch (e) { return fail(CODES.VALIDATION_FAILED, e.message, 'Send the cursor without other filters, or start again without a cursor.'); }
+      try { args = withCursor(args ?? {}); } catch (e) { return fail(CODES.VALIDATION_FAILED, e.message, e.advice ?? CURSOR_ADVICE); }
       if (args.status !== undefined && !ROSTER_STATUS_VALUES.includes(args.status)) {
         return fail(CODES.VALIDATION_FAILED, 'status must be "published" or "draft" (value withheld)',
           'Pass status:"published" or status:"draft", or omit it.');
@@ -15796,7 +15796,8 @@ export function registerTools(server, deps, tools = TOOLS) {
           ?? null;
         const result = refused ?? await t.handler(safeArgs, deps);
         const understood = refused ? null : understoodOf(args, scrubSecrets);   // a text that was read as a list: say how
-        return { content: [{ type: 'text', text: JSON.stringify(understood ? { ...result, understood } : result, null, 2) }] };
+        // Once more over the finished text: a tool that makes its answer without ok() goes through the same door.
+        return { content: [{ type: 'text', text: hideTokens(JSON.stringify(understood ? { ...result, understood } : result, null, 2)) }] };
       });
   }
 }
