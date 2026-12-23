@@ -13,12 +13,13 @@
 //                           stores the fields of the current item under custom_values (loop-condition-options.ts).
 //   COND_LIST_FOR_ONE       "is active in" with a list. It takes one workflow id; a list crashes the run (bl-1517).
 //   COND_PLACEHOLDER        a hole of our own advice (`<number>`, `<key>`, …) that was copied as it stands.
+//   COND_VALUE              a value that is in no list of the picker, or in other letters (condition-values.mjs, bl-793).
 //   IFELSE_VOCAB            a field or an operator the picker does not have (ifelse-vocab.mjs, the same door).
 //
 // Not checked: conditions inside a Wait step.
 //
-// Every finding carries the form to write instead. Nothing is corrected here: a condition that changes without a word is
-// worse than a refusal. Where it refuses and where it only warns is the caller's rule: enforceConditions for a whole
+// Every finding carries the form to write instead. Only one thing is corrected here, and said: the letters of a value from a
+// closed list. Any other condition that changes without a word is worse than a refusal. Where it refuses and where it only warns is the caller's rule: enforceConditions for a whole
 // document (build, repair), enforceEditConditions for an edit.
 import { IRError } from './ir.mjs';
 import { evaluateIfElseVocab, checkIfElseVocab } from './ifelse-vocab.mjs';
@@ -26,6 +27,7 @@ import { producerTypeOf, stepProducers } from './step-outputs.mjs';
 import { makeLoopOf } from './loop-membership.mjs';
 import { holeIn } from './holes.mjs';
 import { numberOf } from './step-numbers.mjs';
+import { correctValues, valueFault } from './condition-values.mjs';
 
 const isConditionStep = (t) => (t?.type === 'if_else' || t?.type === 'router') && t.nodeType === 'condition-node';
 const list = (v) => (Array.isArray(v) ? v : []);
@@ -146,6 +148,10 @@ export function checkConditions(templates, { catalog, customFields, customValues
         { conditionValue: ids.length === 1 ? ids[0] : '<workflow id>' });
     }
 
+    const value = valueFault(c);
+    if (value) add('COND_VALUE', `${sub} ${JSON.stringify(c.conditionValue)}`, `HighLevel compares the exact text, and its list has no ${value.bad.map((v) => JSON.stringify(v)).join(', ')}`,
+      value.set === null ? `write ${value.known.length > 1 ? 'one of ' : ''}${value.known.join(', ')}, with these letters` : `write conditionValue: ${JSON.stringify(value.set)}`, { conditionValue: value.set ?? '<value>' });
+
     const m = type && /^(\d+)\.(.+)$/.exec(sub);
     if (!m) return;
     producers ??= stepProducers(T);
@@ -234,6 +240,7 @@ const optionsOf = (ctx) => ({ catalog: ctx?.catalog, customFields: ctx?.customFi
  *  ctx.skipStepOutputCheck leaves the step numbers and the loop fields to enforceEditConditions. `keptAsStored`: steps a lifted spec carries as GHL stored them. */
 export function enforceConditions(templates, ctx, keptAsStored = []) {
   checkIfElseVocab(templates, ctx?.catalog, ctx);
+  if (ctx?.skipConditionCheck !== true) for (const text of correctValues(list(templates).filter(isConditionStep))) ctx?.warn?.(text);
   const F = checkConditions([...list(templates), ...keptAsStored], optionsOf(ctx)).filter((f) => f.code !== 'IFELSE_VOCAB' || f.severity === 'warn');
   const refused = ctx?.skipConditionCheck === true ? [] : F.filter((f) => f.severity === 'refuse');
   if (refused.length) refuse(refused);
@@ -272,11 +279,12 @@ function howToRepair(after, before, F) {
  *  A fault that was there before, in conditions the edit did not write, is one warning. */
 export function enforceEditConditions(after, before, ctx) {
   if (ctx?.skipConditionCheck === true) return [];
+  const conditionsOf = (T) => new Map(list(T).filter(isConditionStep).map((t) => [t.id, JSON.stringify(t.attributes?.branches)]));
+  const was = conditionsOf(before);
+  for (const text of correctValues(list(after).filter((t) => isConditionStep(t) && was.get(t.id) !== JSON.stringify(t.attributes?.branches)))) ctx?.warn?.(text);
   // A condition with no type at all (a trigger filter pasted into a branch) is COND_SHAPE, which editCommitBody refuses by name.
   const F = checkConditions(after, optionsOf(ctx)).filter((f) => !(f.code === 'IFELSE_VOCAB' && f.found.startsWith("conditionType 'undefined'")));
   if (!F.length) return F;
-  const conditionsOf = (T) => new Map(list(T).filter(isConditionStep).map((t) => [t.id, JSON.stringify(t.attributes?.branches)]));
-  const was = conditionsOf(before);
   const is = conditionsOf(after);
   const wrote = (id) => was.get(id) !== is.get(id);
   const old = new Set(checkConditions(before, optionsOf(ctx)).map(identity));
