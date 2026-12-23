@@ -73,11 +73,12 @@ export function normaliseCalendar(cal) {
 
 /** What a save can lose, because nobody has proven that it stays. needsAck: these need acceptReplaceRisk. */
 function replaceRisk(cal) {
-  const needsAck = [...(hoursToSend(cal?.openHours).rows === null ? ['openHours'] : []), ...(isEmpty(cal?.availabilities) ? [] : ['availabilities'])];
+  const odd = hoursToSend(cal?.openHours).rows === null, dates = !isEmpty(cal?.availabilities);
+  const why = [odd && 'the opening hours stand in a form that nobody has seen, so the tool cannot send them along, and HighLevel empties hours that a save does not name',
+    dates && 'it holds availabilities (dates with hours of their own), and nobody has proven that a save keeps them'].filter(Boolean).join('; and ');
   return {
-    needsAck,
-    warning: needsAck.length
-      ? `Nobody has proven that a save keeps ${needsAck.join(' and ')}${needsAck.includes('openHours') ? ' (the opening hours stand in a form that nobody has seen)' : ''}. The tool reads them after the save and names each one that moved.`
+    needsAck: [...(odd ? ['openHours'] : []), ...(dates ? ['availabilities'] : [])],
+    warning: why ? `A save can take something from this calendar: ${why}. The tool reads them after the save and names each one that moved.`
       : 'A save keeps the fields that it does not name. It would empty the opening hours, so the tool sends the stored ones along.',
   };
 }
@@ -172,10 +173,10 @@ export function makeCalendarTools(deps) {
         if (!changed.length) return ok({ outcome: 'no-change', calendarId: args.calendarId, note: 'every patched key already holds that value; nothing was sent' });
         if (!args.confirm) {
           return ok({ preview: true, calendarId: args.calendarId, changed, body, replaceRisk: risk,
-            note: `Preview only: one read, no write. Confirm to send this body and read the calendar back on a separate request.${body.openHours ? ' The stored opening hours go along, because HighLevel empties them otherwise.' : ''}` });
+            note: `Preview only: one read, no write. Confirm to send this body and read the calendar back on a separate request.${body.openHours ? ' The stored opening hours go along, because HighLevel empties them otherwise.' : ''}${risk.needsAck.length ? ` ${risk.warning} So confirm needs acceptReplaceRisk:true too: ask the user first.` : ''}` });
         }
         if (risk.needsAck.length && args.acceptReplaceRisk !== true) {
-          throw new Error(`update_calendar: this calendar holds ${risk.needsAck.join(' and ')}, and nobody has proven that a save keeps them. Nothing was sent. Pass acceptReplaceRisk:true to save anyway: the tool names each one that moved, with the old content.`);
+          return { ...fail(CODES.CONFIRM_REQUIRED, `update_calendar: nothing was sent. ${risk.warning}`, 'Ask the user. To save anyway, send the same call with acceptReplaceRisk:true: the answer then holds the old content of each one that moved.'), data: { calendarId: args.calendarId, changed, replaceRisk: risk } };
         }
         const put = await gw.call('PUT', `/calendars/${args.calendarId}`, body);
         if (!put.ok) return { ...fromHttp(put.status, put.json), httpStatus: put.status, sent: Object.keys(body) };

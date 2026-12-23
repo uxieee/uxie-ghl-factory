@@ -1,6 +1,7 @@
 // bl-1585: PUT /calendars/{id} keeps every field that a save does not name, but not the opening hours.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { hoursToSend, rawHoursRefusal, sameHours } from '../core/calendar-hours.mjs';
 import { TOOLS } from './helpers/tools.mjs';
 
@@ -44,10 +45,23 @@ test('update_calendar: hours that are gone after the save are an error that hold
   for (const after of [{}, [day(1)]]) { const w = world({}, { put: (c, b) => ({ ...c, ...b, openHours: after }) }), r = await change(w); assert.equal(r.ok, false); assert.equal(r.code, 'ENGINE_ABORT'); assert.match(r.detail, /change is stored, but the opening hours/); assert.deepEqual(r.data.openHoursBefore, WEEK); assert.equal(r.data.changes.eventColor.applied, true); assert.match(r.remediation, /raw_request PUT \/calendars\/.*openHours/s); }
 });
 
+test('the question for acceptReplaceRisk is a question, not a failed connection, and the preview asks it already; hours in an unknown form are told as what they are', async () => {
+  const dates = [{ _id: 'a', calendarId: CAL, date: '2027-01-05', hours: [open()], deleted: false }], odd = [{ start: '09:00', end: '17:00' }];
+  for (const more of [{ availabilities: dates }, { openHours: odd }]) { const w = world(more), r = await change(w); assert.equal(r.code, 'CONFIRM_REQUIRED', JSON.stringify(r)); assert.match(r.remediation, /acceptReplaceRisk:true/); assert.match(r.remediation, /[Aa]sk the user/); assert.doesNotMatch(JSON.stringify(r), /transport/); assert.deepEqual(w.puts(), []);
+    const p = await change(world(more), { confirm: false }); assert.equal(p.ok, true); assert.match(p.data.note, /acceptReplaceRisk:true/); }
+  const r = await change(world({ openHours: odd })); assert.match(r.detail, /the opening hours stand in a form that nobody has seen, so the tool cannot send them along, and HighLevel empties hours that a save does not name/); assert.doesNotMatch((await change(world(), { confirm: false })).data.note, /acceptReplaceRisk/);
+  const text = JSON.parse(readFileSync(new URL('../tool-descriptions.json', import.meta.url), 'utf8')).update_calendar.description; assert.match(text, /form that nobody has seen/);
+});
+
+test('a refusal of our own handler does not speak of a failed connection', async () => {
+  const w = { deps: { state: {}, makeGw: () => ({ loc: LOC, call: async () => ({ ok: true, status: 200, json: { event: { _id: CAL, id: CAL, locationId: LOC, status: 'published', type: 'rsvp' } } }) }) } };
+  for (const [patch, says] of [[{ type: 'ticketed' }, /Nothing was sent/], [{ other: 1 }, /keys outside the typed patch/], [{}, /names no setting/]]) { const r = await tool('update_event').handler({ locationId: LOC, eventId: CAL, patch, confirm: true }, w.deps); assert.equal(r.ok, false); assert.match(r.detail, says); assert.doesNotMatch(r.remediation, /transport/); }
+});
+
 test('acceptReplaceRisk is asked only for dates with hours of their own, and for hours in a form that nobody knows', async () => {
-  const dates = [{ _id: 'a', calendarId: CAL, date: '2027-01-05', hours: [open()], deleted: false }]; let w = world({ availabilities: dates }), r = await change(w); assert.equal(r.ok, false); assert.match(r.detail, /availabilities/); assert.doesNotMatch(r.detail, /openHours/); assert.match(r.detail, /acceptReplaceRisk:true/); assert.deepEqual(w.puts(), []);
+  const dates = [{ _id: 'a', calendarId: CAL, date: '2027-01-05', hours: [open()], deleted: false }]; let w = world({ availabilities: dates }), r = await change(w); assert.equal(r.ok, false); assert.match(r.detail, /availabilities/); assert.doesNotMatch(r.detail, /opening hours/); assert.match(r.remediation, /acceptReplaceRisk:true/); assert.deepEqual(w.puts(), []);
   w = world({ availabilities: dates }); r = await change(w, { acceptReplaceRisk: true }); assert.equal(r.ok, true); assert.deepEqual(w.puts()[0].body, { eventColor: '#D50000', openHours: WEEK }, 'the hours go along all the same');
-  const odd = [{ start: '09:00', end: '17:00' }]; w = world({ openHours: odd }); r = await change(w); assert.equal(r.ok, false); assert.match(r.detail, /openHours/); assert.deepEqual(w.puts(), []); w = world({ openHours: odd }); r = await change(w, { acceptReplaceRisk: true }); assert.equal('openHours' in w.puts()[0].body, false); assert.deepEqual(r.data.guardedFieldsChanged, ['openHours']); assert.deepEqual(r.data.guardedBefore.openHours, odd);
+  const odd = [{ start: '09:00', end: '17:00' }]; w = world({ openHours: odd }); r = await change(w); assert.equal(r.ok, false); assert.match(r.detail, /opening hours/); assert.deepEqual(w.puts(), []); w = world({ openHours: odd }); r = await change(w, { acceptReplaceRisk: true }); assert.equal('openHours' in w.puts()[0].body, false); assert.deepEqual(r.data.guardedFieldsChanged, ['openHours']); assert.deepEqual(r.data.guardedBefore.openHours, odd);
   const read = await tool('get_calendar').handler({ locationId: LOC, calendarId: CAL }, world().deps); assert.deepEqual(read.data.replaceRisk.needsAck, []); assert.match(read.data.replaceRisk.warning, /opening hours.*along/); assert.deepEqual((await tool('get_calendar').handler({ locationId: LOC, calendarId: CAL }, world({ availabilities: dates }).deps)).data.replaceRisk.needsAck, ['availabilities']);
 });
 

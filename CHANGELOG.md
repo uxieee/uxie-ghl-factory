@@ -37,7 +37,7 @@ this version have not run in one yet.
   refusal says what is possible. When the server asks first whose object it is, that refusal names the fields too. For a tag and an event,
   where nobody has seen what a save does to the rest, the answer says that.
 - **A file field can get a new name.** `manage_custom_field` sends its file types along. A text box list stays refused, because a save gives its
-  rows new ids.
+  rows new ids; `raw_request` says the same.
 - **The create tools and `raw_request` refuse two known faults of an action** (bl-469, bl-1583): braces such as `{{custom_values.x}}` in the
   text of a handover or a stop, which a visitor would read as they stand, and a booking calendar that is missing, a draft or off. When the
   calendars cannot be read, the save goes out and the answer says so.
@@ -54,6 +54,11 @@ this version have not run in one yet.
 - **A copy of a flow names the bot of the original, and that bot stays as it is.** Before an answer speaks of a bot, it reads if the bot is on and
   with which flow it works. A bot that people write to is never to be switched off without them; the copy gets a bot of its own first. Only a bot
   that belongs to the flow and that nobody could reach before gets the call that switches it off. `duplicate_workflow` says it too.
+- **In a folder that is bound to one client, this work is no longer refused** (bl-1578, bl-1591). The repair of an action after the check of its
+  bot: HighLevel lists the actions in groups by their type, and it takes no account in that request, so the server did not know them as yours. A
+  page whose compiled styles hold an old id of another account: it can be edited and published. A custom value that is saved with the old link
+  that it holds already. An id of another account at a new place is refused as before.
+- **A refusal of our own does not speak of a failed connection any more**, for example when `update_calendar` asks for `acceptReplaceRisk`.
 - **`create_voiceai_agent` leaves no half agent without a word** (bl-473). The saves run in the order that HighLevel takes, and a booking action
   with trigger fields is refused before anything is sent. A create that stops half way names the agent that exists, what is missing, and the
   call that adds it, with the content to send. When HighLevel takes a create and names no id, `create_voiceai_agent` and `create_convai_agent`

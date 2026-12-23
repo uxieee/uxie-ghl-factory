@@ -3,7 +3,7 @@
 // brings such an id to a new place.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { registerTools } from '../core/tools.mjs';
 import { tempDir } from './_tmp.mjs';
@@ -73,6 +73,21 @@ test('a global section of another page of our funnel comes with the old link tha
   const fresh = pageOf({ others: { P2: head } }), built = await on(fresh, { sections: [section] }); assert.equal(built.ok, true, text(built)); assert.ok(JSON.stringify(fresh.db.page).includes(link(OTHER)));
   const stored = await savedPage([para('Own')], { others: { P2: head } }), added = await on(stored, { stepName: 'Terms', edits: [{ op: 'append-section', section }] }); assert.equal(added.ok, true, text(added)); assert.ok(JSON.stringify(stored.db.page).includes(link(OTHER)));
   for (const [page, args] of [[pageOf({ others: { P2: head } }), { sections: [para(link(OTHER))] }], [await savedPage([para('Own')], { others: { P2: head } }), { stepName: 'Terms', edits: [{ op: 'append-section', section: para(link(OTHER)) }] }]]) { const r = await on(page, args); assert.equal(r.code, 'LOCATION_FORBIDDEN', text(r)); assert.equal(JSON.stringify(page.db.page ?? '').includes(OTHER), false); }
+});
+
+test('bl-1591: a page whose compiled styles hold an old id outside a picture address is edited, written from a file and published; a new one in its styles is refused', async () => {
+  const rule = (id) => ` .c-old{background-image:url(https://app.example.com/v2/location/${id}/a.png)} .o-${id}{color:red}`;
+  const on = async (page, args) => { const inner = page.gw.call, tools = {}; page.gw.call = async (method, path, body) => (path.startsWith('/users/') ? { ok: true, status: 200, json: { roles: { locationIds: [OTHER] } } } : inner(method, path, body)); registerTools({ registerTool: (n, _, run) => { tools[n] = run; } }, page.deps); const run = async (name, more) => JSON.parse((await tools[name](more)).content[0].text); return run('build_funnel_page', { ...AT, stepName: 'Terms', confirm: true, ...(typeof args === 'function' ? await args(page, run) : args) }); };
+  const stored = async (id, where = 'pageStyles') => { const p = await savedPage([para('Our shop', 'Second')]); if (where === 'pageStyles') p.db.page.pageStyles += rule(id); if (where === 'text') p.db.page.sections[0].elements[0].note = link(id); if (where === 'section') p.db.page.sections[0].general = { ...p.db.page.sections[0].general, sectionStyles: `${p.db.page.sections[0].general?.sectionStyles ?? ''}${rule(id)}` }; return p; };
+  const TEXT = { edits: [{ op: 'replace-text', oldText: 'shop', newText: 'store' }] }, CSS = { edits: [{ op: 'page', appendCss: '.a{color:red}' }] }; const file = async (p, run) => { const path = join(tempDir('own-'), 'page.json'), r = await run('get_funnel', { locationId: AT.locationId, funnelId: 'F1', view: 'page', pageId: 'P1', writeTo: path }); assert.equal(r.ok, true, text(r)); const page = JSON.parse(readFileSync(path, 'utf8')); page.pageData.pageStyles = `.first{top:0}${page.pageData.pageStyles}`; writeFileSync(path, JSON.stringify(page)); return { contentPath: path }; };
+  for (const [what, args] of [['a text', TEXT], ['more styles', CSS], ['a copy of an element', async (p) => ({ edits: [{ op: 'clone', nodeId: p.db.page.sections[0].elements.at(-1).id }] })], ['a file', file], ['a text, and publish', { ...TEXT, publish: true }]]) {
+    const got = [], [a, b] = [await stored(OTHER), await stored(NOBODY)]; for (const p of [a, b]) got.push(await on(p, args)); const [r, want] = got;
+    assert.equal(want.ok, true, `${what}: ${text(want)}`); assert.equal(r.ok, true, `${what}: ${text(r)}`); assert.equal(r.otherAccount, undefined, what); assert.ok(a.db.page.pageStyles.includes(OTHER), what); assert.equal(a.saves().length, 1);
+  }
+  const inSection = await stored(OTHER, 'section'), moved = await on(inSection, { edits: [{ op: 'page', customCss: rule(OTHER) }] }); assert.equal(moved.code, 'LOCATION_FORBIDDEN', 'own CSS is written by somebody, and the page did not hold it there'); assert.equal(inSection.saves().length, 0);
+  const bring = async (p, run) => { const made = await file(p, run), page = JSON.parse(readFileSync(made.contentPath, 'utf8')); page.pageData.pageStyles += rule(OTHER); writeFileSync(made.contentPath, JSON.stringify(page)); return made; };
+  for (const where of ['none', 'text']) { const p = await stored(OTHER, where), r = await on(p, bring); assert.equal(r.code, 'LOCATION_FORBIDDEN', `compiled styles, ${where}: ${text(r)}`); assert.equal(p.saves().length, 0); }
+  for (const where of ['none', 'text']) { const p = await stored(OTHER, where), r = await on(p, { edits: [{ op: 'page', appendCss: rule(OTHER) }] }); assert.equal(r.code, 'LOCATION_FORBIDDEN', `${where}: ${text(r)}`); assert.equal(p.saves().length, 0); assert.doesNotMatch(JSON.stringify(r), /LocOther/); }
 });
 
 test('the settings and the cookie banner of our own funnel are saved with the old link that they hold; a new one is refused', async () => {

@@ -19,8 +19,9 @@ export function savedRoute(method, path) {
   return null;
 }
 
-/** A raw save that would empty something: the refusal, or null. read(path): a GET with the host and the login of this save. */
-export async function rawSaveRefusal({ method, path, body, read }) {
+/** A raw save that would empty something: the refusal, or null. read(path): a GET with the host and the login of this save. `notes` gets what such a
+ *  save does all the same, for the answer: the boxes of a text box list get new ids. */
+export async function rawSaveRefusal({ method, path, body, read, notes = [] }) {
   const { route, row, params } = savedRoute(method, path) ?? {};
   if (row?.save !== 'replaces' || !isMap(body)) return null;
   if (route === 'PUT /calendars/{calendarId}') return rawHoursRefusal({ method, path, body, read });
@@ -28,7 +29,7 @@ export async function rawSaveRefusal({ method, path, body, read }) {
   // The parts of an object with a type of its own are known after the read only.
   if (!row.byType && row.empties.every((k) => isNamed(row, k))) return null;
   const refusal = (detail, how, data) => ({ ...fail(CODES.VALIDATION_FAILED, detail, `Nothing was sent. ${how} A field that you name with null or an empty value is emptied on purpose.`), ...(data ? { data: ok(data).data } : {}) });
-  const from = row.read.path.replace(/\{([^}]+)\}/g, (_, name) => encodeURIComponent(params[name])), id = Object.values(params).at(-1);
+  const from = readBefore({ method, path }), id = Object.values(params).at(-1);
   let answer; try { answer = await read(from); } catch (error) { if (error?.code === CODES.LOCATION_FORBIDDEN) throw error; answer = null; }
   const why = answer?.ok ? 'the answer came in another form' : answer?.status ? `HTTP ${answer.status}` : 'no answer';
   if ([400, 404, 422].includes(answer?.status)) return null;      // it is not there: HighLevel says so to the save too
@@ -38,10 +39,17 @@ export async function rawSaveRefusal({ method, path, body, read }) {
   // What such an object can lose depends on its type, and the read is the only one that says the type. So no body is complete.
   if (stored === undefined && row.byType) return fail(CODES.VALIDATION_FAILED, `${blind}, or in a part that only some types have`, `Nothing was sent, and it is not possible now: ${row.tool} needs the same read. Send it again in a minute. If the read is refused each time, this login may not see it: change it in HighLevel (${row.inApp}).`);
   if (stored === undefined) return refusal(blind, `Use ${row.tool}, or read ${from} and name ${row.empties.join(', ')} in the body too.`);
-  const spec = { ...row, ...row.byType?.(stored) }, lost = spec.empties.filter((k) => isFilled(stored[k]) && !isNamed(spec, k)); if (!lost.length) return null;
+  const spec = { ...row, ...row.byType?.(stored) }, lost = spec.empties.filter((k) => isFilled(stored[k]) && !isNamed(spec, k)), fault = row.refuse?.(stored, body), warns = fault ? ` ${fault.why[0].toUpperCase()}${fault.why.slice(1)}. ${fault.instead}` : '';
+  if (!lost.length) { if (fault) notes.push(warns.trim()); return null; }
   const nameOf = (k) => saveNames(spec, k)[0], keep = Object.fromEntries(lost.map((k) => [nameOf(k), stored[k]])), hidden = JSON.stringify(ok(keep).data) !== JSON.stringify(keep);
   return refusal(`HighLevel empties what a save on this route does not name. These are filled and not in the body: ${lost.map(nameOf).join(', ')}`,
-    `Use ${row.tool}: it keeps them by itself.${hidden ? ' The stored text holds a secret, so it is not shown here to send along.' : ' Or send the same call with the fields of data.keep in the body.'}`, hidden ? null : { keep });
+    `Use ${row.tool}: it keeps them by itself.${hidden ? ' The stored text holds a secret, so it is not shown here to send along.' : ' Or send the same call with the fields of data.keep in the body.'}${warns}`, hidden ? null : { keep });
+}
+
+/** The GET that shows what this save changes, or null for a route that is not in the table. */
+export function readBefore({ method, path }) {
+  const { row, params } = savedRoute(method, path) ?? {};
+  return row?.read ? row.read.path.replace(/\{([^}]+)\}/g, (_, name) => encodeURIComponent(params[name])) : null;
 }
 
 /** For the refusal of core/foreign-accounts.mjs, which comes before ours: what the body of this save has to hold too, or ''. */

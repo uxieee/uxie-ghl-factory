@@ -2776,7 +2776,7 @@
     ]
   },
   "update_calendar": {
-    "description": "Change named settings of one calendar. The stored team and opening hours go along with each save, because HighLevel empties the hours otherwise. Preview first (confirm:false: one read). The answer holds before, after and applied for each key, and names a field that moved. acceptReplaceRisk is only for a calendar with availabilities (dates with hours of their own): nobody has proven that a save keeps them — proof: live-runtime (2026-11-27); risk: write",
+    "description": "Change named settings of one calendar. The stored team and opening hours go along with each save, because HighLevel empties the hours otherwise. Preview first (confirm:false: one read). The answer holds before, after and applied for each key, and names a field that moved. acceptReplaceRisk is only for a calendar with availabilities (dates with hours of their own), because nobody has proven that a save keeps them, and for opening hours in a form that nobody has seen, which the tool cannot send along — proof: live-runtime (2026-11-27); risk: write",
     "risk": "write",
     "proof": "live-runtime (2026-11-27)",
     "proofFloor": "external-receipt-required",

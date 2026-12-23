@@ -108,8 +108,9 @@ Use these before a raw_request PUT. Each write previews with `confirm: false` (o
 - The stored `openHours` go along with each save, as rows of one day each (a row with several days is refused 422), and are
   read back. When they are not the same after the save, the answer is an error with the old hours in `openHoursBefore`,
   and `putBack` is the body that puts them back.
-- `acceptReplaceRisk: true` is asked only for a calendar with `availabilities` (dates with hours of their own): nobody has
-  proven that a save keeps them. `guardedFieldsChanged` names each compared field that moved, with its old content.
+- `acceptReplaceRisk: true` is asked only for a calendar with `availabilities` (dates with hours of their own), because nobody
+  has proven that a save keeps them, and for `openHours` in a form that nobody has seen: the tool cannot send those along, and
+  HighLevel empties them. Ask the user first. `guardedFieldsChanged` names each compared field that moved, with its old content.
 - **Not yet typed (unproven, no set+restore record):** name, description, eventTitle, consentLabel, formSubmitThanksMessage,
   enableSameUserAssignment, enableSameUserAssignmentForReschedule, enableClientPortalBooking, googleInvitationEmails,
   reserveService, countAvailableDaysOnly, showSeatsPerSlot, allowBookingFor, allowBookingForUnit. `update_calendar` refuses them.

@@ -1800,7 +1800,8 @@ function fromThrown(error, { beforeWrite = false } = {}) {
   const message = error?.message ?? String(error);
   const isSpecRejection = error?.name === 'IRError'
     || /^[A-Z_]+:/.test(message)
-    || /\bmust be one of\b|\bis required\b|\bunknown key\b|\binvalid\b/i.test(message);
+    || /\bmust be one of\b|\bis required\b|\bunknown key\b|\binvalid\b|\bnothing was sent\b/i.test(message)
+    || /^[a-z]+(?:_[a-z]+)+: /.test(message);      // "update_calendar: …": our own handler refuses its arguments, and no connection failed
   return fail(
     CODES.ENGINE_ABORT,
     message,
@@ -3147,6 +3148,7 @@ async function setConvaiOutbound(args, deps) {
 // For the net under raw_request: a POST that the catalogue knows as a read stores nothing.
 export const isCataloguedRead = (method, path) => { const row = matchCatalogRow(endpoints(), method, path); return Boolean(row) && endpointKind(row) === 'read'; };
 const cataloguedPath = (method, path) => matchCatalogRow(endpoints(), method, path)?.path ?? null;
+const cataloguedQuery = (method, path) => (matchCatalogRow(endpoints(), method, path)?.query ?? []).map((q) => q.name);
 
 export const TOOLS = [
   {
@@ -10918,7 +10920,7 @@ export const TOOLS = [
         ...(onAi ? { base: 'https://services.leadconnectorhq.com' } : {}),
         headers: { sourceid: args.locationId },
       };
-      const loses = await rawSaveRefusal({ method, path: args.path, body, read: (path) => gw.call('GET', path, undefined, callOpts) });
+      const saveNotes = [], loses = await rawSaveRefusal({ method, path: args.path, body, read: (path) => gw.call('GET', path, undefined, callOpts), notes: saveNotes });
       if (loses) return loses;
       const sent = { method, path: args.path, body, locationId: args.locationId };
       if (method === 'GET') {
@@ -10958,7 +10960,7 @@ export const TOOLS = [
         );
       }
       partialProgress.write.acknowledged = true;
-      const note = rawSaveNote({ method, path: args.path });
+      const note = [...saveNotes, rawSaveNote({ method, path: args.path })].filter(Boolean).join(' ');
       return ok({
         status: writeCall.value.status,
         json: writeCall.value.json,
@@ -16144,7 +16146,7 @@ export function registerTools(server, deps, tools = TOOLS) {
     server.registerTool(t.name, { description: t.description, inputSchema: t.inputSchema },
       async (args) => {
         const safeArgs = args ?? {};
-        const own = guardCall({ tool: t, args: safeArgs, deps, isRead: isCataloguedRead, rowOf: cataloguedPath });   // whose object is it (core/foreign-accounts.mjs)
+        const own = guardCall({ tool: t, args: safeArgs, deps, isRead: isCataloguedRead, rowOf: cataloguedPath, asksBy: cataloguedQuery });   // whose object is it (core/foreign-accounts.mjs)
         const refused = validateRegisteredArgs(t, safeArgs)
           ?? checkLocationBinding({ tool: t, args: safeArgs, allowed: deps.state?.allowedLocations ?? null, legacyLocationsEnvSet: deps.state?.legacyLocationsEnv ?? false, endpoints: endpoints() })
           ?? own?.before() ?? null;

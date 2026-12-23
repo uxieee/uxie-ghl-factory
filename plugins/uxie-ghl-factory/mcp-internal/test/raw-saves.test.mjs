@@ -29,6 +29,13 @@ test('a field that is named, also with an empty value, goes out', async () => {
   const w = world({ field: { ...FIELD, placeholder: '', dataType: 'RADIO', picklistOptions: ['S'] } }); assert.equal((await raw(w, { path: `${FIELDS}/${ID}`, body: { name: 'x' } })).ok, true, 'the options of a radio field stay by themselves');
 });
 
+test('a raw save of a list of text boxes says that each box gets a new id, in the refusal and in the answer', async () => {
+  const BOXES = { ...FIELD, dataType: 'TEXTBOX_LIST', picklistOptions: [{ id: 'a', label: 'First' }] }, body = { name: 'x', textBoxListOptions: [{ label: 'First' }] };
+  const first = await raw(world({ field: BOXES }), { path: `${FIELDS}/${ID}`, body }); assert.equal(first.ok, false); assert.match(first.remediation, /gives each text box a new id/); assert.match(first.remediation, /Settings, Custom Fields/);
+  const w = world({ field: BOXES }), r = await raw(w, { path: `${FIELDS}/${ID}`, body: { ...body, placeholder: '' } }); assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(w.puts().length, 1); assert.match(r.data.note, /gives each text box a new id, and nobody has seen what happens to the answers/);
+  assert.equal('note' in (await raw(world({ field: { ...FIELD, dataType: 'RADIO' } }), { path: `${FIELDS}/${ID}`, body: { name: 'x', placeholder: 'y' } })).data, false);
+});
+
 test('a preview sends nothing, and a stored secret is not shown', async () => {
   let w = world(); assert.equal((await raw(w, { path: `${VALUES}/${ID}`, body: { name: 'x' }, confirm: false })).code, 'CONFIRM_REQUIRED'); assert.deepEqual(w.calls, []);
   w = world({ value: { ...VALUE, value: `Bearer eyJ${'a'.repeat(24)}.eyJ${'b'.repeat(24)}.${'c'.repeat(30)}` } }); const r = await raw(w, { path: `${VALUES}/${ID}`, body: { name: 'x' } }); assert.equal(r.ok, false); assert.match(r.detail, /: value/); assert.doesNotMatch(JSON.stringify(r), /eyJ/); assert.match(r.remediation, /manage_custom_value/);
