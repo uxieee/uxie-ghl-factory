@@ -18,6 +18,7 @@ const POSTS_THAT_READ = {
   find_workflows_using: ['POST /workflows/es/search'], get_workflow_linked_assets: ['POST /workflows/es/linked-assets'],
   get_pipeline_forecast: ['POST /opportunities/forecast/summary', 'POST /opportunities/forecast/column', 'POST /opportunities/forecast/slippage'],
   list_tasks: [`POST /locations/${LOC}/tasks/search`], search_messages: ['POST /conversations/message-search'],
+  find_ghl_site: ['POST /stats/url-redirect'], get_funnel: ['POST /funnels/funnel/webinar/sessions'],   // the clicks of redirects; the sessions of a webinar
   // the sign-in for the read of the site history: a short-lived token, nothing in the account
   get_studio_site_history: ['POST /oauth/2/login/signin/refresh'], get_studio_site_diffs: ['POST /oauth/2/login/signin/refresh'], get_studio_generation_status: ['POST /oauth/2/login/signin/refresh'],
 };
@@ -39,8 +40,10 @@ function samples(type, key) {
   return good(['x', {}, []]);
 }
 
+/** Two POST routes stand behind a pair of arguments that no single choice reaches. */
+const BESIDE = { find_ghl_site: [{ site: 'TEST', includeRedirects: true }], get_funnel: [{ view: 'webinar' }] };
 const row = { _id: 'x'.repeat(20), id: 'x'.repeat(20), name: 'TEST', locationId: LOC, alt_id: LOC, status: 'published', type: 'funnel', companyId: 'g'.repeat(20) };
-const ANSWERS = [{ ...row, data: [row], rows: [row], steps: [row], count: 1, total: 1, workflowData: { templates: [row] } }, [row], {}];
+const ANSWERS = [{ ...row, data: [row], rows: [row], steps: [row], count: 1, total: 1, workflowData: { templates: [row] } }, [row], {}, { ...row, type: 'webinar' }];
 
 /** What a tool sends that is not a GET: with the required arguments, with all of them, and with each option of each choice. */
 async function writesOf(tool) {
@@ -54,13 +57,13 @@ async function writesOf(tool) {
     for (const v of values.slice(1)) choices.push([key, v]);
   }
   const note = (json) => async (method, path) => { if (String(method).toUpperCase() !== 'GET') sent.add(`${String(method).toUpperCase()} ${String(path).split('?')[0]}`); return { ok: true, status: 200, json: structuredClone(json) }; };
-  for (const args of [required, all, ...choices.flatMap(([key, v]) => [{ ...required, [key]: v }, { ...all, [key]: v }])]) for (const json of ANSWERS) {
+  for (const args of [required, all, ...(BESIDE[tool.name] ?? []).map((more) => ({ ...required, ...more })), ...choices.flatMap(([key, v]) => [{ ...required, [key]: v }, { ...all, [key]: v }])]) for (const json of ANSWERS) {
     const call = note(json);
     const gw = { call, callWithMeta: call, stream: call, loc: LOC, uid: 'u'.repeat(20), companyId: row.companyId, readBackUntil: async (fn) => ({ hit: await fn(1), attempts: 1 }) };
     const deps = { state: { allowedLocations: new Set([LOC]), tokenFile: null }, makeGw: () => gw, sleep: async () => {}, rereadOptions: { tries: 1, delays: [0], sleep: async () => {} } };
     try { await tool.handler({ ...args, confirm: true }, deps); } catch { /* an answer that does not fit is not the point here */ }
   }
-  const inText = /['"`](POST|PUT|PATCH|DELETE)['"`]/.test(tool.handler.toString());
+  const inText = /['"`](POST|PUT|PATCH|DELETE)['"`]/.test(String(tool.handler.inner ?? tool.handler));
   return sent.size ? [...sent] : inText ? ['text'] : [];
 }
 

@@ -34,6 +34,9 @@ commit bodies carry the detail.
   An id is accepted wherever a name is. An unknown word in a list of ids of a trigger filter is refused too, for HighLevel's own fields; it was stored.
 - **The bot of a chat flow can be given by its name** (`convTriggerBotId`). Before, the answer said that the account has no such bot. A chat bot and a phone
   agent with the same name are told apart by the step that names them.
+- **`get_funnel` and `find_ghl_site` read in a folder without a client** (bl-1588). They were refused there as writes, although they only read. Now their answer
+  starts with the account that was read, with its name, also when it is another one than the call named. In the folder of a client nothing changes: another account
+  stays refused. Every tool that writes stays refused in a folder without a client.
 - **`create_smart_list` refuses a list that would show everybody** (bl-1598): when the filter matches the whole account, and when it could not be counted. Both were
   only a remark before, and the list was written. In a small or new account "everybody" can be right: `allowEverybody: true` writes such a list, but never one that
   could not be counted. A filter that matches nobody is said first. Several groups joined with OR were counted as if they were joined with AND; the number is now that

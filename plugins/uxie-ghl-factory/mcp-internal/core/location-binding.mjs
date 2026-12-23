@@ -110,6 +110,8 @@ const declaresLocation = (tool) => accountArguments(tool).length > 0;
 // its handler and every route it calls (see readonly-post-report.md, 2026-09-21). The static
 // method rule stays the DEFAULT for every tool that has not been individually cleared this way —
 // widening it generally would have re-opened the exact class LOCATION_UNBOUND exists to catch.
+// `get_funnel` and `find_ghl_site` were cleared the same way on 2026-12-24 (bl-1588, with the owner's yes): one POST each, a list of webinar
+// sessions and a count of clicks. Without a client their answer names the account that they read (account-read.mjs).
 // `get_studio_preview` was investigated and EXCLUDED: its POST `/sandbox` route provisions
 // (creates) a sandbox when one isn't ready, so it is a write despite reading like a preview.
 export function classifyCall(tool, args) {

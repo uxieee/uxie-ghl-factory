@@ -25,7 +25,7 @@ test('every write tool has a row in write-rules.mjs, and every row is a write to
 
 test('the net is under every write tool; the exceptions are these, each with its reason', () => {
   const alone = Object.entries(WRITE_RULES).filter(([, r]) => r.leaveAlone);
-  assert.deepEqual(alone.map(([n]) => n).sort(), ['find_ghl_site', 'get_account_workflow_overview', 'get_funnel', 'get_studio_preview']);
+  assert.deepEqual(alone.map(([n]) => n).sort(), ['get_account_workflow_overview', 'get_studio_preview']);
   for (const [name, r] of alone) assert.ok(r.leaveAlone.length > 20, name);
   for (const t of writeTools) assert.equal(typeof t.handler.inner, WRITE_RULES[t.name].leaveAlone ? 'undefined' : 'function', t.name);
 });

@@ -33,7 +33,7 @@ export const OWN_HANDLING = Object.freeze({
   build_workflow: 'refuses it with the name of the step',
   edit_workflow: 'refuses it in the steps that go out with the name of the step, and each other mark as all tools do',
   raw_request: 'refuses it in each write with the place in the body; a GET stores nothing',
-  ...Object.fromEntries(['find_ghl_site', 'get_funnel', 'get_studio_preview', 'get_account_workflow_overview', 'test_custom_code', 'set_token_file', 'auth_status', 'search_step_types', 'describe_step_type', 'search_endpoints', 'describe_endpoint', 'compare_page_renders'].map((n) => [n, 'stores nothing'])),
+  ...Object.fromEntries(['get_studio_preview', 'get_account_workflow_overview', 'test_custom_code', 'set_token_file', 'auth_status', 'search_step_types', 'describe_step_type', 'search_endpoints', 'describe_endpoint', 'compare_page_renders'].map((n) => [n, 'stores nothing'])),
 });
 const isReader = (tool) => tool.readOnly === true || (Boolean(tool.capabilities?.length) && tool.capabilities.every((c) => c.method === 'GET'));
 

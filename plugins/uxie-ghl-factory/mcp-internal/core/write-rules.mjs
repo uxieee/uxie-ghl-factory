@@ -250,8 +250,6 @@ export const WRITE_RULES = {
       list: async (ctx) => { const { rows, truncated } = await listAllDocuments({ call: ctx.call }, ctx.args.locationId); if (!rows || truncated) throw new Error('the document list could not be read in full'); return rows; },
       // The load of a template goes on after the answer: "processing" makes the tool wait for the steps.
       json: (row) => ({ ...withId(row), data: { status: 'processing', target: { assetId: row._id ?? row.id } } }) })) },
-  get_funnel: { leaveAlone: 'its POST lists webinar sessions: a read' },
-  find_ghl_site: { leaveAlone: 'its POST counts redirect clicks: a read' },
   edit_redirects: { next: (a) => ({ tool: 'find_ghl_site', args: { ...loc(a), includeRedirects: true } }), reads: ['POST /funnels/lookup/exists'],
     writes: [created({ on: 'POST /funnels/lookup/redirect', kind: 'redirect', list: redirects, name: (b) => `${b.domain} ${b.path}`, nameOf: (r) => `${r.domain} ${r.path}`, json: (row) => ({ data: withId(row) }) }),
       changed({ on: 'PATCH /funnels/lookup/redirect/{id}', again: '/funnels/lookup/redirect/list' }),
