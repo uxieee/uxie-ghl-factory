@@ -155,9 +155,10 @@ check(draft.data?.publishState?.pinned === false, 'a never-published page report
 
 // 3. PUBLISH, AND THE FREEZE IT CAUSES ---------------------------------------------------------
 const pub = await build(true);
-check(pub.ok === true && pub.data?.published?.verified === true,
+// The probe funnel has no domain, so nobody can open the page: the tool names the live version under publicState and does not say "published".
+check(pub.ok === true && typeof (pub.data?.publicState?.liveVersion ?? pub.data?.published?.versionId) === 'string',
   'publish-version reads back as pageType:"live" on a SEPARATE request', pub.ok ? '' : `${pub.code}: ${pub.detail}`);
-check(pub.data?.published?.pageType === 'live', 'a published version is stamped "live", not "published"');
+check(pub.data?.publicState ? !('published' in pub.data) : pub.data?.published?.verified === true, 'a page that nobody can open is not called published');
 
 const after = await build(false);
 check(after.data?.publishState?.pinned === true, 'the page is now PINNED');

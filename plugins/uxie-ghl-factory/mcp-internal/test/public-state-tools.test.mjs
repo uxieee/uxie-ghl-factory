@@ -58,3 +58,30 @@ test('a split test does not start with a hidden variation: the answer names the 
   const a = funnels({ variationHidden: true }); const r = await edit(a, { op: 'split-test', action: 'start', stepId: 'S1' });
   assert.equal(r.code, 'VALIDATION_FAILED'); assert.match(r.detail, /hidden.*"op":"publish-page","pageId":"PV"/s); assert.equal(a.db.funnel.steps[0].split, false);
 });
+
+// ── the content of a page ──
+const buildPage = (a, args) => tool('build_funnel_page').handler({ locationId: 'LOC', funnelId: 'F1', confirm: true, ...args }, a.deps);
+const css = [{ op: 'page', customCss: '.a{color:red}' }];
+
+test('clone-step, then edits with publish:true → the first sentence says that nobody can open the page, not "published"; after publish-page the same call says published', async () => {
+  const a = funnels(); const made = await tool('edit_funnel').handler({ locationId: 'LOC', funnelId: 'F1', op: 'clone-step', stepId: 'S1', confirm: true }, a.deps); assert.equal(made.ok, true, JSON.stringify(made).slice(0, 500));
+  const copy = { pageId: 'PC', stepId: 'SC', stepName: 'Sales (Clone)', edits: css, publish: true };
+  const r = await buildPage(a, copy); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 700));
+  assert.match(JSON.stringify(r.data), /^\{"publicState":\{"note":"Hidden: nobody can open \/sales-page-468236, \/sales-page-468236-page yet\. To open the page: edit_funnel /);
+  assert.equal('published' in r.data, false); assert.equal(r.data.publicState.liveVersion, 'v1'); assert.doesNotMatch(JSON.stringify(r), /the public page changes|"verified":true/);
+  const call = JSON.parse(r.data.publicState.note.match(/edit_funnel (\{.*?\})\./)[1]); assert.equal((await tool('edit_funnel').handler(call, a.deps)).ok, true);
+  const again = await buildPage(a, { ...copy, edits: [{ op: 'page', customCss: '.a{color:blue}' }] }); assert.equal(again.ok, true, JSON.stringify(again).slice(0, 700));
+  assert.equal(again.data.published.verified, true); assert.equal('publicState' in again.data, false);
+});
+
+test('edits as a draft on a hidden page: the first sentence says it too; on an open page nothing is added', async () => {
+  const a = funnels({ variationHidden: true }); const hidden = await buildPage(a, { pageId: 'PV', stepId: 'S1', stepName: 'Sales', edits: css });
+  assert.equal(hidden.ok, true, JSON.stringify(hidden).slice(0, 700)); assert.match(hidden.data.publicState.note, /^Hidden: nobody can open \/b yet/); assert.equal('liveVersion' in hidden.data.publicState, false);
+  const open = await buildPage(a, { pageId: 'P2', stepId: 'S2', stepName: 'Thanks', edits: css }); assert.equal(open.ok, true); assert.equal('publicState' in open.data, false);
+});
+
+test('the preview of a publish names the open address; create_funnel names the last step', async () => {
+  const r = await buildPage(funnels(), { pageId: 'P1', stepId: 'S1', publish: true, confirm: false, sections: [{ columns: [{ widthPct: 100, elements: [{ meta: 'heading', html: 'Hi', tag: 'h1' }] }] }] });
+  assert.equal(r.code, 'CONFIRM_REQUIRED', JSON.stringify(r).slice(0, 400)); assert.match(r.data.preview.note, /if that address is open \(a new page is hidden until edit_funnel op publish-page\)/);
+  assert.match(tool('create_funnel').description, /Next steps: .*build_funnel_page → edit_funnel publish-page\./);
+});

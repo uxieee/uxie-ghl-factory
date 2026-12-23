@@ -137,7 +137,8 @@ import {
   leaves as filterLeaves,
 } from './smart-lists.mjs';
 import { publishStateOf } from './page-publish-state.mjs';
-import { funnelState, hiddenPageNote, hiddenVariation, newPageNote } from './public-state.mjs';
+import { hiddenVariation, newPageNote } from './public-state.mjs';
+import { pageAddress, pageAnswer } from './page-address.mjs';
 import { publicGuard } from './public-guard.mjs';
 import { planPipelineEdit, readBackWithBackoff, readBaseWithBackoff, RECENT_WRITE_MS, COLOR_RENDER_MODES, strayArrivals, cardsInRemovedStages } from './pipelines.mjs';
 import { CLOSE_DATE_BUCKETS, DRILLDOWN_BY, FORECAST_VIEWS, GROUP_BY, PATHS as FORECAST_PATHS, forecastBody, nameMaps, shapeForecast } from './forecast.mjs';
@@ -2365,7 +2366,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     ...(pdpStylingWarning(pageData, appendedScope) ? { pdpStyling: pdpStylingWarning(pageData, appendedScope) } : {}),
     willPublish: args.publish === true,
     note: args.publish === true
-      ? 'Writes a draft through autosave AND PUBLISHES it: the public page changes. Nothing outside the named ops changes.'
+      ? 'Writes a draft through autosave AND PUBLISHES it: visitors see it where the page has an open address. Nothing outside the named ops changes.'
       : 'Writes a DRAFT through autosave. Nothing outside the named ops changes. A published page shows neither content nor SEO changes until it is published again (publish:true).' };
   if (args.confirm !== true) {
     // The preview names what a builder save would undo in this page (w7-2, bl-490, bl-517) before anything is written.
@@ -2456,6 +2457,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
       seen: [wrong.length ? `Not as sent: ${wrong.join(', ')}.` : '', done ? `But ${done.what} is saved.` : ''].filter(Boolean).join(' '),
       again: done ? `Send only ${worst.what} again.` : 'You can send the same call again.' }), out);
   }
+  let published = null;
   if (args.publish === true) {
     // The public page serves the published VERSION — content and SEO alike (corpus funnels/40-rules
     // silent-failures rule 31) — so an edit reaches visitors only when the version this autosave minted
@@ -2465,9 +2467,10 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     if (built.failure) return withFailureData(built.failure, { ...out, ...built.failure.data });
     const pub = await publishPageVersion({ gw, args, versionId: built.versionId, rows: built.rows, waits, send: safeGatewayCall });
     if (pub.failure) return withFailureData(pub.failure, { ...out, ...pub.failure.data });
-    Object.assign(out, pub.landed ?? {}, { published: { versionId: built.versionId, pageType: pub.published.pageType, verified: true } });
+    Object.assign(out, pub.landed ?? {});
+    published = { versionId: built.versionId, pageType: pub.published.pageType, verified: true };
   }
-  return ok(decoratePageResult(out, pageData));
+  return ok(pageAnswer(decoratePageResult(out, pageData), { address: await pageAddress({ gw, args, funnel }), published }));
 }
 
 // find_ghl_site includeRedirects: the read half of the URL-redirect screen (domains, every redirect across
@@ -14122,7 +14125,7 @@ export const TOOLS = [
         ...(billingCheckouts(pageData).length ? { billingAddress: { checkouts: billingCheckouts(pageData), note: BILLING_ON_SAVE_NOTE } } : {}),
         ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}),
         note: args.publish === true
-          ? 'This writes a draft AND PUBLISHES it — the page becomes visible to the public at its mapped path. It does not map a path that does not already exist.'
+          ? 'This writes a draft AND PUBLISHES it: the public sees it at its mapped path, if that address is open (a new page is hidden until edit_funnel op publish-page). It does not map a path that does not already exist.'
           : 'This writes a DRAFT. It does not publish, and it does not map a public path.',
         willPublish: args.publish === true,
       };
@@ -14250,16 +14253,20 @@ export const TOOLS = [
         const vres = await gw.call('GET', `/funnels/builder/get-versions?pageId=${encodeURIComponent(args.pageId)}`);
         if (Array.isArray(vres.json)) versions = vres.json;
       }
-      // fn-4 (2026-11-08): one function (core/page-publish-state.mjs). Recomputed after a verified publish, below.
-      let publishState = publishStateOf(versions);
+      // fn-4 (2026-11-08): one function (core/page-publish-state.mjs). Each exit reads the address once, after its last write.
+      let address = null;
+      const stateNow = async (rows, more) => {
+        address = await pageAddress({ gw, args });
+        return { publishState: publishStateOf(rows, { ...more, address }), ...(address.hidden === false ? {} : { publicState: { note: address.note, hidden: address.hidden } }) };
+      };
 
       let published = null;
-      let address = null;
+      let state = null;
       if (args.publish === true) {
         if (!stored) {
           return withFailureData(
             readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `${notStored()} So it was NOT published (a publish pins the public page to this version).` }),
-            { readBack: { sections: storedIds.length, missingSections: missing }, publishState, ...readBackData(settledRead, nextPageRead) },
+            { readBack: { sections: storedIds.length, missingSections: missing }, ...(await stateNow(versions)), ...readBackData(settledRead, nextPageRead) },
           );
         }
         // userId is REQUIRED by publish-version and its absence 422s. A blank one is the shape a
@@ -14269,32 +14276,31 @@ export const TOOLS = [
             fail(CODES.VALIDATION_FAILED,
               'this credential carries no user id, and publish-version requires one',
               'Re-capture the token (uxie-ghl-factory:internal-connect), or omit publish and publish from the builder.'),
-            { publishState },
+            await stateNow(versions),
           );
         }
-        if (built.failure) return withFailureData(built.failure, { publishState, versionsSeen: versions.length, ...built.failure.data });
+        if (built.failure) return withFailureData(built.failure, { ...(await stateNow(versions)), versionsSeen: versions.length, ...built.failure.data });
         const pub = await publishPageVersion({ gw, args, versionId: built.versionId, rows: versions, waits, send: safeGatewayCall });
-        if (pub.failure) return withFailureData(pub.failure, { publishState, ...pub.failure.data });
+        if (pub.failure) return withFailureData(pub.failure, { ...(await stateNow(versions)), ...pub.failure.data });
         published = pub.published;
         landed = pub.landed ?? landed;
         // fn-4 (QA, fn-3r): the state the result reports is the one AFTER this publish, read back on its own request.
-        publishState = publishStateOf(pub.rows, { justPublished: built.versionId });
-        // The content is published now. That does not open an address that is hidden (edit_funnel hides a new page).
-        const rows = await funnelState(gw, args.locationId, args.funnelId).then((s) => s.rows, () => null);
-        const hidden = rows && hiddenPageNote({ rows, account: args.locationId, funnelId: args.funnelId, pageId: args.pageId, stepId: args.stepId });
-        address = hidden ? { hidden: true, note: hidden } : rows ? null : { hidden: null, note: `It is not known if people can open the page: its addresses could not be read. Read ${readCall({ tool: 'get_funnel', args: { locationId: args.locationId, funnelId: args.funnelId, view: 'lookups' } })}.` };
-      }
+        state = await stateNow(pub.rows, { justPublished: built.versionId });
+      } else state = await stateNow(versions);
+      const { publishState } = state;
 
       let render = null;
       if (args.verifyUrl) {
         const markers = pageData.sections.flatMap((s) => s.elements.filter((e) => e.type === 'element').map((e) => `c${e.id}`));
         const codes = [];
+        const nobodyCan = address.hidden === true;
         let found = false;
         for (let i = 0; i < 6 && !found; i++) {
           try {
             const res = await fetch(`${args.verifyUrl}${args.verifyUrl.includes('?') ? '&' : '?'}x=${Math.random()}`);
             codes.push(res.status);
             if (res.status === 200) { const html = await res.text(); found = markers.every((m) => html.includes(m)); }
+            else if (nobodyCan) break;
           } catch (e) { codes.push(String(e.message ?? e)); }
           if (!found) await new Promise((r) => setTimeout(r, 2000));
         }
@@ -14303,10 +14309,11 @@ export const TOOLS = [
         // miss be read as evidence about the draft just written.
         const pinnedAndUnpublished = publishState.pinned && args.publish !== true;
         render = { codes, allNodesPresent: found,
-          measures: pinnedAndUnpublished ? 'the PUBLISHED version, not this write' : 'this write',
-          note: pinnedAndUnpublished
+          measures: nobodyCan && !found ? 'nothing: nobody can open the page yet' : pinnedAndUnpublished ? 'the PUBLISHED version, not this write' : 'this write',
+          note: nobodyCan && !found ? 'Nobody can open the page yet, so this URL cannot show it: publicState names the call that opens it.'
+            : pinnedAndUnpublished
             ? 'This page is pinned to a published version, so the public URL cannot show the draft this call wrote — whatever this fetch found, it is not evidence about your write. Re-run with publish:true, or publish from the builder.'
-            : found ? 'every node id appears in the rendered HTML'
+            : found ? `every node id appears in the rendered HTML${nobodyCan ? '; visitors cannot open the page yet (see publicState)' : ''}`
               : 'the render did not show every node — a 200 alone is not proof; the first request after a save can serve the previous compile' };
       }
 
@@ -14321,9 +14328,7 @@ export const TOOLS = [
         kept: keep.kept,
         ...(keep.kept.length ? { keptNote: keptNoteOf(keep.kept) } : {}),
         ...(keep.replaced.length ? { replacedPopups: keep.replaced } : {}),
-        publishState,
-        ...(published ? { published } : {}),
-        ...(address ? { publicState: address } : {}),
+        ...state,
         ...(render ? { render } : {}),
         ...(publishState.pinned && args.publish !== true
           ? { warning: `This page is pinned to a published version with ${publishState.draftsSincePublish} draft(s) stacked behind it. This write is NOT visible at the public URL until the page is published again.` }
@@ -14333,7 +14338,7 @@ export const TOOLS = [
         return withFailureData(readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `HighLevel accepted the save, but: ${notStored()}` }),
           { ...result, ...readBackData(settledRead, nextPageRead) });
       }
-      return ok(result);
+      return ok(pageAnswer(result, { address, published }));
     }, args),
   },
   {
@@ -14352,7 +14357,7 @@ export const TOOLS = [
       + 'embeds a form from GHL\'s template account that does not exist here — rebind it. Other templates '
       + 'are not offered: an install can bring side assets. The funnels list\'s "Build with AI" (the AI '
       + 'builder; it creates a funnel on click) is left to the UI — this tool plus build_funnel_page is the '
-      + 'deterministic path. Next steps: edit_funnel settings (domain) → create-step → build_funnel_page.',
+      + 'deterministic path. Next steps: edit_funnel settings (domain) → create-step → build_funnel_page → edit_funnel publish-page.',
     inputSchema: schema({
       locationId: z.string(),
       kind: z.enum(FUNNEL_KINDS),

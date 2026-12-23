@@ -359,8 +359,12 @@ will not.
 recompiles from node `styles`/`wrapper`/`extra`/`customCss`. Write one and the page looks right in
 the builder and naked in public, or the reverse.
 
-🔴 **Publishing FREEZES the page.** The public URL serves the newest `live` version if one exists,
-and falls back to the newest draft if the page has never been published. So while unpublished,
+🔴 **A new page is hidden.** `edit_funnel` hides a page that it makes (unless `leavePublic: true`), and `publish:true` does
+not open it: it only sets the version. Nobody can open the page until `edit_funnel` op `publish-page`. `build_funnel_page` says "published" only when
+the address is open; else `publicState`, first in its answer, names the call that opens it.
+
+🔴 **Publishing FREEZES the page.** The URL of an open page serves the newest `live` version if one exists,
+and falls back to the newest draft if the page has never been published. So while no version is live,
 every autosave appears publicly and publishing looks optional — and the first publish pins the page,
 after which every later write is invisible in public with a 201 on each one. 🔴 A NEW page can pin itself
 without a publish: measured 2026-09-29, a fresh step's second autosave turned its FIRST version live, and the
@@ -382,7 +386,7 @@ Load only what the job needs.
 | a page 404s, or a step lost its route | [`references/websites.md`](references/websites.md) — routing, and what a domain attach silently renames |
 | "Unable to find form", a dead calendar, a blank heading | **run `audit_site`** — then `websites.md` for the reference shapes |
 | a page 404s on a path the step record says it owns | **run `audit_site`** — routing is materialised at attach time and never recomputed; the repair is a `PUT /funnels/lookup/{lookupId}`, which the finding names with the ids filled in |
-| the builder shows my change and the public URL does not | the publish-freeze rule above; read `publishState` |
+| the builder shows my change and the public URL does not | the two rules above; read `publicState` and `publishState` |
 | set up an A/B test | `websites.md` — it works, and it needs **six** things |
 | websites, global sections, blogs, stores | [`references/websites.md`](references/websites.md) |
 | every `build_funnel_page` key, op, animation, popup and font rule | [`references/build-funnel-page.md`](references/build-funnel-page.md) |

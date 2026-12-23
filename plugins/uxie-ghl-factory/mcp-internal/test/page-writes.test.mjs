@@ -44,6 +44,7 @@ function page({ stored, save = 'ok', publish = 'ok', failReads = null, lateLive 
       return answer(publish);
     }
     if (path.startsWith('/funnels/funnel/fetch/')) return { ok: true, status: 200, json: { data: { _id: 'F1', name: 'F', locationId: LOC, steps: [{ id: 'S1', name: 'Step', type: 'optin_funnel_page', pages: ['P1'] }] } } };
+    if (path.startsWith('/funnels/lookup/list')) return { ok: true, status: 200, json: { data: [{ _id: 'L1', typeId: 'P1', type: 'page', path: '/s', publishStatus: 'live' }] } };
     if (path.startsWith('/funnels/page/')) return { ok: true, status: 200, json: { _id: 'P1', locationId: LOC, funnelId: 'F1', name: 'Step', url: '/s', meta: { title: 'T' } } };
     if (path.startsWith('/funnels/builder/page/data')) return { ok: true, status: 200, json: structuredClone(data) };
     if (path.startsWith('/funnels/builder/get-versions')) {

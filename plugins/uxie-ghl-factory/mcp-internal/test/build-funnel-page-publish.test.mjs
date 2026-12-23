@@ -31,8 +31,10 @@ const pubHandler = async (args, dependencies) => {
   return tool.handler({ ...args, confirmationToken: first.data.confirmationToken }, dependencies);
 };
 
+const row = (typeId, path, publishStatus) => ({ _id: path, typeId, path, publishStatus });
+const OPEN = [row('S1', '/x', 'live'), row('P1', '/x-page', 'live')];
 // versionsFn is called fresh each time so a test can change the answer after the publish write.
-const deps = ({ versions = [], uid = 'USER1', calls = [], publishStatus = 201, sections = null, lookups = [] }) => ({
+const deps = ({ versions = [], uid = 'USER1', calls = [], publishStatus = 201, sections = null, lookups = OPEN, funnel }) => ({
   state: {}, sleep: async () => {},
   makeGw: () => ({
     uid,
@@ -40,7 +42,8 @@ const deps = ({ versions = [], uid = 'USER1', calls = [], publishStatus = 201, s
       calls.push({ method, path, body });
       if (path.startsWith('/funnels/builder/autosave/')) return { ok: true, status: 201, json: { ok: true } };
       if (path.startsWith('/funnels/page/')) return { ok: true, status: 200, json: { _id: 'P1', locationId: 'LOC', funnelId: 'F1', meta: { title: 'Kept title', description: 'Kept description', language: 'en' } } };
-      if (path.startsWith('/funnels/lookup/list')) return lookups ? { ok: true, status: 200, json: { data: lookups } } : { ok: false, status: 503, json: null };
+      if (path.startsWith('/funnels/lookup/list')) return lookups ? { ok: true, status: 200, json: Array.isArray(lookups) ? { data: lookups } : lookups } : { ok: false, status: 503, json: null };
+      if (path.startsWith('/funnels/funnel/fetch/') && funnel !== undefined) return funnel ? { ok: true, status: 200, json: { data: funnel } } : { ok: false, status: 503, json: null };
       if (path.startsWith('/funnels/builder/page/data')) {
         return { ok: true, status: 200, json: { sections: sections ?? lastSent(calls) } };
       }
@@ -71,12 +74,76 @@ test('publish is opt-in: the default run sends no publish-version call', async (
   assert.equal(res.data.published, undefined);
 });
 
-test('publish:true on a page whose address is hidden: the answer says that nobody can open it yet, and names the call', async () => {
-  const row = (typeId, path, publishStatus) => ({ _id: path, typeId, path, publishStatus }); const run = (lookups) => pubHandler({ ...base, publish: true }, deps({ versions: (calls) => [v('new', calls.some((c) => c.path === '/funnels/builder/publish-version') ? 'live' : 'draft', 200), v('a', 'draft', 100)], lookups }));
-  const hidden = await run([row('S1', '/x', 'unpublished'), row('P1', '/x-page', 'unpublished')]); assert.equal(hidden.ok, true, JSON.stringify(hidden)); assert.equal(hidden.data.publicState.hidden, true);
-  assert.match(hidden.data.publicState.note, /^Hidden: the content is saved, but nobody can open \/x, \/x-page yet.*"op":"publish-page","pageId":"P1"/s);
-  const open = await run([row('S1', '/x', null), row('P1', '/x-page', 'live')]); assert.equal(open.ok, true); assert.equal('publicState' in open.data, false);
-  const unknown = await run(null); assert.equal(unknown.ok, true); assert.equal(unknown.data.publicState.hidden, null); assert.match(unknown.data.publicState.note, /not known.*get_funnel/s);
+// A published version is not a public page: "published" and "verified" stand only when a read shows an open address.
+const HIDDEN = [row('S1', '/x', 'unpublished'), row('P1', '/x-page', 'unpublished')];
+const asPublished = (lookups, more) => pubHandler({ ...base, publish: true, ...more }, deps({ versions: (calls) => [v('new', calls.some((c) => c.path === '/funnels/builder/publish-version') ? 'live' : 'draft', 900), v('old', 'draft', 100)], lookups }));
+const firstWords = (r) => JSON.stringify(r.data);
+test('publish:true on a hidden page: not called published or verified, and the first sentence says that nobody can open it yet and names the call', async () => {
+  const r = await asPublished(HIDDEN); assert.equal(r.ok, true, JSON.stringify(r));
+  assert.match(firstWords(r), /^\{"publicState":\{"note":"Hidden: nobody can open \/x, \/x-page yet\. To open the page: edit_funnel \{.*publish-page/);
+  assert.match(r.data.publicState.note, /"op":"publish-page","pageId":"P1"/); assert.equal(r.data.publicState.hidden, true); assert.equal(r.data.publicState.liveVersion, 'new');
+  for (const key of ['published', 'willPublish', 'note']) assert.equal(key in r.data, false, key);
+  assert.doesNotMatch(JSON.stringify(r), /Verified|visible to the public/);
+  assert.match(r.data.publishState.servingNote, /^Nobody can open the page yet.*When it is open, the public URL serves version new, the one this call published/);
+});
+
+test('publish:true on a page without an address, or with one that cannot be read: not called published either', async () => {
+  const none = await asPublished([row('S9', '/other', 'live')]); assert.equal(none.ok, true); assert.equal('published' in none.data, false);
+  assert.match(firstWords(none), /^\{"publicState":\{"note":"No address: nobody can open the page yet.*\\"op\\":\\"settings\\"/); assert.match(none.data.publishState.servingNote, /^Nobody can open the page yet/);
+  for (const lookups of [null, { odd: true }]) {
+    const unknown = await asPublished(lookups); assert.equal(unknown.ok, true); assert.equal('published' in unknown.data, false); assert.equal(unknown.data.publicState.hidden, null);
+    assert.match(unknown.data.publicState.note, /^It is not known if people can open the page.*get_funnel.*lookups/s); assert.match(unknown.data.publishState.servingNote, /^It is not known if people can open the page.*If they can, the public URL serves version new/);
+  }
+});
+
+test('publish:true on a page with an open address: published and verified, and no word about hidden', async () => {
+  for (const lookups of [[row('S1', '/x', null), row('P1', '/x-page', 'live')], [row('S1', '/x', 'unpublished'), row('P1', '/x-page', null)]]) {
+    const r = await asPublished(lookups); assert.equal(r.ok, true); assert.equal(r.data.published.verified, true); assert.equal('publicState' in r.data, false);
+    assert.match(r.data.publishState.servingNote, /^Verified after this call's publish/);
+  }
+});
+
+test('only the address of the step is open: it shows the first page of the step, and not a second one', async () => {
+  const rows = [row('S1', '/x', 'live'), row('P1', '/x-b', 'unpublished')];
+  for (const [pages, open] of [[['P1', 'P0'], true], [['P0', 'P1'], false], [null, null]]) {
+    const d = deps({ versions: [v('new', 'draft', 900)], lookups: rows, funnel: pages && { _id: 'F1', steps: [{ id: 'S1', name: 'Step', pages }] } });
+    const r = await tool.handler({ ...base }, d); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 400));
+    assert.equal(r.data.publicState?.hidden, open === null ? null : open ? undefined : true, String(pages)); if (open === false) assert.match(r.data.publicState.note, /nobody can open \/x-b yet/);
+  }
+});
+
+test('a draft on a hidden page: the answer does not say that the public URL serves it', async () => {
+  for (const [versions, serves] of [[[v('a', 'draft', 100)], /When it is open, the public URL serves the draft this call just wrote/], [[v('a', 'draft', 200), v('b', 'live', 100)], /When it is open, the public URL serves the published version, NOT the draft/]]) {
+    const r = await tool.handler({ ...base }, deps({ versions, lookups: HIDDEN })); assert.equal(r.ok, true);
+    assert.match(firstWords(r), /^\{"publicState":\{"note":"Hidden: /); assert.match(r.data.publishState.servingNote, /^Nobody can open the page yet/); assert.match(r.data.publishState.servingNote, serves);
+  }
+});
+
+test('a publish that fails, or a page that is not stored, on a hidden page: the failure says who can open it, and never "saved" for a page that is not', async () => {
+  const refused = await pubHandler({ ...base, publish: true }, deps({ versions: [v('new', 'draft', 900)], lookups: HIDDEN, publishStatus: 422 })); assert.equal(refused.ok, false);
+  const lost = await pubHandler({ ...base, publish: true }, deps({ versions: [v('new', 'draft', 900)], lookups: HIDDEN, sections: [] })); assert.equal(lost.ok, false);
+  const draft = await tool.handler({ ...base }, deps({ versions: [v('new', 'draft', 900)], lookups: HIDDEN, sections: [] })); assert.equal(draft.data.stored, false);
+  const noUser = await pubHandler({ ...base, publish: true }, deps({ versions: [v('new', 'draft', 900)], lookups: HIDDEN, uid: ' ' })); assert.equal(noUser.ok, false);
+  for (const r of [refused, lost, draft, noUser]) { assert.match(r.data.publicState.note, /^Hidden: nobody can open/); assert.doesNotMatch(r.data.publicState.note, /saved/); assert.match(r.data.publishState.servingNote, /^Nobody can open/); }
+});
+
+test('verifyUrl on a hidden page: one request, and the note names the cause', async () => {
+  const prevFetch = globalThis.fetch; let asked = 0;
+  globalThis.fetch = async () => { asked += 1; return { status: 404, text: async () => 'not found' }; };
+  try {
+    const r = await asPublished(HIDDEN, { verifyUrl: 'https://example.com/x' });
+    assert.equal(asked, 1); assert.deepEqual(r.data.render.codes, [404]); assert.equal(r.data.render.allNodesPresent, false);
+    assert.match(r.data.render.note, /^Nobody can open the page yet, so this URL cannot show it/); assert.doesNotMatch(r.data.render.measures, /^this write/);
+  } finally { globalThis.fetch = prevFetch; }
+});
+
+test('verifyUrl on a hidden page finds the text: the preview address shows it, visitors still do not', async () => {
+  const prevFetch = globalThis.fetch; const d = deps({ versions: [v('a', 'draft', 100)], lookups: HIDDEN, calls: (globalThis.__sent = []) });
+  globalThis.fetch = async () => ({ status: 200, text: async () => JSON.stringify(globalThis.__sent.filter((c) => c.path.startsWith('/funnels/builder/autosave/')).flatMap((c) => c.body.pageData.sections.flatMap((s) => s.elements.map((e) => `c${e.id}`)))) });
+  try {
+    const r = await tool.handler({ ...base, verifyUrl: 'https://example.com/preview/P1' }, d);
+    assert.equal(r.data.render.allNodesPresent, true); assert.match(r.data.render.note, /every node id appears.*[Vv]isitors cannot open the page yet/);
+  } finally { globalThis.fetch = prevFetch; delete globalThis.__sent; }
 });
 
 test('an UNPUBLISHED page reports the draft-fallback regime, and no stale warning', async () => {
