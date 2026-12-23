@@ -13,6 +13,7 @@
 // name stay, and auth_status says so.
 import { CODES, fail } from './errors.mjs';
 import { accountArguments, valuesAt } from './location-binding.mjs';
+import { alsoToHold } from './raw-saves.mjs';
 import { wirePathname } from './send-class.mjs';
 import { onlyChecks } from './write-rules.mjs';
 
@@ -304,7 +305,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     const lists = i > at[0] && at.every((x) => x === i || !open.has(x)) && rowOf('GET', wire.slice(0, i).join('/')) ? `Ask GET ${wire.slice(0, i).join('/')} first: it stands below an object that is known as ours now, so the server remembers its rows, and the same call goes through. ` : '';
     const list = [...new Set(names.map((x) => (nameOf(x.at) ? `"${nameOf(x.at)}"` : 'a value')))].slice(0, 5).join(', ');
     return fail(CODES.LOCATION_FORBIDDEN, `nobody can say whose object ${[open.size && `${word ? `"${word}" in ` : ''}the path of this ${method} request names`, list && `${list} in this ${method} request names`].filter(Boolean).join(', and whose object ')}: HighLevel takes the id of every account of this login`,
-      `Nothing was sent. ${!open.size ? '' : !read ? 'No read of the catalogue shows it. ' : `GET ${read.get} ${{ failed: 'was asked and gave no answer', foreign: 'was asked and names another account too', silent: 'was asked and names no account' }[read.how]}. `}${lists}${lists && !list ? '' : `Find ${[open.size && !lists && 'the object', list].filter(Boolean).join(' and ')} in a list of this account: when the request for the list names this account (locationId in the query, or in the path of a known route), the server remembers the rows, and the same call goes through. `}If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.`);
+      `Nothing was sent. ${!open.size ? '' : !read ? 'No read of the catalogue shows it. ' : `GET ${read.get} ${{ failed: 'was asked and gave no answer', foreign: 'was asked and names another account too', silent: 'was asked and names no account' }[read.how]}. `}${lists}${lists && !list ? '' : `Find ${[open.size && !lists && 'the object', list].filter(Boolean).join(' and ')} in a list of this account: when the request for the list names this account (locationId in the query, or in the path of a known route), the server remembers the rows, and the same call goes through. `}If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.${alsoToHold({ method, path, body: content })}`);
   };
 
   /** The account that a list was asked for, at a place where HighLevel reads it: locationId, altId with altType=location, the {locationId} of a known

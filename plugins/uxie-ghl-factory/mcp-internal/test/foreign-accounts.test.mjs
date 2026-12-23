@@ -531,6 +531,13 @@ test('the rows of a list below our own object are ours, and the refusal of a wri
   const inside = world({ answer: (m, p) => (m === 'GET' ? yes(p === `/things/${THING}` ? { id: THING, locationId: MINE, items: [{ id: STEP }] } : { items: [{ id: STEP }] }) : undefined) }); for (let i = 0; i < 2; i += 1) await use(inside, { body: 1 }, async (gw) => gw.call('GET', `/things/${THING}`), { tool: RAW, rowOf: any }); assert.match((await rawWrite(inside, `/other/${STEP}`)).detail, /whose object/, 'the lists inside an object are its content');
 });
 
+test('the first refusal of a save that empties what it does not name says it already, so the second call is right', async () => {
+  const path = `/locations/${MINE}/customValues/${THING}`, w = world({ answer: (m) => (m === 'GET' ? no(404) : undefined) }), save = (body, p = path) => rawWrite(w, p, { method: 'PUT', body, rowOf: only('/locations/{loc}/customValues') });
+  const r = await save({ name: 'New name' }); assert.match(r.detail, /whose object/); assert.match(r.remediation, /empties what it does not name, so the body must also hold value when it is filled/); assert.match(r.remediation, /the same call goes through/); assert.equal(w.sent(), 0);
+  assert.doesNotMatch((await save({ name: 'New name', value: 'Text' })).remediation, /must also hold/, 'the body names it already');
+  assert.doesNotMatch((await save({ name: 'New name' }, `/things/${THING}`)).remediation, /must also hold/, 'a route that is not in the table'); assert.equal(w.sent(), 0);
+});
+
 test('the content of a page does not say whose it is: its record is read first, once', async () => {
   const PAGE = 'Page0000000000000001', DATA = `/funnels/builder/page/data?pageId=${PAGE}`, VERSIONS = `/funnels/builder/get-versions?pageId=${PAGE}`, RECORD = `/funnels/page/${PAGE}`;
   const of = (record) => world({ answer: (m, p) => (p === RECORD ? record : yes({ sections: [{ id: 'x', title: 'their text' }] })) }), read = (w, path, more) => use(w, {}, async (gw) => (await gw.call('GET', path)).json, more);

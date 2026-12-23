@@ -34,7 +34,7 @@ this version have not run in one yet.
   and gives what to send, with the team of the calendar. The public tool `calendars-v3__update-calendar` does not protect the hours.
 - **A raw save that would empty a filled field is refused** for custom values, custom fields and calendars. The refusal holds the content to
   send along and names the tool that does it for you. An empty value or null clears a field on purpose. When the object cannot be read, the
-  refusal says what is possible. For a tag and an event, where nobody has seen what a save does to the rest, the answer says that.
+  refusal says what is possible. When the server asks first whose object it is, that refusal names the fields too. For a tag and an event, where nobody has seen what a save does to the rest, the answer says that.
 - **A file field can get a new name.** `manage_custom_field` sends its file types along. A text box list stays refused, because a save gives its
   rows new ids.
 - **The create tools and `raw_request` refuse two known faults of an action** (bl-469, bl-1583): braces such as `{{custom_values.x}}` in the

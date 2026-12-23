@@ -44,6 +44,13 @@ export async function rawSaveRefusal({ method, path, body, read }) {
     `Use ${row.tool}: it keeps them by itself.${hidden ? ' The stored text holds a secret, so it is not shown here to send along.' : ' Or send the same call with the fields of data.keep in the body.'}`, hidden ? null : { keep });
 }
 
+/** For the refusal of core/foreign-accounts.mjs, which comes before ours: what the body of this save has to hold too, or ''. */
+export function alsoToHold({ method, path, body }) {
+  const { row } = savedRoute(method, path) ?? {}, held = (k) => isMap(body) && [row.names?.[k] ?? k, ...(row.also?.[k] ?? [])].some((n) => Object.hasOwn(body, n));
+  const open = row?.save === 'replaces' ? row.empties.filter((k) => !held(k)).map((k) => row.names?.[k] ?? k) : [];
+  return open.length ? ` This save empties what it does not name, so the body must also hold ${open.join(', ')} when ${open.length > 1 ? 'they are' : 'it is'} filled.` : '';
+}
+
 /** For the answer of a raw save on a route where nobody knows what happens to the rest; else null. */
 export function rawSaveNote({ method, path }) {
   return savedRoute(method, path)?.row.save === 'unknown' ? 'Nobody has seen if HighLevel keeps the fields that this save did not name. Read the object and compare it with what stood there before.' : null;
