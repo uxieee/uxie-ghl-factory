@@ -65,13 +65,14 @@ function leftThere(pageData, section, source, fromPageId) {
 /**
  * Reads the pages that these section specs name. It answers:
  *   sections         the borrowed ones, as they are on their pages
+ *   pages            what those pages hold, for the save: {copyOf} says that its content is a copy of our own (core/foreign-accounts.mjs)
  *   take(spec)       the section for this page
  *   lend(pageData)   puts their style on the page, and answers what the reader must know: [note]
  * Both this function and take() throw with a remediation when a section cannot be taken; nothing is written before that.
  */
 export async function globalSectionsFor(specs, { gw, args }) {
   const wanted = specs.filter(isReference);
-  if (!wanted.length) return { sections: [], take: () => null, lend: () => [] };
+  if (!wanted.length) return { sections: [], pages: [], take: () => null, lend: () => [] };
   const seen = new Set();
   for (const spec of wanted) {
     const { id, fromPageId, ...rest } = spec.globalSection ?? {};
@@ -108,5 +109,5 @@ export async function globalSectionsFor(specs, { gw, args }) {
     taken.push({ section, source, fromPageId });
     return section;
   };
-  return { sections, take, lend: (pageData) => taken.flatMap(({ section, source, fromPageId }) => [...lendStyle(pageData, section, source, fromPageId), ...leftThere(pageData, section, source, fromPageId)]) };
+  return { sections, pages: [...read.values()], take, lend: (pageData) => taken.flatMap(({ section, source, fromPageId }) => [...lendStyle(pageData, section, source, fromPageId), ...leftThere(pageData, section, source, fromPageId)]) };
 }

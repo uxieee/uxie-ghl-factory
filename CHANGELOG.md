@@ -13,12 +13,35 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
-## [1.50.0] — unreleased
+### Changed
+- **A publish keeps the schema (JSON-LD) of the page** (bl-1107, bl-1525). `build_funnel_page` sends the schema of the page along with each save,
+  as the page builder does. Without it, the AI of HighLevel wrote another one at each publish. When another schema is there after the
+  publish, the answer starts with that.
+- **A button that leads nowhere is named** (bl-1104). Every build and page edit says which button has no action, no address, no step or no
+  product; before a publish it is the first sentence. `audit_site` has the same check for all pages.
+- **A style change writes only what you name** (bl-490, bl-1103). A `set` on an element put its whole style on the box around it: a new corner
+  radius made a picture larger. Now the value goes into the rule of the element, in the place of the old one, and the rules for phones still
+  win. An icon of a button that you take away is gone for visitors too (bl-1249). A value for the phone or the tablet shows there also on a page
+  that an older version of the plugin made (bl-1093): a padding of 3 px on the phone was 33 px, because the box kept the old one.
+- **A page asks only for the fonts that it uses** (bl-489), and never for Arial, Georgia and others that every device has. Every full build asked
+  for three fonts that nobody had chosen.
+- **`edit_funnel` changes the name of a step product** (`name`, bl-821), **and the colours and the link text of the cookie banner** (`colors`,
+  `linkText`, bl-1085).
+
+### Fixed
+- **A canonical link given as `{rel, href}` works** (bl-1097). It was stored, and nothing read it. It is stored as `{name, content}` now.
+- A class given as a plain list or as a text shows on the page (bl-561); before, the answer was "ok" and the class was nowhere.
+- The hint `builderSaveWouldChange` names a picture only for a rule that reaches it (bl-1092). A redirect from `/` is refused without the advice
+  to redirect the whole domain (bl-1081).
+
+## [1.50.0] — 2026-12-23
 
 **New pages stay closed until you open them, and work needs fewer requests.** The assistant can prepare a page without visitors seeing it
 half done, it builds a small workflow with 8 requests to HighLevel instead of 35, and it starts again less often because of a small slip
 in a call. In a folder that is bound to one client, it stops when
-something belongs to another client; the first entry names what it cannot see. Every part was tested with recorded or made-up answers of HighLevel. None of it has run in a live account yet.
+something belongs to another client; the first entry names what it cannot see. Every part was tested with recorded or made-up answers of
+HighLevel. Three parts have also run in a live test account, on 2026-12-23: the refusal of wrong arguments, the search for triggers, and
+the held email that a fast-forward no longer skips.
 
 ### Changed
 - **A server that is bound to one client's account does not open or change the objects of another client** (bl-1578). One login reaches
@@ -28,14 +51,16 @@ something belongs to another client; the first entry names what it cannot see. E
     shows nothing, writes nothing and stops. The id of another account of your login is refused in every argument, path, query and body.
     The list of these ids stays in memory, and the refusals of this check name none. Some answers of HighLevel can still show the id of
     another account: a user record, the list of snapshots, the text of an error. Pictures of a copied page and an old id that your own
-    object holds already can still be saved.
-  - *What it asks.* A write with `raw_request` to an object that no answer has shown yet reads it first. When nothing says whose it is,
-    the call is refused with the way on: ask the list of this account, and the same call goes through. `ownerUnknown: "checked"` is for
-    an object that no list shows, and counts for one call. In a replay of 156 recorded writes of real client work this question comes
-    about 15 times, and about 6 times when the list is asked after the first question. None of these writes was refused as foreign.
-  - *What it cannot see.* Some answers of HighLevel name no account. When a tool other than `raw_request` gets such an answer for the id
-    of a foreign object, it goes on. And an account that was made after the start of the server is not known by its id until you start
-    the server again.
+    object holds already, for example an old link in a workflow that came with a snapshot, can still be saved, checked, published and
+    restored.
+  - *What it asks.* A write with `raw_request` to an object that no answer has shown yet reads it first. When nothing says whose it is, the
+    call is refused with the way on: a list of this account that shows the object (the pipelines for a stage, the notes of a contact for a
+    note), and then the same call goes through. For an object that no list shows, `ownerUnknown: "checked"` sends the call once. In a replay
+    of 156 recorded writes of real client work this question comes about 15 times, and about 6 times when the list is asked after the first
+    question. None of these writes was refused as foreign.
+  - *What it cannot see.* Some answers of HighLevel name no account. When a tool other than `raw_request` gets such an answer for the id of
+    a foreign object, it goes on. (The content of a funnel page is such an answer too, so here the server first reads whose page it is.) And
+    an account that was made after the start of the server is not known by its id until you start the server again.
   - `auth_status` says under `otherAccounts` if the list of the other accounts is there. A server that is not bound works as before. To
     work for another client, open the folder of that client, or bind this folder to it with `/uxie-ghl-factory:internal-connect`.
 - **`push_snapshot` refuses a snapshot from an account that it cannot read** when the push holds workflows: a published one arrives live in
@@ -46,8 +71,10 @@ something belongs to another client; the first entry names what it cannot see. E
   `leavePublic: true` opens it at once, as before. `publish: true` in `build_funnel_page` publishes the content only. The second page
   of a split test stays open, because the test sends visitors there; its extra address is hidden.
 - **An argument that a tool does not know is refused at every level** (bl-935, bl-1084, bl-1246). An unknown key inside an object was
-  dropped, so the call answered "ok" and changed nothing. The refusal comes before any request and names the key, its place and the keys
-  that are allowed there. An argument that belongs to another op of `edit_funnel` or to another page edit is refused too.
+  dropped, so the call answered "ok" and changed nothing. The refusal names the place and the keys that are allowed there. It names your key
+  only when it looks like one of them, because a key can hold something private. It comes before any request; the ops of `edit_workflow` are
+  checked after the workflow is read, and before anything is written. An argument that belongs to another op of `edit_funnel` or to another
+  page edit is refused too.
 - **A wrong form with one clear meaning is read** (bl-1564): `"5"` for 5, one value for a list, an object as JSON text, `query` for
   `intent`. A tool that only reads may also cut a text into a list, and its answer says what it understood. A tool that writes never
   guesses a list: it refuses the text and shows the right form.
@@ -70,19 +97,6 @@ something belongs to another client; the first entry names what it cannot see. E
 - **Sections and SEO in one call, and a borrowed global section** (bl-1239, bl-1094). `{sections, seo}` builds a new step at once, and
   `{globalSection: {id, fromPageId}}` puts the shared header or footer of the funnel on a page.
 - **`null` takes an animation away** (bl-800).
-- **A publish keeps the schema (JSON-LD) of the page** (bl-1107, bl-1525). `build_funnel_page` sends the schema of the page along with each save,
-  as the page builder does. Without it, the AI of HighLevel wrote another one at each publish. When another schema is there after the
-  publish, the answer starts with that.
-- **A button that leads nowhere is named** (bl-1104). Every build and page edit says which button has no action, no address, no step or no
-  product; before a publish it is the first sentence. `audit_site` has the same check for all pages.
-- **A style change writes only what you name** (bl-490, bl-1103). A `set` on an element put its whole style on the box around it: a new corner
-  radius made a picture larger. Now the value goes into the rule of the element, in the place of the old one, and the rules for phones still
-  win. An icon of a button that you take away is gone for visitors too (bl-1249). A value for the phone or the tablet shows there also on a page
-  that an older version of the plugin made (bl-1093): a padding of 3 px on the phone was 33 px, because the box kept the old one.
-- **A page asks only for the fonts that it uses** (bl-489), and never for Arial, Georgia and others that every device has. Every full build asked
-  for three fonts that nobody had chosen.
-- **`edit_funnel` changes the name of a step product** (`name`, bl-821), **and the colours and the link text of the cookie banner** (`colors`,
-  `linkText`, bl-1085).
 - **A refused raw request says what to change** (bl-1584). When HighLevel's answer names a field, the advice says: leave it out, add it, or send it
   as another type. Before, it said only to look at the target. 186 of the 318 different refusals in our records become clear.
 - **A tool never writes over a file that is there.** `export_workflow` and `get_workflow_logs` replace only their own earlier file of the same
@@ -93,7 +107,7 @@ something belongs to another client; the first entry names what it cannot see. E
   opens, and the contact stands at that step. `fast_forward_contacts` moved the contact to the next step, so the message was never sent
   and no log said so. Now it moves nobody past such a message, names the contacts, and says which others can move. It also moves nobody
   when it cannot read what the step is. `skipHeldMessage: true` moves them, and the answer lists each message that is not sent. The
-  script of the skill does the same. Not seen live yet.
+  script of the skill does the same. Seen live with an email.
 - **A draft that HighLevel turns on during an edit goes back to draft** (bl-1242). `edit_workflow`, `repair_workflow` and
   `restore_workflow_version` read the status after each change, also when the call stops half way. They set it back only when it is sure
   that this call caused it. When a person may have done it, they change nothing and tell you (`PUBLIC_STATE_CHANGED`).
@@ -105,14 +119,12 @@ something belongs to another client; the first entry names what it cannot see. E
 - **"Published" means that people can open the page.** `build_funnel_page` said it also for a hidden page. Now it reads the address: when
   the page is hidden, the first sentence says so and names the call that opens it. When HighLevel shows no address, the answer is "not
   known" with the read to do, because HighLevel can list a new address late.
-- **A canonical link given as `{rel, href}` works** (bl-1097). It was stored, and nothing read it. It is stored as `{name, content}` now.
-- A class given as a plain list or as a text shows on the page (bl-561); before, the answer was "ok" and the class was nowhere.
-- The hint `builderSaveWouldChange` names a picture only for a rule that reaches it (bl-1092). A redirect from `/` is refused without the advice
-  to redirect the whole domain (bl-1081).
 - In a page edit, a `set` with a key that it does not take, or that changes nothing, is refused; it said "applied" before. An empty value
   now takes the old one away.
 
 ## [1.49.0] — 2026-12-23
+
+_Not published by itself: 1.50.0 is the first release that holds it._
 
 **Workflow edits that change only what you name, and answers you can trust.** If you edit workflows with an earlier version, update:
 one delete operation could remove every step after the one you named. This version was tested in a live HighLevel test account:

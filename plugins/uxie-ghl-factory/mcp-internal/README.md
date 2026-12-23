@@ -97,7 +97,11 @@ every login that reaches its account, so a bound server looks at two things, for
   hold many accounts on purpose and stay readable.
 - **The other accounts of this login.** An id of one of them is refused anywhere in the arguments, the path, the
   query and the body, also encoded and on a path that the catalogue does not know. An id that already stands at
-  the same place of the same stored object may be saved again; one that the call adds is refused. The address of
+  the same place of the same stored object may be saved again; one that the call adds is refused. A request that
+  only checks its body (`validate-workflows`, `validate-assets`, the code test, the preview of a schedule) is no
+  save: there it is enough that this call has read the id at the same place. A tool that copies our own content (the
+  restore of a version, a copied trigger, a global section, the settings of a funnel) says from which record: then
+  the same place in that record counts. `raw_request` has neither. The address of
   a picture (`msgsndr/<id>/`, `filesafe.space/<id>/`) opens for everybody and does not count in arguments and
   bodies. The server reads the list once for a login (`GET /locations/search`, one request for each 200
   accounts), only when a call holds something that can be such an id. It keeps only the ids, in memory, and
@@ -108,18 +112,23 @@ every login that reaches its account, so a bound server looks at two things, for
 **A write of `raw_request` to an object.** The server remembers the ids of the records and rows that came in
 answers of its own account (the answer of a `POST` that only repeats an id does not count). The rows of a list
 count also when they do not name an account, if the request names this account at a place where HighLevel reads it
-(`locationId`, `altId` with `altType=location`, the `{locationId}` of a catalogued route, `/locations/<id>`) and no
-other object. The server writes to such an object at once. Every other object in the path is read first, each by its
+(`locationId`, `altId` with `altType=location`, the `{locationId}` of a catalogued route, `/locations/<id>`), or
+stands below an object that is known as ours (`/contacts/<id>/notes`), and names nothing else. A row inside such a
+record is known as what it is: a row of `stages` as a stage, for a field like `pipelineStageId`, and as nothing
+else. The server writes to an object that it knows at once. Every other object in the path is read first, each by its
 own `GET`: a foreign owner ends the call, and a read proves only the object that it asked for. An own account in
 the path is no proof; it is enough only when the `GET` of the exact path answers with the object and names nobody.
 The objects that the query and the top of the body name are not read: a field like `id`, `ids` or `template_id`,
 and any other value, list item or key that is exactly an id. They are known from an answer, or stand at the same
-place of the stored object. Everything else is refused, and the refusal names what to look at. Ask the list of the
-account, and the same call goes through. `ownerUnknown:"checked"` is for an object that no list shows: it counts
+place of the stored object. Everything else is refused, and the refusal names what to look at: a list of the
+account, or the list below the object in the path; then the same call goes through. `ownerUnknown:"checked"` is for an object that no list shows: it counts
 for one call and is not remembered. A `#` in the path is refused.
 
-What stays open: an object whose answers never name an account, opened by the other tools by its id alone, looks
-the same as one of ours. An account that was made after the server read the list is not known by its id until the
+**A page.** The content and the versions of a funnel page name no account. Before the first of them, the server reads
+the record of the page (`GET /funnels/page/<id>`), which does: a foreign page is not shown and not written to a file.
+
+What stays open: any other object whose answers never name an account, opened by the other tools by its id alone,
+looks the same as one of ours. An account that was made after the server read the list is not known by its id until the
 next start; its objects still name it. An unknown id deeper inside a raw body is not asked for. And while the
 list is not there (`otherAccounts.layer` is not `on`), an account inside a path that the catalogue does not know,
 or behind a `%2f`, is not seen. Such a write still requires `confirm: true`. `push_snapshot` does not ask the
