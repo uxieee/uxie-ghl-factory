@@ -43,6 +43,11 @@ in a call. Every part was tested with recorded or made-up answers of HighLevel. 
   `validate_workflow` list these conditions.
 
 ### Fixed
+- **A message that waits for the send window is no longer lost** (bl-494, bl-742). HighLevel holds an email or SMS until the send window
+  opens, and the contact stands at that step. `fast_forward_contacts` moved the contact to the next step, so the message was never sent
+  and no log said so. Now it moves nobody past such a message, names the contacts, and says which others can move. It also moves nobody
+  when it cannot read what the step is. `skipHeldMessage: true` moves them, and the answer lists each message that is not sent. The
+  script of the skill does the same. Not seen live yet.
 - **A draft that HighLevel turns on during an edit goes back to draft** (bl-1242). `edit_workflow`, `repair_workflow` and
   `restore_workflow_version` read the status after each change, also when the call stops half way. They set it back only when it is sure
   that this call caused it. When a person may have done it, they change nothing and tell you (`PUBLIC_STATE_CHANGED`).
