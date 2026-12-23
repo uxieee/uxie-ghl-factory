@@ -117,16 +117,14 @@ Inbound deployment is a routing table (one row per channel), not a toggle on the
 config, `references/outbound-and-campaigns.md`). The mute
 symptom: contacts get created, no reply, no enrolment, no error anywhere. Diagnose in this order:
 
-1. Read the routing rows (`raw_request`, `host:"ai"`; no agent read shows them) and fix any row pointing at
-   nothing — `set_agent_deployment` with `allIdentifiers: true` ("All widgets"). The table is account-wide: check the
-   preview's `collisions` before confirming.
-2. Only after every row checks out: the per-contact switch, `mode`, `channels[]`, then the prompt. The switch is
+1. `get_ai_configuration_bundle` with `view:"checks"` and the `agentId`. It names a channel that points at nothing, a tag
+   nobody has, a booking calendar that is off, hours without a channel and more, each with its repair. Fix a row with
+   `set_agent_deployment`; the table is account-wide, so check the preview's `collisions` before confirming.
+2. Only after that: the per-contact switch, `mode`, `channels[]`, then the prompt. The switch is
    `get_contact_ai_status` (read) and `set_contact_ai_status` (a write: confirm with the user first). To see why the bot
    wrote one reply, `get_ai_response_details` returns the prompt, history and retrieval behind that one outbound message.
-3. If working hours are on: an editor Save with **no channel ticked** in Deploy → Schedule → Working hours sends only the
-   agent PUT and silently skips the working-hours write — no error, no toast `[proven-live 2026-10-29]` (corpus
-   `40-rules/builder-vs-server.md`). Read `GET /ai-employees/employees/{agentId}/working-hours` (404 = no record) before
-   trusting what the editor showed.
+3. Hours that the editor "saved" with **no channel ticked** were never stored, without an error. Read
+   `GET /ai-employees/employees/{agentId}/working-hours` (404 = no record).
 
 Clone rule: Live chat stays on *All widgets*, never a specific widget id — ids change on a clone
 (inferred — the clone path itself was not re-executed). Endpoints, row shape and the exact PATCH
@@ -137,7 +135,7 @@ body: `references/conversation-ai.md` → "Deployment — the routing table"; co
 Follow `${CLAUDE_PLUGIN_ROOT}/docs/specialist-contract.md` (recon → brief → intake →
 blueprint → approval → execute → verify).
 
-Recon here = read existing agents before asking anything:
+Recon here = read existing agents before asking anything, `get_ai_configuration_bundle view:"checks"` first:
 - **Public API (fast, cheap, ToS-clean):** the `ghl` MCP's `conversation-ai`, `voice-ai`,
   and `agent-studio` categories — list/read existing agents at the façade level.
 - **Internal API (deep config):** for the real config the public façade doesn't expose
@@ -249,9 +247,8 @@ Never hand-roll these calls: drive them through the `engine/` compilers.
 - **Never invent facts.** No price, discount, guarantee, hour or service that is not in the inputs. Write a placeholder
   that says the team will confirm it.
 - **Promise only what the agent can do.** Mention booking only when a calendar is attached to the agent.
-- 🔴 **It cannot stay silent.** Told not to reply, it sends a stand-in such as "[No reply provided.]"; when it writes nothing,
-  GHL sends an apology. Give those words one short, real reply, matched on the whole message, or turn the AI off for that
-  contact beforehand (`set_contact_ai_status`; not tested for this, and the bot can answer in about 7 seconds).
+- 🔴 **It cannot stay silent.** Give such a message one short, real reply, matched on the whole message.
+  `get_ai_configuration_bundle view:"checks"` finds this and other faults: run it before an agent goes live.
 
 ## Confirm before anything goes live
 
@@ -291,7 +288,7 @@ different action, does not count. A changed body needs a fresh preview and a fre
 |---|---|
 | create → read → verify → delete | **live-proven** — engine drove a real agent through the internal API and it round-tripped |
 | actions `humanHandOver`, `triggerWorkflow`, `updateContactField`, `stopBot`, `transferBot`, `advancedFollowup` | **live-proven** — created, updated (`PUT /ai-employees/actions/{id}`) and deleted (`DELETE`, which also removes the agent's pointer) on a test account, 2026-09-26 |
-| `appointmentBooking` action | **saved and read back live** (single calendar, via `create_convai_agent`, 2026-09-29); **never run** — running it books. 🔴 The server accepted a DRAFT calendar that the builder refuses ("One or more calendars are inactive/deleted"): check the calendar is active before trusting the action |
+| `appointmentBooking` action | **saved and read back live** (single calendar, via `create_convai_agent`, 2026-09-29); **never run** — running it books. A draft calendar is refused by the tool and named by the check |
 | what a test chat fires | **only Stop Bot.** Handover, Trigger a Workflow and Contact Info produced no action in a trial, so a trial does not prove them (`references/conversation-ai.md` → "Test chat") |
 | list, folders, duplicate, dashboard metrics | **live-proven** — routes and traps in `references/conversation-ai.md` → "Around the agent" |
 | partial-PUT semantics | **a partial PUT merges** — non-default booleans survived a `{locationId, autoPilotMaxMessages}` PUT on a V1 flow bot, a prompt bot and a V2 flow agent (2026-10-30, `live-partial-put-booleans.json`). A reset was recorded 2026-08-28 and did not reproduce, so read-merge-write stays the safe shape |
@@ -323,9 +320,7 @@ Anthropic (`claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`, `claude-h
   secondary was written, read back, and the Claude model ran the agent's next generated message `[proven-live]`
   (`live-claude-runtime-L2b.json`). Primary and secondary may not match (server). Whether the secondary must come from
   another provider, and whether an off-roster id is refused, were not measured.
-- 🔴 **`gpt-5` and `gpt-5-mini` retire at 2026-10-30T23:59:59Z**; the roster names `gpt-4.1` and `gpt-4.1-mini` as their
-  replacements. Whether agents still on them are migrated automatically is open. Find them in
-  `get_ai_configuration_bundle` (each item's `detail.llm`) and propose the move to the human.
+- An agent on a model that GHL retires or no longer offers: the check names it. Propose the move to the human.
 - The Lab `conversationsAI.provider` gates neither the roster nor the write `[proven-live]`; what it gates was not seen.
 - A V2 flow agent's AI Agent node uses its own GPT-only list (19 entries), not this roster.
 

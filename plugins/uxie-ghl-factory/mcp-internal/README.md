@@ -182,7 +182,7 @@ commit `dist/` — a test rebuilds-and-diffs so a stale bundle can't ship.
 | `get_workflow_logs` | executions, per-step counts, enrollment roster; `executionId` = one run's full step trace; every `ai_agent` step's row lists its `threadId` in `agentThreads[]`; `includeAgentTrace: true` (needs `executionId`, refused without it) additionally fetches each thread's full agent trace — opt-in, one run at a time, the trace carries the model's input/output INCLUDING CONTACT DATA |
 | `get_workflow_runtime_window` | one workflow's complete, evidence-qualified runtime window (see **Audit profile**) |
 | `list_workflows` | the whole roster walked to a reconciled terminal proof, shown as short rows, 100 per page; `details:true` gives the full rows; optional `status`/`search` filter the walk (see **The receipt-gated composites**) |
-| `get_ai_configuration_bundle` | Conversation AI + Voice AI + Agent Studio discovery and detail (see **Audit profile**) |
+| `get_ai_configuration_bundle` | the AI agents of the account: `view:"checks"` names each fault with its place and repair, one line for each agent; without `view` every setting of all agents and no check, which needs more reads; `agentId` for one agent with both (see **Audit profile**) |
 | `get_contacts_at_step` | contacts parked at or processed by one step, paginated to the reported total |
 | `get_workflow_stats` | the builder's Stats view as data: per-step SMS/email aggregates, per-trigger attempted/matched, contacts per step (last 30 days), and `splits[]` — per-path entered counts for every A/B split, not windowed by `days` (`includeSplits:false` skips them) |
 | `list_workflow_versions` | version history (saved/published snapshots, newest first; 30 days or last 10) |
@@ -464,6 +464,12 @@ rail cannot read is `AI_OUTBOUND_UNREADABLE`, and a row naming another agent is
 `IDENTITY_CONFLICT_QUARANTINE`; each makes the component incomplete. The bundle's
 `contractVersion` is `1.1.0` (additive; see the fixture README).
 
+The check of an agent (`engines/ai/agent-check.mjs` holds the rules, `core/agent-check.mjs` the reads) reads the
+actions of each chat agent (25 for one call), and then only what an agent uses: calendars, workflows, tags, widgets,
+models. `certain` means that the stored data proves the sentence. What nobody could read stands in
+`checks.notChecked`, never in a finding, and the answer never says that an agent is fine. `create_convai_agent`,
+`create_voiceai_agent` and a `raw_request` that saves an action ask the same two rules before the write.
+
 ### Credentials, refresh, and partial runs
 
 Authentication continues to come from the configured token file. The location JWT is
@@ -536,7 +542,7 @@ imply live correct:
   than vanishing, but the shape itself is unverified.
 - **Envelope shapes.** `readTotal` requires a root-level finite `total`; the roster row and
   agent-record envelope key lists are likewise unverified against live payloads.
-- **Docs-matrix rows.** Nine composite routes carry no row in the capability matrix, and the
+- **Docs-matrix rows.** Sixteen composite routes carry no row in the capability matrix, and the
   matrix itself lives outside this repository: `/workflows/status/enroll-stats` (the legacy
   enrollment-totals fallback, read on every runtime-window run), `/voice-ai/agents/simple`,
   `/voice-ai/agents/{agentId}`, `/ai-employees/employees/{agentId}`,
@@ -544,7 +550,10 @@ imply live correct:
   `/agent-studio/super-agent/agents/{agentId}` and
   `/agent-deployment/routing-config/configs` (the per-agent routing read),
   `/agent-deployment/outbound-configs` and `/agent-deployment/outbound-triggers` (the
-  per-agent outbound reads). No row id was
+  per-agent outbound reads), and the reads of the check of an agent: `/ai-employees/actions/search`,
+  `/ai-employees/employees/models`, `/chat-widget/data/{locationId}/{widgetId}`, `/calendars/`,
+  `/workflow/{locationId}/{workflowId}`, `/locations/{locationId}/tags` and
+  `/locations/{locationId}/tags/search`. No row id was
   invented to fill the gap;
   `tool-descriptions.json` records each uncited capability instead, and a test proves every
   declared route is either cited or recorded.

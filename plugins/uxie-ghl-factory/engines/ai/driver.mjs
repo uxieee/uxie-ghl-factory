@@ -276,7 +276,7 @@ export async function executeAgentPlan({ plan, gw, verifyExpected } = {}) {
       const result = await gw.call(followUp.method, followUp.path, followUp.body, { base: AI_BASE });
       const observed = { index, path: followUp.path, status: result.status };
       report.followUps.push(observed);
-      if (!result.ok) return failure(`HTTP_${result.status}`, 'follow_up', report, { failedFollowUp: observed });
+      if (!result.ok) return failure(`HTTP_${result.status}`, 'follow_up', report, { failedFollowUp: observed, serverMessage: serverMessage(result.json) });
     } catch (error) {
       const observed = { index, path: followUp.path, status: null, code: error?.code ?? 'FOLLOW_UP_FAILED' };
       report.followUps.push(observed);

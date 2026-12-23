@@ -36,7 +36,7 @@ const WARNINGS = [
   ['a cloned step', EDIT_FUNNEL, /`clone-step`/, /\*\*hidden\*\*/, /leavePublic: true/, /search engines/i, GO_LIVE],
   ['a menu link', WEBSITES, /menu/i, /https:\/\/\//, /full `https:\/\/` address/i, /on-submit/i],
   ['the global-sections save', WEBSITES, /every section/i, /inline copy/i, /old/i],
-  ['the chat bot', CONVAI, /cannot stay silent/i, /real reply/i, /set_contact_ai_status`; not tested for this/, /about 7 seconds/],
+  ['the chat bot', CONVAI, /cannot stay silent/i, /real reply/i, /view:"checks"` finds this/],
 ];
 for (const [what, file, ...says] of WARNINGS) {
   test(`${what}: one block in ${file} says what happens and what to do`, () => {

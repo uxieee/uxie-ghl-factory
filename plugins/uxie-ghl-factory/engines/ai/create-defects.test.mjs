@@ -189,6 +189,22 @@ test('Voice create: a speech-to-speech model gets no noResponseConfig, the 60 s 
   assert.throws(() => compileVoiceAiUpdate(voice({ llmModel: 'gpt-live-1', noResponseConfig: { enabled: true } }), { agentId: 'a', locationId: LOC }), code('SPEC_KEY_UNAPPLIED'));
 });
 
+// bl-473: the first save of a speech-to-speech agent with two languages answered 422 ("No single speech-to-text provider supports this
+// combination") and left an agent with HighLevel's default name. Saved in two steps it went through: one language first, then the list.
+test('Voice create, speech-to-speech: one language in the first save, the whole list in the second one', () => {
+  const both = (more) => { const ir = voice({ llmModel: 'gpt-realtime-2.1', ...more }), at = { agentId: 'a', locationId: LOC }; return [compileVoiceAiUpdate(ir, at).body, compileVoiceAiS2sFollowUp(ir, at)?.body.s2sBehaviour]; };
+  let [first, second] = both({ callSettings: { languages: ['en-US', 'es'] } }); assert.equal(first.language, 'en-US'); assert.equal('languages' in first, false); assert.deepEqual(second, { languages: ['en', 'es'] });
+  [first, second] = both({ callSettings: { language: 'es', languages: ['en-US', 'es'] }, s2sBehaviour: { responseDepth: 'low' } }); assert.equal(first.language, 'es'); assert.deepEqual(second, { responseDepth: 'low', languages: ['en', 'es'] });
+  [, second] = both({ callSettings: { languages: ['en-US', 'es'] }, s2sBehaviour: { languages: ['fr'] } }); assert.deepEqual(second, { languages: ['fr'] }, 'what the caller says for this model wins');
+  [first, second] = both({}); assert.equal(first.language, 'en-US'); assert.equal(second, undefined, 'no language named: no second save');
+  const text = compileVoiceAiUpdate(voice({ callSettings: { languages: ['en-US', 'es'] } }), { agentId: 'a', locationId: LOC }).body; assert.deepEqual(text.languages, ['en-US', 'es'], 'a text model keeps the list'); assert.equal(compileVoiceAiS2sFollowUp(voice({ callSettings: { languages: ['en-US', 'es'] } }), { agentId: 'a', locationId: LOC }), null);
+});
+
+test('Voice create: a booking action with trigger fields is refused before the agent is made', () => {
+  const book = (more) => compileVoiceAiAgent(voice({ actions: [{ actionType: 'APPOINTMENT_BOOKING', name: 'Book', actionParameters: { calendarId: 'c1', ...more } }] }), { locationId: LOC });
+  for (const key of ['triggerPrompt', 'triggerMessage', 'triggerMessageType']) assert.throws(() => book({ [key]: 'x' }), (e) => e.code === 'SPEC_KEY_UNAPPLIED' && e.message.includes(key) && /agentPrompt/.test(e.message) && /Nothing was sent/.test(e.message)); assert.equal(book({}).actions[0].body.actionParameters.calendarId, 'c1');
+});
+
 test('patienceLevel is refused by create and update: GHL answers 200 and stores nothing (measured 2026-09-29)', () => {
   assert.throws(() => compileVoiceAiAgent(voice({ callSettings: { patienceLevel: 'high' } }), { locationId: LOC }),
     (e) => e.code === 'SPEC_KEY_UNAPPLIED' && /stores nothing/.test(e.message));

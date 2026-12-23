@@ -123,6 +123,8 @@ test('every known host disagreement still carries a reason (the ledger cannot ro
 // blog and the ConvAI numbers read). The catalogue now has a row for every declared host, so none is needed.
 const NAMED_TOOL_PATH_EXCEPTIONS = new Set([
   'list_marketplace_apps GET /marketplace/core/search/module',
+  // The app reads a widget on the services host (seen live); the catalogue has only a row from the source code, on the backend host.
+  'get_ai_configuration_bundle GET /chat-widget/data/{}/{}',
 ]);
 
 test('every tool capability the catalogue knows agrees with the catalogue on ORIGIN', () => {

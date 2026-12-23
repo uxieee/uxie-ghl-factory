@@ -193,6 +193,7 @@ import { executeAgentPlan, executeAgentUpdate, serverMessage } from '../../engin
 import { compileVoiceAiPartialUpdate, executeVoiceAiUpdate } from '../../engines/ai/voiceai-update.mjs';
 import { compileDeploymentIntent, executeDeployment, DEPLOY_PATH, CHANNELS } from '../../engines/ai/deployment.mjs';
 import { compileConvaiUpdateFromRecord } from '../../engines/ai/convai-compiler.mjs';
+import { accountStates, checkBundle, actionRefusal, ACTION_ROUTE } from './agent-check.mjs';
 import { honestWriteTool } from './honest-writes.mjs';
 import { WRITE_RULES } from './write-rules.mjs';
 import { builtVersion, missingSections, pageReadBack, publishPageVersion, versionsBefore } from './page-writes.mjs';
@@ -643,6 +644,9 @@ function readProjectLintPack(state, locationId) {
 
 // A spec the compiler refuses is reported the way the update tools report it: ENGINE_ABORT naming the IR code
 // (SPEC_KEY_UNAPPLIED, FULLPROMPT_OWNS_PROMPT, MISSING_FIELD, …), before anything is sent.
+/** The state of calendars, workflows, tags … for the check of an agent. A gateway is made only when a read needs it. */
+const statesFor = (args, deps, more = {}) => accountStates({ locationId: args.locationId, ai: () => deps.makeGw({ loc: args.locationId, rail: 'ai', state: deps.state, ...more.gw }), backend: () => deps.makeGw({ loc: args.locationId, state: deps.state, ...more.gw }), pace: more.pace });
+
 function aiPlanOrRefusal(kind, args) {
   try { return { plan: compileAiAgentPlan(kind, args) }; } catch (error) {
     if (!(error instanceof IRError)) throw error;
@@ -3180,10 +3184,12 @@ export const TOOLS = [
     handler: async (args, deps) => guard(async () => {
       const { plan, refusal } = aiPlanOrRefusal('convai', args);
       if (refusal) return refusal;
-      const preview = aiPlanPreview(plan);
+      const look = await actionRefusal(plan.actions.map((a) => a.body), statesFor(args, deps));
+      if (look.refusal) return look.refusal;
+      const preview = { ...aiPlanPreview(plan), ...(look.notes.length ? { notChecked: look.notes } : {}) };
       if (args.confirm !== true) return withFailureData(fail(
         CODES.CONFIRM_REQUIRED,
-        'Conversation AI agent preview is ready; no gateway call or write was made.',
+        `Conversation AI agent preview is ready; ${look.read ? 'the calendars were read, and no write was made' : 'no gateway call or write was made'}.`,
         'Review data.preview, then repeat the same locationId and spec with confirm:true to create.',
       ), { preview });
       const report = await executeAgentPlan({ plan, gw: deps.makeGw({ loc: args.locationId, rail: 'ai', state: deps.state }) });
@@ -3328,16 +3334,19 @@ export const TOOLS = [
     handler: async (args, deps) => guard(async () => {
       const { plan, refusal } = aiPlanOrRefusal('voiceai', args);
       if (refusal) return refusal;
-      const preview = { ...aiPlanPreview(plan), defaults: voiceDefaultsNote(args.spec) };
+      const look = await actionRefusal(plan.actions.map((a) => a.body), statesFor(args, deps));
+      if (look.refusal) return look.refusal;
+      const preview = { ...aiPlanPreview(plan), defaults: voiceDefaultsNote(args.spec), ...(look.notes.length ? { notChecked: look.notes } : {}) };
       if (args.confirm !== true) return withFailureData(fail(
         CODES.CONFIRM_REQUIRED,
-        'Voice AI agent preview is ready; no gateway call or write was made.',
+        `Voice AI agent preview is ready; ${look.read ? 'the calendars were read, and no write was made' : 'no gateway call or write was made'}.`,
         'Review data.preview, then repeat the same locationId and spec with confirm:true for a throwaway validation run.',
       ), { preview });
       const report = await executeAgentPlan({ plan, gw: deps.makeGw({ loc: args.locationId, rail: 'ai', state: deps.state }) });
       const data = { preview, created: { agentId: report.agentId, actionIds: report.actionIds }, followUps: report.followUps, actions: report.actions, verification: report.verification };
-      return report.ok ? ok(data) : withFailureData(fail(report.code, 'Voice AI creation did not complete and verify.',
-        'This unproven path may have partially created a canary. Inspect data.created and clean it up before retrying.'), data);
+      const why = report.partialBuild?.summary ?? report.serverMessage;
+      return report.ok ? ok(data) : withFailureData(fail(report.code, `Voice AI creation did not complete and verify${why ? `: ${why}` : ''}.`,
+        report.agentId ? `Agent ${report.agentId} exists${report.phase === 'follow_up' ? ' and may still have the default name and settings of HighLevel' : ''}. Finish it with update_voiceai_agent, or delete it; do not create it again.` : 'No agent was created; correct the spec and send it again.'), data);
     }, args),
   },
   {
@@ -5061,7 +5070,8 @@ export const TOOLS = [
     name: 'get_ai_configuration_bundle',
     description: describe(
       'get_ai_configuration_bundle',
-      'Sweep Conversation AI, Voice AI and Agent Studio discovery plus detail — proof: external-receipt-required; risk: read. All three surfaces are always attempted; a failed or malformed component is complete:false with null items, never an empty agent list. Per Conversation AI agent it also reads the Agent-Deployment routing rows (one row per channel, published verbatim); rows pinned to specific identifiers (allIdentifiers:false) are summarised in routingPinned — legal live config reported for review, never a failure. Also reads each agent\'s outbound configs and triggers (item.outbound; outboundArmed true|false|null = enabled config AND enabled trigger AND mode on — it excludes campaign eligibility, for which outboundEnabled is the floor; floors outboundEnabled/outboundArmed/outboundUnread). Live canary required before Full audit.',
+      // The text that a client sees stands in tool-descriptions.json.
+      'Check the AI agents of a sub-account and read their settings — proof: external-receipt-required; risk: read.',
     ),
     inputSchema: schema({
       locationId: z.string(),
@@ -5071,6 +5081,8 @@ export const TOOLS = [
       // field through which they could try.
       companyId: z.string().optional(),
       maxPages: z.number().int().min(1).max(1000).default(100),
+      agentId: z.string().optional().describe('one agent instead of all'),
+      view: z.enum(['full', 'checks']).default('full').describe('checks: the findings and one line for each agent'),
     }),
     capabilities: [
       // `/ai-employees/agents` 404s ("Cannot GET", i.e. no such route) — use
@@ -5094,6 +5106,14 @@ export const TOOLS = [
       { method: 'GET', path: '/voice-ai/agents/{agentId}' },
       { method: 'GET', path: '/agent-studio/agents/agents-with-folders' },
       { method: 'GET', path: '/agent-studio/super-agent/agents/{agentId}' },
+      // The check (core/agent-check.mjs): the actions of each chat agent, and then only what an agent uses.
+      { method: 'GET', path: '/ai-employees/actions/search' },
+      { method: 'GET', path: '/ai-employees/employees/models' },
+      { method: 'GET', path: '/chat-widget/data/{locationId}/{widgetId}' },
+      { method: 'GET', path: '/locations/{locationId}/tags/search' },
+      { method: 'GET', path: '/calendars/', origin: 'https://backend.leadconnectorhq.com' },
+      { method: 'GET', path: '/workflow/{locationId}/{workflowId}', origin: 'https://backend.leadconnectorhq.com' },
+      { method: 'GET', path: '/locations/{locationId}/tags', origin: 'https://backend.leadconnectorhq.com' },
     ],
     handler: async (args, deps) => guard(async () => {
       const config = validateAiBundleInput(args ?? {});
@@ -5115,7 +5135,18 @@ export const TOOLS = [
         limiter: deps.auditLimiter ?? pacing.limiter,
         circuit: deps.auditCircuit ?? pacing.circuit,
       });
-      return ok(await getAiConfigurationBundle({ auditGateway, input: args }));
+      const bundle = await getAiConfigurationBundle({ auditGateway, input: args });
+      // The check reads more (actions, calendars, workflows …), so all agents with every setting come without it.
+      if (args.view !== 'checks' && config.agentId === null) return ok({ ...bundle, checks: { says: 'NOT CHECKED: nobody looked for faults in this answer. Call with view:"checks" for all agents, or with one agentId.' } });
+      const limiter = deps.auditLimiter ?? pacing.limiter, states = statesFor(args, deps, { gw: { throttleMs: 0, jitterMs: 0 }, pace: (run) => limiter.schedule(run) });
+      const { checks, agents, records } = await checkBundle({ bundle, agentId: config.agentId, states });
+      if (config.agentId !== null && !agents.length) {
+        const unread = checks.notChecked.map((x) => `${x.what} (${x.why})`).join('; ');
+        return fail(CODES.VALIDATION_FAILED, `no agent of this account has the id ${config.agentId}${unread ? `, as far as anybody could read. NOT READ: ${unread}` : ''}.`, 'Call without agentId and with view:"checks": the answer lists each agent with its id.');
+      }
+      if (args.view === 'checks') return ok({ boundLocationId: bundle.boundLocationId, capturedAt: bundle.capturedAt, contractVersion: bundle.contractVersion, complete: bundle.complete, checks, agents });
+      for (const item of bundle.components.conversation_ai.items ?? []) if (records.has(item.id)) item.actionRecords = records.get(item.id);
+      return ok({ ...bundle, checks });
     }, args),
   },
   {
@@ -10750,6 +10781,10 @@ export const TOOLS = [
       const emptyRefusal = refuseEmptyWriteBody({ method, body, allowEmptyBody: args.allowEmptyBody === true });
       if (emptyRefusal) return fail(CODES.EMPTY_WRITE_BODY, emptyRefusal.message, emptyRefusal.hint);
 
+      // The one door to change an action of an agent: the same two rules as in create_convai_agent, and as in the check of an agent.
+      const look = ['POST', 'PUT', 'PATCH'].includes(method) && ACTION_ROUTE.test(String(args.path).split('?')[0]) ? await actionRefusal([body], statesFor(args, deps)) : { refusal: null, notes: [] };
+      if (look.refusal) return look.refusal;
+
       // SEND-CLASS TIER (core/send-class.mjs). A write that can make GHL text people on its own, sign
       // SMS compliance in the caller's name, or flip a one-way Lab needs confirm:true AND acknowledge:
       // <ackToken>. Classified here, BEFORE the confirm gate, so the very first preview states the
@@ -10768,7 +10803,7 @@ export const TOOLS = [
         return withFailureData(
           fail(
             CODES.CONFIRM_REQUIRED,
-            'Raw write preview is ready; no gateway call was sent.',
+            `Raw write preview is ready; ${look.read ? 'the calendars were read, and nothing was written' : 'no gateway call was sent'}.`,
             (trap
               ? 'READ data.preview.trap FIRST — it is what was measured about this route. Then repeat the same request with confirm:true to send it.'
               : 'Review data.preview, then repeat the same request with confirm:true to send it.')
@@ -10776,7 +10811,7 @@ export const TOOLS = [
               ? ` This is a ${sendClass.class}-class write: tell the human what data.preview.sendClass.consequence says and get their yes, then send it with confirm:true AND acknowledge set to data.preview.sendClass.ackToken (required; it is bound to this exact method, path and body).`
               : ''),
           ),
-          { preview: { method, path: args.path, ...(body === undefined ? {} : { body }), ...(trap ? { trap } : {}),
+          { preview: { method, path: args.path, ...(body === undefined ? {} : { body }), ...(trap ? { trap } : {}), ...(look.notes.length ? { notChecked: look.notes } : {}),
             ...(sendClass ? { sendClass: sendClassWithToken(sendClass, sendCtx) } : {}) } },
         );
       }
