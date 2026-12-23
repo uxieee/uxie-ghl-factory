@@ -252,7 +252,8 @@ const BOUND = () => ({ allowedLocations: new Set(['LOC', 'TGT', 'A', 'B', 'GONE'
 // bl-946: a confirmed push is two calls. The first returns the preview and token; the second presents the token and pushes.
 const runPush = async (args, opts = {}) => {
   const gw = pushGw(opts);
-  const deps = { state: BOUND(), makeGw: () => gw };
+  const state = BOUND(); if (opts.sourceBound !== false) state.allowedLocations.add(opts.sourceLoc ?? 'SRC');      // the server may read the account that the snapshot was made from
+  const deps = { state, makeGw: () => gw };
   const base = { locationId: 'LOC', snapshotId: 's1', targetLocationIds: ['TGT'], ...args };
   if (base.confirm !== true) return { r: await tool('push_snapshot').handler(base, deps), gw };
   const preview = await tool('push_snapshot').handler({ ...base, confirm: true }, deps);
@@ -383,6 +384,13 @@ test('the source account is resolved from the snapshot LIST — get_assets does 
   assert.deepEqual(r.data.publishedOnSource.map((w) => w.workflowId), ['wf1']);
   assert.ok(gw.seen.wfReads.some((p) => p.startsWith('/workflow/SRC/')),
     'the workflow must have been read on the SOURCE account the list named');
+});
+
+// bl-1578: a server that is not bound to the source account does not ask there. It must say so, in the preview and after the push.
+test('a source account outside the limit is not read: its workflows are UNDETERMINED, and the answer of the push says it', async () => {
+  const opts = { wfStatus: { wf1: 'published' }, sourceBound: false }, { r: preview, gw } = await runPush({ assets: { workflow: ['wf1'] } }, opts);
+  assert.deepEqual(gw.seen.wfReads, []); assert.deepEqual(preview.data.preview.undeterminedWorkflows, ['wf1']); assert.ok(preview.data.preview.warnings.some((w) => /UNKNOWN.*not bound to.*arrive live/.test(w)));
+  const { r } = await runPush({ assets: { workflow: ['wf1'] }, confirm: true }, opts); assert.equal(r.ok, true, JSON.stringify(r)); assert.deepEqual(r.data.undeterminedWorkflows, ['wf1']); assert.ok(r.data.standDown); assert.match(r.data.note, /published state of 1 workflow is UNKNOWN/);
 });
 
 // And when the list cannot name a source, the ids are UNDETERMINED — never silently "not published".

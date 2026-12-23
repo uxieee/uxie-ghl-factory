@@ -92,19 +92,29 @@ those accounts through that path. Closing it is separate, unstarted work.
 every login that reaches its account, so a bound server looks at two things, for every tool:
 
 - **Whose the record is.** Each answer that names another account (`locationId`, `location_id`, `altId`) stops
-  the tool: it shows nothing and writes nothing. A list with rows of two accounts is an error, never a shorter
-  list. A write of `raw_request` to an object reads the object first, when the catalogue has that read. The
-  snapshots of an agency and the notifications of a user hold many accounts on purpose and stay readable.
+  the tool: it shows nothing, writes nothing, and no later request of the same call leaves. A list with rows of
+  two accounts is an error, never a shorter list. The snapshots of an agency and the notifications of a user
+  hold many accounts on purpose and stay readable.
 - **The other accounts of this login.** An id of one of them is refused anywhere in the arguments, the path, the
-  query and the body, also encoded and on a path that the catalogue does not know. An id that already stands in
-  the stored object may be saved again; one that the call adds is refused. The server reads the list once for a
-  login (`GET /locations/search`, one request for each 200 accounts), only when a call holds something that can
-  be such an id. It keeps only the ids, in memory, and never shows one. A read waits two seconds at most for the
-  list, a write 15. `auth_status` says under `otherAccounts` whether the list is there.
+  query and the body, also encoded and on a path that the catalogue does not know. An id that already stands at
+  the same place of the same stored object may be saved again; one that the call adds is refused. The address of
+  a picture (`msgsndr/<id>/`, `filesafe.space/<id>/`) opens for everybody and does not count in arguments and
+  bodies. The server reads the list once for a login (`GET /locations/search`, one request for each 200
+  accounts), only when a call holds something that can be such an id. It keeps only the ids, in memory, and
+  never shows one. A read waits two seconds at most for the list, a write 15. `auth_status` says under
+  `otherAccounts` whether the list is there.
+
+**A write of `raw_request` to an object.** The server remembers the ids of the records and rows that came in
+answers of its own account. It writes to such an object at once. For any other object it reads first: the `GET`
+of the same path, then the `GET` of the nearest object above it. A foreign owner ends the call; an own account in
+the path is no proof. When nothing names an owner, an own account in the path is enough. Without one the write is
+refused once. The refusal names the read to look at; then send the same call with `ownerUnknown:"checked"`.
 
 What stays open: an object whose answers never name an account, opened by its id alone, looks the same as one of
-ours. And while the list is not there (`otherAccounts.layer` is not `on`), an account inside a path that the
-catalogue does not know, or behind a `%2f`, is not seen. Such a write still requires `confirm: true`.
+ours. The template ids and the like inside a raw body are not read. And while the list is not there
+(`otherAccounts.layer` is not `on`), an account inside a path that the catalogue does not know, or behind a
+`%2f`, is not seen. Such a write still requires `confirm: true`. `push_snapshot` does not ask the account that a
+snapshot was made from when the server is not bound to it: the answer says that its workflows are unknown.
 
 ## Install / registration
 

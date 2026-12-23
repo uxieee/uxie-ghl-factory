@@ -3090,7 +3090,7 @@ async function setConvaiOutbound(args, deps) {
 
 // For the net under raw_request: a POST that the catalogue knows as a read stores nothing.
 export const isCataloguedRead = (method, path) => { const row = matchCatalogRow(endpoints(), method, path); return Boolean(row) && endpointKind(row) === 'read'; };
-const hasCataloguedGet = (path) => Boolean(matchCatalogRow(endpoints(), 'GET', path));
+const cataloguedPath = (method, path) => matchCatalogRow(endpoints(), method, path)?.path ?? null;
 
 export const TOOLS = [
   {
@@ -10619,6 +10619,8 @@ export const TOOLS = [
       // A send-class write (core/send-class.mjs) needs this set to the ackToken its preview handed out
       // for this exact request, as well as confirm:true. Ignored on every other call.
       acknowledge: z.string().optional(),
+      // A bound server refuses a write to an object whose account nothing names (core/foreign-accounts.mjs). The refusal says what to look at first.
+      ownerUnknown: z.literal('checked').optional().describe('only after a refusal that asks for it: the object was found in a list of this account'),
     }),
     capabilities: [],
     handler: async (args, deps) => guard(async () => {
@@ -12535,7 +12537,9 @@ export const TOOLS = [
         sourceLoc = row?.locationId ?? man.json?.locationId ?? man.json?.data?.locationId ?? null;
       }
       let sourceReadable = false;
-      if (wanted.length && sourceLoc) {
+      // A snapshot of a template account: a bound server does not ask an account outside its limit, so its workflows stay "undetermined".
+      const mayAsk = !deps.state?.allowedLocations || deps.state.allowedLocations.has(sourceLoc);
+      if (wanted.length && sourceLoc && mayAsk) {
         for (const id of wanted) {
           const r = await getWorkflow(gw, sourceLoc, id);
           if (r.ok) sourceReadable = true;
@@ -12582,7 +12586,7 @@ export const TOOLS = [
       warnings: [
         'The push answers "queued". Nothing here can be read back to confirm what it wrote.',
         'Conflicts only cover what THIS snapshot loaded here before — never assets built by hand on the target. An empty result is not clearance.',
-        ...(undetermined.length ? [`${undetermined.length} selected workflow id(s) could not be read on the source, so their published state is UNKNOWN — a folder id looks like this too.`] : []),
+        ...(undetermined.length ? [`${undetermined.length} selected workflow id(s) could not be read on the source, so their published state is UNKNOWN — a folder id looks like this too.${mayAsk ? '' : ' The snapshot was made from an account that this server is not bound to, so nobody asked there. Published ones arrive live.'}`] : []),
       ],
     };
       const pushGate = outwardTokenRefusal(args, { kind: 'snapshot_push', targetId: args.snapshotId, digest: digestOf(body),
@@ -12605,9 +12609,11 @@ export const TOOLS = [
         queued: true,
         verified: false,
         response: r.json ?? null,
+        undeterminedWorkflows: undetermined.length ? undetermined : undefined,
         standDown: wanted.length ? standDown : undefined,
         note: 'QUEUED, NOT APPLIED. The response says nothing about what was written. Check each target before assuming the load landed'
-            + (wanted.length ? ', and stand down the loaded workflows now — see standDown.' : '.'),
+            + (wanted.length ? ', and stand down the loaded workflows now — see standDown.' : '.')
+            + (undetermined.length ? ` The published state of ${undetermined.length} workflow${undetermined.length === 1 ? ' is' : 's is'} UNKNOWN: a published one arrives live.` : ''),
       });
     }, args),
   },
@@ -15900,7 +15906,7 @@ export function registerTools(server, deps, tools = TOOLS) {
     server.registerTool(t.name, { description: t.description, inputSchema: t.inputSchema },
       async (args) => {
         const safeArgs = args ?? {};
-        const own = guardCall({ tool: t, args: safeArgs, deps, isRead: isCataloguedRead, readOf: hasCataloguedGet });   // whose object is it (core/foreign-accounts.mjs)
+        const own = guardCall({ tool: t, args: safeArgs, deps, isRead: isCataloguedRead, rowOf: cataloguedPath });   // whose object is it (core/foreign-accounts.mjs)
         const refused = validateRegisteredArgs(t, safeArgs)
           ?? checkLocationBinding({ tool: t, args: safeArgs, allowed: deps.state?.allowedLocations ?? null, legacyLocationsEnvSet: deps.state?.legacyLocationsEnv ?? false, endpoints: endpoints() })
           ?? own?.before() ?? null;

@@ -46,6 +46,7 @@ const CASES = {
 async function world(c) {
   const stored = c.state(); const calls = [];
   const call = async (method, path, body) => {
+    if (path.startsWith('/locations/search?companyId=')) return { ok: true, status: 200, json: { hit: [{ count: 1 }], locations: [{ _id: 'LocOther000000000003' }] } };   // the server's own question: which accounts does this login reach
     calls.push(`${method} ${path}`);
     if (c.write.test(`${method} ${path}`)) { c.apply(stored, structuredClone(body)); return { ok: true, status: 200, json: structuredClone(stored) }; }
     return { ok: true, status: 200, json: structuredClone(c.get(path, stored)) };
