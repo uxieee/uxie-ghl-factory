@@ -433,6 +433,15 @@ test('allowValidationFailure publishes anyway, and still reports what it skipped
   assert.match(JSON.stringify(result.data.warnings ?? []), /VALIDATION BYPASSED/);
 });
 
+test('publish: a list lets through the fault that it names, and a webhook without a sample still stops it (bl-751)', async () => {
+  const wrong = () => { const w = workflow(); w.workflowData.templates[1].attributes.invented = 1; return w; };
+  const name = 'ATTRIBUTE_KEY:Enrol';
+  const run = async (more, allowValidationFailure) => { const { gw, calls } = publishGateway({ initial: wrong(), ...more }); const result = await publishConfirmed({ locationId: 'LOC', workflowId: 'WID', confirm: true, allowValidationFailure }, deps(gw)); return { result, live: calls.some(({ method }) => method === 'PUT') }; };
+  assert.deepEqual([(await run({}, [])).live, (await run({}, [name])).live], [false, true]);
+  const both = await run({ initialTriggers: [hookTrigger] }, [name]); assert.equal(both.live, false); assert.match(both.result.detail, /inboundWebhookTriggerValidator/); assert.match(both.result.remediation, /skipWorkflowRules[^]*inboundWebhookTriggerValidator/);
+  const empty = wrong(); empty.workflowData.templates = []; const next = await run({ initial: empty, initialTriggers: [hookTrigger] }, ['checkEmptyPublish']); assert.equal(next.live, false); assert.match(next.result.remediation, /\['inboundWebhookTriggerValidator'\]/);
+});
+
 // inboundWebhookTriggerValidator (0.84.1): GHL refuses to publish an inbound webhook with no mapped
 // sample. The sample is not in the document, so publish reads it. A 404 is GHL's "none mapped"
 // (measured 2026-09-12); any other failed read leaves the rule unjudged.

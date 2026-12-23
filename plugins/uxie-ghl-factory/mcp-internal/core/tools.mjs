@@ -108,6 +108,7 @@ import { planReadinessChecks, runReadinessChecks } from '../../skills/create-ghl
 import { parseActionSchema, parseTriggerSchema, checkWorkflow, marketplaceDrift, assetsPath } from '../../skills/create-ghl-workflow/engine/action-schema.mjs';
 import { INNER_ATTRIBUTE_TYPE, CATALOG_CORRECTIONS } from '../../skills/create-ghl-workflow/engine/required-fields.mjs';
 import { validateForWrite } from '../../skills/create-ghl-workflow/engine/write-validation.mjs';
+import { bypassed, onlyIfCertain } from '../../skills/create-ghl-workflow/engine/allowed-faults.mjs';
 import { liveValidate } from '../../skills/create-ghl-workflow/engine/live-validate.mjs';
 import { HELPER_FIDELITY, compileValidators, runBuilderValidators, validatorNamesFor, validatorSource } from './builder-validators.mjs';
 import {
@@ -1349,6 +1350,9 @@ async function gateAssetsFor(gw, loc, doc, templates, catalog) {
   try { const r = await gw.call('GET', assetsPath(loc, doc)); return r?.ok ? r.json : null; } catch { return null; }
 }
 
+// The refusal gives the list that fits. `true` is what older calls send: it lets every fault through, and the answer says so (bl-751).
+const ALLOW_FAULTS = z.union([z.boolean(), z.array(z.string())]).optional().describe('The faults of the validation gate to let through, named as its refusal names them (["ATTRIBUTE_KEY:<step name>"]); any other fault still stops the write. true lets all through. The gate runs GHL\'s own WorkflowValidator rules, the canvas\'s stored error flag, the engine oracle (defects GHL answers valid:true on) and GHL\'s live validator. Findings are still reported in full.');
+
 async function workflowValidationGate({
   gw, loc, wid, fresh, document, templates, triggers, scope, catalog, assets, allow, warnings, waive = null,
   intent = 'edit', status = null, settings = null, senderDomain, webhookReference, skipWorkflowRules = false,
@@ -1383,7 +1387,8 @@ async function workflowValidationGate({
     server: { ran: v.server.ran, valid: v.server.valid ?? null, layer: v.server.layer ?? null, introduced: v.serverBlocking, triggersSent: Array.isArray(triggers) ? triggers.length : 0, ...(v.server.ran ? {} : { why: v.server.why }) },
   };
   if (!v.blocked) {
-    if (allow && v.blockedLayers.length) warnings.push(`VALIDATION BYPASSED (allowValidationFailure): ${v.summary}`);
+    const through = bypassed(v, allow);
+    if (through) warnings.push(through);
     return { report };
   }
   // The rules layer keeps the code it has always refused with, so a caller keying on it is unaffected;
@@ -1392,12 +1397,12 @@ async function workflowValidationGate({
     ? fail(CODES.ENGINE_ABORT,
       `WORKFLOW_RULE: GHL's builder would REFUSE this workflow (WorkflowValidator):\n${v.summary}`,
       'The document was rejected before any request was sent — nothing was written. Fix the structure, '
-      + `or pass skipWorkflowRules (true, or ['${v.rules.findings[0]?.rule}']) if you are certain.`)
+      + `or pass skipWorkflowRules (true, or ['${v.stopping[0]?.code}']) if you are certain.`)
     : fail(CODES.VALIDATION_FAILED,
       `The workflow validation gate refused this write (${v.blockingLayer}). Nothing was written.\n${v.summary}`,
       'Fix what it names. ENGINE findings are defects GHL itself lets through and the builder then shows '
       + 'wrong; CANVAS findings are the builder\'s own stored error flag; GHL findings are its validator '
-      + 'refusing. Pass allowValidationFailure:true only if you are certain.');
+      + `refusing. ${onlyIfCertain(v)}`);
   return { report, refusal: withFailureData(refusal, { validation: report }) };
 }
 
@@ -6787,7 +6792,7 @@ export const TOOLS = [
       // `opts.pinWebhookSample ?? ir.pinWebhookSample` never read the documented IR-level flag
       // (live 2026-09-28, knowledge sniffs/workflows-wave1-2026-09-25/live-3J-webhook-chain-run1-pin-ignored.json).
       pinWebhookSample: z.boolean().optional(),
-      allowValidationFailure: z.boolean().optional().describe('Write even though the validation gate refused. The gate runs every layer over the document: GHL\'s own WorkflowValidator rules (including the publish-only ones when this write publishes), the advanced canvas\'s stored error flag, the engine oracle (defects GHL answers valid:true on) and GHL\'s live validator. Findings are still reported in full.'),
+      allowValidationFailure: ALLOW_FAULTS,
       dryRun: z.boolean().optional().describe('Run every check a build runs (resolve, compile, the offline validation gate, validate-assets, engine references, the custom-code sandbox) and create NOTHING: no tag, no email template, no workflow. The sandbox test RUNS each custom_code step\'s code, which can make HTTP calls; pass skipCustomCodeTest to leave it out. Answers {valid, errors:[{code, path, stage, context}], warnings, server, wouldCreate}. GHL\'s server validator needs a workflow id, so it is reported as not run.'),
     }),
     capabilities: [
@@ -6856,7 +6861,7 @@ export const TOOLS = [
         strictCustomCode: args.strictCustomCode === true,
         skipCustomCodeTest: args.skipCustomCodeTest === true,
         pinWebhookSample: typeof args.pinWebhookSample === 'boolean' ? args.pinWebhookSample : undefined,
-        allowValidationFailure: args.allowValidationFailure === true,
+        allowValidationFailure: args.allowValidationFailure,
         strictMergeTags: args.strictMergeTags === false ? false : undefined,
         skipMergeTagCheck: args.skipMergeTagCheck === true,
         skipIfElseVocab: args.skipIfElseVocab === true,
@@ -6976,7 +6981,7 @@ export const TOOLS = [
       acknowledgeDrift: z.boolean().optional(),
       previewToken: z.object({ version: z.number().nullable().optional(), fingerprint: z.string() }).optional(),
       confirm: z.boolean().default(false),
-      allowValidationFailure: z.boolean().optional().describe('Write even though the validation gate refused. The gate runs every layer over the document: GHL\'s own WorkflowValidator rules (including the publish-only ones when this write publishes), the advanced canvas\'s stored error flag, the engine oracle (defects GHL answers valid:true on) and GHL\'s live validator. Findings are still reported in full.'),
+      allowValidationFailure: ALLOW_FAULTS,
     }),
     capabilities: [
       { method: 'GET', path: '/locations/{loc}/customFields/search' },
@@ -7464,7 +7469,7 @@ export const TOOLS = [
         // body has already transformed (fillInputTriggerParams(stripNullNext(...))). Passing the raw
         // array made GHL judge bytes we never send, and refused a correctly authored if_else.
         gw, loc: args.locationId, wid: args.workflowId, fresh, document: commitBody, triggers: gateTriggers,
-        scope: editTouchedIds, catalog: ctx.catalog, allow: args.allowValidationFailure === true, warnings,
+        scope: editTouchedIds, catalog: ctx.catalog, allow: args.allowValidationFailure, warnings,
         // An op with no marketplace:true can still write an asset-labelled step (a Find company container
         // compiles to one): read the list when a step THIS edit touches carries the label, or its own keys
         // draw a false ATTRIBUTE_KEY (bl-315). The gate judges touched steps only, so an edit that merely
@@ -7913,7 +7918,7 @@ export const TOOLS = [
       allowDanglingParentKeys: z.boolean().optional(),
       allowDanglingStepRefs: z.boolean().optional(),
       confirm: z.boolean().default(false),
-      allowValidationFailure: z.boolean().optional().describe('Write even though the validation gate refused. The gate runs every layer over the document: GHL\'s own WorkflowValidator rules (including the publish-only ones when this write publishes), the advanced canvas\'s stored error flag, the engine oracle (defects GHL answers valid:true on) and GHL\'s live validator. Findings are still reported in full.'),
+      allowValidationFailure: ALLOW_FAULTS,
     }),
     capabilities: [
       { method: 'GET', path: '/workflow/{loc}/{wid}' },
@@ -8178,7 +8183,7 @@ export const TOOLS = [
       const validation = await workflowValidationGate({
         gw, loc: args.locationId, wid: args.workflowId, fresh, document: commitBody, triggers: gateTriggers,
         scope: touchedIds, catalog, assets: await gateAssetsFor(gw, args.locationId, fresh, args.templates, catalog), unknownStepSeverity: 'warning',
-        allow: args.allowValidationFailure === true, warnings,
+        allow: args.allowValidationFailure, warnings,
         intent: 'repair', status: fresh.status, skipWorkflowRules: args.skipWorkflowRules,
         settings: { senderAddress: fresh.senderAddress },
         senderDomain: repairSenderDomain,
@@ -8437,7 +8442,7 @@ export const TOOLS = [
       workflowId: z.string(),
       confirm: z.boolean().default(false),
       confirmationToken: z.string().optional().describe('No longer needed (2026-11-18): confirm:true publishes in one call. Accepted from older callers and ignored.'),
-      allowValidationFailure: z.boolean().optional().describe('Publish even though the validation gate refused. The gate runs every layer: GHL\'s own WorkflowValidator rules (including the publish-only ones), the advanced canvas\'s stored error flag, the engine oracle (defects GHL answers valid:true on) and GHL\'s live validator. Findings are still reported in full.'),
+      allowValidationFailure: ALLOW_FAULTS,
       skipWorkflowRules: z.union([z.boolean(), z.array(z.string())]).optional().describe('Skip GHL\'s WorkflowValidator rules — true, or a list of rule names. The other layers still run.'),
       skipConditionCheck: SKIP_CONDITION_CHECK,
     }),
@@ -8487,7 +8492,7 @@ export const TOOLS = [
         assets: await gateAssetsFor(gw, args.locationId, current, current?.workflowData?.templates, publishCatalog), unknownStepSeverity: 'warning',
         // every step publish judges is the stored one: a top-level key GHL itself stored is a warning, not a refusal
         storedTemplates: current?.workflowData?.templates ?? null,
-        allow: args.allowValidationFailure === true, warnings: publishWarnings,
+        allow: args.allowValidationFailure, warnings: publishWarnings,
         // intent 'publish' is what turns on the publish-only rules (an empty workflow, a goto with
         // no target) and the canvas's stored error flag — the two layers this path never ran.
         intent: 'publish', status: current?.status ?? null, skipWorkflowRules: args.skipWorkflowRules,
