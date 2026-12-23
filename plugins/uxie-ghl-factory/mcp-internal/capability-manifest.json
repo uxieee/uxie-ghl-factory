@@ -1891,6 +1891,21 @@
     "path": "/workflows/copyWorkflow/internalLogList"
   },
   {
+    "tool": "copy_workflow_to_location",
+    "method": "GET",
+    "path": "/workflow/{loc}/trigger"
+  },
+  {
+    "tool": "copy_workflow_to_location",
+    "method": "GET",
+    "path": "/ai-employees/employees/search"
+  },
+  {
+    "tool": "copy_workflow_to_location",
+    "method": "GET",
+    "path": "/ai-employees/employees/{agentId}"
+  },
+  {
     "tool": "create_custom_field_folder",
     "method": "GET",
     "path": "/locations/{loc}/customFields/search"

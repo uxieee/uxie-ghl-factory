@@ -1201,6 +1201,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           reach: "source-only",
           coveredBy: [
             "build_workflow",
+            "copy_workflow_to_location",
             "create_convai_agent",
             "duplicate_workflow",
             "edit_workflow",
@@ -37877,6 +37878,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           ],
           coveredBy: [
             "check_workflow",
+            "copy_workflow_to_location",
             "duplicate_workflow",
             "edit_workflow",
             "export_workflow",
@@ -50342,6 +50344,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "source-only",
           coveredBy: [
             "build_workflow",
+            "copy_workflow_to_location",
             "create_convai_agent",
             "duplicate_workflow",
             "edit_workflow",
@@ -50983,6 +50986,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "reached",
           coveredBy: [
             "build_workflow",
+            "copy_workflow_to_location",
             "create_convai_agent",
             "duplicate_workflow",
             "edit_workflow",
@@ -148688,6 +148692,7 @@ init_define_TOOL_CATALOG();
 var BOT_FLOW_RULE = "HighLevel keeps the flow of a chat bot published; it has no draft. It answers nobody while its triggers are off, or while its bot is off.";
 var NO_SECOND_BUILD = "Do not build it again: HighLevel does not delete such a flow while its bot exists.";
 var isBotFlow = (flow, triggers = flow?.triggers) => flow?.workflowType === "agent" || Array.isArray(triggers) && triggers.some((t) => /^conv_ai_/.test(String(t?.type ?? "")));
+var holdsBotPart = (flow, triggers) => [triggers, flow?.workflowData?.templates, flow?.graph, flow?.steps].filter(Array.isArray).flat().some((part) => /^(?:conv_ai|conversationai)_/.test(String(part?.type ?? "")));
 var isOn = (t) => typeof t?.active === "boolean" ? t.active : t?.status === "published";
 var isOff = (t) => typeof t?.active === "boolean" ? !t.active : t?.status === "draft";
 var triggerRows = (json3) => [json3, json3?.triggers, json3?.data].find(Array.isArray) ?? null;
@@ -148704,7 +148709,7 @@ function aboutBots({ account, workflowId, triggers, bots = null, wasOpen = false
   const isOnOrOff = (bot) => bot.mode === "off" ? "off" : `on (mode ${bot.mode})`;
   const alone = () => toStop && close ? ` To close this flow only, without touching a bot: ${close}.` : "";
   if (!ids3.length) {
-    if (!bots) return `No trigger names a bot, and nobody could read if one is linked to this flow already. Look first: ${call("get_ai_configuration_bundle", { locationId: account })} shows it as the agent whose objectiveBuilderWorkflowId is "${workflowId}". Only when there is none, make ${own}.${alone()}`;
+    if (!bots) return `No trigger names a bot, and it is not known if one is linked to this flow already. Look first: ${call("get_ai_configuration_bundle", { locationId: account })} shows it as the agent whose objectiveBuilderWorkflowId is "${workflowId}". Only when there is none, make ${own}.${alone()}`;
     const [linked] = Object.entries(bots).filter(([, bot]) => bot.flow === workflowId);
     if (linked) return `No trigger names a bot, but the bot "${linked[1].name ?? "no name"}" (${linked[0]}) is linked to this flow already, so do not make a second one. It is ${isOnOrOff(linked[1])}, and it brings nobody in before a trigger names it: ${nameIt(triggers.filter((t) => t?.type === "conv_ai_trigger"), linked[0])}.${alone()}`;
     return `No trigger names a bot, so no bot brings people into this flow yet. Make ${own}, and keep it off until it may answer.${alone()}`;
@@ -148726,6 +148731,7 @@ function aboutBots({ account, workflowId, triggers, bots = null, wasOpen = false
   }).join(" ");
   return `${said2}${ids3.some((id) => mayBeOpen(bots?.[id], workflowId, wasOpen)) ? "" : alone()}`;
 }
+var copyElsewhere = (triggers) => `${BOT_FLOW_RULE} ${!triggers ? "It is not known if the copy names a bot." : botIdsIn(triggers).length ? "The copy names a bot of the source account." : "The copy names no bot."} Make one in the target account before people can enter.`;
 function seenTriggers(triggers) {
   if (!Array.isArray(triggers)) return { on: null, say: "It is not known if a trigger of it is on" };
   const notOff = triggers.filter((t) => !isOff(t));
@@ -150728,10 +150734,11 @@ var mapsIn = (json3) => layersOf(json3).flatMap((top) => [top, ...partsIn(top).f
 var rowsOf2 = (row) => hasId(row) || accountsOf(row).length ? [row] : [row, ...Object.values(row).filter(Array.isArray).flat().filter(isMap4)];
 var rowsIn2 = (json3) => layersOf(json3).flatMap(partsIn).flatMap((part) => Array.isArray(part) ? part.filter(isMap4).flatMap(rowsOf2) : isMap4(part) ? Object.values(part).filter(Array.isArray).flat() : []).filter(isMap4);
 var recordsIn = (json3) => [...mapsIn(json3), ...rowsIn2(json3)];
-var ownersIn = (json3) => {
+var speakersIn = (json3) => {
   const quiet = new Set(layersOf(json3).filter((top) => hasId(top) && accountsOf(top).length).flatMap(partsIn));
-  return recordsIn(json3).filter((o) => !quiet.has(o)).flatMap(accountsOf);
+  return recordsIn(json3).filter((o) => !quiet.has(o));
 };
+var ownersIn = (json3) => speakersIn(json3).flatMap(accountsOf);
 var provenBy = (json3) => {
   const layers = layersOf(json3), i = layers.findIndex(hasId);
   return i < 0 ? ownersIn(json3) : layers.slice(0, i + 1).flatMap(accountsOf);
@@ -150830,7 +150837,7 @@ var plain3 = (word) => String(word ?? "").toLowerCase().replace(/[^a-z]/g, "");
 var kindOf2 = (list6) => plain3(list6).replace(/s$/, "");
 function remember(state2, json3, sent = "", other = none) {
   const seen = seenBy(state2), parts = partsBy(state2);
-  for (const o of recordsIn(json3)) {
+  for (const o of speakersIn(json3)) {
     const [account, second] = new Set(accountsOf(o));
     if (!account || second) continue;
     for (const id of [o.id, o._id]) if (["string", "number"].includes(typeof id) && !sent.includes(String(id))) keep(seen, String(id), account);
@@ -150920,16 +150927,27 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const seen = seenBy(state2);
     return seen.has(id) && !mine().has(seen.get(id));
   };
-  const isOf = (id, what) => {
-    const ofServer = allowed.has(seenBy(state2).get(id));
-    return refusal2(`${what} names an object of another account${ofServer ? " than the one that the call names" : ""}, as an earlier answer said`, `Nothing was sent.${ofServer ? " Call again with the locationId of the account that holds it." : ""}`);
+  const ofServer = (id) => allowed.has(seenBy(state2).get(id)) ? " Call again with the locationId of the account that holds it." : "";
+  const isOf = (id, what, get3 = "") => {
+    const row = get3 && rowOf2("GET", get3);
+    return refusal2(
+      `${what} names an object of another account${ofServer(id) ? " than the one that the call names" : ""}, as an earlier answer said`,
+      `Nothing was sent.${ofServer(id)} If the object has moved to this account, read it by itself first (${row ? `GET ${String(row).split("?")[0]}` : "its own GET, with its id at the end of the path"}): when that answer names this account, the same call goes through.`
+    );
   };
   const readsTheirs = ({ method, path }) => {
     if (MANY_ACCOUNTS.test(String(path))) return null;
-    const { parts, at: at4 } = objectsOf(method, path), i = at4.find((x) => !NO_OBJECT.test(parts[x - 1]) && isTheirs(parts[x]));
-    if (i !== void 0) return isOf(parts[i], `the path of this ${method} request`);
+    const { wire, parts, at: at4 } = objectsOf(method, path), i = at4.find((x) => !NO_OBJECT.test(parts[x - 1]) && isTheirs(parts[x]));
+    if (i !== void 0 && !(method === "GET" && i === parts.length - 1)) return isOf(parts[i], `the path of this ${method} request`, wire.slice(0, i + 1).join("/"));
     const named5 = [...objectsNamed(fieldsOf(path), true)].find(({ id }) => isTheirs(id));
     return named5 ? isOf(named5.id, `"${nameOf3(named5.at) || "a value"}" in the query of this ${method} request`) : null;
+  };
+  const movedHere = ({ method, path }, json3) => {
+    const { parts, at: at4 } = objectsOf(method, path), id = parts[at4.at(-1)];
+    if (method !== "GET" || MANY_ACCOUNTS.test(String(path)) || at4.at(-1) !== parts.length - 1 || NO_OBJECT.test(parts.at(-2)) || !isTheirs(id)) return;
+    const itself = speakersIn(json3).filter((o) => [o.id, o._id].some((x) => String(x) === id)), said2 = itself.length ? itself.map(accountsOf) : [provenBy(json3)];
+    if (said2.every((accounts) => accounts.length && accounts.every((x) => mine().has(x)))) seenBy(state2).delete(id);
+    else stop(refusal2("this object belongs to another account, as an earlier answer said, and its own GET does not say whose it is now", `Nothing is shown, and this request changed nothing.${ofServer(id)} If the object has moved to this account, ask for a list of this account whose rows name the account: when the object is in it, the same call goes through.`));
   };
   const lookAt = (json3, path, verb, wrote2 = false) => {
     if (MANY_ACCOUNTS.test(String(path))) return;
@@ -150937,11 +150955,11 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const rows2 = layersOf(json3).flatMap((top) => [top, ...Object.values(top)]).flat().filter(isMap4).map((row) => row._id ?? row.id).filter(isId2);
     const listed2 = rows2.some((id) => theirs()(id) || LIST_OF_ACCOUNTS.test(partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/")) && !allowed.has(id));
     if (!foreign.length && !listed2) return;
-    const ofServer = !listed2 && foreign.every((id) => allowed.has(id));
+    const ofServer2 = !listed2 && foreign.every((id) => allowed.has(id));
     if (!wrote2) remember(state2, json3, "", theirs());
     stop(refusal2(
-      listed2 || foreign.length < owners.length ? `the answer to this ${verb} request holds rows of another account` : `this object belongs to another account${ofServer ? " than the one that the call names" : ""}`,
-      wrote2 ? "HighLevel has taken this write: look at the object in HighLevel." : `Nothing is shown, and this request changed nothing.${ofServer ? " Call again with the locationId of the account that holds it." : ""}`
+      listed2 || foreign.length < owners.length ? `the answer to this ${verb} request holds rows of another account` : `this object belongs to another account${ofServer2 ? " than the one that the call names" : ""}`,
+      wrote2 ? "HighLevel has taken this write: look at the object in HighLevel." : `Nothing is shown, and this request changed nothing.${ofServer2 ? " Call again with the locationId of the account that holds it." : ""}`
     ));
   };
   const readFirst = async (target, { method, path, body: body3 }, options) => {
@@ -150949,7 +150967,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const seen = seenBy(state2), { wire, parts, at: at4 } = objectsOf(method, path), object3 = targetOf({ method, path }), query = queryOf(path), fields2 = fieldsOf(path), content = asJson(body3);
     const known = (id) => seen.has(id) || allowed.has(id) || at4.some((i2) => parts[i2] === id);
     const inPath = at4.find((i2) => isTheirs(parts[i2]));
-    if (inPath !== void 0) return isOf(parts[inPath], `the path of this ${method} request`);
+    if (inPath !== void 0) return isOf(parts[inPath], `the path of this ${method} request`, wire.slice(0, inPath + 1).join("/"));
     const open2 = new Set(at4.filter((i2) => !seen.has(parts[i2]) && !(i2 > at4[0] && /^\d{1,3}$/.test(parts[i2])))), said2 = /* @__PURE__ */ new Map(), last = at4.at(-1);
     const named5 = (deep) => [...objectsNamed(fields2, true), ...objectsNamed(content, deep)];
     const stored = ({ at: place, id }) => object3 && readsOf(object3).some((o) => place.length ? [place, ...place.length > 2 ? [place.slice(1)] : []].some((p2) => wordsIn(standsAt(o, p2)).includes(id)) : Object.hasOwn(o, id));
@@ -151039,6 +151057,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (!answer?.ok) return answer;
     if (changes) landed += 1;
     lookAt(answer.json, path, verb, changes);
+    movedHere(request, answer.json);
     if (verb === "GET") answers.push({ path: String(path), json: answer.json });
     if (check3 || MANY_ACCOUNTS.test(String(path))) return answer;
     const text2 = () => decoded4(`${path} ${JSON.stringify(request.body) ?? ""}`), account = isWrite ? null : askedFor(request);
@@ -242764,11 +242783,12 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 async function sayBots({ deps, account, workflowId, flow, triggers, isNew = false, wasOpen = false, toStop = false }) {
   if (!isBotFlow(flow, triggers)) return "";
-  return aboutBots({ account, workflowId, triggers, bots: await readBots({ deps, account, triggers, linkedTo: isNew ? null : workflowId }), wasOpen, toStop });
+  const nothingOfBot = !isNew && !botIdsIn(triggers).length && !holdsBotPart(flow, triggers);
+  return aboutBots({ account, workflowId, triggers, bots: nothingOfBot ? null : await readBots({ deps, account, triggers, linkedTo: isNew ? null : workflowId }), wasOpen, toStop });
 }
 var PAGE6 = 25;
 var MOST_PAGES3 = 40;
-var MOST_RECORDS = 40;
+var MOST_RECORDS = 10;
 var idOf8 = (row) => row?.id ?? row?._id;
 var canHaveFlow = (row) => row.isObjectiveBuilderEnabled === true || row.botType === "FLOW_BUILDER_BOT" || row.botType === void 0 && row.isObjectiveBuilderEnabled === void 0;
 async function readBots({ deps, account, triggers, linkedTo = null }) {
@@ -250059,6 +250079,8 @@ function triggerRequiresPublish(request, workflowStatus) {
   }
   return request.body?.status === "draft" && workflowStatus !== "published";
 }
+var NAMES_SAME_BOT = `${BOT_FLOW_RULE} The copy names the same bot as the original. That bot stays as it is: the copy needs one of its own before people may enter it.`;
+var answerOfCopy = (copied, data2) => copied?.wrong ? withFailureData2(fail(copied.triggersOn ? CODES.PUBLIC_STATE_CHANGED : CODES.VERIFY_UNCLEAR, copied.wrong, copied.next), { ...data2, ...copied.triggersOn ? {} : { answer: "unclear" } }) : ok(data2);
 var BOT_READS = [{ method: "GET", path: "/ai-employees/employees/search" }, { method: "GET", path: "/ai-employees/employees/{agentId}" }];
 var addsLive = (triggerPlan, workflowStatus) => workflowStatus === "published" && triggerPlan.some((r) => r.method === "POST" && r.body?.status === "published");
 var switchesOn = (triggerPlan) => triggerPlan.some((r) => !r.noop && r.method === "PUT" && r.body?.status === "published");
@@ -256964,7 +256986,7 @@ var TOOLS2 = [
           r = { ok: false, status: null };
         }
         const status = r.ok && typeof r.json?.status === "string" ? r.json.status : null;
-        return { workflowId: id, name: r.ok ? r.json?.name ?? null : null, status, known: status !== null, found: r.ok || r.status !== 404, bot: r.ok && isBotFlow(r.json) };
+        return { workflowId: id, name: r.ok ? r.json?.name ?? null : null, status, known: status !== null, found: r.ok || r.status !== 404, bot: r.ok && isBotFlow(r.json) ? r.json : null };
       };
       const before = [];
       for (const id of ids3) before.push(await readOne(id));
@@ -256973,7 +256995,7 @@ var TOOLS2 = [
         const triggers = await readTriggers(gw, args.locationId, w.workflowId).catch(() => null);
         flows.push({ ...w, triggers, seen: seenTriggers(triggers) });
       }
-      for (const w of flows) w.off = `${named4(w)}: ${await sayBots({ deps, account: args.locationId, workflowId: w.workflowId, flow: { workflowType: "agent" }, triggers: w.triggers, wasOpen: w.seen.on !== 0, toStop: true })}`;
+      for (const w of flows) w.off = `${named4(w)}: ${await sayBots({ deps, account: args.locationId, workflowId: w.workflowId, flow: { ...w.bot, workflowType: "agent" }, triggers: w.triggers, wasOpen: w.seen.on !== 0, toStop: true })}`;
       const kept = flows.filter((w) => w.status === "published");
       const cannotBeDraft = kept.length ? { cannotBeDraft: kept.map((w) => ({ workflowId: w.workflowId, name: w.name, status: w.status, triggersOn: w.seen.on, agentIds: botIdsIn(w.triggers) })) } : {};
       const keptSaid = kept.length ? `${kept.length} of ${ids3.length} ${kept.length > 1 ? "are flows of a chat bot" : "is the flow of a chat bot"} and stay${kept.length > 1 ? "" : "s"} published. ${BOT_FLOW_RULE} ${kept.map((w) => `${named4(w)}: ${w.seen.say[0].toLowerCase()}${w.seen.say.slice(1)}`).join("; ")}.` : "";
@@ -258206,7 +258228,7 @@ var TOOLS2 = [
         note: "Duplicating READS the source; the source workflow is never modified."
       };
       const botFlow = isBotFlow(source, sourceTriggers.triggers);
-      if (botFlow) Object.assign(preview2, { creates: { ...preview2.creates, status: "published or draft: HighLevel has no draft for the flow of a chat bot" }, botFlow: `${BOT_FLOW_RULE} The copy names the same bot as the original. That bot stays as it is: the copy needs one of its own before people may enter it. ${await sayBots({ deps, account: args.locationId, workflowId: "<the id of the copy>", flow: source, triggers: sourceTriggers.response.ok ? sourceTriggers.triggers : null, isNew: true })}` });
+      if (botFlow) Object.assign(preview2, { creates: { ...preview2.creates, status: "published or draft: HighLevel has no draft for the flow of a chat bot" }, botFlow: `${NAMES_SAME_BOT} ${await sayBots({ deps, account: args.locationId, workflowId: "<the id of the copy>", flow: source, triggers: sourceTriggers.response.ok ? sourceTriggers.triggers : null, isNew: true })}` });
       if (args.confirm !== true) {
         return withFailureData2(
           fail(
@@ -258240,7 +258262,7 @@ var TOOLS2 = [
       const cloneTriggers = await listWorkflowTriggers(gw, args.locationId, newId);
       const cloneTriggerList = cloneTriggers.response.ok ? cloneTriggers.triggers : [];
       const copied = botFlow ? builtBotFlow({ account: args.locationId, id: newId, status: clone5?.status ?? null, triggers: cloneTriggers.response.ok ? cloneTriggerList : null, about }) : null;
-      const answer = ok({
+      return answerOfCopy(copied, {
         workflowId: newId,
         ...copied ? { botFlow: copied } : {},
         preview: preview2,
@@ -258263,7 +258285,6 @@ var TOOLS2 = [
         verified: Boolean(clone5),
         builderUrl: `https://app.gohighlevel.com/v2/location/${loc2}/automation/workflow/${encodeURIComponent(newId)}`
       });
-      return copied?.wrong ? withFailureData2(fail(copied.triggersOn ? CODES.PUBLIC_STATE_CHANGED : CODES.VERIFY_UNCLEAR, copied.wrong, copied.next), { ...answer.data, ...copied.triggersOn ? {} : { answer: "unclear" } }) : answer;
     }, args)
   },
   {
@@ -258561,7 +258582,10 @@ var TOOLS2 = [
       { method: "GET", path: "/locations/{id}" },
       { method: "POST", path: "/workflow/{loc}/{wid}/copy-workflow" },
       { method: "GET", path: "/workflows/copyWorkflow/statusList" },
-      { method: "GET", path: "/workflows/copyWorkflow/internalLogList" }
+      { method: "GET", path: "/workflows/copyWorkflow/internalLogList" },
+      { method: "GET", path: "/workflow/{loc}/trigger" },
+      // of a chat bot's flow: which bot does it name
+      ...BOT_READS
     ],
     handler: async (args, deps) => guard(async () => {
       const target = String(args.targetLocationId ?? "").trim();
@@ -258616,6 +258640,9 @@ var TOOLS2 = [
       const before = await sameName();
       if (!before) return fail(CODES.ENGINE_ABORT, `the target's workflow list could not be read`, "Nothing was sent.");
       const templates = src.json?.workflowData?.templates ?? [];
+      const listed2 = await listWorkflowTriggers(gw, args.locationId, args.workflowId), srcTriggers = listed2.response.ok ? listed2.triggers : null;
+      const botFlow = isBotFlow(src.json, srcTriggers), sameAccount = target === args.locationId;
+      const botWords = (workflowId) => sayBots({ deps, account: target, workflowId, flow: src.json, triggers: srcTriggers, isNew: true });
       const preview2 = {
         source: {
           locationId: args.locationId,
@@ -258625,12 +258652,8 @@ var TOOLS2 = [
           steps: templates.length,
           triggers: Array.isArray(src.json?.triggers) ? src.json.triggers.length : null
         },
-        target: {
-          locationId: target,
-          name: targetName,
-          sameAccount: target === args.locationId,
-          existingWithThisName: before.length
-        }
+        target: { locationId: target, name: targetName, sameAccount, existingWithThisName: before.length },
+        ...botFlow ? { botFlow: sameAccount ? `${NAMES_SAME_BOT} ${await botWords("<the id of the copy>")}` : copyElsewhere(srcTriggers) } : {}
       };
       const copyGate = outwardTokenRefusal(args, {
         kind: "workflow_copy",
@@ -258702,7 +258725,12 @@ var TOOLS2 = [
         status: back.json?.status ?? null,
         steps: (back.json?.workflowData?.templates ?? []).length
       } : { workflowId: copyId, readBack: back.status };
-      return ok({ preview: preview2, copied, stepsMatch: copied.steps === preview2.source.steps, copyLog, response: write.json ?? null });
+      const data2 = { preview: preview2, copied, stepsMatch: copied.steps === preview2.source.steps, copyLog, response: write.json ?? null };
+      if (!botFlow) return ok(data2);
+      if (!sameAccount) return ok({ ...data2, botFlow: { status: copied.status ?? null, note: copyElsewhere(srcTriggers) } });
+      const about = await botWords(copyId), copyTriggers = await listWorkflowTriggers(tgw, target, copyId);
+      const said2 = builtBotFlow({ account: target, id: copyId, status: copied.status ?? null, triggers: copyTriggers.response.ok ? copyTriggers.triggers : null, about });
+      return answerOfCopy(said2, { ...data2, botFlow: said2 });
     }, args)
   },
   // Custom-field FOLDERS. A different surface from everything above: the write lives on the

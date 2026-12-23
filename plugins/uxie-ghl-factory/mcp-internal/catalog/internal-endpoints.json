@@ -1024,6 +1024,7 @@
       "reach": "source-only",
       "coveredBy": [
         "build_workflow",
+        "copy_workflow_to_location",
         "create_convai_agent",
         "duplicate_workflow",
         "edit_workflow",
@@ -37692,6 +37693,7 @@
       ],
       "coveredBy": [
         "check_workflow",
+        "copy_workflow_to_location",
         "duplicate_workflow",
         "edit_workflow",
         "export_workflow",
@@ -50153,6 +50155,7 @@
       "reach": "source-only",
       "coveredBy": [
         "build_workflow",
+        "copy_workflow_to_location",
         "create_convai_agent",
         "duplicate_workflow",
         "edit_workflow",
@@ -50794,6 +50797,7 @@
       "reach": "reached",
       "coveredBy": [
         "build_workflow",
+        "copy_workflow_to_location",
         "create_convai_agent",
         "duplicate_workflow",
         "edit_workflow",
