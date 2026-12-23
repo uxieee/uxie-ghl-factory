@@ -5,7 +5,8 @@ cuts every tool description at 2,048 characters.
 
 ## Two modes
 
-- **Compose** (`sections`, plus optional `popups`, `typography` and `seo`): writes a whole page.
+- **Compose** (`sections`, plus optional `popups`, `typography` and `seo`): writes a whole page. It replaces every section that the page has;
+  `replacesSections` in the preview and the answer says how many. `stepName` is checked when you give it.
 - **Edit** (`edits` + `stepName`, and/or `seo`): changes an existing page in place.
 
 A new step has no page content yet, so an edit of it is refused. Send `sections` and `seo` (for example noindex:
@@ -108,7 +109,9 @@ Autosave answers `201` to all of these:
   - `replace-text` {`oldText`, `newText`, `nodeId`?}: one exact text on the page becomes another one, for example a link inside a long
     legal text. No read is needed before it, and the rest of the text is not sent. `oldText` must be as stored (`&amp;` in an address, tags
     included) and must stand there once: else it is refused and the places are named with what stands around them.
-    - A plain word changes only words that a visitor reads. When it stands somewhere else too, `alsoIn` names those settings.
+    - A plain word changes only words that a visitor reads. When it stands somewhere else too, `alsoIn` names those settings. `stillLinksTo`
+      names a link of the same text that keeps the old mail address, phone number or web address: change it in a second op.
+    - `{{…}}`, `{x}` and `%x%` are one piece: give the whole field in `oldText`.
     - An address, a tag, header or footer code and custom CSS change only when `oldText` shows them: the whole address, or a piece of the
       tag or code (`href="https://…"`, `{color:red}`). Or name the element with `nodeId`. A class, an action or an id always needs `nodeId`.
     - A read shows a secret as `<redacted>`; the mark may stand in both texts, and the secret stays. Leave several marks in their order, each
@@ -145,12 +148,16 @@ Autosave answers `201` to all of these:
     certain which hidden secret a mark stands for. Change words beside a hidden secret with `replace-text`.
   - `publish: true` with a file needs the `previewToken` of a preview of the same file: call without `confirm` first.
   - `differs` in the answer: the page is saved, and HighLevel stores another value at that place. Then it is not published.
-  - A change of `styles` in the file must also be made in the section's `general.sectionStyles`: the tool compiles nothing here.
+  - A change of `styles` in the file must also be made in the section's `general.sectionStyles`: the tool compiles nothing here. `looksAsBefore`
+    names the elements where that is missing. To copy an element, use `clone`: a copy in the file has no CSS under its new id.
   - `writeTo` never replaces a file, except this same page file while nobody has changed it.
 - **A global section** (a header or footer that the funnel shares) goes on a page with `{globalSection: {id, fromPageId}}` in the place of a
   section spec, in `sections` or in `append-section`. `fromPageId` is a page of the same funnel that has it; `get_funnel` view `page` of that
   page lists the ids. The entry is copied as it is, with the colours and fonts that it uses. Its headings and texts follow the `typography` of
-  the page, so give the same fonts as on the other pages. Its content is changed for the whole funnel only ([websites.md](websites.md)).
+  the page, so give the same fonts as on the other pages. Its content is changed for the whole funnel only ([websites.md](websites.md)): the ops
+  on a node inside it are refused; the section itself can be moved, cloned (the copy belongs to the page) and taken off the page.
+  - `globalSectionNotes` says what works on the other page only: a popup, own CSS, a colour name that has another value here.
+  - Elements of the page with the same ids as the section get new ones; `newIds` maps the old ids to the new ones.
 - **`seo`** takes `{title, description, keywords, author, imageUrl, language, customMeta, canonicalMeta}`. Only the
   keys you pass change. SEO is written twice, as the builder does:
   1. to the page RECORD (`GET /funnels/page/{pageId}`) through `POST /funnels/funnel/funnel-page/{pageId}`. That

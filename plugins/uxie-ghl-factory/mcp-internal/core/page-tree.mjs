@@ -38,8 +38,9 @@ function formFaults(now, was, path) {
 const MAY_GO = new Set(['element', 'updated', 'sequence', '_id']);
 const goneFrom = (now, was, path) => Object.keys(was ?? {}).filter((key) => !MAY_GO.has(key) && !isEmpty(was[key]) && now?.[key] === undefined).map((key) => `${path} has no \`${key}\` any more; to empty it, leave the key and take away what stands in it`);
 
-/** The form of each part of `page`, compared with the stored page. A new element is compared with stored ones of its kind. */
-export function shapeFaults(page, stored) {
+/** The form of each part of `page`, compared with the stored page. A new element is compared with the one that it was copied from (`originals`),
+ *  else with stored ones of its kind. */
+export function shapeFaults(page, stored, originals = new Map()) {
   const faults = [];
   const nodesOf = (p) => [...(p.sections ?? []).flatMap((s) => [s, ...(s.elements ?? [])]), ...(p.popupsList ?? []).filter(isGroup).flatMap((g) => g.elements ?? [])];
   const own = (key) => !['sections', 'popupsList', 'traceId'].includes(key);
@@ -53,7 +54,7 @@ export function shapeFaults(page, stored) {
       const { elements, ...rest } = node; const { elements: _, ...restWas } = was;
       faults.push(...goneFrom(node, was, node.id), ...(isGroup(was.metaData) && isGroup(node.metaData) ? goneFrom(node.metaData, was.metaData, node.id) : []), ...(isGroup(was.general) && isGroup(node.general) ? goneFrom(node.general, was.general, node.id) : []), ...formFaults(rest, restWas, node.id));
     } else for (const [key, value] of Object.entries(node.extra ?? {})) {
-      const like = sample.get(`${node.meta} ${key}`) ?? (key === 'text' ? { value: '' } : undefined);
+      const own = originals.get(node.id)?.extra?.[key]; const like = !isEmpty(own) ? own : sample.get(`${node.meta} ${key}`) ?? (key === 'text' ? { value: '' } : undefined);
       if (like !== undefined && !isEmpty(value) && (nameOf(value) !== nameOf(like))) faults.push(`${node.id}.extra.${key} is ${nameOf(value)}, and it must be ${nameOf(like)}`);
     }
   }

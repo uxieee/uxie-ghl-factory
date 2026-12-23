@@ -37,6 +37,12 @@ const mergeInto = (node, key, patch) => {
 };
 
 
+const IN_GLOBAL = 'is in a global section: a page shows the copy that the funnel keeps, so a change here would show nowhere. Change it in the page builder';
+/** The refusal for a change inside a global section, or null. The section itself can be moved, cloned and taken off the page. */
+const globalRefusal = (pageData, nodeId, { inside = false } = {}) => {
+  const hit = nodeId === undefined ? null : findNode(pageData, nodeId);
+  return hit?.section.isGlobal === true && !(inside && hit.isSection) ? `${nodeId} ${IN_GLOBAL}` : null;
+};
 const inPopup = (pageData, nodeId) => (pageData.popupsList ?? []).some((p) => (p.elements ?? []).some((e) => e.id === nodeId));
 
 // An appended block is fenced with a hash of its own text, so the same block is never appended twice (w7-1).
@@ -143,7 +149,8 @@ function cloneNode(pageData, o) {
     meta.styles = { ...(meta.styles ?? {}), background: { value: 'none' } };
     const newId = ids.get(o.nodeId);
     const { metaData: _m, elements: _e, general, ...rest } = hit.section;
-    const copy = { ...rest, id: newId, metaData: meta, elements, general: { ...(general ?? {}), sectionStyles: copyRulesUnderNewIds(general?.sectionStyles ?? '', ids) } };
+    // The funnel keeps no content under the new id: the copy belongs to this page.
+    const copy = { ...rest, ...(rest.isGlobal === true ? { isGlobal: false } : {}), id: newId, metaData: meta, elements, general: { ...(general ?? {}), sectionStyles: copyRulesUnderNewIds(general?.sectionStyles ?? '', ids) } };
     const secs = pageData.sections;
     pageData.sections = [...secs.slice(0, hit.sectionIndex + 1), copy, ...secs.slice(hit.sectionIndex + 1)].map((x, k) => ({ ...x, sequence: k }));
     return { cloneId: newId, cloned: 'section', at: hit.sectionIndex + 1, ids: Object.fromEntries(ids) };
@@ -265,6 +272,8 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
   const next = structuredClone(pageData);
   const report = [];
   for (const [i, o] of ops.entries()) {
+    const fixed = o.op === 'set' ? globalRefusal(next, o.nodeId) : o.op === 'insert' ? globalRefusal(next, o.parentId ?? o.after ?? o.before) : ['move', 'clone', 'remove-node'].includes(o.op) ? globalRefusal(next, o.nodeId, { inside: true }) : null;
+    if (fixed) { report.push({ i, op: o.op, ...(o.nodeId ? { nodeId: o.nodeId } : {}), error: fixed }); continue; }
     if (o.op === 'set') {
       const hit = findNode(next, o.nodeId);
       if (!hit) { report.push({ i, op: 'set', nodeId: o.nodeId, error: inPopup(next, o.nodeId) ? 'this node is inside a popup: a popup\'s own settings go through set-popup; its content is rebuilt with remove-popup + append-popup (content edits inside a popup are not supported)' : 'no node with this id on the page' }); continue; }
@@ -718,6 +727,9 @@ export function verifyEdits(stored, report) {
   return out;
 }
 
+/** The page ids of a step. A step names a page by its id, or by an object that holds the id. */
+export const pageIdsOf = (step) => (step?.pages ?? []).map((pg) => (typeof pg === 'string' ? pg : pg?.id ?? pg?._id ?? pg?.pageId));
+
 // The target check an in-place edit needs: the page must belong to the named step of this funnel, and
 // the caller must name that step exactly. A wrong pageId would otherwise overwrite someone else's page
 // with a 201. Pages on a step are ids (or {id} objects on older documents).
@@ -726,9 +738,9 @@ export function checkPageTarget(funnel, { stepId, pageId, stepName }) {
   const step = steps.find((s) => s.id === stepId);
   if (!step) return { ok: false, reason: `no step ${stepId} in this funnel` };
   if (step.name !== stepName) return { ok: false, reason: `step ${stepId} is named "${step.name}", not "${stepName}"` };
-  const pages = (step.pages ?? []).map((pg) => (typeof pg === 'string' ? pg : pg?.id ?? pg?._id));
+  const pages = pageIdsOf(step);
   if (!pages.includes(pageId)) return { ok: false, reason: `page ${pageId} is not a page of step "${step.name}" (its pages: ${pages.join(', ') || 'none'})` };
-  const owners = steps.filter((s) => (s.pages ?? []).some((pg) => (typeof pg === 'string' ? pg : pg?.id ?? pg?._id) === pageId));
+  const owners = steps.filter((s) => pageIdsOf(s).includes(pageId));
   if (owners.length !== 1) return { ok: false, reason: `page ${pageId} is claimed by ${owners.length} steps — ambiguous, refusing` };
   return { ok: true, step: { id: step.id, name: step.name, url: step.url, type: step.type } };
 }

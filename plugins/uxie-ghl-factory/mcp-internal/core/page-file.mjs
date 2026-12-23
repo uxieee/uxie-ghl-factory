@@ -13,6 +13,7 @@ import { findCodeSecret } from './code-secrets.mjs';
 import { onlyNew, refuseContent } from './content-check.mjs';
 import { auditPageData, refusedKindProblems, videoSourceProblems } from './funnel-pages.mjs';
 import { fillMarks, hiddenIn, wideOf } from './page-marks.mjs';
+import { asOriginal, looksAsBefore, originalsOf } from './page-file-notes.mjs';
 import { popupRefProblems } from './page-popup.mjs';
 import { shapeFaults, treeFaults } from './page-tree.mjs';
 import { fingerprint, holds, leftBehind, readCall, sameValue } from './read-back.mjs';
@@ -185,7 +186,7 @@ function difference(before, after) {
 
 const HOW_ELSE = 'To change only some words in a text, use the edit op replace-text: it leaves the rest of the text as it is.';
 /**
- * The page data of a file, ready to save over `stored` (the answer of the page read): { page, row } or { failure }.
+ * The page data of a file, ready to save over `stored` (the answer of the page read): { page, row, looksAsBefore? } or { failure }.
  * allowed: the accounts of this registration. step: the step of the page, for the elements that only some steps can hold.
  */
 export function fitPageFile({ head, page: sent }, read, { args, allowed, step }) {
@@ -209,10 +210,16 @@ export function fitPageFile({ head, page: sent }, read, { args, allowed, step })
   if (isSame) return no('the file says the same as the stored page: there is nothing to save.', 'Change pageData in the file first.');
   const shared = page.sections.filter((s) => s.isGlobal === true && [s.id, ...s.elements.map((e) => e.id)].some((i) => changedIds.includes(i)));
   if (shared.length) return no(`the file changes the global section ${shared[0].id}: a page shows the copy that the funnel keeps, so this change would show nowhere.`, 'Nothing was written. Change a global section in the page builder.');
-  // Each fault that the page has already counts once: a second one of the same kind is new.
-  const known = messagesOf({ sections: [], ...stored }, step); const problems = [...shapeFaults(page, stored), ...messagesOf(page, step).filter((m) => { const i = known.indexOf(m); if (i === -1) return true; known.splice(i, 1); return false; })];
-  if (problems.length) return no(`HighLevel would save this page, and then it would fail: ${problems.slice(0, 5).join('; ')}${problems.length > 5 ? `; and ${problems.length - 5} more` : ''}.`);
-  return { page, row };
+  // Each fault that the page has already counts once: a second one of the same kind is new, but not in a copy of the element that has it.
+  const faults = messagesOf({ sections: [], ...stored }, step); const known = [...faults]; const originals = originalsOf(page, stored); const inOriginal = asOriginal(originals);
+  const isKnown = (message) => { const i = known.indexOf(message); if (i !== -1) { known.splice(i, 1); return true; } const was = inOriginal(message); return was !== message && faults.includes(was); };
+  const problems = [...shapeFaults(page, stored, originals), ...messagesOf(page, step).filter((message) => !isKnown(message))];
+  if (problems.length) {
+    const before = new Set(nodesOf(stored).map((n) => n.id)); const isNew = nodesOf(page).some((n) => !before.has(n.id) && problems.some((message) => message.includes(n.id)));
+    return no(`HighLevel would save this page, and then it would fail: ${problems.slice(0, 5).join('; ')}${problems.length > 5 ? `; and ${problems.length - 5} more` : ''}.`, isNew ? 'Nothing was written. To copy an element or a section, use the edit op clone. For a new one use the edit op insert or append-section. Or correct the file and send the same call again.' : undefined);
+  }
+  const looks = looksAsBefore(page, stored);
+  return { page, row, ...(looks ? { looksAsBefore: looks } : {}) };
 }
 /** Every text with its path; a name that could be a secret itself is not shown. */
 const textsIn = (v, path = '') => (typeof v === 'string' ? [[path, v]] : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => { const name = /^[\w-]{1,60}$/.test(k) && findCodeSecret(k) === null ? k : '…'; return textsIn(x, path ? `${path}.${name}` : name); }) : []);

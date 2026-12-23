@@ -7,12 +7,12 @@
 // It must be clear which place is meant. A plain word changes visible words only; a class, an action, an address or code must be shown by
 // oldText or named by nodeId (text-places.mjs). A text that stands nowhere or several times is refused, and the places are named. A place is
 // shown as a read shows it, so a stored secret never leaves; where the caller sends the mark of a hidden secret, the stored one goes back.
-import { REDACTED, isSecretKey, shownParts } from './errors.mjs';
+import { REDACTED, isSecretKey, scrubSecrets, shownParts } from './errors.mjs';
 import { refuseMadeText } from './content-check.mjs';
 import { hiddenIn, isHidden, isWholePieceGone, marksIn, matchMarks, putSecrets } from './page-marks.mjs';
 import { hasMark, withoutKnownMarks } from './never-store-the-mark.mjs';
 import { subtreeIds } from './page-structure.mjs';
-import { brokenTags, cutBy, isPlain, judgePlace } from './text-places.mjs';
+import { brokenTags, cutBy, isPlain, judgePlace, linksLeft } from './text-places.mjs';
 
 const AROUND = 40;        // characters before and after a place
 const MOST_PLACES = 10;
@@ -156,10 +156,12 @@ export function replaceText(page, { nodeId, oldText, newText }, { hasNode, merge
     if (done.length) return { error: `${none}. The new text stands there already, so this change can be made`, places: list(done) };
     return { error: `${none}. It must be exactly as stored, with capitals, blanks and tags` };
   }
-  const whole = found.filter((hit) => !cutBy(hit.text, hit));
+  const cutOf = (hit, place = hit) => cutBy(hit.text, place, { field: hit.field, wanted: oldText });
+  const whole = found.filter((hit) => !cutOf(hit));
   if (!whole.length) {
-    const [hit] = found; const piece = [hit.from, hit.to].reduce((p, at) => { const e = cutBy(hit.text, { from: at, to: at }); return e ? { from: Math.min(p.from, e.from), to: Math.max(p.to, e.to) } : p; }, hit);
-    return { error: `"${cut(oldText)}" is only a part of a character: the stored form is "${cut(shownAround(hit.text, piece).here)}". Send that in oldText`, places: list(found) };
+    const [hit] = found; const cuts = [hit.from, hit.to].map((at) => cutOf(hit, { from: at, to: at })).filter(Boolean);
+    const stored = cut(shownAround(hit.text, { from: Math.min(hit.from, ...cuts.map((c) => c.from)), to: Math.max(hit.to, ...cuts.map((c) => c.to)) }).here);
+    return { error: `"${cut(oldText)}" is only a part of ${cuts.some((c) => c.isField) ? `"${stored}", and HighLevel fills such a field in as a whole` : `a character: the stored form is "${stored}"`}. Send that in oldText`, places: list(found) };
   }
   const judged = whole.map((hit) => ({ ...hit, ...judgePlace(hit, oldText, newText) }));
   const visible = judged.filter((hit) => hit.isVisible);
@@ -174,12 +176,13 @@ export function replaceText(page, { nodeId, oldText, newText }, { hasNode, merge
   const made = refuseMadeText(text, hit.text);
   if (made) return made;
   if (hit.where === 'a tag' && brokenTags(text) > brokenTags(hit.text)) return { error: 'with this change a tag of the text has no end any more. Let oldText and newText hold the whole tag', places: list([hit]) };
-  const alsoIn = [...new Set(judged.filter((other) => other.nodeId !== hit.nodeId || other.field !== hit.field).map((other) => other.field))].slice(0, MOST_PLACES);
+  const alsoIn = [...new Set(judged.filter((other) => other !== hit).map((other) => other.field))].slice(0, MOST_PLACES);
+  const left = hit.isVisible ? linksLeft(hit, text).map((href) => scrubSecrets(href)) : [];
   const near = nearOf(hit.text, hit, newText);
   if (hit.node) mergeExtra(hit.node, { [hit.path[0]]: setIn(hit.node.extra[hit.path[0]], hit.path.slice(1), text) });
   else if (hit.field === CSS) setCss(page, text);
   else { const code = hit.field.split('.')[1]; page.trackingCode = { ...page.trackingCode, [code]: text }; }
-  return { ...(hit.nodeId ? { nodeId: hit.nodeId, meta: hit.meta } : {}), field: hit.field, near, ...(alsoIn.length ? { alsoIn } : {}), expect: { nodeId: hit.nodeId, field: hit.field, path: hit.path } };
+  return { ...(hit.nodeId ? { nodeId: hit.nodeId, meta: hit.meta } : {}), field: hit.field, near, ...(alsoIn.length ? { alsoIn } : {}), ...(left.length ? { stillLinksTo: left } : {}), expect: { nodeId: hit.nodeId, field: hit.field, path: hit.path } };
 }
 
 /** The stored text that a replace-text op changed, for the check afterwards. */

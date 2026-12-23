@@ -51,6 +51,7 @@ export function recordDrift(sent, after) {
  *   before, meta   the SEO values from before, and the ones to send: also as `meta` of the draft
  *   next           the read of the record, for the reader of an answer
  *   send(...)      the one POST: { failure } or { landed }, landed when only a read showed that it is saved
+ *   standing(waits)  one sentence for the answer when the draft failed after it
  *   check(waits)   reads the record again: { result, wrong, view, failure }. view goes into the answer; failure: name or address changed
  */
 export function seoWriteOf({ gw, args, record }) {
@@ -88,5 +89,11 @@ export function seoWriteOf({ gw, args, record }) {
       failure: drift.length ? fail(CODES.VERIFY_FAILED, `the SEO was written but the page record's ${drift.map((d) => d.key).join(' and ')} did not read back as sent`,
         'The page was probably renamed or moved between this call\'s read and its write (the SEO route writes name and url too). Re-read the page record and the step; restore the name/url if ours overwrote a concurrent change.') : null };
   };
-  return { before, meta, next, send, check };
+  /** For the answer when the page draft failed after send(): are the SEO values there? Only a read can say it, also after a 201. */
+  const standing = async (waits) => {
+    const { result, wrong } = await check(waits);
+    if (result.answer === 'saved') return 'The SEO values are on the page record already.';
+    return `The SEO values were sent, but a read does not show them on the page record${wrong.length ? ` (${wrong.join(', ')})` : ''}.`;
+  };
+  return { before, meta, next, send, check, standing };
 }

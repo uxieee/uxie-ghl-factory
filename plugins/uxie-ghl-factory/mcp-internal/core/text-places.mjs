@@ -13,17 +13,29 @@ const VISIBLE = [
   /^extra\.(?:faqList|testimonialList|menuItems|cacItems|bulletList)\.\d+\.(?:heading|text|title|name|content|caption)$/,
   /^extra\.(?:socialShareStyle|blog\w+Style)\.(?:\w+\.)?(?:text|buttonText|placeholder)$/,
 ];
+/** Does a visitor read what stands in this setting? */
+const isVisibleField = (field) => VISIBLE.some((re) => re.test(field));
 const PAGE_CODE = /^(?:trackingCode\.|customCss$)/;
 /** Classes, actions and ids decide what an element is and does: only nodeId opens them. */
 const NAMES = /(?:class|actions?|ids?)(?:\.\d+)?$|Id\.|^extra\.scrollToElement/i;
 
 const ENTITY = /&(?:[a-z][a-z\d]{1,30}|#\d{1,7}|#x[\da-f]{1,6});/gi;
-/** The entity that a place cuts, as {from, to}, or null. Half of a character that is stored as two is cut the same way. */
-export function cutBy(text, { from, to }) {
+// What HighLevel fills in when a visitor opens the page. {{…}} is one piece everywhere. {x} and %x% are one in words, and for a plain word also in
+// a tag or a setting; in code they are code.
+const FIELD = /\{\{[^{}]{1,300}\}\}/g;
+const IN_WORDS = /\{[\w.$-]{1,80}\}|%(?![\dA-F]{2}%)[a-z_][\w.]{0,80}%/gi;
+/** The piece that a place cuts, as {from, to, isField?}, or null: an entity, half of a character that is stored as two, or a field to fill in. */
+export function cutBy(text, { from, to }, { field = '', wanted = '' } = {}) {
   for (const at of [from, to]) {
     if (/[\uD800-\uDBFF]/.test(text[at - 1] ?? '') && /[\uDC00-\uDFFF]/.test(text[at] ?? '')) return { from: at - 1, to: at + 1 };
-    const start = Math.max(0, at - 34);
-    for (const m of text.slice(start, at + 34).matchAll(ENTITY)) if (start + m.index < at && at < start + m.index + m[0].length) return { from: start + m.index, to: start + m.index + m[0].length };
+    const around = (pattern, n) => { const start = Math.max(0, at - n); for (const m of text.slice(start, at + n).matchAll(pattern)) if (start + m.index < at && at < start + m.index + m[0].length) return { from: start + m.index, to: start + m.index + m[0].length }; return null; };
+    const entity = around(ENTITY, 34); if (entity) return entity;
+    const single = () => {
+      const piece = PAGE_CODE.test(field) ? null : around(IN_WORDS, 84); if (!piece) return null;
+      const { kind } = pieceAt(text, piece);
+      return kind !== 'code' && (isPlain(wanted) || (kind === 'words' && isVisibleField(field))) ? piece : null;
+    };
+    const filled = around(FIELD, 304) ?? single(); if (filled) return { ...filled, isField: true };
   }
   return null;
 }
@@ -96,9 +108,30 @@ function changesName(html, place) {
 export function judgePlace({ field, text, from, to }, oldText, newText) {
   const place = { from, to };
   if (PAGE_CODE.test(field)) return { isVisible: false, where: 'code', isShown: SHOWS_CODE.test(oldText) || isWholeAddress(text, place) };
-  if (!VISIBLE.some((re) => re.test(field))) return { isVisible: false, where: 'a setting', isShown: !NAMES.test(field) && isWholeAddress(text, place) };
+  if (!isVisibleField(field)) return { isVisible: false, where: 'a setting', isShown: !NAMES.test(field) && isWholeAddress(text, place) };
   const { kind } = pieceAt(text, place);
   if (kind === 'words') return { isVisible: true, isShown: true };
   const isShown = kind === 'mixed' || isWholeAddress(text, place) || (kind === 'code' ? SHOWS_CODE : SHOWS_TAG).test(oldText);
   return { isVisible: false, where: kind === 'code' ? 'code' : 'a tag', isShown: isShown && !changesName(text, changedPart(place, oldText, newText)) };
+}
+
+// Addresses as a visitor reads them: a mail address, a web address without blanks, a phone number.
+// The lengths have a limit: a text can hold a picture of 500,000 characters without a blank.
+const MAIL = /[\w.+%-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,8}/g; const WEB = /(?<![@\w.-])(?:https?:\/\/)?[a-z\d-]{1,63}(?:\.[a-z\d-]{1,63}){1,8}(?:[/?#][^\s<>"']{0,500})?/gi; const PHONE = /[+(]?\d(?:[\d\s().\-/]|&nbsp;){5,40}\d/g;
+const digits = (text) => text.replace(/&nbsp;/g, '').replace(/\D/g, '');
+const bareWeb = (text) => text.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '').toLowerCase();
+const decoded = (text) => { try { return decodeURIComponent(text); } catch { return text; } };
+/** Does the link `href` lead to this address? */
+function leadsTo(href, address) {
+  const [, way, rest] = /^(mailto|tel|sms|callto):([^?]*)/i.exec(href.trim()) ?? [];
+  if (way?.toLowerCase() === 'mailto') return decoded(rest).trim().toLowerCase() === address.toLowerCase();
+  if (way) { const [a, b] = [digits(rest), digits(address)]; return Math.min(a.length, b.length) >= 7 && (a.endsWith(b) || b.endsWith(a)); }
+  return !address.includes('@') && /[a-z]/i.test(address) && bareWeb(href.replaceAll('&amp;', '&')) === bareWeb(address.replaceAll('&amp;', '&'));
+}
+/** The links of a text that lead to an address which the change took out of its words: {text, from, to} is the place in the old text. */
+export function linksLeft({ text, from, to }, now) {
+  const gone = [MAIL, WEB, PHONE].flatMap((re) => [...text.matchAll(re)].filter((m) => m.index < to && from < m.index + m[0].length && pieceAt(text, { from: m.index, to: m.index + m[0].length }).kind === 'words').map((m) => m[0]));
+  const words = now.replace(/<[^>]*>/g, ' '); const lost = gone.filter((address) => !words.includes(address));
+  const hrefs = [...now.matchAll(/\shref\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)].map((m) => m[1] ?? m[2]);
+  return [...new Set(hrefs.filter((href) => lost.some((address) => leadsTo(href, address))))];
 }
