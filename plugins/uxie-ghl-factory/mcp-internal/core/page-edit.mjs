@@ -25,7 +25,7 @@ import { sectionKnobs, sectionInnerRule, BUILDER_INNER_MAX_WIDTH, videoTypeOf, r
 import { randomId, allIds, subtreeIds, parentOf, positionIn, movedIndex, cloneSubtree, copyRulesUnderNewIds, stripRulesNaming, findPopup, popupRoot } from './page-structure.mjs';
 import { replaceText, textAt } from './page-text.mjs';
 import { landedOf } from './page-file.mjs';
-import { nodeLayerCss, storedMap, LAYER_SPEC_KEYS } from './style-layer.mjs';
+import { nodeLayerCss, storedMap, LAYER_SPEC_KEYS, TEXT_KINDS } from './style-layer.mjs';
 import { applyDynamicText, DTR_KINDS } from './dynamic-text.mjs';
 import { withStoredClass } from './element-class.mjs';
 import { mergeCss } from './css-merge.mjs';
@@ -402,7 +402,8 @@ export function applyPageEdits(pageData, ops, { compileSizes = () => '', kindLay
         for (const [layer, patch] of Object.entries(layers)) { mergeInto(hit.node, layer, patch); changed.push(...Object.keys(patch).map((k) => placed.moved.find((m) => m.to === `${layer}.${k}` && !(k in (named[layer] ?? {})))?.from.concat(` → ${layer}.${k}`) ?? `${layer}.${k}`)); }
         // What moved leaves its old place, and so does an older margin of the same side.
         const left = [...new Map(placed.moved.flatMap(({ from, to }) => { const [layer, key] = from.split('.'); const side = to.split('.')[1]; return [[layer, key], ...(/^margin/.test(side) ? [[layer, side]] : [])]; }).map((x) => [x.join('.'), x])).values()].filter(([layer, key]) => !(key in layers[layer]));
-        for (const [layer, key] of left) forget(hit.node, layer, key);
+        // The page builder gives some kinds a margin in their styles, so the key stays there, with nothing in it.
+        for (const [layer, key] of left) if (/^margin./.test(key) && layer === 'styles' && !TEXT_KINDS.has(meta) && key in (hit.node.styles ?? {})) mergeInto(hit.node, layer, { [key]: { value: 0, unit: 'px' } }); else forget(hit.node, layer, key);
         for (const layer of ['styles', ...LAYER_SPEC_KEYS]) {
           const keys = [...Object.keys(layers[layer] ?? {}), ...left.filter(([from]) => from === layer).map(([, key]) => key)]; if (!keys.length) continue;
           const isDevice = layer === 'tabletStyles' || layer === 'mobileStyles';

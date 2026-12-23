@@ -73,7 +73,7 @@ test('what the call does not name stays, on the element and on its box, at every
 
 test('a distance counts once: the element keeps none, and on a phone the older one is zero', () => {
   for (const meta of KINDS) for (const named of [{ marginTop: px(43) }, { margin: px(43) }, { marginLeft: px(43) }]) for (const isOld of [true, false]) {
-    const wide = run(meta, isOld, 'styles', named); const at = cascade(wide.css, TEXT_KINDS.has(meta), false).el; for (const side of named.margin ? ['margin-top', 'margin-left'] : [kebab(Object.keys(named)[0])]) assert.equal(at[side], undefined, `${meta} ${side}`); for (const k of named.margin ? ['marginTop', 'marginLeft'] : Object.keys(named)) assert.equal(wide.node.styles[k], undefined);
+    const wide = run(meta, isOld, 'styles', named); const at = cascade(wide.css, TEXT_KINDS.has(meta), false).el; for (const side of named.margin ? ['margin-top', 'margin-left'] : [kebab(Object.keys(named)[0])]) assert.ok(['0px', undefined].includes(at[side]), `${meta} ${side}: ${at[side]}`); for (const k of named.margin ? ['marginTop', 'marginLeft'] : Object.keys(named)) assert.deepEqual(wide.node.styles[k], isOld && !TEXT_KINDS.has(meta) ? px(0) : undefined, `${meta} ${k}: the page builder gives some kinds this key, so it stays, with nothing in it`);
     const phone = cascade(run(meta, isOld, 'mobileStyles', named).css, TEXT_KINDS.has(meta), true).el; for (const side of named.margin ? ['margin-top', 'margin-left'] : [kebab(Object.keys(named)[0])]) assert.ok(['0', undefined].includes(phone[side]), `${meta} ${side} on the phone: ${phone[side]}`);
   }
   // a text whose older side margin stands only on itself
