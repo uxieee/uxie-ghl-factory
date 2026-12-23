@@ -2684,8 +2684,8 @@ function defaultOp(type) {
 function instantiateRowTemplate(f, key, extra) {
   const templates = extra?.meta?.filterRowTemplates;
   const fields = extra?.ctx?.customFields;
-  if (!Array.isArray(templates) || !templates.length || !Array.isArray(fields) || !fields.length) return null;
-  if (key == null || key === '') return null;
+  if (key == null || key === '' || !Array.isArray(templates) || !templates.length) return null;
+  if (!Array.isArray(fields) || !fields.length) return null;
 
   const wanted = String(key).replace(/^(?:contact|opportunity)\./, '');
   const norm = (x) => String(x ?? '').toLowerCase().replace(/[\s_-]+/g, '');

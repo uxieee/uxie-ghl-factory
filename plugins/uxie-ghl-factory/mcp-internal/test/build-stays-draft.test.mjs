@@ -77,3 +77,45 @@ test('bl-1028: an agent-type build leaves the flow in DRAFT, checked on a separa
   const after = await gw.call('GET', '/workflow/LOC/WID_1?includeScheduledPauseInfo=true');
   assert.equal(after.json.status, 'draft', 'build_workflow must not leave an agent-type flow published: it has no publish step and never publishes');
 });
+
+// bl-1572: the round-trip read stands for the draft check of a plain build. An agent-type flow is read once more, later.
+test('an agent-type flow that GHL publishes only after the first read is put back to draft too', async () => {
+  const { gw, state } = gateway();
+  const inner = gw.call; let reads = 0;
+  gw.call = async (method, path, body) => {
+    const plain = state.status;
+    if (method === 'GET' && path.startsWith('/workflow/LOC/WID_1?') && (reads += 1) === 1) state.status = 'draft';
+    const r = await inner(method, path, body);
+    if (reads === 1 && plain === 'published') state.status = 'published';
+    return r;
+  };
+  const r = await buildTool().handler({ locationId: 'LOC', spec: agentSpec(), ignoreUnresolved: false }, deps(gw));
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 300));
+  assert.equal(r.data.statusReadBack, 'draft', 'the first read says draft');
+  assert.deepEqual([r.data.draftCorrection?.observed, state.status], ['published', 'draft']);
+  assert.equal(r.data.draftChecked.separateGet, true);
+});
+
+test('draftChecked says which read it was: of its own for an agent-type flow and after a correction, else the round-trip read', async () => {
+  const run = async (spec, change = () => {}) => {
+    const { gw, state } = gateway(); change(state);
+    const r = await buildTool().handler({ locationId: 'LOC', spec, ignoreUnresolved: false }, deps(gw));
+    return [r.data.draftChecked, state.calls.filter((c) => c.method === 'GET' && c.path.startsWith('/workflow/LOC/WID_1?')).length];
+  };
+  assert.deepEqual(await run(plainSpec()), [{ wid: 'WID_1', status: 'draft', separateGet: false, read: 'the round-trip read, after the last write' }, 1]);
+  assert.deepEqual(await run(agentSpec()), [{ wid: 'WID_1', status: 'draft', separateGet: true, read: 'a read of its own' }, 3], 'round trip, draft check, and again after the correction');
+  assert.deepEqual(await run(plainSpec(), (state) => { state.status = 'published'; }), [{ wid: 'WID_1', status: 'draft', separateGet: true, read: 'a read of its own' }, 3]);
+});
+
+test('a plain build that reads back published is put back to draft, and one that cannot be read is no success', async () => {
+  const { gw, state } = gateway();
+  const inner = gw.call;
+  gw.call = async (method, path, body) => { const r = await inner(method, path, body); if (path.endsWith('/auto-save')) state.status = 'published'; return r; };
+  const r = await buildTool().handler({ locationId: 'LOC', spec: plainSpec(), ignoreUnresolved: false }, deps(gw));
+  assert.deepEqual([r.ok, r.data.draftCorrection?.observed, state.status], [true, 'published', 'draft']);
+  const other = gateway(); const ask = other.gw.call;
+  other.gw.call = async (method, path, body) => (method === 'GET' && path.startsWith('/workflow/LOC/WID_1?') ? { status: 500, ok: false, json: { status: 'draft' } } : ask(method, path, body));
+  const lost = await buildTool().handler({ locationId: 'LOC', spec: plainSpec(), ignoreUnresolved: false }, deps(other.gw));
+  assert.equal(lost.ok, false);
+  assert.match(lost.data.aborted, /HTTP 500/);
+});

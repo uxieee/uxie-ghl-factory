@@ -112,7 +112,7 @@ import { editCommitBody } from '../engine/edit.mjs';
 import { applyOps, mergeSettingsOps, opsUseMarketplace, partitionOps, planTriggerOps, externalRefsOf,
   opsNeedResolution, resolveOps, expandInsertSteps } from '../engine/edit-driver.mjs';
 import { buildResolvers } from '../engine/resolve.mjs';
-import { fetchEntities } from '../engine/orchestrate.mjs';
+import { accountLists } from '../engine/account-lists.mjs';
 import { planStickyNoteOp } from '../engine/sticky-notes.mjs';
 import { buildMarketplaceIndex } from '../engine/marketplace.mjs';
 import { fetchMarketplace } from '../engine/orchestrate.mjs';
@@ -224,12 +224,13 @@ const marketplace = opsUseMarketplace(ops)
 const ctx = { loc: LOC, cid: undefined, uid: UID, companyAge: 0, idGen: makeUuidV4, catalog: loadCatalog(),
   marketplace, customFields, warn: (msg) => warnings.push(msg) };
 
-// THE ACCOUNT RESOLVER, gated exactly as the MCP tool gates it: fetchEntities is 21 GETs, so it
-// runs only when an op actually carries a name. --ignore-unresolved proceeds anyway.
+// THE ACCOUNT RESOLVER, gated exactly as the MCP tool gates it: it runs only when an op carries a name, and reads only the
+// lists of the kinds of name it finds. --ignore-unresolved proceeds anyway.
 let editOps = ops;
 if (opsNeedResolution(editOps)) {
-  const entities = await fetchEntities({ call, loc: LOC });
-  const resolved = resolveOps(editOps, buildResolvers(entities), fresh.workflowData.templates ?? []);
+  const lists = accountLists({ call, loc: LOC });
+  await lists.readFor((rows) => resolveOps(editOps, buildResolvers(rows), fresh.workflowData.templates ?? []));
+  const resolved = resolveOps(editOps, buildResolvers(lists.rows()), fresh.workflowData.templates ?? []);
   editOps = resolved.ops;
   if (resolved.unresolved.length) {
     const lines = resolved.unresolved.map((u) => `  ${u.where} '${u.name}'`).join('\n');

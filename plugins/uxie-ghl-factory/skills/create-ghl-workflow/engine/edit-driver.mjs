@@ -23,6 +23,7 @@ import { withLoopEnds, stillInTheBody, settleLoops } from './graph-scope.mjs';
 import { keepsTheRest, removedSteps } from './edit-net.mjs';
 import { resolveIR, isIdBearingFilter, plausibleGhlId } from './resolve.mjs';
 import { mapNodes, walkNodes, IRError } from './ir.mjs';
+import { makeUuidV4 } from './idgen.mjs';
 import { readContainerForms, readStepForm } from './container-forms.mjs';
 import { STICKY_OPS } from './sticky-notes.mjs';
 export { STICKY_OPS };
@@ -74,7 +75,7 @@ const INTENT_KEYS = ['pipeline', 'stage', 'user', 'calendar', 'agent', 'employee
 const looksLikeId = (v) => typeof v === 'string' && /^[A-Za-z0-9_-]{16,}$/.test(v) && !/\s/.test(v);
 
 // Does any op carry a NAME the account resolver must turn into an id? Gated because resolving
-// means fetchEntities, which is 21 GETs — a native edit with no names must stay network-identical.
+// reads account lists (account-lists.mjs): an edit with no names reads none for this.
 export function opsNeedResolution(ops) {
   let needs = false;
   const check = (attrs) => { if (attrs && INTENT_KEYS.some((k) => attrs[k] !== undefined)) needs = true; };
@@ -1067,6 +1068,13 @@ function staysWithoutItsLoop(stored, known, after) {
     const was = stored.find((t) => t.id === loop.id);
     return step && was.attributes?.exitNext !== step.id && stillInTheBody(stored, was, step.id) ? [{ loop, step: stored.find((t) => t.id === step.id) }] : [];
   });
+}
+
+/** The ops run on copies and leave no trace: accountLists (readFor) sees in this way which lists of the account they look at. */
+export function tryOps(templates, ops, { ctx, stepIndexCounter } = {}) {
+  const idGen = makeUuidV4;
+  const copies = (ops ?? []).map((op) => Object.assign(structuredClone(op), op?.[INSERT_LIST] ? { [INSERT_LIST]: op[INSERT_LIST] } : {}));
+  applyOps(structuredClone(templates), copies, { ctx: { ...ctx, idGen, warn: () => {} }, idGen, stepIndexCounter });
 }
 
 export function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) {

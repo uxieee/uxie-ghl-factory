@@ -137,9 +137,10 @@ export function validateDocument({
 /**
  * Every layer, including GHL's live validator.
  *
- * @param opts.baseline a server verdict for the document AS STORED (edit, repair). With one, only
+ * @param opts.baseline a server verdict for the document AS STORED (edit, repair), or a function that asks for it. With one, only
  *   findings this write INTRODUCES block — a pre-existing defect must not freeze every later edit.
- *   Build and publish pass none, so everything blocks.
+ *   Build and publish pass none, so everything blocks. A function is called only when GHL finds a fault: without one there is
+ *   nothing to compare, and that saves a request on almost every edit (bl-1572).
  * @param opts.serverTriggers the triggers GHL's validator is shown, when they must differ from the
  *   ones the rules judge: a build leaves a flow bot's unbound entry trigger out of GHL's call, but its
  *   AI steps REQUIRE that trigger, so the rules must still see it.
@@ -155,7 +156,8 @@ export async function validateForWrite({
     : { ran: false, why: 'no workflow id to validate against — GHL\'s validator needs one in its path' };
   let serverBlocking = [];
   if (server.ran && server.valid === false) {
-    const before = new Set((baseline?.ran && baseline.valid === false ? baseline.findings : []).map(findingKey));
+    const stored = typeof baseline === 'function' ? await baseline() : baseline;
+    const before = new Set((stored?.ran && stored.valid === false ? stored.findings : []).map(findingKey));
     serverBlocking = server.findings.filter((f) => f.severity !== 'warning' && !before.has(findingKey(f)));
   }
   const blockedLayers = [...offline.blockedLayers, ...(serverBlocking.length ? ['server'] : [])];

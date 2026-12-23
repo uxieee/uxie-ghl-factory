@@ -68,11 +68,10 @@ export function lintOpportunityWrites(templates, { pipelines = null, lostReasons
   const byId = new Map();
   for (const t of templates ?? []) if (t && typeof t.id === 'string') byId.set(t.id, t);
   const inScope = (t) => !scope || scope.has(t?.id);
-  const known = pipelines && {
-    pipelineId: new Set(pipelines.map((p) => p.id)),
-    pipelineStageId: new Set(pipelines.flatMap((p) => (p.stages ?? []).map((s) => s.id))),
-    lostReasonId: lostReasons ? new Set(lostReasons.map((r) => r.id ?? r._id)) : null,
-  };
+  // worked out for the first row that names one: a build reads the pipelines only when somebody looks at them
+  const ids = { pipelineId: () => pipelines.map((p) => p.id), pipelineStageId: () => pipelines.flatMap((p) => (p.stages ?? []).map((s) => s.id)), lostReasonId: () => lostReasons?.map((r) => r.id ?? r._id) };
+  const known = new Map();
+  const knownIds = (field) => { if (!known.has(field)) known.set(field, pipelines && ids[field]?.()); return known.get(field) ?? null; };
   for (const t of templates ?? []) {
     if (!t || !OPP_TYPES.has(t.type) || !inScope(t)) continue;
     const a = t.attributes ?? {};
@@ -132,8 +131,8 @@ export function lintOpportunityWrites(templates, { pipelines = null, lostReasons
           `row '${r.filterField}' carries '${r.value}' — not an id; a NAME here saves clean and moves nothing`);
         continue;
       }
-      const list = known?.[r.filterField];
-      if (list && !list.has(r.value)) {
+      const list = knownIds(r.filterField);
+      if (list && !list.includes(r.value)) {
         push('OPP_UNKNOWN_ID', 'warning',
           `row '${r.filterField}' id '${r.value}' matches nothing in this account's `
           + `${r.filterField === 'lostReasonId' ? 'lost reasons' : 'pipelines'}`);

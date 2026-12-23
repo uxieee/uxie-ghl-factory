@@ -14,7 +14,9 @@ const tpl = (value) => [{ id: 's1', type: 'update_contact_field', name: 'Render'
 
 test('the build path passes strictMergeTags / skipMergeTagCheck into the compile ctx (source contract)', () => {
   const src = readFileSync(new URL('./orchestrate.mjs', import.meta.url), 'utf8');
-  const call = src.slice(src.indexOf('built = compile(ir, {'), src.indexOf('} catch (e) {', src.indexOf('built = compile(ir, {')));
+  const from = src.indexOf('const context = (rows, warn) => ({');
+  const call = src.slice(from, src.indexOf('} catch (e) {', from));
+  assert.match(call, /built = compile\(ir, context\(/);
   assert.match(call, /strictMergeTags:\s*opts\.strictMergeTags/);
   assert.match(call, /skipMergeTagCheck:\s*opts\.skipMergeTagCheck/);
   const tools = readFileSync(new URL('../../../mcp-internal/core/tools.mjs', import.meta.url), 'utf8');

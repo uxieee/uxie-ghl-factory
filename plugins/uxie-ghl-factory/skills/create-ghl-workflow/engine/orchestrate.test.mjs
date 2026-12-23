@@ -209,7 +209,8 @@ test('orchestrate fetches custom fields across ALL models (opportunity fields mu
   // Live-caught 2026-07-18: the plain /customFields endpoint returns CONTACT fields only,
   // so update_opportunity referencing an OPPORTUNITY custom field false-threw OPP_FIELD_UNKNOWN.
   const { gw, calls } = mockGateway();
-  await orchestrate(tagIR(), gw);
+  const named = { ref: 'f', kind: 'action', type: 'update_contact_field', name: 'Field', attributes: { fields: [{ field: 'Budget', value: 'high' }] } };
+  await orchestrate({ ...tagIR(), graph: [...tagIR().graph, named] }, gw);
   const cfGet = calls.find((c) => c.method === 'GET' && c.path.includes('/customFields'));
   assert.ok(cfGet, 'fetches custom fields');
   assert.match(cfGet.path, /model=all/, 'must request model=all — the contact-only endpoint false-throws on opportunity custom fields');
@@ -254,7 +255,7 @@ test('fetchEntities URL-encodes hostile location ids in every request', async ()
   const pathValue = encodeURIComponent(locationId);
   // 21 registry rows + the two agent endpoints. Phase 5 added lostReasons and callDispositions.
   // 23 -> 25 (2026-09-19): + events and eventTickets (one options endpoint, two rows).
-  assert.equal(calls.length, 26); // + businesses (W9 P2 plat-gaps)
+  assert.equal(calls.length, 25); // + businesses (W9 P2 plat-gaps), and one request for the two events rows (bl-1572)
   // legs that carry the location in the PATH (must be encodeURIComponent'd there)
   const pathLegs = [
     new RegExp(`^/locations/${pathValue}/customFields/search\\?`),

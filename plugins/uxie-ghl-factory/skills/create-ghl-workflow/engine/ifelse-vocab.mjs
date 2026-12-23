@@ -50,8 +50,8 @@ export function evaluateIfElseVocab(templates, vocab, ctx) {
   const leafOf = (g, sub) => { for (const c of g.conditions ?? []) { if (c.value === sub) return c; for (const ch of c.children ?? []) if (ch.value === sub) return ch; } return null; };
   const opsFor = (operatorType) => { const base = (vocab.operatorTable?.[operatorType] ?? []).map((o) => o?.value).filter((x) => typeof x === 'string'); return new Set([...base, ...(vocab.legacyOperators?.[operatorType] ?? [])]); };
   const dynamicLeafGroups = new Set(vocab.dynamicLeafGroups ?? []);
-  const customFieldById = new Map();
-  for (const f of (ctx?.customFields ?? [])) { const id = f?.id ?? f?._id; if (id) customFieldById.set(id, f); }
+  let byId = null;   // read for the first condition on a field that is not in the vocabulary: a build reads the list only then
+  const customFields = () => (byId ??= new Map([...(ctx?.customFields ?? [])].map((f) => [f?.id ?? f?._id, f]).filter(([id]) => id)));
   const F = [];
   for (const t of templates ?? []) {
     if (t?.type !== 'if_else' || t.nodeType !== 'condition-node') continue;
@@ -70,9 +70,9 @@ export function evaluateIfElseVocab(templates, vocab, ctx) {
           // must match a field and the field's dataType decides the operator set. Without the
           // list it is unknowable — never wrong, never shape-guessed (fake ids in fixtures,
           // key-vs-id variants, and real typos all look alike offline).
-          const cf = customFieldById.get(c.conditionSubType);
+          const cf = customFields().get(c.conditionSubType);
           if (cf) { const dt = cf.dataType ?? cf.data_type ?? cf.type; if (dt && vocab.fieldTypeMap?.[dt]) operatorType = vocab.fieldTypeMap[dt]; else continue; }
-          else if (customFieldById.size) { F.push({ where, branch: b.name, key: 'conditionSubType', msg: `conditionSubType '${c.conditionSubType}' (${g.value}) is not a picker field and matches no custom field on this account` }); continue; }
+          else if (customFields().size) { F.push({ where, branch: b.name, key: 'conditionSubType', msg: `conditionSubType '${c.conditionSubType}' (${g.value}) is not a picker field and matches no custom field on this account` }); continue; }
           else continue;
         } else { F.push({ where, branch: b.name, key: 'conditionSubType', msg: `conditionSubType '${c.conditionSubType}' is not a field of '${g.value}' (${(g.conditions ?? []).slice(0, 6).map((x) => x.value).join(', ')}, …)` }); continue; }
       }
