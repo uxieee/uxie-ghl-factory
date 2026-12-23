@@ -24,6 +24,7 @@ import { isPrintable } from './strict-args.mjs';
 import { sectionKnobs, sectionInnerRule, BUILDER_INNER_MAX_WIDTH, videoTypeOf, routeClickAction, sectionStylingPatch, withElement, REFUSED_KINDS, REFUSED_KIND_REMEDIATION, refusedKindProblems, refusedInSubtree, orderFormOldShape, OLD_ORDER_FORM_MESSAGE } from './funnel-pages.mjs';
 import { randomId, allIds, subtreeIds, parentOf, positionIn, movedIndex, cloneSubtree, copyRulesUnderNewIds, stripRulesNaming, findPopup, popupRoot } from './page-structure.mjs';
 import { replaceText, textAt } from './page-text.mjs';
+import { notStored } from './page-file.mjs';
 import { nodeLayerCss, storedMap, LAYER_SPEC_KEYS } from './style-layer.mjs';
 import { applyDynamicText, DTR_KINDS } from './dynamic-text.mjs';
 import { typographyValue, setRootVars, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, upsertCustomFont, customFamily, setPageColors, pageColorValue, PAGE_COLOR_SLOTS } from './page-fonts.mjs';
@@ -218,6 +219,13 @@ function orderPopups(pageData, o) {
   return { order: next.map((p) => p.id), names: next.map((p) => popupRoot(p)?.title ?? p.id) };
 }
 
+// The timing of an animation. A new one replaces all of the old one; none (null) takes all of it away.
+const ENTRANCE_KNOBS = ['animationScale', 'animationDuration', 'animationDelay', 'animationEasing'];
+const HOVER_KNOBS = ['hoverDuration', 'hoverDelay', 'hoverEasing', 'hoverScale', 'hoverAngle', 'hoverDistance', 'hoverBorderThickness', 'hoverBlur', 'hoverSpread'];
+const dropKnobs = (node, knobs) => { for (const cls of [node.class, node.element?.class]) if (cls) for (const k of knobs) delete cls[k]; };
+/** What the builder stores for "None". */
+const OFF = Object.freeze({ value: null });
+
 // What a `set` reads on a section, and on a row, column or element. (font and openPopup are turned into extra before this;
 // appendCss is the rule of such a font.) A key outside the list was dropped, and the set still said "applied" (bl-1246).
 const SECTION_SET = ['sticky', 'width', 'fullWidthRows', 'styles', 'visibility', 'customClass', 'bgImage', 'entranceAnimation', ...LAYER_SPEC_KEYS];
@@ -252,6 +260,8 @@ function straySetKeys(o, takes) {
  * `compileStyles(nodeId, meta, styles)` returns a CSS rule string for the public stylesheet (or '').
  */
 export function applyPageEdits(pageData, ops, { compileStyles = () => '', compileSizes = () => '', kindLayer = null } = {}) {
+  // The data of a whole page from a file (page-file.mjs has judged it). It stands alone, so nothing of the old page is in it.
+  if (ops[0]?.op === 'whole-page') return { pageData: ops[0].page, report: [{ i: 0, op: 'whole-page', ...ops[0].row, expect: { page: ops[0].page } }], errors: [] };
   const next = structuredClone(pageData);
   const report = [];
   for (const [i, o] of ops.entries()) {
@@ -270,18 +280,20 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
         // "" is an empty value like [] and {}: it clears.
         try { knobs = sectionKnobs(o); styling = sectionStylingPatch(o.customClass === '' ? { ...o, customClass: [] } : o); } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
         const meta = hit.node; const changed = []; const was = structuredClone(meta);
+        const isOff = o.entranceAnimation === null && Boolean(meta.class?.entranceAnimation?.value);
+        if (isOff) { mergeInto(meta, 'class', { entranceAnimation: OFF }); dropKnobs(meta, ENTRANCE_KNOBS); changed.push('class.entranceAnimation'); }
         for (const [layer, patch] of Object.entries(styling.merge)) { mergeInto(meta, layer, patch); changed.push(...Object.keys(patch).map((k) => `${layer}.${k}`)); }
         for (const [k, v] of Object.entries(styling.replace)) { meta[k] = v; changed.push(k); }
         // An empty value takes away what is stored; where nothing is stored, it changes nothing.
         if (SECTION_SET.every((k) => o[k] === undefined || o[k] === null || o[k] === '' || isEmpty(o[k])) && saysTheSame(was, meta)) { report.push({ i, op: 'set', nodeId: o.nodeId, error: `this set changes nothing: give at least one value in ${SECTION_SET.join(', ')}` }); continue; }
-        if (styling.touchesCss) {
+        if (styling.touchesCss || isOff) {
           const sid = hit.section.id;
           // A later rule wins, but a value that is gone has no later rule: its old rule must leave the sheet.
           const old = nodeLayerCss({ ...was, id: sid }); const sheet = hit.section.general?.sectionStyles ?? '';
           const isGone = Object.entries(styling.replace).some(([k, map]) => Object.keys(said(was[k]) ?? {}).some((p) => !(p in map)));
           if (old && isGone && !sheet.includes(old)) changed.push(NOTE_OLD_RULES);
           let css = `${old ? sheet.split(old).join('') : sheet}${nodeLayerCss({ ...meta, id: sid })}`;
-          if (o.entranceAnimation) css = stripAnimationCss(css, sid) + entranceCss(sid, meta.class);
+          if (o.entranceAnimation || isOff) css = stripAnimationCss(css, sid) + entranceCss(sid, meta.class);
           hit.section.general = { ...(hit.section.general ?? {}), sectionStyles: css };
           changed.push('section.general.sectionStyles');
         }
@@ -299,7 +311,7 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
           changed.push('section.general.sectionStyles');
         }
         meta.updated = true;
-        report.push({ i, op: 'set', nodeId: o.nodeId, meta: 'section', changed, expect: { extra: { ...knobs.extra, ...(styling.merge.extra ?? {}) }, class: { ...knobs.cls, ...(styling.merge.class ?? {}) }, styles: styling.merge.styles ?? {}, wrapper: styling.merge.wrapper ?? {}, ...styling.replace }, whole: Object.keys(styling.replace) });
+        report.push({ i, op: 'set', nodeId: o.nodeId, meta: 'section', changed, expect: { extra: { ...knobs.extra, ...(styling.merge.extra ?? {}) }, class: { ...knobs.cls, ...(styling.merge.class ?? {}), ...(isOff ? { entranceAnimation: OFF } : {}) }, styles: styling.merge.styles ?? {}, wrapper: styling.merge.wrapper ?? {}, ...styling.replace }, whole: Object.keys(styling.replace) });
         continue;
       }
       const stray = straySetKeys(o, ELEMENT_SET);
@@ -315,6 +327,7 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
           if (!HOVER_METAS.includes(hit.node.meta)) throw new Error(`the builder offers a hover animation on buttons only — not on ${hit.node.meta}`);
           clsPatch = { ...clsPatch, ...hoverClass(o.hoverAnimation) };
         }
+        for (const k of ['entranceAnimation', 'hoverAnimation']) if (o[k] === null && hit.node.class?.[k]?.value) clsPatch[k] = OFF;
       } catch (e) { report.push({ i, op: 'set', nodeId: o.nodeId, error: e.message }); continue; }
       if (typeof o.appendCss === 'string' && o.appendCss) {
         hit.section.general = { ...(hit.section.general ?? {}), sectionStyles: `${hit.section.general?.sectionStyles ?? ''}${o.appendCss}` };
@@ -322,8 +335,8 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
       }
       if (Object.keys(clsPatch).length) {
         // A new entrance replaces every timing knob of the old one; a new hover replaces the old knobs.
-        if (o.entranceAnimation) for (const k of ['animationScale', 'animationDuration', 'animationDelay', 'animationEasing']) { delete hit.node.class?.[k]; if (hit.node.element?.class) delete hit.node.element.class[k]; }
-        if (o.hoverAnimation) for (const k of ['hoverDuration', 'hoverDelay', 'hoverEasing', 'hoverScale', 'hoverAngle', 'hoverDistance', 'hoverBorderThickness', 'hoverBlur', 'hoverSpread']) { delete hit.node.class?.[k]; if (hit.node.element?.class) delete hit.node.element.class[k]; }
+        if (clsPatch.entranceAnimation) dropKnobs(hit.node, ENTRANCE_KNOBS);
+        if (clsPatch.hoverAnimation) dropKnobs(hit.node, HOVER_KNOBS);
         mergeInto(hit.node, 'class', clsPatch); changed.push(...Object.keys(clsPatch).map((k) => `class.${k}`));
         const id = hit.node.id;
         const rules = entranceCss(id, hit.node.class, parentAnimationOffset(id, hit.section)) + hoverCss(id, hit.node.class);
@@ -654,6 +667,9 @@ export function verifyEdits(stored, report) {
       out.push({ popupId: r.popupId, present: !!p, nodes: p?.elements?.length ?? 0, applied: !!p && p.elements.length === r.nodes });
     } else if (r.op === 'remove-node') {
       out.push({ nodeId: r.nodeId, absent: !findNode(stored, r.nodeId) });
+    } else if (r.op === 'whole-page') {
+      const wrong = notStored(r.expect.page, stored);
+      out.push({ page: true, applied: !wrong.length, ...(wrong.length ? { notApplied: wrong } : {}) });
     } else if (r.op === 'replace-text') {
       const applied = textAt(stored, r.expect) === r.expect.text;
       out.push({ ...(r.nodeId ? { nodeId: r.nodeId } : {}), field: r.field, applied, ...(applied ? {} : { notApplied: [r.field] }) });

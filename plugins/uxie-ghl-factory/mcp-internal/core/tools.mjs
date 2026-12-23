@@ -14,7 +14,9 @@ import { opArgsRefusal, editArgsRefusal } from './funnel-op-args.mjs';
 import { authStatus, DEFAULT_TOKEN_FILE, readCredentials } from './auth.mjs';
 import { checkLocationBinding, refuseForeignTargets } from './location-binding.mjs';
 import { outwardStepsOf, digestOf } from './publish-confirmation.mjs';
-import { neverStoreTheMark, refuseMark, refuseNewMark } from './never-store-the-mark.mjs';
+import { neverStoreTheMark, refuseMark, refuseMarkOf, refuseNewMark } from './never-store-the-mark.mjs';
+import { CONTENT_KEYS, fitPageFile, pageFileOf, readContentFile } from './page-file.mjs';
+import { outlineOf } from './page-outline.mjs';
 import { refuseRawRequest, refuseEmptyWriteBody, matchCatalogRow, refuseRedactedWrite, restoreRedactedForValidation } from './raw-request-guards.mjs';
 import { sendClassFor, sendClassWithToken, requireSendAck, nonCanonicalPathReason } from './send-class.mjs';
 import { scanPage, judge, judgeVersions, judgeRouting, judgePathCollisions, judgePageRecord, judgeRendered, judgeStyles, normaliseTag } from './site-audit.mjs';
@@ -1182,6 +1184,29 @@ function writeResultFile(path, data) {
   writeFileSync(path, text, { mode: 0o600 });
   return { writtenTo: path, bytes: Buffer.byteLength(text) };
 }
+/** The data of a page goes to its file as it is: its image addresses with a token are public, and the page needs them. */
+function writePageFile(path, content) {
+  if (!isAbsolute(path)) return { failure: fail(CODES.VALIDATION_FAILED, 'writeTo must be an absolute file path.', 'Pass e.g. "/Users/you/project/page.json".') };
+  const text = JSON.stringify(content, null, 1);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, text, { mode: 0o600 });
+  return { writtenTo: path, bytes: Buffer.byteLength(text) };
+}
+/** The arguments of build_funnel_page with those of its file: { args } or { failure }. What comes from a file passes every check of the call. */
+function withContentFile({ contentPath, ...args }, deps) {
+  const file = readContentFile(contentPath);
+  if (file.failure) return file;
+  const twice = CONTENT_KEYS.filter((k) => args[k] !== undefined && (file.page ? k !== 'seo' : file.args[k] !== undefined));
+  if (twice.length) return { failure: fail(CODES.VALIDATION_FAILED, file.page ? `the file holds a whole page, so ${twice.join(', ')} cannot stand in the same call` : `${twice.join(', ')} ${twice.length > 1 ? 'stand' : 'stands'} both in the call and in the file`, 'Nothing was sent. Give it once.') };
+  if (file.page) return { args: { ...args, edits: [{ op: 'whole-page', ...file.page }] }, isWholePage: true };
+  const tool = TOOLS.find((t) => t.name === 'build_funnel_page');
+  const all = { ...args, ...file.args };
+  const refused = validateRegisteredArgs(tool, all) ?? refuseMarkOf(tool.name, all) ?? refuseForeignTargets(file.args, deps.state?.allowedLocations);
+  if (refused) return { failure: refused };
+  const parsed = tool.inputSchema.safeParse(all);
+  if (!parsed.success) return { failure: fail(CODES.VALIDATION_FAILED, `the file at contentPath: ${parsed.error.issues.slice(0, 5).map((e) => `${e.path.join('.')}: ${e.message}`).join('; ')}`, 'Nothing was sent. Correct the file.') };
+  return { args: parsed.data, isFromFile: true };
+}
 function readTemplatesFile(path) {
   if (typeof path !== 'string' || !isAbsolute(path)) {
     return { failure: fail(CODES.VALIDATION_FAILED, 'templatesPath must be an absolute file path.', 'Pass the file export_workflow wrote (writeTo), or any JSON holding the templates array.') };
@@ -2233,7 +2258,9 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const read = await gw.call('GET', pageUrl);
   if (!read.ok) return fromHttp(read.status, read.json);
   const current = pageDataForWrite(read.json, args.pageId);
-  if (!Array.isArray(current.sections) || current.sections.length === 0) {
+  const whole = args.edits?.[0]?.op === 'whole-page' ? fitPageFile(args.edits[0], read.json ?? {}, { args }) : null;
+  if (whole?.failure) return whole.failure;
+  if (!whole && (!Array.isArray(current.sections) || current.sections.length === 0)) {
     return fail(CODES.VALIDATION_FAILED, 'the page read back with no sections, so there is nothing to edit in place',
       'The page-data read can lag a fresh write; re-run in a few seconds, or compose the page with `sections`.');
   }
@@ -2266,6 +2293,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
       builtPopups.set(i, built);
     });
     ops = (args.edits ?? []).map((e, i) => {
+      if (e.op === 'whole-page') return { op: 'whole-page', page: pageDataForWrite(whole.page, args.pageId), row: whole.row };
       if (e.op === 'append-popup') return { op: 'append-popup', popup: builtPopups.get(i) };
       // an authored style value takes the builder's stored shape ({value} / {value, unit}) — a bare string is not stored bare (bl-332)
       if (e.op === 'set' && e.styles) e = { ...e, styles: normalizeStyles(e.styles, `edits[${i}].styles`) };
@@ -2314,9 +2342,9 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const { pageData: edited, report, errors } = applyPageEdits(current, ops, { compileStyles: (id, _meta, styles) => leafStyleCss(id, styles), compileSizes: elementSizeCss,
     kindLayer: { handles: (meta) => KIND_CSS_KINDS.includes(meta), css: kindLayerCss, refusal: kindCssRefusal } });
   // Every family this call wrote through a variable is loaded and declared, as the builder would.
-  if (fonts && !errors.length) applyTypography(edited, {}, fonts.reg);
+  if (fonts && !errors.length && !whole) applyTypography(edited, {}, fonts.reg);
   // …and every palette colour (a page this tool composed before 2026-09-29 declared none).
-  if (!errors.length) applyPalette(edited);
+  if (!errors.length && !whole) applyPalette(edited);
   if (errors.length) return withFailureData(fail(CODES.VALIDATION_FAILED, `${errors.length} edit(s) could not be applied; nothing was written`, 'data.report names each refused op.'), { report });
   // An openPopup this call wrote must name a popup the page has (a dangling one does nothing on click).
   const touched = new Set([...report.filter((r) => r.op === 'set' || r.op === 'insert').map((r) => r.nodeId),
@@ -2364,6 +2392,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     ...(builderStylingWarning(pageData, appendedScope) ? { builderStyling: builderStylingWarning(pageData, appendedScope) } : {}),
     ...(kindCssUnverifiedWarning(pageData) ? { kindCssUnverified: kindCssUnverifiedWarning(pageData) } : {}),
     ...(pdpStylingWarning(pageData, appendedScope) ? { pdpStyling: pdpStylingWarning(pageData, appendedScope) } : {}),
+    ...(whole ? { previewToken: whole.token } : {}),
     willPublish: args.publish === true,
     note: args.publish === true
       ? 'Writes a draft through autosave AND PUBLISHES it: visitors see it where the page has an open address. Nothing outside the named ops changes.'
@@ -13773,16 +13802,16 @@ export const TOOLS = [
       + 'Node styles compile as the builder does; kinds only the builder can style are listed under builderStyling. Refuses what autosave accepts with 201 and then breaks: a '
       + 'meta outside the 72 kinds, a missing declared extra prop (500s the page), an element-spec key the kind does '
       + 'not take (text → html), an empty popup, an openPopup naming no popup, a video with no '
-      + 'source, a store-pdp-v2-* block off a product-detail step or outside a pdp:true section. EDIT (edits + stepName): ops set (merge extra/styles into a node by id), append-section, insert, move, clone, '
+      + 'source, a store-pdp-v2-* block off a product-detail step or outside a pdp:true section. EDIT (edits + stepName): ops set (merge extra/styles into a node by id), replace-text (one exact text, without the rest), append-section, insert, move, clone, '
       + 'remove-node, page (trackingCode, customCss, background, typography), append-popup, set-popup, remove-popup, order-popups; seo writes the page '
-      + 'record AND the version. Target checked first; every op verified '
-      + 'by value on a separate read. 🔴 Visitors see only the PUBLISHED version: pass publish:true for content and '
+      + 'record AND the version. Every op verified '
+      + 'on a separate read. Large page: contentPath, a file. 🔴 Visitors see only the PUBLISHED version: pass publish:true for content and '
       + 'SEO. 🔴 After someone edits the page in the builder, re-read its buttons: the first builder save adds an '
       + 'empty popup and can rewrite an empty action to openPopup. A form, survey or calendar with no on-submit action is '
-      + 'flagged under submitAction: submissions store, but the visitor sees no success state. Fonts: typography {headlineFont, contentFont} + an '
+      + 'flagged under submitAction: the visitor sees no success state. Fonts: typography {headlineFont, contentFont} + an '
       + 'element\'s font \'headline\'|\'content\'; families are written as var(--name) so a builder save keeps loading '
-      + 'them. Not offered (the builder does it): schema markup, button theme presets, brand-palette colours, column '
-      + 'layout knobs, saved and global sections, font upload. Keys per kind, animations, popups, fonts, traps: '
+      + 'them. Not offered: schema markup, button theme presets, brand-palette colours, column '
+      + 'layout, saved and global sections, font upload. Keys per kind, animations, popups, fonts, traps: '
       + 'ghl-funnels-pages → references/build-funnel-page.md.',
     inputSchema: schema({
       locationId: z.string(),
@@ -13812,8 +13841,8 @@ export const TOOLS = [
         dynamicText: z.record(z.any()).optional().describe("set (paragraph, heading, sub-heading): {paramName: {default?, transform?: none|upper|lower|title|sentence|capitalize, normalize?}} — turns the {{query_param.paramName}} placeholders in the text into the builder's 'dynamic text from URL' pills"),
         extra: z.record(z.any()).optional(),
         styles: z.record(z.any()).optional(),
-        entranceAnimation: z.object({ name: z.enum(ENTRANCE_ANIMATIONS), duration: z.number().positive().optional(), delay: z.number().min(0).optional(), scale: z.number().positive().optional(), easing: z.enum(['linear', 'ease-in', 'ease-out', 'ease-in-out']).optional(), disableOnMobile: z.boolean().optional() }).optional(),
-        hoverAnimation: z.object({ name: z.enum(HOVER_ANIMATIONS) }).passthrough().optional(),
+        entranceAnimation: z.object({ name: z.enum(ENTRANCE_ANIMATIONS), duration: z.number().positive().optional(), delay: z.number().min(0).optional(), scale: z.number().positive().optional(), easing: z.enum(['linear', 'ease-in', 'ease-out', 'ease-in-out']).optional(), disableOnMobile: z.boolean().optional() }).nullable().optional().describe('set: null takes the animation away'),
+        hoverAnimation: z.object({ name: z.enum(HOVER_ANIMATIONS) }).passthrough().nullable().optional(),
         openPopup: z.string().optional(),
         font: z.enum(['headline', 'content']).optional(),
         typography: z.object({ headlineFont: z.union([z.string().min(1), z.object({ customFontId: z.string().min(1) })]).optional(), contentFont: z.union([z.string().min(1), z.object({ customFontId: z.string().min(1) })]).optional(), textColor: z.string().min(1).optional(), linkColor: z.string().min(1).optional() }).optional(),
@@ -13843,6 +13872,7 @@ export const TOOLS = [
         customMeta: z.array(z.any()).optional(), canonicalMeta: z.array(z.any()).optional(),
       }).optional(),
       stepName: z.string().optional(),
+      contentPath: z.string().optional().describe('Instead of content in the call: the absolute path of a JSON file with {sections, popups, edits, …}, or the whole page that get_funnel view page wrote (needs stepName)'),
       pageStyles: z.string().optional(),
       fonts: z.array(z.string()).optional(),
       colors: z.array(z.record(z.any())).optional(),
@@ -13864,6 +13894,9 @@ export const TOOLS = [
       { method: 'GET', path: '/countdown-timer/fetch/{locationId}/{id}' },
     ],
     handler: async (args, deps) => guard(async () => {
+      const content = args.contentPath === undefined ? {} : withContentFile(args, deps);
+      if (content.failure) return content.failure;
+      if (content.args) args = content.args;
       const unused = args.edits || args.seo ? editArgsRefusal(args) : null;
       if (unused) return fail(CODES.VALIDATION_FAILED, unused.detail, unused.remediation);
       resetIds();
@@ -14036,10 +14069,11 @@ export const TOOLS = [
       if (args.edits || args.seo) {
         // bl-946 (security review, edit-mode bypass): a publish through edits or seo takes the same token as a compose publish, before
         // any write. The digest covers the requested edits and seo (not the stored page, which the edit reads itself).
-        if (args.publish === true) {
+        // The preview of a whole page is made where the page is read: this one would hold all of it.
+        if (args.publish === true && !content.isWholePage) {
           const editGate = outwardTokenRefusal(args, { kind: 'funnel_page_publish', targetId: args.pageId,
             digest: digestOf({ edits: args.edits ?? null, seo: args.seo ?? null, pageId: args.pageId }),
-            preview: { mode: 'edit', pageId: args.pageId, publish: true, edits: args.edits ?? null, seo: args.seo ?? null }, what: 'Funnel page publish' });
+            preview: { mode: 'edit', pageId: args.pageId, publish: true, edits: content.isFromFile && args.edits ? `${args.edits.length} from the file` : args.edits ?? null, seo: args.seo ?? null }, what: 'Funnel page publish' });
           if (editGate) return editGate;
         }
         return editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef });
@@ -14549,16 +14583,17 @@ export const TOOLS = [
       + 'products with names; add one with edit_funnel add-step-product), stats {from?, to?: YYYY-MM-DD, default 30 days; filters?} '
       + '(per-step page views, opt-in and sale rates, earnings per view, plus the Analytics cards: page views, opt-ins, sales and value, '
       + 'opt-in rate, hosted-video plays, pauses, completion, drop-off spike and progress graph; filters = the Advanced filter, groups of '
-      + 'field is/is not values; 🔴 only a HOSTED video reports; RESETTING stats is not offered: irreversible, ~30 s async, clears Sites '
-      + 'Analytics too — funnel → Stats → Reset), filter-values {field} (the values a filter can pick), sales (the Sales tab: '
+      + 'field is/is not values; 🔴 only a HOSTED video reports), '
+      + 'page (the elements of a page: id, kind, first words; search by text; writeTo: the whole page to a file), filter-values {field} (the values a filter can pick), sales (the Sales tab: '
       + 'version-1 order forms only), webinar (type, schedule, recurrence, form, link/video, sessions, notification rows, guests + recipe links). '
       + 'Siblings: find_ghl_site resolves a domain/name to the id first; audit_site sweeps a whole site for dangling references and publish drift. '
       + 'Read-only.',
     inputSchema: schema({
       locationId: z.string(),
       funnelId: z.string(),
-      view: z.enum(['summary', 'lookups', 'settings', 'versions', 'security', 'events', 'cookie-consent', 'share', 'archived-pages', 'step-products', 'stats', 'webinar', 'filter-values', 'sales', 'store-setup']).default('summary'),
+      view: z.enum(['summary', 'lookups', 'settings', 'versions', 'security', 'events', 'cookie-consent', 'share', 'archived-pages', 'step-products', 'stats', 'webinar', 'filter-values', 'sales', 'store-setup', 'page']).default('summary'),
       pageId: z.string().optional(),
+      writeTo: z.string().optional().describe('page: write the data of the whole page to this absolute path, for build_funnel_page contentPath'),
       stepId: z.string().optional(),
       from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
@@ -14572,6 +14607,7 @@ export const TOOLS = [
       { method: 'GET', path: '/funnels/funnel/fetch/{funnelId}' },
       { method: 'GET', path: '/funnels/lookup/list' },
       { method: 'GET', path: '/funnels/builder/get-versions' },
+      { method: 'GET', path: '/funnels/builder/page/data' },
       { method: 'GET', path: '/funnels/funnel/headers' },
       { method: 'GET', path: '/funnels/event' },
       { method: 'GET', path: '/funnels/funnel/cookie-consent' },
@@ -14591,6 +14627,20 @@ export const TOOLS = [
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       const L = encodeURIComponent(args.locationId), F = encodeURIComponent(args.funnelId);
       const view = args.view ?? 'summary';
+      if (args.writeTo !== undefined && view !== 'page') return fail(CODES.VALIDATION_FAILED, `writeTo belongs to view "page", not to "${view}"`, 'Leave it out, or read view "page".');
+      if (view === 'page') {
+        if (!args.pageId) return fail(CODES.VALIDATION_FAILED, 'view "page" needs pageId', 'Pass the pageId (view "summary" lists each step\'s pages).');
+        const r = await gw.call('GET', `/funnels/builder/page/data?pageId=${encodeURIComponent(args.pageId)}`);
+        if (!r.ok) return fromHttp(r.status, r.json);
+        const isEmpty = !r.json?.sections?.length;
+        if (args.writeTo !== undefined) {
+          if (isEmpty) return fail(CODES.VALIDATION_FAILED, 'this page is empty: it has no sections yet, so there is nothing to write to a file', 'Build it with build_funnel_page {sections}.');
+          const written = writePageFile(args.writeTo, pageFileOf(r.json, args));
+          if (written.failure) return written.failure;
+          return ok({ pageId: args.pageId, ...written, sections: r.json.sections.length, note: 'Change pageData in the file, then send build_funnel_page {contentPath, stepName}. The mark "<redacted>" stands for a hidden secret: leave it, and the stored one goes back.' });
+        }
+        return ok({ pageId: args.pageId, ...outlineOf(r.json ?? {}, args), ...(isEmpty ? { note: 'This page is empty: it has no sections yet. Build it with build_funnel_page {sections}.' } : {}) });
+      }
       if (view === 'share') {
         // No share answers 400 "Share funnel not found" (measured on a funnel never shared): not configured, not a failure.
         const r = await gw.call('GET', `/funnels/builder/funnel-share-details/${F}`);

@@ -97,11 +97,16 @@ Autosave answers `201` to all of these:
 ## Edit mode
 
 - **Target check.** `pageId` must be a page of `stepId`, and `stepName` must match that step exactly; otherwise
-  the call is refused. Get node ids from the page data (`GET /funnels/builder/page/data?pageId=`).
+  the call is refused. Get node ids from `get_funnel` view `page` (`pageId`, and `search` for a text): a short list, not the page data.
 - **Everything the ops do not name** is written back as read. Each op is verified by VALUE on a separate read.
 - **Ops:**
   - `set`: merges `extra` / `styles` / `wrapper` / the tablet and mobile maps into one node by id, and compiles them
     into the public stylesheet. On a section id, `set` takes the section keys below (not `extra`).
+  - `replace-text` {`oldText`, `newText`, `nodeId`?}: one exact text on the page becomes another one, for example a link inside a long
+    legal text. No read is needed before it, and the rest of the text is not sent. It looks in the settings of all elements, in the
+    header and footer code and in the custom CSS; `nodeId` limits it to one element, column, row or section. `oldText` must be as
+    stored (`&amp;` in an address, tags included) and must stand there once: else it is refused and the places are named with what
+    stands around them. A secret that a read shows as `<redacted>` stays; the mark may stand in both texts.
   - `append-section`: a section spec, in the same shape as `sections[i]`. At the end by default, or at a position
     among the sections: `index` | `after` | `before` (a section id).
   - `insert`: a new element into an existing column: `element` (the shape of a column's element) plus `parentId`
@@ -125,6 +130,13 @@ Autosave answers `201` to all of these:
     its page-level rules out (refused while a button opens it). `order-popups` (`order` = ids or names) sets the order
     of `popupsList`, which the builder documents as the popups' priority (the z-index hierarchy); unlisted popups follow.
     Content INSIDE an existing popup is not editable here (`set` on it says so): remove and append the popup.
+- `set` with `entranceAnimation: null` or `hoverAnimation: null` takes the animation away, with its CSS.
+- **A large page (up to 1.5 MB is normal): use a file.** `contentPath` is the absolute path of a JSON file on this computer. It holds
+  either arguments of this tool under their own names (`sections`, `popups`, `edits`, …), or a whole page: `get_funnel` view `page`
+  with `writeTo` writes it, you change `pageData` there, and the call `{contentPath, stepName, confirm: true}` saves it. Before the save the
+  tool compares the file with the stored page: it refuses when somebody saved the page since, when the file would break the page, or when new
+  code holds a key; hidden secrets go back to their places. A change of `styles` in the file must also be made in the section's
+  `general.sectionStyles`: the tool compiles nothing here. For small changes the ops above are better.
 - **`seo`** takes `{title, description, keywords, author, imageUrl, language, customMeta, canonicalMeta}`. Only the
   keys you pass change. SEO is written twice, as the builder does:
   1. to the page RECORD (`GET /funnels/page/{pageId}`) through `POST /funnels/funnel/funnel-page/{pageId}`. That

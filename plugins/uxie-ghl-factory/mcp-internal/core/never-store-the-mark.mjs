@@ -60,8 +60,11 @@ const PUT_BACK = {
   build_funnel_page: (args) => (Array.isArray(args?.edits) ? { ...args, edits: args.edits.map((e) => { if (e?.op !== 'replace-text') return e; const { oldText, newText, ...rest } = e; return rest; }) } : args),
 };
 
+/** The refusal for the arguments of one tool: what it puts back by itself may hold the mark. For arguments that come from a file too. */
+export const refuseMarkOf = (name, args) => refuseMark(PUT_BACK[name]?.(args) ?? args);
+
 /** The tool, which refuses the mark before it runs. */
 export function neverStoreTheMark(tool) {
   if (Object.hasOwn(OWN_HANDLING, tool.name) || isReader(tool)) return tool;
-  return { ...tool, handler: async (args, deps) => refuseMark(PUT_BACK[tool.name]?.(args) ?? args) ?? tool.handler(args, deps) };
+  return { ...tool, handler: async (args, deps) => refuseMarkOf(tool.name, args) ?? tool.handler(args, deps) };
 }

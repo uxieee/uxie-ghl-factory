@@ -24,7 +24,7 @@ const CSS = 'customCss';
 const PAGE_TEXTS = { 'trackingCode.headerCode': (p) => p.trackingCode?.headerCode, 'trackingCode.footerCode': (p) => p.trackingCode?.footerCode, [CSS]: (p) => p.general?.general?.pageStyles };
 
 /** The texts of a page: {nodeId, meta, node, path, field, text, isGlobal}. With `within` (the id of a node) only those in it. The code of the page has no node. */
-function* textsOf(page, within) {
+export function* textsOf(page, within) {
   const lists = [...(page.sections ?? []).map((s) => ({ id: s.id, nodes: [...(s.metaData ? [s.metaData] : []), ...(s.elements ?? [])], isGlobal: s.isGlobal === true, elements: s.elements ?? [] })),
     ...(page.popupsList ?? []).map((p) => ({ id: p.id, nodes: p.elements ?? [], elements: p.elements ?? [] }))];
   for (const { id, nodes, elements, isGlobal } of lists) {
@@ -83,7 +83,7 @@ function placesIn(text, wanted) {
   });
 }
 
-const nearOf = (text, { from, to }, shown) => {
+export const nearOf = (text, { from, to }, shown) => {
   const parts = shownParts(text) ?? [{ stored: text, shown: REDACTED }];      // not known what a read hides: show nothing of it
   const left = shownBefore(parts, from); const right = shownAfter(parts, to);
   return `${left.length > AROUND ? '…' : ''}${left.slice(-AROUND)}${cut(shown, 80)}${right.slice(0, AROUND)}${right.length > AROUND ? '…' : ''}`;
@@ -100,6 +100,22 @@ function withSecrets(newText, secrets) {
   let k = 0;
   const text = newText.replace(MARKS, (mark) => { const { shown, stored } = secrets[k++]; return mark.startsWith(' ') && !shown.startsWith(' ') ? ` ${stored}` : stored; });
   return hasMark(newText.replace(MARKS, '')) ? { error: 'newText holds another form of the mark of a hidden secret; write it as <redacted>, as a read shows it' } : { text };
+}
+
+/** A text that holds the marks of a read, with the secrets of `stored` at their places; null when it does not hold each mark once, in order. */
+export function fillMarks(text, stored) {
+  const secrets = (shownParts(stored) ?? []).filter(isHidden);
+  return secrets.length ? withSecrets(text, secrets).text ?? null : null;
+}
+
+/** Where a text stands in any capitals. Only in what a read shows: a search must not find out a hidden secret. */
+export function placesWithoutCase(text, wanted) {
+  const low = wanted.toLowerCase(); let at = 0; const places = [];
+  for (const part of shownParts(text) ?? []) {
+    if (!isHidden(part)) places.push(...startsOf(part.stored.toLowerCase(), low).map((from) => ({ from: at + from, to: at + from + wanted.length })));
+    at += part.stored.length;
+  }
+  return places;
 }
 
 const setIn = (value, [key, ...rest], text) => {

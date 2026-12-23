@@ -122,6 +122,15 @@ test('the mark is lost, doubled or new in newText: refused, the stored secret is
   assert.equal(p.node(node.id).extra.text.value, WITH_KEY);
 });
 
+test('a search cannot find out a hidden secret, and a place inside one shows only the mark', async () => {
+  const p = await savedPage([para('x')]); const node = p.find('x'); node.extra.text.value = `${WITH_KEY}<a href="?token=${KEY}">Two</a>`; node.extra.apiKey = { value: `only-here-${KEY}` };
+  const inside = await p.edit(change({ oldText: 'kkkkkkkkkkkkkk', newText: 'x' })); assert.equal(inside.ok, false); assert.doesNotMatch(JSON.stringify(inside), /s3cr3t/); assert.match(inside.data.report[0].places[0].near, /<redacted>/);
+  assert.match((await p.edit(change({ oldText: 'only-here-', newText: 'x' }))).data.report[0].error, /is not in a text/);
+  // The label is far away from the place: without it, nothing knows that these letters are a secret.
+  const long = await savedPage([para('x')]); long.find('x').extra.text.value = `<a href="?token=${'m'.repeat(90)}77${'n'.repeat(90)}">Go</a> 77`; const near = await long.edit(change({ oldText: '77', newText: '78' })); assert.equal(near.data.report[0].places.length, 2); assert.doesNotMatch(JSON.stringify(near), /mmm|nnn/);
+  assert.match((await p.edit(change({ oldText: 'dacted>&x=1">Go</a><p>End</p><a href="?token= <redacted>', newText: 'x' }))).data.report[0].error, /is not in a text/);
+});
+
 test('a real key in newText is refused as in all page code; the mark in another op or argument too', async () => {
   const p = await savedPage([para(LEGAL)]);
   for (const edits of [[change({ newText: `apiKey = "${KEY}"` })], [change(), { op: 'set', nodeId: 'x', extra: { text: { value: 'a <redacted> b' } } }], [change({ nodeId: '<redacted>' })]]) {
