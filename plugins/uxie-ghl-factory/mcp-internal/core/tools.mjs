@@ -1419,9 +1419,10 @@ function realValuesLine(templates) {
   const names = steps.map((t) => `"${t.name ?? t.id}" (${t.type === 'math_operation' ? t.attributes.updateField : t.attributes?.name ?? t.attributes?.custom_value_id ?? 'custom value'})`).join(', ');
   return { realValues: `${steps.length === 1 ? '1 step of the copy writes' : `${steps.length} steps of the copy write`} real custom values: ${names}. A test run of the copy changes them for everybody. Switch these steps off, or point them at a test value first.` };
 }
-/** What a draft does to the people inside. Two people in a time wait were seen, with opposite ends: 2026-12-14, a 2-day wait, workflow set to draft (bl-1513); 2026-09-21, a 1-minute
- *  wait, workflow in a scheduled pause, which makes it a draft too (knowledge workflows/50-runtime/scheduled-pause.md, Probe B). No other kind of wait was seen. */
-const IN_A_WAIT = 'People in a wait: seen for time waits only, and not the same each time. Once the log said paused_due_to_draft_mode when the wait ended, and no later step ran in the next 70 minutes. Once, in a scheduled pause, the next step ran on time. So a message can still go out. What a new publish does with them is not known.';
+/** What a draft does to the people inside. Held at the end of a time wait: 2 in client accounts (bl-1513, 2026-12-14, a 2-day wait, watched for 70 minutes) and 7 of our own contacts
+ *  (knowledge sniffs/workflows-wave1-2026-09-25/live-W42-cleanup-a2-scan.json). One went on: 2026-09-21, a 1-minute wait, workflow in a scheduled pause, which makes it a draft too
+ *  (knowledge workflows/50-runtime/scheduled-pause.md, Probe B). No other kind of wait was seen. */
+const IN_A_WAIT = 'People in a wait: seen for time waits only. 9 were held: when the wait ended, the log said paused_due_to_draft_mode, and no later step ran (one was watched for 70 minutes). 1 went on, in a scheduled pause: the next step ran on time. So a message can still go out. What a new publish does with them is not known.';
 
 function fieldCapGate({ templates, scope, allowOverCap, warnings }) {
   const findings = checkFieldCaps(templates, { scope });
@@ -15054,7 +15055,7 @@ export const TOOLS = [
               // null: nobody knows what was hidden. Also when a deleted domain took all addresses with it.
               const hidden = funnel.domainId && rows?.length ? rows.filter((r) => isHidden(r) && r.deleted !== true) : null, hasSteps = (funnel.steps ?? []).length > 0;
               if (s.domainId && hasSteps) Object.assign(plan, { hidden, domainName });
-              const notes = hiddenToday(hidden, { unread: !rows, gone: Boolean(funnel.domainId && s.domainId && hasSteps && rows?.length === 0) }); if (notes.length) plan.notes = notes;
+              const notes = hiddenToday(hidden, { off: !s.domainId, unread: !rows, gone: Boolean(funnel.domainId && s.domainId && hasSteps && rows?.length === 0) }); if (notes.length) plan.notes = notes;
             }
             break;
           }

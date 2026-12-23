@@ -30,8 +30,9 @@ export async function addressRowsOf(gw, account, funnelId, { domain, readBack, w
   const result = await readBack({ ...waits(), saved: isNew, read: async () => { const rows = await addressRows(gw, account, funnelId); if (!rows) throw new Error('the addresses could not be read'); return rows; } });
   return result.answer === 'saved' ? result.value : null;
 }
-/** For the preview of a change of the domain. unread: the list gave no answer. gone: the funnel has a domain and steps, and no address. */
-export const hiddenToday = (hidden, { unread, gone } = {}) => (hidden?.length ? [`Hidden today: ${pathsOf(hidden)}. They can be open after the change: when a domain was deleted and connected again, every address was new and open (seen once). Another change of the domain was not tried.`]
+/** For the preview of a change of the domain. off: the domain goes away. unread: the list gave no answer. gone: the funnel has a domain and steps, and no address. */
+export const hiddenToday = (hidden, { off, unread, gone } = {}) => (hidden?.length ? [`Hidden today: ${pathsOf(hidden)}. ${off ? 'Without a domain no page has a public address. When you connect a domain again, they can be open: it was so once, after a domain was deleted and connected again.'
+  : 'They can be open after the change: when a domain was deleted and connected again, every address was new and open (seen once). Another change of the domain was not tried.'}`]
   : unread ? ['The addresses could not be read, so nobody knows which pages are hidden today. Read them before you connect a domain again: get_funnel view "lookups".']
   : gone ? ['HighLevel lists no address of this funnel, so nobody knows which pages were hidden. After the change the answer names the open ones.'] : []);
 /** The addresses that a new domain opened (bl-759, seen once, 2026-11-04: the domain was deleted and connected again by hand, 31 of 31 open). `rows`: after the change, null when not read.

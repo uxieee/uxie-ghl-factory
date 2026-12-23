@@ -137,8 +137,8 @@ calendars, and it was not the same:
 
 So with the public `calendars-v3__update-calendar`:
 
-- **For a class calendar send the whole config**: GET it, change it, send all of it. For another calendar send at
-  least the opening hours and the slot fields along with every change.
+- **Send the whole config for every type that is not an event calendar**: GET it, change it, send all of it. Round
+  robin and collective calendars were not tested. For an event calendar send at least the opening hours.
 - `openHours` needs **one entry per weekday** you want open: an entry with several days is refused (422).
 - `teamMembers` entries must **NOT include a `primary` key** — strip it from the GET
   response before PUTting, or the update is rejected.

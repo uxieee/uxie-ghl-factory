@@ -33,11 +33,10 @@ in the answer of the tool at the moment when it matters.
 
 ### Changed
 - **`replace_text` without `extras.find` is refused**, because HighLevel skips such a step on every run (bl-483).
-- **`unpublish_workflows` says what is known about the people in a wait**: two were seen, both in a time wait. One stayed there, the other went on (bl-1513). So a
-  message can still go out.
+- **`unpublish_workflows` says what is known about the people in a wait**: in time waits 9 were held and 1 went on (bl-1513). So a message can still go out.
 - **`find_workflows_using` leaves out triggers of deleted workflows** and says how many (bl-462). Asked with a `workflowId`, it names the call that
   finds who adds people to a workflow (bl-379).
-- **`build_funnel_page` says how to publish a draft without a change** (bl-766), and when a script in the header runs (bl-1536).
+- **`build_funnel_page` says how to publish a draft without a change** (bl-766), and when JavaScript in the header runs (bl-1536).
 - **Skills:** what 20 findings from client work taught, and three corrections: a save of an event calendar loses the opening hours, not every field, and a save of a class calendar lost more; the internal save of a
   lesson or a chapter keeps what it does not name; the flow of a chat bot has no draft.
 

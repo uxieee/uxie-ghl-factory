@@ -505,7 +505,7 @@ of a funnel at once (analytics snippets, global custom markup).
 confirm `trackingCodeHead`/`trackingCodeBody` match verbatim what you sent
 (these two field names come directly from the funnel-doc shape documented in
 recipe 3) — or fetch any **published** page of the funnel at its **public URL** and
-confirm the markup is in the HTML: a `<meta>` of the head code in `<head>`, a `<script>` of the head code in the
+confirm the markup is in the HTML: a `<meta>` of the head code in `<head>`, JavaScript of the head code in the
 page data (5b says why), body code before `</body>`. Do not use `/preview/{pageId}`
 on a domained funnel (§0).
 
@@ -546,18 +546,19 @@ injection above.
 ```json
 { "pageData": { "trackingCode": { "headerCode": "<meta/script>", "footerCode": "<script>" }, "...": "rest of pageData unchanged, see recipe 3" } }
 ```
-On that page only. **A `<script>` in `headerCode` is not in `<head>` when the page arrives**: it stood only in the
-page data near the end of the HTML, and ran after HighLevel had started the page (seen 2026-12-17, one funnel, the same
-for funnel code). Code that must run first goes into the first `custom-code` element. A `<meta>` in FUNNEL code was in
-`<head>` at once; for page code nobody looked. `footerCode` renders before `</body>`.
+On that page only. **JavaScript in `headerCode` runs late**: such a `<script>` was not in `<head>` when the page arrived. It
+stood only in the page data near the end of the HTML, and ran after HighLevel had started the page (seen 2026-12-17, one
+funnel, the same for funnel code). JavaScript that must run first goes into the first `custom-code` element. A
+`<script type="application/ld+json">` IS in `<head>` at once (public reads of 2026-11-08, recipe 14). A `<meta>` in FUNNEL
+code was in `<head>` at once; for page code nobody looked. `footerCode` renders before `</body>`.
 
 **Required IDs:** `pageId`, `funnelId`. Read the page's current `pageData`
 first (recipe 3) and only replace `trackingCode`; leave `sections`, `settings`,
 etc. as read.
 
 **Verification:** publish (recipe 7), confirm the page path (recipe 10), then fetch the
-**public URL** and look for the markers anywhere in the HTML. Do not ask for a header script before `</head>`: it is not
-there. For the footer: `indexOf(marker) < lastIndexOf("</body>")`.
+**public URL** and look for the markers anywhere in the HTML. JSON-LD has to stand before `</head>`; do not ask that of
+JavaScript, it is not there. For the footer: `indexOf(marker) < lastIndexOf("</body>")`.
 
 ⚠️ That script polled the **preview** URL, which was valid on the domainless probe
 funnel it was written against but is a **false-failure trap on a domained funnel**

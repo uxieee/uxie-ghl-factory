@@ -1,5 +1,5 @@
 // What a trigger does in a real run that its form does not show. Each rule needs the triggers AND the steps, and warns only when the
-// workflow does what went wrong in a real account. On 2,538 stored workflows of real accounts they fire 3 times (2026-12-23).
+// workflow does what went wrong in a real account. On 2,538 stored workflows of real accounts they fire on 4 (2026-12-23).
 const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v), list = (v) => (Array.isArray(v) ? v.filter(isMap) : []);
 const rows = (trigger, field) => list(trigger.conditions).filter((c) => c.field === field), values = (c) => [c.value].flat();
 const isNot = (c) => /^(!=|index-of-false|not-|is-not)/.test(String(c.operator ?? ''));
@@ -18,16 +18,18 @@ const texts = function* (v) { if (typeof v === 'string') yield v; else if (v && 
 export function lintTriggerEffects(triggers, templates, settings) {
   const T = list(triggers), S = list(templates).filter((s) => isMap(s.attributes)), out = [], types = new Set(T.map((t) => t.type));
   const add = (code, trigger, msg, stepId) => out.push({ code, severity: 'warning', triggerId: trigger.id ?? trigger._id, name: trigger.name ?? trigger.type, type: trigger.type, ...(stepId ? { stepId } : {}), msg });
-  // Both off: the second card was skipped as "active-already". With allowMultipleOpportunity on it ran again (knowledge workflows/40-rules/settings-semantics.md, one test, 2026-09-28).
+  // Both off: the second card was skipped as "active-already". With allowMultipleOpportunity on it ran again. allowMultiple off also keeps a contact out for good after its run
+  // (knowledge workflows/40-rules/settings-semantics.md, tests of 2026-09-28).
   const once = settings?.allowMultiple === false && settings.allowMultipleOpportunity === false;
   const tagged = new Set(S.filter((s) => s.type === 'add_contact_tag').flatMap((s) => [s.attributes.tags].flat()));
   for (const t of T) {
     if (t.type === 'invoice' && rows(t, 'invoice.status').some((c) => !isNot(c) && values(c).includes('viewed')) && S.some((s) => SENDS.test(s.type)) && ![...CARD_TRIGGERS].some((x) => types.has(x)))
       add('INVOICE_VIEWED_TWICE', t, 'One look at the invoice starts this workflow twice within two seconds. A check of the card does not stop the second run. Only move the card here, and send from a workflow that the new stage starts.');
     if (!once && ['pipeline_stage_updated', 'opportunity_created'].includes(t.type) && !rows(t, 'contact.tags').some((c) => isNot(c) && values(c).some((v) => tagged.has(v)))) {
-      const listens = (field, id) => { const named = rows(t, field).filter((c) => !isNot(c)); return !named.length || named.some((c) => values(c).includes(id)); };
-      for (const s of S) { const card = newCard(s); if (card && rows(t, 'opportunity.pipelineId').length && listens('opportunity.pipelineId', card.pipeline) && listens('opportunity.pipelineStageId', card.stage))
-        add('WORKFLOW_STARTS_ITSELF', t, `Step "${s.name ?? s.id}" can make a card where the trigger "${t.name ?? t.type}" listens, and a new card can start this workflow again. Seen once: the same contact was enrolled two or three times. Make the card in another workflow, let the trigger leave out a tag that is added before this step, or switch off both allowMultiple and allowMultipleOpportunity: then HighLevel skipped the second card (seen once, in a test).`, s.id); }
+      // Without a row the trigger listens to every pipeline and stage. A row can also leave one out.
+      const listens = (field, id) => { const all = rows(t, field), named = all.filter((c) => !isNot(c)); return !all.some((c) => isNot(c) && values(c).includes(id)) && (!named.length || named.some((c) => values(c).includes(id))); };
+      for (const s of S) { const card = newCard(s); if (card && listens('opportunity.pipelineId', card.pipeline) && listens('opportunity.pipelineStageId', card.stage))
+        add('WORKFLOW_STARTS_ITSELF', t, `Step "${s.name ?? s.id}" can make a card where the trigger "${t.name ?? t.type}" listens, and a new card can start this workflow again. Seen once: the same contact was enrolled two or three times. Make the card in another workflow, let the trigger leave out a tag that is added before this step, or switch off both allowMultiple and allowMultipleOpportunity: then HighLevel skipped the second card (seen once, in a test), but then each contact can enter this workflow only once, ever, and a returning customer gets nothing.`, s.id); }
     }
     if (t.type === 'dnd_contact' && !rows(t, 'contact.dnd').some((c) => String(c.value) === 'false') && !types.has('contact_tag') && !types.has('customer_reply'))
       add('DND_TRIGGER_REFUSED', t, 'HighLevel refuses most changes for this trigger ("DND trigger is not valid for this change"). For an opt-out, start from a tag that the workflow for STOP words adds.');
