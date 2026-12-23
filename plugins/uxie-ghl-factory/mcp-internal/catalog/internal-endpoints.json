@@ -1023,9 +1023,15 @@
       "kind": "read",
       "reach": "source-only",
       "coveredBy": [
+        "build_workflow",
         "create_convai_agent",
+        "duplicate_workflow",
+        "edit_workflow",
         "get_ai_configuration_bundle",
+        "repair_workflow",
+        "restore_workflow_version",
         "set_convai_outbound",
+        "unpublish_workflows",
         "update_convai_agent"
       ],
       "rawCallable": true,
@@ -50145,9 +50151,15 @@
       "kind": "read",
       "reach": "source-only",
       "coveredBy": [
+        "build_workflow",
         "create_convai_agent",
+        "duplicate_workflow",
+        "edit_workflow",
         "get_ai_configuration_bundle",
+        "repair_workflow",
+        "restore_workflow_version",
         "set_convai_outbound",
+        "unpublish_workflows",
         "update_convai_agent"
       ],
       "rawCallable": true,
@@ -50781,8 +50793,13 @@
       "coveredBy": [
         "build_workflow",
         "create_convai_agent",
+        "duplicate_workflow",
+        "edit_workflow",
         "get_ai_configuration_bundle",
-        "list_account_entities"
+        "list_account_entities",
+        "repair_workflow",
+        "restore_workflow_version",
+        "unpublish_workflows"
       ],
       "rawCallable": true,
       "transport": "json",

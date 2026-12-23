@@ -568,6 +568,16 @@
   {
     "tool": "restore_workflow_version",
     "method": "GET",
+    "path": "/ai-employees/employees/search"
+  },
+  {
+    "tool": "restore_workflow_version",
+    "method": "GET",
+    "path": "/ai-employees/employees/{agentId}"
+  },
+  {
+    "tool": "restore_workflow_version",
+    "method": "GET",
     "path": "/workflow/{loc}/{wid}"
   },
   {
@@ -1108,6 +1118,11 @@
   },
   {
     "tool": "build_workflow",
+    "method": "GET",
+    "path": "/ai-employees/employees/{agentId}"
+  },
+  {
+    "tool": "build_workflow",
     "method": "POST",
     "path": "/emails/builder"
   },
@@ -1240,6 +1255,16 @@
     "tool": "build_workflow",
     "method": "POST",
     "path": "/workflow/{loc}/email/validate-from-email"
+  },
+  {
+    "tool": "edit_workflow",
+    "method": "GET",
+    "path": "/ai-employees/employees/search"
+  },
+  {
+    "tool": "edit_workflow",
+    "method": "GET",
+    "path": "/ai-employees/employees/{agentId}"
   },
   {
     "tool": "edit_workflow",
@@ -1429,6 +1454,16 @@
   {
     "tool": "repair_workflow",
     "method": "GET",
+    "path": "/ai-employees/employees/search"
+  },
+  {
+    "tool": "repair_workflow",
+    "method": "GET",
+    "path": "/ai-employees/employees/{agentId}"
+  },
+  {
+    "tool": "repair_workflow",
+    "method": "GET",
     "path": "/workflow/{loc}/{wid}"
   },
   {
@@ -1555,6 +1590,16 @@
     "tool": "unpublish_workflows",
     "method": "GET",
     "path": "/workflow/{loc}/trigger"
+  },
+  {
+    "tool": "unpublish_workflows",
+    "method": "GET",
+    "path": "/ai-employees/employees/search"
+  },
+  {
+    "tool": "unpublish_workflows",
+    "method": "GET",
+    "path": "/ai-employees/employees/{agentId}"
   },
   {
     "tool": "publish_workflow",
@@ -1754,6 +1799,16 @@
     "tool": "duplicate_workflow",
     "method": "POST",
     "path": "/workflow/{loc}"
+  },
+  {
+    "tool": "duplicate_workflow",
+    "method": "GET",
+    "path": "/ai-employees/employees/search"
+  },
+  {
+    "tool": "duplicate_workflow",
+    "method": "GET",
+    "path": "/ai-employees/employees/{agentId}"
   },
   {
     "tool": "move_workflows",
