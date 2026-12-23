@@ -176,11 +176,11 @@ test('the search differential runs before the write and reports matched against 
 // bl-1598: until 1.52.0 these two were a warning and a remark, and the list was written.
 for (const confirm of [false, true]) {
   const when = confirm ? 'at confirm' : 'in the preview';
-  for (const [counts, matched, total] of [['all of them', 175, 175], ['more than all: a contact came in between the two counts', 176, 175]]) test(`a filter that matches the whole account is refused ${when} (${counts})`, async () => {
+  for (const [counts, matched, total] of [['all of them', 175, 175], ['the only contact of a new account', 1, 1], ['more than all: a contact came in between the two counts', 176, 175]]) test(`a filter that matches the whole account is refused ${when} (${counts})`, async () => {
     const { r, gw } = await run({ conditions: [TAG_CONDITION], confirm }, { matched, total });
     assert.equal(r.ok, false); assert.equal(r.code, 'VALIDATION_FAILED');
     assert.match(r.detail, new RegExp(`matches everybody: ${matched} of ${total} contacts`));
-    assert.match(r.remediation, /Nothing was written/); assert.match(r.remediation, /allowEverybody:true/);
+    assert.match(r.remediation, /Nothing was written/); assert.match(r.remediation, /In a small or new account this can be right: ask the user, then allowEverybody:true/);
     assert.deepEqual([r.data.differential.matched, r.data.differential.accountTotal], [matched, total]);
     assert.equal(gw.seen.created, null, 'nothing may be written');
   });
@@ -193,22 +193,31 @@ for (const confirm of [false, true]) {
   });
 }
 
-test('the reason why the count failed leads to the right next step', async () => {
-  const bad = (await run({ conditions: [TAG_CONDITION] }, { countFails: 'filter', countAnswer: { status: 422, json: { message: 'Invalid Operator (gt) passed for field' } } })).r;
-  assert.equal(bad.code, 'VALIDATION_FAILED'); assert.match(bad.detail, /Invalid Operator \(gt\)/); assert.match(bad.remediation, /correct it/); assert.doesNotMatch(bad.remediation, /in a minute/);
-  const old = (await run({ conditions: [TAG_CONDITION] }, { countFails: 'filter', countAnswer: { status: 401, json: { message: 'Unauthorized' } } })).r;
-  assert.equal(old.code, 'TOKEN_EXPIRED'); assert.match(old.remediation, /internal-connect/);
-  const odd = (await run({ conditions: [TAG_CONDITION] }, { matched: null })).r;      // a 200 without a number
-  assert.equal(odd.code, 'VALIDATION_FAILED'); assert.match(odd.detail, /could not be counted/);
+// allowEverybody answers "is everybody meant?". It says nothing about a filter that HighLevel refuses or a login that is old: no list then, whatever the caller says.
+const REFUSED = [['HighLevel refuses the condition', { status: 422, json: { message: 'Invalid Operator (gt) passed for field' } }, 'VALIDATION_FAILED', /Correct the condition/, /Invalid Operator \(gt\)/], ['the same with 400', { status: 400, json: { message: 'bad value' } }, 'VALIDATION_FAILED', /Correct the condition/, /bad value/],
+  ['the login is old', { status: 401, json: { message: 'Unauthorized' } }, 'TOKEN_EXPIRED', /internal-connect/, /could not be counted/], ['the login may not search', { status: 403, json: { message: 'Forbidden' } }, 'ACCESS_DENIED', /asking again does not help/, /could not be counted/],
+  ['too many requests', { status: 429, json: {} }, 'VALIDATION_FAILED', /again in a minute/, /could not be counted/], ['a fault of the server', { status: 502, json: {} }, 'VALIDATION_FAILED', /again in a minute/, /could not be counted/], ['an answer without a number', { ok: true, status: 200, json: {} }, 'VALIDATION_FAILED', /again in a minute/, /could not be counted/]];
+for (const [why, countAnswer, code, next, detail] of REFUSED) for (const allowEverybody of [false, true]) test(`not counted, ${why}: no list${allowEverybody ? ', also with allowEverybody' : ''}, and the right next step`, async () => {
+  for (const confirm of [false, true]) {
+    const { r, gw } = await run({ conditions: [TAG_CONDITION], confirm, allowEverybody }, { countFails: 'filter', countAnswer });
+    assert.equal(gw.seen.created, null, 'nothing may be written'); assert.equal(r.ok, false); assert.equal(r.code, code); assert.match(r.detail, detail); assert.match(r.remediation, next); assert.match(r.remediation, /^Nothing was written/);
+    assert.doesNotMatch(r.remediation, /allowEverybody/, 'no way through'); if (!/in a minute/.test(String(next))) assert.doesNotMatch(r.remediation, /in a minute/);
+  }
 });
 
-test('the caller says that everybody is meant: both cases go through, and the answer keeps the numbers', async () => {
-  const all = await run({ conditions: [TAG_CONDITION], confirm: true, allowEverybody: true }, { matched: 175, total: 175 });
-  assert.equal(all.r.ok, true, JSON.stringify(all.r)); assert.ok(all.gw.seen.created);
-  assert.match(all.r.data.differential.warning, /matches everybody/);
-  const blind = await run({ conditions: [TAG_CONDITION], confirm: true, allowEverybody: true }, { countFails: 'filter' });
-  assert.equal(blind.r.ok, true, JSON.stringify(blind.r)); assert.equal(blind.r.data.differential.matched, null);
-  assert.match(blind.r.data.differential.warning, /could not be counted/);
+test('not counted, the number of the whole account: no list, and the condition is not blamed', async () => {
+  for (const [countAnswer, next] of [[{ status: 422, json: {} }, /again in a minute/], [{ status: 403, json: {} }, /asking again does not help/]]) {
+    const { r, gw } = await run({ conditions: [TAG_CONDITION], confirm: true, allowEverybody: true }, { countFails: 'account', countAnswer });
+    assert.equal(gw.seen.created, null); assert.match(r.detail, /the contacts of the account could not be counted/); assert.match(r.remediation, next); assert.doesNotMatch(r.remediation, /Correct the condition/);
+  }
+});
+
+test('the caller says that everybody is meant: a counted "everybody" goes through, and the answer keeps the numbers', async () => {
+  for (const [matched, total] of [[175, 175], [1, 1]]) {
+    const all = await run({ conditions: [TAG_CONDITION], confirm: true, allowEverybody: true }, { matched, total });
+    assert.equal(all.r.ok, true, JSON.stringify(all.r)); assert.ok(all.gw.seen.created);
+    assert.match(all.r.data.differential.warning, /matches everybody/);
+  }
   assert.equal((await run({ conditions: [TAG_CONDITION], allowEverybody: true }, { matched: 175, total: 175 })).r.code, 'CONFIRM_REQUIRED', 'the preview stays');
 });
 
