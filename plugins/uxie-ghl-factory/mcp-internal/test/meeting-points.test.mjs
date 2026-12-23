@@ -3,10 +3,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerTools } from '../core/tools.mjs';
-import { noisy } from './helpers/tools.mjs';
+import { TOOLS, noisy } from './helpers/tools.mjs';
 import { OLD_PATHS, funnels, workflows } from './helpers/public-fakes.mjs';
 import { TOKENS } from './helpers/tokens.mjs';
 import { hasToken } from '../core/sent-tokens.mjs';
+import { accountArguments } from '../core/location-binding.mjs';
+import { REDACTED } from '../core/errors.mjs';
 
 /** One call as an agent makes it. Resolves to the text of the answer. */
 async function call(a, name, args) {
@@ -67,4 +69,61 @@ test('a token in the path of a new page: the page is found, hidden and not calle
     judged += 1; assert.deepEqual(a.open(), OLD_PATHS, shape); assert.equal(r.data.publicState.stray.length, 1); assert.match(r.data.publicState.note, /^Hidden/); assert.ok(!text.includes(url), text.slice(0, 700));
   }
   assert.ok(judged >= 5, `${judged} shapes`);
+});
+
+// ── the account limit and the mark of a hidden secret see the arguments in their final form ──
+const OURS = 'ourAccount'.padEnd(20, '1'), THEIRS = 'theirAccount'.padEnd(20, '2');
+/** The answer to a call on a server that is bound to one account, and how many gateways the call asked for. */
+async function bound(name, args) {
+  let tool, gateways = 0;
+  registerTools({ registerTool: (n, { inputSchema }, run) => { if (n === name) tool = { inputSchema, run }; } }, { state: { tokenFile: null, allowedLocations: new Set([OURS]) }, makeGw: () => { gateways += 1; throw new Error('no request is expected'); } });
+  const parsed = tool.inputSchema.safeParse(args);
+  return { gateways: () => gateways, r: parsed.success ? JSON.parse((await tool.run(parsed.data)).content[0].text) : { ok: false, code: 'SCHEMA' } };
+}
+test('lenient inputs and the account limit: a foreign account is refused in every form that is read as the argument, before any request', async () => {
+  const more = { push_snapshot: { snapshotId: 's', assets: { workflows: ['a'] }, confirm: true }, check_snapshot_conflicts: { snapshotId: 's', assets: { workflows: ['a'] } }, copy_workflow_to_location: { workflowId: 'w', confirm: true }, get_snapshot_loads: { what: 'by_location' } };
+  const found = TOOLS.flatMap((t) => accountArguments(t).filter((at) => at.join() !== 'locationId').map((at) => [t.name, at])); assert.deepEqual(found.map(([n]) => n).sort(), Object.keys(more).sort(), 'a new tool with such an argument needs a case here');
+  const refused = async (name, args) => { const { r, gateways } = await bound(name, args); assert.equal(r.code, 'LOCATION_FORBIDDEN', `${name} ${JSON.stringify(args)}: ${JSON.stringify(r).slice(0, 300)}`); assert.equal(gateways(), 0); };
+  for (const [name, [key]] of found) {
+    const forms = [THEIRS, [THEIRS], ...(/s$/.test(key) ? [JSON.stringify([OURS, THEIRS]), [OURS, THEIRS]] : [])];
+    for (const form of forms) for (const k of [key, key.toLowerCase(), key.replace(/[A-Z]/g, (c) => `_${c}`)]) await refused(name, { locationId: OURS, ...more[name], [k]: form });
+  }
+  for (const k of ['locationId', 'LocationID', 'location_id']) for (const form of [THEIRS, [THEIRS]]) await refused('list_workflows', { [k]: form });
+  const step = { op: 'appendStep', step: { type: 'copy_contact', name: 'x', attributes: { newLocations: [{ value: THEIRS, label: 'x' }] } } };
+  for (const ops of [[step], step, JSON.stringify([step]), [JSON.stringify(step)]]) await refused('edit_workflow', { locationId: OURS, workflowId: 'w', ops, confirm: true });
+  for (const body of [{ locationId: THEIRS }, JSON.stringify({ locationId: THEIRS })]) await refused('raw_request', { locationId: OURS, method: 'post', path: '/calendars/', body });
+});
+test('lenient inputs and the mark: a list or an object that came as a text is refused at its place in the final form, before any request', async () => {
+  const cases = [['set_agent_deployment', { agentId: 'a', channel: 'SMS', enabled: true, excludeTags: JSON.stringify(['vip', REDACTED]) }, 'excludeTags[1]'], ['edit_funnel', { funnelId: 'f', op: 'add-header', header: JSON.stringify({ key: 'Authorization', value: '[redacted]' }) }, 'header.value'],
+    ['edit_workflow', { workflowId: 'w', ops: JSON.stringify([{ op: 'addTrigger', trigger: { type: 'x', name: REDACTED } }]) }, 'ops[0].trigger.name']];
+  for (const [name, args, place] of cases) for (const confirm of [undefined, true]) { const { r, gateways } = await bound(name, { locationId: OURS, ...args, ...(confirm ? { confirm } : {}) }); assert.equal(r.code, 'VALIDATION_FAILED', JSON.stringify(r).slice(0, 300)); assert.ok(r.detail.includes(` in ${place} is a mark`), r.detail); assert.equal(gateways(), 0); }
+});
+test('the cursor of list_workflows carries no account: one that names an account in any way is not ours, and the limit counts for the call', async () => {
+  for (const cursor of [`o=100&n=200&locationId=${THEIRS}`, `o=100&locationIds=${THEIRS}`, `o=100&l=${THEIRS}`]) { const { r, gateways } = await bound('list_workflows', { locationId: OURS, cursor }); assert.equal(r.code, 'VALIDATION_FAILED', JSON.stringify(r)); assert.equal(gateways(), 0); assert.ok(!JSON.stringify(r).includes(THEIRS)); }
+  const { r } = await bound('list_workflows', { LocationID: THEIRS, cursor: 'o=100' }); assert.equal(r.code, 'LOCATION_FORBIDDEN');
+});
+
+test('a token that is hidden because the call sent it: the answer says so, its text is refused in a write, and a read gives the whole text', async () => {
+  const token = TOKENS['pit-']; const value = `the key is ${token}, keep it`; const rows = [{ id: 'v'.repeat(20), name: 'TEST-A', value: 'old' }];
+  const a = { deps: { state: {}, rereadOptions: { tries: 3, delays: [0, 0, 0] }, sleep: async () => {} }, gw: { uid: 'U1', rail: 'ai', call: async (method, path, body) => { if (method === 'PUT') Object.assign(rows[0], body); return { ok: true, status: 200, json: structuredClone(method === 'GET' ? { customValues: rows } : { customValue: rows[0] }) }; } } };
+  const save = (v) => ask(a, 'manage_custom_value', { action: 'update', id: rows[0].id, expectedName: 'TEST-A', value: v, confirm: true });
+  const first = await save(value); assert.equal(first.ok, true, JSON.stringify(first).slice(0, 400)); assert.equal(rows[0].value, value);
+  const copied = first.data.applied.value; assert.ok(copied.includes(REDACTED)); assert.match(first.hidden, /You sent it in this call.*read the text again/); assert.ok(!first.hidden.includes(REDACTED), 'the word itself is not taught');
+  const second = await save(copied.replace('keep', 'hold')); assert.equal(second.code, 'VALIDATION_FAILED'); assert.match(second.detail, /is a mark/); assert.equal(rows[0].value, value, 'the token is still there');
+  const read = await ask(a, 'raw_request', { method: 'GET', path: '/locations/LOC/customValues' }); const text = JSON.stringify(read); assert.ok(text.includes(token)); assert.equal('hidden' in read, false);
+  const third = await save(value.replace('keep', 'hold')); assert.equal(third.ok, true); assert.equal(rows[0].value, value.replace('keep', 'hold')); assert.equal('hidden' in await save('no token'), false);
+});
+
+test('settings that are laid over the stored ones: over those of now, and not of the preview, with every list of the account read once', async () => {
+  const a = workflows(); a.db.doc.window = { condition: 'when', start: '07:00', end: '20:00', days: [1, 2] }; const args = { workflowId: 'WID', ops: JSON.stringify([{ op: 'updateSettings', settings: { window: { start: '09:00' } } }]) };
+  const p = await ask(a, 'edit_workflow', args); assert.equal(p.code, 'CONFIRM_REQUIRED', JSON.stringify(p).slice(0, 400)); Object.assign(a.db.doc, { window: { ...a.db.doc.window, end: '18:00' }, version: a.db.doc.version + 1 });
+  const r = await ask(a, 'edit_workflow', { ...args, confirm: true, previewToken: p.data.preview.previewToken }); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.deepEqual(a.doc().window, { condition: 'when', start: '09:00', end: '18:00', days: [1, 2] });
+});
+
+test('set_agent_deployment asks who is left out, and the call that it names is read as it is meant, also in small letters', async () => {
+  const rows = []; const a = { deps: { state: {} }, gw: { uid: 'U1', call: async (method, path, body) => { if (method === 'POST') rows.push({ id: 'r1', ...body }); return { ok: true, status: 200, json: structuredClone(method === 'POST' ? { id: 'r1' } : rows) }; } } };
+  const call = (more) => ask(a, 'set_agent_deployment', { agentId: 'ME', channel: 'SMS', enabled: false, excludeTags: JSON.stringify(['do not contact, ever', 'customer']), confirm: true, ...more });
+  const asked = await call({}); assert.equal(asked.code, 'VALIDATION_FAILED'); assert.match(asked.detail, /has 2 tags.*excludeTagsOperator:"OR"/); assert.equal(rows.length, 0);
+  assert.equal((await call({ excludeTagsOperator: 'both' })).ok, false); assert.equal((await call({ excludeTagOperator: 'OR' })).code, 'VALIDATION_FAILED'); assert.equal(rows.length, 0);
+  const r = await call({ excludeTagsOperator: 'or' }); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 500)); assert.deepEqual([rows[0].excludeTags, rows[0].excludeTagsOperator, rows[0].channel], [['do not contact, ever', 'customer'], 'OR', 'SMS']);
 });

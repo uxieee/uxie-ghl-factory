@@ -39,3 +39,11 @@ export function hideSent(text, args) {
   }
   return out + text.slice(rest);
 }
+
+const HIDDEN = 'A token is hidden in this answer. You sent it in this call. Do not copy a text from this answer into a write: read the text again first.';
+/** The answer of a tool as text. When a token of the call was hidden in it, `hidden` says so: the text of the answer is not the stored one. */
+export function answerWithoutSent(answer, args) {
+  const text = JSON.stringify(answer, null, 2);
+  const shown = hideSent(text, args);
+  return shown === text ? text : hideSent(JSON.stringify({ ...answer, hidden: HIDDEN }, null, 2), args);
+}

@@ -7,7 +7,7 @@ import { dirname, resolve, join, isAbsolute } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { ok, fail, fromHttp, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, REDACTED } from './errors.mjs';
-import { hideSent } from './sent-tokens.mjs';
+import { answerWithoutSent } from './sent-tokens.mjs';
 import { lenient, markReader, understoodOf } from './lenient-args.mjs';
 import { openNested, unknownKeys, unknownKeysText } from './strict-args.mjs';
 import { opArgsRefusal, editArgsRefusal } from './funnel-op-args.mjs';
@@ -3404,9 +3404,9 @@ export const TOOLS = [
       allIdentifiers: z.boolean().optional(),
       specificIdentifiers: z.array(z.string()).optional().describe('phone numbers (SMS, WhatsApp) or page / account / widget ids'),
       includeTags: z.array(z.string()).optional(),
-      includeTagsOperator: z.string().optional().describe('AND | OR (default AND)'),
+      includeTagsOperator: z.enum(['AND', 'OR']).optional().describe('default AND'),
       excludeTags: z.array(z.string()).optional(),
-      excludeTagsOperator: z.string().optional().describe('needed with two or more excludeTags, unless OR is stored: OR leaves out everybody with one of the tags, AND only people with all of them'),
+      excludeTagsOperator: z.enum(['AND', 'OR']).optional().describe('needed with two or more excludeTags, unless OR is stored: OR leaves out everybody with one of the tags, AND only people with all of them'),
       confirm: z.boolean().default(false),
       confirmationToken: z.string().optional().describe('No longer needed (2026-11-18): confirm:true writes in one call. Accepted from older callers and ignored.'),
     }),
@@ -15898,8 +15898,8 @@ export function registerTools(server, deps, tools = TOOLS) {
           ?? null;
         const result = refused ?? await t.handler(safeArgs, deps);
         const understood = refused ? null : understoodOf(args, scrubSecrets);   // a text that was read as a list: say how
-        // The last step, after every check of the tool: a token that this call sent does not come back (sent-tokens.mjs).
-        return { content: [{ type: 'text', text: hideSent(JSON.stringify(understood ? { ...result, understood } : result, null, 2), args) }] };
+        // The last step, after every check of the tool: a token that this call sent does not come back, and the answer says so (sent-tokens.mjs).
+        return { content: [{ type: 'text', text: answerWithoutSent(understood ? { ...result, understood } : result, args) }] };
       });
   }
 }

@@ -62,7 +62,7 @@ export function workflows({ status = 'draft', turns = null, stuck = false, fault
     if (CHECK.test(path)) return { valid: true, errors: [], results: [] };
     if (path === '/workflow/LOC/change-status') { if (!stuck) save({ status: body.status, updatedBy: body.updatedBy }); return {}; }
     if (path === '/workflow/LOC/NEW/auto-save') { save({}); return {}; }
-    if (method === 'PUT' && /^\/workflow\/LOC\/(WID|NEW)$/.test(path)) { save({ ...(body.isRestoreRequest ? { name: body.name, meta: body.meta } : {}), workflowData: structuredClone(body.workflowData), allowMultiple: body.allowMultiple, status: turns ?? body.status ?? doc.status, updatedBy: body.updatedBy }); return {}; }
+    if (method === 'PUT' && /^\/workflow\/LOC\/(WID|NEW)$/.test(path)) { save({ ...(body.isRestoreRequest ? { name: body.name, meta: body.meta } : {}), workflowData: structuredClone(body.workflowData), allowMultiple: body.allowMultiple, window: body.window, status: turns ?? body.status ?? doc.status, updatedBy: body.updatedBy }); return {}; }
     if (method === 'POST' && path === '/workflow/LOC') { db.made = { ...structuredClone(db.doc), ...body, _id: 'NEW', id: 'NEW', version: 2, workflowData: { templates: [] } }; return { id: 'NEW' }; }
     if (method === 'DELETE' && path.startsWith('/workflow/LOC/trigger/')) { d.triggers.splice(d.triggers.findIndex((t) => path.includes(`/${t.id}`)), 1); return {}; }
     if (path === '/workflow/LOC/trigger') { const row = { ...body, id: `t${d.triggers.length + 1}` }; d.triggers.push(row); return row; }
