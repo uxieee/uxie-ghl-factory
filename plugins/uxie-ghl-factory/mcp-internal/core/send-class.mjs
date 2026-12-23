@@ -51,13 +51,8 @@ const decodeOnce = (p) => { try { return decodeURIComponent(p); } catch { return
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u001f\u007f]/;
 
-/**
- * The path the wire will carry, folded for comparison: resolved as fetch resolves it (dot-segments, `\`, tab/CR/LF),
- * one decode (a bad encoding keeps the raw text), resolved AGAIN (a decoded %2e%2e%2f the server might honour is
- * judged as the traversal it spells — the conservative direction), no query/fragment, lowercase, `//` collapsed,
- * no trailing `/`.
- */
-export function normalisePath(path) {
+/** normalisePath in the letters as they are: an id keeps its capitals. */
+export function cleanPath(path) {
   let p = String(path ?? '').trim();
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(p)) {
     try { p = new URL(p).pathname; } catch { /* keep the raw text */ }
@@ -66,9 +61,17 @@ export function normalisePath(path) {
   }
   p = decodeOnce(p).split(/[?#]/)[0];
   p = wirePathname(p) ?? p;
-  p = p.toLowerCase().replace(/\/{2,}/g, '/').replace(/\/+$/, '');
+  p = p.replace(/\/{2,}/g, '/').replace(/\/+$/, '');
   return p.startsWith('/') ? p : `/${p}`;
 }
+
+/**
+ * The path the wire will carry, folded for comparison: resolved as fetch resolves it (dot-segments, `\`, tab/CR/LF),
+ * one decode (a bad encoding keeps the raw text), resolved AGAIN (a decoded %2e%2e%2f the server might honour is
+ * judged as the traversal it spells — the conservative direction), no query/fragment, lowercase, `//` collapsed,
+ * no trailing `/`.
+ */
+export const normalisePath = (path) => cleanPath(path).toLowerCase();
 
 /**
  * Why this raw path is non-canonical, or null (W5a final review C1). A path whose wire form differs from its text has

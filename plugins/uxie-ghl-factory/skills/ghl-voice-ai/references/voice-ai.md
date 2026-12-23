@@ -73,8 +73,9 @@ workflow-builder's `Authorization: Bearer`. See the parent SKILL.md's Execute se
 The builder's main save sends `/voice-ai/agents/:id?publishAgent=true&mode=update` with the **complete agent
 object**. The flow builder sends partial PUTs without `mode` (`{locationId, agentName}`, `{locationId, llmModel}`,
 `{locationId, voiceId}`), and `PATCH /voice-ai/agents/{agentId}?locationId=` carries `sessionVariables` (the partial PUT
-writes them too, as a whole-array replace; `update_voiceai_agent` merges them by name). The same PATCH takes `agentName` and
-`agentWorkingHours` alone (official `patch-agent`, live 2026-12-23); `update_voiceai_agent` sends these two that way, with no `locationId` in the body.
+writes them too, as a whole-array replace; `update_voiceai_agent` merges them by name). The same PATCH takes `agentName`
+alone (official `patch-agent`, live 2026-12-23; on a copy the voice provider moved with it), and `agentWorkingHours` beside other keys; the hours alone were
+never run. `update_voiceai_agent` sends these two that way, with no `locationId` in the body: not run live yet.
 
 **Measured 2026-09-28** (every field diffed before and after, on a test agent):
 - A partial PUT **merges at the top level** on both rails: only the keys sent change.

@@ -24,7 +24,7 @@ import { neverStoreTheMark, refuseMark, refuseMarkOf, refuseNewMark } from './ne
 import { CONTENT_KEYS, fitPageFile, isUnchangedPageFile, pageFileOf, readContentFile } from './page-file.mjs';
 import { outlineOf } from './page-outline.mjs';
 import { refuseRawRequest, refuseEmptyWriteBody, matchCatalogRow, refuseRedactedWrite, restoreRedactedForValidation } from './raw-request-guards.mjs';
-import { sendClassFor, sendClassWithToken, requireSendAck, nonCanonicalPathReason } from './send-class.mjs';
+import { sendClassFor, sendClassWithToken, requireSendAck, nonCanonicalPathReason, cleanPath } from './send-class.mjs';
 import { scanPage, judge, judgeVersions, judgeRouting, judgePathCollisions, judgePageRecord, judgeRendered, judgeStyles, normaliseTag } from './site-audit.mjs';
 import { makeAuditCircuit, makeAuditGateway, makeAuditLimiter } from './audit-gateway.mjs';
 import { makeGateway } from './gateway.mjs';
@@ -3453,7 +3453,7 @@ export const TOOLS = [
       + 'languages[] (the multi-select) is written flat; patienceLevel is refused (GHL stores nothing); spamConfig {postCallAnalysis} is merged over the stored one; '
       + 'beginAfterUserSilenceMs only with welcomeMessageMode user_first. '
       + 'Refuses action arrays, numbers and unknown keys. '
-      + 'agentName and agentWorkingHours alone go by PATCH, which leaves all else: read data.notes for the old name. '
+      + 'agentName and agentWorkingHours alone go by PATCH, not run live yet: read data.notes for the old name. '
       + '🔴 A Test Audio call binds to the SIGNED-IN USER\'s own contact: on an agent that updates contact fields, saves '
       + 'summary notes or runs post-call workflows, a test call writes to that real contact. '
       + 'To create an agent use create_voiceai_agent. Previews by default; confirm:true writes.'),
@@ -3484,7 +3484,7 @@ export const TOOLS = [
         return withFailureData(fail(CODES.CONFIRM_REQUIRED, 'Voice AI update preview is ready; no write was made.',
           `${plan.warning ? 'Read data.preview.warning and tell the user. ' : ''}Review data.preview.body, then repeat with confirm:true.`), { preview });
       }
-      const report = await executeVoiceAiUpdate({ plan, before, gw, serverMessage });
+      const report = await executeVoiceAiUpdate({ plan, before, gw, serverMessage, sleep: deps.sleep });
       const data = { preview, verification: report.verification, collateral: report.collateral,
         ...(report.written ? { written: report.written, restored: report.restored, values: report.values } : {}),
         ...(report.diverged ? { diverged: report.diverged } : {}), ...(report.warning ? { warning: report.warning } : {}), ...(report.notes ? { notes: report.notes } : {}) };
@@ -3495,8 +3495,8 @@ export const TOOLS = [
             ? 'URGENT: data.diverged lists fields where GHL and the voice provider now disagree. Re-read the agent and write a valid value for each.'
             : report.code === 'PROVIDER_REFUSED_BUT_STORED'
             ? 'Read data.warning and data.values; fix the value from the provider message and retry.'
-            : report.code === 'AGENT_UPDATE_FAILED' && plan.method === 'PATCH'
-            ? 'Nothing was stored. HighLevel\'s official command does the same change: voice-ai-v3__patch-agent (ghl server) with these keys only.'
+            : plan.method === 'PATCH' && (report.code === 'AGENT_UPDATE_FAILED' || report.unsaved)
+            ? `Do not send this call again. HighLevel's official command makes the same change: voice-ai-v3__patch-agent (ghl server) with ${(report.unsaved ?? plan.setKeys).join(' and ')} only. Then read the agent.`
             : 'Inspect data.verification and data.collateral; the record is live, so re-read before retrying.'), data);
     }, args),
   },
@@ -10962,7 +10962,7 @@ export const TOOLS = [
       if (answer.fault) return answer.fault;      // before anything is sent
 
       // The one door to change an action of an agent: the same two rules as in create_convai_agent, and as in the check of an agent.
-      const look = ['POST', 'PUT', 'PATCH'].includes(method) && ACTION_ROUTE.test(String(args.path).split('?')[0]) ? await actionRefusal([body], statesFor(args, deps)) : await publishLook(method, args.path, statesFor(args, deps)) ?? { notes: [] };
+      const route = cleanPath(args.path), look = ['POST', 'PUT', 'PATCH'].includes(method) && ACTION_ROUTE.test(route) ? await actionRefusal([body], statesFor(args, deps)) : await publishLook(method, route, statesFor(args, deps)) ?? { notes: [] };
       if (look.refusal) return look.refusal;
 
       // SEND-CLASS TIER (core/send-class.mjs). A write that can make GHL text people on its own, sign

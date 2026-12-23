@@ -113,7 +113,7 @@ const ruleForm = (body) => {
   const held = !isMap(details) ? undefined : ['calendarId', 'calendarIds', 'calendarActionType'].some((k) => k in details) ? 'appointmentBooking' : !voice && 'finalMessage' in details ? 'humanHandOver' : undefined;
   return { type: type === undefined || type === null ? held : type === 'APPOINTMENT_BOOKING' ? 'appointmentBooking' : voice ? undefined : type, name: body.name, details };
 };
-export const ACTION_ROUTE = /^\/(?:ai-employees|voice-ai)\/actions(?:\/[^/]+)?\/?$/i;
+export const ACTION_ROUTE = /^\/(?:ai-employees|voice-ai)\/actions(?:\/[^/]+)?$/i;
 /**
  * Refuses an action that a person would notice: braces in the text of a handover or stop, and a booking calendar that is missing or off.
  * → { refusal: or null, notes: what nobody could read, read: were the calendars asked for }
@@ -128,14 +128,14 @@ export async function actionRefusal(bodies, states) {
   return { refusal: { ...fail(CODES.VALIDATION_FAILED, faults.map((f) => `${f.place}: ${f.says}`).join(' '), `Nothing was written. ${[...new Set(faults.map((f) => f.repair))].join(' ')} Then send the call again.`), data: { faults: faults.map(({ code, place, says, repair }) => ({ code, place, says, repair })) } }, notes };
 }
 
-const PUBLISH_ROUTE = /^\/agent-studio\/(?:super-agent\/agents|managed-agents)\/([^/]+)\/publish\/?$/i;
+const PUBLISH_ROUTE = /^\/agent-studio\/(?:super-agent\/agents|managed-agents)\/([^/]+)\/publish$/i;
 /**
- * Before a publish of a Managed Agent: may it use every skill? Then the call needs a yes (core/send-class.mjs), as every write that can make HighLevel
- * write to people. → { sendClass: or null, notes, read }, or null when the call is no publish.
+ * Before a publish of a Managed Agent: may it use every skill, or could nobody read which ones? Then the call needs a yes (core/send-class.mjs), as every write
+ * that can make HighLevel write to people. path: cleaned (cleanPath). → { read, notes, sendClass: or null }, or null when the call is no publish.
  */
 export async function publishLook(method, path, states) {
-  const id = method === 'POST' && PUBLISH_ROUTE.exec(String(path).split('?')[0])?.[1]; if (!id) return null;
-  let own = id; try { own = decodeURIComponent(id); } catch { /* as it stands */ } const { state, why } = await states.managed(own), fault = state && skillsFault(state, own);
-  return { read: true, notes: state ? [] : [`Nobody could read which skills this agent may use (${why}). Read config.plugins before you publish it: with allSkills it can write to every contact.`],
-    sendClass: fault ? { rule: 'agent-with-every-skill', class: 'send', consequence: `This publish makes the agent run. ${fault.says} Name only the skills that it needs first, or get a yes for all of them.` } : null };
+  const id = method === 'POST' && PUBLISH_ROUTE.exec(path)?.[1]; if (!id) return null;
+  const { state, why } = await states.managed(id), fault = state && skillsFault(state, id), asks = (rule, says) => ({ rule, class: 'send', consequence: `This publish makes the agent run. ${says}` });
+  return { read: true, notes: [], sendClass: !state ? asks('agent-skills-not-read', `Nobody could read which skills it may use (${why}): with every skill it can write to every contact. Read config.plugins first, or get a yes for an agent that may do that.`)
+    : fault ? asks('agent-with-every-skill', `${fault.says} Name only the skills that it needs first, or get a yes for all of them.`) : null };
 }

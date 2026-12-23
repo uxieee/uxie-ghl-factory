@@ -221,14 +221,24 @@ export function compilePrompts(v) {
 }
 
 // A new name or new hours go by PATCH, and with nothing else beside them. The plain PUT brings an old agent up to date while it saves: another model
-// (gpt-4o became gpt-4.1), another voice provider, filled defaults (bl-468). PATCH with the name alone changed nothing else (110 filled fields compared,
-// official command, live 2026-12-23), and it stored new hours. The builder sends its session variables by the same route with the login of the app, live
-// 2026-09-28. The name by that login has not been run: the read after it compares every field, as always.
+// (gpt-4o became gpt-4.1), another voice provider, filled defaults (bl-468). What is shown of PATCH, all by the official command, live 2026-12-23: with the
+// name alone no other of 110 filled fields moved on a new agent, and on a COPY the voice provider moved; new hours were stored beside five other keys. Never
+// run: the hours alone, an older agent, and the name by the login of the app (the builder sends its session variables that way, live 2026-09-28). So the read
+// after it compares every field, as always.
 const BY_PATCH = ['agentName', 'agentWorkingHours'];
 const baseCode = (code) => code.trim().split(/[-_]/)[0].toLowerCase();
+const OLD_MODEL = 'gpt-4o';   // the one that a save was seen to replace
 /** A copy, or an agent of an older version, shows another voice provider beside its own. */
 const isUnsettled = (record) => typeof record?.provider === 'string' && record.provider !== 'lc' && typeof record.agentSettings?.voice?.provider === 'string' && record.agentSettings.voice.provider !== record.provider;
-
+/** What a save can move beside the keys that it names, in words for the person: only what was seen. */
+function warningsFor(current, spec, { isPatch, cut }) {
+  const seen = current.agentSettings?.voice?.provider, own = current.provider, says = [];
+  if (isUnsettled(current)) says.push(`This agent shows the voice provider ${seen} beside its own ${own}: it is a copy, or an agent of an older version. ${isPatch ? `A first change can set it to ${own}: seen live on a copy, with the name alone.`
+    : 'This save can change more than you name (seen: the model gpt-4o became gpt-4.1, and another voice provider). The answer lists it.'}`);
+  else if (!isPatch && spec.llmModel === undefined && readFlat(current, 'llmModel') === OLD_MODEL) says.push(`This agent has the model ${OLD_MODEL}: a save like this once made gpt-4.1 of it, with another voice provider. The answer lists what changed.`);
+  if (cut) says.push(`This save sends only ${cut.sent} of its languages (${cut.stored.join(', ')}): HighLevel refuses two in this place for a speech-to-speech model.${cut.isKept ? ' s2sBehaviour holds them all.' : ` ${cut.next}`}`);
+  return says.join(' ');
+}
 
 export function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}) {
   if (!agentId) throw new IRError('MISSING_FIELD', 'update_voiceai_agent requires agentId');
@@ -314,14 +324,18 @@ export function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId
   // before and after, so a server that stops honouring it is reported as AGENT_COLLATERAL_CHANGED, not hidden.
   const storedLanguages = current.agentSettings?.languages; const stored = Array.isArray(storedLanguages) && storedLanguages.length ? [...storedLanguages] : null;
   const carried = !('languages' in spec) && stored ? (willSpeak ? stored.slice(0, 1) : stored) : null; const setKeys = Object.keys(spec);
+  const warned = (patch, short = null) => { const warning = warningsFor(current, spec, { isPatch: patch, cut: short }); return warning ? { warning } : {}; };
   if (isPatch) {
     const { locationId: _query, ...fields } = body;
-    return { method: 'PATCH', path: `/voice-ai/agents/${agentId}`, writePath: `/voice-ai/agents/${agentId}?locationId=${encodeURIComponent(at)}`, locationId: at, body: fields, expected, setKeys, ...(stored ? { languages: stored } : {}) };
+    return { method: 'PATCH', path: `/voice-ai/agents/${agentId}`, writePath: `/voice-ai/agents/${agentId}?locationId=${encodeURIComponent(at)}`, locationId: at, body: fields, expected, setKeys, ...(stored ? { languages: stored } : {}), ...warned(true) };
   }
   if (carried) body.languages = carried;
+  const codes = carried && carried.length < stored.length ? [...new Set(stored.map(baseCode))] : null, holdsAll = (list) => Array.isArray(list) && codes.every((c) => list.includes(c));
+  // Known before the save only for an agent that speaks already: a new model writes s2sBehaviour anew.
+  const cut = codes && { sent: carried[0], stored, codes, isKept: holdsAll(spec.s2sBehaviour?.languages ?? (spec.llmModel === undefined ? readFlat(current, 's2sBehaviour')?.languages : null)),
+    next: `Send {"s2sBehaviour":{"languages":${JSON.stringify(codes)}}} next, or it speaks only ${carried[0]}.` };
   return { method: 'PUT', path: `/voice-ai/agents/${agentId}`, writePath: `/voice-ai/agents/${agentId}`, locationId: at, body, expected, setKeys, ...(carried ? { carried: { languages: carried } } : {}),
-    ...(carried && carried.length < stored.length ? { next: `A speech-to-speech agent keeps its languages in another place: this save names one of them. Send {"s2sBehaviour":{"languages":${JSON.stringify([...new Set(stored.map(baseCode))])}}} next, or it speaks only ${carried[0]}.` } : {}),
-    ...(isUnsettled(current) ? { warning: `This agent shows the voice provider ${current.agentSettings.voice.provider} beside its own ${current.provider}: it is a copy, or an agent of an older version. This save can change more than you name (seen: the model gpt-4o became gpt-4.1); the answer lists it. A new name or the hours alone go by another request, which changed nothing else.` } : {}) };
+    ...(cut ? { cut } : {}), ...warned(false, cut) };
 }
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -362,7 +376,9 @@ function readNames(key) {
   return [key, `agentSettings.${key}`];
 }
 
-export async function executeVoiceAiUpdate({ plan, before, gw, serverMessage }) {
+const WAIT_MS = 2_000;   // before the second read of a PATCH that seems to have saved nothing
+const later = (ms) => new Promise((done) => { setTimeout(done, ms); });
+export async function executeVoiceAiUpdate({ plan, before, gw, serverMessage, sleep = later }) {
   const read = async () => {
     const r = await gw.call('GET', `${plan.path}?locationId=${encodeURIComponent(plan.locationId)}`);
     const record = r?.ok ? r.json?.agent ?? r.json : null;
@@ -409,8 +425,16 @@ export async function executeVoiceAiUpdate({ plan, before, gw, serverMessage }) 
     };
   }
 
+  // Yes, and the agent reads as before: a slow read, or nothing was saved. Only a second read tells.
+  const asBefore = (record) => plan.setKeys.filter((k) => !same(readFlat(record, k), plan.body[k]) && same(readFlat(record, k), readFlat(before, k)));
+  if (plan.method === 'PATCH' && asBefore(after).length) {
+    await sleep(WAIT_MS); const again = await read();
+    if (!again) return { ok: false, code: 'AGENT_VERIFY_UNREACHABLE', detail: `HighLevel answered yes, the first read showed ${asBefore(after).join(' and ')} as before, and the second read gave no agent: nobody knows if it is saved. Read the agent before you send it again` };
+    after = again;
+  }
+
   // A PUT that does not send the languages empties them. If a PATCH does the same, the list goes back, by the same way.
-  const notes = plan.next ? [plan.next] : []; const languagesOf = (record) => record?.agentSettings?.languages; let isLost = plan.languages && !same(languagesOf(after), plan.languages);
+  const inSpeech = readFlat(after, 's2sBehaviour')?.languages, notes = plan.cut && !plan.cut.codes.every((c) => Array.isArray(inSpeech) && inSpeech.includes(c)) ? [`A speech-to-speech agent keeps its languages in s2sBehaviour. ${plan.cut.next}`] : []; const languagesOf = (record) => record?.agentSettings?.languages; let isLost = plan.languages && !same(languagesOf(after), plan.languages);
   if (isLost) {
     await gw.call(plan.method, plan.writePath, { languages: plan.languages }); const again = await read();
     if (again) { after = again; isLost = !same(languagesOf(after), plan.languages); if (!isLost) notes.push('HighLevel emptied the list of languages with this change; it was put back and read.'); }
@@ -459,7 +483,7 @@ export async function executeVoiceAiUpdate({ plan, before, gw, serverMessage }) 
     if (k === 'agentSettings.voice' && isObj(b[k]) && isObj(a[k]) && a[k].provider !== b[k].provider && a[k].provider === after.provider && same({ ...b[k], provider: null }, { ...a[k], provider: null })) {
       notes.push(`The voice provider reads ${a[k].provider} now, before ${b[k].provider}: a copy, or an agent of an older version, gets its own back at a change. The voice id is the same; nobody has compared the sound.`); continue;
     }
-    if (modelChange && k === 'agentSettings.languages' && same(a[k], plan.body.languages)) { cascade.push({ key: k, before: b[k], after: a[k] }); continue; }
+    if ((modelChange || plan.cut) && k === 'agentSettings.languages' && same(a[k], plan.body.languages)) { cascade.push({ key: k, before: b[k], after: a[k] }); continue; }
     if (k === 'agentPrompt' && isRetemplate(b[k], a[k])) { retemplated.push({ key: k, from: oldName, to: newName }); continue; }
     if (b[k] === undefined && isObj(a[k]) && !Object.keys(a[k]).length) continue; // e.g. prompts: undefined -> {}
     if (modelChange && MODEL_CASCADE.has(k)) { cascade.push({ key: k, before: b[k], after: a[k] }); continue; }
@@ -491,6 +515,12 @@ export async function executeVoiceAiUpdate({ plan, before, gw, serverMessage }) 
   if (changed.length) {
     return { ok: false, code: 'AGENT_COLLATERAL_CHANGED', verification, collateral,
       ...(notes.length ? { notes } : {}), detail: `the update moved ${changed.length} field(s) it was not asked to touch: ${changed.map((c) => c.key).join(', ')}${isLost ? `. The list of languages was emptied and did not go back: send it with update_voiceai_agent {"languages":${JSON.stringify(plan.languages)}}` : ''}` };
+  }
+  const unsaved = plan.method === 'PATCH' ? asBefore(after) : [];
+  if (unsaved.length) {
+    const saved = plan.setKeys.filter((k) => !unsaved.includes(k));
+    return { ok: false, code: 'AGENT_VERIFY_MISMATCH', verification, collateral, unsaved, ...(notes.length ? { notes } : {}),
+      detail: `HighLevel answered yes and saved ${saved.length ? `${saved.join(' and ')}, but not ${unsaved.join(' and ')}` : `nothing of ${unsaved.join(' and ')}`}: two reads show it as before` };
   }
   if (mismatches.length) {
     return { ok: false, code: 'AGENT_VERIFY_MISMATCH', verification, collateral, ...(notes.length ? { notes } : {}),
