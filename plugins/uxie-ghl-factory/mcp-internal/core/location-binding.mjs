@@ -16,7 +16,57 @@ export function parseAllowedLocations(raw) {
   return ids.length ? new Set(ids) : null;
 }
 
-const declaresLocation = (tool) => Object.keys(tool?.inputSchema?.shape ?? {}).includes('locationId');
+// THE NAMES THAT STAND FOR A SUB-ACCOUNT, one list for the query, the body and the arguments of every tool. Each one was seen in
+// the endpoint catalogue, in a capture or in a tool of ours. Compared without letter case and without `_`, because a server that
+// reads `LocationId` as `locationId` must not find an account that this guard did not see.
+// Left out on purpose: `excludedLocationIds` (what a push leaves out), `gmbLocationId` (a place at Google), `companyId` (an agency:
+// the allowed set holds sub-accounts and says nothing about it).
+const bare = (name) => String(name).toLowerCase().replace(/[^a-z0-9]/g, '');
+const ACCOUNT_NAMES = new Set(['locationId', 'locationIds', 'locations', 'subLocationId', 'subAccountId', 'subAccountIds',
+  'selectedLocationId', 'selectedLocationIds', 'targetLocationId', 'targetLocationIds', 'sourceLocationId'].map(bare));
+// Two names say in a second field WHAT they name. `altId` is a sub-account when altType is location or is missing, and else a
+// calendar or an agency. `entityId` is one only when entityType says so.
+const TYPED_NAMES = new Map([['altid', { type: 'alttype', alone: true }], ['entityid', { type: 'entitytype', alone: false }]]);
+const isAccountType = (v) => /^(location|subaccount)s?$/.test(bare(v));
+/** @param typesOf (name of the second field) → its values beside this name */
+function namesAccount(name, typesOf = () => []) {
+  const typed = TYPED_NAMES.get(bare(name));
+  if (!typed) return ACCOUNT_NAMES.has(bare(name));
+  const types = typesOf(typed.type).flat().filter((t) => t !== undefined && t !== null && t !== '');
+  return types.length ? types.some((t) => (typeof t === 'string' ? isAccountType(t) : typed.alone)) : typed.alone;
+}
+
+/** Every argument of a tool that names a sub-account, as a path into the arguments. Read from the schema, so a new tool falls
+ *  under the limit by itself. What a free object holds (a spec, a body) is no argument. */
+const ARGUMENTS = new WeakMap();
+export function accountArguments(tool) {
+  const schema = tool?.inputSchema;
+  if (!schema || typeof schema !== 'object') return [];
+  if (ARGUMENTS.has(schema)) return ARGUMENTS.get(schema);
+  const found = new Map();
+  const walk = (s, path, above) => {
+    if (!s || typeof s !== 'object' || above.includes(s)) return;
+    const next = [...above, s];
+    for (const [k, v] of Object.entries(s.shape ?? {})) {
+      if (namesAccount(k)) found.set([...path, k].join('.'), [...path, k]);
+      else walk(v, [...path, k], next);
+    }
+    const d = s._def ?? {};
+    for (const x of [d.innerType, d.in, d.element, ...(d.options ?? []), ...(d.items ?? []), d.left, d.right]) walk(x, path, next);
+    walk(d.valueType, [...path, '*'], next);
+  };
+  walk(schema, [], []);
+  ARGUMENTS.set(schema, [...found.values()]);
+  return ARGUMENTS.get(schema);
+}
+function valuesAt(v, [key, ...rest]) {
+  if (Array.isArray(v)) return v.flatMap((x) => valuesAt(x, key === undefined ? [] : [key, ...rest]));
+  if (key === undefined) return v === undefined || v === null ? [] : [v];
+  if (!v || typeof v !== 'object') return [];
+  return key === '*' ? Object.values(v).flatMap((x) => valuesAt(x, rest)) : valuesAt(v[key], rest);
+}
+
+const declaresLocation = (tool) => accountArguments(tool).length > 0;
 
 // A tool that cannot NAME an account cannot target one. Six tools declare no `locationId` and make
 // no gateway call; guarding them would lock out `auth_status` and `set_token_file` on an unbound
@@ -101,11 +151,13 @@ export function locationPositions(templatePath) {
   return out;
 }
 
+const decoded = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
+
 // Literal beats parameter. Without it, 13+ fully-literal paths (/locations/search,
 // /workflows/statistics, /workflow/oauth2/update-token) unify with a location-bearing template and
 // demand that a literal segment be a permitted location.
 export function matchTemplates(pathname, method, endpoints) {
-  const segs = pathname.split('/').filter(Boolean).map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
+  const segs = pathname.split('/').filter(Boolean).map(decoded);
   const scored = [];
   // The best literal count is computed across ALL methods, then only same-method rows that tie it
   // are kept. Scoring within one method first would miss a literal row that exists under another:
@@ -119,7 +171,7 @@ export function matchTemplates(pathname, method, endpoints) {
     let literals = 0, ok = true;
     for (let i = 0; i < t.length; i++) {
       if (t[i].startsWith('{')) continue;
-      if (t[i] !== segs[i]) { ok = false; break; }
+      if (t[i].toLowerCase() !== segs[i].toLowerCase()) { ok = false; break; }   // a server can read another letter case as the same route
       literals++;
     }
     if (!ok) continue;
@@ -133,7 +185,7 @@ export function matchTemplates(pathname, method, endpoints) {
 // sanction them. Matched by method and segment position -- a path-only pattern also matches two
 // sibling GETs and would contradict "reads are unaffected". The id in seg[1] is never shape-matched.
 const isAgencyWideWrite = (method, segs) =>
-  method !== 'GET' && segs[0] === 'workflow' && segs[2] === 'workflow-company-setting';
+  method !== 'GET' && segs[0]?.toLowerCase() === 'workflow' && segs[2]?.toLowerCase() === 'workflow-company-setting';
 
 const MAX_DEPTH = 32;
 const MAX_NODES = 10_000;
@@ -184,7 +236,8 @@ function scanBodyLocations(value, allowed) {
     if (Array.isArray(v)) return v.every((x) => walk(x, depth + 1));
     if (!v || typeof v !== 'object') return true;
     for (const [k, x] of Object.entries(v)) {
-      if (k === 'locationId' || k === 'location_id' || k === 'locations' || k === 'locationIds') {
+      if (namesAccount(k, (type) => Object.keys(v).filter((n) => bare(n) === type).map((n) => v[n]))) {
+        if (TYPED_NAMES.has(bare(k)) && (x === null || x === '')) continue;   // names nobody
         // The array branch below inspects x's elements without recursing through walk() -- count
         // them against the same node budget here, or an array at a matched key scans uncapped.
         if (Array.isArray(x) && (nodes += x.length) > MAX_NODES) { tripped ??= 'nodes'; return false; }
@@ -248,6 +301,19 @@ export function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSe
     );
   }
 
+  for (const at of accountArguments(tool)) {
+    if (at.length === 1 && at[0] === 'locationId') continue;   // checked above
+    const outside = valuesAt(args, at).find((id) => id !== '' && !allowed.has(String(id).trim()));
+    if (outside !== undefined) {
+      return fail(
+        CODES.LOCATION_FORBIDDEN,
+        `this registration is not permitted to act on ${outside} (argument ${at.join('.')})`,
+        'Name only accounts this registration is bound to. If it should legitimately serve this one, run '
+        + '/uxie-ghl-factory:internal-connect (bind mode) to extend GHL_INTERNAL_LOCATIONS additively. Nothing was read or sent.',
+      );
+    }
+  }
+
   if (tool.name === 'raw_request') {
     const path = String(args?.path ?? '');
     const method = String(args?.method ?? 'GET');
@@ -268,16 +334,21 @@ export function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSe
         'Send an absolute internal path beginning with /.');
     }
     const segs = url.pathname.split('/').filter(Boolean);
-    if (isAgencyWideWrite(method, segs)) {
+    if (isAgencyWideWrite(method, segs.map(decoded))) {
       return fail(CODES.LOCATION_DENYLISTED,
         'this endpoint writes settings across every location under the agency',
         'No per-location binding can sanction an agency-wide write. Make the change per location.');
     }
     let urlAnchored = false;
-    for (const key of ['locationId', 'location_id']) {
-      for (const v of url.searchParams.getAll(key)) {
-        if (!allowed.has(v)) return fail(CODES.LOCATION_FORBIDDEN,
-          `the request targets ${v}, which this registration is not permitted to act on`,
+    // `filter[locationId]` and `locationIds[0]` name an account too, and a list can stand in one value: `a,b` or `["a","b"]`.
+    const query = [...url.searchParams].map(([key, v]) => [key.split(/[[\]]+/).filter(Boolean), v]);
+    const typesOf = (type) => query.filter(([names]) => names.some((n) => bare(n) === type)).map(([, v]) => v);
+    for (const [names, v] of query) {
+      const name = names.find((n) => namesAccount(n, typesOf));
+      if (name === undefined || (v === '' && TYPED_NAMES.has(bare(name)))) continue;
+      for (const id of /s$/.test(bare(name)) ? v.split(/[\s,"[\]]+/).filter(Boolean) : [v]) {
+        if (!allowed.has(id)) return fail(CODES.LOCATION_FORBIDDEN,
+          `the request targets ${id}, which this registration is not permitted to act on`,
           'Target a permitted account, or rebind the registration.');
         urlAnchored = true;
       }
