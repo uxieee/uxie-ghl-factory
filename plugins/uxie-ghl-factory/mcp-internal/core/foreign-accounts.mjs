@@ -14,6 +14,7 @@
 import { CODES, fail } from './errors.mjs';
 import { accountArguments, valuesAt } from './location-binding.mjs';
 import { wirePathname } from './send-class.mjs';
+import { onlyChecks } from './write-rules.mjs';
 
 const WAITS = { read: 2_000, write: 15_000, again: 5 * 60_000 }, PAGE = 200, MOST_PAGES = 100;
 const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -101,6 +102,8 @@ const provenBy = (json) => { const layers = layersOf(json), i = layers.findIndex
 /** Two answers hold rows of several accounts on purpose (of 394 routes in our captures): the snapshots of an agency, where the account is the
  *  one that the snapshot was made from, and the notifications of a user. The snapshot tools have a limit of their own. */
 const MANY_ACCOUNTS = /^\/(?:snapshots(?:-appengine)?|notifications\/users)(?:\/|\?|$)/i;
+/** The content and the versions of a page hold no account. Its record does: {pageId in the query → the read that names the owner}. */
+const PAGE_CONTENT = /^\/funnels\/builder\/(?:page\/data|get-versions)$/i;
 /** Here the rows ARE the accounts of the login. */
 const LIST_OF_ACCOUNTS = /^\/locations\/search(?:\/|$)/i;
 
@@ -153,22 +156,31 @@ export function otherAccountsStatus(state) {
 
 // ---- the objects that this server has seen ----
 
-const SEEN = new WeakMap(), MOST_SEEN = 50_000;   // the state of a server → {id of an object → its account}
-const seenBy = (state) => { if (!SEEN.has(state)) SEEN.set(state, new Map()); return SEEN.get(state); };
+const SEEN = new WeakMap(), PARTS = new WeakMap(), MOST_SEEN = 50_000;   // the state of a server → {id of an object → its account}, and {id of a part → {account, kind}}
+const of = (maps, state) => { if (!maps.has(state)) maps.set(state, new Map()); return maps.get(state); }, seenBy = (state) => of(SEEN, state), partsBy = (state) => of(PARTS, state);
 const keep = (seen, id, account) => { seen.delete(id); seen.set(id, account); }, trim = (seen) => { for (const id of seen.keys()) { if (seen.size <= MOST_SEEN) break; seen.delete(id); } };
-/** Keeps the ids of the records and rows that name their account themselves: the id of the record, not the ids inside it. `sent`: the text of the
- *  request, for a POST: an answer that only repeats an id proves nothing. */
-function remember(state, json, sent = '') {
-  const seen = seenBy(state);
-  for (const o of recordsIn(json)) { const [account, other] = new Set(accountsOf(o)); if (account && !other) for (const id of [o.id, o._id]) if (['string', 'number'].includes(typeof id) && !sent.includes(String(id))) keep(seen, String(id), account); }
-  trim(seen);
+/** The ids of a row that does not say whose it is. Not when it names something else (the agency, an id for which `other` holds), and not an id that the
+ *  request held. */
+const quietIds = (o, sent, other) => (accountsOf(o).length || Object.entries(o).some(([key, v]) => /^alt_?type$/i.test(key) && typeof v === 'string' && v && !/^location$/i.test(v)) || holdsPlace(o, other) ? []
+  : [o.id, o._id].filter((x) => ['string', 'number'].includes(typeof x)).map(String).filter((id) => isObjectId(id) && !/^\d{1,3}$/.test(id) && !sent.includes(id)));
+const plain = (word) => String(word ?? '').toLowerCase().replace(/[^a-z]/g, ''), kindOf = (list) => plain(list).replace(/s$/, '');
+/** Keeps the ids of the records and rows that name their account themselves. `sent`: the text of the request, for a POST: an answer that only repeats
+ *  an id proves nothing. The rows of a list inside such a record are parts of it: a row of "stages" is known as a stage (pipelineStageId), and as
+ *  nothing else, because an object can hold ids that somebody wrote into it. */
+function remember(state, json, sent = '', other = none) {
+  const seen = seenBy(state), parts = partsBy(state);
+  for (const o of recordsIn(json)) {
+    const [account, second] = new Set(accountsOf(o)); if (!account || second) continue;
+    for (const id of [o.id, o._id]) if (['string', 'number'].includes(typeof id) && !sent.includes(String(id))) keep(seen, String(id), account);
+    for (const [list, rows] of Object.entries(o)) if (Array.isArray(rows) && kindOf(list).length > 2) for (const row of rows.filter(isMap)) for (const id of quietIds(row, sent, other)) { const known = parts.get(id); keep(parts, id, known && known.account !== account ? {} : { account, kind: kindOf(list) }); }
+  }
+  trim(seen); trim(parts);
 }
-/** The rows of a list that was asked for one account belong to it, also when they do not say it: HighLevel answers with its objects only. A row that
- *  names something else (the agency, an id for which `other` holds), or an id that the request held, does not count. */
+/** The rows of a list that was asked for one account, or for an object of it, belong to it, also when they do not say it: HighLevel answers with its
+ *  objects only. */
 function rememberRows(state, json, account, sent, other) {
   const seen = seenBy(state);
-  for (const o of rowsIn(json)) if (!accountsOf(o).length && !Object.entries(o).some(([key, v]) => /^alt_?type$/i.test(key) && typeof v === 'string' && v && !/^location$/i.test(v)) && !holdsPlace(o, other))
-    for (const id of [o.id, o._id].filter((x) => ['string', 'number'].includes(typeof x)).map(String)) if (isObjectId(id) && !/^\d{1,3}$/.test(id) && !sent.includes(id) && !seen.has(id)) keep(seen, id, account);
+  for (const o of rowsIn(json)) for (const id of quietIds(o, sent, other)) if (!seen.has(id)) keep(seen, id, account);
   trim(seen);
 }
 
@@ -181,9 +193,11 @@ const thrown = (failure) => Object.assign(new Error(failure.detail), { code: fai
 /**
  * The guard for one call, or null when the server is not bound or the tool names no account.
  * isRead(method, path): a POST that only reads. rowOf(method, path): the path of the catalogue ("/calendars/{id}"), or null.
+ * isCheck(method, path): a request that only judges its body and stores nothing. A tool can say that it copies: call(method, path, body, {copyOf: [the
+ * objects as it has read them]}). raw_request has no such word.
  * → { deps: for the tool, before(): a refusal or null, after(result): the answer or a refusal }
  */
-export function guardCall({ tool, args, deps, isRead = () => false, rowOf = () => null, clock = Date.now, waits = WAITS }) {
+export function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyChecks, rowOf = () => null, clock = Date.now, waits = WAITS }) {
   const { state } = deps, allowed = state?.allowedLocations;
   if (!allowed || !accountArguments(tool).length) return null;
   const named = accountArguments(tool).flatMap((at) => valuesAt(args, at)).filter((v) => typeof v === 'string' && allowed.has(v));
@@ -193,6 +207,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, rowOf = () =
   const mine = () => (own.size ? own : allowed);
   const theirs = () => listOf(state).isOther ?? none;
   const mayBeOther = (id) => canBeAccount(id) && !allowed.has(id);
+  const checks = (method, path) => isCheck(method, partsOf(path).join('/'));      // the path as it goes over the wire
   const start = () => startList({ state, makeGw: deps.makeGw, loc: named[0], clock, waits });
   const stop = (failure) => { violation ??= failure; throw thrown(failure); };
 
@@ -203,10 +218,11 @@ export function guardCall({ tool, args, deps, isRead = () => false, rowOf = () =
     return { wire, parts, row, at: parts.flatMap((part, i) => (!allowed.has(part) && (row ? row[i].startsWith('{') && (isObjectId(part) || !/^[A-Za-z_-]*$/.test(part)) : isObjectId(part) || !isPlain(part)) ? [i] : [])) };
   };
 
-  /** The object that a write changes: the last one of its path. Or the account itself (/locations/<id>). A POST that goes on behind it makes something new. */
+  /** The object that a write changes: the last one of its path. Or the account itself (/locations/<id>). A POST that goes on behind it makes something new,
+   *  or only checks the object. */
   const targetOf = ({ method, path }) => {
     const { parts, at } = objectsOf(method, path), i = at.at(-1), last = parts.length - 1;
-    return (i === undefined ? !allowed.has(parts[last]) || method === 'POST' : method === 'POST' && i < last) ? null : parts[i ?? last];
+    return (i === undefined ? !allowed.has(parts[last]) || method === 'POST' : method === 'POST' && i < last && !checks(method, path)) ? null : parts[i ?? last];
   };
   /** What this call has read of that object: the record with its id, and the answer of a GET that asked for it. */
   const readsOf = (target) => answers.flatMap(({ path, json }) => {
@@ -218,6 +234,9 @@ export function guardCall({ tool, args, deps, isRead = () => false, rowOf = () =
   /** Did this id stand at the same place of the same object when this call read it? Then it is stored there already, and no save brings it. The
    *  body may hold the object in an envelope ({pageData: …}). An id at the top of a body says whose the object is or shall be: never through an envelope. */
   const storedIn = ({ at, id }, reads) => reads.some((object) => [...places(object, (x) => x === id)].some((p) => { const there = p.at.join('.'); return there === at.join('.') || (at.length > 2 && there === at.slice(1).join('.')); }));
+  /** The same id at the same place inside anything that this call has read. Enough for a check: it stores nothing, and the write that comes after it has
+   *  to pass by itself. The first word is the envelope of the check ({templates: …, newTriggers: …}), so an id at the top does not count. */
+  const readInCall = ({ at, id }) => at.length > 1 && answers.some(({ json }) => [...places(json, (x) => x === id)].some((p) => p.at.slice(1 - at.length).join('.') === at.slice(1).join('.')));
   /** What is wrong with a request, as a refusal, or null: first the address, then the body, which may need a read of the object before. */
   const addressFault = ({ method, path }) => {
     const route = String(path).split('?')[0], query = queryOf(path);
@@ -225,12 +244,13 @@ export function guardCall({ tool, args, deps, isRead = () => false, rowOf = () =
     for (const pair of query.split('&')) if (namesId(pair, theirs())) return refusal(`"${nameOf([decoded(pair.split('=')[0])]) || 'a value'}" in the query of this ${method} request holds the id of another account`);
     return null;
   };
-  const faultOf = ({ method, path, body }) => {
+  const faultOf = ({ method, path, body, copyOf = [] }) => {
     const fault = addressFault({ method, path }); if (fault || !holdsPlace(body, theirs())) return fault;
-    const target = targetOf({ method, path }), reads = target ? readsOf(target) : [], fine = new Set();
+    const target = targetOf({ method, path }), reads = target ? readsOf(target) : [], fine = new Set(), check = tool.name !== 'raw_request' && checks(method, path);
+    const copied = (x) => (storedIn(x, copyOf.filter(isMap)) || (x.at.length > 1 && storedIn({ ...x, at: x.at.slice(1) }, copyOf.filter(isMap)))) && answers.some(({ json }) => holdsPlace(json, (id) => id === x.id));
     for (const { at, id } of places(body, theirs())) {
       const place = `${id} ${at.join('.')}`; if (fine.has(place)) continue;
-      if (storedIn({ at, id }, reads)) fine.add(place); else return refusal(`the body of this ${method} request holds the id of another account${nameOf(at) ? ` (${nameOf(at)})` : ''}, and the stored object did not hold it`);
+      if (storedIn({ at, id }, reads) || (check && readInCall({ at, id })) || copied({ at, id })) fine.add(place); else return refusal(`the body of this ${method} request holds the id of another account${nameOf(at) ? ` (${nameOf(at)})` : ''}, and the stored object did not hold it`);
     }
     return null;
   };
@@ -243,7 +263,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, rowOf = () =
     const listed = rows.some((id) => theirs()(id) || (LIST_OF_ACCOUNTS.test(partsOf(path).map(decoded).join('/').replace(/\/{2,}/g, '/')) && !allowed.has(id)));
     if (!foreign.length && !listed) return;
     const ofServer = !listed && foreign.every((id) => allowed.has(id));
-    if (!wrote) remember(state, json);      // whose these objects are is known now, for the next call
+    if (!wrote) remember(state, json, '', theirs());      // whose these objects are is known now, for the next call
     stop(refusal(listed || foreign.length < owners.length ? `the answer to this ${verb} request holds rows of another account` : `this object belongs to another account${ofServer ? ' than the one that the call names' : ''}`,
       wrote ? 'HighLevel has taken this write: look at the object in HighLevel.' : `Nothing is shown, and this request changed nothing.${ofServer ? ' Call again with the locationId of the account that holds it.' : ''}`));
   };
@@ -264,7 +284,8 @@ export function guardCall({ tool, args, deps, isRead = () => false, rowOf = () =
     const open = new Set(at.filter((i) => !seen.has(parts[i]) && !(i > at[0] && /^\d{1,3}$/.test(parts[i])))), said = new Map(), last = at.at(-1);      // a small number behind an object is a place in it
     const named = (deep) => [...objectsNamed(fields, true), ...objectsNamed(content, deep)];
     const stored = ({ at: place, id }) => object && readsOf(object).some((o) => (place.length ? [place, ...(place.length > 2 ? [place.slice(1)] : [])].some((p) => wordsIn(standsAt(o, p)).includes(id)) : Object.hasOwn(o, id)));
-    const unknown = () => named(false).filter((x) => !known(x.id) && !stored(x)), alien = () => named(true).find((x) => isTheirs(x.id) && !stored(x));
+    const isPart = ({ at: place, id }) => { const part = partsBy(state).get(id); return part?.kind && mine().has(part.account) && plain(place.at(-1)).includes(part.kind); };
+    const unknown = () => named(false).filter((x) => !known(x.id) && !isPart(x) && !stored(x)), alien = () => named(true).find((x) => isTheirs(x.id) && !stored(x));
     const exact = wire.join('/'), gets = [...new Set([exact, ...at.map((i) => wire.slice(0, i + 1).join('/')).reverse()])].filter((p) => (object || at.length) && rowOf('GET', p));
     let shown = false;      // the object that the write changes, with its owner
     for (const get of gets) {
@@ -272,7 +293,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, rowOf = () =
       const asked = query ? `${get}?${query}` : get, note = (how) => said.set(i, { get, how }); let answer; if (!said.has(i)) note('failed'); try { answer = await target.call('GET', asked, undefined, options); } catch { continue; }      // a read that fails proves nothing
       if (!answer?.ok || answer.json === null || typeof answer.json !== 'object') continue;
       lookAt(answer.json, asked, 'GET'); answers.push({ path: asked, json: answer.json }); note('silent');
-      if (!MANY_ACCOUNTS.test(asked)) { remember(state, answer.json); for (const x of open) if (mine().has(seen.get(parts[x]))) open.delete(x); }
+      if (!MANY_ACCOUNTS.test(asked)) { remember(state, answer.json, '', theirs()); for (const x of open) if (mine().has(seen.get(parts[x]))) open.delete(x); }
       const owners = provenBy(answer.json);
       if (owners.some((id) => !mine().has(id))) note('foreign'); else if (owners.length) { open.delete(i); shown ||= i === last; }
       else if (get === exact && parts.some((part) => mine().has(part)) && recordsIn(answer.json).some((o) => [o.id, o._id].some((id) => String(id) === parts[i]))) open.delete(i);
@@ -280,36 +301,52 @@ export function guardCall({ tool, args, deps, isRead = () => false, rowOf = () =
     const theirsNamed = alien(); if (theirsNamed) return isOf(theirsNamed.id, `"${nameOf(theirsNamed.at) || 'a value'}" in this ${method} request`);
     const names = unknown(); if ((!open.size && !names.length) || args.ownerUnknown === 'checked') return null;
     const i = Math.max(...open), read = said.get(i), word = /^[A-Za-z][A-Za-z_-]{0,39}$/.test(parts[i - 1] ?? '') && !isObjectId(parts[i - 1]) ? parts[i - 1] : '';
+    const lists = i > at[0] && at.every((x) => x === i || !open.has(x)) && rowOf('GET', wire.slice(0, i).join('/')) ? `Ask GET ${wire.slice(0, i).join('/')} first: it stands below an object that is known as ours now, so the server remembers its rows, and the same call goes through. ` : '';
     const list = [...new Set(names.map((x) => (nameOf(x.at) ? `"${nameOf(x.at)}"` : 'a value')))].slice(0, 5).join(', ');
     return fail(CODES.LOCATION_FORBIDDEN, `nobody can say whose object ${[open.size && `${word ? `"${word}" in ` : ''}the path of this ${method} request names`, list && `${list} in this ${method} request names`].filter(Boolean).join(', and whose object ')}: HighLevel takes the id of every account of this login`,
-      `Nothing was sent. ${!open.size ? '' : !read ? 'No read of the catalogue shows it. ' : `GET ${read.get} ${{ failed: 'was asked and gave no answer', foreign: 'was asked and names another account too', silent: 'was asked and names no account' }[read.how]}. `}Find ${[open.size && 'the object', list].filter(Boolean).join(' and ')} in a list of this account: when the request for the list names this account (locationId in the query, or in the path of a known route), the server remembers the rows, and the same call goes through. If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.`);
+      `Nothing was sent. ${!open.size ? '' : !read ? 'No read of the catalogue shows it. ' : `GET ${read.get} ${{ failed: 'was asked and gave no answer', foreign: 'was asked and names another account too', silent: 'was asked and names no account' }[read.how]}. `}${lists}${lists && !list ? '' : `Find ${[open.size && !lists && 'the object', list].filter(Boolean).join(' and ')} in a list of this account: when the request for the list names this account (locationId in the query, or in the path of a known route), the server remembers the rows, and the same call goes through. `}If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.`);
   };
 
   /** The account that a list was asked for, at a place where HighLevel reads it: locationId, altId with altType=location, the {locationId} of a known
-   *  route, or /locations/<id>. Null when the request names more: an object in the path, one that is not known as its own, or a second account. */
+   *  route, or /locations/<id>. Or the account of the object that the list stands below (/contacts/<id>/notes). Null when the request names more: an
+   *  object that is not known as its own, a user (whose lists can hold the objects of all accounts), or a second account; and when the path ends
+   *  with an object, whose lists are its content. */
   const askedFor = ({ method, path, body }) => {
-    const { parts, at, row } = objectsOf(method, path), fields = fieldsOf(path), pairs = [...new URLSearchParams(queryOf(path))], ofLocation = pairs.some(([key, v]) => /^alt(?:Type|_type)$/.test(key) && v === 'location');
-    const [account] = [...parts.filter((_, i) => row?.[i] === '{locationId}' || parts[i - 1] === 'locations'), ...pairs.filter(([key]) => /^location(?:Id|_id)$/.test(key) || (ofLocation && /^alt(?:Id|_id)$/.test(key))).map(([, v]) => v)].filter((x) => allowed.has(x));
+    const { parts, at, row } = objectsOf(method, path), above = at.map((i) => (NO_OBJECT.test(parts[i - 1]) || NO_OBJECT.test((row?.[i] ?? '').replace(/[{}]/g, '')) ? null : seenBy(state).get(parts[i]))), fields = fieldsOf(path), pairs = [...new URLSearchParams(queryOf(path))], ofLocation = pairs.some(([key, v]) => /^alt(?:Type|_type)$/.test(key) && v === 'location');
+    const [account] = [...parts.filter((_, i) => row?.[i] === '{locationId}' || parts[i - 1] === 'locations'), ...pairs.filter(([key]) => /^location(?:Id|_id)$/.test(key) || (ofLocation && /^alt(?:Id|_id)$/.test(key)))
+      .map(([, v]) => v), ...above].filter((x) => allowed.has(x));
     const second = [...parts, ...wordsIn(fields)].some((x) => allowed.has(x) && x !== account);
-    return at.length || !account || second || [...objectsNamed([...fields, asJson(body)], true)].some(({ id }) => !allowed.has(id) && seenBy(state).get(id) !== account) ? null : account;
+    return at.at(-1) === parts.length - 1 || !account || second || above.some((owner) => owner !== account) || [...objectsNamed([...fields, asJson(body)], true)].some(({ id }) => !allowed.has(id) && seenBy(state).get(id) !== account) ? null : account;
+  };
+
+  /** Whose page is it? Asked once for a page, before its content is read. Gives the answer of HighLevel when it is an error, so that the tool can say it. */
+  const pageFirst = async (target, { path }, options) => {
+    if (!PAGE_CONTENT.test(partsOf(path).map(decoded).join('/').replace(/\/{2,}/g, '/'))) return null;
+    for (const id of new Set(fieldsOf(path).flatMap((field) => wordsIn(field.pageId)))) {
+      if (mine().has(seenBy(state).get(id))) continue;
+      const record = `/funnels/page/${encodeURIComponent(id)}`, answer = await target.call('GET', record, undefined, options);
+      if (!answer?.ok) { if (answer?.status === 404) continue; return answer; }
+      lookAt(answer.json, record, 'GET'); remember(state, answer.json, '', theirs());
+    }
+    return null;
   };
 
   const send = async (run, target, method, path, body, options) => {
     if (violation) throw thrown(violation);      // a tool that hides an error does not go on
-    const verb = String(method).toUpperCase(), request = { method: verb, path, body: options?.signedUpload === true ? undefined : body };
-    const isWrite = verb !== 'GET' && !isRead(verb, String(path));
+    const verb = String(method).toUpperCase(), request = { method: verb, path, body: options?.signedUpload === true ? undefined : body, copyOf: [options?.copyOf ?? []].flat(Infinity) };
+    const isWrite = verb !== 'GET' && !isRead(verb, String(path)), check = checks(verb, path), changes = isWrite && !check;
     const now = listOf(state); if ((now.status !== 'on' || !now.complete) && (namesId(String(path), mayBeOther) || holdsPlace(request.body, mayBeOther))) { const list = start(); if (isWrite) await list.ready; }
     const unknown = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown; if (fault) stop(fault);
     if (listOf(state).status !== 'on') requests.push(request);
-    const answer = await run();
+    const answer = (await pageFirst(target, request, options)) ?? await run();
     if (!answer?.ok) return answer;
-    if (isWrite) landed += 1;
-    lookAt(answer.json, path, verb, isWrite);
+    if (changes) landed += 1;
+    lookAt(answer.json, path, verb, changes);
     if (verb === 'GET') answers.push({ path: String(path), json: answer.json });
-    // The answer of a change can repeat what the call sent; a read and a create say it themselves.
-    if (MANY_ACCOUNTS.test(String(path))) return answer;
+    // The answer of a change or a check can repeat what the call sent; a read and a create say it themselves.
+    if (check || MANY_ACCOUNTS.test(String(path))) return answer;
     const text = () => decoded(`${path} ${JSON.stringify(request.body) ?? ''}`), account = isWrite ? null : askedFor(request);
-    if (!isWrite || (verb === 'POST' && !objectsOf(verb, path).at.length)) remember(state, answer.json, isWrite ? text() : '');
+    if (!isWrite || (verb === 'POST' && !objectsOf(verb, path).at.length)) remember(state, answer.json, isWrite ? text() : '', theirs());
     if (account) rememberRows(state, answer.json, account, text(), theirs());
     return answer;
   };
@@ -322,7 +359,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, rowOf = () =
     return new Proxy(target, { get(_, prop) {
       const v = target[prop];
       if (typeof v !== 'function') return v;
-      return ['call', 'callWithMeta', 'stream'].includes(prop) ? (...given) => send(() => v.apply(target, given), target, ...given) : v.bind(target);
+      return ['call', 'callWithMeta', 'stream'].includes(prop) ? (...given) => { const [a, b, c, o] = given, sent = o?.copyOf === undefined ? given : [a, b, c, (({ copyOf: _, ...rest }) => rest)(o)]; return send(() => v.apply(target, sent), target, ...given); } : v.bind(target);
     } });
   };
 
