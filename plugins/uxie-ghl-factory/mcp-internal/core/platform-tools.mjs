@@ -10,6 +10,7 @@
 import { z } from 'zod';
 import { ok, fail, fromHttp, CODES, scrubSecrets } from './errors.mjs';
 import { readBack } from './read-back.mjs';
+import { updateAnswer, updateWhole } from './update-whole.mjs';
 
 const SERVICES = 'https://services.leadconnectorhq.com';
 const BACKEND = 'https://backend.leadconnectorhq.com';
@@ -18,6 +19,7 @@ const idOf = (r) => r?.id ?? r?._id;
 // delete/update read lag (corpus 40-rules/delete-read-lag): re-read up to 3 times, 5 s apart; never re-send the write
 const READS = 3;
 const LAG_MS = 5000;
+const LAG_WAITS = Array.from({ length: READS }, (_, n) => (n ? LAG_MS : 0));
 
 function checkIds(args, ...names) {
   if (!SAFE_ID.test(String(args.locationId ?? ''))) return fail(CODES.VALIDATION_FAILED, 'locationId must be a plain id', 'Pass the sub-account id.');
@@ -42,7 +44,7 @@ export function proveTarget(rows, id, expectedName, nameOf = (r) => r?.name) {
 export async function settle(read, done, sleep) {
   const r = await readBack({
     read, saved: (v) => !v.error && done(v.rows), stop: ({ value, error }) => error !== null || Boolean(value?.error),
-    delays: Array.from({ length: READS }, (_, n) => (n ? LAG_MS : 0)), sleep,
+    delays: LAG_WAITS, sleep,
   });
   if (r.error) throw r.error;
   return { ...r.value, reads: r.reads, ...(r.value?.error ? {} : { settled: r.answer === 'saved' }) };
@@ -72,11 +74,12 @@ export function unexpectedLocationChanges(pre, post) {
 }
 
 // the three kinds share one shape: /locations/{loc}/{kind}[/{id}] on services
-// `whole`: HighLevel replaces these keys together. A PUT with the new name alone emptied the value of a custom value (live 2026-12-23)
-// and the placeholder of a custom field (live 2026-09-08), each time with 200.
+// `route`: the row of core/route-saves.mjs for an update; core/update-whole.mjs does the rest. `next`: the read to do when an update stays unclear.
+// `whole`: HighLevel replaces these keys together. A PUT with the new name alone emptied the placeholder of a custom field (live 2026-09-08), with 200.
 const KINDS = {
   field: { path: 'customFields', one: 'customField', label: 'custom field', whole: ['name', 'placeholder'] },
-  value: { path: 'customValues', one: 'customValue', label: 'custom value', whole: ['name', 'value'] },
+  value: { path: 'customValues', one: 'customValue', label: 'custom value', route: 'PUT /locations/{loc}/customValues/{id}',
+    next: (loc) => ({ tool: 'raw_request', args: { locationId: loc, method: 'GET', path: `/locations/${loc}/customValues` } }) },
   tag: { path: 'tags', one: 'tag', label: 'tag' },
 };
 
@@ -133,6 +136,10 @@ export function makePlatformTools(deps) {
       if (!Object.keys(set).length) return fail(CODES.VALIDATION_FAILED, 'nothing to change', 'Pass name (and value for a custom value).');
       if (set.name !== undefined && set.name !== args.expectedName && list.rows.some((r) => r?.name === set.name)) return fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${set.name}' already exists`, 'Pick another name. Nothing was written.');
       const row = list.rows.find((r) => idOf(r) === args.id);
+      if (K.route) {
+        const result = await updateWhole({ gw, route: K.route, params: { loc, id: args.id }, change: set, before: row, confirm: args.confirm === true, delays: LAG_WAITS, sleep });
+        return updateAnswer(result, { what: `the ${K.label}`, next: K.next(loc), data: { action: 'update', id: args.id } });
+      }
       const kept = (K.whole ?? []).filter((k) => set[k] === undefined && typeof row[k] === 'string');
       const body = { ...Object.fromEntries(kept.map((k) => [k, row[k]])), ...set };
       const pv = { action: 'update', id: args.id, from: scrubSecrets(Object.fromEntries(Object.keys(set).map((k) => [k, row[k]]))), to: set, ...(kept.length ? { kept } : {}) };

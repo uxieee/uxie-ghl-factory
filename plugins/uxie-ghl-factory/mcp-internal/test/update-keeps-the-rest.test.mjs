@@ -59,3 +59,23 @@ test('a merge key that changed is named: texts that use the old one would stay e
   const s = server('customValues', VALUE); const call = s.call; s.call = async (m, p, b) => { const r = await call(m, p, b); if (m === 'PUT') s.rows[0].fieldKey = '{{ custom_values.main_line }}'; return r; };
   const r = await run('manage_custom_value', s, { expectedName: 'Phone line', name: 'Main line', confirm: true }); assert.equal(r.ok, false); assert.match(r.detail, /fieldKey/); assert.equal(r.data.before.fieldKey, VALUE.fieldKey);
 });
+
+test('a value in a folder: the preview says that the save cannot name the folder, and a lost folder is an error', async () => {
+  const filed = { ...VALUE, parentId: 'Folder00000000000001' }, change = { expectedName: 'Phone line', name: 'Main line' };
+  const p = await run('manage_custom_value', server('customValues', filed), change); assert.deepEqual(p.data.preview.notSent, ['parentId']); assert.match(p.data.preview.note, /every field is compared/);
+  assert.equal((await run('manage_custom_value', server('customValues', filed), { ...change, confirm: true })).ok, true);
+  const lost = await run('manage_custom_value', server('customValues', filed, { loses: ['parentId'] }), { ...change, confirm: true }); assert.equal(lost.ok, false); assert.match(lost.detail, /parentId/); assert.equal(lost.data.before.parentId, filed.parentId); assert.equal(lost.data.now.parentId, null);
+});
+test('what is stored already is not sent again', async () => {
+  for (const same of [{ name: 'Phone line' }, { value: 'Call us at noon' }, { name: 'Phone line', value: 'Call us at noon' }]) { const s = server('customValues', VALUE), r = await run('manage_custom_value', s, { expectedName: 'Phone line', ...same, confirm: true }); assert.equal(r.ok, true); assert.equal(r.data.unchanged, true); assert.deepEqual(s.puts, []); }
+});
+test('the preview of an empty text shows the old one', async () => {
+  const p = await run('manage_custom_value', server('customValues', VALUE), { expectedName: 'Phone line', value: '' }); assert.deepEqual(p.data.preview.becomesEmpty, { value: 'Call us at noon' });
+});
+test('an update that a late list does not show at once is read again, not sent again; one that never shows is not saved', async () => {
+  for (const late of [2, 99]) {
+    const s = server('customValues', VALUE), call = s.call; let gets = 0; s.call = async (m, p, b) => (m === 'GET' && (gets += 1) > 1 && gets <= late ? { ok: true, status: 200, json: { customValues: [VALUE] } } : call(m, p, b));
+    const r = await run('manage_custom_value', s, { expectedName: 'Phone line', value: 'Closed', confirm: true }); assert.equal(s.puts.length, 1);
+    if (late === 2) { assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.data.readBacks, 2); } else { assert.equal(r.code, 'VERIFY_FAILED'); assert.equal(r.data.answer, 'not-saved'); assert.equal(gets, 4); }
+  }
+});
