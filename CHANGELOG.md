@@ -13,7 +13,7 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
-## [1.50.0] — unreleased
+## [1.50.0] — 2026-12-23
 
 **New pages stay closed until you open them, and work needs fewer requests.** The assistant can prepare a page without visitors seeing it
 half done, it builds a small workflow with 8 requests to HighLevel instead of 35, and it starts again less often because of a small slip
@@ -102,6 +102,8 @@ the held email that a fast-forward no longer skips.
   now takes the old one away.
 
 ## [1.49.0] — 2026-12-23
+
+_Not published by itself: 1.50.0 is the first release that holds it._
 
 **Workflow edits that change only what you name, and answers you can trust.** If you edit workflows with an earlier version, update:
 one delete operation could remove every step after the one you named. This version was tested in a live HighLevel test account:
