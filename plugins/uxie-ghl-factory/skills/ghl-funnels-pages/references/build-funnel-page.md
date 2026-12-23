@@ -5,8 +5,11 @@ cuts every tool description at 2,048 characters.
 
 ## Two modes
 
-- **Compose** (`sections`, plus optional `popups` and `typography`): writes a whole page.
+- **Compose** (`sections`, plus optional `popups`, `typography` and `seo`): writes a whole page.
 - **Edit** (`edits` + `stepName`, and/or `seo`): changes an existing page in place.
+
+A new step has no page content yet, so an edit of it is refused. Send `sections` and `seo` (for example noindex:
+`customMeta: [{name: 'robots', content: 'noindex'}]`) in ONE call: the first saved version carries both.
 
 In both modes nothing is written without `confirm: true`. `publish: true` also publishes.
 
@@ -137,6 +140,10 @@ Autosave answers `201` to all of these:
   tool compares the file with the stored page: it refuses when somebody saved the page since, when the file would break the page, or when new
   code holds a key; hidden secrets go back to their places. A change of `styles` in the file must also be made in the section's
   `general.sectionStyles`: the tool compiles nothing here. For small changes the ops above are better.
+- **A global section** (a header or footer that the funnel shares) goes on a page with `{globalSection: {id, fromPageId}}` in the place of a
+  section spec, in `sections` or in `append-section`. `fromPageId` is a page of the same funnel that has it; `get_funnel` view `page` of that
+  page lists the ids. The entry is copied as it is, with the colours and fonts that it uses. Its headings and texts follow the `typography` of
+  the page, so give the same fonts as on the other pages. Its content is changed for the whole funnel only ([websites.md](websites.md)).
 - **`seo`** takes `{title, description, keywords, author, imageUrl, language, customMeta, canonicalMeta}`. Only the
   keys you pass change. SEO is written twice, as the builder does:
   1. to the page RECORD (`GET /funnels/page/{pageId}`) through `POST /funnels/funnel/funnel-page/{pageId}`. That

@@ -64,7 +64,8 @@ import { makePaymentsTools } from './payments-tools.mjs';
 import { makeConversationTools } from './conversations-tools.mjs';
 import { normalizeStyles } from './style-values.mjs';
 import { fontRegistry, typographyValue, typographyFamily, setRootVars, typographyRule, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, upsertCustomFont, resolveCustomFont, setPageColors } from './page-fonts.mjs';
-import { checkRecord, metaPost, recordDrift } from './page-seo.mjs';
+import { seoWriteOf } from './page-seo.mjs';
+import { globalSectionsFor, isReference, withoutGlobals } from './global-section.mjs';
 import { planCreate, planUpdate, planDelete, resolveTarget, resolveTo, listRedirects, statsBody, rowId, RESERVED_PREFIXES } from './redirects.mjs';
 import { collectWorkflowRuntimeWindow, validateRuntimeWindowInput, LOG_PAGE_SIZE_DEFAULT } from './workflow-runtime-window.mjs';
 import { readAllFolders } from '../../skills/create-ghl-workflow/engine/folders.mjs';
@@ -2246,7 +2247,7 @@ function applyTypography(pageData, typo, reg) {
 // The builder's autosave says whether the page carries popups (integrations.popup); ours says the same.
 const withPopupFlag = (env) => ({ ...env, integrations: { ...env.integrations, popup: (env.pageData?.popupsList ?? []).length > 0 } });
 
-async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef } = {}) {
+async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef, globals } = {}) {
   if (!args.stepName) return fail(CODES.VALIDATION_FAILED, 'edit mode needs stepName', 'Pass the exact name of the step that owns pageId — it is the target check that stops a wrong pageId overwriting another page.');
   const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
   const { res, funnel } = await readFunnel(gw, args.locationId, args.funnelId);
@@ -2261,8 +2262,8 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const whole = args.edits?.[0]?.op === 'whole-page' ? fitPageFile(args.edits[0], read.json ?? {}, { args }) : null;
   if (whole?.failure) return whole.failure;
   if (!whole && (!Array.isArray(current.sections) || current.sections.length === 0)) {
-    return fail(CODES.VALIDATION_FAILED, 'the page read back with no sections, so there is nothing to edit in place',
-      'The page-data read can lag a fresh write; re-run in a few seconds, or compose the page with `sections`.');
+    return fail(CODES.VALIDATION_FAILED, 'this page is empty: it reads back with no sections, so there is nothing to edit in place',
+      'Nothing was written. A new step has no content yet: build it with `sections`; `seo` can stand in the same call. If the page was saved a few seconds ago, the read can be late: try again.');
   }
 
   if (paletteRef) paletteRef.colors = mergePalette(current.general?.general?.colors);
@@ -2344,11 +2345,12 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   // Every family this call wrote through a variable is loaded and declared, as the builder would.
   if (fonts && !errors.length && !whole) applyTypography(edited, {}, fonts.reg);
   // …and every palette colour (a page this tool composed before 2026-09-29 declared none).
+  if (!errors.length) globals?.lend(edited);
   if (!errors.length && !whole) applyPalette(edited);
   if (errors.length) return withFailureData(fail(CODES.VALIDATION_FAILED, `${errors.length} edit(s) could not be applied; nothing was written`, 'data.report names each refused op.'), { report });
   // An openPopup this call wrote must name a popup the page has (a dangling one does nothing on click).
   const touched = new Set([...report.filter((r) => r.op === 'set' || r.op === 'insert').map((r) => r.nodeId),
-    ...edited.sections.filter((sec) => report.some((r) => r.op === 'append-section' && r.sectionId === sec.id)).flatMap((sec) => sec.elements.map((n) => n.id)),
+    ...withoutGlobals(edited).sections.filter((sec) => report.some((r) => r.op === 'append-section' && r.sectionId === sec.id)).flatMap((sec) => sec.elements.map((n) => n.id)),
     ...(edited.popupsList ?? []).filter((p) => report.some((r) => r.op === 'append-popup' && r.popupId === p.id)).flatMap((p) => p.elements.map((n) => n.id))]);
   const refs = popupRefProblems(edited, touched);
   if (refs.length) return withFailureData(fail(CODES.VALIDATION_FAILED, `openPopup names a popup this page does not have; nothing was written: ${refs.join('; ')}`, 'Add the popup (append-popup) in the same call, or name one of the page\'s popups.'), { report });
@@ -2366,15 +2368,8 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const rec = await gw.call('GET', `/funnels/page/${encodeURIComponent(args.pageId)}`);
   if (!rec.ok) return fromHttp(rec.status, rec.json);
   const keepMeta = seoMeta(rec.json?.meta ?? {}, {});
-  let seo = null;
-  if (args.seo) {
-    // The SEO write rewrites the page RECORD (name, url and meta), so the record must resolve to this
-    // location and funnel before anything is written (the step/page check above is not enough).
-    const recCheck = checkRecord(rec.json, { pageId: args.pageId, locationId: args.locationId, funnelId: args.funnelId });
-    if (!recCheck.ok) return fail(CODES.VALIDATION_FAILED, `SEO target check refused: ${recCheck.reason}`, 'Nothing was written. Pass a page of this location and funnel.');
-    const cur = rec.json?.meta ?? {};
-    seo = { before: cur, write: seoMeta(cur, args.seo) };
-  }
+  const seo = args.seo ? seoWriteOf({ gw, args, record: rec.json }) : null;
+  if (seo?.failure) return seo.failure;
   // Product-page blocks this call appends: the same rules as compose (the step's key, a pdp section), refused here —
   // the audit below only lists what the page already carries.
   const appendedIds = new Set(report.filter((r) => r.op === 'append-section').map((r) => r.sectionId));
@@ -2382,10 +2377,11 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const insertedIds = new Set(report.filter((r) => r.op === 'insert').map((r) => r.nodeId));
   const pdpBad = pageData.sections.flatMap((sec) => sec.elements.filter((n) => appendedIds.has(sec.id) || insertedIds.has(n.id)).flatMap((n) => pdpNodeProblems(n, sec, { stepKey })));
   if (pdpBad.length) return withFailureData(fail(CODES.VALIDATION_FAILED, `${pdpBad.length} product-page block(s) this call appends are misplaced; nothing was written`, 'Append them in a section with pdp:true, on the store\'s product-detail step (or a custom product page).'), { problems: pdpBad, report });
-  const appendedScope = { sectionIds: appendedIds, popupIds: new Set(report.filter((r) => r.op === 'append-popup').map((r) => r.popupId)) };
+  const ownIds = new Set(withoutGlobals(pageData).sections.map((s) => s.id));
+  const appendedScope = { sectionIds: new Set([...appendedIds].filter((id) => ownIds.has(id))), popupIds: new Set(report.filter((r) => r.op === 'append-popup').map((r) => r.popupId)) };
   const stepType = (funnel?.steps ?? []).find((st) => st.id === args.stepId)?.type;
-  const problems = auditPageData(pageData, { stepType });
-  const preview = { mode: 'edit', target: target.step, pageId: args.pageId, ops: report.map(({ expect, expectPage, ...r }) => r), ...(seo ? { seo: { from: seo.before, to: seo.write } } : {}), sectionsBefore: current.sections.length, sectionsAfter: pageData.sections.length,
+  const problems = auditPageData({ ...pageData, sections: pageData.sections.filter((s) => ownIds.has(s.id) || !appendedIds.has(s.id)) }, { stepType });
+  const preview = { mode: 'edit', target: target.step, pageId: args.pageId, ops: report.map(({ expect, expectPage, ...r }) => r), ...(seo ? { seo: { from: seo.before, to: seo.meta } } : {}), sectionsBefore: current.sections.length, sectionsAfter: pageData.sections.length,
     ...(problems.length ? { preexistingProblems: problems } : {}),
     ...(billingCheckouts(pageData).length ? { billingAddress: { checkouts: billingCheckouts(pageData), note: BILLING_ON_SAVE_NOTE } } : {}),
     ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}),
@@ -2405,7 +2401,6 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   // Read first, then judge (read-back.mjs). `landed` keeps what HighLevel answered to a write that a read then showed as saved.
   const waits = readBackWaits(deps);
   const rawRead = (path) => ({ tool: 'raw_request', args: { locationId: args.locationId, method: 'GET', path } });
-  const recordPath = `/funnels/page/${encodeURIComponent(args.pageId)}`;
   let landed = null;
   // null: the write is saved, go on. Else the failure to return. A write without an answer that no read can show has readBack: null.
   // These ops add something: a second send while the reads are old puts it on the page twice.
@@ -2419,15 +2414,6 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     landed ??= { writeAnswer: judged.writeAnswer, writeNote: judged.writeNote };
     return null;
   };
-  // The parts of the page that this call changes: the record's SEO, and what each op should have left in the draft.
-  let record = null;
-  const seoPart = (r) => ({ name: r?.name, url: r?.url, meta: r?.meta ?? {} });
-  const seoReadBack = seo && { before: seoPart(rec.json), saved: (v) => seoDiff(v.meta, args.seo).length === 0, read: async () => {
-    const r = await gw.call('GET', recordPath);
-    if (!r.ok) throw readFailed(r);
-    record = r.json ?? {};
-    return seoPart(record);
-  } };
   const isApplied = (v) => v.applied ?? v.present ?? v.absent;
   const draftReadBack = { before: verifyEdits(read.json ?? {}, report), saved: (checks) => checks.every(isApplied), read: async () => {
     const r = await gw.call('GET', pageUrl);
@@ -2435,21 +2421,17 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     return verifyEdits(r.json ?? {}, report);
   } };
 
-  let seoCheck = null;
-  let recordWrite = null;
   if (seo) {
     // The builder's order: the page RECORD's meta first (what GET /funnels/page/{id} returns), THEN the
     // autosave, whose own `meta` lands on the draft version the public page will serve once published.
     // name and url come from the record read above — the same read the target check used.
-    recordWrite = metaPost(args.pageId, rec.json, seo.write);
-    const failure = await settleWrite(await safeGatewayCall(() => gw.call(recordWrite.method, recordWrite.path, recordWrite.body)), {
-      what: 'the SEO values', readBack: seoReadBack, next: rawRead(recordPath), seen: 'The page draft was not sent.',
-      note: 'nothing was written: the page-record SEO write was refused, so the autosave was not sent' });
-    if (failure) return failure;
+    const sent = await seo.send({ call: safeGatewayCall, waits });
+    if (sent.failure) return sent.failure;
+    landed = sent.landed ?? null;
   }
   const earlier = args.publish === true ? await versionsBefore({ gw, args }) : null;
   const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
-    { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.write : keepMeta }));
+    { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.meta : keepMeta }));
   const draftFailure = await settleWrite(saveCall, {
     what: 'the page draft', adds, readBack: report.length ? draftReadBack : null,
     next: report.length ? rawRead(pageUrl) : { tool: 'get_funnel', args: { locationId: args.locationId, funnelId: args.funnelId, view: 'versions', pageId: args.pageId } },
@@ -2457,28 +2439,16 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     note: seo ? 'the SEO values are on the page record, but the page draft was refused' : 'nothing was written: the page draft was refused' });
   if (draftFailure) return draftFailure;
   const autosave = saveCall.value?.status ?? 'no answer';
-  let seoResult = null;
-  if (seo) {
-    record = null;
-    seoResult = await readBack({ ...seoReadBack, ...waits() });
-    const wrong = record ? seoDiff(record.meta ?? {}, args.seo) : [];
-    const drift = record ? recordDrift(recordWrite.body, record) : [];
-    seoCheck = { applied: seoResult.answer === 'saved', ...(wrong.length ? { notApplied: wrong } : {}), attempts: seoResult.reads,
-      recordRoute: recordWrite.path, ...(drift.length ? { recordDrift: drift } : {}) };
-    if (drift.length) {
-      return withFailureData(fail(CODES.VERIFY_FAILED, `the SEO was written but the page record's ${drift.map((d) => d.key).join(' and ')} did not read back as sent`,
-        'The page was probably renamed or moved between this call\'s read and its write (the SEO route writes name and url too). Re-read the page record and the step; restore the name/url if ours overwrote a concurrent change.'),
-        { ...preview, autosave, readBack: { seo: seoCheck } });
-    }
-  }
+  const seoCheck = seo && await seo.check(waits);
+  if (seoCheck?.failure) return withFailureData(seoCheck.failure, { ...preview, autosave, readBack: { seo: seoCheck.view } });
   const draftResult = await readBack({ ...draftReadBack, ...waits() });
   const checks = draftResult.value ?? [];
   const parts = [{ what: 'the page draft', result: draftResult, next: rawRead(pageUrl), wrong: checks.filter((c) => !isApplied(c)).map((c) => [c.nodeId ?? c.sectionId ?? c.popupId ?? 'page', ...(c.notApplied ?? [])].join(' ')) },
-    ...(seo ? [{ what: 'the SEO values', result: seoResult, next: rawRead(recordPath), wrong: seoCheck.notApplied ?? [] }] : [])];
+    ...(seo ? [{ what: 'the SEO values', result: seoCheck.result, next: seo.next, wrong: seoCheck.wrong }] : [])];
   const open = parts.filter((p) => p.result.answer !== 'saved');
   const worst = open.find((p) => p.result.answer === 'unclear') ?? open[0] ?? null;
   const out = { ...preview, ...(worst ? readBackData(worst.result, worst.next) : { answer: 'saved' }), ...(landed ?? {}), autosave,
-    readBack: { checks, ...(seoCheck ? { seo: seoCheck } : {}), attempts: draftResult.reads }, stored: !worst };
+    readBack: { checks, ...(seoCheck ? { seo: seoCheck.view } : {}), attempts: draftResult.reads }, stored: !worst };
   if (worst) {
     const done = parts.find((p) => p.result.answer === 'saved');
     const wrong = open.flatMap((p) => p.wrong);
@@ -13798,7 +13768,7 @@ export const TOOLS = [
     name: 'build_funnel_page',
     description: `${describe('build_funnel_page', 'Compose, validate and write a funnel page from elements; optionally publish it. A full build keeps the page\'s existing header/footer code, custom CSS, fonts and background, refuses if stored popups are not sent, and edit mode changes them')}. `
       + 'Preview by default; confirm:true autosaves the DRAFT; publish:true publishes. COMPOSE (sections, '
-      + 'popups?, typography?): writes nodes AND the compiled stylesheet. '
+      + 'popups?, typography?, seo?): writes nodes AND the compiled stylesheet. '
       + 'Node styles compile as the builder does; kinds only the builder can style are listed under builderStyling. Refuses what autosave accepts with 201 and then breaks: a '
       + 'meta outside the 72 kinds, a missing declared extra prop (500s the page), an element-spec key the kind does '
       + 'not take (text → html), an empty popup, an openPopup naming no popup, a video with no '
@@ -13811,7 +13781,7 @@ export const TOOLS = [
       + 'flagged under submitAction: the visitor sees no success state. Fonts: typography {headlineFont, contentFont} + an '
       + 'element\'s font \'headline\'|\'content\'; families are written as var(--name) so a builder save keeps loading '
       + 'them. Not offered: schema markup, button theme presets, brand-palette colours, column '
-      + 'layout, saved and global sections, font upload. Keys per kind, animations, popups, fonts, traps: '
+      + 'layout, saved sections, font upload. Keys per kind, animations, popups, fonts, traps: '
       + 'ghl-funnels-pages → references/build-funnel-page.md.',
     inputSchema: schema({
       locationId: z.string(),
@@ -13897,6 +13867,7 @@ export const TOOLS = [
       const content = args.contentPath === undefined ? {} : withContentFile(args, deps);
       if (content.failure) return content.failure;
       if (content.args) args = content.args;
+      const isEdit = Boolean(args.edits || (args.seo && !args.sections));
       const unused = args.edits || args.seo ? editArgsRefusal(args) : null;
       if (unused) return fail(CODES.VALIDATION_FAILED, unused.detail, unused.remediation);
       resetIds();
@@ -14023,7 +13994,13 @@ export const TOOLS = [
         return { leaf, css: nodeLayerCss(leaf) + kindLayerCss(leaf, paletteRef.colors) + css };
       };
       // One composer for both modes: a section spec → a section node tree with its compiled stylesheet.
+      // Global sections come from another page of the funnel: read before anything is composed.
+      let globals;
+      try { globals = await globalSectionsFor([...(args.sections ?? []), ...(args.edits ?? []).filter((e) => e.op === 'append-section').map((e) => e.section)], { gw: deps.makeGw({ loc: args.locationId, state: deps.state }), args }); }
+      catch (e) { if (!e.remediation) throw e; return fail(CODES.VALIDATION_FAILED, e.message, e.remediation); }
+      const taken = (args.sections ?? []).filter(isReference).map((spec) => spec.globalSection.id);
       const composeSection = (spec, si, saltBase = 'S') => {
+        if (isReference(spec)) return globals.take(spec);
         const unknown = Object.keys(spec ?? {}).filter((k) => !SECTION_SPEC_KEYS.includes(k));
         if (unknown.length) throw Object.assign(new Error(`section: unknown key(s) ${unknown.map((k) => `\`${k}\``).join(', ')} — a section takes ${SECTION_SPEC_KEYS.join(', ')}`), { remediation: 'Nothing was written. Element keys go on the elements inside columns[].elements.' });
         let secCls;
@@ -14066,7 +14043,7 @@ export const TOOLS = [
         if (secCls) built.general.sectionStyles += entranceCss(built.id, built.metaData.class);
         return built;
       };
-      if (args.edits || args.seo) {
+      if (isEdit) {
         // bl-946 (security review, edit-mode bypass): a publish through edits or seo takes the same token as a compose publish, before
         // any write. The digest covers the requested edits and seo (not the stored page, which the edit reads itself).
         // The preview of a whole page is made where the page is read: this one would hold all of it.
@@ -14076,10 +14053,10 @@ export const TOOLS = [
             preview: { mode: 'edit', pageId: args.pageId, publish: true, edits: content.isFromFile && args.edits ? `${args.edits.length} from the file` : args.edits ?? null, seo: args.seo ?? null }, what: 'Funnel page publish' });
           if (editGate) return editGate;
         }
-        return editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef });
+        return editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef, globals });
       }
       if (!args.sections) return fail(CODES.VALIDATION_FAILED, 'pass `sections` (compose a whole page) or `edits` + `stepName` (change an existing page in place)', 'See the tool description for both shapes.');
-      let pageData;
+      let pageData; let own;
       try {
         // Popups first, so buttons in the sections can name them.
         const popups = (args.popups ?? []).map((spec, pi) => {
@@ -14103,12 +14080,14 @@ export const TOOLS = [
         pageData.popupsList = popups.map((p) => p.entry);
         applyTypography(pageData, typo, fonts.reg);
         if (args.typography?.textColor !== undefined || args.typography?.linkColor !== undefined) setPageColors(pageData, args.typography);
+        globals.lend(pageData);
         applyPalette(pageData);
-        const refs = popupRefProblems(pageData);
+        own = withoutGlobals(pageData);
+        const refs = popupRefProblems(own);
         if (refs.length) throw Object.assign(new Error(refs.join('; ')), { remediation: 'A button whose action is openPopup must name a popup on this page — use `openPopup: "<popup name>"` on the element.' });
         const refused = refusedKindProblems(pageData);
         if (refused.length) throw Object.assign(new Error(refused.map((r) => r.message).join('; ')), { remediation: refused[0].remediation });
-        const vids = videoSourceProblems(pageData);
+        const vids = videoSourceProblems(own);
         if (vids.length) throw Object.assign(new Error(vids.join('; ')), { remediation: 'Give each video a source: extra.videoProperties = {value: {url: "<YouTube | Vimeo | Wistia | .mp4 URL>"}} (the type is read off the URL), or {value: {type: "selfHosted", selfHostedVideo: {id, name, url}}} for a Media Storage file.' });
       } catch (e) {
         // A thrown composer error may carry its own remediation; the default below is only right for
@@ -14138,7 +14117,7 @@ export const TOOLS = [
         if (!sp.res.ok) return fail(CODES.VALIDATION_FAILED, `the step products of step ${args.stepId} could not be read, so the order form cannot be proven to have a product; nothing was written`, 'Retry. Nothing was written.');
         if (sp.rows.length === 0) return fail(CODES.VALIDATION_FAILED, `step ${args.stepId} has no step product, so an order form on it would have nothing to sell; nothing was written`, 'Add a product to the step first: edit_funnel op add-step-product (a TEST zero-amount price for tests), then build again.');
       }
-      const problems = auditPageData(pageData, { stepType, ...stepCtx });
+      const problems = auditPageData(own, { stepType, ...stepCtx });
       if (problems.length) {
         return withFailureData(
           fail(CODES.VALIDATION_FAILED, `The composed page would save with 201 and then fail: ${problems.length} problem(s).`,
@@ -14155,15 +14134,17 @@ export const TOOLS = [
         compiledCssBytes: cssBytes,
         kinds: [...new Set(pageData.sections.flatMap((s) => s.elements.filter((e) => e.type === 'element').map((e) => e.meta)))],
         audit: 'clean',
-        ...(builderStylingWarning(pageData) ? { builderStyling: builderStylingWarning(pageData) } : {}),
-        ...(kindCssUnverifiedWarning(pageData) ? { kindCssUnverified: kindCssUnverifiedWarning(pageData) } : {}),
-        ...(pdpStylingWarning(pageData) ? { pdpStyling: pdpStylingWarning(pageData) } : {}),
+        ...(builderStylingWarning(own) ? { builderStyling: builderStylingWarning(own) } : {}),
+        ...(kindCssUnverifiedWarning(own) ? { kindCssUnverified: kindCssUnverifiedWarning(own) } : {}),
+        ...(pdpStylingWarning(own) ? { pdpStyling: pdpStylingWarning(own) } : {}),
         ...(billingCheckouts(pageData).length ? { billingAddress: { checkouts: billingCheckouts(pageData), note: BILLING_ON_SAVE_NOTE } } : {}),
         ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}),
         note: args.publish === true
           ? 'This writes a draft AND PUBLISHES it: the public sees it at its mapped path, if that address is open (a new page is hidden until edit_funnel op publish-page). It does not map a path that does not already exist.'
           : 'This writes a DRAFT. It does not publish, and it does not map a public path.',
         willPublish: args.publish === true,
+        ...(args.seo ? { seo: args.seo } : {}),
+        ...(taken.length ? { globalSections: taken } : {}),
       };
       if (args.confirm !== true) {
         // fn-7b: the preview reads the stored page (a GET, nothing written) and shows what the write would keep, the popup
@@ -14185,13 +14166,13 @@ export const TOOLS = [
           fail(CODES.CONFIRM_REQUIRED, 'Funnel page compose preview is ready; no write was sent.',
             'Repeat with confirm:true to autosave the draft.'),
           // The compose preview names what a builder save would undo in this page (w7-2, bl-517), before any write.
-          decoratePageResult({ preview }, pageData, { customCss: args.pageStyles }),
+          decoratePageResult({ preview }, own, { customCss: args.pageStyles }),
         );
       }
 
       // bl-946 (DECISIONS 2026-11-09): a publish makes the page public. The token attests to this composed page (a digest of it).
       if (args.publish === true) {
-        const pageGate = outwardTokenRefusal(args, { kind: 'funnel_page_publish', targetId: args.pageId, digest: digestOf(pageData),
+        const pageGate = outwardTokenRefusal(args, { kind: 'funnel_page_publish', targetId: args.pageId, digest: digestOf(args.seo ? { pageData, seo: args.seo } : pageData),
           preview, what: 'Funnel page publish' });
         if (pageGate) return pageGate;
       }
@@ -14229,21 +14210,31 @@ export const TOOLS = [
           { droppedContent: keep.refused },
         );
       }
+      if (args.seo && !recMeta?.ok) return fail(CODES.ENGINE_ABORT, 'the page record, which holds the SEO values, could not be read, so nothing was written', 'Try again.');
+      const seo = args.seo ? seoWriteOf({ gw, args, record: recMeta.json }) : null;
+      if (seo?.failure) return seo.failure;
       const waits = readBackWaits(deps);
       const pageDataPath = `/funnels/builder/page/data?pageId=${encodeURIComponent(args.pageId)}`;
       const nextPageRead = { tool: 'raw_request', args: { locationId: args.locationId, method: 'GET', path: pageDataPath } };
       const earlier = args.publish === true ? await versionsBefore({ gw, args }) : null;
+      // The page record first, then the draft with the same values: the order of the builder, as in edit mode.
+      const seoSent = seo ? await seo.send({ call: safeGatewayCall, waits }) : {};
+      if (seoSent.failure) return seoSent.failure;
+      const seoNote = seo ? 'The SEO values are on the page record already.' : '';
       const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
-        { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...(recMeta?.ok ? { meta: seoMeta(recMeta.json?.meta ?? {}, {}) } : {}) }));
+        { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), ...(recMeta?.ok ? { meta: seo?.meta ?? seoMeta(recMeta.json?.meta ?? {}, {}) } : {}) }));
       const storedPage = { read: () => gw.call('GET', pageDataPath), pageData, before: (storedRes.ok && storedRes.json) || {} };
       // What HighLevel answered to a write that a read then showed as saved.
-      let landed = null;
+      let landed = seoSent.landed ?? null;
       if (saveCall.threw || !saveCall.value.ok) {
         const options = pageReadBack({ ...storedPage });
         const judged = await afterUncertainWrite({ write: saveCall, readBack: { ...options, ...waits() } });
-        if (judged.answer === null) return saveCall.threw ? saveCall.failure : fromHttp(saveCall.value.status, saveCall.value.json);
+        if (judged.answer === null) {
+          const refused = saveCall.threw ? saveCall.failure : fromHttp(saveCall.value.status, saveCall.value.json);
+          return seo ? withFailureData(refused, { note: seoNote }) : refused;
+        }
         if (judged.answer !== 'saved') {
-          return withFailureData(readBackFailure(judged, { what: 'the page draft', next: nextPageRead, seen: () => `${options.seen()}${args.publish === true ? ' Nothing was published.' : ''}`.trim() }),
+          return withFailureData(readBackFailure(judged, { what: 'the page draft', next: nextPageRead, seen: () => `${options.seen()}${args.publish === true ? ' Nothing was published.' : ''} ${seoNote}`.trim() }),
             { pageId: args.pageId, ...readBackData(judged, nextPageRead) });
         }
         landed = { writeAnswer: judged.writeAnswer, writeNote: judged.writeNote };
@@ -14258,6 +14249,7 @@ export const TOOLS = [
       const readPage = pageReadBack({ ...storedPage, accepted: true });
       const settledRead = await readBack({ ...waits(), ...readPage });
       const stored = settledRead.answer === 'saved';
+      const seoCheck = seo && stored ? await seo.check(waits) : null;
       const storedIds = (settledRead.value?.sections ?? []).map((s) => s.id);
       const missing = missingSections(pageData, settledRead.value);
       const notStored = () => (missing.length ? `${missing.length} of ${wantIds.length} section(s) do not read back.` : 'The page still reads as it was before.');
@@ -14283,7 +14275,7 @@ export const TOOLS = [
       // `rows[rows.length - 1]` is very often the version that is ALREADY live — publish that and
       // three publishes in a row change nothing, which reads exactly like "the write did not land".
       // So the version to publish is not taken by its place: it is the one that THIS save made (builtVersion).
-      const built = args.publish === true && stored ? await builtVersion({ gw, args, saved: saveCall.value?.json, earlier, waits }) : null;
+      const built = args.publish === true && stored && (!seoCheck || (seoCheck.result.answer === 'saved' && !seoCheck.failure)) ? await builtVersion({ gw, args, saved: saveCall.value?.json, earlier, waits }) : null;
       let versions = built?.rows ?? [];
       if (!built) {
         const vres = await gw.call('GET', `/funnels/builder/get-versions?pageId=${encodeURIComponent(args.pageId)}`);
@@ -14295,6 +14287,15 @@ export const TOOLS = [
         address = await pageAddress({ gw, args, waits: readBackWaits(deps) });
         return { publishState: publishStateOf(rows, { ...more, address }), ...(address.hidden === false ? {} : { publicState: { note: address.note, hidden: address.hidden } }) };
       };
+
+      if (seoCheck && (seoCheck.failure || seoCheck.result.answer !== 'saved')) {
+        const wrong = seoCheck.wrong.length ? `Not as sent: ${seoCheck.wrong.join(', ')}. ` : '';
+        return withFailureData(
+          seoCheck.failure ?? readBackFailure(seoCheck.result, { what: 'the SEO values', next: seo.next, again: 'Send only `seo` with stepName again.',
+            seen: `${wrong}But the page draft is saved.${args.publish === true ? ' It was NOT published.' : ''}` }),
+          { pageId: args.pageId, ...preview, readBack: { sections: storedIds.length, missingSections: missing, seo: seoCheck.view }, ...(await stateNow(versions)), ...readBackData(seoCheck.result, seo.next) },
+        );
+      }
 
       let published = null;
       let state = null;
@@ -14358,7 +14359,7 @@ export const TOOLS = [
         autosave: saveCall.value?.status ?? 'no answer',
         ...(landed ? { answer: 'saved', ...landed } : {}),
         ...preview,
-        readBack: { sections: storedIds.length, missingSections: missing, attempts: settledRead.reads },
+        readBack: { sections: storedIds.length, missingSections: missing, ...(seoCheck ? { seo: seoCheck.view } : {}), attempts: settledRead.reads },
         stored,
         // fn-7: what this full build kept from the stored page (only fields with content), and the popups it replaced.
         kept: keep.kept,
@@ -14369,7 +14370,7 @@ export const TOOLS = [
         ...(publishState.pinned && args.publish !== true
           ? { warning: `This page is pinned to a published version with ${publishState.draftsSincePublish} draft(s) stacked behind it. This write is NOT visible at the public URL until the page is published again.` }
           : {}),
-      }, pageData, { customCss: args.pageStyles });
+      }, own, { customCss: args.pageStyles });
       if (!stored) {
         return withFailureData(readBackFailure(settledRead, { what: 'the page draft', next: nextPageRead, seen: `HighLevel accepted the save, but: ${notStored()}` }),
           { ...result, ...readBackData(settledRead, nextPageRead) });

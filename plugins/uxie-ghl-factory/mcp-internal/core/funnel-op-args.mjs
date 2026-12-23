@@ -121,13 +121,14 @@ export function opArgsRefusal(args) {
 }
 
 // Arguments that build a whole page. Next to `edits` or `seo` they were dropped without a word.
-const WHOLE_PAGE = { sections: 'send edits (op `append-section`) or, for a whole page, a call without edits and seo', popups: 'use the edit op `append-popup`',
+const WHOLE_PAGE = { sections: 'send edits (op `append-section`) or, for a whole page, a call without edits', popups: 'use the edit op `append-popup`',
   typography: 'use the edit op `page` with typography', fonts: 'name the family in styles.fontFamily or in the edit op `page` with typography',
   colors: 'an edit keeps the colours of the page', pageStyles: 'use the edit op `page` with appendCss' };
 
 /** The refusal for an edit call of build_funnel_page, or null: {detail, remediation}. */
 export function editArgsRefusal(args) {
   const mode = args.edits ? 'edits' : 'seo';
+  if (!args.edits && args.sections) return null;      // a whole page with its SEO values
   const whole = Object.keys(WHOLE_PAGE).filter((k) => args[k] !== undefined);
   if (whole.length) return { detail: `${whole.join(', ')} ${whole.length > 1 ? 'are' : 'is'} not used with \`${mode}\`.`, remediation: `${whole.map((k) => `${k}: ${WHOLE_PAGE[k]}.`).join(' ')} ${NOTHING_SENT}` };
   const append = (args.edits ?? []).map(appendKeyRefusal).find(Boolean);

@@ -438,6 +438,7 @@ export function applyPageEdits(pageData, ops, { compileStyles = () => '', compil
       if (refusedIn.length) { report.push({ i, op: 'append-section', error: `${refusedIn.map((r) => r.message).join('; ')}; ${refusedIn[0].remediation}` }); continue; }
       // At the end, or at a position among the sections (index | after | before — a section id).
       const secs = next.sections ?? [];
+      if (secs.some((x) => x.id === o.section.id)) { report.push({ i, op: 'append-section', error: `the section ${o.section.id} stands on this page already` }); continue; }
       let at;
       try { at = positionIn(secs.map((x) => x.id), o, 'append-section'); } catch (e) { report.push({ i, op: 'append-section', error: e.message }); continue; }
       next.sections = [...secs.slice(0, at), o.section, ...secs.slice(at)].map((x, k) => ({ ...x, sequence: k }));

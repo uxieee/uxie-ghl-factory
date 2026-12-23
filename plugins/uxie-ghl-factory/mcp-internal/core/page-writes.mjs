@@ -2,7 +2,7 @@
 import { CODES, fail, fromHttp, ok } from './errors.mjs';
 import { afterUncertainWrite, holds, leftBehind, readBack, readBackData, readBackFailure, readCall, readFailed, sameValue } from './read-back.mjs';
 
-const withFailureData = (failure, data) => ({ ...failure, data: ok(data).data });
+export const withFailureData = (failure, data) => ({ ...failure, data: ok(data).data });
 const isDraftSaved = 'The draft IS saved; only the publish is missing.';
 
 const versionsPath = (args) => `/funnels/builder/get-versions?pageId=${encodeURIComponent(args.pageId)}`;
