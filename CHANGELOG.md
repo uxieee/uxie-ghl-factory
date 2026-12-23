@@ -38,8 +38,10 @@ commit bodies carry the detail.
   Now its record is read first, once for each funnel, also when `raw_request` asks for these answers, for the numbers or for the orders of a funnel. When the record names no
   account, or cannot be read, nothing is shown. An own funnel that was copied from another account still opens in these views.
   The id counts wherever the route holds it, in the path or in the query, and a page the same.
-- **A POST that only reads is judged by what its body asks for.** Through `raw_request` such a call could show the numbers of a bot of another client. Now each object that its body
-  names, also deep in a filter, has to be known as one of this account, as before a write; the refusal says how.
+- **A POST that only reads shows nothing of another client.** Through `raw_request` such a call could show the numbers of a bot of another client. A search whose rows name their
+  account, such as the one for deals, is judged by its answer, as every other read. For numbers and logs, whose answer names nobody, the record of the bot, contact or workflow in
+  the body is read first, once. Only a foreign one, or one that nobody can read, is refused, and the refusal names the list to look at. A page cursor, a user or an id of another
+  system is never asked for.
 - Three sentences said that HighLevel has no official command where it has one now: the summary and the slippage of the forecast, sending a document or
   contract, and posts to a community group. The same for clone, reorder, permissions and restore of a pipeline.
 

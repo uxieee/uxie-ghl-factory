@@ -112,14 +112,38 @@ export const accountsOfRecord = (json) => { const layers = layersOf(json), i = l
 const MANY_ACCOUNTS = /^\/(?:snapshots(?:-appengine)?|notifications\/users)(?:\/|\?|$)/i;
 /** An answer about a page or a funnel often names no account. Its record does, and is read once before. Which word of a request holds the id: {word} is its name in
  *  the route of the catalogue, or the route says {id} behind a word like `behind`; in the query it is one of `query`, on the routes `on`. A route that the catalogue
- *  does not know: each id behind such a word.
+ *  does not know: each id behind such a word. within: where such a word is ours; the page of /ad-publishing is one of Facebook.
  *  itself: the read of the record. rows: lists whose rows say whose they are. alone: only what the record says itself counts (a step can keep the id of the account
  *  that the funnel was copied from), and it has to say it. */
 const OWNER_FIRST = [
-  { alone: true, word: /^(?:funnel|webinar)Id$/i, behind: /funnel|webinar/i, on: /^\/(?:funnels|stats)(?:\/|$)/i, query: ['funnelId', 'funnel', 'webinarId'], itself: /^\/funnels\/funnel\/fetch\//i, rows: /^\/funnels\/(?:lookup|page)\/list$/i,
+  { alone: true, within: /^\/(?:funnels|stats)\//i, word: /^funnelId$/i, behind: /^(?!.*page).*(?:funnel|webinar)/i, on: /^\/(?:funnels|stats)(?:\/|$)/i, query: ['funnelId', 'funnel', 'webinarId'], itself: /^\/funnels\/funnel\/fetch\//i, rows: /^\/funnels\/(?:lookup|page)\/list$/i,
     record: (id, account) => `/funnels/funnel/fetch/${encodeURIComponent(id)}${account ? `?locationId=${encodeURIComponent(account)}` : ''}` },
-  { word: /^pageId$/i, behind: /^(?:pages?|page-data|page-domain)$/i, on: /^\/funnels\/builder\/(?:page\/data|get-versions)$/i, query: ['pageId'], itself: /^\/funnels\/page\/[^/]+$/i, record: (id) => `/funnels/page/${encodeURIComponent(id)}` },
+  { within: /^\/(?:funnels|funnel-ai[\w-]*|preview)\//i, word: /^pageId$/i, behind: /^(?:pages?|page-data|page-domain|funnel-page|preview)$/i, on: /^\/funnels\/builder\/(?:page\/data|get-versions)$/i, query: ['pageId'], itself: /^\/funnels\/page\/[^/]+$/i, record: (id) => `/funnels/page/${encodeURIComponent(id)}` },
 ];
+/** A POST that reads is judged by its answer: lookAt stops a foreign row. In these answers every row names its account (recorded), so nothing in the body is asked for. */
+const SAYS_ITSELF = /^\/(?:opportunities\/search|objects\/[^/]+\/records\/search)$/i;
+/** Every other such answer can be silent: numbers, logs. Then these words of the body are objects of ours whose record names the owner. Only these: a cursor (searchAfter), an id
+ *  of another system (appIds, analyticsContext) and a user, who belongs to no account, are never asked for. The id of a bot shows by its form which kind of bot it is. */
+const SWEEP = 'list_account_entities shows the bots, workflows and more of this account in one call';
+const recordOfBot = (id, account) => (id.includes('-') ? { rail: 'ai', path: `/agent-studio/super-agent/agents/${id}?locationId=${account}`, list: 'get_ai_configuration_bundle shows the Managed Agents of this account (list_account_entities does not)' }
+  : { rail: 'ai', path: id.length === 24 ? `/voice-ai/agents/${id}?locationId=${account}` : `/ai-employees/employees/${id}`, list: SWEEP });
+const ASKED = [[/^(?:agent|employee|bot)Ids?$/i, recordOfBot], [/^workflowIds?$/i, (id, account) => ({ rail: 'jwt', path: `/workflow/${account}/${id}`, list: SWEEP })],
+  [/^contactIds?$/i, (id) => ({ rail: 'jwt', path: `/contacts/${id}`, list: 'raw_request POST /contacts/search {locationId, page, pageLimit, query} shows the contacts of this account (list_account_entities does not)' })]];
+/** A filter says in its field what its value is: {field: "pipeline_id", value: "…"} reads as {pipelineId: "…"}. */
+const inWords = (v) => {
+  if (Array.isArray(v)) return v.map(inWords); if (!isMap(v)) return v;
+  const word = ['field', 'key'].map((k) => v[k]).find((x) => typeof x === 'string'), out = {};
+  for (const [key, x] of Object.entries(v)) out[word && /^values?$/.test(key) ? word.replace(/[_\s-]+(\w)/g, (_, c) => c.toUpperCase()) : key] = inWords(x);
+  return out;
+};
+/** {at, id, record} for each object of ASKED that a body names. */
+function* askedIn(value, account, at = []) {
+  for (const o of [value].flat(Infinity).filter(isMap)) for (const [key, v] of Object.entries(o)) {
+    const record = ASKED.find(([word]) => word.test(key))?.[1];
+    if (record) for (const id of [v].flat(Infinity).flatMap(exactIds)) yield { at: [...at, key], id, record: record(id, account) };
+    yield* askedIn(v, account, [...at, key]);
+  }
+}
 /** Here the rows ARE the accounts of the login. */
 const LIST_OF_ACCOUNTS = /^\/locations\/search(?:\/|$)/i;
 
@@ -289,7 +313,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
   const readsTheirs = ({ method, path, body }) => {
     if (MANY_ACCOUNTS.test(String(path))) return null;
     const { wire, parts, at } = objectsOf(method, path), i = at.find((x) => !NO_OBJECT.test(parts[x - 1]) && isTheirs(parts[x])); if (i !== undefined && !(method === 'GET' && i === parts.length - 1)) return isOf(parts[i], `the path of this ${method} request`, wire.slice(0, i + 1).join('/'));
-    const named = [...objectsNamed(fieldsOf(path), true), ...(method === 'GET' ? [] : objectsNamed(asJson(body), true))].find(({ id }) => isTheirs(id)); return named ? isOf(named.id, `"${nameOf(named.at) || 'a value'}" in the ${method === 'GET' ? 'query' : 'query or the body'} of this ${method} request`) : null;
+    const named = [...objectsNamed(fieldsOf(path), true), ...(method === 'GET' ? [] : objectsNamed(inWords(asJson(body)), true))].find(({ id }) => isTheirs(id)); return named ? isOf(named.id, `"${nameOf(named.at) || 'a value'}" in the ${method === 'GET' ? 'query' : 'query or the body'} of this ${method} request`) : null;
   };
 
   /** The GET of an object that an earlier answer showed as one of another account. Its answer decides: when the object names our account now, the old mark
@@ -320,19 +344,17 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
    * the path is enough only when the exact path answered with the object and named nobody, and only for that object. The objects that the query and the top of the body name
    * are not read: they are known from an answer, or stand at the same place of the stored object already. For the rest the caller has to say it:
    * then this gives the refusal that asks for it. The word counts for the one call and is never remembered.
-   * A POST that only reads shows what its body asks for, and its answer often names no account: each object in it, also deep in a filter, is judged the same way.
-   * Its path is judged as the path of every read (readsTheirs, ownerFirst).
    */
-  const readFirst = async (target, { method, path, body }, options, isWrite = true) => {
+  const readFirst = async (target, { method, path, body }, options) => {
     if (tool.name !== 'raw_request') return null;
-    const seen = seenBy(state), { wire, parts, at } = objectsOf(method, path), object = isWrite ? targetOf({ method, path }) : null, query = queryOf(path), fields = fieldsOf(path), content = asJson(body);
+    const seen = seenBy(state), { wire, parts, at } = objectsOf(method, path), object = targetOf({ method, path }), query = queryOf(path), fields = fieldsOf(path), content = asJson(body);
     const known = (id) => seen.has(id) || allowed.has(id) || at.some((i) => parts[i] === id);
     const inPath = at.find((i) => isTheirs(parts[i])); if (inPath !== undefined) return isOf(parts[inPath], `the path of this ${method} request`, wire.slice(0, inPath + 1).join('/'));
-    const open = new Set((isWrite ? at : []).filter((i) => !seen.has(parts[i]) && !(i > at[0] && /^\d{1,3}$/.test(parts[i])))), said = new Map(), last = at.at(-1);      // a small number behind an object is a place in it
+    const open = new Set(at.filter((i) => !seen.has(parts[i]) && !(i > at[0] && /^\d{1,3}$/.test(parts[i])))), said = new Map(), last = at.at(-1);      // a small number behind an object is a place in it
     const named = (deep) => [...objectsNamed(fields, true), ...objectsNamed(content, deep)];
     const stored = ({ at: place, id }) => object && readsOf(object).some((o) => (place.length ? [place, ...(place.length > 2 ? [place.slice(1)] : [])].some((p) => wordsIn(standsAt(o, p)).includes(id)) : Object.hasOwn(o, id)));
     const isPart = ({ at: place, id }) => { const part = partsBy(state).get(id); return part?.kind && mine().has(part.account) && plain(place.at(-1)).includes(part.kind); };
-    const unknown = () => named(!isWrite).filter((x) => !known(x.id) && !isPart(x) && !stored(x)), alien = () => named(true).find((x) => isTheirs(x.id) && !stored(x));
+    const unknown = () => named(false).filter((x) => !known(x.id) && !isPart(x) && !stored(x)), alien = () => named(true).find((x) => isTheirs(x.id) && !stored(x));
     const exact = wire.join('/'), gets = [...new Set([exact, ...at.map((i) => wire.slice(0, i + 1).join('/')).reverse()])].filter((p) => (object || at.length) && rowOf('GET', p));
     let shown = false;      // the object that the write changes, with its owner
     for (const get of gets) {
@@ -351,7 +373,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     const lists = i > at[0] && at.every((x) => x === i || !open.has(x)) && rowOf('GET', wire.slice(0, i).join('/')) ? `Ask GET ${wire.slice(0, i).join('/')} first: it stands below an object that is known as ours now, so the server remembers its rows, and the same call goes through. ` : '';
     const list = [...new Set(names.map((x) => (nameOf(x.at) ? `"${nameOf(x.at)}"` : 'a value')))].slice(0, 5).join(', ');
     return fail(CODES.LOCATION_FORBIDDEN, `nobody can say whose object ${[open.size && `${word ? `"${word}" in ` : ''}the path of this ${method} request names`, list && `${list} in this ${method} request names`].filter(Boolean).join(', and whose object ')}: HighLevel takes the id of every account of this login`,
-      `Nothing was sent. ${!open.size ? '' : !read ? 'No read of the catalogue shows it. ' : `GET ${read.get} ${{ failed: 'was asked and gave no answer', foreign: 'was asked and names another account too', silent: 'was asked and names no account' }[read.how]}. `}${lists}${lists && !list ? '' : `Find ${[open.size && !lists && 'the object', list].filter(Boolean).join(' and ')} in a list of this account: when the request for the list names this account (locationId in the query, or in the path of a known route) or an object that is known as ours, the server remembers the rows, and the same call goes through. `}If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.${alsoToHold({ method, path, body: content })}`);
+      `Nothing was sent. ${!open.size ? '' : !read ? 'No read of the catalogue shows it. ' : `GET ${read.get} ${{ failed: 'was asked and gave no answer', foreign: 'was asked and names another account too', silent: 'was asked and names no account' }[read.how]}. `}${lists}${lists && !list ? '' : `Find ${[open.size && !lists && 'the object', list].filter(Boolean).join(' and ')} in a list of this account: list_account_entities reads pipelines, calendars, bots, workflows, forms and more in one call. Any other list counts too when its request names this account (locationId in the query, or in the path of a known route) or an object that is known as ours: the server remembers the rows, and the same call goes through. `}If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.${alsoToHold({ method, path, body: content })}`);
   };
 
   /** The account that a list was asked for, at a place where HighLevel reads it: locationId, altId with altType=location, the {locationId} of a known
@@ -368,11 +390,26 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
   };
 
   /** The pages or funnels of an entry of OWNER_FIRST that a request names. */
-  const namedBy = ({ word, behind, on, query, itself, rows }, method, path) => {
+  const namedBy = ({ within, word, behind, on, query, itself, rows }, method, path) => {
     const parts = partsOf(path).map(decoded).join('/').replace(/\/{2,}/g, '/').split('/'), route = parts.join('/'); if (itself.test(route)) return [];
     const known = String((method === 'GET' && rowOf(method, route)) || '').split('?')[0].replace(/\/+$/, '').split('/'), row = known.length === parts.length ? known : null;
     const holds = (part, i) => (row ? word.test(row[i].replace(/[{}]/g, '')) || (/^\{id\d*\}$/i.test(row[i]) && behind.test(row[i - 1])) : isObjectId(part) && behind.test(parts[i - 1] ?? ''));
-    return [...(method === 'GET' ? parts.filter(holds).flatMap(wordsIn) : []), ...(on.test(route) && !rows?.test(route) ? fieldsOf(path).flatMap((field) => query.flatMap((key) => wordsIn(field[key]))) : [])];
+    return [...(method === 'GET' && within.test(route) ? parts.filter(holds).flatMap(wordsIn) : []), ...(on.test(route) && !rows?.test(route) ? fieldsOf(path).flatMap((field) => query.flatMap((key) => wordsIn(field[key]))) : [])];
+  };
+  /** A POST of raw_request that reads, and whose answer can be silent: whose are the objects that its body names? One read of each that no answer has shown yet. */
+  const bodyFirst = async ({ path, body }) => {
+    if (tool.name !== 'raw_request' || SAYS_ITSELF.test(partsOf(path).map(decoded).join('/').replace(/\/{2,}/g, '/'))) return null;
+    for (const { at, id, record } of askedIn(inWords(asJson(body)), named[0])) {
+      if (mine().has(seenBy(state).get(id))) continue;
+      let answer = null; try { answer = await deps.makeGw({ loc: named[0], rail: record.rail, state }).call('GET', record.path); } catch (error) { if (error?.code) throw error; }
+      const object = answer?.ok ? recordsIn(answer.json).find((o) => [o.id, o._id].some((x) => String(x) === id)) : null, owners = object ? [...new Set(accountsOf(object))] : [], word = `"${nameOf(at)}" in the body of this POST request`;
+      if (owners.length === 1) keep(seenBy(state), id, owners[0]);
+      if (owners.some((x) => !mine().has(x))) return refusal(`${word} names an object of another account${owners.every((x) => allowed.has(x)) ? ' than the one that the call names' : ''}`);
+      if (owners.length || args.ownerUnknown === 'checked') continue;
+      return fail(CODES.LOCATION_FORBIDDEN, `nobody can say whose object ${word} names: GET ${record.path.split('?')[0].replace(id, '{id}').replace(named[0], '{locationId}')} ${!answer ? 'gave no answer' : answer.ok ? 'names no account' : `answers HTTP ${answer.status}`}, and the answer to this request would not say it either`,
+        `Nothing was sent. ${!answer || answer.status === 429 || answer.status >= 500 ? 'Send the same call again in a minute. ' : ''}${record.list}: take the id from there, and the same call goes through. Only for an object that is deleted, and that you know as one of this account: ownerUnknown:"checked", for this one call.`);
+    }
+    return null;
   };
   /** Whose page or funnel is it? Asked once for each, before its content is read. Gives the answer of HighLevel when it is an error, so that the tool can say it.
    *  The record lives on the first host, whatever host the request goes to. */
@@ -398,7 +435,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     // The body holds the id of another account: perhaps the stored object holds it already, and the save sends it along. The table of saves knows the read.
     const from = isWrite && tool.name === 'raw_request' && !addressFault(request) && holdsPlace(request.body, theirs()) ? readBefore(request) : null;
     if (from && !answers.some((x) => x.path === from)) await send(() => target.call('GET', from, undefined, options), target, 'GET', from, undefined, options).catch((error) => { if (violation) throw error; });
-    const unknown = verb !== 'GET' && !addressFault(request) ? await readFirst(target, request, options, isWrite) : null, fault = faultOf(request) ?? unknown ?? (isWrite ? null : readsTheirs(request)); if (fault) stop(fault);
+    const unknown = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown ?? (isWrite ? null : readsTheirs(request) ?? (verb === 'GET' ? null : await bodyFirst(request))); if (fault) stop(fault);
     if (listOf(state).status !== 'on') requests.push(request);
     const answer = (await ownerFirst(request)) ?? await run();
     if (!answer?.ok) return answer;
