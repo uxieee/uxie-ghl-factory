@@ -63,20 +63,20 @@ export function planHide(rows, { uid } = {}) {
  * After a write to a workflow: is it as public as before?
  * A draft that came back published goes back to draft, once. A published one that came back as a draft is only told: to publish it again
  * would start its messages, and a person may have stopped it.
- * `saved`: false when no read proves the edit itself. Returns {publicState, failure, state}: `publicState` for the data of the answer (null when nothing changed), `failure` when the
+ * `saved`: false when the edit failed, or when no read proves it: then nothing is said about it. Returns {publicState, failure, state}: `publicState` for the data of the answer (null when nothing changed), `failure` when the
  * workflow is not as it was, and `state` when the set-back worked (its version is newer than the one that the tool has read).
  */
 export async function keepWorkflowState({ gw, account, id, before, after, asked, uid, saved = true, send, readBack, waits }) {
   const known = typeof before?.status === 'string' && typeof after?.status === 'string';
   const { opened, closed } = known ? comparePublic(before, after, { asked }) : { opened: [], closed: [] };
   const changed = opened[0] ?? closed[0];
-  const edit = saved ? 'The edit is saved, but' : 'It is not proven that the edit is saved, and';
-  const again = saved ? 'Do not send the edit again.' : 'Read the workflow before you send the edit again.';
+  const edit = (rest) => (saved ? `The edit is saved, but ${rest}` : `${rest[0].toUpperCase()}${rest.slice(1)}`);
+  const again = saved ? ' Do not send the edit again.' : '';
   if (!changed) return { publicState: null, failure: null, state: null };
   if (closed.length) {
     return { publicState: { changed, restored: false }, state: null, failure: fail(CODES.PUBLIC_STATE_CHANGED,
-      `${edit} the workflow is off now: it was published, and a separate read shows "${after.status}". This call did not ask for that.`,
-      `Ask the user first: somebody can have stopped it. To turn it on again: ${call('publish_workflow', { locationId: account, workflowId: id, confirm: true })}. ${again}`) };
+      edit(`the workflow is off now: it was published, and a separate read shows "${after.status}". This call did not ask for that.`),
+      `Ask the user first: somebody can have stopped it. To turn it on again: ${call('publish_workflow', { locationId: account, workflowId: id, confirm: true })}.${again}`) };
   }
   let state = null;
   let result = { answer: 'unclear', why: 'this sign-in carries no user id, and HighLevel needs one to change the status' };
@@ -90,59 +90,92 @@ export async function keepWorkflowState({ gw, account, id, before, after, asked,
       note: `HighLevel published this ${before.status} while it saved the edit. It is a ${before.status} again. It was on for a short time, so tell the user.` } };
   }
   return { publicState: { changed, restored: false, answer: result.answer }, state: null, failure: fail(CODES.PUBLIC_STATE_CHANGED,
-    `${edit} HighLevel turned the workflow on: it was a ${before.status}, and now it is published. ${result.answer === 'not-saved' ? 'The write that puts it back did not work' : 'It is not clear if it is back'}: ${result.why}.`,
-    `Do this now, because a published workflow can send messages: ${call('unpublish_workflows', { locationId: account, workflowIds: [id], confirm: true })}. ${again}`) };
+    `${edit('HighLevel turned the workflow on')}: it was a ${before.status}, and now it is published. ${result.answer === 'not-saved' ? 'The write that puts it back did not work' : 'It is not clear if it is back'}: ${result.why}.`,
+    `Do this now, because a published workflow can send messages: ${call('unpublish_workflows', { locationId: account, workflowIds: [id], confirm: true })}.${again}`) };
+}
+
+/** After a write to a workflow, when no read shows its status: what is not known, how to see it, and the call that sets it back. */
+export function unknownState({ account, id, before, why }) {
+  const was = before.status === 'published' ? 'published' : `a ${before.status}`;
+  const back = before.status === 'published' ? `Is it off? Ask the user, then: ${call('publish_workflow', { locationId: account, workflowId: id, confirm: true })}.`
+    : `Is it published? HighLevel can do that while it saves. Then: ${call('unpublish_workflows', { locationId: account, workflowIds: [id], confirm: true })}.`;
+  return { publicState: { answer: 'unclear', before: before.status }, say: `It is not known if the workflow is still ${was} (${why}). Read ${call('export_workflow', { locationId: account, workflowId: id })}. ${back}` };
 }
 
 const view = ({ id, path, domain }) => ({ id, path, ...(domain ? { domain } : {}) });
-const pathsOf = (rows) => rows.map((r) => r.path).join(', ');
+const MOST_NAMED = 5;
+const named = (list) => `${list.slice(0, MOST_NAMED).join(', ')}${list.length > MOST_NAMED ? ` and ${list.length - MOST_NAMED} more` : ''}`;
+const pathsOf = (rows) => named(rows.map((r) => r.path));
 const picture = (rows) => JSON.stringify([...rows].sort((a, b) => String(a.id).localeCompare(String(b.id))));
+
+/** The ops of edit_funnel whose page comes with a step of its own. */
+const OWN_STEP = new Set(['create-step', 'clone-step', 'add-product-page', 'add-store']);
+/** A custom product page was only seen in a store without a domain, where it has no address. In a store with one it is not known. */
+const ADDRESS_NOT_PROVEN = new Set(['add-product-page']);
 
 /**
  * After a call that made a step or a page: nobody can open it until it is published.
- * `created`: {typeIds: the ids of the new step and pages, pageId: the page to publish later, paths: the paths that were asked for, or null,
- *  ownStep: the step is new too}. `keepAsked`: the asked paths stay live (a split test sends its visitors there), only a stray one is hidden.
+ * `created`: what the call made, from newPageOf; null when that is not known (yet). `find`: reads the funnel and answers the same; it is
+ *  asked again until it knows every page, because HighLevel can show a new step without its page. Only a page that is known to be of
+ *  this call is hidden, and an address whose owner is not known is told, never called "hidden".
+ * `made`: the tool has proven that the page is there. False after a failure: then the page can be there or not.
  * `leavePublic`: no write. HighLevel can show an address late, so a state counts when two reads in a row are equal.
- * Returns {publicState, failure}. `publicState.note` starts with the state in one short sentence, and then names the one next call.
+ * Returns {publicState, failure, say}. `publicState.note` starts with the state in one short sentence, and then names the one next call.
+ * `say`: what is not known, for the answer about the other failure.
  */
-export async function hideNewPages({ gw, account, funnelId, before, created, uid, hasDomain, leavePublic = false, keepAsked = false, send, readBack, waits }) {
+export async function hideNewPages({ gw, account, funnelId, before, op, created = null, find = null, made = true, uid, hasDomain, leavePublic = false, send, readBack, waits }) {
   const at = { locationId: account, funnelId };
-  const publish = call('edit_funnel', { ...at, op: 'publish-page', pageId: created.pageId, confirm: true });
   const lookups = call('get_funnel', { ...at, view: 'lookups' });
+  const complete = () => Boolean(created && created.pageIds.length >= (created.expects ?? 1));
+  /** The call for the first page, and the ids of the others. */
+  const forPages = (name, more) => {
+    const [first = '<the typeId of its row with type "page">', ...rest] = created?.pageIds ?? [];
+    return `${call('edit_funnel', { ...at, op: name, pageId: first, ...more, confirm: true })}${rest.length ? `, and the same for page ${rest.join(', ')}` : ''}`;
+  };
+  const publish = () => forPages('publish-page');
   // unpublish-page hides the step and every page on it, and HighLevel refuses it while a split test runs. Right for a new step only.
-  const away = created.ownStep ? `To hide it: ${call('edit_funnel', { ...at, op: 'unpublish-page', pageId: created.pageId, confirm: true })}.`
-    : `To take it away: ${call('edit_funnel', { ...at, op: 'archive-page', pageId: created.pageId, expectName: '<the name of the page>', confirm: true })}.`;
-  const takeAway = created.ownStep ? away : `${away} Do not use unpublish-page: it would hide the whole step.`;
+  const away = () => (OWN_STEP.has(op) ? `To hide it: ${forPages('unpublish-page')}.` : `To take it away: ${forPages('archive-page', { expectName: '<the name of the page>' })}.`);
+  const takeAway = () => (OWN_STEP.has(op) ? away() : `${away()} Do not use unpublish-page: it would hide the whole step.`);
   if (!hasDomain) return { failure: null, publicState: { hidden: [], stray: [], note: 'No address: this funnel has no domain, so nobody can open the page. It is public as soon as the funnel gets a domain.' } };
 
   const known = new Set(before.rows.map((r) => r.id));
   let others = [];
   const newRows = async () => {
     const fresh = (await funnelState(gw, account, funnelId)).rows.filter((r) => !known.has(r.id));
-    others = fresh.filter((r) => !created.typeIds.includes(r.typeId));
-    return fresh.filter((r) => created.typeIds.includes(r.typeId));
+    if (find && !complete()) created = await find().catch(() => null) ?? created;
+    const mine = new Set(created?.typeIds);
+    others = fresh.filter((r) => !mine.has(r.typeId));
+    return fresh.filter((r) => mine.has(r.typeId));
   };
-  const asked = { typeIds: created.typeIds, paths: created.paths };
-  const mustHide = (rows) => rows.filter((r) => !isHidden(r) && !(keepAsked && !isStray(r, asked)));
+  const stray = (r) => isStray(r, created);
+  const mustHide = (rows) => rows.filter((r) => !isHidden(r) && !(created?.keepAsked && !stray(r)));
   const seen = new Map();      // every address of the page that a read showed, and the read that showed it first
   let reads = 0;
   /** Reads until two in a row are equal and `good`. The answer is about the last read that worked. */
-  const settle = async (good, old) => {
+  const settle = async (good, old, most) => {
     let last = null;
-    return readBack({ ...waits(), ...(old ? { before: old } : {}), read: async () => {
+    const { delays, sleep } = waits();
+    return readBack({ delays: delays.slice(0, most), sleep, ...(old ? { before: old } : {}), read: async () => {
       const rows = await newRows();
       reads += 1;
       for (const r of rows) if (!seen.has(r.id)) seen.set(r.id, reads);
       return rows;
-    }, saved: (rows) => { const same = last === picture(rows); last = picture(rows); return same && rows.length > 0 && good(rows); } });
+    }, saved: (rows) => { const same = last === picture(rows); last = picture(rows); return same && rows.length > 0 && complete() && good(rows); } });
   };
 
-  const first = await settle(() => true);
+  const first = await settle(() => true, null, 3);      // the rest of the waiting time is for the reads after the write
   let rows = first.value ?? [];
+  const openOthers = () => others.filter((r) => !isHidden(r));
   if (!rows.length) {
-    return { publicState: { hidden: [], stray: [], answer: 'unclear' }, failure: fail(CODES.PUBLIC_STATE_CHANGED,
-      `The page is made, but no read shows its address (${first.why}). So it can be public now.`,
-      `Do not create it again. Read ${lookups}. Is a row of page ${created.pageId} not "unpublished"? ${takeAway}`) };
+    const open = openOthers();
+    const publicState = { hidden: [], stray: [], answer: 'unclear', ...(open.length ? { public: open.map(view) } : {}) };
+    const which = open.length ? ` New and open: ${pathsOf(open)}. It is not known which of them this call made, so nothing was hidden.` : '';
+    if (!made) return { failure: null, publicState, say: `The new page can be public already.${which} Read ${lookups}. Is a new row not "unpublished"? ${takeAway()}` };
+    if (ADDRESS_NOT_PROVEN.has(op) && !open.length) {
+      return { failure: null, publicState: { ...publicState, note: `Not known: the page is made, and no read shows an address of it. Before you say that nobody can open it, read ${lookups}. Is a new row not "unpublished"? ${takeAway()}` } };
+    }
+    return { publicState, failure: fail(CODES.PUBLIC_STATE_CHANGED, `The page is made, but no read shows its address (${first.why}). So it can be public now.${which}`,
+      `Do not create it again. Read ${lookups}. Is a row of page ${created?.pageIds[0] ?? 'of this call'} not "unpublished"? ${takeAway()}`) };
   }
   let open = leavePublic ? [] : mustHide(rows);
   for (const sent = new Set(); open.length;) {      // it ends: each address gets one write
@@ -155,40 +188,64 @@ export async function hideNewPages({ gw, account, funnelId, before, created, uid
     if (!left.length) break;
     open = left.filter((r) => !sent.has(r.id));      // an address that showed only now: one more write, with that one alone
     if (!open.length) {
-      return { publicState: { hidden: rows.filter(isHidden).map(view), stray: left.filter((r) => isStray(r, asked)).map(view), public: left.map(view), answer: result.answer }, failure: fail(CODES.PUBLIC_STATE_CHANGED,
+      return { publicState: { hidden: rows.filter(isHidden).map(view), stray: left.filter(stray).map(view), public: left.map(view), answer: result.answer }, failure: fail(CODES.PUBLIC_STATE_CHANGED,
         now ? `The page is made, but it is not hidden: ${pathsOf(left)}. ${result.answer === 'not-saved' ? 'The write that hides it did not work' : 'It is not clear if the write that hides it worked'}: ${result.why}.`
           : `The page is made, and it can be public: ${pathsOf(left)}. After the write that hides it, no read shows an address (${result.why}).`,
-        `Do not create it again. ${now ? '' : `Read ${lookups}. Is a row of page ${created.pageId} not "unpublished"? `}${takeAway}${now ? ` Then read ${lookups}.` : ''}`) };
+        `Do not create it again. ${now ? '' : `Read ${lookups}. Is a row of page ${created.pageIds[0]} not "unpublished"? `}${takeAway()}${now ? ` Then read ${lookups}.` : ''}`) };
     }
   }
+  if (!complete() && !leavePublic) {
+    const more = openOthers();
+    return { publicState: { hidden: rows.filter(isHidden).map(view), stray: [], answer: 'unclear', ...(more.length ? { public: more.map(view) } : {}) }, failure: fail(CODES.PUBLIC_STATE_CHANGED,
+      `The step is made and ${pathsOf(rows.filter(isHidden))} is hidden, but HighLevel does not show its page yet, so the page can be public${more.length ? ` at ${pathsOf(more)}` : ' at an address that no read shows'}.`,
+      `Do not create it again. Read ${lookups}. Is a new row not "unpublished"? ${takeAway()}`) };
+  }
   const live = rows.filter((r) => !isHidden(r));
-  const stray = rows.filter((r) => isStray(r, asked));
-  const main = rows.filter((r) => !isStray(r, asked));
-  const second = main.length ? stray : [];      // when no address is the asked one, the note names them all already
+  const strays = rows.filter(stray);
+  const main = rows.filter((r) => !stray(r));
+  const second = main.length ? strays : [];      // when no address is the asked one, the note names them all already
   const firstRead = Math.min(...seen.values());
   const late = rows.filter((r) => seen.get(r.id) > firstRead);
+  const foreign = openOthers();
   const extra = (!second.length ? '' : ` HighLevel made ${pathsOf(second)} for the same page too${leavePublic ? '.' : '; that is hidden.'}`)
-    + (late.length ? ` ${pathsOf(late)} showed only in a later read, so look at ${lookups} once more before you tell the user that it is done.` : '');
-  const note = !live.length ? `Hidden: nobody can open ${pathsOf(main.length ? main : rows)} yet. To publish it: ${publish}.${second.length ? ` It opens ${pathsOf(second)} too.` : ''}${extra}`
-    : `Public: everybody can open ${pathsOf(main.length ? main : live)} now${keepAsked && !leavePublic ? ', because a split test sends its visitors there' : ''}. ${away}${extra}`;
-  return { failure: null, publicState: { hidden: rows.filter(isHidden).map(view), stray: stray.map(view), ...(live.length ? { public: live.map(view) } : {}), ...(late.length ? { late: late.map(view) } : {}), ...(others.length ? { notOurs: others.map(view) } : {}), note } };
+    + (late.length ? ` ${pathsOf(late)} showed only in a later read, so look at ${lookups} once more before you tell the user that it is done.` : '')
+    + (foreign.length ? ` ${pathsOf(foreign)} ${foreign.length > 1 ? 'are' : 'is'} new and open too, and this call did not make ${foreign.length > 1 ? 'them' : 'it'} as far as it knows: look at ${lookups}.` : '');
+  // A copy for a split test that has no path yet cannot be published: its step or its path is still missing.
+  const next = created.keepAsked ? '' : ` To publish it: ${publish()}.`;
+  const note = !live.length ? `Hidden: nobody can open ${pathsOf(main.length ? main : rows)} yet.${next}${second.length ? ` It opens ${pathsOf(second)} too.` : ''}${extra}`
+    : `Public: everybody can open ${pathsOf(main.length ? main : live)} now${created.keepAsked && !leavePublic ? ', because a split test sends its visitors there' : ''}. ${away()}${extra}`;
+  return { failure: null, publicState: { hidden: rows.filter(isHidden).map(view), stray: strays.map(view), ...(live.length ? { public: live.map(view) } : {}), ...(late.length ? { late: late.map(view) } : {}), ...(others.length ? { notOurs: others.map(view) } : {}), note } };
 }
 
-/** What an op of edit_funnel made, from the data of its own answer; null for an op that makes no page. A split test sends visitors to the
- *  path of the variation, so that one stays. */
-export function newPageOf({ op, action, pageId, variationPath }, data) {
-  const step = op === 'create-step' ? data.step : op === 'clone-step' ? data.newSteps?.[0] : null;
-  if (step) return { typeIds: [step.id, ...step.pages], pageId: step.pages[0], paths: [step.url], ownStep: true };
-  if (op === 'restore-page') return { typeIds: [pageId], pageId, paths: null };
-  if (op === 'import-page') return { typeIds: [data.importedPageId], pageId: data.importedPageId, paths: null };
-  if (op === 'split-test' && action === 'add-variation') return { typeIds: [data.variationPageId], pageId: data.variationPageId, paths: [variationPath], keepAsked: true };
-  return null;
+/**
+ * What an op of edit_funnel made, or null: the op makes no page, or it is not known which page it is. `old` and `now`: the funnel before
+ * and after the write. `writes`: [{body, json}], what was sent and answered. An id in the request or in the answer decides; without one, a
+ * step or a page that is the only new one. `pageIds` is empty for a step that HighLevel shows without its page.
+ * A split test sends visitors to the path of the variation, so that one stays (`keepAsked`).
+ */
+export function newPageOf({ op, action, stepId, pageId, variationPath }, { old, now, writes = [] }) {
+  const stepIn = (funnel) => (funnel?.steps ?? []).find((s) => s.id === stepId);
+  const newSteps = (now?.steps ?? []).filter((s) => !(old?.steps ?? []).some((o) => o.id === s.id));
+  const newPages = (stepIn(now)?.pages ?? []).filter((p) => !(stepIn(old)?.pages ?? []).includes(p));
+  const { body, json } = writes[0] ?? {};
+  const steps = (list, more) => (list.length ? { typeIds: list.flatMap((s) => [s.id, ...(s.pages ?? [])]), pageIds: list.flatMap((s) => s.pages ?? []), paths: list.map((s) => s.url), ...more } : null);
+  const page = (id, more) => (id ? { typeIds: [id], pageIds: [id], paths: null, ...more } : null);
+  const only = (list) => (list.length === 1 ? list : []);
+  switch (op) {
+    case 'create-step': case 'add-product-page': return body?.step?.id ? steps([newSteps.find((s) => s.id === body.step.id) ?? body.step]) : null;
+    case 'clone-step': { const told = newSteps.filter((s) => json?.data?.stepIds?.includes(s.id)); return steps(only(told.length ? told : newSteps)); }
+    case 'add-store': return steps(json?.createdPages?.map((p) => ({ id: p.stepId, pages: [p.pageId] })) ?? newSteps.filter((s) => s.type === 'store'), { paths: null, expects: 5 });
+    case 'restore-page': return page(pageId);
+    case 'import-page': return page(only(newPages)[0]);
+    case 'split-test': return action === 'add-variation' ? page(json?.pageId ?? only(newPages)[0], { paths: [variationPath], keepAsked: true }) : null;
+    default: return null;
+  }
 }
 
 /** One sentence for the preview of such an op; null for every other one, so it also says which ops make a page. */
 export function newPageNote({ op, action, leavePublic }) {
   if (op === 'split-test') return action === 'add-variation' ? 'The path of the variation will be public at once, because a split test sends its visitors there. Another path that HighLevel makes for it will be hidden.' : null;
-  if (!['create-step', 'clone-step', 'restore-page', 'import-page'].includes(op)) return null;
+  if (!OWN_STEP.has(op) && op !== 'restore-page' && op !== 'import-page') return null;
   return leavePublic ? 'The page will be public at once.' : 'The page will be hidden: nobody can open it until you publish it (op publish-page). leavePublic:true leaves it public at once.';
 }
 

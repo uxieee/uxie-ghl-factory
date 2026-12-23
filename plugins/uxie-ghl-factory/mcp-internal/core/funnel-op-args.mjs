@@ -27,12 +27,12 @@ export const OP_ARGS = Object.freeze({
   'archive-page': ['pageId', 'expectName'],
   'restore-page': ['pageId', 'leavePublic'],
   'import-page': ['stepId', 'sourceFunnelId', 'sourceStepId', 'sourcePageIndex', 'leavePublic'],
-  'add-store': [],
+  'add-store': ['leavePublic'],
   'add-step-product': ['stepId', 'expectName', 'productId', 'priceId', 'displayText', 'quantity', 'bump', 'authorizeAmount'],
   'edit-step-product': ['stepId', 'stepProductId', 'expectName', 'displayText', 'quantity', 'bump', 'authorizeAmount'],
   'delete-step-product': ['stepId', 'stepProductId', 'expectName'],
   'set-cookie-consent': ['cookieConsent', 'pageId'],
-  'add-product-page': ['name', 'url', 'productIds'],
+  'add-product-page': ['name', 'url', 'productIds', 'leavePublic'],
   'delete-store': ['expectName'],
 });
 

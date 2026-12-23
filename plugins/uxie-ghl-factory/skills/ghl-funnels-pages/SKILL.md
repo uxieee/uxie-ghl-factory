@@ -112,7 +112,7 @@ on the only page of a step and on a running split. `restore-page` `{pageId}` —
 path minted from the page name (the old path stays 404). `import-page` `{stepId, sourceFunnelId,
 sourceStepId, sourcePageIndex}` — a copy of another step's page as the target's second page; products are
 NOT imported. `add-store` — the 5 store steps on fixed domain-level paths (pre-checked; refused if any is
-held); GHL creates the pages EMPTY (a blank 200 in public), so the op fills each with its store element.
+held); GHL creates the pages EMPTY, so the op fills each with its store element, and hides all 5 until `publish-page`.
 `add-product-page` `{name, url, productIds}` — a website STORE's custom Product Details page (the Add new page modal's toggle, offered
 only on a store that is not a funnel): a step with key `store-custom-product-detail` holding the products and one page of the 11 `store-pdp-v2-*` blocks; it renders on a
 product route of a store served on a domain (a store with no domain previews its product list instead).

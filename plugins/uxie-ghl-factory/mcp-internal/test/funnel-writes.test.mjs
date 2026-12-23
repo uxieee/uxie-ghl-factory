@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TOOLS } from './helpers/tools.mjs';
 import { nextFunnelRead, recordReads } from '../core/funnel-writes.mjs';
+import { newPageNote } from '../core/public-state.mjs';
 import { setPublishMinAgeForTests } from '../core/publish-confirmation.mjs';
 setPublishMinAgeForTests(0);
 
@@ -163,7 +164,8 @@ for (const c of OPS) {
       const { r, sent } = await run(c, mode);
       assert.equal(r.code, 'VERIFY_UNCLEAR', `${mode}: ${JSON.stringify(r).slice(0, 700)}`); assert.equal(sent, 1);
       assert.match(r.detail, /5 of 5 reads failed \(HTTP 502\)/); assert.equal(r.data.op, c.op); assert.doesNotMatch(r.detail, /undefined|The reads show/);
-      assert.match(r.remediation, /^Read first: (get_funnel|find_ghl_site) \{.*\}\. Do not send the write again before it\.$/);
+      const [first, rest] = r.remediation.split('before it.'); assert.match(first, /^Read first: (get_funnel|find_ghl_site) \{.*\}\. Do not send the write again $/);
+      if (newPageNote({ op: c.op, ...c.args })) assert.match(rest, /^ The new page can be public already\./); else assert.equal(rest, '');
       const next = TOOLS.find((t) => t.name === r.data.nextRead.tool); assert.ok(next.inputSchema.safeParse(r.data.nextRead.args).success, JSON.stringify(r.data.nextRead));
     }
   });

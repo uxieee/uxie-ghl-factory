@@ -136,7 +136,8 @@ import {
   leaves as filterLeaves,
 } from './smart-lists.mjs';
 import { publishStateOf } from './page-publish-state.mjs';
-import { funnelState, hiddenPageNote, hiddenVariation, hideNewPages, keepWorkflowState, newPageNote, newPageOf } from './public-state.mjs';
+import { funnelState, hiddenPageNote, hiddenVariation, newPageNote } from './public-state.mjs';
+import { publicGuard } from './public-guard.mjs';
 import { planPipelineEdit, readBackWithBackoff, readBaseWithBackoff, RECENT_WRITE_MS, COLOR_RENDER_MODES, strayArrivals, cardsInRemovedStages } from './pipelines.mjs';
 import { CLOSE_DATE_BUCKETS, DRILLDOWN_BY, FORECAST_VIEWS, GROUP_BY, PATHS as FORECAST_PATHS, forecastBody, nameMaps, shapeForecast } from './forecast.mjs';
 import { CONFLICT_KEYS, PUSH_CATEGORIES, buildPushBody, checkSelection, diffStored, manifestIndex, nonEmptyCategories, resolveCompanyId, listAgencyLocations, resolveTargets, SNAPSHOT_LISTS, SNAPSHOT_INCLUDES, SNAPSHOT_LOADS, withoutEmptyCategories, compareContents, findOwnSnapshot, manageArgsProblem, assetStatusDrift } from './snapshots.mjs';
@@ -1657,8 +1658,6 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const idsRemintedWarning = (pairs) => `IDS_REMINTED: GHL stored ${pairs.length} step(s) under new ids (data.verify.reminted). Use the new ids from now on; a sticky note or your own note on an old id points nowhere.`;
 
 const withFailureData = (failure, data) => ({ ...failure, data: ok(data).data });
-// For core/public-state.mjs: one write, judged by the read that follows it and not by its own answer.
-const judgedSend = (gw) => async ({ method, path, body }) => { markJudged(await safeGatewayCall(() => gw.call(method, path, body))); };
 
 // If/Else and Router conditions that can never be true (engine/condition-check.mjs). GHL validates none of them, so repair and
 // publish refuse the whole document here; build and edit refuse inside the engine. Null when there is nothing to refuse.
@@ -6957,7 +6956,7 @@ export const TOOLS = [
       { method: 'GET', path: '/locations/{loc}/tags' },
       { method: 'POST', path: '/locations/{loc}/tags' },
       { method: 'PUT', path: '/workflow/{loc}/{wid}' },
-      // Only when HighLevel turned a draft on while it saved the edit (core/public-state.mjs).
+      // Only when HighLevel turned a draft on while it saved the edit (core/public-guard.mjs).
       { method: 'PUT', path: '/workflow/{loc}/change-status' },
       { method: 'POST', path: '/workflow/{loc}/trigger' },
       { method: 'PUT', path: '/workflow/{loc}/trigger/{tid}' },
@@ -7680,15 +7679,12 @@ export const TOOLS = [
       }
       const roundTripResponse = finalRead.last().response;
       const gotTemplates = recordsFrom(roundTripResponse.json?.workflowData?.templates);
-      // bl-1242: HighLevel can turn a draft on while it saves an edit. Nobody asked for that, so it goes back, once.
-      const publicNow = await keepWorkflowState({ gw, account: args.locationId, id: args.workflowId, before: fresh, after: roundTripResponse.json, saved: judgedEdit.answer === 'saved',
-        uid: gw.uid, readBack, waits, send: judgedSend(gw) });
       // The edit is saved, so what this agent last SAW is now the post-edit graph. After any other answer the record stays
       // as it was, so that the next edit is refused (PREVIEW_STALE) until the agent has read the workflow.
       if (judgedEdit.answer === 'saved') readCache(deps.state).write(args.locationId, args.workflowId, {
         readAt: new Date().toISOString(),
-        version: publicNow.state?.version ?? roundTripResponse.json?.version ?? null,
-        updatedAt: publicNow.state?.updatedAt ?? roundTripResponse.json?.dateUpdated ?? null,
+        version: roundTripResponse.json?.version ?? null,
+        updatedAt: roundTripResponse.json?.dateUpdated ?? null,
         fingerprint: fingerprintWorkflow(gotTemplates, roundTripTriggers),
         templates: gotTemplates,
         triggers: roundTripTriggers,
@@ -7723,7 +7719,7 @@ export const TOOLS = [
       const intentErrors = intentFindings.filter((f) => f.severity === 'error');
       partialProgress.verification.completed = true;
       partialProgress.verification.roundTrip = verify.roundTrip;
-      partialProgress.verification.workflowStatus = publicNow.state?.status ?? roundTripResponse.json?.status ?? null;
+      partialProgress.verification.workflowStatus = roundTripResponse.json?.status ?? null;
       // setWorkflowNote — written LAST, after the document round trip, because it bumps the workflow version (measured
       // 2 → 3); read back on its own GET.
       let workflowNote = null;
@@ -7753,8 +7749,7 @@ export const TOOLS = [
         workflowId: args.workflowId,
         ...readBackData(judgedEdit, nextRead),
         ...(landed ?? {}),
-        status: publicNow.state?.status ?? roundTripResponse.json?.status,
-        ...(publicNow.publicState ? { publicState: publicNow.publicState } : {}),
+        status: roundTripResponse.json?.status,
         stepCount: { before: beforeTemplates.length, after: gotTemplates.length },
         idsAdded: preview.idsAdded.map(storedId),
         idsRemoved: preview.idsRemoved,
@@ -7783,7 +7778,6 @@ export const TOOLS = [
         runtimeProofNote: 'edit_workflow never publishes. After confirmed publish_workflow, only added_to_workflow in runtime logs proves that a trigger fired.',
       };
 
-      if (publicNow.failure) return withFailureData(publicNow.failure, data);
       if (judgedEdit.answer !== 'saved') {
         const others = [partialProgress.triggerWrites.applied && 'trigger changes', partialProgress.stickyNotes.applied && 'sticky notes'].filter(Boolean);
         return withFailureData(readBackFailure(judgedEdit, {
@@ -8188,15 +8182,12 @@ export const TOOLS = [
       if (!finalRead.last()) return unsaved(judgedRepair, finalRead);
       const roundTripResponse = finalRead.last().response;
       const gotTemplates = recordsFrom(roundTripResponse.json?.workflowData?.templates);
-      // bl-1242, as in edit_workflow: a draft that HighLevel turned on goes back.
-      const publicNow = await keepWorkflowState({ gw, account: args.locationId, id: args.workflowId, before: fresh, after: roundTripResponse.json, saved: judgedRepair.answer === 'saved',
-        uid: gw.uid, readBack, waits, send: judgedSend(gw) });
       // bl-424: what this agent last SAW is now the post-repair graph. Without this record the next edit compared against
       // the pre-repair snapshot and refused the agent's own write as PREVIEW_STALE. Only when it is saved, as in edit_workflow.
       if (judgedRepair.answer === 'saved') readCache(deps.state).write(args.locationId, args.workflowId, {
         readAt: new Date().toISOString(),
-        version: publicNow.state?.version ?? roundTripResponse.json?.version ?? null,
-        updatedAt: publicNow.state?.updatedAt ?? roundTripResponse.json?.dateUpdated ?? null,
+        version: roundTripResponse.json?.version ?? null,
+        updatedAt: roundTripResponse.json?.dateUpdated ?? null,
         fingerprint: fingerprintWorkflow(gotTemplates, existingTriggers),
         templates: gotTemplates,
         triggers: existingTriggers,
@@ -8223,8 +8214,7 @@ export const TOOLS = [
         workflowId: args.workflowId,
         ...readBackData(judgedRepair, nextRead),
         ...(landed ?? {}),
-        status: publicNow.state?.status ?? roundTripResponse.json?.status,
-        ...(publicNow.publicState ? { publicState: publicNow.publicState } : {}),
+        status: roundTripResponse.json?.status,
         stepCount: { before: beforeTemplates.length, after: gotTemplates.length },
         diff,
         verify,
@@ -8237,7 +8227,6 @@ export const TOOLS = [
         builderUrl: `https://app.gohighlevel.com/v2/location/${encodeURIComponent(args.locationId)}/automation/workflow/${encodeURIComponent(args.workflowId)}`,
         runtimeProofNote: 'repair_workflow never publishes. A clean round trip proves the document stored, not that anything fires.',
       };
-      if (publicNow.failure) return withFailureData(publicNow.failure, data);
       if (judgedRepair.answer !== 'saved') {
         return withFailureData(readBackFailure(judgedRepair, { what: 'the repair', next: nextRead,
           seen: `${verify.reminted.length ? `${idsRemintedWarning(verify.reminted)} ` : ''}${shown(finalRead)}` }), data);
@@ -14745,7 +14734,7 @@ export const TOOLS = [
       quantity: z.object({ max: z.number().int().min(1).optional(), allowMultiple: z.boolean().optional() }).optional(),
       bump: z.boolean().optional(),
       resetSplitTests: z.boolean().optional(),
-      leavePublic: z.boolean().optional().describe('create-step, clone-step, restore-page, import-page, split-test add-variation: true leaves the new page public. Without it the page is hidden, and publish-page makes it public'),
+      leavePublic: z.boolean().optional().describe('For an op that makes a page: true leaves it public. Without it the page is hidden, and publish-page makes it public'),
       confirm: z.boolean().default(false),
       confirmationToken: z.string().optional().describe('No longer needed (2026-11-18): confirm:true writes in one call. Accepted from older callers and ignored.'),
     }),
@@ -15062,7 +15051,7 @@ export const TOOLS = [
           if (pubGate) return pubGate;
         }
 
-        // bl-753, bl-1240, bl-1095, bl-1535: HighLevel makes a new page public at once. The addresses from before the write say which are new.
+        // HighLevel makes a new page public at once. core/public-guard.mjs hides it after the write; the addresses from before the write say which are new.
         const addresses = makesPage && funnel.domainId ? await readLookups(gw, args.locationId, args.funnelId) : null;
         if (addresses && !addresses.res.ok) return fromHttp(addresses.res.status, addresses.res.json);
         // split-test start: judged by the step's own split and controlTraffic, which also change on a test that already runs.
@@ -15093,6 +15082,8 @@ export const TOOLS = [
         const storePagesOf = (response, f) => (response?.createdPages ?? (f?.steps ?? []).filter((s) => !(funnel.steps ?? []).some((old) => old.id === s.id)).map((s) => ({ key: s.key ?? (STORE_PATHS.includes(normPath(s.url)) ? normPath(s.url).slice(1) : null), name: s.name, stepId: s.id, pageId: s.pages?.[0] })))
           .map((p) => ({ key: p.key, name: p.name, stepId: p.stepId, pageId: p.pageId }));
         const once = { tries: 1 };
+        // HighLevel gives the copy of the control page an address of its own too (bl-1535): that one is no proof of the asked path.
+        const isVariationPath = (row, id) => row.typeId === id && normPath(row.path)?.toLowerCase() === normPath(args.variationPath?.trim())?.toLowerCase();
 
         // ── what the op left, read back on SEPARATE requests. funnel-writes.mjs runs this again until it says ok ──
         const check = async (gw) => {
@@ -15238,14 +15229,14 @@ export const TOOLS = [
               // listed on the first read after declare-winner, gone on the next), so re-read, bounded.
               const settled = (x) => {
                 const st = (x.f?.steps ?? []).find((y) => y.id === args.stepId);
-                if (args.action === 'add-variation') return (st?.pages ?? []).includes(plan.variationPageId) && x.l.some((r) => r.typeId === plan.variationPageId);
+                if (args.action === 'add-variation') return (st?.pages ?? []).includes(plan.variationPageId) && x.l.some((r) => isVariationPath(r, plan.variationPageId));
                 return st?.split === false && !x.l.some((r) => r.typeId === plan.target.archived);
               };
               const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }), settled, once);
               const s = (got.value.f?.steps ?? []).find((x) => x.id === args.stepId);
               const rows = got.value.l;
               if (args.action === 'add-variation') {
-                const row = rows.find((r) => r.typeId === plan.variationPageId);
+                const row = rows.find((r) => isVariationPath(r, plan.variationPageId));
                 const out = { op: 'split-test', action: 'add-variation', variationPageId: plan.variationPageId, step: s ? stepView(s, 0) : null, variationLookup: row ? lookupView(row) : null,
                   note: 'The variation is a DRAFT copy of the control. Edit it with build_funnel_page and publish it, then start the split.' };
                 if (!(s?.pages ?? []).includes(plan.variationPageId) || !row) return withFailureData(fail(CODES.VERIFY_FAILED, 'the variation did not read back on the step with its path', 'Compare data.step / data.variationLookup.'), out);
@@ -15428,7 +15419,7 @@ export const TOOLS = [
             readBack: { before: [putPages.body.pages[0]], saved: (pages) => pages.includes(vid), read: async () => { const r = await readFunnel(gw, args.locationId, args.funnelId); if (!r.res.ok) throw readFailed(r.res); return (r.funnel?.steps ?? []).find((x) => x.id === args.stepId)?.pages ?? []; } } });
           if (p2.failure) return p2.failure;
           const l3 = await send({ ...mkLookup, body: { ...mkLookup.body, typeId: vid } }, { what: 'the path of the variation', note: 'the variation is on the step but has no public path', again: rest,
-            readBack: { before: 0, saved: (n) => n > 0, read: async () => { const r = await readLookups(gw, args.locationId, args.funnelId); if (!r.res.ok) throw readFailed(r.res); return r.rows.filter((x) => x.typeId === vid).length; } } });
+            readBack: { before: 0, saved: (n) => n > 0, read: async () => { const r = await readLookups(gw, args.locationId, args.funnelId); if (!r.res.ok) throw readFailed(r.res); return r.rows.filter((x) => isVariationPath(x, vid)).length; } } });
           if (l3.failure) return l3.failure;
         } else {
           await back.before();
@@ -15476,11 +15467,7 @@ export const TOOLS = [
 
         const done = await back.settle();
         if (done.failure) return done.failure;
-        const made = makesPage ? newPageOf(args, done.ok.data) : null;
-        const shown = made && await hideNewPages({ gw, account: args.locationId, funnelId: args.funnelId, before: { rows: (addresses?.rows ?? []).map((r) => ({ id: r._id })) }, created: made, keepAsked: made.keepAsked,
-          hasDomain: Boolean(funnel.domainId), leavePublic: args.leavePublic === true, uid: gw.uid, readBack, waits, send: judgedSend(gw) });
-        const data = { ...done.ok.data, ...landed, ...(shown ? { publicState: shown.publicState } : {}) };
-        return shown?.failure ? withFailureData(shown.failure, data) : { ...done.ok, data };
+        return landed ? { ...done.ok, data: { ...done.ok.data, ...landed } } : done.ok;
       }, args, { sentWrite: () => tracked?.sent() ?? false });
     },
   },
@@ -15844,7 +15831,7 @@ export const TOOLS = [
 ].map((tool) => {
   const rule = WRITE_RULES[tool.name];
   if ((!rule || rule.leaveAlone) && !('confirm' in tool.inputSchema.shape)) markReader(tool.inputSchema);   // only a tool that stores nothing may guess
-  return honestWriteTool(tool, WRITE_RULES, { isRead: isCataloguedRead });
+  return publicGuard(honestWriteTool(tool, WRITE_RULES, { isRead: isCataloguedRead }), rule);   // the outermost: every answer goes through it
 });
 
 export function registerTools(server, deps, tools = TOOLS) {
