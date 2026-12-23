@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { applyPageEdits } from '../core/page-edit.mjs';
 import { elementSizeCss } from '../core/funnel-pages.mjs';
 import { TEXT_KINDS, cssValue } from '../core/style-layer.mjs';
-import { AUTO, FAMILY, KINDS, LOOSE, OWN, SEED, SETS, cascade, kebab, lost, px, rule, v } from './helpers/style-shows.mjs';
+import { ALIGNED, AUTO, FAMILY, KINDS, OWN, SEED, SETS, cascade, kebab, lost, px, rule, v } from './helpers/style-shows.mjs';
 
 /** One element. `isOld`: with the styles of SEED, which an older version wrote on the element and on its box. */
 const pageWith = (meta, isOld) => {
@@ -24,7 +24,7 @@ test('what the call does not name stays, on the element and on its box, at every
   const moved = [];
   for (const meta of KINDS) for (const layer of ['styles', 'mobileStyles']) for (const named of SETS) {
     const r = run(meta, true, layer, named); const isText = TEXT_KINDS.has(meta); const family = new Set(Object.keys(named).map(FAMILY)); const isAuto = Object.values(named).some((x) => /auto/.test(cssValue(x) ?? '') && !named.width?.value?.startsWith?.('auto')); if (isAuto) family.add('text');
-    for (const isPhone of [false, true]) { const a = cascade(r.was.general.sectionStyles, isText, isPhone), b = cascade(r.css, isText, isPhone); for (const where of ['box', 'el', 'img']) for (const p of Object.keys(a[where])) { const mine = family.has(p.split('-')[0]); if (mine && !(layer === 'mobileStyles' && !isPhone)) continue; if (isAuto && where === 'box' && p === 'width' && !LOOSE.includes(meta) && !isText && (layer === 'styles' || isPhone)) continue;   // the box lets go of an old width, or nobody would see the auto margins
+    for (const isPhone of [false, true]) { const a = cascade(r.was.general.sectionStyles, isText, isPhone), b = cascade(r.css, isText, isPhone); for (const where of ['box', 'el', 'img']) for (const p of Object.keys(a[where])) { const mine = family.has(p.split('-')[0]); if (mine && !(layer === 'mobileStyles' && !isPhone)) continue; if ((isAuto || (named.textAlign && ALIGNED.includes(meta))) && where === 'box' && p === 'width' && !isText && (layer === 'styles' || isPhone)) continue;   // the box lets go of an old width, or the element would not move
       if (a[where][p] !== b[where][p]) moved.push(`${meta} ${layer} ${JSON.stringify(named)} ${isPhone ? 'phone' : 'wide'} ${where} ${p}: ${a[where][p]} → ${b[where][p]}`); } }
   }
   assert.deepEqual(moved, []);
@@ -48,7 +48,7 @@ test('the frame of an older version stays whole on the phone when the class hide
 
 test('a sentence for one key does not cover another: the exact words', () => {
   const say = (meta, named, layer = 'styles') => run(meta, false, layer, named).notes;
-  assert.deepEqual(say('form', AUTO), ['note: styles.marginLeft, styles.marginRight auto shows nothing: this form is as wide as its column; name a width too']); assert.deepEqual(say('form', { width: px(300), ...AUTO }), []);
+  assert.deepEqual(say('form', AUTO), ['note: styles.marginLeft, styles.marginRight auto shows nothing: this form is as wide as its column; name a width in % too, or a maxWidth']); assert.deepEqual(say('form', { width: px(300), ...AUTO }), []);
   assert.deepEqual(say('heading', { fontSize: px(40) }), ['note: styles.fontSize does not size the words of a heading: that is extra.desktopFontSize and extra.mobileFontSize']); assert.deepEqual(say('qr-code', { width: px(4) }, 'mobileStyles'), ['note: visitors see mobileStyles.width of a qr-code after the next save in the page builder']);
   assert.deepEqual(say('button', { borderColor: v('red') }), ['note: styles.borderColor shows nothing: this button has no border; name borderWidth, borderStyle and borderColor']); assert.deepEqual(say('button', { color: v('red'), paddingTop: px(4) }), []);
 });

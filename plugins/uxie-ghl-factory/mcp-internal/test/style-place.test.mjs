@@ -1,6 +1,7 @@
 // A named style value goes where the page builder keeps it, and a value that cannot show gets a sentence (bl-1093, bl-1096).
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { isCssName, placeBorder, placeStyles, showBorder, silentStyles } from '../core/style-place.mjs';
+import { inFamilyOrder, isCssName, placeBorder, placeStyles, shortFirst, showBorder, silentStyles } from '../core/style-place.mjs';
+import { normalizeStyleValue } from '../core/style-values.mjs';
 const px = (value) => ({ value, unit: 'px' }); const v = (value) => ({ value }); const AUTO = { marginLeft: v('auto'), marginRight: v('auto') };
 const moves = (r) => r.moved.map((m) => `${m.from} → ${m.to}`);
 
@@ -40,7 +41,7 @@ test('the alignment of a button goes to its wrapper and stays for the words in i
   const own = placeStyles('button', { styles: { textAlign: v('left') }, wrapper: { textAlign: v('center') } }); assert.deepEqual(own.maps.wrapper, { textAlign: v('center') }); assert.deepEqual([own.moved, own.notes], [[], []]);
   for (const kind of ['image', 'heading', 'form']) assert.equal(placeStyles(kind, { styles: { textAlign: v('right') } }).maps.wrapper, undefined, kind);
 });
-for (const kind of ['button', 'image', 'svg', 'qr-code']) test(`auto margins of a ${kind} go to its wrapper, and with a width in percent they become the alignment`, () => {
+for (const kind of ['button', 'image', 'qr-code']) test(`auto margins of a ${kind} go to its wrapper, and with a width in percent they become the alignment`, () => {
   assert.deepEqual(placeStyles(kind, { styles: { width: px(300), ...AUTO } }).maps, { styles: { width: px(300) }, wrapper: AUTO });
   assert.deepEqual(placeStyles(kind, { styles: { marginLeft: v('auto') } }).maps, { styles: {}, wrapper: { marginLeft: v('auto') } });
   assert.deepEqual(placeStyles(kind, { styles: { margin: v('0 auto') } }).maps, { styles: {}, wrapper: { marginTop: px(0), marginBottom: px(0), ...AUTO } });
@@ -48,6 +49,35 @@ for (const kind of ['button', 'image', 'svg', 'qr-code']) test(`auto margins of 
   assert.deepEqual(align(placeStyles(kind, { styles: { ...half, ...AUTO } }).maps), v('center')); assert.deepEqual(align(placeStyles(kind, { styles: { ...half, marginLeft: v('auto') } }).maps), v('right'));
   assert.deepEqual(align(placeStyles(kind, { styles: { ...half, marginRight: v('auto') } }).maps), v('left')); assert.deepEqual(align(placeStyles(kind, { styles: AUTO }, { styles: half }).maps), v('center'), 'the stored width counts');
   const r = placeStyles(kind, { styles: { ...half, ...AUTO } }); assert.equal(r.maps.styles.marginLeft, undefined); assert.equal(r.maps.styles.marginRight, undefined); assert.equal(r.moved.length, 2);
+});
+const pct = (value) => ({ value, unit: '%' });
+test('auto margins of a drawing: on its box, and on the drawing itself with a width in percent or a maxWidth, because its alignment moves only what stands in it', () => {
+  assert.deepEqual(placeStyles('svg', { styles: { width: px(300), ...AUTO } }).maps, { styles: { width: px(300) }, wrapper: AUTO }); assert.deepEqual(placeStyles('svg', { styles: { marginLeft: v('auto') } }).maps, { styles: {}, wrapper: { marginLeft: v('auto') } });
+  for (const width of [{ width: pct(50) }, { maxWidth: pct(50) }, { maxWidth: px(300) }]) { const r = placeStyles('svg', { styles: { ...width, ...AUTO } }); assert.deepEqual([r.maps, r.notes], [{ styles: { ...width, ...AUTO } }, []]); assert.deepEqual(placeStyles('svg', { mobileStyles: { marginLeft: v('auto') } }, { styles: width }).maps, { mobileStyles: { marginLeft: v('auto') } }); }
+});
+test('a maxWidth in percent: a button is aligned, and the block around a picture has the margins', () => {
+  assert.deepEqual(placeStyles('button', { styles: { maxWidth: pct(50), ...AUTO } }).maps, { styles: { maxWidth: pct(50) }, wrapper: { textAlign: v('center') } });
+  for (const kind of ['image', 'qr-code']) { for (const width of [{ maxWidth: pct(50) }, { width: pct(30), maxWidth: px(400) }]) assert.deepEqual(placeStyles(kind, { styles: { ...width, ...AUTO } }).maps, { styles: { ...width, ...AUTO } }, kind); assert.deepEqual(placeStyles(kind, { styles: { maxWidth: px(400), ...AUTO } }).maps, { styles: { maxWidth: px(400) }, wrapper: AUTO }); }
+});
+test('a width in percent beside auto margins of the box: the margins go to where they work, or the width would count from a box that shrinks', () => {
+  const box = { wrapper: AUTO }; const zero = { marginLeft: px(0), marginRight: px(0) }; const half = { styles: { width: pct(50) } };
+  assert.deepEqual(placeStyles('button', half, box).maps, { styles: { width: pct(50) }, wrapper: { ...zero, textAlign: v('center') } }); assert.deepEqual(placeStyles('image', half, { wrapper: { marginLeft: v('auto') } }).maps, { styles: { width: pct(50), textAlign: v('right') }, wrapper: { marginLeft: px(0) } });
+  for (const kind of ['svg', 'form', 'heading']) assert.deepEqual(placeStyles(kind, half, box).maps, { styles: { width: pct(50), ...AUTO }, wrapper: zero }, kind);
+  assert.deepEqual(placeStyles('button', { mobileStyles: { width: pct(80) } }, { styles: { width: px(300) }, ...box }).maps, { mobileStyles: { width: pct(80) }, mobileWrapper: { ...zero, textAlign: v('center') } }, 'on the phone only'); assert.deepEqual(placeStyles('button', { ...half, wrapper: AUTO }).maps.wrapper, { ...zero, textAlign: v('center') }, 'both in one call');
+  assert.deepEqual(placeStyles('button', { wrapper: AUTO }, half).maps.wrapper, { ...zero, textAlign: v('center') }); assert.deepEqual(placeStyles('button', { styles: { color: v('red') } }, { ...half, ...box }).maps, { styles: { color: v('red') } }, 'a call that names none of them changes none of them'); assert.deepEqual(placeStyles('button', { styles: { width: px(200) } }, box).maps, { styles: { width: px(200) } });
+});
+test('one short name and its parts in one call: the part decides, in any order', () => {
+  assert.deepEqual(shortFirst(['paddingTop', 'color', 'padding']), ['color', 'padding', 'paddingTop']); assert.deepEqual(shortFirst(['paddingTop', 'color']), ['paddingTop', 'color']);
+  const keys = (map, named) => Object.keys(inFamilyOrder({ ...map, ...named }, named)); assert.deepEqual(keys({ paddingTop: 1, color: 1 }, { padding: 2 }), ['paddingTop', 'color', 'padding'], 'an old part stays before the new short name');
+  assert.deepEqual(keys({ paddingTop: 1, padding: 1 }, { paddingTop: 2 }), ['padding', 'paddingTop']); assert.deepEqual(keys({ paddingLeft: 1 }, { paddingTop: 3, padding: 2 }), ['paddingLeft', 'padding', 'paddingTop']); assert.deepEqual(keys({ b: 1, a: 1 }, { a: 2 }), ['b', 'a']);
+});
+test('a weight "normal" without a number is 500 on a heading, as the base styles of HighLevel show it, and 400 on other words', () => {
+  const of = (kind, weight, text = '<h2>A</h2>') => placeStyles(kind, { styles: { fontWeight: weight } }, { extra: { text: v(text) } }).maps.styles.fontWeight; for (const kind of ['heading', 'sub-heading']) assert.deepEqual(of(kind, v('normal')), { value: '', desktop: '500', mobile: '500' }); assert.equal(of('paragraph', v('normal')).desktop, 'normal'); for (const text of ['<p>A</p>', 'A', undefined]) assert.equal(of('heading', v('normal'), text ?? '').desktop, 'normal', 'words outside an h tag'); assert.equal(placeStyles('heading', { styles: { fontWeight: v('normal') } }).maps.styles.fontWeight.desktop, 'normal'); assert.equal(placeStyles('heading', { mobileStyles: { fontWeight: v('normal') } }, { extra: { text: v('<h2>A</h2>') } }).maps.styles.fontWeight.mobile, 'normal', 'the phone has its own number'); assert.deepEqual(of('heading', { value: 'normal', desktop: '700' }), { value: 'normal', desktop: '700' });
+  assert.deepEqual(normalizeStyleValue('fontWeight', 'normal'), v('400'), 'the word itself is CSS'); assert.deepEqual(normalizeStyleValue('fontStyle', 'normal'), v('normal'));
+});
+test('a picture with a maxWidth: its alignment cannot move it, and the answer says so', () => {
+  const say = (styles, named = { styles: { textAlign: v('right') } }) => silentStyles({ meta: 'image', styles }, named).filter((x) => /maxWidth/.test(x)); assert.deepEqual(say({ maxWidth: px(400) }), ['styles.textAlign does not move a picture that has a maxWidth: name marginLeft / marginRight auto']);
+  assert.deepEqual(say({ maxWidth: px(400), width: v('auto') }, { mobileStyles: { textAlign: v('right') } }).length, 1); for (const styles of [{}, { maxWidth: v('none') }, { maxWidth: px(400), width: px(200) }]) assert.deepEqual(say(styles), []); assert.deepEqual(say({ maxWidth: px(400) }, { styles: { color: v('red') } }), []);
 });
 test('a phone width in percent decides for the phone only', () => {
   const r = placeStyles('button', { mobileStyles: { width: { value: 80, unit: '%' }, ...AUTO } }, { styles: { width: px(300) } }).maps; assert.deepEqual(r.mobileWrapper, { textAlign: v('center') }); assert.equal(r.wrapper, undefined);
@@ -58,8 +88,8 @@ test('auto margins of a button decide its place, and its textAlign the place of 
 test('auto margins of a video, a form or a text stay: they work there when it has a width, and else the answer says it', () => {
   for (const kind of ['video', 'form', 'heading']) {
     for (const width of [{ width: px(300) }, { width: { value: 50, unit: '%' } }, { maxWidth: px(300) }]) { const r = placeStyles(kind, { styles: { ...width, ...AUTO } }); assert.deepEqual(r.maps, { styles: { ...width, ...AUTO } }); assert.deepEqual(r.notes, []); }
-    for (const width of [{}, { width: v('auto') }, { width: { value: 100, unit: '%' } }]) assert.match(placeStyles(kind, { styles: { ...width, ...AUTO } }).notes[0], new RegExp(`this ${kind} is as wide as its column; name a width too`));
-    assert.deepEqual(placeStyles(kind, { styles: { margin: v('8px auto') } }, { styles: { width: px(300) } }), { split: {}, maps: { styles: AUTO, wrapper: { marginTop: px(8), marginBottom: px(8) } }, moved: [{ from: 'styles.margin', to: 'wrapper.marginTop' }, { from: 'styles.margin', to: 'wrapper.marginBottom' }], notes: [] });
+    for (const width of [{}, { width: v('auto') }, { width: { value: 100, unit: '%' } }]) assert.match(placeStyles(kind, { styles: { ...width, ...AUTO } }).notes[0], new RegExp(`this ${kind} is as wide as its column; name a width in % too, or a maxWidth`));
+    assert.deepEqual(placeStyles(kind, { styles: { margin: v('8px auto') } }, { styles: { width: px(300) } }), { split: {}, maps: { styles: AUTO, wrapper: { marginTop: px(8), marginBottom: px(8) } }, moved: [{ from: 'styles.margin', to: 'wrapper.marginTop' }, { from: 'styles.margin', to: 'wrapper.marginBottom' }], notes: [], placed: new Set(['styles']) });
   }
 });
 test('the maps of the call are not changed', () => { const call = { styles: { marginTop: px(4) } }; placeStyles('heading', call); assert.deepEqual(call, { styles: { marginTop: px(4) } }); });

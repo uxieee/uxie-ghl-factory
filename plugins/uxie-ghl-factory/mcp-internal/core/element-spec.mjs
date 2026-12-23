@@ -29,6 +29,7 @@ export const ELEMENT_SPEC_KEYS = Object.freeze({
   mobileStyles: () => true,
   tabletWrapper: () => true,
   mobileWrapper: () => true,
+  class: () => true, // of a copied element: class.borders (leaf-look.mjs)
   title: () => true, // the element's name (Layers)
   dynamicText: (meta) => DTR_KINDS.includes(meta), // {param: {default, transform}} — `{{query_param.param}}` pills in html
 });
@@ -36,7 +37,7 @@ export const ELEMENT_SPEC_KEYS = Object.freeze({
 // Keys people reach for, and the key that does the job.
 const DID_YOU_MEAN = Object.freeze({
   text: 'html', content: 'html', label: 'html', innerHTML: 'html', value: 'html', name: 'title', elementName: 'title', urlParam: 'dynamicText', queryParam: 'dynamicText',
-  style: 'styles', class: 'extra.customClass', className: 'extra.customClass', classes: 'extra.customClass',
+  style: 'styles', className: 'extra.customClass', classes: 'extra.customClass',
   animation: 'entranceAnimation', hover: 'hoverAnimation', popup: 'openPopup', popupId: 'openPopup',
   fontFamily: 'css.font (or font: "headline" | "content")', typography: 'font', type: 'meta', kind: 'meta',
   margin: 'wrapper: {marginTop, …}', margins: 'wrapper: {marginTop, …}', mobile: 'mobileStyles / mobileWrapper', tablet: 'tabletStyles / tabletWrapper', responsive: 'mobileStyles / tabletStyles',
@@ -52,9 +53,12 @@ export const elementSpecKeys = (meta) => Object.keys(ELEMENT_SPEC_KEYS).filter((
 export function elementSpecProblem(e) {
   if (!e || typeof e !== 'object' || !ELEMENTS[e.meta]) return null;
   const allowed = elementSpecKeys(e.meta);
-  const bad = Object.keys(e).filter((k) => !allowed.includes(k));
+  // `class` is the map of a copied element. A name of your own is another thing.
+  const isOwnName = e.class !== undefined && (!e.class || typeof e.class !== 'object' || Array.isArray(e.class));
+  const bad = Object.keys(e).filter((k) => !allowed.includes(k) || (k === 'class' && isOwnName));
   if (!bad.length) return null;
   const why = bad.map((k) => {
+    if (k === 'class') return '`class` is the class map of a copied element ({borders: {value: "noBorder"}}) — did you mean extra.customClass?';
     if (ELEMENT_SPEC_KEYS[k]) return `\`${k}\` is not offered on ${e.meta}.`;
     return DID_YOU_MEAN[k] ? `unknown key \`${k}\` — did you mean ${DID_YOU_MEAN[k]}?` : `unknown key \`${k}\`.`;
   });

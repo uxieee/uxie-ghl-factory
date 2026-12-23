@@ -20,7 +20,7 @@ export const cascade = (css, isText, isPhone) => {
     if (SHORT[p]) { for (const side of SHORT[p]) delete out[where][`${p}-${side.toLowerCase()}`]; } if (p === 'background') delete out[where]['background-color']; if (p === 'border') for (const k of ['border-width', 'border-style', 'border-color', 'border-top', 'border-bottom']) delete out[where][k]; if (/^border-(width|style|color)$/.test(p)) for (const k of ['border-top', 'border-bottom']) delete out[where][k]; out[where][p] = value; } } };
   for (const part of css.split(/(@media[^{]+\{(?:[^{}]+\{[^{}]*\})*\})/)) { if (!part.startsWith('@media')) read(part); else if (isPhone && part.startsWith(PHONE)) read(part.slice(part.indexOf('{') + 1, -1)); } return out;
 };
-const isBorder = (key) => /^border(?!Radius)/.test(key); const words = (x) => cssValue(x); export const FAMILY = (key) => key.replace(/[A-Z].*/, ''); export const LOOSE = ['button', 'image', 'svg', 'qr-code'];
+const isBorder = (key) => /^border(?!Radius)/.test(key); const words = (x) => cssValue(x); export const FAMILY = (key) => key.replace(/[A-Z].*/, ''); export const LOOSE = ['button', 'image', 'svg', 'qr-code']; export const ALIGNED = ['button', 'image', 'qr-code'];
 
 /** Why a named value does not show, or null. */
 export function lost(meta, layer, named, before, after, notes, node, css) {
@@ -31,8 +31,8 @@ export function lost(meta, layer, named, before, after, notes, node, css) {
     if (key === 'secondaryColor' || key === 'linkTextColor' || key === 'iconColor') { out.push(key); continue; }
     if (/^margin/.test(key)) {   // the box carries it; auto margins need a width, or they become an alignment
       const isIt = /auto/.test(want); const align = meta === 'button' ? at.box['text-align'] : at.el['text-align']; const width = named.width ?? (layer === 'styles' ? before.width : before.width);
-      if (isIt && LOOSE.includes(meta) && /%$/.test(cssValue(width) ?? '')) { if (!['center', 'right', 'left'].includes(align)) out.push(key); continue; }
-      const holder = isIt && !LOOSE.includes(meta) ? at.el : at.box; const sides = key === 'margin' ? (isIt ? ['margin-left', 'margin-right'] : ['margin-top', 'margin-left']) : [kebab(key)];
+      const isHalf = /%$/.test(cssValue(width) ?? ''); if (isIt && ALIGNED.includes(meta) && isHalf) { if (!['center', 'right', 'left'].includes(align)) out.push(key); continue; }
+      const holder = isIt && (!LOOSE.includes(meta) || (meta === 'svg' && (isHalf || named.maxWidth))) ? at.el : at.box; const sides = key === 'margin' ? (isIt ? ['margin-left', 'margin-right'] : ['margin-top', 'margin-left']) : [kebab(key)];
       if (sides.some((side) => (isIt ? holder[side] !== 'auto' : key === 'margin' ? ['0px', undefined].includes(holder[side]) : holder[side] !== want))) out.push(key); continue;
     }
     if (['alignSelf', 'order', 'flex'].includes(key)) { if (at.box[kebab(key)] !== want) out.push(key); continue; }
