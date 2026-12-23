@@ -30,7 +30,9 @@ must NOT do this).
   email or SMS until the window opens. A move puts the contact on the step after it: the message is never sent, and no log row says
   so (seen in live workflows for email and SMS). The tool and the script refuse such a move and name the contacts. Leave them, and
   HighLevel sends the message when the window opens. Only when the user says that the message may be lost: `skipHeldMessage: true`
-  (script: `--skip-held-message`); the answer lists each message that will not be sent.
+  (script: `--skip-held-message`); the answer lists each message that will not be sent. When the workflow cannot be read, nobody is
+  moved either, because it is not known if the step is a message: try again. A manual call or SMS and an internal notification give
+  a warning only.
 - It is **per-contact / selective**: you pass exactly the workflow-status ids you want moved.
   It is not inherently all-or-nothing.
 - `statusIds` are **workflow-status ULIDs, not contactIds** — you read them from

@@ -170,7 +170,7 @@ import { makeDeterministicIdGen } from '../../skills/create-ghl-workflow/engine/
 import { collectOpTags, missingTags } from '../../skills/create-ghl-workflow/engine/tags.mjs';
 import { buildMarketplaceIndex, parseInstalledModules, hasAssetLabelledStep } from '../../skills/create-ghl-workflow/engine/marketplace.mjs';
 import { makeFF } from '../../skills/ghl-workflow-fast-forward/engine/ff.mjs';
-import { messagesAtStep } from './fast-forward-window.mjs';
+import { checkMove, inTheWay, lostMessages } from './fast-forward-window.mjs';
 import { GhlMembershipsApi } from '../../skills/ghl-memberships/engine/api.mjs';
 import { buildCourse, previewCourseSpec } from '../../skills/ghl-memberships/engine/course-builder.mjs';
 import { compileConvaiAgent } from '../../engines/ai/convai-compiler.mjs';
@@ -1798,7 +1798,7 @@ function readThatShows({ locationId, workflowId }, before, after, settings = fal
  * After a move without a clear answer: which of the enrolments still stand at the step? "Saved" only when all have left it.
  * Never "not saved": HighLevel moves them after its answer, and the next steps (messages) run by themselves.
  */
-async function settleUnclearMove({ ff, args, write, rows, held, waits, partialProgress }) {
+async function settleUnclearMove({ ff, args, write, rows, move, waits, partialProgress }) {
   const statusIds = rows.map((row) => row._id);
   let parked = null;
   const result = await afterUncertainWrite({ write, readBack: { ...waits(), saved: (left) => left.length === 0, read: async () => {
@@ -1810,7 +1810,7 @@ async function settleUnclearMove({ ff, args, write, rows, held, waits, partialPr
   const moved = parked && statusIds.filter((id) => !parked.includes(id));
   const data = { moved: moved?.length ?? null, statusIdsAttempted: statusIds, statusIdsMoved: moved, statusIdsStillParked: parked, partialProgress };
   if (result.answer === 'saved') {
-    return ok({ ...data, ...(held.length ? { messagesNotSent: held } : {}), statusIds, verified: true, answer: 'saved', writeAnswer: result.writeAnswer, writeNote: result.writeNote });
+    return ok({ ...data, ...lostMessages(move), statusIds, verified: true, answer: 'saved', writeAnswer: result.writeAnswer, writeNote: result.writeNote });
   }
   const next = { tool: 'get_contacts_at_step', args: { locationId: args.locationId, workflowId: args.workflowId, stepId: args.stepId } };
   const contactIds = [...new Set(rows.map((row) => row.contactId).filter(Boolean))];
@@ -1818,7 +1818,7 @@ async function settleUnclearMove({ ff, args, write, rows, held, waits, partialPr
     { what: 'the move', next, seen: moved ? `${moved.length} of ${statusIds.length} have left the step, ${parked.length} still stand at it.` : '' });
   return withFailureData(fail(failure.code, failure.detail,
     `${failure.remediation} The next steps may have run already and can have sent messages: read the runtime logs of the status IDs [${statusIds.join(', ')}], contacts [${contactIds.join(', ')}].`),
-  { ...data, ...(held.length ? { heldMessages: held } : {}), ...readBackData({ ...result, answer: 'unclear' }, next) });
+  { ...data, ...inTheWay({ ...move, others: [] }), ...readBackData({ ...result, answer: 'unclear' }, next) });
 }
 
 function canonicalize(value) {
@@ -1903,11 +1903,6 @@ function malformedSelectedParkedRows(rows) {
     }
   }
   return null;
-}
-
-// The workflow, for the draft warning (bl-314) and the steps of a fast-forward. A failed read returns null: no warning, never a refusal.
-async function readWorkflowOrNull(gw, loc, wid) {
-  try { const r = await gw.call('GET', `/workflow/${loc}/${wid}`); return r?.ok ? r.json : null; } catch { return null; }
 }
 
 // Re-read the parked roster after a requeue and report which attempted ids have LEFT the step (bl-314). Polled up to
@@ -10500,32 +10495,30 @@ export const TOOLS = [
       const preview = fastForwardPreview(selectedRows, selector, args);
       // bl-314: on a DRAFT workflow GHL answers the requeue 200 and moves nobody (reported 2026-09-29 on a client
       // account; the read-back below is what proves it either way). Said up front, in the preview.
-      const workflow = await readWorkflowOrNull(gw, args.locationId, args.workflowId);
-      const workflowStatus = workflow?.status ?? null;
       // bl-494, bl-742: a move past an email or SMS that waits for the send window loses the message (core/fast-forward-window.mjs).
-      const messages = messagesAtStep({ rows: selectedRows, templates: workflow && (workflow.workflowData?.templates ?? []), stepId: args.stepId });
-      const { held } = messages;
-      const others = held.length && messages.others.length ? { otherStatusIds: messages.others } : {};
-      if (held.length) Object.assign(preview, { heldMessages: { count: held.length, channel: messages.channel }, ...others });
+      const move = await checkMove({ gw, workflowId: args.workflowId, stepId: args.stepId, rows: selectedRows, flag: 'skipHeldMessage:true', ...(deps.sleep ? { sleep: deps.sleep } : {}) });
+      const { held, notKnown, refusal } = move;
+      const workflowStatus = move.workflow?.status ?? null;
+      const isSkipping = args.skipHeldMessage === true;
+      if (held.length) preview.heldMessages = { count: held.length, channel: held[0].channel };
+      if (notKnown.length) preview.messagesNotKnown = { count: notKnown.length };
+      if (refusal && move.others.length) preview.otherStatusIds = move.others;
       if (workflowStatus && workflowStatus !== 'published') {
         preview.warning = `The workflow is '${workflowStatus}', not published: GHL accepts a requeue on a draft and moves nobody. `
           + 'Publish it first if the move must happen; the result reports what actually left the step.';
       }
-      if (messages.warning) preview.warning = [preview.warning, messages.warning].filter(Boolean).join(' ');
+      if (move.warning) preview.warning = [preview.warning, move.warning].filter(Boolean).join(' ');
       if (args.confirm !== true) {
         return withFailureData(
           fail(
             CODES.CONFIRM_REQUIRED,
-            `Fast-forward preview is ready; no write was sent.${held.length ? ` ${messages.detail}` : ''}`,
-            held.length && args.skipHeldMessage !== true ? messages.advice : 'Review data.preview, then repeat the same selector with confirm:true to move these enrollments.',
+            `Fast-forward preview is ready; no write was sent.${refusal ? ` ${refusal.detail}` : ''}`,
+            refusal && !isSkipping ? refusal.advice : 'Review data.preview, then repeat the same selector with confirm:true to move these enrollments.',
           ),
           { preview },
         );
       }
-      if (held.length && args.skipHeldMessage !== true) {
-        return withFailureData(fail(CODES.VALIDATION_FAILED, `${messages.detail} Nobody was moved.`, messages.advice),
-          { heldMessages: held, ...others });
-      }
+      if (refusal && !isSkipping) return withFailureData(fail(CODES.VALIDATION_FAILED, `${refusal.detail} Nobody was moved.`, refusal.advice), inTheWay(move));
       // The roster previewToken below binds the move to the exact parked roster the preview saw (a correctness check, not a yes).
       const ffGate = outwardTokenRefusal(args, { kind: 'fast_forward', targetId: args.workflowId,
         digest: digestOf({ stepId: args.stepId, previewToken: preview.previewToken }), preview, what: 'Fast-forward' });
@@ -10570,7 +10563,7 @@ export const TOOLS = [
       const answered = refused ? { value: refused, threw: false, error: null } : requeueCall;
       if (isUncertainWrite(answered)) {
         partialProgress.write.ambiguous = true;
-        return settleUnclearMove({ ff, args, write: answered, rows: selectedRows, held, waits: readBackWaits(deps), partialProgress });
+        return settleUnclearMove({ ff, args, write: answered, rows: selectedRows, move, waits: readBackWaits(deps), partialProgress });
       }
       if (requeueCall.threw) {
         return withFailureData(requeueCall.failure, {
@@ -10587,7 +10580,7 @@ export const TOOLS = [
       // the step (polled briefly: the requeue is asynchronous). An id still parked after the polls is reported as such.
       const readBack = await readBackRequeue(ff, args.workflowId, args.stepId, statusIds, deps.sleep);
       // Not verified: the move was accepted, so each held message counts as lost.
-      const messagesNotSent = held.filter((h) => !readBack.verified || readBack.moved.includes(h.statusId));
+      const lost = lostMessages(move, (id) => !readBack.verified || readBack.moved.includes(id));
       return ok({
         moved: readBack.moved.length,
         statusIds,
@@ -10595,7 +10588,7 @@ export const TOOLS = [
         statusIdsMoved: readBack.moved,
         statusIdsStillParked: readBack.stillParked,
         verified: readBack.verified,
-        ...(messagesNotSent.length ? { messagesNotSent } : {}),
+        ...lost,
         ...(workflowStatus ? { workflowStatus } : {}),
         ...(preview.warning ? { warning: preview.warning } : {}),
         ...(readBack.verified && readBack.stillParked.length
