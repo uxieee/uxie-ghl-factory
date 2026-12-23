@@ -15791,10 +15791,11 @@ export function registerTools(server, deps, tools = TOOLS) {
     server.registerTool(t.name, { description: t.description, inputSchema: t.inputSchema },
       async (args) => {
         const safeArgs = args ?? {};
-        const result = validateRegisteredArgs(t, safeArgs)
+        const refused = validateRegisteredArgs(t, safeArgs)
           ?? checkLocationBinding({ tool: t, args: safeArgs, allowed: deps.state?.allowedLocations ?? null, legacyLocationsEnvSet: deps.state?.legacyLocationsEnv ?? false, endpoints: endpoints() })
-          ?? await t.handler(safeArgs, deps);
-        const understood = understoodOf(args);   // a text that was read as a list: say how
+          ?? null;
+        const result = refused ?? await t.handler(safeArgs, deps);
+        const understood = refused ? null : understoodOf(args, scrubSecrets);   // a text that was read as a list: say how
         return { content: [{ type: 'text', text: JSON.stringify(understood ? { ...result, understood } : result, null, 2) }] };
       });
   }

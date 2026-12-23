@@ -8,6 +8,8 @@
 // So it takes only JSON text, one id and one value of an enum; for each other text it shows the form of the list. A tool counts as
 // a writer until markReader() says that it is none.
 
+import { containsSecrets, isSecretShapedValue } from './errors.mjs';
+
 const READERS = new WeakSet();
 /** This tool stores nothing: the forms that are a guess are accepted too. */
 export const markReader = (inputSchema) => { READERS.add(inputSchema); };
@@ -15,7 +17,18 @@ export const isReader = (inputSchema) => READERS.has(inputSchema);
 
 // What was made of a text, by the arguments that the tool gets: {'types': ['a', 'b']}.
 const UNDERSTOOD = new WeakMap();
-export const understoodOf = (args) => (args && typeof args === 'object' ? UNDERSTOOD.get(args) ?? null : null);
+const MOST_ITEMS = 20;
+const LONGEST_ITEM = 60;
+const cut = (item) => (typeof item === 'string' && item.length > LONGEST_ITEM ? `${item.slice(0, LONGEST_ITEM)}…` : item);
+/**
+ * How a text of these arguments was read, for the answer, or null. It repeats words of the caller: so only for a call that was not
+ * refused. `scrub` takes the secrets out, before an item is cut: half a token is no longer known as one.
+ */
+export function understoodOf(args, scrub) {
+  const lists = args && typeof args === 'object' ? UNDERSTOOD.get(args) : null;
+  // An argument whose name is that of a secret comes back from `scrub` as one word.
+  return lists ? Object.fromEntries(Object.entries(scrub(lists)).map(([key, found]) => [key, [].concat(found)]).map(([key, list]) => [key, [...list.slice(0, MOST_ITEMS).map(cut), ...(list.length > MOST_ITEMS ? [`… ${list.length - MOST_ITEMS} more`] : [])]])) : null;
+}
 
 const defOf = (type) => type?._zod?.def;
 const accepts = (type, value) => type.safeParse(value).success;
@@ -75,7 +88,11 @@ function listOf(element, value, at) {
   const isChoice = defOf(element)?.type === 'enum' && accepts(element, fit(element, one));
   if (isId(one) || isChoice) return each([one]);
   if (!at.reads) { at.texts.push({ path: at.path, form: FORMS[defOf(element)?.type] ?? '["first", "second"]' }); return undefined; }
-  const list = each(one.split(',').map((p) => p.trim()).filter(Boolean));
+  const parts = one.split(',').map((p) => p.trim()).filter(Boolean);
+  // A token of HighLevel (pit-…) or an opaque Bearer in a search word: the check of the arguments does not know it, and the tool would
+  // repeat it. What that check does know is left to it: its answer says more.
+  if (!containsSecrets(one) && parts.some(isSecretShapedValue)) { at.texts.push({ path: at.path, form: null }); return undefined; }
+  const list = each(parts);
   at.lists.push({ path: at.path, list });
   return list;
 }
@@ -126,7 +143,8 @@ export function lenient(inputSchema, options) {
     payload.value = readArgs(inputSchema.shape, payload.value, options, at);
     if (at.texts.length) {
       // The text itself is not repeated: it can hold a credential, and this error is made before our check for one.
-      for (const { path, form } of at.texts) payload.issues.push({ code: 'custom', path, message: `${placeOf(path)} is a list, and it is not clear which items this text means. Nothing was sent. Send a list: ${form}` });
+      for (const { path, form } of at.texts) payload.issues.push({ code: 'custom', path, message: form ? `${placeOf(path)} is a list, and it is not clear which items this text means. Nothing was sent. Send a list: ${form}`
+        : `${placeOf(path)} holds something that looks like a credential (value withheld). Nothing was sent. Take it out.` });
       return payload;
     }
     const note = (result) => {

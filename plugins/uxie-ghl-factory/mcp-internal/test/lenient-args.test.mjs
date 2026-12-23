@@ -8,7 +8,8 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { registerTools } from '../core/tools.mjs';
 import { TOOLS } from './helpers/tools.mjs';
-import { readArgs, isReader } from '../core/lenient-args.mjs';
+import { readArgs, isReader, markReader, lenient, understoodOf } from '../core/lenient-args.mjs';
+import { scrubSecrets } from '../core/errors.mjs';
 import { WRITE_RULES } from '../core/write-rules.mjs';
 
 let client;
@@ -70,6 +71,7 @@ const shape = {
   nums: z.array(z.number()).optional(), one: z.enum(['Up', 'Down']).optional(), o: z.object({ x: z.number(), y: z.string().optional() }).passthrough().optional(),
   items: z.array(z.object({ x: z.number() }).passthrough()).optional(), either: z.union([z.number(), z.object({ x: z.number() }).passthrough()]).optional(), locationId: z.string().optional(),
 };
+const markedReader = (shapeOf) => { const inputSchema = lenient(z.object(shapeOf).passthrough()); markReader(inputSchema); return { name: 'words', description: 'a test tool', inputSchema, capabilities: [] }; };
 const at = (reads) => ({ reads, path: [], lists: [], texts: [] });
 const read = (args, more) => readArgs({ ...shape, ...more }, args, {}, at(true));
 const write = (args, options, where = at(false)) => readArgs(shape, args, options, where);
@@ -152,12 +154,47 @@ test('every write tool: no list argument takes a text with commas, at any depth'
   assert.ok(seen > 40, String(seen));
 });
 
-test('a read tool says how it read a text: find_workflows_using types "a, b"', async () => {
+/** A client whose tools reach a HighLevel that holds nothing. more: what else the server is started with. */
+async function reading(tools, more = {}) {
   const server = new McpServer({ name: 'test-server', version: '0.0.0' }); const asked = [];
-  registerTools(server, { state: {}, makeGw: () => ({ rail: 'jwt', call: async (method, path, body) => { asked.push(body); return { ok: true, status: 200, json: { workflows: [], total: 0, count: 0, hits: [] } }; } }) });
+  registerTools(server, { state: { allowedLocations: new Set(['LOC']) }, makeGw: () => ({ rail: 'jwt', call: async (method, path, body) => { asked.push(body); return { ok: true, status: 200, json: { workflows: [], total: 0, count: 0, hits: [] } }; } }), ...more }, tools);
   const reader = new Client({ name: 'test-client', version: '0.0.0' }); const [a, b] = InMemoryTransport.createLinkedPair();
   await server.connect(b); await reader.connect(a);
-  const go = async (types) => JSON.parse((await reader.callTool({ name: 'find_workflows_using', arguments: { locationId: 'LOC', types } })).content[0].text);
+  return { asked, reader, ask: async (name, args) => (await reader.callTool({ name, arguments: args })).content[0].text };
+}
+
+test('a call that is refused never repeats the text of a list: a token in it appears nowhere in the answer', async () => {
+  const { asked, reader, ask } = await reading();
+  const jwt = `eyJ${'h'.repeat(20)}.${'p'.repeat(24)}.sig`; const pit = `pit-${'0a1b2c3d'.repeat(4)}`;
+  for (const token of [jwt, pit, `Bearer ${jwt}`]) for (const types of [`contact_tag, ${token}`, token, `${token}, ${token}`]) {
+    for (const more of [{}, { inventedKey: 1 }, { locationId: 'OTHER' }, { limit: 0 }]) {
+      const text = await ask('find_workflows_using', { locationId: 'LOC', types, ...more });
+      assert.ok(!text.includes(token) && !text.includes(token.slice(-24)), `${JSON.stringify(more)}: ${text.slice(0, 400)}`); assert.ok(!text.includes('understood'), text.slice(0, 400));
+    }
+  }
+  // Refused for another reason, and nothing in it is secret: still not a word of the text.
+  for (const more of [{ inventedKey: 1 }, { locationId: 'OTHER' }]) {
+    const r = JSON.parse(await ask('find_workflows_using', { locationId: 'LOC', types: 'first_word, second_word', ...more }));
+    assert.equal(r.ok, false); assert.equal('understood' in r, false); assert.ok(!JSON.stringify(r).includes('second_word'));
+  }
+  assert.equal(asked.length, 0, 'no request was made');
+  await reader.close();
+});
+
+test('what was understood is scrubbed and short, also when the check of the arguments does not know the secret', async () => {
+  const words = markedReader({ words: z.array(z.string()) }); const secret = `ey${'J'.repeat(30)}`;
+  const { reader, ask } = await reading([{ ...words, handler: async () => ({ ok: true, data: {} }) }]);
+  const { understood } = JSON.parse(await ask('words', { words: `${'w'.repeat(300)}, ${Array.from({ length: 40 }, (_, i) => `n${i}`).join(', ')}` }));
+  assert.ok(understood.words[0].length <= 61, String(understood.words[0].length)); assert.match(understood.words[0], /^w+…$/); assert.equal(understood.words.length, 21); assert.equal(understood.words.at(-1), '… 21 more');
+  assert.ok(!(await ask('words', { words: `a, ${secret}` })).includes(secret));
+  assert.deepEqual(understoodOf(words.inputSchema.parse({ words: 'one, two' }), () => ({ words: '<redacted>' })), { words: ['<redacted>'] }, 'a list that was taken out whole');
+  assert.deepEqual(understoodOf(words.inputSchema.parse({ words: `one, ${secret}` }), scrubSecrets).words[0], 'one'); assert.ok(!JSON.stringify(understoodOf(words.inputSchema.parse({ words: `one, ${secret}` }), scrubSecrets)).includes(secret));
+  await reader.close();
+});
+
+test('a read tool says how it read a text: find_workflows_using types "a, b"', async () => {
+  const { asked, reader, ask } = await reading();
+  const go = async (types) => JSON.parse(await ask('find_workflows_using', { locationId: 'LOC', types }));
   const text = await go('contact_tag, customer_reply');
   assert.deepEqual(text.understood, { types: ['contact_tag', 'customer_reply'] }, JSON.stringify(text).slice(0, 300));
   const { understood, ...rest } = text;

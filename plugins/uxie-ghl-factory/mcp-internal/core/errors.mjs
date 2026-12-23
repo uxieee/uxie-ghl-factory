@@ -346,7 +346,7 @@ const SECRET_VALUE_SHAPE = [
   /^Bearer\s+\S{16,}/i, /^Basic\s+[A-Za-z0-9+/=]{12,}/i, /^eyJ[\w-]+\.[\w-]+\./, /^(sk|rk|pk)_(live|test)_/,
   /^pit-[0-9a-f-]{20,}/i, /^AIza[0-9A-Za-z_-]{30,}/, /^gh[pousr]_[A-Za-z0-9]{30,}/, /^xox[abpr]-/,
 ];
-const isSecretShapedValue = (v) => typeof v === 'string' && SECRET_VALUE_SHAPE.some((re) => re.test(v.trim()));
+export const isSecretShapedValue = (v) => typeof v === 'string' && SECRET_VALUE_SHAPE.some((re) => re.test(v.trim()));
 // The same names as PROPERTIES of a header-like map: headers: { 'X-Hook-Secret': '…' }.
 const PAIR_MAP_PARENTS = new Set(['headers', 'header', 'parameters', 'params', 'queryparams', 'querystring', 'customdata', 'keyvaluedata', 'cookies']);
 // An empty value and one we already redacted carry no credential (same reasoning as the key-name rule's exemptions).
