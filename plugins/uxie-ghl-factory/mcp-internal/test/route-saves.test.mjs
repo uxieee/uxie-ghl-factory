@@ -8,7 +8,7 @@ import { ROUTE_SAVES } from '../core/route-saves.mjs';
 const bare = (route) => route.replace(/\{[^}]+\}/g, '{}');
 const CATALOGUE = new Set(JSON.parse(readFileSync(new URL('../catalog/internal-endpoints.json', import.meta.url))).endpoints?.map((r) => bare(`${r.method} ${r.path}`)) ?? []);
 const TODAY = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
-const PARTS = new Set(['save', 'proof', 'read', 'keys', 'names', 'empties', 'keeps', 'fixed', 'follows', 'along', 'refuse']);
+const PARTS = new Set(['save', 'proof', 'read', 'keys', 'names', 'also', 'empties', 'keeps', 'fixed', 'follows', 'along', 'refuse', 'byType', 'tool']);
 
 /** What is wrong with one row, in words. */
 function faults(route, row) {
@@ -31,12 +31,13 @@ function faults(route, row) {
   say(keeps.length > 0 && proof.how !== 'live', 'keeps needs a live proof'); say(keeps.some((k) => fixed.includes(k) || keys?.includes(k)), 'a field stands in one list only');
   say(Object.entries(along).some(([k, v]) => typeof v !== 'string' || keys?.includes(k)), 'along is {field of the save: name of the parameter}');
   say(Object.keys(row).some((k) => !PARTS.has(k)), 'a part that nobody reads');
+  say(Object.keys(row.also ?? {}).some((k) => !empties?.includes(k)), 'also is for fields that a save empties');
   return out;
 }
 
 test('each row is complete, and "replaces" and "merges" have a live proof', () => {
   assert.ok(Object.keys(ROUTE_SAVES).length >= 10);
-  for (const [route, row] of Object.entries(ROUTE_SAVES)) assert.deepEqual(faults(route, row), [], route);
+  for (const [route, row] of Object.entries(ROUTE_SAVES)) { assert.deepEqual(faults(route, row), [], route); if (row.byType) for (const dataType of ['TEXT', 'FILE_UPLOAD']) { const { byType, ...rest } = row; assert.deepEqual(faults(route, { ...rest, ...byType({ dataType, picklistOptions: ['.pdf'], isMultiFileAllowed: true, maxFileLimit: 2 }) }), [], `${route} ${dataType}`); } }
 });
 
 test('each route of the table is a route of the catalogue', () => {
@@ -60,4 +61,11 @@ test('CONTROL: a row without a live proof is refused, and so is each other wrong
 test('outbound config: to switch it on needs the number, and signs the terms again', () => {
   const { refuse } = ROUTE_SAVES['PATCH /agent-deployment/outbound-configs/{configId}']; assert.equal(refuse({}, { enabled: false }), null); assert.equal(refuse({}, { sendingNumber: '1' }), null);
   for (const change of [{ enabled: true }, { enabled: true, sendingNumber: '1' }]) assert.match(refuse({}, change).instead, /set_convai_outbound/);
+});
+
+test('what the live records of 2026-12-23 show stands in the table', () => {
+  const of = (route) => ROUTE_SAVES[route];
+  assert.deepEqual(of('PUT /calendars/{calendarId}').empties, ['openHours']); for (const k of ['slotDuration', 'eventColor']) assert.ok(of('PUT /calendars/{calendarId}').keeps.includes(k), k);
+  for (const route of ['PUT /conversations/filters/custom-views/{viewId}', 'PUT /conversations-ai/employeeConfigs/{configId}', 'PUT /membership/locations/{loc}/posts/{postId}', 'PUT /membership/locations/{loc}/categories/{id}', 'PUT /membership/locations/{loc}/products/{id}']) assert.equal(of(route).save, 'merges', route);
+  for (const route of ['PUT /locations/{loc}/tags/{id}', 'PUT /events-management/event/{eventId}']) assert.equal(of(route).save, 'unknown', route);
 });

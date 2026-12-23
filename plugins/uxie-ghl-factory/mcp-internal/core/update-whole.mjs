@@ -44,7 +44,7 @@ const noObject = (stored, given, path) => (!isMap(given) ? null : isMap(stored) 
 
 /** What will go out, and what it means. `before` is the stored object; `change` uses the names of the read. Nothing is sent here. */
 export function planWhole({ route, before, change: asked, params, table = ROUTE_SAVES }) {
-  const spec = specOf(table, route);
+  const row = specOf(table, route), spec = { ...row, ...row.byType?.(before) };
   const { save, keys, names = {}, keeps = [], fixed = [], follows = [], along = {} } = spec;
   const change = named(asked), fields = Object.keys(change);
   const wanted = pick(fields, (k) => layOver(before[k], change[k]));

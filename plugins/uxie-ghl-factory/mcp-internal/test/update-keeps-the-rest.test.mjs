@@ -52,12 +52,6 @@ test('the preview of a new value does not show the stored secret', async () => {
   const s = server('customValues', { ...VALUE, value: `Use Bearer eyJ${'a'.repeat(24)}.eyJ${'b'.repeat(24)}.${'c'.repeat(30)} here` }), r = await run('manage_custom_value', s, { expectedName: 'Phone line', value: 'Closed' });
   assert.equal(r.code, 'CONFIRM_REQUIRED'); assert.doesNotMatch(JSON.stringify(r), /eyJ/); assert.match(r.data.preview.from.value, /^Use Bearer <redacted>/);
 });
-test('a file field and a list of text boxes get no new name here: one would lose its file types, the other is refused by HighLevel (live 2026-12-23)', async () => {
-  for (const dataType of ['FILE_UPLOAD', 'TEXTBOX_LIST']) for (const confirm of [false, true]) {
-    const s = server('customFields', { id: ID, name: 'Papers', dataType, picklistOptions: ['.pdf'] }), r = await run('manage_custom_field', s, { expectedName: 'Papers', name: 'Documents', confirm });
-    assert.equal(r.code, 'VALIDATION_FAILED'); assert.match(r.remediation, /HighLevel/); assert.deepEqual(s.puts, []);
-  }
-});
 test('something else in the row is lost: the answer is not ok and names it', async () => {
   const field = { id: ID, name: 'Size', dataType: 'SINGLE_OPTIONS', picklistOptions: ['S', 'M'], position: 50 }, s = server('customFields', field, { loses: ['picklistOptions'] });
   const r = await run('manage_custom_field', s, { expectedName: 'Size', name: 'Shirt size', confirm: true });
@@ -87,11 +81,17 @@ test('an update that a late list does not show at once is read again, not sent a
     if (late === 2) { assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.data.readBacks, 2); } else { assert.equal(r.code, 'VERIFY_FAILED'); assert.equal(r.data.answer, 'not-saved'); assert.equal(gets, 4); }
   }
 });
-test('a file field and a list of text boxes get no new name here: one would lose its file types, the other is refused by HighLevel (live 2026-12-23)', async () => {
-  for (const dataType of ['FILE_UPLOAD', 'TEXTBOX_LIST']) for (const confirm of [false, true]) {
-    const s = server('customFields', { id: ID, name: 'Papers', dataType, picklistOptions: ['.pdf'] }), r = await run('manage_custom_field', s, { expectedName: 'Papers', name: 'Documents', confirm });
-    assert.equal(r.code, 'VALIDATION_FAILED'); assert.match(r.remediation, /HighLevel/); assert.deepEqual(s.puts, []);
-  }
+const FILES = { id: ID, name: 'Papers', dataType: 'FILE_UPLOAD', placeholder: '', picklistOptions: ['.pdf', '.docx'], isMultiFileAllowed: true, maxFileLimit: 2 };
+test('a file field keeps its file types with a new name, by the names that the save takes (live 2026-12-23)', async () => {
+  const p = await run('manage_custom_field', server('customFields', FILES), { expectedName: 'Papers', name: 'Documents' }); assert.equal(p.code, 'CONFIRM_REQUIRED', JSON.stringify(p)); assert.deepEqual(p.data.preview.kept, ['placeholder', 'picklistOptions', 'isMultiFileAllowed', 'maxFileLimit']); assert.equal('notSent' in p.data.preview, false);
+  // As HighLevel does: it takes these three under the names of the create, stores them under the names of the read, and empties a list that is left out.
+  const stores = (s) => { const call = s.call; s.call = async (m, path, b) => { if (m !== 'PUT') return call(m, path, b); const { acceptedFormat, isMultipleFile, maxNumberOfFiles, ...rest } = b; const r = await call(m, path, { ...rest, picklistOptions: acceptedFormat ?? [], isMultiFileAllowed: isMultipleFile, maxFileLimit: maxNumberOfFiles }); s.puts[s.puts.length - 1] = b; return r; }; return s; };
+  const s = stores(server('customFields', FILES)), r = await run('manage_custom_field', s, { expectedName: 'Papers', name: 'Documents', confirm: true }); assert.equal(r.ok, true, JSON.stringify(r)); assert.deepEqual(s.puts, [{ name: 'Documents', placeholder: '', acceptedFormat: ['.pdf', '.docx'], isMultipleFile: true, maxNumberOfFiles: 2 }]); assert.deepEqual(s.rows[0].picklistOptions, ['.pdf', '.docx']);
+  const every = stores(server('customFields', { ...FILES, picklistOptions: [], isMultiFileAllowed: false, maxFileLimit: 1 })); await run('manage_custom_field', every, { expectedName: 'Papers', name: 'Documents', confirm: true }); assert.deepEqual(every.puts, [{ name: 'Documents', placeholder: '', isMultipleFile: false, maxNumberOfFiles: 1 }], 'a field that takes every file has no list to keep');
+  const text = server('customFields', { id: ID, name: 'Size', dataType: 'RADIO', picklistOptions: ['S'] }); await run('manage_custom_field', text, { expectedName: 'Size', name: 'Shirt size', confirm: true }); assert.deepEqual(text.puts, [{ name: 'Shirt size' }], 'the options of another field stay by themselves');
+});
+test('a list of text boxes gets no new name here: each box would get a new id', async () => {
+  for (const confirm of [false, true]) { const s = server('customFields', { id: ID, name: 'Papers', dataType: 'TEXTBOX_LIST', picklistOptions: [{ id: 'a', label: 'First' }] }), r = await run('manage_custom_field', s, { expectedName: 'Papers', name: 'Documents', confirm }); assert.equal(r.code, 'VALIDATION_FAILED'); assert.match(r.detail, /new id/); assert.match(r.remediation, /HighLevel/); assert.deepEqual(s.puts, []); }
 });
 test('a new name for a custom field sends its placeholder and its description, and does not talk about fields that stay by themselves (live 2026-12-23)', async () => {
   const field = { id: ID, name: 'Size', dataType: 'RADIO', placeholder: '', description: 'As on the label', picklistOptions: ['S', 'M'], optionDisplayType: 'list', isAllowedCustomOption: false, parentId: 'Folder00000000000001', position: 50, scopes: ['a'], standard: false, model: 'contact', fieldKey: 'contact.size', locationId: LOC, documentType: 'field', dateAdded: 't' };

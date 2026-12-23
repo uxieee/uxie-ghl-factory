@@ -1,0 +1,46 @@
+// raw_request and the table of saves (core/route-saves.mjs). Where HighLevel empties what a save does not name, a raw save that leaves a filled field
+// out is refused, with the content to send (bl-1579). Only fields that a live save has emptied count. Where nobody knows what a save does to the
+// rest, the save goes out, and its answer says that nobody knows.
+import { CODES, fail, ok } from './errors.mjs';
+import { rawHoursRefusal } from './calendar-hours.mjs';
+import { ROUTE_SAVES } from './route-saves.mjs';
+
+const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isFilled = (v) => v !== undefined && v !== null && v !== '' && !(typeof v === 'object' && Object.keys(v).length === 0);
+const partsOf = (path) => { try { return decodeURIComponent(String(path).split('?')[0]).replace(/\/+$/, '').split('/'); } catch { return []; } };
+
+/** The row of the table that this request saves on: { route, row, params }, or null. */
+export function savedRoute(method, path) {
+  const parts = partsOf(path);
+  for (const [route, row] of Object.entries(ROUTE_SAVES)) {
+    const [verb, template] = route.split(' '), names = template.split('/');
+    if (verb === method && names.length === parts.length && names.every((n, i) => (n.startsWith('{') ? parts[i] !== '' : n === parts[i]))) return { route, row, params: Object.fromEntries(names.flatMap((n, i) => (n.startsWith('{') ? [[n.slice(1, -1), parts[i]]] : []))) };
+  }
+  return null;
+}
+
+/** A raw save that would empty something: the refusal, or null. read(path): a GET with the host and the login of this save. */
+export async function rawSaveRefusal({ method, path, body, read }) {
+  const { route, row, params } = savedRoute(method, path) ?? {};
+  if (row?.save !== 'replaces' || !isMap(body)) return null;
+  if (route === 'PUT /calendars/{calendarId}') return rawHoursRefusal({ method, path, body, read });
+  const saveNames = (spec, k) => [spec.names?.[k] ?? k, ...(spec.also?.[k] ?? [])], isNamed = (spec, k) => saveNames(spec, k).some((n) => Object.hasOwn(body, n));
+  // The parts of an object with a type of its own are known after the read only.
+  if (!row.byType && row.empties.every((k) => isNamed(row, k))) return null;
+  const refusal = (detail, how, data) => ({ ...fail(CODES.VALIDATION_FAILED, detail, `Nothing was sent. ${how} A field that you name with null or an empty value is emptied on purpose.`), ...(data ? { data: ok(data).data } : {}) });
+  const from = row.read.path.replace(/\{([^}]+)\}/g, (_, name) => encodeURIComponent(params[name])), id = Object.values(params).at(-1);
+  let answer; try { answer = await read(from); } catch (error) { if (error?.code === CODES.LOCATION_FORBIDDEN) throw error; answer = null; }
+  if ([400, 404, 422].includes(answer?.status)) return null;      // it is not there: HighLevel says so to the save too
+  const { rows, one } = row.read, list = answer?.ok ? answer.json?.[rows] : null, stored = rows ? (Array.isArray(list) ? list.find((r) => (r?.id ?? r?._id) === id) ?? null : undefined) : answer?.ok && isMap(answer.json?.[one]) ? answer.json[one] : undefined;
+  if (stored === null) return null;
+  if (stored === undefined) return refusal(`HighLevel empties what a save on this route does not name, and nobody could read if something stands in ${row.empties.join(', ')}`, `Use ${row.tool}, or read ${from} and name ${row.empties.join(', ')} in the body too.`);
+  const spec = { ...row, ...row.byType?.(stored) }, lost = spec.empties.filter((k) => isFilled(stored[k]) && !isNamed(spec, k)); if (!lost.length) return null;
+  const nameOf = (k) => saveNames(spec, k)[0];
+  return refusal(`HighLevel empties what a save on this route does not name. These are filled and not in the body: ${lost.map(nameOf).join(', ')}`,
+    `Use ${row.tool}: it keeps them by itself. Or send the same call with the fields of data.keep in the body.`, { keep: Object.fromEntries(lost.map((k) => [nameOf(k), stored[k]])) });
+}
+
+/** For the answer of a raw save on a route where nobody knows what happens to the rest; else null. */
+export function rawSaveNote({ method, path }) {
+  return savedRoute(method, path)?.row.save === 'unknown' ? 'Nobody has seen if HighLevel keeps the fields that this save did not name. Read the object and compare it with what stood there before.' : null;
+}

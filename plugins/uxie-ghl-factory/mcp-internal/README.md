@@ -118,6 +118,13 @@ place of the stored object. Everything else is refused, and the refusal names wh
 account, and the same call goes through. `ownerUnknown:"checked"` is for an object that no list shows: it counts
 for one call and is not remembered. A `#` in the path is refused.
 
+**What a raw save leaves out.** On some routes HighLevel empties the fields that a save does not name, and answers 200.
+`core/route-saves.mjs` holds what live saves have shown, one row for each route. `raw_request` reads the object before
+a save on such a route (custom values, custom fields, calendars). When a filled field is not in the body, it refuses and
+gives the content to send in `data.keep` (`data.openHours` for a calendar) and the typed tool that keeps it. A field
+that is named with null or an empty value is emptied on purpose. Where nobody has seen what happens to the rest (tags,
+events), the save goes out and its answer says so in `note`.
+
 What stays open: an object whose answers never name an account, opened by the other tools by its id alone, looks
 the same as one of ours. An account that was made after the server read the list is not known by its id until the
 next start; its objects still name it. An unknown id deeper inside a raw body is not asked for. And while the
