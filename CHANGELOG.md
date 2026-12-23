@@ -44,6 +44,15 @@ separately (18 known faults closed with a live proof).
   A few tools have no read that settles it and always say unclear after a 5xx: `raw_request`, snapshots, and most course writes.
 
 ### Fixed
+- **A hidden secret is never overwritten with its mark** (bl-1576). A read shows a login or token inside a text as `<redacted>`. When that
+  text was changed and written back, eight tools stored the mark over the real secret and answered "ok": custom values, snippets, chat
+  and voice agents, forms, funnel pages and headers, blog categories. Every tool that writes now refuses the mark before any request and
+  names the field; make that change in HighLevel. Earlier versions have this fault: do not edit a text that holds a key with them.
+- **A registration that is bound to one sub-account reaches fewer others** (bl-1577). The limit looked only at `locationId` and
+  `location_id`. `raw_request` could name another sub-account through `altId`, another letter case, `/locations/{id}` in the path or a
+  list such as `newLocations`, and `check_snapshot_conflicts` through its targets. All of these are refused now, also in files that
+  `edit_workflow` and `repair_workflow` read. Still open: a few tools take a record by its id and do not compare whose it is, and some
+  routes that no catalogue describes. Both repairs were tested against a fake server, not live.
 - **Invoice tools refuse the invoice of another sub-account** (bl-1551). `get_invoice_share_url` and `get_payment_mode` read the invoice
   first and go on only when it names this sub-account. An agency login can reach the invoices of every sub-account.
 - `build_funnel_page` with `publish: true` publishes the version of its own save, never an older one or somebody else's.

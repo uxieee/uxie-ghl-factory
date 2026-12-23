@@ -8,7 +8,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { ok, fail, fromHttp, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, REDACTED } from './errors.mjs';
 import { authStatus, DEFAULT_TOKEN_FILE, readCredentials } from './auth.mjs';
-import { checkLocationBinding } from './location-binding.mjs';
+import { checkLocationBinding, refuseForeignTargets } from './location-binding.mjs';
 import { outwardStepsOf, digestOf } from './publish-confirmation.mjs';
 import { neverStoreTheMark, refuseMark, refuseNewMark } from './never-store-the-mark.mjs';
 import { refuseRawRequest, refuseEmptyWriteBody, matchCatalogRow, refuseRedactedWrite, restoreRedactedForValidation } from './raw-request-guards.mjs';
@@ -6974,6 +6974,8 @@ export const TOOLS = [
         if (args.ops !== undefined) return fail(CODES.VALIDATION_FAILED, 'pass either ops (inline) or opsPath (a file) — not both.', 'Drop one of them.');
         const read = readOpsFile(args.opsPath);
         if (read.failure) return read.failure;
+        const foreign = refuseForeignTargets(read.ops, deps.state?.allowedLocations);   // the limit saw the arguments only
+        if (foreign) return foreign;
         args = { ...args, ops: read.ops };
       }
       // Only what this call sends, also from a file: triggers and new steps too. What a modifyStep brings is judged in the steps that
@@ -7891,6 +7893,8 @@ export const TOOLS = [
         if (args.specPath !== undefined) {
           const read = readSpecFile(args.specPath);
           if (read.failure) return read.failure;
+          const foreign = refuseForeignTargets(read.spec, deps.state?.allowedLocations);
+          if (foreign) return foreign;
           spec = read.spec;
         }
         if (!spec?.stored || typeof spec.stored !== 'object') {
@@ -7920,6 +7924,8 @@ export const TOOLS = [
         }
         const read = readTemplatesFile(args.templatesPath);
         if (read.failure) return read.failure;
+        const foreign = refuseForeignTargets(read.templates, deps.state?.allowedLocations);
+        if (foreign) return foreign;
         args = { ...args, templates: read.templates };
       }
       if (!Array.isArray(args.templates) || !args.templates.length) {
