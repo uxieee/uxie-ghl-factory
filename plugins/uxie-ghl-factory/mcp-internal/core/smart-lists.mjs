@@ -55,6 +55,15 @@ export function classifyFilterSpec(spec) {
       reason: 'filterSpecs.filters is empty — this is what the screen\'s Copy/Save-as path produces, and it means "show every contact", not "not configured yet".',
     };
   }
+  // HighLevel's own "no filter" is one group without anything in it, [{group:'OR',filters:[]}], and it answered "ok" here until 1.52.0 (bl-1598).
+  // A group that is empty beside a full one is dropped by the screen, and the list still filters: so all levels are read before this is said.
+  if (!leaves({ filters }).length) {
+    return {
+      verdict: 'renders-everything',
+      cause: 'no-condition',
+      reason: 'filterSpecs.filters holds no condition at any level, only empty groups. HighLevel writes "no filter" like this, and the list shows every contact.',
+    };
+  }
   const outerGroups = filters.filter(isGroup);
   if (outerGroups.length !== filters.length) {
     return {

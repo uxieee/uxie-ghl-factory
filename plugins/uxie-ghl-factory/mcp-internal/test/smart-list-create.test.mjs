@@ -33,7 +33,7 @@ const TAG_CONDITION = { field: 'tags', operator: 'eq', value: ['test-contact'], 
  * `created` captures the POST body so the envelope can be asserted; the detail read replays it,
  * which is what the real store does — it accepts and returns whatever shape it is given.
  */
-const gwFor = ({ customFields = [], matched = 25, total = 175, createStatus = 201, storedOverride = null } = {}) => {
+const gwFor = ({ customFields = [], matched = 25, total = 175, createStatus = 201, storedOverride = null, countFails = null, countAnswer = { status: 429, json: { message: 'Too Many Requests' } } } = {}) => {
   const seen = { created: null, searches: [] };
   const gw = {
     uid: 'USER1',
@@ -45,6 +45,7 @@ const gwFor = ({ customFields = [], matched = 25, total = 175, createStatus = 20
       if (method === 'POST' && path === '/contacts/search/2') {
         seen.searches.push(body);
         const isControl = Array.isArray(body.filters) && body.filters.length === 0;
+        if (countFails === (isControl ? 'account' : 'filter')) return { ok: false, ...countAnswer };
         return { ok: true, status: 200, json: { total: isControl ? total : matched } };
       }
       if (method === 'POST' && path === '/contacts/smartlist/') {
@@ -172,9 +173,76 @@ test('the search differential runs before the write and reports matched against 
   assert.equal(gw.seen.searches[0].includeTotal, true, 'without includeTotal there is no total');
 });
 
-test('a filter matching every contact is called out — it is not filtering', async () => {
-  const { r } = await run({ conditions: [TAG_CONDITION] }, { matched: 175, total: 175 });
-  assert.match(r.data.preview.differential.warning, /matches EVERY contact/);
+// bl-1598: until 1.52.0 these two were a warning and a remark, and the list was written.
+for (const confirm of [false, true]) {
+  const when = confirm ? 'at confirm' : 'in the preview';
+  for (const [counts, matched, total] of [['all of them', 175, 175], ['more than all: a contact came in between the two counts', 176, 175]]) test(`a filter that matches the whole account is refused ${when} (${counts})`, async () => {
+    const { r, gw } = await run({ conditions: [TAG_CONDITION], confirm }, { matched, total });
+    assert.equal(r.ok, false); assert.equal(r.code, 'VALIDATION_FAILED');
+    assert.match(r.detail, new RegExp(`matches everybody: ${matched} of ${total} contacts`));
+    assert.match(r.remediation, /Nothing was written/); assert.match(r.remediation, /allowEverybody:true/);
+    assert.deepEqual([r.data.differential.matched, r.data.differential.accountTotal], [matched, total]);
+    assert.equal(gw.seen.created, null, 'nothing may be written');
+  });
+  for (const countFails of ['filter', 'account']) test(`no answer to the count of the ${countFails} is refused ${when}`, async () => {
+    const { r, gw } = await run({ conditions: [TAG_CONDITION], confirm }, { countFails });
+    assert.equal(r.ok, false); assert.equal(r.code, 'VALIDATION_FAILED');
+    assert.match(r.detail, /could not be counted/); assert.match(r.detail, /everybody/);
+    assert.match(r.remediation, /Nothing was written/); assert.match(r.remediation, /again in a minute/);
+    assert.equal(gw.seen.created, null, 'nothing may be written');
+  });
+}
+
+test('the reason why the count failed leads to the right next step', async () => {
+  const bad = (await run({ conditions: [TAG_CONDITION] }, { countFails: 'filter', countAnswer: { status: 422, json: { message: 'Invalid Operator (gt) passed for field' } } })).r;
+  assert.equal(bad.code, 'VALIDATION_FAILED'); assert.match(bad.detail, /Invalid Operator \(gt\)/); assert.match(bad.remediation, /correct it/); assert.doesNotMatch(bad.remediation, /in a minute/);
+  const old = (await run({ conditions: [TAG_CONDITION] }, { countFails: 'filter', countAnswer: { status: 401, json: { message: 'Unauthorized' } } })).r;
+  assert.equal(old.code, 'TOKEN_EXPIRED'); assert.match(old.remediation, /internal-connect/);
+  const odd = (await run({ conditions: [TAG_CONDITION] }, { matched: null })).r;      // a 200 without a number
+  assert.equal(odd.code, 'VALIDATION_FAILED'); assert.match(odd.detail, /could not be counted/);
+});
+
+test('the caller says that everybody is meant: both cases go through, and the answer keeps the numbers', async () => {
+  const all = await run({ conditions: [TAG_CONDITION], confirm: true, allowEverybody: true }, { matched: 175, total: 175 });
+  assert.equal(all.r.ok, true, JSON.stringify(all.r)); assert.ok(all.gw.seen.created);
+  assert.match(all.r.data.differential.warning, /matches everybody/);
+  const blind = await run({ conditions: [TAG_CONDITION], confirm: true, allowEverybody: true }, { countFails: 'filter' });
+  assert.equal(blind.r.ok, true, JSON.stringify(blind.r)); assert.equal(blind.r.data.differential.matched, null);
+  assert.match(blind.r.data.differential.warning, /could not be counted/);
+  assert.equal((await run({ conditions: [TAG_CONDITION], allowEverybody: true }, { matched: 175, total: 175 })).r.code, 'CONFIRM_REQUIRED', 'the preview stays');
+});
+
+test('allowEverybody does not open the other refusals: no condition, or a field that the account does not have', async () => {
+  for (const args of [{ conditions: [] }, { groups: [{ conditions: [] }] }, { conditions: [{ field: 'custom_fields.gone', operator: 'eq', value: 'x' }] }]) {
+    const { r, gw } = await run({ ...args, confirm: true, allowEverybody: true });
+    assert.equal(r.code, 'VALIDATION_FAILED'); assert.equal(gw.seen.created, null);
+  }
+});
+
+test('nobody matching is said first in the preview, and first in the answer', async () => {
+  const seen = await run({ conditions: [TAG_CONDITION] }, { matched: 0, total: 175 });
+  assert.equal(seen.r.code, 'CONFIRM_REQUIRED');
+  assert.match(seen.r.detail, /^This filter matches nobody now: 0 of 175 contacts\./);
+  assert.equal(Object.keys(seen.r.data.preview)[0], 'matchesNobody'); assert.match(seen.r.data.preview.matchesNobody, /0 of 175/);
+  const made = await run({ conditions: [TAG_CONDITION], confirm: true }, { matched: 0, total: 175 });
+  assert.equal(made.r.ok, true); assert.equal(Object.keys(made.r.data)[0], 'matchesNobody');
+  const some = await run({ conditions: [TAG_CONDITION] });
+  assert.doesNotMatch(some.r.detail, /nobody/); assert.equal('matchesNobody' in some.r.data.preview, false);
+});
+
+test('an account without contacts is no reason to refuse: nobody is there to be shown', async () => {
+  const { r } = await run({ conditions: [TAG_CONDITION], confirm: true }, { matched: 0, total: 0 });
+  assert.equal(r.ok, true, JSON.stringify(r)); assert.match(r.data.matchesNobody, /0 of 0/);
+});
+
+// The search joins the groups at the top level with AND, whatever each of them says (corpus: platform/30-types/contact-filter-dsl.md). Sent side by
+// side, "tag a OR tag b" was counted as "tag a AND tag b". A refusal rests on this number now, so it has to be the number of this list.
+test('several groups are counted the way they are stored: inside the outer group, with its OR or AND', async () => {
+  for (const outerMatch of ['OR', 'AND']) {
+    const { gw } = await run({ groups: [{ conditions: [TAG_CONDITION] }, { match: 'OR', conditions: [{ field: 'email', operator: 'exists' }] }], outerMatch, confirm: true });
+    assert.deepEqual(gw.seen.searches[0].filters, [{ group: outerMatch, filters: [{ group: 'AND', filters: [TAG_CONDITION] }, { group: 'OR', filters: [{ field: 'email', operator: 'exists' }] }] }]);
+    assert.deepEqual(gw.seen.searches[0].filters, gw.seen.created.filterSpecs.filters);
+  }
 });
 
 test('the search preflight uses the SEARCH envelope, which is deliberately not the stored one', async () => {
@@ -255,7 +323,7 @@ test('a create that returns 2xx without an id refuses to retry — there is no d
   gw.call = async (method, path, body) => {
     if (method === 'POST' && path === '/contacts/smartlist/') return { ok: true, status: 201, json: {} };
     if (method === 'GET' && path.startsWith('/locations/')) return { ok: true, status: 200, json: { customFields: [] } };
-    if (method === 'POST' && path === '/contacts/search/2') return { ok: true, status: 200, json: { total: 1 } };
+    if (method === 'POST' && path === '/contacts/search/2') return { ok: true, status: 200, json: { total: body.filters.length ? 1 : 2 } };
     throw new Error(`unexpected ${method} ${path}`);
   };
   const r = await create.handler(

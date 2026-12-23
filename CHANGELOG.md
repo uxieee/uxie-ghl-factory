@@ -39,6 +39,11 @@ in the answer of the tool at the moment when it matters.
 - **A name in an id field of a workflow step becomes the id** (bl-1595), in a build, an added step and a changed step: pipeline, stage, calendar, user, workflow and
   agent. It went out as it stood, HighLevel stored it, and the step did nothing. A name that nobody has or that two objects have is refused before any write, with
   names and ids. A stage is looked up inside its pipeline only.
+- **`create_smart_list` refuses a list that would show everybody** (bl-1598): when the filter matches the whole account, and when nobody could count it. Both were
+  only a remark before, and the list was written. `allowEverybody: true` is for a list that is meant for everybody. A filter that matches nobody is said first. Several
+  groups joined with OR were counted as if they were joined with AND; the number is now that of the list.
+- **`check_smart_lists` finds a list without any condition** (bl-1598). HighLevel writes "no filter" as one empty group, and such a list was called right. The advice now
+  fits the cause: a list without a condition needs one, a list with the wrong nesting needs the right one.
 - **`replace_text` without `extras.find` is refused**, because HighLevel skips such a step on every run (bl-483).
 - **`unpublish_workflows` says what is known about the people in a wait**: in time waits at least 8 were held and 1 went on (bl-1513). So a message can still go out.
 - **`find_workflows_using` leaves out triggers of deleted workflows** and says how many (bl-462). Asked with a `workflowId`, it names the call that

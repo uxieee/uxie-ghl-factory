@@ -124,7 +124,8 @@ The server's own question can show ids only. Ask yours in words, with every blan
 
 ## 8. What the plugin's own tools add
 
-- `create_smart_list` makes the list and shows how many it holds; `check_smart_lists` finds lists that show everybody (both seen). A number filter
+- `create_smart_list` makes the list, shows how many it holds and refuses one that matches everybody; `check_smart_lists` finds lists that show everybody (making,
+  counting and finding were seen; the refusal is new). A number filter
   "greater than", written by command, showed nobody in the app (seen). A list on the last appointment: not built by us. Open a new list once in the app.
 - Not known: whether `emails-v3__list-audience-options` shows a list that our tool made. If not, use a tag.
 - `emails-v3__create-email-template` saves a design for campaigns and automations. `create-ghl-workflow` builds the automation; one can also start
