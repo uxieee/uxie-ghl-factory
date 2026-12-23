@@ -37,19 +37,20 @@ const STEPS = [
   { id: 's2', type: 'add_contact_tag', name: 'Tail', next: null, parentKey: 's1', order: 1, attributes: { tags: ['b'] } }];
 /** `turns`: the status that the workflow has after a save of its steps. `stuck`: change-status answers 200 and does nothing. */
 export function workflows({ status = 'draft', turns = null, stuck = false, fault, triggers = [] } = {}) {
-  const db = { doc: { _id: 'WID', id: 'WID', name: 'W', status, version: 7, dateUpdated: 'd7', workflowNote: null, workflowData: { templates: structuredClone(STEPS) } }, triggers: structuredClone(triggers), notes: [] };
+  const db = { doc: { _id: 'WID', id: 'WID', name: 'W', status, version: 7, dateUpdated: 'd7', workflowNote: null, workflowData: { templates: structuredClone(STEPS) } }, triggers: structuredClone(triggers), notes: [], tags: ['a', 'b'] };
   const answer = ({ doc, ...d }, { method, path, body }) => {
     const save = (change) => Object.assign(doc, change, { version: doc.version + 1, dateUpdated: `d${doc.version + 1}` });
     if (method === 'GET' && path.startsWith('/workflow/LOC/WID?')) return doc;
     if (method === 'GET' && path.startsWith('/workflow/LOC/trigger?')) return d.triggers;
-    if (method === 'GET') return { customFields: [], customValues: [], tags: [{ name: 'a' }, { name: 'b' }], triggers: [], pipelines: [], calendars: [], users: [], forms: [] };
+    if (method === 'GET' && path === '/locations/LOC/tags') return { tags: d.tags.map((name) => ({ name })) };
+    if (method === 'GET') return { customFields: [], customValues: [], triggers: [], pipelines: [], calendars: [], users: [], forms: [] };
     if (CHECK.test(path)) return { valid: true, errors: [], results: [] };
     if (path === '/workflow/LOC/change-status') { if (!stuck) save({ status: body.status }); return {}; }
     if (path === '/workflow/LOC/WID') { save({ workflowData: structuredClone(body.workflowData), status: turns ?? doc.status }); return {}; }
     if (path === '/workflow/LOC/trigger') { const row = { ...body, id: `t${d.triggers.length + 1}` }; d.triggers.push(row); return row; }
     if (path.includes('/update-workflow-note/')) { save({ workflowNote: { content: body.content } }); return {}; }
     if (path.startsWith('/workflows/sticky-note')) { d.notes.push(body); return { _id: `n${d.notes.length}` }; }
-    if (path === '/locations/LOC/tags') return { tag: { name: body.name } };
+    if (path === '/locations/LOC/tags') { d.tags.push(body.name); return { tag: { name: body.name } }; }
     throw new Error(`unexpected ${method} ${path}`);
   };
   const a = gateway({ db, fault, answer, loc: 'LOC', uid: 'USER' });
