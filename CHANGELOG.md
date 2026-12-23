@@ -13,13 +13,14 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
-## [1.51.0] - Unreleased
+## [1.51.0] — 2026-12-23
 
 **A small change of a calendar keeps its opening hours, and one call names the known faults of your chat bots and phone agents.** Tested with
-recorded and made-up answers of HighLevel. Two parts were also seen in a live test account on 2026-12-23. The effect of a save on the opening
-hours was read there. And a raw save that would empty a filled field was refused, for a custom value and for a field for files: nothing was
-sent, and the same call with `data.keep` in it was taken and kept everything. The parts about chat bots and their flows were tested with
-made-up answers only.
+recorded and made-up answers of HighLevel. Two parts have also run in a live test account, on 2026-12-23. An
+event calendar got a new colour from `update_calendar` and kept its hours; a raw save without the hours was refused, and nothing was sent; the
+same save with the hours changed nothing else. A raw save that would empty a custom value or the types of a field for files was refused too,
+and with `data.keep` in it the same call was taken and kept everything. The parts about chat bots and their flows were tested with made-up
+answers only.
 
 **The assistant tells you what HighLevel does and does not say itself.** Each of these sentences comes from work in a real account, and it stands
 in the answer of the tool at the moment when it matters.
@@ -100,12 +101,15 @@ in the answer of the tool at the moment when it matters.
 
 ## [1.50.0] — 2026-12-23
 
+_Not published by itself: 1.51.0 is the first release that holds it._
+
 **New pages stay closed until you open them, and work needs fewer requests.** The assistant can prepare a page without visitors seeing it
 half done, it builds a small workflow with 8 requests to HighLevel instead of 35, and it starts again less often because of a small slip
 in a call. In a folder that is bound to one client, it stops when
 something belongs to another client; the first entry names what it cannot see. Every part was tested with recorded or made-up answers of
-HighLevel. Three parts have also run in a live test account, on 2026-12-23: the refusal of wrong arguments, the search for triggers, and
-the held email that a fast-forward no longer skips.
+HighLevel. Five parts have also run in a live test account, on 2026-12-23: the refusal of wrong arguments, the search for triggers, the
+held email that a fast-forward no longer skips, one link changed in a text of 23,000 characters with nothing else on the page moving, and a
+page of 1.1 MB built and edited from a file.
 
 ### Changed
 - **A server that is bound to one client's account does not open or change the objects of another client** (bl-1578). One login reaches
@@ -133,7 +137,8 @@ the held email that a fast-forward no longer skips.
   once, often with a second address that nobody asked for. `edit_funnel` now hides each page that it makes, with both addresses: a new
   or copied step, an imported or restored page, a store. To open a page, run `edit_funnel` with op `publish-page`;
   `leavePublic: true` opens it at once, as before. `publish: true` in `build_funnel_page` publishes the content only. The second page
-  of a split test stays open, because the test sends visitors there; its extra address is hidden.
+  of a split test stays open, because the test sends visitors there; its extra address is hidden. The preview link of the page builder
+  (`…/preview/<page id>`) still opens for everybody who has it, for a hidden page too.
 - **An argument that a tool does not know is refused at every level** (bl-935, bl-1084, bl-1246). An unknown key inside an object was
   dropped, so the call answered "ok" and changed nothing. The refusal names the place and the keys that are allowed there. It names your key
   only when it looks like one of them, because a key can hold something private. It comes before any request; the ops of `edit_workflow` are
@@ -188,7 +193,7 @@ the held email that a fast-forward no longer skips.
 
 ## [1.49.0] — 2026-12-23
 
-_Not published by itself: 1.50.0 is the first release that holds it._
+_Not published by itself: 1.51.0 is the first release that holds it._
 
 **Workflow edits that change only what you name, and answers you can trust.** If you edit workflows with an earlier version, update:
 one delete operation could remove every step after the one you named. This version was tested in a live HighLevel test account:
