@@ -5133,6 +5133,8 @@ export const TOOLS = [
         circuit: deps.auditCircuit ?? pacing.circuit,
       });
       const bundle = await getAiConfigurationBundle({ auditGateway, input: args });
+      // The check reads more (actions, calendars, workflows …), so all agents with every setting come without it.
+      if (args.view !== 'checks' && config.agentId === null) return ok({ ...bundle, checks: { says: 'NOT CHECKED: nobody looked for faults in this answer. Call with view:"checks" for all agents, or with one agentId.' } });
       const limiter = deps.auditLimiter ?? pacing.limiter, states = statesFor(args, deps, { gw: { throttleMs: 0, jitterMs: 0 }, pace: (run) => limiter.schedule(run) });
       const { checks, agents, records } = await checkBundle({ bundle, agentId: config.agentId, states });
       if (config.agentId !== null && !agents.length) {

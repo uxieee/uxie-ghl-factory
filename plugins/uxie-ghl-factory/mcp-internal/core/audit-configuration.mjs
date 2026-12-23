@@ -70,7 +70,7 @@ import { CODES } from './errors.mjs';
 // AI_OUTBOUND_UNREADABLE). No key was removed or renamed, and `complete` keeps its meaning — any
 // warning on a component makes it incomplete — so a 1.0.0 reader keeps working; a reader that
 // branches on the closed warning vocabulary must learn the two new codes.
-// 1.3.0: ADDITIVE. The tool adds `checks` and, on a chat agent, `actionRecords` (core/agent-check.mjs); `agentId` reads one agent.
+// 1.3.0: ADDITIVE. The tool adds `checks` (core/agent-check.mjs); `agentId` reads one agent, and a chat agent then gets `actionRecords`.
 export const AUDIT_CONFIGURATION_CONTRACT_VERSION = '1.3.0';
 
 // Budgets are inputs; page sizes are NOT. Both page sizes below are the maximum the

@@ -38,9 +38,15 @@ test('each read goes to the host where it was seen to answer, and an agent that 
   assert.equal((await run({ agentId: 'man1' })).rails.jwt, undefined);
 });
 
-test('the full answer keeps every field, and gets the check and the actions of a chat agent', async () => {
-  const { r } = await run({ view: undefined }); for (const key of ['appliedQueries', 'boundLocationId', 'capabilityVersion', 'capturedAt', 'companyId', 'complete', 'components', 'contractVersion', 'locationBinding', 'rateLimit', 'truncated', 'warnings', 'checks']) assert.ok(key in r.data, key); assert.equal(r.data.contractVersion, '1.3.0'); assert.deepEqual(kinds(r), ALL);
-  const [bot] = r.data.components.conversation_ai.items; for (const key of ['id', 'row', 'tombstone', 'detailRead', 'detail', 'routingRead', 'routing', 'outboundRead', 'outbound', 'outboundArmed']) assert.ok(key in bot, key); assert.deepEqual(bot.actionRecords[0], { id: 'act1', name: 'Book', type: 'appointmentBooking', details: { calendarActionType: 'single', calendarId: OFF } }); assert.equal('actionRecords' in r.data.components.voice_ai.items[0], false);
+const CHECK_READS = /\/(?:actions\/search|employees\/models|chat-widget|tags|calendars|workflow)\b/;
+test('the full answer of all agents costs no read of the check, and says in one line where the faults are looked for', async () => {
+  for (const view of [undefined, 'full']) { const { r, calls, rails } = await run({ view }); assert.equal(r.ok, true); assert.deepEqual(calls.filter((c) => CHECK_READS.test(c)), []); assert.equal(rails.jwt, undefined); assert.deepEqual(Object.keys(r.data.checks), ['says']); assert.match(r.data.checks.says, /^NOT CHECKED: .*view:"checks"/); assert.doesNotMatch(r.data.checks.says, /\n/); assert.equal('actionRecords' in r.data.components.conversation_ai.items[0], false); assert.equal(r.data.contractVersion, '1.3.0');
+    for (const key of ['appliedQueries', 'boundLocationId', 'capabilityVersion', 'capturedAt', 'companyId', 'complete', 'components', 'contractVersion', 'locationBinding', 'rateLimit', 'truncated', 'warnings']) assert.ok(key in r.data, key); }
+});
+
+test('the full answer of one agent keeps every field, and gets the check and the actions of a chat agent', async () => {
+  const { r } = await run({ view: undefined, agentId: 'bot1' }); for (const key of ['appliedQueries', 'boundLocationId', 'capabilityVersion', 'capturedAt', 'companyId', 'complete', 'components', 'contractVersion', 'locationBinding', 'rateLimit', 'truncated', 'warnings', 'checks']) assert.ok(key in r.data, key); assert.equal(r.data.contractVersion, '1.3.0'); assert.deepEqual(kinds(r), ALL.filter((k) => k.startsWith('Bot')));
+  const [bot] = r.data.components.conversation_ai.items; for (const key of ['id', 'row', 'tombstone', 'detailRead', 'detail', 'routingRead', 'routing', 'outboundRead', 'outbound', 'outboundArmed']) assert.ok(key in bot, key); assert.deepEqual(bot.actionRecords[0], { id: 'act1', name: 'Book', type: 'appointmentBooking', details: { calendarActionType: 'single', calendarId: OFF } }); const phone = (await run({ view: undefined, agentId: 'voice1' })).r; assert.deepEqual(kinds(phone), ['Phone certain CALENDAR_IS_OFF']); assert.equal('actionRecords' in phone.data.components.voice_ai.items[0], false);
 });
 
 test('what could not be read is named with what follows from it, and is no finding', async () => {
