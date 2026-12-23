@@ -7,6 +7,22 @@
 // Proven live 2026-09-28 on a trigger-less TEST workflow: tag B restored to v3's tag A, status draft,
 // meta.versionRestore set, history gained v5 (knowledge sniffs/workflows-wave1-2026-09-25/live-3BM-versions.json).
 // Pure functions only. The tool in tools.mjs does the I/O.
+import { fingerprintDocument } from '../../skills/create-ghl-workflow/engine/digest.mjs';
+
+/**
+ * What a preview was made on: {version, fingerprint}. A restore replaces the whole workflow, and a draft save leaves no version in the
+ * history: work that came after the preview would be lost for good. So here every change counts, also a setting (it moves the version) and
+ * a trigger that was switched on (it does not).
+ */
+export const restoreToken = (wf, triggers) => ({ version: wf.version ?? null, fingerprint: fingerprintDocument([...(wf.workflowData?.templates ?? []),
+  ...(triggers ?? []).map((t) => ({ id: t.id ?? t._id, type: t.type, name: t.name ?? null, active: t.active ?? null, conditions: t.conditions ?? [] })).sort((a, b) => String(a.id).localeCompare(String(b.id)))]) });
+export const sameToken = (a, b) => (a.version ?? null) === (b.version ?? null) && a.fingerprint === b.fingerprint;
+
+// The last preview of each workflow in this server, for a confirm without the token. By the state of the server, so that two never mix.
+const PREVIEWS = new WeakMap();
+const previewsOf = (state) => { if (!PREVIEWS.has(state)) PREVIEWS.set(state, new Map()); return PREVIEWS.get(state); };
+export const rememberPreview = (state, key, token) => { if (state) previewsOf(state).set(key, token); };
+export const rememberedPreview = (state, key) => (state ? previewsOf(state).get(key) ?? null : null);
 
 const SETTINGS_KEYS = ['timezone', 'stopOnResponse', 'allowMultiple', 'allowMultipleOpportunity', 'autoMarkAsRead', 'window', 'senderAddress', 'eventStartDate'];
 

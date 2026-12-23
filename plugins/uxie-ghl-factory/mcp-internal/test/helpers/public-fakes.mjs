@@ -45,18 +45,26 @@ export function meanwhile(a, matches, act) {
 }
 /** A person clicks "Publish" in HighLevel. A click is a save of its own: it carries the id of the person and the next version. */
 export const publishes = (by) => ({ doc }) => Object.assign(doc, { status: 'published', updatedBy: by, version: doc.version + 1 });
-/** `turns`: the status that the workflow has after a save of its steps. `stuck`: change-status answers 200 and does nothing. */
-export function workflows({ status = 'draft', turns = null, stuck = false, fault, triggers = [] } = {}) {
-  const db = { doc: { _id: 'WID', id: 'WID', name: 'W', status, version: 7, dateUpdated: 'd7', updatedBy: EARLIER, workflowNote: null, workflowData: { templates: structuredClone(STEPS) } }, triggers: structuredClone(triggers), notes: [], tags: ['a', 'b'] };
-  const answer = ({ doc, ...d }, { method, path, body }) => {
+/** `turns`: the status that the workflow has after a save of its steps. `stuck`: change-status answers 200 and does nothing. `version3`: what
+ *  the history holds. With `deps.orchestrate` the fake makes the blank workflow NEW, as the builder does before it fills it from a version. */
+export function workflows({ status = 'draft', turns = null, stuck = false, fault, triggers = [], version3 = null } = {}) {
+  const db = { doc: { _id: 'WID', id: 'WID', name: 'W', status, version: 7, dateUpdated: 'd7', updatedBy: EARLIER, workflowNote: null, workflowData: { templates: structuredClone(STEPS) } }, triggers: structuredClone(triggers), notes: [], tags: ['a', 'b'], made: null };
+  const answer = ({ doc: named, made, ...d }, { method, path, body }) => {
+    const doc = made && (path.startsWith('/workflow/LOC/NEW') || body?.workflowIds?.includes('NEW')) ? made : named;
     const save = (change) => Object.assign(doc, change, { version: doc.version + 1, dateUpdated: `d${doc.version + 1}` });
-    if (method === 'GET' && path.startsWith('/workflow/LOC/WID?')) return doc;
-    if (method === 'GET' && path.startsWith('/workflow/LOC/trigger?')) return d.triggers;
+    if (method === 'GET' && /^\/workflow\/LOC\/(WID|NEW)\?/.test(path)) return doc;
+    if (method === 'GET' && path === '/workflow/LOC/WID/history-by-number/3') return version3;
+    if (method === 'GET' && path.startsWith('/workflows/status/search/count-per-step')) return { data: [] };
+    if (method === 'GET' && path.startsWith('/workflow/LOC/list?')) return { count: 0, rows: [] };
+    if (method === 'GET' && path.startsWith('/workflow/LOC/trigger?')) return d.triggers.filter((t) => (t.workflowId === 'NEW') === path.includes('workflowId=NEW'));
     if (method === 'GET' && path === '/locations/LOC/tags') return { tags: d.tags.map((name) => ({ name })) };
     if (method === 'GET') return { customFields: [], customValues: [], triggers: [], pipelines: [], calendars: [], users: [], forms: [] };
     if (CHECK.test(path)) return { valid: true, errors: [], results: [] };
     if (path === '/workflow/LOC/change-status') { if (!stuck) save({ status: body.status, updatedBy: body.updatedBy }); return {}; }
-    if (path === '/workflow/LOC/WID') { save({ workflowData: structuredClone(body.workflowData), allowMultiple: body.allowMultiple, status: turns ?? doc.status, updatedBy: body.updatedBy }); return {}; }
+    if (path === '/workflow/LOC/NEW/auto-save') { save({}); return {}; }
+    if (method === 'PUT' && /^\/workflow\/LOC\/(WID|NEW)$/.test(path)) { save({ ...(body.isRestoreRequest ? { name: body.name, meta: body.meta } : {}), workflowData: structuredClone(body.workflowData), allowMultiple: body.allowMultiple, status: turns ?? body.status ?? doc.status, updatedBy: body.updatedBy }); return {}; }
+    if (method === 'POST' && path === '/workflow/LOC') { db.made = { ...structuredClone(db.doc), ...body, _id: 'NEW', id: 'NEW', version: 2, workflowData: { templates: [] } }; return { id: 'NEW' }; }
+    if (method === 'DELETE' && path.startsWith('/workflow/LOC/trigger/')) { d.triggers.splice(d.triggers.findIndex((t) => path.includes(`/${t.id}`)), 1); return {}; }
     if (path === '/workflow/LOC/trigger') { const row = { ...body, id: `t${d.triggers.length + 1}` }; d.triggers.push(row); return row; }
     if (path.includes('/update-workflow-note/')) { save({ workflowNote: { content: body.content } }); return {}; }
     if (path.startsWith('/workflows/sticky-note')) { d.notes.push(body); return { _id: `n${d.notes.length}` }; }
@@ -64,6 +72,7 @@ export function workflows({ status = 'draft', turns = null, stuck = false, fault
     throw new Error(`unexpected ${method} ${path}`);
   };
   const a = gateway({ db, fault, answer, loc: 'LOC', uid: ME });
+  a.deps.orchestrate = async ({ name }, gw) => { const r = await gw.call('POST', '/workflow/LOC', { name, status: 'draft', updatedBy: ME }); await gw.call('GET', '/workflow/LOC/NEW?first=true'); await gw.call('PUT', '/workflow/LOC/NEW/auto-save', {}); return { wid: r.json?.id ?? null }; };
   return { ...a, db, doc: () => db.doc, statusWrites: () => a.calls.filter((c) => c.path.endsWith('/change-status')) };
 }
 

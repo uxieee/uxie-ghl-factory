@@ -142,11 +142,13 @@ export const WRITE_RULES = {
   // As a NEW workflow, the one that the call names is the source, and it does not change: the read must find the new one.
   restore_workflow_version: { next: (a, d) => { const made = d.to?.workflowId ?? d.partialProgress?.workflowCreated;
     return a.asNewWorkflowName && !made ? { tool: 'list_workflows', args: { ...loc(a), search: a.asNewWorkflowName } } : { tool: 'get_workflow_digest', args: { ...loc(a), workflowId: a.asNewWorkflowName ? made : a.workflowId } }; },
+    also: ({ partialProgress: p }) => (p?.documentSaved === false && !p.workflowCreated ? 'The steps are as before, but triggers are replaced already, all or some: preview and restore again, that does both anew.' : ''),
     writes: [newWorkflow('name'),
       changed({ on: 'PUT /workflow/{loc}/{wid}', again: '/workflow/{loc}/{wid}', saved: () => false, json: (v) => v }),
       changed({ on: 'DELETE /workflow/{loc}/trigger/{tid}', again: '/workflow/{loc}/trigger' })],
     reads: CHECKS,
-    noRead: { 'POST /workflow/{loc}/trigger': 'the restore puts the old triggers back one by one; the workflow shows what landed' } },
+    noRead: { 'POST /workflow/{loc}/trigger': 'the restore puts the old triggers back one by one; the workflow shows what landed',
+      'PUT /workflow/{loc}/change-status': 'core/public-guard.mjs sends it and reads the status after it' } },
   unpublish_workflows: { next: (a) => ({ tool: 'list_workflows', args: { ...loc(a), ids: a.workflowIds } }), inTool: true },
   set_workflow_error_alerts: { next: at('get_account_workflow_overview'),
     writes: ['users', 'is-active'].map((k) => changed({ on: `PUT /workflow/{loc}/error-notification/settings/${k}`, again: '/workflow/{loc}/error-notification/settings', seesAll: true })) },

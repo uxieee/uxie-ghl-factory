@@ -24,6 +24,7 @@ function watchCalls(deps, isCheck) {
   const writes = []; let gw = null;
   const before = [], now = [];      // the answers to the GETs before the first write, and after the last one
   const last = (list) => (matches) => list.findLast((r) => matches(r.path))?.json ?? null;
+  const every = [];      // and all of them
   const makeGw = (...given) => {
     const target = deps.makeGw(...given);
     if (target === null || typeof target !== 'object') return target;
@@ -33,7 +34,7 @@ function watchCalls(deps, isCheck) {
       if (!['call', 'callWithMeta', 'stream'].includes(prop)) return v.bind(target);
       return async (...request) => {
         const [verb, path, body] = request; const method = String(verb).toUpperCase();
-        if (method === 'GET') { const r = await v.apply(target, request); if (r?.ok) (writes.length ? now : before).push({ path: String(path), json: r.json }); return r; }
+        if (method === 'GET') { const r = await v.apply(target, request); if (r?.ok) for (const list of [writes.length ? now : before, every]) list.push({ path: String(path), json: r.json }); return r; }
         if (isCheck(method, path)) return v.apply(target, request);
         const write = { path: String(path), body, json: null, accepted: false, stored: false };      // stored: it can be
         writes.push(write); now.length = 0; gw ??= target;
@@ -45,7 +46,7 @@ function watchCalls(deps, isCheck) {
       };
     } });
   };
-  return { makeGw, writes, before: last(before), now: last(now), gw: () => gw, maybeStored: () => writes.some((w) => w.stored) };
+  return { makeGw, writes, before: last(before), now: last(now), first: (matches) => every.find((r) => matches(r.path))?.json ?? null, gw: () => gw, maybeStored: () => writes.some((w) => w.stored) };
 }
 
 const sendWith = (gw) => async ({ method, path, body }) => { try { await gw.call(method, path, body); } catch { /* the read after it decides */ } };
@@ -55,6 +56,7 @@ function withState(answer, { publicState, failure = null, say = '', status }) {
   if (!publicState) return answer;
   if (say && answer.ok === true) return withState(answer, { publicState: { ...publicState, note: say }, status });
   const data = { ...answer.data, ...(status && 'status' in (answer.data ?? {}) ? { status } : {}), publicState };
+  if (status && data.to && 'status' in data.to) data.to = { ...data.to, status };
   if (status && data.partialProgress?.verification) data.partialProgress = { ...data.partialProgress, verification: { ...data.partialProgress.verification, workflowStatus: status } };
   if (!failure) return { ...answer, ...(say ? { remediation: `${answer.remediation ?? ''} ${say}`.trim() } : {}), data: ok(data).data };
   if (answer.ok === true) return { ...failure, data: ok(data).data };
@@ -79,15 +81,17 @@ function doubtAbout({ id, account, log, answer, was, now, uid }) {
   if (!saves.length) return 'no save of this call reached the workflow';
   const by = stateIn(now).updatedBy;
   if (by && by !== uid && by !== stateIn(was).updatedBy) return `it was last saved by ${savedBy(by, uid)}`;
-  const mine = saves.filter((w) => w.path === doc || w.path === note).length;      // a save of a trigger is not known to make a version
+  const mine = saves.filter((w) => [doc, note, `${doc}/auto-save`].includes(w.path)).length;      // a trigger makes no version: a live restore replaced one and saved once, 5 to 6
   const moved = now.version - was.version;
   if (Number.isNaN(moved)) return 'its version is not known';
   return moved > mine ? `it has ${moved} version${moved > 1 ? 's' : ''} since this call began, and it saved ${mine}` : null;
 }
 
-async function workflowAfter({ args: { locationId: account, workflowId: id }, deps, log, answer, waits }) {
+async function workflowAfter({ args: { locationId: account, workflowId }, deps, log, answer, waits, made = null }) {
+  const id = made ?? workflowId;
   const isDoc = (path) => path.split('?')[0] === `/workflow/${enc(account)}/${enc(id)}`;
-  const was = log.before(isDoc); const before = stateIn(was);
+  // A workflow that this call made was asked for as a draft, whatever the first read of it shows.
+  const was = made ? { ...log.first(isDoc), status: 'draft' } : log.before(isDoc); const before = stateIn(was);
   if (!before) return answer;
   const gw = log.gw();
   let now = log.now(isDoc);
@@ -107,6 +111,13 @@ async function workflowAfter({ args: { locationId: account, workflowId: id }, de
   }
   return withState(answer, { publicState, failure, status: (state ?? after).status });
 }
+
+/** restore_workflow_version: the workflow itself, or with asNewWorkflowName the one that it made. The source is not written then. */
+const restoredAfter = (call) => {
+  if (!call.args.asNewWorkflowName) return workflowAfter(call);
+  const made = call.answer.data?.to?.workflowId ?? call.answer.data?.partialProgress?.workflowCreated;
+  return made ? workflowAfter({ ...call, made }) : call.answer;
+};
 
 async function pagesAfter({ args, log, answer, waits }) {
   // With leavePublic a page may be public: then only an answer that is ok says so.
@@ -142,7 +153,7 @@ async function pagesAfter({ args, log, answer, waits }) {
 
 // Per tool: the check, and the read that shows the public state, for the case that the check itself breaks.
 const seeWorkflow = ({ locationId, workflowId }) => readCall({ tool: 'export_workflow', args: { locationId, workflowId } });
-const CHECKS = { edit_workflow: [workflowAfter, seeWorkflow], repair_workflow: [workflowAfter, seeWorkflow],
+const CHECKS = { edit_workflow: [workflowAfter, seeWorkflow], repair_workflow: [workflowAfter, seeWorkflow], restore_workflow_version: [restoredAfter, seeWorkflow],
   edit_funnel: [pagesAfter, ({ locationId, funnelId }) => readCall({ tool: 'get_funnel', args: { locationId, funnelId, view: 'lookups' } })] };
 
 /** Put the check around one tool; every other tool stays as it is. `rule`: its row in core/write-rules.mjs. */

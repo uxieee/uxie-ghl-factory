@@ -71,7 +71,7 @@ import { alignKeyOrder } from '../../skills/create-ghl-workflow/engine/stored.mj
 import { scrubSpecResidual } from './spec-scrub.mjs';
 import { rollupStepCounts, retentionRefusal } from './workflow-step-counts.mjs';
 import { searchWorkflowRoster, shortRoster, withCursor, CURSOR_ADVICE, SEARCH_KEYS } from './workflow-search.mjs';
-import { triggerFromVersion, restoreBody, diffVersion } from './version-restore.mjs';
+import { triggerFromVersion, restoreBody, diffVersion, rememberPreview, rememberedPreview, restoreToken, sameToken } from './version-restore.mjs';
 import {
   getAiConfigurationBundle,
   listWorkflowsComplete,
@@ -2647,7 +2647,7 @@ async function createWorkflowFromVersion(args, deps, gw, wf) {
   const blank = await getWorkflow(gw, args.locationId, nid);
   if (!blank.ok) return withFailureData(fromHttp(blank.status, blank.json), { partialProgress: progress });
   const nwf = blank.json ?? {};
-  const userId = nwf.updatedBy ?? wf.updatedBy ?? null;
+  const userId = gw.uid ?? nwf.updatedBy ?? wf.updatedBy ?? null;
   for (const src of version.triggersData ?? []) {
     const body = triggerFromVersion(src, { workflowId: nid, status: 'draft', locationId: args.locationId, companyId: nwf.companyId ?? wf.companyId, companyAge: nwf.companyAge ?? wf.companyAge, sameWorkflow: false });
     const c = await gw.call('POST', `/workflow/${loc}/trigger`, body);
@@ -2665,13 +2665,13 @@ async function createWorkflowFromVersion(args, deps, gw, wf) {
   const wantIds = templates.map((t) => t.id).sort();
   const gotIds = (after?.workflowData?.templates ?? []).map((t) => t.id).sort();
   const sourceUntouched = src2.ok && Number(src2.json?.version) === Number(wf.version) && src2.json?.status === wf.status;
-  const verified = Boolean(after) && after.name === newName && after.status === 'draft' && JSON.stringify(wantIds) === JSON.stringify(gotIds)
+  const verified = Boolean(after) && after.name === newName && JSON.stringify(wantIds) === JSON.stringify(gotIds)
     && Boolean(after.meta?.versionRestore) && trg.triggers.length === (version.triggersData ?? []).length && sourceUntouched;
   const data = { created: true, verified, sourceUntouched, from: { workflowId: args.workflowId, name: wf.name, version: version.version ?? args.version },
     to: { workflowId: nid, name: after?.name ?? null, version: after?.version ?? null, status: after?.status ?? null, steps: gotIds.length,
       triggers: trg.triggers.map((t) => ({ id: t.id ?? t._id, type: t.type, name: t.name ?? null, status: t.status ?? null })), versionRestore: after?.meta?.versionRestore ?? null },
     progress };
-  if (!verified) return withFailureData(fail(CODES.VERIFY_FAILED, 'GHL accepted the create-from-version but the read-back does not match (name, draft status, steps, versionRestore, trigger count, or the source changed).', 'Inspect data.to against get_workflow_version.'), data);
+  if (!verified) return withFailureData(fail(CODES.VERIFY_FAILED, 'GHL accepted the create-from-version but the read-back does not match (name, steps, versionRestore, trigger count, or the source changed).', 'Inspect data.to against get_workflow_version.'), data);
   return ok(data);
 }
 
@@ -5441,6 +5441,7 @@ export const TOOLS = [
       version: z.number().int().positive().describe('the version number to restore (list_workflow_versions)'),
       asNewWorkflowName: z.string().optional().describe('create a NEW draft workflow from the version under this name instead of restoring in place'),
       allowEmpty: z.boolean().default(false).describe('deliberately restore a version that holds NO steps over a workflow that has steps (refused otherwise)'),
+      previewToken: z.object({ version: z.number().nullable().optional(), fingerprint: z.string() }).optional().describe('data.preview.previewToken: refuses the restore when the workflow changed after the preview'),
       confirm: z.boolean().default(false),
     }),
     capabilities: [
@@ -5455,6 +5456,7 @@ export const TOOLS = [
       { method: 'DELETE', path: '/workflow/{loc}/trigger/{tid}' },
       { method: 'POST', path: '/workflow/{loc}/trigger' },
       { method: 'PUT', path: '/workflow/{loc}/{wid}' },
+      { method: 'PUT', path: '/workflow/{loc}/change-status' },      // as in edit_workflow
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
@@ -5494,11 +5496,23 @@ export const TOOLS = [
           + 'A useful restore target exists only after a publish: pick a version whose get_workflow_version holds steps. Pass allowEmpty:true only if emptying the workflow is what you want.'),
           { versionSteps: targetSteps, currentSteps });
       const diff = diffVersion(wf, version, before.triggers);
-      const preview = { workflowId: args.workflowId, name: wf.name, restoreVersion: version.version ?? args.version, versionStatus: version.status ?? null, currentVersion: wf.version ?? null, steps: { target: targetSteps, current: currentSteps }, landsAs: 'draft', diff };
-      if (args.confirm !== true)
+      const preview = { workflowId: args.workflowId, name: wf.name, restoreVersion: version.version ?? args.version, versionStatus: version.status ?? null, currentVersion: wf.version ?? null, steps: { target: targetSteps, current: currentSteps }, landsAs: 'draft', diff, previewToken: restoreToken(wf, before.triggers) };
+      const previewKey = `${args.locationId}/${args.workflowId}`;
+      if (args.confirm !== true) {
+        rememberPreview(deps.state, previewKey, preview.previewToken);
         return withFailureData(fail(CODES.CONFIRM_REQUIRED, 'Restore preview is ready; no write was sent.', 'Review data.preview (steps added/removed/changed, triggers, settings), then repeat with confirm:true.'), { preview });
+      }
+      // The work of a person. A restore replaces everything, and a draft that was only saved is in no version of the history.
+      const stale = (now) => withFailureData(fail(CODES.PREVIEW_STALE, `the workflow changed after the preview (version ${now.from} then, ${now.to} now). A restore would overwrite that work, and a saved draft is in no version of the history. Nothing was written.`,
+        'Tell the user, preview again, and send the new data.preview.previewToken with confirm:true.'), { preview });
+      const shownToken = args.previewToken ?? rememberedPreview(deps.state, previewKey);
+      if (shownToken && !sameToken(shownToken, preview.previewToken)) return stale({ from: shownToken.version ?? 'unknown', to: wf.version ?? 'unknown' });
+      const readAgain = async () => { const r = await getWorkflow(gw, args.locationId, args.workflowId); return { failure: r.ok ? null : fromHttp(r.status, r.json), version: r.json?.version, status: r.json?.status }; };
+      const first = await readAgain();
+      if (first.failure) return first.failure;
+      if (first.version !== wf.version || first.status !== wf.status) return stale({ from: wf.version, to: first.version });
 
-      const userId = wf.updatedBy ?? null;
+      const userId = gw.uid ?? wf.updatedBy ?? null;
       const progress = { triggersDeleted: [], triggersCreated: [], documentSaved: false };
       for (const t of before.triggers) {
         const tid = t.id ?? t._id;
@@ -5513,6 +5527,12 @@ export const TOOLS = [
         progress.triggersCreated.push(c.json?.id ?? c.json?._id ?? c.json ?? null);
       }
       const mid = await listWorkflowTriggers(gw, args.locationId, args.workflowId);
+      // The version alone: when HighLevel itself turns the workflow on with a trigger of ours, that makes none, and this save ends it.
+      const last = await readAgain();
+      if (last.failure || last.version !== wf.version) {
+        return withFailureData(last.failure ?? fail(CODES.VERSION_CONFLICT, `somebody changed the workflow while the restore ran (version ${wf.version} to ${last.version}), so its steps are not touched. Its triggers are replaced already: ${progress.triggersDeleted.length} trigger(s) deleted, ${progress.triggersCreated.length} made from the version, all switched off.`,
+          'Tell the user. To go on with the restore: preview again. To keep the work of that person: make the old triggers again with edit_workflow, from data.triggersBefore.'), { partialProgress: progress, triggersBefore: before.triggers });
+      }
       const put = await gw.call('PUT', `/workflow/${loc}/${wid}`, restoreBody(version, { name: version.name ?? wf.name, targetVersion: wf.version, userId, oldTriggers: before.triggers, newTriggers: mid.triggers, keep: { workflowNote: wf.workflowNote } }));
       if (!put.ok) return withFailureData(fromHttp(put.status, put.json), { partialProgress: progress, triggersBefore: before.triggers });
       progress.documentSaved = true;
@@ -5521,11 +5541,12 @@ export const TOOLS = [
       const trg = await listWorkflowTriggers(gw, args.locationId, args.workflowId);
       const wantIds = (version.workflowData.templates ?? []).map((t) => t.id).sort();
       const gotIds = (after?.workflowData?.templates ?? []).map((t) => t.id).sort();
-      const verified = Boolean(after) && after.status === 'draft' && JSON.stringify(wantIds) === JSON.stringify(gotIds)
+      // The status is not judged here: core/public-guard.mjs reads it after every way out.
+      const verified = Boolean(after) && JSON.stringify(wantIds) === JSON.stringify(gotIds)
         && Boolean(after.meta?.versionRestore) && trg.triggers.length === (version.triggersData ?? []).length
         && (!wf.workflowNote || after.workflowNote?.content === wf.workflowNote.content);
       const data = { restored: true, verified, from: { version: wf.version, name: wf.name }, to: { version: after?.version ?? null, name: after?.name ?? null, status: after?.status ?? null, steps: gotIds.length, triggers: trg.triggers.map((t) => ({ id: t.id ?? t._id, type: t.type, name: t.name ?? null, status: t.status ?? null })), versionRestore: after?.meta?.versionRestore ?? null }, progress };
-      if (!verified) return withFailureData(fail(CODES.VERIFY_FAILED, 'GHL accepted the restore but the read-back does not match the version (steps, draft status, versionRestore or trigger count).', 'Inspect data.to against get_workflow_version.'), data);
+      if (!verified) return withFailureData(fail(CODES.VERIFY_FAILED, 'GHL accepted the restore but the read-back does not match the version (steps, versionRestore or trigger count).', 'Inspect data.to against get_workflow_version.'), data);
       return ok(data);
     }, args),
   },
