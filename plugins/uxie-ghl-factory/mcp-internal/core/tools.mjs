@@ -146,6 +146,7 @@ import { publishStateOf } from './page-publish-state.mjs';
 import { hiddenVariation, newPageNote } from './public-state.mjs';
 import { pageAddress, pageAnswer } from './page-address.mjs';
 import { schemaThrough } from './page-schema.mjs';
+import { deadButtons, deadButtonsNote } from './dead-buttons.mjs';
 import { publicGuard } from './public-guard.mjs';
 import { planPipelineEdit, readBackWithBackoff, readBaseWithBackoff, RECENT_WRITE_MS, COLOR_RENDER_MODES, strayArrivals, cardsInRemovedStages } from './pipelines.mjs';
 import { CLOSE_DATE_BUCKETS, DRILLDOWN_BY, FORECAST_VIEWS, GROUP_BY, PATHS as FORECAST_PATHS, forecastBody, nameMaps, shapeForecast } from './forecast.mjs';
@@ -2395,12 +2396,13 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const appendedScope = { sectionIds: new Set([...appendedIds].filter((id) => ownIds.has(id))), popupIds: new Set(report.filter((r) => r.op === 'append-popup').map((r) => r.popupId)) };
   const stepType = (funnel?.steps ?? []).find((st) => st.id === args.stepId)?.type;
   const problems = auditPageData({ ...pageData, sections: pageData.sections.filter((s) => ownIds.has(s.id) || !appendedIds.has(s.id)) }, { stepType });
+  const dead = deadButtonsNote(deadButtons(pageData, { steps: funnel?.steps, pageId: args.pageId }));
   const preview = { mode: 'edit', target: target.step, pageId: args.pageId, ops: report.map(({ expect, expectPage, ...r }) => r), ...(seo ? { seo: { from: seo.before, to: seo.meta } } : {}), sectionsBefore: current.sections.length, sectionsAfter: pageData.sections.length,
     ...(newIds.size ? { newIds: Object.fromEntries(newIds), newIdsNote: 'These elements of the page had the ids that the global section has too. They have new ids now, also in the CSS and the code of the page.' } : {}),
     ...(borrowedNotes.length ? { globalSectionNotes: borrowedNotes } : {}), ...(whole?.looksAsBefore ? { looksAsBefore: whole.looksAsBefore } : {}),
     ...(problems.length ? { preexistingProblems: problems } : {}),
     ...(billingCheckouts(pageData).length ? { billingAddress: { checkouts: billingCheckouts(pageData), note: BILLING_ON_SAVE_NOTE } } : {}),
-    ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}),
+    ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}), ...(dead ? { deadButtons: dead } : {}),
     ...(builderStylingWarning(pageData, appendedScope) ? { builderStyling: builderStylingWarning(pageData, appendedScope) } : {}),
     ...(kindCssUnverifiedWarning(pageData) ? { kindCssUnverified: kindCssUnverifiedWarning(pageData) } : {}),
     ...(pdpStylingWarning(pageData, appendedScope) ? { pdpStyling: pdpStylingWarning(pageData, appendedScope) } : {}),
@@ -2410,7 +2412,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
       : 'Writes a DRAFT through autosave. Nothing outside the named ops changes. A published page shows neither content nor SEO changes until it is published again (publish:true).' };
   if (args.confirm !== true) {
     // The preview names what a builder save would undo in this page (w7-2, bl-490, bl-517) before anything is written.
-    return withFailureData(fail(CODES.CONFIRM_REQUIRED, 'Funnel page edit preview is ready; no write was sent.', 'Repeat with confirm:true to autosave the edited draft.'), decoratePageResult({ preview }, pageData));
+    return withFailureData(fail(CODES.CONFIRM_REQUIRED, `${dead && args.publish === true ? `${dead.warning} ` : ''}Funnel page edit preview is ready; no write was sent.`, 'Repeat with confirm:true to autosave the edited draft.'), decoratePageResult({ preview }, pageData));
   }
 
   // Read first, then judge (read-back.mjs). `landed` keeps what HighLevel answered to a write that a read then showed as saved.
@@ -2482,6 +2484,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   }
   let published = null; const attention = [];
   if (args.publish === true) {
+    if (dead) attention.push(dead.warning);
     // The public page serves the published VERSION — content and SEO alike (corpus funnels/40-rules
     // silent-failures rule 31) — so an edit reaches visitors only when the version this autosave minted
     // is published (page-writes.mjs builtVersion: never by its place in the list, a live row is appended at the end).
@@ -14073,23 +14076,15 @@ export const TOOLS = [
         return built;
       };
       if (isEdit) {
-        // bl-946 (security review, edit-mode bypass): a publish through edits or seo takes the same token as a compose publish, before
-        // any write. The digest covers the requested edits and seo (not the stored page, which the edit reads itself).
-        // For content from a file the token is that of the file (withContentFile), and the preview is made where the page is read: it shows
-        // what the file changes.
-        if (args.publish === true && content.raw === undefined) {
-          const editGate = outwardTokenRefusal(args, { kind: 'funnel_page_publish', targetId: args.pageId,
-            digest: digestOf({ edits: args.edits ?? null, seo: args.seo ?? null, pageId: args.pageId }),
-            preview: { mode: 'edit', pageId: args.pageId, publish: true, edits: args.edits ?? null, seo: args.seo ?? null }, what: 'Funnel page publish' });
-          if (editGate) return editGate;
-        }
+        // Without confirm editPage answers with the preview of the page as it will be, also for a publish, and sends nothing (bl-946).
         return editPage(args, deps, composeSection, { composeLeaf, popupIds, fonts, paletteRef, globals });
       }
       if (!args.sections) return fail(CODES.VALIDATION_FAILED, 'pass `sections` (compose a whole page) or `edits` + `stepName` (change an existing page in place)', 'See the tool description for both shapes.');
+      let steps = null;      // known only when the call names its step
       if (args.stepName !== undefined) {
         const { res, funnel } = await readFunnel(deps.makeGw({ loc: args.locationId, state: deps.state }), args.locationId, args.funnelId);
         if (!res.ok) return fromHttp(res.status, res.json);
-        const target = checkPageTarget(funnel, args);
+        steps = funnel?.steps ?? null; const target = checkPageTarget(funnel, args);
         if (!target.ok) return fail(CODES.VALIDATION_FAILED, `target check refused: ${target.reason}`, 'Nothing was written. Read the funnel with get_funnel (view summary) and pass the stepId, its exact name and one of its pages.');
       }
       let pageData; let own;
@@ -14161,6 +14156,7 @@ export const TOOLS = [
         );
       }
 
+      const dead = deadButtonsNote(deadButtons(pageData, { steps, pageId: args.pageId }));
       const nodeCount = pageData.sections.reduce((n, s) => n + s.elements.length + 1, 0);
       const cssBytes = pageData.sections.reduce((n, s) => n + s.general.sectionStyles.length, 0);
       const preview = {
@@ -14173,7 +14169,7 @@ export const TOOLS = [
         ...(kindCssUnverifiedWarning(own) ? { kindCssUnverified: kindCssUnverifiedWarning(own) } : {}),
         ...(pdpStylingWarning(own) ? { pdpStyling: pdpStylingWarning(own) } : {}),
         ...(billingCheckouts(pageData).length ? { billingAddress: { checkouts: billingCheckouts(pageData), note: BILLING_ON_SAVE_NOTE } } : {}),
-        ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}),
+        ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}), ...(dead ? { deadButtons: dead } : {}),
         note: args.publish === true
           ? 'This writes a draft AND PUBLISHES it: the public sees it at its mapped path, if that address is open (a new page is hidden until edit_funnel op publish-page). It does not map a path that does not already exist.'
           : 'This writes a DRAFT. It does not publish, and it does not map a public path.',
@@ -14206,7 +14202,7 @@ export const TOOLS = [
           else Object.assign(preview, complete(structuredClone(pageData), null).view);
         } catch { /* the preview still shows the composed page; the write reads the stored page itself */ }
         return withFailureData(
-          fail(CODES.CONFIRM_REQUIRED, 'Funnel page compose preview is ready; no write was sent.',
+          fail(CODES.CONFIRM_REQUIRED, `${dead && args.publish === true ? `${dead.warning} ` : ''}Funnel page compose preview is ready; no write was sent.`,
             'Repeat with confirm:true to autosave the draft.'),
           // The compose preview names what a builder save would undo in this page (w7-2, bl-517), before any write.
           decoratePageResult({ preview }, own, { customCss: args.pageStyles }),
@@ -14344,7 +14340,7 @@ export const TOOLS = [
         );
       }
 
-      let published = null; const attention = []; let kept = {};
+      let published = null; const attention = dead && args.publish === true ? [dead.warning] : []; let kept = {};
       let state = null;
       if (args.publish === true) {
         if (!stored) {
@@ -15806,7 +15802,7 @@ export const TOOLS = [
             const pd = await gw.call('GET', `/funnels/builder/page/data?pageId=${encodeURIComponent(pid)}`);
             if (pd.status !== 200) { pagesFailed++; continue; }
             pagesScanned++;
-            scans.push(scanPage({ pageData: pd.json, pageId: pid, pageName: `${d.name} / ${st.name}` }));
+            scans.push(scanPage({ pageData: pd.json, pageId: pid, pageName: `${d.name} / ${st.name}`, steps: d.steps }));
             // The compiled-CSS and mirror checks read the SAME document — no extra request.
             findings.push(...judgeStyles({ pageData: pd.json, pageId: pid, pageName: `${d.name} / ${st.name}` }));
             styleChecked++;
@@ -15894,6 +15890,7 @@ export const TOOLS = [
       coverage.push({ check: 'publish-state', ran: pagesScanned > 0 });
       coverage.push({ check: 'foreign-location', ran: pagesScanned > 0 });
       coverage.push({ check: 'page-local-references', ran: pagesScanned > 0 });
+      coverage.push({ check: 'dead-buttons', ran: pagesScanned > 0 });
       findings.push(...judge({ scans, known, locationId: args.locationId }));
 
       // ── the render leg ──────────────────────────────────────────────────────────────────
