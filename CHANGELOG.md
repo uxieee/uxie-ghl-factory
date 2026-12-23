@@ -56,13 +56,16 @@ this version have not run in one yet.
   bot off is given in two cases: for a bot that belongs to the flow and that nobody could reach before, and by `unpublish_workflows` for a bot
   that is live with the flow, but only after a yes of the user, because people get no reply any more then. The same yes stands before the call
   that closes the flow. Every tool that can open a flow says it, in the preview and in the answer: a build, a copy, a publish, a trigger that is
-  added or switched on, and a save that publishes. A bot that is linked to the flow already is named, so that nobody makes a second one, and a
-  trigger that names a bot which does not exist is told.
+  added or switched on, and a save that publishes. A copy into another account says that it needs a bot of that account. A bot that is linked to
+  the flow already is named, so that nobody makes a second one: it is looked for only when the flow holds a trigger or a step of the conversation
+  AI, and in 10 bots at most. A trigger that names a bot which does not exist is told.
 - **In a folder that is bound to one client, this work is no longer refused** (bl-1578, bl-1591). The repair of an action after the check of its
   bot: HighLevel lists the actions in groups by their type, and it takes no account in that request, so the server did not know them as yours. A
   page whose compiled styles hold an old id of another account: it can be edited and published. A custom value that is saved with the old link
-  that it holds already. An id of another account at a new place is refused as before. New: a list
-  that is asked for an object of another account, for example the actions of its bot, is refused as soon as the server knows whose the object is.
+  that it holds already. An id of another account at a new place is refused as before. New: every
+  read that names an object of another account, in its path or its query (the actions of its bot, the notes of its contact), is refused as soon
+  as the server knows whose the object is. Only the read of the object itself is sent: when it has moved to your account, its answer says so,
+  and then all its reads work again.
 - **A refusal of our own does not speak of a failed connection any more**, for example when `update_calendar` asks for `acceptReplaceRisk`.
 - **`create_voiceai_agent` leaves no half agent without a word** (bl-473). The saves run in the order that HighLevel takes, and a booking action
   with trigger fields is refused before anything is sent. A create that stops half way names the agent that exists, what is missing, and the

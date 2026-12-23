@@ -47,8 +47,9 @@ went on saying "published".
 
 - **What stops the bot is its mode:** `update_convai_agent` with `spec: {mode: "off"}`. Or take it off one channel with
   `set_agent_deployment` (`enabled: false`). Both stop it for everybody, so ask first when people write to it.
-- 🔴 **A copy of a flow names the bot of the original**, whether it comes from `duplicate_workflow` or from an exported spec. When
-  that bot is live, leave it as it is: make a new bot with mode "off" for the copy, and name that one in the trigger (step 3).
+- 🔴 **A copy of a flow names the bot of the original**, whether it comes from `duplicate_workflow`, from
+  `copy_workflow_to_location` or from an exported spec. When that bot is live, leave it as it is: make a new bot with mode "off" for the
+  copy, and name that one in the trigger (step 3). In another account the bot of the original does not exist, so the new one is made there.
 - **A new trigger on a flow is on at once**, because the flow is published. To add it as off, put `"active": false` in the trigger
   of `addTrigger`. `modifyTrigger` with `"active": true` turns it on later.
 - After each save `edit_workflow` and `repair_workflow` read the triggers again. One that came on without being asked for is told first.

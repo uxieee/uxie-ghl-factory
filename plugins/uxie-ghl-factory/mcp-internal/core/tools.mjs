@@ -90,7 +90,7 @@ import {
   ROSTER_STATUS_VALUES,
   validateRosterInput,
 } from './audit-configuration.mjs';
-import { ADD_IT_OFF, BOT_FLOW_PREVIEW, BOT_FLOW_RULE, NO_SECOND_BUILD, botFlowSave, botIdsIn, builtBotFlow, isBotFlow, isOn, seenTriggers } from '../../skills/create-ghl-workflow/engine/bot-flow.mjs';
+import { ADD_IT_OFF, BOT_FLOW_PREVIEW, BOT_FLOW_RULE, NO_SECOND_BUILD, botFlowSave, botIdsIn, builtBotFlow, copyElsewhere, isBotFlow, isOn, seenTriggers } from '../../skills/create-ghl-workflow/engine/bot-flow.mjs';
 import { fetchEntities, fetchMarketplace, missingRequiredFields, orchestrate } from '../../skills/create-ghl-workflow/engine/orchestrate.mjs';
 import { buildResolvers } from '../../skills/create-ghl-workflow/engine/resolve.mjs';
 import { accountLists, askOnce, isAccountList, unreadNote } from '../../skills/create-ghl-workflow/engine/account-lists.mjs';
@@ -981,6 +981,10 @@ function triggerRequiresPublish(request, workflowStatus) {
   return request.body?.status === 'draft' && workflowStatus !== 'published';      // sent as off to a published one: modifyTrigger turns it on
 }
 
+/** A copy of the flow of a chat bot in the same account names the bot of the original, and a client can have that one live (engine/bot-flow.mjs). */
+const NAMES_SAME_BOT = `${BOT_FLOW_RULE} The copy names the same bot as the original. That bot stays as it is: the copy needs one of its own before people may enter it.`;
+/** The answer of a tool that copied such a flow: a failure when people can enter the copy now, or when nobody knows it. */
+const answerOfCopy = (copied, data) => (copied?.wrong ? withFailureData(fail(copied.triggersOn ? CODES.PUBLIC_STATE_CHANGED : CODES.VERIFY_UNCLEAR, copied.wrong, copied.next), { ...data, ...(copied.triggersOn ? {} : { answer: 'unclear' }) }) : ok(data));
 // The flow of a chat bot: which bot does it name, and is that one live (core/bots-of-flow.mjs)? Read only when an answer has to speak of the bot.
 const BOT_READS = [{ method: 'GET', path: '/ai-employees/employees/search' }, { method: 'GET', path: '/ai-employees/employees/{agentId}' }];
 
@@ -8446,7 +8450,7 @@ export const TOOLS = [
         let r;
         try { r = await getWorkflow(gw, args.locationId, id); } catch { r = { ok: false, status: null }; }
         const status = r.ok && typeof r.json?.status === 'string' ? r.json.status : null;   // a 200 without a status is a failed read
-        return { workflowId: id, name: r.ok ? (r.json?.name ?? null) : null, status, known: status !== null, found: r.ok || r.status !== 404, bot: r.ok && isBotFlow(r.json) };
+        return { workflowId: id, name: r.ok ? (r.json?.name ?? null) : null, status, known: status !== null, found: r.ok || r.status !== 404, bot: r.ok && isBotFlow(r.json) ? r.json : null };
       };
       const before = [];
       for (const id of ids) before.push(await readOne(id));
@@ -8457,7 +8461,7 @@ export const TOOLS = [
         const triggers = await readTriggers(gw, args.locationId, w.workflowId).catch(() => null);
         flows.push({ ...w, triggers, seen: seenTriggers(triggers) });
       }
-      for (const w of flows) w.off = `${named(w)}: ${await sayBots({ deps, account: args.locationId, workflowId: w.workflowId, flow: { workflowType: 'agent' }, triggers: w.triggers, wasOpen: w.seen.on !== 0, toStop: true })}`;
+      for (const w of flows) w.off = `${named(w)}: ${await sayBots({ deps, account: args.locationId, workflowId: w.workflowId, flow: { ...w.bot, workflowType: 'agent' }, triggers: w.triggers, wasOpen: w.seen.on !== 0, toStop: true })}`;
       const kept = flows.filter((w) => w.status === 'published');
       const cannotBeDraft = kept.length ? { cannotBeDraft: kept.map((w) => ({ workflowId: w.workflowId, name: w.name, status: w.status, triggersOn: w.seen.on, agentIds: botIdsIn(w.triggers) })) } : {};
       const keptSaid = kept.length ? `${kept.length} of ${ids.length} ${kept.length > 1 ? 'are flows of a chat bot' : 'is the flow of a chat bot'} and stay${kept.length > 1 ? '' : 's'} published. ${BOT_FLOW_RULE} ${kept.map((w) => `${named(w)}: ${w.seen.say[0].toLowerCase()}${w.seen.say.slice(1)}`).join('; ')}.` : '';
@@ -9878,9 +9882,8 @@ export const TOOLS = [
         creates: { name: args.newName, parentId: args.parentId ?? null, status: 'draft' },
         note: 'Duplicating READS the source; the source workflow is never modified.',
       };
-      // The copy of a bot flow names the bot of the original, and a client can have that one live (engine/bot-flow.mjs).
       const botFlow = isBotFlow(source, sourceTriggers.triggers);
-      if (botFlow) Object.assign(preview, { creates: { ...preview.creates, status: 'published or draft: HighLevel has no draft for the flow of a chat bot' }, botFlow: `${BOT_FLOW_RULE} The copy names the same bot as the original. That bot stays as it is: the copy needs one of its own before people may enter it. ${await sayBots({ deps, account: args.locationId, workflowId: '<the id of the copy>', flow: source, triggers: sourceTriggers.response.ok ? sourceTriggers.triggers : null, isNew: true })}` });
+      if (botFlow) Object.assign(preview, { creates: { ...preview.creates, status: 'published or draft: HighLevel has no draft for the flow of a chat bot' }, botFlow: `${NAMES_SAME_BOT} ${await sayBots({ deps, account: args.locationId, workflowId: '<the id of the copy>', flow: source, triggers: sourceTriggers.response.ok ? sourceTriggers.triggers : null, isNew: true })}` });
       if (args.confirm !== true) {
         return withFailureData(
           fail(CODES.CONFIRM_REQUIRED, 'Duplicate preview is ready; no write was sent.',
@@ -9909,7 +9912,7 @@ export const TOOLS = [
       const cloneTriggers = await listWorkflowTriggers(gw, args.locationId, newId);
       const cloneTriggerList = cloneTriggers.response.ok ? cloneTriggers.triggers : [];
       const copied = botFlow ? builtBotFlow({ account: args.locationId, id: newId, status: clone?.status ?? null, triggers: cloneTriggers.response.ok ? cloneTriggerList : null, about }) : null;
-      const answer = ok({
+      return answerOfCopy(copied, {
         workflowId: newId,
         ...(copied ? { botFlow: copied } : {}),
         preview,
@@ -9928,7 +9931,6 @@ export const TOOLS = [
         verified: Boolean(clone),
         builderUrl: `https://app.gohighlevel.com/v2/location/${loc}/automation/workflow/${encodeURIComponent(newId)}`,
       });
-      return copied?.wrong ? withFailureData(fail(copied.triggersOn ? CODES.PUBLIC_STATE_CHANGED : CODES.VERIFY_UNCLEAR, copied.wrong, copied.next), { ...answer.data, ...(copied.triggersOn ? {} : { answer: 'unclear' }) }) : answer;
     }, args),
   },
   {
@@ -10237,6 +10239,8 @@ export const TOOLS = [
       { method: 'POST', path: '/workflow/{loc}/{wid}/copy-workflow' },
       { method: 'GET', path: '/workflows/copyWorkflow/statusList' },
       { method: 'GET', path: '/workflows/copyWorkflow/internalLogList' },
+      { method: 'GET', path: '/workflow/{loc}/trigger' },      // of a chat bot's flow: which bot does it name
+      ...BOT_READS,
     ],
     handler: async (args, deps) => guard(async () => {
       const target = String(args.targetLocationId ?? '').trim();
@@ -10284,11 +10288,14 @@ export const TOOLS = [
       const before = await sameName();
       if (!before) return fail(CODES.ENGINE_ABORT, `the target's workflow list could not be read`, 'Nothing was sent.');
       const templates = src.json?.workflowData?.templates ?? [];
+      const listed = await listWorkflowTriggers(gw, args.locationId, args.workflowId), srcTriggers = listed.response.ok ? listed.triggers : null;
+      const botFlow = isBotFlow(src.json, srcTriggers), sameAccount = target === args.locationId;
+      const botWords = (workflowId) => sayBots({ deps, account: target, workflowId, flow: src.json, triggers: srcTriggers, isNew: true });
       const preview = {
         source: { locationId: args.locationId, workflowId: args.workflowId, name, status: src.json?.status ?? null,
           steps: templates.length, triggers: Array.isArray(src.json?.triggers) ? src.json.triggers.length : null },
-        target: { locationId: target, name: targetName, sameAccount: target === args.locationId,
-          existingWithThisName: before.length },
+        target: { locationId: target, name: targetName, sameAccount, existingWithThisName: before.length },
+        ...(botFlow ? { botFlow: sameAccount ? `${NAMES_SAME_BOT} ${await botWords('<the id of the copy>')}` : copyElsewhere(srcTriggers) } : {}),
       };
       // bl-946: the token attests to this preview (source, target, the source's version and name).
       const copyGate = outwardTokenRefusal(args, { kind: 'workflow_copy', targetId: args.workflowId,
@@ -10355,7 +10362,12 @@ export const TOOLS = [
         workflowId: copyId, name: back.json?.name ?? null, status: back.json?.status ?? null,
         steps: (back.json?.workflowData?.templates ?? []).length,
       } : { workflowId: copyId, readBack: back.status };
-      return ok({ preview, copied, stepsMatch: copied.steps === preview.source.steps, copyLog, response: write.json ?? null });
+      const data = { preview, copied, stepsMatch: copied.steps === preview.source.steps, copyLog, response: write.json ?? null };
+      if (!botFlow) return ok(data);
+      if (!sameAccount) return ok({ ...data, botFlow: { status: copied.status ?? null, note: copyElsewhere(srcTriggers) } });
+      const about = await botWords(copyId), copyTriggers = await listWorkflowTriggers(tgw, target, copyId);
+      const said = builtBotFlow({ account: target, id: copyId, status: copied.status ?? null, triggers: copyTriggers.response.ok ? copyTriggers.triggers : null, about });
+      return answerOfCopy(said, { ...data, botFlow: said });
     }, args),
   },
   // Custom-field FOLDERS. A different surface from everything above: the write lives on the

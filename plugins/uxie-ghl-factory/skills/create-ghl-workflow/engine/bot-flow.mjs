@@ -8,6 +8,8 @@ export const BOT_FLOW_RULE = 'HighLevel keeps the flow of a chat bot published; 
 export const NO_SECOND_BUILD = 'Do not build it again: HighLevel does not delete such a flow while its bot exists.';
 
 export const isBotFlow = (flow, triggers = flow?.triggers) => flow?.workflowType === 'agent' || (Array.isArray(triggers) && triggers.some((t) => /^conv_ai_/.test(String(t?.type ?? ''))));
+/** Does the flow hold a trigger or a step of the conversation AI? `flow`: its document, or its spec. */
+export const holdsBotPart = (flow, triggers) => [triggers, flow?.workflowData?.templates, flow?.graph, flow?.steps].filter(Array.isArray).flat().some((part) => /^(?:conv_ai|conversationai)_/.test(String(part?.type ?? '')));
 
 /** `active` is what HighLevel shows; without it the `status` of the trigger decides. A row with neither is not on and not off. */
 export const isOn = (t) => (typeof t?.active === 'boolean' ? t.active : t?.status === 'published');
@@ -48,7 +50,7 @@ export function aboutBots({ account, workflowId, triggers, bots = null, wasOpen 
   const isOnOrOff = (bot) => (bot.mode === 'off' ? 'off' : `on (mode ${bot.mode})`);
   const alone = () => (toStop && close ? ` To close this flow only, without touching a bot: ${close}.` : '');
   if (!ids.length) {
-    if (!bots) return `No trigger names a bot, and nobody could read if one is linked to this flow already. Look first: ${call('get_ai_configuration_bundle', { locationId: account })} shows it as the agent whose objectiveBuilderWorkflowId is "${workflowId}". Only when there is none, make ${own}.${alone()}`;
+    if (!bots) return `No trigger names a bot, and it is not known if one is linked to this flow already. Look first: ${call('get_ai_configuration_bundle', { locationId: account })} shows it as the agent whose objectiveBuilderWorkflowId is "${workflowId}". Only when there is none, make ${own}.${alone()}`;
     const [linked] = Object.entries(bots).filter(([, bot]) => bot.flow === workflowId);
     if (linked) return `No trigger names a bot, but the bot "${linked[1].name ?? 'no name'}" (${linked[0]}) is linked to this flow already, so do not make a second one. It is ${isOnOrOff(linked[1])}, and it brings nobody in before a trigger names it: ${nameIt(triggers.filter((t) => t?.type === 'conv_ai_trigger'), linked[0])}.${alone()}`;
     return `No trigger names a bot, so no bot brings people into this flow yet. Make ${own}, and keep it off until it may answer.${alone()}`;
@@ -71,6 +73,9 @@ export function aboutBots({ account, workflowId, triggers, bots = null, wasOpen 
   }).join(' ');
   return `${said}${ids.some((id) => mayBeOpen(bots?.[id], workflowId, wasOpen)) ? '' : alone()}`;
 }
+
+/** A copy of such a flow in another account. `triggers`: those of the original, or null when no read showed them. */
+export const copyElsewhere = (triggers) => `${BOT_FLOW_RULE} ${!triggers ? 'It is not known if the copy names a bot.' : botIdsIn(triggers).length ? 'The copy names a bot of the source account.' : 'The copy names no bot.'} Make one in the target account before people can enter.`;
 
 /** What a list of triggers says: how many are on, and the sentence about it. `triggers` null: no read showed them. */
 export function seenTriggers(triggers) {

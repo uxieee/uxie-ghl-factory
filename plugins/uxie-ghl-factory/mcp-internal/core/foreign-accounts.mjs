@@ -98,9 +98,11 @@ const mapsIn = (json) => layersOf(json).flatMap((top) => [top, ...partsIn(top).f
 const rowsOf = (row) => (hasId(row) || accountsOf(row).length ? [row] : [row, ...Object.values(row).filter(Array.isArray).flat().filter(isMap)]);
 const rowsIn = (json) => layersOf(json).flatMap(partsIn).flatMap((part) => (Array.isArray(part) ? part.filter(isMap).flatMap(rowsOf) : isMap(part) ? Object.values(part).filter(Array.isArray).flat() : [])).filter(isMap);
 const recordsIn = (json) => [...mapsIn(json), ...rowsIn(json)];
-/** The accounts that an answer shows. Each row counts. A map does not when the object around it names its account itself: a copied object can keep
- *  an old id of the account that it was made in. */
-export const ownersIn = (json) => { const quiet = new Set(layersOf(json).filter((top) => hasId(top) && accountsOf(top).length).flatMap(partsIn)); return recordsIn(json).filter((o) => !quiet.has(o)).flatMap(accountsOf); };
+/** The records of an answer that speak for themselves. Each row does. A map does not when the object around it names its account itself: a copied object can
+ *  keep an old id of the account that it was made in, also beside its own id. */
+const speakersIn = (json) => { const quiet = new Set(layersOf(json).filter((top) => hasId(top) && accountsOf(top).length).flatMap(partsIn)); return recordsIn(json).filter((o) => !quiet.has(o)); };
+/** The accounts that an answer shows. */
+export const ownersIn = (json) => speakersIn(json).flatMap(accountsOf);
 /** The accounts that prove whose the object is that was asked for. When the top is that object, only what it says itself. */
 const provenBy = (json) => { const layers = layersOf(json), i = layers.findIndex(hasId); return i < 0 ? ownersIn(json) : layers.slice(0, i + 1).flatMap(accountsOf); };
 /** Two answers hold rows of several accounts on purpose (of 394 routes in our captures): the snapshots of an agency, where the account is the
@@ -173,7 +175,7 @@ const plain = (word) => String(word ?? '').toLowerCase().replace(/[^a-z]/g, ''),
  *  nothing else, because an object can hold ids that somebody wrote into it. */
 function remember(state, json, sent = '', other = none) {
   const seen = seenBy(state), parts = partsBy(state);
-  for (const o of recordsIn(json)) {
+  for (const o of speakersIn(json)) {
     const [account, second] = new Set(accountsOf(o)); if (!account || second) continue;
     for (const id of [o.id, o._id]) if (['string', 'number'].includes(typeof id) && !sent.includes(String(id))) keep(seen, String(id), account);
     for (const [list, rows] of Object.entries(o)) if (Array.isArray(rows) && kindOf(list).length > 2) for (const row of rows.filter(isMap)) for (const id of quietIds(row, sent, other)) { const known = parts.get(id); keep(parts, id, known && known.account !== account ? {} : { account, kind: kindOf(list) }); }
@@ -265,13 +267,28 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
 
   /** Did an earlier answer show this object as one of another account? */
   const isTheirs = (id) => { const seen = seenBy(state); return seen.has(id) && !mine().has(seen.get(id)); };
-  const isOf = (id, what) => { const ofServer = allowed.has(seenBy(state).get(id)); return refusal(`${what} names an object of another account${ofServer ? ' than the one that the call names' : ''}, as an earlier answer said`, `Nothing was sent.${ofServer ? ' Call again with the locationId of the account that holds it.' : ''}`); };
+  const ofServer = (id) => (allowed.has(seenBy(state).get(id)) ? ' Call again with the locationId of the account that holds it.' : '');
+  /** `get`: the start of the path that ends with this object. The object can have moved since then, and only its own GET says so. */
+  const isOf = (id, what, get = '') => {
+    const row = get && rowOf('GET', get);
+    return refusal(`${what} names an object of another account${ofServer(id) ? ' than the one that the call names' : ''}, as an earlier answer said`,
+      `Nothing was sent.${ofServer(id)} If the object has moved to this account, read it by itself first (${row ? `GET ${String(row).split('?')[0]}` : 'its own GET, with its id at the end of the path'}): when that answer names this account, the same call goes through.`);
+  };
   /** A read that names such an object in its path or its query: the notes of a contact, the actions of a bot. The rows of such a list often do not say
-   *  whose they are, so it is refused before it is sent. */
+   *  whose they are, so it is refused before it is sent. Not the GET of the object itself: see movedHere(). */
   const readsTheirs = ({ method, path }) => {
     if (MANY_ACCOUNTS.test(String(path))) return null;
-    const { parts, at } = objectsOf(method, path), i = at.find((x) => !NO_OBJECT.test(parts[x - 1]) && isTheirs(parts[x])); if (i !== undefined) return isOf(parts[i], `the path of this ${method} request`);
+    const { wire, parts, at } = objectsOf(method, path), i = at.find((x) => !NO_OBJECT.test(parts[x - 1]) && isTheirs(parts[x])); if (i !== undefined && !(method === 'GET' && i === parts.length - 1)) return isOf(parts[i], `the path of this ${method} request`, wire.slice(0, i + 1).join('/'));
     const named = [...objectsNamed(fieldsOf(path), true)].find(({ id }) => isTheirs(id)); return named ? isOf(named.id, `"${nameOf(named.at) || 'a value'}" in the query of this ${method} request`) : null;
+  };
+
+  /** The GET of an object that an earlier answer showed as one of another account. Its answer decides: when the object names our account now, the old mark
+   *  is forgotten. When it does not say whose it is, nothing is shown. */
+  const movedHere = ({ method, path }, json) => {
+    const { parts, at } = objectsOf(method, path), id = parts[at.at(-1)]; if (method !== 'GET' || MANY_ACCOUNTS.test(String(path)) || at.at(-1) !== parts.length - 1 || NO_OBJECT.test(parts.at(-2)) || !isTheirs(id)) return;
+    const itself = speakersIn(json).filter((o) => [o.id, o._id].some((x) => String(x) === id)), said = itself.length ? itself.map(accountsOf) : [provenBy(json)];
+    if (said.every((accounts) => accounts.length && accounts.every((x) => mine().has(x)))) seenBy(state).delete(id);
+    else stop(refusal('this object belongs to another account, as an earlier answer said, and its own GET does not say whose it is now', `Nothing is shown, and this request changed nothing.${ofServer(id)} If the object has moved to this account, ask for a list of this account whose rows name the account: when the object is in it, the same call goes through.`));
   };
 
   /** Stops the tool when the answer belongs to another account. */
@@ -298,7 +315,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     if (tool.name !== 'raw_request') return null;
     const seen = seenBy(state), { wire, parts, at } = objectsOf(method, path), object = targetOf({ method, path }), query = queryOf(path), fields = fieldsOf(path), content = asJson(body);
     const known = (id) => seen.has(id) || allowed.has(id) || at.some((i) => parts[i] === id);
-    const inPath = at.find((i) => isTheirs(parts[i])); if (inPath !== undefined) return isOf(parts[inPath], `the path of this ${method} request`);
+    const inPath = at.find((i) => isTheirs(parts[i])); if (inPath !== undefined) return isOf(parts[inPath], `the path of this ${method} request`, wire.slice(0, inPath + 1).join('/'));
     const open = new Set(at.filter((i) => !seen.has(parts[i]) && !(i > at[0] && /^\d{1,3}$/.test(parts[i])))), said = new Map(), last = at.at(-1);      // a small number behind an object is a place in it
     const named = (deep) => [...objectsNamed(fields, true), ...objectsNamed(content, deep)];
     const stored = ({ at: place, id }) => object && readsOf(object).some((o) => (place.length ? [place, ...(place.length > 2 ? [place.slice(1)] : [])].some((p) => wordsIn(standsAt(o, p)).includes(id)) : Object.hasOwn(o, id)));
@@ -363,7 +380,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     const answer = (await pageFirst(target, request, options)) ?? await run();
     if (!answer?.ok) return answer;
     if (changes) landed += 1;
-    lookAt(answer.json, path, verb, changes);
+    lookAt(answer.json, path, verb, changes); movedHere(request, answer.json);
     if (verb === 'GET') answers.push({ path: String(path), json: answer.json });
     // The answer of a change or a check can repeat what the call sent; a read and a create say it themselves.
     if (check || MANY_ACCOUNTS.test(String(path))) return answer;

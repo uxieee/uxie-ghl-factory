@@ -245,6 +245,11 @@ test('restore_workflow_version: a flow of a bot that is a draft now is restored,
   const a = flow({ version3: V3 }); const r = await restore(a); assert.equal(a.statusWrites().length, 0); assert.equal(r.data.publicState.triggersOn, 0, text(r)); assert.equal(r.ok, true, text(r));
 });
 
+test('unpublish_workflows: the bot of a flow that no trigger names is looked for when the flow has a step of the conversation AI', async () => {
+  const bare = (type) => ({ ...bot, workflowData: { templates: [{ id: 's1', type }] }, triggers: [{ id: 'T1', type: 'contact_tag', active: false, conditions: [] }] }), linked = { mode: 'off', flow: bot.id };
+  assert.match(text(await stop(many([bare('conversationai_ai_message')], { bot: linked }), [bot.id], false)), /so do not make a second one/); assert.match(text(await stop(many([bare('sms')], { bot: linked }), [bot.id], false)), /it is not known if one is linked/);
+});
+
 // ── duplicate_workflow: the copy names the bot of the original ──
 function copying({ status = 'published', on = false, bot: b = LIVE, type = 'agent' } = {}) {
   const calls = [], source = { _id: 'WID', id: 'WID', name: 'Bot flow', status: 'published', version: 3, workflowType: type, workflowData: { templates: [] } };
@@ -260,8 +265,36 @@ test('duplicate_workflow: the copy of a bot flow names the live bot of the origi
   const plain = copying({ type: null, status: 'draft' }), n = await plain.run(true); assert.equal(n.ok, true); assert.equal('botFlow' in n.data, false); assert.deepEqual(plain.asked, []);
 });
 
+// ── copy_workflow_to_location: into the same account, or into another one of this server ──
+/** `names`: the source names a bot. `on`: the trigger of the copy is on. */
+function copyingTo(target, { on = false, bot: b = LIVE, type = 'agent', entry = type === 'agent', names = true, unread = false } = {}) {
+  const calls = []; let made = false; const source = { _id: 'WID', id: 'WID', name: 'Bot flow', status: 'published', version: 3, workflowType: type, workflowData: { templates: [] } };
+  const triggers = (status) => [{ ...ENTRY(status), ...(entry ? {} : { type: 'contact_tag' }), ...(names && entry ? {} : { conditions: [] }) }];
+  const gw = { loc: 'LOC', uid: 'USER', call: async (method, path) => { const j = (json, status = 200) => ({ ok: status < 300, status, json: structuredClone(json) }), route = path.split('?')[0]; calls.push(`${method} ${route}`);
+    if (method === 'POST') { made = true; return j({ error: false }); } if (route === `/locations/${target}`) return j({ location: { name: 'Target' } }); if (route.endsWith('/statusList')) return j({ logs: [] });
+    if (route.endsWith('/list')) return j({ rows: [...(target === 'LOC' ? [source] : []), ...(made ? [{ ...source, _id: 'NEW' }] : [])] }); if (route === `/workflow/${target}/NEW`) return j({ ...source, _id: 'NEW', id: 'NEW' });
+    if (route.endsWith('/trigger')) return unread ? j({}, 503) : j(path.includes('NEW') ? triggers(on ? 'published' : 'draft').map((t) => ({ ...t, id: 'T2' })) : triggers('published')); return route === '/workflow/LOC/WID' ? j(source) : j({}, 404); } };
+  const deps = { state: { allowedLocations: new Set(['LOC', 'TGT']) }, rereadOptions: fast, sleep: async () => {}, copyPoll: { attempts: 2, intervalMs: 0 }, makeGw: () => gw }, asked = withBot(deps, b);
+  return { calls, asked, run: (confirm) => tool('copy_workflow_to_location').handler({ locationId: 'LOC', workflowId: 'WID', targetLocationId: target, confirm }, deps) };
+}
+test('copy_workflow_to_location: a copy into the same account speaks of the live bot like the duplicate does', async () => {
+  const p = await copyingTo('LOC').run(false); assert.equal(p.code, 'CONFIRM_REQUIRED', text(p)); assert.match(p.data.preview.botFlow, /The copy names the same bot as the original\. That bot stays as it is.*is LIVE/);
+  const r = await copyingTo('LOC').run(true); assert.equal(r.ok, true, text(r)); assert.deepEqual([r.data.copied.workflowId, r.data.botFlow.status, r.data.botFlow.triggersOn], ['NEW', 'published', 0]); assert.match(r.data.botFlow.note, /is LIVE.*THE-ORIGINAL.*needs a bot of its own/);
+  const w = await copyingTo('LOC', { on: true }).run(true); assert.equal(w.code, 'PUBLIC_STATE_CHANGED', text(w)); assert.match(w.remediation, /"workflowId":"NEW".*"triggerId":"T2","trigger":\{"active":false\}/); assert.equal(w.data.copied.workflowId, 'NEW'); for (const x of [p, r, w]) assert.doesNotMatch(text(x), ANY_OFF);
+});
+test('copy_workflow_to_location: in another account the copy needs a bot of that account, and the bots of nobody are asked', async () => {
+  for (const [how, o, said] of [['names one', {}, /^HighLevel keeps the flow.*The copy names a bot of the source account\. Make one in the target account before people can enter\.$/], ['names none', { names: false }, /The copy names no bot\. Make one in the target account/], ['not read', { unread: true }, /It is not known if the copy names a bot\. Make one in the target account/]]) {
+    const a = copyingTo('TGT', o), p = await a.run(false), r = await a.run(true); assert.equal(p.code, 'CONFIRM_REQUIRED', how); assert.match(p.data.preview.botFlow, said, how); assert.equal(r.ok, true, text(r)); assert.match(r.data.botFlow.note, said, how); assert.equal(r.data.botFlow.status, 'published'); assert.deepEqual(a.asked, [], how); assert.doesNotMatch(text([p, r]), ANY_OFF);
+  }
+  assert.match((await copyingTo('LOC', { type: null, entry: true }).run(false)).data.preview.botFlow, /is LIVE/, 'its trigger alone says that it is the flow of a bot');
+  for (const target of ['LOC', 'TGT']) { const plain = copyingTo(target, { type: null }), r = await plain.run(true); assert.equal(r.ok, true, text(r)); assert.equal('botFlow' in r.data || 'botFlow' in r.data.preview, false); assert.deepEqual(plain.asked, []); }
+});
+test('publish_workflow: a flow without a trigger or a step of the conversation AI asks for no bot', async () => {
+  const a = copyFlow(); Object.assign(a.db.triggers[0], { type: 'contact_tag', conditions: [] }); const r = await tool('publish_workflow').handler({ locationId: 'LOC', workflowId: 'WID', allowValidationFailure: true }, a.deps); assert.match(r.data.preview.botFlow, /it is not known if one is linked to this flow already/, text(r)); assert.deepEqual(a.asked, []);
+});
+
 // ── one sentence in every tool that can open a flow ──
-const OPENS = /^(?:POST|PUT) \/workflow\/\{loc\}(?:\/\{wid\}(?:\/auto-save)?|\/trigger(?:\/\{tid\})?|\/change-status)?$/, SENTENCE = /"Anna" \(b+\) is LIVE \(mode auto-pilot\), and it works with the flow THE-ORIGINAL: people write to it\. Leave it as it is\. This flow needs a bot of its own before people may enter it: make a bot with mode "off" and objectiveBuilderWorkflowId/;
+const OPENS = /^(?:POST|PUT) \/workflow\/\{loc\}(?:\/\{wid\}(?:\/auto-save|\/copy-workflow)?|\/trigger(?:\/\{tid\})?|\/change-status)?$/, SENTENCE = /"Anna" \(b+\) is LIVE \(mode auto-pilot\), and it works with the flow THE-ORIGINAL: people write to it\. Leave it as it is\. This flow needs a bot of its own before people may enter it: make a bot with mode "off" and objectiveBuilderWorkflowId/;
 /** A copy that names the live bot of the original. A save switches the triggers on when it publishes, as HighLevel does it. */
 const copyFlow = (o = {}) => { const a = flow({ bot: LIVE, ...o }), inner = a.gw.call; a.gw.call = async (m, p, body) => { const put = m === 'PUT' && /\/workflow\/LOC\/trigger\/(\w+)$/.exec(p); if (put) { const t = a.db.triggers.find((x) => x.id === put[1]); Object.assign(t, body, { active: (body.status ?? (t.active ? 'published' : 'draft')) === 'published', date_updated: `d${a.calls.length}` }); a.calls.push({ method: m, path: p, body }); return { ok: true, status: 200, json: t }; }
   const r = await inner(m, p, body); if (m === 'PUT' && p === '/workflow/LOC/WID' && body.status === 'published') for (const t of a.db.triggers) Object.assign(t, { active: true, status: 'published' }); return r; }; return a; };
@@ -275,6 +308,7 @@ const OPENING = {
   restore_workflow_version: { 'a restore that publishes': twice(() => copyFlow({ version3: V3 }), (a, confirm) => restore(a, { confirm })) },
   publish_workflow: Object.fromEntries(['draft', 'published'].map((status) => [`a publish of a ${status} flow`, twice(() => copyFlow({ status }), (a, confirm) => tool('publish_workflow').handler({ locationId: 'LOC', workflowId: 'WID', confirm, allowValidationFailure: true }, a.deps))])),
   duplicate_workflow: { 'a copy': twice(() => copying(), (a, confirm) => a.run(confirm)) },
+  copy_workflow_to_location: { 'a copy into the same account': twice(() => copyingTo('LOC'), (a, confirm) => a.run(confirm)) },
   unpublish_workflows: { 'a flow that stays published': twice(() => many([{ ...bot }, { ...plain }], { bot: LIVE }), (a, confirm) => stop(a, [bot.id, plain.id], confirm)) },
 };
 test('every tool that can publish a workflow or switch a trigger on is in this table, and only those', () => {
