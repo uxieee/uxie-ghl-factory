@@ -23,7 +23,7 @@ test('bl-1251: a copy that writes real custom values says it, in the preview and
 });
 
 test('bl-1513: unpublish_workflows says what happens to the people in a wait, in its text, its preview and its answer', async () => {
-  const words = /People in a wait: seen for time waits only\. 9 were held: when the wait ended, the log said paused_due_to_draft_mode, and no later step ran \(one was watched for 70 minutes\)\. 1 went on, in a scheduled pause: the next step ran on time\. So a message can still go out\. What a new publish does with them is not known\./;
+  const words = /People in a wait: seen for time waits only\. At least 8 were held: when the wait ended, the log said paused_due_to_draft_mode, and no later step ran \(one was watched for 70 minutes\)\. 1 went on, in a scheduled pause: the next step ran on time\. So a message can still go out\. What a new publish does with them is not known\./;
   assert.match(tool('unpublish_workflows').description, words); let status = 'published';
   const routes = [['GET /workflow/LOC/w1', () => yes({ id: 'w1', name: 'W', status })], ['PUT ', () => { status = 'draft'; return yes({}); }]];
   assert.match((await run('unpublish_workflows', { workflowIds: ['w1'] }, routes)).r.data.preview.note, words); const { r } = await run('unpublish_workflows', { workflowIds: ['w1'], confirm: true }, routes); assert.equal(r.ok, true); assert.match(r.data.note, words);

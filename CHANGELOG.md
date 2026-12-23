@@ -33,7 +33,7 @@ in the answer of the tool at the moment when it matters.
 
 ### Changed
 - **`replace_text` without `extras.find` is refused**, because HighLevel skips such a step on every run (bl-483).
-- **`unpublish_workflows` says what is known about the people in a wait**: in time waits 9 were held and 1 went on (bl-1513). So a message can still go out.
+- **`unpublish_workflows` says what is known about the people in a wait**: in time waits at least 8 were held and 1 went on (bl-1513). So a message can still go out.
 - **`find_workflows_using` leaves out triggers of deleted workflows** and says how many (bl-462). Asked with a `workflowId`, it names the call that
   finds who adds people to a workflow (bl-379).
 - **`build_funnel_page` says how to publish a draft without a change** (bl-766), and when JavaScript in the header runs (bl-1536).

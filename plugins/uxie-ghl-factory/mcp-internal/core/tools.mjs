@@ -1419,10 +1419,10 @@ function realValuesLine(templates) {
   const names = steps.map((t) => `"${t.name ?? t.id}" (${t.type === 'math_operation' ? t.attributes.updateField : t.attributes?.name ?? t.attributes?.custom_value_id ?? 'custom value'})`).join(', ');
   return { realValues: `${steps.length === 1 ? '1 step of the copy writes' : `${steps.length} steps of the copy write`} real custom values: ${names}. A test run of the copy changes them for everybody. Switch these steps off, or point them at a test value first.` };
 }
-/** What a draft does to the people inside. Held at the end of a time wait: 2 in client accounts (bl-1513, 2026-12-14, a 2-day wait, watched for 70 minutes) and 7 of our own contacts
+/** What a draft does to the people inside. Held at the end of a time wait: one in a client account (bl-1513, 2026-12-14, a 2-day wait, watched for 70 minutes) and 7 of our own runs
  *  (knowledge sniffs/workflows-wave1-2026-09-25/live-W42-cleanup-a2-scan.json). One went on: 2026-09-21, a 1-minute wait, workflow in a scheduled pause, which makes it a draft too
  *  (knowledge workflows/50-runtime/scheduled-pause.md, Probe B). No other kind of wait was seen. */
-const IN_A_WAIT = 'People in a wait: seen for time waits only. 9 were held: when the wait ended, the log said paused_due_to_draft_mode, and no later step ran (one was watched for 70 minutes). 1 went on, in a scheduled pause: the next step ran on time. So a message can still go out. What a new publish does with them is not known.';
+const IN_A_WAIT = 'People in a wait: seen for time waits only. At least 8 were held: when the wait ended, the log said paused_due_to_draft_mode, and no later step ran (one was watched for 70 minutes). 1 went on, in a scheduled pause: the next step ran on time. So a message can still go out. What a new publish does with them is not known.';
 
 function fieldCapGate({ templates, scope, allowOverCap, warnings }) {
   const findings = checkFieldCaps(templates, { scope });
