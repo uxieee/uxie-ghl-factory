@@ -497,12 +497,12 @@ export function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workf
   });
 }
 
-/** For the check after an edit of a published workflow (scripts/edit.mjs): must this trigger be on? One that this edit made, or switched on. Not one
- *  that was off before, or that this edit sent as off: to turn those on was never asked for. */
-export function mustBeOn(trigger, { plan = [], existing = [] }) {
-  const id = trigger.id ?? trigger._id, mine = plan.findLast((r) => !r.noop && (r.triggerId === id || (r.method === 'POST' && r.body?.name === trigger.name && !existing.some((t) => (t.id ?? t._id) === id))));
-  const before = existing.find((t) => (t.id ?? t._id) === id);
-  return mine?.body?.status ? mine.body.status === 'published' : before ? before.active === true : true;
+/** For the check after an edit of a published workflow (scripts/edit.mjs): may this trigger be switched on? Only one that this edit made as on, known by the
+ *  id that HighLevel gave it (`madeId`), or that it was asked to switch on. Everything else that is off was off before, or somebody switched it off or
+ *  added it as off meanwhile. */
+export function mustBeOn(trigger, { plan = [] }) {
+  const id = trigger.id ?? trigger._id;
+  return plan.findLast((r) => !r.noop && r.body?.status && (r.method === 'POST' ? r.madeId : r.triggerId) === id)?.body.status === 'published';
 }
 
 // planTriggerActivation() does not exist — do not re-add a function that sends a per-trigger

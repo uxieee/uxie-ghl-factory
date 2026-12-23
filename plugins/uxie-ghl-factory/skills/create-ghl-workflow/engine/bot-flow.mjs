@@ -16,8 +16,9 @@ export const isOff = (t) => (typeof t?.active === 'boolean' ? !t.active : t?.sta
 /** The rows of a trigger list as HighLevel answers it, or null when it is no list. */
 export const triggerRows = (json) => [json, json?.triggers, json?.data].find(Array.isArray) ?? null;
 
-/** The bots that the triggers name, in a condition row with the field "botId". */
-export const botIdsIn = (triggers) => [...new Set((triggers ?? []).flatMap((t) => (Array.isArray(t?.conditions) ? t.conditions : []))
+/** The bots that the triggers name, in a condition row with the field "botId". A trigger of a spec has the row in `filters`, or names the bot in
+ *  convTriggerBotId. */
+export const botIdsIn = (triggers) => [...new Set((triggers ?? []).flatMap((t) => [t?.conditions, t?.filters, [{ field: 'botId', value: t?.convTriggerBotId }]].filter(Array.isArray).flat())
   .filter((c) => c?.field === 'botId' && typeof c.value === 'string' && c.value).map((c) => c.value))];
 
 const call = (tool, args) => `${tool} ${JSON.stringify(args)}`;
@@ -25,31 +26,50 @@ const change = ({ account, workflowId, triggers, trigger }) => call('edit_workfl
 /** The call that switches these triggers off. It touches this flow only, and no bot. */
 export const triggersOff = ({ account, workflowId, triggers }) => change({ account, workflowId, triggers, trigger: { active: false } });
 
+/** A bot that people write to through this flow now, or of which nobody knows it: to close the flow takes their answers away. */
+const mayBeOpen = (bot, workflowId, wasOpen) => !bot || (!bot.missing && bot.mode !== 'off' && bot.flow === workflowId && wasOpen);
+
 /**
  * In whole sentences: what the bot of this flow does now, and what may be done to it. A copy of a flow names the bot of the original, and a
  * client can have that one live. So nobody is told to switch a bot off that people write to: only a bot that belongs to this flow alone and
  * that nobody could reach before.
  * `triggers`: the triggers of the flow, or null when no read showed them.
- * `bots`: what core/bots-of-flow.mjs has read: {id: {name, mode, flow}}, {id: {missing: true}}, or null when nobody could read it.
- * `wasOpen`: people could enter this flow before this call. `toStop`: the user asked to stop this flow.
+ * `bots`: what core/bots-of-flow.mjs has read: {id: {name, mode, flow}}, {id: {missing: true}}, or null when nobody could read it. When no trigger
+ * names a bot, it holds the bot that is linked to this flow, if there is one.
+ * `wasOpen`: people could enter this flow before this call. `toStop`: the user asked to stop this flow. Every call that takes the answers away from
+ * people stands behind a yes of the user then.
  */
 export function aboutBots({ account, workflowId, triggers, bots = null, wasOpen = false, toStop = false }) {
-  const own = `a bot with mode "off" and objectiveBuilderWorkflowId "${workflowId}"`;
-  const ids = botIdsIn(triggers);
-  if (!ids.length) return triggers ? `No trigger names a bot, so no bot brings people into this flow yet. Make ${own}, and keep it off until it may answer.` : 'It is not known which bot the triggers name.';
-  return ids.map((id) => {
+  if (!triggers) return 'It is not known which bot the triggers name.';
+  const own = `a bot with mode "off" and objectiveBuilderWorkflowId "${workflowId}"`, ids = botIdsIn(triggers), open = triggers.filter(isOn);
+  const close = open.length ? triggersOff({ account, workflowId, triggers: open }) : '';
+  const nameIt = (entries, id) => (entries.length ? change({ account, workflowId, triggers: entries, trigger: { convTriggerBotId: id } })
+    : call('edit_workflow', { locationId: account, workflowId, ops: [{ op: 'addTrigger', trigger: { type: 'conv_ai_trigger', name: 'Chat Initiated', filters: [], convTriggerBotId: id, active: false } }], confirm: true }));
+  const isOnOrOff = (bot) => (bot.mode === 'off' ? 'off' : `on (mode ${bot.mode})`);
+  const alone = () => (toStop && close ? ` To close this flow only, without touching a bot: ${close}.` : '');
+  if (!ids.length) {
+    if (!bots) return `No trigger names a bot, and nobody could read if one is linked to this flow already. Look first: ${call('get_ai_configuration_bundle', { locationId: account })} shows it as the agent whose objectiveBuilderWorkflowId is "${workflowId}". Only when there is none, make ${own}.${alone()}`;
+    const [linked] = Object.entries(bots).filter(([, bot]) => bot.flow === workflowId);
+    if (linked) return `No trigger names a bot, but the bot "${linked[1].name ?? 'no name'}" (${linked[0]}) is linked to this flow already, so do not make a second one. It is ${isOnOrOff(linked[1])}, and it brings nobody in before a trigger names it: ${nameIt(triggers.filter((t) => t?.type === 'conv_ai_trigger'), linked[0])}.${alone()}`;
+    return `No trigger names a bot, so no bot brings people into this flow yet. Make ${own}, and keep it off until it may answer.${alone()}`;
+  }
+  const said = ids.map((id) => {
     const bot = bots?.[id], named = `"${bot?.name ?? 'no name'}" (${id})`, entries = triggers.filter((t) => botIdsIn([t]).includes(id));
-    const another = `make ${own}, then name it in the trigger: ${change({ account, workflowId, triggers: entries, trigger: { convTriggerBotId: '<the id of the new bot>' } })}`;
-    if (!bot) return `The trigger names the bot ${id}, and nobody could read if people write to it now. Look first: ${call('get_ai_configuration_bundle', { locationId: account, agentId: id })}. A bot that is live stays as it is, and this flow gets a bot of its own.`;
+    const another = `make ${own}, then name it in the trigger: ${nameIt(entries, '<the id of the new bot>')}`;
+    if (!bot) {
+      const look = `The trigger names the bot ${id}, and nobody could read if people write to it now. Look first: ${call('get_ai_configuration_bundle', { locationId: account, agentId: id })}.`;
+      return toStop ? `${look} If they do, ask the user: when this flow is closed, they get no reply any more.${close ? ` After a yes: ${close}.` : ''}` : `${look} A bot that is live stays as it is, and this flow gets a bot of its own.`;
+    }
     if (bot.missing) return `The trigger names the bot ${id}, and this account has no such bot, so nobody enters through it. To repair it, ${another}.`;
     if (bot.mode === 'off') return `Its bot ${named} is off. Keep it off until it may answer.`;
     const off = call('update_convai_agent', { locationId: account, agentId: id, spec: { mode: 'off' }, confirm: true });
     if (bot.flow === workflowId && !wasOpen) return `Its bot ${named} is on (mode ${bot.mode}). If it must not answer yet, this stops it: ${off}.`;
     const live = `The bot ${named} is LIVE (mode ${bot.mode})`;
-    if (bot.flow === workflowId && toStop) return `${live} with this flow: people write to it, and nobody would get an answer any more. Ask the user. After a yes, this stops it for everybody: ${off}.`;
+    if (bot.flow === workflowId && toStop) return `${live} with this flow: people write to it now. Ask the user first, because people who write to it get no reply any more after any of these calls. After a yes: ${close ? `close this flow with ${close}. Or ` : ''}switch the whole bot off, on every channel, with ${off}. Or take it off one channel: set_agent_deployment with enabled:false.`;
     return bot.flow === workflowId ? `${live} with this flow: people write to it. Leave it as it is, and ask the user before anything else.`
       : `${live}, and it works ${bot.flow ? `with the flow ${bot.flow}` : 'without this flow'}: people write to it. Leave it as it is. This flow needs a bot of its own before people may enter it: ${another}.`;
   }).join(' ');
+  return `${said}${ids.some((id) => mayBeOpen(bots?.[id], workflowId, wasOpen)) ? '' : alone()}`;
 }
 
 /** What a list of triggers says: how many are on, and the sentence about it. `triggers` null: no read showed them. */
@@ -75,12 +95,12 @@ export const BOT_FLOW_PREVIEW = `${BOT_FLOW_RULE} build_workflow sends the trigg
 
 const publishedAs = { published: 'This is the flow of a chat bot, so HighLevel published it.', draft: 'This is the flow of a chat bot. It reads "draft" now, and the next save publishes it.' };
 /**
- * A flow that was built, as the reads after the last write show it. `status`: null when no read showed it. `bots`: see aboutBots().
+ * A flow that was built, as the reads after the last write show it. `status`: null when no read showed it. `about`: what sayBots() says of its bot.
  * Returns {status, triggersOn, note}. With a trigger that is on (triggersOn 1 or more), or when that is not known (null), also
  * `wrong`, what is the matter, and `next`, what to do.
  */
-export function builtBotFlow({ account, id, status, triggers, bots }) {
-  const { on, say } = seenTriggers(triggers); const about = aboutBots({ account, workflowId: id, triggers, bots });
+export function builtBotFlow({ account, id, status, triggers, about = aboutBots({ account, workflowId: id, triggers }) }) {
+  const { on, say } = seenTriggers(triggers);
   const is = publishedAs[status] ?? 'This is the flow of a chat bot, and HighLevel publishes such a flow.';
   if (on === 0) return { status, triggersOn: 0, note: `${is} ${say}. It starts when you call publish_workflow, or when somebody opens it in the builder. ${about}` };
   const off = on ? `Do this now, it switches off what is on: ${triggersOff({ account, workflowId: id, triggers: triggers.filter(isOn) })}.` : `Look first: ${call('export_workflow', { locationId: account, workflowId: id })}.`;

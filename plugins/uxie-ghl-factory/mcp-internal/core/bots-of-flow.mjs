@@ -1,31 +1,49 @@
-// Which bot does a flow name, and do people write to it now? Asked before an answer says anything about the bot (engine/bot-flow.mjs).
-import { botIdsIn } from '../../skills/create-ghl-workflow/engine/bot-flow.mjs';
+// Which bot does a flow name, and do people write to it now? Every tool that can open a flow, or close one, says it with sayBots(): a build, a copy,
+// a publish, an edit that adds a trigger or switches one on, a save that publishes. The words stand in engine/bot-flow.mjs.
+import { aboutBots, botIdsIn, isBotFlow } from '../../skills/create-ghl-workflow/engine/bot-flow.mjs';
 
-const PAGE = 25, MOST_PAGES = 40;
+/**
+ * What to say about the bot of this flow, or '' for a workflow that is none. `flow`: its document or its spec. `isNew`: this call has just made it, or will
+ * make it, so no bot can be linked to it yet. `wasOpen` and `toStop`: see aboutBots().
+ */
+export async function sayBots({ deps, account, workflowId, flow, triggers, isNew = false, wasOpen = false, toStop = false }) {
+  if (!isBotFlow(flow, triggers)) return '';
+  return aboutBots({ account, workflowId, triggers, bots: await readBots({ deps, account, triggers, linkedTo: isNew ? null : workflowId }), wasOpen, toStop });
+}
+
+const PAGE = 25, MOST_PAGES = 40, MOST_RECORDS = 40;
+const idOf = (row) => row?.id ?? row?._id;
+/** Can the bot of this row be linked to a flow? The list says the kind of a bot, and not its flow. */
+const canHaveFlow = (row) => row.isObjectiveBuilderEnabled === true || row.botType === 'FLOW_BUILDER_BOT' || (row.botType === undefined && row.isObjectiveBuilderEnabled === undefined);
 /**
  * {id: {name, mode, flow} | {missing: true}} for the bots that these triggers name, or null when nobody could read it. `flow`: the workflow that the
  * bot works with. The list of this account comes first: a bot of another account is "missing" here, and its record is never opened.
+ * When no trigger names a bot: the bot that is linked to the flow `linkedTo`, or {} when there is none.
  */
-export async function readBots({ deps, account, triggers }) {
-  const wanted = botIdsIn(triggers); if (!wanted.length) return {};
+export async function readBots({ deps, account, triggers, linkedTo = null }) {
+  const wanted = botIdsIn(triggers); if (!wanted.length && (!linkedTo || !triggers)) return {};
   try {
-    const gw = deps.makeGw({ loc: account, rail: 'ai', state: deps.state }), found = {}, seen = new Set(); let whole = false;
+    const gw = deps.makeGw({ loc: account, rail: 'ai', state: deps.state }), rows = new Map(); let whole = false;
     for (let page = 0, last = null; page < MOST_PAGES && !whole; page += 1) {
       const r = await gw.call('GET', `/ai-employees/employees/search?${new URLSearchParams({ locationId: account, limit: String(PAGE), ...(last ? { startAfter: last } : {}) })}`);
-      const rows = r?.ok ? r.json?.employees : null; if (!Array.isArray(rows)) return null;
-      const fresh = rows.filter((row) => !seen.has(row?.id ?? row?._id)); for (const row of fresh) seen.add(row?.id ?? row?._id);
-      for (const row of fresh) if (wanted.includes(row?.id ?? row?._id)) found[row.id ?? row._id] = row;
-      last = rows.at(-1)?.id ?? rows.at(-1)?._id;
-      whole = rows.length < PAGE; if (!fresh.length || !last || wanted.every((id) => found[id])) break;
+      const got = r?.ok ? r.json?.employees : null; if (!Array.isArray(got)) return null;
+      const size = rows.size; for (const row of got) if (idOf(row)) rows.set(idOf(row), row);
+      last = idOf(got.at(-1)); whole = got.length < PAGE;
+      if (rows.size === size || !last || (wanted.length && wanted.every((id) => rows.has(id)))) break;
     }
-    if (!whole && !wanted.every((id) => found[id])) return null;      // not the whole list: a bot that is not in it is not known
+    const record = async (id) => {
+      const r = await gw.call('GET', `/ai-employees/employees/${encodeURIComponent(id)}`), found = r?.ok ? r.json?.employee ?? r.json : null;
+      if (typeof found?.mode !== 'string') throw new Error('no record');
+      return { name: found.name ?? found.employeeName ?? rows.get(id).name ?? null, mode: found.mode, flow: found.objectiveBuilderWorkflowId || null };
+    };
+    if (!wanted.length) {
+      const some = [...rows.values()].filter(canHaveFlow);
+      for (const row of some.slice(0, MOST_RECORDS)) { const bot = await record(idOf(row)); if (bot.flow === linkedTo) return { [idOf(row)]: bot }; }
+      return whole && some.length <= MOST_RECORDS ? {} : null;
+    }
+    if (!whole && !wanted.every((id) => rows.has(id))) return null;      // not the whole list: a bot that is not in it is not known
     const bots = {};
-    for (const id of wanted) {
-      if (!found[id]) { bots[id] = { missing: true }; continue; }
-      const r = await gw.call('GET', `/ai-employees/employees/${encodeURIComponent(id)}`), record = r?.ok ? r.json?.employee ?? r.json : null;
-      if (!record || typeof record.mode !== 'string') return null;
-      bots[id] = { name: record.name ?? record.employeeName ?? found[id].name ?? null, mode: record.mode, flow: record.objectiveBuilderWorkflowId || null };
-    }
+    for (const id of wanted) bots[id] = rows.has(id) ? await record(id) : { missing: true };
     return bots;
   } catch { return null; }
 }

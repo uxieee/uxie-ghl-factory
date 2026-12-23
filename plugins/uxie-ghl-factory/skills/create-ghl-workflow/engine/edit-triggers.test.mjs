@@ -305,10 +305,13 @@ test('modifyTrigger with convTriggerBotId alone names another bot, keeps every o
   assert.deepEqual(change({ convTriggerBotId: 'NEW', conditions: [row('botId', 'NEW')] }, []).body.conditions, [row('botId', 'NEW')]);
 });
 
-test('after an edit only the triggers that this edit made or switched on must be on', () => {
-  const old = [{ id: 'on', name: 'On', active: true }, { id: 'off', name: 'Off', active: false }], post = (name, status) => ({ method: 'POST', body: { name, status } }), put = (triggerId, status) => ({ method: 'PUT', triggerId, body: { ...(status ? { status } : {}) } });
-  const is = (t, ...plan) => editDriver.mustBeOn(t, { plan, existing: old });
-  assert.equal(is({ id: 'n', name: 'New' }, post('New', 'published')), true); assert.equal(is({ id: 'n', name: 'New' }, post('New', 'draft')), false);
-  assert.equal(is(old[1], post('New', 'published')), false, 'it was off before'); assert.equal(is(old[1], put('off')), false); assert.equal(is(old[1], put('off', 'published')), true);
-  assert.equal(is(old[0], post('New', 'published')), true); assert.equal(is(old[0], put('on', 'draft')), false, 'this edit switched it off'); assert.equal(is(old[1], post('Off', 'published')), false, 'another trigger with the same name');
+test('after an edit only what this edit made as on, or was asked to switch on, may be switched on', () => {
+  const old = [{ id: 'on', name: 'On', active: true }, { id: 'off', name: 'Off', active: false }], post = (name, status, madeId) => ({ method: 'POST', body: { name, status }, madeId }), put = (triggerId, status) => ({ method: 'PUT', triggerId, body: { ...(status ? { status } : {}) } });
+  const is = (t, ...plan) => editDriver.mustBeOn(t, { plan });
+  assert.equal(is({ id: 'n', name: 'New' }, post('New', 'published', 'n')), true); assert.equal(is({ id: 'n', name: 'New' }, post('New', 'draft', 'n')), false, 'sent as off');
+  assert.equal(is(old[1], put('off', 'published')), true, 'asked for'); assert.equal(is(old[0], put('on', 'draft')), false); assert.equal(is(old[1], put('off', 'published'), put('off', 'draft')), false, 'the last word counts');
+  assert.equal(is(old[1], post('New', 'published', 'n')), false, 'it was off before'); assert.equal(is(old[1], put('off')), false, 'only a new name');
+  assert.equal(is({ ...old[0], active: false }, post('New', 'published', 'n')), false, 'somebody switched it off meanwhile'); assert.equal(is({ ...old[0], active: false }, put('on')), false, 'the same, and this edit only gave it a name');
+  assert.equal(is({ id: 'x', name: 'New' }, post('New', 'published', 'n')), false, 'somebody else added one with the same name, as off'); assert.equal(is({ id: 'x', name: 'New' }, post('New', 'published')), false, 'HighLevel named no id for ours: nobody can say which one it is');
+  assert.equal(is({ id: 'x', name: 'New' }, { noop: true, triggerId: 'x', body: { status: 'published' } }), false);
 });

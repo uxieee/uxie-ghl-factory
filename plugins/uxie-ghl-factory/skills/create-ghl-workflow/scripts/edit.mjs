@@ -337,6 +337,7 @@ for (const r of plan) {
   // happened (D-67). Say so and move on.
   if (r.noop) { console.log(`${r.op}: NOOP ${r.triggerId} — ${r.reason}`); continue; }
   const res = await call(r.method, r.path, r.body);
+  r.madeId = res.json?.id ?? res.json?._id ?? res.json?.data?.id ?? null;
   console.log(`${r.op}: ${r.method} ${r.path.split('?')[0]} → ${res.status} ${res.ok ? 'OK' : 'FAIL'}`);
   if (!res.ok) { triggerFailed = true;
     const sv = parseServerValidation(res.json);
@@ -365,8 +366,8 @@ if (plan.length && !triggerFailed) {
     console.log('  The trigger is saved but will not fire until you publish (publish is opt-in).');
   } else {
     let live = await listTriggers();
-    // Only what this edit made or switched on: a trigger that was off before, or that it sent as off, stays off.
-    const wrong = (t) => !t.active && mustBeOn(t, { plan, existing: triggersBefore });
+    // Only what this edit made as on or was asked to switch on. What was off before, was sent as off, or was switched off meanwhile stays off.
+    const wrong = (t) => !t.active && mustBeOn(t, { plan });
     let inactiveRecords = live.filter(wrong);
     if (inactiveRecords.length) {
       for (const t of inactiveRecords) {
@@ -383,6 +384,8 @@ if (plan.length && !triggerFailed) {
       inactiveRecords = live.filter(wrong);
     }
     const inactive = inactiveRecords.map((t) => t.name ?? t.id);
+    const left = live.filter((t) => !t.active && !mustBeOn(t, { plan })).map((t) => t.name ?? t.id);
+    if (left.length) console.log('left off, because this edit did not switch them on:', left.join(', '));
     console.log('triggers active:', live.filter((t) => t.active).length, '/', live.length,
       inactive.length
         ? `— STILL INACTIVE (repair PUT attempted + verified by read-back — see comment above): ${inactive.join(', ')}`

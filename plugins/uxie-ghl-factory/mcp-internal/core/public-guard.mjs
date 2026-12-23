@@ -13,7 +13,7 @@
 import { ok } from './errors.mjs';
 import { readFunnel } from './funnel-ops.mjs';
 import { route } from './honest-writes.mjs';
-import { readBots } from './bots-of-flow.mjs';
+import { sayBots } from './bots-of-flow.mjs';
 import { isBotFlow, triggerRows } from '../../skills/create-ghl-workflow/engine/bot-flow.mjs';
 import { funnelState, hideNewPages, keepWorkflowState, newPageNote, newPageOf, readTriggers, readWorkflow, rowsIn, savedBy, stateIn, tellBotFlow, unknownState } from './public-state.mjs';
 import { isUncertainWrite, readBack, readBackWaits, readCall, sameValue } from './read-back.mjs';
@@ -102,7 +102,7 @@ async function workflowAfter({ args: { locationId: account, workflowId }, deps, 
   if (!stateIn(now)) {
     const { delays, sleep } = waits();
     const read = await readBack({ delays: delays.slice(0, 2), sleep, read: () => readWorkflow(gw, account, id), saved: () => true });
-    if (read.answer !== 'saved') return withState(answer, unknownState({ account, id, before, why: read.why, bot: isBotFlow(was, oldTriggers) ? { triggers: oldTriggers, bots: await readBots({ deps, account, triggers: oldTriggers }) } : null }));
+    if (read.answer !== 'saved') return withState(answer, unknownState({ account, id, before, why: read.why, bot: await sayBots({ deps, account, workflowId: id, flow: was, triggers: oldTriggers, wasOpen: before.status === 'published' }) }));
     now = read.value;
   }
   const after = stateIn(now);
@@ -115,7 +115,7 @@ async function workflowAfter({ args: { locationId: account, workflowId }, deps, 
       const triggers = seen ?? await read();
       // The triggers that this call itself switched on: a new one that it sent as "published", or an old one.
       const asked = log.writes.filter((w) => w.stored && w.body?.status === 'published' && w.path.split('?')[0].includes('/trigger')).map((w) => w.json?.id ?? w.json?._id ?? decodeURIComponent(/\/trigger\/([^/?]+)/.exec(w.path)?.[1] ?? ''));
-      const told = await tellBotFlow({ account, id, before, after, triggers, old: oldTriggers, asked, bots: () => readBots({ deps, account, triggers: triggers ?? oldTriggers }), uid: gw.uid, saved: answer.ok === true });
+      const told = await tellBotFlow({ account, id, before, after, triggers, old: oldTriggers, asked, about: (wasOpen) => sayBots({ deps, account, workflowId: id, flow: now, triggers: triggers ?? oldTriggers, wasOpen }), uid: gw.uid, saved: answer.ok === true });
       return withState(answer, { ...told, status: after.status });
     }
   }

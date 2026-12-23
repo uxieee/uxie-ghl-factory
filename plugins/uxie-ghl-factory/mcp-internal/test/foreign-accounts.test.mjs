@@ -547,6 +547,18 @@ test('the rows of a list that stand in groups count as rows: the actions of a bo
   const early = await loaded(of(groups([{ id: STEP }]))); await read(early, LIST); assert.match((await save(early)).detail, /whose object/, 'the bot was not known as ours when the list came');
 });
 
+test('a list that is asked for an object of another account is refused before it is sent, once an answer has said whose the object is', async () => {
+  const LIST = `/actions/search?botId=${THING}&skip=0`, BELOW = `/bots/${THING}/notes`, of = (owner, more = {}) => world({ answer: (m, p) => (m !== 'GET' ? undefined : p === `/bots/${THING}` ? yes({ id: THING, locationId: owner }) : yes({ data: [{ type: 'x', actions: [{ id: STEP, name: 'Hello' }] }] })), ...more });
+  const read = (w, path, more = {}) => use(w, {}, async (gw) => gw.call('GET', path), { tool: RAW, rowOf: any, ...more });
+  for (const path of [LIST, `/actions/search?skip=0&botId=${THING}`, `/actions/search?botIds=${STEP},${THING}`, `/actions/search?botId[]=${THING}`, `/actions/search?filter={"botId":"${THING}"}`, BELOW]) {
+    const w = await loaded(of(OTHER)); refused(await read(w, `/bots/${THING}`), /another account/); w.calls.length = 0; const r = await read(w, path); assert.equal(r.code, 'LOCATION_FORBIDDEN', path); assert.equal(w.calls.length, 0, `${path}: not even asked`); assert.doesNotMatch(JSON.stringify(r), /LocOther|Hello/);
+    const own = await loaded(of(MINE)); await read(own, `/bots/${THING}`); assert.equal((await read(own, path)).ok, true, path);
+  }
+  const unknown = await loaded(of(OTHER)); assert.equal((await read(unknown, LIST)).ok, true, 'nobody has said yet whose it is');
+  const two = await loaded(of(SECOND, { allowed: [MINE, SECOND] })); await read(two, `/bots/${THING}`); const r = await read(two, LIST); assert.equal(r.code, 'LOCATION_FORBIDDEN'); assert.match(r.remediation, /locationId of the account that holds it/); assert.equal((await use(two, { locationId: SECOND }, async (gw) => gw.call('GET', LIST), { tool: RAW, rowOf: any })).ok, true);
+  const people = await loaded(world({ answer: (m, p) => (m === 'GET' && p === `/people/${THING}` ? yes({ id: THING, locationId: OTHER }) : undefined) })); await read(people, `/people/${THING}`); assert.equal((await read(people, `/tasks?userId=${THING}`)).ok, true, 'a user belongs to no account');
+});
+
 test('a raw save of a custom value with the old text in it, as data.keep gives it, goes through; the id at a new place is refused', async () => {
   const LIST = `/locations/${MINE}/customValues`, path = `${LIST}/${THING}`, old = `see https://app.example.com/v2/location/${OTHER}/a`, of = (rows, more = {}) => world({ answer: (m, p) => (m === 'GET' ? (p === LIST ? yes({ customValues: rows }) : no(404)) : undefined), ...more });
   const row = { id: THING, locationId: MINE, name: 'Link', value: old }, save = (w, body) => rawWrite(w, path, { method: 'PUT', body, rowOf: only('/locations/{loc}/customValues') });

@@ -945,11 +945,11 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
       return r ? { ok: r.ok === true, status: r.json?.status ?? null, http: r.status ?? null } : null;
     };
     if (isBotFlow(ir)) {
-      // The bot that the triggers name, first: the triggers are the last read, because they decide (opts.readBots: core/bots-of-flow.mjs).
-      const bots = await opts.readBots?.(persistedTriggers.length ? persistedTriggers : built.triggerBodies) ?? null;
+      // The bot that the triggers name, first: the triggers are the last read, because they decide (opts.sayBots: core/bots-of-flow.mjs).
+      const about = await opts.sayBots?.(WID, persistedTriggers.length ? persistedTriggers : built.triggerBodies);
       const listed = await callAt('draft_check_triggers', 'GET', `/workflow/${loc}/trigger?${new URLSearchParams({ workflowId: WID })}`);
       if (!listed) return report;
-      report.botFlow = builtBotFlow({ account: loc, id: WID, status: report.statusReadBack, triggers: listed.ok ? triggerRows(listed.json) : null, bots });
+      report.botFlow = builtBotFlow({ account: loc, id: WID, status: report.statusReadBack, triggers: listed.ok ? triggerRows(listed.json) : null, about });
       if (report.botFlow.wrong) { report.failurePhase = 'draft_check'; report.aborted = report.botFlow.wrong; return report; }
     } else {
       const readAlready = back.ok === true && report.statusReadBack === 'draft';

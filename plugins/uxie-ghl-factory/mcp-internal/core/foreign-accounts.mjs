@@ -263,6 +263,17 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     return null;
   };
 
+  /** Did an earlier answer show this object as one of another account? */
+  const isTheirs = (id) => { const seen = seenBy(state); return seen.has(id) && !mine().has(seen.get(id)); };
+  const isOf = (id, what) => { const ofServer = allowed.has(seenBy(state).get(id)); return refusal(`${what} names an object of another account${ofServer ? ' than the one that the call names' : ''}, as an earlier answer said`, `Nothing was sent.${ofServer ? ' Call again with the locationId of the account that holds it.' : ''}`); };
+  /** A read that names such an object in its path or its query: the notes of a contact, the actions of a bot. The rows of such a list often do not say
+   *  whose they are, so it is refused before it is sent. */
+  const readsTheirs = ({ method, path }) => {
+    if (MANY_ACCOUNTS.test(String(path))) return null;
+    const { parts, at } = objectsOf(method, path), i = at.find((x) => !NO_OBJECT.test(parts[x - 1]) && isTheirs(parts[x])); if (i !== undefined) return isOf(parts[i], `the path of this ${method} request`);
+    const named = [...objectsNamed(fieldsOf(path), true)].find(({ id }) => isTheirs(id)); return named ? isOf(named.id, `"${nameOf(named.at) || 'a value'}" in the query of this ${method} request`) : null;
+  };
+
   /** Stops the tool when the answer belongs to another account. */
   const lookAt = (json, path, verb, wrote = false) => {
     if (MANY_ACCOUNTS.test(String(path))) return;
@@ -286,8 +297,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
   const readFirst = async (target, { method, path, body }, options) => {
     if (tool.name !== 'raw_request') return null;
     const seen = seenBy(state), { wire, parts, at } = objectsOf(method, path), object = targetOf({ method, path }), query = queryOf(path), fields = fieldsOf(path), content = asJson(body);
-    const isTheirs = (id) => seen.has(id) && !mine().has(seen.get(id)), known = (id) => seen.has(id) || allowed.has(id) || at.some((i) => parts[i] === id);
-    const isOf = (id, what) => { const ofServer = allowed.has(seen.get(id)); return refusal(`${what} names an object of another account${ofServer ? ' than the one that the call names' : ''}, as an earlier answer said`, `Nothing was sent.${ofServer ? ' Call again with the locationId of the account that holds it.' : ''}`); };
+    const known = (id) => seen.has(id) || allowed.has(id) || at.some((i) => parts[i] === id);
     const inPath = at.find((i) => isTheirs(parts[i])); if (inPath !== undefined) return isOf(parts[inPath], `the path of this ${method} request`);
     const open = new Set(at.filter((i) => !seen.has(parts[i]) && !(i > at[0] && /^\d{1,3}$/.test(parts[i])))), said = new Map(), last = at.at(-1);      // a small number behind an object is a place in it
     const named = (deep) => [...objectsNamed(fields, true), ...objectsNamed(content, deep)];
@@ -348,7 +358,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     // The body holds the id of another account: perhaps the stored object holds it already, and the save sends it along. The table of saves knows the read.
     const from = isWrite && tool.name === 'raw_request' && !addressFault(request) && holdsPlace(request.body, theirs()) ? readBefore(request) : null;
     if (from && !answers.some((x) => x.path === from)) await send(() => target.call('GET', from, undefined, options), target, 'GET', from, undefined, options).catch((error) => { if (violation) throw error; });
-    const unknown = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown; if (fault) stop(fault);
+    const unknown = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown ?? (isWrite ? null : readsTheirs(request)); if (fault) stop(fault);
     if (listOf(state).status !== 'on') requests.push(request);
     const answer = (await pageFirst(target, request, options)) ?? await run();
     if (!answer?.ok) return answer;

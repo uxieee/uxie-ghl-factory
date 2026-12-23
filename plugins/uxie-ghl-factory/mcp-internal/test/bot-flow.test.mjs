@@ -143,9 +143,9 @@ test('edit_workflow: a bot flow that was published before has nothing to tell wh
 test('edit_workflow: a trigger of a bot flow that this very call switches on is no news, and one that it adds as off and that comes on is', async () => {
   const live = flow({ status: 'published' }), r = await edit(live, [{ op: 'modifyTrigger', triggerId: 'T1', trigger: { active: true } }], { allowFlowTriggerEdit: true }); assert.notEqual(r.code, 'PUBLIC_STATE_CHANGED', text(r));
   const NEW = { op: 'addTrigger', trigger: { type: 'conv_ai_trigger', name: 'Second', filters: [], convTriggerBotId: BOT } }, seen = await edit(flow({ status: 'published' }), [NEW], { confirm: false });
-  assert.match(seen.data.preview.onAtOnce, /on at once\. To add it as off, pass "active": false in the trigger\./); assert.ok(seen.data.preview.onAtOnce.includes(OFF_CALL), text(seen));
-  const copy = await edit(flow({ status: 'published', bot: LIVE }), [NEW]); assert.equal(copy.ok, true, text(copy)); assert.match(copy.data.onAtOnce, /is LIVE/); assert.doesNotMatch(text(copy), ANY_OFF); assert.equal('publicState' in copy.data, false, 'this call asked for it');
-  const open = await edit(flow({ status: 'published', on: true }), [NEW], { confirm: false }); assert.match(open.data.preview.onAtOnce, /is LIVE \(mode auto-pilot\) with this flow/); assert.doesNotMatch(text(open), ANY_OFF, 'people write to it already');
+  assert.match(seen.data.preview.onAtOnce, /on at once\. To add it as off, pass "active": false in the trigger\./); assert.ok(seen.data.preview.botFlow.includes(OFF_CALL), text(seen));
+  const copy = await edit(flow({ status: 'published', bot: LIVE }), [NEW]); assert.equal(copy.ok, true, text(copy)); assert.match(copy.data.botFlow, /is LIVE/); assert.doesNotMatch(text(copy), ANY_OFF); assert.equal('publicState' in copy.data, false, 'this call asked for it');
+  const open = await edit(flow({ status: 'published', on: true }), [NEW], { confirm: false }); assert.match(open.data.preview.botFlow, /is LIVE \(mode auto-pilot\) with this flow/); assert.doesNotMatch(text(open), ANY_OFF, 'people write to it already');
   const off = { ...NEW, trigger: { ...NEW.trigger, active: false } }, a = flow({ status: 'published' }), s = await edit(a, [off]); assert.equal(s.ok, true, text(s)); assert.equal(a.db.triggers.at(-1).status, 'draft'); assert.match(s.data.sentAsOff, /modifyTrigger/); assert.equal(s.data.requiresPublish, false); assert.equal('onAtOnce' in s.data, false);
   const b = flow({ status: 'published' }), inner = b.gw.call; b.gw.call = async (m, p, body) => inner(m, p, m === 'POST' && p.endsWith('/trigger') ? { ...body, status: 'published', active: true } : body); const w = await edit(b, [off]); assert.equal(w.code, 'PUBLIC_STATE_CHANGED', text(w)); assert.match(w.detail, /"Second"/);
 });
@@ -217,7 +217,7 @@ test('unpublish_workflows: the preview lists it apart, a flow whose triggers are
 });
 
 test('unpublish_workflows: the bot that is live with this flow is switched off only after a yes of the user, and the bot of another flow never', async () => {
-  const r = await stop(many([{ ...bot }]), [bot.id]); assert.match(r.remediation, /is LIVE \(mode auto-pilot\) with this flow: people write to it.*Ask the user\. After a yes, this stops it for everybody: update_convai_agent/); assert.match(r.remediation, /To close this flow only, without touching a bot: edit_workflow .*"active":false/);
+  const r = await stop(many([{ ...bot }]), [bot.id]); assert.match(r.remediation, /is LIVE \(mode auto-pilot\) with this flow: people write to it now\. Ask the user first, because people who write to it get no reply any more after any of these calls\. After a yes: close this flow with edit_workflow .*"active":false.* Or switch the whole bot off, on every channel, with update_convai_agent/); assert.doesNotMatch(r.remediation, /To close this flow only/);
   const copy = await stop(many([{ ...bot }], { bot: LIVE }), [bot.id]); assert.doesNotMatch(text(copy), ANY_OFF); assert.match(copy.remediation, /works with the flow THE-ORIGINAL/); assert.match(copy.remediation, /To close this flow only/);
 });
 
@@ -258,4 +258,38 @@ test('duplicate_workflow: the copy of a bot flow names the live bot of the origi
   const r = await copying().run(true); assert.equal(r.ok, true, text(r)); assert.deepEqual([r.data.botFlow.status, r.data.botFlow.triggersOn], ['published', 0]); assert.match(r.data.botFlow.note, /is LIVE.*THE-ORIGINAL.*needs a bot of its own/); assert.doesNotMatch(text(r), ANY_OFF);
   const w = await copying({ on: true }).run(true); assert.equal(w.code, 'PUBLIC_STATE_CHANGED', text(w)); assert.match(w.remediation, /"workflowId":"NEW".*"triggerId":"T2","trigger":\{"active":false\}/); assert.equal(w.data.workflowId, 'NEW'); assert.doesNotMatch(text(w), ANY_OFF);
   const plain = copying({ type: null, status: 'draft' }), n = await plain.run(true); assert.equal(n.ok, true); assert.equal('botFlow' in n.data, false); assert.deepEqual(plain.asked, []);
+});
+
+// ── one sentence in every tool that can open a flow ──
+const OPENS = /^(?:POST|PUT) \/workflow\/\{loc\}(?:\/\{wid\}(?:\/auto-save)?|\/trigger(?:\/\{tid\})?|\/change-status)?$/, SENTENCE = /"Anna" \(b+\) is LIVE \(mode auto-pilot\), and it works with the flow THE-ORIGINAL: people write to it\. Leave it as it is\. This flow needs a bot of its own before people may enter it: make a bot with mode "off" and objectiveBuilderWorkflowId/;
+/** A copy that names the live bot of the original. A save switches the triggers on when it publishes, as HighLevel does it. */
+const copyFlow = (o = {}) => { const a = flow({ bot: LIVE, ...o }), inner = a.gw.call; a.gw.call = async (m, p, body) => { const put = m === 'PUT' && /\/workflow\/LOC\/trigger\/(\w+)$/.exec(p); if (put) { const t = a.db.triggers.find((x) => x.id === put[1]); Object.assign(t, body, { active: (body.status ?? (t.active ? 'published' : 'draft')) === 'published', date_updated: `d${a.calls.length}` }); a.calls.push({ method: m, path: p, body }); return { ok: true, status: 200, json: t }; }
+  const r = await inner(m, p, body); if (m === 'PUT' && p === '/workflow/LOC/WID' && body.status === 'published') for (const t of a.db.triggers) Object.assign(t, { active: true, status: 'published' }); return r; }; return a; };
+const twice = (make, act) => async () => [await act(make(), false), await act(make(), true)];
+const editing = (status, op, more = {}) => twice(() => copyFlow({ status }), (a, confirm) => edit(a, [op], { confirm, allowFlowTriggerEdit: true, ...more }));
+const OPENING = {
+  build_workflow: { 'a build': async () => [await build(account({ bot: LIVE }), { dryRun: true }), await build(account({ bot: LIVE }))] },
+  edit_workflow: { 'a new trigger': editing('published', { op: 'addTrigger', trigger: { type: 'conv_ai_trigger', name: 'Second', filters: [], convTriggerBotId: BOT } }), 'a copy of a trigger': editing('published', { op: 'duplicateTrigger', triggerId: 'T1' }), 'a trigger that is switched on': editing('published', { op: 'modifyTrigger', triggerId: 'T1', trigger: { active: true } }),
+    'a trigger that is switched on in a draft': editing('draft', { op: 'modifyTrigger', triggerId: 'T1', trigger: { active: true } }), 'a save that publishes': editing('draft', TAIL), 'a bot that is named': async () => { const free = () => { const a = copyFlow({ status: 'published' }); a.db.triggers[0].conditions = []; return a; }; return twice(free, (a, confirm) => edit(a, [{ op: 'modifyTrigger', triggerId: 'T1', trigger: { convTriggerBotId: BOT } }], { confirm, allowFlowTriggerEdit: true }))(); } },
+  repair_workflow: { 'a repair that publishes': twice(() => copyFlow(), (a, confirm) => { const T = structuredClone(a.doc().workflowData.templates); T[0].attributes.tags = ['b']; return tool('repair_workflow').handler({ locationId: 'LOC', workflowId: 'WID', templates: T, confirm }, a.deps); }) },
+  restore_workflow_version: { 'a restore that publishes': twice(() => copyFlow({ version3: V3 }), (a, confirm) => restore(a, { confirm })) },
+  publish_workflow: Object.fromEntries(['draft', 'published'].map((status) => [`a publish of a ${status} flow`, twice(() => copyFlow({ status }), (a, confirm) => tool('publish_workflow').handler({ locationId: 'LOC', workflowId: 'WID', confirm, allowValidationFailure: true }, a.deps))])),
+  duplicate_workflow: { 'a copy': twice(() => copying(), (a, confirm) => a.run(confirm)) },
+  unpublish_workflows: { 'a flow that stays published': twice(() => many([{ ...bot }, { ...plain }], { bot: LIVE }), (a, confirm) => stop(a, [bot.id, plain.id], confirm)) },
+};
+test('every tool that can publish a workflow or switch a trigger on is in this table, and only those', () => {
+  assert.deepEqual(TOOLS.filter((t) => (t.capabilities ?? []).some((c) => OPENS.test(`${c.method} ${c.path}`))).map((t) => t.name).sort(), Object.keys(OPENING).sort());
+});
+for (const [name, ways] of Object.entries(OPENING)) for (const [way, run] of Object.entries(ways)) test(`${name}: ${way}: the preview and the answer say that the live bot of the original stays, and that this flow needs its own`, async () => {
+  const [preview, answer] = await run(); for (const [what, r] of [['preview', preview], ['answer', answer]]) { assert.match(JSON.stringify(r).replaceAll('\\"', '"'), SENTENCE, `${what}: ${JSON.stringify(r).slice(0, 1500)}`); assert.doesNotMatch(JSON.stringify(r), ANY_OFF, what); }
+});
+test('publish_workflow: a flow whose bot is off or on says it, and a normal workflow says nothing and asks for no bot', async () => {
+  const run = (a, confirm = false) => tool('publish_workflow').handler({ locationId: 'LOC', workflowId: 'WID', confirm, allowValidationFailure: true }, a.deps);
+  assert.match((await run(copyFlow({ bot: { mode: 'off', flow: 'WID' } }))).data.preview.botFlow, /is off\. Keep it off/); assert.ok((await run(copyFlow({ bot: OURS }))).data.preview.botFlow.includes(OFF_CALL)); assert.doesNotMatch(text(await run(copyFlow({ bot: OURS, status: 'published', on: true }))), ANY_OFF, 'people write to it now');
+  const a = workflows({ triggers: [{ id: 'T1', type: 'contact_tag', name: 'Tag', status: 'draft', active: false, conditions: [] }] }), asked = withBot(a.deps, LIVE), r = await run(a); assert.equal(r.code, 'CONFIRM_REQUIRED', text(r)); assert.equal('botFlow' in r.data.preview, false); assert.deepEqual(asked, []);
+});
+test('edit_workflow: a bot that this account does not have is told when a trigger names it, in the preview and in the answer; a linked bot is found when none is named', async () => {
+  const name = (convTriggerBotId) => ({ op: 'modifyTrigger', triggerId: 'T1', trigger: { convTriggerBotId } });
+  for (const confirm of [false, true]) { const r = await edit(copyFlow({ status: 'published', bot: OURS }), [name('NoSuchBot00000000009')], { confirm, allowFlowTriggerEdit: true }), said = confirm ? r.data.botFlow : r.data.preview.botFlow; assert.match(said ?? '', /names the bot NoSuchBot00000000009, and this account has no such bot, so nobody enters through it/, text(r)); }
+  const a = copyFlow({ bot: { mode: 'off', flow: 'WID' } }); a.db.triggers[0].conditions = []; const r = await edit(a); assert.match(r.data.publicState.note, /"Anna" \(b+\) is linked to this flow already, so do not make a second one/, text(r)); assert.doesNotMatch(r.data.publicState.note, /Make a bot/);
 });
