@@ -1,0 +1,1 @@
+{"id":"{{input.action_id}}","params":{"locationId":"string, required","startDate":"string","endDate":"string","filters":"array","limit":"number"},"note":"Send locationId and the dates of the period."}

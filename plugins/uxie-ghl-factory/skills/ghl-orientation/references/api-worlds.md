@@ -46,7 +46,8 @@ in.
   graphs (the public rail reads and updates the agent itself, prompt included, but not
   its outbound configs and triggers, AI Campaigns, rich elements, MCP servers or V2 graphs); Courses/
   Memberships CRUD beyond import; Communities, except posts to a group
-  (`social-planner-v3__create-post`) and who is a member (`get-community-users`);
+  (`social-planner-v3__create-post`) and as whom one can publish them in a channel
+  (`social-planner-v3__get-community-users`: no list of the members);
   free-form Payment Link generation; making or changing a document or contract
   (sending one is official: `proposals-v3__send-documents-contracts` and
   `-template`); dashboards and reports. The MCP

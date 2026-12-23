@@ -16,21 +16,21 @@ or the same read on the app's own host; without it we follow HighLevel's documen
 
 | Question | Read | Check first, and what it leaves out |
 |---|---|---|
-| New leads | `contacts-v3__search-contacts-advanced`: filter `dateAdded` `range` `{"gte":"…Z","lt":"…Z"}`, `pageLimit: 1`, read `total`. By source: `source`, or `attributionSource` (first touch) | An import or a hand entry is a new contact too: look for a day with very many. Deleted contacts are gone |
-| Calls, missed calls | `conversations-v3__export-messages-by-location`, `channel=Call`: `direction`, `userId`, `meta.call.status`, `meta.call.duration` in seconds | **"Answered" is not a talk:** a voicemail answers too. Count a talk from 30 seconds on, and say so. In one account 95 were answered and 2 lasted 30 seconds **(seen)**. The outcome that staff pick is not in it |
+| New leads | `contacts-v3__search-contacts-advanced`: filter `dateAdded` `range` `{"gte":"…Z","lt":"…Z"}`, `pageLimit: 1`, read `total`. By source: `source`, or `attributionSource` (first touch) | An import or a hand entry is a new contact too: look for a day with very many. So are test contacts (the name "test", an address of the team). Deleted contacts are gone |
+| Calls, missed calls | `conversations-v3__export-messages-by-location`, `channel=Call`: `direction`, `userId`, `meta.call.status`, `meta.call.duration` in seconds | **"Answered" is not a talk:** a voicemail answers too. Count a talk from 30 seconds on, and say so. In one account 95 were answered and 2 lasted 30 seconds (**seen** in the call report of the app, not in this export). The outcome that staff pick is not in it |
 | Calls of the phone agent | `get_voice_call_logs` with `callType: "LIVE"` **(seen)**, else test calls count; or `voice-ai-v3__get-call-logs` | the official one leaves out missed calls unless you send `status` |
-| Appointments that took place | `calendars-v3__get-calendar-events` **(seen)**, once for each calendar, times in **epoch milliseconds** (a date as text gives an empty list and no error). Count by status | The range is the day of the visit, not of the booking (`dateAdded`), and is widened to whole days: drop the rest |
+| Appointments that took place | `calendars-v3__get-calendar-events` **(seen)**, once for each calendar, times in **epoch milliseconds** (a date as text gives an empty list and no error). Count by status | The range is the day of the visit, not of the booking (`dateAdded`), and is widened to whole days: drop the rest. A visit that was moved counts on its new day |
 | Do people show up? | the same: showed ÷ (showed + no-show) | **Does anybody mark no-shows?** Count past visits that still say confirmed or new. If most do, give no rate and say why. In one account 3 of 235 were marked **(seen)** |
-| Money that came in | `payments-v3__list-transactions`: `altId`, `altType=location`, `paymentMode=live`, days as `YYYY-MM-DD`. Add `amount` of those that succeeded, minus `amountRefunded` | one sum for each currency. Bank, cash and other shops are not in it. Ten rows are the default: read on until `totalCount` |
+| Money that came in | `payments-v3__list-transactions`: `altId`, `altType=location`, `paymentMode=live`, days as `YYYY-MM-DD`. Add `amount` of those that succeeded, minus `amountRefunded` | one sum for each currency. Bank, cash and other shops are not in it. In which time zone HighLevel reads the days is not known: read one day more on both sides, and sort by `createdAt`. A refund belongs to the month of its payment, however late it came. Ten rows are the default: read on until `totalCount` |
 | Who still owes us? | `invoices-v3__list-invoices`: `amountDue`, `status`, `dueDate` | only invoices made in HighLevel |
-| Deals won, and by whom | `opportunities-v3__search-opportunities-advanced`: `status` won and `last_status_change_date` in the month. `total` is the count; add `monetaryValue` of all rows, by `assignedTo` | the value is what somebody typed, not money. Won ≠ paid: show both lines. The won value in `get_pipeline_forecast` is of **all time**, not of the month |
+| Deals won, and by whom | `opportunities-v3__search-opportunities-advanced`: `status` won and `last_status_change_date` in the month. `total` is the count; add `monetaryValue` of all rows, by `assignedTo` | the value is what somebody typed, not money. Won ≠ paid: show both lines. A deal won again counts in the new month, and one lost later is gone from the old one. The won value in `get_pipeline_forecast` is of **all time**, not of the month: our conclusion, HighLevel does not say it |
 | Money that is coming | `get_pipeline_forecast` **(seen)** | say how many open deals have no value or no date |
-| How fast do we answer? | no command has it. Count it: messages of the period, for each conversation the first `inbound` and the next `outbound`. `source` `app` or `mobile` is a person, `ai` a bot, the rest machines | **nobody has run this yet.** Give the middle value and how many never got an answer, not an average |
-| Email campaigns | `emails-v3__list-email-campaigns`, then `emails-v3__get-campaign-stats` for each. Emails of a workflow: `get_workflow_stats`, 30 days at most **(seen)** | no filter by date: take the campaigns that went out in the month. An open is no proof of reading; use clicks and replies |
+| How fast do we answer? | no command has it. Count it: messages of the period, for each conversation the first `inbound` and the next `outbound` | **Nobody can see who answered.** `source` `app` also stands for messages that a program sent, and HighLevel says not to tell them apart by it. The same text again and again is a machine: leave it out, and say so. **Nobody has run this yet.** Give the middle value and how many never got an answer, not an average |
+| Email campaigns | `emails-v3__list-email-campaigns`, then `emails-v3__get-campaign-stats` for each. Emails of a workflow: `get_workflow_stats` **(seen)**, only 30 days back from today: mostly not "last month" | no filter by date: take the campaigns that went out in the month. An open is no proof of reading; use clicks and replies |
 | Reviews | `reputation-v3__list-reviews` with `createdAfter` and `createdBefore`: `total`, and the average of `rating` | leave out reviews without stars. A Google review counts on the day of its last change |
 | Web pages and forms | `get_funnel` with view `stats` **(seen)**; `list_form_submissions`, `get_form_analytics` **(seen)** | visits are not people |
 | Adverts: cost per lead | `ad-publishing-v3__fb-get-reporting`, `ad-publishing-v3__google-get-reporting` | Meta: use `costPerConversion`, never `cost_per_conversion` (always 0), and never add up `ctr` or `cpm`. Google: `cost_micros` ÷ 1,000,000. Cost per **customer** needs won deals with their first touch: most accounts lack it |
-| Automations | `get_account_workflow_overview`, then `get_workflow_stats` **(seen)** | |
+| Automations | `get_account_workflow_overview`, then `get_workflow_stats` **(seen)** | only 30 days back from today: mostly not "last month", so name the days that you read |
 
 **Read all pages** and compare the rows with the total of the answer. A cursor of the message export dies after two minutes. One month can be long: say first when it needs more
 than about 20 calls.
@@ -40,9 +40,9 @@ than about 20 calls.
 Six lines, each with the month before, and nothing that you could not check:
 
 > **[Month], [account] (time zone [zone])**
-> New contacts 84 (71) · Visits 62, of 70 booked for the month · Won deals 9, $14,200 (7, $11,900) · Money received $12,650 after refunds, live payments only
+> New contacts 84 (71) · 62 appointments: 11 with a result, 51 not marked · Won deals 9, $14,200 (7, $11,900) · Money received $12,650 after refunds, live payments only
 > Calls 210, of which 48 talks of 30 seconds or more · Reviews 5, average 4.8
-> **Not counted:** the show rate (51 of 62 past visits have no result), bank payments. **Why won and received differ:** a deal counts when it is marked won, money when it is paid.
+> **Not counted:** the show rate (51 of 62 have no result), bank payments. **Why won and received differ:** a deal counts when it is marked won, money when it is paid.
 
 - **Give the two counts with every share,** and no share under 10 records.
 - **Say no cause.** "Fewer leads, and the new page went live on the 12th" are two facts.

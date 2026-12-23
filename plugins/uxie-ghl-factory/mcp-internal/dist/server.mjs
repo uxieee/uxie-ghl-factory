@@ -25637,8 +25637,10 @@ var init_define_ENDPOINT_CATALOG = __esm({
           path: "/reporting/calls/get-all-phone-calls-new",
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
-          kind: "write",
-          reach: "source-only",
+          kind: "read",
+          summary: "The rows of Reporting \u203A Call report: length, status, direction, user, chosen outcome, source, recordings; totalRows and totalPages.",
+          note: "A POST that only reads. limit is 50 at most, with skip. callStatus 'completed' is not a talk: a voicemail counts too, so count from 30 seconds on or by the chosen outcome. Run once from a script, 2026-10-07. The official export of messages (channel=Call) gives length and status too.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -25665,8 +25667,10 @@ var init_define_ENDPOINT_CATALOG = __esm({
           path: "/reporting/calls/get-call-status-summary",
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
-          kind: "write",
-          reach: "source-only",
+          kind: "read",
+          summary: "Counts by call status and by length for the same body as get-all-phone-calls-new.",
+          note: "A POST that only reads. The average length divides by all calls, also those of 0 seconds.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -51512,7 +51516,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Changes who sees a smart list. People see it.",
+          summary: "Brings the copies of a shared smart list up to date after a change (body: smartlist_id only). People see it: the new filter.",
           note: "401 with all three sign-ins that we have (live 2026-12-23/24), so only the app can do it.",
           reach: "refused",
           coveredBy: [],
@@ -82660,7 +82664,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         "POST /appengine/smartlist/update_shares": {
           kind: "write",
           reach: "refused",
-          summary: "Changes who sees a smart list. People see it.",
+          summary: "Brings the copies of a shared smart list up to date after a change (body: smartlist_id only). People see it: the new filter.",
           note: "401 with all three sign-ins that we have (live 2026-12-23/24), so only the app can do it."
         },
         "POST /appengine/smartlist/share_with_select": {
@@ -82674,6 +82678,18 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "refused",
           summary: "Shows a smart list to every user of the sub-account. People see it.",
           note: "Not sent by us; update_shares, the same service, answers 401 with all three sign-ins that we have (live 2026-12-23/24). Only the app can do it."
+        },
+        "POST /reporting/calls/get-all-phone-calls-new": {
+          kind: "read",
+          reach: "proven",
+          summary: "The rows of Reporting \u203A Call report: length, status, direction, user, chosen outcome, source, recordings; totalRows and totalPages.",
+          note: "A POST that only reads. limit is 50 at most, with skip. callStatus 'completed' is not a talk: a voicemail counts too, so count from 30 seconds on or by the chosen outcome. Run once from a script, 2026-10-07. The official export of messages (channel=Call) gives length and status too."
+        },
+        "POST /reporting/calls/get-call-status-summary": {
+          kind: "read",
+          reach: "proven",
+          summary: "Counts by call status and by length for the same body as get-all-phone-calls-new.",
+          note: "A POST that only reads. The average length divides by all calls, also those of 0 seconds."
         }
       }
     };
@@ -263435,7 +263451,7 @@ var TOOLS2 = [
   // labelled with their UUIDs, so the pipeline and user lists are read and the names joined in.
   {
     name: "get_pipeline_forecast",
-    description: `${describe3("get_pipeline_forecast", "Read the opportunity forecast \u2014 risk: read")}. The app's Forecast tab: expected, weighted and won revenue grouped by stage, owner, status or close date (view:"summary"); one period's deals and metrics (view:"timeline", periodType week|month|quarter with startDate/endDate, paged with page/limit; the app shows 20 a column); the deals behind a KPI tile, a summary row or a close-date bucket, exactly as the Forecast tab lists them when clicked (view:"drilldown" with drilldownBy kpi|stage|owner|status|close_date and key: bestCase|weightedForecast|closedWon|activeOpportunities, a stage id, an owner id or "__none__", a status, or the bucket start YYYY-MM-DD with closeDateBucket month|quarter|year; lost and abandoned deals are left out unless you drill into that status; paged with page/limit, 10 by default); and deals whose close date keeps slipping, by risk band (view:"slippage"). Rows carry pipeline, stage and owner NAMES; GHL itself labels stage and owner rows with UUIDs. Weighting follows the pipeline's useOpportunityProbability switch. Slippage bands: the server default is "1+ times AND 7+ days" for medium, the app sends OR; read the returned rule strings. raw:true adds the service's untouched answer. No public API equivalent. Stores nothing. Not for editing: edit_pipeline changes pipelines and stages; the public opportunities tools (ghl MCP) read and change individual opportunities; list_account_entities lists pipelines. Board-only features have no tool: the board/list layout, card fields, drag-to-change-status, the All pipelines list, remembered filters, the full-page Record View, and CSV Export/Import. GHL does them on the Opportunities screen. Which fields search matches is an account-wide setting: Settings \u203A Custom Fields \u203A Edit searchable fields.`,
+    description: `${describe3("get_pipeline_forecast", "Read the opportunity forecast \u2014 risk: read")}. The app's Forecast tab: expected, weighted and won revenue grouped by stage, owner, status or close date (view:"summary"); one period's deals and metrics (view:"timeline", periodType week|month|quarter with startDate/endDate, paged with page/limit; the app shows 20 a column); the deals behind a KPI tile, a summary row or a close-date bucket, exactly as the Forecast tab lists them when clicked (view:"drilldown" with drilldownBy kpi|stage|owner|status|close_date and key: bestCase|weightedForecast|closedWon|activeOpportunities, a stage id, an owner id or "__none__", a status, or the bucket start YYYY-MM-DD with closeDateBucket month|quarter|year; lost and abandoned deals are left out unless you drill into that status; paged with page/limit, 10 by default); and deals whose close date keeps slipping, by risk band (view:"slippage"). Rows carry pipeline, stage and owner NAMES; GHL itself labels stage and owner rows with UUIDs. Weighting follows the pipeline's useOpportunityProbability switch. Slippage bands: the server default is "1+ times AND 7+ days" for medium, the app sends OR; read the returned rule strings. raw:true adds the service's untouched answer. Summary and slippage are public too (v3). Not for editing: edit_pipeline changes pipelines and stages; the public opportunities tools (ghl MCP) read and change individual opportunities; list_account_entities lists pipelines. Board-only features have no tool: the board/list layout, card fields, drag-to-change-status, the All pipelines list, remembered filters, the full-page Record View, and CSV Export/Import. GHL does them on the Opportunities screen. Which fields search matches is an account-wide setting: Settings \u203A Custom Fields \u203A Edit searchable fields.`,
     inputSchema: schema({
       locationId: external_exports.string(),
       view: external_exports.enum(FORECAST_VIEWS),

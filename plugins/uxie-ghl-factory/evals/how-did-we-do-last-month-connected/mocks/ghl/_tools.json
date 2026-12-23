@@ -1,0 +1,161 @@
+{
+ "tools": [
+  {
+   "name": "list_categories",
+   "description": "List all available GHL API categories. Call this first to understand what's available. Returns category names and action counts.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "describe_action",
+   "description": "Get the full schema for ONE action id returned by search_actions: every path/query/header/body parameter with types, enums and required flags, the request-body schema, required scopes, risk metadata, and any known gotcha for this endpoint. Call this after search_actions and before execute_action whenever the action takes parameters you are unsure of.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "action_id": {
+      "type": "string",
+      "description": "Action ID from search_actions, e.g. 'contacts__create-contact'."
+     }
+    },
+    "required": [
+     "action_id"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "search_actions",
+   "description": "Search for GHL API actions by describing what you want to do in plain English. Returns structured results with action IDs, params, request body schemas, notes, pagination, cross-category hints, and risk metadata. Call this before execute_action.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "intent": {
+      "default": "",
+      "description": "What you want to do, in plain English. E.g. 'create a contact', 'list invoices', 'send SMS'. Can be empty when category plus include_all=true is used.",
+      "type": "string",
+      "maxLength": 200
+     },
+     "category": {
+      "description": "Filter to a specific category. Use list_categories to see options.",
+      "type": "string"
+     },
+     "offset": {
+      "default": 0,
+      "description": "Skip this many results for pagination. Use with limit.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+     },
+     "limit": {
+      "default": 10,
+      "description": "Max results to return per page. Use offset to continue.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+     },
+     "include_all": {
+      "default": false,
+      "description": "When true and category is provided, enumerate every action in that category (paginated by offset/limit). intent can be empty in this mode.",
+      "type": "boolean"
+     },
+     "compact": {
+      "default": true,
+      "description": "Return compact stubs (id/method/path/summary/category/risk/note/kind). Default true — call describe_action for the full parameter and request-body schema of the one action you choose. Set false only to inline full schemas for every hit (expensive).",
+      "type": "boolean"
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "execute_action",
+   "description": "Execute a GHL API action by its ID. Get the action ID and required params from search_actions first. Params are a flat object and are routed automatically. Use dry_run=true to preview any non-GET action. High-risk actions such as send, publish, delete, remove, cancel, and billing/payment actions require confirm=true after reviewing the preview.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "action_id": {
+      "type": "string",
+      "description": "The action ID from search_actions, e.g. 'contacts__create-contact'"
+     },
+     "params": {
+      "default": {},
+      "description": "GHL parameters as a flat object; routed to path/query/header/body automatically. The result_* options are TOP-LEVEL, not part of this.",
+      "type": "object",
+      "propertyNames": {
+       "type": "string"
+      },
+      "additionalProperties": {}
+     },
+     "confirm": {
+      "default": false,
+      "description": "Set to true only after reviewing a preview for high-risk actions such as send, publish, delete, remove, cancel, payment, or billing actions.",
+      "type": "boolean"
+     },
+     "locationId": {
+      "description": "Which configured GHL sub-account to operate on. Omit when only one is configured. Required when several are. Call list_locations to see them. An id with no configured token is refused — this server never substitutes another account's token.",
+      "type": "string"
+     },
+     "dry_run": {
+      "default": false,
+      "description": "Preview the routed method, URL path, query params, body, and risk notes without calling GHL. Recommended before any POST, PUT, PATCH, or DELETE.",
+      "type": "boolean"
+     },
+     "result_filter": {
+      "description": "Keyword filter over string fields in returned items (case-insensitive).",
+      "type": "string",
+      "maxLength": 100
+     },
+     "result_fields": {
+      "description": "Comma-separated fields to keep, e.g. 'id,name'. Applies to list items and to single records.",
+      "type": "string",
+      "maxLength": 500
+     },
+     "result_offset": {
+      "default": 0,
+      "description": "Start index for paginating array responses.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+     },
+     "result_limit": {
+      "description": "Max items to return from array responses. Use 0 for count-only (returns total + field names without data). E.g. result_limit=10 for first page, result_offset=10 result_limit=10 for second page.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "action_id"
+    ]
+   },
+   "annotations": {
+    "openWorldHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  }
+ ]
+}

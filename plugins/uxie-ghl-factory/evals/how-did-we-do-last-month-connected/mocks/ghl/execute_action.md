@@ -1,0 +1,1 @@
+{"ok":true,"data":{"location":{"id":"loc1","name":"Bloom Bakery","timezone":"America/New_York"},"calendars":[{"id":"cal1","name":"Tasting"}],"total":12,"contacts":[],"messages":[],"events":[],"opportunities":[],"transactions":[],"reviews":[],"totalCount":12}}

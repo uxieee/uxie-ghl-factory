@@ -57,15 +57,27 @@ test('it says what was seen, and that the answer time was never counted', () => 
   assert.match(page, /no share under 10 records/);
 });
 
+// The check of 1.53: a wrong sentence, and the limits that were missing.
+test('nobody is said to have answered, and each number names what makes it wrong', () => {
+  const answer = row('How fast do we answer'); assert.doesNotMatch(answer, /is a person/); assert.match(answer, /nobody can see who answered/i); assert.match(answer, /same text again and again/);
+  assert.match(row('New leads'), /test contacts/i); assert.match(row('Appointments'), /moved counts on its new day/); assert.match(row('Deals won'), /won again counts in the new month/); assert.match(row('Deals won'), /lost later is gone/); assert.match(row('Deals won'), /our conclusion/); assert.match(row('Appointments'), /drop the rest/);
+  const money = row('Money that came in'); assert.match(money, /one day more on both sides/); assert.match(money, /`createdAt`/); assert.match(money, /refund belongs to the month of its payment/);
+  for (const start of ['Email campaigns', 'Automations']) assert.match(row(start), /30 days back from today/); assert.match(row('Calls, missed calls'), /in the call report of the app, not in this export/);
+  assert.match(page, /62 appointments: 11 with a result, 51 not marked/); assert.doesNotMatch(page, /Visits 62/);
+});
+test('the two reads of the call report are reads, and proven, in the catalogue and in the built server', () => {
+  const rows = JSON.parse(readFileSync(resolve(HERE, '../catalog/internal-endpoints.json'), 'utf8')).endpoints.filter((e) => /^\/reporting\/calls\/get-(?:all-phone-calls-new|call-status-summary)$/.test(e.path)); assert.equal(rows.length, 2); for (const e of rows) assert.deepEqual([e.method, e.kind, e.reach], ['POST', 'read', 'proven'], e.path);
+  const built = readFileSync(resolve(HERE, '../dist/server.mjs'), 'utf8'); for (const e of rows) { const at = built.indexOf(`path: "${e.path}"`); assert.ok(at > 0, e.path); const around = built.slice(built.lastIndexOf('{', at), at + 1500); assert.match(around, /kind: "read"/, e.path); assert.match(around, /reach: "proven"/, e.path); }
+});
 test('it is one short page, and the skill leads to it', () => {
-  assert.ok(page.trimEnd().split('\n').length <= 65 && page.length <= 7600, `${page.length}`);
+  assert.ok(page.trimEnd().split('\n').length <= 65 && page.length <= 8400, `${page.length}`);
   assert.match(readFileSync(join(ORIENTATION, 'SKILL.md'), 'utf8'), /references\/numbers\.md/);
 });
 
 // Three sentences were wrong until 1.52: contracts can be sent, a community can get posts, and the forecast is official.
 test('no text calls something missing that HighLevel offers now', () => {
   const worlds = readFileSync(join(ORIENTATION, 'references/api-worlds.md'), 'utf8');
-  assert.doesNotMatch(worlds, /Communities \(no public surface/);
+  assert.doesNotMatch(worlds, /Communities \(no public surface/); assert.match(worlds, /get-community-users`: no list of the members/);
   assert.doesNotMatch(worlds, /Payment Link generation; Document\/Contract send/);
   for (const id of ['proposals-v3__send-documents-contracts', 'proposals-v3__send-documents-contracts-template', 'social-planner-v3__get-community-users',
     'opportunities-v3__get-forecast-summary', 'opportunities-v3__get-forecast-slippage']) assert.ok(ops.has(id), id);
