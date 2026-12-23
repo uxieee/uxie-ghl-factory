@@ -3,6 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TOOLS } from './helpers/tools.mjs';
+import { TOKENS } from './helpers/tokens.mjs';
+import { hideSent } from '../core/sent-tokens.mjs';
 import { shortRoster } from '../core/workflow-search.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'list_workflows');
@@ -92,6 +94,22 @@ test('a long list of ids is not put into the cursor: send the ids again', async 
     assert.match(r.remediation, /^Send the cursor with the same ids in the same order, and no other filter/, 'the advice must work');
   }
   assert.match(first.more, /the same ids in the same order/);
+});
+
+test('a search word that holds a token is not in the cursor: the same search again gives the next page', async () => {
+  const token = TOKENS['pit-']; const deps = { state: {}, makeGw: () => ({ rail: 'jwt', call: async () => ({ ok: true, json: {} }) }), listWorkflowsComplete: async ({ input }) => walk(input.search ? many.slice(0, 150) : many) };
+  const go = (args) => tool.handler({ locationId: 'L', limit: 60, ...args }, deps);
+  const search = `flow ${token}`;
+  const first = (await go({ search, status: 'draft' })).data;
+  assert.ok(first.nextCursor && !decodeURIComponent(first.nextCursor).includes(token) && hideSent(first.nextCursor, { search }) === first.nextCursor, 'what is taken out of an answer does not touch the cursor');
+  assert.match(first.more, /and the same search\./);
+  const second = (await go({ search, cursor: first.nextCursor })).data;
+  assert.equal(second.total, 150); assert.equal(second.workflows[0].id, many[60]._id); assert.equal((await go({ search, cursor: second.nextCursor })).data.nextCursor, null);
+  for (const wrong of [{}, { search: 'flow' }, { search: `${search}x` }, { search, status: 'published' }]) {
+    const r = await go({ ...wrong, cursor: first.nextCursor });
+    assert.equal(r.code, 'VALIDATION_FAILED', JSON.stringify(wrong)); assert.match(r.detail, wrong.status ? /status/ : /search/); assert.match(r.remediation, /^Send the cursor with the same search, and no other filter/);
+  }
+  assert.equal(new URLSearchParams((await go({ search: 'flow' })).data.nextCursor).get('search'), '"flow"', 'a plain word stays in the cursor');
 });
 
 test('limit sets the size of a page', async () => {

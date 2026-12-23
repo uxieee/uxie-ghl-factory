@@ -4,6 +4,7 @@
 // is complete-or-refused. A row's folder is its `parentId` (null at the root).
 import { createHash } from 'node:crypto';
 import { ROSTER_STATUS_VALUES } from './audit-configuration.mjs';
+import { hasToken } from './sent-tokens.mjs';
 
 export const SEARCH_SORT_FIELDS = Object.freeze(['name', 'updatedAt', 'createdAt']);
 export const SEARCH_KEYS = Object.freeze(['folderId', 'statuses', 'updatedAfter', 'updatedBefore', 'updatedBy', 'ids', 'sort', 'limit', 'cursor']);
@@ -19,36 +20,43 @@ const time = (v, name) => {
 // applied by HighLevel, and a cursor without them mixed other rows in. It also holds the place: how many rows are done (o), how
 // many the list had at its first page (n), and the id of the last row that was given (a).
 const FILTER_KEYS = ['locationId', 'status', 'search', 'folderId', 'statuses', 'updatedAfter', 'updatedBefore', 'updatedBy', 'ids', 'sort'];
-const MOST_IDS = 20;   // more ids make the cursor too long: then it holds only their sum
-const sumOf = (ids) => createHash('sha256').update(JSON.stringify(ids)).digest('hex').slice(0, 16);
-const isLong = (ids) => (ids?.length ?? 0) > MOST_IDS;
+const MOST_IDS = 20;
+const sumOf = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
+// Of these filters the cursor holds only the sum, and the caller sends them again: more ids make it too long, and a token in a
+// search word is taken out of the answer, so the next page would look for another word.
+const isSum = (key, value) => (key === 'ids' && value.length > MOST_IDS) || hasToken(value);
+const SUM = 'sum.';
+const sayAgain = (keys) => keys.map((k) => (k === 'ids' ? 'ids in the same order' : k)).join(' and ');
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function writeCursor({ offset, total, last }, filters) {
   const given = FILTER_KEYS.filter((k) => filters[k] !== undefined);
-  return String(new URLSearchParams([['o', offset], ['n', total], ['a', last ?? ''], ...given.map((k) => (k === 'ids' && isLong(filters.ids) ? ['idsSum', sumOf(filters.ids)] : [k, JSON.stringify(filters[k])]))]));
+  return String(new URLSearchParams([['o', offset], ['n', total], ['a', last ?? ''], ...given.map((k) => (isSum(k, filters[k]) ? [SUM + k, sumOf(filters[k])] : [k, JSON.stringify(filters[k])]))]));
 }
 function readCursor(text) {
   const all = Object.fromEntries(new URLSearchParams(String(text)));
-  const { o, n, a, idsSum, ...rest } = all;
+  const { o, n, a, ...rest } = all;
   try {
-    if (!/^\d+$/.test(o) || !/^\d+$/.test(n) || a === undefined || Object.keys(rest).some((k) => !FILTER_KEYS.includes(k))) throw new Error();
-    return { offset: Number(o), total: Number(n), last: a, idsSum, filters: Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, JSON.parse(v)])) };
+    const nameOf = (k) => (k.startsWith(SUM) ? k.slice(SUM.length) : k);
+    if (!/^\d+$/.test(o) || !/^\d+$/.test(n) || a === undefined || Object.keys(rest).some((k) => !FILTER_KEYS.includes(nameOf(k)))) throw new Error();
+    const [held, sums] = [false, true].map((isHeld) => Object.entries(rest).filter(([k]) => k.startsWith(SUM) === isHeld));
+    return { offset: Number(o), total: Number(n), last: a, sums: Object.fromEntries(sums.map(([k, v]) => [nameOf(k), v])), filters: Object.fromEntries(held.map(([k, v]) => [k, JSON.parse(v)])) };
   } catch { throw new Error('cursor is not one that this tool gave'); }
 }
 
-/** What to do with a cursor that was refused. `advice` on the error says it when the cursor holds only the sum of its ids. */
+/** What to do with a cursor that was refused. `advice` on the error says it when the cursor holds only the sum of a filter. */
 export const CURSOR_ADVICE = 'Send the cursor without other filters, or start again without a cursor.';
-const IDS_ADVICE = 'Send the cursor with the same ids in the same order, and no other filter, or start again without a cursor.';
 
 /** The arguments of a call with the filters of its cursor. A filter next to a cursor must be the one of the cursor. */
 export function withCursor(args) {
   if (args.cursor === undefined || args.cursor === null) return args;
-  const { filters, idsSum } = readCursor(args.cursor);
-  const other = FILTER_KEYS.filter((k) => args[k] !== undefined && !(k === 'ids' && idsSum ? sumOf(args.ids) === idsSum : same(args[k], filters[k])));
-  const refuse = (text) => { throw Object.assign(new Error(text), { advice: idsSum ? IDS_ADVICE : CURSOR_ADVICE }); };
+  const { filters, sums } = readCursor(args.cursor);
+  const other = FILTER_KEYS.filter((k) => args[k] !== undefined && !(k in sums ? sumOf(args[k]) === sums[k] : same(args[k], filters[k])));
+  const again = Object.keys(sums);
+  const refuse = (text) => { throw Object.assign(new Error(text), { advice: again.length ? `Send the cursor with the same ${sayAgain(again)}, and no other filter, or start again without a cursor.` : CURSOR_ADVICE }); };
   if (other.length) refuse(`cursor belongs to a list with another ${other.join(', ')}`);
-  if (idsSum && args.ids === undefined) refuse('cursor needs the same ids again: there are too many to keep in it');
+  const missing = again.filter((k) => args[k] === undefined);
+  if (missing.length) refuse(`cursor needs the same ${missing.join(' and ')} again: it does not hold them`);
   return { ...args, ...filters };
 }
 
@@ -106,7 +114,9 @@ export function shortRoster(result, search = {}) {
       partialCount: read?.length ?? 0, partialWorkflows: read && read.slice(0, SHORT_PAGE).map(short) };
   }
   const { workflows, total, nextCursor, changed } = searchWorkflowRoster(result.workflows, { ...search, limit: search.limit ?? SHORT_PAGE });
-  const left = nextCursor ? total - readCursor(nextCursor).offset : 0;
+  const place = nextCursor ? readCursor(nextCursor) : null;
+  const left = place ? total - place.offset : 0;
+  const again = place ? Object.keys(place.sums) : [];
   return { complete: true, total, reportedTotal: result.reportedTotal ?? null, nextCursor, ...(changed ? { changed } : {}),
-    ...(left ? { more: `${left} more workflow(s) are not in this answer: call again with this nextCursor as cursor${isLong(search.ids) ? ' and the same ids in the same order' : ''}. If the list changes between two pages, a row can repeat or be missing.` } : {}), workflows: workflows.map(short) };
+    ...(left ? { more: `${left} more workflow(s) are not in this answer: call again with this nextCursor as cursor${again.length ? ` and the same ${sayAgain(again)}` : ''}. If the list changes between two pages, a row can repeat or be missing.` } : {}), workflows: workflows.map(short) };
 }

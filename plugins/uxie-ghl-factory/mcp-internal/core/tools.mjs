@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve, join, isAbsolute } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { ok, fail, fromHttp, CODES, containsSecrets, explainSecret, scrubSecrets, hideTokens, isSecretKey, REDACTED } from './errors.mjs';
+import { ok, fail, fromHttp, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, REDACTED } from './errors.mjs';
+import { hideSent } from './sent-tokens.mjs';
 import { lenient, markReader, understoodOf } from './lenient-args.mjs';
 import { openNested, unknownKeys, unknownKeysText } from './strict-args.mjs';
 import { opArgsRefusal, editArgsRefusal } from './funnel-op-args.mjs';
@@ -15796,8 +15797,8 @@ export function registerTools(server, deps, tools = TOOLS) {
           ?? null;
         const result = refused ?? await t.handler(safeArgs, deps);
         const understood = refused ? null : understoodOf(args, scrubSecrets);   // a text that was read as a list: say how
-        // Once more over the finished text: a tool that makes its answer without ok() goes through the same door.
-        return { content: [{ type: 'text', text: hideTokens(JSON.stringify(understood ? { ...result, understood } : result, null, 2)) }] };
+        // The last step, after every check of the tool: a token that this call sent does not come back (sent-tokens.mjs).
+        return { content: [{ type: 'text', text: hideSent(JSON.stringify(understood ? { ...result, understood } : result, null, 2), args) }] };
       });
   }
 }

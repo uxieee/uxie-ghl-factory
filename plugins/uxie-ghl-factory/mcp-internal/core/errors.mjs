@@ -234,22 +234,6 @@ const hasSecretText = (text) => {
 // placeholder is data, not a credential.
 export const REDACTED = '<redacted>';
 
-// Tokens that show by their first letters what they are. They are HIDDEN in every answer and error, wherever they stand in a text
-// (bl-1575: a caller who put a pit- token into a search word got it back). They are not REFUSED here: hasSecretText() above decides
-// about arguments, and code-secrets.mjs about page code. Left out on purpose: the keys that a page shows to everybody (a Stripe
-// pk_, a Google Maps AIza…), because a page that is read must be writable again, and any rule for hex digits: our ids look like that.
-// A token starts after no letter and no digit, or after a space that is written as %20 or \n.
-const TOKEN_SHAPES = new RegExp(`(?:(?<![A-Za-z0-9])|(?<=%[0-9A-Fa-f]{2}|\\\\[nrt]))(?:${[
-  'pit-[0-9a-fA-F-]{20,}',                          // HighLevel, a private integration
-  'AMf-[\\w-]{20,}',                                // Google sign-in: renews the login of HighLevel
-  'sk-(?:proj|ant)-[\\w-]{16,}',                    // OpenAI, Anthropic
-  '[sr]k_(?:live|test)_[A-Za-z0-9]{10,}', 'whsec_[A-Za-z0-9+/=]{16,}',   // Stripe
-  'github_pat_\\w{20,}', 'gh[pousr]_[A-Za-z0-9]{20,}', 'xox[abpr]-[\\w-]{10,}', // GitHub, Slack
-  'SG\\.[\\w-]{16,}\\.[\\w-]{16,}', 'AKIA[0-9A-Z]{16}(?![A-Za-z0-9])',       // SendGrid, AWS
-].join('|')})`, 'g');
-/** The one place that takes a token out of a text for a reader. The rest of the text stays. */
-export const hideTokens = (text) => text.replace(TOKEN_SHAPES, REDACTED);
-
 const scrub = (s) => {
   if (s == null) return s;
   const text = String(s);
@@ -259,7 +243,7 @@ const scrub = (s) => {
   } catch {
     // Non-JSON error text is handled by the credential-pattern scrub below.
   }
-  const tokenish = (t) => hideTokens(t.replace(TOKENISH, '<redacted>').replace(BEARER_SECRET, 'Bearer <redacted>'));
+  const tokenish = (t) => t.replace(TOKENISH, '<redacted>').replace(BEARER_SECRET, 'Bearer <redacted>');
   return partitionStorageUrls(
     text,
     (t) => tokenish(t).replace(LABELED_SECRET, (_match, label, separator) => `${label}${separator} <redacted>`),

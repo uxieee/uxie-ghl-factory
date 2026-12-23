@@ -10,6 +10,7 @@ import { registerTools } from '../core/tools.mjs';
 import { TOOLS } from './helpers/tools.mjs';
 import { readArgs, isReader, markReader, lenient, understoodOf } from '../core/lenient-args.mjs';
 import { scrubSecrets } from '../core/errors.mjs';
+import { TOKENS } from './helpers/tokens.mjs';
 import { WRITE_RULES } from '../core/write-rules.mjs';
 
 let client;
@@ -187,6 +188,7 @@ test('what was understood is scrubbed and short, also when the check of the argu
   const { understood } = JSON.parse(await ask('words', { words: `${'w'.repeat(300)}, ${Array.from({ length: 40 }, (_, i) => `n${i}`).join(', ')}` }));
   assert.ok(understood.words[0].length <= 61, String(understood.words[0].length)); assert.match(understood.words[0], /^w+…$/); assert.equal(understood.words.length, 21); assert.equal(understood.words.at(-1), '… 21 more');
   assert.ok(!(await ask('words', { words: `a, ${secret}` })).includes(secret));
+  assert.equal(understoodOf(words.inputSchema.parse({ words: `${'w'.repeat(48)} ${TOKENS['pit-']}, two` }), scrubSecrets).words[0], `${'w'.repeat(48)} <redacted>`, 'hidden before it is cut');
   assert.deepEqual(understoodOf(words.inputSchema.parse({ words: 'one, two' }), () => ({ words: '<redacted>' })), { words: ['<redacted>'] }, 'a list that was taken out whole');
   assert.deepEqual(understoodOf(words.inputSchema.parse({ words: `one, ${secret}` }), scrubSecrets).words[0], 'one'); assert.ok(!JSON.stringify(understoodOf(words.inputSchema.parse({ words: `one, ${secret}` }), scrubSecrets)).includes(secret));
   await reader.close();

@@ -1,0 +1,37 @@
+// A token that a caller sends in an argument does not come back in the answer of that call (bl-1575).
+//
+// Only a token that THIS call sent is hidden. A stored text that holds one is shown as it is stored: an agent reads such a text,
+// changes one word and writes it back, and a hidden token would be written as "<redacted>" over the real one, with "ok".
+// It is done once, over the finished answer (registerTools), so no check of a tool and no stored value ever sees the hidden form.
+// It refuses nothing: errors.mjs decides about arguments, and code-secrets.mjs about page code.
+import { REDACTED } from './errors.mjs';
+
+// Tokens that show by their first letters what they are. Left out on purpose: the keys that a page shows to everybody (a Stripe pk_,
+// a Google Maps AIza…), and any rule for hex digits: our ids look like that. A token starts after no letter and no digit, or
+// after a space that is written as %20 or \n.
+const SHAPES = new RegExp(`(?:(?<![A-Za-z0-9])|(?<=%[0-9A-Fa-f]{2}|\\\\[nrt]))(?:${[
+  'pit-[0-9a-fA-F-]{20,}',                          // HighLevel, a private integration
+  'AMf-[\\w-]{20,}',                                // Google sign-in: renews the login of HighLevel
+  'sk-(?:proj|ant)-(?=[\\w-]{0,200}\\d)(?=[\\w-]{0,200}[A-Z])[\\w-]{16,}',   // OpenAI, Anthropic; "sk-ant-colony-guide" is the address of a page
+  '[sr]k_(?:live|test)_[A-Za-z0-9]{10,}', 'whsec_[A-Za-z0-9+/=]{16,}',   // Stripe
+  'github_pat_\\w{20,}', 'gh[pousr]_[A-Za-z0-9]{20,}', 'xox[abpr]-[\\w-]{10,}', // GitHub, Slack
+  'SG\\.[\\w-]{16,}\\.[\\w-]{16,}', 'AKIA[0-9A-Z]{16}(?![A-Za-z0-9])',       // SendGrid, AWS
+].join('|')})`, 'g');
+
+/** The text without its tokens, for a text that is all from the caller. */
+export const hideTokens = (text) => text.replace(SHAPES, REDACTED);
+export const hasToken = (value) => { const text = JSON.stringify(value) ?? ''; return hideTokens(text) !== text; };
+
+const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const PIECE = 16;   // a tool can cut a long text in the middle of a token: so many first letters are still the token
+
+/** A finished answer without the tokens of `args`: as they were sent, in other capitals, in an address, or cut at the end. */
+export function hideSent(text, args) {
+  const sent = new Set((JSON.stringify(args) ?? '').match(SHAPES));
+  let out = text;
+  for (const token of [...sent].flatMap((t) => [...new Set([t, encodeURIComponent(t)])])) {
+    out = out.replace(new RegExp(literal(token), 'gi'), REDACTED)
+      .replace(new RegExp(`${literal(token.slice(0, PIECE))}[\\w.+/=%-]*`, 'gi'), (piece) => (token.toLowerCase().startsWith(piece.toLowerCase()) ? REDACTED : piece));
+  }
+  return out;
+}

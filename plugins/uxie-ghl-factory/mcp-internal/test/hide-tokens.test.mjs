@@ -1,5 +1,5 @@
-// A token that a caller puts into an argument does not come back in an answer, wherever it stands in the text (bl-1575).
-// One place does it: hideTokens() in core/errors.mjs, through ok() and fail(), and once more over each finished answer.
+// A token that a caller puts into an argument does not come back in the answer of that call (bl-1575). One place does it:
+// hideSent() in core/sent-tokens.mjs, over the finished answer. What HighLevel stores is shown as it is: token-round-trip.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -7,28 +7,40 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { registerTools } from '../core/tools.mjs';
 import { TOOLS } from './helpers/tools.mjs';
-import { ok, fail, hideTokens, containsSecrets, scrubSecrets } from '../core/errors.mjs';
-
-// Made-up tokens, put together here so that no scanner takes this file for a leak.
-const run = (n, letters = 'aB3dE6gH') => letters.repeat(Math.ceil(n / letters.length)).slice(0, n);
-const T = {
-  'pit-': `pit-${'0a1b2c3d-0a1b-4c3d-8e4f-0a1b2c3d4e5f'}`, 'sk-proj-': `sk-${'proj-'}${run(40)}`, 'sk-ant-': `sk-${'ant-'}api03-${run(40)}`, whsec_: `whsec${'_'}${run(32)}`, github_pat_: `github${'_pat_'}${run(40)}`,
-  'SG.': `SG${'.'}${run(22)}.${run(43)}`, AKIA: `AK${'IA'}${run(16, 'QW3RT5YU')}`, 'AMf-': `AMf${'-'}${run(60, 'vB_x-9Zq')}`, sk_live_: `sk${'_live_'}${run(24)}`, rk_test_: `rk${'_test_'}${run(24)}`, ghp_: `gh${'p_'}${run(36)}`, 'xoxb-': `xox${'b-'}${run(24, '12345678')}`,
-};
+import { ok, fail, containsSecrets } from '../core/errors.mjs';
+import { hideTokens, hideSent, hasToken } from '../core/sent-tokens.mjs';
+import { run, TOKENS as T } from './helpers/tokens.mjs';
 
 test('a token is hidden wherever it stands in a text, and the words around it stay', () => {
   for (const [name, token] of Object.entries(T)) {
     for (const [text, want] of [[token, '<redacted>'], [`the key is ${token} please`, 'the key is <redacted> please'], [`"${token}"`, '"<redacted>"'], [`(key=${token};x)`, '(key=<redacted>;x)'], [`a_${token},b`, 'a_<redacted>,b'], [`${token}\n${token}`, '<redacted>\n<redacted>'], [`/hooks/key%20is%20${token}%20x`, '/hooks/key%20is%20<redacted>%20x'], [`\\n${token}\\t`, '\\n<redacted>\\t']]) {
       assert.equal(hideTokens(text), want, `${name}: ${text.slice(0, 20)}`);
     }
-    assert.ok(!JSON.stringify(ok({ searched: [`x ${token}`], [`${token}`]: { deep: [token] } })).includes(token), name);
-    assert.ok(!JSON.stringify(fail('X', `bad ${token}.`, `not ${token}`)).includes(token), name);
-    assert.deepEqual(scrubSecrets(scrubSecrets({ a: `x ${token} y` })), { a: 'x <redacted> y' }, 'twice is the same as once');
+    assert.equal(hasToken({ a: [`x ${token}`] }), true, name); assert.equal(hasToken({ a: ['x'], b: undefined }), false);
   }
 });
 
+test('of an answer only the tokens of this call are hidden: as sent, in other capitals, in an address, or cut', () => {
+  const other = `pit-${'9f8e7d6c-9f8e-4d6c-8b5a-9f8e7d6c5b4a'}`;
+  for (const [name, token] of Object.entries(T)) {
+    const args = { types: ['a', `the key is ${token} please`], deep: { [token]: 1 } };
+    for (const text of [token, token.toLowerCase(), encodeURIComponent(`x ${token} y`), `${token.slice(0, 20)}…`, `x_${token}_y`]) {
+      const out = hideSent(`stored ${other} and ${text}.`, args);
+      assert.ok(out.startsWith(`stored ${other} and `), `${name}: ${out}`); assert.ok(out.includes('<redacted>') && !out.toLowerCase().includes(token.slice(0, 17).toLowerCase()), `${name}: ${out}`);
+    }
+    assert.equal(hideSent(`stored ${token}`, { types: ['a'] }), `stored ${token}`, `${name}: a token that this call did not send stays`);
+    // ok() and fail() leave it: a read must show what is stored.
+    assert.ok(JSON.stringify(ok({ value: `x ${token}` })).includes(token), name); assert.ok(JSON.stringify(fail('X', `x ${token}`, '')).includes(token), name);
+  }
+  const signing = `whsec${'_'}${run(20)}+/${run(10)}==`;
+  assert.equal(hideSent(`/a?b=${encodeURIComponent(signing)}&c`, { a: signing }), '/a?b=<redacted>&c', 'written for an address');
+  const stored = `${T['sk-ant-'].slice(0, 24)}${run(20, 'Zz9')}`;
+  assert.equal(hideSent(`stored ${stored}`, { a: T['sk-ant-'] }), `stored ${stored}`, 'another token with the same first letters stays');
+  assert.equal(hideSent('x', undefined), 'x'); assert.equal(hideSent('sk-ant-api03-other', { a: T['sk-ant-'] }), 'sk-ant-api03-other', 'the same first letters are not the same token');
+});
+
 test('what only looks like one stays: ids, words, and the keys that a page shows to everybody', () => {
-  for (const text of ['f'.repeat(24), 'a1'.repeat(12), '00000000-0000-4000-8000-000000000000', 'cockpit-0a1b2c3d0a1b2c3d0a1b', 'pit-stop at the arm-pit-line', 'risk-proj-management-dashboard-2026-plan', 'desk-ant-farm', 'SG.1 and SG.2', 'AKIA', 'AKIAsmall', 'AMf-1', 'whsec_', 'sk_live_', 'github_pat_',
+  for (const text of ['f'.repeat(24), 'a1'.repeat(12), '00000000-0000-4000-8000-000000000000', 'cockpit-0a1b2c3d0a1b2c3d0a1b', 'pit-stop at the arm-pit-line', 'risk-proj-management-dashboard-2026-plan', 'desk-ant-farm', 'sk-ant-colony-optimisation-guide', 'sk-proj-management-in-2026-for-teams', 'sk-ant-Colony-Optimisation-Guide', 'SG.1 and SG.2', 'AKIA', 'AKIAsmall', 'AMf-1', 'whsec_', 'sk_live_', 'github_pat_',
     `pk${'_live_'}${run(24)}`, `AI${'za'}${run(35)}`, 'Basic subscription information', 'https://example.com/a?key=1']) assert.equal(hideTokens(text), text, text);
 });
 

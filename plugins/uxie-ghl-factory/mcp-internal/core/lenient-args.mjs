@@ -9,6 +9,7 @@
 // a writer until markReader() says that it is none.
 
 import { containsSecrets, isSecretShapedValue } from './errors.mjs';
+import { hideTokens } from './sent-tokens.mjs';
 
 const READERS = new WeakSet();
 /** This tool stores nothing: the forms that are a guess are accepted too. */
@@ -19,7 +20,7 @@ export const isReader = (inputSchema) => READERS.has(inputSchema);
 const UNDERSTOOD = new WeakMap();
 const MOST_ITEMS = 20;
 const LONGEST_ITEM = 60;
-const cut = (item) => (typeof item === 'string' && item.length > LONGEST_ITEM ? `${item.slice(0, LONGEST_ITEM)}…` : item);
+const cut = (item) => { const text = typeof item === 'string' ? hideTokens(item) : item; return typeof text === 'string' && text.length > LONGEST_ITEM ? `${text.slice(0, LONGEST_ITEM)}…` : text; };
 /**
  * How a text of these arguments was read, for the answer, or null. It repeats words of the caller: so only for a call that was not
  * refused. `scrub` takes the secrets out, before an item is cut: half a token is no longer known as one.
