@@ -34,7 +34,8 @@ this version have not run in one yet.
   and gives what to send, with the team of the calendar. The public tool `calendars-v3__update-calendar` does not protect the hours.
 - **A raw save that would empty a filled field is refused** for custom values, custom fields and calendars. The refusal holds the content to
   send along and names the tool that does it for you. An empty value or null clears a field on purpose. When the object cannot be read, the
-  refusal says what is possible. When the server asks first whose object it is, that refusal names the fields too. For a tag and an event, where nobody has seen what a save does to the rest, the answer says that.
+  refusal says what is possible. When the server asks first whose object it is, that refusal names the fields too. For a tag and an event,
+  where nobody has seen what a save does to the rest, the answer says that.
 - **A file field can get a new name.** `manage_custom_field` sends its file types along. A text box list stays refused, because a save gives its
   rows new ids.
 - **The create tools and `raw_request` refuse two known faults of an action** (bl-469, bl-1583): braces such as `{{custom_values.x}}` in the
@@ -53,7 +54,7 @@ this version have not run in one yet.
   call that adds it, with the content to send. When HighLevel takes a create and names no id, `create_voiceai_agent` and `create_convai_agent`
   say that the agent may exist and where to look, and no longer "no agent was created".
 
-## [1.50.0] — unreleased
+## [1.50.0] — 2026-12-23
 
 **New pages stay closed until you open them, and work needs fewer requests.** The assistant can prepare a page without visitors seeing it
 half done, it builds a small workflow with 8 requests to HighLevel instead of 35, and it starts again less often because of a small slip
@@ -142,6 +143,8 @@ the held email that a fast-forward no longer skips.
   now takes the old one away.
 
 ## [1.49.0] — 2026-12-23
+
+_Not published by itself: 1.50.0 is the first release that holds it._
 
 **Workflow edits that change only what you name, and answers you can trust.** If you edit workflows with an earlier version, update:
 one delete operation could remove every step after the one you named. This version was tested in a live HighLevel test account:
