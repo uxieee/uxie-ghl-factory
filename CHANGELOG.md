@@ -61,6 +61,13 @@ something belongs to another client; the first entry names what it cannot see. E
 - **Wrong conditions are found in stored workflows too.** `publish_workflow` and `repair_workflow` refuse an If/Else or Router condition that
   can never match, as a build does, and give the repair; `skipConditionCheck: true` lets it through. `check_workflow` and
   `validate_workflow` list these conditions.
+- **One known fault can go through without all the others** (bl-751). `allowValidationFailure` takes the names of the faults, as the refusal
+  prints them: `["ATTRIBUTE_KEY:<step name>"]`. Each other fault still stops a build, an edit, a repair and a publish. `true` lets everything
+  through as before; the answer now says what that was, also after a build.
+- **A started split test is not called a working one** (bl-1534). On a live site 0 of 92 visits got page two, while HighLevel showed the test
+  as running. The answer of `split-test start` says that nobody has seen it send visitors on, and gives the check to make.
+- **`raw_request` can write a large answer to a file** (bl-1256): `writeTo`, with the rule for files of the other tools. The reply holds the
+  outline.
 - **A small change of a page is a small call** (bl-1087). The new edit `replace-text` of `build_funnel_page` changes one exact text, for example a link in
   a long legal text, without a read and without the rest of the text: 213 characters for a link that took 33,393 before. It changes only what a
   visitor reads. A class, a link, a code or a piece of a merge field is changed only when the text itself or `nodeId` says so.
@@ -89,6 +96,13 @@ something belongs to another client; the first entry names what it cannot see. E
 - **The trigger search finds triggers that HighLevel's search leaves out** (bl-1515, bl-1496): those of drafts and those that are switched
   off. `find_workflows_using` with `kind: "trigger"` also reads the trigger list of each workflow, 200 at most, or up to 1,000 with a
   higher `limit`. When some were not read, it says how many and does not call the answer complete.
+- **An edit finds the ids of the same names as a build** (bl-1511): a custom field, the user of a task, the links of a wait, the stage in the
+  condition of a new branch. Before, the name itself was stored, and the step did nothing in the run. A name that the account does not
+  have stops the edit. A row of a contact step gets its title and type.
+- **A task with a due date that HighLevel cannot read is refused** (bl-744), for example `{duration: 48, unit: "hours"}`: the form knows days,
+  weeks, months and years. The step was saved, and the builder showed the field as empty.
+- **A condition on a DND channel or on the opportunity status holds the word that HighLevel stores** (bl-793). `email` never matched the channel
+  `Email`. A build and an edit write the right letters and say so, and refuse a word that is in no list.
 - **"Published" means that people can open the page.** `build_funnel_page` said it also for a hidden page. Now it reads the address: when
   the page is hidden, the first sentence says so and names the call that opens it. When HighLevel shows no address, the answer is "not
   known" with the read to do, because HighLevel can list a new address late.
