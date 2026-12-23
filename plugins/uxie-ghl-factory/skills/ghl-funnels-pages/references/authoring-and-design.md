@@ -392,14 +392,14 @@ surface — record it, do not chase it.
 - Give sections asymmetric grids and stagger repeated columns; three equal cards in a row is the
   single strongest "generated page" tell.
 - Treat photography — duotone, grain, a consistent crop — so stock stops reading as stock. Look at
-  the images before choosing them; picking URLs blind lands placeholders.
+  the images before choosing them; picking URLs blind lands placeholders. A new picture goes into the media library with the
+  official command `medias-v3__upload-media-content` (`hosted: true` and `fileUrl`); no tool of this server uploads one.
 - Verify at 1360px **and** 414px, and read the computed styles rather than trusting the rules you
   emitted.
 
 ## Measured CSS and builder rules an agent must act on (w7-10)
 
-The full rules, with their status tags and backlog ids, are in the corpus: `corpus/funnels/40-rules/builder-css-quirks.md`
-(sections 7 to 10) and `corpus/funnels/40-rules/silent-failures.md` (section 51). The ones that change what you write:
+The ones that change what you write:
 
 - **Mobile gutters:** GHL's `@media (max-width: 767px)` rule gives `.c-row` 10 px side padding, which beats a plain override. Use
   `.c-section .c-row.c-wrapper { padding-left: 0 !important; padding-right: 0 !important }` (bl-518).

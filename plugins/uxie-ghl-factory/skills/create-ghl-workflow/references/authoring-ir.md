@@ -55,6 +55,7 @@ GHL shape per type (a hand-crafted shape compiles clean but MATCHES WRONGLY at r
 |---|---|---|
 | Has tag | `{ conditionType: contact_detail, tag: "vip" }` | `conditionSubType: tags` (plural), `conditionOperator: index-of-true`, `conditionValue: ["vip"]` (**array** — contrast the TRIGGER note below) |
 | Does NOT have tag | `{ conditionType: contact_detail, tag: "vip", not: true }` | …`conditionOperator: index-of-false` |
+| ANY ONE of several conditions | `op: "or"` on the branch, beside `conditions` | the segment's `operator: or`; without `op` ALL must be true |
 | Opportunity in stage | `{ conditionType: opportunities, stage: "<id or name>" }` | `conditionSubType: pipelineStageId`, `conditionOperator: ==`, `conditionValue: "<stageId>"` (string; a name → id in resolve) |
 | Custom field (text) | `{ conditionType: contact_detail, conditionSubType: "<fieldId>", conditionValue: "X" }` | `conditionOperator: contain`, value **lowercased** |
 | Custom field (number/date) | …add `conditionOperator: "=="` | `conditionOperator: ==` (no lowercasing) |
@@ -91,15 +92,14 @@ proof the value is the canonical one.
 | `inTheNext` / `inTheLast` | `is In the Next` / `is In the Last "2"` | count (STRING) + `conditionValueUnit` |
 | `afterDate` / `beforeDate` | `is After date` / `is Before date "2026-08-01"` | a date |
 
-Only `inTheNext` + `days` also has corpus support (a sweep of 78 workflows across two
-accounts found exactly one relative-date condition in the wild — so the wild is no guide
-here; the probe is).
+Run live on a contact DATE field: `today` is the date of the ACCOUNT, also when the workflow uses the contact's
+time zone. `inTheLast` with 1 day means today and yesterday; with 2 days also the day before.
 
 Two caveats that survive the proof:
 - **`between` and `after` are NOT in the UI's dropdown** for this subtype, yet the backend
   accepts them and the builder renders them. Treat them as real-but-unofficial; `between`
   with a single date renders, but its range form was not worked out.
-- Proven for `conditionSubType: startTime` only. `afterDate`/`beforeDate` also appear in the
+- Proven for `conditionSubType: startTime`; `today` and `inTheLast` also for a contact DATE field. `afterDate`/`beforeDate` also appear in the
   builder's legacy-condition migration path, which is **`contact_detail`-only** — do not
   assume the whole table transfers to other condition types unprobed.
 
@@ -342,7 +342,7 @@ wrong stage. Every guard below exists because that happened on a live account (2
 | Code | Fires when | The silent failure it replaces |
 |---|---|---|
 | `NODE_KEY` | An unknown node-level key, or a scope (`onFound`/`onEvent`/…) on a type with no container handler for it | The whole subtree was discarded; the build reported a clean round-trip for a fraction of the IR |
-| `BRANCH_KEY` / `BRANCH_OP` | An if_else branch key other than `ref, name, conditions, then, else, op, assocGuaranteed`; or `op` not `and`/`or` | An unknown branch key was ignored: `operator: 'or'` built an AND branch. A branch's conditions are AND-ed unless it sets `op: 'or'` (the builder's segment AND/OR toggle) |
+| `BRANCH_KEY` / `BRANCH_OP` | An if_else branch key other than `ref, name, conditions, then, else, op, assocGuaranteed`; or `op` not `and`/`or` | An unknown branch key was ignored: `operator: 'or'` built an AND branch |
 | `NODE_DROPPED` | An authored node never reached the built payload (engine backstop) | As above — the authored-vs-compiled proof that round-trip verification never gave |
 | `EMPTY_STEP` | A `wait` with no/partial duration, or an `update_opportunity` with nothing to update | `startAfter: {}` (the wait **did not pause** — 4 messages in 6 seconds) and `__customInputFields__: []` (a stage move that never moved) |
 | `COND_SHAPE` | A dead opportunity-stage condition spelling | A branch that publishes clean and never evaluates |

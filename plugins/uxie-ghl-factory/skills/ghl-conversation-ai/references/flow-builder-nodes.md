@@ -281,9 +281,9 @@ as previously documented.
 
 ## Flow-workflow facts
 
-- **They come back `status: "published"`.** Every flow workflow observed — engine-built, never
-  opened, or UI-built — reads `published`, while non-flow workflows on the same account stay
-  `draft`. The draft-first guarantee does not hold for `workflowType: "agent"`. Unexplained.
+- **They are always `status: "published"`; HighLevel has no draft for them** (its own words: "automatically published
+  and cannot be switched to draft"). The safety line is another one: no trigger of the flow is on, and no bot that is on
+  points to it. Opening the flow in the builder switches its triggers on. To keep it quiet, switch the bot off (mode `off`).
 - **The Settings tab is disabled** in the flow builder.
 - **The API enforces none of the UI's immutability.** Live-proven: `PUT` a different `botId` →
   200, applied; `PUT` `type: "contact_tag"` → 200, applied, conditions wiped. Only DELETE is

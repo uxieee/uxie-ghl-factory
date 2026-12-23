@@ -654,9 +654,7 @@ recipe 10, and is where that endpoint was captured.
 - 🔴 **The widget's `Chat type` must MATCH the agent's channel.** An agent on `Live_Chat`
   needs a **Live Chat** widget. Chat type is a property of the widget (Sites → Chat
   Widget), not of the funnel. A mismatch produces **silence with no error anywhere**.
-- ⚠️ **Widget names carry no information.** On AU, "Chat Widget 1" was a `Voice AI`
-  widget and "Chat widget 2" was `SMS / Email chat` — neither was Live Chat. Read the
-  list's **`Chat type` column**, never the name.
+- ⚠️ Read the list's **`Chat type` column**, never the widget's name.
 
 ### Publishing an empty page does not take
 
@@ -684,6 +682,9 @@ as live off a Publish click alone; fetch the public URL and confirm non-empty co
                  "robotsTxtCode": "", "steps": [], "locationId": "…", "companyId": "…",
                  "deleted": false } ] }
 ```
+
+🔴 **A new home page takes two writes.** `PUT /funnels/domain/{id}` with the new `defaultPage` (the whole object without `id`, `dateAdded`
+and `dateUpdated`, else 400) does not move the row of `/`: `PUT /funnels/lookup/{lookupId}` too, whole row, new step id in `typeId`. Seen once.
 
 Attachment is a **funnel setting**, not a domain call:
 

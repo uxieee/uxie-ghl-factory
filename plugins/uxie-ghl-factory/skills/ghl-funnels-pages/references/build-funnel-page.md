@@ -198,11 +198,10 @@ and NaN are refused by key name (`styles.color: null …`) before anything is wr
   rich-text, bulletList, button, image and a section.
   A button also takes the looping entrances `buttonPulseGlow`, `buttonRocking`, `buttonBounce` (bare class, no timing
   knobs), and every entrance takes `disableOnMobile: true` (class `disableAnimationsOnMobile` + a `@media (max-width:1024px)`
-  and `.--mobile` rule that switch the animation off).
+  and `.--mobile` rule that switch the animation off). On a section, row or column the builder takes a missing key as
+  ON: send `disableOnMobile: false` to keep the animation at 1024 px and below (`false` is not seen live yet).
 - **`hoverAnimation`** goes on a button: `{name, duration, delay, easing}` plus the effect's own knob, which is
   one of `scale`, `angle`, `distance`, `borderThickness`, or `blur` with `spread`.
-
-Both the class knobs AND the builder's compiled rules are written, byte-equal to a builder save.
 
 ## Popups
 

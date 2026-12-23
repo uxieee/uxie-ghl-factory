@@ -87,6 +87,8 @@ Credential template + attachment = certificate/badge, auto-issued on completion
 
 A post carries rich-HTML `description` (the body) + ONE primary media + N `post_materials`.
 
+Link to one course: `https://<portal address>/courses/products/<product id>`. Signed out, it opens the login page and then that course.
+
 ## Engine API (prefer this over hand-rolling requests)
 
 | Module | Use for |
@@ -119,11 +121,11 @@ A post carries rich-HTML `description` (the body) + ONE primary media + N `post_
 6. **Theme needs TWO calls**: PUT the theme, then PUT `products/apply-theme` — saving alone does nothing.
 7. **`user-purchase/no-of-users` lies about enrollment** — it counts purchases, returns 0 for an
    admin-attached member. Verify with `products/user-progress`.
-7b. **The grant's own 200 lies too, and it is the worse of the two.**
+7b. **The grant's own 200 lies too.**
    `POST /membership/smart-list/attach-offer-user` answers
    `200 {ok:true, msg:"…successfully queued"}` for an **empty body**, for fabricated ids, and for
    the wrong key names — proven on the test sub-account, with a nonexistent sibling path answering
-   404 as the control. Two operators have been told a grant was queued and granted nothing. The
+   404 as the control. The
    body is `{contactId, offerId, source:'admin'}` — **singular `contactId`, no `locationId`** (that
    rides on the `sourceid` header). Then read back: `members.waitForEnrollment(productId,
    {expectContactIds})`, which looks for **those contacts**. A non-empty check is not a check —
@@ -197,8 +199,8 @@ Traps (the first three are measured on the sandbox; the rest are from the same r
 3. **A cross-chapter move is two writes, and the lesson keeps its old number.** `update-lesson` with `categoryId` moves the
    lesson but does not renumber it (measured). Follow it with `sequence-lessons` on the new chapter, naming every lesson in order,
    or the moved lesson can collide with an existing number.
-4. **Do not use the internal whole-document PUT for these edits.** The internal routes take the full object (the engine sends it
-   whole), so an edit there is a read-modify-write of the whole object. The public routes merge a partial body (measured).
+4. **Use the public routes for these edits.** They merge a partial body (measured). The internal PUT of a lesson, a chapter and a
+   course merges too: what the body did not name stayed (live 2026-12-23).
 5. **Deleting an offer reads back as a ghost.** `courses-v3__delete-offer` returns 204, but a later `get-offer` returns 200
    with an empty body. Verify an offer removal with `get_course` (the offers list), not with `get-offer` (bl-801).
 6. **Do not use `courses-v3__upsert-quiz-questions` to edit questions.** It replaces the whole question set (measured: two

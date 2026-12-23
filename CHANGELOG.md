@@ -13,6 +13,31 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+**The assistant tells you what HighLevel does and does not say itself.** Each sentence below comes from work in a real account, and it stands
+in the answer of the tool at the moment when it matters.
+
+### Added
+- **Workflows, when you build, change or check one.**
+  - One look at an invoice starts the workflow twice (bl-368).
+  - A card that the workflow makes where its own trigger listens starts it again (bl-412).
+  - Do-not-disturb as the only way in for an opt-out: HighLevel refuses most of these changes (bl-365).
+  - `{{payment.invoice.url}}` is empty under an invoice trigger (bl-367).
+  - A wait for a reply that names a message of another branch (bl-733).
+- **Workflows, in the answers.** A copy that writes real custom values names the steps (bl-1251). The log explains an email that HighLevel holds
+  back because it marked the address as invalid (bl-1561). A plain Split that is asked for A/B numbers gets the right tool (bl-1530).
+- **Pages with an order form.** The answer says when the form shows a checkbox for each product (bl-760), when it takes only one recurring
+  product (bl-761), and when one sale can count twice for your pixel (bl-1527).
+- **A new domain for a funnel** can open pages that you had hidden: the answer names them (bl-759).
+
+### Changed
+- **`replace_text` without `extras.find` is refused**, because HighLevel skips such a step on every run (bl-483).
+- **`unpublish_workflows` says what happens to the people in a wait**: they stay there, and no later step runs (bl-1513, seen once).
+- **`find_workflows_using` leaves out triggers of deleted workflows** and says how many (bl-462). Asked with a `workflowId`, it names the call that
+  finds who adds people to a workflow (bl-379).
+- **`build_funnel_page` says how to publish a draft without a change** (bl-766), and when code in the header runs (bl-1536).
+- **Skills:** what 20 findings from client work taught, and three corrections: a calendar save loses the opening hours, not every field; the internal save of a
+  lesson or a chapter keeps what it does not name; the flow of a chat bot has no draft.
+
 ## [1.50.0] — 2026-12-23
 
 **New pages stay closed until you open them, and work needs fewer requests.** The assistant can prepare a page without visitors seeing it

@@ -33,8 +33,7 @@ So the two operations are asymmetric:
 To **put** one on a page, use `build_funnel_page` with `{globalSection: {id, fromPageId}}` ([build-funnel-page.md](build-funnel-page.md)).
 
 An edit of the inline copy returns `201`, reads back, and renders nowhere while the file still
-carries that id. `auditPageData()` flags any `isGlobal`
-section for exactly this reason.
+carries that id.
 
 ```
 POST /funnels/builder/global-sections/{funnelId}
@@ -42,7 +41,8 @@ POST /funnels/builder/global-sections/{funnelId}
 ```
 
 🔴 **Send every section.** `sectionData` becomes the whole file. For a section you leave
-out, each page shows its own inline copy, which can be old.
+out, each page shows its own inline copy, which can be old. Save the file first: download `globalSectionsUrl`
+of the funnel document. That address holds a token: do not store or show it.
 
 🔴 **Take `version` from the numeric suffix of `globalSectionsPath`, never from
 `globalSectionVersion`.** They drift apart, and a number that already exists silently overwrites that file.

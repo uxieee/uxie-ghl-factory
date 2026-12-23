@@ -125,25 +125,21 @@ subscription win-back tracked as opportunities — not the storefront cart itsel
   stages-as-states principle directly (`references/stage-design.md` §1) rather than
   forcing a mismatched template.
 
-## Adjacent surface: calendars-v3 writes are FULL-REPLACE
+## Adjacent surface: a calendar save can empty the opening hours
 
-Pipeline work often touches booking calendars (discovery-call stages). When updating
-a calendar via `calendars-v3__update-calendar`, the PUT is a **full replacement** —
-same family of trap as `opportunities-v3__update-pipeline` (reported live 2026-07-13):
+Pipeline work often touches booking calendars (discovery-call stages). A calendar save that does not
+name `openHours` empties them and answers 200 (live 2026-12-23 on the internal route: every other field
+stayed). With the public `calendars-v3__update-calendar`:
 
-- **Omitting a field WIPES it** — e.g. leaving out `slotDuration` resets it to 30,
-  leaving out `openHours` clears the availability entirely. Always GET the calendar,
-  mutate the full document, and PUT the whole thing back.
-- `openHours` needs **one entry per weekday** you want open — a single entry does not
-  fan out across days.
+- **Send the opening hours and the slot fields along with every change.** GET the calendar first.
+- `openHours` needs **one entry per weekday** you want open: an entry with several days is refused (422).
 - `teamMembers` entries must **NOT include a `primary` key** — strip it from the GET
   response before PUTting, or the update is rejected.
 - **Do NOT include `locationId` in the update body** — `update-calendar` rejects it with a
   `422` (the location is already addressed by the calendar id).
 
-Re-confirmed live 2026-07-17 (a client account cohort-booking build) on a `class_booking` calendar:
-omitting fields reset `slotDuration`→30, `openHours`→`{}`, and `enableRecurring`→`false` in a
-single PUT. The trap is real across calendar types — always PUT the full config.
+Live 2026-07-17 (a client account, a `class_booking` calendar): one public PUT that left them out set
+`slotDuration`→30, `openHours`→`{}` and `enableRecurring`→`false`.
 
 ## Adjacent surface: `class_booking` calendars (group / cohort / multi-day)
 
@@ -180,8 +176,8 @@ event. This makes the design independent of recurrence behaviour entirely.
 **Gotchas — each bites silently:**
 
 - **`appoinmentPerSlot` is IGNORED on create** (defaults to `1`). Create the calendar, then set
-  the cap with `calendars-v3__update-calendar` — and per the full-replace rule above, send the
-  whole config when you do. A cohort calendar that silently caps at 1 seat looks like a
+  the cap with `calendars-v3__update-calendar` — and send the opening
+  hours and the slot fields along, see above. A cohort calendar that silently caps at 1 seat looks like a
   working calendar until the second person tries to book.
 - **Recurrence is applied by the WIDGET flow, not per-method.** A raw
   `calendars-v3__create-appointment` books day 1 only with `isRecurring: false` — and per the
