@@ -149,6 +149,7 @@ import {
 import { publishStateOf } from './page-publish-state.mjs';
 import { hiddenVariation, newPageNote } from './public-state.mjs';
 import { splitStartAnswer } from './split-start.mjs';
+import { rawAnswer } from './raw-answer.mjs';
 import { pageAddress, pageAnswer } from './page-address.mjs';
 import { publicGuard } from './public-guard.mjs';
 import { planPipelineEdit, readBackWithBackoff, readBaseWithBackoff, RECENT_WRITE_MS, COLOR_RENDER_MODES, strayArrivals, cardsInRemovedStages } from './pipelines.mjs';
@@ -10653,6 +10654,7 @@ export const TOOLS = [
       // POST/PUT/PATCH with {} / [] / no body is refused (EMPTY_WRITE_BODY) unless this is true —
       // for a route that really takes no body. core/raw-request-guards.mjs refuseEmptyWriteBody.
       allowEmptyBody: z.boolean().default(false),
+      writeTo: z.string().optional().describe('absolute path: the whole answer goes to this new file, and the reply holds only its outline. For a large answer'),
       // A send-class write (core/send-class.mjs) needs this set to the ackToken its preview handed out
       // for this exact request, as well as confirm:true. Ignored on every other call.
       acknowledge: z.string().optional(),
@@ -10755,6 +10757,9 @@ export const TOOLS = [
       const emptyRefusal = refuseEmptyWriteBody({ method, body, allowEmptyBody: args.allowEmptyBody === true });
       if (emptyRefusal) return fail(CODES.EMPTY_WRITE_BODY, emptyRefusal.message, emptyRefusal.hint);
 
+      const answer = rawAnswer(args.writeTo, { locationId: args.locationId, method, path: args.path, body });
+      if (answer.fault) return answer.fault;      // before anything is sent
+
       // SEND-CLASS TIER (core/send-class.mjs). A write that can make GHL text people on its own, sign
       // SMS compliance in the caller's name, or flip a one-way Lab needs confirm:true AND acknowledge:
       // <ackToken>. Classified here, BEFORE the confirm gate, so the very first preview states the
@@ -10809,7 +10814,7 @@ export const TOOLS = [
       if (method === 'GET') {
         const response = await gw.call('GET', args.path, undefined, callOpts);
         return response.ok
-          ? ok({ status: response.status, json: response.json })
+          ? ok(answer.of(response))
           : rawRefusal(response, sent).failure;
       }
 
@@ -10843,11 +10848,7 @@ export const TOOLS = [
         );
       }
       partialProgress.write.acknowledged = true;
-      return ok({
-        status: writeCall.value.status,
-        json: writeCall.value.json,
-        partialProgress,
-      });
+      return ok({ ...answer.of(writeCall.value), partialProgress });
     }, args),
   },
   {
