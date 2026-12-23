@@ -330,3 +330,18 @@ test('isCopyPath: the address that HighLevel gives to a copy, as it was seen liv
   for (const [path, source, part] of [['/sales-468236', '/sales'], ['/Sales-1', 'sales'], ['/sales-page-489962', '/sales', '-page'], ['/sales-page', '/sales', '-page'], ['/a.b-1-22', '/a.b-1']]) assert.equal(isCopyPath(path, source, part), true, path);
   for (const [path, source, part] of [['/sales', '/sales'], ['/sales-b', '/sales'], ['/sales-1-b', '/sales'], ['/salesx-1', '/sales'], ['/other-1', '/sales'], ['/aXb-1', '/a.b'], ['/sales-1', '/sales', '-page'], ['/-1', '/'], ['/-1', ''], ['/x-1', undefined], [undefined, '/sales']]) assert.equal(isCopyPath(path, source, part), false, String(path));
 });
+
+test('bl-759: after a change of the domain the answer names the addresses that are open now', async () => {
+  // HighLevel makes all addresses new when a domain is attached: each of them is open.
+  const change = async (domainId, lookups, to) => {
+    const d = fakeDeps({ db: { funnel: { ...FUNNEL(), domainId }, lookups, headers: [] } }), make = d.makeGw;
+    d.makeGw = () => { const gw = make(); return { ...gw, call: async (method, path, body) => { if (method === 'GET' && path.startsWith('/funnels/domain/')) return { ok: true, status: 200, json: { domains: [{ id: 'D1', url: 'a.example' }, { id: 'D2', url: 'b.example' }] } };
+      const r = await gw.call(method, path, body); if (path === '/funnels/funnel/update-settings' && body.domainId) d.db.lookups = LOOKUPS().map((l, i) => ({ ...l, _id: `N${i}`, publishStatus: null })); return r; } }; };
+    const r = await run('edit_funnel', { op: 'settings', settings: { domainId: to }, resetSplitTests: true, confirm: true }, d); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 500)); return JSON.stringify(r.data.notes ?? []);
+  };
+  const hidden = LOOKUPS().map((l) => (l.typeId === 'S1' ? { ...l, publishStatus: 'unpublished' } : l));
+  assert.match(await change('D1', hidden, 'D2'), /1 address that you had hidden is open now: \/test-conf-fun-optin\. Hide it with edit_funnel op unpublish-page\./);
+  assert.doesNotMatch(await change('D1', LOOKUPS(), 'D2'), /open now/, 'nothing was hidden before');
+  assert.match(await change('', [], 'D1'), /2 addresses are open now: \/test-conf-fun-optin, \/test-conf-fun-optin-page\. A domain that is deleted and connected again opens every page, also the ones you had hidden\. Hide them with edit_funnel op unpublish-page\./);
+  assert.doesNotMatch(await change('D1', hidden, ''), /open now/, 'without a domain nobody can open a page');
+});

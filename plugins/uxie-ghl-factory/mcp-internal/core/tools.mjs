@@ -13,6 +13,7 @@ import { adviceForRefusal } from './refused-fields.mjs';
 import { lenient, markReader, understoodOf } from './lenient-args.mjs';
 import { openNested, unknownKeys, unknownKeysText } from './strict-args.mjs';
 import { opArgsRefusal, editArgsRefusal } from './funnel-op-args.mjs';
+import { orderFormNotes, hasProductBoxes, isRecurring, ONE_RECURRING } from './order-form-notes.mjs';
 import { authStatus, DEFAULT_TOKEN_FILE, readCredentials } from './auth.mjs';
 import { checkLocationBinding, refuseForeignTargets } from './location-binding.mjs';
 import { guardCall } from './foreign-accounts.mjs';
@@ -129,11 +130,12 @@ import { lintContactFieldTemplates } from '../../skills/create-ghl-workflow/engi
 import { lintOpportunityWrites } from '../../skills/create-ghl-workflow/engine/lints/opportunity.mjs';
 import { FIELD_CAPS, checkFieldCaps, describeCap } from '../../skills/create-ghl-workflow/engine/field-caps.mjs';
 import { lintTriggerRows } from '../../skills/create-ghl-workflow/engine/lints/trigger-rows.mjs';
+import { lintTriggerEffects } from '../../skills/create-ghl-workflow/engine/lints/trigger-effects.mjs';
 import { searchMergeTags } from '../../skills/create-ghl-workflow/engine/merge-tags.mjs';
 import { digestWorkflow, fingerprintWorkflow, fingerprintDocument } from '../../skills/create-ghl-workflow/engine/digest.mjs';
 import { entityCapabilities } from '../../skills/create-ghl-workflow/engine/entities.mjs';
 import { readCache } from './read-cache.mjs';
-import { joinRoster, mostFor, readTriggerRoster, rosterWarning } from './trigger-roster.mjs';
+import { joinRoster, mostFor, readTriggerRoster, goneWorkflows, goneLine, rosterWarning } from './trigger-roster.mjs';
 import {
   baseKnownFields,
   buildColumns,
@@ -146,7 +148,7 @@ import {
   leaves as filterLeaves,
 } from './smart-lists.mjs';
 import { publishStateOf } from './page-publish-state.mjs';
-import { hiddenVariation, newPageNote } from './public-state.mjs';
+import { hiddenVariation, isHidden, newPageNote, openedByDomain } from './public-state.mjs';
 import { pageAddress, pageAnswer } from './page-address.mjs';
 import { publicGuard } from './public-guard.mjs';
 import { planPipelineEdit, readBackWithBackoff, readBaseWithBackoff, RECENT_WRITE_MS, COLOR_RENDER_MODES, strayArrivals, cardsInRemovedStages } from './pipelines.mjs';
@@ -1402,6 +1404,21 @@ async function workflowValidationGate({
   return { report, refusal: withFailureData(refusal, { validation: report }) };
 }
 
+const PUBLISH_UNCHANGED = 'To publish the saved draft without a change, send seo: {}, stepName and publish: true.';
+/** Seen in a client account, for the code of a page and of a funnel (bl-1536). */
+const WHEN_HEAD_RUNS = 'A <meta> in header code is in the page at once. A <script> runs only after the page has started: code that must run first goes into the first custom-code element.';
+
+/** A copy keeps the steps that write custom values of the account: a test run of a client's copy set a live counter to 0 (bl-1251). */
+function realValuesLine(templates) {
+  const steps = recordsFrom(templates).filter((t) => t.advanceCanvasMeta?.isDisabled !== true
+    && (t.type === 'update_custom_value' || (t.type === 'math_operation' && /\{\{\s*custom_values\./.test(t.attributes?.updateField))));
+  if (!steps.length) return {};
+  const names = steps.map((t) => `"${t.name ?? t.id}" (${t.type === 'math_operation' ? t.attributes.updateField : t.attributes?.name ?? t.attributes?.custom_value_id ?? 'custom value'})`).join(', ');
+  return { realValues: `${steps.length === 1 ? '1 step of the copy writes' : `${steps.length} steps of the copy write`} real custom values: ${names}. A test run of the copy changes them for everybody. Switch these steps off, or point them at a test value first.` };
+}
+/** What a draft does to the people inside (bl-1513): seen once in a client account, the same log word in ours. */
+const IN_A_WAIT = 'People who stand in a wait stay there. When the wait ends, the log says paused_due_to_draft_mode and no later step runs. What a new publish does with them is not known.';
+
 function fieldCapGate({ templates, scope, allowOverCap, warnings }) {
   const findings = checkFieldCaps(templates, { scope });
   if (!findings.length) return { findings, refusal: null };
@@ -2393,12 +2410,16 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const appendedScope = { sectionIds: new Set([...appendedIds].filter((id) => ownIds.has(id))), popupIds: new Set(report.filter((r) => r.op === 'append-popup').map((r) => r.popupId)) };
   const stepType = (funnel?.steps ?? []).find((st) => st.id === args.stepId)?.type;
   const problems = auditPageData({ ...pageData, sections: pageData.sections.filter((s) => ownIds.has(s.id) || !appendedIds.has(s.id)) }, { stepType });
+  // An order form: only what THIS edit brings in, and the products are read only when it brings in a form with checkboxes.
+  const formProducts = hasProductBoxes(pageData) && !hasProductBoxes(current) ? await readStepProducts(gw, args.locationId, args.funnelId, args.stepId) : null;
+  const saidBefore = orderFormNotes(current, { funnel }), orderForm = orderFormNotes(pageData, { funnel, products: formProducts?.res.ok ? formProducts.rows : null }).filter((n) => !saidBefore.includes(n));
   const preview = { mode: 'edit', target: target.step, pageId: args.pageId, ops: report.map(({ expect, expectPage, ...r }) => r), ...(seo ? { seo: { from: seo.before, to: seo.meta } } : {}), sectionsBefore: current.sections.length, sectionsAfter: pageData.sections.length,
     ...(newIds.size ? { newIds: Object.fromEntries(newIds), newIdsNote: 'These elements of the page had the ids that the global section has too. They have new ids now, also in the CSS and the code of the page.' } : {}),
     ...(borrowedNotes.length ? { globalSectionNotes: borrowedNotes } : {}), ...(whole?.looksAsBefore ? { looksAsBefore: whole.looksAsBefore } : {}),
     ...(problems.length ? { preexistingProblems: problems } : {}),
     ...(billingCheckouts(pageData).length ? { billingAddress: { checkouts: billingCheckouts(pageData), note: BILLING_ON_SAVE_NOTE } } : {}),
     ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}),
+    ...(orderForm.length ? { orderForm } : {}),
     ...(builderStylingWarning(pageData, appendedScope) ? { builderStyling: builderStylingWarning(pageData, appendedScope) } : {}),
     ...(kindCssUnverifiedWarning(pageData) ? { kindCssUnverified: kindCssUnverifiedWarning(pageData) } : {}),
     ...(pdpStylingWarning(pageData, appendedScope) ? { pdpStyling: pdpStylingWarning(pageData, appendedScope) } : {}),
@@ -4766,6 +4787,11 @@ export const TOOLS = [
 
       const objectiveWriteFailures = Array.isArray(labelledLogs) ? labelledLogs.filter((r) => r?.objectiveWriteFailed).length : 0;
 
+      // bl-1561: the row says only that the address is invalid. That the run goes on, and that a good address can be refused, it does not say.
+      const heldEmails = Array.isArray(rawLogs) ? rawLogs.filter((r) => r?.meta?.data?.canonicalCode === 'CONVERSATIONS_MSG_INVALID_EMAIL').length : 0;
+      const invalidEmail = !heldEmails ? {} : { invalidEmail: `${heldEmails === 1 ? '1 email' : `${heldEmails} emails`} did not go out: HighLevel marked the address as invalid (validEmail is false on the contact). `
+        + 'It sends no email to this person, and the later steps still run as if the email went out. A good address can be refused too. The setting is "Verify Email" in Settings, Business Profile.' };
+
       // The thread id lives on the ai_agent step's OWN log row — meta.actionFrom.response.threadId once
       // it has answered, meta.data.meta.threadId while it waits (measured 2026-09-19). It is not a
       // workflow, contact or execution id, and only step type ai_agent produces one.
@@ -4797,6 +4823,7 @@ export const TOOLS = [
         // completed run AND for one an outside call ended.
         ...(externalRemovals ? { externalRemovals } : {}),
         ...(objectiveWriteFailures ? { objectiveWriteFailures } : {}),
+        ...invalidEmail,
         ...(agentThreads.length ? { agentThreads } : {}),
         perStepCounts: counts.json?.counts ?? counts.json ?? [],
         enrollments,
@@ -4816,7 +4843,7 @@ export const TOOLS = [
         if (written.failure) return written.failure;
         return ok({
           ...written, logCount: Array.isArray(labelledLogs) ? labelledLogs.length : null, logsComplete: result.logsComplete, enrollmentCount: enrollments.length,
-          ...(objectiveWriteFailures ? { objectiveWriteFailures } : {}), ...(externalRemovals ? { externalRemovals } : {}),
+          ...(objectiveWriteFailures ? { objectiveWriteFailures } : {}), ...invalidEmail, ...(externalRemovals ? { externalRemovals } : {}),
           ...(agentThreads.length ? { agentThreadCount: agentThreads.length } : {}),
           ...(args.allEnrollments ? { enrollmentsComplete, enrollmentPages: pages } : {}),
           note: 'Full result written to writeTo (scrubbed). Re-read the file for the rows; this summary carries the counts only.',
@@ -7444,6 +7471,11 @@ export const TOOLS = [
         if (listed.response.ok) gateTriggers = listed.triggers;
         else warnings.push(`VALIDATION: the trigger list could not be read (${listed.response.status}); GHL's trigger layer was not judged`);
       }
+      // What a trigger does in a real run (lints/trigger-effects.mjs): only what THIS edit brings in.
+      {
+        const was = new Set(lintTriggerEffects(triggerOps.length ? existingTriggers : gateTriggers, fresh.workflowData?.templates).map((f) => f.msg));
+        for (const f of lintTriggerEffects(gateTriggers, templates)) if (!was.has(f.msg)) warnings.push(`${f.code}: ${f.msg}`);
+      }
       // checkFromEmailFormat needs the workflow's sending domain. Read it only when the From Email could
       // fail on SOME domain, so an edit of a workflow with a well-formed address stays network-identical.
       const editFromEmail = (commitBody.senderAddress ?? fresh.senderAddress)?.from_email;
@@ -8320,8 +8352,7 @@ export const TOOLS = [
     description: `${describe('unpublish_workflows', 'Stand published workflows back down to draft, in bulk — risk: write')}. `
       + 'Preview by default; confirm:true writes. Built for the minute after a snapshot load goes live: '
       + 'loaded workflows arrive PUBLISHED when the source was published, and nothing warns you. '
-      + 'Sets status to draft, which stops new enrollments. What it does to contacts ALREADY in '
-      + 'flight is unproven — do not assume they keep running, and do not assume they stop. '
+      + `Sets status to draft, which stops new enrollments. ${IN_A_WAIT} `
       + '`updatedBy` is required by the API and is filled from the credential, not the caller. '
       + 'Reversible in STATUS, not in version: standing one down and republishing it mints a new '
       + 'version (6 -> 7 observed), which cannot be put back. '
@@ -8371,14 +8402,13 @@ export const TOOLS = [
               alreadyDraft: before.filter((w) => w.status === 'draft').map((w) => w.workflowId),
               notFound: missing.map((w) => w.workflowId),
               ...(unread.length ? { notRead: unread.map((w) => w.workflowId) } : {}),
-              note: 'Draft stops NEW enrollments. What happens to contacts ALREADY in flight is UNPROVEN — do not assume either way.',
+              note: `Draft stops NEW enrollments. ${IN_A_WAIT}`,
             },
           },
         );
       }
       // A workflow is stopped only when its own read worked and says exactly "draft". Everything else is named: the danger
       // here is a workflow that goes on sending messages while the user believes that it is stopped.
-      const inFlight = 'What happens to contacts ALREADY in flight is UNPROVEN.';
       const state = new Map(before.filter((w) => w.status !== 'draft').map((w) => [w.workflowId, w]));
       const notStopped = () => [...state.values()].filter((w) => w.status !== 'draft');
       const report = (response) => {
@@ -8427,7 +8457,7 @@ export const TOOLS = [
       const answered = write.value?.ok ? {} : { writeAnswer: write.value?.status ?? 'no answer' };
       if (notStopped().length) return notProven(write.value?.json, answered);
       const { data } = report();
-      return { ok: true, data: { ...data, ...answered, verified: true, note: `All verified draft by individual read-back. ${inFlight}` } };
+      return { ok: true, data: { ...data, ...answered, verified: true, note: `All verified draft by individual read-back. ${IN_A_WAIT}` } };
     }),
   },
   {
@@ -9236,11 +9266,13 @@ export const TOOLS = [
       const total = r.json?.count ?? null;
       // bl-1515, bl-1496: for triggers the index is not enough. The workflows' own lists decide what is complete.
       const roster = kind === 'trigger' ? await readTriggerRoster({ gw, account: args.locationId, types, most: mostFor(args.limit) }) : null;
-      const result = (unique, recon) => {
+      const gone = roster ? await goneWorkflows({ gw, account: args.locationId, roster, ids: rows.map((w) => (returns === 'workflows' ? w.id ?? w.workflowId : w.workflowJoinField?.parent)) }) : new Set();
+      const result = (all, recon) => {
+        const unique = all.filter((r) => !gone.has(returns === 'workflows' ? r.id : r.workflowId)), left = all.length - unique.length;
         const found = roster ? joinRoster({ returns, indexed: unique, roster }) : unique;
         const complete = roster ? roster.complete : recon.complete;
         const warnings = complete ? [] : [roster ? { code: CODES.TRIGGER_LISTS_NOT_ALL_READ, detail: rosterWarning(roster) } : { code: CODES.ES_SEARCH_RECONCILIATION_SHORT, detail: recon.detail }];
-        return { found, complete, warnings, count: roster ? found.length : total, read: roster ? { indexCount: total, workflows: roster.workflows, workflowsRead: roster.read, workflowsNotRead: roster.notRead } : {} };
+        return { found, complete, warnings, count: roster ? found.length : total, read: roster ? { indexCount: total, ...(left ? { gone: goneLine(returns, left) } : {}), workflows: roster.workflows, workflowsRead: roster.read, workflowsNotRead: roster.notRead } : {} };
       };
       // The index knows no switched-off trigger, so a trigger type that is asked for without the kind can be missed.
       const anyKind = kind === 'any' ? ' For a trigger type pass kind:"trigger": the index misses triggers of drafts and switched-off ones, and then each workflow\'s own list is read too.' : '';
@@ -9757,6 +9789,7 @@ export const TOOLS = [
         },
         creates: { name: args.newName, parentId: args.parentId ?? null, status: 'draft' },
         note: 'Duplicating READS the source; the source workflow is never modified.',
+        ...realValuesLine(source?.workflowData?.templates),
       };
       if (args.confirm !== true) {
         return withFailureData(
@@ -13882,13 +13915,13 @@ export const TOOLS = [
         bgImage: z.object({ url: z.string(), options: z.string().optional(), opacity: z.number().min(0).max(1).optional() }).optional(),
         section: z.record(z.any()).optional(),
         popup: z.record(z.any()).optional(),
-        trackingCode: z.object({ headerCode: z.string().optional(), footerCode: z.string().optional() }).optional(),
+        trackingCode: z.object({ headerCode: z.string().optional().describe(WHEN_HEAD_RUNS), footerCode: z.string().optional() }).optional(),
         customCss: z.string().optional().describe('page: REPLACES the custom CSS (the stored rules not in this text are reported as droppedContent); use appendCss to add'),
         appendCss: z.string().optional().describe('page: adds CSS after the stored custom CSS, fenced so the same block is never added twice; keeps the old rules; not with customCss'),
-        appendHeaderCode: z.string().optional().describe('page: adds HTML (e.g. a <link>) after the header code, fenced once; keeps the old header code'),
+        appendHeaderCode: z.string().optional().describe('page: adds HTML (e.g. a <link>) after the header code, fenced once; keeps the old header code. ' + WHEN_HEAD_RUNS),
         appendFooterCode: z.string().optional().describe('page: adds HTML after the footer code, fenced once; keeps the old footer code'),
         background: z.object({ imageUrl: z.string().optional(), imageOptions: z.string().optional(), color: z.string().optional() }).optional(),
-      })).min(1).optional(),
+      })).min(1, PUBLISH_UNCHANGED).optional(),
       seo: z.object({
         title: z.string().optional(), description: z.string().optional(), keywords: z.string().optional(),
         author: z.string().optional(), imageUrl: z.string().optional(), language: z.string().optional(),
@@ -13902,7 +13935,7 @@ export const TOOLS = [
       pageVersion: z.number().int().positive().default(1),
       verifyUrl: z.string().optional(),
       previewToken: z.string().optional().describe('confirm: the previewToken the preview returned; a stored page that changed since is refused with PREVIEW_STALE'),
-      publish: z.boolean().default(false),
+      publish: z.boolean().default(false).describe(PUBLISH_UNCHANGED),
       confirm: z.boolean().default(false),
       confirmationToken: z.string().optional().describe('No longer needed (2026-11-18): confirm:true writes in one call. Accepted from older callers and ignored.'),
     }),
@@ -14173,10 +14206,12 @@ export const TOOLS = [
       // fn-3 (QA): a popup's content is page content, so an order form in a popup needs the product too (leavesOf walks sections only).
       const orderFormAnywhere = [...pageData.sections.flatMap((sec) => sec.elements), ...(pageData.popupsList ?? []).flatMap((p) => p?.elements ?? [])]
         .some((e) => e?.type === 'element' && e.meta === 'order-form');
+      let stepProducts = null;
       if (orderFormAnywhere) {
         const sp = await readStepProducts(deps.makeGw({ loc: args.locationId, state: deps.state }), args.locationId, args.funnelId, args.stepId);
         if (!sp.res.ok) return fail(CODES.VALIDATION_FAILED, `the step products of step ${args.stepId} could not be read, so the order form cannot be proven to have a product; nothing was written`, 'Retry. Nothing was written.');
         if (sp.rows.length === 0) return fail(CODES.VALIDATION_FAILED, `step ${args.stepId} has no step product, so an order form on it would have nothing to sell; nothing was written`, 'Add a product to the step first: edit_funnel op add-step-product (a TEST zero-amount price for tests), then build again.');
+        stepProducts = sp.rows;
       }
       const problems = auditPageData(own, { stepType, ...stepCtx });
       if (problems.length) {
@@ -14210,8 +14245,8 @@ export const TOOLS = [
       // What the stored page keeps stands first; then the borrowed sections add their colours and fonts where the page has none.
       const complete = (data, stored) => {
         const keep = keepStoredPageFields(data, stored, { popupsGiven: args.popups !== undefined, givenTypography: args.typography ?? {} });
-        const replaced = stored?.sections?.length ?? 0; const notes = globals.lend(data);
-        return { keep, view: { ...(replaced ? { replacesSections: replaced } : {}), ...(notes.length ? { globalSectionNotes: notes } : {}) },
+        const replaced = stored?.sections?.length ?? 0; const notes = globals.lend(data), orderForm = orderFormNotes(data, { products: stepProducts });
+        return { keep, view: { ...(replaced ? { replacesSections: replaced } : {}), ...(notes.length ? { globalSectionNotes: notes } : {}), ...(orderForm.length ? { orderForm } : {}) },
           ...(replaced ? { warning: `The page has ${replaced} section${replaced > 1 ? 's' : ''} now, and this call replaces all of them. To change only a part, use \`edits\`.` } : {}) };
       };
       if (args.confirm !== true) {
@@ -15004,6 +15039,8 @@ export const TOOLS = [
             }
             if (change && typeof gw.uid !== 'string') { plan = { refuse: 'resetting split tests needs the user id, and this credential carries none. Change the domain in the page builder settings.' }; break; }
             plan = { method: 'POST', path: '/funnels/funnel/update-settings', body: settingsBody(args.locationId, funnel, s, { location, resetSplitTests: !!change, userId: gw.uid }), copyOf: settingsFrom(funnel) };      // copyOf: what is stored (core/foreign-accounts.mjs)
+            // HighLevel makes the addresses new for another domain (bl-759): which ones are hidden now?
+            if (s.domainId && s.domainId !== funnel.domainId) plan.hidden = funnel.domainId ? (await readLookups(gw, args.locationId, args.funnelId)).rows.filter(isHidden).map((r) => r.typeId) : null;
             break;
           }
           case 'create-step': plan = need('step') ? { refuse: need('step') } : planCreateStep({ funnel, step: args.step }); break;
@@ -15191,7 +15228,7 @@ export const TOOLS = [
             plan = planAddStepProduct({ funnel, stepId: args.stepId, expectName: args.expectName, product: pr.json, prices: pp.json?.prices ?? [], existing: sp.rows,
               priceId: args.priceId, displayText: args.displayText, quantity: args.quantity, bump: args.bump, authorizeAmount: args.authorizeAmount, locationId: args.locationId });
             plan.knownIds = new Set(sp.rows.map((r) => r._id));
-            if (!plan.refuse) plan.notes = [STEP_PRODUCT_NOTE];
+            if (!plan.refuse) plan.notes = [STEP_PRODUCT_NOTE, ...(isRecurring(plan.target) && sp.rows.some(isRecurring) ? [ONE_RECURRING] : [])];
             break;
           }
           case 'edit-step-product':
@@ -15278,7 +15315,8 @@ export const TOOLS = [
               if (side.materialised.length) notes.push(`The save stored default(s) the document never had: ${side.materialised.map((m) => `${m.key}=${JSON.stringify(m.readBack)}`).join(', ')} — the values the Settings page itself sends.`);
               if (plan.body.stopAllSplitTestsAndReset) notes.push('The domain change stopped every split test on this funnel and deleted their variation steps and stats, as confirmed with resetSplitTests.');
               if ('funnelPath' in requested) notes.push(`funnelPath is the funnel ROOT lookup row: it moved in place and the old path now 404s. ${CACHE_NOTE}`);
-              if ('headTrackingCode' in requested || 'bodyTrackingCode' in requested) notes.push('Tracking code renders on every page of the funnel: head code in <head>, body code at the end of <body>.');
+              if ('headTrackingCode' in requested || 'bodyTrackingCode' in requested) notes.push(`Tracking code renders on every page of the funnel, body code at the end of <body>. ${WHEN_HEAD_RUNS}`);
+              if ('hidden' in plan) notes.push(...openedByDomain((await readLookups(gw, args.locationId, fid)).rows, plan.hidden));
               const out = { op: 'settings', status: w.status, readBack: diff, ...(side.changed.length ? { unrequestedChanges: side.changed } : {}), ...(notes.length ? { notes } : {}) };
               if (notApplied.length) return withFailureData(fail(CODES.VERIFY_FAILED, `update-settings answered ${w.status} but ${notApplied.length} field(s) did not read back as requested`, 'Compare data.readBack; the server may normalise a value.'), out);
               if (side.changed.length) return withFailureData(fail(CODES.VERIFY_FAILED, `update-settings also changed ${side.changed.length} field(s) the call did not name: ${side.changed.map((c) => c.key).join(', ')}`, 'Compare data.unrequestedChanges; set them back with another settings op if unwanted.'), out);
@@ -15532,7 +15570,7 @@ export const TOOLS = [
               const id = plan.response?._id ?? plan.response?.product?._id ?? (plan.response === null && added.length === 1 ? added[0]._id : null);
               const row = got.value.find((r) => r._id === id);
               const out = { op: 'add-step-product', stepProductId: id, step: plan.target.step, product: plan.target.product, price: plan.target.price,
-                readBack: row ? stepProductView(row) : null, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
+                readBack: row ? stepProductView(row) : null, stepProducts: got.value.map(stepProductView), note: plan.notes.join(' ') };
               if (!id) return withFailureData(fail(CODES.VERIFY_FAILED, `the write answered ${w.status} without a step-product id`, 'Read the step with get_funnel view step-products before adding again.'), out);
               const same = row && String(row.product?._id ?? row.product) === plan.body.product && String(row.price?._id ?? row.price) === plan.body.price;
               if (!same) return withFailureData(fail(CODES.VERIFY_FAILED, 'the step product did not read back on the step with the requested product and price', 'Compare data.stepProducts; do not add again blindly.'), out);

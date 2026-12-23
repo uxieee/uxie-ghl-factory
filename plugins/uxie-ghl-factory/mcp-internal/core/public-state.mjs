@@ -20,6 +20,15 @@ const call = (tool, args) => `${tool} ${JSON.stringify(args)}`;
 /** In a lookup row only `unpublished` is hidden. A row that nobody has published yet has null, and it is live. */
 export const isHidden = (row) => row?.publishStatus === 'unpublished';
 
+/** The addresses that a new domain opened (bl-759, seen once: 31 of 31, done by hand). `hidden`: the steps and pages that were hidden before, or null when there was no domain. */
+export function openedByDomain(rows, hidden) {
+  const open = rows.filter((r) => !isHidden(r) && r.deleted !== true && (hidden ? hidden.includes(r.typeId) : ['step', 'page'].includes(r.type)));
+  if (!open.length) return [];
+  const one = open.length === 1, paths = `${open.slice(0, 10).map((r) => r.path).join(', ')}${open.length > 10 ? ` and ${open.length - 10} more` : ''}`, hide = `Hide ${one ? 'it' : 'them'} with edit_funnel op unpublish-page.`;
+  return [hidden ? `${one ? '1 address that you had hidden is' : `${open.length} addresses that you had hidden are`} open now: ${paths}. ${hide}`
+    : `${one ? '1 address is' : `${open.length} addresses are`} open now: ${paths}. A domain that is deleted and connected again opens every page, also the ones you had hidden. ${hide}`];
+}
+
 /** The status of a workflow, with the version that belongs to it and who saved that. Null for a document without a status. */
 export const stateIn = (doc) => (typeof doc?.status === 'string' ? { status: doc.status, version: doc.version ?? null, updatedAt: doc.dateUpdated ?? null, updatedBy: doc.updatedBy || null } : null);
 
