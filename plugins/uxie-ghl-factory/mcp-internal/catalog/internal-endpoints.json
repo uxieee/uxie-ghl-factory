@@ -2338,6 +2338,7 @@
         "build_workflow",
         "check_workflow",
         "edit_workflow",
+        "get_ai_configuration_bundle",
         "list_account_entities",
         "repair_workflow"
       ],
@@ -4131,7 +4132,9 @@
       "rail": "workflow",
       "kind": "read",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "get_ai_configuration_bundle"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -18072,7 +18075,8 @@
       "note": "The read-back for filing (parentId) and for description — both stored and returned. dataType is IMMUTABLE after creation: a PUT changing it answers success and the read-back keeps the old type; retype = delete, then create (the old KEY blocks the name until deleted).",
       "reach": "proven",
       "coveredBy": [
-        "edit_workflow"
+        "edit_workflow",
+        "manage_custom_field"
       ],
       "rawCallable": true,
       "transport": "json",
@@ -18629,6 +18633,7 @@
       "coveredBy": [
         "build_workflow",
         "edit_workflow",
+        "get_ai_configuration_bundle",
         "manage_tag",
         "validate_workflow"
       ],
@@ -18729,7 +18734,9 @@
       "rail": "workflow",
       "kind": "read",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "get_ai_configuration_bundle"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -32298,6 +32305,7 @@
         "find_workflows_using",
         "get_ab_test_stats",
         "get_agent_message_trace",
+        "get_ai_configuration_bundle",
         "get_contact_workflow_history",
         "get_workflow",
         "get_workflow_digest",
@@ -49716,7 +49724,9 @@
       "summary": "The CONFIGURATION behind an agent's action pointers, grouped by action type.",
       "note": "Two traps. (1) locationId is REFUSED, not ignored: 422 {\"message\":[\"property locationId should not exist\"]}. Parse that as a result set and you report '0 configured actions' for an agent that has them. employeeId alone is the whole query. (2) The envelope is GROUPED BY TYPE -- data[] is one row per action type and the objects live in data[].actions[], so a flat data.map(a => a.id) yields undefined for every row. The agent record's own `actions` array holds only {id, type} POINTERS; this is where the real object lives.",
       "reach": "proven",
-      "coveredBy": [],
+      "coveredBy": [
+        "get_ai_configuration_bundle"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -50667,7 +50677,8 @@
         "agency-admin-bearer"
       ],
       "coveredBy": [
-        "get_ai_agent_options"
+        "get_ai_agent_options",
+        "get_ai_configuration_bundle"
       ],
       "rawCallable": true,
       "transport": "json",
@@ -64421,7 +64432,8 @@
       "note": "The read-back for filing (parentId) and for description — both stored and returned. dataType is IMMUTABLE after creation: a PUT changing it answers success and the read-back keeps the old type; retype = delete, then create (the old KEY blocks the name until deleted).",
       "reach": "proven",
       "coveredBy": [
-        "edit_workflow"
+        "edit_workflow",
+        "manage_custom_field"
       ],
       "rawCallable": true,
       "transport": "json",
@@ -64746,6 +64758,7 @@
       "coveredBy": [
         "build_workflow",
         "edit_workflow",
+        "get_ai_configuration_bundle",
         "manage_tag",
         "validate_workflow"
       ],
@@ -64960,7 +64973,9 @@
       "provenFor": [
         "agency-admin-bearer"
       ],
-      "coveredBy": [],
+      "coveredBy": [
+        "get_ai_configuration_bundle"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",

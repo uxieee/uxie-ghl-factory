@@ -443,6 +443,44 @@
     "path": "/agent-studio/super-agent/agents/{agentId}"
   },
   {
+    "tool": "get_ai_configuration_bundle",
+    "method": "GET",
+    "path": "/ai-employees/actions/search"
+  },
+  {
+    "tool": "get_ai_configuration_bundle",
+    "method": "GET",
+    "path": "/ai-employees/employees/models"
+  },
+  {
+    "tool": "get_ai_configuration_bundle",
+    "method": "GET",
+    "path": "/chat-widget/data/{locationId}/{widgetId}"
+  },
+  {
+    "tool": "get_ai_configuration_bundle",
+    "method": "GET",
+    "path": "/locations/{locationId}/tags/search"
+  },
+  {
+    "tool": "get_ai_configuration_bundle",
+    "method": "GET",
+    "path": "/calendars/",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_ai_configuration_bundle",
+    "method": "GET",
+    "path": "/workflow/{locationId}/{workflowId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_ai_configuration_bundle",
+    "method": "GET",
+    "path": "/locations/{locationId}/tags",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
     "tool": "get_contacts_at_step",
     "method": "GET",
     "path": "/workflows/status/search/details-by-step"
@@ -3638,6 +3676,12 @@
     "tool": "manage_custom_field",
     "method": "POST",
     "path": "/locations/{loc}/customFields",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_custom_field",
+    "method": "GET",
+    "path": "/locations/{loc}/customFields/{id}",
     "origin": "https://services.leadconnectorhq.com"
   },
   {
