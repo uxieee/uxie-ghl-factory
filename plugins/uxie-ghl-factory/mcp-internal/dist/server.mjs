@@ -50552,8 +50552,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           path: "/ai-employees/employees/{locationId}/fetch-dashboard-data",
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
-          kind: "write",
-          reach: "source-only",
+          kind: "read",
+          summary: "The numbers of the Conversation AI dashboard for a period: contacts, messages, bookings, handovers and more, each with the period before.",
+          note: "A POST that only reads (201). Body {from, to, channel, metrics[], presetPeriod, employeeIds[]}; metrics such as totalUniqueContacts, totalAppointmentsBookedActions, totalHumanHandoverTriggeredActions. A wrong name answers 422 with the list; totalActionsTriggered is no metric.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -78037,7 +78039,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "write",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "update_voiceai_agent"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -82678,6 +82682,12 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "refused",
           summary: "Shows a smart list to every user of the sub-account. People see it.",
           note: "Not sent by us; update_shares, the same service, answers 401 with all three sign-ins that we have (live 2026-12-23/24). Only the app can do it."
+        },
+        "POST /ai-employees/employees/{locationId}/fetch-dashboard-data": {
+          kind: "read",
+          reach: "proven",
+          summary: "The numbers of the Conversation AI dashboard for a period: contacts, messages, bookings, handovers and more, each with the period before.",
+          note: "A POST that only reads (201). Body {from, to, channel, metrics[], presetPeriod, employeeIds[]}; metrics such as totalUniqueContacts, totalAppointmentsBookedActions, totalHumanHandoverTriggeredActions. A wrong name answers 422 with the list; totalActionsTriggered is no metric."
         },
         "POST /reporting/calls/get-all-phone-calls-new": {
           kind: "read",
@@ -151112,7 +151122,7 @@ var WRITE_RULES = {
   update_voiceai_agent: {
     next: at3("get_ai_configuration_bundle"),
     // The read is the whole agent, but it keeps the fields in other places and under other names (agentSettings): the tool's own check knows them.
-    writes: [changed({ on: "PUT /voice-ai/agents/{agentId}", again: "/voice-ai/agents/{agentId}", seesAll: true })]
+    writes: ["PUT", "PATCH"].map((method) => changed({ on: `${method} /voice-ai/agents/{agentId}`, again: "/voice-ai/agents/{agentId}", seesAll: true }))
   },
   set_agent_deployment: {
     next: at3("get_ai_configuration_bundle"),
@@ -151587,7 +151597,13 @@ var accountsOfRecord = (json3) => {
   return i < 0 ? [] : [...new Set(layers.slice(0, i + 1).flatMap(accountsOf))];
 };
 var MANY_ACCOUNTS = /^\/(?:snapshots(?:-appengine)?|notifications\/users)(?:\/|\?|$)/i;
-var PAGE_CONTENT = /^\/funnels\/builder\/(?:page\/data|get-versions)$/i;
+var inQuery = (...keys) => (path) => fieldsOf(path).flatMap((field2) => keys.flatMap((key) => wordsIn(field2[key])));
+var ofFunnel = { alone: true, record: (id, account) => `/funnels/funnel/fetch/${encodeURIComponent(id)}${account ? `?locationId=${encodeURIComponent(account)}` : ""}` };
+var OWNER_FIRST = [
+  { route: /^\/funnels\/builder\/(?:page\/data|get-versions)$/i, ids: inQuery("pageId"), record: (id) => `/funnels/page/${encodeURIComponent(id)}` },
+  { ...ofFunnel, route: /^\/(?:funnels\/(?:funnel\/(?:headers|cookie-consent)|event|order|order-form\/products)|stats(?:\/[\w/-]+)?)$/i, ids: inQuery("funnelId", "funnel") },
+  { ...ofFunnel, route: /^\/funnels\/builder\/funnel-share-details\/[^/]+$/i, ids: (path) => wordsIn(partsOf3(path).at(-1)) }
+];
 var LIST_OF_ACCOUNTS = /^\/locations\/search(?:\/|$)/i;
 async function readAccounts(gw) {
   const ids3 = /* @__PURE__ */ new Set();
@@ -151866,17 +151882,23 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const second = [...parts, ...wordsIn(fields2)].some((x) => allowed.has(x) && x !== account);
     return at4.at(-1) === parts.length - 1 || !account || second || above.some((owner) => owner !== account) || [...objectsNamed([...fields2, asJson(body3)], true)].some(({ id }) => !allowed.has(id) && seenBy(state2).get(id) !== account) ? null : account;
   };
-  const pageFirst = async (target, { path }, options) => {
-    if (!PAGE_CONTENT.test(partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/"))) return null;
-    for (const id of new Set(fieldsOf(path).flatMap((field2) => wordsIn(field2.pageId)))) {
+  const ownerFirst = async (target, { method, path }, options) => {
+    const plainPath = partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/"), row = OWNER_FIRST.find(({ route: route2, alone }) => (method === "GET" || !alone) && route2.test(plainPath));
+    for (const id of new Set(row?.ids(path))) {
       if (mine().has(seenBy(state2).get(id))) continue;
-      const record2 = `/funnels/page/${encodeURIComponent(id)}`, answer = await target.call("GET", record2, void 0, options);
+      const record2 = row.record(id, named5[0]), answer = await target.call("GET", record2, void 0, options);
+      let said5 = answer?.json;
       if (!answer?.ok) {
-        if (answer?.status === 404) continue;
+        if (answer?.status === 404 && !row.alone) continue;
         return answer;
       }
-      lookAt(answer.json, record2, "GET");
-      remember(state2, answer.json, "", theirs());
+      if (row.alone) {
+        const owners = accountsOfRecord(said5);
+        said5 = { _id: id, locationId: owners[0] };
+        if (owners.length !== 1) stop(fail(CODES.VERIFY_UNCLEAR, `nobody can say whose funnel this is: its record names ${owners.length ? "more than one account" : "no account"}`, "Nothing of it is shown, and this request changed nothing. find_ghl_site with list:true shows the funnels of this account."));
+      }
+      lookAt(said5, record2, "GET");
+      remember(state2, said5, "", theirs());
     }
     return null;
   };
@@ -151896,7 +151918,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const unknown2 = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown2 ?? (isWrite ? null : readsTheirs(request));
     if (fault) stop(fault);
     if (listOf3(state2).status !== "on") requests.push(request);
-    const answer = await pageFirst(target, request, options) ?? await run();
+    const answer = await ownerFirst(target, request, options) ?? await run();
     if (!answer?.ok) return answer;
     if (changes) landed += 1;
     lookAt(answer.json, path, verb, changes);
@@ -248626,6 +248648,9 @@ function compilePrompts(v) {
   }
   return { ...v };
 }
+var BY_PATCH = ["agentName", "agentWorkingHours"];
+var baseCode = (code) => code.trim().split(/[-_]/)[0].toLowerCase();
+var isUnsettled = (record2) => typeof record2?.provider === "string" && record2.provider !== "lc" && typeof record2.agentSettings?.voice?.provider === "string" && record2.agentSettings.voice.provider !== record2.provider;
 function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}) {
   if (!agentId) throw new IRError2("MISSING_FIELD", "update_voiceai_agent requires agentId");
   if (!isObj4(current)) throw new IRError2("SCHEMA", "the CURRENT agent record is required \u2014 read it first");
@@ -248643,7 +248668,10 @@ function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}
       throw new IRError2("SCHEMA", `${k} must be ${lo}\u2013${hi} (${msg}). The provider enforces this AFTER GHL stores the value, so an out-of-range write leaves the agent diverged; it is refused here. Nothing was sent.`);
     }
   }
-  const body3 = { locationId: locationId ?? current.locationId };
+  const at4 = locationId ?? current.locationId;
+  const isPatch = Object.keys(spec).every((k) => BY_PATCH.includes(k));
+  const willSpeak = spec.llmModel === void 0 ? current.provider === "lc" : isS2sModel(spec.llmModel);
+  const body3 = { locationId: at4 };
   if ("knowledgeBasePrompt" in spec && !("knowledgeBaseIds" in spec)) {
     const ids3 = Array.isArray(current.knowledgeBaseIds) ? current.knowledgeBaseIds : [];
     if (!ids3.length) {
@@ -248659,8 +248687,8 @@ function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}
       if (refused2.length) {
         throw new IRError2("SPEC_KEY_UNAPPLIED", `${k}.${refused2.join(", ")} is read-only: the agent read carries it but the write refuses it (422 "should not exist"). Drop it from the spec. Nothing was sent.`);
       }
-      const stored2 = readFlat(current, k);
-      body3[k] = writable(k, { ...isObj4(stored2) ? stored2 : {}, ...v });
+      const stored3 = readFlat(current, k);
+      body3[k] = writable(k, { ...isObj4(stored3) ? stored3 : {}, ...v });
     } else if (k === "prompts") {
       body3[k] = compilePrompts(v);
     } else if (k === "disabledPrompts") {
@@ -248678,6 +248706,9 @@ function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}
       if (!Array.isArray(v) || !v.length || v.some((x) => typeof x !== "string" || !x.trim())) {
         throw new IRError2("SCHEMA", "languages must be a non-empty array of language codes (the builder's multi-select; it replaces the stored list)");
       }
+      if (willSpeak && v.length > 1) {
+        throw new IRError2("SPEC_KEY_UNAPPLIED", `a speech-to-speech agent takes no list of languages here (HighLevel answers 422 "No single speech-to-text provider supports this combination"). ${spec.llmModel === void 0 ? "Send" : "Change llmModel in its own call, then send"} {"s2sBehaviour":{"languages":${JSON.stringify([...new Set(v.map(baseCode))])}}}. Nothing was sent.`);
+      }
       body3[k] = [...v];
     } else if (k === "beginAfterUserSilenceMs") {
       const mode = spec.welcomeMessageMode ?? readFlat(current, "welcomeMessageMode");
@@ -248692,9 +248723,26 @@ function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}
     expected[k] = body3[k];
   }
   const storedLanguages = current.agentSettings?.languages;
-  const carried = !("languages" in spec) && Array.isArray(storedLanguages) && storedLanguages.length ? [...storedLanguages] : null;
+  const stored2 = Array.isArray(storedLanguages) && storedLanguages.length ? [...storedLanguages] : null;
+  const carried = !("languages" in spec) && stored2 ? willSpeak ? stored2.slice(0, 1) : stored2 : null;
+  const setKeys = Object.keys(spec);
+  if (isPatch) {
+    const { locationId: _query, ...fields2 } = body3;
+    return { method: "PATCH", path: `/voice-ai/agents/${agentId}`, writePath: `/voice-ai/agents/${agentId}?locationId=${encodeURIComponent(at4)}`, locationId: at4, body: fields2, expected, setKeys, ...stored2 ? { languages: stored2 } : {} };
+  }
   if (carried) body3.languages = carried;
-  return { method: "PUT", path: `/voice-ai/agents/${agentId}`, body: body3, expected, setKeys: Object.keys(spec), ...carried ? { carried: { languages: carried } } : {} };
+  return {
+    method: "PUT",
+    path: `/voice-ai/agents/${agentId}`,
+    writePath: `/voice-ai/agents/${agentId}`,
+    locationId: at4,
+    body: body3,
+    expected,
+    setKeys,
+    ...carried ? { carried: { languages: carried } } : {},
+    ...carried && carried.length < stored2.length ? { next: `A speech-to-speech agent keeps its languages in another place: this save names one of them. Send {"s2sBehaviour":{"languages":${JSON.stringify([...new Set(stored2.map(baseCode))])}}} next, or it speaks only ${carried[0]}.` } : {},
+    ...isUnsettled(current) ? { warning: `This agent shows the voice provider ${current.agentSettings.voice.provider} beside its own ${current.provider}: it is a copy, or an agent of an older version. This save can change more than you name (seen: the model gpt-4o became gpt-4.1); the answer lists it. A new name or the hours alone go by another request, which changed nothing else.` } : {}
+  };
 }
 var same6 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 var KB_KEYS = ["knowledgeBaseIds", "knowledgeBasePrompt"];
@@ -248727,22 +248775,22 @@ function readNames(key) {
 }
 async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: serverMessage2 }) {
   const read = async () => {
-    const r = await gw.call("GET", `${plan2.path}?locationId=${encodeURIComponent(plan2.body.locationId)}`);
+    const r = await gw.call("GET", `${plan2.path}?locationId=${encodeURIComponent(plan2.locationId)}`);
     const record2 = r?.ok ? r.json?.agent ?? r.json : null;
     return Object.keys(record2 ?? {}).some((k) => k !== "traceId") ? record2 : null;
   };
-  const put = await gw.call("PUT", plan2.path, plan2.body);
-  const after = await read();
+  const put = await gw.call(plan2.method, plan2.writePath, plan2.body);
+  let after = await read();
   if (!after) return { ok: false, code: "AGENT_VERIFY_UNREACHABLE", detail: "the write answered but the agent could not be re-read; nothing is proven" };
   if (!put?.ok) {
     const stored2 = plan2.setKeys.filter((k) => !same6(readFlat(after, k), readFlat(before, k)));
     const message = serverMessage2(put?.json) ?? `HTTP ${put?.status ?? "?"}`;
     if (!stored2.length) return { ok: false, code: "AGENT_UPDATE_FAILED", status: put?.status ?? null, detail: message, written: [] };
-    const undo = { locationId: plan2.body.locationId, ...plan2.carried ?? {} };
+    const undo = plan2.method === "PATCH" ? {} : { locationId: plan2.locationId, ...plan2.carried ?? {} };
     for (const k of stored2) {
-      undo[k] = k === "prompts" ? Object.fromEntries(Object.keys(plan2.body.prompts).map((s) => [s, before?.prompts?.[s] ?? null])) : writable(k, readFlat(before, k));
+      undo[k] = k === "prompts" ? Object.fromEntries(Object.keys(plan2.body.prompts).map((s) => [s, before?.prompts?.[s] ?? null])) : writable(k, readFlat(before, k) ?? (k === "agentWorkingHours" ? [] : void 0));
     }
-    const u = await gw.call("PUT", plan2.path, undo);
+    const u = await gw.call(plan2.method, plan2.writePath, undo);
     const again = await read();
     const diverged = stored2.filter((k) => !same6(readFlat(again, k), readFlat(before, k)));
     const restored = diverged.length === 0 && Boolean(u?.ok);
@@ -248775,6 +248823,18 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
       values: values2,
       warning: `The refusal came back AFTER GHL stored [${stored2.join(", ")}] \u2014 the GHL record and the voice provider disagreed. The previous values were written back and read back (data.values shows sent / stored / restored / now).`
     };
+  }
+  const notes = plan2.next ? [plan2.next] : [];
+  const languagesOf = (record2) => record2?.agentSettings?.languages;
+  let isLost = plan2.languages && !same6(languagesOf(after), plan2.languages);
+  if (isLost) {
+    await gw.call(plan2.method, plan2.writePath, { languages: plan2.languages });
+    const again = await read();
+    if (again) {
+      after = again;
+      isLost = !same6(languagesOf(after), plan2.languages);
+      if (!isLost) notes.push("HighLevel emptied the list of languages with this change; it was put back and read.");
+    }
   }
   const confirmed = [];
   const mismatches = [];
@@ -248809,6 +248869,14 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
     if (kbChange && k === "actions" && nonKb(b[k]) === nonKb(a[k])) continue;
     if (kbChange && k === "actionIds" && same6((b[k] ?? []).filter((x) => !kbIds.has(x)), (a[k] ?? []).filter((x) => !kbIds.has(x)))) continue;
     if (same6(b[k], a[k])) continue;
+    if (k === "agentSettings.voice" && isObj4(b[k]) && isObj4(a[k]) && a[k].provider !== b[k].provider && a[k].provider === after.provider && same6({ ...b[k], provider: null }, { ...a[k], provider: null })) {
+      notes.push(`The voice provider reads ${a[k].provider} now, before ${b[k].provider}: a copy, or an agent of an older version, gets its own back at a change. The voice id is the same; nobody has compared the sound.`);
+      continue;
+    }
+    if (modelChange && k === "agentSettings.languages" && same6(a[k], plan2.body.languages)) {
+      cascade.push({ key: k, before: b[k], after: a[k] });
+      continue;
+    }
     if (k === "agentPrompt" && isRetemplate(b[k], a[k])) {
       retemplated.push({ key: k, from: oldName, to: newName });
       continue;
@@ -248837,6 +248905,10 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
       if (!same6(sb[k], sa[k])) changed2.push({ key: `agentSettings.s2sBehaviour.${k}`, before: sb[k], after: sa[k] });
     }
   }
+  if (plan2.setKeys.includes("agentName") && typeof oldName === "string" && oldName.trim().length > 1 && typeof newName === "string" && oldName !== newName) {
+    const left = ["agentPrompt", "welcomeMessage"].filter((k) => !plan2.setKeys.includes(k)).map((k) => [k, String(readFlat(after, k) ?? "").split(newName).join("").split(oldName).length - 1]).filter(([, n]) => n > 0);
+    if (left.length) notes.push(`The old name "${oldName}" still stands in ${left.map(([k, n]) => `${k} (${n === 1 ? "once" : `${n} times`})`).join(" and ")}: callers hear it there. Change these texts in a call of their own, if they must hear the new name.`);
+  }
   const verification = { verified: mismatches.length === 0 && confirmed.length > 0, confirmed, mismatches };
   const collateral = {
     unchanged: changed2.length === 0,
@@ -248850,7 +248922,8 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
       code: "AGENT_COLLATERAL_CHANGED",
       verification,
       collateral,
-      detail: `the update moved ${changed2.length} field(s) it was not asked to touch: ${changed2.map((c) => c.key).join(", ")}`
+      ...notes.length ? { notes } : {},
+      detail: `the update moved ${changed2.length} field(s) it was not asked to touch: ${changed2.map((c) => c.key).join(", ")}${isLost ? `. The list of languages was emptied and did not go back: send it with update_voiceai_agent {"languages":${JSON.stringify(plan2.languages)}}` : ""}`
     };
   }
   if (mismatches.length) {
@@ -248859,10 +248932,11 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
       code: "AGENT_VERIFY_MISMATCH",
       verification,
       collateral,
+      ...notes.length ? { notes } : {},
       detail: `accepted but not stored as sent: [${mismatches.join(", ")}] \u2014 e.g. backchannelWords reads back [] while enableBackchannel is off`
     };
   }
-  return { ok: true, verification, collateral };
+  return { ok: true, verification, collateral, ...notes.length ? { notes } : {} };
 }
 
 // ../engines/ai/voiceai-compiler.mjs
@@ -250409,6 +250483,13 @@ var calendarFault = (state2, id) => !["missing", "off"].includes(state2) ? null 
   repair: "Switch the calendar on, or choose one that is on.",
   says: `The calendar ${id} ${state2 === "missing" ? "does not exist in this account" : "is a draft or switched off. HighLevel's own screen does not take such a calendar for a booking"}.`
 };
+var skillsFault = (config2, id) => !list7(config2?.plugins).some((p2) => p2?.slug === "default" && p2.allSkills === true) ? null : {
+  code: "ALL_SKILLS",
+  sure: "certain",
+  place: "config.plugins",
+  says: "It may use every built-in skill of HighLevel: it can write to every contact and change records, whatever its prompt says. HighLevel's own build sets this, also when it was asked for reading only.",
+  repair: `Name only the skills that it needs, before a publish: raw_request PUT /agent-studio/super-agent/agents/${id} (host ai), body {locationId, config}: the config as you read it, with plugins [{slug:"default", name:"Default", allSkills:false, skills:[\u2026]}]. The skill ids: GET /agent-studio/plugins/default.`
+};
 var PRODUCT = { conversation_ai: "chat", voice_ai: "voice", agent_studio: "managed" };
 var tidy = (given) => ({
   ...given,
@@ -250506,7 +250587,8 @@ function checkAgent(given, facts) {
     else if (isMap8(m)) add({ code: "MODEL_NOT_OFFERED", sure: "likely", place, says: `HighLevel retires the model ${id}${m.retires ? ` on ${m.retires.slice(0, 10)}` : ""}${m.instead ? ` and names ${m.instead} instead` : ""}.`, repair: "Choose a model on purpose (update_convai_agent llm)." });
   }
   if (agent.kind === "managed") {
-    if (list7(detail.config?.plugins).some((p2) => p2?.slug === "default" && p2.allSkills === true)) add({ code: "ALL_SKILLS", sure: "certain", place: "config.plugins", says: "It may use every built-in skill of HighLevel. Some of them change contacts and send messages.", repair: 'Name the skills that it needs: plugins [{slug:"default", allSkills:false, skills:[\u2026]}].' });
+    const f = skillsFault(detail.config, agent.id);
+    if (f) add(f);
     return found;
   }
   if (agent.kind === "voice" && ["admins", "allUsers"].some((k) => detail.sendPostCallNotificationTo?.[k] === true)) add({ code: "REPORT_TO_EVERYBODY", sure: "likely", place: "sendPostCallNotificationTo", says: `After each call HighLevel sends a report to all ${detail.sendPostCallNotificationTo.allUsers === true ? "users of the account" : "admins of the account (its own first setting)"}.`, repair: "If nobody wants it: update_voiceai_agent sendPostCallNotificationTo, with the people by name." });
@@ -250566,6 +250648,12 @@ function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
       if (!r.ok || !Array.isArray(rows3) || !rows3.length) return unread(r, "the list of calendars came back empty or in another form");
       const row = rows3.find((c) => idOf9(c) === id);
       return row === void 0 || row.deleted === true ? { state: "missing" } : typeof row.isActive === "boolean" ? { state: row.isActive ? "on" : "off" } : { state: null, why: "the list does not say if a calendar is on" };
+    },
+    /** The settings of a Managed Agent, draft or published. */
+    async managed(id) {
+      const r = await read(ai, `/agent-studio/super-agent/agents/${enc8(id)}?locationId=${loc2}`), found = r.json?.agent ?? r.json;
+      if (!r.ok || idOf9(found) !== id) return unread(r, "the answer is not this agent");
+      return Array.isArray(found.config?.plugins) ? { state: found.config } : { state: null, why: "its skills came in another form" };
     },
     async workflow(id) {
       const r = await read(backend, `/workflow/${loc2}/${enc8(id)}`);
@@ -250684,6 +250772,22 @@ async function actionRefusal(bodies, states) {
   }
   if (!faults.length) return { refusal: null, notes: [...new Set(notes)], read };
   return { refusal: { ...fail(CODES.VALIDATION_FAILED, faults.map((f) => `${f.place}: ${f.says}`).join(" "), `Nothing was written. ${[...new Set(faults.map((f) => f.repair))].join(" ")} Then send the call again.`), data: { faults: faults.map(({ code, place, says, repair }) => ({ code, place, says, repair })) } }, notes };
+}
+var PUBLISH_ROUTE = /^\/agent-studio\/(?:super-agent\/agents|managed-agents)\/([^/]+)\/publish\/?$/i;
+async function publishLook(method, path, states) {
+  const id = method === "POST" && PUBLISH_ROUTE.exec(String(path).split("?")[0])?.[1];
+  if (!id) return null;
+  let own = id;
+  try {
+    own = decodeURIComponent(id);
+  } catch {
+  }
+  const { state: state2, why } = await states.managed(own), fault = state2 && skillsFault(state2, own);
+  return {
+    read: true,
+    notes: state2 ? [] : [`Nobody could read which skills this agent may use (${why}). Read config.plugins before you publish it: with allSkills it can write to every contact.`],
+    sendClass: fault ? { rule: "agent-with-every-skill", class: "send", consequence: `This publish makes the agent run. ${fault.says} Name only the skills that it needs first, or get a yes for all of them.` } : null
+  };
 }
 
 // core/funnel-writes.mjs
@@ -254239,12 +254343,14 @@ var TOOLS2 = [
     name: "update_voiceai_agent",
     description: describe3(
       "update_voiceai_agent",
-      "Change an EXISTING Voice AI agent: reads it, sends only the keys in spec (flat write names, e.g. agentPrompt, llmModel, voiceId, maxCallDuration, responsiveness, translation), merges any nested object over the stored one, re-reads and diffs every other field. If a refusal still stored the value (the voice provider refuses after GHL saves), it writes the previous values back and says so. sessionVariables are MERGED by name into the stored list ({name, remove:true} removes one; nothing else is dropped). s2sBehaviour {responseDepth, vadEagerness, languages} only on a speech-to-speech agent (stored provider lc): it MERGES, languages REPLACE the list as base codes (en-US \u2192 en); GHL stores any string for the two enums, so refusing values outside the builder's lists is this tool's rule. prompts {section: text|null} MERGES by section (null resets it to Default); GHL stores only personality, appointmentBooking, dateAndTimeAwareness, numericAndEmailHandling, emailConfirmationProcess (the hangup/spam prompts are endCallConfig). disabledPrompts replaces the list; an empty list is refused (clearing is unmeasured). languages[] (the multi-select) is written flat; patienceLevel is refused (GHL stores nothing); spamConfig {postCallAnalysis} is merged over the stored one; beginAfterUserSilenceMs only with welcomeMessageMode user_first. Refuses action arrays, numbers and unknown keys. A rename makes GHL rewrite the old name inside agentPrompt: reported as collateral.retemplated, not a failure. \u{1F534} A Test Audio call binds to the SIGNED-IN USER's own contact: on an agent that updates contact fields, saves summary notes or runs post-call workflows, a test call writes to that real contact. To create an agent use create_voiceai_agent. Previews by default; confirm:true writes."
+      "Change an EXISTING Voice AI agent: reads it, sends only the keys in spec (flat write names, e.g. agentPrompt, llmModel, voiceId, maxCallDuration, responsiveness, translation), merges any nested object over the stored one, re-reads and diffs every other field. If a refusal still stored the value (the voice provider refuses after GHL saves), it writes the previous values back and says so. sessionVariables are MERGED by name into the stored list ({name, remove:true} removes one; nothing else is dropped). s2sBehaviour {responseDepth, vadEagerness, languages} only on a speech-to-speech agent (stored provider lc): it MERGES, languages REPLACE the list as base codes (en-US \u2192 en); GHL stores any string for the two enums, so refusing values outside the builder's lists is this tool's rule. prompts {section: text|null} MERGES by section (null resets it to Default); GHL stores only personality, appointmentBooking, dateAndTimeAwareness, numericAndEmailHandling, emailConfirmationProcess (the hangup/spam prompts are endCallConfig). disabledPrompts replaces the list; an empty list is refused (clearing is unmeasured). languages[] (the multi-select) is written flat; patienceLevel is refused (GHL stores nothing); spamConfig {postCallAnalysis} is merged over the stored one; beginAfterUserSilenceMs only with welcomeMessageMode user_first. Refuses action arrays, numbers and unknown keys. agentName and agentWorkingHours alone go by PATCH, which leaves all else: read data.notes for the old name. \u{1F534} A Test Audio call binds to the SIGNED-IN USER's own contact: on an agent that updates contact fields, saves summary notes or runs post-call workflows, a test call writes to that real contact. To create an agent use create_voiceai_agent. Previews by default; confirm:true writes."
     ),
     inputSchema: schema({ locationId: external_exports.string(), agentId: external_exports.string(), spec: external_exports.object({}).passthrough(), confirm: external_exports.boolean().default(false) }),
     capabilities: [
       { method: "GET", path: "/voice-ai/agents/{agentId}" },
-      { method: "PUT", path: "/voice-ai/agents/{agentId}" }
+      { method: "PUT", path: "/voice-ai/agents/{agentId}" },
+      // A new name or new hours, alone.
+      { method: "PATCH", path: "/voice-ai/agents/{agentId}" }
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state });
@@ -254264,12 +254370,12 @@ var TOOLS2 = [
           "The spec was rejected before any request was sent \u2014 nothing was written."
         );
       }
-      const preview2 = { agent: { id: args.agentId, name: before.agentName }, body: plan2.body };
+      const preview2 = { agent: { id: args.agentId, name: before.agentName }, method: plan2.method, body: plan2.body, ...plan2.warning ? { warning: plan2.warning } : {} };
       if (args.confirm !== true) {
         return withFailureData2(fail(
           CODES.CONFIRM_REQUIRED,
           "Voice AI update preview is ready; no write was made.",
-          "Review data.preview.body, then repeat with confirm:true."
+          `${plan2.warning ? "Read data.preview.warning and tell the user. " : ""}Review data.preview.body, then repeat with confirm:true.`
         ), { preview: preview2 });
       }
       const report = await executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage });
@@ -254279,12 +254385,13 @@ var TOOLS2 = [
         collateral: report.collateral,
         ...report.written ? { written: report.written, restored: report.restored, values: report.values } : {},
         ...report.diverged ? { diverged: report.diverged } : {},
-        ...report.warning ? { warning: report.warning } : {}
+        ...report.warning ? { warning: report.warning } : {},
+        ...report.notes ? { notes: report.notes } : {}
       };
       return report.ok ? ok(data2) : withFailureData2(fail(
         report.code ?? CODES.ENGINE_ABORT,
         report.detail ?? "The Voice AI update did not verify.",
-        report.code === "PROVIDER_REFUSED_RESTORE_FAILED" ? "URGENT: data.diverged lists fields where GHL and the voice provider now disagree. Re-read the agent and write a valid value for each." : report.code === "PROVIDER_REFUSED_BUT_STORED" ? "Read data.warning and data.values; fix the value from the provider message and retry." : "Inspect data.verification and data.collateral; the record is live, so re-read before retrying."
+        report.code === "PROVIDER_REFUSED_RESTORE_FAILED" ? "URGENT: data.diverged lists fields where GHL and the voice provider now disagree. Re-read the agent and write a valid value for each." : report.code === "PROVIDER_REFUSED_BUT_STORED" ? "Read data.warning and data.values; fix the value from the provider message and retry." : report.code === "AGENT_UPDATE_FAILED" && plan2.method === "PATCH" ? "Nothing was stored. HighLevel's official command does the same change: voice-ai-v3__patch-agent (ghl server) with these keys only." : "Inspect data.verification and data.collateral; the record is live, so re-read before retrying."
       ), data2);
     }, args)
   },
@@ -261192,10 +261299,10 @@ var TOOLS2 = [
       if (emptyRefusal) return fail(CODES.EMPTY_WRITE_BODY, emptyRefusal.message, emptyRefusal.hint);
       const answer = rawAnswer(args.writeTo, { locationId: args.locationId, method, path: args.path, body: body3 });
       if (answer.fault) return answer.fault;
-      const look = ["POST", "PUT", "PATCH"].includes(method) && ACTION_ROUTE.test(String(args.path).split("?")[0]) ? await actionRefusal([body3], statesFor(args, deps)) : { refusal: null, notes: [] };
+      const look = ["POST", "PUT", "PATCH"].includes(method) && ACTION_ROUTE.test(String(args.path).split("?")[0]) ? await actionRefusal([body3], statesFor(args, deps)) : await publishLook(method, args.path, statesFor(args, deps)) ?? { notes: [] };
       if (look.refusal) return look.refusal;
       const sendCtx = { method, path: args.path, wireBody: body3 };
-      const sendClass = sendClassFor(method, args.path, body3);
+      const sendClass = sendClassFor(method, args.path, body3) ?? look.sendClass ?? null;
       if (method !== "GET" && args.confirm !== true) {
         const row = matchCatalogRow(endpoints(), method, args.path);
         const words3 = row ? endpointWords(row) : null;
@@ -261203,7 +261310,7 @@ var TOOLS2 = [
         return withFailureData2(
           fail(
             CODES.CONFIRM_REQUIRED,
-            `Raw write preview is ready; ${look.read ? "the calendars were read, and nothing was written" : "no gateway call was sent"}.`,
+            `Raw write preview is ready; ${look.read ? `the ${"sendClass" in look ? "agent was" : "calendars were"} read, and nothing was written` : "no gateway call was sent"}.`,
             (trap ? "READ data.preview.trap FIRST \u2014 it is what was measured about this route. Then repeat the same request with confirm:true to send it." : "Review data.preview, then repeat the same request with confirm:true to send it.") + (sendClass ? ` This is a ${sendClass.class}-class write: tell the human what data.preview.sendClass.consequence says and get their yes, then send it with confirm:true AND acknowledge set to data.preview.sendClass.ackToken (required; it is bound to this exact method, path and body).` : "")
           ),
           { preview: {
