@@ -113565,8 +113565,8 @@ function hex2(_params) {
   return _stringFormat(ZodCustomStringFormat, "hex", regexes_exports.hex, _params);
 }
 function hash(alg, params) {
-  const enc8 = params?.enc ?? "hex";
-  const format = `${alg}_${enc8}`;
+  const enc9 = params?.enc ?? "hex";
+  const format = `${alg}_${enc9}`;
   const regex = regexes_exports[format];
   if (!regex)
     throw new Error(`Unrecognized hash format: ${format}`);
@@ -121220,8 +121220,8 @@ function namedValueAt(text4, name, start, end, inComment) {
   const cell = matchAt(NEXT_CELL, text4, end);
   if (cell && kind !== "session" && looksRandom(cell[1]) && !/^\.|\.$/.test(cell[1])) return cell[1];
   if (!inComment || isSignature) return false;
-  const said4 = matchAt(IN_COMMENT, text4, end);
-  if (said4 && isKey(said4[1].split(/[([{]/)[0])) return said4[1].split(/[([{]/)[0];
+  const said5 = matchAt(IN_COMMENT, text4, end);
+  if (said5 && isKey(said5[1].split(/[([{]/)[0])) return said5[1].split(/[([{]/)[0];
   const [from, to] = inComment;
   inComment.hasLongRun ??= /[\w+/=-]{16}/.test(text4.slice(from, to));
   if (!inComment.hasLongRun) return false;
@@ -121376,8 +121376,8 @@ function findCodeSecret(text4) {
     const at4 = code.indexOf(HIDDEN);
     return at4 === -1 ? null : { what: "the mark that stands for a hidden value", change: PUT_BACK, line: code.slice(0, at4).split("\n").length };
   }
-  const named4 = hit.what.startsWith("a value beside");
-  return { what: hit.what, change: named4 ? `${KEEP_IT_ON_A_SERVER} ${OR_RENAME}` : KEEP_IT_ON_A_SERVER, ...hit.line ? { line: hit.line } : {} };
+  const named5 = hit.what.startsWith("a value beside");
+  return { what: hit.what, change: named5 ? `${KEEP_IT_ON_A_SERVER} ${OR_RENAME}` : KEEP_IT_ON_A_SERVER, ...hit.line ? { line: hit.line } : {} };
 }
 function storedCodeSecrets(text4) {
   const values2 = [];
@@ -121968,12 +121968,12 @@ async function afterUncertainWrite({ write: write2, readBack: options }) {
   if (!isUncertainWrite(write2)) return { answer: null, httpStatus };
   markJudged(write2);
   const result = await readBack(options);
-  const said4 = httpStatus ? `answered ${httpStatus} to the write` : "gave no answer to the write";
+  const said5 = httpStatus ? `answered ${httpStatus} to the write` : "gave no answer to the write";
   return {
     ...result,
     httpStatus,
     writeAnswer: httpStatus ?? "no answer",
-    ...result.answer === "saved" ? { writeNote: `HighLevel ${said4}, but a separate read shows the change. Do not send it again.` } : {}
+    ...result.answer === "saved" ? { writeNote: `HighLevel ${said5}, but a separate read shows the change. Do not send it again.` } : {}
   };
 }
 function readBackWaits({ rereadOptions = {}, sleep } = {}) {
@@ -122362,16 +122362,16 @@ function faultIn(sentence) {
   return { fields: [field2], isEach: Boolean(each), ...type ? { what: "type", want: type } : { what: LISTED.test(rest) ? "listed" : "known" } };
 }
 function sentencesOf(json3) {
-  const said4 = Array.isArray(json3) ? json3 : [json3?.message, json3?.msg, json3?.error].find((v) => typeof v === "string" && v || Array.isArray(v));
-  if (typeof said4 === "string" && /^[[{]/.test(said4)) {
+  const said5 = Array.isArray(json3) ? json3 : [json3?.message, json3?.msg, json3?.error].find((v) => typeof v === "string" && v || Array.isArray(v));
+  if (typeof said5 === "string" && /^[[{]/.test(said5)) {
     let inside = null;
     try {
-      inside = JSON.parse(said4);
+      inside = JSON.parse(said5);
     } catch {
     }
     if (inside) return sentencesOf(inside);
   }
-  return [said4 ?? []].flat().filter((s) => typeof s === "string").flatMap((s) => s.split(new RegExp(`[,;]\\s*(?=(?:property |each value in |${F} (?:should|must|is|can't|cannot)\\b))`)));
+  return [said5 ?? []].flat().filter((s) => typeof s === "string").flatMap((s) => s.split(new RegExp(`[,;]\\s*(?=(?:property |each value in |${F} (?:should|must|is|can't|cannot)\\b))`)));
 }
 var at = (body3, field2) => field2.replace(/\[(\d+)\]/g, ".$1").split(".").reduce((v, key) => v !== null && typeof v === "object" && Object.hasOwn(v, key) ? v[key] : void 0, body3);
 var isEmpty3 = (v) => v === null || v === "" || Array.isArray(v) && !v.length;
@@ -122716,10 +122716,10 @@ var adviceFor = ({ path, key, allowed }) => {
 function unknownKeysText(found) {
   const isNamed = (f) => isPrintable(f.key) && (isNear(f.key, f.allowed) || Boolean(adviceFor(f)?.keys));
   const say = (path, list8) => {
-    const named4 = list8.filter(isNamed);
-    const rest = list8.length - named4.length;
+    const named5 = list8.filter(isNamed);
+    const rest = list8.length - named5.length;
     return [
-      ...named4.map((f) => `${path ? `${path}.` : ""}${f.key} is not used here.`),
+      ...named5.map((f) => `${path ? `${path}.` : ""}${f.key} is not used here.`),
       ...rest ? [`${rest} key${rest > 1 ? "s" : ""}${path ? ` in ${path}` : ""} (name${rest > 1 ? "s" : ""} withheld) ${rest > 1 ? "are" : "is"} not used here.`] : []
     ].join(" ");
   };
@@ -122732,9 +122732,9 @@ function unknownKeysText(found) {
     if (left <= 0) break;
     lines.push(`${say(path, list8.slice(0, left))} Allowed: ${list8[0].allowed.join(", ")}.`);
     for (const f of list8.slice(0, left)) {
-      const said4 = adviceFor(f)?.say;
-      const near2 = said4 || !isPrintable(f.key) ? null : nearKey(f.key, f.allowed);
-      if (said4) advice.add(said4);
+      const said5 = adviceFor(f)?.say;
+      const near2 = said5 || !isPrintable(f.key) ? null : nearKey(f.key, f.allowed);
+      if (said5) advice.add(said5);
       else if (near2) advice.add(`Use \`${near2}\`, not \`${f.key}\`.`);
     }
     left -= list8.length;
@@ -133357,9 +133357,11 @@ var TEXT_MARGINS = ["marginTop", "marginBottom"];
 var HEADINGS = /* @__PURE__ */ new Set(["heading", "sub-heading"]);
 var LAYERS = [["styles", "wrapper"], ["tabletStyles", "tabletWrapper"], ["mobileStyles", "mobileWrapper"]];
 var EDGES = ["Top", "Right", "Bottom", "Left"];
+var LEFT_RIGHT = ["marginLeft", "marginRight"];
+var WIDTHS = ["width", "maxWidth"];
 var an = (meta3) => /^[aeiou]/.test(meta3) ? `an ${meta3}` : `a ${meta3}`;
 var isAuto = (value) => /^auto$/.test(String(cssValue(value) ?? ""));
-var isPercent = (value) => /%$/.test(cssValue(value) ?? "");
+var isPercent = (value) => /%/.test(cssValue(value) ?? "");
 var isWidth = (value) => cssValue(value) !== void 0 && !/^(auto|none|100%)$/.test(cssValue(value));
 var words = (value) => String(cssValue(value) ?? "").match(/(?:[^\s(]+(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?|\([^)]*\))+/g) ?? [];
 var stored = (word) => {
@@ -133377,13 +133379,20 @@ var plus = (a, b) => isZero(b) || isAuto(a) || isAuto(b) ? a : isZero(a) ? b : a
 var OF_THE_BOX = ["alignSelf", "order", "flex", "flexGrow", "flexShrink", "flexBasis"];
 var LOOSE = ["button", "image", "svg", "qr-code"];
 var ALIGNED = ["button", "image", "qr-code"];
-function placeStyles(meta3, named4, node = {}) {
-  const maps = Object.fromEntries(Object.entries(named4).filter(([, map2]) => map2).map(([layer, map2]) => [layer, { ...map2 }]));
+var notMoved = (at4, what) => `${at4} does not move a ${what} that has a maxWidth: name marginLeft / marginRight auto`;
+function placeStyles(meta3, named5, node = {}) {
+  const maps = Object.fromEntries(Object.entries(named5).filter(([, map2]) => map2).map(([layer, map2]) => [layer, { ...map2 }]));
   const moved = [];
   const notes = [];
   const placed = /* @__PURE__ */ new Set();
-  const widthAt = (own, key) => [named4[own], node[own], named4.styles, node.styles].map((map2) => map2?.[key]).find((x) => x !== void 0);
-  const isPart = (own) => ["width", "maxWidth"].some((key) => isPercent(widthAt(own, key)));
+  const widthAt = (own, key) => [named5[own], node[own], named5.styles, node.styles].map((map2) => map2?.[key]).find((x) => x !== void 0);
+  const isText = TEXT_KINDS.has(meta3);
+  const isPart = (own) => WIDTHS.some((key) => isPercent(widthAt(own, key)));
+  const isFixed = (own) => isWidth(widthAt(own, "width")) && !isPercent(widthAt(own, "width"));
+  const names4 = (layer, keys) => keys.some((key) => named5[layer]?.[key] !== void 0);
+  const isPlacing = (own, box) => names4(own, [...WIDTHS, "margin", ...LEFT_RIGHT]) || names4(box, ["margin", ...LEFT_RIGHT]);
+  const isAlignedBy = (own, box) => ALIGNED.includes(meta3) && [own, ...meta3 === "button" ? [box] : []].some((layer) => cssValue(named5[layer]?.textAlign) !== void 0) && ![own, box].some((layer) => LEFT_RIGHT.some((side) => isAuto(marginOf(named5[layer], side))));
+  const noWidth = (keys) => `${keys.join(", ")} auto shows nothing: this ${meta3} is as wide as its column; name a width in % too, or a maxWidth`;
   const holderOf = (own) => {
     if (!LOOSE.includes(meta3)) return "element";
     const hasMost = meta3 !== "button" && isWidth(widthAt(own, "maxWidth"));
@@ -133391,26 +133400,26 @@ function placeStyles(meta3, named4, node = {}) {
   };
   const align = (own, box, sides) => {
     const layer = meta3 === "button" ? box : own;
-    if (named4[box]?.textAlign === void 0) maps[layer] = { ...maps[layer], textAlign: { value: sides.length === 2 ? "center" : sides[0] === "marginLeft" ? "right" : "left" } };
+    if (named5[box]?.textAlign === void 0) maps[layer] = { ...maps[layer], textAlign: { value: sides.length === 2 ? "center" : sides[0] === "marginLeft" ? "right" : "left" } };
     return layer;
   };
   for (const [own, box] of LAYERS) {
-    if (ALIGNED.includes(meta3) && cssValue(named4[own]?.textAlign) !== void 0 || meta3 === "button" && cssValue(named4[box]?.textAlign) !== void 0) placed.add(own);
-    if (!named4[own]) continue;
+    if (ALIGNED.includes(meta3) && cssValue(named5[own]?.textAlign) !== void 0 || meta3 === "button" && cssValue(named5[box]?.textAlign) !== void 0) placed.add(own);
+    if (!named5[own]) continue;
     const move = (key, target, value, layer = box) => {
       delete maps[own][key];
-      if (named4[layer]?.[target] !== void 0) {
+      if (named5[layer]?.[target] !== void 0) {
         notes.push(`${own}.${key} shows nothing: this call names ${layer}.${target} too`);
         return;
       }
       maps[layer] = { ...maps[layer], [target]: value };
       moved.push({ from: `${own}.${key}`, to: `${layer}.${target}` });
     };
-    if (meta3 === "image" && words(named4[own].border).length === 3) for (const word of words(named4[own].border)) {
+    if (meta3 === "image" && words(named5[own].border).length === 3) for (const word of words(named5[own].border)) {
       const key = /^(\d|\.\d|thin$|medium$|thick$)/.test(word) ? "borderWidth" : /^(none|hidden|solid|dashed|dotted|double|groove|ridge|inset|outset)$/.test(word) ? "borderStyle" : "borderColor";
-      if (named4[own][key] === void 0) move("border", key, stored(word), own);
+      if (named5[own][key] === void 0) move("border", key, stored(word), own);
     }
-    const weight = (TEXT_KINDS.has(meta3) || meta3 === "button") && named4[own].fontWeight;
+    const weight = (TEXT_KINDS.has(meta3) || meta3 === "button") && named5[own].fontWeight;
     const device = { tabletStyles: "tablet", mobileStyles: "mobile" }[own];
     if (weight && (device || cssValue(weight) !== void 0 && weight.desktop === void 0 && weight.mobile === void 0)) {
       const value = !device && HEADINGS.has(meta3) && cssValue(weight) === "normal" && /<h[1-6]\b/i.test(node.extra?.text?.value) ? "500" : String(cssValue(weight) ?? weight[device] ?? "");
@@ -133420,8 +133429,8 @@ function placeStyles(meta3, named4, node = {}) {
       }
       maps.styles = { ...maps.styles, fontWeight: device ? { ...maps.styles?.fontWeight ?? node.styles?.fontWeight ?? { value: "" }, [device]: value } : { value: "", desktop: value, mobile: value } };
     }
-    for (const key of OF_THE_BOX) if (named4[own][key] !== void 0) move(key, key, named4[own][key]);
-    const margins = [...named4[own].margin === void 0 ? [] : sidesOf(named4[own].margin).filter(([side]) => named4[own][side] === void 0).map(([side, value]) => ["margin", side, value]), ...EDGES.map((edge) => `margin${edge}`).filter((side) => named4[own][side] !== void 0).map((side) => [side, side, named4[own][side]])];
+    for (const key of OF_THE_BOX) if (named5[own][key] !== void 0) move(key, key, named5[own][key]);
+    const margins = [...named5[own].margin === void 0 ? [] : sidesOf(named5[own].margin).filter(([side]) => named5[own][side] === void 0).map(([side, value]) => ["margin", side, value]), ...EDGES.map((edge) => `margin${edge}`).filter((side) => named5[own][side] !== void 0).map((side) => [side, side, named5[own][side]])];
     const autos = margins.filter(([, side, value]) => /Left|Right/.test(side) && isAuto(value)).sort((a, b) => a[1].localeCompare(b[1]));
     for (const [key, side, value] of margins) if (!autos.some(([, auto]) => auto === side)) move(key, side, value);
     if (autos.length) {
@@ -133438,42 +133447,60 @@ function placeStyles(meta3, named4, node = {}) {
       else {
         delete maps[own].margin;
         for (const [, side, value] of autos) maps[own][side] = value;
-        if (!["width", "maxWidth"].some((key) => isWidth(widthAt(own, key)))) notes.push(`${autos.map(([, side]) => `${own}.${side}`).join(", ")} auto shows nothing: this ${meta3} is as wide as its column; name a width in % too, or a maxWidth`);
+        if (!WIDTHS.some((key) => isWidth(widthAt(own, key)))) notes.push(noWidth(autos.map(([, side]) => `${own}.${side}`)));
       }
     }
-    if (meta3 === "button" && named4[own].textAlign !== void 0 && maps[box]?.textAlign === void 0) {
-      maps[box] = { ...maps[box], textAlign: named4[own].textAlign };
+    if (meta3 === "button" && named5[own].textAlign !== void 0 && maps[box]?.textAlign === void 0) {
+      maps[box] = { ...maps[box], textAlign: named5[own].textAlign };
       moved.push({ from: `${own}.textAlign`, to: `${box}.textAlign` });
       if (own === "styles") {
-        for (const [device2, its] of LAYERS.slice(1)) if (cssValue(node[device2]?.textAlign) !== void 0 && node[its]?.textAlign === void 0 && named4[device2]?.textAlign === void 0 && named4[its]?.textAlign === void 0) {
+        for (const [device2, its] of LAYERS.slice(1)) if (cssValue(node[device2]?.textAlign) !== void 0 && node[its]?.textAlign === void 0 && named5[device2]?.textAlign === void 0 && named5[its]?.textAlign === void 0) {
           maps[its] = { ...maps[its], textAlign: node[device2].textAlign };
           moved.push({ from: `${device2}.textAlign`, to: `${its}.textAlign`, isKept: true });
         }
       }
     }
   }
+  const dropped = [];
   for (const [own, box] of LAYERS) {
-    const sides = ["marginLeft", "marginRight"].filter((side) => isAuto([maps[box], node[box], maps.wrapper, node.wrapper].map((map2) => map2?.[side]).find((x) => x !== void 0)));
-    if (!sides.length || !isPart(own) || !(["width", "maxWidth"].some((key) => named4[own]?.[key] !== void 0) || sides.some((side) => maps[box]?.[side] !== void 0))) continue;
+    const isAligned = isAlignedBy(own, box);
+    if (!isPlacing(own, box) && !isAligned && !(own !== "styles" && isPlacing("styles", "wrapper"))) continue;
+    if (isPart(own) && names4(own, WIDTHS)) placed.add(own);
+    const sides = LEFT_RIGHT.filter((side) => isAuto([maps[box], node[box], maps.wrapper, node.wrapper].map((map2) => marginOf(map2, side)).find((x) => x !== void 0)));
+    if (!sides.length) continue;
+    const how = isPart(own) || !LOOSE.includes(meta3) && !isText && !isFixed(own) ? holderOf(own) : "box";
+    if (how === "box" && !isAligned) {
+      if (names4(own, WIDTHS)) placed.add(own);
+      continue;
+    }
+    const hasMost = isAligned && meta3 !== "button" && isWidth(widthAt(own, "maxWidth"));
+    if (hasMost && meta3 === "image" && isWidth(widthAt(own, "width"))) notes.push(notMoved(`${own}.textAlign`, "picture"));
+    if (hasMost && how === "box") continue;
     placed.add(own);
     maps[box] = { ...maps[box], ...Object.fromEntries(sides.map((side) => [side, { value: 0, unit: "px" }])) };
-    if (holderOf(own) === "element") maps[own] = { ...maps[own], ...Object.fromEntries(sides.map((side) => [side, { value: "auto" }])) };
-    else {
-      const layer = align(own, box, sides);
-      moved.push(...sides.map((side) => ({ from: `${box}.${side}`, to: `${layer}.textAlign` })));
+    if (how === "element") {
+      maps[own] = { ...maps[own], ...Object.fromEntries(sides.map((side) => [side, { value: "auto" }])) };
+      if (sides.some((side) => isAuto(marginOf(named5[box], side))) && !WIDTHS.some((key) => isWidth(widthAt(own, key)))) notes.push(noWidth(sides.map((side) => `${box}.${side}`)));
+      continue;
+    }
+    const layer = isAligned ? meta3 === "button" ? box : own : align(own, box, LEFT_RIGHT.filter((side) => sides.includes(side) || isAuto(marginOf(named5[own], side))));
+    for (const side of sides) {
+      const isOwn = isAuto(marginOf(node[own], side));
+      if (isOwn) dropped.push([own, side]);
+      moved.push({ from: `${isOwn ? own : box}.${side}`, to: `${layer}.textAlign` });
     }
   }
-  const isText = TEXT_KINDS.has(meta3);
   const split2 = {};
   const gone = moved.filter(({ to }) => /\.margin/.test(to)).map(({ from, to }) => [from.split(".")[0], to.split(".")[1]]);
   const carry = (own, box, side) => {
     const old = marginOf(node[own], side);
-    if (old === void 0 || marginOf(named4[own], side) !== void 0) return;
-    if (named4[box]?.[side] === void 0) maps[box] = { ...maps[box], [side]: plus(old, node[box]?.[side] ?? node.wrapper?.[side]) };
+    if (old === void 0 || marginOf(named5[own], side) !== void 0) return;
+    if (named5[box]?.[side] === void 0) maps[box] = { ...maps[box], [side]: plus(old, node[box]?.[side] ?? node.wrapper?.[side]) };
     moved.push({ from: `${own}.${side}`, to: `${box}.${side}` });
     gone.push([own, side]);
   };
   for (const [own, side] of [...gone]) if (own === "styles") for (const [device, box] of LAYERS.slice(1)) carry(device, box, side);
+  gone.push(...dropped);
   for (const [own, box] of LAYERS) {
     const sides = gone.filter(([layer]) => layer === own).map(([, side]) => side);
     if (!sides.length || node[own]?.margin === void 0) continue;
@@ -133483,7 +133510,7 @@ function placeStyles(meta3, named4, node = {}) {
         sides.push(side);
       }
     }
-    split2[own] = Object.fromEntries(sidesOf(node[own].margin).filter(([side]) => !sides.includes(side) && node[own][side] === void 0 && named4[own]?.[side] === void 0));
+    split2[own] = Object.fromEntries(sidesOf(node[own].margin).filter(([side]) => !sides.includes(side) && node[own][side] === void 0 && named5[own]?.[side] === void 0));
   }
   return { maps, moved, notes, split: split2, placed };
 }
@@ -133498,9 +133525,9 @@ var shortFirst = (keys) => {
   const late2 = keys.filter((key) => Object.keys(LONG).some((name) => keys.includes(name) && LONG[name].includes(key)));
   return [...keys.filter((key) => !late2.includes(key)), ...late2];
 };
-function inFamilyOrder(map2, named4) {
+function inFamilyOrder(map2, named5) {
   const isKin2 = (key) => LONG[key] || Object.keys(LONG).some((name) => name in map2 && LONG[name].includes(key));
-  for (const key of shortFirst(Object.keys(named4).filter((key2) => key2 in map2 && isKin2(key2)))) {
+  for (const key of shortFirst(Object.keys(named5).filter((key2) => key2 in map2 && isKin2(key2)))) {
     const value = map2[key];
     delete map2[key];
     map2[key] = value;
@@ -133515,14 +133542,14 @@ var showBorder = (node) => {
   return { borders: { value: "borderFull" } };
 };
 var DEVICE_LAYERS = ["tabletStyles", "mobileStyles"];
-function placeBorder(meta3, cls, named4, styles, onBox2 = false) {
+function placeBorder(meta3, cls, named5, styles, onBox2 = false) {
   const off = { on: false, isHidden: false, notes: [] };
   const now = cls?.borders?.value ?? cls?.borders;
   const half = { borderTop: "top border", borderBottom: "bottom border", borderTopBottom: "top and bottom border" }[now];
-  if (half && (named4.styles?.border !== void 0 || named4.styles?.borderWidth !== void 0 && named4.styles?.borderStyle !== void 0)) return { ...off, notes: [`this ${meta3} shows only its ${half} (class ${now}); choose another border in the page builder for all four sides`] };
+  if (half && (named5.styles?.border !== void 0 || named5.styles?.borderWidth !== void 0 && named5.styles?.borderStyle !== void 0)) return { ...off, notes: [`this ${meta3} shows only its ${half} (class ${now}); choose another border in the page builder for all four sides`] };
   if (now !== "noBorder") return off;
-  const keys = Object.keys(named4.styles ?? {}).filter((key) => BORDER2.test(key) && cssValue(named4.styles[key]) !== void 0);
-  const device = DEVICE_LAYERS.flatMap((layer) => Object.keys(named4[layer] ?? {}).filter((key) => BORDER2.test(key)).map((key) => `${layer}.${key}`));
+  const keys = Object.keys(named5.styles ?? {}).filter((key) => BORDER2.test(key) && cssValue(named5.styles[key]) !== void 0);
+  const device = DEVICE_LAYERS.flatMap((layer) => Object.keys(named5[layer] ?? {}).filter((key) => BORDER2.test(key)).map((key) => `${layer}.${key}`));
   const isNone = (key) => /^(0\D*|none|hidden)(\s|$)/.test(cssValue(styles[key]) ?? "");
   const lines = keys.filter((key) => /(Width|Style)$|^border(Top|Right|Bottom|Left)?$/.test(key) && !isNone(key));
   const whole = lines.some((key) => !FRAME.includes(key)) || cssValue(styles.borderWidth) !== void 0 && !isNone("borderWidth") && cssValue(styles.borderStyle) !== void 0 && !isNone("borderStyle");
@@ -133562,11 +133589,11 @@ var isCssName = (key) => CSS.has(key) || /^(--|webkit|Webkit)/.test(key) || key.
 var OF_TEXT = new Set(names("color font fontFamily fontSize fontWeight fontStyle fontVariant letterSpacing lineHeight textDecoration textIndent textShadow textTransform whiteSpace wordSpacing"));
 var KNOWN2 = { button: ["iconColor", "secondaryColor"], text: ["boldTextColor", "italicTextColor", "underlineTextColor", "linkTextColor"] };
 var NO_WORDS = ["image", "video", "svg", "divider", "qr-code", "map"];
-function silentStyles(node, named4) {
+function silentStyles(node, named5) {
   const { meta: meta3 } = node;
   const isText = TEXT_KINDS.has(meta3);
   const out = [];
-  for (const [own] of LAYERS) for (const [key, value] of Object.entries(named4[own] ?? {})) {
+  for (const [own] of LAYERS) for (const [key, value] of Object.entries(named5[own] ?? {})) {
     const at4 = `${own}.${key}`;
     const isWeight = /^fontWeight/.test(key);
     if (cssValue(value) === void 0 && isWeight && value && !isText && meta3 !== "button" && !NO_WORDS.includes(meta3)) out.push(`visitors see ${at4} of ${an(meta3)} after the next save in the page builder`);
@@ -133574,7 +133601,7 @@ function silentStyles(node, named4) {
     if ((isText || meta3 === "button") && key === "fontSize") out.push(`${at4} does not size the words of ${an(meta3)}: that is extra.desktopFontSize and extra.mobileFontSize`);
     else if (NO_WORDS.includes(meta3) && OF_TEXT.has(key)) out.push(`${at4} shows nothing on ${an(meta3)}: it has no words`);
     else if (/^object(Fit|Position)$/.test(key)) out.push(`${at4} shows nothing: it does not reach a picture`);
-    else if (meta3 === "image" && key === "textAlign" && isWidth(node[own]?.maxWidth ?? node.styles?.maxWidth) && !isWidth(node[own]?.width ?? node.styles?.width)) out.push(`${at4} does not move a picture that has a maxWidth: name marginLeft / marginRight auto`);
+    else if (["image", "qr-code"].includes(meta3) && key === "textAlign" && isWidth(node[own]?.maxWidth ?? node.styles?.maxWidth) && !(meta3 === "image" && isWidth(node[own]?.width ?? node.styles?.width))) out.push(notMoved(at4, meta3 === "image" ? "picture" : meta3));
     else if (meta3 === "video" && key === "textAlign") out.push(`${at4} does not move a video: name a width and marginLeft / marginRight auto`);
     else if (meta3 === "button" && key === "secondaryColor" && !cssValue(node.extra?.subText)) out.push(`${at4} is the colour of the sub text, and this button has none`);
     else if (meta3 === "button" && key === "iconColor" && own === "styles" && !["iconStart", "iconEnd"].some((icon) => node.extra?.[icon]?.value?.unicode || node.extra?.[icon]?.value?.name)) out.push(`${at4} is the colour of the icon, and this button has none`);
@@ -146417,9 +146444,9 @@ function findPopup(pageData, ref) {
   const list8 = pageData.popupsList ?? [];
   const byId = list8.findIndex((p2) => p2.id === ref);
   if (byId >= 0) return { index: byId, popup: list8[byId] };
-  const named4 = list8.map((p2, index) => ({ p: p2, index })).filter(({ p: p2 }) => popupRoot(p2)?.title === ref);
-  if (named4.length === 1) return { index: named4[0].index, popup: named4[0].p };
-  return named4.length > 1 ? { ambiguous: named4.map(({ p: p2 }) => p2.id) } : null;
+  const named5 = list8.map((p2, index) => ({ p: p2, index })).filter(({ p: p2 }) => popupRoot(p2)?.title === ref);
+  if (named5.length === 1) return { index: named5[0].index, popup: named5[0].p };
+  return named5.length > 1 ? { ambiguous: named5.map(({ p: p2 }) => p2.id) } : null;
 }
 
 // core/page-text.mjs
@@ -146845,7 +146872,7 @@ var OWN_HANDLING = Object.freeze({
   build_workflow: "refuses it with the name of the step",
   edit_workflow: "refuses it in the steps that go out with the name of the step, and each other mark as all tools do",
   raw_request: "refuses it in each write with the place in the body; a GET stores nothing",
-  ...Object.fromEntries(["find_ghl_site", "get_funnel", "get_studio_preview", "get_account_workflow_overview", "test_custom_code", "set_token_file", "auth_status", "search_step_types", "describe_step_type", "search_endpoints", "describe_endpoint", "compare_page_renders"].map((n) => [n, "stores nothing"]))
+  ...Object.fromEntries(["get_studio_preview", "get_account_workflow_overview", "test_custom_code", "set_token_file", "auth_status", "search_step_types", "describe_step_type", "search_endpoints", "describe_endpoint", "compare_page_renders"].map((n) => [n, "stores nothing"]))
 });
 var isReader2 = (tool) => tool.readOnly === true || Boolean(tool.capabilities?.length) && tool.capabilities.every((c) => c.method === "GET");
 var nameOf = (path) => path.map((p2, i) => typeof p2 === "number" ? `[${p2}]` : `${i ? "." : ""}${/^[A-Za-z][\w-]{0,39}$/.test(p2) ? p2 : "\u2026"}`).join("") || "a key";
@@ -147956,7 +147983,11 @@ function putRule(level, selector, wanted) {
   const isOurs = (block) => block.body !== null && !block.prelude.startsWith("@") && splitSelectors(block.prelude).some((s) => plain3(s) === selector);
   const ours = level.filter(isOurs);
   const listOf4 = new Map(ours.map((block) => [block, declarationsOf(block.body)]));
-  const now = new Map([...listOf4.values()].flat().map((d) => [d.prop, d.value]));
+  const now = /* @__PURE__ */ new Map();
+  for (const d of [...listOf4.values()].flat()) {
+    for (const prop of [...now.keys()]) if (coversOf(prop).includes(d.prop)) now.delete(prop);
+    now.set(d.prop, d.value);
+  }
   const list8 = wanted.filter((d) => d.value === GONE ? true : plain3(now.get(d.prop) ?? "") !== plain3(d.value));
   if (!list8.length) return level;
   const names4 = new Set(list8.map((d) => d.prop));
@@ -147991,7 +148022,9 @@ function putRule(level, selector, wanted) {
   return at4 === -1 ? [...out, rule2] : [...out.slice(0, at4), rule2, ...out.slice(at4)];
 }
 var splitAll = (group) => new Set(blocks(group.body).filter((b) => b.body !== null).flatMap((b) => splitSelectors(b.prelude)).map(plain3));
-var valueIn = (sheet, selector, prop, query) => (query ? blocks(sheet ?? "").filter((b) => isGroup2(b) && plain3(b.prelude) === plain3(query)).flatMap((b) => blocks(b.body)) : blocks(sheet ?? "")).filter((b) => b.body !== null && splitSelectors(b.prelude).some((s) => plain3(s) === plain3(selector))).flatMap((b) => declarationsOf(b.body)).filter((d) => d.prop === prop).at(-1)?.value;
+var said2 = (sheet, selector, query) => (query ? blocks(sheet ?? "").filter((b) => isGroup2(b) && plain3(b.prelude) === plain3(query)).flatMap((b) => blocks(b.body)) : blocks(sheet ?? "")).filter((b) => b.body !== null && splitSelectors(b.prelude).some((s) => plain3(s) === plain3(selector))).flatMap((b) => declarationsOf(b.body));
+var valueIn = (sheet, selector, prop, query) => said2(sheet, selector, query).filter((d) => d.prop === prop).at(-1)?.value;
+var marginIn = (sheet, selector, side, query) => withSides(said2(sheet, selector, query), [`margin-${side}`]).filter((d) => d.prop === `margin-${side}`).at(-1)?.value.replace(/!\s*important/i, "").trim();
 var onlySome = (css, keep2) => blocks(css).filter((b) => b.body !== null).map((b) => {
   const body3 = isGroup2(b) ? blocks(b.body).filter((r) => r.body !== null).map((r) => ({ ...r, body: write(declarationsOf(r.body).filter((d) => keep2({ selector: r.prelude, prop: d.prop, value: d.value, group: b.prelude }))) })).filter((r) => r.body).map(text).join("") : write(declarationsOf(b.body).filter((d) => keep2({ selector: b.prelude, prop: d.prop, value: d.value, group: "" })));
   return body3 ? `${b.prelude}{${body3}}` : "";
@@ -148073,9 +148106,17 @@ var onBox = (node, key, value, query) => {
   return query ? `${query}{${css}}` : css;
 };
 var offDevices = (sheet, node, own, keys) => keys.flatMap((key) => Object.values(DEVICE).filter(([query, layer]) => cssValue(node[layer]?.[key]) === void 0 && valueIn(sheet, wrapperOf(node), kebab2(key), query) === (cssValue(own?.[key]) ?? "unset")).map(([query]) => onBox(node, key, GONE, query))).join("");
+function withBoxMargins(sheet, node) {
+  if (node.type !== "element" || TEXT_KINDS.has(node.meta)) return node;
+  const at4 = (query) => ["marginLeft", "marginRight"].map((side) => [side, marginIn(sheet, wrapperOf(node), side.slice(6).toLowerCase(), query)]);
+  const AUTO = { value: "auto" };
+  const all = at4().filter(([, value]) => value === "auto");
+  const devices = Object.values(DEVICE).map(([query, layer]) => [layer, Object.fromEntries(at4(query).filter(([side, value]) => value === "auto" || value !== void 0 && all.some(([x]) => x === side)).map(([side, value]) => [side, value === "auto" ? AUTO : node[layer]?.[side] ?? { value: 0, unit: "px" }]))]);
+  return { ...node, wrapper: { ...node.wrapper, ...Object.fromEntries(all.map(([side]) => [side, AUTO])) }, ...Object.fromEntries(devices.filter(([, map2]) => Object.keys(map2).length).map(([layer, map2]) => [layer, { ...node[layer], ...map2 }])) };
+}
 var frameOnBox = (sheet, node, before) => FRAME.some((key) => isStray(sheet, node, before.styles, key));
 var shortOf = (key) => ["padding", "margin"].find((name) => LONG[name].includes(key));
-var WIDTHS = ["width", "maxWidth"];
+var WIDTHS2 = ["width", "maxWidth"];
 var isBorder = (key) => key === "border" || LONG.border.includes(key);
 function widthNote(sheet, node, before, layer, keys) {
   if (TEXT_KINDS.has(node.meta) || node.meta === "qr-code") return [];
@@ -148083,7 +148124,7 @@ function widthNote(sheet, node, before, layer, keys) {
   const was = (key) => cssValue(before.styles?.[key]) ?? "";
   const isPercent2 = (key) => /%$/.test(was(key));
   const isOff2 = (key) => !keys.includes(key) && isStray(sheet, node, before.styles, key) && !(query && (cssValue(node[own]?.[key]) !== void 0 || valueIn(sheet, wrapperOf(node), kebab2(key), query) !== void 0));
-  return WIDTHS.filter((key) => (isPercent2(key) || node.meta === "image" && key === "width" && !query && /px$/.test(was(key))) && isOff2(key)).map((key) => {
+  return WIDTHS2.filter((key) => (isPercent2(key) || node.meta === "image" && key === "width" && !query && /px$/.test(was(key))) && isOff2(key)).map((key) => {
     const where = { tabletStyles: " on a tablet", mobileStyles: " on a phone" }[layer] ?? "";
     const now = cssValue(node[layer]?.[key]) ?? was(key);
     return isPercent2(key) ? `note: the ${key === "width" ? "width" : "maximum width"} is ${now} of the column now${where}; an older version of this tool counted the percentage twice` : `note: the picture is ${now} wide now, as its width says; an older version of this tool took its padding off that`;
@@ -148095,7 +148136,7 @@ function withFamily(sheet, node, styles, keys, isPlaced) {
   const isText = TEXT_KINDS.has(node.meta);
   const short = Object.keys(LONG).filter((name) => LONG[name].some((key) => keys.includes(key)) && name !== "margin" && (isText || name !== "padding"));
   const frame = keys.some(isBorder) ? FRAME : [];
-  return { over, along: [.../* @__PURE__ */ new Set([...frame, ...short, ...isPlaced ? WIDTHS : []])].filter((key) => !over.includes(key) && isOn2(key)) };
+  return { over, along: [.../* @__PURE__ */ new Set([...frame, ...short, ...isPlaced ? WIDTHS2 : []])].filter((key) => !over.includes(key) && isOn2(key)) };
 }
 function strayCss(sheet, node, before, keys, isPlaced = false) {
   const { over, along } = withFamily(sheet, node, before.styles, keys, isPlaced);
@@ -148111,13 +148152,13 @@ function strayCss(sheet, node, before, keys, isPlaced = false) {
 function deviceStrayCss(sheet, node, layer, keys, isPlaced = false) {
   if (!DEVICE[layer]) return "";
   const [query, own] = DEVICE[layer];
-  const named4 = keys.filter((key) => !isGone(key, node[layer]?.[key]));
-  const back = TEXT_KINDS.has(node.meta) ? "" : keys.filter((key) => !named4.includes(key) && cssValue(node[own]?.[key]) === void 0 && valueIn(sheet, wrapperOf(node), kebab2(key), query) === (cssValue(node.wrapper?.[key]) ?? "unset")).map((key) => onBox(node, key, GONE, query)).join("");
-  if (!named4.length && !isPlaced) return back;
-  const { over, along } = withFamily(sheet, node, node.styles, named4, isPlaced);
-  const stray = [...named4.filter((key) => isStray(sheet, node, node.styles, key)), ...over, ...along];
+  const named5 = keys.filter((key) => !isGone(key, node[layer]?.[key]));
+  const back = TEXT_KINDS.has(node.meta) ? "" : keys.filter((key) => !named5.includes(key) && cssValue(node[own]?.[key]) === void 0 && valueIn(sheet, wrapperOf(node), kebab2(key), query) === (cssValue(node.wrapper?.[key]) ?? "unset")).map((key) => onBox(node, key, GONE, query)).join("");
+  if (!named5.length && !isPlaced) return back;
+  const { over, along } = withFamily(sheet, node, node.styles, named5, isPlaced);
+  const stray = [...named5.filter((key) => isStray(sheet, node, node.styles, key)), ...over, ...along];
   if (TEXT_KINDS.has(node.meta)) return stray.map((key) => `${onBox(node, key, GONE)}.${PAGE_SCOPE} .${node.extra?.nodeId ?? node.id}{${kebab2(key)}:${cssValue(node.styles[key])}}`).join("");
-  const sides = named4.filter((key) => shortOf(key) && !stray.includes(key) && isStray(sheet, node, node.styles, shortOf(key)));
+  const sides = named5.filter((key) => shortOf(key) && !stray.includes(key) && isStray(sheet, node, node.styles, shortOf(key)));
   return back + [...stray, ...sides].filter((key) => cssValue(node[own]?.[key]) === void 0).map((key) => onBox(node, key, cssValue(node.wrapper?.[key]) ?? "unset", query)).join("");
 }
 var shortCss = (node, layer, keys) => {
@@ -148138,20 +148179,20 @@ var DEVICES = { mobile: /max-width:\s*767px/, tablet: /max-width:\s*1024px/ };
 function namedSizes(css, { extra = {}, styles = {} }) {
   const isSub = (key) => /^subText|Sub$/.test(key);
   const isFor = (key, group) => /mobile/i.test(key) ? DEVICES.mobile.test(group) : /tablet/i.test(key) ? DEVICES.tablet.test(group) : true;
-  const named4 = [
+  const named5 = [
     ...Object.keys(extra).filter((key) => /FontSize$/.test(key)).map((key) => ["font-size", key]),
     ...Object.keys(styles).filter((key) => /^fontWeight/.test(key)).map((key) => ["font-weight", key]),
     ...styles.secondaryColor === void 0 ? [] : [["color", "colorSub"]]
   ];
-  return onlySome(css, ({ selector, prop, value, group }) => !/undefined|\[object/.test(value) && named4.some(([of2, key]) => of2 === prop && isSub(key) === selector.includes(".sub-heading-button") && isFor(key, group)));
+  return onlySome(css, ({ selector, prop, value, group }) => !/undefined|\[object/.test(value) && named5.some(([of2, key]) => of2 === prop && isSub(key) === selector.includes(".sub-heading-button") && isFor(key, group)));
 }
 var ICON = ["content", "font-family", "font-weight", "color"];
 function iconCss(node, extra = {}, styles = {}) {
   if (node.meta !== "button") return { css: "", notes: [] };
   const notes = [];
   const color = cssValue(node.styles?.iconColor) ?? GONE;
-  const named4 = [["iconStart", "start"], ["iconEnd", "end"]].filter(([key]) => extra[key] !== void 0 || styles.iconColor !== void 0);
-  const css = named4.map(([key, side]) => {
+  const named5 = [["iconStart", "start"], ["iconEnd", "end"]].filter(([key]) => extra[key] !== void 0 || styles.iconColor !== void 0);
+  const css = named5.map(([key, side]) => {
     const { unicode, fontFamily, name } = node.extra?.[key]?.value ?? {};
     const isSet3 = typeof unicode === "string" && /^[\da-f]{2,6}$/i.test(unicode);
     if (!isSet3 && name) notes.push(`note: visitors see the icon ${key} after the next save in the page builder`);
@@ -148476,18 +148517,18 @@ var OFF = Object.freeze({ value: null });
 var SECTION_SET = ["sticky", "width", "fullWidthRows", "styles", "visibility", "customClass", "bgImage", "entranceAnimation", ...LAYER_SPEC_KEYS];
 var ELEMENT_SET = ["title", "dynamicText", "extra", "styles", "entranceAnimation", "hoverAnimation", ...LAYER_SPEC_KEYS, "appendCss"];
 var isEmpty5 = (v) => v !== null && typeof v === "object" && Object.keys(v).length === 0;
-var said2 = (v) => {
+var said3 = (v) => {
   if (Array.isArray(v)) {
-    const list8 = v.map(said2).filter((x) => x !== void 0);
+    const list8 = v.map(said3).filter((x) => x !== void 0);
     return list8.length ? list8 : void 0;
   }
   if (v !== null && typeof v === "object") {
-    const rest = Object.entries(v).map(([k, x]) => [k, said2(x)]).filter(([, x]) => x !== void 0);
+    const rest = Object.entries(v).map(([k, x]) => [k, said3(x)]).filter(([, x]) => x !== void 0);
     return rest.length ? Object.fromEntries(rest) : void 0;
   }
   return v === null || v === "" || v === false ? void 0 : v;
 };
-var saysTheSame = (a, b) => JSON.stringify(said2(a)) === JSON.stringify(said2(b));
+var saysTheSame = (a, b) => JSON.stringify(said3(a)) === JSON.stringify(said3(b));
 var NOTE_OLD_RULES = "note: the old rules of this node were not found verbatim (a builder-saved sheet is minified); they stay until the page is next saved in the builder";
 function straySetKeys(o, takes) {
   const stray = Object.keys(o).filter((k) => k !== "op" && k !== "nodeId" && o[k] !== void 0 && !takes.includes(k));
@@ -148568,7 +148609,7 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
           const sid = hit.section.id;
           const old = nodeLayerCss({ ...was, id: sid });
           const sheet = hit.section.general?.sectionStyles ?? "";
-          const isGone2 = Object.entries(styling.replace).some(([k, map2]) => Object.keys(said2(was[k]) ?? {}).some((p2) => !(p2 in map2)));
+          const isGone2 = Object.entries(styling.replace).some(([k, map2]) => Object.keys(said3(was[k]) ?? {}).some((p2) => !(p2 in map2)));
           if (old && isGone2 && !sheet.includes(old)) changed3.push(NOTE_OLD_RULES);
           let css = `${old ? sheet.split(old).join("") : sheet}${nodeLayerCss({ ...meta3, id: sid })}`;
           if (o.entranceAnimation || isOff2) css = stripAnimationCss(css, sid) + entranceCss(sid, meta3.class);
@@ -148679,11 +148720,11 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
         const { meta: meta3, type } = hit.node;
         const isElement = type === "element";
         const sheetNow = () => hit.section.general?.sectionStyles ?? "";
-        const named4 = layers;
-        const placed = isElement ? placeStyles(meta3, named4, beforeNode) : { maps: named4, moved: [], notes: [], split: {}, placed: /* @__PURE__ */ new Set() };
+        const named5 = layers;
+        const placed = isElement ? placeStyles(meta3, named5, withBoxMargins(sheetNow(), beforeNode)) : { maps: named5, moved: [], notes: [], split: {}, placed: /* @__PURE__ */ new Set() };
         layers = placed.maps;
         const onBox2 = isElement && frameOnBox(sheetNow(), hit.node, beforeNode);
-        const frame = placeBorder(meta3 ?? type, beforeNode.class, named4, { ...beforeNode.styles, ...named4.styles }, onBox2);
+        const frame = placeBorder(meta3 ?? type, beforeNode.class, named5, { ...beforeNode.styles, ...named5.styles }, onBox2);
         const isHidden3 = !frame.on && frame.isHidden;
         if (frame.on) {
           Object.assign(clsPatch, showBorder(hit.node));
@@ -148691,7 +148732,7 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
         }
         for (const [layer, patch] of Object.entries(layers)) {
           mergeInto(hit.node, layer, patch);
-          changed2.push(...Object.keys(patch).map((k) => placed.moved.find((m) => m.to === `${layer}.${k}` && !(k in (named4[layer] ?? {})))?.from.concat(` \u2192 ${layer}.${k}`) ?? `${layer}.${k}`));
+          changed2.push(...Object.keys(patch).map((k) => placed.moved.find((m) => m.to === `${layer}.${k}` && !(k in (named5[layer] ?? {})))?.from.concat(` \u2192 ${layer}.${k}`) ?? `${layer}.${k}`));
         }
         const left = [...new Map(placed.moved.filter((m) => !m.isKept).flatMap(({ from, to }) => {
           const [layer, key] = from.split(".");
@@ -148714,7 +148755,7 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
         }
         write2(distanceCss(sheetNow(), hit.node, left));
         if (frame.on) changed2.push("class.borders");
-        if (isElement) changed2.push(...["styles", "tabletStyles", "mobileStyles"].flatMap((layer) => silentKeys(hit.node, layer, Object.keys(layers[layer] ?? {}))), ...[...placed.notes, ...silentStyles(hit.node, named4)].map((note) => `note: ${note}`));
+        if (isElement) changed2.push(...["styles", "tabletStyles", "mobileStyles"].flatMap((layer) => silentKeys(hit.node, layer, Object.keys(layers[layer] ?? {}))), ...[...placed.notes, ...silentStyles(hit.node, named5)].map((note) => `note: ${note}`));
         changed2.push(...frame.notes.map((note) => `note: ${note}`));
       } else for (const [layer, patch] of Object.entries(layers)) {
         mergeInto(hit.node, layer, patch);
@@ -148985,7 +149026,7 @@ function verifyEdits(stored2, report) {
           if (!sameValue(hit?.node?.[key]?.[k2], v)) wrong.push(`${key}.${k2}`);
         }
       }
-      for (const key of r.whole ?? []) for (const k2 of Object.keys(said2(hit?.node?.[key]) ?? {})) if (!(k2 in r.expect[key])) wrong.push(`${key}.${k2}`);
+      for (const key of r.whole ?? []) for (const k2 of Object.keys(said3(hit?.node?.[key]) ?? {})) if (!(k2 in r.expect[key])) wrong.push(`${key}.${k2}`);
       if (typeof r.expect?.title === "string" && hit?.node?.title !== r.expect.title) wrong.push("title");
       const expects = Object.values(r.expect ?? {}).some((v) => v && typeof v === "object" ? Object.keys(v).length > 0 : v !== void 0) || (r.changed ?? []).length > 0;
       out.push({ nodeId: r.nodeId, present: !!hit, applied: !!hit && expects && wrong.length === 0, ...wrong.length ? { notApplied: wrong } : {} });
@@ -149514,32 +149555,32 @@ function aboutBots({ account, workflowId, triggers, bots = null, wasOpen = false
     if (linked) return `No trigger names a bot, but the bot "${linked[1].name ?? "no name"}" (${linked[0]}) is linked to this flow already, so do not make a second one. It is ${isOnOrOff(linked[1])}, and it brings nobody in before a trigger names it: ${nameIt(triggers.filter((t) => t?.type === "conv_ai_trigger"), linked[0])}.${alone()}`;
     return `No trigger names a bot, so no bot brings people into this flow yet. Make ${own}, and keep it off until it may answer.${alone()}`;
   }
-  const said4 = ids3.map((id) => {
-    const bot = bots?.[id], named4 = `"${bot?.name ?? "no name"}" (${id})`, entries = triggers.filter((t) => botIdsIn([t]).includes(id));
+  const said5 = ids3.map((id) => {
+    const bot = bots?.[id], named5 = `"${bot?.name ?? "no name"}" (${id})`, entries = triggers.filter((t) => botIdsIn([t]).includes(id));
     const another = `make ${own}, then name it in the trigger: ${nameIt(entries, "<the id of the new bot>")}`;
     if (!bot) {
       const look = `The trigger names the bot ${id}, and nobody could read if people write to it now. Look first: ${call("get_ai_configuration_bundle", { locationId: account, agentId: id })}.`;
       return toStop ? `${look} If they do, ask the user: when this flow is closed, they get no reply any more.${close ? ` After a yes: ${close}.` : ""}` : `${look} A bot that is live stays as it is, and this flow gets a bot of its own.`;
     }
     if (bot.missing) return `The trigger names the bot ${id}, and this account has no such bot, so nobody enters through it. To repair it, ${another}.`;
-    if (bot.mode === "off") return `Its bot ${named4} is off. Keep it off until it may answer.`;
+    if (bot.mode === "off") return `Its bot ${named5} is off. Keep it off until it may answer.`;
     const off = call("update_convai_agent", { locationId: account, agentId: id, spec: { mode: "off" }, confirm: true });
-    if (bot.flow === workflowId && !wasOpen) return `Its bot ${named4} is on (mode ${bot.mode}). If it must not answer yet, this stops it: ${off}.`;
-    const live2 = `The bot ${named4} is LIVE (mode ${bot.mode})`;
+    if (bot.flow === workflowId && !wasOpen) return `Its bot ${named5} is on (mode ${bot.mode}). If it must not answer yet, this stops it: ${off}.`;
+    const live2 = `The bot ${named5} is LIVE (mode ${bot.mode})`;
     if (bot.flow === workflowId && toStop) return `${live2} with this flow: people write to it now. Ask the user first, because people who write to it get no reply any more after any of these calls. After a yes: ${close ? `close this flow with ${close}. Or ` : ""}switch the whole bot off, on every channel, with ${off}. Or take it off one channel: set_agent_deployment with enabled:false.`;
     return bot.flow === workflowId ? `${live2} with this flow: people write to it. Leave it as it is, and ask the user before anything else.` : `${live2}, and it works ${bot.flow ? `with the flow ${bot.flow}` : "without this flow"}: people write to it. Leave it as it is. This flow needs a bot of its own before people may enter it: ${another}.`;
   }).join(" ");
-  return `${said4}${ids3.some((id) => mayBeOpen(bots?.[id], workflowId, wasOpen)) ? "" : alone()}`;
+  return `${said5}${ids3.some((id) => mayBeOpen(bots?.[id], workflowId, wasOpen)) ? "" : alone()}`;
 }
 var copyElsewhere = (triggers) => `${BOT_FLOW_RULE} ${!triggers ? "It is not known if the copy names a bot." : botIdsIn(triggers).length ? "The copy names a bot of the source account." : "The copy names no bot."} Make one in the target account before people can enter.`;
 function seenTriggers(triggers) {
   if (!Array.isArray(triggers)) return { on: null, say: "It is not known if a trigger of it is on" };
   const notOff = triggers.filter((t) => !isOff(t));
-  const named4 = (t) => `"${t?.name ?? t?.type}" (${t?.id ?? t?._id ?? "no id"})`;
+  const named5 = (t) => `"${t?.name ?? t?.type}" (${t?.id ?? t?._id ?? "no id"})`;
   if (!notOff.length) return { on: 0, say: triggers.length === 0 ? "It has no trigger, so nobody enters it" : `Its trigger${triggers.length > 1 ? "s are" : " is"} off, so nobody enters it` };
   const on = notOff.filter(isOn);
-  if (!on.length) return { on: null, say: `It is not known if a trigger of it is on: ${notOff.map(named4).join(", ")} does not say it` };
-  return { on: on.length, say: `Its trigger${on.length > 1 ? "s" : ""} ${on.map(named4).join(", ")} ${on.length > 1 ? "are" : "is"} on, so ${on.some(ofBot) ? "people who write to its bot can enter it" : `${on.length > 1 ? "they" : "it"} can start this flow`}` };
+  if (!on.length) return { on: null, say: `It is not known if a trigger of it is on: ${notOff.map(named5).join(", ")} does not say it` };
+  return { on: on.length, say: `Its trigger${on.length > 1 ? "s" : ""} ${on.map(named5).join(", ")} ${on.length > 1 ? "are" : "is"} on, so ${on.some(ofBot) ? "people who write to its bot can enter it" : `${on.length > 1 ? "they" : "it"} can start this flow`}` };
 }
 function botFlowSave({ flow, triggers }) {
   if (!isBotFlow(flow, triggers) || flow.status === "published") return null;
@@ -150834,15 +150875,15 @@ function watchWrites({ rule: rule2, args, deps, isRead }) {
     };
     const others = landed + mine.length - open2.length;
     const isLost = (e2) => e2.result?.answer === "not-saved";
-    const named4 = (list8) => {
+    const named5 = (list8) => {
       const all = [...new Set(list8.map((e2) => e2.plan?.what ?? `the write (${e2.method} ${pathOf(e2.path)})`))];
       return `${all.slice(0, MOST_NAMED).join(", ")}${all.length > MOST_NAMED ? ` and ${all.length - MOST_NAMED} more` : ""}`;
     };
     const lost = judgedAs.answer === "not-saved" ? [] : open2.filter(isLost);
     const failure2 = readBackFailure(judgedAs, {
-      what: named4(open2.filter((e2) => !lost.includes(e2))),
+      what: named5(open2.filter((e2) => !lost.includes(e2))),
       next,
-      seen: [worst.plan?.seen?.(), lost.length ? `Not saved: ${named4(lost)}.` : ""].filter(Boolean).join(" "),
+      seen: [worst.plan?.seen?.(), lost.length ? `Not saved: ${named5(lost)}.` : ""].filter(Boolean).join(" "),
       adds: worst.plan?.adds,
       ...others > 0 ? { again: `${others} other write(s) of this call are saved. ${worst.plan?.adds || !next ? "" : `Read: ${readCall(next)}. `}Send only what is missing.` } : {}
     });
@@ -151345,8 +151386,6 @@ var WRITE_RULES = {
       json: (row) => ({ ...withId(row), data: { status: "processing", target: { assetId: row._id ?? row.id } } })
     }))
   },
-  get_funnel: { leaveAlone: "its POST lists webinar sessions: a read" },
-  find_ghl_site: { leaveAlone: "its POST counts redirect clicks: a read" },
   edit_redirects: {
     next: (a) => ({ tool: "find_ghl_site", args: { ...loc(a), includeRedirects: true } }),
     reads: ["POST /funnels/lookup/exists"],
@@ -151543,6 +151582,10 @@ var provenBy = (json3) => {
   const layers = layersOf(json3), i = layers.findIndex(hasId);
   return i < 0 ? ownersIn(json3) : layers.slice(0, i + 1).flatMap(accountsOf);
 };
+var accountsOfRecord = (json3) => {
+  const layers = layersOf(json3), i = layers.findIndex(hasId);
+  return i < 0 ? [] : [...new Set(layers.slice(0, i + 1).flatMap(accountsOf))];
+};
 var MANY_ACCOUNTS = /^\/(?:snapshots(?:-appengine)?|notifications\/users)(?:\/|\?|$)/i;
 var PAGE_CONTENT = /^\/funnels\/builder\/(?:page\/data|get-versions)$/i;
 var LIST_OF_ACCOUNTS = /^\/locations\/search(?:\/|$)/i;
@@ -151660,15 +151703,15 @@ var thrown = (failure2) => Object.assign(new Error(failure2.detail), { code: fai
 function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyChecks, rowOf: rowOf2 = () => null, asksBy = () => [], clock = Date.now, waits = WAITS }) {
   const { state: state2 } = deps, allowed = state2?.allowedLocations;
   if (!allowed || !accountArguments(tool).length) return null;
-  const named4 = accountArguments(tool).flatMap((at4) => valuesAt(args, at4)).filter((v) => typeof v === "string" && allowed.has(v));
+  const named5 = accountArguments(tool).flatMap((at4) => valuesAt(args, at4)).filter((v) => typeof v === "string" && allowed.has(v));
   const requests = [], answers = [];
   let violation = null, landed = 0, brought = null;
-  const own = new Set(named4);
+  const own = new Set(named5);
   const mine = () => own.size ? own : allowed;
   const theirs = () => listOf3(state2).isOther ?? none;
   const mayBeOther = (id) => canBeAccount(id) && !allowed.has(id);
   const checks = (method, path) => isCheck(method, partsOf3(path).join("/"));
-  const start = () => startList({ state: state2, makeGw: deps.makeGw, loc: named4[0], clock, waits });
+  const start = () => startList({ state: state2, makeGw: deps.makeGw, loc: named5[0], clock, waits });
   const stop = (failure2) => {
     violation ??= failure2;
     throw thrown(failure2);
@@ -151739,14 +151782,14 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (MANY_ACCOUNTS.test(String(path))) return null;
     const { wire, parts, at: at4 } = objectsOf(method, path), i = at4.find((x) => !NO_OBJECT.test(parts[x - 1]) && isTheirs(parts[x]));
     if (i !== void 0 && !(method === "GET" && i === parts.length - 1)) return isOf(parts[i], `the path of this ${method} request`, wire.slice(0, i + 1).join("/"));
-    const named5 = [...objectsNamed(fieldsOf(path), true)].find(({ id }) => isTheirs(id));
-    return named5 ? isOf(named5.id, `"${nameOf3(named5.at) || "a value"}" in the query of this ${method} request`) : null;
+    const named6 = [...objectsNamed(fieldsOf(path), true)].find(({ id }) => isTheirs(id));
+    return named6 ? isOf(named6.id, `"${nameOf3(named6.at) || "a value"}" in the query of this ${method} request`) : null;
   };
   const movedHere = ({ method, path }, json3) => {
     const { parts, at: at4 } = objectsOf(method, path), id = parts[at4.at(-1)];
     if (method !== "GET" || MANY_ACCOUNTS.test(String(path)) || at4.at(-1) !== parts.length - 1 || NO_OBJECT.test(parts.at(-2)) || !isTheirs(id)) return;
-    const itself = speakersIn(json3).filter((o) => [o.id, o._id].some((x) => String(x) === id)), said4 = itself.length ? itself.map(accountsOf) : [provenBy(json3)];
-    if (said4.every((accounts) => accounts.length && accounts.every((x) => mine().has(x)))) seenBy(state2).delete(id);
+    const itself = speakersIn(json3).filter((o) => [o.id, o._id].some((x) => String(x) === id)), said5 = itself.length ? itself.map(accountsOf) : [provenBy(json3)];
+    if (said5.every((accounts) => accounts.length && accounts.every((x) => mine().has(x)))) seenBy(state2).delete(id);
     else stop(refusal2("this object belongs to another account, as an earlier answer said, and its own GET does not say whose it is now", `Nothing is shown, and this request changed nothing.${ofServer(id)} If the object has moved to this account, ask for a list of this account whose rows name the account: when the object is in it, the same call goes through.`));
   };
   const lookAt = (json3, path, verb, wrote2 = false) => {
@@ -151768,22 +151811,22 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const known = (id) => seen.has(id) || allowed.has(id) || at4.some((i2) => parts[i2] === id);
     const inPath = at4.find((i2) => isTheirs(parts[i2]));
     if (inPath !== void 0) return isOf(parts[inPath], `the path of this ${method} request`, wire.slice(0, inPath + 1).join("/"));
-    const open2 = new Set(at4.filter((i2) => !seen.has(parts[i2]) && !(i2 > at4[0] && /^\d{1,3}$/.test(parts[i2])))), said4 = /* @__PURE__ */ new Map(), last = at4.at(-1);
-    const named5 = (deep) => [...objectsNamed(fields2, true), ...objectsNamed(content, deep)];
+    const open2 = new Set(at4.filter((i2) => !seen.has(parts[i2]) && !(i2 > at4[0] && /^\d{1,3}$/.test(parts[i2])))), said5 = /* @__PURE__ */ new Map(), last = at4.at(-1);
+    const named6 = (deep) => [...objectsNamed(fields2, true), ...objectsNamed(content, deep)];
     const stored2 = ({ at: place, id }) => object3 && readsOf(object3).some((o) => place.length ? [place, ...place.length > 2 ? [place.slice(1)] : []].some((p2) => wordsIn(standsAt(o, p2)).includes(id)) : Object.hasOwn(o, id));
     const isPart = ({ at: place, id }) => {
       const part = partsBy(state2).get(id);
       return part?.kind && mine().has(part.account) && plain4(place.at(-1)).includes(part.kind);
     };
-    const unknown2 = () => named5(false).filter((x) => !known(x.id) && !isPart(x) && !stored2(x)), alien = () => named5(true).find((x) => isTheirs(x.id) && !stored2(x));
+    const unknown2 = () => named6(false).filter((x) => !known(x.id) && !isPart(x) && !stored2(x)), alien = () => named6(true).find((x) => isTheirs(x.id) && !stored2(x));
     const exact = wire.join("/"), gets = [.../* @__PURE__ */ new Set([exact, ...at4.map((i2) => wire.slice(0, i2 + 1).join("/")).reverse()])].filter((p2) => (object3 || at4.length) && rowOf2("GET", p2));
     let shown = false;
     for (const get3 of gets) {
       const i2 = at4.findLast((x) => x < get3.split("/").length);
-      if (said4.get(i2)?.how === "foreign" || !(open2.has(i2) || i2 === last && !shown && object3 && (holdsPlace(body3, theirs()) || unknown2().length || alien()))) continue;
-      const asked = query ? `${get3}?${query}` : get3, note = (how) => said4.set(i2, { get: get3, how });
+      if (said5.get(i2)?.how === "foreign" || !(open2.has(i2) || i2 === last && !shown && object3 && (holdsPlace(body3, theirs()) || unknown2().length || alien()))) continue;
+      const asked = query ? `${get3}?${query}` : get3, note = (how) => said5.set(i2, { get: get3, how });
       let answer;
-      if (!said4.has(i2)) note("failed");
+      if (!said5.has(i2)) note("failed");
       try {
         answer = await target.call("GET", asked, void 0, options);
       } catch {
@@ -151808,7 +151851,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (theirsNamed) return isOf(theirsNamed.id, `"${nameOf3(theirsNamed.at) || "a value"}" in this ${method} request`);
     const names4 = unknown2();
     if (!open2.size && !names4.length || args.ownerUnknown === "checked") return null;
-    const i = Math.max(...open2), read = said4.get(i), word = /^[A-Za-z][A-Za-z_-]{0,39}$/.test(parts[i - 1] ?? "") && !isObjectId(parts[i - 1]) ? parts[i - 1] : "";
+    const i = Math.max(...open2), read = said5.get(i), word = /^[A-Za-z][A-Za-z_-]{0,39}$/.test(parts[i - 1] ?? "") && !isObjectId(parts[i - 1]) ? parts[i - 1] : "";
     const lists = i > at4[0] && at4.every((x) => x === i || !open2.has(x)) && rowOf2("GET", wire.slice(0, i).join("/")) ? `Ask GET ${wire.slice(0, i).join("/")} first: it stands below an object that is known as ours now, so the server remembers its rows, and the same call goes through. ` : "";
     const list8 = [...new Set(names4.map((x) => nameOf3(x.at) ? `"${nameOf3(x.at)}"` : "a value"))].slice(0, 5).join(", ");
     return fail(
@@ -152076,6 +152119,73 @@ function requireAiCredentials(creds) {
   if (jwtExpired) throw new AuthError(CODES.TOKEN_EXPIRED, "Bearer JWT exp is in the past", AI_RECAPTURE);
   if (tokenIdExpired) throw new AuthError(CODES.TOKEN_ID_EXPIRED, "token-id exp is in the past", AI_RECAPTURE);
   return tokenIdClaims;
+}
+
+// core/account-read.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var enc = encodeURIComponent;
+var RECORDS = {
+  get_funnel: ({ locationId, funnelId, pageId }) => [["funnel", "funnelId", `/funnels/funnel/fetch/${enc(funnelId)}?locationId=${enc(locationId)}`], ...pageId ? [["page", "pageId", `/funnels/page/${enc(pageId)}?locationId=${enc(locationId)}`]] : []],
+  find_ghl_site: () => []
+};
+var FIND = "find_ghl_site with list:true shows what an account holds.";
+var isOther = (what) => fail(CODES.LOCATION_FORBIDDEN, `${what} stands in another account than the one that locationId names. Nothing of it is shown.`, `Send the locationId of the account that it stands in, or the right id. ${FIND}`);
+var notKnown = (what, key, r, owners) => {
+  const known = r?.ok === false ? fromHttp(r.status, r.json) : null;
+  return fail(
+    known?.code ?? CODES.VERIFY_UNCLEAR,
+    `The account of this ${what} is not known: ${r ? r.ok ? `its record names ${owners ? "more than one" : "none"}` : `its record answers HTTP ${r.status}` : "its record gave no answer"}. So nothing of it is shown.`,
+    [401, 403, 429].includes(r?.status) || r?.status >= 500 || !r ? known?.remediation ?? "Send the same call again in a minute." : `Check ${key} and locationId. ${FIND}`
+  );
+};
+async function named2(gw, id) {
+  let r;
+  try {
+    r = await gw.call("GET", `/locations/${enc(id)}`);
+  } catch {
+    r = null;
+  }
+  const name = r?.ok ? r.json?.location?.name ?? r.json?.name ?? null : null;
+  return { id, name, ...name ? {} : { nameNotRead: r ? `HTTP ${r.status}` : "no answer" } };
+}
+function saysAccount(tool, guard2) {
+  const recordsOf = RECORDS[tool.name];
+  if (!recordsOf) return tool;
+  const handler = (args, deps) => !deps?.state || deps.state.allowedLocations !== null ? tool.handler(args, deps) : guard2(async () => {
+    const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
+    for (const [what, key, path] of recordsOf(args)) {
+      let r;
+      try {
+        r = await gw.call("GET", path);
+      } catch (error51) {
+        if (error51?.code) throw error51;
+      }
+      const owners = r?.ok ? accountsOfRecord(r.json) : [];
+      if (owners.length !== 1) return notKnown(what, key, r, owners.length);
+      if (owners[0] !== args.locationId) return isOther(`The ${what} of this call (${key})`);
+    }
+    const seen = /* @__PURE__ */ new Set();
+    const makeGw2 = (how) => {
+      const one = deps.makeGw(how);
+      return new Proxy(one, { get: (target, key) => {
+        const own = Reflect.get(target, key, target);
+        return key !== "call" ? typeof own === "function" ? own.bind(target) : own : async (...sent) => {
+          const r = await target.call(...sent);
+          if (r?.ok) for (const id of provenBy(r.json)) seen.add(id);
+          return r;
+        };
+      } });
+    };
+    const result = await tool.handler(args, recordsOf(args).length ? deps : { ...deps, makeGw: makeGw2 });
+    if ([...seen].some((id) => id !== args.locationId)) return isOther("A part of this answer");
+    return result?.ok === true ? { ...result, data: { account: await named2(gw, args.locationId), ...result.data } } : result;
+  }, args);
+  return { ...tool, handler: Object.assign(handler, { inner: tool.handler }) };
 }
 
 // core/publish-confirmation.mjs
@@ -152794,8 +152904,8 @@ function judgeRendered({ html, url: url2, headline = null }) {
   const ld = ldBlocks.map((m) => m[1]).join(" ");
   if (ld) {
     const bodyText = html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-    const named4 = [...ld.matchAll(/"name"\s*:\s*"([^"]{4,120})"/g)].map((m) => m[1]).filter((n) => !/^HEADING \[/i.test(n));
-    const missing2 = [...new Set(named4)].filter((n) => !bodyText.includes(n));
+    const named5 = [...ld.matchAll(/"name"\s*:\s*"([^"]{4,120})"/g)].map((m) => m[1]).filter((n) => !/^HEADING \[/i.test(n));
+    const missing2 = [...new Set(named5)].filter((n) => !bodyText.includes(n));
     if (missing2.length) {
       findings.push({
         severity: "medium",
@@ -154572,16 +154682,17 @@ function readBlock(meta3, css) {
 }
 var BORDERS = ["noBorder", "borderFull", "borderTop", "borderBottom", "borderTopBottom"];
 var PLAIN = /^$|none$|^radius0$|^btn-[vh]p$|^custom$/;
+var NOT_TAKEN = ` is not taken over: a build follows only class.borders (${BORDERS.slice(0, 2).join(", ")}); name it in styles, or as an animation`;
 function copiedClass(given) {
   const all = Object.entries(given ?? {}).map(([key, x]) => [key, x && typeof x === "object" ? x.value : x]);
   const borders = all.find(([key]) => key === "borders")?.[1];
   const isKnown = BORDERS.includes(borders);
   const left = all.filter(([key, x]) => typeof x === "string" && !PLAIN.test(x) && !(key === "borders" && isKnown) && !/^(animation|hover(?!Animation))/.test(key));
-  return { ...isKnown ? { borders } : {}, notes: left.length ? [`${left.map(([key, x]) => `class.${key} (${x})`).join(", ")} is not taken over: a build follows only class.borders (${BORDERS.slice(0, 2).join(", ")}); name it in styles, or as an animation`] : [] };
+  return { ...isKnown ? { borders } : {}, notes: left.length ? [`${left.map(([key, x]) => `class.${key} (${x})`).join(", ")}${NOT_TAKEN}`] : [] };
 }
-function withoutBlock(e2, named4) {
+function withoutBlock(e2, named5) {
   const notes = [];
-  const out = { ...named4 };
+  const out = { ...named5 };
   for (const [key, styles] of Object.entries(e2.css ? e2.meta === "button" ? OF_BUTTON : OF_TEXT2 : {})) for (const layer of ["styles", ...e2.meta === "button" && key === "align" ? ["wrapper"] : []]) for (const name of styles) {
     if (e2.css[key] === void 0 || e2.css[key] === null || e2.css[key] === "" || out[layer]?.[name] === void 0) continue;
     if (!isSame(e2.css[key], out[layer][name])) notes.push(`${layer}.${name} shows nothing: css.${key} of this element says something else, and that one shows`);
@@ -154595,9 +154706,14 @@ function leafLook(spec, isPorted) {
   const e2 = { ...spec, css: block.css };
   const { borders, notes: ofClass } = copiedClass(spec.class);
   const given = Object.fromEntries(LAYERS2.filter((layer) => e2[layer]).map((layer) => [layer, layer === "styles" ? e2.styles : storedMap(e2[layer])]));
-  const { named: named4, notes: against } = isPorted ? { named: given, notes: [] } : withoutBlock(e2, given);
+  const { named: named5, notes: against } = isPorted ? { named: given, notes: [] } : withoutBlock(e2, given);
   const base = e2.css ? nodeStylesFromCss(e2.meta, e2.css) : {};
-  const { maps, moved, notes } = isPorted ? { maps: named4, moved: [], notes: [] } : placeStyles(e2.meta, named4, { styles: base, extra: { text: { value: e2.html ?? cssValue(e2.extra?.text) } } });
+  const none2 = base.borderColor && [["border", /^(0\D*|none|hidden)(\s|$)/], ["borderStyle", /^(none|hidden)$/], ["borderWidth", /^0\D*$/]].find(([key, is]) => is.test(cssValue(named5.styles?.[key]) ?? ""))?.[0];
+  if (none2) {
+    for (const key of FRAME) delete base[key];
+    against.push(`css.borderColor shows nothing: styles.${none2} of this element takes the border away`);
+  }
+  const { maps, moved, notes } = isPorted ? { maps: named5, moved: [], notes: [] } : placeStyles(e2.meta, named5, { styles: base, extra: { text: { value: e2.html ?? cssValue(e2.extra?.text) } } });
   return {
     maps: { ...maps, styles: { ...base, ...maps.styles } },
     css: e2.css,
@@ -154610,21 +154726,29 @@ function leafLook(spec, isPorted) {
         const side = to.split(".")[1];
         if (from.startsWith("styles.") && /^margin/.test(side) && side in leaf.styles) leaf.styles[side] = { value: 0, unit: "px" };
       }
-      const frame = borders ? { notes: [] } : placeBorder(e2.meta, leaf.class, { ...named4, styles: { ...Object.fromEntries(FRAME.filter((key) => base[key]).map((key) => [key, base[key]])), ...named4.styles } }, leaf.styles);
+      const frame = borders ? { notes: [] } : placeBorder(e2.meta, leaf.class, { ...named5, styles: { ...Object.fromEntries(FRAME.filter((key) => base[key]).map((key) => [key, base[key]])), ...named5.styles } }, leaf.styles);
       if (frame.on) leaf.class = { ...leaf.class, ...showBorder(leaf) };
       const beside = own && LAYERS2.map((layer) => namedCss(leaf, layer, shortFirst(Object.keys(maps[layer] ?? {})))).join("");
       const icons = iconCss(leaf, e2.extra, e2.styles);
-      const list8 = [...block.notes, ...ofClass, ...against, ...notes, ...silentStyles(leaf, named4), ...["styles", "tabletStyles", "mobileStyles"].flatMap((layer) => silentKeys(leaf, layer, Object.keys(maps[layer] ?? {}))), ...icons.notes, ...frame.notes];
+      const list8 = [...block.notes, ...ofClass, ...against, ...notes, ...silentStyles(leaf, named5), ...["styles", "tabletStyles", "mobileStyles"].flatMap((layer) => silentKeys(leaf, layer, Object.keys(maps[layer] ?? {}))), ...icons.notes, ...frame.notes];
       return { css: own + beside + mergeCss("", icons.css), notes: sentences(list8), isFramed: Boolean(frame.on) };
     }
   };
 }
 var MOST4 = 10;
+function lostClasses(notes) {
+  if (notes.length < 2) return notes;
+  const count3 = /* @__PURE__ */ new Map();
+  for (const note of notes) for (const name of note.slice(note.indexOf(": ") + 2, -NOT_TAKEN.length).split(/, (?=class\.)/)) count3.set(name, (count3.get(name) ?? 0) + 1);
+  const all = [...count3].sort((a, b) => b[1] - a[1]);
+  return [`${notes.length} elements: ${all.slice(0, 5).map(([name, n]) => `${name} on ${n}`).join(", ")}${all.length > 5 ? ` and ${all.length - 5} more` : ""}${NOT_TAKEN}`];
+}
 function styleNotesOf(notes) {
-  const list8 = notes.filter((note) => note !== FRAMED);
-  const n = notes.length - list8.length;
+  const isLost = (note) => note !== FRAMED && note.endsWith(NOT_TAKEN);
+  const list8 = notes.filter((note) => note !== FRAMED && !isLost(note));
+  const n = notes.filter((note) => note === FRAMED).length;
   if (!notes.length) return {};
-  return { styleNotes: [...n ? [`${n} element${n > 1 ? "s get" : " gets"} a frame, because the call names a border. Is this a copy? If its source has class.borders noBorder, send class along, or leave the border keys out`] : [], ...list8.slice(0, MOST4), ...list8.length > MOST4 ? [`and ${list8.length - MOST4} more`] : []] };
+  return { styleNotes: [...n ? [`${n} element${n > 1 ? "s get" : " gets"} a frame, because the call names a border. Is this a copy? If its source has class.borders noBorder, send class along, or leave the border keys out`] : [], ...lostClasses(notes.filter(isLost)), ...list8.slice(0, MOST4), ...list8.length > MOST4 ? [`and ${list8.length - MOST4} more`] : []] };
 }
 
 // core/compose-keep.mjs
@@ -154766,18 +154890,18 @@ var SETTINGS_KEYS = Object.freeze({
 var CACHE_NOTE = "The public domain is behind Cloudflare (cache-control max-age 60 + stale-while-revalidate 30): the exact path can keep serving the previous state for a few minutes (measured 90 s to ~3 min after a path move or unpublish). Do not retry the write; re-read after that window. A case-varied URL skips the cache but ALSO skips split-test routing and custom security headers, so it is not the same request.";
 var EXACT_CASE_NOTE = "Custom security headers and split-test routing apply to the EXACT-CASE path only: a case-varied URL (e.g. /My-Page for /my-page) serves the same page WITHOUT the headers and without the split. A CSP or X-Frame-Options set here can be bypassed by changing the URL case.";
 var body2 = (r) => r?.json?.data ?? r?.json ?? null;
-var enc = encodeURIComponent;
+var enc2 = encodeURIComponent;
 async function readFunnel(gw, locationId, funnelId) {
-  const r = await gw.call("GET", `/funnels/funnel/fetch/${enc(funnelId)}?locationId=${enc(locationId)}`);
+  const r = await gw.call("GET", `/funnels/funnel/fetch/${enc2(funnelId)}?locationId=${enc2(locationId)}`);
   return { res: r, funnel: r.ok ? body2(r) : null };
 }
 async function readLookups(gw, locationId, funnelId) {
-  const r = await gw.call("GET", `/funnels/lookup/list?locationId=${enc(locationId)}&funnelId=${enc(funnelId)}`);
+  const r = await gw.call("GET", `/funnels/lookup/list?locationId=${enc2(locationId)}&funnelId=${enc2(funnelId)}`);
   const rows3 = Array.isArray(r.json?.data) ? r.json.data : Array.isArray(r.json) ? r.json : [];
   return { res: r, rows: rows3 };
 }
 async function readFunnelPages(gw, locationId, funnelId) {
-  const r = await gw.call("GET", `/funnels/page/list?funnelId=${enc(funnelId)}&locationId=${enc(locationId)}`);
+  const r = await gw.call("GET", `/funnels/page/list?funnelId=${enc2(funnelId)}&locationId=${enc2(locationId)}`);
   const pages = Array.isArray(r.json) ? r.json : Array.isArray(r.json?.data) ? r.json.data : [];
   return { res: r, pages };
 }
@@ -154915,7 +155039,7 @@ function planUpdateStep({ funnel, stepId, name, url: url2, domainName }) {
     if (!domainName) return { refuse: "moving a step path needs the funnel's domain name, and it could not be resolved from the domain list" };
     Object.assign(b, { url: normPath2(url2), domainName });
   }
-  return { method: "PUT", path: `/funnels/funnel/step/${enc(funnel._id ?? funnel.id)}`, body: b };
+  return { method: "PUT", path: `/funnels/funnel/step/${enc2(funnel._id ?? funnel.id)}`, body: b };
 }
 var isStoreStep = (s) => s?.type === "store" || /^store-/.test(s?.key ?? "");
 function planReorder({ funnel, order }) {
@@ -154931,7 +155055,7 @@ function planReorder({ funnel, order }) {
   const byId = Object.fromEntries(steps.map((s) => [s.id, s]));
   return {
     method: "PATCH",
-    path: `/funnels/funnel/update/${enc(funnel._id ?? funnel.id)}`,
+    path: `/funnels/funnel/update/${enc2(funnel._id ?? funnel.id)}`,
     body: { steps: order.map((id, i) => {
       const { control_traffic, ...rest } = byId[id];
       return { ...rest, controlTraffic: control_traffic ?? rest.controlTraffic ?? 100, pages: rest.pages ?? [], split: rest.split === true, sequence: i + 1 };
@@ -155052,7 +155176,7 @@ function planDeleteEvent({ rows: rows3, eventId, expectPixelId }) {
   return { method: "DELETE", path: `/funnels/event/${encodeURIComponent(eventId)}`, target: { eventId, pixelId: t.row.pixelId, level: t.row.level, events: t.row.events } };
 }
 async function readEvents(gw, locationId, funnelId) {
-  const r = await gw.call("GET", `/funnels/event?funnelId=${enc(funnelId)}&locationId=${enc(locationId)}&page=1&limit=20`);
+  const r = await gw.call("GET", `/funnels/event?funnelId=${enc2(funnelId)}&locationId=${enc2(locationId)}&page=1&limit=20`);
   return { res: r, rows: Array.isArray(r.json?.events) ? r.json.events : [] };
 }
 var SERVING = (r) => (r.type === "step" || r.type === "page") && r.publishStatus !== "unpublished";
@@ -155107,7 +155231,7 @@ function planSplit({ funnel, stepId, action, controlTraffic, winnerPageId, varia
   const step = (funnel.steps ?? []).find((s) => s.id === stepId);
   if (!step) return { refuse: `step ${stepId} is not on this funnel` };
   const pages = step.pages ?? [];
-  const put = (body3) => ({ method: "PUT", path: `/funnels/funnel/step/${enc(fid)}`, body: { stepId, ...body3 } });
+  const put = (body3) => ({ method: "PUT", path: `/funnels/funnel/step/${enc2(fid)}`, body: { stepId, ...body3 } });
   switch (action) {
     case "add-variation": {
       if (pages.length !== 1) return { refuse: `step has ${pages.length} pages; a variation can only be added to a step with exactly one (the control)` };
@@ -155277,14 +155401,14 @@ function planEditStepProduct({ funnel, stepId, stepProductId, expectName, row, n
   const body3 = { name: name ?? row.name, displayText: displayText ?? row.displayText ?? "", product: spId(row.product), price: spId(row.price), bumpProduct: nextBump, quantity: q5.quantity, authorizeAmount: auth.amount };
   const was = { name: row.name, displayText: row.displayText ?? "", bumpProduct: row.bumpProduct === true, quantity: row.quantity ?? null, authorizeAmount: row.authorizeAmount ?? 0 };
   if (JSON.stringify(was) === JSON.stringify({ name: body3.name, displayText: body3.displayText, bumpProduct: body3.bumpProduct, quantity: body3.quantity, authorizeAmount: body3.authorizeAmount })) return { refuse: "nothing to change: the step product already has these values" };
-  return { method: "PUT", path: `/funnels/order-form/products/${enc(stepProductId)}`, body: body3, target: { step: stepView(step, 0), stepProduct: { id: row._id, name: row.name }, from: was } };
+  return { method: "PUT", path: `/funnels/order-form/products/${enc2(stepProductId)}`, body: body3, target: { step: stepView(step, 0), stepProduct: { id: row._id, name: row.name }, from: was } };
 }
 function planDeleteStepProduct({ funnel, stepId, stepProductId, expectName, row }) {
   const step = (funnel.steps ?? []).find((s) => s.id === stepId);
   if (!step) return { refuse: `step ${stepId} is not on this funnel` };
   if (!row || row._id !== stepProductId || row.deleted === true) return { refuse: `step product ${stepProductId} is not on step ${JSON.stringify(step.name)}` };
   if (typeof expectName !== "string" || row.name !== expectName) return { refuse: `target check failed: step product ${stepProductId} is named ${JSON.stringify(row.name ?? null)}, not ${JSON.stringify(expectName)}. Nothing was deleted.` };
-  return { method: "DELETE", path: `/funnels/order-form/products/${enc(stepProductId)}`, target: { step: stepView(step, 0), stepProduct: { id: row._id, name: row.name } } };
+  return { method: "DELETE", path: `/funnels/order-form/products/${enc2(stepProductId)}`, target: { step: stepView(step, 0), stepProduct: { id: row._id, name: row.name } } };
 }
 var IMPORT_PAGE_NOTE = "Products attached to the source page are NOT imported (GHL's own warning). The page is a copy with a new id; it gets its own public path.";
 function planImportPage({ funnel, stepId, source, sourceStepId, sourcePageIndex = 0, locationId, userId }) {
@@ -155985,10 +156109,10 @@ init_define_TOOL_CATALOG();
 var PATH_IDS_FORMS = ["csv", "repeated", "bracket"];
 function pathIdsQuery(pathIds, form2 = "csv") {
   if (!PATH_IDS_FORMS.includes(form2)) throw new Error(`pathIdsQuery: unknown form '${form2}' (use ${PATH_IDS_FORMS.join(", ")})`);
-  const enc8 = (v) => encodeURIComponent(v);
-  if (form2 === "csv") return `pathIds=${pathIds.map(enc8).join(",")}`;
-  if (form2 === "repeated") return pathIds.map((p2) => `pathIds=${enc8(p2)}`).join("&");
-  return pathIds.map((p2) => `pathIds[]=${enc8(p2)}`).join("&");
+  const enc9 = (v) => encodeURIComponent(v);
+  if (form2 === "csv") return `pathIds=${pathIds.map(enc9).join(",")}`;
+  if (form2 === "repeated") return pathIds.map((p2) => `pathIds=${enc9(p2)}`).join("&");
+  return pathIds.map((p2) => `pathIds[]=${enc9(p2)}`).join("&");
 }
 var count2 = (v) => {
   const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
@@ -159285,7 +159409,7 @@ var fill = (path, params, write2 = encodeURIComponent) => path.replace(/\{([^}]+
   if (!params?.[name]) throw new Error(`update-whole: ${name} is missing`);
   return write2(params[name]);
 });
-var named2 = (v) => Array.isArray(v) ? v.map(named2) : isMap5(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== void 0).map(([k, x]) => [k, named2(x)])) : v;
+var named3 = (v) => Array.isArray(v) ? v.map(named3) : isMap5(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== void 0).map(([k, x]) => [k, named3(x)])) : v;
 var plain6 = (v, inOrder) => {
   if (typeof v === "number") return String(v);
   if (Array.isArray(v)) {
@@ -159302,7 +159426,7 @@ var noObject = (stored2, given, path) => !isMap5(given) ? null : isMap5(stored2)
 function planWhole({ route: route2, before, change: asked, params, table = ROUTE_SAVES }) {
   const row = specOf(table, route2), spec = { ...row, ...row.byType?.(before) };
   const { save, keys, names: names4 = {}, keeps = [], fixed = [], follows = [], along = {} } = spec;
-  const change2 = named2(asked), fields2 = Object.keys(change2);
+  const change2 = named3(asked), fields2 = Object.keys(change2);
   const wanted = pick2(fields2, (k) => layOver(before[k], change2[k]));
   const changed2 = fields2.filter((k) => !same3(before[k], wanted[k]));
   const whole = save !== "merges";
@@ -161230,7 +161354,7 @@ function makeRoom(page, borrowed, edits) {
 }
 
 // core/global-section.mjs
-var enc2 = encodeURIComponent;
+var enc3 = encodeURIComponent;
 var LOOK = "Nothing was written. get_funnel view page with fromPageId lists the sections of that page; a global one has isGlobal.";
 var refuse2 = (message, remediation = LOOK) => {
   throw Object.assign(new Error(message), { remediation });
@@ -161300,7 +161424,7 @@ async function globalSectionsFor(specs, { gw, args }) {
   for (const { globalSection: { fromPageId } } of wanted) {
     if (read.has(fromPageId)) continue;
     if (!pages.has(fromPageId)) refuse2(`page ${fromPageId} is not a page of this funnel, and a global section belongs to one funnel`);
-    const r = await gw.call("GET", `/funnels/builder/page/data?pageId=${enc2(fromPageId)}`);
+    const r = await gw.call("GET", `/funnels/builder/page/data?pageId=${enc3(fromPageId)}`);
     if (!r.ok) refuse2(`page ${fromPageId} could not be read (HTTP ${r.status})`, AGAIN);
     read.set(fromPageId, r.json ?? {});
   }
@@ -163360,12 +163484,12 @@ function checkContactFieldShape(attrs, { ref = "?", warn } = {}) {
   }
   if (actionType === "update_field_data") {
     if (!blank.length) return;
-    const named4 = blank.map((f) => label(f, fields2.indexOf(f))).join(", ");
+    const named5 = blank.map((f) => label(f, fields2.indexOf(f))).join(", ");
     const viaDefault = declared == null ? ` (actionType is absent, which GHL defaults to '${DEFAULT_CONTACT_FIELD_ACTION_TYPE}')` : "";
     if (blank.length === fields2.length) {
-      warn(`CONTACT_FIELD_CLEAR_MISMATCH: ${where} is '${actionType}'${viaDefault} but EVERY field it writes carries an empty value with no 'currentDate' \u2014 [${named4}]. That is almost certainly meant to be a clear: an empty '${DEFAULT_CONTACT_FIELD_ACTION_TYPE}' write appears to be a no-op, so the stale value survives and nothing raises an error. ${CLEAR_HINT} If the empty write is intentional, this warning is advisory only \u2014 nothing was blocked.`);
+      warn(`CONTACT_FIELD_CLEAR_MISMATCH: ${where} is '${actionType}'${viaDefault} but EVERY field it writes carries an empty value with no 'currentDate' \u2014 [${named5}]. That is almost certainly meant to be a clear: an empty '${DEFAULT_CONTACT_FIELD_ACTION_TYPE}' write appears to be a no-op, so the stale value survives and nothing raises an error. ${CLEAR_HINT} If the empty write is intentional, this warning is advisory only \u2014 nothing was blocked.`);
     } else {
-      warn(`CONTACT_FIELD_EMPTY_VALUE: ${where} is '${actionType}' and ${blank.length} of ${fields2.length} field(s) carry an empty value with no 'currentDate' \u2014 [${named4}]. GHL's own updateContactFieldValidator flags each of these 'value_required'; they will not be cleared, they will simply not be written. ${CLEAR_HINT}`);
+      warn(`CONTACT_FIELD_EMPTY_VALUE: ${where} is '${actionType}' and ${blank.length} of ${fields2.length} field(s) carry an empty value with no 'currentDate' \u2014 [${named5}]. GHL's own updateContactFieldValidator flags each of these 'value_required'; they will not be cleared, they will simply not be written. ${CLEAR_HINT}`);
     }
     return;
   }
@@ -229396,19 +229520,19 @@ function valueFault(c) {
   return { bad, known, set: right.includes(null) ? null : Array.isArray(c.conditionValue) ? right : right[0] };
 }
 function correctValues(steps) {
-  const said4 = [];
+  const said5 = [];
   for (const step of steps) {
     const fix = (c) => {
       const fault = valueFault(c);
       if (!fault || fault.set === null) return c;
-      said4.push(`'${step.name ?? step.id}': ${c.conditionSubType} ${JSON.stringify(c.conditionValue)} is written as ${JSON.stringify(fault.set)}, the value that HighLevel stores.`);
+      said5.push(`'${step.name ?? step.id}': ${c.conditionSubType} ${JSON.stringify(c.conditionValue)} is written as ${JSON.stringify(fault.set)}, the value that HighLevel stores.`);
       return { ...c, conditionValue: fault.set };
     };
-    const before = said4.length;
+    const before = said5.length;
     const branches = (step.attributes?.branches ?? []).map?.((b) => Array.isArray(b?.segments) ? { ...b, segments: b.segments.map((s) => Array.isArray(s?.conditions) ? { ...s, conditions: s.conditions.map(fix) } : s) } : b);
-    if (said4.length > before) step.attributes = { ...step.attributes, branches };
+    if (said5.length > before) step.attributes = { ...step.attributes, branches };
   }
-  return said4;
+  return said5;
 }
 
 // ../skills/create-ghl-workflow/engine/condition-check.mjs
@@ -229454,8 +229578,8 @@ function makeReach(templates) {
   };
 }
 var keyOfCustomValue = (v) => /custom_values\.([^\s{}]+)/.exec(v?.fieldKey ?? "")?.[1] ?? null;
-function customValueFix(said4, customValues) {
-  const text4 = String(said4 ?? "").trim();
+function customValueFix(said5, customValues) {
+  const text4 = String(said5 ?? "").trim();
   const inside = text4.replace(/^\{\{\s*|\s*\}\}$/g, "");
   if (/^(?:loopItem\b|loopCounter$)/.test(inside)) return { fix: `write conditionSubType: "{{${inside}}}"`, set: { conditionSubType: `{{${inside}}}` } };
   const bare4 = inside.replace(/^custom_values\./, "");
@@ -229566,9 +229690,9 @@ function checkConditions(templates, { catalog, customFields, customValues, onlyI
     reach ??= makeReach(T);
     const n = Number(m[1]);
     const all = producers.get(type) ?? [];
-    const named4 = all.filter((p2) => p2.ns.has(n));
+    const named5 = all.filter((p2) => p2.ns.has(n));
     const found = `${c.conditionType} "${sub}"`;
-    const read = named4.filter((p2) => reach(p2.step.id, t.id));
+    const read = named5.filter((p2) => reach(p2.step.id, t.id));
     if (read.length) {
       if (type === "custom_webhook" && read.every((p2) => p2.step.attributes?.saveResponse !== true)) {
         add(
@@ -229587,7 +229711,7 @@ function checkConditions(templates, { catalog, customFields, customValues, onlyI
     const [sure] = numbers.size === 1 ? numbers : [null];
     const fix = !before.length ? `put a ${type} step before this condition, and write its number` : sure !== null ? `write conditionSubType: "${sure}.${m[2]}" (${before.length === 1 ? `${label2(before[0])} is the only ${type} step before this condition` : `every ${type} step before this condition is number ${sure}`})` : before.length === 1 ? `${nameOf4(before[0])} is the only ${type} step before this condition and has no number yet: replace it with a new ${type} step, which gets one, and write that number` : `write the number of the step you mean: before this condition run ${before.map(label2).join(", ")}`;
     const set2 = { conditionSubType: `${sure ?? "<number>"}.${m[2]}` };
-    if (named4.length) add("COND_OUTPUT_NOT_BEFORE", found, `${type} ${label2(named4[0])} never runs before this condition, so the value is empty`, fix, set2);
+    if (named5.length) add("COND_OUTPUT_NOT_BEFORE", found, `${type} ${label2(named5[0])} never runs before this condition, so the value is empty`, fix, set2);
     else add("COND_OUTPUT_INDEX", found, `no ${type} step has number ${n}, so the value is empty`, fix, set2);
   })));
   return F2;
@@ -229648,21 +229772,21 @@ function howToRepair(after, before, F2) {
   const rowAt = (f) => branchesOf(step.get(f.stepId))[f.at[0]];
   const inNewBranch = (f) => storedStep.has(f.stepId) && !branchesOf(storedStep.get(f.stepId)).some((b) => b?.id === rowAt(f)?.id);
   const corrected = (f) => ({ ...asAuthored(list2(list2(rowAt(f)?.segments)[f.at[1]]?.conditions)[f.at[2]]), ...f.set });
-  const said4 = [];
+  const said5 = [];
   const ops = conditionRepairOps(after, F2.filter((f) => storedStep.has(f.stepId)), { before });
-  if (ops.length) said4.push(`Send the same edit again with ${ops.length === 1 ? "this op" : "these ops"} as the last (each changes only the conditions of its own step):`, ...ops.map((op) => `  ${JSON.stringify(op)}`));
+  if (ops.length) said5.push(`Send the same edit again with ${ops.length === 1 ? "this op" : "these ops"} as the last (each changes only the conditions of its own step):`, ...ops.map((op) => `  ${JSON.stringify(op)}`));
   const added = new Map(F2.filter(inNewBranch).map((f) => [rowAt(f).id, f]));
   for (const [id, f] of added) {
     const row = rowAt(f);
     const conditions = list2(row.segments).flatMap((s, si) => list2(s?.conditions).map((c, ci) => Object.assign(asAuthored(c), ...F2.filter((x) => rowAt(x)?.id === id && x.at[1] === si && x.at[2] === ci).map((x) => x.set))));
-    said4.push(`Branch '${row.name}' of '${f.stepName ?? f.stepId}' is new in this edit. Write the op that adds it like this:`, `  ${JSON.stringify({ op: "addBranch", containerId: f.stepId, name: row.name, conditions })}`);
+    said5.push(`Branch '${row.name}' of '${f.stepName ?? f.stepId}' is new in this edit. Write the op that adds it like this:`, `  ${JSON.stringify({ op: "addBranch", containerId: f.stepId, name: row.name, conditions })}`);
   }
   for (const f of F2.filter((x) => !storedStep.has(x.stepId))) {
-    said4.push(`'${f.stepName ?? f.stepId}' is new in this edit. In the op that adds it, write condition ${f.at[2] + 1} of branch '${f.branch}' like this:`, `  ${JSON.stringify(corrected(f))}`);
+    said5.push(`'${f.stepName ?? f.stepId}' is new in this edit. In the op that adds it, write condition ${f.at[2] + 1} of branch '${f.branch}' like this:`, `  ${JSON.stringify(corrected(f))}`);
   }
-  const hole = holeIn(said4);
-  if (hole) said4.push(`Fill in every <\u2026> first (${hole}): more than one answer is possible, and the list above says which.`);
-  return said4.join("\n");
+  const hole = holeIn(said5);
+  if (hole) said5.push(`Fill in every <\u2026> first (${hole}): more than one answer is possible, and the list above says which.`);
+  return said5.join("\n");
 }
 function enforceEditConditions(after, before, ctx) {
   if (ctx?.skipConditionCheck === true) return [];
@@ -231794,7 +231918,7 @@ function cardPatch(target, patch, ctx) {
   if (setsStage && !isSet2(beside)) noPipeline();
   const status = lean.status ?? says("status") ?? row(rows3, "status"), whole = { ...own, ...setsStage ? { pipelineId: beside } : {}, ...(lean.lostReasonId ?? says("lostReasonId")) !== void 0 && status !== void 0 ? { status } : {} };
   const built = isCreate ? createOpportunityStrictAttributes({ ...whole, ...more.length ? { customFields: more } : {} }, ref, ctx) : updateOpportunityAttributes({ ...whole, ...more.length ? { updates: more } : {} }, ref, ctx);
-  const named4 = /* @__PURE__ */ new Set([...Object.keys(own).map((k) => ROW_OF[k] ?? k), ...more.map((u) => u?.field)]), fresh = built.__customInputFields__.filter((f) => named4.has(f.filterField) || f.filterField.startsWith(OPP_CUSTOM_FIELD_PREFIX));
+  const named5 = /* @__PURE__ */ new Set([...Object.keys(own).map((k) => ROW_OF[k] ?? k), ...more.map((u) => u?.field)]), fresh = built.__customInputFields__.filter((f) => named5.has(f.filterField) || f.filterField.startsWith(OPP_CUSTOM_FIELD_PREFIX));
   if (isCreate && lean.pipelineId !== void 0) fresh.push({ filterField: "pipelineId", value: lean.pipelineId, only: true });
   const lay = (r, { only, dataType, ...f }) => only ? { ...r, value: f.value } : { ...r, ...f, ...dataType !== void 0 && "dataType" in r ? { dataType } : {} };
   const out = rows3.map((r) => {
@@ -231802,7 +231926,7 @@ function cardPatch(target, patch, ctx) {
     return f ? lay(r, f) : r;
   });
   for (const f of fresh) if (!f.only && !out.some((r) => r?.filterField === f.filterField)) out.push(f);
-  const lost = named4.has("status") && cardStatus(row(out, "status")) !== "lost" ? out.findIndex((r) => r?.filterField === "lostReasonId") : -1;
+  const lost = named5.has("status") && cardStatus(row(out, "status")) !== "lost" ? out.findIndex((r) => r?.filterField === "lostReasonId") : -1;
   if (lost !== -1) out.splice(lost, 1);
   const [pipeAt, stageAt] = ["pipelineId", "pipelineStageId"].map((f) => out.findIndex((r) => r?.filterField === f));
   if (stageAt !== -1 && pipeAt > stageAt) out.unshift(...out.splice(pipeAt, 1));
@@ -236755,13 +236879,13 @@ function assertPatchableFields(stepPatch, opLabel) {
 function mergeIfElseBranches(storedBranches, patchBranches) {
   const byId = (list8, key) => new Map((Array.isArray(list8) ? list8 : []).filter((x) => x && x[key] != null).map((x) => [x[key], x]));
   const branches = byId(storedBranches, "id");
-  const named4 = (row) => {
+  const named5 = (row) => {
     const hits = [...branches.values()].filter((b) => b.name === row.name);
     if (hits.length === 1) return hits[0].id;
     throw new IRError("BRANCH_ROW_ID", `modifyStep: the row '${row.name}' in branches has no id, and ${hits.length || "no"} branches of this step have that name. Give the row the id of its branch: ${[...branches.values()].map((b) => `'${b.name}' has "id": "${b.id}"`).join(", ")}. To add a branch use the op addBranch: a row here cannot.`);
   };
   return patchBranches.map((row) => {
-    const pb = row && row.id == null && row.name != null ? { ...row, id: named4(row) } : row;
+    const pb = row && row.id == null && row.name != null ? { ...row, id: named5(row) } : row;
     const sb = branches.get(pb?.id);
     if (!pb || !Array.isArray(pb.segments)) return sb ? { ...sb, ...pb } : pb;
     const segments = byId(sb?.segments, "__segmentId");
@@ -239161,8 +239285,8 @@ function lintTriggerEffects(triggers, templates, settings) {
       add("INVOICE_VIEWED_TWICE", t, "One look at the invoice starts this workflow twice within two seconds. A check of the card does not stop the second run. Only move the card here, and send from a workflow that the new stage starts.");
     if (!once && ["pipeline_stage_updated", "opportunity_created"].includes(t.type) && !rows2(t, "contact.tags").some((c) => isNot(c) && values(c).some((v) => tagged.has(v)))) {
       const listens = (field2, id) => {
-        const all = rows2(t, field2), named4 = all.filter((c) => !isNot(c));
-        return !all.some((c) => isNot(c) && values(c).includes(id)) && (!named4.length || named4.some((c) => values(c).includes(id)));
+        const all = rows2(t, field2), named5 = all.filter((c) => !isNot(c));
+        return !all.some((c) => isNot(c) && values(c).includes(id)) && (!named5.length || named5.some((c) => values(c).includes(id)));
       };
       for (const s of S) {
         const card2 = newCard(s);
@@ -239280,7 +239404,7 @@ function meant2(rows3, query) {
 }
 var isPublished = (r) => about(r).status === "published";
 var about = ({ row }) => row?.about ?? { status: row?.status, folderId: row?.parentId, changed: row?.updatedAt };
-function said3(r, lists) {
+function said4(r, lists) {
   const { status, folderId, folderName, changed: changed2 } = about(r);
   const day = /^\d{4}-\d\d-\d\d/.exec(text2(changed2))?.[0];
   const folder = folderName ?? (folderId ? (lists.workflowFolders ?? []).find((f) => f.id === folderId)?.name ?? folderId : void 0);
@@ -239320,11 +239444,11 @@ function lookUp(kind, query, lists, how = {}) {
   }
   const hits = meant2(rows3, query);
   if (hits.length === 1) return { id: hits[0].id };
-  if (hits.length) return { among: [...hits].sort((a, b) => isPublished(b) - isPublished(a)).map((r) => said3(r, lists)), ...hits.some(isPublished) && !hits.every(isPublished) ? { isPublishedFirst: true } : {} };
+  if (hits.length) return { among: [...hits].sort((a, b) => isPublished(b) - isPublished(a)).map((r) => said4(r, lists)), ...hits.some(isPublished) && !hits.every(isPublished) ? { isPublishedFirst: true } : {} };
   if (!rows3.length) return {};
   const what = text2(how.pipeline) ? { what: "pipeline" } : {}, isLong = rows3.length > MOST5 || kind === "contactField";
   const shown = isLong ? nearest(rows3, query) : rows3.map((r) => ({ r, name: r.names.find(text2) })), isTwin = ({ name }) => shown.filter((x) => low(x.name) === low(name)).length > 1;
-  const lines = shown.map((x) => `"${text2(x.name)}" = ${isTwin(x) ? said3(x.r, lists) : `${x.r.label}${x.r.of && !text2(how.pipeline) ? ` (pipeline "${text2(x.r.of.name)}")` : ""}`}`);
+  const lines = shown.map((x) => `"${text2(x.name)}" = ${isTwin(x) ? said4(x.r, lists) : `${x.r.label}${x.r.of && !text2(how.pipeline) ? ` (pipeline "${text2(x.r.of.name)}")` : ""}`}`);
   return isLong ? { near: lines, total: rows3.length, kinds: PLURAL[kind] ?? "things", ...what } : { known: lines, ...what };
 }
 var choicesOf = ({ among, known, near: near2, total, kinds, what, isPublishedFirst }) => among ? ` (${among.length} have ${what ? `the name of the ${what}` : "this name"}${isPublishedFirst ? ", published ones first" : ""}: ${among.join("; ")}; write one of these${isPublishedFirst || what ? " ids" : ""})` : known ? ` (the ${what ?? "account"} has: ${known.join("; ")})` : total ? ` (none of the ${total} ${kinds} in the ${what ?? "account"} has this name; ${near2.length ? `the nearest: ${near2.join("; ")}` : "no name comes near"})` : "";
@@ -241909,17 +242033,17 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
   });
   const marketplace = usesMarketplace ? buildMarketplaceIndex(await fetchMarketplace(call3, loc2, ir)) : buildMarketplaceIndex({ assets: null, modules: { actions: [], triggers: [] } });
   report.marketplaceRead = usesMarketplace ? marketplace.readFailed : null;
-  const unresolved = onceEach(resolveIR(ir, buildResolvers(lists.rows())).unresolved), said4 = sayEach(unresolved, (u, choices) => `${u.name}${choices}`);
+  const unresolved = onceEach(resolveIR(ir, buildResolvers(lists.rows())).unresolved), said5 = sayEach(unresolved, (u, choices) => `${u.name}${choices}`);
   report.unresolved = unresolved;
   const countLists = () => {
     report.resolvedFrom = Object.fromEntries([...lists.read].map(([name, rows3]) => [name, rows3.length]));
   };
   countLists();
   if (opts.__dryUnresolvedNotIgnored && unresolved.length) {
-    for (const [i, u] of unresolved.entries()) checkErrors.push({ code: "DEPENDENCY_UNRESOLVED", path: u.where ?? null, stage: "dependency_resolution", context: said4[i] });
+    for (const [i, u] of unresolved.entries()) checkErrors.push({ code: "DEPENDENCY_UNRESOLVED", path: u.where ?? null, stage: "dependency_resolution", context: said5[i] });
   }
   if (unresolved.length && !opts.ignoreUnresolved) {
-    for (const [i, u] of unresolved.entries()) checkErrors.push({ code: "DEPENDENCY_UNRESOLVED", path: u.where ?? null, stage: "dependency_resolution", context: said4[i] });
+    for (const [i, u] of unresolved.entries()) checkErrors.push({ code: "DEPENDENCY_UNRESOLVED", path: u.where ?? null, stage: "dependency_resolution", context: said5[i] });
     report.failurePhase = "dependency_resolution";
     const blind = lists.unreadable;
     report.aborted = `Missing account dependencies: ${sayEach(unresolved, (u, choices) => `${u.name} (${u.where})${choices}`).join("; ")}.` + unreadNote(blind);
@@ -243590,11 +243714,11 @@ function checkOpShape(op) {
   const missing2 = needed.filter((k) => op[k] === void 0);
   const unknown2 = accepted ? Object.keys(op).filter((k) => k !== "op" && !accepted.includes(k)) : [];
   if (missing2.length || unknown2.length) {
-    const named4 = [];
+    const named5 = [];
     for (const k of unknown2) {
       const alias = OP_ARG_ALIASES[k];
-      if (hints[k]) named4.push(hints[k]);
-      else if (alias && (accepted ?? required2).includes(alias)) named4.push(`you passed '${k}' \u2014 this op takes '${alias}'`);
+      if (hints[k]) named5.push(hints[k]);
+      else if (alias && (accepted ?? required2).includes(alias)) named5.push(`you passed '${k}' \u2014 this op takes '${alias}'`);
     }
     const parts = [];
     if (missing2.length) parts.push(`is missing required argument(s) [${missing2.join(", ")}]`);
@@ -243603,7 +243727,7 @@ function checkOpShape(op) {
     const optional2 = (accepted ?? []).filter((k) => !req.includes(k));
     const signature = req.length || optional2.length ? `takes: ${req.length ? req.join(", ") : "(nothing required)"}${optional2.length ? ` (optional: ${optional2.join(", ")})` : ""}` : "takes no arguments";
     throw new Error(
-      `edit op '${op.op}' ${parts.join(" and ")}` + (named4.length ? ` \u2014 ${named4.join("; ")}` : "") + `. '${op.op}' ${signature}.` + (unknown2.length ? " An unconsumed key is never dropped silently here: a write that ignores part of the op reports success while changing nothing (R-96)." : "")
+      `edit op '${op.op}' ${parts.join(" and ")}` + (named5.length ? ` \u2014 ${named5.join("; ")}` : "") + `. '${op.op}' ${signature}.` + (unknown2.length ? " An unconsumed key is never dropped silently here: a write that ignores part of the op reports success while changing nothing (R-96)." : "")
     );
   }
   checkTriggerOpShape(op);
@@ -243953,7 +244077,7 @@ var MOST_ON_REQUEST = 1e3;
 var mostFor = (limit) => Math.min(MOST_ON_REQUEST, Math.max(MOST_WORKFLOWS, Math.floor(limit) || 0));
 var AT_ONCE = 5;
 var PAGE5 = 100;
-var enc3 = encodeURIComponent;
+var enc4 = encodeURIComponent;
 var listIn = (json3) => [json3, json3?.triggers, json3?.data].find(Array.isArray) ?? null;
 var outcome = async (run) => {
   try {
@@ -243968,7 +244092,7 @@ async function readWorkflows(gw, account, most) {
   let count3 = null;
   while (found.size < most) {
     const query = new URLSearchParams({ type: "workflow", limit: String(PAGE5), offset: String(found.size), sortBy: "name", sortOrder: "asc", includeCustomObjects: "true", includeObjectiveBuilder: "true" });
-    const r = await outcome(() => gw.call("GET", `/workflow/${enc3(account)}/list?${query}`));
+    const r = await outcome(() => gw.call("GET", `/workflow/${enc4(account)}/list?${query}`));
     const rows3 = r.ok ? r.json?.rows : null;
     if (!Array.isArray(rows3)) return { rows: [...found.values()], count: count3, stopped: r.ok ? "an answer without a list" : reason(r) };
     if (typeof r.json.count === "number") count3 = r.json.count;
@@ -243991,7 +244115,7 @@ async function readTriggerRoster({ gw, account, types, most = MOST_WORKFLOWS }) 
   await Promise.all(Array.from({ length: AT_ONCE }, async () => {
     for (let w = todo.shift(); w; w = todo.shift()) {
       const { id, name } = w;
-      const r = await outcome(() => gw.call("GET", `/workflow/${enc3(account)}/trigger?${new URLSearchParams({ workflowId: id })}`));
+      const r = await outcome(() => gw.call("GET", `/workflow/${enc4(account)}/trigger?${new URLSearchParams({ workflowId: id })}`));
       const rows3 = r.ok ? listIn(r.json) : null;
       if (!rows3) {
         failed.push({ id, name, why: r.ok ? "an answer with no list" : reason(r) });
@@ -244010,7 +244134,7 @@ async function goneWorkflows({ gw, account, roster, ids: ids3 }) {
   const gone = /* @__PURE__ */ new Set(), strange = [...new Set(ids3)].filter((id) => id && !roster.listed.has(id));
   let unsure = strange.length;
   if (roster.wholeList) for (const id of strange.slice(0, MOST_GONE)) {
-    const r = await outcome(() => gw.call("GET", `/workflow/${enc3(account)}/${enc3(id)}`));
+    const r = await outcome(() => gw.call("GET", `/workflow/${enc4(account)}/${enc4(id)}`));
     if (r.status === 404) gone.add(id);
     if (r.ok || r.status === 404) unsure -= 1;
   }
@@ -244018,8 +244142,8 @@ async function goneWorkflows({ gw, account, roster, ids: ids3 }) {
   return { gone, notKnown: unsure ? `It is not known if ${unsure} workflow${unsure === 1 ? "" : "s"} of these rows still exist${unsure === 1 ? "s" : ""}: ${why}. ${unsure === 1 ? "Its" : "Their"} rows are counted.` : "" };
 }
 var goneWords = (returns, n) => returns === "workflows" ? `${n} workflow${n === 1 ? "" : "s"} of the search index no longer exist${n === 1 ? "s. Its" : ". Their"} triggers start nothing and are not counted.` : `${n} trigger${n === 1 ? " belongs to a workflow" : "s belong to workflows"} that no longer exist${n === 1 ? "s. It starts nothing and is" : ". They start nothing and are"} not counted.`;
-var goneLine = (returns, n, notKnown) => {
-  const say = [n ? goneWords(returns, n) : "", notKnown].filter(Boolean).join(" ");
+var goneLine = (returns, n, notKnown2) => {
+  const say = [n ? goneWords(returns, n) : "", notKnown2].filter(Boolean).join(" ");
   return say ? { gone: say } : {};
 };
 function rosterWarning({ complete, workflows, read, notRead, most, left, failed, stopped }) {
@@ -244027,8 +244151,8 @@ function rosterWarning({ complete, workflows, read, notRead, most, left, failed,
   const how = notRead === null ? `The triggers of ${read} workflows were read, and HighLevel does not say how many there are` : `The triggers of ${notRead} of ${workflows} workflows were not read${left ? `: one call reads ${most}` : ""}`;
   const over = workflows - MOST_ON_REQUEST;
   const goOn = !left ? "Call again, or read those workflows with export_workflow." : over <= 0 ? `To read all of them: the same call with limit: ${workflows}.` : `${most < MOST_ON_REQUEST ? `The same call with limit: ${MOST_ON_REQUEST} reads the most that one call can, and ` : ""}${over} stay unread: read those with export_workflow.`;
-  const named4 = failed.slice(0, 10).map((f) => `'${f.name ?? f.id}' (${f.id}): ${f.why}`).join("; ");
-  return `${how}${stopped ? `; the list of workflows stopped early (${stopped})` : ""}${named4 ? `. Not readable: ${named4}${failed.length > 10 ? `, and ${failed.length - 10} more` : ""}` : ""}. So "no workflow uses it" is not proven. ${goOn}`;
+  const named5 = failed.slice(0, 10).map((f) => `'${f.name ?? f.id}' (${f.id}): ${f.why}`).join("; ");
+  return `${how}${stopped ? `; the list of workflows stopped early (${stopped})` : ""}${named5 ? `. Not readable: ${named5}${failed.length > 10 ? `, and ${failed.length - 10} more` : ""}` : ""}. So "no workflow uses it" is not proven. ${goOn}`;
 }
 function joinRoster({ returns, indexed, roster }) {
   const rows3 = /* @__PURE__ */ new Map();
@@ -244170,7 +244294,7 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var enc4 = encodeURIComponent;
+var enc5 = encodeURIComponent;
 var refused = (response) => new Error(`HTTP ${response?.status ?? "without a status"}`);
 var call2 = (tool, args) => `${tool} ${JSON.stringify(args)}`;
 var isHidden2 = (row) => row?.publishStatus === "unpublished";
@@ -244202,13 +244326,13 @@ function openedByDomain(rows3, hidden) {
 }
 var stateIn = (doc) => typeof doc?.status === "string" ? { status: doc.status, version: doc.version ?? null, updatedAt: doc.dateUpdated ?? null, updatedBy: doc.updatedBy || null } : null;
 async function readWorkflow(gw, account, id) {
-  const r = await gw.call("GET", `/workflow/${enc4(account)}/${enc4(id)}?includeScheduledPauseInfo=true`);
+  const r = await gw.call("GET", `/workflow/${enc5(account)}/${enc5(id)}?includeScheduledPauseInfo=true`);
   if (!r?.ok) throw refused(r);
   if (!stateIn(r.json)) throw new Error("the answer holds no status");
   return r.json;
 }
 async function readTriggers(gw, account, id) {
-  const r = await gw.call("GET", `/workflow/${enc4(account)}/trigger?${new URLSearchParams({ workflowId: id })}`);
+  const r = await gw.call("GET", `/workflow/${enc5(account)}/trigger?${new URLSearchParams({ workflowId: id })}`);
   if (!r?.ok) throw refused(r);
   const rows3 = triggerRows(r.json);
   if (!rows3) throw new Error("the answer holds no list of triggers");
@@ -244234,7 +244358,7 @@ function comparePublic(before, after, { asked } = {}) {
   return { opened, closed, stray: opened.filter((r) => isStray2(r, asked)) };
 }
 var isStray2 = (row, asked) => Boolean(asked?.paths?.length && asked.typeIds?.includes(row.typeId) && !asked.paths.map(normPath2).includes(normPath2(row.path)));
-var planStatus = ({ account, id, status, uid }) => ({ method: "PUT", path: `/workflow/${enc4(account)}/change-status`, body: { status, updatedBy: uid, workflowIds: [id] } });
+var planStatus = ({ account, id, status, uid }) => ({ method: "PUT", path: `/workflow/${enc5(account)}/change-status`, body: { status, updatedBy: uid, workflowIds: [id] } });
 function planHide(rows3, { uid } = {}) {
   if (!rows3.length) return null;
   return { method: "PUT", path: "/funnels/lookup/multiple", body: { lookups: rows3.map((r) => ({ lookupId: r.id, target: "", action: null, publishStatus: "unpublished", type: "not_found_page", publishStatusUpdatedBy: uid })) } };
@@ -244310,8 +244434,8 @@ function unknownState({ account, id, before, why, bot = "" }) {
 }
 var view = ({ id, path, domain: domain2 }) => ({ id, path, ...domain2 ? { domain: domain2 } : {} });
 var MOST_NAMED2 = 5;
-var named3 = (list8) => `${list8.slice(0, MOST_NAMED2).join(", ")}${list8.length > MOST_NAMED2 ? ` and ${list8.length - MOST_NAMED2} more` : ""}`;
-var pathsOf = (rows3) => named3(rows3.map((r) => r.path));
+var named4 = (list8) => `${list8.slice(0, MOST_NAMED2).join(", ")}${list8.length > MOST_NAMED2 ? ` and ${list8.length - MOST_NAMED2} more` : ""}`;
+var pathsOf = (rows3) => named4(rows3.map((r) => r.path));
 var picture = (rows3) => JSON.stringify([...rows3].sort((a, b) => String(a.id).localeCompare(String(b.id))));
 var OWN_STEP = /* @__PURE__ */ new Set(["create-step", "clone-step", "add-product-page", "add-store"]);
 var ADDRESS_NOT_PROVEN = /* @__PURE__ */ new Set(["add-product-page"]);
@@ -244629,7 +244753,7 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var enc5 = encodeURIComponent;
+var enc6 = encodeURIComponent;
 function schemaIdOf(record2) {
   const timeOf = (v) => {
     const t = v?.updatedAt ?? v?.updated_at;
@@ -244642,8 +244766,8 @@ function schemaIdOf(record2) {
 function schemaThrough({ gw, args, record: record2 }) {
   const id = schemaIdOf(record2);
   let was;
-  const pathOf2 = (schema2) => `/schema-markup/schemas/${enc5(schema2)}?locationId=${enc5(args.locationId)}`;
-  const pagePath = `/funnels/page/${enc5(args.pageId)}`;
+  const pathOf2 = (schema2) => `/schema-markup/schemas/${enc6(schema2)}?locationId=${enc6(args.locationId)}`;
+  const pagePath = `/funnels/page/${enc6(args.pageId)}`;
   const readOf = (path) => readCall({ tool: "raw_request", args: { locationId: args.locationId, method: "GET", path } });
   const content = async (schema2) => {
     const r = await gw.call("GET", pathOf2(schema2));
@@ -244687,7 +244811,7 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var enc6 = encodeURIComponent;
+var enc7 = encodeURIComponent;
 function watchCalls(deps, isCheck) {
   const writes = [];
   let gw = null;
@@ -244755,11 +244879,11 @@ function withState(answer, { publicState, failure: failure2 = null, say = "", st
 }
 var stepsIn = (doc) => doc?.workflowData?.templates;
 function doubtAbout({ id, account, log, answer, was, now, uid }) {
-  const doc = `/workflow/${enc6(account)}/${enc6(id)}`, note = `/workflow/${enc6(account)}/update-workflow-note/${enc6(id)}`;
+  const doc = `/workflow/${enc7(account)}/${enc7(id)}`, note = `/workflow/${enc7(account)}/update-workflow-note/${enc7(id)}`;
   const ids3 = (steps) => (steps ?? []).map((s) => s?.id);
   const shows = (w) => w.path === note ? now.workflowNote?.content === w.body?.content : w.path === doc && sameValue(ids3(stepsIn(now)), ids3(stepsIn(w.body))) && !sameValue(stepsIn(now), stepsIn(was));
   const isIn = (w) => w.accepted || w.stored && (w !== log.writes.at(-1) || answer.ok === true || shows(w));
-  const saves = log.writes.filter((w) => w.path.startsWith(`/workflow/${enc6(account)}/`) && isIn(w));
+  const saves = log.writes.filter((w) => w.path.startsWith(`/workflow/${enc7(account)}/`) && isIn(w));
   if (!saves.length) return "no save of this call reached the workflow";
   const by = stateIn(now).updatedBy;
   if (by && by !== uid && by !== stateIn(was).updatedBy) return `it was last saved by ${savedBy(by, uid)}`;
@@ -244770,12 +244894,12 @@ function doubtAbout({ id, account, log, answer, was, now, uid }) {
 }
 async function workflowAfter({ args: { locationId: account, workflowId }, deps, log, answer, waits, made = null }) {
   const id = made ?? workflowId;
-  const isDoc = (path) => path.split("?")[0] === `/workflow/${enc6(account)}/${enc6(id)}`;
+  const isDoc = (path) => path.split("?")[0] === `/workflow/${enc7(account)}/${enc7(id)}`;
   const was = made ? { ...log.first(isDoc), status: "draft" } : log.before(isDoc);
   const before = stateIn(was);
   if (!before) return answer;
   const gw = log.gw();
-  const isList = (path) => path.startsWith(`/workflow/${enc6(account)}/trigger?`) && new URLSearchParams(path.split("?")[1]).get("workflowId") === id;
+  const isList = (path) => path.startsWith(`/workflow/${enc7(account)}/trigger?`) && new URLSearchParams(path.split("?")[1]).get("workflowId") === id;
   const oldTriggers = triggerRows(log.before(isList));
   let now = log.now(isDoc);
   if (!stateIn(now)) {
@@ -244828,8 +244952,8 @@ async function pagesAfter({ args, log, answer, waits }) {
   if (!newPageNote(args) || answer.ok !== true && args.leavePublic === true) return answer;
   const { locationId: account, funnelId } = args;
   const gw = log.gw();
-  const isFunnel = (path) => path.startsWith(`/funnels/funnel/fetch/${enc6(funnelId)}?`);
-  const isRows = (path) => path.startsWith("/funnels/lookup/list") && path.includes(`funnelId=${enc6(funnelId)}`);
+  const isFunnel = (path) => path.startsWith(`/funnels/funnel/fetch/${enc7(funnelId)}?`);
+  const isRows = (path) => path.startsWith("/funnels/lookup/list") && path.includes(`funnelId=${enc7(funnelId)}`);
   const docOf = (json3) => json3?.data ?? json3;
   const old = docOf(log.before(isFunnel));
   const hasDomain = Boolean(old?.domainId);
@@ -244840,7 +244964,7 @@ async function pagesAfter({ args, log, answer, waits }) {
     const look = await funnelState(gw, account, funnelId).catch(() => null);
     if (look?.rows.every((r) => before.rows.some((b) => b.id === r.id))) return answer;
   }
-  const from = args.op === "import-page" ? { id: args.sourceStepId, funnel: docOf(log.before((path) => path.startsWith(`/funnels/funnel/fetch/${enc6(args.sourceFunnelId)}?`))) } : { id: args.stepId, funnel: old };
+  const from = args.op === "import-page" ? { id: args.sourceStepId, funnel: docOf(log.before((path) => path.startsWith(`/funnels/funnel/fetch/${enc7(args.sourceFunnelId)}?`))) } : { id: args.stepId, funnel: old };
   const source = from.funnel?.steps?.find((s) => s.id === from.id);
   let now = docOf(log.now(isFunnel));
   const find = async (rows3, { again }) => {
@@ -246264,8 +246388,8 @@ async function checkMove({ gw, workflowId, stepId, rows: rows3, flag, sleep = pa
   const heldIds = new Set(held.map((h) => h.statusId));
   const rest = rows3.filter((row) => !heldIds.has(row._id));
   const unseen = rest.filter((row) => !typeOf2(row, templates, stepId) && !CLEAR_WAIT.has(row.status));
-  const notKnown = workflow ? [] : unseen.map((row) => ({ statusId: row._id, contactId: row.contactId, stepId: row.currentStepId ?? stepId }));
-  const unread = new Set(notKnown.map((n) => n.statusId));
+  const notKnown2 = workflow ? [] : unseen.map((row) => ({ statusId: row._id, contactId: row.contactId, stepId: row.currentStepId ?? stepId }));
+  const unread = new Set(notKnown2.map((n) => n.statusId));
   const others = rest.filter((row) => !unread.has(row._id)).map((row) => row._id);
   const nameAt = (row) => {
     const type2 = typeOf2(row, templates, stepId);
@@ -246275,25 +246399,25 @@ async function checkMove({ gw, workflowId, stepId, rows: rows3, flag, sleep = pa
   const byWindow = rows3.filter((row) => heldIds.has(row._id)).every((row) => isWindow(row.status));
   const detail = [
     held.length ? `${held.length} of ${rows3.length} contacts stand at the step ${nameAt(rows3.find((row) => heldIds.has(row._id)))}${byWindow ? ", held by the send window of the workflow" : ", and nothing shows that it is sent"}. A move goes to the next step: this message would be skipped, not sent.` : "",
-    notKnown.length ? `The workflow could not be read (two tries), so for ${notKnown.length} of ${rows3.length} contacts it is not known if this step is a message. A move does not send the message of the step.` : ""
+    notKnown2.length ? `The workflow could not be read (two tries), so for ${notKnown2.length} of ${rows3.length} contacts it is not known if this step is a message. A move does not send the message of the step.` : ""
   ].filter(Boolean).join(" ");
   const advice = [
     held.length ? byWindow ? "Leave them, and HighLevel sends it when the window opens." : "Leave them, and HighLevel can still send it." : "",
-    notKnown.length ? "Try again in a minute." : "",
+    notKnown2.length ? "Try again in a minute." : "",
     others.length ? `To move only the others: ${listed(others, "otherStatusIds")}.` : "",
     `To move them ${held.length ? "without the message" : "all the same"}, add ${flag}; ask the user first.`
   ].filter(Boolean).join(" ");
   const first = rest.find((row) => typeOf2(row, templates, stepId));
   const type = first && typeOf2(first, templates, stepId);
   const stand = first && `${rest.length} ${held.length ? "more " : ""}stand at the step ${nameAt(first)}`;
-  const warning = MESSAGES.has(type) ? `${stand}${held.length ? " too" : ""}, and it is not known if this message was sent. A move does not send it.` : TASKS.has(type) ? `${stand}: a person still has to do this task, and a move goes past it.` : NOTICES.has(type) ? `${stand}: it is not known if this notification was sent. A move does not send it.` : notKnown.length ? "The workflow could not be read, so it is not known if this step is a message. A move does not send the message of the step." : unseen.length ? "It is not known if this step is a message: the workflow does not show it. A move does not send the message of the step." : null;
-  return { workflow, held, notKnown, others, refusal: held.length || notKnown.length ? { detail, advice } : null, warning };
+  const warning = MESSAGES.has(type) ? `${stand}${held.length ? " too" : ""}, and it is not known if this message was sent. A move does not send it.` : TASKS.has(type) ? `${stand}: a person still has to do this task, and a move goes past it.` : NOTICES.has(type) ? `${stand}: it is not known if this notification was sent. A move does not send it.` : notKnown2.length ? "The workflow could not be read, so it is not known if this step is a message. A move does not send the message of the step." : unseen.length ? "It is not known if this step is a message: the workflow does not show it. A move does not send the message of the step." : null;
+  return { workflow, held, notKnown: notKnown2, others, refusal: held.length || notKnown2.length ? { detail, advice } : null, warning };
 }
-function lostMessages({ held, notKnown }, hasLeft = () => true) {
-  const [lost, unclear] = [held, notKnown].map((list8) => list8.filter((row) => hasLeft(row.statusId)));
+function lostMessages({ held, notKnown: notKnown2 }, hasLeft = () => true) {
+  const [lost, unclear] = [held, notKnown2].map((list8) => list8.filter((row) => hasLeft(row.statusId)));
   return { ...lost.length ? { messagesNotSent: lost } : {}, ...unclear.length ? { messagesNotKnown: unclear } : {} };
 }
-var inTheWay = ({ held, notKnown, others }) => ({ ...held.length ? { heldMessages: held } : {}, ...notKnown.length ? { messagesNotKnown: notKnown } : {}, ...others.length ? { otherStatusIds: others } : {} });
+var inTheWay = ({ held, notKnown: notKnown2, others }) => ({ ...held.length ? { heldMessages: held } : {}, ...notKnown2.length ? { messagesNotKnown: notKnown2 } : {}, ...others.length ? { otherStatusIds: others } : {} });
 
 // ../skills/ghl-memberships/engine/course-builder.mjs
 init_define_BUILDER_VALIDATORS();
@@ -250137,10 +250261,10 @@ function planDeployment(rows3, intent, { locationId }) {
   const cur = mine[0];
   let row = intent.row;
   if (cur) {
-    const named4 = new Set(intent.named);
-    const unread = ROW_KEYS.filter((k) => LIST_KEYS.has(k) && !named4.has(k) && !Array.isArray(val3(cur, k)));
+    const named5 = new Set(intent.named);
+    const unread = ROW_KEYS.filter((k) => LIST_KEYS.has(k) && !named5.has(k) && !Array.isArray(val3(cur, k)));
     if (unread.length) return { refuse: `the stored ${unread.join(", ")} of this row could not be read as a list, so it cannot be kept; nothing written. Name it in the call, or change the row in HighLevel` };
-    row = Object.fromEntries(ROW_KEYS.map((k) => [k, named4.has(k) ? intent.row[k] : val3(cur, k)]));
+    row = Object.fromEntries(ROW_KEYS.map((k) => [k, named5.has(k) ? intent.row[k] : val3(cur, k)]));
     const both = row.includeTags.filter((t) => row.excludeTags.includes(t));
     if (both.length) return { refuse: `the tag ${both.join(", ")} would stand in includeTags and in excludeTags: one of the two lists is the stored one, which the call did not name. Pass both lists` };
   }
@@ -250413,11 +250537,11 @@ var MOST_AGENTS = 25;
 var MOST_LOOKUPS = 60;
 var PAGE7 = 50;
 var isMap9 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-var enc7 = encodeURIComponent;
+var enc8 = encodeURIComponent;
 var idOf9 = (o) => isMap9(o) ? o._id ?? o.id ?? null : null;
 var notThere = (r) => r.status === 404 || [400, 422].includes(r.status) && /not found|does not exist/i.test(JSON.stringify(r.json ?? ""));
 function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
-  const loc2 = enc7(locationId), once = /* @__PURE__ */ new Map();
+  const loc2 = enc8(locationId), once = /* @__PURE__ */ new Map();
   let lookups = 0;
   const read = (rail, path) => {
     if (!once.has(path)) once.set(path, (async () => {
@@ -250436,7 +250560,7 @@ function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
   return {
     /** Was a read left out, because this call has made its reads? */
     spent: () => lookups > MOST_LOOKUPS,
-    actions: (agentId) => read(ai, `/ai-employees/actions/search?employeeId=${enc7(agentId)}&skip=0&limit=${PAGE7}`),
+    actions: (agentId) => read(ai, `/ai-employees/actions/search?employeeId=${enc8(agentId)}&skip=0&limit=${PAGE7}`),
     async calendar(id) {
       const r = await read(backend, `/calendars/?locationId=${loc2}&showDrafted=true&showThirdParty=true`), rows3 = r.json?.calendars;
       if (!r.ok || !Array.isArray(rows3) || !rows3.length) return unread(r, "the list of calendars came back empty or in another form");
@@ -250444,24 +250568,24 @@ function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
       return row === void 0 || row.deleted === true ? { state: "missing" } : typeof row.isActive === "boolean" ? { state: row.isActive ? "on" : "off" } : { state: null, why: "the list does not say if a calendar is on" };
     },
     async workflow(id) {
-      const r = await read(backend, `/workflow/${loc2}/${enc7(id)}`);
+      const r = await read(backend, `/workflow/${loc2}/${enc8(id)}`);
       if (!r.ok && notThere(r)) return { state: "missing" };
       return !r.ok || idOf9(r.json) !== id ? unread(r, "the answer is not this workflow") : r.json.deleted === true ? { state: "missing" } : ["published", "draft"].includes(r.json.status) ? { state: r.json.status } : { state: null, why: "the answer does not say if it is published" };
     },
     async widget(id) {
-      const r = await read(ai, `/chat-widget/data/${loc2}/${enc7(id)}`);
+      const r = await read(ai, `/chat-widget/data/${loc2}/${enc8(id)}`);
       if (!r.ok && notThere(r)) return { state: "gone" };
       return !r.ok || idOf9(r.json) !== id ? unread(r, "the answer is not this widget") : { state: r.json.deleted === true ? "gone" : "there" };
     },
     /** "Nobody has it" needs both: the whole list, and a search for the name that came to its end. */
     async tag(name) {
-      const r = await read(backend, `/locations/${loc2}/tags`), named4 = (x) => (x.json?.tags ?? []).map((t) => t?.name).filter((n) => typeof n === "string");
+      const r = await read(backend, `/locations/${loc2}/tags`), named5 = (x) => (x.json?.tags ?? []).map((t) => t?.name).filter((n) => typeof n === "string");
       if (!r.ok || !Array.isArray(r.json?.tags)) return unread(r, "the list of tags came back in another form");
-      const judge4 = (names4) => names4.includes(name) ? "there" : names4.includes(name.toLowerCase()) ? "capitals" : null, first = judge4(named4(r));
+      const judge4 = (names4) => names4.includes(name) ? "there" : names4.includes(name.toLowerCase()) ? "capitals" : null, first = judge4(named5(r));
       if (first) return { state: first };
-      const s = await read(ai, `/locations/${loc2}/tags/search?query=${enc7(name)}&limit=${PAGE7}&skip=0`);
+      const s = await read(ai, `/locations/${loc2}/tags/search?query=${enc8(name)}&limit=${PAGE7}&skip=0`);
       if (!s.ok || !Array.isArray(s.json?.tags)) return unread(s, "the search for a tag came back in another form");
-      const second = judge4(named4(s)), total = Math.max(...[s.json.total, s.json.totalCount, s.json.count, s.json.meta?.total].map((x) => Number.isFinite(x) ? x : 0));
+      const second = judge4(named5(s)), total = Math.max(...[s.json.total, s.json.totalCount, s.json.count, s.json.meta?.total].map((x) => Number.isFinite(x) ? x : 0));
       return second ? { state: second } : s.json.tags.length < PAGE7 && total <= s.json.tags.length ? { state: "missing" } : { state: null, why: "the search for a tag has more than one page" };
     },
     async model(id) {
@@ -253694,9 +253818,9 @@ function outboundMismatches(planned, before, after) {
     if (rows3[0].enabled !== w.enabled) out.push({ object: "trigger", type: w.type, field: "enabled", expected: w.enabled, actual: rows3[0].enabled ?? null });
     if (!sameValue2(rows3[0].config, w.config)) out.push({ object: "trigger", type: w.type, field: "config", expected: w.config, actual: rows3[0].config ?? null });
   }
-  const named4 = new Set(planned.expect.triggers.map((t) => t.type));
+  const named5 = new Set(planned.expect.triggers.map((t) => t.type));
   for (const b of before.triggers) {
-    if (named4.has(b?.type)) continue;
+    if (named5.has(b?.type)) continue;
     const a = after.triggers.find((t) => t?.id === b.id);
     if (!a || a.enabled !== b.enabled || !sameValue2(a.config, b.config)) {
       out.push({ object: "trigger", type: b.type, id: b.id, field: "collateral", expected: { enabled: b.enabled, config: b.config }, actual: a ? { enabled: a.enabled, config: a.config } : null });
@@ -253848,9 +253972,9 @@ async function setConvaiOutbound(args, deps) {
     } catch (error51) {
       armState = { armedAfter: null, arms: null, readBackError: `the read-back could not be called (${error51?.message ?? "transport"})` };
     }
-    const said4 = armState.armedAfter === true ? " After the calls that landed the agent IS ARMED (data.partialProgress.arms): it can start conversations on its own \u2014 switch it off (activate:false / the trigger enabled:false) if that is not wanted." : armState.armedAfter === null ? " Whether the agent is left armed is NOT KNOWN (data.partialProgress.armedAfter null): read it before anything else." : " The read-back shows the agent is not armed.";
+    const said5 = armState.armedAfter === true ? " After the calls that landed the agent IS ARMED (data.partialProgress.arms): it can start conversations on its own \u2014 switch it off (activate:false / the trigger enabled:false) if that is not wanted." : armState.armedAfter === null ? " Whether the agent is left armed is NOT KNOWN (data.partialProgress.armedAfter null): read it before anything else." : " The read-back shows the agent is not armed.";
     return withFailureData2(
-      { ...failure2, remediation: `${failure2.remediation ?? ""}${said4}`.trim() },
+      { ...failure2, remediation: `${failure2.remediation ?? ""}${said5}`.trim() },
       { preview: preview2, partialProgress: { ...partial2, ...armState } }
     );
   };
@@ -258847,18 +258971,18 @@ var TOOLS2 = [
       };
       const before = [];
       for (const id of ids3) before.push(await readOne(id));
-      const flows = [], named4 = (w) => `"${w.name ?? "name not read"}" (${w.workflowId})`;
+      const flows = [], named5 = (w) => `"${w.name ?? "name not read"}" (${w.workflowId})`;
       for (const w of before.filter((b) => b.bot)) {
         const triggers = await readTriggers(gw, args.locationId, w.workflowId).catch(() => null);
         flows.push({ ...w, triggers, seen: seenTriggers(triggers) });
       }
-      for (const w of flows) w.off = `${named4(w)}: ${await sayBots({ deps, account: args.locationId, workflowId: w.workflowId, flow: { ...w.bot, workflowType: "agent" }, triggers: w.triggers, wasOpen: w.seen.on !== 0, toStop: true })}`;
+      for (const w of flows) w.off = `${named5(w)}: ${await sayBots({ deps, account: args.locationId, workflowId: w.workflowId, flow: { ...w.bot, workflowType: "agent" }, triggers: w.triggers, wasOpen: w.seen.on !== 0, toStop: true })}`;
       const kept = flows.filter((w) => w.status === "published");
       const cannotBeDraft = kept.length ? { cannotBeDraft: kept.map((w) => ({ workflowId: w.workflowId, name: w.name, status: w.status, triggersOn: w.seen.on, agentIds: botIdsIn(w.triggers) })) } : {};
-      const keptSaid = kept.length ? `${kept.length} of ${ids3.length} ${kept.length > 1 ? "are flows of a chat bot" : "is the flow of a chat bot"} and stay${kept.length > 1 ? "" : "s"} published. ${BOT_FLOW_RULE} ${kept.map((w) => `${named4(w)}: ${w.seen.say[0].toLowerCase()}${w.seen.say.slice(1)}`).join("; ")}.` : "";
+      const keptSaid = kept.length ? `${kept.length} of ${ids3.length} ${kept.length > 1 ? "are flows of a chat bot" : "is the flow of a chat bot"} and stay${kept.length > 1 ? "" : "s"} published. ${BOT_FLOW_RULE} ${kept.map((w) => `${named5(w)}: ${w.seen.say[0].toLowerCase()}${w.seen.say.slice(1)}`).join("; ")}.` : "";
       const keptWay = kept.length ? `${kept.map((w) => w.off).join(" ")} Do not call unpublish_workflows for such a flow again.` : "";
       const flowsNow = flows.filter((w) => w.status === "draft");
-      const botFlowNote = flowsNow.length ? { botFlowNote: `${flowsNow.map(named4).join(", ")}: this is the flow of a chat bot. It is a draft now, and that does not hold: the next save publishes it, or somebody who opens it in the builder. What holds is the mode of the bot. ${flowsNow.map((w) => w.off).join(" ")}` } : {};
+      const botFlowNote = flowsNow.length ? { botFlowNote: `${flowsNow.map(named5).join(", ")}: this is the flow of a chat bot. It is a draft now, and that does not hold: the next save publishes it, or somebody who opens it in the builder. What holds is the mode of the bot. ${flowsNow.map((w) => w.off).join(" ")}` } : {};
       const published = before.filter((w) => w.status === "published" && !w.bot);
       const missing2 = before.filter((w) => !w.found);
       const unread = before.filter((w) => w.found && !w.known);
@@ -258906,12 +259030,12 @@ var TOOLS2 = [
           ...response === void 0 ? {} : { response: response ?? null }
         } };
       };
-      const said4 = (rows3) => rows3.map((w) => `"${w.name ?? "name not read"}" (${w.workflowId}): ${w.proven}${w.proven === "not known" && w.status ? `, it reads ${w.status}` : ""}`).join("; ");
+      const said5 = (rows3) => rows3.map((w) => `"${w.name ?? "name not read"}" (${w.workflowId}): ${w.proven}${w.proven === "not known" && w.status ? `, it reads ${w.status}` : ""}`).join("; ");
       const next = () => ({ tool: "list_workflows", args: { locationId: args.locationId, ids: notStopped().map((w) => w.workflowId) } });
       const notProven = (response, extra = {}) => {
         const { live: live2, open: open2, data: data3 } = report(response);
         const counts = `${data3.stoodDown.length} of ${data3.workflows.length + kept.length} are proven stopped.`;
-        const told = live2.length ? fail(CODES.VERIFY_FAILED, `${live2.length} of ${data3.workflows.length} are STILL PUBLISHED after the write. ${counts} ${said4(open2)}.`, `These are live and enrolling. Read: ${readCall(next())}. Then stand them down again, or in the UI now.`) : open2.every((w) => w.proven === "no workflow with this id") ? fail(CODES.VERIFY_UNCLEAR, `Not every id is a workflow of this location, so nothing says that the workflow you mean is stopped. ${counts} ${said4(open2)}.`, `Find the right id: ${readCall({ tool: "list_workflows", args: { locationId: args.locationId, status: "published" } })}. Then call again with it.`) : fail(CODES.VERIFY_UNCLEAR, `It is not proven that every workflow is stopped. ${counts} ${said4(open2)}.`, `They can still send messages. Read first: ${readCall(next())}. Do not send the write again before it, and do not tell the user that they are stopped.`);
+        const told = live2.length ? fail(CODES.VERIFY_FAILED, `${live2.length} of ${data3.workflows.length} are STILL PUBLISHED after the write. ${counts} ${said5(open2)}.`, `These are live and enrolling. Read: ${readCall(next())}. Then stand them down again, or in the UI now.`) : open2.every((w) => w.proven === "no workflow with this id") ? fail(CODES.VERIFY_UNCLEAR, `Not every id is a workflow of this location, so nothing says that the workflow you mean is stopped. ${counts} ${said5(open2)}.`, `Find the right id: ${readCall({ tool: "list_workflows", args: { locationId: args.locationId, status: "published" } })}. Then call again with it.`) : fail(CODES.VERIFY_UNCLEAR, `It is not proven that every workflow is stopped. ${counts} ${said5(open2)}.`, `They can still send messages. Read first: ${readCall(next())}. Do not send the write again before it, and do not tell the user that they are stopped.`);
         const failure2 = kept.length ? { ...told, detail: `${told.detail} ${keptSaid}`, remediation: `${told.remediation} ${keptWay}` } : told;
         return withFailureData2(failure2, { ...data3, answer: live2.length ? "not-saved" : "unclear", ...live2.length ? {} : { nextRead: next() }, ...extra });
       };
@@ -259618,13 +259742,13 @@ var TOOLS2 = [
       }
       const total = r.json?.count ?? null;
       const roster = kind === "trigger" ? await readTriggerRoster({ gw, account: args.locationId, types, most: mostFor(args.limit) }) : null;
-      const { gone, notKnown } = roster ? await goneWorkflows({ gw, account: args.locationId, roster, ids: rows3.map((w) => returns === "workflows" ? w.id ?? w.workflowId : w.workflowJoinField?.parent) }) : { gone: /* @__PURE__ */ new Set(), notKnown: "" };
+      const { gone, notKnown: notKnown2 } = roster ? await goneWorkflows({ gw, account: args.locationId, roster, ids: rows3.map((w) => returns === "workflows" ? w.id ?? w.workflowId : w.workflowJoinField?.parent) }) : { gone: /* @__PURE__ */ new Set(), notKnown: "" };
       const result = (all, recon) => {
         const unique2 = all.filter((r2) => !gone.has(returns === "workflows" ? r2.id : r2.workflowId)), left = all.length - unique2.length;
         const found2 = roster ? joinRoster({ returns, indexed: unique2, roster }) : unique2;
         const complete2 = roster ? roster.complete : recon.complete;
         const warnings2 = complete2 ? [] : [roster ? { code: CODES.TRIGGER_LISTS_NOT_ALL_READ, detail: rosterWarning(roster) } : { code: CODES.ES_SEARCH_RECONCILIATION_SHORT, detail: recon.detail }];
-        return { found: found2, complete: complete2, warnings: warnings2, count: roster ? found2.length : total, read: roster ? { indexCount: total, ...goneLine(returns, left, notKnown), workflows: roster.workflows, workflowsRead: roster.read, workflowsNotRead: roster.notRead } : {} };
+        return { found: found2, complete: complete2, warnings: warnings2, count: roster ? found2.length : total, read: roster ? { indexCount: total, ...goneLine(returns, left, notKnown2), workflows: roster.workflows, workflowsRead: roster.read, workflowsNotRead: roster.notRead } : {} };
       };
       const anyKind = kind === "any" ? ` For a trigger type pass kind:"trigger": the index misses triggers of drafts and switched-off ones, and then each workflow's own list is read too.` : "";
       const dedupe = (mappedRows, identity2) => {
@@ -260886,11 +261010,11 @@ var TOOLS2 = [
       }
       const preview2 = fastForwardPreview(selectedRows, selector, args);
       const move = await checkMove({ gw, workflowId: args.workflowId, stepId: args.stepId, rows: selectedRows, flag: "skipHeldMessage:true", ...deps.sleep ? { sleep: deps.sleep } : {} });
-      const { held, notKnown, refusal: refusal3 } = move;
+      const { held, notKnown: notKnown2, refusal: refusal3 } = move;
       const workflowStatus = move.workflow?.status ?? null;
       const isSkipping = args.skipHeldMessage === true;
       if (held.length) preview2.heldMessages = { count: held.length, channel: held[0].channel };
-      if (notKnown.length) preview2.messagesNotKnown = { count: notKnown.length };
+      if (notKnown2.length) preview2.messagesNotKnown = { count: notKnown2.length };
       if (refusal3 && move.others.length) preview2.otherStatusIds = move.others;
       if (workflowStatus && workflowStatus !== "published") {
         preview2.warning = `The workflow is '${workflowStatus}', not published: GHL accepts a requeue on a draft and moves nobody. Publish it first if the move must happen; the result reports what actually left the step.`;
@@ -261258,9 +261382,11 @@ var TOOLS2 = [
   },
   {
     name: "find_ghl_site",
+    readOnly: true,
+    // bl-1588: its one POST, /stats/url-redirect, counts clicks
     description: describe3(
       "find_ghl_site",
-      `Resolve a domain, slug or name to the GHL surface that owns it \u2014 AI Studio project or funnel. countdownTimers:true lists the location's saved Countdown Timer assets and countdownTimerId reads one (the assets a marketing-countdown element binds; audit_site checks the binding). route {domain, path} answers "which page serves this exact URL?": the route row (page / step / redirect, publish status, redirect target) and the funnel, step and page that own it (the path needs its leading slash). includeRedirects:true also returns the location's domains and every URL redirect (path \u2192 target, with clicks: 30 days, or redirectClicksFrom/To + a per-row series); change redirects with edit_redirects. list:true (site optional) instead returns EVERY funnel, website, store, webinar and blog document on the location (walked to the list's count), filtered by type (store = a website with isStoreActive), a case-insensitive name search and folderId (the documents filed in one folder); folders:true also returns the folders themselves. Call this FIRST for any "work on <site>" request: AI Studio projects and funnels are disjoint collections, so querying the wrong one returns an empty list that reads as "does not exist" Disjointness measured 2026-09-04 (knowledge/sniffs/ai-studio-2026-09-04/sweep-19.mjs); the funnels leg runs on the token-id rail \u2014 the same sweep called it live and it succeeded, and knowledge/corpus/funnels/20-api/funnels-api.md documents the rail as proven-live 2026-08-25.`
+      `Resolve a domain, slug or name to the GHL surface that owns it \u2014 AI Studio project or funnel \u2014 risk: read. countdownTimers:true lists the location's saved Countdown Timer assets and countdownTimerId reads one (the assets a marketing-countdown element binds; audit_site checks the binding). route {domain, path} answers "which page serves this exact URL?": the route row (page / step / redirect, publish status, redirect target) and the funnel, step and page that own it (the path needs its leading slash). includeRedirects:true also returns the location's domains and every URL redirect (path \u2192 target, with clicks: 30 days, or redirectClicksFrom/To + a per-row series); change redirects with edit_redirects. list:true (site optional) instead returns EVERY funnel, website, store, webinar and blog document on the location (walked to the list's count), filtered by type (store = a website with isStoreActive), a case-insensitive name search and folderId (the documents filed in one folder); folders:true also returns the folders themselves. Call this FIRST for any "work on <site>" request: AI Studio projects and funnels are disjoint collections, so querying the wrong one returns an empty list that reads as "does not exist" Disjointness measured 2026-09-04 (knowledge/sniffs/ai-studio-2026-09-04/sweep-19.mjs); the funnels leg runs on the token-id rail \u2014 the same sweep called it live and it succeeded, and knowledge/corpus/funnels/20-api/funnels-api.md documents the rail as proven-live 2026-08-25.`
     ),
     inputSchema: schema({
       locationId: external_exports.string(),
@@ -264799,7 +264925,9 @@ var TOOLS2 = [
   },
   {
     name: "get_funnel",
-    description: `${describe3("get_funnel", "Read one GHL funnel or website document through a single flat view")}. Views: summary (steps with their pages, split state and paths), lookups (every public path row with its publishStatus / redirect action \u2014 the ROUTING truth; a step with no row 404s in public), settings (the funnel-settings fields as update-settings names them), versions (one page: live vs drafts, sorted by timestamp, not by array position), security (custom response headers), events (Meta pixel / CAPI events, first 20), cookie-consent (funnel-level banner config), store-setup (a store: the location-wide onboarding checklist \u2014 stores, domains, products, payments, shipping, orders), share (the funnel's share link if one exists \u2014 read-only; creating one is left to the UI: it cannot be removed below the $497 plan), archived-pages (restorable with edit_funnel restore-page), step-products {stepId} (a step's order-form and sell-button products with names; add one with edit_funnel add-step-product), stats {from?, to?: YYYY-MM-DD, default 30 days; filters?} (per-step page views, opt-in and sale rates, earnings per view, plus the Analytics cards: page views, opt-ins, sales and value, opt-in rate, hosted-video plays, pauses, completion, drop-off spike and progress graph; filters = the Advanced filter, groups of field is/is not values; \u{1F534} only a HOSTED video reports), page (the elements of a page: id, kind, first words; search by text; writeTo: the whole page to a file), filter-values {field} (the values a filter can pick), sales (the Sales tab: version-1 order forms only), webinar (type, schedule, recurrence, form, link/video, sessions, notification rows, guests + recipe links). Siblings: find_ghl_site resolves a domain/name to the id first; audit_site sweeps a whole site for dangling references and publish drift. Read-only.`,
+    readOnly: true,
+    // bl-1588: its one POST, /funnels/funnel/webinar/sessions, lists the sessions of a webinar
+    description: `${describe3("get_funnel", "Read one GHL funnel or website document through a single flat view \u2014 risk: read")}. Views: summary (steps with their pages, split state and paths), lookups (every public path row with its publishStatus / redirect action \u2014 the ROUTING truth; a step with no row 404s in public), settings (the funnel-settings fields as update-settings names them), versions (one page: live vs drafts, sorted by timestamp, not by array position), security (custom response headers), events (Meta pixel / CAPI events, first 20), cookie-consent (funnel-level banner config), store-setup (a store: the location-wide onboarding checklist \u2014 stores, domains, products, payments, shipping, orders), share (the funnel's share link if one exists \u2014 read-only; creating one is left to the UI: it cannot be removed below the $497 plan), archived-pages (restorable with edit_funnel restore-page), step-products {stepId} (a step's order-form and sell-button products with names; add one with edit_funnel add-step-product), stats {from?, to?: YYYY-MM-DD, default 30 days; filters?} (per-step page views, opt-in and sale rates, earnings per view, plus the Analytics cards: page views, opt-ins, sales and value, opt-in rate, hosted-video plays, pauses, completion, drop-off spike and progress graph; filters = the Advanced filter, groups of field is/is not values; \u{1F534} only a HOSTED video reports), page (the elements of a page: id, kind, first words; search by text; writeTo: the whole page to a file), filter-values {field} (the values a filter can pick), sales (the Sales tab: version-1 order forms only), webinar (type, schedule, recurrence, form, link/video, sessions, notification rows, guests + recipe links). Siblings: find_ghl_site resolves a domain/name to the id first; audit_site sweeps a whole site for dangling references and publish drift. Read-only.`,
     inputSchema: schema({
       locationId: external_exports.string(),
       funnelId: external_exports.string(),
@@ -266471,7 +266599,7 @@ var TOOLS2 = [
 ].map((tool) => {
   const rule2 = WRITE_RULES[tool.name];
   if ((!rule2 || rule2.leaveAlone) && !("confirm" in tool.inputSchema.shape)) markReader(tool.inputSchema);
-  return publicGuard(honestWriteTool(neverStoreTheMark(tool), WRITE_RULES, { isRead: isCataloguedRead }), rule2);
+  return publicGuard(honestWriteTool(neverStoreTheMark(saysAccount(tool, guard)), WRITE_RULES, { isRead: isCataloguedRead }), rule2);
 });
 function registerTools(server2, deps, tools = TOOLS2) {
   for (const t of tools) {

@@ -104,7 +104,9 @@ const speakersIn = (json) => { const quiet = new Set(layersOf(json).filter((top)
 /** The accounts that an answer shows. */
 export const ownersIn = (json) => speakersIn(json).flatMap(accountsOf);
 /** The accounts that prove whose the object is that was asked for. When the top is that object, only what it says itself. */
-const provenBy = (json) => { const layers = layersOf(json), i = layers.findIndex(hasId); return i < 0 ? ownersIn(json) : layers.slice(0, i + 1).flatMap(accountsOf); };
+export const provenBy = (json) => { const layers = layersOf(json), i = layers.findIndex(hasId); return i < 0 ? ownersIn(json) : layers.slice(0, i + 1).flatMap(accountsOf); };
+/** The accounts that the record of ONE object names itself, each once. [] when the answer holds no such record: what stands inside it is no word about the object. */
+export const accountsOfRecord = (json) => { const layers = layersOf(json), i = layers.findIndex(hasId); return i < 0 ? [] : [...new Set(layers.slice(0, i + 1).flatMap(accountsOf))]; };
 /** Two answers hold rows of several accounts on purpose (of 394 routes in our captures): the snapshots of an agency, where the account is the
  *  one that the snapshot was made from, and the notifications of a user. The snapshot tools have a limit of their own. */
 const MANY_ACCOUNTS = /^\/(?:snapshots(?:-appengine)?|notifications\/users)(?:\/|\?|$)/i;

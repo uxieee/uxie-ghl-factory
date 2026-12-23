@@ -17,6 +17,7 @@ import { opArgsRefusal, editArgsRefusal } from './funnel-op-args.mjs';
 import { orderFormNotes, hasProductBoxes, recurringNote } from './order-form-notes.mjs';
 import { authStatus, DEFAULT_TOKEN_FILE, readCredentials } from './auth.mjs';
 import { checkLocationBinding, refuseForeignTargets } from './location-binding.mjs';
+import { saysAccount } from './account-read.mjs';
 import { guardCall } from './foreign-accounts.mjs';
 import { outwardStepsOf, digestOf } from './publish-confirmation.mjs';
 import { neverStoreTheMark, refuseMark, refuseMarkOf, refuseNewMark } from './never-store-the-mark.mjs';
@@ -11208,8 +11209,9 @@ export const TOOLS = [
 
   {
     name: 'find_ghl_site',
+    readOnly: true,   // bl-1588: its one POST, /stats/url-redirect, counts clicks
     description: describe('find_ghl_site',
-      'Resolve a domain, slug or name to the GHL surface that owns it — AI Studio project or funnel. '
+      'Resolve a domain, slug or name to the GHL surface that owns it — AI Studio project or funnel — risk: read. '
       + 'countdownTimers:true lists the location\'s saved Countdown Timer assets and countdownTimerId reads one (the assets a marketing-countdown element binds; audit_site checks the binding). '
       + 'route {domain, path} answers "which page serves this exact URL?": the route row (page / step / redirect, publish status, redirect target) and the funnel, step and page that own it (the path needs its leading slash). '
       + 'includeRedirects:true also returns the location\'s domains and every URL redirect (path → target, '
@@ -14869,7 +14871,8 @@ export const TOOLS = [
   },
   {
     name: 'get_funnel',
-    description: `${describe('get_funnel', 'Read one GHL funnel or website document through a single flat view')}. `
+    readOnly: true,   // bl-1588: its one POST, /funnels/funnel/webinar/sessions, lists the sessions of a webinar
+    description: `${describe('get_funnel', 'Read one GHL funnel or website document through a single flat view — risk: read')}. `
       + 'Views: summary (steps with their pages, split state and paths), lookups (every public path row '
       + 'with its publishStatus / redirect action — the ROUTING truth; a step with no row 404s in public), '
       + 'settings (the funnel-settings fields as update-settings names them), versions (one page: '
@@ -16259,7 +16262,7 @@ export const TOOLS = [
   if ((!rule || rule.leaveAlone) && !('confirm' in tool.inputSchema.shape)) markReader(tool.inputSchema);   // only a tool that stores nothing may guess
   // From the inside: the mark of a hidden secret is refused before the tool runs; then the net under each write; and the check of what is
   // public is the outermost, so that every answer goes through it.
-  return publicGuard(honestWriteTool(neverStoreTheMark(tool), WRITE_RULES, { isRead: isCataloguedRead }), rule);
+  return publicGuard(honestWriteTool(neverStoreTheMark(saysAccount(tool, guard)), WRITE_RULES, { isRead: isCataloguedRead }), rule);
 });
 
 export function registerTools(server, deps, tools = TOOLS) {

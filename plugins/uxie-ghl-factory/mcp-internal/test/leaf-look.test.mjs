@@ -49,6 +49,16 @@ test('a copied element keeps the border class of its source: noBorder hides the 
   assert.match(make('heading', { class: { borderRadius: v('radius15') } }).notes.join(), /^x-1: class\.borderRadius \(radius15\) is not taken over: a build follows only class\.borders/); const store = leafLook({ meta: 'store-pdp-v2-title', css: 'color:red', class: { borderRadius: v('radius15') } }, true).finish({ id: 'x-1' }).notes; assert.deepEqual(store.map((x) => x.split(' ').slice(0, 2).join(' ')), ['x-1: css', 'x-1: class.borderRadius'], 'a kind whose sheet is made elsewhere says it too');
   for (const own of ['card', ['card'], null]) assert.match(elementSpecProblem({ meta: 'heading', class: own }), /did you mean extra\.customClass\?/); assert.equal(elementSpecProblem({ meta: 'heading', class: { borders: v('noBorder') } }), null);
 });
+test('the classes that a copy loses stand outside the ten, as one sentence', () => {
+  const round = (id) => `${id}: ${copiedClass({ imageRadius: v('radius50') }).notes[0]}`; const REST = 'is not taken over: a build follows only class.borders (noBorder, borderFull); name it in styles, or as an animation'; const pictures = Array.from({ length: 25 }, (_, i) => round(`image-${i}`));
+  const { styleNotes } = styleNotesOf([...Array(12).fill('x'), FRAMED, ...pictures]); assert.match(styleNotes[0], /^1 element gets a frame/); assert.equal(styleNotes[1], `25 elements: class.imageRadius (radius50) on 25 ${REST}`); assert.deepEqual([styleNotes.length, styleNotes.at(-1)], [13, 'and 2 more']);
+  assert.deepEqual(styleNotesOf([round('x-1')]).styleNotes, [round('x-1')], 'one element keeps its id'); const two = `x-2: ${copiedClass({ imageRadius: v('radius50'), boxShadow: v('shadow (a, b)') }).notes[0]}`; assert.deepEqual(styleNotesOf([round('x-1'), two]).styleNotes, [`2 elements: class.imageRadius (radius50) on 2, class.boxShadow (shadow (a, b)) on 1 ${REST}`]);
+});
+test('a border "none" beside the borderColor of a css block: no frame, and the answer says so', () => {
+  const css = { ...BLOCK, background: '#ffffff', borderColor: '#ff0000' }; for (const [styles, key] of [[{ border: v('none') }, 'border'], [{ border: v('0') }, 'border'], [{ borderStyle: v('none') }, 'borderStyle'], [{ borderWidth: px(0) }, 'borderWidth']]) {
+    const r = make('button', { css, styles }); assert.deepEqual([r.leaf.class.borders, Boolean(r.isFramed), r.notes], [v('noBorder'), false, [`x-1: css.borderColor shows nothing: styles.${key} of this element takes the border away`]], key); }
+  for (const styles of [{ border: v('3px dashed blue') }, { borderWidth: px(3) }]) { const r = make('button', { css, styles }); assert.deepEqual([r.leaf.class.borders, r.isFramed, r.notes], [v('borderFull'), true, []]); } assert.deepEqual(make('button', { css: BLOCK, styles: { border: v('none') } }).notes, []);
+});
 test('the sentence on frames stands first, and outside the ten', () => {
   const list = [...Array(12).fill('x'), FRAMED, 'x', FRAMED]; const { styleNotes } = styleNotesOf(list); assert.equal(styleNotes.length, 12); assert.match(styleNotes[0], /^2 elements get a frame, because the call names a border\. .*class\.borders noBorder/); assert.equal(styleNotes.at(-1), 'and 3 more'); assert.match(styleNotesOf([FRAMED]).styleNotes.join(), /^1 element gets a frame/); assert.equal(styleNotesOf([FRAMED]).styleNotes.length, 1);
 });

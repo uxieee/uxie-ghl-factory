@@ -122,8 +122,8 @@ test('set_agent_deployment: a mark in one list is refused, and nobody is told to
 test('every tool that writes refuses the mark, before any request and also without confirm; these have their own handling', async () => {
   const writes = TOOLS.filter((t) => t.name === 'raw_request' || (!t.readOnly && (t.capabilities ?? []).some((x) => x.method !== 'GET')));
   assert.equal(writes.length, Object.keys(WRITE_RULES).length);
-  assert.deepEqual(writes.map((t) => t.name).filter((n) => n in OWN_HANDLING).sort(), ['build_workflow', 'edit_workflow', 'find_ghl_site', 'get_account_workflow_overview', 'get_funnel', 'get_studio_preview', 'raw_request', 'repair_workflow', 'test_custom_code']);
-  for (const name of ['find_ghl_site', 'get_funnel', 'test_custom_code']) assert.equal(OWN_HANDLING[name], 'stores nothing');
+  assert.deepEqual(writes.map((t) => t.name).filter((n) => n in OWN_HANDLING).sort(), ['build_workflow', 'edit_workflow', 'get_account_workflow_overview', 'get_studio_preview', 'raw_request', 'repair_workflow', 'test_custom_code']);
+  for (const name of ['get_studio_preview', 'test_custom_code']) assert.equal(OWN_HANDLING[name], 'stores nothing');
   for (const why of Object.values(OWN_HANDLING)) assert.ok(why.length > 10);
   for (const t of writes.filter((x) => !(x.name in OWN_HANDLING))) for (const args of [{ locationId: LOC, any: 'a <redacted> b' }, { deep: [{ x: { y: '&lt;redacted&gt;' } }], confirm: true }]) {
     refusedAs(await t.handler(args, { state: {}, makeGw: () => { throw new Error('a request'); } }), t.name);
