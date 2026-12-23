@@ -74,8 +74,9 @@ The builder's main save sends `/voice-ai/agents/:id?publishAgent=true&mode=updat
 object**. The flow builder sends partial PUTs without `mode` (`{locationId, agentName}`, `{locationId, llmModel}`,
 `{locationId, voiceId}`), and `PATCH /voice-ai/agents/{agentId}?locationId=` carries `sessionVariables` (the partial PUT
 writes them too, as a whole-array replace; `update_voiceai_agent` merges them by name). The same PATCH takes `agentName`
-alone (official `patch-agent`, live 2026-12-23; on a copy the voice provider moved with it), and `agentWorkingHours` beside other keys; the hours alone were
-never run. `update_voiceai_agent` sends these two that way, with no `locationId` in the body: not run live yet.
+alone and `agentWorkingHours` alone, with no `locationId` in the body: `update_voiceai_agent` sends them so. Live 2026-12-24: both were stored and no other field
+moved. On a copy the first change, the name, set the voice provider from `ELEVEN_LABS` to `RETELL`; the voice id stayed the same, and the hours after it moved
+nothing. Not run: an agent of an older model, a speech-to-speech agent, the hours as the first change of a copy; and nobody has listened to the voice.
 
 **Measured 2026-09-28** (every field diffed before and after, on a test agent):
 - A partial PUT **merges at the top level** on both rails: only the keys sent change.

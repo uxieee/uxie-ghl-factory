@@ -221,10 +221,10 @@ export function compilePrompts(v) {
 }
 
 // A new name or new hours go by PATCH, and with nothing else beside them. The plain PUT brings an old agent up to date while it saves: another model
-// (gpt-4o became gpt-4.1), another voice provider, filled defaults (bl-468). What is shown of PATCH, all by the official command, live 2026-12-23: with the
-// name alone no other of 110 filled fields moved on a new agent, and on a COPY the voice provider moved; new hours were stored beside five other keys. Never
-// run: the hours alone, an older agent, and the name by the login of the app (the builder sends its session variables that way, live 2026-09-28). So the read
-// after it compares every field, as always.
+// (gpt-4o became gpt-4.1), another voice provider, filled defaults (bl-468). What is shown of PATCH, by this tool with the login of
+// the app, live 2026-12-24 (TESTPN-261223-f1-8ku5): the name alone and the hours alone were stored and no other field moved; on a COPY the first change, the name,
+// set the voice provider from ELEVEN_LABS to RETELL, the voice id stayed the same, and the hours after it moved nothing. Not run: an agent of an older model, a
+// speech-to-speech agent, the hours as the first change of a copy. So the read after it compares every field, as always.
 const BY_PATCH = ['agentName', 'agentWorkingHours'];
 const baseCode = (code) => code.trim().split(/[-_]/)[0].toLowerCase();
 const OLD_MODEL = 'gpt-4o';   // the one that a save was seen to replace
@@ -233,7 +233,7 @@ const isUnsettled = (record) => typeof record?.provider === 'string' && record.p
 /** What a save can move beside the keys that it names, in words for the person: only what was seen. */
 function warningsFor(current, spec, { isPatch, cut }) {
   const seen = current.agentSettings?.voice?.provider, own = current.provider, says = [];
-  if (isUnsettled(current)) says.push(`This agent shows the voice provider ${seen} beside its own ${own}: it is a copy, or an agent of an older version. ${isPatch ? `A first change can set it to ${own}: seen live on a copy, with the name alone.`
+  if (isUnsettled(current)) says.push(`This agent shows the voice provider ${seen} beside its own ${own}: it is a copy, or an agent of an older version. ${isPatch ? `A first change can set it to ${own}: seen live on a copy, with the name alone.${'agentName' in spec ? '' : ' The hours as the first change of a copy were not run.'}`
     : 'This save can change more than you name (seen: the model gpt-4o became gpt-4.1, and another voice provider). The answer lists it.'}`);
   else if (!isPatch && spec.llmModel === undefined && readFlat(current, 'llmModel') === OLD_MODEL) says.push(`This agent has the model ${OLD_MODEL}: a save like this once made gpt-4.1 of it, with another voice provider. The answer lists what changed.`);
   if (cut) says.push(`This save sends only ${cut.sent} of its languages (${cut.stored.join(', ')}): HighLevel refuses two in this place for a speech-to-speech model.${cut.isKept ? ' s2sBehaviour holds them all.' : ` ${cut.next}`}`);

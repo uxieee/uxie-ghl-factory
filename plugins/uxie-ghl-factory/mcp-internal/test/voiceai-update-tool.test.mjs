@@ -34,10 +34,12 @@ test('a PATCH that stores nothing, or a part, or is refused: what was not saved,
     const { r, sent, slept } = await update(agent(), spec, more); assert.equal(r.ok, false, what); assert.deepEqual(slept, what === 'refused' ? [] : [2000], 'the wait before the second read is the one that a test can replace'); assert.match(r.remediation, /voice-ai-v3__patch-agent/, what); assert.match(r.remediation, keys, what); assert.doesNotMatch(r.remediation, /Inspect data/, what); assert.equal(sent.length, 1, `${what}: sent once`); if (what === 'nothing') assert.match(`${r.detail} ${r.remediation}`, /saved nothing/);
   }
 });
-test('no text says more of the PATCH than was run: the name by the official command, on a new agent and on a copy', () => {
+test('no text says more of the PATCH than was run (live 2026-12-24): the name and the hours alone, on a new agent, and on a copy after its first change', () => {
   const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8'), log = read('../../../../CHANGELOG.md'), open = log.slice(log.indexOf('## [Unreleased]'), log.indexOf('## [1.52.0]')), skill = read('../../skills/ghl-voice-ai/SKILL.md'), page = read('../../skills/ghl-voice-ai/references/voice-ai.md');
   for (const [what, text] of Object.entries({ description: tool.description, open, skill, page })) assert.doesNotMatch(text, /leaves? (?:all else|the rest) alone|which leaves all else|changed nothing else/i, what);
-  assert.match(tool.description, /by PATCH, not run live yet/); const entry = open.slice(open.indexOf('(bl-468)') - 200, open.indexOf('(bl-468)') + 1200); assert.match(entry, /hours alone.*never/is); assert.match(entry, /copy.*voice provider/is); assert.match(skill, /hours alone.*never/is); assert.match(page, /hours alone.*never/is);
+  assert.match(tool.description, /alone go by PATCH \(live 2026-12-24\); a copy moved its voice provider/);
+  const from = (text, start, length) => text.slice(text.indexOf(start), text.indexOf(start) + length), parts = { open: from(open, '(bl-468)', 1300), skill: from(skill, '**1c. A new name', 1500), page: from(page, 'The same PATCH takes', 900) };
+  for (const [what, text] of Object.entries(parts)) { assert.match(text, /live[^.]*2026-12-24/is, what); assert.match(text, /copy.*first change.*voice provider from `?ELEVEN_LABS`? to .*`?RETELL`?.*voice id/is, what); assert.match(text, /not run:.*older model.*speech-to-speech agent.*hours as the first change of a copy/is, what); assert.match(text, /nobody has listened to the voice/i, what); assert.doesNotMatch(text, /not run live|never run/i, what); }
 });
 test('a PATCH that ends in 429 or 5xx: read first, then judge; nothing says not to send it again', async () => {
   for (const door of [false, true]) for (const status of [429, 500, 503]) {

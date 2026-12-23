@@ -89,10 +89,10 @@ words, and GHL kept the value.
 call, re-read after every 400.
 
 **1c. A new name or new hours: send them alone.** `update_voiceai_agent` then sends a PATCH with no other key in it, as the official `voice-ai-v3__patch-agent`
-does. What was run (official command, live 2026-12-23): the name alone. On a new agent no other field moved; on a copy the voice provider did. The hours alone
-were never run, nor an older agent, nor our tool on this way: read what the answer lists. With any other key beside them it is
-the PUT, and that can bring an old agent up to date: a rename by it once made gpt-4.1 of gpt-4o. `data.preview.warning` says when an agent looks like that.
-A copy shows `ELEVEN_LABS` until its first change, then its own provider again; the voice id stayed the same. The old name stays in the prompt
+does. Live 2026-12-24: the name alone and the hours alone were stored, and nothing else moved. On a copy the first change, the name, set the voice provider from
+`ELEVEN_LABS` to its own, `RETELL`; the voice id stayed the same, and the hours after it moved nothing. Not run: an agent of an older model, a speech-to-speech
+agent, the hours as the first change of a copy; and nobody has listened to the voice. With any other key beside them it is
+the PUT, and that can bring an old agent up to date: a rename by it once made gpt-4.1 of gpt-4o. `data.preview.warning` says when an agent looks like that. The old name stays in the prompt
 and the greeting: `data.notes` says where. Going back to an old version (`voice-ai-v3__make-agent-version-live`) brought back prompt, texts, speed and name,
 but not the working hours: read `agentWorkingHours` and set them again.
 

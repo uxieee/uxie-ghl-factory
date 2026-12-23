@@ -21,10 +21,11 @@ commit bodies carry the detail.
   reason is read in a place that we know from HighLevel's code only.
 
 ### Changed
-- **A new name for a phone agent no longer goes through the save that once changed its model** (bl-468). A name or new hours now go by a small request of their own. Seen with
-  HighLevel's official command: on a new agent nothing else moved, on a copy the voice provider did. The hours alone were never run, and our own tool has not run live this way
-  yet. Before the save you see a warning for a copy and for an agent with the model gpt-4o. After it you see what else changed, where callers still hear the old name, and what
-  HighLevel did not save although it said yes.
+- **A new name for a phone agent no longer goes through the save that once changed its model** (bl-468). A name or new hours now go by a small request of their own. Live on
+  2026-12-24: both were stored, and nothing else moved. On a copy the first change, the name, set the voice provider from ELEVEN_LABS to RETELL; the voice id stayed the same.
+  Not run: an agent of an older model, a speech-to-speech agent, and the hours as the first change of a copy; and nobody has listened to the voice. Before the save you see a
+  warning for a copy and for an agent with the model gpt-4o. After it you see what else changed, where callers still hear the old name, and what HighLevel did not save although
+  it said yes.
 - **An AI agent that may do everything is not published by accident** (bl-713). HighLevel's own build gives a Managed Agent every skill, also when you ask for reading only. The
   check of your agents says so, and a publish by this plugin asks for your yes first.
 - **Two languages for a speech-to-speech agent** (bl-473): HighLevel refuses them in the usual place, and `update_voiceai_agent` now names the call that works.
