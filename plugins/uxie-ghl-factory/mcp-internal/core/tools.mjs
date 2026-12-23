@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { ok, fail, fromHttp, isValidationBody, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, REDACTED } from './errors.mjs';
 import { answerWithoutSent, resultWithoutSent } from './sent-tokens.mjs';
 import { writeExportFile } from './export-file.mjs';
+import { rawHoursRefusal } from './calendar-hours.mjs';
 import { adviceForRefusal } from './refused-fields.mjs';
 import { lenient, markReader, understoodOf } from './lenient-args.mjs';
 import { openNested, unknownKeys, unknownKeysText } from './strict-args.mjs';
@@ -10799,6 +10800,8 @@ export const TOOLS = [
         ...(onAi ? { base: 'https://services.leadconnectorhq.com' } : {}),
         headers: { sourceid: args.locationId },
       };
+      const hours = await rawHoursRefusal({ method, path: args.path, body, read: (path) => gw.call('GET', path, undefined, callOpts) });
+      if (hours) return hours;
       const sent = { method, path: args.path, body, locationId: args.locationId };
       if (method === 'GET') {
         const response = await gw.call('GET', args.path, undefined, callOpts);

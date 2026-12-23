@@ -80,7 +80,7 @@ test('get_calendar reads once, drops stored-only keys and reports the replace ri
   assert.equal(res.data.calendar.teamMembers.length, 1);
   assert.equal(res.data.calendar.id, CAL);
   for (const k of CALENDAR_REFUSED_KEYS.filter((key) => key !== 'id')) assert.ok(!(k in res.data.calendar), `${k} must not be in the normalised calendar`);
-  assert.ok(res.data.replaceRisk.nonEmpty.includes('openHours'));
+  assert.deepEqual(res.data.replaceRisk.needsAck, []);
   assert.ok(res.data.writableKeys.includes('eventColor'));
 });
 
@@ -93,15 +93,15 @@ test('get_calendar refuses an unsafe id and a calendar from another location', a
   assert.match(res.detail, /location/);
 });
 
-test('buildCalendarBody sends only the changed keys plus the stored teamMembers', () => {
+test('buildCalendarBody sends only the changed keys plus the stored teamMembers and opening hours', () => {
   const stored = storedCalendar();
   const { body, changed } = buildCalendarBody(stored, { eventColor: '#B91C1C', enableRecurring: false });
   assert.deepEqual(changed, ['eventColor']);
-  assert.deepEqual(body, { eventColor: '#B91C1C', teamMembers: stored.teamMembers });
+  assert.deepEqual(body, { eventColor: '#B91C1C', teamMembers: stored.teamMembers, openHours: stored.openHours });
 });
 
 test('buildCalendarBody omits teamMembers when none are stored (an empty array is refused 422)', () => {
-  const { body } = buildCalendarBody(storedCalendar({ calendarType: 'event', teamMembers: [] }), { slug: 'new-slug' });
+  const { body } = buildCalendarBody(storedCalendar({ calendarType: 'event', teamMembers: [], openHours: {} }), { slug: 'new-slug' });
   assert.deepEqual(body, { slug: 'new-slug' });
 });
 
@@ -121,31 +121,23 @@ test('buildCalendarBody refuses keys proven refused and keys outside the typed p
   }
 });
 
-test('update_calendar preview reads the calendar, writes nothing and warns about the replace rule', async () => {
+test('update_calendar preview reads the calendar, writes nothing and shows the hours that go along', async () => {
   const gw = fakeGateway();
   const res = await tool('update_calendar').handler({ locationId: LOC, calendarId: CAL, patch: { eventColor: '#B91C1C' }, confirm: false }, deps(gw));
   assert.equal(res.ok, true);
   assert.equal(res.data.preview, true);
   assert.deepEqual(gw.calls.map((c) => c.method), ['GET']);
-  assert.deepEqual(Object.keys(res.data.body).sort(), ['eventColor', 'teamMembers']);
-  assert.match(res.data.replaceRisk.warning, /reset/);
-});
-
-test('update_calendar refuses a confirmed write over non-empty openHours unless acceptReplaceRisk is true', async () => {
-  const gw = fakeGateway();
-  const res = await tool('update_calendar').handler({ locationId: LOC, calendarId: CAL, patch: { eventColor: '#B91C1C' }, confirm: true }, deps(gw));
-  assert.equal(res.ok, false);
-  assert.match(res.detail, /acceptReplaceRisk/);
-  assert.ok(!gw.calls.some((c) => c.method === 'PUT'));
+  assert.deepEqual(Object.keys(res.data.body).sort(), ['eventColor', 'openHours', 'teamMembers']);
+  assert.match(res.data.replaceRisk.warning, /opening hours/);
 });
 
 test('update_calendar confirmed: one GET, one partial PUT, a separate GET, and before/after with applied per key', async () => {
   const gw = fakeGateway();
-  const res = await tool('update_calendar').handler({ locationId: LOC, calendarId: CAL, patch: { eventColor: '#B91C1C', slug: 'new-slug' }, confirm: true, acceptReplaceRisk: true }, deps(gw));
+  const res = await tool('update_calendar').handler({ locationId: LOC, calendarId: CAL, patch: { eventColor: '#B91C1C', slug: 'new-slug' }, confirm: true }, deps(gw));
   assert.equal(res.ok, true);
   assert.deepEqual(gw.calls.map((c) => c.method), ['GET', 'PUT', 'GET']);
   const put = gw.calls[1];
-  assert.deepEqual(Object.keys(put.body).sort(), ['eventColor', 'slug', 'teamMembers']);
+  assert.deepEqual(Object.keys(put.body).sort(), ['eventColor', 'openHours', 'slug', 'teamMembers']);
   for (const k of CALENDAR_REFUSED_KEYS) assert.ok(!(k in put.body));
   assert.deepEqual(res.data.changes.eventColor, { before: '#16B364', sent: '#B91C1C', after: '#B91C1C', applied: true });
   assert.equal(res.data.changes.slug.applied, true);
@@ -155,24 +147,21 @@ test('update_calendar confirmed: one GET, one partial PUT, a separate GET, and b
 
 test('update_calendar reports a key the server accepted but did not store as applied:false', async () => {
   const gw = fakeGateway({ onCalendarPut: (cal, body) => ({ ...cal, slug: body.slug }) });
-  const res = await tool('update_calendar').handler({ locationId: LOC, calendarId: CAL, patch: { eventColor: '#B91C1C', slug: 'new-slug' }, confirm: true, acceptReplaceRisk: true }, deps(gw));
+  const res = await tool('update_calendar').handler({ locationId: LOC, calendarId: CAL, patch: { eventColor: '#B91C1C', slug: 'new-slug' }, confirm: true }, deps(gw));
   assert.equal(res.data.changes.eventColor.applied, false);
   assert.equal(res.data.changes.slug.applied, true);
   assert.equal(res.data.outcome, 'partial');
 });
 
-test('update_calendar names guarded fields the PUT reset (openHours emptied by a replace)', async () => {
-  const gw = fakeGateway({ onCalendarPut: (cal, body) => ({ ...cal, ...body, openHours: {} }) });
-  const res = await tool('update_calendar').handler({ locationId: LOC, calendarId: CAL, patch: { enableRecurring: true }, confirm: true, acceptReplaceRisk: true }, deps(gw));
-  assert.equal(res.ok, true);
-  assert.deepEqual(res.data.guardedFieldsChanged, ['openHours']);
-  assert.ok(res.data.guardedBefore.openHours);
-  assert.match(res.data.warning, /openHours/);
+test('update_calendar names a slot field that the PUT reset', async () => {
+  const gw = fakeGateway({ onCalendarPut: (cal, body) => ({ ...cal, ...body, slotDuration: 60 }) });
+  const res = await tool('update_calendar').handler({ locationId: LOC, calendarId: CAL, patch: { enableRecurring: true }, confirm: true }, deps(gw));
+  assert.equal(res.ok, true); assert.deepEqual(res.data.guardedFieldsChanged, ['slotDuration']); assert.deepEqual(res.data.guardedBefore, { slotDuration: 30 }); assert.match(res.data.warning, /slotDuration/);
 });
 
 test('update_calendar with no actual change sends nothing', async () => {
   const gw = fakeGateway();
-  const res = await tool('update_calendar').handler({ locationId: LOC, calendarId: CAL, patch: { eventColor: '#16B364' }, confirm: true, acceptReplaceRisk: true }, deps(gw));
+  const res = await tool('update_calendar').handler({ locationId: LOC, calendarId: CAL, patch: { eventColor: '#16B364' }, confirm: true }, deps(gw));
   assert.equal(res.ok, true);
   assert.equal(res.data.outcome, 'no-change');
   assert.ok(!gw.calls.some((c) => c.method === 'PUT'));
@@ -180,7 +169,7 @@ test('update_calendar with no actual change sends nothing', async () => {
 
 test('update_calendar surfaces a refused PUT and still does not claim a change', async () => {
   const gw = fakeGateway({ putStatus: 422 });
-  const res = await tool('update_calendar').handler({ locationId: LOC, calendarId: CAL, patch: { eventColor: '#B91C1C' }, confirm: true, acceptReplaceRisk: true }, deps(gw));
+  const res = await tool('update_calendar').handler({ locationId: LOC, calendarId: CAL, patch: { eventColor: '#B91C1C' }, confirm: true }, deps(gw));
   assert.equal(res.ok, false);
   assert.equal(res.httpStatus ?? res.data?.httpStatus ?? 422, 422);
 });

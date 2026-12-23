@@ -40,9 +40,10 @@ creates a staff record for every user, and turns on staff e-mails for every book
 `search_actions` → `calendars-v3__create-calendar`, `calendars-v3__update-calendar`, `calendars-v3__get-calendar-events`,
 `calendars-v3__create-appointment`, `calendars-v3__edit-appointment`, the event-calendar schedule ops. Traps:
 
-- 🔴 **The calendar PUT replaces.** A body naming only slot fields reset `openHours` to `{}`; the calendar then still
-  read active and rendered its widget while offering **no slots**. GET the calendar, change the whole document, send it
-  back, then check a field you did NOT send (corpus `40-rules/calendar-put-replaces-it-does-not-merge.md`).
+- 🔴 **A calendar save that does not name `openHours` empties the opening hours.** It keeps every other field (live
+  2026-12-23). Such a calendar still read active and rendered its widget while it offered **no slots** (2026-09-07); where a
+  schedule governs the calendar, the times come from the schedule. `update_calendar` sends the stored hours along; `raw_request` refuses such a PUT and gives you the hours to send, one row for each day. With the
+  public `calendars-v3__update-calendar` name the hours and the slot fields too: one such save reset both (2026-07-17).
 - 🔴 **`startTime`/`endTime` on the events read are epoch MILLISECONDS.** An ISO string answers 200 with no events — a
   booked day looks free.
 - 🔴 **`toNotify: false` is not silent.** The calendar's notification settings decide; a confirmation went out with it.
@@ -90,7 +91,7 @@ Use these before a raw_request PUT. Each write previews with `confirm: false` (o
 | Tool | What it does | Body it sends | Proof |
 |---|---|---|---|
 | `get_calendar` | `GET /calendars/{calendarId}` (services host), normalised: settings, slot fields, `openHours`, `availabilities`, team members. Returns `writableKeys` and `replaceRisk` | none (read) | read route; the tool itself not yet run live |
-| `update_calendar` | Changes named settings (`patch`, 17 typed keys): calendarType (`round_robin` or `collective` only), slug, eventColor, enableRecurring, autoConfirm, allowCancellation, allowReschedule, enableConsentCheck, enableGuests, stickyContact, formSubmitType, preBuffer, slotBuffer, slotDuration, slotInterval, allowBookingAfter, allowBookingAfterUnit | `{<changed keys>, teamMembers: <stored>}`; the team is left out when none is stored (an empty team is refused 422) | the 15 keys other than slug were each set and restored on a TEST calendar with this body shape, read back on a separate GET, on 2026-11-09; slug and calendarType (collective to round_robin and back) were proven on 2026-11-27; the tool itself not yet run live |
+| `update_calendar` | Changes named settings (`patch`, 17 typed keys): calendarType (`round_robin` or `collective` only), slug, eventColor, enableRecurring, autoConfirm, allowCancellation, allowReschedule, enableConsentCheck, enableGuests, stickyContact, formSubmitType, preBuffer, slotBuffer, slotDuration, slotInterval, allowBookingAfter, allowBookingAfterUnit | `{<changed keys>, teamMembers: <stored>, openHours: <stored>}`; the team is left out when none is stored (an empty team is refused 422) | the 15 keys other than slug were each set and restored on a TEST calendar with this body shape, read back on a separate GET, on 2026-11-09; slug and calendarType (collective to round_robin and back) were proven on 2026-11-27; the tool itself not yet run live |
 | `update_event` | Changes a **draft** event's `type` (`rsvp`/`ticketed`) or `locationType` (`online`/`in-person`) | `PUT /events-management/event/{eventId}` with `{locationId, status: <stored>, type}` or `{locationId, status, location: {<stored location>, type}}` | both set and restored on a TEST draft event, read back on a separate GET (2026-11-27); the tool itself not yet run live |
 | `set_calendar_feature_flags` | Turns the location's calendar modules on or off: `isServiceMenuEnabled`, `isRoomEnabled`, `isEquipmentEnabled` | `POST /calendars/location-settings/{locationId}/feature-flags` (services) with all three switches | set and restored, read back on a separate GET (2026-11-09); the tool itself not yet run live |
 | `update_schedule` | Renames a schedule, changes its `timezone`, or replaces its availability `rules` (one `{type:"wday", day, intervals:[{from,to}]}` entry per day) | `PUT /calendars/schedules/{id}` with the GET object minus id, userId, locationId, createdBy, deleted and stamps (userId or locationId in the body answer 422) | name and timezone each set and restored, read back on a separate GET (2026-11-10, 2026-11-13); the tool ran live on name 2026-11-27; rules typed on the proven body, not yet run live |
@@ -101,11 +102,11 @@ Use these before a raw_request PUT. Each write previews with `confirm: false` (o
 
 - 🔴 `update_calendar` never echoes the GET: stored-only keys (createdBy, isSystemGenerated, version, notificationStatus,
   order, productId, priceId, providerId, lastUpdatedBy, formSubmitRedirectUrl, id, locationId) are refused 422 "should not
-  exist", and `openHours` in its read shape fails validation.
-- 🔴 The replace rule still applies. `openHours` and `availabilities` are never re-sent (no write shape is proven), so a
-  confirmed write on a calendar that stores them needs `acceptReplaceRisk: true`. The result lists `guardedFieldsChanged`
-  (openHours, availabilities and the slot fields compared before and after) with the prior values; whether a
-  partial body of this shape leaves `openHours` intact is **unproven** — check that list and `free-slots` after.
+  exist".
+- The stored `openHours` go along with each save, as rows of one day each (a row with several days is refused 422), and are
+  read back. When they are not the same after the save, the answer is an error with the old hours in `openHoursBefore`.
+- `acceptReplaceRisk: true` is asked only for a calendar with `availabilities` (dates with hours of their own): nobody has
+  proven that a save keeps them. `guardedFieldsChanged` names each compared field that moved, with its old content.
 - **Not yet typed (unproven, no set+restore record):** name, description, eventTitle, consentLabel, formSubmitThanksMessage,
   enableSameUserAssignment, enableSameUserAssignmentForReschedule, enableClientPortalBooking, googleInvitationEmails,
   reserveService, countAvailableDaysOnly, showSeatsPerSlot, allowBookingFor, allowBookingForUnit. `update_calendar` refuses them.
