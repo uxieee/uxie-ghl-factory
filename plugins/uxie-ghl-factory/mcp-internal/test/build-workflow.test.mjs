@@ -212,8 +212,7 @@ test('build_workflow maps unresolved-dependency aborts to a failure with report 
 
   assert.equal(result.ok, false);
   assert.equal(result.code, 'UNRESOLVED_DEPS');
-  assert.match(result.detail, /Ghost pipeline/);
-  assert.match(result.detail, /unresolved/i);
+  assert.match(result.detail, /Missing account dependencies: Ghost pipeline/);
   assert.equal(result.data.aborted.startsWith('Missing account dependencies:'), true);
   assert.equal(result.data.unresolved[0].name, 'Ghost pipeline');
   assert.deepEqual(result.data.createdTags, []);

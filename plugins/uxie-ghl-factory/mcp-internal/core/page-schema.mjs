@@ -11,7 +11,8 @@ const enc = encodeURIComponent;
  *  took it away. A version without the key was saved by our own tool before it knew this. The search ends at the live version: what stands behind it
  *  is what the page had once. */
 export function schemaIdOf(record) {
-  const timeOf = (v) => Date.parse(v?.updatedAt) || 0;
+  // A page record has its times as text (45,000 recorded rows); the list of versions beside it has {_seconds}. Both are read.
+  const timeOf = (v) => { const t = v?.updatedAt ?? v?.updated_at; return (typeof t?._seconds === 'number' ? t._seconds * 1000 + (t._nanoseconds ?? 0) / 1e6 : Date.parse(t)) || 0; };
   const rows = [...(record?.versionHistory ?? [])].filter(Boolean).sort((a, b) => timeOf(b) - timeOf(a)); const live = rows.findIndex((v) => v.pageType === 'live');
   return (live === -1 ? rows : rows.slice(0, live + 1)).find((v) => 'schemaMarkupId' in v)?.schemaMarkupId || null;
 }

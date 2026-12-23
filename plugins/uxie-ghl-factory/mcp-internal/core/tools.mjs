@@ -96,7 +96,7 @@ import {
 import { ADD_IT_OFF, BOT_FLOW_PREVIEW, BOT_FLOW_RULE, NO_SECOND_BUILD, botFlowSave, botIdsIn, builtBotFlow, copyElsewhere, isBotFlow, isOn, seenTriggers } from '../../skills/create-ghl-workflow/engine/bot-flow.mjs';
 import { fetchEntities, fetchMarketplace, missingRequiredFields, orchestrate } from '../../skills/create-ghl-workflow/engine/orchestrate.mjs';
 import { buildResolvers } from '../../skills/create-ghl-workflow/engine/resolve.mjs';
-import { onceEach, sayEach } from '../../skills/create-ghl-workflow/engine/name-lookup.mjs';
+import { nextStepFor, onceEach, sayEach } from '../../skills/create-ghl-workflow/engine/name-lookup.mjs';
 import { accountLists, askOnce, isAccountList, unreadNote } from '../../skills/create-ghl-workflow/engine/account-lists.mjs';
 import { makeUuidV4 } from '../../skills/create-ghl-workflow/engine/idgen.mjs';
 import { mixedCaseTagRows, mixedCaseIfElseTags, tagCaseFix, TAG_CASE_NOT_COVERED } from '../../skills/create-ghl-workflow/engine/lints/tag-case.mjs';
@@ -7023,7 +7023,7 @@ export const TOOLS = [
       const remediation = report.botFlow
         ? `The flow ${report.wid} exists, and the build did not end. Look at it: ${readCall({ tool: 'export_workflow', args: { locationId: args.locationId, workflowId: report.wid } })}. Then go on with edit_workflow. ${ADD_IT_OFF} ${NO_SECOND_BUILD} ${BOT_FLOW_RULE}`
         : unresolved.length
-        ? 'Create or rename the unresolved account dependencies, or retry with ignoreUnresolved only if the draft may safely retain unresolved references.'
+        ? `${nextStepFor(unresolved)} ignoreUnresolved:true builds the draft without them; those steps then do nothing.`
         : observedResources
           ? `Inspect the partial resources in data (${observedResources}) and the builder URL when present. Clean up any unintended draft resources before retrying.`
           : 'Inspect data.failureHttp and the partial resource report, clean up any observed dependency resources, correct the upstream failure, then retry the draft build.';
@@ -7379,8 +7379,7 @@ export const TOOLS = [
             `${resolved.unresolved.length} name(s) in these ops ${resolved.unresolved.every((u) => u.among) ? 'mean more than one thing' : 'matched nothing'} on this account: `
             + sayEach(resolved.unresolved).join(', ')
             + (lists.unreadable.length ? `.${unreadNote(lists.unreadable)}` : ''),
-            `${resolved.unresolved.every((u) => u.among) ? 'Write the id of the one that you mean' : 'Check the spelling against list_account_entities'}, or pass ignoreUnresolved:true to `
-            + 'write the op anyway (a name on the wire moves nothing).',
+            `${nextStepFor(resolved.unresolved)} ignoreUnresolved:true writes the op anyway (a name in the place of an id moves nothing).`,
           );
         }
         for (const u of onceEach(resolved.unresolved)) warnings.push(`UNRESOLVED (ignored): ${u.where} '${u.name}'${u.times > 1 ? ` (${u.times} times)` : ''}`);

@@ -45,6 +45,13 @@ export function dueDateFault(value) {
   return null;
 }
 
+/** Build and edit: refuse two users in one task. The step has one, and HighLevel would keep the second as a key that does nothing. A `user` that `before` held already is left alone. */
+export function enforceOneUser(after, before = []) {
+  const was = new Map(before.filter((t) => t?.type === TYPE).map((t) => [t.id, show(t.attributes?.user)]));
+  const two = after.filter((t) => t?.type === TYPE && t.attributes?.user && t.attributes.assignedTo !== undefined && t.attributes.user !== t.attributes.assignedTo && was.get(t.id) !== show(t.attributes.user));
+  if (two.length) throw new IRError('TWO_VALUES', two.map((t) => `The task step '${t.name ?? t.id}' names two users: "user" is ${show(t.attributes.user)}, and "assignedTo" is ${show(t.attributes.assignedTo)}. A task has one. Send one of the two words.`).join('\n'));
+}
+
 /** Build and edit: refuse a due date that this write brings in. A due date that `before` held already is left alone. */
 export function enforceDueDates(after, before = []) {
   const was = new Map(before.filter((t) => t?.type === TYPE).map((t) => [t.id, show(t.attributes?.dueDate)]));

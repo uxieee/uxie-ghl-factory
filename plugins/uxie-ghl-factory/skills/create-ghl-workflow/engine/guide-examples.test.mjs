@@ -26,7 +26,7 @@ function examples(file) {
 }
 /** A workflow that holds every step that the ops name, with a step behind it. */
 function workflowFor(ops) {
-  const type = (op) => (op.attrPatch?.stageId ? ['internal_update_opportunity', { type: 'internal_update_opportunity', stageId: 'old-stage', status: 'open' }] : ['add_contact_tag', { tags: ['x'] }]);
+  const type = (op) => (op.attrPatch?.stageId ? ['internal_update_opportunity', { type: 'internal_update_opportunity', allowBackward: false, __customInputFields__: [['pipelineId', 'old-pipeline'], ['pipelineStageId', 'old-stage'], ['status', 'open']].map(([filterField, value]) => ({ filterField, value })), __customInputs__: {} }] : ['add_contact_tag', { tags: ['x'] }]);
   const ids = new Map(); for (const op of ops) for (const k of ['stepId', 'afterId', 'beforeId', 'containerId']) if (op[k] && !ids.has(op[k])) ids.set(op[k], type(op));
   const rows = [...ids, ['last-step', ['add_contact_tag', { tags: ['y'] }]]];
   return rows.map(([id, [t, attributes]], i) => ({ id, type: t, name: `Step ${id}`, order: i, attributes, next: rows[i + 1]?.[0] ?? null, ...(i ? { parentKey: rows[i - 1][0] } : {}) }));

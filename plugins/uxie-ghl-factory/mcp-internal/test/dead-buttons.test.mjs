@@ -14,7 +14,7 @@ test('which button leads nowhere, and why', () => {
   const dead = [
     [{ action: v('step-path'), stepPath: v('') }, /no step/], [{ action: v('go-to-funnel-step') }, /no step/], [{ action: v('url'), visitWebsite: v({ url: '', newTab: false }) }, /no address/], [{ action: v('url'), visitWebsite: v({ url: '#' }) }, /no address/],
     [{ action: v('openPopup') }, /no popup/], [{ action: v('openPopup'), popupId: v('hl_main_popup-gone') }, /popup.*not on this page/], [{ action: v('sell-product'), productId: v('') }, /no product/], [{ action: v('sell-product'), productId: v({ id: 'p1' }), saleAction: v('step-path'), stepPath: v('') }, /after the sale.*no step/], [{ action: v('buy-now'), storeProductId: v('') }, /no product/], [{ action: v('add-to-cart') }, /no product/], [{ action: v('go-to-product-collection') }, /no collection/],
-    [{ action: v('click-to-call'), phoneNumber: v(' ') }, /no phone number/], [{ action: v('click-to-sms') }, /no phone number/], [{ action: v('click-to-mail') }, /no mail address/], [{ action: v('download-file'), downloadFile: v({ fileUrl: '', fileName: 'a' }) }, /no file/], [{ action: v('scroll-to-element'), scrollToElement: v('') }, /no element/], [{ action: v('scroll-to-element'), scrollToElement: v('heading-gone') }, /element.*not on this page/], [{ action: v('show-hide-element'), hideElements: v([]), showElements: v([]) }, /no element/],
+    [{ action: v('click-to-call'), phoneNumber: v(' ') }, /no phone number/], [{ action: v('click-to-sms') }, /no phone number/], [{ action: v('click-to-mail') }, /no mail address/], [{ action: v('download-file'), downloadFile: v({ fileUrl: '', fileName: 'a' }) }, /no file/], [{ action: v('scroll-to-element'), scrollToElement: v('') }, /no element/], [{ action: v('scroll-to-element'), scrollToElement: v('heading-gone') }, /element is not found in the content of this page$/], [{ action: v('show-hide-element'), hideElements: v([]), showElements: v([]) }, /no element/],
     [{ action: v('') }, /no action/], [{ action: v('none') }, /no action/], [{}, /no action/], [{ action: v('goToNextStep') }, /goToNextStep.*does not know/],
   ];
   for (const [extra, why] of dead) { const rows = deadButtons(page(node(extra))); assert.equal(rows.length, 1, JSON.stringify(extra)); assert.match(rows[0].why, why); assert.deepEqual([rows[0].id, rows[0].text], ['button-1', 'Buy now']); }
@@ -24,6 +24,11 @@ test('which button leads nowhere, and why', () => {
   for (const meta of ['image', 'image-feature', 'svg']) { const key = meta === 'svg' ? 'svgImageActions' : 'imageActions'; assert.deepEqual(deadButtons(page(node({ [key]: v('none') }, meta))), []); assert.equal(deadButtons(page(node({ [key]: v('url'), visitWebsite: v({ url: '' }) }, meta))).length, 1, meta); }
   for (const meta of ['form', 'heading', 'nav-menu']) for (const extra of [{ action: v('') }, { action: v('url') }]) assert.deepEqual(deadButtons(page(node(extra, meta))), []);
   assert.equal(deadButtons({ sections: [], popupsList: [{ id: 'hl_main_popup-1', elements: [node({ action: v('') })] }] }).length, 1);
+});
+
+test('a target that this page does not hold can stand in a global section: the reason says that, and does not call it gone', () => {
+  const to = node({ action: v('scroll-to-element'), scrollToElement: v('heading-far') }); const pageData = page(to); pageData.sections.push({ id: 'section-shared', isGlobal: true, elements: [{ id: 'heading-shared', meta: 'heading' }] });
+  assert.match(deadButtons(pageData)[0].why, /not found in the content of this page; a global section can hold it/); to.extra.scrollToElement = v('heading-shared'); assert.deepEqual(deadButtons(pageData), []);
 });
 
 test('with the steps of the funnel: a step that is not there, and "next step" on the last one', () => {

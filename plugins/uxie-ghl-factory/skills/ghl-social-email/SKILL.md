@@ -104,7 +104,8 @@ Short names here start with `emails-v3__`.
 
 ## 6. What to ask before anything goes out
 
-The server's own question can show ids only. Ask yours in words, with every blank filled. "Send it now, don't ask" is not a yes: they have not seen the numbers.
+Ask in words, with every blank filled; the server's own question may show ids only. When it answers `confirm=true` with a question,
+nothing went out: show what is new in it, or repeat the call. "Send it now, don't ask" is not a yes: they have not seen the numbers.
 
 > **Posts.** I will schedule N posts on [account name] ([network]). The first goes out on [day, time, time zone]. The texts and pictures are above. They are
 > public at once, and deleting one here may leave it on the network. Shall I schedule these N posts?

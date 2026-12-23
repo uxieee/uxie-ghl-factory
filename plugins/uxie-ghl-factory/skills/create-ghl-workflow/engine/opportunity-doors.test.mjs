@@ -60,15 +60,13 @@ test('door 4: an edit-op insert of the WIRE type compiles the same rows; names a
   }], { ctx: ctx(), idGen: makeSeededIdGen('e') }), (e) => e.code === 'UNRESOLVED_NAME');
 });
 
-test('door 5: a modifyStep that patches a NAME onto an opportunity step is refused at commit', () => {
+test('door 5: a modifyStep that patches a NAME without an id onto an opportunity step is refused, in the operation itself', () => {
   const stored = [{
     id: 's1', type: 'internal_update_opportunity', name: 'Move', next: null, order: 0,
     attributes: { allowBackward: false, type: 'internal_update_opportunity', __customInputs__: {}, __customInputFields__: [] },
   }];
-  const { templates, diff } = applyOps(stored, [{ op: 'modifyStep', stepId: 's1', attrPatch: { stage: 'Engaged', status: 'won' } }],
-    { ctx: ctx(), idGen: makeSeededIdGen('m') });
-  const fresh = { status: 'draft', version: 1, workflowData: { templates: stored } };
-  assert.throws(() => editCommitBody(fresh, templates, diff, 'uid', { assumeAssociated: true }),
+  // The tool turns the name into an id before (resolve.mjs). A caller of the engine that did not is stopped here.
+  assert.throws(() => applyOps(stored, [{ op: 'modifyStep', stepId: 's1', attrPatch: { stage: 'Engaged', status: 'won' } }], { ctx: ctx(), idGen: makeSeededIdGen('m') }),
     (e) => e.code === 'UNRESOLVED_NAME' && /stage/.test(e.message));
 });
 

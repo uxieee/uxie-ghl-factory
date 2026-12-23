@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LOC, para, pageOf, savedPage } from './helpers/page-fake.mjs';
 import { tempDir } from './_tmp.mjs';
+import { schemaIdOf } from '../core/page-schema.mjs';
 
 const OWN = { '@type': 'LocalBusiness', name: 'Shop' };
 const row = (n, pageType, more = {}) => ({ version_id: `old-${n}`, pageType, updated_at: { _seconds: n, _nanoseconds: 0 }, ...more });
@@ -33,6 +34,14 @@ test('which schema: that of the newest version, as the page builder takes it; th
     [[row(9, 'draft'), row(5, 'live'), row(3, 'draft', { schemaMarkupId: 'own-old' })], undefined], [[row(5, 'live', { schemaMarkupId: null }), row(3, 'live', { schemaMarkupId: 'own-old' })], undefined], [[row(9, 'draft'), row(3, 'draft', { schemaMarkupId: 'own-1' })], 'own-1'],
     [[row(5, 'live')], undefined], [[], undefined]]) {
     const p = await finished({ versions }); await ways.edit(p); assert.deepEqual(sent(p), [want]); assert.equal('schemaMarkupId' in p.saves()[0].body, want !== undefined);
+  }
+});
+
+test('the newest version is found when the time is a text and when it is {_seconds}, in any order of the list', () => {
+  const at = (n) => new Date(n * 1000).toISOString(); const seconds = (n) => ({ _seconds: n, _nanoseconds: 0 });
+  for (const [older, newer] of [[at(50), at(90)], [seconds(50), seconds(90)], [at(50), seconds(90)], [seconds(50), at(90)], [{ _seconds: 90, _nanoseconds: 1e6 }, { _seconds: 90, _nanoseconds: 5e6 }]]) {
+    const rows = [{ pageType: 'draft', updatedAt: older, schemaMarkupId: 'old-1' }, { pageType: 'draft', updatedAt: newer, schemaMarkupId: 'new-1' }];
+    for (const versionHistory of [rows, [...rows].reverse(), rows.map(({ updatedAt, ...r }) => ({ ...r, updated_at: updatedAt }))]) assert.equal(schemaIdOf({ versionHistory }), 'new-1', JSON.stringify(versionHistory));
   }
 });
 

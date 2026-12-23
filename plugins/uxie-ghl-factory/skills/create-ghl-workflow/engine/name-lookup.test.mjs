@@ -1,7 +1,7 @@
 // One place turns a name into an id, and it never chooses between two things with one name (bl-1511, bl-1590).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { choicesOf, lookUp, sayEach, unresolvedEntry } from './name-lookup.mjs';
+import { choicesOf, lookUp, nextStepFor, sayEach, unresolvedEntry } from './name-lookup.mjs';
 import { buildResolvers, resolveIR } from './resolve.mjs';
 import { accountLists } from './account-lists.mjs';
 
@@ -37,9 +37,25 @@ test('a stage: only in the named pipeline; without one it is refused when two pi
 });
 
 test('nothing with the name: what there is, when the list is short', () => {
-  assert.deepEqual(lookUp('pipeline', 'Sale', LISTS), { known: [`"Sales" = ${id(1, 'p')}`, `"Service" = ${id(2, 'p')}`] }); assert.deepEqual(lookUp('user', 'Ada', LISTS), {}); assert.deepEqual(lookUp('contactField', 'Cityy', LISTS), {});
-  assert.deepEqual(lookUp('form', 'x', { forms: Array.from({ length: 21 }, (_, i) => ({ id: `f${i}`, name: `F${i}` })) }), {}); assert.equal(choicesOf({}), ''); assert.deepEqual(lookUp('workflow', '', LISTS).id, undefined); assert.deepEqual(lookUp('workflow', 'x', undefined), {});
+  assert.deepEqual(lookUp('pipeline', 'Sale', LISTS), { known: [`"Sales" = ${id(1, 'p')}`, `"Service" = ${id(2, 'p')}`] }); assert.deepEqual(lookUp('user', 'Ada', LISTS), {}); assert.equal(choicesOf({}), ''); assert.deepEqual(lookUp('workflow', '', LISTS).id, undefined); assert.deepEqual(lookUp('workflow', 'x', undefined), {});
   const entry = unresolvedEntry('a.b', 'Sale', lookUp('pipeline', 'Sale', LISTS)); assert.deepEqual({ ...entry }, { where: 'a.b', name: 'Sale' }); assert.equal(sayEach([entry])[0], `a.b 'Sale' (the account has: "Sales" = ${id(1, 'p')}; "Service" = ${id(2, 'p')})`);
+});
+
+test('nothing with the name in a long list: the five nearest names with the id, and how many there are', () => {
+  const words = ['Welcome new lead', 'Welcome back', 'Lead welcome', 'Welcome', 'Wellcome call', 'New lead welcome email', 'Invoice reminder']; const workflows = Array.from({ length: 30 }, (_, i) => ({ id: id(i + 1, 'w'), name: words[i] ?? `Zz ${i}`, status: 'draft' }));
+  const hit = lookUp('workflow', 'Welcom new leads', { workflows }); assert.equal(hit.total, 30); assert.equal(hit.near.length, 5); assert.equal(hit.near[0], `"Welcome new lead" = ${id(1, 'w')}`); assert.ok(hit.near.every((x) => /[Ww]el/.test(x)), hit.near.join());
+  assert.equal(choicesOf(hit), ` (none of the 30 in the account has this name; the nearest: ${hit.near.join('; ')})`); assert.equal(choicesOf(lookUp('workflow', 'Qqq', { workflows })), ' (none of the 30 in the account has this name; no name comes near)');
+  assert.deepEqual(lookUp('contactField', 'Cityy', LISTS).near, ['"City" = contact.city_2', '"City" = city'], 'a field of the account and one that every account has'); assert.equal(lookUp('workflow', 'x', { workflows: workflows.slice(0, 20) }).known.length, 20, 'up to 20: all of them');
+  assert.deepEqual(lookUp('workflow', 'VIP', { workflows: [...workflows, { id: id(40, 'w'), name: 'VIP customers of the north and the south' }] }).near, [`"VIP customers of the north and the south" = ${id(40, 'w')}`], 'a part of a long name');
+  // Names in other scripts, of one letter, or of signs only: no error, and no wrong neighbour.
+  for (const name of ['é', '東京', '🎉', '...']) assert.deepEqual(lookUp('workflow', name, { workflows }).near, [], name);
+  const entry = unresolvedEntry('a.b', 'Welcom new leads', hit); assert.deepEqual(Object.keys(entry), ['where', 'name']); assert.match(sayEach([entry])[0], /none of the 30 in the account/);
+});
+
+test('what to do next: a doubled name is never made or renamed; only a name that nobody has', () => {
+  const twice = unresolvedEntry('a', 'Welcome', lookUp('workflow', 'Welcome', LISTS)), nobody = unresolvedEntry('b', 'Ghost', lookUp('pipeline', 'Ghost', LISTS));
+  assert.equal(nextStepFor([twice]), 'Write the id of the one that you mean; make or rename nothing for it.'); assert.match(nextStepFor([nobody]), /^Check the spelling\. Only when the account really does not have it: make it first, with the user's yes\.$/);
+  assert.equal(nextStepFor([twice, nobody]), "For 'Welcome': write the id of the one that you mean; make or rename nothing for it. For 'Ghost': check the spelling. Only when the account really does not have it: make it first, with the user's yes.");
 });
 
 const step = (type, attributes, more = {}) => ({ ref: 'x', kind: 'action', type, attributes, ...more });
@@ -70,6 +86,12 @@ test('a branch on a stage takes the pipeline that stands beside it; a long word 
 });
 test('an unknown word in a list of ids is named too; an id and a merge tag pass', () => {
   const go = (value) => resolveIR({ triggers: [{ type: 't', filters: [{ field: 'form.id', value }] }] }, buildResolvers(LISTS)).unresolved.map((u) => u.name); assert.deepEqual(go(['Ghost', id(9, 'f')]), ['Ghost']); assert.deepEqual(go([id(9, 'f')]), []);
+});
+
+test('a list for a field of an app that ends in ".id" goes out as it is; one value there, and our own fields, are judged as before', () => {
+  const go = (field, value, type = 'app_trigger') => resolveIR({ triggers: [{ ...(type ? { type } : {}), filters: [{ field, value }] }] }, buildResolvers(LISTS)).unresolved.map((u) => u.where);
+  assert.deepEqual(go('payload.sender.id', ['ada', 'bob']), []); assert.deepEqual(go('payload.sender.id', 'ada'), ['trigger app_trigger filter payload.sender.id']); assert.deepEqual(go('form.id', ['Ghost']), ['trigger app_trigger filter form.id']);
+  assert.deepEqual(go('form.id', 'Ghost', null), ['trigger filter form.id'], 'a changed trigger names no type');
 });
 
 test('two workflows with one name: their folders are read then, and only then', async () => {

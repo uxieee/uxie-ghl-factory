@@ -25,9 +25,13 @@ commit bodies carry the detail.
   an added step, a changed step and a trigger, for every kind: pipeline, stage, calendar, user, workflow, form, template, agent, custom field and the rest.
   Before, HighLevel stored the name itself and the step did nothing, or a build took the first one in the list: in recorded accounts 46 of 1,855 workflows
   shared a name with another one, 29 of them a published one with a draft. Now a name that nobody has, or that two things have, stops the call before any
-  write, and the answer lists what to write instead, each with its id, and a workflow with its status, folder and last change. A list stands there once, also when many steps need it.
-  A stage is looked up only in its pipeline; in a changed step that is the pipeline of the step. The label of a standard field, such as `First Name`, is read.
-  An id is accepted wherever a name is. An unknown word in a list of ids of a trigger filter is refused too; it was stored.
+  write. The answer gives what to write instead, with the id: all things with this name (a workflow with its status, folder and last change); for a name that nobody has,
+  everything of this kind up to 20, otherwise the five nearest names and how many there are. Each list stands there once, also when many steps need it. Making or renaming
+  something is advised only for a name that nobody has.
+  A changed card step takes the same words as a new one (`pipeline`, `stage`, `pipelineId`, `stageId`, `status`, `value`, `lostReason`), in all three kinds of card steps;
+  before, they were refused, or they stood beside the real value and did nothing. A stage is looked up only in its pipeline; in a changed step that is the pipeline of the
+  step. A task takes `user` as well as `assignedTo`; two different people in one task are refused. The label of a standard field, such as `First Name`, is read.
+  An id is accepted wherever a name is. An unknown word in a list of ids of a trigger filter is refused too, for HighLevel's own fields; it was stored.
 - **The bot of a chat flow can be given by its name** (`convTriggerBotId`). Before, the answer said that the account has no such bot. A chat bot and a phone
   agent with the same name are told apart by the step that names them.
 - **`create_smart_list` refuses a list that would show everybody** (bl-1598): when the filter matches the whole account, and when it could not be counted. Both were

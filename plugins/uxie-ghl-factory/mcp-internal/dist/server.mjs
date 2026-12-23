@@ -96079,9 +96079,9 @@ var ParseStatus = class _ParseStatus {
     }
     return { status: status.value, value: arrayValue };
   }
-  static async mergeObjectAsync(status, pairs2) {
+  static async mergeObjectAsync(status, pairs3) {
     const syncPairs = [];
-    for (const pair of pairs2) {
+    for (const pair of pairs3) {
       const key = await pair.key;
       const value = await pair.value;
       syncPairs.push({
@@ -96091,9 +96091,9 @@ var ParseStatus = class _ParseStatus {
     }
     return _ParseStatus.mergeObjectSync(status, syncPairs);
   }
-  static mergeObjectSync(status, pairs2) {
+  static mergeObjectSync(status, pairs3) {
     const finalObject = {};
-    for (const pair of pairs2) {
+    for (const pair of pairs3) {
       const { key, value } = pair;
       if (key.status === "aborted")
         return INVALID;
@@ -97952,11 +97952,11 @@ var ZodObject = class _ZodObject extends ZodType {
         }
       }
     }
-    const pairs2 = [];
+    const pairs3 = [];
     for (const key of shapeKeys) {
       const keyValidator = shape[key];
       const value = ctx.data[key];
-      pairs2.push({
+      pairs3.push({
         key: { status: "valid", value: key },
         value: keyValidator._parse(new ParseInputLazyPath(ctx, value, ctx.path, key)),
         alwaysSet: key in ctx.data
@@ -97966,7 +97966,7 @@ var ZodObject = class _ZodObject extends ZodType {
       const unknownKeys2 = this._def.unknownKeys;
       if (unknownKeys2 === "passthrough") {
         for (const key of extraKeys) {
-          pairs2.push({
+          pairs3.push({
             key: { status: "valid", value: key },
             value: { status: "valid", value: ctx.data[key] }
           });
@@ -97987,7 +97987,7 @@ var ZodObject = class _ZodObject extends ZodType {
       const catchall = this._def.catchall;
       for (const key of extraKeys) {
         const value = ctx.data[key];
-        pairs2.push({
+        pairs3.push({
           key: { status: "valid", value: key },
           value: catchall._parse(
             new ParseInputLazyPath(ctx, value, ctx.path, key)
@@ -98000,7 +98000,7 @@ var ZodObject = class _ZodObject extends ZodType {
     if (ctx.common.async) {
       return Promise.resolve().then(async () => {
         const syncPairs = [];
-        for (const pair of pairs2) {
+        for (const pair of pairs3) {
           const key = await pair.key;
           const value = await pair.value;
           syncPairs.push({
@@ -98014,7 +98014,7 @@ var ZodObject = class _ZodObject extends ZodType {
         return ParseStatus.mergeObjectSync(status, syncPairs);
       });
     } else {
-      return ParseStatus.mergeObjectSync(status, pairs2);
+      return ParseStatus.mergeObjectSync(status, pairs3);
     }
   }
   get shape() {
@@ -98627,20 +98627,20 @@ var ZodRecord = class _ZodRecord extends ZodType {
       });
       return INVALID;
     }
-    const pairs2 = [];
+    const pairs3 = [];
     const keyType = this._def.keyType;
     const valueType = this._def.valueType;
     for (const key in ctx.data) {
-      pairs2.push({
+      pairs3.push({
         key: keyType._parse(new ParseInputLazyPath(ctx, key, ctx.path, key)),
         value: valueType._parse(new ParseInputLazyPath(ctx, ctx.data[key], ctx.path, key)),
         alwaysSet: key in ctx.data
       });
     }
     if (ctx.common.async) {
-      return ParseStatus.mergeObjectAsync(status, pairs2);
+      return ParseStatus.mergeObjectAsync(status, pairs3);
     } else {
-      return ParseStatus.mergeObjectSync(status, pairs2);
+      return ParseStatus.mergeObjectSync(status, pairs3);
     }
   }
   get element() {
@@ -98682,7 +98682,7 @@ var ZodMap = class extends ZodType {
     }
     const keyType = this._def.keyType;
     const valueType = this._def.valueType;
-    const pairs2 = [...ctx.data.entries()].map(([key, value], index) => {
+    const pairs3 = [...ctx.data.entries()].map(([key, value], index) => {
       return {
         key: keyType._parse(new ParseInputLazyPath(ctx, key, ctx.path, [index, "key"])),
         value: valueType._parse(new ParseInputLazyPath(ctx, value, ctx.path, [index, "value"]))
@@ -98691,7 +98691,7 @@ var ZodMap = class extends ZodType {
     if (ctx.common.async) {
       const finalMap = /* @__PURE__ */ new Map();
       return Promise.resolve().then(async () => {
-        for (const pair of pairs2) {
+        for (const pair of pairs3) {
           const key = await pair.key;
           const value = await pair.value;
           if (key.status === "aborted" || value.status === "aborted") {
@@ -98706,7 +98706,7 @@ var ZodMap = class extends ZodType {
       });
     } else {
       const finalMap = /* @__PURE__ */ new Map();
-      for (const pair of pairs2) {
+      for (const pair of pairs3) {
         const key = pair.key;
         const value = pair.value;
         if (key.status === "aborted" || value.status === "aborted") {
@@ -147208,19 +147208,19 @@ function pairRows(now, was, key) {
   const texts2 = now.map((row) => JSON.stringify(row));
   const shown = was.map((row) => JSON.stringify(scrubSecrets(row, key)));
   const indexes = (list8, text4) => list8.flatMap((t, i) => t === text4 ? [i] : []);
-  const pairs2 = texts2.map((text4, i) => {
+  const pairs3 = texts2.map((text4, i) => {
     const same8 = indexes(shown, text4);
     if (!same8.length) return null;
     if (same8.every((j) => sameValue(was[j], was[same8[0]]))) return { was: was[same8[0]], isSure: true, at: same8 };
     const rows3 = indexes(texts2, text4);
     return { was: was[same8[rows3.indexOf(i)]], isSure: rows3.length === same8.length, at: same8 };
   });
-  const used = new Set(pairs2.flatMap((p2) => p2?.at ?? []));
+  const used = new Set(pairs3.flatMap((p2) => p2?.at ?? []));
   const left = was.flatMap((_, j) => used.has(j) ? [] : [j]);
-  const changed2 = pairs2.flatMap((p2, i) => p2 ? [] : [i]);
+  const changed2 = pairs3.flatMap((p2, i) => p2 ? [] : [i]);
   const isOne = changed2.length === 1 && left.length === 1 && changed2[0] === left[0] && now.length === was.length;
   const isAlike = (row, old) => !isObject5(row) || !isObject5(old) || Object.entries(row).some(([k, v]) => !["", null, true, false, REDACTED].includes(v) && JSON.stringify(v) === JSON.stringify(scrubSecrets({ [k]: at2(old, k) })[k]));
-  return pairs2.map((p2, i) => p2 ?? { was: was[i], isSure: isOne && isAlike(now[i], was[i]) });
+  return pairs3.map((p2, i) => p2 ?? { was: was[i], isSure: isOne && isAlike(now[i], was[i]) });
 }
 function putBack(sent, stored2) {
   const storedNodes = new Map(groupsOf2(stored2).flatMap((g) => (g.elements ?? []).map((e2) => [e2.id, e2])));
@@ -147263,9 +147263,9 @@ function putBack(sent, stored2) {
       let isNew2 = !Array.isArray(was);
       const fresh2 = [];
       const byId = now.length > 0 && now.every((row) => isObject5(row) && typeof row.id === "string");
-      const pairs2 = byId ? now.map((row) => ({ was: old.find((o) => o?.id === row.id), isSure })) : pairRows(now, old, key).map((p2) => ({ ...p2, isSure: isSure && p2.isSure }));
+      const pairs3 = byId ? now.map((row) => ({ was: old.find((o) => o?.id === row.id), isSure })) : pairRows(now, old, key).map((p2) => ({ ...p2, isSure: isSure && p2.isSure }));
       const list8 = now.map((row, i) => {
-        const [value, part2] = walk5(row, pairs2[i].was, byId ? `${place}.${row.id}` : `${place}[${i}]`, pairs2[i].isSure, key);
+        const [value, part2] = walk5(row, pairs3[i].was, byId ? `${place}.${row.id}` : `${place}[${i}]`, pairs3[i].isSure, key);
         if (part2 !== void 0) {
           fresh2[i] = part2;
           isNew2 = true;
@@ -147883,10 +147883,10 @@ function iconCss(node, extra = {}, styles = {}) {
   const named4 = [["iconStart", "start"], ["iconEnd", "end"]].filter(([key]) => extra[key] !== void 0 || styles.iconColor !== void 0);
   const css = named4.map(([key, side]) => {
     const { unicode, fontFamily, name } = node.extra?.[key]?.value ?? {};
-    const isSet2 = typeof unicode === "string" && /^[\da-f]{2,6}$/i.test(unicode);
-    if (!isSet2 && name) notes.push(`note: visitors see the icon ${key} after the next save in the page builder`);
+    const isSet3 = typeof unicode === "string" && /^[\da-f]{2,6}$/i.test(unicode);
+    if (!isSet3 && name) notes.push(`note: visitors see the icon ${key} after the next save in the page builder`);
     const rule2 = (pseudo, values2) => `.${node.id} .button-icon-${side}${pseudo}{${ICON.map((prop, i) => `${prop}:${values2?.[i] ?? GONE}`).join(";")}}`;
-    return rule2("::before", null) + rule2(":before", isSet2 ? [`"\\${unicode}"`, `"${String(fontFamily ?? "").replace(/["\\]/g, "")}"`, "bold", color] : null);
+    return rule2("::before", null) + rule2(":before", isSet3 ? [`"\\${unicode}"`, `"${String(fontFamily ?? "").replace(/["\\]/g, "")}"`, "bold", color] : null);
   }).join("");
   return { css, notes };
 }
@@ -151546,8 +151546,8 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     );
   };
   const askedFor = ({ method, path, body: body3 }) => {
-    const { parts, at: at4, row } = objectsOf(method, path), above = at4.map((i) => NO_OBJECT.test(parts[i - 1]) || NO_OBJECT.test((row?.[i] ?? "").replace(/[{}]/g, "")) ? null : seenBy(state2).get(parts[i])), fields2 = fieldsOf(path), pairs2 = [...new URLSearchParams(queryOf(path))], ofLocation = pairs2.some(([key, v]) => /^alt(?:Type|_type)$/.test(key) && v === "location");
-    const [account] = [...parts.filter((_, i) => row?.[i] === "{locationId}" || parts[i - 1] === "locations"), ...pairs2.filter(([key]) => /^location(?:Id|_id)$/.test(key) || ofLocation && /^alt(?:Id|_id)$/.test(key)).map(([, v]) => v), ...above, ...pairs2.filter(([key]) => NAMES_OBJECT.test(key) && !NO_OBJECT.test(key) && asksBy(method, path).includes(key)).map(([, v]) => seenBy(state2).get(v))].filter((x) => allowed.has(x));
+    const { parts, at: at4, row } = objectsOf(method, path), above = at4.map((i) => NO_OBJECT.test(parts[i - 1]) || NO_OBJECT.test((row?.[i] ?? "").replace(/[{}]/g, "")) ? null : seenBy(state2).get(parts[i])), fields2 = fieldsOf(path), pairs3 = [...new URLSearchParams(queryOf(path))], ofLocation = pairs3.some(([key, v]) => /^alt(?:Type|_type)$/.test(key) && v === "location");
+    const [account] = [...parts.filter((_, i) => row?.[i] === "{locationId}" || parts[i - 1] === "locations"), ...pairs3.filter(([key]) => /^location(?:Id|_id)$/.test(key) || ofLocation && /^alt(?:Id|_id)$/.test(key)).map(([, v]) => v), ...above, ...pairs3.filter(([key]) => NAMES_OBJECT.test(key) && !NO_OBJECT.test(key) && asksBy(method, path).includes(key)).map(([, v]) => seenBy(state2).get(v))].filter((x) => allowed.has(x));
     const second = [...parts, ...wordsIn(fields2)].some((x) => allowed.has(x) && x !== account);
     return at4.at(-1) === parts.length - 1 || !account || second || above.some((owner) => owner !== account) || [...objectsNamed([...fields2, asJson(body3)], true)].some(({ id }) => !allowed.has(id) && seenBy(state2).get(id) !== account) ? null : account;
   };
@@ -152254,7 +152254,7 @@ function missing(action, extra, { page, steps, isLast }) {
       return isSet(get3("downloadFile")?.fileUrl) ? null : "it has no file";
     case "scroll-to-element": {
       const id = get3("scrollToElement");
-      return !isSet(id) ? "it names no element" : page.ids.has(id) ? null : "its element is not on this page";
+      return !isSet(id) ? "it names no element" : page.ids.has(id) ? null : `its element is not found in the content of this page${page.hasGlobal ? "; a global section can hold it: the funnel keeps its own copy of one" : ""}`;
     }
     case "show-hide-element":
       return isSet(get3("hideElements")) || isSet(get3("showElements")) ? null : "it names no element";
@@ -152266,7 +152266,7 @@ var REFS = { openPopup: "popupId", "sell-product": "productId", "buy-now": "stor
 function deadButtons(pageData, { steps = null, pageId = null } = {}) {
   const groups = [...pageData?.sections ?? [], ...pageData?.popupsList ?? []];
   const nodes = groups.flatMap((g) => g.elements ?? []);
-  const page = { popups: new Set((pageData?.popupsList ?? []).map((p2) => p2.id)), ids: /* @__PURE__ */ new Set([...groups.map((g) => g.id), ...nodes.map((n) => n.id)]) };
+  const page = { popups: new Set((pageData?.popupsList ?? []).map((p2) => p2.id)), ids: /* @__PURE__ */ new Set([...groups.map((g) => g.id), ...nodes.map((n) => n.id)]), hasGlobal: groups.some((g) => g.isGlobal === true) };
   const at4 = (steps ?? []).findIndex((s) => (s.pages ?? []).some((p2) => (p2?.id ?? p2?._id ?? p2?.pageId ?? p2) === pageId));
   const context = { page, steps, isLast: at4 !== -1 && at4 === steps.length - 1 };
   return nodes.flatMap((n) => {
@@ -227702,7 +227702,7 @@ var CATALOG_CORRECTIONS = {
   // lean name" — pattern-matching from it authored the very door that leaked stage names (T1-1).
   internal_update_opportunity: {
     reason: "the wire type name routed around the lean builder and the resolver until parseIR canonicalised it (2026-08-29); the generated index must steer authors at the lean keys, not the wire ones",
-    docNote: "Author as **`update_opportunity`**: `pipeline`/`stage` NAMES on the build path (the resolver turns them into ids) or `pipelineId`/`stageId` on the edit path, plus `status`, `allowBackward`, `updates[]`. `internal_update_opportunity` is accepted as an alias and compiles identically; a NAME that reaches the wire is refused (`UNRESOLVED_NAME`) because GHL stores the word and the step then moves nothing."
+    docNote: "Author as **`update_opportunity`**: `pipeline`/`stage` by name (they become ids) or `pipelineId`/`stageId`, in a new step and in a `modifyStep`, plus `status`, `allowBackward`, `updates[]`. `internal_update_opportunity` is accepted as an alias and compiles identically; a NAME that reaches the wire is refused (`UNRESOLVED_NAME`) because GHL stores the word and the step then moves nothing."
   },
   internal_create_opportunity: {
     reason: `the wire/lean split, plus the correction of 2026-09-07: this type is NOT what "create an opportunity" means. GHL's own description of it says the action WILL NOT EXECUTE when the contact already has an opportunity in the same pipeline, so authoring it for a create-or-update intent silently no-ops for every returning contact`,
@@ -227710,7 +227710,7 @@ var CATALOG_CORRECTIONS = {
   },
   create_opportunity: {
     reason: 'the picker calls this "Create/Update Opportunity" (locale key create_update_opportunity) and the engine used to compile the intent to internal_create_opportunity instead, which only creates (2026-09-06: 31 steps on one client build retyped by hand)',
-    docNote: "The UPSERT, and the default for \"create an opportunity\": it updates the running contact's existing card in that pipeline and creates only when there is none. Author camelCase lean keys \u2014 `pipeline`/`stage` NAMES on the build path (the resolver turns them into ids) or `pipelineId`/`stageId` on the edit path, plus `name`, `source`, `status`, `value`, `lostReasonId`, and the two drawer switches `allowBackward` (move to an earlier stage) and `allowMultiple` (make a second card instead of updating \u2014 the opt-OUT of the upsert). They are mutually exclusive. `pipelineId` is required: GHL's validator emits `pipeline_required` without one."
+    docNote: "The UPSERT, and the default for \"create an opportunity\": it updates the running contact's existing card in that pipeline and creates only when there is none. Author camelCase lean keys \u2014 `pipeline`/`stage` by name (they become ids) or `pipelineId`/`stageId`, in a new step and in a `modifyStep`, plus `name`, `source`, `status`, `value`, `lostReasonId`, and the two drawer switches `allowBackward` (move to an earlier stage) and `allowMultiple` (make a second card instead of updating \u2014 the opt-OUT of the upsert). They are mutually exclusive. `pipelineId` is required: GHL's validator emits `pipeline_required` without one."
   },
   // 🔴 The generated keys for this node are WRONG. Authoring the documented
   // `reactivate: false` was accepted, persisted as an unknown key, and left the
@@ -229413,6 +229413,11 @@ function dueDateFault(value) {
   }
   if (time4 !== void 0 && time4 !== null && !(typeof time4 === "number" && Number.isFinite(time4))) return { found: `has the time ${show(time4)}`, fix: "time is a moment in milliseconds, of which HighLevel reads the hour and the minute in the account's time zone. Leave it out for 00:00." };
   return null;
+}
+function enforceOneUser(after, before = []) {
+  const was = new Map(before.filter((t) => t?.type === TYPE).map((t) => [t.id, show(t.attributes?.user)]));
+  const two = after.filter((t) => t?.type === TYPE && t.attributes?.user && t.attributes.assignedTo !== void 0 && t.attributes.user !== t.attributes.assignedTo && was.get(t.id) !== show(t.attributes.user));
+  if (two.length) throw new IRError("TWO_VALUES", two.map((t) => `The task step '${t.name ?? t.id}' names two users: "user" is ${show(t.attributes.user)}, and "assignedTo" is ${show(t.attributes.assignedTo)}. A task has one. Send one of the two words.`).join("\n"));
 }
 function enforceDueDates(after, before = []) {
   const was = new Map(before.filter((t) => t?.type === TYPE).map((t) => [t.id, show(t.attributes?.dueDate)]));
@@ -231415,6 +231420,75 @@ function updateOpportunityAttributes(a, ref, ctx) {
     if (pipeAt > stageAt) f.unshift(f.splice(pipeAt, 1)[0]);
   }
   return { allowBackward: a.allowBackward ?? false, type: "internal_update_opportunity", __customInputFields__: f, __customInputs__: {} };
+}
+var CARD_ALIASES = { ...CREATE_OPP_ALIASES, ...UPSERT_OPP_ALIASES };
+var CARD_NAMES = ["pipeline", "stage", "lostReason"];
+var CARD_AUTHOR_KEYS = new Set([...UPDATE_OPP_AUTHOR_KEYS, "customFields", "allowMultiple"].filter((k) => !CARD_NAMES.includes(k)));
+var UPSERT_WIRE = { pipelineId: "pipeline_id", stageId: "pipeline_stage_id", status: "opportunity_status", name: "opportunity_name", source: "opportunity_source", value: "monetary_value", allowBackward: "allow_backward", allowMultiple: "allow_multiple" };
+var ROW_OF = { pipelineId: "pipelineId", stageId: "pipelineStageId", value: "monetaryValue" };
+var CARD_STEPS = /* @__PURE__ */ new Set(["create_opportunity", "internal_create_opportunity", "internal_update_opportunity"]);
+var isSet2 = (v) => v !== void 0 && v !== null && v !== "";
+function cardPatch(target, patch, ctx) {
+  if (!CARD_STEPS.has(target?.type) || !patch || typeof patch !== "object" || Array.isArray(patch)) return patch;
+  const ref = target.name ?? target.id, stored2 = target.attributes ?? {}, isUpsert = target.type === "create_opportunity", isCreate = target.type === "internal_create_opportunity";
+  const lean = {}, rest = {}, from = {};
+  for (const [key, value] of Object.entries(patch)) {
+    const word = CARD_ALIASES[key] ?? key;
+    if (!CARD_AUTHOR_KEYS.has(word) || word === "allowBackward" && !isUpsert) {
+      rest[key] = value;
+      continue;
+    }
+    if (from[word] && JSON.stringify(lean[word]) !== JSON.stringify(value)) throw new IRError("TWO_VALUES", `modifyStep '${ref}': '${from[word]}' and '${key}' are the same field, and they have two values (${JSON.stringify(lean[word])} and ${JSON.stringify(value)}). Send one of them.`);
+    lean[word] = value;
+    from[word] ??= key;
+  }
+  refuseUnresolvedOppNames({ ...rest, ...lean }, ref, target.type, ctx);
+  if (!Object.keys(lean).length) return patch;
+  for (const name of CARD_NAMES) if (isSet2(rest[name]) || `${name}Id` in lean && isSet2(stored2[name])) {
+    if (isSet2(stored2[name])) rest[name] = null;
+    else delete rest[name];
+  }
+  const row = (rows4, field2) => rows4.find((r) => r?.filterField === field2)?.value, rows3 = [rest.__customInputFields__, stored2.__customInputFields__].find(Array.isArray) ?? [];
+  const pipeline = isUpsert ? stored2.pipeline_id : isCreate ? stored2.pipelineId : row(rows3, "pipelineId"), stage = isUpsert ? stored2.pipeline_stage_id : row(rows3, "pipelineStageId");
+  if (from.pipelineId && from.pipelineId !== "pipeline_id" && !Array.isArray(rest.__customInputFields__) && isSet2(pipeline) && isSet2(stage) && lean.pipelineId !== pipeline && lean.stageId === void 0)
+    throw new IRError("OPP_PIPELINE_NO_STAGE", `modifyStep '${ref}' names another pipeline and no stage. The step keeps a stage of the old pipeline, and it would move nothing. Name both: {"pipeline": "\u2026", "stage": "\u2026"} or {"pipelineId": "\u2026", "stageId": "\u2026"}.`);
+  const noPipeline = () => {
+    throw new IRError("OPP_STAGE_NO_PIPELINE", `modifyStep '${ref}' sets a stage, and the step has no pipeline. A step with a stage alone does not run. Name both: {"pipeline": "\u2026", "stage": "\u2026"} or {"pipelineId": "\u2026", "stageId": "\u2026"}.`);
+  };
+  if (isUpsert) {
+    if (isSet2(lean.stageId) && from.stageId !== "pipeline_stage_id" && !isSet2(lean.pipelineId ?? pipeline)) noPipeline();
+    if (from.status === "status" && isSet2(lean.status) && !/\{\{/.test(String(lean.status)) && !OPP_STATUSES.has(String(lean.status).toLowerCase())) throw new IRError("OPP_BAD_STATUS", `create_opportunity '${ref}' sets status '${lean.status}'. GHL's Status enum is ${[...OPP_STATUSES].join(" | ")}.`);
+    const strict = Object.keys(lean).filter((k) => STRICT_ONLY_OPP_KEYS.has(k) || ["updates", "customFields"].includes(k));
+    if (strict.length) throw new IRError("OPP_STRICT_ONLY_ATTR", `modifyStep '${ref}': a create_opportunity step has no place for [${strict.join(", ")}]. Write that field with an update_opportunity step after it.`);
+    const isLost = String(lean.status ?? stored2.opportunity_status ?? "").toLowerCase() === "lost";
+    if (isSet2(lean.lostReasonId) && !isLost) throw new IRError("OPP_LOST_REASON_NO_LOST_STATUS", `modifyStep '${ref}' sets a lost reason, and the status of the step is not 'lost': HighLevel drops the reason. Send both: {"status": "lost", "lostReason": "\u2026"}.`);
+    if (lean.status !== void 0 && !isLost && isSet2(stored2.lostReasonId)) rest.lostReasonId = void 0;
+    if (from.allowBackward === "allowBackward" || from.allowMultiple === "allowMultiple") {
+      if (lean.allowBackward === true && lean.allowMultiple === true) throw new IRError("OPP_BACKWARD_AND_MULTIPLE", `modifyStep '${ref}' sets allowBackward and allowMultiple together. One works on the card that is there, the other makes a second card. Send one of them.`);
+      if (lean.allowBackward === true && stored2.allow_multiple === true) lean.allowMultiple = false;
+      if (lean.allowMultiple === true && stored2.allow_backward === true) lean.allowBackward = false;
+    }
+    return { ...rest, ...Object.fromEntries(Object.entries(lean).map(([k, v]) => [UPSERT_WIRE[k] ?? k, k === "value" && from.value !== "monetary_value" ? v == null ? "" : String(v) : v])) };
+  }
+  const empty2 = Object.keys(lean).filter((k) => lean[k] === null);
+  if (empty2.length) throw new IRError("EMPTY_VALUE", `modifyStep '${ref}': [${empty2.map((k) => from[k]).join(", ")}] is null. To take a field away send "__customInputFields__" with the rows that stay.`);
+  const { updates = [], customFields = [], ...own } = lean, more = [...updates, ...customFields], says = (field2) => more.find((u) => u?.field === field2)?.value;
+  const setsStage = lean.stageId !== void 0 || says("pipelineStageId") !== void 0, beside = lean.pipelineId ?? says("pipelineId") ?? pipeline;
+  if (setsStage && !isSet2(beside)) noPipeline();
+  const status = lean.status ?? says("status") ?? row(rows3, "status"), whole = { ...own, ...setsStage ? { pipelineId: beside } : {}, ...(lean.lostReasonId ?? says("lostReasonId")) !== void 0 && status !== void 0 ? { status } : {} };
+  const built = isCreate ? createOpportunityStrictAttributes({ ...whole, ...more.length ? { customFields: more } : {} }, ref, ctx) : updateOpportunityAttributes({ ...whole, ...more.length ? { updates: more } : {} }, ref, ctx);
+  const named4 = /* @__PURE__ */ new Set([...Object.keys(own).map((k) => ROW_OF[k] ?? k), ...more.map((u) => u?.field)]), fresh = built.__customInputFields__.filter((f) => named4.has(f.filterField) || f.filterField.startsWith(OPP_CUSTOM_FIELD_PREFIX));
+  if (isCreate && lean.pipelineId !== void 0) fresh.push({ filterField: "pipelineId", value: lean.pipelineId, only: true });
+  const out = rows3.map((r) => {
+    const f = fresh.find((x) => x.filterField === r?.filterField);
+    return f ? { ...r, value: f.value } : r;
+  });
+  for (const f of fresh) if (!f.only && !out.some((r) => r?.filterField === f.filterField)) out.push(f);
+  const lost = named4.has("status") && String(row(out, "status") ?? "").toLowerCase() !== "lost" ? out.findIndex((r) => r?.filterField === "lostReasonId") : -1;
+  if (lost !== -1) out.splice(lost, 1);
+  const [pipeAt, stageAt] = ["pipelineId", "pipelineStageId"].map((f) => out.findIndex((r) => r?.filterField === f));
+  if (stageAt !== -1 && pipeAt > stageAt) out.unshift(...out.splice(pipeAt, 1));
+  return { ...rest, __customInputFields__: out, ...isCreate && lean.pipelineId !== void 0 ? { pipelineId: lean.pipelineId } : {} };
 }
 function voiceAiOutboundCallAttributes(a) {
   if (!a.agentId) throw new IRError("MISSING_FIELD", "voice_ai_outbound_call requires 'agentId'");
@@ -233617,6 +233691,7 @@ function compile(ir, ctx) {
   }
   enforceConditions(templates, ctx, frozenT);
   enforceDueDates(templates);
+  enforceOneUser(templates);
   checkMergeTags(templates, ctx?.catalog, ctx);
   checkStepOutputRefs(templates, ctx);
   checkGoghlSyntax(templates, ctx);
@@ -235929,11 +236004,11 @@ function writeCursor({ offset, total, last }, filters) {
   return String(new URLSearchParams([["o", offset], ["n", total], ["a", last ?? ""], ["at", sumOf(filters.locationId ?? null)], ...given.map((k) => isSum(k, filters[k]) ? [SUM + k, sumOf(filters[k])] : [k, JSON.stringify(filters[k])])]));
 }
 function readCursor(text4) {
-  const pairs2 = [...new URLSearchParams(String(text4))];
-  const { o, n, a, at: at4, ...rest } = Object.fromEntries(pairs2);
+  const pairs3 = [...new URLSearchParams(String(text4))];
+  const { o, n, a, at: at4, ...rest } = Object.fromEntries(pairs3);
   try {
     const nameOf7 = (k) => k.startsWith(SUM) ? k.slice(SUM.length) : k;
-    if (new Set(pairs2.map(([k]) => nameOf7(k))).size !== pairs2.length) throw new Error();
+    if (new Set(pairs3.map(([k]) => nameOf7(k))).size !== pairs3.length) throw new Error();
     if (!/^\d+$/.test(o) || !/^\d+$/.test(n) || a === void 0 || !/^[0-9a-f]{16}$/.test(at4) || Object.keys(rest).some((k) => !FILTER_KEYS.includes(nameOf7(k)))) throw new Error();
     const [held, sums] = [false, true].map((isHeld) => Object.entries(rest).filter(([k]) => k.startsWith(SUM) === isHeld));
     return { offset: Number(o), total: Number(n), last: a, account: at4, sums: Object.fromEntries(sums.map(([k, v]) => [nameOf7(k), v])), filters: Object.fromEntries(held.map(([k, v]) => [k, JSON.parse(v)])) };
@@ -236089,7 +236164,13 @@ var NORMALIZE_SKIP = /* @__PURE__ */ new Set([
   "workflow_goal",
   "workflow_ai_intent_detection"
 ]);
-var SKIPPED_TYPE_WIRE_KEYS = { goto: ["targetNodeId"] };
+var SKIPPED_TYPE_WIRE_KEYS = {
+  goto: ["targetNodeId"],
+  // what cardPatch (compiler.mjs) writes
+  create_opportunity: ["pipeline_id", "pipeline_stage_id", "opportunity_status", "opportunity_name", "opportunity_source", "monetary_value", "lostReasonId", "allow_backward", "allow_multiple"],
+  internal_create_opportunity: ["pipelineId", "__customInputFields__"],
+  internal_update_opportunity: ["__customInputFields__", "allowBackward"]
+};
 var isStoredContainer = (t) => Array.isArray(t?.next);
 function normalizeStoredAttributes2(template, ctx, opts) {
   if (!template?.attributes || template.isMarketplaceAction === true || NORMALIZE_SKIP.has(template.type) || isStoredContainer(template)) {
@@ -236383,6 +236464,7 @@ function modifyStep(templates, stepId, attrPatch, stepPatch, ctx) {
   const target = requireStep(templates, stepId, "modifyStep");
   assertPatchableFields(stepPatch, "modifyStep");
   attrPatch = checkedFinderPatch(target, attrPatch);
+  attrPatch = cardPatch(target, attrPatch, ctx);
   if ((target.type === "if_else" || target.type === "router") && Array.isArray(attrPatch?.branches)) {
     attrPatch = { ...attrPatch, branches: mergeIfElseBranches(target.attributes?.branches, attrPatch.branches) };
   }
@@ -237125,7 +237207,7 @@ function editCommitBody(fresh, newTemplates, diff, uid, opts = {}) {
     if (leaked.length)
       throw new IRError(
         "UNRESOLVED_NAME",
-        `step '${t.id}' ('${t.name ?? t.id}', ${t.type}) carries name key(s) [${leaked.join(", ")}] \u2014 the edit path does not resolve names to ids, so GHL would store the word and the step would move nothing. Author pipelineId/stageId (from list_account_entities), or rebuild through build_workflow, which resolves names. If this step was saved from the BUILDER, retypeStep it first in the same edit_workflow call \u2014 {stepId, step:{type:'update_opportunity', name, attributes:{pipelineId, stageId}}} \u2014 which recompiles the ids and drops the name keys.`
+        `step '${t.id}' ('${t.name ?? t.id}', ${t.type}) carries name key(s) [${leaked.join(", ")}] in the place of an id: HighLevel stores the word, and the step moves nothing. Name them in this edit, then the ids are written and the words go: {"op":"modifyStep","stepId":"${t.id}","attrPatch":{${leaked.includes("lostReason") && leaked.length === 1 ? '"status":"lost","lostReason":"\u2026"' : '"pipeline":"\u2026","stage":"\u2026"'}}}.`
       );
   }
   {
@@ -238859,6 +238941,29 @@ function said2(r, lists) {
   return `${r.label}${facts.length ? ` (${facts.join(", ")})` : ""}`;
 }
 var MOST5 = 20;
+var NEAR3 = 5;
+var pairs2 = (v) => {
+  const s = low(v).replace(/[^\p{L}\p{N}]+/gu, " "), out = /* @__PURE__ */ new Map();
+  for (let i = 0; i + 1 < s.length; i += 1) {
+    const p2 = s.slice(i, i + 2);
+    out.set(p2, (out.get(p2) ?? 0) + 1);
+  }
+  return { s, out, n: Math.max(0, s.length - 1) };
+};
+function alike2(a, b) {
+  if (!a.n || !b.n) return a.s && a.s === b.s ? 1 : 0;
+  let same8 = 0;
+  for (const [p2, n] of a.out) same8 += Math.min(n, b.out.get(p2) ?? 0);
+  const dice = 2 * same8 / (a.n + b.n);
+  return a.s.length > 2 && (b.s.includes(a.s) || b.s.length > 2 && a.s.includes(b.s)) ? Math.max(dice, 0.7) : dice;
+}
+function nearest(rows3, query) {
+  const q5 = pairs2(query);
+  return rows3.map((r) => {
+    const [best] = r.names.filter(text2).map((name) => ({ name, near: alike2(q5, pairs2(name)) })).sort((a, b) => b.near - a.near);
+    return { r, ...best };
+  }).filter((x) => x.near >= 0.3).sort((a, b) => b.near - a.near || (text2(a.name) < text2(b.name) ? -1 : 1)).slice(0, NEAR3);
+}
 function lookUp(kind, query, lists, how = {}) {
   let rows3 = rowsOf7(kind, lists ?? {}, how);
   if (kind === "stage" && text2(how.pipeline)) {
@@ -238869,14 +238974,23 @@ function lookUp(kind, query, lists, how = {}) {
   const hits = meant2(rows3, query);
   if (hits.length === 1) return { id: hits[0].id };
   if (hits.length) return { among: [...hits].sort((a, b) => isPublished(b) - isPublished(a)).map((r) => said2(r, lists)), ...hits.some(isPublished) && !hits.every(isPublished) ? { isPublishedFirst: true } : {} };
-  if (!rows3.length || rows3.length > MOST5 || kind === "contactField") return {};
-  return { known: rows3.map((r) => `"${text2(r.names.find(text2))}" = ${r.label}${r.of && !text2(how.pipeline) ? ` (pipeline "${text2(r.of.name)}")` : ""}`), ...text2(how.pipeline) ? { what: "pipeline" } : {} };
+  if (!rows3.length) return {};
+  const line2 = (r, name = r.names.find(text2)) => `"${text2(name)}" = ${r.label}${r.of && !text2(how.pipeline) ? ` (pipeline "${text2(r.of.name)}")` : ""}`, what = text2(how.pipeline) ? { what: "pipeline" } : {};
+  if (rows3.length > MOST5 || kind === "contactField") return { near: nearest(rows3, query).map(({ r, name }) => line2(r, name)), total: rows3.length, ...what };
+  return { known: rows3.map((r) => line2(r)), ...what };
 }
-var choicesOf = ({ among, known, what, isPublishedFirst }) => among ? ` (${among.length} have ${what ? `the name of the ${what}` : "this name"}${isPublishedFirst ? ", published ones first" : ""}: ${among.join("; ")}; write one of these${isPublishedFirst || what ? " ids" : ""})` : known ? ` (the ${what ?? "account"} has: ${known.join("; ")})` : "";
+var choicesOf = ({ among, known, near: near2, total, what, isPublishedFirst }) => among ? ` (${among.length} have ${what ? `the name of the ${what}` : "this name"}${isPublishedFirst ? ", published ones first" : ""}: ${among.join("; ")}; write one of these${isPublishedFirst || what ? " ids" : ""})` : known ? ` (the ${what ?? "account"} has: ${known.join("; ")})` : total ? ` (none of the ${total} in the ${what ?? "account"} has this name; ${near2.length ? `the nearest: ${near2.join("; ")}` : "no name comes near"})` : "";
 function unresolvedEntry(where, name, { among, ...rest } = {}) {
   const entry = { where, name, ...among ? { among } : {} };
-  for (const key of ["known", "what", "isPublishedFirst"]) if (rest[key] !== void 0) Object.defineProperty(entry, key, { value: rest[key], enumerable: false });
+  for (const key of ["known", "near", "total", "what", "isPublishedFirst"]) if (rest[key] !== void 0) Object.defineProperty(entry, key, { value: rest[key], enumerable: false });
   return entry;
+}
+function nextStepFor(entries) {
+  const names4 = (list8) => [...new Set(list8.map((u) => `'${u.name}'`))].join(", "), twice = entries.filter((u) => u.among), nobody = entries.filter((u) => !u.among), both = twice.length && nobody.length;
+  return [
+    twice.length ? `${both ? `For ${names4(twice)}: write` : "Write"} the id of the one that you mean; make or rename nothing for it.` : "",
+    nobody.length ? `${both ? `For ${names4(nobody)}: check` : "Check"} the spelling. Only when the account really does not have it: make it first, with the user's yes.` : ""
+  ].filter(Boolean).join(" ");
 }
 function onceEach(entries) {
   const seen = /* @__PURE__ */ new Map();
@@ -239131,18 +239245,19 @@ function resolveIR(ir, r) {
     }
   };
   for (const t of ir.triggers ?? []) {
-    if (namesBot(t)) t.convTriggerBotId = need("bot", t.convTriggerBotId, `trigger ${t.type} convTriggerBotId`) ?? t.convTriggerBotId;
+    if (namesBot(t)) t.convTriggerBotId = need("bot", t.convTriggerBotId, `trigger ${t.type ? `${t.type} ` : ""}convTriggerBotId`) ?? t.convTriggerBotId;
     const fieldOf = (f) => f.field ?? f.on ?? "";
     const beside = (t.filters ?? []).find((f) => fieldOf(f) === "opportunity.pipelineId")?.value;
     const pipelines = (Array.isArray(beside) ? beside : [beside]).filter((v) => typeof v === "string" && v && !v.includes("{{"));
     for (const f of t.filters ?? []) {
       const field2 = fieldOf(f), kind = FILTER_KIND[field2];
       if (f.value == null) continue;
+      const isOurs = Array.isArray(f.value) ? Boolean(kind) : isIdBearingFilter(field2), where = `trigger ${t.type ? `${t.type} ` : ""}filter ${field2}`;
       const one = (v) => {
         if (typeof v !== "string" || !v) return v;
         const hit = kind ? ask(kind, v, kind === "stage" && pipelines.length === 1 ? { pipeline: pipelines[0] } : {}) : {};
         if (hit.id) return hit.id;
-        if (hit.among || isIdBearingFilter(field2) && !looksLikeId2(v)) miss(`trigger ${t.type} filter ${field2}`, v, hit);
+        if (hit.among || isOurs && !looksLikeId2(v)) miss(where, v, hit);
         return v;
       };
       f.value = Array.isArray(f.value) ? f.value.map(one) : one(f.value);
@@ -239163,6 +239278,12 @@ function resolveIR(ir, r) {
         a.user_list = [id];
         delete a.user;
       }
+    }
+    if (type === "task-notification" && a.user !== void 0 && a.assignedTo !== void 0) {
+      const idOf10 = (v) => typeof v !== "string" || !v || v.includes("{{") || plausibleGhlId(v) ? v : ask("user", v).id, [user, assigned] = [idOf10(a.user), idOf10(a.assignedTo)];
+      if (a.user && user === void 0) need("user", a.user, "task-notification.user");
+      if (!a.user || user === assigned) delete a.user;
+      else if (user !== void 0) a.user = user;
     }
     if (type === "task-notification" && a.user && a.assignedTo === void 0) {
       a.assignedTo = a.user;
@@ -241453,7 +241574,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     for (const [i, u] of unresolved.entries()) checkErrors.push({ code: "DEPENDENCY_UNRESOLVED", path: u.where ?? null, stage: "dependency_resolution", context: said3[i] });
     report.failurePhase = "dependency_resolution";
     const blind = lists.unreadable;
-    report.aborted = `Missing account dependencies: ${sayEach(unresolved, (u, choices) => `${u.name} (${u.where})${choices}`).join("; ")}. ${unresolved.some((u) => !u.among) ? "Create/rename these in the sub-account first" : "Write the id of the one that you mean"}, or pass ignoreUnresolved to build anyway.` + unreadNote(blind);
+    report.aborted = `Missing account dependencies: ${sayEach(unresolved, (u, choices) => `${u.name} (${u.where})${choices}`).join("; ")}.` + unreadNote(blind);
     if (blind.length) report.unreadableEntities = blind;
     return report;
   }
@@ -243403,6 +243524,7 @@ function applyOps(templates, ops, { ctx, idGen, stepIndexCounter = {} }) {
   if (ctx) checkStepOutputRefs(tpls, ctx, { onlyIds: /* @__PURE__ */ new Set([...norm.createdSteps, ...norm.modifiedSteps, ...readersThatLost(tpls, templates)]) });
   if (ctx) enforceEditConditions(tpls, templates, ctx);
   enforceDueDates(tpls, templates);
+  enforceOneUser(tpls, templates);
   return { templates: tpls, diff: norm, opRefs, opResults };
 }
 
@@ -244160,7 +244282,10 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var enc5 = encodeURIComponent;
 function schemaIdOf(record2) {
-  const timeOf = (v) => Date.parse(v?.updatedAt) || 0;
+  const timeOf = (v) => {
+    const t = v?.updatedAt ?? v?.updated_at;
+    return (typeof t?._seconds === "number" ? t._seconds * 1e3 + (t._nanoseconds ?? 0) / 1e6 : Date.parse(t)) || 0;
+  };
   const rows3 = [...record2?.versionHistory ?? []].filter(Boolean).sort((a, b) => timeOf(b) - timeOf(a));
   const live2 = rows3.findIndex((v) => v.pageType === "live");
   return (live2 === -1 ? rows3 : rows3.slice(0, live2 + 1)).find((v) => "schemaMarkupId" in v)?.schemaMarkupId || null;
@@ -249851,7 +249976,7 @@ var LINK = /https?:\/\/|\{\{[^{}]*(?:link|url|calendar)[^{}]*\}\}/i;
 var EMPTY3 = /\{\{\s*(?:contact\.(?:tags|owner[\w.]*|assigned_?to[\w.]*)|user\.[\w.]+)\s*\}\}/gi;
 var near = (s, m) => s.slice(Math.max(0, m.index - 20), m.index + m[0].length + 20).replace(/\s+/g, " ").trim();
 var wordsOf2 = (s) => new Set(text3(s).toLowerCase().match(/[a-z\u00c0-\u024f]{4,}/g) ?? []);
-var alike2 = (a, b) => {
+var alike3 = (a, b) => {
   const [x, y] = [wordsOf2(a), wordsOf2(b)], small = Math.min(x.size, y.size);
   return small >= 3 && [...x].filter((w) => y.has(w)).length / small >= 0.6;
 };
@@ -249921,7 +250046,7 @@ function checkAgent(given, facts) {
     const quiet = SILENCE.exec(p2.text);
     if (quiet) add({ code: "TOLD_TO_BE_SILENT", sure: "likely", place: p2.place, says: `The prompt says "\u2026${near(p2.text, quiet)}\u2026". A bot cannot stay silent: people got "[No reply provided.]" or HighLevel's own sentence.`, repair: "Give the bot one short real answer for this case, or switch it off for this person before it answers." });
   }
-  const flows = agent.actions.filter((a) => a.type === "triggerWorkflow"), pair = agent.actions.filter((a) => a.type === "humanHandOver").map((h) => [h, flows.find((w) => alike2(h.details.triggerCondition, w.details.triggerCondition))]).find(([, w]) => w);
+  const flows = agent.actions.filter((a) => a.type === "triggerWorkflow"), pair = agent.actions.filter((a) => a.type === "humanHandOver").map((h) => [h, flows.find((w) => alike3(h.details.triggerCondition, w.details.triggerCondition))]).find(([, w]) => w);
   if (pair) add({ code: "HANDOVER_OR_WORKFLOW", sure: "likely", place: `actions "${pair[0].name}" and "${pair[1].name}"`, says: "A handover and a workflow wait for nearly the same moment. The bot does one action in a turn: the handover ran, the workflow did not.", repair: "Start the workflow from the tag that the handover adds." });
   const books = agent.actionsRead && !booking(agent).length && !(chat && detail.botType && detail.botType !== "PROMPT_BASED_BOT") && prompts.map((p2) => [p2, BOOKS.exec(p2.text)]).find(([p2, m]) => m && !LINK.test(p2.text));
   if (books) add({ code: "BOOKS_WITHOUT_ACTION", sure: "likely", place: books[0].place, says: `The prompt says "\u2026${near(books[0].text, books[1])}\u2026", and the agent has no booking action and no link: it cannot book.`, repair: "Add a booking action with a calendar that is on, or a link in the prompt." });
@@ -252031,7 +252156,7 @@ async function parkedContactWarnings({ gw, args, fresh, diff, beforeTemplates, a
   return { parkedOnDeletedSteps, parkedOnTouchedSteps };
 }
 var UUID_RE2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-var idsRemintedWarning = (pairs2) => `IDS_REMINTED: GHL stored ${pairs2.length} step(s) under new ids (data.verify.reminted). Use the new ids from now on; a sticky note or your own note on an old id points nowhere.`;
+var idsRemintedWarning = (pairs3) => `IDS_REMINTED: GHL stored ${pairs3.length} step(s) under new ids (data.verify.reminted). Use the new ids from now on; a sticky note or your own note on an old id points nowhere.`;
 var withFailureData2 = (failure2, data2) => ({ ...failure2, data: ok(data2).data });
 var conditionRefusal = (templates, catalog, args) => {
   if (args.skipConditionCheck === true) return null;
@@ -256993,7 +257118,7 @@ var TOOLS2 = [
         report.createdTemplates?.length ? `createdTemplates=${JSON.stringify(report.createdTemplates)}` : null,
         report.wid ? `workflowId=${report.wid}` : null
       ].filter(Boolean).join(", ");
-      const remediation = report.botFlow ? `The flow ${report.wid} exists, and the build did not end. Look at it: ${readCall({ tool: "export_workflow", args: { locationId: args.locationId, workflowId: report.wid } })}. Then go on with edit_workflow. ${ADD_IT_OFF} ${NO_SECOND_BUILD} ${BOT_FLOW_RULE}` : unresolved.length ? "Create or rename the unresolved account dependencies, or retry with ignoreUnresolved only if the draft may safely retain unresolved references." : observedResources ? `Inspect the partial resources in data (${observedResources}) and the builder URL when present. Clean up any unintended draft resources before retrying.` : "Inspect data.failureHttp and the partial resource report, clean up any observed dependency resources, correct the upstream failure, then retry the draft build.";
+      const remediation = report.botFlow ? `The flow ${report.wid} exists, and the build did not end. Look at it: ${readCall({ tool: "export_workflow", args: { locationId: args.locationId, workflowId: report.wid } })}. Then go on with edit_workflow. ${ADD_IT_OFF} ${NO_SECOND_BUILD} ${BOT_FLOW_RULE}` : unresolved.length ? `${nextStepFor(unresolved)} ignoreUnresolved:true builds the draft without them; those steps then do nothing.` : observedResources ? `Inspect the partial resources in data (${observedResources}) and the builder URL when present. Clean up any unintended draft resources before retrying.` : "Inspect data.failureHttp and the partial resource report, clean up any observed dependency resources, correct the upstream failure, then retry the draft build.";
       return {
         ...fail(
           code,
@@ -257283,7 +257408,7 @@ var TOOLS2 = [
             return fail(
               CODES.UNRESOLVED_DEPS,
               `${resolved.unresolved.length} name(s) in these ops ${resolved.unresolved.every((u) => u.among) ? "mean more than one thing" : "matched nothing"} on this account: ` + sayEach(resolved.unresolved).join(", ") + (lists.unreadable.length ? `.${unreadNote(lists.unreadable)}` : ""),
-              `${resolved.unresolved.every((u) => u.among) ? "Write the id of the one that you mean" : "Check the spelling against list_account_entities"}, or pass ignoreUnresolved:true to write the op anyway (a name on the wire moves nothing).`
+              `${nextStepFor(resolved.unresolved)} ignoreUnresolved:true writes the op anyway (a name in the place of an id moves nothing).`
             );
           }
           for (const u of onceEach(resolved.unresolved)) warnings.push(`UNRESOLVED (ignored): ${u.where} '${u.name}'${u.times > 1 ? ` (${u.times} times)` : ""}`);
@@ -258085,15 +258210,15 @@ var TOOLS2 = [
       const rekeyed = (() => {
         const newIds = new Set(args.templates.map((t) => t?.id)), oldIds = new Set(beforeTemplates.map((t) => t?.id));
         const created2 = args.templates.filter((t) => !oldIds.has(t?.id));
-        const pairs2 = [];
+        const pairs3 = [];
         for (const old of beforeTemplates.filter((t) => !newIds.has(t?.id))) {
           const i = created2.findIndex((c) => c?.type === old?.type && c?.name === old?.name);
           if (i >= 0) {
-            pairs2.push({ from: old.id, to: created2[i].id, name: old.name ?? null });
+            pairs3.push({ from: old.id, to: created2[i].id, name: old.name ?? null });
             created2.splice(i, 1);
           }
         }
-        return pairs2;
+        return pairs3;
       })();
       if (rekeyed.length && args.allowStepIdChange !== true) {
         return fail(

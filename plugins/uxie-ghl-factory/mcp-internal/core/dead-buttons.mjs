@@ -27,7 +27,7 @@ function missing(action, extra, { page, steps, isLast }) {
     case 'click-to-call': case 'click-to-sms': return isSet(get('phoneNumber')) ? null : 'it has no phone number';
     case 'click-to-mail': return isSet(get('emailAddress')) ? null : 'it has no mail address';
     case 'download-file': return isSet(get('downloadFile')?.fileUrl) ? null : 'it has no file';
-    case 'scroll-to-element': { const id = get('scrollToElement'); return !isSet(id) ? 'it names no element' : page.ids.has(id) ? null : 'its element is not on this page'; }
+    case 'scroll-to-element': { const id = get('scrollToElement'); return !isSet(id) ? 'it names no element' : page.ids.has(id) ? null : `its element is not found in the content of this page${page.hasGlobal ? '; a global section can hold it: the funnel keeps its own copy of one' : ''}`; }
     case 'show-hide-element': return isSet(get('hideElements')) || isSet(get('showElements')) ? null : 'it names no element';
     default: return ACTION_VALUES.includes(action) ? null : `its action ${/^[\w-]{1,40}$/.test(action) ? action : ''} is one that HighLevel does not know`;
   }
@@ -37,7 +37,7 @@ const REFS = { openPopup: 'popupId', 'sell-product': 'productId', 'buy-now': 'st
 /** The buttons of a page that lead nowhere: [{id, text, why, ref?}]. ref: the key that should name a product or a popup. steps, pageId: the steps of the funnel, when they are known, and the page. */
 export function deadButtons(pageData, { steps = null, pageId = null } = {}) {
   const groups = [...(pageData?.sections ?? []), ...(pageData?.popupsList ?? [])]; const nodes = groups.flatMap((g) => g.elements ?? []);
-  const page = { popups: new Set((pageData?.popupsList ?? []).map((p) => p.id)), ids: new Set([...groups.map((g) => g.id), ...nodes.map((n) => n.id)]) };
+  const page = { popups: new Set((pageData?.popupsList ?? []).map((p) => p.id)), ids: new Set([...groups.map((g) => g.id), ...nodes.map((n) => n.id)]), hasGlobal: groups.some((g) => g.isGlobal === true) };
   const at = (steps ?? []).findIndex((s) => (s.pages ?? []).some((p) => (p?.id ?? p?._id ?? p?.pageId ?? p) === pageId));
   const context = { page, steps, isLast: at !== -1 && at === steps.length - 1 };
   return nodes.flatMap((n) => {

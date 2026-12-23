@@ -164,6 +164,10 @@ workflow stayed published).
 ] }
 ```
 
+A changed card step (`create_opportunity`, `update_opportunity`, `create_opportunity_strict`) takes the same words as a new one: `pipeline` and `stage` by name, or
+`pipelineId` and `stageId`, plus `status`, `name`, `value`, `lostReason`. They land in the keys and rows that HighLevel stores, and what you do not name stays. Name the
+pipeline and the stage together when the pipeline changes. A task takes `user` or `assignedTo`, not two different people.
+
 ### The stale-read window: `expectedVersion` and `acknowledgeDrift`
 
 A workflow PUT carries the WHOLE templates array, so an edit authored against a graph someone else
@@ -560,9 +564,8 @@ Trigger filter values obey the string/array split above — `value: "vip"`, neve
 - **A UI-stored opportunity step carries `pipeline: null, stage: null` beside its ids.** The commit
   guard used to read that as a leaked NAME and abort every edit whose scope walked past it, naming
   the step by display name — three attempts lost to two steps sharing one name (R-57). Fixed: only a
-  non-empty string is a leak, and the error names the step **id**. If you still need to touch such a
-  step, `retypeStep {stepId, step:{type:'update_opportunity', name, attributes:{pipelineId, stageId}}}`
-  in the same call recompiles the ids and drops the null keys.
+  non-empty string is a leak, and the error names the step **id**. A `modifyStep` that names the
+  pipeline and the stage of such a step writes the ids and takes the words away.
 - **Step and trigger names are capped at 1–100 characters by the BUILDER, not the API** (R-58). The
   API stores a longer name and the workflow runs; the drawer then refuses to save it, so the workflow
   is clean by API and uneditable by hand. `check_workflow` reports `NAME_LENGTH` (warning).

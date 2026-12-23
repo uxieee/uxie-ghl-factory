@@ -27,7 +27,10 @@ export const NORMALIZE_SKIP = new Set([
 // Keys that ARE a skipped type's wire shape, so adding one back is never an author-shape guess. A goto whose edge was
 // deleted on the advanced canvas has no targetNodeId at all, and re-targeting it (the rescue for a goto the canvas can
 // no longer re-target after a reload) introduced the key and drew the warning.
-const SKIPPED_TYPE_WIRE_KEYS = { goto: ['targetNodeId'] };
+const SKIPPED_TYPE_WIRE_KEYS = { goto: ['targetNodeId'],
+  // what cardPatch (compiler.mjs) writes
+  create_opportunity: ['pipeline_id', 'pipeline_stage_id', 'opportunity_status', 'opportunity_name', 'opportunity_source', 'monetary_value', 'lostReasonId', 'allow_backward', 'allow_multiple'],
+  internal_create_opportunity: ['pipelineId', '__customInputFields__'], internal_update_opportunity: ['__customInputFields__', 'allowBackward'] };
 
 // ANY step whose `next` is a branch array is a container in its stored form, whatever its type: a multi-path Wait is a
 // `wait`, and re-running it rebuilt attributes.transitions as [] — GHL then refused the edit with

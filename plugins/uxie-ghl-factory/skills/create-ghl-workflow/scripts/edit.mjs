@@ -112,7 +112,7 @@ import { editCommitBody } from '../engine/edit.mjs';
 import { applyOps, mergeSettingsOps, mustBeOn, opsUseMarketplace, partitionOps, planTriggerOps, externalRefsOf,
   opsNeedResolution, resolveOps, expandInsertSteps } from '../engine/edit-driver.mjs';
 import { buildResolvers } from '../engine/resolve.mjs';
-import { sayEach } from '../engine/name-lookup.mjs';
+import { nextStepFor, sayEach } from '../engine/name-lookup.mjs';
 import { accountLists, unreadNote } from '../engine/account-lists.mjs';
 import { planStickyNoteOp } from '../engine/sticky-notes.mjs';
 import { buildMarketplaceIndex } from '../engine/marketplace.mjs';
@@ -237,7 +237,7 @@ if (opsNeedResolution(editOps, fresh.workflowData.templates ?? [])) {
     const lines = sayEach(resolved.unresolved).map((line) => `  ${line}`).join('\n') + unreadNote(lists.unreadable);
     if (!process.argv.includes('--ignore-unresolved')) {
       console.error(`UNRESOLVED_DEPS: ${resolved.unresolved.length} name(s) mean nothing on this account, or more than one thing:\n${lines}\n`
-        + 'Check the spelling against list_account_entities, or pass --ignore-unresolved.');
+        + `${nextStepFor(resolved.unresolved)} Or pass --ignore-unresolved.`);
       process.exit(1);
     }
     console.warn(`UNRESOLVED (ignored):\n${lines}`);

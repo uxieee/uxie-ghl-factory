@@ -62,6 +62,78 @@ test('a changed step: the name of a stage is looked up in the pipeline that the 
   for (const patch of [{ stageId: 'Done' }, { stage: 'Done' }]) { const { w, r } = await change(patch); assert.equal(r.ok, false, brief(r)); assert.match(r.detail, new RegExp(`the pipeline has: "New" = ${STAGE}`)); assert.deepEqual(w.writes(), []); }
 });
 
+// The three stored forms of a card step. An author's words are the same for all of them, in a new step and in a changed one.
+const rowsOf = (pairs) => Object.entries(pairs).map(([filterField, value]) => ({ filterField, value })), CUSTOM = 'customObject.color';
+const CARDS = {
+  create_opportunity: { was: { pipeline_id: PIPE, pipeline_stage_id: STAGE, opportunity_name: 'x', opportunity_status: 'open' }, read: (a) => [a.pipeline_id, a.pipeline_stage_id, a.opportunity_status] },
+  internal_update_opportunity: { was: { allowBackward: false, __customInputs__: {}, __customInputFields__: rowsOf({ pipelineId: PIPE, pipelineStageId: STAGE, status: 'open', name: 'x' }) } },
+  internal_create_opportunity: { was: { pipelineId: PIPE, __customInputs__: {}, __customInputFields__: rowsOf({ pipelineStageId: STAGE, status: 'open', name: 'x' }) }, read: (a) => [a.pipelineId, cell(a, 'pipelineStageId'), cell(a, 'status')] },
+};
+const cell = (a, field) => a.__customInputFields__.find((r) => r.filterField === field)?.value, cardOf = (type) => CARDS[type].read ?? ((a) => ['pipelineId', 'pipelineStageId', 'status'].map((k) => cell(a, k)));
+const changed = async (type, attrPatch, was = {}, more = {}) => { const w = world({ templates: [stored(ST, type, { ...CARDS[type].was, ...was })] }), r = await edit([{ op: 'modifyStep', stepId: ST, attrPatch }], w, more); return { w, r, card: r.ok ? cardOf(type)(w.step()) : null }; };
+test('a changed card step takes the words of a new one: names, ids and the older spellings, and no word stays beside the id', async () => {
+  for (const type of Object.keys(CARDS)) for (const [patch, want] of [
+    [{ pipeline: 'Care', stage: 'Done' }, [CARE, DONE, 'open']], [{ pipelineId: CARE, stageId: DONE }, [CARE, DONE, 'open']], [{ pipelineId: 'Care', stageId: 'Done', status: 'won' }, [CARE, DONE, 'won']], [{ pipeline: 'Care', pipelineStageId: DONE }, [CARE, DONE, 'open']],
+    [{ stage: 'New' }, [PIPE, STAGE, 'open']], [{ status: 'abandoned' }, [PIPE, STAGE, 'abandoned']]]) {
+    const { w, r, card: now } = await changed(type, patch), at = `${type} ${JSON.stringify(patch)}`; assert.equal(r.ok, true, `${at} ${brief(r)}`); assert.deepEqual(now, want, at);
+    const a = w.step(); for (const key of ['pipeline', 'stage', 'stageId', 'pipelineStageId', 'status', ...(type === 'internal_create_opportunity' ? [] : ['pipelineId'])]) assert.ok(a[key] == null, `${at} leaves ${key}`); if (type === 'internal_create_opportunity') assert.equal(a.pipelineId, want[0]);
+    if (a.__customInputFields__) { const at2 = a.__customInputFields__.map((x) => x.filterField); assert.ok(at2.indexOf('pipelineId') < at2.indexOf('pipelineStageId')); assert.equal(at2.includes('pipelineId'), type === 'internal_update_opportunity'); assert.equal(new Set(at2).size, at2.length); assert.equal(cell(a, 'name'), 'x', 'what the patch does not name stays'); }
+  }
+  const twin = await changed('internal_create_opportunity', { pipeline: 'Care', stage: 'Done' }, { __customInputFields__: rowsOf({ pipelineId: PIPE, pipelineStageId: STAGE }) }); assert.deepEqual([twin.w.step().pipelineId, cell(twin.w.step(), 'pipelineId'), cell(twin.w.step(), 'pipelineStageId')], [CARE, CARE, DONE]);
+});
+test('the stored keys and the rows themselves pass as they did, also beside a word', async () => {
+  const old = await changed('create_opportunity', { pipeline_id: CARE, pipeline_stage_id: DONE, opportunity_status: 'won' }); assert.equal(old.r.ok, true, brief(old.r)); assert.deepEqual(old.card, [CARE, DONE, 'won']); const alone = await changed('create_opportunity', { pipeline_id: CARE }); assert.equal(alone.r.ok, true, brief(alone.r));
+  for (const type of ['internal_update_opportunity', 'internal_create_opportunity']) { const rows = rowsOf({ pipelineId: CARE, pipelineStageId: DONE, [CUSTOM]: 'red' }), { w, r } = await changed(type, { __customInputFields__: rows }); assert.equal(r.ok, true, brief(r)); assert.deepEqual(w.step().__customInputFields__, rows); const both = await changed(type, { __customInputFields__: rows, status: 'won' }); assert.equal(cell(both.w.step(), CUSTOM), 'red'); assert.equal(cell(both.w.step(), 'status'), 'won', brief(both.r)); const whole = await changed(type, { pipelineId: CARE, __customInputFields__: rows }); assert.equal(whole.r.ok, true, 'the rows bring their stage'); }
+  const own = await changed('create_opportunity', { opportunity_status: 'Done' }); assert.equal(own.r.ok, true, brief(own.r)); const worth = await changed('create_opportunity', { value: 5 }); assert.equal(worth.w.step().monetary_value, '5', 'as a new step has it');
+  const turned = await changed('internal_update_opportunity', { pipeline: 'Care', stage: 'Done' }, { __customInputFields__: rowsOf({ pipelineStageId: STAGE, pipelineId: PIPE }) }); assert.deepEqual(turned.w.step().__customInputFields__.map((x) => x.value), [CARE, DONE], 'the pipeline stands first');
+});
+test('a changed card step that cannot work is refused before a write, and the refusal says what to send', async () => {
+  for (const type of Object.keys(CARDS)) for (const [patch, want] of [[{ pipeline: 'Care' }, /names another pipeline and no stage[^]*"stage"/], [{ stageId: DONE, pipelineStageId: STAGE }, /'stageId' and 'pipelineStageId' are the same field/], [{ stage: 'Nwe' }, new RegExp(`the pipeline has: "New" = ${STAGE}`)], ...(type === 'create_opportunity' ? [[{ status: 'closed' }, /open \| won \| lost \| abandoned/]] : [])]) {
+    const { w, r } = await changed(type, patch); assert.equal(r.ok, false, `${type} ${JSON.stringify(patch)}`); assert.match(say(r), want, type); assert.deepEqual(w.writes(), []);
+  }
+  const bare = await changed('internal_update_opportunity', { stageId: STAGE }, { __customInputFields__: rowsOf({ status: 'open' }) }); assert.equal(bare.r.ok, false); assert.match(say(bare.r), /the step has no pipeline[^]*"pipeline"/); const none = await changed('internal_update_opportunity', { status: null }); assert.match(say(none.r), /\[status\] is null/);
+  const far = await changed('create_opportunity', { forecastProbability: 5 }); assert.match(say(far.r), /update_opportunity step after it/);
+});
+test('words that the page builder left in a stored card step: naming them again writes the ids and takes the words away', async () => {
+  const left = { pipeline: 'Sales', stage: 'New', __customInputFields__: rowsOf({ status: 'open' }) }, { w, r } = await changed('internal_update_opportunity', { pipeline: 'Care', stage: 'Done' }, left); assert.equal(r.ok, true, brief(r)); assert.deepEqual([cell(w.step(), 'pipelineId'), cell(w.step(), 'pipelineStageId'), w.step().pipeline ?? null, w.step().stage ?? null], [CARE, DONE, null, null]);
+  const other = await changed('internal_update_opportunity', { allowBackward: true }, left); assert.equal(other.r.ok, false); assert.match(say(other.r), new RegExp(`"op":"modifyStep","stepId":"${ST}","attrPatch":\\{"pipeline"`)); assert.deepEqual(other.w.writes(), []);
+});
+test('a lost reason belongs to a lost card: another status takes it away', async () => {
+  const has = { __customInputFields__: rowsOf({ pipelineId: PIPE, pipelineStageId: STAGE, status: 'lost', lostReasonId: 'ReasonPrice000000001' }) }, won = await changed('internal_update_opportunity', { status: 'won' }, has); assert.equal(won.r.ok, true, brief(won.r)); assert.deepEqual([cell(won.w.step(), 'status'), cell(won.w.step(), 'lostReasonId')], ['won', undefined]);
+  const kept = await changed('internal_update_opportunity', { value: 5 }, has); assert.equal(kept.r.ok, true, brief(kept.r)); assert.equal(cell(kept.w.step(), 'lostReasonId'), 'ReasonPrice000000001'); assert.equal(String(cell(kept.w.step(), 'monetaryValue')), '5');
+  const lost = { opportunity_status: 'lost', lostReasonId: 'ReasonPrice000000001' }; for (const [patch, was, want] of [[{ status: 'won' }, lost, ['won', null]], [{ value: 5 }, lost, ['lost', 'ReasonPrice000000001']], [{ status: 'lost', lostReasonId: 'ReasonPrice000000001' }, {}, ['lost', 'ReasonPrice000000001']]]) { const { w, r } = await changed('create_opportunity', patch, was); assert.equal(r.ok, true, brief(r)); assert.deepEqual([w.step().opportunity_status, w.step().lostReasonId ?? null], want, JSON.stringify(patch)); }
+  const open = await changed('create_opportunity', { lostReasonId: 'ReasonPrice000000001' }); assert.equal(open.r.ok, false); assert.match(say(open.r), /"status": "lost", "lostReason"/);
+});
+test('a create-or-update step: of its two switches one at most is on, and a stage needs a pipeline', async () => {
+  const on = await changed('create_opportunity', { allowMultiple: true }, { allow_backward: true }); assert.deepEqual([on.w.step().allow_multiple, on.w.step().allow_backward], [true, false], brief(on.r)); const back = await changed('create_opportunity', { allowBackward: true }, { allow_multiple: true }); assert.deepEqual([back.w.step().allow_multiple, back.w.step().allow_backward], [false, true]);
+  const both = await changed('create_opportunity', { allowBackward: true, allowMultiple: true }); assert.match(say(both.r), /Send one of them/); assert.deepEqual(both.w.writes(), []); const bare = await changed('create_opportunity', { stageId: STAGE }, { pipeline_id: '', pipeline_stage_id: '' }); assert.equal(bare.r.ok, false); assert.match(say(bare.r), /the step has no pipeline/);
+});
+
+test('a task with both words for its user: the same user is kept once, two users are refused', async () => {
+  const at = (w) => { const a = w.saved().find((s) => s.type === 'task-notification').attributes; return [a.assignedTo, 'user' in a]; }, other = { '/users/': { users: [{ id: MIA, name: 'Mia Lee', email: 'mia@example.com' }, { id: OTHER, name: 'Tom Ash', email: 'tom@example.com' }] } };
+  const ways = [(w, over) => build([task(over)], w), (w, over) => edit([{ op: 'appendStep', step: task(over) }], w), (w, over) => { w.saved().push(stored('aaaaaaaa-aaaa-4aaa-8aaa-000000000009', 'task-notification', { title: 'Call', assignedTo: OTHER, dueDate: 1 }, { order: 1, parentKey: ST })); w.saved()[0].next = 'aaaaaaaa-aaaa-4aaa-8aaa-000000000009'; return edit([{ op: 'modifyStep', stepId: 'aaaaaaaa-aaaa-4aaa-8aaa-000000000009', attrPatch: over }], w); }];
+  for (const [i, go] of ways.entries()) {
+    for (const both of [{ user: 'Mia Lee', assignedTo: MIA }, { user: MIA, assignedTo: 'mia@example.com' }]) { const w = world({ templates: TAG(), has: other }), r = await go(w, both); assert.equal(r.ok, true, `${i} ${brief(r)}`); assert.deepEqual(at(w), [MIA, false], `${i}`); }
+    const w = world({ templates: TAG(), has: other }), r = await go(w, { user: 'Mia Lee', assignedTo: 'Tom Ash' }); assert.equal(r.ok, false, `${i}`); assert.match(say(r), /names two users[^]*Send one of the two words/); assert.deepEqual(w.writes(), []);
+    const x = world({ templates: TAG(), has: other }), bad = await go(x, { user: 'Nobody', assignedTo: MIA }); assert.equal(bad.code, 'UNRESOLVED_DEPS', `${i} ${brief(bad)}`); assert.match(bad.detail, /Nobody'?[^;]{0,30} \(the account has: /); assert.deepEqual(x.writes(), []);
+  }
+});
+
+test('what to do about a name: write the id of a doubled one, and make nothing for it, in a build and in an edit', async () => {
+  const twins = { '/workflow/LOC/list': { rows: [1, 2].map((n) => ({ _id: `aaaaaaaa-aaaa-4aaa-8aaa-00000000001${n}`, name: 'Welcome', status: 'draft' })), count: 2 } }, to = (workflow_id) => ({ type: 'add_to_workflow', name: `To ${workflow_id}`, attributes: { workflow_id } });
+  for (const go of [(w, steps) => build(steps, w), (w, steps) => edit(steps.map((step) => ({ op: 'appendStep', step })), w)]) {
+    const w = world({ templates: TAG(), has: twins }), twice = await go(w, [to('Welcome')]); assert.equal(twice.code, 'UNRESOLVED_DEPS', brief(twice)); assert.match(twice.remediation, /^Write the id of the one that you mean; make or rename nothing for it\./); assert.doesNotMatch(say(twice), /[Cc]reate|make it first/); assert.equal(count(say(twice), 'the one that you mean'), 1, 'said once');
+    const mixed = await go(w, [to('Welcome'), to('Ghost')]); assert.match(mixed.remediation, /For 'Welcome': write the id[^]*For 'Ghost': check the spelling[^]*with the user's yes/); assert.deepEqual(w.writes(), []);
+  }
+});
+test('an account with many workflows: the answer gives the nearest names with their ids, and says how many there are', async () => {
+  const rows = Array.from({ length: 60 }, (_, i) => ({ _id: `aaaaaaaa-aaaa-4aaa-8aaa-${String(i).padStart(12, '0')}`, name: i === 7 ? 'Follow up after call' : i === 8 ? 'Follow-up' : `Zz ${i}`, status: 'draft' }));
+  const r = await edit([{ op: 'appendStep', step: { type: 'add_to_workflow', name: 'To', attributes: { workflow_id: 'Folow up after call' } } }], world({ templates: TAG(), has: { '/workflow/LOC/list': { rows, count: 60 } } })); assert.match(r.detail, /none of the 60 in the account has this name; the nearest: "Follow up after call" = aaaaaaaa-aaaa-4aaa-8aaa-000000000007; "Follow-up" = /); assert.doesNotMatch(r.detail, /Zz/);
+});
+test('a changed trigger with a wrong name is named without the word "undefined"', async () => {
+  const w = world({ templates: TAG(), triggers: [{ id: 'T1', type: 'opportunity_created', name: 'Card', status: 'draft', active: false, workflow_id: 'WID', conditions: [] }] }), r = await edit([{ op: 'modifyTrigger', triggerId: 'T1', trigger: { filters: [{ field: 'opportunity.pipelineId', value: 'Slaes' }] } }], w); assert.equal(r.code, 'UNRESOLVED_DEPS', brief(r)); assert.match(r.detail, /trigger filter opportunity\.pipelineId 'Slaes'/); assert.doesNotMatch(say(r), /undefined/);
+});
+
 const ENTRY = (over = {}) => ({ id: 'T1', type: 'conv_ai_trigger', name: 'Chat Initiated', status: 'draft', active: false, workflow_id: 'WID', conditions: [{ operator: '==', field: 'botId', value: 'BotOther000000000001', title: '', type: 'input' }], ...over }), AGENT = { workflowType: 'agent', status: 'published' };
 const botsOf = (t) => t.conditions.filter((c) => c.field === 'botId').map((c) => c.value), ABOUT = `Its bot "Front desk" (${BOT}) is off`;
 test('a trigger of a bot flow by the name of its bot: the id is saved, in one row, and the words about the bot name this bot', async () => {

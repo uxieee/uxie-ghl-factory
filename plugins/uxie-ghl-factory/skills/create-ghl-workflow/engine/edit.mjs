@@ -18,7 +18,7 @@ import { normalizeSettings, KNOWN_SETTINGS_KEYS, SETTINGS_WITH_PARTS, layOver } 
 import { stripNullNext, fillInputTriggerParams } from './terminals.mjs';
 import { isEmptyLoopTemplate, stepPathOf } from './loop-authoring.mjs';
 import { stepNoteRecord } from './step-notes.mjs';
-import { expandCondition, IFELSE_NESTED_DROPDOWN_TYPES, IFELSE_ALLOW_IS_OPERATOR_TYPES, VALUELESS_CONDITION_OPERATORS } from './compiler.mjs';
+import { expandCondition, IFELSE_NESTED_DROPDOWN_TYPES, IFELSE_ALLOW_IS_OPERATOR_TYPES, VALUELESS_CONDITION_OPERATORS, cardPatch } from './compiler.mjs';
 import { stepRefsOf, danglingStepRefs } from './graph-refs.mjs';
 import { enforceTemplates } from './enforce.mjs';
 import { gotoLoops } from './goto-loops.mjs';
@@ -352,6 +352,7 @@ export function modifyStep(templates, stepId, attrPatch, stepPatch, ctx) {
   const target = requireStep(templates, stepId, 'modifyStep');
   assertPatchableFields(stepPatch, 'modifyStep');
   attrPatch = checkedFinderPatch(target, attrPatch);
+  attrPatch = cardPatch(target, attrPatch, ctx);      // {stage: "Won"} and {pipelineId, stageId}, as in a new step
   if ((target.type === 'if_else' || target.type === 'router') && Array.isArray(attrPatch?.branches)) {
     attrPatch = { ...attrPatch, branches: mergeIfElseBranches(target.attributes?.branches, attrPatch.branches) };
   }
@@ -1420,10 +1421,8 @@ export function editCommitBody(fresh, newTemplates, diff, uid, opts = {}) {
     e.path = path;
     throw e;
   }
-  // A NAME on an opportunity write is a dead step (F5-09 / T1-1): the build path resolves names to
-  // ids, the edit path never does, and GHL stores the word verbatim — the step saves, round-trips
-  // clean and moves nothing. `modifyStep` merges an attrPatch straight onto the stored step without
-  // ever reaching the compiler, so this commit is the first place that can see it.
+  // A NAME on an opportunity write is a dead step (F5-09 / T1-1): GHL stores the word verbatim — the step saves, round-trips clean and moves
+  // nothing. A name in this edit has become an id before (resolve.mjs, cardPatch). What still stands here is a word that the builder stored.
   // `touched`/`touchedIds` in this function are declared inside LATER guard blocks, so this owns its set.
   const oppTouched = new Set([...(diff.createdSteps ?? []), ...(diff.modifiedSteps ?? [])]);
   const oppTypes = new Set(['internal_update_opportunity', 'internal_create_opportunity']);
@@ -1436,12 +1435,9 @@ export function editCommitBody(fresh, newTemplates, diff, uid, opts = {}) {
     const leaked = leakedOppNames(t.attributes);
     if (leaked.length)
       throw new IRError('UNRESOLVED_NAME',
-        `step '${t.id}' ('${t.name ?? t.id}', ${t.type}) carries name key(s) [${leaked.join(', ')}] — the edit `
-        + `path does not resolve names to ids, so GHL would store the word and the step would move nothing. `
-        + `Author pipelineId/stageId (from list_account_entities), or rebuild through build_workflow, which `
-        + `resolves names. If this step was saved from the BUILDER, retypeStep it first in the same `
-        + `edit_workflow call — {stepId, step:{type:'update_opportunity', name, attributes:{pipelineId, stageId}}} `
-        + `— which recompiles the ids and drops the name keys.`);
+        `step '${t.id}' ('${t.name ?? t.id}', ${t.type}) carries name key(s) [${leaked.join(', ')}] in the place of an id: `
+        + `HighLevel stores the word, and the step moves nothing. Name them in this edit, then the ids are written and the words go: `
+        + `{"op":"modifyStep","stepId":"${t.id}","attrPatch":{${leaked.includes('lostReason') && leaked.length === 1 ? '"status":"lost","lostReason":"…"' : '"pipeline":"…","stage":"…"'}}}.`);
   }
   // CONDITION SHAPE on the containers THIS edit touched. Same bypass as the opportunity-name
   // guard above, one layer deeper: `modifyStep` merges an attrPatch straight onto a stored step's

@@ -8,9 +8,11 @@ import assert from 'node:assert/strict';
 import { modifyStep, renameStep, PROTECTED_STEP_FIELDS } from './edit.mjs';
 import { applyOp, applyOps, checkOpShape } from './edit-driver.mjs';
 
+// The stored form of a card step: its fields are rows. A change by the author's words lands in them (compiler.mjs cardPatch).
+const stageOf = (step) => step.attributes.__customInputFields__.find((r) => r.filterField === 'pipelineStageId').value;
 const chain = () => [
   { id: 's1', type: 'add_contact_tag', name: 'A', next: 's2', parentKey: null, order: 0, attributes: {} },
-  { id: 's2', type: 'internal_update_opportunity', name: 'Update opportunity, Signed Won', next: 's3', parentKey: 's1', order: 1, attributes: { stageId: 'old' } },
+  { id: 's2', type: 'internal_update_opportunity', name: 'Update opportunity, Signed Won', next: 's3', parentKey: 's1', order: 1, attributes: { allowBackward: false, __customInputFields__: [{ filterField: 'pipelineId', value: 'pipe' }, { filterField: 'pipelineStageId', value: 'old' }] } },
   { id: 's3', type: 'add_contact_tag', name: 'C', next: null, parentKey: 's2', order: 2, attributes: {} },
 ];
 
@@ -46,7 +48,7 @@ test('renameStep on an unknown id throws instead of returning a clean empty diff
 test('modifyStep still merges attributes only when no stepPatch is passed (contract intact)', () => {
   const { templates, diff } = modifyStep(chain(), 's2', { stageId: 'new' });
   const s2 = templates.find((t) => t.id === 's2');
-  assert.equal(s2.attributes.stageId, 'new');
+  assert.equal(stageOf(s2), 'new');
   assert.equal(s2.name, 'Update opportunity, Signed Won');
   assert.deepEqual(diff, { createdSteps: [], modifiedSteps: ['s2'], deletedSteps: [] });
 });
@@ -54,7 +56,7 @@ test('modifyStep still merges attributes only when no stepPatch is passed (contr
 test('modifyStep applies attrPatch and stepPatch in one op — the re-point plus its honest label', () => {
   const { templates } = modifyStep(chain(), 's2', { stageId: 'new' }, { name: 'Update opportunity, Lost' });
   const s2 = templates.find((t) => t.id === 's2');
-  assert.equal(s2.attributes.stageId, 'new');
+  assert.equal(stageOf(s2), 'new');
   assert.equal(s2.name, 'Update opportunity, Lost');
 });
 
@@ -91,7 +93,7 @@ test('the modifyStep op forwards stepPatch, and applyOps reports the rename in m
     { op: 'renameStep', stepId: 's3', name: 'Tag: closed' },
   ], {});
   assert.equal(templates.find((t) => t.id === 's2').name, 'Update opportunity, Lost');
-  assert.equal(templates.find((t) => t.id === 's2').attributes.stageId, 'new');
+  assert.equal(stageOf(templates.find((t) => t.id === 's2')), 'new');
   assert.equal(templates.find((t) => t.id === 's3').name, 'Tag: closed');
   assert.deepEqual(diff, { createdSteps: [], modifiedSteps: ['s2', 's3'], deletedSteps: [] });
 });

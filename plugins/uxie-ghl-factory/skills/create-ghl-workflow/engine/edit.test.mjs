@@ -454,8 +454,8 @@ test('editCommitBody: a REAL leaked name still fails closed, and names the offen
       && e.message.includes('sDup')
       && /\[pipeline\]/.test(e.message)
       && !/stage/.test(e.message.split('carries name key')[1].split(']')[0])
-      // and it must say how to clear it on a UI-stored step
-      && /retypeStep/.test(e.message),
+      // and it must say how to clear it on a UI-stored step: the names in a change of this step
+      && /"op":"modifyStep","stepId":"sDup","attrPatch":\{"pipeline":"…","stage":"…"\}/.test(e.message),
   );
 });
 

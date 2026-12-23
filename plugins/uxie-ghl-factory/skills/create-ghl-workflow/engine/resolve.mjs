@@ -116,15 +116,17 @@ export function resolveIR(ir, r) {
   // short-circuit this, and it accepts any run of 16 letters, digits, '-' and '_': 'TEST-CONF-doc-template' was stored as the word (live 2026-09-23).
   for (const t of ir.triggers ?? []) {
     // The bot of an entry trigger. A name went out as it stood, and the answer then said that the account has no such bot, so make one.
-    if (namesBot(t)) t.convTriggerBotId = need('bot', t.convTriggerBotId, `trigger ${t.type} convTriggerBotId`) ?? t.convTriggerBotId;
+    if (namesBot(t)) t.convTriggerBotId = need('bot', t.convTriggerBotId, `trigger ${t.type ? `${t.type} ` : ''}convTriggerBotId`) ?? t.convTriggerBotId;
     const fieldOf = (f) => f.field ?? f.on ?? ''; const beside = (t.filters ?? []).find((f) => fieldOf(f) === 'opportunity.pipelineId')?.value;
     const pipelines = (Array.isArray(beside) ? beside : [beside]).filter((v) => typeof v === 'string' && v && !v.includes('{{'));
     for (const f of t.filters ?? []) {
       const field = fieldOf(f), kind = FILTER_KIND[field]; if (f.value == null) continue;
+      // A list was never judged before 1.52.0, and an app has its own fields that end in ".id" (payload.sender.id), so in a list only a field of the table is.
+      const isOurs = Array.isArray(f.value) ? Boolean(kind) : isIdBearingFilter(field), where = `trigger ${t.type ? `${t.type} ` : ''}filter ${field}`;
       const one = (v) => {
         if (typeof v !== 'string' || !v) return v;
         const hit = kind ? ask(kind, v, kind === 'stage' && pipelines.length === 1 ? { pipeline: pipelines[0] } : {}) : {}; if (hit.id) return hit.id;
-        if (hit.among || (isIdBearingFilter(field) && !looksLikeId(v))) miss(`trigger ${t.type} filter ${field}`, v, hit);
+        if (hit.among || (isOurs && !looksLikeId(v))) miss(where, v, hit);
         return v;
       };
       f.value = Array.isArray(f.value) ? f.value.map(one) : one(f.value);
@@ -151,6 +153,12 @@ export function resolveIR(ir, r) {
     if (type === 'assign_user' && a.user && !a.user_list) {
       const id = need('user', a.user, 'assign_user.user');
       if (id) { a.user_list = [id]; delete a.user; }
+    }
+    // Both words in one step: one user is one field, and two users are refused (due-date.mjs). What has no id here is named below.
+    if (type === 'task-notification' && a.user !== undefined && a.assignedTo !== undefined) {
+      const idOf = (v) => (typeof v !== 'string' || !v || v.includes('{{') || plausibleGhlId(v) ? v : ask('user', v).id), [user, assigned] = [idOf(a.user), idOf(a.assignedTo)];
+      if (a.user && user === undefined) need('user', a.user, 'task-notification.user');
+      if (!a.user || user === assigned) delete a.user; else if (user !== undefined) a.user = user;
     }
     // The user of a task stands in assignedTo. `user` was saved beside it, and the task went to nobody. The name in it becomes the id below (names-to-ids.mjs).
     if (type === 'task-notification' && a.user && a.assignedTo === undefined) { a.assignedTo = a.user; delete a.user; }

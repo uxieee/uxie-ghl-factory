@@ -22,7 +22,7 @@ import { enforceTemplates } from './enforce.mjs';
 import { checkStepRefs, resolveAuthoredStepRefs } from './graph-refs.mjs';
 import { applyUiDefaults } from './ui-defaults.mjs';
 import { enforceConditions } from './condition-check.mjs';
-import { enforceDueDates } from './due-date.mjs';
+import { enforceDueDates, enforceOneUser } from './due-date.mjs';
 import { refuseBadFilterRows } from './finder-filters.mjs';
 import { checkMergeTags } from './merge-tags.mjs';
 import { gotoLoops } from './goto-loops.mjs';
@@ -1024,6 +1024,69 @@ function updateOpportunityAttributes(a, ref, ctx) {
     if (pipeAt > stageAt) f.unshift(f.splice(pipeAt, 1)[0]);   // pipeline must precede stage
   }
   return { allowBackward: a.allowBackward ?? false, type: 'internal_update_opportunity', __customInputFields__: f, __customInputs__: {} };
+}
+
+// ── a CHANGE of a stored card step ──
+// A patch is laid over the STORED attributes, and those have other keys than the ones an author writes: `stageId` stands as `pipeline_stage_id` in a
+// "Create/Update opportunity" step and as a row of __customInputFields__ in the two others. So {stage: "Won"} and {pipelineId, stageId}, which a new step takes,
+// were refused in a change, or stood beside the real value and did nothing. The stored keys themselves pass as they are.
+const CARD_ALIASES = { ...CREATE_OPP_ALIASES, ...UPSERT_OPP_ALIASES }, CARD_NAMES = ['pipeline', 'stage', 'lostReason'];
+const CARD_AUTHOR_KEYS = new Set([...UPDATE_OPP_AUTHOR_KEYS, 'customFields', 'allowMultiple'].filter((k) => !CARD_NAMES.includes(k)));
+const UPSERT_WIRE = { pipelineId: 'pipeline_id', stageId: 'pipeline_stage_id', status: 'opportunity_status', name: 'opportunity_name', source: 'opportunity_source', value: 'monetary_value', allowBackward: 'allow_backward', allowMultiple: 'allow_multiple' };
+const ROW_OF = { pipelineId: 'pipelineId', stageId: 'pipelineStageId', value: 'monetaryValue' };
+export const CARD_STEPS = new Set(['create_opportunity', 'internal_create_opportunity', 'internal_update_opportunity']);
+const isSet = (v) => v !== undefined && v !== null && v !== '';
+
+/** The patch in the keys of the stored step. `target` is the stored step, `patch` has ids in the place of names already (resolve.mjs). */
+export function cardPatch(target, patch, ctx) {
+  if (!CARD_STEPS.has(target?.type) || !patch || typeof patch !== 'object' || Array.isArray(patch)) return patch;
+  const ref = target.name ?? target.id, stored = target.attributes ?? {}, isUpsert = target.type === 'create_opportunity', isCreate = target.type === 'internal_create_opportunity';
+  // The author's word for each key; two words for one thing must say the same.
+  const lean = {}, rest = {}, from = {};
+  for (const [key, value] of Object.entries(patch)) {
+    const word = CARD_ALIASES[key] ?? key; if (!CARD_AUTHOR_KEYS.has(word) || (word === 'allowBackward' && !isUpsert)) { rest[key] = value; continue; }
+    if (from[word] && JSON.stringify(lean[word]) !== JSON.stringify(value)) throw new IRError('TWO_VALUES', `modifyStep '${ref}': '${from[word]}' and '${key}' are the same field, and they have two values (${JSON.stringify(lean[word])} and ${JSON.stringify(value)}). Send one of them.`);
+    lean[word] = value; from[word] ??= key;
+  }
+  refuseUnresolvedOppNames({ ...rest, ...lean }, ref, target.type, ctx);
+  if (!Object.keys(lean).length) return patch;
+  // The name has its id now. A name that the builder left in the stored step goes too, else the save is refused for it.
+  for (const name of CARD_NAMES) if (isSet(rest[name]) || (`${name}Id` in lean && isSet(stored[name]))) { if (isSet(stored[name])) rest[name] = null; else delete rest[name]; }
+  const row = (rows, field) => rows.find((r) => r?.filterField === field)?.value, rows = [rest.__customInputFields__, stored.__customInputFields__].find(Array.isArray) ?? [];
+  const pipeline = isUpsert ? stored.pipeline_id : isCreate ? stored.pipelineId : row(rows, 'pipelineId'), stage = isUpsert ? stored.pipeline_stage_id : row(rows, 'pipelineStageId');
+  // By the author's word only: `pipeline_id` alone is a change of the stored form, and it passes as it did.
+  if (from.pipelineId && from.pipelineId !== 'pipeline_id' && !Array.isArray(rest.__customInputFields__) && isSet(pipeline) && isSet(stage) && lean.pipelineId !== pipeline && lean.stageId === undefined)
+    throw new IRError('OPP_PIPELINE_NO_STAGE', `modifyStep '${ref}' names another pipeline and no stage. The step keeps a stage of the old pipeline, and it would move nothing. Name both: {"pipeline": "…", "stage": "…"} or {"pipelineId": "…", "stageId": "…"}.`);
+  const noPipeline = () => { throw new IRError('OPP_STAGE_NO_PIPELINE', `modifyStep '${ref}' sets a stage, and the step has no pipeline. A step with a stage alone does not run. Name both: {"pipeline": "…", "stage": "…"} or {"pipelineId": "…", "stageId": "…"}.`); };
+  if (isUpsert) {
+    if (isSet(lean.stageId) && from.stageId !== 'pipeline_stage_id' && !isSet(lean.pipelineId ?? pipeline)) noPipeline();
+    if (from.status === 'status' && isSet(lean.status) && !/\{\{/.test(String(lean.status)) && !OPP_STATUSES.has(String(lean.status).toLowerCase())) throw new IRError('OPP_BAD_STATUS', `create_opportunity '${ref}' sets status '${lean.status}'. GHL's Status enum is ${[...OPP_STATUSES].join(' | ')}.`);
+    const strict = Object.keys(lean).filter((k) => STRICT_ONLY_OPP_KEYS.has(k) || ['updates', 'customFields'].includes(k)); if (strict.length) throw new IRError('OPP_STRICT_ONLY_ATTR', `modifyStep '${ref}': a create_opportunity step has no place for [${strict.join(', ')}]. Write that field with an update_opportunity step after it.`);
+    // A lost reason belongs to a lost card, and of the two switches one at most is on: the drawer clears the other one.
+    const isLost = String(lean.status ?? stored.opportunity_status ?? '').toLowerCase() === 'lost';
+    if (isSet(lean.lostReasonId) && !isLost) throw new IRError('OPP_LOST_REASON_NO_LOST_STATUS', `modifyStep '${ref}' sets a lost reason, and the status of the step is not 'lost': HighLevel drops the reason. Send both: {"status": "lost", "lostReason": "…"}.`);
+    if (lean.status !== undefined && !isLost && isSet(stored.lostReasonId)) rest.lostReasonId = undefined;
+    if (from.allowBackward === 'allowBackward' || from.allowMultiple === 'allowMultiple') {
+      if (lean.allowBackward === true && lean.allowMultiple === true) throw new IRError('OPP_BACKWARD_AND_MULTIPLE', `modifyStep '${ref}' sets allowBackward and allowMultiple together. One works on the card that is there, the other makes a second card. Send one of them.`);
+      if (lean.allowBackward === true && stored.allow_multiple === true) lean.allowMultiple = false; if (lean.allowMultiple === true && stored.allow_backward === true) lean.allowBackward = false;
+    }
+    return { ...rest, ...Object.fromEntries(Object.entries(lean).map(([k, v]) => [UPSERT_WIRE[k] ?? k, k === 'value' && from.value !== 'monetary_value' ? (v == null ? '' : String(v)) : v])) };
+  }
+  const empty = Object.keys(lean).filter((k) => lean[k] === null); if (empty.length) throw new IRError('EMPTY_VALUE', `modifyStep '${ref}': [${empty.map((k) => from[k]).join(', ')}] is null. To take a field away send "__customInputFields__" with the rows that stay.`);
+  const { updates = [], customFields = [], ...own } = lean, more = [...updates, ...customFields], says = (field) => more.find((u) => u?.field === field)?.value;
+  const setsStage = lean.stageId !== undefined || says('pipelineStageId') !== undefined, beside = lean.pipelineId ?? says('pipelineId') ?? pipeline;
+  if (setsStage && !isSet(beside)) noPipeline();
+  // The builders of a new step make the rows, with what they need from the stored one; only what the patch names is taken from them.
+  const status = lean.status ?? says('status') ?? row(rows, 'status'), whole = { ...own, ...(setsStage ? { pipelineId: beside } : {}), ...((lean.lostReasonId ?? says('lostReasonId')) !== undefined && status !== undefined ? { status } : {}) };
+  const built = isCreate ? createOpportunityStrictAttributes({ ...whole, ...(more.length ? { customFields: more } : {}) }, ref, ctx) : updateOpportunityAttributes({ ...whole, ...(more.length ? { updates: more } : {}) }, ref, ctx);
+  const named = new Set([...Object.keys(own).map((k) => ROW_OF[k] ?? k), ...more.map((u) => u?.field)]), fresh = built.__customInputFields__.filter((f) => named.has(f.filterField) || f.filterField.startsWith(OPP_CUSTOM_FIELD_PREFIX));
+  // A create-only step keeps its pipeline beside the rows. When a row holds it too, both must say the same.
+  if (isCreate && lean.pipelineId !== undefined) fresh.push({ filterField: 'pipelineId', value: lean.pipelineId, only: true });
+  const out = rows.map((r) => { const f = fresh.find((x) => x.filterField === r?.filterField); return f ? { ...r, value: f.value } : r; }); for (const f of fresh) if (!f.only && !out.some((r) => r?.filterField === f.filterField)) out.push(f);
+  // As the builder does: another status takes the lost reason away, and the pipeline stands before its stage.
+  const lost = named.has('status') && String(row(out, 'status') ?? '').toLowerCase() !== 'lost' ? out.findIndex((r) => r?.filterField === 'lostReasonId') : -1; if (lost !== -1) out.splice(lost, 1);
+  const [pipeAt, stageAt] = ['pipelineId', 'pipelineStageId'].map((f) => out.findIndex((r) => r?.filterField === f)); if (stageAt !== -1 && pipeAt > stageAt) out.unshift(...out.splice(pipeAt, 1));
+  return { ...rest, __customInputFields__: out, ...(isCreate && lean.pipelineId !== undefined ? { pipelineId: lean.pipelineId } : {}) };
 }
 
 // voice_ai_outbound_call — places an outbound call from a configured Voice AI agent
@@ -3750,7 +3813,7 @@ export function compile(ir, ctx) {
   // number, custom-value key or list saves clean and matches wrongly at runtime
   enforceConditions(templates, ctx, frozenT);
   // The due date of a task step: HighLevel saves any form and shows a wrong one as an empty field (due-date.mjs)
-  enforceDueDates(templates);
+  enforceDueDates(templates); enforceOneUser(templates);
   // merge tags: unknown key in a CLOSED namespace / unbalanced braces → advisory (merge-tags.mjs)
   checkMergeTags(templates, ctx?.catalog, ctx);
   // step-output references ({{custom_webhook.N.*}}, {{chatgpt.N.*}}, …): does the producer exist,

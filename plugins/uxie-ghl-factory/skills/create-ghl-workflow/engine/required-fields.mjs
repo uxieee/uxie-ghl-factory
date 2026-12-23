@@ -204,8 +204,8 @@ export const CATALOG_CORRECTIONS = {
   internal_update_opportunity: {
     reason: 'the wire type name routed around the lean builder and the resolver until parseIR canonicalised it '
       + '(2026-08-29); the generated index must steer authors at the lean keys, not the wire ones',
-    docNote: 'Author as **`update_opportunity`**: `pipeline`/`stage` NAMES on the build path (the resolver turns '
-      + 'them into ids) or `pipelineId`/`stageId` on the edit path, plus `status`, `allowBackward`, `updates[]`. '
+    docNote: 'Author as **`update_opportunity`**: `pipeline`/`stage` by name (they become '
+      + 'ids) or `pipelineId`/`stageId`, in a new step and in a `modifyStep`, plus `status`, `allowBackward`, `updates[]`. '
       + '`internal_update_opportunity` is accepted as an alias and compiles identically; a NAME that reaches the '
       + 'wire is refused (`UNRESOLVED_NAME`) because GHL stores the word and the step then moves nothing.',
   },
@@ -226,8 +226,8 @@ export const CATALOG_CORRECTIONS = {
       + '(2026-09-06: 31 steps on one client build retyped by hand)',
     docNote: 'The UPSERT, and the default for "create an opportunity": it updates the running contact\'s '
       + 'existing card in that pipeline and creates only when there is none. Author camelCase lean keys — '
-      + '`pipeline`/`stage` NAMES on the build path (the resolver turns them into ids) or `pipelineId`/`stageId` '
-      + 'on the edit path, plus `name`, `source`, `status`, `value`, `lostReasonId`, and the two drawer '
+      + '`pipeline`/`stage` by name (they become ids) or `pipelineId`/`stageId`, in a new step and in a '
+      + '`modifyStep`, plus `name`, `source`, `status`, `value`, `lostReasonId`, and the two drawer '
       + 'switches `allowBackward` (move to an earlier stage) and `allowMultiple` (make a second card instead of '
       + 'updating — the opt-OUT of the upsert). They are mutually exclusive. `pipelineId` is required: GHL\'s '
       + 'validator emits `pipeline_required` without one.',

@@ -53,7 +53,15 @@ function said(r, lists) {
   const facts = [status, r.of && `pipeline "${text(r.of.name)}"`, folder && `folder "${text(folder)}"`, day && `changed ${day}`].filter(Boolean);
   return `${r.label}${facts.length ? ` (${facts.join(', ')})` : ''}`;
 }
-const MOST = 20;
+const MOST = 20, NEAR = 5;
+/** How much two names have in common, from 0 to 1: the pairs of letters that stand in both. A name inside the other one counts as near. */
+const pairs = (v) => { const s = low(v).replace(/[^\p{L}\p{N}]+/gu, ' '), out = new Map(); for (let i = 0; i + 1 < s.length; i += 1) { const p = s.slice(i, i + 2); out.set(p, (out.get(p) ?? 0) + 1); } return { s, out, n: Math.max(0, s.length - 1) }; };
+function alike(a, b) { if (!a.n || !b.n) return a.s && a.s === b.s ? 1 : 0; let same = 0; for (const [p, n] of a.out) same += Math.min(n, b.out.get(p) ?? 0); const dice = (2 * same) / (a.n + b.n); return a.s.length > 2 && (b.s.includes(a.s) || (b.s.length > 2 && a.s.includes(b.s))) ? Math.max(dice, 0.7) : dice; }
+/** The names that come nearest to what was written, the nearest first. A name that has little in common with it is no help. */
+function nearest(rows, query) {
+  const q = pairs(query); return rows.map((r) => { const [best] = r.names.filter(text).map((name) => ({ name, near: alike(q, pairs(name)) })).sort((a, b) => b.near - a.near); return { r, ...best }; })
+    .filter((x) => x.near >= 0.3).sort((a, b) => b.near - a.near || (text(a.name) < text(b.name) ? -1 : 1)).slice(0, NEAR);
+}
 
 /**
  * What does `query` mean on this account?
@@ -67,7 +75,8 @@ const MOST = 20;
  * → { id }              one thing has the name
  *   { among: [text] }   more than one: one line for each, the id first. Published ones stand first. NOBODY chooses here: refuse, and print choicesOf().
  *   { known: [text] }   none, and the account (or the named pipeline) has 20 or fewer of this kind: "name" = id
- *   {}                  none
+ *   { near: [text], total }   none, and there are more: the five nearest names, and how many there are. For a contact field always so
+ *   {}                  none, and the list holds nothing
  */
 export function lookUp(kind, query, lists, how = {}) {
   let rows = rowsOf(kind, lists ?? {}, how);
@@ -78,19 +87,28 @@ export function lookUp(kind, query, lists, how = {}) {
   const hits = meant(rows, query);
   if (hits.length === 1) return { id: hits[0].id };
   if (hits.length) return { among: [...hits].sort((a, b) => isPublished(b) - isPublished(a)).map((r) => said(r, lists)), ...(hits.some(isPublished) && !hits.every(isPublished) ? { isPublishedFirst: true } : {}) };
-  if (!rows.length || rows.length > MOST || kind === 'contactField') return {};
-  return { known: rows.map((r) => `"${text(r.names.find(text))}" = ${r.label}${r.of && !text(how.pipeline) ? ` (pipeline "${text(r.of.name)}")` : ''}`), ...(text(how.pipeline) ? { what: 'pipeline' } : {}) };
+  if (!rows.length) return {};
+  const line = (r, name = r.names.find(text)) => `"${text(name)}" = ${r.label}${r.of && !text(how.pipeline) ? ` (pipeline "${text(r.of.name)}")` : ''}`, what = text(how.pipeline) ? { what: 'pipeline' } : {};
+  if (rows.length > MOST || kind === 'contactField') return { near: nearest(rows, query).map(({ r, name }) => line(r, name)), total: rows.length, ...what };
+  return { known: rows.map((r) => line(r)), ...what };
 }
 
 /** For the refusal, behind the name: what the caller can write instead. '' when the lists say nothing. */
-export const choicesOf = ({ among, known, what, isPublishedFirst }) => (among ? ` (${among.length} have ${what ? `the name of the ${what}` : 'this name'}${isPublishedFirst ? ', published ones first' : ''}: ${among.join('; ')}; write one of these${isPublishedFirst || what ? ' ids' : ''})`
-  : known ? ` (the ${what ?? 'account'} has: ${known.join('; ')})` : '');
+export const choicesOf = ({ among, known, near, total, what, isPublishedFirst }) => (among ? ` (${among.length} have ${what ? `the name of the ${what}` : 'this name'}${isPublishedFirst ? ', published ones first' : ''}: ${among.join('; ')}; write one of these${isPublishedFirst || what ? ' ids' : ''})`
+  : known ? ` (the ${what ?? 'account'} has: ${known.join('; ')})`
+    : total ? ` (none of the ${total} in the ${what ?? 'account'} has this name; ${near.length ? `the nearest: ${near.join('; ')}` : 'no name comes near'})` : '');
 /** One entry of `unresolved`: where the name stands, the name, and what lookUp found. What only the refusal prints is not enumerable, so an answer that
  *  holds the entries does not say it twice. */
 export function unresolvedEntry(where, name, { among, ...rest } = {}) {
   const entry = { where, name, ...(among ? { among } : {}) };
-  for (const key of ['known', 'what', 'isPublishedFirst']) if (rest[key] !== undefined) Object.defineProperty(entry, key, { value: rest[key], enumerable: false });
+  for (const key of ['known', 'near', 'total', 'what', 'isPublishedFirst']) if (rest[key] !== undefined) Object.defineProperty(entry, key, { value: rest[key], enumerable: false });
   return entry;
+}
+/** What to do about them, for the refusal. Nothing is made or renamed for a name that two things have: the thing is there, and only its id is missing. */
+export function nextStepFor(entries) {
+  const names = (list) => [...new Set(list.map((u) => `'${u.name}'`))].join(', '), twice = entries.filter((u) => u.among), nobody = entries.filter((u) => !u.among), both = twice.length && nobody.length;
+  return [twice.length ? `${both ? `For ${names(twice)}: write` : 'Write'} the id of the one that you mean; make or rename nothing for it.` : '',
+    nobody.length ? `${both ? `For ${names(nobody)}: check` : 'Check'} the spelling. Only when the account really does not have it: make it first, with the user's yes.` : ''].filter(Boolean).join(' ');
 }
 /** The entries of one answer. The same name in the same field of more steps is one entry with `times`: twelve steps gave twelve times the same sentence. */
 export function onceEach(entries) {

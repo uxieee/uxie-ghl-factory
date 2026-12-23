@@ -89,10 +89,10 @@ test('a patch that INTRODUCES a key on a skipped type warns and names the key', 
     attributes: { allowBackward: false, __customInputFields__: [], __customInputs__: {} } }];
   const warns = [];
   const c = { ...ctx(), warn: (w) => warns.push(w) };
-  applyOps(stored, [{ op: 'modifyStep', stepId: 'o', attrPatch: { stage: 'Booked' } }], { ctx: c, idGen: makeSeededIdGen('r') });
+  applyOps(stored, [{ op: 'modifyStep', stepId: 'o', attrPatch: { stageTitle: 'Booked' } }], { ctx: c, idGen: makeSeededIdGen('r') });
   const hit = warns.find((w) => /MODIFY_NOT_NORMALISED/.test(w));
   assert.ok(hit, warns.join('\n'));
-  assert.match(hit, /introduces key\(s\) \[stage\]/);
+  assert.match(hit, /introduces key\(s\) \[stageTitle\]/);
   assert.match(hit, /retypeStep/);
 });
 

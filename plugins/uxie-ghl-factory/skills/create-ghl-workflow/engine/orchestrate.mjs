@@ -265,9 +265,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     for (const [i, u] of unresolved.entries()) checkErrors.push({ code: 'DEPENDENCY_UNRESOLVED', path: u.where ?? null, stage: 'dependency_resolution', context: said[i] });
     report.failurePhase = 'dependency_resolution';
     const blind = lists.unreadable;
-    report.aborted = `Missing account dependencies: ${sayEach(unresolved, (u, choices) => `${u.name} (${u.where})${choices}`).join('; ')}. `
-      + `${unresolved.some((u) => !u.among) ? 'Create/rename these in the sub-account first' : 'Write the id of the one that you mean'}, or pass ignoreUnresolved to build anyway.`
-      + unreadNote(blind);
+    report.aborted = `Missing account dependencies: ${sayEach(unresolved, (u, choices) => `${u.name} (${u.where})${choices}`).join('; ')}.` + unreadNote(blind);
     if (blind.length) report.unreadableEntities = blind;
     return report;
   }

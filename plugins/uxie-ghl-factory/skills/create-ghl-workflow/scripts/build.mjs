@@ -52,6 +52,7 @@ const ENG = resolve(HERE, '../engine');
 // pathToFileURL: a bare `C:/...` specifier is rejected by Node's ESM loader on Windows
 // (ERR_UNSUPPORTED_ESM_URL_SCHEME). No-op on POSIX. Flagged by PR #4; hit on a client build 2026-08-26.
 const { orchestrate } = await import(pathToFileURL(ENG + '/orchestrate.mjs').href);
+const { nextStepFor } = await import(pathToFileURL(ENG + '/name-lookup.mjs').href);
 
 const [irPath, LOC] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const publish = process.argv.includes('--publish');
@@ -87,7 +88,7 @@ if (dryRun) {
 }
 
 console.log('\n=== BUILD REPORT ===');
-if (report.aborted) { console.log('ABORTED:', report.aborted); process.exit(2); }
+if (report.aborted) { console.log('ABORTED:', report.aborted, ...(report.failurePhase === 'dependency_resolution' ? [`${nextStepFor(report.unresolved)} Or pass --ignore-unresolved.`] : [])); process.exit(2); }
 console.log('workflow:', report.wid, '| steps:', report.steps, '| status:', report.published ? 'PUBLISHED' : 'draft');
 console.log('created tags:', report.createdTags.length ? report.createdTags.join(', ') : '(none needed)');
 if (report.stickyNotes?.planned) console.log('sticky notes:', `${report.stickyNotes.posted}/${report.stickyNotes.planned} placed` + (report.stickyNotes.failed.length ? ` | FAILED: ${JSON.stringify(report.stickyNotes.failed)}` : ''));
