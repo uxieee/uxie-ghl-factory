@@ -67,7 +67,7 @@ _generated from the rail ledger (mcp-internal/catalog/rail-ledger.json) — do n
 - **edit:** edit_pipeline is the typed tool, and it calls the very path the public update-pipeline calls, with a different token.
 - **delete:** The pipeline specialist deletes on the public rail, behind its confirmation gate.
 
-Internal only: forecast; clone; reorder; permissions; restore.
+Internal only: the forecast timeline and the deals behind a forecast number.
 Public only: nothing recorded.
 <!-- /rail-ledger:pipelines -->
 <!-- rail-ledger:opportunities -->
