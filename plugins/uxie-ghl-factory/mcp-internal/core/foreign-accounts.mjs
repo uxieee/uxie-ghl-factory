@@ -122,25 +122,34 @@ const OWNER_FIRST = [
 ];
 /** A POST that reads is judged by its answer: lookAt stops a foreign row. In these answers every row names its account (recorded), so nothing in the body is asked for. */
 const SAYS_ITSELF = /^\/(?:opportunities\/search|objects\/[^/]+\/records\/search)$/i;
-/** Every other such answer can be silent: numbers, logs. Then these words of the body are objects of ours whose record names the owner. Only these: a cursor (searchAfter), an id
- *  of another system (appIds, analyticsContext) and a user, who belongs to no account, are never asked for. The id of a bot shows by its form which kind of bot it is. */
+/** Every other such answer can be silent: numbers, logs. Then these words of the body and the query are objects of ours, and a read says whose they are. Only these: a cursor
+ *  (searchAfter), an id of another system (appIds, analyticsContext) and a user, who belongs to no account, are never asked for.
+ *  reads: its record, or the routes that can hold it, asked until one knows it. ofList: the read is a list of this account, whose rows are its own when they name nobody.
+ *  list: what a refusal names; it opens the same call. The id of a bot shows by its form which kind it is; an older agent of the Agent Studio has the form of a Managed Agent. */
 const SWEEP = 'list_account_entities shows the bots, workflows and more of this account in one call';
-const recordOfBot = (id, account) => (id.includes('-') ? { rail: 'ai', path: `/agent-studio/super-agent/agents/${id}?locationId=${account}`, list: 'get_ai_configuration_bundle shows the Managed Agents of this account (list_account_entities does not)' }
-  : { rail: 'ai', path: id.length === 24 ? `/voice-ai/agents/${id}?locationId=${account}` : `/ai-employees/employees/${id}`, list: SWEEP });
-const ASKED = [[/^(?:agent|employee|bot)Ids?$/i, recordOfBot], [/^workflowIds?$/i, (id, account) => ({ rail: 'jwt', path: `/workflow/${account}/${id}`, list: SWEEP })],
-  [/^contactIds?$/i, (id) => ({ rail: 'jwt', path: `/contacts/${id}`, list: 'raw_request POST /contacts/search {locationId, page, pageLimit, query} shows the contacts of this account (list_account_entities does not)' })]];
+const recordOfBot = (id, account) => (id.includes('-') ? { rail: 'ai', reads: ['super-agent/agents', 'agents'].map((kind) => `/agent-studio/${kind}/${id}?locationId=${account}`), list: 'get_ai_configuration_bundle shows the Managed Agents of this account (list_account_entities does not)' }
+  : { rail: 'ai', reads: [id.length === 24 ? `/voice-ai/agents/${id}?locationId=${account}` : `/ai-employees/employees/${id}`], list: SWEEP });
+const inList = (path, what) => (_, account) => ({ rail: 'jwt', ofList: true, reads: [path.replace('{loc}', account)], list: `raw_request GET ${path.replace('{loc}', '<this account>')} shows the ${what} of this account` });
+/** Also a form that no other id has (pool_…). */
+const anyId = (v) => [...new Set([...exactIds(v), ...wordsIn(v).filter((w) => isObjectId(w) && !/^\d{1,3}$/.test(w))])];
+const ASKED = [[/^(?:agent|employee|bot)Ids?$/i, recordOfBot], [/^workflowIds?$/i, (id, account) => ({ rail: 'jwt', reads: [`/workflow/${account}/${id}`], list: SWEEP })],
+  [/^contactIds?$/i, (id) => ({ rail: 'jwt', reads: [`/contacts/${id}`], list: 'raw_request POST /contacts/search {locationId, page, pageLimit, query} shows the contacts of this account (list_account_entities does not)' })],
+  [/^(?:numberPoolIds?|selectedPool)$/i, inList('/phone-system/number-pools?locationId={loc}', 'number pools'), anyId], [/^dispositions?(?:Ids?)?$/i, inList('/phone-system/call-dispositions?locationId={loc}&page=1&limit=50', 'call outcomes'), anyId]];
+/** One request looks up so many objects at most; an older agent takes two reads. */
+const MOST_ASKED = 25;
+const camel = (word) => word.replace(/[_\s-]+(\w)/g, (_, c) => c.toUpperCase());
 /** A filter says in its field what its value is: {field: "pipeline_id", value: "…"} reads as {pipelineId: "…"}. */
 const inWords = (v) => {
   if (Array.isArray(v)) return v.map(inWords); if (!isMap(v)) return v;
   const word = ['field', 'key'].map((k) => v[k]).find((x) => typeof x === 'string'), out = {};
-  for (const [key, x] of Object.entries(v)) out[word && /^values?$/.test(key) ? word.replace(/[_\s-]+(\w)/g, (_, c) => c.toUpperCase()) : key] = inWords(x);
+  for (const [key, x] of Object.entries(v)) out[word && /^values?$/.test(key) ? camel(word) : key] = inWords(x);
   return out;
 };
-/** {at, id, record} for each object of ASKED that a body names. */
+/** {at, id, rail, reads, …} for each object of ASKED that a body names. */
 function* askedIn(value, account, at = []) {
   for (const o of [value].flat(Infinity).filter(isMap)) for (const [key, v] of Object.entries(o)) {
-    const record = ASKED.find(([word]) => word.test(key))?.[1];
-    if (record) for (const id of [v].flat(Infinity).flatMap(exactIds)) yield { at: [...at, key], id, record: record(id, account) };
+    const [, record, idsOf = exactIds] = ASKED.find(([word]) => word.test(camel(key))) ?? [];
+    if (record) for (const id of [v].flat(Infinity).flatMap(idsOf)) yield { at: [...at, key], id, ...record(id, account) };
     yield* askedIn(v, account, [...at, key]);
   }
 }
@@ -396,18 +405,28 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     const holds = (part, i) => (row ? word.test(row[i].replace(/[{}]/g, '')) || (/^\{id\d*\}$/i.test(row[i]) && behind.test(row[i - 1])) : isObjectId(part) && behind.test(parts[i - 1] ?? ''));
     return [...(method === 'GET' && within.test(route) ? parts.filter(holds).flatMap(wordsIn) : []), ...(on.test(route) && !rows?.test(route) ? fieldsOf(path).flatMap((field) => query.flatMap((key) => wordsIn(field[key]))) : [])];
   };
-  /** A POST of raw_request that reads, and whose answer can be silent: whose are the objects that its body names? One read of each that no answer has shown yet. */
+  /** A POST that reads, and whose answer can be silent: whose are the objects that its body and its query name? Each is read once, when no answer has shown it yet. */
   const bodyFirst = async ({ path, body }) => {
-    if (tool.name !== 'raw_request' || SAYS_ITSELF.test(partsOf(path).map(decoded).join('/').replace(/\/{2,}/g, '/'))) return null;
-    for (const { at, id, record } of askedIn(inWords(asJson(body)), named[0])) {
-      if (mine().has(seenBy(state).get(id))) continue;
-      let answer = null; try { answer = await deps.makeGw({ loc: named[0], rail: record.rail, state }).call('GET', record.path); } catch (error) { if (error?.code) throw error; }
-      const object = answer?.ok ? recordsIn(answer.json).find((o) => [o.id, o._id].some((x) => String(x) === id)) : null, owners = object ? [...new Set(accountsOf(object))] : [], word = `"${nameOf(at)}" in the body of this POST request`;
+    const route = partsOf(path).map(decoded).join('/').replace(/\/{2,}/g, '/'), known = (id) => mine().has(seenBy(state).get(id)), asks = new Map(), isRaw = tool.name === 'raw_request'; if (SAYS_ITSELF.test(route)) return null;
+    for (const x of askedIn([...fieldsOf(path), inWords(asJson(body))], named[0])) if (!known(x.id) && !asks.has(x.id)) asks.set(x.id, x);
+    if (asks.size > MOST_ASKED) return fail(CODES.LOCATION_FORBIDDEN, `this POST request names ${asks.size} objects that no answer has shown yet, and more than ${MOST_ASKED} are not looked up one by one`,
+      `Nothing was sent, and nothing was read. ${[...new Set([...asks.values()].map((x) => x.list))].join('. ')}. The server remembers what such a list shows, and then the same call goes through. Or send it with ${MOST_ASKED} at a time.`);
+    for (const { at, id, rail, reads, ofList, list } of asks.values()) {
+      if (known(id)) continue;      // the list that was read for the one before
+      const word = `"${nameOf(at)}" in the query or the body of this POST request`, tried = []; let owners = [], isBusy = false;
+      for (const read of reads) {
+        let answer = null; try { answer = await deps.makeGw({ loc: named[0], rail, state }).call('GET', read); } catch (error) { if (error?.code) throw error; }
+        const rows = answer?.ok ? recordsIn(answer.json).filter((o) => hasId(o)) : [], ownersOf = (o) => { const said = [...new Set(accountsOf(o))]; return ofList && !said.length ? [named[0]] : said; };
+        if (ofList) for (const o of rows) { const [account, second] = ownersOf(o); if (account && !second) keep(seenBy(state), String(o.id ?? o._id), account); }
+        const object = rows.find((o) => [o.id, o._id].some((x) => String(x) === id)); owners = object ? ownersOf(object) : []; if (owners.length) break;
+        isBusy ||= !answer || answer.status === 429 || answer.status >= 500;
+        tried.push(`GET ${read.split('?')[0].replace(id, '{id}').replace(named[0], '{locationId}')} ${!answer ? 'gave no answer' : !answer.ok ? `answers HTTP ${answer.status}` : ofList ? 'does not hold it' : 'names no account'}`);
+      }
       if (owners.length === 1) keep(seenBy(state), id, owners[0]);
       if (owners.some((x) => !mine().has(x))) return refusal(`${word} names an object of another account${owners.every((x) => allowed.has(x)) ? ' than the one that the call names' : ''}`);
-      if (owners.length || args.ownerUnknown === 'checked') continue;
-      return fail(CODES.LOCATION_FORBIDDEN, `nobody can say whose object ${word} names: GET ${record.path.split('?')[0].replace(id, '{id}').replace(named[0], '{locationId}')} ${!answer ? 'gave no answer' : answer.ok ? 'names no account' : `answers HTTP ${answer.status}`}, and the answer to this request would not say it either`,
-        `Nothing was sent. ${!answer || answer.status === 429 || answer.status >= 500 ? 'Send the same call again in a minute. ' : ''}${record.list}: take the id from there, and the same call goes through. Only for an object that is deleted, and that you know as one of this account: ownerUnknown:"checked", for this one call.`);
+      if (owners.length || (isRaw && args.ownerUnknown === 'checked')) continue;
+      return fail(CODES.LOCATION_FORBIDDEN, `nobody can say whose object ${word} names: ${tried.join(', and ')}, and the answer to this request would not say it either`,
+        `Nothing was sent. ${isBusy ? 'Send the same call again in a minute. ' : ''}${list}: take the id from there, and the same call goes through. Only for an object that is deleted, and that you know as one of this account: ${isRaw ? '' : `raw_request POST ${route} with `}ownerUnknown:"checked", for this one call.`);
     }
     return null;
   };
