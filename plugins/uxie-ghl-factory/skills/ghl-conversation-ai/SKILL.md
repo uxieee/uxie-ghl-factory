@@ -167,8 +167,9 @@ the operator first, as the confirm section below says.
   `sandbox_file`, `sandbox_exec` — the agent opens and clicks websites) has **no stop route**: switching it off does
   not release a running sandbox, so ask before turning it on.
   🔴 **HighLevel's own build command gives a new agent every CRM skill**, sending and writing too, although the text asked twice for reading only (seen
-  live 2026-12-23). So build with `create_studio_agent` and name the skills in `plugins` (without it, all of them too). After an official build read
-  `plugins[].allSkills` before a publish, and tell the user.
+  live 2026-12-23). So build with `create_studio_agent` and name the skills in `plugins` (without it, all of them too). After an official build run
+  `get_ai_configuration_bundle` with `view:"checks"` and the agent's id: `ALL_SKILLS` names it with the save that repairs it. A publish through `raw_request`
+  asks for a yes while it stands; the official `agent-studio-v3__publish-managed-agent` does not.
   Read its **Traps** first: a builder-chat edit can re-add every CRM skill; the agent-view chat bills while the
   test panel is free; a use-case template creates an agent; 🔴 a config PUT cannot remove a trigger (`triggers: []`
   is ignored and the stored ones stay enabled; send each back with `enabled: false`).
@@ -210,6 +211,15 @@ update PUT was captured with `publishAgent=true`: mirror it, but confirm with th
 any action on the list below.
 
 **Verify** every write: read the agent back (GET) and report exactly what changed. A 200 is not proof.
+
+**"What did the bot say to whom, and why did it hand over?"** Three reads, no more tools:
+1. **To whom:** `get_convai_conversation_logs` with the `agentId` and a period: contact, channel, last message, time. For handovers alone: the contacts with
+   the tag that the handover action adds, or its tasks. How many: `raw_request` `POST /ai-employees/employees/{locationId}/fetch-dashboard-data` (host `ai`;
+   it only reads) with `metrics: ["totalHumanHandoverTriggeredActions"]`, `presetPeriod` and `employeeIds: [agentId]`.
+2. **What:** the messages of that conversation in the inbox (`ghl-orientation`), or `get_agent_session` for the turns of the bot.
+3. **Why:** `get_ai_response_details` with the id of the bot's last message before it stopped. `actionLogs[].humanHandoverAction[].triggerCondition` is the
+   condition that was met; `stopBotAction` and `workflowTriggerAction` stand there in the same way. The inbox of HighLevel reads it from there; we have no
+   recorded handover yet, so if it is empty, read the task of the handover and the trace (`get_agent_message_trace`), and say what you could not see.
 
 **Reading what an agent did** (all read-only, live 2026-09-29):
 - Every AI product, with the span trace of each turn → Agent Logs: `list_agent_sessions` (rows carry `messageCount`;

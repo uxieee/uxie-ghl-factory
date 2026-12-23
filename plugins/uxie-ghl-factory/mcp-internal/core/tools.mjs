@@ -207,7 +207,7 @@ import { executeAgentPlan, executeAgentUpdate, serverMessage } from '../../engin
 import { compileVoiceAiPartialUpdate, executeVoiceAiUpdate } from '../../engines/ai/voiceai-update.mjs';
 import { compileDeploymentIntent, executeDeployment, DEPLOY_PATH, CHANNELS } from '../../engines/ai/deployment.mjs';
 import { compileConvaiUpdateFromRecord } from '../../engines/ai/convai-compiler.mjs';
-import { accountStates, checkBundle, actionRefusal, ACTION_ROUTE, MOST_AGENTS } from './agent-check.mjs';
+import { accountStates, checkBundle, actionRefusal, publishLook, ACTION_ROUTE, MOST_AGENTS } from './agent-check.mjs';
 import { honestWriteTool } from './honest-writes.mjs';
 import { WRITE_RULES } from './write-rules.mjs';
 import { builtVersion, missingSections, pageReadBack, publishPageVersion, versionsBefore } from './page-writes.mjs';
@@ -3453,7 +3453,7 @@ export const TOOLS = [
       + 'languages[] (the multi-select) is written flat; patienceLevel is refused (GHL stores nothing); spamConfig {postCallAnalysis} is merged over the stored one; '
       + 'beginAfterUserSilenceMs only with welcomeMessageMode user_first. '
       + 'Refuses action arrays, numbers and unknown keys. '
-      + 'A rename makes GHL rewrite the old name inside agentPrompt: reported as collateral.retemplated, not a failure. '
+      + 'agentName and agentWorkingHours alone go by PATCH, which leaves all else: read data.notes for the old name. '
       + '🔴 A Test Audio call binds to the SIGNED-IN USER\'s own contact: on an agent that updates contact fields, saves '
       + 'summary notes or runs post-call workflows, a test call writes to that real contact. '
       + 'To create an agent use create_voiceai_agent. Previews by default; confirm:true writes.'),
@@ -3461,6 +3461,8 @@ export const TOOLS = [
     capabilities: [
       { method: 'GET', path: '/voice-ai/agents/{agentId}' },
       { method: 'PUT', path: '/voice-ai/agents/{agentId}' },
+      // A new name or new hours, alone.
+      { method: 'PATCH', path: '/voice-ai/agents/{agentId}' },
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, rail: 'ai', state: deps.state });
@@ -3477,15 +3479,15 @@ export const TOOLS = [
         return fail(CODES.ENGINE_ABORT, `update rejected (${error.code ?? 'ENGINE_ABORT'}): ${error.message}`,
           'The spec was rejected before any request was sent — nothing was written.');
       }
-      const preview = { agent: { id: args.agentId, name: before.agentName }, body: plan.body };
+      const preview = { agent: { id: args.agentId, name: before.agentName }, method: plan.method, body: plan.body, ...(plan.warning ? { warning: plan.warning } : {}) };
       if (args.confirm !== true) {
         return withFailureData(fail(CODES.CONFIRM_REQUIRED, 'Voice AI update preview is ready; no write was made.',
-          'Review data.preview.body, then repeat with confirm:true.'), { preview });
+          `${plan.warning ? 'Read data.preview.warning and tell the user. ' : ''}Review data.preview.body, then repeat with confirm:true.`), { preview });
       }
       const report = await executeVoiceAiUpdate({ plan, before, gw, serverMessage });
       const data = { preview, verification: report.verification, collateral: report.collateral,
         ...(report.written ? { written: report.written, restored: report.restored, values: report.values } : {}),
-        ...(report.diverged ? { diverged: report.diverged } : {}), ...(report.warning ? { warning: report.warning } : {}) };
+        ...(report.diverged ? { diverged: report.diverged } : {}), ...(report.warning ? { warning: report.warning } : {}), ...(report.notes ? { notes: report.notes } : {}) };
       return report.ok
         ? ok(data)
         : withFailureData(fail(report.code ?? CODES.ENGINE_ABORT, report.detail ?? 'The Voice AI update did not verify.',
@@ -3493,6 +3495,8 @@ export const TOOLS = [
             ? 'URGENT: data.diverged lists fields where GHL and the voice provider now disagree. Re-read the agent and write a valid value for each.'
             : report.code === 'PROVIDER_REFUSED_BUT_STORED'
             ? 'Read data.warning and data.values; fix the value from the provider message and retry.'
+            : report.code === 'AGENT_UPDATE_FAILED' && plan.method === 'PATCH'
+            ? 'Nothing was stored. HighLevel\'s official command does the same change: voice-ai-v3__patch-agent (ghl server) with these keys only.'
             : 'Inspect data.verification and data.collateral; the record is live, so re-read before retrying.'), data);
     }, args),
   },
@@ -10958,7 +10962,7 @@ export const TOOLS = [
       if (answer.fault) return answer.fault;      // before anything is sent
 
       // The one door to change an action of an agent: the same two rules as in create_convai_agent, and as in the check of an agent.
-      const look = ['POST', 'PUT', 'PATCH'].includes(method) && ACTION_ROUTE.test(String(args.path).split('?')[0]) ? await actionRefusal([body], statesFor(args, deps)) : { refusal: null, notes: [] };
+      const look = ['POST', 'PUT', 'PATCH'].includes(method) && ACTION_ROUTE.test(String(args.path).split('?')[0]) ? await actionRefusal([body], statesFor(args, deps)) : await publishLook(method, args.path, statesFor(args, deps)) ?? { notes: [] };
       if (look.refusal) return look.refusal;
 
       // SEND-CLASS TIER (core/send-class.mjs). A write that can make GHL text people on its own, sign
@@ -10967,7 +10971,7 @@ export const TOOLS = [
       // consequence and hands out the token; enforced after it. Judged on the same body the guards above
       // judge (the parsed body, read as sent). Null for everything else: those calls are unchanged.
       const sendCtx = { method, path: args.path, wireBody: body };
-      const sendClass = sendClassFor(method, args.path, body);
+      const sendClass = sendClassFor(method, args.path, body) ?? look.sendClass ?? null;
 
       if (method !== 'GET' && args.confirm !== true) {
         // The route's measured trap, at the one moment it matters. The catalogue already knows that
@@ -10979,7 +10983,7 @@ export const TOOLS = [
         return withFailureData(
           fail(
             CODES.CONFIRM_REQUIRED,
-            `Raw write preview is ready; ${look.read ? 'the calendars were read, and nothing was written' : 'no gateway call was sent'}.`,
+            `Raw write preview is ready; ${look.read ? `the ${'sendClass' in look ? 'agent was' : 'calendars were'} read, and nothing was written` : 'no gateway call was sent'}.`,
             (trap
               ? 'READ data.preview.trap FIRST — it is what was measured about this route. Then repeat the same request with confirm:true to send it.'
               : 'Review data.preview, then repeat the same request with confirm:true to send it.')

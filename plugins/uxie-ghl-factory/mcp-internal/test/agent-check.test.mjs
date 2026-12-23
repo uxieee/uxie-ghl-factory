@@ -186,3 +186,26 @@ test('a create that HighLevel takes without an id, and one that stops half way: 
   const half = await run('create_voiceai_agent', phone, (m) => (m === 'PUT' ? no(422, { message: 'No provider' }) : null)); assert.match(half.r.remediation, /None of its 1 actions was sent/); assert.equal(half.r.data.actionsToSend[0].agentId, 'agent9'); assert.match(half.r.remediation, /update_voiceai_agent/); assert.match(half.r.remediation, /raw_request POST \/voice-ai\/actions/);
   const { actions: _none, ...plain } = phone, bare = await run('create_voiceai_agent', plain, (m) => (m === 'PUT' ? no(422, { message: 'No provider' }) : null)); assert.doesNotMatch(bare.r.remediation, /actions/); assert.match(bare.r.remediation, /update_voiceai_agent/);
 });
+
+// ---- after HighLevel's own build of a Managed Agent (bl-713) ----
+// The official build gave a new agent every CRM skill, although the text asked twice for reading only (live 2026-12-23). A publish makes it run.
+test('raw_request: a publish of an agent that may use every skill needs a yes, with what it can do; one with named skills does not', async () => {
+  const desk = (plugins) => ({ '/agent-studio/super-agent/agents/man1': yes({ id: 'man1', locationId: LOC, status: 'draft', config: { name: 'Desk', plugins } }) }), every = desk([{ slug: 'default', allSkills: true, skills: [] }]), some = desk([{ slug: 'default', allSkills: false, skills: ['opportunities--get-pipelines'] }]);
+  const send = (path, more, change) => save('raw_request', { method: 'POST', path, body: { locationId: LOC }, host: 'ai', ...more }, change);
+  for (const path of ['/agent-studio/super-agent/agents/man1/publish', '/agent-studio/managed-agents/man1/publish/', `/agent-studio/super-agent/agents/man1/publish?locationId=${LOC}`]) {
+    const look = await send(path, {}, every); assert.equal(look.r.code, 'CONFIRM_REQUIRED', JSON.stringify(look.r)); assert.match(look.r.detail, /the agent was read, and nothing was written/); const { sendClass } = look.r.data.preview; assert.match(sendClass.consequence, /every built-in skill.*write to every contact.*whatever its prompt says.*name only the skills/is); assert.deepEqual(look.wrote(), []);
+    const hasty = await send(path, { confirm: true }, every); assert.equal(hasty.r.code, 'SEND_CLASS_ACK_REQUIRED'); assert.deepEqual(hasty.wrote(), []); const agreed = await send(path, { confirm: true, acknowledge: sendClass.ackToken }, every); assert.equal(agreed.r.ok, true, JSON.stringify(agreed.r)); assert.equal(agreed.wrote().length, 1);
+    const named = await send(path, { confirm: true }, some); assert.equal(named.r.ok, true, JSON.stringify(named.r)); assert.equal(named.wrote().length, 1); assert.equal('notChecked' in named.r.data, false);
+  }
+  for (const [change, why] of [[{ '/agent-studio/super-agent/agents/man1': no(403) }, /HTTP 403/], [desk('odd'), /form/], [{ '/agent-studio/super-agent/agents/man1': yes({ id: 'other', config: { plugins: [] } }) }, /not this agent/]]) { const { r, wrote } = await send('/agent-studio/super-agent/agents/man1/publish', {}, change); assert.equal(r.code, 'CONFIRM_REQUIRED'); assert.match(r.data.preview.notChecked[0], /Nobody could read which skills.*before you publish/); assert.match(r.data.preview.notChecked[0], why); assert.equal('sendClass' in r.data.preview, false); assert.deepEqual(wrote(), []); }
+  for (const path of ['/agent-studio/super-agent/agents/man1/unpublish', '/agent-studio/super-agent/agents/man1']) { const { calls } = await send(path, { confirm: true }, every); assert.equal(calls.length, 1, `${path}: no read`); }
+});
+test('the check says of such an agent what it can do, that a build of HighLevel sets it, and the save that repairs it', async () => {
+  const { r } = await run(), f = r.data.checks.findings.find((x) => x.code === 'ALL_SKILLS'); assert.match(f.says, /every built-in skill.*write to every contact.*whatever its prompt says.*own build/is); assert.match(f.repair, /raw_request PUT \/agent-studio\/super-agent\/agents\/man1.*host ai.*allSkills:false.*plugins\/default/s);
+});
+test('the skill: what a bot told whom and why it handed over needs only reads that exist; and what to do after an official build', async () => {
+  const text = (await import('node:fs')).readFileSync(new URL('../../skills/ghl-conversation-ai/SKILL.md', import.meta.url), 'utf8'), part = text.slice(text.indexOf('**"What did the bot say to whom'), text.indexOf('**Reading what an agent did**')); assert.ok(part.length > 400);
+  for (const [, name] of part.matchAll(/`(get_[a-z_]+)`/g)) assert.ok(tool(name), name); assert.match(part, /humanHandoverAction\[\]\.triggerCondition/); assert.match(part, /no\s+recorded handover yet/);
+  const rows = JSON.parse((await import('node:fs')).readFileSync(new URL('../catalog/internal-endpoints.json', import.meta.url), 'utf8')).endpoints; assert.equal(rows.find((e) => e.path.endsWith('/fetch-dashboard-data')).kind, 'read');
+  assert.match(text, /After an official build run\s+`get_ai_configuration_bundle` with `view:"checks"`/);
+});

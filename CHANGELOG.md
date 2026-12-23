@@ -19,6 +19,18 @@ commit bodies carry the detail.
   answered call, most accounts mark no no-shows, and a won deal is not money. No tool reads a dashboard of HighLevel. Most rows follow HighLevel's
   documentation; the ones that we ran are marked. The endpoint catalogue has the two reads behind the call report.
 
+### Changed
+- **A new name or new hours of a phone agent leave the rest alone** (bl-468). `update_voiceai_agent` sends them by a request that carries nothing else. Before, each
+  change went by a save in which HighLevel brings an old agent up to date: another model, another voice provider. Every other change still does; the preview now
+  warns when an agent looks old or is a copy. The answer names where the old name still stands in the prompt and the greeting. A copy that gets its own voice
+  provider back at its first change (bl-1597) is no failure any more. This new way is tested with made-up answers only; the official command that it follows was
+  tried live.
+- **Two languages for a speech-to-speech agent** (bl-473): `update_voiceai_agent` names the call that works, as `create_voiceai_agent` has done since 1.51.0. HighLevel
+  refuses them where text agents keep theirs.
+- **A Managed Agent that may use every skill is not published in passing** (bl-713). HighLevel's own build gives an agent all of them, also when it was asked for reading
+  only. The check names the save that repairs it, and a publish through `raw_request` needs a yes that knows it.
+- The chat agent skill says how to find what a bot told whom, and why it handed over: three reads that exist.
+
 ### Fixed
 - **In the folder of a client a funnel of another client is not shown any more on the first look either** (bl-1605). HighLevel opens a funnel by its id alone, and five views of
   `get_funnel` (security, events, cookie-consent, share, step-products) name no account in their answer. So such a funnel was shown until an earlier answer had said whose it is.

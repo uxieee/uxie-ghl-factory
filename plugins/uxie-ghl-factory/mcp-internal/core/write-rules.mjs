@@ -106,7 +106,7 @@ export const WRITE_RULES = {
       'POST /voice-ai/actions': 'the tool does not read the actions of the new agent' } },
   update_voiceai_agent: { next: at('get_ai_configuration_bundle'),
     // The read is the whole agent, but it keeps the fields in other places and under other names (agentSettings): the tool's own check knows them.
-    writes: [changed({ on: 'PUT /voice-ai/agents/{agentId}', again: '/voice-ai/agents/{agentId}', seesAll: true })] },
+    writes: ['PUT', 'PATCH'].map((method) => changed({ on: `${method} /voice-ai/agents/{agentId}`, again: '/voice-ai/agents/{agentId}', seesAll: true })) },
   set_agent_deployment: { next: at('get_ai_configuration_bundle'),
     writes: [
       created({ on: 'POST /agent-deployment/routing-config/configs', kind: 'deployment row', again: '/agent-deployment/routing-config/configs',

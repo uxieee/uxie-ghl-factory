@@ -445,3 +445,47 @@ test('languages: the write-back after a provider refusal carries them too (it is
   assert.deepEqual(undo.languages, ['en-US']);
   assert.deepEqual((await gw.call('GET')).json.agentSettings.languages, ['en-US']);
 });
+
+// ---- a new name and new hours leave the rest alone (bl-468, bl-1596, bl-1597) ----
+// The plain PUT brings an old agent up to date while it saves: another model, another voice provider, filled defaults. PATCH with the name alone changed
+// nothing else (110 filled fields compared, live 2026-12-23), and the builder uses the same route with the login of the app.
+const small = (before, spec, more = {}) => { const gw = fakeGw({ record: before, ...more }); const plan = compileVoiceAiPartialUpdate(before, spec, { agentId: 'A', locationId: 'L' }); return { gw, plan, run: () => executeVoiceAiUpdate({ plan, before, gw, serverMessage }), sent: () => gw.calls.filter((c) => c.method !== 'GET') }; };
+const HOURS = [{ dayOfTheWeek: 1, intervals: [{ startHour: 9, startMinute: 0, endHour: 17, endMinute: 0 }] }];
+
+test('a name, hours, or both go by PATCH and carry nothing else; every other key goes by the PUT, as before', async () => {
+  for (const spec of [{ agentName: 'New' }, { agentWorkingHours: HOURS }, { agentName: 'New', agentWorkingHours: HOURS }]) {
+    const s = small({ ...RECORD(), agentWorkingHours: [] }, spec); const r = await s.run(); assert.equal(r.ok, true, JSON.stringify(r)); assert.deepEqual(s.sent().map((c) => [c.method, c.path, c.body]), [['PATCH', '/voice-ai/agents/A?locationId=L', spec]]); assert.deepEqual(r.verification.confirmed.sort(), Object.keys(spec).sort());
+  }
+  for (const spec of [{ agentName: 'New', maxCallDuration: 600 }, { agentPrompt: 'New' }]) { const s = small(RECORD(), spec); assert.equal((await s.run()).ok, true); assert.deepEqual(s.sent().map((c) => [c.method, c.path, c.body.locationId]), [['PUT', '/voice-ai/agents/A', 'L']]); }
+});
+test('a refused PATCH is not sent again by another way, and what it stored goes back by PATCH', async () => {
+  let s = small(RECORD(), { agentName: 'New' }, { refuse: () => true }), r = await s.run(); assert.equal(r.code, 'AGENT_UPDATE_FAILED'); assert.equal(s.sent().length, 1);
+  s = small(RECORD(), { agentName: 'New' }, { refuse: (b) => b.agentName === 'New', storeOnRefuse: true }); r = await s.run(); assert.equal(r.code, 'PROVIDER_REFUSED_BUT_STORED'); assert.equal(r.restored, true); assert.deepEqual(s.sent().map((c) => [c.method, c.body]), [['PATCH', { agentName: 'New' }], ['PATCH', { agentName: 'TEST agent' }]]);
+});
+test('a list of languages that a PATCH empties is put back, and only that', async () => {
+  const before = RECORD(); before.agentSettings.languages = ['en-US', 'es']; let s = small(before, { agentName: 'New' }, { wipeLanguages: true }), r = await s.run();
+  assert.equal(r.ok, true, JSON.stringify(r)); assert.deepEqual(s.sent().map((c) => [c.method, c.body]), [['PATCH', { agentName: 'New' }], ['PATCH', { languages: ['en-US', 'es'] }]]); assert.match(r.notes.join(), /languages.*back/);
+  s = small(before, { agentName: 'New' }); r = await s.run(); assert.equal(s.sent().length, 1, 'nothing emptied: one write'); assert.equal(r.notes, undefined);
+  s = small(before, { agentName: 'New' }, { wipeLanguages: true, refuse: (b) => 'languages' in b }); r = await s.run(); assert.equal(r.code, 'AGENT_COLLATERAL_CHANGED'); assert.deepEqual(r.collateral.changed.map((c) => c.key), ['agentSettings.languages']); assert.match(r.detail, /update_voiceai_agent.*languages/);
+});
+test('the old name in the texts of the agent is named: a PATCH leaves it there', async () => {
+  const before = { ...RECORD(), agentPrompt: 'You are TEST agent. TEST agent is kind.', welcomeMessage: 'Hi, TEST agent here.' }; let r = await small(before, { agentName: 'Mia' }).run();
+  assert.equal(r.ok, true); assert.match(r.notes.join(), /old name "TEST agent" still stands in agentPrompt \(2 times\) and welcomeMessage \(once\)/);
+  r = await small(before, { agentName: 'TEST agent B' }, { collateral: (n) => { n.agentPrompt = n.agentPrompt.replaceAll('TEST agent', 'TEST agent B'); n.welcomeMessage = 'Hi.'; } }).run(); assert.equal((r.notes ?? []).join(), '', 'the new name holds the old one'); r = await small(RECORD(), { agentWorkingHours: HOURS }).run(); assert.equal(r.notes, undefined);
+});
+test('a copy gets its own voice provider back at its first change: that is no side effect, another voice is one', async () => {
+  const copy = () => { const r = { ...RECORD(), provider: 'RETELL' }; r.agentSettings.voice.provider = 'ELEVEN_LABS'; return r; }; const settle = (more) => (n) => { n.agentSettings.voice = { ...n.agentSettings.voice, provider: 'RETELL', ...more }; };
+  for (const spec of [{ agentName: 'New' }, { maxCallDuration: 600 }]) { const r = await small(copy(), spec, { collateral: settle() }).run(); assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.collateral.unchanged, true); assert.match(r.notes.join(), /voice provider reads RETELL now, before ELEVEN_LABS.*voice id is the same.*nobody has compared the sound/); }
+  for (const bad of [settle({ voiceId: 'other' }), settle({ provider: 'SYNTHFLOW' })]) { const r = await small(copy(), { agentName: 'New' }, { collateral: bad }).run(); assert.equal(r.code, 'AGENT_COLLATERAL_CHANGED'); }
+});
+test('before a PUT on a copy or an old agent, the plan says what the save can change', () => {
+  const old = { ...RECORD(), provider: 'RETELL' }; old.agentSettings.voice.provider = 'ELEVEN_LABS'; const warn = (before, spec) => compileVoiceAiPartialUpdate(before, spec, { agentId: 'A', locationId: 'L' }).warning;
+  assert.match(warn(old, { maxCallDuration: 600 }), /ELEVEN_LABS.*RETELL.*gpt-4o became gpt-4\.1.*name or the hours alone/s); assert.equal(warn(old, { agentName: 'New' }), undefined); assert.equal(warn({ ...RECORD(), provider: 'RETELL' }, { maxCallDuration: 600 }), undefined); assert.equal(warn(RECORD(), { maxCallDuration: 600 }), undefined);
+});
+
+// bl-473, the other tool: a speech-to-speech agent keeps its languages in s2sBehaviour, and a save with two of them beside such a model answers 422.
+test('two languages for a speech-to-speech agent are refused with the call that works; a change to such a model carries one of the stored list', async () => {
+  const plan = (before, spec) => compileVoiceAiPartialUpdate(before, spec, { agentId: 'A', locationId: 'L' }); const refused = (before, spec) => assert.throws(() => plan(before, spec), (e) => e.code === 'SPEC_KEY_UNAPPLIED' && /s2sBehaviour.*\["en","es"\]/.test(e.message) && /Nothing was sent/.test(e.message));
+  refused({ ...RECORD(), provider: 'lc' }, { languages: ['en-US', 'es'] }); refused(RECORD(), { llmModel: 'gpt-realtime-2.1', languages: ['en-US', 'es'] }); assert.deepEqual(plan(RECORD(), { languages: ['en-US', 'es'] }).body.languages, ['en-US', 'es'], 'a text model keeps the list'); assert.deepEqual(plan({ ...RECORD(), provider: 'lc' }, { llmModel: 'gpt-4.1', languages: ['en-US', 'es'] }).body.languages, ['en-US', 'es'], 'back to a text model');
+  const before = RECORD(); before.agentSettings.languages = ['en-US', 'es']; const s = small(before, { llmModel: 'gpt-realtime-2.1' }); assert.deepEqual(s.plan.body.languages, ['en-US']); const r = await s.run(); assert.equal(r.ok, true, JSON.stringify(r)); assert.match(r.notes.join(), /s2sBehaviour.*\["en","es"\]/); assert.deepEqual(plan(before, { llmModel: 'gpt-4.1-mini' }).body.languages, ['en-US', 'es']);
+});

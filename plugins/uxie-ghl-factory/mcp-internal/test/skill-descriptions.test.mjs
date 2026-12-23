@@ -93,7 +93,7 @@ const BODY = {
   'ghl-snapshots': [/Always re-send the/, /EMPTY snapshot/, /DISCARDS the curation/],
   'ghl-social-email': [/not proven by us/i, /one request per network/, /N of your M contacts/, /ghl-workflow-specialist/],
   'ghl-system-conventions': [/account-agnostic/, /Load this skill before the/],
-  'ghl-voice-ai': [/`voice-ai-v3__patch-agent` and the name only/, /not the working hours: read `agentWorkingHours`/, /agentWorkingHours/, /consent/, /sounds and paces/],
+  'ghl-voice-ai': [/A new name or new hours: send them alone/, /`voice-ai-v3__patch-agent`/, /not the working hours: read `agentWorkingHours`/, /`s2sBehaviour\.languages`/, /agentWorkingHours/, /consent/, /sounds and paces/],
   'ghl-workflow-fast-forward': [/stranded/, /real people/, /write-rails/, /Action statistics/],
   'ghl-workflow-specialist': [/speed-to-lead/, /no-show recovery/, /data hygiene/, /specialist-contract/],
 };

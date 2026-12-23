@@ -50363,8 +50363,10 @@
       "path": "/ai-employees/employees/{locationId}/fetch-dashboard-data",
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
-      "kind": "write",
-      "reach": "source-only",
+      "kind": "read",
+      "summary": "The numbers of the Conversation AI dashboard for a period: contacts, messages, bookings, handovers and more, each with the period before.",
+      "note": "A POST that only reads (201). Body {from, to, channel, metrics[], presetPeriod, employeeIds[]}; metrics such as totalUniqueContacts, totalAppointmentsBookedActions, totalHumanHandoverTriggeredActions. A wrong name answers 422 with the list; totalActionsTriggered is no metric.",
+      "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
       "transport": "json",
@@ -77848,7 +77850,9 @@
       "rail": "ai",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "update_voiceai_agent"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",

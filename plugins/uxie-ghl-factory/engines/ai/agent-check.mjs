@@ -2,12 +2,12 @@
 //
 //   certain  the stored data proves the sentence.   likely  "look at this": a person has to judge.
 //
-// Two of these rules also refuse a write (placeholderFaults, calendarFault): a tool and the check ask the same function, so they never disagree.
+// Three of these rules also stand before a write (placeholderFaults, calendarFault, skillsFault): a tool and the check ask the same function, so they never disagree.
 // What could not be read is named in notChecked, with what follows from it. The check never says that an agent is fine.
 
 const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v), list = (v) => (Array.isArray(v) ? v : []), text = (v) => (typeof v === 'string' ? v : ''), ids = (v) => list(v).filter((x) => typeof x === 'string' && x);
 
-// ---- the two rules that also refuse a write ----
+// ---- the rules that also stand before a write ----
 
 /** The text that a bot sends when it hands over or stops goes out as it is stored: seen on every handover, with a custom value. */
 export function placeholderFaults(action) {
@@ -28,6 +28,11 @@ const booksNothing = (details) => (details.calendarActionType === 'service' ? !l
 /** state: 'missing', 'off', 'on', or null when nobody could read it. */
 export const calendarFault = (state, id) => (!['missing', 'off'].includes(state) ? null : { code: 'CALENDAR_IS_OFF', sure: 'certain', repair: 'Switch the calendar on, or choose one that is on.',
   says: `The calendar ${id} ${state === 'missing' ? 'does not exist in this account' : 'is a draft or switched off. HighLevel\'s own screen does not take such a calendar for a booking'}.` });
+
+/** A Managed Agent that may use every CRM skill. HighLevel's own build sets it, also when the text asks for reading only (live 2026-12-23, bl-713). The check names it, and a publish asks for a yes. */
+export const skillsFault = (config, id) => (!list(config?.plugins).some((p) => p?.slug === 'default' && p.allSkills === true) ? null : { code: 'ALL_SKILLS', sure: 'certain', place: 'config.plugins',
+  says: 'It may use every built-in skill of HighLevel: it can write to every contact and change records, whatever its prompt says. HighLevel\'s own build sets this, also when it was asked for reading only.',
+  repair: `Name only the skills that it needs, before a publish: raw_request PUT /agent-studio/super-agent/agents/${id} (host ai), body {locationId, config}: the config as you read it, with plugins [{slug:"default", name:"Default", allSkills:false, skills:[…]}]. The skill ids: GET /agent-studio/plugins/default.` });
 
 // ---- what an agent needs from the account ----
 
@@ -99,7 +104,7 @@ export function checkAgent(given, facts) {
   for (const { place, ids: on } of widgetsOf(agent)) { const gone = on.filter((id) => facts.widget(id) === 'gone'); if (gone.length) add({ code: 'WIDGET_IS_GONE', sure: gone.length === on.length ? 'certain' : 'likely', place: `${place}, specificIdentifiers`, says: gone.length === on.length ? 'This channel is fixed to a widget that is deleted: the bot answers in no widget.' : `${gone.length} of the ${on.length} widgets of this channel are deleted.`, repair: 'Choose a widget that exists, or all of them (set_agent_deployment).' }); }
   for (const [place, id] of modelsOf(agent)) { const m = facts.model(id); if (m === 'gone') add({ code: 'MODEL_NOT_OFFERED', sure: 'certain', place, says: `HighLevel does not offer the model ${id} any more. It can put another one in its place on the next save.`, repair: 'Choose a model on purpose (get_ai_agent_options, then update_convai_agent llm).' });
     else if (isMap(m)) add({ code: 'MODEL_NOT_OFFERED', sure: 'likely', place, says: `HighLevel retires the model ${id}${m.retires ? ` on ${m.retires.slice(0, 10)}` : ''}${m.instead ? ` and names ${m.instead} instead` : ''}.`, repair: 'Choose a model on purpose (update_convai_agent llm).' }); }
-  if (agent.kind === 'managed') { if (list(detail.config?.plugins).some((p) => p?.slug === 'default' && p.allSkills === true)) add({ code: 'ALL_SKILLS', sure: 'certain', place: 'config.plugins', says: 'It may use every built-in skill of HighLevel. Some of them change contacts and send messages.', repair: 'Name the skills that it needs: plugins [{slug:"default", allSkills:false, skills:[…]}].' }); return found; }
+  if (agent.kind === 'managed') { const f = skillsFault(detail.config, agent.id); if (f) add(f); return found; }
   if (agent.kind === 'voice' && ['admins', 'allUsers'].some((k) => detail.sendPostCallNotificationTo?.[k] === true)) add({ code: 'REPORT_TO_EVERYBODY', sure: 'likely', place: 'sendPostCallNotificationTo', says: `After each call HighLevel sends a report to all ${detail.sendPostCallNotificationTo.allUsers === true ? 'users of the account' : 'admins of the account (its own first setting)'}.`, repair: 'If nobody wants it: update_voiceai_agent sendPostCallNotificationTo, with the people by name.' });
   const prompts = promptsOf(detail), chat = agent.kind === 'chat';
   if (chat && agent.rowsRead && agent.outboundRead && !rowsOn(agent).length && ['auto-pilot', 'suggestive'].includes(detail.mode) && !agent.configs.some((c) => c.enabled === true)) add({ code: 'ANSWERS_ON_NO_CHANNEL', sure: 'likely', place: 'mode', says: `The bot is on, and ${agent.rows.length ? 'every channel of it is off' : 'it has no channel (no deployment row)'}: it answers nobody who writes first. That is right only for a bot that another bot or a workflow hands people to.`, repair: 'set_agent_deployment for the channel, or mode off.' });

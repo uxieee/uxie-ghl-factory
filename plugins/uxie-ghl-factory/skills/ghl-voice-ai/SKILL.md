@@ -88,9 +88,15 @@ words, and GHL kept the value.
 `update_voiceai_agent` detects that (`PROVIDER_REFUSED_BUT_STORED`) and writes the previous values back. On a raw
 call, re-read after every 400.
 
-**1c. Rename with the official `voice-ai-v3__patch-agent` and the name only:** on a new agent nothing else changed, a copy got its
-voice provider back (copying had changed `RETELL` to `ELEVEN_LABS`; the voice id stayed the same all the time). Going back to an old version (`voice-ai-v3__make-agent-version-live`)
-brought back prompt, texts, speed and name, but not the working hours: read `agentWorkingHours` and set them again (both live 2026-12-23).
+**1c. A new name or new hours: send them alone.** `update_voiceai_agent` then sends a PATCH with nothing else, as the official `voice-ai-v3__patch-agent`
+does (live 2026-12-23: with the name only nothing else changed on a new agent; our tool on this way is not run live yet). With any other key beside them it is
+the PUT, and that can bring an old agent up to date: a rename by it once made gpt-4.1 of gpt-4o. `data.preview.warning` says when an agent looks like that.
+A copy shows `ELEVEN_LABS` until its first change, then its own provider again; the voice id stays the same all the time. The old name stays in the prompt
+and the greeting: `data.notes` says where. Going back to an old version (`voice-ai-v3__make-agent-version-live`) brought back prompt, texts, speed and name,
+but not the working hours: read `agentWorkingHours` and set them again.
+
+**1d. A speech-to-speech agent keeps its languages in `s2sBehaviour.languages`** (base codes: `["en","es"]`). Two of them in `languages` beside such a model
+answer 422; both tools send them the right way or name the call.
 
 **2. Empty strings are rejected, absent keys are fine.** `businessName`, `welcomeMessage` and
 `timezone` return **422** when sent as `''`. The compiler omits them instead — do not

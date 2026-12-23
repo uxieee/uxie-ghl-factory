@@ -2282,6 +2282,12 @@
       "summary": "Shows a smart list to every user of the sub-account. People see it.",
       "note": "Not sent by us; update_shares, the same service, answers 401 with all three sign-ins that we have (live 2026-12-23/24). Only the app can do it."
     },
+    "POST /ai-employees/employees/{locationId}/fetch-dashboard-data": {
+      "kind": "read",
+      "reach": "proven",
+      "summary": "The numbers of the Conversation AI dashboard for a period: contacts, messages, bookings, handovers and more, each with the period before.",
+      "note": "A POST that only reads (201). Body {from, to, channel, metrics[], presetPeriod, employeeIds[]}; metrics such as totalUniqueContacts, totalAppointmentsBookedActions, totalHumanHandoverTriggeredActions. A wrong name answers 422 with the list; totalActionsTriggered is no metric."
+    },
     "POST /reporting/calls/get-all-phone-calls-new": {
       "kind": "read",
       "reach": "proven",

@@ -1,7 +1,7 @@
 // The reads behind the check of an AI agent (engines/ai/agent-check.mjs holds the rules). Each thing is read once for a call, and only when an agent
 // uses it. A read that fails, or an answer that nobody can judge, is null and stands in notChecked: never "fine".
 // actionRefusal() asks the same rules before a tool saves an action.
-import { checkAgent, needsOf, verdict, KINDS, placeholderFaults, calendarsOf, calendarFault } from '../../engines/ai/agent-check.mjs';
+import { checkAgent, needsOf, verdict, KINDS, placeholderFaults, calendarsOf, calendarFault, skillsFault } from '../../engines/ai/agent-check.mjs';
 import { CODES, fail } from './errors.mjs';
 
 /** One call of view "checks" reads the settings of so many agents (four requests for a chat agent), and makes so many reads for the check itself. */
@@ -25,6 +25,11 @@ export function accountStates({ locationId, ai, backend, pace = (run) => run() }
     async calendar(id) {
       const r = await read(backend, `/calendars/?locationId=${loc}&showDrafted=true&showThirdParty=true`), rows = r.json?.calendars; if (!r.ok || !Array.isArray(rows) || !rows.length) return unread(r, 'the list of calendars came back empty or in another form');
       const row = rows.find((c) => idOf(c) === id); return row === undefined || row.deleted === true ? { state: 'missing' } : typeof row.isActive === 'boolean' ? { state: row.isActive ? 'on' : 'off' } : { state: null, why: 'the list does not say if a calendar is on' };
+    },
+    /** The settings of a Managed Agent, draft or published. */
+    async managed(id) {
+      const r = await read(ai, `/agent-studio/super-agent/agents/${enc(id)}?locationId=${loc}`), found = r.json?.agent ?? r.json; if (!r.ok || idOf(found) !== id) return unread(r, 'the answer is not this agent');
+      return Array.isArray(found.config?.plugins) ? { state: found.config } : { state: null, why: 'its skills came in another form' };
     },
     async workflow(id) {
       const r = await read(backend, `/workflow/${loc}/${enc(id)}`); if (!r.ok && notThere(r)) return { state: 'missing' };
@@ -121,4 +126,16 @@ export async function actionRefusal(bodies, states) {
   }
   if (!faults.length) return { refusal: null, notes: [...new Set(notes)], read };
   return { refusal: { ...fail(CODES.VALIDATION_FAILED, faults.map((f) => `${f.place}: ${f.says}`).join(' '), `Nothing was written. ${[...new Set(faults.map((f) => f.repair))].join(' ')} Then send the call again.`), data: { faults: faults.map(({ code, place, says, repair }) => ({ code, place, says, repair })) } }, notes };
+}
+
+const PUBLISH_ROUTE = /^\/agent-studio\/(?:super-agent\/agents|managed-agents)\/([^/]+)\/publish\/?$/i;
+/**
+ * Before a publish of a Managed Agent: may it use every skill? Then the call needs a yes (core/send-class.mjs), as every write that can make HighLevel
+ * write to people. → { sendClass: or null, notes, read }, or null when the call is no publish.
+ */
+export async function publishLook(method, path, states) {
+  const id = method === 'POST' && PUBLISH_ROUTE.exec(String(path).split('?')[0])?.[1]; if (!id) return null;
+  let own = id; try { own = decodeURIComponent(id); } catch { /* as it stands */ } const { state, why } = await states.managed(own), fault = state && skillsFault(state, own);
+  return { read: true, notes: state ? [] : [`Nobody could read which skills this agent may use (${why}). Read config.plugins before you publish it: with allSkills it can write to every contact.`],
+    sendClass: fault ? { rule: 'agent-with-every-skill', class: 'send', consequence: `This publish makes the agent run. ${fault.says} Name only the skills that it needs first, or get a yes for all of them.` } : null };
 }

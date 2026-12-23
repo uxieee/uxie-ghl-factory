@@ -73,7 +73,8 @@ workflow-builder's `Authorization: Bearer`. See the parent SKILL.md's Execute se
 The builder's main save sends `/voice-ai/agents/:id?publishAgent=true&mode=update` with the **complete agent
 object**. The flow builder sends partial PUTs without `mode` (`{locationId, agentName}`, `{locationId, llmModel}`,
 `{locationId, voiceId}`), and `PATCH /voice-ai/agents/{agentId}?locationId=` carries `sessionVariables` (the partial PUT
-writes them too, as a whole-array replace; `update_voiceai_agent` merges them by name).
+writes them too, as a whole-array replace; `update_voiceai_agent` merges them by name). The same PATCH takes `agentName` and
+`agentWorkingHours` alone (official `patch-agent`, live 2026-12-23); `update_voiceai_agent` sends these two that way, with no `locationId` in the body.
 
 **Measured 2026-09-28** (every field diffed before and after, on a test agent):
 - A partial PUT **merges at the top level** on both rails: only the keys sent change.
@@ -131,8 +132,9 @@ compiler's.
 - **Identity:** `agentName`, `businessName`, `locationId`, `timezone`, `agentPrompt`,
   `llmModel` (default `gpt-4.1`), `provider` (`RETELL` or `lc`, set from the model), `agentStatus`
   (`PENDING`→`ACTIVE` after first save), `advancedSettingsEnabled`.
-  Renaming (`agentName`) makes GHL rewrite every occurrence of the old name inside `agentPrompt`;
-  `update_voiceai_agent` reports that as `collateral.retemplated`, and any other prompt change as collateral.
+  A rename by the PUT (the name beside other keys) makes GHL rewrite every occurrence of the old name inside `agentPrompt`;
+  `update_voiceai_agent` reports that as `collateral.retemplated`, and any other prompt change as collateral. The name alone goes by PATCH: the prompt stays
+  as it is, and `data.notes` says where the old name still stands.
 - **Welcome:** `welcomeMessage`, `welcomeMessageMode` (`ai_custom` | `user_first`),
   `beginMessageDelayMs`, `prompts{}` (System-Prompt section overrides — Personality, Date &
   Time Awareness, Numbers & Symbols Speech Rules, Email Confirmation Process; not fully

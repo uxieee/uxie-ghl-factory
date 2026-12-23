@@ -22,6 +22,7 @@
 //     "lc_{agentId}", adds both entries to providerAgents and writes agentSettings.s2sBehaviour; a text model flips it
 //     back (providerAgents and the old s2sBehaviour stay). Reported as the cascade, not as collateral.
 import { IRError } from './convai-ir.mjs';
+import { isS2sModel } from './voiceai-ir.mjs';
 
 // Nested objects the PUT validates whole. Each is merged over the stored object before sending.
 export const NESTED_WHOLE = ['aiDisclaimerConfiguration', 'sendPostCallNotificationTo', 'translation', 'noResponseConfig',
@@ -219,6 +220,16 @@ export function compilePrompts(v) {
   return { ...v };
 }
 
+// A new name or new hours go by PATCH, and with nothing else beside them. The plain PUT brings an old agent up to date while it saves: another model
+// (gpt-4o became gpt-4.1), another voice provider, filled defaults (bl-468). PATCH with the name alone changed nothing else (110 filled fields compared,
+// official command, live 2026-12-23), and it stored new hours. The builder sends its session variables by the same route with the login of the app, live
+// 2026-09-28. The name by that login has not been run: the read after it compares every field, as always.
+const BY_PATCH = ['agentName', 'agentWorkingHours'];
+const baseCode = (code) => code.trim().split(/[-_]/)[0].toLowerCase();
+/** A copy, or an agent of an older version, shows another voice provider beside its own. */
+const isUnsettled = (record) => typeof record?.provider === 'string' && record.provider !== 'lc' && typeof record.agentSettings?.voice?.provider === 'string' && record.agentSettings.voice.provider !== record.provider;
+
+
 export function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}) {
   if (!agentId) throw new IRError('MISSING_FIELD', 'update_voiceai_agent requires agentId');
   if (!isObj(current)) throw new IRError('SCHEMA', 'the CURRENT agent record is required — read it first');
@@ -239,7 +250,9 @@ export function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId
         + 'so an out-of-range write leaves the agent diverged; it is refused here. Nothing was sent.');
     }
   }
-  const body = { locationId: locationId ?? current.locationId };
+  const at = locationId ?? current.locationId; const isPatch = Object.keys(spec).every((k) => BY_PATCH.includes(k));
+  const willSpeak = spec.llmModel === undefined ? current.provider === 'lc' : isS2sModel(spec.llmModel);   // a speech-to-speech model keeps its languages in s2sBehaviour (bl-473)
+  const body = { locationId: at };
   // A lone knowledgeBasePrompt is accepted and ignored, so it travels with the stored KB ids, as the builder sends it.
   if ('knowledgeBasePrompt' in spec && !('knowledgeBaseIds' in spec)) {
     const ids = Array.isArray(current.knowledgeBaseIds) ? current.knowledgeBaseIds : [];
@@ -279,6 +292,10 @@ export function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId
       if (!Array.isArray(v) || !v.length || v.some((x) => typeof x !== 'string' || !x.trim())) {
         throw new IRError('SCHEMA', 'languages must be a non-empty array of language codes (the builder\'s multi-select; it replaces the stored list)');
       }
+      if (willSpeak && v.length > 1) {
+        throw new IRError('SPEC_KEY_UNAPPLIED', `a speech-to-speech agent takes no list of languages here (HighLevel answers 422 "No single speech-to-text provider supports this combination"). `
+          + `${spec.llmModel === undefined ? 'Send' : 'Change llmModel in its own call, then send'} {"s2sBehaviour":{"languages":${JSON.stringify([...new Set(v.map(baseCode))])}}}. Nothing was sent.`);
+      }
       body[k] = [...v];
     } else if (k === 'beginAfterUserSilenceMs') {
       const mode = spec.welcomeMessageMode ?? readFlat(current, 'welcomeMessageMode');
@@ -295,10 +312,16 @@ export function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId
   // GHL resets agentSettings.languages to [] on a partial PUT that omits it (header). Read-modify-write: carry the stored
   // list unless the caller named `languages`. It is not an expected/verified key: the collateral diff still compares it
   // before and after, so a server that stops honouring it is reported as AGENT_COLLATERAL_CHANGED, not hidden.
-  const storedLanguages = current.agentSettings?.languages;
-  const carried = !('languages' in spec) && Array.isArray(storedLanguages) && storedLanguages.length ? [...storedLanguages] : null;
+  const storedLanguages = current.agentSettings?.languages; const stored = Array.isArray(storedLanguages) && storedLanguages.length ? [...storedLanguages] : null;
+  const carried = !('languages' in spec) && stored ? (willSpeak ? stored.slice(0, 1) : stored) : null; const setKeys = Object.keys(spec);
+  if (isPatch) {
+    const { locationId: _query, ...fields } = body;
+    return { method: 'PATCH', path: `/voice-ai/agents/${agentId}`, writePath: `/voice-ai/agents/${agentId}?locationId=${encodeURIComponent(at)}`, locationId: at, body: fields, expected, setKeys, ...(stored ? { languages: stored } : {}) };
+  }
   if (carried) body.languages = carried;
-  return { method: 'PUT', path: `/voice-ai/agents/${agentId}`, body, expected, setKeys: Object.keys(spec), ...(carried ? { carried: { languages: carried } } : {}) };
+  return { method: 'PUT', path: `/voice-ai/agents/${agentId}`, writePath: `/voice-ai/agents/${agentId}`, locationId: at, body, expected, setKeys, ...(carried ? { carried: { languages: carried } } : {}),
+    ...(carried && carried.length < stored.length ? { next: `A speech-to-speech agent keeps its languages in another place: this save names one of them. Send {"s2sBehaviour":{"languages":${JSON.stringify([...new Set(stored.map(baseCode))])}}} next, or it speaks only ${carried[0]}.` } : {}),
+    ...(isUnsettled(current) ? { warning: `This agent shows the voice provider ${current.agentSettings.voice.provider} beside its own ${current.provider}: it is a copy, or an agent of an older version. This save can change more than you name (seen: the model gpt-4o became gpt-4.1); the answer lists it. A new name or the hours alone go by another request, which changed nothing else.` } : {}) };
 }
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -341,13 +364,13 @@ function readNames(key) {
 
 export async function executeVoiceAiUpdate({ plan, before, gw, serverMessage }) {
   const read = async () => {
-    const r = await gw.call('GET', `${plan.path}?locationId=${encodeURIComponent(plan.body.locationId)}`);
+    const r = await gw.call('GET', `${plan.path}?locationId=${encodeURIComponent(plan.locationId)}`);
     const record = r?.ok ? r.json?.agent ?? r.json : null;
     // An answer without a record is no read. Taken for one, every value looks changed, and the old ones are written back.
     return Object.keys(record ?? {}).some((k) => k !== 'traceId') ? record : null;
   };
-  const put = await gw.call('PUT', plan.path, plan.body);
-  const after = await read();
+  const put = await gw.call(plan.method, plan.writePath, plan.body);
+  let after = await read();
   if (!after) return { ok: false, code: 'AGENT_VERIFY_UNREACHABLE', detail: 'the write answered but the agent could not be re-read; nothing is proven' };
 
   if (!put?.ok) {
@@ -355,14 +378,14 @@ export async function executeVoiceAiUpdate({ plan, before, gw, serverMessage }) 
     const stored = plan.setKeys.filter((k) => !same(readFlat(after, k), readFlat(before, k)));
     const message = serverMessage(put?.json) ?? `HTTP ${put?.status ?? '?'}`;
     if (!stored.length) return { ok: false, code: 'AGENT_UPDATE_FAILED', status: put?.status ?? null, detail: message, written: [] };
-    const undo = { locationId: plan.body.locationId, ...(plan.carried ?? {}) }; // the write-back is a partial PUT too: it must carry languages
+    const undo = plan.method === 'PATCH' ? {} : { locationId: plan.locationId, ...(plan.carried ?? {}) }; // the write-back is a partial PUT too: it must carry languages
     for (const k of stored) {
       // prompts merge by section: restore exactly the sections sent (a stored text, or null where none was stored)
       undo[k] = k === 'prompts'
         ? Object.fromEntries(Object.keys(plan.body.prompts).map((s) => [s, before?.prompts?.[s] ?? null]))
-        : writable(k, readFlat(before, k));
+        : writable(k, readFlat(before, k) ?? (k === 'agentWorkingHours' ? [] : undefined));
     }
-    const u = await gw.call('PUT', plan.path, undo);
+    const u = await gw.call(plan.method, plan.writePath, undo);
     const again = await read();
     const diverged = stored.filter((k) => !same(readFlat(again, k), readFlat(before, k)));
     const restored = diverged.length === 0 && Boolean(u?.ok);
@@ -384,6 +407,13 @@ export async function executeVoiceAiUpdate({ plan, before, gw, serverMessage }) 
       warning: `The refusal came back AFTER GHL stored [${stored.join(', ')}] — the GHL record and the voice provider disagreed. `
         + 'The previous values were written back and read back (data.values shows sent / stored / restored / now).',
     };
+  }
+
+  // A PUT that does not send the languages empties them. If a PATCH does the same, the list goes back, by the same way.
+  const notes = plan.next ? [plan.next] : []; const languagesOf = (record) => record?.agentSettings?.languages; let isLost = plan.languages && !same(languagesOf(after), plan.languages);
+  if (isLost) {
+    await gw.call(plan.method, plan.writePath, { languages: plan.languages }); const again = await read();
+    if (again) { after = again; isLost = !same(languagesOf(after), plan.languages); if (!isLost) notes.push('HighLevel emptied the list of languages with this change; it was put back and read.'); }
   }
 
   const confirmed = []; const mismatches = [];
@@ -425,6 +455,11 @@ export async function executeVoiceAiUpdate({ plan, before, gw, serverMessage }) 
     if (kbChange && k === 'actions' && nonKb(b[k]) === nonKb(a[k])) continue;
     if (kbChange && k === 'actionIds' && same((b[k] ?? []).filter((x) => !kbIds.has(x)), (a[k] ?? []).filter((x) => !kbIds.has(x)))) continue;
     if (same(b[k], a[k])) continue;
+    // A copy shows another voice provider until its first change; then it has its own again (bl-1597).
+    if (k === 'agentSettings.voice' && isObj(b[k]) && isObj(a[k]) && a[k].provider !== b[k].provider && a[k].provider === after.provider && same({ ...b[k], provider: null }, { ...a[k], provider: null })) {
+      notes.push(`The voice provider reads ${a[k].provider} now, before ${b[k].provider}: a copy, or an agent of an older version, gets its own back at a change. The voice id is the same; nobody has compared the sound.`); continue;
+    }
+    if (modelChange && k === 'agentSettings.languages' && same(a[k], plan.body.languages)) { cascade.push({ key: k, before: b[k], after: a[k] }); continue; }
     if (k === 'agentPrompt' && isRetemplate(b[k], a[k])) { retemplated.push({ key: k, from: oldName, to: newName }); continue; }
     if (b[k] === undefined && isObj(a[k]) && !Object.keys(a[k]).length) continue; // e.g. prompts: undefined -> {}
     if (modelChange && MODEL_CASCADE.has(k)) { cascade.push({ key: k, before: b[k], after: a[k] }); continue; }
@@ -445,16 +480,21 @@ export async function executeVoiceAiUpdate({ plan, before, gw, serverMessage }) 
       if (!same(sb[k], sa[k])) changed.push({ key: `agentSettings.s2sBehaviour.${k}`, before: sb[k], after: sa[k] });
     }
   }
+  // Where the old name still stands, a caller still hears it.
+  if (plan.setKeys.includes('agentName') && typeof oldName === 'string' && oldName.trim().length > 1 && typeof newName === 'string' && oldName !== newName) {
+    const left = ['agentPrompt', 'welcomeMessage'].filter((k) => !plan.setKeys.includes(k)).map((k) => [k, String(readFlat(after, k) ?? '').split(newName).join('').split(oldName).length - 1]).filter(([, n]) => n > 0);
+    if (left.length) notes.push(`The old name "${oldName}" still stands in ${left.map(([k, n]) => `${k} (${n === 1 ? 'once' : `${n} times`})`).join(' and ')}: callers hear it there. Change these texts in a call of their own, if they must hear the new name.`);
+  }
   const verification = { verified: mismatches.length === 0 && confirmed.length > 0, confirmed, mismatches };
   const collateral = { unchanged: changed.length === 0, changed, ...(cascade.length ? { cascade } : {}),
     ...(retemplated.length ? { retemplated, note: `GHL re-templated the agent name inside agentPrompt ("${oldName}" → "${newName}" at every occurrence); nothing else in the prompt moved` } : {}) };
   if (changed.length) {
     return { ok: false, code: 'AGENT_COLLATERAL_CHANGED', verification, collateral,
-      detail: `the update moved ${changed.length} field(s) it was not asked to touch: ${changed.map((c) => c.key).join(', ')}` };
+      ...(notes.length ? { notes } : {}), detail: `the update moved ${changed.length} field(s) it was not asked to touch: ${changed.map((c) => c.key).join(', ')}${isLost ? `. The list of languages was emptied and did not go back: send it with update_voiceai_agent {"languages":${JSON.stringify(plan.languages)}}` : ''}` };
   }
   if (mismatches.length) {
-    return { ok: false, code: 'AGENT_VERIFY_MISMATCH', verification, collateral,
+    return { ok: false, code: 'AGENT_VERIFY_MISMATCH', verification, collateral, ...(notes.length ? { notes } : {}),
       detail: `accepted but not stored as sent: [${mismatches.join(', ')}] — e.g. backchannelWords reads back [] while enableBackchannel is off` };
   }
-  return { ok: true, verification, collateral };
+  return { ok: true, verification, collateral, ...(notes.length ? { notes } : {}) };
 }
