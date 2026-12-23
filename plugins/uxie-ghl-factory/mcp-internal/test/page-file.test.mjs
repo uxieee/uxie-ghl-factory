@@ -55,6 +55,7 @@ test('a hidden secret in a text that is JSON, and in an element that the file mo
 test('the preview of a whole page with publish:true is short, and the save publishes the version of this save', async () => {
   const p = await savedPage(Array.from({ length: 6 }, (_, i) => para(`<p>Part ${i}. ${words(1300)}</p>`))); const change = (f) => { const n = nodes(f.pageData).find((x) => x.extra.text?.value.startsWith('<p>Part 3.')); n.extra.text.value = n.extra.text.value.replace('Part 3.', 'Chapter 3.'); };
   const { result: preview, path } = await trip(p, change, { publish: true, confirm: false }); assert.equal(preview.code, 'CONFIRM_REQUIRED'); assert.ok(JSON.stringify(preview).length < 3000, String(JSON.stringify(preview).length)); assert.equal(preview.data.preview.ops[0].changed, 1); assert.equal(p.saves().length, 0);
+  assert.match(preview.remediation, /confirm:true and .*previewToken/, 'without the token the next call is refused');
   const done = await p.build({ stepName: 'Terms', contentPath: path, publish: true, previewToken: preview.data.preview.previewToken }); assert.equal(done.ok, true, JSON.stringify(done).slice(0, 500)); assert.equal(done.data.published.verified, true);
 });
 
