@@ -20,11 +20,24 @@ const call = (tool, args) => `${tool} ${JSON.stringify(args)}`;
 /** In a lookup row only `unpublished` is hidden. A row that nobody has published yet has null, and it is live. */
 export const isHidden = (row) => row?.publishStatus === 'unpublished';
 
-/** The addresses that a new domain opened (bl-759, seen once: 31 of 31, done by hand). `hidden`: the steps and pages that were hidden before, or null when there was no domain. */
+/** Every address row of a funnel, or null when nobody could read them. A failed read is never an empty list. */
+export async function addressRows(gw, account, funnelId) {
+  try { const { res, rows } = await readLookups(gw, account, funnelId); return res?.ok && [res.json, res.json?.data].some(Array.isArray) ? rows : null; } catch { return null; }
+}
+/** The same after a change of the domain: rows that still name another domain, or no rows at all, are from before the change. */
+export async function addressRowsOf(gw, account, funnelId, { domain, readBack, waits }) {
+  const isNew = (rows) => rows.length > 0 && rows.every((r) => !r.domain || r.domain === domain);
+  const result = await readBack({ ...waits(), saved: isNew, read: async () => { const rows = await addressRows(gw, account, funnelId); if (!rows) throw new Error('the addresses could not be read'); return rows; } });
+  return result.answer === 'saved' ? result.value : null;
+}
+export const hiddenToday = (hidden) => (hidden?.length ? [`Hidden today: ${pathsOf(hidden)}. HighLevel makes all addresses new for another domain, and then these pages can be open.`] : []);
+/** The addresses that a new domain opened (bl-759, seen once: 31 of 31, done by hand). `rows`: after the change, null when not read. `hidden`: the rows that were hidden before, or null when there was no domain. */
 export function openedByDomain(rows, hidden) {
-  const open = rows.filter((r) => !isHidden(r) && r.deleted !== true && (hidden ? hidden.includes(r.typeId) : ['step', 'page'].includes(r.type)));
+  if (hidden && !hidden.length) return [];
+  if (!rows) return [`It is not known ${hidden ? `if the pages that you had hidden (${pathsOf(hidden)}) are` : 'which pages are'} open now: no read shows the new addresses. Look with get_funnel view "lookups".`];
+  const open = rows.filter((r) => !isHidden(r) && r.deleted !== true && (hidden ? hidden.some((h) => h.typeId === r.typeId) : ['step', 'page'].includes(r.type)));
   if (!open.length) return [];
-  const one = open.length === 1, paths = `${open.slice(0, 10).map((r) => r.path).join(', ')}${open.length > 10 ? ` and ${open.length - 10} more` : ''}`, hide = `Hide ${one ? 'it' : 'them'} with edit_funnel op unpublish-page.`;
+  const one = open.length === 1, paths = pathsOf(open), hide = `Hide ${one ? 'it' : 'them'} with edit_funnel op unpublish-page.`;
   return [hidden ? `${one ? '1 address that you had hidden is' : `${open.length} addresses that you had hidden are`} open now: ${paths}. ${hide}`
     : `${one ? '1 address is' : `${open.length} addresses are`} open now: ${paths}. A domain that is deleted and connected again opens every page, also the ones you had hidden. ${hide}`];
 }

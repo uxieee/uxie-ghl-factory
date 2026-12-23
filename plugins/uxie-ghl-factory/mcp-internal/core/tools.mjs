@@ -13,7 +13,7 @@ import { adviceForRefusal } from './refused-fields.mjs';
 import { lenient, markReader, understoodOf } from './lenient-args.mjs';
 import { openNested, unknownKeys, unknownKeysText } from './strict-args.mjs';
 import { opArgsRefusal, editArgsRefusal } from './funnel-op-args.mjs';
-import { orderFormNotes, hasProductBoxes, isRecurring, ONE_RECURRING } from './order-form-notes.mjs';
+import { orderFormNotes, hasProductBoxes, recurringNote } from './order-form-notes.mjs';
 import { authStatus, DEFAULT_TOKEN_FILE, readCredentials } from './auth.mjs';
 import { checkLocationBinding, refuseForeignTargets } from './location-binding.mjs';
 import { guardCall } from './foreign-accounts.mjs';
@@ -148,7 +148,7 @@ import {
   leaves as filterLeaves,
 } from './smart-lists.mjs';
 import { publishStateOf } from './page-publish-state.mjs';
-import { hiddenVariation, isHidden, newPageNote, openedByDomain } from './public-state.mjs';
+import { addressRows, addressRowsOf, hiddenToday, hiddenVariation, isHidden, newPageNote, openedByDomain } from './public-state.mjs';
 import { pageAddress, pageAnswer } from './page-address.mjs';
 import { publicGuard } from './public-guard.mjs';
 import { planPipelineEdit, readBackWithBackoff, readBaseWithBackoff, RECENT_WRITE_MS, COLOR_RENDER_MODES, strayArrivals, cardsInRemovedStages } from './pipelines.mjs';
@@ -1404,12 +1404,15 @@ async function workflowValidationGate({
   return { report, refusal: withFailureData(refusal, { validation: report }) };
 }
 
+/** The products of a step, or null when they could not be read. */
+const productsOrNull = async (gw, { locationId, funnelId, stepId }) => { try { const { res, rows } = await readStepProducts(gw, locationId, funnelId, stepId); return res.ok ? rows : null; } catch { return null; } };
 const PUBLISH_UNCHANGED = 'To publish the saved draft without a change, send seo: {}, stepName and publish: true.';
 /** Seen in a client account, for the code of a page and of a funnel (bl-1536). */
 const WHEN_HEAD_RUNS = 'A <meta> in header code is in the page at once. A <script> runs only after the page has started: code that must run first goes into the first custom-code element.';
 
 /** A copy keeps the steps that write custom values of the account: a test run of a client's copy set a live counter to 0 (bl-1251). */
 function realValuesLine(templates) {
+  if (!Array.isArray(templates)) return { realValues: 'HighLevel sent no steps for this workflow, so nobody looked if the copy writes real custom values. Look at the copy before a test run.' };
   const steps = recordsFrom(templates).filter((t) => t.advanceCanvasMeta?.isDisabled !== true
     && (t.type === 'update_custom_value' || (t.type === 'math_operation' && /\{\{\s*custom_values\./.test(t.attributes?.updateField))));
   if (!steps.length) return {};
@@ -2411,8 +2414,8 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   const stepType = (funnel?.steps ?? []).find((st) => st.id === args.stepId)?.type;
   const problems = auditPageData({ ...pageData, sections: pageData.sections.filter((s) => ownIds.has(s.id) || !appendedIds.has(s.id)) }, { stepType });
   // An order form: only what THIS edit brings in, and the products are read only when it brings in a form with checkboxes.
-  const formProducts = hasProductBoxes(pageData) && !hasProductBoxes(current) ? await readStepProducts(gw, args.locationId, args.funnelId, args.stepId) : null;
-  const saidBefore = orderFormNotes(current, { funnel }), orderForm = orderFormNotes(pageData, { funnel, products: formProducts?.res.ok ? formProducts.rows : null }).filter((n) => !saidBefore.includes(n));
+  const products = hasProductBoxes(pageData) && !hasProductBoxes(current) ? await productsOrNull(gw, args) : undefined;
+  const saidBefore = orderFormNotes(current, { funnel }), orderForm = orderFormNotes(pageData, { funnel, products }).filter((n) => !saidBefore.includes(n));
   const preview = { mode: 'edit', target: target.step, pageId: args.pageId, ops: report.map(({ expect, expectPage, ...r }) => r), ...(seo ? { seo: { from: seo.before, to: seo.meta } } : {}), sectionsBefore: current.sections.length, sectionsAfter: pageData.sections.length,
     ...(newIds.size ? { newIds: Object.fromEntries(newIds), newIdsNote: 'These elements of the page had the ids that the global section has too. They have new ids now, also in the CSS and the code of the page.' } : {}),
     ...(borrowedNotes.length ? { globalSectionNotes: borrowedNotes } : {}), ...(whole?.looksAsBefore ? { looksAsBefore: whole.looksAsBefore } : {}),
@@ -4045,7 +4048,7 @@ export const TOOLS = [
       const doctrineInput = args.lintPack ?? readProjectLintPack(deps.state, args.locationId);
       const doctrine = doctrineInput ? loadDoctrinePack(doctrineInput) : { rules: null, errors: [] };
       const lints = runLints(
-        { templates, triggers: triggerList, settings: { window: body.json?.window }, status: body.json?.status },
+        { templates, triggers: trg?.ok && [trg.json, trg.json?.triggers, trg.json?.data].some(Array.isArray) ? triggerList : null, settings: { window: body.json?.window }, status: body.json?.status },
         { catalog: loadCatalog(), customFields, customValues,
           doctrinePack: doctrine.rules,
           packs: doctrine.rules ? ['platform', 'hygiene', 'doctrine'] : ['platform', 'hygiene'] },
@@ -7469,7 +7472,7 @@ export const TOOLS = [
       if (!(triggerOps.length || rulesNeedTriggers(templates, ctx.catalog?.workflowRules))) {
         const listed = await listWorkflowTriggers(gw, args.locationId, args.workflowId);
         if (listed.response.ok) gateTriggers = listed.triggers;
-        else warnings.push(`VALIDATION: the trigger list could not be read (${listed.response.status}); GHL's trigger layer was not judged`);
+        else warnings.push(`VALIDATION: the trigger list could not be read (${listed.response.status}); GHL's trigger layer was not judged, and nobody looked at what the triggers do in a real run`);
       }
       // What a trigger does in a real run (lints/trigger-effects.mjs): only what THIS edit brings in.
       {
@@ -9266,13 +9269,13 @@ export const TOOLS = [
       const total = r.json?.count ?? null;
       // bl-1515, bl-1496: for triggers the index is not enough. The workflows' own lists decide what is complete.
       const roster = kind === 'trigger' ? await readTriggerRoster({ gw, account: args.locationId, types, most: mostFor(args.limit) }) : null;
-      const gone = roster ? await goneWorkflows({ gw, account: args.locationId, roster, ids: rows.map((w) => (returns === 'workflows' ? w.id ?? w.workflowId : w.workflowJoinField?.parent)) }) : new Set();
+      const { gone, notKnown } = roster ? await goneWorkflows({ gw, account: args.locationId, roster, ids: rows.map((w) => (returns === 'workflows' ? w.id ?? w.workflowId : w.workflowJoinField?.parent)) }) : { gone: new Set(), notKnown: '' };
       const result = (all, recon) => {
         const unique = all.filter((r) => !gone.has(returns === 'workflows' ? r.id : r.workflowId)), left = all.length - unique.length;
         const found = roster ? joinRoster({ returns, indexed: unique, roster }) : unique;
         const complete = roster ? roster.complete : recon.complete;
         const warnings = complete ? [] : [roster ? { code: CODES.TRIGGER_LISTS_NOT_ALL_READ, detail: rosterWarning(roster) } : { code: CODES.ES_SEARCH_RECONCILIATION_SHORT, detail: recon.detail }];
-        return { found, complete, warnings, count: roster ? found.length : total, read: roster ? { indexCount: total, ...(left ? { gone: goneLine(returns, left) } : {}), workflows: roster.workflows, workflowsRead: roster.read, workflowsNotRead: roster.notRead } : {} };
+        return { found, complete, warnings, count: roster ? found.length : total, read: roster ? { indexCount: total, ...goneLine(returns, left, notKnown), workflows: roster.workflows, workflowsRead: roster.read, workflowsNotRead: roster.notRead } : {} };
       };
       // The index knows no switched-off trigger, so a trigger type that is asked for without the kind can be missed.
       const anyKind = kind === 'any' ? ' For a trigger type pass kind:"trigger": the index misses triggers of drafts and switched-off ones, and then each workflow\'s own list is read too.' : '';
@@ -14193,11 +14196,12 @@ export const TOOLS = [
       // A step-typed kind (store cart/checkout/thank-you, blog content) is only valid on a step of that type: read the
       // step's real type instead of refusing the kind everywhere (it used to refuse them even on a store step).
       // Product-page blocks are keyed by the step's KEY instead (store-product-detail | store-custom-product-detail).
-      let stepType; const stepCtx = {};
+      let stepType, pageFunnel; const stepCtx = {};
       const leavesOf = (pred) => pageData.sections.some((sec) => sec.elements.some((e) => e.type === 'element' && pred(e.meta)));
       const typed = leavesOf((m) => NEEDS_STEP_TYPE[m]); const pdp = leavesOf(isPdpKind);
       if (typed || pdp) {
         const fr = await readFunnel(deps.makeGw({ loc: args.locationId, state: deps.state }), args.locationId, args.funnelId);
+        if (fr.res.ok) pageFunnel = fr.funnel;
         const step = fr.res.ok ? (fr.funnel?.steps ?? []).find((st) => st.id === args.stepId) : undefined;
         stepType = step?.type;
         if (pdp) stepCtx.stepKey = step?.key;
@@ -14206,8 +14210,9 @@ export const TOOLS = [
       // fn-3 (QA): a popup's content is page content, so an order form in a popup needs the product too (leavesOf walks sections only).
       const orderFormAnywhere = [...pageData.sections.flatMap((sec) => sec.elements), ...(pageData.popupsList ?? []).flatMap((p) => p?.elements ?? [])]
         .some((e) => e?.type === 'element' && e.meta === 'order-form');
-      let stepProducts = null;
+      let stepProducts, formFunnel;      // formFunnel: for the funnel's own code; null when it could not be read
       if (orderFormAnywhere) {
+        formFunnel = pageFunnel ?? await readFunnel(deps.makeGw({ loc: args.locationId, state: deps.state }), args.locationId, args.funnelId).then((r) => (r.res.ok ? r.funnel ?? null : null), () => null);
         const sp = await readStepProducts(deps.makeGw({ loc: args.locationId, state: deps.state }), args.locationId, args.funnelId, args.stepId);
         if (!sp.res.ok) return fail(CODES.VALIDATION_FAILED, `the step products of step ${args.stepId} could not be read, so the order form cannot be proven to have a product; nothing was written`, 'Retry. Nothing was written.');
         if (sp.rows.length === 0) return fail(CODES.VALIDATION_FAILED, `step ${args.stepId} has no step product, so an order form on it would have nothing to sell; nothing was written`, 'Add a product to the step first: edit_funnel op add-step-product (a TEST zero-amount price for tests), then build again.');
@@ -14243,9 +14248,9 @@ export const TOOLS = [
         ...(taken.length ? { globalSections: taken } : {}),
       };
       // What the stored page keeps stands first; then the borrowed sections add their colours and fonts where the page has none.
-      const complete = (data, stored) => {
+      const complete = (data, stored, pageRead = true) => {
         const keep = keepStoredPageFields(data, stored, { popupsGiven: args.popups !== undefined, givenTypography: args.typography ?? {} });
-        const replaced = stored?.sections?.length ?? 0; const notes = globals.lend(data), orderForm = orderFormNotes(data, { products: stepProducts });
+        const replaced = stored?.sections?.length ?? 0; const notes = globals.lend(data), orderForm = orderFormNotes(data, { products: stepProducts, funnel: formFunnel, pageRead });
         return { keep, view: { ...(replaced ? { replacesSections: replaced } : {}), ...(notes.length ? { globalSectionNotes: notes } : {}), ...(orderForm.length ? { orderForm } : {}) },
           ...(replaced ? { warning: `The page has ${replaced} section${replaced > 1 ? 's' : ''} now, and this call replaces all of them. To change only a part, use \`edits\`.` } : {}) };
       };
@@ -14264,8 +14269,8 @@ export const TOOLS = [
               previewToken: storedFingerprint(stored),
             });
           }
-          else Object.assign(preview, complete(structuredClone(pageData), null).view);
-        } catch { /* the preview still shows the composed page; the write reads the stored page itself */ }
+          else Object.assign(preview, complete(structuredClone(pageData), null, false).view);
+        } catch { Object.assign(preview, complete(structuredClone(pageData), null, false).view); /* the write reads the stored page itself */ }
         return withFailureData(
           fail(CODES.CONFIRM_REQUIRED, 'Funnel page compose preview is ready; no write was sent.',
             'Repeat with confirm:true to autosave the draft.'),
@@ -15020,6 +15025,7 @@ export const TOOLS = [
               break;
             }
             // The Settings page never lists a domain that carries a regex/wildcard redirect.
+            let domainName;
             if (s.domainId) {
               const d = await gw.call('GET', `/funnels/domain/?locationId=${encodeURIComponent(args.locationId)}`);
               if (!d.ok) return fromHttp(d.status, d.json);
@@ -15028,6 +15034,7 @@ export const TOOLS = [
               if (!dom) { plan = { refuse: `domainId ${s.domainId} is not a domain of this location (${(Array.isArray(list) ? list : []).length} domain(s))` }; break; }
               const rx = await gw.call('GET', `/funnels/lookup/redirect/regex/bulk?${new URLSearchParams({ domains: dom.url, locationId: args.locationId })}`);
               if (!rx.ok) return fromHttp(rx.status, rx.json);
+              domainName = dom.url;
               const hits = regexRedirectOn(dom.url, rx.json);
               if (hits.length) { plan = { refuse: `${dom.url} carries a regex/wildcard redirect${hits[0]?.target ? ` (to ${hits[0].target})` : ''}, so the Settings page does not offer it and its pages would be redirected away. Remove the redirect first (edit_redirects) or pick another domain.` }; break; }
             }
@@ -15040,7 +15047,13 @@ export const TOOLS = [
             if (change && typeof gw.uid !== 'string') { plan = { refuse: 'resetting split tests needs the user id, and this credential carries none. Change the domain in the page builder settings.' }; break; }
             plan = { method: 'POST', path: '/funnels/funnel/update-settings', body: settingsBody(args.locationId, funnel, s, { location, resetSplitTests: !!change, userId: gw.uid }), copyOf: settingsFrom(funnel) };      // copyOf: what is stored (core/foreign-accounts.mjs)
             // HighLevel makes the addresses new for another domain (bl-759): which ones are hidden now?
-            if (s.domainId && s.domainId !== funnel.domainId) plan.hidden = funnel.domainId ? (await readLookups(gw, args.locationId, args.funnelId)).rows.filter(isHidden).map((r) => r.typeId) : null;
+            if (s.domainId !== undefined && s.domainId !== (funnel.domainId ?? '')) {
+              const rows = funnel.domainId ? await addressRows(gw, args.locationId, args.funnelId) : [];
+              if (!rows) return fail(CODES.ENGINE_ABORT, 'the addresses of this funnel could not be read, so nobody could say later which pages are hidden today and open after the change', 'Nothing was sent. Try again.');
+              const hidden = funnel.domainId ? rows.filter((r) => isHidden(r) && r.deleted !== true) : null;
+              if (s.domainId && (funnel.steps ?? []).length) Object.assign(plan, { hidden, domainName });
+              if (hidden?.length) plan.notes = hiddenToday(hidden);
+            }
             break;
           }
           case 'create-step': plan = need('step') ? { refuse: need('step') } : planCreateStep({ funnel, step: args.step }); break;
@@ -15228,7 +15241,7 @@ export const TOOLS = [
             plan = planAddStepProduct({ funnel, stepId: args.stepId, expectName: args.expectName, product: pr.json, prices: pp.json?.prices ?? [], existing: sp.rows,
               priceId: args.priceId, displayText: args.displayText, quantity: args.quantity, bump: args.bump, authorizeAmount: args.authorizeAmount, locationId: args.locationId });
             plan.knownIds = new Set(sp.rows.map((r) => r._id));
-            if (!plan.refuse) plan.notes = [STEP_PRODUCT_NOTE, ...(isRecurring(plan.target) && sp.rows.some(isRecurring) ? [ONE_RECURRING] : [])];
+            if (!plan.refuse) plan.notes = [STEP_PRODUCT_NOTE, ...recurringNote(plan.target.price, sp.rows)];
             break;
           }
           case 'edit-step-product':
@@ -15316,7 +15329,6 @@ export const TOOLS = [
               if (plan.body.stopAllSplitTestsAndReset) notes.push('The domain change stopped every split test on this funnel and deleted their variation steps and stats, as confirmed with resetSplitTests.');
               if ('funnelPath' in requested) notes.push(`funnelPath is the funnel ROOT lookup row: it moved in place and the old path now 404s. ${CACHE_NOTE}`);
               if ('headTrackingCode' in requested || 'bodyTrackingCode' in requested) notes.push(`Tracking code renders on every page of the funnel, body code at the end of <body>. ${WHEN_HEAD_RUNS}`);
-              if ('hidden' in plan) notes.push(...openedByDomain((await readLookups(gw, args.locationId, fid)).rows, plan.hidden));
               const out = { op: 'settings', status: w.status, readBack: diff, ...(side.changed.length ? { unrequestedChanges: side.changed } : {}), ...(notes.length ? { notes } : {}) };
               if (notApplied.length) return withFailureData(fail(CODES.VERIFY_FAILED, `update-settings answered ${w.status} but ${notApplied.length} field(s) did not read back as requested`, 'Compare data.readBack; the server may normalise a value.'), out);
               if (side.changed.length) return withFailureData(fail(CODES.VERIFY_FAILED, `update-settings also changed ${side.changed.length} field(s) the call did not name: ${side.changed.map((c) => c.key).join(', ')}`, 'Compare data.unrequestedChanges; set them back with another settings op if unwanted.'), out);
@@ -15598,6 +15610,11 @@ export const TOOLS = [
         };
         const back = funnelReadBack({ gw: tracked.gw, args, check, planned, waits });
         const refused = (write) => (write.threw ? write.failure : fromHttp(write.value.status, write.value.json));
+        // A new domain can open hidden pages (bl-759). A read of its own, so that it never decides if the settings are saved; also after an unclear save.
+        const withDomain = async (answer) => {
+          const notes = 'hidden' in plan ? openedByDomain(plan.hidden?.length === 0 ? [] : await addressRowsOf(gw, args.locationId, args.funnelId, { domain: plan.domainName, readBack, waits }), plan.hidden) : [];
+          return notes.length ? { ...answer, data: { ...answer.data, notes: [...(answer.data?.notes ?? []), ...notes] } } : answer;
+        };
 
         if (splitStart) {
           const write = await safeGatewayCall(() => gw.call(plan.method, plan.path, plan.body));
@@ -15649,7 +15666,7 @@ export const TOOLS = [
           if (!accepted) {
             const judged = await back.settle(write);
             if (judged.refused) return refused(write);
-            if (judged.failure) return judged.failure;
+            if (judged.failure) return withDomain(judged.failure);
             landed = judged.landed;
             if (args.op === 'add-store') plan.response = { createdPages: judged.ok.data.created };
           }
@@ -15685,8 +15702,8 @@ export const TOOLS = [
         }
 
         const done = await back.settle();
-        if (done.failure) return done.failure;
-        return landed ? { ...done.ok, data: { ...done.ok.data, ...landed } } : done.ok;
+        if (done.failure) return withDomain(done.failure);
+        return withDomain(landed ? { ...done.ok, data: { ...done.ok.data, ...landed } } : done.ok);
       }, args, { sentWrite: () => tracked?.sent() ?? false });
     },
   },

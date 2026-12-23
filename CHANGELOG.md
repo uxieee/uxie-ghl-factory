@@ -27,7 +27,9 @@ in the answer of the tool at the moment when it matters.
   back because it marked the address as invalid (bl-1561). A plain Split that is asked for A/B numbers gets the right tool (bl-1530).
 - **Pages with an order form.** The answer says when the form shows a checkbox for each product (bl-760), when it takes only one recurring
   product (bl-761), and when one sale can count twice for your pixel (bl-1527).
-- **A new domain for a funnel** can open pages that you had hidden: the answer names them (bl-759).
+- **A new domain for a funnel** can open pages that you had hidden (bl-759). The preview names the pages that are hidden today, and the answer the ones
+  that are open now.
+- **None of these is silent when its own read fails.** Then the answer says what nobody looked at, and where to look.
 
 ### Changed
 - **`replace_text` without `extras.find` is refused**, because HighLevel skips such a step on every run (bl-483).

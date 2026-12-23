@@ -39,6 +39,7 @@ export function runLints(doc, {
   const T = Array.isArray(doc?.templates) ? doc.templates.filter(Boolean) : [];
   const triggers = Array.isArray(doc?.triggers) ? doc.triggers.filter(Boolean) : [];
   const F = (pack, rule, severity, msg, ids = {}) => out[pack].push({ pack, rule, severity, msg, ...ids });
+  if (doc?.triggers === null) out.notEvaluable.push('triggers: their list could not be read, so nobody looked at what they do in a real run');
 
   if (packs.includes('platform')) {
     try {

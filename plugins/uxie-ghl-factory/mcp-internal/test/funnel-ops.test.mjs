@@ -333,15 +333,24 @@ test('isCopyPath: the address that HighLevel gives to a copy, as it was seen liv
 
 test('bl-759: after a change of the domain the answer names the addresses that are open now', async () => {
   // HighLevel makes all addresses new when a domain is attached: each of them is open.
-  const change = async (domainId, lookups, to) => {
+  const change = async (domainId, lookups, to, { fails = () => null, confirm = true } = {}) => { let sent = false;
     const d = fakeDeps({ db: { funnel: { ...FUNNEL(), domainId }, lookups, headers: [] } }), make = d.makeGw;
     d.makeGw = () => { const gw = make(); return { ...gw, call: async (method, path, body) => { if (method === 'GET' && path.startsWith('/funnels/domain/')) return { ok: true, status: 200, json: { domains: [{ id: 'D1', url: 'a.example' }, { id: 'D2', url: 'b.example' }] } };
-      const r = await gw.call(method, path, body); if (path === '/funnels/funnel/update-settings' && body.domainId) d.db.lookups = LOOKUPS().map((l, i) => ({ ...l, _id: `N${i}`, publishStatus: null })); return r; } }; };
-    const r = await run('edit_funnel', { op: 'settings', settings: { domainId: to }, resetSplitTests: true, confirm: true }, d); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 500)); return JSON.stringify(r.data.notes ?? []);
+      if (method === 'GET' && path.startsWith('/funnels/lookup/list')) { const bad = fails(sent); if (bad === 'lost') throw new Error('socket hang up'); if (bad) return bad; }
+      const r = await gw.call(method, path, body); if (path === '/funnels/funnel/update-settings') sent = true; if (path === '/funnels/funnel/update-settings' && body.domainId) d.db.lookups = LOOKUPS().map((l, i) => ({ ...l, _id: `N${i}`, publishStatus: null })); return r; } }; };
+    const r = await run('edit_funnel', { op: 'settings', settings: { domainId: to }, resetSplitTests: true, confirm }, d); if (!confirm) return JSON.stringify(r.data?.preview?.notes ?? []); if (!r.ok) return { r, sent }; return JSON.stringify(r.data.notes ?? []);
   };
   const hidden = LOOKUPS().map((l) => (l.typeId === 'S1' ? { ...l, publishStatus: 'unpublished' } : l));
   assert.match(await change('D1', hidden, 'D2'), /1 address that you had hidden is open now: \/test-conf-fun-optin\. Hide it with edit_funnel op unpublish-page\./);
   assert.doesNotMatch(await change('D1', LOOKUPS(), 'D2'), /open now/, 'nothing was hidden before');
   assert.match(await change('', [], 'D1'), /2 addresses are open now: \/test-conf-fun-optin, \/test-conf-fun-optin-page\. A domain that is deleted and connected again opens every page, also the ones you had hidden\. Hide them with edit_funnel op unpublish-page\./);
   assert.doesNotMatch(await change('D1', hidden, ''), /open now/, 'without a domain nobody can open a page');
+  // The preview names what is hidden today; a read that fails is never "nothing is hidden".
+  for (const to of ['D2', '']) assert.match(await change('D1', hidden, to, { confirm: false }), /Hidden today: \/test-conf-fun-optin\. HighLevel makes all addresses new for another domain, and then these pages can be open\./); assert.equal(await change('D1', LOOKUPS(), 'D2', { confirm: false }), '[]');
+  for (const bad of [{ ok: false, status: 500, json: {} }, { ok: true, status: 200, json: { error: 'x' } }, 'lost']) {
+    const { r, sent } = await change('D1', hidden, 'D2', { fails: () => bad }); assert.equal(sent, false); assert.match(r.detail, /which pages are hidden today/); assert.match(r.remediation, /Nothing was sent\. Try again\./);
+    const after = { fails: (isSent) => isSent && bad }; assert.match(await change('D1', hidden, 'D2', after), /It is not known if the pages that you had hidden \(\/test-conf-fun-optin\) are open now: no read shows the new addresses\. Look with get_funnel view \\"lookups\\"\./);
+    assert.match(await change('', [], 'D1', after), /It is not known which pages are open now/); assert.doesNotMatch(await change('D1', LOOKUPS(), 'D2', after), /not known|open now/, 'nothing was hidden, so nothing can be opened');
+  }
+  for (const late of [hidden.map((l) => ({ ...l, domain: 'a.example' })), []]) assert.match(await change('D1', hidden, 'D2', { fails: (isSent) => isSent && { ok: true, status: 200, json: { data: late } } }), /It is not known if the pages/, 'rows of the old domain, or none yet');
 });

@@ -12,18 +12,21 @@ const BOXES = 'The form shows a checkbox for each product, and only the first is
 test('bl-760: checkboxes on a step with two products', () => {
   const two = [item(), item('recurring')]; assert.deepEqual(orderFormNotes(page([form()]), { products: two }), [BOXES]); assert.deepEqual(orderFormNotes(page([text], { popupsList: [{ elements: [form()] }] }), { products: two }), [BOXES], 'in a popup');
   assert.deepEqual(orderFormNotes(page([form()]), { products: [item(), item('recurring', { price: { type: 'recurring', trialPeriod: 14 } })] }), [`${BOXES} ${TRIAL}`]);
-  for (const [p, products] of [[page([form(false)]), two], [page([form()]), [item()]], [page([form()]), [item(), item('one_time', { bumpProduct: true })]], [page([text]), two], [page([form()]), null]]) assert.deepEqual(orderFormNotes(p, { products }), []);
+  assert.deepEqual(orderFormNotes(page([form()]), { products: null }), ['The products of this step could not be read, so nobody looked if the form shows a checkbox for each of them.']); assert.deepEqual(orderFormNotes(page([form(false)]), { products: null }), []);
+  for (const [p, products] of [[page([form(false)]), two], [page([form()]), [item()]], [page([form()]), [item(), item('one_time', { bumpProduct: true })]], [page([text]), two], [page([form()]), undefined]]) assert.deepEqual(orderFormNotes(p, { products }), []);
 });
 
 test('bl-1527: an order form on a page with a pixel of its own', () => {
   const code = "<script>fbq('track', 'Purchase')</script>"; for (const p of [page([form(false)], { trackingCode: { headerCode: code } }), page([form(false), { type: 'element', id: 'c', meta: 'custom-code', extra: { customCode: { value: { rawCustomCode: code } } } }])]) assert.deepEqual(orderFormNotes(p), [PIXEL]);
   assert.deepEqual(orderFormNotes(page([form(false)]), { funnel: { trackingCodeHead: '<script>fbq ("init", "1")</script>' } }), [PIXEL]); assert.deepEqual(orderFormNotes(page([text], { trackingCode: { headerCode: code } })), []); assert.deepEqual(orderFormNotes(page([form(false)], { trackingCode: { headerCode: '<script>gtag("event")</script>' } })), []);
+  const unread = (what) => [`Nobody looked for a pixel (fbq) in the code of ${what}: it could not be read. The order form calls fbq itself, so with your own purchase event one sale can count twice.`];
+  assert.deepEqual(orderFormNotes(page([form(false)]), { funnel: null }), unread('the funnel')); assert.deepEqual(orderFormNotes(page([form(false)]), { funnel: null, pageRead: false }), unread('the stored page and the funnel')); assert.deepEqual(orderFormNotes(page([text]), { funnel: null, pageRead: false }), []); assert.deepEqual(orderFormNotes(page([form(false)], { trackingCode: { headerCode: code } }), { funnel: null }), [PIXEL]);
 });
 
 /** A step with an order form page. */
-function fake({ products, stored = { sections: [], settings: {}, general: {} }, funnel = {} }) {
+function fake({ products, stored = { sections: [], settings: {}, general: {} }, funnel = {}, fails = null }) {
   const calls = []; let saved = null; const j = (json, status = 200) => ({ ok: status < 300, status, json });
-  return { calls, deps: { state: {}, sleep: async () => {}, makeGw: () => ({ uid: 'U', call: async (method, path, body) => { calls.push(`${method} ${path}`);
+  return { calls, deps: { state: {}, sleep: async () => {}, makeGw: () => ({ uid: 'U', call: async (method, path, body) => { calls.push(`${method} ${path}`); if (fails && path.startsWith(fails)) return j({}, 500);
     if (method !== 'GET') { if (path.includes('/autosave/')) saved = body.pageData; return j({}, 201); }
     if (path.startsWith('/funnels/funnel/fetch/')) return j({ _id: 'F1', steps: [{ id: 'ST1', name: 'Order', pages: ['P1'] }], ...funnel }); if (path.startsWith('/funnels/page/')) return j({ _id: 'P1', locationId: 'LOC', funnelId: 'F1', meta: { title: 'T', language: 'en' } });
     if (path.startsWith('/funnels/builder/page/data')) return j(structuredClone(saved ?? stored)); if (path.startsWith('/funnels/builder/get-versions')) return j([]); if (path.startsWith('/funnels/order-form/products/')) return j({ products }); return j({}, 404); } }) } };
@@ -34,6 +37,8 @@ test('a full build says it in the preview and in the answer, with the code that 
   const sections = [{ columns: [{ elements: [{ meta: 'order-form' }] }] }], world = { products: [item(), item('recurring')], stored: { sections: [], settings: {}, general: {}, trackingCode: { headerCode: '<script>fbq("init","1")</script>', footerCode: '' } } };
   for (const confirm of [false, true]) { const r = await build({ sections, confirm }, fake(world)); assert.equal(r.ok, confirm, JSON.stringify(r).slice(0, 500)); assert.deepEqual((r.data.preview ?? r.data).orderForm ?? r.data.orderForm, [BOXES, PIXEL]); }
   const plain = await build({ sections, confirm: false }, fake({ products: [item()] })); assert.equal('orderForm' in plain.data.preview, false);
+  const own = await build({ sections, confirm: false }, fake({ products: [item()], funnel: { trackingCodeHead: '<script>fbq("init","1")</script>' } })); assert.deepEqual(own.data.preview.orderForm, [PIXEL], 'the code of the funnel');
+  for (const [fails, what] of [['/funnels/builder/page/data', /in the code of the stored page: it could not be read/], ['/funnels/funnel/fetch/', /in the code of the funnel: it could not be read/]]) { const r = await build({ sections, confirm: false }, fake({ products: [item()], fails })); assert.equal(r.code, 'CONFIRM_REQUIRED', fails); assert.match(r.data.preview.orderForm?.[0] ?? '', what); }
 });
 
 test('an edit says it only when this edit brings it in, and asks for the products only then', async () => {
@@ -42,12 +47,14 @@ test('an edit says it only when this edit brings it in, and asks for the product
   assert.deepEqual(await edit([{ op: 'page', appendCss: '.a{color:red}' }]), { said: undefined, asked: false }); assert.deepEqual(await edit([{ op: 'page', appendHeaderCode: '<script>fbq("track","Lead")</script>' }]), { said: [PIXEL], asked: false });
   assert.deepEqual(await edit([{ op: 'page', appendCss: '.a{color:red}' }], { funnel: { trackingCodeHead: 'fbq("init")' } }), { said: undefined, asked: false }, 'it was so before');
   assert.deepEqual(await edit([{ op: 'append-section', section: { columns: [{ elements: [{ meta: 'order-form' }] }] } }], { stored: { ...stored, sections: stored.sections.map((s) => ({ ...s, elements: s.elements.filter((e) => e.meta !== 'order-form') })) } }), { said: [BOXES], asked: true });
+  const blind = await edit([{ op: 'append-section', section: { columns: [{ elements: [{ meta: 'order-form' }] }] } }], { stored: { ...stored, sections: stored.sections.map((s) => ({ ...s, elements: s.elements.filter((e) => e.meta !== 'order-form') })) }, fails: '/funnels/order-form/products' }); assert.match(blind.said?.[0] ?? '', /^The products of this step could not be read/);
 });
 
 test('bl-761: a second recurring product on a step', async () => {
-  const said = async (type, existing) => { const deps = { state: {}, makeGw: () => ({ uid: 'U', call: async (method, path) => ({ ok: true, status: 200, json: path.startsWith('/funnels/funnel/fetch/') ? { _id: 'F1', steps: [{ id: 'S1', name: 'Order', pages: ['P1'] }] } : /\/price\?/.test(path) ? { prices: [{ _id: 'PC1', type }] } : path.startsWith('/products/') ? { _id: 'PR1', name: 'Plan' } : { products: existing } }) }) };
-    return (await tool('edit_funnel').handler({ locationId: 'LOC', funnelId: 'F1', op: 'add-step-product', stepId: 'S1', expectName: 'Order', productId: 'PR1', priceId: 'PC1' }, deps)).data.preview.notes.some((n) => n === 'An order form takes one recurring product in an order. When a buyer ticks two, it refuses at the end: "Only one recurring product is allowed".'); };
+  const said = async (type, existing, words = /^An order form takes one recurring product in an order\. When a buyer ticks two, it refuses at the end: "Only one recurring product is allowed"\.$/) => { const deps = { state: {}, makeGw: () => ({ uid: 'U', call: async (method, path) => ({ ok: true, status: 200, json: path.startsWith('/funnels/funnel/fetch/') ? { _id: 'F1', steps: [{ id: 'S1', name: 'Order', pages: ['P1'] }] } : /\/price\?/.test(path) ? { prices: [{ _id: 'PC1', type }] } : path.startsWith('/products/') ? { _id: 'PR1', name: 'Plan' } : { products: existing } }) }) };
+    return (await tool('edit_funnel').handler({ locationId: 'LOC', funnelId: 'F1', op: 'add-step-product', stepId: 'S1', expectName: 'Order', productId: 'PR1', priceId: 'PC1' }, deps)).data.preview.notes.some((n) => words.test(n)); };
   assert.equal(await said('recurring', [item('recurring')]), true); assert.equal(await said('one_time', [item('recurring')]), false); assert.equal(await said('recurring', [item()]), false); assert.equal(await said('recurring', []), false);
+  const bare = await said('recurring', [{ _id: 'SP0', price: 'PC0', product: 'PR0' }], /^It is not known if this step already has a recurring product: HighLevel did not send the type of its price\. An order form takes one recurring product/); assert.equal(bare, true);
 });
 
 test('bl-766 and bl-1536: the arguments say how to publish without a change, and when header code runs', () => {

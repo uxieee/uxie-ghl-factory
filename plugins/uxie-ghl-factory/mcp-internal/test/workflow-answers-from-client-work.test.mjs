@@ -18,6 +18,7 @@ test('bl-1251: a copy that writes real custom values says it, in the preview and
   const words = '2 steps of the copy write real custom values: "Step a" ({{custom_values.seats_left}}), "Step b" (From Email). A test run of the copy changes them for everybody. Switch these steps off, or point them at a test value first.';
   assert.equal((await copy([add, set], false)).data.preview.realValues, words); const done = await copy([add, set], true); assert.equal(done.ok, true, JSON.stringify(done)); assert.equal(done.data.preview.realValues, words);
   assert.match((await copy([add], false)).data.preview.realValues, /^1 step of the copy writes real custom values: /);
+  const blind = await run('duplicate_workflow', { workflowId: 'w1', newName: 'Copy' }, [['GET /workflow/LOC/trigger', yes([])], ['GET /workflow/LOC/', yes({ id: 'w1', name: 'W', status: 'draft' })]]); assert.equal(blind.r.data.preview.realValues, 'HighLevel sent no steps for this workflow, so nobody looked if the copy writes real custom values. Look at the copy before a test run.');
   for (const plain of [step('c', 'math_operation', { updateField: 'zZECmVUnJjF1' }), { ...add, advanceCanvasMeta: { isDisabled: true } }, step('d', 'sms', { body: '{{custom_values.x}}' })]) assert.equal('realValues' in (await copy([plain], false)).data.preview, false);
 });
 
@@ -42,8 +43,8 @@ test('bl-462: a trigger of a workflow that is gone is named and not counted, and
   const ask = { types: ['appointment'], kind: 'trigger' }, steps = (await run('find_workflows_using', { ...ask, returns: 'steps' }, routes(no(404)))).r.data;
   assert.equal(steps.gone, '2 triggers belong to workflows that no longer exist. They start nothing and are not counted.'); assert.equal(steps.count, 1); assert.deepEqual(steps.steps.map((s) => s.stepId), ['t1']);
   const flows = (await run('find_workflows_using', ask, routes(no(404)))).r.data; assert.equal(flows.gone, '1 workflow of the search index no longer exists. Its triggers start nothing and are not counted.'); assert.deepEqual(flows.workflows.map((w) => w.id), ['w1']);
-  for (const other of [no(403), no(500), yes({ id: 'w9', status: 'draft' })]) { const r = (await run('find_workflows_using', { ...ask, returns: 'steps' }, routes(other))).r.data; assert.equal('gone' in r, false); assert.equal(r.count, 3, 'it stays when nobody knows'); }
-  const { calls } = await run('find_workflows_using', { ...ask, returns: 'steps' }, routes(no(404), 5)); assert.ok(!calls.some((c) => c.includes('/w9')), 'the list was not read to its end');
+  for (const [other, known] of [[no(403), false], [no(500), false], [yes({ id: 'w9', status: 'draft' }), true]]) { const r = (await run('find_workflows_using', { ...ask, returns: 'steps' }, routes(other))).r.data; assert.equal(r.count, 3, 'it stays when nobody knows'); assert.equal(r.gone, known ? undefined : 'It is not known if 1 workflow of these rows still exists: it is not in the list of workflows, and its own read failed. Its rows are counted.'); }
+  const short = await run('find_workflows_using', { ...ask, returns: 'steps' }, routes(no(404), 5)); assert.ok(!short.calls.some((c) => c.includes('/w9')), 'the list was not read to its end'); assert.equal(short.r.data.gone, 'It is not known if 1 workflow of these rows still exists: the list of workflows was not read to its end. Its rows are counted.');
 });
 
 test('bl-1530: a plain Split asked for A/B numbers names the tool that has them', async () => {
@@ -56,4 +57,11 @@ test('bl-1561: an email that HighLevel holds back because of the address is expl
   const bad = { _id: 'l1', type: 'email', status: 'error', contactId: 'C', meta: { status: 400, data: { canonicalCode: 'CONVERSATIONS_MSG_INVALID_EMAIL' } } }, logs = (rows, more) => run('get_workflow_logs', { workflowId: 'w1', ...more }, [['GET /workflows/logs/v2', yes({ logs: rows })]]).then(({ r }) => r.data);
   assert.equal((await logs([bad, { ...bad, _id: 'l2' }])).invalidEmail, '2 emails did not go out: HighLevel marked the address as invalid (validEmail is false on the contact). It sends no email to this person, and the later steps still run as if the email went out. A good address can be refused too. The setting is "Verify Email" in Settings, Business Profile.');
   assert.match((await logs([bad])).invalidEmail, /^1 email did not go out: /); assert.equal('invalidEmail' in await logs([{ _id: 'l1', type: 'email', status: 'success', meta: {} }, { _id: 'l3', type: 'email', status: 'error', meta: { data: { canonicalCode: 'OTHER' } } }]), false);
+});
+
+test('the trigger warnings: a list of triggers that cannot be read is named, in a check and in an edit', async () => {
+  const flow = yes({ id: 'w1', name: 'W', status: 'draft', version: 1, workflowData: { templates: [{ id: 's1', type: 'add_contact_tag', name: 'Tag', next: null, parentKey: null, order: 0, attributes: { tags: ['a'] } }] } });
+  for (const list of [no(500), yes({ message: 'x' })]) { const { r } = await run('check_workflow', { workflowId: 'w1' }, [['GET /workflow/LOC/trigger', list], ['GET /workflow/LOC/w1', flow]]); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 300)); assert.ok(r.data.lints.notEvaluable.includes('triggers: their list could not be read, so nobody looked at what they do in a real run'), JSON.stringify(r.data.lints.notEvaluable)); }
+  const { r } = await run('check_workflow', { workflowId: 'w1' }, [['GET /workflow/LOC/trigger', yes([])], ['GET /workflow/LOC/w1', flow]]); assert.ok(!r.data.lints.notEvaluable.some((x) => /^triggers:/.test(x)));
+  const edit = await run('edit_workflow', { workflowId: 'w1', confirm: false, ops: [{ op: 'modifyStep', stepId: 's1', stepPatch: { name: 'Tag 2' } }] }, [['GET /workflow/LOC/trigger', no(500)], ['GET /workflow/LOC/w1', yes({ ...flow.json, workflowData: { templates: [{ id: 's1', type: 'wait', name: 'Wait', next: null, parentKey: null, order: 0, attributes: { type: 'time', startAfter: { type: 'days', value: 1, when: 'after' } } }] } })]]); assert.match(JSON.stringify(edit.r), /nobody looked at what the triggers do in a real run/);
 });
