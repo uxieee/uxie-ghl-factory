@@ -31,16 +31,16 @@ export function askOnce(call, isList) {
 /** Voice AI and Conversation AI agents: one list from two endpoints. A 404 is an answer: this account does not have the product. */
 const AGENTS = ['/voice-ai/agents', '/ai-employees/employees/search'];
 const agentPath = (route, loc) => `${route}?${new URLSearchParams({ locationId: String(loc) })}`;
-const agentRows = (j) => ([j?.agents, j?.employees, j?.data, j].find(Array.isArray) ?? []).filter(isObj).map((a) => withAbout({ id: a.id || a._id, name: a.name || a.agentName || a.title }, a));
+const agentRows = (j, i) => ([j?.agents, j?.employees, j?.data, j].find(Array.isArray) ?? []).filter(isObj).map((a) => withAbout({ id: a.id || a._id, name: a.name || a.agentName || a.title }, a, ['voice', 'chat'][i]));
 
 export const LIST_NAMES = [...ENTITY_REGISTRY.map((e) => e.key), 'agents'];
 /** The folders of the workflows: looked at only when two workflows have one name (name-lookup.mjs), so no other answer holds them. */
 const FOLDERS = { key: 'workflowFolders', path: (loc, { offset = 0, limit = 100 } = {}) => `/workflow/${encodeURIComponent(String(loc))}/list?${new URLSearchParams({ type: 'directory', limit: String(limit), offset: String(offset), sortBy: 'name', sortOrder: 'asc', includeCustomObjects: 'true', includeObjectiveBuilder: 'true' })}`,
   page: { limit: 100, total: (j) => j?.count }, pick: (j) => (Array.isArray(j?.rows) ? j.rows : []).filter((x) => isObj(x) && x.type === 'directory'), project: (x) => ({ id: x._id || x.id, name: x.name }) };
 /** What the list says about a thing besides its name, for a person who must choose between two. Not enumerable: no answer that prints the rows grows. */
-const withAbout = (row, x) => Object.defineProperty(row, 'about', { enumerable: false, value: {
+const withAbout = (row, x, product) => Object.defineProperty(row, 'about', { enumerable: false, value: {
   status: typeof x.status === 'string' ? x.status : typeof x.isActive === 'boolean' ? (x.isActive ? 'active' : 'not active') : undefined,
-  folderId: x.type === 'workflow' ? x.parentId ?? undefined : undefined, folderName: x.folderName, changed: x.updatedAt ?? x.dateUpdated } });
+  folderId: x.type === 'workflow' ? x.parentId ?? undefined : undefined, folderName: x.folderName, changed: x.updatedAt ?? x.dateUpdated, ...(product ? { product } : {}) } });
 
 const routeOf = (path) => path.split('?')[0];
 /** Is this path one of the account lists, or a list of the app market? The answer is the same for the whole of one tool call. */

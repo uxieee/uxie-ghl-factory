@@ -96,7 +96,7 @@ import {
 import { ADD_IT_OFF, BOT_FLOW_PREVIEW, BOT_FLOW_RULE, NO_SECOND_BUILD, botFlowSave, botIdsIn, builtBotFlow, copyElsewhere, isBotFlow, isOn, seenTriggers } from '../../skills/create-ghl-workflow/engine/bot-flow.mjs';
 import { fetchEntities, fetchMarketplace, missingRequiredFields, orchestrate } from '../../skills/create-ghl-workflow/engine/orchestrate.mjs';
 import { buildResolvers } from '../../skills/create-ghl-workflow/engine/resolve.mjs';
-import { saysUnresolved } from '../../skills/create-ghl-workflow/engine/name-lookup.mjs';
+import { onceEach, sayEach } from '../../skills/create-ghl-workflow/engine/name-lookup.mjs';
 import { accountLists, askOnce, isAccountList, unreadNote } from '../../skills/create-ghl-workflow/engine/account-lists.mjs';
 import { makeUuidV4 } from '../../skills/create-ghl-workflow/engine/idgen.mjs';
 import { mixedCaseTagRows, mixedCaseIfElseTags, tagCaseFix, TAG_CASE_NOT_COVERED } from '../../skills/create-ghl-workflow/engine/lints/tag-case.mjs';
@@ -7031,10 +7031,11 @@ export const TOOLS = [
         ...fail(
           code,
           httpFailure?.detail
-            ?? `Engine aborted: ${report.aborted}. Unresolved dependencies: ${JSON.stringify(unresolved)}`,
+            ?? `Engine aborted: ${report.aborted.replace(/\.$/, '')}.${unresolved.length && !dependencyAbort ? ` Unresolved dependencies: ${JSON.stringify(unresolved)}` : ''}`,
           `${httpFailure?.remediation ?? ''} ${remediation}`.trim(),
         ),
-        data,
+        // The names and what the account has stand in detail; an answer said them three times.
+        data: dependencyAbort && data?.data ? { ...data, data: { ...data.data, aborted: 'Missing account dependencies: see detail.' } } : dependencyAbort ? { ...data, aborted: 'Missing account dependencies: see detail.' } : data,
       };
     }, args),
   },
@@ -7376,13 +7377,13 @@ export const TOOLS = [
           return fail(
             CODES.UNRESOLVED_DEPS,
             `${resolved.unresolved.length} name(s) in these ops ${resolved.unresolved.every((u) => u.among) ? 'mean more than one thing' : 'matched nothing'} on this account: `
-            + resolved.unresolved.map(saysUnresolved).join(', ')
+            + sayEach(resolved.unresolved).join(', ')
             + (lists.unreadable.length ? `.${unreadNote(lists.unreadable)}` : ''),
             `${resolved.unresolved.every((u) => u.among) ? 'Write the id of the one that you mean' : 'Check the spelling against list_account_entities'}, or pass ignoreUnresolved:true to `
             + 'write the op anyway (a name on the wire moves nothing).',
           );
         }
-        for (const u of resolved.unresolved) warnings.push(`UNRESOLVED (ignored): ${u.where} '${u.name}'`);
+        for (const u of onceEach(resolved.unresolved)) warnings.push(`UNRESOLVED (ignored): ${u.where} '${u.name}'${u.times > 1 ? ` (${u.times} times)` : ''}`);
       }
       const { stepOps, triggerOps, settingsOps, stickyOps, noteOps } = partitionOps(editOps);
       // THE CLONE TRAP (backlog 29, D-86). Field ids — STANDARD fields included — differ per

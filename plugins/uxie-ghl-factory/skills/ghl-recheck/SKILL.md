@@ -1,6 +1,6 @@
 ---
 name: ghl-recheck
-description: "Re-check the plugin's tools live on the test account and refresh their proof records (/ghl-recheck). Records only, never fixes."
+description: "Re-check the plugin's tools live on the test account and refresh their proofs. Records only, never fixes."
 ---
 
 # Re-checking proofs, live

@@ -1,6 +1,6 @@
 ---
 name: ghl-payments-stores
-description: "Is a GoHighLevel invoice, payment link or checkout in test or live mode? Payment links, invoice links and layouts, gift cards, store shipping profiles, pickup locations."
+description: "Is a GoHighLevel invoice, payment link or checkout in test or live mode? Invoice links and layouts, gift cards, store shipping profiles, pickup locations."
 ---
 
 # Payments and stores

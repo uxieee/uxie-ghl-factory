@@ -11,7 +11,8 @@ The flow binds to its agent through a **condition row**, not a top-level key:
 "conditions": [{ "operator": "==", "field": "botId", "value": "<AGENT_ID>", "title": "", "type": "input" }]
 ```
 
-Author it as `convTriggerBotId` on the trigger; the compiler emits the condition row.
+Author it as `convTriggerBotId` on the trigger, with the id of the bot or its name; the compiler emits the condition row.
+A name that no chat bot has, or that two have, is refused before any write.
 
 🔴 **`convTriggerBotId` is NOT a stored field.** It is only the builder URL's query parameter. The
 engine emitted it on the document from 2026-07-15 to 2026-08-26 and **GHL discarded it**: every

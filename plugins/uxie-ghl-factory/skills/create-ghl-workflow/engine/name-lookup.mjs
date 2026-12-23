@@ -17,12 +17,14 @@ const CONTACT_ID = { id: 'id', label: 'id', names: ['Contact ID'], keys: ['id', 
 /** One row: `id` is what a step stores, `label` what a person writes to mean exactly this one. */
 const plain = (list, { names = (x) => [x.name], keys = () => [], id = (x) => x.id } = {}) => (lists) => (lists[list] ?? []).map((x) => ({ id: id(x), label: id(x), names: names(x), keys: [id(x), ...keys(x)], row: x }));
 const inner = (key) => text(key).replace(/^\{\{\s*|\s*\}\}$/g, '');
+/** The agents of one list, of the products that `has` lets in. A list that does not say the product (account-lists.mjs) keeps them all. */
+const agents = (has) => (lists) => plain('agents', { names: (x) => [x.name, x.agentName, x.title] })({ agents: (lists.agents ?? []).filter((x) => has(x.about?.product)) });
 const ROWS = {
   pipeline: plain('pipelines'),
   stage: (lists) => (lists.pipelines ?? []).flatMap((p) => (p.stages ?? []).map((s) => ({ id: s.id, label: s.id, names: [s.name], keys: [s.id], row: s, of: p }))),
   calendar: plain('calendars'), form: plain('forms'), survey: plain('surveys'), workflow: plain('workflows'), triggerLink: plain('triggerLinks'), funnel: plain('funnels'), product: plain('products'),
   smsTemplate: plain('smsTemplates'), emailTemplate: plain('emailTemplates'), documentTemplate: plain('documentTemplates'), fbPage: plain('fbPages'),
-  offer: plain('offers', { names: (x) => [x.name, x.title] }), membershipProduct: plain('membershipProducts', { names: (x) => [x.name, x.title] }), agent: plain('agents', { names: (x) => [x.name, x.agentName, x.title] }),
+  offer: plain('offers', { names: (x) => [x.name, x.title] }), membershipProduct: plain('membershipProducts', { names: (x) => [x.name, x.title] }), agent: agents(() => true), bot: agents((product) => product !== 'voice'), voiceAgent: agents((product) => product !== 'chat'),
   coupon: plain('coupons', { names: (x) => [x.name], keys: (x) => [x.code] }), customValue: plain('customValues', { keys: (x) => [x.fieldKey, inner(x.fieldKey), inner(x.fieldKey).replace(/^custom_values\./, '')] }),
   phoneNumber: plain('phoneNumbers', { names: (x) => [x.title], id: (x) => x.number }), object: plain('objects', { names: (x) => [x.singular, x.plural], keys: (x) => [text(x.key).replace(/^custom_objects\./, '')], id: (x) => x.key }),
   user: (lists) => (lists.users ?? []).map((u) => ({ id: u.id, label: u.email ?? u.id, names: [u.name, `${u.firstName ?? ''} ${u.lastName ?? ''}`], keys: [u.id, u.email] })),
@@ -56,7 +58,7 @@ const MOST = 20;
 /**
  * What does `query` mean on this account?
  *
- * kind:   a key of ROWS (pipeline, stage, calendar, workflow, user, agent, form, …), or the name of a resolver in entities.mjs (lostReasonId, …).
+ * kind:   a key of ROWS (pipeline, stage, calendar, workflow, user, bot, voiceAgent, form, …), or the name of a resolver in entities.mjs (lostReasonId, …).
  * query:  a name, or a key or an id of the thing. Exact letters go first.
  * lists:  the lists of the account, as `rows()` of account-lists.mjs gives them. Only the lists of this kind are looked at; the folders of the
  *         workflows only when two of them have the name.
@@ -90,5 +92,17 @@ export function unresolvedEntry(where, name, { among, ...rest } = {}) {
   for (const key of ['known', 'what', 'isPublishedFirst']) if (rest[key] !== undefined) Object.defineProperty(entry, key, { value: rest[key], enumerable: false });
   return entry;
 }
-/** The same for a refusal of more than one name: "<where> '<name>' (what to write instead)". */
-export const saysUnresolved = (u) => `${u.where} '${u.name}'${choicesOf(u)}`;
+/** The entries of one answer. The same name in the same field of more steps is one entry with `times`: twelve steps gave twelve times the same sentence. */
+export function onceEach(entries) {
+  const seen = new Map();
+  for (const u of entries) { const key = JSON.stringify([u.where, u.name, choicesOf(u)]), first = seen.get(key); if (first) first.times = (first.times ?? 1) + (u.times ?? 1); else seen.set(key, u); }
+  return [...seen.values()];
+}
+/** The texts of a refusal, "<where> '<name>' (what to write instead)", one for each entry. A list of choices is printed at the first name that needs it, and the others point there. */
+export function sayEach(entries, say = (u, choices) => `${u.where} '${u.name}'${choices}`) {
+  const printed = new Map();
+  return onceEach(entries).map((u) => {
+    const choices = choicesOf(u), at = printed.get(choices); if (choices && at === undefined) printed.set(choices, u.name);
+    return say(u, `${u.times > 1 ? ` (${u.times} times)` : ''}${choices && at !== undefined ? ` (the same list as at '${at}')` : choices}`);
+  });
+}

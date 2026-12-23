@@ -5,9 +5,10 @@
 //   - resolveIR(ir, r)     — pure: walks the IR, rewrites known name fields to IDs
 // The live fetch (which endpoints, which token) lives in the caller; these stay pure
 // so they're unit-testable offline.
-import { isOppStageCondition } from './ir.mjs';
+import { isOppStageCondition, walkNodes } from './ir.mjs';
 import { ENTITY_REGISTRY } from './entities.mjs';
 import { lookUp, unresolvedEntry } from './name-lookup.mjs';
+import { STORED, namesInNode, pipelineOf } from './names-to-ids.mjs';
 
 // Standard contact fields — their `field` key is a literal name, never a custom-field id,
 // so the resolver leaves them alone.
@@ -52,7 +53,7 @@ const looksLikeId = (v) => typeof v === 'string' && /^[A-Za-z0-9_-]{16,}$/.test(
 // "id", so a shape test alone missed them: the build path never reported one that failed to
 // resolve, and the edit path never even ran the resolver for them (2026-09-23).
 const NAMED_ID_FILTER_FIELDS = new Set(['payment.global_product_ids', 'twoStepOrderForm.funnelId', 'video.funnelId',
-  'facebook.pageId', 'documentCreatedByTemplateId']);
+  'facebook.pageId', 'documentCreatedByTemplateId', 'botId']);
 /** A value shaped like a real GHL id: 20-24 letters/digits (location-scoped ids, Mongo ObjectIds) or a UUID. */
 export const plausibleGhlId = (v) => typeof v === 'string' && (/^[A-Za-z0-9]{20,24}$/.test(v) || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v));
 /** True for a trigger-filter field whose value is an entity id the resolver can fill from a name. */
@@ -62,7 +63,10 @@ export const isIdBearingFilter = (field) => /\.(id|pipelineId|pipelineStageId|as
  *  /proposals/templates ids: proven by differential on the sandbox 2026-09-23. */
 const FILTER_KIND = { 'opportunity.pipelineId': 'pipeline', 'opportunity.pipelineStageId': 'stage', 'calendar.id': 'calendar', 'form.id': 'form', 'survey.id': 'survey', 'opportunity.assignedTo': 'user', 'task.assignedTo': 'user',
   'link.id': 'triggerLink', 'membership.product.id': 'membershipProduct', 'offer.id': 'offer', 'workflow.id': 'workflow', 'payment.global_product_ids': 'product', 'twoStepOrderForm.funnelId': 'funnel', 'video.funnelId': 'funnel',
-  'facebook.pageId': 'fbPage', documentCreatedByTemplateId: 'documentTemplate' };
+  'facebook.pageId': 'fbPage', botId: 'bot', documentCreatedByTemplateId: 'documentTemplate' };
+
+/** Does this trigger name its bot by its name? */
+export const namesBot = (t) => typeof t?.convTriggerBotId === 'string' && t.convTriggerBotId.trim() !== '' && !t.convTriggerBotId.includes('{{') && !plausibleGhlId(t.convTriggerBotId);
 
 // Walk every node scope (mirrors ir.mjs SCOPE_KEYS) applying `visit`.
 const SCOPE_KEYS = ['onEvent', 'onTimeout', 'onFound', 'onNotFound', 'default'];
@@ -111,6 +115,8 @@ export function resolveIR(ir, r) {
   // The NAME is looked up FIRST, and a value in the form of an id that matches no name passes through (an id never matches a name). looksLikeId used to
   // short-circuit this, and it accepts any run of 16 letters, digits, '-' and '_': 'TEST-CONF-doc-template' was stored as the word (live 2026-09-23).
   for (const t of ir.triggers ?? []) {
+    // The bot of an entry trigger. A name went out as it stood, and the answer then said that the account has no such bot, so make one.
+    if (namesBot(t)) t.convTriggerBotId = need('bot', t.convTriggerBotId, `trigger ${t.type} convTriggerBotId`) ?? t.convTriggerBotId;
     const fieldOf = (f) => f.field ?? f.on ?? ''; const beside = (t.filters ?? []).find((f) => fieldOf(f) === 'opportunity.pipelineId')?.value;
     const pipelines = (Array.isArray(beside) ? beside : [beside]).filter((v) => typeof v === 'string' && v && !v.includes('{{'));
     for (const f of t.filters ?? []) {
@@ -134,7 +140,7 @@ export function resolveIR(ir, r) {
     // pipeline NAME on a strict step never resolved and never even reported as unresolved.
     if (type === 'create_opportunity' || type === 'create_opportunity_strict' || type === 'update_opportunity' || type === 'find_opportunity') {
       if (a.pipeline && !a.pipelineId) a.pipelineId = need('pipeline', a.pipeline, `${type}.pipeline`);
-      if (a.stage && !a.stageId) a.stageId = need('stage', a.stage, `${type}.stage`, { pipeline: a.pipeline ?? a.pipelineId });
+      if (a.stage && !a.stageId) a.stageId = need('stage', a.stage, `${type}.stage`, { pipeline: a.pipeline ?? a.pipelineId ?? pipelineOf(n[STORED]) });      // a changed step: the pipeline that it has
       // A lost reason is a nameable account object (entities.mjs). Without this the author had to
       // find the id by hand, and an update_opportunity with status 'lost' and no lostReasonId
       // records no reason at all.
@@ -144,12 +150,10 @@ export function resolveIR(ir, r) {
     // assign_user: user name/email → user_list
     if (type === 'assign_user' && a.user && !a.user_list) {
       const id = need('user', a.user, 'assign_user.user');
-      if (id) a.user_list = [id];
+      if (id) { a.user_list = [id]; delete a.user; }
     }
-    // task-notification / opportunity owner: assignedTo/owner name → id (skip literals like contact_owner)
-    if (type === 'task-notification' && a.assignedTo && !looksLikeId(a.assignedTo) && !/_/.test(a.assignedTo)) {
-      a.assignedTo = need('user', a.assignedTo, 'task.assignedTo') ?? a.assignedTo;
-    }
+    // The user of a task stands in assignedTo. `user` was saved beside it, and the task went to nobody. The name in it becomes the id below (names-to-ids.mjs).
+    if (type === 'task-notification' && a.user && a.assignedTo === undefined) { a.assignedTo = a.user; delete a.user; }
     // link_clicked wait: link NAMES → ids, and linksLabel = the links' names — the builder stores both (Wait.ts:66,789).
     // Without linksLabel the drawer rewrites the step on open and asks to discard changes on close (live 2026-09-29).
     const waitType = n.waitType ?? (type === 'wait' ? a.type : undefined);
@@ -163,6 +167,7 @@ export function resolveIR(ir, r) {
     // appointment_booking: calendar name → calendarId
     if (type === 'appointment_booking' && a.calendar && !a.calendarId) {
       a.calendarId = need('calendar', a.calendar, 'appointment_booking.calendar');
+      if (a.calendarId) delete a.calendar;
     }
     // add_to_workflow / remove_from_workflow: workflow NAME → workflow_id (G1)
     if ((type === 'add_to_workflow' || type === 'remove_from_workflow') && a.workflow && !a.workflow_id) {
@@ -202,10 +207,12 @@ export function resolveIR(ir, r) {
     // AI agents by name: voice_ai_outbound_call.agent → agentId;
     // conversationai_* / update_conversation_ai_status .employee → assignedEmployeeId
     if (type === 'voice_ai_outbound_call' && a.agent && !a.agentId) {
-      a.agentId = need('agent', a.agent, 'voice_ai_outbound_call.agent');
+      a.agentId = need('voiceAgent', a.agent, 'voice_ai_outbound_call.agent');
+      if (a.agentId) delete a.agent;
     }
     if (a.employee && !a.assignedEmployeeId && /^(conversationai_|update_conversation_ai_status)/.test(type ?? '')) {
-      a.assignedEmployeeId = need('agent', a.employee, `${type}.employee`);
+      a.assignedEmployeeId = need('bot', a.employee, `${type}.employee`);
+      if (a.assignedEmployeeId) delete a.employee;
     }
     n.attributes = a;
 
@@ -227,5 +234,7 @@ export function resolveIR(ir, r) {
     }
   });
 
+  // A name that stands in the id field itself, in every step and scope.
+  walkNodes(ir.graph, (n) => namesInNode(n, ask, unresolved));
   return { ir, unresolved };
 }

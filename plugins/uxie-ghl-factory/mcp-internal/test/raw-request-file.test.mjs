@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { TOOLS } from '../core/tools.mjs';
+import { guardCall } from '../core/foreign-accounts.mjs';
 import { tempDir } from './_tmp.mjs';
 
 const rows = (n) => Array.from({ length: n }, (_, i) => ({ id: `r${i}`, name: `Row ${i}` }));
@@ -51,4 +52,21 @@ test('a POST that searches can use it too; when the file fails after the request
   const path = fileIn(); const r = await account({ json: { contacts: rows(200) } }).run({ writeTo: path, method: 'POST', body: { q: 1 }, confirm: true }); assert.equal(r.ok, true); assert.deepEqual(r.data.outline, { contacts: 'list of 200' }); assert.equal(r.data.json, undefined); assert.equal(r.data.partialProgress.write.acknowledged, true);
   const late = fileIn(); const lost = await account({ json: { made: 'x1' }, during: () => writeFileSync(late, 'somebody') }).run({ writeTo: late, method: 'POST', body: { q: 1 }, confirm: true }); assert.equal(lost.ok, true); assert.deepEqual(lost.data.json, { made: 'x1' }); assert.match(lost.data.fileNote, /not written/); assert.equal(readFileSync(late, 'utf8'), 'somebody');
   const blocked = join(tempDir('raw-file-'), 'folder', 'a.json'); const noFolder = await account({ json: { made: 'x2' }, during: () => { writeFileSync(dirname(blocked), 'a file, not a folder'); } }).run({ writeTo: blocked, method: 'POST', body: { q: 1 }, confirm: true }); assert.equal(noFolder.ok, true); assert.deepEqual(noFolder.data.json, { made: 'x2' }); assert.match(noFolder.data.fileNote, /not written/);
+});
+
+test('the notes of a write stand beside the outline of the file: the note of a save, and what nobody could look at', async () => {
+  const LOC = 'LocPermitted00000001', ID = 'Row00000000000000001', deps = (get) => ({ state: {}, makeGw: () => ({ loc: LOC, call: async (method, path) => (method === 'GET' ? get(path) : { ok: true, status: 200, json: { rows: rows(50) } }) }) }), raw = (args, get) => TOOLS.find((t) => t.name === 'raw_request').handler({ locationId: LOC, host: 'ai', confirm: true, ...args }, deps(get));
+  const boxes = { id: ID, name: 'Size', dataType: 'TEXTBOX_LIST', picklistOptions: [{ id: 'a', label: 'First' }], placeholder: '' }, one = fileIn(), saved = await raw({ method: 'PUT', path: `/locations/${LOC}/customFields/${ID}`, body: { name: 'x', placeholder: '', textBoxListOptions: [{ label: 'First' }] }, writeTo: one }, () => ({ ok: true, status: 200, json: { customField: boxes } }));
+  assert.equal(saved.ok, true, JSON.stringify(saved)); assert.match(saved.data.note, /gives each text box a new id/); assert.deepEqual([saved.data.writtenTo, saved.data.outline, saved.data.json], [one, { rows: 'list of 50' }, undefined]); assert.equal(read(one).json.rows.length, 50);
+  const lost = fileIn(), refused = await raw({ method: 'PUT', path: `/locations/${LOC}/customFields/${ID}`, body: { name: 'x' }, writeTo: lost }, () => ({ ok: true, status: 200, json: { customField: { ...boxes, dataType: 'TEXT', placeholder: 'For example M' } } })); assert.equal(refused.ok, false); assert.equal(existsSync(lost), false, 'a refused save writes no file');
+  const two = fileIn(), blind = await raw({ method: 'POST', path: '/ai-employees/actions', body: { employeeId: 'b', type: 'appointmentBooking', name: 'Book', details: { calendarId: 'Calendar000000000002', calendarActionType: 'single' } }, writeTo: two }, () => ({ ok: false, status: 403, json: {} })); assert.equal(blind.ok, true, JSON.stringify(blind)); assert.match(blind.data.notChecked[0], /Nobody could read if the calendar/); assert.equal(blind.data.writtenTo, two);
+});
+
+test('the limit of the account goes before the file: an answer of another account is in no file and in no reply', async () => {
+  const MINE = 'LocMine0000000000001', OTHER = 'LocOther000000000003', tool = TOOLS.find((t) => t.name === 'raw_request');
+  for (const [json, isTheirs] of [[{ thing: { locationId: OTHER, note: 'their text' } }, true], [{ rows: [{ locationId: MINE, note: 'our text' }, { locationId: OTHER, note: 'their text' }] }, true], [{ thing: { locationId: MINE, note: 'our text' } }, false]]) for (const method of ['GET', 'POST']) {
+    const path = fileIn(), args = { locationId: MINE, method, path: '/things/search', writeTo: path, ...(method === 'POST' ? { body: { q: 'a' }, confirm: true } : {}) }, state = { allowedLocations: new Set([MINE]) };
+    const deps = { state, makeGw: () => ({ loc: MINE, uid: 'U', companyId: 'C', call: async (_m, p) => (p.startsWith('/locations/search') ? { ok: true, status: 200, json: { hit: [{ count: 2 }], locations: [{ _id: MINE }, { _id: OTHER }] } } : { ok: true, status: 200, json: structuredClone(json) }) }) };
+    const guard = guardCall({ tool, args, deps, waits: { read: 60, write: 400, again: 60_000 } }), r = guard.before() ?? await guard.after(await tool.handler(args, guard.deps)); assert.equal(r.ok, !isTheirs, `${method} ${JSON.stringify(r).slice(0, 300)}`); assert.equal(existsSync(path), !isTheirs); assert.doesNotMatch(JSON.stringify(r), /their text/); if (isTheirs) assert.equal(r.code, 'LOCATION_FORBIDDEN');
+  }
 });

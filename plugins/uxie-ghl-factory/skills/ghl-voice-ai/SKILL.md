@@ -88,6 +88,10 @@ words, and GHL kept the value.
 `update_voiceai_agent` detects that (`PROVIDER_REFUSED_BUT_STORED`) and writes the previous values back. On a raw
 call, re-read after every 400.
 
+**1c. Rename with the official `voice-ai-v3__patch-agent` and the name only:** on a new agent nothing else changed, a copy got its
+voice provider back (copying had changed `RETELL` to `ELEVEN_LABS`; the voice id stayed the same all the time). Going back to an old version (`voice-ai-v3__make-agent-version-live`)
+brought back prompt, texts, speed and name, but not the working hours: read `agentWorkingHours` and set them again (both live 2026-12-23).
+
 **2. Empty strings are rejected, absent keys are fine.** `businessName`, `welcomeMessage` and
 `timezone` return **422** when sent as `''`. The compiler omits them instead — do not
 "helpfully" fill them with placeholder text.

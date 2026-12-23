@@ -32,7 +32,7 @@ import { lintOpportunityWrites } from './lints/opportunity.mjs';
 import { lintTriggerRows } from './lints/trigger-rows.mjs';
 import { lintTriggerEffects } from './lints/trigger-effects.mjs';
 import { buildResolvers, resolveIR } from './resolve.mjs';
-import { choicesOf } from './name-lookup.mjs';
+import { onceEach, sayEach } from './name-lookup.mjs';
 import { danglingParentKeys } from './edit.mjs';
 import { requiredKeysFor, isSupplied } from './required-fields.mjs';
 import { fires } from './enforce.mjs';
@@ -251,7 +251,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     ? buildMarketplaceIndex(await fetchMarketplace(call, loc, ir))
     : buildMarketplaceIndex({ assets: null, modules: { actions: [], triggers: [] } });
   report.marketplaceRead = usesMarketplace ? marketplace.readFailed : null;
-  const { unresolved } = resolveIR(ir, buildResolvers(lists.rows()));
+  const unresolved = onceEach(resolveIR(ir, buildResolvers(lists.rows())).unresolved), said = sayEach(unresolved, (u, choices) => `${u.name}${choices}`);
   report.unresolved = unresolved;
   const countLists = () => { report.resolvedFrom = Object.fromEntries([...lists.read].map(([name, rows]) => [name, rows.length])); };   // the lists that were read, no other
   countLists();
@@ -259,13 +259,13 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
   // 2. ABORT on missing account-level deps (don't build something broken)
   // a dry run collects these and carries on (the caller did not ask to ignore them — the report still says invalid)
   if (opts.__dryUnresolvedNotIgnored && unresolved.length) {
-    for (const u of unresolved) checkErrors.push({ code: 'DEPENDENCY_UNRESOLVED', path: u.where ?? null, stage: 'dependency_resolution', context: u.name });
+    for (const [i, u] of unresolved.entries()) checkErrors.push({ code: 'DEPENDENCY_UNRESOLVED', path: u.where ?? null, stage: 'dependency_resolution', context: said[i] });
   }
   if (unresolved.length && !opts.ignoreUnresolved) {
-    for (const u of unresolved) checkErrors.push({ code: 'DEPENDENCY_UNRESOLVED', path: u.where ?? null, stage: 'dependency_resolution', context: u.name });
+    for (const [i, u] of unresolved.entries()) checkErrors.push({ code: 'DEPENDENCY_UNRESOLVED', path: u.where ?? null, stage: 'dependency_resolution', context: said[i] });
     report.failurePhase = 'dependency_resolution';
     const blind = lists.unreadable;
-    report.aborted = `Missing account dependencies: ${unresolved.map((u) => `${u.name} (${u.where})${choicesOf(u)}`).join('; ')}. `
+    report.aborted = `Missing account dependencies: ${sayEach(unresolved, (u, choices) => `${u.name} (${u.where})${choices}`).join('; ')}. `
       + `${unresolved.some((u) => !u.among) ? 'Create/rename these in the sub-account first' : 'Write the id of the one that you mean'}, or pass ignoreUnresolved to build anyway.`
       + unreadNote(blind);
     if (blind.length) report.unreadableEntities = blind;

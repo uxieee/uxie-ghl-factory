@@ -1,6 +1,6 @@
 ---
 name: ghl-ai-studio
-description: "GoHighLevel AI Studio sites (the AI website builder, internally vibe): read, build, change or publish one. Also when a site is missing from funnels and websites."
+description: "GoHighLevel AI Studio sites (the AI website builder): read, build, change or publish one. Also when a site is missing from funnels and websites."
 ---
 
 # AI Studio (`vibe`)

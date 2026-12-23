@@ -37,7 +37,9 @@ export function lookOf(page, widths, browser) {
   const body = page.sections.map((s) => `<style>${s.general?.sectionStyles ?? ''}</style><div class="look-column">${s.elements.filter((n) => n.type === 'element').map(markup).join('')}</div>`).join('');
   writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${BASE}</style></head><body class="hl_page-preview--content">${body}<script type="application/json" id="out"></script><script>addEventListener('load',()=>{${MEASURE}document.getElementById('out').textContent=JSON.stringify(out);})</script></body></html>`);
   return Object.fromEntries(widths.map((width) => {
-    const dom = execFileSync(browser, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--force-device-scale-factor=1', '--host-resolver-rules=MAP * 127.0.0.1:9', `--user-data-dir=${join(dir, `profile-${width}`)}`, `--window-size=${width},900`, '--dump-dom', `file://${file}`], { encoding: 'utf8', timeout: 60_000, maxBuffer: 5e7, stdio: ['ignore', 'pipe', 'ignore'] });
+    let dom; try { dom = execFileSync(browser, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--force-device-scale-factor=1', '--host-resolver-rules=MAP * 127.0.0.1:9', `--user-data-dir=${join(dir, `profile-${width}`)}`, `--window-size=${width},900`, '--dump-dom', `file://${file}`], { encoding: 'utf8', timeout: 60_000, maxBuffer: 5e7, stdio: ['ignore', 'pipe', 'ignore'] }); }
+    // On a busy machine Chrome prints the whole page and then ends with an error, because closing took too long. The measure is there then.
+    catch (e) { dom = String(e.stdout ?? ''); if (!/id="out">[^<]+<\/script>[\s\S]*<\/html>/.test(dom)) throw e; }
     return [width, JSON.parse(/id="out">([\s\S]*?)<\/script>/.exec(dom)[1])];
   }));
 }

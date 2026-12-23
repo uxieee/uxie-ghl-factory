@@ -1,7 +1,7 @@
 // One place turns a name into an id, and it never chooses between two things with one name (bl-1511, bl-1590).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { choicesOf, lookUp, saysUnresolved, unresolvedEntry } from './name-lookup.mjs';
+import { choicesOf, lookUp, sayEach, unresolvedEntry } from './name-lookup.mjs';
 import { buildResolvers, resolveIR } from './resolve.mjs';
 import { accountLists } from './account-lists.mjs';
 
@@ -39,7 +39,7 @@ test('a stage: only in the named pipeline; without one it is refused when two pi
 test('nothing with the name: what there is, when the list is short', () => {
   assert.deepEqual(lookUp('pipeline', 'Sale', LISTS), { known: [`"Sales" = ${id(1, 'p')}`, `"Service" = ${id(2, 'p')}`] }); assert.deepEqual(lookUp('user', 'Ada', LISTS), {}); assert.deepEqual(lookUp('contactField', 'Cityy', LISTS), {});
   assert.deepEqual(lookUp('form', 'x', { forms: Array.from({ length: 21 }, (_, i) => ({ id: `f${i}`, name: `F${i}` })) }), {}); assert.equal(choicesOf({}), ''); assert.deepEqual(lookUp('workflow', '', LISTS).id, undefined); assert.deepEqual(lookUp('workflow', 'x', undefined), {});
-  const entry = unresolvedEntry('a.b', 'Sale', lookUp('pipeline', 'Sale', LISTS)); assert.deepEqual({ ...entry }, { where: 'a.b', name: 'Sale' }); assert.equal(saysUnresolved(entry), `a.b 'Sale' (the account has: "Sales" = ${id(1, 'p')}; "Service" = ${id(2, 'p')})`);
+  const entry = unresolvedEntry('a.b', 'Sale', lookUp('pipeline', 'Sale', LISTS)); assert.deepEqual({ ...entry }, { where: 'a.b', name: 'Sale' }); assert.equal(sayEach([entry])[0], `a.b 'Sale' (the account has: "Sales" = ${id(1, 'p')}; "Service" = ${id(2, 'p')})`);
 });
 
 const step = (type, attributes, more = {}) => ({ ref: 'x', kind: 'action', type, attributes, ...more });

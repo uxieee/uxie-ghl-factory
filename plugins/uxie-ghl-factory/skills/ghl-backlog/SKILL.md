@@ -1,6 +1,6 @@
 ---
 name: ghl-backlog
-description: "Save a finding about GoHighLevel's internal API to the backlog: when you notice a gap or a wrong claim, or hear 'note that' or 'don't lose that'. Propose it first and wait for a yes."
+description: "Save a finding about GoHighLevel's internal API to the backlog: when you notice a gap or a wrong claim, or hear 'note that'. Propose it first and wait for a yes."
 ---
 
 # Recording a finding

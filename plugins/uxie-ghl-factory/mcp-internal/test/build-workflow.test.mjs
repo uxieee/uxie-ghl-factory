@@ -481,7 +481,7 @@ test('an unresolved-dependency abort names the account lists that could not be r
     name: 'Create opportunity', attributes: { name: 'Deal', pipeline: 'Real pipeline', status: 'open' } }] };
   const result = await buildTool().handler({ locationId: 'LOC', spec, ignoreUnresolved: false }, deps(gw));
   assert.equal(result.ok, false);
-  assert.match(result.data.aborted, /could not be READ.*pipelines \(HTTP 503\)/);
+  assert.match(result.detail, /could not be READ.*pipelines \(HTTP 503\)/); assert.equal(result.data.aborted, 'Missing account dependencies: see detail.', 'said once');
   assert.ok(result.data.unreadableEntities.some((u) => u.key === 'pipelines' && u.status === 503));
 });
 

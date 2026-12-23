@@ -95,7 +95,7 @@ test('ids, standard fields and texts need nothing, so such an edit reads no list
     [{ op: 'modifyStep', stepId: 's1', attrPatch: { fields: [row('fieldBudget000000001')] } }],
     [{ op: 'appendStep', step: { type: 'task-notification', attributes: { assignedTo: 'contact.assigned_user' } } }],
     [{ op: 'appendStep', step: { type: 'sms', attributes: { body: 'Budget' } } }],
-    [{ op: 'addBranch', containerId: 's9', name: 'Won', conditions: [{ conditionType: 'opportunities', stage: 'stageWon00000000001' }, { conditionType: 'contact_detail', conditionSubType: 'tags', conditionValue: ['a'] }] }],
+    [{ op: 'addBranch', containerId: 's9', name: 'Won', conditions: [{ conditionType: 'opportunities', stage: 'stageWon000000000001' }, { conditionType: 'contact_detail', conditionSubType: 'tags', conditionValue: ['a'] }] }],
     [{ op: 'deleteStep', stepId: 's1' }], [null], [], undefined,
   ]) assert.equal(opsNeedResolution(ops, stored), false, JSON.stringify(ops));
 });

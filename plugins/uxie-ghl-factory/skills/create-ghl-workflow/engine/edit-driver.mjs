@@ -22,7 +22,8 @@ import { enforceDueDates } from './due-date.mjs';
 import { followStepNumbers, readersThatLost, settleNewReferences } from './step-numbers.mjs';
 import { withLoopEnds, stillInTheBody, settleLoops } from './graph-scope.mjs';
 import { keepsTheRest, removedSteps } from './edit-net.mjs';
-import { resolveIR, isIdBearingFilter, plausibleGhlId } from './resolve.mjs';
+import { resolveIR, isIdBearingFilter, namesBot, plausibleGhlId } from './resolve.mjs';
+import { STORED } from './names-to-ids.mjs';
 import { mapNodes, walkNodes, IRError } from './ir.mjs';
 import { makeUuidV4 } from './idgen.mjs';
 import { readContainerForms, readStepForm } from './container-forms.mjs';
@@ -79,6 +80,7 @@ const refMapFrom = (externalRefs) => {
 export function opsNeedResolution(ops, storedTemplates = []) {
   let needs = false;
   for (const op of ops ?? []) {
+    if (namesBot(op?.trigger)) needs = true;
     for (const f of op?.trigger?.filters ?? []) {
       // plausibleGhlId, not looksLikeId: a hyphenated NAME passes looksLikeId and was never resolved.
       if (f?.value !== undefined && isIdBearingFilter(f.field ?? f.on ?? '') && [].concat(f.value).some((v) => !plausibleGhlId(v))) needs = true;
@@ -86,8 +88,10 @@ export function opsNeedResolution(ops, storedTemplates = []) {
   }
   if (needs) return true;
   const asked = new Proxy({}, { get: () => () => { needs = true; } });
-  resolveOps((ops ?? []).filter((op) => op?.step || op?.attrPatch || op?.conditions).map(({ trigger, ...op }) => op), asked, storedTemplates);
-  return needs;
+  const steps = (ops ?? []).filter((op) => op?.step || op?.attrPatch || op?.conditions).map(({ trigger, ...op }) => op), after = resolveOps(steps, asked, storedTemplates).ops;
+  // A key that a person writes (`user` of a task) moves to the key of the builder also when an id stands in it. No list is read for that.
+  const written = (op) => JSON.stringify(op.step?.attributes ?? op.attrPatch ?? {});
+  return needs || steps.some((op, i) => written(op) !== written(after[i]));
 }
 
 // Run the build path's resolver over the ops. A modifyStep patch is wrapped as a node of the
@@ -109,7 +113,7 @@ export function resolveOps(ops, resolvers, storedTemplates = []) {
     if (op.trigger) { trigAt.set(i, triggers.length); triggers.push({ ...op.trigger, ref: op.trigger.ref ?? `__trg${i}` }); }
     if (op.op === 'modifyStep' && op.attrPatch) {
       patchAt.set(i, graph.length);
-      graph.push({ ref: `__patch${i}`, kind: 'action', type: typeOf(op.stepId), attributes: op.attrPatch });
+      graph.push({ ref: `__patch${i}`, kind: 'action', type: typeOf(op.stepId), attributes: op.attrPatch, [STORED]: (storedTemplates ?? []).find((x) => x.id === op.stepId) });
     }
     // the conditions of a new branch, changed where they stand
     if (Array.isArray(op.conditions)) graph.push({ ref: `__branch${i}`, kind: 'if_else', branches: [{ conditions: op.conditions }] });

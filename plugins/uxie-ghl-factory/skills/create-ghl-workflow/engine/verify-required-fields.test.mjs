@@ -69,7 +69,7 @@ function mockGateway(persistedTemplates) {
 
 const splitterIR = () => ({
   name: 'Flow', workflowType: 'agent',
-  triggers: [{ ref: 't', type: 'conv_ai_trigger', name: 'Chat Initiated', filters: [], convTriggerBotId: 'AGENT1' }],
+  triggers: [{ ref: 't', type: 'conv_ai_trigger', name: 'Chat Initiated', filters: [], convTriggerBotId: 'Agent000000000000001' }],
   graph: [{ ref: 'n', kind: 'action', type: 'conversationai_ai_splitter', name: 'Route by intent',
     branches: [{ name: 'Booking', then: [] }] }],
 });

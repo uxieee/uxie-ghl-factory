@@ -181,22 +181,26 @@ trigger, or find the card, before an opp-stage branch.
   the `ghl-conversation-ai` / `ghl-voice-ai` skill): `conversationai_book_appointment` uses scope
   keys `onBooked`/`onNotBooked`; `conversationai_ai_splitter` uses `branches: [{name, then}]`
   + an optional `default: [...]` "No condition met" tail. The other 7 `conversationai_*`
-  nodes are linear `action`s. Bind the flow to its agent by putting `convTriggerBotId: <agentId>`
+  nodes are linear `action`s. Bind the flow to its agent by putting `convTriggerBotId: <its id or its name>`
   on the `conv_ai_trigger`, and set top-level `workflowType: "agent"` on the IR.
-- **Names the resolver understands** (CLOSED list, `engine/resolve.mjs` — everything else must already
+- **A name in an id field becomes the id** (`pipelineId: "Sales"`; the table is NAMED_FIELDS in `engine/names-to-ids.mjs`), in a build,
+  an added step and a `modifyStep`: pipeline, stage, calendar, user, workflow and agent. An id is never looked up. A name that nobody has,
+  or that two objects have, is refused before any write, with names and ids. **A stage is looked up inside its pipeline only**: name both.
+  In an If/Else condition write `conditionValue: "New", pipeline: "Sales"`.
+- **Keys for a name** (CLOSED list, `engine/resolve.mjs` — everything else must already
   be a real ID), in a build and in the ops of an edit alike. Step intent keys: `pipeline`/`stage` (opportunity steps, and `stage` on an If/Else
-  opportunities condition), `user` (assign_user), `assignedTo` (task-notification), `calendar`
+  opportunities condition), `user` (assign_user, task-notification), `assignedTo` (task-notification), `calendar`
   (appointment_booking ONLY), `workflow` (add_to_workflow / remove_from_workflow → `workflow_id`),
   `customValue` (update_custom_value → `custom_value_id`), `offer` (membership grant/revoke), `template`
   (email, the sms family, proposals_estimates_send_document), a human custom-field NAME in
   update_contact_field / create_update_contact / find_contact `fields` (the row's `title` and `type` are filled in), or the label of
   a standard field (`First Name`) — contact fields only, and a name that two fields or two users have is refused with
-  both keys (`contact.x`) or e-mails: write one of these, `agent` (voice_ai_outbound_call), `employee`
-  (conversationai_* / update_conversation_ai_status), and `object` on a custom-object workflow. Trigger
+  both keys (`contact.x`) or e-mails: write one of these, `agent` (voice_ai_outbound_call: a phone agent), `employee`
+  (conversationai_* / update_conversation_ai_status: a chat bot), and `object` on a custom-object workflow. Trigger
   filter values naming a pipeline, stage, calendar, form, survey, user, trigger link, membership product,
   offer, workflow, product, funnel, Facebook page or document template are resolved too.
-- **⚠️ NOT resolved and NOT checked — pass real IDs:** `conversationai_book_appointment.calendarId`,
-  `conversationai_objective.contactField`, and custom-field ids inside trigger filter conditions. A
+- **⚠️ NOT resolved and NOT checked — pass real IDs:** `conversationai_objective.contactField`, the ids in a goal
+  or an A/B test, and custom-field ids inside trigger filter conditions. A
   `workflow_id` given as an id IS checked by the asset pre-flight: an id that does not exist on the location is refused
   (`ASSET_WORKFLOW_NOT_FOUND`, engine/asset-preflight.mjs), unless the pre-flight is skipped (`assetPreflight.skipped`) or `ignoreAssetErrors` is set.
   `{{custom_values.x}}` in text is not resolved but IS checked: the merge-tag lint refuses a key that is

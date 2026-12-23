@@ -1,6 +1,6 @@
 ---
 name: get-ghl-workflow-json
-description: "Export, download or inspect a GoHighLevel workflow's raw JSON: triggers, steps, settings, sticky notes. Read only. For what happened to contacts use get-ghl-workflow-logs."
+description: "Export or inspect a GoHighLevel workflow's raw JSON: triggers, steps, settings, sticky notes. Read only. For what happened to contacts use get-ghl-workflow-logs."
 ---
 
 # Get GHL Workflow JSON

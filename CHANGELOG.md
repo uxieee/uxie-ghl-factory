@@ -15,7 +15,21 @@ commit bodies carry the detail.
 
 ## [1.52.0] - Unreleased
 
+### Added
+- **A skill for social posts and email campaigns** (`ghl-social-email`, bl-615). It starts from the problem (no posts for weeks, few repeat buyers, a launch), leads the
+  assistant through HighLevel's official commands, counts the people first, and asks before anything goes out. It is written from HighLevel's own pages: we have not
+  run a post or a campaign, and it says so. Ten older descriptions are shorter to make room.
+
 ### Changed
+- **A name in a workflow step becomes the id, and a name that two things have is never guessed** (bl-1511, bl-1590, bl-1595). This is the same in a build,
+  an added step, a changed step and a trigger, for every kind: pipeline, stage, calendar, user, workflow, form, template, agent, custom field and the rest.
+  Before, HighLevel stored the name itself and the step did nothing, or a build took the first one in the list: in recorded accounts 46 of 1,855 workflows
+  shared a name with another one, 29 of them a published one with a draft. Now a name that nobody has, or that two things have, stops the call before any
+  write, and the answer lists what to write instead, each with its id, and a workflow with its status, folder and last change. A list stands there once, also when many steps need it.
+  A stage is looked up only in its pipeline; in a changed step that is the pipeline of the step. The label of a standard field, such as `First Name`, is read.
+  An id is accepted wherever a name is. An unknown word in a list of ids of a trigger filter is refused too; it was stored.
+- **The bot of a chat flow can be given by its name** (`convTriggerBotId`). Before, the answer said that the account has no such bot. A chat bot and a phone
+  agent with the same name are told apart by the step that names them.
 - **A publish keeps the schema (JSON-LD) of the page** (bl-1107, bl-1525). `build_funnel_page` sends the schema of the page along with each save,
   as the page builder does. Without it, the AI of HighLevel wrote another one at each publish. When another schema is there after the
   publish, the answer starts with that.
@@ -53,15 +67,8 @@ commit bodies carry the detail.
 - A class given as a plain list or as a text shows on the page (bl-561); before, the answer was "ok" and the class was nowhere.
 - The hint `builderSaveWouldChange` names a picture only for a rule that reaches it (bl-1092). A redirect from `/` is refused without the advice
   to redirect the whole domain (bl-1081).
-- **An edit finds the ids of the same names as a build** (bl-1511): a custom field, the user of a task, the links of a wait, the stage in the
-  condition of a new branch. Before, the name itself was stored, and the step did nothing in the run. A name that the account does not
-  have stops the edit. A row of a contact step gets its title and type.
-- **A name that two fields or two users have is not guessed** (bl-1511). A build and an edit took the first one in the list, also an opportunity
-  field for a contact step. Now they stop and name both. The label of a standard field, such as `First Name`, is read.
-- **A name that two things have is never guessed** (bl-1590), for every kind: workflow, calendar, pipeline, stage, form, template, agent and the
-  rest. In one account 46 of 1,855 workflow names stood twice, 29 times a published one beside a draft, and a build took the first in the list. Now a build
-  and an edit stop and list each with its id, status, folder and last change; the published one stands first, and you choose. A stage is looked up only in its
-  pipeline. An id is accepted wherever a name is. An unknown word in a list of ids of a trigger filter is refused too; it was stored.
+- **The user of a task can be given as `user`**, by name, e-mail or id. A changed step kept `user` as a key of its own, and the task stayed with the old user.
+- A row of a contact step gets its title and type in an edit too (bl-1511).
 - **A task with a due date that HighLevel cannot read is refused** (bl-744), for example `{duration: 48, unit: "hours"}`: the form knows days,
   weeks, months and years. The step was saved, and the builder showed the field as empty.
 - **A condition on a DND channel or on the opportunity status holds the word that HighLevel stores** (bl-793). `email` never matched the channel

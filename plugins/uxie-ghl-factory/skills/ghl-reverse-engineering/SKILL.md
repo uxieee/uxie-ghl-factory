@@ -1,6 +1,6 @@
 ---
 name: ghl-reverse-engineering
-description: "Map how a GoHighLevel feature works inside: capture every screen, request and save path, prove each field, write it up. For 'sniff', 'reverse-engineer', 'what API call does it make'."
+description: "Map how a GoHighLevel feature works inside: every screen, request and save path, each field proven. For 'sniff', 'reverse-engineer', 'what API call does it make'."
 ---
 
 # GHL Reverse-Engineering
