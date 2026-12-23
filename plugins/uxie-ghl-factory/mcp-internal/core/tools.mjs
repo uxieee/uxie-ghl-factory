@@ -6,9 +6,10 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve, join, isAbsolute } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { ok, fail, fromHttp, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, REDACTED } from './errors.mjs';
+import { ok, fail, fromHttp, isValidationBody, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, REDACTED } from './errors.mjs';
 import { answerWithoutSent } from './sent-tokens.mjs';
 import { writeExportFile } from './export-file.mjs';
+import { adviceForRefusal } from './refused-fields.mjs';
 import { lenient, markReader, understoodOf } from './lenient-args.mjs';
 import { openNested, unknownKeys, unknownKeysText } from './strict-args.mjs';
 import { opArgsRefusal, editArgsRefusal } from './funnel-op-args.mjs';
@@ -1767,13 +1768,21 @@ function editWriteFailure(failure, data) {
   }, data);
 }
 
-function rawWriteFailure(failure, data, { ambiguous = false } = {}) {
+/** The failure of a raw request that HighLevel refused, with what to change when the answer names a field (refused-fields.mjs, bl-1584). */
+function rawRefusal(response, request) {
+  const failure = fromHttp(response.status, response.json);
+  const isAboutFields = response.status >= 400 && response.status < 500 && (response.status !== 401 || isValidationBody(response.json));
+  const advice = isAboutFields ? adviceForRefusal(response.json, { ...request, row: matchCatalogRow(endpoints(), request.method, request.path) }) : null;
+  return { failure: advice ? { ...failure, remediation: scrubSecrets(advice) } : failure, advice: advice && scrubSecrets(advice) };
+}
+
+function rawWriteFailure(failure, data, { ambiguous = false, advice = null } = {}) {
   const warning = ambiguous
     ? 'URGENT: the raw request outcome is ambiguous because transport failed after the write was attempted. Inspect the target resource before retrying.'
     : 'URGENT: the raw request reached upstream but was not accepted. Inspect the target resource and endpoint response before retrying.';
   return withFailureData({
     ...failure,
-    remediation: warning,
+    remediation: advice ?? warning,
   }, data);
 }
 
@@ -10766,11 +10775,12 @@ export const TOOLS = [
         ...(onAi ? { base: 'https://services.leadconnectorhq.com' } : {}),
         headers: { sourceid: args.locationId },
       };
+      const sent = { method, path: args.path, body, locationId: args.locationId };
       if (method === 'GET') {
         const response = await gw.call('GET', args.path, undefined, callOpts);
         return response.ok
           ? ok({ status: response.status, json: response.json })
-          : fromHttp(response.status, response.json);
+          : rawRefusal(response, sent).failure;
       }
 
       const partialProgress = {
@@ -10792,12 +10802,14 @@ export const TOOLS = [
         }, { ambiguous: true });
       }
       if (!writeCall.value.ok) {
+        const { failure, advice } = rawRefusal(writeCall.value, sent);
         return rawWriteFailure(
-          fromHttp(writeCall.value.status, writeCall.value.json),
+          failure,
           {
             partialProgress,
             note: 'The raw write reached the upstream service but was not accepted.',
           },
+          { advice },
         );
       }
       partialProgress.write.acknowledged = true;
