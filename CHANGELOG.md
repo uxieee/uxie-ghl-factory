@@ -50,6 +50,10 @@ separately (18 known faults closed with a live proof).
   and names the field; make that change in HighLevel. `repair_workflow` still puts a hidden value back, but only into the row that it came
   from: before, a header that was added in front moved the login of one header into the next. Earlier versions have these faults: do not
   edit a text that holds a key with them.
+- **A new name for a custom value keeps its text** (bl-1579). `manage_custom_value` sent only the new name. HighLevel replaces the whole
+  record, so the text was empty afterwards, and the tool said "ok" (found in a live test on 2026-12-23). An update now sends name and
+  value together. For custom values, custom fields and tags the tool also compares the whole row after the write and names everything
+  else that changed, with the old value. If you renamed a custom value with an earlier version, check its text.
 - **A registration that is bound to one sub-account reaches fewer others** (bl-1577). The limit looked at `locationId`,
   `location_id`, `locationIds` and `locations`, and not at other names. `raw_request` could name another sub-account through `altId`, another letter case, `/locations/{id}` in the path or a
   list such as `newLocations`, and `check_snapshot_conflicts` through its targets. All of these are refused now, also in files that

@@ -160,13 +160,13 @@ test('manage_custom_field delete reads back gone, one DELETE only', async () => 
   assert.equal(writes(f.calls).length, 1);
 });
 
-test('manage_custom_value create sends {name,value}; update sends only the given keys', async () => {
+test('manage_custom_value create sends {name,value}; update sends both too, because HighLevel replaces the record (live 2026-12-23)', async () => {
   const f = fake();
   const r = await tool('manage_custom_value').handler({ locationId: LOC, action: 'create', name: 'TEST-V', value: 'v', confirm: true }, f.h);
   assert.equal(r.ok, true);
   const u = await tool('manage_custom_value').handler({ locationId: LOC, action: 'update', id: r.data.id, expectedName: 'TEST-V', value: 'w', confirm: true }, f.h);
   assert.equal(u.ok, true, JSON.stringify(u));
-  assert.deepEqual(writes(f.calls)[1].body, { value: 'w' });
+  assert.deepEqual(writes(f.calls)[1].body, { name: 'TEST-V', value: 'w' });
 });
 
 test('manage_custom_value folder create/delete go to backend and read the folder search', async () => {
