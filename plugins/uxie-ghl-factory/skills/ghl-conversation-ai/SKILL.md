@@ -215,7 +215,8 @@ any action on the list below.
 **"What did the bot say to whom, and why did it hand over?"** Three reads, no more tools:
 1. **To whom:** `get_convai_conversation_logs` with the `agentId` and a period: contact, channel, last message, time. For handovers alone: the contacts with
    the tag that the handover action adds, or its tasks. How many: `raw_request` `POST /ai-employees/employees/{locationId}/fetch-dashboard-data` (host `ai`;
-   it only reads) with `metrics: ["totalHumanHandoverTriggeredActions"]`, `presetPeriod` and `employeeIds: [agentId]`.
+   it only reads) with `metrics: ["totalHumanHandoverTriggeredActions"]`, `presetPeriod` and `employeeIds: [agentId]`, after a list of the bots
+   (`get_ai_configuration_bundle`): the server refuses a bot that no list of this account has shown.
 2. **What:** the messages of that conversation in the inbox (`ghl-orientation`), or `get_agent_session` for the turns of the bot.
 3. **Why:** `get_ai_response_details` with the id of the bot's last message before it stopped. `actionLogs[].humanHandoverAction[].triggerCondition` is the
    condition that was met; `stopBotAction` and `workflowTriggerAction` stand there in the same way. The inbox of HighLevel reads it from there; we have no

@@ -20,15 +20,16 @@ commit bodies carry the detail.
   documentation; the ones that we ran are marked. The endpoint catalogue has the two reads behind the call report.
 
 ### Changed
-- **A new name or new hours of a phone agent leave the rest alone** (bl-468). `update_voiceai_agent` sends them by a request that carries nothing else. Before, each
-  change went by a save in which HighLevel brings an old agent up to date: another model, another voice provider. Every other change still does; the preview now
-  warns when an agent looks old or is a copy. The answer names where the old name still stands in the prompt and the greeting. A copy that gets its own voice
-  provider back at its first change (bl-1597) is no failure any more. This new way is tested with made-up answers only; the official command that it follows was
-  tried live.
-- **Two languages for a speech-to-speech agent** (bl-473): `update_voiceai_agent` names the call that works, as `create_voiceai_agent` has done since 1.51.0. HighLevel
-  refuses them where text agents keep theirs.
+- **A new name or new hours of a phone agent go by a request of their own** (bl-468). `update_voiceai_agent` sends them by a PATCH with no other key in it. Before,
+  each change went by a save in which HighLevel can bring an old agent up to date: another model, another voice provider. Every other change still does. What is shown: by
+  HighLevel's official command the name alone moved nothing else on a new agent, and on a copy it moved the voice provider. The hours alone were never run, and this way of our
+  tool has no live run yet. The preview warns for a copy, for an agent with the model gpt-4o, and for one whose voice provider is not its own. The answer names what else
+  changed, where the old name still stands in the prompt and the greeting, and what HighLevel did not save although it said yes, with the official command as the way out. A
+  copy that gets its own voice provider back at its first change (bl-1597) is no failure any more.
+- **Two languages for a speech-to-speech agent** (bl-473): `update_voiceai_agent` names the call that works, as `create_voiceai_agent` has done since 1.51.0: HighLevel
+  refuses them where text agents keep theirs. A save that has to send one language of such a list says so in the preview.
 - **A Managed Agent that may use every skill is not published in passing** (bl-713). HighLevel's own build gives an agent all of them, also when it was asked for reading
-  only. The check names the save that repairs it, and a publish through `raw_request` needs a yes that knows it.
+  only. The check names the save that repairs it, and a publish through `raw_request` needs a yes that knows it, also when nobody could read the skills.
 - The chat agent skill says how to find what a bot told whom, and why it handed over: three reads that exist.
 
 ### Fixed
@@ -36,6 +37,9 @@ commit bodies carry the detail.
   `get_funnel` (security, events, cookie-consent, share, step-products) name no account in their answer. So such a funnel was shown until an earlier answer had said whose it is.
   Now its record is read first, once for each funnel, also when `raw_request` asks for these answers, for the numbers or for the orders of a funnel. When the record names no
   account, or cannot be read, nothing is shown. An own funnel that was copied from another account still opens in these views.
+  The id counts wherever the route holds it, in the path or in the query, and a page the same.
+- **A POST that only reads is judged by what its body asks for.** Through `raw_request` such a call could show the numbers of a bot of another client. Now each object that its body
+  names, also deep in a filter, has to be known as one of this account, as before a write; the refusal says how.
 - Three sentences said that HighLevel has no official command where it has one now: the summary and the slippage of the forecast, sending a document or
   contract, and posts to a community group. The same for clone, reorder, permissions and restore of a pipeline.
 
