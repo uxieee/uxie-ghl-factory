@@ -1,13 +1,14 @@
 // Transport-blind tool definitions. Descriptions are pulled from the generated
 // tool-description catalog so proof status and risk reach the agent verbatim.
 import { redactUrlTokens } from './url-token-redact.mjs';
-import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve, join, isAbsolute } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { ok, fail, fromHttp, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, REDACTED } from './errors.mjs';
 import { answerWithoutSent } from './sent-tokens.mjs';
+import { writeExportFile } from './export-file.mjs';
 import { lenient, markReader, understoodOf } from './lenient-args.mjs';
 import { openNested, unknownKeys, unknownKeysText } from './strict-args.mjs';
 import { opArgsRefusal, editArgsRefusal } from './funnel-op-args.mjs';
@@ -1173,16 +1174,8 @@ async function assetPostcheck({ gw, loc, templates, triggers, companyId, touched
 // — an export_workflow file, a raw workflow GET body, or a bare templates array. The path must
 // be absolute: this is a local stdio server acting for its own user, and a relative path would
 // resolve against wherever the server happened to start.
-function writeResultFile(path, data) {
-  if (typeof path !== 'string' || !isAbsolute(path)) {
-    return { failure: fail(CODES.VALIDATION_FAILED, 'writeTo must be an absolute file path.', 'Pass e.g. "/Users/you/project/.ghl/export.json".') };
-  }
-  // bl-730 option (a): a signed URL's token is redacted in the EXPORT FILE only; tool results keep the URL whole.
-  const text = JSON.stringify(redactUrlTokens(scrubSecrets(data)), null, 1);
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, text, { mode: 0o600 });
-  return { writtenTo: path, bytes: Buffer.byteLength(text) };
-}
+// bl-730 option (a): a signed URL's token is redacted in the EXPORT FILE only; tool results keep the URL whole.
+const writeResultFile = (path, data, tool, { locationId, workflowId }) => writeExportFile(path, redactUrlTokens(scrubSecrets(data)), { tool, locationId, workflowId });
 function readTemplatesFile(path) {
   if (typeof path !== 'string' || !isAbsolute(path)) {
     return { failure: fail(CODES.VALIDATION_FAILED, 'templatesPath must be an absolute file path.', 'Pass the file export_workflow wrote (writeTo), or any JSON holding the templates array.') };
@@ -4415,7 +4408,7 @@ export const TOOLS = [
             + 'restores what the compiler does not reproduce. Credential values are "<redacted>" — restore them before a write.',
         };
         if (args.writeTo) {
-          const written = writeResultFile(args.writeTo, specResult);
+          const written = writeResultFile(args.writeTo, specResult, 'export_workflow', args);
           if (written.failure) return written.failure;
           return ok({ ...written, workflowId: args.workflowId, name: specResult.name, version: specResult.version,
             stepCount: lifted.report.steps, frozen: lifted.report.frozen.length, detached: lifted.report.detached.length, refusals: lifted.refusals.length });
@@ -4437,7 +4430,7 @@ export const TOOLS = [
         stickyNotes: asArray(notes.json, 'data', 'notes'),
       };
       if (args.writeTo) {
-        const written = writeResultFile(args.writeTo, result);
+        const written = writeResultFile(args.writeTo, result, 'export_workflow', args);
         if (written.failure) return written.failure;
         return ok({
           ...written,
@@ -4787,7 +4780,7 @@ export const TOOLS = [
             + 'both completing it and being removed from it — it is not a completion signal.',
       };
       if (args.writeTo) {
-        const written = writeResultFile(args.writeTo, result);
+        const written = writeResultFile(args.writeTo, result, 'get_workflow_logs', args);
         if (written.failure) return written.failure;
         return ok({
           ...written, logCount: Array.isArray(labelledLogs) ? labelledLogs.length : null, logsComplete: result.logsComplete, enrollmentCount: enrollments.length,

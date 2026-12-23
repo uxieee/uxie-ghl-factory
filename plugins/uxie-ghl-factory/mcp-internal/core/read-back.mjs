@@ -10,6 +10,7 @@
 //   unclear    everything else: a read failed, the state before is not known, or somebody else's third value.
 //
 // Nothing here ever sends a write a second time.
+import { createHash } from 'node:crypto';
 import { fail, CODES } from './errors.mjs';
 
 /** The waits before each read, in ms: 6.5 s in all. A read that shows the new value ends the wait at once. */
@@ -36,6 +37,9 @@ const sorted = (value) => {
 };
 /** Equal as stored data. The order of object keys is not a difference: HighLevel's store does not keep it. Nor is READ_NOISE. */
 export const sameValue = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+
+/** The state of a stored object as a short text: equal for two reads with no write between them. */
+export const fingerprint = (value) => createHash('sha256').update(JSON.stringify(sorted(value ?? null))).digest('hex').slice(0, 32);
 
 /** A 2xx answer that holds nothing. It says nothing about the object: not that it is there, and not that it is gone. */
 export const isBlank = (json) => json === null || json === undefined || json === '' || (typeof json === 'object' && !Array.isArray(json) && Object.keys(json).every(isNoise));
