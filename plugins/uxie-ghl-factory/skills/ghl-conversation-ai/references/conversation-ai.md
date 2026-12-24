@@ -14,10 +14,10 @@
 > `services.leadconnectorhq.com/ai-employees/*` surface the builder UI actually uses — the
 > public `conversation-ai-v3` API is a separate, thinner façade the UI doesn't call.
 
-**Status: LIVE-PROVEN.** Create → read → update → delete of the agent, and create → update → delete of six action
+**Status: LIVE-PROVEN for store and read-back.** Create → read → update → delete of the agent, and create → update → delete of six action
 types (`humanHandOver`, `triggerWorkflow`, `updateContactField`, `stopBot`, `transferBot`, `advancedFollowup`), were
 executed on a test account on 2026-09-26 and read back on separate requests. `appointmentBooking` is verified against
-captures only. What a *trial* chat fires is narrower than what the actions store: see "Test chat" below. This is the
+captures only. What a *trial* chat fires is narrower than what the actions store: see "Test chat" below. A live chat on 2026-12-24 stored a handover that our tool wrote, and that handover did not run. Stored is not used. This is the
 most mature of the three AI products in this skill.
 
 ## What Conversation AI is
@@ -238,11 +238,14 @@ behaviour or confirmed the UI:
   auto-create one. Each regeneration **overwrites** the field.
 - Once it points at a `LARGE_TEXT` field, the summary merges like any other contact field:
   `{{contact.<fieldKey>}}`.
-- 🚨 **Timing gotcha.** A human-handover does generate a summary, but the write is asynchronous
-  and lands **seconds after** the `ai:escalated` tag is applied. A workflow triggered by that tag
-  that merges `{{contact.<fieldKey>}}` immediately renders **BLANK** — it reads the field before
-  the summary lands. Two fixes: add a short wait (~3 min) before the merge step, or trigger off
-  the summary-generated hook (`summary.workflowIds`) instead of the tag, since that hook fires
+- 🚨 **Timing gotcha (attested, not seen on a bot that our tool built).** A contributor said that a
+  human-handover generates a summary, and that the write lands **seconds after** the `ai:escalated`
+  tag is applied. A live chat on 2026-12-24 stored a handover that our tool wrote, and that handover
+  did not run: this plugin has not seen that tag or that summary. Until a live talk shows them, do
+  not tell the user that the tag was applied. If a later talk shows the tag, a workflow triggered by
+  that tag that merges `{{contact.<fieldKey>}}` immediately may render **BLANK** — it reads the field
+  before the summary lands. Two fixes: add a short wait (~3 min) before the merge step, or trigger
+  off the summary-generated hook (`summary.workflowIds`) instead of the tag, since that hook fires
   *after* the commit.
 
 An engine emitting an `ai:escalated`-triggered summary email should default to the wait or the
@@ -357,7 +360,7 @@ are a **separate resource**, not embedded in the agent's create/update body — 
 call itself always sends `actions: []`; actions are POSTed after, once the real `employeeId`
 is known.
 
-**`humanHandOver` — the first live-verified action type.** Three live-verified 422 gaps found
+**`humanHandOver` — the first action type whose write rules were live-verified.** Three live-verified 422 gaps found
 during capture, all baked into `convai-compiler.mjs`'s `HUMAN_HANDOVER_DETAIL_DEFAULTS`:
 - `details.enabled`, `details.triggerCondition`, `details.reactivateEnabled` are all required
   by the API even though they look optional from the UI.
@@ -373,6 +376,7 @@ during capture, all baked into `convai-compiler.mjs`'s `HUMAN_HANDOVER_DETAIL_DE
 - A bot holds at most **6** handover scenarios: the three built-ins (`contactRequest`, `lackOfInformation`,
   `failedToResolveIssue`) plus custom ones. Other keys: `assignToUserId`, `skipAssignToUser` (default true),
   `createTask` (default true), final message 10–200 characters, default tag `human handover`.
+- The app of 24 December will not save a handover without `assignToUserId`. Our tool can still write one with no user. A live chat that day stored such a handover and it did not run. Until a live talk shows the tag or the task, do not tell the user that the handover works.
 
 **The other action types** were first verified against
 `research/ai-agents-internal/captures/convai-actions-all.json` (POST `/ai-employees/actions`

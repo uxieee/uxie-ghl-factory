@@ -250752,13 +250752,8 @@ function placeholderFaults(action) {
   const { type, details } = isMap9(action) ? action : {}, kind = { humanHandOver: "handover", stopBot: "stop" }[type], found = [...new Set(text3(details?.finalMessage).match(/\{\{[^{}]*\}\}/g) ?? [])];
   if (!kind || !found.length) return [];
   const seen = kind === "handover" && found.some((p2) => /^\{\{\s*custom_values\./.test(p2));
-  return [{
-    code: "PLACEHOLDER_GOES_OUT",
-    sure: seen ? "certain" : "likely",
-    place: "details.finalMessage",
-    repair: "Write the words themselves into finalMessage (conversation-ai__update-action).",
-    says: `The ${kind} message holds ${found.join(" ")}. HighLevel ${seen ? "does not fill it in: the person reads the braces" : "sent such a message with the braces when a custom value stood in a handover; nobody has seen it fill in this one"}.`
-  }];
+  const says = kind === "handover" ? `The handover message holds ${found.join(" ")}. If the handover runs, HighLevel does not fill a custom value in: the person would read the braces. On 2026-12-24 a stored handover did not run.` : `The stop message holds ${found.join(" ")}. HighLevel does not fill braces in a stored final message; nobody has seen it fill in this one.`;
+  return [{ code: "PLACEHOLDER_GOES_OUT", sure: seen ? "certain" : "likely", place: "details.finalMessage", repair: "Write the words themselves into finalMessage (conversation-ai__update-action).", says }];
 }
 function calendarsOf(details) {
   if (!isMap9(details) || details.calendarActionType === "service") return [];
@@ -250894,7 +250889,7 @@ function checkAgent(given, facts) {
     if (quiet) add({ code: "TOLD_TO_BE_SILENT", sure: "likely", place: p2.place, says: `The prompt says "\u2026${near(p2.text, quiet)}\u2026". A bot cannot stay silent: people got "[No reply provided.]" or HighLevel's own sentence.`, repair: "Give the bot one short real answer for this case, or switch it off for this person before it answers." });
   }
   const flows = agent.actions.filter((a) => a.type === "triggerWorkflow"), pair = agent.actions.filter((a) => a.type === "humanHandOver").map((h) => [h, flows.find((w) => alike3(h.details.triggerCondition, w.details.triggerCondition))]).find(([, w]) => w);
-  if (pair) add({ code: "HANDOVER_OR_WORKFLOW", sure: "likely", place: `actions "${pair[0].name}" and "${pair[1].name}"`, says: "A handover and a workflow wait for nearly the same moment. The bot does one action in a turn: the handover ran, the workflow did not.", repair: "Start the workflow from the tag that the handover adds." });
+  if (pair) add({ code: "HANDOVER_OR_WORKFLOW", sure: "likely", place: `actions "${pair[0].name}" and "${pair[1].name}"`, says: "A handover and a workflow wait for nearly the same moment. The bot does one action in a turn. Live on 2026-12-24 the workflow ran and the handover did not. Do not tell the user that the handover ran unless a tag or a task shows it.", repair: "Look at the tag and the task after a live talk. Until they are there, do not start a workflow from a handover tag." });
   const books = agent.actionsRead && !booking(agent).length && !(chat && detail.botType && detail.botType !== "PROMPT_BASED_BOT") && prompts.map((p2) => [p2, BOOKS.exec(p2.text)]).find(([p2, m]) => m && !LINK.test(p2.text));
   if (books) add({ code: "BOOKS_WITHOUT_ACTION", sure: "likely", place: books[0].place, says: `The prompt says "\u2026${near(books[0].text, books[1])}\u2026", and the agent has no booking action and no link: it cannot book.`, repair: "Add a booking action with a calendar that is on, or a link in the prompt." });
   return found;

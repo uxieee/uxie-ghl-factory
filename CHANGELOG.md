@@ -17,8 +17,7 @@ commit bodies carry the detail.
 - **Ask "How did we do last month?"** The assistant now knows which number of HighLevel answers which question: leads, calls, visits, deals, money, reviews, campaigns and
   adverts. It counts in the time zone of the account and says what a number leaves out: an "answered" call can be a voicemail, a won deal is not
   money, and visits that nobody marked say nothing about no-shows (in one account only 3 of 235 bookings were marked). Most of it comes from HighLevel's documentation; what we ran ourselves is marked.
-- **Ask "What did the bot tell this person, and why did it hand over?"** The skill for chat bots names three reads for it. We have not seen a handover yet, so the reason is not
-  tested: we know its place from HighLevel's code only.
+- **Ask "What did the bot tell this person, and why did it hand over?"** The skill for chat bots names three reads for it. A handover that our tool wrote was stored and did not run in a live chat on 24 December: do not tell a client that it works until a live talk shows its tag or its task. The check of an agent no longer says that the handover ran.
 
 ### Changed
 - **A change of a chat bot sends only what you name.** We saw live that HighLevel stores these fields without the rest, and no other field moved: name, business name, mode, the
@@ -209,7 +208,7 @@ in the answer of the tool at the moment when it matters.
 - **A file field can get a new name.** `manage_custom_field` sends its file types along. A text box list stays refused, because a save gives its
   rows new ids; `raw_request` says the same.
 - **The create tools and `raw_request` refuse two known faults of an action** (bl-469, bl-1583): braces such as `{{custom_values.x}}` in the
-  text of a handover or a stop, which a visitor would read as they stand, and a booking calendar that is missing, a draft or off. When the
+  text of a handover or a stop, which a visitor would read as they stand if that message goes out, and a booking calendar that is missing, a draft or off. When the
   calendars cannot be read, the save goes out and the answer says so.
 - **An edit that adds a trigger to a published workflow says that the trigger is on at once**, in the preview too. `"active": false` in the
   trigger of `addTrigger` adds it as off.

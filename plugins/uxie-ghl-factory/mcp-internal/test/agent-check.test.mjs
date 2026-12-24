@@ -1,6 +1,7 @@
 // The check of an AI agent through its tool, and the two refusals that ask the same rules. The rules themselves: engines/ai/agent-check.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { TOOLS } from './helpers/tools.mjs';
 import { makeAuditCircuit } from '../core/audit-gateway.mjs';
 import { KINDS } from '../../engines/ai/agent-check.mjs';
@@ -135,7 +136,7 @@ async function save(name, args, change = {}) {
 }
 test('create_convai_agent and create_voiceai_agent refuse a calendar that is off or missing, and braces in the text of a handover or stop, before anything is written', async () => {
   for (const confirm of [false, true]) {
-    for (const [actions, what] of [[[book(OFF)], /is a draft or switched off/], [[book('Calendar000000000009')], /does not exist in this account/], [[book(undefined, { calendarId: undefined, calendarActionType: 'multiple', aiDescription: 'x', calendarIds: [{ id: CAL }, { id: OFF }] })], /calendarIds\[1\].*draft/], [[hand('Passed to {{custom_values.lead}}')], /\{\{custom_values\.lead\}\}.*reads the braces/]]) { const { r, wrote } = await save('create_convai_agent', { spec: SPEC(actions), confirm }); assert.equal(r.code, 'VALIDATION_FAILED', JSON.stringify(r)); assert.match(r.detail, what); assert.match(r.remediation, /^Nothing was written\. .*Then send the call again\.$/); assert.deepEqual(wrote(), []); assert.ok(r.data.faults.length); }
+    for (const [actions, what] of [[[book(OFF)], /is a draft or switched off/], [[book('Calendar000000000009')], /does not exist in this account/], [[book(undefined, { calendarId: undefined, calendarActionType: 'multiple', aiDescription: 'x', calendarIds: [{ id: CAL }, { id: OFF }] })], /calendarIds\[1\].*draft/], [[hand('Passed to {{custom_values.lead}}')], /\{\{custom_values\.lead\}\}.*would read the braces.*did not run/]]) { const { r, wrote } = await save('create_convai_agent', { spec: SPEC(actions), confirm }); assert.equal(r.code, 'VALIDATION_FAILED', JSON.stringify(r)); assert.match(r.detail, what); assert.match(r.remediation, /^Nothing was written\. .*Then send the call again\.$/); assert.deepEqual(wrote(), []); assert.ok(r.data.faults.length); }
     const voice = await save('create_voiceai_agent', { spec: { agentName: 'Phone', agentPrompt: 'Answer.', actions: [{ actionType: 'APPOINTMENT_BOOKING', name: 'Slot', actionParameters: { calendarId: OFF } }] }, confirm }); assert.equal(voice.r.code, 'VALIDATION_FAILED', JSON.stringify(voice.r)); assert.deepEqual(voice.wrote(), []);
   }
   const good = await save('create_convai_agent', { spec: SPEC([book(CAL), hand('A person will answer you.')]) }); assert.equal(good.r.code, 'CONFIRM_REQUIRED', JSON.stringify(good.r)); assert.match(good.r.detail, /the calendars were read, and no write was made/); assert.equal('notChecked' in good.r.data.preview, false); const plain = await save('create_convai_agent', { spec: SPEC([hand('A person will answer you.')]) }); assert.deepEqual(plain.calls, [], 'no booking, no read'); assert.match(plain.r.detail, /no gateway call or write was made/);
@@ -211,8 +212,13 @@ test('the check says of such an agent what it can do, that a build of HighLevel 
   const { r } = await run(), f = r.data.checks.findings.find((x) => x.code === 'ALL_SKILLS'); assert.match(f.says, /every built-in skill.*write to every contact.*whatever its prompt says.*own build/is); assert.match(f.repair, /raw_request PUT \/agent-studio\/super-agent\/agents\/man1.*host ai.*allSkills:false.*plugins\/default/s);
 });
 test('the skill: what a bot told whom and why it handed over needs only reads that exist; and what to do after an official build', async () => {
-  const text = (await import('node:fs')).readFileSync(new URL('../../skills/ghl-conversation-ai/SKILL.md', import.meta.url), 'utf8'), part = text.slice(text.indexOf('**"What did the bot say to whom'), text.indexOf('**Reading what an agent did**')); assert.ok(part.length > 400);
-  for (const [, name] of part.matchAll(/`(get_[a-z_]+)`/g)) assert.ok(tool(name), name); assert.match(part, /humanHandoverAction\[\]\.triggerCondition/); assert.match(part, /no\s+recorded handover yet/);
-  const rows = JSON.parse((await import('node:fs')).readFileSync(new URL('../catalog/internal-endpoints.json', import.meta.url), 'utf8')).endpoints; assert.equal(rows.find((e) => e.path.endsWith('/fetch-dashboard-data')).kind, 'read');
+  const text = readFileSync(new URL('../../skills/ghl-conversation-ai/SKILL.md', import.meta.url), 'utf8'), part = text.slice(text.indexOf('**"What did the bot say to whom'), text.indexOf('**Reading what an agent did**')); assert.ok(part.length > 400);
+  for (const [, name] of part.matchAll(/`(get_[a-z_]+)`/g)) assert.ok(tool(name), name); assert.match(part, /humanHandoverAction\[\]\.triggerCondition/); assert.match(part, /did not run/); assert.match(part, /do not tell the user that the handover ran/);
+  assert.match(text, /stored live/); assert.match(text, /did \*\*not\*\* run in a live chat on 2026-12-24/);
+  assert.doesNotMatch(text, /tag that the handover action adds/); assert.match(text, /if a live talk shows that tag/);
+  const ref = readFileSync(new URL('../../skills/ghl-conversation-ai/references/conversation-ai.md', import.meta.url), 'utf8');
+  assert.match(ref, /write rules were live-verified/); assert.doesNotMatch(ref, /first live-verified action type/); assert.match(ref, /do not tell the user that the handover works/);
+  assert.doesNotMatch(ref, /does generate a summary/); assert.match(ref, /has not seen that tag or that summary/);
+  const rows = JSON.parse(readFileSync(new URL('../catalog/internal-endpoints.json', import.meta.url), 'utf8')).endpoints; assert.equal(rows.find((e) => e.path.endsWith('/fetch-dashboard-data')).kind, 'read');
   assert.match(text, /After an official build run\s+`get_ai_configuration_bundle` with `view:"checks"`/);
 });
