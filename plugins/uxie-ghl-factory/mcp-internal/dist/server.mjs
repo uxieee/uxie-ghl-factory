@@ -234389,7 +234389,7 @@ function compile(ir, ctx) {
     ...stepIndexCounter.size > 0 || S.statsView ? { meta: { ...stepIndexCounter.size > 0 ? { stepIndexCounter: Object.fromEntries(stepIndexCounter) } : {}, ...S.statsView ? { statsView: true } : {} } } : {}
   };
   const triggerBodies = norm.triggers.map((t, i) => {
-    const body3 = buildTrigger(t, ctx, wid, refMap, { objectKey: norm.customObjectType ?? null });
+    const body3 = buildTrigger(t, ctx, wid, refMap, { objectKey: norm.customObjectType ?? null, storedRows: ctx?.storedRows === true });
     const placeholder = triggerRefs.get(t.ref ?? `__trigger_${i}`);
     return {
       ...body3,
@@ -234943,6 +234943,8 @@ function liftWorkflow({ doc, triggers = [], stickyNotes = [] }, { catalog, marke
     skipObjectRules: true,
     allowUnknownStepTypes: true,
     skipTriggerSeeds: true,
+    storedRows: true,
+    // the triggers are HighLevel's own: a wrong time is told, not refused, so the stored trigger stays in the spec
     warn: (m) => warnings.push(m)
   };
   const liftedTriggers = [];

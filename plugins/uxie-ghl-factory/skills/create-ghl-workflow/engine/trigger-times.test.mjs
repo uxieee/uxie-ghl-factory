@@ -7,6 +7,7 @@ import { makeSeededIdGen } from './idgen.mjs';
 import { loadCatalog } from './catalog.mjs';
 import { planTriggerOps } from './edit-driver.mjs';
 import { orchestrate } from './orchestrate.mjs';
+import { liftWorkflow } from './lift.mjs';
 
 const tag = { ref: 'a', kind: 'action', type: 'add_contact_tag', name: 'Tag', attributes: { tags: ['x'] } };
 const DATE_FIELD = 'FIELD_RENEWAL_DATE_01';
@@ -55,6 +56,22 @@ test('a wrong time that HighLevel holds already does not stop an edit of somethi
   const [p] = plan({ op: 'modifyTrigger', triggerId: 'TRIG', trigger: { name: 'New name' } }, [stored(['25:99'])], (m) => warnings.push(m));
   assert.equal(p.body.name, 'New name'); assert.deepEqual(p.body.conditions[1].value, ['25:99']);
   assert.equal(warnings.filter((w) => /SCHEDULE_TIME/.test(w) && /25:99/.test(w)).length, 1);
+});
+
+test('a stored schedule at 25:99 stays in the lifted spec, and is told; a new build of that time is still refused', () => {
+  const catalog = loadCatalog();
+  const built = compile({ name: 'W', triggers: [{ ref: 't', name: 'Every day', ...at('daily', ['09:00']) }], graph: [tag] }, { loc: 'L', cid: 'C', uid: 'U', companyAge: 27, idGen: makeSeededIdGen('s'), catalog, customFields: [], warn: () => {} });
+  const lifted = liftWorkflow({
+    doc: { name: 'W', locationId: 'L', companyId: 'C', meta: built.autoSaveBody.meta, workflowData: structuredClone(built.autoSaveBody.workflowData) },
+    triggers: [stored(['25:99'])],
+  }, { catalog });
+  assert.ok(lifted.ir, JSON.stringify(lifted.refusals));
+  assert.equal(lifted.ir.triggers.length, 1);
+  assert.deepEqual(lifted.ir.triggers[0].filters.find((f) => f.field === 'scheduler.daily.times').value, ['25:99']);
+  assert.equal(lifted.refusals.some((r) => r.code === 'SCHEDULE_TIME'), false);
+  assert.match((lifted.report.warnings ?? []).join('\n'), /25:99/);
+  assert.equal(lifted.ir.stored.triggers, undefined);
+  assert.throws(() => compile({ name: 'W', triggers: structuredClone(lifted.ir.triggers), graph: [tag] }, { loc: 'L', cid: 'C', uid: 'U', companyAge: 27, idGen: makeSeededIdGen('n'), catalog, customFields: [], warn: () => {} }), (e) => e.code === 'SCHEDULE_TIME');
 });
 
 const reminder = (config) => ({ type: 'custom_date_reminder', name: 'Renewal', config: { field: DATE_FIELD, ...config } });

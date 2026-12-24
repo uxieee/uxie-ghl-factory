@@ -3768,7 +3768,7 @@ export function compile(ir, ctx) {
   };
 
   const triggerBodies = norm.triggers.map((t, i) => {
-    const body = buildTrigger(t, ctx, wid, refMap, { objectKey: norm.customObjectType ?? null });
+    const body = buildTrigger(t, ctx, wid, refMap, { objectKey: norm.customObjectType ?? null, storedRows: ctx?.storedRows === true });
     const placeholder = triggerRefs.get(t.ref ?? `__trigger_${i}`);
     return {
       ...body,

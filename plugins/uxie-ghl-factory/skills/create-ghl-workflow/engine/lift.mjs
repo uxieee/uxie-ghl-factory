@@ -396,6 +396,7 @@ export function liftWorkflow({ doc, triggers = [], stickyNotes = [] }, { catalog
     skipConditionCheck: true,
     loc: doc?.locationId ?? 'LOC', cid: doc?.companyId ?? 'CID', uid: doc?.updatedBy ?? 'LIFT', companyAge: doc?.companyAge ?? 0,
     catalog, marketplace, now, ignoreUnresolved: true, skipObjectRules: true, allowUnknownStepTypes: true, skipTriggerSeeds: true,
+    storedRows: true, // the triggers are HighLevel's own: a wrong time is told, not refused, so the stored trigger stays in the spec
     warn: (m) => warnings.push(m),
   };
   // A trigger the build rail would refuse stays out of the IR (kept verbatim in stored.triggers) and is named.

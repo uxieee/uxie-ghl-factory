@@ -21,7 +21,7 @@ commit bodies carry the detail.
 - **A page that brought the schema (JSON-LD) of another account along: the refusal names it** (bl-1600), says how to replace it in the page builder, and comes before anything is written. Until
   now it only said "another account" and sent you to another folder.
 - **A schedule at an impossible time is refused** (bl-727). HighLevel stores `25:99` without an error. A time beside the quarter hours gets a word: the editor does not offer one, and
-  nobody has seen it run.
+  nobody has seen it run. An export of a workflow that already holds `25:99` keeps that start, and says so. A new build of that time is still refused.
 - **A date reminder that HighLevel moves to 8 o'clock is told** (bl-728). When we sent another hour in October, HighLevel kept 8. The preview says it, and after the save the answer compares the
   hour, the number of days and the date field with what was sent.
 - **A send window for a live workflow: the preview says how many people are inside now** (bl-1553, bl-1260), because the window holds their next message too. When the count cannot be read,
