@@ -180,8 +180,8 @@ attaches both). See the parent SKILL.md's Execute section for the capture proced
   primary with a Gemini secondary was written, read back, and the Claude model ran at runtime (the Agent Logs trace
   named it, `live-claude-runtime-L2b.json`). Primary and secondary cannot be the same model (server-enforced); whether
   the secondary must come from another provider was not measured. 🔴 The PUT replaces `llm` as a whole: sent with the primary
-  alone, the secondary was gone `[proven-live 2026-12-24]`. So on a prompt bot `update_convai_agent` sends the one that you do not
-  name too, and `secondary: null` takes it away. A model that HighLevel retires carries `deprecation
+  alone, the secondary was gone `[proven-live 2026-12-24, on a prompt bot]`. So `update_convai_agent` sends the one that you do not
+  name too, on each kind of bot, and `secondary: null` takes it away. A model that HighLevel retires carries `deprecation
   {replacement, effectiveAt}`; whether agents left on it are moved without a save is open. The Lab
   `conversationsAI.provider` gated neither the roster nor the write. Settable on create and update. An agent created
   over the API may have no `llm.secondary`; the first UI save writes one.

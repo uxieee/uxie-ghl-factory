@@ -44,6 +44,12 @@ test('one model named: the other one stays; null takes it away; one that is gone
   const d = await g.run({ llm: { primary: 'mars-1' } }); assert.equal(d.ok, true, JSON.stringify(d).slice(0, 500)); assert.deepEqual(g.puts[0].llm, { primary: 'mars-1' }); assert.match(d.data.modelNote, /did not send it back, and it is gone at this save: dust-9 became nothing\. Tell the user/);
   const first = world(BOT({ llm: { primary: 'dust-9', secondary: 'sun-2' } })), f = await first.run({ llm: { secondary: 'mars-1' } }); assert.match(f.detail, /does not offer the first model of this bot, dust-9, any more\. Nothing was sent\. Name llm\.primary too/); assert.equal(first.puts.length, 0);
 });
+test('a flow bot keeps its second model too, one that is gone is not sent back, and null takes it away', async () => {
+  const flow = (llm) => { const { fullPrompt, ...r } = BOT({ botType: 'FLOW_BUILDER_BOT', goal: 'g', tones: ['friendly'], cancelEnabled: true, llm }); return r; };
+  const w = world(flow({ primary: 'moon-1', secondary: 'sun-2' })), r = await w.run({ llm: { primary: 'mars-1' } }); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 500)); assert.deepEqual(w.puts[0].llm, { primary: 'mars-1', secondary: 'sun-2' }); assert.deepEqual(w.puts[0].tones, ['friendly'], 'the whole record goes'); assert.deepEqual(w.now().llm, { primary: 'mars-1', secondary: 'sun-2' });
+  const n = await w.run({ llm: { secondary: null } }); assert.equal(n.ok, true, JSON.stringify(n).slice(0, 500)); assert.deepEqual(w.now().llm, { primary: 'mars-1' });
+  const g = world(flow({ primary: 'moon-1', secondary: 'dust-9' })), d = await g.run({ llm: { primary: 'mars-1' } }); assert.equal(d.ok, true, JSON.stringify(d).slice(0, 500)); assert.deepEqual(g.puts[0].llm, { primary: 'mars-1' }); assert.match(d.data.modelNote, /does not offer dust-9 any more/);
+});
 test('another person changes the channels at the same time: their change stays, and the answer says that ours is stored', async () => {
   const w = world(BOT(), { meanwhile: { channels: ['SMS', 'IG'] } }), r = await w.run({ name: 'New' }); assert.equal(r.code, 'AGENT_COLLATERAL_CHANGED'); assert.match(r.detail, /^What you named is stored\./); assert.match(r.remediation, /^Do not send the change again: it is stored\./); assert.deepEqual(w.now().channels, ['SMS', 'IG']); assert.equal('channels' in w.puts[0], false);
 });

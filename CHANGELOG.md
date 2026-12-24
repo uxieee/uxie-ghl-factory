@@ -26,8 +26,9 @@ commit bodies carry the detail.
   minute, and a new name does not fill HighLevel's three old text fields any more. For every other field (channels, knowledge bases, response style, voice notes, outbound
   texts, rich replies), and for flow and form bots, the whole record still goes.
 - **A chat bot keeps its second model when you change the first one** (bl-1609), and the other way round. HighLevel drops the one that is not sent. `secondary: null` takes it away.
-- **Two changes of a chat bot that HighLevel answers with "ok" and does not store are refused before the save:** an empty text for goal, personality or instructions, and a
-  response length while its switch is off. The switch alone is refused too, because HighLevel wants a length with it.
+- **What HighLevel answers with "ok" and does not store is refused before the save**, on a chat bot with a prompt (not a flow or form bot): an empty text for goal, personality or
+  instructions where a text stands, and a response length in a call that also sets its switch to off. To switch the length on without one is refused too when the bot has none
+  stored, because HighLevel wants a length with it.
 - **A new name for a phone agent no longer goes through the save that once changed its model** (bl-468). A name or new hours now go by a small request of their own. Live on
   2026-12-24: both were stored, and nothing else moved. On a copy the first change, the name, set the voice provider from ELEVEN_LABS to RETELL; the voice id stayed the same.
   Not run: an agent of an older model, a speech-to-speech agent, and the hours as the first change of a copy; and nobody has listened to the voice. Before the save you see a

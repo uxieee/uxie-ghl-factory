@@ -54,13 +54,21 @@ test('one model named, and the other one of the bot goes with it (bl-1609)', () 
   assert.throws(() => plan({ llm: { primary: 'model-b' } }), (e) => e.code === 'SCHEMA' && /model-b is already the second model of this bot.*llm\.secondary too/s.test(e.message)); assert.throws(() => plan({ llm: { secondary: 'model-a' } }), /already the first model of this bot.*llm\.primary too/s);
   assert.deepEqual(plan({ llm: { primary: 'model-c' } }, BOT(), { gone: ['model-b'] }).body.llm, { primary: 'model-c' }, 'one that HighLevel does not offer any more is not sent back');
   const whole = plan({ respondToAudio: true }, BOT(), { gone: ['model-b'] }); assert.equal('llm' in whole.body, false); assert.equal(whole.collateralKeys.includes('llm'), false); assert.equal(plan({ name: 'New' }, BOT(), { gone: ['model-b'] }).collateralKeys.includes('llm'), false);
-  assert.deepEqual(plan({ llm: { primary: 'model-c' } }, OLD({ botType: 'FLOW_BUILDER_BOT' })).body.llm, { primary: 'model-c' }, 'a flow bot as before, until somebody has looked');
+});
+
+test('the same on a flow bot and a form bot, in their whole record', async () => {
+  for (const botType of ['FLOW_BUILDER_BOT', 'FORM_BASED_BOT']) {
+    const bot = OLD({ botType, brandId: 'b1' }), p = plan({ llm: { primary: 'model-c' } }, bot); assert.deepEqual(p.body.llm, { primary: 'model-c', secondary: 'model-b' }, botType); assert.equal(p.isAlone, false); assert.equal(p.body.mode, 'off'); assert.deepEqual(plan({ llm: { secondary: 'model-c' } }, bot).body.llm, { primary: 'model-a', secondary: 'model-c' });
+    assert.deepEqual(plan({ llm: { secondary: null } }, bot).body.llm, { primary: 'model-a' }); assert.throws(() => plan({ llm: { primary: 'model-b' } }, bot), /already the second model of this bot/); assert.deepEqual(plan({ llm: { primary: 'model-c' } }, bot, { gone: ['model-b'] }).body.llm, { primary: 'model-c' });
+    const lost = await save({ llm: { primary: 'model-c' } }, { llm: { primary: 'model-c' } }, bot); assert.equal(lost.code, 'AGENT_VERIFY_MISMATCH', 'HighLevel dropped the second one'); assert.deepEqual(lost.verification.mismatches, ['llm.secondary']);
+    const stays = await save({ llm: { secondary: null } }, {}, bot); assert.equal(stays.code, 'AGENT_VERIFY_MISMATCH', 'HighLevel kept what should go'); assert.equal((await save({ llm: { primary: 'model-c' } }, { llm: { primary: 'model-c', secondary: 'model-b' } }, bot)).ok, true);
+    const { llm, ...silent } = bot; assert.equal((await save({ llm: { primary: 'model-c' } }, {}, silent)).ok, true, 'a read that never showed models says nothing about them');
+  }
 });
 
 test('secondary null takes the second model away; no first model is no bot', () => {
   const p = plan({ llm: { secondary: null } }); assert.deepEqual(p.body, { locationId: 'L1', llm: { primary: 'model-a' } }); assert.deepEqual(plan({ llm: { primary: 'model-b', secondary: null } }).body.llm, { primary: 'model-b' });
   for (const llm of [{ primary: null }, { primary: '' }, { secondary: '' }, { secondary: 5 }]) assert.throws(() => plan({ llm }), (e) => e.code === 'SCHEMA', JSON.stringify(llm));
-  assert.throws(() => plan({ llm: { secondary: null } }, OLD({ botType: 'FLOW_BUILDER_BOT' })), (e) => e.code === 'SCHEMA' && /prompt bot/.test(e.message));
 });
 
 test('an empty text on a bot of the old kind is refused where a text stands: HighLevel answers ok and keeps it', () => {
@@ -79,7 +87,7 @@ test('the style of the answer and its switch go together', () => {
 
 /** One save, and the record as `then` leaves it. */
 const save = (spec, then, record = BOT()) => { const p = plan(spec, record), names = Object.keys(p.body).filter((k) => !p.collateralKeys.includes(k) && !p.writeOnlyKeys.includes(k)), after = JSON.parse(JSON.stringify({ ...record, ...then }));
-  return executeAgentUpdate({ plan: { update: p, collateralKeys: p.collateralKeys, before: record, expected: Object.fromEntries(names.map((k) => [k, p.body[k]])), mustShow: p.mustShow, isAlone: p.isAlone }, gw: { call: async (method) => ({ ok: true, status: 200, json: method === 'GET' ? after : {} }) } }); };
+  return executeAgentUpdate({ plan: { update: p, collateralKeys: p.collateralKeys, before: record, expected: Object.fromEntries(names.map((k) => [k, p.body[k]])), mustShow: p.mustShow, mustBeGone: p.mustBeGone, isAlone: p.isAlone }, gw: { call: async (method) => ({ ok: true, status: 200, json: method === 'GET' ? after : {} }) } }); };
 
 test('a named field that the read after the save does not show is not stored, and not "done"', async () => {
   assert.equal((await save({ businessName: 'Shop' }, { businessName: 'Shop' })).ok, true); const gone = await save({ businessName: 'Shop' }, {}); assert.equal(gone.code, 'AGENT_VERIFY_MISMATCH'); assert.deepEqual(gone.verification.mismatches, ['businessName']); assert.deepEqual(gone.verification.unverified, []);

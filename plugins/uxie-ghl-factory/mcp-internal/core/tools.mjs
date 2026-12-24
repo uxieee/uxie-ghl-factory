@@ -3378,9 +3378,9 @@ export const TOOLS = [
       let { plan, refusal } = compile([]);
       if (refusal) return refusal;
       if (plan.isEmpty) return ok({ unchanged: true, note: 'The bot holds exactly this already. Nothing was sent.' });
-      // A bot of the V2 editor holds its model in another record, and its save sends none. The models that the caller does not name go back with the
-      // named one on a prompt bot, so they are looked at too.
-      const llm = args.spec.llm, kept = llm === undefined ? record.llm : plan.mustShow?.includes('llm') ? Object.fromEntries(Object.entries(record.llm ?? {}).filter(([k]) => !(k in llm))) : {};
+      // A bot of the V2 editor holds its model in another record, and its save sends none. The model that the caller does not name goes back with the
+      // named one, so it is looked at too.
+      const llm = args.spec.llm, kept = llm === undefined ? record.llm : Object.fromEntries(Object.entries(record.llm ?? {}).filter(([k]) => !(k in llm)));
       const models = await modelLook(plan.partialV2 ? { states: null } : { named: llm, stored: kept, states: statesFor(args, deps) });
       if (models.refusal) return models.refusal;
       if (models.gone.length) ({ plan, refusal } = compile(models.gone));

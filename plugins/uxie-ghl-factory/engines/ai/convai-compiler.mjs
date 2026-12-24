@@ -915,8 +915,7 @@ export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, loc
 
   // gone: stored models that HighLevel does not offer any more. Sent back, it stores another one in the place (bl-1607), so they stay out.
   if (gone.length && norm.llm === undefined) delete body.llm;
-  if (norm.llm?.secondary === null && !isPromptBot) throw new IRError('SCHEMA', 'llm.secondary:null takes the second model away on a prompt bot only; on this kind of bot nobody has tried it. Nothing was sent.');
-  if (norm.llm !== undefined) body.llm = isPromptBot ? bothModels(current.llm, norm.llm, gone) : norm.llm;
+  if (norm.llm !== undefined) body.llm = bothModels(current.llm, norm.llm, gone);
 
   const cleaned = applyBotTypeCleanup(body);
   const named = Object.keys(cleaned).filter((k) => setKeys.has(k) && k !== 'locationId' && k !== 'actions');
@@ -939,8 +938,8 @@ export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, loc
     isAlone,
     // What was named stands there already.
     isEmpty: isAlone && Object.keys(sent).length === 1,
-    // The read shows these when they are stored. So a named one that it does not show is not stored.
-    mustShow: isPromptBot ? named.filter((k) => SENT_ALONE.has(k) || STYLE_KEYS.includes(k)) : [],
+    // The read shows these when they are stored. So a named one that it does not show is not stored. On another kind of bot: the models, when the read had them.
+    mustShow: named.filter((k) => (isPromptBot ? SENT_ALONE.has(k) || STYLE_KEYS.includes(k) : k === 'llm' && Boolean(current.llm))),
     ...(norm.llm?.secondary === null ? { mustBeGone: ['llm.secondary'] } : {}),
     // Which field the bot answers from after this write: fullPrompt once one is stored, else the three fields.
     promptOwner: storedFullPrompt || nonEmpty(cleaned.fullPrompt) ? 'fullPrompt' : 'fields',
@@ -959,6 +958,7 @@ function checkWhatIsIgnored(current, norm) {
 /** One model named: the other one of the bot goes with it, for HighLevel drops the one that is left out (bl-1609). One that is gone from its list does not go. */
 function bothModels(stored, asked, gone) {
   const kept = Object.fromEntries(['primary', 'secondary'].filter((k) => asked[k] === undefined && stored?.[k] && !gone.includes(stored[k])).map((k) => [k, stored[k]])), llm = { ...kept, ...asked };
+  if (llm.secondary === null) delete llm.secondary;      // left out is taken away; the cleanup does not do it for a form bot
   if (!llm.primary && gone.includes(stored?.primary)) throw new IRError('SCHEMA', `HighLevel does not offer the first model of this bot, ${stored.primary}, any more. Nothing was sent. Name llm.primary too.`);
   if (llm.primary && llm.primary === llm.secondary) {
     const [other, place] = asked.primary === undefined ? ['primary', 'first'] : ['secondary', 'second'];
