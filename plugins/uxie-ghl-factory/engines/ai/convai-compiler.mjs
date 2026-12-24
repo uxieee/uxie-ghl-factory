@@ -716,6 +716,20 @@ const EMPTY_OBJECT_REFUSED_KEYS = ['summary', 'emailSettings'];
 const OUTBOUND_KEYS = ['outboundOpeningMessage', 'outboundDisclaimer'];
 const EMAIL_KEYS = ['emailWaitTime', 'emailWaitTimeUnit', 'emailSettings'];
 
+/**
+ * The keys of the save that were seen to go ALONE on a prompt bot: the new value was stored, and no other field of the read moved. Live 2026-12-24
+ * (runs look-bot-fields-fb9s, look-bot-part-6huk and xkef); mode on and off 2026-10-29, respondToImages 2026-10-30 (sniffs/convai-wave-2026-10-29:
+ * live-outbound-runtime-L5-L7.json, calls 6 and 12; live-partial-put-booleans.json).
+ * A change that names only these sends only these: it cannot write over what another person changed meanwhile, a key that only the read has cannot
+ * stop it, and a save without fullPrompt does not make HighLevel fill the three old texts. For any other key the whole record goes, as before.
+ * A key gets in here after a live look with a NEW value, and not before. llm and summary go whole: HighLevel drops what is left out of llm (bl-1609),
+ * and refuses a part of a summary.
+ */
+export const SENT_ALONE = new Set(['employeeName', 'businessName', 'mode', 'autoPilotMaxMessages', 'llm', 'summary', 'waitTime', 'waitTimeUnit', 'sleepEnabled', 'sleepOnManualMessage',
+  'sleepOnWorkflowMessage', 'sleepTime', 'sleepTimeUnit', 'fullPrompt', ...PROMPT_KEYS, 'respondToImages']);
+/** Together only: the switch is refused without a length (422), and a length is not stored while the switch is off (live 2026-12-24). Both alone: not looked at. */
+const STYLE_KEYS = ['responseLength', 'aiResponseLengthEnabled'];
+
 export function applyBotTypeCleanup(body, flags = {}) {
   const b = { ...body };
   const { isOutboundEnabled, isChannelManagementEnabled } = flags ?? {};
@@ -750,7 +764,7 @@ export function applyBotTypeCleanup(body, flags = {}) {
 //
 // `collateralKeys` is every writable key this update does NOT set — the keys the caller must
 // prove unchanged after the write, which is the only way to know a reset did not happen.
-export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId, leaveModel = false } = {}) {
+export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId, gone = [] } = {}) {
   if (!agentId) throw new IRError('MISSING_FIELD', 'compileConvaiUpdateFromRecord requires agentId');
   if (!current || typeof current !== 'object' || Array.isArray(current)) {
     throw new IRError('SCHEMA',
@@ -803,6 +817,8 @@ export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, loc
       + 'was sent. Give it a prompt in the Conversation AI builder, or create a new agent with at least one of '
       + 'goal, personality or instructions.');
   }
+  const isPromptBot = current.botType === 'PROMPT_BASED_BOT';
+  if (isPromptBot) checkWhatIsIgnored(current, norm);
   const body = {};
   for (const [k, v] of Object.entries(current)) if (!SERVER_KEYS.has(k) && k !== 'name') body[k] = v;
   // AN EMPTY NESTED OBJECT IS THE SERVER'S "UNSET", AND THE PUT REFUSES IT BACK. The GET returns
@@ -897,22 +913,58 @@ export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, loc
   setKeys.add('actions');
   const writeOnlyKeys = ['actions'];
 
-  // HighLevel does not offer the stored model any more: sent back, it stores another one in its place (bl-1607). The PUT merges, so it stays out.
-  if (leaveModel && norm.llm === undefined) delete body.llm;
+  // gone: stored models that HighLevel does not offer any more. Sent back, it stores another one in the place (bl-1607), so they stay out.
+  if (gone.length && norm.llm === undefined) delete body.llm;
+  if (norm.llm?.secondary === null && !isPromptBot) throw new IRError('SCHEMA', 'llm.secondary:null takes the second model away on a prompt bot only; on this kind of bot nobody has tried it. Nothing was sent.');
+  if (norm.llm !== undefined) body.llm = isPromptBot ? bothModels(current.llm, norm.llm, gone) : norm.llm;
 
   const cleaned = applyBotTypeCleanup(body);
-  // Beside a fullPrompt the three are compared also when the read did not hold them: HighLevel can fill them at this save.
-  const collateralKeys = [...new Set([...Object.keys(cleaned), ...(nonEmpty(cleaned.fullPrompt) ? PROMPT_KEYS : [])])].filter((k) => !setKeys.has(k));
+  const named = Object.keys(cleaned).filter((k) => setKeys.has(k) && k !== 'locationId' && k !== 'actions');
+  const isAlone = isPromptBot && named.length > 0 && named.every((k) => SENT_ALONE.has(k));
+  const sent = isAlone ? Object.fromEntries(['locationId', ...named].map((k) => [k, cleaned[k]])) : { ...cleaned };
+  // Not sent when it stands there already: fullPrompt, because a save that holds it makes HighLevel fill the three old texts, and "" where nothing stands.
+  const isThere = (k) => (k === 'fullPrompt' ? Boolean(storedFullPrompt) && sent[k] === current[k] : isPromptBot && setKeys.has(k) && sent[k] === '' && !nonEmpty(current[k]));
+  for (const k of ['fullPrompt', ...PROMPT_KEYS]) if (k in sent && isThere(k)) { delete sent[k]; setKeys.delete(k); }
+
+  // Compared after the save: what it does not name. The three always, for HighLevel can fill them. Sent alone, nothing went back, so all that the read holds.
+  const others = isAlone ? [...Object.keys(current).filter((k) => !SERVER_KEYS.has(k)).map((k) => (k === 'name' ? 'employeeName' : k)), 'actions'] : [...Object.keys(cleaned), ...(storedFullPrompt ? ['fullPrompt'] : [])];
+  const collateralKeys = [...new Set([...others, ...PROMPT_KEYS])].filter((k) => (isAlone && k === 'actions') || !(setKeys.has(k) || (k === 'llm' && gone.length)));
   return {
     method: 'PUT',
     path: `/ai-employees/employees/${agentId}`,
-    body: cleaned,
+    body: sent,
     authHeader: AUTH_HEADER,
     collateralKeys,
-    writeOnlyKeys,
+    writeOnlyKeys: isAlone ? [] : writeOnlyKeys,
+    isAlone,
+    // What was named stands there already.
+    isEmpty: isAlone && Object.keys(sent).length === 1,
+    // The read shows these when they are stored. So a named one that it does not show is not stored.
+    mustShow: isPromptBot ? named.filter((k) => SENT_ALONE.has(k) || STYLE_KEYS.includes(k)) : [],
+    ...(norm.llm?.secondary === null ? { mustBeGone: ['llm.secondary'] } : {}),
     // Which field the bot answers from after this write: fullPrompt once one is stored, else the three fields.
-    promptOwner: nonEmpty(cleaned.fullPrompt) ? 'fullPrompt' : 'fields',
+    promptOwner: storedFullPrompt || nonEmpty(cleaned.fullPrompt) ? 'fullPrompt' : 'fields',
   };
+}
+
+/** What HighLevel answers with ok and does not store on a prompt bot (live 2026-12-24, run look-bot-fields-fb9s). */
+function checkWhatIsIgnored(current, norm) {
+  const empty = PROMPT_KEYS.filter((k) => norm[k] === '' && nonEmpty(current[k]));
+  if (empty.length) throw new IRError('SCHEMA', `HighLevel ignores an empty text in [${empty.join(', ')}]: it answers ok and keeps the old one. Nothing was sent. Write the text that shall stand there, or leave the field out.`);
+  const { responseLength: length, aiResponseLengthEnabled: isOn } = norm;
+  if (isOn === true && length === undefined && !current.responseLength) throw new IRError('SCHEMA', 'HighLevel switches aiResponseLengthEnabled on only together with a length. Nothing was sent. Name responseLength too: concise, balanced, detailed.');
+  if (isOn === false && length !== undefined) throw new IRError('SCHEMA', 'HighLevel stores no responseLength while its switch is off. Nothing was sent. Name responseLength alone and the tool switches it on, or aiResponseLengthEnabled:false alone.');
+}
+
+/** One model named: the other one of the bot goes with it, for HighLevel drops the one that is left out (bl-1609). One that is gone from its list does not go. */
+function bothModels(stored, asked, gone) {
+  const kept = Object.fromEntries(['primary', 'secondary'].filter((k) => asked[k] === undefined && stored?.[k] && !gone.includes(stored[k])).map((k) => [k, stored[k]])), llm = { ...kept, ...asked };
+  if (!llm.primary && gone.includes(stored?.primary)) throw new IRError('SCHEMA', `HighLevel does not offer the first model of this bot, ${stored.primary}, any more. Nothing was sent. Name llm.primary too.`);
+  if (llm.primary && llm.primary === llm.secondary) {
+    const [other, place] = asked.primary === undefined ? ['primary', 'first'] : ['secondary', 'second'];
+    throw new IRError('SCHEMA', `${llm.primary} is already the ${place} model of this bot, and HighLevel refuses the same one twice. Nothing was sent. Name llm.${other} too.`);
+  }
+  return llm;
 }
 
 // The V2 editor's own employee write, and nothing else (see compileConvaiUpdateFromRecord's header). A switch the spec

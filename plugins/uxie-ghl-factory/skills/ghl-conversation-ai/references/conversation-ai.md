@@ -89,7 +89,7 @@ attaches both). See the parent SKILL.md's Execute section for the capture proced
 - **The prompt: `fullPrompt` or the three fields** (live 2026-09-29, own test agent, 3 trial messages). The current
   builder edits ONE prompt box and saves it as `fullPrompt`, a markdown document (`## Personality\n\n… ## Goal\n\n…
   ## Instructions\n\n…`), sending `personality`, `goal` and `instructions` as `""`. The server stores `fullPrompt` and
-  keeps the three fields at their old values. From then on:
+  keeps the old value of each of the three that holds a text. From then on:
   - the bot answers from `fullPrompt` (a trial reply carried the `fullPrompt` marker while `instructions` held another);
   - other words in `personality` / `goal` / `instructions` were ignored on 2026-09-29 and stored on 2026-12-24; `""` is
     ignored and clears nothing;
@@ -179,7 +179,9 @@ attaches both). See the parent SKILL.md's Execute section for the capture proced
   the tools refuse it before the save. A Claude
   primary with a Gemini secondary was written, read back, and the Claude model ran at runtime (the Agent Logs trace
   named it, `live-claude-runtime-L2b.json`). Primary and secondary cannot be the same model (server-enforced); whether
-  the secondary must come from another provider was not measured. A model that HighLevel retires carries `deprecation
+  the secondary must come from another provider was not measured. 🔴 The PUT replaces `llm` as a whole: sent with the primary
+  alone, the secondary was gone `[proven-live 2026-12-24]`. So on a prompt bot `update_convai_agent` sends the one that you do not
+  name too, and `secondary: null` takes it away. A model that HighLevel retires carries `deprecation
   {replacement, effectiveAt}`; whether agents left on it are moved without a save is open. The Lab
   `conversationsAI.provider` gated neither the roster nor the write. Settable on create and update. An agent created
   over the API may have no `llm.secondary`; the first UI save writes one.
@@ -192,12 +194,14 @@ attaches both). See the parent SKILL.md's Execute section for the capture proced
   only** (one-way Lab `conversationsAI.richElement`). Settable on update (sent whole). The server adds `carousel:
   {enabled:false}` and mints an `id` for every rule sent without one — and re-mints it on a later save, so never key on
   a rule id. Per-channel rendering is in `SKILL.md` → "The 2026-09/10 wave".
+- An empty text for `goal`, `personality` or `instructions` is answered with ok, and the old text stays, also on a bot without a
+  `fullPrompt` `[proven-live 2026-12-24]`; the tool refuses it.
 - `businessName` — settable on create and update. `""` answers 200 and does NOT clear a stored name, so the tools
   refuse an empty value.
 - `respondToImages`, `respondToAudio`, `isObjectiveBuilderEnabled` — secondary knobs, pass through as given.
 - `responseLength` (`concise` | `balanced` | `detailed`, server enum) with `aiResponseLengthEnabled` (the editor's
-  "Enable Response Style Settings" switch) — settable on create and update. Naming a style turns its switch on unless
-  you pass `aiResponseLengthEnabled` yourself; a style with the switch off is inert.
+  "Enable Response Style Settings" switch) — settable on create and update. Naming a style turns its switch on. The two go
+  together: the switch alone is refused (422), and a style alone is answered with ok and not stored `[proven-live 2026-12-24]`.
 - `knowledgeBaseTriggers` — settable on create and update (≤ 4; the create renumbers `priority` 1..n and mints the
   `kbt_…` ids, live 2026-09-29). `isPrimary` is location-wide and not settable through these tools:
   `create_convai_agent` refuses `true` by name (set the primary in the Conversation AI UI).
@@ -257,9 +261,14 @@ Agent Studio agent and version showed them untouched. A two-key `{mode, location
 (2026-10-29).
 
 A reset of omitted booleans was recorded on 2026-08-28 (a partial PUT of `knowledgeBaseIds` + `knowledgeBaseTriggers`
-read back `cancelEnabled` / `rescheduleEnabled` false) and did not reproduce; what differed then is not known. So
-`update_convai_agent` still reads the whole record, merges, PUTs it whole, and diffs every field it did not set
-(`AGENT_COLLATERAL_CHANGED` on any drift). The UIs differ: the prompt-bot editor PUTs the whole record on every save,
+read back `cancelEnabled` / `rescheduleEnabled` false) and did not reproduce; what differed then is not known.
+
+What `update_convai_agent` sends on a **prompt bot**: only the fields that you name, when each of them was seen to be stored
+without the rest of the record while nothing else moved `[proven-live 2026-10-29 to 2026-12-24]`: name, `businessName`, `mode`,
+`autoPilotMaxMessages`, `llm`, `summary` (both whole), the wait and sleep fields, `fullPrompt`, `goal`, `personality`,
+`instructions`, `respondToImages`. Name any other field, such as `channels`, a knowledge base, the response style or the outbound
+fields, and the whole record goes with it, without an unchanged `fullPrompt`. Flow and form bots always get the whole record. In each case it reads again and compares every field
+that it did not set (`AGENT_COLLATERAL_CHANGED` on any drift). The UIs differ: the prompt-bot editor PUTs the whole record on every save,
 and the V2 flow editor sends only `{locationId, cancelEnabled, rescheduleEnabled}`. On a V2 agent the tool sends exactly
 that two-key body.
 

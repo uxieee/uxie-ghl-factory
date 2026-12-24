@@ -121,11 +121,13 @@ function checkResponseStyle(ir) {
 // stores another one (live 2026-12-24, bl-1607). So the tools ask the list before a save (mcp-internal/core/agent-check.mjs, modelLook):
 // `GET /ai-employees/employees/models?locationId=`, get_ai_agent_options product:"conversation_ai". The one rule that does not move:
 // "llm.Primary and Secondary LLMs cannot be the same" (422, 2026-09-26).
-function checkLlm(llm) {
+/** canDrop: a change of a bot may say secondary:null, which takes the second model away. */
+function checkLlm(llm, { canDrop = false } = {}) {
   if (llm === undefined) return;
   if (!llm || typeof llm !== 'object' || Array.isArray(llm)) throw new IRError('SCHEMA', 'llm must be an object {primary, secondary}');
   for (const k of Object.keys(llm)) {
     if (k !== 'primary' && k !== 'secondary') throw new IRError('SCHEMA', `llm.${k} is not a field; llm takes primary and secondary`);
+    if (canDrop && k === 'secondary' && llm[k] === null) continue;
     if (typeof llm[k] !== 'string' || !llm[k]) throw new IRError('SCHEMA', `llm.${k} must be a non-empty model id string`);
   }
   if (llm.primary && llm.primary === llm.secondary) {
@@ -365,7 +367,7 @@ export function parseConvaiPartialIR(ir) {
   checkBotType(ir.botType);
   checkFlowFields(ir);
   checkResponseStyle(ir);
-  checkLlm(ir.llm);
+  checkLlm(ir.llm, { canDrop: true });
   checkBusinessName(ir.businessName);
   checkKnowledgeBaseTriggers(ir.knowledgeBaseTriggers);
   checkOutboundOpener(ir.outboundOpeningMessage);

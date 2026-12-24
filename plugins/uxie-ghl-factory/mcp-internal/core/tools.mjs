@@ -3304,21 +3304,20 @@ export const TOOLS = [
   {
     // F5-04 reported a partial PUT to this endpoint resetting omitted agent-level booleans (2026-08-28). On 2026-10-30
     // the differential was re-run with those booleans set AWAY from default first, and the partial PUT MERGED on prompt,
-    // V1 flow and V2 agents (knowledge sniffs/convai-wave-2026-10-29/live-partial-put-booleans.json). The read-merge-write
-    // is kept — it is safe whichever is true — and it proves itself: the keys the update did NOT set are diffed
-    // before/after, and any movement fails the call. V2 is the exception (compileConvaiUpdateFromRecord): the V2
+    // V1 flow and V2 agents (knowledge sniffs/convai-wave-2026-10-29/live-partial-put-booleans.json). Since the look of 2026-12-24 a
+    // prompt bot gets only the named fields, where each was seen to go alone (SENT_ALONE in the compiler); any other change is a
+    // read-merge-write as before. Both prove themselves: the keys the update did NOT set are diffed before/after, and any movement fails the call. V2 is the exception (compileConvaiUpdateFromRecord): the V2
     // editor's own partial body, cancel/reschedule only.
     //
     // ARMING (W5a Decision 5). A mode change to auto-pilot or suggestive can make the agent start conversations on its
     // own; see outboundArming below.
     name: 'update_convai_agent',
     description: describe('update_convai_agent',
-      'Update a Conversation AI agent by READ-MERGE-WRITE GETs the current '
-      + 'record, overlays your spec, applies the builder\'s own bot-type cleanup, PUTs the WHOLE record, '
-      + 're-reads, and diffs every field the update did not set (a partial PUT merged on 2026-10-30; a reset was '
-      + 'reported 2026-08-28, so the whole record is still sent). Any '
+      'Update a Conversation AI agent: GETs the record, PUTs only the fields you name where that was seen to work on a '
+      + 'prompt bot, else the WHOLE record with your spec laid over it, '
+      + 're-reads, and diffs every field the update did not set. Any '
       + 'collateral change fails with AGENT_COLLATERAL_CHANGED. llm {primary, secondary} takes ids from get_ai_agent_options '
-      + 'product:"conversation_ai" models (e.g. Claude/Gemini). outboundOpeningMessage {mode ai_generated|static, body ≤200 words}, '
+      + 'product:"conversation_ai" models; one named keeps the other, secondary:null removes it. outboundOpeningMessage {mode ai_generated|static, body ≤200 words}, '
       + 'outboundDisclaimer {enabled, style concise|custom, customText}, richElementSettings {enabled, customRulesOnly, elements, '
       + 'customInstructions} (prompt bots only) are sent whole: omitting or emptying customInstructions DELETES the stored rules. FLOW_BUILDER_BOT_V2: only cancelEnabled/rescheduleEnabled, as the V2 '
       + 'editor\'s partial PUT; anything else (name, mode, prompt…) is refused, edit it in the editor. PROMPT: an agent saved in the current builder '
@@ -3365,24 +3364,29 @@ export const TOOLS = [
           'the agent GET returned a record whose id is not the requested agentId; nothing was read further or written.',
           'Confirm the agentId with get_ai_configuration_bundle and retry.');
       }
-      let plan;
-      try {
-        plan = compileConvaiUpdateFromRecord(record, args.spec, { agentId: args.agentId, locationId: args.locationId });
-      } catch (error) {
-        if (error.code === 'FULLPROMPT_OWNS_PROMPT') {
-          return withFailureData(fail('FULLPROMPT_OWNS_PROMPT', error.message,
+      const compile = (gone) => {
+        try {
+          return { plan: compileConvaiUpdateFromRecord(record, args.spec, { agentId: args.agentId, locationId: args.locationId, gone }) };
+        } catch (error) {
+          return { refusal: error.code === 'FULLPROMPT_OWNS_PROMPT' ? withFailureData(fail('FULLPROMPT_OWNS_PROMPT', error.message,
             'Nothing was sent. Resend with the whole new prompt as spec.fullPrompt and without personality, goal or instructions.'),
-          { currentFullPrompt: error.currentFullPrompt ?? null });
+          { currentFullPrompt: error.currentFullPrompt ?? null })
+            : fail(CODES.ENGINE_ABORT, `update rejected (${error.code ?? 'ENGINE_ABORT'}): ${error.message}`,
+              'The spec was rejected before any request was sent — nothing was written.') };
         }
-        return fail(CODES.ENGINE_ABORT, `update rejected (${error.code ?? 'ENGINE_ABORT'}): ${error.message}`,
-          'The spec was rejected before any request was sent — nothing was written.');
-      }
-      // A bot of the V2 editor holds its model in another record, and its save sends none.
-      const models = await modelLook(plan.partialV2 ? { states: null } : { named: args.spec.llm, stored: args.spec.llm === undefined ? record.llm : {}, states: statesFor(args, deps) });
+      };
+      let { plan, refusal } = compile([]);
+      if (refusal) return refusal;
+      if (plan.isEmpty) return ok({ unchanged: true, note: 'The bot holds exactly this already. Nothing was sent.' });
+      // A bot of the V2 editor holds its model in another record, and its save sends none. The models that the caller does not name go back with the
+      // named one on a prompt bot, so they are looked at too.
+      const llm = args.spec.llm, kept = llm === undefined ? record.llm : plan.mustShow?.includes('llm') ? Object.fromEntries(Object.entries(record.llm ?? {}).filter(([k]) => !(k in llm))) : {};
+      const models = await modelLook(plan.partialV2 ? { states: null } : { named: llm, stored: kept, states: statesFor(args, deps) });
       if (models.refusal) return models.refusal;
-      if (models.gone.length) plan = compileConvaiUpdateFromRecord(record, args.spec, { agentId: args.agentId, locationId: args.locationId, leaveModel: true });
+      if (models.gone.length) ({ plan, refusal } = compile(models.gone));
+      if (refusal) return refusal;
       const changingKeys = Object.keys(plan.body).filter((k) => !plan.collateralKeys.includes(k));
-      const modelNote = (now) => { const text = [goneModelNote(models.gone, record.llm, now), ...models.retiring, ...models.notes].filter(Boolean).join(' '); return text ? { modelNote: text } : {}; };
+      const modelNote = (now) => { const text = [goneModelNote(models.gone, record.llm, now, llm), ...models.retiring, ...models.notes].filter(Boolean).join(' '); return text ? { modelNote: text } : {}; };
       const preview = { body: plan.body, changingKeys, collateralKeys: plan.collateralKeys };
       // ARMING: computed on every call (preview and write) from fresh reads, and bound to this exact PUT body.
       const arming = await outboundArming({ gw, record, spec: args.spec, locationId: args.locationId, agentId: args.agentId, path, body: plan.body });
@@ -3410,7 +3414,9 @@ export const TOOLS = [
       for (const k of changingKeys) if (!writeOnly.has(k)) expected[k] = plan.body[k];
       const save = leavingOut(gw, { read: record, named: changingKeys, shape: (json) => json?.employee ?? json });
       const report = await executeAgentUpdate({
-        plan: { update: { method: 'PUT', path, body: plan.body }, collateralKeys: plan.collateralKeys, before: record, expected, isKnown: isFilledByHighLevel },
+        plan: { update: { method: 'PUT', path, body: plan.body }, collateralKeys: plan.collateralKeys, before: record, expected, mustShow: plan.mustShow, mustBeGone: plan.mustBeGone, isAlone: plan.isAlone,
+          // HighLevel fills the three only beside a fullPrompt. On another bot the same texts are a loss of what stood there.
+          ...(plan.promptOwner === 'fullPrompt' ? { isKnown: isFilledByHighLevel } : {}) },
         gw: save.gw,
       });
       const data = { preview, verification: report.verification, collateral: report.collateral, promptOwner: plan.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...(report.known?.length ? { promptNote: `HighLevel has put its own old standard texts into ${report.known.join(', ')}, as it does when a bot is saved in its app. Nobody has seen yet if a bot with a fullPrompt reads them.` } : {}) };
@@ -3418,7 +3424,8 @@ export const TOOLS = [
         ? ok(data)
         : withFailureData(fail(report.code ?? CODES.ENGINE_ABORT,
           report.detail ?? 'The agent update did not verify.',
-          'Inspect data.collateral and data.verification; the record is live, so re-read before retrying.'), data);
+          plan.isAlone && report.code === 'AGENT_COLLATERAL_CHANGED' && report.verification?.verified ? 'Do not send the change again: it is stored. Tell the user what else reads differently (data.collateral).'
+            : 'Inspect data.collateral and data.verification; the record is live, so re-read before retrying.'), data);
     }, args),
   },
   {

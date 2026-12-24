@@ -30,7 +30,7 @@ function botWorld({ more = {}, unknown = [], also = [], status = 422, refusals =
     if (method === 'GET') return yes(stored);
     assert.equal(method, 'PUT', path); puts.push(structuredClone(body));
     const wrong = left > 0 ? [...places(body, READ_ONLY), ...also] : []; if (wrong.length) { left -= 1; return refuse(wrong, status); }
-    const { employeeName, actions, ...rest } = body; stored = { ...stored, ...rest, ...moves, name: employeeName }; return yes(stored);
+    const { employeeName, actions, ...rest } = body; stored = { ...stored, ...rest, ...moves, name: employeeName ?? stored.name }; return yes(stored);
   };
   const run = (spec, more_ = {}) => tool('update_convai_agent').handler({ locationId: LOC, agentId: BOT, spec, confirm: true, ...more_ }, { state: {}, sleep: async () => {}, makeGw: () => ({ loc: LOC, uid: 'u', call }) });
   return { run, puts, now: () => stored };
@@ -44,34 +44,40 @@ test('each kind of change of a chat bot goes through with the read of 2026-12-24
   }
 });
 
+test('a change that sends only what is named meets no such key at all: one save', async () => {
+  const w = botWorld({ more: { madeWith: 'wizard', k1: 1, k2: 1, k3: 1, ownerId: 'x1' }, unknown: ['madeWith', 'k1', 'k2', 'k3', 'ownerId'] }), r = await w.run({ respondToImages: true });
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.deepEqual(Object.keys(w.puts[0]).sort(), ['locationId', 'respondToImages']); assert.equal(w.puts.length, 1); assert.equal('leftOut' in r.data, false);
+});
+
+// The rest is about a save of the whole record, so it names a field that nobody has seen to go alone.
 test('the next such key: left out, one more save, and one line in the answer', async () => {
-  const w = botWorld({ more: { madeWith: 'wizard' }, unknown: ['madeWith'] }), r = await w.run({ respondToImages: true });
+  const w = botWorld({ more: { madeWith: 'wizard' }, unknown: ['madeWith'] }), r = await w.run({ respondToAudio: true });
   assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.equal(w.puts.length, 2); assert.equal(w.puts[0].madeWith, 'wizard'); const { madeWith, ...rest } = w.puts[0]; assert.deepEqual(w.puts[1], rest, 'nothing else differs');
-  assert.match(r.data.leftOut, /`madeWith`.*its save refuses that key.*without it; the stored value is the same as before\.$/); assert.equal(w.now().respondToImages, true);
+  assert.match(r.data.leftOut, /`madeWith`.*its save refuses that key.*without it; the stored value is the same as before\.$/); assert.equal(w.now().respondToAudio, true);
 });
 
 test('the stored value is gone or another one after such a save: the answer says so, with both values', async () => {
-  const w = botWorld({ more: { madeWith: 'wizard' }, unknown: ['madeWith'], moves: { madeWith: null } }), r = await w.run({ respondToImages: true });
+  const w = botWorld({ more: { madeWith: 'wizard' }, unknown: ['madeWith'], moves: { madeWith: null } }), r = await w.run({ respondToAudio: true });
   assert.equal(r.code, 'AGENT_COLLATERAL_CHANGED'); assert.match(r.data.leftOut, /`madeWith` read "wizard" before and reads null now\. Tell the user\./);
 });
 
 test('no second save: a key that the caller named, more than three keys, another fault beside it, another status', async () => {
-  const named = botWorld({ unknown: ['respondToImages'] }), a = await named.run({ respondToImages: true }); assert.equal(a.ok, false); assert.equal(named.puts.length, 1, 'named'); assert.match(a.detail, /respondToImages should not exist/); assert.equal('leftOut' in a.data, false);
-  const set = botWorld({ unknown: ['actions'] }), b = await set.run({ respondToImages: true }); assert.equal(b.ok, false); assert.equal(set.puts.length, 1, 'the tool sets actions itself');
-  const alike = botWorld({ unknown: ['respondToImages'] }); assert.equal((await alike.run({ respondToImages: false, name: 'Other' })).ok, false); assert.equal(alike.puts.length, 1, 'named with the value that is stored');
-  const place = botWorld({ unknown: ['locationId'] }); assert.equal((await place.run({ respondToImages: true })).ok, false); assert.equal(place.puts.length, 1, 'the account is what the tool sets');
-  const four = { k1: 1, k2: 1, k3: 1, k4: 1 }, many = botWorld({ more: four, unknown: Object.keys(four) }), c = await many.run({ respondToImages: true }); assert.equal(c.ok, false); assert.equal(many.puts.length, 1, 'four keys');
-  const { k4, ...three } = four, few = botWorld({ more: three, unknown: Object.keys(three) }); assert.equal((await few.run({ respondToImages: true })).ok, true, 'three keys'); assert.equal(few.puts.length, 2);
-  const both = botWorld({ more: { madeWith: 1 }, unknown: ['madeWith', 'respondToImages'] }), e = await both.run({ respondToImages: true }); assert.equal(e.ok, false); assert.equal(both.puts.length, 1, 'only one of the two came from the read');
-  const inside = botWorld({ more: { summary: { ...RECORD().summary, madeWith: 1 } }, unknown: ['madeWith'] }); assert.equal((await inside.run({ respondToImages: true })).ok, false); assert.equal(inside.puts.length, 1, 'inside an object that is replaced whole');
-  for (const key of ['id2Id', 'ownerId', 'partnerIds']) { const w = botWorld({ more: { [key]: 'x1' }, unknown: [key] }); assert.equal((await w.run({ respondToImages: true })).ok, false); assert.equal(w.puts.length, 1, `an id: ${key}`); }
-  const beside = botWorld({ more: { madeWith: 1 }, unknown: ['madeWith'], also: ['waitTime must be a number'] }), d = await beside.run({ respondToImages: true }); assert.equal(d.ok, false); assert.equal(beside.puts.length, 1, 'another fault');
-  for (const status of [400, 500]) { const w = botWorld({ more: { madeWith: 1 }, unknown: ['madeWith'], status }); assert.equal((await w.run({ respondToImages: true })).ok, false); assert.equal(w.puts.length, 1, String(status)); }
+  const named = botWorld({ unknown: ['respondToAudio'] }), a = await named.run({ respondToAudio: true }); assert.equal(a.ok, false); assert.equal(named.puts.length, 1, 'named'); assert.match(a.detail, /respondToAudio should not exist/); assert.equal('leftOut' in a.data, false);
+  const set = botWorld({ unknown: ['actions'] }), b = await set.run({ respondToAudio: true }); assert.equal(b.ok, false); assert.equal(set.puts.length, 1, 'the tool sets actions itself');
+  const alike = botWorld({ unknown: ['respondToAudio'] }); assert.equal((await alike.run({ respondToAudio: false, name: 'Other' })).ok, false); assert.equal(alike.puts.length, 1, 'named with the value that is stored');
+  const place = botWorld({ unknown: ['locationId'] }); assert.equal((await place.run({ respondToAudio: true })).ok, false); assert.equal(place.puts.length, 1, 'the account is what the tool sets');
+  const four = { k1: 1, k2: 1, k3: 1, k4: 1 }, many = botWorld({ more: four, unknown: Object.keys(four) }), c = await many.run({ respondToAudio: true }); assert.equal(c.ok, false); assert.equal(many.puts.length, 1, 'four keys');
+  const { k4, ...three } = four, few = botWorld({ more: three, unknown: Object.keys(three) }); assert.equal((await few.run({ respondToAudio: true })).ok, true, 'three keys'); assert.equal(few.puts.length, 2);
+  const both = botWorld({ more: { madeWith: 1 }, unknown: ['madeWith', 'respondToAudio'] }), e = await both.run({ respondToAudio: true }); assert.equal(e.ok, false); assert.equal(both.puts.length, 1, 'only one of the two came from the read');
+  const inside = botWorld({ more: { summary: { ...RECORD().summary, madeWith: 1 } }, unknown: ['madeWith'] }); assert.equal((await inside.run({ respondToAudio: true })).ok, false); assert.equal(inside.puts.length, 1, 'inside an object that is replaced whole');
+  for (const key of ['id2Id', 'ownerId', 'partnerIds']) { const w = botWorld({ more: { [key]: 'x1' }, unknown: [key] }); assert.equal((await w.run({ respondToAudio: true })).ok, false); assert.equal(w.puts.length, 1, `an id: ${key}`); }
+  const beside = botWorld({ more: { madeWith: 1 }, unknown: ['madeWith'], also: ['waitTime must be a number'] }), d = await beside.run({ respondToAudio: true }); assert.equal(d.ok, false); assert.equal(beside.puts.length, 1, 'another fault');
+  for (const status of [400, 500]) { const w = botWorld({ more: { madeWith: 1 }, unknown: ['madeWith'], status }); assert.equal((await w.run({ respondToAudio: true })).ok, false); assert.equal(w.puts.length, 1, String(status)); }
 });
 
 test('refused again after that: the second refusal stands, no third save, and the answer names the key that was left out', async () => {
   let n = 0; const puts = [], gw = { call: async (method, path, body) => { if (method === 'GET') return yes(path.includes('models') ? MODELS : { ...RECORD(), k1: 1, k2: 1 }); puts.push(body); n += 1; return refuse([`property k${n} should not exist`]); } };
-  const r = await tool('update_convai_agent').handler({ locationId: LOC, agentId: BOT, spec: { respondToImages: true }, confirm: true }, { state: {}, sleep: async () => {}, makeGw: () => gw });
+  const r = await tool('update_convai_agent').handler({ locationId: LOC, agentId: BOT, spec: { respondToAudio: true }, confirm: true }, { state: {}, sleep: async () => {}, makeGw: () => gw });
   assert.equal(r.ok, false); assert.equal(puts.length, 2); assert.match(r.detail, /k2 should not exist/); assert.match(r.data.leftOut, /`k1`/);
 });
 

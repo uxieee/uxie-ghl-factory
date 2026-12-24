@@ -165,9 +165,10 @@ export async function modelLook({ named = {}, stored = {}, needsDefault = false,
   const retiring = rows.filter((m) => asked.includes(m.value) && isMap(m.deprecation)).map((m) => `HighLevel retires ${m.value}${typeof m.deprecation.effectiveAt === 'string' ? ` on ${m.deprecation.effectiveAt.slice(0, 10)}` : ''}${typeof m.deprecation.replacement === 'string' ? ` and names ${m.deprecation.replacement} instead` : ''}.`);
   return { refusal: null, notes: [], retiring, read: true, fallback, gone: missing(kept) };
 }
-/** One line on a stored model that is not offered any more. now: llm as the read after the save shows it. */
-export function goneModelNote(gone, before, now) {
+/** One line on a stored model that is not offered any more. now: llm as the read after the save shows it. named: the models that the caller names. */
+export function goneModelNote(gone, before, now, named) {
   if (!gone.length) return undefined;
-  const moved = ['primary', 'secondary'].filter((k) => now && (now[k] || null) !== (before?.[k] || null)).map((k) => `${before?.[k] || 'nothing'} became ${now[k] || 'nothing'}`);
-  return `HighLevel does not offer ${gone.join(' and ')} any more, which this bot has stored. This change ${now ? 'sent' : 'sends'} no model${!now ? '' : moved.length ? `, but HighLevel put another one in its place at this save: ${moved.join(', ')}. Tell the user` : ', and the stored one stays'}. To choose one: update_convai_agent with llm; the list: ${HOW_TO_READ}.`;
+  const moved = ['primary', 'secondary'].filter((k) => now && named?.[k] === undefined && (now[k] || null) !== (before?.[k] || null)).map((k) => `${before?.[k] || 'nothing'} became ${now[k] || 'nothing'}`);
+  const sends = named ? `${now ? 'did' : 'does'} not send it back` : `${now ? 'sent' : 'sends'} no model`;
+  return `HighLevel does not offer ${gone.join(' and ')} any more, which this bot has stored. This change ${sends}${!now ? (named ? ', and HighLevel drops what is not sent' : '') : moved.length ? `, ${named ? 'and it is gone' : 'but HighLevel put another one in its place'} at this save: ${moved.join(', ')}. Tell the user` : ', and the stored one stays'}. To choose one: update_convai_agent with llm; the list: ${HOW_TO_READ}.`;
 }

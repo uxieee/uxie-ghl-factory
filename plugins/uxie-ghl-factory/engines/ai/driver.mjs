@@ -373,17 +373,21 @@ export async function executeAgentPlan({ plan, gw, verifyExpected } = {}) {
 //
 // A partial PUT to /ai-employees/employees/:agentId reset omitted agent-level booleans on 2026-08-28 (F5-04); on
 // 2026-10-30 the same differential, with the booleans set away from default first, MERGED on prompt, V1 flow and V2
-// agents (knowledge sniffs/convai-wave-2026-10-29/live-partial-put-booleans.json). The prompt-bot editor PUTs the
-// whole record, and the plan does too (V2 excepted: it sends the V2 editor's own partial body), so the write is safe
-// whichever is true.
+// agents (knowledge sniffs/convai-wave-2026-10-29/live-partial-put-booleans.json). A prompt bot
+// gets only the named fields where each was seen to go alone (SENT_ALONE, live 2026-12-24), V2 the V2 editor's own partial
+// body, and any other change the whole record.
 //
 // Verifying only what we SET would repeat the original mistake: it is precisely the fields we did
 // NOT set that a bad PUT silently resets. `collateralKeys` is that list, and any movement in it
 // fails the update loudly rather than reporting a clean write.
 const isNothing = (v) => v === undefined || v === null || v === '';
+/** The read of a bot does not hold the same keys each time (two runs of 2026-12-24: one without sleepOnManualMessage, one without builtWithAi). So a key that is
+ *  not there says the same as false, [] and {}: nothing is set. */
+const isUnset = (v) => isNothing(v) || v === false || (typeof v === 'object' && !Object.keys(v).length);
 export async function executeAgentUpdate({ plan, gw } = {}) {
   // isKnown(key, before, after): a change that HighLevel makes by itself at such a save. It is reported in `known`, not as a failure.
-  const { update, collateralKeys = [], before = {}, expected = {}, isKnown = () => false } = plan ?? {};
+  // mustShow: keys that the read shows when they are stored. mustBeGone: places that hold nothing after this save. isAlone: nothing went out but what was named.
+  const { update, collateralKeys = [], before = {}, expected = {}, isKnown = () => false, mustShow = [], mustBeGone = [], isAlone = false } = plan ?? {};
   if (!update) return { ok: false, code: 'AGENT_PLAN_INVALID', phase: 'plan', detail: 'no update in the plan' };
 
   const put = await gw.call(update.method ?? 'PUT', update.path, update.body);
@@ -403,14 +407,15 @@ export async function executeAgentUpdate({ plan, gw } = {}) {
   // 2026-09-25). Both sides are read through the same alias so the collateral check stays even.
   const readShape = (o) => (o && typeof o === 'object' && !('employeeName' in o) && 'name' in o ? { ...o, employeeName: o.name } : (o ?? {}));
   const after = readShape(reread.json?.employee ?? reread.json);
-  const { mismatches, unverified, confirmed } = partitionVerification(after, expected);
+  const { mismatches: other, unverified: absent, confirmed } = partitionVerification(after, expected), at = (o, place) => place.split('.').reduce((v, k) => v?.[k], o), isShown = (place) => mustShow.includes(place.split('.')[0]) && !isUnset(at(expected, place));
+  const stays = mustBeGone.filter((place) => !isNothing(at(after, place))), mismatches = [...other, ...absent.filter(isShown), ...stays], unverified = absent.filter((place) => !isShown(place));
 
   const changed = []; const known = [];
   const beforeRead = readShape(before);
   for (const key of collateralKeys) {
     const b = beforeRead?.[key];
     const a = after?.[key];
-    if (JSON.stringify(b) === JSON.stringify(a) || (isNothing(b) && isNothing(a))) continue;
+    if (JSON.stringify(b) === JSON.stringify(a) || ((isNothing(b) || isNothing(a)) && isUnset(b) && isUnset(a))) continue;
     if (isKnown(key, b, a)) known.push(key); else changed.push({ key, before: b, after: a });
   }
 
@@ -421,10 +426,11 @@ export async function executeAgentUpdate({ plan, gw } = {}) {
     verification: { verified: mismatches.length === 0, mismatches, unverified, confirmed },
     collateral: { unchanged: changed.length === 0, changed },
   };
+  const moved = changed.map((c) => `${c.key} ${JSON.stringify(c.before)} -> ${JSON.stringify(c.after)}`).join('; ');
   if (changed.length) {
     return { ok: false, code: 'AGENT_COLLATERAL_CHANGED', phase: 'verify', ...report,
-      detail: `the update moved ${changed.length} field(s) it was not asked to touch: `
-        + changed.map((c) => `${c.key} ${JSON.stringify(c.before)} -> ${JSON.stringify(c.after)}`).join('; ') };
+      detail: isAlone && !mismatches.length ? `What you named is stored. This save sent nothing else, but ${changed.length} other field${changed.length === 1 ? ' reads' : 's read'} differently after it: ${moved}. HighLevel or another person changed ${changed.length === 1 ? 'it' : 'them'}.`
+        : `the update moved ${changed.length} field(s) it was not asked to touch: ${moved}` };
   }
   if (mismatches.length) return { ok: false, code: 'AGENT_VERIFY_MISMATCH', phase: 'verify', ...report };
   return { ok: true, ...report };

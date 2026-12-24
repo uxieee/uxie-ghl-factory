@@ -22,7 +22,7 @@ function world({ list = LIST, listStatus = 200, bot = null, forgets = false } = 
     if (p.endsWith('/employees/search')) return yes({ employees: [], totalCount: 0 });
     if (method === 'GET') return yes(stored);
     const { employeeName, actions, ...rest } = body; const old = stored;
-    stored = { ...stored, ...rest, id: BOT, name: employeeName, llm: body.llm ? keep(body.llm) : method === 'POST' ? { primary: LIST[0].value } : forgets ? keep(old.llm) : old.llm };
+    stored = { ...stored, ...rest, id: BOT, name: employeeName ?? old.name, llm: body.llm ? keep(body.llm) : method === 'POST' ? { primary: LIST[0].value } : forgets ? keep(old.llm) : old.llm };
     return yes(method === 'POST' ? { id: BOT } : stored, method === 'POST' ? 201 : 200);
   };
   const run = (name, args) => tool(name).handler({ locationId: LOC, ...args }, { state: {}, sleep: async () => {}, makeGw: () => ({ loc: LOC, uid: 'u', call }) });
@@ -59,7 +59,8 @@ test('a bot whose stored model is gone: a change of another field sends no model
   const w = world({ bot: OLD({ primary: 'dust-9', secondary: 'moon-1' }) }), p = await w.run('update_convai_agent', { agentId: BOT, spec: { respondToImages: true } }); assert.equal(p.code, 'CONFIRM_REQUIRED'); assert.match(p.data.preview.modelNote, /does not offer dust-9 any more.*This change sends no model\./); assert.equal('llm' in p.data.preview.body, false);
   const r = await w.run('update_convai_agent', { agentId: BOT, spec: { respondToImages: true }, confirm: true }); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.equal('llm' in w.writes()[0].body, false); assert.deepEqual(w.now().llm, { primary: 'dust-9', secondary: 'moon-1' }); assert.match(r.data.modelNote, /sent no model, and the stored one stays.*get_ai_agent_options/);
   const f = world({ bot: OLD({ primary: 'dust-9' }), forgets: true }), s = await f.run('update_convai_agent', { agentId: BOT, spec: { respondToImages: true }, confirm: true }); assert.equal(s.ok, true, 'the change is stored'); assert.match(s.data.modelNote, /put another one in its place at this save: dust-9 became sun-2\. Tell the user/);
-  const still = world({ bot: OLD({ primary: 'moon-1' }) }), t = await still.run('update_convai_agent', { agentId: BOT, spec: { respondToImages: true }, confirm: true }); assert.deepEqual(still.writes()[0].body.llm, { primary: 'moon-1' }, 'an offered model goes back as before'); assert.equal('modelNote' in t.data, false);
+  const still = world({ bot: OLD({ primary: 'moon-1' }) }), t = await still.run('update_convai_agent', { agentId: BOT, spec: { respondToImages: true }, confirm: true }); assert.equal('llm' in still.writes()[0].body, false, 'only what was named goes out'); assert.equal('modelNote' in t.data, false);
+  const whole = world({ bot: OLD({ primary: 'moon-1' }) }); await whole.run('update_convai_agent', { agentId: BOT, spec: { respondToAudio: true }, confirm: true }); assert.deepEqual(whole.writes()[0].body.llm, { primary: 'moon-1' }, 'in a whole record an offered model goes back');
 });
 
 test('the list cannot be read: without a name the create is refused, with a name it goes on and says what nobody looked at', async () => {
@@ -67,7 +68,7 @@ test('the list cannot be read: without a name the create is refused, with a name
     const w = world(more), r = await w.run('create_convai_agent', { spec: NEW, confirm: true }); assert.equal(r.code, 'VALIDATION_FAILED'); assert.equal(w.writes().length, 0); assert.match(`${r.detail} ${r.remediation}`, /could not be read.*Name one: llm \{primary\}/s);
     const n = await w.run('create_convai_agent', { spec: { ...NEW, llm: { primary: 'moon-1' } }, confirm: true }); assert.equal(n.ok, true, JSON.stringify(n).slice(0, 400)); assert.match(JSON.stringify(n.data.notChecked), /could not be read.*still offers moon-1/);
   }
-  const u = world({ listStatus: 500, bot: OLD({ primary: 'dust-9' }) }), r = await u.run('update_convai_agent', { agentId: BOT, spec: { respondToImages: true }, confirm: true }); assert.equal(r.code, 'AGENT_COLLATERAL_CHANGED', 'the model moved, and the tool says it'); assert.match(r.detail, /dust-9.*sun-2/);
+  const u = world({ listStatus: 500, bot: OLD({ primary: 'dust-9' }) }), r = await u.run('update_convai_agent', { agentId: BOT, spec: { respondToAudio: true }, confirm: true }); assert.equal(r.code, 'AGENT_COLLATERAL_CHANGED', 'the model moved, and the tool says it'); assert.match(r.detail, /dust-9.*sun-2/);
 });
 
 test('the default of the list is the same as the second model of the caller: refused, with what to name', async () => {

@@ -643,18 +643,18 @@ test('compileConvaiUpdateFromRecord drops an EMPTY summary/emailSettings, keeps 
   // cancelEnabled/rescheduleEnabled are FLOW-only and are stripped for a prompt bot by
   // applyBotTypeCleanup — assert on a key that survives for this bot type.
   const base = { id: 'A1', name: 'Zoe', botType: 'PROMPT_BASED_BOT', locationId: 'LOC', autoPilotMaxMessages: 75, goal: 'g' };
-  const empty = compileConvaiUpdateFromRecord({ ...base, summary: {}, emailSettings: {} }, { personality: 'p' }, { agentId: 'A1', locationId: 'LOC' });
+  const empty = compileConvaiUpdateFromRecord({ ...base, summary: {}, emailSettings: {} }, { respondToAudio: true }, { agentId: 'A1', locationId: 'LOC' });
   assert.equal('summary' in empty.body, false);
   assert.equal('emailSettings' in empty.body, false);
   assert.equal(empty.collateralKeys.includes('summary'), false, 'a key never sent cannot be collateral');
   assert.equal(empty.body.autoPilotMaxMessages, 75, 'the whole-record contract still holds for every other key');
 
   const configured = { enabled: true, minimumMessages: 5, inactivity: '1h' };
-  const kept = compileConvaiUpdateFromRecord({ ...base, summary: configured, emailSettings: { from: 'x@y.z' } }, { personality: 'p' }, { agentId: 'A1', locationId: 'LOC' });
+  const kept = compileConvaiUpdateFromRecord({ ...base, summary: configured, emailSettings: { from: 'x@y.z' } }, { respondToAudio: true }, { agentId: 'A1', locationId: 'LOC' });
   assert.deepEqual(kept.body.summary, configured);
   assert.deepEqual(kept.body.emailSettings, { from: 'x@y.z' });
 
-  const nulled = compileConvaiUpdateFromRecord({ ...base, summary: null }, { personality: 'p' }, { agentId: 'A1', locationId: 'LOC' });
+  const nulled = compileConvaiUpdateFromRecord({ ...base, summary: null }, { respondToAudio: true }, { agentId: 'A1', locationId: 'LOC' });
   assert.equal('summary' in nulled.body, false, 'null is the same unset state');
 });
 
@@ -664,7 +664,7 @@ test('compileConvaiUpdateFromRecord drops an EMPTY summary/emailSettings, keeps 
 test('compileConvaiUpdateFromRecord marks `actions` write-only so the read-back is never held to the null it sends', () => {
   const out = compileConvaiUpdateFromRecord(
     { id: 'A1', name: 'Zoe', botType: 'PROMPT_BASED_BOT', locationId: 'LOC', actions: [{ id: 'act1' }], goal: 'g' },
-    { personality: 'p' }, { agentId: 'A1', locationId: 'LOC' },
+    { respondToAudio: true }, { agentId: 'A1', locationId: 'LOC' },
   );
   assert.equal(out.body.actions, null, 'the UI sends null; that does not change');
   assert.deepEqual(out.writeOnlyKeys, ['actions']);
@@ -786,8 +786,8 @@ test('T4: businessName, llm and response style are applied, and a style turns it
   for (const k of ['businessName', 'llm', 'responseLength', 'aiResponseLengthEnabled']) assert.ok(!plan.collateralKeys.includes(k), k);
 });
 
-test('T4: an explicit aiResponseLengthEnabled:false wins over a named style', () => {
-  const plan = compileConvaiUpdateFromRecord(T4_RECORD, { responseLength: 'detailed', aiResponseLengthEnabled: false }, { agentId: 'a', locationId: 'L' });
+test('T4: the switch of the response style can be named alone to take it off (with a style beside it: convai-named-fields.test.mjs)', () => {
+  const plan = compileConvaiUpdateFromRecord(T4_RECORD, { aiResponseLengthEnabled: false }, { agentId: 'a', locationId: 'L' });
   assert.equal(plan.body.aiResponseLengthEnabled, false);
 });
 
@@ -836,8 +836,8 @@ test('t19: spec.fullPrompt is written whole, verified as a set key, and names fu
   const plan = compileConvaiUpdateFromRecord(FP_RECORD, { fullPrompt: '## Instructions\n\nnew whole prompt' }, at);
   assert.equal(plan.body.fullPrompt, '## Instructions\n\nnew whole prompt');
   assert.ok(!plan.collateralKeys.includes('fullPrompt')); assert.equal(plan.promptOwner, 'fullPrompt');
-  // The three frozen fields ride along unchanged as collateral.
-  for (const k of ['personality', 'goal', 'instructions']) { assert.ok(plan.collateralKeys.includes(k)); assert.equal(plan.body[k], FP_RECORD[k]); }
+  // The three old fields stay at home, and are compared after the save.
+  for (const k of ['personality', 'goal', 'instructions']) { assert.ok(plan.collateralKeys.includes(k)); assert.equal(k in plan.body, false); }
   // Allowed on an agent without one (what the builder does), and switches the owner.
   const { fullPrompt, ...noFp } = FP_RECORD;
   assert.equal(compileConvaiUpdateFromRecord(noFp, { fullPrompt: 'x' }, at).promptOwner, 'fullPrompt');
@@ -933,8 +933,8 @@ test('update: the three wave keys land in the PUT body as set keys; every other 
   assert.ok(out.collateralKeys.includes('respondToImages'));
 });
 
-test('update: a stored opener/disclaimer is echoed when the spec does not touch it', () => {
-  const out = compileConvaiUpdateFromRecord(PROMPT_RECORD(), { autoPilotMaxMessages: 74 }, { agentId: 'agent_1', locationId: 'loc_1' });
+test('update: a stored opener/disclaimer is echoed when the whole record goes and the spec does not touch it', () => {
+  const out = compileConvaiUpdateFromRecord(PROMPT_RECORD(), { respondToAudio: true }, { agentId: 'agent_1', locationId: 'loc_1' });
   assert.deepEqual(out.body.outboundOpeningMessage, PROMPT_RECORD().outboundOpeningMessage);
   assert.ok(out.collateralKeys.includes('outboundDisclaimer'));
 });

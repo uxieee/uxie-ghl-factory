@@ -1,5 +1,5 @@
 // Handler tests for update_convai_agent's fullPrompt rule (t19): the refusal returns the stored prompt and sends NO PUT;
-// a fullPrompt write is PUT whole, read back, and the result names the owner. The compiler side is in convai-compiler.test.mjs.
+// a fullPrompt goes alone, is read back, and the result names the owner. The compiler side is in convai-compiler.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TOOLS } from './helpers/tools.mjs';
@@ -26,7 +26,7 @@ test('three fields on a fullPrompt agent: FULLPROMPT_OWNS_PROMPT, currentFullPro
   assert.deepEqual(calls.map((c) => c.method), ['GET']);
 });
 
-test('spec.fullPrompt: PUT whole, read back verified, promptOwner fullPrompt', async () => {
+test('spec.fullPrompt: PUT alone, read back verified, promptOwner fullPrompt', async () => {
   const { calls, d } = deps(RECORD);
   const out = await tool.handler({ locationId: 'L', agentId: 'A1', spec: { fullPrompt: '## Instructions\n\nnew' }, confirm: true }, d);
   assert.equal(out.ok, true, JSON.stringify(out)); assert.equal(out.data.promptOwner, 'fullPrompt');
@@ -51,7 +51,7 @@ function live(record, { fills = FILLS, overwrites = false } = {}) {
   let stored = structuredClone(record); const puts = [];
   const gw = { loc: 'L', uid: 'u', call: async (method, path, body) => {
     if (path.includes('/employees/models')) return { ok: true, status: 200, json: { models: [{ value: 'model-a', default: true }] } };
-    if (method === 'PUT') { puts.push(structuredClone(body)); const old = stored; stored = { ...stored, ...body, name: body.employeeName }; for (const k of THREE) stored[k] = overwrites ? fills[k] : body[k] || old[k] || (body.fullPrompt ? fills[k] : null) || null; }
+    if (method === 'PUT') { puts.push(structuredClone(body)); const old = stored; stored = { ...stored, ...body, name: body.employeeName ?? stored.name }; for (const k of THREE) stored[k] = overwrites ? fills[k] : body[k] || old[k] || (body.fullPrompt ? fills[k] : null) || null; }
     return { ok: true, status: 200, json: structuredClone(stored) };
   } };
   return { puts, now: () => stored, run: (spec, confirm = true) => tool.handler({ locationId: 'L', agentId: 'A1', spec, confirm }, { makeGw: () => gw, state: {}, sleep: async () => {} }) };
@@ -60,16 +60,16 @@ const { personality: _p, goal: _g, instructions: _i, ...BARE } = RECORD, NOTE = 
 
 test("HighLevel fills the empty fields with its own texts: the change is ok, and one line says it, once", async () => {
   for (const empty of [{}, { goal: null, personality: null, instructions: null }, { goal: '', personality: '', instructions: '' }]) {
-    const w = live({ ...BARE, ...empty }), r = await w.run({ name: 'Other' }); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 500)); assert.match(r.data.promptNote, NOTE); assert.equal(r.data.collateral.unchanged, true); assert.equal(w.now().name, 'Other');
-    assert.deepEqual(THREE.filter((k) => w.puts[0][k]), [], 'the tool sends no text of its own'); const again = await w.run({ name: 'Third' }); assert.equal(again.ok, true); assert.equal('promptNote' in again.data, false, 'they stand there now');
+    const w = live({ ...BARE, ...empty }), r = await w.run({ fullPrompt: 'Other' }); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 500)); assert.match(r.data.promptNote, NOTE); assert.equal(r.data.collateral.unchanged, true); assert.equal(w.now().fullPrompt, 'Other');
+    assert.deepEqual(THREE.filter((k) => w.puts[0][k]), [], 'the tool sends no text of its own'); const again = await w.run({ fullPrompt: 'Third' }); assert.equal(again.ok, true); assert.equal('promptNote' in again.data, false, 'they stand there now');
   }
-  const none = await live(BARE, { fills: {} }).run({ name: 'Other' }); assert.equal(none.ok, true, 'not there before and null after is no change'); assert.equal('promptNote' in none.data, false);
-  const some = await live({ ...BARE, goal: 'mine' }).run({ name: 'Other' }); assert.equal(some.ok, true); assert.match(some.data.promptNote, /into personality, instructions, as/);
+  const none = await live(BARE, { fills: {} }).run({ fullPrompt: 'Other' }); assert.equal(none.ok, true, 'not there before and null after is no change'); assert.equal('promptNote' in none.data, false);
+  const some = await live({ ...BARE, goal: 'mine' }).run({ fullPrompt: 'Other' }); assert.equal(some.ok, true); assert.match(some.data.promptNote, /into personality, instructions, as/);
 });
 
 test('any other change of the three stays a failure, also when the read did not hold them before', async () => {
-  for (const fills of [{ ...FILLS, goal: 'Sell bread.' }, { ...FILLS, instructions: `${FILLS.instructions} ` }]) { const r = await live(BARE, { fills }).run({ name: 'Other' }); assert.equal(r.code, 'AGENT_COLLATERAL_CHANGED'); assert.deepEqual(r.data.collateral.changed.map((c) => c.key), [Object.keys(fills).find((k) => fills[k] !== FILLS[k])]); }
-  const lost = await live({ ...BARE, goal: 'mine' }, { overwrites: true }).run({ name: 'Other' }); assert.equal(lost.code, 'AGENT_COLLATERAL_CHANGED', "HighLevel's text in the place of a stored one"); assert.deepEqual(lost.data.collateral.changed.map((c) => c.key), ['goal']); assert.match(lost.data.promptNote, /into personality, instructions, as/);
+  for (const fills of [{ ...FILLS, goal: 'Sell bread.' }, { ...FILLS, instructions: `${FILLS.instructions} ` }]) { const r = await live(BARE, { fills }).run({ fullPrompt: 'Other' }); assert.equal(r.code, 'AGENT_COLLATERAL_CHANGED'); assert.deepEqual(r.data.collateral.changed.map((c) => c.key), [Object.keys(fills).find((k) => fills[k] !== FILLS[k])]); }
+  const lost = await live({ ...BARE, goal: 'mine' }, { overwrites: true }).run({ fullPrompt: 'Other' }); assert.equal(lost.code, 'AGENT_COLLATERAL_CHANGED', "HighLevel's text in the place of a stored one"); assert.deepEqual(lost.data.collateral.changed.map((c) => c.key), ['goal']); assert.match(lost.data.promptNote, /into personality, instructions, as/);
 });
 
 test('an empty text beside a fullPrompt is refused before the write, and the answer says that HighLevel ignores it', async () => {

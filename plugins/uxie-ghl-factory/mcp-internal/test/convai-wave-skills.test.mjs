@@ -112,9 +112,9 @@ test('an armed agent outside its working hours may not fire is recorded as [infe
   assert.match(ref, /released/i);
 });
 
-test('the partial-PUT wording follows the 2026-10-30 measurement and keeps read-merge-write', () => {
+test('the partial-PUT wording follows the 2026-10-30 measurement and says what the tool sends', () => {
   assert.ok(skillMd.split('\n').some((l) => /partial/i.test(l) && /merge/i.test(l) && l.includes('2026-10-30')), 'SKILL.md: partial PUT merged on 2026-10-30');
-  assert.match(skillMd, /read-merge-write/);
+  assert.match(skillMd, /sends only the named fields on a prompt bot/);
 });
 
 test('the workflow specialist knows the native outbound options and their failure modes', () => {

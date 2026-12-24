@@ -160,7 +160,7 @@ the execution and the catalogue does the lookup, so what a skill carries is what
 | `ghl-events` | ticketed and RSVP events: tickets, sessions, speakers, attendees, public registration |
 | `ghl-social-email` | social posts and email campaigns through HighLevel's official commands: what to read and count first, what to ask, how to check. Not proven live by us |
 | `ghl-voice-ai` | phone agents — the behaviour layer the public API cannot see (27 fields vs 51) |
-| `ghl-conversation-ai` | the chat AI Employee. **Configure on the internal rail** (`update_convai_agent` reads, merges and verifies the whole record); the public rail reads the same agents, and the 2026-09/10 wave is internal-only |
+| `ghl-conversation-ai` | the chat AI Employee. **Configure on the internal rail** (`update_convai_agent` changes what you name and verifies the whole record); the public rail reads the same agents, and the 2026-09/10 wave is internal-only |
 | `ghl-knowledge-base` | the content both AI products consume. 5 of its 9 source types have no public equivalent |
 | `ghl-workflow-fast-forward` | move contacts parked at a wait to the next step. Turns a multi-day ladder into minutes. **Write skill, three gates** |
 
