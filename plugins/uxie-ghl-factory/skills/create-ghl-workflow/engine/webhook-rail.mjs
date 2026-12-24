@@ -21,6 +21,16 @@ const REF_RE = /\{\{\s*inboundWebhookRequest(?:\.([A-Za-z0-9_.$-]+))?\s*\}\}/g;
 /** The URL external systems POST to for one inbound_webhook trigger. */
 export const webhookTriggerUrl = (loc, triggerId) => `${WEBHOOK_HOOKS_BASE}/${loc}/webhook-trigger/${triggerId}`;
 
+/** For a read that shows trigger ids: which of them are the secret end of an address. null = none. The id stays in the read, because an edit
+ * and pin_webhook_sample need it; hidden, it would come back as a wrong id in the next write. */
+export function webhookIdNote(triggers) {
+  const hooks = (triggers ?? []).filter((t) => t?.type === WEBHOOK_TRIGGER_TYPE).map((t) => `'${t.name ?? t.id ?? t._id}'`);
+  if (!hooks.length) return null;
+  const one = hooks.length === 1;
+  return `The id${one ? '' : 's'} of the webhook trigger${one ? '' : 's'} ${hooks.join(', ')} ${one ? 'is' : 'are'} the secret end of ${one ? 'its' : 'their'} address: who has it can start this workflow. `
+    + 'Edits need it. Take it out before this goes into a report, a message or a file for others.';
+}
+
 /** Every `{{inboundWebhookRequest[.path]}}` reference in the compiled templates, with the step. */
 export function findWebhookRefs(templates) {
   const refs = [];

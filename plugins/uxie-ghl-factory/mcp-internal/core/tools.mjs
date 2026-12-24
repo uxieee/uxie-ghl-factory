@@ -117,6 +117,7 @@ import { INNER_ATTRIBUTE_TYPE, CATALOG_CORRECTIONS } from '../../skills/create-g
 import { validateForWrite } from '../../skills/create-ghl-workflow/engine/write-validation.mjs';
 import { bypassed, onlyIfCertain } from '../../skills/create-ghl-workflow/engine/allowed-faults.mjs';
 import { reminderKept } from '../../skills/create-ghl-workflow/engine/trigger-times.mjs';
+import { webhookIdNote } from '../../skills/create-ghl-workflow/engine/webhook-rail.mjs';
 import { liveValidate } from '../../skills/create-ghl-workflow/engine/live-validate.mjs';
 import { HELPER_FIDELITY, compileValidators, runBuilderValidators, validatorNamesFor, validatorSource } from './builder-validators.mjs';
 import {
@@ -3989,8 +3990,10 @@ export const TOOLS = [
         templates: doc.json?.workflowData?.templates ?? [],
         triggers,
       });
+      const webhookIds = webhookIdNote(triggers);
       return ok({
         ...digest,
+        ...(webhookIds ? { webhookIds } : {}),
         triggersRead: listed?.response?.ok === true,
         note: listed?.response?.ok
           ? 'Pass `version` back as edit_workflow/repair_workflow expectedVersion to make the write concurrency-safe.'
@@ -4584,6 +4587,7 @@ export const TOOLS = [
           triggers: readTriggers,
         });
       }
+      const hookNote = webhookIdNote(asArray(triggers.json, 'triggers', 'data')); const webhookIds = hookNote ? { webhookIds: hookNote } : {};
       if (args.format === 'spec') {
         const lifted = liftWorkflow({ doc: workflow, triggers: asArray(triggers.json, 'triggers', 'data'), stickyNotes: asArray(notes.json, 'data', 'notes') },
           { catalog: loadCatalog() });
@@ -4597,12 +4601,13 @@ export const TOOLS = [
           note: 'The build format: build_workflow takes it as a new workflow (fresh ids); repair_workflow {spec|specPath} writes it back '
             + 'over this workflow with every stored id kept. stored.frozen holds steps the format cannot express, verbatim; stored.residual '
             + 'restores what the compiler does not reproduce. Credential values are "<redacted>" — restore them before a write.',
+          ...webhookIds,
         };
         if (args.writeTo) {
           const written = writeResultFile(args.writeTo, specResult, 'export_workflow', args);
           if (written.failure) return written.failure;
           return ok({ ...written, workflowId: args.workflowId, name: specResult.name, version: specResult.version,
-            stepCount: lifted.report.steps, frozen: lifted.report.frozen.length, detached: lifted.report.detached.length, refusals: lifted.refusals.length });
+            stepCount: lifted.report.steps, frozen: lifted.report.frozen.length, detached: lifted.report.detached.length, refusals: lifted.refusals.length, ...webhookIds });
         }
         return ok(specResult);
       }
@@ -4619,6 +4624,7 @@ export const TOOLS = [
         workflow,
         triggers: asArray(triggers.json, 'triggers', 'data'),
         stickyNotes: asArray(notes.json, 'data', 'notes'),
+        ...webhookIds,
       };
       if (args.writeTo) {
         const written = writeResultFile(args.writeTo, result, 'export_workflow', args);
@@ -4628,6 +4634,7 @@ export const TOOLS = [
           workflowId: args.workflowId, name: workflow?.name ?? null, status: workflow?.status ?? null, version: workflow?.version ?? null,
           stepCount: workflow?.workflowData?.templates?.length ?? null, triggerCount: result.triggers.length, stickyNoteCount: result.stickyNotes.length,
           ...(workflow?.exportFilter ? { exportFilter: workflow.exportFilter } : {}),
+          ...webhookIds,
           note: 'Full export written to writeTo. A signed URL\'s token (previewUrl, fileUrl) is replaced with "<redacted>" '
             + 'in this file only: get_workflow returns the whole URL, so re-read the workflow for it. It is SCRUBBED: any value under a credential-named key '
             + '(a custom_webhook\'s attributes.authorization, for one) is replaced with "<redacted>" on the KEY '
