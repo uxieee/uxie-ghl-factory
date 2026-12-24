@@ -21,7 +21,7 @@ commit bodies carry the detail.
   tested: we know its place from HighLevel's code only.
 
 ### Changed
-- **A change of a chat bot sends only what you name.** We saw live that HighLevel stores these fields without the rest and leaves all else alone: name, business name, mode, the
+- **A change of a chat bot sends only what you name.** We saw live that HighLevel stores these fields without the rest, and no other field moved: name, business name, mode, the
   number of answers, the models, the summary, waiting and sleeping, the prompt, answers to images. So a change no longer writes over what another person changed in the same
   minute, and a new name does not fill HighLevel's three old text fields any more. For every other field (channels, knowledge bases, response style, voice notes, outbound
   texts, rich replies), and for flow and form bots, the whole record still goes.
