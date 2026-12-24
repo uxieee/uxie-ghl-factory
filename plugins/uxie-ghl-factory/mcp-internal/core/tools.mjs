@@ -155,7 +155,7 @@ import {
   leaves as filterLeaves,
   LIST_IN_APP,
 } from './smart-lists.mjs';
-import { publishStateOf } from './page-publish-state.mjs';
+import { draftIsPublic, draftNote, pageVersions, publishStateOf } from './page-publish-state.mjs';
 import { addressRows, addressRowsOf, hiddenToday, hiddenVariation, isHidden, newPageNote, openedByDomain, readTriggers } from './public-state.mjs';
 import { sayBots } from './bots-of-flow.mjs';
 import { splitStartAnswer } from './split-start.mjs';
@@ -2494,7 +2494,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     willPublish: args.publish === true,
     note: args.publish === true
       ? 'Writes a draft through autosave AND PUBLISHES it: visitors see it where the page has an open address. Nothing outside the named ops changes.'
-      : 'Writes a DRAFT through autosave. Nothing outside the named ops changes. A published page shows neither content nor SEO changes until it is published again (publish:true).' };
+      : `Writes a DRAFT through autosave. Nothing outside the named ops changes. ${draftNote(args.confirm === true ? null : await pageVersions(gw, args.pageId))}` };
   if (args.confirm !== true) {
     // The preview names what a builder save would undo in this page (w7-2, bl-490, bl-517) before anything is written.
     return withFailureData(fail(CODES.CONFIRM_REQUIRED, `${dead && args.publish === true ? `${dead.warning} ` : ''}Funnel page edit preview is ready; no write was sent.`, 'Repeat with confirm:true to autosave the edited draft.'), decoratePageResult({ preview }, pageData));
@@ -2583,7 +2583,12 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     const after = await schema.after({ versionId: built.versionId, answers: [saveCall.value?.json, pub.response], waits: readBackWaits(deps) });
     if (after.attention) attention.push(after.attention); else Object.assign(out, after);
   }
-  return ok(pageAnswer(decoratePageResult(out, pageData), { address: await pageAddress({ gw, args, funnel, waits: readBackWaits(deps) }), published, attention }));
+  const rows = args.publish === true ? null : await pageVersions(gw, args.pageId), address = await pageAddress({ gw, args, funnel, waits: readBackWaits(deps) });
+  if (args.publish !== true) {
+    out.publishState = publishStateOf(rows, { address });
+    const seen = draftIsPublic(out.publishState, address, args); if (seen) attention.push(seen);
+  }
+  return ok(pageAnswer(decoratePageResult(out, pageData), { address, published, attention }));
 }
 
 // find_ghl_site includeRedirects: the read half of the URL-redirect screen (domains, every redirect across
@@ -14454,7 +14459,7 @@ export const TOOLS = [
         ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}), ...(dead ? { deadButtons: dead } : {}),
         note: args.publish === true
           ? 'This writes a draft AND PUBLISHES it: the public sees it at its mapped path, if that address is open (a new page is hidden until edit_funnel op publish-page). It does not map a path that does not already exist.'
-          : 'This writes a DRAFT. It does not publish, and it does not map a public path.',
+          : 'This writes a DRAFT. It does not publish, and it does not map a public path. A page that was never published shows each draft to visitors at once, if its address is open.',
         willPublish: args.publish === true,
         ...(args.seo ? { seo: args.seo } : {}),
         ...(taken.length ? { globalSections: taken } : {}),
@@ -14601,11 +14606,7 @@ export const TOOLS = [
       // three publishes in a row change nothing, which reads exactly like "the write did not land".
       // So the version to publish is not taken by its place: it is the one that THIS save made (builtVersion).
       const built = args.publish === true && stored && (!seoCheck || (seoCheck.result.answer === 'saved' && !seoCheck.failure)) ? await builtVersion({ gw, args, saved: saveCall.value?.json, earlier, waits }) : null;
-      let versions = built?.rows ?? [];
-      if (!built) {
-        const vres = await gw.call('GET', `/funnels/builder/get-versions?pageId=${encodeURIComponent(args.pageId)}`);
-        if (Array.isArray(vres.json)) versions = vres.json;
-      }
+      const versions = built ? built.rows : await pageVersions(gw, args.pageId);
       // fn-4 (2026-11-08): one function (core/page-publish-state.mjs). Each exit reads the address once, after its last write.
       let address = null;
       const stateNow = async (rows, more) => {
@@ -14652,6 +14653,7 @@ export const TOOLS = [
         state = await stateNow(pub.rows, { justPublished: built.versionId });
       } else state = await stateNow(versions);
       const { publishState } = state;
+      const seen = args.publish === true ? null : draftIsPublic(publishState, address, args); if (seen && stored) attention.push(seen);
 
       let render = null;
       if (args.verifyUrl) {

@@ -1,9 +1,33 @@
 // What a funnel page's version list says about what the public URL serves (fn-4, 2026-11-08). One function, used by build_funnel_page
 // before its write and again after a verified publish (the read-back), so the note never describes a state the call has already changed.
-// versions: get-versions rows, newest first ({version_id, pageType, updated_at: {_seconds}}).
+// versions: get-versions rows, newest first ({version_id, pageType, updated_at: {_seconds}}); null when no read shows them.
 // opts.justPublished: the version_id this call published. Only when the live row IS that version does the note say the publish took.
 // opts.address: { hidden } from page-address.mjs. The public URL serves a version only when an address of the page is open; left out = open.
+import { readCall } from './read-back.mjs';
+
+/** The versions of a page, or null when no read shows them. */
+export async function pageVersions(gw, pageId) {
+  try { const r = await gw.call('GET', `/funnels/builder/get-versions?pageId=${encodeURIComponent(pageId)}`); return r?.ok && Array.isArray(r.json) ? r.json : null; } catch { return null; }
+}
+const millis = (v) => { const t = v?.updated_at ?? v?.updatedAt; return (typeof t?._seconds === 'number' ? t._seconds * 1000 + (t._nanoseconds ?? 0) / 1e6 : Date.parse(t)) || 0; };
+const lookAt = (args) => `Look: ${readCall({ tool: 'get_funnel', args: { locationId: args.locationId, funnelId: args.funnelId, view: 'versions', pageId: args.pageId } })}.`;
+
+/** For the preview of a draft (bl-875). A page without a live version serves its newest draft: visitors see unfinished work. rows: pageVersions(). */
+export function draftNote(rows) {
+  if (!rows?.length) return 'A published page shows neither content nor SEO changes until it is published again (publish:true). A page that was never published shows each draft to visitors at once.';
+  return rows.some((v) => v.pageType === 'live') ? 'This page is published: visitors see neither content nor SEO changes until it is published again (publish:true).'
+    : 'This page was never published, so visitors see this draft at once, if its address is open. To work unseen, hide the page first: edit_funnel op unpublish-page.';
+}
+/** The first sentence of the answer to a draft, or null. state: publishStateOf() after the save; address: pageAddress(). */
+export function draftIsPublic(state, address, args) {
+  if (address.hidden === true || state.pinned === true) return null;
+  if (state.pinned === null) return `It is not known if visitors see this draft: the versions of the page could not be read. ${lookAt(args)}`;
+  if (address.hidden === null) return null;      // publicState says that nobody knows it, and publishState what is served
+  return `Visitors see this draft now: the page was never published, and its address is open. To hide it: ${readCall({ tool: 'edit_funnel', args: { locationId: args.locationId, funnelId: args.funnelId, op: 'unpublish-page', pageId: args.pageId, confirm: true } })}. To publish it on purpose: publish:true.`;
+}
+
 export function publishStateOf(versions, { justPublished = null, address = null } = {}) {
+  if (versions === null) return { versions: null, pinned: null, draftsSincePublish: null, staleBySeconds: null, servingNote: 'The versions of this page could not be read, so it is not known if the public URL serves the draft this call just wrote or an older version.' };
   const rows = Array.isArray(versions) ? versions : [];
   const liveIdx = rows.findIndex((v) => v.pageType === 'live');
   const newest = rows[0] ?? null;

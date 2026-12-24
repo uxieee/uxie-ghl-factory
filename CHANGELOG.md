@@ -13,6 +13,10 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Fixed
+- **An edit of a page says when visitors see the draft at once** (bl-875). A page that was never published shows its newest draft to everybody who has the address. The preview says so
+  now, and the answer begins with it and names the call that hides the page.
+
 ### Added
 - **Ask "How did we do last month?"** The assistant now knows which number of HighLevel answers which question: leads, calls, visits, deals, money, reviews, campaigns and
   adverts. It counts in the time zone of the account and says what a number leaves out: an "answered" call can be a voicemail, a won deal is not
