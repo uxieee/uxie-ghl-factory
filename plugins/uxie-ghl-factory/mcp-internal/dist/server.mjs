@@ -159168,16 +159168,25 @@ var MOST_PAGES3 = 20;
 var idOf2 = (r) => r?.id ?? r?._id ?? r?.redirect ?? null;
 var nameOf4 = (r) => r?.name ?? r?.title ?? null;
 var rowOf2 = (r) => ({ id: idOf2(r), name: nameOf4(r), title: r?.title ?? r?.name ?? null, type: r?.type ?? null, updatedAt: r?.updatedAt ?? r?.lastUpdated ?? null });
-var textsOf2 = (o, out = []) => {
-  if (typeof o === "string") out.push(o);
-  else if (Array.isArray(o)) o.forEach((x) => textsOf2(x, out));
-  else if (o && typeof o === "object") Object.values(o).forEach((x) => textsOf2(x, out));
+var LOOKS_HTML = /<[a-z][\s\S]*>/i;
+var htmlBodiesOf = (o, out = []) => {
+  if (typeof o === "string") {
+    if (LOOKS_HTML.test(o)) out.push(o);
+  } else if (Array.isArray(o)) o.forEach((x) => htmlBodiesOf(x, out));
+  else if (o && typeof o === "object") Object.values(o).forEach((x) => htmlBodiesOf(x, out));
   return out;
 };
-var htmlOf = (json3) => textsOf2(json3).find((s) => /<[a-z][\s\S]*>/i.test(s)) ?? "";
-var holdsText = (json3, text4) => text4 !== "" && textsOf2(json3).some((s) => s.includes(text4));
+var htmlOf = (json3) => htmlBodiesOf(json3)[0] ?? "";
 var textOfHtml = (html) => String(html).replace(/<[^>]+>/g, "").trim();
-var storedHolds = (json3, html) => holdsText(json3, html) || holdsText(json3, textOfHtml(html));
+var SHORT_TEXT = 8;
+var storedHolds = (json3, html) => {
+  const bodies = htmlBodiesOf(json3);
+  if (!bodies.length) return false;
+  if (bodies.some((s) => s.includes(html))) return true;
+  const want = textOfHtml(html);
+  if (want.length < SHORT_TEXT) return false;
+  return bodies.some((s) => s.includes(want) || textOfHtml(s).includes(want));
+};
 function checkIds2(args, ...names4) {
   if (!SAFE_ID4.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
   for (const n of names4) if (!SAFE_ID4.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from list_email_templates.");
@@ -159209,7 +159218,7 @@ function proveTarget2(rows3, id, expectedName) {
 async function readData(gw, loc2, id) {
   const r = await gw.call("GET", `/emails/builder/data/${encodeURIComponent(loc2)}/${encodeURIComponent(id)}?isInternal=false`);
   if (!r.ok) return { error: fromHttp(r.status, r.json) };
-  return { json: r.json, html: htmlOf(r.json), holdsMso: /mso/i.test(textsOf2(r.json).join("\n")) };
+  return { json: r.json, html: htmlOf(r.json), holdsMso: /mso/i.test(htmlBodiesOf(r.json).join("\n")) };
 }
 async function workflowsUsing(gw, loc2, templateId) {
   const r = await gw.call("POST", "/workflows/es/search", {

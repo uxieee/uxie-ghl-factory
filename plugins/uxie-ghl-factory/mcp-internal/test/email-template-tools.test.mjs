@@ -140,3 +140,19 @@ test('create of tag-only HTML is not called stored when the read-back holds othe
   const br = await run('create_email_template', { name: 'TEST break', html: '<br>', confirm: true }, fx);
   assert.equal(br.data.holdsText, false); assert.equal(br.data.outcome, 'unconfirmed');
 });
+
+test('create does not count the template name or a short letter as the stored HTML', async () => {
+  const fx = fakeGw();
+  const inner = fx.gw.call;
+  fx.gw.call = async (method, path, body) => {
+    const r = await inner(method, path, body);
+    if (method === 'GET' && path.includes('/emails/builder/data/')) {
+      return { ok: true, status: 200, json: { name: 'First text', editorData: { html: '<p>completely different stored body</p>' } } };
+    }
+    return r;
+  };
+  const named = await run('create_email_template', { name: 'First text', html: '<p>First text</p>', confirm: true }, fx);
+  assert.equal(named.data.holdsText, false); assert.equal(named.data.outcome, 'unconfirmed');
+  const short = await run('create_email_template', { name: 'TEST short', html: '<p>e</p>', confirm: true }, fx);
+  assert.equal(short.data.holdsText, false); assert.equal(short.data.outcome, 'unconfirmed');
+});

@@ -16,16 +16,24 @@ const idOf = (r) => r?.id ?? r?._id ?? r?.redirect ?? null;
 const nameOf = (r) => r?.name ?? r?.title ?? null;
 const rowOf = (r) => ({ id: idOf(r), name: nameOf(r), title: r?.title ?? r?.name ?? null, type: r?.type ?? null, updatedAt: r?.updatedAt ?? r?.lastUpdated ?? null });
 
-const textsOf = (o, out = []) => {
-  if (typeof o === 'string') out.push(o);
-  else if (Array.isArray(o)) o.forEach((x) => textsOf(x, out));
-  else if (o && typeof o === 'object') Object.values(o).forEach((x) => textsOf(x, out));
+const LOOKS_HTML = /<[a-z][\s\S]*>/i;
+const htmlBodiesOf = (o, out = []) => {
+  if (typeof o === 'string') { if (LOOKS_HTML.test(o)) out.push(o); }
+  else if (Array.isArray(o)) o.forEach((x) => htmlBodiesOf(x, out));
+  else if (o && typeof o === 'object') Object.values(o).forEach((x) => htmlBodiesOf(x, out));
   return out;
 };
-const htmlOf = (json) => textsOf(json).find((s) => /<[a-z][\s\S]*>/i.test(s)) ?? '';
-const holdsText = (json, text) => text !== '' && textsOf(json).some((s) => s.includes(text));
+const htmlOf = (json) => htmlBodiesOf(json)[0] ?? '';
 const textOfHtml = (html) => String(html).replace(/<[^>]+>/g, '').trim();
-const storedHolds = (json, html) => holdsText(json, html) || holdsText(json, textOfHtml(html));
+const SHORT_TEXT = 8;
+const storedHolds = (json, html) => {
+  const bodies = htmlBodiesOf(json);
+  if (!bodies.length) return false;
+  if (bodies.some((s) => s.includes(html))) return true;
+  const want = textOfHtml(html);
+  if (want.length < SHORT_TEXT) return false;
+  return bodies.some((s) => s.includes(want) || textOfHtml(s).includes(want));
+};
 
 function checkIds(args, ...names) {
   if (!SAFE_ID.test(String(args.locationId ?? ''))) return fail(CODES.VALIDATION_FAILED, 'locationId must be a plain id', 'Pass the sub-account id.');
@@ -59,7 +67,7 @@ function proveTarget(rows, id, expectedName) {
 async function readData(gw, loc, id) {
   const r = await gw.call('GET', `/emails/builder/data/${encodeURIComponent(loc)}/${encodeURIComponent(id)}?isInternal=false`);
   if (!r.ok) return { error: fromHttp(r.status, r.json) };
-  return { json: r.json, html: htmlOf(r.json), holdsMso: /mso/i.test(textsOf(r.json).join('\n')) };
+  return { json: r.json, html: htmlOf(r.json), holdsMso: /mso/i.test(htmlBodiesOf(r.json).join('\n')) };
 }
 
 async function workflowsUsing(gw, loc, templateId) {
