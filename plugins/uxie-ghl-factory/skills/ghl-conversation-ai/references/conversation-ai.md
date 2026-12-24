@@ -267,9 +267,9 @@ A reset of omitted booleans was recorded on 2026-08-28 (a partial PUT of `knowle
 read back `cancelEnabled` / `rescheduleEnabled` false) and did not reproduce; what differed then is not known.
 
 What `update_convai_agent` sends on a **prompt bot**: only the fields that you name, when each of them was seen to be stored
-without the rest of the record while nothing else moved `[proven-live 2026-10-29 to 2026-12-24]`: name, `businessName`, `mode`,
+without the rest of the record while nothing else moved: name, `businessName`, `mode`,
 `autoPilotMaxMessages`, `llm`, `summary` (both whole), the wait and sleep fields, `fullPrompt`, `goal`, `personality`,
-`instructions`, `respondToImages`. Name any other field, such as `channels`, a knowledge base, the response style or the outbound
+`instructions` `[proven-live 2026-10-29 to 2026-12-24]`, and `respondToImages` `[proven-live 2026-10-29]`. The looks of 24 December did not send a new images switch. Name any other field, such as `channels`, a knowledge base, the response style or the outbound
 fields, and the whole record goes with it, without an unchanged `fullPrompt`. Flow and form bots always get the whole record. In each case it reads again and compares every field
 that it did not set (`AGENT_COLLATERAL_CHANGED` on any drift). The UIs differ: the prompt-bot editor PUTs the whole record on every save,
 and the V2 flow editor sends only `{locationId, cancelEnabled, rescheduleEnabled}`. On a V2 agent the tool sends exactly

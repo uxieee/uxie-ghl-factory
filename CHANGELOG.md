@@ -60,7 +60,7 @@ All else was tested with recorded and made-up answers of HighLevel. Not run live
   HighLevel's answer to a new course does not name the account. What our own create has made for this account now counts as its own, also for a new pipeline and its stages.
 - **In the folder of a client, a funnel or a bot of another client is not shown at the first look any more** (bl-1605). Some answers of HighLevel do not say whose they are: five views of a funnel, its
   numbers and orders, the content of a page, the numbers and logs of a bot. There the server now reads first whose object it is, once for each. What belongs to another client, or
-  what nobody can read, is not shown, and the refusal names the list that helps. Of 2,802 recorded calls none is newly refused.
+  what nobody can read, is not shown, and the refusal names the list that helps.
 - The assistant no longer says that HighLevel has no official command for the forecast, for sending a document or contract, for posts to a community group, and for copying,
   sorting and restoring a pipeline or setting who may see it.
 
