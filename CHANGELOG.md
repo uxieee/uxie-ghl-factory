@@ -11,25 +11,40 @@ and `.codex-plugin/plugin.json` (Codex). Both carry the same version, enforced b
 This file starts at 0.25.0. Earlier releases are recorded in the git history, where the
 commit bodies carry the detail.
 
-## [Unreleased]
+## [1.53.0] — 2026-12-24
+
+**A chat bot can be changed without writing over the rest, an invoice keeps its day, and a phone agent can get a new name without the old save.**
+A handover that our tool writes was stored and did not run in a live chat on 24 December: do not tell a client that it works until a live talk shows its tag or its task.
+
+What ran in a live test account, with a separate read after each change:
+- 24 December: a chat bot was made, then only the named fields changed; a new name left the three old texts empty; a new first model kept the second model;
+- 23 December: a phone agent got a new name and new hours, stored; on a copy the first change, the name, set the voice provider from ELEVEN_LABS to RETELL, and the voice id stayed the same;
+- 24 December: a phone agent got a new name, stored, and nothing else moved;
+- 24 December: an invoice whose name alone was changed: in one round the issue date moved; after the repair both days stayed;
+- 24 December: a course that was just made got its first chapter;
+- 24 December: the health round of 13 objects was green on this version after the merge with 1.52.0.
+
+All else was tested with recorded and made-up answers of HighLevel. Not run live: a flow bot, a form bot, and a handover that really passes the chat to a person.
 
 ### Added
 - **Ask "How did we do last month?"** The assistant now knows which number of HighLevel answers which question: leads, calls, visits, deals, money, reviews, campaigns and
   adverts. It counts in the time zone of the account and says what a number leaves out: an "answered" call can be a voicemail, a won deal is not
-  money, and visits that nobody marked say nothing about no-shows (in one account only 3 of 235 bookings were marked). Most of it comes from HighLevel's documentation; what we ran ourselves is marked.
+  money, and visits that nobody marked say nothing about no-shows (in one account 3 of 235 bookings were marked as no-show). Most of it comes from HighLevel's documentation; what we ran ourselves is marked.
 - **Ask "What did the bot tell this person, and why did it hand over?"** The skill for chat bots names three reads for it. A handover that our tool wrote was stored and did not run in a live chat on 24 December: do not tell a client that it works until a live talk shows its tag or its task. The check of an agent no longer says that the handover ran.
 
 ### Changed
-- **A change of a chat bot sends only what you name.** We saw live that HighLevel stores these fields without the rest, and no other field moved: name, business name, mode, the
-  number of answers, the models, the summary, waiting and sleeping, the prompt, answers to images. So a change no longer writes over what another person changed in the same
-  minute, and a new name does not fill HighLevel's three old text fields any more. For every other field (channels, knowledge bases, response style, voice notes, outbound
-  texts, rich replies), and for flow and form bots, the whole record still goes.
-- **A chat bot keeps its second model when you change the first one** (bl-1609), and the other way round. HighLevel drops the one that is not sent. `secondary: null` takes it away.
+- **A change of a chat bot sends only what you name.** We saw live that HighLevel stores these fields without the rest, and no other field moved: name, business name, the
+  number of answers, both models together, the summary, and waiting and sleeping. So a change no longer writes over what another person changed in the same minute, and a new
+  name does not fill HighLevel's three old text fields any more. A new prompt on a bot whose three old texts already stood left those texts as they were. A new prompt on a bot
+  whose three old texts were empty filled those three texts. Our tool set the length of an answer to concise: the length and its switch were stored, and nothing else moved;
+  that save sent the whole record. A length sent alone was not stored. On 29 October a change of mode alone was stored, and nothing else moved. On 30 October answers to images were set, and they stayed after a later change of another field. 24 December did not send a new mode or a new switch for images.
+  For every other field (channels, knowledge bases, response style, voice notes, outbound texts, rich replies), and for flow and form bots, the whole record still goes.
+- **A chat bot keeps its second model when you change the first one** (bl-1609). HighLevel drops the one that is not sent. `secondary: null` takes it away. Not run live: a change of only the second model.
 - **What HighLevel answers with "ok" and does not store is refused before the save**, on a chat bot with a prompt (not a flow or form bot): an empty text for goal, personality or
   instructions where a text stands, and a response length in a call that also sets its switch to off. To switch the length on without one is refused too when the bot has none
   stored, because HighLevel wants a length with it.
 - **A new name for a phone agent no longer goes through the save that once changed its model** (bl-468). A name or new hours now go by a small request of their own. Live on
-  2026-12-24: both were stored, and nothing else moved. On a copy the first change, the name, set the voice provider from ELEVEN_LABS to RETELL; the voice id stayed the same.
+  2026-12-23: on a new agent a new name and new hours were stored, and nothing else moved. 2026-12-24: a new name was stored, and nothing else moved. On a copy the first change, the name, set the voice provider from ELEVEN_LABS to RETELL; the voice id stayed the same.
   Not run: an agent of an older model, a speech-to-speech agent, and the hours as the first change of a copy; and nobody has listened to the voice. Before the save you see a
   warning for a copy, and for an agent with the model gpt-4o when you change anything other than the name or the hours. After it you see what else changed, where callers still
   hear the old name, and what HighLevel did not save although it said yes.
@@ -40,7 +55,7 @@ commit bodies carry the detail.
 
 ### Fixed
 - **An edit of an invoice no longer moves its date by a day** (bl-1618). HighLevel stores the dates in the time zone of the account and wants plain days back. The skill for payments now
-  says how to turn one into the other. Live on 2026-12-24 in Asia/Manila: with the short way the issue date moved, with the right way both dates stayed.
+  says how to turn one into the other. Live on 2026-12-24 in Asia/Manila: when only the name changed, one round moved the issue date; after the repair both days stayed.
 - **A course that was just made can get its first chapter** (bl-1611). In the folder of a client, `raw_request` refused the next step with "nobody can say whose object", because
   HighLevel's answer to a new course does not name the account. What our own create has made for this account now counts as its own, also for a new pipeline and its stages.
 - **In the folder of a client, a funnel or a bot of another client is not shown at the first look any more** (bl-1605). Some answers of HighLevel do not say whose they are: five views of a funnel, its
