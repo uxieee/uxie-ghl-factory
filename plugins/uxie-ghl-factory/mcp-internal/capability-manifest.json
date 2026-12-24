@@ -854,7 +854,7 @@
   {
     "tool": "list_account_entities",
     "method": "GET",
-    "path": "/integrations/facebook/{loc}/pages"
+    "path": "/workflow/{loc}/facebook/linked-pages"
   },
   {
     "tool": "list_account_entities",

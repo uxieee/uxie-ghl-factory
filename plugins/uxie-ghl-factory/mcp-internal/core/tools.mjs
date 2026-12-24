@@ -6702,7 +6702,7 @@ export const TOOLS = [
       { method: 'GET', path: '/emails/builder' },
       { method: 'GET', path: '/events-management/events/options' },
       { method: 'GET', path: '/funnels/funnel/list' },
-      { method: 'GET', path: '/integrations/facebook/{loc}/pages' },
+      { method: 'GET', path: '/workflow/{loc}/facebook/linked-pages' },
       { method: 'GET', path: '/links/' },
       { method: 'GET', path: '/locations/{loc}/templates' },
       { method: 'GET', path: '/membership/locations/{loc}/offers' },

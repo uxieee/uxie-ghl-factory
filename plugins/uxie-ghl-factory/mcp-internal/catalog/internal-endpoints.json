@@ -16121,9 +16121,7 @@
       "provenFor": [
         "agency-admin-bearer"
       ],
-      "coveredBy": [
-        "list_account_entities"
-      ],
+      "coveredBy": [],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -35199,7 +35197,9 @@
       "rail": "workflow",
       "kind": "read",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "list_account_entities"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -62683,9 +62683,7 @@
       "provenFor": [
         "agency-admin-bearer"
       ],
-      "coveredBy": [
-        "list_account_entities"
-      ],
+      "coveredBy": [],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -80183,7 +80181,9 @@
       "rail": "ai",
       "kind": "read",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "list_account_entities"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",

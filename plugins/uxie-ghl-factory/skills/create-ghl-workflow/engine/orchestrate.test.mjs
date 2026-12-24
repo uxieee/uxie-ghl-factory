@@ -264,7 +264,7 @@ test('fetchEntities URL-encodes hostile location ids in every request', async ()
     new RegExp(`^/membership/locations/${pathValue}/offers$`),
     new RegExp(`^/membership/locations/${pathValue}/products\\?`),
     new RegExp(`^/locations/${pathValue}/templates\\?`),
-    new RegExp(`^/integrations/facebook/${pathValue}/pages\\?`),
+    new RegExp(`^/workflow/${pathValue}/facebook/linked-pages$`),
   ];
   // the coupons leg carries the location as altId= (that endpoint's own contract)
   const altValue = new URLSearchParams({ altId: locationId }).toString();

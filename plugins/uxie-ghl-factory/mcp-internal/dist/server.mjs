@@ -16298,9 +16298,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           provenFor: [
             "agency-admin-bearer"
           ],
-          coveredBy: [
-            "list_account_entities"
-          ],
+          coveredBy: [],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -35382,7 +35380,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "read",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "list_account_entities"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -62872,9 +62872,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           provenFor: [
             "agency-admin-bearer"
           ],
-          coveredBy: [
-            "list_account_entities"
-          ],
+          coveredBy: [],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -80372,7 +80370,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "read",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "list_account_entities"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -239560,11 +239560,12 @@ var ENTITY_REGISTRY = [
     pick: (j) => recordsFrom(j?.funnels, j),
     project: (x) => ({ id: x._id || x.id, name: x.name })
   },
+  // Old GET /integrations/facebook/{loc}/pages answered 404 on 2026-12-25. The live list is linked-pages.
   {
     key: "fbPages",
-    path: (loc2) => `/integrations/facebook/${p(loc2)}/pages?getAll=true`,
+    path: (loc2) => `/workflow/${p(loc2)}/facebook/linked-pages`,
     pick: (j) => recordsFrom(j?.pages, j),
-    project: (x) => ({ id: x.facebookPageId || x.id, name: x.facebookPageName || x.name })
+    project: (x) => ({ id: x.facebookPageId || x.pageId || x.id, name: x.facebookPageName || x.pageName || x.name })
   },
   // limit=100 was REFUSED on every call ("limit must not be greater than 21", 422, measured
   // 2026-09-23), and a failed leg reads as an empty list, so a template could never be named. Paged
@@ -258432,7 +258433,7 @@ var TOOLS2 = [
       { method: "GET", path: "/emails/builder" },
       { method: "GET", path: "/events-management/events/options" },
       { method: "GET", path: "/funnels/funnel/list" },
-      { method: "GET", path: "/integrations/facebook/{loc}/pages" },
+      { method: "GET", path: "/workflow/{loc}/facebook/linked-pages" },
       { method: "GET", path: "/links/" },
       { method: "GET", path: "/locations/{loc}/templates" },
       { method: "GET", path: "/membership/locations/{loc}/offers" },

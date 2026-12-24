@@ -85,9 +85,10 @@ export const ENTITY_REGISTRY = [
   { key: 'funnels', path: (loc) => `/funnels/funnel/list?${q(loc, { type: 'funnel', offset: '0', limit: '200' })}`,
     pick: (j) => recordsFrom(j?.funnels, j), project: (x) => ({ id: x._id || x.id, name: x.name }) },
 
-  { key: 'fbPages', path: (loc) => `/integrations/facebook/${p(loc)}/pages?getAll=true`,
+  // Old GET /integrations/facebook/{loc}/pages answered 404 on 2026-12-25. The live list is linked-pages.
+  { key: 'fbPages', path: (loc) => `/workflow/${p(loc)}/facebook/linked-pages`,
     pick: (j) => recordsFrom(j?.pages, j),
-    project: (x) => ({ id: x.facebookPageId || x.id, name: x.facebookPageName || x.name }) },
+    project: (x) => ({ id: x.facebookPageId || x.pageId || x.id, name: x.facebookPageName || x.pageName || x.name }) },
 
   // limit=100 was REFUSED on every call ("limit must not be greater than 21", 422, measured
   // 2026-09-23), and a failed leg reads as an empty list, so a template could never be named. Paged
