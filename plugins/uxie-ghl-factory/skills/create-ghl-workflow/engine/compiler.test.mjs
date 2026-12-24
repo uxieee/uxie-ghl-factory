@@ -1083,3 +1083,20 @@ test('CONTROL: a raw (builder-made) router step is carried through; if_else stil
   const ifElse = { ref: 'i', type: 'if_else', name: 'If', branches: [{ name: 'A', conditions: [{ conditionType: 'contact_detail', tag: 'a' }], then: [] }, { name: 'None', else: true, then: [] }] };
   assert.doesNotThrow(() => compile({ ...oneNode(ifElse), graph: [ifElse] }, ctx()));
 });
+test('bl-312: saveResponse true without a saved test warns that the drawer needs the test', () => {
+  const warnings = [];
+  const ir = { name: 'Hook', triggers: [{ ref: 't', type: 'contact_tag', name: 'T', filters: [] }],
+    graph: [{ ref: 'h', kind: 'action', type: 'custom_webhook', name: 'Hook', attributes: { event: 'CUSTOM', method: 'POST', url: 'https://example.com/hook', saveResponse: true } }] };
+  const step = compile(ir, { ...ctx(), warn: (m) => warnings.push(m) }).autoSaveBody.workflowData.templates[0];
+  assert.equal(step.attributes.saveResponse, true);
+  assert.equal(step.attributes.webhookResponse.isSampleRequested, false);
+  assert.ok(warnings.some((w) => /saveResponse/.test(w) && /test/.test(w) && /Hook/.test(w)), warnings.join('\n'));
+});
+test('bl-312: a saved webhook test does not warn', () => {
+  const warnings = [];
+  const ir = { name: 'Hook', triggers: [{ ref: 't', type: 'contact_tag', name: 'T', filters: [] }],
+    graph: [{ ref: 'h', kind: 'action', type: 'custom_webhook', name: 'Hook', attributes: { event: 'CUSTOM', method: 'POST', url: 'https://example.com/hook', saveResponse: true,
+      webhookResponse: { isSampleRequested: true, status: 200, data: { ok: true }, headers: {}, selectedContact: '' } } }] };
+  compile(ir, { ...ctx(), warn: (m) => warnings.push(m) });
+  assert.equal(warnings.filter((w) => /saveResponse/.test(w)).length, 0, warnings.join('\n'));
+});

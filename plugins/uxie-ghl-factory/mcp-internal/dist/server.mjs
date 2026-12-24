@@ -235000,6 +235000,13 @@ function compile(ir, ctx) {
       if (!out || typeof out !== "object" || Array.isArray(out) || !Object.keys(out).length)
         ctx.warn(`custom_code '${t.name ?? t.id}': attributes.output is ${out === void 0 ? "missing" : "empty"} \u2014 the builder requires a successful "Run test" (POST /custom-code/run-test) and will show an error on this step until one is run in the UI`);
     }
+    for (const t of templates) {
+      if (t?.type !== "custom_webhook" || t.attributes?.saveResponse !== true) continue;
+      const sample = t.attributes?.webhookResponse;
+      const saved = sample && sample.isSampleRequested === true && Number(sample.status) < 400;
+      if (!saved)
+        ctx.warn(`custom_webhook '${t.name ?? t.id}': saveResponse is true, but no successful test is saved. The drawer refuses Save until a test request runs (POST /workflow/{locationId}/run-single-action) and webhookResponse.isSampleRequested is true with a status below 400. That test SENDS the request.`);
+    }
   }
   enforceConditions(templates, ctx, frozenT);
   enforceDueDates(templates);
