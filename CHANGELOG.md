@@ -11,7 +11,7 @@ and `.codex-plugin/plugin.json` (Codex). Both carry the same version, enforced b
 This file starts at 0.25.0. Earlier releases are recorded in the git history, where the
 commit bodies carry the detail.
 
-## [1.53.0] — 2026-12-24
+## [1.53.0] — 2026-12-25
 
 **A chat bot can be changed without writing over the rest, an invoice keeps its day, and a phone agent can get a new name without the old save.**
 A handover that our tool writes was stored and did not run in a live chat on 24 December: do not tell a client that it works until a live talk shows its tag or its task.
