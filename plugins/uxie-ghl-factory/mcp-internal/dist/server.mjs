@@ -156775,6 +156775,14 @@ function makeW6cTools(deps) {
         if (!wf.ok) return fromHttp(wf.status, wf.json);
         const step = stepPathOf2(wf.json, args.stepId);
         if (!step) return fail(CODES.VALIDATION_FAILED, `no A/B Test step '${args.stepId}' in this workflow`, (wf.json?.workflowData?.templates ?? []).some((t) => t?.id === args.stepId && t.type === "workflow_split") ? 'This is a plain Split, not an A/B Test step. get_workflow_step_counts with groupBy ["stepId"] gives one row for each path, and one for each step inside it.' : "Use the step id of a workflow_ab_test step.");
+        if (wf.json?.status === "draft") return ok({
+          stepId: args.stepId,
+          status: "draft",
+          winnerPathId: null,
+          paths: [],
+          absent: (step.attributes?.paths ?? []).map((p2) => p2.id),
+          note: "A draft has no stats. HighLevel answers zeros for a draft; those zeros are not a result. Publish the workflow, then read again."
+        });
         const pathIds = (step.attributes?.paths ?? []).map((p2) => p2.id);
         const query = `workflowId=${wid}&stepId=${encodeURIComponent(args.stepId)}`;
         const stats = await gw.call("GET", `/workflow/${loc2}/split/stats?${query}&${pathIdsQuery(pathIds, AB_PATHIDS_FORM)}`);

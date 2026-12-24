@@ -31,9 +31,10 @@ function mockGw(routes) {
   };
   return { gw, calls, deps: { makeGw: () => gw, state: {} } };
 }
-const abWorkflow = { _id: 'wid1', name: 'AB', status: 'draft', workflowData: { templates: [
+const abWorkflow = { _id: 'wid1', name: 'AB', status: 'published', workflowData: { templates: [
   { id: 'step1', type: 'workflow_ab_test', attributes: { paths: DEFS } },
 ] } };
+const draftWorkflow = { ...abWorkflow, status: 'draft' };
 
 test('pathIdsQuery pins all three serialisations: csv, repeated key, and the axios bracket form (AB:88)', () => {
   assert.equal(pathIdsQuery(['a', 'b'], 'csv'), 'pathIds=a,b');
@@ -99,6 +100,20 @@ test('declareWinnerRequest builds the POST for the declare-winner route, with an
 test('declareWinnerRequest encodes the ids in the query', () => {
   const req = ab.declareWinnerRequest('LOC', 'w/1', 's 1');
   assert.equal(req.query, 'workflowId=w%2F1&stepId=s%201');
+});
+
+test('get_ab_test_stats on a draft says a draft has no stats, and does not report the zeros HighLevel returns', async () => {
+  const { deps, calls } = mockGw([
+    { method: 'GET', path: '/workflow/LOC/wid1', respond: { ok: true, status: 200, json: draftWorkflow } },
+    { method: 'GET', path: '/workflow/LOC/split/stats', respond: { ok: true, status: 200, json: { abTest: { status: 'running', perPath: { pA: { entered: 0, converted: 0 }, pB: { entered: 0, converted: 0 } } } } } },
+    { method: 'GET', path: '/workflow/LOC/split/isExecuted', respond: { ok: true, status: 200, json: { isStepExecuted: false } } },
+  ]);
+  const out = await tool('get_ab_test_stats').handler({ locationId: 'LOC', workflowId: 'wid1', stepId: 'step1' }, deps);
+  assert.equal(out.ok, true);
+  assert.equal(out.data.status, 'draft');
+  assert.deepEqual(out.data.paths, []);
+  assert.match(String(out.data.note ?? out.detail ?? ''), /draft has no stats/i);
+  assert.equal(calls.some((c) => c.path.includes('split/stats')), false, 'a draft does not ask for stats that are not there');
 });
 
 test('get_ab_test_stats reads the workflow for the path ids, then stats and isExecuted, and rolls the stats up', async () => {
