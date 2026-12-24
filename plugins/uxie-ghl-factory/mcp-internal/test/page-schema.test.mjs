@@ -3,9 +3,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LOC, para, pageOf, savedPage } from './helpers/page-fake.mjs';
+import { AT, LOC, para, pageOf, savedPage } from './helpers/page-fake.mjs';
 import { tempDir } from './_tmp.mjs';
 import { schemaIdOf } from '../core/page-schema.mjs';
+import { registerTools } from '../core/tools.mjs';
 
 const OWN = { '@type': 'LocalBusiness', name: 'Shop' };
 const row = (n, pageType, more = {}) => ({ version_id: `old-${n}`, pageType, updated_at: { _seconds: n, _nanoseconds: 0 }, ...more });
@@ -62,4 +63,19 @@ test('HighLevel writes a schema by itself: the answer says from what, and how to
   const quiet = await finished({ versions: [row(5, 'live')], schemas: {}, hasAi: false }); const q = await ways.compose(quiet, { publish: true }); assert.equal('attention' in q.data, false); assert.equal('schemaMarkup' in q.data, false);
   // A draft: nothing is written yet, so there is no more read.
   const draft = await finished(); await ways.edit(draft); assert.equal(draft.calls.some((c) => c.path.startsWith('/schema-markup/')), false);
+});
+
+// ---- bl-1600: the schema of another account ----
+const OTHER = 'LocOther000000000003';
+/** The page tool behind the bound server, as an agent meets it. */
+function bound(p) { const tools = {}; registerTools({ registerTool: (n, _, run) => { tools[n] = run; } }, { ...p.deps, sleep: async () => {} }); return async (args) => JSON.parse((await tools.build_funnel_page({ ...AT, ...args })).content[0].text); }
+test('a page that carries the schema of another account: the refusal names the schema and the way out, before anything is written', async () => {
+  const theirs = ({ path }) => (path.startsWith('/schema-markup/schemas/') ? { ok: true, status: 200, json: { id: 'own-1', locationId: OTHER, jsonLd: OWN } } : undefined);
+  const edit = { stepName: 'Terms', edits: [{ op: 'replace-text', oldText: 'one', newText: 'two' }], publish: true };
+  for (const [what, args] of [['an edit', { ...edit, confirm: true }], ['an edit with SEO', { ...edit, seo: { title: 'New' }, confirm: true }], ['only SEO', { stepName: 'Terms', seo: { title: 'New' }, publish: true, confirm: true }], ['a full build', { sections: [para('new')], publish: true, confirm: true }], ['the preview of an edit', edit]]) {
+    const p = await finished({ fault: theirs }), r = await bound(p)(args); assert.equal(r.ok, false, what); assert.equal(r.code, 'LOCATION_FORBIDDEN', what);
+    assert.match(r.detail, /^this page carries the schema \(JSON-LD, its data for search engines\) of another account \(own-1\), so it is not published$/, what); assert.match(r.remediation, /^Nothing was written\. .*copied.*In the page builder, open the SEO panel, Schema markup: delete it or write your own, and save the page there\. Then send the same call again\./, what); assert.doesNotMatch(JSON.stringify(r), /internal-connect|LocOther/, `${what}: another folder is no way out`);
+    assert.equal(p.calls.filter((c) => c.method !== 'GET').length, 0, what);
+  }
+  const draft = await finished({ fault: theirs }), saved = await bound(draft)({ ...edit, publish: false, confirm: true }); assert.equal(saved.ok, true, 'a draft is saved as before'); const own = await finished(), fine = await bound(own)({ ...edit, confirm: true }); assert.equal(fine.ok, true, JSON.stringify(fine).slice(0, 400)); assert.equal(fine.data.schemaMarkup.kept, true);
 });

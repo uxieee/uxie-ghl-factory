@@ -2495,6 +2495,8 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     note: args.publish === true
       ? 'Writes a draft through autosave AND PUBLISHES it: visitors see it where the page has an open address. Nothing outside the named ops changes.'
       : `Writes a DRAFT through autosave. Nothing outside the named ops changes. ${draftNote(args.confirm === true ? null : await pageVersions(gw, args.pageId))}` };
+  // Read before the preview and before every write: the schema of another account stops a publish.
+  if (args.publish === true) await schema.before();
   if (args.confirm !== true) {
     // The preview names what a builder save would undo in this page (w7-2, bl-490, bl-517) before anything is written.
     return withFailureData(fail(CODES.CONFIRM_REQUIRED, `${dead && args.publish === true ? `${dead.warning} ` : ''}Funnel page edit preview is ready; no write was sent.`, 'Repeat with confirm:true to autosave the edited draft.'), decoratePageResult({ preview }, pageData));
@@ -2534,7 +2536,6 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     landed = sent.landed ?? null;
   }
   const earlier = args.publish === true ? await versionsBefore({ gw, args }) : null;
-  if (args.publish === true) await schema.before();
   const saveCall = await safeGatewayCall(() => gw.call('POST', `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
     { ...withPopupFlag(autosaveEnvelope({ funnelId: args.funnelId, pageData, pageVersion: args.pageVersion })), meta: seo ? seo.meta : keepMeta, ...schema.body }, ...(globals?.pages.length ? [{ copyOf: globals.pages }] : [])));
   const draftFailure = await settleWrite(saveCall, {

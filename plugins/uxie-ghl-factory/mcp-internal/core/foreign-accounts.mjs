@@ -263,7 +263,7 @@ const thrown = (failure) => Object.assign(new Error(failure.detail), { code: fai
  * isRead(method, path): a POST that only reads. rowOf(method, path): the path of the catalogue ("/calendars/{id}"), or null. asksBy(method, path): the
  * words of the query that the catalogue knows for this route.
  * isCheck(method, path): a request that only judges its body and stores nothing. A tool can say that it copies: call(method, path, body, {copyOf: [the
- * objects as it has read them]}). raw_request has no such word.
+ * objects as it has read them]}), and what an object of another account means for its answer: {ifForeign: {detail, remediation}}. raw_request has no such word.
  * → { deps: for the tool, before(): a refusal or null, after(result): the answer or a refusal }
  */
 export function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyChecks, rowOf = () => null, asksBy = () => [], clock = Date.now, waits = WAITS }) {
@@ -353,8 +353,9 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     else stop(refusal('this object belongs to another account, as an earlier answer said, and its own GET does not say whose it is now', `Nothing is shown, and this request changed nothing.${ofServer(id)} If the object has moved to this account, ask for a list of this account whose rows name the account: when the object is in it, the same call goes through.`));
   };
 
-  /** Stops the tool when the answer belongs to another account. */
-  const lookAt = (json, path, verb, wrote = false) => {
+  /** Stops the tool when the answer belongs to another account. words: {detail, remediation} of a tool that knows what this object is for: another
+   *  folder is no way out for a part that OUR object names. */
+  const lookAt = (json, path, verb, wrote = false, words = null) => {
     if (MANY_ACCOUNTS.test(String(path))) return;
     const owners = ownersIn(json), foreign = owners.filter((id) => !mine().has(id));
     const rows = layersOf(json).flatMap((top) => [top, ...Object.values(top)]).flat().filter(isMap).map((row) => row._id ?? row.id).filter(isId);
@@ -362,6 +363,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     if (!foreign.length && !listed) return;
     const ofServer = !listed && foreign.every((id) => allowed.has(id));
     if (!wrote) remember(state, json, '', theirs());      // whose these objects are is known now, for the next call
+    if (words && !wrote) stop(fail(CODES.LOCATION_FORBIDDEN, words.detail, words.remediation));
     stop(refusal(listed || foreign.length < owners.length ? `the answer to this ${verb} request holds rows of another account` : `this object belongs to another account${ofServer ? ' than the one that the call names' : ''}`,
       wrote ? 'HighLevel has taken this write: look at the object in HighLevel.' : `Nothing is shown, and this request changed nothing.${ofServer ? ' Call again with the locationId of the account that holds it.' : ''}`));
   };
@@ -488,7 +490,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     const answer = (await ownerFirst(request)) ?? await run();
     if (!answer?.ok) return answer;
     if (changes) landed += 1;
-    lookAt(answer.json, path, verb, changes); movedHere(request, answer.json);
+    lookAt(answer.json, path, verb, changes, options?.ifForeign); movedHere(request, answer.json);
     if (verb === 'GET') answers.push({ path: String(path), json: answer.json });
     // The answer of a change or a check can repeat what the call sent; a read and a create say it themselves.
     if (check || MANY_ACCOUNTS.test(String(path))) return answer;
@@ -507,7 +509,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     return new Proxy(target, { get(_, prop) {
       const v = target[prop];
       if (typeof v !== 'function') return v;
-      return ['call', 'callWithMeta', 'stream'].includes(prop) ? (...given) => { const [a, b, c, o] = given, sent = o?.copyOf === undefined ? given : [a, b, c, (({ copyOf: _, ...rest }) => rest)(o)]; return send(() => v.apply(target, sent), target, ...given); } : v.bind(target);
+      return ['call', 'callWithMeta', 'stream'].includes(prop) ? (...given) => { const [a, b, c, o] = given, sent = o?.copyOf === undefined && o?.ifForeign === undefined ? given : [a, b, c, (({ copyOf: _, ifForeign: __, ...rest }) => rest)(o)]; return send(() => v.apply(target, sent), target, ...given); } : v.bind(target);
     } });
   };
 

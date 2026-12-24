@@ -26,7 +26,10 @@ export function schemaThrough({ gw, args, record }) {
   const id = schemaIdOf(record); let was;
   const pathOf = (schema) => `/schema-markup/schemas/${enc(schema)}?locationId=${enc(args.locationId)}`; const pagePath = `/funnels/page/${enc(args.pageId)}`;
   const readOf = (path) => readCall({ tool: 'raw_request', args: { locationId: args.locationId, method: 'GET', path } });
-  const content = async (schema) => { const r = await gw.call('GET', pathOf(schema)); if (!r.ok || r.json?.jsonLd === undefined) throw new Error(`HTTP ${r.status}`); return r.json.jsonLd; };
+  // A page that was copied from another account can bring its schema along (bl-1600). Our publish would show it, so it stops, with these words.
+  const ifForeign = { detail: `this page carries the schema (JSON-LD, its data for search engines) of another account (${id}), so it is not published`,
+    remediation: 'Nothing was written. A page that was copied from another account can bring it along. In the page builder, open the SEO panel, Schema markup: delete it or write your own, and save the page there. Then send the same call again. Nobody has tried this yet with a schema of another account.' };
+  const content = async (schema) => { const r = await gw.call('GET', pathOf(schema), undefined, { ifForeign }); if (!r.ok || r.json?.jsonLd === undefined) throw new Error(`HTTP ${r.status}`); return r.json.jsonLd; };
   const look = `Read it: ${readOf(pagePath)} names it in versionHistory (schemaMarkupId), then ${readOf(pathOf('<id>'))}`;
   return {
     body: id ? { schemaMarkupId: id } : {},
