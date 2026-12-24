@@ -87,3 +87,18 @@ test('no text calls something missing that HighLevel offers now', () => {
   const pipelines = readFileSync(join(PLUGIN, 'skills/ghl-pipeline-specialist/SKILL.md'), 'utf8').split('\n').find((l) => l.startsWith('| Forecast (expected revenue'));
   assert.doesNotMatch(pipelines, /no public equivalent/);
 });
+test('the pipeline skill names the official copy, sort, restore and sharing commands', () => {
+  const skill = readFileSync(join(PLUGIN, 'skills/ghl-pipeline-specialist/SKILL.md'), 'utf8');
+  const line = (start) => skill.split('\n').find((l) => l.startsWith(`| ${start}`)) ?? assert.fail(`no row "${start}"`);
+  const clone = line('Copy a pipeline in this account'), dup = line('Copy a pipeline to another sub-account');
+  const restore = line('Restore a deleted pipeline'), sort = line('Reorder pipelines on the board'), share = line('Who may see or edit a pipeline');
+  assert.match(clone, /opportunities-v3__clone-pipeline/); assert.doesNotMatch(clone, /duplicate-pipeline/);
+  assert.match(clone, /access rules/); assert.match(clone, /does not return/);
+  assert.match(dup, /opportunities-v3__duplicate-pipeline/); assert.doesNotMatch(dup, /clone-pipeline/);
+  assert.match(restore, /opportunities-v3__restore-pipeline/);
+  assert.match(sort, /opportunities-v3__update-pipeline-position/);
+  assert.match(share, /opportunities-v3__create-pipeline-permissions/); assert.match(share, /opportunities-v3__update-pipeline-permissions/);
+  for (const row of [clone, dup, restore, sort, share]) assert.doesNotMatch(row, /UI-only|no official command|has no official/i);
+  for (const id of ['opportunities-v3__clone-pipeline', 'opportunities-v3__duplicate-pipeline', 'opportunities-v3__restore-pipeline',
+    'opportunities-v3__update-pipeline-position', 'opportunities-v3__create-pipeline-permissions', 'opportunities-v3__update-pipeline-permissions']) assert.ok(ops.has(id), id);
+});
