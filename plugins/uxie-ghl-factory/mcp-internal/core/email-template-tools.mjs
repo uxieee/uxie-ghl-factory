@@ -17,10 +17,11 @@ const nameOf = (r) => r?.name ?? r?.title ?? null;
 const rowOf = (r) => ({ id: idOf(r), name: nameOf(r), title: r?.title ?? r?.name ?? null, type: r?.type ?? null, updatedAt: r?.updatedAt ?? r?.lastUpdated ?? null });
 
 const LOOKS_HTML = /<[a-z][\s\S]*>/i;
+const SKIP_HTML_KEYS = new Set(['name', 'title', 'previewUrl', 'traceId', 'templateSource']);
 const htmlBodiesOf = (o, out = []) => {
   if (typeof o === 'string') { if (LOOKS_HTML.test(o) || o.trim() !== '') out.push(o); }
   else if (Array.isArray(o)) o.forEach((x) => htmlBodiesOf(x, out));
-  else if (o && typeof o === 'object') Object.values(o).forEach((x) => htmlBodiesOf(x, out));
+  else if (o && typeof o === 'object') Object.entries(o).forEach(([k, x]) => { if (!SKIP_HTML_KEYS.has(k)) htmlBodiesOf(x, out); });
   return out;
 };
 const htmlOf = (json) => {
@@ -206,6 +207,7 @@ export function makeEmailTemplateTools(deps) {
       handler: async (args, h) => guard(async () => {
         const bad = checkIds(args, 'templateId'); if (bad) return bad;
         const gw = gwFor(args, h);
+        const missing = needUser(gw); if (missing) return missing;
         const pre = await listTemplates(gw, args.locationId); if (pre.error) return pre.error;
         const why = proveTarget(pre.rows, args.templateId, args.expectedName);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, 'Nothing was deleted.');

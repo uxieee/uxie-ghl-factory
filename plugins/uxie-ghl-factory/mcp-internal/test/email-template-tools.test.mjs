@@ -98,6 +98,13 @@ test('delete_email_template needs the id and the name, then proves the row is go
   assert.equal(r.data.outcome, 'deleted'); assert.equal(fx.store.size, 0);
 });
 
+test('delete_email_template refuses a login with no signed-in user', async () => {
+  const fx = fakeGw({ templates: [{ id: 'FAKETPL1', name: 'Welcome', type: 'html' }], uid: '' });
+  const r = await run('delete_email_template', { templateId: 'FAKETPL1', expectedName: 'Welcome', confirm: true }, fx);
+  assert.equal(r.ok, false); assert.equal(fx.gw.calls.filter((x) => x.method === 'DELETE').length, 0);
+  assert.equal(fx.store.size, 1);
+});
+
 test('delete_email_template is unclear when the list after the delete cannot be read', async () => {
   const fx = fakeGw({ templates: [{ id: 'FAKETPL1', name: 'Welcome', type: 'html' }] });
   const inner = fx.gw.call;

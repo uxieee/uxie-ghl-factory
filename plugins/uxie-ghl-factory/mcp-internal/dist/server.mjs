@@ -159169,11 +159169,14 @@ var idOf2 = (r) => r?.id ?? r?._id ?? r?.redirect ?? null;
 var nameOf4 = (r) => r?.name ?? r?.title ?? null;
 var rowOf2 = (r) => ({ id: idOf2(r), name: nameOf4(r), title: r?.title ?? r?.name ?? null, type: r?.type ?? null, updatedAt: r?.updatedAt ?? r?.lastUpdated ?? null });
 var LOOKS_HTML = /<[a-z][\s\S]*>/i;
+var SKIP_HTML_KEYS = /* @__PURE__ */ new Set(["name", "title", "previewUrl", "traceId", "templateSource"]);
 var htmlBodiesOf = (o, out = []) => {
   if (typeof o === "string") {
     if (LOOKS_HTML.test(o) || o.trim() !== "") out.push(o);
   } else if (Array.isArray(o)) o.forEach((x) => htmlBodiesOf(x, out));
-  else if (o && typeof o === "object") Object.values(o).forEach((x) => htmlBodiesOf(x, out));
+  else if (o && typeof o === "object") Object.entries(o).forEach(([k, x]) => {
+    if (!SKIP_HTML_KEYS.has(k)) htmlBodiesOf(x, out);
+  });
   return out;
 };
 var htmlOf = (json3) => {
@@ -159370,6 +159373,8 @@ function makeEmailTemplateTools(deps) {
         const bad = checkIds2(args, "templateId");
         if (bad) return bad;
         const gw = gwFor(args, h);
+        const missing2 = needUser(gw);
+        if (missing2) return missing2;
         const pre = await listTemplates(gw, args.locationId);
         if (pre.error) return pre.error;
         const why = proveTarget2(pre.rows, args.templateId, args.expectedName);
