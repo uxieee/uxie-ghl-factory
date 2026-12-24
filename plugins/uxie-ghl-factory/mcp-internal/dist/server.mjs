@@ -120804,7 +120804,7 @@ function redactUrlTokens(value) {
 import { readFileSync as readFileSync6, existsSync as existsSync4 } from "node:fs";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 import { dirname as dirname4, resolve as resolve3, join as join4, isAbsolute as isAbsolute4 } from "node:path";
-import { createHash as createHash12, randomUUID as randomUUID5 } from "node:crypto";
+import { createHash as createHash13, randomUUID as randomUUID5 } from "node:crypto";
 
 // core/errors.mjs
 init_define_BUILDER_VALIDATORS();
@@ -247178,6 +247178,7 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
+import { createHash as createHash12 } from "node:crypto";
 
 // ../engines/ai/convai-ir.mjs
 init_define_BUILDER_VALIDATORS();
@@ -247453,6 +247454,9 @@ function parseConvaiPartialIR(ir) {
 
 // ../engines/ai/convai-compiler.mjs
 var PROMPT_KEYS = ["goal", "personality", "instructions"];
+var GHL_DEFAULT_PROMPTS = { goal: "7546163ddfa25008", personality: "a13b179188ca1b29", instructions: "a9e52c17f84b0158" };
+var digest = (text4) => createHash12("sha256").update(text4).digest("hex").slice(0, 16);
+var holdsDefaultPrompts = (record2) => nonEmpty(record2?.fullPrompt) && PROMPT_KEYS.every((k) => typeof record2[k] === "string" && digest(record2[k]) === GHL_DEFAULT_PROMPTS[k]);
 var nonEmpty = (v) => typeof v === "string" && v.trim() !== "";
 var AUTH_HEADER = "ai";
 var DEFAULT_WAIT = { value: 2, unit: "seconds" };
@@ -248026,7 +248030,8 @@ function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId
   const norm = parseConvaiPartialIR(partialIr);
   checkRichElementSettings(norm.richElementSettings, { botType: norm.botType ?? current.botType ?? "PROMPT_BASED_BOT" });
   const storedFullPrompt = nonEmpty(current.fullPrompt) ? current.fullPrompt : null;
-  const fieldsAsked = PROMPT_KEYS.filter((k) => partialIr?.[k] !== void 0);
+  const clears = (k) => partialIr[k] === "" && (storedFullPrompt !== null || nonEmpty(norm.fullPrompt));
+  const fieldsAsked = PROMPT_KEYS.filter((k) => partialIr?.[k] !== void 0 && !clears(k));
   const fullPromptOwns = (message) => Object.assign(new IRError2("FULLPROMPT_OWNS_PROMPT", message), { currentFullPrompt: storedFullPrompt });
   if (norm.fullPrompt !== void 0) {
     if (!nonEmpty(norm.fullPrompt)) throw new IRError2("SCHEMA", "fullPrompt must be a non-empty string: the whole prompt, as the builder stores it. An empty one is not written (its effect is unmeasured).");
@@ -248126,6 +248131,9 @@ function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId
   body3.actions = null;
   setKeys.add("actions");
   const writeOnlyKeys = ["actions"];
+  if (nonEmpty(body3.fullPrompt) && (body3.botType ?? "PROMPT_BASED_BOT") === "PROMPT_BASED_BOT") {
+    for (const k of PROMPT_KEYS) if (!nonEmpty(body3[k])) body3[k] = "";
+  }
   if (leaveModel && norm.llm === void 0) delete body3.llm;
   const cleaned = applyBotTypeCleanup(body3);
   const collateralKeys = Object.keys(cleaned).filter((k) => !setKeys.has(k));
@@ -250053,7 +250061,7 @@ var partitionVerification = (actual, expected) => {
 var classify = (actual, expected, path = "") => {
   if (expected === void 0) return emptyClass();
   if (expected === null || typeof expected !== "object") {
-    return Object.is(actual, expected) ? { mismatches: [], unverified: [], confirmed: [path || "$"] } : { mismatches: [path || "$"], unverified: [], confirmed: [] };
+    return Object.is(actual, expected) || expected === "" && actual === null ? { mismatches: [], unverified: [], confirmed: [path || "$"] } : { mismatches: [path || "$"], unverified: [], confirmed: [] };
   }
   if (Array.isArray(expected)) {
     if (!Array.isArray(actual) || actual.length !== expected.length) {
@@ -250190,6 +250198,7 @@ async function executeAgentPlan({ plan: plan2, gw, verifyExpected } = {}) {
   if (confirmed.length === 0) return failure("AGENT_VERIFY_INCONCLUSIVE", "verify", report);
   return { ok: true, ...report };
 }
+var isNothing = (v) => v === void 0 || v === null || v === "";
 async function executeAgentUpdate({ plan: plan2, gw } = {}) {
   const { update, collateralKeys = [], before = {}, expected = {} } = plan2 ?? {};
   if (!update) return { ok: false, code: "AGENT_PLAN_INVALID", phase: "plan", detail: "no update in the plan" };
@@ -250220,7 +250229,7 @@ async function executeAgentUpdate({ plan: plan2, gw } = {}) {
   for (const key of collateralKeys) {
     const b = beforeRead?.[key];
     const a = after?.[key];
-    if (JSON.stringify(b) !== JSON.stringify(a)) changed2.push({ key, before: b, after: a });
+    if (JSON.stringify(b) !== JSON.stringify(a) && !(isNothing(b) && isNothing(a))) changed2.push({ key, before: b, after: a });
   }
   const report = {
     agentId: update.path.split("/").pop(),
@@ -251832,6 +251841,7 @@ function readProjectLintPack(state2, locationId) {
   }
 }
 var statesFor = (args, deps, more = {}) => accountStates({ locationId: args.locationId, ai: () => deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state, ...more.gw }), backend: () => deps.makeGw({ loc: args.locationId, state: deps.state, ...more.gw }), pace: more.pace });
+var DEFAULT_PROMPTS_NOTE = `Beside fullPrompt, HighLevel's own default texts stand in goal, personality and instructions; the goal is to book an appointment. Nobody has seen if the bot reads them. A change does not touch them by itself. To clear them: update_convai_agent with spec {goal: "", personality: "", instructions: ""}.`;
 function aiPlanOrRefusal(kind, args, more) {
   try {
     return { plan: compileAiAgentPlan(kind, args, more) };
@@ -252278,27 +252288,27 @@ function withContentFile({ contentPath, previewToken, ...args }, deps) {
   const no2 = (code, detail, remediation) => ({ failure: fail(code, detail, remediation), raw: raw2 });
   const twice = CONTENT_KEYS.filter((k) => args[k] !== void 0 && (file2.page ? k !== "seo" : file2.args[k] !== void 0));
   if (twice.length) return no2(CODES.VALIDATION_FAILED, file2.page ? `the file holds a whole page, so ${twice.join(", ")} cannot stand in the same call` : `${twice.join(", ")} ${twice.length > 1 ? "stand" : "stands"} both in the call and in the file`, "Nothing was sent. Give it once.");
-  const digest = fingerprint(raw2);
+  const digest2 = fingerprint(raw2);
   const [state2, seen] = [previewToken?.split(".")[0], previewToken?.split(".")[1]];
-  if (previewToken !== void 0 && seen !== digest) return no2(CODES.PREVIEW_STALE, "the file at contentPath changed after this preview, or the previewToken is of another call; nothing was written", "Call without confirm again, look at the preview, then send its previewToken.");
+  if (previewToken !== void 0 && seen !== digest2) return no2(CODES.PREVIEW_STALE, "the file at contentPath changed after this preview, or the previewToken is of another call; nothing was written", "Call without confirm again, look at the preview, then send its previewToken.");
   if (args.publish === true && args.confirm === true && !seen) return no2(CODES.CONFIRM_REQUIRED, "publish:true with contentPath needs the previewToken of a preview of this file; nothing was sent", "Call without confirm first, look at the preview, then send confirm:true with its previewToken.");
   const given = { ...args, ...state2 ? { previewToken: state2 } : {} };
-  if (file2.page) return { args: { ...given, edits: [{ op: "whole-page", ...file2.page }] }, raw: raw2, digest };
+  if (file2.page) return { args: { ...given, edits: [{ op: "whole-page", ...file2.page }] }, raw: raw2, digest: digest2 };
   const tool = TOOLS2.find((t) => t.name === "build_funnel_page");
   const all = { ...given, ...file2.args };
   const refused2 = refuseContent(all, { allowed: deps.state?.allowedLocations, marks: (value) => refuseMarkOf(tool.name, value) }) ?? validateRegisteredArgs(tool, all);
   if (refused2) return { failure: refused2, raw: raw2 };
   const parsed = tool.inputSchema.safeParse(all);
   if (!parsed.success) return no2(CODES.VALIDATION_FAILED, `the file at contentPath: ${parsed.error.issues.slice(0, 5).map((e2) => `${e2.path.join(".")}: ${e2.message}`).join("; ")}`, "Nothing was sent. Correct the file.");
-  return { args: parsed.data, raw: raw2, digest };
+  return { args: parsed.data, raw: raw2, digest: digest2 };
 }
-function answerFromFile(result, { raw: raw2, digest }) {
+function answerFromFile(result, { raw: raw2, digest: digest2 }) {
   if (raw2 === void 0) return result;
   const preview2 = result.data?.preview;
-  const shown2 = result.code === CODES.CONFIRM_REQUIRED && preview2 && digest ? {
+  const shown2 = result.code === CODES.CONFIRM_REQUIRED && preview2 && digest2 ? {
     ...result,
     remediation: "Repeat the call with confirm:true and with the previewToken of data.preview: then exactly this file goes out. With publish:true it is needed.",
-    data: { ...result.data, preview: { ...preview2, previewToken: `${preview2.previewToken ?? ""}.${digest}` } }
+    data: { ...result.data, preview: { ...preview2, previewToken: `${preview2.previewToken ?? ""}.${digest2}` } }
   } : result;
   return resultWithoutSent(shown2, raw2);
 }
@@ -252754,7 +252764,7 @@ var brandVoiceRow = (v) => ({
   updatedAt: v?.updatedAt ?? null,
   ...v && "isDefault" in v ? { isDefault: v.isDefault } : {}
 });
-var outwardTokenRefusal = (args, { kind, targetId, digest, preview: preview2, what }) => {
+var outwardTokenRefusal = (args, { kind, targetId, digest: digest2, preview: preview2, what }) => {
   if (args.confirm === true) return null;
   return withFailureData2(
     fail(
@@ -252952,7 +252962,7 @@ function fastForwardPreview(rows3, selector, { locationId, workflowId, stepId })
   const sample = rows3.slice(0, 10);
   const statusIds = rows3.map((row) => row._id);
   const canonicalRows = rows3.map((row) => ({ statusId: row._id, contactId: row.contactId ?? null })).sort((left, right) => String(left.statusId).localeCompare(String(right.statusId)) || String(left.contactId).localeCompare(String(right.contactId)));
-  const previewToken = createHash12("sha256").update(JSON.stringify(canonicalize3({
+  const previewToken = createHash13("sha256").update(JSON.stringify(canonicalize3({
     locationId,
     workflowId,
     stepId,
@@ -254262,7 +254272,7 @@ var TOOLS2 = [
             fail(
               "FULLPROMPT_OWNS_PROMPT",
               error51.message,
-              "Nothing was sent. Resend with the whole new prompt as spec.fullPrompt and without personality, goal or instructions."
+              'Nothing was sent. Resend with the whole new prompt as spec.fullPrompt and without personality, goal or instructions ("" clears one of them).'
             ),
             { currentFullPrompt: error51.currentFullPrompt ?? null }
           );
@@ -254292,7 +254302,7 @@ var TOOLS2 = [
           CODES.CONFIRM_REQUIRED,
           "Agent update preview is ready; no write was made.",
           "Review data.preview.changingKeys and data.preview.collateralKeys, then repeat with confirm:true." + (preview2.sendClass ? " This mode change can make the agent start conversations on its own (data.preview.arms): tell the human what data.preview.sendClass.consequence says and get their yes, then repeat with confirm:true AND acknowledge set to data.preview.sendClass.ackToken (required; it is bound to this exact PUT body)." : "")
-        ), { preview: { ...preview2, ...modelNote() } });
+        ), { preview: { ...preview2, ...modelNote(), ...holdsDefaultPrompts(record2) ? { promptNote: DEFAULT_PROMPTS_NOTE } : {} } });
       }
       const ackRefusal = requireSendAck(args, arming?.sendClass ?? null, { method: "PUT", path, wireBody: plan2.body });
       if (ackRefusal) return { ...ackRefusal, data: { ...ackRefusal.data, preview: preview2 } };
@@ -254304,7 +254314,7 @@ var TOOLS2 = [
         plan: { update: { method: "PUT", path, body: plan2.body }, collateralKeys: plan2.collateralKeys, before: record2, expected },
         gw: save.gw
       });
-      const data2 = { preview: preview2, verification: report.verification, collateral: report.collateral, promptOwner: plan2.promptOwner, ...save.said(), ...modelNote(report.after?.llm) };
+      const data2 = { preview: preview2, verification: report.verification, collateral: report.collateral, promptOwner: plan2.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...holdsDefaultPrompts(report.after) ? { promptNote: DEFAULT_PROMPTS_NOTE } : {} };
       return report.ok ? ok(data2) : withFailureData2(fail(
         report.code ?? CODES.ENGINE_ABORT,
         report.detail ?? "The agent update did not verify.",
@@ -254442,11 +254452,11 @@ var TOOLS2 = [
           return fail(CODES.ENGINE_ABORT, "the routing dry run did not produce a preview; nothing was written", "Re-read the routing table and try again.");
         }
         if (dry.preview.action !== "noop") {
-          const digest = digestOf(dry.preview);
-          const gate = outwardTokenRefusal(args, { kind: "agent_deployment", targetId: args.locationId, digest, preview: dry.preview, what: "Deployment" });
+          const digest2 = digestOf(dry.preview);
+          const gate = outwardTokenRefusal(args, { kind: "agent_deployment", targetId: args.locationId, digest: digest2, preview: dry.preview, what: "Deployment" });
           if (gate) return gate;
           const again = await executeDeployment({ gw, locationId: args.locationId, intent, confirm: false });
-          if (again.http || !again.preview || digestOf(again.preview) !== digest) {
+          if (again.http || !again.preview || digestOf(again.preview) !== digest2) {
             return fail(
               CODES.CONFIRM_REQUIRED,
               "The routing table changed since the preview, so nothing was written.",
@@ -254770,17 +254780,17 @@ var TOOLS2 = [
       if (!doc.ok) return fromHttp(doc.status, doc.json);
       const listed2 = await listWorkflowTriggers(gw, args.locationId, args.workflowId);
       const triggers = listed2?.response?.ok ? listed2.triggers ?? [] : [];
-      const digest = digestWorkflow({ doc: doc.json, triggers, include: includes });
+      const digest2 = digestWorkflow({ doc: doc.json, triggers, include: includes });
       readCache(deps.state).write(args.locationId, args.workflowId, {
         readAt: (/* @__PURE__ */ new Date()).toISOString(),
         version: doc.json?.version ?? null,
         updatedAt: doc.json?.dateUpdated ?? null,
-        fingerprint: digest.fingerprint,
+        fingerprint: digest2.fingerprint,
         templates: doc.json?.workflowData?.templates ?? [],
         triggers
       });
       return ok({
-        ...digest,
+        ...digest2,
         triggersRead: listed2?.response?.ok === true,
         note: listed2?.response?.ok ? "Pass `version` back as edit_workflow/repair_workflow expectedVersion to make the write concurrency-safe." : "The trigger list could not be read, so `triggers` is EMPTY rather than known-empty."
       });
