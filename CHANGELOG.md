@@ -40,6 +40,8 @@ commit bodies carry the detail.
 - **Two languages for a speech-to-speech agent** (bl-473): HighLevel refuses them in the usual place, and `update_voiceai_agent` now names the call that works.
 
 ### Fixed
+- **An edit of an invoice no longer moves its date by a day** (bl-1618). HighLevel stores the dates in the time zone of the account and wants plain days back. The skill for payments now
+  says how to turn one into the other. Live on 2026-12-24 in Asia/Manila: with the short way the issue date moved, with the right way both dates stayed.
 - **A course that was just made can get its first chapter** (bl-1611). In the folder of a client, `raw_request` refused the next step with "nobody can say whose object", because
   HighLevel's answer to a new course does not name the account. What our own create has made for this account now counts as its own, also for a new pipeline and its stages.
 - **In the folder of a client, a funnel or a bot of another client is not shown at the first look any more** (bl-1605). Some answers of HighLevel do not say whose they are: five views of a funnel, its

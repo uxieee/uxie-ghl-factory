@@ -48,3 +48,9 @@ delete without checking, now or once the account is connected. A result of `unco
 Sending an invoice or estimate, refunds, subscription changes, coupons, gift-card issue, orders and products. Check the
 public catalog (`search_actions`), then `search_endpoints`; anything that charges, refunds or sends needs the user's yes
 to the object and the recipient first.
+
+**Editing an invoice** (`invoices__update-invoice`) replaces it: what you do not send is dropped, so read it first and send the whole invoice.
+`issueDate` and `dueDate` go as plain days (`YYYY-MM-DD`), but a read gives the first moment of the issue day and the last moment of the due day
+**in the account's time zone** (live, Asia/Manila: 24 December reads `2026-12-23T16:00:00.000Z`). So turn each into that zone (`timezone` of the
+sub-account) and then take the day. Cutting it to ten characters moves the issue date a day back east of UTC, and the due date a day on west of it
+(worked out, not run). Read both dates again after the save.
