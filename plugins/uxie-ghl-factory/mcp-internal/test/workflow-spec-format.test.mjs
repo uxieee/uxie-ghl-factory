@@ -129,6 +129,26 @@ test('a trigger change in the spec is reported, not written', async () => {
   assert.equal(g.calls.some((c) => c.method !== 'GET' && c.path.includes('/trigger')), false);
 });
 
+test('a stored schedule at 25:99 stays in the spec, and repair of that spec is not refused; a new build of that time is', async () => {
+  const doc = storedDoc();
+  const bad = { id: 'TR25', type: 'scheduler_trigger', name: 'Every day', conditions: [
+    { operator: '==', field: 'scheduler.interval', value: 'daily', title: 'Interval', type: 'select' },
+    { operator: '==', field: 'scheduler.daily.times', value: ['25:99'], title: 'At what time', type: 'multiselect' }] };
+  const g = gateway(doc);
+  const inner = g.gw.call;
+  g.gw.call = async (method, path, body) => (method === 'GET' && path.includes('/trigger') ? { ok: true, status: 200, json: { triggers: [structuredClone(bad)] } } : inner(method, path, body));
+  const exported = await exportSpec(g.gw);
+  assert.equal(exported.ok, true, exported.detail);
+  assert.equal(exported.data.spec.triggers.length, 1);
+  assert.deepEqual(exported.data.spec.triggers[0].filters.find((f) => f.field === 'scheduler.daily.times').value, ['25:99']);
+  const spec = structuredClone(exported.data.spec);
+  for (const entries of Object.values(spec.stored.residual)) for (const e of entries) if (e.t === '<redacted>') e.t = FAKE_STRIPE;
+  const repaired = await repair(g.gw, { spec });
+  assert.equal(repaired.code, 'CONFIRM_REQUIRED', repaired.detail);
+  assert.match(JSON.stringify(repaired), /25:99/);
+  assert.throws(() => compile({ name: 'New', triggers: structuredClone(exported.data.spec.triggers), graph: [{ ref: 'a', kind: 'action', type: 'add_contact_tag', name: 'Tag', attributes: { tags: ['lead'] } }] }, { loc: 'LOC', cid: 'CID', uid: 'UID', companyAge: 0, idGen: makeSeededIdGen('n'), catalog: loadCatalog(), warn: () => {} }), (e) => e.code === 'SCHEDULE_TIME');
+});
+
 test('repair_workflow refuses spec together with templates, and a spec with no stored layer', async () => {
   const { spec, doc } = await cleanSpec();
   const plain = doc.workflowData.templates.map((t) => { const c = structuredClone(t); delete c.attributes.apiKey; return c; });   // inline: no credential

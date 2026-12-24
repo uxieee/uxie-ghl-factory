@@ -259250,7 +259250,9 @@ var TOOLS2 = [
             ignoreUnresolved: true,
             skipTriggerSeeds: true,
             warn,
-            skipConditionCheck: args.skipConditionCheck === true
+            skipConditionCheck: args.skipConditionCheck === true,
+            storedRows: true
+            // repair takes a lifted spec: a wrong time that HighLevel already holds is told, not refused
           });
         } catch (error51) {
           return fail(

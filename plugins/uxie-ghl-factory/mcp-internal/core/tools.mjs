@@ -8241,6 +8241,7 @@ export const TOOLS = [
             loc: args.locationId, cid: undefined, uid: gw.uid, companyAge: 0, idGen: () => randomUUID(), catalog: loadCatalog(), marketplace,
             pinIds: true, pins: spec.stored.pins ?? {}, ignoreUnresolved: true, skipTriggerSeeds: true, warn,
             skipConditionCheck: args.skipConditionCheck === true,
+            storedRows: true, // repair takes a lifted spec: a wrong time that HighLevel already holds is told, not refused
           });
         } catch (error) {
           return fail(CODES.ENGINE_ABORT, `the spec did not compile (${error.code ?? 'ENGINE_ABORT'}): ${error.message}`,
