@@ -51,6 +51,7 @@ import { checkFieldCaps, describeCap } from './field-caps.mjs';
 import { validateDocument, validateForWrite } from './write-validation.mjs';
 import { bypassed, onlyIfCertain } from './allowed-faults.mjs';
 import { stripNullNext, fillInputTriggerParams } from './terminals.mjs';
+import { reminderKept } from './trigger-times.mjs';
 
 const BASE = 'https://backend.leadconnectorhq.com';
 
@@ -657,6 +658,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
   // `_placeholderId` is ENGINE-ONLY: the id the auto-saved document already routes on. Strip it
   // before the wire — an undeclared key would be stored verbatim like any other.
   const triggerRefRepair = { rewritten: 0, rePut: false, mismatches: [] };
+  const sentReminders = new Map(); // trigger id → the schedule that was sent
   for (const raw of built.triggerBodies.map(swap)) {
     const { _placeholderId: placeholderId, ...tb } = raw;
     let r;
@@ -678,6 +680,7 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
       if (placeholderId != null && !honoured) triggerRefRepair.mismatches.push({ placeholderId, id });
       // Keep the filter FIELDS this POST actually carried: the re-list below compares them against
       // what GHL stored, so a trigger that persisted UNSCOPED cannot read back as a clean build.
+      if (id && tb.custom_date_reminder_config) sentReminders.set(id, { name: tb.name, config: tb.custom_date_reminder_config });
       report.triggers.ids.push({ type: tb.type, name: tb.name ?? null, id, predetermined: placeholderId ?? null, honoured,
         sentConditionFields: (tb.conditions ?? []).map((c) => c?.field).filter(Boolean) });
     } else report.triggers.failed.push({ type: tb.type, name: tb.name, status: r?.status,
@@ -762,6 +765,12 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
       + `[${missing.join(', ')}] and GHL stored [${stored.join(', ') || 'no conditions'}]. The trigger EXISTS and is `
       + `UNSCOPED — it fires on everything of its type. Re-apply the filters with edit_workflow modifyTrigger `
       + `before using this workflow.`);
+  }
+
+  for (const [id, { name, config }] of sentReminders) {
+    const row = persistedTriggers.find((r) => (r?.id ?? r?._id) === id);
+    const said = row ? reminderKept(name, config, row) : null; // a missing row is told by the count above
+    if (said) report.warnings.push(said);
   }
 
   if (report.triggers.failed.length)

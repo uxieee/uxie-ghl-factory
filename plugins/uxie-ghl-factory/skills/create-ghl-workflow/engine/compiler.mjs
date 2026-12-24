@@ -34,6 +34,7 @@ import { linkLoopEnds } from './loop-membership.mjs';
 import { readContainerForms } from './container-forms.mjs';
 import { MAX_SPLIT_PATHS, STORED_SPLIT_CONDITION, splitModeOf, TYPES_OUTSIDE_CATALOG } from './ir.mjs';
 import OBSERVED_TRIGGER_FILTERS from '../catalog/observed-trigger-filters.json' with { type: 'json' };
+import { checkScheduleTimes, reminderHourWarning } from './trigger-times.mjs';
 
 // NINE step types take a DEDICATED attribute builder instead of the generic normalizeAttrs path,
 // and normalizeAttrs is where enforceRequiredFields is wired. So every one of them reached GHL
@@ -3109,6 +3110,8 @@ function customDateReminderParts(t, ctx) {
   }
   const fieldId = hit?.id ?? wanted;
   const matchYear = a.matchYear ?? true;
+  const hourSaid = reminderHourWarning(t.name ?? t.ref, a.runHour ?? 8);
+  if (hourSaid) ctx?.warn?.(hourSaid);
   return {
     config: {
       recordType: a.recordType ?? 'contact',
@@ -3137,10 +3140,12 @@ function customDateReminderParts(t, ctx) {
 // opts.objectKey: the workflow's customObjectType. The builder stamps it on EVERY trigger of an object-based workflow
 // (TriggerMain.ts:935-937) and the stored trigger keeps it; one created without it stores objectKey null (bl-311,
 // live 2026-09-29: knowledge sniffs/workflows-wave1-2026-09-25/live-R7-4-pets-trigger-readback.json).
-export function buildTrigger(t, ctx, wid, refMap, { objectKey = null } = {}) {
+// opts.storedRows: the rows are the stored ones that an edit of something else sends back, so a wrong time in them is told, not refused.
+export function buildTrigger(t, ctx, wid, refMap, { objectKey = null, storedRows = false } = {}) {
   const meta = ctx.catalog.trigger(t.type);
   const rows = meta?.filterRows ?? [];
   let conditions = (t.filters ?? []).map((f) => expandFilter(f, rows, { ctx, meta }));
+  if (t.type === 'scheduler_trigger') checkScheduleTimes(conditions, t.name ?? t.ref ?? t.type, { stored: storedRows, warn: ctx?.warn });
   // A dependent row exists in the drawer only under its parent row, so a trigger carrying one without
   // the parent is one the builder cannot produce (and the stage id means nothing without its pipeline).
   for (const dep of DEPENDENT_TRIGGER_ROWS[t.type] ?? []) {

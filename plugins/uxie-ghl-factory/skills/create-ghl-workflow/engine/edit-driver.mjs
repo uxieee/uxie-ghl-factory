@@ -29,6 +29,7 @@ import { makeUuidV4 } from './idgen.mjs';
 import { readContainerForms, readStepForm } from './container-forms.mjs';
 import { STICKY_OPS } from './sticky-notes.mjs';
 import { SETTINGS_WITH_PARTS, laterPart } from './settings.mjs';
+import { checkScheduleTimes } from './trigger-times.mjs';
 export { STICKY_OPS };
 
 // Triggers live in a SEPARATE document from workflowData.templates, with their own CRUD
@@ -341,6 +342,7 @@ export function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workf
         // that is already published.
         {
           const { conditions: verbatim, ...authored } = op.trigger;
+          checkScheduleTimes(verbatim, authored.name ?? authored.type, { warn: ctx?.warn });
           const built = buildTrigger(authored, ctx, wid, refMapFrom(ctx?.externalRefs), { objectKey: ctx?.customObjectType ?? null });
           // STORED-SHAPE rows (each carrying its own title/type/operator, as export_workflow
           // returns them) go on the wire verbatim: this is how a trigger is cloned across
@@ -428,6 +430,7 @@ export function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workf
         // this is R-67's proven hand recipe, typed. Author rows (trigger.filters) are expanded
         // like a create. Neither given: the stored rows are re-sent unchanged.
         const verbatimConditions = op.trigger?.conditions;
+        checkScheduleTimes(verbatimConditions, op.trigger?.name ?? t.name, { warn: ctx?.warn });
         // bl-384: a custom_date_reminder's date field and schedule live in its stored config, which the rebuild must see —
         // without it every modifyTrigger was refused "needs the contact DATE field".
         const storedCdr = (op.trigger?.type ?? t.type) === 'custom_date_reminder' && op.trigger?.config === undefined
@@ -460,7 +463,7 @@ export function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workf
               ? { target: op.trigger.target }
               : { targetActionId: op.trigger?.targetActionId ?? t.targetActionId }),
             ...(op.trigger?.convTriggerBotId ? { convTriggerBotId: op.trigger.convTriggerBotId } : {}) },
-          ctx, wid, refMapFrom(ctx?.externalRefs), { objectKey: t.objectKey ?? ctx?.customObjectType ?? null },
+          ctx, wid, refMapFrom(ctx?.externalRefs), { objectKey: t.objectKey ?? ctx?.customObjectType ?? null, storedRows: op.trigger?.filters === undefined },
         );
         // buildTrigger hardcodes `status:'draft'` (correct ONLY on the BUILD path — see
         // compiler.mjs's own comment). Left in `merged`, that 'draft' would ride EVERY

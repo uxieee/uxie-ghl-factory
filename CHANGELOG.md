@@ -20,6 +20,10 @@ commit bodies carry the detail.
   version is that visitors get, how many drafts were saved since, and which call publishes the draft.
 - **A page that brought the schema (JSON-LD) of another account along: the refusal names it** (bl-1600), says how to replace it in the page builder, and comes before anything is written. Until
   now it only said "another account" and sent you to another folder.
+- **A schedule at an impossible time is refused** (bl-727). HighLevel stores `25:99` without an error. A time beside the quarter hours gets a word: the editor does not offer one, and
+  nobody has seen it run.
+- **A date reminder that HighLevel moves to 8 o'clock is told** (bl-728). Each time we sent another hour, HighLevel kept 8. The preview says it, and after the save the answer compares the
+  hour, the number of days and the date field with what was sent.
 
 ### Added
 - **Ask "How did we do last month?"** The assistant now knows which number of HighLevel answers which question: leads, calls, visits, deals, money, reviews, campaigns and

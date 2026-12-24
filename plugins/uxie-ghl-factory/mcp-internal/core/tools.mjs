@@ -116,6 +116,7 @@ import { parseActionSchema, parseTriggerSchema, checkWorkflow, marketplaceDrift,
 import { INNER_ATTRIBUTE_TYPE, CATALOG_CORRECTIONS } from '../../skills/create-ghl-workflow/engine/required-fields.mjs';
 import { validateForWrite } from '../../skills/create-ghl-workflow/engine/write-validation.mjs';
 import { bypassed, onlyIfCertain } from '../../skills/create-ghl-workflow/engine/allowed-faults.mjs';
+import { reminderKept } from '../../skills/create-ghl-workflow/engine/trigger-times.mjs';
 import { liveValidate } from '../../skills/create-ghl-workflow/engine/live-validate.mjs';
 import { HELPER_FIDELITY, compileValidators, runBuilderValidators, validatorNamesFor, validatorSource } from './builder-validators.mjs';
 import {
@@ -7896,6 +7897,12 @@ export const TOOLS = [
               again: `${partialProgress.stepCommitted ? 'The step and settings changes of this call are saved. Send only the trigger changes again.' : 'You can send the same call again.'} In the mismatches, \`date_updated\` means that the write changed nothing.`,
               seen: wrong.length ? `Not stored as sent: ${wrong.map((c) => `${c.op} ${c.triggerId ?? '(new)'}`).join(', ')}; see data.partialProgress.verification.triggers.checks[].mismatches.` : '' });
         }
+        // The hour and days of a date reminder: HighLevel keeps its own values, so this is told and never a reason to send again.
+        triggerExpectations.forEach(({ request }, i) => {
+          const sent = request.body?.custom_date_reminder_config;
+          const said = sent ? reminderKept(request.body.name, sent, roundTripTriggers.find((t) => triggerIdOf(t) === state.checks[i]?.triggerId)) : null;
+          if (said) warnings.push(said);
+        });
       }
 
       for (const request of stickyPlan) {
