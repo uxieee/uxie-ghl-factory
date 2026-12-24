@@ -4,9 +4,17 @@
 // (the 6 additional action types) for the ground truth this traces to. This module
 // produces request DESCRIPTORS ({method, path, body}) — it never makes a live call.
 // Auth uses the gateway's `ai` rail: Bearer JWT and Firebase token-id together.
+import { createHash } from 'node:crypto';
 import { parseConvaiIR, parseConvaiPartialIR, IRError, checkRichElementSettings } from './convai-ir.mjs';
 
 const PROMPT_KEYS = ['goal', 'personality', 'instructions'];
+// HighLevel's own old texts for the three fields ("Your goal is to get the customer to book an appointment."). A PUT that holds fullPrompt writes
+// them where the three are empty; "" counts as not given, and "" clears nothing (live 2026-12-24, runs look-bot-part-6huk and xkef). HighLevel's app
+// sends "" on every save, so each bot that was saved there has them. Kept as digests, not as texts.
+const GHL_DEFAULT_PROMPTS = { goal: '7546163ddfa25008', personality: 'a13b179188ca1b29', instructions: 'a9e52c17f84b0158' };
+const digest = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
+/** Has HighLevel filled this field, which was empty before, with its own old text? */
+export const isFilledByHighLevel = (key, before, after) => PROMPT_KEYS.includes(key) && !nonEmpty(before) && typeof after === 'string' && digest(after) === GHL_DEFAULT_PROMPTS[key];
 const nonEmpty = (v) => typeof v === 'string' && v.trim() !== '';
 
 export const AUTH_HEADER = 'ai';
@@ -34,7 +42,7 @@ function defaultSummary() {
 
 // Build the full create-body. Field names, order, and static defaults trace 1:1 to
 // convai-create.json's `request_body`.
-function buildCreateBody(ir, { locationId }) {
+function buildCreateBody(ir, { locationId, defaultModel }) {
   const wait = ir.wait ?? {};
   const sleep = ir.sleep ?? {};
   const style = responseStyleFields(ir);
@@ -87,13 +95,16 @@ function buildCreateBody(ir, { locationId }) {
     isObjectiveBuilderEnabled: ir.isObjectiveBuilderEnabled ?? false,
     aiResponseLengthEnabled: style.aiResponseLengthEnabled ?? false,
     responseLength: style.responseLength ?? 'balanced',
-    // Only when authored: applyBotTypeCleanup drops an empty llm, and the server picks its default. A fullPrompt create
-    // follows the builder, which defaults and REQUIRES llm.primary "gpt-4.1" (AB/853927@542453, validator @572046).
-    ...(ir.llm ? { llm: { ...ir.llm } } : ir.fullPrompt !== undefined ? { llm: { primary: BUILDER_DEFAULT_LLM } } : {}),
+    // Only when authored: applyBotTypeCleanup drops an empty llm, and the server picks its default. The builder REQUIRES a first model
+    // for a fullPrompt create (validator AB/853927@572046), so the caller passes defaultModel: the one that HighLevel's list calls default
+    // (needsModel says when). Never a fixed name here: gpt-4.1 stood here, HighLevel took it off the list, and every such create ended in a
+    // false AGENT_VERIFICATION_FAILED (bl-1607, live 2026-12-24).
+    ...(needsModel(ir) && defaultModel ? { llm: { primary: defaultModel, ...ir.llm } } : ir.llm ? { llm: { ...ir.llm } } : {}),
   };
 }
 
-export const BUILDER_DEFAULT_LLM = 'gpt-4.1';
+/** A bot with the one prompt of the current builder, and no first model named. */
+const needsModel = (ir) => ir.fullPrompt !== undefined && !ir.llm?.primary;
 
 // The builder renumbers priority 1..n on every save (AB/853927@544724) and mints each trigger's id client-side
 // (`kbt_<ms>_<7 chars>`, as stored). A caller's id is kept.
@@ -541,7 +552,7 @@ export function uiSaveViolations(body, botType) {
 // body the UI would in fact accept is its own kind of wrong.
 const FATAL_FOR_FLOW_BOT = new Set(['toneEmpty', 'errorMaxTones', 'selectChannel']);
 
-export function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable } = {}) {
+export function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable, defaultModel } = {}) {
   if (ir?.botType === V2) {
     throw new IRError('V2_CREATE_UNSUPPORTED', `create_convai_agent does not create ${V2} agents: GHL makes one as an employee `
       + `plus an agent-studio agent and version (two creates), and only the editor's create was captured. ${V2_EDITOR} Nothing was sent.`);
@@ -566,7 +577,7 @@ export function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable } =
     if (alsoFields.length) {
       throw new IRError('FULLPROMPT_OWNS_PROMPT',
         `the spec sets fullPrompt AND [${alsoFields.join(', ')}], which is ambiguous: the bot answers from fullPrompt once it is `
-        + 'stored and the three fields are then frozen (live 2026-09-29). Nothing was sent. Pass the whole prompt as fullPrompt '
+        + 'stored, not from the three fields (live 2026-09-29). Nothing was sent. Pass the whole prompt as fullPrompt '
         + '(the builder writes "## Personality … ## Goal … ## Instructions …"), or the three fields without it.');
     }
   }
@@ -584,7 +595,7 @@ export function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable } =
   // `422 "tones is only allowed when bot type is FLOW_BUILDER_BOT"` — every prompt-bot creation
   // through this tool failed (live, designated test sub-account, 2026-09-07). buildCreateBody
   // fills defaults for the full field set, so the filter has to run after it, exactly as on update.
-  const rawBody = buildCreateBody(norm, { locationId });
+  const rawBody = buildCreateBody(norm, { locationId, defaultModel });
   const body = applyBotTypeCleanup(rawBody);
   // Dropped keys are NAMED, never silently removed — the same doctrine the edit ops follow. A
   // caller who authored tones on a prompt bot asked for something this bot type cannot carry.
@@ -619,7 +630,7 @@ export function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable } =
   }
   const create = { method: 'POST', path: '/ai-employees/employees', body };
   const actions = (norm.actions ?? []).map((a) => compileConvaiAction(a, { agentId: null, locationId }));
-  return { create, actions, authHeader: AUTH_HEADER };
+  return { create, actions, authHeader: AUTH_HEADER, needsModel: needsModel(norm) && !defaultModel };
 }
 
 // IR key -> wire key, for the scalar fields a partial update may touch directly.
@@ -682,8 +693,10 @@ const NON_FORM_KEYS = ['skipIfAlreadyFilled', 'botInitialMessage', 'steps', 'not
 // them could not write ANY agent whose GET carried them (R-143, D-68: every agent-level edit on
 // an agent with `workingHours: null` failed; the mode switch in backlog 28 failed the same way).
 // The raw recipe that works strips exactly these two alongside the keys already listed here.
+// `builtWithAi` came on 2026-12-24 and stopped every change of every chat bot (bl-1606). The next such key is left out by the save itself
+// (mcp-internal/core/left-out.mjs), so this list only saves a request.
 const SERVER_KEYS = new Set(['id', '_id', 'dateAdded', 'dateUpdated', 'createdAt', 'updatedAt', 'deleted', 'traceId',
-  'employeeType', 'errors', 'isDeleted', 'rootParentAgentId', 'workingHours', 'steps']);
+  'employeeType', 'errors', 'isDeleted', 'rootParentAgentId', 'workingHours', 'steps', 'builtWithAi']);
 
 // Keys the GET returns as `{}` when unconfigured and the PUT then refuses field by field. See
 // compileConvaiUpdateFromRecord for the measurement; `promptId` is not here because it is a real
@@ -699,8 +712,7 @@ const EMPTY_OBJECT_REFUSED_KEYS = ['summary', 'emailSettings'];
 //   isChannelManagementEnabled off and no "Email" in channels           -> delete emailWaitTime, emailWaitTimeUnit, emailSettings
 // The two flags come from the account, so they are `flags` here. A flag we were not given is UNKNOWN, and its rule
 // is skipped: the old behaviour, not a guess. The editor also blanks personality/goal/instructions on every save;
-// that is NOT ported, because FULLPROMPT_OWNS_PROMPT already governs prompt ownership and blanking a legacy
-// three-field agent is unproven.
+// that is NOT ported: beside a fullPrompt "" clears nothing (see GHL_DEFAULT_PROMPTS), and blanking a legacy three-field agent is unproven.
 const OUTBOUND_KEYS = ['outboundOpeningMessage', 'outboundDisclaimer'];
 const EMAIL_KEYS = ['emailWaitTime', 'emailWaitTimeUnit', 'emailSettings'];
 
@@ -738,7 +750,7 @@ export function applyBotTypeCleanup(body, flags = {}) {
 //
 // `collateralKeys` is every writable key this update does NOT set — the keys the caller must
 // prove unchanged after the write, which is the only way to know a reset did not happen.
-export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId } = {}) {
+export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId, leaveModel = false } = {}) {
   if (!agentId) throw new IRError('MISSING_FIELD', 'compileConvaiUpdateFromRecord requires agentId');
   if (!current || typeof current !== 'object' || Array.isArray(current)) {
     throw new IRError('SCHEMA',
@@ -754,27 +766,30 @@ export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, loc
   checkRichElementSettings(norm.richElementSettings, { botType: norm.botType ?? current.botType ?? 'PROMPT_BASED_BOT' });
   // THE BUILDER NOW SAVES ONE PROMPT. The current Conversation AI builder writes the prompt as a single
   // `fullPrompt` markdown document ("## Personality … ## Goal … ## Instructions …") and sends the three
-  // fields as "". Live on the designated test sub-account 2026-09-29: once `fullPrompt` is stored the
-  // server keeps the three fields at their old values and IGNORES a PUT that changes them, and the bot
-  // answers from `fullPrompt` (a trial reply carried the fullPrompt marker while `instructions` held
-  // another). An edit of the three fields on such an agent writes nothing that matters, so it is refused
+  // fields as "". Once `fullPrompt` is stored the bot answers from it (live 2026-09-29: a trial reply carried
+  // the fullPrompt marker while `instructions` held another). HighLevel ignored other words in the three then, and
+  // stored them on 2026-12-24; "" it ignores. Either way an edit of the three is not an edit of what the bot says, so it is refused
   // before sending. What `fullPrompt: ""` does is not measured: an empty one counts as absent and is
   // never written.
   const storedFullPrompt = nonEmpty(current.fullPrompt) ? current.fullPrompt : null;
   const fieldsAsked = PROMPT_KEYS.filter((k) => partialIr?.[k] !== undefined);
   const fullPromptOwns = (message) => Object.assign(new IRError('FULLPROMPT_OWNS_PROMPT', message), { currentFullPrompt: storedFullPrompt });
+  if (fieldsAsked.length && fieldsAsked.every((k) => partialIr[k] === '') && (storedFullPrompt || nonEmpty(norm.fullPrompt))) {
+    throw fullPromptOwns(`HighLevel ignores an empty text in [${fieldsAsked.join(', ')}] beside a fullPrompt: it clears nothing (live 2026-12-24). Nothing was sent. `
+      + 'Leave the three out; what the bot says stands in fullPrompt.');
+  }
   if (norm.fullPrompt !== undefined) {
     if (!nonEmpty(norm.fullPrompt)) throw new IRError('SCHEMA', 'fullPrompt must be a non-empty string: the whole prompt, as the builder stores it. An empty one is not written (its effect is unmeasured).');
     if (fieldsAsked.length) {
       throw fullPromptOwns(`the spec sets fullPrompt AND [${fieldsAsked.join(', ')}], which is ambiguous: the bot answers from fullPrompt `
-        + 'once it is stored, and the three fields are then frozen. Nothing was sent. Pass the whole prompt as fullPrompt alone.');
+        + 'once it is stored, and not from the three fields. Nothing was sent. Pass the whole prompt as fullPrompt alone.');
     }
     if ((current.botType ?? 'PROMPT_BASED_BOT') !== 'PROMPT_BASED_BOT') {
       throw new IRError('SPEC_KEY_UNAPPLIED', `fullPrompt is the prompt bot's builder field; this agent is ${current.botType}. Nothing was sent.`);
     }
   } else if (storedFullPrompt && fieldsAsked.length) {
-    throw fullPromptOwns(`this agent's prompt lives in fullPrompt (the current builder saved it), so the bot answers from fullPrompt and `
-      + `[${fieldsAsked.join(', ')}] are frozen: GHL ignores a write to them (live 2026-09-29). Nothing was sent. Pass the whole new `
+    throw fullPromptOwns(`this agent's prompt lives in fullPrompt (the current builder saved it), so the bot answers from fullPrompt, `
+      + `not from [${fieldsAsked.join(', ')}] (live 2026-09-29). Nothing was sent. Pass the whole new `
       + 'prompt as spec.fullPrompt; the stored one is returned as currentFullPrompt.');
   }
   // See compileConvaiAgent: a prompt bot stored with none of the three prompt fields 500s on every
@@ -882,8 +897,12 @@ export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, loc
   setKeys.add('actions');
   const writeOnlyKeys = ['actions'];
 
+  // HighLevel does not offer the stored model any more: sent back, it stores another one in its place (bl-1607). The PUT merges, so it stays out.
+  if (leaveModel && norm.llm === undefined) delete body.llm;
+
   const cleaned = applyBotTypeCleanup(body);
-  const collateralKeys = Object.keys(cleaned).filter((k) => !setKeys.has(k));
+  // Beside a fullPrompt the three are compared also when the read did not hold them: HighLevel can fill them at this save.
+  const collateralKeys = [...new Set([...Object.keys(cleaned), ...(nonEmpty(cleaned.fullPrompt) ? PROMPT_KEYS : [])])].filter((k) => !setKeys.has(k));
   return {
     method: 'PUT',
     path: `/ai-employees/employees/${agentId}`,

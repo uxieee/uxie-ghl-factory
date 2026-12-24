@@ -50753,8 +50753,10 @@
         "agency-admin-bearer"
       ],
       "coveredBy": [
+        "create_convai_agent",
         "get_ai_agent_options",
-        "get_ai_configuration_bundle"
+        "get_ai_configuration_bundle",
+        "update_convai_agent"
       ],
       "rawCallable": true,
       "transport": "json",

@@ -100,6 +100,17 @@ social and email skill were not run live.
   outline.
 
 ### Fixed
+- **A chat bot can be changed again** (bl-1606). Since 2026-12-24 HighLevel's read of a bot holds the key `builtWithAi`, `update_convai_agent` sent it back, and HighLevel refused
+  every change of every bot (nothing was written). It was the fourth such key, so the cause is gone too: when HighLevel refuses a save only for keys that its own read gave and that
+  nobody named, the save goes out once more without them (three at most), and `leftOut` in the answer says which and if the stored value moved. The same for
+  `update_schedule`, `set_calendar_view_preferences`, `update_service_price`, the tools that change a blog post, a category or an author, and an embed or an offer in `build_course`.
+  Never an id, never a key inside another object, and not for workflows, triggers, the order of funnel steps and the cookie banner.
+- At the first change of a bot with a `fullPrompt`, HighLevel puts its own old standard texts into goal, personality and instructions, as at a save in its app (bl-1606). That is no
+  failure: the answer is ok, and `promptNote` names the fields. Nobody has seen yet if the bot reads them. An empty text for them is refused, because HighLevel ignores it.
+- **A chat bot gets a model that HighLevel offers** (bl-1607). HighLevel took `gpt-4.1` off its list, and `create_convai_agent` still used it when `fullPrompt` came without a model:
+  the answer said "did not verify", and the bot had another model. Now the default comes from HighLevel's list. A model that you name and that is not on the list is refused before
+  the save, in a create and in a change, with the names, labels and price tiers on offer, because HighLevel answers ok and stores another one, which can cost more. A bot that
+  still has such a model keeps it when you change something else: the save sends no model, and `modelNote` says so.
 - **A canonical link given as `{rel, href}` works** (bl-1097). It was stored, and nothing read it. It is stored as `{name, content}` now.
 - A class given as a plain list or as a text shows on the page (bl-561); before, the answer was "ok" and the class was nowhere.
 - The hint `builderSaveWouldChange` names a picture only for a rule that reaches it (bl-1092). A redirect from `/` is refused without the advice

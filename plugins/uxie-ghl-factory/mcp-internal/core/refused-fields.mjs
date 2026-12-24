@@ -37,6 +37,13 @@ function sentencesOf(json) {
   return [said ?? []].flat().filter((s) => typeof s === 'string').flatMap((s) => s.split(new RegExp(`[,;]\\s*(?=(?:property |each value in |${F} (?:should|must|is|can't|cannot)\\b))`)));
 }
 
+/** The keys that this save does not know, when the refusal says nothing else: ["a", "rows.0.b"]. Else none: then leaving them out is not enough. */
+export function refusedKeys(json) {
+  if (json === null || typeof json !== 'object') return [];
+  const faults = sentencesOf(json).map(faultIn);
+  return faults.every((f) => f?.what === 'leave' && isName(f.fields[0])) ? faults.map((f) => f.fields[0].replace(/\[(\d+)\]/g, '.$1')) : [];
+}
+
 const at = (body, field) => field.replace(/\[(\d+)\]/g, '.$1').split('.').reduce((v, key) => (v !== null && typeof v === 'object' && Object.hasOwn(v, key) ? v[key] : undefined), body);
 const isEmpty = (v) => v === null || v === '' || (Array.isArray(v) && !v.length);
 /** A caller can send a credential, an id or a text as a name, and the answer repeats it. */

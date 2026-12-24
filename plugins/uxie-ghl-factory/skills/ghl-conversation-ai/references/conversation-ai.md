@@ -91,10 +91,14 @@ attaches both). See the parent SKILL.md's Execute section for the capture proced
   ## Instructions\n\n…`), sending `personality`, `goal` and `instructions` as `""`. The server stores `fullPrompt` and
   keeps the three fields at their old values. From then on:
   - the bot answers from `fullPrompt` (a trial reply carried the `fullPrompt` marker while `instructions` held another);
-  - a PUT that changes `personality` / `goal` / `instructions` is accepted and ignored — the read-back is unchanged;
-  - an agent made over the API with no `fullPrompt` still answers from the three fields.
+  - other words in `personality` / `goal` / `instructions` were ignored on 2026-09-29 and stored on 2026-12-24; `""` is
+    ignored and clears nothing;
+  - an agent made over the API with no `fullPrompt` still answers from the three fields;
+  - 🔴 a PUT that holds `fullPrompt` fills the three with HighLevel's own old texts ("get the customer to book an
+    appointment") where they are empty, also when it sends `""`, as the builder does `[proven-live 2026-12-24]`. Nobody has
+    seen if the bot reads them; `promptNote` in the answer names the fields.
   `create_convai_agent` takes `spec.fullPrompt` too — the builder's own create: the three fields go as `""` (they then
-  read back absent), `llm.primary` defaults to `gpt-4.1`, and the agent updates normally afterwards (live 2026-09-29).
+  read back absent), `llm.primary` is the default of HighLevel's list, and the agent updates normally afterwards (live 2026-09-29).
   `update_convai_agent` takes `spec.fullPrompt` (the whole text, verified on read-back; it switches the agent to
   `fullPrompt` for good) and refuses the three fields on a `fullPrompt` agent, or together with `fullPrompt`, with
   `FULLPROMPT_OWNS_PROMPT` before any write, returning `currentFullPrompt`. What `fullPrompt: ""` does is not measured,
@@ -170,14 +174,13 @@ attaches both). See the parent SKILL.md's Execute section for the capture proced
   sourceType:"conversation-ai"}`, whose `templateId` then goes in by PUT (not written by the tools).
 - `llm{primary, secondary}` — model selection from GHL's server-driven roster (`GET /ai-employees/employees/models`;
   read it with `get_ai_agent_options product:"conversation_ai"` — provider, cost tier, prices, default, `deprecation`).
-  On 2026-10-29 it held **22 models from three providers**: 15 OpenAI (`gpt-4.1` default and recommended), Anthropic
-  `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`, `claude-haiku-4-5-20251001`, and Google
-  `gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.5-flash-lite` (`live-llm-provider-differential.json`). A Claude
+  The list and its default change: between 2026-10-29 and 2026-12-24 the default of then left it. 🔴 A model that is not in
+  the list is answered with ok, and the default is stored in its place `[proven-live 2026-12-24, in a create and in a change]`;
+  the tools refuse it before the save. A Claude
   primary with a Gemini secondary was written, read back, and the Claude model ran at runtime (the Agent Logs trace
   named it, `live-claude-runtime-L2b.json`). Primary and secondary cannot be the same model (server-enforced); whether
-  the secondary must come from another provider, and whether an off-roster id is refused, were not measured. 🔴
-  `gpt-5` and `gpt-5-mini` carry `deprecation {replacement: "gpt-4.1" | "gpt-4.1-mini", effectiveAt:
-  "2026-10-30T23:59:59.999Z"}`; whether agents left on them are migrated automatically is open. The Lab
+  the secondary must come from another provider was not measured. A model that HighLevel retires carries `deprecation
+  {replacement, effectiveAt}`; whether agents left on it are moved without a save is open. The Lab
   `conversationsAI.provider` gated neither the roster nor the write. Settable on create and update. An agent created
   over the API may have no `llm.secondary`; the first UI save writes one.
 - `outboundOpeningMessage {mode: "ai_generated" | "static", body}` and `outboundDisclaimer {enabled, style: "concise" |

@@ -25,15 +25,16 @@ const skillMd = read(join(CA_DIR, 'SKILL.md'));
 const REQUIRE = [
   'outbound-configs', 'outbound-triggers', 'bulk-conversation-ai', 'richElementSettings', 'FLOW_BUILDER_BOT_V2',
   'builder/test', 'test_contact_unavailable', 'set_convai_outbound', 'acknowledge', 'ackToken', 'SEND_CLASS_ACK_REQUIRED',
-  'outboundOpeningMessage', 'outboundDisclaimer', 'ai_generated', '2026-10-30T23:59:59', 'gpt-4.1-mini',
+  'outboundOpeningMessage', 'outboundDisclaimer', 'ai_generated', 'modelNote',
   '[outbound] trigger', '[outbound] bulk_action', 'mcp_app', 'builder/build', 'agent_saved',
 ];
 
 test('the Conversation AI skill names every wave feature (regression guard)', () => {
   const missing = REQUIRE.filter((t) => !caAll.includes(t));
   assert.deepEqual(missing, []);
-  assert.match(caAll, /\bclaude-[a-z]+-\d/, 'a Claude model id from the 2026-10-29 roster');
-  assert.match(caAll, /\bgemini-\d/, 'a Gemini model id from the 2026-10-29 roster');
+  const chat = `${skillMd.slice(skillMd.indexOf('**Models.**'), skillMd.indexOf('**Models.**') + 1800)}${read(join(CA_DIR, 'references/conversation-ai.md'))}`;
+  assert.doesNotMatch(chat, /\b(?:gpt|claude-[a-z]+|gemini)-\d/, 'no name of a chat model: the list moves (bl-1607)');
+  assert.match(caAll, /get_ai_agent_options\s+product:"conversation_ai"/, 'where the list is read');
 });
 
 // Bullets of one `## ` section, continuation lines folded in.
