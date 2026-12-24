@@ -170,3 +170,17 @@ test('create does not count an HTML-looking name or templateSource as the stored
   const r = await run('create_email_template', { name: '<p>First text</p>', html: '<p>First text</p>', confirm: true }, fx);
   assert.equal(r.data.holdsText, false); assert.equal(r.data.outcome, 'unconfirmed');
 });
+
+test('create does not count a tag fragment as stored when the read-back holds other HTML', async () => {
+  const fx = fakeGw();
+  const inner = fx.gw.call;
+  fx.gw.call = async (method, path, body) => {
+    const r = await inner(method, path, body);
+    if (method === 'GET' && path.includes('/emails/builder/data/')) return { ok: true, status: 200, json: { editorData: { html: '<p>completely different stored body</p>' } } };
+    return r;
+  };
+  for (const html of ['<p>', '</p>', 'e', '<', 'p']) {
+    const r = await run('create_email_template', { name: 'TEST frag', html, confirm: true }, fx);
+    assert.equal(r.data.holdsText, false, html); assert.equal(r.data.outcome, 'unconfirmed', html);
+  }
+});

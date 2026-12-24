@@ -39,10 +39,10 @@ const SHORT_TEXT = 8;
 const storedHolds = (json, html) => {
   const body = htmlOf(json);
   if (!body) return false;
-  if (body.includes(html)) return true;
+  if (body === html) return true;
   const want = textOfHtml(html);
   if (want.length < SHORT_TEXT) return false;
-  return body.includes(want) || textOfHtml(body).includes(want);
+  return textOfHtml(body).includes(want);
 };
 
 function checkIds(args, ...names) {
