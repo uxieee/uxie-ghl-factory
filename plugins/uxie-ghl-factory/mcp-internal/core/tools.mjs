@@ -37,7 +37,7 @@ import { keepStoredPageFields, keptNoteOf, storedFingerprint } from './compose-k
 import {
   ELEMENT_KINDS, buildPageData, autosaveEnvelope, auditPageData, makeLeaf, makeColumn, COLUMN_SPEC_KEYS, MAX_COLUMNS_PER_ROW,
   makeSection, nodeExtraFromCss, elementSizeCss, applyPalette, resetIds, val,
-  NEEDS_STEP_TYPE, videoSourceProblems, refusedKindProblems, isPdpKind, pdpNodeProblems, pdpStylingWarning, builderStylingWarning, kindCssUnverifiedWarning, kindLayerCss, kindCssRefusal, mergePalette, BUILDER_PALETTE,
+  NEEDS_STEP_TYPE, videoSourceProblems, refusedKindProblems, isPdpKind, pdpNodeProblems, pdpStylingWarning, builderStylingWarning, kindCssUnverifiedWarning, ownCodeWarning, kindLayerCss, kindCssRefusal, mergePalette, BUILDER_PALETTE,
   BUILDER_INNER_MAX_WIDTH, SECTION_SPEC_KEYS,
 } from './funnel-pages.mjs';
 import {
@@ -2525,6 +2525,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     ...(orderForm.length ? { orderForm } : {}), ...(dead ? { deadButtons: dead } : {}),
     ...(builderStylingWarning(pageData, appendedScope) ? { builderStyling: builderStylingWarning(pageData, appendedScope) } : {}),
     ...(kindCssUnverifiedWarning(pageData) ? { kindCssUnverified: kindCssUnverifiedWarning(pageData) } : {}),
+    ...(ownCodeWarning(pageData) ? { ownCode: ownCodeWarning(pageData) } : {}),
     ...(pdpStylingWarning(pageData, appendedScope) ? { pdpStyling: pdpStylingWarning(pageData, appendedScope) } : {}),
     willPublish: args.publish === true,
     note: args.publish === true
@@ -14516,6 +14517,7 @@ export const TOOLS = [
         audit: 'clean', ...styleNotesOf(styleNotes),
         ...(builderStylingWarning(own) ? { builderStyling: builderStylingWarning(own) } : {}),
         ...(kindCssUnverifiedWarning(own) ? { kindCssUnverified: kindCssUnverifiedWarning(own) } : {}),
+        ...(ownCodeWarning(own) ? { ownCode: ownCodeWarning(own) } : {}),
         ...(pdpStylingWarning(own) ? { pdpStyling: pdpStylingWarning(own) } : {}),
         ...(billingCheckouts(pageData).length ? { billingAddress: { checkouts: billingCheckouts(pageData), note: BILLING_ON_SAVE_NOTE } } : {}),
         ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}), ...(dead ? { deadButtons: dead } : {}),

@@ -17,6 +17,7 @@ commit bodies carry the detail.
 - Email template tools: list, get, create, change and delete a builder template. A write names the signed-in user. A read-back looks for the text, not the same bytes, and names the workflows that use the template. Live on 24 December: create, separate read, change, separate read, delete, nothing left.
 
 ### Fixed
+- **A page of own code warns of HighLevel's distances** (bl-1505). On a phone each row has 10 px side padding, the rows stay 1170 px wide unless the section has `fullWidthRows`, and HighLevel applies antialiased font smoothing. The preview of a build and of an edit says so. A section of own code should set `fullWidthRows`.
 - **A popup button whose popup is missing names the popups of the page** (bl-1599). Current page code opens the first popup when the named popup is not there. A first popup with no children and no background image never shows. The answer no longer says that a click does nothing in that case.
 - **An edit of a page says when visitors see the draft at once** (bl-875). A page that was never published shows its newest draft to everybody who has the address. The preview says so
   now, and the answer begins with it and names the call that hides the page.

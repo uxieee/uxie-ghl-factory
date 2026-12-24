@@ -34,6 +34,7 @@ Build from native elements and the builder's own controls. Custom CSS and custom
 - **Native gaps.** The builder has no control for: countdown tile surface and short unit labels (bl-542; measured 2026-11-07: the default countdown has NO tile surface (transparent boxes, no border or radius) and full-word labels; a styled-tile recipe is still pending a ruling for a styled draft), and popup width, radius and padding (bl-544; the measured recipe is `NATIVE_GAPS` in `core/css-rules.mjs`). For any of them, say there is no native control and ask before adding CSS.
 - **Checked CSS.** Any custom sheet must pass `cssRuleProblems` with zero rows: fonts through `font-*` properties (a lone `font: inherit` is fine), no `@import` (bl-497, bl-529), each mobile `@media` mirrored in `@container` with `.hl-builder-main-wrapper{container-type:inline-size}` (bl-541), and a compiled property such as `border-radius` only on an id-level selector (`#…`), never on a class, with or without `!important` (bl-517). Every page write carries `cssWarnings` for a sheet that breaks one of these.
 - **Mobile spacing.** Use the native `mobileWrapper` (bl-540), not a 767 px media query.
+- **Own code.** A page of own code gets HighLevel's distances: on a phone each row has 10 px side padding, the rows stay 1170 px wide unless the section has `fullWidthRows`, and HighLevel applies antialiased font smoothing. Set `fullWidthRows` on a section of own code.
 
 ## Countdown timers: where each read and write goes
 
