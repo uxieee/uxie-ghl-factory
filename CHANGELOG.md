@@ -44,7 +44,7 @@ All else was tested with recorded and made-up answers of HighLevel. Not run live
   instructions where a text stands, and a response length in a call that also sets its switch to off. To switch the length on without one is refused too when the bot has none
   stored, because HighLevel wants a length with it.
 - **A new name for a phone agent no longer goes through the save that once changed its model** (bl-468). A name or new hours now go by a small request of their own. Live on
-  2026-12-23: on a new agent a new name and new hours were stored, and nothing else moved. 2026-12-24: a new name was stored, and nothing else moved. On a copy the first change, the name, set the voice provider from ELEVEN_LABS to RETELL; the voice id stayed the same.
+  2026-12-23: on a new agent a new name and new hours were stored, and nothing else moved. Live 2026-12-24: a new name was stored, and nothing else moved. On a copy the first change, the name, set the voice provider from ELEVEN_LABS to RETELL; the voice id stayed the same.
   Not run: an agent of an older model, a speech-to-speech agent, and the hours as the first change of a copy; and nobody has listened to the voice. Before the save you see a
   warning for a copy, and for an agent with the model gpt-4o when you change anything other than the name or the hours. After it you see what else changed, where callers still
   hear the old name, and what HighLevel did not save although it said yes.
