@@ -64,6 +64,7 @@ import { makeFunnelRenderTools } from './funnel-render-tools.mjs';
 import { makeCourseTools } from './course-tools.mjs';
 import { makeCalendarTools } from './calendar-tools.mjs';
 import { makeBrandKitTools } from './brand-kit-tools.mjs';
+import { makeEmailTemplateTools } from './email-template-tools.mjs';
 import { makeStoreTools } from './store-tools.mjs';
 import { makeBlogTools } from './blog-tools.mjs';
 import { makePlatformTools } from './platform-tools.mjs';
@@ -16346,6 +16347,7 @@ export const TOOLS = [
   ...makeCourseTools({ describe, schema, guard }),
   ...makeCalendarTools({ describe, schema, guard }),
   ...makeBrandKitTools({ describe, schema, guard }),
+  ...makeEmailTemplateTools({ describe, schema, guard }),
   ...makeStoreTools({ describe, schema, guard }),
   ...makeBlogTools({ describe, schema, guard }),
   ...makePlatformTools({ describe, schema, guard }),

@@ -1,0 +1,112 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { TOOLS } from './helpers/tools.mjs';
+
+const LOC = 'FAKELOC0001';
+const UID = 'FAKEUSER0001';
+const T = (n) => TOOLS.find((t) => t.name === n);
+const run = (name, args, fx) => T(name).handler({ locationId: LOC, ...args }, { state: {}, makeGw: (o) => { assert.equal(o.rail, 'jwt'); return fx.gw; } });
+const writes = (fx) => fx.gw.calls.filter((x) => x.method !== 'GET');
+
+const fakeGw = ({ templates = [], html = {}, workflows = [], ignoreWrites = false, uid = UID } = {}) => {
+  const store = new Map(templates.map((x) => [x.id, { ...x }]));
+  const bodies = new Map(Object.entries(html));
+  let n = 0; const mint = () => `FAKENEW${String(++n).padStart(4, '0')}`;
+  const calls = [];
+  const gw = {
+    uid, calls,
+    call: async (method, path, body) => {
+      calls.push({ method, path, body });
+      if (method === 'GET' && path.startsWith('/emails/builder?')) {
+        const rows = [...store.values()];
+        return { ok: true, status: 200, json: { builders: rows, total: rows.length } };
+      }
+      if (method === 'POST' && path === '/emails/builder') {
+        const id = mint(); store.set(id, { id, name: body.name, title: body.title, type: body.type });
+        return { ok: true, status: 201, json: { id } };
+      }
+      if (method === 'POST' && path === '/emails/builder/data') {
+        if (!body.updatedBy) return { ok: false, status: 422, json: { message: 'updatedBy is required' } };
+        if (!ignoreWrites) bodies.set(body.templateId, `${body.html}<!-- stored -->`);
+        return { ok: true, status: 201, json: { ok: true } };
+      }
+      let m = path.match(new RegExp(`^/emails/builder/meta/${LOC}/([^/?]+)$`));
+      if (m && method === 'GET') { const row = store.get(m[1]); return row ? { ok: true, status: 200, json: { id: row.id, name: row.name, type: row.type } } : { ok: false, status: 404, json: { message: 'not found' } }; }
+      m = path.match(new RegExp(`^/emails/builder/data/${LOC}/([^/?]+)`));
+      if (m && method === 'GET') return { ok: true, status: 200, json: { editorData: { html: bodies.get(m[1]) ?? '' }, name: store.get(m[1])?.name } };
+      m = path.match(new RegExp(`^/emails/builder/${LOC}/([^/?]+)$`));
+      if (m && method === 'DELETE') { store.delete(m[1]); bodies.delete(m[1]); return { ok: true, status: 200, json: { success: true } }; }
+      if (method === 'POST' && path === '/workflows/es/search') return { ok: true, status: 200, json: { workflows, count: workflows.length } };
+      throw new Error(`unexpected call ${method} ${path}`);
+    },
+  };
+  return { gw, store, bodies };
+};
+
+test('the five email template tools are registered on the backend host', () => {
+  for (const n of ['list_email_templates', 'get_email_template', 'create_email_template', 'update_email_template', 'delete_email_template']) {
+    const t = T(n); assert.ok(t, n);
+    for (const cap of t.capabilities) assert.equal(cap.origin, 'https://backend.leadconnectorhq.com', `${n} ${cap.path}`);
+  }
+});
+
+test('list_email_templates returns rows and reads only', async () => {
+  const fx = fakeGw({ templates: [{ id: 'FAKETPL1', name: 'Welcome', title: 'Welcome', type: 'html' }] });
+  const a = await run('list_email_templates', {}, fx);
+  assert.equal(a.ok, true); assert.equal(a.data.count, 1); assert.equal(a.data.templates[0].name, 'Welcome');
+  assert.equal(writes(fx).length, 0);
+});
+
+test('get_email_template finds the text in editorData and names the workflow that uses it', async () => {
+  const fx = fakeGw({
+    templates: [{ id: 'FAKETPL1', name: 'Welcome', type: 'html' }],
+    html: { FAKETPL1: '<p>Hello there</p>' },
+    workflows: [{ id: 'STEP1', workflowId: 'WF1', name: 'Nurture', attributes: { template_id: 'FAKETPL1' } }, { id: 'STEP2', workflowId: 'WF2', attributes: { template_id: 'OTHER' } }],
+  });
+  const a = await run('get_email_template', { templateId: 'FAKETPL1' }, fx);
+  assert.equal(a.ok, true); assert.match(a.data.html, /Hello there/); assert.equal(a.data.workflows.length, 1); assert.equal(a.data.workflows[0].workflowId, 'WF1');
+});
+
+test('create_email_template previews, then writes with the signed-in user and reads the text back even when the bytes differ', async () => {
+  const fx = fakeGw();
+  const p = await run('create_email_template', { name: 'TEST welcome', html: '<p>First text</p>' }, fx);
+  assert.equal(p.data.preview, true); assert.equal(writes(fx).length, 0);
+  const r = await run('create_email_template', { name: 'TEST welcome', html: '<p>First text</p>', confirm: true }, fx);
+  assert.equal(r.data.outcome, 'created'); assert.equal(r.data.holdsText, true); assert.equal(r.data.sameBytes, false);
+  assert.equal(writes(fx)[0].body.updatedBy, UID); assert.equal(writes(fx)[1].body.updatedBy, UID);
+});
+
+test('create_email_template refuses a login with no signed-in user', async () => {
+  const fx = fakeGw({ uid: '' });
+  const r = await run('create_email_template', { name: 'TEST welcome', html: '<p>First text</p>', confirm: true }, fx);
+  assert.equal(r.ok, false); assert.equal(writes(fx).length, 0);
+});
+
+test('update_email_template refuses a wrong expectedName, then writes and reads the new text', async () => {
+  const fx = fakeGw({ templates: [{ id: 'FAKETPL1', name: 'Welcome', type: 'html' }], html: { FAKETPL1: '<p>Old</p>' } });
+  const no = await run('update_email_template', { templateId: 'FAKETPL1', expectedName: 'Other', html: '<p>New text</p>', confirm: true }, fx);
+  assert.equal(no.ok, false); assert.equal(writes(fx).length, 0);
+  const r = await run('update_email_template', { templateId: 'FAKETPL1', expectedName: 'Welcome', html: '<p>New text</p>', confirm: true }, fx);
+  assert.equal(r.data.outcome, 'applied'); assert.match(r.data.after.html, /New text/);
+});
+
+test('delete_email_template needs the id and the name, then proves the row is gone', async () => {
+  const fx = fakeGw({ templates: [{ id: 'FAKETPL1', name: 'Welcome', type: 'html' }] });
+  const no = await run('delete_email_template', { templateId: 'FAKETPL1', expectedName: 'Other', confirm: true }, fx);
+  assert.equal(no.ok, false); assert.equal(writes(fx).length, 0);
+  const r = await run('delete_email_template', { templateId: 'FAKETPL1', expectedName: 'Welcome', confirm: true }, fx);
+  assert.equal(r.data.outcome, 'deleted'); assert.equal(fx.store.size, 0);
+});
+
+test('delete_email_template is unclear when the list after the delete cannot be read', async () => {
+  const fx = fakeGw({ templates: [{ id: 'FAKETPL1', name: 'Welcome', type: 'html' }] });
+  const inner = fx.gw.call;
+  let deleted = false;
+  fx.gw.call = async (method, path, body) => {
+    if (method === 'DELETE') { deleted = true; return inner(method, path, body); }
+    if (deleted && method === 'GET' && path.startsWith('/emails/builder?')) return { ok: false, status: 500, json: { message: 'no' } };
+    return inner(method, path, body);
+  };
+  const r = await run('delete_email_template', { templateId: 'FAKETPL1', expectedName: 'Welcome', confirm: true }, fx);
+  assert.equal(r.ok, false); assert.equal(r.code, 'VERIFY_UNCLEAR');
+});

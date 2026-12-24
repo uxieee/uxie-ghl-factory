@@ -3429,6 +3429,90 @@
     "origin": "https://services.leadconnectorhq.com"
   },
   {
+    "tool": "list_email_templates",
+    "method": "GET",
+    "path": "/emails/builder",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_email_template",
+    "method": "GET",
+    "path": "/emails/builder/meta/{locationId}/{templateId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_email_template",
+    "method": "GET",
+    "path": "/emails/builder/data/{locationId}/{templateId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_email_template",
+    "method": "POST",
+    "path": "/workflows/es/search",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "create_email_template",
+    "method": "POST",
+    "path": "/emails/builder",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "create_email_template",
+    "method": "POST",
+    "path": "/emails/builder/data",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "create_email_template",
+    "method": "GET",
+    "path": "/emails/builder/data/{locationId}/{templateId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "update_email_template",
+    "method": "GET",
+    "path": "/emails/builder",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "update_email_template",
+    "method": "POST",
+    "path": "/emails/builder/data",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "update_email_template",
+    "method": "GET",
+    "path": "/emails/builder/data/{locationId}/{templateId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "update_email_template",
+    "method": "POST",
+    "path": "/workflows/es/search",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "delete_email_template",
+    "method": "GET",
+    "path": "/emails/builder",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "delete_email_template",
+    "method": "DELETE",
+    "path": "/emails/builder/{locationId}/{templateId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "delete_email_template",
+    "method": "POST",
+    "path": "/workflows/es/search",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
     "tool": "list_shipping_profiles",
     "method": "GET",
     "path": "/store/shipping-profile",

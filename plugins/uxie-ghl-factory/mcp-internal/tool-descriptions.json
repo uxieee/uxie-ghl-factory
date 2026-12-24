@@ -4305,5 +4305,123 @@
       "funnels--store-pickup-store-delete",
       "funnels--store-pickup-store"
     ]
+  },
+  "list_email_templates": {
+    "description": "List the builder email templates of the sub-account — proof: external-receipt-required; risk: read",
+    "risk": "read",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "template-service--get-email-builder-templates-paginated"
+    ],
+    "proofFloorRows": [
+      "template-service--get-email-builder-templates-paginated"
+    ],
+    "riskRows": [
+      "template-service--get-email-builder-templates-paginated"
+    ],
+    "rows": [
+      "template-service--get-email-builder-templates-paginated"
+    ]
+  },
+  "get_email_template": {
+    "description": "Read one builder email template and the workflows that use it — proof: external-receipt-required; risk: read",
+    "risk": "read",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "template-service--get-template-by-id",
+      "typed--get_email_template--builder-data",
+      "workflow-marketplace-service--get-workflows-from-es"
+    ],
+    "proofFloorRows": [
+      "template-service--get-template-by-id",
+      "typed--get_email_template--builder-data",
+      "workflow-marketplace-service--get-workflows-from-es"
+    ],
+    "riskRows": [
+      "template-service--get-template-by-id",
+      "typed--get_email_template--builder-data",
+      "workflow-marketplace-service--get-workflows-from-es"
+    ],
+    "rows": [
+      "template-service--get-template-by-id",
+      "typed--get_email_template--builder-data",
+      "workflow-marketplace-service--get-workflows-from-es"
+    ]
+  },
+  "create_email_template": {
+    "description": "Create one builder email template and write its HTML, then read the text back — proof: external-receipt-required; risk: write",
+    "risk": "write",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "template-service--create-hidden-email-template",
+      "typed--build_workflow--builder-data",
+      "typed--get_email_template--builder-data"
+    ],
+    "proofFloorRows": [
+      "template-service--create-hidden-email-template",
+      "typed--build_workflow--builder-data",
+      "typed--get_email_template--builder-data"
+    ],
+    "riskRows": [
+      "template-service--create-hidden-email-template",
+      "typed--build_workflow--builder-data",
+      "typed--get_email_template--builder-data"
+    ],
+    "rows": [
+      "template-service--create-hidden-email-template",
+      "typed--build_workflow--builder-data",
+      "typed--get_email_template--builder-data"
+    ]
+  },
+  "update_email_template": {
+    "description": "Change the HTML of one builder email template, then read the text back — proof: external-receipt-required; risk: write",
+    "risk": "write",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "typed--build_workflow--builder-data",
+      "typed--get_email_template--builder-data",
+      "template-service--get-email-builder-templates-paginated"
+    ],
+    "proofFloorRows": [
+      "typed--build_workflow--builder-data",
+      "typed--get_email_template--builder-data",
+      "template-service--get-email-builder-templates-paginated"
+    ],
+    "riskRows": [
+      "typed--build_workflow--builder-data",
+      "typed--get_email_template--builder-data",
+      "template-service--get-email-builder-templates-paginated"
+    ],
+    "rows": [
+      "typed--build_workflow--builder-data",
+      "typed--get_email_template--builder-data",
+      "template-service--get-email-builder-templates-paginated"
+    ]
+  },
+  "delete_email_template": {
+    "description": "Delete one builder email template by id and name, then prove it gone — proof: external-receipt-required; risk: destructive",
+    "risk": "destructive",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "typed--delete_email_template--emails-builder",
+      "template-service--get-email-builder-templates-paginated"
+    ],
+    "proofFloorRows": [
+      "typed--delete_email_template--emails-builder",
+      "template-service--get-email-builder-templates-paginated"
+    ],
+    "riskRows": [
+      "typed--delete_email_template--emails-builder",
+      "template-service--get-email-builder-templates-paginated"
+    ],
+    "rows": [
+      "typed--delete_email_template--emails-builder",
+      "template-service--get-email-builder-templates-paginated"
+    ]
   }
 }

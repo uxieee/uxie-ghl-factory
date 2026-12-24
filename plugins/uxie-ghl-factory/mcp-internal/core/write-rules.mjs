@@ -306,6 +306,12 @@ export const WRITE_RULES = {
   manage_internal_chat: { next: (a) => ({ tool: 'search_messages', args: { ...loc(a), text: a.text } }), reads: ['POST /conversations/internal/check'],
     noRead: 'a sent message has no list from before to compare with' },
 
+  // ---- email templates ----
+  create_email_template: { next: at('list_email_templates'), inTool: true },
+  update_email_template: { next: at('list_email_templates'), inTool: true },
+  delete_email_template: { next: at('list_email_templates'), inTool: true,
+    writes: [changed({ on: 'DELETE /emails/builder/{locationId}/{templateId}', again: '/emails/builder' })] },
+
   // ---- any route ----
   raw_request: { next: (a) => ({ tool: 'raw_request', args: { ...loc(a), method: 'GET', path: a.path, ...(a.host ? { host: a.host } : {}) } }), anyRoute: true,
     noRead: 'it sends to any route, and the read that shows the change is not known here' },

@@ -1,0 +1,204 @@
+// Email templates of the builder family. The plugin login cannot use the official v3 template
+// commands (HTTP 403, live 2026-12-24). These tools use the builder routes that the same login
+// can reach. Every write was proven live on a TEST template and read back on a separate request.
+// The stored HTML is not the same bytes as the HTML that was sent, so a read-back looks for the
+// text. A write without the signed-in user answers HTTP 422.
+// Same seam pattern as brand-kit-tools.mjs: tools.mjs spreads makeEmailTemplateTools.
+import { z } from 'zod';
+import { ok, fail, fromHttp, CODES } from './errors.mjs';
+
+const BACKEND = 'https://backend.leadconnectorhq.com';
+const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
+const PAGE = 20;
+const MOST_PAGES = 20;
+
+const idOf = (r) => r?.id ?? r?._id ?? r?.redirect ?? null;
+const nameOf = (r) => r?.name ?? r?.title ?? null;
+const rowOf = (r) => ({ id: idOf(r), name: nameOf(r), title: r?.title ?? r?.name ?? null, type: r?.type ?? null, updatedAt: r?.updatedAt ?? r?.lastUpdated ?? null });
+
+const textsOf = (o, out = []) => {
+  if (typeof o === 'string') out.push(o);
+  else if (Array.isArray(o)) o.forEach((x) => textsOf(x, out));
+  else if (o && typeof o === 'object') Object.values(o).forEach((x) => textsOf(x, out));
+  return out;
+};
+const htmlOf = (json) => textsOf(json).find((s) => /<[a-z][\s\S]*>/i.test(s)) ?? '';
+const holdsText = (json, text) => textsOf(json).some((s) => s.includes(text));
+
+function checkIds(args, ...names) {
+  if (!SAFE_ID.test(String(args.locationId ?? ''))) return fail(CODES.VALIDATION_FAILED, 'locationId must be a plain id', 'Pass the sub-account id.');
+  for (const n of names) if (!SAFE_ID.test(String(args[n] ?? ''))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, 'Take it from list_email_templates.');
+  return null;
+}
+
+async function listTemplates(gw, loc) {
+  const all = new Map();
+  let total;
+  for (let page = 0, offset = 0; page < MOST_PAGES; page += 1) {
+    const r = await gw.call('GET', `/emails/builder?locationId=${encodeURIComponent(loc)}&limit=${PAGE}&offset=${offset}`);
+    if (!r.ok) return { error: fromHttp(r.status, r.json) };
+    const rows = Array.isArray(r.json?.builders) ? r.json.builders : Array.isArray(r.json?.templates) ? r.json.templates : null;
+    if (!rows) return { error: fail(CODES.ENGINE_ABORT, 'the builder template list answered with no recognisable array.', 'Nothing was concluded; retry.') };
+    if (typeof r.json?.total === 'number') total = r.json.total;
+    for (const row of rows) { const id = idOf(row); if (id) all.set(id, row); }
+    if (!rows.length || (total !== undefined && all.size >= total) || rows.length < PAGE) return { rows: [...all.values()] };
+    offset += rows.length;
+  }
+  return { error: fail(CODES.ENGINE_ABORT, 'the builder template list has too many pages.', 'Nothing was concluded; list a smaller set by hand.') };
+}
+
+function proveTarget(rows, id, expectedName) {
+  const byId = rows.filter((r) => idOf(r) === id);
+  if (byId.length !== 1) return `${byId.length} rows carry that id`;
+  if (expectedName !== undefined && nameOf(byId[0]) !== expectedName) return 'the stored name does not match expectedName';
+  return null;
+}
+
+async function readData(gw, loc, id) {
+  const r = await gw.call('GET', `/emails/builder/data/${encodeURIComponent(loc)}/${encodeURIComponent(id)}?isInternal=false`);
+  if (!r.ok) return { error: fromHttp(r.status, r.json) };
+  return { json: r.json, html: htmlOf(r.json), holdsMso: /mso/i.test(textsOf(r.json).join('\n')) };
+}
+
+async function workflowsUsing(gw, loc, templateId) {
+  const r = await gw.call('POST', '/workflows/es/search', {
+    locationId: loc, pageLimit: 100, offset: 0,
+    filters: [{ field: 'docKey', operator: 'contains_set', value: ['email'] }],
+  });
+  if (!r.ok) return { unreadable: true, status: r.status, workflows: [] };
+  const rows = r.json?.workflows;
+  if (!Array.isArray(rows)) return { unreadable: true, status: r.status, workflows: [] };
+  const hits = [];
+  for (const step of rows) {
+    const attrs = step?.attributes ?? step?.data?.attributes ?? {};
+    if (attrs.template_id === templateId) hits.push({ workflowId: step.workflowId ?? step.workflowJoinField?.parent ?? null, name: step.name ?? step.workflowName ?? null, stepId: step.id ?? step._id ?? null });
+  }
+  const count = typeof r.json?.count === 'number' ? r.json.count : rows.length;
+  return { unreadable: false, complete: count <= rows.length, workflows: hits };
+}
+
+const needUser = (gw) => (typeof gw.uid === 'string' && gw.uid.trim() !== '' ? null : fail(CODES.VALIDATION_FAILED, 'this login has no signed-in user, and a builder template write needs one', 'Nothing was sent. Sign in again.'));
+
+export function makeEmailTemplateTools(deps) {
+  const { describe, schema, guard } = deps;
+  const gwFor = (args, h) => h.makeGw({ loc: args.locationId, rail: 'jwt', state: h.state });
+  return [
+    {
+      name: 'list_email_templates',
+      description: describe('list_email_templates', 'List the builder e-mail templates of the sub-account (GET /emails/builder, pages of 20): id, name, title, type — risk: read. The plugin login cannot use the official v3 template list.'),
+      inputSchema: schema({ locationId: z.string() }),
+      capabilities: [{ method: 'GET', path: '/emails/builder', origin: BACKEND }],
+      handler: async (args, h) => guard(async () => {
+        const bad = checkIds(args); if (bad) return bad;
+        const { rows, error } = await listTemplates(gwFor(args, h), args.locationId);
+        if (error) return error;
+        return ok({ count: rows.length, templates: rows.map(rowOf) });
+      }, args),
+    },
+    {
+      name: 'get_email_template',
+      description: describe('get_email_template', 'Read one builder e-mail template: meta, stored HTML, whether the HTML holds Outlook lines, and the workflows whose email step names this template — risk: read. The stored HTML is not compared byte for byte.'),
+      inputSchema: schema({ locationId: z.string(), templateId: z.string() }),
+      capabilities: [
+        { method: 'GET', path: '/emails/builder/meta/{locationId}/{templateId}', origin: BACKEND },
+        { method: 'GET', path: '/emails/builder/data/{locationId}/{templateId}', origin: BACKEND },
+        { method: 'POST', path: '/workflows/es/search', origin: BACKEND },
+      ],
+      readOnly: true,
+      handler: async (args, h) => guard(async () => {
+        const bad = checkIds(args, 'templateId'); if (bad) return bad;
+        const gw = gwFor(args, h);
+        const meta = await gw.call('GET', `/emails/builder/meta/${encodeURIComponent(args.locationId)}/${encodeURIComponent(args.templateId)}`);
+        if (!meta.ok) return fromHttp(meta.status, meta.json);
+        const data = await readData(gw, args.locationId, args.templateId);
+        if (data.error) return data.error;
+        const used = await workflowsUsing(gw, args.locationId, args.templateId);
+        return ok({
+          template: { id: args.templateId, name: nameOf(meta.json), title: meta.json?.title ?? meta.json?.name ?? null, type: meta.json?.type ?? null },
+          html: data.html, holdsMso: data.holdsMso, sameBytes: false,
+          workflows: used.workflows, workflowsComplete: used.unreadable ? false : used.complete, workflowsUnreadable: used.unreadable,
+        });
+      }, args),
+    },
+    {
+      name: 'create_email_template',
+      description: describe('create_email_template', 'Create one builder e-mail template and write its HTML (POST /emails/builder, then POST /emails/builder/data) — risk: write. Preview unless confirm. Reads the HTML back on a separate request and looks for the sent text, not the same bytes.'),
+      inputSchema: schema({ locationId: z.string(), name: z.string().min(1).max(200), html: z.string().min(1), confirm: z.boolean().default(false) }),
+      capabilities: [
+        { method: 'POST', path: '/emails/builder', origin: BACKEND },
+        { method: 'POST', path: '/emails/builder/data', origin: BACKEND },
+        { method: 'GET', path: '/emails/builder/data/{locationId}/{templateId}', origin: BACKEND },
+      ],
+      handler: async (args, h) => guard(async () => {
+        const bad = checkIds(args); if (bad) return bad;
+        const gw = gwFor(args, h);
+        const missing = needUser(gw); if (missing) return missing;
+        const createBody = { locationId: args.locationId, type: 'html', title: args.name, name: args.name, updatedBy: gw.uid, isPlainText: false };
+        if (!args.confirm) return ok({ preview: true, body: { create: createBody, html: args.html }, note: 'Preview only, nothing sent. Confirm to create and read back.' });
+        const made = await gw.call('POST', '/emails/builder', createBody);
+        if (!made.ok) return fromHttp(made.status, made.json);
+        const id = idOf(made.json) ?? idOf(made.json?.data) ?? idOf(made.json?.json);
+        if (!id) return fail(CODES.ENGINE_ABORT, 'the create answered with no template id', 'Read the list before you try again.');
+        const wrote = await gw.call('POST', '/emails/builder/data', { locationId: args.locationId, templateId: id, updatedBy: gw.uid, html: args.html, editorType: 'html', previewText: '', isPlainText: false });
+        if (!wrote.ok) return fromHttp(wrote.status, wrote.json);
+        const data = await readData(gw, args.locationId, id);
+        if (data.error) return data.error;
+        const applied = holdsText(data.json, args.html) || holdsText(data.json, args.html.replace(/<[^>]+>/g, '').trim());
+        return ok({ outcome: applied ? 'created' : 'unconfirmed', template: { id, name: args.name }, holdsText: applied, sameBytes: data.html === args.html, holdsMso: data.holdsMso, httpStatus: wrote.status });
+      }, args),
+    },
+    {
+      name: 'update_email_template',
+      description: describe('update_email_template', 'Change the HTML of one builder e-mail template (POST /emails/builder/data) — risk: write. Refuses unless exactly one stored row has that id and expectedName. Preview unless confirm. Reads the HTML back on a separate request and looks for the sent text, not the same bytes. Names the workflows that use the template.'),
+      inputSchema: schema({ locationId: z.string(), templateId: z.string(), expectedName: z.string().min(1), html: z.string().min(1), confirm: z.boolean().default(false) }),
+      capabilities: [
+        { method: 'GET', path: '/emails/builder', origin: BACKEND },
+        { method: 'POST', path: '/emails/builder/data', origin: BACKEND },
+        { method: 'GET', path: '/emails/builder/data/{locationId}/{templateId}', origin: BACKEND },
+        { method: 'POST', path: '/workflows/es/search', origin: BACKEND },
+      ],
+      handler: async (args, h) => guard(async () => {
+        const bad = checkIds(args, 'templateId'); if (bad) return bad;
+        const gw = gwFor(args, h);
+        const missing = needUser(gw); if (missing) return missing;
+        const pre = await listTemplates(gw, args.locationId); if (pre.error) return pre.error;
+        const why = proveTarget(pre.rows, args.templateId, args.expectedName);
+        if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, 'Nothing was sent. Check the id with list_email_templates.');
+        const before = await readData(gw, args.locationId, args.templateId); if (before.error) return before.error;
+        if (!args.confirm) return ok({ preview: true, before: { html: before.html, holdsMso: before.holdsMso }, note: 'Preview only: reads, no write.' });
+        const wrote = await gw.call('POST', '/emails/builder/data', { locationId: args.locationId, templateId: args.templateId, updatedBy: gw.uid, html: args.html, editorType: 'html', previewText: '', isPlainText: false });
+        if (!wrote.ok) return fromHttp(wrote.status, wrote.json);
+        const after = await readData(gw, args.locationId, args.templateId); if (after.error) return after.error;
+        const applied = holdsText(after.json, args.html) || holdsText(after.json, args.html.replace(/<[^>]+>/g, '').trim());
+        const used = await workflowsUsing(gw, args.locationId, args.templateId);
+        return ok({ outcome: applied ? 'applied' : 'not-applied', applied, before: { html: before.html }, after: { html: after.html, holdsMso: after.holdsMso, sameBytes: after.html === args.html }, workflows: used.workflows, workflowsComplete: used.unreadable ? false : used.complete });
+      }, args),
+    },
+    {
+      name: 'delete_email_template',
+      description: describe('delete_email_template', 'Delete one builder e-mail template (DELETE /emails/builder/{locationId}/{templateId}) — risk: destructive. Refuses unless a fresh list shows exactly that id with expectedName. Needs confirm. Re-lists after: the id must be gone. Names the workflows that still use it before the delete.'),
+      inputSchema: schema({ locationId: z.string(), templateId: z.string(), expectedName: z.string().min(1), confirm: z.boolean().default(false) }),
+      capabilities: [
+        { method: 'GET', path: '/emails/builder', origin: BACKEND },
+        { method: 'DELETE', path: '/emails/builder/{locationId}/{templateId}', origin: BACKEND },
+        { method: 'POST', path: '/workflows/es/search', origin: BACKEND },
+      ],
+      handler: async (args, h) => guard(async () => {
+        const bad = checkIds(args, 'templateId'); if (bad) return bad;
+        const gw = gwFor(args, h);
+        const pre = await listTemplates(gw, args.locationId); if (pre.error) return pre.error;
+        const why = proveTarget(pre.rows, args.templateId, args.expectedName);
+        if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, 'Nothing was deleted.');
+        const used = await workflowsUsing(gw, args.locationId, args.templateId);
+        if (!args.confirm) return ok({ preview: true, target: rowOf(pre.rows.find((r) => idOf(r) === args.templateId)), workflows: used.workflows, note: 'Preview only. Confirm to delete.' });
+        const d = await gw.call('DELETE', `/emails/builder/${encodeURIComponent(args.locationId)}/${encodeURIComponent(args.templateId)}`);
+        if (!d.ok) return fromHttp(d.status, d.json);
+        const post = await listTemplates(gw, args.locationId);
+        if (post.error) return fail(CODES.VERIFY_UNCLEAR, 'the template was sent for delete, but the list after it could not be read, so nobody can say that it is gone', 'Read list_email_templates. Do not send the write again before it.');
+        const gone = !post.rows.some((r) => idOf(r) === args.templateId);
+        if (!gone) return fail(CODES.VERIFY_FAILED, 'the delete answered, and the list still shows the template', 'Read list_email_templates. Do not send the write again before it.');
+        return ok({ outcome: 'deleted', gone: true, workflows: used.workflows, httpStatus: d.status });
+      }, args),
+    },
+  ];
+}

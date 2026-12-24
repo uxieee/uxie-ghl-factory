@@ -178,7 +178,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
     define_ENDPOINT_CATALOG_default = {
       generated: "2026-12-24",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 1973,
+      count: 1975,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -8482,7 +8482,10 @@ var init_define_ENDPOINT_CATALOG = __esm({
             "agency-admin-bearer"
           ],
           coveredBy: [
-            "list_account_entities"
+            "delete_email_template",
+            "list_account_entities",
+            "list_email_templates",
+            "update_email_template"
           ],
           rawCallable: true,
           transport: "json",
@@ -8585,7 +8588,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           kind: "write",
           reach: "source-only",
           coveredBy: [
-            "build_workflow"
+            "build_workflow",
+            "create_email_template"
           ],
           rawCallable: true,
           transport: "json",
@@ -8651,6 +8655,49 @@ var init_define_ENDPOINT_CATALOG = __esm({
             job: "create",
             decision: "undecided"
           }
+        },
+        {
+          id: "typed--delete_email_template--emails-builder",
+          method: "DELETE",
+          url: "https://backend.leadconnectorhq.com/emails/builder/{locationId}/{templateId}",
+          path: "/emails/builder/{locationId}/{templateId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "destructive",
+          reach: "proven",
+          coveredBy: [
+            "delete_email_template"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "delete_email_template",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "templateId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (delete_email_template)"
+          ],
+          publicEquivalent: [
+            "emails__delete-template"
+          ]
         },
         {
           id: "template-service--get-email-builder-templates",
@@ -8799,7 +8846,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           kind: "write",
           reach: "proven",
           coveredBy: [
-            "build_workflow"
+            "build_workflow",
+            "create_email_template",
+            "update_email_template"
           ],
           rawCallable: true,
           transport: "json",
@@ -8819,10 +8868,52 @@ var init_define_ENDPOINT_CATALOG = __esm({
             returns: "unresolved"
           },
           sources: [
-            "capability-manifest.json (build_workflow)"
+            "capability-manifest.json (build_workflow, create_email_template, update_email_template)"
           ],
           publicEquivalent: [
             "emails__update-template"
+          ]
+        },
+        {
+          id: "typed--get_email_template--builder-data",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/emails/builder/data/{locationId}/{templateId}",
+          path: "/emails/builder/data/{locationId}/{templateId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "proven",
+          coveredBy: [
+            "create_email_template",
+            "get_email_template",
+            "update_email_template"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "get_email_template",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "templateId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (get_email_template, create_email_template, update_email_template)"
           ]
         },
         {
@@ -8834,7 +8925,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "read",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "get_email_template"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -44474,7 +44567,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           note: `Answers "which workflows contain step type X" in ONE request. The alternative is exporting every workflow and searching templates, which is hundreds of requests on a real account. Live-proven 2026-08-26: the body is JUST {locationId} \u2014 it 422s on triggerTypes/limit/skip ("property X should not exist"), so do not send the obvious paging keys, and it returns 201 for what is a read. The action docs it returns carry the STORED attributes, which is how a marketplace step's real key spelling is discovered.`,
           reach: "proven",
           coveredBy: [
-            "find_workflows_using"
+            "delete_email_template",
+            "find_workflows_using",
+            "get_email_template",
+            "update_email_template"
           ],
           rawCallable: true,
           transport: "json",
@@ -88526,6 +88622,124 @@ var init_define_TOOL_CATALOG = __esm({
           "funnels--store-pickup-store-delete",
           "funnels--store-pickup-store"
         ]
+      },
+      list_email_templates: {
+        description: "List the builder email templates of the sub-account \u2014 proof: external-receipt-required; risk: read",
+        risk: "read",
+        proof: "external-receipt-required",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "template-service--get-email-builder-templates-paginated"
+        ],
+        proofFloorRows: [
+          "template-service--get-email-builder-templates-paginated"
+        ],
+        riskRows: [
+          "template-service--get-email-builder-templates-paginated"
+        ],
+        rows: [
+          "template-service--get-email-builder-templates-paginated"
+        ]
+      },
+      get_email_template: {
+        description: "Read one builder email template and the workflows that use it \u2014 proof: external-receipt-required; risk: read",
+        risk: "read",
+        proof: "external-receipt-required",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "template-service--get-template-by-id",
+          "typed--get_email_template--builder-data",
+          "workflow-marketplace-service--get-workflows-from-es"
+        ],
+        proofFloorRows: [
+          "template-service--get-template-by-id",
+          "typed--get_email_template--builder-data",
+          "workflow-marketplace-service--get-workflows-from-es"
+        ],
+        riskRows: [
+          "template-service--get-template-by-id",
+          "typed--get_email_template--builder-data",
+          "workflow-marketplace-service--get-workflows-from-es"
+        ],
+        rows: [
+          "template-service--get-template-by-id",
+          "typed--get_email_template--builder-data",
+          "workflow-marketplace-service--get-workflows-from-es"
+        ]
+      },
+      create_email_template: {
+        description: "Create one builder email template and write its HTML, then read the text back \u2014 proof: external-receipt-required; risk: write",
+        risk: "write",
+        proof: "external-receipt-required",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "template-service--create-hidden-email-template",
+          "typed--build_workflow--builder-data",
+          "typed--get_email_template--builder-data"
+        ],
+        proofFloorRows: [
+          "template-service--create-hidden-email-template",
+          "typed--build_workflow--builder-data",
+          "typed--get_email_template--builder-data"
+        ],
+        riskRows: [
+          "template-service--create-hidden-email-template",
+          "typed--build_workflow--builder-data",
+          "typed--get_email_template--builder-data"
+        ],
+        rows: [
+          "template-service--create-hidden-email-template",
+          "typed--build_workflow--builder-data",
+          "typed--get_email_template--builder-data"
+        ]
+      },
+      update_email_template: {
+        description: "Change the HTML of one builder email template, then read the text back \u2014 proof: external-receipt-required; risk: write",
+        risk: "write",
+        proof: "external-receipt-required",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "typed--build_workflow--builder-data",
+          "typed--get_email_template--builder-data",
+          "template-service--get-email-builder-templates-paginated"
+        ],
+        proofFloorRows: [
+          "typed--build_workflow--builder-data",
+          "typed--get_email_template--builder-data",
+          "template-service--get-email-builder-templates-paginated"
+        ],
+        riskRows: [
+          "typed--build_workflow--builder-data",
+          "typed--get_email_template--builder-data",
+          "template-service--get-email-builder-templates-paginated"
+        ],
+        rows: [
+          "typed--build_workflow--builder-data",
+          "typed--get_email_template--builder-data",
+          "template-service--get-email-builder-templates-paginated"
+        ]
+      },
+      delete_email_template: {
+        description: "Delete one builder email template by id and name, then prove it gone \u2014 proof: external-receipt-required; risk: destructive",
+        risk: "destructive",
+        proof: "external-receipt-required",
+        proofFloor: "external-receipt-required",
+        proofRows: [
+          "typed--delete_email_template--emails-builder",
+          "template-service--get-email-builder-templates-paginated"
+        ],
+        proofFloorRows: [
+          "typed--delete_email_template--emails-builder",
+          "template-service--get-email-builder-templates-paginated"
+        ],
+        riskRows: [
+          "typed--delete_email_template--emails-builder",
+          "template-service--get-email-builder-templates-paginated"
+        ],
+        rows: [
+          "typed--delete_email_template--emails-builder",
+          "template-service--get-email-builder-templates-paginated"
+        ]
       }
     };
   }
@@ -122078,10 +122292,10 @@ function workflowReadBack({ get: get3, before, sentTemplates, check: check3, set
     seen: () => last?.seen ?? `The workflow was version ${before?.version ?? "unknown"} before the write.`
   };
 }
-var rowsById = (rows3, idOf10) => [...rows3 ?? []].sort((a, b) => String(idOf10(a)).localeCompare(String(idOf10(b))));
-function triggerReadBack({ request, earlier, before, idOf: idOf10, read }) {
-  const known = new Set([...before.map(idOf10), ...earlier.map((e2) => e2.returnedId)].filter(Boolean));
-  const part = (rows3) => rowsById(rows3.filter((row) => request.method === "POST" ? !known.has(idOf10(row)) : idOf10(row) === request.triggerId), idOf10);
+var rowsById = (rows3, idOf11) => [...rows3 ?? []].sort((a, b) => String(idOf11(a)).localeCompare(String(idOf11(b))));
+function triggerReadBack({ request, earlier, before, idOf: idOf11, read }) {
+  const known = new Set([...before.map(idOf11), ...earlier.map((e2) => e2.returnedId)].filter(Boolean));
+  const part = (rows3) => rowsById(rows3.filter((row) => request.method === "POST" ? !known.has(idOf11(row)) : idOf11(row) === request.triggerId), idOf11);
   return { before: part(before), read: async () => part(await read()) };
 }
 
@@ -122303,9 +122517,9 @@ async function rawSaveRefusal({ method, path, body: body3, read, notes = [] }) {
     if (fault) notes.push(warns.trim());
     return null;
   }
-  const nameOf7 = (k) => saveNames(spec, k)[0], keep2 = Object.fromEntries(lost.map((k) => [nameOf7(k), stored2[k]])), hidden = JSON.stringify(ok(keep2).data) !== JSON.stringify(keep2);
+  const nameOf8 = (k) => saveNames(spec, k)[0], keep2 = Object.fromEntries(lost.map((k) => [nameOf8(k), stored2[k]])), hidden = JSON.stringify(ok(keep2).data) !== JSON.stringify(keep2);
   return refusal3(
-    `HighLevel empties what a save on this route does not name. These are filled and not in the body: ${lost.map(nameOf7).join(", ")}`,
+    `HighLevel empties what a save on this route does not name. These are filled and not in the body: ${lost.map(nameOf8).join(", ")}`,
     `Use ${row.tool}: it keeps them by itself.${hidden ? " The stored text holds a secret, so it is not shown here to send along." : " Or send the same call with the fields of data.keep in the body."}${warns}`,
     hidden ? null : { keep: keep2 }
   );
@@ -150250,23 +150464,23 @@ function verifyEdit(expected, before, got) {
   const sentById = new Map(sent.map((s) => [s.id, s]));
   const gotById = new Map(got.map((s) => [s.id, s]));
   const beforeIds = new Set((before ?? []).map((s) => s.id));
-  const nameOf7 = (id) => typeof id === "string" ? (gotById.get(id) ?? sentById.get(id))?.name ?? null : null;
+  const nameOf8 = (id) => typeof id === "string" ? (gotById.get(id) ?? sentById.get(id))?.name ?? null : null;
   const differences = [
     ...report.missingExpectedIds.map((id) => ({ kind: "missing", step: sentById.get(id).name ?? id })),
     ...got.filter((s) => !sentById.has(s.id)).map((s) => ({ kind: beforeIds.has(s.id) ? "still-there" : "extra", step: s.name ?? s.id })),
-    ...report.duplicateIds.map((id) => ({ kind: "double", step: nameOf7(id) ?? id }))
+    ...report.duplicateIds.map((id) => ({ kind: "double", step: nameOf8(id) ?? id }))
   ];
   const seen = /* @__PURE__ */ new Set();
   const add = (id, path, want, have) => {
     if (seen.has(`${id} ${path}`)) return;
     seen.add(`${id} ${path}`);
-    const names4 = { want: nameOf7(want), have: nameOf7(have) };
-    differences.push({ kind: "changed", step: nameOf7(id) ?? id, path, ...names4.want || names4.have ? { pointsTo: names4.have, expected: names4.want } : {} });
+    const names4 = { want: nameOf8(want), have: nameOf8(have) };
+    differences.push({ kind: "changed", step: nameOf8(id) ?? id, path, ...names4.want || names4.have ? { pointsTo: names4.have, expected: names4.want } : {} });
   };
   for (const m of report.valueMismatches) add(m.id, m.path, m.expected, m.actual);
   for (const { id, path } of report.removedStillHeld ?? []) {
     if (["next", "parentKey", "parent", "order"].includes(path)) continue;
-    differences.push({ kind: "still-held", step: nameOf7(id) ?? id, path });
+    differences.push({ kind: "still-held", step: nameOf8(id) ?? id, path });
   }
   for (const id of report.mismatchedGraphIds) {
     for (const key of ["next", "parentKey", "parent", "order"]) {
@@ -150652,7 +150866,7 @@ var pathKey = (path) => {
   const [route2, query = ""] = String(path).split("?");
   return `${route2}?${[...new URLSearchParams(query)].map((p2) => p2.join("=")).sort().join("&")}`;
 };
-function created({ on, kind, list: list8, again, rows: rows3, ownParent = false, name = (b) => b.name, nameOf: nameOf7 = (r) => r?.name, idOf: id = idOf, match, inPlace = () => true, json: json3 = (row) => row }) {
+function created({ on, kind, list: list8, again, rows: rows3, ownParent = false, name = (b) => b.name, nameOf: nameOf8 = (r) => r?.name, idOf: id = idOf, match, inPlace = () => true, json: json3 = (row) => row }) {
   return { on: route(on), makes: true, prepare: async (ctx) => {
     const earlier = again && ctx.seen(again).at(-1);
     const readList = list8 ? (from = ctx) => list8(from) : earlier && (async () => rows3(await ctx.get(earlier.path, earlier.options)));
@@ -150660,7 +150874,7 @@ function created({ on, kind, list: list8, again, rows: rows3, ownParent = false,
     const old = ownParent ? [] : earlier && !earlier.stale ? rows3(earlier.json) : await readList(sparing(ctx)).catch(() => null);
     const known = old && /* @__PURE__ */ new Set([...old.map(id), ...ownParent ? ctx.made : []]);
     const wanted = match ? null : clean(name(ctx.body, ctx));
-    const hits = (fresh2) => fresh2.filter((r) => match ? match(r, ctx.body) : clean(nameOf7(r)) === wanted && inPlace(r, ctx.body));
+    const hits = (fresh2) => fresh2.filter((r) => match ? match(r, ctx.body) : clean(nameOf8(r)) === wanted && inPlace(r, ctx.body));
     let fresh = [];
     let tooLong2 = false;
     return {
@@ -150680,7 +150894,7 @@ function created({ on, kind, list: list8, again, rows: rows3, ownParent = false,
       saved: () => Boolean(known) && hits(fresh).length === 1,
       stop: ({ error: error51 }) => tooLong2 || !known && !error51,
       // without the state before, more reads prove nothing more
-      seen: () => tooLong2 ? wanted ? `Look for "${wanted}" in it.` : "" : hits(fresh).length ? `${known ? "New and" : "Listed"} as sent: ${hits(fresh).map(id).join(", ")}.` : known && fresh.length ? `New, but not as sent: ${fresh.slice(0, 5).map((r) => `${nameOf7(r) ? `"${nameOf7(r)}" ` : ""}${id(r)}`).join(", ")}.` : "",
+      seen: () => tooLong2 ? wanted ? `Look for "${wanted}" in it.` : "" : hits(fresh).length ? `${known ? "New and" : "Listed"} as sent: ${hits(fresh).map(id).join(", ")}.` : known && fresh.length ? `New, but not as sent: ${fresh.slice(0, 5).map((r) => `${nameOf8(r) ? `"${nameOf8(r)}" ` : ""}${id(r)}`).join(", ")}.` : "",
       json: () => json3(hits(fresh)[0])
     };
   } };
@@ -151055,7 +151269,7 @@ var folders = async (ctx) => {
   if (!rows3) throw new Error(error51);
   return rows3;
 };
-var workflowsNamed = (nameOf7) => oneList(["rows"], (ctx) => `/workflow/${e(ctx.args.locationId)}/list?${new URLSearchParams({
+var workflowsNamed = (nameOf8) => oneList(["rows"], (ctx) => `/workflow/${e(ctx.args.locationId)}/list?${new URLSearchParams({
   type: "workflow",
   limit: "100",
   offset: "0",
@@ -151063,7 +151277,7 @@ var workflowsNamed = (nameOf7) => oneList(["rows"], (ctx) => `/workflow/${e(ctx.
   sortOrder: "asc",
   includeCustomObjects: "true",
   includeObjectiveBuilder: "true",
-  search: nameOf7(ctx.body)
+  search: nameOf8(ctx.body)
 })}`);
 var withId = (row) => ({ ...row, id: row.id ?? row._id });
 var parentOf2 = (x) => x?.parentId || null;
@@ -151491,6 +151705,14 @@ var WRITE_RULES = {
     reads: ["POST /conversations/internal/check"],
     noRead: "a sent message has no list from before to compare with"
   },
+  // ---- email templates ----
+  create_email_template: { next: at3("list_email_templates"), inTool: true },
+  update_email_template: { next: at3("list_email_templates"), inTool: true },
+  delete_email_template: {
+    next: at3("list_email_templates"),
+    inTool: true,
+    writes: [changed({ on: "DELETE /emails/builder/{locationId}/{templateId}", again: "/emails/builder" })]
+  },
   // ---- any route ----
   raw_request: {
     next: (a) => ({ tool: "raw_request", args: { ...loc(a), method: "GET", path: a.path, ...a.host ? { host: a.host } : {} } }),
@@ -151779,7 +152001,7 @@ function rememberRows(state2, json3, account, sent, other) {
 var HOW = "This server is bound to the account of this folder. For another client, open the folder of that client, or bind this folder to it on purpose with /uxie-ghl-factory:internal-connect (bind mode).";
 var refusal2 = (detail, more = "Nothing was sent.") => fail(CODES.LOCATION_FORBIDDEN, detail, `${more} ${HOW}`);
 var thrown = (failure2) => Object.assign(new Error(failure2.detail), { code: failure2.code, detail: failure2.detail, remediation: failure2.remediation });
-function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyChecks, rowOf: rowOf2 = () => null, asksBy = () => [], clock = Date.now, waits = WAITS }) {
+function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyChecks, rowOf: rowOf3 = () => null, asksBy = () => [], clock = Date.now, waits = WAITS }) {
   const { state: state2 } = deps, allowed = state2?.allowedLocations;
   if (!allowed || !accountArguments(tool).length) return null;
   const named5 = accountArguments(tool).flatMap((at4) => valuesAt(args, at4)).filter((v) => typeof v === "string" && allowed.has(v));
@@ -151796,7 +152018,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     throw thrown(failure2);
   };
   const objectsOf = (method, path) => {
-    const wire = partsOf3(path), parts = wire.map(decoded4), known = String(rowOf2(method, path) ?? "").split("?")[0].replace(/\/+$/, "").split("/"), row = known.length === parts.length ? known : null;
+    const wire = partsOf3(path), parts = wire.map(decoded4), known = String(rowOf3(method, path) ?? "").split("?")[0].replace(/\/+$/, "").split("/"), row = known.length === parts.length ? known : null;
     return { wire, parts, row, at: parts.flatMap((part, i) => !allowed.has(part) && (row ? row[i].startsWith("{") && (isObjectId(part) || !/^[A-Za-z_-]*$/.test(part)) : isObjectId(part) || !isPlain2(part)) ? [i] : []) };
   };
   const targetOf = ({ method, path }) => {
@@ -151851,7 +152073,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
   };
   const ofServer = (id) => allowed.has(seenBy(state2).get(id)) ? " Call again with the locationId of the account that holds it." : "";
   const isOf = (id, what, get3 = "") => {
-    const row = get3 && rowOf2("GET", get3);
+    const row = get3 && rowOf3("GET", get3);
     return refusal2(
       `${what} names an object of another account${ofServer(id) ? " than the one that the call names" : ""}, as an earlier answer said`,
       `Nothing was sent.${ofServer(id)} If the object has moved to this account, read it by itself first (${row ? `GET ${String(row).split("?")[0]}` : "its own GET, with its id at the end of the path"}): when that answer names this account, the same call goes through.`
@@ -151899,7 +152121,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
       return part?.kind && mine().has(part.account) && plain4(place.at(-1)).includes(part.kind);
     };
     const unknown2 = () => named6(false).filter((x) => !known(x.id) && !isPart(x) && !stored2(x)), alien = () => named6(true).find((x) => isTheirs(x.id) && !stored2(x));
-    const exact = wire.join("/"), gets = [.../* @__PURE__ */ new Set([exact, ...at4.map((i2) => wire.slice(0, i2 + 1).join("/")).reverse()])].filter((p2) => (object3 || at4.length) && rowOf2("GET", p2));
+    const exact = wire.join("/"), gets = [.../* @__PURE__ */ new Set([exact, ...at4.map((i2) => wire.slice(0, i2 + 1).join("/")).reverse()])].filter((p2) => (object3 || at4.length) && rowOf3("GET", p2));
     let shown2 = false;
     for (const get3 of gets) {
       const i2 = at4.findLast((x) => x < get3.split("/").length);
@@ -151932,7 +152154,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const names4 = unknown2();
     if (!open2.size && !names4.length || args.ownerUnknown === "checked") return null;
     const i = Math.max(...open2), read = said5.get(i), word = /^[A-Za-z][A-Za-z_-]{0,39}$/.test(parts[i - 1] ?? "") && !isObjectId(parts[i - 1]) ? parts[i - 1] : "";
-    const lists = i > at4[0] && at4.every((x) => x === i || !open2.has(x)) && rowOf2("GET", wire.slice(0, i).join("/")) ? `Ask GET ${wire.slice(0, i).join("/")} first: it stands below an object that is known as ours now, so the server remembers its rows, and the same call goes through. ` : "";
+    const lists = i > at4[0] && at4.every((x) => x === i || !open2.has(x)) && rowOf3("GET", wire.slice(0, i).join("/")) ? `Ask GET ${wire.slice(0, i).join("/")} first: it stands below an object that is known as ours now, so the server remembers its rows, and the same call goes through. ` : "";
     const list8 = [...new Set(names4.map((x) => nameOf3(x.at) ? `"${nameOf3(x.at)}"` : "a value"))].slice(0, 5).join(", ");
     return fail(
       CODES.LOCATION_FORBIDDEN,
@@ -151962,7 +152184,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
   const namedBy = ({ within, word, behind, on, query, itself, rows: rows3 }, method, path) => {
     const parts = partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/").split("/"), route2 = parts.join("/");
     if (itself.test(route2)) return [];
-    const known = String(method === "GET" && rowOf2(method, route2) || "").split("?")[0].replace(/\/+$/, "").split("/"), row = known.length === parts.length ? known : null;
+    const known = String(method === "GET" && rowOf3(method, route2) || "").split("?")[0].replace(/\/+$/, "").split("/"), row = known.length === parts.length ? known : null;
     const holds2 = (part, i) => row ? word.test(row[i].replace(/[{}]/g, "")) || /^\{id\d*\}$/i.test(row[i]) && behind.test(row[i - 1]) : isObjectId(part) && behind.test(parts[i - 1] ?? "");
     return [...method === "GET" && within.test(route2) ? parts.filter(holds2).flatMap(wordsIn) : [], ...on.test(route2) && !rows3?.test(route2) ? fieldsOf(path).flatMap((field2) => query.flatMap((key) => wordsIn(field2[key]))) : []];
   };
@@ -153241,14 +153463,14 @@ function judgeStyles({ pageData, pageId, pageName = null }) {
 function judgePathCollisions({ docs, rowsByFunnel, focusIds }) {
   const findings = [];
   const documents = Array.isArray(docs) ? docs : [];
-  const nameOf7 = new Map(documents.map((d) => [d._id, d.name]));
+  const nameOf8 = new Map(documents.map((d) => [d._id, d.name]));
   const holders = /* @__PURE__ */ new Map();
   for (const [fid, rows3] of rowsByFunnel ?? /* @__PURE__ */ new Map()) {
     for (const r of rows3 ?? []) {
       if (r.deleted) continue;
       const key = `${r.domain}${r.path}`;
       if (!holders.has(key)) holders.set(key, []);
-      holders.get(key).push({ fid, name: nameOf7.get(fid) ?? fid, type: r.type, typeId: r.typeId });
+      holders.get(key).push({ fid, name: nameOf8.get(fid) ?? fid, type: r.type, typeId: r.typeId });
     }
   }
   for (const [key, who] of holders) {
@@ -155476,13 +155698,13 @@ async function readStepProducts(gw, locationId, funnelId, stepId) {
   return { res, rows: (res.json?.products ?? []).filter((r) => r.deleted !== true) };
 }
 function stepProductView(r) {
-  const idOf10 = (x) => (x && typeof x === "object" ? x._id : x) ?? null;
+  const idOf11 = (x) => (x && typeof x === "object" ? x._id : x) ?? null;
   return {
     stepProductId: r._id,
     name: r.name,
     displayText: r.displayText ?? "",
-    product: { id: idOf10(r.product), name: typeof r.product === "object" ? r.product?.name ?? null : null },
-    price: { id: idOf10(r.price), ...typeof r.price === "object" ? { name: r.price?.name, amount: r.price?.amount, currency: r.price?.currency, type: r.price?.type } : {} },
+    product: { id: idOf11(r.product), name: typeof r.product === "object" ? r.product?.name ?? null : null },
+    price: { id: idOf11(r.price), ...typeof r.price === "object" ? { name: r.price?.name, amount: r.price?.amount, currency: r.price?.currency, type: r.price?.type } : {} },
     quantity: r.quantity ?? null,
     bump: r.bumpProduct === true
   };
@@ -158738,8 +158960,8 @@ async function listFonts(gw, loc2) {
   if (!rows3) return { error: fail(CODES.ENGINE_ABORT, "the custom font list answered with no recognisable array.", "Nothing was concluded; retry.") };
   return { rows: rows3 };
 }
-function proveTarget(rows3, id, expectedName, idOf10) {
-  const byId = rows3.filter((r) => idOf10(r) === id);
+function proveTarget(rows3, id, expectedName, idOf11) {
+  const byId = rows3.filter((r) => idOf11(r) === id);
   if (byId.length !== 1) return `${byId.length} rows carry that id`;
   if (expectedName !== void 0 && byId[0].name !== expectedName) return "the stored name does not match expectedName";
   return null;
@@ -158932,7 +159154,7 @@ function makeBrandKitTools(deps) {
   ];
 }
 
-// core/store-tools.mjs
+// core/email-template-tools.mjs
 init_define_BUILDER_VALIDATORS();
 init_define_CONTACT_FILTER_FIELDS();
 init_define_ENDPOINT_CATALOG();
@@ -158941,15 +159163,229 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var BACKEND5 = "https://backend.leadconnectorhq.com";
 var SAFE_ID4 = /^[A-Za-z0-9_-]{1,64}$/;
-var PAGE3 = 10;
+var PAGE3 = 20;
+var MOST_PAGES3 = 20;
+var idOf2 = (r) => r?.id ?? r?._id ?? r?.redirect ?? null;
+var nameOf4 = (r) => r?.name ?? r?.title ?? null;
+var rowOf2 = (r) => ({ id: idOf2(r), name: nameOf4(r), title: r?.title ?? r?.name ?? null, type: r?.type ?? null, updatedAt: r?.updatedAt ?? r?.lastUpdated ?? null });
+var textsOf2 = (o, out = []) => {
+  if (typeof o === "string") out.push(o);
+  else if (Array.isArray(o)) o.forEach((x) => textsOf2(x, out));
+  else if (o && typeof o === "object") Object.values(o).forEach((x) => textsOf2(x, out));
+  return out;
+};
+var htmlOf = (json3) => textsOf2(json3).find((s) => /<[a-z][\s\S]*>/i.test(s)) ?? "";
+var holdsText = (json3, text4) => textsOf2(json3).some((s) => s.includes(text4));
+function checkIds2(args, ...names4) {
+  if (!SAFE_ID4.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
+  for (const n of names4) if (!SAFE_ID4.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from list_email_templates.");
+  return null;
+}
+async function listTemplates(gw, loc2) {
+  const all = /* @__PURE__ */ new Map();
+  let total;
+  for (let page = 0, offset = 0; page < MOST_PAGES3; page += 1) {
+    const r = await gw.call("GET", `/emails/builder?locationId=${encodeURIComponent(loc2)}&limit=${PAGE3}&offset=${offset}`);
+    if (!r.ok) return { error: fromHttp(r.status, r.json) };
+    const rows3 = Array.isArray(r.json?.builders) ? r.json.builders : Array.isArray(r.json?.templates) ? r.json.templates : null;
+    if (!rows3) return { error: fail(CODES.ENGINE_ABORT, "the builder template list answered with no recognisable array.", "Nothing was concluded; retry.") };
+    if (typeof r.json?.total === "number") total = r.json.total;
+    for (const row of rows3) {
+      const id = idOf2(row);
+      if (id) all.set(id, row);
+    }
+    if (!rows3.length || total !== void 0 && all.size >= total || rows3.length < PAGE3) return { rows: [...all.values()] };
+    offset += rows3.length;
+  }
+  return { error: fail(CODES.ENGINE_ABORT, "the builder template list has too many pages.", "Nothing was concluded; list a smaller set by hand.") };
+}
+function proveTarget2(rows3, id, expectedName) {
+  const byId = rows3.filter((r) => idOf2(r) === id);
+  if (byId.length !== 1) return `${byId.length} rows carry that id`;
+  if (expectedName !== void 0 && nameOf4(byId[0]) !== expectedName) return "the stored name does not match expectedName";
+  return null;
+}
+async function readData(gw, loc2, id) {
+  const r = await gw.call("GET", `/emails/builder/data/${encodeURIComponent(loc2)}/${encodeURIComponent(id)}?isInternal=false`);
+  if (!r.ok) return { error: fromHttp(r.status, r.json) };
+  return { json: r.json, html: htmlOf(r.json), holdsMso: /mso/i.test(textsOf2(r.json).join("\n")) };
+}
+async function workflowsUsing(gw, loc2, templateId) {
+  const r = await gw.call("POST", "/workflows/es/search", {
+    locationId: loc2,
+    pageLimit: 100,
+    offset: 0,
+    filters: [{ field: "docKey", operator: "contains_set", value: ["email"] }]
+  });
+  if (!r.ok) return { unreadable: true, status: r.status, workflows: [] };
+  const rows3 = r.json?.workflows;
+  if (!Array.isArray(rows3)) return { unreadable: true, status: r.status, workflows: [] };
+  const hits = [];
+  for (const step of rows3) {
+    const attrs = step?.attributes ?? step?.data?.attributes ?? {};
+    if (attrs.template_id === templateId) hits.push({ workflowId: step.workflowId ?? step.workflowJoinField?.parent ?? null, name: step.name ?? step.workflowName ?? null, stepId: step.id ?? step._id ?? null });
+  }
+  const count4 = typeof r.json?.count === "number" ? r.json.count : rows3.length;
+  return { unreadable: false, complete: count4 <= rows3.length, workflows: hits };
+}
+var needUser = (gw) => typeof gw.uid === "string" && gw.uid.trim() !== "" ? null : fail(CODES.VALIDATION_FAILED, "this login has no signed-in user, and a builder template write needs one", "Nothing was sent. Sign in again.");
+function makeEmailTemplateTools(deps) {
+  const { describe: describe4, schema: schema2, guard: guard2 } = deps;
+  const gwFor = (args, h) => h.makeGw({ loc: args.locationId, rail: "jwt", state: h.state });
+  return [
+    {
+      name: "list_email_templates",
+      description: describe4("list_email_templates", "List the builder e-mail templates of the sub-account (GET /emails/builder, pages of 20): id, name, title, type \u2014 risk: read. The plugin login cannot use the official v3 template list."),
+      inputSchema: schema2({ locationId: external_exports.string() }),
+      capabilities: [{ method: "GET", path: "/emails/builder", origin: BACKEND5 }],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds2(args);
+        if (bad) return bad;
+        const { rows: rows3, error: error51 } = await listTemplates(gwFor(args, h), args.locationId);
+        if (error51) return error51;
+        return ok({ count: rows3.length, templates: rows3.map(rowOf2) });
+      }, args)
+    },
+    {
+      name: "get_email_template",
+      description: describe4("get_email_template", "Read one builder e-mail template: meta, stored HTML, whether the HTML holds Outlook lines, and the workflows whose email step names this template \u2014 risk: read. The stored HTML is not compared byte for byte."),
+      inputSchema: schema2({ locationId: external_exports.string(), templateId: external_exports.string() }),
+      capabilities: [
+        { method: "GET", path: "/emails/builder/meta/{locationId}/{templateId}", origin: BACKEND5 },
+        { method: "GET", path: "/emails/builder/data/{locationId}/{templateId}", origin: BACKEND5 },
+        { method: "POST", path: "/workflows/es/search", origin: BACKEND5 }
+      ],
+      readOnly: true,
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds2(args, "templateId");
+        if (bad) return bad;
+        const gw = gwFor(args, h);
+        const meta3 = await gw.call("GET", `/emails/builder/meta/${encodeURIComponent(args.locationId)}/${encodeURIComponent(args.templateId)}`);
+        if (!meta3.ok) return fromHttp(meta3.status, meta3.json);
+        const data2 = await readData(gw, args.locationId, args.templateId);
+        if (data2.error) return data2.error;
+        const used = await workflowsUsing(gw, args.locationId, args.templateId);
+        return ok({
+          template: { id: args.templateId, name: nameOf4(meta3.json), title: meta3.json?.title ?? meta3.json?.name ?? null, type: meta3.json?.type ?? null },
+          html: data2.html,
+          holdsMso: data2.holdsMso,
+          sameBytes: false,
+          workflows: used.workflows,
+          workflowsComplete: used.unreadable ? false : used.complete,
+          workflowsUnreadable: used.unreadable
+        });
+      }, args)
+    },
+    {
+      name: "create_email_template",
+      description: describe4("create_email_template", "Create one builder e-mail template and write its HTML (POST /emails/builder, then POST /emails/builder/data) \u2014 risk: write. Preview unless confirm. Reads the HTML back on a separate request and looks for the sent text, not the same bytes."),
+      inputSchema: schema2({ locationId: external_exports.string(), name: external_exports.string().min(1).max(200), html: external_exports.string().min(1), confirm: external_exports.boolean().default(false) }),
+      capabilities: [
+        { method: "POST", path: "/emails/builder", origin: BACKEND5 },
+        { method: "POST", path: "/emails/builder/data", origin: BACKEND5 },
+        { method: "GET", path: "/emails/builder/data/{locationId}/{templateId}", origin: BACKEND5 }
+      ],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds2(args);
+        if (bad) return bad;
+        const gw = gwFor(args, h);
+        const missing2 = needUser(gw);
+        if (missing2) return missing2;
+        const createBody = { locationId: args.locationId, type: "html", title: args.name, name: args.name, updatedBy: gw.uid, isPlainText: false };
+        if (!args.confirm) return ok({ preview: true, body: { create: createBody, html: args.html }, note: "Preview only, nothing sent. Confirm to create and read back." });
+        const made = await gw.call("POST", "/emails/builder", createBody);
+        if (!made.ok) return fromHttp(made.status, made.json);
+        const id = idOf2(made.json) ?? idOf2(made.json?.data) ?? idOf2(made.json?.json);
+        if (!id) return fail(CODES.ENGINE_ABORT, "the create answered with no template id", "Read the list before you try again.");
+        const wrote2 = await gw.call("POST", "/emails/builder/data", { locationId: args.locationId, templateId: id, updatedBy: gw.uid, html: args.html, editorType: "html", previewText: "", isPlainText: false });
+        if (!wrote2.ok) return fromHttp(wrote2.status, wrote2.json);
+        const data2 = await readData(gw, args.locationId, id);
+        if (data2.error) return data2.error;
+        const applied = holdsText(data2.json, args.html) || holdsText(data2.json, args.html.replace(/<[^>]+>/g, "").trim());
+        return ok({ outcome: applied ? "created" : "unconfirmed", template: { id, name: args.name }, holdsText: applied, sameBytes: data2.html === args.html, holdsMso: data2.holdsMso, httpStatus: wrote2.status });
+      }, args)
+    },
+    {
+      name: "update_email_template",
+      description: describe4("update_email_template", "Change the HTML of one builder e-mail template (POST /emails/builder/data) \u2014 risk: write. Refuses unless exactly one stored row has that id and expectedName. Preview unless confirm. Reads the HTML back on a separate request and looks for the sent text, not the same bytes. Names the workflows that use the template."),
+      inputSchema: schema2({ locationId: external_exports.string(), templateId: external_exports.string(), expectedName: external_exports.string().min(1), html: external_exports.string().min(1), confirm: external_exports.boolean().default(false) }),
+      capabilities: [
+        { method: "GET", path: "/emails/builder", origin: BACKEND5 },
+        { method: "POST", path: "/emails/builder/data", origin: BACKEND5 },
+        { method: "GET", path: "/emails/builder/data/{locationId}/{templateId}", origin: BACKEND5 },
+        { method: "POST", path: "/workflows/es/search", origin: BACKEND5 }
+      ],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds2(args, "templateId");
+        if (bad) return bad;
+        const gw = gwFor(args, h);
+        const missing2 = needUser(gw);
+        if (missing2) return missing2;
+        const pre = await listTemplates(gw, args.locationId);
+        if (pre.error) return pre.error;
+        const why = proveTarget2(pre.rows, args.templateId, args.expectedName);
+        if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was sent. Check the id with list_email_templates.");
+        const before = await readData(gw, args.locationId, args.templateId);
+        if (before.error) return before.error;
+        if (!args.confirm) return ok({ preview: true, before: { html: before.html, holdsMso: before.holdsMso }, note: "Preview only: reads, no write." });
+        const wrote2 = await gw.call("POST", "/emails/builder/data", { locationId: args.locationId, templateId: args.templateId, updatedBy: gw.uid, html: args.html, editorType: "html", previewText: "", isPlainText: false });
+        if (!wrote2.ok) return fromHttp(wrote2.status, wrote2.json);
+        const after = await readData(gw, args.locationId, args.templateId);
+        if (after.error) return after.error;
+        const applied = holdsText(after.json, args.html) || holdsText(after.json, args.html.replace(/<[^>]+>/g, "").trim());
+        const used = await workflowsUsing(gw, args.locationId, args.templateId);
+        return ok({ outcome: applied ? "applied" : "not-applied", applied, before: { html: before.html }, after: { html: after.html, holdsMso: after.holdsMso, sameBytes: after.html === args.html }, workflows: used.workflows, workflowsComplete: used.unreadable ? false : used.complete });
+      }, args)
+    },
+    {
+      name: "delete_email_template",
+      description: describe4("delete_email_template", "Delete one builder e-mail template (DELETE /emails/builder/{locationId}/{templateId}) \u2014 risk: destructive. Refuses unless a fresh list shows exactly that id with expectedName. Needs confirm. Re-lists after: the id must be gone. Names the workflows that still use it before the delete."),
+      inputSchema: schema2({ locationId: external_exports.string(), templateId: external_exports.string(), expectedName: external_exports.string().min(1), confirm: external_exports.boolean().default(false) }),
+      capabilities: [
+        { method: "GET", path: "/emails/builder", origin: BACKEND5 },
+        { method: "DELETE", path: "/emails/builder/{locationId}/{templateId}", origin: BACKEND5 },
+        { method: "POST", path: "/workflows/es/search", origin: BACKEND5 }
+      ],
+      handler: async (args, h) => guard2(async () => {
+        const bad = checkIds2(args, "templateId");
+        if (bad) return bad;
+        const gw = gwFor(args, h);
+        const pre = await listTemplates(gw, args.locationId);
+        if (pre.error) return pre.error;
+        const why = proveTarget2(pre.rows, args.templateId, args.expectedName);
+        if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was deleted.");
+        const used = await workflowsUsing(gw, args.locationId, args.templateId);
+        if (!args.confirm) return ok({ preview: true, target: rowOf2(pre.rows.find((r) => idOf2(r) === args.templateId)), workflows: used.workflows, note: "Preview only. Confirm to delete." });
+        const d = await gw.call("DELETE", `/emails/builder/${encodeURIComponent(args.locationId)}/${encodeURIComponent(args.templateId)}`);
+        if (!d.ok) return fromHttp(d.status, d.json);
+        const post = await listTemplates(gw, args.locationId);
+        if (post.error) return fail(CODES.VERIFY_UNCLEAR, "the template was sent for delete, but the list after it could not be read, so nobody can say that it is gone", "Read list_email_templates. Do not send the write again before it.");
+        const gone = !post.rows.some((r) => idOf2(r) === args.templateId);
+        if (!gone) return fail(CODES.VERIFY_FAILED, "the delete answered, and the list still shows the template", "Read list_email_templates. Do not send the write again before it.");
+        return ok({ outcome: "deleted", gone: true, workflows: used.workflows, httpStatus: d.status });
+      }, args)
+    }
+  ];
+}
+
+// core/store-tools.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var BACKEND6 = "https://backend.leadconnectorhq.com";
+var SAFE_ID5 = /^[A-Za-z0-9_-]{1,64}$/;
+var PAGE4 = 10;
 var MAX_PAGES2 = 20;
 var q = (loc2) => `altId=${loc2}&altType=location`;
 var rowsOf5 = (json3) => Array.isArray(json3) ? json3 : Array.isArray(json3?.data) ? json3.data : null;
 var profileRow = (r) => ({ id: r._id, name: r.name, priceCount: Array.isArray(r.priceIds) ? r.priceIds.length : 0, storeCount: Array.isArray(r.stores) ? r.stores.length : 0 });
 var pickupRow = (r) => ({ id: r._id, name: r.name, isActive: r.isActive === true, address: r.address ?? null, pickupInstructions: r.pickupInstructions ?? null, expectedPickupTime: r.expectedPickupTime ?? null, charge: r.charge ?? null });
-function checkIds2(args, ...names4) {
-  if (!SAFE_ID4.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
-  for (const n of names4) if (!SAFE_ID4.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list tool.");
+function checkIds3(args, ...names4) {
+  if (!SAFE_ID5.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
+  for (const n of names4) if (!SAFE_ID5.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list tool.");
   return null;
 }
 async function listAll(gw, route2, loc2) {
@@ -158957,20 +159393,20 @@ async function listAll(gw, route2, loc2) {
   let total = null;
   let complete = false;
   for (let page = 0; page < MAX_PAGES2; page++) {
-    const r = await gw.call("GET", `${route2}?${q(loc2)}&limit=${PAGE3}&offset=${rows3.length}`);
+    const r = await gw.call("GET", `${route2}?${q(loc2)}&limit=${PAGE4}&offset=${rows3.length}`);
     if (!r.ok) return { error: fromHttp(r.status, r.json) };
     const got = rowsOf5(r.json);
     if (!got) return { error: fail(CODES.ENGINE_ABORT, "the list answered with no recognisable rows array.", "Nothing was concluded; retry.") };
     total = Number.isFinite(r.json?.total) ? r.json.total : Number.isFinite(r.json?.totalCount) ? r.json.totalCount : total;
     rows3.push(...got);
-    if (got.length < PAGE3 || total !== null && rows3.length >= total) {
-      complete = total === null ? got.length < PAGE3 : rows3.length >= total;
+    if (got.length < PAGE4 || total !== null && rows3.length >= total) {
+      complete = total === null ? got.length < PAGE4 : rows3.length >= total;
       break;
     }
   }
   return { rows: rows3, total, complete };
 }
-function proveTarget2(rows3, id, expectedName) {
+function proveTarget3(rows3, id, expectedName) {
   const byId = rows3.filter((r) => r._id === id);
   if (byId.length !== 1) return `${byId.length} rows carry that id`;
   if (expectedName !== void 0 && byId[0].name !== expectedName) return "the stored name does not match expectedName";
@@ -158980,10 +159416,10 @@ var createdId2 = (json3) => json3?.data?._id ?? json3?._id ?? json3?.data?.id ??
 function makeStoreTools(deps) {
   const { describe: describe4, schema: schema2, guard: guard2 } = deps;
   const gwFor = (args, h) => h.makeGw({ loc: args.locationId, rail: "jwt", state: h.state });
-  const cap = (method, path) => ({ method, path, origin: BACKEND5 });
+  const cap = (method, path) => ({ method, path, origin: BACKEND6 });
   const LIST_PROFILES = cap("GET", "/store/shipping-profile");
   const LIST_PICKUPS = cap("GET", "/store/pickup-store");
-  const family = ({ route: route2, label: label3, rowOf: rowOf2, idArg }) => ({
+  const family = ({ route: route2, label: label3, rowOf: rowOf3, idArg }) => ({
     async read(gw, loc2) {
       return listAll(gw, route2, loc2);
     },
@@ -158999,17 +159435,17 @@ function makeStoreTools(deps) {
         if (same9.length === 1) id = same9[0]._id;
       }
       const row = id ? post.rows.find((r) => r._id === id) : null;
-      return ok({ outcome: row ? "created" : "unconfirmed", [label3]: row ? rowOf2(row) : null, httpStatus: c.status });
+      return ok({ outcome: row ? "created" : "unconfirmed", [label3]: row ? rowOf3(row) : null, httpStatus: c.status });
     },
     async remove(args, h, idKey) {
-      const bad = checkIds2(args, idKey);
+      const bad = checkIds3(args, idKey);
       if (bad) return bad;
       const gw = gwFor(args, h);
       const pre = await listAll(gw, route2, args.locationId);
       if (pre.error) return pre.error;
-      const why = proveTarget2(pre.rows, args[idKey], args.expectedName);
+      const why = proveTarget3(pre.rows, args[idKey], args.expectedName);
       if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was deleted.");
-      if (!args.confirm) return ok({ preview: true, target: rowOf2(pre.rows.find((r) => r._id === args[idKey])), note: "Preview only. Confirm to delete." });
+      if (!args.confirm) return ok({ preview: true, target: rowOf3(pre.rows.find((r) => r._id === args[idKey])), note: "Preview only. Confirm to delete." });
       const d = await gw.call("DELETE", `${route2}/${args[idKey]}?${q(args.locationId)}`);
       if (!d.ok) return fromHttp(d.status, d.json);
       const post = await listAll(gw, route2, args.locationId);
@@ -159029,7 +159465,7 @@ function makeStoreTools(deps) {
       inputSchema: schema2({ locationId: external_exports.string() }),
       capabilities: [LIST_PROFILES],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds2(args);
+        const bad = checkIds3(args);
         if (bad) return bad;
         const r = await profiles.read(gwFor(args, h), args.locationId);
         if (r.error) return r.error;
@@ -159042,7 +159478,7 @@ function makeStoreTools(deps) {
       inputSchema: schema2({ locationId: external_exports.string(), name: external_exports.string().min(1).max(200), confirm: external_exports.boolean().default(false) }),
       capabilities: [cap("POST", "/store/shipping-profile"), LIST_PROFILES],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds2(args);
+        const bad = checkIds3(args);
         if (bad) return bad;
         const body3 = { name: args.name, altId: args.locationId, altType: "location" };
         if (!args.confirm) return ok({ preview: true, body: body3, note: "Preview only, nothing sent. Confirm to create and read back." });
@@ -159055,12 +159491,12 @@ function makeStoreTools(deps) {
       inputSchema: schema2({ locationId: external_exports.string(), profileId: external_exports.string(), expectedName: external_exports.string().optional(), name: external_exports.string().min(1).max(200), confirm: external_exports.boolean().default(false) }),
       capabilities: [LIST_PROFILES, cap("PUT", "/store/shipping-profile/{profileId}")],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds2(args, "profileId");
+        const bad = checkIds3(args, "profileId");
         if (bad) return bad;
         const gw = gwFor(args, h);
         const pre = await profiles.read(gw, args.locationId);
         if (pre.error) return pre.error;
-        const why = proveTarget2(pre.rows, args.profileId, args.expectedName);
+        const why = proveTarget3(pre.rows, args.profileId, args.expectedName);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was sent. Check the id with list_shipping_profiles.");
         const before = pre.rows.find((r) => r._id === args.profileId);
         const held = profileRow(before);
@@ -159099,7 +159535,7 @@ function makeStoreTools(deps) {
       inputSchema: schema2({ locationId: external_exports.string() }),
       capabilities: [LIST_PICKUPS],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds2(args);
+        const bad = checkIds3(args);
         if (bad) return bad;
         const r = await pickups.read(gwFor(args, h), args.locationId);
         if (r.error) return r.error;
@@ -159121,7 +159557,7 @@ function makeStoreTools(deps) {
       }),
       capabilities: [cap("POST", "/store/pickup-store"), LIST_PICKUPS],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds2(args);
+        const bad = checkIds3(args);
         if (bad) return bad;
         if (String(args.pickupInstructions ?? "").length > 2e3) return fail(CODES.VALIDATION_FAILED, "pickupInstructions is over 2000 characters", "The route answers 422 above 2000; shorten it.");
         const body3 = {
@@ -159156,19 +159592,19 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var SERVICES5 = "https://services.leadconnectorhq.com";
-var SAFE_ID5 = /^[A-Za-z0-9_-]{1,64}$/;
+var SAFE_ID6 = /^[A-Za-z0-9_-]{1,64}$/;
 var SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-var PAGE4 = 5;
+var PAGE5 = 5;
 var MAX_PAGES3 = 200;
 var SITE_PAGE = 100;
 var SITE_LIST = { method: "GET", path: "/funnels/funnel/blog/list/", origin: SERVICES5 };
 var KINDS2 = { category: { path: "categories", key: "categories", nameKey: "label" }, author: { path: "authors", key: "authors", nameKey: "name" } };
-var idOf2 = (r) => r?._id ?? r?.id;
-var postRow = (r) => ({ id: idOf2(r), title: r.title, status: r.status, publishedAt: r.publishedAt, archived: r.archived, urlSlug: r.urlSlug, blogId: r.blogId, updatedAt: r.updatedAt });
-var taxRow = (kind, r) => ({ id: idOf2(r), name: r[KINDS2[kind].nameKey], urlSlug: r.urlSlug, description: r.description, canonicalLink: r.canonicalLink });
-function checkIds3(args, ...names4) {
-  if (!SAFE_ID5.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
-  for (const n of names4) if (args[n] !== void 0 && !SAFE_ID5.test(String(args[n]))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list tool.");
+var idOf3 = (r) => r?._id ?? r?.id;
+var postRow = (r) => ({ id: idOf3(r), title: r.title, status: r.status, publishedAt: r.publishedAt, archived: r.archived, urlSlug: r.urlSlug, blogId: r.blogId, updatedAt: r.updatedAt });
+var taxRow = (kind, r) => ({ id: idOf3(r), name: r[KINDS2[kind].nameKey], urlSlug: r.urlSlug, description: r.description, canonicalLink: r.canonicalLink });
+function checkIds4(args, ...names4) {
+  if (!SAFE_ID6.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
+  for (const n of names4) if (args[n] !== void 0 && !SAFE_ID6.test(String(args[n]))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list tool.");
   return null;
 }
 async function pageAll(gw, base, key) {
@@ -159176,14 +159612,14 @@ async function pageAll(gw, base, key) {
   let count4 = null;
   let done = false;
   for (let p2 = 0; p2 < MAX_PAGES3 && !done; p2++) {
-    const r = await gw.call("GET", `${base}&limit=${PAGE4}&offset=${p2 * PAGE4}`);
+    const r = await gw.call("GET", `${base}&limit=${PAGE5}&offset=${p2 * PAGE5}`);
     if (!r.ok) return { error: fromHttp(r.status, r.json) };
     const got = r.json?.[key] ?? r.json?.data?.[key];
     if (!Array.isArray(got)) return { error: fail(CODES.ENGINE_ABORT, `the ${key} list answered with no array.`, "Nothing was concluded; retry.") };
     count4 = Number(r.json?.count ?? r.json?.data?.count ?? NaN);
     if (!Number.isFinite(count4)) return { error: fail(CODES.ENGINE_ABORT, `the ${key} list answered with no count.`, "Nothing was concluded; retry.") };
     rows3.push(...got);
-    done = got.length < PAGE4 || rows3.length >= count4;
+    done = got.length < PAGE5 || rows3.length >= count4;
   }
   if (!done) return { error: fail(CODES.ENGINE_ABORT, `the ${key} list did not end within ${MAX_PAGES3} pages.`, "Nothing was concluded.") };
   if (rows3.length !== count4) return { error: fail(CODES.ENGINE_ABORT, `read ${rows3.length} rows but the list says ${count4}.`, "Nothing was concluded; retry.") };
@@ -159200,8 +159636,8 @@ async function listSites(gw, loc2) {
     count4 = Number(r.json?.count ?? NaN);
     if (!Array.isArray(got) || !Number.isFinite(count4)) return { error: fail(CODES.ENGINE_ABORT, "the blog list answered without {data: [...], count}.", "Nothing was concluded; retry.") };
     for (const x of got) {
-      if (seen.has(idOf2(x))) return { error: fail(CODES.ENGINE_ABORT, "the blog list repeated a site across pages (skip not honoured).", "Nothing was concluded.") };
-      seen.add(idOf2(x));
+      if (seen.has(idOf3(x))) return { error: fail(CODES.ENGINE_ABORT, "the blog list repeated a site across pages (skip not honoured).", "Nothing was concluded.") };
+      seen.add(idOf3(x));
     }
     rows3.push(...got);
     if (rows3.length >= count4 || got.length < SITE_PAGE) break;
@@ -159213,7 +159649,7 @@ async function listSites(gw, loc2) {
 async function siteRefusal(gw, loc2, blogId) {
   const { rows: rows3, error: error51 } = await listSites(gw, loc2);
   if (error51) return error51;
-  if (!rows3.some((s) => idOf2(s) === blogId)) return fail(CODES.VALIDATION_FAILED, "refused: that blog site is not on this sub-account", "Nothing was sent. Take blogId from list_blogs on this sub-account.");
+  if (!rows3.some((s) => idOf3(s) === blogId)) return fail(CODES.VALIDATION_FAILED, "refused: that blog site is not on this sub-account", "Nothing was sent. Take blogId from list_blogs on this sub-account.");
   return null;
 }
 var listTax = (gw, loc2, kind) => pageAll(gw, `/blogs/${KINDS2[kind].path}?locationId=${loc2}`, KINDS2[kind].key);
@@ -159227,12 +159663,12 @@ async function readPost(gw, loc2, id) {
   if (p2.locationId !== loc2) return { error: fail(CODES.VALIDATION_FAILED, "refused: that post does not belong to this sub-account (its read names another location, or none)", "Take the id from list_blog_posts on this sub-account.") };
   return { post: p2 };
 }
-function proveTarget3(rows3, id, expectedName, nameOf7, loc2) {
-  const byId = rows3.filter((r) => idOf2(r) === id);
+function proveTarget4(rows3, id, expectedName, nameOf8, loc2) {
+  const byId = rows3.filter((r) => idOf3(r) === id);
   if (byId.length !== 1) return `${byId.length} rows carry that id`;
   if (byId[0].locationId !== loc2) return "that row does not belong to this sub-account (it names another location, or none)";
-  if (nameOf7(byId[0]) !== expectedName) return "the stored name does not match expectedName";
-  if (rows3.filter((r) => nameOf7(r) === expectedName).length !== 1) return "that name is on more than one row";
+  if (nameOf8(byId[0]) !== expectedName) return "the stored name does not match expectedName";
+  if (rows3.filter((r) => nameOf8(r) === expectedName).length !== 1) return "that name is on more than one row";
   return null;
 }
 function editorBody(post, changes) {
@@ -159277,13 +159713,13 @@ function makeBlogTools(deps) {
         { method: "GET", path: "/blogs/posts/metrics", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds3(args);
+        const bad = checkIds4(args);
         if (bad) return bad;
         const gw = gwFor(args, h);
         const { rows: sites, error: error51 } = await listSites(gw, args.locationId);
         if (error51) return error51;
         const m = await gw.call("GET", `/blogs/posts/metrics?locationId=${args.locationId}`);
-        return ok({ count: sites.length, sites: sites.map((s) => ({ id: idOf2(s), name: s.name, url: s.url, domainId: s.domainId })), metrics: m.ok ? m.json?.data ?? m.json : null });
+        return ok({ count: sites.length, sites: sites.map((s) => ({ id: idOf3(s), name: s.name, url: s.url, domainId: s.domainId })), metrics: m.ok ? m.json?.data ?? m.json : null });
       }, args)
     },
     {
@@ -159292,7 +159728,7 @@ function makeBlogTools(deps) {
       inputSchema: schema2({ locationId: external_exports.string(), blogId: external_exports.string() }),
       capabilities: [SITE_LIST, { method: "GET", path: "/blogs/posts/all", origin: SERVICES5 }],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds3(args, "blogId");
+        const bad = checkIds4(args, "blogId");
         if (bad) return bad;
         const gw = gwFor(args, h);
         const offSite = await siteRefusal(gw, args.locationId, args.blogId);
@@ -159311,7 +159747,7 @@ function makeBlogTools(deps) {
         { method: "GET", path: "/blogs/posts/versions", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds3(args, "postId");
+        const bad = checkIds4(args, "postId");
         if (bad) return bad;
         const gw = gwFor(args, h);
         const { post, missing: missing2, error: error51 } = await readPost(gw, args.locationId, args.postId);
@@ -159321,7 +159757,7 @@ function makeBlogTools(deps) {
         if (args.versions) {
           const v = await gw.call("GET", `/blogs/posts/versions?postId=${args.postId}&locationId=${args.locationId}`);
           if (!v.ok) return fromHttp(v.status, v.json);
-          versions = (v.json?.versions ?? []).map((x) => ({ id: idOf2(x), title: x.title, isActive: x.isActive, isAutoSave: x.isAutoSave, updatedAt: x.updatedAt }));
+          versions = (v.json?.versions ?? []).map((x) => ({ id: idOf3(x), title: x.title, isActive: x.isActive, isAutoSave: x.isAutoSave, updatedAt: x.updatedAt }));
         }
         return ok({ post, versions });
       }, args)
@@ -159335,7 +159771,7 @@ function makeBlogTools(deps) {
         { method: "GET", path: "/blogs/authors", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds3(args);
+        const bad = checkIds4(args);
         if (bad) return bad;
         const { rows: rows3, error: error51 } = await listTax(gwFor(args, h), args.locationId, args.kind);
         if (error51) return error51;
@@ -159357,29 +159793,29 @@ function makeBlogTools(deps) {
         { method: "POST", path: "/blogs/authors/update-canonical", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds3(args, "id");
+        const bad = checkIds4(args, "id");
         if (bad) return bad;
         const K = KINDS2[args.kind];
-        const nameOf7 = (r) => r[K.nameKey];
+        const nameOf8 = (r) => r[K.nameKey];
         const gw = gwFor(args, h);
         const pre = await listTax(gw, args.locationId, args.kind);
         if (pre.error) return pre.error;
         if (!args.id) {
           if (!args.name) return fail(CODES.VALIDATION_FAILED, "name is required to create", "Pass name (the label for a category).");
-          if (pre.rows.some((r) => nameOf7(r) === args.name)) return fail(CODES.VALIDATION_FAILED, "a row with that name already exists", "Pass its id and expectedName to edit it.");
+          if (pre.rows.some((r) => nameOf8(r) === args.name)) return fail(CODES.VALIDATION_FAILED, "a row with that name already exists", "Pass its id and expectedName to edit it.");
           const body3 = args.kind === "category" ? { label: args.name, urlSlug: args.urlSlug ?? slugOf(args.name), locationId: args.locationId } : { name: args.name, locationId: args.locationId };
           if (!args.confirm) return ok({ preview: true, body: body3, note: "Preview only, nothing sent. Confirm to create and read back." });
           const c = await gw.call("POST", `/blogs/${K.path}`, body3);
           if (!c.ok) return fromHttp(c.status, c.json);
           const post2 = await listTax(gw, args.locationId, args.kind);
           if (post2.error) return post2.error;
-          const hits = post2.rows.filter((r) => nameOf7(r) === args.name);
+          const hits = post2.rows.filter((r) => nameOf8(r) === args.name);
           return ok({ outcome: hits.length === 1 ? "created" : "unconfirmed", row: hits.length === 1 ? taxRow(args.kind, hits[0]) : null, httpStatus: c.status });
         }
         if (args.expectedName === void 0) return fail(CODES.VALIDATION_FAILED, "expectedName is required to edit", "Pass the stored name from list_blog_taxonomy.");
-        const why = proveTarget3(pre.rows, args.id, args.expectedName, nameOf7, args.locationId);
+        const why = proveTarget4(pre.rows, args.id, args.expectedName, nameOf8, args.locationId);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was sent. Check with list_blog_taxonomy.");
-        const before = pre.rows.find((r) => idOf2(r) === args.id);
+        const before = pre.rows.find((r) => idOf3(r) === args.id);
         const changes = {};
         if (args.name !== void 0) changes[K.nameKey] = args.name;
         if (args.urlSlug !== void 0) changes.urlSlug = args.urlSlug;
@@ -159400,7 +159836,7 @@ function makeBlogTools(deps) {
         }
         const post = await listTax(gw, args.locationId, args.kind);
         if (post.error) return post.error;
-        const after = post.rows.find((r) => idOf2(r) === args.id);
+        const after = post.rows.find((r) => idOf3(r) === args.id);
         const applied = !!after && Object.entries(changes).every(([k, v]) => after[k] === v) && (args.canonicalLink === void 0 || after.canonicalLink === args.canonicalLink);
         return ok({ outcome: applied ? "applied" : "not-applied", before: taxRow(args.kind, before), after: after ? taxRow(args.kind, after) : null, applied, ...after ? save.said(after) : {} });
       }, args)
@@ -159416,21 +159852,21 @@ function makeBlogTools(deps) {
         { method: "DELETE", path: "/blogs/authors/{id}", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds3(args, "id");
+        const bad = checkIds4(args, "id");
         if (bad) return bad;
         const K = KINDS2[args.kind];
-        const nameOf7 = (r) => r[K.nameKey];
+        const nameOf8 = (r) => r[K.nameKey];
         const gw = gwFor(args, h);
         const pre = await listTax(gw, args.locationId, args.kind);
         if (pre.error) return pre.error;
-        const why = proveTarget3(pre.rows, args.id, args.expectedName, nameOf7, args.locationId);
+        const why = proveTarget4(pre.rows, args.id, args.expectedName, nameOf8, args.locationId);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was sent. Check with list_blog_taxonomy.");
-        if (!args.confirm) return ok({ preview: true, target: taxRow(args.kind, pre.rows.find((r) => idOf2(r) === args.id)), note: "Preview only. Confirm to delete." });
+        if (!args.confirm) return ok({ preview: true, target: taxRow(args.kind, pre.rows.find((r) => idOf3(r) === args.id)), note: "Preview only. Confirm to delete." });
         const d = await gw.call("DELETE", `/blogs/${K.path}/${args.id}?locationId=${args.locationId}`);
         if (!d.ok) return fromHttp(d.status, d.json);
         const post = await listTax(gw, args.locationId, args.kind);
         if (post.error) return post.error;
-        const gone = !post.rows.some((r) => idOf2(r) === args.id);
+        const gone = !post.rows.some((r) => idOf3(r) === args.id);
         return ok({ outcome: gone ? "deleted" : "still-listed", gone, httpStatus: d.status });
       }, args)
     },
@@ -159445,14 +159881,14 @@ function makeBlogTools(deps) {
         { method: "DELETE", path: "/blogs/posts/{locationId}/{postId}", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds3(args, "postId");
+        const bad = checkIds4(args, "postId");
         if (bad) return bad;
         const gw = gwFor(args, h);
         const pre = await provePost(gw, args);
         if (pre.refusal) return pre.refusal;
         const list8 = await listPosts(gw, args.locationId, pre.post.blogId);
         if (list8.error) return list8.error;
-        const others = list8.rows.filter((r) => r.title === args.expectedName && idOf2(r) !== args.postId);
+        const others = list8.rows.filter((r) => r.title === args.expectedName && idOf3(r) !== args.postId);
         if (others.length) return fail(CODES.VALIDATION_FAILED, "refused: that title is on another post too", "Nothing was sent.");
         if (!args.confirm) return ok({ preview: true, target: postRow(pre.post), note: "Preview only. Confirm to delete." });
         const d = await gw.call("DELETE", `/blogs/posts/${args.locationId}/${args.postId}`);
@@ -159461,7 +159897,7 @@ function makeBlogTools(deps) {
         if (post.error) return post.error;
         const again = await readPost(gw, args.locationId, args.postId);
         if (again.error) return again.error;
-        const gone = !post.rows.some((r) => idOf2(r) === args.postId) && !!again.missing;
+        const gone = !post.rows.some((r) => idOf3(r) === args.postId) && !!again.missing;
         return ok({ outcome: gone ? "deleted" : "still-present", gone, httpStatus: d.status });
       }, args)
     },
@@ -159475,7 +159911,7 @@ function makeBlogTools(deps) {
         { method: "POST", path: "/blogs/posts", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds3(args, "blogId");
+        const bad = checkIds4(args, "blogId");
         if (bad) return bad;
         const gw = gwFor(args, h);
         const offSite = await siteRefusal(gw, args.locationId, args.blogId);
@@ -159503,7 +159939,7 @@ function makeBlogTools(deps) {
         { method: "PUT", path: "/blogs/posts/{postId}", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds3(args, "postId");
+        const bad = checkIds4(args, "postId");
         if (bad) return bad;
         const changes = {};
         for (const k of ["title", "rawHTML", "urlSlug"]) if (args[k] !== void 0) changes[k] = args[k];
@@ -159521,7 +159957,7 @@ function makeBlogTools(deps) {
         { method: "PUT", path: "/blogs/posts/{postId}", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds3(args, "postId");
+        const bad = checkIds4(args, "postId");
         if (bad) return bad;
         if (args.action === "schedule" && !args.publishedAt) return fail(CODES.VALIDATION_FAILED, "publishedAt is required to schedule", "Pass an ISO time in the future.");
         if (args.action === "schedule" && Date.parse(args.publishedAt) <= Date.now()) return fail(CODES.VALIDATION_FAILED, "publishedAt must be in the future", "Use publish to go live now.");
@@ -159541,7 +159977,7 @@ function makeBlogTools(deps) {
         { method: "POST", path: "/blogs/posts/duplicate", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds3(args, "postId");
+        const bad = checkIds4(args, "postId");
         if (bad) return bad;
         const gw = gwFor(args, h);
         const pre = await provePost(gw, args);
@@ -159553,8 +159989,8 @@ function makeBlogTools(deps) {
         if (!d.ok) return fromHttp(d.status, d.json);
         const after = await listPosts(gw, args.locationId, pre.post.blogId);
         if (after.error) return after.error;
-        const seen = new Set(before.rows.map(idOf2));
-        const fresh = after.rows.filter((r) => !seen.has(idOf2(r)));
+        const seen = new Set(before.rows.map(idOf3));
+        const fresh = after.rows.filter((r) => !seen.has(idOf3(r)));
         return ok({ outcome: fresh.length === 1 ? "duplicated" : "unconfirmed", copy: fresh.length === 1 ? postRow(fresh[0]) : null, httpStatus: d.status });
       }, args)
     },
@@ -159568,7 +160004,7 @@ function makeBlogTools(deps) {
         { method: "POST", path: "/blogs/posts/archive", origin: SERVICES5 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds3(args, "postId");
+        const bad = checkIds4(args, "postId");
         if (bad) return bad;
         const gw = gwFor(args, h);
         const pre = await provePost(gw, args);
@@ -159753,25 +160189,25 @@ function updateAnswer(result, { what, next, data: data2 = {} }) {
 
 // core/platform-tools.mjs
 var SERVICES6 = "https://services.leadconnectorhq.com";
-var BACKEND6 = "https://backend.leadconnectorhq.com";
-var SAFE_ID6 = /^[A-Za-z0-9_-]{1,64}$/;
-var idOf3 = (r) => r?.id ?? r?._id;
+var BACKEND7 = "https://backend.leadconnectorhq.com";
+var SAFE_ID7 = /^[A-Za-z0-9_-]{1,64}$/;
+var idOf4 = (r) => r?.id ?? r?._id;
 var READS = 3;
 var LAG_MS = 5e3;
 var LAG_WAITS = Array.from({ length: READS }, (_, n) => n ? LAG_MS : 0);
-function checkIds4(args, ...names4) {
-  if (!SAFE_ID6.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
-  for (const n of names4) if (args[n] !== void 0 && !SAFE_ID6.test(String(args[n]))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list.");
+function checkIds5(args, ...names4) {
+  if (!SAFE_ID7.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
+  for (const n of names4) if (args[n] !== void 0 && !SAFE_ID7.test(String(args[n]))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list.");
   return null;
 }
 var needName = (v, what) => typeof v === "string" && v.trim() !== "" ? null : fail(CODES.VALIDATION_FAILED, `${what} must be a non-empty string`, `Pass ${what}.`);
 var preview = (msg, data2) => ({ ...fail(CODES.CONFIRM_REQUIRED, `${msg} preview is ready; no write was sent.`, "Review data.preview, then repeat with confirm:true."), data: { preview: data2 } });
 var failWith = (f, data2) => ({ ...f, data: data2 });
-function proveTarget4(rows3, id, expectedName, nameOf7 = (r) => r?.name) {
-  const byId = rows3.filter((r) => idOf3(r) === id);
+function proveTarget5(rows3, id, expectedName, nameOf8 = (r) => r?.name) {
+  const byId = rows3.filter((r) => idOf4(r) === id);
   if (byId.length !== 1) return `${byId.length} rows carry that id`;
-  if (nameOf7(byId[0]) !== expectedName) return "the stored name does not match expectedName";
-  if (rows3.filter((r) => nameOf7(r) === expectedName).length !== 1) return "that name is on more than one row";
+  if (nameOf8(byId[0]) !== expectedName) return "the stored name does not match expectedName";
+  if (rows3.filter((r) => nameOf8(r) === expectedName).length !== 1) return "that name is on more than one row";
   return null;
 }
 async function settle(read, done, sleep) {
@@ -159832,7 +160268,7 @@ function makePlatformTools(deps) {
   };
   const manage = (kind, bodyOf, normalize = (s) => s) => async (args, h) => {
     const K = KINDS3[kind];
-    const bad = checkIds4(args, "id");
+    const bad = checkIds5(args, "id");
     if (bad) return bad;
     const gw = svc(args, h);
     const loc2 = args.locationId;
@@ -159846,15 +160282,15 @@ function makePlatformTools(deps) {
       const body3 = bodyOf(args, name);
       if (body3.error) return body3.error;
       const clash = list8.rows.find((r) => r?.name === name);
-      const pv2 = { action: "create", body: body3, ...clash ? { alreadyExists: { id: idOf3(clash), name } } : {} };
-      if (clash) return failWith(fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${name}' already exists (id ${idOf3(clash)})`, "Reuse it or pick another name. Nothing was written."), { preview: pv2 });
+      const pv2 = { action: "create", body: body3, ...clash ? { alreadyExists: { id: idOf4(clash), name } } : {} };
+      if (clash) return failWith(fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${name}' already exists (id ${idOf4(clash)})`, "Reuse it or pick another name. Nothing was written."), { preview: pv2 });
       if (args.confirm !== true) return preview(`${K.label} create`, pv2);
       const cr = await gw.call("POST", `/locations/${loc2}/${K.path}`, body3);
       if (!cr.ok) return fromHttp(cr.status, cr.json);
       const ent = cr.json?.[K.one] ?? cr.json;
-      const id = idOf3(ent);
+      const id = idOf4(ent);
       if (!id) return failWith(fail(CODES.ENGINE_ABORT, "the create answered without an id.", "Check the list before retrying; do not re-send blindly."), { response: cr.json });
-      const back2 = await settle(() => listKind(gw, loc2, kind), (rows3) => rows3.some((r) => idOf3(r) === id && r?.name === name), sleep);
+      const back2 = await settle(() => listKind(gw, loc2, kind), (rows3) => rows3.some((r) => idOf4(r) === id && r?.name === name), sleep);
       if (back2.error) return back2.error;
       if (!back2.settled) return failWith(fail(CODES.ENGINE_ABORT, `created ${id} but it is not in the list after ${back2.reads} reads (accepted is not applied).`, "Read the list again before acting on it."), { id, name });
       return ok({ action: "create", id, name, readBacks: back2.reads });
@@ -159862,14 +160298,14 @@ function makePlatformTools(deps) {
     const nb = needName(args.expectedName, "expectedName");
     if (nb) return nb;
     if (!args.id) return fail(CODES.VALIDATION_FAILED, "id is required for update and delete", "Take it from the list.");
-    const why = proveTarget4(list8.rows, args.id, args.expectedName);
+    const why = proveTarget5(list8.rows, args.id, args.expectedName);
     if (why) return fail(CODES.VALIDATION_FAILED, `target not proven: ${why}`, "Pass the exact id and current name from the list. Nothing was written.");
     if (args.action === "update") {
       const set2 = bodyOf(args, args.name === void 0 ? void 0 : normalize(args.name), true);
       if (set2.error) return set2.error;
       if (!Object.keys(set2).length) return fail(CODES.VALIDATION_FAILED, "nothing to change", "Pass name (and value for a custom value).");
       if (set2.name !== void 0 && set2.name !== args.expectedName && list8.rows.some((r) => r?.name === set2.name)) return fail(CODES.VALIDATION_FAILED, `a ${K.label} named '${set2.name}' already exists`, "Pick another name. Nothing was written.");
-      const row = list8.rows.find((r) => idOf3(r) === args.id);
+      const row = list8.rows.find((r) => idOf4(r) === args.id);
       const result = await updateWhole({ gw, route: K.route, params: { loc: loc2, id: args.id }, change: set2, ...K.inList ? { before: row, readAt: readAt2 } : {}, confirm: args.confirm === true, delays: LAG_WAITS, sleep });
       return updateAnswer(result, { what: `the ${K.label}`, next: K.next(loc2), data: { action: "update", id: args.id } });
     }
@@ -159878,7 +160314,7 @@ function makePlatformTools(deps) {
     if (args.confirm !== true) return preview(`${K.label} delete`, pv);
     const del = await gw.call("DELETE", `/locations/${loc2}/${K.path}/${args.id}`);
     if (!del.ok) return fromHttp(del.status, del.json);
-    const back = await settle(() => listKind(gw, loc2, kind), (rows3) => !rows3.some((r) => idOf3(r) === args.id), sleep);
+    const back = await settle(() => listKind(gw, loc2, kind), (rows3) => !rows3.some((r) => idOf4(r) === args.id), sleep);
     if (back.error) return back.error;
     if (!back.settled) return failWith(fail(CODES.ENGINE_ABORT, `the delete answered ${del.status} but the row is still listed after ${back.reads} reads.`, "Read the list later; never re-send the DELETE blindly."), { id: args.id });
     return ok({ action: "delete", id: args.id, gone: true, readBacks: back.reads });
@@ -159900,13 +160336,13 @@ function makePlatformTools(deps) {
     { method: "DELETE", path: `/locations/{loc}/${KINDS3[kind].path}/{id}`, origin: SERVICES6 }
   ];
   const listFolders2 = async (gw, loc2) => {
-    const r = await gw.call("GET", `/locations/${loc2}/customValues/search?documentType=folder`, void 0, { base: BACKEND6 });
+    const r = await gw.call("GET", `/locations/${loc2}/customValues/search?documentType=folder`, void 0, { base: BACKEND7 });
     if (!r.ok) return { error: fromHttp(r.status, r.json) };
     if (!Array.isArray(r.json?.customValueFolders)) return { error: fail(CODES.ENGINE_ABORT, "the folder search answered with no customValueFolders array.", "Nothing was concluded; retry.") };
     return { rows: r.json.customValueFolders };
   };
   const valueFolder = async (args, h) => {
-    const bad = checkIds4(args, "id");
+    const bad = checkIds5(args, "id");
     if (bad) return bad;
     const gw = be(args, h);
     const loc2 = args.locationId;
@@ -159918,13 +160354,13 @@ function makePlatformTools(deps) {
       if (nb2) return nb2;
       const body3 = { name: args.name, documentType: "folder" };
       const clash = list8.rows.find((r) => r?.name === args.name);
-      if (clash) return failWith(fail(CODES.VALIDATION_FAILED, `a value folder named '${args.name}' already exists (id ${idOf3(clash)})`, "Reuse it. Nothing was written."), { preview: { action: "create", body: body3 } });
+      if (clash) return failWith(fail(CODES.VALIDATION_FAILED, `a value folder named '${args.name}' already exists (id ${idOf4(clash)})`, "Reuse it. Nothing was written."), { preview: { action: "create", body: body3 } });
       if (args.confirm !== true) return preview("value folder create", { action: "create", body: body3 });
-      const cr = await gw.call("POST", `/locations/${loc2}/customValues`, body3, { base: BACKEND6 });
+      const cr = await gw.call("POST", `/locations/${loc2}/customValues`, body3, { base: BACKEND7 });
       if (!cr.ok) return fromHttp(cr.status, cr.json);
-      const id = idOf3(cr.json?.customValue ?? cr.json);
+      const id = idOf4(cr.json?.customValue ?? cr.json);
       if (!id) return failWith(fail(CODES.ENGINE_ABORT, "the folder create answered without an id.", "Check the folder list before retrying."), { response: cr.json });
-      const back2 = await settle(() => listFolders2(gw, loc2), (rows3) => rows3.some((r) => idOf3(r) === id && r?.name === args.name), sleep);
+      const back2 = await settle(() => listFolders2(gw, loc2), (rows3) => rows3.some((r) => idOf4(r) === id && r?.name === args.name), sleep);
       if (back2.error) return back2.error;
       if (!back2.settled) return failWith(fail(CODES.ENGINE_ABORT, `created folder ${id} but the folder search does not list it after ${back2.reads} reads.`, "Read it again before acting."), { id });
       return ok({ action: "create", kind: "folder", id, name: args.name, readBacks: back2.reads });
@@ -159933,12 +160369,12 @@ function makePlatformTools(deps) {
     const nb = needName(args.expectedName, "expectedName");
     if (nb) return nb;
     if (!args.id) return fail(CODES.VALIDATION_FAILED, "id is required for delete", "Take it from the folder search.");
-    const why = proveTarget4(list8.rows, args.id, args.expectedName);
+    const why = proveTarget5(list8.rows, args.id, args.expectedName);
     if (why) return fail(CODES.VALIDATION_FAILED, `target not proven: ${why}`, "Nothing was written.");
     if (args.confirm !== true) return preview("value folder delete", { action: "delete", id: args.id, name: args.expectedName });
-    const del = await gw.call("DELETE", `/locations/${loc2}/customValues/${args.id}`, void 0, { base: BACKEND6 });
+    const del = await gw.call("DELETE", `/locations/${loc2}/customValues/${args.id}`, void 0, { base: BACKEND7 });
     if (!del.ok) return fromHttp(del.status, del.json);
-    const back = await settle(() => listFolders2(gw, loc2), (rows3) => !rows3.some((r) => idOf3(r) === args.id), sleep);
+    const back = await settle(() => listFolders2(gw, loc2), (rows3) => !rows3.some((r) => idOf4(r) === args.id), sleep);
     if (back.error) return back.error;
     if (!back.settled) return failWith(fail(CODES.ENGINE_ABORT, `the folder delete answered ${del.status} but it is still listed after ${back.reads} reads.`, "Read later; never re-send the DELETE blindly."), { id: args.id });
     return ok({ action: "delete", kind: "folder", id: args.id, gone: true, readBacks: back.reads });
@@ -159950,15 +160386,15 @@ function makePlatformTools(deps) {
       inputSchema: schema2({ locationId: external_exports.string(), limit: external_exports.number().int().min(1).max(100).default(10), skip: external_exports.number().int().min(0).default(0) }),
       // a search, not a write (TSR/CRF): cleared read-only by reading this handler — its one route is the search
       readOnly: true,
-      capabilities: [{ method: "POST", path: "/locations/{loc}/tasks/search", origin: BACKEND6 }],
+      capabilities: [{ method: "POST", path: "/locations/{loc}/tasks/search", origin: BACKEND7 }],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds4(args);
+        const bad = checkIds5(args);
         if (bad) return bad;
-        const r = await be(args, h).call("POST", `/locations/${args.locationId}/tasks/search`, { limit: args.limit ?? 10, skip: args.skip ?? 0 }, { base: BACKEND6 });
+        const r = await be(args, h).call("POST", `/locations/${args.locationId}/tasks/search`, { limit: args.limit ?? 10, skip: args.skip ?? 0 }, { base: BACKEND7 });
         if (!r.ok) return fromHttp(r.status, r.json);
         const rows3 = r.json?.tasks;
         if (!Array.isArray(rows3)) return fail(CODES.ENGINE_ABORT, "the task search answered with no tasks array.", "Nothing was concluded; retry.");
-        return ok({ count: rows3.length, skip: args.skip ?? 0, tasks: rows3.map((t) => ({ id: idOf3(t), title: t.title, status: t.status, completed: t.completed, dueDate: t.dueDate, assignedTo: t.assignedTo, contactId: t.contactId })) });
+        return ok({ count: rows3.length, skip: args.skip ?? 0, tasks: rows3.map((t) => ({ id: idOf4(t), title: t.title, status: t.status, completed: t.completed, dueDate: t.dueDate, assignedTo: t.assignedTo, contactId: t.contactId })) });
       }, args)
     },
     {
@@ -159971,7 +160407,7 @@ function makePlatformTools(deps) {
         { method: "GET", path: "/labs/feature-flags/location/{loc}", origin: SERVICES6 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds4(args);
+        const bad = checkIds5(args);
         if (bad) return bad;
         const gw = svc(args, h);
         const loc2 = args.locationId;
@@ -160000,7 +160436,7 @@ function makePlatformTools(deps) {
         { method: "PUT", path: "/locations/{loc}", origin: SERVICES6 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds4(args);
+        const bad = checkIds5(args);
         if (bad) return bad;
         const extra = Object.keys(args).filter((k) => !["locationId", "facebookUrl", "confirm"].includes(k));
         if (extra.length) return fail(CODES.VALIDATION_FAILED, `update_location writes facebookUrl only (got ${extra.join(", ")})`, "Other location keys need their own set-restore record first.");
@@ -160046,9 +160482,9 @@ function makePlatformTools(deps) {
       inputSchema: manageSchema({ value: external_exports.string().optional(), folder: external_exports.boolean().default(false) }),
       capabilities: [
         ...crud("value"),
-        { method: "GET", path: "/locations/{loc}/customValues/search", origin: BACKEND6 },
-        { method: "POST", path: "/locations/{loc}/customValues", origin: BACKEND6 },
-        { method: "DELETE", path: "/locations/{loc}/customValues/{id}", origin: BACKEND6 }
+        { method: "GET", path: "/locations/{loc}/customValues/search", origin: BACKEND7 },
+        { method: "POST", path: "/locations/{loc}/customValues", origin: BACKEND7 },
+        { method: "DELETE", path: "/locations/{loc}/customValues/{id}", origin: BACKEND7 }
       ],
       handler: async (args, h) => guard2(() => args.folder ? valueFolder(args, h) : manage("value", (a, name, upd) => {
         if (upd) {
@@ -160126,11 +160562,11 @@ function resolveTargets(ids3, locations) {
 }
 function manifestIndex(prefetch) {
   const out = {};
-  const idOf10 = (row) => typeof row === "string" ? row : row?.id ?? row?._id ?? row?.value ?? null;
+  const idOf11 = (row) => typeof row === "string" ? row : row?.id ?? row?._id ?? row?.value ?? null;
   const walk5 = (node, category) => {
     if (Array.isArray(node)) {
       for (const row of node) {
-        const id = idOf10(row);
+        const id = idOf11(row);
         if (id) (out[category] ??= /* @__PURE__ */ new Set()).add(String(id));
         if (row && typeof row === "object") {
           for (const [k, v] of Object.entries(row)) if (Array.isArray(v)) walk5(v, category);
@@ -160444,9 +160880,9 @@ function assetStatusDrift({ before, requested, after }) {
 }
 
 // core/marketplace-tools.mjs
-var BACKEND7 = "https://backend.leadconnectorhq.com";
+var BACKEND8 = "https://backend.leadconnectorhq.com";
 var SERVICES7 = "https://services.leadconnectorhq.com";
-var SAFE_ID7 = /^[A-Za-z0-9_-]{1,64}$/;
+var SAFE_ID8 = /^[A-Za-z0-9_-]{1,64}$/;
 var SECRET_KEY = /secret|passw|authoriz|tokens?$|api[-_]?key|private[-_]?key|credential/i;
 var pick4 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
 function scrub2(v) {
@@ -160454,10 +160890,10 @@ function scrub2(v) {
   if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).filter(([k]) => !SECRET_KEY.test(k)).map(([k, x]) => [k, scrub2(x)]));
   return v;
 }
-function checkIds5(args, ...names4) {
+function checkIds6(args, ...names4) {
   for (const n of ["locationId", ...names4]) {
     if (n !== "locationId" && args[n] === void 0) continue;
-    if (!SAFE_ID7.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, n === "locationId" ? "Pass the sub-account id." : `Take ${n} from the marketplace listing.`);
+    if (!SAFE_ID8.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, n === "locationId" ? "Pass the sub-account id." : `Take ${n} from the marketplace listing.`);
   }
   return null;
 }
@@ -160477,7 +160913,7 @@ function boundList(list8, allowed, hidden, label3) {
 }
 function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: guard2 }) {
   const be = (args, h) => h.makeGw({ loc: args.locationId, state: h.state });
-  const get3 = (gw, path) => gw.call("GET", path, void 0, { base: BACKEND7 });
+  const get3 = (gw, path) => gw.call("GET", path, void 0, { base: BACKEND8 });
   const leg = async (gw, path) => {
     const r = await get3(gw, path);
     return r.ok ? { status: "ok", json: r.json } : { status: "failed", httpStatus: r.status };
@@ -160500,12 +160936,12 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
       readOnly: true,
       capabilities: [
         { method: "GET", path: "/locations/{loc}", origin: SERVICES7 },
-        { method: "GET", path: "/oauth/integration", origin: BACKEND7 },
-        { method: "GET", path: "/marketplace/public/categories", origin: BACKEND7 },
-        { method: "GET", path: "/marketplace/app/businesses", origin: BACKEND7 }
+        { method: "GET", path: "/oauth/integration", origin: BACKEND8 },
+        { method: "GET", path: "/marketplace/public/categories", origin: BACKEND8 },
+        { method: "GET", path: "/marketplace/app/businesses", origin: BACKEND8 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds5(args, "companyId");
+        const bad = checkIds6(args, "companyId");
         if (bad) return bad;
         const gw = be(args, h);
         const c = await companyOf(args, h);
@@ -160534,16 +160970,16 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
       inputSchema: schema2({ locationId: external_exports.string(), appId: external_exports.string(), plans: external_exports.boolean().default(false), versions: external_exports.boolean().default(false), ratings: external_exports.boolean().default(false), scopes: external_exports.boolean().default(false) }),
       readOnly: true,
       capabilities: [
-        { method: "GET", path: "/marketplace/public/app/{appId}", origin: BACKEND7 },
-        { method: "GET", path: "/marketplace/public/app/{appId}/payment-plans", origin: BACKEND7 },
-        { method: "GET", path: "/marketplace/app/versions", origin: BACKEND7 },
-        { method: "GET", path: "/marketplace/app/{appId}/versions/latest", origin: BACKEND7 },
-        { method: "GET", path: "/marketplace/app/{appId}/rating", origin: BACKEND7 },
-        { method: "GET", path: "/marketplace/app/{appId}/review-summary/vote", origin: BACKEND7 },
-        { method: "GET", path: "/oauth/static/scopes", origin: BACKEND7 }
+        { method: "GET", path: "/marketplace/public/app/{appId}", origin: BACKEND8 },
+        { method: "GET", path: "/marketplace/public/app/{appId}/payment-plans", origin: BACKEND8 },
+        { method: "GET", path: "/marketplace/app/versions", origin: BACKEND8 },
+        { method: "GET", path: "/marketplace/app/{appId}/versions/latest", origin: BACKEND8 },
+        { method: "GET", path: "/marketplace/app/{appId}/rating", origin: BACKEND8 },
+        { method: "GET", path: "/marketplace/app/{appId}/review-summary/vote", origin: BACKEND8 },
+        { method: "GET", path: "/oauth/static/scopes", origin: BACKEND8 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds5(args, "appId");
+        const bad = checkIds6(args, "appId");
         if (bad) return bad;
         const gw = be(args, h);
         const app = args.appId;
@@ -160590,10 +161026,10 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
       readOnly: true,
       capabilities: [
         { method: "GET", path: "/locations/{loc}", origin: SERVICES7 },
-        { method: "GET", path: "/oauth/v2/integration", origin: BACKEND7 }
+        { method: "GET", path: "/oauth/v2/integration", origin: BACKEND8 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds5(args, "companyId");
+        const bad = checkIds6(args, "companyId");
         if (bad) return bad;
         const gw = be(args, h);
         const c = await companyOf(args, h);
@@ -160610,9 +161046,9 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
       description: describe4("list_private_integrations", "List the sub-account's private integrations by METADATA only (GET /marketplace/private-integration/location/{locationId} on backend): id, name, description, scopes, who made and changed it, dates, last use, and `hasKey`. The key itself (`activeToken`) is read by the server and dropped here: it is never returned, logged or kept. Create, edit, rotate and delete are not supported. A read \u2014 risk: read."),
       inputSchema: schema2({ locationId: external_exports.string() }),
       readOnly: true,
-      capabilities: [{ method: "GET", path: "/marketplace/private-integration/location/{loc}", origin: BACKEND7 }],
+      capabilities: [{ method: "GET", path: "/marketplace/private-integration/location/{loc}", origin: BACKEND8 }],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds5(args);
+        const bad = checkIds6(args);
         if (bad) return bad;
         const r = await get3(be(args, h), `/marketplace/private-integration/location/${args.locationId}`);
         if (!r.ok) return fromHttp(r.status, r.json);
@@ -160634,13 +161070,13 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
       readOnly: true,
       capabilities: [
         { method: "GET", path: "/locations/{loc}", origin: SERVICES7 },
-        { method: "GET", path: "/marketplace/whitelabel/{companyId}", origin: BACKEND7 },
-        { method: "GET", path: "/marketplace/whitelabel/{companyId}/apps", origin: BACKEND7 },
-        { method: "GET", path: "/marketplace/billing/earnings/dashboard/summary", origin: BACKEND7 },
-        { method: "GET", path: "/marketplace/billing/earnings/dashboard/filters/", origin: BACKEND7 }
+        { method: "GET", path: "/marketplace/whitelabel/{companyId}", origin: BACKEND8 },
+        { method: "GET", path: "/marketplace/whitelabel/{companyId}/apps", origin: BACKEND8 },
+        { method: "GET", path: "/marketplace/billing/earnings/dashboard/summary", origin: BACKEND8 },
+        { method: "GET", path: "/marketplace/billing/earnings/dashboard/filters/", origin: BACKEND8 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds5(args, "companyId");
+        const bad = checkIds6(args, "companyId");
         if (bad) return bad;
         const gw = be(args, h);
         const c = await companyOf(args, h);
@@ -160683,18 +161119,18 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var BACKEND8 = "https://backend.leadconnectorhq.com";
-var SAFE_ID8 = /^[A-Za-z0-9_-]{1,64}$/;
+var BACKEND9 = "https://backend.leadconnectorhq.com";
+var SAFE_ID9 = /^[A-Za-z0-9_-]{1,64}$/;
 var DAY2 = /^\d{4}-\d{2}-\d{2}$/;
 var MAX_DAYS = 366;
 var MAX_PAGES4 = 20;
 var variants = (loc2) => [`altId=${loc2}&altType=location`, `locationId=${loc2}`, `locationId=${loc2}&altId=${loc2}&altType=location`];
 var modeOf = (liveMode) => liveMode === true ? "live" : liveMode === false ? "test" : "unknown";
 var pick5 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
-function checkIds6(args, ...names4) {
+function checkIds7(args, ...names4) {
   for (const n of ["locationId", ...names4]) {
     if (n !== "locationId" && args[n] === void 0) continue;
-    if (!SAFE_ID8.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, n === "locationId" ? "Pass the sub-account id." : `Take ${n} from the matching list tool.`);
+    if (!SAFE_ID9.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, n === "locationId" ? "Pass the sub-account id." : `Take ${n} from the matching list tool.`);
   }
   return null;
 }
@@ -160731,7 +161167,7 @@ var linkRow = (l) => ({
 });
 function makePaymentsTools({ describe: describe4, schema: schema2, guard: guard2 }) {
   const be = (args, h) => h.makeGw({ loc: args.locationId, state: h.state });
-  const get3 = (gw, path) => gw.call("GET", path, void 0, { base: BACKEND8 });
+  const get3 = (gw, path) => gw.call("GET", path, void 0, { base: BACKEND9 });
   async function readVariants(gw, loc2, base, extra = "") {
     let last = null;
     for (const q5 of variants(loc2)) {
@@ -160774,9 +161210,9 @@ function makePaymentsTools({ describe: describe4, schema: schema2, guard: guard2
       description: describe4("get_payment_links", "List the payment links of a sub-account, or find one by id (GET /payment-links/ on backend, altId + altType in the query). Each row: name, active, whether it is LIVE or TEST mode (mode: live | test | unknown, from liveMode: read it before any checkout, a live link takes real money), prices (amount, currency, quantity, type) and usage count. `products` is empty on this list by design: the product detail is /payment-links/preview, not this tool. total comes from the server; complete is true only when every row was read. Read-only."),
       inputSchema: schema2({ locationId: external_exports.string(), id: external_exports.string().optional(), limit: external_exports.number().int().min(1).max(50).default(10), offset: external_exports.number().int().min(0).default(0) }),
       readOnly: true,
-      capabilities: [{ method: "GET", path: "/payment-links/", origin: BACKEND8 }],
+      capabilities: [{ method: "GET", path: "/payment-links/", origin: BACKEND9 }],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds6(args, "id");
+        const bad = checkIds7(args, "id");
         if (bad) return bad;
         const gw = be(args, h);
         const limit = args.limit ?? 10;
@@ -160798,11 +161234,11 @@ function makePaymentsTools({ describe: describe4, schema: schema2, guard: guard2
       inputSchema: schema2({ locationId: external_exports.string(), invoiceId: external_exports.string() }),
       readOnly: true,
       capabilities: [
-        { method: "GET", path: "/invoices/{id}", origin: BACKEND8 },
-        { method: "GET", path: "/invoices/gen-url", origin: BACKEND8 }
+        { method: "GET", path: "/invoices/{id}", origin: BACKEND9 },
+        { method: "GET", path: "/invoices/gen-url", origin: BACKEND9 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds6(args, "invoiceId");
+        const bad = checkIds7(args, "invoiceId");
         if (bad) return bad;
         const gw = be(args, h);
         const own = await readOwnInvoice(gw, args.locationId, args.invoiceId);
@@ -160820,11 +161256,11 @@ function makePaymentsTools({ describe: describe4, schema: schema2, guard: guard2
       inputSchema: schema2({ locationId: external_exports.string(), what: external_exports.enum(["invoice_layout", "estimate_layout"]) }),
       readOnly: true,
       capabilities: [
-        { method: "GET", path: "/invoices/layout", origin: BACKEND8 },
-        { method: "GET", path: "/invoices/estimate/layout", origin: BACKEND8 }
+        { method: "GET", path: "/invoices/layout", origin: BACKEND9 },
+        { method: "GET", path: "/invoices/estimate/layout", origin: BACKEND9 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds6(args);
+        const bad = checkIds7(args);
         if (bad) return bad;
         const path = LAYOUTS[args.what];
         if (!path) return fail(CODES.VALIDATION_FAILED, "what must be invoice_layout or estimate_layout", "Pass one of the two.");
@@ -160839,9 +161275,9 @@ function makePaymentsTools({ describe: describe4, schema: schema2, guard: guard2
       description: describe4("get_gift_card_sales", "Gift-card sales per day over a date range (POST /products/gift-cards/analytics/line-chart/sales on backend: a POST that only reads, nothing is created). startDate and endDate are YYYY-MM-DD, at most 366 days apart. Returns the summary and the days that had sales; daysInRange and daysWithoutSales say how many empty days were left out. Read-only."),
       inputSchema: schema2({ locationId: external_exports.string(), startDate: external_exports.string(), endDate: external_exports.string() }),
       readOnly: true,
-      capabilities: [{ method: "POST", path: "/products/gift-cards/analytics/line-chart/sales", origin: BACKEND8 }],
+      capabilities: [{ method: "POST", path: "/products/gift-cards/analytics/line-chart/sales", origin: BACKEND9 }],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds6(args);
+        const bad = checkIds7(args);
         if (bad) return bad;
         if (!DAY2.test(args.startDate) || !DAY2.test(args.endDate)) return fail(CODES.VALIDATION_FAILED, "startDate and endDate must be YYYY-MM-DD", "Pass plain days.");
         const a = Date.parse(`${args.startDate}T00:00:00Z`);
@@ -160849,7 +161285,7 @@ function makePaymentsTools({ describe: describe4, schema: schema2, guard: guard2
         if (Number.isNaN(a) || Number.isNaN(b) || b < a) return fail(CODES.VALIDATION_FAILED, "endDate must be a real day on or after startDate", "Fix the range.");
         if ((b - a) / 864e5 + 1 > MAX_DAYS) return fail(CODES.VALIDATION_FAILED, `the range may span at most ${MAX_DAYS} days`, "Ask in smaller ranges.");
         const body3 = { altId: args.locationId, altType: "location", limit: 10, offset: 0, startDate: args.startDate, endDate: args.endDate };
-        const r = await be(args, h).call("POST", "/products/gift-cards/analytics/line-chart/sales", body3, { base: BACKEND8 });
+        const r = await be(args, h).call("POST", "/products/gift-cards/analytics/line-chart/sales", body3, { base: BACKEND9 });
         if (!r.ok) return fromHttp(r.status, r.json);
         const rows3 = r.json?.analytics;
         if (!Array.isArray(rows3)) return fail(CODES.ENGINE_ABORT, "the gift-card sales read answered with no analytics array.", "Nothing was concluded; retry.");
@@ -160863,11 +161299,11 @@ function makePaymentsTools({ describe: describe4, schema: schema2, guard: guard2
       inputSchema: schema2({ locationId: external_exports.string(), kind: external_exports.enum(["invoice", "payment_link"]), id: external_exports.string() }),
       readOnly: true,
       capabilities: [
-        { method: "GET", path: "/invoices/{id}", origin: BACKEND8 },
-        { method: "GET", path: "/payment-links/", origin: BACKEND8 }
+        { method: "GET", path: "/invoices/{id}", origin: BACKEND9 },
+        { method: "GET", path: "/payment-links/", origin: BACKEND9 }
       ],
       handler: async (args, h) => guard2(async () => {
-        const bad = checkIds6(args, "id");
+        const bad = checkIds7(args, "id");
         if (bad) return bad;
         const gw = be(args, h);
         if (args.kind === "invoice") {
@@ -160896,17 +161332,17 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var BACKEND9 = "https://backend.leadconnectorhq.com";
+var BACKEND10 = "https://backend.leadconnectorhq.com";
 var SERVICES8 = "https://services.leadconnectorhq.com";
-var SAFE_ID9 = /^[A-Za-z0-9_-]{1,64}$/;
+var SAFE_ID10 = /^[A-Za-z0-9_-]{1,64}$/;
 var THREAD_ROW = ["id", "contactId", "contactName", "fullName", "lastMessageBody", "lastMessageDate", "lastMessageType", "lastMessageDirection", "unreadCount", "assignedTo", "type"];
 var pick6 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
-var badId = (v, name) => SAFE_ID9.test(String(v ?? "")) ? null : fail(CODES.VALIDATION_FAILED, `${name} must be a plain id`, name === "locationId" ? "Pass the sub-account id." : `Take ${name} from the previous page.`);
+var badId = (v, name) => SAFE_ID10.test(String(v ?? "")) ? null : fail(CODES.VALIDATION_FAILED, `${name} must be a plain id`, name === "locationId" ? "Pass the sub-account id." : `Take ${name} from the previous page.`);
 var arr = (v) => Array.isArray(v) ? v : null;
 var SECTIONS = {
   sla: [(l) => `/conversations/sla-settings/${l}`, SERVICES8, (j) => j && typeof j.enabled === "boolean" ? j : null],
   smsLimit: [(l) => `/conversations/messages/${l}/sms/usage`, SERVICES8, (j) => j && j.currentLimit !== void 0 ? j : null],
-  subscriptionTypes: [(l) => `/conversations/preferences/custom-subtypes?locationId=${l}`, BACKEND9, (j) => arr(j?.data)],
+  subscriptionTypes: [(l) => `/conversations/preferences/custom-subtypes?locationId=${l}`, BACKEND10, (j) => arr(j?.data)],
   savedViews: [(l) => `/conversations/filters/custom-views?locationId=${l}`, SERVICES8, (j) => arr(j)],
   manualActions: [
     (l, a) => `/conversations/manual-actions/${l}/search?status=${a.status ?? "not_completed"}&page=next${a.cursor ? `&cursor=${a.cursor}` : ""}`,
@@ -160914,7 +161350,7 @@ var SECTIONS = {
     (j) => arr(j?.manualActions) ? { items: j.manualActions, nextCursor: j.pagination?.hasNext ? j.pagination.nextId : null } : null
   ]
 };
-var idOf4 = (r) => r?._id ?? r?.id;
+var idOf5 = (r) => r?._id ?? r?.id;
 var WAIT = (ms) => new Promise((r) => setTimeout(r, ms));
 async function snippetRows(gw, loc2) {
   const r = await gw.call("GET", `/snippets/${loc2}?all=true`, void 0, { base: SERVICES8 });
@@ -160929,14 +161365,14 @@ async function seenAfter(gw, loc2, h, test) {
   }
   return false;
 }
-var snippetRow = (r) => ({ id: idOf4(r), ...pick6(r, ["name", "type", "parentId", "template", "useForLiveChat"]) });
+var snippetRow = (r) => ({ id: idOf5(r), ...pick6(r, ["name", "type", "parentId", "template", "useForLiveChat"]) });
 async function manageSnippets(args, h, gw) {
   const loc2 = args.locationId;
   const a = args.action;
   const listed2 = await snippetRows(gw, loc2);
   if (listed2.error) return listed2.error;
   const rows3 = listed2.rows;
-  const folders2 = rows3.filter((r) => r.isFolder).map((r) => ({ id: idOf4(r), name: r.name }));
+  const folders2 = rows3.filter((r) => r.isFolder).map((r) => ({ id: idOf5(r), name: r.name }));
   if (a === "list") return ok({ snippets: rows3.filter((r) => !r.isFolder).map(snippetRow), folders: folders2 });
   const refuse6 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
   const write2 = async (method, path2, body3) => {
@@ -160959,11 +161395,11 @@ async function manageSnippets(args, h, gw) {
     if (!args.confirm) return preview2({ body: body3 });
     const w2 = await write2("POST", `/snippets/${loc2}`, body3);
     if (w2.error) return w2.error;
-    const id = idOf4(w2.json?.snippet ?? w2.json) ?? null;
-    const applied2 = await seenAfter(gw, loc2, h, (l) => l.some((r) => id ? idOf4(r) === id : r.name === args.name));
+    const id = idOf5(w2.json?.snippet ?? w2.json) ?? null;
+    const applied2 = await seenAfter(gw, loc2, h, (l) => l.some((r) => id ? idOf5(r) === id : r.name === args.name));
     return ok({ id, applied: applied2 });
   }
-  const row = rows3.find((r) => idOf4(r) === args.id && !r.isFolder);
+  const row = rows3.find((r) => idOf5(r) === args.id && !r.isFolder);
   if (!row || row.name !== args.expectedName) return refuse6("no snippet with that id and expectedName.", 'Take both from action:"list".');
   const path = `/snippets/${loc2}/${args.id}`;
   if (a === "delete") {
@@ -160971,7 +161407,7 @@ async function manageSnippets(args, h, gw) {
     if (!args.confirm) return preview2({ target: snippetRow(row) });
     const w2 = await write2("DELETE", path);
     if (w2.error) return w2.error;
-    return ok({ id: args.id, applied: await seenAfter(gw, loc2, h, (l) => !l.some((r) => idOf4(r) === args.id)) });
+    return ok({ id: args.id, applied: await seenAfter(gw, loc2, h, (l) => !l.some((r) => idOf5(r) === args.id)) });
   }
   if (a === "move") {
     if (args.folderId === void 0 || !folderKnown(args.folderId)) return refuse6("move needs a listed folderId.", 'Take it from action:"list".');
@@ -160979,7 +161415,7 @@ async function manageSnippets(args, h, gw) {
     if (!args.confirm) return preview2({ target: snippetRow(row), body: body3 });
     const w2 = await write2("POST", `/snippets/${loc2}/bulk/move`, body3);
     if (w2.error) return w2.error;
-    return ok({ id: args.id, applied: await seenAfter(gw, loc2, h, (l) => (l.find((r) => idOf4(r) === args.id)?.parentId ?? "") === args.folderId) });
+    return ok({ id: args.id, applied: await seenAfter(gw, loc2, h, (l) => (l.find((r) => idOf5(r) === args.id)?.parentId ?? "") === args.folderId) });
   }
   const changes = { ...pick6(args, ["body", "html", "subject"]) };
   if (!Object.keys(changes).length && args.name === void 0) return refuse6("update needs name, body, subject or html.", "Pass at least one.");
@@ -160988,7 +161424,7 @@ async function manageSnippets(args, h, gw) {
   const w = await write2("PUT", path, put);
   if (w.error) return w.error;
   const applied = await seenAfter(gw, loc2, h, (l) => {
-    const r = l.find((x) => idOf4(x) === args.id);
+    const r = l.find((x) => idOf5(x) === args.id);
     return !!r && r.name === put.name && Object.entries(changes).every(([k, v]) => r.template?.[k] === v);
   });
   return ok({ id: args.id, applied });
@@ -161007,7 +161443,7 @@ async function manageThreadAi(args, h, gw) {
   const t = await get3(`/conversations/${id}`);
   if (t.error) return t.error;
   const contactId = t.json?.contactId;
-  if (t.json?.locationId !== loc2 || !SAFE_ID9.test(String(contactId ?? ""))) return refuse6("that thread is not of this sub-account, or carries no contact.", "Take conversationId from this sub-account's inbox.");
+  if (t.json?.locationId !== loc2 || !SAFE_ID10.test(String(contactId ?? ""))) return refuse6("that thread is not of this sub-account, or carries no contact.", "Take conversationId from this sub-account's inbox.");
   const pair = [args.reactivateAfterTimeValue, args.reactivateAfterTimeUnit].filter((v) => v !== void 0);
   if (pair.length === 1) return refuse6("give both reactivateAfterTimeValue and reactivateAfterTimeUnit, or neither.", "Pass both.");
   const given = pair.length ? { reactivateAfterTimeValue: args.reactivateAfterTimeValue, reactivateAfterTimeUnit: args.reactivateAfterTimeUnit } : {};
@@ -161018,7 +161454,7 @@ async function manageThreadAi(args, h, gw) {
     if (r.error) return r;
     const x = r.json?.config ?? r.json?.data ?? r.json;
     const c = Array.isArray(x) ? x[0] : x;
-    return idOf4(c) ? { id: idOf4(c), summary: { status: c.status, sleepingTill: c.sleepingTill ?? null, reactivateAfterTimeValue: c.reactivateAfterTimeValue ?? null, reactivateAfterTimeUnit: c.reactivateAfterTimeUnit ?? null, assignedEmployeeId: c.assignedEmployee?.id ?? null } } : { error: refuse6("this thread has no AI configuration; nothing was written.", "Check the bot setup in the app.") };
+    return idOf5(c) ? { id: idOf5(c), summary: { status: c.status, sleepingTill: c.sleepingTill ?? null, reactivateAfterTimeValue: c.reactivateAfterTimeValue ?? null, reactivateAfterTimeUnit: c.reactivateAfterTimeUnit ?? null, assignedEmployeeId: c.assignedEmployee?.id ?? null } } : { error: refuse6("this thread has no AI configuration; nothing was written.", "Check the bot setup in the app.") };
   };
   const before = await config2();
   if (before.error) return before.error;
@@ -161026,7 +161462,7 @@ async function manageThreadAi(args, h, gw) {
   if (args.action === "read") return ok({ ...before.summary, configId: before.id, contactId, note: "Reading the AI configuration creates one when the contact has none." });
   if (was === want) return ok({ unchanged: true, ...before.summary });
   if (!["active", "inactive"].includes(was)) return refuse6(`the AI status reads ${was}; only active and inactive are switched.`, "Change it in the app.");
-  if (!SAFE_ID9.test(String(before.id))) return refuse6("the AI configuration id is not a plain id.", "Report it.");
+  if (!SAFE_ID10.test(String(before.id))) return refuse6("the AI configuration id is not a plain id.", "Report it.");
   const w = await gw.call("PUT", `${AI_CONFIGS}/${before.id}`, { locationId: loc2, data: { status: want, ...given } }, { base: SERVICES8 });
   if (!w.ok) return fromHttp(w.status, w.json);
   let after = before.summary;
@@ -161037,7 +161473,7 @@ async function manageThreadAi(args, h, gw) {
   }
   return ok({ applied: after.status === want, before: before.summary, after, status: after.status });
 }
-var chatId = (c) => (typeof c === "string" ? c : idOf4(c) ?? c?.conversationId) || null;
+var chatId = (c) => (typeof c === "string" ? c : idOf5(c) ?? c?.conversationId) || null;
 async function manageInternalChat(args, h, gw) {
   const loc2 = args.locationId;
   const userIds = [...new Set(args.userIds ?? [])];
@@ -161065,11 +161501,11 @@ async function manageInternalChat(args, h, gw) {
   }
   const messageId = w.json?.messageId ?? null;
   let applied = false;
-  for (let i = 0; i < 5 && !applied && SAFE_ID9.test(String(conversationId ?? "")); i++) {
+  for (let i = 0; i < 5 && !applied && SAFE_ID10.test(String(conversationId ?? "")); i++) {
     if (i) await (h.sleep ?? WAIT)(1500);
     const m = await gw.call("GET", `/conversations/${conversationId}/messages`, void 0, { base: SERVICES8 });
     const rows3 = arr(m.json?.messages?.messages) ?? arr(m.json?.messages) ?? [];
-    applied = m.ok && rows3.some((x) => messageId ? idOf4(x) === messageId : x.body === args.text);
+    applied = m.ok && rows3.some((x) => messageId ? idOf5(x) === messageId : x.body === args.text);
   }
   return ok({ applied, conversationId, messageId, ...applied ? {} : { note: "The send was accepted but not read back. Do not send again; check the chat in the app." } });
 }
@@ -161136,22 +161572,22 @@ async function manageInboxItems(args, h, gw) {
     const path2 = `${DRAFTS}/${loc2}/contacts/${args.contactId}`;
     const l2 = await list8(path2, "drafts");
     if (l2.error) return l2.error;
-    if (a === "list_drafts") return ok({ drafts: l2.rows.map((r) => ({ id: idOf4(r), ...pick6(r, ["body", "channel", "subject"]) })) });
+    if (a === "list_drafts") return ok({ drafts: l2.rows.map((r) => ({ id: idOf5(r), ...pick6(r, ["body", "channel", "subject"]) })) });
     if (a === "save_draft") {
       if (!args.body) return refuse6("save_draft needs body.", "Pass body.");
       const body4 = { body: args.body, attachments: [], channel: "SMS", contactId: args.contactId, locationId: loc2, mentions: [] };
       if (!args.confirm) return preview2({ body: body4 });
-      const before = new Set(l2.rows.map(idOf4));
+      const before = new Set(l2.rows.map(idOf5));
       const w3 = await send("POST", DRAFTS, body4);
       if (w3.error) return w3.error;
-      return ok({ applied: await seen(path2, "drafts", (rows3) => rows3.some((r) => r.body === args.body && (!before.has(idOf4(r)) || l2.rows.find((x) => idOf4(x) === idOf4(r))?.body !== args.body))) });
+      return ok({ applied: await seen(path2, "drafts", (rows3) => rows3.some((r) => r.body === args.body && (!before.has(idOf5(r)) || l2.rows.find((x) => idOf5(x) === idOf5(r))?.body !== args.body))) });
     }
-    const row2 = l2.rows.find((r) => idOf4(r) === args.id);
+    const row2 = l2.rows.find((r) => idOf5(r) === args.id);
     if (!row2) return refuse6("that contact holds no draft with that id.", 'Take it from action:"list_drafts".');
     if (!args.confirm) return preview2({ target: { id: args.id, body: row2.body } });
     const w2 = await send("DELETE", `${DRAFTS}/${args.id}`);
     if (w2.error) return w2.error;
-    return ok({ id: args.id, applied: await seen(path2, "drafts", (rows3) => !rows3.some((r) => idOf4(r) === args.id)) });
+    return ok({ id: args.id, applied: await seen(path2, "drafts", (rows3) => !rows3.some((r) => idOf5(r) === args.id)) });
   }
   const path = `${VIEWS}?locationId=${loc2}`;
   const l = await list8(path, "views");
@@ -161160,12 +161596,12 @@ async function manageInboxItems(args, h, gw) {
     if (!args.name) return refuse6("create_view needs a name.", "Pass name.");
     const body4 = { name: args.name, filters: args.filters ?? [], sortBy: "last_message_date", sortDirection: args.sortDirection ?? "desc" };
     if (!args.confirm) return preview2({ body: body4 });
-    const before = new Set(l.rows.map(idOf4));
+    const before = new Set(l.rows.map(idOf5));
     const w2 = await send("POST", path, body4);
     if (w2.error) return w2.error;
-    return ok({ id: idOf4(w2.json) ?? null, applied: await seen(path, "views", (rows3) => rows3.some((r) => r.name === args.name && !before.has(idOf4(r)))) });
+    return ok({ id: idOf5(w2.json) ?? null, applied: await seen(path, "views", (rows3) => rows3.some((r) => r.name === args.name && !before.has(idOf5(r)))) });
   }
-  const row = l.rows.find((r) => idOf4(r) === args.id);
+  const row = l.rows.find((r) => idOf5(r) === args.id);
   if (!row || row.name !== args.expectedName) return refuse6("no saved view with that id and expectedName.", "Take both from read_conversation_settings (savedViews).");
   const one = `${VIEWS}/${args.id}?locationId=${loc2}`;
   if (a === "delete_view") {
@@ -161173,14 +161609,14 @@ async function manageInboxItems(args, h, gw) {
     if (!args.confirm) return preview2({ target: { id: args.id, name: row.name } });
     const w2 = await send("DELETE", one);
     if (w2.error) return w2.error;
-    return ok({ id: args.id, applied: await seen(path, "views", (rows3) => !rows3.some((r) => idOf4(r) === args.id)) });
+    return ok({ id: args.id, applied: await seen(path, "views", (rows3) => !rows3.some((r) => idOf5(r) === args.id)) });
   }
   const body3 = { name: args.name ?? row.name, filters: args.filters ?? row.filters ?? [], sortBy: row.sortBy ?? "last_message_date", sortDirection: args.sortDirection ?? row.sortDirection ?? "desc" };
   if (!args.confirm) return preview2({ put: body3 });
   const w = await send("PUT", one, body3);
   if (w.error) return w.error;
   return ok({ id: args.id, applied: await seen(path, "views", (rows3) => {
-    const r = rows3.find((x) => idOf4(x) === args.id);
+    const r = rows3.find((x) => idOf5(x) === args.id);
     return !!r && r.name === body3.name && (r.sortDirection ?? "desc") === body3.sortDirection;
   }) });
 }
@@ -161218,7 +161654,7 @@ function makeConversationTools({ describe: describe4, schema: schema2, guard: gu
         const sources = {};
         for (const name of args.sections ?? Object.keys(SECTIONS)) {
           const [path, origin, read] = SECTIONS[name];
-          const r = await (origin === BACKEND9 ? backend() : gw).call("GET", path(args.locationId, args), void 0, { base: origin });
+          const r = await (origin === BACKEND10 ? backend() : gw).call("GET", path(args.locationId, args), void 0, { base: origin });
           out[name] = r.ok ? read(r.json) : null;
           sources[name] = out[name] === null ? "failed" : "ok";
         }
@@ -161588,18 +162024,18 @@ function lendStyle(pageData, section, source, fromPageId) {
   const fonts = (from.fontsToLoad ?? []).filter((f) => isWebFont(f) && (used.has(fontSlug(f)) || text4.includes(f)));
   for (const [at4, key] of [[g, "fontsToLoad"], [g, "fontsToLoadForPreview"], [pageData, "fontsForPreview"]]) at4[key] = [...at4[key] ?? [], ...missing2(at4[key], fonts)];
   pageData.pageStyles = addMissingRootVars(pageData.pageStyles, Object.fromEntries(Object.entries(there).filter(([name]) => used.has(name))));
-  const nameOf7 = (name) => (from.colors ?? []).find((c) => colorKey2(c) === name)?.label ?? name;
-  return other.length ? [`${section.id} uses ${other.map((name) => `${nameOf7(name)} (here ${here[name]}, on page ${fromPageId} ${there[name]})`).join(", ")}: on this page it shows the value of this page`] : [];
+  const nameOf8 = (name) => (from.colors ?? []).find((c) => colorKey2(c) === name)?.label ?? name;
+  return other.length ? [`${section.id} uses ${other.map((name) => `${nameOf8(name)} (here ${here[name]}, on page ${fromPageId} ${there[name]})`).join(", ")}: on this page it shows the value of this page`] : [];
 }
 function leftThere(pageData, section, source, fromPageId) {
   const notes = [];
-  const nameOf7 = (page, id) => {
+  const nameOf8 = (page, id) => {
     const popup = (page.popupsList ?? []).find((p2) => p2.id === id);
     return popup && (popup.elements?.find((n) => n.id === id)?.title ?? "");
   };
   const openers = (section.elements ?? []).filter((n) => {
     const id = n.extra?.popupId?.value;
-    return clickActionOf(n) === "openPopup" && (nameOf7(pageData, id) === void 0 || nameOf7(pageData, id) !== (nameOf7(source, id) ?? nameOf7(pageData, id)));
+    return clickActionOf(n) === "openPopup" && (nameOf8(pageData, id) === void 0 || nameOf8(pageData, id) !== (nameOf8(source, id) ?? nameOf8(pageData, id)));
   });
   if (openers.length) notes.push(`${openers.map((n) => n.id).join(", ")} in ${section.id} opens a popup of page ${fromPageId}, and this page does not have it: a click does not open it here`);
   if (!section.general.sectionStyles) notes.push(`${section.id} has no compiled CSS, so it can show here without its style. Look at the page after the save; a save in the page builder makes the CSS`);
@@ -161859,7 +162295,7 @@ var rowsOf6 = (json3, ...keys) => {
   for (const key of keys) if (Array.isArray(json3[key])) return json3[key];
   return null;
 };
-var idOf5 = (row) => {
+var idOf6 = (row) => {
   const raw2 = row?._id ?? row?.id;
   if (raw2 === void 0 || raw2 === null || String(raw2) === "") return null;
   return String(raw2);
@@ -161867,7 +162303,7 @@ var idOf5 = (row) => {
 var makeRowKeyer = () => {
   const idlessOccurrences = /* @__PURE__ */ new Map();
   return (row) => {
-    const id = idOf5(row);
+    const id = idOf6(row);
     if (id !== null) return `id:${id}`;
     const hash2 = contentHashOf(row);
     const occurrence = idlessOccurrences.get(hash2) ?? 0;
@@ -162277,7 +162713,7 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
     let logWalkStopped = false;
     let idlessWarned = false;
     const retainEvent = (row, contentHash, occurrence, timestamp, timestampField, unreadableTimestampFields) => {
-      const id = idOf5(row);
+      const id = idOf6(row);
       const key = id === null ? `noid:${contentHash}#${occurrence}` : `content:${contentHash}`;
       if (eventKeys.has(key)) return;
       eventKeys.add(key);
@@ -162370,7 +162806,7 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
           const { timestamp, timestampField, unreadableTimestampFields } = readEventTime(row);
           const contentHash = contentHashOf(row);
           let occurrence = 0;
-          if (idOf5(row) === null) {
+          if (idOf6(row) === null) {
             occurrence = idlessOccurrences.get(contentHash) ?? 0;
             idlessOccurrences.set(contentHash, occurrence + 1);
           }
@@ -162381,7 +162817,7 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
         }
         if (rows3.length === 0 || eventKeys.size === before) break;
         const last = rows3[rows3.length - 1];
-        const nextId = idOf5(last);
+        const nextId = idOf6(last);
         const nextCreatedAt = last?.createdAt ?? null;
         if (nextId === null || nextCreatedAt === null || String(nextCreatedAt) === "") {
           warn(
@@ -162463,7 +162899,7 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
         enrollmentKeys.add(key);
         enrollmentRows.push(row);
         added += 1;
-        if (idOf5(row) === null && !enrollmentIdlessWarned) {
+        if (idOf6(row) === null && !enrollmentIdlessWarned) {
           enrollmentIdlessWarned = true;
           warn(
             RUNTIME_WINDOW_WARNINGS.ENROLLMENT_ROW_ID_MISSING,
@@ -162564,7 +163000,7 @@ async function collectWorkflowRuntimeWindow({ auditGateway, input } = {}) {
           if (rosterKeys.has(key)) continue;
           rosterKeys.add(key);
           roster.contacts.push(row);
-          if (idOf5(row) === null && !rosterIdlessWarned) {
+          if (idOf6(row) === null && !rosterIdlessWarned) {
             rosterIdlessWarned = true;
             warn(
               RUNTIME_WINDOW_WARNINGS.STEP_ROSTER_ROW_ID_MISSING,
@@ -229809,8 +230245,8 @@ function loopFieldFault(name, loop) {
   if (name === "loopItem" && range) return { why: "this loop counts numbers and has no item, so the value is empty", fix: 'write conditionSubType: "{{loopCounter}}"', set: { conditionSubType: "{{loopCounter}}" } };
   return null;
 }
-var nameOf4 = (p2) => `'${p2.step.name ?? p2.step.id}'`;
-var label2 = (p2) => numberOf(p2.step) === null ? `${nameOf4(p2)} (it has no number yet)` : `${numberOf(p2.step)} (${nameOf4(p2)})`;
+var nameOf5 = (p2) => `'${p2.step.name ?? p2.step.id}'`;
+var label2 = (p2) => numberOf(p2.step) === null ? `${nameOf5(p2)} (it has no number yet)` : `${numberOf(p2.step)} (${nameOf5(p2)})`;
 function checkConditions(templates, { catalog, customFields, customValues, onlyIds, skipOutputs = false, skipVocab = false } = {}) {
   const T = list2(templates).filter((t) => t && typeof t === "object");
   const steps = T.filter((t) => isConditionStep(t) && (!onlyIds || onlyIds.has(t.id)));
@@ -229922,7 +230358,7 @@ function checkConditions(templates, { catalog, customFields, customValues, onlyI
     const before = stepsBefore();
     const numbers = new Set(before.map((p2) => numberOf(p2.step)));
     const [sure] = numbers.size === 1 ? numbers : [null];
-    const fix = !before.length ? `put a ${type} step before this condition, and write its number` : sure !== null ? `write conditionSubType: "${sure}.${m[2]}" (${before.length === 1 ? `${label2(before[0])} is the only ${type} step before this condition` : `every ${type} step before this condition is number ${sure}`})` : before.length === 1 ? `${nameOf4(before[0])} is the only ${type} step before this condition and has no number yet: replace it with a new ${type} step, which gets one, and write that number` : `write the number of the step you mean: before this condition run ${before.map(label2).join(", ")}`;
+    const fix = !before.length ? `put a ${type} step before this condition, and write its number` : sure !== null ? `write conditionSubType: "${sure}.${m[2]}" (${before.length === 1 ? `${label2(before[0])} is the only ${type} step before this condition` : `every ${type} step before this condition is number ${sure}`})` : before.length === 1 ? `${nameOf5(before[0])} is the only ${type} step before this condition and has no number yet: replace it with a new ${type} step, which gets one, and write that number` : `write the number of the step you mean: before this condition run ${before.map(label2).join(", ")}`;
     const set2 = { conditionSubType: `${sure ?? "<number>"}.${m[2]}` };
     if (named5.length) add("COND_OUTPUT_NOT_BEFORE", found, `${type} ${label2(named5[0])} never runs before this condition, so the value is empty`, fix, set2);
     else add("COND_OUTPUT_INDEX", found, `no ${type} step has number ${n}, so the value is empty`, fix, set2);
@@ -230954,14 +231390,14 @@ var WHOLE_NUMBER = /^-?\d+$/;
 var BANNED_ACTIONS = ["loop", "workflow_goal", "goto", "remove_from_workflow", "remove_from_all_workflows"];
 var BANNED_WAITS = ["appointment", "service_booking", "rental_booking", "overdue", "reply", "user_replied", "link_clicked", "email_event", "condition"];
 var isLoop = (n) => n?.kind === "loop" || (n?.kind === void 0 || n?.kind === "action") && n?.type === "loop";
-var nameOf5 = (n) => n?.name ?? n?.ref ?? n?.type ?? n?.kind ?? "step";
+var nameOf6 = (n) => n?.name ?? n?.ref ?? n?.type ?? n?.kind ?? "step";
 var typeOf = (n) => n.type ?? (n.kind === "goto" ? "goto" : n.kind === "loop" ? "loop" : void 0);
 var SETTINGS = ["loopOver", "items", "startNumber", "endNumber", "mode"];
 function loopForm(n) {
   if (!isLoop(n) || !n.attributes || typeof n.attributes !== "object") return n;
   const { attributes, ...out } = n;
   const say = (text4) => {
-    throw new IRError("LOOP_SETTING", `LOOP_SETTING: loop '${nameOf5(n)}': ${text4}`);
+    throw new IRError("LOOP_SETTING", `LOOP_SETTING: loop '${nameOf6(n)}': ${text4}`);
   };
   for (const [k, v] of Object.entries(attributes)) {
     if (v === void 0 || k === "type" || k === "exitNext" || k === "limit" && v === null) continue;
@@ -230974,30 +231410,30 @@ function loopForm(n) {
 var CONTACT_FIELD = /^\{\{\s*contact\./;
 function checkItems(loop, ctx = {}) {
   const items = String(loop.items ?? "").trim();
-  if (!items) throw new IRError("LOOP_ITEMS", `loop_items_required: loop '${nameOf5(loop)}' has no items expression \u2014 choose the list to loop over.`);
+  if (!items) throw new IRError("LOOP_ITEMS", `loop_items_required: loop '${nameOf6(loop)}' has no items expression \u2014 choose the list to loop over.`);
   if (!SINGLE_EXPRESSION.test(items)) {
-    throw new IRError("LOOP_ITEMS", `loop_items_single_expression: loop '${nameOf5(loop)}' items must be ONE {{expression}} that resolves to a list \u2014 '${items.slice(0, 60)}' concatenates, which compiles to a string and iterates ZERO times (silently).`);
+    throw new IRError("LOOP_ITEMS", `loop_items_single_expression: loop '${nameOf6(loop)}' items must be ONE {{expression}} that resolves to a list \u2014 '${items.slice(0, 60)}' concatenates, which compiles to a string and iterates ZERO times (silently).`);
   }
   if (CONTACT_FIELD.test(items) && ctx.pinIds !== true) {
-    throw new IRError("LOOP_ITEMS_CONTACT_FIELD", `LOOP_ITEMS_CONTACT_FIELD (loop_items_contact_field): loop '${nameOf5(loop)}' loops over '${items}'. contact fields are not lists; GHL runs this loop 0 times. Loop over a list source instead: an inbound webhook payload list, a step output list, or a marketplace output list.`);
+    throw new IRError("LOOP_ITEMS_CONTACT_FIELD", `LOOP_ITEMS_CONTACT_FIELD (loop_items_contact_field): loop '${nameOf6(loop)}' loops over '${items}'. contact fields are not lists; GHL runs this loop 0 times. Loop over a list source instead: an inbound webhook payload list, a step output list, or a marketplace output list.`);
   }
 }
 function checkRange(loop) {
   const bounds = { start: loop.startNumber ?? "1", end: loop.endNumber ?? "10" };
   for (const [label3, raw2] of [["startNumber", bounds.start], ["endNumber", bounds.end]]) {
     const v = String(raw2).trim();
-    if (!v) throw new IRError("LOOP_RANGE", `loop_range_bound_required: loop '${nameOf5(loop)}' has an empty ${label3}.`);
+    if (!v) throw new IRError("LOOP_RANGE", `loop_range_bound_required: loop '${nameOf6(loop)}' has an empty ${label3}.`);
     if (SINGLE_EXPRESSION.test(v)) continue;
-    if (!WHOLE_NUMBER.test(v)) throw new IRError("LOOP_RANGE", `loop_range_bound_invalid: loop '${nameOf5(loop)}' ${label3} '${v}' is not a whole number or a single expression.`);
-    if (v.startsWith("-")) throw new IRError("LOOP_RANGE", `loop_range_bound_negative: loop '${nameOf5(loop)}' ${label3} '${v}' is negative.`);
+    if (!WHOLE_NUMBER.test(v)) throw new IRError("LOOP_RANGE", `loop_range_bound_invalid: loop '${nameOf6(loop)}' ${label3} '${v}' is not a whole number or a single expression.`);
+    if (v.startsWith("-")) throw new IRError("LOOP_RANGE", `loop_range_bound_negative: loop '${nameOf6(loop)}' ${label3} '${v}' is negative.`);
   }
   const s = String(bounds.start).trim(), e2 = String(bounds.end).trim();
   if (WHOLE_NUMBER.test(s) && WHOLE_NUMBER.test(e2)) {
     const start = Number(s), end = Number(e2);
-    if (end < start) throw new IRError("LOOP_RANGE", `loop_range_end_before_start: loop '${nameOf5(loop)}' endNumber (${end}) is below its startNumber (${start}).`);
+    if (end < start) throw new IRError("LOOP_RANGE", `loop_range_end_before_start: loop '${nameOf6(loop)}' endNumber (${end}) is below its startNumber (${start}).`);
     const count4 = end - start + 1;
     if (count4 > LOOP_RANGE_MAX_COUNT) {
-      throw new IRError("LOOP_RANGE_TOO_LARGE", `LOOP_RANGE_TOO_LARGE (loop_range_too_large): loop '${nameOf5(loop)}' runs ${count4} numbers (${start} to ${end}). Use ${LOOP_RANGE_MAX_COUNT} numbers or fewer.`);
+      throw new IRError("LOOP_RANGE_TOO_LARGE", `LOOP_RANGE_TOO_LARGE (loop_range_too_large): loop '${nameOf6(loop)}' runs ${count4} numbers (${start} to ${end}). Use ${LOOP_RANGE_MAX_COUNT} numbers or fewer.`);
     }
   }
 }
@@ -231005,27 +231441,27 @@ function checkBody(loop) {
   const body3 = loop.body ?? [];
   for (const b of body3) {
     if (b.next !== void 0 && b.next !== null) {
-      throw new IRError("LOOP_BODY", `loop_disconnected_step_error: '${nameOf5(b)}' inside loop '${nameOf5(loop)}' carries an authored next. A loop body is a chain linked in list order, entered at the loop and leaving at its continuation; a body step cannot point elsewhere.`);
+      throw new IRError("LOOP_BODY", `loop_disconnected_step_error: '${nameOf6(b)}' inside loop '${nameOf6(loop)}' carries an authored next. A loop body is a chain linked in list order, entered at the loop and leaving at its continuation; a body step cannot point elsewhere.`);
     }
   }
   walkNodes(body3, (b) => {
     const t = typeOf(b);
     if (b.kind === "loop" || t === "loop" || t && BANNED_ACTIONS.includes(t)) {
-      throw new IRError("LOOP_BODY", `loop_unsupported_action_error: '${nameOf5(b)}' (${t ?? b.kind}) cannot sit inside a loop body (GHL refuses ${[.../* @__PURE__ */ new Set([...BANNED_ACTIONS])].join(", ")} inside a loop).`);
+      throw new IRError("LOOP_BODY", `loop_unsupported_action_error: '${nameOf6(b)}' (${t ?? b.kind}) cannot sit inside a loop body (GHL refuses ${[.../* @__PURE__ */ new Set([...BANNED_ACTIONS])].join(", ")} inside a loop).`);
     }
     if (b.kind === "wait" && BANNED_WAITS.includes(b.waitType)) {
-      throw new IRError("LOOP_BODY", `loop_unsupported_wait_error: wait '${nameOf5(b)}' of type '${b.waitType}' cannot sit inside a loop body (time-based waits only).`);
+      throw new IRError("LOOP_BODY", `loop_unsupported_wait_error: wait '${nameOf6(b)}' of type '${b.waitType}' cannot sit inside a loop body (time-based waits only).`);
     }
   });
   if ((loop.loopOver ?? "list") !== "range" && JSON.stringify(body3).includes("{{loopCounter}}")) {
-    throw new IRError("LOOP_BODY", `{{loopCounter}} is only set in a range loop; loop '${nameOf5(loop)}' is a list loop and has no loopCounter.`);
+    throw new IRError("LOOP_BODY", `{{loopCounter}} is only set in a range loop; loop '${nameOf6(loop)}' is a list loop and has no loopCounter.`);
   }
 }
 function checkLoops(graph, ctx = {}) {
   walkNodes(graph ?? [], (n) => {
     if (!isLoop(n)) return;
     const over = n.loopOver ?? "list";
-    if (over !== "list" && over !== "range") throw new IRError("LOOP_BODY", `loop '${nameOf5(n)}' loopOver '${over}' is not 'list' or 'range'.`);
+    if (over !== "list" && over !== "range") throw new IRError("LOOP_BODY", `loop '${nameOf6(n)}' loopOver '${over}' is not 'list' or 'range'.`);
     if (over === "list") checkItems(n, ctx);
     else checkRange(n);
     checkBody(n);
@@ -235545,7 +235981,7 @@ var unwrapId = (raw2) => {
   }
   return null;
 };
-var idOf6 = (row) => {
+var idOf7 = (row) => {
   if (row === null || row === void 0) return null;
   for (const key of ["_id", "id"]) {
     const raw2 = unwrapId(row[key]);
@@ -235568,7 +236004,7 @@ var contentHashOf2 = (row) => {
 var makeRowKeyer2 = () => {
   const idlessOccurrences = /* @__PURE__ */ new Map();
   return (row) => {
-    const id = idOf6(row);
+    const id = idOf7(row);
     if (id !== null) return `id:${id}`;
     const hash2 = contentHashOf2(row);
     const occurrence = idlessOccurrences.get(hash2) ?? 0;
@@ -235834,7 +236270,7 @@ async function listWorkflowsComplete({ auditGateway, input } = {}) {
           );
           continue;
         }
-        const id = idOf6(row);
+        const id = idOf7(row);
         if (id === null) {
           warnAggregated(
             ROSTER_WARNINGS.ROSTER_ROW_ID_MISSING,
@@ -235944,9 +236380,9 @@ var readAgentRecord = (json3) => {
   if (!json3 || typeof json3 !== "object" || Array.isArray(json3)) return null;
   for (const key of ["agent", "employee", "data"]) {
     const nested = json3[key];
-    if (nested && typeof nested === "object" && !Array.isArray(nested) && idOf6(nested) !== null) return nested;
+    if (nested && typeof nested === "object" && !Array.isArray(nested) && idOf7(nested) !== null) return nested;
   }
-  return idOf6(json3) === null ? null : json3;
+  return idOf7(json3) === null ? null : json3;
 };
 async function getAiConfigurationBundle({ auditGateway, input } = {}) {
   const config2 = validateAiBundleInput(input);
@@ -236297,7 +236733,7 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
       let reServed = 0;
       for (const row of rows3) {
         const key = keyer(row);
-        const id = idOf6(row);
+        const id = idOf7(row);
         if (seen.has(key)) {
           if (seenBeforePage !== null && seenBeforePage.has(key)) reServed += 1;
           if (id === null) continue;
@@ -236455,7 +236891,7 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
           reconcileTotal();
           break;
         }
-        const next = idOf6(rows3[rows3.length - 1]);
+        const next = idOf7(rows3[rows3.length - 1]);
         if (next === null || cursorsUsed.has(next)) {
           stuck("the next cursor is missing or was already sent");
           break;
@@ -236540,7 +236976,7 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
         );
         continue;
       }
-      const recordId = idOf6(record2);
+      const recordId = idOf7(record2);
       if (recordId !== item.id) {
         recordError(
           name,
@@ -236720,7 +237156,7 @@ async function getAiConfigurationBundle({ auditGateway, input } = {}) {
 // core/workflow-search.mjs
 var SEARCH_SORT_FIELDS = Object.freeze(["name", "updatedAt", "createdAt"]);
 var SEARCH_KEYS = Object.freeze(["folderId", "statuses", "updatedAfter", "updatedBefore", "updatedBy", "ids", "sort", "limit", "cursor"]);
-var idOf7 = (w) => w?._id ?? w?.id;
+var idOf8 = (w) => w?._id ?? w?.id;
 var time3 = (v, name) => {
   const t = Date.parse(v);
   if (!Number.isFinite(t)) throw new Error(`${name} must be an ISO date-time (e.g. 2026-10-01T00:00:00Z)`);
@@ -236741,11 +237177,11 @@ function readCursor(text4) {
   const pairs3 = [...new URLSearchParams(String(text4))];
   const { o, n, a, at: at4, ...rest } = Object.fromEntries(pairs3);
   try {
-    const nameOf7 = (k) => k.startsWith(SUM) ? k.slice(SUM.length) : k;
-    if (new Set(pairs3.map(([k]) => nameOf7(k))).size !== pairs3.length) throw new Error();
-    if (!/^\d+$/.test(o) || !/^\d+$/.test(n) || a === void 0 || !/^[0-9a-f]{16}$/.test(at4) || Object.keys(rest).some((k) => !FILTER_KEYS.includes(nameOf7(k)))) throw new Error();
+    const nameOf8 = (k) => k.startsWith(SUM) ? k.slice(SUM.length) : k;
+    if (new Set(pairs3.map(([k]) => nameOf8(k))).size !== pairs3.length) throw new Error();
+    if (!/^\d+$/.test(o) || !/^\d+$/.test(n) || a === void 0 || !/^[0-9a-f]{16}$/.test(at4) || Object.keys(rest).some((k) => !FILTER_KEYS.includes(nameOf8(k)))) throw new Error();
     const [held, sums] = [false, true].map((isHeld) => Object.entries(rest).filter(([k]) => k.startsWith(SUM) === isHeld));
-    return { offset: Number(o), total: Number(n), last: a, account: at4, sums: Object.fromEntries(sums.map(([k, v]) => [nameOf7(k), v])), filters: Object.fromEntries(held.map(([k, v]) => [k, JSON.parse(v)])) };
+    return { offset: Number(o), total: Number(n), last: a, account: at4, sums: Object.fromEntries(sums.map(([k, v]) => [nameOf8(k), v])), filters: Object.fromEntries(held.map(([k, v]) => [k, JSON.parse(v)])) };
   } catch {
     throw new Error("cursor is not one that this tool gave");
   }
@@ -236784,7 +237220,7 @@ function searchWorkflowRoster(rows3, given = {}) {
     if (after !== null && !(u >= after)) return false;
     if (before !== null && !(u < before)) return false;
     if (updatedBy !== void 0 && w.updatedBy !== updatedBy) return false;
-    if (want && !want.has(idOf7(w))) return false;
+    if (want && !want.has(idOf8(w))) return false;
     return true;
   });
   const field2 = sort?.field ?? "name";
@@ -236798,8 +237234,8 @@ function searchWorkflowRoster(rows3, given = {}) {
   const from = cursor === void 0 || cursor === null ? { offset: 0, total } : readCursor(cursor);
   const end = limit ? from.offset + limit : total;
   const page = out.slice(from.offset, end);
-  const next = end < total ? writeCursor({ offset: end, total: from.total, last: idOf7(out[end - 1]) }, opts) : null;
-  const isMoved = from.offset > 0 && String(idOf7(out[from.offset - 1]) ?? "") !== from.last;
+  const next = end < total ? writeCursor({ offset: end, total: from.total, last: idOf8(out[end - 1]) }, opts) : null;
+  const isMoved = from.offset > 0 && String(idOf8(out[from.offset - 1]) ?? "") !== from.last;
   const changed2 = from.total !== total ? `it had ${from.total} rows at the first page and has ${total} now` : isMoved ? "the order of its rows is another one now" : null;
   return { workflows: page, total, nextCursor: next, ...changed2 ? { changed: `The list changed between two pages (${changed2}): a row can be missing or appear twice. For an exact list start again without a cursor.` } : {} };
 }
@@ -239899,39 +240335,39 @@ var STANDARD_CONTACT_FIELDS = /* @__PURE__ */ new Set([
   "assignedTo"
 ]);
 function buildResolvers(raw2 = {}) {
-  const idOf10 = (kind) => (q5, how) => lookUp(kind, q5, raw2, how).id;
+  const idOf11 = (kind) => (q5, how) => lookUp(kind, q5, raw2, how).id;
   return {
     /** { id } | { among } | { known } | {}: name-lookup.mjs. Every function below gives only the id, and undefined when two things have the name. */
     lookUp: (kind, q5, how) => lookUp(kind, q5, raw2, how),
     pipeline: (q5) => (raw2.pipelines ?? []).find((p2) => p2.id === lookUp("pipeline", q5, raw2).id),
-    pipelineId: idOf10("pipeline"),
+    pipelineId: idOf11("pipeline"),
     // within the named pipeline; without one, only when no other pipeline has such a stage
     stageId: (stage, pipeline) => lookUp("stage", stage, raw2, { pipeline }).id,
-    calendarId: idOf10("calendar"),
-    formId: idOf10("form"),
-    surveyId: idOf10("survey"),
-    userId: idOf10("user"),
+    calendarId: idOf11("calendar"),
+    formId: idOf11("form"),
+    surveyId: idOf11("survey"),
+    userId: idOf11("user"),
     // for the rows of a contact step: `isSearch` is a find_contact
-    customFieldId: idOf10("contactField"),
+    customFieldId: idOf11("contactField"),
     customFieldName: (id) => (raw2.customFields ?? []).find((c) => c.id === id)?.name,
-    agentId: idOf10("agent"),
-    workflowId: idOf10("workflow"),
-    customValueId: idOf10("customValue"),
-    triggerLinkId: idOf10("triggerLink"),
+    agentId: idOf11("agent"),
+    workflowId: idOf11("workflow"),
+    customValueId: idOf11("customValue"),
+    triggerLinkId: idOf11("triggerLink"),
     triggerLinkName: (id) => (raw2.triggerLinks ?? []).find((l) => l.id === id)?.name,
-    offerId: idOf10("offer"),
-    membershipProductId: idOf10("membershipProduct"),
-    smsTemplateId: idOf10("smsTemplate"),
-    emailTemplateId: idOf10("emailTemplate"),
-    productId: idOf10("product"),
-    couponId: idOf10("coupon"),
-    phoneNumber: idOf10("phoneNumber"),
-    funnelId: idOf10("funnel"),
-    fbPageId: idOf10("fbPage"),
-    documentTemplateId: idOf10("documentTemplate"),
-    customObjectKey: idOf10("object"),
+    offerId: idOf11("offer"),
+    membershipProductId: idOf11("membershipProduct"),
+    smsTemplateId: idOf11("smsTemplate"),
+    emailTemplateId: idOf11("emailTemplate"),
+    productId: idOf11("product"),
+    couponId: idOf11("coupon"),
+    phoneNumber: idOf11("phoneNumber"),
+    funnelId: idOf11("funnel"),
+    fbPageId: idOf11("fbPage"),
+    documentTemplateId: idOf11("documentTemplate"),
+    customObjectKey: idOf11("object"),
     // The kinds of the registry: a NAMEABLE account object is a row in entities.mjs, not an edit here.
-    ...Object.fromEntries(ENTITY_REGISTRY.filter((e2) => e2.resolver).map((e2) => [e2.resolver.name, idOf10(e2.resolver.name)]))
+    ...Object.fromEntries(ENTITY_REGISTRY.filter((e2) => e2.resolver).map((e2) => [e2.resolver.name, idOf11(e2.resolver.name)]))
   };
 }
 var looksLikeId2 = (v) => typeof v === "string" && /^[A-Za-z0-9_-]{16,}$/.test(v) && !/\s/.test(v);
@@ -240044,7 +240480,7 @@ function resolveIR(ir, r) {
       }
     }
     if (type === "task-notification" && a.user !== void 0 && a.assignedTo !== void 0) {
-      const idOf10 = (v) => typeof v !== "string" || !v || v.includes("{{") || plausibleGhlId(v) ? v : ask("user", v).id, [user, assigned] = [idOf10(a.user), idOf10(a.assignedTo)];
+      const idOf11 = (v) => typeof v !== "string" || !v || v.includes("{{") || plausibleGhlId(v) ? v : ask("user", v).id, [user, assigned] = [idOf11(a.user), idOf11(a.assignedTo)];
       if (a.user && user === void 0) need("user", a.user, "task-notification.user");
       if (!a.user || user === assigned) delete a.user;
       else if (user !== void 0) a.user = user;
@@ -243031,8 +243467,8 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var isBranch = (t) => t?.type === "transition" || /^branch-/.test(t?.nodeType ?? "");
 var ids = (t) => [].concat(t?.next ?? []).filter((id) => typeof id === "string" && id);
-var nameOf6 = (t) => `'${t?.name ?? t?.id}'`;
-var list5 = (steps) => steps.map(nameOf6).join(", ");
+var nameOf7 = (t) => `'${t?.name ?? t?.id}'`;
+var list5 = (steps) => steps.map(nameOf7).join(", ");
 function links(templates) {
   const T = (templates ?? []).filter((t) => t && typeof t === "object");
   const byId = new Map(T.map((t) => [t.id, t]));
@@ -243095,14 +243531,14 @@ function reviewReplacement(before, after) {
   return { removes, cutOff: cutOff.map((t) => ({ id: t.id, name: t.name ?? null, type: t.type })), warnings };
 }
 var DELETES = { deleteStep: "stepId", deleteContainer: "containerId", dissolveContainer: "containerId", deleteBranch: "containerId" };
-var LOOK2 = (loop) => `HighLevel stored no end for the loop ${nameOf6(loop)}, so the workflow does not say which steps stand in the loop and which come after it. HighLevel can show a step of the loop after the loop. Open the workflow in HighLevel. Move such a step back into its place in the loop first (ask the user where it belongs), and then save: that stores which steps stand in the loop. Then read the workflow again and repeat the edit.`;
+var LOOK2 = (loop) => `HighLevel stored no end for the loop ${nameOf7(loop)}, so the workflow does not say which steps stand in the loop and which come after it. HighLevel can show a step of the loop after the loop. Open the workflow in HighLevel. Move such a step back into its place in the loop first (ask the user where it belongs), and then save: that stores which steps stand in the loop. Then read the workflow again and repeat the edit.`;
 var FAULT = "The links of these steps do not agree with the place they stand in, or this is a fault of the tool. Show the names to the user and report it with the workflow id. Do not delete these steps to get past this message.";
 function keepsTheRest(op, before, after) {
   const L = links(before);
   const left = new Map(after.map((t) => [t.id, t]));
   const gone = L.T.filter((t) => !left.has(t.id));
   const target = op[DELETES[op.op]] ?? null;
-  const label3 = `${op.op}${target ? ` on ${nameOf6(L.byId.get(target) ?? { id: target })}` : ""}`;
+  const label3 = `${op.op}${target ? ` on ${nameOf7(L.byId.get(target) ?? { id: target })}` : ""}`;
   const open2 = L.loops.filter((l) => !L.hasEnd(l));
   const mayEnd = (id) => {
     const by = L.byId.get(L.namedBy.get(id));
@@ -243145,7 +243581,7 @@ function keepsTheRest(op, before, after) {
     const end = L.byId.get(todo[0]);
     if (!end || op.op === "dissolveContainer" && L.inside(end.id, target)) continue;
     const branch = L.placeOf(end);
-    if (branch !== (loop.parent ?? null) && isBranch(L.byId.get(branch))) throw new IRError("EDIT_LEAVES_BEHIND", `EDIT_LEAVES_BEHIND: ${label3} would take ${nameOf6(end)} out of the branch ${nameOf6(L.byId.get(branch))}, so that it runs for every contact. Nothing was written. ${LOOK2(loop)}`);
+    if (branch !== (loop.parent ?? null) && isBranch(L.byId.get(branch))) throw new IRError("EDIT_LEAVES_BEHIND", `EDIT_LEAVES_BEHIND: ${label3} would take ${nameOf7(end)} out of the branch ${nameOf7(L.byId.get(branch))}, so that it runs for every contact. Nothing was written. ${LOOK2(loop)}`);
   }
   const cut3 = cutOffSteps(before, after);
   if (cut3.length) {
@@ -243573,17 +244009,17 @@ function opsUseMarketplace(ops) {
 }
 function resolveTrigger(op, existing) {
   const list8 = existing ?? [];
-  const idOf10 = (t) => t.id ?? t._id;
+  const idOf11 = (t) => t.id ?? t._id;
   if (op.triggerId) {
-    const hit = list8.find((t) => idOf10(t) === op.triggerId);
-    if (!hit) throw new Error(`${op.op}: no trigger ${op.triggerId} on this workflow (have: ${list8.map(idOf10).join(", ") || "none"})`);
+    const hit = list8.find((t) => idOf11(t) === op.triggerId);
+    if (!hit) throw new Error(`${op.op}: no trigger ${op.triggerId} on this workflow (have: ${list8.map(idOf11).join(", ") || "none"})`);
     return hit;
   }
   if (!op.name && !op.type) throw new Error(`${op.op} needs a triggerId, or a name/type to match on`);
   const hits = list8.filter((t) => (op.name == null || t.name === op.name) && (op.type == null || t.type === op.type));
   const what = [op.name && `name '${op.name}'`, op.type && `type '${op.type}'`].filter(Boolean).join(" + ");
   if (!hits.length) throw new Error(`${op.op}: no trigger matching ${what} (have: ${list8.map((t) => `${t.name}/${t.type}`).join(", ") || "none"})`);
-  if (hits.length > 1) throw new Error(`${op.op}: ${hits.length} triggers match ${what} \u2014 pass an explicit triggerId (${hits.map(idOf10).join(", ")})`);
+  if (hits.length > 1) throw new Error(`${op.op}: ${hits.length} triggers match ${what} \u2014 pass an explicit triggerId (${hits.map(idOf11).join(", ")})`);
   return hits[0];
 }
 var isFlowEntry = (t) => t?.type === "conv_ai_trigger";
@@ -244379,7 +244815,7 @@ var MOST_WORKFLOWS = 200;
 var MOST_ON_REQUEST = 1e3;
 var mostFor = (limit) => Math.min(MOST_ON_REQUEST, Math.max(MOST_WORKFLOWS, Math.floor(limit) || 0));
 var AT_ONCE = 5;
-var PAGE5 = 100;
+var PAGE6 = 100;
 var enc4 = encodeURIComponent;
 var listIn = (json3) => [json3, json3?.triggers, json3?.data].find(Array.isArray) ?? null;
 var outcome = async (run) => {
@@ -244394,7 +244830,7 @@ async function readWorkflows(gw, account, most) {
   const found = /* @__PURE__ */ new Map();
   let count4 = null;
   while (found.size < most) {
-    const query = new URLSearchParams({ type: "workflow", limit: String(PAGE5), offset: String(found.size), sortBy: "name", sortOrder: "asc", includeCustomObjects: "true", includeObjectiveBuilder: "true" });
+    const query = new URLSearchParams({ type: "workflow", limit: String(PAGE6), offset: String(found.size), sortBy: "name", sortOrder: "asc", includeCustomObjects: "true", includeObjectiveBuilder: "true" });
     const r = await outcome(() => gw.call("GET", `/workflow/${enc4(account)}/list?${query}`));
     const rows3 = r.ok ? r.json?.rows : null;
     if (!Array.isArray(rows3)) return { rows: [...found.values()], count: count4, stopped: r.ok ? "an answer without a list" : reason(r) };
@@ -244976,10 +245412,10 @@ async function sayBots({ deps, account, workflowId, flow, triggers, isNew = fals
   const nothingOfBot = !isNew && !botIdsIn(triggers).length && !holdsBotPart(flow, triggers);
   return aboutBots({ account, workflowId, triggers, bots: nothingOfBot ? null : await readBots({ deps, account, triggers, linkedTo: isNew ? null : workflowId }), wasOpen, toStop });
 }
-var PAGE6 = 25;
-var MOST_PAGES3 = 40;
+var PAGE7 = 25;
+var MOST_PAGES4 = 40;
 var MOST_RECORDS = 10;
-var idOf8 = (row) => row?.id ?? row?._id;
+var idOf9 = (row) => row?.id ?? row?._id;
 var canHaveFlow = (row) => row.isObjectiveBuilderEnabled === true || row.botType === "FLOW_BUILDER_BOT" || row.botType === void 0 && row.isObjectiveBuilderEnabled === void 0;
 async function readBots({ deps, account, triggers, linkedTo = null }) {
   const wanted = botIdsIn(triggers);
@@ -244987,14 +245423,14 @@ async function readBots({ deps, account, triggers, linkedTo = null }) {
   try {
     const gw = deps.makeGw({ loc: account, rail: "ai", state: deps.state }), rows3 = /* @__PURE__ */ new Map();
     let whole = false;
-    for (let page = 0, last = null; page < MOST_PAGES3 && !whole; page += 1) {
-      const r = await gw.call("GET", `/ai-employees/employees/search?${new URLSearchParams({ locationId: account, limit: String(PAGE6), ...last ? { startAfter: last } : {} })}`);
+    for (let page = 0, last = null; page < MOST_PAGES4 && !whole; page += 1) {
+      const r = await gw.call("GET", `/ai-employees/employees/search?${new URLSearchParams({ locationId: account, limit: String(PAGE7), ...last ? { startAfter: last } : {} })}`);
       const got = r?.ok ? r.json?.employees : null;
       if (!Array.isArray(got)) return null;
       const size = rows3.size;
-      for (const row of got) if (idOf8(row)) rows3.set(idOf8(row), row);
-      last = idOf8(got.at(-1));
-      whole = got.length < PAGE6;
+      for (const row of got) if (idOf9(row)) rows3.set(idOf9(row), row);
+      last = idOf9(got.at(-1));
+      whole = got.length < PAGE7;
       if (rows3.size === size || !last || wanted.length && wanted.every((id) => rows3.has(id))) break;
     }
     const record2 = async (id) => {
@@ -245005,8 +245441,8 @@ async function readBots({ deps, account, triggers, linkedTo = null }) {
     if (!wanted.length) {
       const some2 = [...rows3.values()].filter(canHaveFlow);
       for (const row of some2.slice(0, MOST_RECORDS)) {
-        const bot = await record2(idOf8(row));
-        if (bot.flow === linkedTo) return { [idOf8(row)]: bot };
+        const bot = await record2(idOf9(row));
+        if (bot.flow === linkedTo) return { [idOf9(row)]: bot };
       }
       return whole && some2.length <= MOST_RECORDS ? {} : null;
     }
@@ -246816,12 +247252,12 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var BACKEND10 = "https://backend.leadconnectorhq.com";
+var BACKEND11 = "https://backend.leadconnectorhq.com";
 var Credentials = class {
   constructor(api) {
     this.api = api;
     this.loc = api.loc;
-    this.C = `${BACKEND10}/certificates/locations/${api.loc}`;
+    this.C = `${BACKEND11}/certificates/locations/${api.loc}`;
   }
   req(...a) {
     return this.api.req(...a);
@@ -251104,10 +251540,10 @@ function verdict({ findings, notChecked, agents: agents2, kinds = Object.keys(KI
 // core/agent-check.mjs
 var MOST_AGENTS = 25;
 var MOST_LOOKUPS = 60;
-var PAGE7 = 50;
+var PAGE8 = 50;
 var isMap10 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var enc8 = encodeURIComponent;
-var idOf9 = (o) => isMap10(o) ? o._id ?? o.id ?? null : null;
+var idOf10 = (o) => isMap10(o) ? o._id ?? o.id ?? null : null;
 var notThere = (r) => r.status === 404 || [400, 422].includes(r.status) && /not found|does not exist/i.test(JSON.stringify(r.json ?? ""));
 function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
   const loc2 = enc8(locationId), once = /* @__PURE__ */ new Map();
@@ -251129,28 +251565,28 @@ function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
   return {
     /** Was a read left out, because this call has made its reads? */
     spent: () => lookups > MOST_LOOKUPS,
-    actions: (agentId) => read(ai, `/ai-employees/actions/search?employeeId=${enc8(agentId)}&skip=0&limit=${PAGE7}`),
+    actions: (agentId) => read(ai, `/ai-employees/actions/search?employeeId=${enc8(agentId)}&skip=0&limit=${PAGE8}`),
     async calendar(id) {
       const r = await read(backend, `/calendars/?locationId=${loc2}&showDrafted=true&showThirdParty=true`), rows3 = r.json?.calendars;
       if (!r.ok || !Array.isArray(rows3) || !rows3.length) return unread(r, "the list of calendars came back empty or in another form");
-      const row = rows3.find((c) => idOf9(c) === id);
+      const row = rows3.find((c) => idOf10(c) === id);
       return row === void 0 || row.deleted === true ? { state: "missing" } : typeof row.isActive === "boolean" ? { state: row.isActive ? "on" : "off" } : { state: null, why: "the list does not say if a calendar is on" };
     },
     /** The settings of a Managed Agent, draft or published. */
     async managed(id) {
       const r = await read(ai, `/agent-studio/super-agent/agents/${enc8(id)}?locationId=${loc2}`), found = r.json?.agent ?? r.json;
-      if (!r.ok || idOf9(found) !== id) return unread(r, "the answer is not this agent");
+      if (!r.ok || idOf10(found) !== id) return unread(r, "the answer is not this agent");
       return Array.isArray(found.config?.plugins) ? { state: found.config } : { state: null, why: "its skills came in another form" };
     },
     async workflow(id) {
       const r = await read(backend, `/workflow/${loc2}/${enc8(id)}`);
       if (!r.ok && notThere(r)) return { state: "missing" };
-      return !r.ok || idOf9(r.json) !== id ? unread(r, "the answer is not this workflow") : r.json.deleted === true ? { state: "missing" } : ["published", "draft"].includes(r.json.status) ? { state: r.json.status } : { state: null, why: "the answer does not say if it is published" };
+      return !r.ok || idOf10(r.json) !== id ? unread(r, "the answer is not this workflow") : r.json.deleted === true ? { state: "missing" } : ["published", "draft"].includes(r.json.status) ? { state: r.json.status } : { state: null, why: "the answer does not say if it is published" };
     },
     async widget(id) {
       const r = await read(ai, `/chat-widget/data/${loc2}/${enc8(id)}`);
       if (!r.ok && notThere(r)) return { state: "gone" };
-      return !r.ok || idOf9(r.json) !== id ? unread(r, "the answer is not this widget") : { state: r.json.deleted === true ? "gone" : "there" };
+      return !r.ok || idOf10(r.json) !== id ? unread(r, "the answer is not this widget") : { state: r.json.deleted === true ? "gone" : "there" };
     },
     /** "Nobody has it" needs both: the whole list, and a search for the name that came to its end. */
     async tag(name) {
@@ -251158,10 +251594,10 @@ function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
       if (!r.ok || !Array.isArray(r.json?.tags)) return unread(r, "the list of tags came back in another form");
       const judge4 = (names4) => names4.includes(name) ? "there" : names4.includes(name.toLowerCase()) ? "capitals" : null, first = judge4(named5(r));
       if (first) return { state: first };
-      const s = await read(ai, `/locations/${loc2}/tags/search?query=${enc8(name)}&limit=${PAGE7}&skip=0`);
+      const s = await read(ai, `/locations/${loc2}/tags/search?query=${enc8(name)}&limit=${PAGE8}&skip=0`);
       if (!s.ok || !Array.isArray(s.json?.tags)) return unread(s, "the search for a tag came back in another form");
       const second = judge4(named5(s)), total = Math.max(...[s.json.total, s.json.totalCount, s.json.count, s.json.meta?.total].map((x) => Number.isFinite(x) ? x : 0));
-      return second ? { state: second } : s.json.tags.length < PAGE7 && total <= s.json.tags.length ? { state: "missing" } : { state: null, why: "the search for a tag has more than one page" };
+      return second ? { state: second } : s.json.tags.length < PAGE8 && total <= s.json.tags.length ? { state: "missing" } : { state: null, why: "the search for a tag has more than one page" };
     },
     /** The models of a chat bot, as HighLevel lists them now. A list without a default is not that list. */
     async models() {
@@ -251197,7 +251633,7 @@ async function checkBundle({ bundle, agentId = null, states }) {
     if (!item.detailRead) return miss(label3, "its settings could not be read", "nobody looked at this agent");
     let actions = chat ? null : [], rows3 = null;
     if (chat) {
-      const pointers = Array.isArray(detail.actions) ? detail.actions.map(idOf9) : null;
+      const pointers = Array.isArray(detail.actions) ? detail.actions.map(idOf10) : null;
       if (pointers && !pointers.length) actions = [];
       else {
         const r = await states.actions(item.id);
@@ -253246,12 +253682,12 @@ async function parkedContactWarnings({ gw, args, fresh, diff, beforeTemplates, a
     return none2;
   }
   const byStep = new Map(rows3.map((r) => [r?.currentStepId ?? r?.stepId, peopleOn(r)]));
-  const nameOf7 = (id) => beforeTemplates.find((t) => t.id === id)?.name ?? id;
-  const parkedOnDeletedSteps = deleted.map((id) => ({ stepId: id, name: nameOf7(id), parked: byStep.get(id) ?? 0 })).filter((r) => r.parked > 0);
+  const nameOf8 = (id) => beforeTemplates.find((t) => t.id === id)?.name ?? id;
+  const parkedOnDeletedSteps = deleted.map((id) => ({ stepId: id, name: nameOf8(id), parked: byStep.get(id) ?? 0 })).filter((r) => r.parked > 0);
   for (const r of parkedOnDeletedSteps) {
     warnings.push(`DELETE_EJECTS_PARKED_CONTACTS: ${r.parked} contact(s) are parked on '${r.name}' (${r.stepId}); deleting it ends their run (step_was_deleted_by_user) and an autonomous trigger will not re-fire for them in that session. Move them first (fast_forward_contacts / get_contacts_at_step), or accept the ejection.`);
   }
-  const parkedOnTouchedSteps = [...touched].map(([id, why]) => ({ stepId: id, name: nameOf7(id), parked: byStep.get(id) ?? 0, why })).filter((r) => r.parked > 0);
+  const parkedOnTouchedSteps = [...touched].map(([id, why]) => ({ stepId: id, name: nameOf8(id), parked: byStep.get(id) ?? 0, why })).filter((r) => r.parked > 0);
   for (const r of parkedOnTouchedSteps) {
     warnings.push(`EDIT_TOUCHES_PARKED_CONTACTS: ${r.parked} contact(s) are parked on '${r.name}' (${r.stepId}), and this write ${r.why === "modified" ? "changes that step" : "inserts a step right after it"}. They continue on the edited workflow from where they are. Read get_contacts_at_step to see who, before confirming.`);
   }
@@ -256693,7 +257129,7 @@ var TOOLS2 = [
       let splits = null;
       if (args.includeSplits !== false) {
         splits = [];
-        const nameOf7 = new Map(templates.filter(Boolean).map((t) => [t.id, t.name ?? null]));
+        const nameOf8 = new Map(templates.filter(Boolean).map((t) => [t.id, t.name ?? null]));
         for (const t of templates) {
           if (t?.type !== "workflow_split") continue;
           const pathIds = Array.isArray(t.next) ? t.next.filter((id) => typeof id === "string" && id) : [];
@@ -256711,7 +257147,7 @@ var TOOLS2 = [
             stepId: t.id,
             name: t.name ?? null,
             totalContactsEntered: Number(r.json?.totalContactsEntered ?? 0),
-            paths: pathIds.map((id) => ({ pathId: id, name: nameOf7.get(id) ?? null, entered: Number(r.json?.[id] ?? 0) }))
+            paths: pathIds.map((id) => ({ pathId: id, name: nameOf8.get(id) ?? null, entered: Number(r.json?.[id] ?? 0) }))
           });
         }
       }
@@ -258794,8 +259230,8 @@ var TOOLS2 = [
         if (stickyPlan.length) preview2.stickyNotes = stickyPlan.map(({ op, method, path, body: body3 }) => ({ op, method, path, color: body3.color, chars: body3.content?.length }));
         if (notePlan) preview2.workflowNote = { method: notePlan.method, path: notePlan.path, chars: notePlan.body.content.length, clears: notePlan.body.content === "", bumpsVersion: true };
         if (peopleInside !== void 0) preview2.peopleInside = peopleInside;
-        const senderOf = (rows3, settings, idOf10 = (id) => id) => {
-          const ids3 = new Set([...editTouchedIds].map(idOf10));
+        const senderOf = (rows3, settings, idOf11 = (id) => id) => {
+          const ids3 = new Set([...editTouchedIds].map(idOf11));
           return senderLine(settingsPatch?.senderAddress !== void 0 ? rows3 : rows3.filter((t) => ids3.has(t.id)), settings);
         };
         const senderShown = senderOf(templates, commitBody.senderAddress ?? fresh.senderAddress);
@@ -267296,6 +267732,7 @@ var TOOLS2 = [
   ...makeCourseTools({ describe: describe3, schema, guard }),
   ...makeCalendarTools({ describe: describe3, schema, guard }),
   ...makeBrandKitTools({ describe: describe3, schema, guard }),
+  ...makeEmailTemplateTools({ describe: describe3, schema, guard }),
   ...makeStoreTools({ describe: describe3, schema, guard }),
   ...makeBlogTools({ describe: describe3, schema, guard }),
   ...makePlatformTools({ describe: describe3, schema, guard }),
@@ -267400,7 +267837,7 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 import { renameSync, writeFileSync as writeFileSync3, chmodSync, existsSync as existsSync5, readFileSync as readFileSync7 } from "node:fs";
 import { dirname as dirname5, join as join5 } from "node:path";
-var BACKEND11 = "https://backend.leadconnectorhq.com";
+var BACKEND12 = "https://backend.leadconnectorhq.com";
 var REFRESH_PATH = "/oauth/2/login/current";
 var EXCHANGE_PATH = "/oauth/2/login/token";
 var FIREBASE_KEY_ENV = "GHL_INTERNAL_FIREBASE_KEY";
@@ -267444,14 +267881,14 @@ function formatTokenFile({ bearer, tokenId, firebaseKey, refreshToken }) {
   return `${lines.join("\n")}
 `;
 }
-async function fetchLoginCurrent({ jwt: jwt2, fetchImpl = fetch, base = BACKEND11 }) {
+async function fetchLoginCurrent({ jwt: jwt2, fetchImpl = fetch, base = BACKEND12 }) {
   const res = await fetchImpl(`${base}${REFRESH_PATH}`, { method: "GET", headers: { ...STD_HEADERS, authorization: `Bearer ${jwt2}` } });
   if (res.status !== 200) throw fail2(`refresh endpoint returned ${res.status}`);
   const body3 = await res.json().catch(() => null);
   if (!looksJwt(body3?.authToken)) throw fail2("refresh response carried no usable authToken");
   return body3;
 }
-async function renewCredentials({ jwt: jwt2, fetchImpl = fetch, firebaseKey = null, base = BACKEND11 }) {
+async function renewCredentials({ jwt: jwt2, fetchImpl = fetch, firebaseKey = null, base = BACKEND12 }) {
   const body3 = await fetchLoginCurrent({ jwt: jwt2, fetchImpl, base });
   const warnings = [];
   let tokenId = null;
@@ -267485,7 +267922,7 @@ async function renewCredentials({ jwt: jwt2, fetchImpl = fetch, firebaseKey = nu
     warnings
   };
 }
-async function exchangeRefreshToken({ refreshToken, fetchImpl = fetch, base = BACKEND11 }) {
+async function exchangeRefreshToken({ refreshToken, fetchImpl = fetch, base = BACKEND12 }) {
   const res = await fetchImpl(`${base}${EXCHANGE_PATH}`, {
     method: "POST",
     headers: { ...STD_HEADERS, "content-type": "application/json", "refresh-token": refreshToken },

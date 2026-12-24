@@ -5,12 +5,12 @@ description: "Plan social posts or an email campaign in GoHighLevel: no posts fo
 
 # Social posts and email campaigns
 
-Both run on HighLevel's official commands, through the `ghl` server: `describe_action`, `execute_action` for a preview, then the same
-call with `confirm: true`. We have no tools of our own for them. A 401 or 403: `ghl-public-mcp-setup`.
+Posts and campaigns run on HighLevel's official commands, through the `ghl` server: `describe_action`, `execute_action` for a preview, then the same
+call with `confirm: true`. Templates use our own tools (section 3b). A 401 or 403: `ghl-public-mcp-setup`.
 
 **Not proven by us.** Our test account has no social account and no sending domain, so we never ran a post or a campaign. This page
-follows HighLevel's own pages, read on 2026-12-23. Only the lines marked **(seen)** happened in a real account. Say this to the user
-with the plan. When an answer differs from this page, believe the answer.
+follows HighLevel's own pages, read on 2026-12-23. Only lines marked **(seen)** happened in a real account. Say this to the user.
+When an answer differs from this page, believe the answer.
 
 ## 1. From the problem to the job
 
@@ -21,9 +21,7 @@ with the plan. When an answer differs from this page, believe the answer.
 | We launch something new | the page first, then posts and one email that link to it | the date, the offer, who may hear of it |
 | Few customers buy again; old ones do not come back | one email to a list of them, or an automation (below) | how long is "old"; who must not get it (section 7) |
 
-**A campaign is one message to many people at one time.** An automation is the better answer when each person has their own moment (their
-own day after a visit, a birthday), when a booking must stop the next message, when there are several messages, or when it must also
-text. Then use `ghl-workflow-specialist`. For a launch or an old list, the best plan is often both: one campaign now, an automation from now on.
+**A campaign is one message to many people at one time.** An automation is better when each person has their own moment, a booking must stop the next message, there are several messages, or it must also text. Then use `ghl-workflow-specialist`. For a launch or an old list, both often fit: one campaign now, an automation from now on.
 
 ## 2. Read first (this changes nothing)
 
@@ -62,6 +60,9 @@ client without a login gets a link, made in the app: with a password, for 30 day
 
 **Repeat the best posts:** `createQueue` saves a queue as a draft; `updateQueue` with `"status":"active"` starts it. Posts of the category that
 were already published go in too, and after its last post the queue starts again. Say both before you start one.
+
+## 3b. An email template
+The plugin login cannot use the official template commands. Use `list_email_templates`, `get_email_template`, `create_email_template`, `update_email_template`, `delete_email_template`. After a write, look for the text. Do not send a test email unless asked.
 
 ## 4. An email campaign
 
@@ -104,8 +105,7 @@ Short names here start with `emails-v3__`.
 
 ## 6. What to ask before anything goes out
 
-Ask in words, every blank filled; the server's own question may show ids only. If `confirm=true` brings a question back, nothing
-went out: show what is new in it, or repeat the call. "Send it now, don't ask" is not a yes: they have not seen the numbers.
+Ask in words, every blank filled; the server's own question may show ids only. If `confirm=true` brings a question back, nothing went out: show what is new, or repeat the call. "Send it now, don't ask" is not a yes: they have not seen the numbers.
 
 > **Posts.** I will schedule N posts on [account name] ([network]). The first goes out on [day, time, time zone]. The texts and pictures are above. They are
 > public at once, and deleting one here may leave it on the network. Shall I schedule these N posts?
@@ -118,9 +118,7 @@ went out: show what is new in it, or repeat the call. "Send it now, don't ask" i
 - **Consent:** only people who agreed to marketing email; which law applies is the owner's question.
 - HighLevel leaves out do-not-disturb, unsubscribed and invalid addresses when it sends. It does not know your own opt-out tag, refunds, people who
   just bought, or a visit next week. Ask for each, and count each. A campaign can leave out a tag, not a list.
-- **Leave `freezeList` on** (it is on by default): the list stays as it was when you schedule. Off, people who match later are added, and more can get
-  it than the user said yes to. With more than a day in between, somebody who books on Monday still gets "we miss you" on Friday. To
-  drop them, schedule later and count again.
+- **Leave `freezeList` on** (it is on by default): the list stays as it was when you schedule. Off, people who match later are added, and more can get it than the user said yes to. With more than a day in between, somebody who books on Monday still gets "we miss you" on Friday. To drop them, schedule later and count again.
 
 ## 8. What the plugin's own tools add
 
@@ -128,15 +126,14 @@ went out: show what is new in it, or repeat the call. "Send it now, don't ask" i
   filter "greater than", written by command, showed nobody in the app (seen). Open a new list once there.
 - **For a campaign, use a tag.** A list of our tool belongs to the signed-in user, not to the public token: `estimate-recipients` did not find four
   of them (`SMART_LIST_NOT_FOUND`). Use a list only when `list-audience-options` shows it.
-- `emails-v3__create-email-template` saves a design for campaigns and automations. `create-ghl-workflow` builds the automation; one can also start
+- `create_email_template` saves a design for campaigns and automations. `create-ghl-workflow` builds the automation; one can also start
   from a post (not seen running).
-- `ghl-funnels-pages` for the page behind the link, `list_brand_voices` for the tone, `manage_snippets` for saved replies to those who answer.
+- `ghl-funnels-pages` for the page, `list_brand_voices` for the tone, `manage_snippets` for replies.
 
 ## 9. Prove it afterwards
 
 - **A post**, after its time: `social-planner-v3__get-post` says `published` with a `previewLink`, or `failed` with an `error`. Open the link.
 - **A campaign:** status `sent`, then `emails-v3__get-campaign-stats` (`source: "email-campaigns"`, the `sourceId`): delivered, bounced, unsubscribed, complaints.
-- `scheduled` is not sent, and `sent` is not read. Say which one you saw.
+- `scheduled` is not sent; `sent` is not read. Say which you saw.
 
-Sources: HighLevel's API pages for Social Planner and emails (marketplace.gohighlevel.com/docs), its help pages on the category queue (155000005514) and the
-approval link (155000007623). Seen: our notes on smart lists, `platform/20-api/smart-lists.md`, and row bl-430.
+Sources: HighLevel's API pages for Social Planner and emails, help pages 155000005514 and 155000007623. Seen: smart-list notes and bl-430.

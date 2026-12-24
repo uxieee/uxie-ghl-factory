@@ -13,6 +13,7 @@ import { makeFunnelRenderTools } from '../core/funnel-render-tools.mjs';
 import { makeCourseTools } from '../core/course-tools.mjs';
 import { makeCalendarTools } from '../core/calendar-tools.mjs';
 import { makeBrandKitTools } from '../core/brand-kit-tools.mjs';
+import { makeEmailTemplateTools } from '../core/email-template-tools.mjs';
 import { makeStoreTools } from '../core/store-tools.mjs';
 import { makeBlogTools } from '../core/blog-tools.mjs';
 import { makePlatformTools } from '../core/platform-tools.mjs';
@@ -30,6 +31,7 @@ const SEAMS = [
   ['makeCourseTools', 'course-tools.mjs', makeCourseTools],
   ['makeCalendarTools', 'calendar-tools.mjs', makeCalendarTools],
   ['makeBrandKitTools', 'brand-kit-tools.mjs', makeBrandKitTools],
+  ['makeEmailTemplateTools', 'email-template-tools.mjs', makeEmailTemplateTools],
   ['makeStoreTools', 'store-tools.mjs', makeStoreTools],
   ['makeBlogTools', 'blog-tools.mjs', makeBlogTools],
   ['makePlatformTools', 'platform-tools.mjs', makePlatformTools],

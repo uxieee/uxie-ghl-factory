@@ -16,6 +16,7 @@ const POSTS_THAT_READ = {
   get_gift_card_sales: ['text'],               // a report
   list_agent_sessions: ['POST /agent-logs/logs'], get_agent_log_filter_values: ['POST /agent-logs/filter-values'], list_agent_contacts: ['POST /agent-logs/contacts'], get_agent_metrics: ['POST /agent-logs/metrics'],
   find_workflows_using: ['POST /workflows/es/search'], get_workflow_linked_assets: ['POST /workflows/es/linked-assets'],
+  get_email_template: ['POST /workflows/es/search'],
   get_pipeline_forecast: ['POST /opportunities/forecast/summary', 'POST /opportunities/forecast/column', 'POST /opportunities/forecast/slippage'],
   list_tasks: [`POST /locations/${LOC}/tasks/search`], search_messages: ['POST /conversations/message-search'],
   find_ghl_site: ['POST /stats/url-redirect'], get_funnel: ['POST /funnels/funnel/webinar/sessions'],   // the clicks of redirects; the sessions of a webinar
