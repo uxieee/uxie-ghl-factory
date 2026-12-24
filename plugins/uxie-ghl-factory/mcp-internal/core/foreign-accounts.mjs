@@ -217,13 +217,32 @@ const plain = (word) => String(word ?? '').toLowerCase().replace(/[^a-z]/g, ''),
  *  an id proves nothing. The rows of a list inside such a record are parts of it: a row of "stages" is known as a stage (pipelineStageId), and as
  *  nothing else, because an object can hold ids that somebody wrote into it. */
 function remember(state, json, sent = '', other = none) {
-  const seen = seenBy(state), parts = partsBy(state);
+  const seen = seenBy(state);
   for (const o of speakersIn(json)) {
     const [account, second] = new Set(accountsOf(o)); if (!account || second) continue;
     for (const id of [o.id, o._id]) if (['string', 'number'].includes(typeof id) && !sent.includes(String(id))) keep(seen, String(id), account);
-    for (const [list, rows] of Object.entries(o)) if (Array.isArray(rows) && kindOf(list).length > 2) for (const row of rows.filter(isMap)) for (const id of quietIds(row, sent, other)) { const known = parts.get(id); keep(parts, id, known && known.account !== account ? {} : { account, kind: kindOf(list) }); }
+    keepParts(state, o, account, sent, other);
   }
-  trim(seen); trim(parts);
+  trim(seen);
+}
+function keepParts(state, o, account, sent, other) {
+  const parts = partsBy(state);
+  for (const [list, rows] of Object.entries(o)) if (Array.isArray(rows) && kindOf(list).length > 2) for (const row of rows.filter(isMap)) for (const id of quietIds(row, sent, other)) { const known = parts.get(id); keep(parts, id, known && known.account !== account ? {} : { account, kind: kindOf(list) }); }
+  trim(parts);
+}
+/** Does anything in this answer, at any depth, name an account for which `isOurs` does not hold? */
+const namesOther = (v, isOurs) => (Array.isArray(v) ? v.some((x) => namesOther(x, isOurs)) : isMap(v) && (!accountsOf(v).every(isOurs) || Object.values(v).some((x) => namesOther(x, isOurs))));
+/** What a create of our own made for this account is of this account, also when the answer does not say it (bl-1611: a new course answers {id, title}, and its
+ *  first chapter was refused). That is the record at the top, or the part that the route itself names: {group: {…}} of /calendars/groups. Not another part
+ *  beside it, such as the user or a template, and not when the answer names another account anywhere. */
+function rememberMade(state, json, path, account, sent, other) {
+  if (namesOther(json, (id) => id === account)) return;
+  const seen = seenBy(state), route = plain(partsOf(path).filter((part) => !isObjectId(part)).join('')), names = (key) => key !== 'data' && kindOf(key).length > 2 && route.includes(kindOf(key));
+  for (const o of layersOf(json).flatMap((top) => [top, ...Object.entries(top).filter(([key, part]) => isMap(part) && names(key)).map(([, part]) => part)])) {
+    const ids = quietIds(o, sent, other); for (const id of ids) if (!seen.has(id)) keep(seen, id, account);
+    if (ids.length) keepParts(state, o, account, sent, other);
+  }
+  trim(seen);
 }
 /** The rows of a list that was asked for one account, or for an object of it, belong to it, also when they do not say it: HighLevel answers with its
  *  objects only. */
@@ -398,6 +417,16 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     return at.at(-1) === parts.length - 1 || !account || second || above.some((owner) => owner !== account) || [...objectsNamed([...fields, asJson(body)], true)].some(({ id }) => !allowed.has(id) && seenBy(state).get(id) !== account) ? null : account;
   };
 
+  /** The account that a create names, in its path, its query or at the top of its body. Null when it names a second one, or an object, at any depth, that is not
+   *  known as one of this account: such an answer teaches nothing, and so does one after ownerUnknown:"checked". */
+  const madeFor = ({ method, path, body }) => {
+    const { parts, at } = objectsOf(method, path), content = asJson(body), fields = fieldsOf(path), seen = seenBy(state);
+    const [account, second] = new Set([...parts.filter((part) => allowed.has(part)), ...fields.flatMap(accountsOf), ...(isMap(content) ? accountsOf(content) : [])]);
+    if (second || !mine().has(account) || wordsIn([parts, fields, content]).some((x) => allowed.has(x) && x !== account)) return null;
+    const isOurs = (id, place = []) => id === account || seen.get(id) === account || (partsBy(state).get(id)?.account === account && plain(place.at(-1)).includes(partsBy(state).get(id).kind));
+    return at.every((i) => isOurs(parts[i])) && [...objectsNamed([...fields, content], true)].every((x) => isOurs(x.id, x.at)) ? account : null;
+  };
+
   /** The pages or funnels of an entry of OWNER_FIRST that a request names. */
   const namedBy = ({ within, word, behind, on, query, itself, rows }, method, path) => {
     const parts = partsOf(path).map(decoded).join('/').replace(/\/{2,}/g, '/').split('/'), route = parts.join('/'); if (itself.test(route)) return [];
@@ -466,6 +495,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     const text = () => decoded(`${path} ${JSON.stringify(request.body) ?? ''}`), account = isWrite ? null : askedFor(request);
     if (!isWrite || (verb === 'POST' && !objectsOf(verb, path).at.length)) remember(state, answer.json, isWrite ? text() : '', theirs());
     if (account) rememberRows(state, answer.json, account, text(), theirs());
+    const made = changes && verb === 'POST' ? madeFor(request) : null; if (made) rememberMade(state, answer.json, String(path), made, text(), theirs());
     return answer;
   };
 

@@ -621,3 +621,56 @@ test('the content of a page does not say whose it is: its record is read first, 
   const foreign = () => of(yes({ _id: PAGE, locationId: OTHER })), path = join(tempDir('page-'), 'page.json');
   for (const args of [{ view: 'page', pageId: PAGE }, { view: 'versions', pageId: PAGE }, { view: 'page', pageId: PAGE, writeTo: path }]) { const x = foreign(), a = await server(x)('get_funnel', { funnelId: THING, ...args }); refused(a, /belongs to another account/); assert.doesNotMatch(JSON.stringify(a), /their text/); } assert.equal(existsSync(path), false);
 });
+
+// ---- bl-1611: what our own create made is ours, also when its answer does not say it ----
+const COURSE = `/membership/locations/${MINE}`;
+/** answers: {"/path": the answer of a POST there}. post(path, body) → the answer of raw_request; next(): how many POSTs left. */
+const maker = (answers, more) => { const w = world({ answer: (m, p) => (m === 'POST' && Object.hasOwn(answers, p) ? (answers[p].status ? answers[p] : yes(answers[p])) : undefined), ...more }); return Object.assign(w, { post: (path, body, extra = {}) => rawWrite(w, path, { method: 'POST', body, ...extra }) }); };
+const usesIt = async (w, id = THING) => { const n = w.calls.length, r = await w.post('/notes', { thingId: id }); assert.equal(w.calls.length - n, r.ok ? 1 : 0, 'and nothing was read for it'); if (!r.ok) assert.match(r.detail, ASKS); return r.ok; };
+
+test('a course, its chapter, its lesson and its offer, one after the other: each answer holds an id and no account', async () => {
+  const w = maker({ [`${COURSE}/products`]: { id: THING, title: 'x' }, [`${COURSE}/categories`]: { id: T2, title: 'x', productId: THING }, [`${COURSE}/posts`]: { id: T3 }, [`${COURSE}/offers`]: { id: STEP } });
+  for (const [what, body] of [['products', { title: 'x' }], ['categories', { title: 'x', productId: THING, parentCategory: null }], ['posts', { title: 'x', productId: THING, categoryId: T2, lockedByPost: null }], ['offers', { title: 'x', products: [THING] }]]) { const r = await w.post(`${COURSE}/${what}`, body); assert.equal(r.ok, true, `${what}: ${JSON.stringify(r)}`); }
+  assert.deepEqual([w.calls.length, w.sent()], [4, 4], 'no read between them'); assert.equal((await rawWrite(w, `${COURSE}/posts/${T3}`, { body: { title: 'y' } })).ok, true);
+});
+
+test('the account stands in the path, in the query, or at the top of the body, and the record at the top of the answer or under the name that the route has', async () => {
+  for (const [path, body, json] of [['/things', { locationId: MINE }, { id: THING }], ['/things', { altId: MINE, altType: 'location' }, { _id: THING }], [`/things?locationId=${MINE}`, { a: 1 }, { data: { id: THING } }], ['/calendars/groups', { locationId: MINE }, { group: { id: THING }, traceId: 'x' }], ['/calendars/service-menus', { locationId: MINE }, { serviceMenu: { id: THING } }], [`/locations/${MINE}/customValues`, { name: 'x' }, { customValue: { id: THING } }], [`/workflow/${MINE}`, { name: 'x' }, { id: FLOW }]]) {
+    const w = maker({ [path]: json }); assert.equal((await w.post(path, body)).ok, true, path); assert.equal(await usesIt(w, json.id === FLOW ? FLOW : THING), true, `${path} ${JSON.stringify(json)}`);
+  }
+  const tool = maker({ '/things': { id: THING } }); await use(tool, {}, async (gw) => gw.call('POST', '/things', { locationId: MINE })); assert.equal(await usesIt(tool), true, 'made by another tool of ours');
+});
+
+test('a new pipeline, and then a deal in its first stage', async () => {
+  const w = maker({ '/opportunities/pipelines': { id: THING, stages: [{ id: STEP, name: 'New' }] }, '/things': { id: T2 } }); await w.post('/opportunities/pipelines', { locationId: MINE, name: 'x', stages: [{ name: 'New' }] });
+  assert.equal((await w.post('/deals', { pipelineId: THING, pipelineStageId: STEP })).ok, true); assert.match((await w.post('/deals', { contactId: STEP })).detail, ASKS, 'a stage is known as a stage only');
+  await w.post('/things', { locationId: MINE, pipelineStageId: STEP }); assert.equal(await usesIt(w, T2), true, 'and what is made in that stage is ours too');
+});
+
+test('it teaches nothing when somebody else could be meant', async () => {
+  const at = '/things', mine = { locationId: MINE };
+  for (const [what, body, json, extra] of [
+    ['no account in the request', { a: 1 }, { id: THING }], ['an account of the agency kind', { altId: MINE, altType: 'company' }, { id: THING }], ['the account only deep inside the body', { a: mine }, { id: THING }],
+    ['a part that the route does not name', mine, { user: { id: THING }, template: { id: THING } }], ['a list', mine, { rows: [{ id: THING }] }], ['deep inside', mine, { id: 'x', thing: { part: { id: THING } } }],
+    ['an id that we sent', { ...mine, name: `copy of ${THING}` }, { id: THING }], ['a record of another kind of account', mine, { id: THING, altId: 'Company0000000000001', altType: 'company' }],
+    ['another account inside the answer', mine, { id: THING, parts: [{ from: { locationId: OTHER } }] }], ['another account of a word nobody expects', mine, { id: THING, source: OTHER }], ['an account that is on no list', mine, { id: THING, parts: [{ from: { locationId: 'LocGhost000000000005' } }] }], ['the request names such a one too', { ...mine, altId: 'LocGhost000000000005' }, { id: THING }],
+    ['an object in the body that nobody knows', { ...mine, content: { from: { id: T2 } } }, { id: THING }], ['the same, with the word of the user', { ...mine, sourceId: T2 }, { id: THING }, CHECKED],
+  ]) { const w = maker({ [at]: json }); await loaded(w); const r = await w.post(at, body, extra); assert.equal(r.ok, true, `${what}: ${JSON.stringify(r)}`); assert.equal(await usesIt(w), false, what); }
+  for (const [what, path, more] of [['a check', at, { isCheck: () => true }], ['a POST that reads', at, { isRead: () => true }], ['a route of many accounts', '/snapshots/v2/new', {}], ['an error', at, {}, no(422)]]) { const w = maker({ [path]: what === 'an error' ? no(422) : { id: THING } }); await w.post(path, mine, more); assert.equal(await usesIt(w), false, what); }
+  const behind = maker({ [`/shops/${T2}/things`]: { id: THING } }); assert.equal((await behind.post(`/shops/${T2}/things`, mine, CHECKED)).ok, true); assert.equal(await usesIt(behind), false, 'behind an object that nobody knows');
+  const put = world({ answer: (m) => (m === 'PUT' ? yes({ id: THING }) : undefined) }); await rawWrite(put, '/things/new', { body: mine }); assert.match((await rawWrite(put, '/notes', { method: 'POST', body: { thingId: THING } })).detail, ASKS, 'a PUT is no create');
+  const stopped = maker({ [at]: { id: THING, locationId: OTHER } }); refused(await stopped.post(at, mine), /belongs to another account/); assert.equal(await usesIt(stopped), false);
+});
+
+test('with two accounts: it is of the one that the create names, and an object that is known already keeps its account', async () => {
+  const w = maker({ '/things': { id: THING } }, { allowed: [MINE, SECOND] }); await w.post('/things', { locationId: SECOND }, { args: { locationId: SECOND } }); const r = await w.post('/notes', { thingId: THING }); assert.match(r.detail, /names an object of another account/);
+  const both = maker({ '/things': { id: THING } }, { allowed: [MINE, SECOND] }); await both.post('/things', { locationId: MINE, note: `for ${SECOND}` }); assert.equal(await usesIt(both), false, 'two of our accounts in one request');
+  const known = world({ allowed: [MINE, SECOND], answer: (m, p) => (p === '/things' ? yes(m === 'GET' ? { id: THING, locationId: SECOND } : { id: THING }) : undefined) }); await use(known, { locationId: SECOND }, async (gw) => gw.call('GET', '/things')); await rawWrite(known, '/things', { method: 'POST', body: { locationId: MINE } }); assert.match((await rawWrite(known, '/notes', { method: 'POST', body: { thingId: THING } })).detail, /names an object of another account/);
+});
+
+test('the course steps of the live round, through the real raw_request', async () => {
+  const uuid = (n) => `${String(n).repeat(8)}-aaaa-4aaa-8aaa-${String(n).repeat(12)}`, ids = { products: uuid(1), categories: uuid(2), posts: uuid(3), offers: uuid(4) }, w = world({ answer: (m, p) => (m === 'POST' ? yes({ id: ids[p.split('/').at(-1)], title: 'x' }) : undefined) }), send = server(w);
+  const make = (what, body) => send('raw_request', { method: 'POST', path: `${COURSE}/${what}`, body, confirm: true });
+  for (const [what, body] of [['products', { title: 'Course', description: 'x' }], ['categories', { title: 'Chapter', productId: ids.products, sequenceNo: 0, dripDays: 3, parentCategory: null, visibility: 'draft', lockedBy: null, lockedByCategory: null, posterImage: '', commentPermission: null, metadata: null }], ['posts', { title: 'Lesson', productId: ids.products, categoryId: ids.categories, sequenceNo: 0, posterImage: null, lockedByPost: null }], ['offers', { title: 'Offer', products: [ids.products] }]]) { const r = await make(what, body); assert.equal(r.ok, true, `${what}: ${JSON.stringify(r).slice(0, 500)}`); }
+  assert.equal(w.sent(), 4); const other = server(world()); assert.match((await other('raw_request', { method: 'POST', path: `${COURSE}/categories`, body: { title: 'Chapter', productId: ids.products }, confirm: true })).detail, ASKS, 'a course that nobody made here is still asked for');
+});

@@ -39,6 +39,8 @@ commit bodies carry the detail.
 - **Two languages for a speech-to-speech agent** (bl-473): HighLevel refuses them in the usual place, and `update_voiceai_agent` now names the call that works.
 
 ### Fixed
+- **A course that was just made can get its first chapter** (bl-1611). In the folder of a client, `raw_request` refused the next step with "nobody can say whose object", because
+  HighLevel's answer to a new course does not name the account. What our own create has made for this account now counts as its own, also for a new pipeline and its stages.
 - **In the folder of a client, a funnel or a bot of another client is not shown at the first look any more** (bl-1605). Some answers of HighLevel do not say whose they are: five views of a funnel, its
   numbers and orders, the content of a page, the numbers and logs of a bot. There the server now reads first whose object it is, once for each. What belongs to another client, or
   what nobody can read, is not shown, and the refusal names the list that helps. Of 2,802 recorded calls none is newly refused.
