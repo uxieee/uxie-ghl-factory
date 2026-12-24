@@ -54,15 +54,13 @@ function checkIds(args, ...names) {
 
 async function listTemplates(gw, loc) {
   const all = [];
-  let total;
   for (let page = 0, offset = 0; page < MOST_PAGES; page += 1) {
     const r = await gw.call('GET', `/emails/builder?locationId=${encodeURIComponent(loc)}&limit=${PAGE}&offset=${offset}`);
     if (!r.ok) return { error: fromHttp(r.status, r.json) };
     const rows = Array.isArray(r.json?.builders) ? r.json.builders : Array.isArray(r.json?.templates) ? r.json.templates : null;
     if (!rows) return { error: fail(CODES.ENGINE_ABORT, 'the builder template list answered with no recognisable array.', 'Nothing was concluded; retry.') };
-    if (typeof r.json?.total === 'number') total = r.json.total;
     for (const row of rows) { if (idOf(row)) all.push(row); }
-    if (!rows.length || (total !== undefined && all.length >= total) || rows.length < PAGE) return { rows: all };
+    if (!rows.length || rows.length < PAGE) return { rows: all };
     offset += rows.length;
   }
   return { error: fail(CODES.ENGINE_ABORT, 'the builder template list has too many pages.', 'Nothing was concluded; list a smaller set by hand.') };

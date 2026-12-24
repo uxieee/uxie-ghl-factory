@@ -178,6 +178,21 @@ test('create does not count an HTML-looking name or templateSource as the stored
   assert.equal(r.data.holdsText, false); assert.equal(r.data.outcome, 'unconfirmed');
 });
 
+test('list_email_templates keeps reading while a page is full, even when total says the list is done', async () => {
+  const fx = fakeGw();
+  const inner = fx.gw.call;
+  fx.gw.call = async (method, path, body) => {
+    if (method === 'GET' && path.startsWith('/emails/builder?')) {
+      const offset = Number(new URL(`https://x${path}`).searchParams.get('offset') ?? 0);
+      if (offset === 0) return { ok: true, status: 200, json: { builders: Array.from({ length: 20 }, (_, i) => ({ id: `FAKEPAGE1${String(i).padStart(2, '0')}`, name: `n${i}` })), total: 20 } };
+      return { ok: true, status: 200, json: { builders: [{ id: 'FAKEPAGE2', name: 'later' }], total: 20 } };
+    }
+    return inner(method, path, body);
+  };
+  const a = await run('list_email_templates', {}, fx);
+  assert.equal(a.ok, true); assert.equal(a.data.count, 21); assert.equal(a.data.templates.at(-1).id, 'FAKEPAGE2');
+});
+
 test('create does not count a tag fragment as stored when the read-back holds other HTML', async () => {
   const fx = fakeGw();
   const inner = fx.gw.call;

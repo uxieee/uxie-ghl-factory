@@ -159207,17 +159207,15 @@ function checkIds2(args, ...names4) {
 }
 async function listTemplates(gw, loc2) {
   const all = [];
-  let total;
   for (let page = 0, offset = 0; page < MOST_PAGES3; page += 1) {
     const r = await gw.call("GET", `/emails/builder?locationId=${encodeURIComponent(loc2)}&limit=${PAGE3}&offset=${offset}`);
     if (!r.ok) return { error: fromHttp(r.status, r.json) };
     const rows3 = Array.isArray(r.json?.builders) ? r.json.builders : Array.isArray(r.json?.templates) ? r.json.templates : null;
     if (!rows3) return { error: fail(CODES.ENGINE_ABORT, "the builder template list answered with no recognisable array.", "Nothing was concluded; retry.") };
-    if (typeof r.json?.total === "number") total = r.json.total;
     for (const row of rows3) {
       if (idOf2(row)) all.push(row);
     }
-    if (!rows3.length || total !== void 0 && all.length >= total || rows3.length < PAGE3) return { rows: all };
+    if (!rows3.length || rows3.length < PAGE3) return { rows: all };
     offset += rows3.length;
   }
   return { error: fail(CODES.ENGINE_ABORT, "the builder template list has too many pages.", "Nothing was concluded; list a smaller set by hand.") };
