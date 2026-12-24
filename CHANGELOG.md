@@ -24,6 +24,8 @@ commit bodies carry the detail.
   nobody has seen it run.
 - **A date reminder that HighLevel moves to 8 o'clock is told** (bl-728). Each time we sent another hour, HighLevel kept 8. The preview says it, and after the save the answer compares the
   hour, the number of days and the date field with what was sent.
+- **A send window for a live workflow: the preview says how many people are inside now** (bl-1553, bl-1260), because the window holds their next message too. When the count cannot be read,
+  it says that. Steps that send nothing go on at once.
 
 ### Added
 - **Ask "How did we do last month?"** The assistant now knows which number of HighLevel answers which question: leads, calls, visits, deals, money, reviews, campaigns and

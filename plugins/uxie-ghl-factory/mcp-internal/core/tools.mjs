@@ -1728,10 +1728,42 @@ function diffTemplates(before, after) {
   };
 }
 
+// Contacts on the steps of a workflow, read at most once for one call. null = nobody could read it.
+const peoplePerStep = (gw, args) => {
+  let rows;
+  return async () => {
+    if (rows !== undefined) return rows;
+    const counts = await safeGatewayCall(() => gw.call('GET',
+      `/workflows/status/search/count-per-step?${new URLSearchParams({ workflowId: args.workflowId, locationId: args.locationId })}`));
+    const read = !counts.threw && counts.value?.ok ? (counts.value.json?.counts ?? counts.value.json ?? []) : null;
+    rows = Array.isArray(read) ? read : null;
+    return rows;
+  };
+};
+const peopleOn = (row) => Number(row?.total ?? row?.count ?? 0);
+
+// A send window is read when a message comes due, so a new one counts for people who are inside already (own TEST contacts 2026-12-22,
+// bl-1553). It holds messages only (bl-1260, live 2026-09-28). Undefined = this write brings no window for them.
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+async function windowForPeopleInside({ fresh, settingsPatch, body, people, warnings }) {
+  if (fresh.status !== 'published' || !settingsPatch || !body?.window) return undefined;
+  const hours = ({ window: w, timezone }) => JSON.stringify(w ? [w.start, w.end, [...(w.days ?? [])].sort(), timezone === 'contact'] : null);
+  if (hours(body) === hours(fresh)) return undefined;
+  const rows = await people();
+  const inside = rows === null ? null : rows.reduce((n, r) => n + peopleOn(r), 0);
+  if (inside === 0) return 0;
+  const { start, end, days = [] } = body.window;
+  warnings.push(`WINDOW_HOLDS_PEOPLE_INSIDE: ${inside === null ? 'it is not known how many people are in this workflow now, because the count could not be read'
+    : `${inside} ${inside === 1 ? 'person is' : 'people are'} in this workflow now`}. The send window (${start} to ${end}, ${days.length === 7 ? 'every day' : days.map((d) => WEEKDAYS[d]).join(', ')}, `
+    + `${body.timezone === 'contact' ? 'own time zone of each contact' : 'time zone of the account'}) counts for people inside too: a message that comes due outside it waits until it opens. `
+    + 'A running wait keeps its end, and steps that send nothing (tags, fields) go on at once.');
+  return inside;
+}
+
 // Contacts parked on a published workflow's steps, read ONCE from count-per-step, against what this write changes: a
 // deleted step ends their run; a modified step, or a step inserted right after the one they wait on, changes what they
 // do next (W6a item 8). Drafts make no read. Shared by edit_workflow and repair_workflow.
-async function parkedContactWarnings({ gw, args, fresh, diff, beforeTemplates, afterTemplates, warnings }) {
+async function parkedContactWarnings({ gw, args, fresh, diff, beforeTemplates, afterTemplates, warnings, people = peoplePerStep(gw, args) }) {
   const none = { parkedOnDeletedSteps: [], parkedOnTouchedSteps: [] };
   if (fresh.status !== 'published') return none;
   const deleted = diff.deletedSteps ?? [];
@@ -1742,14 +1774,12 @@ async function parkedContactWarnings({ gw, args, fresh, diff, beforeTemplates, a
     if (pred && !deleted.includes(pred)) touched.set(pred, 'insert after');
   }
   if (!deleted.length && !touched.size) return none;
-  const counts = await safeGatewayCall(() => gw.call('GET',
-    `/workflows/status/search/count-per-step?${new URLSearchParams({ workflowId: args.workflowId, locationId: args.locationId })}`));
-  const rows = !counts.threw && counts.value?.ok ? (counts.value.json?.counts ?? counts.value.json ?? []) : null;
-  if (!Array.isArray(rows)) {
+  const rows = await people();
+  if (rows === null) {
     warnings.push((deleted.length ? 'DELETE_PARKED_UNKNOWN' : 'PARKED_UNKNOWN') + ': could not read contacts-per-step, so the number of contacts parked on the steps this write changes is unknown; read get_contacts_at_step before confirming.');
     return none;
   }
-  const byStep = new Map(rows.map((r) => [r?.currentStepId ?? r?.stepId, Number(r?.total ?? r?.count ?? 0)]));
+  const byStep = new Map(rows.map((r) => [r?.currentStepId ?? r?.stepId, peopleOn(r)]));
   const nameOf = (id) => beforeTemplates.find((t) => t.id === id)?.name ?? id;
   const parkedOnDeletedSteps = deleted.map((id) => ({ stepId: id, name: nameOf(id), parked: byStep.get(id) ?? 0 })).filter((r) => r.parked > 0);
   for (const r of parkedOnDeletedSteps) {
@@ -7464,8 +7494,9 @@ export const TOOLS = [
       // session. Counted BEFORE the confirm gate on a PUBLISHED workflow only (a draft has no
       // runs) — one GET, the same count-per-step read get_workflow_logs makes — so the preview
       // says who is about to be thrown out, by step, while the delete can still be reconsidered.
+      const people = peoplePerStep(gw, args);
       const { parkedOnDeletedSteps, parkedOnTouchedSteps } = await parkedContactWarnings({
-        gw, args, fresh, diff, beforeTemplates, afterTemplates: templates, warnings });
+        gw, args, fresh, diff, beforeTemplates, afterTemplates: templates, warnings, people });
       // Trigger ops are planned AFTER the step ops land, so a trigger `target` resolves against
       // the POST-EDIT roster — it can point at a step this same call just created.
       ctx.externalRefs = externalRefsOf(templates);
@@ -7513,6 +7544,7 @@ export const TOOLS = [
         allowDanglingParentKeys: args.allowDanglingParentKeys === true,
         allowDanglingStepRefs: args.allowDanglingStepRefs === true,
       });
+      const peopleInside = await windowForPeopleInside({ fresh, settingsPatch, body: commitBody, people, warnings });
       // A modifyStep attrPatch is pasted straight onto the stored step (see the enforcement-bypass
       // comment above) and never passes through the compiler, so an attrPatch copied from a scrubbed
       // export can carry the placeholder straight into commitBody the same way templatesPath does
@@ -7694,6 +7726,7 @@ export const TOOLS = [
       }
       if (stickyPlan.length) preview.stickyNotes = stickyPlan.map(({ op, method, path, body }) => ({ op, method, path, color: body.color, chars: body.content?.length }));
       if (notePlan) preview.workflowNote = { method: notePlan.method, path: notePlan.path, chars: notePlan.body.content.length, clears: notePlan.body.content === '', bumpsVersion: true };
+      if (peopleInside !== undefined) preview.peopleInside = peopleInside;
       if (parkedOnDeletedSteps.length) preview.parkedOnDeletedSteps = parkedOnDeletedSteps;
       if (parkedOnTouchedSteps.length) preview.parkedOnTouchedSteps = parkedOnTouchedSteps;
       // The ported build-path pre-flight verdicts, visible while the edit can still be changed.
