@@ -32,6 +32,10 @@ test('which button leads nowhere, and why', () => {
   assert.match(deadButtons(two)[0].why, /not on this page; a click opens the first popup \(Offer\).*Offer, Thanks/);
   const emptyFirst = { sections: [{ id: 'section-1', elements: [node({ action: v('openPopup') })] }], popupsList: [named('hl_main_popup-a', 'Empty', [])] };
   assert.match(deadButtons(emptyFirst)[0].why, /names no popup; the first popup of this page is empty/);
+  const pictured = { sections: [{ id: 'section-1', elements: [node(gone)] }], popupsList: [{ id: 'hl_main_popup-a', elements: [{ id: 'hl_main_popup-a', title: 'Photo', child: [], meta: 'hl_main_popup', extra: { bgImage: v('https://img.example/p.png') } }] }] };
+  assert.match(deadButtons(pictured)[0].why, /not on this page; a click opens the first popup \(Photo\)/);
+  const mixed = deadButtonsNote([...deadButtons(two), ...deadButtons(page(node({ action: v('url'), visitWebsite: v({ url: '' }) })))]);
+  assert.match(mixed.warning, /opens the first popup/); assert.match(mixed.warning, /A click does nothing/);
   assert.deepEqual(deadButtons({ sections: [{ id: 'section-1', elements: [node({ action: v('openPopup'), popupId: v('hl_main_popup-a') })] }], popupsList: [named('hl_main_popup-a', 'Offer')] }), []);
 });
 

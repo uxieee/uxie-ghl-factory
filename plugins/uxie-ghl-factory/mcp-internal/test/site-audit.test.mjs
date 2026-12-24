@@ -52,6 +52,8 @@ test('popupId is PAGE-LOCAL: resolving inside the page is clean, and this is the
   const bad = judge({ scans: [scanPage({ pageData: page({ els: [el('popupId', 'hl_main_popup-MISSING')] }), pageId: 'P1' })], known, locationId: LOC });
   assert.equal(bad[0].check, 'page-local-references');
   assert.equal(bad[0].severity, 'medium');
+  const named = judge({ scans: [scanPage({ pageData: { ...page({ els: [el('popupId', 'hl_main_popup-MISSING')] }), popupsList: [{ id: 'hl_main_popup-a', elements: [{ id: 'hl_main_popup-a', title: 'Offer', child: ['row-1'], meta: 'hl_main_popup' }] }] }, pageId: 'P1' })], known, locationId: LOC });
+  assert.match(named.find((f) => f.check === 'page-local-references').detail, /first popup \(Offer\).*Offer/);
 });
 
 test('storeProductPriceId is a SENTINEL and is never reported', () => {

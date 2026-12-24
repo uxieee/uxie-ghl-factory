@@ -35,13 +35,18 @@ function missing(action, extra, { page, steps, isLast }) {
 
 const popupNode = (p) => (p.elements ?? []).find((e) => e.id === p.id) ?? (p.elements ?? [])[0];
 const popupName = (p) => { const title = String(popupNode(p)?.title ?? '').trim(); return title || p.id; };
-/** A popup id that the page does not hold. Current page code (read 2026-12-25) opens the first popup of popupsList; an empty first popup never shows. */
-function missingPopup(id, page) {
+const bgUrl = (node) => { const bg = valueOf(node?.extra?.bgImage); return typeof bg === 'string' ? bg.trim() : String(bg?.url ?? bg?.value ?? '').trim(); };
+/** Current preview code shows a popup when it has children or a background image URL. */
+const popupShows = (p) => ((popupNode(p)?.child ?? []).length > 0) || bgUrl(popupNode(p)) !== '';
+/** A popup id that the page does not hold. Current page code (read 2026-12-25) opens the first popup of popupsList; a first popup with no children and no background image never shows. */
+export function missingPopupWhy(id, pageData) {
+  const rows = pageData?.popupsList ?? [];
   const head = !isSet(id) ? 'it names no popup' : 'its popup is not on this page';
-  const rows = page.popupRows; if (!rows.length) return head;
+  if (!rows.length) return head;
   const names = rows.map(popupName), first = rows[0], named = names.join(', ');
-  return (popupNode(first)?.child ?? []).length ? `${head}; a click opens the first popup (${popupName(first)}). The popups of this page: ${named}` : `${head}; the first popup of this page is empty (${popupName(first)}). The popups of this page: ${named}`;
+  return popupShows(first) ? `${head}; a click opens the first popup (${popupName(first)}). The popups of this page: ${named}` : `${head}; the first popup of this page is empty (${popupName(first)}). The popups of this page: ${named}`;
 }
+function missingPopup(id, page) { return missingPopupWhy(id, { popupsList: page.popupRows }); }
 
 const REFS = { openPopup: 'popupId', 'sell-product': 'productId', 'buy-now': 'storeProductId', 'add-to-cart': 'storeProductId', 'go-to-product-collection': 'storeCollectionId' };
 /** The buttons of a page that lead nowhere: [{id, text, why, ref?}]. ref: the key that should name a product or a popup. steps, pageId: the steps of the funnel, when they are known, and the page. */
@@ -65,5 +70,5 @@ export function deadButtonsNote(rows) {
   if (!rows.length) return null;
   const nodes = rows.slice(0, MOST).map(({ ref, ...row }) => row); const more = rows.length - nodes.length; const isOne = rows.length === 1;
   return { nodes, ...(more ? { more } : {}),
-    warning: `${rows.length} button${isOne ? '' : 's'} of this page lead${isOne ? 's' : ''} nowhere: ${nodes.slice(0, 5).map(({ id, text, why }) => `${text ? `"${text}" ` : ''}(${id}: ${why})`).join(', ')}${rows.length > 5 ? `, and ${rows.length - 5} more` : ''}. ${rows.some(({ why }) => /first popup/.test(why)) ? 'A popup button whose popup is missing opens the first popup of the page, unless that popup is empty.' : 'A click does nothing, unless code of the page reacts to it.'}` };
+    warning: `${rows.length} button${isOne ? '' : 's'} of this page lead${isOne ? 's' : ''} nowhere: ${nodes.slice(0, 5).map(({ id, text, why }) => `${text ? `"${text}" ` : ''}(${id}: ${why})`).join(', ')}${rows.length > 5 ? `, and ${rows.length - 5} more` : ''}. ${[rows.some(({ why }) => /first popup/.test(why)) && 'A popup button whose popup is missing opens the first popup of the page, unless that popup is empty.', rows.some(({ why }) => !/first popup/.test(why)) && 'A click does nothing, unless code of the page reacts to it.'].filter(Boolean).join(' ')}` };
 }

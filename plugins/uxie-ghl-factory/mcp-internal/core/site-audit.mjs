@@ -14,7 +14,7 @@
 //     the served page can be different content entirely.
 //   * Auto-generated schema.org markup never regenerates on republish.
 // Everything here is READ-ONLY. It reports; it never repairs.
-import { deadButtons, deadButtonsNote } from './dead-buttons.mjs';
+import { deadButtons, deadButtonsNote, missingPopupWhy } from './dead-buttons.mjs';
 
 // The three reference classes. Only `account` refs dangle on a clone.
 export const REF_CLASS = Object.freeze({
@@ -109,7 +109,7 @@ export function scanPage({ pageData, pageId, pageName = null, steps = null }) {
   for (const m of raw.matchAll(/\/msgsndr\/([A-Za-z0-9]{20,24})\b/g)) { locations.add(m[1]); mediaLocations.add(m[1]); }
 
   return { pageId, pageName, headline, refs, tags: [...tags], locations: [...locations],
-    mediaLocations: [...mediaLocations], popupsDefined: [...popupsDefined], deadButtons: deadButtons(pageData, { steps, pageId }) };
+    mediaLocations: [...mediaLocations], popupsDefined: [...popupsDefined], popupRows: pageData?.popupsList ?? [], deadButtons: deadButtons(pageData, { steps, pageId }) };
 }
 
 /** Turn scans + what the account actually holds into findings. Pure — no network, fully testable. */
@@ -143,7 +143,7 @@ export function judge({ scans, known, locationId }) {
         if (!localPopups.has(r.value)) {
           add({ severity: 'medium', check: 'page-local-references', prop: r.prop, value: r.value,
             pageId: s.pageId, pageName: s.pageName,
-            detail: `${r.prop} points at a popup that is not defined on this page` });
+            detail: `${r.prop} points at a popup that is not defined on this page: ${missingPopupWhy(r.value, { popupsList: s.popupRows ?? [] })}` });
         }
         continue;
       }
