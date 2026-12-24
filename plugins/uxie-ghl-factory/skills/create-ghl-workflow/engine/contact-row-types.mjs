@@ -50,9 +50,12 @@ const titled = (row, customFields) => {
 // Returns a NEW array of rows. Rows are copied, never mutated: the caller keeps what it wrote.
 //   - no title on a known field       → the name of the custom field, or the drawer's title of a standard field
 //   - no type on a known field        → the builder's type (no warning: the drawer needs it)
-//   - type 'text'                     → the builder's type, or 'string' when the field is not listed (warned)
+//   - type 'text' or 'input'          → the builder's type, or 'string' when the field is not listed (warned)
 //   - Time Zone authored as anything but 'select' → 'select' (warned)
+//   - no date key                     → date: '' (the builder stores that key on every row)
 //   - any other authored type         → kept as written
+const DRAWER_BLIND = new Set(['text', 'input']);
+const dated = (row) => (row.date === undefined ? { ...row, date: '' } : row);
 export function normalizeContactRows(rows, { customFields = [], warn, ref = '?' } = {}) {
   if (!Array.isArray(rows)) return rows;
   const lists = Array.isArray(customFields) ? customFields : [];
@@ -60,13 +63,13 @@ export function normalizeContactRows(rows, { customFields = [], warn, ref = '?' 
     if (!given || typeof given !== 'object' || typeof given.field !== 'string') return given;
     const row = titled(given, lists);
     const builder = builderTypeFor(row, lists);
-    if (row.type === undefined) return builder === undefined ? row : { ...row, type: builder };
+    if (row.type === undefined) return dated(builder === undefined ? row : { ...row, type: builder });
     const timezoneWrong = row.field === TIMEZONE_FIELD && row.type !== TIMEZONE_ROW_TYPE;
-    if (row.type !== 'text' && !timezoneWrong) return row;
+    if (!DRAWER_BLIND.has(row.type) && !timezoneWrong) return dated(row);
     const type = builder ?? 'string';
     warn?.(`${WARN_CODE}: ${ref}: the row for '${row.title ?? row.field}' is written as '${row.type}'. The builder stores `
       + `'${type}' for this field, and the drawer shows no value box for '${row.type}'. Written as '${type}' instead; `
       + `the step still builds.`);
-    return { ...row, type };
+    return dated({ ...row, type });
   });
 }

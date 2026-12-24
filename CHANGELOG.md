@@ -18,6 +18,7 @@ commit bodies carry the detail.
 
 ### Fixed
 - **A draft A/B test no longer looks like a 0% result** (bl-900). `get_ab_test_stats` says a draft has no stats, and it does not report the zeros HighLevel returns.
+- **A contact-field row with a merge tag stores the builder shape** (bl-366). The row keeps type `string`, `date: ''`, and the `{{…}}` text. Type `input` is rewritten, because the drawer shows no value box for it.
 - **A build loads a font that only the own CSS or the header code names** (bl-1587). A font named in `pageStyles` or in a Google `family=` link is added to the fonts the page asks for.
 - **A cookie banner says when visitors see the link text** (bl-1587). The link text shows only with an own policy link. The address of that link stays on the builder panel.
 - **A button with the older hide, show or `buttonAction` keys is not called dead** (bl-1587). Current public page code still runs `hide-element` and `show-element`, and it reads `buttonAction` before `action`.

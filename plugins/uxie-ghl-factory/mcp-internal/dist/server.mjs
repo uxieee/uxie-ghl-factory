@@ -164303,6 +164303,8 @@ var titled = (row, customFields) => {
   const title = row.title || customFields.find((c) => c && c.id === row.field)?.name || TITLES[row.field];
   return title && title !== row.title ? { ...row, title } : row;
 };
+var DRAWER_BLIND = /* @__PURE__ */ new Set(["text", "input"]);
+var dated = (row) => row.date === void 0 ? { ...row, date: "" } : row;
 function normalizeContactRows(rows3, { customFields = [], warn, ref = "?" } = {}) {
   if (!Array.isArray(rows3)) return rows3;
   const lists = Array.isArray(customFields) ? customFields : [];
@@ -164310,12 +164312,12 @@ function normalizeContactRows(rows3, { customFields = [], warn, ref = "?" } = {}
     if (!given || typeof given !== "object" || typeof given.field !== "string") return given;
     const row = titled(given, lists);
     const builder = builderTypeFor(row, lists);
-    if (row.type === void 0) return builder === void 0 ? row : { ...row, type: builder };
+    if (row.type === void 0) return dated(builder === void 0 ? row : { ...row, type: builder });
     const timezoneWrong = row.field === TIMEZONE_FIELD && row.type !== TIMEZONE_ROW_TYPE;
-    if (row.type !== "text" && !timezoneWrong) return row;
+    if (!DRAWER_BLIND.has(row.type) && !timezoneWrong) return dated(row);
     const type = builder ?? "string";
     warn?.(`${WARN_CODE}: ${ref}: the row for '${row.title ?? row.field}' is written as '${row.type}'. The builder stores '${type}' for this field, and the drawer shows no value box for '${row.type}'. Written as '${type}' instead; the step still builds.`);
-    return { ...row, type };
+    return dated({ ...row, type });
   });
 }
 

@@ -22,11 +22,11 @@ test('appendStep with the name of a custom field stores its id, title and type, 
   const w = await workflow();
   const { result, asked } = await w.edit([{ op: 'appendStep', step: set([{ field: 'Budget', value: 5000 }, { field: 'city', value: 'Oslo' }]) }]);
   assert.equal(result.ok, true); assert.deepEqual(lists(asked), ['GET /locations/LOC/customFields/search']);
-  assert.deepEqual(w.step('Set').attributes.fields, [{ field: FIELD, value: 5000, title: 'Budget', type: 'string' }, { field: 'city', value: 'Oslo', title: 'City', type: 'string' }]);
+  assert.deepEqual(w.step('Set').attributes.fields, [{ field: FIELD, value: 5000, title: 'Budget', type: 'string', date: '' }, { field: 'city', value: 'Oslo', title: 'City', type: 'string', date: '' }]);
 });
 
 test('a Find Contact step and a change of a stored step get it too', async () => {
-  const w = await workflow([set([{ field: 'city', value: 'Oslo' }]), find([{ field: 'Budget', value: 1 }])]); const row = (value) => [{ field: FIELD, value, title: 'Budget', type: 'string' }];
+  const w = await workflow([set([{ field: 'city', value: 'Oslo' }]), find([{ field: 'Budget', value: 1 }])]); const row = (value) => [{ field: FIELD, value, title: 'Budget', type: 'string', date: '' }];
   assert.deepEqual(w.step('Find').attributes.fields, row(1));
   const { result } = await w.edit(['Find', 'Set'].map((n) => ({ op: 'modifyStep', stepId: w.step(n).id, attrPatch: { fields: [{ field: 'contact.budget', value: 2 }] } })));
   assert.equal(result.ok, true, JSON.stringify(result).slice(0, 300)); assert.deepEqual([w.step('Find').attributes.fields, w.step('Set').attributes.fields], [row(2), row(2)]);
