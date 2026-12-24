@@ -157877,25 +157877,15 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var MOST5 = 3;
+var IS_ID = /(?:^_?id|Ids?)$/;
 var isMap5 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-var stepsOf = (key) => key.split(".").map((step) => /^\d+$/.test(step) ? "*" : step);
-function valuesAt2(node, [step, ...rest]) {
-  if (step === void 0) return node === void 0 ? [] : [node];
-  if (step === "*") return Array.isArray(node) ? node.flatMap((row) => valuesAt2(row, rest)) : [];
-  return isMap5(node) && Object.hasOwn(node, step) ? valuesAt2(node[step], rest) : [];
-}
-function without(node, [step, ...rest]) {
-  if (step === "*") return Array.isArray(node) ? node.map((row) => without(row, rest)) : node;
-  if (!isMap5(node) || !Object.hasOwn(node, step)) return node;
-  return Object.fromEntries(Object.entries(node).flatMap(([k, v]) => k !== step ? [[k, v]] : rest.length ? [[k, without(v, rest)]] : []));
-}
 var same2 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-var shown = (values2) => {
-  const text4 = values2.length ? JSON.stringify(values2.length === 1 ? values2[0] : values2) : "nothing";
+var shown = (value) => {
+  const text4 = value === void 0 ? "nothing" : JSON.stringify(value);
   return text4.length > 80 ? `${text4.slice(0, 80)}\u2026` : text4;
 };
 var pathOf2 = (path) => String(path).split("?")[0];
-function leavingOut(gw, { read, named: named5 = {}, on, shape = (json3) => json3 }) {
+function leavingOut(gw, { read, named: named5 = [], on, shape = (json3) => json3 }) {
   const got = /* @__PURE__ */ new Map(), left = [];
   const call3 = async (method, path, body3, ...rest) => {
     const first = await gw.call(method, path, body3, ...rest), at4 = pathOf2(path);
@@ -157907,24 +157897,20 @@ function leavingOut(gw, { read, named: named5 = {}, on, shape = (json3) => json3
       if (first?.ok) got.delete(at4);
       return first;
     }
-    const stored2 = read ?? got.get(at4);
-    const keys = [...new Map(refusedKeys(first.json).map(stepsOf).map((steps) => [steps.join("."), steps])).values()];
-    const isOnlyRead = (steps) => {
-      const sent = valuesAt2(body3, steps), had = valuesAt2(stored2, steps);
-      return steps.at(-1) !== "*" && sent.length > 0 && sent.every((v) => had.some((h) => same2(h, v))) && !valuesAt2(named5, steps).length;
-    };
+    const stored2 = read ?? got.get(at4), keys = [...new Set(refusedKeys(first.json))];
+    const isOnlyRead = (key) => isMap5(body3) && isMap5(stored2) && Object.hasOwn(body3, key) && same2(body3[key], stored2[key]) && !named5.includes(key) && !IS_ID.test(key);
     if (!keys.length || keys.length > MOST5 || !keys.every(isOnlyRead)) return first;
-    left.push(...keys.map((steps) => ({ at: at4, steps, before: valuesAt2(stored2, steps) })));
+    left.push(...keys.map((key) => ({ at: at4, key, before: stored2[key] })));
     got.delete(at4);
-    return gw.call(method, path, keys.reduce(without, body3), ...rest);
+    return gw.call(method, path, Object.fromEntries(Object.entries(body3).filter(([k]) => !keys.includes(k))), ...rest);
   };
   const line2 = (after) => {
-    const names4 = [...new Set(left.map((l) => `\`${l.steps.join(".").replaceAll(".*", "[]")}\``))], one = names4.length === 1;
+    const names4 = [...new Set(left.map((l) => `\`${l.key}\``))], one = names4.length === 1;
     const start = `HighLevel's read gives ${names4.join(", ")}, but its save refuses ${one ? "that key" : "those keys"}. So the save went out without ${one ? "it" : "them"}`;
     const seen = left.map((l) => ({ ...l, now: after ?? got.get(l.at) }));
-    if (seen.some((l) => l.now === void 0)) return `${start}.`;
-    const moved = seen.map((l) => ({ ...l, now: valuesAt2(l.now, l.steps) })).filter((l) => !same2(l.now, l.before));
-    return moved.length ? `${start}, and the stored value changed: ${moved.map((l) => `\`${l.steps.join(".").replaceAll(".*", "[]")}\` read ${shown(l.before)} before and reads ${shown(l.now)} now`).join("; ")}. Tell the user.` : `${start}; the stored value is the same as before.`;
+    if (!seen.every((l) => isMap5(l.now))) return `${start}.`;
+    const moved = seen.map((l) => ({ ...l, now: l.now[l.key] })).filter((l) => !same2(l.now, l.before));
+    return moved.length ? `${start}, and the stored value changed: ${moved.map((l) => `\`${l.key}\` read ${shown(l.before)} before and reads ${shown(l.now)} now`).join("; ")}. Tell the user.` : `${start}; the stored value is the same as before.`;
   };
   return { gw: new Proxy(gw, { get: (target, prop) => prop === "call" ? call3 : typeof target[prop] === "function" ? target[prop].bind(target) : target[prop] }), said: (after) => left.length ? { leftOut: line2(after) } : {} };
 }
@@ -158165,7 +158151,7 @@ function makeCalendarTools(deps) {
             note: "Preview only: one read, no write. Confirm to send this body and read the event back on a separate request."
           });
         }
-        const save = leavingOut(gw, { read: { location: before.location }, named: { ...body3, location: { type: patch.locationType } } }), put = await save.gw.call("PUT", `/events-management/event/${args.eventId}`, body3);
+        const put = await gw.call("PUT", `/events-management/event/${args.eventId}`, body3);
         if (!put.ok) return { ...fromHttp(put.status, put.json), httpStatus: put.status };
         const { ev: after, error: readError } = await readEvent(gw, args.eventId, args.locationId);
         if (readError) return { ...readError, note: "the PUT answered 2xx but the read-back failed; the change is unverified" };
@@ -158179,7 +158165,6 @@ function makeCalendarTools(deps) {
           eventId: args.eventId,
           changes,
           otherKeysChanged,
-          ...save.said(after),
           readBack: "event read on a separate GET after the PUT"
         });
       }, args)
@@ -158345,7 +158330,7 @@ function makeR4Tools({ describe: describe4, schema: schema2, guard: guard2 }) {
         for (const k of SCHEDULE_READ_ONLY) delete body3[k];
         for (const k of changed2) body3[k] = patch[k];
         if (!args.confirm) return ok({ preview: true, scheduleId: args.scheduleId, changed: changed2, body: body3, note: PREVIEW_NOTE });
-        const save = leavingOut(gw, { read: before, named: patch }), put = await save.gw.call("PUT", `/calendars/schedules/${args.scheduleId}`, body3);
+        const save = leavingOut(gw, { read: before, named: Object.keys(patch) }), put = await save.gw.call("PUT", `/calendars/schedules/${args.scheduleId}`, body3);
         if (wrote(put)) return wrote(put);
         const { sched: after, error: readError } = await readSchedule(gw, args.scheduleId, args.locationId);
         if (readError) return { ...readError, note: "the PUT answered 2xx but the read-back failed; the change is unverified" };
@@ -158395,8 +158380,7 @@ function makeR4Tools({ describe: describe4, schema: schema2, guard: guard2 }) {
         }
         if (changed2.includes("timezonePreference")) body3.userTimezonePreference = { ...patch.timezonePreference };
         if (!args.confirm) return ok({ preview: true, changed: changed2, body: body3, note: PREVIEW_NOTE });
-        const named5 = { calendarFilters: { meetings: { activeView: patch.activeView } }, userTimezonePreference: patch.timezonePreference };
-        const save = leavingOut(gw, { read: before, named: named5 }), put = await save.gw.call("POST", "/calendars/user-settings/features", body3);
+        const save = leavingOut(gw, { read: before, named: ["userId", "locationId", "calendarFilters", "userTimezonePreference"] }), put = await save.gw.call("POST", "/calendars/user-settings/features", body3);
         if (wrote(put)) return wrote(put);
         const { features: after, error: readError } = await readFeatures(gw, args.locationId, args.userId);
         if (readError) return { ...readError, note: "the POST answered 2xx but the read-back failed; the change is unverified" };
@@ -158475,7 +158459,7 @@ function makeR4Tools({ describe: describe4, schema: schema2, guard: guard2 }) {
         const body3 = stripStamps(before);
         body3.variants[args.variantIndex].payment.amount = args.amount;
         if (!args.confirm) return ok({ preview: true, serviceId: args.serviceId, variantIndex: args.variantIndex, from: v.payment.amount, to: args.amount, note: PREVIEW_NOTE });
-        const save = leavingOut(gw, { read: before, named: { variants: [{ payment: { amount: args.amount } }] } }), put = await save.gw.call("PUT", `/calendars/services/${args.serviceId}`, body3);
+        const save = leavingOut(gw, { read: before, named: ["variants"] }), put = await save.gw.call("PUT", `/calendars/services/${args.serviceId}`, body3);
         if (wrote(put)) return wrote(put);
         const { svc: after, error: readError } = await readService(gw, args.serviceId, args.locationId);
         if (readError) return { ...readError, note: "the PUT answered 2xx but the read-back failed; the change is unverified" };
@@ -159105,7 +159089,7 @@ async function putPost(gw, args, changes) {
   if (pre.refusal) return pre.refusal;
   const body3 = { ...editorBody(pre.post, changes), locationId: args.locationId };
   if (!args.confirm) return ok({ preview: true, before: postRow(pre.post), changes, note: "Preview only: one read, no write." });
-  const save = leavingOut(gw, { read: pre.post, named: { ...changes, locationId: args.locationId, isAutoSave: false } }), p2 = await save.gw.call("PUT", `/blogs/posts/${args.postId}`, body3);
+  const save = leavingOut(gw, { read: pre.post, named: [...Object.keys(changes), "locationId", "isAutoSave"] }), p2 = await save.gw.call("PUT", `/blogs/posts/${args.postId}`, body3);
   if (!p2.ok) return fromHttp(p2.status, p2.json);
   const again = await readPost(gw, args.locationId, args.postId);
   if (again.error) return again.error;
@@ -159240,20 +159224,20 @@ function makeBlogTools(deps) {
         const putBody = { ...row, ...changes, locationId: args.locationId };
         const canonBody = { asset: [{ ...before, ...changes, canonicalLink: args.canonicalLink }], locationId: args.locationId };
         if (!args.confirm) return ok({ preview: true, before: taxRow(args.kind, before), put: Object.keys(changes).length ? putBody : null, canonical: args.canonicalLink !== void 0 ? canonBody : null, note: "Preview only: one read, no write." });
-        const own = { ...changes, locationId: args.locationId }, save = leavingOut(gw, { read: { ...before, asset: [before] }, named: { ...own, asset: [{ ...own, _id: args.id, canonicalLink: args.canonicalLink }] } });
+        const save = leavingOut(gw, { read: before, named: [...Object.keys(changes), "locationId"] });
         if (Object.keys(changes).length) {
           const p2 = await save.gw.call("PUT", `/blogs/${K.path}/${args.id}`, putBody);
           if (!p2.ok) return fromHttp(p2.status, p2.json);
         }
         if (args.canonicalLink !== void 0) {
-          const c = await save.gw.call("POST", `/blogs/${K.path}/update-canonical`, canonBody);
+          const c = await gw.call("POST", `/blogs/${K.path}/update-canonical`, canonBody);
           if (!c.ok) return fromHttp(c.status, c.json);
         }
         const post = await listTax(gw, args.locationId, args.kind);
         if (post.error) return post.error;
         const after = post.rows.find((r) => idOf2(r) === args.id);
         const applied = !!after && Object.entries(changes).every(([k, v]) => after[k] === v) && (args.canonicalLink === void 0 || after.canonicalLink === args.canonicalLink);
-        return ok({ outcome: applied ? "applied" : "not-applied", before: taxRow(args.kind, before), after: after ? taxRow(args.kind, after) : null, applied, ...after ? save.said({ ...after, asset: [after] }) : {} });
+        return ok({ outcome: applied ? "applied" : "not-applied", before: taxRow(args.kind, before), after: after ? taxRow(args.kind, after) : null, applied, ...after ? save.said(after) : {} });
       }, args)
     },
     {
@@ -160790,8 +160774,8 @@ async function manageSnippets(args, h, gw) {
   const folders2 = rows3.filter((r) => r.isFolder).map((r) => ({ id: idOf4(r), name: r.name }));
   if (a === "list") return ok({ snippets: rows3.filter((r) => !r.isFolder).map(snippetRow), folders: folders2 });
   const refuse6 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
-  const write2 = async (method, path2, body3, through = gw) => {
-    const r = await through.call(method, path2, body3, { base: SERVICES8 });
+  const write2 = async (method, path2, body3) => {
+    const r = await gw.call(method, path2, body3, { base: SERVICES8 });
     return r.ok ? { json: r.json } : { error: fromHttp(r.status, r.json) };
   };
   const folderKnown = (id) => id === "" || folders2.some((f) => f.id === id);
@@ -160836,15 +160820,13 @@ async function manageSnippets(args, h, gw) {
   if (!Object.keys(changes).length && args.name === void 0) return refuse6("update needs name, body, subject or html.", "Pass at least one.");
   const put = { name: args.name ?? row.name, template: { ...row.template, ...changes }, useForLiveChat: row.useForLiveChat ?? false, urlAttachments: row.urlAttachments ?? [] };
   if (!args.confirm) return preview2({ before: snippetRow(row), put });
-  const save = leavingOut(gw, { read: row, named: { name: put.name, template: changes } });
-  const w = await write2("PUT", path, put, save.gw);
+  const w = await write2("PUT", path, put);
   if (w.error) return w.error;
-  let after;
   const applied = await seenAfter(gw, loc2, h, (l) => {
-    const r = after = l.find((x) => idOf4(x) === args.id);
+    const r = l.find((x) => idOf4(x) === args.id);
     return !!r && r.name === put.name && Object.entries(changes).every(([k, v]) => r.template?.[k] === v);
   });
-  return ok({ id: args.id, applied, ...after ? save.said(after) : {} });
+  return ok({ id: args.id, applied });
 }
 var VIEWS = "/conversations/filters/custom-views";
 var DRAFTS = "/conversations/messages/drafts";
@@ -237398,14 +237380,14 @@ function moveStep(templates, stepId, afterId) {
     throw new Error(`moveStep: '${step.name ?? stepId}' has no predecessor (it is the workflow's entry step) \u2014 the entry cannot be moved; put a new head in front of it with insertBefore instead.`);
   const stepOldNext = typeof step.next === "string" ? step.next : null;
   if (anchor.type === "loop") {
-    const without2 = templates.filter((t) => t.id !== stepId).map((t) => {
+    const without = templates.filter((t) => t.id !== stepId).map((t) => {
       let n = t;
       if (n.next === stepId) n = { ...n, next: stepOldNext };
       if (n.id === stepOldNext) n = { ...n, parentKey: oldPred.id };
       if (n.type === "loop" && n.attributes?.exitNext === stepId) n = { ...n, attributes: { ...n.attributes, exitNext: stepOldNext } };
       return n;
     });
-    const put = insertAfter(without2, step, afterId);
+    const put = insertAfter(without, step, afterId);
     const at4 = new Map(put.templates.map((t) => [t.id, t]));
     return { templates: templates.map((t) => at4.get(t.id)), diff: { createdSteps: [], modifiedSteps: [.../* @__PURE__ */ new Set([oldPred.id, ...stepOldNext ? [stepOldNext] : [], stepId, ...put.diff.modifiedSteps])], deletedSteps: [] } };
   }
@@ -247456,7 +247438,7 @@ function parseConvaiPartialIR(ir) {
 var PROMPT_KEYS = ["goal", "personality", "instructions"];
 var GHL_DEFAULT_PROMPTS = { goal: "7546163ddfa25008", personality: "a13b179188ca1b29", instructions: "a9e52c17f84b0158" };
 var digest = (text4) => createHash12("sha256").update(text4).digest("hex").slice(0, 16);
-var holdsDefaultPrompts = (record2) => nonEmpty(record2?.fullPrompt) && PROMPT_KEYS.every((k) => typeof record2[k] === "string" && digest(record2[k]) === GHL_DEFAULT_PROMPTS[k]);
+var isFilledByHighLevel = (key, before, after) => PROMPT_KEYS.includes(key) && !nonEmpty(before) && typeof after === "string" && digest(after) === GHL_DEFAULT_PROMPTS[key];
 var nonEmpty = (v) => typeof v === "string" && v.trim() !== "";
 var AUTH_HEADER = "ai";
 var DEFAULT_WAIT = { value: 2, unit: "seconds" };
@@ -247903,7 +247885,7 @@ function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable, defaultMo
     if (alsoFields.length) {
       throw new IRError2(
         "FULLPROMPT_OWNS_PROMPT",
-        `the spec sets fullPrompt AND [${alsoFields.join(", ")}], which is ambiguous: the bot answers from fullPrompt once it is stored and the three fields are then frozen (live 2026-09-29). Nothing was sent. Pass the whole prompt as fullPrompt (the builder writes "## Personality \u2026 ## Goal \u2026 ## Instructions \u2026"), or the three fields without it.`
+        `the spec sets fullPrompt AND [${alsoFields.join(", ")}], which is ambiguous: the bot answers from fullPrompt once it is stored, not from the three fields (live 2026-09-29). Nothing was sent. Pass the whole prompt as fullPrompt (the builder writes "## Personality \u2026 ## Goal \u2026 ## Instructions \u2026"), or the three fields without it.`
       );
     }
   }
@@ -248030,19 +248012,21 @@ function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId
   const norm = parseConvaiPartialIR(partialIr);
   checkRichElementSettings(norm.richElementSettings, { botType: norm.botType ?? current.botType ?? "PROMPT_BASED_BOT" });
   const storedFullPrompt = nonEmpty(current.fullPrompt) ? current.fullPrompt : null;
-  const clears = (k) => partialIr[k] === "" && (storedFullPrompt !== null || nonEmpty(norm.fullPrompt));
-  const fieldsAsked = PROMPT_KEYS.filter((k) => partialIr?.[k] !== void 0 && !clears(k));
+  const fieldsAsked = PROMPT_KEYS.filter((k) => partialIr?.[k] !== void 0);
   const fullPromptOwns = (message) => Object.assign(new IRError2("FULLPROMPT_OWNS_PROMPT", message), { currentFullPrompt: storedFullPrompt });
+  if (fieldsAsked.length && fieldsAsked.every((k) => partialIr[k] === "") && (storedFullPrompt || nonEmpty(norm.fullPrompt))) {
+    throw fullPromptOwns(`HighLevel ignores an empty text in [${fieldsAsked.join(", ")}] beside a fullPrompt: it clears nothing (live 2026-12-24). Nothing was sent. Leave the three out; what the bot says stands in fullPrompt.`);
+  }
   if (norm.fullPrompt !== void 0) {
     if (!nonEmpty(norm.fullPrompt)) throw new IRError2("SCHEMA", "fullPrompt must be a non-empty string: the whole prompt, as the builder stores it. An empty one is not written (its effect is unmeasured).");
     if (fieldsAsked.length) {
-      throw fullPromptOwns(`the spec sets fullPrompt AND [${fieldsAsked.join(", ")}], which is ambiguous: the bot answers from fullPrompt once it is stored, and the three fields are then frozen. Nothing was sent. Pass the whole prompt as fullPrompt alone.`);
+      throw fullPromptOwns(`the spec sets fullPrompt AND [${fieldsAsked.join(", ")}], which is ambiguous: the bot answers from fullPrompt once it is stored, and not from the three fields. Nothing was sent. Pass the whole prompt as fullPrompt alone.`);
     }
     if ((current.botType ?? "PROMPT_BASED_BOT") !== "PROMPT_BASED_BOT") {
       throw new IRError2("SPEC_KEY_UNAPPLIED", `fullPrompt is the prompt bot's builder field; this agent is ${current.botType}. Nothing was sent.`);
     }
   } else if (storedFullPrompt && fieldsAsked.length) {
-    throw fullPromptOwns(`this agent's prompt lives in fullPrompt (the current builder saved it), so the bot answers from fullPrompt and [${fieldsAsked.join(", ")}] are frozen: GHL ignores a write to them (live 2026-09-29). Nothing was sent. Pass the whole new prompt as spec.fullPrompt; the stored one is returned as currentFullPrompt.`);
+    throw fullPromptOwns(`this agent's prompt lives in fullPrompt (the current builder saved it), so the bot answers from fullPrompt, not from [${fieldsAsked.join(", ")}] (live 2026-09-29). Nothing was sent. Pass the whole new prompt as spec.fullPrompt; the stored one is returned as currentFullPrompt.`);
   }
   if (current.botType !== "FLOW_BUILDER_BOT" && !storedFullPrompt && !PROMPT_KEYS.some((k) => nonEmpty(current[k]))) {
     throw new IRError2(
@@ -248131,12 +248115,9 @@ function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId
   body3.actions = null;
   setKeys.add("actions");
   const writeOnlyKeys = ["actions"];
-  if (nonEmpty(body3.fullPrompt) && (body3.botType ?? "PROMPT_BASED_BOT") === "PROMPT_BASED_BOT") {
-    for (const k of PROMPT_KEYS) if (!nonEmpty(body3[k])) body3[k] = "";
-  }
   if (leaveModel && norm.llm === void 0) delete body3.llm;
   const cleaned = applyBotTypeCleanup(body3);
-  const collateralKeys = Object.keys(cleaned).filter((k) => !setKeys.has(k));
+  const collateralKeys = [.../* @__PURE__ */ new Set([...Object.keys(cleaned), ...nonEmpty(cleaned.fullPrompt) ? PROMPT_KEYS : []])].filter((k) => !setKeys.has(k));
   return {
     method: "PUT",
     path: `/ai-employees/employees/${agentId}`,
@@ -248144,8 +248125,6 @@ function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId
     authHeader: AUTH_HEADER,
     collateralKeys,
     writeOnlyKeys,
-    // What the caller named and what this compiler sets, in the shape of the body; of a merged summary only the caller's part.
-    named: { ...Object.fromEntries([...setKeys].map((k) => [k, cleaned[k]])), ...norm.summary !== void 0 ? { summary: norm.summary } : {} },
     // Which field the bot answers from after this write: fullPrompt once one is stored, else the three fields.
     promptOwner: nonEmpty(cleaned.fullPrompt) ? "fullPrompt" : "fields"
   };
@@ -250061,7 +250040,7 @@ var partitionVerification = (actual, expected) => {
 var classify = (actual, expected, path = "") => {
   if (expected === void 0) return emptyClass();
   if (expected === null || typeof expected !== "object") {
-    return Object.is(actual, expected) || expected === "" && actual === null ? { mismatches: [], unverified: [], confirmed: [path || "$"] } : { mismatches: [path || "$"], unverified: [], confirmed: [] };
+    return Object.is(actual, expected) ? { mismatches: [], unverified: [], confirmed: [path || "$"] } : { mismatches: [path || "$"], unverified: [], confirmed: [] };
   }
   if (Array.isArray(expected)) {
     if (!Array.isArray(actual) || actual.length !== expected.length) {
@@ -250200,7 +250179,7 @@ async function executeAgentPlan({ plan: plan2, gw, verifyExpected } = {}) {
 }
 var isNothing = (v) => v === void 0 || v === null || v === "";
 async function executeAgentUpdate({ plan: plan2, gw } = {}) {
-  const { update, collateralKeys = [], before = {}, expected = {} } = plan2 ?? {};
+  const { update, collateralKeys = [], before = {}, expected = {}, isKnown = () => false } = plan2 ?? {};
   if (!update) return { ok: false, code: "AGENT_PLAN_INVALID", phase: "plan", detail: "no update in the plan" };
   const put = await gw.call(update.method ?? "PUT", update.path, update.body);
   if (!put?.ok) {
@@ -250225,16 +250204,20 @@ async function executeAgentUpdate({ plan: plan2, gw } = {}) {
   const after = readShape(reread2.json?.employee ?? reread2.json);
   const { mismatches, unverified, confirmed } = partitionVerification(after, expected);
   const changed2 = [];
+  const known = [];
   const beforeRead = readShape(before);
   for (const key of collateralKeys) {
     const b = beforeRead?.[key];
     const a = after?.[key];
-    if (JSON.stringify(b) !== JSON.stringify(a) && !(isNothing(b) && isNothing(a))) changed2.push({ key, before: b, after: a });
+    if (JSON.stringify(b) === JSON.stringify(a) || isNothing(b) && isNothing(a)) continue;
+    if (isKnown(key, b, a)) known.push(key);
+    else changed2.push({ key, before: b, after: a });
   }
   const report = {
     agentId: update.path.split("/").pop(),
     after,
     // the record as it reads now, for the caller's own notes
+    known,
     verification: { verified: mismatches.length === 0, mismatches, unverified, confirmed },
     collateral: { unchanged: changed2.length === 0, changed: changed2 }
   };
@@ -251841,7 +251824,6 @@ function readProjectLintPack(state2, locationId) {
   }
 }
 var statesFor = (args, deps, more = {}) => accountStates({ locationId: args.locationId, ai: () => deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state, ...more.gw }), backend: () => deps.makeGw({ loc: args.locationId, state: deps.state, ...more.gw }), pace: more.pace });
-var DEFAULT_PROMPTS_NOTE = `Beside fullPrompt, HighLevel's own default texts stand in goal, personality and instructions; the goal is to book an appointment. Nobody has seen if the bot reads them. A change does not touch them by itself. To clear them: update_convai_agent with spec {goal: "", personality: "", instructions: ""}.`;
 function aiPlanOrRefusal(kind, args, more) {
   try {
     return { plan: compileAiAgentPlan(kind, args, more) };
@@ -254223,7 +254205,7 @@ var TOOLS2 = [
     name: "update_convai_agent",
     description: describe3(
       "update_convai_agent",
-      `Update a Conversation AI agent by READ-MERGE-WRITE GETs the current record, overlays your spec, applies the builder's own bot-type cleanup, PUTs the WHOLE record, re-reads, and diffs every field the update did not set (a partial PUT merged on 2026-10-30; a reset was reported 2026-08-28, so the whole record is still sent). Any collateral change fails with AGENT_COLLATERAL_CHANGED. llm {primary, secondary} takes ids from get_ai_agent_options product:"conversation_ai" models (e.g. Claude/Gemini). outboundOpeningMessage {mode ai_generated|static, body \u2264200 words}, outboundDisclaimer {enabled, style concise|custom, customText}, richElementSettings {enabled, customRulesOnly, elements, customInstructions} (prompt bots only) are sent whole: omitting or emptying customInstructions DELETES the stored rules. FLOW_BUILDER_BOT_V2: only cancelEnabled/rescheduleEnabled, as the V2 editor's partial PUT; anything else (name, mode, prompt\u2026) is refused, edit it in the editor. PROMPT: an agent saved in the current builder stores its prompt as one fullPrompt document; the bot then answers from it and GHL ignores writes to personality/goal/instructions (live 2026-09-29). Pass spec.fullPrompt (the whole text; it switches the agent to fullPrompt for good). The three fields on such an agent, or with fullPrompt, refuse with FULLPROMPT_OWNS_PROMPT before any write, returning currentFullPrompt. The result names promptOwner. cancelEnabled/rescheduleEnabled apply to a FLOW bot; on a prompt bot they are refused (set them on the appointmentBooking action). SEND-CLASS: changing mode to auto-pilot or suggestive reads the agent's outbound configs and triggers; if a trigger or config is enabled, or they cannot be read, the preview names data.preview.arms and sendClass, and the write also needs acknowledge:<sendClass.ackToken> (ask the human first; SEND_CLASS_ACK_REQUIRED otherwise). Previews by default; confirm:true writes.`
+      `Update a Conversation AI agent by READ-MERGE-WRITE GETs the current record, overlays your spec, applies the builder's own bot-type cleanup, PUTs the WHOLE record, re-reads, and diffs every field the update did not set (a partial PUT merged on 2026-10-30; a reset was reported 2026-08-28, so the whole record is still sent). Any collateral change fails with AGENT_COLLATERAL_CHANGED. llm {primary, secondary} takes ids from get_ai_agent_options product:"conversation_ai" models (e.g. Claude/Gemini). outboundOpeningMessage {mode ai_generated|static, body \u2264200 words}, outboundDisclaimer {enabled, style concise|custom, customText}, richElementSettings {enabled, customRulesOnly, elements, customInstructions} (prompt bots only) are sent whole: omitting or emptying customInstructions DELETES the stored rules. FLOW_BUILDER_BOT_V2: only cancelEnabled/rescheduleEnabled, as the V2 editor's partial PUT; anything else (name, mode, prompt\u2026) is refused, edit it in the editor. PROMPT: an agent saved in the current builder stores its prompt as one fullPrompt document; the bot then answers from it, not from personality/goal/instructions (live 2026-09-29). Pass spec.fullPrompt (the whole text; it switches the agent to fullPrompt for good). The three fields on such an agent, or with fullPrompt, refuse with FULLPROMPT_OWNS_PROMPT before any write, returning currentFullPrompt. The result names promptOwner. cancelEnabled/rescheduleEnabled apply to a FLOW bot; on a prompt bot they are refused (set them on the appointmentBooking action). SEND-CLASS: changing mode to auto-pilot or suggestive reads the agent's outbound configs and triggers; if a trigger or config is enabled, or they cannot be read, the preview names data.preview.arms and sendClass, and the write also needs acknowledge:<sendClass.ackToken> (ask the human first; SEND_CLASS_ACK_REQUIRED otherwise). Previews by default; confirm:true writes.`
     ),
     inputSchema: schema({
       locationId: external_exports.string(),
@@ -254272,7 +254254,7 @@ var TOOLS2 = [
             fail(
               "FULLPROMPT_OWNS_PROMPT",
               error51.message,
-              'Nothing was sent. Resend with the whole new prompt as spec.fullPrompt and without personality, goal or instructions ("" clears one of them).'
+              "Nothing was sent. Resend with the whole new prompt as spec.fullPrompt and without personality, goal or instructions."
             ),
             { currentFullPrompt: error51.currentFullPrompt ?? null }
           );
@@ -254302,19 +254284,19 @@ var TOOLS2 = [
           CODES.CONFIRM_REQUIRED,
           "Agent update preview is ready; no write was made.",
           "Review data.preview.changingKeys and data.preview.collateralKeys, then repeat with confirm:true." + (preview2.sendClass ? " This mode change can make the agent start conversations on its own (data.preview.arms): tell the human what data.preview.sendClass.consequence says and get their yes, then repeat with confirm:true AND acknowledge set to data.preview.sendClass.ackToken (required; it is bound to this exact PUT body)." : "")
-        ), { preview: { ...preview2, ...modelNote(), ...holdsDefaultPrompts(record2) ? { promptNote: DEFAULT_PROMPTS_NOTE } : {} } });
+        ), { preview: { ...preview2, ...modelNote() } });
       }
       const ackRefusal = requireSendAck(args, arming?.sendClass ?? null, { method: "PUT", path, wireBody: plan2.body });
       if (ackRefusal) return { ...ackRefusal, data: { ...ackRefusal.data, preview: preview2 } };
       const writeOnly = new Set(plan2.writeOnlyKeys ?? []);
       const expected = {};
       for (const k of changingKeys) if (!writeOnly.has(k)) expected[k] = plan2.body[k];
-      const save = leavingOut(gw, { read: record2, named: plan2.named ?? plan2.body, shape: (json3) => json3?.employee ?? json3 });
+      const save = leavingOut(gw, { read: record2, named: changingKeys, shape: (json3) => json3?.employee ?? json3 });
       const report = await executeAgentUpdate({
-        plan: { update: { method: "PUT", path, body: plan2.body }, collateralKeys: plan2.collateralKeys, before: record2, expected },
+        plan: { update: { method: "PUT", path, body: plan2.body }, collateralKeys: plan2.collateralKeys, before: record2, expected, isKnown: isFilledByHighLevel },
         gw: save.gw
       });
-      const data2 = { preview: preview2, verification: report.verification, collateral: report.collateral, promptOwner: plan2.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...holdsDefaultPrompts(report.after) ? { promptNote: DEFAULT_PROMPTS_NOTE } : {} };
+      const data2 = { preview: preview2, verification: report.verification, collateral: report.collateral, promptOwner: plan2.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...report.known?.length ? { promptNote: `HighLevel has put its own old standard texts into ${report.known.join(", ")}, as it does when a bot is saved in its app. Nobody has seen yet if a bot with a fullPrompt reads them.` } : {} };
       return report.ok ? ok(data2) : withFailureData2(fail(
         report.code ?? CODES.ENGINE_ABORT,
         report.detail ?? "The agent update did not verify.",
@@ -254390,14 +254372,11 @@ var TOOLS2 = [
           "Review data.preview.body, then repeat with confirm:true."
         ), { preview: preview2 });
       }
-      const flat = (record2) => ({ ...record2?.agentSettings, ...record2 });
-      const save = leavingOut(gw, { read: flat(before), named: Object.fromEntries(Object.keys(plan2.body).map((k) => [k, args.spec[k] ?? true])), shape: (json3) => flat(json3?.agent ?? json3) });
-      const report = await executeVoiceAiUpdate({ plan: plan2, before, gw: save.gw, serverMessage });
+      const report = await executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage });
       const data2 = {
         preview: preview2,
         verification: report.verification,
         collateral: report.collateral,
-        ...save.said(),
         ...report.written ? { written: report.written, restored: report.restored, values: report.values } : {},
         ...report.diverged ? { diverged: report.diverged } : {},
         ...report.warning ? { warning: report.warning } : {}
@@ -257546,7 +257525,7 @@ var TOOLS2 = [
         );
       }
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
-      const save = leavingOut(gw, { on: /\/(posts|offers)\/[^/]+$/, named: Object.fromEntries(["title", "description", "visibility", "contentType", "embedJson", "sequenceNo", "categoryId", "productId", "productIds", "commentPermission", "type", "amount", "currency", "interval", "intervalCount", "setupFee", "trialDays", "numberOfPayments", "isLivePaymentMode"].map((k) => [k, true])) });
+      const save = leavingOut(gw, { on: /\/(posts|offers)\/[^/]+$/, named: ["title", "description", "visibility", "contentType", "embedJson", "sequenceNo", "categoryId", "productId", "productIds", "commentPermission", "type", "amount", "currency", "interval", "intervalCount", "setupFee", "trialDays", "numberOfPayments", "isLivePaymentMode"] });
       const report = await buildCourse({
         gw: save.gw,
         spec: courseSpec,
@@ -259401,8 +259380,8 @@ var TOOLS2 = [
         )
       );
       let checkResponse = null;
-      const stepsOf2 = (doc) => stripNullNext(doc?.workflowData?.templates ?? []);
-      const otherSteps = (doc) => ![freshResponse.json, body3].some((ours) => sameValue(stepsOf2(doc), stepsOf2(ours)));
+      const stepsOf = (doc) => stripNullNext(doc?.workflowData?.templates ?? []);
+      const otherSteps = (doc) => ![freshResponse.json, body3].some((ours) => sameValue(stepsOf(doc), stepsOf(ours)));
       const OTHER_STEPS = "Its steps are not the ones that this call validated: another person changed the steps in between.";
       const stateOf = (doc) => ({ status: doc?.status ?? null, version: doc?.version ?? null, otherSteps: otherSteps(doc) });
       const beforeState = stateOf(freshResponse.json);
