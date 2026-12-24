@@ -248287,8 +248287,7 @@ function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId
   setKeys.add("actions");
   const writeOnlyKeys = ["actions"];
   if (gone.length && norm.llm === void 0) delete body3.llm;
-  if (norm.llm?.secondary === null && !isPromptBot) throw new IRError2("SCHEMA", "llm.secondary:null takes the second model away on a prompt bot only; on this kind of bot nobody has tried it. Nothing was sent.");
-  if (norm.llm !== void 0) body3.llm = isPromptBot ? bothModels(current.llm, norm.llm, gone) : norm.llm;
+  if (norm.llm !== void 0) body3.llm = bothModels(current.llm, norm.llm, gone);
   const cleaned = applyBotTypeCleanup(body3);
   const named5 = Object.keys(cleaned).filter((k) => setKeys.has(k) && k !== "locationId" && k !== "actions");
   const isAlone = isPromptBot && named5.length > 0 && named5.every((k) => SENT_ALONE.has(k));
@@ -248310,8 +248309,8 @@ function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId
     isAlone,
     // What was named stands there already.
     isEmpty: isAlone && Object.keys(sent).length === 1,
-    // The read shows these when they are stored. So a named one that it does not show is not stored.
-    mustShow: isPromptBot ? named5.filter((k) => SENT_ALONE.has(k) || STYLE_KEYS3.includes(k)) : [],
+    // The read shows these when they are stored. So a named one that it does not show is not stored. On another kind of bot: the models, when the read had them.
+    mustShow: named5.filter((k) => isPromptBot ? SENT_ALONE.has(k) || STYLE_KEYS3.includes(k) : k === "llm" && Boolean(current.llm)),
     ...norm.llm?.secondary === null ? { mustBeGone: ["llm.secondary"] } : {},
     // Which field the bot answers from after this write: fullPrompt once one is stored, else the three fields.
     promptOwner: storedFullPrompt || nonEmpty(cleaned.fullPrompt) ? "fullPrompt" : "fields"
@@ -248326,6 +248325,7 @@ function checkWhatIsIgnored(current, norm) {
 }
 function bothModels(stored2, asked, gone) {
   const kept = Object.fromEntries(["primary", "secondary"].filter((k) => asked[k] === void 0 && stored2?.[k] && !gone.includes(stored2[k])).map((k) => [k, stored2[k]])), llm = { ...kept, ...asked };
+  if (llm.secondary === null) delete llm.secondary;
   if (!llm.primary && gone.includes(stored2?.primary)) throw new IRError2("SCHEMA", `HighLevel does not offer the first model of this bot, ${stored2.primary}, any more. Nothing was sent. Name llm.primary too.`);
   if (llm.primary && llm.primary === llm.secondary) {
     const [other, place] = asked.primary === void 0 ? ["primary", "first"] : ["secondary", "second"];
@@ -254594,7 +254594,7 @@ var TOOLS2 = [
       let { plan: plan2, refusal: refusal3 } = compile2([]);
       if (refusal3) return refusal3;
       if (plan2.isEmpty) return ok({ unchanged: true, note: "The bot holds exactly this already. Nothing was sent." });
-      const llm = args.spec.llm, kept = llm === void 0 ? record2.llm : plan2.mustShow?.includes("llm") ? Object.fromEntries(Object.entries(record2.llm ?? {}).filter(([k]) => !(k in llm))) : {};
+      const llm = args.spec.llm, kept = llm === void 0 ? record2.llm : Object.fromEntries(Object.entries(record2.llm ?? {}).filter(([k]) => !(k in llm)));
       const models = await modelLook(plan2.partialV2 ? { states: null } : { named: llm, stored: kept, states: statesFor(args, deps) });
       if (models.refusal) return models.refusal;
       if (models.gone.length) ({ plan: plan2, refusal: refusal3 } = compile2(models.gone));
