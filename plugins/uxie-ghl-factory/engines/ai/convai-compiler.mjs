@@ -34,7 +34,7 @@ function defaultSummary() {
 
 // Build the full create-body. Field names, order, and static defaults trace 1:1 to
 // convai-create.json's `request_body`.
-function buildCreateBody(ir, { locationId }) {
+function buildCreateBody(ir, { locationId, defaultModel }) {
   const wait = ir.wait ?? {};
   const sleep = ir.sleep ?? {};
   const style = responseStyleFields(ir);
@@ -87,13 +87,16 @@ function buildCreateBody(ir, { locationId }) {
     isObjectiveBuilderEnabled: ir.isObjectiveBuilderEnabled ?? false,
     aiResponseLengthEnabled: style.aiResponseLengthEnabled ?? false,
     responseLength: style.responseLength ?? 'balanced',
-    // Only when authored: applyBotTypeCleanup drops an empty llm, and the server picks its default. A fullPrompt create
-    // follows the builder, which defaults and REQUIRES llm.primary "gpt-4.1" (AB/853927@542453, validator @572046).
-    ...(ir.llm ? { llm: { ...ir.llm } } : ir.fullPrompt !== undefined ? { llm: { primary: BUILDER_DEFAULT_LLM } } : {}),
+    // Only when authored: applyBotTypeCleanup drops an empty llm, and the server picks its default. The builder REQUIRES a first model
+    // for a fullPrompt create (validator AB/853927@572046), so the caller passes defaultModel: the one that HighLevel's list calls default
+    // (needsModel says when). Never a fixed name here: gpt-4.1 stood here, HighLevel took it off the list, and every such create ended in a
+    // false AGENT_VERIFICATION_FAILED (bl-1607, live 2026-12-24).
+    ...(needsModel(ir) && defaultModel ? { llm: { primary: defaultModel, ...ir.llm } } : ir.llm ? { llm: { ...ir.llm } } : {}),
   };
 }
 
-export const BUILDER_DEFAULT_LLM = 'gpt-4.1';
+/** A bot with the one prompt of the current builder, and no first model named. */
+const needsModel = (ir) => ir.fullPrompt !== undefined && !ir.llm?.primary;
 
 // The builder renumbers priority 1..n on every save (AB/853927@544724) and mints each trigger's id client-side
 // (`kbt_<ms>_<7 chars>`, as stored). A caller's id is kept.
@@ -541,7 +544,7 @@ export function uiSaveViolations(body, botType) {
 // body the UI would in fact accept is its own kind of wrong.
 const FATAL_FOR_FLOW_BOT = new Set(['toneEmpty', 'errorMaxTones', 'selectChannel']);
 
-export function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable } = {}) {
+export function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable, defaultModel } = {}) {
   if (ir?.botType === V2) {
     throw new IRError('V2_CREATE_UNSUPPORTED', `create_convai_agent does not create ${V2} agents: GHL makes one as an employee `
       + `plus an agent-studio agent and version (two creates), and only the editor's create was captured. ${V2_EDITOR} Nothing was sent.`);
@@ -584,7 +587,7 @@ export function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable } =
   // `422 "tones is only allowed when bot type is FLOW_BUILDER_BOT"` — every prompt-bot creation
   // through this tool failed (live, designated test sub-account, 2026-09-07). buildCreateBody
   // fills defaults for the full field set, so the filter has to run after it, exactly as on update.
-  const rawBody = buildCreateBody(norm, { locationId });
+  const rawBody = buildCreateBody(norm, { locationId, defaultModel });
   const body = applyBotTypeCleanup(rawBody);
   // Dropped keys are NAMED, never silently removed — the same doctrine the edit ops follow. A
   // caller who authored tones on a prompt bot asked for something this bot type cannot carry.
@@ -619,7 +622,7 @@ export function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable } =
   }
   const create = { method: 'POST', path: '/ai-employees/employees', body };
   const actions = (norm.actions ?? []).map((a) => compileConvaiAction(a, { agentId: null, locationId }));
-  return { create, actions, authHeader: AUTH_HEADER };
+  return { create, actions, authHeader: AUTH_HEADER, needsModel: needsModel(norm) && !defaultModel };
 }
 
 // IR key -> wire key, for the scalar fields a partial update may touch directly.
@@ -682,8 +685,10 @@ const NON_FORM_KEYS = ['skipIfAlreadyFilled', 'botInitialMessage', 'steps', 'not
 // them could not write ANY agent whose GET carried them (R-143, D-68: every agent-level edit on
 // an agent with `workingHours: null` failed; the mode switch in backlog 28 failed the same way).
 // The raw recipe that works strips exactly these two alongside the keys already listed here.
+// `builtWithAi` came on 2026-12-24 and stopped every change of every chat bot (bl-1606). The next such key is left out by the save itself
+// (mcp-internal/core/left-out.mjs), so this list only saves a request.
 const SERVER_KEYS = new Set(['id', '_id', 'dateAdded', 'dateUpdated', 'createdAt', 'updatedAt', 'deleted', 'traceId',
-  'employeeType', 'errors', 'isDeleted', 'rootParentAgentId', 'workingHours', 'steps']);
+  'employeeType', 'errors', 'isDeleted', 'rootParentAgentId', 'workingHours', 'steps', 'builtWithAi']);
 
 // Keys the GET returns as `{}` when unconfigured and the PUT then refuses field by field. See
 // compileConvaiUpdateFromRecord for the measurement; `promptId` is not here because it is a real
@@ -738,7 +743,7 @@ export function applyBotTypeCleanup(body, flags = {}) {
 //
 // `collateralKeys` is every writable key this update does NOT set — the keys the caller must
 // prove unchanged after the write, which is the only way to know a reset did not happen.
-export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId } = {}) {
+export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId, leaveModel = false } = {}) {
   if (!agentId) throw new IRError('MISSING_FIELD', 'compileConvaiUpdateFromRecord requires agentId');
   if (!current || typeof current !== 'object' || Array.isArray(current)) {
     throw new IRError('SCHEMA',
@@ -882,6 +887,9 @@ export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, loc
   setKeys.add('actions');
   const writeOnlyKeys = ['actions'];
 
+  // HighLevel does not offer the stored model any more: sent back, it stores another one in its place (bl-1607). The PUT merges, so it stays out.
+  if (leaveModel && norm.llm === undefined) delete body.llm;
+
   const cleaned = applyBotTypeCleanup(body);
   const collateralKeys = Object.keys(cleaned).filter((k) => !setKeys.has(k));
   return {
@@ -891,6 +899,8 @@ export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, loc
     authHeader: AUTH_HEADER,
     collateralKeys,
     writeOnlyKeys,
+    // What the caller named and what this compiler sets, in the shape of the body; of a merged summary only the caller's part.
+    named: { ...Object.fromEntries([...setKeys].map((k) => [k, cleaned[k]])), ...(norm.summary !== undefined ? { summary: norm.summary } : {}) },
     // Which field the bot answers from after this write: fullPrompt once one is stored, else the three fields.
     promptOwner: nonEmpty(cleaned.fullPrompt) ? 'fullPrompt' : 'fields',
   };

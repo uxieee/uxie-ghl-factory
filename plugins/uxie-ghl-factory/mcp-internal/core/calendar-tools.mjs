@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { CODES, ok, fail, fromHttp } from './errors.mjs';
 import { isSafeId } from './course-tools.mjs';
 import { hoursToSend, sameHours, teamOf } from './calendar-hours.mjs';
+import { leavingOut } from './left-out.mjs';
 
 const SERVICES = 'https://services.leadconnectorhq.com';
 const BACKEND = 'https://backend.leadconnectorhq.com';
@@ -243,7 +244,7 @@ export function makeCalendarTools(deps) {
           return ok({ preview: true, eventId: args.eventId, changed, body,
             note: 'Preview only: one read, no write. Confirm to send this body and read the event back on a separate request.' });
         }
-        const put = await gw.call('PUT', `/events-management/event/${args.eventId}`, body);
+        const save = leavingOut(gw, { read: { location: before.location }, named: { ...body, location: { type: patch.locationType } } }), put = await save.gw.call('PUT', `/events-management/event/${args.eventId}`, body);
         if (!put.ok) return { ...fromHttp(put.status, put.json), httpStatus: put.status };
         const { ev: after, error: readError } = await readEvent(gw, args.eventId, args.locationId);
         if (readError) return { ...readError, note: 'the PUT answered 2xx but the read-back failed; the change is unverified' };
@@ -256,7 +257,7 @@ export function makeCalendarTools(deps) {
           outcome: appliedCount === changed.length ? 'applied' : appliedCount ? 'partial' : 'not-applied',
           eventId: args.eventId,
           changes,
-          otherKeysChanged,
+          otherKeysChanged, ...save.said(after),
           readBack: 'event read on a separate GET after the PUT',
         });
       }, args),
@@ -441,7 +442,7 @@ function makeR4Tools({ describe, schema, guard }) {
         for (const k of SCHEDULE_READ_ONLY) delete body[k];
         for (const k of changed) body[k] = patch[k];
         if (!args.confirm) return ok({ preview: true, scheduleId: args.scheduleId, changed, body, note: PREVIEW_NOTE });
-        const put = await gw.call('PUT', `/calendars/schedules/${args.scheduleId}`, body);
+        const save = leavingOut(gw, { read: before, named: patch }), put = await save.gw.call('PUT', `/calendars/schedules/${args.scheduleId}`, body);
         if (wrote(put)) return wrote(put);
         const { sched: after, error: readError } = await readSchedule(gw, args.scheduleId, args.locationId);
         if (readError) return { ...readError, note: 'the PUT answered 2xx but the read-back failed; the change is unverified' };
@@ -449,7 +450,7 @@ function makeR4Tools({ describe, schema, guard }) {
         return ok({
           outcome: outcomeOf(changed.filter((k) => changes[k].applied).length, changed.length),
           scheduleId: args.scheduleId, changes,
-          otherKeysChanged: keyDiff(before, after, [...changed, ...STAMP_KEYS]),
+          otherKeysChanged: keyDiff(before, after, [...changed, ...STAMP_KEYS]), ...save.said(after),
           readBack: 'schedule read on a separate GET after the PUT',
         });
       }, args),
@@ -492,13 +493,14 @@ function makeR4Tools({ describe, schema, guard }) {
         }
         if (changed.includes('timezonePreference')) body.userTimezonePreference = { ...patch.timezonePreference };
         if (!args.confirm) return ok({ preview: true, changed, body, note: PREVIEW_NOTE });
-        const put = await gw.call('POST', '/calendars/user-settings/features', body);
+        const named = { calendarFilters: { meetings: { activeView: patch.activeView } }, userTimezonePreference: patch.timezonePreference };
+        const save = leavingOut(gw, { read: before, named }), put = await save.gw.call('POST', '/calendars/user-settings/features', body);
         if (wrote(put)) return wrote(put);
         const { features: after, error: readError } = await readFeatures(gw, args.locationId, args.userId);
         if (readError) return { ...readError, note: 'the POST answered 2xx but the read-back failed; the change is unverified' };
         const changes = Object.fromEntries(changed.map((k) => [k, { before: featureValue[k](before), sent: patch[k], after: featureValue[k](after),
           applied: JSON.stringify(featureValue[k](after)) === JSON.stringify(patch[k]) }]));
-        return ok({ outcome: outcomeOf(changed.filter((k) => changes[k].applied).length, changed.length), changes, readBack: 'user settings read on a separate GET after the POST' });
+        return ok({ outcome: outcomeOf(changed.filter((k) => changes[k].applied).length, changed.length), changes, ...save.said(after), readBack: 'user settings read on a separate GET after the POST' });
       }, args),
     },
     {
@@ -570,7 +572,7 @@ function makeR4Tools({ describe, schema, guard }) {
         const body = stripStamps(before);
         body.variants[args.variantIndex].payment.amount = args.amount;
         if (!args.confirm) return ok({ preview: true, serviceId: args.serviceId, variantIndex: args.variantIndex, from: v.payment.amount, to: args.amount, note: PREVIEW_NOTE });
-        const put = await gw.call('PUT', `/calendars/services/${args.serviceId}`, body);
+        const save = leavingOut(gw, { read: before, named: { variants: [{ payment: { amount: args.amount } }] } }), put = await save.gw.call('PUT', `/calendars/services/${args.serviceId}`, body);
         if (wrote(put)) return wrote(put);
         const { svc: after, error: readError } = await readService(gw, args.serviceId, args.locationId);
         if (readError) return { ...readError, note: 'the PUT answered 2xx but the read-back failed; the change is unverified' };
@@ -585,7 +587,7 @@ function makeR4Tools({ describe, schema, guard }) {
           serviceId: args.serviceId,
           changes: { [`variants[${args.variantIndex}].payment.amount`]: { before: v.payment.amount, sent: args.amount, after: got, applied: got === args.amount } },
           variantIdsChanged,
-          otherKeysChanged: keyDiff(b, a, []),
+          otherKeysChanged: keyDiff(b, a, []), ...save.said(after),
           ...(variantIdsChanged ? { variantIdsBefore: variantIds(before), variantIdsAfter: variantIds(after),
             warning: 'The PUT rewrote the variantId of one or more variants. Anything holding the old variant ids (links, bookings) may need the new ones.' } : {}),
           readBack: 'service read on a separate GET after the PUT',

@@ -413,6 +413,7 @@ export async function executeAgentUpdate({ plan, gw } = {}) {
 
   const report = {
     agentId: update.path.split('/').pop(),
+    after,   // the record as it reads now, for the caller's own notes
     verification: { verified: mismatches.length === 0, mismatches, unverified, confirmed },
     collateral: { unchanged: changed.length === 0, changed },
   };

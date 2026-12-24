@@ -207,7 +207,8 @@ import { executeAgentPlan, executeAgentUpdate, serverMessage } from '../../engin
 import { compileVoiceAiPartialUpdate, executeVoiceAiUpdate } from '../../engines/ai/voiceai-update.mjs';
 import { compileDeploymentIntent, executeDeployment, DEPLOY_PATH, CHANNELS } from '../../engines/ai/deployment.mjs';
 import { compileConvaiUpdateFromRecord } from '../../engines/ai/convai-compiler.mjs';
-import { accountStates, checkBundle, actionRefusal, ACTION_ROUTE, MOST_AGENTS } from './agent-check.mjs';
+import { accountStates, checkBundle, actionRefusal, modelLook, goneModelNote, ACTION_ROUTE, MOST_AGENTS } from './agent-check.mjs';
+import { leavingOut } from './left-out.mjs';
 import { honestWriteTool } from './honest-writes.mjs';
 import { WRITE_RULES } from './write-rules.mjs';
 import { builtVersion, missingSections, pageReadBack, publishPageVersion, versionsBefore } from './page-writes.mjs';
@@ -661,17 +662,17 @@ function readProjectLintPack(state, locationId) {
 /** The state of calendars, workflows, tags … for the check of an agent. A gateway is made only when a read needs it. */
 const statesFor = (args, deps, more = {}) => accountStates({ locationId: args.locationId, ai: () => deps.makeGw({ loc: args.locationId, rail: 'ai', state: deps.state, ...more.gw }), backend: () => deps.makeGw({ loc: args.locationId, state: deps.state, ...more.gw }), pace: more.pace });
 
-function aiPlanOrRefusal(kind, args) {
-  try { return { plan: compileAiAgentPlan(kind, args) }; } catch (error) {
+function aiPlanOrRefusal(kind, args, more) {
+  try { return { plan: compileAiAgentPlan(kind, args, more) }; } catch (error) {
     if (!(error instanceof IRError)) throw error;
     return { refusal: withFailureData(fail(CODES.ENGINE_ABORT, `create rejected (${error.code}): ${error.message}`,
       'The spec was rejected before any request was sent — nothing was created.'), { irCode: error.code }) };
   }
 }
 
-export function compileAiAgentPlan(kind, args) {
+export function compileAiAgentPlan(kind, args, { defaultModel } = {}) {
   if (kind === 'convai') {
-    const compiled = compileConvaiAgent(args.spec, { locationId: args.locationId });
+    const compiled = compileConvaiAgent(args.spec, { locationId: args.locationId, defaultModel });
     // The create wire calls the name employeeName; the read representation calls it name.
     const { employeeName, ...rest } = compiled.create.body;
     return { ...compiled, verifyExpected: { ...rest, name: employeeName } };
@@ -3244,8 +3245,8 @@ export const TOOLS = [
     name: 'create_convai_agent',
     description: `${describe('create_convai_agent', 'Create Conversation AI agent')}. POST the agent, then each action, then a verified re-read. `
       + 'spec: name, mode (off|suggestive|auto-pilot), channels, and a prompt: fullPrompt (the current builder\'s one prompt, '
-      + '"## Personality … ## Goal … ## Instructions …"; the three fields go as "" and llm.primary defaults to gpt-4.1, as the builder '
-      + 'creates) OR goal/personality/instructions, never both. Also botType (PROMPT_BASED_BOT | FLOW_BUILDER_BOT), businessName, wait, '
+      + '"## Personality … ## Goal … ## Instructions …"; the three fields go as "" and llm.primary is HighLevel\'s default of '
+      + 'now) OR goal/personality/instructions, never both. Also botType (PROMPT_BASED_BOT | FLOW_BUILDER_BOT), businessName, wait, '
       + 'sleep, autoPilotMaxMessages, tones (flow), knowledgeBaseIds, knowledgeBaseTriggers [{mode custom|all, knowledgeBaseIds, '
       + 'triggerCondition}] (≤4, priority renumbered), summary, respondToImages/Audio, responseLength, llm {primary, secondary} '
       + '(ids from get_ai_agent_options models, e.g. Claude/Gemini), emailWaitTime + emailWaitTimeUnit '
@@ -3269,19 +3270,25 @@ export const TOOLS = [
     }),
     capabilities: [
       { method: 'GET', path: '/ai-employees/employees/search' },   // the list before the create
+      { method: 'GET', path: '/ai-employees/employees/models' },   // is the model still offered, and which one is the default
       { method: 'POST', path: '/ai-employees/employees' },
       { method: 'POST', path: '/ai-employees/actions' },
       { method: 'GET', path: '/ai-employees/employees/{agentId}' },
     ],
     handler: async (args, deps) => guard(async () => {
-      const { plan, refusal } = aiPlanOrRefusal('convai', args);
-      if (refusal) return refusal;
-      const look = await actionRefusal(plan.actions.map((a) => a.body), statesFor(args, deps));
+      const first = aiPlanOrRefusal('convai', args);
+      if (first.refusal) return first.refusal;
+      const states = statesFor(args, deps), models = await modelLook({ named: args.spec.llm, needsDefault: first.plan.needsModel, states });
+      if (models.refusal) return models.refusal;
+      const { plan } = first.plan.needsModel ? aiPlanOrRefusal('convai', args, { defaultModel: models.fallback }) : first;
+      const look = await actionRefusal(plan.actions.map((a) => a.body), states);
       if (look.refusal) return look.refusal;
-      const preview = { ...aiPlanPreview(plan), ...(look.notes.length ? { notChecked: look.notes } : {}) };
+      look.notes.push(...models.notes);
+      const preview = { ...aiPlanPreview(plan), ...(first.plan.needsModel ? { model: `${models.fallback}, HighLevel's default now, because the spec names none` } : {}), ...(models.retiring.length ? { modelNote: models.retiring.join(' ') } : {}), ...(look.notes.length ? { notChecked: look.notes } : {}) };
+      const wasRead = [...(models.read ? ['the list of models'] : []), ...(look.read ? ['the calendars'] : [])].join(' and ');
       if (args.confirm !== true) return withFailureData(fail(
         CODES.CONFIRM_REQUIRED,
-        `Conversation AI agent preview is ready; ${look.read ? 'the calendars were read, and no write was made' : 'no gateway call or write was made'}.`,
+        `Conversation AI agent preview is ready; ${wasRead ? `${wasRead} ${models.read && !look.read ? 'was' : 'were'} read, and no write was made` : 'no gateway call or write was made'}.`,
         'Review data.preview, then repeat the same locationId and spec with confirm:true to create.',
       ), { preview });
       const report = await executeAgentPlan({ plan, gw: deps.makeGw({ loc: args.locationId, rail: 'ai', state: deps.state }) });
@@ -3335,6 +3342,7 @@ export const TOOLS = [
     capabilities: [
       { method: 'GET', path: '/ai-employees/employees/{agentId}' },
       { method: 'PUT', path: '/ai-employees/employees/{agentId}' },
+      { method: 'GET', path: '/ai-employees/employees/models' },   // is the model still offered
       // Read only when the spec changes mode to auto-pilot or suggestive (the arming check).
       { method: 'GET', path: '/agent-deployment/outbound-configs' },
       { method: 'GET', path: '/agent-deployment/outbound-triggers' },
@@ -3369,7 +3377,12 @@ export const TOOLS = [
         return fail(CODES.ENGINE_ABORT, `update rejected (${error.code ?? 'ENGINE_ABORT'}): ${error.message}`,
           'The spec was rejected before any request was sent — nothing was written.');
       }
+      // A bot of the V2 editor holds its model in another record, and its save sends none.
+      const models = await modelLook(plan.partialV2 ? { states: null } : { named: args.spec.llm, stored: args.spec.llm === undefined ? record.llm : {}, states: statesFor(args, deps) });
+      if (models.refusal) return models.refusal;
+      if (models.gone.length) plan = compileConvaiUpdateFromRecord(record, args.spec, { agentId: args.agentId, locationId: args.locationId, leaveModel: true });
       const changingKeys = Object.keys(plan.body).filter((k) => !plan.collateralKeys.includes(k));
+      const modelNote = (now) => { const text = [goneModelNote(models.gone, record.llm, now), ...models.retiring, ...models.notes].filter(Boolean).join(' '); return text ? { modelNote: text } : {}; };
       const preview = { body: plan.body, changingKeys, collateralKeys: plan.collateralKeys };
       // ARMING: computed on every call (preview and write) from fresh reads, and bound to this exact PUT body.
       const arming = await outboundArming({ gw, record, spec: args.spec, locationId: args.locationId, agentId: args.agentId, path, body: plan.body });
@@ -3385,7 +3398,7 @@ export const TOOLS = [
               ? ' This mode change can make the agent start conversations on its own (data.preview.arms): tell the human what '
                 + 'data.preview.sendClass.consequence says and get their yes, then repeat with confirm:true AND acknowledge set to '
                 + 'data.preview.sendClass.ackToken (required; it is bound to this exact PUT body).'
-              : '')), { preview });
+              : '')), { preview: { ...preview, ...modelNote() } });
       }
       const ackRefusal = requireSendAck(args, arming?.sendClass ?? null, { method: 'PUT', path, wireBody: plan.body });
       if (ackRefusal) return { ...ackRefusal, data: { ...ackRefusal.data, preview } };
@@ -3395,11 +3408,12 @@ export const TOOLS = [
       const writeOnly = new Set(plan.writeOnlyKeys ?? []);
       const expected = {};
       for (const k of changingKeys) if (!writeOnly.has(k)) expected[k] = plan.body[k];
+      const save = leavingOut(gw, { read: record, named: plan.named ?? plan.body, shape: (json) => json?.employee ?? json });
       const report = await executeAgentUpdate({
         plan: { update: { method: 'PUT', path, body: plan.body }, collateralKeys: plan.collateralKeys, before: record, expected },
-        gw,
+        gw: save.gw,
       });
-      const data = { preview, verification: report.verification, collateral: report.collateral, promptOwner: plan.promptOwner };
+      const data = { preview, verification: report.verification, collateral: report.collateral, promptOwner: plan.promptOwner, ...save.said(), ...modelNote(report.after?.llm) };
       return report.ok
         ? ok(data)
         : withFailureData(fail(report.code ?? CODES.ENGINE_ABORT,
@@ -3482,8 +3496,11 @@ export const TOOLS = [
         return withFailureData(fail(CODES.CONFIRM_REQUIRED, 'Voice AI update preview is ready; no write was made.',
           'Review data.preview.body, then repeat with confirm:true.'), { preview });
       }
-      const report = await executeVoiceAiUpdate({ plan, before, gw, serverMessage });
-      const data = { preview, verification: report.verification, collateral: report.collateral,
+      // Whole objects inside go back as they were read (NESTED_WHOLE), so of these only the caller's part is named.
+      const flat = (record) => ({ ...record?.agentSettings, ...record });
+      const save = leavingOut(gw, { read: flat(before), named: Object.fromEntries(Object.keys(plan.body).map((k) => [k, args.spec[k] ?? true])), shape: (json) => flat(json?.agent ?? json) });
+      const report = await executeVoiceAiUpdate({ plan, before, gw: save.gw, serverMessage });
+      const data = { preview, verification: report.verification, collateral: report.collateral, ...save.said(),
         ...(report.written ? { written: report.written, restored: report.restored, values: report.values } : {}),
         ...(report.diverged ? { diverged: report.diverged } : {}), ...(report.warning ? { warning: report.warning } : {}) };
       return report.ok
@@ -6846,8 +6863,10 @@ export const TOOLS = [
       }
 
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
+      // A lesson with an embed and a published offer are saved a second time, whole, as they were read. What the spec can say is named.
+      const save = leavingOut(gw, { on: /\/(posts|offers)\/[^/]+$/, named: Object.fromEntries(['title', 'description', 'visibility', 'contentType', 'embedJson', 'sequenceNo', 'categoryId', 'productId', 'productIds', 'commentPermission', 'type', 'amount', 'currency', 'interval', 'intervalCount', 'setupFee', 'trialDays', 'numberOfPayments', 'isLivePaymentMode'].map((k) => [k, true])) });
       const report = await buildCourse({
-        gw,
+        gw: save.gw,
         spec: courseSpec,
         requireAbsoluteMediaPaths: true,
       });
@@ -6856,6 +6875,7 @@ export const TOOLS = [
         ...(award !== undefined ? { award } : {}),
         created: report.built,
         verification: report.verification,
+        ...save.said(),
         failurePhase: report.failurePhase,
         writeOutcomeAmbiguous: report.writeOutcomeAmbiguous,
         uiVerificationPath: `Memberships > Courses > Products > "${courseSpec.course.title}"`,
@@ -9274,8 +9294,7 @@ export const TOOLS = [
       { method: 'GET', path: '/workflow/agent/{loc}/mcp-connections/oauth2-tokens', origin: 'https://backend.leadconnectorhq.com' },
     ],
     handler: async (args, deps) => guard(async () => {
-      // Conversation AI's own roster (live 2026-10-29: 22 models — OpenAI, Anthropic, Google — gpt-4.1 default +
-      // recommended, gpt-5/gpt-5-mini deprecated; knowledge sniffs/convai-wave-2026-10-29/live-llm-provider-differential.json).
+      // Conversation AI's own roster. It moves: between 2026-10-29 and 2026-12-24 its default of then left it (bl-1607).
       if (args.product === 'conversation_ai') {
         const r = await deps.makeGw({ loc: args.locationId, rail: 'ai', state: deps.state }).call('GET', `/ai-employees/employees/models?locationId=${encodeURIComponent(args.locationId)}`);
         if (!r.ok) return fromHttp(r.status, r.json);
@@ -9284,7 +9303,7 @@ export const TOOLS = [
           product: 'conversation_ai',
           models: {
             count: list.length, defaultModelId: list.find((m) => m.default === true)?.value ?? null,
-            models: list.map((m) => ({ id: m.value, provider: m.provider, inputPrice: m.inputPrice ?? null, outputPrice: m.outputPrice ?? null,
+            models: list.map((m) => ({ id: m.value, label: m.label ?? null, provider: m.provider, inputPrice: m.inputPrice ?? null, outputPrice: m.outputPrice ?? null,
               priceUnit: m.priceUnit ?? null, costTier: m.costTier ?? null, recommended: m.recommended === true, isDefault: m.default === true,
               isNew: m.isNew === true, deprecation: m.deprecation ?? null })),
           },

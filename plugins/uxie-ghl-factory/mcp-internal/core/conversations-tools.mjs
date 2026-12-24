@@ -3,6 +3,7 @@
 // marketplace-tools.mjs: tools.mjs spreads makeConversationTools; handlers read h.makeGw. Nothing here sends; snippet writes preview unless confirm.
 import { z } from 'zod';
 import { ok, fail, fromHttp, CODES } from './errors.mjs';
+import { leavingOut } from './left-out.mjs';
 
 const BACKEND = 'https://backend.leadconnectorhq.com';
 const SERVICES = 'https://services.leadconnectorhq.com';
@@ -47,7 +48,7 @@ async function manageSnippets(args, h, gw) {
   const folders = rows.filter((r) => r.isFolder).map((r) => ({ id: idOf(r), name: r.name }));
   if (a === 'list') return ok({ snippets: rows.filter((r) => !r.isFolder).map(snippetRow), folders });
   const refuse = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
-  const write = async (method, path, body) => { const r = await gw.call(method, path, body, { base: SERVICES }); return r.ok ? { json: r.json } : { error: fromHttp(r.status, r.json) }; };
+  const write = async (method, path, body, through = gw) => { const r = await through.call(method, path, body, { base: SERVICES }); return r.ok ? { json: r.json } : { error: fromHttp(r.status, r.json) }; };
   const folderKnown = (id) => id === '' || folders.some((f) => f.id === id);
   const preview = (extra) => ok({ preview: true, ...extra, note: 'Preview only: one read, no write. Send confirm:true to apply.' });
 
@@ -90,9 +91,10 @@ async function manageSnippets(args, h, gw) {
   if (!Object.keys(changes).length && args.name === undefined) return refuse('update needs name, body, subject or html.', 'Pass at least one.');
   const put = { name: args.name ?? row.name, template: { ...row.template, ...changes }, useForLiveChat: row.useForLiveChat ?? false, urlAttachments: row.urlAttachments ?? [] };
   if (!args.confirm) return preview({ before: snippetRow(row), put });
-  const w = await write('PUT', path, put); if (w.error) return w.error;
-  const applied = await seenAfter(gw, loc, h, (l) => { const r = l.find((x) => idOf(x) === args.id); return !!r && r.name === put.name && Object.entries(changes).every(([k, v]) => r.template?.[k] === v); });
-  return ok({ id: args.id, applied });
+  const save = leavingOut(gw, { read: row, named: { name: put.name, template: changes } });
+  const w = await write('PUT', path, put, save.gw); if (w.error) return w.error;
+  let after; const applied = await seenAfter(gw, loc, h, (l) => { const r = after = l.find((x) => idOf(x) === args.id); return !!r && r.name === put.name && Object.entries(changes).every(([k, v]) => r.template?.[k] === v); });
+  return ok({ id: args.id, applied, ...(after ? save.said(after) : {}) });
 }
 
 const VIEWS = '/conversations/filters/custom-views';

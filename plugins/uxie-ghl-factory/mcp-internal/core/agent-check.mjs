@@ -42,9 +42,14 @@ export function accountStates({ locationId, ai, backend, pace = (run) => run() }
       const second = judge(named(s)), total = Math.max(...[s.json.total, s.json.totalCount, s.json.count, s.json.meta?.total].map((x) => (Number.isFinite(x) ? x : 0)));
       return second ? { state: second } : s.json.tags.length < PAGE && total <= s.json.tags.length ? { state: 'missing' } : { state: null, why: 'the search for a tag has more than one page' };
     },
+    /** The models of a chat bot, as HighLevel lists them now. A list without a default is not that list. */
+    async models() {
+      const r = await read(ai, `/ai-employees/employees/models?locationId=${loc}`), rows = r.json?.models;
+      return !r.ok || !Array.isArray(rows) || !rows.some((m) => m?.default === true && typeof m.value === 'string') ? { rows: null, why: unread(r, 'the list of models came back in another form').why } : { rows: rows.filter(isMap) };
+    },
     async model(id) {
-      const r = await read(ai, `/ai-employees/employees/models?locationId=${loc}`), rows = r.json?.models; if (!r.ok || !Array.isArray(rows) || !rows.some((m) => m?.default === true)) return unread(r, 'the list of models came back in another form');
-      const row = rows.find((m) => m?.value === id); return { state: !row ? 'gone' : isMap(row.deprecation) ? { retires: typeof row.deprecation.effectiveAt === 'string' ? row.deprecation.effectiveAt : null, instead: typeof row.deprecation.replacement === 'string' ? row.deprecation.replacement : null } : 'offered' };
+      const { rows, why } = await this.models(); if (!rows) return { state: null, why };
+      const row = rows.find((m) => m.value === id); return { state: !row ? 'gone' : isMap(row.deprecation) ? { retires: typeof row.deprecation.effectiveAt === 'string' ? row.deprecation.effectiveAt : null, instead: typeof row.deprecation.replacement === 'string' ? row.deprecation.replacement : null } : 'offered' };
     },
   };
 }
@@ -121,4 +126,31 @@ export async function actionRefusal(bodies, states) {
   }
   if (!faults.length) return { refusal: null, notes: [...new Set(notes)], read };
   return { refusal: { ...fail(CODES.VALIDATION_FAILED, faults.map((f) => `${f.place}: ${f.says}`).join(' '), `Nothing was written. ${[...new Set(faults.map((f) => f.repair))].join(' ')} Then send the call again.`), data: { faults: faults.map(({ code, place, says, repair }) => ({ code, place, says, repair })) } }, notes };
+}
+
+const HOW_TO_READ = 'get_ai_agent_options product:"conversation_ai"';
+const offered = (rows) => rows.map((m) => `${m.value} (${[m.label, Number.isFinite(m.costTier) ? `price tier ${m.costTier}` : null, m.default === true ? 'the default' : null].filter(Boolean).join(', ')})`).join(', ');
+/**
+ * The models of a chat bot before a save (bl-1607). HighLevel answers ok to a model that it does not offer any more, and stores another one, which can cost more.
+ *   named         {primary, secondary} of the caller.   stored   the same of the bot as it is.
+ *   needsDefault  the caller named no first model, and this bot cannot be made without one.
+ * → { refusal, notes: what nobody looked at, retiring, read, fallback: HighLevel's default, gone: the stored models that are not offered }. No name of a model stands in our code: names go out of date.
+ */
+export async function modelLook({ named = {}, stored = {}, needsDefault = false, states }) {
+  const idsOf = (llm) => [...new Set([llm?.primary, llm?.secondary].filter((id) => typeof id === 'string' && id))], asked = idsOf(named), kept = idsOf(stored);
+  if (!asked.length && !kept.length && !needsDefault) return { refusal: null, notes: [], retiring: [], read: false, gone: [] };
+  const { rows, why } = await states.models(), refuse = (detail, how) => ({ refusal: fail(CODES.VALIDATION_FAILED, `${detail} Nothing was written.`, how), notes: [], read: true, gone: [] });
+  if (!rows) return needsDefault ? refuse(`A bot with fullPrompt needs a model, and HighLevel's list of models could not be read (${why}), so its default is not known.`, `Name one: llm {primary}. The list: ${HOW_TO_READ}.`)
+    : { refusal: null, read: true, gone: [], retiring: [], notes: asked.length ? [`HighLevel's list of models could not be read (${why}), so nobody looked if it still offers ${asked.join(', ')}. When it does not, it answers ok and stores another model: look at llm after the save.`] : [] };
+  const missing = (ids) => ids.filter((id) => !rows.some((m) => m.value === id)), lost = missing(asked), fallback = rows.find((m) => m.default === true).value;
+  if (lost.length) return refuse(`HighLevel does not offer ${lost.join(' and ')} for a chat bot. It would answer ok and store another model, which can cost more.`, `Ask the user which one to take, then send the call again. Offered now: ${offered(rows)}.`);
+  if (needsDefault && fallback === named.secondary) return refuse(`HighLevel's default model is ${fallback}, and llm.secondary names the same one. The two must differ.`, 'Name llm.primary too.');
+  const retiring = rows.filter((m) => asked.includes(m.value) && isMap(m.deprecation)).map((m) => `HighLevel retires ${m.value}${typeof m.deprecation.effectiveAt === 'string' ? ` on ${m.deprecation.effectiveAt.slice(0, 10)}` : ''}${typeof m.deprecation.replacement === 'string' ? ` and names ${m.deprecation.replacement} instead` : ''}.`);
+  return { refusal: null, notes: [], retiring, read: true, fallback, gone: missing(kept) };
+}
+/** One line on a stored model that is not offered any more. now: llm as the read after the save shows it. */
+export function goneModelNote(gone, before, now) {
+  if (!gone.length) return undefined;
+  const moved = ['primary', 'secondary'].filter((k) => now && (now[k] || null) !== (before?.[k] || null)).map((k) => `${before?.[k] || 'nothing'} became ${now[k] || 'nothing'}`);
+  return `HighLevel does not offer ${gone.join(' and ')} any more, which this bot has stored. This change ${now ? 'sent' : 'sends'} no model${!now ? '' : moved.length ? `, but HighLevel put another one in its place at this save: ${moved.join(', ')}. Tell the user` : ', and the stored one stays'}. To choose one: update_convai_agent with llm; the list: ${HOW_TO_READ}.`;
 }
