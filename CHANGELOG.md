@@ -16,6 +16,8 @@ commit bodies carry the detail.
 ### Fixed
 - **An edit of a page says when visitors see the draft at once** (bl-875). A page that was never published shows its newest draft to everybody who has the address. The preview says so
   now, and the answer begins with it and names the call that hides the page.
+- **To open the address of a page is not to publish its content, and `publish-page` says so** (bl-1250, bl-1099). When a newer draft waits, the preview and the answer say from which day the
+  version is that visitors get, how many drafts were saved since, and which call publishes the draft.
 
 ### Added
 - **Ask "How did we do last month?"** The assistant now knows which number of HighLevel answers which question: leads, calls, visits, deals, money, reviews, campaigns and

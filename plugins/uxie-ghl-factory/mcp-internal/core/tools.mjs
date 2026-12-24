@@ -155,7 +155,7 @@ import {
   leaves as filterLeaves,
   LIST_IN_APP,
 } from './smart-lists.mjs';
-import { draftIsPublic, draftNote, pageVersions, publishStateOf } from './page-publish-state.mjs';
+import { contentNote, draftIsPublic, draftNote, pageVersions, publishStateOf } from './page-publish-state.mjs';
 import { addressRows, addressRowsOf, hiddenToday, hiddenVariation, isHidden, newPageNote, openedByDomain, readTriggers } from './public-state.mjs';
 import { sayBots } from './bots-of-flow.mjs';
 import { splitStartAnswer } from './split-start.mjs';
@@ -15180,6 +15180,7 @@ export const TOOLS = [
       { method: 'POST', path: '/funnels/funnel/cookie-consent' },
       { method: 'GET', path: '/funnels/lookup/redirect/regex/bulk' },
       { method: 'GET', path: '/funnels/lookup/list' },
+      { method: 'GET', path: '/funnels/builder/get-versions' },   // publish-page: does a newer draft wait
       { method: 'GET', path: '/funnels/domain/' },
       { method: 'GET', path: '/users/{userId}' },
       { method: 'POST', path: '/funnels/funnel/update-settings' },
@@ -15315,6 +15316,8 @@ export const TOOLS = [
               if (n) user.name = n;
             }
             plan = planPublishState({ funnel, lookups: rows, pageId: args.pageId, publish: args.op === 'publish-page', redirect: args.redirect, user });
+            // The op opens the address only. Visitors get the published version there, also while a newer draft waits (bl-1250, bl-1099).
+            if (args.op === 'publish-page' && !plan.refuse) { const content = contentNote(await pageVersions(gw, args.pageId), args, (funnel.steps ?? []).find((s) => (s.pages ?? []).includes(args.pageId))); if (content) plan.notes = [content]; }
             break;
           }
           case 'add-header': plan = need('header') ? { refuse: need('header') } : planAddHeader({ funnel, locationId: args.locationId, key: args.header.key, value: args.header.value }); break;
@@ -15617,7 +15620,7 @@ export const TOOLS = [
                 (rows) => rows.length === ids.size && !badOf(rows).length, once);
               const rows = got.value;
               const bad = badOf(rows);
-              const out = { op: args.op, lookups: rows.map(lookupView), note: CACHE_NOTE };
+              const out = { ...(plan.notes ? { attention: plan.notes.join(' ') } : {}), op: args.op, lookups: rows.map(lookupView), note: CACHE_NOTE };
               if (bad.length || rows.length !== ids.size) return withFailureData(fail(CODES.VERIFY_FAILED, 'the lookup rows did not read back in the requested publish state', 'Compare data.lookups.'), out);
               return ok(out);
             }

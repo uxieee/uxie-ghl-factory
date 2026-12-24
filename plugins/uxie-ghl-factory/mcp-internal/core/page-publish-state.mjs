@@ -26,6 +26,17 @@ export function draftIsPublic(state, address, args) {
   return `Visitors see this draft now: the page was never published, and its address is open. To hide it: ${readCall({ tool: 'edit_funnel', args: { locationId: args.locationId, funnelId: args.funnelId, op: 'unpublish-page', pageId: args.pageId, confirm: true } })}. To publish it on purpose: publish:true.`;
 }
 
+/** For edit_funnel publish-page, which opens the address only (bl-1250): what visitors get there, when that is not the newest content. Null when it is.
+ *  The time decides, not the place in the list: a live version can stand at the end. step: the step that owns the page. */
+export function contentNote(rows, args, step) {
+  const live = (rows ?? []).filter((v) => v.pageType === 'live').sort((a, b) => millis(b) - millis(a))[0];
+  if (rows?.length && !live) return 'This page was never published, so visitors get its newest draft.';
+  if (!live || !rows.every(millis)) return `It is not known if visitors get the newest content: the versions of the page could not be ${rows?.length ? 'compared' : 'read'}. ${lookAt(args)}`;
+  const count = new Set(rows.filter((v) => v.version_id !== live.version_id && millis(v) > millis(live)).map((v) => v.version_id)).size; if (!count) return null;
+  const publish = readCall({ tool: 'build_funnel_page', args: { locationId: args.locationId, funnelId: args.funnelId, pageId: args.pageId, stepId: step?.id, stepName: step?.name, seo: {}, publish: true, confirm: true } });
+  return `Visitors get the version of ${new Date(millis(live)).toISOString().slice(0, 10)}, not the newer draft: ${count === 1 ? '1 draft was' : `${count} drafts were`} saved since. This op opens the address and does not publish content. To publish the draft: ${publish}.`;
+}
+
 export function publishStateOf(versions, { justPublished = null, address = null } = {}) {
   if (versions === null) return { versions: null, pinned: null, draftsSincePublish: null, staleBySeconds: null, servingNote: 'The versions of this page could not be read, so it is not known if the public URL serves the draft this call just wrote or an older version.' };
   const rows = Array.isArray(versions) ? versions : [];
