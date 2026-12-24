@@ -152989,7 +152989,8 @@ function missing(action, extra, { page, steps, isLast }) {
       return isLast ? "the funnel has no step after this one" : null;
     case "openPopup": {
       const id = get3("popupId");
-      return !isSet(id) ? "it names no popup" : page.popups.has(id) ? null : "its popup is not on this page";
+      if (isSet(id) && page.popups.has(id)) return null;
+      return missingPopup(id, page);
     }
     case "sell-product": {
       if (!isSet(get3("productId")?.id ?? get3("productId"))) return "it has no product";
@@ -153019,11 +153020,24 @@ function missing(action, extra, { page, steps, isLast }) {
       return ACTION_VALUES.includes(action) ? null : `its action ${/^[\w-]{1,40}$/.test(action) ? action : ""} is one that HighLevel does not know`;
   }
 }
+var popupNode = (p2) => (p2.elements ?? []).find((e2) => e2.id === p2.id) ?? (p2.elements ?? [])[0];
+var popupName = (p2) => {
+  const title = String(popupNode(p2)?.title ?? "").trim();
+  return title || p2.id;
+};
+function missingPopup(id, page) {
+  const head = !isSet(id) ? "it names no popup" : "its popup is not on this page";
+  const rows3 = page.popupRows;
+  if (!rows3.length) return head;
+  const names4 = rows3.map(popupName), first = rows3[0], named5 = names4.join(", ");
+  return (popupNode(first)?.child ?? []).length ? `${head}; a click opens the first popup (${popupName(first)}). The popups of this page: ${named5}` : `${head}; the first popup of this page is empty (${popupName(first)}). The popups of this page: ${named5}`;
+}
 var REFS = { openPopup: "popupId", "sell-product": "productId", "buy-now": "storeProductId", "add-to-cart": "storeProductId", "go-to-product-collection": "storeCollectionId" };
 function deadButtons(pageData, { steps = null, pageId = null } = {}) {
   const groups = [...pageData?.sections ?? [], ...pageData?.popupsList ?? []];
   const nodes = groups.flatMap((g) => g.elements ?? []);
-  const page = { popups: new Set((pageData?.popupsList ?? []).map((p2) => p2.id)), ids: /* @__PURE__ */ new Set([...groups.map((g) => g.id), ...nodes.map((n) => n.id)]), hasGlobal: groups.some((g) => g.isGlobal === true) };
+  const popupRows = pageData?.popupsList ?? [];
+  const page = { popups: new Set(popupRows.map((p2) => p2.id)), popupRows, ids: /* @__PURE__ */ new Set([...groups.map((g) => g.id), ...nodes.map((n) => n.id)]), hasGlobal: groups.some((g) => g.isGlobal === true) };
   const at4 = (steps ?? []).findIndex((s) => (s.pages ?? []).some((p2) => (p2?.id ?? p2?._id ?? p2?.pageId ?? p2) === pageId));
   const context = { page, steps, isLast: at4 !== -1 && at4 === steps.length - 1 };
   return nodes.flatMap((n) => {
@@ -153043,7 +153057,7 @@ function deadButtonsNote(rows3) {
   return {
     nodes,
     ...more ? { more } : {},
-    warning: `${rows3.length} button${isOne ? "" : "s"} of this page lead${isOne ? "s" : ""} nowhere: ${nodes.slice(0, 5).map(({ id, text: text4, why }) => `${text4 ? `"${text4}" ` : ""}(${id}: ${why})`).join(", ")}${rows3.length > 5 ? `, and ${rows3.length - 5} more` : ""}. A click does nothing, unless code of the page reacts to it.`
+    warning: `${rows3.length} button${isOne ? "" : "s"} of this page lead${isOne ? "s" : ""} nowhere: ${nodes.slice(0, 5).map(({ id, text: text4, why }) => `${text4 ? `"${text4}" ` : ""}(${id}: ${why})`).join(", ")}${rows3.length > 5 ? `, and ${rows3.length - 5} more` : ""}. ${rows3.some(({ why }) => /first popup/.test(why)) ? "A popup button whose popup is missing opens the first popup of the page, unless that popup is empty." : "A click does nothing, unless code of the page reacts to it."}`
   };
 }
 

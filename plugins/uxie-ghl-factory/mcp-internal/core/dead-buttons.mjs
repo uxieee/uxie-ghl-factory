@@ -1,4 +1,4 @@
-// Buttons that lead nowhere (bl-1104). HighLevel saves and shows a button without a target, and a click on it does nothing. Seven buy buttons on
+// Buttons that lead nowhere (bl-1104). HighLevel saves and shows a button without a target. Most such clicks do nothing. A popup button whose popup is missing opens the first popup of the page, unless that popup is empty (bl-1599). Seven buy buttons on
 // a live sales page did so, and no build, no edit and no audit said a word. The keys of each action: corpus funnels/30-types/button.md.
 import { ACTION_VALUES, CLICK_ACTION_PROPS, clickActionOf } from './funnel-pages.mjs';
 
@@ -16,7 +16,7 @@ function missing(action, extra, { page, steps, isLast }) {
     case 'url': return address();
     case 'step-path': case 'go-to-funnel-step': return step();
     case 'go-to-next-funnel-step': return isLast ? 'the funnel has no step after this one' : null;
-    case 'openPopup': { const id = get('popupId'); return !isSet(id) ? 'it names no popup' : page.popups.has(id) ? null : 'its popup is not on this page'; }
+    case 'openPopup': { const id = get('popupId'); if (isSet(id) && page.popups.has(id)) return null; return missingPopup(id, page); }
     case 'sell-product': {
       if (!isSet(get('productId')?.id ?? get('productId'))) return 'it has no product';
       const then = get('saleAction'); const why = then === 'url' ? address() : then === 'step-path' ? step() : null;
@@ -33,11 +33,22 @@ function missing(action, extra, { page, steps, isLast }) {
   }
 }
 
+const popupNode = (p) => (p.elements ?? []).find((e) => e.id === p.id) ?? (p.elements ?? [])[0];
+const popupName = (p) => { const title = String(popupNode(p)?.title ?? '').trim(); return title || p.id; };
+/** A popup id that the page does not hold. Current page code (read 2026-12-25) opens the first popup of popupsList; an empty first popup never shows. */
+function missingPopup(id, page) {
+  const head = !isSet(id) ? 'it names no popup' : 'its popup is not on this page';
+  const rows = page.popupRows; if (!rows.length) return head;
+  const names = rows.map(popupName), first = rows[0], named = names.join(', ');
+  return (popupNode(first)?.child ?? []).length ? `${head}; a click opens the first popup (${popupName(first)}). The popups of this page: ${named}` : `${head}; the first popup of this page is empty (${popupName(first)}). The popups of this page: ${named}`;
+}
+
 const REFS = { openPopup: 'popupId', 'sell-product': 'productId', 'buy-now': 'storeProductId', 'add-to-cart': 'storeProductId', 'go-to-product-collection': 'storeCollectionId' };
 /** The buttons of a page that lead nowhere: [{id, text, why, ref?}]. ref: the key that should name a product or a popup. steps, pageId: the steps of the funnel, when they are known, and the page. */
 export function deadButtons(pageData, { steps = null, pageId = null } = {}) {
   const groups = [...(pageData?.sections ?? []), ...(pageData?.popupsList ?? [])]; const nodes = groups.flatMap((g) => g.elements ?? []);
-  const page = { popups: new Set((pageData?.popupsList ?? []).map((p) => p.id)), ids: new Set([...groups.map((g) => g.id), ...nodes.map((n) => n.id)]), hasGlobal: groups.some((g) => g.isGlobal === true) };
+  const popupRows = pageData?.popupsList ?? [];
+  const page = { popups: new Set(popupRows.map((p) => p.id)), popupRows, ids: new Set([...groups.map((g) => g.id), ...nodes.map((n) => n.id)]), hasGlobal: groups.some((g) => g.isGlobal === true) };
   const at = (steps ?? []).findIndex((s) => (s.pages ?? []).some((p) => (p?.id ?? p?._id ?? p?.pageId ?? p) === pageId));
   const context = { page, steps, isLast: at !== -1 && at === steps.length - 1 };
   return nodes.flatMap((n) => {
@@ -54,5 +65,5 @@ export function deadButtonsNote(rows) {
   if (!rows.length) return null;
   const nodes = rows.slice(0, MOST).map(({ ref, ...row }) => row); const more = rows.length - nodes.length; const isOne = rows.length === 1;
   return { nodes, ...(more ? { more } : {}),
-    warning: `${rows.length} button${isOne ? '' : 's'} of this page lead${isOne ? 's' : ''} nowhere: ${nodes.slice(0, 5).map(({ id, text, why }) => `${text ? `"${text}" ` : ''}(${id}: ${why})`).join(', ')}${rows.length > 5 ? `, and ${rows.length - 5} more` : ''}. A click does nothing, unless code of the page reacts to it.` };
+    warning: `${rows.length} button${isOne ? '' : 's'} of this page lead${isOne ? 's' : ''} nowhere: ${nodes.slice(0, 5).map(({ id, text, why }) => `${text ? `"${text}" ` : ''}(${id}: ${why})`).join(', ')}${rows.length > 5 ? `, and ${rows.length - 5} more` : ''}. ${rows.some(({ why }) => /first popup/.test(why)) ? 'A popup button whose popup is missing opens the first popup of the page, unless that popup is empty.' : 'A click does nothing, unless code of the page reacts to it.'}` };
 }

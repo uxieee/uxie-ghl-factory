@@ -176,7 +176,9 @@ Autosave answers `201` to all of these:
      route also writes the record's name and url, so the values just read are sent back and verified unchanged;
   2. as `meta` on the autosave's version.
 - **A button that leads nowhere** (no action, no address, no product, …) is named in `deadButtons`; with `publish: true` it is the first
-  sentence of the preview and of the answer. `audit_site` has the same check for all pages.
+  sentence of the preview and of the answer. `audit_site` has the same check for all pages. A popup button whose popup is missing names the
+  popups of the page: current page code opens the first popup, unless that popup is empty. A popup button whose popup is missing names the
+  popups of the page: current page code opens the first popup, unless that popup is empty.
 - **The schema (JSON-LD) of the page** goes along with each save and stays through a publish. When it does not, `attention` at the start of
   the answer says so ([recipes.md](recipes.md) §14).
 - 🔴 **The public page renders the SERVED VERSION.** Pass `publish: true` (or publish from the builder) for any

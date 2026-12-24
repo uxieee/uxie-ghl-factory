@@ -17,6 +17,7 @@ commit bodies carry the detail.
 - Email template tools: list, get, create, change and delete a builder template. A write names the signed-in user. A read-back looks for the text, not the same bytes, and names the workflows that use the template. Live on 24 December: create, separate read, change, separate read, delete, nothing left.
 
 ### Fixed
+- **A popup button whose popup is missing names the popups of the page** (bl-1599). Current page code opens the first popup when the named popup is not there. An empty first popup never shows. The answer no longer says that a click does nothing in that case.
 - **An edit of a page says when visitors see the draft at once** (bl-875). A page that was never published shows its newest draft to everybody who has the address. The preview says so
   now, and the answer begins with it and names the call that hides the page.
 - **To open the address of a page is not to publish its content, and `publish-page` says so** (bl-1250, bl-1099). When a newer draft waits, the preview and the answer say from which day the

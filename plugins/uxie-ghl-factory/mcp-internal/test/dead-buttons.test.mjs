@@ -24,6 +24,15 @@ test('which button leads nowhere, and why', () => {
   for (const meta of ['image', 'image-feature', 'svg']) { const key = meta === 'svg' ? 'svgImageActions' : 'imageActions'; assert.deepEqual(deadButtons(page(node({ [key]: v('none') }, meta))), []); assert.equal(deadButtons(page(node({ [key]: v('url'), visitWebsite: v({ url: '' }) }, meta))).length, 1, meta); }
   for (const meta of ['form', 'heading', 'nav-menu']) for (const extra of [{ action: v('') }, { action: v('url') }]) assert.deepEqual(deadButtons(page(node(extra, meta))), []);
   assert.equal(deadButtons({ sections: [], popupsList: [{ id: 'hl_main_popup-1', elements: [node({ action: v('') })] }] }).length, 1);
+  // A popup id that the page does not have: with no popup the click does nothing; with a popup that has content the page code opens the first one (bl-1599).
+  const gone = { action: v('openPopup'), popupId: v('hl_main_popup-gone') };
+  assert.match(deadButtons(page(node(gone)))[0].why, /popup.*not on this page$/);
+  const named = (id, title, child = ['row-1']) => ({ id, elements: [{ id, title, child, meta: 'hl_main_popup' }] });
+  const two = { sections: [{ id: 'section-1', elements: [node(gone)] }], popupsList: [named('hl_main_popup-a', 'Offer'), named('hl_main_popup-b', 'Thanks')] };
+  assert.match(deadButtons(two)[0].why, /not on this page; a click opens the first popup \(Offer\).*Offer, Thanks/);
+  const emptyFirst = { sections: [{ id: 'section-1', elements: [node({ action: v('openPopup') })] }], popupsList: [named('hl_main_popup-a', 'Empty', [])] };
+  assert.match(deadButtons(emptyFirst)[0].why, /names no popup; the first popup of this page is empty/);
+  assert.deepEqual(deadButtons({ sections: [{ id: 'section-1', elements: [node({ action: v('openPopup'), popupId: v('hl_main_popup-a') })] }], popupsList: [named('hl_main_popup-a', 'Offer')] }), []);
 });
 
 test('a target that this page does not hold can stand in a global section: the reason says that, and does not call it gone', () => {

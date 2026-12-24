@@ -2478,7 +2478,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   // The page's own colours stand first: a borrowed section adds only what the page does not have.
   const borrowedNotes = (!errors.length && globals?.lend(edited)) || [];
   if (errors.length) return withFailureData(fail(CODES.VALIDATION_FAILED, `${errors.length} edit(s) could not be applied; nothing was written`, 'data.report names each refused op.'), { report });
-  // An openPopup this call wrote must name a popup the page has (a dangling one does nothing on click).
+  // An openPopup this call wrote must name a popup the page has. A dangling one is refused here; on a stored page the page code opens the first popup.
   const touched = new Set([...report.filter((r) => r.op === 'set' || r.op === 'insert').map((r) => r.nodeId),
     ...withoutGlobals(edited).sections.filter((sec) => report.some((r) => r.op === 'append-section' && r.sectionId === sec.id)).flatMap((sec) => sec.elements.map((n) => n.id)),
     ...(edited.popupsList ?? []).filter((p) => report.some((r) => r.op === 'append-popup' && r.popupId === p.id)).flatMap((p) => p.elements.map((n) => n.id))]);
