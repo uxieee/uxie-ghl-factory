@@ -77,3 +77,21 @@ test('edit_funnel set-cookie-consent: previews, writes the whole object once, an
   assert.deepEqual([r.data.enabled, r.data.position, r.data.funnelBannerUrl], [true, 'top-banner', 'https://cdn.example/cookie-consent.json']);
   assert.equal(saved.complianceType, 'do-not-ask');
 });
+
+test('bl-1587: linkText says that visitors see it only with an own policy link', async () => {
+  const stored = { ...CC_DEFAULTS, isCookieEnabled: true, isOwnPolicyLink: false };
+  const p = plan({ linkText: 'Read the policy' }, stored);
+  assert.equal(p.body.policyLinkText, 'Read the policy');
+  assert.match(String(p.note ?? ''), /own policy link/i);
+  const calls = []; let saved = structuredClone(stored);
+  const d = { state: {}, rereadOptions: { tries: 3, delays: [0, 0, 0] }, makeGw: () => ({ uid: 'U', call: async (m, path, b) => {
+    calls.push({ m, path, b });
+    if (path.startsWith('/funnels/funnel/fetch/')) return { ok: true, status: 200, json: { data: { _id: 'F1', name: 'Fun', type: 'funnel', steps: [{ id: 'S1', pages: ['P1'] }], cookieConsent: 'https://cdn.example/cookie-consent.json' } } };
+    if (path.startsWith('/funnels/funnel/cookie-consent') && m === 'GET') return { ok: true, status: 200, json: structuredClone(saved) };
+    if (path === '/funnels/funnel/cookie-consent' && m === 'POST') { saved = structuredClone(b); return { ok: true, status: 201, json: {} }; }
+    throw new Error(`unexpected ${m} ${path}`);
+  } }) };
+  const r = await TOOLS.find((t) => t.name === 'edit_funnel').handler({ locationId: 'L', funnelId: 'F1', op: 'set-cookie-consent', cookieConsent: { linkText: 'Read the policy' }, confirm: true }, d);
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.match(`${r.data?.note ?? ''} ${r.detail ?? ''}`, /own policy link/i);
+});

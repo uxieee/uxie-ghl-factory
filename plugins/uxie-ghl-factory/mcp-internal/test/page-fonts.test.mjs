@@ -178,3 +178,23 @@ test('bl-489: an edit adds no such font, and keeps the list that the page has', 
 test('bl-489: a full build over a page of an older version drops the three fonts that nobody asked for; a font that somebody chose stays', async () => {
   const p = await savedPage([para('one')]); for (const [stored, want] of [[['Arial', 'Georgia', 'Roboto'], []], [['Roboto', 'Lora'], ['Roboto', 'Lora']], [['Georgia'], ['Georgia']]]) { p.db.page.general.general.fontsToLoad = stored; const r = await p.build({ sections: [para('two')] }); assert.deepEqual(p.db.page.general.general.fontsToLoad, want, stored.join()); assert.equal((r.data.kept ?? []).includes('fontsToLoad'), want.length > 0); }
 });
+
+test('bl-1587: a build loads a font that only the own CSS or the header code names', async () => {
+  const p = pageOf();
+  const r = await p.build({ sections: [para('x')], pageStyles: 'h1{font-family:Roboto,sans-serif}', trackingCode: { headerCode: '<link href="https://fonts.googleapis.com/css?family=Lora:400,700" rel="stylesheet">' } });
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 400));
+  for (const list of lists(p)) { assert.ok(list.includes('Roboto'), `Roboto missing from ${list}`); assert.ok(list.includes('Lora'), `Lora missing from ${list}`); }
+});
+
+test('bl-1587: set of fontWeight {value: 300} stores the builder shape, and visitors see 300', async () => {
+  const p = await savedPage([{ columns: [{ widthPct: 100, elements: [{ meta: 'heading', html: '<h1>Weight</h1>' }] }] }]);
+  const { id } = p.find('Weight');
+  const r = await p.edit([{ op: 'set', nodeId: id, styles: { fontWeight: { value: '300' } } }]);
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 400));
+  const node = p.node(id);
+  assert.equal(node.styles.fontWeight.desktop, '300');
+  assert.equal(node.styles.fontWeight.mobile, '300');
+  const css = p.db.page.sections.map((s) => s.general?.sectionStyles ?? '').join('\n');
+  assert.match(css, /font-weight:300/);
+  assert.doesNotMatch(css, /font-weight:undefined/);
+});

@@ -24,6 +24,24 @@ const ON_EVERY_DEVICE = new Set(['arial', 'arial black', 'helvetica', 'helvetica
 /** Must the page ask for this font, so that a visitor sees it? */
 export const isWebFont = (family) => !ON_EVERY_DEVICE.has(String(family).trim().toLowerCase());
 
+/** Fonts that own CSS or header code names, so a build can load them even when no element names them. */
+export function fontsNamedIn(text) {
+  const css = String(text ?? ''), out = [];
+  for (const m of css.matchAll(/font-family\s*:\s*([^;}{]+)/gi)) {
+    for (const part of m[1].split(',')) {
+      const name = part.trim().replace(/^['"]|['"]$/g, '');
+      if (name && !/^var\(/i.test(name) && !GENERIC.has(name.toLowerCase())) out.push(name);
+    }
+  }
+  for (const m of css.matchAll(/family=([^&"'>\s]+)/gi)) {
+    for (const part of decodeURIComponent(m[1].replace(/\+/g, ' ')).split('|')) {
+      const name = part.split(':')[0].trim();
+      if (name && !GENERIC.has(name.toLowerCase())) out.push(name);
+    }
+  }
+  return out;
+}
+
 /**
  * A registry of the families a page uses. `ref(value)` turns a CSS font-family value into the builder's
  * shape — the first family as `var(--slug)`, any fallback stack kept after it — and records the family.

@@ -145574,6 +145574,8 @@ var ACTION_VALUES = Object.freeze([
   "download-file",
   "openPopup",
   "show-hide-element",
+  "hide-element",
+  "show-element",
   "scroll-to-element",
   "sell-product",
   "add-to-cart",
@@ -145592,6 +145594,8 @@ var IMAGE_ACTION_VALUES = Object.freeze([
   "url",
   "download-file",
   "show-hide-element",
+  "hide-element",
+  "show-element",
   "scroll-to-element",
   "go-to-funnel-step",
   "go-to-next-funnel-step",
@@ -145648,7 +145652,8 @@ function routeEmbedExtra(meta3, extra = {}) {
 }
 var clickActionOf = (n) => {
   const spec = CLICK_ACTION_PROPS[n?.meta];
-  return spec ? n?.extra?.[spec.props[0]]?.value : n?.extra?.action?.value;
+  if (spec) return n?.extra?.[spec.props[0]]?.value;
+  return n?.extra?.buttonAction?.value || n?.extra?.action?.value;
 };
 var TEXT_SIZE_KINDS = Object.freeze(/* @__PURE__ */ new Set(["heading", "sub-heading", "paragraph", "rich-text", "bulletList"]));
 var TABLET_MQ = "screen and (min-width:768px) and (max-width:1024px)";
@@ -148455,6 +148460,22 @@ var fontSlug = (family) => `--${String(family).trim().replace(/'/g, "").replace(
 var GENERIC = /* @__PURE__ */ new Set(["inherit", "initial", "unset", "revert", "serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif", "ui-sans-serif", "ui-monospace", "emoji", "math", "fangsong", ""]);
 var ON_EVERY_DEVICE = /* @__PURE__ */ new Set(["arial", "arial black", "helvetica", "helvetica neue", "georgia", "times", "times new roman", "verdana", "tahoma", "trebuchet ms", "courier", "courier new", "segoe ui", "lucida grande", "lucida console", "lucida sans unicode", "-apple-system", "blinkmacsystemfont"]);
 var isWebFont = (family) => !ON_EVERY_DEVICE.has(String(family).trim().toLowerCase());
+function fontsNamedIn(text4) {
+  const css = String(text4 ?? ""), out = [];
+  for (const m of css.matchAll(/font-family\s*:\s*([^;}{]+)/gi)) {
+    for (const part of m[1].split(",")) {
+      const name = part.trim().replace(/^['"]|['"]$/g, "");
+      if (name && !/^var\(/i.test(name) && !GENERIC.has(name.toLowerCase())) out.push(name);
+    }
+  }
+  for (const m of css.matchAll(/family=([^&"'>\s]+)/gi)) {
+    for (const part of decodeURIComponent(m[1].replace(/\+/g, " ")).split("|")) {
+      const name = part.split(":")[0].trim();
+      if (name && !GENERIC.has(name.toLowerCase())) out.push(name);
+    }
+  }
+  return out;
+}
 function fontRegistry(initial = []) {
   const bySlug = /* @__PURE__ */ new Map();
   const add = (family) => {
@@ -153026,6 +153047,10 @@ function missing(action, extra, { page, steps, isLast }) {
     }
     case "show-hide-element":
       return isSet(get3("hideElements")) || isSet(get3("showElements")) ? null : "it names no element";
+    case "hide-element":
+      return isSet(get3("hideElements")) ? null : "it names no element";
+    case "show-element":
+      return isSet(get3("showElements")) ? null : "it names no element";
     default:
       return ACTION_VALUES.includes(action) ? null : `its action ${/^[\w-]{1,40}$/.test(action) ? action : ""} is one that HighLevel does not know`;
   }
@@ -156480,7 +156505,9 @@ function planCookieConsent({ funnel, locationId, pageId, stored: stored2, cc }) 
   const isRecolored = changes.length > before;
   if (isRecolored) body3.style = cookieStyle(body3, CC_DEFAULTS);
   if (!changes.length) return { refuse: "nothing to change: the stored banner already has every value named" };
-  return { method: "POST", path: "/funnels/funnel/cookie-consent", body: body3, changes, enabling: body3.isCookieEnabled === true && !was, ...isRecolored ? { isRecolored } : {} };
+  const ownLink = body3.isOwnPolicyLink === true && String(body3.policyLink ?? "").trim() !== "";
+  const note = cc.linkText !== void 0 && !ownLink ? "Visitors see the link text only with an own policy link. The address of that link stays on the builder panel." : void 0;
+  return { method: "POST", path: "/funnels/funnel/cookie-consent", body: body3, changes, enabling: body3.isCookieEnabled === true && !was, ...isRecolored ? { isRecolored } : {}, ...note ? { note, notes: [note] } : {} };
 }
 function cookieConsentNotApplied(read, plan2) {
   const bad = [];
@@ -265429,6 +265456,14 @@ var TOOLS2 = [
           }
         }
         const fonts = { reg: fontRegistry(args.fonts), typography: { headline: args.typography?.headlineFont ?? null, content: args.typography?.contentFont ?? null } };
+        for (const family of fontsNamedIn(`${args.pageStyles ?? ""}
+${args.trackingCode?.headerCode ?? ""}
+${args.trackingCode?.footerCode ?? ""}`)) {
+          try {
+            fonts.reg.add(family);
+          } catch {
+          }
+        }
         const viaVar = (st) => {
           if (!st?.fontFamily) return st;
           const ff = st.fontFamily;
@@ -265762,6 +265797,20 @@ var TOOLS2 = [
         }
         const { keep: keep2, view: completed } = complete(pageData, storedRes.ok ? storedRes.json : null);
         Object.assign(preview2, completed);
+        const named5 = fontsNamedIn(`${pageData.pageStyles ?? ""}
+${pageData.general?.general?.pageStyles ?? ""}
+${pageData.trackingCode?.headerCode ?? ""}
+${pageData.trackingCode?.footerCode ?? ""}`);
+        const gFonts = pageData.general?.general;
+        if (gFonts) {
+          const have = new Set(gFonts.fontsToLoad ?? []);
+          for (const family of named5) if (isWebFont(family) && !have.has(family)) {
+            have.add(family);
+            (gFonts.fontsToLoad ??= []).push(family);
+            (gFonts.fontsToLoadForPreview ??= []).push(family);
+          }
+          pageData.fontsForPreview = [.../* @__PURE__ */ new Set([...pageData.fontsForPreview ?? [], ...gFonts.fontsToLoad])];
+        }
         if (keep2.refused) {
           return withFailureData2(
             fail(
@@ -267041,7 +267090,7 @@ var TOOLS2 = [
                 enabled: read?.isCookieEnabled ?? null,
                 position: read?.layoutSettings?.position ?? null,
                 funnelBannerUrl: after?.cookieConsent ?? null,
-                note: "Cookie consent is FUNNEL-level: it applies to every page of the funnel once the pages are published (a page serves the banner with its next published version)."
+                note: ["Cookie consent is FUNNEL-level: it applies to every page of the funnel once the pages are published (a page serves the banner with its next published version).", plan2.note].filter(Boolean).join(" ")
               };
               if (bad.length) return withFailureData2(fail(CODES.VERIFY_FAILED, `the cookie-consent save answered ${plan2.status} but ${bad.length} field(s) did not read back as sent`, "Compare data.notApplied; the GET can lag."), { ...out, notApplied: bad });
               return ok(out);

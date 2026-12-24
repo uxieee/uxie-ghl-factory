@@ -59,7 +59,7 @@ const PREFIX = '.hl_page-preview--content';
 // specimen, knowledge sniffs/funnels-wave8-actions-2026-09-28).
 export const ACTION_VALUES = Object.freeze([
   'go-to-next-funnel-step', 'go-to-product-collection', 'go-to-funnel-step', 'step-path', 'url',
-  'download-file', 'openPopup', 'show-hide-element', 'scroll-to-element', 'sell-product',
+  'download-file', 'openPopup', 'show-hide-element', 'hide-element', 'show-element', 'scroll-to-element', 'sell-product',
   'add-to-cart', 'buy-now', 'click-to-call', 'click-to-sms', 'click-to-mail', 'none',
   'go-to-cac', 'logout', 'go-to-membership',
 ]);
@@ -71,7 +71,7 @@ export const GO_TO_NEXT_STEP = 'go-to-next-funnel-step';
 // to open a popup stored `action: openPopup` with `imageActions: []` and did nothing on click, while every check passed
 // (knowledge sniffs/funnels-completeness-2026-09-29 notes-A D15). The values are the builder's own menus
 // (index.e1b163ff.js `imageActions`, 11; `svgImageActions`, 4).
-const IMAGE_ACTION_VALUES = Object.freeze(['none', 'openPopup', 'url', 'download-file', 'show-hide-element', 'scroll-to-element',
+const IMAGE_ACTION_VALUES = Object.freeze(['none', 'openPopup', 'url', 'download-file', 'show-hide-element', 'hide-element', 'show-element', 'scroll-to-element',
   'go-to-funnel-step', 'go-to-next-funnel-step', 'click-to-call', 'click-to-sms', 'click-to-mail']);
 export const CLICK_ACTION_PROPS = Object.freeze({
   image: { props: ['imageActions'], values: IMAGE_ACTION_VALUES },
@@ -125,7 +125,9 @@ export function routeEmbedExtra(meta, extra = {}) {
 /** The click action a node will perform, wherever its kind keeps it. */
 export const clickActionOf = (n) => {
   const spec = CLICK_ACTION_PROPS[n?.meta];
-  return spec ? n?.extra?.[spec.props[0]]?.value : n?.extra?.action?.value;
+  if (spec) return n?.extra?.[spec.props[0]]?.value;
+  // Current public button code reads extra.buttonAction first, then extra.action (preview chunk BUiRJVON.js, 2026-12-25).
+  return n?.extra?.buttonAction?.value || n?.extra?.action?.value;
 };
 
 // ── Text size and weight, as the BUILDER compiles them ──

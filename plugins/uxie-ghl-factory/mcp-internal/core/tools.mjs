@@ -72,7 +72,7 @@ import { makeMarketplaceTools } from './marketplace-tools.mjs';
 import { makePaymentsTools } from './payments-tools.mjs';
 import { makeConversationTools } from './conversations-tools.mjs';
 import { normalizeStyles } from './style-values.mjs';
-import { fontRegistry, typographyValue, typographyFamily, setRootVars, typographyRule, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, upsertCustomFont, resolveCustomFont, setPageColors } from './page-fonts.mjs';
+import { fontRegistry, typographyValue, typographyFamily, setRootVars, typographyRule, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, upsertCustomFont, resolveCustomFont, setPageColors, fontsNamedIn, isWebFont } from './page-fonts.mjs';
 import { credentialFailure, refuseContent } from './content-check.mjs';
 import { writeNewFile } from './new-file.mjs';
 import { seoWriteOf, storedSeo } from './page-seo.mjs';
@@ -14296,6 +14296,7 @@ export const TOOLS = [
         }
       }
       const fonts = { reg: fontRegistry(args.fonts), typography: { headline: args.typography?.headlineFont ?? null, content: args.typography?.contentFont ?? null } };
+      for (const family of fontsNamedIn(`${args.pageStyles ?? ''}\n${args.trackingCode?.headerCode ?? ''}\n${args.trackingCode?.footerCode ?? ''}`)) { try { fonts.reg.add(family); } catch { /* a clash already refused elsewhere */ } }
       const viaVar = (st) => {
         if (!st?.fontFamily) return st;
         const ff = st.fontFamily;
@@ -14594,6 +14595,13 @@ export const TOOLS = [
       }
       const { keep, view: completed } = complete(pageData, storedRes.ok ? storedRes.json : null);
       Object.assign(preview, completed);
+      const named = fontsNamedIn(`${pageData.pageStyles ?? ''}\n${pageData.general?.general?.pageStyles ?? ''}\n${pageData.trackingCode?.headerCode ?? ''}\n${pageData.trackingCode?.footerCode ?? ''}`);
+      const gFonts = pageData.general?.general;
+      if (gFonts) {
+        const have = new Set(gFonts.fontsToLoad ?? []);
+        for (const family of named) if (isWebFont(family) && !have.has(family)) { have.add(family); (gFonts.fontsToLoad ??= []).push(family); (gFonts.fontsToLoadForPreview ??= []).push(family); }
+        pageData.fontsForPreview = [...new Set([...(pageData.fontsForPreview ?? []), ...gFonts.fontsToLoad])];
+      }
       if (keep.refused) {
         return withFailureData(
           fail(CODES.VALIDATION_FAILED, `this full build would remove ${keep.refused[0].storedCount} popup(s) stored on the page (${keep.refused[0].names.join(', ')}) and no popups were sent; nothing was written`,
@@ -15695,7 +15703,7 @@ export const TOOLS = [
               const bad = cookieConsentNotApplied(read, plan);
               const after = await fresh();
               const out = { op: 'set-cookie-consent', changes: plan.changes.map((c) => ({ key: c.key, from: c.from, to: c.to })), enabled: read?.isCookieEnabled ?? null, position: read?.layoutSettings?.position ?? null, funnelBannerUrl: after?.cookieConsent ?? null,
-                note: 'Cookie consent is FUNNEL-level: it applies to every page of the funnel once the pages are published (a page serves the banner with its next published version).' };
+                note: ['Cookie consent is FUNNEL-level: it applies to every page of the funnel once the pages are published (a page serves the banner with its next published version).', plan.note].filter(Boolean).join(' ') };
               if (bad.length) return withFailureData(fail(CODES.VERIFY_FAILED, `the cookie-consent save answered ${plan.status} but ${bad.length} field(s) did not read back as sent`, 'Compare data.notApplied; the GET can lag.'), { ...out, notApplied: bad });
               return ok(out);
             }

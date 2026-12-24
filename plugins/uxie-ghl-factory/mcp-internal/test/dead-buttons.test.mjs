@@ -39,6 +39,16 @@ test('which button leads nowhere, and why', () => {
   assert.deepEqual(deadButtons({ sections: [{ id: 'section-1', elements: [node({ action: v('openPopup'), popupId: v('hl_main_popup-a') })] }], popupsList: [named('hl_main_popup-a', 'Offer')] }), []);
 });
 
+test('bl-1587: hide-element, show-element and buttonAction are live actions', () => {
+  assert.deepEqual(deadButtons(page(node({ action: v('hide-element'), hideElements: v(['section-1']) }))), []);
+  assert.deepEqual(deadButtons(page(node({ action: v('show-element'), showElements: v(['section-1']) }))), []);
+  assert.match(deadButtons(page(node({ action: v('hide-element') })))[0].why, /no element/);
+  assert.match(deadButtons(page(node({ action: v('show-element') })))[0].why, /no element/);
+  assert.deepEqual(deadButtons(page(node({ buttonAction: v('url'), visitWebsite: v({ url: 'https://shop.example' }) }))), []);
+  assert.match(deadButtons(page(node({ buttonAction: v('') })))[0].why, /no action/);
+  assert.deepEqual(deadButtons(page(node({ imageActions: v('hide-element'), hideElements: v(['section-1']) }, 'image'))), []);
+});
+
 test('a target that this page does not hold can stand in a global section: the reason says that, and does not call it gone', () => {
   const to = node({ action: v('scroll-to-element'), scrollToElement: v('heading-far') }); const pageData = page(to); pageData.sections.push({ id: 'section-shared', isGlobal: true, elements: [{ id: 'heading-shared', meta: 'heading' }] });
   assert.match(deadButtons(pageData)[0].why, /not found in the content of this page; a global section can hold it/); to.extra.scrollToElement = v('heading-shared'); assert.deepEqual(deadButtons(pageData), []);

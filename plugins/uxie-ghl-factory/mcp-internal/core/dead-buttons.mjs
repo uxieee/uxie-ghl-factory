@@ -29,6 +29,8 @@ function missing(action, extra, { page, steps, isLast }) {
     case 'download-file': return isSet(get('downloadFile')?.fileUrl) ? null : 'it has no file';
     case 'scroll-to-element': { const id = get('scrollToElement'); return !isSet(id) ? 'it names no element' : page.ids.has(id) ? null : `its element is not found in the content of this page${page.hasGlobal ? '; a global section can hold it: the funnel keeps its own copy of one' : ''}`; }
     case 'show-hide-element': return isSet(get('hideElements')) || isSet(get('showElements')) ? null : 'it names no element';
+    case 'hide-element': return isSet(get('hideElements')) ? null : 'it names no element';
+    case 'show-element': return isSet(get('showElements')) ? null : 'it names no element';
     default: return ACTION_VALUES.includes(action) ? null : `its action ${/^[\w-]{1,40}$/.test(action) ? action : ''} is one that HighLevel does not know`;
   }
 }

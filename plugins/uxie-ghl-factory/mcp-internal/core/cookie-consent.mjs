@@ -181,7 +181,9 @@ export function planCookieConsent({ funnel, locationId, pageId, stored, cc }) {
   }
   const isRecolored = changes.length > before; if (isRecolored) body.style = cookieStyle(body, CC_DEFAULTS);
   if (!changes.length) return { refuse: 'nothing to change: the stored banner already has every value named' };
-  return { method: 'POST', path: '/funnels/funnel/cookie-consent', body, changes, enabling: body.isCookieEnabled === true && !was, ...(isRecolored ? { isRecolored } : {}) };
+  const ownLink = body.isOwnPolicyLink === true && String(body.policyLink ?? '').trim() !== '';
+  const note = cc.linkText !== undefined && !ownLink ? 'Visitors see the link text only with an own policy link. The address of that link stays on the builder panel.' : undefined;
+  return { method: 'POST', path: '/funnels/funnel/cookie-consent', body, changes, enabling: body.isCookieEnabled === true && !was, ...(isRecolored ? { isRecolored } : {}), ...(note ? { note, notes: [note] } : {}) };
 }
 
 /** The stored fields a plan's `changes` name, compared with a GET read-back → the ones that did not land. */
