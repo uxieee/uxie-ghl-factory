@@ -6,6 +6,11 @@
   },
   {
     "tool": "create_convai_agent",
+    "method": "GET",
+    "path": "/ai-employees/employees/models"
+  },
+  {
+    "tool": "create_convai_agent",
     "method": "POST",
     "path": "/ai-employees/employees"
   },
@@ -28,6 +33,11 @@
     "tool": "update_convai_agent",
     "method": "PUT",
     "path": "/ai-employees/employees/{agentId}"
+  },
+  {
+    "tool": "update_convai_agent",
+    "method": "GET",
+    "path": "/ai-employees/employees/models"
   },
   {
     "tool": "update_convai_agent",
