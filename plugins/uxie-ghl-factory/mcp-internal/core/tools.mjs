@@ -15378,7 +15378,7 @@ export const TOOLS = [
             }
             plan = planPublishState({ funnel, lookups: rows, pageId: args.pageId, publish: args.op === 'publish-page', redirect: args.redirect, user });
             // The op opens the address only. Visitors get the published version there, also while a newer draft waits (bl-1250, bl-1099).
-            if (args.op === 'publish-page' && !plan.refuse) { const content = contentNote(await pageVersions(gw, args.pageId), args, (funnel.steps ?? []).find((s) => (s.pages ?? []).includes(args.pageId))); if (content) plan.notes = [content]; }
+            if (args.op === 'publish-page') { const content = contentNote(await pageVersions(gw, args.pageId), args, (funnel.steps ?? []).find((s) => (s.pages ?? []).includes(args.pageId))); if (content) { if (plan.refuse) plan.refuse = `${plan.refuse} ${content}`; else plan.notes = [content]; } }
             break;
           }
           case 'add-header': plan = need('header') ? { refuse: need('header') } : planAddHeader({ funnel, locationId: args.locationId, key: args.header.key, value: args.header.value }); break;

@@ -266087,9 +266087,12 @@ var TOOLS2 = [
               if (n) user.name = n;
             }
             plan2 = planPublishState({ funnel, lookups: rows3, pageId: args.pageId, publish: args.op === "publish-page", redirect: args.redirect, user });
-            if (args.op === "publish-page" && !plan2.refuse) {
+            if (args.op === "publish-page") {
               const content = contentNote(await pageVersions(gw, args.pageId), args, (funnel.steps ?? []).find((s) => (s.pages ?? []).includes(args.pageId)));
-              if (content) plan2.notes = [content];
+              if (content) {
+                if (plan2.refuse) plan2.refuse = `${plan2.refuse} ${content}`;
+                else plan2.notes = [content];
+              }
             }
             break;
           }

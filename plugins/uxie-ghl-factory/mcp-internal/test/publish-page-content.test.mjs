@@ -28,3 +28,10 @@ test('publish-page: a page that shows its newest content gets no such line; one 
   assert.equal(await say({ versions: [] }).then((n) => /^It is not known/.test(n[0])), true, 'a page without any version was not saved yet, or the list is late');
   const off = await pageOf({ versions: LIVE }).run('edit_funnel', { locationId: LOC, funnelId: 'F1', op: 'unpublish-page', pageId: 'P1' }); assert.equal(off.data.preview.notes, undefined, 'to hide a page asks nothing about versions');
 });
+
+test('publish-page with no public path still says that a newer draft waits, and names the call that publishes it', async () => {
+  const versions = [row(1763600000, 'draft'), row(1763500000, 'live')];
+  const p = pageOf({ versions, fault: ({ path }) => (path.startsWith('/funnels/lookup/list') ? { ok: true, status: 200, json: { data: [] } } : undefined) });
+  const look = await open(p); assert.equal(look.code, 'VALIDATION_FAILED'); assert.match(String(look.detail ?? ''), /no lookup rows|no public path/);
+  assert.match(String(look.detail ?? ''), /not the newer draft/); assert.match(String(look.detail ?? ''), NEXT);
+});
