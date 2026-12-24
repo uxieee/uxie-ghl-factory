@@ -4,9 +4,16 @@
 // (the 6 additional action types) for the ground truth this traces to. This module
 // produces request DESCRIPTORS ({method, path, body}) — it never makes a live call.
 // Auth uses the gateway's `ai` rail: Bearer JWT and Firebase token-id together.
+import { createHash } from 'node:crypto';
 import { parseConvaiIR, parseConvaiPartialIR, IRError, checkRichElementSettings } from './convai-ir.mjs';
 
 const PROMPT_KEYS = ['goal', 'personality', 'instructions'];
+// HighLevel's own texts for the three fields ("Your goal is to get the customer to book an appointment."). It writes them into a bot with a
+// fullPrompt when a PUT leaves the fields out (live 2026-12-24; also in our capture of 2026-09-29, unseen then). Kept as a digest, not as a text.
+const GHL_DEFAULT_PROMPTS = { goal: '7546163ddfa25008', personality: 'a13b179188ca1b29', instructions: 'a9e52c17f84b0158' };
+const digest = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
+/** Do HighLevel's three default texts stand beside the fullPrompt of this bot? */
+export const holdsDefaultPrompts = (record) => nonEmpty(record?.fullPrompt) && PROMPT_KEYS.every((k) => typeof record[k] === 'string' && digest(record[k]) === GHL_DEFAULT_PROMPTS[k]);
 const nonEmpty = (v) => typeof v === 'string' && v.trim() !== '';
 
 export const AUTH_HEADER = 'ai';
@@ -704,8 +711,8 @@ const EMPTY_OBJECT_REFUSED_KEYS = ['summary', 'emailSettings'];
 //   isChannelManagementEnabled off and no "Email" in channels           -> delete emailWaitTime, emailWaitTimeUnit, emailSettings
 // The two flags come from the account, so they are `flags` here. A flag we were not given is UNKNOWN, and its rule
 // is skipped: the old behaviour, not a guess. The editor also blanks personality/goal/instructions on every save;
-// that is NOT ported, because FULLPROMPT_OWNS_PROMPT already governs prompt ownership and blanking a legacy
-// three-field agent is unproven.
+// here a bot with a fullPrompt gets the "" only where nothing is stored (compileConvaiUpdateFromRecord). A stored text is not blanked:
+// FULLPROMPT_OWNS_PROMPT already governs prompt ownership, and blanking a legacy three-field agent is unproven.
 const OUTBOUND_KEYS = ['outboundOpeningMessage', 'outboundDisclaimer'];
 const EMAIL_KEYS = ['emailWaitTime', 'emailWaitTimeUnit', 'emailSettings'];
 
@@ -766,7 +773,9 @@ export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, loc
   // before sending. What `fullPrompt: ""` does is not measured: an empty one counts as absent and is
   // never written.
   const storedFullPrompt = nonEmpty(current.fullPrompt) ? current.fullPrompt : null;
-  const fieldsAsked = PROMPT_KEYS.filter((k) => partialIr?.[k] !== undefined);
+  // An empty text beside a fullPrompt clears a field, as the app's own save does. It sets no second prompt, so it is not refused.
+  const clears = (k) => partialIr[k] === '' && (storedFullPrompt !== null || nonEmpty(norm.fullPrompt));
+  const fieldsAsked = PROMPT_KEYS.filter((k) => partialIr?.[k] !== undefined && !clears(k));
   const fullPromptOwns = (message) => Object.assign(new IRError('FULLPROMPT_OWNS_PROMPT', message), { currentFullPrompt: storedFullPrompt });
   if (norm.fullPrompt !== undefined) {
     if (!nonEmpty(norm.fullPrompt)) throw new IRError('SCHEMA', 'fullPrompt must be a non-empty string: the whole prompt, as the builder stores it. An empty one is not written (its effect is unmeasured).');
@@ -886,6 +895,10 @@ export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, loc
   body.actions = null;
   setKeys.add('actions');
   const writeOnlyKeys = ['actions'];
+
+  // Left out, HighLevel fills the three with its own texts, and one of them is "get the customer to book an appointment" (see GHL_DEFAULT_PROMPTS).
+  // Only for a prompt bot: HighLevel refuses these keys on some other kinds.
+  if (nonEmpty(body.fullPrompt) && (body.botType ?? 'PROMPT_BASED_BOT') === 'PROMPT_BASED_BOT') for (const k of PROMPT_KEYS) if (!nonEmpty(body[k])) body[k] = '';
 
   // HighLevel does not offer the stored model any more: sent back, it stores another one in its place (bl-1607). The PUT merges, so it stays out.
   if (leaveModel && norm.llm === undefined) delete body.llm;

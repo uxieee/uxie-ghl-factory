@@ -195,7 +195,7 @@ const partitionVerification = (actual, expected) => {
 const classify = (actual, expected, path = '') => {
   if (expected === undefined) return emptyClass();
   if (expected === null || typeof expected !== 'object') {
-    return Object.is(actual, expected)
+    return Object.is(actual, expected) || (expected === '' && actual === null)   // an empty text reads back as null or not at all
       ? { mismatches: [], unverified: [], confirmed: [path || '$'] }
       : { mismatches: [path || '$'], unverified: [], confirmed: [] };
   }
@@ -380,6 +380,7 @@ export async function executeAgentPlan({ plan, gw, verifyExpected } = {}) {
 // Verifying only what we SET would repeat the original mistake: it is precisely the fields we did
 // NOT set that a bad PUT silently resets. `collateralKeys` is that list, and any movement in it
 // fails the update loudly rather than reporting a clean write.
+const isNothing = (v) => v === undefined || v === null || v === '';
 export async function executeAgentUpdate({ plan, gw } = {}) {
   const { update, collateralKeys = [], before = {}, expected = {} } = plan ?? {};
   if (!update) return { ok: false, code: 'AGENT_PLAN_INVALID', phase: 'plan', detail: 'no update in the plan' };
@@ -408,7 +409,7 @@ export async function executeAgentUpdate({ plan, gw } = {}) {
   for (const key of collateralKeys) {
     const b = beforeRead?.[key];
     const a = after?.[key];
-    if (JSON.stringify(b) !== JSON.stringify(a)) changed.push({ key, before: b, after: a });
+    if (JSON.stringify(b) !== JSON.stringify(a) && !(isNothing(b) && isNothing(a))) changed.push({ key, before: b, after: a });
   }
 
   const report = {

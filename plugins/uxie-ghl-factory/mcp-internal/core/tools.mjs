@@ -206,7 +206,7 @@ import { planOutbound, armedFrom, sameValue, OUTBOUND_CONFIGS_PATH, OUTBOUND_TRI
 import { executeAgentPlan, executeAgentUpdate, serverMessage } from '../../engines/ai/driver.mjs';
 import { compileVoiceAiPartialUpdate, executeVoiceAiUpdate } from '../../engines/ai/voiceai-update.mjs';
 import { compileDeploymentIntent, executeDeployment, DEPLOY_PATH, CHANNELS } from '../../engines/ai/deployment.mjs';
-import { compileConvaiUpdateFromRecord } from '../../engines/ai/convai-compiler.mjs';
+import { compileConvaiUpdateFromRecord, holdsDefaultPrompts } from '../../engines/ai/convai-compiler.mjs';
 import { accountStates, checkBundle, actionRefusal, modelLook, goneModelNote, ACTION_ROUTE, MOST_AGENTS } from './agent-check.mjs';
 import { leavingOut } from './left-out.mjs';
 import { honestWriteTool } from './honest-writes.mjs';
@@ -661,6 +661,9 @@ function readProjectLintPack(state, locationId) {
 // (SPEC_KEY_UNAPPLIED, FULLPROMPT_OWNS_PROMPT, MISSING_FIELD, …), before anything is sent.
 /** The state of calendars, workflows, tags … for the check of an agent. A gateway is made only when a read needs it. */
 const statesFor = (args, deps, more = {}) => accountStates({ locationId: args.locationId, ai: () => deps.makeGw({ loc: args.locationId, rail: 'ai', state: deps.state, ...more.gw }), backend: () => deps.makeGw({ loc: args.locationId, state: deps.state, ...more.gw }), pace: more.pace });
+
+const DEFAULT_PROMPTS_NOTE = 'Beside fullPrompt, HighLevel\'s own default texts stand in goal, personality and instructions; the goal is to book an appointment. Nobody has seen if the bot reads them. '
+  + 'A change does not touch them by itself. To clear them: update_convai_agent with spec {goal: "", personality: "", instructions: ""}.';
 
 function aiPlanOrRefusal(kind, args, more) {
   try { return { plan: compileAiAgentPlan(kind, args, more) }; } catch (error) {
@@ -3371,7 +3374,7 @@ export const TOOLS = [
       } catch (error) {
         if (error.code === 'FULLPROMPT_OWNS_PROMPT') {
           return withFailureData(fail('FULLPROMPT_OWNS_PROMPT', error.message,
-            'Nothing was sent. Resend with the whole new prompt as spec.fullPrompt and without personality, goal or instructions.'),
+            'Nothing was sent. Resend with the whole new prompt as spec.fullPrompt and without personality, goal or instructions ("" clears one of them).'),
           { currentFullPrompt: error.currentFullPrompt ?? null });
         }
         return fail(CODES.ENGINE_ABORT, `update rejected (${error.code ?? 'ENGINE_ABORT'}): ${error.message}`,
@@ -3398,7 +3401,7 @@ export const TOOLS = [
               ? ' This mode change can make the agent start conversations on its own (data.preview.arms): tell the human what '
                 + 'data.preview.sendClass.consequence says and get their yes, then repeat with confirm:true AND acknowledge set to '
                 + 'data.preview.sendClass.ackToken (required; it is bound to this exact PUT body).'
-              : '')), { preview: { ...preview, ...modelNote() } });
+              : '')), { preview: { ...preview, ...modelNote(), ...(holdsDefaultPrompts(record) ? { promptNote: DEFAULT_PROMPTS_NOTE } : {}) } });
       }
       const ackRefusal = requireSendAck(args, arming?.sendClass ?? null, { method: 'PUT', path, wireBody: plan.body });
       if (ackRefusal) return { ...ackRefusal, data: { ...ackRefusal.data, preview } };
@@ -3413,7 +3416,7 @@ export const TOOLS = [
         plan: { update: { method: 'PUT', path, body: plan.body }, collateralKeys: plan.collateralKeys, before: record, expected },
         gw: save.gw,
       });
-      const data = { preview, verification: report.verification, collateral: report.collateral, promptOwner: plan.promptOwner, ...save.said(), ...modelNote(report.after?.llm) };
+      const data = { preview, verification: report.verification, collateral: report.collateral, promptOwner: plan.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...(holdsDefaultPrompts(report.after) ? { promptNote: DEFAULT_PROMPTS_NOTE } : {}) };
       return report.ok
         ? ok(data)
         : withFailureData(fail(report.code ?? CODES.ENGINE_ABORT,

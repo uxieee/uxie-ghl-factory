@@ -92,7 +92,9 @@ attaches both). See the parent SKILL.md's Execute section for the capture proced
   keeps the three fields at their old values. From then on:
   - the bot answers from `fullPrompt` (a trial reply carried the `fullPrompt` marker while `instructions` held another);
   - a PUT that changes `personality` / `goal` / `instructions` is accepted and ignored — the read-back is unchanged;
-  - an agent made over the API with no `fullPrompt` still answers from the three fields.
+  - an agent made over the API with no `fullPrompt` still answers from the three fields;
+  - 🔴 a PUT that leaves the three out fills empty ones with HighLevel's own texts ("get the customer to book an
+    appointment") `[proven-live 2026-12-24]`: send them as `""`, as the builder and `update_convai_agent` do.
   `create_convai_agent` takes `spec.fullPrompt` too — the builder's own create: the three fields go as `""` (they then
   read back absent), `llm.primary` is the default of HighLevel's list, and the agent updates normally afterwards (live 2026-09-29).
   `update_convai_agent` takes `spec.fullPrompt` (the whole text, verified on read-back; it switches the agent to

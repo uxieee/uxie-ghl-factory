@@ -106,6 +106,9 @@ social and email skill were not run live.
   `update_schedule`, `set_calendar_view_preferences`, `update_service_price`, `update_event`, the tools that change a blog post, a category or an author, `manage_snippets`,
   and an embed or an offer in `build_course`. Not for workflows and their triggers, outbound triggers, the order of funnel steps and the cookie banner: there a missing key could
   change who gets a message or what a visitor sees.
+- **A new name does not make a chat bot ask for appointments** (bl-1606). When a save left out the empty fields goal, personality and instructions of a bot with a `fullPrompt`,
+  HighLevel wrote its own texts there ("get the customer to book an appointment"). The tool sends them empty now, as the app does. Where these texts stand already, `promptNote`
+  says so and how to clear them. Nobody has seen if a bot with a `fullPrompt` reads them.
 - **A chat bot gets a model that HighLevel offers** (bl-1607). HighLevel took `gpt-4.1` off its list, and `create_convai_agent` still used it when `fullPrompt` came without a model:
   the answer said "did not verify", and the bot had another model. Now the default comes from HighLevel's list. A model that you name and that is not on the list is refused before
   the save, in a create and in a change, with the names, labels and price tiers on offer, because HighLevel answers ok and stores another one, which can cost more. A bot that
