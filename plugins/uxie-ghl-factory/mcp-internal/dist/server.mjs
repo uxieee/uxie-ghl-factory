@@ -159171,21 +159171,31 @@ var rowOf2 = (r) => ({ id: idOf2(r), name: nameOf4(r), title: r?.title ?? r?.nam
 var LOOKS_HTML = /<[a-z][\s\S]*>/i;
 var htmlBodiesOf = (o, out = []) => {
   if (typeof o === "string") {
-    if (LOOKS_HTML.test(o)) out.push(o);
+    if (LOOKS_HTML.test(o) || o.trim() !== "") out.push(o);
   } else if (Array.isArray(o)) o.forEach((x) => htmlBodiesOf(x, out));
   else if (o && typeof o === "object") Object.values(o).forEach((x) => htmlBodiesOf(x, out));
   return out;
 };
-var htmlOf = (json3) => htmlBodiesOf(json3)[0] ?? "";
+var htmlOf = (json3) => {
+  if (!json3 || typeof json3 !== "object") return "";
+  if (json3.editorData != null) {
+    if (typeof json3.editorData === "string") return json3.editorData;
+    if (typeof json3.editorData.html === "string") return json3.editorData.html;
+    return htmlBodiesOf(json3.editorData).find((s) => LOOKS_HTML.test(s)) ?? htmlBodiesOf(json3.editorData)[0] ?? "";
+  }
+  if (typeof json3.html === "string") return json3.html;
+  if (typeof json3.editorContent === "string") return json3.editorContent;
+  return "";
+};
 var textOfHtml = (html) => String(html).replace(/<[^>]+>/g, "").trim();
 var SHORT_TEXT = 8;
 var storedHolds = (json3, html) => {
-  const bodies = htmlBodiesOf(json3);
-  if (!bodies.length) return false;
-  if (bodies.some((s) => s.includes(html))) return true;
+  const body3 = htmlOf(json3);
+  if (!body3) return false;
+  if (body3.includes(html)) return true;
   const want = textOfHtml(html);
   if (want.length < SHORT_TEXT) return false;
-  return bodies.some((s) => s.includes(want) || textOfHtml(s).includes(want));
+  return body3.includes(want) || textOfHtml(body3).includes(want);
 };
 function checkIds2(args, ...names4) {
   if (!SAFE_ID4.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
@@ -159218,7 +159228,7 @@ function proveTarget2(rows3, id, expectedName) {
 async function readData(gw, loc2, id) {
   const r = await gw.call("GET", `/emails/builder/data/${encodeURIComponent(loc2)}/${encodeURIComponent(id)}?isInternal=false`);
   if (!r.ok) return { error: fromHttp(r.status, r.json) };
-  return { json: r.json, html: htmlOf(r.json), holdsMso: /mso/i.test(htmlBodiesOf(r.json).join("\n")) };
+  return { json: r.json, html: htmlOf(r.json), holdsMso: /mso/i.test(htmlOf(r.json)) };
 }
 async function workflowsUsing(gw, loc2, templateId) {
   const r = await gw.call("POST", "/workflows/es/search", {

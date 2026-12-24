@@ -156,3 +156,17 @@ test('create does not count the template name or a short letter as the stored HT
   const short = await run('create_email_template', { name: 'TEST short', html: '<p>e</p>', confirm: true }, fx);
   assert.equal(short.data.holdsText, false); assert.equal(short.data.outcome, 'unconfirmed');
 });
+
+test('create does not count an HTML-looking name or templateSource as the stored HTML', async () => {
+  const fx = fakeGw();
+  const inner = fx.gw.call;
+  fx.gw.call = async (method, path, body) => {
+    const r = await inner(method, path, body);
+    if (method === 'GET' && path.includes('/emails/builder/data/')) {
+      return { ok: true, status: 200, json: { name: '<p>First text</p>', templateSource: '<p>First text</p>', editorData: { html: '<p>completely different stored body</p>' } } };
+    }
+    return r;
+  };
+  const r = await run('create_email_template', { name: '<p>First text</p>', html: '<p>First text</p>', confirm: true }, fx);
+  assert.equal(r.data.holdsText, false); assert.equal(r.data.outcome, 'unconfirmed');
+});

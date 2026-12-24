@@ -18,21 +18,31 @@ const rowOf = (r) => ({ id: idOf(r), name: nameOf(r), title: r?.title ?? r?.name
 
 const LOOKS_HTML = /<[a-z][\s\S]*>/i;
 const htmlBodiesOf = (o, out = []) => {
-  if (typeof o === 'string') { if (LOOKS_HTML.test(o)) out.push(o); }
+  if (typeof o === 'string') { if (LOOKS_HTML.test(o) || o.trim() !== '') out.push(o); }
   else if (Array.isArray(o)) o.forEach((x) => htmlBodiesOf(x, out));
   else if (o && typeof o === 'object') Object.values(o).forEach((x) => htmlBodiesOf(x, out));
   return out;
 };
-const htmlOf = (json) => htmlBodiesOf(json)[0] ?? '';
+const htmlOf = (json) => {
+  if (!json || typeof json !== 'object') return '';
+  if (json.editorData != null) {
+    if (typeof json.editorData === 'string') return json.editorData;
+    if (typeof json.editorData.html === 'string') return json.editorData.html;
+    return htmlBodiesOf(json.editorData).find((s) => LOOKS_HTML.test(s)) ?? htmlBodiesOf(json.editorData)[0] ?? '';
+  }
+  if (typeof json.html === 'string') return json.html;
+  if (typeof json.editorContent === 'string') return json.editorContent;
+  return '';
+};
 const textOfHtml = (html) => String(html).replace(/<[^>]+>/g, '').trim();
 const SHORT_TEXT = 8;
 const storedHolds = (json, html) => {
-  const bodies = htmlBodiesOf(json);
-  if (!bodies.length) return false;
-  if (bodies.some((s) => s.includes(html))) return true;
+  const body = htmlOf(json);
+  if (!body) return false;
+  if (body.includes(html)) return true;
   const want = textOfHtml(html);
   if (want.length < SHORT_TEXT) return false;
-  return bodies.some((s) => s.includes(want) || textOfHtml(s).includes(want));
+  return body.includes(want) || textOfHtml(body).includes(want);
 };
 
 function checkIds(args, ...names) {
@@ -67,7 +77,7 @@ function proveTarget(rows, id, expectedName) {
 async function readData(gw, loc, id) {
   const r = await gw.call('GET', `/emails/builder/data/${encodeURIComponent(loc)}/${encodeURIComponent(id)}?isInternal=false`);
   if (!r.ok) return { error: fromHttp(r.status, r.json) };
-  return { json: r.json, html: htmlOf(r.json), holdsMso: /mso/i.test(htmlBodiesOf(r.json).join('\n')) };
+  return { json: r.json, html: htmlOf(r.json), holdsMso: /mso/i.test(htmlOf(r.json)) };
 }
 
 async function workflowsUsing(gw, loc, templateId) {
