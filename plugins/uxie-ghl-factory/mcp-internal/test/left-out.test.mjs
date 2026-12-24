@@ -48,8 +48,6 @@ test('the next such key: left out, one more save, and one line in the answer', a
   const w = botWorld({ more: { madeWith: 'wizard' }, unknown: ['madeWith'] }), r = await w.run({ respondToImages: true });
   assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.equal(w.puts.length, 2); assert.equal(w.puts[0].madeWith, 'wizard'); const { madeWith, ...rest } = w.puts[0]; assert.deepEqual(w.puts[1], rest, 'nothing else differs');
   assert.match(r.data.leftOut, /`madeWith`.*its save refuses that key.*without it; the stored value is the same as before\.$/); assert.equal(w.now().respondToImages, true);
-  const inside = botWorld({ more: { summary: { ...RECORD().summary, madeWith: 1 } }, unknown: ['madeWith'] }), s = await inside.run({ summary: { minimumMessages: 5 } });
-  assert.equal(s.ok, true, JSON.stringify(s).slice(0, 600)); assert.equal(inside.puts.length, 2); assert.equal('madeWith' in inside.puts[1].summary, false); assert.equal(inside.puts[1].summary.minimumMessages, 5); assert.match(s.data.leftOut, /`summary\.madeWith`/);
 });
 
 test('the stored value is gone or another one after such a save: the answer says so, with both values', async () => {
@@ -64,6 +62,9 @@ test('no second save: a key that the caller named, more than three keys, another
   const place = botWorld({ unknown: ['locationId'] }); assert.equal((await place.run({ respondToImages: true })).ok, false); assert.equal(place.puts.length, 1, 'the account is what the tool sets');
   const four = { k1: 1, k2: 1, k3: 1, k4: 1 }, many = botWorld({ more: four, unknown: Object.keys(four) }), c = await many.run({ respondToImages: true }); assert.equal(c.ok, false); assert.equal(many.puts.length, 1, 'four keys');
   const { k4, ...three } = four, few = botWorld({ more: three, unknown: Object.keys(three) }); assert.equal((await few.run({ respondToImages: true })).ok, true, 'three keys'); assert.equal(few.puts.length, 2);
+  const both = botWorld({ more: { madeWith: 1 }, unknown: ['madeWith', 'respondToImages'] }), e = await both.run({ respondToImages: true }); assert.equal(e.ok, false); assert.equal(both.puts.length, 1, 'only one of the two came from the read');
+  const inside = botWorld({ more: { summary: { ...RECORD().summary, madeWith: 1 } }, unknown: ['madeWith'] }); assert.equal((await inside.run({ respondToImages: true })).ok, false); assert.equal(inside.puts.length, 1, 'inside an object that is replaced whole');
+  for (const key of ['id2Id', 'ownerId', 'partnerIds']) { const w = botWorld({ more: { [key]: 'x1' }, unknown: [key] }); assert.equal((await w.run({ respondToImages: true })).ok, false); assert.equal(w.puts.length, 1, `an id: ${key}`); }
   const beside = botWorld({ more: { madeWith: 1 }, unknown: ['madeWith'], also: ['waitTime must be a number'] }), d = await beside.run({ respondToImages: true }); assert.equal(d.ok, false); assert.equal(beside.puts.length, 1, 'another fault');
   for (const status of [400, 500]) { const w = botWorld({ more: { madeWith: 1 }, unknown: ['madeWith'], status }); assert.equal((await w.run({ respondToImages: true })).ok, false); assert.equal(w.puts.length, 1, String(status)); }
 });
@@ -79,12 +80,13 @@ test('the parser gives keys only when the refusal says nothing else', () => {
   for (const json of [{ message: ['property a should not exist', 'b must be a string'] }, { message: 'Not found' }, { message: ['property a should not exist', 'something else'] }, {}, null, 'text']) assert.deepEqual(refusedKeys(json), []);
 });
 
-test('the rules of the helper: rows, a value that is not the read one, a place that only the read knows', async () => {
-  const world = (refused) => { const sent = []; return { sent, gw: { loc: 'L', call: async (m, p, b) => { if (m === 'GET') return yes({ rows: [{ q: 1, n: 'x' }, { q: 2, n: 'y' }] }); sent.push(b); return sent.length === 1 ? refuse(refused) : yes({}); } } }; };
-  const rows = world(['rows.0.property q should not exist', 'rows.1.property q should not exist']), save = leavingOut(rows.gw, {}); assert.equal(save.gw.loc, 'L'); const read = (await save.gw.call('GET', '/t/1?x=1')).json; await save.gw.call('PUT', '/t/1', { ...read, n: 1 });
-  assert.deepEqual(rows.sent[1], { rows: [{ n: 'x' }, { n: 'y' }], n: 1 }); assert.match(save.said().leftOut, /`rows\[\]\.q`/); assert.deepEqual(leavingOut(rows.gw, {}).said(), {});
-  for (const [what, body, options] of [['another value than the read one', { a: 2 }, { read: { a: 1 } }], ['not in the read', { a: 1 }, { read: { b: 1 } }], ['nothing was read', { a: 1 }, {}], ['named', { a: 1 }, { read: { a: 1 }, named: { a: 1 } }], ['another address', { a: 1 }, { read: { a: 1 }, on: /\/other$/ }]]) {
-    const w = world(['property a should not exist']); await leavingOut(w.gw, options).gw.call('PUT', '/t/1', body); assert.equal(w.sent.length, 1, what);
+test('the rules of the helper: the value of the read, a place that was read, the names, the addresses, ids and lists', async () => {
+  const world = (refused) => { const sent = []; return { sent, gw: { loc: 'L', call: async (m, p, b) => { if (m === 'GET') return yes({ q: 1, n: 'x' }); sent.push(b); return sent.length === 1 ? refuse(refused) : yes({}); } } }; };
+  const w1 = world(['property q should not exist']), save = leavingOut(w1.gw, {}); assert.equal(save.gw.loc, 'L'); const read = (await save.gw.call('GET', '/t/1?x=1')).json; await save.gw.call('PUT', '/t/1', { ...read, n: 'y' });
+  assert.deepEqual(w1.sent[1], { n: 'y' }); assert.match(save.said().leftOut, /`q`.*without it\.$/, 'nobody read it again'); await save.gw.call('GET', '/t/1'); assert.match(save.said().leftOut, /the same as before/); assert.deepEqual(leavingOut(w1.gw, {}).said(), {});
+  for (const [what, body, options, key = 'a'] of [['another value than the read one', { a: 2 }, { read: { a: 1 } }], ['not in the read', { a: 1 }, { read: { b: 1 } }], ['nothing was read', { a: 1 }, {}], ['named', { a: 1 }, { read: { a: 1 }, named: ['a'] }], ['another address', { a: 1 }, { read: { a: 1 }, on: /\/other$/ }],
+    ['an id', { _id: 1 }, { read: { _id: 1 } }, '_id'], ['the id of a user', { userId: 'u' }, { read: { userId: 'u' } }, 'userId'], ['a key of a row', { rows: [{ a: 1 }] }, { read: { rows: [{ a: 1 }] } }, 'rows.0.a']]) {
+    const w = world([key.includes('.') ? 'rows.0.property a should not exist' : `property ${key} should not exist`]); await leavingOut(w.gw, options).gw.call('PUT', '/t/1', body); assert.equal(w.sent.length, 1, what);
   }
 });
 
@@ -102,26 +104,20 @@ function world({ reads, save }) {
   return { sent, deps: { state: {}, sleep: async () => {}, makeGw: () => ({ loc: LOC, uid: 'u', call }) } };
 }
 const CASES = {
-  update_schedule: () => { const o = { id: ID24, locationId: LOC, name: 'Hours', timezone: 'Europe/London', rules: [{ type: 'wday', day: 'monday', intervals: [{ from: '09:00', to: '17:00' }], addedKey: 1 }], calendarIds: [], addedKey: 'x' };
+  update_schedule: () => { const o = { id: ID24, locationId: LOC, name: 'Hours', timezone: 'Europe/London', rules: [{ type: 'wday', day: 'monday', intervals: [{ from: '09:00', to: '17:00' }] }], calendarIds: [], addedKey: 'x' };
     return { args: { scheduleId: ID24, patch: { name: 'New hours' } }, reads: { [`/calendars/schedules/${ID24}`]: () => ({ schedule: o }) }, save: (b) => { o.name = b.name; } }; },
   set_calendar_view_preferences: () => { const o = { locationId: LOC, userId: ID, calendarFilters: { meetings: { activeView: 'calendar' } }, addedKey: true };
     return { args: { userId: ID, patch: { activeView: 'list' } }, reads: { [`/calendars/user-settings/${LOC}/${ID}/features`]: () => o }, save: (b) => { o.calendarFilters = b.calendarFilters; } }; },
-  update_service_price: () => { const o = { _id: ID24, locationId: LOC, name: 'Cut', variants: [{ variantId: 'v1', payment: { amount: 10, addedKey: 1 } }] };
+  update_service_price: () => { const o = { _id: ID24, locationId: LOC, name: 'Cut', addedKey: 1, variants: [{ variantId: 'v1', payment: { amount: 10 } }] };
     return { args: { serviceId: ID24, variantIndex: 0, amount: 12 }, reads: { [`/calendars/services/${ID24}`]: () => ({ service: o }) }, save: (b) => { o.variants[0].payment.amount = b.variants[0].payment.amount; } }; },
-  update_event: () => { const o = { _id: ID24, locationId: LOC, status: 'draft', type: 'rsvp', location: { type: 'online', addedKey: 1 } };
-    return { args: { eventId: ID24, patch: { locationType: 'in-person' } }, reads: { [`/events-management/event/${ID24}`]: () => ({ event: o }) }, save: (b) => { o.location = { ...o.location, ...b.location }; } }; },
   update_blog_post: () => { const o = { _id: ID, title: 'Post', locationId: LOC, blogId: 'Site1', status: 'DRAFT', rawHTML: '<p>x</p>', addedKey: 1 };
     return { args: { postId: ID, expectedName: 'Post', title: 'New' }, reads: { [`/blogs/posts/${ID}`]: () => ({ data: { blogPost: o } }), '/funnels/funnel/blog/list/': () => ({ data: [{ _id: 'Site1', name: 'Blog' }], count: 1 }) }, save: (b) => { o.title = b.title; } }; },
   upsert_blog_taxonomy: () => { const o = { _id: ID, label: 'Cat', locationId: LOC, urlSlug: 'cat', canonicalLink: '', addedKey: 1 };
-    return { args: { kind: 'category', id: ID, expectedName: 'Cat', name: 'News', canonicalLink: 'https://example.invalid/news' }, saves: 4, reads: { '/blogs/categories': () => ({ categories: [o], count: 1 }) }, save: (b) => { if (b.asset) o.canonicalLink = b.asset[0].canonicalLink; else o.label = b.label; } }; },
-  manage_snippets: () => { const o = { _id: 's1', name: 'Hello', type: 'sms', template: { body: 'Hi', attachments: [], addedKey: 1 } };
-    return { args: { action: 'update', id: 's1', expectedName: 'Hello', body: 'Hi there' }, reads: { [`/snippets/${LOC}`]: () => ({ snippets: [o] }) }, save: (b) => { o.template = { ...o.template, ...b.template }; } }; },
-  update_voiceai_agent: () => { const o = { id: ID, _id: ID, locationId: LOC, agentName: 'Mia', provider: 'RETELL', agentSettings: { translation: { enabled: false, language: null, addedKey: 1 } } };
-    return { args: { agentId: ID, spec: { translation: { enabled: true, language: 'es' } } }, reads: { [`/voice-ai/agents/${ID}`]: () => o }, save: (b) => { o.agentSettings.translation = { ...o.agentSettings.translation, ...b.translation }; } }; },
+    return { args: { kind: 'category', id: ID, expectedName: 'Cat', name: 'News' }, reads: { '/blogs/categories': () => ({ categories: [o], count: 1 }) }, save: (b) => { o.label = b.label; } }; },
 };
 for (const [name, make] of Object.entries(CASES)) test(`${name}: a key that only the read holds does not stop the save`, async () => {
-  const { args, reads, save, saves = 2 } = make(), w = world({ reads, save }), r = await tool(name).handler({ locationId: LOC, ...args, confirm: true }, w.deps);
-  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 700)); assert.equal(w.sent.length, saves, JSON.stringify(w.sent).slice(0, 700)); assert.match(JSON.stringify(w.sent.at(-2).body), /addedKey/); assert.doesNotMatch(JSON.stringify(w.sent.at(-1).body), /addedKey/);
+  const { args, reads, save } = make(), w = world({ reads, save }), r = await tool(name).handler({ locationId: LOC, ...args, confirm: true }, w.deps);
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 700)); assert.equal(w.sent.length, 2, JSON.stringify(w.sent).slice(0, 700)); assert.match(JSON.stringify(w.sent.at(-2).body), /addedKey/); assert.doesNotMatch(JSON.stringify(w.sent.at(-1).body), /addedKey/);
   assert.match(r.data.leftOut, /addedKey`, but its save refuses (?:that key|those keys).*the stored value is the same as before\.$/); assert.doesNotMatch(JSON.stringify(r.data), /"applied":false|not-applied/);
 });
 
@@ -137,7 +133,12 @@ test('build_course: a lesson with an embed and a published offer are saved a sec
   const to = (kind) => sent.filter((s) => s.p.startsWith(`/${kind}/`)); assert.equal(to('posts').length, 2, JSON.stringify(r).slice(0, 600)); assert.equal(to('offers').length, 2); assert.equal(to('offers')[1].body.visibility, 'published'); assert.ok(to('posts')[1].body.embedJson); assert.match(r.data.leftOut, /addedKey/);
 });
 
+test('the view of a user: a save without the user or the account never goes out', async () => {
+  for (const key of ['userId', 'locationId']) { const sent = [], o = { locationId: LOC, userId: ID, calendarFilters: { meetings: { activeView: 'calendar' } } }; const call = async (m, p, b) => { if (m === 'GET') return yes(o); sent.push(b); return refuse([`property ${key} should not exist`]); };
+    const r = await tool('set_calendar_view_preferences').handler({ locationId: LOC, userId: ID, patch: { activeView: 'list' }, confirm: true }, { state: {}, sleep: async () => {}, makeGw: () => ({ loc: LOC, call }) }); assert.equal(r.ok, false); assert.equal(sent.length, 1, key); assert.equal(sent[0].userId, ID); }
+});
+
 test('where a key that is left out can change who gets a message or what a page shows, the refusal stays: only these files use the helper', () => {
-  const dir = new URL('../core/', import.meta.url), users = readdirSync(dir).filter((f) => f.endsWith('.mjs') && /leavingOut\(/.test(readFileSync(new URL(f, dir), 'utf8'))); assert.deepEqual(users.sort(), ['blog-tools.mjs', 'calendar-tools.mjs', 'conversations-tools.mjs', 'left-out.mjs', 'tools.mjs']);
-  const code = readFileSync(new URL('tools.mjs', dir), 'utf8'); assert.equal(code.match(/leavingOut\(/g).length, 3, 'in tools.mjs: the chat bot, the voice agent, the course build');
+  const dir = new URL('../core/', import.meta.url), users = readdirSync(dir).filter((f) => f.endsWith('.mjs') && /leavingOut\(/.test(readFileSync(new URL(f, dir), 'utf8'))); assert.deepEqual(users.sort(), ['blog-tools.mjs', 'calendar-tools.mjs', 'left-out.mjs', 'tools.mjs']);
+  const code = readFileSync(new URL('tools.mjs', dir), 'utf8'); assert.equal(code.match(/leavingOut\(/g).length, 2, 'in tools.mjs: the chat bot and the course build');
 });

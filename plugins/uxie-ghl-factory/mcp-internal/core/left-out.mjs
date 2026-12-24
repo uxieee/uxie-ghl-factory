@@ -6,63 +6,53 @@
 //
 // Only when all of this is true:
 //   - the answer is 422 and names nothing but unknown keys: then nothing was stored, and a second send is safe;
-//   - the key stands in the body with the value of the read, and neither the caller nor the tool named it;
+//   - each of them stands in the body with the value of the read, and neither the caller nor the tool named it;
+//   - each is a key of the body itself. Inside an object or a list that HighLevel replaces whole, a missing key is a lost value;
+//   - none is an id: without it a save can meet another object, or make a new one;
 //   - it is at most three keys. More is a change of the whole route, and a person should look.
 //
 // Used where a key that is left out cannot change who gets a message, what a flow does or what a page shows. NOT used, so there the refusal stays:
 //   - the steps and triggers of a workflow, the outbound triggers of a bot, the order of funnel steps (a running split test), the cookie banner,
 //     the configuration of a Managed Agent made from a template, forms and page content;
 //   - core/update-whole.mjs (custom fields, values, tags): it sends only the fields that its table knows, so a new key of the read never goes out,
-//     and on a route that replaces, a known field that is left out could be emptied.
+//     and on a route that replaces, a known field that is left out could be emptied;
+//   - the voice agent, an event and a snippet: they send back only the inside of an object as it was read, never a key of the body.
 import { refusedKeys } from './refused-fields.mjs';
 
 const MOST = 3;
+const IS_ID = /(?:^_?id|Ids?)$/;
 const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-/** "rows.0.b" → ["rows", "*", "b"]: a key of one row is a key of each row. */
-const stepsOf = (key) => key.split('.').map((step) => (/^\d+$/.test(step) ? '*' : step));
-
-function valuesAt(node, [step, ...rest]) {
-  if (step === undefined) return node === undefined ? [] : [node];
-  if (step === '*') return Array.isArray(node) ? node.flatMap((row) => valuesAt(row, rest)) : [];
-  return isMap(node) && Object.hasOwn(node, step) ? valuesAt(node[step], rest) : [];
-}
-function without(node, [step, ...rest]) {
-  if (step === '*') return Array.isArray(node) ? node.map((row) => without(row, rest)) : node;
-  if (!isMap(node) || !Object.hasOwn(node, step)) return node;
-  return Object.fromEntries(Object.entries(node).flatMap(([k, v]) => (k !== step ? [[k, v]] : rest.length ? [[k, without(v, rest)]] : [])));
-}
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const shown = (values) => { const text = values.length ? JSON.stringify(values.length === 1 ? values[0] : values) : 'nothing'; return text.length > 80 ? `${text.slice(0, 80)}…` : text; };
+const shown = (value) => { const text = value === undefined ? 'nothing' : JSON.stringify(value); return text.length > 80 ? `${text.slice(0, 80)}…` : text; };
 const pathOf = (path) => String(path).split('?')[0];
 
 /**
  * The gateway for one save. gw is used as before; the second send happens inside it.
  *   read    what was read, in the shape of the body. Left out: the last GET of the same address through this gateway.
- *   named   what the caller named and what the tool sets itself, in the shape of the body.
+ *   named   the keys of the body that the caller named or the tool sets itself.
  *   on      the addresses that count, for a tool with many saves. Left out: each PUT, POST and PATCH.
  *   shape   (answer of a GET) => the object in the shape of the body, to see what stands there after the save.
  * said(after): {leftOut: one line} for the answer, or {} when nothing was left out. after: the object as it reads now, when `shape` cannot give it.
  */
-export function leavingOut(gw, { read, named = {}, on, shape = (json) => json }) {
+export function leavingOut(gw, { read, named = [], on, shape = (json) => json }) {
   const got = new Map(), left = [];
   const call = async (method, path, body, ...rest) => {
     const first = await gw.call(method, path, body, ...rest), at = pathOf(path);
     if (String(method).toUpperCase() === 'GET') { if (first?.ok) got.set(at, shape(first.json)); return first; }
     if (first?.status !== 422 || (on && !on.test(at))) { if (first?.ok) got.delete(at); return first; }
-    const stored = read ?? got.get(at);
-    const keys = [...new Map(refusedKeys(first.json).map(stepsOf).map((steps) => [steps.join('.'), steps])).values()];
-    const isOnlyRead = (steps) => { const sent = valuesAt(body, steps), had = valuesAt(stored, steps); return steps.at(-1) !== '*' && sent.length > 0 && sent.every((v) => had.some((h) => same(h, v))) && !valuesAt(named, steps).length; };
+    const stored = read ?? got.get(at), keys = [...new Set(refusedKeys(first.json))];
+    const isOnlyRead = (key) => isMap(body) && isMap(stored) && Object.hasOwn(body, key) && same(body[key], stored[key]) && !named.includes(key) && !IS_ID.test(key);
     if (!keys.length || keys.length > MOST || !keys.every(isOnlyRead)) return first;
-    left.push(...keys.map((steps) => ({ at, steps, before: valuesAt(stored, steps) })));
+    left.push(...keys.map((key) => ({ at, key, before: stored[key] })));
     got.delete(at);
-    return gw.call(method, path, keys.reduce(without, body), ...rest);
+    return gw.call(method, path, Object.fromEntries(Object.entries(body).filter(([k]) => !keys.includes(k))), ...rest);
   };
   const line = (after) => {
-    const names = [...new Set(left.map((l) => `\`${l.steps.join('.').replaceAll('.*', '[]')}\``))], one = names.length === 1;
+    const names = [...new Set(left.map((l) => `\`${l.key}\``))], one = names.length === 1;
     const start = `HighLevel's read gives ${names.join(', ')}, but its save refuses ${one ? 'that key' : 'those keys'}. So the save went out without ${one ? 'it' : 'them'}`;
-    const seen = left.map((l) => ({ ...l, now: after ?? got.get(l.at) })); if (seen.some((l) => l.now === undefined)) return `${start}.`;
-    const moved = seen.map((l) => ({ ...l, now: valuesAt(l.now, l.steps) })).filter((l) => !same(l.now, l.before));
-    return moved.length ? `${start}, and the stored value changed: ${moved.map((l) => `\`${l.steps.join('.').replaceAll('.*', '[]')}\` read ${shown(l.before)} before and reads ${shown(l.now)} now`).join('; ')}. Tell the user.` : `${start}; the stored value is the same as before.`;
+    const seen = left.map((l) => ({ ...l, now: after ?? got.get(l.at) })); if (!seen.every((l) => isMap(l.now))) return `${start}.`;
+    const moved = seen.map((l) => ({ ...l, now: l.now[l.key] })).filter((l) => !same(l.now, l.before));
+    return moved.length ? `${start}, and the stored value changed: ${moved.map((l) => `\`${l.key}\` read ${shown(l.before)} before and reads ${shown(l.now)} now`).join('; ')}. Tell the user.` : `${start}; the stored value is the same as before.`;
   };
   return { gw: new Proxy(gw, { get: (target, prop) => (prop === 'call' ? call : typeof target[prop] === 'function' ? target[prop].bind(target) : target[prop]) }), said: (after) => (left.length ? { leftOut: line(after) } : {}) };
 }

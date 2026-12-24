@@ -8,12 +8,13 @@ import { createHash } from 'node:crypto';
 import { parseConvaiIR, parseConvaiPartialIR, IRError, checkRichElementSettings } from './convai-ir.mjs';
 
 const PROMPT_KEYS = ['goal', 'personality', 'instructions'];
-// HighLevel's own texts for the three fields ("Your goal is to get the customer to book an appointment."). It writes them into a bot with a
-// fullPrompt when a PUT leaves the fields out (live 2026-12-24; also in our capture of 2026-09-29, unseen then). Kept as a digest, not as a text.
+// HighLevel's own old texts for the three fields ("Your goal is to get the customer to book an appointment."). A PUT that holds fullPrompt writes
+// them where the three are empty; "" counts as not given, and "" clears nothing (live 2026-12-24, runs look-bot-part-6huk and xkef). HighLevel's app
+// sends "" on every save, so each bot that was saved there has them. Kept as digests, not as texts.
 const GHL_DEFAULT_PROMPTS = { goal: '7546163ddfa25008', personality: 'a13b179188ca1b29', instructions: 'a9e52c17f84b0158' };
 const digest = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
-/** Do HighLevel's three default texts stand beside the fullPrompt of this bot? */
-export const holdsDefaultPrompts = (record) => nonEmpty(record?.fullPrompt) && PROMPT_KEYS.every((k) => typeof record[k] === 'string' && digest(record[k]) === GHL_DEFAULT_PROMPTS[k]);
+/** Has HighLevel filled this field, which was empty before, with its own old text? */
+export const isFilledByHighLevel = (key, before, after) => PROMPT_KEYS.includes(key) && !nonEmpty(before) && typeof after === 'string' && digest(after) === GHL_DEFAULT_PROMPTS[key];
 const nonEmpty = (v) => typeof v === 'string' && v.trim() !== '';
 
 export const AUTH_HEADER = 'ai';
@@ -576,7 +577,7 @@ export function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable, de
     if (alsoFields.length) {
       throw new IRError('FULLPROMPT_OWNS_PROMPT',
         `the spec sets fullPrompt AND [${alsoFields.join(', ')}], which is ambiguous: the bot answers from fullPrompt once it is `
-        + 'stored and the three fields are then frozen (live 2026-09-29). Nothing was sent. Pass the whole prompt as fullPrompt '
+        + 'stored, not from the three fields (live 2026-09-29). Nothing was sent. Pass the whole prompt as fullPrompt '
         + '(the builder writes "## Personality … ## Goal … ## Instructions …"), or the three fields without it.');
     }
   }
@@ -711,8 +712,7 @@ const EMPTY_OBJECT_REFUSED_KEYS = ['summary', 'emailSettings'];
 //   isChannelManagementEnabled off and no "Email" in channels           -> delete emailWaitTime, emailWaitTimeUnit, emailSettings
 // The two flags come from the account, so they are `flags` here. A flag we were not given is UNKNOWN, and its rule
 // is skipped: the old behaviour, not a guess. The editor also blanks personality/goal/instructions on every save;
-// here a bot with a fullPrompt gets the "" only where nothing is stored (compileConvaiUpdateFromRecord). A stored text is not blanked:
-// FULLPROMPT_OWNS_PROMPT already governs prompt ownership, and blanking a legacy three-field agent is unproven.
+// that is NOT ported: beside a fullPrompt "" clears nothing (see GHL_DEFAULT_PROMPTS), and blanking a legacy three-field agent is unproven.
 const OUTBOUND_KEYS = ['outboundOpeningMessage', 'outboundDisclaimer'];
 const EMAIL_KEYS = ['emailWaitTime', 'emailWaitTimeUnit', 'emailSettings'];
 
@@ -766,29 +766,30 @@ export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, loc
   checkRichElementSettings(norm.richElementSettings, { botType: norm.botType ?? current.botType ?? 'PROMPT_BASED_BOT' });
   // THE BUILDER NOW SAVES ONE PROMPT. The current Conversation AI builder writes the prompt as a single
   // `fullPrompt` markdown document ("## Personality … ## Goal … ## Instructions …") and sends the three
-  // fields as "". Live on the designated test sub-account 2026-09-29: once `fullPrompt` is stored the
-  // server keeps the three fields at their old values and IGNORES a PUT that changes them, and the bot
-  // answers from `fullPrompt` (a trial reply carried the fullPrompt marker while `instructions` held
-  // another). An edit of the three fields on such an agent writes nothing that matters, so it is refused
+  // fields as "". Once `fullPrompt` is stored the bot answers from it (live 2026-09-29: a trial reply carried
+  // the fullPrompt marker while `instructions` held another). HighLevel ignored other words in the three then, and
+  // stored them on 2026-12-24; "" it ignores. Either way an edit of the three is not an edit of what the bot says, so it is refused
   // before sending. What `fullPrompt: ""` does is not measured: an empty one counts as absent and is
   // never written.
   const storedFullPrompt = nonEmpty(current.fullPrompt) ? current.fullPrompt : null;
-  // An empty text beside a fullPrompt clears a field, as the app's own save does. It sets no second prompt, so it is not refused.
-  const clears = (k) => partialIr[k] === '' && (storedFullPrompt !== null || nonEmpty(norm.fullPrompt));
-  const fieldsAsked = PROMPT_KEYS.filter((k) => partialIr?.[k] !== undefined && !clears(k));
+  const fieldsAsked = PROMPT_KEYS.filter((k) => partialIr?.[k] !== undefined);
   const fullPromptOwns = (message) => Object.assign(new IRError('FULLPROMPT_OWNS_PROMPT', message), { currentFullPrompt: storedFullPrompt });
+  if (fieldsAsked.length && fieldsAsked.every((k) => partialIr[k] === '') && (storedFullPrompt || nonEmpty(norm.fullPrompt))) {
+    throw fullPromptOwns(`HighLevel ignores an empty text in [${fieldsAsked.join(', ')}] beside a fullPrompt: it clears nothing (live 2026-12-24). Nothing was sent. `
+      + 'Leave the three out; what the bot says stands in fullPrompt.');
+  }
   if (norm.fullPrompt !== undefined) {
     if (!nonEmpty(norm.fullPrompt)) throw new IRError('SCHEMA', 'fullPrompt must be a non-empty string: the whole prompt, as the builder stores it. An empty one is not written (its effect is unmeasured).');
     if (fieldsAsked.length) {
       throw fullPromptOwns(`the spec sets fullPrompt AND [${fieldsAsked.join(', ')}], which is ambiguous: the bot answers from fullPrompt `
-        + 'once it is stored, and the three fields are then frozen. Nothing was sent. Pass the whole prompt as fullPrompt alone.');
+        + 'once it is stored, and not from the three fields. Nothing was sent. Pass the whole prompt as fullPrompt alone.');
     }
     if ((current.botType ?? 'PROMPT_BASED_BOT') !== 'PROMPT_BASED_BOT') {
       throw new IRError('SPEC_KEY_UNAPPLIED', `fullPrompt is the prompt bot's builder field; this agent is ${current.botType}. Nothing was sent.`);
     }
   } else if (storedFullPrompt && fieldsAsked.length) {
-    throw fullPromptOwns(`this agent's prompt lives in fullPrompt (the current builder saved it), so the bot answers from fullPrompt and `
-      + `[${fieldsAsked.join(', ')}] are frozen: GHL ignores a write to them (live 2026-09-29). Nothing was sent. Pass the whole new `
+    throw fullPromptOwns(`this agent's prompt lives in fullPrompt (the current builder saved it), so the bot answers from fullPrompt, `
+      + `not from [${fieldsAsked.join(', ')}] (live 2026-09-29). Nothing was sent. Pass the whole new `
       + 'prompt as spec.fullPrompt; the stored one is returned as currentFullPrompt.');
   }
   // See compileConvaiAgent: a prompt bot stored with none of the three prompt fields 500s on every
@@ -896,15 +897,12 @@ export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, loc
   setKeys.add('actions');
   const writeOnlyKeys = ['actions'];
 
-  // Left out, HighLevel fills the three with its own texts, and one of them is "get the customer to book an appointment" (see GHL_DEFAULT_PROMPTS).
-  // Only for a prompt bot: HighLevel refuses these keys on some other kinds.
-  if (nonEmpty(body.fullPrompt) && (body.botType ?? 'PROMPT_BASED_BOT') === 'PROMPT_BASED_BOT') for (const k of PROMPT_KEYS) if (!nonEmpty(body[k])) body[k] = '';
-
   // HighLevel does not offer the stored model any more: sent back, it stores another one in its place (bl-1607). The PUT merges, so it stays out.
   if (leaveModel && norm.llm === undefined) delete body.llm;
 
   const cleaned = applyBotTypeCleanup(body);
-  const collateralKeys = Object.keys(cleaned).filter((k) => !setKeys.has(k));
+  // Beside a fullPrompt the three are compared also when the read did not hold them: HighLevel can fill them at this save.
+  const collateralKeys = [...new Set([...Object.keys(cleaned), ...(nonEmpty(cleaned.fullPrompt) ? PROMPT_KEYS : [])])].filter((k) => !setKeys.has(k));
   return {
     method: 'PUT',
     path: `/ai-employees/employees/${agentId}`,
@@ -912,8 +910,6 @@ export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, loc
     authHeader: AUTH_HEADER,
     collateralKeys,
     writeOnlyKeys,
-    // What the caller named and what this compiler sets, in the shape of the body; of a merged summary only the caller's part.
-    named: { ...Object.fromEntries([...setKeys].map((k) => [k, cleaned[k]])), ...(norm.summary !== undefined ? { summary: norm.summary } : {}) },
     // Which field the bot answers from after this write: fullPrompt once one is stored, else the three fields.
     promptOwner: nonEmpty(cleaned.fullPrompt) ? 'fullPrompt' : 'fields',
   };

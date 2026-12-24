@@ -29,8 +29,8 @@ builder has saved the agent (2026-09-29). Internal carries `botType`, `oldPrompt
 flags, which public does not.
 
 🔴 **Where the prompt lives decides what you may write.** The current builder saves the prompt as ONE `fullPrompt`
-document (`## Personality … ## Goal … ## Instructions …`). Once an agent has one, the bot answers from it and GHL
-ignores writes to `personality` / `goal` / `instructions`: they stay frozen at their old values (live 2026-09-29, a
+document (`## Personality … ## Goal … ## Instructions …`). Once an agent has one, the bot answers from it, not
+from `personality` / `goal` / `instructions` (live 2026-09-29, a
 trial reply followed `fullPrompt` while `instructions` said otherwise). So on any agent a human has saved in the
 builder, change the prompt with `update_convai_agent` `spec.fullPrompt` (the whole text). The three fields on such an
 agent refuse with `FULLPROMPT_OWNS_PROMPT` before any write and hand back `currentFullPrompt`; the result's

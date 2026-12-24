@@ -206,7 +206,7 @@ import { planOutbound, armedFrom, sameValue, OUTBOUND_CONFIGS_PATH, OUTBOUND_TRI
 import { executeAgentPlan, executeAgentUpdate, serverMessage } from '../../engines/ai/driver.mjs';
 import { compileVoiceAiPartialUpdate, executeVoiceAiUpdate } from '../../engines/ai/voiceai-update.mjs';
 import { compileDeploymentIntent, executeDeployment, DEPLOY_PATH, CHANNELS } from '../../engines/ai/deployment.mjs';
-import { compileConvaiUpdateFromRecord, holdsDefaultPrompts } from '../../engines/ai/convai-compiler.mjs';
+import { compileConvaiUpdateFromRecord, isFilledByHighLevel } from '../../engines/ai/convai-compiler.mjs';
 import { accountStates, checkBundle, actionRefusal, modelLook, goneModelNote, ACTION_ROUTE, MOST_AGENTS } from './agent-check.mjs';
 import { leavingOut } from './left-out.mjs';
 import { honestWriteTool } from './honest-writes.mjs';
@@ -661,9 +661,6 @@ function readProjectLintPack(state, locationId) {
 // (SPEC_KEY_UNAPPLIED, FULLPROMPT_OWNS_PROMPT, MISSING_FIELD, …), before anything is sent.
 /** The state of calendars, workflows, tags … for the check of an agent. A gateway is made only when a read needs it. */
 const statesFor = (args, deps, more = {}) => accountStates({ locationId: args.locationId, ai: () => deps.makeGw({ loc: args.locationId, rail: 'ai', state: deps.state, ...more.gw }), backend: () => deps.makeGw({ loc: args.locationId, state: deps.state, ...more.gw }), pace: more.pace });
-
-const DEFAULT_PROMPTS_NOTE = 'Beside fullPrompt, HighLevel\'s own default texts stand in goal, personality and instructions; the goal is to book an appointment. Nobody has seen if the bot reads them. '
-  + 'A change does not touch them by itself. To clear them: update_convai_agent with spec {goal: "", personality: "", instructions: ""}.';
 
 function aiPlanOrRefusal(kind, args, more) {
   try { return { plan: compileAiAgentPlan(kind, args, more) }; } catch (error) {
@@ -3325,7 +3322,7 @@ export const TOOLS = [
       + 'outboundDisclaimer {enabled, style concise|custom, customText}, richElementSettings {enabled, customRulesOnly, elements, '
       + 'customInstructions} (prompt bots only) are sent whole: omitting or emptying customInstructions DELETES the stored rules. FLOW_BUILDER_BOT_V2: only cancelEnabled/rescheduleEnabled, as the V2 '
       + 'editor\'s partial PUT; anything else (name, mode, prompt…) is refused, edit it in the editor. PROMPT: an agent saved in the current builder '
-      + 'stores its prompt as one fullPrompt document; the bot then answers from it and GHL ignores writes to '
+      + 'stores its prompt as one fullPrompt document; the bot then answers from it, not from '
       + 'personality/goal/instructions (live 2026-09-29). Pass spec.fullPrompt (the whole text; it switches the '
       + 'agent to fullPrompt for good). The three fields on such an agent, or with fullPrompt, refuse with '
       + 'FULLPROMPT_OWNS_PROMPT before any write, returning currentFullPrompt. The result names promptOwner. '
@@ -3374,7 +3371,7 @@ export const TOOLS = [
       } catch (error) {
         if (error.code === 'FULLPROMPT_OWNS_PROMPT') {
           return withFailureData(fail('FULLPROMPT_OWNS_PROMPT', error.message,
-            'Nothing was sent. Resend with the whole new prompt as spec.fullPrompt and without personality, goal or instructions ("" clears one of them).'),
+            'Nothing was sent. Resend with the whole new prompt as spec.fullPrompt and without personality, goal or instructions.'),
           { currentFullPrompt: error.currentFullPrompt ?? null });
         }
         return fail(CODES.ENGINE_ABORT, `update rejected (${error.code ?? 'ENGINE_ABORT'}): ${error.message}`,
@@ -3401,7 +3398,7 @@ export const TOOLS = [
               ? ' This mode change can make the agent start conversations on its own (data.preview.arms): tell the human what '
                 + 'data.preview.sendClass.consequence says and get their yes, then repeat with confirm:true AND acknowledge set to '
                 + 'data.preview.sendClass.ackToken (required; it is bound to this exact PUT body).'
-              : '')), { preview: { ...preview, ...modelNote(), ...(holdsDefaultPrompts(record) ? { promptNote: DEFAULT_PROMPTS_NOTE } : {}) } });
+              : '')), { preview: { ...preview, ...modelNote() } });
       }
       const ackRefusal = requireSendAck(args, arming?.sendClass ?? null, { method: 'PUT', path, wireBody: plan.body });
       if (ackRefusal) return { ...ackRefusal, data: { ...ackRefusal.data, preview } };
@@ -3411,12 +3408,12 @@ export const TOOLS = [
       const writeOnly = new Set(plan.writeOnlyKeys ?? []);
       const expected = {};
       for (const k of changingKeys) if (!writeOnly.has(k)) expected[k] = plan.body[k];
-      const save = leavingOut(gw, { read: record, named: plan.named ?? plan.body, shape: (json) => json?.employee ?? json });
+      const save = leavingOut(gw, { read: record, named: changingKeys, shape: (json) => json?.employee ?? json });
       const report = await executeAgentUpdate({
-        plan: { update: { method: 'PUT', path, body: plan.body }, collateralKeys: plan.collateralKeys, before: record, expected },
+        plan: { update: { method: 'PUT', path, body: plan.body }, collateralKeys: plan.collateralKeys, before: record, expected, isKnown: isFilledByHighLevel },
         gw: save.gw,
       });
-      const data = { preview, verification: report.verification, collateral: report.collateral, promptOwner: plan.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...(holdsDefaultPrompts(report.after) ? { promptNote: DEFAULT_PROMPTS_NOTE } : {}) };
+      const data = { preview, verification: report.verification, collateral: report.collateral, promptOwner: plan.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...(report.known?.length ? { promptNote: `HighLevel has put its own old standard texts into ${report.known.join(', ')}, as it does when a bot is saved in its app. Nobody has seen yet if a bot with a fullPrompt reads them.` } : {}) };
       return report.ok
         ? ok(data)
         : withFailureData(fail(report.code ?? CODES.ENGINE_ABORT,
@@ -3499,11 +3496,8 @@ export const TOOLS = [
         return withFailureData(fail(CODES.CONFIRM_REQUIRED, 'Voice AI update preview is ready; no write was made.',
           'Review data.preview.body, then repeat with confirm:true.'), { preview });
       }
-      // Whole objects inside go back as they were read (NESTED_WHOLE), so of these only the caller's part is named.
-      const flat = (record) => ({ ...record?.agentSettings, ...record });
-      const save = leavingOut(gw, { read: flat(before), named: Object.fromEntries(Object.keys(plan.body).map((k) => [k, args.spec[k] ?? true])), shape: (json) => flat(json?.agent ?? json) });
-      const report = await executeVoiceAiUpdate({ plan, before, gw: save.gw, serverMessage });
-      const data = { preview, verification: report.verification, collateral: report.collateral, ...save.said(),
+      const report = await executeVoiceAiUpdate({ plan, before, gw, serverMessage });
+      const data = { preview, verification: report.verification, collateral: report.collateral,
         ...(report.written ? { written: report.written, restored: report.restored, values: report.values } : {}),
         ...(report.diverged ? { diverged: report.diverged } : {}), ...(report.warning ? { warning: report.warning } : {}) };
       return report.ok
@@ -6867,7 +6861,7 @@ export const TOOLS = [
 
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       // A lesson with an embed and a published offer are saved a second time, whole, as they were read. What the spec can say is named.
-      const save = leavingOut(gw, { on: /\/(posts|offers)\/[^/]+$/, named: Object.fromEntries(['title', 'description', 'visibility', 'contentType', 'embedJson', 'sequenceNo', 'categoryId', 'productId', 'productIds', 'commentPermission', 'type', 'amount', 'currency', 'interval', 'intervalCount', 'setupFee', 'trialDays', 'numberOfPayments', 'isLivePaymentMode'].map((k) => [k, true])) });
+      const save = leavingOut(gw, { on: /\/(posts|offers)\/[^/]+$/, named: ['title', 'description', 'visibility', 'contentType', 'embedJson', 'sequenceNo', 'categoryId', 'productId', 'productIds', 'commentPermission', 'type', 'amount', 'currency', 'interval', 'intervalCount', 'setupFee', 'trialDays', 'numberOfPayments', 'isLivePaymentMode'] });
       const report = await buildCourse({
         gw: save.gw,
         spec: courseSpec,

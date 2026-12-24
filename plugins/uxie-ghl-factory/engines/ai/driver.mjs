@@ -195,7 +195,7 @@ const partitionVerification = (actual, expected) => {
 const classify = (actual, expected, path = '') => {
   if (expected === undefined) return emptyClass();
   if (expected === null || typeof expected !== 'object') {
-    return Object.is(actual, expected) || (expected === '' && actual === null)   // an empty text reads back as null or not at all
+    return Object.is(actual, expected)
       ? { mismatches: [], unverified: [], confirmed: [path || '$'] }
       : { mismatches: [path || '$'], unverified: [], confirmed: [] };
   }
@@ -382,7 +382,8 @@ export async function executeAgentPlan({ plan, gw, verifyExpected } = {}) {
 // fails the update loudly rather than reporting a clean write.
 const isNothing = (v) => v === undefined || v === null || v === '';
 export async function executeAgentUpdate({ plan, gw } = {}) {
-  const { update, collateralKeys = [], before = {}, expected = {} } = plan ?? {};
+  // isKnown(key, before, after): a change that HighLevel makes by itself at such a save. It is reported in `known`, not as a failure.
+  const { update, collateralKeys = [], before = {}, expected = {}, isKnown = () => false } = plan ?? {};
   if (!update) return { ok: false, code: 'AGENT_PLAN_INVALID', phase: 'plan', detail: 'no update in the plan' };
 
   const put = await gw.call(update.method ?? 'PUT', update.path, update.body);
@@ -404,17 +405,19 @@ export async function executeAgentUpdate({ plan, gw } = {}) {
   const after = readShape(reread.json?.employee ?? reread.json);
   const { mismatches, unverified, confirmed } = partitionVerification(after, expected);
 
-  const changed = [];
+  const changed = []; const known = [];
   const beforeRead = readShape(before);
   for (const key of collateralKeys) {
     const b = beforeRead?.[key];
     const a = after?.[key];
-    if (JSON.stringify(b) !== JSON.stringify(a) && !(isNothing(b) && isNothing(a))) changed.push({ key, before: b, after: a });
+    if (JSON.stringify(b) === JSON.stringify(a) || (isNothing(b) && isNothing(a))) continue;
+    if (isKnown(key, b, a)) known.push(key); else changed.push({ key, before: b, after: a });
   }
 
   const report = {
     agentId: update.path.split('/').pop(),
     after,   // the record as it reads now, for the caller's own notes
+    known,
     verification: { verified: mismatches.length === 0, mismatches, unverified, confirmed },
     collateral: { unchanged: changed.length === 0, changed },
   };
