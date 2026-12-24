@@ -151,7 +151,6 @@ them to where it lives in the UI. Never report it as impossible, and never build
 | **Maps saved layout** ("Rearrange layout", then "Save N changes") | Automation → Workflows → Maps → Rearrange layout → Save changes | UI-only in this build: no internal tool in W9 (see `console/domain/workflows-ui-only.md`; backlog bl-945). The layout store is written by the UI save, not by a tool. Do it in the GHL UI and tell the user. |
 | **Maps folder colour** (plane menu, Change folder color) | Automation → Workflows → Maps → a folder's plane menu → Change folder color | UI-only in this build: no internal tool in W9 (see `console/domain/workflows-ui-only.md`; backlog bl-945). Do it in the GHL UI and tell the user. |
 | **Maps sticky notes** ("Add sticky note" toolbar control) | Automation → Workflows → Maps → Add sticky note | UI-only in this build: no internal tool in W9 (see `console/domain/workflows-ui-only.md`; backlog bl-945 and bl-985). The sticky note is not in the layout store, so no tool sets it. Do it in the GHL UI and tell the user. |
-| **The sender name shown in Settings** (the from name at send time) | Settings → the sender name for workflow messages | Warn, do not promise it: `build_workflow` accepts a sender address with a from name, but the from name does not show at send time. Set the sender name in the GHL UI and tell the user (backlog bl-959). |
 
 **Not proven in this build (no claim to the user).** These three are not verified, so do not tell the user they work. Say what you tried, and check them in the GHL UI.
 - **The Abandoned Checkout trigger:** the draft saves, but its run needs a public checkout that this build has not exercised (backlog bl-1015).
@@ -305,7 +304,9 @@ Everything below builds clean, verifies clean, and behaves wrongly at runtime.
   `__customInputFields__` rows (`{filterField: "business.<key>", valueField}`), not in `inputs`. Read the card.
 - **`{{form_data.*}}` in an add-notes step renders EMPTY** on a `form_submission` workflow, while `{{contact.*}}` in the same note
   renders. The engine warns only when no trigger provides the key (bl-952), so read the rendered note back before you rely on it.
-- **The from name does not reach the recipient.** `build_workflow` takes a sender address with a `from_name`, and the stored settings read it back. A test send on 2026-11-09 (12:02:05Z) showed `from_email` applied and the name dropped: the delivered From and Reply-To carried the address only. Set the sender name in the GHL UI and check the delivered header before you promise it (backlog bl-959).
+- **The sender in an e-mail step wins over the sender in the settings.** Seen on five delivered e-mails (2026-12-24, an account without its own
+  sending domain): the step's name and address are used, else those of `settings.senderAddress`, else the person sees a bare address. So the build leaves
+  the step empty when the settings name a sender. `emailSender` in the answer says who is used. A default sending domain that stores a sender can replace all of them (bl-1523).
 - **Email click tracking skips a link whose href is a contact merge tag.** With
   `trackingOptions.hasTrackingLinks: true`, a literal URL and a `{{custom_values.x}}` href are
   tracked, but `href="{{contact.website}}"` goes out raw, so a "clicked link" condition or trigger never sees a click (live 2026-09-29). Put a

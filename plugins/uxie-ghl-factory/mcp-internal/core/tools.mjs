@@ -118,6 +118,8 @@ import { validateForWrite } from '../../skills/create-ghl-workflow/engine/write-
 import { bypassed, onlyIfCertain } from '../../skills/create-ghl-workflow/engine/allowed-faults.mjs';
 import { reminderKept } from '../../skills/create-ghl-workflow/engine/trigger-times.mjs';
 import { webhookIdNote } from '../../skills/create-ghl-workflow/engine/webhook-rail.mjs';
+import { senderLine } from '../../skills/create-ghl-workflow/engine/email-sender.mjs';
+import { layOver } from '../../skills/create-ghl-workflow/engine/settings.mjs';
 import { liveValidate } from '../../skills/create-ghl-workflow/engine/live-validate.mjs';
 import { HELPER_FIDELITY, compileValidators, runBuilderValidators, validatorNamesFor, validatorSource } from './builder-validators.mjs';
 import {
@@ -856,7 +858,7 @@ async function dryRunBuild(args, gw, deps = null) {
   });
   const about = deps ? await sayBots({ deps, account: args.locationId, workflowId: '<the id of the new flow>', flow: args.spec, triggers: args.spec.triggers ?? [], isNew: true }) : '';
   return ok({ ...report.check, workflowId: null, validation: report.validation ?? null, assetPreflight: report.assetPreflight ?? null,
-    unresolved: report.unresolved ?? [], ...(isBotFlow(args.spec) ? { botFlow: `${BOT_FLOW_PREVIEW}${about ? ` ${about}` : ''}` } : {}),
+    unresolved: report.unresolved ?? [], ...(report.emailSender ? { emailSender: report.emailSender } : {}), ...(isBotFlow(args.spec) ? { botFlow: `${BOT_FLOW_PREVIEW}${about ? ` ${about}` : ''}` } : {}),
     note: `Dry run: nothing was created. Build without dryRun to create the ${isBotFlow(args.spec) ? 'flow' : 'draft'}; GHL\'s server validator then runs against it before any step is written.` });
 }
 
@@ -1736,8 +1738,8 @@ const peoplePerStep = (gw, args) => {
     if (rows !== undefined) return rows;
     const counts = await safeGatewayCall(() => gw.call('GET',
       `/workflows/status/search/count-per-step?${new URLSearchParams({ workflowId: args.workflowId, locationId: args.locationId })}`));
-    const read = !counts.threw && counts.value?.ok ? (counts.value.json?.counts ?? counts.value.json ?? []) : null;
-    rows = Array.isArray(read) ? read : null;
+    const read = !counts.threw && counts.value?.ok ? (counts.value.json?.counts ?? counts.value.json) : null;
+    rows = Array.isArray(read) ? read : null;      // an answer without a list says nothing about people
     return rows;
   };
 };
@@ -3415,6 +3417,7 @@ export const TOOLS = [
       };
       let { plan, refusal } = compile([]);
       if (refusal) return refusal;
+      if (plan.namesNothing) return fail(CODES.VALIDATION_FAILED, 'the spec names no field of the bot that can be changed, so there is nothing to save.', 'Nothing was sent. Name what shall change, for example spec: {mode: "off"}.');
       if (plan.isEmpty) return ok({ unchanged: true, note: 'The bot holds exactly this already. Nothing was sent.' });
       // A bot of the V2 editor holds its model in another record, and its save sends none. The model that the caller does not name goes back with the
       // named one, so it is looked at too.
@@ -7489,6 +7492,7 @@ export const TOOLS = [
       }
       // Settings-tab keys (updateSettings ops) — merged over the stored document at commit.
       const settingsPatch = mergeSettingsOps(settingsOps);
+      ctx.settingsSender = layOver('senderAddress', fresh.senderAddress ?? {}, settingsPatch?.senderAddress) ?? {};   // for the e-mail steps that this edit adds
       // Sticky notes — a SEPARATE resource (POST/PATCH /workflows/sticky-note); planned now so a bad
       // note fails the preview, written after the step commit and trigger writes.
       const stickyPlan = stickyOps.map((op) => planStickyNoteOp(op, { loc: args.locationId, wid: args.workflowId }));
@@ -7734,6 +7738,13 @@ export const TOOLS = [
       if (stickyPlan.length) preview.stickyNotes = stickyPlan.map(({ op, method, path, body }) => ({ op, method, path, color: body.color, chars: body.content?.length }));
       if (notePlan) preview.workflowNote = { method: notePlan.method, path: notePlan.path, chars: notePlan.body.content.length, clears: notePlan.body.content === '', bumpsVersion: true };
       if (peopleInside !== undefined) preview.peopleInside = peopleInside;
+      // The sender of the e-mails that this edit writes; all of them when it writes the sender of the settings.
+      const senderOf = (rows, settings, idOf = (id) => id) => {
+        const ids = new Set([...editTouchedIds].map(idOf));
+        return senderLine(settingsPatch?.senderAddress !== undefined ? rows : rows.filter((t) => ids.has(t.id)), settings);
+      };
+      const senderShown = senderOf(templates, commitBody.senderAddress ?? fresh.senderAddress);
+      if (senderShown) preview.emailSender = senderShown;
       if (parkedOnDeletedSteps.length) preview.parkedOnDeletedSteps = parkedOnDeletedSteps;
       if (parkedOnTouchedSteps.length) preview.parkedOnTouchedSteps = parkedOnTouchedSteps;
       // The ported build-path pre-flight verdicts, visible while the edit can still be changed.
@@ -8055,6 +8066,7 @@ export const TOOLS = [
         stickyNotesApplied: partialProgress.stickyNotes.applied,
         stickyNoteIds: partialProgress.stickyNotes.ids,
         ...(workflowNote ? { workflowNote } : {}),
+        ...(senderShown ? { emailSender: senderOf(gotTemplates, roundTripResponse.json?.senderAddress, storedId) } : {}),
         requiresPublish,
         publishInstruction: triggerPublishInstruction(triggerPlan, fresh.status, { committed: true }),
         ...liveAtOnce(triggerPlan, fresh.status),

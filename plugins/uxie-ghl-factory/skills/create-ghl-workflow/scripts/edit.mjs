@@ -111,6 +111,7 @@ import { homedir } from 'node:os';
 import { editCommitBody } from '../engine/edit.mjs';
 import { applyOps, mergeSettingsOps, mustBeOn, opsUseMarketplace, partitionOps, planTriggerOps, externalRefsOf,
   opsNeedResolution, resolveOps, expandInsertSteps } from '../engine/edit-driver.mjs';
+import { layOver } from '../engine/settings.mjs';
 import { buildResolvers } from '../engine/resolve.mjs';
 import { nextStepFor, sayEach } from '../engine/name-lookup.mjs';
 import { accountLists, unreadNote } from '../engine/account-lists.mjs';
@@ -245,6 +246,7 @@ if (opsNeedResolution(editOps, fresh.workflowData.templates ?? [])) {
 }
 const { stepOps, triggerOps, settingsOps, stickyOps } = partitionOps(editOps);
 const settingsPatch = mergeSettingsOps(settingsOps);
+ctx.settingsSender = layOver('senderAddress', fresh.senderAddress ?? {}, settingsPatch?.senderAddress) ?? {};   // for the e-mail steps that this edit adds
 const stickyPlan = stickyOps.map((op) => planStickyNoteOp(op, { loc: LOC, wid: WID, skipStickyCheck: process.argv.includes('--skip-sticky-check') }));   // separate resource: POST/PATCH /workflows/sticky-note   // Settings-tab keys (updateSettings ops), merged over the stored doc at commit
 const listTriggers = async () => {
   const tr = (await call('GET', `/workflow/${LOC}/trigger?workflowId=${WID}`)).json;

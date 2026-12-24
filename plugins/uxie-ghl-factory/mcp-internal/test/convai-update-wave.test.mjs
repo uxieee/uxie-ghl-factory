@@ -167,7 +167,7 @@ test('CONTROL: no mode change (mode off, or the same mode, or no mode) reads no 
     [{ ...RECORD, mode: 'auto-pilot' }, { mode: 'auto-pilot', autoPilotMaxMessages: 60 }]]) {
     const f = fixture({ record, ...armed });
     const preview = await run(f, spec);
-    assert.equal(preview.data.preview.sendClass, undefined, JSON.stringify(spec));
+    assert.equal(preview.data.preview?.sendClass, undefined, JSON.stringify(spec));      // the same mode alone sends nothing at all (bl-1616)
     assert.equal(f.calls.some((c) => c.path.startsWith('/agent-deployment/')), false, JSON.stringify(spec));
     const out = await run(f, spec, { confirm: true });
     assert.equal(out.ok, true, JSON.stringify(out));

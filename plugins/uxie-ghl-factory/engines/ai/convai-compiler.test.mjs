@@ -668,7 +668,8 @@ test('compileConvaiUpdateFromRecord marks `actions` write-only so the read-back 
   );
   assert.equal(out.body.actions, null, 'the UI sends null; that does not change');
   assert.deepEqual(out.writeOnlyKeys, ['actions']);
-  assert.equal(out.collateralKeys.includes('actions'), false, 'not collateral either — nothing about it is verifiable here');
+  // Seen live on 2026-12-24 (look-bot-fields-fb9s, 1b): a save with actions:null keeps the actions, and the read shows them. So a lost one is told (bl-1614).
+  assert.equal(out.collateralKeys.includes('actions'), true, 'compared before and after, never held to the null');
 });
 
 // 0.64.0 replaced the partial-PUT compiler with a read-merge-write one and LOST two keys on the

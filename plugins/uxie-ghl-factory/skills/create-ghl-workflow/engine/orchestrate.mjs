@@ -52,6 +52,7 @@ import { validateDocument, validateForWrite } from './write-validation.mjs';
 import { bypassed, onlyIfCertain } from './allowed-faults.mjs';
 import { stripNullNext, fillInputTriggerParams } from './terminals.mjs';
 import { reminderKept } from './trigger-times.mjs';
+import { senderLine } from './email-sender.mjs';
 
 const BASE = 'https://backend.leadconnectorhq.com';
 
@@ -474,6 +475,8 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     }
   }
   report.assetPreflight = assetCheck;
+  const sender = senderLine(built.autoSaveBody?.workflowData?.templates, built.autoSaveBody?.senderAddress);
+  if (sender) report.emailSender = sender;
   // ACCOUNT-READINESS (G15, advisory): will the channels/types this workflow uses actually
   // FUNCTION on this location? Read-only signals, never blocks; unverifiable planes say so.
   try {

@@ -35,6 +35,7 @@ import { readContainerForms } from './container-forms.mjs';
 import { MAX_SPLIT_PATHS, STORED_SPLIT_CONDITION, splitModeOf, TYPES_OUTSIDE_CATALOG } from './ir.mjs';
 import OBSERVED_TRIGGER_FILTERS from '../catalog/observed-trigger-filters.json' with { type: 'json' };
 import { checkScheduleTimes, reminderHourWarning } from './trigger-times.mjs';
+import { stepSender } from './email-sender.mjs';
 
 // NINE step types take a DEDICATED attribute builder instead of the generic normalizeAttrs path,
 // and normalizeAttrs is where enforceRequiredFields is wired. So every one of them reached GHL
@@ -1499,8 +1500,7 @@ function emailAttributes(node, ctx) {
     conditions: a.conditions ?? [],
     subject: a.subject ?? '',
     preHeader: a.preHeader ?? '',
-    from_name: a.from_name ?? ctx?.senderDefault?.from_name ?? '{{location.name}}',
-    from_email: a.from_email ?? ctx?.senderDefault?.from_email ?? '{{location.email}}',
+    ...stepSender(a, ctx),
     templateCreationMode: a.templateCreationMode ?? 'existing',
     syncEnabled: a.syncEnabled ?? false,
     attachments: a.attachments ?? [],
@@ -3575,7 +3575,7 @@ export function compile(ir, ctx) {
   const gotoTargets = new Set();
   walkNodes(norm.graph, (n) => { if (n.kind === 'goto' && n.target) gotoTargets.add(n.target); });
   const frozenLinks = [];
-  const { templates } = flattenGraph(norm.graph, { ...ctx, __visited: visited, __triggerRefs: triggerRefs, __gotoTargets: gotoTargets, __frozenLinks: frozenLinks }, refMap, null);
+  const { templates } = flattenGraph(norm.graph, { ...ctx, settingsSender: ctx.settingsSender ?? norm.settings?.senderAddress, __visited: visited, __triggerRefs: triggerRefs, __gotoTargets: gotoTargets, __frozenLinks: frozenLinks }, refMap, null);
   // Stored ids renamed for a new workflow: only ids the stored document holds, never a short authored ref name — and the
   // source's trigger ids, which a frozen step can route on, become the new triggers' ids (final review W6b).
   const idMap = stored && ctx.pinIds !== true ? new Map([...refMap].filter(([k]) => storedIdSet.has(k))) : null;

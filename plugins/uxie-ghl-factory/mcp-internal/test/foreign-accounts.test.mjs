@@ -668,6 +668,27 @@ test('with two accounts: it is of the one that the create names, and an object t
   const known = world({ allowed: [MINE, SECOND], answer: (m, p) => (p === '/things' ? yes(m === 'GET' ? { id: THING, locationId: SECOND } : { id: THING }) : undefined) }); await use(known, { locationId: SECOND }, async (gw) => gw.call('GET', '/things')); await rawWrite(known, '/things', { method: 'POST', body: { locationId: MINE } }); assert.match((await rawWrite(known, '/notes', { method: 'POST', body: { thingId: THING } })).detail, /names an object of another account/);
 });
 
+// ---- bl-1613: the answer of a create is compared with the list of the other accounts, so the list has to be there ----
+const FROM = { '/things': { id: THING, source: OTHER } }, MAKE = ['/things', { locationId: MINE }];
+
+test('the list comes late: the first create waits for it when its answer holds an id that nobody knows, and learns nothing from the id of another account', async () => {
+  const late = (ms) => () => new Promise((r) => { setTimeout(() => r(yes(LIST)), ms); });
+  const w = maker(FROM, { list: late(30) }), r = await w.post(...MAKE); assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(w.lists.length, 1); assert.equal(await usesIt(w), false);
+  const user = maker({ '/things': { id: THING, createdBy: 'User0000000000000001' } }, { list: late(30) }); await user.post(...MAKE); assert.equal(user.lists.length, 1); assert.equal(await usesIt(user), true, 'the list is there and does not hold it');
+});
+
+test('the list fails, or holds a part only: an answer with an id that nobody knows teaches nothing, one with its own id does', async () => {
+  for (const [what, list] of [['it fails', () => no(500)], ['a part of it', (path) => (/skip=0/.test(path) ? yes({ ...LIST, hit: [{ count: 9 }] }) : no(500))]]) {
+    const w = maker({ '/things': { id: THING, createdBy: 'User0000000000000001' } }, { list }); assert.equal((await w.post(...MAKE)).ok, true, what); assert.equal(await usesIt(w), false, what);
+    const plainOne = maker({ '/things': { id: THING, title: 'x' } }, { list }); await plainOne.post(...MAKE); assert.equal(await usesIt(plainOne), true, `${what}, and the answer holds nothing strange`);
+  }
+});
+
+test('controls: no list is read for an answer that holds the new id and our account only; with a list that fails, an id that we sent is not strange', async () => {
+  const w = maker({ '/things': { id: THING, locationId: MINE, part: { id: THING } } }); await w.post(...MAKE); assert.equal(w.lists.length, 0); assert.equal(await usesIt(w), true);
+  const sent = maker({ '/things': { id: THING, folder: STEP } }, { list: () => no(500) }); await sent.post('/things', { locationId: MINE, note: `in ${STEP}` }); assert.equal(await usesIt(sent), true);
+});
+
 test('the course steps of the live round, through the real raw_request', async () => {
   const uuid = (n) => `${String(n).repeat(8)}-aaaa-4aaa-8aaa-${String(n).repeat(12)}`, ids = { products: uuid(1), categories: uuid(2), posts: uuid(3), offers: uuid(4) }, w = world({ answer: (m, p) => (m === 'POST' ? yes({ id: ids[p.split('/').at(-1)], title: 'x' }) : undefined) }), send = server(w);
   const make = (what, body) => send('raw_request', { method: 'POST', path: `${COURSE}/${what}`, body, confirm: true });

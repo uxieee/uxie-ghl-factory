@@ -250,7 +250,7 @@ Always an array, even for a single workflow. A bare string removes nothing.
 }
 ```
 
-- Omit `from_name`/`from_email` to use the account's default sender, or set both explicitly.
+- Omit `from_name`/`from_email` to use the sender of the settings, else the name and address of the account; or set both.
 - Email merge tokens use the field's `fieldKey` (e.g. `{{contact.zoom_join_url}}`), not the field id.
 
 **Inline HTML formatting (quick-compose rendering, observed live 2026-07-13):** GHL's

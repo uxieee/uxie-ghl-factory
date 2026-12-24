@@ -17,7 +17,7 @@ function world(record, { meanwhile, fillsAlways = false } = {}) {
       puts.push(structuredClone(body)); const { actions, employeeName, locationId, ...b } = body; for (const k of ['goal', 'personality', 'instructions']) if (b[k] === '') delete b[k];
       stored = { ...stored, ...b, ...(employeeName ? { name: employeeName } : {}) }; if ((body.fullPrompt || fillsAlways) && !stored.goal) stored.goal = FILL.goal; Object.assign(stored, meanwhile ?? {});
     }
-    return { ok: true, status: 200, json: structuredClone(stored) };
+    return { ok: true, status: 200, json: JSON.parse(JSON.stringify(stored)) };      // over the wire: a key without a value is not there
   };
   return { puts, now: () => stored, run: (spec, confirm = true) => tool.handler({ locationId: 'L', agentId: 'A1', spec, confirm }, { makeGw: () => ({ loc: 'L', uid: 'u', call }), state: {}, sleep: async () => {} }) };
 }
@@ -55,4 +55,38 @@ test('another person changes the channels at the same time: their change stays, 
 });
 test('an empty text on a bot of the old kind, and the switch of the length alone, are refused before the save', async () => {
   const { fullPrompt, ...old } = BOT({ personality: 'p', goal: 'g' }); for (const [record, spec, says] of [[old, { personality: '' }, /ignores an empty text in \[personality\]/], [BOT(), { aiResponseLengthEnabled: true }, /only together with a length/]]) { const w = world(record), r = await w.run(spec); assert.equal(r.ok, false); assert.match(r.detail, says); assert.equal(w.puts.length, 0); }
+});
+
+// ---- bl-1614 to bl-1617: a save of the whole record ----
+const FLOW = (over = {}) => { const { fullPrompt, ...r } = BOT({ botType: 'FLOW_BUILDER_BOT', goal: 'g', knowledgeBaseIds: ['kb1'], ...over }); return r; };
+test('an action that is gone after a save of the whole record is told, for a prompt bot and a flow bot; the same actions in another order are not', async () => {
+  for (const record of [BOT(), FLOW()]) for (const actions of [[], null, [{ id: 'x2', type: 'stopBot' }]]) {
+    const r = await world(record, { meanwhile: { actions } }).run({ channels: ['SMS', 'IG'] }); assert.equal(r.code, 'AGENT_COLLATERAL_CHANGED', JSON.stringify(r).slice(0, 400)); assert.deepEqual(r.data.collateral.changed.map((c) => c.key), ['actions']);
+  }
+  const two = [{ id: 'x1', type: 'stopBot' }, { id: 'x2', type: 'humanHandOver' }], w = world(BOT({ actions: two }), { meanwhile: { actions: [...two].reverse() } }), r = await w.run({ channels: ['IG'] });
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 400)); assert.equal(w.puts[0].actions, null, 'the save sends none, as the app does'); assert.equal(r.data.preview.changingKeys.includes('actions'), false, 'nobody asked for a change of the actions');
+});
+test('channels, knowledge bases and voice notes that the read does not show after the save are not stored', async () => {
+  const w = (gone) => world(BOT({ knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [{ knowledgeBaseId: 'kb1', triggerText: 'x' }] }), { meanwhile: { [gone]: undefined } });
+  for (const [key, spec] of [['channels', { channels: ['IG'] }], ['knowledgeBaseIds', { knowledgeBaseIds: ['kb2'] }], ['respondToAudio', { respondToAudio: true }]]) {
+    const r = await w(key).run(spec); assert.equal(r.code, 'AGENT_VERIFY_MISMATCH', `${key}: ${JSON.stringify(r).slice(0, 400)}`); assert.ok(r.data.verification.mismatches.some((m) => m.startsWith(key)), key); assert.deepEqual(r.data.verification.unverified.filter((m) => m.startsWith(key)), []);
+  }
+  const flow = await world(FLOW(), { meanwhile: { channels: undefined } }).run({ channels: ['IG'] }); assert.equal(flow.code, 'AGENT_VERIFY_MISMATCH');
+  const off = await w('knowledgeBaseIds').run({ knowledgeBaseIds: [] }); assert.equal(off.ok, true, `an empty list that is not shown says the same: ${JSON.stringify(off).slice(0, 400)}`);
+});
+test('a spec that names nothing is refused, and one whose fields stand there already sends nothing, on each kind of bot', async () => {
+  for (const record of [BOT({ respondToAudio: true }), FLOW({ respondToAudio: true })]) for (const confirm of [false, true]) {
+    const empty = world(record), r = await empty.run({}, confirm); assert.equal(r.ok, false); assert.match(r.detail, /names no field/); assert.match(r.remediation, /Nothing was sent/); assert.equal(empty.puts.length, 0);
+    for (const spec of [{ name: 'Bot' }, { channels: ['SMS'] }, { respondToAudio: true, mode: 'off' }, { llm: { secondary: 'sun-2', primary: 'moon-1' } }]) {
+      const w = world(record), s = await w.run(spec, confirm); assert.deepEqual([s.ok, s.data?.unchanged, w.puts.length], [true, true, 0], `${record.botType} ${JSON.stringify(spec)} ${JSON.stringify(s).slice(0, 300)}`);
+    }
+  }
+  const one = world(BOT()); await one.run({ channels: ['SMS'], name: 'New' }); assert.equal(one.puts.length, 1, 'one field that changes is a save');
+  const off = world((() => { const { respondToAudio, ...r } = BOT(); return r; })()); await off.run({ respondToAudio: false }); assert.equal(off.puts.length, 1, 'a switch that the read does not show is not known, so it goes');
+});
+test('a prompt that is lost or changed by a save of the whole record is told by its name', async () => {
+  for (const fullPrompt of [undefined, '', 'something else']) {
+    const w = world(BOT(), { meanwhile: { fullPrompt } }), r = await w.run({ channels: ['IG'] }); assert.equal('fullPrompt' in w.puts[0], false, 'it does not go out');
+    assert.equal(r.code, 'AGENT_COLLATERAL_CHANGED', JSON.stringify(r).slice(0, 300)); assert.deepEqual(r.data.collateral.changed.map((c) => c.key), ['fullPrompt']); assert.match(r.detail, /fullPrompt/);
+  }
 });

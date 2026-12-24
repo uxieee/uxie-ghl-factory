@@ -384,6 +384,8 @@ const isNothing = (v) => v === undefined || v === null || v === '';
 /** The read of a bot does not hold the same keys each time (two runs of 2026-12-24: one without sleepOnManualMessage, one without builtWithAi). So a key that is
  *  not there says the same as false, [] and {}: nothing is set. */
 const isUnset = (v) => isNothing(v) || v === false || (typeof v === 'object' && !Object.keys(v).length);
+/** The actions of a bot stand in it as {id, type}. Their order says nothing. */
+const inOrder = (v) => (Array.isArray(v) ? [...v].sort((x, y) => String(x?.id ?? x).localeCompare(String(y?.id ?? y))) : v);
 export async function executeAgentUpdate({ plan, gw } = {}) {
   // isKnown(key, before, after): a change that HighLevel makes by itself at such a save. It is reported in `known`, not as a failure.
   // mustShow: keys that the read shows when they are stored. mustBeGone: places that hold nothing after this save. isAlone: nothing went out but what was named.
@@ -413,8 +415,7 @@ export async function executeAgentUpdate({ plan, gw } = {}) {
   const changed = []; const known = [];
   const beforeRead = readShape(before);
   for (const key of collateralKeys) {
-    const b = beforeRead?.[key];
-    const a = after?.[key];
+    const [b, a] = [beforeRead?.[key], after?.[key]].map((v) => (key === 'actions' ? inOrder(v) : v));
     if (JSON.stringify(b) === JSON.stringify(a) || ((isNothing(b) || isNothing(a)) && isUnset(b) && isUnset(a))) continue;
     if (isKnown(key, b, a)) known.push(key); else changed.push({ key, before: b, after: a });
   }

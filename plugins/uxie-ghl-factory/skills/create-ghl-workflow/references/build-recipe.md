@@ -86,15 +86,16 @@ Optimistic locking: the `version` field increments on each write; a stale versio
 
 ## Email sender identity
 
-A new `email` step defaults `from_name`/`from_email` to `{{location.name}}` /
-`{{location.email}}`. Many accounts standardise the sender on custom values
-(e.g. `{{ custom_values.sender_name }}`). Three ways to override, in precedence order:
+A new `email` step that names no sender stays empty when `settings.senderAddress` names one, because the sender
+in the step wins (live 2026-12-24). Without one it gets `{{location.name}}` / `{{location.email}}`. Many accounts standardise the sender on custom values
+(e.g. `{{ custom_values.sender_name }}`). Four ways to set it, in precedence order:
 
 1. **Per step** — set `attributes.from_name` / `attributes.from_email` on the email node.
 2. **Per build, declaratively** — put a top-level `senderDefault: { from_name, from_email }`
    on the IR. `orchestrate()` applies it to every email step that omits its own sender.
 3. **Per build, programmatically** — pass `{ senderDefault }` in `orchestrate()`'s opts
    (wins over the IR-level value).
+4. **For the workflow** — `settings.senderAddress: { from_name, from_email }`.
 
 The `{{location.*}}` fallback is a last resort: on an account whose sending domain is the
 custom-value address, an un-overridden step sends from the wrong identity.

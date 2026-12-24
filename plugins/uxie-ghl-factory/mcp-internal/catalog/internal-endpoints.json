@@ -11390,6 +11390,7 @@
       "coveredBy": [
         "audit_site",
         "build_funnel_page",
+        "edit_funnel",
         "get_funnel"
       ],
       "rawCallable": true,

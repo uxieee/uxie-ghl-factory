@@ -22,7 +22,7 @@ commit bodies carry the detail.
   now it only said "another account" and sent you to another folder.
 - **A schedule at an impossible time is refused** (bl-727). HighLevel stores `25:99` without an error. A time beside the quarter hours gets a word: the editor does not offer one, and
   nobody has seen it run.
-- **A date reminder that HighLevel moves to 8 o'clock is told** (bl-728). Each time we sent another hour, HighLevel kept 8. The preview says it, and after the save the answer compares the
+- **A date reminder that HighLevel moves to 8 o'clock is told** (bl-728). When we sent another hour in October, HighLevel kept 8. The preview says it, and after the save the answer compares the
   hour, the number of days and the date field with what was sent.
 - **A send window for a live workflow: the preview says how many people are inside now** (bl-1553, bl-1260), because the window holds their next message too. When the count cannot be read,
   it says that. Steps that send nothing go on at once.
@@ -30,6 +30,14 @@ commit bodies carry the detail.
   stays in the export, because an edit needs it. The answer, the file and the short read tell you to take it out before you pass them on.
 - **The preview of a course grant says that the student gets an e-mail** (bl-947, bl-948). It said "unknown". HighLevel sent "New Offer Access Granted" within seconds, both times
   that we looked. The preview of a course build says it too, with the number of people.
+- **The sender in the settings of a workflow counts again** (bl-1612). A build wrote the name of the account into each e-mail step that named no sender, and the sender in a step wins. Now
+  such a step stays empty when the settings name a sender, in a build and in an added step. The answer says which sender the e-mails get, and for which steps the settings do not count.
+- **What a create teaches the guard for other accounts is checked against their list first** (bl-1613). The first create of a session did not wait for that list, so an answer with the id of
+  another account at an unusual place could count as ours. Without the whole list, such an answer teaches nothing.
+- **An action of a chat bot that is lost at a save is told** (bl-1614). `update_convai_agent` compares the actions now also when it has to send the whole record of the bot.
+- **Channels, knowledge bases and voice notes of a bot that are not stored are told as not stored** (bl-1615). When the read after the save did not show them, the answer was ok.
+- **A change of a chat bot that changes nothing sends nothing** (bl-1616). An empty `spec` is refused. One whose values stand there already gets "the bot holds exactly this already".
+  Before, the whole record went out and could write over what another person had just changed.
 
 ### Added
 - **Ask "How did we do last month?"** The assistant now knows which number of HighLevel answers which question: leads, calls, visits, deals, money, reviews, campaigns and

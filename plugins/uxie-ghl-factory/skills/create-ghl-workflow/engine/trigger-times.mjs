@@ -1,6 +1,6 @@
 // The times of two triggers that HighLevel takes without a word (both live 2026-10-30, corpus
 // workflows/70-research/2026-10-30-w6a-engine-correctness.md): a schedule at '25:99' passes its validators and is stored, and a date
-// reminder is stored with the hour 8 whatever hour is sent.
+// reminder is stored with the hour 8 whatever hour is sent. A month before, a 9 was still stored.
 import { IRError } from './ir.mjs';
 
 const CLOCK = /^([01]\d|2[0-3]):([0-5]\d)$/;
@@ -26,7 +26,7 @@ const KEPT_HOUR = 8;
 export function reminderHourWarning(name, runHour) {
   const hour = Number(runHour);
   if (hour === KEPT_HOUR) return null;
-  return `DATE_REMINDER_HOUR: '${name}' asks for ${runHour} o'clock. Each time we sent another hour, HighLevel kept ${KEPT_HOUR} o'clock. The answer after the save says what it kept.`
+  return `DATE_REMINDER_HOUR: '${name}' asks for ${runHour} o'clock. When we sent another hour (October 2026), HighLevel kept ${KEPT_HOUR} o'clock. The answer after the save says what it kept.`
     + `${hour > KEPT_HOUR && hour < 24 ? ` For a later hour, let the workflow start with a wait (here ${hour - KEPT_HOUR} hour${hour - KEPT_HOUR === 1 ? '' : 's'}).` : ''}`;
 }
 

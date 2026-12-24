@@ -40,8 +40,9 @@ test('one person, all days, the time zone of each contact: the words fit', async
 });
 
 test('a count that nobody can read is told as that, not as nobody', async () => {
-  const r = await run(world({ countStatus: 503 }), { window: OPEN });
-  assert.equal(lines(r).length, 1); assert.match(lines(r)[0], /not known how many people/); assert.equal(r.data.preview.peopleInside, null);
+  for (const w of [world({ countStatus: 503 }), world({ counts: null })]) {
+    const r = await run(w, { window: OPEN }); assert.equal(lines(r).length, 1); assert.match(lines(r)[0], /not known how many people/); assert.equal(r.data.preview.peopleInside, null);
+  }
 });
 
 test('nobody inside: the preview has the 0 and no warning', async () => {

@@ -11567,6 +11567,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           coveredBy: [
             "audit_site",
             "build_funnel_page",
+            "edit_funnel",
             "get_funnel"
           ],
           rawCallable: true,
@@ -90819,20 +90820,20 @@ var require_resolve = __commonJS({
       return false;
     }
     function countKeys(schema2) {
-      let count3 = 0;
+      let count4 = 0;
       for (const key in schema2) {
         if (key === "$ref")
           return Infinity;
-        count3++;
+        count4++;
         if (SIMPLE_INLINED.has(key))
           continue;
         if (typeof schema2[key] == "object") {
-          (0, util_1.eachItem)(schema2[key], (sch) => count3 += countKeys(sch));
+          (0, util_1.eachItem)(schema2[key], (sch) => count4 += countKeys(sch));
         }
-        if (count3 === Infinity)
+        if (count4 === Infinity)
           return Infinity;
       }
-      return count3;
+      return count4;
     }
     function getFullPath(resolver, id = "", normalize) {
       if (normalize !== false)
@@ -94190,8 +94191,8 @@ var require_contains = __commonJS({
         cxt.result(valid, () => cxt.reset());
         function validateItemsWithCount() {
           const schValid = gen.name("_valid");
-          const count3 = gen.let("count", 0);
-          validateItems(schValid, () => gen.if(schValid, () => checkLimits(count3)));
+          const count4 = gen.let("count", 0);
+          validateItems(schValid, () => gen.if(schValid, () => checkLimits(count4)));
         }
         function validateItems(_valid, block) {
           gen.forRange("i", 0, len, (i) => {
@@ -94204,16 +94205,16 @@ var require_contains = __commonJS({
             block();
           });
         }
-        function checkLimits(count3) {
-          gen.code((0, codegen_1._)`${count3}++`);
+        function checkLimits(count4) {
+          gen.code((0, codegen_1._)`${count4}++`);
           if (max === void 0) {
-            gen.if((0, codegen_1._)`${count3} >= ${min}`, () => gen.assign(valid, true).break());
+            gen.if((0, codegen_1._)`${count4} >= ${min}`, () => gen.assign(valid, true).break());
           } else {
-            gen.if((0, codegen_1._)`${count3} > ${max}`, () => gen.assign(valid, false).break());
+            gen.if((0, codegen_1._)`${count4} > ${max}`, () => gen.assign(valid, false).break());
             if (min === 1)
               gen.assign(valid, true);
             else
-              gen.if((0, codegen_1._)`${count3} >= ${min}`, () => gen.assign(valid, true));
+              gen.if((0, codegen_1._)`${count4} >= ${min}`, () => gen.assign(valid, true));
           }
         }
       }
@@ -104265,8 +104266,8 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-function getBelarusianPlural(count3, one, few, many) {
-  const absCount = Math.abs(count3);
+function getBelarusianPlural(count4, one, few, many) {
+  const absCount = Math.abs(count4);
   const lastDigit = absCount % 10;
   const lastTwoDigits = absCount % 100;
   if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
@@ -106446,8 +106447,8 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-function getArmenianPlural(count3, one, many) {
-  return Math.abs(count3) === 1 ? one : many;
+function getArmenianPlural(count4, one, many) {
+  return Math.abs(count4) === 1 ? one : many;
 }
 function withDefiniteArticle(word) {
   if (!word)
@@ -108691,8 +108692,8 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-function getRussianPlural(count3, one, few, many) {
-  const absCount = Math.abs(count3);
+function getRussianPlural(count4, one, few, many) {
+  const absCount = Math.abs(count4);
   const lastDigit = absCount % 10;
   const lastTwoDigits = absCount % 100;
   if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
@@ -122037,8 +122038,8 @@ var partner = (rows3, row, index) => {
 };
 function leftBehind(want, before, got, path = "") {
   if (Array.isArray(want) && Array.isArray(before) && Array.isArray(got)) {
-    const count3 = (rows3, value) => rows3.filter((r) => sameValue(r, value)).length;
-    const kept = before.filter((v, i) => before.findIndex((b) => sameValue(b, v)) === i && count3(before, v) > count3(want, v) && count3(got, v) > count3(want, v));
+    const count4 = (rows3, value) => rows3.filter((r) => sameValue(r, value)).length;
+    const kept = before.filter((v, i) => before.findIndex((b) => sameValue(b, v)) === i && count4(before, v) > count4(want, v) && count4(got, v) > count4(want, v));
     return kept.length ? [path] : want.flatMap((v, i) => leftBehind(v, partner(before, v, i), partner(got, v, i), `${path}[${i}]`));
   }
   if (!isMap(want) || !isMap(before) || !isMap(got)) return [];
@@ -147118,14 +147119,14 @@ function pieceAt(html, { from, to }) {
   return { kind: "words" };
 }
 function brokenTags(html) {
-  let count3 = 0;
+  let count4 = 0;
   for (let at4 = html.search(/<[a-z/]/i); at4 !== -1 && at4 < html.length; ) {
     const end = tagEnd(html, at4);
-    if (html.slice(at4 + 1, end).replace(/=\s*(?:"[^"]*"|'[^']*')/g, "").includes("<")) count3 += 1;
+    if (html.slice(at4 + 1, end).replace(/=\s*(?:"[^"]*"|'[^']*')/g, "").includes("<")) count4 += 1;
     const next = html.slice(end).search(/<[a-z/]/i);
     at4 = next === -1 ? -1 : end + next;
   }
-  return count3;
+  return count4;
 }
 var ADDRESS = /^(?:[a-z][a-z\d+.-]*:\/\/|mailto:|tel:|sms:|www\.|\/|#|\?)\S*$/i;
 var SHOWS_TAG = /[<>]|[\w-]\s*=\s*["']/;
@@ -147832,11 +147833,11 @@ function difference(before, after) {
   const settings = [.../* @__PURE__ */ new Set([...Object.keys(before), ...Object.keys(after)])].filter((k) => !["sections", "popupsList", "id", "pageId", "traceId"].includes(k) && !sameValue(before[k], after[k]));
   const order = (page) => (page.sections ?? []).map((s) => s.id).filter((id) => was.has(id) && now.has(id));
   const isMoved = !sameValue(order(before), order(after));
-  const some = (ids3) => ids3.length ? { ids: ids3.slice(0, MOST_IDS2) } : {};
+  const some2 = (ids3) => ids3.length ? { ids: ids3.slice(0, MOST_IDS2) } : {};
   return {
     isSame: !added.length && !removed.length && !changed2.length && !settings.length && !isMoved,
     changedIds: changed2,
-    row: { added: added.length, removed: removed.length, changed: changed2.length, ...some([...changed2, ...added, ...removed]), ...settings.length ? { settings } : {}, ...isMoved ? { order: "the sections stand in another order" } : {} }
+    row: { added: added.length, removed: removed.length, changed: changed2.length, ...some2([...changed2, ...added, ...removed]), ...settings.length ? { settings } : {}, ...isMoved ? { order: "the sections stand in another order" } : {} }
   };
 }
 var HOW_ELSE = "To change only some words in a text, use the edit op replace-text: it leaves the rest of the text as it is.";
@@ -150524,18 +150525,18 @@ function createdId(kind, json3) {
 var EXPECT_TYPE = Object.freeze({ funnel: "funnel", website: "website", store: "website", webinar: "webinar", blog: "blog" });
 async function listAllDocuments(gw, locationId, { pageSize = 100, maxPages = 50 } = {}) {
   const byId = /* @__PURE__ */ new Map();
-  let count3 = null;
+  let count4 = null;
   for (let offset = 0, i = 0; i < maxPages; i++) {
     const r = await gw.call("GET", `/funnels/funnel/list?locationId=${encodeURIComponent(locationId)}&limit=${pageSize}&offset=${offset}`);
     if (!r.ok) return { res: r, rows: null };
     const page = r.json?.funnels ?? r.json?.data ?? [];
-    count3 = r.json?.count ?? count3;
+    count4 = r.json?.count ?? count4;
     const before = byId.size;
     for (const f of page) byId.set(f._id ?? f.id, f);
     offset += page.length;
-    if (!page.length || page.length < pageSize || count3 != null && byId.size >= count3 || byId.size === before) return { res: r, rows: [...byId.values()], count: count3 ?? byId.size, pages: i + 1 };
+    if (!page.length || page.length < pageSize || count4 != null && byId.size >= count4 || byId.size === before) return { res: r, rows: [...byId.values()], count: count4 ?? byId.size, pages: i + 1 };
   }
-  return { res: null, rows: [...byId.values()], count: count3 ?? byId.size, truncated: true };
+  return { res: null, rows: [...byId.values()], count: count4 ?? byId.size, truncated: true };
 }
 async function listFolders(gw, locationId, type, { pageSize = 100, maxPages = 50 } = {}) {
   const byId = /* @__PURE__ */ new Map();
@@ -151043,8 +151044,8 @@ var paged = (keys, size, path) => async (ctx) => {
     const rows3 = rowsIn(...keys)(json3);
     all.push(...rows3);
     if (rows3.length < size) return all;
-    const count3 = Number(json3.count ?? json3.total ?? json3.totalCount);
-    if (count3 >= MOST_PAGES * size) throw tooLong(count3);
+    const count4 = Number(json3.count ?? json3.total ?? json3.totalCount);
+    if (count4 >= MOST_PAGES * size) throw tooLong(count4);
   }
   throw tooLong(`more than ${all.length}`);
 };
@@ -151756,10 +151757,14 @@ function keepParts(state2, o, account, sent, other) {
   trim(parts);
 }
 var namesOther = (v, isOurs) => Array.isArray(v) ? v.some((x) => namesOther(x, isOurs)) : isMap4(v) && (!accountsOf(v).every(isOurs) || Object.values(v).some((x) => namesOther(x, isOurs)));
+var madeIn = (json3, path) => {
+  const route2 = plain4(partsOf3(path).filter((part) => !isObjectId(part)).join("")), names4 = (key) => key !== "data" && kindOf2(key).length > 2 && route2.includes(kindOf2(key));
+  return layersOf(json3).flatMap((top) => [top, ...Object.entries(top).filter(([key, part]) => isMap4(part) && names4(key)).map(([, part]) => part)]);
+};
 function rememberMade(state2, json3, path, account, sent, other) {
   if (namesOther(json3, (id) => id === account)) return;
-  const seen = seenBy(state2), route2 = plain4(partsOf3(path).filter((part) => !isObjectId(part)).join("")), names4 = (key) => key !== "data" && kindOf2(key).length > 2 && route2.includes(kindOf2(key));
-  for (const o of layersOf(json3).flatMap((top) => [top, ...Object.entries(top).filter(([key, part]) => isMap4(part) && names4(key)).map(([, part]) => part)])) {
+  const seen = seenBy(state2);
+  for (const o of madeIn(json3, path)) {
     const ids3 = quietIds(o, sent, other);
     for (const id of ids3) if (!seen.has(id)) keep(seen, id, account);
     if (ids3.length) keepParts(state2, o, account, sent, other);
@@ -151866,7 +151871,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (said5.every((accounts) => accounts.length && accounts.every((x) => mine().has(x)))) seenBy(state2).delete(id);
     else stop(refusal2("this object belongs to another account, as an earlier answer said, and its own GET does not say whose it is now", `Nothing is shown, and this request changed nothing.${ofServer(id)} If the object has moved to this account, ask for a list of this account whose rows name the account: when the object is in it, the same call goes through.`));
   };
-  const lookAt = (json3, path, verb, wrote2 = false) => {
+  const lookAt2 = (json3, path, verb, wrote2 = false, words3 = null) => {
     if (MANY_ACCOUNTS.test(String(path))) return;
     const owners = ownersIn(json3), foreign = owners.filter((id) => !mine().has(id));
     const rows3 = layersOf(json3).flatMap((top) => [top, ...Object.values(top)]).flat().filter(isMap4).map((row) => row._id ?? row.id).filter(isId2);
@@ -151874,6 +151879,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (!foreign.length && !listed2) return;
     const ofServer2 = !listed2 && foreign.every((id) => allowed.has(id));
     if (!wrote2) remember(state2, json3, "", theirs());
+    if (words3 && !wrote2) stop(fail(CODES.LOCATION_FORBIDDEN, words3.detail, words3.remediation));
     stop(refusal2(
       listed2 || foreign.length < owners.length ? `the answer to this ${verb} request holds rows of another account` : `this object belongs to another account${ofServer2 ? " than the one that the call names" : ""}`,
       wrote2 ? "HighLevel has taken this write: look at the object in HighLevel." : `Nothing is shown, and this request changed nothing.${ofServer2 ? " Call again with the locationId of the account that holds it." : ""}`
@@ -151907,7 +151913,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
         continue;
       }
       if (!answer?.ok || answer.json === null || typeof answer.json !== "object") continue;
-      lookAt(answer.json, asked, "GET");
+      lookAt2(answer.json, asked, "GET");
       answers.push({ path: asked, json: answer.json });
       note("silent");
       if (!MANY_ACCOUNTS.test(asked)) {
@@ -151946,6 +151952,12 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (second || !mine().has(account) || wordsIn([parts, fields2, content]).some((x) => allowed.has(x) && x !== account)) return null;
     const isOurs = (id, place = []) => id === account || seen.get(id) === account || partsBy(state2).get(id)?.account === account && plain4(place.at(-1)).includes(partsBy(state2).get(id).kind);
     return at4.every((i) => isOurs(parts[i])) && [...objectsNamed([...fields2, content], true)].every((x) => isOurs(x.id, x.at)) ? account : null;
+  };
+  const isKnown = async (json3, { path, body: body3 }) => {
+    const seen = seenBy(state2), own2 = new Set(madeIn(json3, String(path)).flatMap((o) => [o.id, o._id]).map(String)), sent = decoded4(`${path} ${JSON.stringify(body3) ?? ""}`), whole = () => listOf3(state2).status === "on" && listOf3(state2).complete;
+    if (whole() || !holdsPlace(json3, (id) => mayBeOther(id) && !own2.has(id) && !sent.includes(id) && !mine().has(seen.get(id)))) return true;
+    await start().ready;
+    return whole();
   };
   const namedBy = ({ within, word, behind, on, query, itself, rows: rows3 }, method, path) => {
     const parts = partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/").split("/"), route2 = parts.join("/");
@@ -152013,7 +152025,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
         said5 = { _id: id, locationId: owners[0] };
         if (owners.length !== 1) stop(fail(CODES.VERIFY_UNCLEAR, `nobody can say whose funnel this is: its record names ${owners.length ? "more than one account" : "no account"}`, "Nothing of it is shown, and this request changed nothing. find_ghl_site with list:true shows the funnels of this account."));
       }
-      lookAt(said5, record2, "GET");
+      lookAt2(said5, record2, "GET");
       remember(state2, said5, "", theirs());
     }
     return null;
@@ -152037,14 +152049,15 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const answer = await ownerFirst(request) ?? await run();
     if (!answer?.ok) return answer;
     if (changes) landed += 1;
-    lookAt(answer.json, path, verb, changes);
+    lookAt2(answer.json, path, verb, changes, options?.ifForeign);
     movedHere(request, answer.json);
     if (verb === "GET") answers.push({ path: String(path), json: answer.json });
+    let made = changes && verb === "POST" ? madeFor(request) : null;
+    if (made && !await isKnown(answer.json, request)) made = null;
     if (check3 || MANY_ACCOUNTS.test(String(path))) return answer;
     const text4 = () => decoded4(`${path} ${JSON.stringify(request.body) ?? ""}`), account = isWrite ? null : askedFor(request);
     if (!isWrite || verb === "POST" && !objectsOf(verb, path).at.length) remember(state2, answer.json, isWrite ? text4() : "", theirs());
     if (account) rememberRows(state2, answer.json, account, text4(), theirs());
-    const made = changes && verb === "POST" ? madeFor(request) : null;
     if (made) rememberMade(state2, answer.json, String(path), made, text4(), theirs());
     return answer;
   };
@@ -152057,7 +152070,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
       const v = target[prop];
       if (typeof v !== "function") return v;
       return ["call", "callWithMeta", "stream"].includes(prop) ? (...given) => {
-        const [a, b, c, o] = given, sent = o?.copyOf === void 0 ? given : [a, b, c, (({ copyOf: _2, ...rest2 }) => rest2)(o)];
+        const [a, b, c, o] = given, sent = o?.copyOf === void 0 && o?.ifForeign === void 0 ? given : [a, b, c, (({ copyOf: _2, ifForeign: __, ...rest2 }) => rest2)(o)];
         return send(() => v.apply(target, sent), target, ...given);
       } : v.bind(target);
     } });
@@ -154878,9 +154891,9 @@ function leafLook(spec, isPorted) {
 var MOST4 = 10;
 function lostClasses(notes) {
   if (notes.length < 2) return notes;
-  const count3 = /* @__PURE__ */ new Map();
-  for (const note of notes) for (const name of note.slice(note.indexOf(": ") + 2, -NOT_TAKEN.length).split(/, (?=class\.)/)) count3.set(name, (count3.get(name) ?? 0) + 1);
-  const all = [...count3].sort((a, b) => b[1] - a[1]);
+  const count4 = /* @__PURE__ */ new Map();
+  for (const note of notes) for (const name of note.slice(note.indexOf(": ") + 2, -NOT_TAKEN.length).split(/, (?=class\.)/)) count4.set(name, (count4.get(name) ?? 0) + 1);
+  const all = [...count4].sort((a, b) => b[1] - a[1]);
   return [`${notes.length} elements: ${all.slice(0, 5).map(([name, n]) => `${name} on ${n}`).join(", ")}${all.length > 5 ? ` and ${all.length - 5} more` : ""}${NOT_TAKEN}`];
 }
 function styleNotesOf(notes) {
@@ -156345,7 +156358,7 @@ function rollupEnrollmentCounts(rows3, { workflowIds = null, fromDate, toDate } 
       else workflows.push({ workflowId: id, count: byId.get(String(id)) });
     }
   } else {
-    for (const [id, count3] of byId) workflows.push({ workflowId: id, count: count3 });
+    for (const [id, count4] of byId) workflows.push({ workflowId: id, count: count4 });
   }
   const total = workflows.reduce((s, w) => s + (typeof w.count === "number" ? w.count : 0), 0);
   return { workflows, total, window: { fromDate, toDate }, absent };
@@ -156450,14 +156463,14 @@ function makeLinkedAssetsTools(deps) {
         if (Array.isArray(args.workflowIds)) base.workflowIds = args.workflowIds;
         const rows3 = [];
         const seen = /* @__PURE__ */ new Set();
-        let count3 = null;
+        let count4 = null;
         let searchAfter = void 0;
         for (let page = 0; page < MAX_PAGES; page += 1) {
           const body3 = searchAfter === void 0 ? base : { ...base, searchAfter };
           const r = await gw.call("POST", ROUTE, body3);
           if (!r.ok) return fromHttp(r.status, r.json);
           const list8 = Array.isArray(r.json?.workflows) ? r.json.workflows : [];
-          if (typeof r.json?.count === "number") count3 = r.json.count;
+          if (typeof r.json?.count === "number") count4 = r.json.count;
           let added = 0;
           for (const wf of list8) {
             const k = wf?.id ?? JSON.stringify(wf);
@@ -156467,7 +156480,7 @@ function makeLinkedAssetsTools(deps) {
               added += 1;
             }
           }
-          if (count3 !== null && rows3.length >= count3) break;
+          if (count4 !== null && rows3.length >= count4) break;
           const next = r.json?.searchAfter;
           if (!Array.isArray(next) || next.length === 0) break;
           if (list8.length === 0 || added === 0) break;
@@ -156475,8 +156488,8 @@ function makeLinkedAssetsTools(deps) {
         }
         let workflows = rows3.map((wf) => ({ id: wf.id, name: wf.name ?? null, status: wf.status ?? null, parentId: wf.parentId ?? null, uses: usesOf(wf) }));
         if (args.forAsset) workflows = workflows.filter((w) => w.uses.some((u) => matchesAsset(u, args.forAsset)));
-        const complete = count3 !== null && rows3.length >= count3;
-        return ok({ count: count3, complete, workflows, ...args.forAsset ? { forAsset: args.forAsset } : {} });
+        const complete = count4 !== null && rows3.length >= count4;
+        return ok({ count: count4, complete, workflows, ...args.forAsset ? { forAsset: args.forAsset } : {} });
       })
     }
   ];
@@ -156612,8 +156625,8 @@ function makeW6cTools(deps) {
         const r = await gw.call("GET", `/workflow/${encodeURIComponent(args.locationId)}/contact/${encodeURIComponent(args.contactId)}/statuses_v2`);
         if (!r.ok) return fromHttp(r.status, r.json);
         const rows3 = r.json?.workflowStatuses ?? [];
-        const count3 = r.json?.count ?? null;
-        return ok({ count: count3, workflowStatuses: rows3, complete: count3 === null ? false : count3 === rows3.length });
+        const count4 = r.json?.count ?? null;
+        return ok({ count: count4, workflowStatuses: rows3, complete: count4 === null ? false : count4 === rows3.length });
       })
     },
     {
@@ -157510,6 +157523,7 @@ var Members = class {
     throw new Error(want ? `enrollment did not appear for product ${productId} within ${timeoutMs}ms \u2014 ${missing2.length} of ${want.length} contact(s) still absent from user-progress: ${missing2.join(", ")}` : `enrollment did not appear for product ${productId} within ${timeoutMs}ms`);
   }
 };
+var grantMail = (who) => `HighLevel e-mails ${who} at once ('New Offer Access Granted'; a new member can get 'Welcome' instead). The account can have this e-mail switched off; that is not read here.`;
 function accessOutcome({ action, before, after, sent }) {
   void sent;
   if (action === "grant") {
@@ -157813,7 +157827,7 @@ function makeCourseTools(deps) {
       name: "set_course_access",
       description: describe4(
         "set_course_access",
-        "Grant or revoke one contact's access to one offer. Preview (confirm false) makes no account call and says whether a grant sends an e-mail (sends: unknown for a grant, not measured; false for a revoke). Confirmed: reads the course membership, sends the grant or revoke, reads it again, and reports the outcome from the membership, never from the 200 answer (granted, already-had, revoked, already-absent, queued-unconfirmed, or unverified when the membership list could not be read in full)."
+        "Grant or revoke one contact's access to one offer. Preview (confirm false) makes no account call and says that a grant e-mails the student (sends: true; false for a revoke). Confirmed: reads the course membership, sends the grant or revoke, reads it again, and reports the outcome from the membership, never from the 200 answer (granted, already-had, revoked, already-absent, queued-unconfirmed, or unverified when the membership list could not be read in full)."
       ),
       inputSchema: schema2({
         locationId: external_exports.string(),
@@ -157832,7 +157846,8 @@ function makeCourseTools(deps) {
         const gw = handlerDeps.makeGw({ loc: args.locationId, state: handlerDeps.state });
         const api = new GhlMembershipsApi({ gw });
         const members = new Members(api);
-        const sends = args.action === "grant" ? "unknown" : false;
+        const grant = args.action === "grant";
+        let sends = grant;
         if (!args.confirm) {
           return ok({
             preview: true,
@@ -157840,7 +157855,7 @@ function makeCourseTools(deps) {
             contactId: args.contactId,
             offerId: args.offerId,
             sends,
-            note: "Preview only: no account call. Confirm to send the change and read it back."
+            note: `Preview only: no account call. ${grant ? `${grantMail("the student")} ` : ""}Confirm to send the change and read it back.`
           });
         }
         if (!isSafeId(args.contactId) || !isSafeId(args.offerId)) throw new Error("set_course_access: contactId and offerId must be plain ids");
@@ -157878,6 +157893,7 @@ function makeCourseTools(deps) {
         });
         const after = end.member;
         const outcome2 = accessOutcome({ action: args.action, before, after, sent: sends });
+        if (outcome2 === "already-had") sends = "unknown";
         return ok({
           outcome: outcome2,
           action: args.action,
@@ -159157,41 +159173,41 @@ function checkIds3(args, ...names4) {
 }
 async function pageAll(gw, base, key) {
   const rows3 = [];
-  let count3 = null;
+  let count4 = null;
   let done = false;
   for (let p2 = 0; p2 < MAX_PAGES3 && !done; p2++) {
     const r = await gw.call("GET", `${base}&limit=${PAGE4}&offset=${p2 * PAGE4}`);
     if (!r.ok) return { error: fromHttp(r.status, r.json) };
     const got = r.json?.[key] ?? r.json?.data?.[key];
     if (!Array.isArray(got)) return { error: fail(CODES.ENGINE_ABORT, `the ${key} list answered with no array.`, "Nothing was concluded; retry.") };
-    count3 = Number(r.json?.count ?? r.json?.data?.count ?? NaN);
-    if (!Number.isFinite(count3)) return { error: fail(CODES.ENGINE_ABORT, `the ${key} list answered with no count.`, "Nothing was concluded; retry.") };
+    count4 = Number(r.json?.count ?? r.json?.data?.count ?? NaN);
+    if (!Number.isFinite(count4)) return { error: fail(CODES.ENGINE_ABORT, `the ${key} list answered with no count.`, "Nothing was concluded; retry.") };
     rows3.push(...got);
-    done = got.length < PAGE4 || rows3.length >= count3;
+    done = got.length < PAGE4 || rows3.length >= count4;
   }
   if (!done) return { error: fail(CODES.ENGINE_ABORT, `the ${key} list did not end within ${MAX_PAGES3} pages.`, "Nothing was concluded.") };
-  if (rows3.length !== count3) return { error: fail(CODES.ENGINE_ABORT, `read ${rows3.length} rows but the list says ${count3}.`, "Nothing was concluded; retry.") };
+  if (rows3.length !== count4) return { error: fail(CODES.ENGINE_ABORT, `read ${rows3.length} rows but the list says ${count4}.`, "Nothing was concluded; retry.") };
   return { rows: rows3, count: rows3.length };
 }
 async function listSites(gw, loc2) {
   const rows3 = [];
   const seen = /* @__PURE__ */ new Set();
-  let count3 = null;
+  let count4 = null;
   for (let p2 = 0; p2 < MAX_PAGES3; p2++) {
     const r = await gw.call("GET", `/funnels/funnel/blog/list/?locationId=${loc2}&limit=${SITE_PAGE}&skip=${p2 * SITE_PAGE}&searchTerm=`);
     if (!r.ok) return { error: fromHttp(r.status, r.json) };
     const got = r.json?.data;
-    count3 = Number(r.json?.count ?? NaN);
-    if (!Array.isArray(got) || !Number.isFinite(count3)) return { error: fail(CODES.ENGINE_ABORT, "the blog list answered without {data: [...], count}.", "Nothing was concluded; retry.") };
+    count4 = Number(r.json?.count ?? NaN);
+    if (!Array.isArray(got) || !Number.isFinite(count4)) return { error: fail(CODES.ENGINE_ABORT, "the blog list answered without {data: [...], count}.", "Nothing was concluded; retry.") };
     for (const x of got) {
       if (seen.has(idOf2(x))) return { error: fail(CODES.ENGINE_ABORT, "the blog list repeated a site across pages (skip not honoured).", "Nothing was concluded.") };
       seen.add(idOf2(x));
     }
     rows3.push(...got);
-    if (rows3.length >= count3 || got.length < SITE_PAGE) break;
+    if (rows3.length >= count4 || got.length < SITE_PAGE) break;
     if (p2 === MAX_PAGES3 - 1) return { error: fail(CODES.ENGINE_ABORT, `the blog list did not end within ${MAX_PAGES3} pages.`, "Nothing was concluded.") };
   }
-  if (rows3.length !== count3) return { error: fail(CODES.ENGINE_ABORT, `read ${rows3.length} sites but the list says ${count3}.`, "Nothing was concluded; retry.") };
+  if (rows3.length !== count4) return { error: fail(CODES.ENGINE_ABORT, `read ${rows3.length} sites but the list says ${count4}.`, "Nothing was concluded; retry.") };
   return { rows: rows3 };
 }
 async function siteRefusal(gw, loc2, blogId) {
@@ -159601,13 +159617,13 @@ var fill = (path, params, write2 = encodeURIComponent) => path.replace(/\{([^}]+
   return write2(params[name]);
 });
 var named3 = (v) => Array.isArray(v) ? v.map(named3) : isMap6(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== void 0).map(([k, x]) => [k, named3(x)])) : v;
-var plain6 = (v, inOrder) => {
+var plain6 = (v, inOrder2) => {
   if (typeof v === "number") return String(v);
   if (Array.isArray(v)) {
-    const rows3 = v.map((x) => plain6(x, inOrder));
-    return inOrder ? rows3 : rows3.map((x) => [JSON.stringify(sortedKeys(x)), x]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([, x]) => x);
+    const rows3 = v.map((x) => plain6(x, inOrder2));
+    return inOrder2 ? rows3 : rows3.map((x) => [JSON.stringify(sortedKeys(x)), x]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([, x]) => x);
   }
-  return isMap6(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => inOrder || !TIMES.test(k)).map(([k, x]) => [k, plain6(x, inOrder)])) : v;
+  return isMap6(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => inOrder2 || !TIMES.test(k)).map(([k, x]) => [k, plain6(x, inOrder2)])) : v;
 };
 var sortedKeys = (v) => Array.isArray(v) ? v.map(sortedKeys) : isMap6(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortedKeys(v[k])])) : v;
 var alike = (a, b) => same4(plain6(a), plain6(b));
@@ -162956,6 +162972,12 @@ var WEBHOOK_HOOKS_BASE = "https://services.leadconnectorhq.com/hooks";
 var WEBHOOK_TRIGGER_TYPE = "inbound_webhook";
 var REF_RE = /\{\{\s*inboundWebhookRequest(?:\.([A-Za-z0-9_.$-]+))?\s*\}\}/g;
 var webhookTriggerUrl = (loc2, triggerId) => `${WEBHOOK_HOOKS_BASE}/${loc2}/webhook-trigger/${triggerId}`;
+function webhookIdNote(triggers) {
+  const hooks = (triggers ?? []).filter((t) => t?.type === WEBHOOK_TRIGGER_TYPE).map((t) => `'${t.name ?? t.id ?? t._id}'`);
+  if (!hooks.length) return null;
+  const one = hooks.length === 1;
+  return `The id${one ? "" : "s"} of the webhook trigger${one ? "" : "s"} ${hooks.join(", ")} ${one ? "is" : "are"} the secret end of ${one ? "its" : "their"} address: who has it can start this workflow. Edits need it. Take it out before this goes into a report, a message or a file for others.`;
+}
 function findWebhookRefs(templates) {
   const refs = [];
   for (const t of templates ?? []) {
@@ -229993,9 +230015,9 @@ function enforceEditConditions(after, before, ctx) {
   if (mine.length) refuse3(mine, `
 ${howToRepair(after, before, mine)}`);
   const wroteIt = (f) => wrote2(f.stepId) || !old.has(identity(f));
-  const say = (some, what) => {
-    if (some.length) ctx?.warn?.(`${some.length} condition(s) ${what}:
-${some.map((f) => `  - ${line(f)}`).join("\n")}`);
+  const say = (some2, what) => {
+    if (some2.length) ctx?.warn?.(`${some2.length} condition(s) ${what}:
+${some2.map((f) => `  - ${line(f)}`).join("\n")}`);
   };
   say(F2.filter(wroteIt), "this edit wrote, or changed the meaning of, may never match");
   say(F2.filter((f) => !wroteIt(f)), "this edit did not write are already wrong");
@@ -230647,14 +230669,14 @@ function loopRanges(text4) {
 function findVariableOccurrences(text4) {
   if (!text4) return [];
   const out = [];
-  const count3 = {};
+  const count4 = {};
   const loops = loopRanges(text4);
   for (const m of text4.matchAll(CV_REGEX)) {
     const v = variableOf(m[1]);
     if (!v || loopRelative(v) || loops.some((r) => m.index >= r.start && m.index < r.end)) continue;
-    const i = count3[v] ?? 0;
+    const i = count4[v] ?? 0;
     out.push({ variable: v, occurrenceIndex: i, start: m.index, end: m.index + m[0].length });
-    count3[v] = i + 1;
+    count4[v] = i + 1;
   }
   return out;
 }
@@ -230973,9 +230995,9 @@ function checkRange(loop) {
   if (WHOLE_NUMBER.test(s) && WHOLE_NUMBER.test(e2)) {
     const start = Number(s), end = Number(e2);
     if (end < start) throw new IRError("LOOP_RANGE", `loop_range_end_before_start: loop '${nameOf5(loop)}' endNumber (${end}) is below its startNumber (${start}).`);
-    const count3 = end - start + 1;
-    if (count3 > LOOP_RANGE_MAX_COUNT) {
-      throw new IRError("LOOP_RANGE_TOO_LARGE", `LOOP_RANGE_TOO_LARGE (loop_range_too_large): loop '${nameOf5(loop)}' runs ${count3} numbers (${start} to ${end}). Use ${LOOP_RANGE_MAX_COUNT} numbers or fewer.`);
+    const count4 = end - start + 1;
+    if (count4 > LOOP_RANGE_MAX_COUNT) {
+      throw new IRError("LOOP_RANGE_TOO_LARGE", `LOOP_RANGE_TOO_LARGE (loop_range_too_large): loop '${nameOf5(loop)}' runs ${count4} numbers (${start} to ${end}). Use ${LOOP_RANGE_MAX_COUNT} numbers or fewer.`);
     }
   }
 }
@@ -231403,6 +231425,81 @@ var observed_trigger_filters_default = {
     }
   ]
 };
+
+// ../skills/create-ghl-workflow/engine/trigger-times.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var CLOCK = /^([01]\d|2[0-3]):([0-5]\d)$/;
+var TIME_ROW = /^scheduler\.(daily|weekly|monthly)\.times$/;
+var timesOf = (rows3) => (rows3 ?? []).filter((r) => TIME_ROW.test(r?.field ?? "") && r.value !== void 0 && r.value !== null).flatMap((r) => [].concat(r.value));
+var quoted = (list8) => list8.map((x) => `'${x}'`).join(", ");
+function checkScheduleTimes(rows3, name, { stored: stored2 = false, warn } = {}) {
+  const times = timesOf(rows3);
+  const wrong = times.filter((t) => !CLOCK.test(t));
+  if (wrong.length) {
+    const said5 = `trigger '${name}': ${quoted(wrong)} is not a time of the day. HighLevel stores it without an error, and nobody has seen such a schedule run.`;
+    if (!stored2) throw new IRError("SCHEDULE_TIME", `${said5} Write each time as hours and minutes with two digits: '09:00', '17:30'.`);
+    warn?.(`SCHEDULE_TIME: ${said5} It stands in the account already; this call does not change it.`);
+  }
+  const between = times.filter((t) => CLOCK.test(t) && Number(CLOCK.exec(t)[2]) % 15);
+  if (between.length) warn?.(`SCHEDULE_TIME: trigger '${name}': HighLevel's editor offers quarter hours only, and nobody has seen a schedule run at ${quoted(between)}. Take a quarter hour, for example '09:00'.`);
+}
+var KEPT_HOUR = 8;
+function reminderHourWarning(name, runHour) {
+  const hour = Number(runHour);
+  if (hour === KEPT_HOUR) return null;
+  return `DATE_REMINDER_HOUR: '${name}' asks for ${runHour} o'clock. When we sent another hour (October 2026), HighLevel kept ${KEPT_HOUR} o'clock. The answer after the save says what it kept.${hour > KEPT_HOUR && hour < 24 ? ` For a later hour, let the workflow start with a wait (here ${hour - KEPT_HOUR} hour${hour - KEPT_HOUR === 1 ? "" : "s"}).` : ""}`;
+}
+var COMPARED2 = ["customDateFieldId", "offsetDays", "matchYear"];
+function reminderKept(name, sent, row) {
+  if (!sent) return null;
+  const kept = row?.custom_date_reminder_config;
+  const head = `DATE_REMINDER_NOT_AS_SENT: '${name}'`;
+  if (!kept) return `${head} is stored with no schedule (no date field, no hour), so it starts nothing. Look at the trigger in HighLevel before you publish.`;
+  const said5 = [];
+  if (Number(kept.runHour) !== Number(sent.runHour)) said5.push(`runs at ${kept.runHour} o'clock, not at ${sent.runHour}`);
+  const other = COMPARED2.filter((k) => String(kept[k] ?? "") !== String(sent[k] ?? ""));
+  if (other.length) said5.push(`is stored with ${other.map((k) => `${k} ${kept[k] ?? "(none)"}, not ${sent[k]}`).join("; ")}`);
+  return said5.length ? `${head} ${said5.join(" and ")}. HighLevel kept its own value; the same call again changes nothing.` : null;
+}
+
+// ../skills/create-ghl-workflow/engine/email-sender.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var ACCOUNT = { from_name: "{{location.name}}", from_email: "{{location.email}}" };
+function stepSender(own, ctx) {
+  const named5 = (k) => own?.[k] ?? ctx?.senderDefault?.[k] ?? void 0;
+  const settings = ctx?.settingsSender ?? {};
+  const [name, email3] = [named5("from_name"), named5("from_email")];
+  if (settings.from_email && name === void 0 && email3 === void 0) return { from_name: "", from_email: "" };
+  return { from_name: name ?? (settings.from_name || ACCOUNT.from_name), from_email: email3 ?? (settings.from_email || ACCOUNT.from_email) };
+}
+var count3 = (n) => `(${n} e-mail${n === 1 ? "" : "s"})`;
+var some = (names4) => `${names4.slice(0, 3).map((n) => `'${n}'`).join(", ")}${names4.length > 3 ? ` and ${names4.length - 3} more` : ""}`;
+function senderLine(templates, settings) {
+  const mails = (templates ?? []).filter((t) => t?.type === "email");
+  if (!mails.length) return null;
+  const said5 = /* @__PURE__ */ new Map();
+  const own = [];
+  for (const t of mails) {
+    const { from_name: name, from_email: email3 } = t.attributes ?? {};
+    const byStep = Boolean(name || email3);
+    if (byStep) own.push(t.name ?? t.id);
+    const from = byStep ? { name, email: email3 } : { name: settings?.from_name, email: settings?.from_email };
+    const words3 = from.name === ACCOUNT.from_name && from.email === ACCOUNT.from_email ? "the name and address of the account" : `${from.name ? `"${from.name}"` : "no name"} <${from.email || "address of the account"}>, from the ${byStep ? "step" : settings?.from_email ? "settings" : "account"}${from.name ? "" : ", so people see a bare address"}`;
+    said5.set(words3, (said5.get(words3) ?? 0) + 1);
+  }
+  const lost = settings?.from_email && own.length ? ` The sender of the settings does not count for ${some(own)}: ${own.length === 1 ? "the step names its own" : "the steps name their own"}.` : "";
+  return `Sender: ${[...said5].map(([w, n]) => `${w} ${count3(n)}`).join("; ")}.${lost} A default sending domain that stores a sender can replace it.`;
+}
 
 // ../skills/create-ghl-workflow/engine/compiler.mjs
 var DEDICATED_ATTRIBUTES = [
@@ -232423,8 +232520,7 @@ function emailAttributes(node, ctx) {
     conditions: a.conditions ?? [],
     subject: a.subject ?? "",
     preHeader: a.preHeader ?? "",
-    from_name: a.from_name ?? ctx?.senderDefault?.from_name ?? "{{location.name}}",
-    from_email: a.from_email ?? ctx?.senderDefault?.from_email ?? "{{location.email}}",
+    ...stepSender(a, ctx),
     templateCreationMode: a.templateCreationMode ?? "existing",
     syncEnabled: a.syncEnabled ?? false,
     attachments: a.attachments ?? [],
@@ -233822,6 +233918,8 @@ function customDateReminderParts(t, ctx) {
   }
   const fieldId = hit?.id ?? wanted;
   const matchYear = a.matchYear ?? true;
+  const hourSaid = reminderHourWarning(t.name ?? t.ref, a.runHour ?? 8);
+  if (hourSaid) ctx?.warn?.(hourSaid);
   return {
     config: {
       recordType: a.recordType ?? "contact",
@@ -233846,10 +233944,11 @@ function customDateReminderParts(t, ctx) {
     }
   };
 }
-function buildTrigger(t, ctx, wid, refMap, { objectKey = null } = {}) {
+function buildTrigger(t, ctx, wid, refMap, { objectKey = null, storedRows = false } = {}) {
   const meta3 = ctx.catalog.trigger(t.type);
   const rows3 = meta3?.filterRows ?? [];
   let conditions = (t.filters ?? []).map((f) => expandFilter(f, rows3, { ctx, meta: meta3 }));
+  if (t.type === "scheduler_trigger") checkScheduleTimes(conditions, t.name ?? t.ref ?? t.type, { stored: storedRows, warn: ctx?.warn });
   for (const dep of DEPENDENT_TRIGGER_ROWS[t.type] ?? []) {
     if (!dep.requires || !conditions.some((c) => c?.field === dep.field)) continue;
     const parent = conditions.find((c) => c?.field === dep.requires);
@@ -234143,7 +234242,7 @@ function compile(ir, ctx) {
     if (n.kind === "goto" && n.target) gotoTargets.add(n.target);
   });
   const frozenLinks = [];
-  const { templates } = flattenGraph(norm.graph, { ...ctx, __visited: visited, __triggerRefs: triggerRefs, __gotoTargets: gotoTargets, __frozenLinks: frozenLinks }, refMap, null);
+  const { templates } = flattenGraph(norm.graph, { ...ctx, settingsSender: ctx.settingsSender ?? norm.settings?.senderAddress, __visited: visited, __triggerRefs: triggerRefs, __gotoTargets: gotoTargets, __frozenLinks: frozenLinks }, refMap, null);
   const idMap = stored2 && ctx.pinIds !== true ? new Map([...refMap].filter(([k]) => storedIdSet.has(k))) : null;
   if (idMap) {
     for (const tid of stored2.triggerIds ?? []) if (triggerRefs.has(tid)) idMap.set(tid, triggerRefs.get(tid));
@@ -235082,7 +235181,7 @@ function rollupStepCounts(window, { groupBy: groupBy2 = [], timeBucket = null, t
   const wantStatus = statuses?.length ? new Set(statuses) : null;
   const wantType = types?.length ? new Set(types) : null;
   const groups = /* @__PURE__ */ new Map();
-  let count3 = 0;
+  let count4 = 0;
   for (const { timestamp, event: e2 } of window.runtimeEvents) {
     if (wantStatus && !wantStatus.has(e2?.status)) continue;
     if (wantType && !wantType.has(e2?.type)) continue;
@@ -235105,10 +235204,10 @@ function rollupStepCounts(window, { groupBy: groupBy2 = [], timeBucket = null, t
     const g = groups.get(key) ?? { ...row, count: 0 };
     g.count += 1;
     groups.set(key, g);
-    count3 += 1;
+    count4 += 1;
   }
   const statistics = [...groups.values()].sort((a, b) => String(a.bucket ?? "").localeCompare(String(b.bucket ?? "")) || b.count - a.count);
-  return { count: count3, statistics, complete: true, ...fmt2 ? { timezone } : {} };
+  return { count: count4, statistics, complete: true, ...fmt2 ? { timezone } : {} };
 }
 
 // core/workflow-search.mjs
@@ -242411,6 +242510,8 @@ ${onlyIfCertain(offline)}`;
     }
   }
   report.assetPreflight = assetCheck;
+  const sender = senderLine(built.autoSaveBody?.workflowData?.templates, built.autoSaveBody?.senderAddress);
+  if (sender) report.emailSender = sender;
   try {
     const rPlan = planReadinessChecks({
       templates: built.autoSaveBody?.workflowData?.templates ?? [],
@@ -242614,6 +242715,7 @@ ${onlyIfCertain(gate)}`;
   report.triggers.authored = built.triggerBodies.length;
   const backoff = opts.triggerBackoffMs ?? [0, 700, 2e3];
   const triggerRefRepair = { rewritten: 0, rePut: false, mismatches: [] };
+  const sentReminders = /* @__PURE__ */ new Map();
   for (const raw2 of built.triggerBodies.map(swap)) {
     const { _placeholderId: placeholderId, ...tb } = raw2;
     let r;
@@ -242628,6 +242730,7 @@ ${onlyIfCertain(gate)}`;
       const id = r.json?.id ?? r.json?._id ?? null;
       const honoured = placeholderId != null && id === placeholderId;
       if (placeholderId != null && !honoured) triggerRefRepair.mismatches.push({ placeholderId, id });
+      if (id && tb.custom_date_reminder_config) sentReminders.set(id, { name: tb.name, config: tb.custom_date_reminder_config });
       report.triggers.ids.push({
         type: tb.type,
         name: tb.name ?? null,
@@ -242690,6 +242793,11 @@ ${onlyIfCertain(gate)}`;
     if (!missing2.length) continue;
     report.triggers.payloadMismatches.push({ id: posted.id, type: posted.type, name: posted.name, missing: missing2, stored: stored2 });
     report.warnings.push(`\u{1F534} TRIGGER FILTERS NOT STORED: '${posted.name ?? posted.type}' was posted with [${missing2.join(", ")}] and GHL stored [${stored2.join(", ") || "no conditions"}]. The trigger EXISTS and is UNSCOPED \u2014 it fires on everything of its type. Re-apply the filters with edit_workflow modifyTrigger before using this workflow.`);
+  }
+  for (const [id, { name, config: config2 }] of sentReminders) {
+    const row = persistedTriggers.find((r) => (r?.id ?? r?._id) === id);
+    const said6 = row ? reminderKept(name, config2, row) : null;
+    if (said6) report.warnings.push(said6);
   }
   if (report.triggers.failed.length)
     report.warnings.push(`\u{1F534} TRIGGERS FAILED: ${report.triggers.failed.length} of ${report.triggers.authored} trigger POST(s) failed after retries \u2014 the draft has NO working trigger for each one. Fix before calling this done.`);
@@ -243518,6 +243626,7 @@ function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workflowStat
     switch (op.op) {
       case "addTrigger": {
         const { conditions: verbatim, ...authored } = op.trigger;
+        checkScheduleTimes(verbatim, authored.name ?? authored.type, { warn: ctx?.warn });
         const built = buildTrigger(authored, ctx, wid, refMapFrom(ctx?.externalRefs), { objectKey: ctx?.customObjectType ?? null });
         const body3 = { ...built, ...verbatim !== void 0 ? { conditions: verbatim } : {}, status: op.trigger.active === false ? "draft" : targetStatus };
         return { op: op.op, method: "POST", path: `/workflow/${loc2}/trigger`, body: body3, requested: requestedTriggerFields(op.trigger, body3), ...op.trigger.active === false ? { staysOff: true } : {} };
@@ -243589,6 +243698,7 @@ function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workflowStat
         const storedActive = t.active ?? false;
         const status = translateActiveToStatus(requestedActive, storedActive);
         const verbatimConditions = op.trigger?.conditions;
+        checkScheduleTimes(verbatimConditions, op.trigger?.name ?? t.name, { warn: ctx?.warn });
         const storedCdr = (op.trigger?.type ?? t.type) === "custom_date_reminder" && op.trigger?.config === void 0 ? t.custom_date_reminder_config : null;
         const cdrConfig = storedCdr ? {
           recordType: storedCdr.recordType,
@@ -243629,7 +243739,7 @@ function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workflowStat
           ctx,
           wid,
           refMapFrom(ctx?.externalRefs),
-          { objectKey: t.objectKey ?? ctx?.customObjectType ?? null }
+          { objectKey: t.objectKey ?? ctx?.customObjectType ?? null, storedRows: op.trigger?.filters === void 0 }
         );
         delete merged.status;
         if (storedCdr && merged.custom_date_reminder_config) merged.custom_date_reminder_config.last_run = storedCdr.last_run ?? "";
@@ -244280,21 +244390,21 @@ var outcome = async (run) => {
 var reason = (r) => r.thrown ?? `HTTP ${r.status}`;
 async function readWorkflows(gw, account, most) {
   const found = /* @__PURE__ */ new Map();
-  let count3 = null;
+  let count4 = null;
   while (found.size < most) {
     const query = new URLSearchParams({ type: "workflow", limit: String(PAGE5), offset: String(found.size), sortBy: "name", sortOrder: "asc", includeCustomObjects: "true", includeObjectiveBuilder: "true" });
     const r = await outcome(() => gw.call("GET", `/workflow/${enc4(account)}/list?${query}`));
     const rows3 = r.ok ? r.json?.rows : null;
-    if (!Array.isArray(rows3)) return { rows: [...found.values()], count: count3, stopped: r.ok ? "an answer without a list" : reason(r) };
-    if (typeof r.json.count === "number") count3 = r.json.count;
+    if (!Array.isArray(rows3)) return { rows: [...found.values()], count: count4, stopped: r.ok ? "an answer without a list" : reason(r) };
+    if (typeof r.json.count === "number") count4 = r.json.count;
     const before = found.size;
     for (const w of rows3) {
       const id = w.id ?? w._id;
       if (id) found.set(id, { id, name: w.name ?? null, status: w.status ?? null, folderId: w.parentId ?? null });
     }
-    if (found.size === before || count3 !== null && found.size >= count3) break;
+    if (found.size === before || count4 !== null && found.size >= count4) break;
   }
-  return { rows: [...found.values()], count: count3, stopped: null };
+  return { rows: [...found.values()], count: count4, stopped: null };
 }
 async function readTriggerRoster({ gw, account, types, most = MOST_WORKFLOWS }) {
   const list8 = await readWorkflows(gw, account, most);
@@ -244457,7 +244567,40 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
+async function pageVersions(gw, pageId) {
+  try {
+    const r = await gw.call("GET", `/funnels/builder/get-versions?pageId=${encodeURIComponent(pageId)}`);
+    return r?.ok && Array.isArray(r.json) ? r.json : null;
+  } catch {
+    return null;
+  }
+}
+var millis = (v) => {
+  const t = v?.updated_at ?? v?.updatedAt;
+  return (typeof t?._seconds === "number" ? t._seconds * 1e3 + (t._nanoseconds ?? 0) / 1e6 : Date.parse(t)) || 0;
+};
+var lookAt = (args) => `Look: ${readCall({ tool: "get_funnel", args: { locationId: args.locationId, funnelId: args.funnelId, view: "versions", pageId: args.pageId } })}.`;
+function draftNote(rows3) {
+  if (!rows3?.length) return "A published page shows neither content nor SEO changes until it is published again (publish:true). A page that was never published shows each draft to visitors at once.";
+  return rows3.some((v) => v.pageType === "live") ? "This page is published: visitors see neither content nor SEO changes until it is published again (publish:true)." : "This page was never published, so visitors see this draft at once, if its address is open. To work unseen, hide the page first: edit_funnel op unpublish-page.";
+}
+function draftIsPublic(state2, address, args) {
+  if (address.hidden === true || state2.pinned === true) return null;
+  if (state2.pinned === null) return `It is not known if visitors see this draft: the versions of the page could not be read. ${lookAt(args)}`;
+  if (address.hidden === null) return null;
+  return `Visitors see this draft now: the page was never published, and its address is open. To hide it: ${readCall({ tool: "edit_funnel", args: { locationId: args.locationId, funnelId: args.funnelId, op: "unpublish-page", pageId: args.pageId, confirm: true } })}. To publish it on purpose: publish:true.`;
+}
+function contentNote(rows3, args, step) {
+  const live2 = (rows3 ?? []).filter((v) => v.pageType === "live").sort((a, b) => millis(b) - millis(a))[0];
+  if (rows3?.length && !live2) return "This page was never published, so visitors get its newest draft.";
+  if (!live2 || !rows3.every(millis)) return `It is not known if visitors get the newest content: the versions of the page could not be ${rows3?.length ? "compared" : "read"}. ${lookAt(args)}`;
+  const count4 = new Set(rows3.filter((v) => v.version_id !== live2.version_id && millis(v) > millis(live2)).map((v) => v.version_id)).size;
+  if (!count4) return null;
+  const publish = readCall({ tool: "build_funnel_page", args: { locationId: args.locationId, funnelId: args.funnelId, pageId: args.pageId, stepId: step?.id, stepName: step?.name, seo: {}, publish: true, confirm: true } });
+  return `Visitors get the version of ${new Date(millis(live2)).toISOString().slice(0, 10)}, not the newer draft: ${count4 === 1 ? "1 draft was" : `${count4} drafts were`} saved since. This op opens the address and does not publish content. To publish the draft: ${publish}.`;
+}
 function publishStateOf(versions, { justPublished = null, address = null } = {}) {
+  if (versions === null) return { versions: null, pinned: null, draftsSincePublish: null, staleBySeconds: null, servingNote: "The versions of this page could not be read, so it is not known if the public URL serves the draft this call just wrote or an older version." };
   const rows3 = Array.isArray(versions) ? versions : [];
   const liveIdx = rows3.findIndex((v) => v.pageType === "live");
   const newest = rows3[0] ?? null;
@@ -244817,12 +244960,12 @@ async function readBots({ deps, account, triggers, linkedTo = null }) {
       return { name: found.name ?? found.employeeName ?? rows3.get(id).name ?? null, mode: found.mode, flow: found.objectiveBuilderWorkflowId || null };
     };
     if (!wanted.length) {
-      const some = [...rows3.values()].filter(canHaveFlow);
-      for (const row of some.slice(0, MOST_RECORDS)) {
+      const some2 = [...rows3.values()].filter(canHaveFlow);
+      for (const row of some2.slice(0, MOST_RECORDS)) {
         const bot = await record2(idOf8(row));
         if (bot.flow === linkedTo) return { [idOf8(row)]: bot };
       }
-      return whole && some.length <= MOST_RECORDS ? {} : null;
+      return whole && some2.length <= MOST_RECORDS ? {} : null;
     }
     if (!whole && !wanted.every((id) => rows3.has(id))) return null;
     const bots = {};
@@ -244960,8 +245103,12 @@ function schemaThrough({ gw, args, record: record2 }) {
   const pathOf3 = (schema2) => `/schema-markup/schemas/${enc6(schema2)}?locationId=${enc6(args.locationId)}`;
   const pagePath = `/funnels/page/${enc6(args.pageId)}`;
   const readOf = (path) => readCall({ tool: "raw_request", args: { locationId: args.locationId, method: "GET", path } });
+  const ifForeign = {
+    detail: `this page carries the schema (JSON-LD, its data for search engines) of another account (${id}), so it is not published`,
+    remediation: "Nothing was written. A page that was copied from another account can bring it along. In the page builder, open the SEO panel, Schema markup: delete it or write your own, and save the page there. Then send the same call again. Nobody has tried this yet with a schema of another account."
+  };
   const content = async (schema2) => {
-    const r = await gw.call("GET", pathOf3(schema2));
+    const r = await gw.call("GET", pathOf3(schema2), void 0, { ifForeign });
     if (!r.ok || r.json?.jsonLd === void 0) throw new Error(`HTTP ${r.status}`);
     return r.json.jsonLd;
   };
@@ -246984,7 +247131,8 @@ function previewCourseSpec(spec, options = {}) {
     notes: [
       "Preview only: validation and counts perform no account calls.",
       "Paid offers use the wire enum onetime|subscription; one_time/recurring are spec aliases.",
-      "Embeds are lesson.embed on a video post followed by PUT embedJson; embed is not a content_type."
+      "Embeds are lesson.embed on a video post followed by PUT embedJson; embed is not a content_type.",
+      ...Array.isArray(spec?.enroll) && spec.enroll.length ? [`enroll: ${grantMail(spec.enroll.length === 1 ? "1 person" : `${spec.enroll.length} people`)}`] : []
     ]
   };
 }
@@ -247221,9 +247369,9 @@ async function buildCourse({
       });
       phase("credential_attachment_read", false);
       const attachments = await credentials.listAttachments(product.id);
-      const count3 = (attachments.attachments || []).length;
-      built.credentialAttached = count3 > 0;
-      log(`+ credential auto-issue attached (event: product_complete) \u2014 ${count3} attachment(s)`);
+      const count4 = (attachments.attachments || []).length;
+      built.credentialAttached = count4 > 0;
+      log(`+ credential auto-issue attached (event: product_complete) \u2014 ${count4} attachment(s)`);
     }
     if (spec.enroll?.length && built.offerId) {
       built.granted = [];
@@ -247253,9 +247401,9 @@ async function buildCourse({
         if (lesson.type === "quiz") {
           phase("quiz_questions_verify", false);
           const response = await assessments.getQuizQuestions(lesson.quizId);
-          const count3 = Array.isArray(response) ? response.length : (response.questions || []).length;
-          const passed = count3 === lesson.questionCount;
-          verification.checks.push({ type: "quiz", id: lesson.quizId, title: lesson.title, passed, expected: lesson.questionCount, observed: count3 });
+          const count4 = Array.isArray(response) ? response.length : (response.questions || []).length;
+          const passed = count4 === lesson.questionCount;
+          verification.checks.push({ type: "quiz", id: lesson.quizId, title: lesson.title, passed, expected: lesson.questionCount, observed: count4 });
           if (!passed) verification.problems++;
           continue;
         }
@@ -247310,6 +247458,7 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 import { createHash as createHash12 } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 
 // ../engines/ai/convai-ir.mjs
 init_define_BUILDER_VALIDATORS();
@@ -248142,6 +248291,7 @@ var SENT_ALONE = /* @__PURE__ */ new Set([
   "respondToImages"
 ]);
 var STYLE_KEYS3 = ["responseLength", "aiResponseLengthEnabled"];
+var SHOWN_KEYS = ["channels", "knowledgeBaseIds", "knowledgeBaseTriggers", "respondToAudio"];
 function applyBotTypeCleanup(body3, flags = {}) {
   const b = { ...body3 };
   const { isOutboundEnabled, isChannelManagementEnabled } = flags ?? {};
@@ -248297,8 +248447,8 @@ function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId
     delete sent[k];
     setKeys.delete(k);
   }
-  const others = isAlone ? [...Object.keys(current).filter((k) => !SERVER_KEYS.has(k)).map((k) => k === "name" ? "employeeName" : k), "actions"] : [...Object.keys(cleaned), ...storedFullPrompt ? ["fullPrompt"] : []];
-  const collateralKeys = [.../* @__PURE__ */ new Set([...others, ...PROMPT_KEYS])].filter((k) => isAlone && k === "actions" || !(setKeys.has(k) || k === "llm" && gone.length));
+  const others = isAlone ? Object.keys(current).filter((k) => !SERVER_KEYS.has(k)).map((k) => k === "name" ? "employeeName" : k) : [...Object.keys(cleaned), ...storedFullPrompt ? ["fullPrompt"] : []];
+  const collateralKeys = [.../* @__PURE__ */ new Set([...others, ...PROMPT_KEYS, "actions"])].filter((k) => k === "actions" || !(setKeys.has(k) || k === "llm" && gone.length));
   return {
     method: "PUT",
     path: `/ai-employees/employees/${agentId}`,
@@ -248307,10 +248457,11 @@ function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId
     collateralKeys,
     writeOnlyKeys: isAlone ? [] : writeOnlyKeys,
     isAlone,
-    // What was named stands there already.
-    isEmpty: isAlone && Object.keys(sent).length === 1,
+    namesNothing: !named5.length,
+    // What was named stands there already. A switch that the read does not show is not known, so it goes.
+    isEmpty: named5.length > 0 && named5.every((k) => !setKeys.has(k) || isDeepStrictEqual(cleaned[k], k === "employeeName" ? current.employeeName ?? current.name : current[k])),
     // The read shows these when they are stored. So a named one that it does not show is not stored. On another kind of bot: the models, when the read had them.
-    mustShow: named5.filter((k) => isPromptBot ? SENT_ALONE.has(k) || STYLE_KEYS3.includes(k) : k === "llm" && Boolean(current.llm)),
+    mustShow: named5.filter((k) => SHOWN_KEYS.includes(k) || (isPromptBot ? SENT_ALONE.has(k) || STYLE_KEYS3.includes(k) : k === "llm" && Boolean(current.llm))),
     ...norm.llm?.secondary === null ? { mustBeGone: ["llm.secondary"] } : {},
     // Which field the bot answers from after this write: fullPrompt once one is stored, else the three fields.
     promptOwner: storedFullPrompt || nonEmpty(cleaned.fullPrompt) ? "fullPrompt" : "fields"
@@ -248355,6 +248506,7 @@ function compileV2Update(current, partialIr, { agentId, locationId }) {
     body: body3,
     authHeader: AUTH_HEADER,
     collateralKeys,
+    isEmpty: keys.every((k) => partialIr[k] === current[k]),
     writeOnlyKeys: [],
     promptOwner: null,
     partialV2: true
@@ -250482,6 +250634,7 @@ async function executeAgentPlan({ plan: plan2, gw, verifyExpected } = {}) {
 }
 var isNothing = (v) => v === void 0 || v === null || v === "";
 var isUnset = (v) => isNothing(v) || v === false || typeof v === "object" && !Object.keys(v).length;
+var inOrder = (v) => Array.isArray(v) ? [...v].sort((x, y) => String(x?.id ?? x).localeCompare(String(y?.id ?? y))) : v;
 async function executeAgentUpdate({ plan: plan2, gw } = {}) {
   const { update, collateralKeys = [], before = {}, expected = {}, isKnown = () => false, mustShow = [], mustBeGone = [], isAlone = false } = plan2 ?? {};
   if (!update) return { ok: false, code: "AGENT_PLAN_INVALID", phase: "plan", detail: "no update in the plan" };
@@ -250512,8 +250665,7 @@ async function executeAgentUpdate({ plan: plan2, gw } = {}) {
   const known = [];
   const beforeRead = readShape(before);
   for (const key of collateralKeys) {
-    const b = beforeRead?.[key];
-    const a = after?.[key];
+    const [b, a] = [beforeRead?.[key], after?.[key]].map((v) => key === "actions" ? inOrder(v) : v);
     if (JSON.stringify(b) === JSON.stringify(a) || (isNothing(b) || isNothing(a)) && isUnset(b) && isUnset(a)) continue;
     if (isKnown(key, b, a)) known.push(key);
     else changed2.push({ key, before: b, after: a });
@@ -250608,8 +250760,8 @@ var overlaps = (a, b) => {
   if (ai.length && bi.length && !ai.some((t) => bi.includes(t))) return false;
   return true;
 };
-var quoted = (tags) => tags.map((t) => JSON.stringify(t)).join(", ");
-var withTags = (tags, operator) => tags.length === 1 ? `with the tag ${quoted(tags)}` : `with ${operator === "OR" ? "at least one" : "all"} of the tags ${quoted(tags)}`;
+var quoted2 = (tags) => tags.map((t) => JSON.stringify(t)).join(", ");
+var withTags = (tags, operator) => tags.length === 1 ? `with the tag ${quoted2(tags)}` : `with ${operator === "OR" ? "at least one" : "all"} of the tags ${quoted2(tags)}`;
 var PLACE = { Email: "address", IG: "account", FB: "page", TIKTOK: "account", WebChat: "chat widget", Live_Chat: "chat widget" };
 function audienceOf(row, { channel, providerId }) {
   const { includeTags: inc, excludeTags: exc } = row;
@@ -250642,7 +250794,7 @@ function planDeployment(rows3, intent, { locationId }) {
     return { refuse: `this agent has another row on ${identity2.channel}, and the call names no providerId, so it would make a second row. Do you mean ${siblings.map(nameRow).join(" or ")}? Then send that. For a new row of the channel itself, send providerId:"${identity2.channel}". Nothing was written` };
   }
   if (names4("excludeTags") && row.excludeTags.length > 1 && !names4("excludeTagsOperator") && cur?.excludeTagsOperator !== "OR") {
-    return { refuse: `excludeTags has ${row.excludeTags.length} tags, so say who is left out. excludeTagsOperator:"OR" leaves out everybody who has at least one of the tags. excludeTagsOperator:"AND" leaves out only people who have all of them: a person with only ${quoted(row.excludeTags.slice(0, 1))} is answered. Send the call again with one of the two. Nothing was written` };
+    return { refuse: `excludeTags has ${row.excludeTags.length} tags, so say who is left out. excludeTagsOperator:"OR" leaves out everybody who has at least one of the tags. excludeTagsOperator:"AND" leaves out only people who have all of them: a person with only ${quoted2(row.excludeTags.slice(0, 1))} is answered. Send the call again with one of the two. Nothing was written` };
   }
   const warnings = [
     ...names4("includeTags") && row.includeTags.length > 1 && !names4("includeTagsOperator") && row.includeTagsOperator !== "OR" ? [`includeTags has ${row.includeTags.length} tags with AND: only a contact that has all of them is answered. If one of them is enough, send includeTagsOperator:"OR".`] : [],
@@ -250900,7 +251052,7 @@ function checkAgent(given, facts) {
   return found;
 }
 function verdict({ findings, notChecked, agents: agents2, kinds = Object.keys(KINDS5).length }) {
-  const n = (count3, one, many = `${one}s`) => `${count3} ${count3 === 1 ? one : many}`, certain = findings.filter((f) => f.sure === "certain").length;
+  const n = (count4, one, many = `${one}s`) => `${count4} ${count4 === 1 ? one : many}`, certain = findings.filter((f) => f.sure === "certain").length;
   const missed = notChecked.length ? `NOT CHECKED: ${notChecked.map((x) => x.what).join("; ")}. ` : "";
   if (!agents2) return `${missed}No agent was looked at.`;
   return missed + (findings.length ? `${n(findings.length, "finding")} in ${n(agents2, "agent")}: ${certain} certain, ${findings.length - certain} to look at.` : `No fault of the ${kinds} kinds that this check knows, in ${n(agents2, "agent")}.`) + " This does not prove that an agent answers. Nobody read the texts of the knowledge bases.";
@@ -251031,12 +251183,12 @@ async function checkBundle({ bundle, agentId = null, states }) {
     findings.push(...checkAgent(agent, facts));
   };
   for (const [i, one] of list8.entries()) {
-    const before = [notChecked, findings, agents2].map((x) => [...x]), count3 = looked;
+    const before = [notChecked, findings, agents2].map((x) => [...x]), count4 = looked;
     await look(one);
     if (!states.spent()) continue;
     if (i > 0) {
       [notChecked, findings, agents2] = before;
-      looked = count3;
+      looked = count4;
       records.delete(one.item.id);
     }
     end = skip + Math.max(i, 1);
@@ -252329,6 +252481,7 @@ async function dryRunBuild(args, gw, deps = null) {
     validation: report.validation ?? null,
     assetPreflight: report.assetPreflight ?? null,
     unresolved: report.unresolved ?? [],
+    ...report.emailSender ? { emailSender: report.emailSender } : {},
     ...isBotFlow(args.spec) ? { botFlow: `${BOT_FLOW_PREVIEW}${about2 ? ` ${about2}` : ""}` } : {},
     note: `Dry run: nothing was created. Build without dryRun to create the ${isBotFlow(args.spec) ? "flow" : "draft"}; GHL's server validator then runs against it before any step is written.`
   });
@@ -253008,7 +253161,33 @@ function diffTemplates(before, after) {
     deletedSteps: [...b.keys()].filter((id) => !a.has(id))
   };
 }
-async function parkedContactWarnings({ gw, args, fresh, diff, beforeTemplates, afterTemplates, warnings }) {
+var peoplePerStep = (gw, args) => {
+  let rows3;
+  return async () => {
+    if (rows3 !== void 0) return rows3;
+    const counts = await safeGatewayCall(() => gw.call(
+      "GET",
+      `/workflows/status/search/count-per-step?${new URLSearchParams({ workflowId: args.workflowId, locationId: args.locationId })}`
+    ));
+    const read = !counts.threw && counts.value?.ok ? counts.value.json?.counts ?? counts.value.json : null;
+    rows3 = Array.isArray(read) ? read : null;
+    return rows3;
+  };
+};
+var peopleOn = (row) => Number(row?.total ?? row?.count ?? 0);
+var WEEKDAYS3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+async function windowForPeopleInside({ fresh, settingsPatch, body: body3, people, warnings }) {
+  if (fresh.status !== "published" || !settingsPatch || !body3?.window) return void 0;
+  const hours = ({ window: w, timezone }) => JSON.stringify(w ? [w.start, w.end, [...w.days ?? []].sort(), timezone === "contact"] : null);
+  if (hours(body3) === hours(fresh)) return void 0;
+  const rows3 = await people();
+  const inside = rows3 === null ? null : rows3.reduce((n, r) => n + peopleOn(r), 0);
+  if (inside === 0) return 0;
+  const { start, end, days = [] } = body3.window;
+  warnings.push(`WINDOW_HOLDS_PEOPLE_INSIDE: ${inside === null ? "it is not known how many people are in this workflow now, because the count could not be read" : `${inside} ${inside === 1 ? "person is" : "people are"} in this workflow now`}. The send window (${start} to ${end}, ${days.length === 7 ? "every day" : days.map((d) => WEEKDAYS3[d]).join(", ")}, ${body3.timezone === "contact" ? "own time zone of each contact" : "time zone of the account"}) counts for people inside too: a message that comes due outside it waits until it opens. A running wait keeps its end, and steps that send nothing (tags, fields) go on at once.`);
+  return inside;
+}
+async function parkedContactWarnings({ gw, args, fresh, diff, beforeTemplates, afterTemplates, warnings, people = peoplePerStep(gw, args) }) {
   const none2 = { parkedOnDeletedSteps: [], parkedOnTouchedSteps: [] };
   if (fresh.status !== "published") return none2;
   const deleted = diff.deletedSteps ?? [];
@@ -253018,16 +253197,12 @@ async function parkedContactWarnings({ gw, args, fresh, diff, beforeTemplates, a
     if (pred && !deleted.includes(pred)) touched.set(pred, "insert after");
   }
   if (!deleted.length && !touched.size) return none2;
-  const counts = await safeGatewayCall(() => gw.call(
-    "GET",
-    `/workflows/status/search/count-per-step?${new URLSearchParams({ workflowId: args.workflowId, locationId: args.locationId })}`
-  ));
-  const rows3 = !counts.threw && counts.value?.ok ? counts.value.json?.counts ?? counts.value.json ?? [] : null;
-  if (!Array.isArray(rows3)) {
+  const rows3 = await people();
+  if (rows3 === null) {
     warnings.push((deleted.length ? "DELETE_PARKED_UNKNOWN" : "PARKED_UNKNOWN") + ": could not read contacts-per-step, so the number of contacts parked on the steps this write changes is unknown; read get_contacts_at_step before confirming.");
     return none2;
   }
-  const byStep = new Map(rows3.map((r) => [r?.currentStepId ?? r?.stepId, Number(r?.total ?? r?.count ?? 0)]));
+  const byStep = new Map(rows3.map((r) => [r?.currentStepId ?? r?.stepId, peopleOn(r)]));
   const nameOf7 = (id) => beforeTemplates.find((t) => t.id === id)?.name ?? id;
   const parkedOnDeletedSteps = deleted.map((id) => ({ stepId: id, name: nameOf7(id), parked: byStep.get(id) ?? 0 })).filter((r) => r.parked > 0);
   for (const r of parkedOnDeletedSteps) {
@@ -253660,8 +253835,9 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     ...kindCssUnverifiedWarning(pageData) ? { kindCssUnverified: kindCssUnverifiedWarning(pageData) } : {},
     ...pdpStylingWarning(pageData, appendedScope) ? { pdpStyling: pdpStylingWarning(pageData, appendedScope) } : {},
     willPublish: args.publish === true,
-    note: args.publish === true ? "Writes a draft through autosave AND PUBLISHES it: visitors see it where the page has an open address. Nothing outside the named ops changes." : "Writes a DRAFT through autosave. Nothing outside the named ops changes. A published page shows neither content nor SEO changes until it is published again (publish:true)."
+    note: args.publish === true ? "Writes a draft through autosave AND PUBLISHES it: visitors see it where the page has an open address. Nothing outside the named ops changes." : `Writes a DRAFT through autosave. Nothing outside the named ops changes. ${draftNote(args.confirm === true ? null : await pageVersions(gw, args.pageId))}`
   };
+  if (args.publish === true) await schema2.before();
   if (args.confirm !== true) {
     return withFailureData2(fail(CODES.CONFIRM_REQUIRED, `${dead && args.publish === true ? `${dead.warning} ` : ""}Funnel page edit preview is ready; no write was sent.`, "Repeat with confirm:true to autosave the edited draft."), decoratePageResult({ preview: preview2 }, pageData));
   }
@@ -253690,7 +253866,6 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     landed = sent.landed ?? null;
   }
   const earlier = args.publish === true ? await versionsBefore({ gw, args }) : null;
-  if (args.publish === true) await schema2.before();
   const saveCall = await safeGatewayCall(() => gw.call(
     "POST",
     `/funnels/builder/autosave/${encodeURIComponent(args.pageId)}`,
@@ -253760,7 +253935,13 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     if (after.attention) attention.push(after.attention);
     else Object.assign(out, after);
   }
-  return ok(pageAnswer(decoratePageResult(out, pageData), { address: await pageAddress({ gw, args, funnel, waits: readBackWaits(deps) }), published, attention }));
+  const rows3 = args.publish === true ? null : await pageVersions(gw, args.pageId), address = await pageAddress({ gw, args, funnel, waits: readBackWaits(deps) });
+  if (args.publish !== true) {
+    out.publishState = publishStateOf(rows3, { address });
+    const seen = draftIsPublic(out.publishState, address, args);
+    if (seen) attention.push(seen);
+  }
+  return ok(pageAnswer(decoratePageResult(out, pageData), { address, published, attention }));
 }
 async function walkFunnelList(deps, locationId) {
   let first = null;
@@ -254020,19 +254201,19 @@ async function auditMixedCaseTagRows(args, deps) {
     let r = await read(Math.max(args.limit ?? 0, 1e3));
     if (!r.ok) return { failure: fromHttp(r.status, r.json) };
     let rows4 = r.json?.workflows ?? [];
-    const count4 = r.json?.count ?? null;
-    if (typeof count4 === "number" && rows4.length < count4 && count4 < 1e4) {
-      r = await read(count4 + 100);
+    const count5 = r.json?.count ?? null;
+    if (typeof count5 === "number" && rows4.length < count5 && count5 < 1e4) {
+      r = await read(count5 + 100);
       if (!r.ok) return { failure: fromHttp(r.status, r.json) };
       rows4 = r.json?.workflows ?? rows4;
     }
-    return { rows: rows4, count: count4, complete: typeof count4 === "number" && rows4.length >= count4 };
+    return { rows: rows4, count: count5, complete: typeof count5 === "number" && rows4.length >= count5 };
   };
   const trig = await slice([{ field: "docType", operator: "eq", value: "trigger" }]);
   if (trig.failure) return trig.failure;
   const ife = await slice([{ field: "docType", operator: "eq", value: "action" }, { field: "docKey", operator: "eq", value: "if_else" }]);
   if (ife.failure) return ife.failure;
-  const rows3 = trig.rows, count3 = trig.count;
+  const rows3 = trig.rows, count4 = trig.count;
   const complete = trig.complete && ife.complete;
   const hits = [];
   for (const d of rows3) {
@@ -254084,7 +254265,7 @@ async function auditMixedCaseTagRows(args, deps) {
     problem: "mixed-case-tag-rows",
     triggerDocsScanned: rows3.length,
     ifElseDocsScanned: ife.rows.length,
-    indexCount: count3,
+    indexCount: count4,
     complete,
     requests,
     workflowsWithHits: wfIds.length,
@@ -254094,7 +254275,7 @@ async function auditMixedCaseTagRows(args, deps) {
     partialHits: complete ? null : hits,
     warnings: complete ? [] : [{
       code: CODES.ES_SEARCH_RECONCILIATION_SHORT,
-      detail: `es/search returned ${rows3.length} trigger doc(s) against its own count:${count3} and ${ife.rows.length} if/else doc(s) against count:${ife.count} \u2014 the sweep is INCOMPLETE. Re-run; walking offset or searchAfter does not help (measured).`
+      detail: `es/search returned ${rows3.length} trigger doc(s) against its own count:${count4} and ${ife.rows.length} if/else doc(s) against count:${ife.count} \u2014 the sweep is INCOMPLETE. Re-run; walking offset or searchAfter does not help (measured).`
     }],
     note: `A trigger row naming a tag with a capital letter never fires: GHL stores tags in lower case. Rows made in the builder are lower case (its picker lists lower-case tags), so a hit was written by an API/engine call. Fix one with the fix string (edit_workflow, then read the trigger back). ${TAG_CASE_NOT_COVERED}`
   });
@@ -254593,6 +254774,7 @@ var TOOLS2 = [
       };
       let { plan: plan2, refusal: refusal3 } = compile2([]);
       if (refusal3) return refusal3;
+      if (plan2.namesNothing) return fail(CODES.VALIDATION_FAILED, "the spec names no field of the bot that can be changed, so there is nothing to save.", 'Nothing was sent. Name what shall change, for example spec: {mode: "off"}.');
       if (plan2.isEmpty) return ok({ unchanged: true, note: "The bot holds exactly this already. Nothing was sent." });
       const llm = args.spec.llm, kept = llm === void 0 ? record2.llm : Object.fromEntries(Object.entries(record2.llm ?? {}).filter(([k]) => !(k in llm)));
       const models = await modelLook(plan2.partialV2 ? { states: null } : { named: llm, stored: kept, states: statesFor(args, deps) });
@@ -255112,8 +255294,10 @@ var TOOLS2 = [
         templates: doc.json?.workflowData?.templates ?? [],
         triggers
       });
+      const webhookIds = webhookIdNote(triggers);
       return ok({
         ...digest2,
+        ...webhookIds ? { webhookIds } : {},
         triggersRead: listed2?.response?.ok === true,
         note: listed2?.response?.ok ? "Pass `version` back as edit_workflow/repair_workflow expectedVersion to make the write concurrency-safe." : "The trigger list could not be read, so `triggers` is EMPTY rather than known-empty."
       });
@@ -255607,6 +255791,8 @@ var TOOLS2 = [
           triggers: readTriggers2
         });
       }
+      const hookNote = webhookIdNote(asArray(triggers.json, "triggers", "data"));
+      const webhookIds = hookNote ? { webhookIds: hookNote } : {};
       if (args.format === "spec") {
         const lifted = liftWorkflow(
           { doc: workflow, triggers: asArray(triggers.json, "triggers", "data"), stickyNotes: asArray(notes.json, "data", "notes") },
@@ -255626,7 +255812,8 @@ var TOOLS2 = [
           spec: scrubSpecResidual(lifted.ir, workflow?.workflowData?.templates ?? []),
           lift: lifted.report,
           refusals: lifted.refusals,
-          note: 'The build format: build_workflow takes it as a new workflow (fresh ids); repair_workflow {spec|specPath} writes it back over this workflow with every stored id kept. stored.frozen holds steps the format cannot express, verbatim; stored.residual restores what the compiler does not reproduce. Credential values are "<redacted>" \u2014 restore them before a write.'
+          note: 'The build format: build_workflow takes it as a new workflow (fresh ids); repair_workflow {spec|specPath} writes it back over this workflow with every stored id kept. stored.frozen holds steps the format cannot express, verbatim; stored.residual restores what the compiler does not reproduce. Credential values are "<redacted>" \u2014 restore them before a write.',
+          ...webhookIds
         };
         if (args.writeTo) {
           const written = writeResultFile(args.writeTo, specResult, "export_workflow", args);
@@ -255639,7 +255826,8 @@ var TOOLS2 = [
             stepCount: lifted.report.steps,
             frozen: lifted.report.frozen.length,
             detached: lifted.report.detached.length,
-            refusals: lifted.refusals.length
+            refusals: lifted.refusals.length,
+            ...webhookIds
           });
         }
         return ok(specResult);
@@ -255656,7 +255844,8 @@ var TOOLS2 = [
       const result = {
         workflow,
         triggers: asArray(triggers.json, "triggers", "data"),
-        stickyNotes: asArray(notes.json, "data", "notes")
+        stickyNotes: asArray(notes.json, "data", "notes"),
+        ...webhookIds
       };
       if (args.writeTo) {
         const written = writeResultFile(args.writeTo, result, "export_workflow", args);
@@ -255671,6 +255860,7 @@ var TOOLS2 = [
           triggerCount: result.triggers.length,
           stickyNoteCount: result.stickyNotes.length,
           ...workflow?.exportFilter ? { exportFilter: workflow.exportFilter } : {},
+          ...webhookIds,
           note: `Full export written to writeTo. A signed URL's token (previewUrl, fileUrl) is replaced with "<redacted>" in this file only: get_workflow returns the whole URL, so re-read the workflow for it. It is SCRUBBED: any value under a credential-named key (a custom_webhook's attributes.authorization, for one) is replaced with "<redacted>" on the KEY NAME, without reading the value. repair_workflow reads this file via templatesPath but REFUSES a document still carrying placeholders, because writing one back replaces the stored value with the literal string. Restore those paths first, or use edit_workflow, which only touches fields you name.`
         });
       }
@@ -257514,7 +257704,7 @@ var TOOLS2 = [
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
       const loc2 = encodeURIComponent(args.locationId);
       const lq = new URLSearchParams({ locationId: args.locationId });
-      const [stats, weekly, count3, list8, settings] = await Promise.all([
+      const [stats, weekly, count4, list8, settings] = await Promise.all([
         gw.call("GET", `/workflows/statistics?${lq}`),
         gw.call("GET", `/workflows/logs/weekly-enrollment-data?${lq}`),
         gw.call("GET", `/workflow/${loc2}/error-notification/count`),
@@ -257589,7 +257779,7 @@ var TOOLS2 = [
         statistics,
         weeklyEnrollment: weekly.ok ? Array.isArray(weekly.json) ? weekly.json : recordsFrom2(weekly.json, "data") : null,
         needsReview: {
-          count: count3.ok ? typeof count3.json === "number" ? count3.json : Number(count3.json?.count ?? count3.json ?? 0) : null,
+          count: count4.ok ? typeof count4.json === "number" ? count4.json : Number(count4.json?.count ?? count4.json ?? 0) : null,
           totalCount: list8.ok ? list8.json?.totalCount ?? null : null,
           workflows: list8.ok ? (list8.json?.list ?? []).map((w) => ({ workflowId: w.workflowId, name: w.name ?? null, lastOccurred: w.lastOccurred ?? null })) : null,
           errorEmailSettings: settings.ok ? settings.json ?? null : null
@@ -258351,11 +258541,13 @@ var TOOLS2 = [
           else warnings.push(`replaceFieldId: '${op.oldId}'${prev.ok ? ` (${prev.fieldKey ?? "?"})` : " (does not resolve here)"} \u2192 '${op.newId}' (${next.fieldKey ?? "?"}, ${next.dataType ?? "?"})`);
         }
         const settingsPatch = mergeSettingsOps(settingsOps);
+        ctx.settingsSender = layOver2("senderAddress", fresh.senderAddress ?? {}, settingsPatch?.senderAddress) ?? {};
         const stickyPlan = stickyOps.map((op) => planStickyNoteOp(op, { loc: args.locationId, wid: args.workflowId }));
         const notePlan = planWorkflowNoteOps(noteOps, { loc: args.locationId, wid: args.workflowId });
         await lists.readFor((rows3) => tryOps(beforeTemplates, stepOps, { ctx: { ...ctx, ...fieldLists(rows3) }, stepIndexCounter: fresh?.meta?.stepIndexCounter }));
         Object.assign(ctx, fieldLists(lists.rows()));
         const { templates, diff, opResults } = applyOps(beforeTemplates, stepOps, { ctx, idGen, stepIndexCounter: fresh?.meta?.stepIndexCounter });
+        const people = peoplePerStep(gw, args);
         const { parkedOnDeletedSteps, parkedOnTouchedSteps } = await parkedContactWarnings({
           gw,
           args,
@@ -258363,7 +258555,8 @@ var TOOLS2 = [
           diff,
           beforeTemplates,
           afterTemplates: templates,
-          warnings
+          warnings,
+          people
         });
         ctx.externalRefs = externalRefsOf(templates);
         let existingTriggers = [];
@@ -258398,6 +258591,7 @@ var TOOLS2 = [
           allowDanglingParentKeys: args.allowDanglingParentKeys === true,
           allowDanglingStepRefs: args.allowDanglingStepRefs === true
         });
+        const peopleInside = await windowForPeopleInside({ fresh, settingsPatch, body: commitBody, people, warnings });
         const redactedRefusal = refuseRedactedWrite(commitBody?.workflowData?.templates ?? templates);
         if (redactedRefusal) return fail(CODES.VALIDATION_FAILED, redactedRefusal.message, redactedRefusal.hint);
         const newMark = refuseNewMark(commitBody?.workflowData?.templates ?? templates, fresh?.workflowData?.templates);
@@ -258556,6 +258750,13 @@ var TOOLS2 = [
         }
         if (stickyPlan.length) preview2.stickyNotes = stickyPlan.map(({ op, method, path, body: body3 }) => ({ op, method, path, color: body3.color, chars: body3.content?.length }));
         if (notePlan) preview2.workflowNote = { method: notePlan.method, path: notePlan.path, chars: notePlan.body.content.length, clears: notePlan.body.content === "", bumpsVersion: true };
+        if (peopleInside !== void 0) preview2.peopleInside = peopleInside;
+        const senderOf = (rows3, settings, idOf10 = (id) => id) => {
+          const ids3 = new Set([...editTouchedIds].map(idOf10));
+          return senderLine(settingsPatch?.senderAddress !== void 0 ? rows3 : rows3.filter((t) => ids3.has(t.id)), settings);
+        };
+        const senderShown = senderOf(templates, commitBody.senderAddress ?? fresh.senderAddress);
+        if (senderShown) preview2.emailSender = senderShown;
         if (parkedOnDeletedSteps.length) preview2.parkedOnDeletedSteps = parkedOnDeletedSteps;
         if (parkedOnTouchedSteps.length) preview2.parkedOnTouchedSteps = parkedOnTouchedSteps;
         if (assetPreflight) preview2.assetPreflight = assetPreflight;
@@ -258755,6 +258956,11 @@ var TOOLS2 = [
               }
             );
           }
+          triggerExpectations.forEach(({ request }, i) => {
+            const sent = request.body?.custom_date_reminder_config;
+            const said5 = sent ? reminderKept(request.body.name, sent, roundTripTriggers.find((t) => triggerIdOf(t) === state2.checks[i]?.triggerId)) : null;
+            if (said5) warnings.push(said5);
+          });
         }
         for (const request of stickyPlan) {
           const noteCall = await attemptWrite(
@@ -258867,6 +259073,7 @@ var TOOLS2 = [
           stickyNotesApplied: partialProgress.stickyNotes.applied,
           stickyNoteIds: partialProgress.stickyNotes.ids,
           ...workflowNote ? { workflowNote } : {},
+          ...senderShown ? { emailSender: senderOf(gotTemplates, roundTripResponse.json?.senderAddress, storedId) } : {},
           requiresPublish,
           publishInstruction: triggerPublishInstruction(triggerPlan, fresh.status, { committed: true }),
           ...liveAtOnce(triggerPlan, fresh.status),
@@ -260241,10 +260448,10 @@ var TOOLS2 = [
           folderId: w.parentId ?? null
         }));
         const { unique: unique2, duplicatesDropped: duplicatesDropped2 } = dedupe(mapped2, (w) => w.id == null ? null : String(w.id));
-        const { found: found2, complete: complete2, warnings: warnings2, count: count4, read: read2 } = result(unique2, reconcile(rows3.length, total));
+        const { found: found2, complete: complete2, warnings: warnings2, count: count5, read: read2 } = result(unique2, reconcile(rows3.length, total));
         return ok({
           countIs: "workflows containing at least one of these types",
-          count: count4,
+          count: count5,
           ...read2,
           searched: types,
           duplicatesDropped: duplicatesDropped2,
@@ -260271,10 +260478,10 @@ var TOOLS2 = [
         mapped,
         (s) => s.workflowId == null || s.stepId == null ? null : `${s.workflowId}::${s.stepId}`
       );
-      const { found, complete, warnings, count: count3, read } = result(unique, reconcile(rows3.length, total));
+      const { found, complete, warnings, count: count4, read } = result(unique, reconcile(rows3.length, total));
       return ok({
         countIs: "step/trigger documents matching these types",
-        count: count3,
+        count: count4,
         ...read,
         searched: types,
         duplicatesDropped,
@@ -264192,8 +264399,8 @@ var TOOLS2 = [
       }
       const countMatching = async (filters) => {
         const r = await gw.call("POST", "/contacts/search/2", { filters, locationId: args.locationId, page: 1, pageLimit: 0, sort: [], includeTotal: true });
-        const count3 = r.ok ? r.json?.total ?? r.json?.count : null;
-        return { count: Number.isFinite(count3) ? count3 : null, failure: r.ok ? null : fromHttp(r.status, r.json) };
+        const count4 = r.ok ? r.json?.total ?? r.json?.count : null;
+        return { count: Number.isFinite(count4) ? count4 : null, failure: r.ok ? null : fromHttp(r.status, r.json) };
       };
       const [ofFilter, ofAccount] = [await countMatching(groups.length > 1 ? filterSpecs.filters : filterSpecs.filters[0].filters), await countMatching([])];
       const matched = ofFilter.count, accountTotal = ofAccount.count, blind = matched === null || accountTotal === null;
@@ -264637,9 +264844,9 @@ var TOOLS2 = [
           const gw0 = deps.makeGw({ loc: args.locationId, state: deps.state });
           const byId = /* @__PURE__ */ new Map();
           for (const id of ids3) {
-            const { res, font, count: count3 } = await resolveCustomFont(gw0, args.locationId, id);
+            const { res, font, count: count4 } = await resolveCustomFont(gw0, args.locationId, id);
             if (!res.ok) return fromHttp(res.status, res.json);
-            if (!font) return fail(CODES.VALIDATION_FAILED, `custom font ${id} is not on this location (it has ${count3} uploaded font(s))`, "List them with GET /funnels/custom-fonts?locationId= (raw_request) and pass one's _id; uploading a font is done in the builder (Typography \u2192 Upload Fonts).");
+            if (!font) return fail(CODES.VALIDATION_FAILED, `custom font ${id} is not on this location (it has ${count4} uploaded font(s))`, "List them with GET /funnels/custom-fonts?locationId= (raw_request) and pass one's _id; uploading a font is done in the builder (Typography \u2192 Upload Fonts).");
             byId.set(id, font);
           }
           const swap = (t) => {
@@ -264920,7 +265127,7 @@ var TOOLS2 = [
           ...billingCheckouts(pageData).length ? { billingAddress: { checkouts: billingCheckouts(pageData), note: BILLING_ON_SAVE_NOTE } } : {},
           ...submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {},
           ...dead ? { deadButtons: dead } : {},
-          note: args.publish === true ? "This writes a draft AND PUBLISHES it: the public sees it at its mapped path, if that address is open (a new page is hidden until edit_funnel op publish-page). It does not map a path that does not already exist." : "This writes a DRAFT. It does not publish, and it does not map a public path.",
+          note: args.publish === true ? "This writes a draft AND PUBLISHES it: the public sees it at its mapped path, if that address is open (a new page is hidden until edit_funnel op publish-page). It does not map a path that does not already exist." : "This writes a DRAFT. It does not publish, and it does not map a public path. A page that was never published shows each draft to visitors at once, if its address is open.",
           willPublish: args.publish === true,
           ...args.seo ? { seo: args.seo } : {},
           ...taken.length ? { globalSections: taken } : {}
@@ -265063,11 +265270,7 @@ var TOOLS2 = [
         const seoStands = seo && !stored2 ? ` ${await seo.standing(waits)}` : "";
         const notStored = () => missing2.length ? `${missing2.length} of ${wantIds.length} section(s) do not read back.` : "The page still reads as it was before.";
         const built = args.publish === true && stored2 && (!seoCheck || seoCheck.result.answer === "saved" && !seoCheck.failure) ? await builtVersion({ gw, args, saved: saveCall.value?.json, earlier, waits }) : null;
-        let versions = built?.rows ?? [];
-        if (!built) {
-          const vres = await gw.call("GET", `/funnels/builder/get-versions?pageId=${encodeURIComponent(args.pageId)}`);
-          if (Array.isArray(vres.json)) versions = vres.json;
-        }
+        const versions = built ? built.rows : await pageVersions(gw, args.pageId);
         let address = null;
         const stateNow = async (rows3, more) => {
           address = await pageAddress({ gw, args, waits: readBackWaits(deps) });
@@ -265117,6 +265320,8 @@ var TOOLS2 = [
           state2 = await stateNow(pub.rows, { justPublished: built.versionId });
         } else state2 = await stateNow(versions);
         const { publishState } = state2;
+        const seen = args.publish === true ? null : draftIsPublic(publishState, address, args);
+        if (seen && stored2) attention.push(seen);
         let render = null;
         if (args.verifyUrl) {
           const markers = pageData.sections.flatMap((s) => s.elements.filter((e2) => e2.type === "element").map((e2) => `c${e2.id}`));
@@ -265712,6 +265917,8 @@ var TOOLS2 = [
       { method: "POST", path: "/funnels/funnel/cookie-consent" },
       { method: "GET", path: "/funnels/lookup/redirect/regex/bulk" },
       { method: "GET", path: "/funnels/lookup/list" },
+      { method: "GET", path: "/funnels/builder/get-versions" },
+      // publish-page: does a newer draft wait
       { method: "GET", path: "/funnels/domain/" },
       { method: "GET", path: "/users/{userId}" },
       { method: "POST", path: "/funnels/funnel/update-settings" },
@@ -265876,6 +266083,10 @@ var TOOLS2 = [
               if (n) user.name = n;
             }
             plan2 = planPublishState({ funnel, lookups: rows3, pageId: args.pageId, publish: args.op === "publish-page", redirect: args.redirect, user });
+            if (args.op === "publish-page" && !plan2.refuse) {
+              const content = contentNote(await pageVersions(gw, args.pageId), args, (funnel.steps ?? []).find((s) => (s.pages ?? []).includes(args.pageId)));
+              if (content) plan2.notes = [content];
+            }
             break;
           }
           case "add-header":
@@ -266261,7 +266472,7 @@ var TOOLS2 = [
               );
               const rows3 = got.value;
               const bad = badOf(rows3);
-              const out = { op: args.op, lookups: rows3.map(lookupView), note: CACHE_NOTE };
+              const out = { ...plan2.notes ? { attention: plan2.notes.join(" ") } : {}, op: args.op, lookups: rows3.map(lookupView), note: CACHE_NOTE };
               if (bad.length || rows3.length !== ids3.size) return withFailureData2(fail(CODES.VERIFY_FAILED, "the lookup rows did not read back in the requested publish state", "Compare data.lookups."), out);
               return ok(out);
             }

@@ -235,10 +235,14 @@ const namesOther = (v, isOurs) => (Array.isArray(v) ? v.some((x) => namesOther(x
 /** What a create of our own made for this account is of this account, also when the answer does not say it (bl-1611: a new course answers {id, title}, and its
  *  first chapter was refused). That is the record at the top, or the part that the route itself names: {group: {…}} of /calendars/groups. Not another part
  *  beside it, such as the user or a template, and not when the answer names another account anywhere. */
+const madeIn = (json, path) => {
+  const route = plain(partsOf(path).filter((part) => !isObjectId(part)).join('')), names = (key) => key !== 'data' && kindOf(key).length > 2 && route.includes(kindOf(key));
+  return layersOf(json).flatMap((top) => [top, ...Object.entries(top).filter(([key, part]) => isMap(part) && names(key)).map(([, part]) => part)]);
+};
 function rememberMade(state, json, path, account, sent, other) {
   if (namesOther(json, (id) => id === account)) return;
-  const seen = seenBy(state), route = plain(partsOf(path).filter((part) => !isObjectId(part)).join('')), names = (key) => key !== 'data' && kindOf(key).length > 2 && route.includes(kindOf(key));
-  for (const o of layersOf(json).flatMap((top) => [top, ...Object.entries(top).filter(([key, part]) => isMap(part) && names(key)).map(([, part]) => part)])) {
+  const seen = seenBy(state);
+  for (const o of madeIn(json, path)) {
     const ids = quietIds(o, sent, other); for (const id of ids) if (!seen.has(id)) keep(seen, id, account);
     if (ids.length) keepParts(state, o, account, sent, other);
   }
@@ -429,6 +433,14 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     return at.every((i) => isOurs(parts[i])) && [...objectsNamed([...fields, content], true)].every((x) => isOurs(x.id, x.at)) ? account : null;
   };
 
+  /** Can the answer of a create be judged? It can hold the id of another account at a place that does not say so ({source: …}); only the list of the other
+   *  accounts tells (bl-1613). So an id that nobody knows waits for that list, and without the whole list the answer teaches nothing. */
+  const isKnown = async (json, { path, body }) => {
+    const seen = seenBy(state), own = new Set(madeIn(json, String(path)).flatMap((o) => [o.id, o._id]).map(String)), sent = decoded(`${path} ${JSON.stringify(body) ?? ''}`), whole = () => listOf(state).status === 'on' && listOf(state).complete;
+    if (whole() || !holdsPlace(json, (id) => mayBeOther(id) && !own.has(id) && !sent.includes(id) && !mine().has(seen.get(id)))) return true;
+    await start().ready; return whole();
+  };
+
   /** The pages or funnels of an entry of OWNER_FIRST that a request names. */
   const namedBy = ({ within, word, behind, on, query, itself, rows }, method, path) => {
     const parts = partsOf(path).map(decoded).join('/').replace(/\/{2,}/g, '/').split('/'), route = parts.join('/'); if (itself.test(route)) return [];
@@ -492,12 +504,14 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     if (changes) landed += 1;
     lookAt(answer.json, path, verb, changes, options?.ifForeign); movedHere(request, answer.json);
     if (verb === 'GET') answers.push({ path: String(path), json: answer.json });
+    let made = changes && verb === 'POST' ? madeFor(request) : null;
+    if (made && !(await isKnown(answer.json, request))) made = null;
     // The answer of a change or a check can repeat what the call sent; a read and a create say it themselves.
     if (check || MANY_ACCOUNTS.test(String(path))) return answer;
     const text = () => decoded(`${path} ${JSON.stringify(request.body) ?? ''}`), account = isWrite ? null : askedFor(request);
     if (!isWrite || (verb === 'POST' && !objectsOf(verb, path).at.length)) remember(state, answer.json, isWrite ? text() : '', theirs());
     if (account) rememberRows(state, answer.json, account, text(), theirs());
-    const made = changes && verb === 'POST' ? madeFor(request) : null; if (made) rememberMade(state, answer.json, String(path), made, text(), theirs());
+    if (made) rememberMade(state, answer.json, String(path), made, text(), theirs());
     return answer;
   };
 

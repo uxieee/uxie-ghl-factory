@@ -2890,6 +2890,11 @@
   {
     "tool": "edit_funnel",
     "method": "GET",
+    "path": "/funnels/builder/get-versions"
+  },
+  {
+    "tool": "edit_funnel",
+    "method": "GET",
     "path": "/funnels/domain/"
   },
   {

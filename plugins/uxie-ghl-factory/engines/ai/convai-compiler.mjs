@@ -5,6 +5,7 @@
 // produces request DESCRIPTORS ({method, path, body}) — it never makes a live call.
 // Auth uses the gateway's `ai` rail: Bearer JWT and Firebase token-id together.
 import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { parseConvaiIR, parseConvaiPartialIR, IRError, checkRichElementSettings } from './convai-ir.mjs';
 
 const PROMPT_KEYS = ['goal', 'personality', 'instructions'];
@@ -729,6 +730,8 @@ export const SENT_ALONE = new Set(['employeeName', 'businessName', 'mode', 'auto
   'sleepOnWorkflowMessage', 'sleepTime', 'sleepTimeUnit', 'fullPrompt', ...PROMPT_KEYS, 'respondToImages']);
 /** Together only: the switch is refused without a length (422), and a length is not stored while the switch is off (live 2026-12-24). Both alone: not looked at. */
 const STYLE_KEYS = ['responseLength', 'aiResponseLengthEnabled'];
+/** These go with the whole record, and the read of a bot shows them when they hold something (bl-1615). */
+const SHOWN_KEYS = ['channels', 'knowledgeBaseIds', 'knowledgeBaseTriggers', 'respondToAudio'];
 
 export function applyBotTypeCleanup(body, flags = {}) {
   const b = { ...body };
@@ -926,8 +929,9 @@ export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, loc
   for (const k of ['fullPrompt', ...PROMPT_KEYS]) if (k in sent && isThere(k)) { delete sent[k]; setKeys.delete(k); }
 
   // Compared after the save: what it does not name. The three always, for HighLevel can fill them. Sent alone, nothing went back, so all that the read holds.
-  const others = isAlone ? [...Object.keys(current).filter((k) => !SERVER_KEYS.has(k)).map((k) => (k === 'name' ? 'employeeName' : k)), 'actions'] : [...Object.keys(cleaned), ...(storedFullPrompt ? ['fullPrompt'] : [])];
-  const collateralKeys = [...new Set([...others, ...PROMPT_KEYS])].filter((k) => (isAlone && k === 'actions') || !(setKeys.has(k) || (k === 'llm' && gone.length)));
+  // The actions in each case: the whole record goes with actions:null, and that has to leave them where they are (bl-1614).
+  const others = isAlone ? Object.keys(current).filter((k) => !SERVER_KEYS.has(k)).map((k) => (k === 'name' ? 'employeeName' : k)) : [...Object.keys(cleaned), ...(storedFullPrompt ? ['fullPrompt'] : [])];
+  const collateralKeys = [...new Set([...others, ...PROMPT_KEYS, 'actions'])].filter((k) => k === 'actions' || !(setKeys.has(k) || (k === 'llm' && gone.length)));
   return {
     method: 'PUT',
     path: `/ai-employees/employees/${agentId}`,
@@ -936,10 +940,11 @@ export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, loc
     collateralKeys,
     writeOnlyKeys: isAlone ? [] : writeOnlyKeys,
     isAlone,
-    // What was named stands there already.
-    isEmpty: isAlone && Object.keys(sent).length === 1,
+    namesNothing: !named.length,
+    // What was named stands there already. A switch that the read does not show is not known, so it goes.
+    isEmpty: named.length > 0 && named.every((k) => !setKeys.has(k) || isDeepStrictEqual(cleaned[k], k === 'employeeName' ? current.employeeName ?? current.name : current[k])),
     // The read shows these when they are stored. So a named one that it does not show is not stored. On another kind of bot: the models, when the read had them.
-    mustShow: named.filter((k) => (isPromptBot ? SENT_ALONE.has(k) || STYLE_KEYS.includes(k) : k === 'llm' && Boolean(current.llm))),
+    mustShow: named.filter((k) => SHOWN_KEYS.includes(k) || (isPromptBot ? SENT_ALONE.has(k) || STYLE_KEYS.includes(k) : k === 'llm' && Boolean(current.llm))),
     ...(norm.llm?.secondary === null ? { mustBeGone: ['llm.secondary'] } : {}),
     // Which field the bot answers from after this write: fullPrompt once one is stored, else the three fields.
     promptOwner: storedFullPrompt || nonEmpty(cleaned.fullPrompt) ? 'fullPrompt' : 'fields',
@@ -987,7 +992,7 @@ function compileV2Update(current, partialIr, { agentId, locationId }) {
   const setKeys = new Set(['locationId', ...keys]);
   const collateralKeys = Object.keys(current).filter((k) => !SERVER_KEYS.has(k) && !setKeys.has(k));
   return { method: 'PUT', path: `/ai-employees/employees/${agentId}`, body, authHeader: AUTH_HEADER, collateralKeys,
-    writeOnlyKeys: [], promptOwner: null, partialV2: true };
+    isEmpty: keys.every((k) => partialIr[k] === current[k]), writeOnlyKeys: [], promptOwner: null, partialV2: true };
 }
 
 export function compileConvaiUpdate(partialIr, { agentId, locationId } = {}) {
