@@ -251,8 +251,8 @@ async function main() {
     // set_course_access (the tool, live): only here, under --allow-sends. Preview first (no call), then grant and revoke, each read back.
     const accessArgs = { locationId: LOCATION, contactId: created.contactId, offerId: offer.id };
     const accessPreview = await w8Tool('set_course_access').handler({ ...accessArgs, action: 'grant', confirm: false }, { makeGw: () => gw, state: {} });
-    assert('set_course_access (tool): preview makes no call and says a grant sends unknown',
-      accessPreview.data?.preview === true && accessPreview.data?.sends === 'unknown', JSON.stringify(accessPreview.data?.sends));
+    assert('set_course_access (tool): preview makes no call and says that a grant e-mails the student',
+      accessPreview.data?.preview === true && accessPreview.data?.sends === true, JSON.stringify(accessPreview.data?.sends));
     const accessGrant = await w8Tool('set_course_access').handler({ ...accessArgs, action: 'grant', confirm: true }, { makeGw: () => gw, state: {} });
     assert('set_course_access (tool): a grant is granted, read back on a separate request', accessGrant.data?.outcome === 'granted',
       JSON.stringify({ outcome: accessGrant.data?.outcome, reason: accessGrant.data?.reason }));

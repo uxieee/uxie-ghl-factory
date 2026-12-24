@@ -28,6 +28,8 @@ commit bodies carry the detail.
   it says that. Steps that send nothing go on at once.
 - **An export of a workflow says when it holds the secret end of a webhook address** (bl-1516). The id of an inbound webhook trigger is that end: who has it can start the workflow. The id
   stays in the export, because an edit needs it. The answer, the file and the short read tell you to take it out before you pass them on.
+- **The preview of a course grant says that the student gets an e-mail** (bl-947, bl-948). It said "unknown". HighLevel sent "New Offer Access Granted" within seconds, both times
+  that we looked. The preview of a course build says it too, with the number of people.
 
 ### Added
 - **Ask "How did we do last month?"** The assistant now knows which number of HighLevel answers which question: leads, calls, visits, deals, money, reviews, campaigns and

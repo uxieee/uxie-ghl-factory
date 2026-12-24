@@ -300,3 +300,12 @@ test('bl-1402: a video lesson with no text and the video still transcoding passe
     GhlMembershipsApi.prototype.uploadVideo = orig;
   }
 });
+
+// bl-947: a grant e-mails the student (seen 2026-11-09 and 2026-12-18), so a spec that enrols people says how many e-mails go out.
+test('a preview that enrols people says that HighLevel e-mails them; without people it says nothing', () => {
+  const spec = { locationId: 'L', course: { title: 'C' }, chapters: [{ title: 'Ch', lessons: [{ title: 'A' }] }] };
+  const told = previewCourseSpec({ ...spec, enroll: ['contact-one', 'contact-two'] }).notes.filter((n) => /e-mails/.test(n));
+  assert.equal(told.length, 1); assert.match(told[0], /2 people/);
+  assert.match(previewCourseSpec({ ...spec, enroll: ['contact-one'] }).notes.join(' '), /1 person/);
+  assert.deepEqual(previewCourseSpec(spec).notes.filter((n) => /e-mails/.test(n)), []);
+});

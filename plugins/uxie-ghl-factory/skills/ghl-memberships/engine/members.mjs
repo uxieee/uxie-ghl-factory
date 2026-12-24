@@ -164,6 +164,11 @@ export class Members {
  * response. `sent` says whether the step e-mails the member (the caller shows it in the preview; not used for the
  * outcome, kept for the record).
  */
+// The mail of a grant: 'New Offer Access Granted' came within seconds, for a contact without access (2026-11-09, bl-947, bl-948) and after a
+// revoke (2026-12-18, bl-1542). A new member got 'Welcome' instead (reported 2026-09-19, client-portal-and-analytics.md). The account has a switch for it.
+export const grantMail = (who) => `HighLevel e-mails ${who} at once ('New Offer Access Granted'; a new member can get 'Welcome' instead). `
+  + 'The account can have this e-mail switched off; that is not read here.';
+
 export function accessOutcome({ action, before, after, sent }) {
   void sent;
   if (action === 'grant') {

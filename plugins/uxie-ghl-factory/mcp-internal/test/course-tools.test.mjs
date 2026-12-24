@@ -115,19 +115,20 @@ test('w8-4: preview makes no account call and says whether the grant sends', asy
   const out = await accessTool().handler({ locationId: 'LOC1', contactId: 'CONTACT1', offerId: 'OFFER1', action: 'grant', confirm: false }, { makeGw: () => gw, state: {} });
   const body = readJson(out);
   assert.equal(gw.calls.length, 0, 'preview must not call the account');
-  assert.equal(body.sends, 'unknown', 'a grant e-mails or not: not measured, so unknown, never false');
+  // bl-947, bl-948: seen in the inbox on 2026-11-09 and again on 2026-12-18.
+  assert.equal(body.sends, true); assert.match(body.note, /HighLevel e-mails the student at once/); assert.match(body.note, /New Offer Access Granted/); assert.match(body.note, /switched off/);
 });
 
 test('w8-4: a revoke preview says it does not send', async () => {
   const out = await accessTool().handler({ locationId: 'LOC1', contactId: 'CONTACT1', offerId: 'OFFER1', action: 'revoke', confirm: false }, { makeGw: () => accessGateway(), state: {} });
-  assert.equal(readJson(out).sends, false);
+  assert.equal(readJson(out).sends, false); assert.doesNotMatch(readJson(out).note, /e-mail/);
 });
 
 test('w8-4: a grant that lands is granted, read back on a separate read', async () => {
   const gw = accessGateway({ members: [] });
   const out = await accessTool().handler({ locationId: 'LOC1', contactId: 'CONTACT1', offerId: 'OFFER1', action: 'grant', confirm: true }, { makeGw: () => gw, state: {}, accessPoll });
   const body = readJson(out);
-  assert.equal(body.outcome, 'granted');
+  assert.equal(body.outcome, 'granted'); assert.equal(body.sends, true);
   assert.equal(body.before, false);
   assert.equal(body.after, true);
 });
@@ -141,7 +142,7 @@ test('w8-4: a grant answered 200 that does not land is queued-unconfirmed, never
 test('w8-4: granting a contact who is already a member is already-had', async () => {
   const gw = accessGateway({ members: ['CONTACT1'] });
   const out = await accessTool().handler({ locationId: 'LOC1', contactId: 'CONTACT1', offerId: 'OFFER1', action: 'grant', confirm: true }, { makeGw: () => gw, state: {}, accessPoll });
-  assert.equal(readJson(out).outcome, 'already-had');
+  assert.equal(readJson(out).outcome, 'already-had'); assert.equal(readJson(out).sends, 'unknown', 'nobody looked at a second grant without a revoke before it');
 });
 
 test('w8-4: revoke of a member is revoked; revoke of a non-member is already-absent', async () => {

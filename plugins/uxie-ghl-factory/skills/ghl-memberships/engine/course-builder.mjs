@@ -2,7 +2,7 @@ import { isAbsolute, resolve } from 'node:path';
 import { GhlMembershipsApi } from './api.mjs';
 import { Assessments } from './assessments.mjs';
 import { Credentials } from './credentials.mjs';
-import { Members } from './members.mjs';
+import { Members, grantMail } from './members.mjs';
 
 const LESSON_TYPES = ['lesson', 'quiz', 'assignment'];
 
@@ -226,6 +226,7 @@ export function previewCourseSpec(spec, options = {}) {
       'Preview only: validation and counts perform no account calls.',
       'Paid offers use the wire enum onetime|subscription; one_time/recurring are spec aliases.',
       'Embeds are lesson.embed on a video post followed by PUT embedJson; embed is not a content_type.',
+      ...(Array.isArray(spec?.enroll) && spec.enroll.length ? [`enroll: ${grantMail(spec.enroll.length === 1 ? '1 person' : `${spec.enroll.length} people`)}`] : []),
     ],
   };
 }

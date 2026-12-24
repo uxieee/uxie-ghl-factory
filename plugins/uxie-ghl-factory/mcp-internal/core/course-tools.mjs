@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { ok } from './errors.mjs';
 import { GhlMembershipsApi } from '../../skills/ghl-memberships/engine/api.mjs';
-import { Members, accessOutcome } from '../../skills/ghl-memberships/engine/members.mjs';
+import { Members, accessOutcome, grantMail } from '../../skills/ghl-memberships/engine/members.mjs';
 import { Assessments, mergeQuestions, validateQuestions, compareQuizContent } from '../../skills/ghl-memberships/engine/assessments.mjs';
 
 // Ids that go into a URL path. GHL ids are alphanumeric with hyphens or underscores (uuid or 20-char). Anything else is refused
@@ -122,8 +122,8 @@ export function makeCourseTools(deps) {
       name: 'set_course_access',
       description: describe(
         'set_course_access',
-        'Grant or revoke one contact\'s access to one offer. Preview (confirm false) makes no account call and says whether a grant '
-          + 'sends an e-mail (sends: unknown for a grant, not measured; false for a revoke). Confirmed: reads the course membership, '
+        'Grant or revoke one contact\'s access to one offer. Preview (confirm false) makes no account call and says that a grant '
+          + 'e-mails the student (sends: true; false for a revoke). Confirmed: reads the course membership, '
           + 'sends the grant or revoke, reads it again, and reports the outcome from the membership, never from the 200 answer '
           + '(granted, already-had, revoked, already-absent, queued-unconfirmed, or unverified when the membership list could not be read in full).',
       ),
@@ -144,10 +144,11 @@ export function makeCourseTools(deps) {
         const gw = handlerDeps.makeGw({ loc: args.locationId, state: handlerDeps.state });
         const api = new GhlMembershipsApi({ gw });
         const members = new Members(api);
-        const sends = args.action === 'grant' ? 'unknown' : false;
+        const grant = args.action === 'grant';
+        let sends = grant;
         if (!args.confirm) {
           return ok({ preview: true, action: args.action, contactId: args.contactId, offerId: args.offerId, sends,
-            note: 'Preview only: no account call. Confirm to send the change and read it back.' });
+            note: `Preview only: no account call. ${grant ? `${grantMail('the student')} ` : ''}Confirm to send the change and read it back.` });
         }
         if (!isSafeId(args.contactId) || !isSafeId(args.offerId)) throw new Error('set_course_access: contactId and offerId must be plain ids');
         const offer = await api.req('GET', `${api.M}/offers/${encodeURIComponent(args.offerId)}`);
@@ -176,6 +177,7 @@ export function makeCourseTools(deps) {
           reason: 'the change was sent, but the membership list could not be read in full afterwards' });
         const after = end.member;
         const outcome = accessOutcome({ action: args.action, before, after, sent: sends });
+        if (outcome === 'already-had') sends = 'unknown'; // a second grant without a revoke between: nobody looked for the mail
         return ok({ outcome, action: args.action, contactId: args.contactId, offerId: args.offerId, productId, before, after, sends,
           readBack: 'membership list read on a separate request, after the change' });
       }, args),

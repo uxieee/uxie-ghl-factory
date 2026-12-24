@@ -210,14 +210,14 @@ Traps (the first three are measured on the sandbox; the rest are from the same r
 
 ## Granting and revoking access
 
-- Internal: `set_course_access {locationId, contactId, offerId, action: grant|revoke, confirm}`. Preview first (no account call; `sends` says
-  whether a grant e-mails the member: `unknown` for a grant, not yet measured; `false` for a revoke). Confirmed, it reads the course membership, sends
+- Internal: `set_course_access {locationId, contactId, offerId, action: grant|revoke, confirm}`. Preview first (no account call; `sends`
+  is `true` for a grant: HighLevel e-mails the student at once, seen twice; `false` for a revoke). Confirmed, it reads the course membership, sends
   the change, reads it again, and reports `granted`, `already-had`, `revoked`, `already-absent` or `queued-unconfirmed`. Trust the outcome, never the 200.
 - Public: `courses-v3__create-enrollment` (201 new, 200 `alreadyEnrolled`), `courses-v3__delete-enrollment` (revoke), `courses-v3__list-enrollments` (read back).
 - **A draft offer still grants access.** A public enrol into a free draft offer answered 201 and read back (bl-833). Do not treat an offer's draft
   status as a guard. Never put anything confidential in an offer, and treat its id as public (an unauthenticated GET of `/membership/offers/{id}`
   returns the draft, with the location and feature flags, bl-321).
-- A grant or enrol may e-mail the member. Every send is a gated action (G4) for a real student. Check the preview `sends` before confirming.
+- A grant or enrol e-mails the member, unless the account switched that e-mail off. Every send is a gated action (G4) for a real student.
 
 ## Progress and completion
 
