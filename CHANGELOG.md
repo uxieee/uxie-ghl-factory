@@ -14,7 +14,7 @@ commit bodies carry the detail.
 ## [Unreleased]
 
 ### Added
-- Email template tools: list, get, create, change and delete a builder template. A write names the signed-in user. A read-back looks for the text, not the same bytes, and names the workflows that use the template.
+- Email template tools: list, get, create, change and delete a builder template. A write names the signed-in user. A read-back looks for the text, not the same bytes, and names the workflows that use the template. Live on 24 December: create, separate read, change, separate read, delete, nothing left.
 
 ### Fixed
 - **An edit of a page says when visitors see the draft at once** (bl-875). A page that was never published shows its newest draft to everybody who has the address. The preview says so

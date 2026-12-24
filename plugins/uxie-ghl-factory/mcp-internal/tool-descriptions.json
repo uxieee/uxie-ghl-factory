@@ -4307,10 +4307,10 @@
     ]
   },
   "list_email_templates": {
-    "description": "List the builder email templates of the sub-account — proof: external-receipt-required; risk: read",
+    "description": "List the builder email templates of the sub-account — proof: live-runtime (2026-12-24); risk: read",
     "risk": "read",
-    "proof": "external-receipt-required",
-    "proofFloor": "external-receipt-required",
+    "proof": "live-runtime (2026-12-24)",
+    "proofFloor": "live-runtime (2026-12-24)",
     "proofRows": [
       "template-service--get-email-builder-templates-paginated"
     ],
@@ -4325,10 +4325,10 @@
     ]
   },
   "get_email_template": {
-    "description": "Read one builder email template and the workflows that use it — proof: external-receipt-required; risk: read",
+    "description": "Read one builder email template and the workflows that use it — proof: live-runtime (2026-12-24); risk: read",
     "risk": "read",
-    "proof": "external-receipt-required",
-    "proofFloor": "external-receipt-required",
+    "proof": "live-runtime (2026-12-24)",
+    "proofFloor": "live-runtime (2026-12-24)",
     "proofRows": [
       "template-service--get-template-by-id",
       "typed--get_email_template--builder-data",
@@ -4351,10 +4351,10 @@
     ]
   },
   "create_email_template": {
-    "description": "Create one builder email template and write its HTML, then read the text back — proof: external-receipt-required; risk: write",
+    "description": "Create one builder email template and write its HTML, then read the text back — proof: live-runtime (2026-12-24); risk: write",
     "risk": "write",
-    "proof": "external-receipt-required",
-    "proofFloor": "external-receipt-required",
+    "proof": "live-runtime (2026-12-24)",
+    "proofFloor": "live-runtime (2026-12-24)",
     "proofRows": [
       "template-service--create-hidden-email-template",
       "typed--build_workflow--builder-data",
@@ -4377,10 +4377,10 @@
     ]
   },
   "update_email_template": {
-    "description": "Change the HTML of one builder email template, then read the text back — proof: external-receipt-required; risk: write",
+    "description": "Change the HTML of one builder email template, then read the text back — proof: live-runtime (2026-12-24); risk: write",
     "risk": "write",
-    "proof": "external-receipt-required",
-    "proofFloor": "external-receipt-required",
+    "proof": "live-runtime (2026-12-24)",
+    "proofFloor": "live-runtime (2026-12-24)",
     "proofRows": [
       "typed--build_workflow--builder-data",
       "typed--get_email_template--builder-data",
@@ -4403,10 +4403,10 @@
     ]
   },
   "delete_email_template": {
-    "description": "Delete one builder email template by id and name, then prove it gone — proof: external-receipt-required; risk: destructive",
+    "description": "Delete one builder email template by id and name, then prove it gone — proof: live-runtime (2026-12-24); risk: destructive",
     "risk": "destructive",
-    "proof": "external-receipt-required",
-    "proofFloor": "external-receipt-required",
+    "proof": "live-runtime (2026-12-24)",
+    "proofFloor": "live-runtime (2026-12-24)",
     "proofRows": [
       "typed--delete_email_template--emails-builder",
       "template-service--get-email-builder-templates-paginated"
