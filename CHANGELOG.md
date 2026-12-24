@@ -15,13 +15,18 @@ commit bodies carry the detail.
 
 ## [1.52.0] — 2026-12-24
 
-**A name in a workflow step becomes the right id or is refused, a style change on a page writes only what you name, and there is a skill for social
-posts and email campaigns.** Tested with recorded and made-up answers of HighLevel. These parts have also run in a live test account, on 2026-12-24,
-and every change there was checked with a separate read: names of a pipeline and a stage in the three kinds of card steps, in a build and in twelve edits, and the refusal of a workflow name that
-two drafts shared; the refusal of a smart list that would show everybody, and of one that could not be counted (no list was made); `get_funnel` and
-`find_ghl_site` in a folder without a client; and on a page draft a radius, a padding, a border, a width, a cleared icon, a value for the phone and a canonical link, read from the
-stored settings and the CSS. Nobody has looked at that page in a browser. The other kinds of names, split tests, the cookie banner and the
-social and email skill were not run live.
+**A chat bot can be changed again, a name in a workflow step becomes the right id or is refused, and a style change on a page writes only what you name.**
+There is also a skill for social posts and email campaigns. HighLevel changed its chat bots, and 1.51.0 cannot change one any more; so please update.
+
+What ran in a live test account on 2026-12-24, with a separate read after each change:
+- a chat bot: made, its name, text, model and a number changed; a model that HighLevel no longer offers refused, and nothing sent;
+- names of a pipeline and a stage in the three kinds of card steps, in a build and in twelve edits, and the refusal of a workflow name that two drafts shared;
+- the refusal of a smart list that would show everybody, and of one that could not be counted (no list was made);
+- `get_funnel` and `find_ghl_site` in a folder without a client;
+- a page draft, also measured in a real browser at the width of a phone and of a computer: a radius, a space for the phone only, a new button with colour, border, width and font.
+
+All else was tested with recorded and made-up answers of HighLevel. Not run live: the other kinds of names, a flow bot and a form bot, split tests, the cookie banner, and the
+social and email skill.
 
 ### Added
 - **A skill for social posts and email campaigns** (`ghl-social-email`, bl-615). It starts from the problem (no posts for weeks, few repeat buyers, a launch), leads the
@@ -100,7 +105,7 @@ social and email skill were not run live.
   outline.
 
 ### Fixed
-- **A chat bot can be changed again** (bl-1606). Since 2026-12-24 HighLevel's read of a bot holds the key `builtWithAi`, `update_convai_agent` sent it back, and HighLevel refused
+- **A chat bot can be changed again** (bl-1606). Seen on 2026-12-24: HighLevel's read of a bot holds the key `builtWithAi`, `update_convai_agent` sent it back, and HighLevel refused
   every change of every bot (nothing was written). It was the fourth such key, so the cause is gone too: when HighLevel refuses a save only for keys that its own read gave and that
   nobody named, the save goes out once more without them (three at most), and `leftOut` in the answer says which and if the stored value moved. The same for
   `update_schedule`, `set_calendar_view_preferences`, `update_service_price`, the tools that change a blog post, a category or an author, and an embed or an offer in `build_course`.
