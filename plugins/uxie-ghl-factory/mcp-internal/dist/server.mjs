@@ -151738,18 +151738,33 @@ var quietIds = (o, sent, other) => accountsOf(o).length || Object.entries(o).som
 var plain4 = (word) => String(word ?? "").toLowerCase().replace(/[^a-z]/g, "");
 var kindOf2 = (list8) => plain4(list8).replace(/s$/, "");
 function remember(state2, json3, sent = "", other = none) {
-  const seen = seenBy(state2), parts = partsBy(state2);
+  const seen = seenBy(state2);
   for (const o of speakersIn(json3)) {
     const [account, second] = new Set(accountsOf(o));
     if (!account || second) continue;
     for (const id of [o.id, o._id]) if (["string", "number"].includes(typeof id) && !sent.includes(String(id))) keep(seen, String(id), account);
-    for (const [list8, rows3] of Object.entries(o)) if (Array.isArray(rows3) && kindOf2(list8).length > 2) for (const row of rows3.filter(isMap4)) for (const id of quietIds(row, sent, other)) {
-      const known = parts.get(id);
-      keep(parts, id, known && known.account !== account ? {} : { account, kind: kindOf2(list8) });
-    }
+    keepParts(state2, o, account, sent, other);
   }
   trim(seen);
+}
+function keepParts(state2, o, account, sent, other) {
+  const parts = partsBy(state2);
+  for (const [list8, rows3] of Object.entries(o)) if (Array.isArray(rows3) && kindOf2(list8).length > 2) for (const row of rows3.filter(isMap4)) for (const id of quietIds(row, sent, other)) {
+    const known = parts.get(id);
+    keep(parts, id, known && known.account !== account ? {} : { account, kind: kindOf2(list8) });
+  }
   trim(parts);
+}
+var namesOther = (v, isOurs) => Array.isArray(v) ? v.some((x) => namesOther(x, isOurs)) : isMap4(v) && (!accountsOf(v).every(isOurs) || Object.values(v).some((x) => namesOther(x, isOurs)));
+function rememberMade(state2, json3, path, account, sent, other) {
+  if (namesOther(json3, (id) => id === account)) return;
+  const seen = seenBy(state2), route2 = plain4(partsOf3(path).filter((part) => !isObjectId(part)).join("")), names4 = (key) => key !== "data" && kindOf2(key).length > 2 && route2.includes(kindOf2(key));
+  for (const o of layersOf(json3).flatMap((top) => [top, ...Object.entries(top).filter(([key, part]) => isMap4(part) && names4(key)).map(([, part]) => part)])) {
+    const ids3 = quietIds(o, sent, other);
+    for (const id of ids3) if (!seen.has(id)) keep(seen, id, account);
+    if (ids3.length) keepParts(state2, o, account, sent, other);
+  }
+  trim(seen);
 }
 function rememberRows(state2, json3, account, sent, other) {
   const seen = seenBy(state2);
@@ -151925,6 +151940,13 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const second = [...parts, ...wordsIn(fields2)].some((x) => allowed.has(x) && x !== account);
     return at4.at(-1) === parts.length - 1 || !account || second || above.some((owner) => owner !== account) || [...objectsNamed([...fields2, asJson(body3)], true)].some(({ id }) => !allowed.has(id) && seenBy(state2).get(id) !== account) ? null : account;
   };
+  const madeFor = ({ method, path, body: body3 }) => {
+    const { parts, at: at4 } = objectsOf(method, path), content = asJson(body3), fields2 = fieldsOf(path), seen = seenBy(state2);
+    const [account, second] = /* @__PURE__ */ new Set([...parts.filter((part) => allowed.has(part)), ...fields2.flatMap(accountsOf), ...isMap4(content) ? accountsOf(content) : []]);
+    if (second || !mine().has(account) || wordsIn([parts, fields2, content]).some((x) => allowed.has(x) && x !== account)) return null;
+    const isOurs = (id, place = []) => id === account || seen.get(id) === account || partsBy(state2).get(id)?.account === account && plain4(place.at(-1)).includes(partsBy(state2).get(id).kind);
+    return at4.every((i) => isOurs(parts[i])) && [...objectsNamed([...fields2, content], true)].every((x) => isOurs(x.id, x.at)) ? account : null;
+  };
   const namedBy = ({ within, word, behind, on, query, itself, rows: rows3 }, method, path) => {
     const parts = partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/").split("/"), route2 = parts.join("/");
     if (itself.test(route2)) return [];
@@ -152022,6 +152044,8 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const text4 = () => decoded4(`${path} ${JSON.stringify(request.body) ?? ""}`), account = isWrite ? null : askedFor(request);
     if (!isWrite || verb === "POST" && !objectsOf(verb, path).at.length) remember(state2, answer.json, isWrite ? text4() : "", theirs());
     if (account) rememberRows(state2, answer.json, account, text4(), theirs());
+    const made = changes && verb === "POST" ? madeFor(request) : null;
+    if (made) rememberMade(state2, answer.json, String(path), made, text4(), theirs());
     return answer;
   };
   const makeGw2 = (options = {}, ...rest) => {
@@ -247341,11 +247365,12 @@ function checkResponseStyle(ir) {
     throw new IRError2("SCHEMA", "aiResponseLengthEnabled must be a boolean");
   }
 }
-function checkLlm(llm) {
+function checkLlm(llm, { canDrop = false } = {}) {
   if (llm === void 0) return;
   if (!llm || typeof llm !== "object" || Array.isArray(llm)) throw new IRError2("SCHEMA", "llm must be an object {primary, secondary}");
   for (const k of Object.keys(llm)) {
     if (k !== "primary" && k !== "secondary") throw new IRError2("SCHEMA", `llm.${k} is not a field; llm takes primary and secondary`);
+    if (canDrop && k === "secondary" && llm[k] === null) continue;
     if (typeof llm[k] !== "string" || !llm[k]) throw new IRError2("SCHEMA", `llm.${k} must be a non-empty model id string`);
   }
   if (llm.primary && llm.primary === llm.secondary) {
@@ -247550,7 +247575,7 @@ function parseConvaiPartialIR(ir) {
   checkBotType(ir.botType);
   checkFlowFields(ir);
   checkResponseStyle(ir);
-  checkLlm(ir.llm);
+  checkLlm(ir.llm, { canDrop: true });
   checkBusinessName(ir.businessName);
   checkKnowledgeBaseTriggers(ir.knowledgeBaseTriggers);
   checkOutboundOpener(ir.outboundOpeningMessage);
@@ -248098,6 +248123,25 @@ var SERVER_KEYS = /* @__PURE__ */ new Set([
 var EMPTY_OBJECT_REFUSED_KEYS = ["summary", "emailSettings"];
 var OUTBOUND_KEYS = ["outboundOpeningMessage", "outboundDisclaimer"];
 var EMAIL_KEYS = ["emailWaitTime", "emailWaitTimeUnit", "emailSettings"];
+var SENT_ALONE = /* @__PURE__ */ new Set([
+  "employeeName",
+  "businessName",
+  "mode",
+  "autoPilotMaxMessages",
+  "llm",
+  "summary",
+  "waitTime",
+  "waitTimeUnit",
+  "sleepEnabled",
+  "sleepOnManualMessage",
+  "sleepOnWorkflowMessage",
+  "sleepTime",
+  "sleepTimeUnit",
+  "fullPrompt",
+  ...PROMPT_KEYS,
+  "respondToImages"
+]);
+var STYLE_KEYS3 = ["responseLength", "aiResponseLengthEnabled"];
 function applyBotTypeCleanup(body3, flags = {}) {
   const b = { ...body3 };
   const { isOutboundEnabled, isChannelManagementEnabled } = flags ?? {};
@@ -248122,7 +248166,7 @@ function applyBotTypeCleanup(body3, flags = {}) {
   }
   return b;
 }
-function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId, leaveModel = false } = {}) {
+function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId, gone = [] } = {}) {
   if (!agentId) throw new IRError2("MISSING_FIELD", "compileConvaiUpdateFromRecord requires agentId");
   if (!current || typeof current !== "object" || Array.isArray(current)) {
     throw new IRError2(
@@ -248159,6 +248203,8 @@ function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId
       "this agent has no goal, personality or instructions, and GHL answers 500 to every update of such an agent (live 2026-09-25), even one that adds them, while still applying part of the change. Nothing was sent. Give it a prompt in the Conversation AI builder, or create a new agent with at least one of goal, personality or instructions."
     );
   }
+  const isPromptBot = current.botType === "PROMPT_BASED_BOT";
+  if (isPromptBot) checkWhatIsIgnored(current, norm);
   const body3 = {};
   for (const [k, v] of Object.entries(current)) if (!SERVER_KEYS.has(k) && k !== "name") body3[k] = v;
   const isEmptyObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 0;
@@ -248240,19 +248286,52 @@ function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId
   body3.actions = null;
   setKeys.add("actions");
   const writeOnlyKeys = ["actions"];
-  if (leaveModel && norm.llm === void 0) delete body3.llm;
+  if (gone.length && norm.llm === void 0) delete body3.llm;
+  if (norm.llm?.secondary === null && !isPromptBot) throw new IRError2("SCHEMA", "llm.secondary:null takes the second model away on a prompt bot only; on this kind of bot nobody has tried it. Nothing was sent.");
+  if (norm.llm !== void 0) body3.llm = isPromptBot ? bothModels(current.llm, norm.llm, gone) : norm.llm;
   const cleaned = applyBotTypeCleanup(body3);
-  const collateralKeys = [.../* @__PURE__ */ new Set([...Object.keys(cleaned), ...nonEmpty(cleaned.fullPrompt) ? PROMPT_KEYS : []])].filter((k) => !setKeys.has(k));
+  const named5 = Object.keys(cleaned).filter((k) => setKeys.has(k) && k !== "locationId" && k !== "actions");
+  const isAlone = isPromptBot && named5.length > 0 && named5.every((k) => SENT_ALONE.has(k));
+  const sent = isAlone ? Object.fromEntries(["locationId", ...named5].map((k) => [k, cleaned[k]])) : { ...cleaned };
+  const isThere = (k) => k === "fullPrompt" ? Boolean(storedFullPrompt) && sent[k] === current[k] : isPromptBot && setKeys.has(k) && sent[k] === "" && !nonEmpty(current[k]);
+  for (const k of ["fullPrompt", ...PROMPT_KEYS]) if (k in sent && isThere(k)) {
+    delete sent[k];
+    setKeys.delete(k);
+  }
+  const others = isAlone ? [...Object.keys(current).filter((k) => !SERVER_KEYS.has(k)).map((k) => k === "name" ? "employeeName" : k), "actions"] : [...Object.keys(cleaned), ...storedFullPrompt ? ["fullPrompt"] : []];
+  const collateralKeys = [.../* @__PURE__ */ new Set([...others, ...PROMPT_KEYS])].filter((k) => isAlone && k === "actions" || !(setKeys.has(k) || k === "llm" && gone.length));
   return {
     method: "PUT",
     path: `/ai-employees/employees/${agentId}`,
-    body: cleaned,
+    body: sent,
     authHeader: AUTH_HEADER,
     collateralKeys,
-    writeOnlyKeys,
+    writeOnlyKeys: isAlone ? [] : writeOnlyKeys,
+    isAlone,
+    // What was named stands there already.
+    isEmpty: isAlone && Object.keys(sent).length === 1,
+    // The read shows these when they are stored. So a named one that it does not show is not stored.
+    mustShow: isPromptBot ? named5.filter((k) => SENT_ALONE.has(k) || STYLE_KEYS3.includes(k)) : [],
+    ...norm.llm?.secondary === null ? { mustBeGone: ["llm.secondary"] } : {},
     // Which field the bot answers from after this write: fullPrompt once one is stored, else the three fields.
-    promptOwner: nonEmpty(cleaned.fullPrompt) ? "fullPrompt" : "fields"
+    promptOwner: storedFullPrompt || nonEmpty(cleaned.fullPrompt) ? "fullPrompt" : "fields"
   };
+}
+function checkWhatIsIgnored(current, norm) {
+  const empty2 = PROMPT_KEYS.filter((k) => norm[k] === "" && nonEmpty(current[k]));
+  if (empty2.length) throw new IRError2("SCHEMA", `HighLevel ignores an empty text in [${empty2.join(", ")}]: it answers ok and keeps the old one. Nothing was sent. Write the text that shall stand there, or leave the field out.`);
+  const { responseLength: length, aiResponseLengthEnabled: isOn2 } = norm;
+  if (isOn2 === true && length === void 0 && !current.responseLength) throw new IRError2("SCHEMA", "HighLevel switches aiResponseLengthEnabled on only together with a length. Nothing was sent. Name responseLength too: concise, balanced, detailed.");
+  if (isOn2 === false && length !== void 0) throw new IRError2("SCHEMA", "HighLevel stores no responseLength while its switch is off. Nothing was sent. Name responseLength alone and the tool switches it on, or aiResponseLengthEnabled:false alone.");
+}
+function bothModels(stored2, asked, gone) {
+  const kept = Object.fromEntries(["primary", "secondary"].filter((k) => asked[k] === void 0 && stored2?.[k] && !gone.includes(stored2[k])).map((k) => [k, stored2[k]])), llm = { ...kept, ...asked };
+  if (!llm.primary && gone.includes(stored2?.primary)) throw new IRError2("SCHEMA", `HighLevel does not offer the first model of this bot, ${stored2.primary}, any more. Nothing was sent. Name llm.primary too.`);
+  if (llm.primary && llm.primary === llm.secondary) {
+    const [other, place] = asked.primary === void 0 ? ["primary", "first"] : ["secondary", "second"];
+    throw new IRError2("SCHEMA", `${llm.primary} is already the ${place} model of this bot, and HighLevel refuses the same one twice. Nothing was sent. Name llm.${other} too.`);
+  }
+  return llm;
 }
 function compileV2Update(current, partialIr, { agentId, locationId }) {
   const keys = Object.keys(partialIr ?? {});
@@ -250402,8 +250481,9 @@ async function executeAgentPlan({ plan: plan2, gw, verifyExpected } = {}) {
   return { ok: true, ...report };
 }
 var isNothing = (v) => v === void 0 || v === null || v === "";
+var isUnset = (v) => isNothing(v) || v === false || typeof v === "object" && !Object.keys(v).length;
 async function executeAgentUpdate({ plan: plan2, gw } = {}) {
-  const { update, collateralKeys = [], before = {}, expected = {}, isKnown = () => false } = plan2 ?? {};
+  const { update, collateralKeys = [], before = {}, expected = {}, isKnown = () => false, mustShow = [], mustBeGone = [], isAlone = false } = plan2 ?? {};
   if (!update) return { ok: false, code: "AGENT_PLAN_INVALID", phase: "plan", detail: "no update in the plan" };
   const put = await gw.call(update.method ?? "PUT", update.path, update.body);
   if (!put?.ok) {
@@ -250426,14 +250506,15 @@ async function executeAgentUpdate({ plan: plan2, gw } = {}) {
   }
   const readShape = (o) => o && typeof o === "object" && !("employeeName" in o) && "name" in o ? { ...o, employeeName: o.name } : o ?? {};
   const after = readShape(reread2.json?.employee ?? reread2.json);
-  const { mismatches, unverified, confirmed } = partitionVerification(after, expected);
+  const { mismatches: other, unverified: absent, confirmed } = partitionVerification(after, expected), at4 = (o, place) => place.split(".").reduce((v, k) => v?.[k], o), isShown = (place) => mustShow.includes(place.split(".")[0]) && !isUnset(at4(expected, place));
+  const stays = mustBeGone.filter((place) => !isNothing(at4(after, place))), mismatches = [...other, ...absent.filter(isShown), ...stays], unverified = absent.filter((place) => !isShown(place));
   const changed2 = [];
   const known = [];
   const beforeRead = readShape(before);
   for (const key of collateralKeys) {
     const b = beforeRead?.[key];
     const a = after?.[key];
-    if (JSON.stringify(b) === JSON.stringify(a) || isNothing(b) && isNothing(a)) continue;
+    if (JSON.stringify(b) === JSON.stringify(a) || (isNothing(b) || isNothing(a)) && isUnset(b) && isUnset(a)) continue;
     if (isKnown(key, b, a)) known.push(key);
     else changed2.push({ key, before: b, after: a });
   }
@@ -250445,13 +250526,14 @@ async function executeAgentUpdate({ plan: plan2, gw } = {}) {
     verification: { verified: mismatches.length === 0, mismatches, unverified, confirmed },
     collateral: { unchanged: changed2.length === 0, changed: changed2 }
   };
+  const moved = changed2.map((c) => `${c.key} ${JSON.stringify(c.before)} -> ${JSON.stringify(c.after)}`).join("; ");
   if (changed2.length) {
     return {
       ok: false,
       code: "AGENT_COLLATERAL_CHANGED",
       phase: "verify",
       ...report,
-      detail: `the update moved ${changed2.length} field(s) it was not asked to touch: ` + changed2.map((c) => `${c.key} ${JSON.stringify(c.before)} -> ${JSON.stringify(c.after)}`).join("; ")
+      detail: isAlone && !mismatches.length ? `What you named is stored. This save sent nothing else, but ${changed2.length} other field${changed2.length === 1 ? " reads" : "s read"} differently after it: ${moved}. HighLevel or another person changed ${changed2.length === 1 ? "it" : "them"}.` : `the update moved ${changed2.length} field(s) it was not asked to touch: ${moved}`
     };
   }
   if (mismatches.length) return { ok: false, code: "AGENT_VERIFY_MISMATCH", phase: "verify", ...report };
@@ -251008,10 +251090,11 @@ async function modelLook({ named: named5 = {}, stored: stored2 = {}, needsDefaul
   const retiring = rows3.filter((m) => asked.includes(m.value) && isMap10(m.deprecation)).map((m) => `HighLevel retires ${m.value}${typeof m.deprecation.effectiveAt === "string" ? ` on ${m.deprecation.effectiveAt.slice(0, 10)}` : ""}${typeof m.deprecation.replacement === "string" ? ` and names ${m.deprecation.replacement} instead` : ""}.`);
   return { refusal: null, notes: [], retiring, read: true, fallback, gone: missing2(kept) };
 }
-function goneModelNote(gone, before, now) {
+function goneModelNote(gone, before, now, named5) {
   if (!gone.length) return void 0;
-  const moved = ["primary", "secondary"].filter((k) => now && (now[k] || null) !== (before?.[k] || null)).map((k) => `${before?.[k] || "nothing"} became ${now[k] || "nothing"}`);
-  return `HighLevel does not offer ${gone.join(" and ")} any more, which this bot has stored. This change ${now ? "sent" : "sends"} no model${!now ? "" : moved.length ? `, but HighLevel put another one in its place at this save: ${moved.join(", ")}. Tell the user` : ", and the stored one stays"}. To choose one: update_convai_agent with llm; the list: ${HOW_TO_READ}.`;
+  const moved = ["primary", "secondary"].filter((k) => now && named5?.[k] === void 0 && (now[k] || null) !== (before?.[k] || null)).map((k) => `${before?.[k] || "nothing"} became ${now[k] || "nothing"}`);
+  const sends = named5 ? `${now ? "did" : "does"} not send it back` : `${now ? "sent" : "sends"} no model`;
+  return `HighLevel does not offer ${gone.join(" and ")} any more, which this bot has stored. This change ${sends}${!now ? named5 ? ", and HighLevel drops what is not sent" : "" : moved.length ? `, ${named5 ? "and it is gone" : "but HighLevel put another one in its place"} at this save: ${moved.join(", ")}. Tell the user` : ", and the stored one stays"}. To choose one: update_convai_agent with llm; the list: ${HOW_TO_READ}.`;
 }
 
 // core/funnel-writes.mjs
@@ -254440,9 +254523,9 @@ var TOOLS2 = [
   {
     // F5-04 reported a partial PUT to this endpoint resetting omitted agent-level booleans (2026-08-28). On 2026-10-30
     // the differential was re-run with those booleans set AWAY from default first, and the partial PUT MERGED on prompt,
-    // V1 flow and V2 agents (knowledge sniffs/convai-wave-2026-10-29/live-partial-put-booleans.json). The read-merge-write
-    // is kept — it is safe whichever is true — and it proves itself: the keys the update did NOT set are diffed
-    // before/after, and any movement fails the call. V2 is the exception (compileConvaiUpdateFromRecord): the V2
+    // V1 flow and V2 agents (knowledge sniffs/convai-wave-2026-10-29/live-partial-put-booleans.json). Since the look of 2026-12-24 a
+    // prompt bot gets only the named fields, where each was seen to go alone (SENT_ALONE in the compiler); any other change is a
+    // read-merge-write as before. Both prove themselves: the keys the update did NOT set are diffed before/after, and any movement fails the call. V2 is the exception (compileConvaiUpdateFromRecord): the V2
     // editor's own partial body, cancel/reschedule only.
     //
     // ARMING (W5a Decision 5). A mode change to auto-pilot or suggestive can make the agent start conversations on its
@@ -254450,7 +254533,7 @@ var TOOLS2 = [
     name: "update_convai_agent",
     description: describe3(
       "update_convai_agent",
-      `Update a Conversation AI agent by READ-MERGE-WRITE GETs the current record, overlays your spec, applies the builder's own bot-type cleanup, PUTs the WHOLE record, re-reads, and diffs every field the update did not set (a partial PUT merged on 2026-10-30; a reset was reported 2026-08-28, so the whole record is still sent). Any collateral change fails with AGENT_COLLATERAL_CHANGED. llm {primary, secondary} takes ids from get_ai_agent_options product:"conversation_ai" models (e.g. Claude/Gemini). outboundOpeningMessage {mode ai_generated|static, body \u2264200 words}, outboundDisclaimer {enabled, style concise|custom, customText}, richElementSettings {enabled, customRulesOnly, elements, customInstructions} (prompt bots only) are sent whole: omitting or emptying customInstructions DELETES the stored rules. FLOW_BUILDER_BOT_V2: only cancelEnabled/rescheduleEnabled, as the V2 editor's partial PUT; anything else (name, mode, prompt\u2026) is refused, edit it in the editor. PROMPT: an agent saved in the current builder stores its prompt as one fullPrompt document; the bot then answers from it, not from personality/goal/instructions (live 2026-09-29). Pass spec.fullPrompt (the whole text; it switches the agent to fullPrompt for good). The three fields on such an agent, or with fullPrompt, refuse with FULLPROMPT_OWNS_PROMPT before any write, returning currentFullPrompt. The result names promptOwner. cancelEnabled/rescheduleEnabled apply to a FLOW bot; on a prompt bot they are refused (set them on the appointmentBooking action). SEND-CLASS: changing mode to auto-pilot or suggestive reads the agent's outbound configs and triggers; if a trigger or config is enabled, or they cannot be read, the preview names data.preview.arms and sendClass, and the write also needs acknowledge:<sendClass.ackToken> (ask the human first; SEND_CLASS_ACK_REQUIRED otherwise). Previews by default; confirm:true writes.`
+      `Update a Conversation AI agent: GETs the record, PUTs only the fields you name where that was seen to work on a prompt bot, else the WHOLE record with your spec laid over it, re-reads, and diffs every field the update did not set. Any collateral change fails with AGENT_COLLATERAL_CHANGED. llm {primary, secondary} takes ids from get_ai_agent_options product:"conversation_ai" models; one named keeps the other, secondary:null removes it. outboundOpeningMessage {mode ai_generated|static, body \u2264200 words}, outboundDisclaimer {enabled, style concise|custom, customText}, richElementSettings {enabled, customRulesOnly, elements, customInstructions} (prompt bots only) are sent whole: omitting or emptying customInstructions DELETES the stored rules. FLOW_BUILDER_BOT_V2: only cancelEnabled/rescheduleEnabled, as the V2 editor's partial PUT; anything else (name, mode, prompt\u2026) is refused, edit it in the editor. PROMPT: an agent saved in the current builder stores its prompt as one fullPrompt document; the bot then answers from it, not from personality/goal/instructions (live 2026-09-29). Pass spec.fullPrompt (the whole text; it switches the agent to fullPrompt for good). The three fields on such an agent, or with fullPrompt, refuse with FULLPROMPT_OWNS_PROMPT before any write, returning currentFullPrompt. The result names promptOwner. cancelEnabled/rescheduleEnabled apply to a FLOW bot; on a prompt bot they are refused (set them on the appointmentBooking action). SEND-CLASS: changing mode to auto-pilot or suggestive reads the agent's outbound configs and triggers; if a trigger or config is enabled, or they cannot be read, the preview names data.preview.arms and sendClass, and the write also needs acknowledge:<sendClass.ackToken> (ask the human first; SEND_CLASS_ACK_REQUIRED otherwise). Previews by default; confirm:true writes.`
     ),
     inputSchema: schema({
       locationId: external_exports.string(),
@@ -254490,32 +254573,35 @@ var TOOLS2 = [
           "Confirm the agentId with get_ai_configuration_bundle and retry."
         );
       }
-      let plan2;
-      try {
-        plan2 = compileConvaiUpdateFromRecord(record2, args.spec, { agentId: args.agentId, locationId: args.locationId });
-      } catch (error51) {
-        if (error51.code === "FULLPROMPT_OWNS_PROMPT") {
-          return withFailureData2(
+      const compile2 = (gone) => {
+        try {
+          return { plan: compileConvaiUpdateFromRecord(record2, args.spec, { agentId: args.agentId, locationId: args.locationId, gone }) };
+        } catch (error51) {
+          return { refusal: error51.code === "FULLPROMPT_OWNS_PROMPT" ? withFailureData2(
             fail(
               "FULLPROMPT_OWNS_PROMPT",
               error51.message,
               "Nothing was sent. Resend with the whole new prompt as spec.fullPrompt and without personality, goal or instructions."
             ),
             { currentFullPrompt: error51.currentFullPrompt ?? null }
-          );
+          ) : fail(
+            CODES.ENGINE_ABORT,
+            `update rejected (${error51.code ?? "ENGINE_ABORT"}): ${error51.message}`,
+            "The spec was rejected before any request was sent \u2014 nothing was written."
+          ) };
         }
-        return fail(
-          CODES.ENGINE_ABORT,
-          `update rejected (${error51.code ?? "ENGINE_ABORT"}): ${error51.message}`,
-          "The spec was rejected before any request was sent \u2014 nothing was written."
-        );
-      }
-      const models = await modelLook(plan2.partialV2 ? { states: null } : { named: args.spec.llm, stored: args.spec.llm === void 0 ? record2.llm : {}, states: statesFor(args, deps) });
+      };
+      let { plan: plan2, refusal: refusal3 } = compile2([]);
+      if (refusal3) return refusal3;
+      if (plan2.isEmpty) return ok({ unchanged: true, note: "The bot holds exactly this already. Nothing was sent." });
+      const llm = args.spec.llm, kept = llm === void 0 ? record2.llm : plan2.mustShow?.includes("llm") ? Object.fromEntries(Object.entries(record2.llm ?? {}).filter(([k]) => !(k in llm))) : {};
+      const models = await modelLook(plan2.partialV2 ? { states: null } : { named: llm, stored: kept, states: statesFor(args, deps) });
       if (models.refusal) return models.refusal;
-      if (models.gone.length) plan2 = compileConvaiUpdateFromRecord(record2, args.spec, { agentId: args.agentId, locationId: args.locationId, leaveModel: true });
+      if (models.gone.length) ({ plan: plan2, refusal: refusal3 } = compile2(models.gone));
+      if (refusal3) return refusal3;
       const changingKeys = Object.keys(plan2.body).filter((k) => !plan2.collateralKeys.includes(k));
       const modelNote = (now) => {
-        const text4 = [goneModelNote(models.gone, record2.llm, now), ...models.retiring, ...models.notes].filter(Boolean).join(" ");
+        const text4 = [goneModelNote(models.gone, record2.llm, now, llm), ...models.retiring, ...models.notes].filter(Boolean).join(" ");
         return text4 ? { modelNote: text4 } : {};
       };
       const preview2 = { body: plan2.body, changingKeys, collateralKeys: plan2.collateralKeys };
@@ -254538,14 +254624,24 @@ var TOOLS2 = [
       for (const k of changingKeys) if (!writeOnly.has(k)) expected[k] = plan2.body[k];
       const save = leavingOut(gw, { read: record2, named: changingKeys, shape: (json3) => json3?.employee ?? json3 });
       const report = await executeAgentUpdate({
-        plan: { update: { method: "PUT", path, body: plan2.body }, collateralKeys: plan2.collateralKeys, before: record2, expected, isKnown: isFilledByHighLevel },
+        plan: {
+          update: { method: "PUT", path, body: plan2.body },
+          collateralKeys: plan2.collateralKeys,
+          before: record2,
+          expected,
+          mustShow: plan2.mustShow,
+          mustBeGone: plan2.mustBeGone,
+          isAlone: plan2.isAlone,
+          // HighLevel fills the three only beside a fullPrompt. On another bot the same texts are a loss of what stood there.
+          ...plan2.promptOwner === "fullPrompt" ? { isKnown: isFilledByHighLevel } : {}
+        },
         gw: save.gw
       });
       const data2 = { preview: preview2, verification: report.verification, collateral: report.collateral, promptOwner: plan2.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...report.known?.length ? { promptNote: `HighLevel has put its own old standard texts into ${report.known.join(", ")}, as it does when a bot is saved in its app. Nobody has seen yet if a bot with a fullPrompt reads them.` } : {} };
       return report.ok ? ok(data2) : withFailureData2(fail(
         report.code ?? CODES.ENGINE_ABORT,
         report.detail ?? "The agent update did not verify.",
-        "Inspect data.collateral and data.verification; the record is live, so re-read before retrying."
+        plan2.isAlone && report.code === "AGENT_COLLATERAL_CHANGED" && report.verification?.verified ? "Do not send the change again: it is stored. Tell the user what else reads differently (data.collateral)." : "Inspect data.collateral and data.verification; the record is live, so re-read before retrying."
       ), data2);
     }, args)
   },
