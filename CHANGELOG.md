@@ -19,7 +19,7 @@ commit bodies carry the detail.
 ### Fixed
 - **A draft A/B test no longer looks like a 0% result** (bl-900). `get_ab_test_stats` says a draft has no stats, and it does not report the zeros HighLevel returns.
 - **A contact-field row with a merge tag stores the builder shape** (bl-366). The row keeps type `string`, `date: ''`, and the `{{…}}` text. Type `input` is rewritten, because the drawer shows no value box for it.
-- **A build loads a font that only the own CSS or the header code names** (bl-1587). A font named in `pageStyles` or in a Google `family=` link is added to the fonts the page asks for.
+- **A build or an edit loads a font that only the own CSS, the header code or the footer code names** (bl-1587). A font named in `pageStyles`, in a `font:` shorthand, through a CSS variable, or in a Google `family=` link is added once to the fonts the page asks for. A CSS variable with a fallback still loads. A cycle of CSS variables does not stop the write. A broken `family=` value names no font and does not stop the write.
 - **A cookie banner says when visitors see the link text** (bl-1587). The link text shows only with an own policy link. The address of that link stays on the builder panel.
 - **A button with the older hide, show or `buttonAction` keys is not called dead** (bl-1587). Current public page code still runs `hide-element` and `show-element`, and it reads `buttonAction` before `action`.
 - **Facebook pages of an account are read from the live list** (bl-798). The old Facebook pages address answered 404 on 25 December. `list_account_entities` now reads `/workflow/{account}/facebook/linked-pages`. The Instagram old route still answers, so that read stays.

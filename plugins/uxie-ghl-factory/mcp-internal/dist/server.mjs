@@ -148460,18 +148460,55 @@ var fontSlug = (family) => `--${String(family).trim().replace(/'/g, "").replace(
 var GENERIC = /* @__PURE__ */ new Set(["inherit", "initial", "unset", "revert", "serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif", "ui-sans-serif", "ui-monospace", "emoji", "math", "fangsong", ""]);
 var ON_EVERY_DEVICE = /* @__PURE__ */ new Set(["arial", "arial black", "helvetica", "helvetica neue", "georgia", "times", "times new roman", "verdana", "tahoma", "trebuchet ms", "courier", "courier new", "segoe ui", "lucida grande", "lucida console", "lucida sans unicode", "-apple-system", "blinkmacsystemfont"]);
 var isWebFont = (family) => !ON_EVERY_DEVICE.has(String(family).trim().toLowerCase());
-function fontsNamedIn(text4) {
-  const css = String(text4 ?? ""), out = [];
-  for (const m of css.matchAll(/font-family\s*:\s*([^;}{]+)/gi)) {
-    for (const part of m[1].split(",")) {
-      const name = part.trim().replace(/^['"]|['"]$/g, "");
-      if (name && !/^var\(/i.test(name) && !GENERIC.has(name.toLowerCase())) out.push(name);
-    }
+var familyOf = (value, vars, seen = /* @__PURE__ */ new Set()) => {
+  const raw2 = String(value ?? "").trim().replace(/^['"]|['"]$/g, "");
+  const named5 = /^var\(\s*(--[\w-]+)\s*(?:,\s*([^)]+))?\)$/i.exec(raw2);
+  if (named5) {
+    if (seen.has(named5[1])) return named5[2] ? familyOf(named5[2], vars, seen) : "";
+    seen.add(named5[1]);
+    return familyOf(vars.get(named5[1]) ?? named5[2] ?? "", vars, seen);
   }
-  for (const m of css.matchAll(/family=([^&"'>\s]+)/gi)) {
-    for (const part of decodeURIComponent(m[1].replace(/\+/g, " ")).split("|")) {
+  if (raw2.includes(",")) return familyOf(raw2.split(",")[0], vars, seen);
+  return raw2 && !GENERIC.has(raw2.toLowerCase()) && !/[%()<>]/.test(raw2) ? raw2 : "";
+};
+function fontsNamedIn(text4) {
+  const css = String(text4 ?? ""), out = [], vars = /* @__PURE__ */ new Map();
+  for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;}{]+)/g)) vars.set(m[1], m[2].trim());
+  const partsOf4 = (stack) => {
+    const parts = [];
+    let cur = "", depth = 0;
+    for (const ch of String(stack)) {
+      if (ch === "(") depth++;
+      else if (ch === ")") depth = Math.max(0, depth - 1);
+      if (ch === "," && depth === 0) {
+        parts.push(cur);
+        cur = "";
+      } else cur += ch;
+    }
+    if (cur) parts.push(cur);
+    return parts;
+  };
+  const take = (stack) => {
+    for (const part of partsOf4(stack)) {
+      const name = familyOf(part, vars);
+      if (name) out.push(name);
+    }
+  };
+  for (const m of css.matchAll(/font-family\s*:\s*([^;}{]+)/gi)) take(m[1]);
+  for (const m of css.matchAll(/(?:^|[;{\s])font\s*:\s*([^;}{]+)/gi)) {
+    const sized = /(?:^|\s)(?:\d*\.?\d+(?:px|em|rem|%|pt)|(?:xx-)?(?:small|medium|large)|smaller|larger)(?:\s*\/\s*[^\s]+)?\s+(.+)$/i.exec(m[1].trim());
+    if (sized) take(sized[1]);
+  }
+  for (const m of css.matchAll(/family=([^&"'<>\s]+)/gi)) {
+    let decoded5 = m[1].replace(/\+/g, " ");
+    try {
+      decoded5 = decodeURIComponent(decoded5);
+    } catch {
+      continue;
+    }
+    for (const part of decoded5.split("|")) {
       const name = part.split(":")[0].trim();
-      if (name && !GENERIC.has(name.toLowerCase())) out.push(name);
+      if (name && !GENERIC.has(name.toLowerCase()) && !/[%()<>]/.test(name)) out.push(name);
     }
   }
   return out;
@@ -149240,6 +149277,20 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
       if (o.typography && (o.typography.textColor !== void 0 || o.typography.linkColor !== void 0)) {
         setPageColors(next, o.typography);
         changed2.push("settings.settings.typography.colors", "pageStyles");
+      }
+      const named5 = fontsNamedIn(`${next.pageStyles ?? ""}
+${next.general?.general?.pageStyles ?? ""}
+${next.trackingCode?.headerCode ?? ""}
+${next.trackingCode?.footerCode ?? ""}`);
+      const gFonts = next.general?.general;
+      if (gFonts && named5.length) {
+        const merged = [.../* @__PURE__ */ new Set([...gFonts.fontsToLoad ?? [], ...named5.filter(isWebFont)])];
+        if (merged.length !== (gFonts.fontsToLoad ?? []).length) {
+          gFonts.fontsToLoad = merged;
+          gFonts.fontsToLoadForPreview = merged;
+          next.fontsForPreview = [.../* @__PURE__ */ new Set([...next.fontsForPreview ?? [], ...merged])];
+          changed2.push("general.general.fontsToLoad");
+        }
       }
       if (!changed2.length) {
         report.push({ i, op: "page", error: "page op needs trackingCode, customCss, appendCss, appendHeaderCode, appendFooterCode, background or typography (SEO goes in `seo`)" });
@@ -152815,12 +152866,12 @@ var NON_CANONICAL = (why) => ({
   message: `A /workflow or /opportunities path that ${why} is refused: the server resolves it differently from its literal text, so the publish-door rules cannot judge it.`,
   hint: "Send the path exactly as the catalogue writes it: one slash between segments, no fragment, no dot segments, lowercase static segments, no percent-escapes. Use publish_workflow for a publish."
 });
-var familyOf = (text4) => FAMILY.test(decodeLoose(text4).toLowerCase().replace(/\/{2,}/g, "/"));
+var familyOf2 = (text4) => FAMILY.test(decodeLoose(text4).toLowerCase().replace(/\/{2,}/g, "/"));
 function canonicalFault(path) {
   const { pre, hasFragment, pathname } = wireParse(path);
   const raw2 = pathOnly(path);
   if (ESCAPE.test(raw2)) {
-    let cur = raw2, family = familyOf(pathname ?? raw2);
+    let cur = raw2, family = familyOf2(pathname ?? raw2);
     for (let i = 0; i < 3; i++) {
       const next = decodeLoose(cur);
       if (next === cur) break;
@@ -152829,7 +152880,7 @@ function canonicalFault(path) {
     }
     return family ? NON_CANONICAL("carries a percent-escape") : null;
   }
-  if (!familyOf(pathname ?? raw2)) return null;
+  if (!familyOf2(pathname ?? raw2)) return null;
   if (hasFragment) return NON_CANONICAL("carries a URL fragment");
   if (pathname === null) return NON_CANONICAL("does not parse as a URL");
   if (pathname.includes("//")) return NON_CANONICAL("repeats a slash");
@@ -265806,13 +265857,10 @@ ${pageData.trackingCode?.headerCode ?? ""}
 ${pageData.trackingCode?.footerCode ?? ""}`);
         const gFonts = pageData.general?.general;
         if (gFonts) {
-          const have = new Set(gFonts.fontsToLoad ?? []);
-          for (const family of named5) if (isWebFont(family) && !have.has(family)) {
-            have.add(family);
-            (gFonts.fontsToLoad ??= []).push(family);
-            (gFonts.fontsToLoadForPreview ??= []).push(family);
-          }
-          pageData.fontsForPreview = [.../* @__PURE__ */ new Set([...pageData.fontsForPreview ?? [], ...gFonts.fontsToLoad])];
+          const merged = [.../* @__PURE__ */ new Set([...gFonts.fontsToLoad ?? [], ...named5.filter(isWebFont)])];
+          gFonts.fontsToLoad = merged;
+          gFonts.fontsToLoadForPreview = merged;
+          pageData.fontsForPreview = [.../* @__PURE__ */ new Set([...pageData.fontsForPreview ?? [], ...merged])];
         }
         if (keep2.refused) {
           return withFailureData2(

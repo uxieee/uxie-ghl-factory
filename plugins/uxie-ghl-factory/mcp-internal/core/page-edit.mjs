@@ -31,7 +31,7 @@ import { withStoredClass } from './element-class.mjs';
 import { mergeCss } from './css-merge.mjs';
 import { deviceStrayCss, distanceCss, frameOnBox, iconCss, namedCss, namedSizes, offDevices, shortCss, silentKeys, strayCss, widthNote, withBoxMargins } from './restyle.mjs';
 import { FRAME, inFamilyOrder, placeBorder, placeStyles, shortFirst, showBorder, silentStyles } from './style-place.mjs';
-import { typographyValue, setRootVars, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, isWebFont, upsertCustomFont, customFamily, setPageColors, pageColorValue, PAGE_COLOR_SLOTS } from './page-fonts.mjs';
+import { typographyValue, setRootVars, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, isWebFont, upsertCustomFont, customFamily, setPageColors, pageColorValue, PAGE_COLOR_SLOTS, fontsNamedIn } from './page-fonts.mjs';
 import { entranceClass, hoverClass, entranceCss, hoverCss, stripAnimationCss, parentAnimationOffset, ENTRANCE_METAS, HOVER_METAS } from './page-animation.mjs';
 
 const forget = (node, key, name) => { for (const map of [node[key], node.element?.[key]]) if (map) delete map[name]; };
@@ -602,6 +602,12 @@ export function applyPageEdits(pageData, ops, { compileSizes = () => '', kindLay
       if (o.typography && (o.typography.textColor !== undefined || o.typography.linkColor !== undefined)) {
         setPageColors(next, o.typography);
         changed.push('settings.settings.typography.colors', 'pageStyles');
+      }
+      const named = fontsNamedIn(`${next.pageStyles ?? ''}\n${next.general?.general?.pageStyles ?? ''}\n${next.trackingCode?.headerCode ?? ''}\n${next.trackingCode?.footerCode ?? ''}`);
+      const gFonts = next.general?.general;
+      if (gFonts && named.length) {
+        const merged = [...new Set([...(gFonts.fontsToLoad ?? []), ...named.filter(isWebFont)])];
+        if (merged.length !== (gFonts.fontsToLoad ?? []).length) { gFonts.fontsToLoad = merged; gFonts.fontsToLoadForPreview = merged; next.fontsForPreview = [...new Set([...(next.fontsForPreview ?? []), ...merged])]; changed.push('general.general.fontsToLoad'); }
       }
       if (!changed.length) { report.push({ i, op: 'page', error: 'page op needs trackingCode, customCss, appendCss, appendHeaderCode, appendFooterCode, background or typography (SEO goes in `seo`)' }); continue; }
       report.push({ i, op: 'page', changed, expectPage: { trackingCode: o.trackingCode, customCss: o.customCss, background: o.background, typography: o.typography, appended }, ...(droppedContent.length ? { droppedContent } : {}) });

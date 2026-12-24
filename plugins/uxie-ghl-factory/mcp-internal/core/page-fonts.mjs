@@ -24,19 +24,51 @@ const ON_EVERY_DEVICE = new Set(['arial', 'arial black', 'helvetica', 'helvetica
 /** Must the page ask for this font, so that a visitor sees it? */
 export const isWebFont = (family) => !ON_EVERY_DEVICE.has(String(family).trim().toLowerCase());
 
+const familyOf = (value, vars, seen = new Set()) => {
+  const raw = String(value ?? '').trim().replace(/^['"]|['"]$/g, '');
+  const named = /^var\(\s*(--[\w-]+)\s*(?:,\s*([^)]+))?\)$/i.exec(raw);
+  if (named) {
+    if (seen.has(named[1])) return named[2] ? familyOf(named[2], vars, seen) : '';
+    seen.add(named[1]);
+    return familyOf(vars.get(named[1]) ?? named[2] ?? '', vars, seen);
+  }
+  if (raw.includes(',')) return familyOf(raw.split(',')[0], vars, seen);
+  return raw && !GENERIC.has(raw.toLowerCase()) && !/[%()<>]/.test(raw) ? raw : '';
+};
+
 /** Fonts that own CSS or header code names, so a build can load them even when no element names them. */
 export function fontsNamedIn(text) {
-  const css = String(text ?? ''), out = [];
-  for (const m of css.matchAll(/font-family\s*:\s*([^;}{]+)/gi)) {
-    for (const part of m[1].split(',')) {
-      const name = part.trim().replace(/^['"]|['"]$/g, '');
-      if (name && !/^var\(/i.test(name) && !GENERIC.has(name.toLowerCase())) out.push(name);
+  const css = String(text ?? ''), out = [], vars = new Map();
+  for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;}{]+)/g)) vars.set(m[1], m[2].trim());
+  const partsOf = (stack) => {
+    const parts = [];
+    let cur = '', depth = 0;
+    for (const ch of String(stack)) {
+      if (ch === '(') depth++;
+      else if (ch === ')') depth = Math.max(0, depth - 1);
+      if (ch === ',' && depth === 0) { parts.push(cur); cur = ''; }
+      else cur += ch;
     }
+    if (cur) parts.push(cur);
+    return parts;
+  };
+  const take = (stack) => {
+    for (const part of partsOf(stack)) {
+      const name = familyOf(part, vars);
+      if (name) out.push(name);
+    }
+  };
+  for (const m of css.matchAll(/font-family\s*:\s*([^;}{]+)/gi)) take(m[1]);
+  for (const m of css.matchAll(/(?:^|[;{\s])font\s*:\s*([^;}{]+)/gi)) {
+    const sized = /(?:^|\s)(?:\d*\.?\d+(?:px|em|rem|%|pt)|(?:xx-)?(?:small|medium|large)|smaller|larger)(?:\s*\/\s*[^\s]+)?\s+(.+)$/i.exec(m[1].trim());
+    if (sized) take(sized[1]);
   }
-  for (const m of css.matchAll(/family=([^&"'>\s]+)/gi)) {
-    for (const part of decodeURIComponent(m[1].replace(/\+/g, ' ')).split('|')) {
+  for (const m of css.matchAll(/family=([^&"'<>\s]+)/gi)) {
+    let decoded = m[1].replace(/\+/g, ' ');
+    try { decoded = decodeURIComponent(decoded); } catch { continue; } // a broken family= value names no font
+    for (const part of decoded.split('|')) {
       const name = part.split(':')[0].trim();
-      if (name && !GENERIC.has(name.toLowerCase())) out.push(name);
+      if (name && !GENERIC.has(name.toLowerCase()) && !/[%()<>]/.test(name)) out.push(name);
     }
   }
   return out;

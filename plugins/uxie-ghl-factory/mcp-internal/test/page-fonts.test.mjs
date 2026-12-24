@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TOOLS } from './helpers/tools.mjs';
-import { fontSlug, fontRegistry, setRootVars, typographyFamily, typographyRule } from '../core/page-fonts.mjs';
+import { fontSlug, fontRegistry, setRootVars, typographyFamily, typographyRule, fontsNamedIn } from '../core/page-fonts.mjs';
 import { applyPageEdits, verifyEdits } from '../core/page-edit.mjs';
 
 const tool = TOOLS.find((t) => t.name === 'build_funnel_page');
@@ -184,6 +184,71 @@ test('bl-1587: a build loads a font that only the own CSS or the header code nam
   const r = await p.build({ sections: [para('x')], pageStyles: 'h1{font-family:Roboto,sans-serif}', trackingCode: { headerCode: '<link href="https://fonts.googleapis.com/css?family=Lora:400,700" rel="stylesheet">' } });
   assert.equal(r.ok, true, JSON.stringify(r).slice(0, 400));
   for (const list of lists(p)) { assert.ok(list.includes('Roboto'), `Roboto missing from ${list}`); assert.ok(list.includes('Lora'), `Lora missing from ${list}`); }
+});
+
+test('bl-1587: a CSS variable, a font shorthand, and a broken family= value still load or refuse cleanly', async () => {
+  const vars = pageOf();
+  const a = await vars.build({ sections: [para('x')], pageStyles: ":root{--brand:'Merriweather'} h1{font-family:var(--brand)}" });
+  assert.equal(a.ok, true, JSON.stringify(a).slice(0, 400));
+  assert.ok(lists(vars)[0].includes('Merriweather'), lists(vars)[0].join());
+  const short = pageOf();
+  const b = await short.build({ sections: [para('x')], pageStyles: 'h1{font:700 32px Merriweather,serif}' });
+  assert.equal(b.ok, true, JSON.stringify(b).slice(0, 400));
+  assert.ok(lists(short)[0].includes('Merriweather'), lists(short)[0].join());
+  const bad = pageOf();
+  const c = await bad.build({ sections: [para('x')], pageStyles: 'family=%' });
+  assert.notEqual(c.code, 'ENGINE_ABORT', JSON.stringify(c).slice(0, 400));
+  assert.equal(c.ok, true, JSON.stringify(c).slice(0, 400));
+  assert.equal(lists(bad)[0].includes('%'), false, lists(bad)[0].join());
+  assert.doesNotMatch(bad.db.page.pageStyles ?? '', /--%/);
+  assert.deepEqual(fontsNamedIn('family=%'), []);
+  assert.deepEqual(fontsNamedIn('family=%ZZ'), []);
+  const fallback = pageOf();
+  const e = await fallback.build({ sections: [para('x')], pageStyles: 'h1{font-family:var(--missing, Merriweather)}' });
+  assert.equal(e.ok, true, JSON.stringify(e).slice(0, 400));
+  assert.ok(lists(fallback)[0].includes('Merriweather'), lists(fallback)[0].join());
+  const defined = pageOf();
+  const f = await defined.build({ sections: [para('x')], pageStyles: ":root{--brand:'Merriweather'} h1{font-family:var(--brand, Lora)}" });
+  assert.equal(f.ok, true, JSON.stringify(f).slice(0, 400));
+  assert.ok(lists(defined)[0].includes('Merriweather'), lists(defined)[0].join());
+  const stacked = pageOf();
+  const s = await stacked.build({ sections: [para('x')], pageStyles: ':root{--brand:Merriweather, serif} h1{font-family:var(--brand)}' });
+  assert.equal(s.ok, true, JSON.stringify(s).slice(0, 400));
+  assert.ok(lists(stacked)[0].includes('Merriweather'), lists(stacked)[0].join());
+  assert.equal(lists(stacked)[0].includes('Merriweather, serif'), false, lists(stacked)[0].join());
+  const cycle = pageOf();
+  const g = await cycle.build({ sections: [para('x')], pageStyles: ':root{--brand:var(--brand)} h1{font-family:var(--brand)}' });
+  assert.notEqual(g.code, 'ENGINE_ABORT', JSON.stringify(g).slice(0, 400));
+  assert.equal(g.ok, true, JSON.stringify(g).slice(0, 400));
+  const loop = pageOf();
+  const h = await loop.build({ sections: [para('x')], pageStyles: ':root{--a:var(--b);--b:var(--a)} h1{font-family:var(--a)}' });
+  assert.notEqual(h.code, 'ENGINE_ABORT', JSON.stringify(h).slice(0, 400));
+  assert.equal(h.ok, true, JSON.stringify(h).slice(0, 400));
+  const once = pageOf();
+  const d = await once.build({ sections: [para('x')], pageStyles: 'h1{font-family:Merriweather}' });
+  assert.equal(d.ok, true, JSON.stringify(d).slice(0, 400));
+  assert.equal(lists(once)[0].filter((f) => f === 'Merriweather').length, 1, lists(once)[0].join());
+});
+
+test('bl-1587: an edit loads a font that only the added CSS or header code names', async () => {
+  const p = await savedPage([para('one')]);
+  const r = await p.edit([{ op: 'page', appendCss: 'h1{font-family:Merriweather}' }, { op: 'page', appendHeaderCode: '<link href="https://fonts.googleapis.com/css?family=Lora" rel="stylesheet">' }]);
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 400));
+  assert.ok(p.db.page.general.general.fontsToLoad.includes('Merriweather'), p.db.page.general.general.fontsToLoad.join());
+  assert.ok(p.db.page.general.general.fontsToLoad.includes('Lora'), p.db.page.general.general.fontsToLoad.join());
+  const broken = await savedPage([para('one')]);
+  const g = await broken.edit([{ op: 'page', appendCss: 'family=%' }, { op: 'page', appendHeaderCode: 'family=%' }]);
+  assert.equal(g.ok, true, JSON.stringify(g).slice(0, 400));
+  assert.equal(broken.db.page.general.general.fontsToLoad.includes('%'), false, broken.db.page.general.general.fontsToLoad.join());
+  const fall = await savedPage([para('one')]);
+  const h = await fall.edit([{ op: 'page', appendCss: 'h1{font-family:var(--missing, Merriweather)}' }]);
+  assert.equal(h.ok, true, JSON.stringify(h).slice(0, 400));
+  assert.ok(fall.db.page.general.general.fontsToLoad.includes('Merriweather'), fall.db.page.general.general.fontsToLoad.join());
+  const bare = await savedPage([para('one')]);
+  const i = await bare.edit([{ op: 'page', appendHeaderCode: 'https://fonts.googleapis.com/css?family=Lora' }]);
+  assert.equal(i.ok, true, JSON.stringify(i).slice(0, 400));
+  assert.ok(bare.db.page.general.general.fontsToLoad.includes('Lora'), bare.db.page.general.general.fontsToLoad.join());
+  assert.equal(bare.db.page.general.general.fontsToLoad.some((f) => String(f).includes('<')), false, bare.db.page.general.general.fontsToLoad.join());
 });
 
 test('bl-1587: set of fontWeight {value: 300} stores the builder shape, and visitors see 300', async () => {

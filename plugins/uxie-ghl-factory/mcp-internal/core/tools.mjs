@@ -14598,9 +14598,9 @@ export const TOOLS = [
       const named = fontsNamedIn(`${pageData.pageStyles ?? ''}\n${pageData.general?.general?.pageStyles ?? ''}\n${pageData.trackingCode?.headerCode ?? ''}\n${pageData.trackingCode?.footerCode ?? ''}`);
       const gFonts = pageData.general?.general;
       if (gFonts) {
-        const have = new Set(gFonts.fontsToLoad ?? []);
-        for (const family of named) if (isWebFont(family) && !have.has(family)) { have.add(family); (gFonts.fontsToLoad ??= []).push(family); (gFonts.fontsToLoadForPreview ??= []).push(family); }
-        pageData.fontsForPreview = [...new Set([...(pageData.fontsForPreview ?? []), ...gFonts.fontsToLoad])];
+        const merged = [...new Set([...(gFonts.fontsToLoad ?? []), ...named.filter(isWebFont)])];
+        gFonts.fontsToLoad = merged; gFonts.fontsToLoadForPreview = merged;
+        pageData.fontsForPreview = [...new Set([...(pageData.fontsForPreview ?? []), ...merged])];
       }
       if (keep.refused) {
         return withFailureData(
