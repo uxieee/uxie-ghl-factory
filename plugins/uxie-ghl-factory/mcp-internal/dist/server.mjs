@@ -244592,14 +244592,55 @@ function draftIsPublic(state2, address, args) {
   if (address.hidden === null) return null;
   return `Visitors see this draft now: the page was never published, and its address is open. To hide it: ${readCall({ tool: "edit_funnel", args: { locationId: args.locationId, funnelId: args.funnelId, op: "unpublish-page", pageId: args.pageId, confirm: true } })}. To publish it on purpose: publish:true.`;
 }
+var FILE_HOST = /^(?:firebasestorage\.googleapis\.com|(?:[a-z0-9][a-z0-9._-]*\.)?storage\.googleapis\.com)$/i;
+var pageShape = (page) => {
+  if (!page || typeof page !== "object") return null;
+  const { traceId, ...rest } = page;
+  return JSON.stringify(rest);
+};
+async function readVersionFile(gw, url2) {
+  if (typeof url2 !== "string" || !url2) return null;
+  try {
+    if (typeof gw.readFile === "function") {
+      const r2 = await gw.readFile(url2);
+      return r2?.ok ? r2.json : null;
+    }
+    const u = new URL(url2);
+    if (u.protocol !== "https:" || !FILE_HOST.test(u.hostname)) return null;
+    const r = await fetch(url2);
+    if (!r.ok) return null;
+    return await r.json();
+  } catch {
+    return null;
+  }
+}
 function contentNote(rows3, args, step) {
   const live2 = (rows3 ?? []).filter((v) => v.pageType === "live").sort((a, b) => millis(b) - millis(a))[0];
   if (rows3?.length && !live2) return "This page was never published, so visitors get its newest draft.";
   if (!live2 || !rows3.every(millis)) return `It is not known if visitors get the newest content: the versions of the page could not be ${rows3?.length ? "compared" : "read"}. ${lookAt(args)}`;
   const count4 = new Set(rows3.filter((v) => v.version_id !== live2.version_id && millis(v) > millis(live2)).map((v) => v.version_id)).size;
   if (!count4) return null;
+  return newerDraftNote(live2, count4, args, step);
+}
+function newerDraftNote(live2, count4, args, step) {
   const publish = readCall({ tool: "build_funnel_page", args: { locationId: args.locationId, funnelId: args.funnelId, pageId: args.pageId, stepId: step?.id, stepName: step?.name, seo: {}, publish: true, confirm: true } });
   return `Visitors get the version of ${new Date(millis(live2)).toISOString().slice(0, 10)}, not the newer draft: ${count4 === 1 ? "1 draft was" : `${count4} drafts were`} saved since. This op opens the address and does not publish content. To publish the draft: ${publish}.`;
+}
+async function contentNoteOf(gw, args, step) {
+  const rows3 = await pageVersions(gw, args.pageId), note = contentNote(rows3, args, step);
+  if (note) return note;
+  const live2 = (rows3 ?? []).filter((v) => v.pageType === "live").sort((a, b) => millis(b) - millis(a))[0];
+  if (!live2) return null;
+  let current = null;
+  try {
+    const r = await gw.call("GET", `/funnels/builder/page/data?pageId=${encodeURIComponent(args.pageId)}`);
+    current = r?.ok ? r.json : null;
+  } catch {
+    current = null;
+  }
+  const published = await readVersionFile(gw, live2.page_download_url);
+  if (!pageShape(current) || !pageShape(published) || pageShape(current) === pageShape(published)) return null;
+  return newerDraftNote(live2, 1, args, step);
 }
 function publishStateOf(versions, { justPublished = null, address = null } = {}) {
   if (versions === null) return { versions: null, pinned: null, draftsSincePublish: null, staleBySeconds: null, servingNote: "The versions of this page could not be read, so it is not known if the public URL serves the draft this call just wrote or an older version." };
@@ -266088,7 +266129,7 @@ var TOOLS2 = [
             }
             plan2 = planPublishState({ funnel, lookups: rows3, pageId: args.pageId, publish: args.op === "publish-page", redirect: args.redirect, user });
             if (args.op === "publish-page") {
-              const content = contentNote(await pageVersions(gw, args.pageId), args, (funnel.steps ?? []).find((s) => (s.pages ?? []).includes(args.pageId)));
+              const content = await contentNoteOf(gw, args, (funnel.steps ?? []).find((s) => (s.pages ?? []).includes(args.pageId)));
               if (content) {
                 if (plan2.refuse) plan2.refuse = `${plan2.refuse} ${content}`;
                 else plan2.notes = [content];

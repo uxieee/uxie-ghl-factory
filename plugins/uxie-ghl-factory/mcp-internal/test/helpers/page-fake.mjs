@@ -11,11 +11,11 @@ const tool = (name) => TOOLS.find((t) => t.name === name);
  *  others: {pageId: page data} of the other pages of the funnel.
  *  versions: the versions from before, newest first, as get-versions gives them. schemas: {id: jsonLd}. hasAi: HighLevel writes a schema at a
  *  publish of a version that names none (the setting autoGenerateSchema). */
-export function pageOf({ stored = null, meta = { title: 'T' }, isFirst = true, others = {}, versions = [], schemas = {}, hasAi = false, fault } = {}) {
+export function pageOf({ stored = null, meta = { title: 'T' }, isFirst = true, others = {}, versions = [], schemas = {}, hasAi = false, files = {}, fault } = {}) {
   const db = { others, page: stored, record: { _id: 'P1', locationId: LOC, funnelId: 'F1', name: 'Terms', url: '/terms', meta }, versions: structuredClone(versions), schemas: structuredClone(schemas) };
   const calls = [];
   const ok = (json, status = 200) => ({ ok: true, status, json: structuredClone(json) });
-  const gw = { loc: LOC, uid: 'U'.repeat(20), call: async (method, path, body) => {
+  const gw = { loc: LOC, uid: 'U'.repeat(20), readFile: async (url) => (files[url] ? { ok: true, json: structuredClone(files[url]) } : { ok: false, status: 404, json: null }), call: async (method, path, body) => {
     calls.push({ method, path, body });
     const wrong = fault?.({ method, path, body, calls, db }); if (wrong) return wrong;
     if (path.startsWith('/funnels/builder/autosave/')) {

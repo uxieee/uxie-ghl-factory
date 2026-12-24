@@ -29,6 +29,19 @@ test('publish-page: a page that shows its newest content gets no such line; one 
   const off = await pageOf({ versions: LIVE }).run('edit_funnel', { locationId: LOC, funnelId: 'F1', op: 'unpublish-page', pageId: 'P1' }); assert.equal(off.data.preview.notes, undefined, 'to hide a page asks nothing about versions');
 });
 
+test('publish-page still warns when HighLevel stamps the live row later than the newer draft', async () => {
+  // Live 2026-12-24, run 7t7b: after a publish and a newer draft, the live row was stamped later than that draft. The time then says that nothing is newer. The content decides.
+  const livePage = { sections: [{ elements: [{ extra: { text: 'The second text' } }] }] }, draftPage = { sections: [{ elements: [{ extra: { text: 'The third text' } }] }] };
+  const versions = [
+    { version_id: 'draft-3', pageType: 'draft', updated_at: { _seconds: 20, _nanoseconds: 0 }, page_download_url: 'https://files.example/draft-3' },
+    { version_id: 'live-2', pageType: 'live', updated_at: { _seconds: 25, _nanoseconds: 0 }, page_download_url: 'https://files.example/live-2' },
+  ];
+  const p = pageOf({ stored: draftPage, versions, files: { 'https://files.example/draft-3': draftPage, 'https://files.example/live-2': livePage } });
+  const look = await open(p); assert.equal(look.code, 'CONFIRM_REQUIRED'); assert.match((look.data.preview.notes ?? []).join(' '), /not the newer draft/);
+  const same = pageOf({ stored: livePage, versions, files: { 'https://files.example/draft-3': draftPage, 'https://files.example/live-2': livePage } });
+  assert.equal((await open(same)).data.preview.notes, undefined, 'the same content as the live file gets no such line');
+});
+
 test('publish-page with no public path still says that a newer draft waits, and names the call that publishes it', async () => {
   const versions = [row(1763600000, 'draft'), row(1763500000, 'live')];
   const p = pageOf({ versions, fault: ({ path }) => (path.startsWith('/funnels/lookup/list') ? { ok: true, status: 200, json: { data: [] } } : undefined) });
