@@ -145826,11 +145826,13 @@ function kindCssUnverifiedWarning(pageData) {
   return nodes.length ? { nodes, warning: KIND_CSS_UNVERIFIED_WARNING } : null;
 }
 var OWN_CODE_WARNING = "A page of own code gets HighLevel's distances: on a phone each row has 10 px side padding, the rows stay 1170 px wide unless the section has fullWidthRows, and HighLevel applies antialiased font smoothing. Set fullWidthRows on a section of own code, and override the padding and the smoothing in the page CSS if the design needs it.";
+var OWN_CODE_POPUP_WARNING = "A page of own code gets HighLevel's distances: on a phone each row has 10 px side padding, and HighLevel applies antialiased font smoothing. Override the padding and the smoothing in the page CSS if the design needs it.";
 function ownCodeWarning(pageData) {
   const nodes = styledNodes(pageData, (n) => n.meta === "custom-code");
   if (!nodes.length) return null;
   const ownSections = (pageData?.sections ?? []).filter((sec) => (sec.elements ?? []).some((n) => n?.meta === "custom-code"));
-  const wide = ownSections.length > 0 && ownSections.every((sec) => (sec.metaData?.extra ?? sec.extra)?.allowRowMaxWidth?.value === true);
+  if (!ownSections.length) return { nodes, warning: OWN_CODE_POPUP_WARNING };
+  const wide = ownSections.every((sec) => (sec.metaData?.extra ?? sec.extra)?.allowRowMaxWidth?.value === true);
   return { nodes, warning: wide ? OWN_CODE_WARNING.replace("the rows stay 1170 px wide unless the section has fullWidthRows, and ", "") : OWN_CODE_WARNING };
 }
 function pdpStylingWarning(pageData, scope) {
@@ -265659,7 +265661,7 @@ var TOOLS2 = [
           ...styleNotesOf(styleNotes),
           ...builderStylingWarning(own) ? { builderStyling: builderStylingWarning(own) } : {},
           ...kindCssUnverifiedWarning(own) ? { kindCssUnverified: kindCssUnverifiedWarning(own) } : {},
-          ...ownCodeWarning(own) ? { ownCode: ownCodeWarning(own) } : {},
+          ...ownCodeWarning(pageData) ? { ownCode: ownCodeWarning(pageData) } : {},
           ...pdpStylingWarning(own) ? { pdpStyling: pdpStylingWarning(own) } : {},
           ...billingCheckouts(pageData).length ? { billingAddress: { checkouts: billingCheckouts(pageData), note: BILLING_ON_SAVE_NOTE } } : {},
           ...submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {},

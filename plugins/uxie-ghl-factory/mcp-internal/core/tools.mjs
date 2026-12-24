@@ -14517,7 +14517,7 @@ export const TOOLS = [
         audit: 'clean', ...styleNotesOf(styleNotes),
         ...(builderStylingWarning(own) ? { builderStyling: builderStylingWarning(own) } : {}),
         ...(kindCssUnverifiedWarning(own) ? { kindCssUnverified: kindCssUnverifiedWarning(own) } : {}),
-        ...(ownCodeWarning(own) ? { ownCode: ownCodeWarning(own) } : {}),
+        ...(ownCodeWarning(pageData) ? { ownCode: ownCodeWarning(pageData) } : {}),
         ...(pdpStylingWarning(own) ? { pdpStyling: pdpStylingWarning(own) } : {}),
         ...(billingCheckouts(pageData).length ? { billingAddress: { checkouts: billingCheckouts(pageData), note: BILLING_ON_SAVE_NOTE } } : {}),
         ...(submitActionWarning(pageData) ? { submitAction: submitActionWarning(pageData) } : {}), ...(dead ? { deadButtons: dead } : {}),

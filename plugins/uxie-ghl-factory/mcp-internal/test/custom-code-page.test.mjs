@@ -35,3 +35,32 @@ test('a page without own code has no such warning', async () => {
   assert.equal(pre.code, 'CONFIRM_REQUIRED', JSON.stringify(pre).slice(0, 400));
   assert.equal(pre.data.preview.ownCode, undefined);
 });
+
+test('own code that lives only in a borrowed global section still warns on a build', async () => {
+  const src = pageOf();
+  await src.run('build_funnel_page', { locationId: 'L'.repeat(20), funnelId: 'F1', pageId: 'P1', stepId: 'S1', sections: [CODE], confirm: true });
+  const page = structuredClone(src.db.page); page.pageId = 'P2'; page.sections[0].isGlobal = true;
+  const p = pageOf({ others: { P2: page } });
+  const pre = await p.run('build_funnel_page', { locationId: 'L'.repeat(20), funnelId: 'F1', pageId: 'P1', stepId: 'S1', sections: [{ globalSection: { id: page.sections[0].id, fromPageId: 'P2' } }] });
+  assert.equal(pre.code, 'CONFIRM_REQUIRED', JSON.stringify(pre).slice(0, 400));
+  const note = JSON.stringify(pre.data.preview.ownCode ?? {});
+  assert.match(note, /10 px/);
+  assert.match(note, /1170/);
+  assert.equal(p.saves().length, 0);
+});
+
+test('own code that lives only in a popup warns of the phone padding and the font smoothing, and does not speak of 1170 px rows', async () => {
+  const p = pageOf();
+  const pre = await p.run('build_funnel_page', {
+    locationId: 'L'.repeat(20), funnelId: 'F1', pageId: 'P1', stepId: 'S1',
+    sections: [TEXT],
+    popups: [{ name: 'Offer', columns: CODE.columns }],
+  });
+  assert.equal(pre.code, 'CONFIRM_REQUIRED', JSON.stringify(pre).slice(0, 400));
+  const note = JSON.stringify(pre.data.preview.ownCode ?? {});
+  assert.match(note, /10 px/);
+  assert.match(note, /font smoothing|antialias/i);
+  assert.doesNotMatch(note, /1170/);
+  assert.doesNotMatch(note, /fullWidthRows/);
+  assert.equal(p.saves().length, 0);
+});

@@ -210,7 +210,7 @@ and NaN are refused by key name (`styles.color: null …`) before anything is wr
   - `entranceAnimation`: as on an element
   - `sticky`: `none` | `top` | `bottom`
   - `width`: `full` | `wide` | `midWide` | `small`
-  - `fullWidthRows`, which cannot be combined with `maxWidth`. A section of own code needs it, or the rows stay 1170 px wide and a phone adds 10 px side padding.
+  - `fullWidthRows`, which cannot be combined with `maxWidth`. A section of own code needs it, or the rows stay 1170 px wide and a phone adds 10 px side padding. HighLevel also applies antialiased font smoothing.
   - `pdp`: `true` | `{products: [<product id>]}` — the product-page section the `store-pdp-v2-*` blocks need (above)
 - **`entranceAnimation`** `{name, duration, delay, scale, easing}` goes on heading, sub-heading, paragraph,
   rich-text, bulletList, button, image and a section.
