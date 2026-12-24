@@ -149753,7 +149753,8 @@ var CONSEQUENCE = {
   "builder-test": "The test panel runs this agent against a REAL contact (the location's business-email contact), and whether an outbound test sends a message is unmeasured.",
   "employee-mode-on": "Setting an agent's mode to anything but off lets it reply on its own, and if it has an enabled outbound config or trigger it starts texting contacts.",
   // w6c-9 (bl-789): a test run of a workflow runs every step for real against the chosen contact; there is no dry run.
-  "test-run": "This test run runs every step for real against the chosen contact; there is no dry run, so every send and write in the workflow happens."
+  "test-run": "This test run runs every step for real against the chosen contact; there is no dry run, so every send and write in the workflow happens.",
+  "webhook-test": "This webhook test SENDS the request for real. There is no dry run. The drawer needs a successful test before it will save a webhook that keeps its answer."
 };
 function sendClassFor(method, path, wireBody) {
   const m = normMethod(method);
@@ -149776,6 +149777,7 @@ function sendClassFor(method, path, wireBody) {
   if (p2 === "/ai-employees/employees/builder/build") return send("builder-build");
   if (/^\/ai-employees\/employees\/[^/]+\/builder\/test$/.test(p2)) return send("builder-test");
   if (m !== "GET" && /^\/workflow\/[^/]+\/test-workflow(\/|$)/.test(p2)) return send("test-run");
+  if (m !== "GET" && /^\/workflow\/[^/]+\/run-single-action$/.test(p2)) return send("webhook-test");
   const emp = /^\/ai-employees\/employees\/([^/]+)$/.exec(p2);
   if (emp && emp[1] !== "builder" && isPlainObject3(wire) && Object.hasOwn(wire, "mode") && wire.mode !== "off") {
     return send("employee-mode-on");
@@ -262398,7 +262400,7 @@ var TOOLS2 = [
   },
   {
     name: "raw_request",
-    description: `Escape hatch for internal endpoints the typed tools do not cover. GET remains read-only; non-GET requests require confirm:true and report ambiguous transport outcomes. A POST/PUT/PATCH with an EMPTY body ({}, [] or none) is refused before sending (EMPTY_WRITE_BODY): an empty start-workflow body enrolled a phantom execution, and an empty write elicits nothing safe \u2014 never probe a write route for its schema. Take the body from describe_endpoint, a builder capture or the source. Pass allowEmptyBody:true only for a route that really takes no body (a bodiless enrol or publish). DELETE is not affected. SEND-CLASS writes (outbound configs/triggers, a messaging bulk action, Build with AI, the builder test panel, an agent mode other than off, turning on a one-way Lab) also need acknowledge:<ackToken> \u2014 the token is in the preview's sendClass, beside the consequence; ask the human first (SEND_CLASS_ACK_REQUIRED otherwise). host:"ai" targets services.leadconnectorhq.com on the dual-credential AI rail (Bearer + token-id); default "workflow" hits backend.leadconnectorhq.com on the Bearer rail.`,
+    description: `Escape hatch for internal endpoints the typed tools do not cover. GET remains read-only; non-GET requests require confirm:true and report ambiguous transport outcomes. A POST/PUT/PATCH with an EMPTY body ({}, [] or none) is refused before sending (EMPTY_WRITE_BODY): an empty start-workflow body enrolled a phantom execution, and an empty write elicits nothing safe \u2014 never probe a write route for its schema. Take the body from describe_endpoint, a builder capture or the source. Pass allowEmptyBody:true only for a route that really takes no body (a bodiless enrol or publish). DELETE is not affected. SEND-CLASS writes (outbound configs/triggers, a messaging bulk action, Build with AI, the builder test panel, a webhook test, an agent mode other than off, turning on a one-way Lab) also need acknowledge:<ackToken> \u2014 the token is in the preview's sendClass, beside the consequence; ask the human first (SEND_CLASS_ACK_REQUIRED otherwise). host:"ai" targets services.leadconnectorhq.com on the dual-credential AI rail (Bearer + token-id); default "workflow" hits backend.leadconnectorhq.com on the Bearer rail.`,
     inputSchema: schema({
       locationId: external_exports.string(),
       method: external_exports.string().trim().regex(HTTP_METHOD_TOKEN).transform((method) => method.toUpperCase()),

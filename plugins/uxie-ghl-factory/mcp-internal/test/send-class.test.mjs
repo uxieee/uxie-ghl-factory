@@ -248,3 +248,12 @@ test('Labs: an envelope key carrying an OBJECT is still judged as flags (no hidi
   assert.equal(sendClassFor('PUT', '/labs/feature-flags/location/loc_1', { locationId: { conversationsAI: { outbound: true } } })?.class, 'irreversible');
   assert.equal(sendClassFor('PUT', '/labs/feature-flags/location/loc_1', { featureFlags: {}, companyId: { 'conversationsAI.richElement': true } })?.class, 'irreversible');
 });
+
+test('bl-312: POST run-single-action is a send, and a GET of that path is not', () => {
+  const c = sendClassFor('POST', '/workflow/loc_1/run-single-action', { type: 'custom_webhook' });
+  assert.equal(c?.class, 'send');
+  assert.equal(c?.rule, 'webhook-test');
+  assert.match(c.consequence, /SENDS/);
+  assert.equal(sendClassFor('GET', '/workflow/loc_1/run-single-action', undefined), null);
+  assert.equal(sendClassFor('POST', '/workflow/loc_1/run-single-action/', { type: 'custom_webhook' })?.rule, 'webhook-test');
+});

@@ -132,6 +132,7 @@ const CONSEQUENCE = {
   'employee-mode-on': 'Setting an agent\'s mode to anything but off lets it reply on its own, and if it has an enabled outbound config or trigger it starts texting contacts.',
   // w6c-9 (bl-789): a test run of a workflow runs every step for real against the chosen contact; there is no dry run.
   'test-run': 'This test run runs every step for real against the chosen contact; there is no dry run, so every send and write in the workflow happens.',
+  'webhook-test': 'This webhook test SENDS the request for real. There is no dry run. The drawer needs a successful test before it will save a webhook that keeps its answer.',
 };
 
 /**
@@ -174,6 +175,9 @@ export function sendClassFor(method, path, wireBody) {
   // (c3) w6c-9: a workflow test run (POST /workflow/{loc}/test-workflow/{wf}) runs every step for real. Not run live in this build.
   // Fail closed: every non-GET under test-workflow (the start, test-action, and the run routes) is a send. A GET is a read.
   if (m !== 'GET' && /^\/workflow\/[^/]+\/test-workflow(\/|$)/.test(p)) return send('test-run');
+
+  // (c4) The drawer Test of one action (POST /workflow/{loc}/run-single-action) executes that action for real.
+  if (m !== 'GET' && /^\/workflow\/[^/]+\/run-single-action$/.test(p)) return send('webhook-test');
 
   // (d) The call that armed an agent live (REV-C1): an employee write that sets mode to anything but
   // literal "off". Pure, so it cannot know whether outbound is armed — unknown counts as armed.

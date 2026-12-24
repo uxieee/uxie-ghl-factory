@@ -10929,7 +10929,7 @@ export const TOOLS = [
     name: 'raw_request',
     description: 'Escape hatch for internal endpoints the typed tools do not cover. GET remains read-only; non-GET requests require confirm:true and report ambiguous transport outcomes. '
       + 'A POST/PUT/PATCH with an EMPTY body ({}, [] or none) is refused before sending (EMPTY_WRITE_BODY): an empty start-workflow body enrolled a phantom execution, and an empty write elicits nothing safe — never probe a write route for its schema. Take the body from describe_endpoint, a builder capture or the source. Pass allowEmptyBody:true only for a route that really takes no body (a bodiless enrol or publish). DELETE is not affected. '
-      + 'SEND-CLASS writes (outbound configs/triggers, a messaging bulk action, Build with AI, the builder test panel, an agent mode other than off, turning on a one-way Lab) also need acknowledge:<ackToken> — the token is in the preview\'s sendClass, beside the consequence; ask the human first (SEND_CLASS_ACK_REQUIRED otherwise). '
+      + 'SEND-CLASS writes (outbound configs/triggers, a messaging bulk action, Build with AI, the builder test panel, a webhook test, an agent mode other than off, turning on a one-way Lab) also need acknowledge:<ackToken> — the token is in the preview\'s sendClass, beside the consequence; ask the human first (SEND_CLASS_ACK_REQUIRED otherwise). '
       + 'host:"ai" targets services.leadconnectorhq.com on the dual-credential AI rail (Bearer + token-id); default "workflow" hits backend.leadconnectorhq.com on the Bearer rail.',
     inputSchema: schema({
       locationId: z.string(),

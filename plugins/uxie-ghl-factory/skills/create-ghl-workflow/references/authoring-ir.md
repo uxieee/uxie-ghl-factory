@@ -322,13 +322,11 @@ reference has no matching producer. Rules that bite:
 - **`custom_webhook` outputs only exist when `saveResponse: true`** and a successful test
   request was saved (the drawer blocks Save on that) — the engine warns otherwise. Same idea
   for `custom_code` (fields = keys of its run-test `output`).
-  ⚠ **No tool runs that test.** build_workflow can write `saveResponse: true`. With that
+  ⚠ **No tool of ours runs that test.** build_workflow can write `saveResponse: true`. With that
   flag and no saved test, it warns that the drawer refuses Save. The drawer's "Send test request" is
-  `POST /workflow/{loc}/run-single-action` `{type: "custom_webhook", contactId | recordId,
-  recordType, contactLess, locationId, attributes}` — in a company workflow `recordType:
-  "business"` and the company id. It SENDS the request (a premium execution). The route and
-  measured body are on the corpus card `30-types/steps/custom_webhook.md`; run it with
-  raw_request only when a saved response is really needed.
+  `POST /workflow/{loc}/run-single-action`. It SENDS the request (a premium execution). Do not
+  run it with raw_request. Ask a person to run the drawer test, or wait until a tool of ours
+  asks first. The route and measured body are on the corpus card `30-types/steps/custom_webhook.md`.
 - Outputs are offered from ANCESTOR steps only (never sibling branches).
 - **In an edit, `N` is the number in the workflow, not in your insert.** Read it on the stored step (`stepIndex`).
   A new step gets the next free one of its type (the highest stored number or `meta.stepIndexCounter`, + 1), in the order
