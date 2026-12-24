@@ -25637,8 +25637,10 @@ var init_define_ENDPOINT_CATALOG = __esm({
           path: "/reporting/calls/get-all-phone-calls-new",
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
-          kind: "write",
-          reach: "source-only",
+          kind: "read",
+          summary: "The rows of Reporting \u203A Call report: length, status, direction, user, chosen outcome, source, recordings; totalRows and totalPages.",
+          note: "A POST that only reads. limit is 50 at most, with skip. callStatus 'completed' is not a talk: a voicemail counts too, so count from 30 seconds on or by the chosen outcome. Run once from a script, 2026-10-07. The official export of messages (channel=Call) gives length and status too.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -25665,8 +25667,10 @@ var init_define_ENDPOINT_CATALOG = __esm({
           path: "/reporting/calls/get-call-status-summary",
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
-          kind: "write",
-          reach: "source-only",
+          kind: "read",
+          summary: "Counts by call status and by length for the same body as get-all-phone-calls-new.",
+          note: "A POST that only reads. The average length divides by all calls, also those of 0 seconds.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -50548,8 +50552,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           path: "/ai-employees/employees/{locationId}/fetch-dashboard-data",
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
-          kind: "write",
-          reach: "source-only",
+          kind: "read",
+          summary: "The numbers of the Conversation AI dashboard for a period: contacts, messages, bookings, handovers and more, each with the period before.",
+          note: "A POST that only reads (201). Body {from, to, channel, metrics[], presetPeriod, employeeIds[]}; metrics such as totalUniqueContacts, totalAppointmentsBookedActions, totalHumanHandoverTriggeredActions. A wrong name answers 422 with the list; totalActionsTriggered is no metric.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -51514,7 +51520,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Changes who sees a smart list. People see it.",
+          summary: "Brings the copies of a shared smart list up to date after a change (body: smartlist_id only). People see it: the new filter.",
           note: "401 with all three sign-ins that we have (live 2026-12-23/24), so only the app can do it.",
           reach: "refused",
           coveredBy: [],
@@ -78035,7 +78041,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "write",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "update_voiceai_agent"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -82662,7 +82670,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         "POST /appengine/smartlist/update_shares": {
           kind: "write",
           reach: "refused",
-          summary: "Changes who sees a smart list. People see it.",
+          summary: "Brings the copies of a shared smart list up to date after a change (body: smartlist_id only). People see it: the new filter.",
           note: "401 with all three sign-ins that we have (live 2026-12-23/24), so only the app can do it."
         },
         "POST /appengine/smartlist/share_with_select": {
@@ -82676,6 +82684,24 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "refused",
           summary: "Shows a smart list to every user of the sub-account. People see it.",
           note: "Not sent by us; update_shares, the same service, answers 401 with all three sign-ins that we have (live 2026-12-23/24). Only the app can do it."
+        },
+        "POST /ai-employees/employees/{locationId}/fetch-dashboard-data": {
+          kind: "read",
+          reach: "proven",
+          summary: "The numbers of the Conversation AI dashboard for a period: contacts, messages, bookings, handovers and more, each with the period before.",
+          note: "A POST that only reads (201). Body {from, to, channel, metrics[], presetPeriod, employeeIds[]}; metrics such as totalUniqueContacts, totalAppointmentsBookedActions, totalHumanHandoverTriggeredActions. A wrong name answers 422 with the list; totalActionsTriggered is no metric."
+        },
+        "POST /reporting/calls/get-all-phone-calls-new": {
+          kind: "read",
+          reach: "proven",
+          summary: "The rows of Reporting \u203A Call report: length, status, direction, user, chosen outcome, source, recordings; totalRows and totalPages.",
+          note: "A POST that only reads. limit is 50 at most, with skip. callStatus 'completed' is not a talk: a voicemail counts too, so count from 30 seconds on or by the chosen outcome. Run once from a script, 2026-10-07. The official export of messages (channel=Call) gives length and status too."
+        },
+        "POST /reporting/calls/get-call-status-summary": {
+          kind: "read",
+          reach: "proven",
+          summary: "Counts by call status and by length for the same body as get-all-phone-calls-new.",
+          note: "A POST that only reads. The average length divides by all calls, also those of 0 seconds."
         }
       }
     };
@@ -147990,8 +148016,8 @@ function putRule(level, selector, wanted) {
     if (d.value === GONE) continue;
     const at5 = level.findIndex((block) => isGroup2(block) && blocks(block.body).some((r) => r.body !== null && splitSelectors(r.prelude).some((s) => plain3(s) === selector) && declarationsOf(r.body).some((x) => isKin(x.prop, d.prop))));
     const before = at5 === -1 ? ours : ours.filter((block) => level.indexOf(block) < at5);
-    const later2 = ours.filter((block) => !before.includes(block));
-    const fixed = later2.filter((block) => has3(block, d.prop, (x) => x === d.prop || CAN_SPLIT.has(x) || coversOf(x).includes(d.prop))).at(-1);
+    const later3 = ours.filter((block) => !before.includes(block));
+    const fixed = later3.filter((block) => has3(block, d.prop, (x) => x === d.prop || CAN_SPLIT.has(x) || coversOf(x).includes(d.prop))).at(-1);
     const home = fixed ?? before.filter((block) => has3(block, d.prop)).at(-1) ?? before.at(-1);
     place.set(home, [...place.get(home) ?? [], d]);
     over.push([d.prop, ours.indexOf(home)]);
@@ -149364,7 +149390,7 @@ var decodeOnce = (p2) => {
   }
 };
 var CONTROL = /[\u0000-\u001f\u007f]/;
-function normalisePath(path) {
+function cleanPath(path) {
   let p2 = String(path ?? "").trim();
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(p2)) {
     try {
@@ -149376,9 +149402,10 @@ function normalisePath(path) {
   }
   p2 = decodeOnce(p2).split(/[?#]/)[0];
   p2 = wirePathname(p2) ?? p2;
-  p2 = p2.toLowerCase().replace(/\/{2,}/g, "/").replace(/\/+$/, "");
+  p2 = p2.replace(/\/{2,}/g, "/").replace(/\/+$/, "");
   return p2.startsWith("/") ? p2 : `/${p2}`;
 }
+var normalisePath = (path) => cleanPath(path).toLowerCase();
 function nonCanonicalPathReason(path) {
   const s = String(path ?? "");
   if (CONTROL.test(s)) return "it contains a control character (tab, CR, LF or similar), which fetch silently drops";
@@ -151103,7 +151130,7 @@ var WRITE_RULES = {
   update_voiceai_agent: {
     next: at3("get_ai_configuration_bundle"),
     // The read is the whole agent, but it keeps the fields in other places and under other names (agentSettings): the tool's own check knows them.
-    writes: [changed({ on: "PUT /voice-ai/agents/{agentId}", again: "/voice-ai/agents/{agentId}", seesAll: true })]
+    writes: ["PUT", "PATCH"].map((method) => changed({ on: `${method} /voice-ai/agents/{agentId}`, again: "/voice-ai/agents/{agentId}", seesAll: true }))
   },
   set_agent_deployment: {
     next: at3("get_ai_configuration_bundle"),
@@ -151578,7 +151605,48 @@ var accountsOfRecord = (json3) => {
   return i < 0 ? [] : [...new Set(layers.slice(0, i + 1).flatMap(accountsOf))];
 };
 var MANY_ACCOUNTS = /^\/(?:snapshots(?:-appengine)?|notifications\/users)(?:\/|\?|$)/i;
-var PAGE_CONTENT = /^\/funnels\/builder\/(?:page\/data|get-versions)$/i;
+var OWNER_FIRST = [
+  {
+    alone: true,
+    within: /^\/(?:funnels|stats)\//i,
+    word: /^funnelId$/i,
+    behind: /^(?!.*page).*(?:funnel|webinar)/i,
+    on: /^\/(?:funnels|stats)(?:\/|$)/i,
+    query: ["funnelId", "funnel", "webinarId"],
+    itself: /^\/funnels\/funnel\/fetch\//i,
+    rows: /^\/funnels\/(?:lookup|page)\/list$/i,
+    record: (id, account) => `/funnels/funnel/fetch/${encodeURIComponent(id)}${account ? `?locationId=${encodeURIComponent(account)}` : ""}`
+  },
+  { within: /^\/(?:funnels|funnel-ai[\w-]*|preview)\//i, word: /^pageId$/i, behind: /^(?:pages?|page-data|page-domain|funnel-page|preview)$/i, on: /^\/funnels\/builder\/(?:page\/data|get-versions)$/i, query: ["pageId"], itself: /^\/funnels\/page\/[^/]+$/i, record: (id) => `/funnels/page/${encodeURIComponent(id)}` }
+];
+var SAYS_ITSELF = /^\/(?:opportunities\/search|objects\/[^/]+\/records\/search)$/i;
+var SWEEP = "list_account_entities shows the bots, workflows and more of this account in one call";
+var recordOfBot = (id, account) => id.includes("-") ? { rail: "ai", reads: ["super-agent/agents", "agents"].map((kind) => `/agent-studio/${kind}/${id}?locationId=${account}`), list: "get_ai_configuration_bundle shows the Managed Agents of this account (list_account_entities does not)" } : { rail: "ai", reads: [id.length === 24 ? `/voice-ai/agents/${id}?locationId=${account}` : `/ai-employees/employees/${id}`], list: SWEEP };
+var inList = (path, what) => (_, account) => ({ rail: "jwt", ofList: true, reads: [path.replace("{loc}", account)], list: `raw_request GET ${path.replace("{loc}", "<this account>")} shows the ${what} of this account` });
+var anyId = (v) => [.../* @__PURE__ */ new Set([...exactIds(v), ...wordsIn(v).filter((w) => isObjectId(w) && !/^\d{1,3}$/.test(w))])];
+var ASKED = [
+  [/^(?:agent|employee|bot)Ids?$/i, recordOfBot],
+  [/^workflowIds?$/i, (id, account) => ({ rail: "jwt", reads: [`/workflow/${account}/${id}`], list: SWEEP })],
+  [/^contactIds?$/i, (id) => ({ rail: "jwt", reads: [`/contacts/${id}`], list: "raw_request POST /contacts/search {locationId, page, pageLimit, query} shows the contacts of this account (list_account_entities does not)" })],
+  [/^(?:numberPoolIds?|selectedPool)$/i, inList("/phone-system/number-pools?locationId={loc}", "number pools"), anyId],
+  [/^dispositions?(?:Ids?)?$/i, inList("/phone-system/call-dispositions?locationId={loc}&page=1&limit=50", "call outcomes"), anyId]
+];
+var MOST_ASKED = 25;
+var camel = (word) => word.replace(/[_\s-]+(\w)/g, (_, c) => c.toUpperCase());
+var inWords = (v) => {
+  if (Array.isArray(v)) return v.map(inWords);
+  if (!isMap4(v)) return v;
+  const word = ["field", "key"].map((k) => v[k]).find((x) => typeof x === "string"), out = {};
+  for (const [key, x] of Object.entries(v)) out[word && /^values?$/.test(key) ? camel(word) : key] = inWords(x);
+  return out;
+};
+function* askedIn(value, account, at4 = []) {
+  for (const o of [value].flat(Infinity).filter(isMap4)) for (const [key, v] of Object.entries(o)) {
+    const [, record2, idsOf2 = exactIds] = ASKED.find(([word]) => word.test(camel(key))) ?? [];
+    if (record2) for (const id of [v].flat(Infinity).flatMap(idsOf2)) yield { at: [...at4, key], id, ...record2(id, account) };
+    yield* askedIn(v, account, [...at4, key]);
+  }
+}
 var LIST_OF_ACCOUNTS = /^\/locations\/search(?:\/|$)/i;
 async function readAccounts(gw) {
   const ids3 = /* @__PURE__ */ new Set();
@@ -151769,12 +151837,12 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
       `Nothing was sent.${ofServer(id)} If the object has moved to this account, read it by itself first (${row ? `GET ${String(row).split("?")[0]}` : "its own GET, with its id at the end of the path"}): when that answer names this account, the same call goes through.`
     );
   };
-  const readsTheirs = ({ method, path }) => {
+  const readsTheirs = ({ method, path, body: body3 }) => {
     if (MANY_ACCOUNTS.test(String(path))) return null;
     const { wire, parts, at: at4 } = objectsOf(method, path), i = at4.find((x) => !NO_OBJECT.test(parts[x - 1]) && isTheirs(parts[x]));
     if (i !== void 0 && !(method === "GET" && i === parts.length - 1)) return isOf(parts[i], `the path of this ${method} request`, wire.slice(0, i + 1).join("/"));
-    const named6 = [...objectsNamed(fieldsOf(path), true)].find(({ id }) => isTheirs(id));
-    return named6 ? isOf(named6.id, `"${nameOf3(named6.at) || "a value"}" in the query of this ${method} request`) : null;
+    const named6 = [...objectsNamed(fieldsOf(path), true), ...method === "GET" ? [] : objectsNamed(inWords(asJson(body3)), true)].find(({ id }) => isTheirs(id));
+    return named6 ? isOf(named6.id, `"${nameOf3(named6.at) || "a value"}" in the ${method === "GET" ? "query" : "query or the body"} of this ${method} request`) : null;
   };
   const movedHere = ({ method, path }, json3) => {
     const { parts, at: at4 } = objectsOf(method, path), id = parts[at4.at(-1)];
@@ -151848,7 +151916,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     return fail(
       CODES.LOCATION_FORBIDDEN,
       `nobody can say whose object ${[open2.size && `${word ? `"${word}" in ` : ""}the path of this ${method} request names`, list8 && `${list8} in this ${method} request names`].filter(Boolean).join(", and whose object ")}: HighLevel takes the id of every account of this login`,
-      `Nothing was sent. ${!open2.size ? "" : !read ? "No read of the catalogue shows it. " : `GET ${read.get} ${{ failed: "was asked and gave no answer", foreign: "was asked and names another account too", silent: "was asked and names no account" }[read.how]}. `}${lists}${lists && !list8 ? "" : `Find ${[open2.size && !lists && "the object", list8].filter(Boolean).join(" and ")} in a list of this account: when the request for the list names this account (locationId in the query, or in the path of a known route) or an object that is known as ours, the server remembers the rows, and the same call goes through. `}If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.${alsoToHold({ method, path, body: content })}`
+      `Nothing was sent. ${!open2.size ? "" : !read ? "No read of the catalogue shows it. " : `GET ${read.get} ${{ failed: "was asked and gave no answer", foreign: "was asked and names another account too", silent: "was asked and names no account" }[read.how]}. `}${lists}${lists && !list8 ? "" : `Find ${[open2.size && !lists && "the object", list8].filter(Boolean).join(" and ")} in a list of this account: list_account_entities reads pipelines, calendars, bots, workflows, forms and more in one call. Any other list counts too when its request names this account (locationId in the query, or in the path of a known route) or an object that is known as ours: the server remembers the rows, and the same call goes through. `}If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.${alsoToHold({ method, path, body: content })}`
     );
   };
   const askedFor = ({ method, path, body: body3 }) => {
@@ -151857,17 +151925,74 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const second = [...parts, ...wordsIn(fields2)].some((x) => allowed.has(x) && x !== account);
     return at4.at(-1) === parts.length - 1 || !account || second || above.some((owner) => owner !== account) || [...objectsNamed([...fields2, asJson(body3)], true)].some(({ id }) => !allowed.has(id) && seenBy(state2).get(id) !== account) ? null : account;
   };
-  const pageFirst = async (target, { path }, options) => {
-    if (!PAGE_CONTENT.test(partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/"))) return null;
-    for (const id of new Set(fieldsOf(path).flatMap((field2) => wordsIn(field2.pageId)))) {
+  const namedBy = ({ within, word, behind, on, query, itself, rows: rows3 }, method, path) => {
+    const parts = partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/").split("/"), route2 = parts.join("/");
+    if (itself.test(route2)) return [];
+    const known = String(method === "GET" && rowOf2(method, route2) || "").split("?")[0].replace(/\/+$/, "").split("/"), row = known.length === parts.length ? known : null;
+    const holds2 = (part, i) => row ? word.test(row[i].replace(/[{}]/g, "")) || /^\{id\d*\}$/i.test(row[i]) && behind.test(row[i - 1]) : isObjectId(part) && behind.test(parts[i - 1] ?? "");
+    return [...method === "GET" && within.test(route2) ? parts.filter(holds2).flatMap(wordsIn) : [], ...on.test(route2) && !rows3?.test(route2) ? fieldsOf(path).flatMap((field2) => query.flatMap((key) => wordsIn(field2[key]))) : []];
+  };
+  const bodyFirst = async ({ path, body: body3 }) => {
+    const route2 = partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/"), known = (id) => mine().has(seenBy(state2).get(id)), asks = /* @__PURE__ */ new Map(), isRaw = tool.name === "raw_request";
+    if (SAYS_ITSELF.test(route2)) return null;
+    for (const x of askedIn([...fieldsOf(path), inWords(asJson(body3))], named5[0])) if (!known(x.id) && !asks.has(x.id)) asks.set(x.id, x);
+    if (asks.size > MOST_ASKED) return fail(
+      CODES.LOCATION_FORBIDDEN,
+      `this POST request names ${asks.size} objects that no answer has shown yet, and more than ${MOST_ASKED} are not looked up one by one`,
+      `Nothing was sent, and nothing was read. ${[...new Set([...asks.values()].map((x) => x.list))].join(". ")}. The server remembers what such a list shows, and then the same call goes through. Or send it with ${MOST_ASKED} at a time.`
+    );
+    for (const { at: at4, id, rail, reads, ofList, list: list8 } of asks.values()) {
+      if (known(id)) continue;
+      const word = `"${nameOf3(at4)}" in the query or the body of this POST request`, tried = [];
+      let owners = [], isBusy = false;
+      for (const read of reads) {
+        let answer = null;
+        try {
+          answer = await deps.makeGw({ loc: named5[0], rail, state: state2 }).call("GET", read);
+        } catch (error51) {
+          if (error51?.code) throw error51;
+        }
+        const rows3 = answer?.ok ? recordsIn(answer.json).filter((o) => hasId(o)) : [], ownersOf = (o) => {
+          const said5 = [...new Set(accountsOf(o))];
+          return ofList && !said5.length ? [named5[0]] : said5;
+        };
+        if (ofList) for (const o of rows3) {
+          const [account, second] = ownersOf(o);
+          if (account && !second) keep(seenBy(state2), String(o.id ?? o._id), account);
+        }
+        const object3 = rows3.find((o) => [o.id, o._id].some((x) => String(x) === id));
+        owners = object3 ? ownersOf(object3) : [];
+        if (owners.length) break;
+        isBusy ||= !answer || answer.status === 429 || answer.status >= 500;
+        tried.push(`GET ${read.split("?")[0].replace(id, "{id}").replace(named5[0], "{locationId}")} ${!answer ? "gave no answer" : !answer.ok ? `answers HTTP ${answer.status}` : ofList ? "does not hold it" : "names no account"}`);
+      }
+      if (owners.length === 1) keep(seenBy(state2), id, owners[0]);
+      if (owners.some((x) => !mine().has(x))) return refusal2(`${word} names an object of another account${owners.every((x) => allowed.has(x)) ? " than the one that the call names" : ""}`);
+      if (owners.length || isRaw && args.ownerUnknown === "checked") continue;
+      return fail(
+        CODES.LOCATION_FORBIDDEN,
+        `nobody can say whose object ${word} names: ${tried.join(", and ")}, and the answer to this request would not say it either`,
+        `Nothing was sent. ${isBusy ? "Send the same call again in a minute. " : ""}${list8}: take the id from there, and the same call goes through. Only for an object that is deleted, and that you know as one of this account: ${isRaw ? "" : `raw_request POST ${route2} with `}ownerUnknown:"checked", for this one call.`
+      );
+    }
+    return null;
+  };
+  const ownerFirst = async ({ method, path }) => {
+    for (const row of OWNER_FIRST) for (const id of new Set(method === "GET" || !row.alone ? namedBy(row, method, path) : [])) {
       if (mine().has(seenBy(state2).get(id))) continue;
-      const record2 = `/funnels/page/${encodeURIComponent(id)}`, answer = await target.call("GET", record2, void 0, options);
+      const record2 = row.record(id, named5[0]), answer = await deps.makeGw({ loc: named5[0], rail: "jwt", state: state2 }).call("GET", record2);
+      let said5 = answer?.json;
       if (!answer?.ok) {
-        if (answer?.status === 404) continue;
+        if (answer?.status === 404 && !row.alone) continue;
         return answer;
       }
-      lookAt(answer.json, record2, "GET");
-      remember(state2, answer.json, "", theirs());
+      if (row.alone) {
+        const owners = accountsOfRecord(said5);
+        said5 = { _id: id, locationId: owners[0] };
+        if (owners.length !== 1) stop(fail(CODES.VERIFY_UNCLEAR, `nobody can say whose funnel this is: its record names ${owners.length ? "more than one account" : "no account"}`, "Nothing of it is shown, and this request changed nothing. find_ghl_site with list:true shows the funnels of this account."));
+      }
+      lookAt(said5, record2, "GET");
+      remember(state2, said5, "", theirs());
     }
     return null;
   };
@@ -151884,10 +152009,10 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (from && !answers.some((x) => x.path === from)) await send(() => target.call("GET", from, void 0, options), target, "GET", from, void 0, options).catch((error51) => {
       if (violation) throw error51;
     });
-    const unknown2 = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown2 ?? (isWrite ? null : readsTheirs(request));
+    const unknown2 = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown2 ?? (isWrite ? null : readsTheirs(request) ?? (verb === "GET" ? null : await bodyFirst(request)));
     if (fault) stop(fault);
     if (listOf3(state2).status !== "on") requests.push(request);
-    const answer = await pageFirst(target, request, options) ?? await run();
+    const answer = await ownerFirst(request) ?? await run();
     if (!answer?.ok) return answer;
     if (changes) landed += 1;
     lookAt(answer.json, path, verb, changes);
@@ -163316,11 +163441,11 @@ function layOver2(setting, stored2, given) {
   if (!hasParts(given)) return given;
   return Object.fromEntries(Object.entries({ ...stored2, ...given }).filter(([k, v]) => !PARTS2[setting].includes(k) || v !== null && v !== ""));
 }
-function laterPart(setting, earlier, later2) {
-  if (later2 !== null && !hasParts(later2) && !(setting === "window" && typeof later2 === "boolean")) throw new IRError("SETTINGS_VALUE", `${wrongShape(setting)} \u2014 got ${JSON.stringify(later2)}`);
-  if (later2 === null || later2 === false || earlier === void 0 || earlier === true) return later2;
+function laterPart(setting, earlier, later3) {
+  if (later3 !== null && !hasParts(later3) && !(setting === "window" && typeof later3 === "boolean")) throw new IRError("SETTINGS_VALUE", `${wrongShape(setting)} \u2014 got ${JSON.stringify(later3)}`);
+  if (later3 === null || later3 === false || earlier === void 0 || earlier === true) return later3;
   const from = hasParts(earlier) ? earlier : Object.fromEntries(PARTS2[setting].map((k) => [k, null]));
-  return { ...from, ...later2 };
+  return { ...from, ...later3 };
 }
 var HHMM3 = /^([01]\d|2[0-3]):[0-5]\d$/;
 var EMAIL = /^[^\s@{}]+@[^\s@{}]+\.[^\s@{}]+$/;
@@ -248679,6 +248804,17 @@ function compilePrompts(v) {
   }
   return { ...v };
 }
+var BY_PATCH = ["agentName", "agentWorkingHours"];
+var baseCode = (code) => code.trim().split(/[-_]/)[0].toLowerCase();
+var OLD_MODEL = "gpt-4o";
+var isUnsettled = (record2) => typeof record2?.provider === "string" && record2.provider !== "lc" && typeof record2.agentSettings?.voice?.provider === "string" && record2.agentSettings.voice.provider !== record2.provider;
+function warningsFor(current, spec, { isPatch, cut: cut3 }) {
+  const seen = current.agentSettings?.voice?.provider, own = current.provider, says = [];
+  if (isUnsettled(current)) says.push(`This agent shows the voice provider ${seen} beside its own ${own}: it is a copy, or an agent of an older version. ${isPatch ? `A first change can set it to ${own}: seen live on a copy, with the name alone.${"agentName" in spec ? "" : " The hours as the first change of a copy were not run."}` : "This save can change more than you name (seen: the model gpt-4o became gpt-4.1, and another voice provider). The answer lists it."}`);
+  else if (!isPatch && spec.llmModel === void 0 && readFlat(current, "llmModel") === OLD_MODEL) says.push(`This agent has the model ${OLD_MODEL}: a save like this once made gpt-4.1 of it, with another voice provider. The answer lists what changed.`);
+  if (cut3) says.push(`This save sends only ${cut3.sent} of its languages (${cut3.stored.join(", ")}): HighLevel refuses two in this place for a speech-to-speech model.${cut3.isKept ? " s2sBehaviour holds them all." : ` ${cut3.next}`}`);
+  return says.join(" ");
+}
 function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}) {
   if (!agentId) throw new IRError2("MISSING_FIELD", "update_voiceai_agent requires agentId");
   if (!isObj4(current)) throw new IRError2("SCHEMA", "the CURRENT agent record is required \u2014 read it first");
@@ -248696,7 +248832,10 @@ function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}
       throw new IRError2("SCHEMA", `${k} must be ${lo}\u2013${hi} (${msg}). The provider enforces this AFTER GHL stores the value, so an out-of-range write leaves the agent diverged; it is refused here. Nothing was sent.`);
     }
   }
-  const body3 = { locationId: locationId ?? current.locationId };
+  const at4 = locationId ?? current.locationId;
+  const isPatch = Object.keys(spec).every((k) => BY_PATCH.includes(k));
+  const willSpeak = spec.llmModel === void 0 ? current.provider === "lc" : isS2sModel(spec.llmModel);
+  const body3 = { locationId: at4 };
   if ("knowledgeBasePrompt" in spec && !("knowledgeBaseIds" in spec)) {
     const ids3 = Array.isArray(current.knowledgeBaseIds) ? current.knowledgeBaseIds : [];
     if (!ids3.length) {
@@ -248712,8 +248851,8 @@ function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}
       if (refused2.length) {
         throw new IRError2("SPEC_KEY_UNAPPLIED", `${k}.${refused2.join(", ")} is read-only: the agent read carries it but the write refuses it (422 "should not exist"). Drop it from the spec. Nothing was sent.`);
       }
-      const stored2 = readFlat(current, k);
-      body3[k] = writable(k, { ...isObj4(stored2) ? stored2 : {}, ...v });
+      const stored3 = readFlat(current, k);
+      body3[k] = writable(k, { ...isObj4(stored3) ? stored3 : {}, ...v });
     } else if (k === "prompts") {
       body3[k] = compilePrompts(v);
     } else if (k === "disabledPrompts") {
@@ -248731,6 +248870,9 @@ function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}
       if (!Array.isArray(v) || !v.length || v.some((x) => typeof x !== "string" || !x.trim())) {
         throw new IRError2("SCHEMA", "languages must be a non-empty array of language codes (the builder's multi-select; it replaces the stored list)");
       }
+      if (willSpeak && v.length > 1) {
+        throw new IRError2("SPEC_KEY_UNAPPLIED", `a speech-to-speech agent takes no list of languages here (HighLevel answers 422 "No single speech-to-text provider supports this combination"). ${spec.llmModel === void 0 ? "Send" : "Change llmModel in its own call, then send"} {"s2sBehaviour":{"languages":${JSON.stringify([...new Set(v.map(baseCode))])}}}. Nothing was sent.`);
+      }
       body3[k] = [...v];
     } else if (k === "beginAfterUserSilenceMs") {
       const mode = spec.welcomeMessageMode ?? readFlat(current, "welcomeMessageMode");
@@ -248745,9 +248887,38 @@ function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}
     expected[k] = body3[k];
   }
   const storedLanguages = current.agentSettings?.languages;
-  const carried = !("languages" in spec) && Array.isArray(storedLanguages) && storedLanguages.length ? [...storedLanguages] : null;
+  const stored2 = Array.isArray(storedLanguages) && storedLanguages.length ? [...storedLanguages] : null;
+  const carried = !("languages" in spec) && stored2 ? willSpeak ? stored2.slice(0, 1) : stored2 : null;
+  const setKeys = Object.keys(spec);
+  const warned = (patch, short = null) => {
+    const warning = warningsFor(current, spec, { isPatch: patch, cut: short });
+    return warning ? { warning } : {};
+  };
+  if (isPatch) {
+    const { locationId: _query, ...fields2 } = body3;
+    return { method: "PATCH", path: `/voice-ai/agents/${agentId}`, writePath: `/voice-ai/agents/${agentId}?locationId=${encodeURIComponent(at4)}`, locationId: at4, body: fields2, expected, setKeys, ...stored2 ? { languages: willSpeak ? stored2.slice(0, 1) : stored2, storedLanguages: stored2, codes: willSpeak ? [...new Set(stored2.map(baseCode))] : null } : {}, ...warned(true) };
+  }
   if (carried) body3.languages = carried;
-  return { method: "PUT", path: `/voice-ai/agents/${agentId}`, body: body3, expected, setKeys: Object.keys(spec), ...carried ? { carried: { languages: carried } } : {} };
+  const codes = carried && carried.length < stored2.length ? [...new Set(stored2.map(baseCode))] : null, holdsAll = (list8) => Array.isArray(list8) && codes.every((c) => list8.includes(c));
+  const cut3 = codes && {
+    sent: carried[0],
+    stored: stored2,
+    codes,
+    isKept: holdsAll(spec.s2sBehaviour?.languages ?? (spec.llmModel === void 0 ? readFlat(current, "s2sBehaviour")?.languages : null)),
+    next: `Send {"s2sBehaviour":{"languages":${JSON.stringify(codes)}}} next, or it speaks only ${carried[0]}.`
+  };
+  return {
+    method: "PUT",
+    path: `/voice-ai/agents/${agentId}`,
+    writePath: `/voice-ai/agents/${agentId}`,
+    locationId: at4,
+    body: body3,
+    expected,
+    setKeys,
+    ...carried ? { carried: { languages: carried } } : {},
+    ...cut3 ? { cut: cut3 } : {},
+    ...warned(false, cut3)
+  };
 }
 var same7 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 var KB_KEYS = ["knowledgeBaseIds", "knowledgeBasePrompt"];
@@ -248778,24 +248949,28 @@ function readNames(key) {
   if (key === "welcomeMessage") return ["welcomeMessage", "agentWelcomeMessage"];
   return [key, `agentSettings.${key}`];
 }
-async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: serverMessage2 }) {
+var WAIT_MS = 2e3;
+var later2 = (ms) => new Promise((done) => {
+  setTimeout(done, ms);
+});
+async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: serverMessage2, sleep = later2 }) {
   const read = async () => {
-    const r = await gw.call("GET", `${plan2.path}?locationId=${encodeURIComponent(plan2.body.locationId)}`);
+    const r = await gw.call("GET", `${plan2.path}?locationId=${encodeURIComponent(plan2.locationId)}`);
     const record2 = r?.ok ? r.json?.agent ?? r.json : null;
     return Object.keys(record2 ?? {}).some((k) => k !== "traceId") ? record2 : null;
   };
-  const put = await gw.call("PUT", plan2.path, plan2.body);
-  const after = await read();
+  const put = await gw.call(plan2.method, plan2.writePath, plan2.body);
+  let after = await read();
   if (!after) return { ok: false, code: "AGENT_VERIFY_UNREACHABLE", detail: "the write answered but the agent could not be re-read; nothing is proven" };
   if (!put?.ok) {
     const stored2 = plan2.setKeys.filter((k) => !same7(readFlat(after, k), readFlat(before, k)));
     const message = serverMessage2(put?.json) ?? `HTTP ${put?.status ?? "?"}`;
     if (!stored2.length) return { ok: false, code: "AGENT_UPDATE_FAILED", status: put?.status ?? null, detail: message, written: [] };
-    const undo = { locationId: plan2.body.locationId, ...plan2.carried ?? {} };
+    const undo = plan2.method === "PATCH" ? {} : { locationId: plan2.locationId, ...plan2.carried ?? {} };
     for (const k of stored2) {
-      undo[k] = k === "prompts" ? Object.fromEntries(Object.keys(plan2.body.prompts).map((s) => [s, before?.prompts?.[s] ?? null])) : writable(k, readFlat(before, k));
+      undo[k] = k === "prompts" ? Object.fromEntries(Object.keys(plan2.body.prompts).map((s) => [s, before?.prompts?.[s] ?? null])) : writable(k, readFlat(before, k) ?? (k === "agentWorkingHours" ? [] : void 0));
     }
-    const u = await gw.call("PUT", plan2.path, undo);
+    const u = await gw.call(plan2.method, plan2.writePath, undo);
     const again = await read();
     const diverged = stored2.filter((k) => !same7(readFlat(again, k), readFlat(before, k)));
     const restored = diverged.length === 0 && Boolean(u?.ok);
@@ -248828,6 +249003,28 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
       values: values2,
       warning: `The refusal came back AFTER GHL stored [${stored2.join(", ")}] \u2014 the GHL record and the voice provider disagreed. The previous values were written back and read back (data.values shows sent / stored / restored / now).`
     };
+  }
+  const asBefore = (record2) => plan2.setKeys.filter((k) => !same7(readFlat(record2, k), plan2.body[k]) && same7(readFlat(record2, k), readFlat(before, k)));
+  if (plan2.method === "PATCH" && asBefore(after).length) {
+    await sleep(WAIT_MS);
+    const again = await read();
+    if (!again) return { ok: false, code: "AGENT_VERIFY_UNREACHABLE", detail: `HighLevel answered yes, the first read showed ${asBefore(after).join(" and ")} as before, and the second read gave no agent: nobody knows if it is saved. Read the agent before you send it again` };
+    after = again;
+  }
+  const inSpeechHolds = (codes) => {
+    const list8 = readFlat(after, "s2sBehaviour")?.languages;
+    return Array.isArray(list8) && codes.every((c) => list8.includes(c));
+  }, notes = plan2.cut && !inSpeechHolds(plan2.cut.codes) ? [`A speech-to-speech agent keeps its languages in s2sBehaviour. ${plan2.cut.next}`] : [];
+  const languagesOf = (record2) => record2?.agentSettings?.languages;
+  let isLost = plan2.languages && !same7(languagesOf(after), plan2.storedLanguages);
+  if (isLost) {
+    await gw.call(plan2.method, plan2.writePath, { languages: plan2.languages });
+    const again = await read();
+    if (again) {
+      after = again;
+      isLost = !same7(languagesOf(after), plan2.languages);
+      if (!isLost) notes.push(plan2.languages.length === plan2.storedLanguages.length ? "HighLevel emptied the list of languages with this change; it was put back and read." : `HighLevel emptied the list of languages with this change. ${plan2.languages[0]} was put back and read: beside a speech-to-speech model HighLevel refuses more than one here.${inSpeechHolds(plan2.codes) ? " s2sBehaviour holds them all." : ` Send {"s2sBehaviour":{"languages":${JSON.stringify(plan2.codes)}}} for the others.`}`);
+    }
   }
   const confirmed = [];
   const mismatches = [];
@@ -248862,6 +249059,14 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
     if (kbChange && k === "actions" && nonKb(b[k]) === nonKb(a[k])) continue;
     if (kbChange && k === "actionIds" && same7((b[k] ?? []).filter((x) => !kbIds.has(x)), (a[k] ?? []).filter((x) => !kbIds.has(x)))) continue;
     if (same7(b[k], a[k])) continue;
+    if (k === "agentSettings.voice" && isObj4(b[k]) && isObj4(a[k]) && a[k].provider !== b[k].provider && a[k].provider === after.provider && same7({ ...b[k], provider: null }, { ...a[k], provider: null })) {
+      notes.push(`The voice provider reads ${a[k].provider} now, before ${b[k].provider}: a copy, or an agent of an older version, gets its own back at a change. The voice id is the same; nobody has compared the sound.`);
+      continue;
+    }
+    if ((modelChange || plan2.cut || plan2.codes) && k === "agentSettings.languages" && same7(a[k], plan2.body.languages ?? plan2.languages)) {
+      cascade.push({ key: k, before: b[k], after: a[k] });
+      continue;
+    }
     if (k === "agentPrompt" && isRetemplate(b[k], a[k])) {
       retemplated.push({ key: k, from: oldName, to: newName });
       continue;
@@ -248890,6 +249095,10 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
       if (!same7(sb[k], sa[k])) changed2.push({ key: `agentSettings.s2sBehaviour.${k}`, before: sb[k], after: sa[k] });
     }
   }
+  if (plan2.setKeys.includes("agentName") && typeof oldName === "string" && oldName.trim().length > 1 && typeof newName === "string" && oldName !== newName) {
+    const left = ["agentPrompt", "welcomeMessage"].filter((k) => !plan2.setKeys.includes(k)).map((k) => [k, String(readFlat(after, k) ?? "").split(newName).join("").split(oldName).length - 1]).filter(([, n]) => n > 0);
+    if (left.length) notes.push(`The old name "${oldName}" still stands in ${left.map(([k, n]) => `${k} (${n === 1 ? "once" : `${n} times`})`).join(" and ")}: callers hear it there. Change these texts in a call of their own, if they must hear the new name.`);
+  }
   const verification = { verified: mismatches.length === 0 && confirmed.length > 0, confirmed, mismatches };
   const collateral = {
     unchanged: changed2.length === 0,
@@ -248903,7 +249112,21 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
       code: "AGENT_COLLATERAL_CHANGED",
       verification,
       collateral,
-      detail: `the update moved ${changed2.length} field(s) it was not asked to touch: ${changed2.map((c) => c.key).join(", ")}`
+      ...notes.length ? { notes } : {},
+      detail: `the update moved ${changed2.length} field(s) it was not asked to touch: ${changed2.map((c) => c.key).join(", ")}${isLost ? `. The list of languages was emptied and did not go back: send it with update_voiceai_agent ${JSON.stringify(plan2.codes?.length > 1 ? { s2sBehaviour: { languages: plan2.codes } } : { languages: plan2.languages })}` : ""}`
+    };
+  }
+  const unsaved = plan2.method === "PATCH" ? asBefore(after) : [];
+  if (unsaved.length) {
+    const saved = plan2.setKeys.filter((k) => !unsaved.includes(k));
+    return {
+      ok: false,
+      code: "AGENT_VERIFY_MISMATCH",
+      verification,
+      collateral,
+      unsaved,
+      ...notes.length ? { notes } : {},
+      detail: `HighLevel answered yes and saved ${saved.length ? `${saved.join(" and ")}, but not ${unsaved.join(" and ")}` : `nothing of ${unsaved.join(" and ")}`}: two reads show it as before`
     };
   }
   if (mismatches.length) {
@@ -248912,10 +249135,11 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
       code: "AGENT_VERIFY_MISMATCH",
       verification,
       collateral,
+      ...notes.length ? { notes } : {},
       detail: `accepted but not stored as sent: [${mismatches.join(", ")}] \u2014 e.g. backchannelWords reads back [] while enableBackchannel is off`
     };
   }
-  return { ok: true, verification, collateral };
+  return { ok: true, verification, collateral, ...notes.length ? { notes } : {} };
 }
 
 // ../engines/ai/voiceai-compiler.mjs
@@ -250469,6 +250693,13 @@ var calendarFault = (state2, id) => !["missing", "off"].includes(state2) ? null 
   repair: "Switch the calendar on, or choose one that is on.",
   says: `The calendar ${id} ${state2 === "missing" ? "does not exist in this account" : "is a draft or switched off. HighLevel's own screen does not take such a calendar for a booking"}.`
 };
+var skillsFault = (config2, id) => !list7(config2?.plugins).some((p2) => p2?.slug === "default" && p2.allSkills === true) ? null : {
+  code: "ALL_SKILLS",
+  sure: "certain",
+  place: "config.plugins",
+  says: "It may use every built-in skill of HighLevel: it can write to every contact and change records, whatever its prompt says. HighLevel's own build sets this, also when it was asked for reading only.",
+  repair: `Name only the skills that it needs, before a publish: raw_request PUT /agent-studio/super-agent/agents/${id} (host ai), body {locationId, config}: the config as you read it, with plugins [{slug:"default", name:"Default", allSkills:false, skills:[\u2026]}]. The skill ids: GET /agent-studio/plugins/default.`
+};
 var PRODUCT = { conversation_ai: "chat", voice_ai: "voice", agent_studio: "managed" };
 var tidy = (given) => ({
   ...given,
@@ -250566,7 +250797,8 @@ function checkAgent(given, facts) {
     else if (isMap9(m)) add({ code: "MODEL_NOT_OFFERED", sure: "likely", place, says: `HighLevel retires the model ${id}${m.retires ? ` on ${m.retires.slice(0, 10)}` : ""}${m.instead ? ` and names ${m.instead} instead` : ""}.`, repair: "Choose a model on purpose (update_convai_agent llm)." });
   }
   if (agent.kind === "managed") {
-    if (list7(detail.config?.plugins).some((p2) => p2?.slug === "default" && p2.allSkills === true)) add({ code: "ALL_SKILLS", sure: "certain", place: "config.plugins", says: "It may use every built-in skill of HighLevel. Some of them change contacts and send messages.", repair: 'Name the skills that it needs: plugins [{slug:"default", allSkills:false, skills:[\u2026]}].' });
+    const f = skillsFault(detail.config, agent.id);
+    if (f) add(f);
     return found;
   }
   if (agent.kind === "voice" && ["admins", "allUsers"].some((k) => detail.sendPostCallNotificationTo?.[k] === true)) add({ code: "REPORT_TO_EVERYBODY", sure: "likely", place: "sendPostCallNotificationTo", says: `After each call HighLevel sends a report to all ${detail.sendPostCallNotificationTo.allUsers === true ? "users of the account" : "admins of the account (its own first setting)"}.`, repair: "If nobody wants it: update_voiceai_agent sendPostCallNotificationTo, with the people by name." });
@@ -250626,6 +250858,12 @@ function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
       if (!r.ok || !Array.isArray(rows3) || !rows3.length) return unread(r, "the list of calendars came back empty or in another form");
       const row = rows3.find((c) => idOf9(c) === id);
       return row === void 0 || row.deleted === true ? { state: "missing" } : typeof row.isActive === "boolean" ? { state: row.isActive ? "on" : "off" } : { state: null, why: "the list does not say if a calendar is on" };
+    },
+    /** The settings of a Managed Agent, draft or published. */
+    async managed(id) {
+      const r = await read(ai, `/agent-studio/super-agent/agents/${enc8(id)}?locationId=${loc2}`), found = r.json?.agent ?? r.json;
+      if (!r.ok || idOf9(found) !== id) return unread(r, "the answer is not this agent");
+      return Array.isArray(found.config?.plugins) ? { state: found.config } : { state: null, why: "its skills came in another form" };
     },
     async workflow(id) {
       const r = await read(backend, `/workflow/${loc2}/${enc8(id)}`);
@@ -250733,7 +250971,7 @@ var ruleForm = (body3) => {
   const held = !isMap10(details) ? void 0 : ["calendarId", "calendarIds", "calendarActionType"].some((k) => k in details) ? "appointmentBooking" : !voice && "finalMessage" in details ? "humanHandOver" : void 0;
   return { type: type === void 0 || type === null ? held : type === "APPOINTMENT_BOOKING" ? "appointmentBooking" : voice ? void 0 : type, name: body3.name, details };
 };
-var ACTION_ROUTE = /^\/(?:ai-employees|voice-ai)\/actions(?:\/[^/]+)?\/?$/i;
+var ACTION_ROUTE = /^\/(?:ai-employees|voice-ai)\/actions(?:\/[^/]+)?$/i;
 async function actionRefusal(bodies, states) {
   const faults = [], notes = [];
   let read = false;
@@ -250749,6 +250987,13 @@ async function actionRefusal(bodies, states) {
   }
   if (!faults.length) return { refusal: null, notes: [...new Set(notes)], read };
   return { refusal: { ...fail(CODES.VALIDATION_FAILED, faults.map((f) => `${f.place}: ${f.says}`).join(" "), `Nothing was written. ${[...new Set(faults.map((f) => f.repair))].join(" ")} Then send the call again.`), data: { faults: faults.map(({ code, place, says, repair }) => ({ code, place, says, repair })) } }, notes };
+}
+var PUBLISH_ROUTE = /^\/agent-studio\/(?:super-agent\/agents|managed-agents)\/([^/]+)\/publish$/i;
+async function publishLook(method, path, states) {
+  const id = method === "POST" && PUBLISH_ROUTE.exec(path)?.[1];
+  if (!id) return null;
+  const { state: state2, why } = await states.managed(id), fault = state2 && skillsFault(state2, id), asks = (rule2, says) => ({ rule: rule2, class: "send", consequence: `This publish makes the agent run. ${says}` });
+  return { read: true, notes: [], sendClass: !state2 ? asks("agent-skills-not-read", `Nobody could read which skills it may use (${why}): with every skill it can write to every contact. Read config.plugins first, or get a yes for an agent that may do that.`) : fault ? asks("agent-with-every-skill", `${fault.says} Name only the skills that it needs first, or get a yes for all of them.`) : null };
 }
 var HOW_TO_READ = 'get_ai_agent_options product:"conversation_ai"';
 var offered = (rows3) => rows3.map((m) => `${m.value} (${[m.label, Number.isFinite(m.costTier) ? `price tier ${m.costTier}` : null, m.default === true ? "the default" : null].filter(Boolean).join(", ")})`).join(", ");
@@ -254339,12 +254584,14 @@ var TOOLS2 = [
     name: "update_voiceai_agent",
     description: describe3(
       "update_voiceai_agent",
-      "Change an EXISTING Voice AI agent: reads it, sends only the keys in spec (flat write names, e.g. agentPrompt, llmModel, voiceId, maxCallDuration, responsiveness, translation), merges any nested object over the stored one, re-reads and diffs every other field. If a refusal still stored the value (the voice provider refuses after GHL saves), it writes the previous values back and says so. sessionVariables are MERGED by name into the stored list ({name, remove:true} removes one; nothing else is dropped). s2sBehaviour {responseDepth, vadEagerness, languages} only on a speech-to-speech agent (stored provider lc): it MERGES, languages REPLACE the list as base codes (en-US \u2192 en); GHL stores any string for the two enums, so refusing values outside the builder's lists is this tool's rule. prompts {section: text|null} MERGES by section (null resets it to Default); GHL stores only personality, appointmentBooking, dateAndTimeAwareness, numericAndEmailHandling, emailConfirmationProcess (the hangup/spam prompts are endCallConfig). disabledPrompts replaces the list; an empty list is refused (clearing is unmeasured). languages[] (the multi-select) is written flat; patienceLevel is refused (GHL stores nothing); spamConfig {postCallAnalysis} is merged over the stored one; beginAfterUserSilenceMs only with welcomeMessageMode user_first. Refuses action arrays, numbers and unknown keys. A rename makes GHL rewrite the old name inside agentPrompt: reported as collateral.retemplated, not a failure. \u{1F534} A Test Audio call binds to the SIGNED-IN USER's own contact: on an agent that updates contact fields, saves summary notes or runs post-call workflows, a test call writes to that real contact. To create an agent use create_voiceai_agent. Previews by default; confirm:true writes."
+      "Change an EXISTING Voice AI agent: reads it, sends only the keys in spec (flat write names, e.g. agentPrompt, llmModel, voiceId, maxCallDuration, responsiveness, translation), merges any nested object over the stored one, re-reads and diffs every other field. If a refusal still stored the value (the voice provider refuses after GHL saves), it writes the previous values back and says so. sessionVariables are MERGED by name into the stored list ({name, remove:true} removes one; nothing else is dropped). s2sBehaviour {responseDepth, vadEagerness, languages} only on a speech-to-speech agent (stored provider lc): it MERGES, languages REPLACE the list as base codes (en-US \u2192 en); GHL stores any string for the two enums, so refusing values outside the builder's lists is this tool's rule. prompts {section: text|null} MERGES by section (null resets it to Default); GHL stores only personality, appointmentBooking, dateAndTimeAwareness, numericAndEmailHandling, emailConfirmationProcess (the hangup/spam prompts are endCallConfig). disabledPrompts replaces the list; an empty list is refused (clearing is unmeasured). languages[] (the multi-select) is written flat; patienceLevel is refused (GHL stores nothing); spamConfig {postCallAnalysis} is merged over the stored one; beginAfterUserSilenceMs only with welcomeMessageMode user_first. Refuses action arrays, numbers and unknown keys. agentName or agentWorkingHours alone go by PATCH (live 2026-12-24); a copy moved its voice provider. \u{1F534} A Test Audio call binds to the SIGNED-IN USER's own contact: on an agent that updates contact fields, saves summary notes or runs post-call workflows, a test call writes to that real contact. To create an agent use create_voiceai_agent. Previews by default; confirm:true writes."
     ),
     inputSchema: schema({ locationId: external_exports.string(), agentId: external_exports.string(), spec: external_exports.object({}).passthrough(), confirm: external_exports.boolean().default(false) }),
     capabilities: [
       { method: "GET", path: "/voice-ai/agents/{agentId}" },
-      { method: "PUT", path: "/voice-ai/agents/{agentId}" }
+      { method: "PUT", path: "/voice-ai/agents/{agentId}" },
+      // A new name or new hours, alone.
+      { method: "PATCH", path: "/voice-ai/agents/{agentId}" }
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state });
@@ -254364,27 +254611,28 @@ var TOOLS2 = [
           "The spec was rejected before any request was sent \u2014 nothing was written."
         );
       }
-      const preview2 = { agent: { id: args.agentId, name: before.agentName }, body: plan2.body };
+      const preview2 = { agent: { id: args.agentId, name: before.agentName }, method: plan2.method, body: plan2.body, ...plan2.warning ? { warning: plan2.warning } : {} };
       if (args.confirm !== true) {
         return withFailureData2(fail(
           CODES.CONFIRM_REQUIRED,
           "Voice AI update preview is ready; no write was made.",
-          "Review data.preview.body, then repeat with confirm:true."
+          `${plan2.warning ? "Read data.preview.warning and tell the user. " : ""}Review data.preview.body, then repeat with confirm:true.`
         ), { preview: preview2 });
       }
-      const report = await executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage });
+      const report = await executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage, sleep: deps.sleep });
       const data2 = {
         preview: preview2,
         verification: report.verification,
         collateral: report.collateral,
         ...report.written ? { written: report.written, restored: report.restored, values: report.values } : {},
         ...report.diverged ? { diverged: report.diverged } : {},
-        ...report.warning ? { warning: report.warning } : {}
+        ...report.warning ? { warning: report.warning } : {},
+        ...report.notes ? { notes: report.notes } : {}
       };
       return report.ok ? ok(data2) : withFailureData2(fail(
         report.code ?? CODES.ENGINE_ABORT,
         report.detail ?? "The Voice AI update did not verify.",
-        report.code === "PROVIDER_REFUSED_RESTORE_FAILED" ? "URGENT: data.diverged lists fields where GHL and the voice provider now disagree. Re-read the agent and write a valid value for each." : report.code === "PROVIDER_REFUSED_BUT_STORED" ? "Read data.warning and data.values; fix the value from the provider message and retry." : "Inspect data.verification and data.collateral; the record is live, so re-read before retrying."
+        report.code === "PROVIDER_REFUSED_RESTORE_FAILED" ? "URGENT: data.diverged lists fields where GHL and the voice provider now disagree. Re-read the agent and write a valid value for each." : report.code === "PROVIDER_REFUSED_BUT_STORED" ? "Read data.warning and data.values; fix the value from the provider message and retry." : plan2.method === "PATCH" && report.code === "AGENT_UPDATE_FAILED" && report.status === 429 ? `HighLevel answered HTTP 429: whether it saved ${plan2.setKeys.join(" and ")} is not known. Read the agent first (get_ai_configuration_bundle). When it still shows the old value, send this call again.` : plan2.method === "PATCH" && (report.code === "AGENT_UPDATE_FAILED" || report.unsaved) ? `Do not send this call again. HighLevel's official command makes the same change: voice-ai-v3__patch-agent (ghl server) with ${(report.unsaved ?? plan2.setKeys).join(" and ")} only. Then read the agent.` : "Inspect data.verification and data.collateral; the record is live, so re-read before retrying."
       ), data2);
     }, args)
   },
@@ -258358,13 +258606,13 @@ var TOOLS2 = [
           return roundTripTriggers;
         };
         const nameOfTrigger = (r) => `${r.method === "DELETE" ? "the delete of " : ""}trigger "${r.body?.name ?? existingTriggers.find((t) => triggerIdOf(t) === r.triggerId)?.name ?? r.triggerId}"`;
-        const inWords = (parts) => [parts.slice(0, -1).join(", "), parts.at(-1)].filter(Boolean).join(" and ");
+        const inWords2 = (parts) => [parts.slice(0, -1).join(", "), parts.at(-1)].filter(Boolean).join(" and ");
         const eachPart = (request) => (answer) => {
           const saved = [...partialProgress.tags.created.map((t) => `tag "${t}"`), ...partialProgress.stepCommitted ? ["the step and settings changes"] : [], ...triggerExpectations.map((x) => nameOfTrigger(x.request))];
           const unsent = [...triggerPlan.slice(triggerPlan.indexOf(request) + 1).filter((r) => !r.noop).map(nameOfTrigger), ...stickyPlan.length ? [`${stickyPlan.length} sticky note(s)`] : [], ...notePlan ? ["the workflow note"] : []];
           return {
-            seen: [saved.length && `Saved: ${inWords(saved)}.`, `${answer === "unclear" ? "Unclear" : "Not saved"}: ${nameOfTrigger(request)}.`, unsent.length && `Not sent: ${inWords(unsent)}.`].filter(Boolean).join(" "),
-            again: `Send only ${inWords([nameOfTrigger(request), ...unsent])}.`
+            seen: [saved.length && `Saved: ${inWords2(saved)}.`, `${answer === "unclear" ? "Unclear" : "Not saved"}: ${nameOfTrigger(request)}.`, unsent.length && `Not sent: ${inWords2(unsent)}.`].filter(Boolean).join(" "),
+            again: `Send only ${inWords2([nameOfTrigger(request), ...unsent])}.`
           };
         };
         for (const request of triggerPlan) {
@@ -261295,10 +261543,10 @@ var TOOLS2 = [
       if (emptyRefusal) return fail(CODES.EMPTY_WRITE_BODY, emptyRefusal.message, emptyRefusal.hint);
       const answer = rawAnswer(args.writeTo, { locationId: args.locationId, method, path: args.path, body: body3 });
       if (answer.fault) return answer.fault;
-      const look = ["POST", "PUT", "PATCH"].includes(method) && ACTION_ROUTE.test(String(args.path).split("?")[0]) ? await actionRefusal([body3], statesFor(args, deps)) : { refusal: null, notes: [] };
+      const route2 = cleanPath(args.path), look = ["POST", "PUT", "PATCH"].includes(method) && ACTION_ROUTE.test(route2) ? await actionRefusal([body3], statesFor(args, deps)) : await publishLook(method, route2, statesFor(args, deps)) ?? { notes: [] };
       if (look.refusal) return look.refusal;
       const sendCtx = { method, path: args.path, wireBody: body3 };
-      const sendClass = sendClassFor(method, args.path, body3);
+      const sendClass = sendClassFor(method, args.path, body3) ?? look.sendClass ?? null;
       if (method !== "GET" && args.confirm !== true) {
         const row = matchCatalogRow(endpoints(), method, args.path);
         const words3 = row ? endpointWords(row) : null;
@@ -261306,7 +261554,7 @@ var TOOLS2 = [
         return withFailureData2(
           fail(
             CODES.CONFIRM_REQUIRED,
-            `Raw write preview is ready; ${look.read ? "the calendars were read, and nothing was written" : "no gateway call was sent"}.`,
+            `Raw write preview is ready; ${look.read ? `the ${"sendClass" in look ? "agent was" : "calendars were"} read, and nothing was written` : "no gateway call was sent"}.`,
             (trap ? "READ data.preview.trap FIRST \u2014 it is what was measured about this route. Then repeat the same request with confirm:true to send it." : "Review data.preview, then repeat the same request with confirm:true to send it.") + (sendClass ? ` This is a ${sendClass.class}-class write: tell the human what data.preview.sendClass.consequence says and get their yes, then send it with confirm:true AND acknowledge set to data.preview.sendClass.ackToken (required; it is bound to this exact method, path and body).` : "")
           ),
           { preview: {
@@ -263680,7 +263928,7 @@ var TOOLS2 = [
   // labelled with their UUIDs, so the pipeline and user lists are read and the names joined in.
   {
     name: "get_pipeline_forecast",
-    description: `${describe3("get_pipeline_forecast", "Read the opportunity forecast \u2014 risk: read")}. The app's Forecast tab: expected, weighted and won revenue grouped by stage, owner, status or close date (view:"summary"); one period's deals and metrics (view:"timeline", periodType week|month|quarter with startDate/endDate, paged with page/limit; the app shows 20 a column); the deals behind a KPI tile, a summary row or a close-date bucket, exactly as the Forecast tab lists them when clicked (view:"drilldown" with drilldownBy kpi|stage|owner|status|close_date and key: bestCase|weightedForecast|closedWon|activeOpportunities, a stage id, an owner id or "__none__", a status, or the bucket start YYYY-MM-DD with closeDateBucket month|quarter|year; lost and abandoned deals are left out unless you drill into that status; paged with page/limit, 10 by default); and deals whose close date keeps slipping, by risk band (view:"slippage"). Rows carry pipeline, stage and owner NAMES; GHL itself labels stage and owner rows with UUIDs. Weighting follows the pipeline's useOpportunityProbability switch. Slippage bands: the server default is "1+ times AND 7+ days" for medium, the app sends OR; read the returned rule strings. raw:true adds the service's untouched answer. No public API equivalent. Stores nothing. Not for editing: edit_pipeline changes pipelines and stages; the public opportunities tools (ghl MCP) read and change individual opportunities; list_account_entities lists pipelines. Board-only features have no tool: the board/list layout, card fields, drag-to-change-status, the All pipelines list, remembered filters, the full-page Record View, and CSV Export/Import. GHL does them on the Opportunities screen. Which fields search matches is an account-wide setting: Settings \u203A Custom Fields \u203A Edit searchable fields.`,
+    description: `${describe3("get_pipeline_forecast", "Read the opportunity forecast \u2014 risk: read")}. The app's Forecast tab: expected, weighted and won revenue grouped by stage, owner, status or close date (view:"summary"); one period's deals and metrics (view:"timeline", periodType week|month|quarter with startDate/endDate, paged with page/limit; the app shows 20 a column); the deals behind a KPI tile, a summary row or a close-date bucket, exactly as the Forecast tab lists them when clicked (view:"drilldown" with drilldownBy kpi|stage|owner|status|close_date and key: bestCase|weightedForecast|closedWon|activeOpportunities, a stage id, an owner id or "__none__", a status, or the bucket start YYYY-MM-DD with closeDateBucket month|quarter|year; lost and abandoned deals are left out unless you drill into that status; paged with page/limit, 10 by default); and deals whose close date keeps slipping, by risk band (view:"slippage"). Rows carry pipeline, stage and owner NAMES; GHL itself labels stage and owner rows with UUIDs. Weighting follows the pipeline's useOpportunityProbability switch. Slippage bands: the server default is "1+ times AND 7+ days" for medium, the app sends OR; read the returned rule strings. raw:true adds the service's untouched answer. Summary and slippage are public too (v3). Not for editing: edit_pipeline changes pipelines and stages; the public opportunities tools (ghl MCP) read and change individual opportunities; list_account_entities lists pipelines. Board-only features have no tool: the board/list layout, card fields, drag-to-change-status, the All pipelines list, remembered filters, the full-page Record View, and CSV Export/Import. GHL does them on the Opportunities screen. Which fields search matches is an account-wide setting: Settings \u203A Custom Fields \u203A Edit searchable fields.`,
     inputSchema: schema({
       locationId: external_exports.string(),
       view: external_exports.enum(FORECAST_VIEWS),
