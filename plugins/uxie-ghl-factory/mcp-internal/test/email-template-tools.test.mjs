@@ -110,3 +110,33 @@ test('delete_email_template is unclear when the list after the delete cannot be 
   const r = await run('delete_email_template', { templateId: 'FAKETPL1', expectedName: 'Welcome', confirm: true }, fx);
   assert.equal(r.ok, false); assert.equal(r.code, 'VERIFY_UNCLEAR');
 });
+
+test('update and delete refuse when the list shows two rows with the same id', async () => {
+  const fx = fakeGw({ templates: [{ id: 'FAKETPL1', name: 'Welcome', type: 'html' }], html: { FAKETPL1: '<p>Old</p>' } });
+  const inner = fx.gw.call;
+  fx.gw.call = async (method, path, body) => {
+    if (method === 'GET' && path.startsWith('/emails/builder?')) {
+      return { ok: true, status: 200, json: { builders: [{ id: 'FAKETPL1', name: 'Welcome', type: 'html' }, { id: 'FAKETPL1', name: 'Welcome', type: 'html' }], total: 2 } };
+    }
+    return inner(method, path, body);
+  };
+  const change = await run('update_email_template', { templateId: 'FAKETPL1', expectedName: 'Welcome', html: '<p>New text</p>', confirm: true }, fx);
+  assert.equal(change.ok, false); assert.match(change.detail, /2 rows carry that id/);
+  const gone = await run('delete_email_template', { templateId: 'FAKETPL1', expectedName: 'Welcome', confirm: true }, fx);
+  assert.equal(gone.ok, false); assert.match(gone.detail, /2 rows carry that id/);
+  assert.equal(writes(fx).length, 0);
+});
+
+test('create of tag-only HTML is not called stored when the read-back holds other HTML', async () => {
+  const fx = fakeGw();
+  const inner = fx.gw.call;
+  fx.gw.call = async (method, path, body) => {
+    const r = await inner(method, path, body);
+    if (method === 'GET' && path.includes('/emails/builder/data/')) return { ok: true, status: 200, json: { editorData: { html: '<p>completely different stored body</p>' } } };
+    return r;
+  };
+  const empty = await run('create_email_template', { name: 'TEST empty', html: '<p></p>', confirm: true }, fx);
+  assert.equal(empty.data.holdsText, false); assert.equal(empty.data.outcome, 'unconfirmed');
+  const br = await run('create_email_template', { name: 'TEST break', html: '<br>', confirm: true }, fx);
+  assert.equal(br.data.holdsText, false); assert.equal(br.data.outcome, 'unconfirmed');
+});

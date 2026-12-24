@@ -159175,14 +159175,16 @@ var textsOf2 = (o, out = []) => {
   return out;
 };
 var htmlOf = (json3) => textsOf2(json3).find((s) => /<[a-z][\s\S]*>/i.test(s)) ?? "";
-var holdsText = (json3, text4) => textsOf2(json3).some((s) => s.includes(text4));
+var holdsText = (json3, text4) => text4 !== "" && textsOf2(json3).some((s) => s.includes(text4));
+var textOfHtml = (html) => String(html).replace(/<[^>]+>/g, "").trim();
+var storedHolds = (json3, html) => holdsText(json3, html) || holdsText(json3, textOfHtml(html));
 function checkIds2(args, ...names4) {
   if (!SAFE_ID4.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
   for (const n of names4) if (!SAFE_ID4.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from list_email_templates.");
   return null;
 }
 async function listTemplates(gw, loc2) {
-  const all = /* @__PURE__ */ new Map();
+  const all = [];
   let total;
   for (let page = 0, offset = 0; page < MOST_PAGES3; page += 1) {
     const r = await gw.call("GET", `/emails/builder?locationId=${encodeURIComponent(loc2)}&limit=${PAGE3}&offset=${offset}`);
@@ -159191,10 +159193,9 @@ async function listTemplates(gw, loc2) {
     if (!rows3) return { error: fail(CODES.ENGINE_ABORT, "the builder template list answered with no recognisable array.", "Nothing was concluded; retry.") };
     if (typeof r.json?.total === "number") total = r.json.total;
     for (const row of rows3) {
-      const id = idOf2(row);
-      if (id) all.set(id, row);
+      if (idOf2(row)) all.push(row);
     }
-    if (!rows3.length || total !== void 0 && all.size >= total || rows3.length < PAGE3) return { rows: [...all.values()] };
+    if (!rows3.length || total !== void 0 && all.length >= total || rows3.length < PAGE3) return { rows: all };
     offset += rows3.length;
   }
   return { error: fail(CODES.ENGINE_ABORT, "the builder template list has too many pages.", "Nothing was concluded; list a smaller set by hand.") };
@@ -159301,7 +159302,7 @@ function makeEmailTemplateTools(deps) {
         if (!wrote2.ok) return fromHttp(wrote2.status, wrote2.json);
         const data2 = await readData(gw, args.locationId, id);
         if (data2.error) return data2.error;
-        const applied = holdsText(data2.json, args.html) || holdsText(data2.json, args.html.replace(/<[^>]+>/g, "").trim());
+        const applied = storedHolds(data2.json, args.html);
         return ok({ outcome: applied ? "created" : "unconfirmed", template: { id, name: args.name }, holdsText: applied, sameBytes: data2.html === args.html, holdsMso: data2.holdsMso, httpStatus: wrote2.status });
       }, args)
     },
@@ -159332,7 +159333,7 @@ function makeEmailTemplateTools(deps) {
         if (!wrote2.ok) return fromHttp(wrote2.status, wrote2.json);
         const after = await readData(gw, args.locationId, args.templateId);
         if (after.error) return after.error;
-        const applied = holdsText(after.json, args.html) || holdsText(after.json, args.html.replace(/<[^>]+>/g, "").trim());
+        const applied = storedHolds(after.json, args.html);
         const used = await workflowsUsing(gw, args.locationId, args.templateId);
         return ok({ outcome: applied ? "applied" : "not-applied", applied, before: { html: before.html }, after: { html: after.html, holdsMso: after.holdsMso, sameBytes: after.html === args.html }, workflows: used.workflows, workflowsComplete: used.unreadable ? false : used.complete });
       }, args)

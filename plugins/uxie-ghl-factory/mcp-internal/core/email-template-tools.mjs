@@ -23,7 +23,9 @@ const textsOf = (o, out = []) => {
   return out;
 };
 const htmlOf = (json) => textsOf(json).find((s) => /<[a-z][\s\S]*>/i.test(s)) ?? '';
-const holdsText = (json, text) => textsOf(json).some((s) => s.includes(text));
+const holdsText = (json, text) => text !== '' && textsOf(json).some((s) => s.includes(text));
+const textOfHtml = (html) => String(html).replace(/<[^>]+>/g, '').trim();
+const storedHolds = (json, html) => holdsText(json, html) || holdsText(json, textOfHtml(html));
 
 function checkIds(args, ...names) {
   if (!SAFE_ID.test(String(args.locationId ?? ''))) return fail(CODES.VALIDATION_FAILED, 'locationId must be a plain id', 'Pass the sub-account id.');
@@ -32,7 +34,7 @@ function checkIds(args, ...names) {
 }
 
 async function listTemplates(gw, loc) {
-  const all = new Map();
+  const all = [];
   let total;
   for (let page = 0, offset = 0; page < MOST_PAGES; page += 1) {
     const r = await gw.call('GET', `/emails/builder?locationId=${encodeURIComponent(loc)}&limit=${PAGE}&offset=${offset}`);
@@ -40,8 +42,8 @@ async function listTemplates(gw, loc) {
     const rows = Array.isArray(r.json?.builders) ? r.json.builders : Array.isArray(r.json?.templates) ? r.json.templates : null;
     if (!rows) return { error: fail(CODES.ENGINE_ABORT, 'the builder template list answered with no recognisable array.', 'Nothing was concluded; retry.') };
     if (typeof r.json?.total === 'number') total = r.json.total;
-    for (const row of rows) { const id = idOf(row); if (id) all.set(id, row); }
-    if (!rows.length || (total !== undefined && all.size >= total) || rows.length < PAGE) return { rows: [...all.values()] };
+    for (const row of rows) { if (idOf(row)) all.push(row); }
+    if (!rows.length || (total !== undefined && all.length >= total) || rows.length < PAGE) return { rows: all };
     offset += rows.length;
   }
   return { error: fail(CODES.ENGINE_ABORT, 'the builder template list has too many pages.', 'Nothing was concluded; list a smaller set by hand.') };
@@ -143,7 +145,7 @@ export function makeEmailTemplateTools(deps) {
         if (!wrote.ok) return fromHttp(wrote.status, wrote.json);
         const data = await readData(gw, args.locationId, id);
         if (data.error) return data.error;
-        const applied = holdsText(data.json, args.html) || holdsText(data.json, args.html.replace(/<[^>]+>/g, '').trim());
+        const applied = storedHolds(data.json, args.html);
         return ok({ outcome: applied ? 'created' : 'unconfirmed', template: { id, name: args.name }, holdsText: applied, sameBytes: data.html === args.html, holdsMso: data.holdsMso, httpStatus: wrote.status });
       }, args),
     },
@@ -169,7 +171,7 @@ export function makeEmailTemplateTools(deps) {
         const wrote = await gw.call('POST', '/emails/builder/data', { locationId: args.locationId, templateId: args.templateId, updatedBy: gw.uid, html: args.html, editorType: 'html', previewText: '', isPlainText: false });
         if (!wrote.ok) return fromHttp(wrote.status, wrote.json);
         const after = await readData(gw, args.locationId, args.templateId); if (after.error) return after.error;
-        const applied = holdsText(after.json, args.html) || holdsText(after.json, args.html.replace(/<[^>]+>/g, '').trim());
+        const applied = storedHolds(after.json, args.html);
         const used = await workflowsUsing(gw, args.locationId, args.templateId);
         return ok({ outcome: applied ? 'applied' : 'not-applied', applied, before: { html: before.html }, after: { html: after.html, holdsMso: after.holdsMso, sameBytes: after.html === args.html }, workflows: used.workflows, workflowsComplete: used.unreadable ? false : used.complete });
       }, args),
