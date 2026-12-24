@@ -7,6 +7,7 @@
 // comments, imports, RSS, AI generate (paid), trash restore / permanent delete and version restore (unproven).
 import { z } from 'zod';
 import { ok, fail, fromHttp, CODES } from './errors.mjs';
+import { leavingOut } from './left-out.mjs';
 
 const SERVICES = 'https://services.leadconnectorhq.com';
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -114,12 +115,12 @@ async function putPost(gw, args, changes) {
   const pre = await provePost(gw, args); if (pre.refusal) return pre.refusal;
   const body = { ...editorBody(pre.post, changes), locationId: args.locationId };
   if (!args.confirm) return ok({ preview: true, before: postRow(pre.post), changes, note: 'Preview only: one read, no write.' });
-  const p = await gw.call('PUT', `/blogs/posts/${args.postId}`, body);
+  const save = leavingOut(gw, { read: pre.post, named: [...Object.keys(changes), 'locationId', 'isAutoSave'] }), p = await save.gw.call('PUT', `/blogs/posts/${args.postId}`, body);
   if (!p.ok) return fromHttp(p.status, p.json);
   const again = await readPost(gw, args.locationId, args.postId); if (again.error) return again.error;
   const after = again.post;
   const applied = !!after && Object.entries(changes).every(([k, v]) => k === 'publishedAt' ? Date.parse(after[k]) === Date.parse(v) : after[k] === v);
-  return ok({ outcome: applied ? 'applied' : 'not-applied', before: postRow(pre.post), after: after ? postRow(after) : null, applied });
+  return ok({ outcome: applied ? 'applied' : 'not-applied', before: postRow(pre.post), after: after ? postRow(after) : null, applied, ...(after ? save.said(after) : {}) });
 }
 
 export function makeBlogTools(deps) {
@@ -241,12 +242,13 @@ export function makeBlogTools(deps) {
         const putBody = { ...row, ...changes, locationId: args.locationId };
         const canonBody = { asset: [{ ...before, ...changes, canonicalLink: args.canonicalLink }], locationId: args.locationId };
         if (!args.confirm) return ok({ preview: true, before: taxRow(args.kind, before), put: Object.keys(changes).length ? putBody : null, canonical: args.canonicalLink !== undefined ? canonBody : null, note: 'Preview only: one read, no write.' });
-        if (Object.keys(changes).length) { const p = await gw.call('PUT', `/blogs/${K.path}/${args.id}`, putBody); if (!p.ok) return fromHttp(p.status, p.json); }
+        const save = leavingOut(gw, { read: before, named: [...Object.keys(changes), 'locationId'] });
+        if (Object.keys(changes).length) { const p = await save.gw.call('PUT', `/blogs/${K.path}/${args.id}`, putBody); if (!p.ok) return fromHttp(p.status, p.json); }
         if (args.canonicalLink !== undefined) { const c = await gw.call('POST', `/blogs/${K.path}/update-canonical`, canonBody); if (!c.ok) return fromHttp(c.status, c.json); }
         const post = await listTax(gw, args.locationId, args.kind); if (post.error) return post.error;
         const after = post.rows.find((r) => idOf(r) === args.id);
         const applied = !!after && Object.entries(changes).every(([k, v]) => after[k] === v) && (args.canonicalLink === undefined || after.canonicalLink === args.canonicalLink);
-        return ok({ outcome: applied ? 'applied' : 'not-applied', before: taxRow(args.kind, before), after: after ? taxRow(args.kind, after) : null, applied });
+        return ok({ outcome: applied ? 'applied' : 'not-applied', before: taxRow(args.kind, before), after: after ? taxRow(args.kind, after) : null, applied, ...(after ? save.said(after) : {}) });
       }, args),
     },
     {

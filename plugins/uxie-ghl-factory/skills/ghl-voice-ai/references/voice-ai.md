@@ -132,7 +132,9 @@ compiler's.
 ## Config sections
 
 - **Identity:** `agentName`, `businessName`, `locationId`, `timezone`, `agentPrompt`,
-  `llmModel` (default `gpt-4.1`), `provider` (`RETELL` or `lc`, set from the model), `agentStatus`
+  `llmModel` (name one: without it `create_voiceai_agent` sends `gpt-4.1`, still offered on 2026-12-23, and HighLevel's own default
+  is another. The list stands in the official `voice-ai-v3__create-agent`; HighLevel replaces a retired model at a save),
+  `provider` (`RETELL` or `lc`, set from the model), `agentStatus`
   (`PENDING`→`ACTIVE` after first save), `advancedSettingsEnabled`.
   A rename by the PUT (the name beside other keys) makes GHL rewrite every occurrence of the old name inside `agentPrompt`;
   `update_voiceai_agent` reports that as `collateral.retemplated`, and any other prompt change as collateral. The name alone goes by PATCH: the prompt stays

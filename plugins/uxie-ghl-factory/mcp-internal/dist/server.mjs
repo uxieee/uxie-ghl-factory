@@ -176,7 +176,7 @@ var define_ENDPOINT_CATALOG_default;
 var init_define_ENDPOINT_CATALOG = __esm({
   "<define:__ENDPOINT_CATALOG__>"() {
     define_ENDPOINT_CATALOG_default = {
-      generated: "2026-12-23",
+      generated: "2026-12-24",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
       count: 1973,
       endpoints: [
@@ -25637,10 +25637,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           path: "/reporting/calls/get-all-phone-calls-new",
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
-          kind: "read",
-          summary: "The rows of Reporting \u203A Call report: length, status, direction, user, chosen outcome, source, recordings; totalRows and totalPages.",
-          note: "A POST that only reads. limit is 50 at most, with skip. callStatus 'completed' is not a talk: a voicemail counts too, so count from 30 seconds on or by the chosen outcome. Run once from a script, 2026-10-07. The official export of messages (channel=Call) gives length and status too.",
-          reach: "proven",
+          kind: "write",
+          reach: "source-only",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -25667,10 +25665,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           path: "/reporting/calls/get-call-status-summary",
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
-          kind: "read",
-          summary: "Counts by call status and by length for the same body as get-all-phone-calls-new.",
-          note: "A POST that only reads. The average length divides by all calls, also those of 0 seconds.",
-          reach: "proven",
+          kind: "write",
+          reach: "source-only",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -50552,10 +50548,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           path: "/ai-employees/employees/{locationId}/fetch-dashboard-data",
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
-          kind: "read",
-          summary: "The numbers of the Conversation AI dashboard for a period: contacts, messages, bookings, handovers and more, each with the period before.",
-          note: "A POST that only reads (201). Body {from, to, channel, metrics[], presetPeriod, employeeIds[]}; metrics such as totalUniqueContacts, totalAppointmentsBookedActions, totalHumanHandoverTriggeredActions. A wrong name answers 422 with the list; totalActionsTriggered is no metric.",
-          reach: "proven",
+          kind: "write",
+          reach: "source-only",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -50948,8 +50942,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             "agency-admin-bearer"
           ],
           coveredBy: [
+            "create_convai_agent",
             "get_ai_agent_options",
-            "get_ai_configuration_bundle"
+            "get_ai_configuration_bundle",
+            "update_convai_agent"
           ],
           rawCallable: true,
           transport: "json",
@@ -51518,7 +51514,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Brings the copies of a shared smart list up to date after a change (body: smartlist_id only). People see it: the new filter.",
+          summary: "Changes who sees a smart list. People see it.",
           note: "401 with all three sign-ins that we have (live 2026-12-23/24), so only the app can do it.",
           reach: "refused",
           coveredBy: [],
@@ -78039,9 +78035,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "write",
           reach: "source-only",
-          coveredBy: [
-            "update_voiceai_agent"
-          ],
+          coveredBy: [],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -82668,7 +82662,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         "POST /appengine/smartlist/update_shares": {
           kind: "write",
           reach: "refused",
-          summary: "Brings the copies of a shared smart list up to date after a change (body: smartlist_id only). People see it: the new filter.",
+          summary: "Changes who sees a smart list. People see it.",
           note: "401 with all three sign-ins that we have (live 2026-12-23/24), so only the app can do it."
         },
         "POST /appengine/smartlist/share_with_select": {
@@ -82682,24 +82676,6 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "refused",
           summary: "Shows a smart list to every user of the sub-account. People see it.",
           note: "Not sent by us; update_shares, the same service, answers 401 with all three sign-ins that we have (live 2026-12-23/24). Only the app can do it."
-        },
-        "POST /ai-employees/employees/{locationId}/fetch-dashboard-data": {
-          kind: "read",
-          reach: "proven",
-          summary: "The numbers of the Conversation AI dashboard for a period: contacts, messages, bookings, handovers and more, each with the period before.",
-          note: "A POST that only reads (201). Body {from, to, channel, metrics[], presetPeriod, employeeIds[]}; metrics such as totalUniqueContacts, totalAppointmentsBookedActions, totalHumanHandoverTriggeredActions. A wrong name answers 422 with the list; totalActionsTriggered is no metric."
-        },
-        "POST /reporting/calls/get-all-phone-calls-new": {
-          kind: "read",
-          reach: "proven",
-          summary: "The rows of Reporting \u203A Call report: length, status, direction, user, chosen outcome, source, recordings; totalRows and totalPages.",
-          note: "A POST that only reads. limit is 50 at most, with skip. callStatus 'completed' is not a talk: a voicemail counts too, so count from 30 seconds on or by the chosen outcome. Run once from a script, 2026-10-07. The official export of messages (channel=Call) gives length and status too."
-        },
-        "POST /reporting/calls/get-call-status-summary": {
-          kind: "read",
-          reach: "proven",
-          summary: "Counts by call status and by length for the same body as get-all-phone-calls-new.",
-          note: "A POST that only reads. The average length divides by all calls, also those of 0 seconds."
         }
       }
     };
@@ -120828,7 +120804,7 @@ function redactUrlTokens(value) {
 import { readFileSync as readFileSync6, existsSync as existsSync4 } from "node:fs";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 import { dirname as dirname4, resolve as resolve3, join as join4, isAbsolute as isAbsolute4 } from "node:path";
-import { createHash as createHash12, randomUUID as randomUUID5 } from "node:crypto";
+import { createHash as createHash13, randomUUID as randomUUID5 } from "node:crypto";
 
 // core/errors.mjs
 init_define_BUILDER_VALIDATORS();
@@ -121453,8 +121429,8 @@ function hideSent(text4, args) {
 var HIDDEN2 = "A token is hidden in this answer. You sent it in this call. Do not copy a text from this answer into a write: read the text again first.";
 function answerWithoutSent(answer, args) {
   const text4 = JSON.stringify(answer, null, 2);
-  const shown = hideSent(text4, args);
-  return shown === text4 ? text4 : hideSent(JSON.stringify({ ...answer, hidden: HIDDEN2 }, null, 2), args);
+  const shown2 = hideSent(text4, args);
+  return shown2 === text4 ? text4 : hideSent(JSON.stringify({ ...answer, hidden: HIDDEN2 }, null, 2), args);
 }
 var resultWithoutSent = (answer, sent) => JSON.parse(answerWithoutSent(answer, sent));
 
@@ -121756,7 +121732,7 @@ var PAIR_MAP_PARENTS = /* @__PURE__ */ new Set(["headers", "header", "parameters
 var redactPairValue = (v) => v === "" || v == null || v === REDACTED ? v : REDACTED;
 function shownParts(text4) {
   const hidden = [];
-  const keep2 = (stored2, shown) => `\uE000${hidden.push({ stored: stored2, shown }) - 1}\uE001`;
+  const keep2 = (stored2, shown2) => `\uE000${hidden.push({ stored: stored2, shown: shown2 }) - 1}\uE001`;
   const SLOT = /\uE000(\d+)\uE001/;
   const back = (t) => {
     let out = t;
@@ -122008,17 +121984,17 @@ function readBackWaits({ rereadOptions = {}, sleep } = {}) {
 var readCall = ({ tool, args }) => `${tool} ${JSON.stringify(args)}`;
 function readBackFailure(result, { what, next, seen = "", adds = false, again = "You can send the same call again." }) {
   const text4 = typeof seen === "function" ? seen() : seen;
-  const shown = text4 ? ` ${text4}` : "";
+  const shown2 = text4 ? ` ${text4}` : "";
   if (result.answer === "not-saved") {
     return fail(
       CODES.VERIFY_FAILED,
-      `HighLevel did not save ${what}: ${result.why}.${shown}`,
+      `HighLevel did not save ${what}: ${result.why}.${shown2}`,
       adds && next ? `HighLevel's lists can be late. Directly before you send it again, read once more: ${readCall(next)}. ${again}` : again
     );
   }
   return fail(
     CODES.VERIFY_UNCLEAR,
-    `It is unclear whether HighLevel saved ${what}: ${result.why}.${shown}`,
+    `It is unclear whether HighLevel saved ${what}: ${result.why}.${shown2}`,
     next ? `Read first: ${readCall(next)}. Do not send the write again before it.` : "No tool can read this. Look in HighLevel first. Do not send the write again before it."
   );
 }
@@ -122127,8 +122103,8 @@ function hoursToSend(stored2) {
   if (!Array.isArray(stored2) || !stored2.every(known)) return { rows: null };
   const days = /* @__PURE__ */ new Map();
   for (const { daysOfTheWeek, hours } of stored2) for (const d of daysOfTheWeek) for (const time4 of hours) {
-    const same8 = days.get(d) ?? days.set(d, /* @__PURE__ */ new Map()).get(d);
-    same8.set(JSON.stringify(sorted2(time4)), time4);
+    const same9 = days.get(d) ?? days.set(d, /* @__PURE__ */ new Map()).get(d);
+    same9.set(JSON.stringify(sorted2(time4)), time4);
   }
   return { rows: [...days].map(([d, times]) => ({ daysOfTheWeek: [d], hours: [...times.values()].map((t) => structuredClone(t)) })) };
 }
@@ -122383,6 +122359,11 @@ function sentencesOf(json3) {
   }
   return [said5 ?? []].flat().filter((s) => typeof s === "string").flatMap((s) => s.split(new RegExp(`[,;]\\s*(?=(?:property |each value in |${F} (?:should|must|is|can't|cannot)\\b))`)));
 }
+function refusedKeys(json3) {
+  if (json3 === null || typeof json3 !== "object") return [];
+  const faults = sentencesOf(json3).map(faultIn);
+  return faults.every((f) => f?.what === "leave" && isName(f.fields[0])) ? faults.map((f) => f.fields[0].replace(/\[(\d+)\]/g, ".$1")) : [];
+}
 var at = (body3, field2) => field2.replace(/\[(\d+)\]/g, ".$1").split(".").reduce((v, key) => v !== null && typeof v === "object" && Object.hasOwn(v, key) ? v[key] : void 0, body3);
 var isEmpty3 = (v) => v === null || v === "" || Array.isArray(v) && !v.length;
 var isName = (field2) => field2.length <= 80 && new RegExp(`^${F}$`).test(field2) && field2.split(".").every((part) => /^\d{1,3}$/.test(part) || part.length <= 40 && (part.match(/\d/g) ?? []).length < 3 && !containsSecrets(part));
@@ -122526,8 +122507,8 @@ function convert(type, value, at4) {
   if (def.type === "boolean") return typeof value === "string" && /^\s*(true|false)\s*$/i.test(value) ? value.trim().toLowerCase() === "true" : void 0;
   if (def.type === "string") return Number.isSafeInteger(value) ? String(value) : void 0;
   if (def.type === "enum" && typeof value === "string") {
-    const same8 = Object.values(def.entries).filter((e2) => String(e2).toLowerCase() === value.trim().toLowerCase());
-    return same8.length === 1 ? same8[0] : void 0;
+    const same9 = Object.values(def.entries).filter((e2) => String(e2).toLowerCase() === value.trim().toLowerCase());
+    return same9.length === 1 ? same9[0] : void 0;
   }
   return void 0;
 }
@@ -133564,9 +133545,9 @@ function placeBorder(meta3, cls, named5, styles, onBox2 = false) {
   const lines = keys.filter((key) => /(Width|Style)$|^border(Top|Right|Bottom|Left)?$/.test(key) && !isNone(key));
   const whole = lines.some((key) => !FRAME.includes(key)) || cssValue(styles.borderWidth) !== void 0 && !isNone("borderWidth") && cssValue(styles.borderStyle) !== void 0 && !isNone("borderStyle");
   if ((lines.length || onBox2 && keys.length) && whole) return { on: true, isHidden: false, notes: SEEN.has(meta3) ? [] : [`the border needs HighLevel's class borderFull, which this call sets; nobody has seen that on a live ${meta3} yet, so look at the page`] };
-  const shown = keys.filter((key) => !isNone(key));
+  const shown2 = keys.filter((key) => !isNone(key));
   return { on: false, isHidden: true, notes: [
-    ...shown.length ? [`${shown.map((key) => `styles.${key}`).join(", ")} shows nothing: this ${meta3} has no border; name borderWidth, borderStyle and borderColor`] : [],
+    ...shown2.length ? [`${shown2.map((key) => `styles.${key}`).join(", ")} shows nothing: this ${meta3} has no border; name borderWidth, borderStyle and borderColor`] : [],
     ...device.length ? [`${device.join(", ")} shows nothing: this ${meta3} has no border; name it in styles first`] : []
   ] };
 }
@@ -146928,11 +146909,11 @@ var isHidden = (part) => part.shown !== part.stored;
 var MARK2 = / ?<redacted>/g;
 var NEAR2 = 400;
 var WIDE = 24;
-function marksIn2(shown) {
-  return [...shown.matchAll(MARK2)].map((m) => {
+function marksIn2(shown2) {
+  return [...shown2.matchAll(MARK2)].map((m) => {
     const end = m.index + m[0].length;
-    const left = shown.slice(Math.max(0, m.index - NEAR2), m.index);
-    const right = shown.slice(end, end + NEAR2);
+    const left = shown2.slice(Math.max(0, m.index - NEAR2), m.index);
+    const right = shown2.slice(end, end + NEAR2);
     return { at: m.index, end, before: /[^\s"'`<>()]*$/.exec(left)[0], after: /^[^\s"'`<>()]*/.exec(right)[0], left: left.slice(-WIDE), right: right.slice(0, WIDE) };
   });
 }
@@ -146958,8 +146939,8 @@ function matchMarks(now, was, elsewhere = /* @__PURE__ */ new Set()) {
   const chosen = [];
   let from = 0;
   for (const mark of now) {
-    const same8 = was.filter((own) => fits(mark, own));
-    const at4 = same8.length === 1 ? was.indexOf(same8[0]) : -1;
+    const same9 = was.filter((own) => fits(mark, own));
+    const at4 = same9.length === 1 ? was.indexOf(same9[0]) : -1;
     if (at4 < from) return null;
     chosen.push(was[at4]);
     from = at4 + 1;
@@ -147279,10 +147260,10 @@ function withSecrets(hit, oldText, newText) {
   const chosen = was.length === 1 && now.length === 1 ? was : matchMarks(now, was);
   if (!chosen) return { error: `${HOLDS_SECRET}, and it is not certain which one goes where. Keep the order of the marks and the text directly beside each one, or change one at a time` };
   if (was.length) {
-    const shown = shownParts(hit.text).map((p2) => p2.shown).join("");
+    const shown2 = shownParts(hit.text).map((p2) => p2.shown).join("");
     const end = hit.shownFrom + oldText.length;
     const gone = hiddenIn(hit.text).filter((mark) => mark.end > hit.shownFrom && mark.end <= end).filter((_, i) => !chosen.includes(was[i]));
-    if (!isWholePieceGone(shown.slice(0, hit.shownFrom) + newText + shown.slice(end), shown, gone)) return { error: `${HOLDS_SECRET}: without it the name or the address beside it is useless. Leave the mark, or take the whole piece away (the whole link, line or tag)` };
+    if (!isWholePieceGone(shown2.slice(0, hit.shownFrom) + newText + shown2.slice(end), shown2, gone)) return { error: `${HOLDS_SECRET}: without it the name or the address beside it is useless. Leave the mark, or take the whole piece away (the whole link, line or tag)` };
   }
   const text4 = putSecrets(newText, now, chosen);
   if (text4 === null) return { error: `${HOLDS_SECRET} together with the word before it: leave both as they are` };
@@ -147423,9 +147404,9 @@ function originalsOf(page, stored2) {
     let most = own.length / 2;
     for (const other of old) if (other.meta === node.meta) {
       const texts2 = textOf(other);
-      const same8 = own.filter(([key, v]) => sameValue(v, texts2[key])).length;
-      if (same8 > most) {
-        most = same8;
+      const same9 = own.filter(([key, v]) => sameValue(v, texts2[key])).length;
+      if (same9 > most) {
+        most = same9;
         best = other;
       }
     }
@@ -147703,14 +147684,14 @@ function foreignPart(page, stored2, args) {
 var at2 = (v, key) => v !== null && typeof v === "object" && Object.hasOwn(v, key) ? v[key] : void 0;
 function pairRows(now, was, key) {
   const texts2 = now.map((row) => JSON.stringify(row));
-  const shown = was.map((row) => JSON.stringify(scrubSecrets(row, key)));
+  const shown2 = was.map((row) => JSON.stringify(scrubSecrets(row, key)));
   const indexes = (list8, text4) => list8.flatMap((t, i) => t === text4 ? [i] : []);
   const pairs3 = texts2.map((text4, i) => {
-    const same8 = indexes(shown, text4);
-    if (!same8.length) return null;
-    if (same8.every((j) => sameValue(was[j], was[same8[0]]))) return { was: was[same8[0]], isSure: true, at: same8 };
+    const same9 = indexes(shown2, text4);
+    if (!same9.length) return null;
+    if (same9.every((j) => sameValue(was[j], was[same9[0]]))) return { was: was[same9[0]], isSure: true, at: same9 };
     const rows3 = indexes(texts2, text4);
-    return { was: was[same8[rows3.indexOf(i)]], isSure: rows3.length === same8.length, at: same8 };
+    return { was: was[same9[rows3.indexOf(i)]], isSure: rows3.length === same9.length, at: same9 };
   });
   const used = new Set(pairs3.flatMap((p2) => p2?.at ?? []));
   const left = was.flatMap((_, j) => used.has(j) ? [] : [j]);
@@ -148009,8 +147990,8 @@ function putRule(level, selector, wanted) {
     if (d.value === GONE) continue;
     const at5 = level.findIndex((block) => isGroup2(block) && blocks(block.body).some((r) => r.body !== null && splitSelectors(r.prelude).some((s) => plain3(s) === selector) && declarationsOf(r.body).some((x) => isKin(x.prop, d.prop))));
     const before = at5 === -1 ? ours : ours.filter((block) => level.indexOf(block) < at5);
-    const later3 = ours.filter((block) => !before.includes(block));
-    const fixed = later3.filter((block) => has3(block, d.prop, (x) => x === d.prop || CAN_SPLIT.has(x) || coversOf(x).includes(d.prop))).at(-1);
+    const later2 = ours.filter((block) => !before.includes(block));
+    const fixed = later2.filter((block) => has3(block, d.prop, (x) => x === d.prop || CAN_SPLIT.has(x) || coversOf(x).includes(d.prop))).at(-1);
     const home = fixed ?? before.filter((block) => has3(block, d.prop)).at(-1) ?? before.at(-1);
     place.set(home, [...place.get(home) ?? [], d]);
     over.push([d.prop, ours.indexOf(home)]);
@@ -149383,7 +149364,7 @@ var decodeOnce = (p2) => {
   }
 };
 var CONTROL = /[\u0000-\u001f\u007f]/;
-function cleanPath(path) {
+function normalisePath(path) {
   let p2 = String(path ?? "").trim();
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(p2)) {
     try {
@@ -149395,10 +149376,9 @@ function cleanPath(path) {
   }
   p2 = decodeOnce(p2).split(/[?#]/)[0];
   p2 = wirePathname(p2) ?? p2;
-  p2 = p2.replace(/\/{2,}/g, "/").replace(/\/+$/, "");
+  p2 = p2.toLowerCase().replace(/\/{2,}/g, "/").replace(/\/+$/, "");
   return p2.startsWith("/") ? p2 : `/${p2}`;
 }
-var normalisePath = (path) => cleanPath(path).toLowerCase();
 function nonCanonicalPathReason(path) {
   const s = String(path ?? "");
   if (CONTROL.test(s)) return "it contains a control character (tab, CR, LF or similar), which fetch silently drops";
@@ -149890,15 +149870,15 @@ function mapNodes(nodes, to) {
     const then = r && typeof r === "object" ? mapNodes(r.then, to) : void 0;
     return then === void 0 || then === r.then ? r : { ...r, then };
   }) : rows3;
-  const same8 = (x, y) => x === y || Array.isArray(x) && Array.isArray(y) && x.length === y.length && x.every((v, i) => v === y[i]);
+  const same9 = (x, y) => x === y || Array.isArray(x) && Array.isArray(y) && x.length === y.length && x.every((v, i) => v === y[i]);
   const out = nodes.map((node) => {
     if (!node || typeof node !== "object") return node;
     const n = to(node);
     const patch = {};
-    for (const [k, v] of [["branches", list8(n.branches)], ["paths", list8(n.paths)], ...SCOPE_KEYS.map((s) => [s, mapNodes(n[s], to)])]) if (v !== void 0 && !same8(v, n[k])) patch[k] = v;
+    for (const [k, v] of [["branches", list8(n.branches)], ["paths", list8(n.paths)], ...SCOPE_KEYS.map((s) => [s, mapNodes(n[s], to)])]) if (v !== void 0 && !same9(v, n[k])) patch[k] = v;
     return Object.keys(patch).length ? { ...n, ...patch } : n;
   });
-  return same8(out, nodes) ? nodes : out;
+  return same9(out, nodes) ? nodes : out;
 }
 var KNOWN_TRIGGER_KEYS = /* @__PURE__ */ new Set([
   "ref",
@@ -150791,10 +150771,10 @@ function watchWrites({ rule: rule2, args, deps, isRead }) {
       own: (p2) => seen.findLast((g) => !g.stale && pathKey(g.path) === pathKey(p2)),
       seen: (paths) => seen.filter((g) => [paths].flat().some((p2) => route(p2).test(g.path)))
     };
-    const same8 = uncertain.find((e2) => e2.method === verb && e2.path === path && sameValue(e2.body, body3) && !e2.handedOver);
-    if (same8) {
-      if (same8.write.threw) throw same8.write.error;
-      return same8.write.value;
+    const same9 = uncertain.find((e2) => e2.method === verb && e2.path === path && sameValue(e2.body, body3) && !e2.handedOver);
+    if (same9) {
+      if (same9.write.threw) throw same9.write.error;
+      return same9.write.value;
     }
     const found = (rule2.writes ?? []).find((w) => w.on.test(`${verb} ${path}`));
     const plan2 = found ? await found.prepare(ctx).catch(() => null) : null;
@@ -151123,7 +151103,7 @@ var WRITE_RULES = {
   update_voiceai_agent: {
     next: at3("get_ai_configuration_bundle"),
     // The read is the whole agent, but it keeps the fields in other places and under other names (agentSettings): the tool's own check knows them.
-    writes: ["PUT", "PATCH"].map((method) => changed({ on: `${method} /voice-ai/agents/{agentId}`, again: "/voice-ai/agents/{agentId}", seesAll: true }))
+    writes: [changed({ on: "PUT /voice-ai/agents/{agentId}", again: "/voice-ai/agents/{agentId}", seesAll: true })]
   },
   set_agent_deployment: {
     next: at3("get_ai_configuration_bundle"),
@@ -151598,48 +151578,7 @@ var accountsOfRecord = (json3) => {
   return i < 0 ? [] : [...new Set(layers.slice(0, i + 1).flatMap(accountsOf))];
 };
 var MANY_ACCOUNTS = /^\/(?:snapshots(?:-appengine)?|notifications\/users)(?:\/|\?|$)/i;
-var OWNER_FIRST = [
-  {
-    alone: true,
-    within: /^\/(?:funnels|stats)\//i,
-    word: /^funnelId$/i,
-    behind: /^(?!.*page).*(?:funnel|webinar)/i,
-    on: /^\/(?:funnels|stats)(?:\/|$)/i,
-    query: ["funnelId", "funnel", "webinarId"],
-    itself: /^\/funnels\/funnel\/fetch\//i,
-    rows: /^\/funnels\/(?:lookup|page)\/list$/i,
-    record: (id, account) => `/funnels/funnel/fetch/${encodeURIComponent(id)}${account ? `?locationId=${encodeURIComponent(account)}` : ""}`
-  },
-  { within: /^\/(?:funnels|funnel-ai[\w-]*|preview)\//i, word: /^pageId$/i, behind: /^(?:pages?|page-data|page-domain|funnel-page|preview)$/i, on: /^\/funnels\/builder\/(?:page\/data|get-versions)$/i, query: ["pageId"], itself: /^\/funnels\/page\/[^/]+$/i, record: (id) => `/funnels/page/${encodeURIComponent(id)}` }
-];
-var SAYS_ITSELF = /^\/(?:opportunities\/search|objects\/[^/]+\/records\/search)$/i;
-var SWEEP = "list_account_entities shows the bots, workflows and more of this account in one call";
-var recordOfBot = (id, account) => id.includes("-") ? { rail: "ai", reads: ["super-agent/agents", "agents"].map((kind) => `/agent-studio/${kind}/${id}?locationId=${account}`), list: "get_ai_configuration_bundle shows the Managed Agents of this account (list_account_entities does not)" } : { rail: "ai", reads: [id.length === 24 ? `/voice-ai/agents/${id}?locationId=${account}` : `/ai-employees/employees/${id}`], list: SWEEP };
-var inList = (path, what) => (_, account) => ({ rail: "jwt", ofList: true, reads: [path.replace("{loc}", account)], list: `raw_request GET ${path.replace("{loc}", "<this account>")} shows the ${what} of this account` });
-var anyId = (v) => [.../* @__PURE__ */ new Set([...exactIds(v), ...wordsIn(v).filter((w) => isObjectId(w) && !/^\d{1,3}$/.test(w))])];
-var ASKED = [
-  [/^(?:agent|employee|bot)Ids?$/i, recordOfBot],
-  [/^workflowIds?$/i, (id, account) => ({ rail: "jwt", reads: [`/workflow/${account}/${id}`], list: SWEEP })],
-  [/^contactIds?$/i, (id) => ({ rail: "jwt", reads: [`/contacts/${id}`], list: "raw_request POST /contacts/search {locationId, page, pageLimit, query} shows the contacts of this account (list_account_entities does not)" })],
-  [/^(?:numberPoolIds?|selectedPool)$/i, inList("/phone-system/number-pools?locationId={loc}", "number pools"), anyId],
-  [/^dispositions?(?:Ids?)?$/i, inList("/phone-system/call-dispositions?locationId={loc}&page=1&limit=50", "call outcomes"), anyId]
-];
-var MOST_ASKED = 25;
-var camel = (word) => word.replace(/[_\s-]+(\w)/g, (_, c) => c.toUpperCase());
-var inWords = (v) => {
-  if (Array.isArray(v)) return v.map(inWords);
-  if (!isMap4(v)) return v;
-  const word = ["field", "key"].map((k) => v[k]).find((x) => typeof x === "string"), out = {};
-  for (const [key, x] of Object.entries(v)) out[word && /^values?$/.test(key) ? camel(word) : key] = inWords(x);
-  return out;
-};
-function* askedIn(value, account, at4 = []) {
-  for (const o of [value].flat(Infinity).filter(isMap4)) for (const [key, v] of Object.entries(o)) {
-    const [, record2, idsOf2 = exactIds] = ASKED.find(([word]) => word.test(camel(key))) ?? [];
-    if (record2) for (const id of [v].flat(Infinity).flatMap(idsOf2)) yield { at: [...at4, key], id, ...record2(id, account) };
-    yield* askedIn(v, account, [...at4, key]);
-  }
-}
+var PAGE_CONTENT = /^\/funnels\/builder\/(?:page\/data|get-versions)$/i;
 var LIST_OF_ACCOUNTS = /^\/locations\/search(?:\/|$)/i;
 async function readAccounts(gw) {
   const ids3 = /* @__PURE__ */ new Set();
@@ -151830,12 +151769,12 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
       `Nothing was sent.${ofServer(id)} If the object has moved to this account, read it by itself first (${row ? `GET ${String(row).split("?")[0]}` : "its own GET, with its id at the end of the path"}): when that answer names this account, the same call goes through.`
     );
   };
-  const readsTheirs = ({ method, path, body: body3 }) => {
+  const readsTheirs = ({ method, path }) => {
     if (MANY_ACCOUNTS.test(String(path))) return null;
     const { wire, parts, at: at4 } = objectsOf(method, path), i = at4.find((x) => !NO_OBJECT.test(parts[x - 1]) && isTheirs(parts[x]));
     if (i !== void 0 && !(method === "GET" && i === parts.length - 1)) return isOf(parts[i], `the path of this ${method} request`, wire.slice(0, i + 1).join("/"));
-    const named6 = [...objectsNamed(fieldsOf(path), true), ...method === "GET" ? [] : objectsNamed(inWords(asJson(body3)), true)].find(({ id }) => isTheirs(id));
-    return named6 ? isOf(named6.id, `"${nameOf3(named6.at) || "a value"}" in the ${method === "GET" ? "query" : "query or the body"} of this ${method} request`) : null;
+    const named6 = [...objectsNamed(fieldsOf(path), true)].find(({ id }) => isTheirs(id));
+    return named6 ? isOf(named6.id, `"${nameOf3(named6.at) || "a value"}" in the query of this ${method} request`) : null;
   };
   const movedHere = ({ method, path }, json3) => {
     const { parts, at: at4 } = objectsOf(method, path), id = parts[at4.at(-1)];
@@ -151872,10 +151811,10 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     };
     const unknown2 = () => named6(false).filter((x) => !known(x.id) && !isPart(x) && !stored2(x)), alien = () => named6(true).find((x) => isTheirs(x.id) && !stored2(x));
     const exact = wire.join("/"), gets = [.../* @__PURE__ */ new Set([exact, ...at4.map((i2) => wire.slice(0, i2 + 1).join("/")).reverse()])].filter((p2) => (object3 || at4.length) && rowOf2("GET", p2));
-    let shown = false;
+    let shown2 = false;
     for (const get3 of gets) {
       const i2 = at4.findLast((x) => x < get3.split("/").length);
-      if (said5.get(i2)?.how === "foreign" || !(open2.has(i2) || i2 === last && !shown && object3 && (holdsPlace(body3, theirs()) || unknown2().length || alien()))) continue;
+      if (said5.get(i2)?.how === "foreign" || !(open2.has(i2) || i2 === last && !shown2 && object3 && (holdsPlace(body3, theirs()) || unknown2().length || alien()))) continue;
       const asked = query ? `${get3}?${query}` : get3, note = (how) => said5.set(i2, { get: get3, how });
       let answer;
       if (!said5.has(i2)) note("failed");
@@ -151896,7 +151835,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
       if (owners.some((id) => !mine().has(id))) note("foreign");
       else if (owners.length) {
         open2.delete(i2);
-        shown ||= i2 === last;
+        shown2 ||= i2 === last;
       } else if (get3 === exact && parts.some((part) => mine().has(part)) && recordsIn(answer.json).some((o) => [o.id, o._id].some((id) => String(id) === parts[i2]))) open2.delete(i2);
     }
     const theirsNamed = alien();
@@ -151909,7 +151848,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     return fail(
       CODES.LOCATION_FORBIDDEN,
       `nobody can say whose object ${[open2.size && `${word ? `"${word}" in ` : ""}the path of this ${method} request names`, list8 && `${list8} in this ${method} request names`].filter(Boolean).join(", and whose object ")}: HighLevel takes the id of every account of this login`,
-      `Nothing was sent. ${!open2.size ? "" : !read ? "No read of the catalogue shows it. " : `GET ${read.get} ${{ failed: "was asked and gave no answer", foreign: "was asked and names another account too", silent: "was asked and names no account" }[read.how]}. `}${lists}${lists && !list8 ? "" : `Find ${[open2.size && !lists && "the object", list8].filter(Boolean).join(" and ")} in a list of this account: list_account_entities reads pipelines, calendars, bots, workflows, forms and more in one call. Any other list counts too when its request names this account (locationId in the query, or in the path of a known route) or an object that is known as ours: the server remembers the rows, and the same call goes through. `}If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.${alsoToHold({ method, path, body: content })}`
+      `Nothing was sent. ${!open2.size ? "" : !read ? "No read of the catalogue shows it. " : `GET ${read.get} ${{ failed: "was asked and gave no answer", foreign: "was asked and names another account too", silent: "was asked and names no account" }[read.how]}. `}${lists}${lists && !list8 ? "" : `Find ${[open2.size && !lists && "the object", list8].filter(Boolean).join(" and ")} in a list of this account: when the request for the list names this account (locationId in the query, or in the path of a known route) or an object that is known as ours, the server remembers the rows, and the same call goes through. `}If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.${alsoToHold({ method, path, body: content })}`
     );
   };
   const askedFor = ({ method, path, body: body3 }) => {
@@ -151918,74 +151857,17 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const second = [...parts, ...wordsIn(fields2)].some((x) => allowed.has(x) && x !== account);
     return at4.at(-1) === parts.length - 1 || !account || second || above.some((owner) => owner !== account) || [...objectsNamed([...fields2, asJson(body3)], true)].some(({ id }) => !allowed.has(id) && seenBy(state2).get(id) !== account) ? null : account;
   };
-  const namedBy = ({ within, word, behind, on, query, itself, rows: rows3 }, method, path) => {
-    const parts = partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/").split("/"), route2 = parts.join("/");
-    if (itself.test(route2)) return [];
-    const known = String(method === "GET" && rowOf2(method, route2) || "").split("?")[0].replace(/\/+$/, "").split("/"), row = known.length === parts.length ? known : null;
-    const holds2 = (part, i) => row ? word.test(row[i].replace(/[{}]/g, "")) || /^\{id\d*\}$/i.test(row[i]) && behind.test(row[i - 1]) : isObjectId(part) && behind.test(parts[i - 1] ?? "");
-    return [...method === "GET" && within.test(route2) ? parts.filter(holds2).flatMap(wordsIn) : [], ...on.test(route2) && !rows3?.test(route2) ? fieldsOf(path).flatMap((field2) => query.flatMap((key) => wordsIn(field2[key]))) : []];
-  };
-  const bodyFirst = async ({ path, body: body3 }) => {
-    const route2 = partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/"), known = (id) => mine().has(seenBy(state2).get(id)), asks = /* @__PURE__ */ new Map(), isRaw = tool.name === "raw_request";
-    if (SAYS_ITSELF.test(route2)) return null;
-    for (const x of askedIn([...fieldsOf(path), inWords(asJson(body3))], named5[0])) if (!known(x.id) && !asks.has(x.id)) asks.set(x.id, x);
-    if (asks.size > MOST_ASKED) return fail(
-      CODES.LOCATION_FORBIDDEN,
-      `this POST request names ${asks.size} objects that no answer has shown yet, and more than ${MOST_ASKED} are not looked up one by one`,
-      `Nothing was sent, and nothing was read. ${[...new Set([...asks.values()].map((x) => x.list))].join(". ")}. The server remembers what such a list shows, and then the same call goes through. Or send it with ${MOST_ASKED} at a time.`
-    );
-    for (const { at: at4, id, rail, reads, ofList, list: list8 } of asks.values()) {
-      if (known(id)) continue;
-      const word = `"${nameOf3(at4)}" in the query or the body of this POST request`, tried = [];
-      let owners = [], isBusy = false;
-      for (const read of reads) {
-        let answer = null;
-        try {
-          answer = await deps.makeGw({ loc: named5[0], rail, state: state2 }).call("GET", read);
-        } catch (error51) {
-          if (error51?.code) throw error51;
-        }
-        const rows3 = answer?.ok ? recordsIn(answer.json).filter((o) => hasId(o)) : [], ownersOf = (o) => {
-          const said5 = [...new Set(accountsOf(o))];
-          return ofList && !said5.length ? [named5[0]] : said5;
-        };
-        if (ofList) for (const o of rows3) {
-          const [account, second] = ownersOf(o);
-          if (account && !second) keep(seenBy(state2), String(o.id ?? o._id), account);
-        }
-        const object3 = rows3.find((o) => [o.id, o._id].some((x) => String(x) === id));
-        owners = object3 ? ownersOf(object3) : [];
-        if (owners.length) break;
-        isBusy ||= !answer || answer.status === 429 || answer.status >= 500;
-        tried.push(`GET ${read.split("?")[0].replace(id, "{id}").replace(named5[0], "{locationId}")} ${!answer ? "gave no answer" : !answer.ok ? `answers HTTP ${answer.status}` : ofList ? "does not hold it" : "names no account"}`);
-      }
-      if (owners.length === 1) keep(seenBy(state2), id, owners[0]);
-      if (owners.some((x) => !mine().has(x))) return refusal2(`${word} names an object of another account${owners.every((x) => allowed.has(x)) ? " than the one that the call names" : ""}`);
-      if (owners.length || isRaw && args.ownerUnknown === "checked") continue;
-      return fail(
-        CODES.LOCATION_FORBIDDEN,
-        `nobody can say whose object ${word} names: ${tried.join(", and ")}, and the answer to this request would not say it either`,
-        `Nothing was sent. ${isBusy ? "Send the same call again in a minute. " : ""}${list8}: take the id from there, and the same call goes through. Only for an object that is deleted, and that you know as one of this account: ${isRaw ? "" : `raw_request POST ${route2} with `}ownerUnknown:"checked", for this one call.`
-      );
-    }
-    return null;
-  };
-  const ownerFirst = async ({ method, path }) => {
-    for (const row of OWNER_FIRST) for (const id of new Set(method === "GET" || !row.alone ? namedBy(row, method, path) : [])) {
+  const pageFirst = async (target, { path }, options) => {
+    if (!PAGE_CONTENT.test(partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/"))) return null;
+    for (const id of new Set(fieldsOf(path).flatMap((field2) => wordsIn(field2.pageId)))) {
       if (mine().has(seenBy(state2).get(id))) continue;
-      const record2 = row.record(id, named5[0]), answer = await deps.makeGw({ loc: named5[0], rail: "jwt", state: state2 }).call("GET", record2);
-      let said5 = answer?.json;
+      const record2 = `/funnels/page/${encodeURIComponent(id)}`, answer = await target.call("GET", record2, void 0, options);
       if (!answer?.ok) {
-        if (answer?.status === 404 && !row.alone) continue;
+        if (answer?.status === 404) continue;
         return answer;
       }
-      if (row.alone) {
-        const owners = accountsOfRecord(said5);
-        said5 = { _id: id, locationId: owners[0] };
-        if (owners.length !== 1) stop(fail(CODES.VERIFY_UNCLEAR, `nobody can say whose funnel this is: its record names ${owners.length ? "more than one account" : "no account"}`, "Nothing of it is shown, and this request changed nothing. find_ghl_site with list:true shows the funnels of this account."));
-      }
-      lookAt(said5, record2, "GET");
-      remember(state2, said5, "", theirs());
+      lookAt(answer.json, record2, "GET");
+      remember(state2, answer.json, "", theirs());
     }
     return null;
   };
@@ -152002,10 +151884,10 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (from && !answers.some((x) => x.path === from)) await send(() => target.call("GET", from, void 0, options), target, "GET", from, void 0, options).catch((error51) => {
       if (violation) throw error51;
     });
-    const unknown2 = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown2 ?? (isWrite ? null : readsTheirs(request) ?? (verb === "GET" ? null : await bodyFirst(request)));
+    const unknown2 = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown2 ?? (isWrite ? null : readsTheirs(request));
     if (fault) stop(fault);
     if (listOf3(state2).status !== "on") requests.push(request);
-    const answer = await ownerFirst(request) ?? await run();
+    const answer = await pageFirst(target, request, options) ?? await run();
     if (!answer?.ok) return answer;
     if (changes) landed += 1;
     lookAt(answer.json, path, verb, changes);
@@ -152359,8 +152241,8 @@ function outlineOf(page, { search: search2, limit = PAGE2, offset = 0 } = {}) {
   const row = (node, hit) => {
     const own = texts2.get(node.id) ?? [];
     const main = own.find((t) => t.field === "extra.text") ?? own.find((t) => t.field === "extra.customCode.rawCustomCode");
-    const shown = main ? plain5(scrubSecrets(main.text)) : "";
-    return { id: node.id, meta: node.meta, section: home.get(node.id), ...hit ? { field: hit.field, near: hit.near } : shown ? { text: shown.length > FIRST ? `${shown.slice(0, FIRST)}\u2026` : shown } : {}, ...main ? { chars: main.text.length } : {}, ...animationOf(node) };
+    const shown2 = main ? plain5(scrubSecrets(main.text)) : "";
+    return { id: node.id, meta: node.meta, section: home.get(node.id), ...hit ? { field: hit.field, near: hit.near } : shown2 ? { text: shown2.length > FIRST ? `${shown2.slice(0, FIRST)}\u2026` : shown2 } : {}, ...main ? { chars: main.text.length } : {}, ...animationOf(node) };
   };
   const found = search2 ? nodes.flatMap((node) => {
     for (const t of texts2.get(node.id) ?? []) {
@@ -152671,12 +152553,12 @@ function refuseRedactedWrite(payload) {
   if (!hits.length) return null;
   const steps = groupByStep(hits);
   const label3 = (s) => s.id ? `${s.id} "${s.name ?? s.id}"` : `field ${s.paths[0]}`;
-  const shown = steps.slice(0, REDACTED_STEP_CAP).map((s) => `${label3(s)}${s.type ? ` (${s.type})` : ""} at ${s.paths.join(", ")}`).join("; ");
+  const shown2 = steps.slice(0, REDACTED_STEP_CAP).map((s) => `${label3(s)}${s.type ? ` (${s.type})` : ""} at ${s.paths.join(", ")}`).join("; ");
   const more = steps.length > REDACTED_STEP_CAP ? `, and ${steps.length - REDACTED_STEP_CAP} more` : "";
   const urlToken = /https?:\/\/[^"\s]*[?&](?:token|access_token|signature|sig|x-amz-signature|x-goog-signature)=<redacted>/i.test(JSON.stringify(payload) ?? "");
   const hint = urlToken ? "The signed-URL token in this write was redacted in an export file (for example previewUrl or fileUrl). It is NOT lost: get_workflow returns the whole URL. Re-read the workflow, put the live URL in place of the placeholder, then write. Only a credential-named key (scrubSecrets, by key name) is unrecoverable from an export or GET, and those steps must be re-entered by hand in the builder." : "These steps must be re-entered by hand in the builder \u2014 the real values cannot be read back through this rail. scrubSecrets redacts by KEY NAME without reading the value, so the original is not recoverable from any export or GET. There is no confirm hatch for this: there is no legitimate reason to write the literal placeholder into a workflow.";
   return {
-    message: `${hits.length} value(s) in this write are the redaction placeholder "${REDACTED}", not real values: ${shown}${more}. Writing them back would REPLACE the stored value with the literal placeholder string.`,
+    message: `${hits.length} value(s) in this write are the redaction placeholder "${REDACTED}", not real values: ${shown2}${more}. Writing them back would REPLACE the stored value with the literal placeholder string.`,
     hint
   };
 }
@@ -155042,8 +154924,8 @@ function settingsFrom(funnel) {
 function paymentModeFields(funnel, location, overrides = {}) {
   if ("paymentMode" in overrides) return { allowPaymentModeOption: true, paymentMode: overrides.paymentMode };
   if (funnel.isLivePaymentMode !== void 0 && funnel.isLivePaymentMode !== null) return { allowPaymentModeOption: true, paymentMode: funnel.isLivePaymentMode };
-  const offered = !location?.stripe?.publishable_key;
-  return offered ? { allowPaymentModeOption: true, paymentMode: location?.stripeConnectMode || true } : { allowPaymentModeOption: false };
+  const offered2 = !location?.stripe?.publishable_key;
+  return offered2 ? { allowPaymentModeOption: true, paymentMode: location?.stripeConnectMode || true } : { allowPaymentModeOption: false };
 }
 var needsLocationForSettings = (funnel, overrides = {}) => !("paymentMode" in overrides) && (funnel.isLivePaymentMode === void 0 || funnel.isLivePaymentMode === null);
 function settingsBody(locationId, funnel, overrides = {}, ctx = {}) {
@@ -155082,8 +154964,8 @@ function settingsDiff(requested, after) {
   const got = settingsFrom(after);
   return Object.entries(requested).map(([k, want]) => {
     const have = got[k];
-    const same8 = k === "funnelPath" ? normPath2(have) === normPath2(want) : JSON.stringify(have ?? "") === JSON.stringify(want ?? "");
-    return { key: k, requested: want, readBack: have, applied: same8 };
+    const same9 = k === "funnelPath" ? normPath2(have) === normPath2(want) : JSON.stringify(have ?? "") === JSON.stringify(want ?? "");
+    return { key: k, requested: want, readBack: have, applied: same9 };
   });
 }
 function settingsSideEffects(requested, before, after, sentBody) {
@@ -155154,8 +155036,8 @@ var isStoreStep = (s) => s?.type === "store" || /^store-/.test(s?.key ?? "");
 function planReorder({ funnel, order }) {
   const steps = funnel.steps ?? [];
   const ids3 = steps.map((s) => s.id);
-  const same8 = order.length === ids3.length && new Set(order).size === order.length && order.every((id) => ids3.includes(id));
-  if (!same8) {
+  const same9 = order.length === ids3.length && new Set(order).size === order.length && order.every((id) => ids3.includes(id));
+  if (!same9) {
     return { refuse: `order must name EVERY step exactly once (${ids3.length} on this funnel). The route replaces the whole steps array; a subset would drop steps.` };
   }
   if (funnel.type === "store" || steps.some(isStoreStep)) {
@@ -157986,6 +157868,54 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
+
+// core/left-out.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var MOST5 = 3;
+var IS_ID = /(?:^_?id|Ids?)$/;
+var isMap5 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var same2 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+var shown = (value) => {
+  const text4 = value === void 0 ? "nothing" : JSON.stringify(value);
+  return text4.length > 80 ? `${text4.slice(0, 80)}\u2026` : text4;
+};
+var pathOf2 = (path) => String(path).split("?")[0];
+function leavingOut(gw, { read, named: named5 = [], on, shape = (json3) => json3 }) {
+  const got = /* @__PURE__ */ new Map(), left = [];
+  const call3 = async (method, path, body3, ...rest) => {
+    const first = await gw.call(method, path, body3, ...rest), at4 = pathOf2(path);
+    if (String(method).toUpperCase() === "GET") {
+      if (first?.ok) got.set(at4, shape(first.json));
+      return first;
+    }
+    if (first?.status !== 422 || on && !on.test(at4)) {
+      if (first?.ok) got.delete(at4);
+      return first;
+    }
+    const stored2 = read ?? got.get(at4), keys = [...new Set(refusedKeys(first.json))];
+    const isOnlyRead = (key) => isMap5(body3) && isMap5(stored2) && Object.hasOwn(body3, key) && same2(body3[key], stored2[key]) && !named5.includes(key) && !IS_ID.test(key);
+    if (!keys.length || keys.length > MOST5 || !keys.every(isOnlyRead)) return first;
+    left.push(...keys.map((key) => ({ at: at4, key, before: stored2[key] })));
+    got.delete(at4);
+    return gw.call(method, path, Object.fromEntries(Object.entries(body3).filter(([k]) => !keys.includes(k))), ...rest);
+  };
+  const line2 = (after) => {
+    const names4 = [...new Set(left.map((l) => `\`${l.key}\``))], one = names4.length === 1;
+    const start = `HighLevel's read gives ${names4.join(", ")}, but its save refuses ${one ? "that key" : "those keys"}. So the save went out without ${one ? "it" : "them"}`;
+    const seen = left.map((l) => ({ ...l, now: after ?? got.get(l.at) }));
+    if (!seen.every((l) => isMap5(l.now))) return `${start}.`;
+    const moved = seen.map((l) => ({ ...l, now: l.now[l.key] })).filter((l) => !same2(l.now, l.before));
+    return moved.length ? `${start}, and the stored value changed: ${moved.map((l) => `\`${l.key}\` read ${shown(l.before)} before and reads ${shown(l.now)} now`).join("; ")}. Tell the user.` : `${start}; the stored value is the same as before.`;
+  };
+  return { gw: new Proxy(gw, { get: (target, prop) => prop === "call" ? call3 : typeof target[prop] === "function" ? target[prop].bind(target) : target[prop] }), said: (after) => left.length ? { leftOut: line2(after) } : {} };
+}
+
+// core/calendar-tools.mjs
 var SERVICES3 = "https://services.leadconnectorhq.com";
 var BACKEND4 = "https://backend.leadconnectorhq.com";
 var SAFE_ID2 = /^[A-Za-z0-9_-]{1,64}$/;
@@ -158032,7 +157962,7 @@ var CALENDAR_PATCH_SHAPE = {
 var CALENDAR_PATCH_KEYS = Object.freeze(Object.keys(CALENDAR_PATCH_SHAPE));
 var NORMALISED_KEYS = ["id", "name", "calendarType", "isActive", "groupId", "eventType", ...CALENDAR_PATCH_KEYS, ...COMPARED];
 var isEmpty6 = (v) => v === void 0 || v === null || v === "" || Array.isArray(v) && v.length === 0 || typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 0;
-var same2 = (a, b) => isEmpty6(a) && isEmpty6(b) && !(typeof a === "boolean" || typeof b === "boolean") || JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+var same3 = (a, b) => isEmpty6(a) && isEmpty6(b) && !(typeof a === "boolean" || typeof b === "boolean") || JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 function normaliseCalendar(cal) {
   const out = {};
   for (const k of NORMALISED_KEYS) if (cal?.[k] !== void 0) out[k] = cal[k];
@@ -158061,7 +157991,7 @@ function buildCalendarBody(stored2, patch) {
   if (refused2.length) throw new Error(`update_calendar: these keys are not sent (refused by the server or no proven write shape): ${refused2.join(", ")}`);
   const unknown2 = keys.filter((k) => !CALENDAR_PATCH_KEYS.includes(k));
   if (unknown2.length) throw new Error(`update_calendar: keys outside the typed patch: ${unknown2.join(", ")}. Writable: ${CALENDAR_PATCH_KEYS.join(", ")}`);
-  const changed2 = keys.filter((k) => !same2(stored2?.[k], patch[k]));
+  const changed2 = keys.filter((k) => !same3(stored2?.[k], patch[k]));
   const body3 = Object.fromEntries(changed2.map((k) => [k, patch[k]]));
   Object.assign(body3, teamOf(stored2));
   const { rows: rows3 } = hoursToSend(stored2?.openHours);
@@ -158154,9 +158084,9 @@ function makeCalendarTools(deps) {
         if (!put.ok) return { ...fromHttp(put.status, put.json), httpStatus: put.status, sent: Object.keys(body3) };
         const { cal: after, error: readError } = await readCalendar(gw, args.calendarId, args.locationId);
         if (readError) return { ...readError, note: "the PUT answered 2xx but the read-back failed; the change is unverified" };
-        const changes = Object.fromEntries(changed2.map((k) => [k, { before: before[k] ?? null, sent: body3[k], after: after[k] ?? null, applied: same2(after[k], body3[k]) }]));
+        const changes = Object.fromEntries(changed2.map((k) => [k, { before: before[k] ?? null, sent: body3[k], after: after[k] ?? null, applied: same3(after[k], body3[k]) }]));
         const appliedCount = changed2.filter((k) => changes[k].applied).length;
-        const guardedFieldsChanged = COMPARED.filter((k) => !changed2.includes(k) && !(k === "openHours" ? sameHours(before[k], after[k]) : same2(before[k], after[k])));
+        const guardedFieldsChanged = COMPARED.filter((k) => !changed2.includes(k) && !(k === "openHours" ? sameHours(before[k], after[k]) : same3(before[k], after[k])));
         if (body3.openHours && guardedFieldsChanged.includes("openHours")) {
           return {
             ...fail(
@@ -158400,7 +158330,7 @@ function makeR4Tools({ describe: describe4, schema: schema2, guard: guard2 }) {
         for (const k of SCHEDULE_READ_ONLY) delete body3[k];
         for (const k of changed2) body3[k] = patch[k];
         if (!args.confirm) return ok({ preview: true, scheduleId: args.scheduleId, changed: changed2, body: body3, note: PREVIEW_NOTE });
-        const put = await gw.call("PUT", `/calendars/schedules/${args.scheduleId}`, body3);
+        const save = leavingOut(gw, { read: before, named: Object.keys(patch) }), put = await save.gw.call("PUT", `/calendars/schedules/${args.scheduleId}`, body3);
         if (wrote(put)) return wrote(put);
         const { sched: after, error: readError } = await readSchedule(gw, args.scheduleId, args.locationId);
         if (readError) return { ...readError, note: "the PUT answered 2xx but the read-back failed; the change is unverified" };
@@ -158410,6 +158340,7 @@ function makeR4Tools({ describe: describe4, schema: schema2, guard: guard2 }) {
           scheduleId: args.scheduleId,
           changes,
           otherKeysChanged: keyDiff(before, after, [...changed2, ...STAMP_KEYS]),
+          ...save.said(after),
           readBack: "schedule read on a separate GET after the PUT"
         });
       }, args)
@@ -158449,7 +158380,7 @@ function makeR4Tools({ describe: describe4, schema: schema2, guard: guard2 }) {
         }
         if (changed2.includes("timezonePreference")) body3.userTimezonePreference = { ...patch.timezonePreference };
         if (!args.confirm) return ok({ preview: true, changed: changed2, body: body3, note: PREVIEW_NOTE });
-        const put = await gw.call("POST", "/calendars/user-settings/features", body3);
+        const save = leavingOut(gw, { read: before, named: ["userId", "locationId", "calendarFilters", "userTimezonePreference"] }), put = await save.gw.call("POST", "/calendars/user-settings/features", body3);
         if (wrote(put)) return wrote(put);
         const { features: after, error: readError } = await readFeatures(gw, args.locationId, args.userId);
         if (readError) return { ...readError, note: "the POST answered 2xx but the read-back failed; the change is unverified" };
@@ -158459,7 +158390,7 @@ function makeR4Tools({ describe: describe4, schema: schema2, guard: guard2 }) {
           after: featureValue[k](after),
           applied: JSON.stringify(featureValue[k](after)) === JSON.stringify(patch[k])
         }]));
-        return ok({ outcome: outcomeOf2(changed2.filter((k) => changes[k].applied).length, changed2.length), changes, readBack: "user settings read on a separate GET after the POST" });
+        return ok({ outcome: outcomeOf2(changed2.filter((k) => changes[k].applied).length, changed2.length), changes, ...save.said(after), readBack: "user settings read on a separate GET after the POST" });
       }, args)
     },
     {
@@ -158528,7 +158459,7 @@ function makeR4Tools({ describe: describe4, schema: schema2, guard: guard2 }) {
         const body3 = stripStamps(before);
         body3.variants[args.variantIndex].payment.amount = args.amount;
         if (!args.confirm) return ok({ preview: true, serviceId: args.serviceId, variantIndex: args.variantIndex, from: v.payment.amount, to: args.amount, note: PREVIEW_NOTE });
-        const put = await gw.call("PUT", `/calendars/services/${args.serviceId}`, body3);
+        const save = leavingOut(gw, { read: before, named: ["variants"] }), put = await save.gw.call("PUT", `/calendars/services/${args.serviceId}`, body3);
         if (wrote(put)) return wrote(put);
         const { svc: after, error: readError } = await readService(gw, args.serviceId, args.locationId);
         if (readError) return { ...readError, note: "the PUT answered 2xx but the read-back failed; the change is unverified" };
@@ -158546,6 +158477,7 @@ function makeR4Tools({ describe: describe4, schema: schema2, guard: guard2 }) {
           changes: { [`variants[${args.variantIndex}].payment.amount`]: { before: v.payment.amount, sent: args.amount, after: got, applied: got === args.amount } },
           variantIdsChanged,
           otherKeysChanged: keyDiff(b, a, []),
+          ...save.said(after),
           ...variantIdsChanged ? {
             variantIdsBefore: variantIds(before),
             variantIdsAfter: variantIds(after),
@@ -158898,8 +158830,8 @@ function makeStoreTools(deps) {
       if (post.error) return post.error;
       let id = createdId2(c.json);
       if (!id) {
-        const same8 = post.rows.filter((r) => r.name === body3.name);
-        if (same8.length === 1) id = same8[0]._id;
+        const same9 = post.rows.filter((r) => r.name === body3.name);
+        if (same9.length === 1) id = same9[0]._id;
       }
       const row = id ? post.rows.find((r) => r._id === id) : null;
       return ok({ outcome: row ? "created" : "unconfirmed", [label3]: row ? rowOf2(row) : null, httpStatus: c.status });
@@ -159157,13 +159089,13 @@ async function putPost(gw, args, changes) {
   if (pre.refusal) return pre.refusal;
   const body3 = { ...editorBody(pre.post, changes), locationId: args.locationId };
   if (!args.confirm) return ok({ preview: true, before: postRow(pre.post), changes, note: "Preview only: one read, no write." });
-  const p2 = await gw.call("PUT", `/blogs/posts/${args.postId}`, body3);
+  const save = leavingOut(gw, { read: pre.post, named: [...Object.keys(changes), "locationId", "isAutoSave"] }), p2 = await save.gw.call("PUT", `/blogs/posts/${args.postId}`, body3);
   if (!p2.ok) return fromHttp(p2.status, p2.json);
   const again = await readPost(gw, args.locationId, args.postId);
   if (again.error) return again.error;
   const after = again.post;
   const applied = !!after && Object.entries(changes).every(([k, v]) => k === "publishedAt" ? Date.parse(after[k]) === Date.parse(v) : after[k] === v);
-  return ok({ outcome: applied ? "applied" : "not-applied", before: postRow(pre.post), after: after ? postRow(after) : null, applied });
+  return ok({ outcome: applied ? "applied" : "not-applied", before: postRow(pre.post), after: after ? postRow(after) : null, applied, ...after ? save.said(after) : {} });
 }
 function makeBlogTools(deps) {
   const { describe: describe4, schema: schema2, guard: guard2 } = deps;
@@ -159292,8 +159224,9 @@ function makeBlogTools(deps) {
         const putBody = { ...row, ...changes, locationId: args.locationId };
         const canonBody = { asset: [{ ...before, ...changes, canonicalLink: args.canonicalLink }], locationId: args.locationId };
         if (!args.confirm) return ok({ preview: true, before: taxRow(args.kind, before), put: Object.keys(changes).length ? putBody : null, canonical: args.canonicalLink !== void 0 ? canonBody : null, note: "Preview only: one read, no write." });
+        const save = leavingOut(gw, { read: before, named: [...Object.keys(changes), "locationId"] });
         if (Object.keys(changes).length) {
-          const p2 = await gw.call("PUT", `/blogs/${K.path}/${args.id}`, putBody);
+          const p2 = await save.gw.call("PUT", `/blogs/${K.path}/${args.id}`, putBody);
           if (!p2.ok) return fromHttp(p2.status, p2.json);
         }
         if (args.canonicalLink !== void 0) {
@@ -159304,7 +159237,7 @@ function makeBlogTools(deps) {
         if (post.error) return post.error;
         const after = post.rows.find((r) => idOf2(r) === args.id);
         const applied = !!after && Object.entries(changes).every(([k, v]) => after[k] === v) && (args.canonicalLink === void 0 || after.canonicalLink === args.canonicalLink);
-        return ok({ outcome: applied ? "applied" : "not-applied", before: taxRow(args.kind, before), after: after ? taxRow(args.kind, after) : null, applied });
+        return ok({ outcome: applied ? "applied" : "not-applied", before: taxRow(args.kind, before), after: after ? taxRow(args.kind, after) : null, applied, ...after ? save.said(after) : {} });
       }, args)
     },
     {
@@ -159505,9 +159438,9 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var TIMES = /^(date_?updated|updated_?(at|by)|last_?updated.*)$/i;
-var isMap5 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isMap6 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var isEmpty7 = (v) => holds(null, v);
-var same3 = (a, b) => sameValue(a, b) || isEmpty7(a) && isEmpty7(b);
+var same4 = (a, b) => sameValue(a, b) || isEmpty7(a) && isEmpty7(b);
 var pick2 = (keys, valueOf3) => Object.fromEntries(keys.map((k) => [k, valueOf3(k)]));
 var specOf = (table, route2) => {
   const spec = table[route2];
@@ -159518,26 +159451,26 @@ var fill = (path, params, write2 = encodeURIComponent) => path.replace(/\{([^}]+
   if (!params?.[name]) throw new Error(`update-whole: ${name} is missing`);
   return write2(params[name]);
 });
-var named3 = (v) => Array.isArray(v) ? v.map(named3) : isMap5(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== void 0).map(([k, x]) => [k, named3(x)])) : v;
+var named3 = (v) => Array.isArray(v) ? v.map(named3) : isMap6(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== void 0).map(([k, x]) => [k, named3(x)])) : v;
 var plain6 = (v, inOrder) => {
   if (typeof v === "number") return String(v);
   if (Array.isArray(v)) {
     const rows3 = v.map((x) => plain6(x, inOrder));
     return inOrder ? rows3 : rows3.map((x) => [JSON.stringify(sortedKeys(x)), x]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([, x]) => x);
   }
-  return isMap5(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => inOrder || !TIMES.test(k)).map(([k, x]) => [k, plain6(x, inOrder)])) : v;
+  return isMap6(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => inOrder || !TIMES.test(k)).map(([k, x]) => [k, plain6(x, inOrder)])) : v;
 };
-var sortedKeys = (v) => Array.isArray(v) ? v.map(sortedKeys) : isMap5(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortedKeys(v[k])])) : v;
-var alike = (a, b) => same3(plain6(a), plain6(b));
-var layOver = (stored2, given) => isMap5(stored2) && isMap5(given) ? { ...stored2, ...pick2(Object.keys(given), (k) => layOver(stored2[k], given[k])) } : given;
-var emptied = (stored2, given, path) => isMap5(stored2) && isMap5(given) ? Object.assign({}, ...Object.keys(given).map((k) => emptied(stored2[k], given[k], `${path}.${k}`))) : isEmpty7(given) && !isEmpty7(stored2) ? { [path]: stored2 } : {};
-var noObject = (stored2, given, path) => !isMap5(given) ? null : isMap5(stored2) ? Object.keys(given).map((k) => noObject(stored2[k], given[k], `${path}.${k}`)).find(Boolean) ?? null : Object.keys(given).length === 0 && !isEmpty7(stored2) ? path : null;
+var sortedKeys = (v) => Array.isArray(v) ? v.map(sortedKeys) : isMap6(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortedKeys(v[k])])) : v;
+var alike = (a, b) => same4(plain6(a), plain6(b));
+var layOver = (stored2, given) => isMap6(stored2) && isMap6(given) ? { ...stored2, ...pick2(Object.keys(given), (k) => layOver(stored2[k], given[k])) } : given;
+var emptied = (stored2, given, path) => isMap6(stored2) && isMap6(given) ? Object.assign({}, ...Object.keys(given).map((k) => emptied(stored2[k], given[k], `${path}.${k}`))) : isEmpty7(given) && !isEmpty7(stored2) ? { [path]: stored2 } : {};
+var noObject = (stored2, given, path) => !isMap6(given) ? null : isMap6(stored2) ? Object.keys(given).map((k) => noObject(stored2[k], given[k], `${path}.${k}`)).find(Boolean) ?? null : Object.keys(given).length === 0 && !isEmpty7(stored2) ? path : null;
 function planWhole({ route: route2, before, change: asked, params, table = ROUTE_SAVES }) {
   const row = specOf(table, route2), spec = { ...row, ...row.byType?.(before) };
   const { save, keys, names: names4 = {}, keeps = [], fixed = [], follows = [], along = {} } = spec;
   const change2 = named3(asked), fields2 = Object.keys(change2);
   const wanted = pick2(fields2, (k) => layOver(before[k], change2[k]));
-  const changed2 = fields2.filter((k) => !same3(before[k], wanted[k]));
+  const changed2 = fields2.filter((k) => !same4(before[k], wanted[k]));
   const whole = save !== "merges";
   const kept = whole ? (keys ?? []).filter((k) => !fields2.includes(k) && before[k] !== void 0 && before[k] !== null) : [];
   const strange = keys ? fields2.filter((k) => !keys.includes(k)) : [];
@@ -159565,7 +159498,7 @@ async function readObject({ gw, spec, params, id, options }) {
   const { rows: rows3, one } = spec.read;
   const found = rows3 ? response.json[rows3] : [response.json[one]];
   if (!Array.isArray(found)) throw new Error("the list answered without rows");
-  const mine = found.filter((r) => isMap5(r) && String(r.id ?? r._id) === String(id));
+  const mine = found.filter((r) => isMap6(r) && String(r.id ?? r._id) === String(id));
   if (mine.length !== 1) throw new Error(mine.length ? `${mine.length} objects carry this id` : "the answer does not hold the object");
   return mine[0];
 }
@@ -163383,11 +163316,11 @@ function layOver2(setting, stored2, given) {
   if (!hasParts(given)) return given;
   return Object.fromEntries(Object.entries({ ...stored2, ...given }).filter(([k, v]) => !PARTS2[setting].includes(k) || v !== null && v !== ""));
 }
-function laterPart(setting, earlier, later3) {
-  if (later3 !== null && !hasParts(later3) && !(setting === "window" && typeof later3 === "boolean")) throw new IRError("SETTINGS_VALUE", `${wrongShape(setting)} \u2014 got ${JSON.stringify(later3)}`);
-  if (later3 === null || later3 === false || earlier === void 0 || earlier === true) return later3;
+function laterPart(setting, earlier, later2) {
+  if (later2 !== null && !hasParts(later2) && !(setting === "window" && typeof later2 === "boolean")) throw new IRError("SETTINGS_VALUE", `${wrongShape(setting)} \u2014 got ${JSON.stringify(later2)}`);
+  if (later2 === null || later2 === false || earlier === void 0 || earlier === true) return later2;
   const from = hasParts(earlier) ? earlier : Object.fromEntries(PARTS2[setting].map((k) => [k, null]));
-  return { ...from, ...later3 };
+  return { ...from, ...later2 };
 }
 var HHMM3 = /^([01]\d|2[0-3]):[0-5]\d$/;
 var EMAIL = /^[^\s@{}]+@[^\s@{}]+\.[^\s@{}]+$/;
@@ -229501,12 +229434,12 @@ function mapRefs(value, to, typeOf3 = producerTypeOf) {
 }
 function followStepNumbers(after, before) {
   const was = new Map((before ?? []).map((t) => [t?.id, t]));
-  const same8 = (after ?? []).filter((t) => STEP_OUTPUTS[t?.type] && was.get(t.id)?.type === t.type);
-  const moved = same8.map((t) => ({ type: t.type, name: t.name ?? t.id, from: numberOf(was.get(t.id)), to: numberOf(t) })).filter((m) => m.from !== null && m.to !== null && m.from !== m.to);
+  const same9 = (after ?? []).filter((t) => STEP_OUTPUTS[t?.type] && was.get(t.id)?.type === t.type);
+  const moved = same9.map((t) => ({ type: t.type, name: t.name ?? t.id, from: numberOf(was.get(t.id)), to: numberOf(t) })).filter((m) => m.from !== null && m.to !== null && m.from !== m.to);
   if (!moved.length) return { templates: after, changed: [] };
   const untouched = (t) => was.has(t.id) && JSON.stringify(was.get(t.id).attributes) === JSON.stringify(t.attributes);
   for (const m of moved) {
-    const alsoFrom = same8.filter((t) => t.type === m.type && numberOf(was.get(t.id)) === m.from).length > 1;
+    const alsoFrom = same9.filter((t) => t.type === m.type && numberOf(was.get(t.id)) === m.from).length > 1;
     const taken = after.filter((t) => t?.type === m.type && numberOf(t) === m.to).length > 1;
     if (!alsoFrom && !taken) continue;
     const readers = [];
@@ -230394,7 +230327,7 @@ init_define_TOOL_CATALOG();
 import { createHash as createHash7 } from "node:crypto";
 var isObj2 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var fingerprint2 = (v) => createHash7("sha1").update(JSON.stringify(v) ?? "undefined").digest("hex").slice(0, 12);
-var same4 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+var same5 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function remapIds(value, map2) {
   if (!map2 || map2.size === 0) return value;
   if (typeof value === "string") return map2.has(value) ? map2.get(value) : value;
@@ -230407,7 +230340,7 @@ function remapIds(value, map2) {
   return value;
 }
 function diffPaths(compiled, stored2, p2 = [], out = []) {
-  if (same4(compiled, stored2)) return out;
+  if (same5(compiled, stored2)) return out;
   if (isObj2(compiled) && isObj2(stored2)) {
     for (const k of /* @__PURE__ */ new Set([...Object.keys(compiled), ...Object.keys(stored2)])) {
       if (!(k in stored2)) out.push({ p: [...p2, k], f: compiled[k] });
@@ -230464,7 +230397,7 @@ function applyResidual(template, entries) {
   for (const e2 of entries ?? []) {
     if ((e2.g ?? []).some(([k, h]) => elementPrint(pristine, e2.p.slice(0, k + 1), minted) !== h)) continue;
     const cur = getAt(template, e2.p);
-    const matches = e2.any ? cur.found : "f" in e2 ? cur.found && same4(cur.value, e2.f) : !cur.found;
+    const matches = e2.any ? cur.found : "f" in e2 ? cur.found && same5(cur.value, e2.f) : !cur.found;
     if (!matches) continue;
     setAt(template, e2.p, e2);
     applied++;
@@ -236549,7 +236482,7 @@ var sumOf = (value) => createHash9("sha256").update(JSON.stringify(value)).diges
 var isSum = (key, value) => key === "ids" && value.length > MOST_IDS3 || hasToken(value);
 var SUM = "sum.";
 var sayAgain = (keys) => keys.map((k) => k === "ids" ? "ids in the same order" : k).join(" and ");
-var same5 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+var same6 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function writeCursor({ offset, total, last }, filters) {
   const given = FILTER_KEYS.filter((k) => filters[k] !== void 0);
   return String(new URLSearchParams([["o", offset], ["n", total], ["a", last ?? ""], ["at", sumOf(filters.locationId ?? null)], ...given.map((k) => isSum(k, filters[k]) ? [SUM + k, sumOf(filters[k])] : [k, JSON.stringify(filters[k])])]));
@@ -236574,7 +236507,7 @@ function withCursor(args) {
   if (sumOf(args.locationId ?? null) !== account) {
     throw Object.assign(new Error("cursor belongs to a list of another account, or the call names no account"), { advice: "Send the cursor with the locationId of the call that gave it, or start again without a cursor." });
   }
-  const other = FILTER_KEYS.filter((k) => args[k] !== void 0 && !(k in sums ? sumOf(args[k]) === sums[k] : same5(args[k], filters[k])));
+  const other = FILTER_KEYS.filter((k) => args[k] !== void 0 && !(k in sums ? sumOf(args[k]) === sums[k] : same6(args[k], filters[k])));
   const again = Object.keys(sums);
   const refuse6 = (text4) => {
     throw Object.assign(new Error(text4), { advice: again.length ? `Send the cursor with the same ${sayAgain(again)}, and no other filter, or start again without a cursor.` : CURSOR_ADVICE });
@@ -239368,8 +239301,8 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var isMap6 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-var list3 = (v) => Array.isArray(v) ? v.filter(isMap6) : [];
+var isMap7 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var list3 = (v) => Array.isArray(v) ? v.filter(isMap7) : [];
 var rows2 = (trigger, field2) => list3(trigger.conditions).filter((c) => c.field === field2);
 var values = (c) => [c.value].flat();
 var isNot = (c) => /^(!=|index-of-false|not-|is-not)/.test(String(c.operator ?? ""));
@@ -239385,7 +239318,7 @@ var texts = function* (v) {
   else if (v && typeof v === "object") for (const x of Object.values(v)) yield* texts(x);
 };
 function lintTriggerEffects(triggers, templates, settings) {
-  const T = list3(triggers), S = list3(templates).filter((s) => isMap6(s.attributes)), out = [], types = new Set(T.map((t) => t.type));
+  const T = list3(triggers), S = list3(templates).filter((s) => isMap7(s.attributes)), out = [], types = new Set(T.map((t) => t.type));
   const add = (code, trigger, msg, stepId) => out.push({ code, severity: "warning", triggerId: trigger.id ?? trigger._id, name: trigger.name ?? trigger.type, type: trigger.type, ...stepId ? { stepId } : {}, msg });
   const once = settings?.allowMultiple === false && settings.allowMultipleOpportunity === false;
   const tagged = new Set(S.filter((s) => s.type === "add_contact_tag").flatMap((s) => [s.attributes.tags].flat()));
@@ -239505,8 +239438,8 @@ function rowsOf7(kind, lists, how) {
 function meant2(rows3, query) {
   const q5 = text2(query);
   if (!q5) return [];
-  for (const same8 of [(x) => text2(x) === q5, (x) => low(x) === low(q5)]) {
-    const hits = [...new Map(rows3.filter((r) => r.id && [...r.keys, ...r.names].some((x) => x && same8(x))).map((r) => [r.id, r])).values()];
+  for (const same9 of [(x) => text2(x) === q5, (x) => low(x) === low(q5)]) {
+    const hits = [...new Map(rows3.filter((r) => r.id && [...r.keys, ...r.names].some((x) => x && same9(x))).map((r) => [r.id, r])).values()];
     if (hits.length) return hits;
   }
   return [];
@@ -239520,7 +239453,7 @@ function said4(r, lists) {
   const facts = [status, r.of && `pipeline "${text2(r.of.name)}"`, folder && `folder "${text2(folder)}"`, day && `changed ${day}`].filter(Boolean);
   return `${r.label}${facts.length ? ` (${facts.join(", ")})` : ""}`;
 }
-var MOST5 = 20;
+var MOST6 = 20;
 var NEAR3 = 5;
 var pairs2 = (v) => {
   const s = low(v).replace(/[^\p{L}\p{N}]+/gu, " "), out = /* @__PURE__ */ new Map();
@@ -239532,9 +239465,9 @@ var pairs2 = (v) => {
 };
 function alike2(a, b) {
   if (!a.n || !b.n) return a.s && a.s === b.s ? 1 : 0;
-  let same8 = 0;
-  for (const [p2, n] of a.out) same8 += Math.min(n, b.out.get(p2) ?? 0);
-  const dice = 2 * same8 / (a.n + b.n);
+  let same9 = 0;
+  for (const [p2, n] of a.out) same9 += Math.min(n, b.out.get(p2) ?? 0);
+  const dice = 2 * same9 / (a.n + b.n);
   return a.s.length > 2 && (b.s.includes(a.s) || b.s.length > 2 && a.s.includes(b.s)) ? Math.max(dice, 0.7) : dice;
 }
 function nearest(rows3, query) {
@@ -239555,9 +239488,9 @@ function lookUp(kind, query, lists, how = {}) {
   if (hits.length === 1) return { id: hits[0].id };
   if (hits.length) return { among: [...hits].sort((a, b) => isPublished(b) - isPublished(a)).map((r) => said4(r, lists)), ...hits.some(isPublished) && !hits.every(isPublished) ? { isPublishedFirst: true } : {} };
   if (!rows3.length) return {};
-  const what = text2(how.pipeline) ? { what: "pipeline" } : {}, isLong = rows3.length > MOST5 || kind === "contactField";
-  const shown = isLong ? nearest(rows3, query) : rows3.map((r) => ({ r, name: r.names.find(text2) })), isTwin = ({ name }) => shown.filter((x) => low(x.name) === low(name)).length > 1;
-  const lines = shown.map((x) => `"${text2(x.name)}" = ${isTwin(x) ? said4(x.r, lists) : `${x.r.label}${x.r.of && !text2(how.pipeline) ? ` (pipeline "${text2(x.r.of.name)}")` : ""}`}`);
+  const what = text2(how.pipeline) ? { what: "pipeline" } : {}, isLong = rows3.length > MOST6 || kind === "contactField";
+  const shown2 = isLong ? nearest(rows3, query) : rows3.map((r) => ({ r, name: r.names.find(text2) })), isTwin = ({ name }) => shown2.filter((x) => low(x.name) === low(name)).length > 1;
+  const lines = shown2.map((x) => `"${text2(x.name)}" = ${isTwin(x) ? said4(x.r, lists) : `${x.r.label}${x.r.of && !text2(how.pipeline) ? ` (pipeline "${text2(x.r.of.name)}")` : ""}`}`);
   return isLong ? { near: lines, total: rows3.length, kinds: PLURAL[kind] ?? "things", ...what } : { known: lines, ...what };
 }
 var choicesOf = ({ among, known, near: near2, total, kinds, what, isPublishedFirst }) => among ? ` (${among.length} have ${what ? `the name of the ${what}` : "this name"}${isPublishedFirst ? ", published ones first" : ""}: ${among.join("; ")}; write one of these${isPublishedFirst || what ? " ids" : ""})` : known ? ` (the ${what ?? "account"} has: ${known.join("; ")})` : total ? ` (none of the ${total} ${kinds} in the ${what ?? "account"} has this name; ${near2.length ? `the nearest: ${near2.join("; ")}` : "no name comes near"})` : "";
@@ -239625,8 +239558,8 @@ var NAMED_FIELDS = [
 ];
 var ROW_STEPS = /* @__PURE__ */ new Set(["create_opportunity", "create_opportunity_strict", "internal_create_opportunity", "update_opportunity", "internal_update_opportunity", "find_opportunity"]);
 var ROW_KINDS = new Map([...PIPELINE.map((k) => [k, "pipeline"]), ...STAGE.map((k) => [k, "stage"]), ...OWNER.map((k) => [k, "user"])]);
-var isMap7 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-var list4 = (v) => Array.isArray(v) ? v.filter(isMap7) : [];
+var isMap8 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var list4 = (v) => Array.isArray(v) ? v.filter(isMap8) : [];
 function* placesOf(holder, key, kind, where, isRow = false) {
   const v = holder?.[key];
   if (Array.isArray(v)) for (let i = 0; i < v.length; i += 1) yield { kind, where, isRow, get: () => v[i], set: (id) => {
@@ -239639,7 +239572,7 @@ function* placesOf(holder, key, kind, where, isRow = false) {
 var fieldPlaces = function* (type, a) {
   for (const [types, kind, keys] of NAMED_FIELDS) if (types.includes(type)) for (const path of keys) {
     const at4 = path.split("."), key = at4.pop();
-    yield* placesOf(at4.reduce((o, k) => isMap7(o) ? o[k] : void 0, a), key, kind, `${type}.${path}`);
+    yield* placesOf(at4.reduce((o, k) => isMap8(o) ? o[k] : void 0, a), key, kind, `${type}.${path}`);
   }
 };
 var rowGroups = (type, node, a) => ROW_STEPS.has(type) ? [node.find?.filters, a.find?.filters, a.filters, a.updates, a.__customInputFields__].map(list4).filter((g) => g.length) : [];
@@ -239651,8 +239584,8 @@ var rowPlaces = function* (type, group) {
 };
 var stageConditions = (node, a) => [...list4(node.branches).flatMap((b) => list4(b.conditions)), ...list4(a.branches).flatMap((b) => list4(b.segments).flatMap((s) => list4(s.conditions)))].filter(isOppStageCondition);
 function namesInNode(node, ask, unresolved) {
-  if (!isMap7(node)) return;
-  const a = isMap7(node.attributes) ? node.attributes : {}, type = node.type ?? node.kind, stored2 = node[STORED], kept = stored2 ? new Set(rowValues(stored2)) : null;
+  if (!isMap8(node)) return;
+  const a = isMap8(node.attributes) ? node.attributes : {}, type = node.type ?? node.kind, stored2 = node[STORED], kept = stored2 ? new Set(rowValues(stored2)) : null;
   const put = (place, pipeline) => {
     const { kind, where } = place, name = place.get();
     if (hasIdForm(name)) return name;
@@ -239678,13 +239611,13 @@ function namesInNode(node, ask, unresolved) {
   for (const c of stageConditions(node, a)) for (const place of placesOf(c, "conditionValue", "stage", "if_else opportunities stage", true)) put(place, isName2("stage", place.get()) && c.pipeline !== void 0 ? put({ kind: "pipeline", where: "if_else opportunities pipeline", get: () => c.pipeline, set: () => {
   } }) : void 0);
 }
-var attributesOf = (step) => isMap7(step?.attributes) ? step.attributes : {};
+var attributesOf = (step) => isMap8(step?.attributes) ? step.attributes : {};
 var rowValues = (step) => {
   const a = attributesOf(step);
   return [...rowGroups(step.type, step, a).flatMap((g) => [...rowPlaces(step.type, g)]), ...stageConditions(step, a).flatMap((c) => [...placesOf(c, "conditionValue", "stage", "", true)])].map((p2) => p2.get());
 };
 var pipelineOf = (step) => {
-  if (!isMap7(step)) return void 0;
+  if (!isMap8(step)) return void 0;
   const a = attributesOf(step);
   return [...fieldPlaces(step.type, a), ...rowGroups(step.type, step, a).flatMap((g) => [...rowPlaces(step.type, g)])].filter((p2) => p2.kind === "pipeline").map((p2) => p2.get()).find(hasIdForm);
 };
@@ -244588,15 +244521,15 @@ async function hideNewPages({ gw, account, funnelId, before, op, rows: listed2 =
       ...old ? { before: old } : {},
       read: async () => look((await funnelState(gw, account, funnelId)).rows),
       saved: (rows4) => {
-        const same8 = last === picture(rows4);
+        const same9 = last === picture(rows4);
         last = picture(rows4);
-        return rows4.length > 0 && complete() && enough(rows4, same8);
+        return rows4.length > 0 && complete() && enough(rows4, same9);
       }
     });
   };
   const toHide = (rows4) => !leavePublic && mustHide(rows4).length > 0;
   const own = listed2 ? await look(listed2) : [];
-  const first = own.length && complete() && toHide(own) ? { value: own } : await settle2((rows4, same8) => same8 || toHide(rows4), { from: own.length ? own : null, delays: waits().delays.slice(own.length ? 1 : 0, 3) });
+  const first = own.length && complete() && toHide(own) ? { value: own } : await settle2((rows4, same9) => same9 || toHide(rows4), { from: own.length ? own : null, delays: waits().delays.slice(own.length ? 1 : 0, 3) });
   let rows3 = first.value ?? own;
   const openOthers = () => others.filter((r) => !isHidden2(r));
   if (!rows3.length) {
@@ -244617,7 +244550,7 @@ async function hideNewPages({ gw, account, funnelId, before, op, rows: listed2 =
   for (const sent = /* @__PURE__ */ new Set(); open2.length; ) {
     for (const r of open2) sent.add(r.id);
     await send(planHide(open2, { uid }));
-    const result = await settle2((list8, same8) => same8 && !mustHide(list8).length, { old: rows3, delays: waits().delays });
+    const result = await settle2((list8, same9) => same9 && !mustHide(list8).length, { old: rows3, delays: waits().delays });
     const now = result.value?.length ? result.value : null;
     const left = mustHide(now ?? rows3);
     rows3 = now ?? rows3;
@@ -244875,15 +244808,15 @@ function schemaIdOf(record2) {
 function schemaThrough({ gw, args, record: record2 }) {
   const id = schemaIdOf(record2);
   let was;
-  const pathOf2 = (schema2) => `/schema-markup/schemas/${enc6(schema2)}?locationId=${enc6(args.locationId)}`;
+  const pathOf3 = (schema2) => `/schema-markup/schemas/${enc6(schema2)}?locationId=${enc6(args.locationId)}`;
   const pagePath = `/funnels/page/${enc6(args.pageId)}`;
   const readOf = (path) => readCall({ tool: "raw_request", args: { locationId: args.locationId, method: "GET", path } });
   const content = async (schema2) => {
-    const r = await gw.call("GET", pathOf2(schema2));
+    const r = await gw.call("GET", pathOf3(schema2));
     if (!r.ok || r.json?.jsonLd === void 0) throw new Error(`HTTP ${r.status}`);
     return r.json.jsonLd;
   };
-  const look = `Read it: ${readOf(pagePath)} names it in versionHistory (schemaMarkupId), then ${readOf(pathOf2("<id>"))}`;
+  const look = `Read it: ${readOf(pagePath)} names it in versionHistory (schemaMarkupId), then ${readOf(pathOf3("<id>"))}`;
   return {
     body: id ? { schemaMarkupId: id } : {},
     before: async () => {
@@ -245167,8 +245100,8 @@ function planPipelineEdit(row, edit = {}) {
   });
   if (edit.stageOrder !== void 0) {
     const order = edit.stageOrder;
-    const same8 = Array.isArray(order) && order.length === final.length && new Set(order).size === order.length && order.every((id) => keptIds.has(id));
-    if (!same8) errors.push("stageOrder must list every KEPT existing stage id exactly once (new stages are placed with afterStageId)");
+    const same9 = Array.isArray(order) && order.length === final.length && new Set(order).size === order.length && order.every((id) => keptIds.has(id));
+    if (!same9) errors.push("stageOrder must list every KEPT existing stage id exactly once (new stages are placed with afterStageId)");
     else final = order.map((id) => final.find((s) => s.id === id));
   }
   for (const a of add) {
@@ -247227,6 +247160,7 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
+import { createHash as createHash12 } from "node:crypto";
 
 // ../engines/ai/convai-ir.mjs
 init_define_BUILDER_VALIDATORS();
@@ -247502,6 +247436,9 @@ function parseConvaiPartialIR(ir) {
 
 // ../engines/ai/convai-compiler.mjs
 var PROMPT_KEYS = ["goal", "personality", "instructions"];
+var GHL_DEFAULT_PROMPTS = { goal: "7546163ddfa25008", personality: "a13b179188ca1b29", instructions: "a9e52c17f84b0158" };
+var digest = (text4) => createHash12("sha256").update(text4).digest("hex").slice(0, 16);
+var isFilledByHighLevel = (key, before, after) => PROMPT_KEYS.includes(key) && !nonEmpty(before) && typeof after === "string" && digest(after) === GHL_DEFAULT_PROMPTS[key];
 var nonEmpty = (v) => typeof v === "string" && v.trim() !== "";
 var AUTH_HEADER = "ai";
 var DEFAULT_WAIT = { value: 2, unit: "seconds" };
@@ -247519,7 +247456,7 @@ function defaultSummary() {
     emailNotifications: { admins: false, allUsers: false, contactAssignedUser: false, specificUsers: [], customEmail: "" }
   };
 }
-function buildCreateBody(ir, { locationId }) {
+function buildCreateBody(ir, { locationId, defaultModel }) {
   const wait = ir.wait ?? {};
   const sleep = ir.sleep ?? {};
   const style = responseStyleFields(ir);
@@ -247572,12 +247509,14 @@ function buildCreateBody(ir, { locationId }) {
     isObjectiveBuilderEnabled: ir.isObjectiveBuilderEnabled ?? false,
     aiResponseLengthEnabled: style.aiResponseLengthEnabled ?? false,
     responseLength: style.responseLength ?? "balanced",
-    // Only when authored: applyBotTypeCleanup drops an empty llm, and the server picks its default. A fullPrompt create
-    // follows the builder, which defaults and REQUIRES llm.primary "gpt-4.1" (AB/853927@542453, validator @572046).
-    ...ir.llm ? { llm: { ...ir.llm } } : ir.fullPrompt !== void 0 ? { llm: { primary: BUILDER_DEFAULT_LLM } } : {}
+    // Only when authored: applyBotTypeCleanup drops an empty llm, and the server picks its default. The builder REQUIRES a first model
+    // for a fullPrompt create (validator AB/853927@572046), so the caller passes defaultModel: the one that HighLevel's list calls default
+    // (needsModel says when). Never a fixed name here: gpt-4.1 stood here, HighLevel took it off the list, and every such create ended in a
+    // false AGENT_VERIFICATION_FAILED (bl-1607, live 2026-12-24).
+    ...needsModel(ir) && defaultModel ? { llm: { primary: defaultModel, ...ir.llm } } : ir.llm ? { llm: { ...ir.llm } } : {}
   };
 }
-var BUILDER_DEFAULT_LLM = "gpt-4.1";
+var needsModel = (ir) => ir.fullPrompt !== void 0 && !ir.llm?.primary;
 function normalizeKbTriggers(list8) {
   if (!Array.isArray(list8)) return [];
   return list8.map((t, i) => ({
@@ -247924,7 +247863,7 @@ function uiSaveViolations(body3, botType) {
   return v;
 }
 var FATAL_FOR_FLOW_BOT = /* @__PURE__ */ new Set(["toneEmpty", "errorMaxTones", "selectChannel"]);
-function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable } = {}) {
+function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable, defaultModel } = {}) {
   if (ir?.botType === V2) {
     throw new IRError2("V2_CREATE_UNSUPPORTED", `create_convai_agent does not create ${V2} agents: GHL makes one as an employee plus an agent-studio agent and version (two creates), and only the editor's create was captured. ${V2_EDITOR} Nothing was sent.`);
   }
@@ -247946,7 +247885,7 @@ function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable } = {}) {
     if (alsoFields.length) {
       throw new IRError2(
         "FULLPROMPT_OWNS_PROMPT",
-        `the spec sets fullPrompt AND [${alsoFields.join(", ")}], which is ambiguous: the bot answers from fullPrompt once it is stored and the three fields are then frozen (live 2026-09-29). Nothing was sent. Pass the whole prompt as fullPrompt (the builder writes "## Personality \u2026 ## Goal \u2026 ## Instructions \u2026"), or the three fields without it.`
+        `the spec sets fullPrompt AND [${alsoFields.join(", ")}], which is ambiguous: the bot answers from fullPrompt once it is stored, not from the three fields (live 2026-09-29). Nothing was sent. Pass the whole prompt as fullPrompt (the builder writes "## Personality \u2026 ## Goal \u2026 ## Instructions \u2026"), or the three fields without it.`
       );
     }
   }
@@ -247957,7 +247896,7 @@ function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable } = {}) {
       `[${bookingSwitches.join(", ")}] are agent-level only on a FLOW_BUILDER_BOT; this spec is ${botType}. On a prompt bot set details.cancelEnabled / details.rescheduleEnabled on the appointmentBooking action in actions[] (a bot with the action flag on reschedules, live 2026-09-25). Nothing was sent.`
     );
   }
-  const rawBody = buildCreateBody(norm, { locationId });
+  const rawBody = buildCreateBody(norm, { locationId, defaultModel });
   const body3 = applyBotTypeCleanup(rawBody);
   for (const k of Object.keys(rawBody)) {
     if (k in body3 || norm[k] === void 0) continue;
@@ -247983,7 +247922,7 @@ function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable } = {}) {
   }
   const create = { method: "POST", path: "/ai-employees/employees", body: body3 };
   const actions = (norm.actions ?? []).map((a) => compileConvaiAction(a, { agentId: null, locationId }));
-  return { create, actions, authHeader: AUTH_HEADER };
+  return { create, actions, authHeader: AUTH_HEADER, needsModel: needsModel(norm) && !defaultModel };
 }
 var UPDATE_FIELD_MAP = {
   name: "employeeName",
@@ -248028,7 +247967,8 @@ var SERVER_KEYS = /* @__PURE__ */ new Set([
   "isDeleted",
   "rootParentAgentId",
   "workingHours",
-  "steps"
+  "steps",
+  "builtWithAi"
 ]);
 var EMPTY_OBJECT_REFUSED_KEYS = ["summary", "emailSettings"];
 var OUTBOUND_KEYS = ["outboundOpeningMessage", "outboundDisclaimer"];
@@ -248057,7 +247997,7 @@ function applyBotTypeCleanup(body3, flags = {}) {
   }
   return b;
 }
-function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId } = {}) {
+function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId, leaveModel = false } = {}) {
   if (!agentId) throw new IRError2("MISSING_FIELD", "compileConvaiUpdateFromRecord requires agentId");
   if (!current || typeof current !== "object" || Array.isArray(current)) {
     throw new IRError2(
@@ -248074,16 +248014,19 @@ function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId
   const storedFullPrompt = nonEmpty(current.fullPrompt) ? current.fullPrompt : null;
   const fieldsAsked = PROMPT_KEYS.filter((k) => partialIr?.[k] !== void 0);
   const fullPromptOwns = (message) => Object.assign(new IRError2("FULLPROMPT_OWNS_PROMPT", message), { currentFullPrompt: storedFullPrompt });
+  if (fieldsAsked.length && fieldsAsked.every((k) => partialIr[k] === "") && (storedFullPrompt || nonEmpty(norm.fullPrompt))) {
+    throw fullPromptOwns(`HighLevel ignores an empty text in [${fieldsAsked.join(", ")}] beside a fullPrompt: it clears nothing (live 2026-12-24). Nothing was sent. Leave the three out; what the bot says stands in fullPrompt.`);
+  }
   if (norm.fullPrompt !== void 0) {
     if (!nonEmpty(norm.fullPrompt)) throw new IRError2("SCHEMA", "fullPrompt must be a non-empty string: the whole prompt, as the builder stores it. An empty one is not written (its effect is unmeasured).");
     if (fieldsAsked.length) {
-      throw fullPromptOwns(`the spec sets fullPrompt AND [${fieldsAsked.join(", ")}], which is ambiguous: the bot answers from fullPrompt once it is stored, and the three fields are then frozen. Nothing was sent. Pass the whole prompt as fullPrompt alone.`);
+      throw fullPromptOwns(`the spec sets fullPrompt AND [${fieldsAsked.join(", ")}], which is ambiguous: the bot answers from fullPrompt once it is stored, and not from the three fields. Nothing was sent. Pass the whole prompt as fullPrompt alone.`);
     }
     if ((current.botType ?? "PROMPT_BASED_BOT") !== "PROMPT_BASED_BOT") {
       throw new IRError2("SPEC_KEY_UNAPPLIED", `fullPrompt is the prompt bot's builder field; this agent is ${current.botType}. Nothing was sent.`);
     }
   } else if (storedFullPrompt && fieldsAsked.length) {
-    throw fullPromptOwns(`this agent's prompt lives in fullPrompt (the current builder saved it), so the bot answers from fullPrompt and [${fieldsAsked.join(", ")}] are frozen: GHL ignores a write to them (live 2026-09-29). Nothing was sent. Pass the whole new prompt as spec.fullPrompt; the stored one is returned as currentFullPrompt.`);
+    throw fullPromptOwns(`this agent's prompt lives in fullPrompt (the current builder saved it), so the bot answers from fullPrompt, not from [${fieldsAsked.join(", ")}] (live 2026-09-29). Nothing was sent. Pass the whole new prompt as spec.fullPrompt; the stored one is returned as currentFullPrompt.`);
   }
   if (current.botType !== "FLOW_BUILDER_BOT" && !storedFullPrompt && !PROMPT_KEYS.some((k) => nonEmpty(current[k]))) {
     throw new IRError2(
@@ -248172,8 +248115,9 @@ function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId
   body3.actions = null;
   setKeys.add("actions");
   const writeOnlyKeys = ["actions"];
+  if (leaveModel && norm.llm === void 0) delete body3.llm;
   const cleaned = applyBotTypeCleanup(body3);
-  const collateralKeys = Object.keys(cleaned).filter((k) => !setKeys.has(k));
+  const collateralKeys = [.../* @__PURE__ */ new Set([...Object.keys(cleaned), ...nonEmpty(cleaned.fullPrompt) ? PROMPT_KEYS : []])].filter((k) => !setKeys.has(k));
   return {
     method: "PUT",
     path: `/ai-employees/employees/${agentId}`,
@@ -248735,17 +248679,6 @@ function compilePrompts(v) {
   }
   return { ...v };
 }
-var BY_PATCH = ["agentName", "agentWorkingHours"];
-var baseCode = (code) => code.trim().split(/[-_]/)[0].toLowerCase();
-var OLD_MODEL = "gpt-4o";
-var isUnsettled = (record2) => typeof record2?.provider === "string" && record2.provider !== "lc" && typeof record2.agentSettings?.voice?.provider === "string" && record2.agentSettings.voice.provider !== record2.provider;
-function warningsFor(current, spec, { isPatch, cut: cut3 }) {
-  const seen = current.agentSettings?.voice?.provider, own = current.provider, says = [];
-  if (isUnsettled(current)) says.push(`This agent shows the voice provider ${seen} beside its own ${own}: it is a copy, or an agent of an older version. ${isPatch ? `A first change can set it to ${own}: seen live on a copy, with the name alone.${"agentName" in spec ? "" : " The hours as the first change of a copy were not run."}` : "This save can change more than you name (seen: the model gpt-4o became gpt-4.1, and another voice provider). The answer lists it."}`);
-  else if (!isPatch && spec.llmModel === void 0 && readFlat(current, "llmModel") === OLD_MODEL) says.push(`This agent has the model ${OLD_MODEL}: a save like this once made gpt-4.1 of it, with another voice provider. The answer lists what changed.`);
-  if (cut3) says.push(`This save sends only ${cut3.sent} of its languages (${cut3.stored.join(", ")}): HighLevel refuses two in this place for a speech-to-speech model.${cut3.isKept ? " s2sBehaviour holds them all." : ` ${cut3.next}`}`);
-  return says.join(" ");
-}
 function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}) {
   if (!agentId) throw new IRError2("MISSING_FIELD", "update_voiceai_agent requires agentId");
   if (!isObj4(current)) throw new IRError2("SCHEMA", "the CURRENT agent record is required \u2014 read it first");
@@ -248763,10 +248696,7 @@ function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}
       throw new IRError2("SCHEMA", `${k} must be ${lo}\u2013${hi} (${msg}). The provider enforces this AFTER GHL stores the value, so an out-of-range write leaves the agent diverged; it is refused here. Nothing was sent.`);
     }
   }
-  const at4 = locationId ?? current.locationId;
-  const isPatch = Object.keys(spec).every((k) => BY_PATCH.includes(k));
-  const willSpeak = spec.llmModel === void 0 ? current.provider === "lc" : isS2sModel(spec.llmModel);
-  const body3 = { locationId: at4 };
+  const body3 = { locationId: locationId ?? current.locationId };
   if ("knowledgeBasePrompt" in spec && !("knowledgeBaseIds" in spec)) {
     const ids3 = Array.isArray(current.knowledgeBaseIds) ? current.knowledgeBaseIds : [];
     if (!ids3.length) {
@@ -248782,8 +248712,8 @@ function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}
       if (refused2.length) {
         throw new IRError2("SPEC_KEY_UNAPPLIED", `${k}.${refused2.join(", ")} is read-only: the agent read carries it but the write refuses it (422 "should not exist"). Drop it from the spec. Nothing was sent.`);
       }
-      const stored3 = readFlat(current, k);
-      body3[k] = writable(k, { ...isObj4(stored3) ? stored3 : {}, ...v });
+      const stored2 = readFlat(current, k);
+      body3[k] = writable(k, { ...isObj4(stored2) ? stored2 : {}, ...v });
     } else if (k === "prompts") {
       body3[k] = compilePrompts(v);
     } else if (k === "disabledPrompts") {
@@ -248801,9 +248731,6 @@ function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}
       if (!Array.isArray(v) || !v.length || v.some((x) => typeof x !== "string" || !x.trim())) {
         throw new IRError2("SCHEMA", "languages must be a non-empty array of language codes (the builder's multi-select; it replaces the stored list)");
       }
-      if (willSpeak && v.length > 1) {
-        throw new IRError2("SPEC_KEY_UNAPPLIED", `a speech-to-speech agent takes no list of languages here (HighLevel answers 422 "No single speech-to-text provider supports this combination"). ${spec.llmModel === void 0 ? "Send" : "Change llmModel in its own call, then send"} {"s2sBehaviour":{"languages":${JSON.stringify([...new Set(v.map(baseCode))])}}}. Nothing was sent.`);
-      }
       body3[k] = [...v];
     } else if (k === "beginAfterUserSilenceMs") {
       const mode = spec.welcomeMessageMode ?? readFlat(current, "welcomeMessageMode");
@@ -248818,40 +248745,11 @@ function compileVoiceAiPartialUpdate(current, spec, { agentId, locationId } = {}
     expected[k] = body3[k];
   }
   const storedLanguages = current.agentSettings?.languages;
-  const stored2 = Array.isArray(storedLanguages) && storedLanguages.length ? [...storedLanguages] : null;
-  const carried = !("languages" in spec) && stored2 ? willSpeak ? stored2.slice(0, 1) : stored2 : null;
-  const setKeys = Object.keys(spec);
-  const warned = (patch, short = null) => {
-    const warning = warningsFor(current, spec, { isPatch: patch, cut: short });
-    return warning ? { warning } : {};
-  };
-  if (isPatch) {
-    const { locationId: _query, ...fields2 } = body3;
-    return { method: "PATCH", path: `/voice-ai/agents/${agentId}`, writePath: `/voice-ai/agents/${agentId}?locationId=${encodeURIComponent(at4)}`, locationId: at4, body: fields2, expected, setKeys, ...stored2 ? { languages: willSpeak ? stored2.slice(0, 1) : stored2, storedLanguages: stored2, codes: willSpeak ? [...new Set(stored2.map(baseCode))] : null } : {}, ...warned(true) };
-  }
+  const carried = !("languages" in spec) && Array.isArray(storedLanguages) && storedLanguages.length ? [...storedLanguages] : null;
   if (carried) body3.languages = carried;
-  const codes = carried && carried.length < stored2.length ? [...new Set(stored2.map(baseCode))] : null, holdsAll = (list8) => Array.isArray(list8) && codes.every((c) => list8.includes(c));
-  const cut3 = codes && {
-    sent: carried[0],
-    stored: stored2,
-    codes,
-    isKept: holdsAll(spec.s2sBehaviour?.languages ?? (spec.llmModel === void 0 ? readFlat(current, "s2sBehaviour")?.languages : null)),
-    next: `Send {"s2sBehaviour":{"languages":${JSON.stringify(codes)}}} next, or it speaks only ${carried[0]}.`
-  };
-  return {
-    method: "PUT",
-    path: `/voice-ai/agents/${agentId}`,
-    writePath: `/voice-ai/agents/${agentId}`,
-    locationId: at4,
-    body: body3,
-    expected,
-    setKeys,
-    ...carried ? { carried: { languages: carried } } : {},
-    ...cut3 ? { cut: cut3 } : {},
-    ...warned(false, cut3)
-  };
+  return { method: "PUT", path: `/voice-ai/agents/${agentId}`, body: body3, expected, setKeys: Object.keys(spec), ...carried ? { carried: { languages: carried } } : {} };
 }
-var same6 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+var same7 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 var KB_KEYS = ["knowledgeBaseIds", "knowledgeBasePrompt"];
 var MODEL_CASCADE = /* @__PURE__ */ new Set(["provider", "providerAgentId", "providerAgents", "agentSettings.s2sBehaviour"]);
 var kbActions = (record2) => (record2?.actions ?? []).filter((a) => a?.actionType === "KNOWLEDGE_BASE");
@@ -248880,30 +248778,26 @@ function readNames(key) {
   if (key === "welcomeMessage") return ["welcomeMessage", "agentWelcomeMessage"];
   return [key, `agentSettings.${key}`];
 }
-var WAIT_MS = 2e3;
-var later2 = (ms) => new Promise((done) => {
-  setTimeout(done, ms);
-});
-async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: serverMessage2, sleep = later2 }) {
+async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: serverMessage2 }) {
   const read = async () => {
-    const r = await gw.call("GET", `${plan2.path}?locationId=${encodeURIComponent(plan2.locationId)}`);
+    const r = await gw.call("GET", `${plan2.path}?locationId=${encodeURIComponent(plan2.body.locationId)}`);
     const record2 = r?.ok ? r.json?.agent ?? r.json : null;
     return Object.keys(record2 ?? {}).some((k) => k !== "traceId") ? record2 : null;
   };
-  const put = await gw.call(plan2.method, plan2.writePath, plan2.body);
-  let after = await read();
+  const put = await gw.call("PUT", plan2.path, plan2.body);
+  const after = await read();
   if (!after) return { ok: false, code: "AGENT_VERIFY_UNREACHABLE", detail: "the write answered but the agent could not be re-read; nothing is proven" };
   if (!put?.ok) {
-    const stored2 = plan2.setKeys.filter((k) => !same6(readFlat(after, k), readFlat(before, k)));
+    const stored2 = plan2.setKeys.filter((k) => !same7(readFlat(after, k), readFlat(before, k)));
     const message = serverMessage2(put?.json) ?? `HTTP ${put?.status ?? "?"}`;
     if (!stored2.length) return { ok: false, code: "AGENT_UPDATE_FAILED", status: put?.status ?? null, detail: message, written: [] };
-    const undo = plan2.method === "PATCH" ? {} : { locationId: plan2.locationId, ...plan2.carried ?? {} };
+    const undo = { locationId: plan2.body.locationId, ...plan2.carried ?? {} };
     for (const k of stored2) {
-      undo[k] = k === "prompts" ? Object.fromEntries(Object.keys(plan2.body.prompts).map((s) => [s, before?.prompts?.[s] ?? null])) : writable(k, readFlat(before, k) ?? (k === "agentWorkingHours" ? [] : void 0));
+      undo[k] = k === "prompts" ? Object.fromEntries(Object.keys(plan2.body.prompts).map((s) => [s, before?.prompts?.[s] ?? null])) : writable(k, readFlat(before, k));
     }
-    const u = await gw.call(plan2.method, plan2.writePath, undo);
+    const u = await gw.call("PUT", plan2.path, undo);
     const again = await read();
-    const diverged = stored2.filter((k) => !same6(readFlat(again, k), readFlat(before, k)));
+    const diverged = stored2.filter((k) => !same7(readFlat(again, k), readFlat(before, k)));
     const restored = diverged.length === 0 && Boolean(u?.ok);
     const values2 = Object.fromEntries(stored2.map((k) => [k, {
       sent: plan2.body[k],
@@ -248935,28 +248829,6 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
       warning: `The refusal came back AFTER GHL stored [${stored2.join(", ")}] \u2014 the GHL record and the voice provider disagreed. The previous values were written back and read back (data.values shows sent / stored / restored / now).`
     };
   }
-  const asBefore = (record2) => plan2.setKeys.filter((k) => !same6(readFlat(record2, k), plan2.body[k]) && same6(readFlat(record2, k), readFlat(before, k)));
-  if (plan2.method === "PATCH" && asBefore(after).length) {
-    await sleep(WAIT_MS);
-    const again = await read();
-    if (!again) return { ok: false, code: "AGENT_VERIFY_UNREACHABLE", detail: `HighLevel answered yes, the first read showed ${asBefore(after).join(" and ")} as before, and the second read gave no agent: nobody knows if it is saved. Read the agent before you send it again` };
-    after = again;
-  }
-  const inSpeechHolds = (codes) => {
-    const list8 = readFlat(after, "s2sBehaviour")?.languages;
-    return Array.isArray(list8) && codes.every((c) => list8.includes(c));
-  }, notes = plan2.cut && !inSpeechHolds(plan2.cut.codes) ? [`A speech-to-speech agent keeps its languages in s2sBehaviour. ${plan2.cut.next}`] : [];
-  const languagesOf = (record2) => record2?.agentSettings?.languages;
-  let isLost = plan2.languages && !same6(languagesOf(after), plan2.storedLanguages);
-  if (isLost) {
-    await gw.call(plan2.method, plan2.writePath, { languages: plan2.languages });
-    const again = await read();
-    if (again) {
-      after = again;
-      isLost = !same6(languagesOf(after), plan2.languages);
-      if (!isLost) notes.push(plan2.languages.length === plan2.storedLanguages.length ? "HighLevel emptied the list of languages with this change; it was put back and read." : `HighLevel emptied the list of languages with this change. ${plan2.languages[0]} was put back and read: beside a speech-to-speech model HighLevel refuses more than one here.${inSpeechHolds(plan2.codes) ? " s2sBehaviour holds them all." : ` Send {"s2sBehaviour":{"languages":${JSON.stringify(plan2.codes)}}} for the others.`}`);
-    }
-  }
   const confirmed = [];
   const mismatches = [];
   const pick8 = (o, keys) => Object.fromEntries(keys.filter((x) => isObj4(o) && x in o).map((x) => [x, o[x]]));
@@ -248966,7 +248838,7 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
     if (k === "prompts") return Object.fromEntries(Object.keys(plan2.expected.prompts).map((s) => [s, after?.prompts?.[s] ?? null]));
     return readSet(after, k);
   };
-  for (const k of plan2.setKeys) (same6(got(k), plan2.expected[k]) ? confirmed : mismatches).push(k);
+  for (const k of plan2.setKeys) (same7(got(k), plan2.expected[k]) ? confirmed : mismatches).push(k);
   const setNames = new Set(plan2.setKeys.flatMap(readNames));
   const b = fields(before);
   const a = fields(after);
@@ -248985,19 +248857,11 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
     if (setNames.has(k)) continue;
     if (k === "agentSettings.s2sBehaviour" && plan2.setKeys.includes("voiceId")) {
       const omitVoice = (o) => isObj4(o) ? Object.fromEntries(Object.entries(o).filter(([x]) => x !== "voiceId")) : o;
-      if (same6(omitVoice(b[k]), omitVoice(a[k]))) continue;
+      if (same7(omitVoice(b[k]), omitVoice(a[k]))) continue;
     }
     if (kbChange && k === "actions" && nonKb(b[k]) === nonKb(a[k])) continue;
-    if (kbChange && k === "actionIds" && same6((b[k] ?? []).filter((x) => !kbIds.has(x)), (a[k] ?? []).filter((x) => !kbIds.has(x)))) continue;
-    if (same6(b[k], a[k])) continue;
-    if (k === "agentSettings.voice" && isObj4(b[k]) && isObj4(a[k]) && a[k].provider !== b[k].provider && a[k].provider === after.provider && same6({ ...b[k], provider: null }, { ...a[k], provider: null })) {
-      notes.push(`The voice provider reads ${a[k].provider} now, before ${b[k].provider}: a copy, or an agent of an older version, gets its own back at a change. The voice id is the same; nobody has compared the sound.`);
-      continue;
-    }
-    if ((modelChange || plan2.cut || plan2.codes) && k === "agentSettings.languages" && same6(a[k], plan2.body.languages ?? plan2.languages)) {
-      cascade.push({ key: k, before: b[k], after: a[k] });
-      continue;
-    }
+    if (kbChange && k === "actionIds" && same7((b[k] ?? []).filter((x) => !kbIds.has(x)), (a[k] ?? []).filter((x) => !kbIds.has(x)))) continue;
+    if (same7(b[k], a[k])) continue;
     if (k === "agentPrompt" && isRetemplate(b[k], a[k])) {
       retemplated.push({ key: k, from: oldName, to: newName });
       continue;
@@ -249014,7 +248878,7 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
     const pa = after?.prompts ?? {};
     for (const s of /* @__PURE__ */ new Set([...Object.keys(pb), ...Object.keys(pa)])) {
       if (s in plan2.expected.prompts) continue;
-      if (!same6(pb[s], pa[s])) changed2.push({ key: `prompts.${s}`, before: pb[s], after: pa[s] });
+      if (!same7(pb[s], pa[s])) changed2.push({ key: `prompts.${s}`, before: pb[s], after: pa[s] });
     }
   }
   if (plan2.setKeys.includes("s2sBehaviour")) {
@@ -249023,12 +248887,8 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
     const sent = Object.keys(plan2.expected.s2sBehaviour);
     for (const k of /* @__PURE__ */ new Set([...Object.keys(sb), ...Object.keys(sa)])) {
       if (sent.includes(k) || k === "totalTokens") continue;
-      if (!same6(sb[k], sa[k])) changed2.push({ key: `agentSettings.s2sBehaviour.${k}`, before: sb[k], after: sa[k] });
+      if (!same7(sb[k], sa[k])) changed2.push({ key: `agentSettings.s2sBehaviour.${k}`, before: sb[k], after: sa[k] });
     }
-  }
-  if (plan2.setKeys.includes("agentName") && typeof oldName === "string" && oldName.trim().length > 1 && typeof newName === "string" && oldName !== newName) {
-    const left = ["agentPrompt", "welcomeMessage"].filter((k) => !plan2.setKeys.includes(k)).map((k) => [k, String(readFlat(after, k) ?? "").split(newName).join("").split(oldName).length - 1]).filter(([, n]) => n > 0);
-    if (left.length) notes.push(`The old name "${oldName}" still stands in ${left.map(([k, n]) => `${k} (${n === 1 ? "once" : `${n} times`})`).join(" and ")}: callers hear it there. Change these texts in a call of their own, if they must hear the new name.`);
   }
   const verification = { verified: mismatches.length === 0 && confirmed.length > 0, confirmed, mismatches };
   const collateral = {
@@ -249043,21 +248903,7 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
       code: "AGENT_COLLATERAL_CHANGED",
       verification,
       collateral,
-      ...notes.length ? { notes } : {},
-      detail: `the update moved ${changed2.length} field(s) it was not asked to touch: ${changed2.map((c) => c.key).join(", ")}${isLost ? `. The list of languages was emptied and did not go back: send it with update_voiceai_agent ${JSON.stringify(plan2.codes?.length > 1 ? { s2sBehaviour: { languages: plan2.codes } } : { languages: plan2.languages })}` : ""}`
-    };
-  }
-  const unsaved = plan2.method === "PATCH" ? asBefore(after) : [];
-  if (unsaved.length) {
-    const saved = plan2.setKeys.filter((k) => !unsaved.includes(k));
-    return {
-      ok: false,
-      code: "AGENT_VERIFY_MISMATCH",
-      verification,
-      collateral,
-      unsaved,
-      ...notes.length ? { notes } : {},
-      detail: `HighLevel answered yes and saved ${saved.length ? `${saved.join(" and ")}, but not ${unsaved.join(" and ")}` : `nothing of ${unsaved.join(" and ")}`}: two reads show it as before`
+      detail: `the update moved ${changed2.length} field(s) it was not asked to touch: ${changed2.map((c) => c.key).join(", ")}`
     };
   }
   if (mismatches.length) {
@@ -249066,11 +248912,10 @@ async function executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage: se
       code: "AGENT_VERIFY_MISMATCH",
       verification,
       collateral,
-      ...notes.length ? { notes } : {},
       detail: `accepted but not stored as sent: [${mismatches.join(", ")}] \u2014 e.g. backchannelWords reads back [] while enableBackchannel is off`
     };
   }
-  return { ok: true, verification, collateral, ...notes.length ? { notes } : {} };
+  return { ok: true, verification, collateral };
 }
 
 // ../engines/ai/voiceai-compiler.mjs
@@ -250332,8 +250177,9 @@ async function executeAgentPlan({ plan: plan2, gw, verifyExpected } = {}) {
   if (confirmed.length === 0) return failure("AGENT_VERIFY_INCONCLUSIVE", "verify", report);
   return { ok: true, ...report };
 }
+var isNothing = (v) => v === void 0 || v === null || v === "";
 async function executeAgentUpdate({ plan: plan2, gw } = {}) {
-  const { update, collateralKeys = [], before = {}, expected = {} } = plan2 ?? {};
+  const { update, collateralKeys = [], before = {}, expected = {}, isKnown = () => false } = plan2 ?? {};
   if (!update) return { ok: false, code: "AGENT_PLAN_INVALID", phase: "plan", detail: "no update in the plan" };
   const put = await gw.call(update.method ?? "PUT", update.path, update.body);
   if (!put?.ok) {
@@ -250358,14 +250204,20 @@ async function executeAgentUpdate({ plan: plan2, gw } = {}) {
   const after = readShape(reread2.json?.employee ?? reread2.json);
   const { mismatches, unverified, confirmed } = partitionVerification(after, expected);
   const changed2 = [];
+  const known = [];
   const beforeRead = readShape(before);
   for (const key of collateralKeys) {
     const b = beforeRead?.[key];
     const a = after?.[key];
-    if (JSON.stringify(b) !== JSON.stringify(a)) changed2.push({ key, before: b, after: a });
+    if (JSON.stringify(b) === JSON.stringify(a) || isNothing(b) && isNothing(a)) continue;
+    if (isKnown(key, b, a)) known.push(key);
+    else changed2.push({ key, before: b, after: a });
   }
   const report = {
     agentId: update.path.split("/").pop(),
+    after,
+    // the record as it reads now, for the caller's own notes
+    known,
     verification: { verified: mismatches.length === 0, mismatches, unverified, confirmed },
     collateral: { unchanged: changed2.length === 0, changed: changed2 }
   };
@@ -250517,18 +250369,18 @@ function planDeployment(rows3, intent, { locationId }) {
 }
 var pick7 = (r) => Object.fromEntries(ROW_KEYS.map((k) => [k, val3(r, k)]));
 var canon2 = (v) => Array.isArray(v) ? v.map(canon2) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon2(v[k])])) : v;
-var same7 = (a, b) => JSON.stringify(canon2(a)) === JSON.stringify(canon2(b));
+var same8 = (a, b) => JSON.stringify(canon2(a)) === JSON.stringify(canon2(b));
 var STAMP = /^(updated_?(at|by)|date_?updated|__v)$/i;
 function verifyDeployment(beforeRows, afterRows, intent, targetId) {
   const target = targetId ? afterRows.find((r) => r.id === targetId) : afterRows.filter((r) => sameTarget(r, intent.identity));
   const row = Array.isArray(target) ? target.length === 1 ? target[0] : null : target;
   const was = beforeRows.find((r) => r.id === row?.id);
   const sent = ROW_KEYS.filter((k) => Object.hasOwn(intent.row, k));
-  const mismatches = row ? sent.filter((k) => !same7(val3(row, k), intent.row[k])) : ["row not found after the write"];
-  const moved = was ? [.../* @__PURE__ */ new Set([...ROW_KEYS, ...Object.keys(was), ...Object.keys(row)])].filter((k) => !sent.includes(k) && !STAMP.test(k) && !same7(val3(was, k), val3(row, k))) : [];
+  const mismatches = row ? sent.filter((k) => !same8(val3(row, k), intent.row[k])) : ["row not found after the write"];
+  const moved = was ? [.../* @__PURE__ */ new Set([...ROW_KEYS, ...Object.keys(was), ...Object.keys(row)])].filter((k) => !sent.includes(k) && !STAMP.test(k) && !same8(val3(was, k), val3(row, k))) : [];
   const byId = new Map(afterRows.map((r) => [r.id, r]));
   const others = beforeRows.filter((r) => r.id !== row?.id);
-  const changedOthers = others.filter((r) => !byId.has(r.id) || !same7(r, byId.get(r.id))).map((r) => r.id);
+  const changedOthers = others.filter((r) => !byId.has(r.id) || !same8(r, byId.get(r.id))).map((r) => r.id);
   const appeared = afterRows.filter((r) => r.id !== row?.id && !beforeRows.some((b) => b.id === r.id)).map((r) => r.id);
   return {
     verified: !!row && !mismatches.length && !moved.length && !changedOthers.length && !appeared.length,
@@ -250586,12 +250438,12 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var isMap8 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isMap9 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var list7 = (v) => Array.isArray(v) ? v : [];
 var text3 = (v) => typeof v === "string" ? v : "";
 var ids2 = (v) => list7(v).filter((x) => typeof x === "string" && x);
 function placeholderFaults(action) {
-  const { type, details } = isMap8(action) ? action : {}, kind = { humanHandOver: "handover", stopBot: "stop" }[type], found = [...new Set(text3(details?.finalMessage).match(/\{\{[^{}]*\}\}/g) ?? [])];
+  const { type, details } = isMap9(action) ? action : {}, kind = { humanHandOver: "handover", stopBot: "stop" }[type], found = [...new Set(text3(details?.finalMessage).match(/\{\{[^{}]*\}\}/g) ?? [])];
   if (!kind || !found.length) return [];
   const seen = kind === "handover" && found.some((p2) => /^\{\{\s*custom_values\./.test(p2));
   return [{
@@ -250603,10 +250455,10 @@ function placeholderFaults(action) {
   }];
 }
 function calendarsOf(details) {
-  if (!isMap8(details) || details.calendarActionType === "service") return [];
+  if (!isMap9(details) || details.calendarActionType === "service") return [];
   const many = details.calendarActionType === "multiple" || !details.calendarId && Array.isArray(details.calendarIds);
   return [
-    ...many ? list7(details.calendarIds).map((c, i) => ({ place: `calendarIds[${i}]`, id: isMap8(c) ? c.id : c })) : [{ place: "calendarId", id: details.calendarId }],
+    ...many ? list7(details.calendarIds).map((c, i) => ({ place: `calendarIds[${i}]`, id: isMap9(c) ? c.id : c })) : [{ place: "calendarId", id: details.calendarId }],
     ...details.fallbackCalendar === true ? [{ place: "fallbackCalendarId", id: details.fallbackCalendarId }] : []
   ].filter(({ id }) => typeof id === "string" && id);
 }
@@ -250617,26 +250469,19 @@ var calendarFault = (state2, id) => !["missing", "off"].includes(state2) ? null 
   repair: "Switch the calendar on, or choose one that is on.",
   says: `The calendar ${id} ${state2 === "missing" ? "does not exist in this account" : "is a draft or switched off. HighLevel's own screen does not take such a calendar for a booking"}.`
 };
-var skillsFault = (config2, id) => !list7(config2?.plugins).some((p2) => p2?.slug === "default" && p2.allSkills === true) ? null : {
-  code: "ALL_SKILLS",
-  sure: "certain",
-  place: "config.plugins",
-  says: "It may use every built-in skill of HighLevel: it can write to every contact and change records, whatever its prompt says. HighLevel's own build sets this, also when it was asked for reading only.",
-  repair: `Name only the skills that it needs, before a publish: raw_request PUT /agent-studio/super-agent/agents/${id} (host ai), body {locationId, config}: the config as you read it, with plugins [{slug:"default", name:"Default", allSkills:false, skills:[\u2026]}]. The skill ids: GET /agent-studio/plugins/default.`
-};
 var PRODUCT = { conversation_ai: "chat", voice_ai: "voice", agent_studio: "managed" };
 var tidy = (given) => ({
   ...given,
   kind: PRODUCT[given?.surface] ?? null,
-  detail: isMap8(given?.detail) ? given.detail : null,
-  rows: list7(given?.rows).filter(isMap8),
+  detail: isMap9(given?.detail) ? given.detail : null,
+  rows: list7(given?.rows).filter(isMap9),
   rowsRead: Array.isArray(given?.rows),
   actionsRead: Array.isArray(given?.actions),
-  outboundRead: isMap8(given?.outbound),
-  configs: list7(given?.outbound?.configs).filter(isMap8),
-  actions: list7(given?.actions).filter((a) => isMap8(a) && isMap8(a.details) && a.details.enabled !== false)
+  outboundRead: isMap9(given?.outbound),
+  configs: list7(given?.outbound?.configs).filter(isMap9),
+  actions: list7(given?.actions).filter((a) => isMap9(a) && isMap9(a.details) && a.details.enabled !== false)
 });
-var booking = (agent) => agent.kind === "voice" ? [{ name: agent.detail?.appointmentBookingAction?.name, details: agent.detail?.appointmentBookingAction }].filter((a) => isMap8(a.details) && Object.keys(a.details).length && a.details.enabled !== false) : agent.actions.filter((a) => a.type === "appointmentBooking");
+var booking = (agent) => agent.kind === "voice" ? [{ name: agent.detail?.appointmentBookingAction?.name, details: agent.detail?.appointmentBookingAction }].filter((a) => isMap9(a.details) && Object.keys(a.details).length && a.details.enabled !== false) : agent.actions.filter((a) => a.type === "appointmentBooking");
 function workflowsOf(agent) {
   if (agent.kind === "voice") return [...list7(agent.detail?.workflowActions).map((a) => ({ place: `action "${a?.name ?? ""}"`, id: a?.workflowId })), ...ids2(agent.detail?.callEndWorkflowIds).map((id) => ({ place: "callEndWorkflowIds", id }))].filter(({ id }) => typeof id === "string" && id);
   if (agent.kind !== "chat") return [];
@@ -250718,11 +250563,10 @@ function checkAgent(given, facts) {
   for (const [place, id] of modelsOf(agent)) {
     const m = facts.model(id);
     if (m === "gone") add({ code: "MODEL_NOT_OFFERED", sure: "certain", place, says: `HighLevel does not offer the model ${id} any more. It can put another one in its place on the next save.`, repair: "Choose a model on purpose (get_ai_agent_options, then update_convai_agent llm)." });
-    else if (isMap8(m)) add({ code: "MODEL_NOT_OFFERED", sure: "likely", place, says: `HighLevel retires the model ${id}${m.retires ? ` on ${m.retires.slice(0, 10)}` : ""}${m.instead ? ` and names ${m.instead} instead` : ""}.`, repair: "Choose a model on purpose (update_convai_agent llm)." });
+    else if (isMap9(m)) add({ code: "MODEL_NOT_OFFERED", sure: "likely", place, says: `HighLevel retires the model ${id}${m.retires ? ` on ${m.retires.slice(0, 10)}` : ""}${m.instead ? ` and names ${m.instead} instead` : ""}.`, repair: "Choose a model on purpose (update_convai_agent llm)." });
   }
   if (agent.kind === "managed") {
-    const f = skillsFault(detail.config, agent.id);
-    if (f) add(f);
+    if (list7(detail.config?.plugins).some((p2) => p2?.slug === "default" && p2.allSkills === true)) add({ code: "ALL_SKILLS", sure: "certain", place: "config.plugins", says: "It may use every built-in skill of HighLevel. Some of them change contacts and send messages.", repair: 'Name the skills that it needs: plugins [{slug:"default", allSkills:false, skills:[\u2026]}].' });
     return found;
   }
   if (agent.kind === "voice" && ["admins", "allUsers"].some((k) => detail.sendPostCallNotificationTo?.[k] === true)) add({ code: "REPORT_TO_EVERYBODY", sure: "likely", place: "sendPostCallNotificationTo", says: `After each call HighLevel sends a report to all ${detail.sendPostCallNotificationTo.allUsers === true ? "users of the account" : "admins of the account (its own first setting)"}.`, repair: "If nobody wants it: update_voiceai_agent sendPostCallNotificationTo, with the people by name." });
@@ -250752,9 +250596,9 @@ function verdict({ findings, notChecked, agents: agents2, kinds = Object.keys(KI
 var MOST_AGENTS = 25;
 var MOST_LOOKUPS = 60;
 var PAGE7 = 50;
-var isMap9 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isMap10 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var enc8 = encodeURIComponent;
-var idOf9 = (o) => isMap9(o) ? o._id ?? o.id ?? null : null;
+var idOf9 = (o) => isMap10(o) ? o._id ?? o.id ?? null : null;
 var notThere = (r) => r.status === 404 || [400, 422].includes(r.status) && /not found|does not exist/i.test(JSON.stringify(r.json ?? ""));
 function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
   const loc2 = enc8(locationId), once = /* @__PURE__ */ new Map();
@@ -250783,12 +250627,6 @@ function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
       const row = rows3.find((c) => idOf9(c) === id);
       return row === void 0 || row.deleted === true ? { state: "missing" } : typeof row.isActive === "boolean" ? { state: row.isActive ? "on" : "off" } : { state: null, why: "the list does not say if a calendar is on" };
     },
-    /** The settings of a Managed Agent, draft or published. */
-    async managed(id) {
-      const r = await read(ai, `/agent-studio/super-agent/agents/${enc8(id)}?locationId=${loc2}`), found = r.json?.agent ?? r.json;
-      if (!r.ok || idOf9(found) !== id) return unread(r, "the answer is not this agent");
-      return Array.isArray(found.config?.plugins) ? { state: found.config } : { state: null, why: "its skills came in another form" };
-    },
     async workflow(id) {
       const r = await read(backend, `/workflow/${loc2}/${enc8(id)}`);
       if (!r.ok && notThere(r)) return { state: "missing" };
@@ -250810,15 +250648,20 @@ function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
       const second = judge4(named5(s)), total = Math.max(...[s.json.total, s.json.totalCount, s.json.count, s.json.meta?.total].map((x) => Number.isFinite(x) ? x : 0));
       return second ? { state: second } : s.json.tags.length < PAGE7 && total <= s.json.tags.length ? { state: "missing" } : { state: null, why: "the search for a tag has more than one page" };
     },
-    async model(id) {
+    /** The models of a chat bot, as HighLevel lists them now. A list without a default is not that list. */
+    async models() {
       const r = await read(ai, `/ai-employees/employees/models?locationId=${loc2}`), rows3 = r.json?.models;
-      if (!r.ok || !Array.isArray(rows3) || !rows3.some((m) => m?.default === true)) return unread(r, "the list of models came back in another form");
-      const row = rows3.find((m) => m?.value === id);
-      return { state: !row ? "gone" : isMap9(row.deprecation) ? { retires: typeof row.deprecation.effectiveAt === "string" ? row.deprecation.effectiveAt : null, instead: typeof row.deprecation.replacement === "string" ? row.deprecation.replacement : null } : "offered" };
+      return !r.ok || !Array.isArray(rows3) || !rows3.some((m) => m?.default === true && typeof m.value === "string") ? { rows: null, why: unread(r, "the list of models came back in another form").why } : { rows: rows3.filter(isMap10) };
+    },
+    async model(id) {
+      const { rows: rows3, why } = await this.models();
+      if (!rows3) return { state: null, why };
+      const row = rows3.find((m) => m.value === id);
+      return { state: !row ? "gone" : isMap10(row.deprecation) ? { retires: typeof row.deprecation.effectiveAt === "string" ? row.deprecation.effectiveAt : null, instead: typeof row.deprecation.replacement === "string" ? row.deprecation.replacement : null } : "offered" };
     }
   };
 }
-var actionsIn = (json3) => (Array.isArray(json3?.data) ? json3.data : []).filter(isMap9).flatMap((g) => (Array.isArray(g.actions) ? g.actions : [g]).filter(isMap9).map(({ id, _id, name, type, details, ...flat }) => ({ id: id ?? _id ?? null, name: typeof name === "string" ? name : null, type: g.type, details: isMap9(details) ? details : flat })));
+var actionsIn = (json3) => (Array.isArray(json3?.data) ? json3.data : []).filter(isMap10).flatMap((g) => (Array.isArray(g.actions) ? g.actions : [g]).filter(isMap10).map(({ id, _id, name, type, details, ...flat }) => ({ id: id ?? _id ?? null, name: typeof name === "string" ? name : null, type: g.type, details: isMap10(details) ? details : flat })));
 var LOOKS = { calendar: ["the calendars", "nobody looked if a booking calendar is on"], workflow: ["some workflows", "nobody looked if a workflow that an agent starts is published"], widget: ["some chat widgets", "nobody looked if a channel is fixed to a deleted widget"], tag: ["the tags", "nobody looked if somebody has the tags of a channel"], model: ["the models", "nobody looked if HighLevel still offers the model"] };
 var SURFACES = { conversation_ai: "the chat agents", voice_ai: "the voice agents", agent_studio: "the Managed Agents" };
 async function checkBundle({ bundle, agentId = null, states }) {
@@ -250885,12 +250728,12 @@ async function checkBundle({ bundle, agentId = null, states }) {
   return { checks: { says, findings, notChecked, ...left > 0 ? { next: { skip: next } } : {}, checked: Object.keys(KINDS5) }, agents: agents2, records };
 }
 var ruleForm = (body3) => {
-  if (!isMap9(body3)) return null;
-  const voice = isMap9(body3.actionParameters) || body3.actionType !== void 0, details = voice ? body3.actionParameters : body3.details, type = voice ? body3.actionType : body3.type;
-  const held = !isMap9(details) ? void 0 : ["calendarId", "calendarIds", "calendarActionType"].some((k) => k in details) ? "appointmentBooking" : !voice && "finalMessage" in details ? "humanHandOver" : void 0;
+  if (!isMap10(body3)) return null;
+  const voice = isMap10(body3.actionParameters) || body3.actionType !== void 0, details = voice ? body3.actionParameters : body3.details, type = voice ? body3.actionType : body3.type;
+  const held = !isMap10(details) ? void 0 : ["calendarId", "calendarIds", "calendarActionType"].some((k) => k in details) ? "appointmentBooking" : !voice && "finalMessage" in details ? "humanHandOver" : void 0;
   return { type: type === void 0 || type === null ? held : type === "APPOINTMENT_BOOKING" ? "appointmentBooking" : voice ? void 0 : type, name: body3.name, details };
 };
-var ACTION_ROUTE = /^\/(?:ai-employees|voice-ai)\/actions(?:\/[^/]+)?$/i;
+var ACTION_ROUTE = /^\/(?:ai-employees|voice-ai)\/actions(?:\/[^/]+)?\/?$/i;
 async function actionRefusal(bodies, states) {
   const faults = [], notes = [];
   let read = false;
@@ -250907,12 +250750,23 @@ async function actionRefusal(bodies, states) {
   if (!faults.length) return { refusal: null, notes: [...new Set(notes)], read };
   return { refusal: { ...fail(CODES.VALIDATION_FAILED, faults.map((f) => `${f.place}: ${f.says}`).join(" "), `Nothing was written. ${[...new Set(faults.map((f) => f.repair))].join(" ")} Then send the call again.`), data: { faults: faults.map(({ code, place, says, repair }) => ({ code, place, says, repair })) } }, notes };
 }
-var PUBLISH_ROUTE = /^\/agent-studio\/(?:super-agent\/agents|managed-agents)\/([^/]+)\/publish$/i;
-async function publishLook(method, path, states) {
-  const id = method === "POST" && PUBLISH_ROUTE.exec(path)?.[1];
-  if (!id) return null;
-  const { state: state2, why } = await states.managed(id), fault = state2 && skillsFault(state2, id), asks = (rule2, says) => ({ rule: rule2, class: "send", consequence: `This publish makes the agent run. ${says}` });
-  return { read: true, notes: [], sendClass: !state2 ? asks("agent-skills-not-read", `Nobody could read which skills it may use (${why}): with every skill it can write to every contact. Read config.plugins first, or get a yes for an agent that may do that.`) : fault ? asks("agent-with-every-skill", `${fault.says} Name only the skills that it needs first, or get a yes for all of them.`) : null };
+var HOW_TO_READ = 'get_ai_agent_options product:"conversation_ai"';
+var offered = (rows3) => rows3.map((m) => `${m.value} (${[m.label, Number.isFinite(m.costTier) ? `price tier ${m.costTier}` : null, m.default === true ? "the default" : null].filter(Boolean).join(", ")})`).join(", ");
+async function modelLook({ named: named5 = {}, stored: stored2 = {}, needsDefault = false, states }) {
+  const idsOf2 = (llm) => [...new Set([llm?.primary, llm?.secondary].filter((id) => typeof id === "string" && id))], asked = idsOf2(named5), kept = idsOf2(stored2);
+  if (!asked.length && !kept.length && !needsDefault) return { refusal: null, notes: [], retiring: [], read: false, gone: [] };
+  const { rows: rows3, why } = await states.models(), refuse6 = (detail, how) => ({ refusal: fail(CODES.VALIDATION_FAILED, `${detail} Nothing was written.`, how), notes: [], read: true, gone: [] });
+  if (!rows3) return needsDefault ? refuse6(`A bot with fullPrompt needs a model, and HighLevel's list of models could not be read (${why}), so its default is not known.`, `Name one: llm {primary}. The list: ${HOW_TO_READ}.`) : { refusal: null, read: true, gone: [], retiring: [], notes: asked.length ? [`HighLevel's list of models could not be read (${why}), so nobody looked if it still offers ${asked.join(", ")}. When it does not, it answers ok and stores another model: look at llm after the save.`] : [] };
+  const missing2 = (ids3) => ids3.filter((id) => !rows3.some((m) => m.value === id)), lost = missing2(asked), fallback = rows3.find((m) => m.default === true).value;
+  if (lost.length) return refuse6(`HighLevel does not offer ${lost.join(" and ")} for a chat bot. It would answer ok and store another model, which can cost more.`, `Ask the user which one to take, then send the call again. Offered now: ${offered(rows3)}.`);
+  if (needsDefault && fallback === named5.secondary) return refuse6(`HighLevel's default model is ${fallback}, and llm.secondary names the same one. The two must differ.`, "Name llm.primary too.");
+  const retiring = rows3.filter((m) => asked.includes(m.value) && isMap10(m.deprecation)).map((m) => `HighLevel retires ${m.value}${typeof m.deprecation.effectiveAt === "string" ? ` on ${m.deprecation.effectiveAt.slice(0, 10)}` : ""}${typeof m.deprecation.replacement === "string" ? ` and names ${m.deprecation.replacement} instead` : ""}.`);
+  return { refusal: null, notes: [], retiring, read: true, fallback, gone: missing2(kept) };
+}
+function goneModelNote(gone, before, now) {
+  if (!gone.length) return void 0;
+  const moved = ["primary", "secondary"].filter((k) => now && (now[k] || null) !== (before?.[k] || null)).map((k) => `${before?.[k] || "nothing"} became ${now[k] || "nothing"}`);
+  return `HighLevel does not offer ${gone.join(" and ")} any more, which this bot has stored. This change ${now ? "sent" : "sends"} no model${!now ? "" : moved.length ? `, but HighLevel put another one in its place at this save: ${moved.join(", ")}. Tell the user` : ", and the stored one stays"}. To choose one: update_convai_agent with llm; the list: ${HOW_TO_READ}.`;
 }
 
 // core/funnel-writes.mjs
@@ -251970,9 +251824,9 @@ function readProjectLintPack(state2, locationId) {
   }
 }
 var statesFor = (args, deps, more = {}) => accountStates({ locationId: args.locationId, ai: () => deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state, ...more.gw }), backend: () => deps.makeGw({ loc: args.locationId, state: deps.state, ...more.gw }), pace: more.pace });
-function aiPlanOrRefusal(kind, args) {
+function aiPlanOrRefusal(kind, args, more) {
   try {
-    return { plan: compileAiAgentPlan(kind, args) };
+    return { plan: compileAiAgentPlan(kind, args, more) };
   } catch (error51) {
     if (!(error51 instanceof IRError2)) throw error51;
     return { refusal: withFailureData2(fail(
@@ -251982,9 +251836,9 @@ function aiPlanOrRefusal(kind, args) {
     ), { irCode: error51.code }) };
   }
 }
-function compileAiAgentPlan(kind, args) {
+function compileAiAgentPlan(kind, args, { defaultModel } = {}) {
   if (kind === "convai") {
-    const compiled = compileConvaiAgent(args.spec, { locationId: args.locationId });
+    const compiled = compileConvaiAgent(args.spec, { locationId: args.locationId, defaultModel });
     const { employeeName, ...rest } = compiled.create.body;
     return { ...compiled, verifyExpected: { ...rest, name: employeeName } };
   }
@@ -252416,29 +252270,29 @@ function withContentFile({ contentPath, previewToken, ...args }, deps) {
   const no2 = (code, detail, remediation) => ({ failure: fail(code, detail, remediation), raw: raw2 });
   const twice = CONTENT_KEYS.filter((k) => args[k] !== void 0 && (file2.page ? k !== "seo" : file2.args[k] !== void 0));
   if (twice.length) return no2(CODES.VALIDATION_FAILED, file2.page ? `the file holds a whole page, so ${twice.join(", ")} cannot stand in the same call` : `${twice.join(", ")} ${twice.length > 1 ? "stand" : "stands"} both in the call and in the file`, "Nothing was sent. Give it once.");
-  const digest = fingerprint(raw2);
+  const digest2 = fingerprint(raw2);
   const [state2, seen] = [previewToken?.split(".")[0], previewToken?.split(".")[1]];
-  if (previewToken !== void 0 && seen !== digest) return no2(CODES.PREVIEW_STALE, "the file at contentPath changed after this preview, or the previewToken is of another call; nothing was written", "Call without confirm again, look at the preview, then send its previewToken.");
+  if (previewToken !== void 0 && seen !== digest2) return no2(CODES.PREVIEW_STALE, "the file at contentPath changed after this preview, or the previewToken is of another call; nothing was written", "Call without confirm again, look at the preview, then send its previewToken.");
   if (args.publish === true && args.confirm === true && !seen) return no2(CODES.CONFIRM_REQUIRED, "publish:true with contentPath needs the previewToken of a preview of this file; nothing was sent", "Call without confirm first, look at the preview, then send confirm:true with its previewToken.");
   const given = { ...args, ...state2 ? { previewToken: state2 } : {} };
-  if (file2.page) return { args: { ...given, edits: [{ op: "whole-page", ...file2.page }] }, raw: raw2, digest };
+  if (file2.page) return { args: { ...given, edits: [{ op: "whole-page", ...file2.page }] }, raw: raw2, digest: digest2 };
   const tool = TOOLS2.find((t) => t.name === "build_funnel_page");
   const all = { ...given, ...file2.args };
   const refused2 = refuseContent(all, { allowed: deps.state?.allowedLocations, marks: (value) => refuseMarkOf(tool.name, value) }) ?? validateRegisteredArgs(tool, all);
   if (refused2) return { failure: refused2, raw: raw2 };
   const parsed = tool.inputSchema.safeParse(all);
   if (!parsed.success) return no2(CODES.VALIDATION_FAILED, `the file at contentPath: ${parsed.error.issues.slice(0, 5).map((e2) => `${e2.path.join(".")}: ${e2.message}`).join("; ")}`, "Nothing was sent. Correct the file.");
-  return { args: parsed.data, raw: raw2, digest };
+  return { args: parsed.data, raw: raw2, digest: digest2 };
 }
-function answerFromFile(result, { raw: raw2, digest }) {
+function answerFromFile(result, { raw: raw2, digest: digest2 }) {
   if (raw2 === void 0) return result;
   const preview2 = result.data?.preview;
-  const shown = result.code === CODES.CONFIRM_REQUIRED && preview2 && digest ? {
+  const shown2 = result.code === CODES.CONFIRM_REQUIRED && preview2 && digest2 ? {
     ...result,
     remediation: "Repeat the call with confirm:true and with the previewToken of data.preview: then exactly this file goes out. With publish:true it is needed.",
-    data: { ...result.data, preview: { ...preview2, previewToken: `${preview2.previewToken ?? ""}.${digest}` } }
+    data: { ...result.data, preview: { ...preview2, previewToken: `${preview2.previewToken ?? ""}.${digest2}` } }
   } : result;
-  return resultWithoutSent(shown, raw2);
+  return resultWithoutSent(shown2, raw2);
 }
 function readTemplatesFile(path) {
   if (typeof path !== "string" || !isAbsolute4(path)) {
@@ -252892,7 +252746,7 @@ var brandVoiceRow = (v) => ({
   updatedAt: v?.updatedAt ?? null,
   ...v && "isDefault" in v ? { isDefault: v.isDefault } : {}
 });
-var outwardTokenRefusal = (args, { kind, targetId, digest, preview: preview2, what }) => {
+var outwardTokenRefusal = (args, { kind, targetId, digest: digest2, preview: preview2, what }) => {
   if (args.confirm === true) return null;
   return withFailureData2(
     fail(
@@ -253090,7 +252944,7 @@ function fastForwardPreview(rows3, selector, { locationId, workflowId, stepId })
   const sample = rows3.slice(0, 10);
   const statusIds = rows3.map((row) => row._id);
   const canonicalRows = rows3.map((row) => ({ statusId: row._id, contactId: row.contactId ?? null })).sort((left, right) => String(left.statusId).localeCompare(String(right.statusId)) || String(left.contactId).localeCompare(String(right.contactId)));
-  const previewToken = createHash12("sha256").update(JSON.stringify(canonicalize3({
+  const previewToken = createHash13("sha256").update(JSON.stringify(canonicalize3({
     locationId,
     workflowId,
     stepId,
@@ -254295,7 +254149,7 @@ var TOOLS2 = [
   },
   {
     name: "create_convai_agent",
-    description: `${describe3("create_convai_agent", "Create Conversation AI agent")}. POST the agent, then each action, then a verified re-read. spec: name, mode (off|suggestive|auto-pilot), channels, and a prompt: fullPrompt (the current builder's one prompt, "## Personality \u2026 ## Goal \u2026 ## Instructions \u2026"; the three fields go as "" and llm.primary defaults to gpt-4.1, as the builder creates) OR goal/personality/instructions, never both. Also botType (PROMPT_BASED_BOT | FLOW_BUILDER_BOT), businessName, wait, sleep, autoPilotMaxMessages, tones (flow), knowledgeBaseIds, knowledgeBaseTriggers [{mode custom|all, knowledgeBaseIds, triggerCondition}] (\u22644, priority renumbered), summary, respondToImages/Audio, responseLength, llm {primary, secondary} (ids from get_ai_agent_options models, e.g. Claude/Gemini), emailWaitTime + emailWaitTimeUnit + emailSettings {senderDetails, replyBehavior, emailFormat plain_text|design_editor, signature, templateId} (only with "Email" in channels; the editor's wait ranges), cancelEnabled/rescheduleEnabled (FLOW bots only; on a prompt bot they belong on the appointmentBooking action), actions[] (humanHandOver, appointmentBooking single|multiple (service: raw_request), triggerWorkflow, updateContactField, stopBot, transferBot, advancedFollowup). Refused before anything is sent: botType FLOW_BUILDER_BOT_V2 (V2_CREATE_UNSUPPORTED: build V2 in the editor), any other spec key (SPEC_KEY_UNAPPLIED names where it lives: the outbound opener/disclaimer and rich elements are update_convai_agent; working hours, folders and form bots are raw_request), isPrimary:true (the primary agent is location-wide; set it in the Conversation AI UI), a prompt bot with no prompt. A flow bot is the agent shell only: build its workflow with build_workflow, then link it with update_convai_agent. Does not deploy to a channel (set_agent_deployment). To change an existing agent use update_convai_agent. Confirmation-gated: preview compiles a no-write plan. acknowledge: accepted, unused (a new agent has no outbound).`,
+    description: `${describe3("create_convai_agent", "Create Conversation AI agent")}. POST the agent, then each action, then a verified re-read. spec: name, mode (off|suggestive|auto-pilot), channels, and a prompt: fullPrompt (the current builder's one prompt, "## Personality \u2026 ## Goal \u2026 ## Instructions \u2026"; the three fields go as "" and llm.primary is HighLevel's default of now) OR goal/personality/instructions, never both. Also botType (PROMPT_BASED_BOT | FLOW_BUILDER_BOT), businessName, wait, sleep, autoPilotMaxMessages, tones (flow), knowledgeBaseIds, knowledgeBaseTriggers [{mode custom|all, knowledgeBaseIds, triggerCondition}] (\u22644, priority renumbered), summary, respondToImages/Audio, responseLength, llm {primary, secondary} (ids from get_ai_agent_options models, e.g. Claude/Gemini), emailWaitTime + emailWaitTimeUnit + emailSettings {senderDetails, replyBehavior, emailFormat plain_text|design_editor, signature, templateId} (only with "Email" in channels; the editor's wait ranges), cancelEnabled/rescheduleEnabled (FLOW bots only; on a prompt bot they belong on the appointmentBooking action), actions[] (humanHandOver, appointmentBooking single|multiple (service: raw_request), triggerWorkflow, updateContactField, stopBot, transferBot, advancedFollowup). Refused before anything is sent: botType FLOW_BUILDER_BOT_V2 (V2_CREATE_UNSUPPORTED: build V2 in the editor), any other spec key (SPEC_KEY_UNAPPLIED names where it lives: the outbound opener/disclaimer and rich elements are update_convai_agent; working hours, folders and form bots are raw_request), isPrimary:true (the primary agent is location-wide; set it in the Conversation AI UI), a prompt bot with no prompt. A flow bot is the agent shell only: build its workflow with build_workflow, then link it with update_convai_agent. Does not deploy to a channel (set_agent_deployment). To change an existing agent use update_convai_agent. Confirmation-gated: preview compiles a no-write plan. acknowledge: accepted, unused (a new agent has no outbound).`,
     inputSchema: schema({
       locationId: external_exports.string(),
       spec: external_exports.object({}).passthrough(),
@@ -254307,19 +254161,26 @@ var TOOLS2 = [
     capabilities: [
       { method: "GET", path: "/ai-employees/employees/search" },
       // the list before the create
+      { method: "GET", path: "/ai-employees/employees/models" },
+      // is the model still offered, and which one is the default
       { method: "POST", path: "/ai-employees/employees" },
       { method: "POST", path: "/ai-employees/actions" },
       { method: "GET", path: "/ai-employees/employees/{agentId}" }
     ],
     handler: async (args, deps) => guard(async () => {
-      const { plan: plan2, refusal: refusal3 } = aiPlanOrRefusal("convai", args);
-      if (refusal3) return refusal3;
-      const look = await actionRefusal(plan2.actions.map((a) => a.body), statesFor(args, deps));
+      const first = aiPlanOrRefusal("convai", args);
+      if (first.refusal) return first.refusal;
+      const states = statesFor(args, deps), models = await modelLook({ named: args.spec.llm, needsDefault: first.plan.needsModel, states });
+      if (models.refusal) return models.refusal;
+      const { plan: plan2 } = first.plan.needsModel ? aiPlanOrRefusal("convai", args, { defaultModel: models.fallback }) : first;
+      const look = await actionRefusal(plan2.actions.map((a) => a.body), states);
       if (look.refusal) return look.refusal;
-      const preview2 = { ...aiPlanPreview(plan2), ...look.notes.length ? { notChecked: look.notes } : {} };
+      look.notes.push(...models.notes);
+      const preview2 = { ...aiPlanPreview(plan2), ...first.plan.needsModel ? { model: `${models.fallback}, HighLevel's default now, because the spec names none` } : {}, ...models.retiring.length ? { modelNote: models.retiring.join(" ") } : {}, ...look.notes.length ? { notChecked: look.notes } : {} };
+      const wasRead = [...models.read ? ["the list of models"] : [], ...look.read ? ["the calendars"] : []].join(" and ");
       if (args.confirm !== true) return withFailureData2(fail(
         CODES.CONFIRM_REQUIRED,
-        `Conversation AI agent preview is ready; ${look.read ? "the calendars were read, and no write was made" : "no gateway call or write was made"}.`,
+        `Conversation AI agent preview is ready; ${wasRead ? `${wasRead} ${models.read && !look.read ? "was" : "were"} read, and no write was made` : "no gateway call or write was made"}.`,
         "Review data.preview, then repeat the same locationId and spec with confirm:true to create."
       ), { preview: preview2 });
       const report = await executeAgentPlan({ plan: plan2, gw: deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state }) });
@@ -254344,7 +254205,7 @@ var TOOLS2 = [
     name: "update_convai_agent",
     description: describe3(
       "update_convai_agent",
-      `Update a Conversation AI agent by READ-MERGE-WRITE GETs the current record, overlays your spec, applies the builder's own bot-type cleanup, PUTs the WHOLE record, re-reads, and diffs every field the update did not set (a partial PUT merged on 2026-10-30; a reset was reported 2026-08-28, so the whole record is still sent). Any collateral change fails with AGENT_COLLATERAL_CHANGED. llm {primary, secondary} takes ids from get_ai_agent_options product:"conversation_ai" models (e.g. Claude/Gemini). outboundOpeningMessage {mode ai_generated|static, body \u2264200 words}, outboundDisclaimer {enabled, style concise|custom, customText}, richElementSettings {enabled, customRulesOnly, elements, customInstructions} (prompt bots only) are sent whole: omitting or emptying customInstructions DELETES the stored rules. FLOW_BUILDER_BOT_V2: only cancelEnabled/rescheduleEnabled, as the V2 editor's partial PUT; anything else (name, mode, prompt\u2026) is refused, edit it in the editor. PROMPT: an agent saved in the current builder stores its prompt as one fullPrompt document; the bot then answers from it and GHL ignores writes to personality/goal/instructions (live 2026-09-29). Pass spec.fullPrompt (the whole text; it switches the agent to fullPrompt for good). The three fields on such an agent, or with fullPrompt, refuse with FULLPROMPT_OWNS_PROMPT before any write, returning currentFullPrompt. The result names promptOwner. cancelEnabled/rescheduleEnabled apply to a FLOW bot; on a prompt bot they are refused (set them on the appointmentBooking action). SEND-CLASS: changing mode to auto-pilot or suggestive reads the agent's outbound configs and triggers; if a trigger or config is enabled, or they cannot be read, the preview names data.preview.arms and sendClass, and the write also needs acknowledge:<sendClass.ackToken> (ask the human first; SEND_CLASS_ACK_REQUIRED otherwise). Previews by default; confirm:true writes.`
+      `Update a Conversation AI agent by READ-MERGE-WRITE GETs the current record, overlays your spec, applies the builder's own bot-type cleanup, PUTs the WHOLE record, re-reads, and diffs every field the update did not set (a partial PUT merged on 2026-10-30; a reset was reported 2026-08-28, so the whole record is still sent). Any collateral change fails with AGENT_COLLATERAL_CHANGED. llm {primary, secondary} takes ids from get_ai_agent_options product:"conversation_ai" models (e.g. Claude/Gemini). outboundOpeningMessage {mode ai_generated|static, body \u2264200 words}, outboundDisclaimer {enabled, style concise|custom, customText}, richElementSettings {enabled, customRulesOnly, elements, customInstructions} (prompt bots only) are sent whole: omitting or emptying customInstructions DELETES the stored rules. FLOW_BUILDER_BOT_V2: only cancelEnabled/rescheduleEnabled, as the V2 editor's partial PUT; anything else (name, mode, prompt\u2026) is refused, edit it in the editor. PROMPT: an agent saved in the current builder stores its prompt as one fullPrompt document; the bot then answers from it, not from personality/goal/instructions (live 2026-09-29). Pass spec.fullPrompt (the whole text; it switches the agent to fullPrompt for good). The three fields on such an agent, or with fullPrompt, refuse with FULLPROMPT_OWNS_PROMPT before any write, returning currentFullPrompt. The result names promptOwner. cancelEnabled/rescheduleEnabled apply to a FLOW bot; on a prompt bot they are refused (set them on the appointmentBooking action). SEND-CLASS: changing mode to auto-pilot or suggestive reads the agent's outbound configs and triggers; if a trigger or config is enabled, or they cannot be read, the preview names data.preview.arms and sendClass, and the write also needs acknowledge:<sendClass.ackToken> (ask the human first; SEND_CLASS_ACK_REQUIRED otherwise). Previews by default; confirm:true writes.`
     ),
     inputSchema: schema({
       locationId: external_exports.string(),
@@ -254357,6 +254218,8 @@ var TOOLS2 = [
     capabilities: [
       { method: "GET", path: "/ai-employees/employees/{agentId}" },
       { method: "PUT", path: "/ai-employees/employees/{agentId}" },
+      { method: "GET", path: "/ai-employees/employees/models" },
+      // is the model still offered
       // Read only when the spec changes mode to auto-pilot or suggestive (the arming check).
       { method: "GET", path: "/agent-deployment/outbound-configs" },
       { method: "GET", path: "/agent-deployment/outbound-triggers" }
@@ -254402,7 +254265,14 @@ var TOOLS2 = [
           "The spec was rejected before any request was sent \u2014 nothing was written."
         );
       }
+      const models = await modelLook(plan2.partialV2 ? { states: null } : { named: args.spec.llm, stored: args.spec.llm === void 0 ? record2.llm : {}, states: statesFor(args, deps) });
+      if (models.refusal) return models.refusal;
+      if (models.gone.length) plan2 = compileConvaiUpdateFromRecord(record2, args.spec, { agentId: args.agentId, locationId: args.locationId, leaveModel: true });
       const changingKeys = Object.keys(plan2.body).filter((k) => !plan2.collateralKeys.includes(k));
+      const modelNote = (now) => {
+        const text4 = [goneModelNote(models.gone, record2.llm, now), ...models.retiring, ...models.notes].filter(Boolean).join(" ");
+        return text4 ? { modelNote: text4 } : {};
+      };
       const preview2 = { body: plan2.body, changingKeys, collateralKeys: plan2.collateralKeys };
       const arming = await outboundArming({ gw, record: record2, spec: args.spec, locationId: args.locationId, agentId: args.agentId, path, body: plan2.body });
       if (arming) {
@@ -254414,18 +254284,19 @@ var TOOLS2 = [
           CODES.CONFIRM_REQUIRED,
           "Agent update preview is ready; no write was made.",
           "Review data.preview.changingKeys and data.preview.collateralKeys, then repeat with confirm:true." + (preview2.sendClass ? " This mode change can make the agent start conversations on its own (data.preview.arms): tell the human what data.preview.sendClass.consequence says and get their yes, then repeat with confirm:true AND acknowledge set to data.preview.sendClass.ackToken (required; it is bound to this exact PUT body)." : "")
-        ), { preview: preview2 });
+        ), { preview: { ...preview2, ...modelNote() } });
       }
       const ackRefusal = requireSendAck(args, arming?.sendClass ?? null, { method: "PUT", path, wireBody: plan2.body });
       if (ackRefusal) return { ...ackRefusal, data: { ...ackRefusal.data, preview: preview2 } };
       const writeOnly = new Set(plan2.writeOnlyKeys ?? []);
       const expected = {};
       for (const k of changingKeys) if (!writeOnly.has(k)) expected[k] = plan2.body[k];
+      const save = leavingOut(gw, { read: record2, named: changingKeys, shape: (json3) => json3?.employee ?? json3 });
       const report = await executeAgentUpdate({
-        plan: { update: { method: "PUT", path, body: plan2.body }, collateralKeys: plan2.collateralKeys, before: record2, expected },
-        gw
+        plan: { update: { method: "PUT", path, body: plan2.body }, collateralKeys: plan2.collateralKeys, before: record2, expected, isKnown: isFilledByHighLevel },
+        gw: save.gw
       });
-      const data2 = { preview: preview2, verification: report.verification, collateral: report.collateral, promptOwner: plan2.promptOwner };
+      const data2 = { preview: preview2, verification: report.verification, collateral: report.collateral, promptOwner: plan2.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...report.known?.length ? { promptNote: `HighLevel has put its own old standard texts into ${report.known.join(", ")}, as it does when a bot is saved in its app. Nobody has seen yet if a bot with a fullPrompt reads them.` } : {} };
       return report.ok ? ok(data2) : withFailureData2(fail(
         report.code ?? CODES.ENGINE_ABORT,
         report.detail ?? "The agent update did not verify.",
@@ -254468,14 +254339,12 @@ var TOOLS2 = [
     name: "update_voiceai_agent",
     description: describe3(
       "update_voiceai_agent",
-      "Change an EXISTING Voice AI agent: reads it, sends only the keys in spec (flat write names, e.g. agentPrompt, llmModel, voiceId, maxCallDuration, responsiveness, translation), merges any nested object over the stored one, re-reads and diffs every other field. If a refusal still stored the value (the voice provider refuses after GHL saves), it writes the previous values back and says so. sessionVariables are MERGED by name into the stored list ({name, remove:true} removes one; nothing else is dropped). s2sBehaviour {responseDepth, vadEagerness, languages} only on a speech-to-speech agent (stored provider lc): it MERGES, languages REPLACE the list as base codes (en-US \u2192 en); GHL stores any string for the two enums, so refusing values outside the builder's lists is this tool's rule. prompts {section: text|null} MERGES by section (null resets it to Default); GHL stores only personality, appointmentBooking, dateAndTimeAwareness, numericAndEmailHandling, emailConfirmationProcess (the hangup/spam prompts are endCallConfig). disabledPrompts replaces the list; an empty list is refused (clearing is unmeasured). languages[] (the multi-select) is written flat; patienceLevel is refused (GHL stores nothing); spamConfig {postCallAnalysis} is merged over the stored one; beginAfterUserSilenceMs only with welcomeMessageMode user_first. Refuses action arrays, numbers and unknown keys. agentName or agentWorkingHours alone go by PATCH (live 2026-12-24); a copy moved its voice provider. \u{1F534} A Test Audio call binds to the SIGNED-IN USER's own contact: on an agent that updates contact fields, saves summary notes or runs post-call workflows, a test call writes to that real contact. To create an agent use create_voiceai_agent. Previews by default; confirm:true writes."
+      "Change an EXISTING Voice AI agent: reads it, sends only the keys in spec (flat write names, e.g. agentPrompt, llmModel, voiceId, maxCallDuration, responsiveness, translation), merges any nested object over the stored one, re-reads and diffs every other field. If a refusal still stored the value (the voice provider refuses after GHL saves), it writes the previous values back and says so. sessionVariables are MERGED by name into the stored list ({name, remove:true} removes one; nothing else is dropped). s2sBehaviour {responseDepth, vadEagerness, languages} only on a speech-to-speech agent (stored provider lc): it MERGES, languages REPLACE the list as base codes (en-US \u2192 en); GHL stores any string for the two enums, so refusing values outside the builder's lists is this tool's rule. prompts {section: text|null} MERGES by section (null resets it to Default); GHL stores only personality, appointmentBooking, dateAndTimeAwareness, numericAndEmailHandling, emailConfirmationProcess (the hangup/spam prompts are endCallConfig). disabledPrompts replaces the list; an empty list is refused (clearing is unmeasured). languages[] (the multi-select) is written flat; patienceLevel is refused (GHL stores nothing); spamConfig {postCallAnalysis} is merged over the stored one; beginAfterUserSilenceMs only with welcomeMessageMode user_first. Refuses action arrays, numbers and unknown keys. A rename makes GHL rewrite the old name inside agentPrompt: reported as collateral.retemplated, not a failure. \u{1F534} A Test Audio call binds to the SIGNED-IN USER's own contact: on an agent that updates contact fields, saves summary notes or runs post-call workflows, a test call writes to that real contact. To create an agent use create_voiceai_agent. Previews by default; confirm:true writes."
     ),
     inputSchema: schema({ locationId: external_exports.string(), agentId: external_exports.string(), spec: external_exports.object({}).passthrough(), confirm: external_exports.boolean().default(false) }),
     capabilities: [
       { method: "GET", path: "/voice-ai/agents/{agentId}" },
-      { method: "PUT", path: "/voice-ai/agents/{agentId}" },
-      // A new name or new hours, alone.
-      { method: "PATCH", path: "/voice-ai/agents/{agentId}" }
+      { method: "PUT", path: "/voice-ai/agents/{agentId}" }
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state });
@@ -254495,28 +254364,27 @@ var TOOLS2 = [
           "The spec was rejected before any request was sent \u2014 nothing was written."
         );
       }
-      const preview2 = { agent: { id: args.agentId, name: before.agentName }, method: plan2.method, body: plan2.body, ...plan2.warning ? { warning: plan2.warning } : {} };
+      const preview2 = { agent: { id: args.agentId, name: before.agentName }, body: plan2.body };
       if (args.confirm !== true) {
         return withFailureData2(fail(
           CODES.CONFIRM_REQUIRED,
           "Voice AI update preview is ready; no write was made.",
-          `${plan2.warning ? "Read data.preview.warning and tell the user. " : ""}Review data.preview.body, then repeat with confirm:true.`
+          "Review data.preview.body, then repeat with confirm:true."
         ), { preview: preview2 });
       }
-      const report = await executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage, sleep: deps.sleep });
+      const report = await executeVoiceAiUpdate({ plan: plan2, before, gw, serverMessage });
       const data2 = {
         preview: preview2,
         verification: report.verification,
         collateral: report.collateral,
         ...report.written ? { written: report.written, restored: report.restored, values: report.values } : {},
         ...report.diverged ? { diverged: report.diverged } : {},
-        ...report.warning ? { warning: report.warning } : {},
-        ...report.notes ? { notes: report.notes } : {}
+        ...report.warning ? { warning: report.warning } : {}
       };
       return report.ok ? ok(data2) : withFailureData2(fail(
         report.code ?? CODES.ENGINE_ABORT,
         report.detail ?? "The Voice AI update did not verify.",
-        report.code === "PROVIDER_REFUSED_RESTORE_FAILED" ? "URGENT: data.diverged lists fields where GHL and the voice provider now disagree. Re-read the agent and write a valid value for each." : report.code === "PROVIDER_REFUSED_BUT_STORED" ? "Read data.warning and data.values; fix the value from the provider message and retry." : plan2.method === "PATCH" && report.code === "AGENT_UPDATE_FAILED" && report.status === 429 ? `HighLevel answered HTTP 429: whether it saved ${plan2.setKeys.join(" and ")} is not known. Read the agent first (get_ai_configuration_bundle). When it still shows the old value, send this call again.` : plan2.method === "PATCH" && (report.code === "AGENT_UPDATE_FAILED" || report.unsaved) ? `Do not send this call again. HighLevel's official command makes the same change: voice-ai-v3__patch-agent (ghl server) with ${(report.unsaved ?? plan2.setKeys).join(" and ")} only. Then read the agent.` : "Inspect data.verification and data.collateral; the record is live, so re-read before retrying."
+        report.code === "PROVIDER_REFUSED_RESTORE_FAILED" ? "URGENT: data.diverged lists fields where GHL and the voice provider now disagree. Re-read the agent and write a valid value for each." : report.code === "PROVIDER_REFUSED_BUT_STORED" ? "Read data.warning and data.values; fix the value from the provider message and retry." : "Inspect data.verification and data.collateral; the record is live, so re-read before retrying."
       ), data2);
     }, args)
   },
@@ -254563,11 +254431,11 @@ var TOOLS2 = [
           return fail(CODES.ENGINE_ABORT, "the routing dry run did not produce a preview; nothing was written", "Re-read the routing table and try again.");
         }
         if (dry.preview.action !== "noop") {
-          const digest = digestOf(dry.preview);
-          const gate = outwardTokenRefusal(args, { kind: "agent_deployment", targetId: args.locationId, digest, preview: dry.preview, what: "Deployment" });
+          const digest2 = digestOf(dry.preview);
+          const gate = outwardTokenRefusal(args, { kind: "agent_deployment", targetId: args.locationId, digest: digest2, preview: dry.preview, what: "Deployment" });
           if (gate) return gate;
           const again = await executeDeployment({ gw, locationId: args.locationId, intent, confirm: false });
-          if (again.http || !again.preview || digestOf(again.preview) !== digest) {
+          if (again.http || !again.preview || digestOf(again.preview) !== digest2) {
             return fail(
               CODES.CONFIRM_REQUIRED,
               "The routing table changed since the preview, so nothing was written.",
@@ -254891,17 +254759,17 @@ var TOOLS2 = [
       if (!doc.ok) return fromHttp(doc.status, doc.json);
       const listed2 = await listWorkflowTriggers(gw, args.locationId, args.workflowId);
       const triggers = listed2?.response?.ok ? listed2.triggers ?? [] : [];
-      const digest = digestWorkflow({ doc: doc.json, triggers, include: includes });
+      const digest2 = digestWorkflow({ doc: doc.json, triggers, include: includes });
       readCache(deps.state).write(args.locationId, args.workflowId, {
         readAt: (/* @__PURE__ */ new Date()).toISOString(),
         version: doc.json?.version ?? null,
         updatedAt: doc.json?.dateUpdated ?? null,
-        fingerprint: digest.fingerprint,
+        fingerprint: digest2.fingerprint,
         templates: doc.json?.workflowData?.templates ?? [],
         triggers
       });
       return ok({
-        ...digest,
+        ...digest2,
         triggersRead: listed2?.response?.ok === true,
         note: listed2?.response?.ok ? "Pass `version` back as edit_workflow/repair_workflow expectedVersion to make the write concurrency-safe." : "The trigger list could not be read, so `triggers` is EMPTY rather than known-empty."
       });
@@ -257657,8 +257525,9 @@ var TOOLS2 = [
         );
       }
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state });
+      const save = leavingOut(gw, { on: /\/(posts|offers)\/[^/]+$/, named: ["title", "description", "visibility", "contentType", "embedJson", "sequenceNo", "categoryId", "productId", "productIds", "commentPermission", "type", "amount", "currency", "interval", "intervalCount", "setupFee", "trialDays", "numberOfPayments", "isLivePaymentMode"] });
       const report = await buildCourse({
-        gw,
+        gw: save.gw,
         spec: courseSpec,
         requireAbsoluteMediaPaths: true
       });
@@ -257667,6 +257536,7 @@ var TOOLS2 = [
         ...award !== void 0 ? { award } : {},
         created: report.built,
         verification: report.verification,
+        ...save.said(),
         failurePhase: report.failurePhase,
         writeOutcomeAmbiguous: report.writeOutcomeAmbiguous,
         uiVerificationPath: `Memberships > Courses > Products > "${courseSpec.course.title}"`,
@@ -258458,7 +258328,7 @@ var TOOLS2 = [
             return { saved: compared.answer === "saved" };
           }
         });
-        const shown = (options) => [options.seen(), compared && describeDifferences(compared.differences)].filter(Boolean).join(" ");
+        const shown2 = (options) => [options.seen(), compared && describeDifferences(compared.differences)].filter(Boolean).join(" ");
         if (stepOps.length || settingsPatch) {
           const committedCall = await attemptWrite(
             "step_commit",
@@ -258471,7 +258341,7 @@ var TOOLS2 = [
           const options = documentReadBack(false);
           const stepFailure = await settleWrite(committedCall, "step_commit", "The workflow PUT was attempted but not acknowledged; tag dependencies may already have been created.", {
             what: "the edit",
-            seen: () => shown(options),
+            seen: () => shown2(options),
             readBack: options,
             adds: preview2.idsAdded.length > 0,
             again: "No trigger was written. You can send the same call again."
@@ -258488,13 +258358,13 @@ var TOOLS2 = [
           return roundTripTriggers;
         };
         const nameOfTrigger = (r) => `${r.method === "DELETE" ? "the delete of " : ""}trigger "${r.body?.name ?? existingTriggers.find((t) => triggerIdOf(t) === r.triggerId)?.name ?? r.triggerId}"`;
-        const inWords2 = (parts) => [parts.slice(0, -1).join(", "), parts.at(-1)].filter(Boolean).join(" and ");
+        const inWords = (parts) => [parts.slice(0, -1).join(", "), parts.at(-1)].filter(Boolean).join(" and ");
         const eachPart = (request) => (answer) => {
           const saved = [...partialProgress.tags.created.map((t) => `tag "${t}"`), ...partialProgress.stepCommitted ? ["the step and settings changes"] : [], ...triggerExpectations.map((x) => nameOfTrigger(x.request))];
           const unsent = [...triggerPlan.slice(triggerPlan.indexOf(request) + 1).filter((r) => !r.noop).map(nameOfTrigger), ...stickyPlan.length ? [`${stickyPlan.length} sticky note(s)`] : [], ...notePlan ? ["the workflow note"] : []];
           return {
-            seen: [saved.length && `Saved: ${inWords2(saved)}.`, `${answer === "unclear" ? "Unclear" : "Not saved"}: ${nameOfTrigger(request)}.`, unsent.length && `Not sent: ${inWords2(unsent)}.`].filter(Boolean).join(" "),
-            again: `Send only ${inWords2([nameOfTrigger(request), ...unsent])}.`
+            seen: [saved.length && `Saved: ${inWords(saved)}.`, `${answer === "unclear" ? "Unclear" : "Not saved"}: ${nameOfTrigger(request)}.`, unsent.length && `Not sent: ${inWords(unsent)}.`].filter(Boolean).join(" "),
+            again: `Send only ${inWords([nameOfTrigger(request), ...unsent])}.`
           };
         };
         for (const request of triggerPlan) {
@@ -258678,7 +258548,7 @@ var TOOLS2 = [
           return withFailureData2(readBackFailure(judgedEdit, {
             what: "the edit",
             next: nextRead,
-            seen: `${verify.reminted.length ? `${idsRemintedWarning(verify.reminted)} ` : ""}${shown(finalRead)}${notePlan ? " The workflow note was not sent." : ""}`,
+            seen: `${verify.reminted.length ? `${idsRemintedWarning(verify.reminted)} ` : ""}${shown2(finalRead)}${notePlan ? " The workflow note was not sent." : ""}`,
             again: others.length ? `The ${others.join(" and ")} of this call are saved. Send only the step and settings changes again.` : "You can send the same call again."
           }), data2);
         }
@@ -259086,8 +258956,8 @@ var TOOLS2 = [
           return { saved: compared.answer === "saved" };
         }
       });
-      const shown = (options) => [options.seen(), compared && describeDifferences(compared.differences)].filter(Boolean).join(" ");
-      const unsaved = (result, options) => withFailureData2(readBackFailure(result, { what: "the repair", next: nextRead, seen: () => shown(options) }), { preview: preview2, ...readBackData(result, nextRead) });
+      const shown2 = (options) => [options.seen(), compared && describeDifferences(compared.differences)].filter(Boolean).join(" ");
+      const unsaved = (result, options) => withFailureData2(readBackFailure(result, { what: "the repair", next: nextRead, seen: () => shown2(options) }), { preview: preview2, ...readBackData(result, nextRead) });
       let landed = null;
       const putCall = await safeGatewayCall(() => gw.call("PUT", workflowPath(args.locationId, args.workflowId), commitBody));
       if (putCall.threw || !putCall.value.ok) {
@@ -259148,7 +259018,7 @@ var TOOLS2 = [
         return withFailureData2(readBackFailure(judgedRepair, {
           what: "the repair",
           next: nextRead,
-          seen: `${verify.reminted.length ? `${idsRemintedWarning(verify.reminted)} ` : ""}${shown(finalRead)}`
+          seen: `${verify.reminted.length ? `${idsRemintedWarning(verify.reminted)} ` : ""}${shown2(finalRead)}`
         }), data2);
       }
       if (intentErrors.length) {
@@ -259842,6 +259712,7 @@ var TOOLS2 = [
             defaultModelId: list9.find((m) => m.default === true)?.value ?? null,
             models: list9.map((m) => ({
               id: m.value,
+              label: m.label ?? null,
               provider: m.provider,
               inputPrice: m.inputPrice ?? null,
               outputPrice: m.outputPrice ?? null,
@@ -261424,10 +261295,10 @@ var TOOLS2 = [
       if (emptyRefusal) return fail(CODES.EMPTY_WRITE_BODY, emptyRefusal.message, emptyRefusal.hint);
       const answer = rawAnswer(args.writeTo, { locationId: args.locationId, method, path: args.path, body: body3 });
       if (answer.fault) return answer.fault;
-      const route2 = cleanPath(args.path), look = ["POST", "PUT", "PATCH"].includes(method) && ACTION_ROUTE.test(route2) ? await actionRefusal([body3], statesFor(args, deps)) : await publishLook(method, route2, statesFor(args, deps)) ?? { notes: [] };
+      const look = ["POST", "PUT", "PATCH"].includes(method) && ACTION_ROUTE.test(String(args.path).split("?")[0]) ? await actionRefusal([body3], statesFor(args, deps)) : { refusal: null, notes: [] };
       if (look.refusal) return look.refusal;
       const sendCtx = { method, path: args.path, wireBody: body3 };
-      const sendClass = sendClassFor(method, args.path, body3) ?? look.sendClass ?? null;
+      const sendClass = sendClassFor(method, args.path, body3);
       if (method !== "GET" && args.confirm !== true) {
         const row = matchCatalogRow(endpoints(), method, args.path);
         const words3 = row ? endpointWords(row) : null;
@@ -261435,7 +261306,7 @@ var TOOLS2 = [
         return withFailureData2(
           fail(
             CODES.CONFIRM_REQUIRED,
-            `Raw write preview is ready; ${look.read ? `the ${"sendClass" in look ? "agent was" : "calendars were"} read, and nothing was written` : "no gateway call was sent"}.`,
+            `Raw write preview is ready; ${look.read ? "the calendars were read, and nothing was written" : "no gateway call was sent"}.`,
             (trap ? "READ data.preview.trap FIRST \u2014 it is what was measured about this route. Then repeat the same request with confirm:true to send it." : "Review data.preview, then repeat the same request with confirm:true to send it.") + (sendClass ? ` This is a ${sendClass.class}-class write: tell the human what data.preview.sendClass.consequence says and get their yes, then send it with confirm:true AND acknowledge set to data.preview.sendClass.ackToken (required; it is bound to this exact method, path and body).` : "")
           ),
           { preview: {
@@ -263809,7 +263680,7 @@ var TOOLS2 = [
   // labelled with their UUIDs, so the pipeline and user lists are read and the names joined in.
   {
     name: "get_pipeline_forecast",
-    description: `${describe3("get_pipeline_forecast", "Read the opportunity forecast \u2014 risk: read")}. The app's Forecast tab: expected, weighted and won revenue grouped by stage, owner, status or close date (view:"summary"); one period's deals and metrics (view:"timeline", periodType week|month|quarter with startDate/endDate, paged with page/limit; the app shows 20 a column); the deals behind a KPI tile, a summary row or a close-date bucket, exactly as the Forecast tab lists them when clicked (view:"drilldown" with drilldownBy kpi|stage|owner|status|close_date and key: bestCase|weightedForecast|closedWon|activeOpportunities, a stage id, an owner id or "__none__", a status, or the bucket start YYYY-MM-DD with closeDateBucket month|quarter|year; lost and abandoned deals are left out unless you drill into that status; paged with page/limit, 10 by default); and deals whose close date keeps slipping, by risk band (view:"slippage"). Rows carry pipeline, stage and owner NAMES; GHL itself labels stage and owner rows with UUIDs. Weighting follows the pipeline's useOpportunityProbability switch. Slippage bands: the server default is "1+ times AND 7+ days" for medium, the app sends OR; read the returned rule strings. raw:true adds the service's untouched answer. Summary and slippage are public too (v3). Not for editing: edit_pipeline changes pipelines and stages; the public opportunities tools (ghl MCP) read and change individual opportunities; list_account_entities lists pipelines. Board-only features have no tool: the board/list layout, card fields, drag-to-change-status, the All pipelines list, remembered filters, the full-page Record View, and CSV Export/Import. GHL does them on the Opportunities screen. Which fields search matches is an account-wide setting: Settings \u203A Custom Fields \u203A Edit searchable fields.`,
+    description: `${describe3("get_pipeline_forecast", "Read the opportunity forecast \u2014 risk: read")}. The app's Forecast tab: expected, weighted and won revenue grouped by stage, owner, status or close date (view:"summary"); one period's deals and metrics (view:"timeline", periodType week|month|quarter with startDate/endDate, paged with page/limit; the app shows 20 a column); the deals behind a KPI tile, a summary row or a close-date bucket, exactly as the Forecast tab lists them when clicked (view:"drilldown" with drilldownBy kpi|stage|owner|status|close_date and key: bestCase|weightedForecast|closedWon|activeOpportunities, a stage id, an owner id or "__none__", a status, or the bucket start YYYY-MM-DD with closeDateBucket month|quarter|year; lost and abandoned deals are left out unless you drill into that status; paged with page/limit, 10 by default); and deals whose close date keeps slipping, by risk band (view:"slippage"). Rows carry pipeline, stage and owner NAMES; GHL itself labels stage and owner rows with UUIDs. Weighting follows the pipeline's useOpportunityProbability switch. Slippage bands: the server default is "1+ times AND 7+ days" for medium, the app sends OR; read the returned rule strings. raw:true adds the service's untouched answer. No public API equivalent. Stores nothing. Not for editing: edit_pipeline changes pipelines and stages; the public opportunities tools (ghl MCP) read and change individual opportunities; list_account_entities lists pipelines. Board-only features have no tool: the board/list layout, card fields, drag-to-change-status, the All pipelines list, remembered filters, the full-page Record View, and CSV Export/Import. GHL does them on the Opportunities screen. Which fields search matches is an account-wide setting: Settings \u203A Custom Fields \u203A Edit searchable fields.`,
     inputSchema: schema({
       locationId: external_exports.string(),
       view: external_exports.enum(FORECAST_VIEWS),
@@ -266324,8 +266195,8 @@ var TOOLS2 = [
                 note: plan2.notes.join(" ")
               };
               if (!id) return withFailureData2(fail(CODES.VERIFY_FAILED, `the write answered ${w.status} without a step-product id`, "Read the step with get_funnel view step-products before adding again."), out);
-              const same8 = row && String(row.product?._id ?? row.product) === plan2.body.product && String(row.price?._id ?? row.price) === plan2.body.price;
-              if (!same8) return withFailureData2(fail(CODES.VERIFY_FAILED, "the step product did not read back on the step with the requested product and price", "Compare data.stepProducts; do not add again blindly."), out);
+              const same9 = row && String(row.product?._id ?? row.product) === plan2.body.product && String(row.price?._id ?? row.price) === plan2.body.price;
+              if (!same9) return withFailureData2(fail(CODES.VERIFY_FAILED, "the step product did not read back on the step with the requested product and price", "Compare data.stepProducts; do not add again blindly."), out);
               return ok(out);
             }
             case "edit-step-product": {
@@ -266339,8 +266210,8 @@ var TOOLS2 = [
               );
               const row = got.value.find((x) => x._id === args.stepProductId) ?? null;
               const out = { op: "edit-step-product", stepProductId: args.stepProductId, target: plan2.target, readBack: row ? stepProductView(row) : null, stepProducts: got.value.map(stepProductView), note: STEP_PRODUCT_NOTE };
-              const same8 = row && row.name === plan2.body.name && (row.displayText ?? "") === plan2.body.displayText && row.bumpProduct === true === plan2.body.bumpProduct && JSON.stringify(row.quantity) === JSON.stringify(plan2.body.quantity) && (row.authorizeAmount ?? 0) === plan2.body.authorizeAmount && String(row.product?._id ?? row.product) === plan2.body.product && String(row.price?._id ?? row.price) === plan2.body.price;
-              if (!same8) return withFailureData2(fail(CODES.VERIFY_FAILED, "the step product did not read back with the requested values (or its product / price moved)", "Compare data.readBack with data.target.from; do not repeat blindly."), out);
+              const same9 = row && row.name === plan2.body.name && (row.displayText ?? "") === plan2.body.displayText && row.bumpProduct === true === plan2.body.bumpProduct && JSON.stringify(row.quantity) === JSON.stringify(plan2.body.quantity) && (row.authorizeAmount ?? 0) === plan2.body.authorizeAmount && String(row.product?._id ?? row.product) === plan2.body.product && String(row.price?._id ?? row.price) === plan2.body.price;
+              if (!same9) return withFailureData2(fail(CODES.VERIFY_FAILED, "the step product did not read back with the requested values (or its product / price moved)", "Compare data.readBack with data.target.from; do not repeat blindly."), out);
               return ok(out);
             }
             case "delete-step-product": {

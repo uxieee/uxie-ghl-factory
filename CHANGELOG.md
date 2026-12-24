@@ -15,19 +15,20 @@ commit bodies carry the detail.
 
 ### Added
 - **Ask "How did we do last month?"** The assistant now knows which number of HighLevel answers which question: leads, calls, visits, deals, money, reviews, campaigns and
-  adverts. It counts in the time zone of the account and says what a number leaves out: an "answered" call can be a voicemail, most accounts mark no no-shows, and a won deal is
-  not money. Most of it comes from HighLevel's documentation; what we ran ourselves is marked.
-- **Ask "What did the bot tell this person, and why did it hand over?"** The skill for chat bots names three reads that answer it. Nobody has recorded a handover yet, so the
-  reason is read in a place that we know from HighLevel's code only.
+  adverts. It counts in the time zone of the account and says what a number leaves out: an "answered" call can be a voicemail, a won deal is not
+  money, and visits that nobody marked say nothing about no-shows (in one account only 3 of 235 bookings were marked). Most of it comes from HighLevel's documentation; what we ran ourselves is marked.
+- **Ask "What did the bot tell this person, and why did it hand over?"** The skill for chat bots names three reads for it. We have not seen a handover yet, so the reason is not
+  tested: we know its place from HighLevel's code only.
 
 ### Changed
 - **A new name for a phone agent no longer goes through the save that once changed its model** (bl-468). A name or new hours now go by a small request of their own. Live on
   2026-12-24: both were stored, and nothing else moved. On a copy the first change, the name, set the voice provider from ELEVEN_LABS to RETELL; the voice id stayed the same.
   Not run: an agent of an older model, a speech-to-speech agent, and the hours as the first change of a copy; and nobody has listened to the voice. Before the save you see a
-  warning for a copy and for an agent with the model gpt-4o. After it you see what else changed, where callers still hear the old name, and what HighLevel did not save although
-  it said yes.
-- **An AI agent that may do everything is not published by accident** (bl-713). HighLevel's own build gives a Managed Agent every skill, also when you ask for reading only. The
+  warning for a copy, and for an agent with the model gpt-4o when you change anything other than the name or the hours. After it you see what else changed, where callers still
+  hear the old name, and what HighLevel did not save although it said yes.
+- **This plugin does not publish by accident an AI agent that may do everything** (bl-713). HighLevel's own build gives a Managed Agent every skill, also when you ask for reading only. The
   check of your agents says so, and a publish by this plugin asks for your yes first.
+  That holds for this plugin only, not for a publish in HighLevel itself or by another server.
 - **Two languages for a speech-to-speech agent** (bl-473): HighLevel refuses them in the usual place, and `update_voiceai_agent` now names the call that works.
 
 ### Fixed
@@ -37,7 +38,20 @@ commit bodies carry the detail.
 - The assistant no longer says that HighLevel has no official command for the forecast, for sending a document or contract, for posts to a community group, and for copying,
   sorting and restoring a pipeline or setting who may see it.
 
-## [1.52.0] - Unreleased
+## [1.52.0] — 2026-12-24
+
+**A chat bot can be changed again, a name in a workflow step becomes the right id or is refused, and a style change on a page writes only what you name.**
+There is also a skill for social posts and email campaigns. HighLevel changed its chat bots, and 1.51.0 cannot change one any more; so please update.
+
+What ran in a live test account on 2026-12-24, with a separate read after each change:
+- a chat bot: made, its name, text, model and a number changed; a model that HighLevel no longer offers refused, and nothing sent;
+- names of a pipeline and a stage in the three kinds of card steps, in a build and in twelve edits, and the refusal of a workflow name that two drafts shared;
+- the refusal of a smart list that would show everybody, and of one that could not be counted (no list was made);
+- `get_funnel` and `find_ghl_site` in a folder without a client;
+- a page draft, also measured in a real browser at the width of a phone and of a computer: a radius, a space for the phone only, a new button with colour, border, width and font.
+
+All else was tested with recorded and made-up answers of HighLevel. Not run live: the other kinds of names, a flow bot and a form bot, split tests, the cookie banner, and the
+social and email skill.
 
 ### Added
 - **A skill for social posts and email campaigns** (`ghl-social-email`, bl-615). It starts from the problem (no posts for weeks, few repeat buyers, a launch), leads the
@@ -116,6 +130,17 @@ commit bodies carry the detail.
   outline.
 
 ### Fixed
+- **A chat bot can be changed again** (bl-1606). Seen on 2026-12-24: HighLevel's read of a bot holds the key `builtWithAi`, `update_convai_agent` sent it back, and HighLevel refused
+  every change of every bot (nothing was written). It was the fourth such key, so the cause is gone too: when HighLevel refuses a save only for keys that its own read gave and that
+  nobody named, the save goes out once more without them (three at most), and `leftOut` in the answer says which and if the stored value moved. The same for
+  `update_schedule`, `set_calendar_view_preferences`, `update_service_price`, the tools that change a blog post, a category or an author, and an embed or an offer in `build_course`.
+  Never an id, never a key inside another object, and not for workflows, triggers, the order of funnel steps and the cookie banner.
+- At the first change of a bot with a `fullPrompt`, HighLevel puts its own old standard texts into goal, personality and instructions, as at a save in its app (bl-1606). That is no
+  failure: the answer is ok, and `promptNote` names the fields. Nobody has seen yet if the bot reads them. An empty text for them is refused, because HighLevel ignores it.
+- **A chat bot gets a model that HighLevel offers** (bl-1607). HighLevel took `gpt-4.1` off its list, and `create_convai_agent` still used it when `fullPrompt` came without a model:
+  the answer said "did not verify", and the bot had another model. Now the default comes from HighLevel's list. A model that you name and that is not on the list is refused before
+  the save, in a create and in a change, with the names, labels and price tiers on offer, because HighLevel answers ok and stores another one, which can cost more. A bot that
+  still has such a model keeps it when you change something else: the save sends no model, and `modelNote` says so.
 - **A canonical link given as `{rel, href}` works** (bl-1097). It was stored, and nothing read it. It is stored as `{name, content}` now.
 - A class given as a plain list or as a text shows on the page (bl-561); before, the answer was "ok" and the class was nowhere.
 - The hint `builderSaveWouldChange` names a picture only for a rule that reaches it (bl-1092). A redirect from `/` is refused without the advice

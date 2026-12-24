@@ -117,12 +117,9 @@ function checkResponseStyle(ir) {
   }
 }
 
-// llm {primary, secondary}. The model ids are NOT listed here: the server takes any id on GHL's model
-// roster, and the roster moves. On 2026-10-29 it held 22 models across OpenAI, Anthropic (Claude) and
-// Google (Gemini); a Claude primary with a Gemini secondary was accepted and read back with the provider
-// Lab off (knowledge sniffs/convai-wave-2026-10-29/live-llm-provider-differential.json). The server's 422
-// names the current list, which the tool passes through; `GET /ai-employees/employees/models?locationId=`
-// (get_ai_agent_options product:"conversation_ai") serves the roster. The one rule that does not move:
+// llm {primary, secondary}. The model ids are NOT listed here: HighLevel's list moves, and it answers ok to an id that is not on it and
+// stores another one (live 2026-12-24, bl-1607). So the tools ask the list before a save (mcp-internal/core/agent-check.mjs, modelLook):
+// `GET /ai-employees/employees/models?locationId=`, get_ai_agent_options product:"conversation_ai". The one rule that does not move:
 // "llm.Primary and Secondary LLMs cannot be the same" (422, 2026-09-26).
 function checkLlm(llm) {
   if (llm === undefined) return;

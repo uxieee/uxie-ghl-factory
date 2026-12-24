@@ -29,8 +29,8 @@ builder has saved the agent (2026-09-29). Internal carries `botType`, `oldPrompt
 flags, which public does not.
 
 🔴 **Where the prompt lives decides what you may write.** The current builder saves the prompt as ONE `fullPrompt`
-document (`## Personality … ## Goal … ## Instructions …`). Once an agent has one, the bot answers from it and GHL
-ignores writes to `personality` / `goal` / `instructions`: they stay frozen at their old values (live 2026-09-29, a
+document (`## Personality … ## Goal … ## Instructions …`). Once an agent has one, the bot answers from it, not
+from `personality` / `goal` / `instructions` (live 2026-09-29, a
 trial reply followed `fullPrompt` while `instructions` said otherwise). So on any agent a human has saved in the
 builder, change the prompt with `update_convai_agent` `spec.fullPrompt` (the whole text). The three fields on such an
 agent refuse with `FULLPROMPT_OWNS_PROMPT` before any write and hand back `currentFullPrompt`; the result's
@@ -325,15 +325,17 @@ Most of it sits behind Labs whose `liveAt` falls between 2026-10-31 and 2026-11-
 **Outbound and AI Campaigns** — `references/outbound-and-campaigns.md`. Every write there is on the confirm-before-live
 list.
 
-**Models.** The roster is server-driven: read it with `get_ai_agent_options product:"conversation_ai"` (prices, default,
-`deprecation`), never from this page. On 2026-10-29 it held 22 models: 15 OpenAI (`gpt-4.1` default and recommended), 4
-Anthropic (`claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`, `claude-haiku-4-5-20251001`) and 3 Google
-(`gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.5-flash-lite`) (`live-llm-provider-differential.json`).
+**Models.** HighLevel changes its list, and the default with it. Read it each time with `get_ai_agent_options
+product:"conversation_ai"` (OpenAI, Anthropic and Google; name, price tier, prices, default, `deprecation`), never from a page.
+- 🔴 HighLevel answers ok to a model that is not in the list and stores another one, which can cost more `[proven-live
+  2026-12-24]`. So `create_convai_agent` and `update_convai_agent` read the list first and refuse such a name, with what is
+  offered. A create with `fullPrompt` and no `llm` takes the default of the list.
 - Set `spec.llm {primary, secondary}` with `update_convai_agent` or `create_convai_agent`. A Claude primary with a Gemini
   secondary was written, read back, and the Claude model ran the agent's next generated message `[proven-live]`
   (`live-claude-runtime-L2b.json`). Primary and secondary may not match (server). Whether the secondary must come from
-  another provider, and whether an off-roster id is refused, were not measured.
-- An agent on a model that GHL retires or no longer offers: the check names it. Propose the move to the human.
+  another provider was not measured.
+- An agent on a model that GHL retires or no longer offers: the check names it, and a change of another field sends no model and
+  says so (`modelNote`). Propose the move to the human.
 - The Lab `conversationsAI.provider` gates neither the roster nor the write `[proven-live]`; what it gates was not seen.
 - A V2 flow agent's AI Agent node uses its own GPT-only list (19 entries), not this roster.
 
@@ -353,7 +355,7 @@ third-party account and nothing was added, so there is no tool: point the user t
 events, and 🔴 **an `agent_saved` event arrives mid-stream: the agent exists, with its booking action, before anyone
 reviewed it** (mode `off`, no channels) `[proven-live 2026-10-29]`. Its suggestions offer "Turn on auto-pilot". The
 plugin does not drive it; `raw_request` treats any non-GET on it as send-class. The first UI save of any agent stamps
-defaults the user never set: `llm {gpt-4.1, gpt-4.1-mini}` (on a built agent) and the outbound opener
+defaults the user never set: both models of `llm` (on a built agent) and the outbound opener
 (`ai_generated`) and disclaimer (`concise`).
 
 **The new test panel.** The editor's Test now calls `POST /ai-employees/employees/{agentId}/builder/test`

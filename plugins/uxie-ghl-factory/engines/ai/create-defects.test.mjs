@@ -42,11 +42,14 @@ test('Studio create: an unknown spec key is refused, with where it lives (t25a: 
 
 // --- (b) Conversation AI ---------------------------------------------------------------------------------------------
 
-test('CAI create: fullPrompt-only is the builder contract — three fields "", llm.primary gpt-4.1, no MISSING_FIELD', () => {
-  const { create } = compileConvaiAgent({ name: 'A', mode: 'off', channels: ['SMS'], fullPrompt: '## Goal\n\nBook calls.' }, { locationId: LOC });
+test('CAI create: fullPrompt-only is the builder contract — three fields "", the default model that the caller read, no MISSING_FIELD', () => {
+  const { create } = compileConvaiAgent({ name: 'A', mode: 'off', channels: ['SMS'], fullPrompt: '## Goal\n\nBook calls.' }, { locationId: LOC, defaultModel: 'model-of-today' });
   assert.equal(create.body.fullPrompt, '## Goal\n\nBook calls.');
   assert.deepEqual([create.body.personality, create.body.goal, create.body.instructions], ['', '', '']);
-  assert.deepEqual(create.body.llm, { primary: 'gpt-4.1' });
+  assert.deepEqual(create.body.llm, { primary: 'model-of-today' });
+  // without it the plan says that a model is needed, and holds no name of its own (bl-1607)
+  const open = compileConvaiAgent({ name: 'A', mode: 'off', channels: ['SMS'], fullPrompt: 'x' }, { locationId: LOC }); assert.equal(open.needsModel, true); assert.equal('llm' in open.create.body, false);
+  assert.deepEqual(compileConvaiAgent({ name: 'A', mode: 'off', channels: ['SMS'], fullPrompt: 'x', llm: { secondary: 'model-b' } }, { locationId: LOC, defaultModel: 'model-of-today' }).create.body.llm, { primary: 'model-of-today', secondary: 'model-b' });
   // an authored llm wins
   const own = compileConvaiAgent({ name: 'A', mode: 'off', channels: ['SMS'], fullPrompt: 'x', llm: { primary: 'gpt-4.1-mini' } }, { locationId: LOC });
   assert.deepEqual(own.create.body.llm, { primary: 'gpt-4.1-mini' });
