@@ -600,3 +600,10 @@ test('raw_request: rows, lists and texts in JSON are read in the address as in t
   // Plain addresses stay as they were.
   for (const q of [[['query', 'a.b [c]']], [['filter', '{not json']], [['tags[]', 'a'], ['tags[]', 'b']], [['__proto__[x]', '1']]]) assert.equal(url(q), undefined, JSON.stringify(q));
 });
+
+test('raw_request: inside a filter only known words may stand around the sub-account', () => {
+  const NO = CODES.LOCATION_FORBIDDEN, body = (b) => checkLocationBinding(raw({ method: 'POST', path: '/contacts/search', body: { locationId: PERMITTED, ...b } }))?.code, mine = { field: 'locationId', operator: 'eq', value: PERMITTED };
+  for (const evil of [{ 'filter.not.locationId': PERMITTED }, { 'locationId[$ne]': PERMITTED }, { 'filter[locationId][isNot]': PERMITTED }, { filters: { 'locationId.$ne': PERMITTED } }, { filters: [{ ...mine, matcher: 'x' }] }, { filters: [{ field: 'locationId', type: 'not', value: PERMITTED }] }, { filters: [{ field: 'locationId', type: 'is_not', value: PERMITTED }] }, { filters: [{ field: 'locationId', test: 'other', value: PERMITTED }] },
+    { filters: [{ operator: 'not', filters: [mine] }] }, { filters: [{ group: 'NOT', filters: [mine] }] }, { logic: 'nor', filters: [mine] }, { exclude: true, filters: [mine] }, { filters: { isNotOneOf: { locationId: PERMITTED } } }, { filters: { 'must-not': [mine] } }, { filters: { '!': { locationId: PERMITTED } } }, { where: { noneOf: [mine] } }, { query: { bool: { mustNot: { locationId: PERMITTED } } } }]) assert.equal(body(evil), NO, JSON.stringify(evil));
+  for (const good of [{ filters: [{ group: 'AND', filters: [mine, { field: 'tags', operator: 'not_contains', value: 'x' }] }] }, { logic: 'and', filters: [mine] }, { exclude: false, filters: [mine] }, { 'filter.locationId': PERMITTED }, { 'filters[0].locationId.value': PERMITTED }, { filters: { isNotOneOf: { city: 'Rome' } } }, { doNotContact: { locationId: PERMITTED } }, { filters: [{ field: 'status', operator: 'not', value: 'x' }] }, { customData: [{ key: 'location_id', value: PERMITTED, note: 'x' }] }]) assert.equal(body(good), undefined, JSON.stringify(good));
+});

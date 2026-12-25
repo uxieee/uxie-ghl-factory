@@ -156836,6 +156836,10 @@ function descriptorLocations(x) {
 var COMPARES = /^(condition|operator|comparator|comparison|op|matchtype)$/;
 var isEqual = (v) => typeof v === "string" && /^(eq|equals?|is|in|==?)$/i.test(v.trim());
 var TURNS = /^\$?(ne|neq|nin|nor|not|none|not[_-]?(in|eq|equals?)|is[_-]?not|must[_-]?not|exclud(e|es|ed|ing)|except|without|negated?|invert(ed)?)$/i;
+var wordsOf2 = (k) => String(k).replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(/[^A-Za-z0-9!]+/).filter(Boolean);
+var turnsIn = (k) => TURNS.test(String(k).trim()) || String(k).includes("!") || wordsOf2(k).some((w) => TURNS.test(w));
+var FILTER = /^(filters?|filterparams|query|where|conditions?|must|should|bool|and|or|rules?|criteria)$/;
+var LOGIC = /^(condition|operator|comparator|comparison|op|matchtype|logic|group|grouptype|relation|type|mode|join|combinator)$/;
 var NOT_THIS = { test: (k) => {
   const w = String(k).trim();
   return TURNS.test(w) || /^\$?(gte?|lte?|exists|regex)$/i.test(w) || w.startsWith("$") && !/^\$(eq|in)$/i.test(w);
@@ -156932,7 +156936,7 @@ function scanBodyLocations(value, allowed) {
   const bad = [];
   let emptyNested = 0;
   let anchored = false;
-  const walk5 = (v, depth, turned = false) => {
+  const walk5 = (v, depth, turned = false, inFilter = false) => {
     if (bad.length) return true;
     if (depth > MAX_DEPTH) {
       tripped ??= "depth";
@@ -156942,11 +156946,13 @@ function scanBodyLocations(value, allowed) {
       tripped ??= "nodes";
       return false;
     }
-    if (Array.isArray(v)) return v.every((x) => walk5(x, depth + 1, turned));
+    if (Array.isArray(v)) return v.every((x) => walk5(x, depth + 1, turned, inFilter));
     if (!v || typeof v !== "object") return true;
+    if (inFilter || Object.keys(v).some((k) => FILTER.test(bare(k)))) turned ||= Object.entries(v).some(([k, x]) => turnsIn(k) && typeof x !== "object" && meansYes(x) || LOGIC.test(bare(k)) && typeof x === "string" && TURNS.test(x.trim()) && !Object.keys(v).some((n) => SELECTS.test(bare(n))));
     const row = rowOnAccount(v);
     if (row) {
-      if (turned || reachesOthers(v)) {
+      const strangeWord = (inFilter || row.compared) && Object.entries(v).some(([k, x]) => !(SELECTS.test(bare(k)) || BESIDE.test(bare(k)) || COMPARES.test(bare(k))) || LOGIC.test(bare(k)) && typeof x === "string" && turnsIn(x));
+      if (turned || strangeWord || reachesOthers(v)) {
         bad.push({ others: true });
         return true;
       }
@@ -156964,6 +156970,11 @@ function scanBodyLocations(value, allowed) {
       const x = /^(filters?|filterparams|query|where|conditions?)$/.test(bare(k)) ? parsed(was) ?? was : was;
       if (bare(k) === "isglobalselectchecked" && meansYes(x)) {
         bad.push({ everyAccount: true });
+        return true;
+      }
+      const path = partsOf2(k).map((p2) => p2.trim()), named5 = path.length > 1 ? path.findIndex((p2) => namesAccount(p2)) : -1;
+      if (named5 >= 0 && (path.slice(0, named5).some(turnsIn) || path.slice(named5 + 1).some((p2) => !BEHIND.test(p2)))) {
+        bad.push({ others: true });
         return true;
       }
       if (namesAccount(k, (type) => Object.keys(v).filter((n) => hasPart(n, type)).map((n) => v[n]))) {
@@ -156995,8 +157006,11 @@ function scanBodyLocations(value, allowed) {
           }
           anchored = true;
         }
-        if (items.some((s) => typeof s === "object") && !walk5(x, depth + 1, turned)) return false;
-      } else if (!walk5(x, depth + 1, turned || TURNS.test(k.trim()))) return false;
+        if (items.some((s) => typeof s === "object") && !walk5(x, depth + 1, turned, inFilter)) return false;
+      } else {
+        const within = inFilter || path.some((p2) => FILTER.test(bare(p2)));
+        if (!walk5(x, depth + 1, turned || (within ? path.some(turnsIn) : TURNS.test(k.trim())), within)) return false;
+      }
     }
     return true;
   };
@@ -157086,7 +157100,7 @@ function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSet = fal
       if (name === void 0) continue;
       const last = partsOf2(key).at(-1), behind = partsOf2(key).slice(partsOf2(key).indexOf(name) + 1);
       const compares = last !== name && COMPARES.test(bare(last));
-      if (partsOf2(key).slice(0, partsOf2(key).indexOf(name)).some((p2) => TURNS.test(p2.trim())) || (compares ? behind.slice(0, -1) : behind).some((p2) => !BEHIND.test(p2))) return OTHERS();
+      if (partsOf2(key).slice(0, partsOf2(key).indexOf(name)).some(turnsIn) || (compares ? behind.slice(0, -1) : behind).some((p2) => !BEHIND.test(p2))) return OTHERS();
       if (compares) {
         if (isEqual(v)) continue;
         return OTHERS();
@@ -261939,9 +261953,9 @@ var BOOKS = /(?<!\b(?:team|staff|colleague|somebody|someone|person|specialist|ad
 var LINK = /https?:\/\/|\{\{[^{}]*(?:link|url|calendar)[^{}]*\}\}/i;
 var EMPTY3 = /\{\{\s*(?:contact\.(?:tags|owner[\w.]*|assigned_?to[\w.]*)|user\.[\w.]+)\s*\}\}/gi;
 var near = (s, m) => s.slice(Math.max(0, m.index - 20), m.index + m[0].length + 20).replace(/\s+/g, " ").trim();
-var wordsOf2 = (s) => new Set(text3(s).toLowerCase().match(/[a-z\u00c0-\u024f]{4,}/g) ?? []);
+var wordsOf3 = (s) => new Set(text3(s).toLowerCase().match(/[a-z\u00c0-\u024f]{4,}/g) ?? []);
 var alike3 = (a, b) => {
-  const [x, y] = [wordsOf2(a), wordsOf2(b)], small = Math.min(x.size, y.size);
+  const [x, y] = [wordsOf3(a), wordsOf3(b)], small = Math.min(x.size, y.size);
   return small >= 3 && [...x].filter((w) => y.has(w)).length / small >= 0.6;
 };
 var KINDS5 = {

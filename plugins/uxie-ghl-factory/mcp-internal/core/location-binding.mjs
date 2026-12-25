@@ -236,6 +236,9 @@ function descriptorLocations(x) {
 // How a filter compares the sub-account. Only "equal" stays inside the account that the value names; every other word can mean all the rest. One rule for the address and for the body.
 const COMPARES = /^(condition|operator|comparator|comparison|op|matchtype)$/, isEqual = (v) => typeof v === 'string' && /^(eq|equals?|is|in|==?)$/i.test(v.trim());
 const TURNS = /^\$?(ne|neq|nin|nor|not|none|not[_-]?(in|eq|equals?)|is[_-]?not|must[_-]?not|exclud(e|es|ed|ing)|except|without|negated?|invert(ed)?)$/i;
+/** A word that turns a filter round can stand inside another one: isNotOneOf, must-not, "!". Read like this only inside a filter, so that a field of a form with such a name stays free. */
+const wordsOf = (k) => String(k).replace(/([a-z0-9])([A-Z])/g, '$1 $2').split(/[^A-Za-z0-9!]+/).filter(Boolean), turnsIn = (k) => TURNS.test(String(k).trim()) || String(k).includes('!') || wordsOf(k).some((w) => TURNS.test(w));
+const FILTER = /^(filters?|filterparams|query|where|conditions?|must|should|bool|and|or|rules?|criteria)$/, LOGIC = /^(condition|operator|comparator|comparison|op|matchtype|logic|group|grouptype|relation|type|mode|join|combinator)$/;
 const NOT_THIS = { test: (k) => { const w = String(k).trim(); return TURNS.test(w) || /^\$?(gte?|lte?|exists|regex)$/i.test(w) || (w.startsWith('$') && !/^\$(eq|in)$/i.test(w)); } };
 /** What may stand behind the name of the account in an address: a number, the place of the value, or a word for "equal". Every other word is refused, because nobody knows what it means. */
 const BEHIND = /^(\d+|values?|\$?(eq|equals?|in|is))$/i;
@@ -328,21 +331,28 @@ function scanBodyLocations(value, allowed) {
   let emptyNested = 0;
   let anchored = false;
   // `turned`: a word above says "not", so an account below it means all the others.
-  const walk = (v, depth, turned = false) => {
+  const walk = (v, depth, turned = false, inFilter = false) => {
     if (bad.length) return true;
     if (depth > MAX_DEPTH) { tripped ??= 'depth'; return false; }
     if (++nodes > MAX_NODES) { tripped ??= 'nodes'; return false; }
-    if (Array.isArray(v)) return v.every((x) => walk(x, depth + 1, turned));
+    if (Array.isArray(v)) return v.every((x) => walk(x, depth + 1, turned, inFilter));
     if (!v || typeof v !== 'object') return true;
+    // A word beside a group turns the whole group round: {operator: "not", filters: [...]}, {filters: [...], exclude: true}.
+    if (inFilter || Object.keys(v).some((k) => FILTER.test(bare(k)))) turned ||= Object.entries(v).some(([k, x]) => (turnsIn(k) && typeof x !== 'object' && meansYes(x)) || (LOGIC.test(bare(k)) && typeof x === 'string' && TURNS.test(x.trim()) && !Object.keys(v).some((n) => SELECTS.test(bare(n)))));
     const row = rowOnAccount(v);
     if (row) {
-      if (turned || reachesOthers(v)) { bad.push({ others: true }); return true; }
+      // In a filter only known words may stand beside the account, and a "type" may not say "not".
+      const strangeWord = (inFilter || row.compared) && Object.entries(v).some(([k, x]) => !(SELECTS.test(bare(k)) || BESIDE.test(bare(k)) || COMPARES.test(bare(k))) || (LOGIC.test(bare(k)) && typeof x === 'string' && turnsIn(x)));
+      if (turned || strangeWord || reachesOthers(v)) { bad.push({ others: true }); return true; }
       if (row.compared && !row.ids) { bad.push({ unusable: true }); return true; }
       const strange = (row.ids ?? []).find((id) => (row.compared || looksLikeAccount(id)) && !allowed.has(id)); if (strange) { bad.push({ id: strange }); return true; }
     }
     for (const [k, was] of Object.entries(v)) {
       const x = /^(filters?|filterparams|query|where|conditions?)$/.test(bare(k)) ? parsed(was) ?? was : was;      // a filter can be sent as a text in JSON
       if (bare(k) === 'isglobalselectchecked' && meansYes(x)) { bad.push({ everyAccount: true }); return true; }
+      // A key with dots or brackets is a path, as in an address: "filter.not.locationId", "locationId[$ne]".
+      const path = partsOf(k).map((p) => p.trim()), named = path.length > 1 ? path.findIndex((p) => namesAccount(p)) : -1;
+      if (named >= 0 && (path.slice(0, named).some(turnsIn) || path.slice(named + 1).some((p) => !BEHIND.test(p)))) { bad.push({ others: true }); return true; }
       if (namesAccount(k, (type) => Object.keys(v).filter((n) => hasPart(n, type)).map((n) => v[n]))) {
         if (!always(k) && typeof x !== 'string' && (x === null || typeof x !== 'object')) continue;   // a number, yes or no, nothing: names nobody
         // The array branch below inspects x's elements without recursing through walk() -- count
@@ -359,8 +369,8 @@ function scanBodyLocations(value, allowed) {
           if (!allowed.has(id)) { bad.push({ id }); return true; }
           anchored = true;
         }
-        if (items.some((s) => typeof s === 'object') && !walk(x, depth + 1, turned)) return false;   // a record of the list can hold more
-      } else if (!walk(x, depth + 1, turned || TURNS.test(k.trim()))) return false;
+        if (items.some((s) => typeof s === 'object') && !walk(x, depth + 1, turned, inFilter)) return false;   // a record of the list can hold more
+      } else { const within = inFilter || path.some((p) => FILTER.test(bare(p))); if (!walk(x, depth + 1, turned || (within ? path.some(turnsIn) : TURNS.test(k.trim())), within)) return false; }
     }
     return true;
   };
@@ -462,7 +472,7 @@ export function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSe
       // "equal" stays inside the account that the value names (and which is looked at like every other). Any other word can mean all the rest.
       const last = partsOf(key).at(-1), behind = partsOf(key).slice(partsOf(key).indexOf(name) + 1);
       const compares = last !== name && COMPARES.test(bare(last));
-      if (partsOf(key).slice(0, partsOf(key).indexOf(name)).some((p) => TURNS.test(p.trim())) || (compares ? behind.slice(0, -1) : behind).some((p) => !BEHIND.test(p))) return OTHERS();
+      if (partsOf(key).slice(0, partsOf(key).indexOf(name)).some(turnsIn) || (compares ? behind.slice(0, -1) : behind).some((p) => !BEHIND.test(p))) return OTHERS();
       if (compares) { if (isEqual(v)) continue; return OTHERS(); }
       for (const id of textIds(name, v)) {
         if (!always(name) && !looksLikeAccount(id)) continue;
