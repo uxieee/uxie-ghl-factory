@@ -14,7 +14,7 @@ commit bodies carry the detail.
 ## [Unreleased]
 
 ### Added
-- A tool runs the drawer Test of a custom webhook, then stores the sample on the step (bl-312). The test asks first and SENDS the request. A successful answer is written as the sample. A failed test stores nothing. Live look of 25 December: the test call itself does not store the sample; a later write of the sample is kept.
+- A tool runs the drawer Test of a custom webhook, then stores the sample on the step (bl-312). The test asks first and SENDS the request. A successful answer is written as the sample. A failed test stores nothing. Live look of 25 December: the tool asked first, sent the test, stored the sample, and a separate read showed status 200 and the TEST contact. Nothing left. Not shown: a company workflow, or a published workflow.
 - Email template tools: list, get, create, change and delete a builder template. A write names the signed-in user. A read-back looks for the text, not the same bytes, and names the workflows that use the template. Live on 24 December: create, separate read, change, separate read, delete, nothing left.
 
 ### Fixed

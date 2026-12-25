@@ -88746,10 +88746,10 @@ var init_define_TOOL_CATALOG = __esm({
         ]
       },
       test_custom_webhook: {
-        description: "Run the drawer Test of a custom webhook step, then store the sample on that step. The test SENDS the request. Without confirm it asks first \u2014 proof: capture-only until a live run of this tool; risk: send",
+        description: "Run the drawer Test of a custom webhook step, then store the sample on that step. The test SENDS the request. Without confirm it asks first \u2014 proof: live-runtime (2026-12-25); risk: send",
         risk: "send",
-        proof: "capture-only until a live run of this tool",
-        proofFloor: "external-receipt-required",
+        proof: "live-runtime (2026-12-25)",
+        proofFloor: "live-runtime (2026-12-25)",
         proofRows: [
           "custom-webhook-service--get-sample-response",
           "workflow-service--find-by-id",
