@@ -107,6 +107,7 @@ test('zf and zt: zero and missing write the fallback; "0" stays 0; zt keeps "" e
 test('plus and mul: a line width joins a string and adds a number; a rectangle radius is not rounded', () => {
   assert.deepEqual([10, 0, '0', '10', '', null, undefined, 1.5].map((v) => transform('plus:15', v, [])), ['25', '15', '015', '1015', '15', '15', 'NaN', '16.5']);
   assert.deepEqual([10, 0, '0', '', null, undefined, 1.5, 'abc'].map((v) => transform('mul:0.2', v, [])), ['2', '0', '0', '0', '0', 'NaN', '0.30000000000000004', 'NaN']);
+  assert.deepEqual([10, 0, '0', '', null, undefined, '10', 'abc', true, -1, '-1', 0.5].map((v) => transform('pos:8px', v, [])), ['8px', '0', '0', '0', '0', '0', '8px', '0', '8px', '0', '0', '8px']);
 });
 
 test('store-product-detail: override on, desktop size 0 writes the 16px fallback (the builder, not 0px)', () => {
@@ -163,5 +164,21 @@ test('image-slider is compiled: it leaves builderStyling, and a waiting kind is 
   assert.ok(KIND_CSS_KINDS.includes('image-slider'));
   const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'image-slider' }), type: 'element' }, { ...makeLeaf({ meta: 'pricing-table' }), type: 'element' }] }] });
   assert.deepEqual(w.nodes.map((n) => n.kind), ['pricing-table']);
+});
+
+test('testimonial is compiled: it leaves builderStyling, and a waiting kind is still named', () => {
+  assert.ok(KIND_CSS_KINDS.includes('testimonial'));
+  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'testimonial' }), type: 'element' }, { ...makeLeaf({ meta: 'pricing-table' }), type: 'element' }] }] });
+  assert.deepEqual(w.nodes.map((n) => n.kind), ['pricing-table']);
+});
+
+test('testimonial writes a string gap the builder accepts, and a negative gap keeps the first card square', () => {
+  const node = makeLeaf({ meta: 'testimonial' });
+  node.extra.testimonialLayout.value.layout = 'grid';
+  node.extra.testimonialLayout.value.spacing = '-1';
+  const got = kindCss(node);
+  assert.equal(got.refused, undefined);
+  assert.match(got.css, /gap:-1px/);
+  assert.match(got.css, /border-radius:0/);
 });
 

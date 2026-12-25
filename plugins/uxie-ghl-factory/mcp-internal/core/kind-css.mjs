@@ -46,6 +46,9 @@ export const transform = (name, v, palette, get = () => 'undefined') => {
   }
   // `mul:K` — a rectangle pagination radius: Number(value)*K, with no rounding (1.5 writes 0.30000000000000004).
   if (name.startsWith('mul:')) return String(Number(v) * Number(name.slice(4)));
+  // `pos:X` — a grid card radius that follows the gap: value > 0 writes X, otherwise 0
+  //   (testimonial first grid-item block; spacing -1, 0, "", null and absent write 0, spacing 10 writes 8px).
+  if (name.startsWith('pos:')) return v > 0 ? name.slice(4) : '0';
   if (name.startsWith('m:')) { const t = lut(name), k = lutKey(v); if (!t.has(k)) return String(v); const x = t.get(k); return typeof x === 'object' ? get(x.ref) : x; }
   return TRANSFORMS[name](v, palette);
 };
@@ -84,9 +87,10 @@ function classOf(leaf, value) {
     if (c.values && c.values.some((x) => same(x, value))) return i;
     if (c.also && c.also.some((x) => same(x, value))) return i; // values an open class writes through its fallback
   }
-  const open = leaf.classes.findIndex((c) => c.open);
-  if (open >= 0 && value !== undefined && typeof value === leaf.classes[open].open) return open;
-  if (value === undefined && open >= 0 && leaf.classes[open].absent) return open;
+  // A leaf can have one open class per value type. The first open class is not the only one:
+  // a size the builder writes as a number or as a string must match the open class of that type.
+  const open = leaf.classes.findIndex((c) => c.open && typeof value === c.open);
+  if (open >= 0) return open;
   return -1;
 }
 

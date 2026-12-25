@@ -7,7 +7,7 @@
 // tuples where the row is written}). Rendered by core/kind-css.mjs. Every kind here reproduced the builder's own output on
 // 500+ random combinations of its observed inputs with 0 mismatches; test/kind-css.test.mjs pins the chunk
 // (fails when the captured bundle moves past it) and replays an oracle fixture of declaration sets.
-export const KIND_CSS_SOURCE = Object.freeze({"chunk":"pageBuilder index.976028e2.js","sha256":"b3b09e1e1699ff8498f60d0b8efe48f589470cb70dcb3e460ac198ed5309881f","generated":"2026-11-06","checked":{"two-setp-order":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":12,"leaves":88},"one-step-order":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":12,"leaves":80},"store-pdp-v2-title":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":16,"leaves":44},"store-pdp-v2-price":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":55,"leaves":55},"store-pdp-v2-images":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":76,"leaves":48},"store-pdp-v2-variants":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":69,"leaves":43},"store-pdp-v2-quantity":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":50,"leaves":46},"store-pdp-v2-add-to-cart":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":71,"leaves":68},"store-pdp-v2-description":{"ok":true,"verified":false,"checked":500,"mismatches":14,"rules":108,"leaves":45},"store-pdp-v2-buy-now":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":81,"leaves":45},"store-pdp-v2-review-stars":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":28,"leaves":48},"store-pdp-v2-reviews":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":10,"leaves":65},"store-pdp-v2-related-products":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":251,"leaves":91},"collection-list":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":146,"leaves":72},"featured-products":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":282,"leaves":109},"store-product-list":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":337,"leaves":213},"store-product-detail":{"ok":true,"verified":false,"checked":500,"mismatches":5,"rules":1118,"leaves":185},"featured-product":{"ok":true,"verified":false,"checked":500,"mismatches":5,"rules":1120,"leaves":172},"divider":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":42,"leaves":34},"video":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":4,"leaves":59},"progress-bar":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":7,"leaves":36},"nav-cart":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":5,"leaves":32},"social-icons":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":4,"leaves":46},"blog":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":18,"leaves":58},"qr-code":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":62,"leaves":39},"searchbar":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":89,"leaves":43},"order-confirmation":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":92,"leaves":51},"category-navigation":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":72,"leaves":58},"blog-subscribe-form":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":208,"leaves":90},"blog-post":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":507,"leaves":83},"social-share-blog":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":78,"leaves":54},"upsell":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":166,"leaves":103},"store-custom-product-detail":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":1118,"leaves":183},"map":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":0,"leaves":30},"faq":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":207,"leaves":88},"image-feature":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":512,"leaves":102},"nav-menu-v2":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":532,"leaves":137},"nav-menu":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":1255,"leaves":111},"image-slider":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":65,"leaves":54}}});
+export const KIND_CSS_SOURCE = Object.freeze({"chunk":"pageBuilder index.976028e2.js","sha256":"b3b09e1e1699ff8498f60d0b8efe48f589470cb70dcb3e460ac198ed5309881f","generated":"2026-11-06","checked":{"two-setp-order":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":12,"leaves":88},"one-step-order":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":12,"leaves":80},"store-pdp-v2-title":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":16,"leaves":44},"store-pdp-v2-price":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":55,"leaves":55},"store-pdp-v2-images":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":76,"leaves":48},"store-pdp-v2-variants":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":69,"leaves":43},"store-pdp-v2-quantity":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":50,"leaves":46},"store-pdp-v2-add-to-cart":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":71,"leaves":68},"store-pdp-v2-description":{"ok":true,"verified":false,"checked":500,"mismatches":14,"rules":108,"leaves":45},"store-pdp-v2-buy-now":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":81,"leaves":45},"store-pdp-v2-review-stars":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":28,"leaves":48},"store-pdp-v2-reviews":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":10,"leaves":65},"store-pdp-v2-related-products":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":251,"leaves":91},"collection-list":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":146,"leaves":72},"featured-products":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":282,"leaves":109},"store-product-list":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":337,"leaves":213},"store-product-detail":{"ok":true,"verified":false,"checked":500,"mismatches":5,"rules":1118,"leaves":185},"featured-product":{"ok":true,"verified":false,"checked":500,"mismatches":5,"rules":1120,"leaves":172},"divider":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":42,"leaves":34},"video":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":4,"leaves":59},"progress-bar":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":7,"leaves":36},"nav-cart":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":5,"leaves":32},"social-icons":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":4,"leaves":46},"blog":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":18,"leaves":58},"qr-code":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":62,"leaves":39},"searchbar":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":89,"leaves":43},"order-confirmation":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":92,"leaves":51},"category-navigation":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":72,"leaves":58},"blog-subscribe-form":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":208,"leaves":90},"blog-post":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":507,"leaves":83},"social-share-blog":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":78,"leaves":54},"upsell":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":166,"leaves":103},"store-custom-product-detail":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":1118,"leaves":183},"map":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":0,"leaves":30},"faq":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":207,"leaves":88},"image-feature":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":512,"leaves":102},"nav-menu-v2":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":532,"leaves":137},"nav-menu":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":1255,"leaves":111},"image-slider":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":65,"leaves":54},"testimonial":{"ok":true,"verified":true,"checked":500,"mismatches":0,"rules":301,"leaves":77}}});
 export const KIND_CSS_SPEC = Object.freeze({
  "two-setp-order": {
   leaves: [
@@ -11893,5 +11893,5699 @@ export const KIND_CSS_SPEC = Object.freeze({
    ["","#__ID__ .carousel__slides","transition-property","transform",{"g":[10],"t":[[1]]}],
    ["","#__ID__ .carousel__slides","transition-timing-function","ease-in",{"g":[10],"t":[[1]]}]
   ],
+ },
+ "testimonial": {
+  "leaves": [
+   {
+    "path": "extra.testimonialList.value",
+    "free": true
+   },
+   {
+    "path": "extra.testimonialSettings.value.showProfilePic",
+    "free": true
+   },
+   {
+    "path": "extra.testimonialSettings.value.showStarRating",
+    "free": true
+   },
+   {
+    "path": "extra.testimonialSettings.value.showName",
+    "free": true
+   },
+   {
+    "path": "extra.testimonialSettings.value.showDate",
+    "free": true
+   },
+   {
+    "path": "extra.testimonialSettings.value.showCaption",
+    "free": true
+   },
+   {
+    "path": "extra.testimonialSettings.value.showLogo",
+    "free": true
+   },
+   {
+    "path": "extra.testimonialLayout.value.layout",
+    "xf": "m:[[\"null\",\"0\"],[\"∅\",\"0\"]]",
+    "classes": [
+     {
+      "values": [
+       "carousel"
+      ]
+     },
+     {
+      "values": [
+       "grid"
+      ]
+     },
+     {
+      "values": [
+       "verticalMasonry"
+      ]
+     },
+     {
+      "open": "string",
+      "also": [
+       null
+      ],
+      "absent": true
+     }
+    ]
+   },
+   {
+    "path": "extra.testimonialLayout.value.columns",
+    "xf": "m:[[\"0\",\"3\"],[\"\\\"\\\"\",\"3\"],[\"null\",\"3\"],[\"∅\",\"3\"],[\"\\\"0\\\"\",\"0\"]]",
+    "classes": [
+     {
+      "open": "number",
+      "also": [
+       0,
+       "",
+       null,
+       "0"
+      ],
+      "absent": true
+     },
+     {
+      "open": "string"
+     }
+    ]
+   },
+   {
+    "path": "extra.testimonialLayout.value.spacing",
+    "xf": "m:[[\"0\",\"20\"],[\"\\\"\\\"\",\"20\"],[\"null\",\"20\"],[\"∅\",\"20\"],[\"\\\"0\\\"\",\"0\"]]",
+    "classes": [
+     {
+      "open": "number",
+      "also": [
+       0,
+       "",
+       null,
+       "0"
+      ],
+      "absent": true
+     },
+     {
+      "open": "string"
+     }
+    ]
+   },
+   {
+    "path": "extra.testimonialCardStyle.value.style",
+    "xf": "m:[[\"null\",\"0\"],[\"∅\",\"0\"]]",
+    "classes": [
+     {
+      "values": [
+       "default"
+      ]
+     },
+     {
+      "values": [
+       "reverseCenter"
+      ]
+     },
+     {
+      "values": [
+       "verticalCenter"
+      ]
+     },
+     {
+      "values": [
+       "horizontal"
+      ]
+     },
+     {
+      "open": "string",
+      "also": [
+       null
+      ],
+      "absent": true
+     }
+    ]
+   },
+   {
+    "path": "extra.testimonialCardStyle.value.cornerRadius.value",
+    "xf": "m:[[\"null\",\"8\"],[\"∅\",\"8\"],[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]",
+    "classes": [
+     {
+      "open": "number",
+      "also": [
+       null,
+       "",
+       "0"
+      ],
+      "absent": true
+     },
+     {
+      "open": "string"
+     }
+    ]
+   },
+   {
+    "path": "extra.testimonialCardStyle.value.cornerRadius.unit",
+    "xf": "nn:px",
+    "classes": [
+     {
+      "open": "string",
+      "also": [
+       null
+      ],
+      "absent": true
+     }
+    ]
+   },
+   {
+    "path": "extra.testimonialCardStyle.value.ratingSize.value",
+    "xf": "m:[[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]",
+    "classes": [
+     {
+      "values": [
+       null
+      ],
+      "absent": true
+     },
+     {
+      "open": "number",
+      "also": [
+       "",
+       "0"
+      ]
+     },
+     {
+      "open": "string"
+     }
+    ]
+   },
+   {
+    "path": "extra.testimonialCardStyle.value.ratingSize.unit",
+    "classes": [
+     {
+      "values": [
+       null
+      ],
+      "absent": true
+     },
+     {
+      "open": "string"
+     }
+    ]
+   },
+   {
+    "path": "extra.testimonialCardStyle.value.contentFontSize.value",
+    "xf": "m:[[\"null\",\"1\"],[\"∅\",\"1\"],[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]",
+    "classes": [
+     {
+      "open": "number",
+      "also": [
+       null,
+       "",
+       "0"
+      ],
+      "absent": true
+     },
+     {
+      "open": "string"
+     }
+    ]
+   },
+   {
+    "path": "extra.testimonialCardStyle.value.contentFontSize.unit",
+    "classes": [
+     {
+      "values": [
+       null
+      ],
+      "absent": true
+     },
+     {
+      "open": "string"
+     }
+    ]
+   },
+   {
+    "path": "extra.testimonialCardStyle.value.authorFontSize.value",
+    "xf": "m:[[\"null\",\"1\"],[\"∅\",\"1\"],[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]",
+    "classes": [
+     {
+      "open": "number",
+      "also": [
+       null,
+       "",
+       "0"
+      ],
+      "absent": true
+     },
+     {
+      "open": "string"
+     }
+    ]
+   },
+   {
+    "path": "extra.testimonialCardStyle.value.authorFontSize.unit",
+    "classes": [
+     {
+      "values": [
+       null
+      ],
+      "absent": true
+     },
+     {
+      "open": "string"
+     }
+    ]
+   },
+   {
+    "path": "extra.testimonialCardStyle.value.contentFontStyle",
+    "xf": "m:[[\"∅\",\"italic\"]]",
+    "classes": [
+     {
+      "values": [
+       null
+      ]
+     },
+     {
+      "open": "string",
+      "absent": true
+     }
+    ]
+   },
+   {
+    "path": "extra.testimonialCardStyle.value.contentFontFamily",
+    "classes": [
+     {
+      "values": [],
+      "absent": true
+     },
+     {
+      "values": [
+       null
+      ]
+     },
+     {
+      "open": "string"
+     }
+    ]
+   },
+   {
+    "path": "extra.testimonialCardStyle.value.authorFontFamily",
+    "classes": [
+     {
+      "values": [],
+      "absent": true
+     },
+     {
+      "values": [
+       null
+      ]
+     },
+     {
+      "open": "string"
+     }
+    ]
+   },
+   {
+    "path": "extra.sliderAnimation.value.animationEffect",
+    "xf": "m:[[\"null\",\"0\"],[\"∅\",\"0\"]]",
+    "classes": [
+     {
+      "values": [
+       "fade"
+      ]
+     },
+     {
+      "values": [
+       "ease-in"
+      ]
+     },
+     {
+      "open": "string",
+      "also": [
+       null
+      ],
+      "absent": true
+     }
+    ]
+   },
+   {
+    "path": "extra.sliderAnimation.value.autoAnimationEnable",
+    "free": true
+   },
+   {
+    "path": "extra.sliderAnimation.value.interval",
+    "free": true
+   },
+   {
+    "path": "extra.sliderAnimation.value.infiniteLoop",
+    "free": true
+   },
+   {
+    "path": "extra.sliderAnimation.value.pauseOnHover",
+    "free": true
+   },
+   {
+    "path": "extra.sliderArrow.value.enable",
+    "classes": [
+     {
+      "values": [
+       true
+      ]
+     },
+     {
+      "values": [
+       false,
+       null
+      ],
+      "absent": true
+     }
+    ]
+   },
+   {
+    "path": "extra.sliderArrow.value.color",
+    "classes": [
+     {
+      "values": [],
+      "absent": true
+     },
+     {
+      "values": [
+       null
+      ]
+     },
+     {
+      "open": "string"
+     }
+    ]
+   },
+   {
+    "path": "extra.sliderArrow.value.animationEffect",
+    "xf": "m:[[\"null\",\"0\"],[\"∅\",\"0\"]]",
+    "classes": [
+     {
+      "values": [
+       "elevate"
+      ]
+     },
+     {
+      "values": [
+       "glow"
+      ]
+     },
+     {
+      "open": "string",
+      "also": [
+       null
+      ],
+      "absent": true
+     }
+    ]
+   },
+   {
+    "path": "extra.sliderPagination.value.enable",
+    "classes": [
+     {
+      "values": [
+       true
+      ]
+     },
+     {
+      "values": [
+       false,
+       null
+      ],
+      "absent": true
+     }
+    ]
+   },
+   {
+    "path": "extra.sliderPagination.value.style",
+    "xf": "m:[[\"null\",\"0\"],[\"∅\",\"0\"]]",
+    "classes": [
+     {
+      "values": [
+       "line"
+      ]
+     },
+     {
+      "values": [
+       "rectangle"
+      ]
+     },
+     {
+      "open": "string",
+      "also": [
+       null
+      ],
+      "absent": true
+     }
+    ]
+   },
+   {
+    "path": "extra.sliderPagination.value.activeColor",
+    "classes": [
+     {
+      "values": [],
+      "absent": true
+     },
+     {
+      "values": [
+       null
+      ]
+     },
+     {
+      "open": "string"
+     }
+    ]
+   },
+   {
+    "path": "extra.sliderPagination.value.inActiveColor",
+    "classes": [
+     {
+      "values": [],
+      "absent": true
+     },
+     {
+      "values": [
+       null
+      ]
+     },
+     {
+      "open": "string"
+     }
+    ]
+   },
+   {
+    "path": "extra.sliderPagination.value.size",
+    "xf": "m:[[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]",
+    "classes": [
+     {
+      "values": [],
+      "absent": true
+     },
+     {
+      "values": [
+       null
+      ]
+     },
+     {
+      "open": "number",
+      "also": [
+       "",
+       "0"
+      ]
+     },
+     {
+      "open": "string"
+     }
+    ]
+   },
+   {
+    "path": "extra.customClass.value",
+    "free": true
+   },
+   {
+    "path": "extra.visibility.value.hideDesktop",
+    "free": true
+   },
+   {
+    "path": "extra.visibility.value.hideTablet",
+    "free": true
+   },
+   {
+    "path": "extra.visibility.value.hideMobile",
+    "free": true
+   },
+   {
+    "path": "extra.elementVersion.value",
+    "free": true
+   },
+   {
+    "path": "class.borders.value",
+    "free": true
+   },
+   {
+    "path": "class.borderRadius.value",
+    "free": true
+   },
+   {
+    "path": "class.radiusEdge.value",
+    "free": true
+   },
+   {
+    "path": "styles.backgroundColor.value",
+    "free": true
+   },
+   {
+    "path": "styles.cardBackgroundColor.value",
+    "free": true
+   },
+   {
+    "path": "styles.nameColor.value",
+    "xf": "or:#1f2937",
+    "classes": [
+     {
+      "open": "string",
+      "also": [
+       "",
+       null
+      ],
+      "absent": true
+     }
+    ]
+   },
+   {
+    "path": "styles.captionColor.value",
+    "xf": "or:#6b7280",
+    "classes": [
+     {
+      "open": "string",
+      "also": [
+       "",
+       null
+      ],
+      "absent": true
+     }
+    ]
+   },
+   {
+    "path": "styles.contentColor.value",
+    "free": true
+   },
+   {
+    "path": "styles.ratingColor.value",
+    "xf": "or:#fbbf24",
+    "classes": [
+     {
+      "open": "string",
+      "also": [
+       "",
+       null
+      ],
+      "absent": true
+     }
+    ]
+   },
+   {
+    "path": "styles.dateColor.value",
+    "xf": "or:#6b7280",
+    "classes": [
+     {
+      "open": "string",
+      "also": [
+       "",
+       null
+      ],
+      "absent": true
+     }
+    ]
+   },
+   {
+    "path": "styles.readMoreColor.value",
+    "xf": "or:inherit",
+    "classes": [
+     {
+      "open": "string",
+      "also": [
+       "",
+       null
+      ],
+      "absent": true
+     }
+    ]
+   },
+   {
+    "path": "styles.paddingLeft.unit",
+    "free": true
+   },
+   {
+    "path": "styles.paddingLeft.value",
+    "free": true
+   },
+   {
+    "path": "styles.paddingRight.value",
+    "free": true
+   },
+   {
+    "path": "styles.paddingRight.unit",
+    "free": true
+   },
+   {
+    "path": "styles.paddingTop.unit",
+    "free": true
+   },
+   {
+    "path": "styles.paddingTop.value",
+    "free": true
+   },
+   {
+    "path": "styles.paddingBottom.unit",
+    "free": true
+   },
+   {
+    "path": "styles.paddingBottom.value",
+    "free": true
+   },
+   {
+    "path": "styles.width.value",
+    "classes": [
+     {
+      "values": [
+       "",
+       null
+      ],
+      "absent": true
+     },
+     {
+      "open": "string"
+     }
+    ]
+   },
+   {
+    "path": "styles.width.unit",
+    "xf": "or:",
+    "classes": [
+     {
+      "open": "string",
+      "also": [
+       null
+      ],
+      "absent": true
+     }
+    ]
+   },
+   {
+    "path": "styles.borderWidth.value",
+    "free": true
+   },
+   {
+    "path": "styles.borderStyle.value",
+    "free": true
+   },
+   {
+    "path": "styles.borderRadius.value",
+    "free": true
+   },
+   {
+    "path": "styles.borderColor.value",
+    "free": true
+   },
+   {
+    "path": "styles.boxShadow.value",
+    "free": true
+   },
+   {
+    "path": "wrapper.marginLeft.value",
+    "free": true
+   },
+   {
+    "path": "wrapper.marginLeft.unit",
+    "free": true
+   },
+   {
+    "path": "wrapper.marginRight.value",
+    "free": true
+   },
+   {
+    "path": "wrapper.marginRight.unit",
+    "free": true
+   },
+   {
+    "path": "wrapper.marginTop.value",
+    "free": true
+   },
+   {
+    "path": "wrapper.marginTop.unit",
+    "free": true
+   },
+   {
+    "path": "wrapper.marginBottom.value",
+    "free": true
+   },
+   {
+    "path": "wrapper.marginBottom.unit",
+    "free": true
+   },
+   {
+    "path": "customCss",
+    "free": true
+   },
+   {
+    "path": "version",
+    "free": true
+   },
+   {
+    "path": "tag",
+    "free": true
+   }
+  ],
+  "rows": [
+   [
+    "",
+    "#__ID__ .testimonial-container",
+    "display",
+    "flex"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-container",
+    "justify-content",
+    "center"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-container",
+    "align-items",
+    "center"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-container",
+    "flex-direction",
+    "column"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-container",
+    "overflow",
+    "visible"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-container",
+    "width",
+    "\u000059:id\u0000\u000060:or:\u0000",
+    {
+     "g": [
+      59
+     ],
+     "t": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-carousel",
+    "position",
+    "relative",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-carousel",
+    "width",
+    "100%",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-carousel",
+    "min-height",
+    "300px",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel-with-arrows",
+    "position",
+    "relative",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel-with-arrows",
+    "width",
+    "100%",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__content",
+    "position",
+    "relative",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__content",
+    "width",
+    "100%",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__content",
+    "overflow",
+    "hidden",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slides",
+    "display",
+    "flex",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slides",
+    "transition",
+    "transform 0.3s ease",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slides",
+    "position",
+    "relative",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slide",
+    "flex",
+    "0 0 100%",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slide",
+    "display",
+    "flex",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slide",
+    "min-height",
+    "300px",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .slide-testimonials",
+    "display",
+    "grid",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-carousel-content",
+    "display",
+    "grid",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .slide-testimonials",
+    "grid-template-columns",
+    "repeat(\u00008:m:[[\"0\",\"3\"],[\"\\\"\\\"\",\"3\"],[\"null\",\"3\"],[\"∅\",\"3\"],[\"\\\"0\\\"\",\"0\"]]\u0000, 1fr)",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-carousel-content",
+    "grid-template-columns",
+    "repeat(\u00008:m:[[\"0\",\"3\"],[\"\\\"\\\"\",\"3\"],[\"null\",\"3\"],[\"∅\",\"3\"],[\"\\\"0\\\"\",\"0\"]]\u0000, 1fr)",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .slide-testimonials",
+    "gap",
+    "\u00009:m:[[\"0\",\"20\"],[\"\\\"\\\"\",\"20\"],[\"null\",\"20\"],[\"∅\",\"20\"],[\"\\\"0\\\"\",\"0\"]]\u0000px",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-carousel-content",
+    "gap",
+    "\u00009:m:[[\"0\",\"20\"],[\"\\\"\\\"\",\"20\"],[\"null\",\"20\"],[\"∅\",\"20\"],[\"\\\"0\\\"\",\"0\"]]\u0000px",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .slide-testimonials",
+    "width",
+    "100%",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-carousel-content",
+    "width",
+    "100%",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .slide-testimonials",
+    "padding",
+    "20px 0",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-carousel-content",
+    "padding",
+    "20px 0",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .slide-testimonials",
+    "min-height",
+    "280px",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-carousel-content",
+    "min-height",
+    "280px",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-item",
+    "display",
+    "flex",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-item",
+    "flex-direction",
+    "column",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-item",
+    "height",
+    "100%",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-item .testimonial-grid-item",
+    "height",
+    "100%",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    ".--mobile #__ID__ .slide-testimonials",
+    "grid-template-columns",
+    "repeat(1, 1fr)",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    ".--mobile #__ID__ .testimonial-carousel-content",
+    "grid-template-columns",
+    "repeat(1, 1fr)",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    ".--mobile #__ID__ .slide-testimonials",
+    "gap",
+    "\u00009:m:[[\"0\",\"20\"],[\"\\\"\\\"\",\"20\"],[\"null\",\"20\"],[\"∅\",\"20\"],[\"\\\"0\\\"\",\"0\"]]\u0000px",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    ".--mobile #__ID__ .testimonial-carousel-content",
+    "gap",
+    "\u00009:m:[[\"0\",\"20\"],[\"\\\"\\\"\",\"20\"],[\"null\",\"20\"],[\"∅\",\"20\"],[\"\\\"0\\\"\",\"0\"]]\u0000px",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "@media screen and (min-width: 0px) and (max-width: 767px)",
+    "#__ID__ .slide-testimonials",
+    "grid-template-columns",
+    "repeat(1, 1fr)",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "@media screen and (min-width: 0px) and (max-width: 767px)",
+    "#__ID__ .testimonial-carousel-content",
+    "grid-template-columns",
+    "repeat(1, 1fr)",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "@media screen and (min-width: 0px) and (max-width: 767px)",
+    "#__ID__ .slide-testimonials",
+    "gap",
+    "\u00009:m:[[\"0\",\"20\"],[\"\\\"\\\"\",\"20\"],[\"null\",\"20\"],[\"∅\",\"20\"],[\"\\\"0\\\"\",\"0\"]]\u0000px",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "@media screen and (min-width: 0px) and (max-width: 767px)",
+    "#__ID__ .testimonial-carousel-content",
+    "gap",
+    "\u00009:m:[[\"0\",\"20\"],[\"\\\"\\\"\",\"20\"],[\"null\",\"20\"],[\"∅\",\"20\"],[\"\\\"0\\\"\",\"0\"]]\u0000px",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow",
+    "display",
+    "flex",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow",
+    "width",
+    "100%",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow",
+    "height",
+    "100%",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow",
+    "position",
+    "absolute",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow",
+    "top",
+    "0",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow",
+    "justify-content",
+    "space-between",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow",
+    "align-items",
+    "center",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow",
+    "pointer-events",
+    "none",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow",
+    "z-index",
+    "12",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow svg",
+    "color",
+    "\u000028:id\u0000",
+    {
+     "g": [
+      7,
+      28,
+      27
+     ],
+     "t": [
+      [
+       0,
+       2,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid",
+    "display",
+    "grid",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid",
+    "grid-template-columns",
+    "repeat(\u00008:id\u0000, 1fr)",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid",
+    "grid-auto-rows",
+    "auto",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid",
+    "gap",
+    "\u00009:id\u0000px",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    ".--mobile #__ID__ .testimonial-grid",
+    "display",
+    "grid",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    ".--mobile #__ID__ .testimonial-grid",
+    "grid-template-columns",
+    "repeat(1, 1fr)",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    ".--mobile #__ID__ .testimonial-grid",
+    "grid-auto-rows",
+    "auto",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    ".--mobile #__ID__ .testimonial-grid",
+    "grid-auto-rows",
+    "masonry",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    ".--mobile #__ID__ .testimonial-grid",
+    "gap",
+    "\u00009:id\u0000px",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "display",
+    "flex",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "flex-direction",
+    "column",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "justify-content",
+    "flex-start",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "align-items",
+    "flex-start",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "position",
+    "relative",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "overflow",
+    "hidden",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "padding",
+    "20px",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "border-radius",
+    "\u00009:pos:8px\u0000",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "background",
+    "#f8f9fa",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "grid-row",
+    "span 9",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item:nth-child(3n+1)",
+    "grid-row",
+    "span 11",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item:nth-child(5n+2)",
+    "grid-row",
+    "span 10",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item:nth-child(7n+3)",
+    "grid-row",
+    "span 11",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item:nth-child(11n+4)",
+    "grid-row",
+    "span 9",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "@media screen and (min-width: 0px) and (max-width: 767px)",
+    "#__ID__ .testimonial-grid",
+    "display",
+    "grid",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "@media screen and (min-width: 0px) and (max-width: 767px)",
+    "#__ID__ .testimonial-grid",
+    "grid-template-columns",
+    "repeat(1, 1fr)",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "@media screen and (min-width: 0px) and (max-width: 767px)",
+    "#__ID__ .testimonial-grid",
+    "grid-auto-rows",
+    "masonry",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "@media screen and (min-width: 0px) and (max-width: 767px)",
+    "#__ID__ .testimonial-grid",
+    "gap",
+    "\u00009:id\u0000px",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "@media screen and (min-width: 0px) and (max-width: 767px)",
+    "#__ID__ .testimonial-grid-item",
+    "grid-row",
+    "span 9",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "@media screen and (min-width: 0px) and (max-width: 767px)",
+    "#__ID__ .testimonial-grid-item:nth-child(3n+1)",
+    "grid-row",
+    "span 9",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "@media screen and (min-width: 0px) and (max-width: 767px)",
+    "#__ID__ .testimonial-grid-item:nth-child(5n+2)",
+    "grid-row",
+    "span 9",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "@media screen and (min-width: 0px) and (max-width: 767px)",
+    "#__ID__ .testimonial-grid-item:nth-child(7n+3)",
+    "grid-row",
+    "span 9",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "@media screen and (min-width: 0px) and (max-width: 767px)",
+    "#__ID__ .testimonial-grid-item:nth-child(11n+4)",
+    "grid-row",
+    "span 9",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "undefined #__ID__ .testimonial-stars",
+    "margin-bottom",
+    "1rem",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "undefined #__ID__ .testimonial-stars",
+    "font-family",
+    "var(--lato)",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow svg",
+    "color",
+    "undefined",
+    {
+     "g": [
+      28,
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow svg",
+    "color",
+    "null",
+    {
+     "g": [
+      28,
+      7,
+      27
+     ],
+     "t": [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow svg",
+    "width",
+    "32px",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow svg",
+    "height",
+    "32px",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow svg",
+    "min-width",
+    "32px",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow svg",
+    "min-height",
+    "32px",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow svg",
+    "max-width",
+    "32px",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow svg",
+    "max-height",
+    "32px",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow svg",
+    "cursor",
+    "pointer",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow svg",
+    "pointer-events",
+    "auto",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "@media (max-width: 768px)",
+    "#__ID__ .carousel__arrow svg",
+    "width",
+    "28px",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "@media (max-width: 768px)",
+    "#__ID__ .carousel__arrow svg",
+    "height",
+    "28px",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "@media (max-width: 768px)",
+    "#__ID__ .carousel__arrow svg",
+    "min-width",
+    "28px",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "@media (max-width: 768px)",
+    "#__ID__ .carousel__arrow svg",
+    "min-height",
+    "28px",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "@media (max-width: 768px)",
+    "#__ID__ .carousel__arrow svg",
+    "max-width",
+    "28px",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "@media (max-width: 768px)",
+    "#__ID__ .carousel__arrow svg",
+    "max-height",
+    "28px",
+    {
+     "g": [
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow-elevate svg",
+    "transition",
+    "transform 150ms cubic-bezier(0.4, 0, 0.2, 1)",
+    {
+     "g": [
+      29,
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow-elevate svg:hover",
+    "transform",
+    "translateY(-8px)",
+    {
+     "g": [
+      29,
+      7,
+      27
+     ],
+     "t": [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "@keyframes pulse",
+    "50%",
+    "opacity",
+    "0.5",
+    {
+     "g": [
+      29,
+      7,
+      27
+     ],
+     "t": [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__arrow-glow svg",
+    "animation",
+    "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+    {
+     "g": [
+      29,
+      7,
+      27
+     ],
+     "t": [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container",
+    "position",
+    "absolute",
+    {
+     "g": [
+      7,
+      30
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container",
+    "width",
+    "100%",
+    {
+     "g": [
+      7,
+      30
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container",
+    "display",
+    "flex",
+    {
+     "g": [
+      7,
+      30
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container",
+    "bottom",
+    "20px",
+    {
+     "g": [
+      7,
+      30
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container",
+    "gap",
+    "8px",
+    {
+     "g": [
+      7,
+      30
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container",
+    "justify-content",
+    "center",
+    {
+     "g": [
+      7,
+      30
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container",
+    "z-index",
+    "10",
+    {
+     "g": [
+      7,
+      30
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container .carousel__pagination",
+    "height",
+    "\u000034:m:[[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]\u0000px",
+    {
+     "g": [
+      7,
+      34,
+      30,
+      31
+     ],
+     "t": [
+      [
+       0,
+       2,
+       0,
+       2
+      ],
+      [
+       0,
+       2,
+       0,
+       1
+      ],
+      [
+       0,
+       3,
+       0,
+       2
+      ],
+      [
+       0,
+       3,
+       0,
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container .carousel__pagination",
+    "height",
+    "5px",
+    {
+     "g": [
+      31,
+      7,
+      30
+     ],
+     "t": [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container .carousel__pagination",
+    "width",
+    "\u000034:m:[[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]\u0000px",
+    {
+     "g": [
+      7,
+      34,
+      30
+     ],
+     "t": [
+      [
+       0,
+       2,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container .carousel__pagination",
+    "border-radius",
+    "\u000034:mul:0.2\u0000px",
+    {
+     "g": [
+      31,
+      7,
+      34,
+      30
+     ],
+     "t": [
+      [
+       1,
+       0,
+       2,
+       0
+      ],
+      [
+       1,
+       0,
+       3,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container .carousel__pagination",
+    "height",
+    "undefinedpx",
+    {
+     "g": [
+      34,
+      7,
+      30,
+      31
+     ],
+     "t": [
+      [
+       0,
+       0,
+       0,
+       2
+      ],
+      [
+       0,
+       0,
+       0,
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container .carousel__pagination",
+    "width",
+    "undefinedpx",
+    {
+     "g": [
+      34,
+      7,
+      30
+     ],
+     "t": [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container .carousel__pagination",
+    "height",
+    "nullpx",
+    {
+     "g": [
+      34,
+      7,
+      30,
+      31
+     ],
+     "t": [
+      [
+       1,
+       0,
+       0,
+       2
+      ],
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container .carousel__pagination",
+    "width",
+    "nullpx",
+    {
+     "g": [
+      34,
+      7,
+      30
+     ],
+     "t": [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container .carousel__pagination",
+    "border-radius",
+    "999px",
+    {
+     "g": [
+      7,
+      30,
+      31
+     ],
+     "t": [
+      [
+       0,
+       0,
+       2
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container .carousel__pagination",
+    "border-radius",
+    "NaNpx",
+    {
+     "g": [
+      31,
+      34
+     ],
+     "t": [
+      [
+       1,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container .carousel__pagination",
+    "border-radius",
+    "0px",
+    {
+     "g": [
+      31,
+      34,
+      7
+     ],
+     "t": [
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container .carousel__pagination",
+    "transition",
+    "all 300ms",
+    {
+     "g": [
+      7,
+      30
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-active",
+    "background",
+    "\u000032:id\u0000",
+    {
+     "g": [
+      7,
+      32,
+      30
+     ],
+     "t": [
+      [
+       0,
+       2,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-active",
+    "background",
+    "undefined",
+    {
+     "g": [
+      32,
+      7,
+      30
+     ],
+     "t": [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-active",
+    "background",
+    "null",
+    {
+     "g": [
+      32,
+      7,
+      30
+     ],
+     "t": [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-active",
+    "width",
+    "\u000034:plus:15\u0000px !important",
+    {
+     "g": [
+      31,
+      7,
+      34,
+      30
+     ],
+     "t": [
+      [
+       0,
+       0,
+       2,
+       0
+      ],
+      [
+       0,
+       0,
+       3,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-inactive",
+    "background",
+    "undefined",
+    {
+     "g": [
+      33,
+      7,
+      30
+     ],
+     "t": [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-active",
+    "width",
+    "NaNpx !important",
+    {
+     "g": [
+      31,
+      34,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-inactive",
+    "background",
+    "null",
+    {
+     "g": [
+      33,
+      7,
+      30
+     ],
+     "t": [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-active",
+    "width",
+    "15px !important",
+    {
+     "g": [
+      31,
+      34,
+      10
+     ],
+     "t": [
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       1,
+       4
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-inactive",
+    "background",
+    "\u000033:id\u0000",
+    {
+     "g": [
+      7,
+      33,
+      30
+     ],
+     "t": [
+      [
+       0,
+       2,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container",
+    "position",
+    "static !important",
+    {
+     "g": [
+      7,
+      30
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container",
+    "bottom",
+    "auto !important",
+    {
+     "g": [
+      7,
+      30
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__pagination-container",
+    "margin-top",
+    "20px",
+    {
+     "g": [
+      7,
+      30
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slide",
+    "opacity",
+    "0",
+    {
+     "g": [
+      22,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slide",
+    "transition",
+    "opacity 300ms ease-in-out",
+    {
+     "g": [
+      22,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slide-current",
+    "opacity",
+    "1",
+    {
+     "g": [
+      22,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-inactive",
+    "opacity",
+    "0",
+    {
+     "g": [
+      22,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-inactive",
+    "position",
+    "absolute",
+    {
+     "g": [
+      22,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-inactive",
+    "top",
+    "0",
+    {
+     "g": [
+      22,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-inactive",
+    "left",
+    "0",
+    {
+     "g": [
+      22,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-inactive",
+    "width",
+    "100%",
+    {
+     "g": [
+      22,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-inactive",
+    "height",
+    "100%",
+    {
+     "g": [
+      22,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-inactive",
+    "pointer-events",
+    "none",
+    {
+     "g": [
+      22,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-inactive",
+    "transition",
+    "opacity 0.3s ease",
+    {
+     "g": [
+      22,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-active",
+    "opacity",
+    "1",
+    {
+     "g": [
+      22,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-active",
+    "position",
+    "relative",
+    {
+     "g": [
+      22,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-active",
+    "transition",
+    "opacity 0.3s ease",
+    {
+     "g": [
+      22,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slides",
+    "transition-property",
+    "transform",
+    {
+     "g": [
+      22,
+      7
+     ],
+     "t": [
+      [
+       1,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .carousel__slides",
+    "transition-timing-function",
+    "ease-in",
+    {
+     "g": [
+      22,
+      7
+     ],
+     "t": [
+      [
+       1,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-stars",
+    "margin-bottom",
+    "1rem",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ],
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-stars",
+    "font-family",
+    "var(--lato)",
+    {
+     "g": [
+      7
+     ],
+     "t": [
+      [
+       0
+      ],
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .star",
+    "margin-right",
+    "2px"
+   ],
+   [
+    "",
+    "#__ID__ .star",
+    "font-size",
+    "\u000013:m:[[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]\u0000\u000014:id\u0000",
+    {
+     "g": [
+      13,
+      14
+     ],
+     "t": [
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .star",
+    "font-size",
+    "1.2\u000014:id\u0000",
+    {
+     "g": [
+      13,
+      14
+     ],
+     "t": [
+      [
+       0,
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .star",
+    "font-size",
+    "\u000013:m:[[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]\u0000rem",
+    {
+     "g": [
+      14,
+      13
+     ],
+     "t": [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .star",
+    "font-size",
+    "1.2rem",
+    {
+     "g": [
+      13,
+      14
+     ],
+     "t": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .star",
+    "color",
+    "\u000048:or:#fbbf24\u0000"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content",
+    "margin-bottom",
+    "1.5rem"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content",
+    "flex",
+    "1"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content p",
+    "line-height",
+    "1.6"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content p",
+    "color",
+    "#4b5563"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content p",
+    "margin",
+    "0"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content p",
+    "font-size",
+    "\u000015:m:[[\"null\",\"1\"],[\"∅\",\"1\"],[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]\u0000\u000016:id\u0000",
+    {
+     "g": [
+      16
+     ],
+     "t": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content p",
+    "font-size",
+    "\u000015:m:[[\"null\",\"1\"],[\"∅\",\"1\"],[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]\u0000rem",
+    {
+     "g": [
+      16
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content p",
+    "font-family",
+    "\u000020:id\u0000",
+    {
+     "g": [
+      20
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content p",
+    "font-family",
+    "var(--contentfont)",
+    {
+     "g": [
+      20
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content p",
+    "font-family",
+    "null",
+    {
+     "g": [
+      20
+     ],
+     "t": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content p",
+    "font-style",
+    "\u000019:m:[[\"∅\",\"italic\"]]\u0000",
+    {
+     "g": [
+      19
+     ],
+     "t": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content p",
+    "font-style",
+    "null",
+    {
+     "g": [
+      19
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content",
+    "max-height",
+    "400px"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content",
+    "overflow",
+    "auto"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content-text",
+    "display",
+    "-webkit-box"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content-text",
+    "-webkit-line-clamp",
+    "4"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content-text",
+    "-webkit-box-orient",
+    "vertical"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content-text",
+    "overflow",
+    "hidden"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content-text",
+    "text-overflow",
+    "ellipsis"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content-text",
+    "line-height",
+    "1.6"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content-text",
+    "margin",
+    "0"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content-text",
+    "max-height",
+    "6.4em"
+   ],
+   [
+    "",
+    "#__ID__ .profile-pic",
+    "width",
+    "60px"
+   ],
+   [
+    "",
+    "#__ID__ .profile-pic",
+    "height",
+    "60px"
+   ],
+   [
+    "",
+    "#__ID__ .profile-pic",
+    "border-radius",
+    "50%"
+   ],
+   [
+    "",
+    "#__ID__ .profile-pic",
+    "object-fit",
+    "cover"
+   ],
+   [
+    "",
+    "#__ID__ .profile-pic",
+    "border",
+    "2px solid #e5e7eb"
+   ],
+   [
+    "",
+    "#__ID__ .profile-details",
+    "flex",
+    "1"
+   ],
+   [
+    "",
+    "#__ID__ .name-link",
+    "cursor",
+    "pointer"
+   ],
+   [
+    "",
+    "#__ID__ .name-link",
+    "text-decoration",
+    "none"
+   ],
+   [
+    "",
+    "#__ID__ .name-link:hover",
+    "text-decoration",
+    "underline"
+   ],
+   [
+    "",
+    "#__ID__ .logo-link",
+    "cursor",
+    "pointer"
+   ],
+   [
+    "",
+    "#__ID__ .logo-link",
+    "transition",
+    "opacity 0.2s ease"
+   ],
+   [
+    "",
+    "#__ID__ .logo-link:hover",
+    "opacity",
+    "0.8"
+   ],
+   [
+    "",
+    "#__ID__ .profile-name",
+    "display",
+    "-webkit-box"
+   ],
+   [
+    "",
+    "#__ID__ .profile-name",
+    "-webkit-line-clamp",
+    "2"
+   ],
+   [
+    "",
+    "#__ID__ .profile-name",
+    "-webkit-box-orient",
+    "vertical"
+   ],
+   [
+    "",
+    "#__ID__ .profile-name",
+    "overflow",
+    "hidden"
+   ],
+   [
+    "",
+    "#__ID__ .profile-name",
+    "text-overflow",
+    "ellipsis"
+   ],
+   [
+    "",
+    "#__ID__ .profile-name",
+    "max-height",
+    "3em"
+   ],
+   [
+    "",
+    "#__ID__ .profile-name",
+    "font-weight",
+    "600"
+   ],
+   [
+    "",
+    "#__ID__ .profile-name",
+    "font-size",
+    "\u000017:m:[[\"null\",\"1\"],[\"∅\",\"1\"],[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]\u0000\u000018:id\u0000",
+    {
+     "g": [
+      18
+     ],
+     "t": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .profile-name",
+    "font-size",
+    "\u000017:m:[[\"null\",\"1\"],[\"∅\",\"1\"],[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]\u0000rem",
+    {
+     "g": [
+      18
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .profile-name",
+    "color",
+    "\u000045:or:#1f2937\u0000"
+   ],
+   [
+    "",
+    "#__ID__ .profile-name",
+    "margin-bottom",
+    "0.25rem"
+   ],
+   [
+    "",
+    "#__ID__ .profile-name",
+    "font-family",
+    "\u000021:id\u0000",
+    {
+     "g": [
+      21
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .profile-name",
+    "font-family",
+    "var(--contentfont)",
+    {
+     "g": [
+      21
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .profile-name",
+    "font-family",
+    "null",
+    {
+     "g": [
+      21
+     ],
+     "t": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .profile-caption",
+    "display",
+    "-webkit-box"
+   ],
+   [
+    "",
+    "#__ID__ .profile-caption",
+    "-webkit-line-clamp",
+    "2"
+   ],
+   [
+    "",
+    "#__ID__ .profile-caption",
+    "-webkit-box-orient",
+    "vertical"
+   ],
+   [
+    "",
+    "#__ID__ .profile-caption",
+    "overflow",
+    "hidden"
+   ],
+   [
+    "",
+    "#__ID__ .profile-caption",
+    "text-overflow",
+    "ellipsis"
+   ],
+   [
+    "",
+    "#__ID__ .profile-caption",
+    "max-height",
+    "3em"
+   ],
+   [
+    "",
+    "#__ID__ .profile-caption",
+    "font-size",
+    "\u000017:m:[[\"null\",\"1\"],[\"∅\",\"1\"],[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]\u0000\u000018:id\u0000",
+    {
+     "g": [
+      18
+     ],
+     "t": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .profile-caption",
+    "font-size",
+    "\u000017:m:[[\"null\",\"1\"],[\"∅\",\"1\"],[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]\u0000rem",
+    {
+     "g": [
+      18
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .profile-caption",
+    "color",
+    "\u000046:or:#6b7280\u0000"
+   ],
+   [
+    "",
+    "#__ID__ .profile-caption",
+    "margin-bottom",
+    "0.25rem"
+   ],
+   [
+    "",
+    "#__ID__ .profile-caption",
+    "font-family",
+    "\u000021:id\u0000",
+    {
+     "g": [
+      21
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .profile-caption",
+    "font-family",
+    "var(--contentfont)",
+    {
+     "g": [
+      21
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .profile-caption",
+    "font-family",
+    "null",
+    {
+     "g": [
+      21
+     ],
+     "t": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-date",
+    "font-size",
+    "\u000017:m:[[\"null\",\"1\"],[\"∅\",\"1\"],[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]\u0000\u000018:id\u0000",
+    {
+     "g": [
+      18
+     ],
+     "t": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-date",
+    "font-size",
+    "\u000017:m:[[\"null\",\"1\"],[\"∅\",\"1\"],[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]\u0000rem",
+    {
+     "g": [
+      18
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-date",
+    "font-family",
+    "\u000021:id\u0000",
+    {
+     "g": [
+      21
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-date",
+    "font-family",
+    "var(--contentfont)",
+    {
+     "g": [
+      21
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-date",
+    "font-family",
+    "null",
+    {
+     "g": [
+      21
+     ],
+     "t": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-date",
+    "color",
+    "\u000049:or:#6b7280\u0000"
+   ],
+   [
+    "",
+    "#__ID__ .business-logo",
+    "flex-shrink",
+    "0"
+   ],
+   [
+    "",
+    "#__ID__ .business-logo img",
+    "max-width",
+    "80px"
+   ],
+   [
+    "",
+    "#__ID__ .business-logo img",
+    "max-height",
+    "40px"
+   ],
+   [
+    "",
+    "#__ID__ .business-logo img",
+    "object-fit",
+    "contain"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item:hover",
+    "transform",
+    "translateY(-2px)"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item:hover",
+    "box-shadow",
+    "0 8px 25px rgba(0, 0, 0, 0.15)"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "transition",
+    "transform 0.2s ease, box-shadow 0.2s ease"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "border",
+    "1px solid #e5e7eb"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "height",
+    "100%"
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "box-shadow",
+    "0 4px 6px rgba(0, 0, 0, 0.1)"
+   ],
+   [
+    "",
+    "#__ID__ .read-more-button",
+    "background",
+    "none"
+   ],
+   [
+    "",
+    "#__ID__ .read-more-button",
+    "border",
+    "none"
+   ],
+   [
+    "",
+    "#__ID__ .read-more-button",
+    "padding",
+    "0"
+   ],
+   [
+    "",
+    "#__ID__ .read-more-button",
+    "margin-top",
+    "0.5rem"
+   ],
+   [
+    "",
+    "#__ID__ .read-more-button",
+    "cursor",
+    "pointer"
+   ],
+   [
+    "",
+    "#__ID__ .read-more-button",
+    "font-size",
+    "0.9rem"
+   ],
+   [
+    "",
+    "#__ID__ .read-more-button",
+    "font-weight",
+    "bold"
+   ],
+   [
+    "",
+    "#__ID__ .read-more-button",
+    "transition",
+    "opacity 0.2s ease"
+   ],
+   [
+    "",
+    "#__ID__ .read-more-button:hover",
+    "opacity",
+    "0.7"
+   ],
+   [
+    "",
+    "#__ID__ .read-more-button",
+    "color",
+    "\u000050:or:inherit\u0000"
+   ],
+   [
+    "",
+    "#__ID__ .read-more-button",
+    "font-family",
+    "\u000020:id\u0000",
+    {
+     "g": [
+      20
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .read-more-button",
+    "font-family",
+    "var(--contentfont)",
+    {
+     "g": [
+      20
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .read-more-button",
+    "font-family",
+    "null",
+    {
+     "g": [
+      20
+     ],
+     "t": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .read-more-button",
+    "font-style",
+    "\u000019:m:[[\"∅\",\"italic\"]]\u0000",
+    {
+     "g": [
+      19
+     ],
+     "t": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .read-more-button",
+    "font-style",
+    "null",
+    {
+     "g": [
+      19
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "display",
+    "flex",
+    {
+     "g": [
+      10,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "flex-direction",
+    "column",
+    {
+     "g": [
+      10,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "justify-content",
+    "center",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "flex-direction",
+    "row",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "flex-wrap",
+    "wrap",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "justify-content",
+    "flex-start",
+    {
+     "g": [
+      10,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       3,
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "align-items",
+    "flex-start",
+    {
+     "g": [
+      10,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "align-items",
+    "center",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "position",
+    "relative",
+    {
+     "g": [
+      10,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "overflow",
+    "hidden",
+    {
+     "g": [
+      10,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "padding",
+    "20px",
+    {
+     "g": [
+      10,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "border-radius",
+    "\u000011:m:[[\"null\",\"8\"],[\"∅\",\"8\"],[\"\\\"\\\"\",\"\"],[\"\\\"0\\\"\",\"0\"]]\u0000\u000012:nn:px\u0000",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       0
+      ],
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "background",
+    "#f8f9fa",
+    {
+     "g": [
+      10,
+      7
+     ],
+     "t": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "text-align",
+    "center",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "min-height",
+    "200px",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-grid-item",
+    "gap",
+    "1rem",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content",
+    "flex",
+    "2",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-content",
+    "margin-bottom",
+    "0",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-stars",
+    "flex",
+    "1",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-stars",
+    "display",
+    "flex",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-stars",
+    "justify-content",
+    "center",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-stars",
+    "align-items",
+    "center",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-profile",
+    "flex",
+    "1",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-profile",
+    "display",
+    "flex",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       0
+      ],
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-profile",
+    "flex-wrap",
+    "wrap",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-profile",
+    "row-gap",
+    "1rem",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-profile",
+    "justify-content",
+    "space-between",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-profile",
+    "flex-direction",
+    "column",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-profile",
+    "justify-content",
+    "center",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-profile",
+    "align-items",
+    "center",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       0
+      ],
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-profile",
+    "margin-top",
+    "auto",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-profile",
+    "width",
+    "100%",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-profile",
+    "margin-top",
+    "1rem",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-profile",
+    "margin-bottom",
+    "1rem",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-profile",
+    "order",
+    "-1",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .testimonial-profile",
+    "margin-top",
+    "0",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .profile-info",
+    "display",
+    "flex",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       0
+      ],
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .profile-info",
+    "flex-direction",
+    "column",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .profile-info",
+    "align-items",
+    "center",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       0
+      ],
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .profile-info",
+    "gap",
+    "1rem",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .profile-info",
+    "gap",
+    "0.5rem",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .profile-info",
+    "margin-bottom",
+    "1rem",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .business-logo",
+    "margin-top",
+    "1rem",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .profile-info",
+    "gap",
+    "0.25rem",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .profile-info",
+    "margin-bottom",
+    "0.5rem",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "",
+    "#__ID__ .business-logo",
+    "margin-top",
+    "0.5rem",
+    {
+     "g": [
+      10
+     ],
+     "t": [
+      [
+       3
+      ]
+     ]
+    }
+   ]
+  ]
  }
 });
