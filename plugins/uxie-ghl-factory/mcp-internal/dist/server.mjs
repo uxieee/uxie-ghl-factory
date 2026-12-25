@@ -240355,7 +240355,7 @@ function replaceTagInTriggerConditions(conditions, oldTag, newTag) {
 var HIDDEN3 = "(hidden)";
 var ANYWHERE = /\b[Bb]earer\s+[A-Za-z0-9._~+/=-]{16,}|\b[Bb]asic\s+(?=[A-Za-z0-9+/]*\d)[A-Za-z0-9+/]{16,}={0,2}|\beyJ[\w-]{10,}\.[\w-]{10,}(?:\.[\w-]*)?|\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}|\bsk-(?:proj|ant)-[\w-]{20,}|\bwhsec_[A-Za-z0-9+/=]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g;
 var isOneWord = (v) => v.length >= 8 && !/\s/.test(v.trim());
-var SOUNDS_LIKE = /(next|prev(ious)?|cursor|continuation|sync)[-_ ]?(page[-_ ]?)?token$|tokens?[-_ ]?(used|count|limit|total|left)$|^(total|max|used)[-_ ]?tokens?$|^secretar/i;
+var SOUNDS_LIKE = /(prev(ious)?[-_ ]?page|(next|cursor|continuation|sync)([-_ ]?page)?)[-_ ]?token$|tokens?[-_ ]?(used|count|limit|total|left)$|^(total|max|used)[-_ ]?tokens?$|^secretar/i;
 var isFile = (name, v) => /^key$/i.test(name) && /^[\w./-]+\/[\w.-]+\.[a-z0-9]{2,5}$/i.test(v) || /^signature$/i.test(name) && /^https:\/\/[^\s?#@]+\.(png|jpe?g|svg|webp|gif)$/i.test(v);
 var FACEBOOK = /\bEAA[A-Za-z0-9]{30,}/g;
 var isTokenName = (name, v) => /^(refresh|access)$/i.test(name) && v.length >= 20;

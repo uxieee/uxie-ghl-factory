@@ -17,7 +17,7 @@ const isOneWord = (v) => v.length >= 8 && !/\s/.test(v.trim());
 /** `refresh` and `access` are ordinary words too, so their value has to look like a token. */
 /** A place in a list, a number of tokens, a person: they only sound like a secret. */
 // `page_token` alone is the name that Facebook gives to the key of a page, so only a name that says "the next one" is a place in a list.
-const SOUNDS_LIKE = /(next|prev(ious)?|cursor|continuation|sync)[-_ ]?(page[-_ ]?)?token$|tokens?[-_ ]?(used|count|limit|total|left)$|^(total|max|used)[-_ ]?tokens?$|^secretar/i;
+const SOUNDS_LIKE = /(prev(ious)?[-_ ]?page|(next|cursor|continuation|sync)([-_ ]?page)?)[-_ ]?token$|tokens?[-_ ]?(used|count|limit|total|left)$|^(total|max|used)[-_ ]?tokens?$|^secretar/i;
 /** A file in a store under `key`, and a picture of a signature: an address without anything behind a question mark. */
 const isFile = (name, v) => (/^key$/i.test(name) && /^[\w./-]+\/[\w.-]+\.[a-z0-9]{2,5}$/i.test(v)) || (/^signature$/i.test(name) && /^https:\/\/[^\s?#@]+\.(png|jpe?g|svg|webp|gif)$/i.test(v));
 const FACEBOOK = /\bEAA[A-Za-z0-9]{30,}/g;

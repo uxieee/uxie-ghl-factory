@@ -93,8 +93,8 @@ test('a secret inside a text, inside an object, or by the shape that we know', (
   const plain = '{ "id": 5,  "note": "ok" }'; assert.equal(hideSecrets(plain).value, plain, 'a text without a secret keeps its own form');
 });
 test('bl-1624: the key of a Facebook page is hidden under its own name and under every other one', () => {
-  const token = `EAA${'Gm0PX4ZCpsBA'.repeat(5)}`, { value, hidden } = hideSecrets({ page_token: 'a8Fk29dkQpz71', pageToken: 'a8Fk29dkQpz71', page: { note: `use ${token}` }, next_page_token: token, key: 'https://example.com/a.pdf?sig=1', signature: 'https://example.com/a.png?token=abc12345' });
-  assert.deepEqual(value, { page_token: HIDDEN, pageToken: HIDDEN, page: { note: `use ${HIDDEN}` }, next_page_token: HIDDEN, key: HIDDEN, signature: HIDDEN }); assert.equal(hidden.length, 6);
+  const token = `EAA${'Gm0PX4ZCpsBA'.repeat(5)}`, { value, hidden } = hideSecrets({ page_token: 'a8Fk29dkQpz71', pageToken: 'a8Fk29dkQpz71', previous_token: 'a8Fk29dkQpz71', prevToken: 'a8Fk29dkQpz71', page: { note: `use ${token}` }, next_page_token: token, key: 'https://example.com/a.pdf?sig=1', signature: 'https://example.com/a.png?token=abc12345' });
+  assert.deepEqual(value, { page_token: HIDDEN, pageToken: HIDDEN, previous_token: HIDDEN, prevToken: HIDDEN, page: { note: `use ${HIDDEN}` }, next_page_token: HIDDEN, key: HIDDEN, signature: HIDDEN }); assert.equal(hidden.length, 8);
 });
 test('a big answer is quick', () => {
   const rows = Array.from({ length: 3000 }, (_, i) => ({ id: i, name: `Person ${i}`, phone: `ext. ${i}`, note: 'A sentence with some words in it, nothing more.' }));
