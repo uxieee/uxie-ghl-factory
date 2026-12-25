@@ -18,7 +18,7 @@ commit bodies carry the detail.
 - Email template tools: list, get, create, change and delete a builder template. A write names the signed-in user. A read-back looks for the text, not the same bytes, and names the workflows that use the template. Live on 24 December: create, separate read, change, separate read, delete, nothing left.
 
 ### Fixed
-- **Seven page kinds now get the builder style without a builder save** (bl-298). A divider, a video, a progress bar, a cart icon, social icons, a blog list, and a QR code keep the same look the page builder writes. Measured on the page builder of 24 December. 18 kinds still wait.
+- **Ten page kinds now get the builder style without a builder save** (bl-298). A divider, a video, a progress bar, a cart icon, social icons, a blog list, a QR code, a search bar, an order confirmation, and a category menu keep the same look the page builder writes. Measured on the page builder of 24 December. 15 kinds still wait.
 - **A draft A/B test no longer looks like a 0% result** (bl-900). `get_ab_test_stats` says a draft has no stats, and it does not report the zeros HighLevel returns.
 - **A webhook that saves its answer warns when no test is saved** (bl-312). `saveResponse: true` is kept. The build warns that the drawer refuses Save until a test request runs. That test SENDS the request. The raw webhook test now asks first, like other sends.
 - **A contact-field row with a merge tag stores the builder shape** (bl-366). The row keeps type `string`, `date: ''`, and the `{{…}}` text. Type `input` is rewritten, because the drawer shows no value box for it.

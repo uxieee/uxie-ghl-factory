@@ -9983,6 +9983,1657 @@
     "count": 38,
     "sha256": "2507ef1845f9ae8fde096349ce0ccaebefe4d9a9d69f76ad5a09e0ce9afd2ea7"
    }
+  ],
+  "searchbar": [
+   {
+    "deltas": [],
+    "count": 33,
+    "sha256": "cddd94764ff17f5461942fb45102cea93a8db12668154df0afb0d78061dd7607",
+    "declarations": [
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-autocomplete-results li|font-size:14px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-autocomplete-results li|font-weight:400",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-autocomplete-results li|font-size:16px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-autocomplete-results li|font-weight:400",
+     "|#__ID__ .hl-autocomplete-button|background:#00ffff00",
+     "|#__ID__ .hl-autocomplete-input-text|color:#000000",
+     "|#__ID__ .hl-autocomplete-input-text|font-weight:400",
+     "|#__ID__ .hl-autocomplete-input-wrapper button|color:#000000",
+     "|#__ID__ .hl-autocomplete-input-wrapper|background-color:#00ffff00",
+     "|#__ID__ .hl-autocomplete-input-wrapper|background:#00ffff00",
+     "|#__ID__ .hl-autocomplete-input-wrapper|color:#000000",
+     "|#__ID__ .hl-autocomplete-input:focus-within|border-width:3px",
+     "|#__ID__ .hl-autocomplete-input:focus-within|margin:0px",
+     "|#__ID__ .hl-autocomplete-input:hover|border-width:2.5px",
+     "|#__ID__ .hl-autocomplete-input:hover|margin:0.5px",
+     "|#__ID__ .hl-autocomplete-input|border-color:#cacaca",
+     "|#__ID__ .hl-autocomplete-input|border-radius:8px",
+     "|#__ID__ .hl-autocomplete-input|border-style:solid",
+     "|#__ID__ .hl-autocomplete-input|border-width:2px",
+     "|#__ID__ .hl-autocomplete-input|margin:1px",
+     "|#__ID__ .hl-autocomplete-results li|border-bottom:1px solid #cacaca",
+     "|#__ID__ .hl-autocomplete-results li|font-size:16px",
+     "|#__ID__ .hl-autocomplete-results li|font-weight:400",
+     "|#__ID__ .hl-autocomplete-results|background-color:#ffffff",
+     "|#__ID__ .hl-autocomplete-results|border-color:#cacaca",
+     "|#__ID__ .hl-autocomplete-results|border-radius:8px",
+     "|#__ID__ .hl-autocomplete-results|border-style:solid",
+     "|#__ID__ .hl-autocomplete-results|border-top-left-radius:0",
+     "|#__ID__ .hl-autocomplete-results|border-top-right-radius:0",
+     "|#__ID__ .hl-autocomplete-results|border-top:none",
+     "|#__ID__ .hl-autocomplete-results|border-width:2px",
+     "|#__ID__ .hl-autocomplete-results|color:#000000",
+     "|#__ID__ .hl-autocomplete|font-family:var(--contentfont)"
+    ]
+   },
+   {
+    "deltas": [
+     [
+      "extra.desktopFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.mobileFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.tabletFontSize.value",
+      23
+     ],
+     [
+      "styles.dropdownBackground.value",
+      "zr1"
+     ],
+     [
+      "styles.formBgColor.value",
+      null
+     ],
+     [
+      "styles.dropdownTextColor.value",
+      "#123456"
+     ],
+     [
+      "styles.fontFamily.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.inputBorderWidth.value",
+      null
+     ],
+     [
+      "styles.dropdownBorderRadius.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.fontWeight.mobile",
+      {
+       "$absent": true
+      }
+     ]
+    ],
+    "count": 33,
+    "sha256": "43d2fe5073f0e28572a8411e9120b66db017e06101e0a7419f14d9647638e415"
+   },
+   {
+    "deltas": [
+     [
+      "extra.tabletFontSize.value",
+      11
+     ],
+     [
+      "styles.dropdownBackground.value",
+      "#123456"
+     ],
+     [
+      "styles.color.value",
+      "#123456"
+     ],
+     [
+      "styles.inputBorderWidth.value",
+      "2px"
+     ],
+     [
+      "styles.inputBorderStyle.value",
+      null
+     ],
+     [
+      "styles.inputBorderRadius.value",
+      "#123456"
+     ],
+     [
+      "styles.dropdownBorderWidth.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.dropdownBorderColor.value",
+      ""
+     ],
+     [
+      "styles.dropdownBorderRadius.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.fontWeight.desktop",
+      "var(--zr2)"
+     ],
+     [
+      "styles.fontWeight.mobile",
+      "zr1"
+     ]
+    ],
+    "count": 33,
+    "sha256": "e0826bddaf10c40969e3de17ae2633cd52e15f45e549ac8c4687aad06696f14c"
+   },
+   {
+    "deltas": [
+     [
+      "styles.formBgColor.value",
+      null
+     ],
+     [
+      "styles.dropdownTextColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.color.value",
+      "zr1"
+     ],
+     [
+      "styles.fontFamily.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.inputBorderRadius.value",
+      null
+     ],
+     [
+      "styles.dropdownBorderWidth.value",
+      "zr1"
+     ],
+     [
+      "styles.dropdownBorderColor.value",
+      "#123456"
+     ],
+     [
+      "styles.dropdownBorderStyle.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.dropdownBorderRadius.value",
+      "zr1"
+     ],
+     [
+      "styles.fontWeight.desktop",
+      "zr1"
+     ],
+     [
+      "styles.fontWeight.mobile",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 33,
+    "sha256": "7cdc5f78adcb19ec306721a119fd1e797d0a01c5e21c52317b18e6eebaaa7b5f"
+   },
+   {
+    "deltas": [
+     [
+      "styles.dropdownBackground.value",
+      null
+     ],
+     [
+      "styles.inputBorderRadius.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.dropdownBorderStyle.value",
+      "#123456"
+     ],
+     [
+      "styles.fontWeight.mobile",
+      null
+     ]
+    ],
+    "count": 33,
+    "sha256": "c67d751dccb128df2014d414fffe423d8ce509932065f19be2aba9fd8a945281"
+   },
+   {
+    "deltas": [
+     [
+      "extra.desktopFontSize.value",
+      "0"
+     ],
+     [
+      "extra.tabletFontSize.value",
+      ""
+     ],
+     [
+      "styles.dropdownBackground.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.formBgColor.value",
+      null
+     ],
+     [
+      "styles.dropdownTextColor.value",
+      null
+     ],
+     [
+      "styles.color.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.inputBorderWidth.value",
+      null
+     ]
+    ],
+    "count": 33,
+    "sha256": "fe145fd4fb97f4c943b9ef3ba580583ae60a07742a597e5b190ad04362307cc2"
+   },
+   {
+    "deltas": [
+     [
+      "extra.mobileFontSize.value",
+      null
+     ],
+     [
+      "styles.dropdownBackground.value",
+      "zr1"
+     ],
+     [
+      "styles.color.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.inputBorderColor.value",
+      "zr1"
+     ],
+     [
+      "styles.dropdownBorderStyle.value",
+      null
+     ],
+     [
+      "styles.fontWeight.mobile",
+      {
+       "$absent": true
+      }
+     ]
+    ],
+    "count": 33,
+    "sha256": "0cfce1e05aadfe121bb27c708e3305865d3b4253235520a370f6acb8a6d71786"
+   },
+   {
+    "deltas": [
+     [
+      "extra.mobileFontSize.value",
+      ""
+     ],
+     [
+      "styles.formBgColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.buttonColor.value",
+      "zr1"
+     ],
+     [
+      "styles.inputBorderWidth.value",
+      "37px"
+     ],
+     [
+      "styles.inputBorderStyle.value",
+      "zr1"
+     ],
+     [
+      "styles.fontWeight.desktop",
+      "zr1"
+     ],
+     [
+      "styles.fontWeight.mobile",
+      "#123456"
+     ]
+    ],
+    "count": 33,
+    "sha256": "59d687aa512742f2eadd719c30f325361ed854c83383bd1fe690c3c076366569"
+   },
+   {
+    "deltas": [
+     [
+      "extra.tabletFontSize.value",
+      ""
+     ],
+     [
+      "styles.dropdownBackground.value",
+      null
+     ],
+     [
+      "styles.formBgColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.dropdownTextColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.inputBorderColor.value",
+      "#123456"
+     ],
+     [
+      "styles.inputBorderRadius.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.fontWeight.desktop",
+      {
+       "$absent": true
+      }
+     ]
+    ],
+    "count": 33,
+    "sha256": "33e626ce792f779f9f0345a81a7de62e745b555e89238f2d8541547836eca493"
+   },
+   {
+    "deltas": [
+     [
+      "styles.dropdownTextColor.value",
+      "zr1"
+     ],
+     [
+      "styles.inputBorderColor.value",
+      null
+     ],
+     [
+      "styles.dropdownBorderStyle.value",
+      "zr1"
+     ]
+    ],
+    "count": 33,
+    "sha256": "284b0aca7489755e8aec699d554f64666554b4fb3eda739a851c0ed0419e78df"
+   }
+  ],
+  "order-confirmation": [
+   {
+    "deltas": [],
+    "palette": [
+     {
+      "label": "Transparent",
+      "value": "transparent"
+     },
+     {
+      "label": "Primary",
+      "value": "#37ca37"
+     },
+     {
+      "label": "Secondary",
+      "value": "#188bf6"
+     },
+     {
+      "label": "White",
+      "value": "#ffffff"
+     },
+     {
+      "label": "Gray",
+      "value": "#cbd5e0"
+     },
+     {
+      "label": "Black",
+      "value": "#000000"
+     },
+     {
+      "label": "Red",
+      "value": "#e93d3d"
+     },
+     {
+      "label": "Orange",
+      "value": "#f6ad55"
+     },
+     {
+      "label": "Yellow",
+      "value": "#faf089"
+     },
+     {
+      "label": "Green",
+      "value": "#9ae6b4"
+     },
+     {
+      "label": "Teal",
+      "value": "#81e6d9"
+     },
+     {
+      "label": "Malibu",
+      "value": "#63b3ed"
+     },
+     {
+      "label": "Indigo",
+      "value": "#757BBD"
+     },
+     {
+      "label": "Purple",
+      "value": "#d6bcfa"
+     },
+     {
+      "label": "Pink",
+      "value": "#fbb6ce"
+     },
+     {
+      "label": "Cobalt",
+      "value": "#155eef"
+     },
+     {
+      "label": "Smoke",
+      "value": "#f5f5f5"
+     },
+     {
+      "label": "Overlay",
+      "value": "rgba(0, 0, 0, 0.5)"
+     },
+     {
+      "label": "Blue",
+      "value": "#188bf6"
+     }
+    ],
+    "count": 17,
+    "sha256": "ada1e82c33b1eaf5ab78cd6f34df1cf842d00bfae2abcc84e336b3595431fc8a",
+    "declarations": [
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .confirmationHeading|font-size:20px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .confirmationHeading|font-weight:400",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .confirmationText|font-size:15px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .confirmationText|font-weight:400",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|.__ID__ .confirmationHeading|font-size:20px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|.__ID__ .confirmationHeading|font-weight:400",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|.__ID__ .confirmationText|font-size:15px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|.__ID__ .confirmationText|font-weight:400",
+     "|.__ID__ .confirmationHeading|font-size:20px",
+     "|.__ID__ .confirmationHeading|font-weight:400",
+     "|.__ID__ .confirmationText|font-size:15px",
+     "|.__ID__ .confirmationText|font-weight:400",
+     "|.__ID__ .item-name|color:var(--black) !important",
+     "|.__ID__ .item-total|color:var(--black) !important",
+     "|.__ID__ .order-confirmation-title|color:var(--black) !important",
+     "|.__ID__ .shipping-address|color:var(--black) !important",
+     "|.__ID__ .shipping-details-title|color:var(--black) !important"
+    ]
+   },
+   {
+    "deltas": [
+     [
+      "extra.desktopFontSize.unit",
+      null
+     ],
+     [
+      "extra.mobileFontSize.value",
+      23
+     ],
+     [
+      "extra.subTextMobileFontSize.unit",
+      "#123456"
+     ],
+     [
+      "styles.featureTextColor.value",
+      ""
+     ],
+     [
+      "styles.fontWeightSub.desktop",
+      "var(--zr2)"
+     ]
+    ],
+    "palette": [
+     {
+      "label": "Transparent",
+      "value": "transparent"
+     },
+     {
+      "label": "Primary",
+      "value": "#921279"
+     },
+     {
+      "label": "Secondary",
+      "value": "#068748"
+     },
+     {
+      "label": "White",
+      "value": "#ffffff"
+     },
+     {
+      "label": "Gray",
+      "value": "#86a9bb"
+     },
+     {
+      "label": "Black",
+      "value": "#1a4559"
+     },
+     {
+      "label": "Red",
+      "value": "#e93d3d"
+     },
+     {
+      "label": "Orange",
+      "value": "#f6ad55"
+     },
+     {
+      "label": "Yellow",
+      "value": "#ade69f"
+     },
+     {
+      "label": "Green",
+      "value": "#9ae6b4"
+     },
+     {
+      "label": "Teal",
+      "value": "#b670e5"
+     },
+     {
+      "label": "Malibu",
+      "value": "#63b3ed"
+     },
+     {
+      "label": "Indigo",
+      "value": "#799c64"
+     },
+     {
+      "label": "Purple",
+      "value": "#d6bcfa"
+     },
+     {
+      "label": "Pink",
+      "value": "#ede479"
+     },
+     {
+      "label": "Cobalt",
+      "value": "#03a948"
+     },
+     {
+      "label": "Smoke",
+      "value": "#f5f5f5"
+     },
+     {
+      "label": "Overlay",
+      "value": "#77b3bb"
+     },
+     {
+      "label": "Blue",
+      "value": "#8d395b"
+     }
+    ],
+    "count": 17,
+    "sha256": "2b3c402ae7240c6d9d1640c5a2bfaadc1a27b2c65bd0b80b7398405518e48261"
+   },
+   {
+    "deltas": [
+     [
+      "extra.mobileFontSize.value",
+      ""
+     ],
+     [
+      "extra.mobileFontSize.unit",
+      null
+     ],
+     [
+      "extra.subTextDesktopFontSize.value",
+      11
+     ],
+     [
+      "extra.subTextMobileFontSize.value",
+      null
+     ],
+     [
+      "styles.boldTextColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.fontWeight.desktop",
+      "zr1"
+     ]
+    ],
+    "palette": [
+     {
+      "label": "Transparent",
+      "value": "#f424b7"
+     },
+     {
+      "label": "Primary",
+      "value": "#0728b7"
+     },
+     {
+      "label": "Secondary",
+      "value": "#188bf6"
+     },
+     {
+      "label": "White",
+      "value": "#db56c7"
+     },
+     {
+      "label": "Gray",
+      "value": "#cd6d57"
+     },
+     {
+      "label": "Black",
+      "value": "#000000"
+     },
+     {
+      "label": "Red",
+      "value": "#da3fd7"
+     },
+     {
+      "label": "Orange",
+      "value": "#67aed5"
+     },
+     {
+      "label": "Yellow",
+      "value": "#faf089"
+     },
+     {
+      "label": "Green",
+      "value": "#8915ed"
+     },
+     {
+      "label": "Teal",
+      "value": "#6493de"
+     },
+     {
+      "label": "Malibu",
+      "value": "#7bc14b"
+     },
+     {
+      "label": "Indigo",
+      "value": "#7f696b"
+     },
+     {
+      "label": "Purple",
+      "value": "#d6bcfa"
+     },
+     {
+      "label": "Pink",
+      "value": "#9429fb"
+     },
+     {
+      "label": "Cobalt",
+      "value": "#155eef"
+     },
+     {
+      "label": "Smoke",
+      "value": "#f5f5f5"
+     },
+     {
+      "label": "Overlay",
+      "value": "rgba(0, 0, 0, 0.5)"
+     },
+     {
+      "label": "Blue",
+      "value": "#869beb"
+     }
+    ],
+    "count": 17,
+    "sha256": "a314dd2eff7d1585d3db93281b172884a23d5268eb8cc62cd109dbec874228c2"
+   },
+   {
+    "deltas": [
+     [
+      "extra.desktopFontSize.value",
+      11
+     ],
+     [
+      "extra.desktopFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.mobileFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.mobileFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.subTextMobileFontSize.value",
+      23
+     ],
+     [
+      "extra.subTextMobileFontSize.unit",
+      "zr1"
+     ],
+     [
+      "styles.boldTextColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.fontWeight.desktop",
+      null
+     ],
+     [
+      "styles.fontWeightSub.desktop",
+      {
+       "$absent": true
+      }
+     ]
+    ],
+    "palette": [
+     {
+      "label": "Transparent",
+      "value": "transparent"
+     },
+     {
+      "label": "Primary",
+      "value": "#37ca37"
+     },
+     {
+      "label": "Secondary",
+      "value": "#e6418f"
+     },
+     {
+      "label": "White",
+      "value": "#5eed4f"
+     },
+     {
+      "label": "Gray",
+      "value": "#cbd5e0"
+     },
+     {
+      "label": "Black",
+      "value": "#000000"
+     },
+     {
+      "label": "Red",
+      "value": "#e93d3d"
+     },
+     {
+      "label": "Orange",
+      "value": "#9ac6ef"
+     },
+     {
+      "label": "Yellow",
+      "value": "#6561b0"
+     },
+     {
+      "label": "Green",
+      "value": "#9ae6b4"
+     },
+     {
+      "label": "Teal",
+      "value": "#81e6d9"
+     },
+     {
+      "label": "Malibu",
+      "value": "#63b3ed"
+     },
+     {
+      "label": "Indigo",
+      "value": "#757BBD"
+     },
+     {
+      "label": "Purple",
+      "value": "#952dcd"
+     },
+     {
+      "label": "Pink",
+      "value": "#fbb6ce"
+     },
+     {
+      "label": "Cobalt",
+      "value": "#155eef"
+     },
+     {
+      "label": "Smoke",
+      "value": "#f5f5f5"
+     },
+     {
+      "label": "Overlay",
+      "value": "rgba(0, 0, 0, 0.5)"
+     },
+     {
+      "label": "Blue",
+      "value": "#188bf6"
+     }
+    ],
+    "count": 17,
+    "sha256": "f9b06c0d5998c9ad1e7b70826c9ea2743783a23d8a32bba92e6b3f1d7aea1349"
+   },
+   {
+    "deltas": [
+     [
+      "extra.desktopFontSize.value",
+      23
+     ],
+     [
+      "extra.desktopFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.mobileFontSize.value",
+      null
+     ],
+     [
+      "extra.subTextDesktopFontSize.value",
+      4
+     ],
+     [
+      "extra.subTextMobileFontSize.unit",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.featureHeadlineColor.value",
+      null
+     ],
+     [
+      "styles.fontWeightSub.mobile",
+      "var(--zr2)"
+     ]
+    ],
+    "palette": [
+     {
+      "label": "Transparent",
+      "value": "transparent"
+     },
+     {
+      "label": "Primary",
+      "value": "#7ccd33"
+     },
+     {
+      "label": "Secondary",
+      "value": "#188bf6"
+     },
+     {
+      "label": "White",
+      "value": "#ffffff"
+     },
+     {
+      "label": "Gray",
+      "value": "#cbd5e0"
+     },
+     {
+      "label": "Black",
+      "value": "#000000"
+     },
+     {
+      "label": "Red",
+      "value": "#391554"
+     },
+     {
+      "label": "Orange",
+      "value": "#f6ad55"
+     },
+     {
+      "label": "Yellow",
+      "value": "#faf089"
+     },
+     {
+      "label": "Green",
+      "value": "#9ae6b4"
+     },
+     {
+      "label": "Teal",
+      "value": "#81e6d9"
+     },
+     {
+      "label": "Malibu",
+      "value": "#63b3ed"
+     },
+     {
+      "label": "Indigo",
+      "value": "#9f937f"
+     },
+     {
+      "label": "Purple",
+      "value": "#d6bcfa"
+     },
+     {
+      "label": "Pink",
+      "value": "#fbb6ce"
+     },
+     {
+      "label": "Cobalt",
+      "value": "#155eef"
+     },
+     {
+      "label": "Smoke",
+      "value": "#f5f5f5"
+     },
+     {
+      "label": "Overlay",
+      "value": "#d8ca87"
+     },
+     {
+      "label": "Blue",
+      "value": "#188bf6"
+     }
+    ],
+    "count": 17,
+    "sha256": "0581f65018cf0563ba757282eaebf4f91d0d16eb32ca955d7cdf7027d2e6f7ad"
+   },
+   {
+    "deltas": [
+     [
+      "extra.subTextDesktopFontSize.unit",
+      "var(--zr2)"
+     ],
+     [
+      "extra.subTextMobileFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.secondaryColor.value",
+      "#123456"
+     ],
+     [
+      "styles.featureTextColor.value",
+      ""
+     ],
+     [
+      "styles.fontWeightSub.desktop",
+      null
+     ]
+    ],
+    "palette": [
+     {
+      "label": "Transparent",
+      "value": "#e94597"
+     },
+     {
+      "label": "Primary",
+      "value": "#37ca37"
+     },
+     {
+      "label": "Secondary",
+      "value": "#188bf6"
+     },
+     {
+      "label": "White",
+      "value": "#1bb198"
+     },
+     {
+      "label": "Gray",
+      "value": "#f32502"
+     },
+     {
+      "label": "Black",
+      "value": "#07b3e8"
+     },
+     {
+      "label": "Red",
+      "value": "#a7d2eb"
+     },
+     {
+      "label": "Orange",
+      "value": "#6ce40b"
+     },
+     {
+      "label": "Yellow",
+      "value": "#ce2a2b"
+     },
+     {
+      "label": "Green",
+      "value": "#9ae6b4"
+     },
+     {
+      "label": "Teal",
+      "value": "#81e6d9"
+     },
+     {
+      "label": "Malibu",
+      "value": "#e71699"
+     },
+     {
+      "label": "Indigo",
+      "value": "#325269"
+     },
+     {
+      "label": "Purple",
+      "value": "#d6bcfa"
+     },
+     {
+      "label": "Pink",
+      "value": "#fbb6ce"
+     },
+     {
+      "label": "Cobalt",
+      "value": "#155eef"
+     },
+     {
+      "label": "Smoke",
+      "value": "#878f4f"
+     },
+     {
+      "label": "Overlay",
+      "value": "#3b770e"
+     },
+     {
+      "label": "Blue",
+      "value": "#701e68"
+     }
+    ],
+    "count": 17,
+    "sha256": "b451f9a7684bc9d5318fb2057ff95de2c52830e250982e7c0bc2cb5e200ffadb"
+   },
+   {
+    "deltas": [
+     [
+      "extra.desktopFontSize.value",
+      null
+     ],
+     [
+      "extra.desktopFontSize.unit",
+      null
+     ],
+     [
+      "extra.mobileFontSize.value",
+      "0"
+     ],
+     [
+      "extra.subTextMobileFontSize.unit",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.secondaryColor.value",
+      "zr1"
+     ],
+     [
+      "styles.boldTextColor.value",
+      ""
+     ],
+     [
+      "styles.fontWeightSub.desktop",
+      "#123456"
+     ]
+    ],
+    "palette": [
+     {
+      "label": "Transparent",
+      "value": "transparent"
+     },
+     {
+      "label": "Primary",
+      "value": "#37ca37"
+     },
+     {
+      "label": "Secondary",
+      "value": "#188bf6"
+     },
+     {
+      "label": "White",
+      "value": "#0d4116"
+     },
+     {
+      "label": "Gray",
+      "value": "#14cbb0"
+     },
+     {
+      "label": "Black",
+      "value": "#000000"
+     },
+     {
+      "label": "Red",
+      "value": "#42c52f"
+     },
+     {
+      "label": "Orange",
+      "value": "#f6ad55"
+     },
+     {
+      "label": "Yellow",
+      "value": "#faf089"
+     },
+     {
+      "label": "Green",
+      "value": "#9ae6b4"
+     },
+     {
+      "label": "Teal",
+      "value": "#81e6d9"
+     },
+     {
+      "label": "Malibu",
+      "value": "#9ded6f"
+     },
+     {
+      "label": "Indigo",
+      "value": "#d92c2f"
+     },
+     {
+      "label": "Purple",
+      "value": "#d6bcfa"
+     },
+     {
+      "label": "Pink",
+      "value": "#fbb6ce"
+     },
+     {
+      "label": "Cobalt",
+      "value": "#155eef"
+     },
+     {
+      "label": "Smoke",
+      "value": "#f5f5f5"
+     },
+     {
+      "label": "Overlay",
+      "value": "#06a44e"
+     },
+     {
+      "label": "Blue",
+      "value": "#61c8c2"
+     }
+    ],
+    "count": 17,
+    "sha256": "3c5b2199f85806bd67535e33b5c326cb60ff3757f9983dbaa6aa416fb13e3d21"
+   },
+   {
+    "deltas": [
+     [
+      "extra.desktopFontSize.value",
+      ""
+     ],
+     [
+      "extra.mobileFontSize.unit",
+      "var(--zr2)"
+     ]
+    ],
+    "palette": [
+     {
+      "label": "Transparent",
+      "value": "#47b09f"
+     },
+     {
+      "label": "Primary",
+      "value": "#451ae0"
+     },
+     {
+      "label": "Secondary",
+      "value": "#188bf6"
+     },
+     {
+      "label": "White",
+      "value": "#3d6226"
+     },
+     {
+      "label": "Gray",
+      "value": "#d5fb40"
+     },
+     {
+      "label": "Black",
+      "value": "#000000"
+     },
+     {
+      "label": "Red",
+      "value": "#e93d3d"
+     },
+     {
+      "label": "Orange",
+      "value": "#61461b"
+     },
+     {
+      "label": "Yellow",
+      "value": "#2802bb"
+     },
+     {
+      "label": "Green",
+      "value": "#46c791"
+     },
+     {
+      "label": "Teal",
+      "value": "#81e6d9"
+     },
+     {
+      "label": "Malibu",
+      "value": "#63b3ed"
+     },
+     {
+      "label": "Indigo",
+      "value": "#9ec331"
+     },
+     {
+      "label": "Purple",
+      "value": "#d6bcfa"
+     },
+     {
+      "label": "Pink",
+      "value": "#fbb6ce"
+     },
+     {
+      "label": "Cobalt",
+      "value": "#cf39ff"
+     },
+     {
+      "label": "Smoke",
+      "value": "#f5f5f5"
+     },
+     {
+      "label": "Overlay",
+      "value": "#73529f"
+     },
+     {
+      "label": "Blue",
+      "value": "#9e8cdf"
+     }
+    ],
+    "count": 17,
+    "sha256": "5d447507701c017a661d28a676c4ffbac483b197eefc7af79e945178a5e39f09"
+   },
+   {
+    "deltas": [
+     [
+      "extra.subTextMobileFontSize.value",
+      ""
+     ],
+     [
+      "extra.subTextMobileFontSize.unit",
+      null
+     ],
+     [
+      "styles.featureHeadlineColor.value",
+      ""
+     ],
+     [
+      "styles.featureTextColor.value",
+      "#123456"
+     ],
+     [
+      "styles.fontWeight.desktop",
+      "#123456"
+     ]
+    ],
+    "palette": [
+     {
+      "label": "Transparent",
+      "value": "#ee788b"
+     },
+     {
+      "label": "Primary",
+      "value": "#b738a9"
+     },
+     {
+      "label": "Secondary",
+      "value": "#188bf6"
+     },
+     {
+      "label": "White",
+      "value": "#8138d1"
+     },
+     {
+      "label": "Gray",
+      "value": "#cbd5e0"
+     },
+     {
+      "label": "Black",
+      "value": "#000000"
+     },
+     {
+      "label": "Red",
+      "value": "#e93d3d"
+     },
+     {
+      "label": "Orange",
+      "value": "#f6ad55"
+     },
+     {
+      "label": "Yellow",
+      "value": "#faf089"
+     },
+     {
+      "label": "Green",
+      "value": "#9ae6b4"
+     },
+     {
+      "label": "Teal",
+      "value": "#ce781f"
+     },
+     {
+      "label": "Malibu",
+      "value": "#fe145d"
+     },
+     {
+      "label": "Indigo",
+      "value": "#757BBD"
+     },
+     {
+      "label": "Purple",
+      "value": "#d6bcfa"
+     },
+     {
+      "label": "Pink",
+      "value": "#fbb6ce"
+     },
+     {
+      "label": "Cobalt",
+      "value": "#1e69db"
+     },
+     {
+      "label": "Smoke",
+      "value": "#a053b1"
+     },
+     {
+      "label": "Overlay",
+      "value": "#1cd141"
+     },
+     {
+      "label": "Blue",
+      "value": "#b81888"
+     }
+    ],
+    "count": 17,
+    "sha256": "3992d07d577ae71099e49e501b18be57d6357133ea8dc90833da3dad1a6867c4"
+   },
+   {
+    "deltas": [
+     [
+      "extra.subTextMobileFontSize.value",
+      4
+     ],
+     [
+      "extra.subTextMobileFontSize.unit",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.fontWeight.desktop",
+      "zr1"
+     ],
+     [
+      "styles.fontWeight.mobile",
+      "#123456"
+     ]
+    ],
+    "palette": [
+     {
+      "label": "Transparent",
+      "value": "transparent"
+     },
+     {
+      "label": "Primary",
+      "value": "#37ca37"
+     },
+     {
+      "label": "Secondary",
+      "value": "#5dcfdc"
+     },
+     {
+      "label": "White",
+      "value": "#882879"
+     },
+     {
+      "label": "Gray",
+      "value": "#cbd5e0"
+     },
+     {
+      "label": "Black",
+      "value": "#000000"
+     },
+     {
+      "label": "Red",
+      "value": "#e93d3d"
+     },
+     {
+      "label": "Orange",
+      "value": "#7baff1"
+     },
+     {
+      "label": "Yellow",
+      "value": "#142781"
+     },
+     {
+      "label": "Green",
+      "value": "#8cf8c8"
+     },
+     {
+      "label": "Teal",
+      "value": "#440f43"
+     },
+     {
+      "label": "Malibu",
+      "value": "#7e9424"
+     },
+     {
+      "label": "Indigo",
+      "value": "#757BBD"
+     },
+     {
+      "label": "Purple",
+      "value": "#d6bcfa"
+     },
+     {
+      "label": "Pink",
+      "value": "#002812"
+     },
+     {
+      "label": "Cobalt",
+      "value": "#8848c2"
+     },
+     {
+      "label": "Smoke",
+      "value": "#f5f5f5"
+     },
+     {
+      "label": "Overlay",
+      "value": "rgba(0, 0, 0, 0.5)"
+     },
+     {
+      "label": "Blue",
+      "value": "#188bf6"
+     }
+    ],
+    "count": 17,
+    "sha256": "3ce8390fd6e0e82acff789047745595add133c78d8fa471ffe521c4359571cde"
+   }
+  ],
+  "category-navigation": [
+   {
+    "deltas": [],
+    "count": 12,
+    "sha256": "c6a265aff0ddd55b57eac5dcc4fd15447b23114908e233a5bd623a0558521b7e",
+    "declarations": [
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-category-nav-menu-text|font-size:18px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-category-nav-menu-text|font-weight:400",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-category-nav-menu-text|font-size:18px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-category-nav-menu-text|font-weight:400",
+     "|#__ID__ .hl-category-nav-menu-text-active-category|color:var(--blue)",
+     "|#__ID__ .hl-category-nav-menu-text:hover|color:var(--blue)",
+     "|#__ID__ .hl-category-nav-menu-text|color:var(--text-color)",
+     "|#__ID__ .hl-category-nav-menu-text|font-size:18px",
+     "|#__ID__ .hl-category-nav-menu-text|font-weight:400",
+     "|#__ID__ .hl-category-nav-menu-text|padding:5px 5px",
+     "|#__ID__|border-bottom:1px solid #D0D5DD",
+     "|#__ID__|font-family:var(--contentfont)"
+    ]
+   },
+   {
+    "deltas": [
+     [
+      "styles.color.value",
+      "#123456"
+     ],
+     [
+      "styles.secondaryColor.value",
+      null
+     ],
+     [
+      "styles.navMenuItemSpacingY.unit",
+      "var(--zr2)"
+     ],
+     [
+      "styles.fontWeight.desktop",
+      "var(--zr2)"
+     ],
+     [
+      "styles.fontWeight.mobile",
+      {
+       "$absent": true
+      }
+     ]
+    ],
+    "count": 12,
+    "sha256": "12b758ab3ebe24202c15d3f812f8a80f1add11034b31710b12debb77d008fcff"
+   },
+   {
+    "deltas": [
+     [
+      "styles.navMenuItemSpacingY.value",
+      ""
+     ],
+     [
+      "styles.fontWeight.mobile",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 12,
+    "sha256": "4dd1227b3a1b1dadd13efdeafb17c50e4d829a106de1aa28f79858a2c964638d"
+   },
+   {
+    "deltas": [
+     [
+      "styles.secondaryColor.value",
+      "zr1"
+     ],
+     [
+      "styles.navMenuItemSpacingY.value",
+      "0"
+     ],
+     [
+      "styles.fontWeight.desktop",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 12,
+    "sha256": "8bd1effedd9e5f90482f880c59f5e47b25cd15c4eb26e21e1a46c6de4e711b86"
+   },
+   {
+    "deltas": [
+     [
+      "extra.mobileFontSize.value",
+      11
+     ],
+     [
+      "styles.navMenuItemSpacingX.unit",
+      "zr1"
+     ],
+     [
+      "styles.fontWeight.desktop",
+      "zr1"
+     ]
+    ],
+    "count": 12,
+    "sha256": "8b298a0b9047aa032c23fc93193270c55ce08dd996dbba5be04753f540c711ab"
+   },
+   {
+    "deltas": [
+     [
+      "extra.mobileFontSize.value",
+      null
+     ],
+     [
+      "styles.navMenuItemSpacingX.unit",
+      null
+     ],
+     [
+      "styles.fontWeight.desktop",
+      null
+     ],
+     [
+      "styles.fontWeight.mobile",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 12,
+    "sha256": "86b82d76e04c970bdb0467e5982d62d01211966f7b4ea3e6ab43abb71f3475a9"
+   },
+   {
+    "deltas": [
+     [
+      "extra.desktopFontSize.value",
+      11
+     ],
+     [
+      "styles.color.value",
+      null
+     ],
+     [
+      "styles.navMenuItemSpacingY.unit",
+      "#123456"
+     ]
+    ],
+    "count": 12,
+    "sha256": "005fe40fe15cd77b5cadb97d338481c9b37f02e887a8f05f7dfd92110293a03d"
+   },
+   {
+    "deltas": [
+     [
+      "styles.color.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.navMenuItemSpacingX.unit",
+      null
+     ]
+    ],
+    "count": 12,
+    "sha256": "31e721642e7c847b466e6e998315fbee8d6699c6c8089efcadda1d950d7a0158"
+   },
+   {
+    "deltas": [
+     [
+      "styles.color.value",
+      "zr1"
+     ],
+     [
+      "styles.navMenuItemSpacingY.value",
+      11
+     ]
+    ],
+    "count": 12,
+    "sha256": "6a42ac3a5bc723ca9b6d624692e22dea176019da88019d1a3eff9b01b82bf3a7"
+   },
+   {
+    "deltas": [
+     [
+      "extra.desktopFontSize.value",
+      ""
+     ],
+     [
+      "styles.color.value",
+      "#123456"
+     ],
+     [
+      "styles.fontWeight.mobile",
+      {
+       "$absent": true
+      }
+     ]
+    ],
+    "count": 12,
+    "sha256": "ed7d661f4fae575f3867f8977d2a74e69c5df012a7c2924e681abc34e36df5b2"
+   }
   ]
  }
 }
