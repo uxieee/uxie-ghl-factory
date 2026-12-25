@@ -80,11 +80,11 @@ async function readData(gw, loc, id) {
   return { json: r.json, html: htmlOf(r.json), holdsMso: /mso/i.test(htmlOf(r.json)) };
 }
 
-/** Which e-mail steps name this template. The search has no stable order over pages, so a short answer is asked again in one bigger call. */
+/** Which steps of workflows name this template, whatever their type: an e-mail step, an internal notification, or one that we do not know. The search has no stable order over pages, so a short answer is asked again in one bigger call. */
 async function workflowsUsing(gw, loc, templateId) {
   const ask = (pageLimit) => gw.call('POST', '/workflows/es/search', {
     locationId: loc, pageLimit, offset: 0,
-    filters: [{ field: 'docKey', operator: 'contains_set', value: ['email'] }],
+    filters: [{ field: 'docType', operator: 'eq', value: 'action' }],
   });
   let r = await ask(100);
   const count = r.ok ? r.json?.count : null;
@@ -93,18 +93,18 @@ async function workflowsUsing(gw, loc, templateId) {
   if (!Array.isArray(rows)) return { unreadable: true, complete: false, status: r.status, workflows: [] };
   const hits = [];
   for (const step of rows) {
-    const attrs = step?.attributes ?? step?.data?.attributes ?? {};
-    if (attrs.template_id === templateId) hits.push({ workflowId: step.workflowId ?? step.workflowJoinField?.parent ?? null, name: step.name ?? step.workflowName ?? null, stepId: step.id ?? step._id ?? null });
+    if (names(step, templateId)) hits.push({ workflowId: step.workflowId ?? step.workflowJoinField?.parent ?? null, name: step.name ?? step.workflowName ?? null, stepId: step.id ?? step._id ?? null });
   }
   return { unreadable: false, complete: typeof r.json?.count === 'number' && r.json.count <= rows.length, workflows: hits };
 }
+const names = (v, id) => v === id || (v !== null && typeof v === 'object' && Object.values(v).some((x) => names(x, id)));
 /** What an answer says about the use: never an empty list that only means "we could not look". */
 const useOf = (used) => ({ workflows: used.workflows, workflowsComplete: used.complete,
-  ...(used.complete ? {} : { workflowsNote: used.unreadable ? `HighLevel did not answer the search for workflows (HTTP ${used.status}), so nobody knows which workflows use this template.` : 'Not every e-mail step could be read, so more workflows can use this template.' }) });
+  ...(used.complete ? {} : { workflowsNote: used.unreadable ? `HighLevel did not answer the search for workflows (HTTP ${used.status}), so nobody knows which workflows use this template.` : 'Not every workflow step could be read, so more workflows can use this template.' }) });
 
 const metaOf = (gw, loc, id) => gw.call('GET', `/emails/builder/meta/${encodeURIComponent(loc)}/${encodeURIComponent(id)}`);
-/** A template of the block editor. Our write stores plain HTML, and the blocks are gone. */
-const isDesign = (type) => typeof type === 'string' && type !== '' && type !== 'html';
+/** Our write stores plain HTML. So the template has to be one for sure; the blocks of any other type are gone after it. */
+const isPlainHtml = (type) => type === 'html';
 
 const needUser = (gw) => (typeof gw.uid === 'string' && gw.uid.trim() !== '' ? null : fail(CODES.VALIDATION_FAILED, 'this login has no signed-in user, and a builder template write needs one', 'Nothing was sent. Sign in again.'));
 
@@ -201,7 +201,7 @@ export function makeEmailTemplateTools(deps) {
         const before = await readData(gw, args.locationId, args.templateId); if (before.error) return before.error;
         const meta = await metaOf(gw, args.locationId, args.templateId); if (!meta.ok) return fromHttp(meta.status, meta.json);
         const type = meta.json?.type ?? before.json?.type ?? null, previewText = meta.json?.previewText ?? '', isPlainText = meta.json?.isPlainText === true;
-        if (isDesign(type) && args.replaceDesign !== true) return fail(CODES.VALIDATION_FAILED, `"${args.expectedName}" was made with the block editor (type ${type}). This write stores plain HTML: its blocks are gone then, and nobody can edit them in HighLevel or bring them back`,
+        if (!isPlainHtml(type) && args.replaceDesign !== true) return fail(CODES.VALIDATION_FAILED, `"${args.expectedName}" ${type ? `was made with the block editor (type ${type})` : 'does not say of which type it is, so it can be one of the block editor'}. This write stores plain HTML: blocks are gone then, and nobody can bring them back`,
           'Nothing was sent. Make a second template with create_email_template and leave this one, or ask the person. If they agree to lose the blocks, send the same call with replaceDesign:true.');
         const using = useOf(await workflowsUsing(gw, args.locationId, args.templateId));
         if (!args.confirm) return ok({ preview: true, type, before: { html: before.html, holdsMso: before.holdsMso, previewText }, ...using, note: 'Preview only: reads, no write. Each workflow that names this template sends the new text from the write on.' });
@@ -229,7 +229,7 @@ export function makeEmailTemplateTools(deps) {
         const why = proveTarget(pre.rows, args.templateId, args.expectedName);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, 'Nothing was deleted.');
         const used = await workflowsUsing(gw, args.locationId, args.templateId);
-        if (!args.confirm) return ok({ preview: true, target: rowOf(pre.rows.find((r) => idOf(r) === args.templateId)), ...useOf(used), note: 'Preview only. Confirm to delete.' });
+        if (!args.confirm) return ok({ preview: true, target: rowOf(pre.rows.find((r) => idOf(r) === args.templateId)), ...useOf(used), note: 'Preview only. Confirm to delete. Workflows were searched; e-mail campaigns were not.' });
         if (!used.complete && args.evenIfUseUnknown !== true) return fail(CODES.VALIDATION_FAILED, `refused: ${useOf(used).workflowsNote}`, 'Nothing was deleted. Try again in a minute. If the person wants it gone all the same, send the same call with evenIfUseUnknown:true.');
         const d = await gw.call('DELETE', `/emails/builder/${encodeURIComponent(args.locationId)}/${encodeURIComponent(args.templateId)}`);
         if (!d.ok) return fromHttp(d.status, d.json);

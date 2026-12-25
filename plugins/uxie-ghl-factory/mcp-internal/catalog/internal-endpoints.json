@@ -8749,7 +8749,8 @@
       "kind": "read",
       "reach": "source-only",
       "coveredBy": [
-        "get_email_template"
+        "get_email_template",
+        "update_email_template"
       ],
       "rawCallable": true,
       "transport": "json",

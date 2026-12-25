@@ -62,7 +62,7 @@ client without a login gets a link, made in the app: with a password, for 30 day
 were already published go in too, and after its last post the queue starts again. Say both before you start one.
 
 ## 3b. An email template
-The plugin login cannot use the official template commands. Use `list_email_templates`, `get_email_template`, `create_email_template`, `update_email_template`, `delete_email_template`. After a write, look for the text. Do not send a test email unless asked.
+The plugin login cannot use the official template commands. Use `list_email_templates`, `get_email_template`, `create_email_template`, `update_email_template`, `delete_email_template`. After a write, look for the text. An own template of the block editor loses its blocks when its HTML is changed here: the tool says so and stops, so make a second one or ask. Do not send a test email unless asked.
 
 ## 4. An email campaign
 

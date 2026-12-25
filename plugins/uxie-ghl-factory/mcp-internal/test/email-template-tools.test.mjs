@@ -208,9 +208,10 @@ test('create does not count a tag fragment as stored when the read-back holds ot
 });
 
 // ---- the check of 25 December ----
+const NOTIFY = { id: 'S9', workflowId: 'WF9', type: 'internal_notification', attributes: { type: 'email', email: { template_id: 'FAKETPL1' } } };
 const withCall = (fx, over) => { const inner = fx.gw.call; fx.gw.call = async (method, path, body) => (await over(method, path, body, inner)) ?? inner(method, path, body); return fx; };
 const metaIs = (more) => (method, path) => (method === 'GET' && path.startsWith('/emails/builder/meta/') ? { ok: true, status: 200, json: { id: 'FAKETPL1', name: 'Welcome', type: 'html', ...more } } : null);
-const one = { templates: [{ id: 'FAKETPL1', name: 'Welcome' }], html: { FAKETPL1: '<p>Old</p>' } };
+const one = { templates: [{ id: 'FAKETPL1', name: 'Welcome', type: 'html' }], html: { FAKETPL1: '<p>Old</p>' } };
 const change = { templateId: 'FAKETPL1', expectedName: 'Welcome', html: '<p>New text here</p>', confirm: true };
 
 test('a template of the block editor is not turned into plain HTML without a clear word', async () => {
@@ -258,4 +259,17 @@ test('when the HTML of a new template is refused, the answer names the empty tem
   const fx = withCall(fakeGw(), (method, path) => (method === 'POST' && path === '/emails/builder/data' ? { ok: false, status: 422, json: { message: 'html is not valid' } } : null));
   const r = await run('create_email_template', { name: 'TEST half', html: '<p>Some text here</p>', confirm: true }, fx);
   assert.equal(r.ok, false); assert.match(r.detail, /FAKENEW0001/); assert.match(r.remediation, /update_email_template/); assert.equal(r.data.template.id, 'FAKENEW0001');
+});
+
+test('a workflow that uses the template in an internal notification counts too', async () => {
+  const fx = fakeGw({ ...one, workflows: [NOTIFY] });
+  const r = await run('delete_email_template', { templateId: 'FAKETPL1', expectedName: 'Welcome' }, fx);
+  assert.deepEqual(r.data.workflows.map((w) => w.workflowId), ['WF9']);
+  assert.deepEqual(fx.gw.calls.find((c) => c.path === '/workflows/es/search').body.filters, [{ field: 'docType', operator: 'eq', value: 'action' }]);
+});
+
+test('a template that does not say its type is not taken for plain HTML', async () => {
+  const fx = withCall(fakeGw(one), (method, path) => (method === 'GET' && path.startsWith('/emails/builder/meta/') ? { ok: true, status: 200, json: { id: 'FAKETPL1', name: 'Welcome' } } : null));
+  const r = await run('update_email_template', change, fx);
+  assert.equal(r.ok, false); assert.match(r.detail, /does not say of which type/); assert.equal(writes(fx).length, 0);
 });

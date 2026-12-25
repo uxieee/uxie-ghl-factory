@@ -3493,6 +3493,12 @@
   },
   {
     "tool": "update_email_template",
+    "method": "GET",
+    "path": "/emails/builder/meta/{locationId}/{templateId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "update_email_template",
     "method": "POST",
     "path": "/emails/builder/data",
     "origin": "https://backend.leadconnectorhq.com"

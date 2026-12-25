@@ -8926,7 +8926,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           kind: "read",
           reach: "source-only",
           coveredBy: [
-            "get_email_template"
+            "get_email_template",
+            "update_email_template"
           ],
           rawCallable: true,
           transport: "json",
@@ -88829,10 +88830,10 @@ var require_code = __commonJS({
       }
       get names() {
         var _a3;
-        return (_a3 = this._names) !== null && _a3 !== void 0 ? _a3 : this._names = this._items.reduce((names4, c) => {
+        return (_a3 = this._names) !== null && _a3 !== void 0 ? _a3 : this._names = this._items.reduce((names5, c) => {
           if (c instanceof Name)
-            names4[c.str] = (names4[c.str] || 0) + 1;
-          return names4;
+            names5[c.str] = (names5[c.str] || 0) + 1;
+          return names5;
         }, {});
       }
     };
@@ -89170,11 +89171,11 @@ var require_codegen = __commonJS({
         const rhs = this.rhs === void 0 ? "" : ` = ${this.rhs}`;
         return `${varKind} ${this.name}${rhs};` + _n;
       }
-      optimizeNames(names4, constants) {
-        if (!names4[this.name.str])
+      optimizeNames(names5, constants) {
+        if (!names5[this.name.str])
           return;
         if (this.rhs)
-          this.rhs = optimizeExpr(this.rhs, names4, constants);
+          this.rhs = optimizeExpr(this.rhs, names5, constants);
         return this;
       }
       get names() {
@@ -89191,15 +89192,15 @@ var require_codegen = __commonJS({
       render({ _n }) {
         return `${this.lhs} = ${this.rhs};` + _n;
       }
-      optimizeNames(names4, constants) {
-        if (this.lhs instanceof code_1.Name && !names4[this.lhs.str] && !this.sideEffects)
+      optimizeNames(names5, constants) {
+        if (this.lhs instanceof code_1.Name && !names5[this.lhs.str] && !this.sideEffects)
           return;
-        this.rhs = optimizeExpr(this.rhs, names4, constants);
+        this.rhs = optimizeExpr(this.rhs, names5, constants);
         return this;
       }
       get names() {
-        const names4 = this.lhs instanceof code_1.Name ? {} : { ...this.lhs.names };
-        return addExprNames(names4, this.rhs);
+        const names5 = this.lhs instanceof code_1.Name ? {} : { ...this.lhs.names };
+        return addExprNames(names5, this.rhs);
       }
     };
     var AssignOp = class extends Assign {
@@ -89255,8 +89256,8 @@ var require_codegen = __commonJS({
       optimizeNodes() {
         return `${this.code}` ? this : void 0;
       }
-      optimizeNames(names4, constants) {
-        this.code = optimizeExpr(this.code, names4, constants);
+      optimizeNames(names5, constants) {
+        this.code = optimizeExpr(this.code, names5, constants);
         return this;
       }
       get names() {
@@ -89285,20 +89286,20 @@ var require_codegen = __commonJS({
         }
         return nodes.length > 0 ? this : void 0;
       }
-      optimizeNames(names4, constants) {
+      optimizeNames(names5, constants) {
         const { nodes } = this;
         let i = nodes.length;
         while (i--) {
           const n = nodes[i];
-          if (n.optimizeNames(names4, constants))
+          if (n.optimizeNames(names5, constants))
             continue;
-          subtractNames(names4, n.names);
+          subtractNames(names5, n.names);
           nodes.splice(i, 1);
         }
         return nodes.length > 0 ? this : void 0;
       }
       get names() {
-        return this.nodes.reduce((names4, n) => addNames(names4, n.names), {});
+        return this.nodes.reduce((names5, n) => addNames(names5, n.names), {});
       }
     };
     var BlockNode = class extends ParentNode {
@@ -89343,20 +89344,20 @@ var require_codegen = __commonJS({
           return void 0;
         return this;
       }
-      optimizeNames(names4, constants) {
+      optimizeNames(names5, constants) {
         var _a3;
-        this.else = (_a3 = this.else) === null || _a3 === void 0 ? void 0 : _a3.optimizeNames(names4, constants);
-        if (!(super.optimizeNames(names4, constants) || this.else))
+        this.else = (_a3 = this.else) === null || _a3 === void 0 ? void 0 : _a3.optimizeNames(names5, constants);
+        if (!(super.optimizeNames(names5, constants) || this.else))
           return;
-        this.condition = optimizeExpr(this.condition, names4, constants);
+        this.condition = optimizeExpr(this.condition, names5, constants);
         return this;
       }
       get names() {
-        const names4 = super.names;
-        addExprNames(names4, this.condition);
+        const names5 = super.names;
+        addExprNames(names5, this.condition);
         if (this.else)
-          addNames(names4, this.else.names);
-        return names4;
+          addNames(names5, this.else.names);
+        return names5;
       }
     };
     If.kind = "if";
@@ -89371,10 +89372,10 @@ var require_codegen = __commonJS({
       render(opts) {
         return `for(${this.iteration})` + super.render(opts);
       }
-      optimizeNames(names4, constants) {
-        if (!super.optimizeNames(names4, constants))
+      optimizeNames(names5, constants) {
+        if (!super.optimizeNames(names5, constants))
           return;
-        this.iteration = optimizeExpr(this.iteration, names4, constants);
+        this.iteration = optimizeExpr(this.iteration, names5, constants);
         return this;
       }
       get names() {
@@ -89395,8 +89396,8 @@ var require_codegen = __commonJS({
         return `for(${varKind} ${name}=${from}; ${name}<${to}; ${name}++)` + super.render(opts);
       }
       get names() {
-        const names4 = addExprNames(super.names, this.from);
-        return addExprNames(names4, this.to);
+        const names5 = addExprNames(super.names, this.from);
+        return addExprNames(names5, this.to);
       }
     };
     var ForIter = class extends For {
@@ -89410,10 +89411,10 @@ var require_codegen = __commonJS({
       render(opts) {
         return `for(${this.varKind} ${this.name} ${this.loop} ${this.iterable})` + super.render(opts);
       }
-      optimizeNames(names4, constants) {
-        if (!super.optimizeNames(names4, constants))
+      optimizeNames(names5, constants) {
+        if (!super.optimizeNames(names5, constants))
           return;
-        this.iterable = optimizeExpr(this.iterable, names4, constants);
+        this.iterable = optimizeExpr(this.iterable, names5, constants);
         return this;
       }
       get names() {
@@ -89455,20 +89456,20 @@ var require_codegen = __commonJS({
         (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNodes();
         return this;
       }
-      optimizeNames(names4, constants) {
+      optimizeNames(names5, constants) {
         var _a3, _b;
-        super.optimizeNames(names4, constants);
-        (_a3 = this.catch) === null || _a3 === void 0 ? void 0 : _a3.optimizeNames(names4, constants);
-        (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNames(names4, constants);
+        super.optimizeNames(names5, constants);
+        (_a3 = this.catch) === null || _a3 === void 0 ? void 0 : _a3.optimizeNames(names5, constants);
+        (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNames(names5, constants);
         return this;
       }
       get names() {
-        const names4 = super.names;
+        const names5 = super.names;
         if (this.catch)
-          addNames(names4, this.catch.names);
+          addNames(names5, this.catch.names);
         if (this.finally)
-          addNames(names4, this.finally.names);
-        return names4;
+          addNames(names5, this.finally.names);
+        return names5;
       }
     };
     var Catch = class extends BlockNode {
@@ -89752,15 +89753,15 @@ var require_codegen = __commonJS({
       }
     };
     exports.CodeGen = CodeGen;
-    function addNames(names4, from) {
+    function addNames(names5, from) {
       for (const n in from)
-        names4[n] = (names4[n] || 0) + (from[n] || 0);
-      return names4;
+        names5[n] = (names5[n] || 0) + (from[n] || 0);
+      return names5;
     }
-    function addExprNames(names4, from) {
-      return from instanceof code_1._CodeOrName ? addNames(names4, from.names) : names4;
+    function addExprNames(names5, from) {
+      return from instanceof code_1._CodeOrName ? addNames(names5, from.names) : names5;
     }
-    function optimizeExpr(expr, names4, constants) {
+    function optimizeExpr(expr, names5, constants) {
       if (expr instanceof code_1.Name)
         return replaceName(expr);
       if (!canOptimize(expr))
@@ -89776,18 +89777,18 @@ var require_codegen = __commonJS({
       }, []));
       function replaceName(n) {
         const c = constants[n.str];
-        if (c === void 0 || names4[n.str] !== 1)
+        if (c === void 0 || names5[n.str] !== 1)
           return n;
-        delete names4[n.str];
+        delete names5[n.str];
         return c;
       }
       function canOptimize(e2) {
-        return e2 instanceof code_1._Code && e2._items.some((c) => c instanceof code_1.Name && names4[c.str] === 1 && constants[c.str] !== void 0);
+        return e2 instanceof code_1._Code && e2._items.some((c) => c instanceof code_1.Name && names5[c.str] === 1 && constants[c.str] !== void 0);
       }
     }
-    function subtractNames(names4, from) {
+    function subtractNames(names5, from) {
       for (const n in from)
-        names4[n] = (names4[n] || 0) - (from[n] || 0);
+        names5[n] = (names5[n] || 0) - (from[n] || 0);
     }
     function not(x) {
       return typeof x == "boolean" || typeof x == "number" || x === null ? !x : (0, code_1._)`!${par(x)}`;
@@ -89997,7 +89998,7 @@ var require_names = __commonJS({
     init_define_TOOL_CATALOG();
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
-    var names4 = {
+    var names5 = {
       // validation function arguments
       data: new codegen_1.Name("data"),
       // data passed to validation function
@@ -90026,7 +90027,7 @@ var require_names = __commonJS({
       jsonLen: new codegen_1.Name("jsonLen"),
       jsonPart: new codegen_1.Name("jsonPart")
     };
-    exports.default = names4;
+    exports.default = names5;
   }
 });
 
@@ -92196,9 +92197,9 @@ var require_utils = __commonJS({
           const hex3 = input.slice(i + 1, i + 3);
           if (isHexPair(hex3)) {
             const normalizedHex = hex3.toUpperCase();
-            const decoded6 = String.fromCharCode(parseInt(normalizedHex, 16));
-            if (decodeUnreserved && isUnreserved(decoded6)) {
-              output += decoded6;
+            const decoded5 = String.fromCharCode(parseInt(normalizedHex, 16));
+            if (decodeUnreserved && isUnreserved(decoded5)) {
+              output += decoded5;
             } else {
               output += "%" + normalizedHex;
             }
@@ -92217,9 +92218,9 @@ var require_utils = __commonJS({
           const hex3 = input.slice(i + 1, i + 3);
           if (isHexPair(hex3)) {
             const normalizedHex = hex3.toUpperCase();
-            const decoded6 = String.fromCharCode(parseInt(normalizedHex, 16));
-            if (decoded6 !== "." && isUnreserved(decoded6)) {
-              output += decoded6;
+            const decoded5 = String.fromCharCode(parseInt(normalizedHex, 16));
+            if (decoded5 !== "." && isUnreserved(decoded5)) {
+              output += decoded5;
             } else {
               output += "%" + normalizedHex;
             }
@@ -97016,14 +97017,14 @@ function isValidJWT(jwt2, alg) {
     if (!header)
       return false;
     const base643 = header.replace(/-/g, "+").replace(/_/g, "/").padEnd(header.length + (4 - header.length % 4) % 4, "=");
-    const decoded6 = JSON.parse(atob(base643));
-    if (typeof decoded6 !== "object" || decoded6 === null)
+    const decoded5 = JSON.parse(atob(base643));
+    if (typeof decoded5 !== "object" || decoded5 === null)
       return false;
-    if ("typ" in decoded6 && decoded6?.typ !== "JWT")
+    if ("typ" in decoded5 && decoded5?.typ !== "JWT")
       return false;
-    if (!decoded6.alg)
+    if (!decoded5.alg)
       return false;
-    if (alg && decoded6.alg !== alg)
+    if (alg && decoded5.alg !== alg)
       return false;
     return true;
   } catch {
@@ -122436,8 +122437,8 @@ var FIELD_KEEPS = ["optionDisplayType", "isAllowedCustomOption", "parentId", "po
 var fileField = ({ dataType, picklistOptions }) => {
   if (dataType !== "FILE_UPLOAD") return {};
   if (!picklistOptions?.length) {
-    const { picklistOptions: _, ...names4 } = FILE_NAMES;
-    return { keeps: FIELD_KEEPS, names: names4, keys: [...FIELD_KEYS, ...Object.keys(names4)] };
+    const { picklistOptions: _, ...names5 } = FILE_NAMES;
+    return { keeps: FIELD_KEEPS, names: names5, keys: [...FIELD_KEYS, ...Object.keys(names5)] };
   }
   return { keeps: FIELD_KEEPS, names: FILE_NAMES, keys: [...FIELD_KEYS, ...Object.keys(FILE_NAMES)], empties: ["placeholder", "picklistOptions"], also: { picklistOptions: ["options"] } };
 };
@@ -122515,8 +122516,8 @@ var partsOf = (path) => {
 function savedRoute(method, path) {
   const parts = partsOf(path);
   for (const [route2, row] of Object.entries(ROUTE_SAVES)) {
-    const [verb, template] = route2.split(" "), names4 = template.split("/");
-    if (verb === method && names4.length === parts.length && names4.every((n, i) => n.startsWith("{") ? parts[i] !== "" : n.toLowerCase() === parts[i].toLowerCase())) return { route: route2, row, params: Object.fromEntries(names4.flatMap((n, i) => n.startsWith("{") ? [[n.slice(1, -1), parts[i]]] : [])) };
+    const [verb, template] = route2.split(" "), names5 = template.split("/");
+    if (verb === method && names5.length === parts.length && names5.every((n, i) => n.startsWith("{") ? parts[i] !== "" : n.toLowerCase() === parts[i].toLowerCase())) return { route: route2, row, params: Object.fromEntries(names5.flatMap((n, i) => n.startsWith("{") ? [[n.slice(1, -1), parts[i]]] : [])) };
   }
   return null;
 }
@@ -122808,8 +122809,8 @@ function listOf2(element, value, at4) {
 }
 var SAME = [["intent", "query", "search", "q", "keywords", "keyword", "text", "searchTerm"], ["limit", "maxResults", "count", "topK"]];
 var plain = (key) => key.toLowerCase().replace(/[^a-z0-9]/g, "");
-var has = (names4, key) => names4.some((name) => plain(name) === plain(key));
-var isSameWord = (a, b) => SAME.some((names4) => has(names4, a) && has(names4, b));
+var has = (names5, key) => names5.some((name) => plain(name) === plain(key));
+var isSameWord = (a, b) => SAME.some((names5) => has(names5, a) && has(names5, b));
 function readArgs(shape, args, { also = {}, ignores = [], joins = [] } = {}, at4 = { reads: false, path: [], lists: [], texts: [] }) {
   if (!isObject2(args)) return args;
   const out = { ...args };
@@ -122819,7 +122820,7 @@ function readArgs(shape, args, { also = {}, ignores = [], joins = [] } = {}, at4
       if (reads && out[key] === null && !accepts(shape[key], null) && accepts(shape[key], void 0)) delete out[key];
     } else if (has(ignores, key)) delete out[key];
     else {
-      const group = reads ? SAME.find((names4) => has(names4, key)) ?? [] : [];
+      const group = reads ? SAME.find((names5) => has(names5, key)) ?? [] : [];
       const meant3 = Object.keys(shape).filter((name) => plain(name) === plain(key) || has(also[name] ?? [], key) || group.includes(name));
       if (meant3.length === 1 && out[meant3[0]] === void 0) {
         out[meant3[0]] = out[key];
@@ -133651,8 +133652,8 @@ function placeStyles(meta3, named5, node = {}) {
   const isText = TEXT_KINDS.has(meta3);
   const isPart = (own) => WIDTHS.some((key) => isPercent(widthAt(own, key)));
   const isFixed = (own) => isWidth(widthAt(own, "width")) && !isPercent(widthAt(own, "width"));
-  const names4 = (layer, keys) => keys.some((key) => named5[layer]?.[key] !== void 0);
-  const isPlacing = (own, box) => names4(own, [...WIDTHS, "margin", ...LEFT_RIGHT]) || names4(box, ["margin", ...LEFT_RIGHT]);
+  const names5 = (layer, keys) => keys.some((key) => named5[layer]?.[key] !== void 0);
+  const isPlacing = (own, box) => names5(own, [...WIDTHS, "margin", ...LEFT_RIGHT]) || names5(box, ["margin", ...LEFT_RIGHT]);
   const isAlignedBy = (own, box) => ALIGNED.includes(meta3) && [own, ...meta3 === "button" ? [box] : []].some((layer) => cssValue(named5[layer]?.textAlign) !== void 0) && ![own, box].some((layer) => LEFT_RIGHT.some((side) => isAuto(marginOf(named5[layer], side))));
   const noWidth = (keys) => `${keys.join(", ")} auto shows nothing: this ${meta3} is as wide as its column; name a width in % too, or a maxWidth`;
   const holderOf = (own) => {
@@ -133727,12 +133728,12 @@ function placeStyles(meta3, named5, node = {}) {
   for (const [own, box] of LAYERS) {
     const isAligned = isAlignedBy(own, box);
     if (!isPlacing(own, box) && !isAligned && !(own !== "styles" && isPlacing("styles", "wrapper"))) continue;
-    if (isPart(own) && names4(own, WIDTHS)) placed.add(own);
+    if (isPart(own) && names5(own, WIDTHS)) placed.add(own);
     const sides = LEFT_RIGHT.filter((side) => isAuto([maps[box], node[box], maps.wrapper, node.wrapper].map((map2) => marginOf(map2, side)).find((x) => x !== void 0)));
     if (!sides.length) continue;
     const how = isPart(own) || !LOOSE.includes(meta3) && !isText && !isFixed(own) ? holderOf(own) : "box";
     if (how === "box" && !isAligned) {
-      if (names4(own, WIDTHS)) placed.add(own);
+      if (names5(own, WIDTHS)) placed.add(own);
       continue;
     }
     const hasMost = isAligned && meta3 !== "button" && isWidth(widthAt(own, "maxWidth"));
@@ -149436,6 +149437,8 @@ function kindCss(node, palette = [], spec = KIND_CSS_SPEC[node?.meta]) {
   return { css };
 }
 var KIND_CSS_KINDS = Object.freeze(Object.keys(KIND_CSS_SPEC));
+var WHOLE_STYLE_KINDS = Object.freeze(new Set(KIND_CSS_KINDS.filter((k) => /^(two-setp-order|one-step-order|store-pdp-v2-|collection-list$|featured-products?$|store-product-)/.test(k))));
+var kindLayerFor = ({ css, refusal: refusal3 }) => ({ handles: (meta3) => WHOLE_STYLE_KINDS.has(meta3), adds: (meta3) => KIND_CSS_KINDS.includes(meta3) && !WHOLE_STYLE_KINDS.has(meta3), css, refusal: refusal3 });
 var kindCssUnverifiedKinds = () => Object.keys(KIND_CSS_SOURCE.checked ?? {}).filter((k) => KIND_CSS_SOURCE.checked[k]?.verified === false);
 
 // core/page-animation.mjs
@@ -156567,7 +156570,7 @@ function splitSelectors(prelude) {
 function copyRulesUnderNewIds(css, map2) {
   if (!css || !map2.size) return "";
   const rename = idRenamer(map2);
-  const names4 = new RegExp(`(?<!${B})c?(${[...map2.keys()].sort((a, b) => b.length - a.length).map(esc2).join("|")})(?!${B})`);
+  const names5 = new RegExp(`(?<!${B})c?(${[...map2.keys()].sort((a, b) => b.length - a.length).map(esc2).join("|")})(?!${B})`);
   const walk5 = (text4) => blocks(text4).map((b) => {
     if (b.body === null) return "";
     if (/^@(media|supports|container|layer)\b/i.test(b.prelude)) {
@@ -156575,14 +156578,14 @@ function copyRulesUnderNewIds(css, map2) {
       return inner2 ? `${b.prelude}{${inner2}}` : "";
     }
     if (b.prelude.startsWith("@")) return "";
-    const sel = splitSelectors(b.prelude).filter((s) => names4.test(s));
+    const sel = splitSelectors(b.prelude).filter((s) => names5.test(s));
     return sel.length ? `${sel.map(rename).join(",")}{${b.body}}` : "";
   }).join("");
   return walk5(css);
 }
 function stripRulesNaming(css, ids3) {
   if (!css || !ids3.length) return css;
-  const names4 = new RegExp(`(?<!${B})c?(${[...ids3].sort((a, b) => b.length - a.length).map(esc2).join("|")})(?!${B})`);
+  const names5 = new RegExp(`(?<!${B})c?(${[...ids3].sort((a, b) => b.length - a.length).map(esc2).join("|")})(?!${B})`);
   const walk5 = (text4) => blocks(text4).map((b) => {
     if (b.body === null) return b.raw ?? `${b.prelude};`;
     if (/^@(media|supports|container|layer)\b/i.test(b.prelude)) {
@@ -156591,7 +156594,7 @@ function stripRulesNaming(css, ids3) {
     }
     if (b.prelude.startsWith("@")) return `${b.prelude}{${b.body}}`;
     const sels = splitSelectors(b.prelude);
-    const keep2 = sels.filter((x) => !names4.test(x));
+    const keep2 = sels.filter((x) => !names5.test(x));
     if (keep2.length === sels.length) return `${b.prelude}{${b.body}}`;
     return keep2.length ? `${keep2.join(",")}{${b.body}}` : "";
   }).join("");
@@ -157080,10 +157083,10 @@ var MARK = /(?:<|&lt;|&#60;|&#x3c;|%3C)\s{0,3}redacted\s{0,3}(?:>|&gt;|&#62;|&#x
 var ANY_FORM = new RegExp(`${MARK.source}|\\[redacted\\]`, "gi");
 var BRACKETS = new RegExp(`${SECRET_WORD}["'\\\\]{0,4}\\s{0,9}(?:[:=]|(?:is|are)\\b)?\\s{0,9}["'\\\\]{0,4}(?:bearer\\s{1,9})?\\[redacted\\]`, "i");
 var ONLY_BRACKETS = /^\s*\[redacted\]\s*$/i;
-var isMark = (text4, names4) => MARK.test(text4) || BRACKETS.test(text4) || ONLY_BRACKETS.test(text4) && names4.some(namesSecret);
-function marksIn(value, path = [], names4 = []) {
-  if (typeof value === "string") return isMark(value, names4) ? [{ path, text: value }] : [];
-  if (Array.isArray(value)) return value.flatMap((item, i) => marksIn(item, [...path, i], names4));
+var isMark = (text4, names5) => MARK.test(text4) || BRACKETS.test(text4) || ONLY_BRACKETS.test(text4) && names5.some(namesSecret);
+function marksIn(value, path = [], names5 = []) {
+  if (typeof value === "string") return isMark(value, names5) ? [{ path, text: value }] : [];
+  if (Array.isArray(value)) return value.flatMap((item, i) => marksIn(item, [...path, i], names5));
   if (value === null || typeof value !== "object") return [];
   return Object.entries(value).flatMap(([key, item]) => [...MARK.test(key) ? [{ path, text: key }] : [], ...marksIn(item, [...path, key], [key, ...key === "value" ? [value.key, value.name] : []])]);
 }
@@ -157107,10 +157110,10 @@ var OWN_HANDLING = Object.freeze({
 var isReader2 = (tool) => tool.readOnly === true || Boolean(tool.capabilities?.length) && tool.capabilities.every((c) => c.method === "GET");
 var nameOf = (path) => path.map((p2, i) => typeof p2 === "number" ? `[${p2}]` : `${i ? "." : ""}${/^[A-Za-z][\w-]{0,39}$/.test(p2) ? p2 : "\u2026"}`).join("") || "a key";
 function refusal(places2) {
-  const names4 = [...new Set(places2)];
+  const names5 = [...new Set(places2)];
   return fail(
     CODES.VALIDATION_FAILED,
-    `"${REDACTED}" (or a text like it) in ${names4.slice(0, 5).join(", ")}${names4.length > 5 ? ` and ${names4.length - 5} more` : ""} is a mark: it stands for a secret that was hidden when this text was read. To write the mark would destroy the real secret.`,
+    `"${REDACTED}" (or a text like it) in ${names5.slice(0, 5).join(", ")}${names5.length > 5 ? ` and ${names5.length - 5} more` : ""} is a mark: it stands for a secret that was hidden when this text was read. To write the mark would destroy the real secret.`,
     "Nothing was written. Make this change in HighLevel. Do not send this call again without the named part: some tools delete or empty a part that is missing."
   );
 }
@@ -157997,8 +158000,8 @@ function putBack(sent, stored2) {
     const entries = Object.entries(now).map(([shownKey, v]) => {
       let k = shownKey;
       if (shownKey.includes(REDACTED) && at2(was, shownKey) === void 0) {
-        const names4 = Object.keys(isObject5(was) ? was : {}).filter((name) => Object.keys(scrubSecrets({ [name]: 0 }))[0] === shownKey);
-        if (names4.length === 1 && isSure) [k] = names4;
+        const names5 = Object.keys(isObject5(was) ? was : {}).filter((name) => Object.keys(scrubSecrets({ [name]: 0 }))[0] === shownKey);
+        if (names5.length === 1 && isSure) [k] = names5;
         else lost.push(`${place} (a name)`);
       }
       const [value, part2] = walk5(v, at2(was, k), `${place}.${k === shownKey ? k : "\u2026"}`, isSure, k);
@@ -158220,7 +158223,7 @@ function putRule(level, selector, wanted) {
   }
   const list8 = wanted.filter((d) => d.value === GONE ? true : plain3(now.get(d.prop) ?? "") !== plain3(d.value));
   if (!list8.length) return level;
-  const names4 = new Set(list8.map((d) => d.prop));
+  const names5 = new Set(list8.map((d) => d.prop));
   const gone = list8.filter((d) => d.value === GONE).map((d) => d.prop);
   const place = /* @__PURE__ */ new Map();
   const over = [];
@@ -158240,7 +158243,7 @@ function putRule(level, selector, wanted) {
     if (!isOurs(block)) return [block];
     const before = listOf4.get(block);
     const split2 = [...gone, ...over.filter(([, home]) => ours.indexOf(block) > home).map(([name]) => name)];
-    const rest = withSides(before, split2).filter((d) => !names4.has(d.prop) && !isOver(block, d.prop));
+    const rest = withSides(before, split2).filter((d) => !names5.has(d.prop) && !isOver(block, d.prop));
     const own = [...rest, ...place.get(block) ?? []];
     if (own.length === before.length && own.every((d, i) => d.text === before[i].text)) return [block];
     const others = splitSelectors(block.prelude).filter((s) => plain3(s) !== selector);
@@ -158269,11 +158272,36 @@ var isPartOf = (group, whole) => {
   return Boolean(a && b) && a[0] >= b[0] && a[1] <= b[1] && plain3(group.prelude) !== plain3(whole.prelude);
 };
 var hasAny = (group, selector, wanted) => {
-  const names4 = new Set(wanted.map((d) => d.prop));
-  return blocks(group.body).some((r) => r.body !== null && splitSelectors(r.prelude).some((s) => plain3(s) === selector) && declarationsOf(r.body).some((d) => names4.has(d.prop)));
+  const names5 = new Set(wanted.map((d) => d.prop));
+  return blocks(group.body).some((r) => r.body !== null && splitSelectors(r.prelude).some((s) => plain3(s) === selector) && declarationsOf(r.body).some((d) => names5.has(d.prop)));
 };
 var isPhone = (group) => (widthsOf(group)?.[1] ?? Infinity) <= 767;
 var beats = (block, group, selector, wanted) => isGroup2(block) ? (isPartOf(group, block) || isPhone(group) && isPartOf(block, group)) && hasAny(block, selector, wanted) : block.body !== null && !block.prelude.startsWith("@") && splitSelectors(block.prelude).some((s) => plain3(s) === selector);
+function changesOf(before, after) {
+  const list8 = (css) => {
+    const out = /* @__PURE__ */ new Map();
+    const rule2 = (group, r) => {
+      if (r.body !== null) for (const selector of splitSelectors(r.prelude)) for (const d of declarationsOf(r.body)) {
+        const key = JSON.stringify([group, plain3(selector), d.prop]);
+        out.delete(key);
+        out.set(key, d.value);
+      }
+    };
+    for (const b of blocks(css ?? "")) {
+      if (b.body === null) continue;
+      if (isGroup2(b)) for (const r of blocks(b.body)) rule2(b.prelude, r);
+      else rule2("", b);
+    }
+    return out;
+  };
+  const was = list8(before), is = list8(after);
+  const all = [...[...was.keys()].filter((k) => !is.has(k)).map((k) => [k, GONE]), ...[...is].filter(([k, v]) => was.get(k) !== v)];
+  return all.map(([key, value]) => {
+    const [group, selector, prop] = JSON.parse(key);
+    const css = `${selector}{${prop}:${value}}`;
+    return group ? `${group}{${css}}` : css;
+  }).join("");
+}
 function mergeCss(sheet, added) {
   let level = blocks(sheet ?? "");
   for (const block of blocks(added ?? "")) {
@@ -158443,8 +158471,9 @@ var fontSlug = (family) => `--${String(family).trim().replace(/'/g, "").replace(
 var GENERIC = /* @__PURE__ */ new Set(["inherit", "initial", "unset", "revert", "serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif", "ui-sans-serif", "ui-monospace", "emoji", "math", "fangsong", ""]);
 var ON_EVERY_DEVICE = /* @__PURE__ */ new Set(["arial", "arial black", "helvetica", "helvetica neue", "georgia", "times", "times new roman", "verdana", "tahoma", "trebuchet ms", "courier", "courier new", "segoe ui", "lucida grande", "lucida console", "lucida sans unicode", "-apple-system", "blinkmacsystemfont"]);
 var isWebFont = (family) => !ON_EVERY_DEVICE.has(String(family).trim().toLowerCase());
+var NOT_AT_GOOGLE = /^(font ?awesome\b|customhl-)/i;
 var familyOf = (value, vars, seen = /* @__PURE__ */ new Set()) => {
-  const raw2 = String(value ?? "").trim().replace(/^['"]|['"]$/g, "");
+  const raw2 = String(value ?? "").replace(/!\s*important\s*$/i, "").trim().replace(/^['"]|['"]$/g, "");
   const named5 = /^var\(\s*(--[\w-]+)\s*(?:,\s*([^)]+))?\)$/i.exec(raw2);
   if (named5) {
     if (seen.has(named5[1])) return named5[2] ? familyOf(named5[2], vars, seen) : "";
@@ -158452,10 +158481,15 @@ var familyOf = (value, vars, seen = /* @__PURE__ */ new Set()) => {
     return familyOf(vars.get(named5[1]) ?? named5[2] ?? "", vars, seen);
   }
   if (raw2.includes(",")) return familyOf(raw2.split(",")[0], vars, seen);
-  return raw2 && !GENERIC.has(raw2.toLowerCase()) && !/[%()<>]/.test(raw2) ? raw2 : "";
+  return raw2 && !GENERIC.has(raw2.toLowerCase()) && !NOT_AT_GOOGLE.test(raw2) && !/[%()<>!]/.test(raw2) ? raw2 : "";
 };
 function fontsNamedIn(text4) {
-  const css = String(text4 ?? ""), out = [], vars = /* @__PURE__ */ new Map();
+  const own = /* @__PURE__ */ new Set(), out = [], vars = /* @__PURE__ */ new Map();
+  const css = String(text4 ?? "").replace(/@font-face\s*\{[^}]*\}/gi, (face) => {
+    const name = familyOf(/font-family\s*:\s*([^;}]+)/i.exec(face)?.[1], /* @__PURE__ */ new Map());
+    if (name) own.add(name.toLowerCase());
+    return "";
+  });
   for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;}{]+)/g)) vars.set(m[1], m[2].trim());
   const partsOf4 = (stack) => {
     const parts = [];
@@ -158483,18 +158517,18 @@ function fontsNamedIn(text4) {
     if (sized) take(sized[1]);
   }
   for (const m of css.matchAll(/family=([^&"'<>\s]+)/gi)) {
-    let decoded6 = m[1].replace(/\+/g, " ");
+    let decoded5 = m[1].replace(/\+/g, " ");
     try {
-      decoded6 = decodeURIComponent(decoded6);
+      decoded5 = decodeURIComponent(decoded5);
     } catch {
       continue;
     }
-    for (const part of decoded6.split("|")) {
+    for (const part of decoded5.split("|")) {
       const name = part.split(":")[0].trim();
-      if (name && !GENERIC.has(name.toLowerCase()) && !/[%()<>]/.test(name)) out.push(name);
+      if (name && !GENERIC.has(name.toLowerCase()) && !NOT_AT_GOOGLE.test(name) && !/[%()<>!]/.test(name)) out.push(name);
     }
   }
-  return out;
+  return out.filter((name) => !own.has(name.toLowerCase()));
 }
 function fontRegistry(initial = []) {
   const bySlug = /* @__PURE__ */ new Map();
@@ -158816,10 +158850,10 @@ var NOTE_OLD_RULES = "note: the old rules of this node were not found verbatim (
 function straySetKeys(o, takes) {
   const stray = Object.keys(o).filter((k) => k !== "op" && k !== "nodeId" && o[k] !== void 0 && !takes.includes(k));
   if (!stray.length) return null;
-  const names4 = stray.map((k) => isPrintable(k) ? k : "(name withheld)").join(", ");
-  if (takes === ELEMENT_SET && stray.every((k) => SECTION_SET.includes(k))) return `${names4}: only a section takes ${stray.length > 1 ? "these" : "this"}; use the section's id, or styles and extra for this node`;
-  if (stray.some((k) => ["html", "text", "content"].includes(k))) return `set does not take ${names4}: the text goes in extra: {text: {value: "<p>\u2026</p>"}}`;
-  return `set does not take ${names4} here; it takes ${takes.filter((k) => k !== "appendCss").join(", ")}`;
+  const names5 = stray.map((k) => isPrintable(k) ? k : "(name withheld)").join(", ");
+  if (takes === ELEMENT_SET && stray.every((k) => SECTION_SET.includes(k))) return `${names5}: only a section takes ${stray.length > 1 ? "these" : "this"}; use the section's id, or styles and extra for this node`;
+  if (stray.some((k) => ["html", "text", "content"].includes(k))) return `set does not take ${names5}: the text goes in extra: {text: {value: "<p>\u2026</p>"}}`;
+  return `set does not take ${names5} here; it takes ${takes.filter((k) => k !== "appendCss").join(", ")}`;
 }
 function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = null } = {}) {
   if (ops[0]?.op === "whole-page") return { pageData: ops[0].page, report: [{ i: 0, op: "whole-page", ...ops[0].row, expect: { page: ops[0].page, before: pageData } }], errors: [] };
@@ -159072,6 +159106,13 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
           if (!changed2.includes("section.general.sectionStyles")) changed2.push("section.general.sectionStyles");
         }
         if (stale) changed2.push(NOTE_OLD_RULES);
+      }
+      if (!hit.isSection && changed2.length && kindLayer?.adds?.(hit.node.meta)) {
+        const palette = next.general?.general?.colors;
+        const why = kindLayer.refusal(hit.node, palette);
+        if (why) changed2.push(`note: ${why}. The change is stored and its ordinary style is written; the style that only a ${hit.node.meta} has follows when the page is saved once in the page builder`);
+        else if (!kindLayer.refusal(beforeNode, palette)) write2(changesOf(kindLayer.css(beforeNode, palette), kindLayer.css(hit.node, palette)));
+        else write2(kindLayer.css(hit.node, palette));
       }
       if (!changed2.length) {
         report.push({ i, op: "set", nodeId: o.nodeId, error: `this set changes nothing: give at least one value in ${ELEMENT_SET.filter((k) => k !== "appendCss").join(", ")}` });
@@ -159691,13 +159732,13 @@ function nonCanonicalPathReason(path) {
   if (CONTROL.test(s)) return "it contains a control character (tab, CR, LF or similar), which fetch silently drops";
   if (s.includes("#")) return "it contains a #: nothing behind it is sent (a # that belongs to a value is written %23)";
   const pathPart = s.split("?")[0];
-  const decoded6 = decodeOnce(pathPart);
-  if (CONTROL.test(decoded6)) return "it contains a percent-encoded control character";
-  if (pathPart.includes("\\") || decoded6.includes("\\")) return "it contains a backslash, which fetch reads as `/`";
+  const decoded5 = decodeOnce(pathPart);
+  if (CONTROL.test(decoded5)) return "it contains a percent-encoded control character";
+  if (pathPart.includes("\\") || decoded5.includes("\\")) return "it contains a backslash, which fetch reads as `/`";
   const dotSegment = (p2) => p2.split("/").some((seg2) => seg2 === "." || seg2 === "..");
-  if (dotSegment(pathPart) || dotSegment(decoded6)) return "it contains a `.` or `..` segment (raw or %2e-encoded), which resolves to a different route";
+  if (dotSegment(pathPart) || dotSegment(decoded5)) return "it contains a `.` or `..` segment (raw or %2e-encoded), which resolves to a different route";
   const wire = wirePathname(pathPart);
-  if (wire === null || decodeOnce(wire) !== decoded6) return `it resolves to ${JSON.stringify(wire)} on the wire, not to the path given`;
+  if (wire === null || decodeOnce(wire) !== decoded5) return `it resolves to ${JSON.stringify(wire)} on the wire, not to the path given`;
   return null;
 }
 var REVERSIBLE_LABS = /* @__PURE__ */ new Set([
@@ -160541,8 +160582,8 @@ function verifyEdit(expected, before, got) {
   const add = (id, path, want, have) => {
     if (seen.has(`${id} ${path}`)) return;
     seen.add(`${id} ${path}`);
-    const names4 = { want: nameOf8(want), have: nameOf8(have) };
-    differences.push({ kind: "changed", step: nameOf8(id) ?? id, path, ...names4.want || names4.have ? { pointsTo: names4.have, expected: names4.want } : {} });
+    const names5 = { want: nameOf8(want), have: nameOf8(have) };
+    differences.push({ kind: "changed", step: nameOf8(id) ?? id, path, ...names5.want || names5.have ? { pointsTo: names5.have, expected: names5.want } : {} });
   };
   for (const m of report.valueMismatches) add(m.id, m.path, m.expected, m.actual);
   for (const { id, path } of report.removedStillHeld ?? []) {
@@ -161775,10 +161816,11 @@ var WRITE_RULES = {
   },
   // ---- email templates ----
   create_email_template: { next: at3("list_email_templates"), inTool: true },
-  update_email_template: { next: at3("list_email_templates"), inTool: true },
+  update_email_template: { next: at3("list_email_templates"), inTool: true, reads: ["POST /workflows/es/search"] },
   delete_email_template: {
     next: at3("list_email_templates"),
     inTool: true,
+    reads: ["POST /workflows/es/search"],
     writes: [changed({ on: "DELETE /emails/builder/{locationId}/{templateId}", again: "/emails/builder" })]
   },
   // ---- any route ----
@@ -162048,8 +162090,8 @@ function keepParts(state2, o, account, sent, other) {
 }
 var namesOther = (v, isOurs) => Array.isArray(v) ? v.some((x) => namesOther(x, isOurs)) : isMap4(v) && (!accountsOf(v).every(isOurs) || Object.values(v).some((x) => namesOther(x, isOurs)));
 var madeIn = (json3, path) => {
-  const route2 = plain4(partsOf3(path).filter((part) => !isObjectId(part)).join("")), names4 = (key) => key !== "data" && kindOf2(key).length > 2 && route2.includes(kindOf2(key));
-  return layersOf(json3).flatMap((top) => [top, ...Object.entries(top).filter(([key, part]) => isMap4(part) && names4(key)).map(([, part]) => part)]);
+  const route2 = plain4(partsOf3(path).filter((part) => !isObjectId(part)).join("")), names5 = (key) => key !== "data" && kindOf2(key).length > 2 && route2.includes(kindOf2(key));
+  return layersOf(json3).flatMap((top) => [top, ...Object.entries(top).filter(([key, part]) => isMap4(part) && names5(key)).map(([, part]) => part)]);
 };
 function rememberMade(state2, json3, path, account, sent, other) {
   if (namesOther(json3, (id) => id === account)) return;
@@ -162219,11 +162261,11 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     }
     const theirsNamed = alien();
     if (theirsNamed) return isOf(theirsNamed.id, `"${nameOf3(theirsNamed.at) || "a value"}" in this ${method} request`);
-    const names4 = unknown2();
-    if (!open2.size && !names4.length || args.ownerUnknown === "checked") return null;
+    const names5 = unknown2();
+    if (!open2.size && !names5.length || args.ownerUnknown === "checked") return null;
     const i = Math.max(...open2), read = said5.get(i), word = /^[A-Za-z][A-Za-z_-]{0,39}$/.test(parts[i - 1] ?? "") && !isObjectId(parts[i - 1]) ? parts[i - 1] : "";
     const lists = i > at4[0] && at4.every((x) => x === i || !open2.has(x)) && rowOf3("GET", wire.slice(0, i).join("/")) ? `Ask GET ${wire.slice(0, i).join("/")} first: it stands below an object that is known as ours now, so the server remembers its rows, and the same call goes through. ` : "";
-    const list8 = [...new Set(names4.map((x) => nameOf3(x.at) ? `"${nameOf3(x.at)}"` : "a value"))].slice(0, 5).join(", ");
+    const list8 = [...new Set(names5.map((x) => nameOf3(x.at) ? `"${nameOf3(x.at)}"` : "a value"))].slice(0, 5).join(", ");
     return fail(
       CODES.LOCATION_FORBIDDEN,
       `nobody can say whose object ${[open2.size && `${word ? `"${word}" in ` : ""}the path of this ${method} request names`, list8 && `${list8} in this ${method} request names`].filter(Boolean).join(", and whose object ")}: HighLevel takes the id of every account of this login`,
@@ -162956,9 +162998,9 @@ var namesOf = (row) => isRecord(row) ? ROW_NAMES.filter((k) => ["string", "numbe
 var isSameBut = (sent, stored2) => typeof sent === "string" && sent.includes(REDACTED) || (Array.isArray(sent) ? Array.isArray(stored2) && sent.length === stored2.length && sent.every((v, i) => isSameBut(v, stored2[i])) : isRecord(sent) ? isRecord(stored2) && Object.keys(sent).length === Object.keys(stored2).length && Object.entries(sent).every(([k, v]) => Object.hasOwn(stored2, k) && isSameBut(v, stored2[k])) : Object.is(sent, stored2));
 function isSameRow(sent, stored2, i) {
   if (!Array.isArray(stored2)) return false;
-  const names4 = namesOf(sent[i]);
-  const has3 = (row) => isRecord(row) && names4.every((k) => row[k] === sent[i][k]);
-  if (names4.length && stored2.filter(has3).length <= 1) return has3(stored2[i]);
+  const names5 = namesOf(sent[i]);
+  const has3 = (row) => isRecord(row) && names5.every((k) => row[k] === sent[i][k]);
+  if (names5.length && stored2.filter(has3).length <= 1) return has3(stored2[i]);
   return isSameBut(sent, stored2);
 }
 function restoreRedactedForValidation(templates, storedTemplates) {
@@ -163106,7 +163148,7 @@ function missingPopupWhy(id, pageData) {
   const rows3 = pageData?.popupsList ?? [];
   const head = !isSet(id) ? "it names no popup" : "its popup is not on this page";
   if (!rows3.length) return head;
-  const names4 = rows3.map(popupName), first = rows3[0], named5 = names4.join(", ");
+  const names5 = rows3.map(popupName), first = rows3[0], named5 = names5.join(", ");
   return popupShows(first) ? `${head}; a click opens the first popup (${popupName(first)}). The popups of this page: ${named5}` : `${head}; the first popup of this page is empty (${popupName(first)}). The popups of this page: ${named5}`;
 }
 function missingPopup(id, page) {
@@ -164222,14 +164264,14 @@ var isSafePathSegment = (value) => {
     if (UNSAFE_IN_SEGMENT.test(current)) return false;
     if (SCHEME_PREFIX.test(current)) return false;
     if (!current.includes("%")) return true;
-    let decoded6;
+    let decoded5;
     try {
-      decoded6 = decodeURIComponent(current);
+      decoded5 = decodeURIComponent(current);
     } catch {
       return false;
     }
-    if (decoded6 === current) return true;
-    current = decoded6;
+    if (decoded5 === current) return true;
+    current = decoded5;
   }
   return false;
 };
@@ -166816,7 +166858,9 @@ function makeLinkedAssetsTools(deps) {
 
 // core/workflow-w6c-tools.mjs
 var AB_PATHIDS_FORM = "repeated";
-var STATS_DESCRIPTION = "Read an A/B Test step: contacts entered, converted and rate for each path (an unknown count stays unknown, not zero), the path names, the paths the stats did not report (absent), the winning path if one stands, and the step status. Reads only; it changes nothing. (proof: capture-only until gate G1 reads a published A/B workflow with contacts in it.) A draft has no stats.";
+var DRAFT_WITHOUT_COUNTS = "The workflow is a draft, and HighLevel holds no count for this test. It answers zeros; those zeros are not a result.";
+var DRAFT_WITH_COUNTS = "The workflow is a draft now, so nobody new enters. These are the counts that HighLevel still holds from before.";
+var STATS_DESCRIPTION = "Read an A/B Test step: contacts entered, converted and rate for each path (an unknown count stays unknown, not zero), the path names, the paths the stats did not report (absent), the winning path if one stands, and the step status. Reads only; it changes nothing. (proof: capture-only until gate G1 reads a published A/B workflow with contacts in it.) For a draft that never ran it says that there is no count, and does not report the zeros of HighLevel.";
 var DECLARE_DESCRIPTION = "Declare the leading path of an A/B Test the winner: every NEW contact is routed to it from then on. Without confirm: true it returns CONFIRM_REQUIRED with a preview and makes no request. A winner already declared returns WINNER_ALREADY_DECLARED. (proof: capture-only until gate G2.) Risk: destructive; it routes live contacts and cannot be undone in the UI.";
 function makeW6cTools(deps) {
   const { describe: describe4, schema: schema2, guard: guard2 } = deps;
@@ -166839,21 +166883,16 @@ function makeW6cTools(deps) {
         if (!wf.ok) return fromHttp(wf.status, wf.json);
         const step = stepPathOf2(wf.json, args.stepId);
         if (!step) return fail(CODES.VALIDATION_FAILED, `no A/B Test step '${args.stepId}' in this workflow`, (wf.json?.workflowData?.templates ?? []).some((t) => t?.id === args.stepId && t.type === "workflow_split") ? 'This is a plain Split, not an A/B Test step. get_workflow_step_counts with groupBy ["stepId"] gives one row for each path, and one for each step inside it.' : "Use the step id of a workflow_ab_test step.");
-        if (wf.json?.status === "draft") return ok({
-          stepId: args.stepId,
-          status: "draft",
-          winnerPathId: null,
-          paths: [],
-          absent: (step.attributes?.paths ?? []).map((p2) => p2.id),
-          note: "A draft has no stats. HighLevel answers zeros for a draft; those zeros are not a result. Publish the workflow, then read again."
-        });
         const pathIds = (step.attributes?.paths ?? []).map((p2) => p2.id);
         const query = `workflowId=${wid}&stepId=${encodeURIComponent(args.stepId)}`;
         const stats = await gw.call("GET", `/workflow/${loc2}/split/stats?${query}&${pathIdsQuery(pathIds, AB_PATHIDS_FORM)}`);
         if (!stats.ok) return fromHttp(stats.status, stats.json);
         const exec = await gw.call("GET", `/workflow/${loc2}/split/isExecuted?${query}`);
         if (!exec.ok) return fromHttp(exec.status, exec.json);
-        return ok({ stepId: args.stepId, ...rollupAbStats(stats.json, step.attributes?.paths ?? [], exec.json) });
+        const told = rollupAbStats(stats.json, step.attributes?.paths ?? [], exec.json);
+        if (wf.json?.status !== "draft") return ok({ stepId: args.stepId, ...told });
+        const ran = told.paths.some((p2) => p2.entered > 0 || p2.converted > 0) || told.winnerPathId;
+        return ok(ran ? { stepId: args.stepId, ...told, workflowStatus: "draft", note: DRAFT_WITH_COUNTS } : { stepId: args.stepId, status: "draft", winnerPathId: null, paths: [], absent: pathIds, note: DRAFT_WITHOUT_COUNTS });
       })
     },
     {
@@ -235456,13 +235495,13 @@ function isEmptyLoopTemplate(t) {
 }
 function stepPathOf(templates, id) {
   const byId = new Map(templates.map((t) => [t.id, t]));
-  const names4 = [];
+  const names5 = [];
   const seen = /* @__PURE__ */ new Set();
   for (let cur = byId.get(id); cur && !seen.has(cur.id); cur = byId.get(cur.parentContainerId ?? cur.parent ?? "")) {
     seen.add(cur.id);
-    names4.unshift(cur.name ?? cur.type);
+    names5.unshift(cur.name ?? cur.type);
   }
-  return names4.join(" > ");
+  return names5.join(" > ");
 }
 function checkEmptyLoopBodies(graph) {
   const walk5 = (nodes, path) => {
@@ -235902,7 +235941,7 @@ function stepSender(own, ctx) {
   return { from_name: name ?? (settings.from_name || ACCOUNT.from_name), from_email: email3 ?? (settings.from_email || ACCOUNT.from_email) };
 }
 var count3 = (n) => `(${n} e-mail${n === 1 ? "" : "s"})`;
-var some = (names4) => `${names4.slice(0, 3).map((n) => `'${n}'`).join(", ")}${names4.length > 3 ? ` and ${names4.length - 3} more` : ""}`;
+var some = (names5) => `${names5.slice(0, 3).map((n) => `'${n}'`).join(", ")}${names5.length > 3 ? ` and ${names5.length - 3} more` : ""}`;
 function senderLine(templates, settings) {
   const mails = (templates ?? []).filter((t) => t?.type === "email");
   if (!mails.length) return null;
@@ -237678,7 +237717,7 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
       const afterEnd = n.afterEnd ?? "route_to_winner";
       if (afterEnd !== "route_to_winner" && afterEnd !== "keep_splitting")
         throw new IRError("ab_test_after_end_unknown", `ab_test_after_end_unknown: afterEnd '${afterEnd}' is not route_to_winner or keep_splitting.`);
-      const names4 = n.paths.map((p2, pi) => p2.name ?? `Path ${String.fromCharCode(65 + pi)}`);
+      const names5 = n.paths.map((p2, pi) => p2.name ?? `Path ${String.fromCharCode(65 + pi)}`);
       const condId = mint(ctx, id, "metric:condition:0");
       const extras = {
         metric: { kind: "event", matchCriteria: { segments: [{ op: "or", conditions: [{ id: condId, goal_condition: n.metric.goal, extras: n.metric.goalExtras ?? {} }] }] } },
@@ -237698,8 +237737,8 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
           name: n.name ?? "A/B Test",
           cat: "multi-path",
           type: "workflow_ab_test",
-          transitions: names4.map((nm, pi) => ({ id: pathIds[pi], name: nm, condition: nm, conditionType: "default", isPrimaryBranch: false, description: "", attributes: {} })),
-          paths: names4.map((nm, pi) => ({ name: nm, id: pathIds[pi] })),
+          transitions: names5.map((nm, pi) => ({ id: pathIds[pi], name: nm, condition: nm, conditionType: "default", isPrimaryBranch: false, description: "", attributes: {} })),
+          paths: names5.map((nm, pi) => ({ name: nm, id: pathIds[pi] })),
           extras
         }
       };
@@ -237710,7 +237749,7 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
         templates.push({
           id: pathIds[pi],
           type: "transition",
-          name: names4[pi],
+          name: names5[pi],
           cat: "transition",
           parentKey: id,
           parent: id,
@@ -240313,759 +240352,43 @@ function replaceTagInTriggerConditions(conditions, oldTag, newTag) {
 }
 
 // core/webhook-test-tools.mjs
-var SECRET_HEADER = /^(set-cookie|authorization|cookie|token-id)$/i;
-var MARK3 = /redacted/i;
-var AUTH_SCHEME = "bearer|basic|digest|token|negotiate|ntlm|kerberos|hawk|spnego";
-var SHORT_SECRET = new RegExp(`(?:${AUTH_SCHEME})(?:\\s*[,;|/:=+.\\-_~]\\s*|\\s+|[^"'\`\u201C\u201D\u2018\u2019\\n]{0,40})?(?:["'\`\u201C\u201D\u2018\u2019\\s]+[^\\s"'\`\u201C\u201D\u2018\u2019]{7,}|["'\`\u201C\u201D\u2018\u2019][^"'\`\u201C\u201D\u2018\u2019]{7,}["'\`\u201C\u201D\u2018\u2019]|[^\\s"'\`\u201C\u201D\u2018\u2019]{7,})|eyJ[\\w-]+\\.[\\w-]+|\\b(?:AKIA|ASIA)[0-9A-Z]{16}\\b`, "i");
-var SPACED_BASIC = new RegExp(`(?:${AUTH_SCHEME})(?:\\s+\\S{1,8}){2,}`, "i");
-var LABELED = /\b(?:authorization|authentication|passphrase|signing[._ -]?key|access[._ -]?key|subscription[._ -]?key|functions[._ -]?key|session|sess|cookie|token|api[._ -]?key|private[._ -]?key|secret|passwd|pwd|password|pass|auth|oauth|hmac|signature|sig|credentials?|sid|jwt|csrf|xsrf|cfid|cftoken|key|hawk|otp|totp|hotp|saml(?:response|request)?|mfa|passcode|pin|2fa|twofa|verification[._ -]?code|sms[._ -]?code|backup[._ -]?codes?|security[._ -]?code|access[._ -]?code|login[._ -]?code|auth[._ -]?code|recovery[._ -]?codes?|email[._ -]?codes?|confirm(?:ation)?[._ -]?codes?|one[._ -]?time[._ -]?codes?|reset[._ -]?codes?|activation[._ -]?codes?)\b[\s\p{P}\p{S}]*\S+/iu;
-var NEARBY2 = /(?:pit-[0-9a-f-]{8,}|(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]+|-----BEGIN [A-Z ]*PRIVATE KEY-----|AIza[0-9A-Za-z_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]+|xox[a-z]-|whsec_[A-Za-z0-9]+|sk-(?:proj-|ant-)?[A-Za-z0-9_-]{16,}|npm_[A-Za-z0-9]+|SG\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|xapp-[A-Za-z0-9-]+|glpat-[A-Za-z0-9_-]+|shpat_[A-Za-z0-9]+|ya29\.[A-Za-z0-9._-]+)/i;
-var INVISIBLE = /[\p{C}\p{M}\u2800]/gu;
-var CONFUSABLE = {
-  \u0392: "B",
-  \u03B2: "b",
-  \u0391: "A",
-  \u03B1: "a",
-  \u0395: "E",
-  \u03B5: "e",
-  \u0399: "I",
-  \u03B9: "i",
-  \u039A: "K",
-  \u03BA: "k",
-  \u039C: "M",
-  \u039D: "N",
-  \u039F: "O",
-  \u03BF: "o",
-  \u03A1: "P",
-  \u03C1: "p",
-  \u03A4: "T",
-  \u03C4: "t",
-  \u03A7: "X",
-  \u03C7: "x",
-  \u03A5: "Y",
-  \u03C5: "y",
-  \u0396: "Z",
-  \u0397: "H",
-  \u0430: "a",
-  \u0410: "A",
-  \u0435: "e",
-  \u0415: "E",
-  \u043E: "o",
-  \u041E: "O",
-  \u0440: "p",
-  \u0420: "P",
-  \u0441: "c",
-  \u0421: "C",
-  \u0443: "y",
-  \u0423: "Y",
-  \u0445: "x",
-  \u0425: "X",
-  \u0456: "i",
-  \u0406: "I",
-  \u0455: "s",
-  \u0405: "S",
-  \u0458: "j",
-  \u0408: "J",
-  "\u0501": "d",
-  \u0261: "g",
-  \u04BB: "h",
-  "\u04CF": "l",
-  \u0412: "B",
-  \u0432: "b",
-  \u0422: "T",
-  \u0442: "t",
-  \u041A: "K",
-  \u043A: "k",
-  \u041C: "M",
-  \u043C: "m",
-  \u041D: "H",
-  \u043D: "n",
-  \u0417: "Z",
-  \u0437: "z",
-  \u0413: "R",
-  \u0433: "r"
-};
-var NAMED = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  nbsp: " ",
-  ensp: " ",
-  emsp: " ",
-  thinsp: " ",
-  numsp: " ",
-  tab: "	",
-  newline: "\n",
-  zwj: "",
-  zwnj: "",
-  sol: "/",
-  colon: ":",
-  plus: "+",
-  ldquo: "\u201C",
-  rdquo: "\u201D",
-  lsquo: "\u2018",
-  rsquo: "\u2019",
-  grave: "`",
-  comma: ",",
-  semi: ";",
-  verbar: "|"
-};
-var decoded5 = (value) => {
-  let text4 = value;
-  for (let i = 0; i < 3; i += 1) {
-    try {
-      const next = decodeURIComponent(text4);
-      if (next === text4) break;
-      text4 = next;
-    } catch {
-      break;
-    }
-  }
-  return text4;
-};
-var htmlDecoded = (value) => value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);?/gi, (all, body3) => {
-  if (body3[0] === "#") {
-    const n = body3[1] === "x" || body3[1] === "X" ? parseInt(body3.slice(2), 16) : Number(body3.slice(1));
-    return Number.isFinite(n) ? String.fromCharCode(n) : all;
-  }
-  return NAMED[body3.toLowerCase()] ?? " ";
-});
-var folded = (value) => [...value].map((ch) => CONFUSABLE[ch] ?? ch).join("");
-var unfolded = (value) => {
-  let text4 = value;
-  for (let i = 0; i < 4; i += 1) {
-    const next = folded(decoded5(htmlDecoded(text4)).replace(INVISIBLE, "").normalize("NFKC"));
-    if (next === text4) break;
-    text4 = next;
-  }
-  return text4;
-};
-var secretText = (value) => {
-  const text4 = leet(value.replace(INVISIBLE, "").replace(/[\p{Z}]/gu, " ").trim());
-  const plain9 = text4.replace(/[\p{P}\p{S}]/gu, "");
-  const glued = plain9.replace(/\s+/g, "");
-  const gluedSafe = plain9.replace(/\b(?:monkey|turkey|donkey|hockey|jockey|keyword|keywords|keyboard|keynote|passenger|passengers|passage|passport|author|authors|authority|signature|signatures|signal|signals|decoded|encoded|decode|encode|barcode|unicode|business|businesses|success|message|status|ready|pending|please|this|that|sign|keys?|here|now|are|is|was|were|the)\b/gi, " ").replace(/\s+/g, "");
-  const labeledHit = (sample) => {
-    const compactSample = sample.replace(/[^A-Za-z0-9]/g, "");
-    if (ordinaryOnly(compactSample) || ordinaryStem(compactSample)) return false;
-    if (/^signatures?\s+(?:(?:is|was|are|were|equals?|of|value|values|for|with|to|the)\s+)*(?:required|needed|missing|present|ready|here|now)\s*$/i.test(sample.trim())) return false;
-    if (!LABELED.test(sample)) return false;
-    const stripped = sample.replace(/\bsignatures?\b/gi, " ").replace(/\bkeys?\b/gi, " ");
-    const sigLeft = (piece) => {
-      const hit = /\bsignatures?\b(.*)$/i.exec(piece);
-      if (!hit) return false;
-      let rest = hit[1].replace(/^[\s\p{P}\p{S}]+/u, "");
-      rest = rest.replace(/^(?:(?:is|was|are|were|equals?|of|value|values|for|with|to|the)\b[\s\p{P}\p{S}]*)+/iu, "");
-      if (!rest || /^(?:required|needed|missing|present|ready|here|now|please|this|that)\b/i.test(rest)) return false;
-      const token = rest.split(/[\s\p{P}\p{S}]+/u)[0] || "";
-      return token.length >= 7 || /[0-9+/=]/.test(token);
-    };
-    const keysLeft = (piece) => {
-      const hit = /\bkeys?\b[\s\p{P}\p{S}]*(\S+)/iu.exec(piece);
-      if (!hit) return false;
-      const token = hit[1];
-      if (ordinaryStem(token.replace(/[^A-Za-z0-9]/g, "")) || wordLike(token)) return false;
-      return /[0-9+/=]/.test(token) || token.replace(/[^A-Za-z0-9]/g, "").length >= 7;
-    };
-    return LABELED.test(stripped) || /\bsignatures?\b\s*[:=]/i.test(sample) || /\bsignatures?\b\s+\S*[0-9+/=]/i.test(sample) || sigLeft(sample) || /\bkeys?\b\s*[:=]/i.test(sample) || keysLeft(sample);
-  };
-  const ordinaryNoteLeft = (sample) => sample.replace(/\b(?:monkey|turkey|donkey|hockey|jockey|keyword|keywords|keyboard|keynote|passenger|passengers|passage|passport|author|authors|authority|signature|signatures|signal|signals|decoded|encoded|decode|encode|barcode|unicode|business|businesses|success|message|status|ready|pending|please|this|that|sign|keys?|here|now|are|is|was|were|the|ok|payload|text|scan|note|data|description|list)\b/gi, " ").replace(/[\p{P}\p{S}]/gu, " ").trim();
-  const leftoverCred = (sample) => /\b(?:signatures?|sign|keys?)\b/i.test(sample) && ordinaryNoteLeft(sample).split(/\s+/).some((token) => token.length >= 7 && !ordinaryStem(token.replace(/[^A-Za-z0-9]/g, "")) && !wordLike(token) && !/^(?:required|needed|missing|present|decoded|encoded|payload|message|description)$/i.test(token));
-  if (MARK3.test(text4) || isSecretShapedValue(text4) || SHORT_SECRET.test(text4) || SPACED_BASIC.test(text4) || labeledHit(text4) || labeledHit(plain9) || leftoverCred(text4) || leftoverCred(plain9) || /\bsignatures?\b(?:\s+(?:is|was|are|were|equals?|of|value|values|for|with|to|the|ready|here|now))*\s+(?!(?:required|needed|missing|present|ready|here|now|please|this|that)\b)\S{7,}/i.test(text4) || /\bsignatures?\b(?:\s+(?:is|was|are|were|equals?|of|value|values|for|with|to|the|ready|here|now))*\s+(?!(?:required|needed|missing|present|ready|here|now|please|this|that)\b)\S{7,}/i.test(plain9) || /(?:authorization|session|sess|cookie|token|secret|password|passwd|pwd|auth|oauth|hmac|signature|sid|jwt|csrf|xsrf|cfid|cftoken|key|hawk|pass|sig|wordpressloggedin|wordpresssec|otp|totp|hotp|saml(?:response|request)?|mfa|passcode|pin|2fa|twofa|verificationcode|smscode|backupcodes?|securitycode|accesscode|logincode|authcode|recoverycodes?|emailcodes?|confirm(?:ation)?codes?|onetimecodes?|resetcodes?|activationcodes?)[A-Za-z0-9+/=_-]{7,}/i.test(gluedSafe) || NEARBY2.test(text4) || containsSecrets(text4)) return true;
-  try {
-    return containsSecrets(JSON.parse(text4));
-  } catch {
-    return false;
-  }
-};
-var INNOCENT_CODE = /^(?:status|error|response|http|country|zip|postal|area|currency|language|product|state|reason|exit|return|result|sku|iso|iana)codes?\d*$/i;
-var INNOCENT_WORD = /^(?:decoded|decode|encoded|encode|encoder|decoder|encoding|decoding|barcode|barcodes|unicode|unicodes|contenttype|contentlength|success|status|ready|message|business|businesses|keys|key|missing|boarding|list|here|now|this|that|please|sign|are|is|was|were|string|strings|spring|sprung|springy|single|your|specify|specified|classify|classified|identify|identified|modify|modified|notify|notified|respond|response|describe|description|create|update|delete|receive|process|complete|succeed|scan|payload|content|request|note|data|text)$/i;
-var STATUS_WORD = /^(?:success|ok|error|fail|failed|pending|done|true|false|yes|no|none|null)$/i;
-var SHORT_SECRET_EDGE = /^(?:(?:auth|pass|sig|key|sid|basic|pin).+|.+(?:auth|pass|sig|key|sid|basic|pin))$/i;
-var INNOCENT_EDGE = /^(?:author|authors|authority|passenger|passengers|passage|passport|keyword|keywords|keyboard|keynote|signal|signals|signature|signatures|monkey|turkey|donkey|hockey|jockey)$/i;
-var INNOCENT_PREFIX = /^(?:author|authors|authority|passenger|passengers|passage|passport|keyword|keywords|keyboard|keynote|signal|signals|signature|signatures|monkey|turkey|donkey|hockey|jockey)/i;
-var LEET = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", "@": "a", $: "s" };
-var leet = (text4) => [...String(text4)].map((ch) => LEET[ch] ?? ch).join("");
-var leetForms = (text4) => {
-  const base = String(text4);
-  const iForm = leet(base);
-  const lForm = [...base].map((ch) => ch === "1" ? "l" : LEET[ch] ?? ch).join("");
-  return [.../* @__PURE__ */ new Set([base, iForm, lForm])];
-};
-var leftoverLetters = (word, letters) => {
-  let i = 0;
-  let extra = "";
-  for (const ch of letters) {
-    if (i < word.length && ch === word[i]) i += 1;
-    else extra += ch;
-  }
-  return i === word.length ? extra : null;
-};
-var junkPad = (pad2) => !pad2 || /^[x0-9]+$/.test(pad2) || pad2.length >= 2 && (/^(.)\1*$/.test(pad2) || new Set(pad2).size <= 2);
-var INNOCENT_AFFIX = /^(?:successfully|success|message|application|multipart|contenttype|contentlength|statuscodes?|errorcodes?|responsecodes?|httpcodes?|countrycodes?|zipcodes?|postalcodes?|areacodes?|currencycodes?|languagecodes?|productcodes?|statecodes?|reasoncodes?|exitcodes?|returncodes?|resultcodes?|skucodes?|isocodes?|ianacodes?|decoded|barcode|unicode|encode|text|image|audio|video|font|model|result|status)/i;
-var stripInnocentAffix = (letters) => {
-  let text4 = letters;
-  for (let i = 0; i < 4; i += 1) {
-    const next = text4.replace(INNOCENT_AFFIX, "").replace(new RegExp(INNOCENT_AFFIX.source + "$", "i"), "");
-    if (next === text4) break;
-    text4 = next;
-  }
-  return text4;
-};
-var peelInnocent = (text4) => {
-  let next = text4;
-  for (let i = 0; i < 4; i += 1) {
-    const peeled = next.replace(INNOCENT_PREFIX, "").replace(/(?:monkey|turkey|donkey|hockey|jockey|keyboard|keynote|keywords?|authors?|authority|passengers?|passage|passport|signatures?|signals?)$/i, "");
-    if (peeled === next) break;
-    next = peeled;
-  }
-  return next;
-};
-var ORDINARY_PARTS = ["successfully", "encoding", "decoding", "encoded", "decoded", "encode", "decode", "encoder", "decoder", "unicode", "barcode", "barcodes", "passenger", "passengers", "boarding", "signature", "signatures", "required", "missing", "ready", "please", "monkey", "turkey", "donkey", "hockey", "jockey", "keyboard", "keynote", "keyword", "keywords", "keys", "key", "list", "here", "now", "ok", "this", "that", "payload", "sign", "are", "is", "was", "were", "the", "text", "scan", "note", "data", "message", "description", "content", "request", "response", "pass", "string", "strings", "spring", "sprung", "single", "your", "specify", "classify", "identify", "modify", "notify", "respond", "describe", "create", "update", "delete", "receive", "process", "complete", "succeed"];
-var ordinaryAtom = (text4) => ORDINARY_KEY.test(text4) || INNOCENT_WORD.test(text4) || STATUS_WORD.test(text4) || INNOCENT_CODE.test(text4) || ORDINARY_PARTS.includes(text4);
-var peelOrdinary = (word) => {
-  const seen = /* @__PURE__ */ new Set();
-  const walk5 = (piece) => {
-    if (!piece) return true;
-    if (seen.has(piece)) return false;
-    seen.add(piece);
-    if (ordinaryAtom(piece)) return true;
-    const tryStem = (stem2) => {
-      if (stem2.length < 3) return false;
-      if (walk5(stem2) || walk5(`${stem2}e`)) return true;
-      if (stem2.endsWith("i") && walk5(`${stem2.slice(0, -1)}y`)) return true;
-      return stem2.length >= 2 && stem2[stem2.length - 1] === stem2[stem2.length - 2] && walk5(stem2.slice(0, -1));
-    };
-    for (const suf of ["ingly", "edly", "ifying", "ifies", "ified", "ify", "ing", "ies", "ied", "ers", "er", "est", "es", "ed", "ly", "ness", "ment", "s", "y"]) {
-      if (!piece.endsWith(suf) || piece.length - suf.length < 3) continue;
-      if (tryStem(piece.slice(0, -suf.length))) return true;
-    }
-    return false;
-  };
-  return walk5(word);
-};
-var ordinaryOnly = (compact2) => {
-  const text4 = String(compact2).toLowerCase();
-  const seen = /* @__PURE__ */ new Set();
-  const walk5 = (rest) => {
-    if (!rest) return true;
-    if (seen.has(rest)) return false;
-    seen.add(rest);
-    if (ORDINARY_PARTS.some((part) => rest.startsWith(part) && walk5(rest.slice(part.length)))) return true;
-    for (let n = rest.length; n >= 3; n -= 1) {
-      const part = rest.slice(0, n);
-      if ((ordinaryAtom(part) || peelOrdinary(part) || englishLike(part)) && walk5(rest.slice(n))) return true;
-    }
-    return false;
-  };
-  if (!walk5(text4)) return false;
-  if (/(?:keys?|token|secret|session|password|passwd|cookie|auth|authorization|signatures?)$/i.test(text4) && !INNOCENT_WORD.test(text4) && !INNOCENT_EDGE.test(text4) && !/^(?:keys?|monkeykeys?|turkeykeys?|donkeykeys?|hockeykeys?|jockeykeys?|authorkeys?)$/i.test(text4)) return false;
-  return true;
-};
-var SECRET_ENGLISH = /^(?:password|passwd|pwd|pword|secret|token|cookie|session|authorization|auth|oauth|hmac|signature|jwt|csrf|xsrf|otp|totp|hotp|hawk|cfid|apikey|passcode|pin|sessionid)$/i;
-var SECRET_TAIL = /(?:authorization|session|password|passwd|secret|token|cookie|passcode|signatures?)$/i;
-var ENGLISH_SUFFIX = /(?:tions|sions|tion|sion|ness|ments|ment|ively|ive|ents|ent|ences|ence|ances|ance|able|ible|ous|ful|less|ity|ically|ally|ify|ize|ise|ingly|ing|edly|ers|est|ism|ist|ical|ial|ary|ory|ure|age|ship|hood|ward|wise|like|ly)$/;
-var ENGLISH_PREFIX = /^(?:un|re|pre|dis|mis|non|over|under)/;
-var leftoverToken = (text4) => {
-  const compact2 = String(text4).replace(/[^A-Za-z]/g, "");
-  if (compact2.length < 5) return false;
-  const lower = compact2.toLowerCase();
-  const alpha = "abcdefghijklmnopqrstuvwxyz";
-  const reverse = [...alpha].reverse().join("");
-  if (alpha.includes(lower) || reverse.includes(lower)) return true;
-  for (let i = 0; i <= lower.length - 5; i += 1) {
-    const slice = lower.slice(i, i + 5);
-    if (alpha.includes(slice) || reverse.includes(slice)) return true;
-  }
-  if (compact2.length < 7) return false;
-  if (/qwerty|asdfgh|zxcvbn|qazwsx|poiuyt|lkjhgf|mnbvcx/.test(lower)) return true;
-  if (/^(.)\1{6,}$/.test(lower)) return true;
-  return !/[aeiouy]/.test(lower);
-};
-var wordLike = (text4) => {
-  const compact2 = String(text4).trim();
-  if (!/^[A-Za-z]+$/.test(compact2) || compact2.length < 3 || compact2.length > 24) return false;
-  if (SECRET_ENGLISH.test(compact2) || leftoverToken(compact2) || SECRET_TAIL.test(compact2) || alternatingCase(compact2)) return false;
-  if (/^(?:codes?|keys?|sig|auth|pass|pwd|pword|passwd|pin|sid|jwt|otp|totp|hotp|mfa|csrf|xsrf|hmac|hawk)$/i.test(compact2)) return false;
-  return /[aeiouy]/i.test(compact2);
-};
-var englishLike = (text4, depth = 0) => {
-  const compact2 = String(text4).toLowerCase().replace(/[^a-z]/g, "");
-  if (!compact2 || compact2.length < 5 || compact2.length > 24 || depth > 3) return false;
-  if (SECRET_ENGLISH.test(compact2) || leftoverToken(compact2) || SECRET_TAIL.test(compact2)) return false;
-  if (ordinaryAtom(compact2)) return true;
-  if (["authorization", "session", "password", "secret", "token", "cookie", "signature"].some((word) => leftoverLetters(word, compact2) != null && compact2[0] === word[0] && compact2[compact2.length - 1] === word[word.length - 1])) return false;
-  if (!/[aeiouy]/.test(compact2)) return false;
-  if (ORDINARY_PARTS.some((part) => part.length >= 3 && compact2.startsWith(part) && compact2.length - part.length >= 4 && (ordinaryAtom(compact2.slice(part.length)) || englishLike(compact2.slice(part.length), depth + 1)))) return false;
-  if (ENGLISH_PREFIX.test(compact2) && compact2.length >= 7) {
-    const rest = compact2.replace(ENGLISH_PREFIX, "");
-    if (rest !== compact2 && rest.length >= 4 && (ordinaryAtom(rest) || peelOrdinary(rest) || englishLike(rest, depth + 1) || ENGLISH_SUFFIX.test(rest))) return true;
-  }
-  if (compact2.endsWith("s") && compact2.length >= 6 && englishLike(compact2.slice(0, -1), depth + 1)) return true;
-  if (!ENGLISH_SUFFIX.test(compact2)) return false;
-  const stem2 = compact2.replace(ENGLISH_SUFFIX, "");
-  return stem2.length >= 3 && /[aeiouy]/.test(stem2) && !leftoverToken(stem2) && !/(?:abc|bcd|cde|defg|efgh)/.test(stem2);
-};
-var ordinaryStem = (compact2) => {
-  const text4 = String(compact2).toLowerCase();
-  if (!text4) return true;
-  return ordinaryAtom(text4) || peelOrdinary(text4) || ordinaryOnly(text4) || englishLike(text4);
-};
-var stuffedSecret = (compact2, depth = 0) => {
-  if (!compact2 || INNOCENT_CODE.test(compact2) || INNOCENT_WORD.test(compact2) || INNOCENT_EDGE.test(compact2) || STATUS_WORD.test(compact2) || /^(?:successfully)$/i.test(compact2) || /^(?:status|error|response|http|country|zip|postal|area|currency|language|product|state|reason|exit|return|result|sku|iso|iana)codes?\d*$/i.test(compact2)) return false;
-  if (INNOCENT_PREFIX.test(compact2) && /keys?$/i.test(compact2)) return false;
-  if (ordinaryOnly(compact2) || ordinaryStem(compact2)) return false;
-  const ordinaryLeft = compact2.replace(/(?:successfully|decoded|encoded|encoding|decoding|decode|encode|barcode|unicode|passenger|boarding|signatures?|required|missing|ready|please|monkey|turkey|donkey|hockey|jockey|keyboard|keynote|keywords?|keys?|list|here|now|ok|this|that|payload|sign|are|is|was|were|pass|strings?|spring|single|your)/gi, "");
-  if (!ordinaryLeft || /^\d+$/.test(ordinaryLeft) || INNOCENT_CODE.test(ordinaryLeft) || INNOCENT_WORD.test(ordinaryLeft) || /^(?:payload|text|scan|note|data|message|description)$/i.test(ordinaryLeft)) return false;
-  const afterKeys = compact2.replace(/^keys?/i, "");
-  if (afterKeys !== compact2 && (wordLike(afterKeys) || ordinaryStem(afterKeys))) return false;
-  if (/^(?:code|codes)$/i.test(ordinaryLeft) && /(?:decoded|encoded|encode|decode|barcode|unicode|http|zip|status|error|response|country|postal|area|currency|language|product|state|reason|exit|return|result|sku|iso|iana)/i.test(compact2)) return false;
-  const innocentStem = peelInnocent(compact2);
-  if (innocentStem !== compact2) {
-    if (!innocentStem || INNOCENT_WORD.test(innocentStem) || STATUS_WORD.test(innocentStem) || INNOCENT_CODE.test(innocentStem) || /^(?:keys?ok|keys?)$/i.test(innocentStem)) return false;
-    const leftover = innocentStem.replace(/^(?:is|was|are|were)/i, "");
-    if (/^(?:signature|signatures)/i.test(compact2) && leftover.length >= 7 && !/^(?:required|needed|missing|present|ready|here|now|please)/i.test(leftover)) return true;
-    return stuffedSecret(innocentStem, depth) || /^(?:auth|pass|sig|key|sid|basic|pin|token|secret|code|cookie|session|pwd|pw|pword|passwd|password)$/i.test(innocentStem);
-  }
-  const withoutInfix = compact2.replace(/(?:monkey|turkey|donkey|hockey|jockey|keyboard|keynote|keywords?|authors?|authority|passengers?|passage|passport)/gi, "");
-  if (withoutInfix !== compact2) {
-    if (!withoutInfix || INNOCENT_WORD.test(withoutInfix) || STATUS_WORD.test(withoutInfix) || INNOCENT_CODE.test(withoutInfix) || INNOCENT_EDGE.test(withoutInfix) || /^(?:keys?ok|keys?)$/i.test(withoutInfix)) return false;
-    if (/^(?:pwd|pw|pword|passwd|password|pass)$/i.test(withoutInfix)) return true;
-    return stuffedSecret(withoutInfix, depth);
-  }
-  if (depth === 0 && compact2.length > 7 && !/(?:encoded|decoded|encoding|decoding|barcode|unicode|successfully)$/i.test(compact2)) {
-    const wrapStem = (stem2, whole = stem2) => {
-      const letters = String(stem2).toLowerCase().replace(/[^a-z0-9]/g, "");
-      if (letters.length < 6 || INNOCENT_WORD.test(letters) || INNOCENT_CODE.test(letters) || INNOCENT_EDGE.test(letters) || STATUS_WORD.test(letters)) return false;
-      return ["password", "secret", "cookie", "session", "token", "code"].some((word) => {
-        if (word === "code" && (/(?:encode|decode|barcode|unicode)/i.test(letters) || /(?:encode|decode|barcode|unicode)/i.test(String(whole)) || /^codes?(?:is|was|are|were|ready|decoded|encoded)/i.test(letters))) return false;
-        if (letters[0] !== word[0]) return false;
-        return [...new Set(word)].every((ch) => letters.includes(ch)) && stuffedSecret(letters, 1);
-      });
-    };
-    for (let i = 0; i <= compact2.length; i += 1) {
-      for (let j = 0; j <= compact2.length; j += 1) {
-        if (i === 0 && j === 0 || i + j > compact2.length - 6) continue;
-        if (wrapStem(compact2.slice(i, compact2.length - j), compact2)) return true;
+var HIDDEN3 = "(hidden)";
+var ANYWHERE = /\bBearer\s+[A-Za-z0-9._~+/=-]{16,}|\beyJ[\w-]{10,}\.[\w-]{10,}(?:\.[\w-]*)?|\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}|\bwhsec_[A-Za-z0-9+/=]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g;
+var isOneWord = (v) => v.length >= 8 && !/\s/.test(v.trim());
+var isTokenName = (name, v) => /^(refresh|access)$/i.test(name) && v.length >= 20;
+function hideSecrets(value, at4 = "data") {
+  const hidden = [];
+  const walk5 = (v, name, path) => {
+    if (typeof v === "string") {
+      if (v && (namesSecret(name) && isOneWord(v) || isTokenName(name, v) && isOneWord(v) || isSecretShapedValue(v))) {
+        hidden.push(path);
+        return HIDDEN3;
       }
+      const text4 = v.replace(ANYWHERE, HIDDEN3);
+      if (text4 !== v) hidden.push(path);
+      return text4;
     }
-  }
-  if (depth < 2 && compact2.length > 6 && !/(?:encoded|decoded|encoding|decoding|barcode|unicode|successfully)$/i.test(compact2) && (stuffedSecret(compact2.slice(1), depth + 1) || stuffedSecret(compact2.slice(0, -1), depth + 1))) return true;
-  return leetForms(compact2).some((form2) => {
-    const raw0 = form2.replace(/[^A-Za-z0-9]/g, "").toLowerCase();
-    const raw2 = raw0.replace(/^x+/, "").replace(/x+$/, "") || raw0;
-    if (SHORT_SECRET_EDGE.test(raw2) && raw2.length > 3 && !INNOCENT_EDGE.test(raw2)) {
-      const stem2 = peelInnocent(raw2);
-      if (!stem2 || /^(?:auth|pass|sig|key|sid|basic|pin)$/i.test(stem2) || stem2 !== raw2 && SHORT_SECRET_EDGE.test(stem2) && stem2.length > 3 || stem2 === raw2) return true;
+    if (Array.isArray(v)) return v.map((x, i) => walk5(x, name, `${path}[${i}]`));
+    if (v && typeof v === "object") {
+      const pair = typeof v.value === "string" ? [v.key, v.name].find((n) => typeof n === "string" && namesSecret(n)) : void 0;
+      return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk5(x, k === "value" && pair ? pair : k === "key" && "value" in v ? "" : k, `${path}.${k}`)]));
     }
-    const junkStem = raw2.replace(/(.)\1+$/, "");
-    const forms = [...new Set([raw2, raw0, stripInnocentAffix(raw2), junkStem !== raw2 && junkStem.length > 4 ? junkStem : ""].filter(Boolean))];
-    return forms.some((letters) => ["code", "token", "secret", "password", "cookie", "session", "apikey", "otp", "totp", "hawk", "jwt", "hotp", "sess", "csrf", "xsrf", "authorization", "oauth", "cfid", "hmac", "pin", "passcode", "mfa", "auth", "pass", "sig", "key", "sid", "basic"].some((word) => {
-      let from = 0;
-      while (from <= letters.length - word.length) {
-        const idx = letters.indexOf(word, from);
-        if (idx < 0) break;
-        const leftover = letters.slice(0, idx) + letters.slice(idx + word.length);
-        const peeled = peelInnocent(leftover.replace(/^(?:x+|(.)\1+)/i, "").replace(/(?:x+|(.)\1+)$/i, ""));
-        if (leftover.length > 0 && (junkPad(leftover) || leftover.length <= 2 || INNOCENT_EDGE.test(leftover) || INNOCENT_WORD.test(leftover) || INNOCENT_EDGE.test(peeled) || INNOCENT_WORD.test(peeled) || junkPad(peeled) || peeled.length <= 2)) return true;
-        if ((word.length >= 5 || word === "code") && (letters.startsWith(word) || letters.endsWith(word)) && leftover && !INNOCENT_WORD.test(leftover) && !INNOCENT_CODE.test(leftover) && !INNOCENT_EDGE.test(leftover) && !INNOCENT_WORD.test(letters) && !INNOCENT_CODE.test(letters)) return true;
-        from = idx + 1;
-      }
-      const ordered = leftoverLetters(word, letters);
-      const camel2 = /^(?:[a-z]+(?:[A-Z][a-z0-9]+)+|[A-Z][a-z]+(?:[A-Z][a-z0-9]+)*)$/.test(form2);
-      const bag = !camel2 && spells(word, letters);
-      const uniqueBag = !camel2 && word.length > 4 && [...new Set(word)].every((ch) => letters.includes(ch));
-      const bagLeft = bag ? [...letters].filter((ch, idx, all) => {
-        const need = [...word].filter((part) => part === ch).length;
-        const seen = all.slice(0, idx + 1).filter((part) => part === ch).length;
-        return seen > need;
-      }).join("") : null;
-      const leftoverJunk = (extra) => extra != null && (extra.length === 0 || junkPad(extra) || extra.length <= 2 || INNOCENT_EDGE.test(extra) || INNOCENT_WORD.test(extra));
-      if (ordered == null) {
-        if (bag && leftoverJunk(bagLeft) && letters.length >= word.length && (letters.length === word.length || word.length > 4)) return true;
-        return uniqueBag && letters[0] === word[0] && letters[letters.length - 1] === word[word.length - 1] && (letters.startsWith(word.slice(0, 2)) || letters.endsWith(word.slice(-2)));
-      }
-      if (!(ordered.length > 0)) return false;
-      if (letters[0] === word[0] && letters[letters.length - 1] === word[word.length - 1] && (letters.startsWith(word.slice(0, 2)) || letters.endsWith(word.slice(-2)) || leftoverJunk(ordered))) return true;
-      let i = 0;
-      let first = -1;
-      let last = -1;
-      for (let p2 = 0; p2 < letters.length; p2 += 1) {
-        if (i < word.length && letters[p2] === word[i]) {
-          if (first < 0) first = p2;
-          last = p2;
-          i += 1;
-        }
-      }
-      const padBefore = letters.slice(0, first);
-      const padAfter = letters.slice(last + 1);
-      const density = word.length / (last - first + 1);
-      if (word.length <= 3) return junkPad(padBefore) && junkPad(padAfter) && leftoverJunk(ordered);
-      if (leftoverJunk(ordered) || density >= 0.7 && letters.length <= word.length + 4) return true;
-      return junkPad(padBefore) && junkPad(padAfter) && ordered.length <= 8;
-    }));
-  });
-};
-var secretCodeName = (compact2) => {
-  if (!compact2) return false;
-  return leetForms(compact2).some((form2) => {
-    if (INNOCENT_CODE.test(form2) || INNOCENT_WORD.test(form2)) return false;
-    if (/^[a-z0-9]codes?(?:value|val|txt|text)?$/i.test(form2)) return true;
-    if (/^codes?(?:value|val|txt|text)$/i.test(form2)) return true;
-    return /(?:verification|sms|backup|security|access|login|auth|recovery|email|confirm(?:ation)?|one[_-]?time|reset|activation|verify|validation|validate|unlock)[_-]?codes?/i.test(form2);
-  });
-};
-var shortCodeName = (value) => {
-  if (typeof value !== "string") return false;
-  if (/\s/.test(String(value))) return false;
-  const compact2 = foldedName(value).replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[\p{P}\p{S}\s._-]+/gu, "");
-  return leetForms(compact2).some((form2) => /^(?:[a-z0-9]?)codes?/i.test(form2) && !INNOCENT_CODE.test(form2) && !INNOCENT_WORD.test(form2));
-};
-var credentialLike = (value) => typeof value === "string" && value.replace(/\s+/g, "").length >= 7 && !/^\d{1,6}$/.test(value.trim());
-var identifierKey = (name) => /^(?:[a-z]+|[A-Z]+|[A-Z][a-z]+|[a-z]+(?:[A-Z][a-z0-9]+)+|[A-Z][a-z]+(?:[A-Z][a-z0-9]+)*|[a-z0-9]+(?:_[a-z0-9]+)+)$/.test(name);
-var alternatingCase = (name) => {
-  const text4 = String(name);
-  if (!/[a-z]/.test(text4) || !/[A-Z]/.test(text4)) return false;
-  const parts = text4.split(/(?=[A-Z])/).filter(Boolean);
-  return parts.length >= 3 && parts.every((part) => part.length <= 2 && part.replace(/^[A-Z]+/, "").length <= 1);
-};
-var credKey = (name) => {
-  const compact2 = String(name).replace(/\s+/g, "");
-  if (/^\d{7,}$/.test(compact2) || codeCredential(compact2) && /\d/.test(compact2) && /[A-Za-z]/.test(compact2)) return true;
-  if (alternatingCase(compact2)) return true;
-  return /^[A-Za-z]{7,}$/.test(compact2) && !ordinaryWord(compact2) && !identifierKey(compact2);
-};
-var alphaSecret = (value) => typeof value === "string" && /^[A-Za-z]{7,15}$/.test(value.replace(/\s+/g, "")) && !STATUS_WORD.test(value.replace(/\s+/g, "")) && !INNOCENT_WORD.test(value.replace(/\s+/g, "")) && !ordinaryStem(value.replace(/\s+/g, "")) && !wordLike(value);
-var ordinaryWord = (value) => /^[A-Za-z]+$/.test(value) && value.length < 16 && (value === value.toUpperCase() || value === value.toLowerCase() || /^[A-Z][a-z]+$/.test(value));
-var codeCredential = (value) => credentialLike(value) && !ordinaryWord(value.replace(/\s+/g, ""));
-var ORDINARY_KEY = /^(?:ok|message|status|nested|value|name|ch|v|text|data|result|success|error|used|true|false|note|detail|info|reason|payload|description|content|request|response)$/i;
-var nameText = (value) => {
-  if (typeof value === "string" || typeof value === "number") return String(value);
-  if (Array.isArray(value)) return value.map(nameText).join("");
-  if (value && typeof value === "object") {
-    const keys = Object.keys(value);
-    if (keys.length && keys.every((key) => /^\d+$/.test(key))) {
-      return keys.sort((a, b) => Number(a) - Number(b)).map((key) => nameText(value[key])).join("");
-    }
-    return Object.values(value).map(nameText).join("");
-  }
-  return "";
-};
-var shortCodeLabel = (value) => shortCodeName(nameText(value));
-var codePieces = (value, out = []) => {
-  if (value == null || typeof value === "boolean") return out;
-  if (typeof value === "number" && Number.isFinite(value)) {
-    out.push(String(Math.trunc(Math.abs(value))));
-    return out;
-  }
-  if (typeof value === "string") {
-    const piece = unfolded(value).replace(/\s+/g, "");
-    if (piece) out.push(piece);
-    return out;
-  }
-  if (Array.isArray(value)) {
-    for (const child of value) codePieces(child, out);
-    return out;
-  }
-  if (value && typeof value === "object") {
-    for (const [name, child] of Object.entries(value)) {
-      const key = unfolded(String(name)).replace(/\s+/g, "");
-      const childIsPiece = child == null || typeof child === "boolean" || child === "";
-      if (key && !ORDINARY_KEY.test(key) && (!/^\d{1,2}$/.test(key) || childIsPiece)) out.push(key);
-      codePieces(child, out);
-    }
-  }
-  return out;
-};
-var secretCodeValue = (value) => {
-  if (typeof value === "number") return String(Math.trunc(Math.abs(value))).length > 6;
-  if (typeof value === "string") {
-    if (codeCredential(value)) return true;
-    const compact2 = value.replace(/\s+/g, "");
-    return /^[A-Za-z]{7,15}$/.test(compact2) && !STATUS_WORD.test(compact2) && !INNOCENT_WORD.test(compact2) && !ordinaryStem(compact2) && !wordLike(compact2);
-  }
-  if (codeCredential(value)) return true;
-  if (value && typeof value === "object") {
-    const joined = codePieces(value).join("");
-    return codeCredential(joined) || /^\d{7,}$/.test(joined);
-  }
-  return false;
-};
-var flattenAll = (value, out = []) => {
-  if (value == null || typeof value === "boolean") return out;
-  if (typeof value === "string" || typeof value === "number") {
-    const piece = unfolded(String(value)).replace(/\s+/g, "");
-    if (piece) out.push(piece);
-    return out;
-  }
-  if (Array.isArray(value)) {
-    for (const child of value) flattenAll(child, out);
-    return out;
-  }
-  if (value && typeof value === "object") {
-    for (const [name, child] of Object.entries(value)) {
-      const key = unfolded(String(name)).replace(/\s+/g, "");
-      if (key) out.push(key);
-      flattenAll(child, out);
-    }
-  }
-  return out;
-};
-var spells = (word, letters) => {
-  const have = {};
-  for (const ch of letters) have[ch] = (have[ch] || 0) + 1;
-  for (const ch of word) {
-    if (!have[ch]) return false;
-    have[ch] -= 1;
-  }
-  return true;
-};
-var INNOCENT_JOIN = /statuscodes?|errorcodes?|responsecodes?|httpcodes?|countrycodes?|zipcodes?|postalcodes?|areacodes?|currencycodes?|languagecodes?|productcodes?|statecodes?|reasoncodes?|exitcodes?|returncodes?|resultcodes?|skucodes?|isocodes?|ianacodes?/gi;
-var WRAPPER_KEY = /^(?:selectedContact|isSampleRequested|loading|status|data|headers)$/i;
-var wholeSecretKey = (name) => shortCodeName(name) || headerish(name);
-var mediaLike = (piece) => /^(?:application|text|image|audio|video|multipart|font|message|model)\/[\w.+-]+$/i.test(piece);
-var stripInnocent = (text4) => text4.replace(INNOCENT_JOIN, "");
-var innocentPiece = (piece) => {
-  const compact2 = piece.replace(/[^A-Za-z0-9]/g, "");
-  return INNOCENT_CODE.test(compact2) || /^(?:status|error|response|http|country|zip|postal|area|currency|language|product|state|reason|exit|return|result|sku|iso|iana)codes?$/i.test(compact2);
-};
-var nodeSecret = (value) => {
-  if (!value || typeof value !== "object") return false;
-  const keys = [];
-  const values2 = [];
-  const pairs3 = [];
-  const innocentName = (name) => {
-    const compact2 = String(name).replace(/[^A-Za-z0-9]/g, "");
-    return INNOCENT_WORD.test(compact2) || INNOCENT_CODE.test(compact2) || INNOCENT_EDGE.test(compact2) || /^(?:status|error|response|http|country|zip|postal|area|currency|language|product|state|reason|exit|return|result|sku|iso|iana)codes?$/i.test(compact2);
+    return v;
   };
-  const walk5 = (node) => {
-    if (node == null || typeof node === "boolean") return;
-    if (typeof node === "string" || typeof node === "number") {
-      if (typeof node === "string" && mediaLike(node)) return;
-      flattenAll(node, values2);
-      return;
-    }
-    if (Array.isArray(node)) {
-      for (const child of node) walk5(child);
-      return;
-    }
-    for (const [name, child] of Object.entries(node)) {
-      if (WRAPPER_KEY.test(name)) {
-        if (/^(?:data|headers)$/i.test(name)) walk5(child);
-        continue;
-      }
-      const key = unfolded(String(name)).replace(/\s+/g, "");
-      const fragmentValue = child == null || typeof child === "boolean" || child === "";
-      if (wholeSecretKey(key) && !fragmentValue) continue;
-      if (keysLabel(key) && !fragmentValue) {
-        walk5(child);
-        continue;
-      }
-      if (key && !(innocentName(key) && !fragmentValue)) keys.push(key);
-      const compactKey = key.replace(/[^A-Za-z0-9]/g, "");
-      if (key && typeof child === "string" && !ORDINARY_KEY.test(compactKey) && (compactKey.length <= 8 || stuffedSecret(compactKey))) pairs3.push(`${key}${child}`.replace(/[^A-Za-z0-9]/g, "").toLowerCase());
-      walk5(child);
-    }
-  };
-  walk5(value);
-  const credBits = values2.filter((piece) => {
-    if (mediaLike(piece)) return false;
-    const compact2 = piece.replace(/[^A-Za-z0-9]/g, "");
-    return codeCredential(compact2) || /^\d{7,}$/.test(compact2) || compact2.length >= 4 && compact2.length <= 6 && /[A-Za-z]/.test(compact2) && /\d/.test(compact2);
-  });
-  const fragment = (piece) => {
-    const compact2 = piece.replace(/[^A-Za-z0-9]/g, "");
-    if (keysLabel(compact2) || ordinaryStem(compact2)) return false;
-    const lettersOnly = compact2.replace(/[0-9]/g, "");
-    if (compact2.length > 0 && (compact2.length <= 3 || /\d/.test(compact2) && lettersOnly.length <= 3)) return true;
-    if (stuffedSecret(compact2)) return true;
-    const letters2 = lettersOnly.toLowerCase();
-    return letters2.length >= 2 && ["authorization", "verifycode", "vcode", "codes", "code", "token", "secret", "password", "apikey", "cookie", "session"].some((word) => word.includes(letters2));
-  };
-  const letterForms = (piece) => {
-    const compact2 = piece.replace(/[^A-Za-z0-9]/g, "");
-    return [.../* @__PURE__ */ new Set([
-      compact2.replace(/[0-9]/g, ""),
-      ...leetForms(compact2).map((form2) => form2.replace(/[0-9]/g, "")),
-      compact2
-    ])].map((part) => part.toLowerCase());
-  };
-  const names4 = [...keys, ...values2.filter((piece) => fragment(piece) && !innocentPiece(piece))];
-  const shortJoin = stripInnocent(names4.filter(fragment).map((piece) => piece.replace(/[^A-Za-z0-9]/g, "").toLowerCase()).join(""));
-  const letterJoin = stripInnocent(names4.filter(fragment).map((piece) => piece.replace(/[^A-Za-z]/g, "").toLowerCase()).join(""));
-  const letters = names4.filter(fragment).flatMap(letterForms).join("");
-  const pairOf = (left, right) => [
-    { left, right, concat: `${left}${right}`.replace(/[^A-Za-z0-9]/g, "").toLowerCase() },
-    { left: right, right: left, concat: `${right}${left}`.replace(/[^A-Za-z0-9]/g, "").toLowerCase() }
-  ];
-  const keyPairs = keys.slice(0, -1).flatMap((piece, i) => pairOf(piece, keys[i + 1]));
-  const valuePairs = values2.slice(0, -1).flatMap((piece, i) => pairOf(piece, values2[i + 1]));
-  const pairJoin = [...keyPairs, ...valuePairs, ...pairs3.map((concat) => ({ left: "", right: "", concat }))];
-  const words3 = ["authorization", "verifycode", "vcode", "codes", "code", "token", "secret", "password", "apikey", "cookie", "session", "otp", "totp", "2fa", "twofa", "oauth", "cfid", "hmac", "hawk", "jwt", "hotp", "sess", "csrf", "xsrf", "mfa", "pin", "auth", "key", "sid", "sig", "pass", "basic"];
-  const spelled = words3.some((name) => shortJoin.includes(name) || letterJoin.includes(name) || letters.length >= name.length && spells(name, letters)) || pairJoin.some(({ left, right, concat }) => {
-    const ordinaryPiece2 = (piece) => {
-      const compact2 = String(piece).replace(/[^A-Za-z0-9]/g, "");
-      return !compact2 || ordinaryOnly(compact2) || ordinaryStem(compact2) || ORDINARY_KEY.test(compact2) || STATUS_WORD.test(compact2) || INNOCENT_WORD.test(compact2) || wordLike(String(piece).trim());
-    };
-    if (ordinaryStem(concat) || ordinaryOnly(concat)) return false;
-    if (left && right && ordinaryPiece2(left) && ordinaryPiece2(right)) return false;
-    return words3.some((name) => (name.length >= 5 || /^(?:code|csrf|xsrf|sess|hawk|hmac|cfid|totp|mfa|otp|jwt)$/.test(name)) && (concat === name || concat.startsWith(name) || name.length >= 5 && concat.startsWith(name.slice(0, 4)) && concat.length >= name.length + 7)) || stuffedSecret(concat) && !(ORDINARY_KEY.test(left) && ORDINARY_KEY.test(right)) && (!left && !right || [left, right].some((piece) => {
-      const compact2 = piece.replace(/[^A-Za-z0-9]/g, "");
-      return compact2 && !STATUS_WORD.test(compact2) && !ORDINARY_KEY.test(compact2) && !INNOCENT_WORD.test(compact2) && (compact2.length <= 5 || fragment(piece));
-    })) || (!left && !right || [left, right].some((piece) => piece.replace(/[^A-Za-z0-9]/g, "").length <= 8)) && [...Array(Math.max(0, Math.min(19, concat.length - 12))).keys()].some((n) => stuffedSecret(concat.slice(0, n + 6)) && concat.length - (n + 6) >= 7);
-  });
-  const leftoverCred = (piece) => {
-    if (mediaLike(piece) || fragment(piece) || innocentName(piece) || innocentPiece(piece)) return false;
-    const compact2 = piece.replace(/[^A-Za-z0-9]/g, "");
-    return compact2.length >= 7 || codeCredential(compact2) || /^\d{7,}$/.test(compact2);
-  };
-  const hasCred = values2.some((piece) => !mediaLike(piece) && (codeCredential(piece) || /^\d{7,}$/.test(piece))) || keys.some((piece) => !mediaLike(piece) && credKey(piece)) || codeCredential(credBits.join("")) || spelled && (values2.some(leftoverCred) || keys.some(leftoverCred));
-  return spelled && hasCred;
-};
-var splitCodeSecret = (value) => nodeSecret(value);
-var secretCodeText = (value) => {
-  const text4 = unfolded(String(value));
-  const plain9 = text4.replace(/[\p{P}\p{S}]/gu, "");
-  for (const source of [text4, plain9, leet(text4), leet(plain9)]) {
-    for (const hit of source.matchAll(/[A-Za-z][A-Za-z0-9._-]{4,40}/g)) {
-      const after = source.slice(hit.index + hit[0].length).trim();
-      if ((headerish(hit[0]) || secretCodeName(hit[0].replace(/[^A-Za-z0-9]/g, ""))) && after && (codeCredential(after.split(/\s+/)[0]) || secretCodeValue(Number(after.split(/\s+/)[0])))) return true;
-    }
-  }
-  const glued = leet(text4.replace(INVISIBLE, "").replace(/[\p{P}\p{S}\s]/gu, ""));
-  const gluedHit = /([A-Za-z0-9]*codes?)([A-Za-z0-9+/=_-]{7,})/i.exec(glued);
-  if (gluedHit && secretCodeName(gluedHit[1]) && (codeCredential(gluedHit[2]) || /^\d{7,}$/.test(gluedHit[2]))) return true;
-  const shortHit = /\b((?:[A-Za-z0-9][._-]?){0,4}codes?[A-Za-z0-9._-]*)\b[\s\p{P}\p{S}]*(?:is\s+)?(\S+)/iu.exec(leet(text4));
-  return Boolean(shortHit && shortCodeName(shortHit[1]) && (codeCredential(shortHit[2]) || secretCodeValue(shortHit[2]) || secretCodeValue(Number(shortHit[2]))));
-};
-var secretValue = (value) => {
-  if (value != null && typeof value === "object") return true;
-  if (typeof value !== "string") return value != null;
-  return [value, unfolded(value), folded(value)].some((text4) => secretText(text4) || secretCodeText(text4));
-};
-var MEDIA = /^([\w.+-]+\/[\w.+-]+)(?:\s*;.*)?$/;
-var headersOf = (raw2) => Object.fromEntries(Object.entries(raw2 ?? {}).flatMap(([name, value]) => {
-  if (!/^content-type$/i.test(name) || typeof value !== "string" || SECRET_HEADER.test(name) || namesSecret(name)) return [];
-  const media2 = MEDIA.exec(value.trim());
-  return media2 && !media2[1].split(/[^A-Za-z0-9]+/).some((part) => new RegExp(`^(?:${AUTH_SCHEME})$`, "i").test(part)) && !secretValue(media2[1]) && !namesSecret(media2[1]) ? [[name, media2[1]]] : [];
+  return { value: walk5(value, "", at4), hidden };
+}
+var MEDIA = /^\s*([\w.+-]+\/[\w.+-]+)\s*(?:;.*)?$/;
+var headersOf = (raw2) => Object.fromEntries(Object.entries(raw2 ?? {}).flatMap(([name, v]) => {
+  const media2 = /^content-type$/i.test(name) && typeof v === "string" ? MEDIA.exec(v)?.[1] : null;
+  return media2 ? [[name, media2]] : [];
 }));
+var shownUrl = (url2) => typeof url2 === "string" ? url2.replace(/([?&][^=&#]+=)[^&#]*/g, "$1\u2026").replace(/\/\/[^/@\s]*@/, "//\u2026@") : null;
 var sorted3 = (value) => {
   if (Array.isArray(value)) return value.map(sorted3);
   if (value && typeof value === "object") return Object.fromEntries(Object.keys(value).sort().map((key) => [key, sorted3(value[key])]));
   return value;
 };
 var sameStored = (a, b) => JSON.stringify(sorted3(a)) === JSON.stringify(sorted3(b));
-var foldedName = (value) => folded(unfolded(String(value))).replace(INVISIBLE, "").trim();
-var headerish = (value) => {
-  if (typeof value !== "string") return false;
-  const folded2 = foldedName(value);
-  const plainName = leet(folded2).replace(/[\p{P}\p{S}]/gu, "").trim();
-  const rawName = plainName.replace(/[@$]/g, "");
-  const name = rawName.replace(/([a-z0-9])([A-Z])/g, "$1 $2").trim();
-  if (!name) return false;
-  const hyphen = name.replace(/[\s._]+/g, "-");
-  const compact2 = name.replace(/[\s._-]+/g, "");
-  const plainCompact = plainName.replace(/[\s._-]+/g, "");
-  const unleleetCompact = folded2.replace(/[\p{P}\p{S}\s._-]+/gu, "");
-  const bare4 = compact2.replace(/^x/i, "");
-  if (INNOCENT_EDGE.test(compact2) || INNOCENT_WORD.test(compact2) || INNOCENT_CODE.test(compact2) || INNOCENT_CODE.test(plainCompact) || INNOCENT_WORD.test(plainCompact) || INNOCENT_CODE.test(unleleetCompact) || INNOCENT_WORD.test(unleleetCompact) || INNOCENT_EDGE.test(unleleetCompact)) return false;
-  if (ordinaryOnly(compact2) || ordinaryOnly(plainCompact) || ordinaryOnly(unleleetCompact) || ordinaryStem(compact2) || ordinaryStem(plainCompact) || ordinaryStem(unleleetCompact)) return false;
-  const keysRest = (text4) => {
-    const rest = String(text4).replace(/^x?keys?/i, "");
-    return rest && rest !== text4 && (wordLike(rest) || ordinaryStem(rest));
-  };
-  if (keysRest(compact2) || keysRest(plainCompact) || keysRest(unleleetCompact)) return false;
-  if (keysLabel(name) || keysLabel(compact2) || keysLabel(plainCompact) || keysLabel(unleleetCompact) || keysLabel(value)) return false;
-  if (/\s/.test(rawName) && /^signatures?\s+(?:(?:is|was|are|were|equals?|of|value|values|for|with|to|the)\s+)*(?:required|needed|missing|present|ready|here|now)\s*$/i.test(rawName)) return false;
-  if (/\s/.test(rawName)) {
-    if (/^(?:x-)?(?:api|subscription|functions|access|private|signing|session)[ -]?keys?$/i.test(hyphen) || /^(?:x-)?(?:api|subscription|functions|access|private|signing|session)keys?$/i.test(compact2)) return true;
-    const words3 = rawName.split(/\s+/);
-    if (words3.every((word) => word.length <= 2) && (headerish(compact2) || headerish(bare4) || /^(?:csrf|xsrf|mfa|otp|totp|hotp|jwt|sess|hawk|cfid)$/i.test(compact2))) return true;
-    if ((stuffedSecret(plainCompact) || stuffedSecret(compact2) || stuffedSecret(bare4)) && !(INNOCENT_PREFIX.test(plainCompact) && /keys?$/i.test(plainCompact))) return true;
-    return words3.some((word, i) => {
-      if (/^keys?$/i.test(word)) return words3.some((next, j) => j !== i && !INNOCENT_WORD.test(next) && !INNOCENT_EDGE.test(next) && !STATUS_WORD.test(next) && !ordinaryStem(next.replace(/[^A-Za-z0-9]/g, "")) && !wordLike(next) && (next.length >= 8 || /[0-9+/=]/.test(next)));
-      return headerish(word);
-    });
-  }
-  return /^(?:pwd|pw|pword|passwd)$/i.test(compact2) || leetForms(compact2).some((form2) => isSecretKey(form2) || isSecretKey(form2.replace(/^x/i, "")) || namesSecret(form2) || SECRET_HEADER.test(form2) || new RegExp(`^(?:${AUTH_SCHEME})$`, "i").test(form2) || /(?:key|token|secret|signature|password|passphrase|cookie|hmac|sid|jwt|sess|hawk|pass|sig|oauth|cfid|cftoken|otp|totp|hotp|mfa|pin|passcode|pwd|pword|passwd)$/i.test(form2) && form2.length >= 2 || /(?:session|sessionid|phpsessid|jsessionid|csrf|xsrf|hawk|oauth|cfid|cftoken|wordpressloggedin|wordpresssec|otp|totp|hotp|sess|jwt|saml|mfa|passcode|2fa|twofa|verificationcode|smscode|backupcodes?|securitycode|accesscode|logincode|authcode|recoverycodes?|emailcodes?|confirm(?:ation)?codes?|onetimecodes?|resetcodes?|activationcodes?)/i.test(form2) || secretCodeName(form2) || !/[\s=]/.test(foldedName(value)) && stuffedSecret(form2) || /(?:api|subscription|functions|access|private|signing|session|goog|shopify|hub|apim|dd|azure|master|app|consumer|license|encryption|webhook|shared).*(?:key|token|signature|secret)/i.test(form2)) || isSecretKey(bare4) || namesSecret(name) || namesSecret(hyphen) || namesSecret(compact2) || SECRET_HEADER.test(hyphen);
-};
-var keysName = (name) => {
-  const compact2 = foldedName(name).replace(/[^A-Za-z0-9]/g, "");
-  if (!compact2 || /^(?:monkeys|donkeys|turkeys|hockeys|jockeys)$/i.test(compact2)) return false;
-  return /^keys?\d*$/i.test(compact2) || /keys\d*$/i.test(compact2) || /^(?:monkey|turkey|donkey|hockey|jockey|author|authors|authority|passenger|passengers|keyboard|keynote|keywords?)keys?$/i.test(compact2);
-};
-var keysLabel = (name) => {
-  const compact2 = foldedName(name).replace(/[^A-Za-z0-9]/g, "");
-  return keysName(name) && !/(?:api|subscription|functions|access|private|signing|session|goog|shopify|hub|apim|dd|azure|master|app|consumer|license|encryption|webhook|shared).*keys?/i.test(compact2);
-};
-var credDeep = (value) => {
-  if (typeof value === "string") return alphaSecret(value) || codeCredential(value) || secretCodeValue(value) || credKey(value) || /[0-9+/=]/.test(value) && value.replace(/\s+/g, "").length >= 7;
-  if (typeof value === "number") return secretCodeValue(value);
-  if (Array.isArray(value)) return value.some(credDeep);
-  if (value && typeof value === "object") return Object.entries(value).some(([name, child]) => credDeep(name) || credDeep(child));
-  return false;
-};
-var ordinaryPiece = (piece) => {
-  const compact2 = String(piece).replace(/[^A-Za-z0-9]/g, "");
-  return !compact2 || ORDINARY_KEY.test(compact2) || STATUS_WORD.test(compact2) || INNOCENT_WORD.test(compact2) || ordinaryOnly(compact2) || ordinaryStem(compact2) || wordLike(compact2);
-};
-var ordinaryValue = (value) => {
-  if (value == null || typeof value === "boolean") return true;
-  if (typeof value === "number") return !secretCodeValue(value);
-  if (typeof value === "string") return ordinaryPiece(value);
-  if (Array.isArray(value)) return value.every(ordinaryValue);
-  if (value && typeof value === "object") return Object.entries(value).every(([name, child]) => ordinaryPiece(name) && ordinaryValue(child));
-  return false;
-};
-var keysCred = (value) => {
-  if (ordinaryValue(value)) return false;
-  if (credDeep(value)) return true;
-  if (value == null || typeof value === "boolean" || typeof value === "number") return false;
-  const pieces = flattenAll(value).filter((piece) => !ordinaryPiece(piece));
-  if (!pieces.length) return false;
-  const joined = pieces.join("");
-  return credDeep(joined) || pieces.some((piece) => credDeep(piece));
-};
-var secretLeftIn = (value) => {
-  if (typeof value === "string") {
-    if (alternatingCase(value.replace(/\s+/g, ""))) return true;
-    if (ordinaryOnly(value.replace(/[^A-Za-z0-9]/g, "")) || ordinaryStem(value.replace(/[^A-Za-z0-9]/g, ""))) return false;
-    if (secretValue(value) || /\b(?:authorization|set-cookie|api[_ -]?key|token|sid|jwt|csrf|xsrf|session|sess|hawk|pass|sig|oauth|cfid|cftoken|otp|totp|hotp|saml(?:response|request)?|mfa|passcode|pin|2fa|twofa|verification[._ -]?code|sms[._ -]?code|backup[._ -]?codes?|security[._ -]?code|access[._ -]?code|login[._ -]?code|auth[._ -]?code|recovery[._ -]?codes?|email[._ -]?codes?|confirm(?:ation)?[._ -]?codes?|one[._ -]?time[._ -]?codes?|reset[._ -]?codes?|activation[._ -]?codes?)\b[\s\p{P}\p{S}]*\S+/iu.test(value) || /\b(?:authorization|set-cookie|api[_ -]?key|token|sid|jwt|csrf|xsrf|session|sess|hawk|pass|sig|oauth|cfid|cftoken|otp|totp|hotp|saml(?:response|request)?|mfa|passcode|pin|2fa|twofa|verification[._ -]?code|sms[._ -]?code|backup[._ -]?codes?|security[._ -]?code|access[._ -]?code|login[._ -]?code|auth[._ -]?code|recovery[._ -]?codes?|email[._ -]?codes?|confirm(?:ation)?[._ -]?codes?|one[._ -]?time[._ -]?codes?|reset[._ -]?codes?|activation[._ -]?codes?)\b[\s\p{P}\p{S}]*\S+/iu.test(value.replace(/[\p{P}\p{S}]/gu, ""))) return true;
-    try {
-      return secretLeftIn(JSON.parse(value));
-    } catch {
-      return false;
-    }
-  }
-  if (Array.isArray(value)) {
-    const sibling = value.some((child) => child != null && child !== "");
-    if (sibling && value.some((child) => headerish(child) || headerish(nameText(child)))) return true;
-    if (splitCodeSecret(value)) return true;
-    if (value.some((child) => keysName(typeof child === "string" ? child : nameText(child))) && keysCred(value.filter((child) => !keysName(typeof child === "string" ? child : nameText(child))))) return true;
-    if (value.some(shortCodeLabel) && value.some((child) => codeCredential(typeof child === "string" ? child : nameText(child)) || secretCodeValue(child))) return true;
-    return value.some(secretLeftIn);
-  }
-  if (value && typeof value === "object") {
-    const entries = Object.entries(value);
-    const sibling = entries.some(([, child]) => child != null && child !== "");
-    if (sibling && entries.some(([, child]) => headerish(child) || typeof child === "string" && headerish(nameText(child)))) return true;
-    if (splitCodeSecret(value)) return true;
-    if (entries.some(([, child]) => shortCodeLabel(child) || typeof child === "string" && headerish(nameText(child))) && entries.some(([, child]) => codeCredential(typeof child === "string" ? child : nameText(child)) || secretCodeValue(child))) return true;
-    if (entries.some(([name]) => shortCodeName(name)) && entries.some(([, child]) => alphaSecret(child))) return true;
-    const keyish = entries.some(([name, child]) => keysName(name) || typeof child === "string" && keysName(child));
-    if (keyish) {
-      const pieces = entries.flatMap(([name, child]) => WRAPPER_KEY.test(name) || typeof child === "string" && keysName(child) ? [] : [child]);
-      if (keysCred(pieces) || pieces.some((child) => keysCred(child))) return true;
-    }
-    return entries.some(([name, child]) => {
-      const foldedKey = foldedName(name);
-      return headerish(name) || keysName(name) && keysCred(child) || shortCodeLabel(name) && secretCodeValue(child) || namesSecret(foldedKey) || SECRET_HEADER.test(foldedKey) || secretValue(name) || containsSecrets(name) || credKey(foldedKey) || secretLeftIn(child);
-    });
-  }
-  return false;
-};
 var answerOf = (json3) => {
   if (!json3 || typeof json3 !== "object") return {};
   const inner2 = json3.json && typeof json3.json === "object" && json3.status == null && json3.data == null ? json3.json : json3;
@@ -241083,7 +240406,7 @@ function makeWebhookTestTools(deps) {
       name: "test_custom_webhook",
       description: describe4(
         "test_custom_webhook",
-        "Run the drawer Test of a custom webhook step, then store the sample on that step. The test SENDS the request for real. Without confirm it asks first and sends nothing. A successful test with a status below 400 is written as webhookResponse, then a separate read shows the stored sample. A failed test stores nothing."
+        'Run the drawer Test of a custom webhook step, then store the sample on that step. The test SENDS the request for real. Without confirm it asks first and sends nothing. A successful test with a status below 400 is written as webhookResponse, then a separate read shows the stored sample. The text of a clear secret (a token, a password) is stored as "(hidden)", and the answer names those fields. A failed test stores nothing.'
       ),
       inputSchema: schema2({
         locationId: external_exports.string(),
@@ -241114,71 +240437,53 @@ function makeWebhookTestTools(deps) {
           workflowId: args.workflowId,
           stepId: args.stepId,
           contactId: args.contactId,
-          url: step.attributes?.url ?? null,
+          url: shownUrl(step.attributes?.url),
           sends: true,
           note: "This test SENDS the request. A successful answer is then stored on the step. The test call itself does not store the sample.",
           ...sendClass ? { sendClass: sendClassWithToken(sendClass, { method: "POST", path, wireBody: body3 }) } : {}
         };
         if (args.confirm !== true) {
-          return { ...fail(CODES.CONFIRM_REQUIRED, "test_custom_webhook preview is ready; no request was sent.", "Repeat with confirm:true and acknowledge set to data.sendClass.ackToken. The test SENDS the request."), data: { preview: preview2 } };
+          return { ...fail(CODES.CONFIRM_REQUIRED, "test_custom_webhook preview is ready; no request was sent.", "Repeat with confirm:true and acknowledge set to data.preview.sendClass.ackToken. The test SENDS the request."), data: { preview: preview2 } };
         }
         const ackRefusal = requireSendAck(args, sendClass, { method: "POST", path, wireBody: body3 });
         if (ackRefusal) return ackRefusal;
         const sent = await gw.call("POST", `/workflow/${loc2}/run-single-action`, body3);
-        if (!sent.ok) return fromHttp(sent.status, sent.json);
+        if (!sent.ok) {
+          const why = fromHttp(sent.status, sent.json);
+          return { ...why, remediation: `${sent.status >= 400 && sent.status < 500 ? "HighLevel refused the test, so no request went out." : "Nobody knows if the request went out: look at the other side before you test again."} Nothing was stored. ${why.remediation ?? ""}`.trim() };
+        }
         const answer = answerOf(sent.json);
         const status = typeof answer.status === "number" ? answer.status : Number.NaN;
+        const sample = hideSecrets(answer.data ?? {});
+        const went = { sent: true, status: Number.isFinite(status) ? status : null, data: sample.value, ...sample.hidden.length ? { hidden: sample.hidden } : {} };
+        const notStored = (code, what, next) => ({ ...fail(code, `The request went out and was answered${Number.isFinite(status) ? ` (HTTP ${status})` : ""}. ${what}`, next), data: went });
+        const LOOK3 = "Read the step with export_workflow before anything else. Another test SENDS the request again: ask the person first.";
         if (!Number.isFinite(status) || status >= 400) {
-          return fail(CODES.VALIDATION_FAILED, `the webhook test answered ${Number.isFinite(status) ? status : "no status"}; the sample was not stored`, "Fix the webhook, then run the test again. A failed test must not be stored as a sample.");
-        }
-        const extras = Object.fromEntries(Object.entries(answer).filter(([name]) => !/^(?:status|data|headers)$/i.test(name)));
-        if (secretLeftIn(answer.data ?? {}) || secretLeftIn(extras)) {
-          return fail(CODES.VALIDATION_FAILED, "the webhook test answered with a secret; the sample was not stored", "Remove the secret from the webhook answer, then run the test again.");
+          return notStored(CODES.VALIDATION_FAILED, `The webhook test answered ${Number.isFinite(status) ? status : "no status"}, so the sample was not stored.`, "data shows what came back. Repair the webhook or its address first. Another test SENDS the request again.");
         }
         const fresh = await gw.call("GET", `/workflow/${loc2}/${wid}`);
-        if (!fresh.ok) return fromHttp(fresh.status, fresh.json);
-        const templates = (fresh.json?.workflowData?.templates ?? []).map((t) => t.id !== args.stepId ? t : {
-          ...t,
-          attributes: {
-            ...t.attributes,
-            webhookResponse: {
-              selectedContact: args.contactId,
-              isSampleRequested: true,
-              loading: false,
-              status,
-              data: answer.data ?? {},
-              headers: headersOf(answer.headers)
-            }
-          }
-        });
-        const commitBody = editCommitBody(fresh.json, templates, { createdSteps: [], modifiedSteps: [args.stepId], deletedSteps: [] }, gw.uid);
-        const put = await gw.call("PUT", `/workflow/${loc2}/${wid}`, commitBody);
-        if (!put.ok) return fromHttp(put.status, put.json);
-        const keptHeaders = headersOf(answer.headers);
-        const wanted = { selectedContact: args.contactId, isSampleRequested: true, loading: false, status, data: answer.data ?? {}, headers: keptHeaders };
-        const putSample = (put.json?.workflowData?.templates ?? []).find((t) => t.id === args.stepId)?.attributes?.webhookResponse;
-        if (put.json?.workflowData && !sameStored(putSample ?? {}, wanted)) {
-          return fail(CODES.VERIFY_FAILED, "the test ran, but the write answer does not show the stored sample", "Read the workflow again. Do not run the test a second time until the stored step is known.");
-        }
+        if (!fresh.ok) return notStored(CODES.VERIFY_UNCLEAR, `The workflow could not be read after it (HTTP ${fresh.status}), so the sample was not stored.`, LOOK3);
+        const stepOf2 = (doc) => (doc?.workflowData?.templates ?? []).find((t) => t.id === args.stepId);
+        if (!stepOf2(fresh.json)) return notStored(CODES.VALIDATION_FAILED, "The step is gone from the workflow since, so the sample was not stored.", LOOK3);
+        const wanted = { selectedContact: args.contactId, isSampleRequested: true, loading: false, status, data: sample.value, headers: headersOf(answer.headers) };
+        const templates = fresh.json.workflowData.templates.map((t) => t.id !== args.stepId ? t : { ...t, attributes: { ...t.attributes, webhookResponse: wanted } });
+        const put = await gw.call("PUT", `/workflow/${loc2}/${wid}`, editCommitBody(fresh.json, templates, { createdSteps: [], modifiedSteps: [args.stepId], deletedSteps: [] }, gw.uid));
+        if (!put.ok) return notStored(put.status >= 400 && put.status < 500 ? CODES.VALIDATION_FAILED : CODES.VERIFY_UNCLEAR, `HighLevel answered HTTP ${put.status} to the save of the sample${put.status >= 400 && put.status < 500 ? ", so it was not stored" : ", so nobody knows if it is stored"}.`, LOOK3);
         const back = await gw.call("GET", `/workflow/${loc2}/${wid}`);
-        if (!back.ok) return fromHttp(back.status, back.json);
-        const beforeSample = (fresh.json?.workflowData?.templates ?? []).find((t) => t.id === args.stepId)?.attributes?.webhookResponse ?? {};
-        const stored2 = (back.json?.workflowData?.templates ?? []).find((t) => t.id === args.stepId)?.attributes?.webhookResponse ?? {};
-        const versionMoved = Number(back.json?.version) > Number(fresh.json?.version);
-        const stampMoved = fresh.json?.updatedAt == null || back.json?.updatedAt == null || back.json.updatedAt !== fresh.json.updatedAt;
-        const alreadySame = sameStored(beforeSample, wanted);
-        const secretLeft = secretLeftIn(stored2);
-        if (!versionMoved || !stampMoved || secretLeft || !alreadySame && sameStored(stored2, beforeSample) || stored2.loading === true || stored2.isSampleRequested !== true || typeof stored2.status !== "number" || stored2.status >= 400 || stored2.status !== status || stored2.selectedContact !== args.contactId || !sameStored(stored2.data ?? {}, answer.data ?? {}) || !sameStored(stored2.headers ?? {}, keptHeaders)) {
-          return fail(CODES.VERIFY_FAILED, "the test ran, but a separate read does not show the stored sample", "Read the workflow again. Do not run the test a second time until the stored step is known.");
-        }
+        if (!back.ok) return notStored(CODES.VERIFY_UNCLEAR, `The save was accepted, and the read after it failed (HTTP ${back.status}), so nobody knows if the sample is stored.`, LOOK3);
+        const stored2 = stepOf2(back.json)?.attributes?.webhookResponse ?? {};
+        const moved = Number(back.json?.version) > Number(fresh.json?.version);
+        const isStored = moved && stored2.loading !== true && ["selectedContact", "isSampleRequested", "status"].every((k) => stored2[k] === wanted[k]) && sameStored(stored2.data ?? {}, wanted.data) && sameStored(stored2.headers ?? {}, wanted.headers);
+        if (!isStored) return notStored(CODES.VERIFY_FAILED, "The save was accepted, but a separate read does not show the sample.", LOOK3);
         return ok({
           workflowId: args.workflowId,
           stepId: args.stepId,
           status,
           isSampleRequested: true,
           selectedContact: args.contactId,
-          data: stored2.data ?? {},
-          note: "The test ran and the sample is stored. A separate read showed it."
+          data: wanted.data,
+          ...sample.hidden.length ? { hidden: sample.hidden } : {},
+          note: `The test ran and the sample is stored. A separate read showed it.${sample.hidden.length ? ` "${HIDDEN3}" stands in place of a secret in ${sample.hidden.join(", ")}: a later step can still use the field, and a real run gets the real value.` : ""}`
         });
       })
     }
@@ -241253,27 +240558,27 @@ function compareRenders({ canvas, preview: preview2, live: live2 }, { toleranceP
       }
       nodesOf2[name] = p2.nodes;
     }
-    const names4 = Object.keys(nodesOf2);
-    if (names4.length < wanted) continue;
-    const ids3 = new Set(names4.flatMap((n) => Object.keys(nodesOf2[n])));
+    const names5 = Object.keys(nodesOf2);
+    if (names5.length < wanted) continue;
+    const ids3 = new Set(names5.flatMap((n) => Object.keys(nodesOf2[n])));
     for (const id of ids3) {
-      const lacking = names4.filter((n) => !nodesOf2[n][id]);
+      const lacking = names5.filter((n) => !nodesOf2[n][id]);
       for (const n of lacking) {
         missing2.push({ width: w, nodeId: id, in: n });
         incomplete = true;
       }
       if (lacking.length) continue;
       const side = (n) => nodesOf2[n]?.[id];
-      const base = side(names4[0]);
+      const base = side(names5[0]);
       const record2 = (field2, pick8) => diffs.push({ width: w, nodeId: id, field: field2, canvas: pick8(side("canvas")), preview: pick8(side("preview")), live: pick8(side("live")) });
       for (const f of NUM) {
         if (f === "x" && base.text) continue;
-        const vals = names4.map((n) => side(n)[f]);
+        const vals = names5.map((n) => side(n)[f]);
         if (!vals.every((v) => close(v, vals[0]))) record2(f, (nd) => nd?.[f]);
       }
-      if (names4.some((n) => side(n).visible !== base.visible)) record2("visible", (nd) => nd?.visible);
+      if (names5.some((n) => side(n).visible !== base.visible)) record2("visible", (nd) => nd?.visible);
       for (const k of STYLE_KEYS2) {
-        const vals = names4.map((n) => side(n).styles?.[k]);
+        const vals = names5.map((n) => side(n).styles?.[k]);
         if (!vals.every((v) => v === vals[0])) record2(`styles.${k}`, (nd) => nd?.styles?.[k]);
       }
     }
@@ -242537,8 +241842,8 @@ function leavingOut(gw, { read, named: named5 = [], on, shape = (json3) => json3
     return gw.call(method, path, Object.fromEntries(Object.entries(body3).filter(([k]) => !keys.includes(k))), ...rest);
   };
   const line2 = (after) => {
-    const names4 = [...new Set(left.map((l) => `\`${l.key}\``))], one = names4.length === 1;
-    const start = `HighLevel's read gives ${names4.join(", ")}, but its save refuses ${one ? "that key" : "those keys"}. So the save went out without ${one ? "it" : "them"}`;
+    const names5 = [...new Set(left.map((l) => `\`${l.key}\``))], one = names5.length === 1;
+    const start = `HighLevel's read gives ${names5.join(", ")}, but its save refuses ${one ? "that key" : "those keys"}. So the save went out without ${one ? "it" : "them"}`;
     const seen = left.map((l) => ({ ...l, now: after ?? got.get(l.at) }));
     if (!seen.every((l) => isMap5(l.now))) return `${start}.`;
     const moved = seen.map((l) => ({ ...l, now: l.now[l.key] })).filter((l) => !same3(l.now, l.before));
@@ -243186,9 +242491,9 @@ var fontId = (r) => r?.id ?? r?._id;
 var colorRow = (r) => ({ id: colorId(r), name: r.name, key: r.key, value: r.value });
 var fontRow = (r) => ({ id: fontId(r), name: r.name, family: r.family, variant: r.variant, format: r.format, fallback: r.fallback });
 var colorKey = (name) => String(name).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
-function checkIds(args, ...names4) {
+function checkIds(args, ...names5) {
   if (!SAFE_ID3.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
-  for (const n of names4) if (!SAFE_ID3.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list tool.");
+  for (const n of names5) if (!SAFE_ID3.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list tool.");
   return null;
 }
 async function listColors(gw, loc2) {
@@ -243410,6 +242715,7 @@ var BACKEND5 = "https://backend.leadconnectorhq.com";
 var SAFE_ID4 = /^[A-Za-z0-9_-]{1,64}$/;
 var PAGE3 = 20;
 var MOST_PAGES3 = 20;
+var MOST_STEPS = 5e3;
 var idOf2 = (r) => r?.id ?? r?._id ?? r?.redirect ?? null;
 var nameOf6 = (r) => r?.name ?? r?.title ?? null;
 var rowOf2 = (r) => ({ id: idOf2(r), name: nameOf6(r), title: r?.title ?? r?.name ?? null, type: r?.type ?? null, updatedAt: r?.updatedAt ?? r?.lastUpdated ?? null });
@@ -243445,9 +242751,9 @@ var storedHolds = (json3, html) => {
   if (want.length < SHORT_TEXT) return false;
   return textOfHtml(body3).includes(want);
 };
-function checkIds2(args, ...names4) {
+function checkIds2(args, ...names5) {
   if (!SAFE_ID4.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
-  for (const n of names4) if (!SAFE_ID4.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from list_email_templates.");
+  for (const n of names5) if (!SAFE_ID4.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from list_email_templates.");
   return null;
 }
 async function listTemplates(gw, loc2) {
@@ -243477,23 +242783,31 @@ async function readData(gw, loc2, id) {
   return { json: r.json, html: htmlOf(r.json), holdsMso: /mso/i.test(htmlOf(r.json)) };
 }
 async function workflowsUsing(gw, loc2, templateId) {
-  const r = await gw.call("POST", "/workflows/es/search", {
+  const ask = (pageLimit) => gw.call("POST", "/workflows/es/search", {
     locationId: loc2,
-    pageLimit: 100,
+    pageLimit,
     offset: 0,
-    filters: [{ field: "docKey", operator: "contains_set", value: ["email"] }]
+    filters: [{ field: "docType", operator: "eq", value: "action" }]
   });
-  if (!r.ok) return { unreadable: true, status: r.status, workflows: [] };
-  const rows3 = r.json?.workflows;
-  if (!Array.isArray(rows3)) return { unreadable: true, status: r.status, workflows: [] };
+  let r = await ask(100);
+  const count4 = r.ok ? r.json?.count : null;
+  if (r.ok && Array.isArray(r.json?.workflows) && typeof count4 === "number" && count4 > r.json.workflows.length) r = await ask(Math.min(count4, MOST_STEPS));
+  const rows3 = r.ok ? r.json?.workflows : null;
+  if (!Array.isArray(rows3)) return { unreadable: true, complete: false, status: r.status, workflows: [] };
   const hits = [];
   for (const step of rows3) {
-    const attrs = step?.attributes ?? step?.data?.attributes ?? {};
-    if (attrs.template_id === templateId) hits.push({ workflowId: step.workflowId ?? step.workflowJoinField?.parent ?? null, name: step.name ?? step.workflowName ?? null, stepId: step.id ?? step._id ?? null });
+    if (names4(step, templateId)) hits.push({ workflowId: step.workflowId ?? step.workflowJoinField?.parent ?? null, name: step.name ?? step.workflowName ?? null, stepId: step.id ?? step._id ?? null });
   }
-  const count4 = typeof r.json?.count === "number" ? r.json.count : rows3.length;
-  return { unreadable: false, complete: count4 <= rows3.length, workflows: hits };
+  return { unreadable: false, complete: typeof r.json?.count === "number" && r.json.count <= rows3.length, workflows: hits };
 }
+var names4 = (v, id) => v === id || v !== null && typeof v === "object" && Object.values(v).some((x) => names4(x, id));
+var useOf = (used) => ({
+  workflows: used.workflows,
+  workflowsComplete: used.complete,
+  ...used.complete ? {} : { workflowsNote: used.unreadable ? `HighLevel did not answer the search for workflows (HTTP ${used.status}), so nobody knows which workflows use this template.` : "Not every workflow step could be read, so more workflows can use this template." }
+});
+var metaOf = (gw, loc2, id) => gw.call("GET", `/emails/builder/meta/${encodeURIComponent(loc2)}/${encodeURIComponent(id)}`);
+var isPlainHtml = (type) => type === "html";
 var needUser = (gw) => typeof gw.uid === "string" && gw.uid.trim() !== "" ? null : fail(CODES.VALIDATION_FAILED, "this login has no signed-in user, and a builder template write needs one", "Nothing was sent. Sign in again.");
 function makeEmailTemplateTools(deps) {
   const { describe: describe4, schema: schema2, guard: guard2 } = deps;
@@ -243536,8 +242850,7 @@ function makeEmailTemplateTools(deps) {
           html: data2.html,
           holdsMso: data2.holdsMso,
           sameBytes: false,
-          workflows: used.workflows,
-          workflowsComplete: used.unreadable ? false : used.complete,
+          ...useOf(used),
           workflowsUnreadable: used.unreadable
         });
       }, args)
@@ -243564,7 +242877,15 @@ function makeEmailTemplateTools(deps) {
         const id = idOf2(made.json) ?? idOf2(made.json?.data) ?? idOf2(made.json?.json);
         if (!id) return fail(CODES.ENGINE_ABORT, "the create answered with no template id", "Read the list before you try again.");
         const wrote2 = await gw.call("POST", "/emails/builder/data", { locationId: args.locationId, templateId: id, updatedBy: gw.uid, html: args.html, editorType: "html", previewText: "", isPlainText: false });
-        if (!wrote2.ok) return fromHttp(wrote2.status, wrote2.json);
+        if (!wrote2.ok) {
+          const why = fromHttp(wrote2.status, wrote2.json);
+          return {
+            ...why,
+            detail: `The template "${args.name}" was made (id ${id}), and its HTML was refused: ${why.detail ?? `HTTP ${wrote2.status}`}`,
+            remediation: `Do not create it again: that makes a second one. Repair the HTML and send it with update_email_template {templateId: "${id}", expectedName: "${args.name}"}, or take the empty one away with delete_email_template.`,
+            data: { template: { id, name: args.name }, holdsText: false }
+          };
+        }
         const data2 = await readData(gw, args.locationId, id);
         if (data2.error) return data2.error;
         const applied = storedHolds(data2.json, args.html);
@@ -243573,10 +242894,11 @@ function makeEmailTemplateTools(deps) {
     },
     {
       name: "update_email_template",
-      description: describe4("update_email_template", "Change the HTML of one builder e-mail template (POST /emails/builder/data) \u2014 risk: write. Refuses unless exactly one stored row has that id and expectedName. Preview unless confirm. Reads the HTML back on a separate request and looks for the sent text, not the same bytes. Names the workflows that use the template."),
-      inputSchema: schema2({ locationId: external_exports.string(), templateId: external_exports.string(), expectedName: external_exports.string().min(1), html: external_exports.string().min(1), confirm: external_exports.boolean().default(false) }),
+      description: describe4("update_email_template", "Change the HTML of one builder e-mail template (POST /emails/builder/data) \u2014 risk: write. Refuses unless exactly one stored row has that id and expectedName. Preview unless confirm. Keeps the stored preview text. A template of the block editor loses its blocks, so it is refused without replaceDesign:true. Reads the HTML back on a separate request and looks for the sent text, not the same bytes. Names the workflows that use the template."),
+      inputSchema: schema2({ locationId: external_exports.string(), templateId: external_exports.string(), expectedName: external_exports.string().min(1), html: external_exports.string().min(1), replaceDesign: external_exports.boolean().optional(), confirm: external_exports.boolean().default(false) }),
       capabilities: [
         { method: "GET", path: "/emails/builder", origin: BACKEND5 },
+        { method: "GET", path: "/emails/builder/meta/{locationId}/{templateId}", origin: BACKEND5 },
         { method: "POST", path: "/emails/builder/data", origin: BACKEND5 },
         { method: "GET", path: "/emails/builder/data/{locationId}/{templateId}", origin: BACKEND5 },
         { method: "POST", path: "/workflows/es/search", origin: BACKEND5 }
@@ -243593,20 +242915,28 @@ function makeEmailTemplateTools(deps) {
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was sent. Check the id with list_email_templates.");
         const before = await readData(gw, args.locationId, args.templateId);
         if (before.error) return before.error;
-        if (!args.confirm) return ok({ preview: true, before: { html: before.html, holdsMso: before.holdsMso }, note: "Preview only: reads, no write." });
-        const wrote2 = await gw.call("POST", "/emails/builder/data", { locationId: args.locationId, templateId: args.templateId, updatedBy: gw.uid, html: args.html, editorType: "html", previewText: "", isPlainText: false });
+        const meta3 = await metaOf(gw, args.locationId, args.templateId);
+        if (!meta3.ok) return fromHttp(meta3.status, meta3.json);
+        const type = meta3.json?.type ?? before.json?.type ?? null, previewText = meta3.json?.previewText ?? "", isPlainText = meta3.json?.isPlainText === true;
+        if (!isPlainHtml(type) && args.replaceDesign !== true) return fail(
+          CODES.VALIDATION_FAILED,
+          `"${args.expectedName}" ${type ? `was made with the block editor (type ${type})` : "does not say of which type it is, so it can be one of the block editor"}. This write stores plain HTML: blocks are gone then, and nobody can bring them back`,
+          "Nothing was sent. Make a second template with create_email_template and leave this one, or ask the person. If they agree to lose the blocks, send the same call with replaceDesign:true."
+        );
+        const using = useOf(await workflowsUsing(gw, args.locationId, args.templateId));
+        if (!args.confirm) return ok({ preview: true, type, before: { html: before.html, holdsMso: before.holdsMso, previewText }, ...using, note: "Preview only: reads, no write. Each workflow that names this template sends the new text from the write on." });
+        const wrote2 = await gw.call("POST", "/emails/builder/data", { locationId: args.locationId, templateId: args.templateId, updatedBy: gw.uid, html: args.html, editorType: "html", previewText, isPlainText });
         if (!wrote2.ok) return fromHttp(wrote2.status, wrote2.json);
         const after = await readData(gw, args.locationId, args.templateId);
         if (after.error) return after.error;
         const applied = storedHolds(after.json, args.html);
-        const used = await workflowsUsing(gw, args.locationId, args.templateId);
-        return ok({ outcome: applied ? "applied" : "not-applied", applied, before: { html: before.html }, after: { html: after.html, holdsMso: after.holdsMso, sameBytes: after.html === args.html }, workflows: used.workflows, workflowsComplete: used.unreadable ? false : used.complete });
+        return ok({ outcome: applied ? "applied" : "not-applied", applied, before: { html: before.html, previewText }, after: { html: after.html, holdsMso: after.holdsMso, sameBytes: after.html === args.html }, ...using });
       }, args)
     },
     {
       name: "delete_email_template",
-      description: describe4("delete_email_template", "Delete one builder e-mail template (DELETE /emails/builder/{locationId}/{templateId}) \u2014 risk: destructive. Refuses unless a fresh list shows exactly that id with expectedName. Needs confirm. Re-lists after: the id must be gone. Names the workflows that still use it before the delete."),
-      inputSchema: schema2({ locationId: external_exports.string(), templateId: external_exports.string(), expectedName: external_exports.string().min(1), confirm: external_exports.boolean().default(false) }),
+      description: describe4("delete_email_template", "Delete one builder e-mail template (DELETE /emails/builder/{locationId}/{templateId}) \u2014 risk: destructive. Refuses unless a fresh list shows exactly that id with expectedName. Needs confirm. Re-lists after: the id must be gone. Names the workflows that still use it before the delete. When not every workflow could be read, it is refused without evenIfUseUnknown:true."),
+      inputSchema: schema2({ locationId: external_exports.string(), templateId: external_exports.string(), expectedName: external_exports.string().min(1), evenIfUseUnknown: external_exports.boolean().optional(), confirm: external_exports.boolean().default(false) }),
       capabilities: [
         { method: "GET", path: "/emails/builder", origin: BACKEND5 },
         { method: "DELETE", path: "/emails/builder/{locationId}/{templateId}", origin: BACKEND5 },
@@ -243623,14 +242953,15 @@ function makeEmailTemplateTools(deps) {
         const why = proveTarget2(pre.rows, args.templateId, args.expectedName);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was deleted.");
         const used = await workflowsUsing(gw, args.locationId, args.templateId);
-        if (!args.confirm) return ok({ preview: true, target: rowOf2(pre.rows.find((r) => idOf2(r) === args.templateId)), workflows: used.workflows, note: "Preview only. Confirm to delete." });
+        if (!args.confirm) return ok({ preview: true, target: rowOf2(pre.rows.find((r) => idOf2(r) === args.templateId)), ...useOf(used), note: "Preview only. Confirm to delete. Workflows were searched; e-mail campaigns were not." });
+        if (!used.complete && args.evenIfUseUnknown !== true) return fail(CODES.VALIDATION_FAILED, `refused: ${useOf(used).workflowsNote}`, "Nothing was deleted. Try again in a minute. If the person wants it gone all the same, send the same call with evenIfUseUnknown:true.");
         const d = await gw.call("DELETE", `/emails/builder/${encodeURIComponent(args.locationId)}/${encodeURIComponent(args.templateId)}`);
         if (!d.ok) return fromHttp(d.status, d.json);
         const post = await listTemplates(gw, args.locationId);
         if (post.error) return fail(CODES.VERIFY_UNCLEAR, "the template was sent for delete, but the list after it could not be read, so nobody can say that it is gone", "Read list_email_templates. Do not send the write again before it.");
         const gone = !post.rows.some((r) => idOf2(r) === args.templateId);
         if (!gone) return fail(CODES.VERIFY_FAILED, "the delete answered, and the list still shows the template", "Read list_email_templates. Do not send the write again before it.");
-        return ok({ outcome: "deleted", gone: true, workflows: used.workflows, httpStatus: d.status });
+        return ok({ outcome: "deleted", gone: true, ...useOf(used), httpStatus: d.status });
       }, args)
     }
   ];
@@ -243651,9 +242982,9 @@ var q = (loc2) => `altId=${loc2}&altType=location`;
 var rowsOf5 = (json3) => Array.isArray(json3) ? json3 : Array.isArray(json3?.data) ? json3.data : null;
 var profileRow = (r) => ({ id: r._id, name: r.name, priceCount: Array.isArray(r.priceIds) ? r.priceIds.length : 0, storeCount: Array.isArray(r.stores) ? r.stores.length : 0 });
 var pickupRow = (r) => ({ id: r._id, name: r.name, isActive: r.isActive === true, address: r.address ?? null, pickupInstructions: r.pickupInstructions ?? null, expectedPickupTime: r.expectedPickupTime ?? null, charge: r.charge ?? null });
-function checkIds3(args, ...names4) {
+function checkIds3(args, ...names5) {
   if (!SAFE_ID5.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
-  for (const n of names4) if (!SAFE_ID5.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list tool.");
+  for (const n of names5) if (!SAFE_ID5.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list tool.");
   return null;
 }
 async function listAll(gw, route2, loc2) {
@@ -243870,9 +243201,9 @@ var KINDS2 = { category: { path: "categories", key: "categories", nameKey: "labe
 var idOf3 = (r) => r?._id ?? r?.id;
 var postRow = (r) => ({ id: idOf3(r), title: r.title, status: r.status, publishedAt: r.publishedAt, archived: r.archived, urlSlug: r.urlSlug, blogId: r.blogId, updatedAt: r.updatedAt });
 var taxRow = (kind, r) => ({ id: idOf3(r), name: r[KINDS2[kind].nameKey], urlSlug: r.urlSlug, description: r.description, canonicalLink: r.canonicalLink });
-function checkIds4(args, ...names4) {
+function checkIds4(args, ...names5) {
   if (!SAFE_ID6.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
-  for (const n of names4) if (args[n] !== void 0 && !SAFE_ID6.test(String(args[n]))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list tool.");
+  for (const n of names5) if (args[n] !== void 0 && !SAFE_ID6.test(String(args[n]))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list tool.");
   return null;
 }
 async function pageAll(gw, base, key) {
@@ -244336,7 +243667,7 @@ var emptied = (stored2, given, path) => isMap6(stored2) && isMap6(given) ? Objec
 var noObject = (stored2, given, path) => !isMap6(given) ? null : isMap6(stored2) ? Object.keys(given).map((k) => noObject(stored2[k], given[k], `${path}.${k}`)).find(Boolean) ?? null : Object.keys(given).length === 0 && !isEmpty7(stored2) ? path : null;
 function planWhole({ route: route2, before, change: asked, params, table = ROUTE_SAVES }) {
   const row = specOf(table, route2), spec = { ...row, ...row.byType?.(before) };
-  const { save, keys, names: names4 = {}, keeps = [], fixed = [], follows = [], along = {} } = spec;
+  const { save, keys, names: names5 = {}, keeps = [], fixed = [], follows = [], along = {} } = spec;
   const change2 = named3(asked), fields2 = Object.keys(change2);
   const wanted = pick2(fields2, (k) => layOver2(before[k], change2[k]));
   const changed2 = fields2.filter((k) => !same5(before[k], wanted[k]));
@@ -244345,7 +243676,7 @@ function planWhole({ route: route2, before, change: asked, params, table = ROUTE
   const strange = keys ? fields2.filter((k) => !keys.includes(k)) : [];
   const ours = /* @__PURE__ */ new Set([...keys ?? [], ...fields2, ...keeps, ...fixed, ...follows, ...Object.keys(along), ...READ_NOISE]);
   const values2 = { ...pick2(kept, (k) => before[k]), ...pick2(whole ? fields2 : changed2, (k) => wanted[k]) };
-  const body3 = { ...pick2(Object.keys(along), (k) => fill(`{${along[k]}}`, params, String)), ...Object.fromEntries(Object.entries(values2).map(([k, v]) => [names4[k] ?? k, v])) };
+  const body3 = { ...pick2(Object.keys(along), (k) => fill(`{${along[k]}}`, params, String)), ...Object.fromEntries(Object.entries(values2).map(([k, v]) => [names5[k] ?? k, v])) };
   const odd = fields2.map((k) => noObject(before[k], change2[k], k)).find(Boolean), mark = refuseMark(body3);
   const refuse6 = strange.length ? { why: `this save does not take ${strange.join(", ")}`, instead: `It takes: ${keys.join(", ")}.` } : odd ? { why: `${odd} is {}, but no object is stored there`, instead: 'To empty it, send null, "" or []. To keep it, leave it out.' } : mark ? { why: mark.detail.replace(/\.$/, ""), instead: mark.remediation } : spec.refuse?.(before, change2) ?? (save === "replaces" && !keys ? { why: "HighLevel empties what this save does not name, and it is not known which fields it takes, so the rest cannot be kept", instead: "Make this change in HighLevel." } : null);
   return {
@@ -244463,9 +243794,9 @@ var idOf4 = (r) => r?.id ?? r?._id;
 var READS = 3;
 var LAG_MS = 5e3;
 var LAG_WAITS = Array.from({ length: READS }, (_, n) => n ? LAG_MS : 0);
-function checkIds5(args, ...names4) {
+function checkIds5(args, ...names5) {
   if (!SAFE_ID7.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
-  for (const n of names4) if (args[n] !== void 0 && !SAFE_ID7.test(String(args[n]))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list.");
+  for (const n of names5) if (args[n] !== void 0 && !SAFE_ID7.test(String(args[n]))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list.");
   return null;
 }
 var needName = (v, what) => typeof v === "string" && v.trim() !== "" ? null : fail(CODES.VALIDATION_FAILED, `${what} must be a non-empty string`, `Pass ${what}.`);
@@ -245158,8 +244489,8 @@ function scrub2(v) {
   if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).filter(([k]) => !SECRET_KEY.test(k)).map(([k, x]) => [k, scrub2(x)]));
   return v;
 }
-function checkIds6(args, ...names4) {
-  for (const n of ["locationId", ...names4]) {
+function checkIds6(args, ...names5) {
+  for (const n of ["locationId", ...names5]) {
     if (n !== "locationId" && args[n] === void 0) continue;
     if (!SAFE_ID8.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, n === "locationId" ? "Pass the sub-account id." : `Take ${n} from the marketplace listing.`);
   }
@@ -245395,8 +244726,8 @@ var MAX_PAGES4 = 20;
 var variants = (loc2) => [`altId=${loc2}&altType=location`, `locationId=${loc2}`, `locationId=${loc2}&altId=${loc2}&altType=location`];
 var modeOf = (liveMode) => liveMode === true ? "live" : liveMode === false ? "test" : "unknown";
 var pick5 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
-function checkIds7(args, ...names4) {
-  for (const n of ["locationId", ...names4]) {
+function checkIds7(args, ...names5) {
+  for (const n of ["locationId", ...names5]) {
     if (n !== "locationId" && args[n] === void 0) continue;
     if (!SAFE_ID9.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, n === "locationId" ? "Pass the sub-account id." : `Take ${n} from the matching list tool.`);
   }
@@ -246226,7 +245557,7 @@ function lettersBeside(borrowed) {
   const first = (letters) => letters.find(isFree2) ?? refuse3("the global sections use every form of id that this tool gives", "Nothing was written. Build the page without them first, then add each one with the edit op append-section.");
   return { forSections: first([..."STUVWXYZ"]), forPopups: first([..."PQJKLMN"]) };
 }
-var NAMED2 = ["nodeId", "parentId", "after", "before", "popupId"];
+var NAMED = ["nodeId", "parentId", "after", "before", "popupId"];
 function makeRoom(page, borrowed, edits) {
   const wanted = new Set(borrowed.flatMap((section) => [...idsOf(section)]));
   const known = new Set(borrowed.map((s) => s.id));
@@ -246249,7 +245580,7 @@ function makeRoom(page, borrowed, edits) {
   const first = edits.findIndex((e2) => e2.op === "append-section" && known.has(e2.section?.globalSection?.id));
   const put = (v) => typeof v === "string" ? newIds.get(v) ?? v : Array.isArray(v) ? v.map(put) : v;
   const ownEdits = edits.map((e2, i) => {
-    const clear = i <= first ? [...NAMED2, "order"] : [];
+    const clear = i <= first ? [...NAMED, "order"] : [];
     const { section, ...others } = e2;
     const text4 = { ...others, ...section?.globalSection ? {} : { section } };
     for (const key of clear) delete text4[key];
@@ -246309,9 +245640,9 @@ function leftThere(pageData, section, source, fromPageId) {
   if (!section.general.sectionStyles) notes.push(`${section.id} has no compiled CSS, so it can show here without its style. Look at the page after the save; a save in the page builder makes the CSS`);
   const nodes = [section.metaData, ...section.elements ?? []].filter(Boolean);
   const classes = nodes.flatMap((n) => n.extra?.customClass?.value ?? []).flatMap((c) => typeof c === "string" ? c.split(/[\s,]+/) : []).filter(Boolean);
-  const names4 = [...new Set([section.id, ...nodes.map((n) => n.id)].flatMap((id) => [`#${id}`, `.${id}`, `.c${id}`, `#c${id}`]).concat(classes.map((c) => `.${c.replace(/^\./, "")}`)))];
+  const names5 = [...new Set([section.id, ...nodes.map((n) => n.id)].flatMap((id) => [`#${id}`, `.${id}`, `.c${id}`, `#c${id}`]).concat(classes.map((c) => `.${c.replace(/^\./, "")}`)))];
   const has3 = (css, name) => (css ?? "").includes(name) && new RegExp(`${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`).test(css);
-  const only = names4.filter((name) => has3(source.general?.general?.pageStyles, name) && !has3(pageData.general?.general?.pageStyles, name));
+  const only = names5.filter((name) => has3(source.general?.general?.pageStyles, name) && !has3(pageData.general?.general?.pageStyles, name));
   if (only.length) notes.push(`${section.id} gets a part of its style from the own CSS of page ${fromPageId} (${only.slice(0, 5).join(", ")}), and this page does not have those rules. They stand in general.general.pageStyles of that page (get_funnel view page, writeTo); add them here with the edit op page, appendCss`);
   return notes;
 }
@@ -247825,8 +247156,8 @@ function liftWorkflow({ doc, triggers = [], stickyNotes = [] }, { catalog, marke
   const freeze = /* @__PURE__ */ new Map();
   const stripKeys = /* @__PURE__ */ new Map();
   const accepted = { gotoLoops: [], oppUnassociated: [] };
-  const names4 = /* @__PURE__ */ new Map();
-  for (const t of T) names4.set(t.name, names4.has(t.name) ? null : t.id);
+  const names5 = /* @__PURE__ */ new Map();
+  for (const t of T) names5.set(t.name, names5.has(t.name) ? null : t.id);
   for (let round = 0; round < T.length + 8; round++) {
     const g = liftGraph(T, freeze, { catalog, marketplace, stripKeys });
     const stored2 = {
@@ -247874,7 +247205,7 @@ function liftWorkflow({ doc, triggers = [], stickyNotes = [] }, { catalog, marke
         }
       }
       const hit = T.map((t) => t.id).filter((id) => e2.message.includes(id) && g.owner.has(id) && !freeze.has(g.owner.get(id)));
-      const byName = hit.length ? [] : [...names4].filter(([n, id]) => id && n && e2.message.includes(`'${n}'`) && g.owner.has(id) && !freeze.has(g.owner.get(id))).map(([, id]) => id);
+      const byName = hit.length ? [] : [...names5].filter(([n, id]) => id && n && e2.message.includes(`'${n}'`) && g.owner.has(id) && !freeze.has(g.owner.get(id))).map(([, id]) => id);
       const targets = [...new Set([...hit, ...byName].map((id) => g.owner.get(id)))];
       if (!targets.length) {
         refusals.push({ kind: "workflow", code: e2.code, message: e2.message });
@@ -250679,8 +250010,8 @@ function accountLists({ call: call3, loc: loc2, readers = {} }) {
       return [];
     }
   };
-  const readNames2 = async (names4) => {
-    const got = await Promise.all(names4.map(async (name) => [name, await load(name)]));
+  const readNames2 = async (names5) => {
+    const got = await Promise.all(names5.map(async (name) => [name, await load(name)]));
     for (const [name, rows3] of got) read.set(name, rows3);
   };
   const view2 = (unread) => {
@@ -251069,7 +250400,7 @@ var words2 = (key) => key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 var isOfContact = (f) => (f?.model ?? (/^(\w+)\./.exec(f?.fieldKey ?? "")?.[1] ?? "contact")) === "contact";
 var STANDARD = Object.entries(CONTACT_ROW_TITLES).map(([id, title]) => ({ id, label: id, names: [title], keys: [id, words2(id), `contact.${words2(id)}`] }));
 var CONTACT_ID = { id: "id", label: "id", names: ["Contact ID"], keys: ["id", "contact.id"] };
-var plain7 = (list8, { names: names4 = (x) => [x.name], keys = () => [], id = (x) => x.id } = {}) => (lists) => (lists[list8] ?? []).map((x) => ({ id: id(x), label: id(x), names: names4(x), keys: [id(x), ...keys(x)], row: x }));
+var plain7 = (list8, { names: names5 = (x) => [x.name], keys = () => [], id = (x) => x.id } = {}) => (lists) => (lists[list8] ?? []).map((x) => ({ id: id(x), label: id(x), names: names5(x), keys: [id(x), ...keys(x)], row: x }));
 var inner = (key) => text2(key).replace(/^\{\{\s*|\s*\}\}$/g, "");
 var agents = (has3) => (lists) => plain7("agents", { names: (x) => [x.name, x.agentName, x.title] })({ agents: (lists.agents ?? []).filter((x) => has3(x.about?.product)) });
 var ROWS = {
@@ -251201,10 +250532,10 @@ function unresolvedEntry(where, name, { among, ...rest } = {}) {
   return entry;
 }
 function nextStepFor(entries) {
-  const names4 = (list8) => [...new Set(list8.map((u) => `'${u.name}'`))].join(", "), twice = entries.filter((u) => u.among), nobody = entries.filter((u) => !u.among), both = twice.length && nobody.length;
+  const names5 = (list8) => [...new Set(list8.map((u) => `'${u.name}'`))].join(", "), twice = entries.filter((u) => u.among), nobody = entries.filter((u) => !u.among), both = twice.length && nobody.length;
   return [
-    twice.length ? `${both ? `For ${names4(twice)}: write` : "Write"} the id of the one that you mean; make or rename nothing for it.` : "",
-    nobody.length ? `${both ? `For ${names4(nobody)}: check` : "Check"} the spelling. Only when the account really does not have it: make it first, with the user's yes.` : ""
+    twice.length ? `${both ? `For ${names5(twice)}: write` : "Write"} the id of the one that you mean; make or rename nothing for it.` : "",
+    nobody.length ? `${both ? `For ${names5(nobody)}: check` : "Check"} the spelling. Only when the account really does not have it: make it first, with the user's yes.` : ""
   ].filter(Boolean).join(" ");
 }
 function onceEach(entries) {
@@ -251508,8 +250839,8 @@ function resolveIR(ir, r) {
     if ((n.kind === "wait" || type === "wait") && (a.type ?? waitType) === "link_clicked" && Array.isArray(a.link)) {
       a.link = a.link.map((l) => looksLikeId2(l) ? l : need("triggerLink", l, "wait.link") ?? l);
       if (!Array.isArray(a.linksLabel)) {
-        const names4 = a.link.map((id) => r.triggerLinkName?.(id));
-        if (names4.every(Boolean)) a.linksLabel = names4;
+        const names5 = a.link.map((id) => r.triggerLinkName?.(id));
+        if (names5.every(Boolean)) a.linksLabel = names5;
       }
     }
     if (type === "appointment_booking" && a.calendar && !a.calendarId) {
@@ -254632,8 +253963,8 @@ function checkVocabularyRefs(triggers = [], vocabularies = {}) {
       if (t?.type && t.type !== k.triggerType) continue;
       for (const c of conditionsOf(t)) {
         if (c?.field !== k.field) continue;
-        const names4 = vocabularies[k.vocabulary];
-        if (!Array.isArray(names4)) {
+        const names5 = vocabularies[k.vocabulary];
+        if (!Array.isArray(names5)) {
           notChecked.push({
             triggerId: t.id ?? null,
             triggerName: t.name ?? null,
@@ -254642,12 +253973,12 @@ function checkVocabularyRefs(triggers = [], vocabularies = {}) {
           });
           continue;
         }
-        const exact = new Set(names4);
-        const folded2 = new Map(names4.map((n) => [n.trim().toLowerCase(), n]));
+        const exact = new Set(names5);
+        const folded = new Map(names5.map((n) => [n.trim().toLowerCase(), n]));
         for (const v of valuesOf(c)) {
           checked++;
           if (exact.has(v)) continue;
-          const near2 = folded2.get(v.trim().toLowerCase());
+          const near2 = folded.get(v.trim().toLowerCase());
           findings.push({
             triggerId: t.id ?? null,
             triggerName: t.name ?? null,
@@ -254663,14 +253994,14 @@ function checkVocabularyRefs(triggers = [], vocabularies = {}) {
   return { checked, findings, notChecked };
 }
 async function fetchDispositionNames(call3, loc2) {
-  const names4 = [];
+  const names5 = [];
   for (let page = 1; page <= 20; page++) {
     const r = await call3("GET", `/phone-system/call-dispositions?locationId=${encodeURIComponent(loc2)}&page=${page}&limit=50&includeDeleted=false`);
     const rows3 = r?.json?.dispositions;
     if (!r?.ok || !Array.isArray(rows3)) return null;
-    for (const d of rows3) if (d && d.isDeleted !== true && typeof d.name === "string") names4.push(d.name);
+    for (const d of rows3) if (d && d.isDeleted !== true && typeof d.name === "string") names5.push(d.name);
     const totalPages = Number(r.json.totalPages ?? 1);
-    if (!(page < totalPages)) return names4;
+    if (!(page < totalPages)) return names5;
   }
   return null;
 }
@@ -254800,10 +254131,10 @@ function getMathOperationSourceTypeFromTemplates(selectField, templates){ const 
 var HELPER_FIDELITY = "The helper functions the validators call are reimplemented, not recovered. parseHTMLToBody, contactStandardFields, isWithinLimits, isWaitStepUnconfigured and getMathOperationSourceTypeFromTemplates are faithful; isValidHandleBar, isValidEmail, isValidURL, isValidNumeric and isValidPhone are behavioural approximations \u2014 isValidHandleBar only counts brace pairs. Treat a finding that turns on one of those as a hint to check by hand, not a verdict.";
 function compileValidators(source) {
   if (!source || typeof source !== "object") return null;
-  const names4 = Object.keys(source);
-  if (!names4.length) return null;
+  const names5 = Object.keys(source);
+  if (!names5.length) return null;
   const IDENT = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
-  for (const n of names4) {
+  for (const n of names5) {
     if (!IDENT.test(n)) return { error: `validator key ${JSON.stringify(n).slice(0, 40)} is not a bare identifier` };
     const body3 = source[n];
     if (typeof body3 !== "string") return { error: `validator ${n} is not a string` };
@@ -254813,8 +254144,8 @@ function compileValidators(source) {
     }
   }
   return new Function(`${PRE}
-${names4.map((n) => source[n]).join(";\n")};
-return {${names4.join(",")}};`)();
+${names5.map((n) => source[n]).join(";\n")};
+return {${names5.join(",")}};`)();
 }
 function validatorNamesFor(cards, bag) {
   const NONE = /^none\b|null/i;
@@ -256246,8 +255577,8 @@ async function tellBotFlow({ account, id, before, after, triggers, old, asked = 
   const news = (triggers ?? []).filter((t) => isOn(t) && (wasDraft || !asked.includes(t.id ?? t._id) && !isOn(was(t)))), unknown2 = on === null || !wasDraft && !old && news.length > 0;
   if (!wasDraft && !unknown2 && !news.length) return { publicState: null };
   const about2 = await sayIt(!wasDraft && (!old || old.some(isOn)));
-  const names4 = news.map((t) => `"${t.name ?? t.type}" (${t.id ?? t._id})`).join(", "), many = news.length > 1;
-  const is = wasDraft ? `this is the flow of a chat bot, and it is published now: it was a ${before.status}. ${say}.` : `this is the flow of a chat bot, and ${many ? "triggers of it are" : "a trigger of it is"} on now: ${names4}. Before this call ${many ? "they were" : "it was"} off, or not there, and this call did not ask for it.`;
+  const names5 = news.map((t) => `"${t.name ?? t.type}" (${t.id ?? t._id})`).join(", "), many = news.length > 1;
+  const is = wasDraft ? `this is the flow of a chat bot, and it is published now: it was a ${before.status}. ${say}.` : `this is the flow of a chat bot, and ${many ? "triggers of it are" : "a trigger of it is"} on now: ${names5}. Before this call ${many ? "they were" : "it was"} off, or not there, and this call did not ask for it.`;
   const starts = `${is[0].toUpperCase()}${is.slice(1)}`, look = `Look: ${call2("export_workflow", { locationId: account, workflowId: id })}.`;
   const publicState = { changed: wasDraft ? `${before.status}\u2192${after.status}` : unknown2 ? "not known" : "trigger off\u2192on", savedBy: savedBy(after.updatedBy, uid), restored: false, triggersOn: on };
   if (unknown2) return { publicState: { ...publicState, answer: "unclear" }, failure: null, say: `${wasDraft ? starts : `This is the flow of a chat bot, and it is not known if a trigger of it came on with this save.`} ${look} ${about2}` };
@@ -258212,7 +257543,7 @@ async function readWorkflow2(gw, wid, sleep) {
   }
   return null;
 }
-var listed = (ids3, names4) => ids3.length > 10 ? `the ids in ${names4}` : `statusIds ${JSON.stringify(ids3)}`;
+var listed = (ids3, names5) => ids3.length > 10 ? `the ids in ${names5}` : `statusIds ${JSON.stringify(ids3)}`;
 async function checkMove({ gw, workflowId, stepId, rows: rows3, flag, sleep = pause }) {
   const workflow = await readWorkflow2(gw, workflowId, sleep);
   const templates = workflow && (workflow.workflowData?.templates ?? []);
@@ -262281,17 +261612,17 @@ function planDeployment(rows3, intent, { locationId }) {
     if (both.length) return { refuse: `the tag ${both.join(", ")} would stand in includeTags and in excludeTags: one of the two lists is the stored one, which the call did not name. Pass both lists` };
   }
   const { identity: identity2 } = intent;
-  const names4 = (k) => intent.named.includes(k);
+  const names5 = (k) => intent.named.includes(k);
   const siblings = intent.providerNamed ? [] : rows3.filter((r) => r.agentId === identity2.agentId && r.channel === identity2.channel && r !== cur);
   const nameRow = (r) => `row ${r.id} (${r.enabled ? "on" : "off"}): providerId:"${r.providerId}"${(r.agentProductType ?? "conversation_ai") === identity2.agentProductType ? "" : `, agentProductType:"${r.agentProductType}"`}`;
   if (!cur && siblings.length) {
     return { refuse: `this agent has another row on ${identity2.channel}, and the call names no providerId, so it would make a second row. Do you mean ${siblings.map(nameRow).join(" or ")}? Then send that. For a new row of the channel itself, send providerId:"${identity2.channel}". Nothing was written` };
   }
-  if (names4("excludeTags") && row.excludeTags.length > 1 && !names4("excludeTagsOperator") && cur?.excludeTagsOperator !== "OR") {
+  if (names5("excludeTags") && row.excludeTags.length > 1 && !names5("excludeTagsOperator") && cur?.excludeTagsOperator !== "OR") {
     return { refuse: `excludeTags has ${row.excludeTags.length} tags, so say who is left out. excludeTagsOperator:"OR" leaves out everybody who has at least one of the tags. excludeTagsOperator:"AND" leaves out only people who have all of them: a person with only ${quoted2(row.excludeTags.slice(0, 1))} is answered. Send the call again with one of the two. Nothing was written` };
   }
   const warnings = [
-    ...names4("includeTags") && row.includeTags.length > 1 && !names4("includeTagsOperator") && row.includeTagsOperator !== "OR" ? [`includeTags has ${row.includeTags.length} tags with AND: only a contact that has all of them is answered. If one of them is enough, send includeTagsOperator:"OR".`] : [],
+    ...names5("includeTags") && row.includeTags.length > 1 && !names5("includeTagsOperator") && row.includeTagsOperator !== "OR" ? [`includeTags has ${row.includeTags.length} tags with AND: only a contact that has all of them is answered. If one of them is enough, send includeTagsOperator:"OR".`] : [],
     ...siblings.map((r) => `This agent has another row on this channel, which this call does not change: ${nameRow(r)}.`)
   ];
   const says = { audience: audienceOf(row, identity2), ...warnings.length ? { warnings } : {} };
@@ -262494,9 +261825,9 @@ function checkAgent(given, facts) {
     const f = calendarFault(facts.calendar(id), id);
     if (f) add({ ...f, place: `action "${a.name ?? "booking"}", ${place}` });
   }
-  const names4 = (a, what, repair) => add({ code: "ACTION_NAMES_NOTHING", sure: "likely", place: `action "${a.name ?? a.type ?? "booking"}"`, says: `The action names no ${what}, so there is nothing that it can ${what === "workflow" ? "start" : "book"}.`, repair });
-  for (const a of booking(agent).filter((x) => booksNothing(x.details) && (agent.kind === "chat" || typeof x.details.calendarActionType === "string"))) names4(a, a.details.calendarActionType === "service" ? "service" : "calendar", "Choose a calendar that is on, or take the action away.");
-  if (agent.kind === "chat") for (const a of agent.actions.filter((x) => x.type === "triggerWorkflow" && !ids2(x.details.workflowIds).length)) names4(a, "workflow", "Choose a published workflow, or take the action away.");
+  const names5 = (a, what, repair) => add({ code: "ACTION_NAMES_NOTHING", sure: "likely", place: `action "${a.name ?? a.type ?? "booking"}"`, says: `The action names no ${what}, so there is nothing that it can ${what === "workflow" ? "start" : "book"}.`, repair });
+  for (const a of booking(agent).filter((x) => booksNothing(x.details) && (agent.kind === "chat" || typeof x.details.calendarActionType === "string"))) names5(a, a.details.calendarActionType === "service" ? "service" : "calendar", "Choose a calendar that is on, or take the action away.");
+  if (agent.kind === "chat") for (const a of agent.actions.filter((x) => x.type === "triggerWorkflow" && !ids2(x.details.workflowIds).length)) names5(a, "workflow", "Choose a published workflow, or take the action away.");
   for (const { place, id } of workflowsOf(agent)) {
     const state2 = facts.workflow(id);
     if (["draft", "missing"].includes(state2)) add({ code: "WORKFLOW_DOES_NOT_RUN", sure: "certain", place, says: `The workflow ${id} ${state2 === "draft" ? "is a draft, and a draft does not run" : "does not exist in this account"}.`, repair: state2 === "draft" ? "publish_workflow, after a look at what it does." : "Choose a workflow of this account." });
@@ -262602,7 +261933,7 @@ function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
     async tag(name) {
       const r = await read(backend, `/locations/${loc2}/tags`), named5 = (x) => (x.json?.tags ?? []).map((t) => t?.name).filter((n) => typeof n === "string");
       if (!r.ok || !Array.isArray(r.json?.tags)) return unread(r, "the list of tags came back in another form");
-      const judge4 = (names4) => names4.includes(name) ? "there" : names4.includes(name.toLowerCase()) ? "capitals" : null, first = judge4(named5(r));
+      const judge4 = (names5) => names5.includes(name) ? "there" : names5.includes(name.toLowerCase()) ? "capitals" : null, first = judge4(named5(r));
       if (first) return { state: first };
       const s = await read(ai, `/locations/${loc2}/tags/search?query=${enc8(name)}&limit=${PAGE8}&skip=0`);
       if (!s.ok || !Array.isArray(s.json?.tags)) return unread(s, "the search for a tag came back in another form");
@@ -264476,8 +263807,8 @@ function realValuesLine(templates) {
   if (!Array.isArray(templates)) return { realValues: "HighLevel sent no steps for this workflow, so nobody looked if the copy writes real custom values. Look at the copy before a test run." };
   const steps = recordsFrom2(templates).filter((t) => t.advanceCanvasMeta?.isDisabled !== true && (t.type === "update_custom_value" || t.type === "math_operation" && /\{\{\s*custom_values\./.test(t.attributes?.updateField)));
   if (!steps.length) return {};
-  const names4 = steps.map((t) => `"${t.name ?? t.id}" (${t.type === "math_operation" ? t.attributes.updateField : t.attributes?.name ?? t.attributes?.custom_value_id ?? "custom value"})`).join(", ");
-  return { realValues: `${steps.length === 1 ? "1 step of the copy writes" : `${steps.length} steps of the copy write`} real custom values: ${names4}. A test run of the copy changes them for everybody. Switch these steps off, or point them at a test value first.` };
+  const names5 = steps.map((t) => `"${t.name ?? t.id}" (${t.type === "math_operation" ? t.attributes.updateField : t.attributes?.name ?? t.attributes?.custom_value_id ?? "custom value"})`).join(", ");
+  return { realValues: `${steps.length === 1 ? "1 step of the copy writes" : `${steps.length} steps of the copy write`} real custom values: ${names5}. A test run of the copy changes them for everybody. Switch these steps off, or point them at a test value first.` };
 }
 var IN_A_WAIT = "People in a wait: seen for time waits only. At least 8 were held: when the wait ended, the log said paused_due_to_draft_mode, and no later step ran (one was watched for 70 minutes). 1 went on, in a scheduled pause: the next step ran on time. So a message can still go out. What a new publish does with them is not known.";
 function fieldCapGate({ templates, scope, allowOverCap, warnings }) {
@@ -265269,7 +264600,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
   }
   const { pageData: edited, report, errors } = applyPageEdits(current, ops, {
     compileSizes: elementSizeCss,
-    kindLayer: { handles: (meta3) => KIND_CSS_KINDS.includes(meta3), css: kindLayerCss, refusal: kindCssRefusal }
+    kindLayer: kindLayerFor({ css: kindLayerCss, refusal: kindCssRefusal })
   });
   if (fonts && !errors.length && !whole) applyTypography(edited, {}, fonts.reg);
   if (!errors.length && !whole) applyPalette(edited);
@@ -268039,10 +267370,10 @@ var TOOLS2 = [
       if (ref && rows3[0]?._id === ref.i) rows3 = rows3.slice(1);
       const more = rows3.length > limit;
       const page = rows3.slice(0, limit);
-      const names4 = /* @__PURE__ */ new Map();
+      const names5 = /* @__PURE__ */ new Map();
       for (const wid of [...new Set(page.map((x) => x.workflowId).filter(Boolean))]) {
         const w = await gw.call("GET", `/workflow/${encodeURIComponent(args.locationId)}/${encodeURIComponent(wid)}`);
-        names4.set(wid, w.ok ? w.json?.name ?? null : null);
+        names5.set(wid, w.ok ? w.json?.name ?? null : null);
       }
       const last = page.at(-1);
       const nextCursor = more && last && (args.workflowId || last.sid) ? Buffer.from(JSON.stringify({ c: last.createdAt, i: last._id, s: last.sid ?? null, w: args.workflowId ?? null, k: args.contactId })).toString("hex") : null;
@@ -268052,7 +267383,7 @@ var TOOLS2 = [
         runs: page.map((x) => ({
           runId: x._id,
           workflowId: x.workflowId ?? null,
-          workflowName: names4.get(x.workflowId) ?? null,
+          workflowName: names5.get(x.workflowId) ?? null,
           status: x.status ?? null,
           enteredAt: x.createdAt ?? null,
           updatedAt: x.updatedAt ?? null,
@@ -274166,22 +273497,22 @@ var TOOLS2 = [
       if (error51) return error51;
       const refused2 = studioRefusal(await api.putSecrets(args.projectId, args.secrets));
       if (refused2) return refused2;
-      let names4 = [];
-      const missing2 = () => Object.keys(args.secrets).filter((k) => !names4.includes(k));
+      let names5 = [];
+      const missing2 = () => Object.keys(args.secrets).filter((k) => !names5.includes(k));
       const back = await readBack({ ...readBackWaits(deps)(), saved: () => missing2().length === 0, read: async () => {
         const r = await api.getSecrets(args.projectId);
         if (!r.ok || !Array.isArray(r.json?.secrets)) throw readFailed(r);
-        names4 = r.json.secrets.map((s) => s.name);
-        return names4;
+        names5 = r.json.secrets.map((s) => s.name);
+        return names5;
       } });
       if (back.answer !== "saved") {
         const next = { tool: "raw_request", args: { locationId: args.locationId, method: "GET", path: `/vibe-ai/projects/${encodeURIComponent(args.projectId)}/secrets?alt_id=${encodeURIComponent(args.locationId)}&alt_type=location` } };
         return withFailureData2(
-          readBackFailure({ ...back, answer: "unclear" }, { what: "every secret", next, seen: names4.length || !back.error ? `Not in the list: ${missing2().join(", ")}.` : "" }),
-          { names: names4, missing: missing2(), ...readBackData({ ...back, answer: "unclear" }, next) }
+          readBackFailure({ ...back, answer: "unclear" }, { what: "every secret", next, seen: names5.length || !back.error ? `Not in the list: ${missing2().join(", ")}.` : "" }),
+          { names: names5, missing: missing2(), ...readBackData({ ...back, answer: "unclear" }, next) }
         );
       }
-      return ok({ names: names4, missing: [], note: "All keys present. Values are never returned." });
+      return ok({ names: names5, missing: [], note: "All keys present. Values are never returned." });
     }, args)
   },
   {
@@ -274801,7 +274132,7 @@ var TOOLS2 = [
       if (!companyId) return fail(CODES.VALIDATION_FAILED, "could not resolve the agency id for this sub-account", "See list_snapshots.");
       const pre = await gw.call("GET", `/snapshots/v2/preFetchAssets/${encodeURIComponent(args.locationId)}?companyId=${encodeURIComponent(companyId)}`);
       if (!pre.ok) return fromHttp(pre.status, pre.json);
-      const names4 = await gw.call("GET", `/snapshots/assets/asset-names?locationId=${encodeURIComponent(args.locationId)}&companyId=${encodeURIComponent(companyId)}`);
+      const names5 = await gw.call("GET", `/snapshots/assets/asset-names?locationId=${encodeURIComponent(args.locationId)}&companyId=${encodeURIComponent(companyId)}`);
       const ipp = args.restricted ? await gw.call("GET", `/snapshots/snapshot-ipp-assets/${encodeURIComponent(args.locationId)}?companyId=${encodeURIComponent(companyId)}`) : null;
       const index = manifestIndex(pre.json);
       const categories = Object.entries(index).map(([category, ids3]) => ({ category, count: ids3.size })).filter((c) => c.count > 0).sort((a, b) => b.count - a.count);
@@ -274809,8 +274140,8 @@ var TOOLS2 = [
         companyId,
         categories,
         totalAssets: categories.reduce((n, c) => n + c.count, 0),
-        assetNames: names4.ok ? names4.json?.assets ?? names4.json?.data ?? names4.json ?? null : null,
-        ...names4.ok ? {} : { assetNamesNote: `the category-name read answered ${names4.status}; the manifest above is still usable` },
+        assetNames: names5.ok ? names5.json?.assets ?? names5.json?.data ?? names5.json ?? null : null,
+        ...names5.ok ? {} : { assetNamesNote: `the category-name read answered ${names5.status}; the manifest above is still usable` },
         ...ipp ? { restrictedSource: ipp.ok ? ipp.json : { readFailed: true, status: ipp.status } } : {},
         note: "These are the ids create_snapshot validates against. Anything outside this set is accepted by the create and captured as nothing."
       });
@@ -277236,10 +276567,10 @@ ${pageData.trackingCode?.footerCode ?? ""}`);
           if (!r.ok) return fromHttp(r.status, r.json);
           got[k] = r.json;
         }
-        const names4 = new Map((f?.steps ?? []).map((st) => [st.id, st.name]));
+        const names5 = new Map((f?.steps ?? []).map((st) => [st.id, st.name]));
         const steps = (Array.isArray(got.steps) ? got.steps : []).map((st) => ({
           stepId: st.stepId,
-          name: names4.get(st.stepId) ?? null,
+          name: names5.get(st.stepId) ?? null,
           pageViewsAll: st.pageViewsAll ?? 0,
           pageViewsUnique: st.pageViewsUnique ?? 0,
           optinsRate: st.optinsRate ?? null,
