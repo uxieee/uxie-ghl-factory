@@ -100,6 +100,17 @@ test('writes add content-type plus the iframe origin/referer', async () => {
   assert.equal(calls[0].init.body, '{"x":1}');
 });
 
+test('the document layout service gets the account in a header; a caller cannot name another one, and no other route gets it', async () => {
+  const calls = [];
+  const gw = makeGateway({ tokenFile: fixture(), loc: 'LOC1', fetchImpl: stubFetch(calls), sleepImpl: async () => {} });
+  await gw.call('POST', '/layout-management/layout_management.v1.LayoutService/ListLayouts', {}, { headers: { locationId: 'OTHER' } });
+  await gw.call('GET', '/invoices/?altId=LOC1');
+  await gw.call('GET', '/x/layout-management/y');
+  assert.equal(calls[0].init.headers.locationid, 'LOC1');
+  assert.equal('locationid' in calls[1].init.headers, false);
+  assert.equal('locationid' in calls[2].init.headers, false);
+});
+
 test('AI rail sends both Bearer and token-id together', async () => {
   const calls = [];
   const gw = makeGateway({ tokenFile: fixture(), loc: 'L', rail: 'ai', fetchImpl: stubFetch(calls), sleepImpl: async () => {} });

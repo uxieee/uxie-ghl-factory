@@ -9,6 +9,9 @@ import { readBack } from './read-back.mjs';
 export const BASE = 'https://backend.leadconnectorhq.com';
 const IFRAME = 'https://client-app-automation-workflows.leadconnectorhq.com';
 const APP = 'https://app.gohighlevel.com';
+// The document layout service (Payments > Layouts) reads the sub-account from a header and answers 400 "missing locationId header"
+// without it, whatever stands in the address or the body (live 2026-12-26). The value is always the account that this gateway was made for.
+const ACCOUNT_IN_HEADER = /^\/layout-management\//;
 // The one host the agency-admin `token-id` (Firebase, broader scope than the location
 // JWT) may be attached to. Asserted per request so an `ai`-rail call to any other base
 // cannot leak it (review SC3).
@@ -226,6 +229,7 @@ export function makeGateway({ tokenFile, loc, rail = 'jwt', fetchImpl = fetch, s
             && !['authorization', 'token-id'].includes(name.toLowerCase()))
           .map(([name, value]) => [name.toLowerCase(), value]))
       : headers(method !== 'GET', options.headers, base);
+    if (!signedUpload && rail === 'jwt' && base === BASE && loc && ACCOUNT_IN_HEADER.test(path)) requestHeaders.locationid = loc;
     // A file goes out as form data. fetch writes the content type itself, for only it knows the boundary between the parts.
     const isForm = !signedUpload && typeof FormData !== 'undefined' && body instanceof FormData;
     if (isForm) { for (const name of Object.keys(requestHeaders)) if (name.toLowerCase() === 'content-type') delete requestHeaders[name]; }
