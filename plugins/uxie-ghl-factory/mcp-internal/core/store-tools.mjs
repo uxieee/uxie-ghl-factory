@@ -197,26 +197,29 @@ export function makeStoreTools(deps) {
         address: z.object({ streetName: z.string().min(1), city: z.string().min(1), state: z.string().min(1), country: z.string().min(1), zipCode: z.string().min(1) }).strict().optional(),
         pickupInstructions: z.string().max(2000).optional(),
         expectedPickupTime: z.object({ minHours: z.number().min(0), maxHours: z.number().min(0), text: z.string() }).strict().optional(),
-        charge: z.object({ amount: z.number().min(0), taxes: z.array(z.unknown()).default([]) }).strict().optional(),
+        charge: z.object({ amount: z.number().min(0), taxes: z.array(z.unknown()).optional() }).strict().optional(),
         isActive: z.boolean().optional(),
         confirm: z.boolean().default(false),
       }),
       capabilities: [LIST_PICKUPS, cap('POST', '/store/pickup-store'), cap('PATCH', '/store/pickup-store/update-active')],
       handler: async (args, h) => guard(async () => {
         const bad = checkIds(args, 'pickupId'); if (bad) return bad;
-        const FORM = ['name', 'address', 'pickupInstructions', 'expectedPickupTime', 'charge'], changes = Object.fromEntries([...FORM, 'isActive'].filter((k) => args[k] !== undefined).map((k) => [k, k === 'charge' ? { amount: args.charge.amount, taxes: args.charge.taxes ?? [] } : args[k]]));
+        const FORM = ['name', 'address', 'pickupInstructions', 'expectedPickupTime', 'charge'], changes = Object.fromEntries([...FORM, 'isActive'].filter((k) => args[k] !== undefined).map((k) => [k, args[k]]));
         if (!Object.keys(changes).length) return fail(CODES.VALIDATION_FAILED, 'nothing to change', `Give at least one of ${[...FORM, 'isActive'].join(', ')}.`);
+        if (args.expectedPickupTime && args.expectedPickupTime.minHours > args.expectedPickupTime.maxHours) return fail(CODES.VALIDATION_FAILED, 'the shortest time is longer than the longest one', 'Give minHours that is not more than maxHours.');
         const gw = gwFor(args, h), pre = await pickups.read(gw, args.locationId); if (pre.error) return pre.error;
         const why = proveTarget(pre.rows, args.pickupId, args.expectedName); if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, 'Nothing was sent. Check the id with list_pickup_locations.');
         const before = pre.rows.find((r) => r._id === args.pickupId), here = { altId: args.locationId, altType: 'location', _id: args.pickupId }, form = FORM.some((k) => k in changes);
+        // The taxes that stand there stay, when nobody names other ones.
+        if (changes.charge) changes.charge = { amount: args.charge.amount, taxes: args.charge.taxes ?? before.charge?.taxes ?? [] };
         if (!args.confirm) return ok({ preview: true, before: pickupRow(before), changes, note: 'Preview only: reads, no write.' });
         const w = form ? await gw.call('POST', `/store/pickup-store?${q(args.locationId)}`, { ...Object.fromEntries([...FORM, 'isActive'].filter((k) => before[k] !== undefined).map((k) => [k, before[k]])), ...changes, ...here })
           : await gw.call('PATCH', `/store/pickup-store/update-active?${q(args.locationId)}`, { ...here, isActive: changes.isActive });
         if (!w.ok) return fromHttp(w.status, w.json);
         const post = await pickups.read(gw, args.locationId); if (post.error) return post.error;
         const after = post.rows.find((r) => r._id === args.pickupId), same = (a, b) => (b && typeof b === 'object' && !Array.isArray(b) ? Boolean(a) && Object.entries(b).every(([k, v]) => same(a[k], v)) : JSON.stringify(a ?? null) === JSON.stringify(b ?? null));
-        const missed = Object.keys(changes).filter((k) => !same(after?.[k], changes[k])), applied = Boolean(after) && !missed.length;
-        return ok({ outcome: applied ? 'applied' : 'not-applied', applied, before: pickupRow(before), after: after ? pickupRow(after) : null, ...(missed.length ? { notStored: missed } : {}) });
+        const missed = Object.keys(changes).filter((k) => !same(after?.[k], changes[k])), applied = Boolean(after) && !missed.length, moved = after ? [...FORM, 'isActive'].filter((k) => !(k in changes) && before[k] !== undefined && !same(after[k], before[k])) : [];
+        return ok({ outcome: applied ? 'applied' : 'not-applied', applied, before: pickupRow(before), after: after ? pickupRow(after) : null, ...(missed.length ? { notStored: missed } : {}), ...(moved.length ? { changedWithoutBeingAsked: moved, warning: `HighLevel shows another value now for ${moved.join(', ')}. Nobody asked for that: look at it.` } : {}) });
       }, args),
     },
     {

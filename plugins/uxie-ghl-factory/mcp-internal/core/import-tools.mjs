@@ -70,13 +70,26 @@ const wholeFile = (columns, names, rows) => [columns, ...rows.map((r) => columns
 const inner = (json) => (json && typeof json === 'object' && json.data && typeof json.data === 'object' && !Array.isArray(json.data) ? { ...json, ...json.data } : json ?? {});
 const wordsOf = (x) => (typeof x === 'string' ? x : x && typeof x === 'object' ? Object.entries(x).map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(', ') : String(x));
 
+/** What a product file puts before the eyes of customers, and what it brings along: the user has to see it before the yes. */
+function shownBy(kind, seen, csv) {
+  if (kind !== 'products') return {};
+  const [head, ...rows] = csvRows(csv), at = (c) => head.findIndex((x) => small(x) === small(c)), cell = (r, c) => String(r[at(c)] ?? '').trim(), of = (r) => cell(r, 'Handle'), online = rows.filter((r) => /^(true|yes|1)$/i.test(cell(r, 'Included in Online Store')));
+  return { products: new Set(rows.map(of)).size, productsInTheOnlineStore: new Set(online.map(of)).size, pictures: rows.filter((r) => cell(r, 'Image Src')).length };
+}
+const FAILED = /fail|error|invalid|cancel/i;
+/** What HighLevel says about the rows: how many failed, were left out or came in. The names are the ones that its own page reads (store-catalog/76). */
+const rowsSaid = (o) => ({ failed: Number(o?.failedRows ?? o?.failed ?? 0) || 0, skipped: Number(o?.skippedRows ?? o?.skipped ?? 0) || 0, imported: [o?.importedRows, o?.imported].find((v) => typeof v === 'number') ?? null });
+const faultsOf = (...o) => o.flatMap((x) => [x?.errors ?? [], x?.error ?? [], x?.errorMessage ?? []].flat()).filter(Boolean).map(wordsOf);
+/** An import that HighLevel took and did not finish well is no success, and the file does not go out again as a whole. */
+const badEnd = (about, documentId, said, faults) => fail(CODES.ENGINE_ABORT, `HighLevel took the file, and the import did not end well: ${said}${faults.length ? `. It says: ${faults.slice(0, 10).join(' | ')}` : ''}. (kind ${about.kind}, ${about.rows} rows, documentId ${documentId})`, 'Do not send the whole file again: rows that came in would come in twice. Read the list, and send only the rows that are missing, after a repair.');
+
 export function makeImportTools(deps) {
   const { describe, schema, guard } = deps;
   const wait = deps.wait ?? ((ms) => new Promise((done) => setTimeout(done, ms)));
   const cap = (method, path) => ({ method, path, origin: BACKEND });
   return [{
     name: 'import_csv',
-    description: describe('import_csv', 'Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, or product reviews. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. A product or review file needs only the columns that you use: the tool adds the others, empty, because HighLevel wants all of them. With confirm the file goes to HighLevel, HighLevel checks it, and only when it finds no fault the import starts; then the tool asks how far it is. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts, and whether they start workflows is not measured. Contacts, deals and invoices are not imported here (proven live 2026-12-26: products, orders and transactions, each seen by a separate read; product reviews stand only in the code of the app).'),
+    description: describe('import_csv', 'Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, or product reviews. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. A product or review file needs only the columns that you use: the tool adds the others, empty, because HighLevel wants all of them. The preview says how many products go into the online store and how many pictures come along. With confirm the file goes to HighLevel, HighLevel checks it, and only when it finds no fault the import starts; then the tool asks how far it is, and an import with failed rows is an error. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts, and whether they start workflows is not measured. Contacts, deals and invoices are not imported here (proven live 2026-12-26: products, orders and transactions, each seen by a separate read; product reviews stand only in the code of the app).'),
     inputSchema: schema({ locationId: z.string(), kind: z.enum(['products', 'orders', 'transactions', 'product_reviews']), csv: z.string().min(1), storeId: z.string().optional(), confirm: z.boolean().default(false) }),
     capabilities: [
       cap('POST', '/products/{locationId}/upload-csv'), cap('POST', '/products/upload/preview'), cap('POST', '/products/upload/import'), cap('GET', '/products/check-file-status/{documentId}'),
@@ -90,22 +103,28 @@ export function makeImportTools(deps) {
       if (!k.store && args.storeId !== undefined) return bad(`storeId belongs to product_reviews only, not to ${args.kind}`, 'Leave it out.');
       if (args.csv.length > MAX_LETTERS) return bad(`the file has ${args.csv.length} letters; this tool takes at most ${MAX_LETTERS}`, 'Cut it into parts, each with the head.');
       const seen = lookAt(args.kind, args.csv); if (seen.fault) return bad(`${seen.fault}. Nothing was sent.`, `The sample file of HighLevel has these columns: ${k.columns.join(', ')}.`);
-      const about = { kind: args.kind, rows: seen.rows, columns: seen.columns, ...(seen.notInTheSample.length ? { columnsThatTheSampleDoesNotHave: seen.notInTheSample } : {}), ...(seen.added?.length ? { emptyColumnsAdded: seen.added } : {}) };
-      if (!args.confirm) return ok({ preview: true, ...about, note: 'Nothing was sent. HighLevel checks the file itself after confirm:true, and an import cannot be taken back.' });
+      const about = { kind: args.kind, rows: seen.rows, columns: seen.columns, ...(seen.notInTheSample.length ? { columnsThatTheSampleDoesNotHave: seen.notInTheSample } : {}), ...(seen.added?.length ? { emptyColumnsAdded: seen.added } : {}), ...shownBy(args.kind, seen, args.csv) };
+      if (!args.confirm) return ok({ preview: true, ...about, note: `Nothing was sent. HighLevel checks the file itself after confirm:true, and an import cannot be taken back.${about.productsInTheOnlineStore ? ` ${about.productsInTheOnlineStore} of the ${about.products} products will stand in the online store at once, where customers see them.` : ''}${args.kind === 'products' ? ' What HighLevel does with a Handle that stands in the sub-account already is not measured: look for it in the list first.' : ''}` });
 
       const gw = h.makeGw({ loc, rail: 'jwt', state: h.state }), form = new FormData(); form.append('file', new Blob([seen.file ?? args.csv], { type: 'text/csv' }), `${args.kind}.csv`);
       const up = await gw.call('POST', k.upload(loc), form); if (!up.ok) return fromHttp(up.status, up.json);
       const file = inner(up.json), documentId = file._id ?? file.id; if (typeof documentId !== 'string') return fail(CODES.ENGINE_ABORT, 'HighLevel took the file and gave no id for it. Nothing was imported.', 'Try again once. If it stays so, import the file in HighLevel.');
       const body = { locationId: loc, documentId, ...(k.store ? { storeId: args.storeId } : { storagePath: file.storagePath }) };
       const look = await gw.call('POST', k.preview, body); if (!look.ok) return fromHttp(look.status, look.json);
-      const said = inner(look.json), faults = [said.errors ?? [], said.error ?? []].flat().filter(Boolean).map(wordsOf);
+      const said = inner(look.json), faults = faultsOf(said); if (!faults.length && (said.success === false || said.valid === false || Number(said.invalidRows ?? 0) > 0)) faults.push(`the check says no, without a reason (${['success', 'valid', 'invalidRows'].filter((x) => said[x] !== undefined).map((x) => `${x}: ${said[x]}`).join(', ')})`);
       if (faults.length) return bad(`HighLevel's check of the file names ${faults.length} fault${faults.length === 1 ? '' : 's'}, so nothing was imported: ${faults.slice(0, 10).join(' | ')}`, 'Repair these rows, and send the file again.');
       const go = await gw.call('POST', k.run, body); if (!go.ok) return fromHttp(go.status, go.json);
-      const now = inner(go.json); if (k.store && now.async === false) return ok({ imported: true, finished: true, ...about, documentId, importedRows: now.imported ?? null, skipped: now.skipped ?? 0, failed: now.failed ?? 0 });
+      const now = inner(go.json), first = rowsSaid(now);
+      if (k.store && now.async === false) { if (first.failed > 0 || first.imported === 0 || FAILED.test(String(now.status ?? ''))) return badEnd(about, documentId, `${first.imported ?? 'no word about'} rows came in, ${first.failed} failed, ${first.skipped} were left out`, faultsOf(now)); return ok({ imported: true, finished: true, ...about, documentId, importedRows: first.imported, skipped: first.skipped, failed: first.failed }); }
       let state = null;
       for (let i = 0; i < POLLS; i += 1) {
-        const a = await gw.call('GET', k.state(documentId, loc)), meta = inner(a.json).meta ?? {};
-        if (a.ok) { const all = Number(meta.numOfRows), done = Number(meta.processedRows ?? 0); state = { ...(Number.isFinite(all) ? { rowsInHighLevel: all } : {}), processedRows: done, status: inner(a.json).status ?? null }; if (all > 0 && done >= all) return ok({ imported: true, finished: true, ...about, documentId, ...state, note: 'HighLevel says that each row is processed. Read the list to see what it made of them.' }); }
+        const a = await gw.call('GET', k.state(documentId, loc)), b = inner(a.json), meta = b.meta ?? {};
+        if (a.ok) {
+          const all = Number(meta.numOfRows), done = Number(meta.processedRows ?? 0), r = rowsSaid(meta); state = { ...(Number.isFinite(all) ? { rowsInHighLevel: all } : {}), processedRows: done, status: b.status ?? null, ...(r.skipped ? { skipped: r.skipped } : {}) };
+          const ended = b.status === true || (all > 0 && done >= all), broken = [b.status, meta.state, meta.status].some((x) => typeof x === 'string' && FAILED.test(x));
+          if (broken || (ended && (r.failed > 0 || r.imported === 0))) return badEnd(about, documentId, `${broken ? `the state is "${[b.status, meta.state, meta.status].find((x) => typeof x === 'string' && FAILED.test(x))}"` : 'it is through'}, ${done} of ${Number.isFinite(all) ? all : 'an unknown number of'} rows were processed, ${r.failed} failed`, faultsOf(b, meta));
+          if (ended) return ok({ imported: true, finished: true, ...about, documentId, ...state, note: 'HighLevel says that each row is processed. Read the list to see what it made of them.' });
+        }
         await wait(POLL_MS);
       }
       return ok({ imported: null, finished: false, ...about, documentId, ...(state ?? {}), note: 'The import has started, and HighLevel has not said yet that it is through. Do not send the file again: read the list later.' });

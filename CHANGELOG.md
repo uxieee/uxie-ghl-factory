@@ -27,7 +27,7 @@ Not seen live: product reviews from a file, pictures of products, more than a fe
 ### Added
 - `import_csv`: brings a CSV file into the sub-account, as the import windows of HighLevel do: products with their sizes and prices, orders, transactions, or product reviews. Without `confirm:true` it only reads the file on
   this computer. HighLevel checks the file before the import starts, and a fault stops it. An import cannot be taken back. HighLevel takes a product file only with all of its 29 columns; you give the ones that you use, and
-  the tool adds the others, empty. An imported order looks like a real paid order in HighLevel's lists, and HighLevel has no delete for it.
+  the tool adds the others, empty. The preview says how many products go into the online store at once. An import with failed rows is an error, and names them. An imported order looks like a real paid order in HighLevel's lists, and HighLevel has no delete for it.
 - `update_pickup_location`: changes a pickup location of the store, or switches it on or off. Before, only the app could do that.
 
 ### Fixed

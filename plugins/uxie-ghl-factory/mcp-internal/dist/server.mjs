@@ -167778,13 +167778,13 @@ function checkedFinderPatch(step, patch) {
   const who = `modifyStep on ${step.type} '${step.name ?? step.id}'`;
   const { find, filters, ...rest } = patch;
   const own = find ?? (filters !== void 0 ? { filters } : void 0);
-  const rowsSaid = own?.filters ?? own?.fields;
+  const rowsSaid2 = own?.filters ?? own?.fields;
   const matchAny = F2.anyAllowed === true && find?.matchAny === true;
   const write2 = (rows4, more) => JSON.stringify({ ...rest, ...more, [F2.rows]: rows4.map((r) => F2.asIs || F2.isStored(r) && !filled(r?.field) ? r : F2.store(authorRow(step.type, r))) });
-  if (own !== void 0 && !(matchAny && rowsSaid === void 0)) {
+  if (own !== void 0 && !(matchAny && rowsSaid2 === void 0)) {
     const { filters: _f, fields: _r, matchAny: _m, ...more } = own;
-    if (rowsSaid === void 0 && !Object.keys(more).length) return checkedFinderPatch(step, rest);
-    throw new IRError("FIND_FILTERS_MISPLACED", `${who}: a patch goes over the stored attributes, which have no '${find !== void 0 ? "find" : "filters"}', so this would be stored and never read. Write attrPatch: ${rowsSaid === void 0 ? JSON.stringify({ ...rest, ...more }) : write2([].concat(rowsSaid), more)}`);
+    if (rowsSaid2 === void 0 && !Object.keys(more).length) return checkedFinderPatch(step, rest);
+    throw new IRError("FIND_FILTERS_MISPLACED", `${who}: a patch goes over the stored attributes, which have no '${find !== void 0 ? "find" : "filters"}', so this would be stored and never read. Write attrPatch: ${rowsSaid2 === void 0 ? JSON.stringify({ ...rest, ...more }) : write2([].concat(rowsSaid2), more)}`);
   }
   const next = matchAny && !(F2.rows in rest) ? { ...rest, [F2.rows]: [] } : rest;
   if (!(F2.rows in next)) return next;
@@ -243826,7 +243826,7 @@ function makeStoreTools(deps) {
         address: external_exports.object({ streetName: external_exports.string().min(1), city: external_exports.string().min(1), state: external_exports.string().min(1), country: external_exports.string().min(1), zipCode: external_exports.string().min(1) }).strict().optional(),
         pickupInstructions: external_exports.string().max(2e3).optional(),
         expectedPickupTime: external_exports.object({ minHours: external_exports.number().min(0), maxHours: external_exports.number().min(0), text: external_exports.string() }).strict().optional(),
-        charge: external_exports.object({ amount: external_exports.number().min(0), taxes: external_exports.array(external_exports.unknown()).default([]) }).strict().optional(),
+        charge: external_exports.object({ amount: external_exports.number().min(0), taxes: external_exports.array(external_exports.unknown()).optional() }).strict().optional(),
         isActive: external_exports.boolean().optional(),
         confirm: external_exports.boolean().default(false)
       }),
@@ -243834,21 +243834,23 @@ function makeStoreTools(deps) {
       handler: async (args, h) => guard2(async () => {
         const bad = checkIds3(args, "pickupId");
         if (bad) return bad;
-        const FORM = ["name", "address", "pickupInstructions", "expectedPickupTime", "charge"], changes = Object.fromEntries([...FORM, "isActive"].filter((k) => args[k] !== void 0).map((k) => [k, k === "charge" ? { amount: args.charge.amount, taxes: args.charge.taxes ?? [] } : args[k]]));
+        const FORM = ["name", "address", "pickupInstructions", "expectedPickupTime", "charge"], changes = Object.fromEntries([...FORM, "isActive"].filter((k) => args[k] !== void 0).map((k) => [k, args[k]]));
         if (!Object.keys(changes).length) return fail(CODES.VALIDATION_FAILED, "nothing to change", `Give at least one of ${[...FORM, "isActive"].join(", ")}.`);
+        if (args.expectedPickupTime && args.expectedPickupTime.minHours > args.expectedPickupTime.maxHours) return fail(CODES.VALIDATION_FAILED, "the shortest time is longer than the longest one", "Give minHours that is not more than maxHours.");
         const gw = gwFor(args, h), pre = await pickups.read(gw, args.locationId);
         if (pre.error) return pre.error;
         const why = proveTarget3(pre.rows, args.pickupId, args.expectedName);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was sent. Check the id with list_pickup_locations.");
         const before = pre.rows.find((r) => r._id === args.pickupId), here = { altId: args.locationId, altType: "location", _id: args.pickupId }, form2 = FORM.some((k) => k in changes);
+        if (changes.charge) changes.charge = { amount: args.charge.amount, taxes: args.charge.taxes ?? before.charge?.taxes ?? [] };
         if (!args.confirm) return ok({ preview: true, before: pickupRow(before), changes, note: "Preview only: reads, no write." });
         const w = form2 ? await gw.call("POST", `/store/pickup-store?${q(args.locationId)}`, { ...Object.fromEntries([...FORM, "isActive"].filter((k) => before[k] !== void 0).map((k) => [k, before[k]])), ...changes, ...here }) : await gw.call("PATCH", `/store/pickup-store/update-active?${q(args.locationId)}`, { ...here, isActive: changes.isActive });
         if (!w.ok) return fromHttp(w.status, w.json);
         const post = await pickups.read(gw, args.locationId);
         if (post.error) return post.error;
         const after = post.rows.find((r) => r._id === args.pickupId), same9 = (a, b) => b && typeof b === "object" && !Array.isArray(b) ? Boolean(a) && Object.entries(b).every(([k, v]) => same9(a[k], v)) : JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-        const missed = Object.keys(changes).filter((k) => !same9(after?.[k], changes[k])), applied = Boolean(after) && !missed.length;
-        return ok({ outcome: applied ? "applied" : "not-applied", applied, before: pickupRow(before), after: after ? pickupRow(after) : null, ...missed.length ? { notStored: missed } : {} });
+        const missed = Object.keys(changes).filter((k) => !same9(after?.[k], changes[k])), applied = Boolean(after) && !missed.length, moved = after ? [...FORM, "isActive"].filter((k) => !(k in changes) && before[k] !== void 0 && !same9(after[k], before[k])) : [];
+        return ok({ outcome: applied ? "applied" : "not-applied", applied, before: pickupRow(before), after: after ? pickupRow(after) : null, ...missed.length ? { notStored: missed } : {}, ...moved.length ? { changedWithoutBeingAsked: moved, warning: `HighLevel shows another value now for ${moved.join(", ")}. Nobody asked for that: look at it.` } : {} });
       }, args)
     },
     {
@@ -243967,13 +243969,22 @@ var cellOf = (v) => /[",\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
 var wholeFile = (columns, names5, rows3) => [columns, ...rows3.map((r) => columns.map((c) => r[names5.indexOf(small(c))] ?? ""))].map((r) => r.map(cellOf).join(",")).join("\n");
 var inner = (json3) => json3 && typeof json3 === "object" && json3.data && typeof json3.data === "object" && !Array.isArray(json3.data) ? { ...json3, ...json3.data } : json3 ?? {};
 var wordsOf3 = (x) => typeof x === "string" ? x : x && typeof x === "object" ? Object.entries(x).map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : v}`).join(", ") : String(x);
+function shownBy(kind, seen, csv) {
+  if (kind !== "products") return {};
+  const [head, ...rows3] = csvRows(csv), at4 = (c) => head.findIndex((x) => small(x) === small(c)), cell = (r, c) => String(r[at4(c)] ?? "").trim(), of2 = (r) => cell(r, "Handle"), online = rows3.filter((r) => /^(true|yes|1)$/i.test(cell(r, "Included in Online Store")));
+  return { products: new Set(rows3.map(of2)).size, productsInTheOnlineStore: new Set(online.map(of2)).size, pictures: rows3.filter((r) => cell(r, "Image Src")).length };
+}
+var FAILED = /fail|error|invalid|cancel/i;
+var rowsSaid = (o) => ({ failed: Number(o?.failedRows ?? o?.failed ?? 0) || 0, skipped: Number(o?.skippedRows ?? o?.skipped ?? 0) || 0, imported: [o?.importedRows, o?.imported].find((v) => typeof v === "number") ?? null });
+var faultsOf = (...o) => o.flatMap((x) => [x?.errors ?? [], x?.error ?? [], x?.errorMessage ?? []].flat()).filter(Boolean).map(wordsOf3);
+var badEnd = (about2, documentId, said5, faults) => fail(CODES.ENGINE_ABORT, `HighLevel took the file, and the import did not end well: ${said5}${faults.length ? `. It says: ${faults.slice(0, 10).join(" | ")}` : ""}. (kind ${about2.kind}, ${about2.rows} rows, documentId ${documentId})`, "Do not send the whole file again: rows that came in would come in twice. Read the list, and send only the rows that are missing, after a repair.");
 function makeImportTools(deps) {
   const { describe: describe4, schema: schema2, guard: guard2 } = deps;
   const wait = deps.wait ?? ((ms) => new Promise((done) => setTimeout(done, ms)));
   const cap = (method, path) => ({ method, path, origin: BACKEND7 });
   return [{
     name: "import_csv",
-    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, or product reviews. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. A product or review file needs only the columns that you use: the tool adds the others, empty, because HighLevel wants all of them. With confirm the file goes to HighLevel, HighLevel checks it, and only when it finds no fault the import starts; then the tool asks how far it is. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts, and whether they start workflows is not measured. Contacts, deals and invoices are not imported here (proven live 2026-12-26: products, orders and transactions, each seen by a separate read; product reviews stand only in the code of the app)."),
+    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, or product reviews. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. A product or review file needs only the columns that you use: the tool adds the others, empty, because HighLevel wants all of them. The preview says how many products go into the online store and how many pictures come along. With confirm the file goes to HighLevel, HighLevel checks it, and only when it finds no fault the import starts; then the tool asks how far it is, and an import with failed rows is an error. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts, and whether they start workflows is not measured. Contacts, deals and invoices are not imported here (proven live 2026-12-26: products, orders and transactions, each seen by a separate read; product reviews stand only in the code of the app)."),
     inputSchema: schema2({ locationId: external_exports.string(), kind: external_exports.enum(["products", "orders", "transactions", "product_reviews"]), csv: external_exports.string().min(1), storeId: external_exports.string().optional(), confirm: external_exports.boolean().default(false) }),
     capabilities: [
       cap("POST", "/products/{locationId}/upload-csv"),
@@ -243999,8 +244010,8 @@ function makeImportTools(deps) {
       if (args.csv.length > MAX_LETTERS) return bad(`the file has ${args.csv.length} letters; this tool takes at most ${MAX_LETTERS}`, "Cut it into parts, each with the head.");
       const seen = lookAt(args.kind, args.csv);
       if (seen.fault) return bad(`${seen.fault}. Nothing was sent.`, `The sample file of HighLevel has these columns: ${k.columns.join(", ")}.`);
-      const about2 = { kind: args.kind, rows: seen.rows, columns: seen.columns, ...seen.notInTheSample.length ? { columnsThatTheSampleDoesNotHave: seen.notInTheSample } : {}, ...seen.added?.length ? { emptyColumnsAdded: seen.added } : {} };
-      if (!args.confirm) return ok({ preview: true, ...about2, note: "Nothing was sent. HighLevel checks the file itself after confirm:true, and an import cannot be taken back." });
+      const about2 = { kind: args.kind, rows: seen.rows, columns: seen.columns, ...seen.notInTheSample.length ? { columnsThatTheSampleDoesNotHave: seen.notInTheSample } : {}, ...seen.added?.length ? { emptyColumnsAdded: seen.added } : {}, ...shownBy(args.kind, seen, args.csv) };
+      if (!args.confirm) return ok({ preview: true, ...about2, note: `Nothing was sent. HighLevel checks the file itself after confirm:true, and an import cannot be taken back.${about2.productsInTheOnlineStore ? ` ${about2.productsInTheOnlineStore} of the ${about2.products} products will stand in the online store at once, where customers see them.` : ""}${args.kind === "products" ? " What HighLevel does with a Handle that stands in the sub-account already is not measured: look for it in the list first." : ""}` });
       const gw = h.makeGw({ loc: loc2, rail: "jwt", state: h.state }), form2 = new FormData();
       form2.append("file", new Blob([seen.file ?? args.csv], { type: "text/csv" }), `${args.kind}.csv`);
       const up = await gw.call("POST", k.upload(loc2), form2);
@@ -244010,19 +244021,25 @@ function makeImportTools(deps) {
       const body3 = { locationId: loc2, documentId, ...k.store ? { storeId: args.storeId } : { storagePath: file2.storagePath } };
       const look = await gw.call("POST", k.preview, body3);
       if (!look.ok) return fromHttp(look.status, look.json);
-      const said5 = inner(look.json), faults = [said5.errors ?? [], said5.error ?? []].flat().filter(Boolean).map(wordsOf3);
+      const said5 = inner(look.json), faults = faultsOf(said5);
+      if (!faults.length && (said5.success === false || said5.valid === false || Number(said5.invalidRows ?? 0) > 0)) faults.push(`the check says no, without a reason (${["success", "valid", "invalidRows"].filter((x) => said5[x] !== void 0).map((x) => `${x}: ${said5[x]}`).join(", ")})`);
       if (faults.length) return bad(`HighLevel's check of the file names ${faults.length} fault${faults.length === 1 ? "" : "s"}, so nothing was imported: ${faults.slice(0, 10).join(" | ")}`, "Repair these rows, and send the file again.");
       const go = await gw.call("POST", k.run, body3);
       if (!go.ok) return fromHttp(go.status, go.json);
-      const now = inner(go.json);
-      if (k.store && now.async === false) return ok({ imported: true, finished: true, ...about2, documentId, importedRows: now.imported ?? null, skipped: now.skipped ?? 0, failed: now.failed ?? 0 });
+      const now = inner(go.json), first = rowsSaid(now);
+      if (k.store && now.async === false) {
+        if (first.failed > 0 || first.imported === 0 || FAILED.test(String(now.status ?? ""))) return badEnd(about2, documentId, `${first.imported ?? "no word about"} rows came in, ${first.failed} failed, ${first.skipped} were left out`, faultsOf(now));
+        return ok({ imported: true, finished: true, ...about2, documentId, importedRows: first.imported, skipped: first.skipped, failed: first.failed });
+      }
       let state2 = null;
       for (let i = 0; i < POLLS; i += 1) {
-        const a = await gw.call("GET", k.state(documentId, loc2)), meta3 = inner(a.json).meta ?? {};
+        const a = await gw.call("GET", k.state(documentId, loc2)), b = inner(a.json), meta3 = b.meta ?? {};
         if (a.ok) {
-          const all = Number(meta3.numOfRows), done = Number(meta3.processedRows ?? 0);
-          state2 = { ...Number.isFinite(all) ? { rowsInHighLevel: all } : {}, processedRows: done, status: inner(a.json).status ?? null };
-          if (all > 0 && done >= all) return ok({ imported: true, finished: true, ...about2, documentId, ...state2, note: "HighLevel says that each row is processed. Read the list to see what it made of them." });
+          const all = Number(meta3.numOfRows), done = Number(meta3.processedRows ?? 0), r = rowsSaid(meta3);
+          state2 = { ...Number.isFinite(all) ? { rowsInHighLevel: all } : {}, processedRows: done, status: b.status ?? null, ...r.skipped ? { skipped: r.skipped } : {} };
+          const ended = b.status === true || all > 0 && done >= all, broken = [b.status, meta3.state, meta3.status].some((x) => typeof x === "string" && FAILED.test(x));
+          if (broken || ended && (r.failed > 0 || r.imported === 0)) return badEnd(about2, documentId, `${broken ? `the state is "${[b.status, meta3.state, meta3.status].find((x) => typeof x === "string" && FAILED.test(x))}"` : "it is through"}, ${done} of ${Number.isFinite(all) ? all : "an unknown number of"} rows were processed, ${r.failed} failed`, faultsOf(b, meta3));
+          if (ended) return ok({ imported: true, finished: true, ...about2, documentId, ...state2, note: "HighLevel says that each row is processed. Read the list to see what it made of them." });
         }
         await wait(POLL_MS);
       }
@@ -253649,7 +253666,7 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var UNNAMED = "SERVER";
 var stepIn = (where) => /^\w+ '([^]*)' \([^)]*\)$/.exec(where ?? "")?.[1];
-function faultsOf({ rules = [], canvas = [], engine = [], server: server2 = [], serverLayer = "", steps = [] }) {
+function faultsOf2({ rules = [], canvas = [], engine = [], server: server2 = [], serverLayer = "", steps = [] }) {
   const isShared = (name) => steps.filter((s) => s?.name === name).length > 1;
   const at4 = (f, name = f.stepName) => name && f.stepId && isShared(name) ? { at: [f.stepId], shared: name } : { at: [name, f.stepId].filter(Boolean) };
   return [
@@ -253746,7 +253763,7 @@ function validateDocument({
     unknownStepSeverity,
     storedTemplates: storedTemplates ?? baselineDocument?.templates ?? null
   });
-  const faults = faultsOf({ rules: ruleFindings, canvas: canvasErrors, engine: engine.errors, steps: [...templates, ...triggers ?? []] });
+  const faults = faultsOf2({ rules: ruleFindings, canvas: canvasErrors, engine: engine.errors, steps: [...templates, ...triggers ?? []] });
   return {
     intent,
     publishing,
@@ -253784,7 +253801,7 @@ async function validateForWrite({
     const before = new Set((stored2?.ran && stored2.valid === false ? stored2.findings : []).map(findingKey));
     serverBlocking = server2.findings.filter((f) => f.severity !== "warning" && !before.has(findingKey(f)));
   }
-  const faults = [...offline.faults, ...faultsOf({ server: serverBlocking, serverLayer: server2.layer, steps: [...steps, ...triggers ?? []] })];
+  const faults = [...offline.faults, ...faultsOf2({ server: serverBlocking, serverLayer: server2.layer, steps: [...steps, ...triggers ?? []] })];
   return {
     ...offline,
     ...judge2(faults, allow),
