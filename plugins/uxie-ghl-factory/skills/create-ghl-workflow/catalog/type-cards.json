@@ -6541,8 +6541,8 @@
     }
    ],
    "proven": [
-    "`[proven-live 2026-09-29]` Stored as `{appointmentId, body, type, __customInputs__:{}}` and read back by export on a never-published draft (`[private capture]`); the builder drawer renders APPOINTMENT ID as the `Appointment.ID` merge chip and NOTE with its merge tag (`[private capture]`). Runtime is not measured here: every booking on the test location is caught by another team's appointment workflows.",
-    "`[proven-live 2026-12-26, run p24-vcsm]` It runs: a workflow that a visit started wrote the note at that visit (`appointmentId: {{appointment.id}}`), once, and a separate read of"
+    "`[proven-live 2026-09-29]` Stored as `{appointmentId, body, type, __customInputs__:{}}` and read back by export on a never-published draft (`[private capture]`); the builder drawer renders APPOINTMENT ID as the `Appointment.ID` merge chip and NOTE with its merge tag (`[private capture]`). It did not run on that day; it ran on 2026-12-26, see the next line.",
+    "`[proven-live 2026-12-26, run p24-vcsm]` It runs: a workflow that a visit started wrote the note at that visit (`appointmentId: {{appointment.id}}`), once, and a separate read of `GET /calendars/appointments/{id}/notes` showed it."
    ],
    "page": "corpus/workflows/30-types/steps-marketplace/appointments.md"
   },

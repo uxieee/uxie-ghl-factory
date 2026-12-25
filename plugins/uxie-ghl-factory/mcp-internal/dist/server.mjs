@@ -89289,10 +89289,10 @@ var init_define_TOOL_CATALOG = __esm({
         ]
       },
       import_csv: {
-        description: "Import a CSV file into the sub-account: products, orders, transactions, or product reviews; without confirm nothing leaves this computer \u2014 proof: live-runtime (2026-12-26); risk: write",
+        description: "Import a CSV file into the sub-account: products, orders, transactions, or product reviews; without confirm nothing leaves this computer \u2014 proof: live-runtime (2026-12-26), floor: source-derived; risk: write",
         risk: "write",
         proof: "live-runtime (2026-12-26)",
-        proofFloor: "live-runtime (2026-12-26)",
+        proofFloor: "source-derived",
         proofRows: [
           "typed--import_csv--file-upload-csv",
           "typed--import_csv--file-upload-import-status",
@@ -89310,16 +89310,6 @@ var init_define_TOOL_CATALOG = __esm({
           "typed--import_csv--upload-preview-4"
         ],
         proofFloorRows: [
-          "typed--import_csv--file-upload-csv",
-          "typed--import_csv--file-upload-import-status",
-          "typed--import_csv--orders-import",
-          "typed--import_csv--upload-preview-2",
-          "typed--import_csv--transactions-import",
-          "typed--import_csv--upload-preview-3",
-          "typed--import_csv--products-upload-csv",
-          "typed--import_csv--products-check-file-status",
-          "typed--import_csv--upload-import",
-          "typed--import_csv--upload-preview",
           "typed--import_csv--reviews-upload-csv",
           "typed--import_csv--reviews-check-file-status",
           "typed--import_csv--upload-import-2",
