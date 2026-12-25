@@ -240,10 +240,49 @@ const NOT_THIS = { test: (k) => { const w = String(k).trim(); return TURNS.test(
 /** What may stand behind the name of the account in an address: a number, the place of the value, or a word for "equal". Every other word is refused, because nobody knows what it means. */
 const BEHIND = /^(\d+|values?|\$?(eq|equals?|in|is))$/i;
 const OTHERS = () => fail(CODES.LOCATION_FORBIDDEN, 'the filter on the sub-account does not say "eq", so it can reach other accounts', 'Compare the sub-account with "eq", and give its id as the value. Nothing was sent.');
-/** A record of a filter below the name of an account: {condition: "ne", value: <id>} or {"$ne": <id>}. */
-const reachesOthers = (o) => Boolean(o) && typeof o === 'object' && !Array.isArray(o) && Object.entries(o).some(([k, v]) => NOT_THIS.test(k) || (COMPARES.test(bare(k)) && !isEqual(v)));
-/** A row of a filter that names the account in a value: {field: "locationId", operator: "eq", value: <id>}. → its ids, or null */
-const rowOnAccount = (o) => ([o.field, o.key, o.property].some((x) => typeof x === 'string' && /^(locationids?|subaccountids?)$/.test(bare(x))) && ('value' in o || Object.keys(o).some((k) => COMPARES.test(bare(k)))) ? [o.value].flat(2).filter((v) => typeof v === 'string') : null);
+/** A record of a filter below the name of an account, at any depth: {condition: "ne", value: <id>} or {"$ne": <id>}. Beside a comparison only its value may stand. */
+const BESIDE = /^(value|values|label|name|id|type|field|key|property)$/;
+const reachesOthers = (o, depth = 0) => {
+  if (!o || typeof o !== 'object') return false;
+  if (depth > 20) return true;
+  if (Array.isArray(o)) return o.some((x) => reachesOthers(x, depth + 1));
+  const keys = Object.keys(o), compared = keys.some((k) => COMPARES.test(bare(k)));
+  return keys.some((k) => NOT_THIS.test(k) || (COMPARES.test(bare(k)) ? !isEqual(o[k]) : compared && !BESIDE.test(bare(k))) || reachesOthers(o[k], depth + 1));
+};
+/** Every id that one value of a filter holds, in a text, a list or a record. null = something in it cannot be read, or it holds nothing. */
+const VALUE_AT = /^(values?|_?id|\$?(eq|equals?|in|is))$/i;
+const heldIds = (v, depth = 0) => {
+  if (typeof v === 'string') { const l = v.split(/[\s,;|"'[\]]+/).filter(Boolean); return l.length ? l : null; }
+  if (!v || typeof v !== 'object' || depth > 20) return null;
+  const parts = Array.isArray(v) ? v : Object.keys(v).filter((k) => VALUE_AT.test(k)).map((k) => v[k]), l = parts.map((x) => heldIds(x, depth + 1));
+  return l.length && l.every(Boolean) ? l.flat() : null;
+};
+/** A row of a filter that names the account in a value: {field: "locationId", operator: "eq", value: <id>}. → {ids, compared}, or null when it is no such row.
+ *  A pair without a comparison ({key: "location_id", value: "{{location.id}}"}, the data of a webhook) is no filter: there only what looks like an account is one. */
+const SELECTS = /^(field|fieldname|key|property|name|column|attribute|path)$/;
+const rowOnAccount = (o) => {
+  const keys = Object.keys(o); if (!keys.some((k) => SELECTS.test(bare(k)) && typeof o[k] === 'string' && namesAccount(o[k].trim()))) return null;
+  const compared = keys.some((k) => COMPARES.test(bare(k))), at = keys.filter((k) => /^values?$/.test(bare(k)));
+  return compared || at.length ? { compared, ids: at.length ? heldIds(at.map((k) => o[k])) : null } : null;
+};
+/** A text that is a list or a record in JSON. */
+const parsed = (v) => { if (typeof v !== 'string' || !/^\s*[[{]/.test(v)) return undefined; try { const x = JSON.parse(v); return x && typeof x === 'object' ? x : undefined; } catch { return undefined; } };
+/** The address as a body would say it: a[b][0][c]=1 → {a: {b: [{c: "1"}]}}, and a text in JSON as what it says. So one rule reads both. */
+function asBody(query) {
+  const root = Object.create(null);
+  for (const [key, v] of query) {
+    const parts = partsOf(key).map((p) => p.trim()), value = parsed(v) ?? v; if (!parts.length || (parts.length === 1 && value === v)) continue;      // a plain name is looked at by itself
+    let at = root;
+    parts.forEach((p, i) => {
+      if (i < parts.length - 1) { if (!at[p] || typeof at[p] !== 'object' || Array.isArray(at[p])) at[p] = Object.assign(Object.create(null), at[p] === undefined ? {} : { value: at[p] }); at = at[p]; }
+      else if (at[p] === undefined) at[p] = value;
+      else if (at[p] && typeof at[p] === 'object' && !Array.isArray(at[p])) at[p].value = [at[p].value, value].flat().filter((x) => x !== undefined);
+      else at[p] = [at[p], value].flat();
+    });
+  }
+  const lists = (o) => { if (!o || typeof o !== 'object') return o; if (Array.isArray(o)) return o.map(lists); const k = Object.keys(o); return k.length && k.every((x) => /^\d+$/.test(x)) ? k.map((x) => lists(o[x])) : Object.fromEntries(k.map((x) => [x, lists(o[x])])); };
+  return lists(root);
+}
 
 const meansYes = (v) => Boolean(v) && !/^(false|0)$/i.test(String(v));
 const EVERY_ACCOUNT = () => fail(CODES.LOCATION_FORBIDDEN,
@@ -295,8 +334,14 @@ function scanBodyLocations(value, allowed) {
     if (++nodes > MAX_NODES) { tripped ??= 'nodes'; return false; }
     if (Array.isArray(v)) return v.every((x) => walk(x, depth + 1, turned));
     if (!v || typeof v !== 'object') return true;
-    const row = rowOnAccount(v); if (row) { if (turned || reachesOthers(v)) { bad.push({ others: true }); return true; } const strange = row.find((id) => looksLikeAccount(id) && !allowed.has(id.trim())); if (strange) { bad.push({ id: strange }); return true; } }
-    for (const [k, x] of Object.entries(v)) {
+    const row = rowOnAccount(v);
+    if (row) {
+      if (turned || reachesOthers(v)) { bad.push({ others: true }); return true; }
+      if (row.compared && !row.ids) { bad.push({ unusable: true }); return true; }
+      const strange = (row.ids ?? []).find((id) => (row.compared || looksLikeAccount(id)) && !allowed.has(id)); if (strange) { bad.push({ id: strange }); return true; }
+    }
+    for (const [k, was] of Object.entries(v)) {
+      const x = /^(filters?|filterparams|query|where|conditions?)$/.test(bare(k)) ? parsed(was) ?? was : was;      // a filter can be sent as a text in JSON
       if (bare(k) === 'isglobalselectchecked' && meansYes(x)) { bad.push({ everyAccount: true }); return true; }
       if (namesAccount(k, (type) => Object.keys(v).filter((n) => hasPart(n, type)).map((n) => v[n]))) {
         if (!always(k) && typeof x !== 'string' && (x === null || typeof x !== 'object')) continue;   // a number, yes or no, nothing: names nobody
@@ -304,8 +349,8 @@ function scanBodyLocations(value, allowed) {
         // them against the same node budget here, or an array at a matched key scans uncapped.
         if (Array.isArray(x) && (nodes += x.length) > MAX_NODES) { tripped ??= 'nodes'; return false; }
         const items = Array.isArray(x) ? x : [x];
-        const readable = items.every((s) => typeof s === 'string' || recordIds(s).length > 0);
-        const values = readable ? items.flatMap((s) => (typeof s !== 'string' ? recordIds(s) : always(k) ? [s] : textIds(k, s))) : descriptorLocations(x);
+        const readable = items.every((s) => typeof s === 'string' || heldIds(s));
+        const values = readable ? items.flatMap((s) => (typeof s !== 'string' ? heldIds(s) : always(k) ? [s] : textIds(k, s))) : descriptorLocations(x);
         if (values === null) { bad.push({ unusable: true }); return true; }
         if (turned || items.some(reachesOthers)) { bad.push({ others: true }); return true; }
         for (const id of values) {
@@ -427,6 +472,10 @@ export function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSe
         urlAnchored = true;
       }
     }
+    // A filter in the address is read by the rule of the body too: rows ({field: "locationId", operator, value}), and a text in JSON.
+    const { withinCaps, bad: found } = scanBodyLocations(asBody(query), allowed);
+    if (!withinCaps) return fail(CODES.LOCATION_FORBIDDEN, 'the filter in the address is too large to check', 'Send a shorter filter. Nothing was sent.');
+    if (found.length) return found[0].everyAccount ? EVERY_ACCOUNT() : found[0].others ? OTHERS() : found[0].unusable ? fail(CODES.LOCATION_FORBIDDEN, 'the filter in the address names the sub-account in a form that this guard cannot read', 'Send the id of the sub-account as a plain text. Nothing was sent.') : refuseId(found[0].id, 'path');
     // The place in the path says it, for every method and also on a route that no catalogue knows. An encoded slash ends a segment
     // too. /google/locations/ holds places at Google.
     const places = segs.flatMap((v) => v.split(/[/;?#]/));

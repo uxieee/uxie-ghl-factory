@@ -92657,18 +92657,18 @@ var require_fast_uri = __commonJS({
     }
     var URI_PARSE = /^(?:([^#/:?]+):)?(?:\/\/((?:([^#/?@]*)@)?(\[[^#/?\]]+\]|[^#/:?]*)(?::(\d*))?))?([^#?]*)(?:\?([^#]*))?(?:#((?:.|[\n\r])*))?/u;
     var AUTHORITY_PREFIX = /^(?:[^#/:?]+:)?\/\/([^/?#]*)/;
-    function getParseError(parsed, matches) {
-      if (matches[2] !== void 0 && parsed.path && parsed.path[0] !== "/") {
+    function getParseError(parsed2, matches) {
+      if (matches[2] !== void 0 && parsed2.path && parsed2.path[0] !== "/") {
         return 'URI path must start with "/" when authority is present.';
       }
-      if (typeof parsed.port === "number" && (parsed.port < 0 || parsed.port > 65535)) {
+      if (typeof parsed2.port === "number" && (parsed2.port < 0 || parsed2.port > 65535)) {
         return "URI port is malformed.";
       }
       return void 0;
     }
     function parseWithStatus(uri, opts) {
       const options = Object.assign({}, opts);
-      const parsed = {
+      const parsed2 = {
         scheme: void 0,
         userinfo: void 0,
         host: "",
@@ -92688,85 +92688,85 @@ var require_fast_uri = __commonJS({
       }
       const authorityMatch = uri.match(AUTHORITY_PREFIX);
       if (authorityMatch !== null && authorityMatch[1].indexOf("\\") !== -1) {
-        parsed.error = "URI authority must not contain a literal backslash.";
+        parsed2.error = "URI authority must not contain a literal backslash.";
         malformedAuthorityOrPort = true;
       }
       const matches = uri.match(URI_PARSE);
       if (matches) {
-        parsed.scheme = matches[1];
-        parsed.userinfo = matches[3];
-        parsed.host = matches[4];
-        parsed.port = parseInt(matches[5], 10);
-        parsed.path = matches[6] || "";
-        parsed.query = matches[7];
-        parsed.fragment = matches[8];
-        if (isNaN(parsed.port)) {
-          parsed.port = matches[5];
+        parsed2.scheme = matches[1];
+        parsed2.userinfo = matches[3];
+        parsed2.host = matches[4];
+        parsed2.port = parseInt(matches[5], 10);
+        parsed2.path = matches[6] || "";
+        parsed2.query = matches[7];
+        parsed2.fragment = matches[8];
+        if (isNaN(parsed2.port)) {
+          parsed2.port = matches[5];
         }
-        const parseError = getParseError(parsed, matches);
+        const parseError = getParseError(parsed2, matches);
         if (parseError !== void 0) {
-          parsed.error = parsed.error || parseError;
+          parsed2.error = parsed2.error || parseError;
           malformedAuthorityOrPort = true;
         }
-        if (parsed.host) {
-          const ipv4result = isIPv4(parsed.host);
+        if (parsed2.host) {
+          const ipv4result = isIPv4(parsed2.host);
           if (ipv4result === false) {
-            const ipv6result = normalizeIPv6(parsed.host);
-            parsed.host = ipv6result.host.toLowerCase();
+            const ipv6result = normalizeIPv6(parsed2.host);
+            parsed2.host = ipv6result.host.toLowerCase();
             isIP = ipv6result.isIPV6;
           } else {
             isIP = true;
           }
         }
-        if (parsed.scheme === void 0 && parsed.userinfo === void 0 && parsed.host === void 0 && parsed.port === void 0 && parsed.query === void 0 && !parsed.path) {
-          parsed.reference = "same-document";
-        } else if (parsed.scheme === void 0) {
-          parsed.reference = "relative";
-        } else if (parsed.fragment === void 0) {
-          parsed.reference = "absolute";
+        if (parsed2.scheme === void 0 && parsed2.userinfo === void 0 && parsed2.host === void 0 && parsed2.port === void 0 && parsed2.query === void 0 && !parsed2.path) {
+          parsed2.reference = "same-document";
+        } else if (parsed2.scheme === void 0) {
+          parsed2.reference = "relative";
+        } else if (parsed2.fragment === void 0) {
+          parsed2.reference = "absolute";
         } else {
-          parsed.reference = "uri";
+          parsed2.reference = "uri";
         }
-        if (options.reference && options.reference !== "suffix" && options.reference !== parsed.reference) {
-          parsed.error = parsed.error || "URI is not a " + options.reference + " reference.";
+        if (options.reference && options.reference !== "suffix" && options.reference !== parsed2.reference) {
+          parsed2.error = parsed2.error || "URI is not a " + options.reference + " reference.";
         }
-        const schemeHandler = getSchemeHandler(options.scheme || parsed.scheme);
+        const schemeHandler = getSchemeHandler(options.scheme || parsed2.scheme);
         if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport)) {
-          if (parsed.host && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && nonSimpleDomain(parsed.host)) {
+          if (parsed2.host && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && nonSimpleDomain(parsed2.host)) {
             try {
-              parsed.host = new URL("http://" + parsed.host).hostname;
+              parsed2.host = new URL("http://" + parsed2.host).hostname;
             } catch (e2) {
-              parsed.error = parsed.error || "Host's domain name can not be converted to ASCII: " + e2;
+              parsed2.error = parsed2.error || "Host's domain name can not be converted to ASCII: " + e2;
             }
           }
         }
         if (!schemeHandler || schemeHandler && !schemeHandler.skipNormalize) {
           if (uri.indexOf("%") !== -1) {
-            if (parsed.scheme !== void 0) {
-              parsed.scheme = unescape(parsed.scheme);
+            if (parsed2.scheme !== void 0) {
+              parsed2.scheme = unescape(parsed2.scheme);
             }
-            if (parsed.host !== void 0) {
-              parsed.host = reescapeHostDelimiters(unescape(parsed.host), isIP);
+            if (parsed2.host !== void 0) {
+              parsed2.host = reescapeHostDelimiters(unescape(parsed2.host), isIP);
             }
           }
-          if (parsed.path) {
-            parsed.path = normalizePathEncoding(parsed.path);
+          if (parsed2.path) {
+            parsed2.path = normalizePathEncoding(parsed2.path);
           }
-          if (parsed.fragment) {
+          if (parsed2.fragment) {
             try {
-              parsed.fragment = encodeURI(decodeURIComponent(parsed.fragment));
+              parsed2.fragment = encodeURI(decodeURIComponent(parsed2.fragment));
             } catch {
-              parsed.error = parsed.error || "URI malformed";
+              parsed2.error = parsed2.error || "URI malformed";
             }
           }
         }
         if (schemeHandler && schemeHandler.parse) {
-          schemeHandler.parse(parsed, options);
+          schemeHandler.parse(parsed2, options);
         }
       } else {
-        parsed.error = parsed.error || "URI can not be parsed.";
+        parsed2.error = parsed2.error || "URI can not be parsed.";
       }
-      return { parsed, malformedAuthorityOrPort };
+      return { parsed: parsed2, malformedAuthorityOrPort };
     }
     function parse3(uri, opts) {
       return parseWithStatus(uri, opts).parsed;
@@ -92775,9 +92775,9 @@ var require_fast_uri = __commonJS({
       return normalizeStringWithStatus(uri, opts).normalized;
     }
     function normalizeStringWithStatus(uri, opts) {
-      const { parsed, malformedAuthorityOrPort } = parseWithStatus(uri, opts);
+      const { parsed: parsed2, malformedAuthorityOrPort } = parseWithStatus(uri, opts);
       return {
-        normalized: malformedAuthorityOrPort ? uri : serialize(parsed, opts),
+        normalized: malformedAuthorityOrPort ? uri : serialize(parsed2, opts),
         malformedAuthorityOrPort
       };
     }
@@ -119111,8 +119111,8 @@ var Protocol = class {
     const method = getMethodLiteral(requestSchema);
     this.assertRequestHandlerCapability(method);
     this._requestHandlers.set(method, (request, extra) => {
-      const parsed = parseWithCompat(requestSchema, request);
-      return Promise.resolve(handler(parsed, extra));
+      const parsed2 = parseWithCompat(requestSchema, request);
+      return Promise.resolve(handler(parsed2, extra));
     });
   }
   /**
@@ -119137,8 +119137,8 @@ var Protocol = class {
   setNotificationHandler(notificationSchema, handler) {
     const method = getMethodLiteral(notificationSchema);
     this._notificationHandlers.set(method, (notification) => {
-      const parsed = parseWithCompat(notificationSchema, notification);
-      return Promise.resolve(handler(parsed));
+      const parsed2 = parseWithCompat(notificationSchema, notification);
+      return Promise.resolve(handler(parsed2));
     });
   }
   /**
@@ -156842,8 +156842,63 @@ var NOT_THIS = { test: (k) => {
 } };
 var BEHIND = /^(\d+|values?|\$?(eq|equals?|in|is))$/i;
 var OTHERS = () => fail(CODES.LOCATION_FORBIDDEN, 'the filter on the sub-account does not say "eq", so it can reach other accounts', 'Compare the sub-account with "eq", and give its id as the value. Nothing was sent.');
-var reachesOthers = (o) => Boolean(o) && typeof o === "object" && !Array.isArray(o) && Object.entries(o).some(([k, v]) => NOT_THIS.test(k) || COMPARES.test(bare(k)) && !isEqual(v));
-var rowOnAccount = (o) => [o.field, o.key, o.property].some((x) => typeof x === "string" && /^(locationids?|subaccountids?)$/.test(bare(x))) && ("value" in o || Object.keys(o).some((k) => COMPARES.test(bare(k)))) ? [o.value].flat(2).filter((v) => typeof v === "string") : null;
+var BESIDE = /^(value|values|label|name|id|type|field|key|property)$/;
+var reachesOthers = (o, depth = 0) => {
+  if (!o || typeof o !== "object") return false;
+  if (depth > 20) return true;
+  if (Array.isArray(o)) return o.some((x) => reachesOthers(x, depth + 1));
+  const keys = Object.keys(o), compared = keys.some((k) => COMPARES.test(bare(k)));
+  return keys.some((k) => NOT_THIS.test(k) || (COMPARES.test(bare(k)) ? !isEqual(o[k]) : compared && !BESIDE.test(bare(k))) || reachesOthers(o[k], depth + 1));
+};
+var VALUE_AT = /^(values?|_?id|\$?(eq|equals?|in|is))$/i;
+var heldIds = (v, depth = 0) => {
+  if (typeof v === "string") {
+    const l2 = v.split(/[\s,;|"'[\]]+/).filter(Boolean);
+    return l2.length ? l2 : null;
+  }
+  if (!v || typeof v !== "object" || depth > 20) return null;
+  const parts = Array.isArray(v) ? v : Object.keys(v).filter((k) => VALUE_AT.test(k)).map((k) => v[k]), l = parts.map((x) => heldIds(x, depth + 1));
+  return l.length && l.every(Boolean) ? l.flat() : null;
+};
+var SELECTS = /^(field|fieldname|key|property|name|column|attribute|path)$/;
+var rowOnAccount = (o) => {
+  const keys = Object.keys(o);
+  if (!keys.some((k) => SELECTS.test(bare(k)) && typeof o[k] === "string" && namesAccount(o[k].trim()))) return null;
+  const compared = keys.some((k) => COMPARES.test(bare(k))), at4 = keys.filter((k) => /^values?$/.test(bare(k)));
+  return compared || at4.length ? { compared, ids: at4.length ? heldIds(at4.map((k) => o[k])) : null } : null;
+};
+var parsed = (v) => {
+  if (typeof v !== "string" || !/^\s*[[{]/.test(v)) return void 0;
+  try {
+    const x = JSON.parse(v);
+    return x && typeof x === "object" ? x : void 0;
+  } catch {
+    return void 0;
+  }
+};
+function asBody(query) {
+  const root = /* @__PURE__ */ Object.create(null);
+  for (const [key, v] of query) {
+    const parts = partsOf2(key).map((p2) => p2.trim()), value = parsed(v) ?? v;
+    if (!parts.length || parts.length === 1 && value === v) continue;
+    let at4 = root;
+    parts.forEach((p2, i) => {
+      if (i < parts.length - 1) {
+        if (!at4[p2] || typeof at4[p2] !== "object" || Array.isArray(at4[p2])) at4[p2] = Object.assign(/* @__PURE__ */ Object.create(null), at4[p2] === void 0 ? {} : { value: at4[p2] });
+        at4 = at4[p2];
+      } else if (at4[p2] === void 0) at4[p2] = value;
+      else if (at4[p2] && typeof at4[p2] === "object" && !Array.isArray(at4[p2])) at4[p2].value = [at4[p2].value, value].flat().filter((x) => x !== void 0);
+      else at4[p2] = [at4[p2], value].flat();
+    });
+  }
+  const lists = (o) => {
+    if (!o || typeof o !== "object") return o;
+    if (Array.isArray(o)) return o.map(lists);
+    const k = Object.keys(o);
+    return k.length && k.every((x) => /^\d+$/.test(x)) ? k.map((x) => lists(o[x])) : Object.fromEntries(k.map((x) => [x, lists(o[x])]));
+  };
+  return lists(root);
+}
 var meansYes = (v) => Boolean(v) && !/^(false|0)$/i.test(String(v));
 var EVERY_ACCOUNT = () => fail(
   CODES.LOCATION_FORBIDDEN,
@@ -156895,13 +156950,18 @@ function scanBodyLocations(value, allowed) {
         bad.push({ others: true });
         return true;
       }
-      const strange = row.find((id) => looksLikeAccount(id) && !allowed.has(id.trim()));
+      if (row.compared && !row.ids) {
+        bad.push({ unusable: true });
+        return true;
+      }
+      const strange = (row.ids ?? []).find((id) => (row.compared || looksLikeAccount(id)) && !allowed.has(id));
       if (strange) {
         bad.push({ id: strange });
         return true;
       }
     }
-    for (const [k, x] of Object.entries(v)) {
+    for (const [k, was] of Object.entries(v)) {
+      const x = /^(filters?|filterparams|query|where|conditions?)$/.test(bare(k)) ? parsed(was) ?? was : was;
       if (bare(k) === "isglobalselectchecked" && meansYes(x)) {
         bad.push({ everyAccount: true });
         return true;
@@ -156913,8 +156973,8 @@ function scanBodyLocations(value, allowed) {
           return false;
         }
         const items = Array.isArray(x) ? x : [x];
-        const readable = items.every((s) => typeof s === "string" || recordIds(s).length > 0);
-        const values2 = readable ? items.flatMap((s) => typeof s !== "string" ? recordIds(s) : always(k) ? [s] : textIds(k, s)) : descriptorLocations(x);
+        const readable = items.every((s) => typeof s === "string" || heldIds(s));
+        const values2 = readable ? items.flatMap((s) => typeof s !== "string" ? heldIds(s) : always(k) ? [s] : textIds(k, s)) : descriptorLocations(x);
         if (values2 === null) {
           bad.push({ unusable: true });
           return true;
@@ -157041,6 +157101,9 @@ function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSet = fal
         urlAnchored = true;
       }
     }
+    const { withinCaps, bad: found } = scanBodyLocations(asBody(query), allowed);
+    if (!withinCaps) return fail(CODES.LOCATION_FORBIDDEN, "the filter in the address is too large to check", "Send a shorter filter. Nothing was sent.");
+    if (found.length) return found[0].everyAccount ? EVERY_ACCOUNT() : found[0].others ? OTHERS() : found[0].unusable ? fail(CODES.LOCATION_FORBIDDEN, "the filter in the address names the sub-account in a form that this guard cannot read", "Send the id of the sub-account as a plain text. Nothing was sent.") : refuseId(found[0].id, "path");
     const places2 = segs.flatMap((v) => v.split(/[/;?#]/));
     const afterLocation = places2.find((v, i) => i > 0 && isAccountType(places2[i - 1]) && bare(places2[i - 2] ?? "") !== "google" && looksLikeAccount(v) && !allowed.has(v.trim()));
     if (afterLocation) {
@@ -157072,8 +157135,8 @@ function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSet = fal
       }
     }
     if (body3 !== void 0) {
-      const { withinCaps, bad, tripped, emptyNested, anchored } = scanBodyLocations(body3, allowed);
-      if (!withinCaps) {
+      const { withinCaps: withinCaps2, bad, tripped, emptyNested, anchored } = scanBodyLocations(body3, allowed);
+      if (!withinCaps2) {
         const limit = tripped === "depth" ? `nesting deeper than ${MAX_DEPTH} levels` : `more than ${MAX_NODES.toLocaleString("en-US")} nodes`;
         return fail(
           CODES.VALIDATION_FAILED,
@@ -165132,19 +165195,19 @@ function makeGateway({ tokenFile, loc: loc2, rail = "jwt", fetchImpl = fetch, sl
     const events = [];
     let buffer = "";
     let terminal = null;
-    const recordEvent = (parsed) => {
-      events.push(parsed);
-      lastEvents.push(parsed.event);
+    const recordEvent = (parsed2) => {
+      events.push(parsed2);
+      lastEvents.push(parsed2.event);
       if (lastEvents.length > 32) lastEvents.shift();
-      if (terminalEvents.has(parsed.event)) terminal = parsed;
+      if (terminalEvents.has(parsed2.event)) terminal = parsed2;
     };
     const consumeFrames = () => {
       const frames = buffer.split(/\r\n\r\n|\r\n\n|\n\r\n|\n\n|\r\r/);
       buffer = frames.pop();
       for (const frame of frames) {
         if (!frame.trim()) continue;
-        const parsed = parseEvent(frame);
-        recordEvent(parsed);
+        const parsed2 = parseEvent(frame);
+        recordEvent(parsed2);
       }
     };
     try {
@@ -165165,8 +165228,8 @@ function makeGateway({ tokenFile, loc: loc2, rail = "jwt", fetchImpl = fetch, sl
     buffer += decoder.decode();
     consumeFrames();
     if (buffer.trim()) {
-      const parsed = parseEvent(buffer);
-      recordEvent(parsed);
+      const parsed2 = parseEvent(buffer);
+      recordEvent(parsed2);
     }
     trace("stream_closed", { status: res.status, terminalEvent: terminal?.event ?? null, pendingBytes: Buffer.byteLength(buffer) });
     if (!terminal) {
@@ -251462,8 +251525,8 @@ function parseServerValidation(json3) {
   }));
   return findings.length ? { validationType: meta3.validationType, findings } : null;
 }
-function describeServerFindings(parsed) {
-  return parsed.findings.map((f) => `${f.severity === "warning" ? "\u26A0" : "\u2716"} ${f.where}: ${f.message}${f.ruleId ? ` [${f.ruleId}]` : ""}${f.assetType ? ` (asset: ${f.assetType}${f.assetId ? " " + f.assetId : ""})` : ""}`).join("; ");
+function describeServerFindings(parsed2) {
+  return parsed2.findings.map((f) => `${f.severity === "warning" ? "\u26A0" : "\u2716"} ${f.where}: ${f.message}${f.ruleId ? ` [${f.ruleId}]` : ""}${f.assetType ? ` (asset: ${f.assetType}${f.assetId ? " " + f.assetId : ""})` : ""}`).join("; ");
 }
 
 // ../skills/create-ghl-workflow/engine/graph-context-rules.mjs
@@ -252838,8 +252901,8 @@ async function liveValidate(call3, loc2, wid, { document, templates, triggers } 
   }
   const warnings = Array.isArray(json3.assetWarnings) ? json3.assetWarnings : [];
   if (json3.valid) return { ran: true, valid: true, layer: null, findings: [], warnings, summary: "valid" };
-  const parsed = parseServerValidation(json3);
-  const findings = parsed?.findings ?? [{
+  const parsed2 = parseServerValidation(json3);
+  const findings = parsed2?.findings ?? [{
     message: json3.errorMessage ?? json3.message ?? "validation failed",
     severity: "error",
     where: "the workflow"
@@ -252849,10 +252912,10 @@ async function liveValidate(call3, loc2, wid, { document, templates, triggers } 
     valid: false,
     // A failing call reports ONE layer: a structural or action failure is reported IN PLACE OF a
     // trigger failure the same document also has. Fix what it names and ask again.
-    layer: parsed?.validationType ?? json3.errorMetadata?.validationType ?? null,
+    layer: parsed2?.validationType ?? json3.errorMetadata?.validationType ?? null,
     findings,
     warnings,
-    summary: parsed ? describeServerFindings(parsed) : findings[0].message
+    summary: parsed2 ? describeServerFindings(parsed2) : findings[0].message
   };
 }
 
@@ -257631,8 +257694,8 @@ async function checkMove({ gw, workflowId, stepId, rows: rows3, flag, sleep = pa
   const workflow = await readWorkflow2(gw, workflowId, sleep);
   const templates = workflow && (workflow.workflowData?.templates ?? []);
   const held = heldMessages(rows3, templates, stepId);
-  const heldIds = new Set(held.map((h) => h.statusId));
-  const rest = rows3.filter((row) => !heldIds.has(row._id));
+  const heldIds2 = new Set(held.map((h) => h.statusId));
+  const rest = rows3.filter((row) => !heldIds2.has(row._id));
   const unseen = rest.filter((row) => !typeOf2(row, templates, stepId) && !CLEAR_WAIT.has(row.status));
   const notKnown2 = workflow ? [] : unseen.map((row) => ({ statusId: row._id, contactId: row.contactId, stepId: row.currentStepId ?? stepId }));
   const unread = new Set(notKnown2.map((n) => n.statusId));
@@ -257642,9 +257705,9 @@ async function checkMove({ gw, workflowId, stepId, rows: rows3, flag, sleep = pa
     const name = stepOf(row, templates, stepId)?.name;
     return `${type2 ?? "message"}${name ? ` "${name}"` : ""}`;
   };
-  const byWindow = rows3.filter((row) => heldIds.has(row._id)).every((row) => isWindow(row.status));
+  const byWindow = rows3.filter((row) => heldIds2.has(row._id)).every((row) => isWindow(row.status));
   const detail = [
-    held.length ? `${held.length} of ${rows3.length} contacts stand at the step ${nameAt(rows3.find((row) => heldIds.has(row._id)))}${byWindow ? ", held by the send window of the workflow" : ", and nothing shows that it is sent"}. A move goes to the next step: this message would be skipped, not sent.` : "",
+    held.length ? `${held.length} of ${rows3.length} contacts stand at the step ${nameAt(rows3.find((row) => heldIds2.has(row._id)))}${byWindow ? ", held by the send window of the workflow" : ", and nothing shows that it is sent"}. A move goes to the next step: this message would be skipped, not sent.` : "",
     notKnown2.length ? `The workflow could not be read (two tries), so for ${notKnown2.length} of ${rows3.length} contacts it is not known if this step is a message. A move does not send the message of the step.` : ""
   ].filter(Boolean).join(" ");
   const advice = [
@@ -263664,9 +263727,9 @@ function withContentFile({ contentPath, previewToken, ...args }, deps) {
   const all = { ...given, ...file2.args };
   const refused2 = refuseContent(all, { allowed: deps.state?.allowedLocations, marks: (value) => refuseMarkOf(tool.name, value) }) ?? validateRegisteredArgs(tool, all);
   if (refused2) return { failure: refused2, raw: raw2 };
-  const parsed = tool.inputSchema.safeParse(all);
-  if (!parsed.success) return no2(CODES.VALIDATION_FAILED, `the file at contentPath: ${parsed.error.issues.slice(0, 5).map((e2) => `${e2.path.join(".")}: ${e2.message}`).join("; ")}`, "Nothing was sent. Correct the file.");
-  return { args: parsed.data, raw: raw2, digest: digest2 };
+  const parsed2 = tool.inputSchema.safeParse(all);
+  if (!parsed2.success) return no2(CODES.VALIDATION_FAILED, `the file at contentPath: ${parsed2.error.issues.slice(0, 5).map((e2) => `${e2.path.join(".")}: ${e2.message}`).join("; ")}`, "Nothing was sent. Correct the file.");
+  return { args: parsed2.data, raw: raw2, digest: digest2 };
 }
 function answerFromFile(result, { raw: raw2, digest: digest2 }) {
   if (raw2 === void 0) return result;
@@ -263682,13 +263745,13 @@ function readTemplatesFile(path) {
   if (typeof path !== "string" || !isAbsolute4(path)) {
     return { failure: fail(CODES.VALIDATION_FAILED, "templatesPath must be an absolute file path.", "Pass the file export_workflow wrote (writeTo), or any JSON holding the templates array.") };
   }
-  let parsed;
+  let parsed2;
   try {
-    parsed = JSON.parse(readFileSync6(path, "utf8"));
+    parsed2 = JSON.parse(readFileSync6(path, "utf8"));
   } catch (e2) {
     return { failure: fail(CODES.VALIDATION_FAILED, `templatesPath could not be read as JSON: ${e2.message}`, "Point it at an export_workflow file or a JSON file holding the templates array.") };
   }
-  const templates = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.templates) ? parsed.templates : Array.isArray(parsed?.workflowData?.templates) ? parsed.workflowData.templates : Array.isArray(parsed?.workflow?.workflowData?.templates) ? parsed.workflow.workflowData.templates : null;
+  const templates = Array.isArray(parsed2) ? parsed2 : Array.isArray(parsed2?.templates) ? parsed2.templates : Array.isArray(parsed2?.workflowData?.templates) ? parsed2.workflowData.templates : Array.isArray(parsed2?.workflow?.workflowData?.templates) ? parsed2.workflow.workflowData.templates : null;
   if (!templates) {
     return { failure: fail(CODES.VALIDATION_FAILED, "templatesPath holds no templates array.", "Accepted shapes: a bare array, {templates}, a workflow GET body {workflowData:{templates}}, or an export_workflow file {workflow:{workflowData:{templates}}}.") };
   }
@@ -263698,13 +263761,13 @@ function readSpecFile(path) {
   if (typeof path !== "string" || !isAbsolute4(path)) {
     return { failure: fail(CODES.VALIDATION_FAILED, "specPath must be an absolute file path.", "Pass the file export_workflow {format:'spec', writeTo} wrote.") };
   }
-  let parsed;
+  let parsed2;
   try {
-    parsed = JSON.parse(readFileSync6(path, "utf8"));
+    parsed2 = JSON.parse(readFileSync6(path, "utf8"));
   } catch (e2) {
     return { failure: fail(CODES.VALIDATION_FAILED, `specPath could not be read as JSON: ${e2.message}`, "Point it at an export_workflow {format:'spec'} file.") };
   }
-  const spec = Array.isArray(parsed?.graph) ? parsed : Array.isArray(parsed?.spec?.graph) ? parsed.spec : null;
+  const spec = Array.isArray(parsed2?.graph) ? parsed2 : Array.isArray(parsed2?.spec?.graph) ? parsed2.spec : null;
   if (!spec) return { failure: fail(CODES.VALIDATION_FAILED, "specPath holds no spec (no graph[]).", "Accepted shapes: the export_workflow {format:'spec'} result ({spec}) or the spec itself.") };
   return { spec };
 }
@@ -263732,13 +263795,13 @@ function readOpsFile(path) {
   if (typeof path !== "string" || !isAbsolute4(path)) {
     return { failure: fail(CODES.VALIDATION_FAILED, "opsPath must be an absolute file path.", "Write the ops array (or {ops}) to a JSON file and pass its absolute path.") };
   }
-  let parsed;
+  let parsed2;
   try {
-    parsed = JSON.parse(readFileSync6(path, "utf8"));
+    parsed2 = JSON.parse(readFileSync6(path, "utf8"));
   } catch (e2) {
     return { failure: fail(CODES.VALIDATION_FAILED, `opsPath could not be read as JSON: ${e2.message}`, "Point it at a JSON file holding the ops array.") };
   }
-  const ops = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.ops) ? parsed.ops : null;
+  const ops = Array.isArray(parsed2) ? parsed2 : Array.isArray(parsed2?.ops) ? parsed2.ops : null;
   if (!ops) return { failure: fail(CODES.VALIDATION_FAILED, "opsPath holds no ops array.", "Accepted shapes: a bare array of ops, or {ops:[...]}.") };
   return { ops };
 }
