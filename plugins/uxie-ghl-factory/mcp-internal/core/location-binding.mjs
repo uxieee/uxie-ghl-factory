@@ -238,7 +238,9 @@ const COMPARES = /^(condition|operator|comparator|comparison|op|matchtype)$/, is
 const TURNS = /^\$?(ne|neq|nin|nor|not|none|not[_-]?(in|eq|equals?)|is[_-]?not|must[_-]?not|exclud(e|es|ed|ing)|except|without|negated?|invert(ed)?)$/i;
 /** A word that turns a filter round can stand inside another one: isNotOneOf, must-not, "!". Read like this only inside a filter, so that a field of a form with such a name stays free. */
 const wordsOf = (k) => String(k).replace(/([a-z0-9])([A-Z])/g, '$1 $2').split(/[^A-Za-z0-9!]+/).filter(Boolean), turnsIn = (k) => TURNS.test(String(k).trim()) || String(k).includes('!') || wordsOf(k).some((w) => TURNS.test(w));
-const FILTER = /^(filters?|filterparams|query|where|conditions?|must|should|bool|and|or|rules?|criteria)$/, LOGIC = /^(condition|operator|comparator|comparison|op|matchtype|logic|group|grouptype|relation|type|mode|join|combinator)$/;
+const FILTER = /filter|quer(y|ies)|criteri|condition|where|segment|^(must|should|bool|and|or|rules?)$/, LOGIC = /^(condition|operator|comparator|comparison|op|matchtype|logic|group|grouptype|relation|type|mode|join|combinator)$/;
+/** What a group says about its rows: only "all of them" keeps an account row in force. "or", "none", "not" and every unknown word can reach the other accounts. A `type` or `mode` can say something else ("contact"), so there only a turning word counts. */
+const groupTurns = (o) => Object.entries(o).some(([k, x]) => (turnsIn(k) && typeof x !== 'object' && meansYes(x)) || (typeof x === 'string' && LOGIC.test(bare(k)) && (/^(type|mode)$/.test(bare(k)) ? turnsIn(x) || /^(or|any|should)$/i.test(x.trim()) : !/^(and|all|must|eq|equals?|&&)?$/i.test(x.trim()))));
 const NOT_THIS = { test: (k) => { const w = String(k).trim(); return TURNS.test(w) || /^\$?(gte?|lte?|exists|regex)$/i.test(w) || (w.startsWith('$') && !/^\$(eq|in)$/i.test(w)); } };
 /** What may stand behind the name of the account in an address: a number, the place of the value, or a word for "equal". Every other word is refused, because nobody knows what it means. */
 const BEHIND = /^(\d+|values?|\$?(eq|equals?|in|is))$/i;
@@ -263,9 +265,10 @@ const heldIds = (v, depth = 0) => {
 /** A row of a filter that names the account in a value: {field: "locationId", operator: "eq", value: <id>}. → {ids, compared}, or null when it is no such row.
  *  A pair without a comparison ({key: "location_id", value: "{{location.id}}"}, the data of a webhook) is no filter: there only what looks like an account is one. */
 const SELECTS = /^(field|fieldname|key|property|name|column|attribute|path)$/;
-const rowOnAccount = (o) => {
+const rowOnAccount = (o, inFilter) => {
   const keys = Object.keys(o); if (!keys.some((k) => SELECTS.test(bare(k)) && typeof o[k] === 'string' && namesAccount(o[k].trim()))) return null;
-  const compared = keys.some((k) => COMPARES.test(bare(k))), at = keys.filter((k) => /^values?$/.test(bare(k)));
+  // In a filter every such row counts, also one whose words nobody knows: then it cannot be read, and it is refused.
+  const compared = inFilter || keys.some((k) => COMPARES.test(bare(k))), at = keys.filter((k) => /^values?$/.test(bare(k)));
   return compared || at.length ? { compared, ids: at.length ? heldIds(at.map((k) => o[k])) : null } : null;
 };
 /** A text that is a list or a record in JSON. */
@@ -274,7 +277,7 @@ const parsed = (v) => { if (typeof v !== 'string' || !/^\s*[[{]/.test(v)) return
 function asBody(query) {
   const root = Object.create(null);
   for (const [key, v] of query) {
-    const parts = partsOf(key).map((p) => p.trim()), value = parsed(v) ?? v; if (!parts.length || (parts.length === 1 && value === v)) continue;      // a plain name is looked at by itself
+    const parts = partsOf(key).map((p) => p.trim()), value = parsed(v) ?? v; if (!parts.length || (parts.length === 1 && value === v && !turnsIn(key) && !LOGIC.test(bare(key)))) continue;      // a plain name is looked at by itself; a word that turns a filter round stands beside it here too
     let at = root;
     parts.forEach((p, i) => {
       if (i < parts.length - 1) { if (!at[p] || typeof at[p] !== 'object' || Array.isArray(at[p])) at[p] = Object.assign(Object.create(null), at[p] === undefined ? {} : { value: at[p] }); at = at[p]; }
@@ -331,19 +334,20 @@ function scanBodyLocations(value, allowed) {
   let emptyNested = 0;
   let anchored = false;
   // `turned`: a word above says "not", so an account below it means all the others.
-  const walk = (v, depth, turned = false, inFilter = false) => {
+  const walk = (v, depth, turned = false, inFilter = false, below = false) => {
     if (bad.length) return true;
     if (depth > MAX_DEPTH) { tripped ??= 'depth'; return false; }
     if (++nodes > MAX_NODES) { tripped ??= 'nodes'; return false; }
-    if (Array.isArray(v)) return v.every((x) => walk(x, depth + 1, turned, inFilter));
+    if (Array.isArray(v)) return v.every((x) => walk(x, depth + 1, turned, inFilter, below));
     if (!v || typeof v !== 'object') return true;
     // A word beside a group turns the whole group round: {operator: "not", filters: [...]}, {filters: [...], exclude: true}.
-    if (inFilter || Object.keys(v).some((k) => FILTER.test(bare(k)))) turned ||= Object.entries(v).some(([k, x]) => (turnsIn(k) && typeof x !== 'object' && meansYes(x)) || (LOGIC.test(bare(k)) && typeof x === 'string' && TURNS.test(x.trim()) && !Object.keys(v).some((n) => SELECTS.test(bare(n)))));
-    const row = rowOnAccount(v);
+    const leaf = Object.keys(v).some((k) => SELECTS.test(bare(k))) && !Object.values(v).some((x) => x && typeof x === 'object' && !(Array.isArray(x) && x.every((y) => typeof y !== 'object')));
+    if (!leaf && (inFilter || Object.keys(v).some((k) => FILTER.test(bare(k))))) turned ||= groupTurns(v);
+    const row = rowOnAccount(v, inFilter);
     if (row) {
       // In a filter only known words may stand beside the account, and a "type" may not say "not".
       const strangeWord = (inFilter || row.compared) && Object.entries(v).some(([k, x]) => !(SELECTS.test(bare(k)) || BESIDE.test(bare(k)) || COMPARES.test(bare(k))) || (LOGIC.test(bare(k)) && typeof x === 'string' && turnsIn(x)));
-      if (turned || strangeWord || reachesOthers(v)) { bad.push({ others: true }); return true; }
+      if (turned || (row.compared && below) || strangeWord || reachesOthers(v)) { bad.push({ others: true }); return true; }
       if (row.compared && !row.ids) { bad.push({ unusable: true }); return true; }
       const strange = (row.ids ?? []).find((id) => (row.compared || looksLikeAccount(id)) && !allowed.has(id)); if (strange) { bad.push({ id: strange }); return true; }
     }
@@ -369,8 +373,8 @@ function scanBodyLocations(value, allowed) {
           if (!allowed.has(id)) { bad.push({ id }); return true; }
           anchored = true;
         }
-        if (items.some((s) => typeof s === 'object') && !walk(x, depth + 1, turned, inFilter)) return false;   // a record of the list can hold more
-      } else { const within = inFilter || path.some((p) => FILTER.test(bare(p))); if (!walk(x, depth + 1, turned || (within ? path.some(turnsIn) : TURNS.test(k.trim())), within)) return false; }
+        if (items.some((s) => typeof s === 'object') && !walk(x, depth + 1, turned, inFilter, below)) return false;   // a record of the list can hold more
+      } else { const within = inFilter || path.some((p) => FILTER.test(bare(p))); if (!walk(x, depth + 1, turned || (within ? path.some(turnsIn) : TURNS.test(k.trim())), within, below || path.some(turnsIn))) return false; }
     }
     return true;
   };

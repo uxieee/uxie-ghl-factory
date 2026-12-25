@@ -156838,8 +156838,9 @@ var isEqual = (v) => typeof v === "string" && /^(eq|equals?|is|in|==?)$/i.test(v
 var TURNS = /^\$?(ne|neq|nin|nor|not|none|not[_-]?(in|eq|equals?)|is[_-]?not|must[_-]?not|exclud(e|es|ed|ing)|except|without|negated?|invert(ed)?)$/i;
 var wordsOf2 = (k) => String(k).replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(/[^A-Za-z0-9!]+/).filter(Boolean);
 var turnsIn = (k) => TURNS.test(String(k).trim()) || String(k).includes("!") || wordsOf2(k).some((w) => TURNS.test(w));
-var FILTER = /^(filters?|filterparams|query|where|conditions?|must|should|bool|and|or|rules?|criteria)$/;
+var FILTER = /filter|quer(y|ies)|criteri|condition|where|segment|^(must|should|bool|and|or|rules?)$/;
 var LOGIC = /^(condition|operator|comparator|comparison|op|matchtype|logic|group|grouptype|relation|type|mode|join|combinator)$/;
+var groupTurns = (o) => Object.entries(o).some(([k, x]) => turnsIn(k) && typeof x !== "object" && meansYes(x) || typeof x === "string" && LOGIC.test(bare(k)) && (/^(type|mode)$/.test(bare(k)) ? turnsIn(x) || /^(or|any|should)$/i.test(x.trim()) : !/^(and|all|must|eq|equals?|&&)?$/i.test(x.trim())));
 var NOT_THIS = { test: (k) => {
   const w = String(k).trim();
   return TURNS.test(w) || /^\$?(gte?|lte?|exists|regex)$/i.test(w) || w.startsWith("$") && !/^\$(eq|in)$/i.test(w);
@@ -156865,10 +156866,10 @@ var heldIds = (v, depth = 0) => {
   return l.length && l.every(Boolean) ? l.flat() : null;
 };
 var SELECTS = /^(field|fieldname|key|property|name|column|attribute|path)$/;
-var rowOnAccount = (o) => {
+var rowOnAccount = (o, inFilter) => {
   const keys = Object.keys(o);
   if (!keys.some((k) => SELECTS.test(bare(k)) && typeof o[k] === "string" && namesAccount(o[k].trim()))) return null;
-  const compared = keys.some((k) => COMPARES.test(bare(k))), at4 = keys.filter((k) => /^values?$/.test(bare(k)));
+  const compared = inFilter || keys.some((k) => COMPARES.test(bare(k))), at4 = keys.filter((k) => /^values?$/.test(bare(k)));
   return compared || at4.length ? { compared, ids: at4.length ? heldIds(at4.map((k) => o[k])) : null } : null;
 };
 var parsed = (v) => {
@@ -156884,7 +156885,7 @@ function asBody(query) {
   const root = /* @__PURE__ */ Object.create(null);
   for (const [key, v] of query) {
     const parts = partsOf2(key).map((p2) => p2.trim()), value = parsed(v) ?? v;
-    if (!parts.length || parts.length === 1 && value === v) continue;
+    if (!parts.length || parts.length === 1 && value === v && !turnsIn(key) && !LOGIC.test(bare(key))) continue;
     let at4 = root;
     parts.forEach((p2, i) => {
       if (i < parts.length - 1) {
@@ -156936,7 +156937,7 @@ function scanBodyLocations(value, allowed) {
   const bad = [];
   let emptyNested = 0;
   let anchored = false;
-  const walk5 = (v, depth, turned = false, inFilter = false) => {
+  const walk5 = (v, depth, turned = false, inFilter = false, below2 = false) => {
     if (bad.length) return true;
     if (depth > MAX_DEPTH) {
       tripped ??= "depth";
@@ -156946,13 +156947,14 @@ function scanBodyLocations(value, allowed) {
       tripped ??= "nodes";
       return false;
     }
-    if (Array.isArray(v)) return v.every((x) => walk5(x, depth + 1, turned, inFilter));
+    if (Array.isArray(v)) return v.every((x) => walk5(x, depth + 1, turned, inFilter, below2));
     if (!v || typeof v !== "object") return true;
-    if (inFilter || Object.keys(v).some((k) => FILTER.test(bare(k)))) turned ||= Object.entries(v).some(([k, x]) => turnsIn(k) && typeof x !== "object" && meansYes(x) || LOGIC.test(bare(k)) && typeof x === "string" && TURNS.test(x.trim()) && !Object.keys(v).some((n) => SELECTS.test(bare(n))));
-    const row = rowOnAccount(v);
+    const leaf = Object.keys(v).some((k) => SELECTS.test(bare(k))) && !Object.values(v).some((x) => x && typeof x === "object" && !(Array.isArray(x) && x.every((y) => typeof y !== "object")));
+    if (!leaf && (inFilter || Object.keys(v).some((k) => FILTER.test(bare(k))))) turned ||= groupTurns(v);
+    const row = rowOnAccount(v, inFilter);
     if (row) {
       const strangeWord = (inFilter || row.compared) && Object.entries(v).some(([k, x]) => !(SELECTS.test(bare(k)) || BESIDE.test(bare(k)) || COMPARES.test(bare(k))) || LOGIC.test(bare(k)) && typeof x === "string" && turnsIn(x));
-      if (turned || strangeWord || reachesOthers(v)) {
+      if (turned || row.compared && below2 || strangeWord || reachesOthers(v)) {
         bad.push({ others: true });
         return true;
       }
@@ -157006,10 +157008,10 @@ function scanBodyLocations(value, allowed) {
           }
           anchored = true;
         }
-        if (items.some((s) => typeof s === "object") && !walk5(x, depth + 1, turned, inFilter)) return false;
+        if (items.some((s) => typeof s === "object") && !walk5(x, depth + 1, turned, inFilter, below2)) return false;
       } else {
         const within = inFilter || path.some((p2) => FILTER.test(bare(p2)));
-        if (!walk5(x, depth + 1, turned || (within ? path.some(turnsIn) : TURNS.test(k.trim())), within)) return false;
+        if (!walk5(x, depth + 1, turned || (within ? path.some(turnsIn) : TURNS.test(k.trim())), within, below2 || path.some(turnsIn))) return false;
       }
     }
     return true;
