@@ -1958,7 +1958,7 @@
    "family": "triggers",
    "title": "appointment",
    "status": "source-derived",
-   "lastVerified": "2026-09-30",
+   "lastVerified": "2026-12-25",
    "summary": "Fires on appointment events (booked / status changes) in the chosen calendar.",
    "meta": {
     "Trigger value": "`appointment`",
@@ -11996,7 +11996,7 @@
    "family": "triggers",
    "title": "customer_appointment",
    "status": "source-derived",
-   "lastVerified": "2026-09-30",
+   "lastVerified": "2026-12-25",
    "summary": "Fires on customer-side appointment events (booked by the contact).",
    "meta": {
     "Trigger value": "`customer_appointment`",
@@ -14014,7 +14014,7 @@
    "family": "steps",
    "title": "find_opportunity",
    "status": "source-derived",
-   "lastVerified": "2026-09-26",
+   "lastVerified": "2026-12-25",
    "summary": "Multi-path search: look up an opportunity matching a filter spec; branches to `\"Opportunity Found\"` or `\"Opportunity Not Found\"`.",
    "meta": {
     "Section": "`opportunity` (internal helper, not in `registry-parsed.json`)",
