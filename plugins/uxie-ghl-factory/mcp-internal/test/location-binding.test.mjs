@@ -577,3 +577,12 @@ test('the same rule holds in a body: a filter on the sub-account may only say th
   }
   for (const body of [{ filters: { locationId: { $ne: PERMITTED } } }, { filters: { locationId: { value: PERMITTED, not: true } } }, { filters: [{ field: 'locationId', operator: 'eq', value: FOREIGN20 }] }, { filters: [{ field: 'location_id', operator: 'in', value: [PERMITTED, FOREIGN20] }] }]) assert.equal(ask(body), NO, JSON.stringify(body));
 });
+
+// The review of 2026-12-25: a list of known bad words is never whole. So an address may hold only the known good words behind the name of the account, and a "not" above it counts too.
+test('raw_request: an unknown word beside the account in a filter, or a "not" above it, is refused', () => {
+  const NO = CODES.LOCATION_FORBIDDEN, path = (q) => checkLocationBinding(raw({ path: `/reputation/reviews?${q}=${PERMITTED}` }))?.code, body = (b) => checkLocationBinding(raw({ method: 'POST', path: '/contacts/search', body: b }))?.code;
+  for (const q of ['locationId', 'filter[locationId]', 'filter.locationId', 'locationIds[0]', 'filters[0][locationId][value]', 'filters[locationId][$in][0]', 'filters[locationId][eq]', 'filterParams[locationId][0][value]']) assert.equal(path(q), undefined, q);
+  for (const q of ['not[locationId]', '$not[locationId]', 'filters[$nor][0][locationId]', 'must_not[locationId]', 'exclude[locationId]', 'filters[locationId][ $ne ]', 'filters[locationId][isNot]', 'filters[locationId][other]', 'filters[locationId][$all]', 'filters[locationId][not][0]']) assert.equal(path(encodeURIComponent(q)), NO, q);
+  for (const b of [{ locationId: PERMITTED, filters: { $not: { locationId: PERMITTED } } }, { locationId: PERMITTED, filters: { $nor: [{ locationId: PERMITTED }] } }, { locationId: PERMITTED, bool: { must_not: [{ term: { locationId: PERMITTED } }] } }, { locationId: PERMITTED, not: [{ field: 'locationId', operator: 'eq', value: PERMITTED }] }, { filters: [{ field: 'locationId', op: 'ne', value: PERMITTED }] }, { filters: [{ field: 'locationId', operator: 'eq', value: PERMITTED, negate: true }] }, { filters: { locationId: { value: PERMITTED, $all: [] } } }]) assert.equal(body(b), NO, JSON.stringify(b));
+  for (const b of [{ locationId: PERMITTED, filters: [{ field: 'tags', operator: 'not_contains', value: 'x' }] }, { locationId: PERMITTED, filters: { $not: { city: 'Rome' } } }, { locationId: PERMITTED, exclude: ['a'] }]) assert.equal(body(b), undefined, JSON.stringify(b));
+});

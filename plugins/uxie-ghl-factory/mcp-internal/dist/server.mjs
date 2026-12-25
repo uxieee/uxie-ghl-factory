@@ -156833,9 +156833,14 @@ function descriptorLocations(x) {
   }
   return ids3.length ? ids3 : null;
 }
-var COMPARES = /^(condition|operator|comparator)$/;
+var COMPARES = /^(condition|operator|comparator|comparison|op|matchtype)$/;
 var isEqual = (v) => typeof v === "string" && /^(eq|equals?|is|in|==?)$/i.test(v.trim());
-var NOT_THIS = /^\$?(ne|neq|nin|nor|not|not[_-]?(in|eq|equals?)|exclude[sd]?|gte?|lte?|exists|regex)$/i;
+var TURNS = /^\$?(ne|neq|nin|nor|not|none|not[_-]?(in|eq|equals?)|is[_-]?not|must[_-]?not|exclud(e|es|ed|ing)|except|without|negated?|invert(ed)?)$/i;
+var NOT_THIS = { test: (k) => {
+  const w = String(k).trim();
+  return TURNS.test(w) || /^\$?(gte?|lte?|exists|regex)$/i.test(w) || w.startsWith("$") && !/^\$(eq|in)$/i.test(w);
+} };
+var BEHIND = /^(\d+|values?|\$?(eq|equals?|in|is))$/i;
 var OTHERS = () => fail(CODES.LOCATION_FORBIDDEN, 'the filter on the sub-account does not say "eq", so it can reach other accounts', 'Compare the sub-account with "eq", and give its id as the value. Nothing was sent.');
 var reachesOthers = (o) => Boolean(o) && typeof o === "object" && !Array.isArray(o) && Object.entries(o).some(([k, v]) => NOT_THIS.test(k) || COMPARES.test(bare(k)) && !isEqual(v));
 var rowOnAccount = (o) => [o.field, o.key, o.property].some((x) => typeof x === "string" && /^(locationids?|subaccountids?)$/.test(bare(x))) && ("value" in o || Object.keys(o).some((k) => COMPARES.test(bare(k)))) ? [o.value].flat(2).filter((v) => typeof v === "string") : null;
@@ -156872,7 +156877,7 @@ function scanBodyLocations(value, allowed) {
   const bad = [];
   let emptyNested = 0;
   let anchored = false;
-  const walk5 = (v, depth) => {
+  const walk5 = (v, depth, turned = false) => {
     if (bad.length) return true;
     if (depth > MAX_DEPTH) {
       tripped ??= "depth";
@@ -156882,11 +156887,11 @@ function scanBodyLocations(value, allowed) {
       tripped ??= "nodes";
       return false;
     }
-    if (Array.isArray(v)) return v.every((x) => walk5(x, depth + 1));
+    if (Array.isArray(v)) return v.every((x) => walk5(x, depth + 1, turned));
     if (!v || typeof v !== "object") return true;
     const row = rowOnAccount(v);
     if (row) {
-      if (reachesOthers(v)) {
+      if (turned || reachesOthers(v)) {
         bad.push({ others: true });
         return true;
       }
@@ -156914,7 +156919,7 @@ function scanBodyLocations(value, allowed) {
           bad.push({ unusable: true });
           return true;
         }
-        if (items.some(reachesOthers)) {
+        if (turned || items.some(reachesOthers)) {
           bad.push({ others: true });
           return true;
         }
@@ -156930,8 +156935,8 @@ function scanBodyLocations(value, allowed) {
           }
           anchored = true;
         }
-        if (items.some((s) => typeof s === "object") && !walk5(x, depth + 1)) return false;
-      } else if (!walk5(x, depth + 1)) return false;
+        if (items.some((s) => typeof s === "object") && !walk5(x, depth + 1, turned)) return false;
+      } else if (!walk5(x, depth + 1, turned || TURNS.test(k.trim()))) return false;
     }
     return true;
   };
@@ -157020,8 +157025,9 @@ function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSet = fal
       const name = partsOf2(key).find((n) => namesAccount(n, typesOf));
       if (name === void 0) continue;
       const last = partsOf2(key).at(-1), behind = partsOf2(key).slice(partsOf2(key).indexOf(name) + 1);
-      if (behind.some((p2) => NOT_THIS.test(p2))) return OTHERS();
-      if (last !== name && COMPARES.test(bare(last))) {
+      const compares = last !== name && COMPARES.test(bare(last));
+      if (partsOf2(key).slice(0, partsOf2(key).indexOf(name)).some((p2) => TURNS.test(p2.trim())) || (compares ? behind.slice(0, -1) : behind).some((p2) => !BEHIND.test(p2))) return OTHERS();
+      if (compares) {
         if (isEqual(v)) continue;
         return OTHERS();
       }
