@@ -65,13 +65,13 @@ test('edit: an appended pdp section on the product-detail step needs no builder 
 });
 
 test('builderStyling: only the kinds still compiled by the builder alone (sections and popups); the pdp blocks are compiled here', async () => {
-  const res = await run({ sections: [PDP_SECTION, { columns: [{ elements: [{ meta: 'nav-menu-v2' }, { meta: 'heading', html: 'x' }] }] }] });
+  const res = await run({ sections: [PDP_SECTION, { columns: [{ elements: [{ meta: 'nav-menu' }, { meta: 'heading', html: 'x' }] }] }] });
   const b = res.data.preview.builderStyling;
-  assert.deepEqual(b.nodes.map((n) => n.kind), ['nav-menu-v2']);
+  assert.deepEqual(b.nodes.map((n) => n.kind), ['nav-menu']);
   assert.match(b.warning, /render differently until the page is saved once in the page builder, which compiles their CSS/);
   assert.equal(res.data.preview.pdpStyling, undefined, 'the product-page subset is empty: every pdp block is compiled here');
-  const pop = await run({ sections: [HEADING_SECTION], popups: [{ name: 'P', columns: [{ elements: [{ meta: 'faq' }] }] }] });
-  assert.deepEqual(pop.data?.preview?.builderStyling?.nodes.map((n) => n.kind), ['faq'], JSON.stringify(pop).slice(0, 300));
+  const pop = await run({ sections: [HEADING_SECTION], popups: [{ name: 'P', columns: [{ elements: [{ meta: 'nav-menu' }] }] }] });
+  assert.deepEqual(pop.data?.preview?.builderStyling?.nodes.map((n) => n.kind), ['nav-menu'], JSON.stringify(pop).slice(0, 300));
   const plain = await run({ sections: [HEADING_SECTION] });
   assert.equal(plain.data.preview.builderStyling, undefined);
 });

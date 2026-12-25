@@ -141,3 +141,9 @@ test('image-feature is compiled: it leaves builderStyling, and a waiting kind is
   const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'image-feature' }), type: 'element' }, { ...makeLeaf({ meta: 'nav-menu' }), type: 'element' }] }] });
   assert.deepEqual(w.nodes.map((n) => n.kind), ['nav-menu']);
 });
+
+test('nav-menu-v2 is compiled: it leaves builderStyling, and a waiting kind is still named', () => {
+  assert.ok(KIND_CSS_KINDS.includes('nav-menu-v2'));
+  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'nav-menu-v2' }), type: 'element' }, { ...makeLeaf({ meta: 'nav-menu' }), type: 'element' }] }] });
+  assert.deepEqual(w.nodes.map((n) => n.kind), ['nav-menu']);
+});
