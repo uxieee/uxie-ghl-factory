@@ -77,8 +77,8 @@ test('builderStyling: only the kinds still compiled by the builder alone (sectio
 });
 
 test('builderStyling in edit mode names only what the call appends', async () => {
-  const pre = await run({ stepName: 'Product details', edits: [{ op: 'append-section', section: { columns: [{ elements: [{ meta: 'divider' }] }] } }] });
-  assert.deepEqual(pre.data.preview.builderStyling.nodes.map((n) => n.kind), ['divider']);
+  const pre = await run({ stepName: 'Product details', edits: [{ op: 'append-section', section: { columns: [{ elements: [{ meta: 'nav-menu' }] }] } }] });
+  assert.deepEqual(pre.data.preview.builderStyling.nodes.map((n) => n.kind), ['nav-menu']);
   const other = await run({ stepName: 'Product details', edits: [{ op: 'set', nodeId: 'heading-X', extra: { text: { value: 'b' } } }] });
   assert.equal(other.data.preview.builderStyling, undefined);
 });
