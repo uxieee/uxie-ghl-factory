@@ -1,7 +1,7 @@
 {
   "generated": "2026-12-25",
   "note": "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path — not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-  "count": 1975,
+  "count": 1989,
   "endpoints": [
     {
       "id": "forms--get-widget-form",
@@ -23931,6 +23931,80 @@
       }
     },
     {
+      "id": "typed--import_csv--file-upload-csv",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/payments/file-upload/{locationId}/csv",
+      "path": "/payments/file-upload/{locationId}/csv",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--import_csv--file-upload-import-status",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/payments/file-upload/import-status/{documentId}",
+      "path": "/payments/file-upload/import-status/{documentId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "documentId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
       "id": "memberships-courses--payments-integrations",
       "method": "GET",
       "url": "https://backend.leadconnectorhq.com/payments/integrations/{id}",
@@ -24156,6 +24230,39 @@
       }
     },
     {
+      "id": "typed--import_csv--orders-import",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/payments/orders/import",
+      "path": "/payments/orders/import",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
       "id": "events--orders-internal",
       "method": "POST",
       "url": "https://backend.leadconnectorhq.com/payments/orders/internal",
@@ -24182,6 +24289,39 @@
         "body": "unresolved",
         "returns": "unresolved"
       }
+    },
+    {
+      "id": "typed--import_csv--upload-preview-2",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/payments/orders/upload/preview",
+      "path": "/payments/orders/upload/preview",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
     },
     {
       "id": "platform--stripe-connect",
@@ -24285,6 +24425,72 @@
         "job": "read",
         "decision": "undecided"
       }
+    },
+    {
+      "id": "typed--import_csv--transactions-import",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/payments/transactions/import",
+      "path": "/payments/transactions/import",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--import_csv--upload-preview-3",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/payments/transactions/upload/preview",
+      "path": "/payments/transactions/upload/preview",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
     },
     {
       "id": "platform--phone-system-call-dispositions",
@@ -24972,6 +25178,43 @@
       }
     },
     {
+      "id": "typed--import_csv--products-upload-csv",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/products/{locationId}/upload-csv",
+      "path": "/products/{locationId}/upload-csv",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
       "id": "typed--edit_funnel--products",
       "method": "GET",
       "url": "https://backend.leadconnectorhq.com/products/{productId}",
@@ -25161,6 +25404,43 @@
       }
     },
     {
+      "id": "typed--import_csv--products-check-file-status",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/products/check-file-status/{documentId}",
+      "path": "/products/check-file-status/{documentId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "documentId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
       "id": "payments--line-chart-sales",
       "method": "POST",
       "url": "https://backend.leadconnectorhq.com/products/gift-cards/analytics/line-chart/sales",
@@ -25307,6 +25587,72 @@
         "body": "unresolved",
         "returns": "unresolved"
       }
+    },
+    {
+      "id": "typed--import_csv--upload-import",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/products/upload/import",
+      "path": "/products/upload/import",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--import_csv--upload-preview",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/products/upload/preview",
+      "path": "/products/upload/preview",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
     },
     {
       "id": "workflows--proposals-document",
@@ -28586,6 +28932,146 @@
       }
     },
     {
+      "id": "typed--import_csv--reviews-upload-csv",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/store-catalog/reviews/{locationId}/upload-csv",
+      "path": "/store-catalog/reviews/{locationId}/upload-csv",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--import_csv--reviews-check-file-status",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/store-catalog/reviews/check-file-status/{documentId}",
+      "path": "/store-catalog/reviews/check-file-status/{documentId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "documentId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--import_csv--upload-import-2",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/store-catalog/reviews/upload/import",
+      "path": "/store-catalog/reviews/upload/import",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--import_csv--upload-preview-4",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/store-catalog/reviews/upload/preview",
+      "path": "/store-catalog/reviews/upload/preview",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
       "id": "funnels--store-pickup-store",
       "method": "GET",
       "url": "https://backend.leadconnectorhq.com/store/pickup-store",
@@ -28597,7 +29083,8 @@
       "coveredBy": [
         "create_pickup_location",
         "delete_pickup_location",
-        "list_pickup_locations"
+        "list_pickup_locations",
+        "update_pickup_location"
       ],
       "rawCallable": true,
       "transport": "json",
@@ -28634,7 +29121,8 @@
       "kind": "write",
       "reach": "source-only",
       "coveredBy": [
-        "create_pickup_location"
+        "create_pickup_location",
+        "update_pickup_location"
       ],
       "rawCallable": true,
       "transport": "json",
@@ -28710,7 +29198,9 @@
       "rail": "workflow",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "update_pickup_location"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",

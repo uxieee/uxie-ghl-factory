@@ -1,0 +1,50 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { TOOLS } from './helpers/tools.mjs';
+import { KINDS, csvRows, lookAt, makeImportTools } from '../core/import-tools.mjs';
+import { makeGateway } from '../core/gateway.mjs';
+
+// import_csv against a fake HighLevel. Every value is invented.
+const LOC = 'FAKELOC0001', STORE = 'FAKESTORE01', GOODS = 'Handle,Title,Variant Price\nmug,"A mug, blue",12\nmug,,14';
+const guard = async (go) => go(), tool = makeImportTools({ describe: (_, t) => t, schema: (x) => x, guard, wait: async () => {} })[0];
+const fake = ({ errors = [], stuck = false, noId = false, refuse, reviews } = {}) => {
+  const calls = []; let polls = 0;
+  return { calls, call: async (method, path, body) => {
+    calls.push({ method, path, body }); const say = `${method} ${path}`; if (refuse?.test(say)) return { ok: false, status: 422, json: { message: 'no' } };
+    if (/csv(\?|$)/.test(path)) return { ok: true, status: 201, json: noId ? { status: true } : { _id: 'FAKEDOC1', storagePath: 'imports/a.csv' } };
+    if (path.endsWith('/preview')) return { ok: true, status: 201, json: { errors, previewRows: [] } };
+    if (path.endsWith('/import')) return { ok: true, status: 201, json: reviews ? { data: { async: false, imported: 2, skipped: 1, failed: 0 } } : { message: 'ok' } };
+    polls += 1; return { ok: true, status: 200, json: { meta: { numOfRows: 2, processedRows: stuck ? 0 : Math.min(2, polls) }, status: 'processing' } };
+  } };
+};
+const run = (args, gw) => tool.handler({ locationId: LOC, kind: 'products', csv: GOODS, ...args }, { state: {}, makeGw: (o) => { assert.equal(o.rail, 'jwt'); return gw; } });
+
+test('the tool stands in the list, and without confirm nothing leaves this computer', async () => {
+  assert.ok(TOOLS.some((t) => t.name === 'import_csv')); const gw = fake(), r = await run({}, gw); assert.equal(r.data.preview, true); assert.equal(r.data.rows, 2); assert.deepEqual(r.data.columns, ['Handle', 'Title', 'Variant Price']); assert.equal(gw.calls.length, 0);
+});
+test('with confirm: the file, the check, the import, and then the question how far it is, until each row is done', async () => {
+  const gw = fake(), r = await run({ confirm: true }, gw); assert.equal(r.data.finished, true); assert.equal(r.data.processedRows, 2);
+  assert.deepEqual(gw.calls.map((c) => `${c.method} ${c.path}`), [`POST /products/${LOC}/upload-csv`, 'POST /products/upload/preview', 'POST /products/upload/import', 'GET /products/check-file-status/FAKEDOC1', 'GET /products/check-file-status/FAKEDOC1']);
+  const file = gw.calls[0].body.get('file'); assert.equal(await file.text(), GOODS); assert.equal(file.type, 'text/csv'); assert.deepEqual(gw.calls[2].body, { locationId: LOC, documentId: 'FAKEDOC1', storagePath: 'imports/a.csv' });
+});
+test('orders and transactions name their kind in the address, and reviews name their store', async () => {
+  for (const kind of ['orders', 'transactions']) { const gw = fake(), csv = `${KINDS[kind].columns.join(',')}\n${KINDS[kind].columns.map(() => 'x').join(',')}`; assert.equal((await run({ kind, csv, confirm: true }, gw)).data.finished, true); assert.deepEqual(gw.calls.slice(0, 4).map((c) => c.path), [`/payments/file-upload/${LOC}/csv?entity=${kind}`, `/payments/${kind}/upload/preview`, `/payments/${kind}/import`, `/payments/file-upload/import-status/FAKEDOC1?locationId=${LOC}`]); }
+  const csv = 'Handle,Overall Rating,Name\nmug,5,Ann', gw = fake({ reviews: true }), r = await run({ kind: 'product_reviews', csv, storeId: STORE, confirm: true }, gw); assert.deepEqual([r.data.importedRows, r.data.skipped, r.data.failed], [2, 1, 0]); assert.deepEqual(gw.calls[1].body, { locationId: LOC, documentId: 'FAKEDOC1', storeId: STORE });
+  for (const args of [{ kind: 'product_reviews', csv }, { kind: 'product_reviews', csv, storeId: '../x' }, { storeId: STORE }, { locationId: 'a/b' }]) { const x = fake(); assert.equal((await run({ ...args, confirm: true }, x)).ok, false); assert.equal(x.calls.length, 0); }
+});
+test('a fault that HighLevel names stops the import', async () => {
+  const gw = fake({ errors: ['Row 2: Title is missing', { row: 3, message: 'price' }] }), r = await run({ confirm: true }, gw); assert.equal(r.ok, false); assert.match(r.detail, /2 faults.*Title is missing.*row: 3, message: price/); assert.ok(!gw.calls.some((c) => c.path.endsWith('/import')));
+  for (const refuse of [/upload-csv/, /preview/, /\/import$/]) { const x = fake({ refuse }), y = await run({ confirm: true }, x); assert.equal(y.ok, false); assert.ok(!x.calls.some((c) => c.method === 'GET')); } const z = fake({ noId: true }); assert.equal((await run({ confirm: true }, z)).ok, false); assert.equal(z.calls.length, 1);
+});
+test('an import that does not end is not called finished, and nobody should send it again', async () => { const r = await run({ confirm: true }, fake({ stuck: true })); assert.equal(r.data.finished, false); assert.equal(r.data.imported, null); assert.match(r.data.note, /Do not send the file again/); });
+test('a file with a fault of its own never leaves this computer', async () => {
+  for (const csv of ['Handle,Title', 'Handle,Title\nmug,x', 'Handle,Title,Variant Price\nmug,"x,12', 'Handle,Title,Variant Price\nmug,x', `Handle,Title,Variant Price\n${'a,b,1\n'.repeat(5001)}`]) { const gw = fake(), r = await run({ csv, confirm: true }, gw); assert.equal(r.ok, false, csv.slice(0, 40)); assert.equal(gw.calls.length, 0); }
+  assert.deepEqual(csvRows('\uFEFFa,"b ""c""\nd"\r\n1,2\r\n\r\n'), [['a', 'b "c"\nd'], ['1', '2']]); assert.deepEqual(lookAt('products', `${GOODS.replace('Title', 'title ')}`).columns, ['Handle', 'title', 'Variant Price']); assert.deepEqual(lookAt('products', 'Handle,Title,Variant Price,Colour\na,b,1,c').notInTheSample, ['Colour']);
+});
+test('the request layer sends form data as it is, without a content type of its own', async (t) => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'import-csv-')); t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const part = (o) => Buffer.from(JSON.stringify(o)).toString('base64url'), tokenFile = join(dir, 'token'); writeFileSync(tokenFile, `Bearer ${part({ alg: 'none' })}.${part({ exp: Math.floor(Date.now() / 1000) + 3600 })}.x\n`);
+  const sent = [], gw = makeGateway({ tokenFile, loc: LOC, throttleMs: 0, jitterMs: 0, legacyTokenFileEnv: false, fetchImpl: async (url, o) => { sent.push({ url, ...o }); return new Response('{"_id":"FAKEDOC1"}', { status: 201 }); } });
+  const form = new FormData(); form.append('file', new Blob([GOODS], { type: 'text/csv' }), 'products.csv'); await gw.call('POST', `/products/${LOC}/upload-csv`, form); await gw.call('POST', '/products/upload/preview', { locationId: LOC });
+  assert.ok(sent[0].body instanceof FormData); assert.ok(!Object.keys(sent[0].headers).some((k) => k.toLowerCase() === 'content-type')); assert.match(new Headers(sent[0].headers).get('authorization') ?? '', /^Bearer /); assert.equal(sent[1].body, JSON.stringify({ locationId: LOC })); assert.equal(sent[1].headers['content-type'], 'application/json');
+});

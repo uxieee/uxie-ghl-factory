@@ -3594,6 +3594,24 @@
     "origin": "https://backend.leadconnectorhq.com"
   },
   {
+    "tool": "update_pickup_location",
+    "method": "GET",
+    "path": "/store/pickup-store",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "update_pickup_location",
+    "method": "POST",
+    "path": "/store/pickup-store",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "update_pickup_location",
+    "method": "PATCH",
+    "path": "/store/pickup-store/update-active",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
     "tool": "delete_pickup_location",
     "method": "GET",
     "path": "/store/pickup-store",
@@ -3603,6 +3621,90 @@
     "tool": "delete_pickup_location",
     "method": "DELETE",
     "path": "/store/pickup-store/{pickupId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/products/{locationId}/upload-csv",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/products/upload/preview",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/products/upload/import",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "GET",
+    "path": "/products/check-file-status/{documentId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/payments/file-upload/{locationId}/csv",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/payments/orders/upload/preview",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/payments/orders/import",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/payments/transactions/upload/preview",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/payments/transactions/import",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "GET",
+    "path": "/payments/file-upload/import-status/{documentId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/store-catalog/reviews/{locationId}/upload-csv",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/store-catalog/reviews/upload/preview",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/store-catalog/reviews/upload/import",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "GET",
+    "path": "/store-catalog/reviews/check-file-status/{documentId}",
     "origin": "https://backend.leadconnectorhq.com"
   },
   {

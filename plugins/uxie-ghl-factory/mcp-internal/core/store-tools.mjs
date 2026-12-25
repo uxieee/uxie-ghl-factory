@@ -3,7 +3,8 @@
 // 2026-12-09 on TEST objects and read back on a separate request.
 // Same seam pattern as brand-kit-tools.mjs: tools.mjs spreads makeStoreTools; handlers read deps.makeGw at call time.
 //
-// Not here, on purpose: pickup edit and the active switch (no body was mined or run), shipping zones and rates, carriers,
+// The change of a pickup location goes to the address of the create, with `_id` in the body, and the switch has its own address (the app's own code, leadgen/store-widgets/74, read 2026-12-25).
+// Not here, on purpose: shipping zones and rates, carriers,
 // products, prices, collections, inventory and reviews (all have a public API twin, so their tool path is the public
 // rail), store notifications and abandoned carts (they send mail).
 import { z } from 'zod';
@@ -164,7 +165,7 @@ export function makeStoreTools(deps) {
     },
     {
       name: 'create_pickup_location',
-      description: describe('create_pickup_location', 'Create one pickup location (POST /store/pickup-store, body name, address {streetName, city, state, country, zipCode}, pickupInstructions up to 2000 characters, expectedPickupTime {minHours, maxHours, text}, charge {amount, taxes}, isActive, altId, altType) — risk: write. Create only: editing a pickup and its active switch are not proven. Preview without confirm; with confirm it creates and reads the list back.'),
+      description: describe('create_pickup_location', 'Create one pickup location (POST /store/pickup-store, body name, address {streetName, city, state, country, zipCode}, pickupInstructions up to 2000 characters, expectedPickupTime {minHours, maxHours, text}, charge {amount, taxes}, isActive, altId, altType) — risk: write. Create only: update_pickup_location changes one. Preview without confirm; with confirm it creates and reads the list back.'),
       inputSchema: schema({
         locationId: z.string(),
         name: z.string().min(1).max(200),
@@ -185,6 +186,37 @@ export function makeStoreTools(deps) {
         };
         if (!args.confirm) return ok({ preview: true, body, note: 'Preview only, nothing sent. Confirm to create and read back.' });
         return pickups.create(args, h, body);
+      }, args),
+    },
+    {
+      name: 'update_pickup_location',
+      description: describe('update_pickup_location', 'Change one pickup location, or switch it on or off (POST /store/pickup-store with _id, and PATCH /store/pickup-store/update-active) — risk: write. Give only what changes; the rest is sent as HighLevel holds it now. One that is on can be chosen in the checkout of each store. Refuses unless a fresh list shows exactly that id AND expectedName. Preview without confirm; with confirm it changes and reads the list back.'),
+      inputSchema: schema({
+        locationId: z.string(), pickupId: z.string(), expectedName: z.string().min(1),
+        name: z.string().min(1).max(200).optional(),
+        address: z.object({ streetName: z.string().min(1), city: z.string().min(1), state: z.string().min(1), country: z.string().min(1), zipCode: z.string().min(1) }).strict().optional(),
+        pickupInstructions: z.string().max(2000).optional(),
+        expectedPickupTime: z.object({ minHours: z.number().min(0), maxHours: z.number().min(0), text: z.string() }).strict().optional(),
+        charge: z.object({ amount: z.number().min(0), taxes: z.array(z.unknown()).default([]) }).strict().optional(),
+        isActive: z.boolean().optional(),
+        confirm: z.boolean().default(false),
+      }),
+      capabilities: [LIST_PICKUPS, cap('POST', '/store/pickup-store'), cap('PATCH', '/store/pickup-store/update-active')],
+      handler: async (args, h) => guard(async () => {
+        const bad = checkIds(args, 'pickupId'); if (bad) return bad;
+        const FORM = ['name', 'address', 'pickupInstructions', 'expectedPickupTime', 'charge'], changes = Object.fromEntries([...FORM, 'isActive'].filter((k) => args[k] !== undefined).map((k) => [k, k === 'charge' ? { amount: args.charge.amount, taxes: args.charge.taxes ?? [] } : args[k]]));
+        if (!Object.keys(changes).length) return fail(CODES.VALIDATION_FAILED, 'nothing to change', `Give at least one of ${[...FORM, 'isActive'].join(', ')}.`);
+        const gw = gwFor(args, h), pre = await pickups.read(gw, args.locationId); if (pre.error) return pre.error;
+        const why = proveTarget(pre.rows, args.pickupId, args.expectedName); if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, 'Nothing was sent. Check the id with list_pickup_locations.');
+        const before = pre.rows.find((r) => r._id === args.pickupId), here = { altId: args.locationId, altType: 'location', _id: args.pickupId }, form = FORM.some((k) => k in changes);
+        if (!args.confirm) return ok({ preview: true, before: pickupRow(before), changes, note: 'Preview only: reads, no write.' });
+        const w = form ? await gw.call('POST', `/store/pickup-store?${q(args.locationId)}`, { ...Object.fromEntries([...FORM, 'isActive'].filter((k) => before[k] !== undefined).map((k) => [k, before[k]])), ...changes, ...here })
+          : await gw.call('PATCH', `/store/pickup-store/update-active?${q(args.locationId)}`, { ...here, isActive: changes.isActive });
+        if (!w.ok) return fromHttp(w.status, w.json);
+        const post = await pickups.read(gw, args.locationId); if (post.error) return post.error;
+        const after = post.rows.find((r) => r._id === args.pickupId), same = (a, b) => (b && typeof b === 'object' && !Array.isArray(b) ? Boolean(a) && Object.entries(b).every(([k, v]) => same(a[k], v)) : JSON.stringify(a ?? null) === JSON.stringify(b ?? null));
+        const missed = Object.keys(changes).filter((k) => !same(after?.[k], changes[k])), applied = Boolean(after) && !missed.length;
+        return ok({ outcome: applied ? 'applied' : 'not-applied', applied, before: pickupRow(before), after: after ? pickupRow(after) : null, ...(missed.length ? { notStored: missed } : {}) });
       }, args),
     },
     {

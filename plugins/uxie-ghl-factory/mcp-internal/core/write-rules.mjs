@@ -240,6 +240,9 @@ export const WRITE_RULES = {
   update_shipping_profile: { next: at('list_shipping_profiles'), writes: [changed({ on: 'PUT /store/shipping-profile/{profileId}', again: '/store/shipping-profile' })] },
   delete_shipping_profile: { next: at('list_shipping_profiles'), writes: [changed({ on: 'DELETE /store/shipping-profile/{profileId}', again: '/store/shipping-profile' })] },
   create_pickup_location: { next: at('list_pickup_locations'), writes: [store('/store/pickup-store', 'pickup location')] },
+  update_pickup_location: { next: at('list_pickup_locations'), writes: [changed({ on: 'POST /store/pickup-store', again: '/store/pickup-store' }), changed({ on: 'PATCH /store/pickup-store/update-active', again: '/store/pickup-store' })] },
+  // HighLevel imports in the background. The tool asks for the state of the file itself; no read here can tell a new row from an old one.
+  import_csv: { next: raw((a) => ({ products: `/products/?locationId=${a.locationId}&limit=20&offset=0`, orders: `/payments/orders/?altId=${a.locationId}&altType=location&limit=20&offset=0`, transactions: `/payments/transactions/?altId=${a.locationId}&altType=location&limit=20&offset=0`, product_reviews: `/products/reviews?altId=${a.locationId}&altType=location&limit=20&offset=0` }[a.kind] ?? `/products/?locationId=${a.locationId}&limit=20&offset=0`)), noRead: 'HighLevel imports in the background, and a list cannot tell the new rows from the old ones' },
   delete_pickup_location: { next: at('list_pickup_locations'), writes: [changed({ on: 'DELETE /store/pickup-store/{pickupId}', again: '/store/pickup-store' })] },
 
   // ---- funnels, pages, redirects ----

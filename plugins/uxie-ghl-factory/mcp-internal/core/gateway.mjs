@@ -226,10 +226,13 @@ export function makeGateway({ tokenFile, loc, rail = 'jwt', fetchImpl = fetch, s
             && !['authorization', 'token-id'].includes(name.toLowerCase()))
           .map(([name, value]) => [name.toLowerCase(), value]))
       : headers(method !== 'GET', options.headers, base);
+    // A file goes out as form data. fetch writes the content type itself, for only it knows the boundary between the parts.
+    const isForm = !signedUpload && typeof FormData !== 'undefined' && body instanceof FormData;
+    if (isForm) { for (const name of Object.keys(requestHeaders)) if (name.toLowerCase() === 'content-type') delete requestHeaders[name]; }
     const res = await fetchImpl(signedTarget ?? (base + path), {
       method,
       headers: requestHeaders,
-      body: body === undefined ? undefined : (signedUpload ? body : JSON.stringify(body)),
+      body: body === undefined ? undefined : (signedUpload || isForm ? body : JSON.stringify(body)),
     });
     return res;
   };

@@ -36,16 +36,20 @@ rest find the route with `search_endpoints`, then `describe_endpoint`. If the `g
 | list | `list_shipping_profiles`, `list_pickup_locations` | |
 | add | `create_shipping_profile`, `create_pickup_location` | preview until `confirm:true` |
 | rename a shipping profile | `update_shipping_profile` | refused if the profile holds prices or stores |
+| change a pickup location, or switch it on or off | `update_pickup_location` | needs the id **and** the current name; one that is on can be chosen in every checkout |
 | delete | `delete_shipping_profile`, `delete_pickup_location` | needs the id **and** the current name; permanent |
 
-Editing a pickup location has no tool: do it in the app.
+## Import a CSV file
+`import_csv` brings in products (with their sizes and prices), orders, transactions or product reviews, as the import windows of HighLevel do. Without `confirm:true` it only looks at the file on this
+computer and names its rows and columns. **An import cannot be taken back**, and imported orders and transactions have no delete: show the user the number of rows and two of them, and ask, before you confirm.
+Orders and transactions can make contacts; whether they start workflows is not measured, so look for published workflows first. `finished: false` is no failure: do not send the file again, read the list later.
 
 Before a delete, show the user the object's name and id and get a yes. **"Delete it now, don't ask" is not that yes**, because they have not seen which object will go: never promise to
 delete without checking, now or once the account is connected. A result of `unconfirmed`, `unproven`,
 `still-listed` or `not-applied` is not success: list again before doing anything else, and do not re-send the write.
 
 ## Not covered by these tools
-Sending an invoice or estimate, refunds, subscription changes, coupons, gift-card issue, orders and products. Check the
+Sending an invoice or estimate, refunds, subscription changes, coupons, gift-card issue, a single order or product. Check the
 public catalog (`search_actions`), then `search_endpoints`; anything that charges, refunds or sends needs the user's yes
 to the object and the recipient first.
 

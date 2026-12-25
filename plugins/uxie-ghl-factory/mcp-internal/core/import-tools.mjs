@@ -1,0 +1,108 @@
+// Import a CSV file as HighLevel's own screens do it (products/443, ghl-payments/426, store-catalog/76, read on 2026-12-25): send the file, let HighLevel check it, start the import, ask how far it is.
+// The file goes out as multipart form data (gateway.mjs sends a FormData body as it is). Nothing is imported when HighLevel's check names a fault.
+//
+// Not here, on purpose: contacts and deals (their import runs through bulk-actions, another contract) and invoices (data-bridge, which wants a mapping of the columns).
+import { z } from 'zod';
+import { ok, fail, fromHttp, CODES } from './errors.mjs';
+
+const BACKEND = 'https://backend.leadconnectorhq.com';
+const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
+const MAX_LETTERS = 2_000_000, MAX_ROWS = 5000;
+const POLLS = 20, POLL_MS = 3000;
+const e = encodeURIComponent;
+
+/** `needs`: the columns without which a row says nothing. `columns`: the head of the sample file that the screen gives out. `answer`: what stands in the answer of the check beside the faults. */
+export const KINDS = {
+  products: {
+    upload: (loc) => `/products/${e(loc)}/upload-csv`, preview: '/products/upload/preview', run: '/products/upload/import', state: (id) => `/products/check-file-status/${e(id)}`,
+    needs: ['Handle', 'Title', 'Variant Price'],
+    columns: ['Handle', 'Title', 'Body (HTML)', 'Included in Online Store', 'Image Src', 'Option1 Name', 'Option1 Value', 'Option2 Name', 'Option2 Value', 'Option3 Name', 'Option3 Value', 'Variant Price', 'Variant Compare At Price', 'Track Inventory', 'Allow Out of Stock Purchases', 'Available Quantity', 'SKU', 'Weight Value', 'Weight Unit', 'Dimension Length', 'Dimension Width', 'Dimension Height', 'Dimension Unit', 'Product Label Enable', 'Label Title', 'Label Start Date', 'Label End Date', 'SEO Title', 'SEO Description'],
+  },
+  orders: {
+    upload: (loc) => `/payments/file-upload/${e(loc)}/csv?entity=orders`, preview: '/payments/orders/upload/preview', run: '/payments/orders/import', state: (id, loc) => `/payments/file-upload/import-status/${e(id)}?locationId=${e(loc)}`,
+    needs: ['Customer First Name', 'Currency', 'Amount', 'Line item Name'],
+    columns: ['Customer First Name', 'Customer Last Name', 'Customer email', 'Customer Phone', 'Currency', 'Sub Total', 'Discount', 'Total Tax Amount', 'Amount', 'Order Date', 'Order Time', 'Payment Method', 'Payment Provider', 'Line item Name', 'Line Item Quantity', 'Line Item Price', 'Address Line 1', 'City', 'State', 'Country', 'Postal Code'],
+  },
+  transactions: {
+    upload: (loc) => `/payments/file-upload/${e(loc)}/csv?entity=transactions`, preview: '/payments/transactions/upload/preview', run: '/payments/transactions/import', state: (id, loc) => `/payments/file-upload/import-status/${e(id)}?locationId=${e(loc)}`,
+    needs: ['Customer First Name', 'Currency', 'Amount Paid'],
+    columns: ['Customer First Name', 'Customer Last Name', 'Customer email', 'Customer Phone', 'Currency', 'Late Fees', 'Tip Amount', 'Amount Paid', 'Transaction Date', 'Transaction Time', 'Payment Method', 'Payment Provider', 'Address Line 1', 'City', 'State', 'Country', 'Postal Code'],
+  },
+  product_reviews: {
+    upload: (loc) => `/store-catalog/reviews/${e(loc)}/upload-csv`, preview: '/store-catalog/reviews/upload/preview', run: '/store-catalog/reviews/upload/import', state: (id) => `/store-catalog/reviews/check-file-status/${e(id)}`,
+    needs: ['Handle', 'Overall Rating', 'Name'], store: true,
+    columns: ['Handle', 'Overall Rating', 'Name', 'Email', 'Contact Number', 'Headline', 'Detailed Review', 'Status', 'Review Date', 'Source'],
+  },
+};
+
+/** The rows of a CSV text: quotes, doubled quotes, and line ends inside quotes. → string[][] or null when a quote stays open. */
+export function csvRows(text) {
+  const rows = []; let row = [], cell = '', quoted = false; const src = String(text).replace(/^\uFEFF/, '');
+  for (let i = 0; i < src.length; i += 1) {
+    const c = src[i];
+    if (quoted) { if (c === '"') { if (src[i + 1] === '"') { cell += '"'; i += 1; } else quoted = false; } else cell += c; continue; }
+    if (c === '"' && cell.trim() === '') { quoted = true; cell = ''; } else if (c === ',') { row.push(cell); cell = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && src[i + 1] === '\n') i += 1; row.push(cell); rows.push(row); row = []; cell = ''; } else cell += c;
+  }
+  if (quoted) return null;
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((x) => x.trim() !== ''));
+}
+
+const small = (s) => String(s).trim().toLowerCase();
+/** What can be said about the file before anything leaves this computer. */
+export function lookAt(kind, csv) {
+  const k = KINDS[kind], rows = csvRows(csv);
+  if (!rows) return { fault: 'a quote in the file is never closed' };
+  if (rows.length < 2) return { fault: 'the file has no row below its head' };
+  const head = rows[0].map((x) => x.trim()), have = new Set(head.map(small)), missing = k.needs.filter((c) => !have.has(small(c)));
+  if (missing.length) return { fault: `the head of the file does not hold ${missing.join(', ')}` };
+  const odd = rows.slice(1).findIndex((r) => r.length !== head.length); if (odd >= 0) return { fault: `row ${odd + 2} has ${rows[odd + 1].length} cells, and the head has ${head.length}` };
+  if (rows.length - 1 > MAX_ROWS) return { fault: `the file has ${rows.length - 1} rows; this tool takes at most ${MAX_ROWS}` };
+  const known = new Set(k.columns.map(small)); return { rows: rows.length - 1, columns: head, notInTheSample: head.filter((c) => !known.has(small(c))) };
+}
+
+const inner = (json) => (json && typeof json === 'object' && json.data && typeof json.data === 'object' && !Array.isArray(json.data) ? { ...json, ...json.data } : json ?? {});
+const wordsOf = (x) => (typeof x === 'string' ? x : x && typeof x === 'object' ? Object.entries(x).map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(', ') : String(x));
+
+export function makeImportTools(deps) {
+  const { describe, schema, guard } = deps;
+  const wait = deps.wait ?? ((ms) => new Promise((done) => setTimeout(done, ms)));
+  const cap = (method, path) => ({ method, path, origin: BACKEND });
+  return [{
+    name: 'import_csv',
+    description: describe('import_csv', 'Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, or product reviews. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. With confirm the file goes to HighLevel, HighLevel checks it, and only when it finds no fault the import starts; then the tool asks how far it is. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts, and whether they start workflows is not measured. Contacts, deals and invoices are not imported here.'),
+    inputSchema: schema({ locationId: z.string(), kind: z.enum(['products', 'orders', 'transactions', 'product_reviews']), csv: z.string().min(1), storeId: z.string().optional(), confirm: z.boolean().default(false) }),
+    capabilities: [
+      cap('POST', '/products/{locationId}/upload-csv'), cap('POST', '/products/upload/preview'), cap('POST', '/products/upload/import'), cap('GET', '/products/check-file-status/{documentId}'),
+      cap('POST', '/payments/file-upload/{locationId}/csv'), cap('POST', '/payments/orders/upload/preview'), cap('POST', '/payments/orders/import'), cap('POST', '/payments/transactions/upload/preview'), cap('POST', '/payments/transactions/import'), cap('GET', '/payments/file-upload/import-status/{documentId}'),
+      cap('POST', '/store-catalog/reviews/{locationId}/upload-csv'), cap('POST', '/store-catalog/reviews/upload/preview'), cap('POST', '/store-catalog/reviews/upload/import'), cap('GET', '/store-catalog/reviews/check-file-status/{documentId}'),
+    ],
+    handler: async (args, h) => guard(async () => {
+      const loc = args.locationId, k = KINDS[args.kind], bad = (why, next) => fail(CODES.VALIDATION_FAILED, why, next);
+      if (!SAFE_ID.test(String(loc ?? ''))) return bad('locationId must be a plain id', 'Pass the sub-account id.');
+      if (k.store && !SAFE_ID.test(String(args.storeId ?? ''))) return bad('product reviews belong to a store: storeId is missing', 'Pass the id of the store (Sites, Stores).');
+      if (!k.store && args.storeId !== undefined) return bad(`storeId belongs to product_reviews only, not to ${args.kind}`, 'Leave it out.');
+      if (args.csv.length > MAX_LETTERS) return bad(`the file has ${args.csv.length} letters; this tool takes at most ${MAX_LETTERS}`, 'Cut it into parts, each with the head.');
+      const seen = lookAt(args.kind, args.csv); if (seen.fault) return bad(`${seen.fault}. Nothing was sent.`, `The sample file of HighLevel has these columns: ${k.columns.join(', ')}.`);
+      const about = { kind: args.kind, rows: seen.rows, columns: seen.columns, ...(seen.notInTheSample.length ? { columnsThatTheSampleDoesNotHave: seen.notInTheSample } : {}) };
+      if (!args.confirm) return ok({ preview: true, ...about, note: 'Nothing was sent. HighLevel checks the file itself after confirm:true, and an import cannot be taken back.' });
+
+      const gw = h.makeGw({ loc, rail: 'jwt', state: h.state }), form = new FormData(); form.append('file', new Blob([args.csv], { type: 'text/csv' }), `${args.kind}.csv`);
+      const up = await gw.call('POST', k.upload(loc), form); if (!up.ok) return fromHttp(up.status, up.json);
+      const file = inner(up.json), documentId = file._id ?? file.id; if (typeof documentId !== 'string') return fail(CODES.ENGINE_ABORT, 'HighLevel took the file and gave no id for it. Nothing was imported.', 'Try again once. If it stays so, import the file in HighLevel.');
+      const body = { locationId: loc, documentId, ...(k.store ? { storeId: args.storeId } : { storagePath: file.storagePath }) };
+      const look = await gw.call('POST', k.preview, body); if (!look.ok) return fromHttp(look.status, look.json);
+      const said = inner(look.json), faults = [said.errors ?? [], said.error ?? []].flat().filter(Boolean).map(wordsOf);
+      if (faults.length) return bad(`HighLevel's check of the file names ${faults.length} fault${faults.length === 1 ? '' : 's'}, so nothing was imported: ${faults.slice(0, 10).join(' | ')}`, 'Repair these rows, and send the file again.');
+      const go = await gw.call('POST', k.run, body); if (!go.ok) return fromHttp(go.status, go.json);
+      const now = inner(go.json); if (k.store && now.async === false) return ok({ imported: true, finished: true, ...about, documentId, importedRows: now.imported ?? null, skipped: now.skipped ?? 0, failed: now.failed ?? 0 });
+      let state = null;
+      for (let i = 0; i < POLLS; i += 1) {
+        const a = await gw.call('GET', k.state(documentId, loc)), meta = inner(a.json).meta ?? {};
+        if (a.ok) { const all = Number(meta.numOfRows), done = Number(meta.processedRows ?? 0); state = { ...(Number.isFinite(all) ? { rowsInHighLevel: all } : {}), processedRows: done, status: inner(a.json).status ?? null }; if (all > 0 && done >= all) return ok({ imported: true, finished: true, ...about, documentId, ...state, note: 'HighLevel says that each row is processed. Read the list to see what it made of them.' }); }
+        await wait(POLL_MS);
+      }
+      return ok({ imported: null, finished: false, ...about, documentId, ...(state ?? {}), note: 'The import has started, and HighLevel has not said yet that it is through. Do not send the file again: read the list later.' });
+    }, args),
+  }];
+}

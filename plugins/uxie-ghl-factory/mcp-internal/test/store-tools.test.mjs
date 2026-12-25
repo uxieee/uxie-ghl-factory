@@ -6,8 +6,8 @@ import { TOOLS } from './helpers/tools.mjs';
 const LOC = 'FAKELOC0001';
 const T = (n) => TOOLS.find((t) => t.name === n);
 const NAMES = ['list_shipping_profiles', 'create_shipping_profile', 'update_shipping_profile', 'delete_shipping_profile',
-  'list_pickup_locations', 'create_pickup_location', 'delete_pickup_location'];
-const BAD_ROUTE = /send|notify|payment|checkout|order|stripe|carrier|update-active/i;
+  'list_pickup_locations', 'create_pickup_location', 'update_pickup_location', 'delete_pickup_location'];
+const BAD_ROUTE = /send|notify|payment|checkout|order|stripe|carrier/i;
 const ADDRESS = { streetName: '1 Test St', city: 'Testville', state: 'CA', country: 'US', zipCode: '00000' };
 
 // A fake that behaves like the live routes: altId+altType required on every call, limit/offset paging (page size 10),
@@ -33,6 +33,9 @@ const fakeGw = ({ profiles = [], pickups = [], ignoreWrites = false, noId = fals
         const rows = [...store.values()].slice(off, off + lim);
         return { ok: true, status: 200, json: { data: rows, ...(store === P ? { total: store.size } : { totalCount: store.size }), status: true } };
       }
+      // The change of a pickup location comes to the address of the create with its _id, and the switch has its own address.
+      if (route === '/store/pickup-store/update-active' && method === 'PATCH') { if (!ignoreWrites) K.get(body._id).isActive = body.isActive; return { ok: true, status: 200, json: {} }; }
+      if (method === 'POST' && !idm && body._id) { if (!ignoreWrites) Object.assign(K.get(body._id), body); return { ok: true, status: 201, json: { data: { ...K.get(body._id) }, status: true } }; }
       if (method === 'POST' && !idm) {
         const id = mint();
         store.set(id, { _id: id, altId: LOC, altType: 'location', ...body });
@@ -50,7 +53,7 @@ const writes = (fx) => fx.gw.calls.filter((x) => x.method !== 'GET');
 const profile = (i) => ({ _id: `FAKEPROF${i}`, altId: LOC, altType: 'location', name: `Profile ${i}`, nameLowerCase: `profile ${i}`, priceIds: [], stores: [] });
 const PICKUP = { name: 'TEST pickup', address: ADDRESS, pickupInstructions: 'ask at the desk', expectedPickupTime: { minHours: 1, maxHours: 2, text: 'soon' }, charge: { amount: 0, taxes: [] }, isActive: false };
 
-test('all seven tools are registered, on the backend origin, none names a send, payment, carrier or update-active route', () => {
+test('all eight tools are registered, on the backend origin, none names a send, payment or carrier route', () => {
   for (const n of NAMES) {
     const t = T(n); assert.ok(t, n);
     for (const cap of t.capabilities) { assert.equal(cap.origin, 'https://backend.leadconnectorhq.com'); assert.equal(BAD_ROUTE.test(cap.path), false, `${n} ${cap.path}`); }
@@ -170,6 +173,15 @@ test('create_pickup_location refuses instructions over 2000 characters and an in
   const noActive = { ...PICKUP }; delete noActive.isActive;
   const r = await run('create_pickup_location', { ...noActive, confirm: true }, fx);
   assert.equal(writes(fx)[0].body.isActive, false); assert.equal(r.data.outcome, 'created');
+});
+
+test('update_pickup_location sends the whole form with the _id, and a switch alone goes to its own address; both are read back', async () => {
+  const row = () => ({ _id: 'FAKEPICK1', altId: LOC, altType: 'location', ...PICKUP }), id = { pickupId: 'FAKEPICK1', expectedName: 'TEST pickup' }, fx = fakeGw({ pickups: [row(), { ...row(), _id: 'FAKEPICK2', name: 'other' }] });
+  const p = await run('update_pickup_location', { ...id, name: 'TEST window' }, fx); assert.equal(p.data.preview, true); assert.equal(writes(fx).length, 0);
+  const r = await run('update_pickup_location', { ...id, name: 'TEST window', charge: { amount: 3 }, confirm: true }, fx); assert.equal(r.data.outcome, 'applied'); assert.deepEqual(writes(fx)[0].body, { ...PICKUP, name: 'TEST window', charge: { amount: 3, taxes: [] }, _id: 'FAKEPICK1', altId: LOC, altType: 'location' }); assert.equal(fx.K.size, 2, 'no second one was made');
+  const on = await run('update_pickup_location', { pickupId: 'FAKEPICK1', expectedName: 'TEST window', isActive: true, confirm: true }, fx); assert.equal(on.data.after.isActive, true); assert.deepEqual([writes(fx)[1].method, writes(fx)[1].path.split('?')[0], writes(fx)[1].body], ['PATCH', '/store/pickup-store/update-active', { altId: LOC, altType: 'location', _id: 'FAKEPICK1', isActive: true }]);
+  for (const args of [{ pickupId: 'FAKEPICK2', expectedName: 'TEST window', isActive: false }, { ...id, isActive: false }, { pickupId: 'FAKEPICK1', expectedName: 'TEST window' }]) assert.equal((await run('update_pickup_location', { ...args, confirm: true }, fx)).ok, false); assert.equal(writes(fx).length, 2);
+  const deaf = fakeGw({ pickups: [row()], ignoreWrites: true }), d = await run('update_pickup_location', { ...id, name: 'TEST window', confirm: true }, deaf); assert.equal(d.data.outcome, 'not-applied'); assert.deepEqual(d.data.notStored, ['name']);
 });
 
 test('delete_pickup_location needs id AND name and proves gone by a complete list', async () => {

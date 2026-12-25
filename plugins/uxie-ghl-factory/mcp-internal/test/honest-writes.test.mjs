@@ -33,7 +33,7 @@ test('the net is under every write tool; the exceptions are these, each with its
 test('these tools make no read of their own after an uncertain write, each with its reason; they answer "unclear"', () => {
   const unread = Object.entries(WRITE_RULES).filter(([, r]) => typeof r.noRead === 'string');
   assert.deepEqual(unread.map(([n]) => n).sort(), ['answer_studio_question', 'cancel_studio_generation', 'create_studio_agent', 'declare_ab_test_winner', 'generate_studio_site',
-    'manage_internal_chat', 'push_snapshot', 'raw_request', 'refresh_snapshot', 'set_studio_secrets', 'test_custom_code']);
+    'import_csv', 'manage_internal_chat', 'push_snapshot', 'raw_request', 'refresh_snapshot', 'set_studio_secrets', 'test_custom_code']);
 });
 
 test('every write route of a tool is explained: a rule, a read, or a reason why no read is made', () => {
