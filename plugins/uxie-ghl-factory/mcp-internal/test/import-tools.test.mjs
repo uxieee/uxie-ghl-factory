@@ -68,3 +68,25 @@ test('an import that is "completed" with a list of errors is no success, a list 
 test('the preview says when a product does not say if it goes into the online store', async () => {
   assert.match((await run({}, fake())).data.onlineStoreNotSaid, /Write FALSE/); const csv = (v) => `Handle,Title,Variant Price,Included in Online Store\nmug,Mug,12,${v}\nmug,,14,`; assert.equal((await run({ csv: csv('FALSE') }, fake())).data.onlineStoreNotSaid, undefined); assert.match((await run({ csv: csv('') }, fake())).data.onlineStoreNotSaid, /not measured/);
 });
+
+// Invoices: another service, with the format of the dates and a tax for each tax of the file.
+const BILL = `${KINDS.invoices.needs.join(',')},TaxName,TaxRate,Status\n1001,Design,Ann,ann@example.com,2026-01-02,2026-01-16,USD,Logo,100,City tax,8,Draft\n1001,Design,Ann,ann@example.com,2026-01-02,2026-01-16,USD,Card,20,,,Draft\n1002,Advice,Bob,bob@example.com,2026-01-02,2026-01-16,USD,Hour,50,,,Paid`;
+const bridge = ({ valid = true, taxes = { 'City tax': '8%' }, refuse, list = ['INV-1001', '1002'], noJob = false } = {}) => { const calls = []; return { calls, call: async (method, path, body) => {
+  calls.push({ method, path, body }); if (refuse?.test(`${method} ${path}`)) return { ok: false, status: 422, json: { message: 'no' } };
+  if (path.endsWith('/upload')) return { ok: true, status: 201, json: { validationResult: { valid, errors: valid ? [] : ['Row 2: the date is wrong'] }, job: noJob ? null : { _id: 'FAKEJOB1', count: 2 }, taxMapping: taxes } };
+  if (method === 'GET') return { ok: true, status: 200, json: { invoices: list.map((invoiceNumber) => ({ invoiceNumber })) } }; return { ok: true, status: 200, json: {} };
+} }; }, bills = (args, gw) => run({ kind: 'invoices', csv: BILL, ...args }, gw), TAX = { taxes: { 'City tax': 'FAKETAX1' } };
+test('invoices: the preview counts bills, customers, states and taxes, and nothing leaves', async () => { const gw = bridge(), r = await bills({}, gw); assert.deepEqual([r.data.invoices, r.data.customers, r.data.statesInTheFile, r.data.taxesInTheFile], [2, 2, ['Draft', 'Paid'], ['City tax']]); assert.match(r.data.note, /YYYY-MM-DD.*not measured/s); assert.equal(gw.calls.length, 0); });
+test('invoices: the file with its dates, the taxes, the start, and then the list', async () => {
+  const gw = bridge(), r = await bills({ ...TAX, dateFormat: 'DD.MM.YYYY', confirm: true }, gw); assert.deepEqual([r.data.finished, r.data.invoicesInTheList], [true, 2]);
+  assert.deepEqual(gw.calls.map((c) => `${c.method} ${c.path}`), ['POST /data-bridge/import-csv/upload', 'PATCH /data-bridge/import-csv/FAKEJOB1', 'POST /data-bridge/import-csv/FAKEJOB1/start', `GET /invoices/?altId=${LOC}&altType=location&limit=100&offset=0`]);
+  const form = gw.calls[0].body; assert.deepEqual(['altId', 'altType', 'issueDateFmt', 'dueDateFmt'].map((k) => form.get(k)), [LOC, 'location', 'DD.MM.YYYY', 'DD.MM.YYYY']); assert.equal(await form.get('file').text(), BILL); assert.deepEqual(gw.calls[1].body, { taxMapping: { 'City tax': 'FAKETAX1' }, altId: LOC, altType: 'location' }); assert.deepEqual(gw.calls[2].body, { altId: LOC, altType: 'location' });
+});
+test('invoices: a fault, a tax that nobody named and a refused step start nothing, and the waiting import goes', async () => {
+  for (const [gw, args, why] of [[bridge({ valid: false }), TAX, /1 fault.*the date is wrong/], [bridge(), {}, /"City tax" \(8%\)/], [bridge(), { taxes: { 'City tax': 'a/b' } }, /"City tax"/], [bridge({ refuse: /PATCH/ }), TAX, /./]]) { const r = await bills({ ...args, confirm: true }, gw); assert.equal(r.ok, false); assert.match(r.detail, why); assert.ok(!gw.calls.some((c) => c.path.endsWith('/start'))); assert.equal(gw.calls.at(-1).method, 'DELETE'); }
+  for (const gw of [bridge({ refuse: /upload/ }), bridge({ noJob: true }), bridge({ refuse: /start/ })]) assert.equal((await bills({ ...TAX, confirm: true }, gw)).ok, false);
+});
+test('invoices: when the list does not show them, the tool does not say that it is through; and the words for invoices belong to invoices', async () => {
+  const r = await bills({ ...TAX, confirm: true }, bridge({ list: ['1002'] })); assert.deepEqual([r.data.finished, r.data.imported, r.data.invoicesInTheList], [false, null, 1]);
+  for (const more of [{ dateFormat: 'YYYY-MM-DD' }, { taxes: {} }]) { const gw = fake(); assert.equal((await run({ ...more, confirm: true }, gw)).ok, false); assert.equal(gw.calls.length, 0); } const gw = bridge(); assert.equal((await bills({ csv: BILL.replace('*Currency', 'Currency'), confirm: true }, gw)).ok, false); assert.equal(gw.calls.length, 0);
+});

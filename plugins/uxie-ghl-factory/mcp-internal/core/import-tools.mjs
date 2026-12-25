@@ -1,7 +1,8 @@
 // Import a CSV file as HighLevel's own screens do it (products/443, ghl-payments/426, store-catalog/76, read on 2026-12-25): send the file, let HighLevel check it, start the import, ask how far it is.
 // The file goes out as multipart form data (gateway.mjs sends a FormData body as it is). Nothing is imported when HighLevel's check names a fault.
 //
-// Not here, on purpose: contacts and deals (their import runs through bulk-actions, another contract) and invoices (data-bridge, which wants a mapping of the columns).
+// Invoices go another way (data-bridge, invoicesApp, read on 2026-12-26): the file goes with the format of its dates, HighLevel checks it at once, each tax of the file is tied to a tax of the sub-account, and then the import starts.
+// Not here, on purpose: contacts and deals (their import runs through bulk-actions, another contract).
 import { z } from 'zod';
 import { ok, fail, fromHttp, CODES } from './errors.mjs';
 
@@ -33,7 +34,14 @@ export const KINDS = {
     needs: ['Handle', 'Overall Rating', 'Name'], store: true, exact: true,
     columns: ['Handle', 'Overall Rating', 'Name', 'Email', 'Contact Number', 'Headline', 'Detailed Review', 'Status', 'Review Date', 'Source'],
   },
+  // The stars of the sample file say which columns HighLevel wants. A bill with more than one line stands in more than one row with the same number.
+  invoices: {
+    needs: ['*InvoiceNo', '*InvoiceName', '*CustomerName', '*CustomerEmail', '*IssueDate', '*DueDate', '*Currency', '*ItemName', '*ItemRate'], bridge: true,
+    columns: ['*InvoiceNo', '*InvoiceName', '*CustomerName', '*CustomerEmail', '*IssueDate', '*DueDate', '*Currency', '*ItemName', '*ItemRate', 'Terms', 'ItemDescription', 'ItemQuantity', 'Taxable', 'TaxName', 'TaxRate', 'DiscountType', 'DiscountValue', 'Status', 'AmountPaid'],
+  },
 };
+/** The formats of a date that the import window of the invoices offers. */
+export const DATE_FORMATS = ['YYYY-MM-DD', 'MM/DD/YYYY', 'MM-DD-YYYY', 'MMMM DD, YYYY', 'DD/MM/YYYY', 'DD-MM-YYYY', 'DD.MM.YYYY', 'YYYY/MM/DD', 'DD-MMM-YYYY'];
 
 /** The rows of a CSV text: quotes, doubled quotes, and line ends inside quotes. → string[][] or null when a quote stays open. */
 export function csvRows(text) {
@@ -72,8 +80,10 @@ const wordsOf = (x) => (typeof x === 'string' ? x : x && typeof x === 'object' ?
 
 /** What a product file puts before the eyes of customers, and what it brings along: the user has to see it before the yes. */
 function shownBy(kind, seen, csv) {
-  if (kind !== 'products') return {};
-  const [head, ...rows] = csvRows(csv), at = (c) => head.findIndex((x) => small(x) === small(c)), cell = (r, c) => String(r[at(c)] ?? '').trim(), unsaid = at('Included in Online Store') < 0 || rows.some((r) => !cell(r, 'Included in Online Store') && cell(r, 'Title')), of = (r) => cell(r, 'Handle'), online = rows.filter((r) => /^(true|yes|1)$/i.test(cell(r, 'Included in Online Store')));
+  if (!['products', 'invoices'].includes(kind)) return {};
+  const [head, ...rows] = csvRows(csv), at = (c) => head.findIndex((x) => small(x) === small(c)), cell = (r, c) => String(r[at(c)] ?? '').trim();
+  if (kind === 'invoices') { const all = (c) => [...new Set(rows.map((r) => cell(r, c)).filter(Boolean))], states = all('Status'); return { invoices: all('*InvoiceNo').length, customers: all('*CustomerEmail').length, ...(states.length ? { statesInTheFile: states } : {}), ...(all('TaxName').length ? { taxesInTheFile: all('TaxName') } : {}) }; }
+  const unsaid = at('Included in Online Store') < 0 || rows.some((r) => !cell(r, 'Included in Online Store') && cell(r, 'Title')), of = (r) => cell(r, 'Handle'), online = rows.filter((r) => /^(true|yes|1)$/i.test(cell(r, 'Included in Online Store')));
   return { products: new Set(rows.map(of)).size, productsInTheOnlineStore: new Set(online.map(of)).size, pictures: rows.filter((r) => cell(r, 'Image Src')).length, ...(unsaid ? { onlineStoreNotSaid: 'At least one product does not say TRUE or FALSE under "Included in Online Store". What HighLevel does then is not measured. Write FALSE to keep it out of the store.' } : {}) };
 }
 const FAILED = /fail|error|invalid|cancel/i;
@@ -85,30 +95,57 @@ const faultsOf = (...o) => o.flatMap((x) => [x?.errors ?? [], x?.error ?? [], x?
 /** An import that HighLevel took and did not finish well is no success, and the file does not go out again as a whole. */
 const badEnd = (about, documentId, said, faults) => fail(CODES.ENGINE_ABORT, `HighLevel took the file, and the import did not end well: ${said}${faults.length ? `. It says: ${faults.slice(0, 10).join(' | ')}` : ''}. (kind ${about.kind}, ${about.rows} rows, documentId ${documentId})`, 'Do not send the whole file again: rows that came in would come in twice. Read the list, and send only the rows that are missing, after a repair.');
 
+const BRIDGE = '/data-bridge/import-csv';
+/** The invoices of a file: sent, checked, their taxes tied, started, and then looked for in the list by their numbers. */
+async function bringInvoices({ gw, loc, args, about, csv, wait }) {
+  const form = new FormData(), format = args.dateFormat ?? DATE_FORMATS[0], here = { altId: loc, altType: 'location' }, bad = (why, next) => fail(CODES.VALIDATION_FAILED, why, next);
+  form.append('file', new Blob([csv], { type: 'text/csv' }), 'invoices.csv'); for (const [k, v] of Object.entries({ ...here, issueDateFmt: format, dueDateFmt: format })) form.append(k, v);
+  const up = await gw.call('POST', `${BRIDGE}/upload`, form); if (!up.ok) return fromHttp(up.status, up.json);
+  const said = inner(up.json), id = said.job?._id ?? said.job?.id, check = said.validationResult ?? {}, drop = async () => { if (typeof id === 'string') await gw.call('DELETE', `${BRIDGE}/${e(id)}?altId=${e(loc)}&altType=location`); };
+  if (check.valid !== true) { await drop(); const l = faultsOf(check, said); return bad(`HighLevel's check of the file ${l.length ? `names ${l.length} fault${l.length === 1 ? '' : 's'}` : 'says no, without a reason'}, so nothing was imported${l.length ? `: ${l.slice(0, 10).join(' | ')}` : ''}`, `Repair these rows, and send the file again. The dates have to be written as ${format}.`); }
+  if (typeof id !== 'string') return fail(CODES.ENGINE_ABORT, 'HighLevel took the file and gave no id for the import. Nothing was started.', 'Try again once. If it stays so, import the file in HighLevel.');
+  const wanted = Object.entries(said.taxMapping ?? {}), open = wanted.filter(([name]) => !SAFE_ID.test(String(args.taxes?.[name] ?? '')));
+  if (open.length) { await drop(); return bad(`The file names ${wanted.length} tax${wanted.length === 1 ? '' : 'es'}, and nobody said which tax of the sub-account is meant by ${open.map(([name, rate]) => `"${name}" (${rate})`).join(', ')}. Nothing was imported.`, 'Read the taxes (GET /payments/taxes), and pass taxes: {"<name in the file>": "<id of the tax>"}.'); }
+  if (wanted.length) { const t = await gw.call('PATCH', `${BRIDGE}/${e(id)}`, { taxMapping: Object.fromEntries(wanted.map(([name]) => [name, args.taxes[name]])), ...here }); if (!t.ok) { await drop(); return fromHttp(t.status, t.json); } }
+  const go = await gw.call('POST', `${BRIDGE}/${e(id)}/start`, here); if (!go.ok) return fromHttp(go.status, go.json);
+  // No request says how far such an import is, and the window of HighLevel does not ask either. So the list of the invoices is asked for the numbers of the file.
+  const [head, ...rows] = csvRows(csv), at = head.findIndex((x) => small(x) === '*invoiceno'), numbers = [...new Set(rows.map((r) => String(r[at]).trim()))]; let found = [];
+  for (let i = 0; i < POLLS; i += 1) {
+    const a = await gw.call('GET', `/invoices/?altId=${e(loc)}&altType=location&limit=100&offset=0`), l = a.ok ? inner(a.json).invoices ?? [] : [];
+    found = numbers.filter((n) => l.some((o) => String(o.invoiceNumber ?? '') === n || String(o.invoiceNumber ?? '').endsWith(`-${n}`)));
+    if (found.length === numbers.length) return ok({ imported: true, finished: true, ...about, importId: id, invoicesInTheList: found.length, note: 'Each number of the file stands in the list of the invoices. A bill with the same number that was there before counts too.' });
+    await wait(POLL_MS);
+  }
+  return ok({ imported: null, finished: false, ...about, importId: id, invoicesInTheList: found.length, note: 'The import has started. The first 100 invoices of the list do not show every number of the file yet. Do not send the file again: read the list later.' });
+}
+
 export function makeImportTools(deps) {
   const { describe, schema, guard } = deps;
   const wait = deps.wait ?? ((ms) => new Promise((done) => setTimeout(done, ms)));
   const cap = (method, path) => ({ method, path, origin: BACKEND });
   return [{
     name: 'import_csv',
-    description: describe('import_csv', 'Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, or product reviews. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. A product or review file needs only the columns that you use: the tool adds the others, empty, because HighLevel wants all of them. The preview says how many products go into the online store and how many pictures come along. With confirm the file goes to HighLevel, HighLevel checks it, and only when it finds no fault the import starts; then the tool asks how far it is, and an import with failed rows is an error. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts, and whether they start workflows is not measured. Contacts, deals and invoices are not imported here (proven live 2026-12-26: products, orders and transactions, each seen by a separate read; product reviews stand only in the code of the app).'),
-    inputSchema: schema({ locationId: z.string(), kind: z.enum(['products', 'orders', 'transactions', 'product_reviews']), csv: z.string().min(1), storeId: z.string().optional(), confirm: z.boolean().default(false) }),
+    description: describe('import_csv', 'Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, invoices, or product reviews. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. A product or review file needs only the columns that you use: the tool adds the others, empty, because HighLevel wants all of them. The preview says how many products go into the online store and how many pictures come along. With confirm the file goes to HighLevel, HighLevel checks it, and only when it finds no fault the import starts; then the tool asks how far it is, and an import with failed rows is an error. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts, and whether they start workflows is not measured. An invoice file needs dateFormat (how its dates are written) and, when it names taxes, taxes: which tax of the sub-account is meant by each name; its customers can become contacts, and whether HighLevel writes to them is not measured. Contacts and deals are not imported here (proven live 2026-12-26: products, orders and transactions, each seen by a separate read; product reviews and invoices stand only in the code of the app).'),
+    inputSchema: schema({ locationId: z.string(), kind: z.enum(['products', 'orders', 'transactions', 'product_reviews', 'invoices']), csv: z.string().min(1), storeId: z.string().optional(), dateFormat: z.enum(DATE_FORMATS).optional(), taxes: z.record(z.string(), z.string()).optional(), confirm: z.boolean().default(false) }),
     capabilities: [
       cap('POST', '/products/{locationId}/upload-csv'), cap('POST', '/products/upload/preview'), cap('POST', '/products/upload/import'), cap('GET', '/products/check-file-status/{documentId}'),
       cap('POST', '/payments/file-upload/{locationId}/csv'), cap('POST', '/payments/orders/upload/preview'), cap('POST', '/payments/orders/import'), cap('POST', '/payments/transactions/upload/preview'), cap('POST', '/payments/transactions/import'), cap('GET', '/payments/file-upload/import-status/{documentId}'),
       cap('POST', '/store-catalog/reviews/{locationId}/upload-csv'), cap('POST', '/store-catalog/reviews/upload/preview'), cap('POST', '/store-catalog/reviews/upload/import'), cap('GET', '/store-catalog/reviews/check-file-status/{documentId}'),
+      cap('POST', '/data-bridge/import-csv/upload'), cap('PATCH', '/data-bridge/import-csv/{importId}'), cap('POST', '/data-bridge/import-csv/{importId}/start'), cap('DELETE', '/data-bridge/import-csv/{importId}'), cap('GET', '/invoices/'),
     ],
     handler: async (args, h) => guard(async () => {
       const loc = args.locationId, k = KINDS[args.kind], bad = (why, next) => fail(CODES.VALIDATION_FAILED, why, next);
       if (!SAFE_ID.test(String(loc ?? ''))) return bad('locationId must be a plain id', 'Pass the sub-account id.');
       if (k.store && !SAFE_ID.test(String(args.storeId ?? ''))) return bad('product reviews belong to a store: storeId is missing', 'Pass the id of the store (Sites, Stores).');
       if (!k.store && args.storeId !== undefined) return bad(`storeId belongs to product_reviews only, not to ${args.kind}`, 'Leave it out.');
+      if (!k.bridge && (args.dateFormat !== undefined || args.taxes !== undefined)) return bad(`dateFormat and taxes belong to invoices only, not to ${args.kind}`, 'Leave them out.');
       if (args.csv.length > MAX_LETTERS) return bad(`the file has ${args.csv.length} letters; this tool takes at most ${MAX_LETTERS}`, 'Cut it into parts, each with the head.');
       const seen = lookAt(args.kind, args.csv); if (seen.fault) return bad(`${seen.fault}. Nothing was sent.`, `The sample file of HighLevel has these columns: ${k.columns.join(', ')}.`);
       const about = { kind: args.kind, rows: seen.rows, columns: seen.columns, ...(seen.notInTheSample.length ? { columnsThatTheSampleDoesNotHave: seen.notInTheSample } : {}), ...(seen.added?.length ? { emptyColumnsAdded: seen.added } : {}), ...shownBy(args.kind, seen, args.csv) };
-      if (!args.confirm) return ok({ preview: true, ...about, note: `Nothing was sent. HighLevel checks the file itself after confirm:true, and an import cannot be taken back.${about.productsInTheOnlineStore ? ` ${about.productsInTheOnlineStore} of the ${about.products} products will stand in the online store at once, where customers see them.` : ''}${args.kind === 'products' ? ' What HighLevel does with a Handle that stands in the sub-account already is not measured: look for it in the list first.' : ''}` });
+      if (!args.confirm) return ok({ preview: true, ...about, note: `Nothing was sent. HighLevel checks the file itself after confirm:true, and an import cannot be taken back.${about.productsInTheOnlineStore ? ` ${about.productsInTheOnlineStore} of the ${about.products} products will stand in the online store at once, where customers see them.` : ''}${args.kind === 'products' ? ' What HighLevel does with a Handle that stands in the sub-account already is not measured: look for it in the list first.' : ''}${k.bridge ? ` The dates are read as ${args.dateFormat ?? DATE_FORMATS[0]}. A state like Sent or Paid in the file becomes the state of the bill, and whether HighLevel writes to the customers is not measured.` : ''}` });
 
-      const gw = h.makeGw({ loc, rail: 'jwt', state: h.state }), form = new FormData(); form.append('file', new Blob([seen.file ?? args.csv], { type: 'text/csv' }), `${args.kind}.csv`);
+      const gw = h.makeGw({ loc, rail: 'jwt', state: h.state }); if (k.bridge) return bringInvoices({ gw, loc, args, about, csv: args.csv, wait });
+      const form = new FormData(); form.append('file', new Blob([seen.file ?? args.csv], { type: 'text/csv' }), `${args.kind}.csv`);
       const up = await gw.call('POST', k.upload(loc), form); if (!up.ok) return fromHttp(up.status, up.json);
       const file = inner(up.json), documentId = file._id ?? file.id; if (typeof documentId !== 'string') return fail(CODES.ENGINE_ABORT, 'HighLevel took the file and gave no id for it. Nothing was imported.', 'Try again once. If it stays so, import the file in HighLevel.');
       const body = { locationId: loc, documentId, ...(k.store ? { storeId: args.storeId } : { storagePath: file.storagePath }) };
