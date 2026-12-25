@@ -73,3 +73,15 @@ sees the wrong client entirely, someone wrote an id by hand. Re-run `scope` with
 from the **internal** rail, whose JWT expires roughly hourly and is re-captured by
 `/uxie-ghl-factory:internal-connect`. Do not confuse the two: a PIT that stops working is a deliberate
 act by someone, and worth mentioning to the user rather than silently replacing.
+
+## "API version 4 refused the token"
+
+The token lacks a permission that version 4 asks for: `notes.readonly` and `notes.write`, `wallet.readonly` and `wallet.write`,
+`recurring-tasks.readonly` and `recurring-tasks.write`. By itself the server (1.1.0) keeps these three services on version 3, so this shows
+only after somebody has set `GHL_API_V3_AREAS`. Two ways out, and the person decides:
+
+- add the permission to the token in HighLevel (Settings, Private Integrations), or
+- take the setting away, or name the service in it. Its list takes the place of the built-in one, so keep the names that stand in the
+  README of the server.
+
+A write that was refused this way did nothing. The server never sends it a second time by itself.

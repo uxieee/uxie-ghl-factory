@@ -47,6 +47,7 @@ the same records when only the internal server is connected, and a few jobs of t
 | create, update or delete a custom value; create or delete a value folder | `manage_custom_value` (`folder:true` for a folder) | folders have no rename |
 | create, rename or delete a tag | `manage_tag` | tags are stored lower-case, so names are lower-cased before matching and writing |
 | search tasks | `list_tasks` | read only, paged with `limit` and `skip` |
+| delete a task | `contacts-v3__delete-task` with `deleteTask: true` | without it the task only leaves the contact and stays in the account |
 | read the sub-account record, its timezone list, Labs flags | `get_location` | read only |
 | set the sub-account's Facebook URL | `update_location` | writes `facebookUrl` and **no other key**; never use it, or `raw_request`, to try timezone, business info, consent, messaging or reseller settings: change those in the app (calendar language is `set_location_calendar_language`) |
 | list businesses (Companies) | `list_account_entities` (`businesses`) | names and ids only; no write tool |

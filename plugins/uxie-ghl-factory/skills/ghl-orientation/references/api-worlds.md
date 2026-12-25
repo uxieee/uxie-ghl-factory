@@ -24,6 +24,10 @@ in.
   per-category action counts: run `list_categories` on the `ghl` MCP
   server (`uxie-ghl-mcp`) — treat that live call as the source of truth over
   any number written in a doc, including this one.
+- **Version 4** (HighLevel, 23 December 2026): from version 1.1.0 on the `ghl` server sends it by itself. Keep the command names that you
+  know, old or new (`-v4`): the server writes the request, and its preview shows the version. When version 4 cannot do a call in the same
+  way, the call goes out on version 3 and the answer says why. Notes, the wallet and recurring tasks stay on version 3 until the token has
+  the new permissions (`ghl-public-mcp-setup`, failure modes).
 - **What it covers well:** contacts, **opportunities/pipelines (full CRUD,
   including pipeline and stage create/update/delete —
   `opportunities-v3__create-pipeline` / `update-pipeline` /

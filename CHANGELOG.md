@@ -25,6 +25,8 @@ commit bodies carry the detail.
 - `test_custom_webhook` no longer says `unclear` when the outcome is certain.
 
 ### Changed
+- The skills know version 4 of HighLevel's API: the `ghl` server 1.1.0 sends it by itself, and which permissions are new.
+- The skills say that a deleted task stays in the account without `deleteTask: true` (HighLevel's own page).
 - The skills say that a reminder starts with `appointment` and status `confirmed`, and that a flat card search ignores its pipeline.
 
 ## [1.54.0] — 2026-12-25
