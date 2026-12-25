@@ -25,7 +25,37 @@ const hexTriplet = (hex) => {
 const LUT = new Map();
 const lut = (name) => { let m = LUT.get(name); if (!m) { m = new Map(JSON.parse(name.slice(2))); LUT.set(name, m); } return m; };
 export const lutKey = (v) => (v === undefined ? '\u2205' : JSON.stringify(v));
-export const transform = (name, v, palette, get = () => 'undefined') => {
+// logo-showcase duration and mobile size. The duration uses the logo count, the width, the spacing and the speed together.
+// A missing width falls back to 75. A missing spacing falls back to 20. A missing speed falls back to 1. The string "0" does not fall back.
+// count 0 writes 0.1. A speed of 11 or more writes 0.1. Mobile width and unit fall back to the desktop size, then to 75 and px.
+const logoWidthPx = (value, unit, count) => {
+  const s1 = value || '75';
+  const l1 = unit || 'px';
+  const n = s1 === 'auto' ? 100 : Number(s1);
+  const u = s1 === 'auto' ? '%' : l1;
+  if (u === '%') return n / 100 * 1170 / count;
+  if (u === 'rem' || u === 'em') return n * 16;
+  if (u === 'vh') return n / 100 * 800;
+  if (u === 'vw') return n / 100 * 1200;
+  return n;
+};
+const logoDuration = (node, mobile) => {
+  const list = node?.extra?.sliderList?.value;
+  const count = (list && list.length) || 0;
+  const deskValue = node?.styles?.logoWidth?.value;
+  const deskUnit = node?.styles?.logoWidth?.unit;
+  const value = mobile ? (node?.mobileStyles?.logoWidth?.value || deskValue || '75') : deskValue;
+  const unit = mobile ? (node?.mobileStyles?.logoWidth?.unit || deskUnit || 'px') : deskUnit;
+  const spacing = node?.extra?.logoSpacing?.value || 20;
+  const speed = node?.extra?.tickerSpeed?.value || 1;
+  const width = logoWidthPx(value, unit, count);
+  return String(Math.max(0.1, (width * count + spacing * (count - 1)) / 400 * ((11 - speed) * 2)));
+};
+export const transform = (name, v, palette, get = () => 'undefined', node = null) => {
+  if (name === 'logoDur') return logoDuration(node, false);
+  if (name === 'logoDurM') return logoDuration(node, true);
+  if (name === 'logoMobW') return String(node?.mobileStyles?.logoWidth?.value || node?.styles?.logoWidth?.value || '75');
+  if (name === 'logoMobU') return String(node?.mobileStyles?.logoWidth?.unit || node?.styles?.logoWidth?.unit || 'px');
   if (name.startsWith('or:')) return v ? String(v) : name.slice(3);
   if (name.startsWith('scale:')) return String(Math.round(Number(v) * Number(name.slice(6)))); // a size written as a share of a fixed maximum
   if (name.startsWith('nn:')) return v === undefined || v === null ? name.slice(3) : String(v);
@@ -144,8 +174,8 @@ export function kindCss(node, palette = [], spec = KIND_CSS_SPEC[node?.meta]) {
     cls[i] = c;
   }
   // what input n writes (through its own hole transform); a guard stops two inputs that name each other
-  const render = (n, depth = 0) => transform(spec.leaves[n].xf ?? 'id', getPath(node, spec.leaves[n].path), palette, (r) => (depth > 4 ? 'undefined' : render(r, depth + 1)));
-  const fill = (t) => t.replace(HOLE, (_, i, f) => transform(f, getPath(node, spec.leaves[+i].path), palette, (r) => render(r))).split('__ID__').join(node.id);
+  const render = (n, depth = 0) => transform(spec.leaves[n].xf ?? 'id', getPath(node, spec.leaves[n].path), palette, (r) => (depth > 4 ? 'undefined' : render(r, depth + 1)), node);
+  const fill = (t) => t.replace(HOLE, (_, i, f) => transform(f, getPath(node, spec.leaves[+i].path), palette, (r) => render(r), node)).split('__ID__').join(node.id);
   let css = '', media = null, sel = null;
   const close = () => { if (sel !== null) css += '}'; sel = null; };
   for (const [m, s, p, v, when] of spec.rows) {

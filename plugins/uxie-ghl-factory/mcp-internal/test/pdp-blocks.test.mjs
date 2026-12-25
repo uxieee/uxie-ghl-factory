@@ -64,21 +64,19 @@ test('edit: an appended pdp section on the product-detail step needs no builder 
   assert.equal(other.data.preview.pdpStyling, undefined);
 });
 
-test('builderStyling: only the kinds still compiled by the builder alone (sections and popups); the pdp blocks are compiled here', async () => {
+test('builderStyling: the logo row is compiled here, in sections and in popups; the pdp blocks are compiled here', async () => {
   const res = await run({ sections: [PDP_SECTION, { columns: [{ elements: [{ meta: 'logo-showcase' }, { meta: 'heading', html: 'x' }] }] }] });
-  const b = res.data.preview.builderStyling;
-  assert.deepEqual(b.nodes.map((n) => n.kind), ['logo-showcase']);
-  assert.match(b.warning, /render differently until the page is saved once in the page builder, which compiles their CSS/);
+  assert.equal(res.data.preview.builderStyling, undefined);
   assert.equal(res.data.preview.pdpStyling, undefined, 'the product-page subset is empty: every pdp block is compiled here');
   const pop = await run({ sections: [HEADING_SECTION], popups: [{ name: 'P', columns: [{ elements: [{ meta: 'logo-showcase' }] }] }] });
-  assert.deepEqual(pop.data?.preview?.builderStyling?.nodes.map((n) => n.kind), ['logo-showcase'], JSON.stringify(pop).slice(0, 300));
+  assert.equal(pop.data?.preview?.builderStyling, undefined, JSON.stringify(pop).slice(0, 300));
   const plain = await run({ sections: [HEADING_SECTION] });
   assert.equal(plain.data.preview.builderStyling, undefined);
 });
 
-test('builderStyling in edit mode names only what the call appends', async () => {
+test('builderStyling in edit mode stays absent when the appended logo row is compiled here', async () => {
   const pre = await run({ stepName: 'Product details', edits: [{ op: 'append-section', section: { columns: [{ elements: [{ meta: 'logo-showcase' }] }] } }] });
-  assert.deepEqual(pre.data.preview.builderStyling.nodes.map((n) => n.kind), ['logo-showcase']);
+  assert.equal(pre.data.preview.builderStyling, undefined);
   const other = await run({ stepName: 'Product details', edits: [{ op: 'set', nodeId: 'heading-X', extra: { text: { value: 'b' } } }] });
   assert.equal(other.data.preview.builderStyling, undefined);
 });

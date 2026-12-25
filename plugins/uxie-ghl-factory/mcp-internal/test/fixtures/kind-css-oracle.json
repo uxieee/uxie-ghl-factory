@@ -21953,6 +21953,353 @@
     "count": 812,
     "sha256": "a11693df1a38b82a8ae4c78f9d43200aa6aeb15fde2c7fcc69f837bfd9944dae"
    }
+  ],
+  "logo-showcase": [
+   {
+    "deltas": [],
+    "count": 8,
+    "sha256": "06b6de5ffeddb153289bcdf41cd889fc7ba4b9f67f1de13af8fdfefdb545d86a",
+    "declarations": [
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .logo-item img|width:100px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .logo-showcase-track|animation-duration:0.1s",
+     "|#__ID__ .logo-item img|display:block",
+     "|#__ID__ .logo-item img|height:auto",
+     "|#__ID__ .logo-item img|object-fit:contain",
+     "|#__ID__ .logo-item img|width:100px",
+     "|#__ID__ .logo-showcase-content|gap:77px",
+     "|#__ID__ .logo-showcase-track|animation-duration:0.1s"
+    ]
+   },
+   {
+    "deltas": [
+     [
+      "extra.logoShowcaseMode.value",
+      null
+     ],
+     [
+      "extra.sliderPagination.value.enable",
+      true
+     ],
+     [
+      "extra.sliderPagination.value.style",
+      "line"
+     ],
+     [
+      "extra.sliderPagination.value.activeColor",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.sliderPagination.value.inActiveColor",
+      "var(--zr2)"
+     ],
+     [
+      "extra.sliderArrow.value.enable",
+      false
+     ],
+     [
+      "extra.sliderArrow.value.animationEffect",
+      "zr1"
+     ],
+     [
+      "extra.sliderAnimation.value.animationEffect",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "mobileStyles.logoWidth.unit",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 8,
+    "sha256": "b9f74fa5328e406bc83eed2c1916b5d36eb9a82244d5880947ce9a90d87cee67"
+   },
+   {
+    "deltas": [
+     [
+      "extra.sliderPagination.value.style",
+      "zr1"
+     ],
+     [
+      "extra.sliderPagination.value.size",
+      "zr1"
+     ],
+     [
+      "extra.sliderArrow.value.enable",
+      false
+     ],
+     [
+      "extra.tickerSpeed.value",
+      null
+     ],
+     [
+      "extra.logoSpacing.unit",
+      ""
+     ],
+     [
+      "styles.logoWidth.unit",
+      ""
+     ],
+     [
+      "mobileStyles.logoWidth.value",
+      "var(--zr2)"
+     ],
+     [
+      "mobileStyles.logoWidth.unit",
+      11
+     ]
+    ],
+    "count": 8,
+    "sha256": "7edb74a8489c39c6fa5938cb1fee89a47a87d7d41cb6996064ba616230a2dbac"
+   },
+   {
+    "deltas": [
+     [
+      "extra.logoShowcaseMode.value",
+      true
+     ],
+     [
+      "extra.sliderPagination.value.activeColor",
+      "var(--zr2)"
+     ],
+     [
+      "extra.sliderPagination.value.inActiveColor",
+      11
+     ],
+     [
+      "extra.logoSpacing.unit",
+      ""
+     ],
+     [
+      "styles.logoWidth.unit",
+      "#123456"
+     ],
+     [
+      "mobileStyles.logoWidth.value",
+      "#123456"
+     ],
+     [
+      "mobileStyles.logoWidth.unit",
+      "#123456"
+     ]
+    ],
+    "count": 8,
+    "sha256": "77ea15229db0bbbca98ceb1cea51be7ce0d48b23215a99097cb734e784099d7b"
+   },
+   {
+    "deltas": [
+     [
+      "extra.logoShowcaseMode.value",
+      "carousel"
+     ],
+     [
+      "extra.sliderPagination.value.enable",
+      false
+     ],
+     [
+      "extra.sliderPagination.value.style",
+      "var(--zr2)"
+     ],
+     [
+      "extra.sliderPagination.value.activeColor",
+      4
+     ],
+     [
+      "extra.sliderPagination.value.inActiveColor",
+      "var(--zr2)"
+     ],
+     [
+      "extra.sliderArrow.value.enable",
+      false
+     ],
+     [
+      "extra.sliderArrow.value.animationEffect",
+      true
+     ],
+     [
+      "extra.tickerSpeed.value",
+      1
+     ],
+     [
+      "extra.logoSpacing.value",
+      ""
+     ]
+    ],
+    "count": 38,
+    "sha256": "1bcd3aa3e18acdde75f7856dfcaf79289403b85dcc14a2bf74e3306b79242a76"
+   },
+   {
+    "deltas": [
+     [
+      "extra.logoShowcaseMode.value",
+      "carousel"
+     ],
+     [
+      "extra.sliderPagination.value.activeColor",
+      null
+     ],
+     [
+      "extra.sliderArrow.value.enable",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.logoSpacing.value",
+      23
+     ],
+     [
+      "styles.logoWidth.value",
+      "zr1"
+     ],
+     [
+      "styles.logoWidth.unit",
+      23
+     ],
+     [
+      "mobileStyles.logoWidth.value",
+      23
+     ]
+    ],
+    "count": 52,
+    "sha256": "62b5de50ac67485be6b99939f33c4b55df16f8dc5de63d25996670ab2972caf2"
+   },
+   {
+    "deltas": [
+     [
+      "extra.sliderArrow.value.animationEffect",
+      true
+     ],
+     [
+      "extra.sliderAnimation.value.animationEffect",
+      "#123456"
+     ],
+     [
+      "extra.tickerSpeed.value",
+      1
+     ],
+     [
+      "extra.logoSpacing.value",
+      4
+     ],
+     [
+      "styles.logoWidth.unit",
+      4
+     ],
+     [
+      "mobileStyles.logoWidth.unit",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 8,
+    "sha256": "bb5a05366b22ba1d4dc112a627728ba59980cc3f077a5d67773ed3fb35948d0c"
+   },
+   {
+    "deltas": [
+     [
+      "extra.logoShowcaseMode.value",
+      "#123456"
+     ],
+     [
+      "extra.sliderPagination.value.size",
+      "#123456"
+     ],
+     [
+      "extra.sliderArrow.value.animationEffect",
+      "glow"
+     ],
+     [
+      "extra.sliderAnimation.value.animationEffect",
+      "ease-in"
+     ],
+     [
+      "extra.logoSpacing.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.logoWidth.unit",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "mobileStyles.logoWidth.unit",
+      23
+     ]
+    ],
+    "count": 8,
+    "sha256": "848da4d48b5aadb997157dfbdcf48cbb1ede4f332fbe5b0156a54943e7479f41"
+   },
+   {
+    "deltas": [
+     [
+      "extra.logoShowcaseMode.value",
+      false
+     ],
+     [
+      "extra.sliderPagination.value.style",
+      "var(--zr2)"
+     ],
+     [
+      "extra.sliderArrow.value.animationEffect",
+      "elevate"
+     ],
+     [
+      "extra.sliderAnimation.value.animationEffect",
+      "fade"
+     ],
+     [
+      "styles.logoWidth.value",
+      ""
+     ],
+     [
+      "styles.logoWidth.unit",
+      null
+     ]
+    ],
+    "count": 8,
+    "sha256": "73f8222fce58955446089191442b6dd73ce7676d7bfdfdb74bef50b088fc5416"
+   },
+   {
+    "deltas": [
+     [
+      "extra.logoShowcaseMode.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.sliderPagination.value.inActiveColor",
+      11
+     ],
+     [
+      "extra.sliderArrow.value.enable",
+      true
+     ],
+     [
+      "extra.logoSpacing.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.logoWidth.unit",
+      "#123456"
+     ],
+     [
+      "mobileStyles.logoWidth.value",
+      ""
+     ],
+     [
+      "mobileStyles.logoWidth.unit",
+      23
+     ]
+    ],
+    "count": 8,
+    "sha256": "fedc807f05f1aa3a299e4539a647307c7130a3cad062f968de4b3a9d12e8ddd8"
+   }
   ]
  }
 }

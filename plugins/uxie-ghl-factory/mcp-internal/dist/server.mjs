@@ -133887,7 +133887,7 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var KIND_CSS_SOURCE = Object.freeze({ "chunk": "pageBuilder index.976028e2.js", "sha256": "b3b09e1e1699ff8498f60d0b8efe48f589470cb70dcb3e460ac198ed5309881f", "generated": "2026-11-06", "checked": { "two-setp-order": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 12, "leaves": 88 }, "one-step-order": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 12, "leaves": 80 }, "store-pdp-v2-title": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 16, "leaves": 44 }, "store-pdp-v2-price": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 55, "leaves": 55 }, "store-pdp-v2-images": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 76, "leaves": 48 }, "store-pdp-v2-variants": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 69, "leaves": 43 }, "store-pdp-v2-quantity": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 50, "leaves": 46 }, "store-pdp-v2-add-to-cart": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 71, "leaves": 68 }, "store-pdp-v2-description": { "ok": true, "verified": false, "checked": 500, "mismatches": 14, "rules": 108, "leaves": 45 }, "store-pdp-v2-buy-now": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 81, "leaves": 45 }, "store-pdp-v2-review-stars": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 28, "leaves": 48 }, "store-pdp-v2-reviews": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 10, "leaves": 65 }, "store-pdp-v2-related-products": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 251, "leaves": 91 }, "collection-list": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 146, "leaves": 72 }, "featured-products": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 282, "leaves": 109 }, "store-product-list": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 337, "leaves": 213 }, "store-product-detail": { "ok": true, "verified": false, "checked": 500, "mismatches": 5, "rules": 1118, "leaves": 185 }, "featured-product": { "ok": true, "verified": false, "checked": 500, "mismatches": 5, "rules": 1120, "leaves": 172 }, "divider": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 42, "leaves": 34 }, "video": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 4, "leaves": 59 }, "progress-bar": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 7, "leaves": 36 }, "nav-cart": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 5, "leaves": 32 }, "social-icons": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 4, "leaves": 46 }, "blog": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 18, "leaves": 58 }, "qr-code": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 62, "leaves": 39 }, "searchbar": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 89, "leaves": 43 }, "order-confirmation": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 92, "leaves": 51 }, "category-navigation": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 72, "leaves": 58 }, "blog-subscribe-form": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 208, "leaves": 90 }, "blog-post": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 507, "leaves": 83 }, "social-share-blog": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 78, "leaves": 54 }, "upsell": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 166, "leaves": 103 }, "store-custom-product-detail": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 1118, "leaves": 183 }, "map": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 0, "leaves": 30 }, "faq": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 207, "leaves": 88 }, "image-feature": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 512, "leaves": 102 }, "nav-menu-v2": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 532, "leaves": 137 }, "nav-menu": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 1255, "leaves": 111 }, "image-slider": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 65, "leaves": 54 }, "testimonial": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 301, "leaves": 77 }, "photo-video-gallery": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 264, "leaves": 61 }, "pricing-table": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 2398, "leaves": 169 } } });
+var KIND_CSS_SOURCE = Object.freeze({ "chunk": "pageBuilder index.976028e2.js", "sha256": "b3b09e1e1699ff8498f60d0b8efe48f589470cb70dcb3e460ac198ed5309881f", "generated": "2026-11-06", "checked": { "two-setp-order": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 12, "leaves": 88 }, "one-step-order": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 12, "leaves": 80 }, "store-pdp-v2-title": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 16, "leaves": 44 }, "store-pdp-v2-price": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 55, "leaves": 55 }, "store-pdp-v2-images": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 76, "leaves": 48 }, "store-pdp-v2-variants": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 69, "leaves": 43 }, "store-pdp-v2-quantity": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 50, "leaves": 46 }, "store-pdp-v2-add-to-cart": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 71, "leaves": 68 }, "store-pdp-v2-description": { "ok": true, "verified": false, "checked": 500, "mismatches": 14, "rules": 108, "leaves": 45 }, "store-pdp-v2-buy-now": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 81, "leaves": 45 }, "store-pdp-v2-review-stars": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 28, "leaves": 48 }, "store-pdp-v2-reviews": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 10, "leaves": 65 }, "store-pdp-v2-related-products": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 251, "leaves": 91 }, "collection-list": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 146, "leaves": 72 }, "featured-products": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 282, "leaves": 109 }, "store-product-list": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 337, "leaves": 213 }, "store-product-detail": { "ok": true, "verified": false, "checked": 500, "mismatches": 5, "rules": 1118, "leaves": 185 }, "featured-product": { "ok": true, "verified": false, "checked": 500, "mismatches": 5, "rules": 1120, "leaves": 172 }, "divider": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 42, "leaves": 34 }, "video": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 4, "leaves": 59 }, "progress-bar": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 7, "leaves": 36 }, "nav-cart": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 5, "leaves": 32 }, "social-icons": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 4, "leaves": 46 }, "blog": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 18, "leaves": 58 }, "qr-code": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 62, "leaves": 39 }, "searchbar": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 89, "leaves": 43 }, "order-confirmation": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 92, "leaves": 51 }, "category-navigation": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 72, "leaves": 58 }, "blog-subscribe-form": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 208, "leaves": 90 }, "blog-post": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 507, "leaves": 83 }, "social-share-blog": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 78, "leaves": 54 }, "upsell": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 166, "leaves": 103 }, "store-custom-product-detail": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 1118, "leaves": 183 }, "map": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 0, "leaves": 30 }, "faq": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 207, "leaves": 88 }, "image-feature": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 512, "leaves": 102 }, "nav-menu-v2": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 532, "leaves": 137 }, "nav-menu": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 1255, "leaves": 111 }, "image-slider": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 65, "leaves": 54 }, "testimonial": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 301, "leaves": 77 }, "photo-video-gallery": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 264, "leaves": 61 }, "pricing-table": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 2398, "leaves": 169 }, "logo-showcase": { "ok": true, "verified": true, "checked": 500, "mismatches": 0, "rules": 123, "leaves": 59 } } });
 var KIND_CSS_SPEC = Object.freeze({
   "two-setp-order": {
     leaves: [
@@ -149064,6 +149064,194 @@ var KIND_CSS_SPEC = Object.freeze({
       ["", "#__ID__ h3", "line-height", "inherit", { "g": [0], "t": [[1]] }],
       ["", "#__ID__ h3", "color", "inherit", { "g": [0], "t": [[1]] }]
     ]
+  },
+  "logo-showcase": {
+    leaves: [
+      { "path": "extra.logoShowcaseMode.value", "classes": [{ "values": ["carousel"] }, { "open": "string", "also": [null, false, true, 0], "absent": true, "seen": [] }], "xf": 'm:[["null","0"],["\u2205","0"]]' },
+      { "path": "extra.imagesPerSlide.value", "free": true },
+      { "path": "extra.sliderList.value", "free": true },
+      { "path": "extra.sliderPagination.value.enable", "classes": [{ "values": [true] }, { "values": [false, null], "absent": true, "also": [0, ""] }] },
+      { "path": "extra.sliderPagination.value.style", "classes": [{ "values": ["line"] }, { "values": ["rectangle"] }, { "open": "string", "also": [null, false, true, 0], "absent": true, "seen": [] }], "xf": 'm:[["null","0"],["\u2205","0"]]' },
+      { "path": "extra.sliderPagination.value.activeColor", "classes": [{ "values": [], "absent": true }, { "values": [null] }, { "open": "string", "seen": [] }, { "open": "boolean", "seen": [] }, { "open": "number", "seen": [] }] },
+      { "path": "extra.sliderPagination.value.inActiveColor", "classes": [{ "values": [], "absent": true }, { "values": [null] }, { "open": "string", "seen": [] }, { "open": "boolean", "seen": [] }, { "open": "number", "seen": [] }] },
+      { "path": "extra.sliderPagination.value.size", "classes": [{ "values": [], "absent": true }, { "values": [null] }, { "open": "number", "also": ["", "0"], "seen": [] }, { "open": "string", "seen": [] }, { "open": "boolean", "seen": [] }], "xf": 'm:[["\\"\\"",""],["\\"0\\"","0"]]' },
+      { "path": "extra.sliderArrow.value.enable", "classes": [{ "values": [true] }, { "values": [false, null], "absent": true, "also": [0, ""] }] },
+      { "path": "extra.sliderArrow.value.color", "classes": [{ "values": [], "absent": true }, { "values": [null] }, { "open": "string", "seen": [] }, { "open": "boolean", "seen": [] }, { "open": "number", "seen": [] }] },
+      { "path": "extra.sliderArrow.value.animationEffect", "classes": [{ "values": ["elevate"] }, { "values": ["glow"] }, { "open": "string", "also": [null, false, true, 0], "absent": true, "seen": [] }], "xf": 'm:[["null","0"],["\u2205","0"]]' },
+      { "path": "extra.sliderAnimation.value.animationEffect", "classes": [{ "values": ["fade"] }, { "values": ["ease-in"] }, { "open": "string", "also": [null, false, true, 0], "absent": true, "seen": [] }], "xf": 'm:[["null","0"],["\u2205","0"]]' },
+      { "path": "extra.sliderAnimation.value.autoAnimationEnable", "free": true },
+      { "path": "extra.sliderAnimation.value.interval", "free": true },
+      { "path": "extra.sliderAnimation.value.infiniteLoop", "free": true },
+      { "path": "extra.sliderAnimation.value.pauseOnHover", "free": true },
+      { "path": "extra.visibility.value.hideDesktop", "free": true },
+      { "path": "extra.visibility.value.hideTablet", "free": true },
+      { "path": "extra.visibility.value.hideMobile", "free": true },
+      { "path": "extra.customClass.value", "free": true },
+      { "path": "extra.tickerSpeed.value", "classes": [{ "open": "number", "also": ["", "0", null, 3, 0, 1, 2, 3, 7, 37, 4, -1, false, true], "absent": true, "seen": [] }], "xf": 'm:[["\\"\\"","0"],["\\"0\\"","0"],["null","0"],["3","0"],["0","0"],["1","0"],["2","0"],["3","0"],["7","0"],["37","0"],["4","0"],["-1","0"],["\u2205","0"]]' },
+      { "path": "extra.pauseOnHover.value", "free": true },
+      { "path": "extra.logoSpacing.value", "classes": [{ "open": "number", "also": [0, "", null, "0"], "absent": true, "seen": [] }, { "open": "boolean", "seen": [] }, { "open": "string", "seen": [] }], "xf": 'm:[["0","20"],["\\"\\"","20"],["null","20"],["\u2205","20"],["\\"0\\"","0"]]' },
+      { "path": "extra.logoSpacing.unit", "classes": [{ "open": "string", "also": ["", null], "absent": true, "seen": [] }, { "open": "boolean", "seen": [] }, { "open": "number", "seen": [] }], "xf": "or:px" },
+      { "path": "extra.elementVersion.value", "free": true },
+      { "path": "class.borders.value", "free": true },
+      { "path": "class.borderRadius.value", "free": true },
+      { "path": "class.radiusEdge.value", "free": true },
+      { "path": "styles.width.value", "free": true },
+      { "path": "styles.width.unit", "free": true },
+      { "path": "styles.logoWidth.value", "classes": [{ "values": ["", null, "75"], "absent": true }, { "values": ["100"] }, { "values": ["13"] }, { "open": "string", "seen": [] }, { "open": "number", "seen": [] }, { "open": "boolean", "seen": [] }] },
+      { "path": "styles.logoWidth.unit", "classes": [{ "open": "string", "also": ["", null], "absent": true, "seen": [] }, { "open": "boolean", "seen": [] }, { "open": "number", "seen": [] }], "xf": "or:px" },
+      { "path": "styles.paddingTop.unit", "free": true },
+      { "path": "styles.paddingTop.value", "free": true },
+      { "path": "styles.paddingBottom.unit", "free": true },
+      { "path": "styles.paddingBottom.value", "free": true },
+      { "path": "styles.paddingLeft.unit", "free": true },
+      { "path": "styles.paddingLeft.value", "free": true },
+      { "path": "styles.paddingRight.value", "free": true },
+      { "path": "styles.paddingRight.unit", "free": true },
+      { "path": "styles.backgroundColor.value", "free": true },
+      { "path": "styles.boxShadow.value", "free": true },
+      { "path": "styles.borderWidth.value", "free": true },
+      { "path": "styles.borderStyle.value", "free": true },
+      { "path": "styles.borderRadius.value", "free": true },
+      { "path": "styles.borderColor.value", "free": true },
+      { "path": "wrapper.marginLeft.value", "free": true },
+      { "path": "wrapper.marginLeft.unit", "free": true },
+      { "path": "wrapper.marginRight.value", "free": true },
+      { "path": "wrapper.marginRight.unit", "free": true },
+      { "path": "wrapper.marginTop.value", "free": true },
+      { "path": "wrapper.marginTop.unit", "free": true },
+      { "path": "wrapper.marginBottom.value", "free": true },
+      { "path": "wrapper.marginBottom.unit", "free": true },
+      { "path": "customCss", "free": true },
+      { "path": "version", "free": true },
+      { "path": "tag", "free": true },
+      { "path": "mobileStyles.logoWidth.value", "classes": [{ "open": "string", "also": [null, ""], "absent": true, "seen": [] }, { "open": "number", "seen": [] }, { "open": "boolean", "seen": [] }] },
+      { "path": "mobileStyles.logoWidth.unit", "classes": [{ "open": "string", "also": [null, ""], "absent": true, "seen": [] }, { "open": "boolean", "seen": [] }, { "open": "number", "seen": [] }] }
+    ],
+    rows: [
+      ["", "#__ID__ .logo-showcase-track", "animation-duration", "\x002:logoDur\0s", { "g": [0], "t": [[1]] }],
+      ["", "#__ID__ .logo-showcase-content", "gap", '\x0022:m:[["0","20"],["false","20"],["\\"\\"","20"],["null","20"],["\u2205","20"]]\0\x0023:or:px\0', { "g": [0], "t": [[1]] }],
+      ["", "#__ID__ .logo-item img", "width", "\x0030:or:75\0\x0031:or:px\0", { "g": [0], "t": [[1]] }],
+      ["", "#__ID__ .logo-item img", "height", "auto", { "g": [0], "t": [[1]] }],
+      ["", "#__ID__ .logo-item img", "object-fit", "contain", { "g": [0], "t": [[1]] }],
+      ["", "#__ID__ .logo-item img", "display", "block", { "g": [0], "t": [[1]] }],
+      ["@media screen and (min-width: 0px) and (max-width: 767px)", "#__ID__ .logo-item img", "width", "\x0057:logoMobW\0\x0058:logoMobU\0", { "g": [0], "t": [[1]] }],
+      ["@media screen and (min-width: 0px) and (max-width: 767px)", "#__ID__ .logo-showcase-track", "animation-duration", "\x002:logoDurM\0s", { "g": [0], "t": [[1]] }],
+      ["", "#__ID__ .logo-showcase-carousel", "position", "relative", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-showcase-carousel", "width", "100%", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-showcase-carousel", "min-height", "120px", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .carousel__content", "position", "relative", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .carousel__content", "width", "100%", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .carousel__content", "overflow", "hidden", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .carousel__slides", "display", "flex", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .carousel__slides", "transition", "transform 0.3s ease", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .carousel__slides", "position", "relative", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .carousel__slide", "flex", "0 0 100%", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .carousel__slide", "display", "flex", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .carousel__slide", "min-height", "100px", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .slide-logos", "display", "flex", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-showcase-content", "display", "flex", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .slide-logos", "justify-content", "center", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-showcase-content", "justify-content", "center", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .slide-logos", "align-items", "center", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-showcase-content", "align-items", "center", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .slide-logos", "width", "100%", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-showcase-content", "width", "100%", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .slide-logos", "gap", '\x0022:m:[["0","20"],["false","20"],["\\"\\"","20"],["null","20"],["\u2205","20"],["\\"0\\"","0"]]\0\x0023:or:px\0', { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-showcase-content", "gap", '\x0022:m:[["0","20"],["false","20"],["\\"\\"","20"],["null","20"],["\u2205","20"],["\\"0\\"","0"]]\0\x0023:or:px\0', { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .slide-logos", "padding", "20px 0", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-showcase-content", "padding", "20px 0", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .slide-logos", "min-height", "80px", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-showcase-content", "min-height", "80px", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-item", "flex", "0 0 auto", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-item", "display", "flex", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-item", "justify-content", "center", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-item", "align-items", "center", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-item", "min-width", "60px", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-item", "max-width", "120px", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-item img", "width", "100\x0031:or:px\0", { "g": [0, 30], "t": [[0, 1]] }],
+      ["", "#__ID__ .logo-item img", "width", "75\x0031:or:px\0", { "g": [0, 30], "t": [[0, 0]] }],
+      ["", "#__ID__ .logo-item img", "width", "13\x0031:or:px\0", { "g": [0, 30], "t": [[0, 2]] }],
+      ["", "#__ID__ .logo-item img", "width", "\x0030:or:75\0\x0031:or:px\0", { "g": [0, 30], "t": [[0, 3], [0, 4], [0, 5]] }],
+      ["", "#__ID__ .logo-item img", "height", "auto", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-item img", "object-fit", "contain", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-item img", "display", "block", { "g": [0], "t": [[0]] }],
+      ["", "#__ID__ .logo-item img", "max-width", "100%", { "g": [0], "t": [[0]] }],
+      ["@media screen and (min-width: 0px) and (max-width: 767px)", "#__ID__ .logo-item img", "width", "\x0057:logoMobW\0\x0058:logoMobU\0", { "g": [0, 30], "t": [[0, 1]] }],
+      ["@media screen and (min-width: 0px) and (max-width: 767px)", "#__ID__ .logo-item img", "width", "\x0057:logoMobW\0\x0058:logoMobU\0", { "g": [0, 30], "t": [[0, 0]] }],
+      ["@media screen and (min-width: 0px) and (max-width: 767px)", "#__ID__ .logo-item img", "width", "\x0057:logoMobW\0\x0058:logoMobU\0", { "g": [0, 30], "t": [[0, 2]] }],
+      ["@media screen and (min-width: 0px) and (max-width: 767px)", "#__ID__ .logo-item img", "width", "\x0057:logoMobW\0\x0058:logoMobU\0", { "g": [0, 30], "t": [[0, 3], [0, 4], [0, 5]] }],
+      ["", "#__ID__ .carousel__pagination-container", "position", "absolute", { "g": [0, 3], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container", "width", "100%", { "g": [0, 3], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container", "display", "flex", { "g": [0, 3], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container", "bottom", "20px", { "g": [0, 3], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container", "gap", "8px", { "g": [0, 3], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container", "justify-content", "center", { "g": [0, 3], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container", "z-index", "10", { "g": [0, 3], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container .carousel__pagination", "height", '\x007:m:[["\\"\\"",""],["\\"0\\"","0"]]\0px', { "g": [7, 0, 4, 3], "t": [[2, 0, 2, 0], [2, 0, 1, 0], [3, 0, 2, 0], [3, 0, 1, 0], [4, 0, 2, 0], [4, 0, 1, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container .carousel__pagination", "height", "5px", { "g": [4, 0, 3], "t": [[0, 0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container .carousel__pagination", "width", '\x007:m:[["\\"\\"",""],["\\"0\\"","0"]]\0px', { "g": [7, 0, 3], "t": [[2, 0, 0], [3, 0, 0], [4, 0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container .carousel__pagination", "border-radius", "\x007:mul:0.2\0px", { "g": [4, 7, 3, 0], "t": [[1, 2, 0, 0], [1, 3, 0, 0], [1, 4, 0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container .carousel__pagination", "height", "undefinedpx", { "g": [7, 0, 3, 4], "t": [[0, 0, 0, 2], [0, 0, 0, 1]] }],
+      ["", "#__ID__ .carousel__pagination-container .carousel__pagination", "width", "undefinedpx", { "g": [7, 0, 3], "t": [[0, 0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container .carousel__pagination", "height", "nullpx", { "g": [7, 3, 0, 4], "t": [[1, 0, 0, 2], [1, 0, 0, 1]] }],
+      ["", "#__ID__ .carousel__pagination-container .carousel__pagination", "width", "nullpx", { "g": [7, 3, 0], "t": [[1, 0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container .carousel__pagination", "border-radius", "999px", { "g": [4, 0, 3], "t": [[2, 0, 0], [0, 0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container .carousel__pagination", "border-radius", "NaNpx", { "g": [4, 7, 0], "t": [[1, 0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container .carousel__pagination", "border-radius", "0px", { "g": [4, 7, 0], "t": [[1, 1, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container .carousel__pagination", "transition", "all 300ms", { "g": [0, 3], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-active", "background", "\x005:id\0", { "g": [5, 3, 0], "t": [[2, 0, 0], [3, 0, 0], [4, 0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-active", "background", "undefined", { "g": [5, 0, 3], "t": [[0, 0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-active", "background", "null", { "g": [5, 0, 3], "t": [[1, 0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-active", "width", "\x007:plus:15\0px !important", { "g": [4, 0, 3, 7], "t": [[0, 0, 0, 2], [0, 0, 0, 3], [0, 0, 0, 4]] }],
+      ["", "#__ID__ .carousel__pagination-inactive", "background", "undefined", { "g": [6, 0, 3], "t": [[0, 0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-inactive", "background", "null", { "g": [6, 0, 3], "t": [[1, 0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-active", "width", "NaNpx !important", { "g": [4, 7, 0], "t": [[0, 0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-active", "width", "\x007:plus:15\0px !important", { "g": [0, 4, 7, 3], "t": [[0, 0, 1, 0]] }],
+      ["", "#__ID__ .carousel__pagination-inactive", "background", "\x006:id\0", { "g": [6, 3, 0], "t": [[2, 0, 0], [3, 0, 0], [4, 0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container", "position", "static !important", { "g": [0, 3], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container", "bottom", "auto !important", { "g": [0, 3], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__pagination-container", "margin-top", "20px", { "g": [0, 3], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__arrow", "display", "flex", { "g": [8, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__arrow", "width", "100%", { "g": [8, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__arrow", "height", "100%", { "g": [8, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__arrow", "position", "absolute", { "g": [8, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__arrow", "top", "0", { "g": [8, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__arrow", "justify-content", "space-between", { "g": [8, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__arrow", "align-items", "center", { "g": [8, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__arrow", "padding", "0 10px", { "g": [8, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__arrow", "pointer-events", "none", { "g": [8, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__arrow svg", "color", "\x009:id\0", { "g": [9, 8, 0], "t": [[2, 0, 0], [3, 0, 0], [4, 0, 0]] }],
+      ["", "#__ID__ .carousel__arrow svg", "color", "undefined", { "g": [9, 0, 8], "t": [[0, 0, 0]] }],
+      ["", "#__ID__ .carousel__arrow svg", "color", "null", { "g": [9, 0, 8], "t": [[1, 0, 0]] }],
+      ["", "#__ID__ .carousel__arrow svg", "width", "32px", { "g": [8, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__arrow svg", "height", "32px", { "g": [8, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__arrow svg", "cursor", "pointer", { "g": [8, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__arrow svg", "z-index", "12", { "g": [8, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__arrow svg", "pointer-events", "auto", { "g": [8, 0], "t": [[0, 0]] }],
+      ["@media (max-width: 768px)", "#__ID__ .carousel__arrow", "padding", "0 8px", { "g": [8, 0], "t": [[0, 0]] }],
+      ["@media (max-width: 768px)", "#__ID__ .carousel__arrow svg", "width", "28px", { "g": [8, 0], "t": [[0, 0]] }],
+      ["@media (max-width: 768px)", "#__ID__ .carousel__arrow svg", "height", "28px", { "g": [8, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__arrow-elevate svg", "transition", "transform 150ms cubic-bezier(0.4, 0, 0.2, 1)", { "g": [10, 0, 8], "t": [[0, 0, 0]] }],
+      ["", "#__ID__ .carousel__arrow-elevate svg:hover", "transform", "translateY(-8px)", { "g": [10, 0, 8], "t": [[0, 0, 0]] }],
+      ["@keyframes pulse", "50%", "opacity", "0.5", { "g": [10, 0, 8], "t": [[1, 0, 0]] }],
+      ["", "#__ID__ .carousel__arrow-glow svg", "animation", "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite", { "g": [10, 0, 8], "t": [[1, 0, 0]] }],
+      ["", "#__ID__ .carousel__slide", "opacity", "0", { "g": [11, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__slide", "transition", "opacity 300ms ease-in-out", { "g": [11, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__slide-current", "opacity", "1", { "g": [11, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-inactive", "opacity", "0", { "g": [11, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-inactive", "position", "absolute", { "g": [11, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-inactive", "top", "0", { "g": [11, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-inactive", "left", "0", { "g": [11, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-inactive", "width", "100%", { "g": [11, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-inactive", "height", "100%", { "g": [11, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-inactive", "pointer-events", "none", { "g": [11, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-inactive", "transition", "opacity 0.3s ease", { "g": [11, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-active", "opacity", "1", { "g": [11, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-active", "position", "relative", { "g": [11, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__slides.fade-mode .carousel__slide.fade-active", "transition", "opacity 0.3s ease", { "g": [11, 0], "t": [[0, 0]] }],
+      ["", "#__ID__ .carousel__slides", "transition-property", "transform", { "g": [11, 0], "t": [[1, 0]] }],
+      ["", "#__ID__ .carousel__slides", "transition-timing-function", "ease-in", { "g": [11, 0], "t": [[1, 0]] }]
+    ]
   }
 });
 
@@ -149084,7 +149272,34 @@ var lut = (name) => {
   return m;
 };
 var lutKey = (v) => v === void 0 ? "\u2205" : JSON.stringify(v);
-var transform2 = (name, v, palette, get3 = () => "undefined") => {
+var logoWidthPx = (value, unit, count4) => {
+  const s1 = value || "75";
+  const l1 = unit || "px";
+  const n = s1 === "auto" ? 100 : Number(s1);
+  const u = s1 === "auto" ? "%" : l1;
+  if (u === "%") return n / 100 * 1170 / count4;
+  if (u === "rem" || u === "em") return n * 16;
+  if (u === "vh") return n / 100 * 800;
+  if (u === "vw") return n / 100 * 1200;
+  return n;
+};
+var logoDuration = (node, mobile) => {
+  const list8 = node?.extra?.sliderList?.value;
+  const count4 = list8 && list8.length || 0;
+  const deskValue = node?.styles?.logoWidth?.value;
+  const deskUnit = node?.styles?.logoWidth?.unit;
+  const value = mobile ? node?.mobileStyles?.logoWidth?.value || deskValue || "75" : deskValue;
+  const unit = mobile ? node?.mobileStyles?.logoWidth?.unit || deskUnit || "px" : deskUnit;
+  const spacing2 = node?.extra?.logoSpacing?.value || 20;
+  const speed = node?.extra?.tickerSpeed?.value || 1;
+  const width = logoWidthPx(value, unit, count4);
+  return String(Math.max(0.1, (width * count4 + spacing2 * (count4 - 1)) / 400 * ((11 - speed) * 2)));
+};
+var transform2 = (name, v, palette, get3 = () => "undefined", node = null) => {
+  if (name === "logoDur") return logoDuration(node, false);
+  if (name === "logoDurM") return logoDuration(node, true);
+  if (name === "logoMobW") return String(node?.mobileStyles?.logoWidth?.value || node?.styles?.logoWidth?.value || "75");
+  if (name === "logoMobU") return String(node?.mobileStyles?.logoWidth?.unit || node?.styles?.logoWidth?.unit || "px");
   if (name.startsWith("or:")) return v ? String(v) : name.slice(3);
   if (name.startsWith("scale:")) return String(Math.round(Number(v) * Number(name.slice(6))));
   if (name.startsWith("nn:")) return v === void 0 || v === null ? name.slice(3) : String(v);
@@ -149183,8 +149398,8 @@ function kindCss(node, palette = [], spec = KIND_CSS_SPEC[node?.meta]) {
     if (c < 0) return { refused: `${leaf.path} = ${JSON.stringify(v)} is outside the measured values for ${node.meta}` };
     cls[i] = c;
   }
-  const render = (n, depth = 0) => transform2(spec.leaves[n].xf ?? "id", getPath(node, spec.leaves[n].path), palette, (r) => depth > 4 ? "undefined" : render(r, depth + 1));
-  const fill2 = (t) => t.replace(HOLE, (_, i, f) => transform2(f, getPath(node, spec.leaves[+i].path), palette, (r) => render(r))).split("__ID__").join(node.id);
+  const render = (n, depth = 0) => transform2(spec.leaves[n].xf ?? "id", getPath(node, spec.leaves[n].path), palette, (r) => depth > 4 ? "undefined" : render(r, depth + 1), node);
+  const fill2 = (t) => t.replace(HOLE, (_, i, f) => transform2(f, getPath(node, spec.leaves[+i].path), palette, (r) => render(r), node)).split("__ID__").join(node.id);
   let css = "", media2 = null, sel = null;
   const close = () => {
     if (sel !== null) css += "}";

@@ -43,11 +43,10 @@ Autosave answers `201` to all of these:
   comes back under `builderStyling` with a `reason`. In edit mode a `set` that puts such a value on a ported node is refused
   whole (nothing is written); a `set` that changes a ported node's inputs takes the rules of its old state out of the section's
   sheet and writes those of the new one.
-- **`builderStyling`: kinds that still look different until a builder save.** 1 kind compiles its look only in the page
-  builder: `logo-showcase`
-  (measured: every kind rendered before and after a builder save).
-  Every preview and result that writes one lists its nodes under `builderStyling` with that sentence: open the page in
-  the builder and save it once before sharing it. (`pdpStyling`, the product-page subset, is kept for 1.24.0 callers and is
+- **`builderStyling`: kinds that still look different until a builder save.** No kind now compiles its look only in the page
+  builder (measured: every kind rendered before and after a builder save).
+  A node whose inputs fall outside what was measured still comes back under `builderStyling` with a `reason`.
+  (`pdpStyling`, the product-page subset, is kept for 1.24.0 callers and is
   now always absent: every product-page block is compiled here.)
 - Every declared `extra` property must be present. The renderer reads `extra.<prop>.value` unguarded, so a
   missing one 500s the whole page.
