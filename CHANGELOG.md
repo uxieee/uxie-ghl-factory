@@ -13,6 +13,20 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Added
+- `check_workflow`, a build and an edit report a search for a card whose pipeline stands flat on the step (`FIND_CARD_FLAT`, an error).
+  Counted live on 25 December 2026: such a search takes the card of another pipeline, and its log is green.
+- They also warn when a reminder can go out twice (`REMINDER_TWICE`): a booking starts it, and the office confirms the visit later. Start it with
+  `appointment` and status `confirmed` alone.
+
+### Fixed
+- `test_custom_webhook` stored the key of a Facebook page, because the name `page_token` counted as a place in a list. It is hidden now, and a
+  key of that form is hidden under every name. A file name under `key` and the picture of a signature stay readable.
+- `test_custom_webhook` no longer says `unclear` when the outcome is certain.
+
+### Changed
+- The skills say that a reminder starts with `appointment` and status `confirmed`, and that a flat card search ignores its pipeline.
+
 ## [1.54.0] — 2026-12-25
 
 **Twenty-five more page elements keep their look without a save in the page builder, email templates can be made and changed, and a webhook test stores its sample.**

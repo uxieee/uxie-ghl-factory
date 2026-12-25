@@ -31,6 +31,14 @@ export function lintTriggerEffects(triggers, templates, settings) {
       for (const s of S) { const card = newCard(s); if (card && listens('opportunity.pipelineId', card.pipeline) && listens('opportunity.pipelineStageId', card.stage))
         add('WORKFLOW_STARTS_ITSELF', t, `Step "${s.name ?? s.id}" can make a card where the trigger "${t.name ?? t.type}" listens, and a new card can start this workflow again. Seen once: the same contact was enrolled two or three times. Make the card in another workflow, let the trigger leave out a tag that is added before this step, or switch off both allowMultiple and allowMultipleOpportunity: then HighLevel skipped the second card (seen once, in a test), but then each contact can enter this workflow only once, ever, and a returning customer gets nothing.`, s.id); }
     }
+    // Counted live on 25 December 2026: a visit that the office confirms later started these twice, `appointment` with status confirmed once.
+    if (['customer_appointment', 'appointment'].includes(t.type) && settings?.allowMultiple !== false) {
+      const status = rows(t, 'appointment.status').filter((c) => !isNot(c)), wait = S.find((s) => s.type === 'wait' && s.attributes.type === 'appointment' && s.attributes.appointmentStartAfter?.when !== 'after');
+      const starts = t.type === 'customer_appointment' || !status.length || status.some((c) => new Set(values(c)).size > 1)
+        || T.some((o) => o !== t && (o.type === 'customer_appointment' || (o.type === 'appointment' && rows(o, 'appointment.status').some((c) => !isNot(c) && values(c).some((v) => !status.some((x) => values(x).includes(v)))))));
+      if (wait && starts && S.some((s) => SENDS.test(s.type)))
+        add('REMINDER_TWICE', t, `A visit starts this workflow when it is booked, and again when the office confirms it. On a calendar that does not confirm by itself, the reminder behind "${wait.name ?? wait.id}" then goes out twice. Start it with "appointment" and status confirmed alone.`, wait.id);
+    }
     if (t.type === 'dnd_contact' && !rows(t, 'contact.dnd').some((c) => String(c.value) === 'false') && !types.has('contact_tag') && !types.has('customer_reply'))
       add('DND_TRIGGER_REFUSED', t, 'HighLevel refuses most changes for this trigger ("DND trigger is not valid for this change"). For an opt-out, start from a tag that the workflow for STOP words adds.');
   }

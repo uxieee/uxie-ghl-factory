@@ -240355,13 +240355,15 @@ function replaceTagInTriggerConditions(conditions, oldTag, newTag) {
 var HIDDEN3 = "(hidden)";
 var ANYWHERE = /\b[Bb]earer\s+[A-Za-z0-9._~+/=-]{16,}|\b[Bb]asic\s+(?=[A-Za-z0-9+/]*\d)[A-Za-z0-9+/]{16,}={0,2}|\beyJ[\w-]{10,}\.[\w-]{10,}(?:\.[\w-]*)?|\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}|\bsk-(?:proj|ant)-[\w-]{20,}|\bwhsec_[A-Za-z0-9+/=]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g;
 var isOneWord = (v) => v.length >= 8 && !/\s/.test(v.trim());
-var SOUNDS_LIKE = /(page|cursor|continuation|sync|next)[-_ ]?token$|tokens?[-_ ]?(used|count|limit|total|left)$|^(total|max|used)[-_ ]?tokens?$|^secretar/i;
+var SOUNDS_LIKE = /(next|prev(ious)?|cursor|continuation|sync)[-_ ]?(page[-_ ]?)?token$|tokens?[-_ ]?(used|count|limit|total|left)$|^(total|max|used)[-_ ]?tokens?$|^secretar/i;
+var isFile = (name, v) => /^key$/i.test(name) && /^[\w./-]+\/[\w.-]+\.[a-z0-9]{2,5}$/i.test(v) || /^signature$/i.test(name) && /^https:\/\/[^\s?#@]+\.(png|jpe?g|svg|webp|gif)$/i.test(v);
+var FACEBOOK = /\bEAA[A-Za-z0-9]{30,}/g;
 var isTokenName = (name, v) => /^(refresh|access)$/i.test(name) && v.length >= 20;
 function hideSecrets(value, at4 = "data") {
   const hidden = [];
   const walk5 = (v, name, path) => {
     if (typeof v === "string") {
-      if (v && (namesSecret(name) && !SOUNDS_LIKE.test(name) && isOneWord(v) || isTokenName(name, v) && isOneWord(v) || isSecretShapedValue(v))) {
+      if (v && (namesSecret(name) && !SOUNDS_LIKE.test(name) && !isFile(name, v) && isOneWord(v) || isTokenName(name, v) && isOneWord(v) || isSecretShapedValue(v))) {
         hidden.push(path);
         return HIDDEN3;
       }
@@ -240370,7 +240372,7 @@ function hideSecrets(value, at4 = "data") {
         if (hidden.length > at0) return JSON.stringify(inner2);
       } catch {
       }
-      const text4 = hideTokens(v.replace(ANYWHERE, HIDDEN3)).split(REDACTED).join(HIDDEN3);
+      const text4 = hideTokens(v.replace(ANYWHERE, HIDDEN3).replace(FACEBOOK, HIDDEN3)).split(REDACTED).join(HIDDEN3);
       if (text4 !== v) hidden.push(path);
       return text4;
     }
@@ -240476,8 +240478,8 @@ function makeWebhookTestTools(deps) {
         const answer = answerOf(sent.json);
         const status = typeof answer.status === "number" ? answer.status : Number.NaN;
         const sample = hideSecrets(answer.data ?? {});
-        const went = { answer: "unclear", sent: true, status: Number.isFinite(status) ? status : null, data: sample.value, ...sample.hidden.length ? { hidden: sample.hidden } : {} };
-        const notStored = (code, what, next) => ({ ...fail(code, `The request went out and was answered${Number.isFinite(status) ? ` (HTTP ${status})` : ""}. ${what}`, next), data: scrubSecrets(went) });
+        const went = { sent: true, status: Number.isFinite(status) ? status : null, data: sample.value, ...sample.hidden.length ? { hidden: sample.hidden } : {} };
+        const notStored = (code, what, next) => ({ ...fail(code, `The request went out and was answered${Number.isFinite(status) ? ` (HTTP ${status})` : ""}. ${what}`, next), data: scrubSecrets({ answer: Number.isFinite(status) && code === CODES.VALIDATION_FAILED ? "received" : "unclear", ...went }) });
         const LOOK3 = "Read the step with export_workflow before anything else. Another test SENDS the request again: ask the person first.";
         if (!Number.isFinite(status) || status >= 400) {
           return notStored(CODES.VALIDATION_FAILED, `The webhook test answered ${Number.isFinite(status) ? status : "no status"}, so the sample was not stored.`, "data shows what came back. Repair the webhook or its address first. Another test SENDS the request again.");
@@ -250174,6 +250176,17 @@ function lintOpportunityWrites(templates, { pipelines = null, lostReasons = null
     return known.get(field2) ?? null;
   };
   for (const t of templates ?? []) {
+    if (t?.type === "find_opportunity" && inScope(t) && !(Array.isArray(t.attributes?.__customInputFields__) && t.attributes.__customInputFields__.length)) {
+      const flat = ["pipeline_id", "pipelineId", "pipeline_stage_id", "pipelineStageId", "status"].filter((k) => t.attributes?.[k]);
+      if (flat.length) out.push({
+        stepId: t.id,
+        name: t.name ?? t.id,
+        type: t.type,
+        code: "FIND_CARD_FLAT",
+        severity: "error",
+        msg: `'${t.name ?? t.id}' keeps ${flat.join(", ")} beside its other settings, and the run does not read that there: it takes any card of the contact, also from another pipeline, and the log is green. A step behind it then changes the wrong card. Build the search again with filters in __customInputFields__ (find: in the workflow spec).`
+      });
+    }
     if (!t || !OPP_TYPES.has(t.type) || !inScope(t)) continue;
     const a = t.attributes ?? {};
     const push = (code, severity, msg) => out.push({ stepId: t.id, name: t.name ?? t.id, type: t.type, code, severity, msg });
@@ -250396,6 +250409,12 @@ function lintTriggerEffects(triggers, templates, settings) {
         if (card2 && listens("opportunity.pipelineId", card2.pipeline) && listens("opportunity.pipelineStageId", card2.stage))
           add("WORKFLOW_STARTS_ITSELF", t, `Step "${s.name ?? s.id}" can make a card where the trigger "${t.name ?? t.type}" listens, and a new card can start this workflow again. Seen once: the same contact was enrolled two or three times. Make the card in another workflow, let the trigger leave out a tag that is added before this step, or switch off both allowMultiple and allowMultipleOpportunity: then HighLevel skipped the second card (seen once, in a test), but then each contact can enter this workflow only once, ever, and a returning customer gets nothing.`, s.id);
       }
+    }
+    if (["customer_appointment", "appointment"].includes(t.type) && settings?.allowMultiple !== false) {
+      const status = rows2(t, "appointment.status").filter((c) => !isNot(c)), wait = S.find((s) => s.type === "wait" && s.attributes.type === "appointment" && s.attributes.appointmentStartAfter?.when !== "after");
+      const starts = t.type === "customer_appointment" || !status.length || status.some((c) => new Set(values(c)).size > 1) || T.some((o) => o !== t && (o.type === "customer_appointment" || o.type === "appointment" && rows2(o, "appointment.status").some((c) => !isNot(c) && values(c).some((v) => !status.some((x) => values(x).includes(v))))));
+      if (wait && starts && S.some((s) => SENDS.test(s.type)))
+        add("REMINDER_TWICE", t, `A visit starts this workflow when it is booked, and again when the office confirms it. On a calendar that does not confirm by itself, the reminder behind "${wait.name ?? wait.id}" then goes out twice. Start it with "appointment" and status confirmed alone.`, wait.id);
     }
     if (t.type === "dnd_contact" && !rows2(t, "contact.dnd").some((c) => String(c.value) === "false") && !types.has("contact_tag") && !types.has("customer_reply"))
       add("DND_TRIGGER_REFUSED", t, 'HighLevel refuses most changes for this trigger ("DND trigger is not valid for this change"). For an opt-out, start from a tag that the workflow for STOP words adds.');

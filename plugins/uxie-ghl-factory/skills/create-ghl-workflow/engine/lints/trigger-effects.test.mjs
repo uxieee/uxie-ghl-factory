@@ -57,3 +57,11 @@ test('check_workflow shows them, and odd input never throws', () => {
   const card = { templates: [create('P1', 'A')], triggers: [STAGE] }, says = (settings) => runLints({ ...card, settings }, { packs: ['platform'] }).platform.some((f) => f.rule === 'WORKFLOW_STARTS_ITSELF'); assert.deepEqual([says(undefined), says({ allowMultiple: false, allowMultipleOpportunity: true }), says({ allowMultiple: false, allowMultipleOpportunity: false })], [true, true, false]);
   for (const [t, s] of [[null, null], [[null, {}], [null, {}]], [[VIEWED], undefined], [[{ type: 'invoice', conditions: 'x' }], [{ type: 'sms', attributes: null }]]]) assert.deepEqual(lintTriggerEffects(t, s), []);
 });
+
+test('bl-1626: a reminder that a booking starts goes out twice when the office confirms later', () => {
+  const wait = step('wait', { type: 'appointment', appointmentStartAfter: { type: 'hours', value: 24, when: 'before' } }), send = step('sms'), is = (v, op) => trigger('appointment', row('appointment.status', v, op)), booked = trigger('customer_appointment', row('calendar.id', 'C'));
+  const [f] = lintTriggerEffects([booked], [wait, send]); assert.equal(f.code, 'REMINDER_TWICE'); assert.equal(f.severity, 'warning'); assert.equal(f.stepId, 's-wait'); assert.match(f.msg, /status confirmed alone/);
+  for (const t of [[trigger('appointment')], [is(['new', 'confirmed'], 'is-any-of')], [is('new'), { ...is('confirmed'), id: 't2' }], [is('confirmed'), booked]]) assert.ok(codes(t, [wait, send]).includes('REMINDER_TWICE'), JSON.stringify(t));
+  for (const [why, t, s, more] of [['the right start', [is('confirmed')], [wait, send]], ['a follow-up after the visit', [booked], [step('wait', { type: 'appointment', appointmentStartAfter: { type: 'hours', value: 1, when: 'after' } }), send]], ['no wait: a confirmation of the booking', [booked], [send]], ['nothing is sent', [booked], [wait, step('add_contact_tag')]], ['a contact runs once', [booked], [wait, send], { allowMultiple: false }]])
+    assert.deepEqual(codes(t, s, more), [], why);
+});

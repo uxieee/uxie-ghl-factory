@@ -66,6 +66,7 @@ const HONEST = [
   { status: 'ok', code: 200 }, { code: 'SAVE20' }, { pin: 'Map pin at the door' }, { keys: ['a', 'b'] }, { monkey: 'Bearer of good news' }, { session: 'Morning' }, { token: true }, { token: '' },
   { access: 'granted' }, { refresh: 'daily' }, { zip: '78701', city: 'Austin' }, { order: { number: '100045', lines: [{ sku: 'ROOF-12', qty: 2 }] } }, { signature: 'Dr. Anna Roe' }, { url: 'https://example.com/orders/100045' },
   { appointment: '2027-01-12T09:00:00Z' }, { score: 0.93, label: 'hot lead' }, { note: 'Call back. Password reset was sent.' }, { data: null }, { items: [] }, { name: 'Basic Smith' }, { key: 'color', value: 'red' }, 'plain text answer', [], { ok: true, count: 0 },
+  { nextPageToken: 'CAUQAA12345678', previous_page_token: 'CAUQAA12345679', syncToken: 'CAUQAA12345670' }, { key: 'orders/2027/x.pdf' }, { signature: 'https://example.com/signed/anna.png' },
   { next_page_token: 'CAUQAA12345678', tokensUsed: '12345678', secretary: 'Johnson-Lee' },
 ];
 test('ordinary answers of a business are stored word for word', async () => {
@@ -91,6 +92,10 @@ test('a secret inside a text, inside an object, or by the shape that we know', (
   assert.deepEqual(hidden, ['data.body.access_token', 'data.token.value', 'data.password', 'data.ai', 'data.line', 'data.auth']);
   const plain = '{ "id": 5,  "note": "ok" }'; assert.equal(hideSecrets(plain).value, plain, 'a text without a secret keeps its own form');
 });
+test('bl-1624: the key of a Facebook page is hidden under its own name and under every other one', () => {
+  const token = `EAA${'Gm0PX4ZCpsBA'.repeat(5)}`, { value, hidden } = hideSecrets({ page_token: 'a8Fk29dkQpz71', pageToken: 'a8Fk29dkQpz71', page: { note: `use ${token}` }, next_page_token: token, key: 'https://example.com/a.pdf?sig=1', signature: 'https://example.com/a.png?token=abc12345' });
+  assert.deepEqual(value, { page_token: HIDDEN, pageToken: HIDDEN, page: { note: `use ${HIDDEN}` }, next_page_token: HIDDEN, key: HIDDEN, signature: HIDDEN }); assert.equal(hidden.length, 6);
+});
 test('a big answer is quick', () => {
   const rows = Array.from({ length: 3000 }, (_, i) => ({ id: i, name: `Person ${i}`, phone: `ext. ${i}`, note: 'A sentence with some words in it, nothing more.' }));
   const at = Date.now(); assert.deepEqual(hideSecrets(rows).value, rows); assert.ok(Date.now() - at < 1500, `${Date.now() - at} ms`);
@@ -100,7 +105,7 @@ test('an answer of 400 and more, or without a status, stores nothing and shows w
   for (const answer of [{ status: 404, data: { message: 'no such order' }, headers: {} }, { data: { message: 'odd' }, headers: {} }]) {
     const w = world({ answer }), r = await w.run();
     assert.equal(r.ok, false); assert.equal(w.calls.some((c) => c.method === 'PUT'), false);
-    assert.equal(r.data.sent, true); assert.deepEqual(r.data.data, answer.data); assert.match(r.detail, /went out/); assert.match(r.remediation, /SENDS the request again/);
+    assert.equal(r.data.sent, true); assert.deepEqual(r.data.data, answer.data); assert.equal(r.data.answer, answer.status ? 'received' : 'unclear'); assert.match(r.detail, /went out/); assert.match(r.remediation, /SENDS the request again/);
   }
 });
 test('when HighLevel refuses the test itself, the answer does not say that a request went out', async () => {

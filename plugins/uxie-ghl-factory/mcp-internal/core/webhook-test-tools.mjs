@@ -16,7 +16,11 @@ const ANYWHERE = /\b[Bb]earer\s+[A-Za-z0-9._~+/=-]{16,}|\b[Bb]asic\s+(?=[A-Za-z0
 const isOneWord = (v) => v.length >= 8 && !/\s/.test(v.trim());
 /** `refresh` and `access` are ordinary words too, so their value has to look like a token. */
 /** A place in a list, a number of tokens, a person: they only sound like a secret. */
-const SOUNDS_LIKE = /(page|cursor|continuation|sync|next)[-_ ]?token$|tokens?[-_ ]?(used|count|limit|total|left)$|^(total|max|used)[-_ ]?tokens?$|^secretar/i;
+// `page_token` alone is the name that Facebook gives to the key of a page, so only a name that says "the next one" is a place in a list.
+const SOUNDS_LIKE = /(next|prev(ious)?|cursor|continuation|sync)[-_ ]?(page[-_ ]?)?token$|tokens?[-_ ]?(used|count|limit|total|left)$|^(total|max|used)[-_ ]?tokens?$|^secretar/i;
+/** A file in a store under `key`, and a picture of a signature: an address without anything behind a question mark. */
+const isFile = (name, v) => (/^key$/i.test(name) && /^[\w./-]+\/[\w.-]+\.[a-z0-9]{2,5}$/i.test(v)) || (/^signature$/i.test(name) && /^https:\/\/[^\s?#@]+\.(png|jpe?g|svg|webp|gif)$/i.test(v));
+const FACEBOOK = /\bEAA[A-Za-z0-9]{30,}/g;
 const isTokenName = (name, v) => /^(refresh|access)$/i.test(name) && v.length >= 20;
 
 /** The answer of the webhook with the clear secrets taken out: {value, hidden: ['data.token', …]}. */
@@ -24,10 +28,10 @@ export function hideSecrets(value, at = 'data') {
   const hidden = [];
   const walk = (v, name, path) => {
     if (typeof v === 'string') {
-      if (v && ((namesSecret(name) && !SOUNDS_LIKE.test(name) && isOneWord(v)) || (isTokenName(name, v) && isOneWord(v)) || isSecretShapedValue(v))) { hidden.push(path); return HIDDEN; }
+      if (v && ((namesSecret(name) && !SOUNDS_LIKE.test(name) && !isFile(name, v) && isOneWord(v)) || (isTokenName(name, v) && isOneWord(v)) || isSecretShapedValue(v))) { hidden.push(path); return HIDDEN; }
       // An answer inside a text: {"body": "{\"token\": …}"}. It is written again only when something in it was hidden.
       if (/^\s*[[{]/.test(v)) try { const at0 = hidden.length, inner = walk(JSON.parse(v), name, path); if (hidden.length > at0) return JSON.stringify(inner); } catch { /* no JSON: read as a text */ }
-      const text = hideTokens(v.replace(ANYWHERE, HIDDEN)).split(REDACTED).join(HIDDEN);
+      const text = hideTokens(v.replace(ANYWHERE, HIDDEN).replace(FACEBOOK, HIDDEN)).split(REDACTED).join(HIDDEN);
       if (text !== v) hidden.push(path);
       return text;
     }
@@ -132,9 +136,9 @@ export function makeWebhookTestTools(deps) {
         const answer = answerOf(sent.json);
         const status = typeof answer.status === 'number' ? answer.status : Number.NaN;
         const sample = hideSecrets(answer.data ?? {});
-        const went = { answer: 'unclear', sent: true, status: Number.isFinite(status) ? status : null, data: sample.value, ...(sample.hidden.length ? { hidden: sample.hidden } : {}) };
+        const went = { sent: true, status: Number.isFinite(status) ? status : null, data: sample.value, ...(sample.hidden.length ? { hidden: sample.hidden } : {}) };
         /** From here on the request is out. Whatever goes wrong, the answer says so, and gives what came back. */
-        const notStored = (code, what, next) => ({ ...fail(code, `The request went out and was answered${Number.isFinite(status) ? ` (HTTP ${status})` : ''}. ${what}`, next), data: scrubSecrets(went) });
+        const notStored = (code, what, next) => ({ ...fail(code, `The request went out and was answered${Number.isFinite(status) ? ` (HTTP ${status})` : ''}. ${what}`, next), data: scrubSecrets({ answer: Number.isFinite(status) && code === CODES.VALIDATION_FAILED ? 'received' : 'unclear', ...went }) });
         const LOOK = 'Read the step with export_workflow before anything else. Another test SENDS the request again: ask the person first.';
         if (!Number.isFinite(status) || status >= 400) {
           return notStored(CODES.VALIDATION_FAILED, `The webhook test answered ${Number.isFinite(status) ? status : 'no status'}, so the sample was not stored.`, 'data shows what came back. Repair the webhook or its address first. Another test SENDS the request again.');

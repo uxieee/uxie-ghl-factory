@@ -73,6 +73,13 @@ export function lintOpportunityWrites(templates, { pipelines = null, lostReasons
   const known = new Map();
   const knownIds = (field) => { if (!known.has(field)) known.set(field, pipelines && ids[field]?.()); return known.get(field) ?? null; };
   for (const t of templates ?? []) {
+    // The official commands store the search for a card flat. Live on 25 December 2026 it took the card of another pipeline, with a green log.
+    if (t?.type === 'find_opportunity' && inScope(t) && !(Array.isArray(t.attributes?.__customInputFields__) && t.attributes.__customInputFields__.length)) {
+      const flat = ['pipeline_id', 'pipelineId', 'pipeline_stage_id', 'pipelineStageId', 'status'].filter((k) => t.attributes?.[k]);
+      if (flat.length) out.push({ stepId: t.id, name: t.name ?? t.id, type: t.type, code: 'FIND_CARD_FLAT', severity: 'error',
+        msg: `'${t.name ?? t.id}' keeps ${flat.join(', ')} beside its other settings, and the run does not read that there: it takes any card of the contact, also from another pipeline, and the log is green. `
+          + 'A step behind it then changes the wrong card. Build the search again with filters in __customInputFields__ (find: in the workflow spec).' });
+    }
     if (!t || !OPP_TYPES.has(t.type) || !inScope(t)) continue;
     const a = t.attributes ?? {};
     const push = (code, severity, msg) => out.push({ stepId: t.id, name: t.name ?? t.id, type: t.type, code, severity, msg });

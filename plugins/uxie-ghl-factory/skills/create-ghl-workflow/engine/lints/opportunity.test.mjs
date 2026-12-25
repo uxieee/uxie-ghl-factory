@@ -202,3 +202,12 @@ test('scope: the walk sees the whole document while only scoped steps are report
   assert.equal(unbound(lintOpportunityWrites(bare, { scope: new Set(['u']) })).length, 1);
   assert.deepEqual(lintOpportunityWrites(bare, { scope: new Set(['w']) }), []);
 });
+
+test('bl-1625: a card search whose pipeline stands flat on the step is an error, and one with filter rows is not', () => {
+  const find = (attributes, id = 'f') => ({ id, type: 'find_opportunity', name: 'Find the card', attributes }), codes = (a, o) => lintOpportunityWrites([find(a)], o).map((f) => f.code);
+  const [f] = lintOpportunityWrites([find({ pipeline_id: 'P1', sorting: 'latest', type: 'find_opportunity' })]); assert.equal(f.code, 'FIND_CARD_FLAT'); assert.equal(f.severity, 'error'); assert.match(f.msg, /keeps pipeline_id/);
+  assert.deepEqual(codes({ pipeline_id: 'P1', __customInputFields__: [] }), ['FIND_CARD_FLAT']);
+  assert.deepEqual(codes({ __customInputFields__: [{ filterField: 'pipelineId', value: 'P1' }] }), []);
+  assert.deepEqual(codes({ sorting: 'latest', __customInputFields__: [] }), [], 'any card, and nothing on the step says otherwise');
+  assert.deepEqual(codes({ pipeline_id: 'P1' }, { scope: new Set(['other']) }), []);
+});
