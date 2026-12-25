@@ -24,8 +24,11 @@ const ON_EVERY_DEVICE = new Set(['arial', 'arial black', 'helvetica', 'helvetica
 /** Must the page ask for this font, so that a visitor sees it? */
 export const isWebFont = (family) => !ON_EVERY_DEVICE.has(String(family).trim().toLowerCase());
 
+/** Icon fonts that HighLevel's page brings itself, and the uploaded fonts of the account: Google has none of them. */
+const NOT_AT_GOOGLE = /^(font ?awesome\b|customhl-)/i;
+
 const familyOf = (value, vars, seen = new Set()) => {
-  const raw = String(value ?? '').trim().replace(/^['"]|['"]$/g, '');
+  const raw = String(value ?? '').replace(/!\s*important\s*$/i, '').trim().replace(/^['"]|['"]$/g, '');
   const named = /^var\(\s*(--[\w-]+)\s*(?:,\s*([^)]+))?\)$/i.exec(raw);
   if (named) {
     if (seen.has(named[1])) return named[2] ? familyOf(named[2], vars, seen) : '';
@@ -33,12 +36,14 @@ const familyOf = (value, vars, seen = new Set()) => {
     return familyOf(vars.get(named[1]) ?? named[2] ?? '', vars, seen);
   }
   if (raw.includes(',')) return familyOf(raw.split(',')[0], vars, seen);
-  return raw && !GENERIC.has(raw.toLowerCase()) && !/[%()<>]/.test(raw) ? raw : '';
+  return raw && !GENERIC.has(raw.toLowerCase()) && !NOT_AT_GOOGLE.test(raw) && !/[%()<>!]/.test(raw) ? raw : '';
 };
 
 /** Fonts that own CSS or header code names, so a build can load them even when no element names them. */
 export function fontsNamedIn(text) {
-  const css = String(text ?? ''), out = [], vars = new Map();
+  // A font that the code brings itself (@font-face) needs no request.
+  const own = new Set(), out = [], vars = new Map();
+  const css = String(text ?? '').replace(/@font-face\s*\{[^}]*\}/gi, (face) => { const name = familyOf(/font-family\s*:\s*([^;}]+)/i.exec(face)?.[1], new Map()); if (name) own.add(name.toLowerCase()); return ''; });
   for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;}{]+)/g)) vars.set(m[1], m[2].trim());
   const partsOf = (stack) => {
     const parts = [];
@@ -68,10 +73,10 @@ export function fontsNamedIn(text) {
     try { decoded = decodeURIComponent(decoded); } catch { continue; } // a broken family= value names no font
     for (const part of decoded.split('|')) {
       const name = part.split(':')[0].trim();
-      if (name && !GENERIC.has(name.toLowerCase()) && !/[%()<>]/.test(name)) out.push(name);
+      if (name && !GENERIC.has(name.toLowerCase()) && !NOT_AT_GOOGLE.test(name) && !/[%()<>!]/.test(name)) out.push(name);
     }
   }
-  return out;
+  return out.filter((name) => !own.has(name.toLowerCase()));
 }
 
 /**

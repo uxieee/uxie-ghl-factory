@@ -263,3 +263,12 @@ test('bl-1587: set of fontWeight {value: 300} stores the builder shape, and visi
   assert.match(css, /font-weight:300/);
   assert.doesNotMatch(css, /font-weight:undefined/);
 });
+
+test('a font name in own CSS is the name alone: no !important, no icon font, no font that the code brings itself', () => {
+  assert.deepEqual(fontsNamedIn("h1{font-family:'Poppins', sans-serif !important}"), ['Poppins']);
+  assert.deepEqual(fontsNamedIn('h1{font-family: Inter !important}'), ['Inter']);
+  assert.deepEqual(fontsNamedIn(":root{--f:'Lora' !important} h1{font-family:var(--f)!important}"), ['Lora']);
+  assert.deepEqual(fontsNamedIn('h1{font:700 20px/1.2 "Work Sans" ! important}'), ['Work Sans']);
+  assert.deepEqual(fontsNamedIn("i{font-family:'Font Awesome 5 Free'} b{font-family:FontAwesome} u{font-family:'customhl-abc-Mine'}"), []);
+  assert.deepEqual(fontsNamedIn("@font-face{font-family:'Gotham';src:url(https://example.com/g.woff2)} h1{font-family:Gotham, Roboto}"), ['Roboto']);
+});
