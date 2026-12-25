@@ -4449,5 +4449,101 @@
       "workflow-service--find-by-id",
       "workflow-service--update"
     ]
+  },
+  "update_pickup_location": {
+    "description": "Change one pickup location, or switch it on or off, after proving id and expected name against a fresh list; reads the list back — proof: live-runtime (2026-12-26); risk: write",
+    "risk": "write",
+    "proof": "live-runtime (2026-12-26)",
+    "proofFloor": "live-runtime (2026-12-26)",
+    "proofRows": [
+      "funnels--store-pickup-store-post",
+      "stores--pickup-store-update-active",
+      "funnels--store-pickup-store"
+    ],
+    "proofFloorRows": [
+      "funnels--store-pickup-store-post",
+      "stores--pickup-store-update-active",
+      "funnels--store-pickup-store"
+    ],
+    "riskRows": [
+      "funnels--store-pickup-store-post",
+      "stores--pickup-store-update-active",
+      "funnels--store-pickup-store"
+    ],
+    "rows": [
+      "funnels--store-pickup-store-post",
+      "stores--pickup-store-update-active",
+      "funnels--store-pickup-store"
+    ]
+  },
+  "import_csv": {
+    "description": "Import a CSV file into the sub-account: products, orders, transactions, or product reviews; without confirm nothing leaves this computer — proof: live-runtime (2026-12-26); risk: write",
+    "risk": "write",
+    "proof": "live-runtime (2026-12-26)",
+    "proofFloor": "live-runtime (2026-12-26)",
+    "proofRows": [
+      "typed--import_csv--file-upload-csv",
+      "typed--import_csv--file-upload-import-status",
+      "typed--import_csv--orders-import",
+      "typed--import_csv--upload-preview-2",
+      "typed--import_csv--transactions-import",
+      "typed--import_csv--upload-preview-3",
+      "typed--import_csv--products-upload-csv",
+      "typed--import_csv--products-check-file-status",
+      "typed--import_csv--upload-import",
+      "typed--import_csv--upload-preview",
+      "typed--import_csv--reviews-upload-csv",
+      "typed--import_csv--reviews-check-file-status",
+      "typed--import_csv--upload-import-2",
+      "typed--import_csv--upload-preview-4"
+    ],
+    "proofFloorRows": [
+      "typed--import_csv--file-upload-csv",
+      "typed--import_csv--file-upload-import-status",
+      "typed--import_csv--orders-import",
+      "typed--import_csv--upload-preview-2",
+      "typed--import_csv--transactions-import",
+      "typed--import_csv--upload-preview-3",
+      "typed--import_csv--products-upload-csv",
+      "typed--import_csv--products-check-file-status",
+      "typed--import_csv--upload-import",
+      "typed--import_csv--upload-preview",
+      "typed--import_csv--reviews-upload-csv",
+      "typed--import_csv--reviews-check-file-status",
+      "typed--import_csv--upload-import-2",
+      "typed--import_csv--upload-preview-4"
+    ],
+    "riskRows": [
+      "typed--import_csv--file-upload-csv",
+      "typed--import_csv--file-upload-import-status",
+      "typed--import_csv--orders-import",
+      "typed--import_csv--upload-preview-2",
+      "typed--import_csv--transactions-import",
+      "typed--import_csv--upload-preview-3",
+      "typed--import_csv--products-upload-csv",
+      "typed--import_csv--products-check-file-status",
+      "typed--import_csv--upload-import",
+      "typed--import_csv--upload-preview",
+      "typed--import_csv--reviews-upload-csv",
+      "typed--import_csv--reviews-check-file-status",
+      "typed--import_csv--upload-import-2",
+      "typed--import_csv--upload-preview-4"
+    ],
+    "rows": [
+      "typed--import_csv--file-upload-csv",
+      "typed--import_csv--file-upload-import-status",
+      "typed--import_csv--orders-import",
+      "typed--import_csv--upload-preview-2",
+      "typed--import_csv--transactions-import",
+      "typed--import_csv--upload-preview-3",
+      "typed--import_csv--products-upload-csv",
+      "typed--import_csv--products-check-file-status",
+      "typed--import_csv--upload-import",
+      "typed--import_csv--upload-preview",
+      "typed--import_csv--reviews-upload-csv",
+      "typed--import_csv--reviews-check-file-status",
+      "typed--import_csv--upload-import-2",
+      "typed--import_csv--upload-preview-4"
+    ]
   }
 }
