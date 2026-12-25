@@ -102,7 +102,7 @@ test('declareWinnerRequest encodes the ids in the query', () => {
   assert.equal(req.query, 'workflowId=w%2F1&stepId=s%201');
 });
 
-test('get_ab_test_stats on a draft says a draft has no stats, and does not report the zeros HighLevel returns', async () => {
+test('get_ab_test_stats on a draft that never ran says that there is no count, and does not report the zeros HighLevel returns', async () => {
   const { deps, calls } = mockGw([
     { method: 'GET', path: '/workflow/LOC/wid1', respond: { ok: true, status: 200, json: draftWorkflow } },
     { method: 'GET', path: '/workflow/LOC/split/stats', respond: { ok: true, status: 200, json: { abTest: { status: 'running', perPath: { pA: { entered: 0, converted: 0 }, pB: { entered: 0, converted: 0 } } } } } },
@@ -112,8 +112,22 @@ test('get_ab_test_stats on a draft says a draft has no stats, and does not repor
   assert.equal(out.ok, true);
   assert.equal(out.data.status, 'draft');
   assert.deepEqual(out.data.paths, []);
-  assert.match(String(out.data.note ?? out.detail ?? ''), /draft has no stats/i);
-  assert.equal(calls.some((c) => c.path.includes('split/stats')), false, 'a draft does not ask for stats that are not there');
+  assert.match(out.data.note, /holds no count/i);
+  assert.doesNotMatch(out.data.note, /publish/i, 'nobody may put a workflow live to read a number');
+  assert.equal(calls.some((c) => c.path.includes('split/stats')), true, 'a draft that ran before can still hold counts, so they are read');
+});
+
+test('get_ab_test_stats on a workflow that ran and is a draft again gives the counts, and says that it is a draft', async () => {
+  const { deps } = mockGw([
+    { method: 'GET', path: '/workflow/LOC/wid1', respond: { ok: true, status: 200, json: draftWorkflow } },
+    { method: 'GET', path: '/workflow/LOC/split/stats', respond: { ok: true, status: 200, json: { abTest: { status: 'running', perPath: { pA: { entered: 500, converted: 50 }, pB: { entered: 480, converted: 24 } } } } } },
+    { method: 'GET', path: '/workflow/LOC/split/isExecuted', respond: { ok: true, status: 200, json: { isStepExecuted: true } } },
+  ]);
+  const out = await tool('get_ab_test_stats').handler({ locationId: 'LOC', workflowId: 'wid1', stepId: 'step1' }, deps);
+  assert.deepEqual(out.data.paths.map((p) => [p.entered, p.converted]), [[500, 50], [480, 24]]);
+  assert.equal(out.data.workflowStatus, 'draft');
+  assert.match(out.data.note, /draft now/);
+  assert.doesNotMatch(out.data.note, /publish/i);
 });
 
 test('get_ab_test_stats reads the workflow for the path ids, then stats and isExecuted, and rolls the stats up', async () => {

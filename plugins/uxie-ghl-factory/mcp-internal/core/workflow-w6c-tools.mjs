@@ -13,9 +13,11 @@ import { makeLinkedAssetsTools } from './workflow-linked-assets.mjs';   // wf-5 
 // also returns 200 with the same numbers; ab-test.mjs pins all three in tests.
 const AB_PATHIDS_FORM = 'repeated';
 
+const DRAFT_WITHOUT_COUNTS = 'The workflow is a draft, and HighLevel holds no count for this test. It answers zeros; those zeros are not a result.';
+const DRAFT_WITH_COUNTS = 'The workflow is a draft now, so nobody new enters. These are the counts that HighLevel still holds from before.';
 const STATS_DESCRIPTION = 'Read an A/B Test step: contacts entered, converted and rate for each path (an unknown count stays unknown, not zero), '
   + 'the path names, the paths the stats did not report (absent), the winning path if one stands, and the step status. Reads only; '
-  + 'it changes nothing. (proof: capture-only until gate G1 reads a published A/B workflow with contacts in it.) A draft has no stats.';
+  + 'it changes nothing. (proof: capture-only until gate G1 reads a published A/B workflow with contacts in it.) For a draft that never ran it says that there is no count, and does not report the zeros of HighLevel.';
 
 const DECLARE_DESCRIPTION = 'Declare the leading path of an A/B Test the winner: every NEW contact is routed to it from then on. '
   + 'Without confirm: true it returns CONFIRM_REQUIRED with a preview and makes no request. A winner already declared returns '
@@ -44,15 +46,18 @@ export function makeW6cTools(deps) {
         const step = stepPathOf(wf.json, args.stepId);
         if (!step) return fail(CODES.VALIDATION_FAILED, `no A/B Test step '${args.stepId}' in this workflow`, (wf.json?.workflowData?.templates ?? []).some((t) => t?.id === args.stepId && t.type === 'workflow_split')
           ? 'This is a plain Split, not an A/B Test step. get_workflow_step_counts with groupBy ["stepId"] gives one row for each path, and one for each step inside it.' : 'Use the step id of a workflow_ab_test step.');
-        if (wf.json?.status === 'draft') return ok({ stepId: args.stepId, status: 'draft', winnerPathId: null, paths: [], absent: (step.attributes?.paths ?? []).map((p) => p.id),
-          note: 'A draft has no stats. HighLevel answers zeros for a draft; those zeros are not a result. Publish the workflow, then read again.' });
         const pathIds = (step.attributes?.paths ?? []).map((p) => p.id);
         const query = `workflowId=${wid}&stepId=${encodeURIComponent(args.stepId)}`;
         const stats = await gw.call('GET', `/workflow/${loc}/split/stats?${query}&${pathIdsQuery(pathIds, AB_PATHIDS_FORM)}`);
         if (!stats.ok) return fromHttp(stats.status, stats.json);
         const exec = await gw.call('GET', `/workflow/${loc}/split/isExecuted?${query}`);
         if (!exec.ok) return fromHttp(exec.status, exec.json);
-        return ok({ stepId: args.stepId, ...rollupAbStats(stats.json, step.attributes?.paths ?? [], exec.json) });
+        const told = rollupAbStats(stats.json, step.attributes?.paths ?? [], exec.json);
+        if (wf.json?.status !== 'draft') return ok({ stepId: args.stepId, ...told });
+        // HighLevel answers zeros for a draft that never ran. A workflow that ran and was set back to draft can still hold counts.
+        const ran = told.paths.some((p) => p.entered > 0 || p.converted > 0) || told.winnerPathId;
+        return ok(ran ? { stepId: args.stepId, ...told, workflowStatus: 'draft', note: DRAFT_WITH_COUNTS }
+          : { stepId: args.stepId, status: 'draft', winnerPathId: null, paths: [], absent: pathIds, note: DRAFT_WITHOUT_COUNTS });
       }),
     },
     {
