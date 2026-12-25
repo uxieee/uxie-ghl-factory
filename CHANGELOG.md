@@ -13,6 +13,17 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+**A product list, an order list or a list of payments comes in from a file, a planned blog post is planned again, and a pickup location of the store can be changed.**
+The release text names what nobody has seen in a live account. Say it to the client before you count on it.
+
+What ran in a live test account on 25 and 26 December, with a separate read:
+- a file with one product in two sizes, a file with one order and a file with one payment: all three stood in HighLevel's lists;
+- a blog post that is planned for a day in two months, and taken back;
+- a pickup location: a new name, new words, a price, on and off;
+- a deal pipeline whose stage gets a new name.
+
+Not seen live: product reviews from a file, pictures of products, more than a few rows, what a workflow of the account does with imported orders, and an edit of a pipeline that stays unread for a long time.
+
 ### Added
 - `import_csv`: brings a CSV file into the sub-account, as the import windows of HighLevel do: products with their sizes and prices, orders, transactions, or product reviews. Without `confirm:true` it only reads the file on
   this computer. HighLevel checks the file before the import starts, and a fault stops it. An import cannot be taken back. HighLevel takes a product file only with all of its 29 columns; you give the ones that you use, and
