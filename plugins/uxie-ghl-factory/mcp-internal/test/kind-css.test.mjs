@@ -135,10 +135,9 @@ test('store-product-detail on 976028e2: the desktop price container is not hidde
   assert.match(css, /\.hl-product-list-item-details \.ecomm-price-mobile-container\{/);
 });
 
-// w7-5b: image-feature is NOT compiled on 976028e2. Its malformed featureText rule is not re-ported (a re-learn on the 976028e2
-// builder flags 357 of 500 combinations and the tool node is not exact), so it is left to the builder: named under builderStyling.
-test('image-feature is not compiled on 976028e2 (not re-ported): it is named under builderStyling, never written from the e1b163ff rule', () => {
-  assert.ok(!KIND_CSS_KINDS.includes('image-feature'));
-  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'image-feature' }), type: 'element' }] }] });
-  assert.deepEqual(w.nodes.map((n) => n.kind), ['image-feature']);
+// image-feature is compiled again: the malformed featureText rule is a raw template row that keeps the builder newlines.
+test('image-feature is compiled: it leaves builderStyling, and a waiting kind is still named', () => {
+  assert.ok(KIND_CSS_KINDS.includes('image-feature'));
+  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'image-feature' }), type: 'element' }, { ...makeLeaf({ meta: 'nav-menu' }), type: 'element' }] }] });
+  assert.deepEqual(w.nodes.map((n) => n.kind), ['nav-menu']);
 });

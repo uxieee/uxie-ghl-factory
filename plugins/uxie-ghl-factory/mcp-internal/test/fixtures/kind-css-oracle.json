@@ -13491,6 +13491,3262 @@
     "count": 460,
     "sha256": "d4342a41a54dfeefcb846f507187a90559f19b45f302a5df956f372e8b774bf2"
    }
+  ],
+  "social-share-blog": [
+   {
+    "deltas": [],
+    "count": 28,
+    "sha256": "4267eb9b7abb18b3ccda7ab905d1ed1eaf1befac52aa587b6b465798cde42b9c",
+    "declarations": [
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .social-share-icons-container|flex-wrap:wrap",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .social-share-icons-container|justify-content:center",
+     "|#__ID__ .social-share-blog-container|align-items:center",
+     "|#__ID__ .social-share-blog-container|background-color:#ffffff",
+     "|#__ID__ .social-share-blog-container|display:flex",
+     "|#__ID__ .social-share-blog-container|flex-direction:column",
+     "|#__ID__ .social-share-blog-heading|color:#000000",
+     "|#__ID__ .social-share-blog-heading|font-family:var(--headlinefont)",
+     "|#__ID__ .social-share-blog-heading|font-size:16px",
+     "|#__ID__ .social-share-blog-heading|font-style:bold",
+     "|#__ID__ .social-share-blog-heading|font-weight:300",
+     "|#__ID__ .social-share-blog-heading|text-decoration:none",
+     "|#__ID__ .social-share-blog-heading|text-transform:capitalize",
+     "|#__ID__ .social-share-icon .facebook|background:#4E92EA",
+     "|#__ID__ .social-share-icon .linkedin|background:#357CC5",
+     "|#__ID__ .social-share-icon .mail|background:#7E889A",
+     "|#__ID__ .social-share-icon .pinterest|background:#D42C3F",
+     "|#__ID__ .social-share-icon .twitter|background:#585858",
+     "|#__ID__ .social-share-icons-container .social-share-blog-title|color:#000000",
+     "|#__ID__ .social-share-icons-container .social-share-blog-title|font-family:var(--headlinefont)",
+     "|#__ID__ .social-share-icons-container .social-share-blog-title|font-size:12px",
+     "|#__ID__ .social-share-icons-container .social-share-blog-title|font-style:bold",
+     "|#__ID__ .social-share-icons-container .social-share-blog-title|font-weight:300",
+     "|#__ID__ .social-share-icons-container .social-share-blog-title|text-decoration:none",
+     "|#__ID__ .social-share-icons-container .social-share-blog-title|text-transform:capitalize",
+     "|#__ID__ .social-share-icon|border-radius:0px",
+     "|.--mobile #__ID__ .social-share-icons-container|flex-wrap:wrap",
+     "|.--mobile #__ID__ .social-share-icons-container|justify-content:center"
+    ]
+   },
+   {
+    "deltas": [
+     [
+      "extra.socialShareOption.value",
+      [
+       "mail",
+       "facebook",
+       "linkedin",
+       "twitter",
+       "pinterest"
+      ]
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.cornerRadius",
+      "0"
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.iconStyle",
+      "rounded-gray"
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.iconAlign",
+      "#123456"
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.fontColor",
+      "var(--zr2)"
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.fontWeight",
+      23
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.textStyle",
+      null
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.textTransform",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.socialShareStyle.labelText.textTransform",
+      "var(--zr2)"
+     ],
+     [
+      "extra.socialShareStyle.background.selectedOption",
+      "var(--zr2)"
+     ],
+     [
+      "extra.socialShareStyle.background.bgColor",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.socialShareStyle.background.bgImage",
+      "zr1"
+     ]
+    ],
+    "count": 27,
+    "sha256": "d4e1775f3539714472ee15aa12c02e4cfeeb26e3c28a62f5b9e7ac21cb8489d8"
+   },
+   {
+    "deltas": [
+     [
+      "extra.socialShareStyle.socialIcon.iconAlign",
+      null
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.fontSize",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.fontFamily",
+      "#123456"
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.textStyle",
+      "var(--zr2)"
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.textTransform",
+      "zr1"
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.textDecoration",
+      "zr1"
+     ],
+     [
+      "extra.socialShareStyle.labelText.fontSize",
+      11
+     ],
+     [
+      "extra.socialShareStyle.labelText.fontWeight",
+      ""
+     ],
+     [
+      "extra.socialShareStyle.labelText.fontFamily",
+      "#123456"
+     ],
+     [
+      "extra.socialShareStyle.labelText.textStyle",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.socialShareStyle.background.selectedOption",
+      "#123456"
+     ]
+    ],
+    "count": 27,
+    "sha256": "08c943e9d6f330e220ca0d114bdb946101a753b8298f92d7931979baeef997f1"
+   },
+   {
+    "deltas": [
+     [
+      "extra.socialShareOption.value",
+      [
+       "mail",
+       "facebook",
+       "linkedin",
+       "twitter",
+       "pinterest"
+      ]
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.cornerRadius",
+      "0"
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.iconStyle",
+      "var(--zr2)"
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.fontWeight",
+      11
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.fontFamily",
+      "var(--zr2)"
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.textStyle",
+      "#123456"
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.textTransform",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.textDecoration",
+      "zr1"
+     ],
+     [
+      "extra.socialShareStyle.labelText.fontColor",
+      null
+     ],
+     [
+      "extra.socialShareStyle.labelText.fontSize",
+      ""
+     ],
+     [
+      "extra.socialShareStyle.labelText.fontWeight",
+      23
+     ],
+     [
+      "extra.socialShareStyle.labelText.fontFamily",
+      "zr1"
+     ],
+     [
+      "extra.socialShareStyle.labelText.textTransform",
+      "var(--zr2)"
+     ],
+     [
+      "extra.socialShareStyle.background.selectedOption",
+      "var(--zr2)"
+     ],
+     [
+      "extra.socialShareStyle.background.bgImage",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 27,
+    "sha256": "0c63dcb502a4389a883b885cc5dc3b510709598cf3b97edf751503c8827cdce4"
+   },
+   {
+    "deltas": [
+     [
+      "extra.socialShareOption.value",
+      [
+       "mail",
+       "facebook",
+       "linkedin",
+       "twitter",
+       "pinterest",
+       "mail"
+      ]
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.iconAlign",
+      "#123456"
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.fontWeight",
+      ""
+     ],
+     [
+      "extra.socialShareStyle.labelText.fontColor",
+      null
+     ],
+     [
+      "extra.socialShareStyle.labelText.fontWeight",
+      "0"
+     ],
+     [
+      "extra.socialShareStyle.labelText.fontFamily",
+      "var(--zr2)"
+     ],
+     [
+      "extra.socialShareStyle.labelText.textStyle",
+      "var(--zr2)"
+     ],
+     [
+      "extra.socialShareStyle.labelText.textDecoration",
+      null
+     ],
+     [
+      "extra.socialShareStyle.background.selectedOption",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.socialShareStyle.background.bgImage",
+      {
+       "$absent": true
+      }
+     ]
+    ],
+    "count": 27,
+    "sha256": "5b304e922cf94015b35c7996f096598de1ffb9ad25b26a078d4b719e13d445ab"
+   },
+   {
+    "deltas": [
+     [
+      "extra.socialShareStyle.socialIcon.cornerRadius",
+      11
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.iconStyle",
+      "zr1"
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.iconAlign",
+      "var(--zr2)"
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.fontColor",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.fontFamily",
+      null
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.textTransform",
+      "zr1"
+     ],
+     [
+      "extra.socialShareStyle.labelText.fontWeight",
+      null
+     ],
+     [
+      "extra.socialShareStyle.labelText.textTransform",
+      "zr1"
+     ]
+    ],
+    "count": 28,
+    "sha256": "439dc57219648772732663fdec4030504e3706b7be464a49d3a142e8e50c17fd"
+   },
+   {
+    "deltas": [
+     [
+      "extra.socialShareStyle.socialIcon.cornerRadius",
+      ""
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.iconAlign",
+      "var(--zr2)"
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.fontWeight",
+      4
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.fontFamily",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.socialShareStyle.labelText.fontColor",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.socialShareStyle.labelText.fontWeight",
+      11
+     ],
+     [
+      "extra.socialShareStyle.background.bgColor",
+      "#123456"
+     ],
+     [
+      "extra.socialShareStyle.background.bgImage",
+      "#123456"
+     ]
+    ],
+    "count": 28,
+    "sha256": "927a28605a3240b28076978d170212dab78a0a2c96808a907ca8915be9d30ec7"
+   },
+   {
+    "deltas": [
+     [
+      "extra.socialShareStyle.socialIcon.cornerRadius",
+      4
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.iconStyle",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.iconAlign",
+      "#123456"
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.fontSize",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.textTransform",
+      "#123456"
+     ],
+     [
+      "extra.socialShareStyle.labelText.fontColor",
+      "var(--zr2)"
+     ],
+     [
+      "extra.socialShareStyle.labelText.textTransform",
+      null
+     ],
+     [
+      "extra.socialShareStyle.background.bgColor",
+      "#123456"
+     ],
+     [
+      "extra.socialShareStyle.background.bgImage",
+      "#123456"
+     ]
+    ],
+    "count": 28,
+    "sha256": "4c9f35cac70ecb1f1c961cae7dfc63ebe92412c19ac83f381a89b630afa2fd10"
+   },
+   {
+    "deltas": [
+     [
+      "extra.socialShareStyle.socialIcon.cornerRadius",
+      ""
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.fontSize",
+      23
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.textDecoration",
+      "var(--zr2)"
+     ],
+     [
+      "extra.socialShareStyle.labelText.textStyle",
+      null
+     ],
+     [
+      "extra.socialShareStyle.labelText.textTransform",
+      "var(--zr2)"
+     ],
+     [
+      "extra.socialShareStyle.background.selectedOption",
+      null
+     ],
+     [
+      "extra.socialShareStyle.background.bgColor",
+      "zr1"
+     ]
+    ],
+    "count": 27,
+    "sha256": "87cba1c541097127f08b8c701b5c9ea4147b4642f9c12ec14d8a646e7fe62f25"
+   },
+   {
+    "deltas": [
+     [
+      "extra.socialShareOption.value",
+      [
+       "mail",
+       "facebook",
+       "linkedin",
+       "twitter",
+       "pinterest",
+       "mail"
+      ]
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.iconAlign",
+      null
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.fontSize",
+      23
+     ],
+     [
+      "extra.socialShareStyle.socialIcon.textStyle",
+      "#123456"
+     ],
+     [
+      "extra.socialShareStyle.labelText.fontColor",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.socialShareStyle.labelText.fontWeight",
+      23
+     ],
+     [
+      "extra.socialShareStyle.labelText.fontFamily",
+      "#123456"
+     ],
+     [
+      "extra.socialShareStyle.labelText.textTransform",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.socialShareStyle.background.bgColor",
+      "zr1"
+     ]
+    ],
+    "count": 28,
+    "sha256": "3e2b2bc1db33bf92c4a36b593e2718a4d311a66953c013bb5dbdaaa7d131bf5f"
+   }
+  ],
+  "upsell": [
+   {
+    "deltas": [],
+    "count": 68,
+    "sha256": "b406e13684abbebae9e222c379b538fc97599bd1dc0a3a8aa6a4cc04b5a80d57",
+    "declarations": [
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .ec-product-detail-price-discount|font-size:14px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .ec-product-detail-price-discount|font-weight:400 !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .ec-product-detail-product-name|color:var(--black)",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .ec-product-detail-product-name|font-size:14px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .ec-product-detail-product-name|font-weight:400 !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .ec-product-detail-product-name|width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .ec-product-detail-product-price|color:var(--black)",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .ec-product-detail-product-price|font-size:16px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .ec-product-detail-product-price|font-weight:400 !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .ec-product-detail-price-discount|font-size:16px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .ec-product-detail-price-discount|font-weight:400 !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .ec-product-detail-product-name|font-size:16px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .ec-product-detail-product-name|font-weight:400 !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .ec-product-detail-product-price|font-size:18px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .ec-product-detail-product-price|font-weight:400 !important",
+     "|#__ID__ .ec-product-detail-price-discount|color:#12B76A",
+     "|#__ID__ .ec-product-detail-price-discount|font-family:var(--headlinefont)",
+     "|#__ID__ .ec-product-detail-price-discount|font-size:16px",
+     "|#__ID__ .ec-product-detail-price-discount|font-weight:400 !important",
+     "|#__ID__ .ec-product-detail-product-name|color:var(--black)",
+     "|#__ID__ .ec-product-detail-product-name|font-family:var(--headlinefont)",
+     "|#__ID__ .ec-product-detail-product-name|font-size:16px",
+     "|#__ID__ .ec-product-detail-product-name|font-weight:400 !important",
+     "|#__ID__ .ec-product-detail-product-price|color:var(--black)",
+     "|#__ID__ .ec-product-detail-product-price|font-family:var(--headlinefont)",
+     "|#__ID__ .ec-product-detail-product-price|font-size:18px",
+     "|#__ID__ .ec-product-detail-product-price|font-weight:400 !important",
+     "|#__ID__ .ec-quantity-input-container button|color:#101828",
+     "|#__ID__ .ec-quantity-input-container input|background-color:#FFFFFF",
+     "|#__ID__ .ec-quantity-input-container input|color:#101828",
+     "|#__ID__ .ec-quantity-input-container svg|fill:#101828",
+     "|#__ID__ .ec-quantity-input-container|background-color:#FFFFFF",
+     "|#__ID__ .ec-quantity-input-container|border-color:#D0D5DD",
+     "|#__ID__ .ec-quantity-input-container|color:#101828",
+     "|#__ID__ .ec-subscription-description|color:var(--black)",
+     "|#__ID__ .ec-subscription-description|font-family:var(--headlinefont)",
+     "|#__ID__ .ec-subscription-description|font-size:12px",
+     "|#__ID__ .ec-subscription-description|margin-bottom:24px",
+     "|#__ID__ .ec-subscription-pill|background:#F9FAFB",
+     "|#__ID__ .ec-subscription-pill|border-radius:9999px",
+     "|#__ID__ .ec-subscription-pill|color:#344054",
+     "|#__ID__ .ec-subscription-pill|font-size:12px",
+     "|#__ID__ .ec-subscription-pill|font-weight:500",
+     "|#__ID__ .ec-subscription-pill|padding:2px 10px",
+     "|#__ID__ .pdp-modal-view-details-link|color:#155EEF",
+     "|#__ID__ .primary-btn|background-color:#155EEF",
+     "|#__ID__ .primary-btn|border:1px solid transparent",
+     "|#__ID__ .primary-btn|color:white",
+     "|#__ID__ .shipping-blocked-alert|--bse-bg:#FFFBFA",
+     "|#__ID__ .shipping-blocked-alert|--bse-border:#FDA29B",
+     "|#__ID__ .shipping-blocked-alert|--bse-text:#B42318",
+     "|#__ID__ .upsell-variant-dropdown option|background-color:#FFFFFF",
+     "|#__ID__ .upsell-variant-dropdown option|color:#101828",
+     "|#__ID__ .upsell-variant-dropdown|background-color:#FFFFFF",
+     "|#__ID__ .upsell-variant-dropdown|border-color:#D0D5DD",
+     "|#__ID__ .upsell-variant-dropdown|color:#101828",
+     "|#__ID__ .variant-dropdown option|background-color:#FFFFFF",
+     "|#__ID__ .variant-dropdown option|color:#101828",
+     "|#__ID__ .variant-dropdown|background-color:#FFFFFF",
+     "|#__ID__ .variant-dropdown|border-color:#D0D5DD",
+     "|#__ID__ .variant-dropdown|color:#101828",
+     "|#__ID__ .variant-heading|color:#344054",
+     "|#__ID__ .variant-pill-selected|background-color:#EFF4FF",
+     "|#__ID__ .variant-pill-selected|border-color:#155EEF",
+     "|#__ID__ .variant-pill-selected|color:#155EEF",
+     "|#__ID__ .variant-pill-unselected|background-color:#FFFFFF",
+     "|#__ID__ .variant-pill-unselected|border-color:#D0D5DD",
+     "|#__ID__ .variant-pill-unselected|color:#667085"
+    ]
+   },
+   {
+    "deltas": [
+     [
+      "extra.variantsStyling.pillColors.value.selectedBg",
+      null
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.unselectedText",
+      "#123456"
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.unselectedBg",
+      "#123456"
+     ],
+     [
+      "extra.variantsStyling.dropdownColors.value.border",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.variantsStyling.quantityColors.value.border",
+      "#123456"
+     ],
+     [
+      "extra.featureHeadlineDesktopFontSize.value",
+      4
+     ],
+     [
+      "extra.featureHeadlineMobileFontSize.value",
+      4
+     ],
+     [
+      "extra.mobileFontSize.value",
+      "0"
+     ],
+     [
+      "extra.priceDiscountTabletFontSize.value",
+      11
+     ],
+     [
+      "styles.productPriceColor.value",
+      "zr1"
+     ],
+     [
+      "styles.priceDiscountFontFamily.value",
+      "zr1"
+     ],
+     [
+      "styles.fontWeightSub.desktop",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.fontWeightExtra.mobile",
+      null
+     ],
+     [
+      "styles.blockShippingErrorBorderColor.value",
+      "#123456"
+     ]
+    ],
+    "count": 67,
+    "sha256": "ccf764a0406fe64bc48b1f8a31393454574fd70910fc2e82a94b8b6df673c70c"
+   },
+   {
+    "deltas": [
+     [
+      "extra.variantsStyling.dropdownColors.value.border",
+      null
+     ],
+     [
+      "extra.variantsStyling.quantityColors.value.text",
+      null
+     ],
+     [
+      "extra.variantsStyling.quantityColors.value.background",
+      "zr1"
+     ],
+     [
+      "extra.variantsStyling.quantityColors.value.border",
+      "var(--zr2)"
+     ],
+     [
+      "extra.featureHeadlineDesktopFontSize.value",
+      ""
+     ],
+     [
+      "extra.mobileFontSize.value",
+      4
+     ],
+     [
+      "extra.priceDiscountDesktopFontSize.value",
+      ""
+     ],
+     [
+      "extra.priceDiscountTabletFontSize.value",
+      null
+     ],
+     [
+      "styles.productPriceColor.value",
+      null
+     ],
+     [
+      "styles.buttonColor.value",
+      "#123456"
+     ],
+     [
+      "styles.productPriceFontFamily.value",
+      "zr1"
+     ],
+     [
+      "styles.fontWeightExtra.desktop",
+      "zr1"
+     ]
+    ],
+    "count": 68,
+    "sha256": "452088194da3c369ed5786afe80049ba361a2935ed05fca43626b79f5cd2abf0"
+   },
+   {
+    "deltas": [
+     [
+      "extra.variantsStyling.pillColors.value.selectedBg",
+      null
+     ],
+     [
+      "extra.variantsStyling.dropdownColors.value.border",
+      "var(--zr2)"
+     ],
+     [
+      "extra.variantsStyling.labelColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.variantsStyling.quantityColors.value.text",
+      "var(--zr2)"
+     ],
+     [
+      "extra.variantsStyling.quantityColors.value.border",
+      "var(--zr2)"
+     ],
+     [
+      "extra.desktopFontSize.value",
+      23
+     ],
+     [
+      "extra.mobileFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.priceDiscountColor.value",
+      ""
+     ],
+     [
+      "styles.buttonTextColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.productNameFontFamily.value",
+      "#123456"
+     ],
+     [
+      "styles.productPriceFontFamily.value",
+      "#123456"
+     ],
+     [
+      "styles.blockShippingErrorTextColor.value",
+      "#123456"
+     ]
+    ],
+    "count": 68,
+    "sha256": "ea5c8f5cda286e992038e5d0c1b8310df4db0083658c79dd6ed6705e45c73c9e"
+   },
+   {
+    "deltas": [
+     [
+      "extra.variantsStyling.pillColors.value.selectedText",
+      "#123456"
+     ],
+     [
+      "extra.variantsStyling.dropdownColors.value.border",
+      "zr1"
+     ],
+     [
+      "extra.variantsStyling.labelColor.value",
+      ""
+     ],
+     [
+      "extra.variantsStyling.quantityColors.value.border",
+      "zr1"
+     ],
+     [
+      "extra.featureHeadlineMobileFontSize.value",
+      "0"
+     ],
+     [
+      "extra.priceDiscountDesktopFontSize.value",
+      0
+     ],
+     [
+      "extra.priceDiscountTabletFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.productPriceColor.value",
+      "zr1"
+     ],
+     [
+      "styles.buttonColor.value",
+      "zr1"
+     ],
+     [
+      "styles.productPriceFontFamily.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.priceDiscountFontFamily.value",
+      "zr1"
+     ],
+     [
+      "styles.fontWeightSub.desktop",
+      "zr1"
+     ],
+     [
+      "styles.fontWeightSub.mobile",
+      ""
+     ],
+     [
+      "styles.blockShippingErrorBgColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.blockShippingErrorTextColor.value",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 68,
+    "sha256": "2a882e91df3ff48c65a775a264ea875c693f85d89c0e8a54a357462e09b22781"
+   },
+   {
+    "deltas": [
+     [
+      "extra.variantsStyling.pillColors.value.selectedBg",
+      "var(--zr2)"
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.selectedBorder",
+      null
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.unselectedText",
+      "#123456"
+     ],
+     [
+      "extra.variantsStyling.dropdownColors.value.border",
+      "#123456"
+     ],
+     [
+      "extra.variantsStyling.quantityColors.value.text",
+      "#123456"
+     ],
+     [
+      "extra.variantsStyling.quantityColors.value.background",
+      "var(--zr2)"
+     ],
+     [
+      "extra.desktopFontSize.value",
+      ""
+     ],
+     [
+      "extra.priceDiscountDesktopFontSize.value",
+      4
+     ],
+     [
+      "extra.priceDiscountTabletFontSize.value",
+      null
+     ],
+     [
+      "styles.productPriceColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.productNameFontFamily.value",
+      null
+     ],
+     [
+      "styles.productPriceFontFamily.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.fontWeight.desktop",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.fontWeightSub.mobile",
+      "zr1"
+     ]
+    ],
+    "count": 67,
+    "sha256": "4e924ffe1e47d01e6146aab99257f71257757a9522a9a3259b7dbf4a9843ceaf"
+   },
+   {
+    "deltas": [
+     [
+      "extra.variantsStyling.pillColors.value.selectedText",
+      "#123456"
+     ],
+     [
+      "extra.mobileFontSize.value",
+      "0"
+     ],
+     [
+      "extra.priceDiscountDesktopFontSize.value",
+      23
+     ],
+     [
+      "extra.priceDiscountMobileFontSize.value",
+      0
+     ],
+     [
+      "extra.priceDiscountTabletFontSize.value",
+      null
+     ],
+     [
+      "styles.productNameColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.buttonTextColor.value",
+      "zr1"
+     ],
+     [
+      "styles.priceDiscountFontFamily.value",
+      "#123456"
+     ],
+     [
+      "styles.fontWeight.desktop",
+      null
+     ],
+     [
+      "styles.fontWeight.mobile",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.fontWeightExtra.desktop",
+      "var(--zr2)"
+     ],
+     [
+      "styles.blockShippingErrorTextColor.value",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 67,
+    "sha256": "d977ff929c72258f914993728805f976cd462e5a5b4f29ff3a03bb2833918958"
+   },
+   {
+    "deltas": [
+     [
+      "extra.variantsStyling.pillColors.value.selectedText",
+      "zr1"
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.selectedBg",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.selectedBorder",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.unselectedBorder",
+      "var(--zr2)"
+     ],
+     [
+      "extra.variantsStyling.dropdownColors.value.text",
+      "#123456"
+     ],
+     [
+      "extra.variantsStyling.quantityColors.value.background",
+      "zr1"
+     ],
+     [
+      "extra.variantsStyling.quantityColors.value.border",
+      "var(--zr2)"
+     ],
+     [
+      "extra.desktopFontSize.value",
+      23
+     ],
+     [
+      "extra.priceDiscountTabletFontSize.value",
+      ""
+     ],
+     [
+      "styles.productPriceFontFamily.value",
+      "#123456"
+     ],
+     [
+      "styles.fontWeight.desktop",
+      ""
+     ],
+     [
+      "styles.blockShippingErrorBgColor.value",
+      "zr1"
+     ]
+    ],
+    "count": 68,
+    "sha256": "e6be5356e4395904702955e69874bb4498b2eac3f747b16502094d4b746b444a"
+   },
+   {
+    "deltas": [
+     [
+      "extra.variantsStyling.pillColors.value.unselectedBg",
+      "#123456"
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.unselectedBorder",
+      "zr1"
+     ],
+     [
+      "extra.variantsStyling.labelColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.featureHeadlineMobileFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.buttonColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.buttonBorderColor.value",
+      ""
+     ],
+     [
+      "styles.productNameFontFamily.value",
+      "zr1"
+     ],
+     [
+      "styles.productPriceFontFamily.value",
+      "zr1"
+     ],
+     [
+      "styles.priceDiscountFontFamily.value",
+      "zr1"
+     ],
+     [
+      "styles.fontWeightSub.mobile",
+      null
+     ],
+     [
+      "styles.fontWeightExtra.desktop",
+      ""
+     ],
+     [
+      "styles.fontWeightExtra.mobile",
+      "#123456"
+     ]
+    ],
+    "count": 68,
+    "sha256": "b09ad45c73fbb8dab05098af246aafcb4e49b8eb6b49f26f713f473f6332e755"
+   },
+   {
+    "deltas": [
+     [
+      "extra.variantsStyling.pillColors.value.selectedText",
+      "zr1"
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.unselectedText",
+      "zr1"
+     ],
+     [
+      "extra.variantsStyling.quantityColors.value.text",
+      "zr1"
+     ],
+     [
+      "extra.featureHeadlineDesktopFontSize.value",
+      23
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.value",
+      11
+     ],
+     [
+      "styles.productPriceColor.value",
+      "zr1"
+     ],
+     [
+      "styles.buttonColor.value",
+      "#123456"
+     ],
+     [
+      "styles.fontWeight.desktop",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.fontWeightExtra.desktop",
+      ""
+     ],
+     [
+      "styles.blockShippingErrorBorderColor.value",
+      "#123456"
+     ]
+    ],
+    "count": 67,
+    "sha256": "595556583b1fcd01b329cd9fbcbf062606dfd1a259698f3fef3fd2b8278843d0"
+   }
+  ],
+  "store-custom-product-detail": [
+   {
+    "deltas": [],
+    "count": 218,
+    "sha256": "96b3f10ad8db9efbae302a2ed522e6701f8dbc1fac82e174e50c78d64f110a75",
+    "declarations": [
+     "@container (max-width: 213px)|#__ID__ .quantity-container|max-width:464px !important",
+     "@container (max-width: 213px)|#__ID__ .quantity-container|width:100% !important",
+     "@container (max-width: 213px)|#__ID__ .variants-container|min-width:100% !important",
+     "@container (max-width: 213px)|#__ID__ .variants-container|padding-right:0 !important",
+     "@container (max-width: 213px)|#__ID__ .variants-wrapper|display:grid !important",
+     "@container (max-width: 213px)|#__ID__ .variants-wrapper|gap:10px !important",
+     "@container (max-width: 213px)|#__ID__ .variants-wrapper|grid-template-columns:repeat(1, minmax(0, 1fr)) !important",
+     "@container (max-width: 900px)|#__ID__ .c-product-details|box-sizing:border-box !important",
+     "@container (max-width: 900px)|#__ID__ .c-product-details|container-type:inline-size",
+     "@container (max-width: 900px)|#__ID__ .c-product-details|flex-basis:100% !important",
+     "@container (max-width: 900px)|#__ID__ .c-product-details|flex-grow:0 !important",
+     "@container (max-width: 900px)|#__ID__ .c-product-details|flex-shrink:0 !important",
+     "@container (max-width: 900px)|#__ID__ .c-product-details|max-width:100% !important",
+     "@container (max-width: 900px)|#__ID__ .c-product-details|min-width:100% !important",
+     "@container (max-width: 900px)|#__ID__ .c-product-details|order:0 !important",
+     "@container (max-width: 900px)|#__ID__ .c-product-details|width:100% !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image-container .image-wrapper|box-sizing:border-box !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image-container .image-wrapper|max-width:100% !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image-container .image-wrapper|min-width:100% !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image-container .image-wrapper|overflow:hidden !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image-container .image-wrapper|width:100% !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image-container|flex-basis:100% !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image-container|flex-grow:0 !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image-container|flex-shrink:0 !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image-container|height:auto !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image-container|max-width:100% !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image-container|min-width:100% !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image-container|order:0 !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image-container|overflow:hidden !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image-container|position:relative !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image-container|top:0 !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image-container|width:100% !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image|aspect-ratio:1 !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image|height:auto !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image|object-fit:cover !important",
+     "@container (max-width: 900px)|#__ID__ .hl-product-image|width:100% !important",
+     "@container (max-width: 900px)|#__ID__ .product-detail-container|align-items:stretch !important",
+     "@container (max-width: 900px)|#__ID__ .product-detail-container|flex-direction:column !important",
+     "@container (max-width: 900px)|#__ID__ .product-detail-container|gap:40px !important",
+     "@container (max-width: 900px)|#__ID__ .product-detail-container|justify-content:flex-start !important",
+     "@container (min-width: 901px)|#__ID__ .c-product-details|container-type:inline-size",
+     "@container (min-width: 901px)|#__ID__ .c-product-details|flex-basis:auto !important",
+     "@container (min-width: 901px)|#__ID__ .c-product-details|flex-grow:0 !important",
+     "@container (min-width: 901px)|#__ID__ .c-product-details|flex-shrink:1 !important",
+     "@container (min-width: 901px)|#__ID__ .c-product-details|max-width:625px !important",
+     "@container (min-width: 901px)|#__ID__ .c-product-details|min-width:320px !important",
+     "@container (min-width: 901px)|#__ID__ .c-product-details|order:2 !important",
+     "@container (min-width: 901px)|#__ID__ .c-product-details|width:calc(100% - 50% - 40px) !important",
+     "@container (min-width: 901px)|#__ID__ .hl-product-image-container|flex-grow:0 !important",
+     "@container (min-width: 901px)|#__ID__ .hl-product-image-container|flex-shrink:0 !important",
+     "@container (min-width: 901px)|#__ID__ .hl-product-image-container|max-width:50% !important",
+     "@container (min-width: 901px)|#__ID__ .hl-product-image-container|min-width:50% !important",
+     "@container (min-width: 901px)|#__ID__ .hl-product-image-container|order:1 !important",
+     "@container (min-width: 901px)|#__ID__ .hl-product-image-container|width:50% !important",
+     "@container (min-width: 901px)|#__ID__ .hl-product-image|aspect-ratio:1 !important",
+     "@container (min-width: 901px)|#__ID__ .hl-product-image|height:auto !important",
+     "@container (min-width: 901px)|#__ID__ .hl-product-image|object-fit:cover !important",
+     "@container (min-width: 901px)|#__ID__ .hl-product-image|width:100% !important",
+     "@container (min-width: 901px)|#__ID__ .product-detail-container|flex-direction:row !important",
+     "@container (min-width: 901px)|#__ID__ .product-detail-container|gap:40px !important",
+     "@container (min-width: 901px)|#__ID__ .product-detail-container|justify-content:left !important",
+     "@container (min-width: 901px)|#__ID__ .quantity-container|max-width:464px !important",
+     "@container (min-width: 901px)|#__ID__ .quantity-container|width:100% !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .c-product-details|margin-left:0 !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .c-product-details|max-width:100% !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .c-product-details|min-width:100% !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .c-product-details|width:100% !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-detail-price-discount|font-size:14px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-detail-price-discount|font-weight:400 !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-detail-product-name|color:var(--black)",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-detail-product-name|font-size:14px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-detail-product-name|font-weight:400 !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-detail-product-name|width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-detail-product-price|color:var(--black)",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-detail-product-price|font-size:16px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-detail-product-price|font-weight:400 !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-image-container|max-width:100% !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-image-container|min-width:100% !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-image-container|width:100% !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-image|height:360px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-image|width:100% !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-list-item-details .ecomm-price-desktop-container|display:none",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-list-item-details .ecomm-price-mobile-container|display:flex",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-list-item-details .ecomm-price-mobile-container|flex-direction:column",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-list-item-details .ecomm-price-mobile-container|flex-wrap:wrap",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-list-item-details .ecomm-price-mobile-container|gap:4px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-list-price-discount|font-size:14px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-list-price-discount|font-weight:400",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-list-price-override|font-size:14px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-list-product-name|color:var(--black)",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-list-product-name|font-size:16px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-list-product-name|font-weight:400",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-list-product-name|width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-list-product-price|font-size:16px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-product-list-product-price|font-weight:400",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-related-products-heading|font-size:18px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .product-detail-container|flex-direction:column !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .product-detail-container|gap:0 !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .product-detail-container|justify-content:center !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .product-list-container|grid-template-columns:repeat(2, minmax(0, 1fr))",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-product-detail-price-discount|font-size:16px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-product-detail-price-discount|font-weight:400 !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-product-detail-product-name|font-size:16px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-product-detail-product-name|font-weight:400 !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-product-detail-product-price|font-size:18px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-product-detail-product-price|font-weight:400 !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-product-list-price-discount|font-size:16px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-product-list-price-discount|font-weight:400",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-product-list-product-name|font-size:16px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-product-list-product-name|font-weight:400",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-product-list-product-price|font-size:18px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-product-list-product-price|font-weight:400",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-related-products-heading|font-size:24px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .product-list-container|grid-template-columns:repeat(, minmax(0, 1fr))",
+     "|#__ID__ .clear-filter-button|color:#004EEB",
+     "|#__ID__ .description-full|margin-top:24px",
+     "|#__ID__ .description|margin-top:24px",
+     "|#__ID__ .ec-full-star|fill:#FDB022",
+     "|#__ID__ .ec-progress-star|background-color:#FDB022",
+     "|#__ID__ .ec-progress-star|z-index:2",
+     "|#__ID__ .ec-review-stars|color:#000",
+     "|#__ID__ .ec-subscription-description|color:var(--black)",
+     "|#__ID__ .ec-subscription-description|font-family:var(--headlinefont)",
+     "|#__ID__ .ec-subscription-description|font-size:12px",
+     "|#__ID__ .ec-subscription-pill.ec-subscription-pill--pdp|background:#FFF4ED",
+     "|#__ID__ .ec-subscription-pill.ec-subscription-pill--pdp|border-radius:9999px",
+     "|#__ID__ .ec-subscription-pill.ec-subscription-pill--pdp|color:#E62E05",
+     "|#__ID__ .ec-subscription-pill.ec-subscription-pill--pdp|font-size:12px",
+     "|#__ID__ .ec-subscription-pill.ec-subscription-pill--pdp|font-weight:500",
+     "|#__ID__ .ec-subscription-pill.ec-subscription-pill--pdp|padding:2px 10px",
+     "|#__ID__ .ec-wishlist-button|background:var(--white)",
+     "|#__ID__ .hl-pdp-quantity-input button|color:#101828",
+     "|#__ID__ .hl-pdp-quantity-input input|background-color:#FFFFFF",
+     "|#__ID__ .hl-pdp-quantity-input input|color:#101828",
+     "|#__ID__ .hl-pdp-quantity-input|background-color:#FFFFFF",
+     "|#__ID__ .hl-pdp-quantity-input|border-color:#D0D5DD",
+     "|#__ID__ .hl-pdp-quantity-input|color:#101828",
+     "|#__ID__ .hl-product-detail-price-discount|color:#12B76A",
+     "|#__ID__ .hl-product-detail-price-discount|font-family:var(--headlinefont)",
+     "|#__ID__ .hl-product-detail-price-discount|font-size:16px",
+     "|#__ID__ .hl-product-detail-price-discount|font-weight:400 !important",
+     "|#__ID__ .hl-product-detail-product-name|color:var(--black)",
+     "|#__ID__ .hl-product-detail-product-name|font-family:var(--headlinefont)",
+     "|#__ID__ .hl-product-detail-product-name|font-size:16px",
+     "|#__ID__ .hl-product-detail-product-name|font-weight:400 !important",
+     "|#__ID__ .hl-product-detail-product-price|color:var(--black)",
+     "|#__ID__ .hl-product-detail-product-price|font-family:var(--headlinefont)",
+     "|#__ID__ .hl-product-detail-product-price|font-size:18px",
+     "|#__ID__ .hl-product-detail-product-price|font-weight:400 !important",
+     "|#__ID__ .hl-product-detail-selectors|color:#000000",
+     "|#__ID__ .hl-product-list-price-discount|color:#12B76A",
+     "|#__ID__ .hl-product-list-price-discount|font-family:var(--headlinefont)",
+     "|#__ID__ .hl-product-list-price-discount|font-size:16px",
+     "|#__ID__ .hl-product-list-price-discount|font-weight:400",
+     "|#__ID__ .hl-product-list-price-override|color:var(--black)",
+     "|#__ID__ .hl-product-list-price-override|font-family:var(--headlinefont)",
+     "|#__ID__ .hl-product-list-price-override|font-size:16px",
+     "|#__ID__ .hl-product-list-price-override|opacity:50%",
+     "|#__ID__ .hl-product-list-product-name|color:var(--black)",
+     "|#__ID__ .hl-product-list-product-name|font-size:16px",
+     "|#__ID__ .hl-product-list-product-name|font-weight:400 !important",
+     "|#__ID__ .hl-product-list-product-name|width:100%",
+     "|#__ID__ .hl-product-list-product-price|color:var(--black)",
+     "|#__ID__ .hl-product-list-product-price|font-family:var(--headlinefont)",
+     "|#__ID__ .hl-product-list-product-price|font-size:18px",
+     "|#__ID__ .hl-product-list-product-price|font-weight:400",
+     "|#__ID__ .hl-related-products-heading|color:var(--black)",
+     "|#__ID__ .hl-related-products-heading|font-family:var(--headlinefont)",
+     "|#__ID__ .hl-related-products-heading|font-size:24px",
+     "|#__ID__ .hl-related-products-heading|font-weight:500",
+     "|#__ID__ .hl-related-products-heading|margin:32px 8px",
+     "|#__ID__ .modal-content|background:#ffffff",
+     "|#__ID__ .pdp-modal-view-details-link|color:var(--secondary)",
+     "|#__ID__ .primary-btn:hover|box-shadow:0px 0px 1px 1px var(--secondary)",
+     "|#__ID__ .primary-btn|background-color:var(--secondary)",
+     "|#__ID__ .primary-btn|border:1px solid transparent",
+     "|#__ID__ .primary-btn|color:var(--white)",
+     "|#__ID__ .primary-btn|max-width:464px",
+     "|#__ID__ .primary-btn|transition:box-shadow 0.1s ease-in-out, transform 0.3s ease-in-out",
+     "|#__ID__ .product-detail-container|--pdp-collapse-breakpoint:320px",
+     "|#__ID__ .product-detail-container|--pdp-container-collapse-breakpoint:900px",
+     "|#__ID__ .product-detail-container|--pdp-details-max-width:480px",
+     "|#__ID__ .product-detail-container|--pdp-details-min-width:320px",
+     "|#__ID__ .product-detail-container|background-color:var(--transparent)",
+     "|#__ID__ .product-detail-container|container-type:inline-size",
+     "|#__ID__ .product-detail-container|flex-direction:row",
+     "|#__ID__ .product-list-container|display:grid",
+     "|#__ID__ .product-list-container|gap:16px",
+     "|#__ID__ .product-list-container|grid-template-columns:repeat(3, minmax(0, 1fr))",
+     "|#__ID__ .secondary-btn:hover|box-shadow:0px 0px 1px 1px var(--secondary)",
+     "|#__ID__ .secondary-btn|background-color:transparent",
+     "|#__ID__ .secondary-btn|border:1px solid var(--secondary)",
+     "|#__ID__ .secondary-btn|color:var(--secondary)",
+     "|#__ID__ .secondary-btn|max-width:464px",
+     "|#__ID__ .secondary-btn|transition:box-shadow 0.1s ease-in-out, transform 0.3s ease-in-out",
+     "|#__ID__ .show-more|color:#8f8585ff !important",
+     "|#__ID__ .upsell-variant-pill-selected|background-color:#EFF4FF",
+     "|#__ID__ .upsell-variant-pill-selected|border-color:#155EEF",
+     "|#__ID__ .upsell-variant-pill-selected|color:#155EEF",
+     "|#__ID__ .upsell-variant-pill-unselected|background-color:#FFFFFF",
+     "|#__ID__ .upsell-variant-pill-unselected|border-color:#D0D5DD",
+     "|#__ID__ .upsell-variant-pill-unselected|color:#667085",
+     "|#__ID__ .variant-dropdown option|background-color:#FFFFFF",
+     "|#__ID__ .variant-dropdown option|color:#101828",
+     "|#__ID__ .variant-dropdown|background-color:#FFFFFF",
+     "|#__ID__ .variant-dropdown|border-color:#D0D5DD",
+     "|#__ID__ .variant-dropdown|color:#101828",
+     "|#__ID__ .variant-heading|color:#344054",
+     "|#__ID__ .variant-pill-selected|background-color:#EFF4FF",
+     "|#__ID__ .variant-pill-selected|border-color:#155EEF",
+     "|#__ID__ .variant-pill-selected|color:#155EEF",
+     "|#__ID__ .variant-pill-unselected|background-color:#FFFFFF",
+     "|#__ID__ .variant-pill-unselected|border-color:#D0D5DD",
+     "|#__ID__ .variant-pill-unselected|color:#667085",
+     "|#__ID__ .variants-wrapper-container|max-width:464px",
+     "|#__ID__ .write-review-btn|background-color:#EFF4FF",
+     "|#__ID__ .write-review-btn|color:#004EEB",
+     "|.ec-half-star|fill:#FDB022"
+    ]
+   },
+   {
+    "deltas": [
+     [
+      "extra.alignImage.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.desktopColumns.value",
+      4
+     ],
+     [
+      "extra.mobileColumns.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.selectedText",
+      "#123456"
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.selectedBg",
+      null
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.unselectedText",
+      "zr1"
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.unselectedBorder",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.variantsStyling.quantityColors.value.text",
+      "var(--zr2)"
+     ],
+     [
+      "extra.featureHeadlineMobileFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.priceDiscountMobileFontSize.value",
+      ""
+     ],
+     [
+      "extra.overrideDescriptionStyles.value",
+      true
+     ],
+     [
+      "extra.priceDiscountTabletFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.relatedProductsTabletFontSize.value",
+      "0"
+     ],
+     [
+      "styles.productPriceColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.buttonColor.value",
+      ""
+     ],
+     [
+      "styles.productPriceFontFamily.value",
+      "#123456"
+     ],
+     [
+      "styles.relatedProductsHeadingFontFamily.value",
+      null
+     ],
+     [
+      "styles.fontWeightSub.desktop",
+      null
+     ],
+     [
+      "styles.fontWeightExtra.mobile",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.subscriptionPillTextColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.reviewsAndRatingsStarColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.writeButtonBgColor.value",
+      "zr1"
+     ],
+     [
+      "styles.writeButtonColor.value",
+      null
+     ]
+    ],
+    "count": 888,
+    "sha256": "c57b4407a85ab57bb82d8b9c4019784e59fd042acb6b27b10745efaea693a24c"
+   },
+   {
+    "deltas": [
+     [
+      "extra.desktopColumns.value",
+      23
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.selectedBorder",
+      "zr1"
+     ],
+     [
+      "extra.featureHeadlineDesktopFontSize.value",
+      ""
+     ],
+     [
+      "extra.mobileFontSize.value",
+      4
+     ],
+     [
+      "extra.relatedProductsMobileFontSize.value",
+      "0"
+     ],
+     [
+      "extra.descriptionDesktopFontSize.value",
+      4
+     ],
+     [
+      "extra.descriptionMobileFontSize.value",
+      "0"
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.priceDiscountTabletFontSize.value",
+      ""
+     ],
+     [
+      "styles.relatedProductsHeadingTextColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.productNameColor.value",
+      "zr1"
+     ],
+     [
+      "styles.productPriceColor.value",
+      "zr1"
+     ],
+     [
+      "styles.secondaryColor.value",
+      ""
+     ],
+     [
+      "styles.buttonBorderColor.value",
+      null
+     ],
+     [
+      "styles.secondaryButtonTextColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.priceDiscountFontFamily.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.descriptionFontColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.fontWeightSub.desktop",
+      "zr1"
+     ],
+     [
+      "styles.subscriptionPillTextColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.showMoreButtonColor.value",
+      ""
+     ]
+    ],
+    "count": 218,
+    "sha256": "339edb505f3a46dff07176e86466fd476df3cd4d4e79cecffa60a65a10384491"
+   },
+   {
+    "deltas": [
+     [
+      "extra.alignImage.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.desktopColumns.value",
+      ""
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.selectedText",
+      "var(--zr2)"
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.unselectedBg",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.featureHeadlineMobileFontSize.value",
+      ""
+     ],
+     [
+      "extra.priceDiscountTabletFontSize.value",
+      4
+     ],
+     [
+      "styles.priceDiscountColor.value",
+      "#123456"
+     ],
+     [
+      "styles.backgroundColor.value",
+      "#123456"
+     ],
+     [
+      "styles.secondaryColor.value",
+      "#123456"
+     ],
+     [
+      "styles.buttonColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.buttonTextColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.buttonBorderColor.value",
+      null
+     ],
+     [
+      "styles.secondaryButtonTextColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.productNameFontFamily.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.productPriceFontFamily.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.relatedProductsHeadingFontFamily.value",
+      null
+     ],
+     [
+      "styles.descriptionFontFamily.value",
+      null
+     ],
+     [
+      "styles.descriptionFontWeight.desktop",
+      "#123456"
+     ],
+     [
+      "styles.fontWeight.desktop",
+      "var(--zr2)"
+     ],
+     [
+      "styles.subscriptionPillBackgroundColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.selectorsTextColor.value",
+      ""
+     ],
+     [
+      "styles.reviewsAndRatingsColor.value",
+      "zr1"
+     ]
+    ],
+    "count": 218,
+    "sha256": "53fadd97d08cd4be988e09b9d89dad8fd15fca8e937c8772cd092d1e16b50f8c"
+   },
+   {
+    "deltas": [
+     [
+      "extra.alignImage.value",
+      "right"
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.unselectedBorder",
+      "var(--zr2)"
+     ],
+     [
+      "extra.variantsStyling.dropdownColors.value.text",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.variantsStyling.dropdownColors.value.background",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.variantsStyling.quantityColors.value.text",
+      "#123456"
+     ],
+     [
+      "extra.featureHeadlineDesktopFontSize.value",
+      null
+     ],
+     [
+      "extra.featureHeadlineMobileFontSize.value",
+      4
+     ],
+     [
+      "extra.priceDiscountDesktopFontSize.value",
+      0
+     ],
+     [
+      "extra.relatedProductsMobileFontSize.value",
+      ""
+     ],
+     [
+      "extra.overrideDescriptionStyles.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.value",
+      "0"
+     ],
+     [
+      "styles.backgroundColor.value",
+      "#123456"
+     ],
+     [
+      "styles.secondaryColor.value",
+      ""
+     ],
+     [
+      "styles.buttonColor.value",
+      "#123456"
+     ],
+     [
+      "styles.buttonTextColor.value",
+      "zr1"
+     ],
+     [
+      "styles.productPriceFontFamily.value",
+      null
+     ],
+     [
+      "styles.descriptionFontFamily.value",
+      "zr1"
+     ],
+     [
+      "styles.fontWeight.desktop",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.subscriptionPillBackgroundColor.value",
+      "#123456"
+     ],
+     [
+      "styles.reviewsAndRatingsColor.value",
+      "#123456"
+     ],
+     [
+      "styles.writeButtonBgColor.value",
+      ""
+     ],
+     [
+      "styles.wishlistBackgroundColor.value",
+      "zr1"
+     ],
+     [
+      "styles.showMoreButtonColor.value",
+      null
+     ]
+    ],
+    "count": 216,
+    "sha256": "62c75616063dcb157e0fae28dd9bda0e2befa99d54ade800d2e4a243a74b1216"
+   },
+   {
+    "deltas": [
+     [
+      "extra.desktopMediaWidth.value",
+      "#123456"
+     ],
+     [
+      "extra.alignImage.value",
+      "right"
+     ],
+     [
+      "extra.mobileColumns.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.selectedText",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.selectedBg",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.selectedBorder",
+      "zr1"
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.unselectedBg",
+      "zr1"
+     ],
+     [
+      "extra.variantsStyling.dropdownColors.value.background",
+      "var(--zr2)"
+     ],
+     [
+      "extra.variantsStyling.dropdownColors.value.border",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.featureHeadlineDesktopFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.desktopFontSize.value",
+      null
+     ],
+     [
+      "extra.mobileFontSize.value",
+      23
+     ],
+     [
+      "extra.descriptionMobileFontSize.value",
+      23
+     ],
+     [
+      "styles.priceDiscountColor.value",
+      ""
+     ],
+     [
+      "styles.backgroundColor.value",
+      "var(--transparent)"
+     ],
+     [
+      "styles.secondaryColor.value",
+      "#123456"
+     ],
+     [
+      "styles.buttonColor.value",
+      "#123456"
+     ],
+     [
+      "styles.productPriceFontFamily.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.priceDiscountFontFamily.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.descriptionFontColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.descriptionBackgroundColor.value",
+      null
+     ],
+     [
+      "styles.fontWeight.desktop",
+      "var(--zr2)"
+     ],
+     [
+      "styles.fontWeightSub.desktop",
+      "var(--zr2)"
+     ],
+     [
+      "styles.fontWeightExtra.desktop",
+      "var(--zr2)"
+     ],
+     [
+      "styles.reviewsAndRatingsStarColor.value",
+      null
+     ],
+     [
+      "styles.writeButtonBgColor.value",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 218,
+    "sha256": "833f5c280158e463551f89b2f82e1bee8a127770303fca7a9831257f0f065fcd"
+   },
+   {
+    "deltas": [
+     [
+      "extra.desktopMediaWidth.value",
+      "#123456"
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.selectedBorder",
+      "var(--zr2)"
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.unselectedBorder",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.variantsStyling.dropdownColors.value.text",
+      "#123456"
+     ],
+     [
+      "extra.variantsStyling.dropdownColors.value.border",
+      null
+     ],
+     [
+      "extra.desktopFontSize.value",
+      ""
+     ],
+     [
+      "extra.overrideDescriptionStyles.value",
+      false
+     ],
+     [
+      "styles.priceDiscountColor.value",
+      null
+     ],
+     [
+      "styles.buttonColor.value",
+      ""
+     ],
+     [
+      "styles.buttonBorderColor.value",
+      ""
+     ],
+     [
+      "styles.secondaryButtonTextColor.value",
+      "#123456"
+     ],
+     [
+      "styles.productNameFontFamily.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.relatedProductsHeadingFontFamily.value",
+      null
+     ],
+     [
+      "styles.descriptionFontFamily.value",
+      ""
+     ],
+     [
+      "styles.descriptionBackgroundColor.value",
+      "zr1"
+     ],
+     [
+      "styles.descriptionFontWeight.desktop",
+      "#123456"
+     ],
+     [
+      "styles.fontWeightSub.desktop",
+      "zr1"
+     ],
+     [
+      "styles.fontWeightSub.mobile",
+      "var(--zr2)"
+     ],
+     [
+      "styles.fontWeightExtra.mobile",
+      "#123456"
+     ],
+     [
+      "styles.subscriptionPillTextColor.value",
+      "zr1"
+     ],
+     [
+      "styles.writeButtonBgColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.showMoreButtonColor.value",
+      {
+       "$absent": true
+      }
+     ]
+    ],
+    "count": 218,
+    "sha256": "f592a45407a7e9e64d0fde094762f8b3489addc8b3abf095ff02392857a12c69"
+   },
+   {
+    "deltas": [
+     [
+      "extra.desktopMediaWidth.value",
+      "medium"
+     ],
+     [
+      "extra.alignImage.value",
+      "#123456"
+     ],
+     [
+      "extra.mobileColumns.value",
+      4
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.selectedText",
+      "zr1"
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.selectedBorder",
+      "var(--zr2)"
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.unselectedBg",
+      "#123456"
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.unselectedBorder",
+      null
+     ],
+     [
+      "extra.variantsStyling.dropdownColors.value.text",
+      "zr1"
+     ],
+     [
+      "extra.variantsStyling.labelColor.value",
+      null
+     ],
+     [
+      "extra.mobileFontSize.value",
+      null
+     ],
+     [
+      "extra.overrideDescriptionStyles.value",
+      null
+     ],
+     [
+      "extra.descriptionDesktopFontSize.value",
+      4
+     ],
+     [
+      "extra.descriptionMobileFontSize.value",
+      11
+     ],
+     [
+      "extra.priceDiscountTabletFontSize.value",
+      23
+     ],
+     [
+      "styles.priceDiscountColor.value",
+      "zr1"
+     ],
+     [
+      "styles.backgroundColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.secondaryColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.secondaryButtonBorderColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.secondaryButtonTextColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.descriptionFontFamily.value",
+      null
+     ],
+     [
+      "styles.descriptionFontWeight.desktop",
+      null
+     ],
+     [
+      "styles.fontWeight.mobile",
+      "var(--zr2)"
+     ],
+     [
+      "styles.fontWeightExtra.mobile",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.subscriptionPillBackgroundColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.reviewsAndRatingsStarColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.writeButtonColor.value",
+      null
+     ]
+    ],
+    "count": 218,
+    "sha256": "20cb892b3405084221c0e08213e45a4135dfebff8d160a33a981fcd1f912e15c"
+   },
+   {
+    "deltas": [
+     [
+      "extra.variantsStyling.pillColors.value.selectedBg",
+      "var(--zr2)"
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.selectedBorder",
+      null
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.unselectedText",
+      "var(--zr2)"
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.unselectedBg",
+      null
+     ],
+     [
+      "extra.variantsStyling.pillColors.value.unselectedBorder",
+      "zr1"
+     ],
+     [
+      "extra.variantsStyling.dropdownColors.value.text",
+      null
+     ],
+     [
+      "extra.variantsStyling.quantityColors.value.text",
+      null
+     ],
+     [
+      "extra.featureHeadlineMobileFontSize.value",
+      "0"
+     ],
+     [
+      "extra.priceDiscountDesktopFontSize.value",
+      ""
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.relatedProductsHeadingTextColor.value",
+      "#123456"
+     ],
+     [
+      "styles.backgroundColor.value",
+      "var(--transparent)"
+     ],
+     [
+      "styles.buttonTextColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.productNameFontFamily.value",
+      null
+     ],
+     [
+      "styles.fontWeight.mobile",
+      "#123456"
+     ],
+     [
+      "styles.fontWeightSub.desktop",
+      "var(--zr2)"
+     ],
+     [
+      "styles.fontWeightExtra.mobile",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.showMoreButtonColor.value",
+      "zr1"
+     ]
+    ],
+    "count": 218,
+    "sha256": "3af331b1b6aa3b54091373115d274d355d04f605c9631a476256a6343edbbb0c"
+   },
+   {
+    "deltas": [
+     [
+      "extra.variantsStyling.labelColor.value",
+      ""
+     ],
+     [
+      "extra.variantsStyling.quantityColors.value.text",
+      "zr1"
+     ],
+     [
+      "extra.featureHeadlineDesktopFontSize.value",
+      23
+     ],
+     [
+      "extra.overrideDescriptionStyles.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.tabletColumns.value",
+      null
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.relatedProductsTabletFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.productNameColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.productPriceColor.value",
+      null
+     ],
+     [
+      "styles.secondaryButtonBorderColor.value",
+      ""
+     ],
+     [
+      "styles.productNameFontFamily.value",
+      null
+     ],
+     [
+      "styles.productPriceFontFamily.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.priceDiscountFontFamily.value",
+      "#123456"
+     ],
+     [
+      "styles.descriptionFontColor.value",
+      "zr1"
+     ],
+     [
+      "styles.fontWeight.mobile",
+      null
+     ],
+     [
+      "styles.fontWeightExtra.mobile",
+      "var(--zr2)"
+     ],
+     [
+      "styles.subscriptionPillTextColor.value",
+      "zr1"
+     ],
+     [
+      "styles.reviewsAndRatingsColor.value",
+      null
+     ],
+     [
+      "styles.reviewsAndRatingsStarColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.showMoreButtonColor.value",
+      "#123456"
+     ]
+    ],
+    "count": 218,
+    "sha256": "b8ef81f675c40ca5c790c9dac67e59c6054d68380b457c1821d1be4d927ae04d"
+   }
+  ],
+  "map": [
+   {
+    "deltas": [],
+    "count": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "declarations": []
+   },
+   {
+    "deltas": [],
+    "count": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "deltas": [],
+    "count": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "deltas": [],
+    "count": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "deltas": [],
+    "count": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "deltas": [],
+    "count": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "deltas": [],
+    "count": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "deltas": [],
+    "count": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "deltas": [],
+    "count": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "deltas": [],
+    "count": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ],
+  "faq": [
+   {
+    "deltas": [],
+    "count": 69,
+    "sha256": "628dfb2e132007414465e29a619d2a51ebb00cf159c486e90e855880196f3f9f",
+    "declarations": [
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-heading-text .ProseMirror h4|font-weight:500 !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-heading-text h4|font-weight:500 !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-heading-text|font-size:18px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-item-text .ProseMirror p|font-weight:400 !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-item-text p|font-weight:400 !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-item-text|font-size:16px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-panel .item-img|height:auto",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-panel .item-img|margin:0",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-panel .item-img|max-width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-panel .item-img|padding:0",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-panel .item-img|width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-panel .item-text|height:auto",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-panel .item-text|margin:0",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-panel .item-text|max-width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-panel .item-text|padding-bottom:5px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-panel .item-text|padding:0",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-panel .item-text|width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-panel|display:grid",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-faq-child-panel|padding:15px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-faq-child-heading-text .ProseMirror h4|font-weight:500 !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-faq-child-heading-text h4|font-weight:500 !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-faq-child-heading-text|font-size:20px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-faq-child-item-text .ProseMirror p|font-weight:400 !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-faq-child-item-text p|font-weight:400 !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-faq-child-item-text|font-size:18px",
+     "|#__ID__ .expand-collapse-all-button|background-color:var(--transparent)",
+     "|#__ID__ .expand-collapse-all-button|border:1px solid #D1D5DB",
+     "|#__ID__ .expand-collapse-all-button|color:#3B82F6",
+     "|#__ID__ .faq-contained-child|border:1px solid var(--gray)",
+     "|#__ID__ .faq-separated-child .hl-faq-child-heading.active|border-radius:10px 10px 0 0",
+     "|#__ID__ .faq-separated-child .hl-faq-child-heading|border-radius:10px",
+     "|#__ID__ .faq-separated-child .hl-faq-child-panel|border-radius:0px",
+     "|#__ID__ .faq-separated-child.active .hl-faq-child-panel|border-radius:0 0 10px 10px",
+     "|#__ID__ .faq-separated-child.active|border:1.5px solid var(--gray)",
+     "|#__ID__ .faq-separated-child|border-radius:10px",
+     "|#__ID__ .faq-separated-child|border:1.5px solid var(--gray)",
+     "|#__ID__ .faq-simple-child .hl-faq-child-heading|border-top:1px solid var(--gray)",
+     "|#__ID__ .hl-faq-child .hl-faq-child-panel .hl-faq-child-item-text|color:var(--black)",
+     "|#__ID__ .hl-faq-child .hl-faq-child-panel .hl-faq-child-item-text|line-height:1.5",
+     "|#__ID__ .hl-faq-child .hl-faq-child-panel|background-color:var(--white)",
+     "|#__ID__ .hl-faq-child-heading .hl-faq-child-head .hl-faq-child-heading-text|color:#111827",
+     "|#__ID__ .hl-faq-child-heading .hl-faq-child-head .hl-faq-child-heading-text|font-family:var(--contentfont)",
+     "|#__ID__ .hl-faq-child-heading .hl-faq-child-head .hl-faq-child-heading-text|line-height:1.5",
+     "|#__ID__ .hl-faq-child-heading .hl-faq-child-heading-icon:before|content:\"\\f078\" !important",
+     "|#__ID__ .hl-faq-child-heading .hl-faq-child-heading-icon:before|font-family:\"Font Awesome 5 Free\"",
+     "|#__ID__ .hl-faq-child-heading .hl-faq-child-heading-icon|color:#111827",
+     "|#__ID__ .hl-faq-child-heading-text .ProseMirror h4|font-weight:500 !important",
+     "|#__ID__ .hl-faq-child-heading-text h4|font-weight:500 !important",
+     "|#__ID__ .hl-faq-child-heading-text|font-size:20px",
+     "|#__ID__ .hl-faq-child-heading.active .hl-faq-child-head .hl-faq-child-heading-text|color:var(--black)",
+     "|#__ID__ .hl-faq-child-heading.active .hl-faq-child-heading-icon:before|content:\"\\f077\" !important",
+     "|#__ID__ .hl-faq-child-heading.active .hl-faq-child-heading-icon:before|font-family:\"Font Awesome 5 Free\"",
+     "|#__ID__ .hl-faq-child-heading.active .hl-faq-child-heading-icon|color:var(--black)",
+     "|#__ID__ .hl-faq-child-heading.active|background-color:var(--white)",
+     "|#__ID__ .hl-faq-child-heading|background-color:var(--white)",
+     "|#__ID__ .hl-faq-child-item-text .ProseMirror p|font-weight:400 !important",
+     "|#__ID__ .hl-faq-child-item-text p|font-weight:400 !important",
+     "|#__ID__ .hl-faq-child-item-text|font-size:18px",
+     "|#__ID__ .hl-faq-child-panel .item-img|height:100%",
+     "|#__ID__ .hl-faq-child-panel .item-img|max-width:20%",
+     "|#__ID__ .hl-faq-child-panel .item-img|padding:0.5em",
+     "|#__ID__ .hl-faq-child-panel .item-text|font-family:var(--contentfont)",
+     "|#__ID__ .hl-faq-child-panel .item-text|margin:0",
+     "|#__ID__ .hl-faq-child-panel .item-text|min-width:80%",
+     "|#__ID__ .hl-faq-child-panel|display:flex",
+     "|#__ID__ .hl-faq-child-panel|overflow:hidden",
+     "|#__ID__ .hl-faq-child-panel|padding:15px",
+     "|#__ID__ a|color:#3B82F6 !important",
+     "|#__ID__ a|text-decoration:none !important"
+    ]
+   },
+   {
+    "deltas": [
+     [
+      "extra.faqCustomOptions.value.openIcon.fontFamily",
+      "zr1"
+     ],
+     [
+      "extra.featureHeadlineDesktopFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.featureHeadlineMobileFontSize.value",
+      11
+     ],
+     [
+      "extra.featureHeadlineMobileFontSize.unit",
+      "var(--zr2)"
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.unit",
+      "#123456"
+     ],
+     [
+      "styles.faqContentTextColor.value",
+      "zr1"
+     ],
+     [
+      "styles.faqOpenBackgroundColor.value",
+      null
+     ],
+     [
+      "styles.faqHeadingFontFamily.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.fontWeight.desktop",
+      "zr1"
+     ],
+     [
+      "styles.fontWeight.mobile",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.fontWeightSub.mobile",
+      null
+     ]
+    ],
+    "count": 69,
+    "sha256": "14bbce5e3805bc29603269271158b50bcd58d44970543645292555f943e6e757"
+   },
+   {
+    "deltas": [
+     [
+      "extra.faqCustomOptions.value.openIcon.unicode",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.featureHeadlineMobileFontSize.value",
+      null
+     ],
+     [
+      "extra.desktopFontSize.value",
+      ""
+     ],
+     [
+      "extra.desktopFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.mobileFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.value",
+      23
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.unit",
+      null
+     ],
+     [
+      "styles.faqContentTextColor.value",
+      "#123456"
+     ],
+     [
+      "styles.faqClosedTitleBackgroundColor.value",
+      null
+     ],
+     [
+      "styles.fontWeight.desktop",
+      {
+       "$absent": true
+      }
+     ]
+    ],
+    "count": 69,
+    "sha256": "92b8bbf2e1016bcb1abc67ed546b9417d41a66684a6b39cb25d737106e188e1e"
+   },
+   {
+    "deltas": [
+     [
+      "extra.faqCustomOptions.value.closeIcon.fontFamily",
+      null
+     ],
+     [
+      "extra.featureHeadlineMobileFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.desktopFontSize.value",
+      null
+     ],
+     [
+      "extra.desktopFontSize.unit",
+      "zr1"
+     ],
+     [
+      "styles.faqContentTextColor.value",
+      "#123456"
+     ],
+     [
+      "styles.faqOpenBackgroundColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.faqExpandAllButtonBorderColor.value",
+      "#123456"
+     ],
+     [
+      "styles.linkTextColor.value",
+      ""
+     ]
+    ],
+    "count": 69,
+    "sha256": "1fe7113b34e4f355939f2a1ac7c09c405f27e76326a9f3983d1b79bdcdacaf1f"
+   },
+   {
+    "deltas": [
+     [
+      "extra.faqCustomOptions.value.closeIcon.unicode",
+      "zr1"
+     ],
+     [
+      "extra.featureHeadlineDesktopFontSize.value",
+      "0"
+     ],
+     [
+      "extra.featureHeadlineDesktopFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.featureHeadlineMobileFontSize.value",
+      11
+     ],
+     [
+      "extra.desktopFontSize.value",
+      4
+     ],
+     [
+      "extra.mobileFontSize.unit",
+      null
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.value",
+      11
+     ],
+     [
+      "styles.faqOpenTitleTextColor.value",
+      "zr1"
+     ],
+     [
+      "styles.faqClosedTitleBackgroundColor.value",
+      null
+     ],
+     [
+      "styles.faqContentFontFamily.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.fontWeightSub.desktop",
+      {
+       "$absent": true
+      }
+     ]
+    ],
+    "count": 69,
+    "sha256": "aed9ac4c3ac455b18f6275fc6ba6ea3a6d8c5923305291d5628ef4767b776885"
+   },
+   {
+    "deltas": [
+     [
+      "extra.faqCustomOptions.value.closeIcon.fontFamily",
+      null
+     ],
+     [
+      "extra.faqCustomOptions.value.closeIcon.unicode",
+      "var(--zr2)"
+     ],
+     [
+      "extra.faqCustomOptions.value.lineHeight",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.featureHeadlineMobileFontSize.value",
+      ""
+     ],
+     [
+      "extra.desktopFontSize.value",
+      4
+     ],
+     [
+      "extra.desktopFontSize.unit",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.mobileFontSize.value",
+      "0"
+     ],
+     [
+      "styles.faqOpenTitleBackgroundColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.faqDividerColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.faqContentTextColor.value",
+      "zr1"
+     ],
+     [
+      "styles.faqClosedTitleTextColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.faqClosedTitleBackgroundColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.faqExpandAllButtonTextColor.value",
+      "zr1"
+     ],
+     [
+      "styles.faqExpandAllButtonBorderColor.value",
+      null
+     ],
+     [
+      "styles.fontWeight.mobile",
+      "zr1"
+     ],
+     [
+      "styles.fontWeightSub.mobile",
+      {
+       "$absent": true
+      }
+     ]
+    ],
+    "count": 69,
+    "sha256": "5b8804ae2ade64becff714ec8314cca2e6db3b50adbfabf6b38853fe666a20a7"
+   },
+   {
+    "deltas": [
+     [
+      "extra.faqCustomOptions.value.openIcon.unicode",
+      "var(--zr2)"
+     ],
+     [
+      "extra.faqCustomOptions.value.closeIcon.unicode",
+      "zr1"
+     ],
+     [
+      "extra.faqCustomOptions.value.lineHeight",
+      null
+     ],
+     [
+      "extra.featureHeadlineDesktopFontSize.value",
+      4
+     ],
+     [
+      "extra.desktopFontSize.unit",
+      "zr1"
+     ],
+     [
+      "styles.faqContentTextColor.value",
+      "#123456"
+     ],
+     [
+      "styles.faqOpenBackgroundColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.linkTextColor.value",
+      "zr1"
+     ],
+     [
+      "styles.faqContentFontFamily.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.fontWeightSub.mobile",
+      null
+     ]
+    ],
+    "count": 69,
+    "sha256": "b867f7ff198d572fb382513b3541a31ee7546ef95d4387424e2b8dac53540a1f"
+   },
+   {
+    "deltas": [
+     [
+      "styles.faqOpenBackgroundColor.value",
+      "zr1"
+     ],
+     [
+      "styles.faqExpandAllButtonBorderColor.value",
+      "#123456"
+     ],
+     [
+      "styles.fontWeightSub.desktop",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.fontWeightSub.mobile",
+      "#123456"
+     ]
+    ],
+    "count": 69,
+    "sha256": "572d58bd130b8c6ede8add5ea48a860efb9536256585eb65041fc7ba46444237"
+   },
+   {
+    "deltas": [
+     [
+      "extra.faqCustomOptions.value.openIcon.fontFamily",
+      null
+     ],
+     [
+      "extra.faqCustomOptions.value.closeIcon.unicode",
+      "zr1"
+     ],
+     [
+      "extra.featureHeadlineDesktopFontSize.value",
+      ""
+     ],
+     [
+      "extra.featureHeadlineMobileFontSize.value",
+      null
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.value",
+      "0"
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.unit",
+      "#123456"
+     ],
+     [
+      "styles.faqClosedTitleBackgroundColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.faqExpandAllButtonTextColor.value",
+      "#123456"
+     ],
+     [
+      "styles.faqHeadingFontFamily.value",
+      "#123456"
+     ]
+    ],
+    "count": 69,
+    "sha256": "2dbbef15f90527b4254cc38e6e2e380428135d7e46ad88ae4b3cdac00e9fe529"
+   },
+   {
+    "deltas": [
+     [
+      "extra.faqCustomOptions.value.openIcon.fontFamily",
+      "var(--zr2)"
+     ],
+     [
+      "extra.faqCustomOptions.value.closeIcon.fontFamily",
+      null
+     ],
+     [
+      "extra.faqCustomOptions.value.lineHeight",
+      "var(--zr2)"
+     ],
+     [
+      "extra.featureHeadlineMobileFontSize.unit",
+      null
+     ],
+     [
+      "styles.faqDividerColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.faqClosedTitleTextColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.faqExpandAllButtonBorderColor.value",
+      null
+     ],
+     [
+      "styles.fontWeight.desktop",
+      "#123456"
+     ],
+     [
+      "styles.fontWeightSub.desktop",
+      null
+     ],
+     [
+      "styles.fontWeightSub.mobile",
+      "#123456"
+     ]
+    ],
+    "count": 69,
+    "sha256": "f9756d6201ef657ada20020f797d5e4216f964a3e121c59dc3af693c9bfdd9eb"
+   }
+  ],
+  "image-feature": [
+   {
+    "deltas": [],
+    "count": 151,
+    "sha256": "1b111293a9df5576826c184580c9cce651d53f4621a5ad0a1ebb3cd3cd2f0c18",
+    "declarations": [
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .feature-cols-50-50 .img-container|width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .feature-cols-50-50 .txt-container|width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .feature-cols-60-40 .img-container|width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .feature-cols-60-40 .txt-container|width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .feature-cols-70-30 .img-container|width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .feature-cols-70-30 .txt-container|width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .feature-cols-80-20 .img-container|width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .feature-cols-80-20 .txt-container|width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .feature-img-left .img-container|float:none",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .feature-img-left .img-container|width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .feature-img-right .img-container|float:none",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .feature-img-right .img-container|width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .featureHeadline h1|font-size:18px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .featureHeadline h2|font-size:18px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .featureHeadline h3|font-size:18px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .featureHeadline h4|font-size:18px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .featureHeadline h5|font-size:18px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .featureHeadline h6|font-size:18px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .featureHeadline|font-size:18px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .featureHeadline|font-weight:600",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .featureText|font-size:14px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ .img-container|text-align:center",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|.__ID__ p:not(:has(strong))|font-weight:500",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|.__ID__ .featureHeadline h1|font-size:18px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|.__ID__ .featureHeadline h2|font-size:18px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|.__ID__ .featureHeadline h3|font-size:18px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|.__ID__ .featureHeadline h4|font-size:18px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|.__ID__ .featureHeadline h5|font-size:18px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|.__ID__ .featureHeadline h6|font-size:18px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|.__ID__ .featureHeadline|font-size:18px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|.__ID__ .featureHeadline|font-weight:600",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|.__ID__ .featureText|font-size:16px",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|.__ID__ p:not(:has(strong))|font-weight:500",
+     "|.__ID__ .feature-cols-50-50 .img-container|width:50%",
+     "|.__ID__ .feature-cols-50-50 .txt-container|width:50%",
+     "|.__ID__ .feature-cols-60-40 .img-container|width:40%",
+     "|.__ID__ .feature-cols-60-40 .txt-container|width:60%",
+     "|.__ID__ .feature-cols-70-30 .img-container|width:30%",
+     "|.__ID__ .feature-cols-70-30 .txt-container|width:70%",
+     "|.__ID__ .feature-cols-80-20 .img-container|width:20%",
+     "|.__ID__ .feature-cols-80-20 .txt-container|width:80%",
+     "|.__ID__ .feature-img-left .img-container|float:left",
+     "|.__ID__ .feature-img-right .img-container|float:right",
+     "|.__ID__ .featureHeadline h1|color:var(--white)",
+     "|.__ID__ .featureHeadline h1|font-size:18px",
+     "|.__ID__ .featureHeadline h1|font-weight:600",
+     "|.__ID__ .featureHeadline h1|line-height:1.6em",
+     "|.__ID__ .featureHeadline h2|color:var(--white)",
+     "|.__ID__ .featureHeadline h2|font-size:18px",
+     "|.__ID__ .featureHeadline h2|font-weight:600",
+     "|.__ID__ .featureHeadline h2|line-height:1.6em",
+     "|.__ID__ .featureHeadline h3|color:var(--white)",
+     "|.__ID__ .featureHeadline h3|font-size:18px",
+     "|.__ID__ .featureHeadline h3|font-weight:600",
+     "|.__ID__ .featureHeadline h3|line-height:1.6em",
+     "|.__ID__ .featureHeadline h4|color:var(--white)",
+     "|.__ID__ .featureHeadline h4|font-size:18px",
+     "|.__ID__ .featureHeadline h4|font-weight:600",
+     "|.__ID__ .featureHeadline h4|line-height:1.6em",
+     "|.__ID__ .featureHeadline h5|color:var(--white)",
+     "|.__ID__ .featureHeadline h5|font-size:18px",
+     "|.__ID__ .featureHeadline h5|font-weight:600",
+     "|.__ID__ .featureHeadline h5|line-height:1.6em",
+     "|.__ID__ .featureHeadline h6|color:var(--white)",
+     "|.__ID__ .featureHeadline h6|font-size:18px",
+     "|.__ID__ .featureHeadline h6|font-weight:600",
+     "|.__ID__ .featureHeadline h6|line-height:1.6em",
+     "|.__ID__ .featureHeadline|color:var(--white)",
+     "|.__ID__ .featureHeadline|font-size:18px",
+     "|.__ID__ .featureHeadline|font-weight:600",
+     "|.__ID__ .featureHeadline|line-height:1.6em",
+     "|.__ID__ .featureText h1|color:var(--white)",
+     "|.__ID__ .featureText h1|font-size:16px",
+     "|.__ID__ .featureText h1|line-height:1.6em",
+     "|.__ID__ .featureText h2|color:var(--white)",
+     "|.__ID__ .featureText h2|font-size:16px",
+     "|.__ID__ .featureText h2|line-height:1.6em",
+     "|.__ID__ .featureText h3|color:var(--white)",
+     "|.__ID__ .featureText h3|font-size:16px",
+     "|.__ID__ .featureText h3|line-height:1.6em",
+     "|.__ID__ .featureText h4|color:var(--white)",
+     "|.__ID__ .featureText h4|font-size:16px",
+     "|.__ID__ .featureText h4|line-height:1.6em",
+     "|.__ID__ .featureText h5|color:var(--white)",
+     "|.__ID__ .featureText h5|font-size:16px",
+     "|.__ID__ .featureText h5|line-height:1.6em",
+     "|.__ID__ .featureText h6|color:var(--white)",
+     "|.__ID__ .featureText h6|font-size:16px",
+     "|.__ID__ .featureText h6|line-height:1.6em",
+     "|.__ID__ .featureText|color:var(--white)",
+     "|.__ID__ .featureText|font-size:16px",
+     "|.__ID__ .featureText|line-height:1.6em",
+     "|.__ID__ .featureText|padding-bottom:5px",
+     "|.__ID__ .featureText|padding-top:5px",
+     "|.__ID__ .img-container img|-moz-box-sizing:border-box",
+     "|.__ID__ .img-container img|-webkit-box-sizing:border-box",
+     "|.__ID__ .img-container img|box-sizing:border-box",
+     "|.__ID__ .img-container img|max-height:100%",
+     "|.__ID__ .img-container img|max-width:100%",
+     "|.__ID__ .img-container img|min-width:0%",
+     "|.__ID__ .img-container img|padding:0px",
+     "|.__ID__ .img-container|height:auto",
+     "|.__ID__ .img-container|padding:5px",
+     "|.__ID__ .img-feature-container|display:inline-block",
+     "|.__ID__ .img-feature-container|height:auto",
+     "|.__ID__ .img-feature-container|width:100%",
+     "|.__ID__ .txt-container|float:right",
+     "|.__ID__ .txt-container|font-size:24px",
+     "|.__ID__ .txt-container|height:auto",
+     "|.__ID__ .txt-container|padding:5px",
+     "|.__ID__ .txt-container|word-break:break-word",
+     "|.__ID__ a *|color:var(--blue) !important",
+     "|.__ID__ a *|text-decoration:none",
+     "|.__ID__ a *|white-space:inherit !important",
+     "|.__ID__ a s|text-decoration:line-through",
+     "|.__ID__ a u|text-decoration:underline",
+     "|.__ID__ a:hover|text-decoration:underline",
+     "|.__ID__ a|color:var(--blue) !important",
+     "|.__ID__ a|text-decoration:none",
+     "|.__ID__ a|white-space:inherit !important",
+     "|.__ID__ p:first-child|padding-left:0 !important",
+     "|.__ID__ p:not(:has(strong))|font-weight:500",
+     "|.__ID__|font-family:inherit",
+     "|.__ID__|height:auto",
+     "|.__ID__|overflow-y:visible",
+     "|.__ID__|text-align:left",
+     "|.__ID__|width:auto",
+     "|.c__ID__ .featureText h1:first-child:before|color:var(--black)",
+     "|.c__ID__ .featureText h1:first-child:before|content:\"\\\"!important;font-family:\"\"",
+     "|.c__ID__ .featureText h1:first-child:before|font-weight:bold",
+     "|.c__ID__ .featureText h2:first-child:before|color:var(--black)",
+     "|.c__ID__ .featureText h2:first-child:before|content:\"\\\"!important;font-family:\"\"",
+     "|.c__ID__ .featureText h2:first-child:before|font-weight:bold",
+     "|.c__ID__ .featureText h3:first-child:before|color:var(--black)",
+     "|.c__ID__ .featureText h3:first-child:before|content:\"\\\"!important;font-family:\"\"",
+     "|.c__ID__ .featureText h3:first-child:before|font-weight:bold",
+     "|.c__ID__ .featureText h4:first-child:before|color:var(--black)",
+     "|.c__ID__ .featureText h4:first-child:before|content:\"\\\"!important;font-family:\"\"",
+     "|.c__ID__ .featureText h4:first-child:before|font-weight:bold",
+     "|.c__ID__ .featureText h5:first-child:before|color:var(--black)",
+     "|.c__ID__ .featureText h5:first-child:before|content:\"\\\"!important;font-family:\"\"",
+     "|.c__ID__ .featureText h5:first-child:before|font-weight:bold",
+     "|.c__ID__ .featureText h6:first-child:before|color:var(--black)",
+     "|.c__ID__ .featureText h6:first-child:before|content:\"\\\"!important;font-family:\"\"",
+     "|.c__ID__ .featureText h6:first-child:before|font-weight:bold",
+     "|.c__ID__ .featureText li::before|color:var(--black)",
+     "|.c__ID__ .featureText li::before|content:\"\\\"!important;font-family:\"\"",
+     "|.c__ID__ .featureText li::before|font-weight:bold",
+     "|.c__ID__ .featureText p:first-child:before|color:var(--black)",
+     "|.c__ID__ .featureText p:first-child:before|content:\"\\\"!important;font-family:\"\"",
+     "|.c__ID__ .featureText p:first-child:before|font-weight:bold"
+    ]
+   },
+   {
+    "deltas": [
+     [
+      "extra.icon.value.unicode",
+      "zr1"
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.value",
+      11
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.unit",
+      "#123456"
+     ],
+     [
+      "styles.fontFamily.value",
+      null
+     ],
+     [
+      "styles.fontWeight.desktop",
+      "var(--zr2)"
+     ],
+     [
+      "styles.featureTextColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.textAlign.value",
+      ""
+     ]
+    ],
+    "count": 159,
+    "sha256": "93c69b02bcdc6caa827b2cd282c31cfe7ffad1513b24da509263674eb7c203d1"
+   },
+   {
+    "deltas": [
+     [
+      "extra.icon.value.fontFamily",
+      "#123456"
+     ],
+     [
+      "styles.fontFamily.value",
+      "zr1"
+     ],
+     [
+      "styles.fontWeight.desktop",
+      "zr1"
+     ],
+     [
+      "styles.fontWeight.mobile",
+      "zr1"
+     ],
+     [
+      "styles.lineHeight.unit",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 151,
+    "sha256": "9ee9f835c7b34f30f318b974953f1393a8f9ec73d5a5c103fa7c48af2d522181"
+   },
+   {
+    "deltas": [
+     [
+      "extra.featureHeadlineDesktopFontSize.value",
+      {
+       "$absent": true
+      }
+     ]
+    ],
+    "count": 151,
+    "sha256": "37ed3954f4af51f85616d97e57a051ec6ba4568bacbf4ca48b4a753ca27733aa"
+   },
+   {
+    "deltas": [
+     [
+      "extra.featureHeadlineDesktopFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.desktopFontSize.value",
+      4
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.value",
+      "0"
+     ],
+     [
+      "styles.lineHeight.value",
+      "0"
+     ]
+    ],
+    "count": 151,
+    "sha256": "02da37f0b805a4bd72ac49562c0d56078368bdf96a6e69840e5ffe6e42c0f44c"
+   },
+   {
+    "deltas": [
+     [
+      "extra.featureHeadlineDesktopFontSize.value",
+      4
+     ],
+     [
+      "extra.featureHeadlineDesktopFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.desktopFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.mobileFontSize.unit",
+      "#123456"
+     ],
+     [
+      "styles.fontWeightSub.desktop",
+      {
+       "$absent": true
+      }
+     ]
+    ],
+    "count": 151,
+    "sha256": "2e38eb7b72364e6b8c230db5468a55313e930cd75e649e7e6f01dea878597dbb"
+   },
+   {
+    "deltas": [
+     [
+      "extra.featureHeadlineDesktopFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.featureHeadlineDesktopFontSize.unit",
+      null
+     ],
+     [
+      "extra.mobileFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.icon.value.fontFamily",
+      "#123456"
+     ],
+     [
+      "styles.featureHeadlineColor.value",
+      "#123456"
+     ],
+     [
+      "styles.lineHeight.unit",
+      "#123456"
+     ],
+     [
+      "styles.textAlign.value",
+      null
+     ]
+    ],
+    "count": 151,
+    "sha256": "933371d43ddbf9411ab782acb0272dc96b089dff34c73074d1647e984a0287d3"
+   },
+   {
+    "deltas": [
+     [
+      "extra.mobileFontSize.value",
+      "0"
+     ],
+     [
+      "extra.icon.value.unicode",
+      "var(--zr2)"
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.value",
+      "0"
+     ],
+     [
+      "styles.featureHeadlineColor.value",
+      null
+     ],
+     [
+      "styles.textAlign.value",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 159,
+    "sha256": "e370d228d1fb7ba7632aa1289939e8abe6de25a525ab32384d7706f757eff0fe"
+   },
+   {
+    "deltas": [
+     [
+      "extra.mobileFontSize.value",
+      11
+     ],
+     [
+      "extra.icon.value.unicode",
+      "zr1"
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.value",
+      11
+     ],
+     [
+      "styles.featureTextColor.value",
+      "zr1"
+     ],
+     [
+      "styles.linkTextColor.value",
+      {
+       "$absent": true
+      }
+     ]
+    ],
+    "count": 159,
+    "sha256": "8b1aca0d1512b0c3bcfde308cc96ad880b734be159d0e0d36891e2796536f75f"
+   },
+   {
+    "deltas": [
+     [
+      "extra.featureHeadlineMobileFontSize.value",
+      4
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.value",
+      11
+     ],
+     [
+      "extra.featureHeadlineTabletFontSize.unit",
+      "var(--zr2)"
+     ],
+     [
+      "styles.fontWeight.desktop",
+      "var(--zr2)"
+     ],
+     [
+      "styles.featureHeadlineColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.featureTextColor.value",
+      null
+     ],
+     [
+      "styles.lineHeight.value",
+      "0"
+     ],
+     [
+      "styles.textAlign.value",
+      "#123456"
+     ],
+     [
+      "styles.fontWeightSub.mobile",
+      "#123456"
+     ]
+    ],
+    "count": 151,
+    "sha256": "7586d777e2ec036ad69b17119b3db2aa275fb435ab35ffca89237745dd42e944"
+   }
   ]
  }
 }
