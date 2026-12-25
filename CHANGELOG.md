@@ -13,6 +13,19 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.54.0] — 2026-12-25
+
+**Twenty-five more page elements keep their look without a save in the page builder, email templates can be made and changed, and a webhook test stores its sample.**
+The release text names what nobody has seen in a live account. Say it to the client before you count on it.
+
+What ran in a live test account, with a separate read after each change:
+- 25 December, on this version: a page with a FAQ and a divider got a colour that nobody had measured, and an earlier distance stayed; twenty-five kinds of elements were stored with their own style;
+- 25 December, on this version: an email template was made, read, changed, read and deleted; a webhook test asked first, went out once and stored its sample; the fonts of own CSS were loaded; an A/B test in a draft said that it has no count;
+- 25 December, on this version: the health round of 13 objects was green, and two jobs in Claude Code passed (an email template that is made and corrected, a workflow with a wait);
+- 24 December, on earlier commits of this version: the notes about drafts and visitors of a page, popups, pages of own code, the sender of a workflow, a schedule, a send window and the chat bot changes.
+
+Not seen live: a handover of a chat bot to a person, a webhook test in a published workflow or in a workflow of a company, a template of the block editor (the tool stops there), the link in a cookie banner, buttons with the older keys, Facebook pages of a connected account, and the drawer of a contact row with a merge tag. A clear secret in a webhook answer is hidden by its name and form, so an unusual one can still be stored in the sample.
+
 ### Added
 - A tool runs the drawer Test of a custom webhook, then stores the sample on the step (bl-312). The test asks first and SENDS the request. A successful answer is written as the sample, whole, as HighLevel's own drawer does it. Only the text of a clear secret (a token, a password) is stored as "(hidden)", and the answer names that field. A failed test stores nothing, and the answer says that the request went out. Live look of 25 December: the tool asked first, sent the test, stored the sample, and a separate read showed status 200 and the TEST contact. Nothing left. Not shown: a company workflow, or a published workflow.
 - Email template tools: list, get, create, change and delete a builder template. A write names the signed-in user. A read-back looks for the text, not the same bytes, and names the workflows that use the template. A change keeps the preview text, and stops at a template of the block editor, because its blocks would be lost. A delete stops when nobody can say which workflows use the template. Live on 24 December: create, separate read, change, separate read, delete, nothing left.
