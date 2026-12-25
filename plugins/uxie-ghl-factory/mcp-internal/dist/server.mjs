@@ -243785,7 +243785,7 @@ function makeStoreTools(deps) {
     },
     {
       name: "create_pickup_location",
-      description: describe4("create_pickup_location", "Create one pickup location (POST /store/pickup-store, body name, address {streetName, city, state, country, zipCode}, pickupInstructions up to 2000 characters, expectedPickupTime {minHours, maxHours, text}, charge {amount, taxes}, isActive, altId, altType) \u2014 risk: write. Create only: update_pickup_location changes one. Preview without confirm; with confirm it creates and reads the list back."),
+      description: describe4("create_pickup_location", "Create one pickup location (POST /store/pickup-store, body name, address {streetName, city, state, country, zipCode}, pickupInstructions up to 2000 characters, expectedPickupTime {minHours, maxHours, text}, charge {amount, taxes}, isActive, altId, altType) \u2014 risk: write. address.state is a code from HighLevel's own list (TX, NY, ON \u2026; HighLevel refuses any other word with 422). Create only: update_pickup_location changes one. Preview without confirm; with confirm it creates and reads the list back."),
       inputSchema: schema2({
         locationId: external_exports.string(),
         name: external_exports.string().min(1).max(200),
@@ -243817,7 +243817,7 @@ function makeStoreTools(deps) {
     },
     {
       name: "update_pickup_location",
-      description: describe4("update_pickup_location", "Change one pickup location, or switch it on or off (POST /store/pickup-store with _id, and PATCH /store/pickup-store/update-active) \u2014 risk: write. Give only what changes; the rest is sent as HighLevel holds it now. One that is on can be chosen in the checkout of each store. Refuses unless a fresh list shows exactly that id AND expectedName. Preview without confirm; with confirm it changes and reads the list back (proof: the two requests stand in the code of the app, and each change is read back)."),
+      description: describe4("update_pickup_location", "Change one pickup location, or switch it on or off (POST /store/pickup-store with _id, and PATCH /store/pickup-store/update-active) \u2014 risk: write. Give only what changes; the rest is sent as HighLevel holds it now. address.state is a code from HighLevel's own list (TX, NY, ON \u2026). One that is on can be chosen in the checkout of each store. Refuses unless a fresh list shows exactly that id AND expectedName. Preview without confirm; with confirm it changes and reads the list back (proof: the two requests stand in the code of the app, and each change is read back)."),
       inputSchema: schema2({
         locationId: external_exports.string(),
         pickupId: external_exports.string(),
@@ -243882,6 +243882,7 @@ var KINDS2 = {
     run: "/products/upload/import",
     state: (id) => `/products/check-file-status/${e2(id)}`,
     needs: ["Handle", "Title", "Variant Price"],
+    exact: true,
     columns: ["Handle", "Title", "Body (HTML)", "Included in Online Store", "Image Src", "Option1 Name", "Option1 Value", "Option2 Name", "Option2 Value", "Option3 Name", "Option3 Value", "Variant Price", "Variant Compare At Price", "Track Inventory", "Allow Out of Stock Purchases", "Available Quantity", "SKU", "Weight Value", "Weight Unit", "Dimension Length", "Dimension Width", "Dimension Height", "Dimension Unit", "Product Label Enable", "Label Title", "Label Start Date", "Label End Date", "SEO Title", "SEO Description"]
   },
   orders: {
@@ -243907,6 +243908,7 @@ var KINDS2 = {
     state: (id) => `/store-catalog/reviews/check-file-status/${e2(id)}`,
     needs: ["Handle", "Overall Rating", "Name"],
     store: true,
+    exact: true,
     columns: ["Handle", "Overall Rating", "Name", "Email", "Contact Number", "Headline", "Detailed Review", "Status", "Review Date", "Source"]
   }
 };
@@ -243956,9 +243958,13 @@ function lookAt(kind, csv) {
   const odd = rows3.slice(1).findIndex((r) => r.length !== head.length);
   if (odd >= 0) return { fault: `row ${odd + 2} has ${rows3[odd + 1].length} cells, and the head has ${head.length}` };
   if (rows3.length - 1 > MAX_ROWS) return { fault: `the file has ${rows3.length - 1} rows; this tool takes at most ${MAX_ROWS}` };
-  const known = new Set(k.columns.map(small));
-  return { rows: rows3.length - 1, columns: head, notInTheSample: head.filter((c) => !known.has(small(c))) };
+  const known = new Set(k.columns.map(small)), strange = head.filter((c) => !known.has(small(c))), names5 = head.map(small);
+  if (new Set(names5).size !== names5.length) return { fault: "a column stands in the head twice" };
+  if (k.exact && strange.length) return { fault: `HighLevel takes exactly ${k.columns.length} columns here, and ${strange.join(", ")} is none of them` };
+  return { rows: rows3.length - 1, columns: head, notInTheSample: strange, ...k.exact ? { added: k.columns.filter((c) => !have.has(small(c))), file: wholeFile(k.columns, names5, rows3.slice(1)) } : {} };
 }
+var cellOf = (v) => /[",\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
+var wholeFile = (columns, names5, rows3) => [columns, ...rows3.map((r) => columns.map((c) => r[names5.indexOf(small(c))] ?? ""))].map((r) => r.map(cellOf).join(",")).join("\n");
 var inner = (json3) => json3 && typeof json3 === "object" && json3.data && typeof json3.data === "object" && !Array.isArray(json3.data) ? { ...json3, ...json3.data } : json3 ?? {};
 var wordsOf3 = (x) => typeof x === "string" ? x : x && typeof x === "object" ? Object.entries(x).map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : v}`).join(", ") : String(x);
 function makeImportTools(deps) {
@@ -243967,7 +243973,7 @@ function makeImportTools(deps) {
   const cap = (method, path) => ({ method, path, origin: BACKEND7 });
   return [{
     name: "import_csv",
-    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, or product reviews. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. With confirm the file goes to HighLevel, HighLevel checks it, and only when it finds no fault the import starts; then the tool asks how far it is. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts, and whether they start workflows is not measured. Contacts, deals and invoices are not imported here (proof: the requests stand in the code of the app)."),
+    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, or product reviews. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. A product or review file needs only the columns that you use: the tool adds the others, empty, because HighLevel wants all of them. With confirm the file goes to HighLevel, HighLevel checks it, and only when it finds no fault the import starts; then the tool asks how far it is. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts, and whether they start workflows is not measured. Contacts, deals and invoices are not imported here (proof: the requests stand in the code of the app)."),
     inputSchema: schema2({ locationId: external_exports.string(), kind: external_exports.enum(["products", "orders", "transactions", "product_reviews"]), csv: external_exports.string().min(1), storeId: external_exports.string().optional(), confirm: external_exports.boolean().default(false) }),
     capabilities: [
       cap("POST", "/products/{locationId}/upload-csv"),
@@ -243993,10 +243999,10 @@ function makeImportTools(deps) {
       if (args.csv.length > MAX_LETTERS) return bad(`the file has ${args.csv.length} letters; this tool takes at most ${MAX_LETTERS}`, "Cut it into parts, each with the head.");
       const seen = lookAt(args.kind, args.csv);
       if (seen.fault) return bad(`${seen.fault}. Nothing was sent.`, `The sample file of HighLevel has these columns: ${k.columns.join(", ")}.`);
-      const about2 = { kind: args.kind, rows: seen.rows, columns: seen.columns, ...seen.notInTheSample.length ? { columnsThatTheSampleDoesNotHave: seen.notInTheSample } : {} };
+      const about2 = { kind: args.kind, rows: seen.rows, columns: seen.columns, ...seen.notInTheSample.length ? { columnsThatTheSampleDoesNotHave: seen.notInTheSample } : {}, ...seen.added?.length ? { emptyColumnsAdded: seen.added } : {} };
       if (!args.confirm) return ok({ preview: true, ...about2, note: "Nothing was sent. HighLevel checks the file itself after confirm:true, and an import cannot be taken back." });
       const gw = h.makeGw({ loc: loc2, rail: "jwt", state: h.state }), form2 = new FormData();
-      form2.append("file", new Blob([args.csv], { type: "text/csv" }), `${args.kind}.csv`);
+      form2.append("file", new Blob([seen.file ?? args.csv], { type: "text/csv" }), `${args.kind}.csv`);
       const up = await gw.call("POST", k.upload(loc2), form2);
       if (!up.ok) return fromHttp(up.status, up.json);
       const file2 = inner(up.json), documentId = file2._id ?? file2.id;

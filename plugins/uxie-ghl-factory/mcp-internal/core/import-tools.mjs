@@ -11,11 +11,11 @@ const MAX_LETTERS = 2_000_000, MAX_ROWS = 5000;
 const POLLS = 20, POLL_MS = 3000;
 const e = encodeURIComponent;
 
-/** `needs`: the columns without which a row says nothing. `columns`: the head of the sample file that the screen gives out. `answer`: what stands in the answer of the check beside the faults. */
+/** `needs`: the columns without which a row says nothing. `columns`: the head of the sample file that the screen gives out. `exact`: HighLevel takes a file with exactly these columns only (live 2026-12-25: 422 "Invalid number of columns. Expected number: 29"), so the tool writes the missing ones, empty. */
 export const KINDS = {
   products: {
     upload: (loc) => `/products/${e(loc)}/upload-csv`, preview: '/products/upload/preview', run: '/products/upload/import', state: (id) => `/products/check-file-status/${e(id)}`,
-    needs: ['Handle', 'Title', 'Variant Price'],
+    needs: ['Handle', 'Title', 'Variant Price'], exact: true,
     columns: ['Handle', 'Title', 'Body (HTML)', 'Included in Online Store', 'Image Src', 'Option1 Name', 'Option1 Value', 'Option2 Name', 'Option2 Value', 'Option3 Name', 'Option3 Value', 'Variant Price', 'Variant Compare At Price', 'Track Inventory', 'Allow Out of Stock Purchases', 'Available Quantity', 'SKU', 'Weight Value', 'Weight Unit', 'Dimension Length', 'Dimension Width', 'Dimension Height', 'Dimension Unit', 'Product Label Enable', 'Label Title', 'Label Start Date', 'Label End Date', 'SEO Title', 'SEO Description'],
   },
   orders: {
@@ -30,7 +30,7 @@ export const KINDS = {
   },
   product_reviews: {
     upload: (loc) => `/store-catalog/reviews/${e(loc)}/upload-csv`, preview: '/store-catalog/reviews/upload/preview', run: '/store-catalog/reviews/upload/import', state: (id) => `/store-catalog/reviews/check-file-status/${e(id)}`,
-    needs: ['Handle', 'Overall Rating', 'Name'], store: true,
+    needs: ['Handle', 'Overall Rating', 'Name'], store: true, exact: true,
     columns: ['Handle', 'Overall Rating', 'Name', 'Email', 'Contact Number', 'Headline', 'Detailed Review', 'Status', 'Review Date', 'Source'],
   },
 };
@@ -58,8 +58,14 @@ export function lookAt(kind, csv) {
   if (missing.length) return { fault: `the head of the file does not hold ${missing.join(', ')}` };
   const odd = rows.slice(1).findIndex((r) => r.length !== head.length); if (odd >= 0) return { fault: `row ${odd + 2} has ${rows[odd + 1].length} cells, and the head has ${head.length}` };
   if (rows.length - 1 > MAX_ROWS) return { fault: `the file has ${rows.length - 1} rows; this tool takes at most ${MAX_ROWS}` };
-  const known = new Set(k.columns.map(small)); return { rows: rows.length - 1, columns: head, notInTheSample: head.filter((c) => !known.has(small(c))) };
+  const known = new Set(k.columns.map(small)), strange = head.filter((c) => !known.has(small(c))), names = head.map(small);
+  if (new Set(names).size !== names.length) return { fault: 'a column stands in the head twice' };
+  if (k.exact && strange.length) return { fault: `HighLevel takes exactly ${k.columns.length} columns here, and ${strange.join(', ')} is none of them` };
+  return { rows: rows.length - 1, columns: head, notInTheSample: strange, ...(k.exact ? { added: k.columns.filter((c) => !have.has(small(c))), file: wholeFile(k.columns, names, rows.slice(1)) } : {}) };
 }
+/** The file as HighLevel wants it: every column of the sample, in its order. A column that the file did not have is empty. */
+const cellOf = (v) => (/[",\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v);
+const wholeFile = (columns, names, rows) => [columns, ...rows.map((r) => columns.map((c) => r[names.indexOf(small(c))] ?? ''))].map((r) => r.map(cellOf).join(',')).join('\n');
 
 const inner = (json) => (json && typeof json === 'object' && json.data && typeof json.data === 'object' && !Array.isArray(json.data) ? { ...json, ...json.data } : json ?? {});
 const wordsOf = (x) => (typeof x === 'string' ? x : x && typeof x === 'object' ? Object.entries(x).map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(', ') : String(x));
@@ -70,7 +76,7 @@ export function makeImportTools(deps) {
   const cap = (method, path) => ({ method, path, origin: BACKEND });
   return [{
     name: 'import_csv',
-    description: describe('import_csv', 'Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, or product reviews. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. With confirm the file goes to HighLevel, HighLevel checks it, and only when it finds no fault the import starts; then the tool asks how far it is. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts, and whether they start workflows is not measured. Contacts, deals and invoices are not imported here (proof: the requests stand in the code of the app).'),
+    description: describe('import_csv', 'Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, or product reviews. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. A product or review file needs only the columns that you use: the tool adds the others, empty, because HighLevel wants all of them. With confirm the file goes to HighLevel, HighLevel checks it, and only when it finds no fault the import starts; then the tool asks how far it is. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts, and whether they start workflows is not measured. Contacts, deals and invoices are not imported here (proof: the requests stand in the code of the app).'),
     inputSchema: schema({ locationId: z.string(), kind: z.enum(['products', 'orders', 'transactions', 'product_reviews']), csv: z.string().min(1), storeId: z.string().optional(), confirm: z.boolean().default(false) }),
     capabilities: [
       cap('POST', '/products/{locationId}/upload-csv'), cap('POST', '/products/upload/preview'), cap('POST', '/products/upload/import'), cap('GET', '/products/check-file-status/{documentId}'),
@@ -84,10 +90,10 @@ export function makeImportTools(deps) {
       if (!k.store && args.storeId !== undefined) return bad(`storeId belongs to product_reviews only, not to ${args.kind}`, 'Leave it out.');
       if (args.csv.length > MAX_LETTERS) return bad(`the file has ${args.csv.length} letters; this tool takes at most ${MAX_LETTERS}`, 'Cut it into parts, each with the head.');
       const seen = lookAt(args.kind, args.csv); if (seen.fault) return bad(`${seen.fault}. Nothing was sent.`, `The sample file of HighLevel has these columns: ${k.columns.join(', ')}.`);
-      const about = { kind: args.kind, rows: seen.rows, columns: seen.columns, ...(seen.notInTheSample.length ? { columnsThatTheSampleDoesNotHave: seen.notInTheSample } : {}) };
+      const about = { kind: args.kind, rows: seen.rows, columns: seen.columns, ...(seen.notInTheSample.length ? { columnsThatTheSampleDoesNotHave: seen.notInTheSample } : {}), ...(seen.added?.length ? { emptyColumnsAdded: seen.added } : {}) };
       if (!args.confirm) return ok({ preview: true, ...about, note: 'Nothing was sent. HighLevel checks the file itself after confirm:true, and an import cannot be taken back.' });
 
-      const gw = h.makeGw({ loc, rail: 'jwt', state: h.state }), form = new FormData(); form.append('file', new Blob([args.csv], { type: 'text/csv' }), `${args.kind}.csv`);
+      const gw = h.makeGw({ loc, rail: 'jwt', state: h.state }), form = new FormData(); form.append('file', new Blob([seen.file ?? args.csv], { type: 'text/csv' }), `${args.kind}.csv`);
       const up = await gw.call('POST', k.upload(loc), form); if (!up.ok) return fromHttp(up.status, up.json);
       const file = inner(up.json), documentId = file._id ?? file.id; if (typeof documentId !== 'string') return fail(CODES.ENGINE_ABORT, 'HighLevel took the file and gave no id for it. Nothing was imported.', 'Try again once. If it stays so, import the file in HighLevel.');
       const body = { locationId: loc, documentId, ...(k.store ? { storeId: args.storeId } : { storagePath: file.storagePath }) };

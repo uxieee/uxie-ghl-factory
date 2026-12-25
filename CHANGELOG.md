@@ -14,7 +14,7 @@ commit bodies carry the detail.
 ## [Unreleased]
 
 ### Added
-- `import_csv`: brings a CSV file into the sub-account, as the import windows of HighLevel do: products with their sizes and prices, orders, transactions, or product reviews. Without `confirm:true` it only reads the file on
+- `import_csv`: brings a CSV file into the sub-account, as the import windows of HighLevel do: products with their sizes and prices, orders, transactions, or product reviews. Without `confirm:true` it only reads the file on A product file needs only the columns that you use: HighLevel takes exactly 29 (it answers 422 for any other number), so the tool adds the others, empty.
   this computer. HighLevel checks the file before the import starts, and a fault stops it. An import cannot be taken back.
 - `update_pickup_location`: changes a pickup location of the store, or switches it on or off. Before, only the app could do that.
 

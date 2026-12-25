@@ -165,7 +165,7 @@ export function makeStoreTools(deps) {
     },
     {
       name: 'create_pickup_location',
-      description: describe('create_pickup_location', 'Create one pickup location (POST /store/pickup-store, body name, address {streetName, city, state, country, zipCode}, pickupInstructions up to 2000 characters, expectedPickupTime {minHours, maxHours, text}, charge {amount, taxes}, isActive, altId, altType) — risk: write. Create only: update_pickup_location changes one. Preview without confirm; with confirm it creates and reads the list back.'),
+      description: describe('create_pickup_location', 'Create one pickup location (POST /store/pickup-store, body name, address {streetName, city, state, country, zipCode}, pickupInstructions up to 2000 characters, expectedPickupTime {minHours, maxHours, text}, charge {amount, taxes}, isActive, altId, altType) — risk: write. address.state is a code from HighLevel\'s own list (TX, NY, ON …; HighLevel refuses any other word with 422). Create only: update_pickup_location changes one. Preview without confirm; with confirm it creates and reads the list back.'),
       inputSchema: schema({
         locationId: z.string(),
         name: z.string().min(1).max(200),
@@ -190,7 +190,7 @@ export function makeStoreTools(deps) {
     },
     {
       name: 'update_pickup_location',
-      description: describe('update_pickup_location', 'Change one pickup location, or switch it on or off (POST /store/pickup-store with _id, and PATCH /store/pickup-store/update-active) — risk: write. Give only what changes; the rest is sent as HighLevel holds it now. One that is on can be chosen in the checkout of each store. Refuses unless a fresh list shows exactly that id AND expectedName. Preview without confirm; with confirm it changes and reads the list back (proof: the two requests stand in the code of the app, and each change is read back).'),
+      description: describe('update_pickup_location', 'Change one pickup location, or switch it on or off (POST /store/pickup-store with _id, and PATCH /store/pickup-store/update-active) — risk: write. Give only what changes; the rest is sent as HighLevel holds it now. address.state is a code from HighLevel\'s own list (TX, NY, ON …). One that is on can be chosen in the checkout of each store. Refuses unless a fresh list shows exactly that id AND expectedName. Preview without confirm; with confirm it changes and reads the list back (proof: the two requests stand in the code of the app, and each change is read back).'),
       inputSchema: schema({
         locationId: z.string(), pickupId: z.string(), expectedName: z.string().min(1),
         name: z.string().min(1).max(200).optional(),
