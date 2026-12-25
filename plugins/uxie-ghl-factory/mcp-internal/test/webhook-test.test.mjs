@@ -84,6 +84,12 @@ test('the text of a clear secret is not stored, its field stays, and the answer 
   assert.deepEqual(r.data.hidden, ['data.user.access_token', 'data.user.refresh', 'data.apiKey', 'data.headers[0].value', 'data.note', 'data.jwt', 'data.pay']);
   assert.match(r.data.note, /data\.apiKey/);
 });
+test('a secret inside a text, inside an object, or by the shape that we know', () => {
+  const { value, hidden } = hideSecrets({ body: '{"access_token":"a8Fk29dkQpz71","id":5}', token: { value: 'a8Fk29dkQpz71', expires: 3600 }, password: 48151623, line: 'key AKIAABCDEFGHIJKLMNOP here', auth: 'see basic dXNlcjpwYXNzd29yZDEyMw==', plan: 'Basic plan for roofers' });
+  assert.deepEqual(value, { body: `{"access_token":"${HIDDEN}","id":5}`, token: { value: HIDDEN, expires: 3600 }, password: HIDDEN, line: `key ${HIDDEN} here`, auth: `see ${HIDDEN}`, plan: 'Basic plan for roofers' });
+  assert.deepEqual(hidden, ['data.body.access_token', 'data.token.value', 'data.password', 'data.line', 'data.auth']);
+  const plain = '{ "id": 5,  "note": "ok" }'; assert.equal(hideSecrets(plain).value, plain, 'a text without a secret keeps its own form');
+});
 test('a big answer is quick', () => {
   const rows = Array.from({ length: 3000 }, (_, i) => ({ id: i, name: `Person ${i}`, phone: `ext. ${i}`, note: 'A sentence with some words in it, nothing more.' }));
   const at = Date.now(); assert.deepEqual(hideSecrets(rows).value, rows); assert.ok(Date.now() - at < 1500, `${Date.now() - at} ms`);

@@ -16,7 +16,7 @@ const byName = new Map(TOOLS.map((t) => [t.name, t]));
 /** tool, args (the delete of A); write: the delete; list: the list that shows A; body(rows): its answer; row: A and B as they are stored; reads: the other reads. */
 const DELETES = [
   { tool: 'delete_custom_color', args: { colorId: A, expectedName: 'TEST-A' }, list: /custom-colors\/L+$/, body: (rows) => ({ customColors: rows }) },
-  { tool: 'delete_email_template', args: { templateId: A, expectedName: 'TEST-A' }, list: /\/emails\/builder\?/, body: (rows) => ({ builders: rows, total: rows.length }) },
+  { tool: 'delete_email_template', args: { templateId: A, expectedName: 'TEST-A' }, list: /\/emails\/builder\?/, body: (rows) => ({ builders: rows, total: rows.length }), reads: (path) => (path === '/workflows/es/search' ? { workflows: [], count: 0 } : {}) },
   { tool: 'delete_custom_font', args: { fontId: A, expectedName: 'TEST-A' }, list: /custom-fonts\/L+$/, body: (rows) => ({ customFonts: rows }) },
   { tool: 'delete_shipping_profile', args: { profileId: A, expectedName: 'TEST-A' }, list: /shipping-profile\?/, body: (rows) => ({ data: rows, total: rows.length }) },
   { tool: 'delete_pickup_location', args: { pickupId: A, expectedName: 'TEST-A' }, list: /pickup-store\?/, body: (rows) => ({ data: rows, total: rows.length }) },

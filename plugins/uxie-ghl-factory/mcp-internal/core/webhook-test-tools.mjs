@@ -5,12 +5,13 @@
 // text of a field that clearly holds a secret is replaced by a word, and the answer of the tool names that field. Nothing is
 // refused for the way it looks: the request has gone out by then, and "run it again" would send it a second time.
 import { z } from 'zod';
-import { ok, fail, fromHttp, CODES, namesSecret, isSecretShapedValue } from './errors.mjs';
+import { ok, fail, fromHttp, CODES, namesSecret, isSecretKey, isSecretShapedValue, scrubSecrets, REDACTED } from './errors.mjs';
+import { hideTokens } from './sent-tokens.mjs';
 import { sendClassFor, sendClassWithToken, requireSendAck } from './send-class.mjs';
 import { editCommitBody } from '../../skills/create-ghl-workflow/engine/edit.mjs';
 
 export const HIDDEN = '(hidden)';
-const ANYWHERE = /\bBearer\s+[A-Za-z0-9._~+/=-]{16,}|\beyJ[\w-]{10,}\.[\w-]{10,}(?:\.[\w-]*)?|\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}|\bwhsec_[A-Za-z0-9+/=]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g;
+const ANYWHERE = /\b[Bb]earer\s+[A-Za-z0-9._~+/=-]{16,}|\b[Bb]asic\s+(?=[A-Za-z0-9+/]*\d)[A-Za-z0-9+/]{16,}={0,2}|\beyJ[\w-]{10,}\.[\w-]{10,}(?:\.[\w-]*)?|\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}|\bwhsec_[A-Za-z0-9+/=]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g;
 /** One word of eight letters or more. "Basic", "yes" or a sentence under such a name is no secret. */
 const isOneWord = (v) => v.length >= 8 && !/\s/.test(v.trim());
 /** `refresh` and `access` are ordinary words too, so their value has to look like a token. */
@@ -22,15 +23,18 @@ export function hideSecrets(value, at = 'data') {
   const walk = (v, name, path) => {
     if (typeof v === 'string') {
       if (v && ((namesSecret(name) && isOneWord(v)) || (isTokenName(name, v) && isOneWord(v)) || isSecretShapedValue(v))) { hidden.push(path); return HIDDEN; }
-      const text = v.replace(ANYWHERE, HIDDEN);
+      // An answer inside a text: {"body": "{\"token\": …}"}. It is written again only when something in it was hidden.
+      if (/^\s*[[{]/.test(v)) try { const at0 = hidden.length, inner = walk(JSON.parse(v), name, path); if (hidden.length > at0) return JSON.stringify(inner); } catch { /* no JSON: read as a text */ }
+      const text = hideTokens(v.replace(ANYWHERE, HIDDEN)).split(REDACTED).join(HIDDEN);
       if (text !== v) hidden.push(path);
       return text;
     }
+    if (typeof v === 'number' && /^(password|passcode)$/i.test(name)) { hidden.push(path); return HIDDEN; }
     if (Array.isArray(v)) return v.map((x, i) => walk(x, name, `${path}[${i}]`));
     if (v && typeof v === 'object') {
       // {key: 'X-Api-Key', value: '…'}: the name stands beside the value.
       const pair = typeof v.value === 'string' ? [v.key, v.name].find((n) => typeof n === 'string' && namesSecret(n)) : undefined;
-      return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, k === 'value' && pair ? pair : k === 'key' && 'value' in v ? '' : k, `${path}.${k}`)]));
+      return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, k === 'value' && pair ? pair : k === 'key' && 'value' in v ? '' : /^(value|data|secret)$/i.test(k) && isSecretKey(name) ? name : k, `${path}.${k}`)]));
     }
     return v;
   };
@@ -124,7 +128,7 @@ export function makeWebhookTestTools(deps) {
         const sample = hideSecrets(answer.data ?? {});
         const went = { sent: true, status: Number.isFinite(status) ? status : null, data: sample.value, ...(sample.hidden.length ? { hidden: sample.hidden } : {}) };
         /** From here on the request is out. Whatever goes wrong, the answer says so, and gives what came back. */
-        const notStored = (code, what, next) => ({ ...fail(code, `The request went out and was answered${Number.isFinite(status) ? ` (HTTP ${status})` : ''}. ${what}`, next), data: went });
+        const notStored = (code, what, next) => ({ ...fail(code, `The request went out and was answered${Number.isFinite(status) ? ` (HTTP ${status})` : ''}. ${what}`, next), data: scrubSecrets(went) });
         const LOOK = 'Read the step with export_workflow before anything else. Another test SENDS the request again: ask the person first.';
         if (!Number.isFinite(status) || status >= 400) {
           return notStored(CODES.VALIDATION_FAILED, `The webhook test answered ${Number.isFinite(status) ? status : 'no status'}, so the sample was not stored.`, 'data shows what came back. Repair the webhook or its address first. Another test SENDS the request again.');

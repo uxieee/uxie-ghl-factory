@@ -240353,7 +240353,7 @@ function replaceTagInTriggerConditions(conditions, oldTag, newTag) {
 
 // core/webhook-test-tools.mjs
 var HIDDEN3 = "(hidden)";
-var ANYWHERE = /\bBearer\s+[A-Za-z0-9._~+/=-]{16,}|\beyJ[\w-]{10,}\.[\w-]{10,}(?:\.[\w-]*)?|\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}|\bwhsec_[A-Za-z0-9+/=]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g;
+var ANYWHERE = /\b[Bb]earer\s+[A-Za-z0-9._~+/=-]{16,}|\b[Bb]asic\s+(?=[A-Za-z0-9+/]*\d)[A-Za-z0-9+/]{16,}={0,2}|\beyJ[\w-]{10,}\.[\w-]{10,}(?:\.[\w-]*)?|\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}|\bwhsec_[A-Za-z0-9+/=]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g;
 var isOneWord = (v) => v.length >= 8 && !/\s/.test(v.trim());
 var isTokenName = (name, v) => /^(refresh|access)$/i.test(name) && v.length >= 20;
 function hideSecrets(value, at4 = "data") {
@@ -240364,14 +240364,23 @@ function hideSecrets(value, at4 = "data") {
         hidden.push(path);
         return HIDDEN3;
       }
-      const text4 = v.replace(ANYWHERE, HIDDEN3);
+      if (/^\s*[[{]/.test(v)) try {
+        const at0 = hidden.length, inner2 = walk5(JSON.parse(v), name, path);
+        if (hidden.length > at0) return JSON.stringify(inner2);
+      } catch {
+      }
+      const text4 = hideTokens(v.replace(ANYWHERE, HIDDEN3)).split(REDACTED).join(HIDDEN3);
       if (text4 !== v) hidden.push(path);
       return text4;
+    }
+    if (typeof v === "number" && /^(password|passcode)$/i.test(name)) {
+      hidden.push(path);
+      return HIDDEN3;
     }
     if (Array.isArray(v)) return v.map((x, i) => walk5(x, name, `${path}[${i}]`));
     if (v && typeof v === "object") {
       const pair = typeof v.value === "string" ? [v.key, v.name].find((n) => typeof n === "string" && namesSecret(n)) : void 0;
-      return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk5(x, k === "value" && pair ? pair : k === "key" && "value" in v ? "" : k, `${path}.${k}`)]));
+      return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk5(x, k === "value" && pair ? pair : k === "key" && "value" in v ? "" : /^(value|data|secret)$/i.test(k) && isSecretKey(name) ? name : k, `${path}.${k}`)]));
     }
     return v;
   };
@@ -240456,7 +240465,7 @@ function makeWebhookTestTools(deps) {
         const status = typeof answer.status === "number" ? answer.status : Number.NaN;
         const sample = hideSecrets(answer.data ?? {});
         const went = { sent: true, status: Number.isFinite(status) ? status : null, data: sample.value, ...sample.hidden.length ? { hidden: sample.hidden } : {} };
-        const notStored = (code, what, next) => ({ ...fail(code, `The request went out and was answered${Number.isFinite(status) ? ` (HTTP ${status})` : ""}. ${what}`, next), data: went });
+        const notStored = (code, what, next) => ({ ...fail(code, `The request went out and was answered${Number.isFinite(status) ? ` (HTTP ${status})` : ""}. ${what}`, next), data: scrubSecrets(went) });
         const LOOK3 = "Read the step with export_workflow before anything else. Another test SENDS the request again: ask the person first.";
         if (!Number.isFinite(status) || status >= 400) {
           return notStored(CODES.VALIDATION_FAILED, `The webhook test answered ${Number.isFinite(status) ? status : "no status"}, so the sample was not stored.`, "data shows what came back. Repair the webhook or its address first. Another test SENDS the request again.");
