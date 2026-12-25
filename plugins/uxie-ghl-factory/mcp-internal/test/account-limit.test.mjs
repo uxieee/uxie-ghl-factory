@@ -125,9 +125,11 @@ test('what is no sub-account still passes: a calendar or an agency under altId, 
 });
 
 test('an account id in a form that cannot be read is refused under each name', () => {
-  for (const body of [{ altId: { $ne: null }, altType: 'location' }, { subLocationId: { $ne: null } }, { LocationId: { $ne: null } }, { newLocations: [{ label: 'x' }] }, { newLocations: [[B]] }]) {
+  for (const body of [{ altId: { $ne: null }, altType: 'location' }, { subLocationId: { $ne: null } }, { LocationId: { $ne: null } }, { newLocations: [{ label: 'x' }] }]) {
     assert.match(raw('POST', '/x', body)?.detail ?? 'passed', /not a string or list of strings/, JSON.stringify(body));
   }
+  // A list in a list can be read since 1.55: the other account in it is named.
+  for (const deep of [[[B]], [[[B]]], [[A, B]], [{ value: [B] }]]) assert.match(raw('POST', '/x', { newLocations: deep })?.detail ?? 'passed', new RegExp(`targets ${B}`), JSON.stringify(deep));
 });
 
 test('an agency-wide write is refused in another letter case and with an encoded letter too', () => {
