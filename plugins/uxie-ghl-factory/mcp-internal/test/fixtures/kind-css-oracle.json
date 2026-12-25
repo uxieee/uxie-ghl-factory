@@ -19726,6 +19726,2233 @@
     "count": 50,
     "sha256": "bd0c8bb30414b143f87ce7daf63859993e06e6528f2cf124612033168f950d33"
    }
+  ],
+  "pricing-table": [
+   {
+    "deltas": [],
+    "count": 812,
+    "sha256": "14c8d84f0990c04ff7d542d245aff2b82ce2b33d73e1827c5edd3c41260d7960",
+    "declarations": [
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-carousel-arrow svg|height:16px !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-carousel-arrow svg|width:16px !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-carousel-arrow-left|left:5px !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-carousel-arrow-right|right:5px !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-carousel-arrows|padding:0 5px !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-carousel-arrow|height:32px !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-carousel-arrow|width:32px !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-column-grid-container|min-height:400px",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-layout-comparisonTable .hl-pricing-table-alternating-feature-pair|margin-bottom:12px !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-layout-comparisonTable .hl-pricing-table-column-feature-mobile|margin-bottom:4px !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-layout-comparisonTable .hl-pricing-table-column-feature-mobile|padding:8px 10px !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-layout-comparisonTable .hl-pricing-table-column-grid-container|margin:0 !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-layout-comparisonTable .hl-pricing-table-column-grid-container|padding:20px 16px !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-layout-comparisonTable .hl-pricing-table-comparison-features-desktop|display:none !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-layout-comparisonTable .hl-pricing-table-comparison-features-mobile|display:block !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-layout-comparisonTable .hl-pricing-table-head-feature-mobile|margin-bottom:2px !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-layout-comparisonTable .hl-pricing-table-head-feature-mobile|padding:6px 10px !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-layout-comparisonTable .hl-pricing-table-mobile-head-header|display:none !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-slide-columns .hl-pricing-table-column-container|flex:0 0 var(--column-width) !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-slide-columns .hl-pricing-table-column-container|max-width:var(--column-width) !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-slide-columns .hl-pricing-table-column-container|min-width:var(--column-width) !important",
+     "@media (max-width: 767px)|#__ID__ .hl-pricing-table-slide-columns .hl-pricing-table-column-container|width:var(--column-width) !important",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-button|min-height:60px",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-button|min-width:var(--min-column-width, 250px) !important",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-button|overflow:visible",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|min-height:60px",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|min-width:var(--min-column-width, 250px) !important",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|overflow:visible",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-header|min-height:60px",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-header|min-width:var(--min-column-width, 250px) !important",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-header|overflow:visible",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-price|min-height:60px",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-price|min-width:var(--min-column-width, 250px) !important",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-price|overflow:visible",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow svg|height:16px !important",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow svg|width:16px !important",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow-left|left:5px !important",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow-right|right:5px !important",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrows|padding:0 5px !important",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow|height:32px !important",
+     "@media (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow|width:32px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .column-highlight-label|font-size:12px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-button-caption|font-size:11px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-button-text|font-size:14px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-column-caption|font-size:12px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-column-container|margin-bottom:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-column-container|margin-left:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-column-container|margin-right:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-column-container|margin-top:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-column-container|padding-bottom:20px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-column-container|padding-left:20px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-column-container|padding-right:20px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-column-container|padding-top:20px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-column-feature-empty|font-size:13px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-column-feature-value|font-size:13px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-column-title|font-size:20px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-comparison-table-empty-description|font-size:12px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-comparison-table-empty-title|font-size:20px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-comparison-table-head-column|margin-bottom:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-comparison-table-head-column|margin-left:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-comparison-table-head-column|margin-right:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-comparison-table-head-column|margin-top:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-comparison-table-head-column|padding-bottom:20px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-comparison-table-head-column|padding-left:20px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-comparison-table-head-column|padding-right:20px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-comparison-table-head-column|padding-top:20px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-feature-text|font-size:13px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-head-feature-label|font-size:13px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-head-feature-text|font-size:13px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-mobile-head-subtitle|font-size:12px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-mobile-head-title|font-size:20px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-price-discount|font-size:12px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-price-strike-off|font-size:16px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-price-value|font-size:28px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .hl-pricing-table-ribbon|font-size:12px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|font-size:13px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|padding:10px 12px !important",
+     "@media screen and (min-width: 0px) and (max-width: 768px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-button|min-width:280px !important",
+     "@media screen and (min-width: 0px) and (max-width: 768px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-button|width:280px !important",
+     "@media screen and (min-width: 0px) and (max-width: 768px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|min-width:280px !important",
+     "@media screen and (min-width: 0px) and (max-width: 768px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|width:280px !important",
+     "@media screen and (min-width: 0px) and (max-width: 768px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-header|min-width:280px !important",
+     "@media screen and (min-width: 0px) and (max-width: 768px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-header|width:280px !important",
+     "@media screen and (min-width: 0px) and (max-width: 768px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-price|min-width:280px !important",
+     "@media screen and (min-width: 0px) and (max-width: 768px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-price|width:280px !important",
+     "@media screen and (min-width: 0px) and (max-width: 768px)|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-grid-container|min-width:auto !important",
+     "@media screen and (min-width: 0px) and (max-width: 768px)|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-layout-grid|grid-template-columns:1fr !important",
+     "@media screen and (min-width: 0px) and (max-width: 768px)|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-layout-grid|row-gap:10px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .column-highlight-label|font-size:12px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-pricing-table-button-caption|font-size:12px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-pricing-table-button-text|font-size:16px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-pricing-table-column-caption|font-size:14px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-pricing-table-column-feature-empty|font-size:14px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-pricing-table-column-feature-value|font-size:14px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-pricing-table-column-title|font-size:24px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-pricing-table-comparison-table-empty-description|font-size:14px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-pricing-table-comparison-table-empty-title|font-size:24px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-pricing-table-feature-text|font-size:14px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-pricing-table-head-feature-label|font-size:14px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-pricing-table-head-feature-text|font-size:14px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-pricing-table-mobile-head-subtitle|font-size:14px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-pricing-table-mobile-head-title|font-size:24px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-pricing-table-price-discount|font-size:14px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-pricing-table-price-strike-off|font-size:18px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-pricing-table-price-value|font-size:40px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .hl-pricing-table-ribbon|font-size:12px !important",
+     "|#__ID__ .carousel__arrow svg|color:#8d38ff",
+     "|#__ID__ .carousel__arrow svg|cursor:pointer",
+     "|#__ID__ .carousel__arrow svg|height:40px",
+     "|#__ID__ .carousel__arrow svg|width:40px",
+     "|#__ID__ .carousel__arrow svg|z-index:12",
+     "|#__ID__ .carousel__arrow|align-items:center",
+     "|#__ID__ .carousel__arrow|display:flex",
+     "|#__ID__ .carousel__arrow|height:100%",
+     "|#__ID__ .carousel__arrow|justify-content:space-between",
+     "|#__ID__ .carousel__arrow|position:absolute",
+     "|#__ID__ .carousel__arrow|top:50%",
+     "|#__ID__ .carousel__arrow|transform:translateY(-50%)",
+     "|#__ID__ .carousel__arrow|width:100%",
+     "|#__ID__ .carousel__pagination-active|background:#8d38ff",
+     "|#__ID__ .carousel__pagination-container .carousel__pagination|border-radius:999px",
+     "|#__ID__ .carousel__pagination-container .carousel__pagination|height:10px",
+     "|#__ID__ .carousel__pagination-container .carousel__pagination|transition:all 300ms",
+     "|#__ID__ .carousel__pagination-container .carousel__pagination|width:10px",
+     "|#__ID__ .carousel__pagination-container|bottom:auto !important",
+     "|#__ID__ .carousel__pagination-container|display:flex",
+     "|#__ID__ .carousel__pagination-container|gap:8px",
+     "|#__ID__ .carousel__pagination-container|justify-content:center",
+     "|#__ID__ .carousel__pagination-container|margin-top:24px",
+     "|#__ID__ .carousel__pagination-container|position:static !important",
+     "|#__ID__ .carousel__pagination-container|width:100%",
+     "|#__ID__ .carousel__pagination-container|z-index:10",
+     "|#__ID__ .carousel__pagination-inactive|background:#E5E7EB",
+     "|#__ID__ .column-highlight-label|background-color:var(--cobalt) !important",
+     "|#__ID__ .column-highlight-label|color:#ffffff !important",
+     "|#__ID__ .column-highlight-label|font-family:var(--headline-font) !important",
+     "|#__ID__ .column-highlight-label|font-size:12px !important",
+     "|#__ID__ .hl-pricing-table-button-caption|color:var(--black) !important",
+     "|#__ID__ .hl-pricing-table-button-caption|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-button-caption|font-size:12px !important",
+     "|#__ID__ .hl-pricing-table-button-text|color:#ffffff !important",
+     "|#__ID__ .hl-pricing-table-button-text|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-button-text|font-size:16px !important",
+     "|#__ID__ .hl-pricing-table-button|background-color:var(--cobalt) !important",
+     "|#__ID__ .hl-pricing-table-button|border-color:transparent !important",
+     "|#__ID__ .hl-pricing-table-button|border-width:1px !important",
+     "|#__ID__ .hl-pricing-table-carousel__content|overflow:hidden",
+     "|#__ID__ .hl-pricing-table-carousel__content|position:relative",
+     "|#__ID__ .hl-pricing-table-carousel__content|width:100%",
+     "|#__ID__ .hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide.hl-pricing-table-fade-active|opacity:1",
+     "|#__ID__ .hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide.hl-pricing-table-fade-active|position:relative",
+     "|#__ID__ .hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide.hl-pricing-table-fade-active|transition:opacity 0.3s ease",
+     "|#__ID__ .hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide.hl-pricing-table-fade-inactive|height:100%",
+     "|#__ID__ .hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide.hl-pricing-table-fade-inactive|left:0",
+     "|#__ID__ .hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide.hl-pricing-table-fade-inactive|opacity:0",
+     "|#__ID__ .hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide.hl-pricing-table-fade-inactive|pointer-events:none",
+     "|#__ID__ .hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide.hl-pricing-table-fade-inactive|position:absolute",
+     "|#__ID__ .hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide.hl-pricing-table-fade-inactive|top:0",
+     "|#__ID__ .hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide.hl-pricing-table-fade-inactive|transition:opacity 0.3s ease",
+     "|#__ID__ .hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide.hl-pricing-table-fade-inactive|width:100%",
+     "|#__ID__ .hl-pricing-table-carousel__slides|display:flex",
+     "|#__ID__ .hl-pricing-table-carousel__slides|position:relative",
+     "|#__ID__ .hl-pricing-table-carousel__slides|transition:transform 0.3s ease",
+     "|#__ID__ .hl-pricing-table-carousel__slides|width:100%",
+     "|#__ID__ .hl-pricing-table-carousel__slide|display:flex",
+     "|#__ID__ .hl-pricing-table-carousel__slide|flex:0 0 100%",
+     "|#__ID__ .hl-pricing-table-carousel__slide|min-height:100px",
+     "|#__ID__ .hl-pricing-table-carousel__slide|overflow:hidden",
+     "|#__ID__ .hl-pricing-table-carousel__slide|position:relative",
+     "|#__ID__ .hl-pricing-table-carousel__slide|width:100%",
+     "|#__ID__ .hl-pricing-table-carousel|min-height:400px",
+     "|#__ID__ .hl-pricing-table-carousel|position:relative",
+     "|#__ID__ .hl-pricing-table-carousel|width:100%",
+     "|#__ID__ .hl-pricing-table-classic-column-feature|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-column-caption|color:#6b7280 !important",
+     "|#__ID__ .hl-pricing-table-column-caption|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-column-caption|font-size:14px !important",
+     "|#__ID__ .hl-pricing-table-column-container|background-color:#ffffff !important",
+     "|#__ID__ .hl-pricing-table-column-container|border-color:#E4E4E4FF",
+     "|#__ID__ .hl-pricing-table-column-container|border-radius:16px",
+     "|#__ID__ .hl-pricing-table-column-container|border-style:dashed",
+     "|#__ID__ .hl-pricing-table-column-container|border-width:1px",
+     "|#__ID__ .hl-pricing-table-column-container|box-shadow:none",
+     "|#__ID__ .hl-pricing-table-column-container|margin-bottom:0px",
+     "|#__ID__ .hl-pricing-table-column-container|margin-left:0px",
+     "|#__ID__ .hl-pricing-table-column-container|margin-right:0px",
+     "|#__ID__ .hl-pricing-table-column-container|margin-top:0px",
+     "|#__ID__ .hl-pricing-table-column-container|overflow:visible",
+     "|#__ID__ .hl-pricing-table-column-container|padding-bottom:20px",
+     "|#__ID__ .hl-pricing-table-column-container|padding-left:20px",
+     "|#__ID__ .hl-pricing-table-column-container|padding-right:20px",
+     "|#__ID__ .hl-pricing-table-column-container|padding-top:20px",
+     "|#__ID__ .hl-pricing-table-column-feature-empty|color:#374151 !important",
+     "|#__ID__ .hl-pricing-table-column-feature-empty|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-column-feature-empty|font-size:14px",
+     "|#__ID__ .hl-pricing-table-column-feature-value|color:#374151 !important",
+     "|#__ID__ .hl-pricing-table-column-feature-value|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-column-feature-value|font-size:14px",
+     "|#__ID__ .hl-pricing-table-column-title|color:#111827 !important",
+     "|#__ID__ .hl-pricing-table-column-title|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-column-title|font-size:24px !important",
+     "|#__ID__ .hl-pricing-table-comparison-table-content|background-color:#f8fafc !important",
+     "|#__ID__ .hl-pricing-table-comparison-table-empty-description|color:#6b7280 !important",
+     "|#__ID__ .hl-pricing-table-comparison-table-empty-description|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-comparison-table-empty-description|font-size:14px",
+     "|#__ID__ .hl-pricing-table-comparison-table-empty-title|color:#111827 !important",
+     "|#__ID__ .hl-pricing-table-comparison-table-empty-title|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-comparison-table-empty-title|font-size:24px",
+     "|#__ID__ .hl-pricing-table-comparison-table-head-column|background-color:#f8fafc !important",
+     "|#__ID__ .hl-pricing-table-comparison-table-head-column|margin-bottom:0px",
+     "|#__ID__ .hl-pricing-table-comparison-table-head-column|margin-left:0px",
+     "|#__ID__ .hl-pricing-table-comparison-table-head-column|margin-right:0px",
+     "|#__ID__ .hl-pricing-table-comparison-table-head-column|margin-top:0px",
+     "|#__ID__ .hl-pricing-table-comparison-table-head-column|padding-bottom:20px",
+     "|#__ID__ .hl-pricing-table-comparison-table-head-column|padding-left:20px",
+     "|#__ID__ .hl-pricing-table-comparison-table-head-column|padding-right:20px",
+     "|#__ID__ .hl-pricing-table-comparison-table-head-column|padding-top:20px",
+     "|#__ID__ .hl-pricing-table-comparison-table-track|background-color:#f8fafc !important",
+     "|#__ID__ .hl-pricing-table-feature-placeholder|color:#374151",
+     "|#__ID__ .hl-pricing-table-feature-placeholder|font-family:var(--headline-font)",
+     "|#__ID__ .hl-pricing-table-feature-placeholder|font-size:14px",
+     "|#__ID__ .hl-pricing-table-feature-placeholder|font-weight:400",
+     "|#__ID__ .hl-pricing-table-feature-placeholder|text-align:center",
+     "|#__ID__ .hl-pricing-table-feature-text|color:#374151 !important",
+     "|#__ID__ .hl-pricing-table-feature-text|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-feature-text|font-size:14px !important",
+     "|#__ID__ .hl-pricing-table-features-feature-hint:hover|background:var(--cobalt)",
+     "|#__ID__ .hl-pricing-table-features-feature-hint:hover|color:#ffffff",
+     "|#__ID__ .hl-pricing-table-features-feature|border-bottom:1px solid #E4E4E4FF",
+     "|#__ID__ .hl-pricing-table-features-feature|padding:12px 0",
+     "|#__ID__ .hl-pricing-table-head-column-subtitle|color:#64748b !important",
+     "|#__ID__ .hl-pricing-table-head-column-subtitle|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-head-column-title|color:#111827 !important",
+     "|#__ID__ .hl-pricing-table-head-column-title|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-head-feature-label|color:#374151 !important",
+     "|#__ID__ .hl-pricing-table-head-feature-label|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-head-feature-label|font-size:14px",
+     "|#__ID__ .hl-pricing-table-head-feature-text|color:#374151 !important",
+     "|#__ID__ .hl-pricing-table-head-feature-text|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-head-feature-text|font-size:14px !important",
+     "|#__ID__ .hl-pricing-table-layout-comparisonTable .hl-pricing-table-comparison-features-desktop|display:flex !important",
+     "|#__ID__ .hl-pricing-table-layout-comparisonTable .hl-pricing-table-comparison-features-mobile|display:none !important",
+     "|#__ID__ .hl-pricing-table-layout-comparisonTable .hl-pricing-table-mobile-head-header|display:block !important",
+     "|#__ID__ .hl-pricing-table-mobile-head-subtitle|color:#64748b !important",
+     "|#__ID__ .hl-pricing-table-mobile-head-subtitle|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-mobile-head-subtitle|font-size:14px",
+     "|#__ID__ .hl-pricing-table-mobile-head-title|color:#111827 !important",
+     "|#__ID__ .hl-pricing-table-mobile-head-title|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-mobile-head-title|font-size:24px",
+     "|#__ID__ .hl-pricing-table-price-caption|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-price-discount|color:#059669 !important",
+     "|#__ID__ .hl-pricing-table-price-discount|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-price-discount|font-size:14px !important",
+     "|#__ID__ .hl-pricing-table-price-postfix|color:#111827 !important",
+     "|#__ID__ .hl-pricing-table-price-postfix|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-price-strike-off|color:#111827 !important",
+     "|#__ID__ .hl-pricing-table-price-strike-off|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-price-strike-off|font-size:18px !important",
+     "|#__ID__ .hl-pricing-table-price-value|color:#111827 !important",
+     "|#__ID__ .hl-pricing-table-price-value|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-price-value|font-size:40px !important",
+     "|#__ID__ .hl-pricing-table-ribbon|background-color:var(--cobalt) !important",
+     "|#__ID__ .hl-pricing-table-ribbon|color:#ffffff !important",
+     "|#__ID__ .hl-pricing-table-ribbon|font-family:var(--headline-font) !important",
+     "|#__ID__ .hl-pricing-table-ribbon|font-size:12px !important",
+     "|#__ID__ .hl-pricing-table-slide-columns .hl-pricing-table-column-container|box-sizing:border-box",
+     "|#__ID__ .hl-pricing-table-slide-columns .hl-pricing-table-column-container|flex:0 0 var(--column-width)",
+     "|#__ID__ .hl-pricing-table-slide-columns .hl-pricing-table-column-container|max-width:var(--column-width)",
+     "|#__ID__ .hl-pricing-table-slide-columns .hl-pricing-table-column-container|min-width:var(--column-width)",
+     "|#__ID__ .hl-pricing-table-slide-columns .hl-pricing-table-column-container|width:var(--column-width)",
+     "|#__ID__ .hl-pricing-table-slide-columns|align-items:stretch",
+     "|#__ID__ .hl-pricing-table-slide-columns|display:flex",
+     "|#__ID__ .hl-pricing-table-slide-columns|gap:var(--column-gap, 20px)",
+     "|#__ID__ .hl-pricing-table-slide-columns|justify-content:center",
+     "|#__ID__ .hl-pricing-table-slide-columns|min-height:400px",
+     "|#__ID__ .hl-pricing-table-slide-columns|overflow:hidden",
+     "|#__ID__ .hl-pricing-table-slide-columns|width:100%",
+     "|#__ID__ h3|color:inherit",
+     "|#__ID__ h3|font-size:inherit",
+     "|#__ID__ h3|font-weight:inherit",
+     "|#__ID__ h3|line-height:inherit",
+     "|#__ID__-feature-hint-tooltip|font-family:var(--headline-font) !important",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-button|align-items:center",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-button|background:#ffffff",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-button|box-sizing:border-box",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-button|display:flex",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-button|flex-direction:column",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-button|justify-content:center",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-button|min-height:80px",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-button|min-width:280px",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-button|position:relative",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-button|text-align:center",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|align-items:center",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|background:#ffffff",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|box-sizing:border-box",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|color:#374151",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|display:flex",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|flex-direction:column",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|font-family:inherit",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|font-size:14px",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|justify-content:center",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|line-height:1.4",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|min-height:60px",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|min-width:280px",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|overflow:visible",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|position:relative",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-feature|text-align:center",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-header|align-items:center",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-header|background:#ffffff",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-header|box-sizing:border-box",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-header|display:flex",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-header|flex-direction:column",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-header|justify-content:flex-start",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-header|min-height:120px !important",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-header|min-width:280px",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-header|position:relative",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-header|text-align:center",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-price|align-items:center",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-price|background:#ffffff",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-price|box-sizing:border-box",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-price|display:flex",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-price|flex-direction:column",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-price|justify-content:center",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-price|min-height:100px",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-price|min-width:280px",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-price|position:relative",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-column-price|text-align:center",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow svg|height:20px",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow svg|transition:color 0.2s ease",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow svg|width:20px",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow-left|left:10px",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow-right|right:10px",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow:active|transform:scale(0.95)",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow:hover|background:white",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow:hover|border-color:rgba(0, 0, 0, 0.2)",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow:hover|box-shadow:0 4px 12px rgba(0, 0, 0, 0.2)",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow:hover|transform:scale(1.05)",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrows|left:0",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrows|padding:0 10px",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrows|pointer-events:none",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrows|position:absolute",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrows|right:0",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrows|top:50%",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrows|transform:translateY(-50%)",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrows|z-index:10",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow|align-items:center",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow|backdrop-filter:blur(4px)",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow|background:rgba(255, 255, 255, 0.95)",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow|border-radius:50%",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow|border:1px solid rgba(0, 0, 0, 0.1)",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow|box-shadow:0 2px 8px rgba(0, 0, 0, 0.15)",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow|cursor:pointer",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow|display:flex",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow|height:32px",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow|justify-content:center",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow|pointer-events:auto",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow|position:absolute",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow|transition:all 0.3s ease",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-arrow|width:32px",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-container|overflow:hidden",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-container|position:relative",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-container|width:100%",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-content::-webkit-scrollbar|display:none",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-content|-ms-overflow-style:none",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-content|max-width:100%",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-content|overflow-x:auto",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-content|overflow-y:visible",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-content|position:relative",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-content|scroll-behavior:smooth",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-content|scrollbar-width:none",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-content|width:100%",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-grid-container|contain:layout style",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-grid-container|display:grid",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-grid-container|gap:0",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-grid-container|min-width:100%",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-grid-container|overflow:visible",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-classic-table-grid-container|position:relative",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-featured-overlay|background:transparent",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-featured-overlay|border-radius:8px",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-featured-overlay|border:2px solid #8d38ff",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-featured-overlay|pointer-events:none",
+     "|#__ID__.hl-pricing-table-layout-classicTable .hl-pricing-table-featured-overlay|z-index:1",
+     "|#__ID__.hl-pricing-table-layout-grid .editor .ProseMirror *|max-width:100%",
+     "|#__ID__.hl-pricing-table-layout-grid .editor .ProseMirror *|min-width:0",
+     "|#__ID__.hl-pricing-table-layout-grid .editor .ProseMirror *|overflow-wrap:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .editor .ProseMirror *|white-space:normal",
+     "|#__ID__.hl-pricing-table-layout-grid .editor .ProseMirror *|word-break:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .editor .ProseMirror|max-width:100%",
+     "|#__ID__.hl-pricing-table-layout-grid .editor .ProseMirror|min-width:0",
+     "|#__ID__.hl-pricing-table-layout-grid .editor .ProseMirror|overflow-wrap:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .editor .ProseMirror|white-space:normal",
+     "|#__ID__.hl-pricing-table-layout-grid .editor .ProseMirror|word-break:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-button-caption|hyphens:auto",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-button-caption|max-width:100%",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-button-caption|min-width:0",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-button-caption|overflow-wrap:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-button-caption|white-space:normal",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-button-caption|word-break:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-button-text|hyphens:auto",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-button-text|max-width:100%",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-button-text|min-width:0",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-button-text|overflow-wrap:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-button-text|white-space:normal",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-button-text|word-break:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-caption-text-editor|hyphens:auto",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-caption-text-editor|max-width:100%",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-caption-text-editor|min-width:0",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-caption-text-editor|overflow-wrap:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-caption-text-editor|white-space:normal",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-caption-text-editor|word-break:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-column-container|max-width:100%",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-column-container|min-width:0",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-column-container|overflow-wrap:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-column-container|white-space:normal",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-column-container|word-break:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-column-element|max-width:100%",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-column-element|min-width:0",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-column-element|overflow-wrap:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-column-element|word-break:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-discount-text-editor|hyphens:auto",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-discount-text-editor|max-width:100%",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-discount-text-editor|min-width:0",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-discount-text-editor|overflow-wrap:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-discount-text-editor|white-space:normal",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-discount-text-editor|word-break:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-feature-text-editor|hyphens:auto",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-feature-text-editor|max-width:100%",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-feature-text-editor|min-width:0",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-feature-text-editor|overflow-wrap:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-feature-text-editor|white-space:normal",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-feature-text-editor|word-break:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-layout-grid|--column-gap:20px",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-layout-grid|--columns-per-row:3",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-layout-grid|align-items:stretch",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-layout-grid|display:grid",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-layout-grid|gap:var(--column-gap)",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-layout-grid|grid-auto-rows:minmax(min-content, max-content)",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-layout-grid|grid-template-columns:repeat(var(--columns-per-row), minmax(0, 1fr))",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-layout-grid|overflow:hidden",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-layout-grid|width:100%",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-price-postfix|max-width:100%",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-price-postfix|min-width:0",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-price-postfix|overflow-wrap:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-price-postfix|white-space:normal",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-price-postfix|word-break:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-price-value|max-width:100%",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-price-value|min-width:0",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-price-value|overflow-wrap:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-price-value|white-space:normal",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-price-value|word-break:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-title-text-editor|hyphens:auto",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-title-text-editor|max-width:100%",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-title-text-editor|min-width:0",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-title-text-editor|overflow-wrap:break-word",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-title-text-editor|white-space:normal",
+     "|#__ID__.hl-pricing-table-layout-grid .hl-pricing-table-title-text-editor|word-break:break-word",
+     "|#__ID__|--pricing-image-height:0px",
+     "|#__ID__|--pricing-image-margin:0px",
+     "|#__ID__|--pricing-image-mobile-height:0px",
+     "|#__ID__|background-color:transparent !important",
+     "|.hl-pricing-table-button-caption :deep(*)|color:inherit",
+     "|.hl-pricing-table-button-caption :deep(*)|font-family:inherit",
+     "|.hl-pricing-table-button-caption :deep(*)|font-size:inherit",
+     "|.hl-pricing-table-button-caption :deep(*)|font-weight:inherit",
+     "|.hl-pricing-table-button-caption :deep(*)|line-height:inherit",
+     "|.hl-pricing-table-button-caption :deep(*)|margin:0",
+     "|.hl-pricing-table-button-caption|color:#6b7280",
+     "|.hl-pricing-table-button-caption|font-family:inherit",
+     "|.hl-pricing-table-button-caption|font-size:12px",
+     "|.hl-pricing-table-button-caption|font-weight:400",
+     "|.hl-pricing-table-button-caption|hyphens:auto",
+     "|.hl-pricing-table-button-caption|line-height:1.4",
+     "|.hl-pricing-table-button-caption|margin-top:8px",
+     "|.hl-pricing-table-button-caption|max-width:100%",
+     "|.hl-pricing-table-button-caption|min-width:0",
+     "|.hl-pricing-table-button-caption|overflow-wrap:break-word",
+     "|.hl-pricing-table-button-caption|word-break:break-word",
+     "|.hl-pricing-table-button-container|margin-top:auto",
+     "|.hl-pricing-table-button-container|max-width:100%",
+     "|.hl-pricing-table-button-container|min-width:0",
+     "|.hl-pricing-table-button-container|overflow-wrap:break-word",
+     "|.hl-pricing-table-button-container|text-align:center",
+     "|.hl-pricing-table-button-container|width:100%",
+     "|.hl-pricing-table-button-container|word-break:break-word",
+     "|.hl-pricing-table-button-featured:active|transform:translateY(0px)",
+     "|.hl-pricing-table-button-overlay|background-color:transparent",
+     "|.hl-pricing-table-button-overlay|border-radius:calc(4px - 2px)",
+     "|.hl-pricing-table-button-overlay|display:block",
+     "|.hl-pricing-table-button-overlay|padding:12px 21px",
+     "|.hl-pricing-table-button-overlay|position:relative",
+     "|.hl-pricing-table-button-overlay|transition:all 0.3s ease",
+     "|.hl-pricing-table-button-overlay|z-index:1",
+     "|.hl-pricing-table-button-text|color:#8d38ff",
+     "|.hl-pricing-table-button-text|hyphens:auto",
+     "|.hl-pricing-table-button-text|max-width:100%",
+     "|.hl-pricing-table-button-text|min-width:0",
+     "|.hl-pricing-table-button-text|overflow-wrap:break-word",
+     "|.hl-pricing-table-button-text|transition:color 0.3s ease",
+     "|.hl-pricing-table-button-text|word-break:break-word",
+     "|.hl-pricing-table-button:active|transform:translateY(1px)",
+     "|.hl-pricing-table-button:focus|box-shadow:0 0 0 3px rgba(141, 56, 255, 0.2)",
+     "|.hl-pricing-table-button:focus|outline:none",
+     "|.hl-pricing-table-button:hover|cursor:pointer",
+     "|.hl-pricing-table-button|background-color:transparent",
+     "|.hl-pricing-table-button|border-radius:4px",
+     "|.hl-pricing-table-button|border-style:solid",
+     "|.hl-pricing-table-button|cursor:pointer",
+     "|.hl-pricing-table-button|font-family:inherit",
+     "|.hl-pricing-table-button|font-size:15px",
+     "|.hl-pricing-table-button|font-weight:700",
+     "|.hl-pricing-table-button|hyphens:auto",
+     "|.hl-pricing-table-button|line-height:1.32",
+     "|.hl-pricing-table-button|max-width:100%",
+     "|.hl-pricing-table-button|min-width:0",
+     "|.hl-pricing-table-button|overflow-wrap:break-word",
+     "|.hl-pricing-table-button|overflow:visible",
+     "|.hl-pricing-table-button|padding:0",
+     "|.hl-pricing-table-button|position:relative",
+     "|.hl-pricing-table-button|text-transform:none",
+     "|.hl-pricing-table-button|transition:all 0.3s ease",
+     "|.hl-pricing-table-button|width:100%",
+     "|.hl-pricing-table-button|word-break:break-word",
+     "|.hl-pricing-table-carousel-arrow svg|height:20px",
+     "|.hl-pricing-table-carousel-arrow svg|transition:color 0.2s ease",
+     "|.hl-pricing-table-carousel-arrow svg|width:20px",
+     "|.hl-pricing-table-carousel-arrow-left|left:10px",
+     "|.hl-pricing-table-carousel-arrow-right|right:10px",
+     "|.hl-pricing-table-carousel-arrow:active|transform:scale(0.95)",
+     "|.hl-pricing-table-carousel-arrow:hover|background:white",
+     "|.hl-pricing-table-carousel-arrow:hover|border-color:rgba(0, 0, 0, 0.2)",
+     "|.hl-pricing-table-carousel-arrow:hover|box-shadow:0 4px 12px rgba(0, 0, 0, 0.2)",
+     "|.hl-pricing-table-carousel-arrow:hover|transform:scale(1.05)",
+     "|.hl-pricing-table-carousel-arrows|left:0",
+     "|.hl-pricing-table-carousel-arrows|padding:0 10px",
+     "|.hl-pricing-table-carousel-arrows|pointer-events:none",
+     "|.hl-pricing-table-carousel-arrows|position:absolute",
+     "|.hl-pricing-table-carousel-arrows|right:0",
+     "|.hl-pricing-table-carousel-arrows|top:50%",
+     "|.hl-pricing-table-carousel-arrows|transform:translateY(-50%)",
+     "|.hl-pricing-table-carousel-arrows|z-index:10",
+     "|.hl-pricing-table-carousel-arrow|align-items:center",
+     "|.hl-pricing-table-carousel-arrow|backdrop-filter:blur(4px)",
+     "|.hl-pricing-table-carousel-arrow|background:rgba(255, 255, 255, 0.95)",
+     "|.hl-pricing-table-carousel-arrow|border-radius:50%",
+     "|.hl-pricing-table-carousel-arrow|border:1px solid rgba(0, 0, 0, 0.1)",
+     "|.hl-pricing-table-carousel-arrow|box-shadow:0 2px 8px rgba(0, 0, 0, 0.15)",
+     "|.hl-pricing-table-carousel-arrow|cursor:pointer",
+     "|.hl-pricing-table-carousel-arrow|display:flex",
+     "|.hl-pricing-table-carousel-arrow|height:32px",
+     "|.hl-pricing-table-carousel-arrow|justify-content:center",
+     "|.hl-pricing-table-carousel-arrow|pointer-events:auto",
+     "|.hl-pricing-table-carousel-arrow|position:absolute",
+     "|.hl-pricing-table-carousel-arrow|transition:all 0.3s ease",
+     "|.hl-pricing-table-carousel-arrow|width:32px",
+     "|.hl-pricing-table-carousel-empty-content|max-width:300px",
+     "|.hl-pricing-table-carousel-empty-content|text-align:center",
+     "|.hl-pricing-table-carousel-empty-description|color:#6b7280",
+     "|.hl-pricing-table-carousel-empty-description|font-size:0.875rem",
+     "|.hl-pricing-table-carousel-empty-description|line-height:1.5",
+     "|.hl-pricing-table-carousel-empty-icon|font-size:3rem",
+     "|.hl-pricing-table-carousel-empty-icon|margin-bottom:16px",
+     "|.hl-pricing-table-carousel-empty-title|color:#374151",
+     "|.hl-pricing-table-carousel-empty-title|font-size:1.25rem",
+     "|.hl-pricing-table-carousel-empty-title|font-weight:600",
+     "|.hl-pricing-table-carousel-empty-title|margin-bottom:8px",
+     "|.hl-pricing-table-carousel-empty|align-items:center",
+     "|.hl-pricing-table-carousel-empty|background-color:#f9fafb",
+     "|.hl-pricing-table-carousel-empty|border-radius:8px",
+     "|.hl-pricing-table-carousel-empty|border:2px dashed #e5e7eb",
+     "|.hl-pricing-table-carousel-empty|display:flex",
+     "|.hl-pricing-table-carousel-empty|justify-content:center",
+     "|.hl-pricing-table-carousel-empty|min-height:200px",
+     "|.hl-pricing-table-carousel-empty|padding:40px 20px",
+     "|.hl-pricing-table-carousel-with-arrows|position:relative",
+     "|.hl-pricing-table-carousel-with-arrows|width:100%",
+     "|.hl-pricing-table-carousel__arrow-elevate .hl-pricing-table-carousel-arrow:hover|box-shadow:0 6px 16px rgba(0, 0, 0, 0.25)",
+     "|.hl-pricing-table-carousel__arrow-elevate .hl-pricing-table-carousel-arrow:hover|transform:translateY(-2px) scale(1.05)",
+     "|.hl-pricing-table-carousel__arrow-glow .hl-pricing-table-carousel-arrow:hover|box-shadow:0 0 20px rgba(141, 56, 255, 0.4), 0 4px 12px rgba(0, 0, 0, 0.2)",
+     "|.hl-pricing-table-carousel__content|overflow:hidden",
+     "|.hl-pricing-table-carousel__content|width:100%",
+     "|.hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide.hl-pricing-table-fade-active|opacity:1",
+     "|.hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide.hl-pricing-table-fade-active|position:relative",
+     "|.hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide.hl-pricing-table-fade-inactive|opacity:0",
+     "|.hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide|left:0",
+     "|.hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide|position:absolute",
+     "|.hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide|top:0",
+     "|.hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode .hl-pricing-table-carousel__slide|width:100%",
+     "|.hl-pricing-table-carousel__slides.hl-pricing-table-fade-mode|transition:none",
+     "|.hl-pricing-table-carousel__slides|display:flex",
+     "|.hl-pricing-table-carousel__slides|transition:transform 0.3s ease-in-out",
+     "|.hl-pricing-table-carousel__slides|width:100%",
+     "|.hl-pricing-table-carousel__slide|flex-shrink:0",
+     "|.hl-pricing-table-carousel__slide|min-width:100%",
+     "|.hl-pricing-table-carousel__slide|opacity:1",
+     "|.hl-pricing-table-carousel__slide|transition:opacity 0.3s ease-in-out",
+     "|.hl-pricing-table-carousel|margin:0 auto",
+     "|.hl-pricing-table-carousel|overflow:hidden",
+     "|.hl-pricing-table-carousel|position:relative",
+     "|.hl-pricing-table-carousel|width:100%",
+     "|.hl-pricing-table-classic-table-container|position:relative",
+     "|.hl-pricing-table-classic-table-container|width:100%",
+     "|.hl-pricing-table-classic-table-content::-webkit-scrollbar|display:none",
+     "|.hl-pricing-table-classic-table-content|-ms-overflow-style:none",
+     "|.hl-pricing-table-classic-table-content|max-width:100%",
+     "|.hl-pricing-table-classic-table-content|overflow-x:auto",
+     "|.hl-pricing-table-classic-table-content|overflow-y:visible",
+     "|.hl-pricing-table-classic-table-content|position:relative",
+     "|.hl-pricing-table-classic-table-content|scroll-behavior:smooth",
+     "|.hl-pricing-table-classic-table-content|scrollbar-width:none",
+     "|.hl-pricing-table-classic-table-content|width:100%",
+     "|.hl-pricing-table-classic-table|margin:0 auto",
+     "|.hl-pricing-table-classic-table|position:relative",
+     "|.hl-pricing-table-classic-table|width:100%",
+     "|.hl-pricing-table-column-grid-container|background:#ffffff",
+     "|.hl-pricing-table-column-grid-container|border-radius:8px",
+     "|.hl-pricing-table-column-grid-container|display:flex",
+     "|.hl-pricing-table-column-grid-container|flex-direction:column",
+     "|.hl-pricing-table-column-grid-container|min-height:500px",
+     "|.hl-pricing-table-column-grid-container|overflow:visible",
+     "|.hl-pricing-table-column-grid-container|padding:32px 24px",
+     "|.hl-pricing-table-column-grid-container|position:relative",
+     "|.hl-pricing-table-column-image-container|align-items:center",
+     "|.hl-pricing-table-column-image-container|display:flex",
+     "|.hl-pricing-table-column-image-container|justify-content:center",
+     "|.hl-pricing-table-column-image-container|margin-bottom:var(--pricing-image-margin, 0px)",
+     "|.hl-pricing-table-column-image-container|min-height:var(--pricing-image-height, 0px)",
+     "|.hl-pricing-table-column-image-container|text-align:center",
+     "|.hl-pricing-table-feature-placeholder|color:#9ca3af",
+     "|.hl-pricing-table-feature-placeholder|font-family:inherit",
+     "|.hl-pricing-table-feature-placeholder|font-size:14px",
+     "|.hl-pricing-table-feature-placeholder|font-weight:400",
+     "|.hl-pricing-table-feature-placeholder|text-align:center",
+     "|.hl-pricing-table-features-container|flex-grow:1",
+     "|.hl-pricing-table-features-container|margin-bottom:32px",
+     "|.hl-pricing-table-features-container|max-width:100%",
+     "|.hl-pricing-table-features-container|min-width:0",
+     "|.hl-pricing-table-features-container|overflow-wrap:break-word",
+     "|.hl-pricing-table-features-container|text-align:center",
+     "|.hl-pricing-table-features-container|word-break:break-word",
+     "|.hl-pricing-table-features-feature-hint-tooltip|display:inline-block",
+     "|.hl-pricing-table-features-feature-hint-tooltip|font-family:var(--headline-font) !important",
+     "|.hl-pricing-table-features-feature-hint-tooltip|font-size:14px",
+     "|.hl-pricing-table-features-feature-hint-tooltip|margin-left:6px",
+     "|.hl-pricing-table-features-feature-hint-tooltip|text-align:center",
+     "|.hl-pricing-table-features-feature-hint|align-items:center",
+     "|.hl-pricing-table-features-feature-hint|background:#e5e7eb",
+     "|.hl-pricing-table-features-feature-hint|border-radius:50%",
+     "|.hl-pricing-table-features-feature-hint|color:#6b7280",
+     "|.hl-pricing-table-features-feature-hint|cursor:help",
+     "|.hl-pricing-table-features-feature-hint|display:inline-flex",
+     "|.hl-pricing-table-features-feature-hint|font-size:11px",
+     "|.hl-pricing-table-features-feature-hint|font-weight:600",
+     "|.hl-pricing-table-features-feature-hint|height:16px",
+     "|.hl-pricing-table-features-feature-hint|justify-content:center",
+     "|.hl-pricing-table-features-feature-hint|transition:all 0.2s ease",
+     "|.hl-pricing-table-features-feature-hint|vertical-align:baseline",
+     "|.hl-pricing-table-features-feature-hint|width:16px",
+     "|.hl-pricing-table-features-feature-icon|align-items:center",
+     "|.hl-pricing-table-features-feature-icon|display:flex",
+     "|.hl-pricing-table-features-feature-icon|flex-shrink:0",
+     "|.hl-pricing-table-features-feature-icon|height:20px",
+     "|.hl-pricing-table-features-feature-icon|justify-content:center",
+     "|.hl-pricing-table-features-feature-icon|margin-top:2px",
+     "|.hl-pricing-table-features-feature-icon|width:20px",
+     "|.hl-pricing-table-features-feature-text|color:#374151",
+     "|.hl-pricing-table-features-feature-text|flex-grow:1",
+     "|.hl-pricing-table-features-feature-text|font-family:inherit",
+     "|.hl-pricing-table-features-feature-text|font-size:14px",
+     "|.hl-pricing-table-features-feature-text|font-weight:400",
+     "|.hl-pricing-table-features-feature-text|hyphens:auto",
+     "|.hl-pricing-table-features-feature-text|line-height:1.5",
+     "|.hl-pricing-table-features-feature-text|max-width:100%",
+     "|.hl-pricing-table-features-feature-text|min-width:0",
+     "|.hl-pricing-table-features-feature-text|overflow-wrap:break-word",
+     "|.hl-pricing-table-features-feature-text|word-break:break-word",
+     "|.hl-pricing-table-features-feature:last-child|border-bottom:none",
+     "|.hl-pricing-table-features-feature|align-items:center",
+     "|.hl-pricing-table-features-feature|display:flex",
+     "|.hl-pricing-table-features-feature|font-size:13px",
+     "|.hl-pricing-table-features-feature|gap:12px",
+     "|.hl-pricing-table-features-feature|justify-content:center",
+     "|.hl-pricing-table-features-feature|max-width:100%",
+     "|.hl-pricing-table-features-feature|min-width:0",
+     "|.hl-pricing-table-features-feature|overflow-wrap:break-word",
+     "|.hl-pricing-table-features-feature|padding:6px 0",
+     "|.hl-pricing-table-features-feature|position:relative",
+     "|.hl-pricing-table-features-feature|text-align:center",
+     "|.hl-pricing-table-features-feature|word-break:break-word",
+     "|.hl-pricing-table-layout-classicTable .hl-pricing-table-button-overlay|padding:8px 14px",
+     "|.hl-pricing-table-layout-classicTable .hl-pricing-table-button|font-size:13px",
+     "|.hl-pricing-table-layout-classicTable .hl-pricing-table-button|padding:0",
+     "|.hl-pricing-table-layout-comparisonTable .hl-pricing-table-button-overlay|padding:10px 16px",
+     "|.hl-pricing-table-layout-comparisonTable .hl-pricing-table-button|font-size:14px",
+     "|.hl-pricing-table-layout-comparisonTable .hl-pricing-table-button|padding:0",
+     "|.hl-pricing-table-old-price .hl-pricing-table-price-postfix|color:#9ca3af",
+     "|.hl-pricing-table-old-price .hl-pricing-table-price-postfix|font-size:13px",
+     "|.hl-pricing-table-old-price .hl-pricing-table-price-postfix|text-decoration:line-through",
+     "|.hl-pricing-table-old-price .hl-pricing-table-price-value|color:#9ca3af",
+     "|.hl-pricing-table-old-price .hl-pricing-table-price-value|font-size:13px",
+     "|.hl-pricing-table-old-price .hl-pricing-table-price-value|font-weight:400",
+     "|.hl-pricing-table-old-price .hl-pricing-table-price-value|text-decoration:line-through",
+     "|.hl-pricing-table-price-caption|color:#6b7280",
+     "|.hl-pricing-table-price-caption|font-family:inherit",
+     "|.hl-pricing-table-price-caption|font-size:13px",
+     "|.hl-pricing-table-price-caption|font-weight:400",
+     "|.hl-pricing-table-price-caption|line-height:1.4",
+     "|.hl-pricing-table-price-container|margin-bottom:24px",
+     "|.hl-pricing-table-price-container|text-align:center",
+     "|.hl-pricing-table-price-details-container|display:flex",
+     "|.hl-pricing-table-price-details-container|flex-direction:column",
+     "|.hl-pricing-table-price-details-container|gap:8px",
+     "|.hl-pricing-table-price-discount|border-radius:4px",
+     "|.hl-pricing-table-price-discount|display:inline-block",
+     "|.hl-pricing-table-price-discount|font-weight:600",
+     "|.hl-pricing-table-price-discount|line-height:1.3",
+     "|.hl-pricing-table-price-discount|padding:4px 8px",
+     "|.hl-pricing-table-price-postfix|font-size:13px",
+     "|.hl-pricing-table-price-postfix|font-weight:400",
+     "|.hl-pricing-table-price-postfix|line-height:1.4",
+     "|.hl-pricing-table-price-value|font-weight:700",
+     "|.hl-pricing-table-price-value|line-height:1.2",
+     "|.hl-pricing-table-price-wrapper:last-child|margin-bottom:0",
+     "|.hl-pricing-table-price-wrapper|align-items:baseline",
+     "|.hl-pricing-table-price-wrapper|display:flex",
+     "|.hl-pricing-table-price-wrapper|gap:4px",
+     "|.hl-pricing-table-price-wrapper|justify-content:center",
+     "|.hl-pricing-table-price-wrapper|margin-bottom:4px",
+     "|.hl-pricing-table-ribbon-container|height:100%",
+     "|.hl-pricing-table-ribbon-container|max-width:250px",
+     "|.hl-pricing-table-ribbon-container|min-width:80px",
+     "|.hl-pricing-table-ribbon-container|overflow:hidden",
+     "|.hl-pricing-table-ribbon-container|pointer-events:none",
+     "|.hl-pricing-table-ribbon-container|position:absolute",
+     "|.hl-pricing-table-ribbon-container|right:0%",
+     "|.hl-pricing-table-ribbon-container|top:0%",
+     "|.hl-pricing-table-ribbon-container|width:100%",
+     "|.hl-pricing-table-ribbon-container|z-index:10",
+     "|.hl-pricing-table-ribbon|background-color:#8d38ff",
+     "|.hl-pricing-table-ribbon|box-shadow:0 2px 8px rgba(141, 56, 255, 0.3)",
+     "|.hl-pricing-table-ribbon|color:#ffffff",
+     "|.hl-pricing-table-ribbon|font-family:inherit",
+     "|.hl-pricing-table-ribbon|font-size:12px",
+     "|.hl-pricing-table-ribbon|font-weight:600",
+     "|.hl-pricing-table-ribbon|height:30px",
+     "|.hl-pricing-table-ribbon|letter-spacing:0.5px",
+     "|.hl-pricing-table-ribbon|line-height:1.2",
+     "|.hl-pricing-table-ribbon|min-width:200px",
+     "|.hl-pricing-table-ribbon|overflow:hidden",
+     "|.hl-pricing-table-ribbon|padding:8px 16px",
+     "|.hl-pricing-table-ribbon|position:absolute",
+     "|.hl-pricing-table-ribbon|right:0%",
+     "|.hl-pricing-table-ribbon|text-align:center",
+     "|.hl-pricing-table-ribbon|text-overflow:ellipsis",
+     "|.hl-pricing-table-ribbon|text-transform:uppercase",
+     "|.hl-pricing-table-ribbon|top:0%",
+     "|.hl-pricing-table-ribbon|transform-origin:center",
+     "|.hl-pricing-table-ribbon|transform:translate(30%, 100%) rotate(45deg)",
+     "|.hl-pricing-table-ribbon|vertical-align:middle",
+     "|.hl-pricing-table-ribbon|white-space:nowrap",
+     "|.hl-pricing-table-ribbon|width:calc(100%)",
+     "|.hl-pricing-table-slide-columns .hl-pricing-table-column-container|box-sizing:border-box",
+     "|.hl-pricing-table-slide-columns .hl-pricing-table-column-container|flex:0 0 var(--column-width)",
+     "|.hl-pricing-table-slide-columns .hl-pricing-table-column-container|max-width:var(--column-width)",
+     "|.hl-pricing-table-slide-columns .hl-pricing-table-column-container|min-width:var(--column-width)",
+     "|.hl-pricing-table-slide-columns .hl-pricing-table-column-container|width:var(--column-width)",
+     "|.hl-pricing-table-slide-columns.hl-pricing-table-single-column .hl-pricing-table-column-container|flex:0 0 var(--column-width)",
+     "|.hl-pricing-table-slide-columns.hl-pricing-table-single-column .hl-pricing-table-column-container|max-width:var(--column-width)",
+     "|.hl-pricing-table-slide-columns.hl-pricing-table-single-column .hl-pricing-table-column-container|min-width:var(--column-width)",
+     "|.hl-pricing-table-slide-columns.hl-pricing-table-single-column .hl-pricing-table-column-container|width:var(--column-width)",
+     "|.hl-pricing-table-slide-columns.hl-pricing-table-single-column|justify-content:center",
+     "|.hl-pricing-table-slide-columns|align-items:stretch",
+     "|.hl-pricing-table-slide-columns|display:flex",
+     "|.hl-pricing-table-slide-columns|gap:var(--column-gap, 24px)",
+     "|.hl-pricing-table-slide-columns|justify-content:center",
+     "|.hl-pricing-table-slide-columns|width:100%",
+     "|.hl-pricing-table-title :deep(*)|color:inherit",
+     "|.hl-pricing-table-title :deep(*)|font-family:inherit",
+     "|.hl-pricing-table-title :deep(*)|font-size:inherit",
+     "|.hl-pricing-table-title :deep(*)|font-weight:inherit",
+     "|.hl-pricing-table-title :deep(*)|line-height:inherit",
+     "|.hl-pricing-table-title :deep(*)|margin:0",
+     "|.hl-pricing-table-title-caption :deep(*)|color:inherit",
+     "|.hl-pricing-table-title-caption :deep(*)|font-family:inherit",
+     "|.hl-pricing-table-title-caption :deep(*)|font-size:inherit",
+     "|.hl-pricing-table-title-caption :deep(*)|font-weight:inherit",
+     "|.hl-pricing-table-title-caption :deep(*)|line-height:inherit",
+     "|.hl-pricing-table-title-caption :deep(*)|margin:0",
+     "|.hl-pricing-table-title-caption|color:#6b7280",
+     "|.hl-pricing-table-title-caption|font-weight:400",
+     "|.hl-pricing-table-title-caption|hyphens:auto",
+     "|.hl-pricing-table-title-caption|line-height:1.4",
+     "|.hl-pricing-table-title-caption|margin:0",
+     "|.hl-pricing-table-title-caption|max-width:100%",
+     "|.hl-pricing-table-title-caption|min-width:0",
+     "|.hl-pricing-table-title-caption|overflow-wrap:break-word",
+     "|.hl-pricing-table-title-caption|word-break:break-word",
+     "|.hl-pricing-table-title-container|margin-bottom:24px",
+     "|.hl-pricing-table-title-container|max-width:100%",
+     "|.hl-pricing-table-title-container|min-width:0",
+     "|.hl-pricing-table-title-container|overflow-wrap:break-word",
+     "|.hl-pricing-table-title-container|text-align:center",
+     "|.hl-pricing-table-title-container|word-break:break-word",
+     "|.hl-pricing-table-title|color:#111827",
+     "|.hl-pricing-table-title|font-weight:700",
+     "|.hl-pricing-table-title|hyphens:auto",
+     "|.hl-pricing-table-title|line-height:1.3",
+     "|.hl-pricing-table-title|margin-bottom:8px",
+     "|.hl-pricing-table-title|margin:0",
+     "|.hl-pricing-table-title|max-width:100%",
+     "|.hl-pricing-table-title|min-width:0",
+     "|.hl-pricing-table-title|overflow-wrap:break-word",
+     "|.hl-pricing-table-title|word-break:break-word"
+    ]
+   },
+   {
+    "deltas": [
+     [
+      "extra.pricingTableLayout.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.pricingTableGap.value",
+      11
+     ],
+     [
+      "extra.pricingTableGap.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableNumberOfColumns.value",
+      null
+     ],
+     [
+      "extra.typography.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableTitleDesktopFontSize.unit",
+      null
+     ],
+     [
+      "extra.pricingTableTitleMobileFontSize.unit",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableTitleCaptionDesktopFontSize.value",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableHighlightLabelMobileFontSize.unit",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableButtonTextDesktopFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableButtonTextMobileFontSize.value",
+      11
+     ],
+     [
+      "extra.pricingTableButtonTextMobileFontSize.unit",
+      null
+     ],
+     [
+      "extra.pricingTableButtonCaptionMobileFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.pricingTableFeaturesMobileFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTablePriceMobileFontSize.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTablePriceMobileFontSize.unit",
+      ""
+     ],
+     [
+      "extra.pricingTableDiscountMobileFontSize.unit",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableStrikeOffDesktopFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableStrikeOffMobileFontSize.unit",
+      23
+     ],
+     [
+      "extra.sliderPagination.value.enable",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.sliderPagination.value.style",
+      "var(--zr2)"
+     ],
+     [
+      "extra.sliderPagination.value.activeColor",
+      "zr1"
+     ],
+     [
+      "extra.sliderPagination.value.size",
+      "var(--zr2)"
+     ],
+     [
+      "extra.sliderArrow.value.enable",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.sliderArrow.value.color",
+      "#123456"
+     ],
+     [
+      "extra.sliderArrow.value.animationEffect",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableTitleTabletFontSize.unit",
+      11
+     ],
+     [
+      "extra.pricingTableHighlightLabelTabletFontSize.value",
+      23
+     ],
+     [
+      "extra.pricingTableHighlightLabelTabletFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTablePriceTabletFontSize.unit",
+      null
+     ],
+     [
+      "extra.pricingTableDiscountTabletFontSize.unit",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableStrikeOffTabletFontSize.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableStrikeOffTabletFontSize.unit",
+      null
+     ],
+     [
+      "styles.itemPaddingBottom.value",
+      null
+     ],
+     [
+      "styles.itemPaddingLeft.unit",
+      "#123456"
+     ],
+     [
+      "styles.itemPaddingLeft.value",
+      11
+     ],
+     [
+      "styles.itemPaddingRight.value",
+      "zr1"
+     ],
+     [
+      "styles.itemPaddingRight.unit",
+      null
+     ],
+     [
+      "styles.itemMarginTop.unit",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.itemMarginTop.value",
+      null
+     ],
+     [
+      "styles.itemMarginBottom.unit",
+      "zr1"
+     ],
+     [
+      "styles.itemMarginBottom.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.itemMarginLeft.value",
+      11
+     ],
+     [
+      "styles.itemMarginRight.value",
+      ""
+     ],
+     [
+      "styles.counterBackgroundColor.value",
+      null
+     ],
+     [
+      "styles.buttonColor.value",
+      4
+     ],
+     [
+      "styles.priceDiscountColor.value",
+      "zr1"
+     ],
+     [
+      "styles.itemBorderWidth.value",
+      null
+     ],
+     [
+      "styles.itemBorderColor.value",
+      4
+     ]
+    ],
+    "count": 785,
+    "sha256": "85f3a89c93f9022fa2c83960b8f3c54c41dadf792d1212033978a47e79330afd"
+   },
+   {
+    "deltas": [
+     [
+      "extra.pricingTableGap.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.pricingTableGap.unit",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.typography.value",
+      4
+     ],
+     [
+      "extra.pricingTableTitleMobileFontSize.value",
+      null
+     ],
+     [
+      "extra.pricingTableTitleCaptionDesktopFontSize.value",
+      "0"
+     ],
+     [
+      "extra.pricingTableTitleCaptionMobileFontSize.unit",
+      null
+     ],
+     [
+      "extra.pricingTableHighlightLabelDesktopFontSize.value",
+      null
+     ],
+     [
+      "extra.pricingTableButtonTextDesktopFontSize.value",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableButtonTextMobileFontSize.value",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableFeaturesDesktopFontSize.value",
+      4
+     ],
+     [
+      "extra.pricingTableFeaturesDesktopFontSize.unit",
+      23
+     ],
+     [
+      "extra.pricingTablePriceDesktopFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTablePriceMobileFontSize.value",
+      null
+     ],
+     [
+      "extra.pricingTableDiscountMobileFontSize.unit",
+      23
+     ],
+     [
+      "extra.pricingTableStrikeOffDesktopFontSize.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableStrikeOffDesktopFontSize.unit",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableStrikeOffMobileFontSize.unit",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.sliderPagination.value.inActiveColor",
+      23
+     ],
+     [
+      "extra.sliderArrow.value.enable",
+      true
+     ],
+     [
+      "extra.pricingTableTitleTabletFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableHighlightLabelTabletFontSize.value",
+      11
+     ],
+     [
+      "extra.pricingTableHighlightLabelTabletFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableButtonTextTabletFontSize.value",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableButtonCaptionTabletFontSize.unit",
+      null
+     ],
+     [
+      "extra.pricingTableStrikeOffTabletFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.itemPaddingBottom.unit",
+      "var(--zr2)"
+     ],
+     [
+      "styles.itemPaddingRight.unit",
+      4
+     ],
+     [
+      "styles.itemMarginLeft.unit",
+      11
+     ],
+     [
+      "styles.itemMarginLeft.value",
+      ""
+     ],
+     [
+      "styles.itemMarginRight.value",
+      4
+     ],
+     [
+      "styles.backgroundColor.value",
+      "#123456"
+     ],
+     [
+      "styles.secondaryButtonBorderColor.value",
+      ""
+     ],
+     [
+      "styles.secondaryButtonTextColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.shippingTextColor.value",
+      "zr1"
+     ],
+     [
+      "styles.buttonBorderColor.value",
+      23
+     ],
+     [
+      "styles.itemBorderWidth.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.itemBorderColor.value",
+      "zr1"
+     ]
+    ],
+    "count": 812,
+    "sha256": "e4f407c47e0d3a920b008bb3c1b645ba682683d242cd8b3ea264774ebb214eb8"
+   },
+   {
+    "deltas": [
+     [
+      "extra.pricingTableLayout.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableGap.unit",
+      null
+     ],
+     [
+      "extra.pricingTableTitleCaptionDesktopFontSize.value",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableTitleCaptionMobileFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableHighlightLabelMobileFontSize.value",
+      11
+     ],
+     [
+      "extra.pricingTableButtonTextDesktopFontSize.value",
+      11
+     ],
+     [
+      "extra.pricingTableButtonTextMobileFontSize.value",
+      null
+     ],
+     [
+      "extra.pricingTableButtonCaptionDesktopFontSize.unit",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.pricingTablePriceDesktopFontSize.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.sliderPagination.value.enable",
+      "var(--zr2)"
+     ],
+     [
+      "extra.sliderPagination.value.activeColor",
+      4
+     ],
+     [
+      "extra.sliderPagination.value.inActiveColor",
+      4
+     ],
+     [
+      "extra.sliderPagination.value.size",
+      "var(--zr2)"
+     ],
+     [
+      "extra.sliderArrow.value.enable",
+      "var(--zr2)"
+     ],
+     [
+      "extra.sliderAnimation.value.animationEffect",
+      11
+     ],
+     [
+      "extra.pricingTableTitleTabletFontSize.value",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableTitleCaptionTabletFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableHighlightLabelTabletFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableButtonTextTabletFontSize.unit",
+      23
+     ],
+     [
+      "extra.pricingTableFeaturesTabletFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableStrikeOffTabletFontSize.unit",
+      23
+     ],
+     [
+      "styles.itemMarginBottom.value",
+      "#123456"
+     ],
+     [
+      "styles.counterBackgroundColor.value",
+      23
+     ],
+     [
+      "styles.priceDiscountColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.secondaryButtonTextColor.value",
+      11
+     ],
+     [
+      "styles.checkoutHeadlineTextColor.value",
+      "zr1"
+     ],
+     [
+      "styles.shippingTextColor.value",
+      "#123456"
+     ],
+     [
+      "styles.color.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.secondaryColor.value",
+      4
+     ]
+    ],
+    "count": 812,
+    "sha256": "055393bc0606faf05fd6eee213bf0eafd6ec16e72048ba54ba0f22c2fde87153"
+   },
+   {
+    "deltas": [
+     [
+      "extra.pricingTableLayout.value",
+      4
+     ],
+     [
+      "extra.pricingTableTitleMobileFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableTitleCaptionDesktopFontSize.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableTitleCaptionMobileFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableHighlightLabelDesktopFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableButtonTextDesktopFontSize.value",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableButtonTextMobileFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableButtonCaptionDesktopFontSize.unit",
+      23
+     ],
+     [
+      "extra.pricingTableButtonCaptionMobileFontSize.unit",
+      ""
+     ],
+     [
+      "extra.pricingTableFeaturesMobileFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.pricingTablePriceDesktopFontSize.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTablePriceMobileFontSize.unit",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.pricingTableDiscountDesktopFontSize.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableDiscountMobileFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableStrikeOffDesktopFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.sliderPagination.value.size",
+      "var(--zr2)"
+     ],
+     [
+      "extra.sliderAnimation.value.animationEffect",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableTitleTabletFontSize.unit",
+      null
+     ],
+     [
+      "extra.pricingTableTitleCaptionTabletFontSize.value",
+      11
+     ],
+     [
+      "extra.pricingTableHighlightLabelTabletFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableButtonTextTabletFontSize.value",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableButtonTextTabletFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.pricingTablePriceTabletFontSize.value",
+      null
+     ],
+     [
+      "extra.pricingTableDiscountTabletFontSize.value",
+      ""
+     ],
+     [
+      "extra.pricingTableDiscountTabletFontSize.unit",
+      "var(--zr2)"
+     ],
+     [
+      "styles.itemPaddingTop.value",
+      "#123456"
+     ],
+     [
+      "styles.itemPaddingBottom.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.itemPaddingRight.value",
+      11
+     ],
+     [
+      "styles.itemMarginTop.unit",
+      null
+     ],
+     [
+      "styles.itemMarginLeft.value",
+      ""
+     ],
+     [
+      "styles.itemMarginRight.unit",
+      "var(--zr2)"
+     ],
+     [
+      "styles.backgroundColor.value",
+      ""
+     ],
+     [
+      "styles.formBgColor.value",
+      ""
+     ],
+     [
+      "styles.checkoutHeadlineTextColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.secondaryColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.itemBorderWidth.value",
+      "zr1"
+     ],
+     [
+      "styles.itemBorderStyle.value",
+      11
+     ],
+     [
+      "styles.itemBorderColor.value",
+      11
+     ]
+    ],
+    "count": 812,
+    "sha256": "71c82dcf2aa187a90f529034b98907e6d0a3cba84c04c5646a9cbab81610eb07"
+   },
+   {
+    "deltas": [
+     [
+      "extra.pricingTableGap.value",
+      23
+     ],
+     [
+      "extra.typography.value",
+      ""
+     ],
+     [
+      "extra.pricingTableTitleDesktopFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableHighlightLabelDesktopFontSize.unit",
+      11
+     ],
+     [
+      "extra.pricingTableHighlightLabelMobileFontSize.value",
+      "0"
+     ],
+     [
+      "extra.pricingTableHighlightLabelMobileFontSize.unit",
+      4
+     ],
+     [
+      "extra.pricingTableButtonTextMobileFontSize.value",
+      null
+     ],
+     [
+      "extra.pricingTableButtonTextMobileFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableFeaturesDesktopFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.pricingTableFeaturesDesktopFontSize.unit",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTablePriceDesktopFontSize.value",
+      4
+     ],
+     [
+      "extra.pricingTableDiscountDesktopFontSize.unit",
+      11
+     ],
+     [
+      "extra.sliderPagination.value.style",
+      11
+     ],
+     [
+      "extra.sliderPagination.value.inActiveColor",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.pricingTableTitleTabletFontSize.value",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableHighlightLabelTabletFontSize.value",
+      "0"
+     ],
+     [
+      "extra.pricingTableHighlightLabelTabletFontSize.unit",
+      23
+     ],
+     [
+      "extra.pricingTablePriceTabletFontSize.unit",
+      ""
+     ],
+     [
+      "extra.pricingTableDiscountTabletFontSize.value",
+      "0"
+     ],
+     [
+      "styles.itemPaddingTop.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.itemPaddingBottom.unit",
+      "zr1"
+     ],
+     [
+      "styles.itemPaddingRight.value",
+      ""
+     ],
+     [
+      "styles.itemMarginBottom.value",
+      "zr1"
+     ],
+     [
+      "styles.secondaryButtonBorderColor.value",
+      "zr1"
+     ],
+     [
+      "styles.featureTextColor.value",
+      "zr1"
+     ],
+     [
+      "styles.priceDiscountColor.value",
+      23
+     ],
+     [
+      "styles.secondaryButtonTextColor.value",
+      4
+     ],
+     [
+      "styles.checkoutHeadlineTextColor.value",
+      11
+     ],
+     [
+      "styles.buttonBorderColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.color.value",
+      "zr1"
+     ],
+     [
+      "styles.secondaryColor.value",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 812,
+    "sha256": "36304b1d6f8c82ea370895b30b4e5e9a557f0abfe9e9cb7bdc67ac3a4ed8633a"
+   },
+   {
+    "deltas": [
+     [
+      "extra.pricingTableGap.value",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableNumberOfColumns.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableTitleCaptionDesktopFontSize.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableHighlightLabelDesktopFontSize.value",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableHighlightLabelMobileFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableButtonCaptionDesktopFontSize.unit",
+      ""
+     ],
+     [
+      "extra.pricingTableFeaturesDesktopFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTablePriceDesktopFontSize.value",
+      "#123456"
+     ],
+     [
+      "extra.pricingTablePriceDesktopFontSize.unit",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTablePriceMobileFontSize.value",
+      null
+     ],
+     [
+      "extra.pricingTablePriceMobileFontSize.unit",
+      23
+     ],
+     [
+      "extra.pricingTableDiscountDesktopFontSize.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableDiscountMobileFontSize.value",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableStrikeOffDesktopFontSize.value",
+      4
+     ],
+     [
+      "extra.sliderPagination.value.style",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.sliderArrow.value.enable",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.pricingTableTitleTabletFontSize.value",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableTitleCaptionTabletFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableButtonCaptionTabletFontSize.value",
+      "0"
+     ],
+     [
+      "extra.pricingTableButtonCaptionTabletFontSize.unit",
+      4
+     ],
+     [
+      "extra.pricingTablePriceTabletFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.pricingTableStrikeOffTabletFontSize.value",
+      "#123456"
+     ],
+     [
+      "styles.itemPaddingLeft.unit",
+      23
+     ],
+     [
+      "styles.itemPaddingRight.value",
+      "#123456"
+     ],
+     [
+      "styles.itemMarginLeft.value",
+      23
+     ],
+     [
+      "styles.backgroundColor.value",
+      4
+     ],
+     [
+      "styles.counterBackgroundColor.value",
+      ""
+     ],
+     [
+      "styles.secondaryButtonBorderColor.value",
+      "#123456"
+     ],
+     [
+      "styles.featureTextColor.value",
+      "zr1"
+     ],
+     [
+      "styles.productPriceColor.value",
+      23
+     ],
+     [
+      "styles.cartSummaryTextColor.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "styles.buttonBorderColor.value",
+      "#123456"
+     ],
+     [
+      "styles.secondaryColor.value",
+      11
+     ],
+     [
+      "styles.itemBorderStyle.value",
+      "#123456"
+     ],
+     [
+      "styles.itemBoxShadow.value",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 799,
+    "sha256": "4906966843b3da0c1caa377917bc4e7d1658657b4236768de2e6286c1a12b42b"
+   },
+   {
+    "deltas": [
+     [
+      "extra.pricingTableLayout.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableGap.unit",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableNumberOfColumns.value",
+      23
+     ],
+     [
+      "extra.pricingTableTitleDesktopFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.pricingTableTitleDesktopFontSize.unit",
+      null
+     ],
+     [
+      "extra.pricingTableTitleMobileFontSize.unit",
+      null
+     ],
+     [
+      "extra.pricingTableTitleCaptionDesktopFontSize.value",
+      null
+     ],
+     [
+      "extra.pricingTableTitleCaptionDesktopFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableHighlightLabelDesktopFontSize.value",
+      "0"
+     ],
+     [
+      "extra.pricingTableButtonTextDesktopFontSize.value",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableButtonTextDesktopFontSize.unit",
+      null
+     ],
+     [
+      "extra.pricingTableButtonCaptionDesktopFontSize.value",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableButtonCaptionMobileFontSize.unit",
+      4
+     ],
+     [
+      "extra.pricingTablePriceDesktopFontSize.value",
+      ""
+     ],
+     [
+      "extra.pricingTableDiscountDesktopFontSize.value",
+      null
+     ],
+     [
+      "extra.sliderPagination.value.enable",
+      false
+     ],
+     [
+      "extra.sliderArrow.value.color",
+      null
+     ],
+     [
+      "extra.pricingTableTitleTabletFontSize.unit",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableHighlightLabelTabletFontSize.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.pricingTableButtonTextTabletFontSize.unit",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableButtonCaptionTabletFontSize.value",
+      "zr1"
+     ],
+     [
+      "extra.pricingTablePriceTabletFontSize.unit",
+      4
+     ],
+     [
+      "extra.pricingTableDiscountTabletFontSize.value",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableStrikeOffTabletFontSize.value",
+      "zr1"
+     ],
+     [
+      "styles.itemPaddingBottom.unit",
+      11
+     ],
+     [
+      "styles.itemMarginLeft.unit",
+      "zr1"
+     ],
+     [
+      "styles.priceDiscountColor.value",
+      "zr1"
+     ],
+     [
+      "styles.buttonTextColor.value",
+      null
+     ],
+     [
+      "styles.buttonBorderColor.value",
+      null
+     ],
+     [
+      "styles.color.value",
+      "#123456"
+     ],
+     [
+      "styles.secondaryColor.value",
+      "#123456"
+     ],
+     [
+      "styles.itemBorderWidth.value",
+      null
+     ],
+     [
+      "styles.itemBorderRadius.value",
+      11
+     ],
+     [
+      "styles.itemBorderColor.value",
+      null
+     ],
+     [
+      "styles.itemBoxShadow.value",
+      23
+     ]
+    ],
+    "count": 798,
+    "sha256": "b130b7e83b426f1f6098bffdb166453bbb16f642eb3c3e04dd1cca1943b6da23"
+   },
+   {
+    "deltas": [
+     [
+      "extra.pricingTableTitleMobileFontSize.unit",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableTitleCaptionDesktopFontSize.unit",
+      ""
+     ],
+     [
+      "extra.pricingTableButtonTextDesktopFontSize.unit",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.pricingTableButtonTextMobileFontSize.value",
+      11
+     ],
+     [
+      "extra.pricingTableButtonTextMobileFontSize.unit",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableButtonCaptionMobileFontSize.value",
+      23
+     ],
+     [
+      "extra.pricingTableFeaturesDesktopFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableFeaturesMobileFontSize.value",
+      "0"
+     ],
+     [
+      "extra.pricingTablePriceDesktopFontSize.unit",
+      11
+     ],
+     [
+      "extra.pricingTableDiscountDesktopFontSize.value",
+      4
+     ],
+     [
+      "extra.pricingTableDiscountDesktopFontSize.unit",
+      11
+     ],
+     [
+      "extra.pricingTableStrikeOffDesktopFontSize.unit",
+      ""
+     ],
+     [
+      "extra.sliderPagination.value.size",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.sliderArrow.value.enable",
+      23
+     ],
+     [
+      "extra.sliderArrow.value.color",
+      "var(--zr2)"
+     ],
+     [
+      "extra.sliderArrow.value.animationEffect",
+      4
+     ],
+     [
+      "extra.pricingTableTitleCaptionTabletFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableButtonTextTabletFontSize.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableFeaturesTabletFontSize.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableStrikeOffTabletFontSize.unit",
+      "#123456"
+     ],
+     [
+      "styles.itemPaddingTop.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.itemPaddingBottom.value",
+      "#123456"
+     ],
+     [
+      "styles.itemPaddingLeft.value",
+      "#123456"
+     ],
+     [
+      "styles.itemPaddingRight.value",
+      "zr1"
+     ],
+     [
+      "styles.itemPaddingRight.unit",
+      11
+     ],
+     [
+      "styles.itemMarginTop.value",
+      ""
+     ],
+     [
+      "styles.itemMarginBottom.unit",
+      "var(--zr2)"
+     ],
+     [
+      "styles.itemMarginLeft.unit",
+      "var(--zr2)"
+     ],
+     [
+      "styles.itemMarginRight.unit",
+      "#123456"
+     ],
+     [
+      "styles.formBgColor.value",
+      "#123456"
+     ],
+     [
+      "styles.productPriceColor.value",
+      ""
+     ],
+     [
+      "styles.buttonBorderColor.value",
+      "#123456"
+     ],
+     [
+      "styles.color.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.itemBorderWidth.value",
+      "zr1"
+     ],
+     [
+      "styles.itemBorderStyle.value",
+      23
+     ],
+     [
+      "styles.itemBorderRadius.value",
+      "zr1"
+     ],
+     [
+      "styles.itemBorderColor.value",
+      "zr1"
+     ]
+    ],
+    "count": 812,
+    "sha256": "a054b4d98cce111dc20badbcc36b927ef16b089516c8115a5c7d427f884892e2"
+   },
+   {
+    "deltas": [
+     [
+      "extra.pricingTableLayout.value",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableNumberOfColumns.value",
+      "var(--zr2)"
+     ],
+     [
+      "extra.typography.value",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableTitleDesktopFontSize.unit",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableTitleMobileFontSize.unit",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.pricingTableTitleCaptionDesktopFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableHighlightLabelMobileFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableButtonTextDesktopFontSize.value",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableButtonCaptionDesktopFontSize.unit",
+      11
+     ],
+     [
+      "extra.pricingTableButtonCaptionMobileFontSize.unit",
+      "var(--zr2)"
+     ],
+     [
+      "extra.pricingTableFeaturesDesktopFontSize.value",
+      "#123456"
+     ],
+     [
+      "extra.pricingTablePriceDesktopFontSize.value",
+      11
+     ],
+     [
+      "extra.pricingTablePriceDesktopFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.pricingTablePriceMobileFontSize.value",
+      null
+     ],
+     [
+      "extra.pricingTableDiscountMobileFontSize.value",
+      "zr1"
+     ],
+     [
+      "extra.sliderArrow.value.enable",
+      "zr1"
+     ],
+     [
+      "extra.sliderArrow.value.color",
+      null
+     ],
+     [
+      "extra.pricingTableTitleCaptionTabletFontSize.unit",
+      "#123456"
+     ],
+     [
+      "extra.pricingTableButtonTextTabletFontSize.value",
+      11
+     ],
+     [
+      "extra.pricingTableButtonTextTabletFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableButtonCaptionTabletFontSize.unit",
+      "zr1"
+     ],
+     [
+      "extra.pricingTableStrikeOffTabletFontSize.value",
+      4
+     ],
+     [
+      "styles.itemPaddingLeft.unit",
+      null
+     ],
+     [
+      "styles.itemMarginRight.unit",
+      4
+     ],
+     [
+      "styles.counterBackgroundColor.value",
+      "zr1"
+     ],
+     [
+      "styles.featureHeadlineColor.value",
+      "#123456"
+     ],
+     [
+      "styles.secondaryButtonBorderColor.value",
+      "zr1"
+     ],
+     [
+      "styles.featureTextColor.value",
+      ""
+     ],
+     [
+      "styles.secondaryButtonTextColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.checkoutHeadlineTextColor.value",
+      "var(--zr2)"
+     ],
+     [
+      "styles.shippingTextColor.value",
+      ""
+     ],
+     [
+      "styles.buttonTextColor.value",
+      11
+     ],
+     [
+      "styles.secondaryColor.value",
+      null
+     ],
+     [
+      "styles.itemBorderWidth.value",
+      "zr1"
+     ],
+     [
+      "styles.itemBorderRadius.value",
+      11
+     ],
+     [
+      "styles.itemBorderColor.value",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 812,
+    "sha256": "a11693df1a38b82a8ae4c78f9d43200aa6aeb15fde2c7fcc69f837bfd9944dae"
+   }
   ]
  }
 }

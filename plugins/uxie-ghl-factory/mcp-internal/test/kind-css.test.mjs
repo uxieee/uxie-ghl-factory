@@ -48,7 +48,7 @@ test('a node outside the measured inputs is refused, never guessed', () => {
   const node = makeLeaf({ meta: 'store-pdp-v2-title' });
   node.extra.someFutureKnob = { value: 1 };
   assert.match(kindCss(node, mergePalette([])).refused, /extra\.someFutureKnob\.value was not measured/);
-  assert.equal(kindCss({ meta: 'pricing-table', id: 'x' }, []).refused, 'kind', 'a kind without a spec');
+  assert.equal(kindCss({ meta: 'logo-showcase', id: 'x' }, []).refused, 'kind', 'a kind without a spec');
   // a value class nobody measured: an object where every probe wrote a scalar
   const odd = makeLeaf({ meta: 'store-pdp-v2-title' }); odd.styles.textAlign = { value: { nested: true } };
   assert.ok(kindCss(odd, mergePalette([])).css !== undefined || kindCss(odd, mergePalette([])).refused);
@@ -145,38 +145,90 @@ test('store-product-detail on 976028e2: the desktop price container is not hidde
 // image-feature is compiled again: the malformed featureText rule is a raw template row that keeps the builder newlines.
 test('image-feature is compiled: it leaves builderStyling, and a waiting kind is still named', () => {
   assert.ok(KIND_CSS_KINDS.includes('image-feature'));
-  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'image-feature' }), type: 'element' }, { ...makeLeaf({ meta: 'pricing-table' }), type: 'element' }] }] });
-  assert.deepEqual(w.nodes.map((n) => n.kind), ['pricing-table']);
+  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'image-feature' }), type: 'element' }, { ...makeLeaf({ meta: 'logo-showcase' }), type: 'element' }] }] });
+  assert.deepEqual(w.nodes.map((n) => n.kind), ['logo-showcase']);
 });
 
 test('nav-menu-v2 is compiled: it leaves builderStyling, and a waiting kind is still named', () => {
   assert.ok(KIND_CSS_KINDS.includes('nav-menu-v2'));
-  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'nav-menu-v2' }), type: 'element' }, { ...makeLeaf({ meta: 'pricing-table' }), type: 'element' }] }] });
-  assert.deepEqual(w.nodes.map((n) => n.kind), ['pricing-table']);
+  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'nav-menu-v2' }), type: 'element' }, { ...makeLeaf({ meta: 'logo-showcase' }), type: 'element' }] }] });
+  assert.deepEqual(w.nodes.map((n) => n.kind), ['logo-showcase']);
 });
 
 test('nav-menu is compiled: it leaves builderStyling, and a waiting kind is still named', () => {
   assert.ok(KIND_CSS_KINDS.includes('nav-menu'));
-  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'nav-menu' }), type: 'element' }, { ...makeLeaf({ meta: 'pricing-table' }), type: 'element' }] }] });
-  assert.deepEqual(w.nodes.map((n) => n.kind), ['pricing-table']);
+  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'nav-menu' }), type: 'element' }, { ...makeLeaf({ meta: 'logo-showcase' }), type: 'element' }] }] });
+  assert.deepEqual(w.nodes.map((n) => n.kind), ['logo-showcase']);
 });
 
 test('image-slider is compiled: it leaves builderStyling, and a waiting kind is still named', () => {
   assert.ok(KIND_CSS_KINDS.includes('image-slider'));
-  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'image-slider' }), type: 'element' }, { ...makeLeaf({ meta: 'pricing-table' }), type: 'element' }] }] });
-  assert.deepEqual(w.nodes.map((n) => n.kind), ['pricing-table']);
+  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'image-slider' }), type: 'element' }, { ...makeLeaf({ meta: 'logo-showcase' }), type: 'element' }] }] });
+  assert.deepEqual(w.nodes.map((n) => n.kind), ['logo-showcase']);
 });
 
 test('testimonial is compiled: it leaves builderStyling, and a waiting kind is still named', () => {
   assert.ok(KIND_CSS_KINDS.includes('testimonial'));
-  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'testimonial' }), type: 'element' }, { ...makeLeaf({ meta: 'pricing-table' }), type: 'element' }] }] });
-  assert.deepEqual(w.nodes.map((n) => n.kind), ['pricing-table']);
+  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'testimonial' }), type: 'element' }, { ...makeLeaf({ meta: 'logo-showcase' }), type: 'element' }] }] });
+  assert.deepEqual(w.nodes.map((n) => n.kind), ['logo-showcase']);
 });
 
 test('photo-video-gallery is compiled: it leaves builderStyling, and a waiting kind is still named', () => {
   assert.ok(KIND_CSS_KINDS.includes('photo-video-gallery'));
-  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'photo-video-gallery' }), type: 'element' }, { ...makeLeaf({ meta: 'pricing-table' }), type: 'element' }] }] });
-  assert.deepEqual(w.nodes.map((n) => n.kind), ['pricing-table']);
+  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'photo-video-gallery' }), type: 'element' }, { ...makeLeaf({ meta: 'logo-showcase' }), type: 'element' }] }] });
+  assert.deepEqual(w.nodes.map((n) => n.kind), ['logo-showcase']);
+});
+
+test('pricing-table is compiled: it leaves builderStyling, and logo-showcase still waits', () => {
+  assert.ok(KIND_CSS_KINDS.includes('pricing-table'));
+  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'pricing-table' }), type: 'element' }, { ...makeLeaf({ meta: 'logo-showcase' }), type: 'element' }] }] });
+  assert.deepEqual(w.nodes.map((n) => n.kind), ['logo-showcase']);
+});
+
+test('pricing-table writes a half border, a text pagination size, and a zero comparison border', () => {
+  const node = makeLeaf({ meta: 'pricing-table' });
+  node.extra.pricingTableLayout.value = 'classicTable';
+  node.styles.itemBorderWidth.value = 4;
+  const half = kindCss(node);
+  assert.equal(half.refused, undefined);
+  assert.match(half.css, /border-left-width:2/);
+  node.extra.pricingTableLayout.value = 'grid';
+  node.extra.sliderPagination.value.enable = true;
+  node.extra.sliderPagination.value.style = 'line';
+  node.extra.sliderPagination.value.size = '10';
+  const line = kindCss(node);
+  assert.equal(line.refused, undefined);
+  assert.match(line.css, /width:1015px/);
+  node.extra.pricingTableLayout.value = 'comparisonTable';
+  node.styles.itemBorderWidth.value = '';
+  const empty = kindCss(node);
+  assert.equal(empty.refused, undefined);
+  assert.match(empty.css, /0 dashed/);
+});
+
+test('pricing-table false and zero use the builder fallback, and a false shadow stays false', () => {
+  const node = makeLeaf({ meta: 'pricing-table' });
+  node.extra.pricingTableLayout.value = 'classicTable';
+  node.styles.itemBorderWidth.value = false;
+  const border = kindCss(node);
+  assert.equal(border.refused, undefined);
+  assert.match(border.css, /border-left-width:0 !important/);
+  assert.doesNotMatch(border.css, /border-left-width:false/);
+  node.styles.itemBorderWidth.value = 1;
+  node.styles.itemBoxShadow.value = false;
+  const shadow = kindCss(node);
+  assert.equal(shadow.refused, undefined);
+  assert.match(shadow.css, /box-shadow:false/);
+  node.styles.itemBoxShadow.value = 0;
+  const zeroShadow = kindCss(node);
+  assert.equal(zeroShadow.refused, undefined);
+  assert.match(zeroShadow.css, /box-shadow:0/);
+  node.extra.pricingTableLayout.value = 'comparisonTable';
+  node.styles.itemBoxShadow.value = 'none';
+  delete node.styles.itemBorderColor.value;
+  const classic = kindCss(node);
+  assert.equal(classic.refused, undefined);
+  assert.match(classic.css, /#e2e8f0/);
 });
 
 test('photo-video-gallery writes a column count the builder accepts as text, and a negative gap keeps the card square', () => {

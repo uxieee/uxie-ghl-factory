@@ -65,20 +65,20 @@ test('edit: an appended pdp section on the product-detail step needs no builder 
 });
 
 test('builderStyling: only the kinds still compiled by the builder alone (sections and popups); the pdp blocks are compiled here', async () => {
-  const res = await run({ sections: [PDP_SECTION, { columns: [{ elements: [{ meta: 'pricing-table' }, { meta: 'heading', html: 'x' }] }] }] });
+  const res = await run({ sections: [PDP_SECTION, { columns: [{ elements: [{ meta: 'logo-showcase' }, { meta: 'heading', html: 'x' }] }] }] });
   const b = res.data.preview.builderStyling;
-  assert.deepEqual(b.nodes.map((n) => n.kind), ['pricing-table']);
+  assert.deepEqual(b.nodes.map((n) => n.kind), ['logo-showcase']);
   assert.match(b.warning, /render differently until the page is saved once in the page builder, which compiles their CSS/);
   assert.equal(res.data.preview.pdpStyling, undefined, 'the product-page subset is empty: every pdp block is compiled here');
-  const pop = await run({ sections: [HEADING_SECTION], popups: [{ name: 'P', columns: [{ elements: [{ meta: 'pricing-table' }] }] }] });
-  assert.deepEqual(pop.data?.preview?.builderStyling?.nodes.map((n) => n.kind), ['pricing-table'], JSON.stringify(pop).slice(0, 300));
+  const pop = await run({ sections: [HEADING_SECTION], popups: [{ name: 'P', columns: [{ elements: [{ meta: 'logo-showcase' }] }] }] });
+  assert.deepEqual(pop.data?.preview?.builderStyling?.nodes.map((n) => n.kind), ['logo-showcase'], JSON.stringify(pop).slice(0, 300));
   const plain = await run({ sections: [HEADING_SECTION] });
   assert.equal(plain.data.preview.builderStyling, undefined);
 });
 
 test('builderStyling in edit mode names only what the call appends', async () => {
-  const pre = await run({ stepName: 'Product details', edits: [{ op: 'append-section', section: { columns: [{ elements: [{ meta: 'pricing-table' }] }] } }] });
-  assert.deepEqual(pre.data.preview.builderStyling.nodes.map((n) => n.kind), ['pricing-table']);
+  const pre = await run({ stepName: 'Product details', edits: [{ op: 'append-section', section: { columns: [{ elements: [{ meta: 'logo-showcase' }] }] } }] });
+  assert.deepEqual(pre.data.preview.builderStyling.nodes.map((n) => n.kind), ['logo-showcase']);
   const other = await run({ stepName: 'Product details', edits: [{ op: 'set', nodeId: 'heading-X', extra: { text: { value: 'b' } } }] });
   assert.equal(other.data.preview.builderStyling, undefined);
 });

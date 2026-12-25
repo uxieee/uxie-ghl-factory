@@ -18,16 +18,17 @@ export function effectiveDecls(css) {
     return [t.replace(/\s+/g, ' ').trim(), i];
   };
   const splitSel = (s) => { const r = []; let d = 0; let cur = ''; for (const c of s) { if (c === '(' || c === '[') d++; else if (c === ')' || c === ']') d--; if (c === ',' && d === 0) { r.push(cur.trim()); cur = ''; } else cur += c; } r.push(cur.trim()); return r; };
+  const skipSpace = (i) => { while (i < len) { while (/\s/.test(css[i] ?? '')) i++; if (css[i] === '/' && css[i + 1] === '*') { const e = css.indexOf('*/', i + 2); i = e < 0 ? len : e + 2; continue; } break; } return i; };
   const block = (i, media) => {
     while (i < len) {
-      while (/\s/.test(css[i] ?? '')) i++;
+      i = skipSpace(i);
       if (i >= len || css[i] === '}') return i + 1;
       const [pre, j] = readUntil(i, '{;}');
       if (css[j] !== '{') { i = j + 1; continue; }
       if (pre.startsWith('@')) { i = block(j + 1, pre); continue; }
       const sels = splitSel(pre); let k = j + 1;
       while (k < len) {
-        while (/\s/.test(css[k] ?? '')) k++;
+        k = skipSpace(k);
         if (css[k] === '}') { k++; break; }
         const [decl, e] = readUntil(k, ';}'); const c = decl.indexOf(':');
         if (c > 0) {

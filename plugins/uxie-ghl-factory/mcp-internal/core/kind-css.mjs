@@ -51,6 +51,16 @@ export const transform = (name, v, palette, get = () => 'undefined') => {
   if (name.startsWith('pos:')) return v > 0 ? name.slice(4) : '0';
   // `mason` — horizontal gallery span: the number 2 writes 3; any other value writes 2*Number(value)-2.
   if (name === 'mason') return v === 2 ? '3' : String(2 * Number(v) - 2);
+  // `half` — pricing-table border half: a number writes value/2; a string halves the first digit run and keeps the rest
+  //   ("-2" writes 1, ".5" writes 2.5, "2px" writes 1px); anything else writes 0.
+  if (name === 'half') {
+    if (typeof v === 'number') return String(v / 2);
+    if (typeof v === 'string') {
+      const m = v.match(/(\d+(?:\.\d+)?)(.*)/);
+      if (m) { const n = parseFloat(m[1]) / 2; return m[2] ? `${n}${m[2]}` : String(n); }
+    }
+    return '0';
+  }
   if (name.startsWith('m:')) { const t = lut(name), k = lutKey(v); if (!t.has(k)) return String(v); const x = t.get(k); return typeof x === 'object' ? get(x.ref) : x; }
   return TRANSFORMS[name](v, palette);
 };
