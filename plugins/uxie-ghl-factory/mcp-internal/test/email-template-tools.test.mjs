@@ -206,3 +206,56 @@ test('create does not count a tag fragment as stored when the read-back holds ot
     assert.equal(r.data.holdsText, false, html); assert.equal(r.data.outcome, 'unconfirmed', html);
   }
 });
+
+// ---- the check of 25 December ----
+const withCall = (fx, over) => { const inner = fx.gw.call; fx.gw.call = async (method, path, body) => (await over(method, path, body, inner)) ?? inner(method, path, body); return fx; };
+const metaIs = (more) => (method, path) => (method === 'GET' && path.startsWith('/emails/builder/meta/') ? { ok: true, status: 200, json: { id: 'FAKETPL1', name: 'Welcome', type: 'html', ...more } } : null);
+const one = { templates: [{ id: 'FAKETPL1', name: 'Welcome' }], html: { FAKETPL1: '<p>Old</p>' } };
+const change = { templateId: 'FAKETPL1', expectedName: 'Welcome', html: '<p>New text here</p>', confirm: true };
+
+test('a template of the block editor is not turned into plain HTML without a clear word', async () => {
+  const fx = withCall(fakeGw(one), metaIs({ type: 'builder' }));
+  for (const confirm of [false, true]) {
+    const r = await run('update_email_template', { ...change, confirm }, fx);
+    assert.equal(r.ok, false); assert.match(r.detail, /block editor/); assert.match(r.remediation, /replaceDesign:true/);
+  }
+  assert.equal(writes(fx).length, 0);
+  const r = await run('update_email_template', { ...change, replaceDesign: true }, fx);
+  assert.equal(r.data.outcome, 'applied');
+});
+
+test('a change keeps the preview text and the plain-text mark that HighLevel holds', async () => {
+  const fx = withCall(fakeGw(one), metaIs({ previewText: 'See you soon', isPlainText: true }));
+  await run('update_email_template', change, fx);
+  const sent = fx.gw.calls.find((c) => c.path === '/emails/builder/data').body;
+  assert.equal(sent.previewText, 'See you soon'); assert.equal(sent.isPlainText, true);
+});
+
+test('the preview of a change names the workflows that send the template', async () => {
+  const fx = fakeGw({ ...one, workflows: [{ id: 'S1', workflowId: 'WF1', attributes: { template_id: 'FAKETPL1' } }] });
+  const r = await run('update_email_template', { ...change, confirm: false }, fx);
+  assert.equal(r.data.workflows[0].workflowId, 'WF1'); assert.equal(r.data.workflowsComplete, true);
+});
+
+test('a short search for users is asked again in one call that is big enough', async () => {
+  const steps = Array.from({ length: 350 }, (_, i) => ({ id: `S${i}`, workflowId: `WF${i}`, attributes: { template_id: i === 340 ? 'FAKETPL1' : 'OTHER' } }));
+  const fx = withCall(fakeGw(one), (method, path, body) => (path === '/workflows/es/search' ? { ok: true, status: 200, json: { workflows: steps.slice(0, body.pageLimit), count: 350 } } : null));
+  const r = await run('delete_email_template', { templateId: 'FAKETPL1', expectedName: 'Welcome' }, fx);
+  assert.deepEqual(r.data.workflows.map((w) => w.workflowId), ['WF340']); assert.equal(r.data.workflowsComplete, true);
+});
+
+test('when nobody can say who uses the template, the preview says so and the delete is refused', async () => {
+  const fx = withCall(fakeGw(one), (method, path) => (path === '/workflows/es/search' ? { ok: false, status: 500, json: {} } : null));
+  const p = await run('delete_email_template', { templateId: 'FAKETPL1', expectedName: 'Welcome' }, fx);
+  assert.equal(p.data.workflowsComplete, false); assert.match(p.data.workflowsNote, /nobody knows/);
+  const no = await run('delete_email_template', { templateId: 'FAKETPL1', expectedName: 'Welcome', confirm: true }, fx);
+  assert.equal(no.ok, false); assert.equal(fx.store.size, 1); assert.match(no.remediation, /evenIfUseUnknown/);
+  const yes = await run('delete_email_template', { templateId: 'FAKETPL1', expectedName: 'Welcome', evenIfUseUnknown: true, confirm: true }, fx);
+  assert.equal(yes.ok, true); assert.equal(yes.data.gone, true); assert.equal(fx.store.size, 0);
+});
+
+test('when the HTML of a new template is refused, the answer names the empty template that stands there', async () => {
+  const fx = withCall(fakeGw(), (method, path) => (method === 'POST' && path === '/emails/builder/data' ? { ok: false, status: 422, json: { message: 'html is not valid' } } : null));
+  const r = await run('create_email_template', { name: 'TEST half', html: '<p>Some text here</p>', confirm: true }, fx);
+  assert.equal(r.ok, false); assert.match(r.detail, /FAKENEW0001/); assert.match(r.remediation, /update_email_template/); assert.equal(r.data.template.id, 'FAKENEW0001');
+});
