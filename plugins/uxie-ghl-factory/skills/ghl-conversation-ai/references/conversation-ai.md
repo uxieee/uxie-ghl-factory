@@ -181,7 +181,7 @@ attaches both). See the parent SKILL.md's Execute section for the capture proced
   named it, `live-claude-runtime-L2b.json`). Primary and secondary cannot be the same model (server-enforced); whether
   the secondary must come from another provider was not measured. 🔴 The PUT replaces `llm` as a whole: sent with the primary
   alone, the secondary was gone `[proven-live 2026-12-24, on a prompt bot]`. So `update_convai_agent` sends the one that you do not
-  name too, on each kind of bot, and `secondary: null` takes it away. A model that HighLevel retires carries `deprecation
+  name too, on each kind of bot, and `secondary: null` takes it away. On 2026-12-25 a change of only the second model kept the first model `[proven-live]`. A model that HighLevel retires carries `deprecation
   {replacement, effectiveAt}`; whether agents left on it are moved without a save is open. The Lab
   `conversationsAI.provider` gated neither the roster nor the write. Settable on create and update. An agent created
   over the API may have no `llm.secondary`; the first UI save writes one.
@@ -383,6 +383,8 @@ merges the caller's `details` over the capture's literal defaults:
 - **`appointmentBooking`** — required: `details.calendarId`. Advanced-options toggles
   (`triggerWorkflow`, `sleepAfterBooking`, `transferBot`, `cancelEnabled`,
   `rescheduleEnabled`, ...) default to their captured off/null values.
+  **The bot books in the time zone of the contact** (live 2026-12-24, one run): a person asked for 10:00,
+  the contact was four hours behind the account, and a separate read showed 14:00 in the account zone.
   **`class_booking` (group / cohort / multi-day) calendars — live-verified 2026-07-17:** ConvAI
   **accepts** a `class_booking` `details.calendarId` (200, on both create-action and repointing
   a live action) and **does book it at runtime** (held appointment, `createdBy.source:

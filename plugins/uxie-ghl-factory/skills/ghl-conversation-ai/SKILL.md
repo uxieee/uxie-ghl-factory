@@ -301,7 +301,7 @@ different action, does not count. A changed body needs a fresh preview and a fre
 |---|---|
 | create → read → verify → delete | **live-proven** — engine drove a real agent through the internal API and it round-tripped |
 | actions `humanHandOver`, `triggerWorkflow`, `updateContactField`, `stopBot`, `transferBot`, `advancedFollowup` | **live-proven** — created, updated (`PUT /ai-employees/actions/{id}`) and deleted (`DELETE`, which also removes the agent's pointer) on a test account, 2026-09-26 |
-| `appointmentBooking` action | **saved and read back live** (single calendar, via `create_convai_agent`, 2026-09-29); **never run** — running it books. A draft calendar is refused by the tool and named by the check |
+| `appointmentBooking` action | **saved and read back live** (single calendar, via `create_convai_agent`, 2026-09-29); **never run** — running it books. A draft calendar is refused by the tool and named by the check. On 2026-12-24 a prompt bot booked 10:00 for a contact whose time zone was four hours behind the account; a separate read showed 14:00 in the account zone, which is 10:00 for the contact. The bot books in the time zone of the contact. One run, one model, one channel |
 | what a test chat fires | **only Stop Bot.** Handover, Trigger a Workflow and Contact Info produced no action in a trial, so a trial does not prove them (`references/conversation-ai.md` → "Test chat") |
 | list, folders, duplicate, dashboard metrics | **live-proven** — routes and traps in `references/conversation-ai.md` → "Around the agent" |
 | partial-PUT semantics | **a partial PUT merges** — non-default booleans survived a `{locationId, autoPilotMaxMessages}` PUT on a V1 flow bot, a prompt bot and a V2 flow agent (2026-10-30, `live-partial-put-booleans.json`). The fields that the tool sends alone on a prompt bot are in `references/conversation-ai.md` (live 2026-10-29 to 2026-12-24). A reset was recorded 2026-08-28 and did not reproduce |
@@ -333,7 +333,7 @@ product:"conversation_ai"` (OpenAI, Anthropic and Google; name, price tier, pric
 - Set `spec.llm {primary, secondary}` with `update_convai_agent` or `create_convai_agent`. A Claude primary with a Gemini
   secondary was written, read back, and the Claude model ran the agent's next generated message `[proven-live]`
   (`live-claude-runtime-L2b.json`). Primary and secondary may not match (server). Whether the secondary must come from
-  another provider was not measured.
+  another provider was not measured. A change of only the first model keeps the second model. A change of only the second model keeps the first model. `secondary: null` takes the second model away.
 - An agent on a model that GHL retires or no longer offers: the check names it, and a change of another field sends no model and
   says so (`modelNote`). Propose the move to the human.
 - The Lab `conversationsAI.provider` gates neither the roster nor the write `[proven-live]`; what it gates was not seen.
