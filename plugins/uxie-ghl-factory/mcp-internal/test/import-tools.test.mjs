@@ -90,3 +90,22 @@ test('invoices: when the list does not show them, the tool does not say that it 
   const r = await bills({ ...TAX, confirm: true }, bridge({ list: ['1002'] })); assert.deepEqual([r.data.finished, r.data.imported, r.data.invoicesInTheList], [false, null, 1]);
   for (const more of [{ dateFormat: 'YYYY-MM-DD' }, { taxes: {} }]) { const gw = fake(); assert.equal((await run({ ...more, confirm: true }, gw)).ok, false); assert.equal(gw.calls.length, 0); } const gw = bridge(); assert.equal((await bills({ csv: BILL.replace('*Currency', 'Currency'), confirm: true }, gw)).ok, false); assert.equal(gw.calls.length, 0);
 });
+
+// Blog posts: one blog, a waiting list of the rows, and then one more request.
+const POSTS = 'Blog Post Title,Blog Post Content,Publish Date\nBread,<p>Warm</p>,\nCake,<p>Sweet</p>,2026-01-02';
+const press = ({ rows = [{ blogData: [{ title: 'Bread' }] }, { blogData: [{ title: 'Cake' }] }], end = 'completed', refuse, noId = false } = {}) => { const calls = []; let started = false; return { calls, call: async (method, path, body) => {
+  calls.push({ method, path, body }); if (refuse?.test(`${method} ${path}`)) return { ok: false, status: 422, json: { message: 'no' } };
+  if (path.startsWith('/blogs/site/import-csv')) return { ok: true, status: 201, json: noId ? {} : { importId: 'FAKEIMPORT1' } };
+  if (path.startsWith('/blogs/posts/trigger/import')) { started = true; return { ok: true, status: 200, json: { success: true } }; }
+  return { ok: true, status: 200, json: { result: { status: started ? end : 'in-progress' }, resultLinks: rows.map((r) => ({ ...r, isProcessed: started })) } };
+} }; }, posts = (args, gw) => run({ kind: 'blog_posts', csv: POSTS, blogId: 'FAKEBLOG1', ...args }, gw);
+test('blog posts: the preview counts the days, and nothing leaves', async () => { const gw = press(), r = await posts({}, gw); assert.deepEqual([r.data.posts, r.data.withAPublishDate, r.data.pictures], [2, 1, 0]); assert.match(r.data.note, /1 of the 2 have one/); assert.equal(gw.calls.length, 0); });
+test('blog posts: the file goes to one blog, every row is looked at, and only then the posts are made', async () => {
+  const gw = press(), r = await posts({ confirm: true }, gw); assert.deepEqual([r.data.finished, r.data.importId, r.data.blogId], [true, 'FAKEIMPORT1', 'FAKEBLOG1']);
+  assert.deepEqual(gw.calls.map((c) => `${c.method} ${c.path}`), [`POST /blogs/site/import-csv?blogId=FAKEBLOG1&locationId=${LOC}`, `GET /blogs/site/import/FAKEIMPORT1?locationId=${LOC}&limit=60`, `GET /blogs/posts/trigger/import?importId=FAKEIMPORT1&locationId=${LOC}`, `GET /blogs/site/import/FAKEIMPORT1?locationId=${LOC}&limit=60`]); assert.equal(await gw.calls[0].body.get('file').text(), POSTS);
+});
+test('blog posts: a row that HighLevel did not read, a refused step or no id makes no post', async () => {
+  for (const gw of [press({ rows: [{ blogData: [{ title: 'Bread' }] }] }), press({ rows: [{ blogData: [{}] }, { blogData: [{ title: 'Cake' }] }] }), press({ refuse: /import-csv/ }), press({ noId: true })]) { const r = await posts({ confirm: true }, gw); assert.equal(r.ok, false); assert.ok(!gw.calls.some((c) => /trigger/.test(c.path))); }
+  assert.equal((await posts({ confirm: true }, press({ refuse: /trigger/ }))).ok, false); assert.equal((await posts({ confirm: true }, press({ end: 'failed' }))).ok, false); const slow = await posts({ confirm: true }, press({ end: 'in-progress' })); assert.deepEqual([slow.data.finished, slow.data.imported], [false, null]);
+});
+test('blog posts: blogId belongs to blog posts, and only to them', async () => { for (const [args, gw] of [[{ kind: 'blog_posts', csv: POSTS }, press()], [{ blogId: 'FAKEBLOG1' }, fake()]]) { const r = await run({ ...args, confirm: true }, gw); assert.equal(r.ok, false); assert.match(r.detail, /blogId/); assert.equal(gw.calls.length, 0); } });
