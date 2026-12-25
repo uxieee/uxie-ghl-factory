@@ -13,6 +13,8 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.56.0] — 2026-12-26
+
 **A product list, an order list or a list of payments comes in from a file, a planned blog post is planned again, and a pickup location of the store can be changed.**
 The release text names what nobody has seen in a live account. Say it to the client before you count on it.
 
@@ -20,7 +22,8 @@ What ran in a live test account on 25 and 26 December, with a separate read:
 - a file with one product in two sizes, a file with one order and a file with one payment: all three stood in HighLevel's lists;
 - a blog post that is planned for a day in two months, and taken back;
 - a pickup location: a new name, new words, a price, on and off;
-- a deal pipeline whose stage gets a new name.
+- a deal pipeline whose stage gets a new name;
+- the health round of 13 objects, and two jobs in Claude Code (an invoice with its days, a chat bot that is changed).
 
 Not seen live: product reviews from a file, pictures of products, more than a few rows, what a workflow of the account does with imported orders, and an edit of a pipeline that stays unread for a long time.
 
