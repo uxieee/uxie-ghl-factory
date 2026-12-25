@@ -2061,7 +2061,7 @@ function malformedSelectedParkedRows(rows) {
 
 // Re-read the parked roster after a requeue and report which attempted ids have LEFT the step (bl-314). Polled up to
 // four times, 1.5 s apart, because the requeue is processed asynchronously.
-/** pipelineId → { count, at, removedIds } of the last whole-pipeline PUT edit_pipeline sent in this process (see readBaseWithBackoff). */
+/** pipelineId → { count, at, removedIds, body, before } of the last whole-pipeline PUT edit_pipeline sent in this process (see readBaseWithBackoff). */
 const LAST_PIPELINE_WRITE = new Map();
 
 async function readBackRequeue(ff, wid, stepId, statusIds, sleep = (ms) => new Promise((r) => setTimeout(r, ms))) {
@@ -13389,8 +13389,8 @@ export const TOOLS = [
       const row = first.row;
       if (!row) return fail(CODES.VALIDATION_FAILED, `no pipeline ${args.pipelineId} in this location`, 'Check the id with list_account_entities. Nothing was written.');
       if (first.stale) {
-        return fail(CODES.VALIDATION_FAILED, `the pipeline list still shows ${row.stages?.length ?? 0} stages (or a stage this session just removed) but the last edit from this session left ${LAST_PIPELINE_WRITE.get(args.pipelineId).count}; it is catching up`,
-          'Wait a few seconds and run the edit again. Writing now would build the whole pipeline from the old list and undo that edit (drop an added stage or bring back a removed one). Nothing was written.');
+        return fail(CODES.VALIDATION_FAILED, `the pipeline list still shows ${row.stages?.length ?? 0} stages and not what the last edit from this session wrote (${LAST_PIPELINE_WRITE.get(args.pipelineId).count} stages): it still shows an added, removed or changed stage as it was before; it is catching up`,
+          'Wait a few seconds and run the edit again. Writing now would build the whole pipeline from the old list and undo that edit (drop an added stage, bring back a removed one, or put an old name back). Nothing was written.');
       }
       if (String(row.name).trim() !== String(args.expectedName).trim()) {
         return fail(CODES.VALIDATION_FAILED, `target check failed: pipeline ${args.pipelineId} is named "${row.name}", not "${args.expectedName}"`,
@@ -13497,13 +13497,17 @@ export const TOOLS = [
       const removedNow = plan.removed.map((r) => r.id);
       const prevWrite = LAST_PIPELINE_WRITE.get(args.pipelineId);
       const removedIds = [...new Set([...(prevWrite && Date.now() - prevWrite.at <= RECENT_WRITE_MS ? prevWrite.removedIds ?? [] : []), ...removedNow])];
-      LAST_PIPELINE_WRITE.set(args.pipelineId, { count: plan.body.stages.length, at: Date.now(), removedIds });
-      const after = await readBackWithBackoff({ read: readRow, body: plan.body, removedIds: removedNow });
+      LAST_PIPELINE_WRITE.set(args.pipelineId, { count: plan.body.stages.length, at: Date.now(), removedIds, body: plan.body, before: row });
+      const after = await readBackWithBackoff({ read: readRow, body: plan.body, before: row, removedIds: removedNow });
       if (after.failure) return after.failure;
       const mismatches = after.mismatches;
       const result = { pipeline: { id: args.pipelineId, name: after.row?.name }, changes: plan.diff, moved,
         stages: (after.row?.stages ?? []).map((s) => ({ id: s.id, name: s.name, position: s.position, stageWinProbability: s.stageWinProbability })),
         readBackAttempts: after.attempts };
+      if (after.old && !after.lag) {
+        return withFailureData(fail(CODES.VERIFY_FAILED, `HighLevel accepted the write, but the pipeline list still showed the whole old state after ${after.attempts} reads over about 9 s: ${mismatches.join('; ')}`,
+          'Wait a minute, then read the pipeline again (list_account_entities). Send the edit again only if the old state still stands there.'), result);
+      }
       if (mismatches.length && !after.lag) {
         return withFailureData(fail(CODES.VERIFY_FAILED, `the pipeline read back differently: ${mismatches.join('; ')}`,
           'The write was sent; inspect data.stages for what GHL stored.'), result);

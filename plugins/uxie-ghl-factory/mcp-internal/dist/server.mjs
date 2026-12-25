@@ -256499,18 +256499,21 @@ function isReadBackLag(body3, row, mismatches, removedIds = []) {
   if (!extra.length || !extra.every((s) => removedIds.includes(s.id))) return false;
   return mismatches.every((m) => m.startsWith("stage count:") || /^stage ".*" is at index \d+, sent at \d+$/.test(m));
 }
+var stateOf = (row) => JSON.stringify([TOP_LEVEL.map((k) => row?.[k] ?? null), [...row?.stages ?? []].sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map((s) => [s.id, ...STAGE_PROPS.map((k) => s[k] ?? null)])]);
+var isOldState = (body3, row, before) => Boolean(row && before) && verifyPipeline(body3, before).length > 0 && stateOf(row) === stateOf(before);
 var READBACK_DELAYS_MS = [0, 500, 1e3, 1500];
-async function readBackWithBackoff({ read, body: body3, removedIds = [], sleep, delays = READBACK_DELAYS_MS }) {
+var OLD_STATE_DELAYS_MS = [...READBACK_DELAYS_MS, 2500, 3500];
+async function readBackWithBackoff({ read, body: body3, before = null, removedIds = [], sleep, delays = before ? OLD_STATE_DELAYS_MS : READBACK_DELAYS_MS }) {
   let last = null;
   const r = await readBack({
     read: async (attempt) => {
       const { failure: failure2, row } = await read();
       const mismatches = failure2 ? null : verifyPipeline(body3, row);
-      last = failure2 ? { failure: failure2 } : { row, mismatches, attempts: attempt, lag: mismatches.length > 0 && isReadBackLag(body3, row, mismatches, removedIds) };
+      last = failure2 ? { failure: failure2 } : { row, mismatches, attempts: attempt, lag: mismatches.length > 0 && isReadBackLag(body3, row, mismatches, removedIds), ...before ? { old: isOldState(body3, row, before) } : {} };
       return last;
     },
     saved: (v) => !v.failure && !v.mismatches.length,
-    stop: ({ error: error51 }) => error51 !== null || Boolean(last.failure) || !last.lag,
+    stop: ({ error: error51 }) => error51 !== null || Boolean(last.failure) || !(last.old || last.lag && last.attempts < READBACK_DELAYS_MS.length),
     delays,
     sleep
   });
@@ -256520,7 +256523,7 @@ async function readBackWithBackoff({ read, body: body3, removedIds = [], sleep, 
 var RECENT_WRITE_MS = 2e4;
 function isStaleBase(row, lastWrite) {
   const got = row.stages ?? [];
-  return got.length < lastWrite.count || got.some((s) => (lastWrite.removedIds ?? []).includes(s.id));
+  return got.length < lastWrite.count || got.some((s) => (lastWrite.removedIds ?? []).includes(s.id)) || isOldState(lastWrite.body ?? {}, row, lastWrite.body ? lastWrite.before : null);
 }
 async function readBaseWithBackoff({ read, lastWrite, now = Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), delays = READBACK_DELAYS_MS }) {
   const recent = lastWrite && now - lastWrite.at <= RECENT_WRITE_MS;
@@ -270919,8 +270922,8 @@ var TOOLS2 = [
       const stepsOf = (doc) => stripNullNext(doc?.workflowData?.templates ?? []);
       const otherSteps = (doc) => ![freshResponse.json, body3].some((ours) => sameValue(stepsOf(doc), stepsOf(ours)));
       const OTHER_STEPS = "Its steps are not the ones that this call validated: another person changed the steps in between.";
-      const stateOf = (doc) => ({ status: doc?.status ?? null, version: doc?.version ?? null, otherSteps: otherSteps(doc) });
-      const beforeState = stateOf(freshResponse.json);
+      const stateOf2 = (doc) => ({ status: doc?.status ?? null, version: doc?.version ?? null, otherSteps: otherSteps(doc) });
+      const beforeState = stateOf2(freshResponse.json);
       const seen = () => checkResponse ? `It reads ${checkResponse.json?.status ?? "no status"}, version ${checkResponse.json?.version ?? "unknown"} (before: ${beforeState.status ?? "no status"}, version ${beforeState.version ?? "unknown"}).${otherSteps(checkResponse.json) ? ` ${OTHER_STEPS}` : ""}` : "";
       const stateRead = {
         before: beforeState,
@@ -270928,7 +270931,7 @@ var TOOLS2 = [
           const r = await getWorkflow(gw, args.locationId, args.workflowId);
           if (!r.ok) throw readFailed(r);
           checkResponse = r;
-          return stateOf(r.json);
+          return stateOf2(r.json);
         },
         // A workflow that was published before reads "published" whether or not THIS publish landed: then the version decides,
         // and only while the steps are ours: the save of another person moves the version as well.
@@ -275050,8 +275053,8 @@ var TOOLS2 = [
       if (first.stale) {
         return fail(
           CODES.VALIDATION_FAILED,
-          `the pipeline list still shows ${row.stages?.length ?? 0} stages (or a stage this session just removed) but the last edit from this session left ${LAST_PIPELINE_WRITE.get(args.pipelineId).count}; it is catching up`,
-          "Wait a few seconds and run the edit again. Writing now would build the whole pipeline from the old list and undo that edit (drop an added stage or bring back a removed one). Nothing was written."
+          `the pipeline list still shows ${row.stages?.length ?? 0} stages and not what the last edit from this session wrote (${LAST_PIPELINE_WRITE.get(args.pipelineId).count} stages): it still shows an added, removed or changed stage as it was before; it is catching up`,
+          "Wait a few seconds and run the edit again. Writing now would build the whole pipeline from the old list and undo that edit (drop an added stage, bring back a removed one, or put an old name back). Nothing was written."
         );
       }
       if (String(row.name).trim() !== String(args.expectedName).trim()) {
@@ -275168,8 +275171,8 @@ var TOOLS2 = [
       const removedNow = plan2.removed.map((r) => r.id);
       const prevWrite = LAST_PIPELINE_WRITE.get(args.pipelineId);
       const removedIds = [.../* @__PURE__ */ new Set([...prevWrite && Date.now() - prevWrite.at <= RECENT_WRITE_MS ? prevWrite.removedIds ?? [] : [], ...removedNow])];
-      LAST_PIPELINE_WRITE.set(args.pipelineId, { count: plan2.body.stages.length, at: Date.now(), removedIds });
-      const after = await readBackWithBackoff({ read: readRow, body: plan2.body, removedIds: removedNow });
+      LAST_PIPELINE_WRITE.set(args.pipelineId, { count: plan2.body.stages.length, at: Date.now(), removedIds, body: plan2.body, before: row });
+      const after = await readBackWithBackoff({ read: readRow, body: plan2.body, before: row, removedIds: removedNow });
       if (after.failure) return after.failure;
       const mismatches = after.mismatches;
       const result = {
@@ -275179,6 +275182,13 @@ var TOOLS2 = [
         stages: (after.row?.stages ?? []).map((s) => ({ id: s.id, name: s.name, position: s.position, stageWinProbability: s.stageWinProbability })),
         readBackAttempts: after.attempts
       };
+      if (after.old && !after.lag) {
+        return withFailureData2(fail(
+          CODES.VERIFY_FAILED,
+          `HighLevel accepted the write, but the pipeline list still showed the whole old state after ${after.attempts} reads over about 9 s: ${mismatches.join("; ")}`,
+          "Wait a minute, then read the pipeline again (list_account_entities). Send the edit again only if the old state still stands there."
+        ), result);
+      }
       if (mismatches.length && !after.lag) {
         return withFailureData2(fail(
           CODES.VERIFY_FAILED,

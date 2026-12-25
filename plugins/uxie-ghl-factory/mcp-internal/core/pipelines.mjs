@@ -179,25 +179,36 @@ export function isReadBackLag(body, row, mismatches, removedIds = []) {
   return mismatches.every((m) => m.startsWith('stage count:') || /^stage ".*" is at index \d+, sent at \d+$/.test(m));
 }
 
+/** What this module compares of a pipeline, as one text: two reads with the same text show the same state. */
+const stateOf = (row) => JSON.stringify([TOP_LEVEL.map((k) => row?.[k] ?? null), [...(row?.stages ?? [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map((s) => [s.id, ...STAGE_PROPS.map((k) => s[k] ?? null)])]);
+
+/** True when a read shows, in every compared field, the state from before a write that asked for something else: the list has not caught up, or the write was not applied. */
+export const isOldState = (body, row, before) => Boolean(row && before) && verifyPipeline(body, before).length > 0 && stateOf(row) === stateOf(before);
+
 /** Read-back delays after the write, ms: about 3 s in total before a short read is called "not confirmed yet". */
 export const READBACK_DELAYS_MS = [0, 500, 1000, 1500];
+/** While the list still shows the whole old state, two more reads follow (about 9 s in all): on 2026-12-25 a new stage name was not in the first read, though HighLevel had accepted it. */
+export const OLD_STATE_DELAYS_MS = [...READBACK_DELAYS_MS, 2500, 3500];
 
 /**
  * Read the pipeline back after a write, re-reading a short answer a few times. Returns { row, mismatches, attempts,
  * lag } where `lag` is true only when the last read was still short and nothing else was wrong (see isReadBackLag).
+ * With `before` (the row the edit was planned from), a read that still shows that whole old state is read again too, and
+ * `old` says that the last read was still so. That is not `lag`: nobody can tell a late list from a write that HighLevel
+ * accepted and did not apply, so the caller must not call it done.
  * `read` returns { row } or { failure }; a failure is passed straight back.
  */
-export async function readBackWithBackoff({ read, body, removedIds = [], sleep, delays = READBACK_DELAYS_MS }) {
+export async function readBackWithBackoff({ read, body, before = null, removedIds = [], sleep, delays = before ? OLD_STATE_DELAYS_MS : READBACK_DELAYS_MS }) {
   let last = null;
   const r = await readBack({
     read: async (attempt) => {
       const { failure, row } = await read();
       const mismatches = failure ? null : verifyPipeline(body, row);
-      last = failure ? { failure } : { row, mismatches, attempts: attempt, lag: mismatches.length > 0 && isReadBackLag(body, row, mismatches, removedIds) };
+      last = failure ? { failure } : { row, mismatches, attempts: attempt, lag: mismatches.length > 0 && isReadBackLag(body, row, mismatches, removedIds), ...(before ? { old: isOldState(body, row, before) } : {}) };
       return last;
     },
     saved: (v) => !v.failure && !v.mismatches.length,
-    stop: ({ error }) => error !== null || Boolean(last.failure) || !last.lag,
+    stop: ({ error }) => error !== null || Boolean(last.failure) || !(last.old || (last.lag && last.attempts < READBACK_DELAYS_MS.length)),
     delays, sleep,
   });
   if (r.error) throw r.error;
@@ -207,10 +218,10 @@ export async function readBackWithBackoff({ read, body, removedIds = [], sleep, 
 /** How long after an edit this process sent, a shorter list is read as "still catching up" rather than "someone removed stages". */
 export const RECENT_WRITE_MS = 20000;
 
-/** True when `row` still looks like it predates `lastWrite`: fewer stages than were sent, or a removed stage still listed. */
+/** True when `row` still looks like it predates `lastWrite`: fewer stages than were sent, a removed stage still listed, or the whole state from before that write. */
 export function isStaleBase(row, lastWrite) {
   const got = row.stages ?? [];
-  return got.length < lastWrite.count || got.some((s) => (lastWrite.removedIds ?? []).includes(s.id));
+  return got.length < lastWrite.count || got.some((s) => (lastWrite.removedIds ?? []).includes(s.id)) || isOldState(lastWrite.body ?? {}, row, lastWrite.body ? lastWrite.before : null);
 }
 
 /**
@@ -219,6 +230,7 @@ export function isStaleBase(row, lastWrite) {
  * lagged read after an accepted add, then the next edit erased that stage). The same holds for a REMOVAL: a stale list
  * still shows the removed stage, and an edit built from it would put it back. So when this process sent
  * `lastWrite.count` stages a moment ago and the list shows fewer, OR still shows a stage in `lastWrite.removedIds`,
+ * OR still shows the whole state from before that write (a second rename would then put the first old name back),
  * re-read a few times; if it is still stale the caller must not write. Returns { row, stale, attempts } or { failure }.
  */
 export async function readBaseWithBackoff({ read, lastWrite, now = Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), delays = READBACK_DELAYS_MS }) {

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planPipelineEdit, verifyPipeline, strayArrivals, cardsInRemovedStages, isReadBackLag, readBackWithBackoff, readBaseWithBackoff, READBACK_DELAYS_MS, RECENT_WRITE_MS } from '../core/pipelines.mjs';
+import { planPipelineEdit, verifyPipeline, strayArrivals, cardsInRemovedStages, isReadBackLag, readBackWithBackoff, readBaseWithBackoff, READBACK_DELAYS_MS, OLD_STATE_DELAYS_MS, RECENT_WRITE_MS, isOldState } from '../core/pipelines.mjs';
 
 // The GET row shape, trimmed to what matters (sandbox capture 2026-09-28).
 const row = () => ({
@@ -237,4 +237,43 @@ test('readBaseWithBackoff: a list that still shows a just-removed stage is stale
     let reads = 0; const r = await readBaseWithBackoff({ read: async () => { reads++; return { row }; }, lastWrite: lw, now, sleep: noSleep });
     assert.equal(r.stale, false); assert.equal(reads, 1);
   }
+});
+
+// ── the whole old state: on 2026-12-25 the first read after an accepted rename still showed the old name (health round), and the tool called it failed at once
+const old3 = { name: 'P', stages: S4.slice(0, 3) }, renameBody = { name: 'P', stages: old3.stages.map((s) => (s.id === 'a' ? { ...s, name: 'A2' } : s)) }, new3 = { name: 'P', stages: renameBody.stages };
+
+test('readBackWithBackoff: a rename that the first reads do not show yet is read again', async () => {
+  let i = 0; const rows = [old3, old3, new3];
+  const r = await readBackWithBackoff({ read: async () => ({ row: rows[Math.min(i++, 2)] }), body: renameBody, before: old3, sleep: noSleep });
+  assert.deepEqual(r.mismatches, []); assert.equal(r.attempts, 3); assert.equal(r.old, false);
+});
+
+test('readBackWithBackoff: an old state that stays is neither done nor a lag; the reads end', async () => {
+  let n = 0; const slept = [];
+  const r = await readBackWithBackoff({ read: async () => { n++; return { row: old3 }; }, body: renameBody, before: old3, sleep: async (ms) => slept.push(ms) });
+  assert.equal(r.old, true); assert.equal(r.lag, false); assert.ok(r.mismatches.length); assert.equal(n, OLD_STATE_DELAYS_MS.length); assert.ok(slept.reduce((a, b) => a + b, 0) <= 9500);
+});
+
+test('readBackWithBackoff CONTROLS: a third state is a real mismatch at once; a short read that is not the old state keeps its four reads', async () => {
+  const third = { name: 'P', stages: old3.stages.map((s) => (s.id === 'a' ? { ...s, name: 'Somebody' } : s)) }; let n = 0;
+  const r = await readBackWithBackoff({ read: async () => { n++; return { row: third }; }, body: renameBody, before: old3, sleep: noSleep });
+  assert.equal(n, 1); assert.equal(r.old, false); assert.equal(r.lag, false); assert.ok(r.mismatches.length);
+  const half = { name: 'P', stages: [new3.stages[0], old3.stages[1]] }; n = 0;
+  const h = await readBackWithBackoff({ read: async () => { n++; return { row: half }; }, body: renameBody, before: old3, sleep: noSleep });
+  assert.equal(n, READBACK_DELAYS_MS.length); assert.equal(h.lag, true); assert.equal(h.old, false);
+});
+
+test('isOldState: a write that asks for the state that is there has no old state; another order of the list is the same state', () => {
+  assert.equal(isOldState(old3, old3, old3), false); assert.equal(isOldState(renameBody, { ...old3, stages: [...old3.stages].reverse() }, old3), true); assert.equal(isOldState(renameBody, null, old3), false); assert.equal(isOldState(renameBody, old3, null), false);
+});
+
+test('readBaseWithBackoff: after a rename the old list is no base for the next edit, which would put the old name back', async () => {
+  const lastWrite = { count: 3, at: 1000, body: renameBody, before: old3 }; let i = 0;
+  const ok = await readBaseWithBackoff({ read: async () => ({ row: [old3, new3][Math.min(i++, 1)] }), lastWrite, now: 1500, sleep: noSleep });
+  assert.equal(ok.stale, false); assert.equal(ok.attempts, 2); assert.equal(ok.row.stages[0].name, 'A2');
+  assert.equal((await readBaseWithBackoff({ read: async () => ({ row: old3 }), lastWrite, now: 1500, sleep: noSleep })).stale, true);
+  // CONTROLS: somebody else's third state is a base, and so is the old state when the write is long ago.
+  const third = { name: 'P', stages: old3.stages.map((s) => (s.id === 'b' ? { ...s, name: 'B9' } : s)) };
+  assert.equal((await readBaseWithBackoff({ read: async () => ({ row: third }), lastWrite, now: 1500, sleep: noSleep })).stale, false);
+  assert.equal((await readBaseWithBackoff({ read: async () => ({ row: old3 }), lastWrite, now: 1000 + RECENT_WRITE_MS + 1, sleep: noSleep })).stale, false);
 });

@@ -23,6 +23,8 @@ commit bodies carry the detail.
 - `test_custom_webhook` stored the key of a Facebook page, because the name `page_token` counted as a place in a list. It is hidden now, and a
   key of that form is hidden under every name. A file name under `key` and the picture of a signature stay readable.
 - `test_custom_webhook` no longer says `unclear` when the outcome is certain.
+- `edit_pipeline` no longer calls a change failed after one early read. HighLevel's list can still show the old names for a moment (seen on 25 December 2026). The tool now reads again for about 9 seconds, and it
+  says so when the old state stays. A second edit within 20 seconds is not built from the old list any more: that put the first old name back without a word.
 - `raw_request` no longer refuses HighLevel's own filter form (`filterParams[locationId][0][condition]=eq`), which the lists of the reviews use: it took the word `eq` for the
   id of another sub-account. Any word but "equal" is refused, in the address and in the body, for it can mean all other sub-accounts.
 
