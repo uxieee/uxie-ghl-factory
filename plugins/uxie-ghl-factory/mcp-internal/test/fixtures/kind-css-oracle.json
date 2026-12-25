@@ -18436,6 +18436,272 @@
     "count": 121,
     "sha256": "01a6880c7a8e28ec804cad34d28a0b31b9b34e5d67c24e52127c0d7dfe3d99e1"
    }
+  ],
+  "image-slider": [
+   {
+    "deltas": [],
+    "count": 27,
+    "sha256": "722971aef865da28de521c29f0dd1b4a65b2c0771f534f6b59489bd21096fe69",
+    "declarations": [
+     "|#__ID__ .carousel__arrow svg|color:#FFFFFF",
+     "|#__ID__ .carousel__arrow svg|cursor:pointer",
+     "|#__ID__ .carousel__arrow svg|height:40px",
+     "|#__ID__ .carousel__arrow svg|width:40px",
+     "|#__ID__ .carousel__arrow svg|z-index:12",
+     "|#__ID__ .carousel__arrow|align-items:center",
+     "|#__ID__ .carousel__arrow|display:flex",
+     "|#__ID__ .carousel__arrow|height:100%",
+     "|#__ID__ .carousel__arrow|justify-content:space-between",
+     "|#__ID__ .carousel__arrow|position:absolute",
+     "|#__ID__ .carousel__arrow|top:0",
+     "|#__ID__ .carousel__arrow|width:100%",
+     "|#__ID__ .carousel__pagination-active|background:#FFFFFF",
+     "|#__ID__ .carousel__pagination-container .carousel__pagination|border-radius:999px",
+     "|#__ID__ .carousel__pagination-container .carousel__pagination|height:10px",
+     "|#__ID__ .carousel__pagination-container .carousel__pagination|transition:all 300ms",
+     "|#__ID__ .carousel__pagination-container .carousel__pagination|width:10px",
+     "|#__ID__ .carousel__pagination-container|bottom:20px",
+     "|#__ID__ .carousel__pagination-container|display:flex",
+     "|#__ID__ .carousel__pagination-container|gap:8px",
+     "|#__ID__ .carousel__pagination-container|justify-content:center",
+     "|#__ID__ .carousel__pagination-container|position:absolute",
+     "|#__ID__ .carousel__pagination-container|width:100%",
+     "|#__ID__ .carousel__pagination-container|z-index:10",
+     "|#__ID__ .carousel__pagination-inactive|background:#000000",
+     "|#__ID__ .carousel|height:600px",
+     "|#__ID__ .carousel|width:100%"
+    ]
+   },
+   {
+    "deltas": [
+     [
+      "extra.sliderSize.value.height",
+      11
+     ],
+     [
+      "extra.sliderPagination.value.enable",
+      false
+     ],
+     [
+      "extra.sliderPagination.value.style",
+      null
+     ],
+     [
+      "extra.sliderPagination.value.activeColor",
+      "var(--zr2)"
+     ],
+     [
+      "extra.sliderPagination.value.inActiveColor",
+      null
+     ],
+     [
+      "extra.sliderArrow.value.enable",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.sliderArrow.value.animationEffect",
+      "glow"
+     ],
+     [
+      "extra.sliderAnimation.value.animationEffect",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 2,
+    "sha256": "100cfb624cb793505b1fbb998f1b8c029a3ffce9ac49f66df1bc6f204cb0cd19"
+   },
+   {
+    "deltas": [
+     [
+      "extra.sliderSize.value.height",
+      ""
+     ],
+     [
+      "extra.sliderPagination.value.enable",
+      null
+     ],
+     [
+      "extra.sliderPagination.value.style",
+      "var(--zr2)"
+     ],
+     [
+      "extra.sliderPagination.value.size",
+      {
+       "$absent": true
+      }
+     ]
+    ],
+    "count": 14,
+    "sha256": "679d3a930dac00485b45f44f40ff8d25214d7d56ef95b83a0ab90c34dbbb1424"
+   },
+   {
+    "deltas": [
+     [
+      "extra.sliderSize.value.height",
+      0
+     ],
+     [
+      "extra.sliderPagination.value.inActiveColor",
+      null
+     ],
+     [
+      "extra.sliderArrow.value.enable",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.sliderArrow.value.animationEffect",
+      "zr1"
+     ],
+     [
+      "extra.sliderAnimation.value.animationEffect",
+      "zr1"
+     ]
+    ],
+    "count": 15,
+    "sha256": "aa45960e5bd2177d5a730d0afcf91dc1b1d06ec55c93a1068a7ca0141670057d"
+   },
+   {
+    "deltas": [
+     [
+      "extra.sliderSize.value.height",
+      11
+     ],
+     [
+      "extra.sliderPagination.value.enable",
+      null
+     ],
+     [
+      "extra.sliderPagination.value.inActiveColor",
+      "zr1"
+     ],
+     [
+      "extra.sliderArrow.value.color",
+      "zr1"
+     ],
+     [
+      "extra.sliderArrow.value.animationEffect",
+      null
+     ]
+    ],
+    "count": 14,
+    "sha256": "1507f0ef7b5d15bcdf4ea39f6abd3e915fa58d8cac41717ea363e20a85ee67b5"
+   },
+   {
+    "deltas": [
+     [
+      "extra.sliderPagination.value.enable",
+      true
+     ],
+     [
+      "extra.sliderPagination.value.activeColor",
+      null
+     ],
+     [
+      "extra.sliderPagination.value.inActiveColor",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.sliderPagination.value.size",
+      null
+     ],
+     [
+      "extra.sliderAnimation.value.animationEffect",
+      "ease-in"
+     ]
+    ],
+    "count": 29,
+    "sha256": "6facd0ad6f0c8524e607c8317dd7cfea4ffdf4db6ebbb95ce148b4ae4323e9a2"
+   },
+   {
+    "deltas": [
+     [
+      "extra.sliderSize.value.height",
+      4
+     ],
+     [
+      "extra.sliderPagination.value.enable",
+      null
+     ],
+     [
+      "extra.sliderPagination.value.style",
+      "var(--zr2)"
+     ],
+     [
+      "extra.sliderPagination.value.inActiveColor",
+      "var(--zr2)"
+     ],
+     [
+      "extra.sliderArrow.value.enable",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.sliderArrow.value.animationEffect",
+      "elevate"
+     ],
+     [
+      "extra.sliderAnimation.value.animationEffect",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 2,
+    "sha256": "c9f8d1fa10ec08e62f4e88511a1d5f15d936a044dd9ad6d5e0ef01fc64a1f2e2"
+   },
+   {
+    "deltas": [
+     [
+      "extra.sliderArrow.value.color",
+      {
+       "$absent": true
+      }
+     ]
+    ],
+    "count": 27,
+    "sha256": "078cb3c18f5d31d002c9b2f734da79adc1d779e82ef3a2c0c0e152c896320b7e"
+   },
+   {
+    "deltas": [
+     [
+      "extra.sliderPagination.value.style",
+      "rectangle"
+     ],
+     [
+      "extra.sliderArrow.value.color",
+      null
+     ],
+     [
+      "extra.sliderAnimation.value.animationEffect",
+      "zr1"
+     ]
+    ],
+    "count": 27,
+    "sha256": "0edc8235c9a15a94d7cd606ce1f3eb303a74e5e6825a5e68369c607b99ebe015"
+   },
+   {
+    "deltas": [
+     [
+      "extra.sliderSize.value.height",
+      11
+     ],
+     [
+      "extra.sliderPagination.value.enable",
+      false
+     ],
+     [
+      "extra.sliderPagination.value.activeColor",
+      "#123456"
+     ]
+    ],
+    "count": 14,
+    "sha256": "ec6cf9daee146c9bb2c8d74869d8ea84f0d9877a13477e57e9ec737b81aaf723"
+   }
   ]
  }
 }

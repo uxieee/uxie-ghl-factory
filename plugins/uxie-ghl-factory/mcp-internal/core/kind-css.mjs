@@ -35,6 +35,17 @@ export const transform = (name, v, palette, get = () => 'undefined') => {
   // `zt:X` — a tablet size that writes its fallback X only when the value is missing (null, absent); "" writes an empty value
   //   and 0 / "0" write 0 (store-custom-product-detail under overrideDescriptionStyles, bl-330).
   if (name.startsWith('zt:')) return v === undefined || v === null ? name.slice(3) : String(v);
+  // `plus:N` — a line pagination width: absent writes NaN; null, "" and numeric 0 write N; a non-empty string joins N
+  //   ("0" writes "0N"); a number writes value+N (image-slider, bl-298).
+  if (name.startsWith('plus:')) {
+    const n = Number(name.slice(5));
+    if (v === undefined) return 'NaN';
+    if (v === null || v === '') return String(n);
+    if (typeof v === 'string') return `${v}${n}`;
+    return String(Number(v) + n);
+  }
+  // `mul:K` — a rectangle pagination radius: Number(value)*K, with no rounding (1.5 writes 0.30000000000000004).
+  if (name.startsWith('mul:')) return String(Number(v) * Number(name.slice(4)));
   if (name.startsWith('m:')) { const t = lut(name), k = lutKey(v); if (!t.has(k)) return String(v); const x = t.get(k); return typeof x === 'object' ? get(x.ref) : x; }
   return TRANSFORMS[name](v, palette);
 };
