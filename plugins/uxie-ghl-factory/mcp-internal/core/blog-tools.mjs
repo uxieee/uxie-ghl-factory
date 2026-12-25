@@ -18,7 +18,7 @@ const SITE_PAGE = 100;
 const SITE_LIST = { method: 'GET', path: '/funnels/funnel/blog/list/', origin: SERVICES };
 const KINDS = { category: { path: 'categories', key: 'categories', nameKey: 'label' }, author: { path: 'authors', key: 'authors', nameKey: 'name' } };
 const idOf = (r) => r?._id ?? r?.id;
-const postRow = (r) => ({ id: idOf(r), title: r.title, status: r.status, publishedAt: r.publishedAt, archived: r.archived, urlSlug: r.urlSlug, blogId: r.blogId, updatedAt: r.updatedAt });
+const postRow = (r) => ({ id: idOf(r), title: r.title, status: r.status, publishedAt: r.publishedAt, ...(r.scheduledAt ? { scheduledAt: r.scheduledAt } : {}), archived: r.archived, urlSlug: r.urlSlug, blogId: r.blogId, updatedAt: r.updatedAt });
 const taxRow = (kind, r) => ({ id: idOf(r), name: r[KINDS[kind].nameKey], urlSlug: r.urlSlug, description: r.description, canonicalLink: r.canonicalLink });
 
 function checkIds(args, ...names) {
@@ -113,13 +113,14 @@ async function provePost(gw, args) {
 // the editor PUT, previewed unless confirm, read back by id on a separate request
 async function putPost(gw, args, changes) {
   const pre = await provePost(gw, args); if (pre.refusal) return pre.refusal;
+  if (changes.scheduledAt === '' && !pre.post.scheduledAt) delete changes.scheduledAt;      // it was never planned: nothing to take away, and a read would not show the empty text
   const body = { ...editorBody(pre.post, changes), locationId: args.locationId };
   if (!args.confirm) return ok({ preview: true, before: postRow(pre.post), changes, note: 'Preview only: one read, no write.' });
   const save = leavingOut(gw, { read: pre.post, named: [...Object.keys(changes), 'locationId', 'isAutoSave'] }), p = await save.gw.call('PUT', `/blogs/posts/${args.postId}`, body);
   if (!p.ok) return fromHttp(p.status, p.json);
   const again = await readPost(gw, args.locationId, args.postId); if (again.error) return again.error;
   const after = again.post;
-  const applied = !!after && Object.entries(changes).every(([k, v]) => k === 'publishedAt' ? Date.parse(after[k]) === Date.parse(v) : after[k] === v);
+  const applied = !!after && Object.entries(changes).every(([k, v]) => k === 'scheduledAt' ? (v ? Date.parse(after[k]) === Date.parse(v) : !after[k] || after.status !== 'SCHEDULED') : after[k] === v);
   return ok({ outcome: applied ? 'applied' : 'not-applied', before: postRow(pre.post), after: after ? postRow(after) : null, applied, ...(after ? save.said(after) : {}) });
 }
 
@@ -345,7 +346,7 @@ export function makeBlogTools(deps) {
     },
     {
       name: 'publish_blog_post',
-      description: describe('publish_blog_post', 'Publish, schedule or unpublish one blog post (the editor PUT /blogs/posts/{id} with status PUBLISHED, SCHEDULED + publishedAt, or DRAFT) — risk: write; publishing makes the post public, and any published workflow with a blog-post trigger on the sub-account can fire. Refuses unless the read by id shows this sub-account\'s post on one of its blog sites, titled expectedName. Preview unless confirm. Reads back by id. The public page itself is not checked.'),
+      description: describe('publish_blog_post', 'Publish, schedule or unpublish one blog post (the editor PUT /blogs/posts/{id} with status PUBLISHED, SCHEDULED + scheduledAt, or DRAFT; publishedAt is the time of the plan, 15 minutes from now or later) — risk: write; publishing makes the post public, and any published workflow with a blog-post trigger on the sub-account can fire. Refuses unless the read by id shows this sub-account\'s post on one of its blog sites, titled expectedName. Preview unless confirm. Reads back by id. The public page itself is not checked.'),
       inputSchema: schema({ locationId: z.string(), postId: z.string(), expectedName: z.string(), action: z.enum(['publish', 'schedule', 'unpublish']), publishedAt: z.string().datetime().optional(), confirm }),
       capabilities: [
         { method: 'GET', path: '/blogs/posts/{postId}', origin: SERVICES },
@@ -356,8 +357,10 @@ export function makeBlogTools(deps) {
         const bad = checkIds(args, 'postId'); if (bad) return bad;
         if (args.action === 'schedule' && !args.publishedAt) return fail(CODES.VALIDATION_FAILED, 'publishedAt is required to schedule', 'Pass an ISO time in the future.');
         if (args.action === 'schedule' && Date.parse(args.publishedAt) <= Date.now()) return fail(CODES.VALIDATION_FAILED, 'publishedAt must be in the future', 'Use publish to go live now.');
+        if (args.action === 'schedule' && Date.parse(args.publishedAt) < Date.now() + 15 * 60_000) return fail(CODES.VALIDATION_FAILED, 'HighLevel wants the time of a planned post to be 15 minutes from now or later', 'Give a later time, or use publish to go live now.');
         const status = { publish: 'PUBLISHED', schedule: 'SCHEDULED', unpublish: 'DRAFT' }[args.action];
-        const changes = args.action === 'schedule' ? { status, publishedAt: args.publishedAt } : { status };
+        // Since 2026-12-25 HighLevel refuses a plan without `scheduledAt` (422, run p12-9tpx). Its own app sends that field without milliseconds, and an empty text for a post that is not planned (blogs app 113).
+        const changes = { status, scheduledAt: args.action === 'schedule' ? new Date(args.publishedAt).toISOString().replace(/\.\d{3}Z$/, 'Z') : '' };
         return putPost(gwFor(args, h), args, changes);
       }, args),
     },

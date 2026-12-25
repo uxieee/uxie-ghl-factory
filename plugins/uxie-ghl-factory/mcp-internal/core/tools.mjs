@@ -13505,9 +13505,10 @@ export const TOOLS = [
       const result = { pipeline: { id: args.pipelineId, name: after.row?.name }, changes: plan.diff, moved,
         stages: (after.row?.stages ?? []).map((s) => ({ id: s.id, name: s.name, position: s.position, stageWinProbability: s.stageWinProbability })),
         readBackAttempts: after.attempts };
+      if (after.old) lastWrites.get(args.pipelineId).unseen = true;
       if (after.old && !after.lag) {
-        return withFailureData(fail(CODES.VERIFY_FAILED, `HighLevel accepted the write, but the pipeline list still showed the whole old state after ${after.attempts} reads over about 9 s: ${mismatches.join('; ')}`,
-          'Wait a minute, then read the pipeline again (list_account_entities). Send the edit again only if the old state still stands there.'), result);
+        return withFailureData(fail(CODES.VERIFY_UNCLEAR, `HighLevel accepted the write, but the pipeline list still showed the whole old state after ${after.attempts} reads over about 9 s: ${mismatches.join('; ')}`,
+          'Wait a minute, then read the pipeline again (list_account_entities). Send the edit again only if the old state still stands there. For two minutes another edit of this pipeline is refused while the old state shows, because it would undo this one.'), result);
       }
       if (mismatches.length && !after.lag) {
         return withFailureData(fail(CODES.VERIFY_FAILED, `the pipeline read back differently: ${mismatches.join('; ')}`,

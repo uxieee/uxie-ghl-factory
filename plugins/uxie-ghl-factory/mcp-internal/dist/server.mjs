@@ -243344,7 +243344,7 @@ var SITE_PAGE = 100;
 var SITE_LIST = { method: "GET", path: "/funnels/funnel/blog/list/", origin: SERVICES5 };
 var KINDS2 = { category: { path: "categories", key: "categories", nameKey: "label" }, author: { path: "authors", key: "authors", nameKey: "name" } };
 var idOf3 = (r) => r?._id ?? r?.id;
-var postRow = (r) => ({ id: idOf3(r), title: r.title, status: r.status, publishedAt: r.publishedAt, archived: r.archived, urlSlug: r.urlSlug, blogId: r.blogId, updatedAt: r.updatedAt });
+var postRow = (r) => ({ id: idOf3(r), title: r.title, status: r.status, publishedAt: r.publishedAt, ...r.scheduledAt ? { scheduledAt: r.scheduledAt } : {}, archived: r.archived, urlSlug: r.urlSlug, blogId: r.blogId, updatedAt: r.updatedAt });
 var taxRow = (kind, r) => ({ id: idOf3(r), name: r[KINDS2[kind].nameKey], urlSlug: r.urlSlug, description: r.description, canonicalLink: r.canonicalLink });
 function checkIds4(args, ...names5) {
   if (!SAFE_ID6.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
@@ -243432,6 +243432,7 @@ async function provePost(gw, args) {
 async function putPost(gw, args, changes) {
   const pre = await provePost(gw, args);
   if (pre.refusal) return pre.refusal;
+  if (changes.scheduledAt === "" && !pre.post.scheduledAt) delete changes.scheduledAt;
   const body3 = { ...editorBody(pre.post, changes), locationId: args.locationId };
   if (!args.confirm) return ok({ preview: true, before: postRow(pre.post), changes, note: "Preview only: one read, no write." });
   const save = leavingOut(gw, { read: pre.post, named: [...Object.keys(changes), "locationId", "isAutoSave"] }), p2 = await save.gw.call("PUT", `/blogs/posts/${args.postId}`, body3);
@@ -243439,7 +243440,7 @@ async function putPost(gw, args, changes) {
   const again = await readPost(gw, args.locationId, args.postId);
   if (again.error) return again.error;
   const after = again.post;
-  const applied = !!after && Object.entries(changes).every(([k, v]) => k === "publishedAt" ? Date.parse(after[k]) === Date.parse(v) : after[k] === v);
+  const applied = !!after && Object.entries(changes).every(([k, v]) => k === "scheduledAt" ? v ? Date.parse(after[k]) === Date.parse(v) : !after[k] || after.status !== "SCHEDULED" : after[k] === v);
   return ok({ outcome: applied ? "applied" : "not-applied", before: postRow(pre.post), after: after ? postRow(after) : null, applied, ...after ? save.said(after) : {} });
 }
 function makeBlogTools(deps) {
@@ -243693,7 +243694,7 @@ function makeBlogTools(deps) {
     },
     {
       name: "publish_blog_post",
-      description: describe4("publish_blog_post", "Publish, schedule or unpublish one blog post (the editor PUT /blogs/posts/{id} with status PUBLISHED, SCHEDULED + publishedAt, or DRAFT) \u2014 risk: write; publishing makes the post public, and any published workflow with a blog-post trigger on the sub-account can fire. Refuses unless the read by id shows this sub-account's post on one of its blog sites, titled expectedName. Preview unless confirm. Reads back by id. The public page itself is not checked."),
+      description: describe4("publish_blog_post", "Publish, schedule or unpublish one blog post (the editor PUT /blogs/posts/{id} with status PUBLISHED, SCHEDULED + scheduledAt, or DRAFT; publishedAt is the time of the plan, 15 minutes from now or later) \u2014 risk: write; publishing makes the post public, and any published workflow with a blog-post trigger on the sub-account can fire. Refuses unless the read by id shows this sub-account's post on one of its blog sites, titled expectedName. Preview unless confirm. Reads back by id. The public page itself is not checked."),
       inputSchema: schema2({ locationId: external_exports.string(), postId: external_exports.string(), expectedName: external_exports.string(), action: external_exports.enum(["publish", "schedule", "unpublish"]), publishedAt: external_exports.string().datetime().optional(), confirm }),
       capabilities: [
         { method: "GET", path: "/blogs/posts/{postId}", origin: SERVICES5 },
@@ -243705,8 +243706,9 @@ function makeBlogTools(deps) {
         if (bad) return bad;
         if (args.action === "schedule" && !args.publishedAt) return fail(CODES.VALIDATION_FAILED, "publishedAt is required to schedule", "Pass an ISO time in the future.");
         if (args.action === "schedule" && Date.parse(args.publishedAt) <= Date.now()) return fail(CODES.VALIDATION_FAILED, "publishedAt must be in the future", "Use publish to go live now.");
+        if (args.action === "schedule" && Date.parse(args.publishedAt) < Date.now() + 15 * 6e4) return fail(CODES.VALIDATION_FAILED, "HighLevel wants the time of a planned post to be 15 minutes from now or later", "Give a later time, or use publish to go live now.");
         const status = { publish: "PUBLISHED", schedule: "SCHEDULED", unpublish: "DRAFT" }[args.action];
-        const changes = args.action === "schedule" ? { status, publishedAt: args.publishedAt } : { status };
+        const changes = { status, scheduledAt: args.action === "schedule" ? new Date(args.publishedAt).toISOString().replace(/\.\d{3}Z$/, "Z") : "" };
         return putPost(gwFor(args, h), args, changes);
       }, args)
     },
@@ -256521,12 +256523,13 @@ async function readBackWithBackoff({ read, body: body3, before = null, removedId
   return last;
 }
 var RECENT_WRITE_MS = 2e4;
+var UNSEEN_WRITE_MS = 12e4;
 function isStaleBase(row, lastWrite) {
   const got = row.stages ?? [];
   return got.length < lastWrite.count || got.some((s) => (lastWrite.removedIds ?? []).includes(s.id)) || isOldState(lastWrite.body ?? {}, row, lastWrite.body ? lastWrite.before : null);
 }
 async function readBaseWithBackoff({ read, lastWrite, now = Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), delays = READBACK_DELAYS_MS }) {
-  const recent = lastWrite && now - lastWrite.at <= RECENT_WRITE_MS;
+  const recent = lastWrite && now - lastWrite.at <= (lastWrite.unseen ? UNSEEN_WRITE_MS : RECENT_WRITE_MS);
   let last = null;
   for (let i = 0; i < delays.length; i++) {
     if (delays[i]) await sleep(delays[i]);
@@ -275186,11 +275189,12 @@ var TOOLS2 = [
         stages: (after.row?.stages ?? []).map((s) => ({ id: s.id, name: s.name, position: s.position, stageWinProbability: s.stageWinProbability })),
         readBackAttempts: after.attempts
       };
+      if (after.old) lastWrites.get(args.pipelineId).unseen = true;
       if (after.old && !after.lag) {
         return withFailureData2(fail(
-          CODES.VERIFY_FAILED,
+          CODES.VERIFY_UNCLEAR,
           `HighLevel accepted the write, but the pipeline list still showed the whole old state after ${after.attempts} reads over about 9 s: ${mismatches.join("; ")}`,
-          "Wait a minute, then read the pipeline again (list_account_entities). Send the edit again only if the old state still stands there."
+          "Wait a minute, then read the pipeline again (list_account_entities). Send the edit again only if the old state still stands there. For two minutes another edit of this pipeline is refused while the old state shows, because it would undo this one."
         ), result);
       }
       if (mismatches.length && !after.lag) {

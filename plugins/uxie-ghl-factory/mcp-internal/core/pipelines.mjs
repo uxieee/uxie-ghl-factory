@@ -217,6 +217,8 @@ export async function readBackWithBackoff({ read, body, before = null, removedId
 
 /** How long after an edit this process sent, a shorter list is read as "still catching up" rather than "someone removed stages". */
 export const RECENT_WRITE_MS = 20000;
+/** The same after an edit that no read has shown (`unseen`): two minutes. A list that is later than that is no base for a second edit, and the answer of the first one says so. */
+export const UNSEEN_WRITE_MS = 120000;
 
 /** True when `row` still looks like it predates `lastWrite`: fewer stages than were sent, a removed stage still listed, or the whole state from before that write. */
 export function isStaleBase(row, lastWrite) {
@@ -234,7 +236,7 @@ export function isStaleBase(row, lastWrite) {
  * re-read a few times; if it is still stale the caller must not write. Returns { row, stale, attempts } or { failure }.
  */
 export async function readBaseWithBackoff({ read, lastWrite, now = Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), delays = READBACK_DELAYS_MS }) {
-  const recent = lastWrite && now - lastWrite.at <= RECENT_WRITE_MS;
+  const recent = lastWrite && now - lastWrite.at <= (lastWrite.unseen ? UNSEEN_WRITE_MS : RECENT_WRITE_MS);
   let last = null;
   for (let i = 0; i < delays.length; i++) {
     if (delays[i]) await sleep(delays[i]);

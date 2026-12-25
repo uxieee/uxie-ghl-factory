@@ -13,6 +13,11 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Fixed
+- `publish_blog_post` plans a post again. HighLevel refuses a plan without `scheduledAt` since 25 December 2026 (seen live); the tool sends it now, and refuses a time that is less than 15 minutes away, as HighLevel's own
+  screen does. A post that is taken back or published loses the day of its plan. (bl-1629)
+- `edit_pipeline`: a change that no read has shown says "unclear" and not "failed", and for two minutes no second edit is built from the old list. (bl-1628)
+
 ## [1.55.0] — 2026-12-25
 
 **A card search that ignores its pipeline is found before it runs, a renamed pipeline stage is no longer called failed too early, and a webhook test hides one more kind of key.**

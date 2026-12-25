@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planPipelineEdit, verifyPipeline, strayArrivals, cardsInRemovedStages, isReadBackLag, readBackWithBackoff, readBaseWithBackoff, READBACK_DELAYS_MS, OLD_STATE_DELAYS_MS, RECENT_WRITE_MS, isOldState } from '../core/pipelines.mjs';
+import { planPipelineEdit, verifyPipeline, strayArrivals, cardsInRemovedStages, isReadBackLag, readBackWithBackoff, readBaseWithBackoff, READBACK_DELAYS_MS, OLD_STATE_DELAYS_MS, RECENT_WRITE_MS, UNSEEN_WRITE_MS, isOldState } from '../core/pipelines.mjs';
 
 // The GET row shape, trimmed to what matters (sandbox capture 2026-09-28).
 const row = () => ({
@@ -272,6 +272,8 @@ test('readBaseWithBackoff: after a rename the old list is no base for the next e
   const ok = await readBaseWithBackoff({ read: async () => ({ row: [old3, new3][Math.min(i++, 1)] }), lastWrite, now: 1500, sleep: noSleep });
   assert.equal(ok.stale, false); assert.equal(ok.attempts, 2); assert.equal(ok.row.stages[0].name, 'A2');
   assert.equal((await readBaseWithBackoff({ read: async () => ({ row: old3 }), lastWrite, now: 1500, sleep: noSleep })).stale, true);
+  // An edit that no read has shown holds for two minutes.
+  for (const [later, stale] of [[RECENT_WRITE_MS + 5000, true], [UNSEEN_WRITE_MS + 5000, false]]) assert.equal((await readBaseWithBackoff({ read: async () => ({ row: old3 }), lastWrite: { ...lastWrite, unseen: true }, now: 1000 + later, sleep: noSleep })).stale, stale);
   // CONTROLS: somebody else's third state is a base, and so is the old state when the write is long ago.
   const third = { name: 'P', stages: old3.stages.map((s) => (s.id === 'b' ? { ...s, name: 'B9' } : s)) };
   assert.equal((await readBaseWithBackoff({ read: async () => ({ row: third }), lastWrite, now: 1500, sleep: noSleep })).stale, false);

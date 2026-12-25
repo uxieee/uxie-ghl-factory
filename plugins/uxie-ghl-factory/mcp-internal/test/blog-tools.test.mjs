@@ -39,7 +39,7 @@ const fakeGw = ({ cats = [], authors = [], posts = [], ignoreWrites = false, bad
       m = pp.match(new RegExp(`^/blogs/posts/${LOC}/([^/]+)$`));
       if (m && method === 'DELETE') { p.delete(m[1]); return { ok: true, status: 200, json: {} }; }
       m = pp.match(/^\/blogs\/posts\/([^/]+)$/);
-      if (m && method === 'PUT') { for (const k of ['_id', 'createdAt', 'updatedAt', 'currentVersion']) assert.equal(k in body, false, k); assert.equal(body.isAutoSave, false); if (!ignoreWrites) Object.assign(p.get(m[1]), body); return { ok: true, status: 200, json: {} }; }
+      if (m && method === 'PUT') { for (const k of ['_id', 'createdAt', 'updatedAt', 'currentVersion']) assert.equal(k in body, false, k); assert.equal(body.isAutoSave, false); if (body.status === 'SCHEDULED' && !body.scheduledAt) return { ok: false, status: 422, json: { message: 'Error while blog update', error: 'scheduledAt is required to schedule a blog post' } }; if (!ignoreWrites) Object.assign(p.get(m[1]), body); return { ok: true, status: 200, json: {} }; }
       if (m && method === 'GET') return p.has(m[1]) ? { ok: true, status: 200, json: { data: { blogPost: p.get(m[1]) } } } : { ok: false, status: 404, json: {} };
       throw new Error(`unexpected call ${method} ${path}`);
     },
@@ -139,9 +139,12 @@ test('update and publish send the editor body, refuse a wrong name, and read bac
   assert.equal(past.ok, false);
   const when = new Date(Date.now() + 86400000).toISOString();
   const sch = await run('publish_blog_post', { postId: 'FAKEPOST1', expectedName: 'TEST post', action: 'schedule', publishedAt: when, confirm: true }, fx);
-  assert.equal(sch.data.applied, true); assert.equal(sch.data.after.status, 'SCHEDULED');
+  assert.equal(sch.data.applied, true, JSON.stringify(sch)); assert.equal(sch.data.after.status, 'SCHEDULED'); assert.equal(Date.parse(sch.data.after.scheduledAt), Math.floor(Date.parse(when) / 1000) * 1000);
+  const soon = await run('publish_blog_post', { postId: 'FAKEPOST1', expectedName: 'TEST post', action: 'schedule', publishedAt: new Date(Date.now() + 5 * 60000).toISOString(), confirm: true }, fx); assert.equal(soon.ok, false); assert.match(JSON.stringify(soon), /15 minutes/);
+  // A change of a planned post keeps its day; a post that is taken back has none.
+  const kept = await run('update_blog_post', { postId: 'FAKEPOST1', expectedName: 'TEST post', rawHTML: '<p>q</p>', confirm: true }, fx); assert.equal(kept.data.after.status, 'SCHEDULED'); assert.ok(writes(fx).at(-1).body.scheduledAt);
   const un = await run('publish_blog_post', { postId: 'FAKEPOST1', expectedName: 'TEST post', action: 'unpublish', confirm: true }, fx);
-  assert.equal(un.data.after.status, 'DRAFT');
+  assert.equal(un.data.after.status, 'DRAFT'); assert.equal(writes(fx).at(-1).body.scheduledAt, '');
   const fx2 = fakeGw({ posts: POSTS, ignoreWrites: true });
   const n = await run('publish_blog_post', { postId: 'FAKEPOST1', expectedName: 'TEST post', action: 'publish', confirm: true }, fx2);
   assert.equal(n.data.outcome, 'not-applied');
