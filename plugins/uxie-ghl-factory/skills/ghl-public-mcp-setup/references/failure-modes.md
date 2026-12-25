@@ -81,7 +81,7 @@ The token lacks a permission that version 4 asks for: `notes.readonly` and `note
 only after somebody has set `GHL_API_V3_AREAS`. Two ways out, and the person decides:
 
 - add the permission to the token in HighLevel (Settings, Private Integrations), or
-- take the setting away, or name the service in it. Its list takes the place of the built-in one, so keep the names that stand in the
-  README of the server.
+- take the setting away, or put a plus and the name of the service into it (`GHL_API_V3_AREAS=+notes`): this service then stays on
+  version 3, and the built-in list stays as it is. A list without a sign takes the place of the built-in one.
 
 A write that was refused this way did nothing. The server never sends it a second time by itself.

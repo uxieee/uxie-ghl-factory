@@ -41,7 +41,7 @@ a webhook test with a real key of a Facebook page, and a filter on the sub-accou
   id of another sub-account. Any word but "equal" is refused, in the address and in the body, for it can mean all other sub-accounts.
 
 ### Changed
-- The skills know version 4 of HighLevel's API: the `ghl` server 1.1.0 sends it by itself, and which permissions are new.
+- The skills know version 4 of HighLevel's API: which services the `ghl` server 1.1.0 moves by itself, and which permissions are new. Without that server nothing changes.
 - The skills say that a deleted task stays in the account without `deleteTask: true` (HighLevel's own page).
 - The skills say that a reminder starts with `appointment` and status `confirmed`, and that a flat card search ignores its pipeline.
 
