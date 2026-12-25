@@ -53,43 +53,6 @@ commit bodies carry the detail.
 - **A change of a chat bot that changes nothing sends nothing** (bl-1616). An empty `spec` is refused. One whose values stand there already gets "the bot holds exactly this already".
   Before, the whole record went out and could write over what another person had just changed.
 
-### Added
-- **Ask "How did we do last month?"** The assistant now knows which number of HighLevel answers which question: leads, calls, visits, deals, money, reviews, campaigns and
-  adverts. It counts in the time zone of the account and says what a number leaves out: an "answered" call can be a voicemail, a won deal is not
-  money, and visits that nobody marked say nothing about no-shows (in one account only 3 of 235 bookings were marked). Most of it comes from HighLevel's documentation; what we ran ourselves is marked.
-- **Ask "What did the bot tell this person, and why did it hand over?"** The skill for chat bots names three reads for it. We have not seen a handover yet, so the reason is not
-  tested: we know its place from HighLevel's code only.
-
-### Changed
-- **A change of a chat bot sends only what you name.** We saw live that HighLevel stores these fields without the rest, and no other field moved: name, business name, mode, the
-  number of answers, the models, the summary, waiting and sleeping, the prompt, answers to images. So a change no longer writes over what another person changed in the same
-  minute, and a new name does not fill HighLevel's three old text fields any more. For every other field (channels, knowledge bases, response style, voice notes, outbound
-  texts, rich replies), and for flow and form bots, the whole record still goes.
-- **A chat bot keeps its second model when you change the first one** (bl-1609), and the other way round. HighLevel drops the one that is not sent. `secondary: null` takes it away.
-- **What HighLevel answers with "ok" and does not store is refused before the save**, on a chat bot with a prompt (not a flow or form bot): an empty text for goal, personality or
-  instructions where a text stands, and a response length in a call that also sets its switch to off. To switch the length on without one is refused too when the bot has none
-  stored, because HighLevel wants a length with it.
-- **A new name for a phone agent no longer goes through the save that once changed its model** (bl-468). A name or new hours now go by a small request of their own. Live on
-  2026-12-24: both were stored, and nothing else moved. On a copy the first change, the name, set the voice provider from ELEVEN_LABS to RETELL; the voice id stayed the same.
-  Not run: an agent of an older model, a speech-to-speech agent, and the hours as the first change of a copy; and nobody has listened to the voice. Before the save you see a
-  warning for a copy, and for an agent with the model gpt-4o when you change anything other than the name or the hours. After it you see what else changed, where callers still
-  hear the old name, and what HighLevel did not save although it said yes.
-- **This plugin does not publish by accident an AI agent that may do everything** (bl-713). HighLevel's own build gives a Managed Agent every skill, also when you ask for reading only. The
-  check of your agents says so, and a publish by this plugin asks for your yes first.
-  That holds for this plugin only, not for a publish in HighLevel itself or by another server.
-- **Two languages for a speech-to-speech agent** (bl-473): HighLevel refuses them in the usual place, and `update_voiceai_agent` now names the call that works.
-
-### Fixed
-- **An edit of an invoice no longer moves its date by a day** (bl-1618). HighLevel stores the dates in the time zone of the account and wants plain days back. The skill for payments now
-  says how to turn one into the other. Live on 2026-12-24 in Asia/Manila: with the short way the issue date moved, with the right way both dates stayed.
-- **A course that was just made can get its first chapter** (bl-1611). In the folder of a client, `raw_request` refused the next step with "nobody can say whose object", because
-  HighLevel's answer to a new course does not name the account. What our own create has made for this account now counts as its own, also for a new pipeline and its stages.
-- **In the folder of a client, a funnel or a bot of another client is not shown at the first look any more** (bl-1605). Some answers of HighLevel do not say whose they are: five views of a funnel, its
-  numbers and orders, the content of a page, the numbers and logs of a bot. There the server now reads first whose object it is, once for each. What belongs to another client, or
-  what nobody can read, is not shown, and the refusal names the list that helps. Of 2,802 recorded calls none is newly refused.
-- The assistant no longer says that HighLevel has no official command for the forecast, for sending a document or contract, for posts to a community group, and for copying,
-  sorting and restoring a pipeline or setting who may see it.
-
 ## [1.53.0] — 2026-12-25
 
 **A chat bot can be changed without writing over the rest, an invoice keeps its day, and a phone agent can get a new name without the old save.**
