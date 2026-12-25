@@ -73,12 +73,14 @@ const wordsOf = (x) => (typeof x === 'string' ? x : x && typeof x === 'object' ?
 /** What a product file puts before the eyes of customers, and what it brings along: the user has to see it before the yes. */
 function shownBy(kind, seen, csv) {
   if (kind !== 'products') return {};
-  const [head, ...rows] = csvRows(csv), at = (c) => head.findIndex((x) => small(x) === small(c)), cell = (r, c) => String(r[at(c)] ?? '').trim(), of = (r) => cell(r, 'Handle'), online = rows.filter((r) => /^(true|yes|1)$/i.test(cell(r, 'Included in Online Store')));
-  return { products: new Set(rows.map(of)).size, productsInTheOnlineStore: new Set(online.map(of)).size, pictures: rows.filter((r) => cell(r, 'Image Src')).length };
+  const [head, ...rows] = csvRows(csv), at = (c) => head.findIndex((x) => small(x) === small(c)), cell = (r, c) => String(r[at(c)] ?? '').trim(), unsaid = at('Included in Online Store') < 0 || rows.some((r) => !cell(r, 'Included in Online Store') && cell(r, 'Title')), of = (r) => cell(r, 'Handle'), online = rows.filter((r) => /^(true|yes|1)$/i.test(cell(r, 'Included in Online Store')));
+  return { products: new Set(rows.map(of)).size, productsInTheOnlineStore: new Set(online.map(of)).size, pictures: rows.filter((r) => cell(r, 'Image Src')).length, ...(unsaid ? { onlineStoreNotSaid: 'At least one product does not say TRUE or FALSE under "Included in Online Store". What HighLevel does then is not measured. Write FALSE to keep it out of the store.' } : {}) };
 }
 const FAILED = /fail|error|invalid|cancel/i;
 /** What HighLevel says about the rows: how many failed, were left out or came in. The names are the ones that its own page reads (store-catalog/76). */
-const rowsSaid = (o) => ({ failed: Number(o?.failedRows ?? o?.failed ?? 0) || 0, skipped: Number(o?.skippedRows ?? o?.skipped ?? 0) || 0, imported: [o?.importedRows, o?.imported].find((v) => typeof v === 'number') ?? null });
+/** A number, or a list of rows: then its length. */
+const countOf = (v) => (Array.isArray(v) ? v.length : Number(v ?? 0) || 0);
+const rowsSaid = (o) => ({ failed: countOf(o?.failedRows ?? o?.failed ?? o?.errorCount), skipped: countOf(o?.skippedRows ?? o?.skipped), imported: [o?.importedRows, o?.imported].find((v) => typeof v === 'number') ?? null });
 const faultsOf = (...o) => o.flatMap((x) => [x?.errors ?? [], x?.error ?? [], x?.errorMessage ?? []].flat()).filter(Boolean).map(wordsOf);
 /** An import that HighLevel took and did not finish well is no success, and the file does not go out again as a whole. */
 const badEnd = (about, documentId, said, faults) => fail(CODES.ENGINE_ABORT, `HighLevel took the file, and the import did not end well: ${said}${faults.length ? `. It says: ${faults.slice(0, 10).join(' | ')}` : ''}. (kind ${about.kind}, ${about.rows} rows, documentId ${documentId})`, 'Do not send the whole file again: rows that came in would come in twice. Read the list, and send only the rows that are missing, after a repair.');
@@ -111,19 +113,19 @@ export function makeImportTools(deps) {
       const file = inner(up.json), documentId = file._id ?? file.id; if (typeof documentId !== 'string') return fail(CODES.ENGINE_ABORT, 'HighLevel took the file and gave no id for it. Nothing was imported.', 'Try again once. If it stays so, import the file in HighLevel.');
       const body = { locationId: loc, documentId, ...(k.store ? { storeId: args.storeId } : { storagePath: file.storagePath }) };
       const look = await gw.call('POST', k.preview, body); if (!look.ok) return fromHttp(look.status, look.json);
-      const said = inner(look.json), faults = faultsOf(said); if (!faults.length && (said.success === false || said.valid === false || Number(said.invalidRows ?? 0) > 0)) faults.push(`the check says no, without a reason (${['success', 'valid', 'invalidRows'].filter((x) => said[x] !== undefined).map((x) => `${x}: ${said[x]}`).join(', ')})`);
+      const said = inner(look.json), faults = faultsOf(said); if (!faults.length && (said.success === false || said.valid === false || said.status === false || countOf(said.invalidRows) > 0 || countOf(said.errorCount) > 0)) faults.push(`the check says no, without a reason (${['success', 'valid', 'status', 'invalidRows', 'errorCount'].filter((x) => said[x] !== undefined).map((x) => `${x}: ${said[x]}`).join(', ')})`);
       if (faults.length) return bad(`HighLevel's check of the file names ${faults.length} fault${faults.length === 1 ? '' : 's'}, so nothing was imported: ${faults.slice(0, 10).join(' | ')}`, 'Repair these rows, and send the file again.');
       const go = await gw.call('POST', k.run, body); if (!go.ok) return fromHttp(go.status, go.json);
       const now = inner(go.json), first = rowsSaid(now);
-      if (k.store && now.async === false) { if (first.failed > 0 || first.imported === 0 || FAILED.test(String(now.status ?? ''))) return badEnd(about, documentId, `${first.imported ?? 'no word about'} rows came in, ${first.failed} failed, ${first.skipped} were left out`, faultsOf(now)); return ok({ imported: true, finished: true, ...about, documentId, importedRows: first.imported, skipped: first.skipped, failed: first.failed }); }
+      if (k.store && now.async === false) { if (first.failed > 0 || first.imported === 0 || FAILED.test(String(now.status ?? ''))) return badEnd(about, documentId, `${first.imported ?? 'no word about'} rows came in, ${first.failed} failed, ${first.skipped} were left out`, faultsOf(now)); return ok({ imported: true, finished: true, ...about, documentId, importedRows: first.imported, skipped: first.skipped, failed: first.failed, ...(faultsOf(now).length ? { highLevelSays: faultsOf(now).slice(0, 10) } : {}) }); }
       let state = null;
       for (let i = 0; i < POLLS; i += 1) {
         const a = await gw.call('GET', k.state(documentId, loc)), b = inner(a.json), meta = b.meta ?? {};
         if (a.ok) {
           const all = Number(meta.numOfRows), done = Number(meta.processedRows ?? 0), r = rowsSaid(meta); state = { ...(Number.isFinite(all) ? { rowsInHighLevel: all } : {}), processedRows: done, status: b.status ?? null, ...(r.skipped ? { skipped: r.skipped } : {}) };
           const ended = b.status === true || (all > 0 && done >= all), broken = [b.status, meta.state, meta.status].some((x) => typeof x === 'string' && FAILED.test(x));
-          if (broken || (ended && (r.failed > 0 || r.imported === 0))) return badEnd(about, documentId, `${broken ? `the state is "${[b.status, meta.state, meta.status].find((x) => typeof x === 'string' && FAILED.test(x))}"` : 'it is through'}, ${done} of ${Number.isFinite(all) ? all : 'an unknown number of'} rows were processed, ${r.failed} failed`, faultsOf(b, meta));
-          if (ended) return ok({ imported: true, finished: true, ...about, documentId, ...state, note: 'HighLevel says that each row is processed. Read the list to see what it made of them.' });
+          if (broken || (ended && (r.failed > 0 || r.imported === 0 || faultsOf(b, meta).length))) return badEnd(about, documentId, `${broken ? `the state is "${[b.status, meta.state, meta.status].find((x) => typeof x === 'string' && FAILED.test(x))}"` : 'it is through'}, ${done} of ${Number.isFinite(all) ? all : 'an unknown number of'} rows were processed, ${r.failed} failed${Number.isFinite(all) && all !== about.rows ? `; the file has ${about.rows} rows, and HighLevel counts ${all}` : ''}`, faultsOf(b, meta));
+          if (ended) return ok({ imported: true, finished: true, ...about, documentId, ...state, note: `HighLevel says that each row is processed.${Number.isFinite(all) && all !== about.rows ? ` But the file has ${about.rows} rows, and HighLevel counts ${all}: rows are missing, or it counts another thing (a product with its sizes can be one).` : ''} Read the list to see what it made of them.` });
         }
         await wait(POLL_MS);
       }
