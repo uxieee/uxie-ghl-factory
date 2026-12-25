@@ -10,6 +10,7 @@ import { CODES } from '../core/errors.mjs';
 
 const PERMITTED = 'LOCPERMITTED0000001';
 const FOREIGN = 'LOCFOREIGN000000001';
+const FOREIGN20 = 'LocForeign0000000001';
 const tool = (name) => TOOLS.find((t) => t.name === name);
 
 test('parseAllowedLocations: unset in every shape it can arrive', () => {
@@ -565,4 +566,14 @@ test("raw_request: HighLevel's own filter form names the account in its value, a
   assert.equal(ask([['value', PERMITTED], ['condition', FOREIGN]])?.code, CODES.LOCATION_FORBIDDEN, 'an id where the word stands');
   for (const word of ['$ne', 'ne', 'not', 'nin][0', 'not_in', 'exists']) assert.equal(checkLocationBinding(raw({ path: `/reputation/reviews?filters[locationId][${word}]=${PERMITTED}` }))?.code, CODES.LOCATION_FORBIDDEN, word);
   for (const form of ['', '[0]', '[]', '[in][0]', '[0][value]']) assert.equal(checkLocationBinding(raw({ path: `/reputation/reviews?filters[locationId]${form}=${PERMITTED}` })), null, form);
+});
+
+test('the same rule holds in a body: a filter on the sub-account may only say that it is this one', () => {
+  const ask = (body) => checkLocationBinding(raw({ method: 'POST', path: '/reputation/reviews/search', body: { locationId: PERMITTED, ...body } }))?.code ?? null, NO = CODES.LOCATION_FORBIDDEN;
+  for (const body of [{ filterParams: { locationId: [{ condition: 'eq', value: PERMITTED }] } }, { filterParams: { locationId: { operator: 'is', value: PERMITTED } } }, { filters: [{ field: 'locationId', operator: 'eq', value: PERMITTED }] }, { filters: [{ field: 'locationId', operator: 'eq', value: [PERMITTED] }] }, { filters: [{ field: 'status', operator: 'neq', value: 'x' }] }, { filters: [{ field: 'city', operator: 'not_in', value: ['x'] }] }]) assert.equal(ask(body), null, JSON.stringify(body));
+  for (const word of ['ne', 'not_in', 'exists', '', null, true, 5, ['eq'], { not: 'eq' }]) {
+    assert.equal(ask({ filterParams: { locationId: [{ condition: word, value: PERMITTED }] } }), NO, `condition ${JSON.stringify(word)}`);
+    assert.equal(ask({ filters: [{ field: 'locationId', operator: word, value: PERMITTED }] }), NO, `row ${JSON.stringify(word)}`);
+  }
+  for (const body of [{ filters: { locationId: { $ne: PERMITTED } } }, { filters: { locationId: { value: PERMITTED, not: true } } }, { filters: [{ field: 'locationId', operator: 'eq', value: FOREIGN20 }] }, { filters: [{ field: 'location_id', operator: 'in', value: [PERMITTED, FOREIGN20] }] }]) assert.equal(ask(body), NO, JSON.stringify(body));
 });

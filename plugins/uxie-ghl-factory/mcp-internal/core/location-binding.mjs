@@ -233,6 +233,15 @@ function descriptorLocations(x) {
   return ids.length ? ids : null;
 }
 
+// How a filter compares the sub-account. Only "equal" stays inside the account that the value names; every other word can mean all the rest. One rule for the address and for the body.
+const COMPARES = /^(condition|operator|comparator)$/, isEqual = (v) => typeof v === 'string' && /^(eq|equals?|is|in|==?)$/i.test(v.trim());
+const NOT_THIS = /^\$?(ne|neq|nin|nor|not|not[_-]?(in|eq|equals?)|exclude[sd]?|gte?|lte?|exists|regex)$/i;
+const OTHERS = () => fail(CODES.LOCATION_FORBIDDEN, 'the filter on the sub-account does not say "eq", so it can reach other accounts', 'Compare the sub-account with "eq", and give its id as the value. Nothing was sent.');
+/** A record of a filter below the name of an account: {condition: "ne", value: <id>} or {"$ne": <id>}. */
+const reachesOthers = (o) => Boolean(o) && typeof o === 'object' && !Array.isArray(o) && Object.entries(o).some(([k, v]) => NOT_THIS.test(k) || (COMPARES.test(bare(k)) && !isEqual(v)));
+/** A row of a filter that names the account in a value: {field: "locationId", operator: "eq", value: <id>}. → its ids, or null */
+const rowOnAccount = (o) => ([o.field, o.key, o.property].some((x) => typeof x === 'string' && /^(locationids?|subaccountids?)$/.test(bare(x))) && ('value' in o || Object.keys(o).some((k) => COMPARES.test(bare(k)))) ? [o.value].flat(2).filter((v) => typeof v === 'string') : null);
+
 const meansYes = (v) => Boolean(v) && !/^(false|0)$/i.test(String(v));
 const EVERY_ACCOUNT = () => fail(CODES.LOCATION_FORBIDDEN,
   'isGlobalSelectChecked: true means every account of the agency, and this registration is bound to some of them',
@@ -282,6 +291,7 @@ function scanBodyLocations(value, allowed) {
     if (++nodes > MAX_NODES) { tripped ??= 'nodes'; return false; }
     if (Array.isArray(v)) return v.every((x) => walk(x, depth + 1));
     if (!v || typeof v !== 'object') return true;
+    const row = rowOnAccount(v); if (row) { if (reachesOthers(v)) { bad.push({ others: true }); return true; } const strange = row.find((id) => looksLikeAccount(id) && !allowed.has(id.trim())); if (strange) { bad.push({ id: strange }); return true; } }
     for (const [k, x] of Object.entries(v)) {
       if (bare(k) === 'isglobalselectchecked' && meansYes(x)) { bad.push({ everyAccount: true }); return true; }
       if (namesAccount(k, (type) => Object.keys(v).filter((n) => hasPart(n, type)).map((n) => v[n]))) {
@@ -293,6 +303,7 @@ function scanBodyLocations(value, allowed) {
         const readable = items.every((s) => typeof s === 'string' || recordIds(s).length > 0);
         const values = readable ? items.flatMap((s) => (typeof s !== 'string' ? recordIds(s) : always(k) ? [s] : textIds(k, s))) : descriptorLocations(x);
         if (values === null) { bad.push({ unusable: true }); return true; }
+        if (items.some(reachesOthers)) { bad.push({ others: true }); return true; }
         for (const id of values) {
           if (!always(k) && !looksLikeAccount(id)) continue;
           if (id === '' && depth > 0) { emptyNested++; continue; }
@@ -401,14 +412,8 @@ export function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSe
       // HighLevel's own filter form: filterParams[locationId][0][condition]=eq beside filterParams[locationId][0][value]=<id>. The word says how to compare, and only
       // "equal" stays inside the account that the value names (and which is looked at like every other). Any other word can mean all the rest.
       const last = partsOf(key).at(-1), behind = partsOf(key).slice(partsOf(key).indexOf(name) + 1);
-      if (behind.some((p) => /^\$?(ne|neq|nin|nor|not|not[_-]?(in|eq|equals?)|exclude[sd]?|gte?|lte?|exists|regex)$/i.test(p))) return fail(CODES.LOCATION_FORBIDDEN,
-        'the filter on the sub-account means all the others, or nobody can say which', 'Compare the sub-account with "eq", and give its id as the value.');
-      if (last !== name && /^(condition|operator|comparator)$/.test(bare(last))) {
-        if (/^(eq|equals?|is|in|==?)$/i.test(v.trim())) continue;
-        return fail(CODES.LOCATION_FORBIDDEN,
-          `the filter on the sub-account does not say "eq", so it can reach other accounts`,
-          'Compare the sub-account with "eq", and give its id as the value.');
-      }
+      if (behind.some((p) => NOT_THIS.test(p))) return OTHERS();
+      if (last !== name && COMPARES.test(bare(last))) { if (isEqual(v)) continue; return OTHERS(); }
       for (const id of textIds(name, v)) {
         if (!always(name) && !looksLikeAccount(id)) continue;
         if (!allowed.has(id)) return fail(CODES.LOCATION_FORBIDDEN,
@@ -471,6 +476,7 @@ export function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSe
       if (bad.length) {
         const first = bad[0];
         if (first.everyAccount) return EVERY_ACCOUNT();
+        if (first.others) return OTHERS();
         return first.unusable
           ? fail(CODES.LOCATION_FORBIDDEN,
               'the request body carries a locationId that is not a string or list of strings',

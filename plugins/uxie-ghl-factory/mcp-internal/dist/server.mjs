@@ -156833,6 +156833,12 @@ function descriptorLocations(x) {
   }
   return ids3.length ? ids3 : null;
 }
+var COMPARES = /^(condition|operator|comparator)$/;
+var isEqual = (v) => typeof v === "string" && /^(eq|equals?|is|in|==?)$/i.test(v.trim());
+var NOT_THIS = /^\$?(ne|neq|nin|nor|not|not[_-]?(in|eq|equals?)|exclude[sd]?|gte?|lte?|exists|regex)$/i;
+var OTHERS = () => fail(CODES.LOCATION_FORBIDDEN, 'the filter on the sub-account does not say "eq", so it can reach other accounts', 'Compare the sub-account with "eq", and give its id as the value. Nothing was sent.');
+var reachesOthers = (o) => Boolean(o) && typeof o === "object" && !Array.isArray(o) && Object.entries(o).some(([k, v]) => NOT_THIS.test(k) || COMPARES.test(bare(k)) && !isEqual(v));
+var rowOnAccount = (o) => [o.field, o.key, o.property].some((x) => typeof x === "string" && /^(locationids?|subaccountids?)$/.test(bare(x))) && ("value" in o || Object.keys(o).some((k) => COMPARES.test(bare(k)))) ? [o.value].flat(2).filter((v) => typeof v === "string") : null;
 var meansYes = (v) => Boolean(v) && !/^(false|0)$/i.test(String(v));
 var EVERY_ACCOUNT = () => fail(
   CODES.LOCATION_FORBIDDEN,
@@ -156878,6 +156884,18 @@ function scanBodyLocations(value, allowed) {
     }
     if (Array.isArray(v)) return v.every((x) => walk5(x, depth + 1));
     if (!v || typeof v !== "object") return true;
+    const row = rowOnAccount(v);
+    if (row) {
+      if (reachesOthers(v)) {
+        bad.push({ others: true });
+        return true;
+      }
+      const strange = row.find((id) => looksLikeAccount(id) && !allowed.has(id.trim()));
+      if (strange) {
+        bad.push({ id: strange });
+        return true;
+      }
+    }
     for (const [k, x] of Object.entries(v)) {
       if (bare(k) === "isglobalselectchecked" && meansYes(x)) {
         bad.push({ everyAccount: true });
@@ -156894,6 +156912,10 @@ function scanBodyLocations(value, allowed) {
         const values2 = readable ? items.flatMap((s) => typeof s !== "string" ? recordIds(s) : always(k) ? [s] : textIds(k, s)) : descriptorLocations(x);
         if (values2 === null) {
           bad.push({ unusable: true });
+          return true;
+        }
+        if (items.some(reachesOthers)) {
+          bad.push({ others: true });
           return true;
         }
         for (const id of values2) {
@@ -156998,18 +157020,10 @@ function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSet = fal
       const name = partsOf2(key).find((n) => namesAccount(n, typesOf));
       if (name === void 0) continue;
       const last = partsOf2(key).at(-1), behind = partsOf2(key).slice(partsOf2(key).indexOf(name) + 1);
-      if (behind.some((p2) => /^\$?(ne|neq|nin|nor|not|not[_-]?(in|eq|equals?)|exclude[sd]?|gte?|lte?|exists|regex)$/i.test(p2))) return fail(
-        CODES.LOCATION_FORBIDDEN,
-        "the filter on the sub-account means all the others, or nobody can say which",
-        'Compare the sub-account with "eq", and give its id as the value.'
-      );
-      if (last !== name && /^(condition|operator|comparator)$/.test(bare(last))) {
-        if (/^(eq|equals?|is|in|==?)$/i.test(v.trim())) continue;
-        return fail(
-          CODES.LOCATION_FORBIDDEN,
-          `the filter on the sub-account does not say "eq", so it can reach other accounts`,
-          'Compare the sub-account with "eq", and give its id as the value.'
-        );
+      if (behind.some((p2) => NOT_THIS.test(p2))) return OTHERS();
+      if (last !== name && COMPARES.test(bare(last))) {
+        if (isEqual(v)) continue;
+        return OTHERS();
       }
       for (const id of textIds(name, v)) {
         if (!always(name) && !looksLikeAccount(id)) continue;
@@ -157064,6 +157078,7 @@ function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSet = fal
       if (bad.length) {
         const first = bad[0];
         if (first.everyAccount) return EVERY_ACCOUNT();
+        if (first.others) return OTHERS();
         return first.unusable ? fail(
           CODES.LOCATION_FORBIDDEN,
           "the request body carries a locationId that is not a string or list of strings",
