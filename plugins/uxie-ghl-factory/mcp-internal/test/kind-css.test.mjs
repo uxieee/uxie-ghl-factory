@@ -48,7 +48,7 @@ test('a node outside the measured inputs is refused, never guessed', () => {
   const node = makeLeaf({ meta: 'store-pdp-v2-title' });
   node.extra.someFutureKnob = { value: 1 };
   assert.match(kindCss(node, mergePalette([])).refused, /extra\.someFutureKnob\.value was not measured/);
-  assert.equal(kindCss({ meta: 'nav-menu', id: 'x' }, []).refused, 'kind', 'a kind without a spec');
+  assert.equal(kindCss({ meta: 'image-slider', id: 'x' }, []).refused, 'kind', 'a kind without a spec');
   // a value class nobody measured: an object where every probe wrote a scalar
   const odd = makeLeaf({ meta: 'store-pdp-v2-title' }); odd.styles.textAlign = { value: { nested: true } };
   assert.ok(kindCss(odd, mergePalette([])).css !== undefined || kindCss(odd, mergePalette([])).refused);
@@ -138,12 +138,18 @@ test('store-product-detail on 976028e2: the desktop price container is not hidde
 // image-feature is compiled again: the malformed featureText rule is a raw template row that keeps the builder newlines.
 test('image-feature is compiled: it leaves builderStyling, and a waiting kind is still named', () => {
   assert.ok(KIND_CSS_KINDS.includes('image-feature'));
-  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'image-feature' }), type: 'element' }, { ...makeLeaf({ meta: 'nav-menu' }), type: 'element' }] }] });
-  assert.deepEqual(w.nodes.map((n) => n.kind), ['nav-menu']);
+  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'image-feature' }), type: 'element' }, { ...makeLeaf({ meta: 'image-slider' }), type: 'element' }] }] });
+  assert.deepEqual(w.nodes.map((n) => n.kind), ['image-slider']);
 });
 
 test('nav-menu-v2 is compiled: it leaves builderStyling, and a waiting kind is still named', () => {
   assert.ok(KIND_CSS_KINDS.includes('nav-menu-v2'));
-  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'nav-menu-v2' }), type: 'element' }, { ...makeLeaf({ meta: 'nav-menu' }), type: 'element' }] }] });
-  assert.deepEqual(w.nodes.map((n) => n.kind), ['nav-menu']);
+  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'nav-menu-v2' }), type: 'element' }, { ...makeLeaf({ meta: 'image-slider' }), type: 'element' }] }] });
+  assert.deepEqual(w.nodes.map((n) => n.kind), ['image-slider']);
+});
+
+test('nav-menu is compiled: it leaves builderStyling, and a waiting kind is still named', () => {
+  assert.ok(KIND_CSS_KINDS.includes('nav-menu'));
+  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'nav-menu' }), type: 'element' }, { ...makeLeaf({ meta: 'image-slider' }), type: 'element' }] }] });
+  assert.deepEqual(w.nodes.map((n) => n.kind), ['image-slider']);
 });
