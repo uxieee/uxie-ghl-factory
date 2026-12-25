@@ -161816,7 +161816,7 @@ var WRITE_RULES = {
   },
   // ---- email templates ----
   create_email_template: { next: at3("list_email_templates"), inTool: true },
-  update_email_template: { next: at3("list_email_templates"), inTool: true, reads: ["POST /workflows/es/search"] },
+  update_email_template: { next: at3("get_email_template", "templateId"), inTool: true, reads: ["POST /workflows/es/search"] },
   delete_email_template: {
     next: at3("list_email_templates"),
     inTool: true,
@@ -240353,14 +240353,15 @@ function replaceTagInTriggerConditions(conditions, oldTag, newTag) {
 
 // core/webhook-test-tools.mjs
 var HIDDEN3 = "(hidden)";
-var ANYWHERE = /\b[Bb]earer\s+[A-Za-z0-9._~+/=-]{16,}|\b[Bb]asic\s+(?=[A-Za-z0-9+/]*\d)[A-Za-z0-9+/]{16,}={0,2}|\beyJ[\w-]{10,}\.[\w-]{10,}(?:\.[\w-]*)?|\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}|\bwhsec_[A-Za-z0-9+/=]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g;
+var ANYWHERE = /\b[Bb]earer\s+[A-Za-z0-9._~+/=-]{16,}|\b[Bb]asic\s+(?=[A-Za-z0-9+/]*\d)[A-Za-z0-9+/]{16,}={0,2}|\beyJ[\w-]{10,}\.[\w-]{10,}(?:\.[\w-]*)?|\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}|\bsk-(?:proj|ant)-[\w-]{20,}|\bwhsec_[A-Za-z0-9+/=]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g;
 var isOneWord = (v) => v.length >= 8 && !/\s/.test(v.trim());
+var SOUNDS_LIKE = /(page|cursor|continuation|sync|next)[-_ ]?token$|tokens?[-_ ]?(used|count|limit|total|left)$|^(total|max|used)[-_ ]?tokens?$|^secretar/i;
 var isTokenName = (name, v) => /^(refresh|access)$/i.test(name) && v.length >= 20;
 function hideSecrets(value, at4 = "data") {
   const hidden = [];
   const walk5 = (v, name, path) => {
     if (typeof v === "string") {
-      if (v && (namesSecret(name) && isOneWord(v) || isTokenName(name, v) && isOneWord(v) || isSecretShapedValue(v))) {
+      if (v && (namesSecret(name) && !SOUNDS_LIKE.test(name) && isOneWord(v) || isTokenName(name, v) && isOneWord(v) || isSecretShapedValue(v))) {
         hidden.push(path);
         return HIDDEN3;
       }
@@ -240456,30 +240457,41 @@ function makeWebhookTestTools(deps) {
         }
         const ackRefusal = requireSendAck(args, sendClass, { method: "POST", path, wireBody: body3 });
         if (ackRefusal) return ackRefusal;
-        const sent = await gw.call("POST", `/workflow/${loc2}/run-single-action`, body3);
+        const ask = async (...call3) => {
+          try {
+            return await gw.call(...call3);
+          } catch {
+            return { ok: false, status: 0, json: null };
+          }
+        };
+        const http = (r) => r.status ? `HTTP ${r.status}` : "no answer";
+        const sent = await ask("POST", `/workflow/${loc2}/run-single-action`, body3);
         if (!sent.ok) {
-          const why = fromHttp(sent.status, sent.json);
-          return { ...why, remediation: `${sent.status >= 400 && sent.status < 500 ? "HighLevel refused the test, so no request went out." : "Nobody knows if the request went out: look at the other side before you test again."} Nothing was stored. ${why.remediation ?? ""}`.trim() };
+          if (sent.status >= 400 && sent.status < 500 && sent.status !== 408) {
+            const why = fromHttp(sent.status, sent.json);
+            return { ...why, remediation: `HighLevel refused the test, so no request went out and nothing was stored. ${why.remediation ?? ""}`.trim() };
+          }
+          return { ...fail(CODES.VERIFY_UNCLEAR, `Nobody knows if the request went out: HighLevel gave ${http(sent)} to the test. Nothing was stored.`, "Look at the other side, if the request arrived there. Another test SENDS it again: ask the person first."), data: { answer: "unclear", sent: "unknown" } };
         }
         const answer = answerOf(sent.json);
         const status = typeof answer.status === "number" ? answer.status : Number.NaN;
         const sample = hideSecrets(answer.data ?? {});
-        const went = { sent: true, status: Number.isFinite(status) ? status : null, data: sample.value, ...sample.hidden.length ? { hidden: sample.hidden } : {} };
+        const went = { answer: "unclear", sent: true, status: Number.isFinite(status) ? status : null, data: sample.value, ...sample.hidden.length ? { hidden: sample.hidden } : {} };
         const notStored = (code, what, next) => ({ ...fail(code, `The request went out and was answered${Number.isFinite(status) ? ` (HTTP ${status})` : ""}. ${what}`, next), data: scrubSecrets(went) });
         const LOOK3 = "Read the step with export_workflow before anything else. Another test SENDS the request again: ask the person first.";
         if (!Number.isFinite(status) || status >= 400) {
           return notStored(CODES.VALIDATION_FAILED, `The webhook test answered ${Number.isFinite(status) ? status : "no status"}, so the sample was not stored.`, "data shows what came back. Repair the webhook or its address first. Another test SENDS the request again.");
         }
-        const fresh = await gw.call("GET", `/workflow/${loc2}/${wid}`);
-        if (!fresh.ok) return notStored(CODES.VERIFY_UNCLEAR, `The workflow could not be read after it (HTTP ${fresh.status}), so the sample was not stored.`, LOOK3);
+        const fresh = await ask("GET", `/workflow/${loc2}/${wid}`);
+        if (!fresh.ok) return notStored(CODES.VERIFY_UNCLEAR, `The workflow could not be read after it (${http(fresh)}), so the sample was not stored.`, LOOK3);
         const stepOf2 = (doc) => (doc?.workflowData?.templates ?? []).find((t) => t.id === args.stepId);
         if (!stepOf2(fresh.json)) return notStored(CODES.VALIDATION_FAILED, "The step is gone from the workflow since, so the sample was not stored.", LOOK3);
         const wanted = { selectedContact: args.contactId, isSampleRequested: true, loading: false, status, data: sample.value, headers: headersOf(answer.headers) };
         const templates = fresh.json.workflowData.templates.map((t) => t.id !== args.stepId ? t : { ...t, attributes: { ...t.attributes, webhookResponse: wanted } });
-        const put = await gw.call("PUT", `/workflow/${loc2}/${wid}`, editCommitBody(fresh.json, templates, { createdSteps: [], modifiedSteps: [args.stepId], deletedSteps: [] }, gw.uid));
-        if (!put.ok) return notStored(put.status >= 400 && put.status < 500 ? CODES.VALIDATION_FAILED : CODES.VERIFY_UNCLEAR, `HighLevel answered HTTP ${put.status} to the save of the sample${put.status >= 400 && put.status < 500 ? ", so it was not stored" : ", so nobody knows if it is stored"}.`, LOOK3);
-        const back = await gw.call("GET", `/workflow/${loc2}/${wid}`);
-        if (!back.ok) return notStored(CODES.VERIFY_UNCLEAR, `The save was accepted, and the read after it failed (HTTP ${back.status}), so nobody knows if the sample is stored.`, LOOK3);
+        const put = await ask("PUT", `/workflow/${loc2}/${wid}`, editCommitBody(fresh.json, templates, { createdSteps: [], modifiedSteps: [args.stepId], deletedSteps: [] }, gw.uid));
+        if (!put.ok) return notStored(put.status >= 400 && put.status < 500 ? CODES.VALIDATION_FAILED : CODES.VERIFY_UNCLEAR, `HighLevel gave ${http(put)} to the save of the sample${put.status >= 400 && put.status < 500 ? ", so it was not stored" : ", so nobody knows if it is stored"}.`, LOOK3);
+        const back = await ask("GET", `/workflow/${loc2}/${wid}`);
+        if (!back.ok) return notStored(CODES.VERIFY_UNCLEAR, `The save was accepted, and the read after it failed (${http(back)}), so nobody knows if the sample is stored.`, LOOK3);
         const stored2 = stepOf2(back.json)?.attributes?.webhookResponse ?? {};
         const moved = Number(back.json?.version) > Number(fresh.json?.version);
         const isStored = moved && stored2.loading !== true && ["selectedContact", "isSampleRequested", "status"].every((k) => stored2[k] === wanted[k]) && sameStored(stored2.data ?? {}, wanted.data) && sameStored(stored2.headers ?? {}, wanted.headers);
@@ -240492,7 +240504,7 @@ function makeWebhookTestTools(deps) {
           selectedContact: args.contactId,
           data: wanted.data,
           ...sample.hidden.length ? { hidden: sample.hidden } : {},
-          note: `The test ran and the sample is stored. A separate read showed it.${sample.hidden.length ? ` "${HIDDEN3}" stands in place of a secret in ${sample.hidden.join(", ")}: a later step can still use the field, and a real run gets the real value.` : ""}`
+          note: `The test ran and the sample is stored. A separate read showed it.${sample.hidden.length ? ` In ${sample.hidden.length} field(s), named under hidden, the word "${HIDDEN3}" is stored in place of a secret (this answer can show it as redacted). A later step can still use the field, and a real run gets the real value.` : ""}`
         });
       })
     }
@@ -242817,6 +242829,13 @@ var useOf = (used) => ({
 });
 var metaOf = (gw, loc2, id) => gw.call("GET", `/emails/builder/meta/${encodeURIComponent(loc2)}/${encodeURIComponent(id)}`);
 var isPlainHtml = (type) => type === "html";
+var answered = async (call3) => {
+  try {
+    return await call3();
+  } catch {
+    return { ok: false, status: 0, json: null };
+  }
+};
 var needUser = (gw) => typeof gw.uid === "string" && gw.uid.trim() !== "" ? null : fail(CODES.VALIDATION_FAILED, "this login has no signed-in user, and a builder template write needs one", "Nothing was sent. Sign in again.");
 function makeEmailTemplateTools(deps) {
   const { describe: describe4, schema: schema2, guard: guard2 } = deps;
@@ -242885,14 +242904,14 @@ function makeEmailTemplateTools(deps) {
         if (!made.ok) return fromHttp(made.status, made.json);
         const id = idOf2(made.json) ?? idOf2(made.json?.data) ?? idOf2(made.json?.json);
         if (!id) return fail(CODES.ENGINE_ABORT, "the create answered with no template id", "Read the list before you try again.");
-        const wrote2 = await gw.call("POST", "/emails/builder/data", { locationId: args.locationId, templateId: id, updatedBy: gw.uid, html: args.html, editorType: "html", previewText: "", isPlainText: false });
+        const wrote2 = await answered(() => gw.call("POST", "/emails/builder/data", { locationId: args.locationId, templateId: id, updatedBy: gw.uid, html: args.html, editorType: "html", previewText: "", isPlainText: false }));
         if (!wrote2.ok) {
-          const why = fromHttp(wrote2.status, wrote2.json);
+          const why = wrote2.status ? fromHttp(wrote2.status, wrote2.json) : fail(CODES.VERIFY_UNCLEAR, "HighLevel gave no answer", "");
           return {
             ...why,
-            detail: `The template "${args.name}" was made (id ${id}), and its HTML was refused: ${why.detail ?? `HTTP ${wrote2.status}`}`,
+            detail: `The template "${args.name}" was made (id ${id}), and its HTML is not known to be stored: ${why.detail ?? `HTTP ${wrote2.status}`}`,
             remediation: `Do not create it again: that makes a second one. Repair the HTML and send it with update_email_template {templateId: "${id}", expectedName: "${args.name}"}, or take the empty one away with delete_email_template.`,
-            data: { template: { id, name: args.name }, holdsText: false }
+            data: { answer: "unclear", template: { id, name: args.name }, holdsText: false }
           };
         }
         const data2 = await readData(gw, args.locationId, id);
@@ -242926,20 +242945,21 @@ function makeEmailTemplateTools(deps) {
         if (before.error) return before.error;
         const meta3 = await metaOf(gw, args.locationId, args.templateId);
         if (!meta3.ok) return fromHttp(meta3.status, meta3.json);
-        const type = meta3.json?.type ?? before.json?.type ?? null, previewText = meta3.json?.previewText ?? "", isPlainText = meta3.json?.isPlainText === true;
+        const type = meta3.json?.type ?? before.json?.type ?? null, kept = [meta3.json, before.json].find((x) => typeof x?.previewText === "string")?.previewText, previewText = kept ?? "", isPlainText = meta3.json?.isPlainText === true;
         if (!isPlainHtml(type) && args.replaceDesign !== true) return fail(
           CODES.VALIDATION_FAILED,
           `"${args.expectedName}" ${type ? `was made with the block editor (type ${type})` : "does not say of which type it is, so it can be one of the block editor"}. This write stores plain HTML: blocks are gone then, and nobody can bring them back`,
           "Nothing was sent. Make a second template with create_email_template and leave this one, or ask the person. If they agree to lose the blocks, send the same call with replaceDesign:true."
         );
+        const unknownPreview = kept === void 0 ? { previewTextNote: "HighLevel does not show the preview text of this template, so this write empties it if there is one. Look at it in the app." } : {};
         const using = useOf(await workflowsUsing(gw, args.locationId, args.templateId));
-        if (!args.confirm) return ok({ preview: true, type, before: { html: before.html, holdsMso: before.holdsMso, previewText }, ...using, note: "Preview only: reads, no write. Each workflow that names this template sends the new text from the write on." });
+        if (!args.confirm) return ok({ preview: true, type, before: { html: before.html, holdsMso: before.holdsMso, previewText }, ...using, ...unknownPreview, note: "Preview only: reads, no write. Each workflow that names this template sends the new text from the write on." });
         const wrote2 = await gw.call("POST", "/emails/builder/data", { locationId: args.locationId, templateId: args.templateId, updatedBy: gw.uid, html: args.html, editorType: "html", previewText, isPlainText });
         if (!wrote2.ok) return fromHttp(wrote2.status, wrote2.json);
         const after = await readData(gw, args.locationId, args.templateId);
         if (after.error) return after.error;
         const applied = storedHolds(after.json, args.html);
-        return ok({ outcome: applied ? "applied" : "not-applied", applied, before: { html: before.html, previewText }, after: { html: after.html, holdsMso: after.holdsMso, sameBytes: after.html === args.html }, ...using });
+        return ok({ outcome: applied ? "applied" : "not-applied", applied, before: { html: before.html, previewText }, ...unknownPreview, after: { html: after.html, holdsMso: after.holdsMso, sameBytes: after.html === args.html }, ...using });
       }, args)
     },
     {
@@ -270542,11 +270562,11 @@ var TOOLS2 = [
         for (const w of pending()) state2.set(w.workflowId, await readOne(w.workflowId));
         return pending().map((w) => [w.workflowId, w.status]);
       } });
-      const answered = write2.value?.ok ? {} : { writeAnswer: write2.value?.status ?? "no answer" };
-      if (notStopped().length) return notProven(write2.value?.json, answered);
+      const answered2 = write2.value?.ok ? {} : { writeAnswer: write2.value?.status ?? "no answer" };
+      if (notStopped().length) return notProven(write2.value?.json, answered2);
       const { data: data2 } = report();
-      if (kept.length) return withFailureData2(fail(CODES.VERIFY_FAILED, `${data2.stoodDown.length} of ${ids3.length} are proven stopped. ${keptSaid}`, keptWay), { ...data2, ...answered, note: IN_A_WAIT });
-      return { ok: true, data: { ...data2, ...answered, verified: true, note: `All verified draft by individual read-back. ${IN_A_WAIT}` } };
+      if (kept.length) return withFailureData2(fail(CODES.VERIFY_FAILED, `${data2.stoodDown.length} of ${ids3.length} are proven stopped. ${keptSaid}`, keptWay), { ...data2, ...answered2, note: IN_A_WAIT });
+      return { ok: true, data: { ...data2, ...answered2, verified: true, note: `All verified draft by individual read-back. ${IN_A_WAIT}` } };
     })
   },
   {
@@ -272559,10 +272579,10 @@ var TOOLS2 = [
         () => ff.moveToNextStep(args.workflowId, args.stepId, statusIds)
       );
       const refused2 = requeueCall.error?.gatewayResponse;
-      const answered = refused2 ? { value: refused2, threw: false, error: null } : requeueCall;
-      if (isUncertainWrite(answered)) {
+      const answered2 = refused2 ? { value: refused2, threw: false, error: null } : requeueCall;
+      if (isUncertainWrite(answered2)) {
         partialProgress.write.ambiguous = true;
-        return settleUnclearMove({ ff, args, write: answered, rows: selectedRows, move, waits: readBackWaits(deps), partialProgress });
+        return settleUnclearMove({ ff, args, write: answered2, rows: selectedRows, move, waits: readBackWaits(deps), partialProgress });
       }
       if (requeueCall.threw) {
         return withFailureData2(requeueCall.failure, {

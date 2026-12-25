@@ -11,10 +11,12 @@ import { sendClassFor, sendClassWithToken, requireSendAck } from './send-class.m
 import { editCommitBody } from '../../skills/create-ghl-workflow/engine/edit.mjs';
 
 export const HIDDEN = '(hidden)';
-const ANYWHERE = /\b[Bb]earer\s+[A-Za-z0-9._~+/=-]{16,}|\b[Bb]asic\s+(?=[A-Za-z0-9+/]*\d)[A-Za-z0-9+/]{16,}={0,2}|\beyJ[\w-]{10,}\.[\w-]{10,}(?:\.[\w-]*)?|\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}|\bwhsec_[A-Za-z0-9+/=]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g;
+const ANYWHERE = /\b[Bb]earer\s+[A-Za-z0-9._~+/=-]{16,}|\b[Bb]asic\s+(?=[A-Za-z0-9+/]*\d)[A-Za-z0-9+/]{16,}={0,2}|\beyJ[\w-]{10,}\.[\w-]{10,}(?:\.[\w-]*)?|\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}|\bsk-(?:proj|ant)-[\w-]{20,}|\bwhsec_[A-Za-z0-9+/=]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g;
 /** One word of eight letters or more. "Basic", "yes" or a sentence under such a name is no secret. */
 const isOneWord = (v) => v.length >= 8 && !/\s/.test(v.trim());
 /** `refresh` and `access` are ordinary words too, so their value has to look like a token. */
+/** A place in a list, a number of tokens, a person: they only sound like a secret. */
+const SOUNDS_LIKE = /(page|cursor|continuation|sync|next)[-_ ]?token$|tokens?[-_ ]?(used|count|limit|total|left)$|^(total|max|used)[-_ ]?tokens?$|^secretar/i;
 const isTokenName = (name, v) => /^(refresh|access)$/i.test(name) && v.length >= 20;
 
 /** The answer of the webhook with the clear secrets taken out: {value, hidden: ['data.token', …]}. */
@@ -22,7 +24,7 @@ export function hideSecrets(value, at = 'data') {
   const hidden = [];
   const walk = (v, name, path) => {
     if (typeof v === 'string') {
-      if (v && ((namesSecret(name) && isOneWord(v)) || (isTokenName(name, v) && isOneWord(v)) || isSecretShapedValue(v))) { hidden.push(path); return HIDDEN; }
+      if (v && ((namesSecret(name) && !SOUNDS_LIKE.test(name) && isOneWord(v)) || (isTokenName(name, v) && isOneWord(v)) || isSecretShapedValue(v))) { hidden.push(path); return HIDDEN; }
       // An answer inside a text: {"body": "{\"token\": …}"}. It is written again only when something in it was hidden.
       if (/^\s*[[{]/.test(v)) try { const at0 = hidden.length, inner = walk(JSON.parse(v), name, path); if (hidden.length > at0) return JSON.stringify(inner); } catch { /* no JSON: read as a text */ }
       const text = hideTokens(v.replace(ANYWHERE, HIDDEN)).split(REDACTED).join(HIDDEN);
@@ -118,15 +120,19 @@ export function makeWebhookTestTools(deps) {
         const ackRefusal = requireSendAck(args, sendClass, { method: 'POST', path, wireBody: body });
         if (ackRefusal) return ackRefusal;
 
-        const sent = await gw.call('POST', `/workflow/${loc}/run-single-action`, body);
+        /** A call that ends without an answer is an answer too: the words below have to say what is out by then. */
+        const ask = async (...call) => { try { return await gw.call(...call); } catch { return { ok: false, status: 0, json: null }; } };
+        const http = (r) => (r.status ? `HTTP ${r.status}` : 'no answer');
+        const sent = await ask('POST', `/workflow/${loc}/run-single-action`, body);
         if (!sent.ok) {
-          const why = fromHttp(sent.status, sent.json);
-          return { ...why, remediation: `${sent.status >= 400 && sent.status < 500 ? 'HighLevel refused the test, so no request went out.' : 'Nobody knows if the request went out: look at the other side before you test again.'} Nothing was stored. ${why.remediation ?? ''}`.trim() };
+          // 408 is a timeout: the request can be out.
+          if (sent.status >= 400 && sent.status < 500 && sent.status !== 408) { const why = fromHttp(sent.status, sent.json); return { ...why, remediation: `HighLevel refused the test, so no request went out and nothing was stored. ${why.remediation ?? ''}`.trim() }; }
+          return { ...fail(CODES.VERIFY_UNCLEAR, `Nobody knows if the request went out: HighLevel gave ${http(sent)} to the test. Nothing was stored.`, 'Look at the other side, if the request arrived there. Another test SENDS it again: ask the person first.'), data: { answer: 'unclear', sent: 'unknown' } };
         }
         const answer = answerOf(sent.json);
         const status = typeof answer.status === 'number' ? answer.status : Number.NaN;
         const sample = hideSecrets(answer.data ?? {});
-        const went = { sent: true, status: Number.isFinite(status) ? status : null, data: sample.value, ...(sample.hidden.length ? { hidden: sample.hidden } : {}) };
+        const went = { answer: 'unclear', sent: true, status: Number.isFinite(status) ? status : null, data: sample.value, ...(sample.hidden.length ? { hidden: sample.hidden } : {}) };
         /** From here on the request is out. Whatever goes wrong, the answer says so, and gives what came back. */
         const notStored = (code, what, next) => ({ ...fail(code, `The request went out and was answered${Number.isFinite(status) ? ` (HTTP ${status})` : ''}. ${what}`, next), data: scrubSecrets(went) });
         const LOOK = 'Read the step with export_workflow before anything else. Another test SENDS the request again: ask the person first.';
@@ -134,17 +140,17 @@ export function makeWebhookTestTools(deps) {
           return notStored(CODES.VALIDATION_FAILED, `The webhook test answered ${Number.isFinite(status) ? status : 'no status'}, so the sample was not stored.`, 'data shows what came back. Repair the webhook or its address first. Another test SENDS the request again.');
         }
 
-        const fresh = await gw.call('GET', `/workflow/${loc}/${wid}`);
-        if (!fresh.ok) return notStored(CODES.VERIFY_UNCLEAR, `The workflow could not be read after it (HTTP ${fresh.status}), so the sample was not stored.`, LOOK);
+        const fresh = await ask('GET', `/workflow/${loc}/${wid}`);
+        if (!fresh.ok) return notStored(CODES.VERIFY_UNCLEAR, `The workflow could not be read after it (${http(fresh)}), so the sample was not stored.`, LOOK);
         const stepOf = (doc) => (doc?.workflowData?.templates ?? []).find((t) => t.id === args.stepId);
         if (!stepOf(fresh.json)) return notStored(CODES.VALIDATION_FAILED, 'The step is gone from the workflow since, so the sample was not stored.', LOOK);
         const wanted = { selectedContact: args.contactId, isSampleRequested: true, loading: false, status, data: sample.value, headers: headersOf(answer.headers) };
         const templates = fresh.json.workflowData.templates.map((t) => (t.id !== args.stepId ? t : { ...t, attributes: { ...t.attributes, webhookResponse: wanted } }));
-        const put = await gw.call('PUT', `/workflow/${loc}/${wid}`, editCommitBody(fresh.json, templates, { createdSteps: [], modifiedSteps: [args.stepId], deletedSteps: [] }, gw.uid));
-        if (!put.ok) return notStored(put.status >= 400 && put.status < 500 ? CODES.VALIDATION_FAILED : CODES.VERIFY_UNCLEAR, `HighLevel answered HTTP ${put.status} to the save of the sample${put.status >= 400 && put.status < 500 ? ', so it was not stored' : ', so nobody knows if it is stored'}.`, LOOK);
+        const put = await ask('PUT', `/workflow/${loc}/${wid}`, editCommitBody(fresh.json, templates, { createdSteps: [], modifiedSteps: [args.stepId], deletedSteps: [] }, gw.uid));
+        if (!put.ok) return notStored(put.status >= 400 && put.status < 500 ? CODES.VALIDATION_FAILED : CODES.VERIFY_UNCLEAR, `HighLevel gave ${http(put)} to the save of the sample${put.status >= 400 && put.status < 500 ? ', so it was not stored' : ', so nobody knows if it is stored'}.`, LOOK);
 
-        const back = await gw.call('GET', `/workflow/${loc}/${wid}`);
-        if (!back.ok) return notStored(CODES.VERIFY_UNCLEAR, `The save was accepted, and the read after it failed (HTTP ${back.status}), so nobody knows if the sample is stored.`, LOOK);
+        const back = await ask('GET', `/workflow/${loc}/${wid}`);
+        if (!back.ok) return notStored(CODES.VERIFY_UNCLEAR, `The save was accepted, and the read after it failed (${http(back)}), so nobody knows if the sample is stored.`, LOOK);
         const stored = stepOf(back.json)?.attributes?.webhookResponse ?? {};
         // The version moves with every save. Without it an older sample with the same words would count as ours.
         const moved = Number(back.json?.version) > Number(fresh.json?.version);
@@ -158,7 +164,7 @@ export function makeWebhookTestTools(deps) {
           selectedContact: args.contactId,
           data: wanted.data,
           ...(sample.hidden.length ? { hidden: sample.hidden } : {}),
-          note: `The test ran and the sample is stored. A separate read showed it.${sample.hidden.length ? ` "${HIDDEN}" stands in place of a secret in ${sample.hidden.join(', ')}: a later step can still use the field, and a real run gets the real value.` : ''}`,
+          note: `The test ran and the sample is stored. A separate read showed it.${sample.hidden.length ? ` In ${sample.hidden.length} field(s), named under hidden, the word "${HIDDEN}" is stored in place of a secret (this answer can show it as redacted). A later step can still use the field, and a real run gets the real value.` : ''}`,
         });
       }),
     },

@@ -25,7 +25,7 @@ function world({ answer = { status: 200, data: { ok: true }, headers: {} }, url,
   } };
   const go = (more = {}) => tool.handler({ ...args, ...more }, { makeGw: () => gw, state: {} });
   const run = async () => { const p = await go(); return go({ confirm: true, acknowledge: p.data.preview.sendClass.ackToken }); };
-  return { calls, go, run, sent: () => calls.filter((c) => c.method === 'POST').length, step: () => doc.workflowData.templates[0], doc: () => doc };
+  return { gw, calls, go, run, sent: () => calls.filter((c) => c.method === 'POST').length, step: () => doc.workflowData.templates[0], doc: () => doc };
 }
 
 test('without confirm it asks, names the way to say yes, and sends nothing', async () => {
@@ -66,6 +66,7 @@ const HONEST = [
   { status: 'ok', code: 200 }, { code: 'SAVE20' }, { pin: 'Map pin at the door' }, { keys: ['a', 'b'] }, { monkey: 'Bearer of good news' }, { session: 'Morning' }, { token: true }, { token: '' },
   { access: 'granted' }, { refresh: 'daily' }, { zip: '78701', city: 'Austin' }, { order: { number: '100045', lines: [{ sku: 'ROOF-12', qty: 2 }] } }, { signature: 'Dr. Anna Roe' }, { url: 'https://example.com/orders/100045' },
   { appointment: '2027-01-12T09:00:00Z' }, { score: 0.93, label: 'hot lead' }, { note: 'Call back. Password reset was sent.' }, { data: null }, { items: [] }, { name: 'Basic Smith' }, { key: 'color', value: 'red' }, 'plain text answer', [], { ok: true, count: 0 },
+  { next_page_token: 'CAUQAA12345678', tokensUsed: '12345678', secretary: 'Johnson-Lee' },
 ];
 test('ordinary answers of a business are stored word for word', async () => {
   for (const data of HONEST) {
@@ -82,12 +83,12 @@ test('the text of a clear secret is not stored, its field stays, and the answer 
   for (const secret of ['a8Fk29dkQpz71', '0gKx82jfLwQpT5zN7', 'KEY12345678', 'zz99yy88xx77', 'abcdefghijklmnop1234', 'eyJhbGciOiJIUzI1', 'sk_live_']) assert.ok(!text.includes(secret), secret);
   assert.deepEqual(Object.keys(kept), Object.keys(data)); assert.equal(kept.user.id, 5); assert.equal(kept.user.access_token, HIDDEN); assert.equal(kept.note, `use ${HIDDEN} now`);
   assert.deepEqual(r.data.hidden, ['data.user.access_token', 'data.user.refresh', 'data.apiKey', 'data.headers[0].value', 'data.note', 'data.jwt', 'data.pay']);
-  assert.match(r.data.note, /data\.apiKey/);
+  assert.doesNotMatch(JSON.stringify(r.data.note), /redacted>/); assert.match(r.data.note, /named under hidden/);
 });
 test('a secret inside a text, inside an object, or by the shape that we know', () => {
-  const { value, hidden } = hideSecrets({ body: '{"access_token":"a8Fk29dkQpz71","id":5}', token: { value: 'a8Fk29dkQpz71', expires: 3600 }, password: 48151623, line: 'key AKIAABCDEFGHIJKLMNOP here', auth: 'see basic dXNlcjpwYXNzd29yZDEyMw==', plan: 'Basic plan for roofers' });
-  assert.deepEqual(value, { body: `{"access_token":"${HIDDEN}","id":5}`, token: { value: HIDDEN, expires: 3600 }, password: HIDDEN, line: `key ${HIDDEN} here`, auth: `see ${HIDDEN}`, plan: 'Basic plan for roofers' });
-  assert.deepEqual(hidden, ['data.body.access_token', 'data.token.value', 'data.password', 'data.line', 'data.auth']);
+  const { value, hidden } = hideSecrets({ body: '{"access_token":"a8Fk29dkQpz71","id":5}', token: { value: 'a8Fk29dkQpz71', expires: 3600 }, password: 48151623, ai: 'sk-proj-abcdefghijklmnopqrstuvwx', line: 'key AKIAABCDEFGHIJKLMNOP here', auth: 'see basic dXNlcjpwYXNzd29yZDEyMw==', plan: 'Basic plan for roofers' });
+  assert.deepEqual(value, { body: `{"access_token":"${HIDDEN}","id":5}`, token: { value: HIDDEN, expires: 3600 }, password: HIDDEN, ai: HIDDEN, line: `key ${HIDDEN} here`, auth: `see ${HIDDEN}`, plan: 'Basic plan for roofers' });
+  assert.deepEqual(hidden, ['data.body.access_token', 'data.token.value', 'data.password', 'data.ai', 'data.line', 'data.auth']);
   const plain = '{ "id": 5,  "note": "ok" }'; assert.equal(hideSecrets(plain).value, plain, 'a text without a secret keeps its own form');
 });
 test('a big answer is quick', () => {
@@ -106,11 +107,15 @@ test('when HighLevel refuses the test itself, the answer does not say that a req
   const w = world({ on: { send: () => ({ ok: false, status: 422, json: { message: 'bad' } }) } }), r = await w.run();
   assert.equal(r.ok, false); assert.match(r.remediation, /no request went out/); assert.equal(r.data?.sent, undefined);
   const lost = await world({ on: { send: () => ({ ok: false, status: 502, json: {} }) } }).run();
-  assert.match(lost.remediation, /Nobody knows if the request went out/);
+  assert.match(lost.detail, /Nobody knows if the request went out/); assert.equal(lost.data.answer, 'unclear');
+  for (const send of [() => { throw new Error('socket hang up'); }, () => ({ ok: false, status: 408, json: {} })]) assert.match((await world({ on: { send } }).run()).detail, /Nobody knows/);
 });
 
 // Each fault after the send: the answer says that the request is out, and never "try again" without that word.
+const breaks = () => { throw new Error('socket hang up'); };
 const AFTER = {
+  'the save breaks off': { save: breaks },
+  'the last read breaks off': { read: (n) => (n === 4 ? breaks() : null) },
   'the read after the send fails': { read: (n) => (n === 3 ? { ok: false, status: 500, json: {} } : null) },
   'the save is refused': { save: () => ({ ok: false, status: 422, json: { message: 'no' } }) },
   'the save ends without an answer': { save: () => ({ ok: false, status: 504, json: {} }) },
@@ -131,4 +136,16 @@ test('an older sample with the same words does not count as the new one', async 
 test('the order of the keys does not matter', async () => {
   const w = world({ answer: { status: 200, data: { b: 1, a: { d: 2, c: 3 } }, headers: {} }, on: { read: (n, doc) => { if (n !== 4) return null; doc.workflowData.templates[0].attributes.webhookResponse.data = { a: { c: 3, d: 2 }, b: 1 }; return { ok: true, status: 200, json: doc }; } } });
   assert.equal((await w.run()).ok, true);
+});
+
+// Through the net that stands over every write tool (honest-writes.mjs): it must not replace these words by its own.
+test('the words after the send reach the agent through the whole server', async () => {
+  const { TOOLS } = await import('./helpers/tools.mjs'); const real = TOOLS.find((t) => t.name === 'test_custom_webhook');
+  for (const on of [{ save: breaks }, { save: () => ({ ok: false, status: 502, json: {} }) }, { read: (n) => (n === 4 ? breaks() : null) }]) {
+    const w = world({ on }), gw = w.gw, go = (more = {}) => real.handler({ ...args, ...more }, { makeGw: () => gw, state: {} });
+    const p = await go(), r = await go({ confirm: true, acknowledge: p.data.preview.sendClass.ackToken });
+    assert.match(r.detail, /^The request went out/, JSON.stringify(r)); assert.match(r.remediation, /SENDS the request again/);
+  }
+  const lost = world({ on: { send: breaks } }), p = await real.handler(args, { makeGw: () => lost.gw, state: {} });
+  assert.match((await real.handler({ ...args, confirm: true, acknowledge: p.data.preview.sendClass.ackToken }, { makeGw: () => lost.gw, state: {} })).detail, /Nobody knows if the request went out/);
 });

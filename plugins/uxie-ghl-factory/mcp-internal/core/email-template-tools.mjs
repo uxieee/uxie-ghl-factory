@@ -106,6 +106,8 @@ const metaOf = (gw, loc, id) => gw.call('GET', `/emails/builder/meta/${encodeURI
 /** Our write stores plain HTML. So the template has to be one for sure; the blocks of any other type are gone after it. */
 const isPlainHtml = (type) => type === 'html';
 
+/** A call that ends without an answer, as an answer with status 0. */
+const answered = async (call) => { try { return await call(); } catch { return { ok: false, status: 0, json: null }; } };
 const needUser = (gw) => (typeof gw.uid === 'string' && gw.uid.trim() !== '' ? null : fail(CODES.VALIDATION_FAILED, 'this login has no signed-in user, and a builder template write needs one', 'Nothing was sent. Sign in again.'));
 
 export function makeEmailTemplateTools(deps) {
@@ -168,11 +170,11 @@ export function makeEmailTemplateTools(deps) {
         if (!made.ok) return fromHttp(made.status, made.json);
         const id = idOf(made.json) ?? idOf(made.json?.data) ?? idOf(made.json?.json);
         if (!id) return fail(CODES.ENGINE_ABORT, 'the create answered with no template id', 'Read the list before you try again.');
-        const wrote = await gw.call('POST', '/emails/builder/data', { locationId: args.locationId, templateId: id, updatedBy: gw.uid, html: args.html, editorType: 'html', previewText: '', isPlainText: false });
+        const wrote = await answered(() => gw.call('POST', '/emails/builder/data', { locationId: args.locationId, templateId: id, updatedBy: gw.uid, html: args.html, editorType: 'html', previewText: '', isPlainText: false }));
         if (!wrote.ok) {
-          const why = fromHttp(wrote.status, wrote.json);
-          return { ...why, detail: `The template "${args.name}" was made (id ${id}), and its HTML was refused: ${why.detail ?? `HTTP ${wrote.status}`}`,
-            remediation: `Do not create it again: that makes a second one. Repair the HTML and send it with update_email_template {templateId: "${id}", expectedName: "${args.name}"}, or take the empty one away with delete_email_template.`, data: { template: { id, name: args.name }, holdsText: false } };
+          const why = wrote.status ? fromHttp(wrote.status, wrote.json) : fail(CODES.VERIFY_UNCLEAR, 'HighLevel gave no answer', '');
+          return { ...why, detail: `The template "${args.name}" was made (id ${id}), and its HTML is not known to be stored: ${why.detail ?? `HTTP ${wrote.status}`}`,
+            remediation: `Do not create it again: that makes a second one. Repair the HTML and send it with update_email_template {templateId: "${id}", expectedName: "${args.name}"}, or take the empty one away with delete_email_template.`, data: { answer: 'unclear', template: { id, name: args.name }, holdsText: false } };
         }
         const data = await readData(gw, args.locationId, id);
         if (data.error) return data.error;
@@ -200,16 +202,17 @@ export function makeEmailTemplateTools(deps) {
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, 'Nothing was sent. Check the id with list_email_templates.');
         const before = await readData(gw, args.locationId, args.templateId); if (before.error) return before.error;
         const meta = await metaOf(gw, args.locationId, args.templateId); if (!meta.ok) return fromHttp(meta.status, meta.json);
-        const type = meta.json?.type ?? before.json?.type ?? null, previewText = meta.json?.previewText ?? '', isPlainText = meta.json?.isPlainText === true;
+        const type = meta.json?.type ?? before.json?.type ?? null, kept = [meta.json, before.json].find((x) => typeof x?.previewText === 'string')?.previewText, previewText = kept ?? '', isPlainText = meta.json?.isPlainText === true;
         if (!isPlainHtml(type) && args.replaceDesign !== true) return fail(CODES.VALIDATION_FAILED, `"${args.expectedName}" ${type ? `was made with the block editor (type ${type})` : 'does not say of which type it is, so it can be one of the block editor'}. This write stores plain HTML: blocks are gone then, and nobody can bring them back`,
           'Nothing was sent. Make a second template with create_email_template and leave this one, or ask the person. If they agree to lose the blocks, send the same call with replaceDesign:true.');
+        const unknownPreview = kept === undefined ? { previewTextNote: 'HighLevel does not show the preview text of this template, so this write empties it if there is one. Look at it in the app.' } : {};
         const using = useOf(await workflowsUsing(gw, args.locationId, args.templateId));
-        if (!args.confirm) return ok({ preview: true, type, before: { html: before.html, holdsMso: before.holdsMso, previewText }, ...using, note: 'Preview only: reads, no write. Each workflow that names this template sends the new text from the write on.' });
+        if (!args.confirm) return ok({ preview: true, type, before: { html: before.html, holdsMso: before.holdsMso, previewText }, ...using, ...unknownPreview, note: 'Preview only: reads, no write. Each workflow that names this template sends the new text from the write on.' });
         const wrote = await gw.call('POST', '/emails/builder/data', { locationId: args.locationId, templateId: args.templateId, updatedBy: gw.uid, html: args.html, editorType: 'html', previewText, isPlainText });
         if (!wrote.ok) return fromHttp(wrote.status, wrote.json);
         const after = await readData(gw, args.locationId, args.templateId); if (after.error) return after.error;
         const applied = storedHolds(after.json, args.html);
-        return ok({ outcome: applied ? 'applied' : 'not-applied', applied, before: { html: before.html, previewText }, after: { html: after.html, holdsMso: after.holdsMso, sameBytes: after.html === args.html }, ...using });
+        return ok({ outcome: applied ? 'applied' : 'not-applied', applied, before: { html: before.html, previewText }, ...unknownPreview, after: { html: after.html, holdsMso: after.holdsMso, sameBytes: after.html === args.html }, ...using });
       }, args),
     },
     {

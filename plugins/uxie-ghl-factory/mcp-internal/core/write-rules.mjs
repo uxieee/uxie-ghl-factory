@@ -309,7 +309,7 @@ export const WRITE_RULES = {
 
   // ---- email templates ----
   create_email_template: { next: at('list_email_templates'), inTool: true },
-  update_email_template: { next: at('list_email_templates'), inTool: true, reads: ['POST /workflows/es/search'] },
+  update_email_template: { next: at('get_email_template', 'templateId'), inTool: true, reads: ['POST /workflows/es/search'] },
   delete_email_template: { next: at('list_email_templates'), inTool: true, reads: ['POST /workflows/es/search'],
     writes: [changed({ on: 'DELETE /emails/builder/{locationId}/{templateId}', again: '/emails/builder' })] },
 

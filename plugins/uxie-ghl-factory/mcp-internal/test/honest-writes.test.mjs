@@ -50,7 +50,7 @@ test('every write route of a tool is explained: a rule, a read, or a reason why 
 });
 
 // Enough arguments for `next` of every tool.
-const ARGS = { locationId: LOC, workflowId: ID('w'), agentId: ID('a'), contactId: ID('c'), conversationId: ID('v'), stepId: ID('s'), triggerId: ID('t'), offerId: ID('o'), quizId: ID('q'),
+const ARGS = { templateId: 'TPL1', locationId: LOC, workflowId: ID('w'), agentId: ID('a'), contactId: ID('c'), conversationId: ID('v'), stepId: ID('s'), triggerId: ID('t'), offerId: ID('o'), quizId: ID('q'),
   projectId: ID('p'), messageId: ID('m'), formId: ID('f'), funnelId: ID('d'), snapshotId: ID('n'), calendarId: ID('k'), eventId: ID('e'), scheduleId: ID('h'), userId: ID('u'), serviceId: ID('r'),
   blogId: ID('b'), postId: ID('i'), kind: 'category', name: 'TEST-X', newName: 'TEST-X', workflowIds: [ID('w')], renames: [{ workflowId: ID('w'), newName: 'x' }], targetLocationId: LOC,
   spec: { name: 'TEST-X' }, text: 'hello', path: '/calendars/x', method: 'PUT', model: 'contact' };

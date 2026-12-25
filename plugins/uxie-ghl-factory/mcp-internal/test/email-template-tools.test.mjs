@@ -273,3 +273,15 @@ test('a template that does not say its type is not taken for plain HTML', async 
   const r = await run('update_email_template', change, fx);
   assert.equal(r.ok, false); assert.match(r.detail, /does not say of which type/); assert.equal(writes(fx).length, 0);
 });
+
+test('when HighLevel does not show the preview text, the answer says that it cannot be kept', async () => {
+  const fx = fakeGw(one), r = await run('update_email_template', { ...change, confirm: false }, fx);
+  assert.match(r.data.previewTextNote, /empties it/);
+  const known = withCall(fakeGw(one), metaIs({ previewText: 'Hi' })); assert.equal((await run('update_email_template', { ...change, confirm: false }, known)).data.previewTextNote, undefined);
+});
+
+test('a new template whose HTML gets no answer is named too', async () => {
+  const fx = withCall(fakeGw(), (method, path) => { if (method === 'POST' && path === '/emails/builder/data') throw new Error('socket hang up'); return null; });
+  const r = await run('create_email_template', { name: 'TEST lost', html: '<p>Some text here</p>', confirm: true }, fx);
+  assert.equal(r.ok, false); assert.match(r.detail, /FAKENEW0001/); assert.match(r.remediation, /Do not create it again/);
+});
