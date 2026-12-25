@@ -556,3 +556,11 @@ test('CONTROL: set_workflow_error_alerts (a genuine, unconditional write) is una
   const r = checkLocationBinding({ tool: t, args: { locationId: PERMITTED, addUsers: ['u1'] }, allowed: null });
   assert.equal(r.code, CODES.LOCATION_UNBOUND);
 });
+
+test("raw_request: HighLevel's own filter form names the account in its value, and the word beside it only says how to compare", () => {
+  const ask = (rows) => checkLocationBinding(raw({ path: `/reputation/reviews?${rows.map(([k, v]) => `filterParams[locationId][0][${k}]=${encodeURIComponent(v)}`).join('&')}&pageNumber=1` }));
+  for (const word of ['eq', 'EQ', 'is', 'in', '=']) assert.equal(ask([['condition', word], ['value', PERMITTED]]), null, word);
+  for (const word of ['ne', 'neq', 'not_in', 'gt', 'exists', '', 'eq,ne']) assert.equal(ask([['condition', word], ['value', PERMITTED]])?.code, CODES.LOCATION_FORBIDDEN, `"${word}" can mean every other account`);
+  assert.equal(ask([['condition', 'eq'], ['value', FOREIGN]])?.code, CODES.LOCATION_FORBIDDEN, 'the value is looked at as before');
+  assert.equal(ask([['value', PERMITTED], ['condition', FOREIGN]])?.code, CODES.LOCATION_FORBIDDEN, 'an id where the word stands');
+});

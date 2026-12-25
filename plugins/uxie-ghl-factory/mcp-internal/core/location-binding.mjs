@@ -398,6 +398,15 @@ export function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSe
       if (bare(key) === 'isglobalselectchecked' && meansYes(v)) return EVERY_ACCOUNT();
       const name = partsOf(key).find((n) => namesAccount(n, typesOf));
       if (name === undefined) continue;
+      // HighLevel's own filter form: filterParams[locationId][0][condition]=eq beside filterParams[locationId][0][value]=<id>. The word says how to compare, and only
+      // "equal" stays inside the account that the value names (and which is looked at like every other). Any other word can mean all the rest.
+      const last = partsOf(key).at(-1);
+      if (last !== name && /^(condition|operator|comparator)$/.test(bare(last))) {
+        if (/^(eq|equals?|is|in|==?)$/i.test(v.trim())) continue;
+        return fail(CODES.LOCATION_FORBIDDEN,
+          `the filter on the sub-account does not say "eq", so it can reach other accounts`,
+          'Compare the sub-account with "eq", and give its id as the value.');
+      }
       for (const id of textIds(name, v)) {
         if (!always(name) && !looksLikeAccount(id)) continue;
         if (!allowed.has(id)) return fail(CODES.LOCATION_FORBIDDEN,
