@@ -3198,6 +3198,21 @@
     "path": "/workflows/es/linked-assets"
   },
   {
+    "tool": "test_custom_webhook",
+    "method": "GET",
+    "path": "/workflow/{loc}/{wid}"
+  },
+  {
+    "tool": "test_custom_webhook",
+    "method": "POST",
+    "path": "/workflow/{loc}/run-single-action"
+  },
+  {
+    "tool": "test_custom_webhook",
+    "method": "PUT",
+    "path": "/workflow/{loc}/{wid}"
+  },
+  {
     "tool": "get_course_progress",
     "method": "GET",
     "path": "/membership/locations/{loc}/products/user-progress/{productId}?pageLimit={pageLimit}&pageNumber={pageNumber}&email={email}"

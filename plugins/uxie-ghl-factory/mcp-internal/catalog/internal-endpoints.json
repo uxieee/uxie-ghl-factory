@@ -32480,6 +32480,7 @@
         "rename_workflow",
         "repair_workflow",
         "restore_workflow_version",
+        "test_custom_webhook",
         "unpublish_workflows",
         "validate_workflow"
       ],
@@ -32539,7 +32540,8 @@
         "edit_workflow",
         "publish_workflow",
         "repair_workflow",
-        "restore_workflow_version"
+        "restore_workflow_version",
+        "test_custom_webhook"
       ],
       "rawCallable": true,
       "transport": "json",
@@ -36527,7 +36529,9 @@
       "kind": "write",
       "note": "Reached 2026-09-19: {} -> 500 'Value for argument \"documentPath\" is not a valid resource path' — a Firestore path built from a missing field, i.e. the handler ran without validating its body. It is the premium-action sample runner (getSampleResponse): it EXECUTES one action for real, e.g. fires a custom webhook. Not taken further: a correct body makes an outbound call.",
       "reach": "reached",
-      "coveredBy": [],
+      "coveredBy": [
+        "test_custom_webhook"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",

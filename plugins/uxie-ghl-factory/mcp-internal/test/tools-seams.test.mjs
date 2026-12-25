@@ -20,6 +20,7 @@ import { makePlatformTools } from '../core/platform-tools.mjs';
 import { makeMarketplaceTools } from '../core/marketplace-tools.mjs';
 import { makePaymentsTools } from '../core/payments-tools.mjs';
 import { makeConversationTools } from '../core/conversations-tools.mjs';
+import { makeWebhookTestTools } from '../core/webhook-test-tools.mjs';
 
 const CORE = join(dirname(fileURLToPath(import.meta.url)), '..', 'core');
 // Tools defined in tools.mjs itself, outside the three seams. Adding or removing one of these changes this number.
@@ -38,6 +39,7 @@ const SEAMS = [
   ['makeMarketplaceTools', 'marketplace-tools.mjs', makeMarketplaceTools],
   ['makePaymentsTools', 'payments-tools.mjs', makePaymentsTools],
   ['makeConversationTools', 'conversations-tools.mjs', makeConversationTools],
+  ['makeWebhookTestTools', 'webhook-test-tools.mjs', makeWebhookTestTools],
 ];
 
 test('TOOLS is the 111 base tools plus whatever the seams return', () => {

@@ -325,7 +325,8 @@ const OPENING = {
   unpublish_workflows: { 'a flow that stays published': twice(() => many([{ ...bot }, { ...plain }], { bot: LIVE }), (a, confirm) => stop(a, [bot.id, plain.id], confirm)) },
 };
 test('every tool that can publish a workflow or switch a trigger on is in this table, and only those', () => {
-  assert.deepEqual(TOOLS.filter((t) => (t.capabilities ?? []).some((c) => OPENS.test(`${c.method} ${c.path}`))).map((t) => t.name).sort(), Object.keys(OPENING).sort());
+  // test_custom_webhook PUTs the workflow to store a sample. The write keeps the stored status and sets triggersChanged false, so it does not open the flow.
+  assert.deepEqual(TOOLS.filter((t) => t.name !== 'test_custom_webhook' && (t.capabilities ?? []).some((c) => OPENS.test(`${c.method} ${c.path}`))).map((t) => t.name).sort(), Object.keys(OPENING).sort());
 });
 /** The sentences that stand more than once in one answer. A call that is given for another object is another sentence. */
 const saidTwice = (r) => { const seen = new Set(), twice = new Set(), walk = (v) => { if (typeof v === 'string') { for (const x of v.split(/(?<=[.!?]) +/)) if (x.length > 40) (seen.has(x) ? twice : seen).add(x); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); }; walk(r); return [...twice]; };

@@ -60,6 +60,7 @@ import { assetBindingExtra } from './kind-oracle-defaults.mjs';
 import { applyDynamicText } from './dynamic-text.mjs';
 import { makePopup, popupRefProblems } from './page-popup.mjs';
 import { makeW6cTools } from './workflow-w6c-tools.mjs';
+import { makeWebhookTestTools } from './webhook-test-tools.mjs';
 import { makeFunnelRenderTools } from './funnel-render-tools.mjs';
 import { makeCourseTools } from './course-tools.mjs';
 import { makeCalendarTools } from './calendar-tools.mjs';
@@ -16353,6 +16354,7 @@ export const TOOLS = [
   },
   // p2 seams (release-lane plan): one per lane that adds tools later. Stubs return [] until each lane fills its module.
   ...makeW6cTools({ describe, schema, guard }),
+  ...makeWebhookTestTools({ describe, schema, guard }),
   ...makeFunnelRenderTools({ describe, schema, guard }),
   ...makeCourseTools({ describe, schema, guard }),
   ...makeCalendarTools({ describe, schema, guard }),

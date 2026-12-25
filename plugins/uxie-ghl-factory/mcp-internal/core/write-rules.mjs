@@ -175,6 +175,7 @@ export const WRITE_RULES = {
       'PUT /hooks/inbound-webhook-request/set-as-reference/{requestId}': 'the tool reads the pinned sample only after an accepted pin' } },
   fast_forward_contacts: { next: at('get_contacts_at_step', 'workflowId', 'stepId'), inTool: true },
   declare_ab_test_winner: { next: at('get_ab_test_stats', 'workflowId', 'stepId'), noRead: 'the tool has no read of the winner' },
+  test_custom_webhook: { next: at('get_workflow_digest', 'workflowId'), inTool: true },
   test_custom_code: { next: null, noRead: 'the code may have run, and no read shows it. It can call other systems, so a second run can act twice' },
   get_account_workflow_overview: { leaveAlone: 'its POST counts trigger logs: a read' },
 

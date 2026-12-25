@@ -4423,5 +4423,31 @@
       "typed--delete_email_template--emails-builder",
       "template-service--get-email-builder-templates-paginated"
     ]
+  },
+  "test_custom_webhook": {
+    "description": "Run the drawer Test of a custom webhook step, then store the sample on that step. The test SENDS the request. Without confirm it asks first — proof: capture-only until a live run of this tool; risk: send",
+    "risk": "send",
+    "proof": "capture-only until a live run of this tool",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "custom-webhook-service--get-sample-response",
+      "workflow-service--find-by-id",
+      "workflow-service--update"
+    ],
+    "proofFloorRows": [
+      "custom-webhook-service--get-sample-response",
+      "workflow-service--find-by-id",
+      "workflow-service--update"
+    ],
+    "riskRows": [
+      "custom-webhook-service--get-sample-response",
+      "workflow-service--find-by-id",
+      "workflow-service--update"
+    ],
+    "rows": [
+      "custom-webhook-service--get-sample-response",
+      "workflow-service--find-by-id",
+      "workflow-service--update"
+    ]
   }
 }
