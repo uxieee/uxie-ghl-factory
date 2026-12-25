@@ -28,7 +28,7 @@ import { landedOf } from './page-file.mjs';
 import { nodeLayerCss, storedMap, LAYER_SPEC_KEYS, TEXT_KINDS } from './style-layer.mjs';
 import { applyDynamicText, DTR_KINDS } from './dynamic-text.mjs';
 import { withStoredClass } from './element-class.mjs';
-import { mergeCss } from './css-merge.mjs';
+import { changesOf, mergeCss } from './css-merge.mjs';
 import { deviceStrayCss, distanceCss, frameOnBox, iconCss, namedCss, namedSizes, offDevices, shortCss, silentKeys, strayCss, widthNote, withBoxMargins } from './restyle.mjs';
 import { FRAME, inFamilyOrder, placeBorder, placeStyles, shortFirst, showBorder, silentStyles } from './style-place.mjs';
 import { typographyValue, setRootVars, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, isWebFont, upsertCustomFont, customFamily, setPageColors, pageColorValue, PAGE_COLOR_SLOTS, fontsNamedIn } from './page-fonts.mjs';
@@ -441,6 +441,14 @@ export function applyPageEdits(pageData, ops, { compileSizes = () => '', kindLay
           if (!changed.includes('section.general.sectionStyles')) changed.push('section.general.sectionStyles');
         }
         if (stale) changed.push(NOTE_OLD_RULES);
+      }
+      // The other kinds with a style of their own went the ordinary way above. Of the style of the kind only what this edit changes is written, so
+      // that the CSS which somebody added to the element stays. A state that nobody measured is stored all the same, and the report says what is missing.
+      if (!hit.isSection && changed.length && kindLayer?.adds?.(hit.node.meta)) {
+        const palette = next.general?.general?.colors; const why = kindLayer.refusal(hit.node, palette);
+        if (why) changed.push(`note: ${why}. The change is stored and its ordinary style is written; the style that only a ${hit.node.meta} has follows when the page is saved once in the page builder`);
+        else if (!kindLayer.refusal(beforeNode, palette)) write(changesOf(kindLayer.css(beforeNode, palette), kindLayer.css(hit.node, palette)));
+        else write(kindLayer.css(hit.node, palette));
       }
       if (!changed.length) { report.push({ i, op: 'set', nodeId: o.nodeId, error: `this set changes nothing: give at least one value in ${ELEMENT_SET.filter((k) => k !== 'appendCss').join(', ')}` }); continue; }
       hit.node.updated = true;

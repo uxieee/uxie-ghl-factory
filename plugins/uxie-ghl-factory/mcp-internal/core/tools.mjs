@@ -32,7 +32,7 @@ import { fingerprint, readBack, readBackWaits, readBackFailure, readBackData, re
 import { verifyEdit, describeDifferences, expectedSubsetMismatches } from './edit-verify.mjs';
 import { nodeLayerCss } from './style-layer.mjs';
 import { FRAMED, leafLook, styleNotesOf } from './leaf-look.mjs';
-import { KIND_CSS_KINDS } from './kind-css.mjs';
+import { KIND_CSS_KINDS, kindLayerFor } from './kind-css.mjs';
 import { keepStoredPageFields, keptNoteOf, storedFingerprint } from './compose-keep.mjs';
 import {
   ELEMENT_KINDS, buildPageData, autosaveEnvelope, auditPageData, makeLeaf, makeColumn, COLUMN_SPEC_KEYS, MAX_COLUMNS_PER_ROW,
@@ -2471,7 +2471,7 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
     return fail(CODES.VALIDATION_FAILED, e.message, e.remediation ?? 'Fix the op named in the message.');
   }
   const { pageData: edited, report, errors } = applyPageEdits(current, ops, { compileSizes: elementSizeCss,
-    kindLayer: { handles: (meta) => KIND_CSS_KINDS.includes(meta), css: kindLayerCss, refusal: kindCssRefusal } });
+    kindLayer: kindLayerFor({ css: kindLayerCss, refusal: kindCssRefusal }) });
   // Every family this call wrote through a variable is loaded and declared, as the builder would.
   if (fonts && !errors.length && !whole) applyTypography(edited, {}, fonts.reg);
   // …and every palette colour (a page this tool composed before 2026-09-29 declared none).

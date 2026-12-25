@@ -193,6 +193,11 @@ export function kindCss(node, palette = [], spec = KIND_CSS_SPEC[node?.meta]) {
 }
 
 export const KIND_CSS_KINDS = Object.freeze(Object.keys(KIND_CSS_SPEC));
+/** The order and store elements: an edit makes both layers of their style anew, and an unmeasured state is refused (since 1.24.0). For every other
+ *  kind the edit goes the ordinary way, and the style of the kind follows only where it changes and was measured. */
+export const WHOLE_STYLE_KINDS = Object.freeze(new Set(KIND_CSS_KINDS.filter((k) => /^(two-setp-order|one-step-order|store-pdp-v2-|collection-list$|featured-products?$|store-product-)/.test(k))));
+/** What an edit of a page needs to know about the style of a kind. */
+export const kindLayerFor = ({ css, refusal }) => ({ handles: (meta) => WHOLE_STYLE_KINDS.has(meta), adds: (meta) => KIND_CSS_KINDS.includes(meta) && !WHOLE_STYLE_KINDS.has(meta), css, refusal });
 /** The kinds whose per-kind CSS the checker did NOT reproduce on the pinned builder (`verified: false` in the spec's checked report):
  *  a page that writes one gets a warning, so no one reads a verified claim it does not have (w7-5b, 976028e2). */
 export const kindCssUnverifiedKinds = () => Object.keys(KIND_CSS_SOURCE.checked ?? {}).filter((k) => KIND_CSS_SOURCE.checked[k]?.verified === false);

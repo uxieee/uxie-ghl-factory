@@ -107,6 +107,19 @@ const isPhone = (group) => (widthsOf(group)?.[1] ?? Infinity) <= 767;
  */
 const beats = (block, group, selector, wanted) => (isGroup(block) ? (isPartOf(group, block) || (isPhone(group) && isPartOf(block, group))) && hasAny(block, selector, wanted) : block.body !== null && !block.prelude.startsWith('@') && splitSelectors(block.prelude).some((s) => plain(s) === selector));
 
+/** The declarations that make `before` into `after`: what is new or other, and GONE for what is no longer there. For mergeCss. */
+export function changesOf(before, after) {
+  const list = (css) => {
+    const out = new Map();
+    const rule = (group, r) => { if (r.body !== null) for (const selector of splitSelectors(r.prelude)) for (const d of declarationsOf(r.body)) { const key = JSON.stringify([group, plain(selector), d.prop]); out.delete(key); out.set(key, d.value); } };
+    for (const b of blocks(css ?? '')) { if (b.body === null) continue; if (isGroup(b)) for (const r of blocks(b.body)) rule(b.prelude, r); else rule('', b); }
+    return out;
+  };
+  const was = list(before), is = list(after);
+  const all = [...[...was.keys()].filter((k) => !is.has(k)).map((k) => [k, GONE]), ...[...is].filter(([k, v]) => was.get(k) !== v)];
+  return all.map(([key, value]) => { const [group, selector, prop] = JSON.parse(key); const css = `${selector}{${prop}:${value}}`; return group ? `${group}{${css}}` : css; }).join('');
+}
+
 /** `sheet` with the declarations of `added`: each one replaces the old value of the same selector, on the same devices. */
 export function mergeCss(sheet, added) {
   let level = blocks(sheet ?? '');
