@@ -15928,7 +15928,7 @@
    "family": "steps",
    "title": "if_else",
    "status": "source-derived",
-   "lastVerified": "2026-12-22",
+   "lastVerified": "2026-12-25",
    "summary": "Multi-path container that routes execution by evaluating segment-and-condition groups against contact/runtime state.",
    "meta": {
     "Section": "`internal`",
@@ -30445,7 +30445,7 @@
    "family": "steps",
    "title": "wait",
    "status": "source-derived",
-   "lastVerified": "2026-12-22",
+   "lastVerified": "2026-12-25",
    "summary": "Pause execution until a time elapses, a condition becomes true, an event fires, or a reply arrives — discriminated by `attributes.type`.",
    "meta": {
     "Section": "`internal`",

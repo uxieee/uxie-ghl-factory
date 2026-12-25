@@ -563,4 +563,6 @@ test("raw_request: HighLevel's own filter form names the account in its value, a
   for (const word of ['ne', 'neq', 'not_in', 'gt', 'exists', '', 'eq,ne']) assert.equal(ask([['condition', word], ['value', PERMITTED]])?.code, CODES.LOCATION_FORBIDDEN, `"${word}" can mean every other account`);
   assert.equal(ask([['condition', 'eq'], ['value', FOREIGN]])?.code, CODES.LOCATION_FORBIDDEN, 'the value is looked at as before');
   assert.equal(ask([['value', PERMITTED], ['condition', FOREIGN]])?.code, CODES.LOCATION_FORBIDDEN, 'an id where the word stands');
+  for (const word of ['$ne', 'ne', 'not', 'nin][0', 'not_in', 'exists']) assert.equal(checkLocationBinding(raw({ path: `/reputation/reviews?filters[locationId][${word}]=${PERMITTED}` }))?.code, CODES.LOCATION_FORBIDDEN, word);
+  for (const form of ['', '[0]', '[]', '[in][0]', '[0][value]']) assert.equal(checkLocationBinding(raw({ path: `/reputation/reviews?filters[locationId]${form}=${PERMITTED}` })), null, form);
 });

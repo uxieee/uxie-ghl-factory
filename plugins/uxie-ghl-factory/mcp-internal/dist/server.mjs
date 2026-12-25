@@ -156997,7 +156997,12 @@ function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSet = fal
       if (bare(key) === "isglobalselectchecked" && meansYes(v)) return EVERY_ACCOUNT();
       const name = partsOf2(key).find((n) => namesAccount(n, typesOf));
       if (name === void 0) continue;
-      const last = partsOf2(key).at(-1);
+      const last = partsOf2(key).at(-1), behind = partsOf2(key).slice(partsOf2(key).indexOf(name) + 1);
+      if (behind.some((p2) => /^\$?(ne|neq|nin|nor|not|not[_-]?(in|eq|equals?)|exclude[sd]?|gte?|lte?|exists|regex)$/i.test(p2))) return fail(
+        CODES.LOCATION_FORBIDDEN,
+        "the filter on the sub-account means all the others, or nobody can say which",
+        'Compare the sub-account with "eq", and give its id as the value.'
+      );
       if (last !== name && /^(condition|operator|comparator)$/.test(bare(last))) {
         if (/^(eq|equals?|is|in|==?)$/i.test(v.trim())) continue;
         return fail(
