@@ -49,6 +49,8 @@ export const transform = (name, v, palette, get = () => 'undefined') => {
   // `pos:X` — a grid card radius that follows the gap: value > 0 writes X, otherwise 0
   //   (testimonial first grid-item block; spacing -1, 0, "", null and absent write 0, spacing 10 writes 8px).
   if (name.startsWith('pos:')) return v > 0 ? name.slice(4) : '0';
+  // `mason` — horizontal gallery span: the number 2 writes 3; any other value writes 2*Number(value)-2.
+  if (name === 'mason') return v === 2 ? '3' : String(2 * Number(v) - 2);
   if (name.startsWith('m:')) { const t = lut(name), k = lutKey(v); if (!t.has(k)) return String(v); const x = t.get(k); return typeof x === 'object' ? get(x.ref) : x; }
   return TRANSFORMS[name](v, palette);
 };
@@ -96,6 +98,21 @@ function classOf(leaf, value) {
 
 const HOLE = /\u0000(\d+):([^\u0000]+)\u0000/g;
 
+/** A row gate holds when one class tuple matches, and any `gt` / `ngt` compare holds.
+ *  `gt: [leaf, n]` is the builder test `value > n`. `ngt` is the opposite. */
+function gateHolds(when, cls, node, spec) {
+  if (when.t && !when.t.some((tuple) => tuple.every((c, k) => cls[when.g[k]] === c))) return false;
+  if (when.gt) {
+    const [leaf, n] = when.gt;
+    if (!(getPath(node, spec.leaves[leaf].path) > n)) return false;
+  }
+  if (when.ngt) {
+    const [leaf, n] = when.ngt;
+    if (getPath(node, spec.leaves[leaf].path) > n) return false;
+  }
+  return true;
+}
+
 /**
  * The per-kind CSS the builder writes for `node`, or { refused } naming the first input the measurements do not cover.
  * Kinds with no spec return { refused: 'kind' }.
@@ -124,8 +141,8 @@ export function kindCss(node, palette = [], spec = KIND_CSS_SPEC[node?.meta]) {
   for (const [m, s, p, v, when] of spec.rows) {
     // A RAW row is a whole rule the builder writes with its own line structure (a malformed declaration ends at the newline,
     // so the newlines are part of the rule). Its template is written verbatim, holes filled; it closes any open block first.
-    if (m === 'raw') { if (when && !when.t.some((tuple) => tuple.every((c, k) => cls[when.g[k]] === c))) continue; close(); if (media) { css += '}'; media = null; } css += fill(s); continue; }
-    if (when && !when.t.some((tuple) => tuple.every((c, k) => cls[when.g[k]] === c))) continue;
+    if (m === 'raw') { if (when && !gateHolds(when, cls, node, spec)) continue; close(); if (media) { css += '}'; media = null; } css += fill(s); continue; }
+    if (when && !gateHolds(when, cls, node, spec)) continue;
     const M = fill(m), S = fill(s);
     if (M !== media) { close(); if (media) css += '}'; media = M; if (M) css += `${M}{`; }
     if (S !== sel) { close(); sel = S; css += `${S}{`; }

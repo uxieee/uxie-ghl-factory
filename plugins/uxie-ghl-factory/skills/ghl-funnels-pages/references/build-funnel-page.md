@@ -44,7 +44,7 @@ Autosave answers `201` to all of these:
   whole (nothing is written); a `set` that changes a ported node's inputs takes the rules of its old state out of the section's
   sheet and writes those of the new one.
 - **`builderStyling`: kinds that still look different until a builder save.** 3 kinds compile their look only in the page
-  builder: `pricing-table`, `logo-showcase`, and `photo-video-gallery`
+  builder: `pricing-table` and `logo-showcase`
   (measured: every kind rendered before and after a builder save).
   Every preview and result that writes one lists its nodes under `builderStyling` with that sentence: open the page in
   the builder and save it once before sharing it. (`pdpStyling`, the product-page subset, is kept for 1.24.0 callers and is

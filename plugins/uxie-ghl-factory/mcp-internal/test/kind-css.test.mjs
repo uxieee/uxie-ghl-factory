@@ -108,6 +108,7 @@ test('plus and mul: a line width joins a string and adds a number; a rectangle r
   assert.deepEqual([10, 0, '0', '10', '', null, undefined, 1.5].map((v) => transform('plus:15', v, [])), ['25', '15', '015', '1015', '15', '15', 'NaN', '16.5']);
   assert.deepEqual([10, 0, '0', '', null, undefined, 1.5, 'abc'].map((v) => transform('mul:0.2', v, [])), ['2', '0', '0', '0', '0', 'NaN', '0.30000000000000004', 'NaN']);
   assert.deepEqual([10, 0, '0', '', null, undefined, '10', 'abc', true, -1, '-1', 0.5].map((v) => transform('pos:8px', v, [])), ['8px', '0', '0', '0', '0', '0', '8px', '0', '8px', '0', '0', '8px']);
+  assert.deepEqual([2, '2', 3, 1, 1.5].map((v) => transform('mason', v, [])), ['3', '2', '4', '0', '1']);
 });
 
 test('store-product-detail: override on, desktop size 0 writes the 16px fallback (the builder, not 0px)', () => {
@@ -170,6 +171,27 @@ test('testimonial is compiled: it leaves builderStyling, and a waiting kind is s
   assert.ok(KIND_CSS_KINDS.includes('testimonial'));
   const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'testimonial' }), type: 'element' }, { ...makeLeaf({ meta: 'pricing-table' }), type: 'element' }] }] });
   assert.deepEqual(w.nodes.map((n) => n.kind), ['pricing-table']);
+});
+
+test('photo-video-gallery is compiled: it leaves builderStyling, and a waiting kind is still named', () => {
+  assert.ok(KIND_CSS_KINDS.includes('photo-video-gallery'));
+  const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'photo-video-gallery' }), type: 'element' }, { ...makeLeaf({ meta: 'pricing-table' }), type: 'element' }] }] });
+  assert.deepEqual(w.nodes.map((n) => n.kind), ['pricing-table']);
+});
+
+test('photo-video-gallery writes a column count the builder accepts as text, and a negative gap keeps the card square', () => {
+  const node = makeLeaf({ meta: 'photo-video-gallery' });
+  node.extra.galleryLayout.value.layout = 'horizontalMasonry';
+  node.extra.galleryLayout.value.columns = '3';
+  const got = kindCss(node);
+  assert.equal(got.refused, undefined);
+  assert.match(got.css, /repeat\(3, 1fr\)/);
+  assert.match(got.css, /nth-child\(4n\+1\)/);
+  node.extra.galleryLayout.value.layout = 'grid';
+  node.extra.galleryLayout.value.spacing = -2;
+  const square = kindCss(node);
+  assert.equal(square.refused, undefined);
+  assert.match(square.css, /border-radius:0/);
 });
 
 test('testimonial writes a string gap the builder accepts, and a negative gap keeps the first card square', () => {

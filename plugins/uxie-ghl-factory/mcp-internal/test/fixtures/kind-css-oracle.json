@@ -19411,6 +19411,321 @@
     "count": 114,
     "sha256": "3e08aaf005072aa2ce0b1f91a61871d42a139e45ba798a6ef6c4487cbed61de6"
    }
+  ],
+  "photo-video-gallery": [
+   {
+    "deltas": [],
+    "count": 50,
+    "sha256": "64b9197d0e19434339b10540c56f267d6bbce442382457c451ad597a3515ba85",
+    "declarations": [
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .photo-video-gallery-grid|gap:8px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .photo-video-gallery-grid|grid-template-columns:repeat(1, 1fr)",
+     "|#__ID__ .photo-video-gallery-container|align-items:center",
+     "|#__ID__ .photo-video-gallery-container|display:flex",
+     "|#__ID__ .photo-video-gallery-container|flex-direction:column",
+     "|#__ID__ .photo-video-gallery-container|justify-content:center",
+     "|#__ID__ .photo-video-gallery-container|overflow:hidden",
+     "|#__ID__ .photo-video-gallery-container|width:100%",
+     "|#__ID__ .photo-video-gallery-grid-item-img|border-radius:8px",
+     "|#__ID__ .photo-video-gallery-grid-item-img|height:290px",
+     "|#__ID__ .photo-video-gallery-grid-item-img|min-width:100%",
+     "|#__ID__ .photo-video-gallery-grid-item-img|object-fit:cover",
+     "|#__ID__ .photo-video-gallery-grid-item-img|width:auto !important",
+     "|#__ID__ .photo-video-gallery-grid-item|align-items:center",
+     "|#__ID__ .photo-video-gallery-grid-item|border-radius:8px",
+     "|#__ID__ .photo-video-gallery-grid-item|cursor:pointer",
+     "|#__ID__ .photo-video-gallery-grid-item|display:flex",
+     "|#__ID__ .photo-video-gallery-grid-item|height:290px",
+     "|#__ID__ .photo-video-gallery-grid-item|justify-content:center",
+     "|#__ID__ .photo-video-gallery-grid-item|overflow:hidden",
+     "|#__ID__ .photo-video-gallery-grid-item|position:relative",
+     "|#__ID__ .photo-video-gallery-grid-item|width:100%",
+     "|#__ID__ .photo-video-gallery-grid|display:grid",
+     "|#__ID__ .photo-video-gallery-grid|gap:8px",
+     "|#__ID__ .photo-video-gallery-grid|grid-auto-rows:auto",
+     "|#__ID__ .photo-video-gallery-grid|grid-template-columns:repeat(3, 1fr)",
+     "|#__ID__ .photo-video-gallery-grid|width:100%",
+     "|#__ID__ .photo-video-gallery-imageInfo-overlay|align-items:center",
+     "|#__ID__ .photo-video-gallery-imageInfo-overlay|background:#ffffff00",
+     "|#__ID__ .photo-video-gallery-imageInfo-overlay|display:flex",
+     "|#__ID__ .photo-video-gallery-imageInfo-overlay|flex-direction:column",
+     "|#__ID__ .photo-video-gallery-imageInfo-overlay|height:100%",
+     "|#__ID__ .photo-video-gallery-imageInfo-overlay|justify-content:center",
+     "|#__ID__ .photo-video-gallery-imageInfo-overlay|left:0",
+     "|#__ID__ .photo-video-gallery-imageInfo-overlay|position:absolute",
+     "|#__ID__ .photo-video-gallery-imageInfo-overlay|width:100%",
+     "|#__ID__ .photo-video-gallery-imageInfo-textCol-description|color:#000000",
+     "|#__ID__ .photo-video-gallery-imageInfo-textCol-description|font-size:14px",
+     "|#__ID__ .photo-video-gallery-imageInfo-textCol-title|color:#000000",
+     "|#__ID__ .photo-video-gallery-imageInfo-textCol-title|font-size:20px",
+     "|#__ID__ .photo-video-gallery-watermark-Top Left|color:#fff",
+     "|#__ID__ .photo-video-gallery-watermark-Top Left|font-size:10px",
+     "|#__ID__ .photo-video-gallery-watermark-Top Left|font-weight:600",
+     "|#__ID__ .photo-video-gallery-watermark-Top Left|margin:0 4px",
+     "|#__ID__ .photo-video-gallery-watermark-Top Left|opacity:0.5",
+     "|#__ID__ .photo-video-gallery-watermark-Top Left|position:absolute",
+     "|.--mobile #__ID__ .photo-video-gallery-grid|display:grid",
+     "|.--mobile #__ID__ .photo-video-gallery-grid|gap:8px",
+     "|.--mobile #__ID__ .photo-video-gallery-grid|grid-auto-rows:auto",
+     "|.--mobile #__ID__ .photo-video-gallery-grid|grid-template-columns:repeat(1, 1fr)"
+    ]
+   },
+   {
+    "deltas": [
+     [
+      "extra.galleryHeading.value.headingText",
+      "#123456"
+     ],
+     [
+      "extra.galleryHeading.value.activeColor",
+      "var(--zr2)"
+     ],
+     [
+      "extra.galleryHeading.value.fontSize",
+      null
+     ],
+     [
+      "extra.galleryInfo.value.overlayColor",
+      "#123456"
+     ],
+     [
+      "extra.galleryInfo.value.textColor",
+      null
+     ],
+     [
+      "extra.galleryInfo.value.descriptionFontsize",
+      11
+     ],
+     [
+      "extra.galleryLayout.value.columns",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.galleryLayout.value.spacing",
+      0
+     ]
+    ],
+    "count": 53,
+    "sha256": "5947079efd1ca5521873c6ebd1d66e45239ab9d7e034d2250fcb2d08be84dda0"
+   },
+   {
+    "deltas": [
+     [
+      "extra.galleryHeading.value.headingText",
+      ""
+     ],
+     [
+      "extra.galleryInfo.value.overlayColor",
+      "var(--zr2)"
+     ],
+     [
+      "extra.galleryLayout.value.columns",
+      4
+     ],
+     [
+      "extra.galleryWatermark.value.fontSize",
+      ""
+     ]
+    ],
+    "count": 50,
+    "sha256": "86625f66fb6a3f3808475ed7a010b5fd0a684dc353ee4770a5584df2fe4cc6fa"
+   },
+   {
+    "deltas": [
+     [
+      "extra.galleryHeading.value.headingText",
+      "zr1"
+     ],
+     [
+      "extra.galleryHeading.value.fontSize",
+      11
+     ],
+     [
+      "extra.galleryInfo.value.textColor",
+      "#123456"
+     ],
+     [
+      "extra.galleryInfo.value.titleFontsize",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.galleryInfo.value.descriptionFontsize",
+      23
+     ],
+     [
+      "extra.galleryLayout.value.layout",
+      "zr1"
+     ],
+     [
+      "extra.galleryLayout.value.spacing",
+      -1
+     ],
+     [
+      "extra.galleryWatermark.value.position",
+      "top-left"
+     ],
+     [
+      "extra.galleryWatermark.value.fontSize",
+      "0"
+     ]
+    ],
+    "count": 30,
+    "sha256": "258b82cb435c26bb73f0dd19ac229cca014b0dd899c300ddd149f0014128e912"
+   },
+   {
+    "deltas": [
+     [
+      "extra.galleryInfo.value.descriptionFontsize",
+      4
+     ],
+     [
+      "extra.galleryLayout.value.columns",
+      23
+     ],
+     [
+      "extra.galleryLayout.value.spacing",
+      -1
+     ],
+     [
+      "extra.galleryWatermark.value.position",
+      "top-right"
+     ]
+    ],
+    "count": 52,
+    "sha256": "77fd92bb0229a7a3ae76e5c5a9f9777312cad8e7e3c91f376acbbc6499e1b577"
+   },
+   {
+    "deltas": [
+     [
+      "extra.galleryHeading.value.headingText",
+      ""
+     ],
+     [
+      "extra.galleryHeading.value.activeColor",
+      null
+     ],
+     [
+      "extra.galleryHeading.value.fontSize",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.galleryInfo.value.overlayColor",
+      "var(--zr2)"
+     ],
+     [
+      "extra.galleryInfo.value.textColor",
+      "zr1"
+     ],
+     [
+      "extra.galleryInfo.value.titleFontsize",
+      23
+     ],
+     [
+      "extra.galleryInfo.value.descriptionFontsize",
+      "0"
+     ],
+     [
+      "extra.galleryLayout.value.columns",
+      null
+     ],
+     [
+      "extra.galleryWatermark.value.position",
+      "bottom-right"
+     ]
+    ],
+    "count": 52,
+    "sha256": "4209baf2f3fbfe782c8e077c9023297581218187770f008b5ffd0689858aaa5f"
+   },
+   {
+    "deltas": [
+     [
+      "extra.galleryLayout.value.layout",
+      "var(--zr2)"
+     ],
+     [
+      "extra.galleryWatermark.value.position",
+      "bottom-left"
+     ]
+    ],
+    "count": 27,
+    "sha256": "22c942efca4faabef7a1d43a39d446476f5fc867a254be3e67c5a3a4edd64a96"
+   },
+   {
+    "deltas": [
+     [
+      "extra.galleryInfo.value.textColor",
+      "#123456"
+     ],
+     [
+      "extra.galleryInfo.value.descriptionFontsize",
+      null
+     ],
+     [
+      "extra.galleryLayout.value.layout",
+      null
+     ],
+     [
+      "extra.galleryLayout.value.columns",
+      "2"
+     ],
+     [
+      "extra.galleryWatermark.value.position",
+      "zr1"
+     ],
+     [
+      "extra.galleryWatermark.value.fontSize",
+      4
+     ]
+    ],
+    "count": 25,
+    "sha256": "2ca7e1e62d19909b971e96a6050746172af57d34374bac2309fcf5df0bb405c4"
+   },
+   {
+    "deltas": [
+     [
+      "extra.galleryLayout.value.layout",
+      "horizontalMasonry"
+     ],
+     [
+      "extra.galleryLayout.value.columns",
+      null
+     ],
+     [
+      "extra.galleryLayout.value.spacing",
+      23
+     ],
+     [
+      "extra.galleryWatermark.value.position",
+      "bottom-left"
+     ]
+    ],
+    "count": 56,
+    "sha256": "60a9d35e96be49431c34848ae4de2a3450af606990e4ecc8bc5a9415b244ea7b"
+   },
+   {
+    "deltas": [
+     [
+      "extra.galleryInfo.value.overlayColor",
+      "zr1"
+     ],
+     [
+      "extra.galleryInfo.value.descriptionFontsize",
+      23
+     ],
+     [
+      "extra.galleryWatermark.value.fontSize",
+      null
+     ]
+    ],
+    "count": 50,
+    "sha256": "bd0c8bb30414b143f87ce7daf63859993e06e6528f2cf124612033168f950d33"
+   }
   ]
  }
 }
