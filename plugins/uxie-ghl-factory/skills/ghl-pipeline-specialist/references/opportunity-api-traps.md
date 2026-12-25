@@ -15,7 +15,7 @@ Every item was executed on the designated test sub-account and read back on a se
 - **A stage rename keeps its id,** so workflows (which reference stages by id) keep working. A
   rename fires no stage-changed trigger; moving a card fires everything.
 - **Deleting a pipeline deletes its opportunities,** and the cards get no DELETED audit row of their
-  own. Restore the **pipeline** instead: Settings › Audit logs › Pipeline · Deleted › Restore
+  own. Restore the **pipeline** instead: official `opportunities-v3__restore-pipeline` (not run by us), or Settings › Audit logs › Pipeline · Deleted › Restore
   (`POST /opportunities/pipelines/{id}/restore {}`). That brought back the pipeline and its card four
   days after the delete. A single-opportunity delete is restored from its own row.
 - **Deleting a contact deletes its opportunities.** Each card gets its own Opportunity · Deleted audit row.

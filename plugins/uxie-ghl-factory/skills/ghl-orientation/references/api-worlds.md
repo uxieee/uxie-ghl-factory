@@ -13,8 +13,8 @@ in.
 - **Status:** documented, versioned, in-Terms-of-Service. This is GHL's
   supported integration surface — the same one third-party apps in the
   Marketplace use.
-- **Coverage (live, verified 2026-08-24 via the `ghl` MCP server's
-  `list_categories`):** **671 distinct operations across 45 categories.**
+- **Coverage (live, verified 2026-12-24 on version 1.0.6 of the `ghl` MCP server's
+  `list_categories`):** **1097 distinct operations across 56 categories.**
   Most endpoints are published twice — a legacy-shaped category (e.g.
   `contacts`) and a `-v3` one (e.g. `contacts-v3`) covering the newer API v3
   surface (`Version` header `v3`, camelCase params). Search returns **one row

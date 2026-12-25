@@ -3518,7 +3518,7 @@ export const TOOLS = [
       + 'languages[] (the multi-select) is written flat; patienceLevel is refused (GHL stores nothing); spamConfig {postCallAnalysis} is merged over the stored one; '
       + 'beginAfterUserSilenceMs only with welcomeMessageMode user_first. '
       + 'Refuses action arrays, numbers and unknown keys. '
-      + 'agentName or agentWorkingHours alone go by PATCH (live 2026-12-24); a copy moved its voice provider. '
+      + 'agentName or agentWorkingHours alone go by PATCH (live 2026-12-23); a copy moved its voice provider. '
       + '🔴 A Test Audio call binds to the SIGNED-IN USER\'s own contact: on an agent that updates contact fields, saves '
       + 'summary notes or runs post-call workflows, a test call writes to that real contact. '
       + 'To create an agent use create_voiceai_agent. Previews by default; confirm:true writes.'),

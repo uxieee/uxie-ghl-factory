@@ -222,7 +222,7 @@ export function compilePrompts(v) {
 
 // A new name or new hours go by PATCH, and with nothing else beside them. The plain PUT brings an old agent up to date while it saves: another model
 // (gpt-4o became gpt-4.1), another voice provider, filled defaults (bl-468). What is shown of PATCH, by this tool with the login of
-// the app, live 2026-12-24 (TESTPN-261223-f1-8ku5): the name alone and the hours alone were stored and no other field moved; on a COPY the first change, the name,
+// the app, live 2026-12-23 (TESTPN-261223-f1-8ku5): the name alone and the hours alone were stored and no other field moved; on a COPY the first change, the name,
 // set the voice provider from ELEVEN_LABS to RETELL, the voice id stayed the same, and the hours after it moved nothing. Not run: an agent of an older model, a
 // speech-to-speech agent, the hours as the first change of a copy. So the read after it compares every field, as always.
 const BY_PATCH = ['agentName', 'agentWorkingHours'];

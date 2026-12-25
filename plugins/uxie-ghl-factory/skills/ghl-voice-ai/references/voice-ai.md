@@ -74,8 +74,8 @@ The builder's main save sends `/voice-ai/agents/:id?publishAgent=true&mode=updat
 object**. The flow builder sends partial PUTs without `mode` (`{locationId, agentName}`, `{locationId, llmModel}`,
 `{locationId, voiceId}`), and `PATCH /voice-ai/agents/{agentId}?locationId=` carries `sessionVariables` (the partial PUT
 writes them too, as a whole-array replace; `update_voiceai_agent` merges them by name). The same PATCH takes `agentName`
-alone and `agentWorkingHours` alone, with no `locationId` in the body: `update_voiceai_agent` sends them so. Live 2026-12-24: both were stored and no other field
-moved. On a copy the first change, the name, set the voice provider from `ELEVEN_LABS` to `RETELL`; the voice id stayed the same, and the hours after it moved
+alone and `agentWorkingHours` alone, with no `locationId` in the body: `update_voiceai_agent` sends them so. Live 2026-12-23: both were stored and no other field
+moved. Live 2026-12-24: a new name was stored and no other field moved. On a copy the first change, the name, set the voice provider from `ELEVEN_LABS` to `RETELL`; the voice id stayed the same, and the hours after it moved
 nothing. Not run: an agent of an older model, a speech-to-speech agent, the hours as the first change of a copy; and nobody has listened to the voice.
 
 **Measured 2026-09-28** (every field diffed before and after, on a test agent):

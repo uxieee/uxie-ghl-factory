@@ -57,6 +57,23 @@ test('each fault is found once, with its place, a sentence and a repair, and it 
   assert.deepEqual(new Set(FAULTS.map(([, want]) => want.split(' ')[1])), new Set(Object.keys(KINDS)), 'every kind has a case');
 });
 
+test('a handover message with braces does not say that the person reads them, or that the handover ran', () => {
+  const [f] = placeholderFaults({ type: 'humanHandOver', details: { finalMessage: 'I passed it to {{custom_values.lead}}.' } });
+  assert.equal(f.code, 'PLACEHOLDER_GOES_OUT');
+  assert.match(f.says, /did not run/);
+  assert.doesNotMatch(f.says, /the person reads the braces/);
+  assert.ok(f.says.length < 330);
+});
+
+test('the handover finding does not say that the handover ran, or that a tag was added', () => {
+  const [f] = checkAgent(chat({ actions: [act('humanHandOver', { triggerCondition: 'The person wants to talk to a human about billing' }), act('triggerWorkflow', { workflowIds: [FLOW], triggerCondition: 'When the person wants to talk about billing' })] }), world());
+  assert.equal(f.code, 'HANDOVER_OR_WORKFLOW');
+  assert.doesNotMatch(f.says, /the handover ran, the workflow did not/i);
+  assert.match(f.says, /the handover did not/);
+  assert.match(f.says, /do not tell the user that the handover ran/i);
+  assert.doesNotMatch(f.repair, /tag that the handover adds/i);
+});
+
 test('a fault that needs a thing which nobody could read is not a finding', () => {
   const nobody = Object.fromEntries(['calendar', 'workflow', 'widget', 'tag', 'model'].map((k) => [k, () => null]));
   for (const [what, want, agent, facts] of FAULTS) if (facts) assert.deepEqual(codes(agent, nobody), [], `${what}: ${want}`);

@@ -90,6 +90,59 @@ commit bodies carry the detail.
 - The assistant no longer says that HighLevel has no official command for the forecast, for sending a document or contract, for posts to a community group, and for copying,
   sorting and restoring a pipeline or setting who may see it.
 
+## [1.53.0] — 2026-12-25
+
+**A chat bot can be changed without writing over the rest, an invoice keeps its day, and a phone agent can get a new name without the old save.**
+A handover that our tool writes was stored and did not run in a live chat on 24 December: do not tell a client that it works until a live talk shows its tag or its task.
+
+What ran in a live test account, with a separate read after each change:
+- 24 December: a chat bot was made, then only the named fields changed; a new name left the three old texts empty; a new first model kept the second model;
+- 23 December: a phone agent got a new name and new hours, stored; on a copy the first change, the name, set the voice provider from ELEVEN_LABS to RETELL, and the voice id stayed the same;
+- 24 December: a phone agent got a new name, stored, and nothing else moved;
+- 24 December: an invoice whose name alone was changed: in one round the issue date moved; after the repair both days stayed;
+- 24 December: a course that was just made got its first chapter;
+- 24 December: the health round of 13 objects was green on this version after the merge with 1.52.0.
+
+All else was tested with recorded and made-up answers of HighLevel. Not run live: a flow bot, a form bot, and a handover that really passes the chat to a person.
+
+### Added
+- **Ask "How did we do last month?"** The assistant now knows which number of HighLevel answers which question: leads, calls, visits, deals, money, reviews, campaigns and
+  adverts. It counts in the time zone of the account and says what a number leaves out: an "answered" call can be a voicemail, a won deal is not
+  money, and visits that nobody marked say nothing about no-shows (in one account 3 of 235 bookings were marked as no-show). Most of it comes from HighLevel's documentation; what we ran ourselves is marked.
+- **Ask "What did the bot tell this person, and why did it hand over?"** The skill for chat bots names three reads for it. A handover that our tool wrote was stored and did not run in a live chat on 24 December: do not tell a client that it works until a live talk shows its tag or its task. The check of an agent no longer says that the handover ran.
+
+### Changed
+- **A change of a chat bot sends only what you name.** We saw live that HighLevel stores these fields without the rest, and no other field moved: name, business name, the
+  number of answers, both models together, the summary, and waiting and sleeping. So a change no longer writes over what another person changed in the same minute, and a new
+  name does not fill HighLevel's three old text fields any more. A new prompt on a bot whose three old texts already stood left those texts as they were. A new prompt on a bot
+  whose three old texts were empty filled those three texts. Our tool set the length of an answer to concise: the length and its switch were stored, and nothing else moved;
+  that save sent the whole record. A length sent alone was not stored. On 29 October a change of mode alone was stored, and nothing else moved. On 30 October answers to images were set, and they stayed after a later change of another field. 24 December switched bots on and off for the handover talk, and did not send a new switch for images.
+  For every other field (channels, knowledge bases, response style, voice notes, outbound texts, rich replies), and for flow and form bots, the whole record still goes.
+- **A chat bot keeps its second model when you change the first one** (bl-1609). HighLevel drops the one that is not sent. `secondary: null` takes it away. Not run live: a change of only the second model.
+- **What HighLevel answers with "ok" and does not store is refused before the save**, on a chat bot with a prompt (not a flow or form bot): an empty text for goal, personality or
+  instructions where a text stands, and a response length in a call that also sets its switch to off. To switch the length on without one is refused too when the bot has none
+  stored, because HighLevel wants a length with it.
+- **A new name for a phone agent no longer goes through the save that once changed its model** (bl-468). A name or new hours now go by a small request of their own. Live on
+  2026-12-23: on a new agent a new name and new hours were stored, and nothing else moved. Live 2026-12-24: a new name was stored, and nothing else moved. On a copy the first change, the name, set the voice provider from ELEVEN_LABS to RETELL; the voice id stayed the same.
+  Not run: an agent of an older model, a speech-to-speech agent, and the hours as the first change of a copy; and nobody has listened to the voice. Before the save you see a
+  warning for a copy, and for an agent with the model gpt-4o when you change anything other than the name or the hours. After it you see what else changed, where callers still
+  hear the old name, and what HighLevel did not save although it said yes.
+- **This plugin does not publish by accident an AI agent that may do everything** (bl-713). HighLevel's own build gives a Managed Agent every skill, also when you ask for reading only. The
+  check of your agents says so, and a publish by this plugin asks for your yes first.
+  That holds for this plugin only, not for a publish in HighLevel itself or by another server.
+- **Two languages for a speech-to-speech agent** (bl-473): HighLevel refuses them in the usual place, and `update_voiceai_agent` now names the call that works.
+
+### Fixed
+- **An edit of an invoice no longer moves its date by a day** (bl-1618). HighLevel stores the dates in the time zone of the account and wants plain days back. The skill for payments now
+  says how to turn one into the other. Live on 2026-12-24 in Asia/Manila: when only the name changed, one round moved the issue date; after the repair both days stayed.
+- **A course that was just made can get its first chapter** (bl-1611). In the folder of a client, `raw_request` refused the next step with "nobody can say whose object", because
+  HighLevel's answer to a new course does not name the account. What our own create has made for this account now counts as its own, also for a new pipeline and its stages.
+- **In the folder of a client, a funnel or a bot of another client is not shown at the first look any more** (bl-1605). Some answers of HighLevel do not say whose they are: five views of a funnel, its
+  numbers and orders, the content of a page, the numbers and logs of a bot. There the server now reads first whose object it is, once for each. What belongs to another client, or
+  what nobody can read, is not shown, and the refusal names the list that helps.
+- The assistant no longer says that HighLevel has no official command for the forecast, for sending a document or contract, for posts to a community group, and for copying,
+  sorting and restoring a pipeline or setting who may see it.
+
 ## [1.52.0] — 2026-12-24
 
 **A chat bot can be changed again, a name in a workflow step becomes the right id or is refused, and a style change on a page writes only what you name.**
@@ -249,7 +302,7 @@ in the answer of the tool at the moment when it matters.
 - **A file field can get a new name.** `manage_custom_field` sends its file types along. A text box list stays refused, because a save gives its
   rows new ids; `raw_request` says the same.
 - **The create tools and `raw_request` refuse two known faults of an action** (bl-469, bl-1583): braces such as `{{custom_values.x}}` in the
-  text of a handover or a stop, which a visitor would read as they stand, and a booking calendar that is missing, a draft or off. When the
+  text of a handover or a stop, which a visitor would read as they stand if that message goes out, and a booking calendar that is missing, a draft or off. When the
   calendars cannot be read, the save goes out and the answer says so.
 - **An edit that adds a trigger to a published workflow says that the trigger is on at once**, in the preview too. `"active": false` in the
   trigger of `addTrigger` adds it as off.
