@@ -52,6 +52,8 @@ creates a staff record for every user, and turns on staff e-mails for every book
   To stop e-mails, change the calendar's notifications, not the flag.
 - **Read status by `appoinmentStatus ?? appointmentStatus`** (GHL's typo; the contact route carries only the typo), and
   never by `isCancelled` — it read `false` on a cancelled appointment.
+- **For one reminder per visit, start the workflow with appointment status `confirmed` only.** "Customer booked appointment" starts
+  again when the office confirms the visit, so on a calendar without `autoConfirm` it reminds twice (counted live, 25 December 2026).
 - `autoConfirm` decides the status an appointment is BORN with; a `status == new` trigger never sees an auto-confirmed
   booking.
 - **Stored settings the public calendar update accepts** (verified on a test calendar, each read back on a separate GET and

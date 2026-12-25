@@ -332,6 +332,11 @@ Four rules, each behind a real defect on a live account:
   the door the customer uses. `autoConfirm` governs birth only; a MOVE keeps whatever status the
   appointment had, so a moved booking still cannot re-enter a `new` filter — that needs a second
   trigger filtered `status == confirmed`.
+- **A reminder starts with `appointment` filtered to `status == confirmed`, and with nothing else.** Counted live on 25 December 2026 in
+  three workflows: "customer booked appointment" (`customer_appointment`) starts once when the visit is booked and AGAIN when the
+  office confirms it, so on a calendar without `autoConfirm` the person gets every reminder twice; two rows, `new` and `confirmed`, do
+  the same. `confirmed` alone ran once for each valid visit and never for one that was cancelled before anybody confirmed it. Not
+  measured: a booking on the public page, and a visit that is moved.
 - **Never branch on `appointmentRescheduled` to decide what KIND of event arrived.** It is STICKY: a
   property of the appointment's history, `true` on every later event including the CANCEL. A guard
   testing it ate a genuine cancellation's winback, and an unfiltered trigger took its reschedule

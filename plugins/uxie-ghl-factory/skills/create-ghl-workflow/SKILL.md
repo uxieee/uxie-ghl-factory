@@ -352,6 +352,7 @@ Everything below builds clean, verifies clean, and behaves wrongly at runtime.
 - About to switch payments from test to live, or to buy something (number, domain, add-on), on a plan's approval alone → stop; those still need the user's yes.
 - Got a 401 → the JWT expired. Re-capture it yourself via `uxie-ghl-factory:internal-connect`
   and resume; this is not a reason to stop or to ask.
+- A `find_opportunity` step whose `pipeline_id` stands flat in `attributes`, as the official commands store it (no `__customInputFields__`) → it IGNORES the pipeline: live it took the card of another pipeline, with a green log, and a step behind it would change that card. Build the step here with `find.filters`, or repair it after an official create.
 - About to add `update_opportunity` with no opp trigger, no prior `create_opportunity_strict` (a native `create_opportunity` does not bind), and outside a `find_opportunity` Found branch → the engine aborts with `OPP_UNASSOCIATED`; build find-or-create first.
 
 ## Resources

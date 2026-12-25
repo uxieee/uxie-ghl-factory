@@ -72,7 +72,8 @@ on `appointment` trigger filtered to `appointment.status === "noshow"`, branchin
 an SMS + re-book email. Keep these as two workflows — the confirmation flow's job ends
 at "did they reply," the no-show flow's job starts at "they didn't show." Chaining them
 into one giant workflow makes the branch logic much harder to audit.
-Uses: `appointment`/`customer_appointment` trigger, hybrid `wait` (`reply` subtype),
+Uses: `appointment` trigger filtered to `confirmed` (`customer_appointment` starts a second time when the office confirms:
+anti-patterns, section 12), hybrid `wait` (`reply` subtype),
 `sms`, `add_contact_tag`, `task-notification`.
 Sources: `recipes/appointment-reminder-with-confirmation.md`,
 `recipes/email-after-no-show.md`.
