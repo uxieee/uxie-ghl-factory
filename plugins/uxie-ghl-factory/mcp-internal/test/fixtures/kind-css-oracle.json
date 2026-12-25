@@ -11634,6 +11634,705 @@
     "count": 12,
     "sha256": "ed7d661f4fae575f3867f8977d2a74e69c5df012a7c2924e681abc34e36df5b2"
    }
+  ],
+  "blog-subscribe-form": [
+   {
+    "deltas": [],
+    "count": 188,
+    "sha256": "49158628bc475226eba610a54953203d422de865bed3b8dabad3fea35c4bff07",
+    "declarations": [
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-button|font-size:14px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-button|margin-bottom:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-button|margin-left:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-button|margin-right:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-button|margin-top:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-button|padding-bottom:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-button|padding-left:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-button|padding-right:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-button|padding-top:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-content-plain|flex-direction:column",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-content-plain|gap:20px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-content|padding-right:0px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-description|margin-bottom:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-description|margin-left:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-description|margin-right:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-description|padding-bottom:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-description|padding-left:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-description|padding-right:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-description|padding-top:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-email-input|margin-bottom:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-email-input|margin-left:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-email-input|margin-right:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-email-input|padding-bottom:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-email-input|padding-left:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-email-input|padding-right:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-email-input|padding-top:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-form-plain|min-width:auto",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-form-plain|width:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-icon-section|margin-bottom:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-icon-section|margin-left:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-icon-section|margin-right:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-icon-section|padding-bottom:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-icon-section|padding-left:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-icon-section|padding-right:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-icon-section|padding-top:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-title|margin-bottom:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-title|margin-left:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-title|margin-right:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-title|padding-bottom:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-title|padding-left:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-title|padding-right:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-title|padding-top:0px !important",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-wrapper-plain|flex-direction:column",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-wrapper-plain|gap:20px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-wrapper-plain|padding:30px 20px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-wrapper-plain|text-align:center",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-wrapper|flex-direction:column",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-wrapper|gap:20px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-wrapper|height:100%",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-wrapper|padding-top:20px",
+     "@media screen and (min-width: 0px) and (max-width: 767px)|#__ID__ .subscribe-wrapper|text-align:center",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .subscribe-button|padding-bottom:10px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .subscribe-button|padding-left:28px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .subscribe-button|padding-right:28px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .subscribe-button|padding-top:10px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .subscribe-description|margin-bottom:20px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .subscribe-email-input|padding-bottom:16px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .subscribe-email-input|padding-left:20px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .subscribe-email-input|padding-right:20px !important",
+     "@media screen and (min-width: 768px) and (max-width: 1024px)|#__ID__ .subscribe-email-input|padding-top:16px !important",
+     "|#__ID__ .blog-subscribe-form-group|border-radius:12px !important",
+     "|#__ID__ .blog-subscribe-form-group|flex-direction:row",
+     "|#__ID__ .subscribe-button:hover|background-color:#2970FFdd !important",
+     "|#__ID__ .subscribe-button|background-color:#2970FF !important",
+     "|#__ID__ .subscribe-button|border-radius:0 12px 12px 0 !important",
+     "|#__ID__ .subscribe-button|color:#ffffff !important",
+     "|#__ID__ .subscribe-button|font-family:var(--headlinefont) !important",
+     "|#__ID__ .subscribe-button|font-size:16px !important",
+     "|#__ID__ .subscribe-button|font-weight:600 !important",
+     "|#__ID__ .subscribe-button|line-height:21px",
+     "|#__ID__ .subscribe-button|padding-bottom:10px !important",
+     "|#__ID__ .subscribe-button|padding-left:28px !important",
+     "|#__ID__ .subscribe-button|padding-right:28px !important",
+     "|#__ID__ .subscribe-button|padding-top:10px !important",
+     "|#__ID__ .subscribe-content-plain|align-items:center",
+     "|#__ID__ .subscribe-content-plain|display:flex",
+     "|#__ID__ .subscribe-content-plain|flex-direction:row",
+     "|#__ID__ .subscribe-content-plain|gap:20px",
+     "|#__ID__ .subscribe-content-plain|width:100%",
+     "|#__ID__ .subscribe-description|color:#ffffff !important",
+     "|#__ID__ .subscribe-description|font-family:var(--headlinefont) !important",
+     "|#__ID__ .subscribe-description|font-size:16px !important",
+     "|#__ID__ .subscribe-description|font-weight:400 !important",
+     "|#__ID__ .subscribe-description|margin-bottom:20px !important",
+     "|#__ID__ .subscribe-description|text-align:left !important",
+     "|#__ID__ .subscribe-email-input::placeholder|color:#33333399 !important",
+     "|#__ID__ .subscribe-email-input::placeholder|font-family:var(--headlinefont) !important",
+     "|#__ID__ .subscribe-email-input::placeholder|text-align:left !important",
+     "|#__ID__ .subscribe-email-input|border-radius:12px 0 0 12px !important",
+     "|#__ID__ .subscribe-email-input|border:none",
+     "|#__ID__ .subscribe-email-input|color:#333333 !important",
+     "|#__ID__ .subscribe-email-input|font-family:var(--headlinefont) !important",
+     "|#__ID__ .subscribe-email-input|font-weight:400 !important",
+     "|#__ID__ .subscribe-email-input|padding-bottom:16px !important",
+     "|#__ID__ .subscribe-email-input|padding-left:20px !important",
+     "|#__ID__ .subscribe-email-input|padding-right:20px !important",
+     "|#__ID__ .subscribe-email-input|padding-top:16px !important",
+     "|#__ID__ .subscribe-email-input|text-align:left !important",
+     "|#__ID__ .subscribe-form-plain|flex:0 0 50%",
+     "|#__ID__ .subscribe-form-plain|min-width:0",
+     "|#__ID__ .subscribe-icon-section|background-color:#475467 !important",
+     "|#__ID__ .subscribe-success-message|font-family:var(--headlinefont) !important",
+     "|#__ID__ .subscribe-text-section|display:flex",
+     "|#__ID__ .subscribe-text-section|flex-direction:column",
+     "|#__ID__ .subscribe-text-section|flex:0 0 50%",
+     "|#__ID__ .subscribe-text-section|gap:8px",
+     "|#__ID__ .subscribe-title|color:#ffffff !important",
+     "|#__ID__ .subscribe-title|font-family:var(--headlinefont) !important",
+     "|#__ID__ .subscribe-title|font-size:24px !important",
+     "|#__ID__ .subscribe-title|font-weight:600 !important",
+     "|#__ID__ .subscribe-title|text-align:left !important",
+     "|#__ID__ .subscribe-wrapper-plain|align-items:center",
+     "|#__ID__ .subscribe-wrapper-plain|background:#344054 !important",
+     "|#__ID__ .subscribe-wrapper-plain|display:flex",
+     "|#__ID__ .subscribe-wrapper-plain|gap:40px",
+     "|#__ID__ .subscribe-wrapper-plain|margin:0 auto",
+     "|#__ID__ .subscribe-wrapper-plain|max-width:100%",
+     "|#__ID__ .subscribe-wrapper-plain|min-height:120px",
+     "|#__ID__ .subscribe-wrapper-plain|padding:30px 40px",
+     "|#__ID__ .subscribe-wrapper|align-items:center",
+     "|#__ID__ .subscribe-wrapper|background:#344054 !important",
+     "|#__ID__ .subscribe-wrapper|display:flex",
+     "|#__ID__ .subscribe-wrapper|gap:30px",
+     "|#__ID__ .subscribe-wrapper|height:256px",
+     "|#__ID__ .subscribe-wrapper|margin:0 auto",
+     "|#__ID__ .subscribe-wrapper|max-width:100%",
+     "|.--mobile #__ID__ .subscribe-button|align-items:center",
+     "|.--mobile #__ID__ .subscribe-button|display:flex",
+     "|.--mobile #__ID__ .subscribe-button|font-size:14px !important",
+     "|.--mobile #__ID__ .subscribe-button|margin-bottom:0px !important",
+     "|.--mobile #__ID__ .subscribe-button|margin-left:0px !important",
+     "|.--mobile #__ID__ .subscribe-button|margin-right:0px !important",
+     "|.--mobile #__ID__ .subscribe-button|margin-top:0px !important",
+     "|.--mobile #__ID__ .subscribe-button|padding-bottom:0px !important",
+     "|.--mobile #__ID__ .subscribe-button|padding-left:0px !important",
+     "|.--mobile #__ID__ .subscribe-button|padding-right:0px !important",
+     "|.--mobile #__ID__ .subscribe-button|padding-top:0px !important",
+     "|.--mobile #__ID__ .subscribe-content-plain|flex-direction:column",
+     "|.--mobile #__ID__ .subscribe-content-plain|gap:20px",
+     "|.--mobile #__ID__ .subscribe-content|padding-right:0px",
+     "|.--mobile #__ID__ .subscribe-description|margin-bottom:0px !important",
+     "|.--mobile #__ID__ .subscribe-description|margin-left:0px !important",
+     "|.--mobile #__ID__ .subscribe-description|margin-right:0px !important",
+     "|.--mobile #__ID__ .subscribe-description|padding-bottom:0px !important",
+     "|.--mobile #__ID__ .subscribe-description|padding-left:0px !important",
+     "|.--mobile #__ID__ .subscribe-description|padding-right:0px !important",
+     "|.--mobile #__ID__ .subscribe-description|padding-top:0px !important",
+     "|.--mobile #__ID__ .subscribe-email-input|margin-bottom:0px !important",
+     "|.--mobile #__ID__ .subscribe-email-input|margin-left:0px !important",
+     "|.--mobile #__ID__ .subscribe-email-input|margin-right:0px !important",
+     "|.--mobile #__ID__ .subscribe-email-input|padding-bottom:0px !important",
+     "|.--mobile #__ID__ .subscribe-email-input|padding-left:0px !important",
+     "|.--mobile #__ID__ .subscribe-email-input|padding-right:0px !important",
+     "|.--mobile #__ID__ .subscribe-email-input|padding-top:0px !important",
+     "|.--mobile #__ID__ .subscribe-form-plain|min-width:auto",
+     "|.--mobile #__ID__ .subscribe-form-plain|width:100%",
+     "|.--mobile #__ID__ .subscribe-icon-section|margin-bottom:0px !important",
+     "|.--mobile #__ID__ .subscribe-icon-section|margin-left:0px !important",
+     "|.--mobile #__ID__ .subscribe-icon-section|margin-right:0px !important",
+     "|.--mobile #__ID__ .subscribe-icon-section|padding-bottom:0px !important",
+     "|.--mobile #__ID__ .subscribe-icon-section|padding-left:0px !important",
+     "|.--mobile #__ID__ .subscribe-icon-section|padding-right:0px !important",
+     "|.--mobile #__ID__ .subscribe-icon-section|padding-top:0px !important",
+     "|.--mobile #__ID__ .subscribe-title|margin-bottom:0px !important",
+     "|.--mobile #__ID__ .subscribe-title|margin-left:0px !important",
+     "|.--mobile #__ID__ .subscribe-title|margin-right:0px !important",
+     "|.--mobile #__ID__ .subscribe-title|padding-bottom:0px !important",
+     "|.--mobile #__ID__ .subscribe-title|padding-left:0px !important",
+     "|.--mobile #__ID__ .subscribe-title|padding-right:0px !important",
+     "|.--mobile #__ID__ .subscribe-title|padding-top:0px !important",
+     "|.--mobile #__ID__ .subscribe-wrapper-plain|flex-direction:column",
+     "|.--mobile #__ID__ .subscribe-wrapper-plain|gap:20px",
+     "|.--mobile #__ID__ .subscribe-wrapper-plain|padding:30px 20px",
+     "|.--mobile #__ID__ .subscribe-wrapper-plain|text-align:center",
+     "|.--mobile #__ID__ .subscribe-wrapper|flex-direction:column",
+     "|.--mobile #__ID__ .subscribe-wrapper|gap:20px",
+     "|.--mobile #__ID__ .subscribe-wrapper|height:100%",
+     "|.--mobile #__ID__ .subscribe-wrapper|padding-top:20px",
+     "|.--mobile #__ID__ .subscribe-wrapper|text-align:center",
+     "|.--tablet #__ID__ .subscribe-button|padding-bottom:10px !important",
+     "|.--tablet #__ID__ .subscribe-button|padding-left:28px !important",
+     "|.--tablet #__ID__ .subscribe-button|padding-right:28px !important",
+     "|.--tablet #__ID__ .subscribe-button|padding-top:10px !important",
+     "|.--tablet #__ID__ .subscribe-description|margin-bottom:20px !important",
+     "|.--tablet #__ID__ .subscribe-email-input|padding-bottom:16px !important",
+     "|.--tablet #__ID__ .subscribe-email-input|padding-left:20px !important",
+     "|.--tablet #__ID__ .subscribe-email-input|padding-right:20px !important",
+     "|.--tablet #__ID__ .subscribe-email-input|padding-top:16px !important"
+    ]
+   },
+   {
+    "deltas": [
+     [
+      "extra.blogSubscribeOption.backgroundColor",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.title.fontColor",
+      "var(--zr2)"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.title.fontFamily",
+      "var(--zr2)"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.title.fontSize",
+      0
+     ],
+     [
+      "extra.blogSubscribeFormStyle.title.fontWeight",
+      "#123456"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.description.fontColor",
+      ""
+     ],
+     [
+      "extra.blogSubscribeFormStyle.description.fontSize",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.description.fontWeight",
+      ""
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.fontWeight",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.paddingBottom.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.paddingTop.value",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.paddingLeft.value",
+      ""
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.fontWeight",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.paddingTop.value",
+      4
+     ],
+     [
+      "extra.blogSubscribeFormStyle.background.selectedOption",
+      "zr1"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.background.bgColor",
+      null
+     ]
+    ],
+    "count": 177,
+    "sha256": "a8f473f4ae54828918c16a9c8e76e3baa5a7187eda7c4edc5f2439a9f437a792"
+   },
+   {
+    "deltas": [
+     [
+      "extra.blogSubscribeFormStyle.title.fontFamily",
+      "var(--zr2)"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.title.textAlign",
+      ""
+     ],
+     [
+      "extra.blogSubscribeFormStyle.description.fontColor",
+      "#123456"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.fontFamily",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.fontWeight",
+      ""
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.borderRadius",
+      4
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.paddingBottom.value",
+      23
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.fontFamily",
+      "zr1"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.fontWeight",
+      "zr1"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.textAlign",
+      "#123456"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.fontColor",
+      ""
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.borderRadius",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.paddingBottom.value",
+      4
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.paddingTop.value",
+      ""
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.paddingLeft.value",
+      23
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.paddingRight.value",
+      4
+     ],
+     [
+      "extra.blogSubscribeFormStyle.background.bgColor",
+      "var(--zr2)"
+     ]
+    ],
+    "count": 181,
+    "sha256": "36f770ffe0def88f54226da0030a0214f7e93ccf4030b5a453997407936ebe15"
+   },
+   {
+    "deltas": [
+     [
+      "extra.blogSubscribeFormStyle.title.fontFamily",
+      "zr1"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.title.textAlign",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.description.fontSize",
+      ""
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.backgroundColor",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.fontSize",
+      ""
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.fontWeight",
+      "zr1"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.borderRadius",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.paddingTop.value",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.paddingLeft.value",
+      "0"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.fontFamily",
+      null
+     ]
+    ],
+    "count": 178,
+    "sha256": "22aa93d9dc113b3b6941d27b3943d6fe79094db2fe671d2c927f52ac664753e3"
+   },
+   {
+    "deltas": [
+     [
+      "extra.blogSubscribeFormStyle.title.fontSize",
+      23
+     ],
+     [
+      "extra.blogSubscribeFormStyle.description.fontColor",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.description.marginBottom.value",
+      "0"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.fontFamily",
+      "#123456"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.fontSize",
+      4
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.borderRadius",
+      0
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.paddingLeft.value",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.fontFamily",
+      "#123456"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.fontColor",
+      "var(--zr2)"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.borderRadius",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.paddingRight.value",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.background.bgColor",
+      null
+     ]
+    ],
+    "count": 179,
+    "sha256": "4577ea7ce465ac357c43effd632abe33e5047e27850c90734ffe2ac911cac513"
+   },
+   {
+    "deltas": [
+     [
+      "extra.blogSubscribeFormStyle.title.fontWeight",
+      "#123456"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.title.textAlign",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.description.fontColor",
+      "var(--zr2)"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.description.fontSize",
+      "0"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.fontColor",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.fontFamily",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.paddingTop.value",
+      11
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.fontFamily",
+      "zr1"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.fontWeight",
+      "var(--zr2)"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.textAlign",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.paddingBottom.value",
+      null
+     ]
+    ],
+    "count": 181,
+    "sha256": "ef4d1c2aaf9765e08f49e82533bde9f290fa5f2934166da0048f15ba524d9897"
+   },
+   {
+    "deltas": [
+     [
+      "extra.blogSubscribeFormStyle.title.fontWeight",
+      ""
+     ],
+     [
+      "extra.blogSubscribeFormStyle.title.textAlign",
+      "zr1"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.description.fontFamily",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.blogSubscribeFormStyle.description.fontSize",
+      0
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.backgroundColor",
+      "#123456"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.borderRadius",
+      11
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.paddingLeft.value",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.fontFamily",
+      "var(--zr2)"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.fontColor",
+      "#123456"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.paddingTop.value",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.paddingRight.value",
+      23
+     ],
+     [
+      "extra.blogSubscribeFormStyle.background.selectedOption",
+      {
+       "$absent": true
+      }
+     ]
+    ],
+    "count": 180,
+    "sha256": "0a243ca4515db2fb8005fef7abd7228d103ac2ff90b21f7674380ce2e59c2ff7"
+   },
+   {
+    "deltas": [
+     [
+      "extra.blogSubscribeOption.backgroundColor",
+      "#123456"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.title.fontSize",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.title.textAlign",
+      "#123456"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.description.fontColor",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.blogSubscribeFormStyle.description.textAlign",
+      ""
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.fontFamily",
+      "var(--zr2)"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.fontSize",
+      0
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.fontWeight",
+      "#123456"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.paddingBottom.value",
+      4
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.fontFamily",
+      "var(--zr2)"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.textAlign",
+      "#123456"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.background.selectedOption",
+      "color"
+     ]
+    ],
+    "count": 184,
+    "sha256": "b20583ce6cb5b0e654b5d1dfb5cdcc1376ba95d149ee22e40fdb51ab231e4c0c"
+   },
+   {
+    "deltas": [
+     [
+      "extra.blogSubscribeFormStyle.description.fontColor",
+      "zr1"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.paddingBottom.value",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.paddingLeft.value",
+      4
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.paddingRight.value",
+      11
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.fontFamily",
+      {
+       "$absent": true
+      }
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.fontWeight",
+      ""
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.borderRadius",
+      "0"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.paddingBottom.value",
+      23
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.paddingRight.value",
+      11
+     ],
+     [
+      "extra.blogSubscribeFormStyle.background.bgColor",
+      null
+     ]
+    ],
+    "count": 182,
+    "sha256": "b6caaf7acfee7fb8e93b4be3967afce3d7c85e6dc1dbc386c6d2c45ab5e3a934"
+   },
+   {
+    "deltas": [
+     [
+      "extra.blogSubscribeFormStyle.title.fontColor",
+      null
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.backgroundColor",
+      ""
+     ],
+     [
+      "extra.blogSubscribeFormStyle.button.paddingTop.value",
+      "0"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.borderRadius",
+      11
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.paddingBottom.value",
+      "0"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.paddingTop.value",
+      "0"
+     ],
+     [
+      "extra.blogSubscribeFormStyle.form.paddingRight.value",
+      "0"
+     ]
+    ],
+    "count": 185,
+    "sha256": "48d01509b36b0df6ff7df18de2e01776cdf253b2dd16f508e7eae8d9725b2b47"
+   }
   ]
  }
 }
