@@ -36,6 +36,8 @@ const CHANGES = [
   { tool: 'update_custom_color', args: { colorId: A, expectedName: 'TEST-A', value: '#222222' }, write: 'PUT /brand-boards/custom-colors/{loc}/{id}', ...listOf('customColors') },
   { tool: 'set_custom_font_fallback', args: { fontId: A, expectedName: 'TEST-A', fallback: 'sans-serif' }, write: 'PATCH /brand-boards/custom-fonts/{loc}/{id}', ...listOf('customFonts') },
   { tool: 'import_custom_colors', args: { colors: [{ name: 'New', value: '#333333' }] }, write: 'POST /brand-boards/custom-colors/import', ...listOf('customColors'), apply: (s, b) => { s.rows.push({ _id: ID('n'), ...b.colors[0] }); }, adds: true },
+  { tool: 'update_pickup_location', args: { pickupId: A, expectedName: 'TEST-A', name: 'New' }, write: 'POST /store/pickup-store', ...listOf('data') },
+  { tool: 'update_pickup_location', title: 'update_pickup_location, the switch alone', args: { pickupId: A, expectedName: 'TEST-A', isActive: true }, write: 'PATCH /store/pickup-store/update-active', ...((l) => { l.state.rows[0].isActive = false; return l; })(listOf('data')) },
   { tool: 'update_shipping_profile', args: { profileId: A, expectedName: 'TEST-A', name: 'New' }, write: 'PUT /store/shipping-profile/{id}', ...listOf('data') },
   { tool: 'edit_redirects', args: { op: 'update', redirectId: A, path: '/test-a', target: 'https://example.com/new' }, write: 'PATCH /funnels/lookup/redirect/{id}', ...listOf('data') },
   { tool: 'upsert_blog_taxonomy', args: { kind: 'category', id: A, expectedName: 'TEST-A', name: 'New' }, write: 'PUT /blogs/categories/{id}', ...listOf('categories', 'label') },

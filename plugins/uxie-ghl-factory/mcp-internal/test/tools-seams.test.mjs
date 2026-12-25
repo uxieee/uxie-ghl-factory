@@ -15,6 +15,7 @@ import { makeCalendarTools } from '../core/calendar-tools.mjs';
 import { makeBrandKitTools } from '../core/brand-kit-tools.mjs';
 import { makeEmailTemplateTools } from '../core/email-template-tools.mjs';
 import { makeStoreTools } from '../core/store-tools.mjs';
+import { makeImportTools } from '../core/import-tools.mjs';
 import { makeBlogTools } from '../core/blog-tools.mjs';
 import { makePlatformTools } from '../core/platform-tools.mjs';
 import { makeMarketplaceTools } from '../core/marketplace-tools.mjs';
@@ -34,6 +35,7 @@ const SEAMS = [
   ['makeBrandKitTools', 'brand-kit-tools.mjs', makeBrandKitTools],
   ['makeEmailTemplateTools', 'email-template-tools.mjs', makeEmailTemplateTools],
   ['makeStoreTools', 'store-tools.mjs', makeStoreTools],
+  ['makeImportTools', 'import-tools.mjs', makeImportTools],
   ['makeBlogTools', 'blog-tools.mjs', makeBlogTools],
   ['makePlatformTools', 'platform-tools.mjs', makePlatformTools],
   ['makeMarketplaceTools', 'marketplace-tools.mjs', makeMarketplaceTools],

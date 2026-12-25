@@ -190,7 +190,7 @@ export function makeStoreTools(deps) {
     },
     {
       name: 'update_pickup_location',
-      description: describe('update_pickup_location', 'Change one pickup location, or switch it on or off (POST /store/pickup-store with _id, and PATCH /store/pickup-store/update-active) — risk: write. Give only what changes; the rest is sent as HighLevel holds it now. One that is on can be chosen in the checkout of each store. Refuses unless a fresh list shows exactly that id AND expectedName. Preview without confirm; with confirm it changes and reads the list back.'),
+      description: describe('update_pickup_location', 'Change one pickup location, or switch it on or off (POST /store/pickup-store with _id, and PATCH /store/pickup-store/update-active) — risk: write. Give only what changes; the rest is sent as HighLevel holds it now. One that is on can be chosen in the checkout of each store. Refuses unless a fresh list shows exactly that id AND expectedName. Preview without confirm; with confirm it changes and reads the list back (proof: the two requests stand in the code of the app, and each change is read back).'),
       inputSchema: schema({
         locationId: z.string(), pickupId: z.string(), expectedName: z.string().min(1),
         name: z.string().min(1).max(200).optional(),
