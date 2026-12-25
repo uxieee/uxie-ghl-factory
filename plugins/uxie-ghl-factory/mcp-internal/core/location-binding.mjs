@@ -240,7 +240,7 @@ const TURNS = /^\$?(ne|neq|nin|nor|not|none|not[_-]?(in|eq|equals?)|is[_-]?not|m
 const wordsOf = (k) => String(k).replace(/([a-z0-9])([A-Z])/g, '$1 $2').split(/[^A-Za-z0-9!]+/).filter(Boolean), turnsIn = (k) => TURNS.test(String(k).trim()) || String(k).includes('!') || wordsOf(k).some((w) => TURNS.test(w));
 const FILTER = /filter|quer(y|ies)|criteri|condition|where|segment|^(must|should|bool|and|or|rules?)$/, LOGIC = /^(condition|operator|comparator|comparison|op|matchtype|logic|group|grouptype|relation|type|mode|join|combinator)$/;
 /** What a group says about its rows: only "all of them" keeps an account row in force. "or", "none", "not" and every unknown word can reach the other accounts. A `type` or `mode` can say something else ("contact"), so there only a turning word counts. */
-const groupTurns = (o) => Object.entries(o).some(([k, x]) => (turnsIn(k) && typeof x !== 'object' && meansYes(x)) || (typeof x === 'string' && LOGIC.test(bare(k)) && (/^(type|mode)$/.test(bare(k)) ? turnsIn(x) || /^(or|any|should)$/i.test(x.trim()) : !/^(and|all|must|eq|equals?|&&)?$/i.test(x.trim()))));
+const groupTurns = (o) => Object.entries(o).some(([k, x]) => (turnsIn(k) && typeof x !== 'object' && meansYes(x)) || (LOGIC.test(bare(k)) && [x].flat().some((w) => typeof w === 'string' && (/^(type|mode)$/.test(bare(k)) ? turnsIn(w) || /^(or|any|should)$/i.test(w.trim()) : !/^(and|all|must|eq|equals?|&&)?$/i.test(w.trim())))));
 const NOT_THIS = { test: (k) => { const w = String(k).trim(); return TURNS.test(w) || /^\$?(gte?|lte?|exists|regex)$/i.test(w) || (w.startsWith('$') && !/^\$(eq|in)$/i.test(w)); } };
 /** What may stand behind the name of the account in an address: a number, the place of the value, or a word for "equal". Every other word is refused, because nobody knows what it means. */
 const BEHIND = /^(\d+|values?|\$?(eq|equals?|in|is))$/i;
@@ -352,7 +352,7 @@ function scanBodyLocations(value, allowed) {
       const strange = (row.ids ?? []).find((id) => (row.compared || looksLikeAccount(id)) && !allowed.has(id)); if (strange) { bad.push({ id: strange }); return true; }
     }
     for (const [k, was] of Object.entries(v)) {
-      const x = /^(filters?|filterparams|query|where|conditions?)$/.test(bare(k)) ? parsed(was) ?? was : was;      // a filter can be sent as a text in JSON
+      const x = FILTER.test(bare(k)) ? parsed(was) ?? was : was;      // a filter can be sent as a text in JSON
       if (bare(k) === 'isglobalselectchecked' && meansYes(x)) { bad.push({ everyAccount: true }); return true; }
       // A key with dots or brackets is a path, as in an address: "filter.not.locationId", "locationId[$ne]".
       const path = partsOf(k).map((p) => p.trim()), named = path.length > 1 ? path.findIndex((p) => namesAccount(p)) : -1;

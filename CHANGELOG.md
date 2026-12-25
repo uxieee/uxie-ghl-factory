@@ -13,6 +13,18 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.55.0] — 2026-12-25
+
+**A card search that ignores its pipeline is found before it runs, a renamed pipeline stage is no longer called failed too early, and a webhook test hides one more kind of key.**
+The release text names what nobody has seen in a live account. Say it to the client before you count on it.
+
+What ran in a live test account on 25 December, with a separate read:
+- a workflow whose search names its pipeline in the rows (the way our tool writes it) keeps to that pipeline: the contact with a card there got the next card, the contact with a card in another pipeline went the way "not found". The flat form took the wrong card;
+- the health round of 13 objects, and two jobs in Claude Code (an invoice with its days, a chat bot that is changed).
+
+Not seen live: a reminder that goes out twice (the warning is about how HighLevel starts the two triggers, seen in a live count of the starts), a list that stays old for longer than the first read (the health round saw the first read only),
+a webhook test with a real key of a Facebook page, and a filter on the sub-account in a request that changes something.
+
 ### Added
 - `check_workflow`, a build and an edit report a search for a card whose pipeline stands flat on the step (`FIND_CARD_FLAT`, an error).
   Counted live on 25 December 2026: such a search takes the card of another pipeline, and its log is green.

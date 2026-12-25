@@ -2061,8 +2061,9 @@ function malformedSelectedParkedRows(rows) {
 
 // Re-read the parked roster after a requeue and report which attempted ids have LEFT the step (bl-314). Polled up to
 // four times, 1.5 s apart, because the requeue is processed asynchronously.
-/** pipelineId → { count, at, removedIds, body, before } of the last whole-pipeline PUT edit_pipeline sent in this process (see readBaseWithBackoff). */
-const LAST_PIPELINE_WRITE = new Map();
+/** pipelineId → { count, at, removedIds, body, before } of the last whole-pipeline PUT edit_pipeline sent in this server (see readBaseWithBackoff). */
+const PIPELINE_WRITES = new WeakMap(); // the state of a server → that map
+const lastPipelineWrites = (state) => { if (!PIPELINE_WRITES.has(state)) PIPELINE_WRITES.set(state, new Map()); return PIPELINE_WRITES.get(state); };
 
 async function readBackRequeue(ff, wid, stepId, statusIds, sleep = (ms) => new Promise((r) => setTimeout(r, ms))) {
   let stillParked = statusIds; let polls = 0;
@@ -13378,18 +13379,18 @@ export const TOOLS = [
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, rail: 'ai', state: deps.state });
-      const loc = args.locationId;
+      const loc = args.locationId, lastWrites = lastPipelineWrites(deps.state);
       const readRow = async () => {
         const r = await gw.call('GET', `/opportunities/pipelines?${new URLSearchParams({ locationId: loc })}`);
         if (!r.ok) return { failure: fromHttp(r.status, r.json) };
         return { row: (r.json?.pipelines ?? []).find((p) => p.id === args.pipelineId) ?? null };
       };
-      const first = await readBaseWithBackoff({ read: readRow, lastWrite: LAST_PIPELINE_WRITE.get(args.pipelineId) });
+      const first = await readBaseWithBackoff({ read: readRow, lastWrite: lastWrites.get(args.pipelineId) });
       if (first.failure) return first.failure;
       const row = first.row;
       if (!row) return fail(CODES.VALIDATION_FAILED, `no pipeline ${args.pipelineId} in this location`, 'Check the id with list_account_entities. Nothing was written.');
       if (first.stale) {
-        return fail(CODES.VALIDATION_FAILED, `the pipeline list still shows ${row.stages?.length ?? 0} stages and not what the last edit from this session wrote (${LAST_PIPELINE_WRITE.get(args.pipelineId).count} stages): it still shows an added, removed or changed stage as it was before; it is catching up`,
+        return fail(CODES.VALIDATION_FAILED, `the pipeline list still shows ${row.stages?.length ?? 0} stages and not what the last edit from this session wrote (${lastWrites.get(args.pipelineId).count} stages): it still shows an added, removed or changed stage as it was before; it is catching up`,
           'Wait a few seconds and run the edit again. Writing now would build the whole pipeline from the old list and undo that edit (drop an added stage, bring back a removed one, or put an old name back). Nothing was written.');
       }
       if (String(row.name).trim() !== String(args.expectedName).trim()) {
@@ -13495,9 +13496,9 @@ export const TOOLS = [
       if (!write.ok) return withFailureData(fromHttp(write.status, write.json), { moved });
       // The pipeline list can trail a PUT by a moment: a short read is re-read a few times (about 3 s) before it is called anything.
       const removedNow = plan.removed.map((r) => r.id);
-      const prevWrite = LAST_PIPELINE_WRITE.get(args.pipelineId);
+      const prevWrite = lastWrites.get(args.pipelineId);
       const removedIds = [...new Set([...(prevWrite && Date.now() - prevWrite.at <= RECENT_WRITE_MS ? prevWrite.removedIds ?? [] : []), ...removedNow])];
-      LAST_PIPELINE_WRITE.set(args.pipelineId, { count: plan.body.stages.length, at: Date.now(), removedIds, body: plan.body, before: row });
+      lastWrites.set(args.pipelineId, { count: plan.body.stages.length, at: Date.now(), removedIds, body: plan.body, before: row });
       const after = await readBackWithBackoff({ read: readRow, body: plan.body, before: row, removedIds: removedNow });
       if (after.failure) return after.failure;
       const mismatches = after.mismatches;

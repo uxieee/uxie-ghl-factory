@@ -156840,7 +156840,7 @@ var wordsOf2 = (k) => String(k).replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(/[^
 var turnsIn = (k) => TURNS.test(String(k).trim()) || String(k).includes("!") || wordsOf2(k).some((w) => TURNS.test(w));
 var FILTER = /filter|quer(y|ies)|criteri|condition|where|segment|^(must|should|bool|and|or|rules?)$/;
 var LOGIC = /^(condition|operator|comparator|comparison|op|matchtype|logic|group|grouptype|relation|type|mode|join|combinator)$/;
-var groupTurns = (o) => Object.entries(o).some(([k, x]) => turnsIn(k) && typeof x !== "object" && meansYes(x) || typeof x === "string" && LOGIC.test(bare(k)) && (/^(type|mode)$/.test(bare(k)) ? turnsIn(x) || /^(or|any|should)$/i.test(x.trim()) : !/^(and|all|must|eq|equals?|&&)?$/i.test(x.trim())));
+var groupTurns = (o) => Object.entries(o).some(([k, x]) => turnsIn(k) && typeof x !== "object" && meansYes(x) || LOGIC.test(bare(k)) && [x].flat().some((w) => typeof w === "string" && (/^(type|mode)$/.test(bare(k)) ? turnsIn(w) || /^(or|any|should)$/i.test(w.trim()) : !/^(and|all|must|eq|equals?|&&)?$/i.test(w.trim()))));
 var NOT_THIS = { test: (k) => {
   const w = String(k).trim();
   return TURNS.test(w) || /^\$?(gte?|lte?|exists|regex)$/i.test(w) || w.startsWith("$") && !/^\$(eq|in)$/i.test(w);
@@ -156969,7 +156969,7 @@ function scanBodyLocations(value, allowed) {
       }
     }
     for (const [k, was] of Object.entries(v)) {
-      const x = /^(filters?|filterparams|query|where|conditions?)$/.test(bare(k)) ? parsed(was) ?? was : was;
+      const x = FILTER.test(bare(k)) ? parsed(was) ?? was : was;
       if (bare(k) === "isglobalselectchecked" && meansYes(x)) {
         bad.push({ everyAccount: true });
         return true;
@@ -264411,7 +264411,11 @@ function malformedSelectedParkedRows(rows3) {
   }
   return null;
 }
-var LAST_PIPELINE_WRITE = /* @__PURE__ */ new Map();
+var PIPELINE_WRITES = /* @__PURE__ */ new WeakMap();
+var lastPipelineWrites = (state2) => {
+  if (!PIPELINE_WRITES.has(state2)) PIPELINE_WRITES.set(state2, /* @__PURE__ */ new Map());
+  return PIPELINE_WRITES.get(state2);
+};
 async function readBackRequeue(ff, wid, stepId, statusIds, sleep = (ms) => new Promise((r) => setTimeout(r, ms))) {
   let stillParked = statusIds;
   let polls = 0;
@@ -275040,20 +275044,20 @@ var TOOLS2 = [
     ],
     handler: async (args, deps) => guard(async () => {
       const gw = deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state });
-      const loc2 = args.locationId;
+      const loc2 = args.locationId, lastWrites = lastPipelineWrites(deps.state);
       const readRow = async () => {
         const r = await gw.call("GET", `/opportunities/pipelines?${new URLSearchParams({ locationId: loc2 })}`);
         if (!r.ok) return { failure: fromHttp(r.status, r.json) };
         return { row: (r.json?.pipelines ?? []).find((p2) => p2.id === args.pipelineId) ?? null };
       };
-      const first = await readBaseWithBackoff({ read: readRow, lastWrite: LAST_PIPELINE_WRITE.get(args.pipelineId) });
+      const first = await readBaseWithBackoff({ read: readRow, lastWrite: lastWrites.get(args.pipelineId) });
       if (first.failure) return first.failure;
       const row = first.row;
       if (!row) return fail(CODES.VALIDATION_FAILED, `no pipeline ${args.pipelineId} in this location`, "Check the id with list_account_entities. Nothing was written.");
       if (first.stale) {
         return fail(
           CODES.VALIDATION_FAILED,
-          `the pipeline list still shows ${row.stages?.length ?? 0} stages and not what the last edit from this session wrote (${LAST_PIPELINE_WRITE.get(args.pipelineId).count} stages): it still shows an added, removed or changed stage as it was before; it is catching up`,
+          `the pipeline list still shows ${row.stages?.length ?? 0} stages and not what the last edit from this session wrote (${lastWrites.get(args.pipelineId).count} stages): it still shows an added, removed or changed stage as it was before; it is catching up`,
           "Wait a few seconds and run the edit again. Writing now would build the whole pipeline from the old list and undo that edit (drop an added stage, bring back a removed one, or put an old name back). Nothing was written."
         );
       }
@@ -275169,9 +275173,9 @@ var TOOLS2 = [
       const write2 = await gw.call("PUT", `/opportunities/pipelines/${encodeURIComponent(args.pipelineId)}?${new URLSearchParams({ locationId: loc2 })}`, plan2.body);
       if (!write2.ok) return withFailureData2(fromHttp(write2.status, write2.json), { moved });
       const removedNow = plan2.removed.map((r) => r.id);
-      const prevWrite = LAST_PIPELINE_WRITE.get(args.pipelineId);
+      const prevWrite = lastWrites.get(args.pipelineId);
       const removedIds = [.../* @__PURE__ */ new Set([...prevWrite && Date.now() - prevWrite.at <= RECENT_WRITE_MS ? prevWrite.removedIds ?? [] : [], ...removedNow])];
-      LAST_PIPELINE_WRITE.set(args.pipelineId, { count: plan2.body.stages.length, at: Date.now(), removedIds, body: plan2.body, before: row });
+      lastWrites.set(args.pipelineId, { count: plan2.body.stages.length, at: Date.now(), removedIds, body: plan2.body, before: row });
       const after = await readBackWithBackoff({ read: readRow, body: plan2.body, before: row, removedIds: removedNow });
       if (after.failure) return after.failure;
       const mismatches = after.mismatches;

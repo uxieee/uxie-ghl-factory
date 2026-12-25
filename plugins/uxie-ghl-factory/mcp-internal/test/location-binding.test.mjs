@@ -616,3 +616,9 @@ test('raw_request: a row that nobody knows, a group that is no "and", a word bes
   const flat = [['filters[0][field]', 'locationId'], ['filters[0][operator]', 'eq'], ['filters[0][value]', PERMITTED]]; assert.equal(url(flat), undefined); assert.equal(url([...flat, ['logic', 'and']]), undefined); assert.equal(url([...flat, ['type', 'contact']]), undefined);
   for (const more of [['exclude', 'true'], ['not', '1'], ['logic', 'or'], ['operator', 'nor'], ['negate', 'yes'], ['type', 'not']]) assert.equal(url([...flat, more]), NO, more.join('='));
 });
+
+test('raw_request: a filter that is sent as a text in JSON is read under each name of a filter, and a joining word in a list counts', () => {
+  const NO = CODES.LOCATION_FORBIDDEN, body = (b) => checkLocationBinding(raw({ method: 'POST', path: '/contacts/search', body: { locationId: PERMITTED, ...b } }))?.code, row = (operator, value = PERMITTED) => JSON.stringify([{ field: 'locationId', operator, value }]);
+  for (const name of ['filters', 'searchFilters', 'criteria', 'rules', 'segmentRules', 'where', 'conditions']) { assert.equal(body({ [name]: row('ne') }), NO, name); assert.equal(body({ [name]: row('eq', FOREIGN20) }), NO, name); assert.equal(body({ [name]: row('eq') }), undefined, name); }
+  assert.equal(body({ logic: ['and', 'or'], filters: JSON.parse(row('eq')) }), NO); assert.equal(body({ logic: ['and'], filters: JSON.parse(row('eq')) }), undefined); assert.equal(body({ criteria: '[not json' }), undefined);
+});
