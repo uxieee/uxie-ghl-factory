@@ -15929,7 +15929,7 @@
    "family": "steps",
    "title": "if_else",
    "status": "source-derived",
-   "lastVerified": "2026-12-25",
+   "lastVerified": "2026-12-26",
    "summary": "Multi-path container that routes execution by evaluating segment-and-condition groups against contact/runtime state.",
    "meta": {
     "Section": "`internal`",
