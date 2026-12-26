@@ -1,0 +1,48 @@
+# Loyalty programmes and restaurants
+
+Neither area has an official command or a typed tool. Use `raw_request` on the internal server. A write needs `confirm:true` and, because the server does not know who owns these objects, `ownerUnknown: 'checked'`: read the object first and see that it belongs to this account. After each write read again with a separate request.
+
+What stands here was run in a test account in December 2026 and read back, unless a line says something else.
+
+## Loyalty programmes: `/loyalty/{locationId}`
+
+| Job | Request |
+|---|---|
+| list | `GET /loyalty/{locationId}/campaigns` (a plain list) |
+| make | `POST /loyalty/{locationId}/campaigns` with `name`, `storeType: "physical_store"`. It starts as a draft: nobody can join |
+| read, new name, delete | `GET`, `PUT` (`name`), `DELETE /loyalty/{locationId}/campaigns/{id}` |
+| points for joining | `POST /loyalty/{locationId}/earning-rules` with `campaignId`, `type: "create_account"`, `isActive`, `createAccountConfig: {pointCount, allotPointsAfter: "immediately", limits: {setExpiry: false}}` |
+| a discount for points | `POST /loyalty/{locationId}/redemption-rules` with `type: "amount_discount"`, `amountDiscountConfig: {pointsCount, discountValue}` |
+| read the rules | `GET /loyalty/{locationId}/earning-rules/{campaignId}`, `GET /loyalty/{locationId}/redemption-rules/{campaignId}` |
+| a rule on or off | `PATCH /loyalty/{locationId}/earning-rules/toggle-active/{campaignId}/create_account` with `isActive` (the last word is the type of the rule) |
+| customers, numbers | `GET /loyalty/{locationId}/campaign/{id}/customer` (here the word is `campaign`), `GET /loyalty/{locationId}/campaigns/{id}/statistics` |
+
+- The last rule for points cannot be switched off, and a discount cannot be switched off at all. HighLevel answers 400.
+- **Emails of a programme:** `GET /loyalty/{locationId}/campaign/{id}/notifications` is empty until the first save. `POST /loyalty/{locationId}/campaign/{id}/notifications/clone-template {notificationKey, templateName}` makes your own copy of HighLevel's text, and its name is `Default - <templateName>`. `POST /loyalty/{locationId}/campaign/{id}/notifications` with `{notificationKey, notificationType: "email", templateId, userIds: [], active, subject}` puts it at the email. Send `reminderDaysBeforeExpiry` only with `points_expiring` (7, 15 or 30).
+- **In a workflow:** the loyalty starts and steps can be built, but HighLevel skipped the steps in our live run with "This action is not included in the agency plan". Say so before you plan with them.
+- **Not proven:** switching a programme on, a customer who joins, points for a purchase, a reward that somebody uses. Going live is a decision of the owner: ask first.
+
+## Restaurants (backend host, `locationId` in the query of a read)
+
+| Job | Request |
+|---|---|
+| a category: make, change, delete | `POST /restaurants/menus/categories` with `name`, `description`; `PATCH`, `DELETE /restaurants/menus/categories/{id}` |
+| a dish: make | `POST /restaurants/menus/items` with `name`, `basePrice`, `currency`, `categoryId`, `categoryIds`, `active`, `description` |
+| a dish: read, change, delete | `GET`, `PATCH`, `DELETE /restaurants/menus/items/{id}` |
+| the order | `PUT /restaurants/menus/categories/reorder` with `orderedIds`; `PUT /restaurants/menus/items/reorder` with `categoryId`, `orderedIds` |
+| sold out, and there again | `PUT /restaurants/menus/items/{id}/availability` with `available: false, soldOutKind: "MANUAL"`, or `available: true` |
+| how many are left | `PUT /restaurants/menus/items/{id}/quantity` with `baseline`, `dateOverrides: []`; `disable: true` ends the count |
+| several dishes hidden or shown | `PUT /restaurants/menus/items/bulk/active` with `itemIds`, `active` |
+| choices, such as a topping | `POST /restaurants/menus/modifier-groups` with `name`, `minSelections`, `maxSelections`, `sortOrder`, `options: [{name, priceDelta, soldOut}]`; at a dish with `PUT /restaurants/menus/modifier-groups/{id}/items {attach, detach}` |
+| taxes of a dish | `PUT /restaurants/menus/items/{id}/taxes` with `isTaxesEnabled`, `taxes`, `taxInclusive` (`inclusive`, `exclusive`, `global`) |
+| where a dish is sold | `PATCH /restaurants/menus/items/{id}/channels` with `channel`, `included`. The dish keeps only the places where it is **not** sold (`excludedChannels`) |
+| a floor plan with tables | `POST /restaurants/floor/plans/quick-setup` with `planName`, `tableCount`, `labelPrefix`, `startingNumber`, `defaultCapacity` |
+| the menu or the hours on another website | `/restaurants/locations/{locationId}/widgets` (services host): `POST`, `PUT` with the whole body, `DELETE` |
+
+- **Can be read:** `/restaurants/online-presence`, `/restaurants/orders`, `/restaurants/orders/counts`, `/restaurants/fulfillment/pickup-settings`, `/restaurants/fulfillment/delivery-settings`, `/restaurants/fulfillment/dine-in-settings`, `/restaurants/payments-settings`, `/restaurants/reservations/settings`, `/restaurants/reservations/notifications`, `/restaurants/overview/metrics`, `/restaurants/menus/publish-state`, `/restaurants/menus/qr-code`.
+- **A reservation writes to the staff** by email, text and in the app, and these notices are on from the start. Read `/restaurants/reservations/notifications` and get a yes before you make or cancel one, also a test.
+- **Not proven:** reservations, orders, the public page, a publish of the menu, coupons, and everything with money.
+
+## Field services (jobs, visits, staff)
+
+In our test account the whole service answers 404: HighLevel has to switch it on. Try one read first. A 404 there means "not switched on", not "wrong address". No request of this area was run.

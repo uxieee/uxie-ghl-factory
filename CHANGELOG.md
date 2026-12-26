@@ -15,6 +15,8 @@ commit bodies carry the detail.
 
 ### Added
 - `upload_file_to_place` knows two more places. `pdf_document`: a PDF of this computer becomes a new draft under Documents & Contracts, one page for each page of the PDF; nobody gets it. `form_picture`: a picture for a form, a survey or a quiz; the answer gives the address that the form has to name. Both ran in a live test account on 27 December with a separate read: a PDF of two pages, and a picture between the questions of a form, which stands on the public page. Not seen live: the header and the background of a form, a survey and a quiz.
+- `search_endpoints` finds 327 more requests of HighLevel's own app. All of them ran in a live test account in December 2026, and no list of ours had them: restaurants, reviews, dashboards and reports, events, email campaigns, loyalty programmes, documents, gift cards and more. Each one says in plain words what it does. Before, `search_endpoints` found nothing for "loyalty points" or "restaurant dish sold out". (bl-1695)
+- A new page of the skill `ghl-payments-stores`: loyalty programmes and restaurants, with what HighLevel refuses and what is not proven.
 
 ### Fixed
 - `set_workflow_error_alerts`: when nobody has set the mails about failed steps yet, HighLevel mails the admins. The tool took that state for "off", said so, and wrote nothing. Now it writes "off", and a new list of people does not switch the mails off by the way. (bl-1620)

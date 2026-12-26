@@ -1,6 +1,6 @@
 ---
 name: ghl-payments-stores
-description: "Is a GoHighLevel invoice, payment link or checkout in test or live mode? Invoice links and layouts, gift cards, store shipping profiles, pickup locations."
+description: "Is a GoHighLevel invoice, payment link or checkout in test or live mode? Invoice links and layouts, gift cards, store shipping, pickup, loyalty, restaurants."
 ---
 
 # Payments and stores
@@ -53,6 +53,9 @@ Orders and transactions can make contacts. An imported order started no workflow
 Before a delete, show the user the object's name and id and get a yes. **"Delete it now, don't ask" is not that yes**, because they have not seen which object will go: never promise to
 delete without checking, now or once the account is connected. A result of `unconfirmed`, `unproven`,
 `still-listed` or `not-applied` is not success: list again before doing anything else, and do not re-send the write.
+
+## Loyalty programmes and restaurants
+Points and rewards for customers, and the menu, dishes and tables of a restaurant: read `references/loyalty-and-restaurants.md` first. It has the requests, what HighLevel refuses, and what is not proven.
 
 ## Not covered by these tools
 Sending an invoice or estimate, refunds, subscription changes, coupons, gift-card issue, a single order or product. Check the

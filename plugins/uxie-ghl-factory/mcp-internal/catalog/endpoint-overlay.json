@@ -2299,6 +2299,1326 @@
       "reach": "proven",
       "summary": "Counts by call status and by length for the same body as get-all-phone-calls-new.",
       "note": "A POST that only reads. The average length divides by all calls, also those of 0 seconds."
+    },
+    "POST /affiliate-manager/affiliate-campaign/v2/external-validate": {
+      "summary": "Check a partner link on an outside page, as the tracking script does it.",
+      "reach": "proven"
+    },
+    "GET /affiliate-manager/affiliate-campaign/{locationId}/affiliates/{affiliateId}": {
+      "summary": "The campaigns of one partner (affiliate), with the referral links.",
+      "reach": "proven"
+    },
+    "POST /affiliate-manager/affiliates/external-lead": {
+      "summary": "Send a lead that came through a partner link on an outside page.",
+      "reach": "proven"
+    },
+    "DELETE /affiliate-manager/{locationId}/affiliates/{affiliateId}": {
+      "summary": "Delete a partner (affiliate).",
+      "reach": "proven"
+    },
+    "DELETE /affiliate-manager/{locationId}/campaigns/{campaignId}": {
+      "summary": "Delete an affiliate campaign.",
+      "reach": "proven"
+    },
+    "PUT /affiliate-manager/{locationId}/campaigns/{campaignId}": {
+      "summary": "Change an affiliate campaign.",
+      "reach": "proven"
+    },
+    "GET /affiliate-manager/{locationId}/location-customization/affiliate-portal-settings": {
+      "summary": "Settings of the affiliate portal.",
+      "reach": "proven"
+    },
+    "GET /affiliate-manager/{locationId}/stats/overall": {
+      "summary": "Affiliate numbers in all: clicks, leads, sales, commissions.",
+      "reach": "proven"
+    },
+    "GET /agent-studio/agents/variables/options": {
+      "summary": "The variables that an AI agent of Agent Studio can use.",
+      "reach": "proven"
+    },
+    "POST /agent-studio/agents/versions/clone/{versionId}": {
+      "summary": "Copy a version of an AI agent (Agent Studio).",
+      "reach": "proven"
+    },
+    "GET /agent-studio/agents/versions/{versionId}": {
+      "summary": "Read one version of a workflow-style AI agent (Agent Studio).",
+      "reach": "proven"
+    },
+    "GET /agent-studio/agents/{agentId}/versions": {
+      "summary": "List: version of a workflow-style AI agent (Agent Studio).",
+      "reach": "proven"
+    },
+    "GET /agent-studio/model-provider/options": {
+      "summary": "The AI models that an agent of Agent Studio can use.",
+      "reach": "proven"
+    },
+    "GET /ai-wrapper/usage/breakdown": {
+      "summary": "AI usage and cost, split by product.",
+      "reach": "proven"
+    },
+    "GET /ai-wrapper/usage/limits/location/summary": {
+      "summary": "The AI spending limit of the sub-account and what is used of it.",
+      "reach": "proven"
+    },
+    "GET /ai-wrapper/usage/limits/location/users": {
+      "summary": "The AI spending limits of the users.",
+      "reach": "proven"
+    },
+    "GET /ai-wrapper/usage/summary": {
+      "summary": "AI usage and cost in all.",
+      "reach": "proven"
+    },
+    "GET /ai-wrapper/usage/time-series": {
+      "summary": "AI usage and cost per day.",
+      "reach": "proven"
+    },
+    "GET /ai-wrapper/usage/transactions": {
+      "summary": "The single AI charges.",
+      "reach": "proven"
+    },
+    "POST /blogs/comments": {
+      "summary": "Make a blog comment.",
+      "reach": "proven"
+    },
+    "POST /blogs/comments/bulk": {
+      "summary": "Approve, hide or delete several blog comments at once.",
+      "reach": "proven"
+    },
+    "GET /blogs/comments/settings/recipient-options": {
+      "summary": "Who can get the emails about new blog comments.",
+      "reach": "proven"
+    },
+    "GET /blogs/comments/thread": {
+      "summary": "A blog comment with its answers.",
+      "reach": "proven"
+    },
+    "POST /blogs/comments/{commentId}/approve": {
+      "summary": "Approve one blog comment.",
+      "reach": "proven"
+    },
+    "POST /blogs/posts/move": {
+      "summary": "Move a blog post to another blog of the sub-account.",
+      "reach": "proven"
+    },
+    "POST /bulk-actions/duplicates": {
+      "summary": "Find duplicate contacts, by email, phone or name.",
+      "reach": "proven"
+    },
+    "POST /bulk-actions/duplicates/reject": {
+      "summary": "Say that found contacts are no duplicates.",
+      "reach": "proven"
+    },
+    "POST /calendars/events/get-appointments": {
+      "summary": "The appointments list with filters, page by page.",
+      "reach": "proven",
+      "kind": "read"
+    },
+    "POST /calendars/one-time-slug/{calendarId}": {
+      "summary": "Make a one-time booking link of a calendar.",
+      "reach": "proven"
+    },
+    "GET /clientclub/{locationId}/access-grants": {
+      "summary": "List: grant of a client portal access role (who has which role, and until when).",
+      "reach": "proven"
+    },
+    "PATCH /clientclub/{locationId}/access-grants": {
+      "summary": "Give a client portal access role to a contact, or take it away.",
+      "reach": "proven"
+    },
+    "GET /clientclub/{locationId}/access-groups": {
+      "summary": "List: client portal access role.",
+      "reach": "proven"
+    },
+    "POST /clientclub/{locationId}/access-groups": {
+      "summary": "Make a client portal access role.",
+      "reach": "proven"
+    },
+    "DELETE /clientclub/{locationId}/access-groups/{accessGroupId}": {
+      "summary": "Delete a client portal access role.",
+      "reach": "proven"
+    },
+    "GET /clientclub/{locationId}/access-groups/{accessGroupId}": {
+      "summary": "Read one client portal access role.",
+      "reach": "proven"
+    },
+    "PATCH /clientclub/{locationId}/access-groups/{accessGroupId}": {
+      "summary": "Change a client portal access role.",
+      "reach": "proven"
+    },
+    "GET /contacts/attribution/aggregate": {
+      "summary": "Contacts by source (attribution report).",
+      "reach": "proven"
+    },
+    "POST /contacts/bulk/restore": {
+      "summary": "Bring deleted contacts back.",
+      "reach": "proven"
+    },
+    "POST /contacts/merge": {
+      "summary": "Merge duplicate contacts into one. Cannot be taken back.",
+      "reach": "proven",
+      "kind": "destructive"
+    },
+    "POST /contacts/views": {
+      "summary": "Make a smart list (saved contact view).",
+      "reach": "proven"
+    },
+    "GET /contacts/views/current": {
+      "summary": "The smart list that is open for this user.",
+      "reach": "proven"
+    },
+    "DELETE /contacts/views/{viewId}": {
+      "summary": "Delete a smart list (saved contact view).",
+      "reach": "proven"
+    },
+    "GET /contacts/views/{viewId}": {
+      "summary": "Read one smart list (saved contact view).",
+      "reach": "proven"
+    },
+    "PATCH /contacts/views/{viewId}": {
+      "summary": "Change a smart list (saved contact view).",
+      "reach": "proven"
+    },
+    "GET /contacts/{locationId}/deleted": {
+      "summary": "The deleted contacts that can still be restored.",
+      "reach": "proven"
+    },
+    "PUT /conversations/messages/internal-comment/{internalCommentId}": {
+      "summary": "Change an internal comment in a conversation.",
+      "reach": "proven"
+    },
+    "POST /documents": {
+      "summary": "Make a document of a contact (file list).",
+      "reach": "proven"
+    },
+    "GET /documents/search": {
+      "summary": "Search the documents (files) of the contacts.",
+      "reach": "proven"
+    },
+    "DELETE /documents/{documentId}": {
+      "summary": "Delete a document of a contact (file list).",
+      "reach": "proven"
+    },
+    "PUT /documents/{documentId}": {
+      "summary": "Change a document of a contact (file list).",
+      "reach": "proven"
+    },
+    "GET /domains/reselling/domain/check-availability": {
+      "summary": "Is a domain name free, and what does it cost?",
+      "reach": "proven"
+    },
+    "POST /domains/reselling/domain/suggestions": {
+      "summary": "Free domain names that are like a word.",
+      "reach": "proven",
+      "kind": "read"
+    },
+    "POST /emails/builder/import-template": {
+      "summary": "Import an email template from HTML or from another service.",
+      "reach": "proven"
+    },
+    "POST /emails/schedule": {
+      "summary": "Make an email campaign (scheduled email).",
+      "reach": "proven"
+    },
+    "PUT /emails/schedule/action/cancel/{locationId}/{scheduleId}": {
+      "summary": "Cancel a scheduled email campaign.",
+      "reach": "proven"
+    },
+    "PUT /emails/schedule/action/toggle-archive/{locationId}/{scheduleId}": {
+      "summary": "Put an email campaign into the archive, or bring it back.",
+      "reach": "proven"
+    },
+    "GET /emails/schedule/all": {
+      "summary": "List the email campaigns and folders.",
+      "reach": "proven"
+    },
+    "POST /emails/schedule/clone": {
+      "summary": "Copy an email campaign.",
+      "reach": "proven"
+    },
+    "POST /emails/schedule/folder": {
+      "summary": "Make a folder of email campaigns.",
+      "reach": "proven"
+    },
+    "POST /emails/schedule/folder/rename": {
+      "summary": "Give a folder of email campaigns a new name.",
+      "reach": "proven"
+    },
+    "DELETE /emails/schedule/folder/{locationId}/{folderId}": {
+      "summary": "Delete a folder of email campaigns.",
+      "reach": "proven"
+    },
+    "PUT /emails/schedule/meta/{scheduleId}": {
+      "summary": "Give an email campaign a new name.",
+      "reach": "proven"
+    },
+    "POST /emails/schedule/move": {
+      "summary": "Move an email campaign into a folder.",
+      "reach": "proven"
+    },
+    "POST /emails/schedule/start": {
+      "summary": "Send or schedule an email campaign. It goes to real contacts.",
+      "reach": "proven"
+    },
+    "DELETE /emails/schedule/{locationId}/{scheduleId}": {
+      "summary": "Delete an email campaign (scheduled email).",
+      "reach": "proven"
+    },
+    "GET /emails/schedule/{locationId}/{scheduleId}": {
+      "summary": "Read one email campaign (scheduled email).",
+      "reach": "proven"
+    },
+    "POST /emails/sequences": {
+      "summary": "Make an email sequence.",
+      "reach": "proven"
+    },
+    "POST /emails/sequences/clone": {
+      "summary": "Copy an email sequence.",
+      "reach": "proven"
+    },
+    "GET /emails/sequences/paginated": {
+      "summary": "List the email sequences.",
+      "reach": "proven"
+    },
+    "DELETE /emails/sequences/{locationId}/{sequenceId}": {
+      "summary": "Delete an email sequence.",
+      "reach": "proven"
+    },
+    "GET /emails/sequences/{locationId}/{sequenceId}": {
+      "summary": "Read one email sequence.",
+      "reach": "proven"
+    },
+    "PATCH /emails/sequences/{locationId}/{sequenceId}": {
+      "summary": "Change an email sequence.",
+      "reach": "proven"
+    },
+    "DELETE /events-management/add-ons/{eventId}/{addOnId}": {
+      "summary": "Delete an add-on of an event.",
+      "reach": "proven"
+    },
+    "PUT /events-management/add-ons/{eventId}/{addOnId}": {
+      "summary": "Change an add-on of an event.",
+      "reach": "proven"
+    },
+    "POST /events-management/attendees": {
+      "summary": "Make an event attendee (guest).",
+      "reach": "proven"
+    },
+    "GET /events-management/attendees/export": {
+      "summary": "Export the attendees of an event.",
+      "reach": "proven"
+    },
+    "PATCH /events-management/attendees/visibility": {
+      "summary": "Show or hide attendees in the event app.",
+      "reach": "proven"
+    },
+    "GET /events-management/attendees/{attendeeId}": {
+      "summary": "Read one event attendee (guest).",
+      "reach": "proven"
+    },
+    "POST /events-management/attendees/{attendeeId}/resend-confirmation": {
+      "summary": "Send the event confirmation to an attendee again.",
+      "reach": "proven"
+    },
+    "GET /events-management/check-in/feed": {
+      "summary": "The latest check-ins of an event.",
+      "reach": "proven"
+    },
+    "GET /events-management/check-in/metrics": {
+      "summary": "Check-in numbers of an event.",
+      "reach": "proven"
+    },
+    "GET /events-management/check-in/staff": {
+      "summary": "The staff who may check guests in.",
+      "reach": "proven"
+    },
+    "PATCH /events-management/event/{eventId}/archive": {
+      "summary": "Put an event into the archive.",
+      "reach": "proven"
+    },
+    "PATCH /events-management/event/{eventId}/client-portal/discoverability": {
+      "summary": "Show an event in the client portal, or hide it.",
+      "reach": "proven"
+    },
+    "GET /events-management/event/{eventId}/client-portal/enablement": {
+      "summary": "Can the event be shown in the client portal?",
+      "reach": "proven"
+    },
+    "GET /events-management/event/{eventId}/copy-status": {
+      "summary": "How far is the copy of an event?",
+      "reach": "proven"
+    },
+    "POST /events-management/event/{eventId}/duplicate": {
+      "summary": "Copy an event.",
+      "reach": "proven"
+    },
+    "GET /events-management/events/{eventId}/advertisements": {
+      "summary": "List: advertisement in the event app.",
+      "reach": "proven"
+    },
+    "POST /events-management/events/{eventId}/advertisements": {
+      "summary": "Make an advertisement in the event app.",
+      "reach": "proven"
+    },
+    "DELETE /events-management/events/{eventId}/advertisements/{advertisementId}": {
+      "summary": "Delete an advertisement in the event app.",
+      "reach": "proven"
+    },
+    "PUT /events-management/events/{eventId}/advertisements/{advertisementId}": {
+      "summary": "Change an advertisement in the event app.",
+      "reach": "proven"
+    },
+    "PUT /events-management/events/{eventId}/sponsors/tiers/order": {
+      "summary": "Change the order of the sponsor tiers of an event.",
+      "reach": "proven"
+    },
+    "PATCH /events-management/exhibitors/{eventId}/reorder": {
+      "summary": "Change the order of the exhibitors of an event.",
+      "reach": "proven"
+    },
+    "POST /events-management/settings/{eventId}/attendee-app/sections": {
+      "summary": "Add a section to the attendee app of an event.",
+      "reach": "proven"
+    },
+    "POST /events-management/settings/{eventId}/validate-slug": {
+      "summary": "Is this web address free for the event page?",
+      "reach": "proven",
+      "kind": "read"
+    },
+    "PATCH /events-management/speakers/{eventId}/reorder": {
+      "summary": "Change the order of the speakers of an event.",
+      "reach": "proven"
+    },
+    "PATCH /events-management/speakers/{eventId}/{speakerId}/visibility": {
+      "summary": "Show or hide a speaker of an event.",
+      "reach": "proven"
+    },
+    "PATCH /events-management/tickets/reorder": {
+      "summary": "Change the order of the tickets of an event.",
+      "reach": "proven"
+    },
+    "PATCH /events-management/tickets/{ticketId}/pause": {
+      "summary": "Stop the sale of a ticket for a while.",
+      "reach": "proven"
+    },
+    "PATCH /events-management/tickets/{ticketId}/resume": {
+      "summary": "Start the sale of a paused ticket again.",
+      "reach": "proven"
+    },
+    "GET /invoices/contact/{contactId}/opportunity/{opportunityId}": {
+      "summary": "The invoices of a contact for one opportunity.",
+      "reach": "proven"
+    },
+    "POST /invoices/download": {
+      "summary": "Get an invoice as a PDF file.",
+      "reach": "proven"
+    },
+    "GET /invoices/estimate/dashboard": {
+      "summary": "Numbers of the estimates: sent, accepted, declined.",
+      "reach": "proven"
+    },
+    "PATCH /invoices/estimate/{estimateId}/status": {
+      "summary": "Mark an estimate as accepted, declined or sent, by hand.",
+      "reach": "proven"
+    },
+    "POST /invoices/invoice-items/manual-tax-zones": {
+      "summary": "Work out the taxes of invoice lines for an address.",
+      "reach": "proven"
+    },
+    "POST /locations/{locationId}/customFields/{customFieldId}/restore": {
+      "summary": "Bring a deleted custom field back.",
+      "reach": "proven"
+    },
+    "POST /locations/{locationId}/customValues/delete": {
+      "summary": "Delete several custom values at once.",
+      "reach": "proven",
+      "kind": "destructive"
+    },
+    "PUT /locations/{locationId}/customValues/{customValueId}/restore": {
+      "summary": "Bring a deleted custom value back.",
+      "reach": "proven"
+    },
+    "PUT /locations/{locationId}/tags/{tagId}/restore": {
+      "summary": "Bring a deleted tag back.",
+      "reach": "proven"
+    },
+    "PUT /locations/{locationId}/tasks/{taskId}/restore": {
+      "summary": "Bring a deleted task back.",
+      "reach": "proven"
+    },
+    "GET /loyalty/{locationId}/campaign/{campaignId}/customer": {
+      "summary": "List: customer of a loyalty programme with the points.",
+      "reach": "proven"
+    },
+    "GET /loyalty/{locationId}/campaign/{campaignId}/notifications": {
+      "summary": "List: email of a loyalty programme.",
+      "reach": "proven"
+    },
+    "POST /loyalty/{locationId}/campaign/{campaignId}/notifications": {
+      "summary": "Save an email of a loyalty programme: template, subject, on or off.",
+      "reach": "proven"
+    },
+    "POST /loyalty/{locationId}/campaign/{campaignId}/notifications/clone-template": {
+      "summary": "Make an own copy of HighLevel's text for an email of a loyalty programme.",
+      "reach": "proven"
+    },
+    "PATCH /loyalty/{locationId}/campaign/{campaignId}/notifications/toggle-active/signup": {
+      "summary": "Switch the email for new members of a loyalty programme on or off.",
+      "reach": "proven"
+    },
+    "GET /loyalty/{locationId}/campaigns": {
+      "summary": "List: loyalty programme.",
+      "reach": "proven"
+    },
+    "POST /loyalty/{locationId}/campaigns": {
+      "summary": "Make a loyalty programme.",
+      "reach": "proven"
+    },
+    "POST /loyalty/{locationId}/campaigns/duplicate": {
+      "summary": "Copy a loyalty programme.",
+      "reach": "proven"
+    },
+    "DELETE /loyalty/{locationId}/campaigns/{campaignId}": {
+      "summary": "Delete a loyalty programme.",
+      "reach": "proven"
+    },
+    "GET /loyalty/{locationId}/campaigns/{campaignId}": {
+      "summary": "Read one loyalty programme.",
+      "reach": "proven"
+    },
+    "PUT /loyalty/{locationId}/campaigns/{campaignId}": {
+      "summary": "Change a loyalty programme.",
+      "reach": "proven"
+    },
+    "GET /loyalty/{locationId}/campaigns/{campaignId}/statistics": {
+      "summary": "Numbers of a loyalty programme: members, points, rewards.",
+      "reach": "proven"
+    },
+    "POST /loyalty/{locationId}/earning-rules": {
+      "summary": "Make a loyalty rule for earning points.",
+      "reach": "proven"
+    },
+    "PATCH /loyalty/{locationId}/earning-rules/toggle-active/{campaignId}/create_account": {
+      "summary": "Switch a loyalty rule for points on or off.",
+      "reach": "proven"
+    },
+    "GET /loyalty/{locationId}/earning-rules/{campaignId}": {
+      "summary": "The rules for earning points of one loyalty programme.",
+      "reach": "proven"
+    },
+    "PUT /loyalty/{locationId}/earning-rules/{earningRuleId}": {
+      "summary": "Change a loyalty rule for earning points.",
+      "reach": "proven"
+    },
+    "POST /loyalty/{locationId}/redemption-rules": {
+      "summary": "Make a loyalty reward for points.",
+      "reach": "proven"
+    },
+    "PATCH /loyalty/{locationId}/redemption-rules/toggle-active/{campaignId}/free_product": {
+      "summary": "Switch a loyalty reward (free product) on or off.",
+      "reach": "proven"
+    },
+    "GET /loyalty/{locationId}/redemption-rules/{campaignId}": {
+      "summary": "The rewards for points of one loyalty programme.",
+      "reach": "proven"
+    },
+    "GET /medias/get-signed-url": {
+      "summary": "A private link to load one media file down.",
+      "reach": "proven"
+    },
+    "GET /medias/grouped-usage/location": {
+      "summary": "Media storage by kind of file.",
+      "reach": "proven"
+    },
+    "GET /medias/location/usage": {
+      "summary": "How much media storage the sub-account uses.",
+      "reach": "proven"
+    },
+    "GET /medias/stock-images/search": {
+      "summary": "Search free stock photos for the media library.",
+      "reach": "proven"
+    },
+    "DELETE /objects/{objectId}": {
+      "summary": "Delete an own custom object.",
+      "reach": "proven"
+    },
+    "POST /objects/{objectId}/records/delete": {
+      "summary": "Delete several records of a custom object at once.",
+      "reach": "proven",
+      "kind": "destructive"
+    },
+    "GET /opportunities/attribution/revenueOpp": {
+      "summary": "Revenue of opportunities by source (attribution report).",
+      "reach": "proven"
+    },
+    "POST /payment-links/send/contacts": {
+      "summary": "Send a payment link to contacts by email or text.",
+      "reach": "proven"
+    },
+    "DELETE /payment-links/{paymentLinkId}": {
+      "summary": "Delete a payment link.",
+      "reach": "proven"
+    },
+    "POST /products/gift-cards/bulk": {
+      "summary": "Issue gift cards to several contacts at once.",
+      "reach": "proven"
+    },
+    "POST /products/gift-cards/category": {
+      "summary": "Make a gift card category.",
+      "reach": "proven"
+    },
+    "GET /products/gift-cards/category/list": {
+      "summary": "List: gift card category.",
+      "reach": "proven"
+    },
+    "GET /products/gift-cards/list": {
+      "summary": "List the issued gift cards.",
+      "reach": "proven"
+    },
+    "PUT /products/gift-cards/product/action/{productId}": {
+      "summary": "Switch a gift card product on or off, or show it in the online store.",
+      "reach": "proven"
+    },
+    "POST /products/gift-cards/product/create-or-update": {
+      "summary": "Make or change a gift card product with its prices.",
+      "reach": "proven"
+    },
+    "GET /products/gift-cards/product/list": {
+      "summary": "List: gift card product.",
+      "reach": "proven"
+    },
+    "DELETE /products/gift-cards/product/{productId}": {
+      "summary": "Delete a gift card product.",
+      "reach": "proven"
+    },
+    "PUT /products/gift-cards/product/{productId}": {
+      "summary": "Change a gift card product.",
+      "reach": "proven"
+    },
+    "POST /products/gift-cards/template": {
+      "summary": "Make a gift card design.",
+      "reach": "proven"
+    },
+    "GET /products/gift-cards/template/list": {
+      "summary": "List: gift card design.",
+      "reach": "proven"
+    },
+    "GET /products/gift-cards/{giftCardId}/with-transaction": {
+      "summary": "One issued gift card with its balance and history.",
+      "reach": "proven"
+    },
+    "POST /proposals/document/clone": {
+      "summary": "Copy a document (proposal, contract).",
+      "reach": "proven"
+    },
+    "POST /proposals/document/download": {
+      "summary": "Get a document (proposal, contract) as a PDF file.",
+      "reach": "proven"
+    },
+    "DELETE /proposals/document/{documentId}": {
+      "summary": "Delete a document (proposal, contract).",
+      "reach": "proven"
+    },
+    "PUT /proposals/document/{documentId}": {
+      "summary": "Change a document (proposal, contract).",
+      "reach": "proven"
+    },
+    "GET /proposals/settings/{locationId}": {
+      "summary": "Settings for documents and contracts of the sub-account.",
+      "reach": "proven"
+    },
+    "POST /proposals/templates/clone/{locationId}/{templateId}": {
+      "summary": "Copy a document template.",
+      "reach": "proven"
+    },
+    "GET /proposals/templates/content-library/custom-content-count": {
+      "summary": "How many own contents the document library holds.",
+      "reach": "proven"
+    },
+    "GET /proposals/templates/content-library/recent": {
+      "summary": "The contents of the document library that were used last.",
+      "reach": "proven"
+    },
+    "POST /proposals/templates/publish": {
+      "summary": "Publish a document template.",
+      "reach": "proven"
+    },
+    "POST /proposals/templates/to-proposal/{locationId}/{templateId}": {
+      "summary": "Make a document out of a template.",
+      "reach": "proven"
+    },
+    "POST /proposals/templates/to-template/{locationId}/{templateId}": {
+      "summary": "Make a template out of a document.",
+      "reach": "proven"
+    },
+    "POST /proposals/templates/unpublish": {
+      "summary": "Take back the publishing of a document template.",
+      "reach": "proven"
+    },
+    "DELETE /proposals/templates/{templateId}": {
+      "summary": "Delete a document template (proposal, contract).",
+      "reach": "proven"
+    },
+    "GET /proposals/templates/{templateId}": {
+      "summary": "Read one document template (proposal, contract).",
+      "reach": "proven"
+    },
+    "DELETE /qr-code/{qrCodeId}": {
+      "summary": "Delete a QR code.",
+      "reach": "proven"
+    },
+    "PATCH /qr-code/{qrCodeId}": {
+      "summary": "Change a QR code.",
+      "reach": "proven"
+    },
+    "GET /reporting/custom-metrics": {
+      "summary": "List: own calculated metric.",
+      "reach": "proven"
+    },
+    "POST /reporting/custom-metrics": {
+      "summary": "Make an own calculated metric.",
+      "reach": "proven"
+    },
+    "POST /reporting/custom-metrics/preview": {
+      "summary": "Try the formula of an own metric: the value for a time range.",
+      "reach": "proven",
+      "kind": "read"
+    },
+    "DELETE /reporting/custom-metrics/{customMetricId}": {
+      "summary": "Delete an own calculated metric.",
+      "reach": "proven"
+    },
+    "GET /reporting/custom-metrics/{customMetricId}": {
+      "summary": "Read one own calculated metric.",
+      "reach": "proven"
+    },
+    "PUT /reporting/custom-metrics/{customMetricId}": {
+      "summary": "Change an own calculated metric.",
+      "reach": "proven"
+    },
+    "GET /reporting/dashboards": {
+      "summary": "List: dashboard.",
+      "reach": "proven"
+    },
+    "POST /reporting/dashboards": {
+      "summary": "Make a dashboard.",
+      "reach": "proven"
+    },
+    "POST /reporting/dashboards/automations/appointments": {
+      "summary": "Data of a dashboard widget about appointments.",
+      "reach": "proven",
+      "kind": "read"
+    },
+    "POST /reporting/dashboards/crm/opportunities": {
+      "summary": "Data of a dashboard widget about opportunities.",
+      "reach": "proven",
+      "kind": "read"
+    },
+    "GET /reporting/dashboards/widgets-definitions": {
+      "summary": "The kinds of widgets that a dashboard can show.",
+      "reach": "proven"
+    },
+    "GET /reporting/dashboards/widgets/breadcrumbs": {
+      "summary": "The widgets in the path of a dashboard drill-down.",
+      "reach": "proven"
+    },
+    "DELETE /reporting/dashboards/{dashboardId}": {
+      "summary": "Delete a dashboard.",
+      "reach": "proven"
+    },
+    "GET /reporting/dashboards/{dashboardId}": {
+      "summary": "Read one dashboard.",
+      "reach": "proven"
+    },
+    "PUT /reporting/dashboards/{dashboardId}": {
+      "summary": "Change a dashboard.",
+      "reach": "proven"
+    },
+    "POST /reporting/dashboards/{dashboardId}/breadcrumb-widgets": {
+      "summary": "Add widgets to a dashboard.",
+      "reach": "proven"
+    },
+    "POST /reporting/dashboards/{dashboardId}/duplicate": {
+      "summary": "Copy a dashboard.",
+      "reach": "proven"
+    },
+    "PUT /reporting/dashboards/{dashboardId}/favorites": {
+      "summary": "Mark a dashboard as a favourite.",
+      "reach": "proven"
+    },
+    "GET /reporting/dashboards/{dashboardId}/permissions": {
+      "summary": "List: who may see a dashboard.",
+      "reach": "proven"
+    },
+    "POST /reporting/dashboards/{dashboardId}/permissions": {
+      "summary": "Say who may see or change a dashboard.",
+      "reach": "proven"
+    },
+    "PUT /reporting/dashboards/{dashboardId}/quick-filters": {
+      "summary": "Save the quick filters of a dashboard.",
+      "reach": "proven"
+    },
+    "GET /reporting/dashboards/{dashboardId}/sticky-notes": {
+      "summary": "List: sticky note on a dashboard.",
+      "reach": "proven"
+    },
+    "POST /reporting/dashboards/{dashboardId}/sticky-notes": {
+      "summary": "Make a sticky note on a dashboard.",
+      "reach": "proven"
+    },
+    "DELETE /reporting/dashboards/{dashboardId}/sticky-notes/{stickyNoteId}": {
+      "summary": "Delete a sticky note on a dashboard.",
+      "reach": "proven"
+    },
+    "PATCH /reporting/dashboards/{dashboardId}/sticky-notes/{stickyNoteId}": {
+      "summary": "Change a sticky note on a dashboard.",
+      "reach": "proven"
+    },
+    "GET /reporting/dashboards/{dashboardId}/versions": {
+      "summary": "List: saved version of a dashboard.",
+      "reach": "proven"
+    },
+    "POST /reporting/dashboards/{dashboardId}/versions/commit": {
+      "summary": "Save the present state of a dashboard as a version.",
+      "reach": "proven"
+    },
+    "GET /reporting/dashboards/{dashboardId}/versions/{version}": {
+      "summary": "Read one saved version of a dashboard.",
+      "reach": "proven"
+    },
+    "POST /reporting/dashboards/{dashboardId}/versions/{version}/restore": {
+      "summary": "Bring an older version of a dashboard back.",
+      "reach": "proven"
+    },
+    "GET /reporting/dashboards/{dashboardId}/widgets": {
+      "summary": "List: widget of a dashboard.",
+      "reach": "proven"
+    },
+    "POST /reporting/opportunities/sales-velocity": {
+      "summary": "Sales velocity of a pipeline: how fast deals bring money.",
+      "reach": "proven",
+      "kind": "read"
+    },
+    "POST /reporting/reports": {
+      "summary": "Make a custom report.",
+      "reach": "proven"
+    },
+    "DELETE /reporting/reports/{reportId}": {
+      "summary": "Delete a custom report.",
+      "reach": "proven"
+    },
+    "GET /reporting/reports/{reportId}": {
+      "summary": "Read one custom report.",
+      "reach": "proven"
+    },
+    "GET /reporting/reports/{reportId}/schedule": {
+      "summary": "List: email schedule of a custom report.",
+      "reach": "proven"
+    },
+    "PUT /reporting/reports/{reportId}/schedule": {
+      "summary": "Plan the emails of a custom report: when, and to whom.",
+      "reach": "proven"
+    },
+    "POST /reporting/reports/{reportId}/schedule/test": {
+      "summary": "Send a test email of a custom report.",
+      "reach": "proven"
+    },
+    "GET /reputation/ai-agents": {
+      "summary": "List: AI agent that answers reviews.",
+      "reach": "proven"
+    },
+    "POST /reputation/ai-agents": {
+      "summary": "Make a AI agent that answers reviews.",
+      "reach": "proven"
+    },
+    "POST /reputation/ai-agents/preview": {
+      "summary": "Try an answer of the review AI agent.",
+      "reach": "proven"
+    },
+    "GET /reputation/ai-agents/preview/{previewId}": {
+      "summary": "Read the tried answer of the review AI agent.",
+      "reach": "proven"
+    },
+    "DELETE /reputation/ai-agents/{aiAgentId}": {
+      "summary": "Delete a AI agent that answers reviews.",
+      "reach": "proven"
+    },
+    "PUT /reputation/ai-agents/{aiAgentId}": {
+      "summary": "Change a AI agent that answers reviews.",
+      "reach": "proven"
+    },
+    "GET /reputation/ai-reviews/summary/default/status": {
+      "summary": "Is the AI summary of the reviews ready?",
+      "reach": "proven"
+    },
+    "POST /reputation/ai-reviews/summary/filtered/generate": {
+      "summary": "Make an AI summary of chosen reviews.",
+      "reach": "proven"
+    },
+    "GET /reputation/ai-reviews/summary/filtered/status": {
+      "summary": "Is the AI summary of chosen reviews ready?",
+      "reach": "proven"
+    },
+    "DELETE /reputation/builder/template": {
+      "summary": "Delete a design of a review picture or poster.",
+      "reach": "proven"
+    },
+    "GET /reputation/builder/template": {
+      "summary": "List: design of a review picture or poster.",
+      "reach": "proven"
+    },
+    "POST /reputation/builder/template": {
+      "summary": "Make a design of a review picture or poster.",
+      "reach": "proven"
+    },
+    "PUT /reputation/builder/template": {
+      "summary": "Change a design of a review picture or poster.",
+      "reach": "proven"
+    },
+    "GET /reputation/builder/template/default": {
+      "summary": "The standard design of a review picture or poster.",
+      "reach": "proven"
+    },
+    "GET /reputation/builder/template/download": {
+      "summary": "Load a review picture or poster down.",
+      "reach": "proven"
+    },
+    "DELETE /reputation/competitor-analysis": {
+      "summary": "Delete a competitor in the review comparison.",
+      "reach": "proven"
+    },
+    "GET /reputation/competitor-analysis": {
+      "summary": "List the competitors of the review comparison.",
+      "reach": "proven"
+    },
+    "GET /reputation/competitor-analysis/analysis-status": {
+      "summary": "Is the comparison with competitors ready?",
+      "reach": "proven"
+    },
+    "GET /reputation/competitor-analysis/competitive-grid": {
+      "summary": "The comparison with competitors as a table.",
+      "reach": "proven"
+    },
+    "POST /reputation/competitor-analysis/virtual": {
+      "summary": "Add a competitor by hand to the review comparison.",
+      "reach": "proven"
+    },
+    "DELETE /reputation/reviews": {
+      "summary": "Delete a review.",
+      "reach": "proven"
+    },
+    "PUT /reputation/reviews": {
+      "summary": "Change a review that was added by hand.",
+      "reach": "proven"
+    },
+    "POST /reputation/reviews/manual": {
+      "summary": "Add a review by hand.",
+      "reach": "proven"
+    },
+    "POST /reputation/reviews/spam": {
+      "summary": "Mark a review as spam, or take the mark away.",
+      "reach": "proven"
+    },
+    "DELETE /reputation/settings/review-request/email/template": {
+      "summary": "Delete an email template of a review request.",
+      "reach": "proven"
+    },
+    "POST /reputation/settings/review-request/email/template": {
+      "summary": "Make an email template of a review request.",
+      "reach": "proven"
+    },
+    "PUT /reputation/settings/review-request/email/template": {
+      "summary": "Change an email template of a review request.",
+      "reach": "proven"
+    },
+    "POST /reputation/settings/review-request/email/template/clone": {
+      "summary": "Copy an email template of a review request.",
+      "reach": "proven"
+    },
+    "DELETE /reputation/settings/review-request/sms/template": {
+      "summary": "Delete a text message template of a review request.",
+      "reach": "proven"
+    },
+    "POST /reputation/settings/review-request/sms/template": {
+      "summary": "Make a text message template of a review request.",
+      "reach": "proven"
+    },
+    "PUT /reputation/settings/review-request/sms/template": {
+      "summary": "Change a text message template of a review request.",
+      "reach": "proven"
+    },
+    "POST /reputation/settings/review-request/sms/template/clone": {
+      "summary": "Copy a text message template of a review request.",
+      "reach": "proven"
+    },
+    "GET /reputation/video-collectors": {
+      "summary": "List: video testimonial collector.",
+      "reach": "proven"
+    },
+    "POST /reputation/video-collectors/default": {
+      "summary": "Make a video testimonial collector with the standard texts.",
+      "reach": "proven"
+    },
+    "DELETE /reputation/video-collectors/{videoCollectorId}": {
+      "summary": "Delete a video testimonial collector.",
+      "reach": "proven"
+    },
+    "GET /reputation/video-collectors/{videoCollectorId}": {
+      "summary": "Read one video testimonial collector.",
+      "reach": "proven"
+    },
+    "PUT /reputation/video-collectors/{videoCollectorId}": {
+      "summary": "Change a video testimonial collector.",
+      "reach": "proven"
+    },
+    "POST /reputation/video-collectors/{videoCollectorId}/clone": {
+      "summary": "Copy a video testimonial collector.",
+      "reach": "proven"
+    },
+    "POST /reputation/video-collectors/{videoCollectorId}/questions": {
+      "summary": "Save the questions of a video testimonial collector.",
+      "reach": "proven"
+    },
+    "DELETE /reputation/widgets/configs": {
+      "summary": "Delete a review widget.",
+      "reach": "proven"
+    },
+    "GET /reputation/widgets/configs": {
+      "summary": "Read one review widget.",
+      "reach": "proven"
+    },
+    "PUT /reputation/widgets/configs": {
+      "summary": "Change or publish a review widget.",
+      "reach": "proven"
+    },
+    "GET /reputation/widgets/configs/all": {
+      "summary": "List the review widgets.",
+      "reach": "proven"
+    },
+    "POST /reputation/widgets/configs/preview": {
+      "summary": "Make a draft of a review widget.",
+      "reach": "proven"
+    },
+    "PUT /reputation/widgets/configs/preview": {
+      "summary": "Change the draft of a review widget.",
+      "reach": "proven"
+    },
+    "GET /restaurants/floor/plans": {
+      "summary": "List: restaurant floor plan.",
+      "reach": "proven"
+    },
+    "POST /restaurants/floor/plans": {
+      "summary": "Make a restaurant floor plan.",
+      "reach": "proven"
+    },
+    "PUT /restaurants/floor/plans/order": {
+      "summary": "Change the order of the restaurant floor plans.",
+      "reach": "proven"
+    },
+    "POST /restaurants/floor/plans/quick-setup": {
+      "summary": "Make a restaurant floor plan with its tables in one step.",
+      "reach": "proven"
+    },
+    "GET /restaurants/floor/tables": {
+      "summary": "List: restaurant table.",
+      "reach": "proven"
+    },
+    "PUT /restaurants/floor/{floorPlanId}": {
+      "summary": "Change a restaurant floor plan.",
+      "reach": "proven"
+    },
+    "POST /restaurants/floor/{floorPlanId}/delete": {
+      "summary": "Delete a restaurant floor plan.",
+      "reach": "proven",
+      "kind": "destructive"
+    },
+    "POST /restaurants/floor/{floorPlanId}/duplicate": {
+      "summary": "Copy a restaurant floor plan with its tables.",
+      "reach": "proven"
+    },
+    "GET /restaurants/fulfillment/delivery-settings": {
+      "summary": "Restaurant settings for delivery.",
+      "reach": "proven"
+    },
+    "GET /restaurants/fulfillment/dine-in-settings": {
+      "summary": "Restaurant settings for eating at the table.",
+      "reach": "proven"
+    },
+    "GET /restaurants/fulfillment/pickup-settings": {
+      "summary": "Restaurant settings for pickup.",
+      "reach": "proven"
+    },
+    "GET /restaurants/locations/{locationId}/widgets": {
+      "summary": "List: restaurant menu or hours widget for another website.",
+      "reach": "proven"
+    },
+    "POST /restaurants/locations/{locationId}/widgets": {
+      "summary": "Make a restaurant menu or hours widget for another website.",
+      "reach": "proven"
+    },
+    "DELETE /restaurants/locations/{locationId}/widgets/{widgetId}": {
+      "summary": "Delete a restaurant menu or hours widget for another website.",
+      "reach": "proven"
+    },
+    "GET /restaurants/locations/{locationId}/widgets/{widgetId}": {
+      "summary": "Read one restaurant menu or hours widget for another website.",
+      "reach": "proven"
+    },
+    "PUT /restaurants/locations/{locationId}/widgets/{widgetId}": {
+      "summary": "Change a restaurant menu or hours widget for another website.",
+      "reach": "proven"
+    },
+    "GET /restaurants/menus/categories": {
+      "summary": "List: restaurant menu category.",
+      "reach": "proven"
+    },
+    "POST /restaurants/menus/categories": {
+      "summary": "Make a restaurant menu category.",
+      "reach": "proven"
+    },
+    "PUT /restaurants/menus/categories/reorder": {
+      "summary": "Change the order of the restaurant menu categories.",
+      "reach": "proven"
+    },
+    "DELETE /restaurants/menus/categories/{categoryId}": {
+      "summary": "Delete a restaurant menu category.",
+      "reach": "proven"
+    },
+    "PATCH /restaurants/menus/categories/{categoryId}": {
+      "summary": "Change a restaurant menu category.",
+      "reach": "proven"
+    },
+    "GET /restaurants/menus/items": {
+      "summary": "List: restaurant dish (menu item).",
+      "reach": "proven"
+    },
+    "POST /restaurants/menus/items": {
+      "summary": "Make a restaurant dish (menu item).",
+      "reach": "proven"
+    },
+    "PUT /restaurants/menus/items/bulk/active": {
+      "summary": "Show or hide several restaurant dishes at once.",
+      "reach": "proven"
+    },
+    "PUT /restaurants/menus/items/reorder": {
+      "summary": "Change the order of the dishes in a restaurant menu category.",
+      "reach": "proven"
+    },
+    "DELETE /restaurants/menus/items/{itemId}": {
+      "summary": "Delete a restaurant dish (menu item).",
+      "reach": "proven"
+    },
+    "PATCH /restaurants/menus/items/{itemId}": {
+      "summary": "Change a restaurant dish (menu item).",
+      "reach": "proven"
+    },
+    "PUT /restaurants/menus/items/{itemId}/availability": {
+      "summary": "Mark a restaurant dish as sold out, or as available again.",
+      "reach": "proven"
+    },
+    "PATCH /restaurants/menus/items/{itemId}/channels": {
+      "summary": "Say where a restaurant dish is sold: table, pickup, direct, delivery apps.",
+      "reach": "proven"
+    },
+    "PUT /restaurants/menus/items/{itemId}/quantity": {
+      "summary": "Say how many portions of a restaurant dish are left.",
+      "reach": "proven"
+    },
+    "GET /restaurants/menus/items/{itemId}/taxes": {
+      "summary": "List: taxes of a restaurant dish.",
+      "reach": "proven"
+    },
+    "PUT /restaurants/menus/items/{itemId}/taxes": {
+      "summary": "Change a taxes of a restaurant dish.",
+      "reach": "proven"
+    },
+    "GET /restaurants/menus/modifier-groups": {
+      "summary": "List: group of choices for a restaurant dish (toppings, sizes).",
+      "reach": "proven"
+    },
+    "POST /restaurants/menus/modifier-groups": {
+      "summary": "Make a group of choices for a restaurant dish (toppings, sizes).",
+      "reach": "proven"
+    },
+    "DELETE /restaurants/menus/modifier-groups/{modifierGroupId}": {
+      "summary": "Delete a group of choices for a restaurant dish (toppings, sizes).",
+      "reach": "proven"
+    },
+    "PATCH /restaurants/menus/modifier-groups/{modifierGroupId}": {
+      "summary": "Change a group of choices for a restaurant dish (toppings, sizes).",
+      "reach": "proven"
+    },
+    "PUT /restaurants/menus/modifier-groups/{modifierGroupId}/items": {
+      "summary": "Put a group of choices (toppings, sizes) at restaurant dishes, or take it away.",
+      "reach": "proven"
+    },
+    "GET /restaurants/menus/publish-state": {
+      "summary": "Is the restaurant menu published, and are there open changes?",
+      "reach": "proven"
+    },
+    "GET /restaurants/menus/qr-code": {
+      "summary": "The QR code of the restaurant menu.",
+      "reach": "proven"
+    },
+    "GET /restaurants/menus/taxes/options": {
+      "summary": "The tax rates that a restaurant dish can use.",
+      "reach": "proven"
+    },
+    "GET /restaurants/online-presence": {
+      "summary": "The public web page of the restaurant.",
+      "reach": "proven"
+    },
+    "GET /restaurants/order-alerts": {
+      "summary": "Who gets a notice about a new restaurant order.",
+      "reach": "proven"
+    },
+    "GET /restaurants/orders": {
+      "summary": "List: restaurant order.",
+      "reach": "proven"
+    },
+    "GET /restaurants/orders/counts": {
+      "summary": "How many restaurant orders there are in each state.",
+      "reach": "proven"
+    },
+    "GET /restaurants/orders/feed": {
+      "summary": "The running restaurant orders.",
+      "reach": "proven"
+    },
+    "GET /restaurants/overview/metrics": {
+      "summary": "Restaurant numbers: orders, sales, reservations.",
+      "reach": "proven"
+    },
+    "GET /restaurants/payments-settings": {
+      "summary": "How restaurant guests can pay.",
+      "reach": "proven"
+    },
+    "POST /restaurants/reservations/blocks": {
+      "summary": "Make a blocked time of restaurant tables.",
+      "reach": "proven"
+    },
+    "DELETE /restaurants/reservations/blocks/{blockId}": {
+      "summary": "Delete a blocked time of restaurant tables.",
+      "reach": "proven"
+    },
+    "PATCH /restaurants/reservations/blocks/{blockId}": {
+      "summary": "Change a blocked time of restaurant tables.",
+      "reach": "proven"
+    },
+    "GET /restaurants/reservations/free-slots": {
+      "summary": "Free times for a restaurant reservation.",
+      "reach": "proven"
+    },
+    "GET /restaurants/reservations/notifications": {
+      "summary": "Which notices a restaurant reservation sends to guests and staff.",
+      "reach": "proven"
+    },
+    "GET /restaurants/reservations/roster": {
+      "summary": "The restaurant reservations of a day by table.",
+      "reach": "proven"
+    },
+    "POST /restaurants/reservations/search": {
+      "summary": "Search the restaurant reservations.",
+      "reach": "proven",
+      "kind": "read"
+    },
+    "GET /restaurants/reservations/settings": {
+      "summary": "Restaurant settings for reservations.",
+      "reach": "proven"
+    },
+    "GET /restaurants/sales-channels": {
+      "summary": "The places where the restaurant sells: table, pickup, direct, delivery apps.",
+      "reach": "proven"
+    },
+    "GET /scoring/profile": {
+      "summary": "List: lead score profile.",
+      "reach": "proven"
+    },
+    "POST /scoring/profile": {
+      "summary": "Make a lead score profile.",
+      "reach": "proven"
+    },
+    "PUT /scoring/profile/{profileId}": {
+      "summary": "Change a lead score profile.",
+      "reach": "proven"
+    },
+    "POST /scoring/score": {
+      "summary": "Give or take lead score points of a contact by hand.",
+      "reach": "proven"
+    },
+    "POST /social-media-posting/filters": {
+      "summary": "Make a saved filter of the social planner.",
+      "reach": "proven"
+    },
+    "GET /social-media-posting/filters/list": {
+      "summary": "List: saved filter of the social planner.",
+      "reach": "proven"
+    },
+    "DELETE /social-media-posting/filters/{filterId}": {
+      "summary": "Delete a saved filter of the social planner.",
+      "reach": "proven"
+    },
+    "PUT /social-media-posting/filters/{filterId}": {
+      "summary": "Change a saved filter of the social planner.",
+      "reach": "proven"
+    },
+    "GET /social-media-posting/shortened-links": {
+      "summary": "List: short link of the social planner.",
+      "reach": "proven"
+    },
+    "POST /social-media-posting/shortened-links": {
+      "summary": "Make a short link of the social planner.",
+      "reach": "proven"
+    },
+    "PUT /social-media-posting/shortened-links/{shortenedLinkId}": {
+      "summary": "Change a short link of the social planner.",
+      "reach": "proven"
+    },
+    "POST /social-media-posting/{locationId}/categories": {
+      "summary": "Make a category of social posts.",
+      "reach": "proven"
+    },
+    "DELETE /social-media-posting/{locationId}/categories/{categoryId}": {
+      "summary": "Delete a category of social posts.",
+      "reach": "proven"
+    },
+    "PUT /social-media-posting/{locationId}/categories/{categoryId}": {
+      "summary": "Change a category of social posts.",
+      "reach": "proven"
+    },
+    "GET /social-media-posting/{locationId}/hashtag": {
+      "summary": "List: hashtag group.",
+      "reach": "proven"
+    },
+    "POST /social-media-posting/{locationId}/hashtag": {
+      "summary": "Make a hashtag group.",
+      "reach": "proven"
+    },
+    "DELETE /social-media-posting/{locationId}/hashtag/{hashtagId}": {
+      "summary": "Delete a hashtag group.",
+      "reach": "proven"
+    },
+    "PUT /social-media-posting/{locationId}/hashtag/{hashtagId}": {
+      "summary": "Change a hashtag group.",
+      "reach": "proven"
+    },
+    "POST /social-media-posting/{locationId}/tags": {
+      "summary": "Make tags for social posts.",
+      "reach": "proven"
+    },
+    "POST /workflow/{locationId}/contact/{contactId}/stop-execution": {
+      "summary": "Take a contact out of a running workflow.",
+      "reach": "proven"
+    },
+    "GET /reputation/builder/templates": {
+      "summary": "List: designs of review pictures and posters.",
+      "reach": "proven"
+    },
+    "GET /reputation/settings/review-request/email/templates": {
+      "summary": "List: email templates of review requests.",
+      "reach": "proven"
+    },
+    "GET /reputation/settings/review-request/sms/templates": {
+      "summary": "List: text message templates of review requests.",
+      "reach": "proven"
     }
   }
 }

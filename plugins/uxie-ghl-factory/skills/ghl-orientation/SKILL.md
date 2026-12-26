@@ -120,6 +120,7 @@ cannot reach, and for the workflow builder.
 | workflow builder | `create-ghl-workflow` (build/edit), `get-ghl-workflow-json` (export), `get-ghl-workflow-logs` (runtime), `ghl-workflow-fast-forward` |
 | memberships & courses | `ghl-memberships` |
 | **store shipping profiles and pickup locations, invoice layouts, payment mode** | `ghl-payments-stores` |
+| **loyalty programmes, restaurant menus and floor plans, field services** | `ghl-payments-stores` → `references/loyalty-and-restaurants.md` |
 | **events** | `ghl-events` — ticketed/RSVP events, tickets, sessions, speakers, attendees, public registration |
 | funnels & pages | `ghl-funnels-pages` |
 | **blog comments** (per-blog-site comment settings, the admin comment reads, the `c-blog-comments` page element — 2026-10) | `ghl-funnels-pages` |
