@@ -245581,6 +245581,10 @@ var column = ([head, ...rows3], name) => {
   const i = head.findIndex((x) => small(x) === small(name));
   return i < 0 ? [] : rows3.map((r) => String(r[i] ?? "").trim());
 };
+var importName = (d = /* @__PURE__ */ new Date()) => {
+  const h = d.getUTCHours();
+  return `${d.getUTCDate()}_${["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][d.getUTCMonth()]}_${d.getUTCFullYear()}_${h % 12 || 12}_${String(d.getUTCMinutes()).padStart(2, "0")}_${h < 12 ? "AM" : "PM"}`;
+};
 var MORE_KINDS = {
   partners: { more: "partners", needs: ["First Name", "Email"], columns: ["First Name", "Last Name", "Email", "Phone Number", "Industry", "Website"] },
   reviews: { more: "reviews", needs: ["name", "rating"], columns: ["name", "comment", "rating", "profile photo", "images", "date"] }
@@ -245636,7 +245640,7 @@ async function bringPartners({ gw, loc: loc2, about: about2, csv, rows: rows3, w
   if (!/email/i.test(mailTo ?? "")) return no2("HighLevel did not find the column of the addresses in the file. No partner was made.", "Name the columns as in the sample file: First Name, Last Name, Email, Phone Number, Industry, Website.");
   const loose = heads.filter((h) => !h.column).map((h) => h.fileColumn), astray = heads.filter((h) => h.column && FIELD_OF[small(h.fileColumn)] && !FIELD_OF[small(h.fileColumn)].test(h.column)).map((h) => `${h.fileColumn} \u2192 ${h.column}`), lost = loose.filter((c) => FIELD_OF[small(c)] && column(rows3, c).some(Boolean));
   if (astray.length || lost.length) return no2(`HighLevel would put columns of the file into the wrong field, or into none: ${[...astray, ...lost.map((c) => `${c} \u2192 nowhere`)].join("; ")}. No partner was made.`, "Take the column out of the file, or import the file in HighLevel and set the fields by hand.");
-  const go = await gw.call("POST", `${A}/affiliates/import`, { filePath: file2.filePath, keyMap, importName: `import ${(/* @__PURE__ */ new Date()).toISOString().slice(0, 16)}`, conflictOption: updateExisting ? "BOTH" : "CREATE", updatedEmptyField: false });
+  const go = await gw.call("POST", `${A}/affiliates/import`, { filePath: file2.filePath, keyMap, importName: importName(), conflictOption: updateExisting ? "BOTH" : "CREATE", updatedEmptyField: false });
   if (!go.ok) return fromHttp(go.status, go.json);
   const there = /* @__PURE__ */ new Set(), more = { wereThereBefore: before.length, ...loose.length ? { columnsThatGoNowhere: loose } : {} };
   for (let i = 0; i < TIMES; i += 1) {
@@ -246235,10 +246239,10 @@ function makeMediaUploadTools({ describe: describe4, schema: schema2, guard: gua
       if (most && standing.length >= most) return no4(`the field holds ${standing.length} file${standing.length === 1 ? "" : "s"} already, and it takes ${most}`, "Take a file out in HighLevel first, or raise the limit of the field.");
       const about2 = { name: f.name, contentType: f.contentType, bytes: f.bytes.length, ...f.from ? { from: f.from } : {}, field: field2.name ?? fieldId, target: `${T.word} ${T.id}`, filesThereNow: standing.length };
       if (!args.confirm) return ok({ preview: true, ...about2, note: `Nothing was sent. With confirm:true the file goes to HighLevel, and everybody who has its address can open it. A workflow that waits for a change of this ${T.word} starts then.${f.unread ? " This tool did not look at what the file shows or says: make sure that it holds nothing private." : " This tool looked for keys and passwords in the text and found none; it cannot find each of them, and it cannot know what else is private."}` });
-      const form2 = new FormData(), blob = new Blob([f.bytes], { type: f.contentType }), many = String(most ?? 1 + standing.length);
+      const form2 = new FormData(), blob = new Blob([f.bytes], { type: f.contentType }), many = String(most ?? 1 + standing.length), key = randomUUID4();
       let up, value, urls;
       if (contactId) {
-        form2.append(`${fieldId}_${randomUUID4()}`, blob, f.name);
+        form2.append(`${fieldId}_${key}`, blob, f.name);
         form2.append("contact", JSON.stringify({ id: contactId, data: { location_id: loc2 } }));
         up = await gw.call("POST", `/documents/upload?locationId=${e4(loc2)}&contactId=${contactId}&customFieldId=${fieldId}&folderKey=CUSTOM_FIELDS`, form2);
       } else {
@@ -246249,20 +246253,23 @@ function makeMediaUploadTools({ describe: describe4, schema: schema2, guard: gua
       }
       if (!up.ok) return fromHttp(up.status, up.json);
       if (contactId) {
-        const got = inner5(up.json).customField?.[fieldId], fresh = Object.fromEntries(Object.entries(got && typeof got === "object" ? got : {}).filter(([k, x]) => k !== "id" && x && typeof x === "object" && x.url));
+        const got = inner5(up.json).customField?.[fieldId], old = before && !Array.isArray(before) ? before : {}, all = Object.entries(got && typeof got === "object" ? got : {}).filter(([k, x]) => k !== "id" && x && typeof x === "object" && x.url), mine = all.filter(([k]) => k === key), fresh = Object.fromEntries(mine.length ? mine : all.filter(([k]) => !Object.hasOwn(old, k)));
         urls = Object.values(fresh).map((x) => x.url);
-        value = { ...before && !Array.isArray(before) ? before : {}, ...fresh };
+        value = { ...old, ...fresh };
       } else {
         const got = inner5(up.json).meta, fresh = Array.isArray(got) ? got.filter((x) => x?.url) : [];
         urls = fresh.map((x) => x.url);
         value = recordId ? { add: urls.map((url2) => ({ url: url2 })) } : [...Array.isArray(before) ? before : [], ...fresh.map((x) => ({ url: x.url, meta: { mimetype: x.mimetype, name: x.fieldname ?? f.name, size: x.size }, deleted: false }))];
       }
-      if (urls.length !== 1) return fail(CODES.VERIFY_UNCLEAR, `HighLevel took the file, and its answer names no address for it. The field of the ${T.word} was not changed.`, "Look at the field in HighLevel before you send the file again.");
+      if (urls.length !== 1) return fail(CODES.VERIFY_UNCLEAR, `HighLevel took the file, and its answer ${urls.length ? "names more than one new file, so nobody can say which one is yours" : "names no address for it"}. The field of the ${T.word} was not changed.`, "Look at the field in HighLevel before you send the file again.");
       const put = await gw.call("PUT", T.path, recordId ? { properties: { [tail]: value } } : { customFields: [{ id: fieldId, field_value: value }] });
       if (!put.ok) return fromHttp(put.status, put.json);
       const after = await read();
       if (after.failure) return fail(CODES.VERIFY_UNCLEAR, `HighLevel took the file and the save, and the ${T.word} could not be read after it.`, "Look at the field in HighLevel.");
-      const there = listOf4(filesIn(after.it)), plain9 = (u) => String(u).split("?")[0];
+      const there = listOf4(filesIn(after.it)), plain9 = (u) => {
+        const [at4, q5 = ""] = String(u).split("?"), left = q5.split("&").filter((x) => x && !/^(x-goog|x-amz|googleaccessid|expires|signature|token|key-pair)/i.test(x));
+        return left.length ? `${at4}?${left.join("&")}` : at4;
+      };
       if (!there.some((x) => plain9(x.url) === plain9(urls[0]))) return fail(CODES.VERIFY_FAILED, `HighLevel took the file and the save, and the read after it does not show the file in the field.`, "Look at the field in HighLevel before you send the file again.");
       const lost = standing.filter((x) => !there.some((y) => plain9(y.url) === plain9(x.url))).length;
       if (lost) return fail(CODES.VERIFY_FAILED, `The file stands in the field, but ${lost} file${lost === 1 ? "" : "s"} that stood there before cannot be seen any more.`, "Look at the field in HighLevel.");
