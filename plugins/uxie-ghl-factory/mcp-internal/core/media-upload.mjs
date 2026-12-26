@@ -19,6 +19,7 @@ export const FILE_KINDS = {
   txt: ['text/plain', true], csv: ['text/csv', true], md: ['text/markdown', true],
 };
 const SECRET_NAME = /(^|[._\s-])(env|secrets?|credentials?|passwords?|tokens?|id_rsa|id_ed25519|private[._\s-]?key)([._\s-]|$)/i;
+const KEY_FOLDER = /^\.(ssh|aws|gnupg|ghl|config|kube|docker|npm|azure|gcloud|password-store|mozilla|conductor)$|^Keychains$/i, TEXT_END = /\.(txt|csv|md)$/i;
 const bad = (why, next = 'Nothing was sent.') => ({ failure: fail(CODES.VALIDATION_FAILED, why, next) });
 
 /** The bytes of the file, its name and its kind, or why it does not go out. */
@@ -31,7 +32,8 @@ export function fileOf({ filePath, text, name }) {
       const real = realpathSync(filePath), s = statSync(real);
       if (!s.isFile()) return bad('filePath is no plain file');
       // The real place counts: a harmless name can be a link to a secret.
-      const hidden = [filePath, real].flatMap((p) => p.split(sep)).find((p) => p.length > 1 && p.startsWith('.') && p !== '..'); if (hidden) return bad('the file stands in a hidden folder, or is hidden itself; settings and keys stand there', 'Copy the file to a plain folder when it may be public.');
+      const parts = [filePath, real].flatMap((p) => p.split(sep)), hidden = (p) => p.length > 1 && p.startsWith('.') && p !== '..';
+      if ([basename(filePath), basename(real)].some(hidden) || parts.some((p) => KEY_FOLDER.test(p)) || (TEXT_END.test(real) && parts.some(hidden))) return bad('the file is hidden, or it stands in a folder for settings and keys, or it is a text in a hidden folder', 'Copy the file to a plain folder when it may be public.');
       if ([basename(filePath), basename(real)].some((n) => SECRET_NAME.test(n))) return bad('the name of the file sounds like a secret (keys, passwords, tokens)', 'Rename it when it may be public.');
       if (extname(filePath).toLowerCase() !== extname(real).toLowerCase()) return bad('filePath is a link to a file of another kind');
       if (s.size > MOST_BYTES) return bad(`the file has ${(s.size / 1e6).toFixed(1)} MB; this tool takes at most ${MOST_BYTES / 1e6} MB`, 'Load a larger file up in HighLevel: Media Storage, Upload.');
@@ -67,7 +69,7 @@ export function makeMediaUploadTools({ describe, schema, guard }) {
       const about = { name: f.name, contentType: f.contentType, bytes: f.bytes.length, ...(f.from ? { from: f.from } : {}), ...(args.replaceFileId ? { replaces: args.replaceFileId } : { folder: args.folderId ?? 'the top of the library' }) };
       if (!args.confirm) return ok({ preview: true, ...about, note: `Nothing was sent. With confirm:true the file goes to HighLevel, and everybody who has its address can open it.${args.replaceFileId ? ' The file that stands there now is gone then; HighLevel keeps no older one.' : ''}` });
 
-      const gw = h.makeGw({ loc, rail: 'jwt', state: h.state }), here = { altId: loc, altType: 'location' }, inner = (j) => j?.data ?? j ?? {};
+      const gw = h.makeGw({ loc, rail: 'jwt', state: h.state }), here = { altId: loc, altType: 'location' }, inner = (j) => j?.data ?? j ?? {}, whose = `?altId=${e(loc)}&altType=location`;      // the app names only the file in a change; the account stands in the address here, so that the request says whose file it is
       const look = async (id) => { const a = await gw.call('GET', `/medias/file/get-hierarchy?altId=${e(loc)}&altType=location&fileId=${e(id)}`); return a.ok ? { file: inner(a.json).file ?? null } : { failure: fromHttp(a.status, a.json) }; };
       let before = null;
       if (args.replaceFileId) {
@@ -76,12 +78,12 @@ export function makeMediaUploadTools({ describe, schema, guard }) {
         if (before.type !== 'file') return no('replaceFileId names a folder, not a file');
         if (typeof before.contentType === 'string' && before.contentType.toLowerCase() !== f.contentType) return no(`the file that stands there is ${before.contentType}, and the new one is ${f.contentType}`, 'Send a file of the same kind, or load it up as a new one.');
       }
-      const asked = await gw.call('POST', args.replaceFileId ? '/medias/create-signed-url-for-replace' : '/medias/files/', args.replaceFileId ? { fileId: args.replaceFileId, contentType: f.contentType, size: f.bytes.length } : { name: f.name, contentType: f.contentType, parentId: args.folderId ?? '', ...here, size: f.bytes.length, mode: 'public' }); if (!asked.ok) return fromHttp(asked.status, asked.json);
+      const asked = await gw.call('POST', args.replaceFileId ? `/medias/create-signed-url-for-replace${whose}` : '/medias/files/', args.replaceFileId ? { fileId: args.replaceFileId, contentType: f.contentType, size: f.bytes.length } : { name: f.name, contentType: f.contentType, parentId: args.folderId ?? '', ...here, size: f.bytes.length, mode: 'public' }); if (!asked.ok) return fromHttp(asked.status, asked.json);
       const { url, aknId, tempPath } = inner(asked.json), id = args.replaceFileId ?? aknId; if (typeof url !== 'string' || typeof id !== 'string' || !SAFE_ID.test(id) || (args.replaceFileId && typeof tempPath !== 'string')) return fail(CODES.ENGINE_ABORT, 'HighLevel gave no place for the file. Nothing was sent.', 'Try again once. If it stays so, load the file up in HighLevel.');
       const part = (what) => `${what} ${args.replaceFileId ? 'The file that stood there is still the old one.' : `An empty file may stand in the library now (${id}).`}`;
       let sent; try { sent = await gw.call('PUT', url, f.bytes, { signedUpload: true, headers: { 'content-type': f.contentType } }); } catch { return fail(CODES.ENGINE_ABORT, part('The file did not go through to the store of HighLevel.'), 'Look at the library before you send it again.'); }
       if (!sent.ok) return fail(CODES.ENGINE_ABORT, part(`The store of HighLevel did not take the file (HTTP ${sent.status}).`), 'Look at the library before you send it again.');
-      const end = args.replaceFileId ? await gw.call('POST', '/medias/confirm-file-replace', { fileId: id, tempPath, name: f.name }) : await gw.call('POST', '/medias/files/verify', { ...here, id, mode: 'public' }); if (!end.ok) return fromHttp(end.status, end.json);
+      const end = args.replaceFileId ? await gw.call('POST', `/medias/confirm-file-replace${whose}`, { fileId: id, tempPath, name: f.name }) : await gw.call('POST', '/medias/files/verify', { ...here, id, mode: 'public' }); if (!end.ok) return fromHttp(end.status, end.json);
       // A read of its own: the library shows the file with its name, its kind and its size.
       const now = await look(id), o = now.file; if (!o) return fail(CODES.VERIFY_UNCLEAR, `HighLevel took the file (${id}), and the read after it does not show it.`, 'Look at the library before you send it again.');
       const wrong = [['name', o.name, f.name], ['size', Number(o.size), f.bytes.length]].filter(([, got, want]) => got !== undefined && !Number.isNaN(got) && got !== want).map(([k, got, want]) => `${k} is ${got}, not ${want}`);

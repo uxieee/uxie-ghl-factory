@@ -16,8 +16,8 @@ const fake = (how = {}) => {
     calls.push({ method, path: path.split('?')[0], body, options }); const say = `${method} ${path}`; if (how.refuse?.test(say)) return { ok: false, status: 422, json: { message: 'no' } };
     if (method === 'PUT') { if (how.lost) throw new Error('fetch failed'); sent = body; return { ok: true, status: 200, json: null }; }
     if (path === '/medias/files/') { file.name = body.name; file.contentType = body.contentType; return { ok: true, status: 201, json: how.noPlace ? {} : { aknId: FILE, url: 'https://storage.googleapis.com/b/x?sig=1' } }; }
-    if (path === '/medias/create-signed-url-for-replace') return { ok: true, status: 201, json: { url: 'https://storage.googleapis.com/b/y?sig=1', tempPath: 'tmp/y' } };
-    if (path === '/medias/files/verify' || path === '/medias/confirm-file-replace') { if (!how.still) { file.size = sent.length; if (body.name) file.name = body.name; } return { ok: true, status: 201, json: { url: file.url, name: file.name } }; }
+    if (path === `/medias/create-signed-url-for-replace?altId=${LOC}&altType=location`) return { ok: true, status: 201, json: { url: 'https://storage.googleapis.com/b/y?sig=1', tempPath: 'tmp/y' } };
+    if (path === '/medias/files/verify' || path === `/medias/confirm-file-replace?altId=${LOC}&altType=location`) { if (!how.still) { file.size = sent.length; if (body.name) file.name = body.name; } return { ok: true, status: 201, json: { url: file.url, name: file.name } }; }
     return how.blind && sent ? { ok: true, status: 200, json: {} } : { ok: true, status: 200, json: { file: { ...file }, parentHierarchy: [] } };
   } };
 };
@@ -44,9 +44,9 @@ test('what does not go well is said: no place, a lost upload, a refusal, a read 
   assert.equal((await go({ still: true })).code, 'VERIFY_FAILED'); assert.equal((await go({ blind: true })).code, 'VERIFY_UNCLEAR');
 });
 test('a file that should not leave this computer stays here', () => inDir(async (dir, put) => {
-  mkdirSync(join(dir, '.keys')); const inHidden = join(dir, '.keys', 'cup.png'); writeFileSync(inHidden, PNG); const link = join(dir, 'nice.png'); symlinkSync(inHidden, link); const asText = join(dir, 'notes.txt'); symlinkSync(put('cup.png'), asText);
+  mkdirSync(join(dir, '.ssh')); mkdirSync(join(dir, '.work')); const inHidden = join(dir, '.ssh', 'cup.png'); writeFileSync(join(dir, '.work', 'cup.png'), PNG); writeFileSync(join(dir, '.work', 'notes.md'), 'x'); assert.ok(!fileOf({ filePath: join(dir, '.work', 'cup.png') }).failure, 'a picture may stand in a hidden folder that holds no keys'); writeFileSync(inHidden, PNG); const link = join(dir, 'nice.png'); symlinkSync(inHidden, link); const asText = join(dir, 'notes.txt'); symlinkSync(put('cup.png'), asText);
   for (const [what, args] of Object.entries({
-    'a hidden folder': { filePath: inHidden }, 'a link into a hidden folder': { filePath: link }, 'a link to another kind': { filePath: asText }, 'a hidden file': { filePath: put('.env.png') }, 'a name that sounds like a secret': { filePath: put('my-passwords.csv', 'a,b') }, 'an unknown ending': { filePath: put('a.pem', 'x') }, 'no ending': { filePath: put('id', 'x') },
+    'a folder for keys': { filePath: inHidden }, 'a text in a hidden folder': { filePath: join(dir, '.work', 'notes.md') }, 'a link into a hidden folder': { filePath: link }, 'a link to another kind': { filePath: asText }, 'a hidden file': { filePath: put('.env.png') }, 'a name that sounds like a secret': { filePath: put('my-passwords.csv', 'a,b') }, 'an unknown ending': { filePath: put('a.pem', 'x') }, 'no ending': { filePath: put('id', 'x') },
     'no picture inside': { filePath: put('no.png', 'hello') }, 'another ending in name': { filePath: put('b.png'), name: 'b.pdf' }, 'an empty file': { filePath: put('e.txt', '') }, 'bytes in a text file': { filePath: put('t.txt', Buffer.from([0xff, 0xfe, 0x00])) }, 'a short path': { filePath: 'cup.png' }, 'no such file': { filePath: join(dir, 'gone.png') }, 'a folder': { filePath: dir },
     'both': { filePath: put('c.png'), text: 'x' }, 'none of the two': {}, 'a text without a name': { text: 'x' }, 'a text as a picture': { text: 'x', name: 'x.png' }, 'a path as a name': { text: 'x', name: '../x.txt' }, 'a key in the text': { text: `aws_secret_access_key = "${'wJalrXUtnFEMI/K7MDENG/bPxRfiCY'}${'ABCDEFGHIJ'}"`, name: 'x.txt' },
   })) assert.ok(fileOf(args).failure, what);
