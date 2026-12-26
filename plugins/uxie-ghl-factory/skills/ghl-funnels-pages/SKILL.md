@@ -480,7 +480,7 @@ Home step) and reads it back. Everything else has its own tool:
 - A post's SEO fields, custom code, cover image and alt text, and its category or author assignment are
   not offered by `update_blog_post`. Set them in the editor.
 
-A file of posts (CSV) comes in with `import_csv`, `kind: "blog_posts"` and `blogId`: a look at the file first, then `confirm:true`. The posts are made one after the other, so read the list of the posts afterwards.
+A file of posts (CSV) comes in with `import_csv`, `kind: "blog_posts"` and `blogId`: a look at the file first, then `confirm:true`. A row without a publish date and without a scheduled date becomes a draft; a row with one can be public at once. The posts are made one after the other, so read the list of the posts afterwards.
 
 Writes on an existing post, category or author need its current title or name as `expectedName`. Every
 write previews until `confirm:true` and reads back after.
