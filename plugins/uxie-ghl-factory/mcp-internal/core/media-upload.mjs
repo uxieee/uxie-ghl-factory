@@ -23,7 +23,7 @@ export const FILE_KINDS = {
 const SECRET_NAME = /secrets?(?![a-z])|credentials?(?![a-z])|passw(or)?ds?|passphrase|(^|[^a-z])(env|pwd|tokens?|id_(rsa|ed25519|ecdsa|dsa))([^a-z]|$)|(api|private|access|service|ssh|signing|license|encryption)[._\s-]?keys?(?![a-z])|recovery[._\s-]?(codes?|keys?|phrase)|backup[._\s-]?codes?|seed[._\s-]?phrase|bitwarden|lastpass|dashlane|keepass|1p(ass|ux)|netrc|htpasswd/i;
 /** A line that gives a secret away: a word for it, then a value. A sentence about passwords has no value behind the word. */
 const secretName = (n) => SECRET_NAME.test(n) || SECRET_NAME.test(parted(n));
-const SECRET_WORD = '(?:[a-z0-9]+[_.-])*(?:pass(?:word|wd|phrase|code)?|pwd|secret|token|api[_ -]?key|(?:private|access|auth|service|signing|encryption|client|license)[_ -]?(?:key|secret))s?(?:[_.-][a-z0-9]+)*';
+const SECRET_WORD = '(?:[a-z0-9]+[_.-])*(?:pass(?:word|wd|phrase|code)?|contrase[nñ]a|passwor[td]|kennwort|mot de passe|senha|wachtwoord|pwd|secret|token|api[_ -]?key|(?:private|access|auth|service|signing|encryption|client|license)[_ -]?(?:key|secret))s?(?:[_.-][a-z0-9]+)*';
 const SECRET_LINE = new RegExp(`(?:^|[\\s,;{(\\["'|])${SECRET_WORD}["']?\\s*(?:[:=]|=>|\\|)\\s*["']?(?!\\{\\{|<|\\*{3}|\\.{3})[^\\s"',;|]{4,}`, 'im'), NETRC = /^\s*machine\s+\S+[\s\S]{0,200}?\bpassword\s+\S+/im, GOOGLE_KEY = /(?<![\w-])AIza[\w-]{30,}/;
 /** A table with a column of secrets, and at least one row. */
 const COLUMN = new RegExp(`^${SECRET_WORD}$`, 'i'), parted = (v) => v.replace(/([a-z0-9])([A-Z])/g, '$1_$2').replace(/([A-Z])([A-Z][a-z])/g, '$1_$2');
@@ -33,7 +33,19 @@ const secretColumn = (t) => t.split(/\r?\n/).filter((l) => l.trim()).slice(0, -1
 const readable = (t) => { const bare = t.replace(/\*{1,3}(?=\S)|(?<=\S)\*{1,3}|`+|(?<![A-Za-z0-9])_{1,3}(?=\S)|(?<=\S)_{1,3}(?![A-Za-z0-9])|~~/g, ''); return [t, bare, parted(bare)]; };
 /** Codes to get back into an account: four or more lines that are each one code, or a row of 12 to 24 small words and nothing else (a seed phrase). */
 const backCodes = (t) => { const l = t.split(/\r?\n/).map((x) => x.trim().replace(/^\d{1,2}[.)]\s*/, '')).filter(Boolean); return l.filter((x) => /^(?=.*\d)[a-z0-9]{4,8}([ -][a-z0-9]{4,8}){1,7}$/i.test(x) || /^\d{6,10}$/.test(x) || /^(?=.*\d)(?=.*[a-z])[a-z0-9]{8,16}$/i.test(x)).length >= 4 || l.some((x) => { const w = x.split(/\s+/); return [12, 15, 18, 21, 24].includes(w.length) && w.every((y) => /^[a-z]{3,8}$/.test(y)); }); };
-const secretText = (t) => readable(t).some((x) => Boolean(findCodeSecret(x)) || GOOGLE_KEY.test(x) || SECRET_LINE.test(x) || secretColumn(x) || NETRC.test(x) || backCodes(x.replace(/^[ \t]*(?:[-+>*•][ \t]+)+/gm, '')));
+/** Other ways in which people write a secret down. A value that follows without ":" or "=" has to look like a password (a digit, or a sign that no word has), so that a sentence stays a sentence. */
+const VALUE = `["'“]?(?=[^\\s"'”]*[\\d!@#$%^&*?~+=])(?!\\{\\{|https?:)[^\\s"'”]{4,}["'”]?`, SAID_SO = [
+  new RegExp(`(?:^|[\\s,;({\\["'|])${SECRET_WORD}\\s*[-–—>]+\\s*${VALUE}`, 'im'),                                   // password - Hunter2!x
+  new RegExp(`(?:^|\\s)${SECRET_WORD}\\s+["'“][^\\s"'”]{4,}["'”]`, 'im'),                                              // wifi password "Hunter2!x"
+  new RegExp(`^[ \\t]*(?:[\\w-]+ ){0,2}${SECRET_WORD}[ \\t]*:?[ \\t]*\\r?\\n(?:[ \\t]*\\r?\\n)?[ \\t]*${VALUE}[ \\t]*$`, 'im'),   // Password, and the value on the next line
+  /^[ \t]*[\w.@+-]{2,60}[ \t]*\/[ \t]*(?=\S*[a-z])(?=\S*\d)(?=\S*[!@#$%^&*?])\S{6,}[ \t]*$/im,                    // admin / Hunter2!x
+  /\b(?:seed|recovery|mnemonic|secret|backup)[ _-]?(?:phrase|words?)\b\W+(?:\d{1,2}[.)]\s*)?[a-z]{3,8}(?:[\s,]+(?:\d{1,2}[.)]\s*)?[a-z]{3,8}){11,23}\b/i,      // my seed phrase: twelve words
+  /\b(?:recovery|backup|reset|2fa|mfa)[ _-]?codes?\b[^\n]{0,30}(?:\r?\n|:|\s)\s*(?:[-*•\d.)]+\s+)?(?=[a-z0-9-]*\d)[a-z0-9]{4,8}(?:[ -]?[a-z0-9]{4,8}){0,4}\b/i,      // recovery codes, also only one or two
+];
+/** The number of a payment card: 13 to 19 digits that pass the check of the card companies, with a word of cards or the three digits of the back near it. */
+const isCard = (d) => { let n = 0; [...d].reverse().forEach((c, i) => { let x = Number(c); if (i % 2) { x *= 2; if (x > 9) x -= 9; } n += x; }); return n % 10 === 0; };
+const cardIn = (t) => /\b(?:cvv2?|cvc2?|card|visa|mastercard|amex|exp(?:iry|ires)?)\b/i.test(t) && [...t.matchAll(/(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)/g)].some((m) => isCard(m[0].replace(/\D/g, '')));
+const secretText = (t) => readable(t).some((x) => SAID_SO.some((p) => p.test(x)) || cardIn(x) || Boolean(findCodeSecret(x)) || GOOGLE_KEY.test(x) || SECRET_LINE.test(x) || secretColumn(x) || NETRC.test(x) || backCodes(x.replace(/^[ \t]*(?:[-+>*•][ \t]+)+/gm, '')));
 const KEY_FOLDER = /^\.(ssh|aws|gnupg|ghl|config|kube|docker|npm|azure|gcloud|password-store|mozilla|conductor)$|^Keychains$/i, TEXT_END = /\.(txt|csv|md)$/i;
 const bad = (why, next = 'Nothing was sent.') => ({ failure: fail(CODES.VALIDATION_FAILED, why, next) });
 
@@ -83,7 +95,7 @@ export function makeMediaUploadTools({ describe, schema, guard }) {
       if (args.folderId !== undefined && args.replaceFileId !== undefined) return no('a file that takes the place of another one stays in its folder', 'Leave folderId out.');
       const f = fileOf(args); if (f.failure) return f.failure;
       const about = { name: f.name, contentType: f.contentType, bytes: f.bytes.length, ...(f.from ? { from: f.from } : {}), ...(args.replaceFileId ? { replaces: args.replaceFileId } : { folder: args.folderId ?? 'the top of the library' }) };
-      if (!args.confirm) return ok({ preview: true, ...about, note: `Nothing was sent. With confirm:true the file goes to HighLevel, and everybody who has its address can open it.${f.unread ? ' This tool did not look at what the file shows or says: make sure that it holds nothing private.' : ' This tool looked for keys and passwords in the text and found none; it cannot know what else is private.'}${args.replaceFileId ? ' The file that stands there now is gone then; HighLevel keeps no older one.' : ''}` });
+      if (!args.confirm) return ok({ preview: true, ...about, note: `Nothing was sent. With confirm:true the file goes to HighLevel, and everybody who has its address can open it.${f.unread ? ' This tool did not look at what the file shows or says: make sure that it holds nothing private.' : ' This tool looked for keys and passwords in the text and found none; it cannot find each of them, and it cannot know what else is private.'}${args.replaceFileId ? ' The file that stands there now is gone then; HighLevel keeps no older one.' : ''}` });
 
       const gw = h.makeGw({ loc, rail: 'jwt', state: h.state }), here = { altId: loc, altType: 'location' }, inner = (j) => j?.data ?? j ?? {}, whose = `?altId=${e(loc)}&altType=location`;      // the app names only the file in a change; the account stands in the address here, so that the request says whose file it is
       const look = async (id) => { const a = await gw.call('GET', `/medias/file/get-hierarchy?altId=${e(loc)}&altType=location&fileId=${e(id)}`); return a.ok ? { file: inner(a.json).file ?? null, above: inner(a.json).parentHierarchy } : { failure: fromHttp(a.status, a.json) }; };
@@ -136,12 +148,16 @@ export function makeMediaUploadTools({ describe, schema, guard }) {
       const tail = String(field.fieldKey ?? '').split('.').at(-1);
       /** What stands in the field. HighLevel keeps the files of a contact as an object by id, and those of an opportunity or of a record as a list. */
       const filesIn = (it) => { const row = recordId ? it.properties?.[tail] : (it.customFields ?? []).find((x) => x.id === fieldId), v = recordId ? row : row?.fieldValueFiles ?? row?.value ?? row?.fieldValue ?? row?.field_value; return v ?? null; };
+      /** Only a shape that this tool knows is saved again. In any other one the files that stand there would be lost with the save. */
+      const empty = (v) => v === undefined || v === null || v === '' || (typeof v === 'object' && !Object.keys(v).length), file = (x) => x !== null && typeof x === 'object' && !Array.isArray(x) && typeof x.url === 'string' && x.url !== '';
+      const strange = (it) => { const row = recordId ? null : (it.customFields ?? []).find((x) => x.id === fieldId), v = filesIn(it), KNOWN = ['fieldValueFiles', 'value', 'fieldValue', 'field_value'], held = row ? Object.keys(row).filter((k) => /value|file/i.test(k) && !empty(row[k])) : []; if (held.some((k) => !KNOWN.includes(k)) || held.length > 1) return true; return !empty(v) && !(typeof v === 'object' && Array.isArray(v) === !contactId && Object.values(v).every(file)); };
       const listOf = (v) => (v && typeof v === 'object' ? Object.values(v) : []).filter((x) => x && typeof x === 'object' && x.url && !x.deleted && !x.meta?.deleted);
       const now = await read(); if (now.failure) return now.failure; if (now.it.locationId !== loc) return no(`HighLevel does not say that this ${T.word} belongs to the sub-account`);
+      if (strange(now.it)) return no(`the field of this ${T.word} holds something that this tool cannot read, and a save would lose it`, 'Add the file in HighLevel.');
       const before = filesIn(now.it), standing = listOf(before), most = field.isMultipleFile === false || field.isMultiFileAllowed === false ? 1 : Number(field.maxFileLimit ?? field.maxNumberOfFiles ?? 0) || null;
       if (most && standing.length >= most) return no(`the field holds ${standing.length} file${standing.length === 1 ? '' : 's'} already, and it takes ${most}`, 'Take a file out in HighLevel first, or raise the limit of the field.');
       const about = { name: f.name, contentType: f.contentType, bytes: f.bytes.length, ...(f.from ? { from: f.from } : {}), field: field.name ?? fieldId, target: `${T.word} ${T.id}`, filesThereNow: standing.length };
-      if (!args.confirm) return ok({ preview: true, ...about, note: `Nothing was sent. With confirm:true the file goes to HighLevel, and everybody who has its address can open it. A workflow that waits for a change of this ${T.word} starts then.${f.unread ? ' This tool did not look at what the file shows or says: make sure that it holds nothing private.' : ''}` });
+      if (!args.confirm) return ok({ preview: true, ...about, note: `Nothing was sent. With confirm:true the file goes to HighLevel, and everybody who has its address can open it. A workflow that waits for a change of this ${T.word} starts then.${f.unread ? ' This tool did not look at what the file shows or says: make sure that it holds nothing private.' : ' This tool looked for keys and passwords in the text and found none; it cannot find each of them, and it cannot know what else is private.'}` });
 
       const form = new FormData(), blob = new Blob([f.bytes], { type: f.contentType }), many = String(most ?? 1 + standing.length); let up, value, urls;
       if (contactId) { form.append(`${fieldId}_${randomUUID()}`, blob, f.name); form.append('contact', JSON.stringify({ id: contactId, data: { location_id: loc } })); up = await gw.call('POST', `/documents/upload?locationId=${e(loc)}&contactId=${contactId}&customFieldId=${fieldId}&folderKey=CUSTOM_FIELDS`, form); }
