@@ -27,25 +27,28 @@ export function faultInRows(kind, rows) {
   return null;
 }
 /** What the user has to know before the yes. */
-export const beforehand = (kind, rows) => (kind === 'partners'
-  ? { partners: rows.length - 1, whatHappens: 'HighLevel makes a contact for each address that it does not know. The partners come in without a campaign, so none of them has a link yet. Whether HighLevel writes to them is not measured.' }
+export const beforehand = (kind, rows, { updateExisting = false } = {}) => (kind === 'partners'
+  ? { partners: rows.length - 1, partnersWhoAreThere: updateExisting ? 'A partner who has one of these addresses already gets the values of the file. An empty cell clears nothing.' : 'A partner who has one of these addresses already stays as they are. To give them the values of the file, pass updateExisting: true.', whatHappens: 'HighLevel makes a contact for each address that it does not know. The partners come in without a campaign, so none of them has a link yet. Whether HighLevel writes to them is not measured.' }
   : { reviews: rows.length - 1, pictures: ['profile photo', 'images'].flatMap((c) => column(rows, c)).filter(Boolean).length, whatHappens: 'Each row becomes a review of the kind "manual". A review widget on a website can show it at once, and a workflow that waits for a new review starts. Bring in only reviews that real customers wrote.' });
 
 /** The partners of a file: sent, its columns tied to the fields as HighLevel proposes, started, and then looked for in the list by their addresses. */
-export async function bringPartners({ gw, loc, about, csv, rows, wait }) {
+export async function bringPartners({ gw, loc, about, csv, rows, wait, updateExisting = false }) {
   const A = `/affiliate-manager/${e(loc)}`, form = new FormData(); form.append('file', new Blob([csv], { type: 'text/csv' }), 'partners.csv');
+  // Who of them is there before? Said in the answer, so that nobody takes an old partner for a new one.
+  const want = column(rows, 'Email').slice(0, 10), stands = async (m) => { const a = await gw.call('GET', `${A}/affiliates?limit=20&skip=0&query=${e(m)}`), l = a.ok ? inner(a.json).affiliates ?? [] : []; return Array.isArray(l) && l.some((o) => small(o.email) === small(m)); };
+  const before = []; for (const m of want) if (await stands(m)) before.push(m);
   const up = await gw.call('POST', `${A}/affiliates/upload`, form); if (!up.ok) return fromHttp(up.status, up.json);
   const file = inner(up.json); if (typeof file.filePath !== 'string') return fail(CODES.ENGINE_ABORT, 'HighLevel took the file and did not say where it lies. No partner was made.', 'Try again once. If it stays so, import the file in HighLevel.');
   const step = await gw.call('POST', `${A}/affiliates/import/step-1`, file); if (!step.ok) return fromHttp(step.status, step.json);
   const said = inner(step.json), heads = Array.isArray(said.headers) ? said.headers : [], keyMap = Object.fromEntries(heads.map((h) => [h.fileColumn, h.column || '']));
   const mailTo = keyMap[Object.keys(keyMap).find((k) => small(k) === 'email')]; if (!/email/i.test(mailTo ?? '')) return no('HighLevel did not find the column of the addresses in the file. No partner was made.', 'Name the columns as in the sample file: First Name, Last Name, Email, Phone Number, Industry, Website.');
   const loose = heads.filter((h) => !h.column).map((h) => h.fileColumn);
-  const go = await gw.call('POST', `${A}/affiliates/import`, { filePath: file.filePath, keyMap, importName: `import ${new Date().toISOString().slice(0, 16)}`, conflictOption: 'BOTH', updatedEmptyField: true }); if (!go.ok) return fromHttp(go.status, go.json);
+  const go = await gw.call('POST', `${A}/affiliates/import`, { filePath: file.filePath, keyMap, importName: `import ${new Date().toISOString().slice(0, 16)}`, conflictOption: updateExisting ? 'BOTH' : 'CREATE', updatedEmptyField: false }); if (!go.ok) return fromHttp(go.status, go.json);
   // Nothing says how far such an import is. So the list of the partners is asked for the first addresses of the file.
-  const want = column(rows, 'Email').slice(0, 10), there = new Set(); const more = loose.length ? { columnsThatGoNowhere: loose } : {};
+  const there = new Set(), more = { wereThereBefore: before.length, ...(loose.length ? { columnsThatGoNowhere: loose } : {}) };
   for (let i = 0; i < TIMES; i += 1) {
-    for (const m of want) if (!there.has(m)) { const a = await gw.call('GET', `${A}/affiliates?limit=20&skip=0&query=${e(m)}`), l = a.ok ? inner(a.json).affiliates ?? [] : []; if (Array.isArray(l) && l.some((o) => small(o.email) === small(m))) there.add(m); }
-    if (there.size === want.length) return ok({ imported: true, finished: want.length === rows.length - 1, ...about, ...more, partnersInTheList: there.size, note: `${want.length === rows.length - 1 ? 'Each address' : `Each of the first ${want.length} addresses`} of the file stands in the list of the partners. A partner who was there before counts too. Put them into a campaign next.` });
+    for (const m of want) if (!there.has(m) && await stands(m)) there.add(m);
+    if (there.size === want.length) return ok({ imported: true, finished: want.length === rows.length - 1, ...about, ...more, partnersInTheList: there.size, note: `${want.length === rows.length - 1 ? 'Each address' : `Each of the first ${want.length} addresses`} of the file stands in the list of the partners. ${before.length} of them stood there before the import. Put them into a campaign next.` });
     await wait(PAUSE);
   }
   return ok({ imported: null, finished: false, ...about, ...more, partnersInTheList: there.size, note: 'The import has started. The list of the partners does not show every address of the file yet. Do not send the file again: read the list later.' });

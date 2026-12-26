@@ -113,10 +113,10 @@ test('blog posts: blogId belongs to blog posts, and only to them', async () => {
 // ── partners and reviews of the business (import-more.mjs) ──
 const PARTNERS = 'First Name,Last Name,Email\nAna,Reyes,ana@example.com\nLeo,Cruz,leo@example.com', REVIEWS = 'name,comment,rating,date\nAna,"Good bread, warm",5,2026-01-02\nLeo,Fine,4,';
 const said = (json, status = 200) => ({ ok: status < 300, status, json });
-const partnerWorld = ({ lost = false, noMail = false, noPlace = false } = {}) => { const calls = [], gw = { calls, call: async (method, path, body) => {
+const partnerWorld = ({ lost = false, noMail = false, noPlace = false, old = [] } = {}) => { let through = false; const calls = [], gw = { calls, call: async (method, path, body) => {
   calls.push({ method, path, body }); if (path.endsWith('/upload')) return said(noPlace ? {} : { filePath: 'imports/p.csv', name: 'partners.csv' }, 201);
   if (path.endsWith('/step-1')) return said({ headers: [{ fileColumn: 'First Name', column: 'first_name' }, { fileColumn: 'Last Name', column: 'last_name' }, { fileColumn: 'Email', column: noMail ? '' : 'email' }], properties: [] }, 201);
-  if (path.endsWith('/import')) return said({ ok: true }, 201); const q = new URL(`https://x.test${path}`).searchParams.get('query'); return said({ affiliates: lost ? [{ email: 'another@example.com' }] : [{ email: q.toUpperCase() }] });
+  if (path.endsWith('/import')) { through = true; return said({ ok: true }, 201); } const q = new URL(`https://x.test${path}`).searchParams.get('query'); return said({ affiliates: lost || !(through || old.includes(q)) ? [{ email: 'another@example.com' }] : [{ email: q.toUpperCase() }] });
 } }; return gw; };
 const reviewWorld = ({ state = 'completed', stats = { totalRows: 2, successfulRows: 2, failedRows: 0, skippedRows: 0 }, store = 200, place = 'https://storage.googleapis.com/b/reviews.csv?sig=x' } = {}) => { const calls = [], gw = { calls, call: async (method, path, body, o) => {
   calls.push({ method, path, body, o }); if (path.endsWith('/initiate')) return said({ data: { uploadUrl: place, uploadSessionId: 'FAKESESSION1' } }, 201); if (method === 'PUT') return said(null, store);
@@ -125,7 +125,9 @@ const reviewWorld = ({ state = 'completed', stats = { totalRows: 2, successfulRo
 test('partners: a look first, then the file, the columns that HighLevel proposes, the import, and a read of the list for each address', async () => {
   const none = partnerWorld(), look = await run({ kind: 'partners', csv: PARTNERS }, none); assert.equal(look.data.preview, true); assert.equal(look.data.partners, 2); assert.match(look.data.whatHappens, /contact/); assert.equal(none.calls.length, 0);
   const gw = partnerWorld(), r = await run({ kind: 'partners', csv: PARTNERS, confirm: true }, gw); assert.deepEqual([r.data.imported, r.data.finished, r.data.partnersInTheList], [true, true, 2]); const go = gw.calls.find((c) => c.path.endsWith('/affiliates/import')).body;
-  assert.deepEqual([go.filePath, go.keyMap, go.conflictOption, go.updatedEmptyField], ['imports/p.csv', { 'First Name': 'first_name', 'Last Name': 'last_name', Email: 'email' }, 'BOTH', true]); assert.equal(await gw.calls[0].body.get('file').text(), PARTNERS);
+  assert.deepEqual([go.filePath, go.keyMap, go.conflictOption, go.updatedEmptyField], ['imports/p.csv', { 'First Name': 'first_name', 'Last Name': 'last_name', Email: 'email' }, 'CREATE', false]); assert.equal(r.data.wereThereBefore, 0); assert.equal(await gw.calls.find((c) => c.path.endsWith('/upload')).body.get('file').text(), PARTNERS);
+  const again = partnerWorld({ old: ['ana@example.com'] }), two = await run({ kind: 'partners', csv: PARTNERS, confirm: true, updateExisting: true }, again), how2 = again.calls.find((c) => c.path.endsWith('/affiliates/import')).body; assert.deepEqual([how2.conflictOption, how2.updatedEmptyField, two.data.wereThereBefore], ['BOTH', false, 1], 'an update is asked for, and an empty cell clears nothing');
+  assert.match(look.data.partnersWhoAreThere, /stays as they are/); assert.equal((await run({ kind: 'reviews', csv: 'name,rating\nAna,5', updateExisting: true }, partnerWorld())).ok, false);
   const late = await run({ kind: 'partners', csv: PARTNERS, confirm: true }, partnerWorld({ lost: true })); assert.deepEqual([late.ok, late.data.imported, late.data.partnersInTheList], [true, null, 0]);
   for (const how of [{ noMail: true }, { noPlace: true }]) { const w = partnerWorld(how), a = await run({ kind: 'partners', csv: PARTNERS, confirm: true }, w); assert.equal(a.ok, false); assert.ok(!w.calls.some((c) => c.path.endsWith('/affiliates/import')), JSON.stringify(how)); }
 });
