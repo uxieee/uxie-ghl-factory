@@ -89,7 +89,7 @@ All read with `read_conversation_settings`; a section that fails is `null` and n
 
 ## Not available or not proven
 
-- Refused the request shape we sent: the channel filter inside a thread, linking a record to a message,
+- Refused the request shape we sent: the channel filter inside a thread,
   grammar check, the usage-limit save.
 - Not run: phone calls, recordings and voicemail, WhatsApp, social and review replies, live chat, custom channels,
   payment links, AI reply suggestions and feedback, marking a thread read or unread.
