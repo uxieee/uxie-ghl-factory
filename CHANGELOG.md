@@ -13,6 +13,40 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.57.0] — 2026-12-27
+
+**Files go in: into the media library, into a file field, to a dish, a blog comment and the brand kit. Bills, blog posts, partners and reviews come in from a file, and the page that a bill is printed on can be changed.**
+The release text names what nobody has seen in a live account. Say it to the client before you count on it.
+
+What ran in a live test account on 26 and 27 December, with a separate read:
+- a picture and a text in the media library, changed under the same id, with the same bytes when they were loaded down again;
+- files at a person, at a deal and at a record of a custom object, two in one field;
+- a photo of a dish, a font of the brand kit, a picture in a comment of a blog; one review from a file; two bills and two blog posts from a file;
+- each request of the layouts of a bill;
+- the three event elements on a page: a visitor sees them;
+- the runs of Content AI in the list, for a text and for a picture.
+
+Not seen live:
+- **Partners from a file: HighLevel takes the file and says ok, and no partner came in three tests.** The tool says so, and does not say that they are in. Make partners one by one until this is solved.
+- An invoice file with taxes, and an update of partners who are there.
+
+### Added
+- `upload_media_file`: a file of this computer, or a text, goes into the media library, or takes the place of a file that stands there (same id). A text that looks like a password, a key or a card number stays on this computer. It says "uploaded" only when the read shows the account, the folder and the size.
+- `attach_file_to_field`: a file of this computer, or a text, goes into a file field of a contact, an opportunity or a record of a custom object. The files that stand there stay.
+- `upload_file_to_place`: the photo of a dish, a font of the brand kit (you say that you may use it), and a picture for a comment of a blog.
+- `manage_document_layouts`: list, read, make, change, publish and delete the page that a bill is printed on.
+- `import_csv` takes four more kinds: invoices, blog posts (into one blog), reviews, and partners (see above). A bill from a file is never a draft, and an order from a file is fulfilled: the tool says so before it sends. A partner who is there stays as they are, unless you ask for an update.
+- The page tools know the three event elements: list of events, details of an event, programme of an event.
+- `search_marketplace_apps` takes the filters of the store. `list_installed_apps` says the day of the installation and if an update waits.
+- `list_agent_sessions` also shows the runs of Content AI, for texts and for pictures.
+
+### Fixed
+- `raw_request` names the version of the reports service. Without it a dashboard cannot be saved. (bl-1650)
+- `import_csv`: an import that ends with errors is no success any more, and wrong columns stop it before anything goes out. (bl-1631)
+
+### Changed
+- The README names the real number of tools.
+
 ## [1.56.0] — 2026-12-26
 
 **A product list, an order list or a list of payments comes in from a file, a planned blog post is planned again, and a pickup location of the store can be changed.**

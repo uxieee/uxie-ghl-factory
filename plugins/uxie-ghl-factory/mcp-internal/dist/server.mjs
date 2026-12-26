@@ -90727,9 +90727,9 @@ var init_define_TOOL_CATALOG = __esm({
         ]
       },
       attach_file_to_field: {
-        description: "Put a file of this computer, or a text, into a file field of a contact, an opportunity or a record of a custom object; keeps the files that are there and reads the record back \u2014 proof: live-runtime (2026-12-26), floor: source-derived; risk: write",
+        description: "Put a file of this computer, or a text, into a file field of a contact, an opportunity or a record of a custom object; keeps the files that are there and reads the record back \u2014 proof: live-runtime (2026-12-27), floor: source-derived; risk: write",
         risk: "write",
-        proof: "live-runtime (2026-12-26)",
+        proof: "live-runtime (2026-12-27)",
         proofFloor: "source-derived",
         proofRows: [
           "ai-agents--contacts",
@@ -90805,9 +90805,9 @@ var init_define_TOOL_CATALOG = __esm({
         ]
       },
       upload_file_to_place: {
-        description: "Put a file of this computer in a place that does not take it from the media library: the photo of a dish, a font of the brand kit, a picture for a blog comment \u2014 proof: live-runtime (2026-12-26), floor: source-derived; risk: write",
+        description: "Put a file of this computer in a place that does not take it from the media library: the photo of a dish, a font of the brand kit, a picture for a blog comment \u2014 proof: live-runtime (2026-12-27), floor: source-derived; risk: write",
         risk: "write",
-        proof: "live-runtime (2026-12-26)",
+        proof: "live-runtime (2026-12-27)",
         proofFloor: "source-derived",
         proofRows: [
           "brand-kit--brand-boards-custom-fonts",
@@ -245653,7 +245653,7 @@ async function bringPartners({ gw, loc: loc2, about: about2, csv, rows: rows3, w
     if (there.size === want.length) return ok({ imported: true, finished: want.length === rows3.length - 1, ...about2, ...more, partnersInTheList: there.size, note: `${want.length === rows3.length - 1 ? "Each address" : `Each of the first ${want.length} addresses`} of the file stands in the list of the partners. ${before.length} of them stood there before the import${updateExisting && before.length ? ", and they have the first and last name of the file now; the other columns were not compared" : ""}. Put them into a campaign next.` });
     await wait(PAUSE);
   }
-  return ok({ imported: null, finished: false, ...about2, ...more, partnersInTheList: there.size, note: "The import has started. The list of the partners does not show every address of the file yet, or a partner who was there before does not have the names of the file. Do not send the file again: read the list later." });
+  return ok({ imported: null, finished: false, ...about2, ...more, partnersInTheList: there.size, note: "The import has started. The list of the partners does not show every address of the file yet, or a partner who was there before does not have the names of the file. Do not send the file again: read the list later. In three live tests no partner came out of such a file; when the list stays as it is, make the partners one by one." });
 }
 async function bringReviews({ gw, loc: loc2, about: about2, csv, rows: rows3, wait }) {
   const sentRows = rows3.length - 1, R = "/reputation/reviews/manual/csv-upload", bytes = Buffer.from(csv, "utf8");
@@ -245901,7 +245901,7 @@ function makeImportTools(deps) {
   const cap = (method, path) => ({ method, path, origin: BACKEND7 });
   return [{
     name: "import_csv",
-    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, invoices, blog posts, product reviews, partners (affiliates), or reviews of the business. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. Leave out the columns that you do not use: the tool adds them, empty, where HighLevel wants all. With confirm the file goes to HighLevel, and only when its own check finds no fault the import starts; an import with failed rows is an error. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts, and whether they start workflows is not measured. An invoice file needs dateFormat (how its dates are written) and, when it names taxes, taxes: which tax of the sub-account is meant by each name; its customers can become contacts, and whether HighLevel writes to them is not measured. A bill of a file is never a draft: a row with the state Draft came in as sent, and such a bill cannot be deleted, only made void. An order of a file came in as fulfilled. A file of blog posts needs blogId, and the columns Blog Post Title and Blog Post Content. A file of partners needs First Name and Email: a contact is made for an address that HighLevel does not know, and the partners stand in no campaign yet; a partner who is there already stays as they are, except with updateExisting: true. A file of reviews needs name and rating (1 to 5); dates are written as 2026-12-31; a review widget can show such a review at once. Contacts and deals are not imported here (proven live 2026-12-26, each seen by a separate read: products, orders, transactions, invoices, blog posts; the others stand only in the code of the app)."),
+    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, invoices, blog posts, product reviews, partners (affiliates), or reviews of the business. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. Leave out the columns that you do not use: the tool adds them, empty, where HighLevel wants all. With confirm the file goes to HighLevel, and only when its own check finds no fault the import starts; an import with failed rows is an error. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts, and whether they start workflows is not measured. An invoice file needs dateFormat (how its dates are written) and, when it names taxes, taxes: which tax of the sub-account is meant by each name; its customers can become contacts, and whether HighLevel writes to them is not measured. A bill of a file is never a draft: a row with the state Draft came in as sent, and such a bill cannot be deleted, only made void. An order of a file came in as fulfilled. A file of blog posts needs blogId, and the columns Blog Post Title and Blog Post Content. A file of partners needs First Name and Email: a contact is made for an address that HighLevel does not know, and the partners stand in no campaign yet; a partner who is there already stays as they are, except with updateExisting: true. A file of reviews needs name and rating (1 to 5); dates are written as 2026-12-31; a review widget can show such a review at once. Contacts and deals are not imported here (proven live by 2026-12-27, each seen by a separate read: all kinds but one. A file of partners: HighLevel said ok in three tests, and no partner came)."),
     inputSchema: schema2({ locationId: external_exports.string(), kind: external_exports.enum(["products", "orders", "transactions", "product_reviews", "invoices", "blog_posts", "partners", "reviews"]), csv: external_exports.string().min(1), storeId: external_exports.string().optional(), blogId: external_exports.string().optional(), dateFormat: external_exports.enum(DATE_FORMATS).optional(), taxes: external_exports.record(external_exports.string(), external_exports.string()).optional(), updateExisting: external_exports.boolean().optional(), confirm: external_exports.boolean().default(false) }),
     capabilities: [
       cap("POST", "/products/{locationId}/upload-csv"),

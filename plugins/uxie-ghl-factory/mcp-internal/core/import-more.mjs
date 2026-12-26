@@ -62,7 +62,7 @@ export async function bringPartners({ gw, loc, about, csv, rows, wait, updateExi
     if (there.size === want.length) return ok({ imported: true, finished: want.length === rows.length - 1, ...about, ...more, partnersInTheList: there.size, note: `${want.length === rows.length - 1 ? 'Each address' : `Each of the first ${want.length} addresses`} of the file stands in the list of the partners. ${before.length} of them stood there before the import${updateExisting && before.length ? ', and they have the first and last name of the file now; the other columns were not compared' : ''}. Put them into a campaign next.` });
     await wait(PAUSE);
   }
-  return ok({ imported: null, finished: false, ...about, ...more, partnersInTheList: there.size, note: 'The import has started. The list of the partners does not show every address of the file yet, or a partner who was there before does not have the names of the file. Do not send the file again: read the list later.' });
+  return ok({ imported: null, finished: false, ...about, ...more, partnersInTheList: there.size, note: 'The import has started. The list of the partners does not show every address of the file yet, or a partner who was there before does not have the names of the file. Do not send the file again: read the list later. In three live tests no partner came out of such a file; when the list stays as it is, make the partners one by one.' });
 }
 
 /** The reviews of a file: the place, the bytes, the start, and then the numbers that HighLevel gives. */

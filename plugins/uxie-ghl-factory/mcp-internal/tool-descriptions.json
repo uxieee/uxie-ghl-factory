@@ -4571,9 +4571,9 @@
     ]
   },
   "attach_file_to_field": {
-    "description": "Put a file of this computer, or a text, into a file field of a contact, an opportunity or a record of a custom object; keeps the files that are there and reads the record back — proof: live-runtime (2026-12-26), floor: source-derived; risk: write",
+    "description": "Put a file of this computer, or a text, into a file field of a contact, an opportunity or a record of a custom object; keeps the files that are there and reads the record back — proof: live-runtime (2026-12-27), floor: source-derived; risk: write",
     "risk": "write",
-    "proof": "live-runtime (2026-12-26)",
+    "proof": "live-runtime (2026-12-27)",
     "proofFloor": "source-derived",
     "proofRows": [
       "ai-agents--contacts",
@@ -4649,9 +4649,9 @@
     ]
   },
   "upload_file_to_place": {
-    "description": "Put a file of this computer in a place that does not take it from the media library: the photo of a dish, a font of the brand kit, a picture for a blog comment — proof: live-runtime (2026-12-26), floor: source-derived; risk: write",
+    "description": "Put a file of this computer in a place that does not take it from the media library: the photo of a dish, a font of the brand kit, a picture for a blog comment — proof: live-runtime (2026-12-27), floor: source-derived; risk: write",
     "risk": "write",
-    "proof": "live-runtime (2026-12-26)",
+    "proof": "live-runtime (2026-12-27)",
     "proofFloor": "source-derived",
     "proofRows": [
       "brand-kit--brand-boards-custom-fonts",
