@@ -19,11 +19,15 @@ export const FILE_KINDS = {
   docx: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', /^504b/], xlsx: ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', /^504b/], pptx: ['application/vnd.openxmlformats-officedocument.presentationml.presentation', /^504b/],
   txt: ['text/plain', true], csv: ['text/csv', true], md: ['text/markdown', true],
 };
+/** "Password" in other languages: one list for the names of files and for texts. */
+const FOREIGN = 'contrase[nñ]as?|passwor[td]s?|passw(?:[oö]|oe)rter|kennw(?:or[td]|(?:[oö]|oe)rter)|mots?[ ._-]?de[ ._-]?passe|senhas?|wachtwoord(?:en)?';
+/** One way of writing for each letter: a Mac takes "ñ" in a name apart (n and a tilde), and a text can hold letters of double width. */
+const oneWay = (v) => String(v).normalize('NFKC');
 /** A name that sounds like keys or passwords, of a file or of a folder: also in one word (passwords2026, prodSecrets), and the exports of the programs that keep passwords. */
-const SECRET_NAME = /secrets?(?![a-z])|credentials?(?![a-z])|passw(or)?ds?|passphrase|(^|[^a-z])(env|pwd|tokens?|id_(rsa|ed25519|ecdsa|dsa))([^a-z]|$)|(api|private|access|service|ssh|signing|license|encryption)[._\s-]?keys?(?![a-z])|recovery[._\s-]?(codes?|keys?|phrase)|backup[._\s-]?codes?|seed[._\s-]?phrase|bitwarden|lastpass|dashlane|keepass|1p(ass|ux)|netrc|htpasswd/i;
+const SECRET_NAME = new RegExp(`(?:^|[^a-zñ])(?:${FOREIGN})(?![a-zñ])|${/secrets?(?![a-z])|credentials?(?![a-z])|passw(or)?ds?|passphrase|(^|[^a-z])(env|pwd|tokens?|id_(rsa|ed25519|ecdsa|dsa))([^a-z]|$)|(api|private|access|service|ssh|signing|license|encryption)[._\s-]?keys?(?![a-z])|recovery[._\s-]?(codes?|keys?|phrase)|backup[._\s-]?codes?|seed[._\s-]?phrase|bitwarden|lastpass|dashlane|keepass|1p(ass|ux)|netrc|htpasswd/.source}`, 'i');
 /** A line that gives a secret away: a word for it, then a value. A sentence about passwords has no value behind the word. */
-const secretName = (n) => SECRET_NAME.test(n) || SECRET_NAME.test(parted(n));
-const SECRET_WORD = '(?:[a-z0-9]+[_.-])*(?:pass(?:word|wd|phrase|code)?|contrase[nñ]a|passwor[td]|kennwort|mot de passe|senha|wachtwoord|pwd|secret|token|api[_ -]?key|(?:private|access|auth|service|signing|encryption|client|license)[_ -]?(?:key|secret))s?(?:[_.-][a-z0-9]+)*';
+const secretName = (name) => { const n = oneWay(name); return SECRET_NAME.test(n) || SECRET_NAME.test(parted(n)); };
+const SECRET_WORD = `(?:[a-z0-9]+[_.-])*(?:pass(?:word|wd|phrase|code)?|${FOREIGN}|pwd|secret|token|api[_ -]?key|(?:private|access|auth|service|signing|encryption|client|license)[_ -]?(?:key|secret))s?(?:[_.-][a-z0-9]+)*`;
 const SECRET_LINE = new RegExp(`(?:^|[\\s,;{(\\["'|])${SECRET_WORD}["']?\\s*(?:[:=]|=>|\\|)\\s*["']?(?!\\{\\{|<|\\*{3}|\\.{3})[^\\s"',;|]{4,}`, 'im'), NETRC = /^\s*machine\s+\S+[\s\S]{0,200}?\bpassword\s+\S+/im, GOOGLE_KEY = /(?<![\w-])AIza[\w-]{30,}/;
 /** A table with a column of secrets, and at least one row. */
 const COLUMN = new RegExp(`^${SECRET_WORD}$`, 'i'), parted = (v) => v.replace(/([a-z0-9])([A-Z])/g, '$1_$2').replace(/([A-Z])([A-Z][a-z])/g, '$1_$2');
@@ -44,8 +48,11 @@ const VALUE = `["'“]?(?=[^\\s"'”]*[\\d!@#$%^&*?~+=])(?!\\{\\{|https?:)[^\\s"
 ];
 /** The number of a payment card: 13 to 19 digits that pass the check of the card companies, with a word of cards or the three digits of the back near it. */
 const isCard = (d) => { let n = 0; [...d].reverse().forEach((c, i) => { let x = Number(c); if (i % 2) { x *= 2; if (x > 9) x -= 9; } n += x; }); return n % 10 === 0; };
-const cardIn = (t) => /\b(?:cvv2?|cvc2?|card|visa|mastercard|amex|exp(?:iry|ires)?)\b/i.test(t) && [...t.matchAll(/(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)/g)].some((m) => isCard(m[0].replace(/\D/g, '')));
-const secretText = (t) => readable(t).some((x) => SAID_SO.some((p) => p.test(x)) || cardIn(x) || Boolean(findCodeSecret(x)) || GOOGLE_KEY.test(x) || SECRET_LINE.test(x) || secretColumn(x) || NETRC.test(x) || backCodes(x.replace(/^[ \t]*(?:[-+>*•][ \t]+)+/gm, '')));
+/** The date and the three digits often stand right behind the number, so each group of digits can be its start, and each card company has its own first digits and length. */
+const CARD = [/^4(?:\d{12}|\d{15}|\d{18})$/, /^(?:5[1-5]|2[2-7])\d{14}$/, /^3[47]\d{13}$/, /^3[068]\d{12}$/, /^(?:35|6\d)\d{14}$/, /^6\d{18}$/];
+const cardStarts = (run) => [...run.matchAll(/(?<!\d)\d/g)].some(({ index }) => { const d = run.slice(index).replace(/\D/g, ''); return [13, 14, 15, 16, 19].some((n) => d.length >= n && CARD.some((c) => c.test(d.slice(0, n))) && isCard(d.slice(0, n))); });
+const cardIn = (t) => /(?<![a-z])(?:cvv2?|cvc2?|cards?|visa|mastercard|amex|exp(?:iry|ires)?)(?![a-z])/i.test(t) && (t.match(/\d(?:[ \t.\/-]{0,3}\d){12,}/g) ?? []).some((run) => { const all = run.replace(/\D/g, ''); return (all.length <= 19 && isCard(all)) || cardStarts(run); });
+const secretText = (t) => readable(oneWay(t)).some((x) => SAID_SO.some((p) => p.test(x)) || cardIn(x) || Boolean(findCodeSecret(x)) || GOOGLE_KEY.test(x) || SECRET_LINE.test(x) || secretColumn(x) || NETRC.test(x) || backCodes(x.replace(/^[ \t]*(?:[-+>*•][ \t]+)+/gm, '')));
 const KEY_FOLDER = /^\.(ssh|aws|gnupg|ghl|config|kube|docker|npm|azure|gcloud|password-store|mozilla|conductor)$|^Keychains$/i, TEXT_END = /\.(txt|csv|md)$/i;
 const bad = (why, next = 'Nothing was sent.') => ({ failure: fail(CODES.VALIDATION_FAILED, why, next) });
 
