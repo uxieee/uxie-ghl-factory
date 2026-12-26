@@ -177747,8 +177747,21 @@ var CONSEQUENCE = {
   "employee-mode-on": "Setting an agent's mode to anything but off lets it reply on its own, and if it has an enabled outbound config or trigger it starts texting contacts.",
   // w6c-9 (bl-789): a test run of a workflow runs every step for real against the chosen contact; there is no dry run.
   "test-run": "This test run runs every step for real against the chosen contact; there is no dry run, so every send and write in the workflow happens.",
-  "webhook-test": "This webhook test SENDS the request for real. There is no dry run. The drawer needs a successful test before it will save a webhook that keeps its answer."
+  "webhook-test": "This webhook test SENDS the request for real. There is no dry run. The drawer needs a successful test before it will save a webhook that keeps its answer.",
+  "email-campaign-start": "This sends an email campaign, or plans it: HighLevel mails every contact that the campaign selects.",
+  "payment-link-send": "This sends the payment link by email or text to every contact that is named here, at once.",
+  "event-guest-mail": "HighLevel writes to the guest of the event: a new guest gets a confirmation, and this request can send it again.",
+  "report-mail": "This mails a report to the people on its list, now or on each planned day.",
+  "gift-card-issue": "This issues gift cards with a value to every contact that is named here, and HighLevel can write to them."
 };
+var WRITES_TO_PEOPLE = [
+  ["POST", /^\/emails\/schedule\/start$/, "email-campaign-start"],
+  ["POST", /^\/payment-links\/send\/[^/]+$/, "payment-link-send"],
+  ["POST", /^\/events-management\/attendees(\/[^/]+\/resend-confirmation)?$/, "event-guest-mail"],
+  ["PUT", /^\/reporting\/reports\/[^/]+\/schedule$/, "report-mail"],
+  ["POST", /^\/reporting\/reports\/[^/]+\/schedule\/test$/, "report-mail"],
+  ["POST", /^\/products\/gift-cards\/bulk$/, "gift-card-issue"]
+];
 function sendClassFor(method, path, wireBody) {
   const m = normMethod(method);
   if (m === "GET") return null;
@@ -177771,6 +177784,8 @@ function sendClassFor(method, path, wireBody) {
   if (/^\/ai-employees\/employees\/[^/]+\/builder\/test$/.test(p2)) return send("builder-test");
   if (m !== "GET" && /^\/workflow\/[^/]+\/test-workflow(\/|$)/.test(p2)) return send("test-run");
   if (m !== "GET" && /^\/workflow\/[^/]+\/run-single-action$/.test(p2)) return send("webhook-test");
+  const people = WRITES_TO_PEOPLE.find(([method2, route2]) => method2 === m && route2.test(p2));
+  if (people) return send(people[2]);
   const emp = /^\/ai-employees\/employees\/([^/]+)$/.exec(p2);
   if (emp && emp[1] !== "builder" && isPlainObject3(wire) && Object.hasOwn(wire, "mode") && wire.mode !== "off") {
     return send("employee-mode-on");

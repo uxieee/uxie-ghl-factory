@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { isCataloguedRead } from '../core/tools.mjs';
+import { sendClassFor } from '../core/send-class.mjs';
 const rows = JSON.parse(readFileSync(new URL('../catalog/internal-endpoints.json', import.meta.url), 'utf8')).endpoints.filter((r) => r.tree === 'live-runs');
 const READS = ['POST /calendars/events/get-appointments', 'POST /domains/reselling/domain/suggestions', 'POST /events-management/settings/{eventId}/validate-slug', 'POST /reporting/custom-metrics/preview', 'POST /reporting/dashboards/automations/appointments', 'POST /reporting/dashboards/crm/opportunities',
   'POST /reporting/opportunities/sales-velocity', 'POST /restaurants/reservations/search'];
@@ -14,4 +15,8 @@ test('only these eight count as reads although they are no GET; a delete that go
   assert.deepEqual(rows.filter((r) => r.method !== 'GET' && r.kind === 'read').map((r) => `${r.method} ${r.path}`).sort(), READS);
   for (const [m, p] of [['PATCH', '/invoices/estimate/6b2ec1ff6cdc6e2f92050001/status'], ['PUT', '/reputation/widgets/configs/preview'], ['POST', '/bulk-actions/duplicates'], ['POST', '/reputation/ai-agents/preview'], ['POST', '/contacts/merge']]) assert.equal(isCataloguedRead(m, p), false, `${m} ${p}`);
   assert.deepEqual(rows.filter((r) => r.method === 'POST' && r.kind === 'destructive').map((r) => r.path).sort(), ['/contacts/merge', '/locations/{locationId}/customValues/delete', '/objects/{objectId}/records/delete', '/restaurants/floor/{floorPlanId}/delete']);
+});
+test('a row whose sentence says that something is sent to people has a send class; a look at a preview has none', () => {
+  const sends = rows.filter((r) => r.method !== 'GET' && /\b(send|sends|emails? of a custom report|goes to real contacts|issue gift cards)\b/i.test(r.summary) && !/client portal access role|lead that came/.test(r.summary)); assert.ok(sends.length >= 6, sends.map((r) => r.path).join(' '));
+  for (const r of sends) assert.ok(sendClassFor(r.method, r.path.replace(/\{\w+\}/g, 'x1'), {}), `${r.method} ${r.path}: ${r.summary}`);
 });

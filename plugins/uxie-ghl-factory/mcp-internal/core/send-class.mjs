@@ -133,7 +133,22 @@ const CONSEQUENCE = {
   // w6c-9 (bl-789): a test run of a workflow runs every step for real against the chosen contact; there is no dry run.
   'test-run': 'This test run runs every step for real against the chosen contact; there is no dry run, so every send and write in the workflow happens.',
   'webhook-test': 'This webhook test SENDS the request for real. There is no dry run. The drawer needs a successful test before it will save a webhook that keeps its answer.',
+  'email-campaign-start': 'This sends an email campaign, or plans it: HighLevel mails every contact that the campaign selects.',
+  'payment-link-send': 'This sends the payment link by email or text to every contact that is named here, at once.',
+  'event-guest-mail': 'HighLevel writes to the guest of the event: a new guest gets a confirmation, and this request can send it again.',
+  'report-mail': 'This mails a report to the people on its list, now or on each planned day.',
+  'gift-card-issue': 'This issues gift cards with a value to every contact that is named here, and HighLevel can write to them.',
 };
+
+/** Requests that write to people as soon as they are taken (bl-1695). One method, one exact path. */
+const WRITES_TO_PEOPLE = [
+  ['POST', /^\/emails\/schedule\/start$/, 'email-campaign-start'],
+  ['POST', /^\/payment-links\/send\/[^/]+$/, 'payment-link-send'],
+  ['POST', /^\/events-management\/attendees(\/[^/]+\/resend-confirmation)?$/, 'event-guest-mail'],
+  ['PUT', /^\/reporting\/reports\/[^/]+\/schedule$/, 'report-mail'],
+  ['POST', /^\/reporting\/reports\/[^/]+\/schedule\/test$/, 'report-mail'],
+  ['POST', /^\/products\/gift-cards\/bulk$/, 'gift-card-issue'],
+];
 
 /**
  * The send class of this call, or null.
@@ -178,6 +193,10 @@ export function sendClassFor(method, path, wireBody) {
 
   // (c4) The drawer Test of one action (POST /workflow/{loc}/run-single-action) executes that action for real.
   if (m !== 'GET' && /^\/workflow\/[^/]+\/run-single-action$/.test(p)) return send('webhook-test');
+
+  // (c5) What writes to people at once. The endpoint list names these requests since 1.58, so they ask like every other send.
+  const people = WRITES_TO_PEOPLE.find(([method, route]) => method === m && route.test(p));
+  if (people) return send(people[2]);
 
   // (d) The call that armed an agent live (REV-C1): an employee write that sets mode to anything but
   // literal "off". Pure, so it cannot know whether outbound is armed — unknown counts as armed.

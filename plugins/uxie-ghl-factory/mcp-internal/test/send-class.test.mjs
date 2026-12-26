@@ -257,3 +257,14 @@ test('bl-312: POST run-single-action is a send, and a GET of that path is not', 
   assert.equal(sendClassFor('GET', '/workflow/loc_1/run-single-action', undefined), null);
   assert.equal(sendClassFor('POST', '/workflow/loc_1/run-single-action/', { type: 'custom_webhook' })?.rule, 'webhook-test');
 });
+
+// (c5) requests that write to people at once ---------------------------------------------------
+
+test('(c5) a campaign, a payment link, the mail to a guest, the mail of a report and gift cards are send-class, in every spelling', () => {
+  for (const [m, p] of [['POST', '/emails/schedule/start'], ['post', '/Emails//schedule/start/?x=1'], ['POST', '/payment-links/send/contacts'], ['POST', '/events-management/attendees'], ['POST', '/events-management/attendees/a1/resend-confirmation'], ['PUT', '/reporting/reports/r1/schedule'], ['POST', '/reporting/reports/r1/schedule/test'], ['POST', '/products/gift-cards/bulk']]) {
+    const r = sendClassFor(m, p, { locationId: 'loc_1' }); assert.ok(isSend(r), `${m} ${p}`); assert.equal(requireSendAck({}, r, { method: m, path: p, wireBody: { locationId: 'loc_1' } }).code, 'SEND_CLASS_ACK_REQUIRED');
+  }
+});
+test('(c5) what stands beside them and writes to nobody stays a plain confirm', () => {
+  for (const [m, p] of [['GET', '/reporting/reports/r1/schedule'], ['POST', '/emails/schedule'], ['POST', '/emails/schedule/clone'], ['DELETE', '/payment-links/p1'], ['PATCH', '/events-management/attendees/visibility'], ['POST', '/products/gift-cards/category'], ['POST', '/reporting/reports']]) assert.equal(sendClassFor(m, p, { locationId: 'loc_1' }), null, `${m} ${p}`);
+});
