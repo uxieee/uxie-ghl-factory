@@ -33,6 +33,8 @@ export const TIME_RANGES = ['1_day', '7_days', '14_days', '30_days', '90_days', 
 // "BL197 Studio", channel web). The server filters on the value but does not validate it — a made-up product answers 201
 // with 0 rows — so the enum is this tool's check that a product name is real.
 export const PRODUCTS = ['agent_studio', 'voice_ai', 'conversation_ai', 'superagents', 'ask_ai', 'agent_logs_assistant', 'ai_studio'];
+// The Sessions table also lists the runs of Content AI, a text and a picture apart (read in the public code of the app on 2026-12-26).
+export const SESSION_PRODUCTS = [...PRODUCTS, 'content_ai_text', 'content_ai_image'];
 export const MAX_OFFSET = 500;
 // POST /agent-logs/filter-values `field` — the server's enum, quoted from its 422 (2026-09-29).
 export const FILTER_FIELDS = ['agentName', 'contactName', 'channel', 'voiceName'];

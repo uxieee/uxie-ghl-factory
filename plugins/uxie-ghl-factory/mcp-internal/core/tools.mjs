@@ -183,7 +183,7 @@ import {
   parseMeta as parseAgentLogMeta,
   SORT_FIELDS as AGENT_LOG_SORT_FIELDS,
   TIME_RANGES as AGENT_LOG_TIME_RANGES,
-  PRODUCTS as AGENT_LOG_PRODUCTS,
+  PRODUCTS as AGENT_LOG_PRODUCTS, SESSION_PRODUCTS as AGENT_SESSION_PRODUCTS,
   MAX_OFFSET as AGENT_LOG_MAX_OFFSET,
   FILTER_FIELDS as AGENT_LOG_FILTER_FIELDS,
   sessionBody as agentLogSessionBody,
@@ -5898,11 +5898,11 @@ export const TOOLS = [
     name: 'list_agent_sessions',
     description: describe(
       'list_agent_sessions',
-      'The AI Agents → Agent Logs Sessions table: one row per agent session with product, channel, agent, contact, message count, tokens, latency and duration. products: agent_studio, voice_ai, conversation_ai, superagents, ask_ai, agent_logs_assistant, ai_studio (the AI Studio site builder). For the exact agentName / channel spellings use get_agent_log_filter_values. Read-only despite being a POST — this endpoint reads, so it does not take the raw-write confirmation gate. Traps (live 2026-09-28): sortBy:"durationMs" is NOT a true sort on GHL\'s side (the result carries a note; re-sort yourself); agentName is a substring match; Conversation AI Test-panel chats are never logged (a trial chat has no session row), while a Voice AI Test Audio web call is.',
+      'The AI Agents → Agent Logs Sessions table: one row per agent session with product, channel, agent, contact, message count, tokens, latency and duration. products: agent_studio, voice_ai, conversation_ai, superagents, ask_ai, agent_logs_assistant, ai_studio (the AI Studio site builder), content_ai_text and content_ai_image (texts and pictures that Content AI made). For the exact agentName / channel spellings use get_agent_log_filter_values. Read-only despite being a POST — this endpoint reads, so it does not take the raw-write confirmation gate. Traps (live 2026-09-28): sortBy:"durationMs" is NOT a true sort on GHL\'s side (the result carries a note; re-sort yourself); agentName is a substring match; Conversation AI Test-panel chats are never logged (a trial chat has no session row), while a Voice AI Test Audio web call is.',
     ),
     inputSchema: schema({
       locationId: z.string(),
-      products: z.array(z.enum(AGENT_LOG_PRODUCTS)).optional(),
+      products: z.array(z.enum(AGENT_SESSION_PRODUCTS)).optional(),
       agentId: z.string().optional(),
       agentName: z.string().optional(),
       contactId: z.string().optional(),
